@@ -734,7 +734,7 @@ void cBXAudio::LoadBoardPrograms()
 
 INCLUDE_ASM("sound/bxaudio", InGameInit__8cBXAudio);
 #ifdef SKIP_ASM
-// 98.59%: checked against the assembly; the behaviour is the same; a delay slot in the lower-casing loops and the
+// 99.40%: checked against the assembly; the behaviour is the same; a delay slot in the lower-casing loops and the
 // order of the two counts in the skip loops
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::InGameInit()

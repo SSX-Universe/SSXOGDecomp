@@ -325,7 +325,7 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
 
 INCLUDE_ASM("object/animobject", getTransform__15cAnimObjectNodeP8t4Matrix);
 #ifdef SKIP_ASM
-// 51.28%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
+// 92.60%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
 // stores building the matrices differ.
 // The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
 void cAnimObjectNode::getTransform(t4Matrix* out)
@@ -438,7 +438,6 @@ void cAnimObjectNode::makeBounds()
 
 INCLUDE_ASM("object/animobject", setBoundsPose__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
-// 100%: retail loads value.X before it loads Bounds again; here after.
 void cAnimObjectNode::setBoundsPose(const t4Vector& center, const t3Vector& value)
 {
     if (Bounds) {

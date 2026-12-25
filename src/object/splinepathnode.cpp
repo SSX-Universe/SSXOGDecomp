@@ -256,8 +256,8 @@ static inline void putPosition(t4Matrix& m, const t4Vector& v)
 #endif
 INCLUDE_ASM("object/splinepathnode", render__15cSplinePathNode);
 #ifdef SKIP_ASM
-// 66.22%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
-// stores building the matrices differ.
+// 99.00%: checked against the assembly; the behaviour is the same; retail loads the instance's node before the matrix
+// product, ours after it.
 // Draws the instance's model at each position that is in view. A node that isn't a script's (flag 0x80) is also
 // moved here to where the path is, when the path's box is in view.
 void cSplinePathNode::render()

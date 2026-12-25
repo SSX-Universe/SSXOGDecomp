@@ -470,7 +470,7 @@ int cFE3DCharSelScreen::getRiderForObject(int id)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", addScreenEntries__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// 93.6%: checked against the assembly; registers and two reloads
+// 98.50%: checked against the assembly; registers and two reloads
 // Sets the screen up: the board object with the chosen rider, the locked riders hidden and the items of the
 // riders' unlocks shown.
 void cFE3DCharSelScreen::addScreenEntries()

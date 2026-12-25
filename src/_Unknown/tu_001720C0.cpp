@@ -364,7 +364,7 @@ void cFE3DOptionScreen::showMenuCursor()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", process__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 98.65%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
+// 98.80%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
 int cFE3DOptionScreen::process()
 {
     cFE3DScreen::process();
@@ -692,7 +692,7 @@ void cFE3DToggleWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DToggleWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 74.12%: checked against the assembly; the behaviour is the same; retail keeps 1.0 and 0.8 in saved registers, and
+// 76.50%: checked against the assembly; the behaviour is the same; retail keeps 1.0 and 0.8 in saved registers, and
 // the registers that follow from that
 void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 {
@@ -817,7 +817,7 @@ void cFE3DSliderWidget::setColours(const tFE3DColour* a, const tFE3DColour* b, c
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DSliderWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 74.71%: checked against the assembly; the behaviour is the same; where the colours and texts are on the stack,
+// 75.60%: checked against the assembly; the behaviour is the same; where the colours and texts are on the stack,
 // the registers, and how the bar's rows are indexed
 // Draws the slider: its arrows, the value as text where asked for, and the bar with its ends, steps and two fills.
 void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
@@ -968,7 +968,7 @@ void cFE3DListWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DListWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 86.17%: checked against the assembly; the behaviour is the same; registers, the frame and how the line's time is
+// 89.60%: checked against the assembly; the behaviour is the same; registers, the frame and how the line's time is
 // multiplied
 // Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
 void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)

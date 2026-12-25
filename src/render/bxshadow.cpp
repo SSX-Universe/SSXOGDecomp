@@ -48,7 +48,7 @@ static inline float dot(const t3Vector& a, const t3Vector& b)
 
 INCLUDE_ASM("render/bxshadow", CalculateShadowProjection__13cPlayerShadowRC8t3VectorT1T1PC8t4MatrixPC8t4Vector);
 #ifdef SKIP_ASM
-// 70%: the frame is 0x20 bytes larger than retail's (0x1D0 for 0x1B0) and operator! copies the unit vector as an
+// 68.90%: the frame is 0x20 bytes larger than retail's (0x1D0 for 0x1B0) and operator! copies the unit vector as an
 // unaligned block where retail copies it member by member; not worked through beyond that.
 // Projects the shadow along lightDir onto a plane through pos: builds the light's view (mProjMat), fits it to the bones
 // and the board with a margin of 20 units, and builds the clip, UV and texel projections from it.

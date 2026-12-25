@@ -1851,7 +1851,7 @@ void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-// 90.89%: checked against the assembly; the behaviour is the same; registers, the stack layout and where the colour
+// 93.40%: checked against the assembly; the behaviour is the same; registers, the stack layout and where the colour
 // products are computed differ.
 // Draws a textured strip given as vertices of the menus: projects them, then clips and sends them as
 // DrawClippedStrip does for a list of indices.
@@ -2487,7 +2487,7 @@ static inline int projOutCode(const t4Vector& point, const cPS2GraphicsMan* draw
 
 INCLUDE_ASM("render/ps2graphicsman", DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-// 71.93%: checked against the assembly; the behaviour is the same; the packet words are built and stored in another
+// 73.50%: checked against the assembly; the behaviour is the same; the packet words are built and stored in another
 // order, and the matrix product is not copied through a second temporary as retail does.
 void cPS2GraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                    const t2Vector& uv1, const tARGB& colour)

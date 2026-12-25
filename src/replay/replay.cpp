@@ -1368,7 +1368,7 @@ void cReplay::cancelSnapShots()
 
 INCLUDE_ASM("replay/replay", endHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 95.1%: checked against the assembly; register use
+// 95.30%: checked against the assembly; register use
 // Ends the slot being recorded, taking in the later slots it now covers.
 void cReplay::endHighlight()
 {

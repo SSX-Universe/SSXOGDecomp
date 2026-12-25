@@ -346,7 +346,7 @@ int tFE3DModule::run()
 
 INCLUDE_ASM("fe/fe3dmodule", arcTangent2__Fff);
 #ifdef SKIP_ASM
-// 96.0%: checked against the assembly; retail keeps y and the zero in each other's saved registers and divides the
+// 97.00%: checked against the assembly; retail keeps y and the zero in each other's saved registers and divides the
 // saved copy of y
 // The angle of (x, y): an arc tangent over all four quarters.
 float arcTangent2(float y, float x)
@@ -460,7 +460,7 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 
 INCLUDE_ASM("fe/fe3dmodule", renderFrontEnd);
 #ifdef SKIP_ASM
-// 51.5%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
+// 65.20%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
 // and the shared inlines, the flat camera and the lights are laid out otherwise, and retail builds the last case's
 // lights over the first ones
 // Draws a frame of the front end: the camera from the node the module's list is at, the screen's scene and its own

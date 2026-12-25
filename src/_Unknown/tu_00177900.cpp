@@ -1553,7 +1553,7 @@ extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, 
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 59.90%: checked against the assembly; the behaviour is the same; retail has the identity and rotations in line,
+// 74.10%: checked against the assembly; the behaviour is the same; retail has the identity and rotations in line,
 // with another frame and other registers
 // Draws the board screen's rider and board: a camera of the board's own, the two turns moving on, and both models.
 void cFE3DBoardObject::draw()
@@ -2262,7 +2262,7 @@ void cFE3DCharCustScreen::openItemPopup()
 
 INCLUDE_ASM("_Unknown/tu_00177900", process__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 97.72%: checked against the assembly; the behaviour is the same; registers and two reloads of the popup and
+// 98.80%: checked against the assembly; the behaviour is the same; registers and two reloads of the popup and
 // overlay
 // The customising screen's input, by its state: the lists and the points popup, the save question, the save itself
 // and the return from it.

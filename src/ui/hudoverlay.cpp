@@ -646,7 +646,7 @@ void cHUDOverlay::renderFront()
 
 INCLUDE_ASM("ui/hudoverlay", drawPictures__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
-// 94.1%: checked against the assembly; a few values are computed or loaded in another order, and the float registers for width/640 and height/480 are swapped
+// 95.10%: checked against the assembly; a few values are computed or loaded in another order, and the float registers for width/640 and height/480 are swapped
 // The HUD's first layer: one view's shapes. The place, the medal won, the boost meter (its pieces, the rider's
 // labels and the lit bars), the rider's icon, the progress bar with the other riders and the markers, and the
 // score (the tally, the popping numbers and the countdown).

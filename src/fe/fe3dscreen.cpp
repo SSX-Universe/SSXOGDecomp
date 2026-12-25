@@ -651,8 +651,8 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
 
 INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 #ifdef SKIP_ASM
-// 86.51%: checked against the assembly; the behaviour is the same; retail loads two words where ours loads a
-// doubleword, and the order the arguments are set up
+// 97.20%: checked against the assembly; the behaviour is the same; retail tests the two words at 0x10 and 0x14 with a
+// load each, ours with one ld.
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::drawHelp()
 {

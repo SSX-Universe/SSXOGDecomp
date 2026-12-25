@@ -638,7 +638,7 @@ void cGame::restartCameras()
 
 INCLUDE_ASM("main/game", updateViews__5cGame);
 #ifdef SKIP_ASM
-// 76.3%: checked against the assembly; the behaviour is the same; registers, the frame's layout (retail reaches the
+// 77.60%: checked against the assembly; the behaviour is the same; registers, the frame's layout (retail reaches the
 // matrices through saved registers, ours from sp) and one extra copy of the product; agrees with retail when run (295 trials, 100% covered).
 // The views' matrices from their cameras' shots.
 void cGame::updateViews()

@@ -1280,7 +1280,7 @@ void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned sh
 
 INCLUDE_ASM("ui/overlayman", drawPromptMessage__16cBackdropOverlay);
 #ifdef SKIP_ASM
-// 96.5%: checked against the assembly; the same size; a few registers
+// 99.30%: checked against the assembly; the same size; a few registers
 // Draws the dialogue: its box, up to two lines of text and the answers, each with its button.
 void cBackdropOverlay::drawPromptMessage()
 {
@@ -1969,7 +1969,7 @@ void cPauseMenuOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", measureMenu__17cPauseMenuOverlayP10tPauseMenu);
 #ifdef SKIP_ASM
-// 98%: the float registers of the two maxima are swapped.
+// 98.50%: the float registers of the two maxima are swapped.
 void cPauseMenuOverlay::measureMenu(tPauseMenu* menu)
 {
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -2227,7 +2227,7 @@ void cPauseMenuOverlay::setupOptionsMenu()
 
 INCLUDE_ASM("ui/overlayman", drawOptionsMenuBack__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 65.3%: checked against the assembly; registers and the float constants' order
+// 67.80%: checked against the assembly; registers and the float constants' order
 // Draws the second menu's frame: its box, the bar and arrow behind the chosen line, and the sliders.
 void cPauseMenuOverlay::drawOptionsMenuBack()
 {
@@ -3287,7 +3287,7 @@ void cRaceResultsOverlay::setupMedalMessage()
 
 INCLUDE_ASM("ui/overlayman", renderBack__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 97.2%: checked against the assembly; retail keeps the results overlay's address
+// 97.40%: checked against the assembly; retail keeps the results overlay's address
 // in another register
 // Draws the race results' pictures: the medals or the three choices, or the dialogue over them.
 void cRaceResultsOverlay::renderBack()
@@ -4542,7 +4542,7 @@ void cSaveOverlay::drawCardWarning()
 
 INCLUDE_ASM("ui/overlayman", drawSaveScreen__12cSaveOverlay);
 #ifdef SKIP_ASM
-// 76.0%: checked against the assembly; registers; retail also loads the card's slot number before the call of
+// 88.70%: checked against the assembly; registers; retail also loads the card's slot number before the call of
 // func_00211DA0 and does not use it
 void getCardStatus(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
@@ -4667,7 +4667,7 @@ void cSaveOverlay::drawSaveScreen()
 
 INCLUDE_ASM("ui/overlayman", drawQuestion__12cSaveOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
-// 86.3%: checked against the assembly; float registers and the order of the sums
+// 87.10%: checked against the assembly; float registers and the order of the sums
 // Draws a question in a box with up to two answers under it, each with its button's picture.
 void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)

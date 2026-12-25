@@ -184,7 +184,7 @@ tInstanceRecord* cFE3DObject::findInstance(int id)
 
 INCLUDE_ASM("fe/fe3dobject", playRange__11cFE3DObjectfff);
 #ifdef SKIP_ASM
-// 58.38%: checked against the assembly; the behaviour is the same; the VU0 pose code: the frame and how the
+// 64.80%: checked against the assembly; the behaviour is the same; the VU0 pose code: the frame and how the
 // matrices are copied
 // Poses the model for a part of its animation: from `start` to `end` (the whole for -1).
 void cFE3DObject::playRange(float start, float end, float speed)
@@ -500,7 +500,7 @@ cFE3DList::~cFE3DList()
 
 INCLUDE_ASM("fe/fe3dobject", addNode__9cFE3DListP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 76.59%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
+// 85.60%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
 // the order of the list's stores
 // Adds a node holding a new object for the instance.
 void cFE3DList::addNode(tInstanceRecord* inst, int value)
@@ -705,7 +705,7 @@ void cFE3DList::updateAnims()
 
 INCLUDE_ASM("fe/fe3dobject", poseAll__9cFE3DList);
 #ifdef SKIP_ASM
-// 77.42%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
+// 67.60%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
 // registers
 // Poses every object of the list at its animation's time.
 void cFE3DList::poseAll()

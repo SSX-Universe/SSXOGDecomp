@@ -912,7 +912,7 @@ int cExpireInto50::expire(cBoarderSequence* state, cSkelSequenceList* list, int 
 
 INCLUDE_ASM("ai/boarderanim", expire__20cExpireIntoSpinCycleP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-// 96.6%: checked against the assembly; the behaviour is the same; retail makes the two tests for 0xAE and 0xAF with
+// 98.90%: checked against the assembly; the behaviour is the same; retail makes the two tests for 0xAE and 0xAF with
 // branches and returns the last call's result through the id's register. The id is read before the list call.
 static inline bool isState0xAE(int id) { return id == 0xAE; } // descriptive names
 static inline bool isState0xAF(int id) { return id == 0xAF; }
@@ -1196,7 +1196,7 @@ void cAnimPlayer::expireAnimation()
 
 INCLUDE_ASM("ai/boarderanim", blendBoarderPose);
 #ifdef SKIP_ASM
-// 79.0%: checked against the assembly; the behaviour is the same; registers and the vector temporaries.
+// 86.80%: checked against the assembly; the behaviour is the same; registers and the vector temporaries.
 // Blends the clips of a layered state into one pose (the joints' angles, the extra offsets and the root's position),
 // turns the root by the heading and, for a mirrored state, swaps the pose's sides.
 extern "C" void blendBoarderPose(tPoseBlend* blend)

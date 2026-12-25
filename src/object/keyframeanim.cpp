@@ -92,8 +92,8 @@ static inline void putRow(t4vect& row, const t4vect& v)
 #endif
 INCLUDE_ASM("object/keyframeanim", evaluate__14cUnknown1D7DF0PC11tAnimRecordf);
 #ifdef SKIP_ASM
-// 65%: register choice for the frame matrix address, the identity and rotation stores are ordered differently, and
-// the channel mask is kept in a register differently.
+// 97.90%: checked against the assembly; the behaviour is the same; the channel mask is sign-extended once more after
+// the loop, and two statements of the loop's end are ordered differently.
 // Evaluates the animation at time into the frame matrix: scale, then turns about z, y and x, then position.
 void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
 {

@@ -117,7 +117,7 @@ void cBoarder::moveCrouch(float value)
 static inline float atLeast(float value, float least) { return value < least ? least : value; }
 INCLUDE_ASM("ai/boardercontrol", moveBrake__8cBoarderf);
 #ifdef SKIP_ASM
-// 97.1%: checked against the assembly; the behaviour is the same; retail keeps the address of Brake and uses other
+// 98.70%: checked against the assembly; the behaviour is the same; retail keeps the address of Brake and uses other
 // float registers.
 void cBoarder::moveBrake(float value)
 {
@@ -146,7 +146,7 @@ void cBoarder::moveBrake(float value)
 
 INCLUDE_ASM("ai/boardercontrol", releaseJump__8cBoarder);
 #ifdef SKIP_ASM
-// 95.8%: checked against the assembly; the behaviour is the same; retail reloads the handler pointer for the last
+// 96.00%: checked against the assembly; the behaviour is the same; retail reloads the handler pointer for the last
 // store in another register.
 void cBoarder::releaseJump()
 {

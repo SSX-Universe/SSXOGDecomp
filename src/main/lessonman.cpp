@@ -330,7 +330,7 @@ void cLessonScript::startScript(int* script)
 
 INCLUDE_ASM("main/lessonman", update__13cLessonScript);
 #ifdef SKIP_ASM
-// 98.7%: in command 0x900000 the count and the program counter are stored in the other order
+// 98.80%: in command 0x900000 the count and the program counter are stored in the other order
 // Tried the permuter (swap, move, compound, extract, inline, args).
 void cLessonScript::update()
 {
