@@ -29,7 +29,6 @@ What is compared, and what is deliberately not:
   - stack memory is private: only what is passed to a callee by pointer is looked at, 16 bytes of it; where the
     retail callee stores through such a pointer, both sides get the same made-up words;
   - memset and memcpy are carried out;
-  - memset and memcpy are carried out;
   - a trial where a side reaches the step or call limit compares only the calls both made (and says "loop" if
     retail returns quickly and ours never does);
   - floats are compared with a small tolerance; the FPU has no NaN or infinity and no denormals, as the EE's.
@@ -625,7 +624,8 @@ class Run:
             elif op == 'dsrlv':
                 W(a[0], (G(a[1]) & M64) >> (G(a[2]) & 63))
             elif op == 'mfc0':                  # the cycle counter and status register: the same on both sides
-                W(a[0], 0x10000 * len(self.trace))
+                # status register: after di the enable bit is clear, or a DI loop would never end
+                W(a[0], 0 if a[1] == '$12' else 0x10000 * len(self.trace))
             elif op in ('dsll', 'dsll32'):
                 W(a[0], (G(a[1]) << (imm(a[2]) + (32 if op.endswith('32') else 0))) & M64)
             elif op in ('dsrl', 'dsrl32'):
@@ -1001,10 +1001,6 @@ class Run:
         if target in ('memset', 'memcpy') and G('a2') & M32 <= 0x800:
             for k in range(G('a2') & M32):
                 self.store(G('a0') + k, G('a1') if target == 'memset' else self.byte(self.o.tr((G('a1') + k) & M32)), 1)
-        # the two library routines whose effect is known
-        if target in ('memset', 'memcpy') and G('a2') & M32 <= 0x800:
-            for k in range(G('a2') & M32):
-                self.store(G('a0') + k, G('a1') if target == 'memset' else self.byte(self.o.tr((G('a1') + k) & M32)), 1)
         # out parameters
         if 'func_0016F858' in target:
             for k in range(4):
@@ -1316,10 +1312,6 @@ def compare_trial(a, b, sym, want_ret, verbose):
         both = x[3] & y[3]
         if indirect:
             params = {r for r in both if r in xi or r in x[2]} | {'a0'}
-            # a register holding the target or the vtable it came from is the call's own business
-            at = int(name.split(':')[1], 16)
-            params -= {r for r in params if r != 'a0' and r in xi and
-                       (xi[r] == at or any(a.load0(xi[r] + k, 4) == at for k in range(0, 0x100, 4)))}
             # a register holding the target or the vtable it came from is the call's own business
             at = int(name.split(':')[1], 16)
             params -= {r for r in params if r != 'a0' and r in xi and
