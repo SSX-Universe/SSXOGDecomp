@@ -442,6 +442,7 @@ class Run:
         R = collections.defaultdict(int)
         F = collections.defaultdict(int)
         V = collections.defaultdict(lambda: [0, 0, 0, 0])
+        V['vf0'] = [0, 0, 0, 0x3f800000]                # the VU's constant register: (0, 0, 0, 1)
         ACC = [0.0] * 4
         ACC_Q = [0.0]
         RND = [0x2a5a5a]
@@ -727,10 +728,9 @@ class Run:
                 cc = x < y if op == 'c.lt.s' else x <= y if op == 'c.le.s' else x == y
             elif op.startswith(('vmul', 'vmadd', 'vadd', 'vsub', 'vmsub')) and not op.startswith('vmulq'):
                 base, _, mask = op.partition('.')
-                acc = base in ('vmulax', 'vmulay', 'vmulaz', 'vmulaw', 'vmadda', 'vmaddax', 'vmadday', 'vmaddaz',
-                               'vmaddaw', 'vmula')
                 # the disassembly writes the fields on the register names too ($vf5xyzw)
                 regs = [re.match(r'\$?(vf\d+|\w+)', x)[1] for x in a]
+                acc = regs[0].startswith('ACC')         # vmulax, vmadday, and the vadday of the dot products
                 bc = base[-1] if base[-1] in 'xyzw' else None
                 sv = V[regs[1]]
                 tv = V[regs[2]]
