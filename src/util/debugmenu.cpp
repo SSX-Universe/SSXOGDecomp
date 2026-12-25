@@ -368,7 +368,7 @@ cSoundVolumeMenu::cSoundVolumeMenu()
       PresetItem(9, &Preset, "Presets", 6, PresetNames), LanguageItem(10, &Language, "Language", 4, LanguageNames),
       SongItem(11)
 {
-    Preset = D_002C56E8->Unknown8B6D4;
+    Preset = D_002C56E8->mPreset;
     MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
     MusicVolume = static_cast<int>(D_002C56E8->Unknown8B6DC);
     SFXVolume = static_cast<int>(D_002C56E8->Unknown8B6E4);

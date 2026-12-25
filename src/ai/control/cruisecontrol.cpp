@@ -175,7 +175,7 @@ INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__14cCruiseControli);
 void cCruiseControl::gainFocus(int previous)
 {
     cCruiseControlState::LookBehindSec = 0.0f;
-    Unknown0C = 0;
+    IsJumpHeld = 0;
     RailslideMode = 0;
 }
 #endif
@@ -196,14 +196,14 @@ void cCruiseControl::update(const tControlCmd& cmd)
     func_00111AF8(cmd.CruiseCmd.getUnknown6(), cmd.CruiseCmd.getUnknown7());
     func_00138C18();
     func_00111C18();
-    if (Unknown0C) {
-        Unknown0C = cmd.CruiseCmd.Unknown1 || cmd.CruiseCmd.Unknown2;
+    if (IsJumpHeld) {
+        IsJumpHeld = cmd.CruiseCmd.Unknown1 || cmd.CruiseCmd.Unknown2;
     } else if (cmd.CruiseCmd.Unknown1) {
-        Unknown0C = 1;
+        IsJumpHeld = 1;
     }
     cPrewindControl& prewind = *Handler;
     int unknown = prewind.getUnknown0C();
-    if (unknown && !Unknown0C) {
+    if (unknown && !IsJumpHeld) {
         prewind.setUnknown0C(0);
     }
     if (anim == 0x50) {
@@ -213,7 +213,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
             Crouch.clear();
             Brake.clear();
         }
-    } else if (!unknown && (cmd.CruiseCmd.Unknown3 || Unknown0C)) {
+    } else if (!unknown && (cmd.CruiseCmd.Unknown3 || IsJumpHeld)) {
         moveBrake(0.0f);
         if (Brake.X == 0.0f) {
             Handler->setUnknown08(cmd.CruiseCmd.getUnknown3());
@@ -254,8 +254,8 @@ void cCruiseControl::func_00138C18()
     }
     for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(D_002852F8.getGame()->AI)->Unknown8C; i++) {
         if (i != AIIndex) {
-            float angle = minradian(Slots[i].Unknown04 - Heading);
-            if (Slots[i].Unknown00 < 1477.6294f && EA::Math::fAbs(angle) > 2.0943952f) {
+            float angle = minradian(Slots[i].Theta - Heading);
+            if (Slots[i].XYDist < 1477.6294f && EA::Math::fAbs(angle) > 2.0943952f) {
                 *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_5;
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x238;
                 if ((angle < 0.0f) == IsRidingFakie) {
@@ -767,7 +767,7 @@ void cPrewindControl::slidePrewind(float target, int flip, tBoarderValue* value,
         target = -target;
     }
     value->RateSlide(target, rate * EA::Math::fAbs(target - value->X) *
-                                 (Entry->Unknown0E[10] * 0.32901537f * (1.0f / 255.0f) + 0.8124317f));
+                                 (Entry->Stats[10] * 0.32901537f * (1.0f / 255.0f) + 0.8124317f));
 }
 #endif
 

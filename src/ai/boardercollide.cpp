@@ -161,9 +161,9 @@ void cBoarder::func_0010E6D8()
             other->func_00110EA8(direction);
             other->Position += direction;
         }
-        if (mine->Unknown08 <= getTick() - 3) {
-            mine->Unknown08 = getTick();
-            theirs->Unknown08 = getTick();
+        if (mine->CollideTick <= getTick() - 3) {
+            mine->CollideTick = getTick();
+            theirs->CollideTick = getTick();
             float mass = func_0010A030();
             float otherMass = other->func_0010A030();
             if (hasFinishedWaiting()) {
@@ -204,26 +204,26 @@ void cBoarder::func_0010E6D8()
         cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
         tOpponentInfo* mine = &Slots[i];
         tOpponentInfo* theirs = &other->Slots[AIIndex];
-        if (theirs->Unknown08 == getTick()) {
+        if (theirs->CollideTick == getTick()) {
             continue;
         }
         if (static_cast<unsigned int>(Unknown1E0 - 2) >= 2) {
             continue;
         }
-        if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 158.32506f < mine->Unknown00) {
+        if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 158.32506f < mine->XYDist) {
             continue;
         }
         if (150.0f < EA::Math::fAbs(Position.Vector.Z - other->Position.Vector.Z)) {
             continue;
         }
-        if (getTick() - 3 < mine->Unknown08) {
+        if (getTick() - 3 < mine->CollideTick) {
             continue;
         }
         if (!func_00150F70(reinterpret_cast<cUnknown151980*>(Unknown6CF4), 1) ||
             func_00150F70(reinterpret_cast<cUnknown151980*>(Unknown6CF4), 2)) {
             continue;
         }
-        float angle = minradian(mine->Unknown04 - Heading);
+        float angle = minradian(mine->Theta - Heading);
         if (Unknown1E0 == 3) {
             angle = -angle;
         }
@@ -249,8 +249,8 @@ void cBoarder::func_0010E6D8()
             }
             D_002C56E8->Punch(this, other);
             D_002C56E8->func_001F1A90(other);
-            theirs->Unknown08 = getTick();
-            mine->Unknown08 = getTick();
+            theirs->CollideTick = getTick();
+            mine->CollideTick = getTick();
             mine->Unknown0C++;
         }
     }
@@ -262,7 +262,7 @@ INCLUDE_ASM("ai/boardercollide", doOpponentCollision__8cBoarderP8cBoarderP13tOpp
 // One rider against another: pushes this one away, and by how hard knocks him down or makes him stumble.
 int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4Vector& direction, float impulse)
 {
-    float turn = minradian(Heading - slot->Unknown04);
+    float turn = minradian(Heading - slot->Theta);
     float hardness = EA::Math::fAbs(impulse);
     if (impulse < 0.0f) {
         impulse = -500.0f < impulse ? impulse : -500.0f;
@@ -295,7 +295,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
     float limit = D_0027B810.Mode == 0 ? 530.50287f : 721.13147f;
     if (limit < hardness || MotionState == MS_Railslide) {
         tRiderFrame hit;
-        hit.Rows[0] = Position + direction * slot->Unknown00;
+        hit.Rows[0] = Position + direction * slot->XYDist;
         hit.Rows[1] = !Velocity;
         hit.Rows[2] = direction;
         hit.Unknown30 = impulse;
@@ -583,7 +583,7 @@ void cBoarder::func_00110148()
     if (reach < height) {
         return;
     }
-    D_002C56E8->UnknownA4218 = info.Stype;
+    D_002C56E8->RailSurface = info.Stype;
     bool fall = false;
     bool catches = false;
     SurfaceType = info.Stype;

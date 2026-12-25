@@ -76,7 +76,7 @@ public:
     /* 0x098 */ int mNumEventData;
     /* 0x09C */ int mNumBanks;
     /* 0x0A0 */ cSpeechBank* mBanks[60];
-    /* 0x190 */ int Unknown190;
+    /* 0x190 */ int mSync; // descriptive name
     /* 0x194 */ const t4vect* Unknown194; // where samples are played, or 0 (cBXAudio::PlayPositional takes it)
 };
 

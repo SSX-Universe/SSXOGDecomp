@@ -28,13 +28,13 @@ class tRosterEntry {
 public:
     /* 0x00 */ int Index; // descriptive name: its place in the roster, -1 when unused
     /* 0x04 */ char Name[0xA]; // descriptive name
-    /* 0x0E */ unsigned char Unknown0E[0x10]; // the rider's sixteen values (percent of 255)
+    /* 0x0E */ unsigned char Stats[0x10]; // the rider's sixteen values (percent of 255); descriptive name
     /* 0x1E */ unsigned char Unknown1E;
     /* 0x1F */ char Unknown1F;
     /* 0x20 */ tAIUnknownEntry20 Unknown20[6]; // one per rider
     /* 0x38 */ tRiderId Unknown38;
     /* 0x3C */ tRiderId Unknown3C;
-    /* 0x40 */ tEntryValue Unknown40;
+    /* 0x40 */ tEntryValue IsGoofy; // descriptive name
     /* 0x44 */ tBoardKind Unknown44; // the rider's Unknown420
     /* 0x48 */ tEntryValue Unknown48; // which of the rider's models and textures to load: the board's
     /* 0x4C */ tEntryValue Unknown4C;

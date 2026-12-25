@@ -341,7 +341,7 @@ void cSpinControl::update(const tControlCmd& cmd)
     if ((spin == 0.0f && flip == 0.0f) || cSpinControlState::SpinState == 2) {
         if (cSpinControlState::SpinState != 2) {
             cUnknown151980* clip = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
-            clip->Unknown10Rate = Entry->Unknown0E[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
+            clip->Unknown10Rate = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
             func_00150A10(clip);
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown10Rate = 1.0f;
             cSpinControlState::SpinState = 2;
@@ -413,7 +413,7 @@ void cSpinControl::update(const tControlCmd& cmd)
                 flipLeft -= 6.2831855f;
             }
         }
-        float speed = (Entry->Unknown0E[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f) * 150.536652f;
+        float speed = (Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f) * 150.536652f;
         SpinSpeed = speed * spinLeft * time;
         FlipSpeed = speed * flipLeft * time;
     } else {
@@ -423,7 +423,7 @@ void cSpinControl::update(const tControlCmd& cmd)
         FlipSpeed = rateslide(FlipSpeed, flip, time * 75.0f);
     }
 
-    float decay = Entry->Unknown0E[12] * 0.00201433897f * (1.0f / 255.0f) + 0.99301171f;
+    float decay = Entry->Stats[12] * 0.00201433897f * (1.0f / 255.0f) + 0.99301171f;
     cSpinControlState::MinSpinSpeed *= decay;
     cSpinControlState::MaxSpinSpeed *= decay;
     cSpinControlState::MinFlipSpeed *= decay;
@@ -662,7 +662,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
             if (IsRidingFakie) {
                 y = -y;
             }
-            float scale = Entry->Unknown0E[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
+            float scale = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
             float flip = scale * y * 5.25308037f;
             float spin = scale * x * 5.25308037f;
             if (IsRidingFakie) {
@@ -727,7 +727,7 @@ INCLUDE_ASM("ai/control/spincontrol", func_0013C838);
 // Turns the board by the two sticks while they are held, and lets it swing back when they aren't.
 extern "C" void func_0013C838(cUnknown7E0Control* control, const tControlCmd& cmd, int active)
 {
-    float rate = (control->Entry->Unknown0E[2] * 0.654503107f * (1.0f / 255.0f) + 0.54741764f) * 1.50271153f;
+    float rate = (control->Entry->Stats[2] * 0.654503107f * (1.0f / 255.0f) + 0.54741764f) * 1.50271153f;
     float first = control->BoostPulse.X;
     float second = control->BoostPulseHold.X;
     control->BoostPulse.update();

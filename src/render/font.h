@@ -108,8 +108,8 @@ public:
     /* 0x1C */ float ScaleY;
     /* 0x20 */ int FirstCode;
     /* 0x24 */ int LastLinearCode;
-    /* 0x28 */ int Unknown28; // the texture's width and height; text() divides v by this one and u by the next
-    /* 0x2C */ int Unknown2C;
+    /* 0x28 */ int TextureWidth; // the texture's width and height; text() divides v by this one and u by the next
+    /* 0x2C */ int TextureHeight;
     /* 0x30 */ int TextureID;
 };
 

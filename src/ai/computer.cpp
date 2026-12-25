@@ -82,7 +82,7 @@ static inline float getJumpTime(int fixed, const tRosterEntry* entry)
     if (fixed) {
         return 0.3f;
     }
-    return getSkillTime(entry->Unknown0E[6]);
+    return getSkillTime(entry->Stats[6]);
 }
 
 // The race that is set up: the part of the game's settings object (gGameData) from 0x1278.
@@ -356,7 +356,7 @@ void cComputer::getRailslideCmd(tComputerInput* input)
     float size = EA::Math::fAbs(turn);
     if (size > 0.1f) {
         input->Air.Unknown5 = static_cast<int>(turn * 31.0f);
-    } else if (rollSkill(Entry->Unknown0E[15])) {
+    } else if (rollSkill(Entry->Stats[15])) {
         input->Air.Unknown3 = 1;
         if (mSpinAxis == 0.0f) {
             mSpinAxis = turn;
@@ -386,7 +386,7 @@ void cComputer::func_001207B8(tComputerInput* input)
         return;
     }
     if (mIsNaturalAir) {
-        float needed = getSkillTime(Entry->Unknown0E[6]);
+        float needed = getSkillTime(Entry->Stats[6]);
         if (needed < AirPredictor.getUnknown4C() && needed < time) {
             mGrabID = chooseRandomGrab();
             mIsNaturalAir = 0;
@@ -521,20 +521,20 @@ bool cComputer::func_00120F18(int* side)
         return false;
     }
     if (D_0027B810.Mode == 0) {
-        int skill = Entry->Unknown0E[1];
+        int skill = Entry->Stats[1];
         if (!(static_cast<int>(_AIrand() % 100 - 90) < skill)) {
             return false;
         }
     } else {
-        int skill = Entry->Unknown0E[1];
+        int skill = Entry->Stats[1];
         if (!(static_cast<int>(_AIrand() % 100 - 48) < skill)) {
             return false;
         }
     }
     cGame* game = D_002852F8.getGame();
     for (int i = 0; i < game->AI->NumberOfRidersAllocated; i++) {
-        if (i != AIIndex && Slots[i].Unknown00 < 200.0f) {
-            float across = minradian(Heading - Slots[i].Unknown04);
+        if (i != AIIndex && Slots[i].XYDist < 200.0f) {
+            float across = minradian(Heading - Slots[i].Theta);
             if (0.523598790f < EA::Math::fAbs(across) && EA::Math::fAbs(across) < 2.61799383f) {
                 *side = 0.0f < across ? 1 : 0;
                 return true;
@@ -550,7 +550,7 @@ INCLUDE_ASM("ai/computer", checkForTargets__9cComputerPi);
 bool cComputer::checkForTargets(int* value)
 {
     if (mTargetID >= 0) {
-        if (Slots[mTargetID].Unknown00 > 1050.0f || PathDistXY > 500.0f) {
+        if (Slots[mTargetID].XYDist > 1050.0f || PathDistXY > 500.0f) {
             mTargetID = -1;
         }
     }
@@ -562,10 +562,10 @@ bool cComputer::checkForTargets(int* value)
                 if (other->Entry->Unknown50 == Entry->Unknown50 && other->Entry->Unknown50 != 8) {
                     continue;
                 }
-                float distance = Slots[i].Unknown00;
+                float distance = Slots[i].XYDist;
                 if (!(distance > 500.0f)) {
                     int hit = func_001213F0(i);
-                    float ahead = fCos(minradian(Slots[i].Unknown04 - Heading));
+                    float ahead = fCos(minradian(Slots[i].Theta - Heading));
                     if (hit) {
                         distance *= __builtin_fabsf(ahead) + 1.0f;
                     } else {
@@ -606,7 +606,7 @@ int cComputer::isFarBehind()
     int index = CheckID;
     if (index >= 0) {
         tOpponentInfo* slot = &Slots[index];
-        if (slot->Unknown00 * fCos(slot->Unknown04 - PathHeading + 3.1415927f) < LoCheckOffset) {
+        if (slot->XYDist * fCos(slot->Theta - PathHeading + 3.1415927f) < LoCheckOffset) {
             return 1;
         }
     }
@@ -621,7 +621,7 @@ int cComputer::isFarAhead()
     int index = CheckID;
     if (index >= 0) {
         tOpponentInfo* slot = &Slots[index];
-        if (slot->Unknown00 * fCos(slot->Unknown04 - PathHeading + 3.1415927f) > HiCheckOffset) {
+        if (slot->XYDist * fCos(slot->Theta - PathHeading + 3.1415927f) > HiCheckOffset) {
             return 1;
         }
     }
@@ -691,12 +691,12 @@ void cComputer::setupPrewindState(int left, int right)
     int spin = 0;
     mGrabID = 26;
     if (left || right) {
-        spin = rollSkill(Entry->Unknown0E[15]);
+        spin = rollSkill(Entry->Stats[15]);
     }
     mIsSpinTrick = spin;
     mIsGonnaMessUp = (_AIrand() % 100) * (mAccuracy == 1.0f ? 0.0f : 1.0f - mAccuracy / 14.454015f) > 20.0f;
     mIsNaturalAir = 0;
-    if (rollSkill(Entry->Unknown0E[15])) {
+    if (rollSkill(Entry->Stats[15])) {
         mGrabID = chooseRandomGrab();
     } else {
         mGrabID = 26;
@@ -763,7 +763,7 @@ float cComputer::setupWarp()
     }
     ASSERT(LoCheckOffset < HiCheckOffset);
     tOpponentInfo* slot = &Slots[index];
-    float ahead = -slot->Unknown00 * fCos(slot->Unknown04 - PathHeading);
+    float ahead = -slot->XYDist * fCos(slot->Theta - PathHeading);
     float speed;
     if (ahead < LoCheckOffset) {
         speed = ((ahead - LoCheckOffset) / LoCheckOffset + 1.0f) * 1.1359849f;

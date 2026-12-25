@@ -127,13 +127,13 @@ public:
     /* 0x020 */ t4Vector Unknown020;
     /* 0x030 */ t4Vector Unknown030;
     /* 0x040 */ t4Vector Unknown040[8];
-    /* 0x0C0 */ tBxVertex Unknown0C0[8];
-    /* 0x240 */ float Unknown240;
-    /* 0x244 */ float Unknown244;
-    /* 0x248 */ float Unknown248;
-    /* 0x24C */ float Unknown24C;
-    /* 0x250 */ float Unknown250;
-    /* 0x254 */ tBoarderValue Unknown254;
+    /* 0x0C0 */ tBxVertex Vertices[8];
+    /* 0x240 */ float Height;
+    /* 0x244 */ float HeadOffset;
+    /* 0x248 */ float FadeHeight;
+    /* 0x24C */ float ScreenOffset;
+    /* 0x250 */ float TextureHeight;
+    /* 0x254 */ tBoarderValue Pulse;
 };
 
 struct tAIUnknown3E8Entry {
@@ -223,10 +223,10 @@ INCLUDE_ASM("ai/boarderrender", reset__11cSnowStrips);
 #ifdef SKIP_ASM
 void cSnowStrips::reset()
 {
-    Unknown0018 = 0;
-    Unknown001C = 0;
-    Unknown0010 = 0;
-    Unknown0014 = 0;
+    NumStrips = 0;
+    NewestStrip = 0;
+    RecentTrail = 0;
+    NextStripTime = 0;
 }
 #endif
 
@@ -236,7 +236,7 @@ INCLUDE_ASM("ai/boarderrender", func_001154F0__11cSnowStripsR10tSnowStripfRC8t4V
 void cSnowStrips::func_001154F0(tSnowStrip& strip, float size, const t4Vector& velocity, const t4Vector& side, const t4Vector& up, float jitter, float alpha, float along)
 {
     float scale = 1.0f; // the random share of the radius
-    for (int i = 0; i < strip.Unknown3B4 - 1; i++) {
+    for (int i = 0; i < strip.NumPoints - 1; i++) {
         scale += frand(-0.3f, 0.3f);
         if (scale < 0.8f) {
             scale = 1.6f - scale;
@@ -244,19 +244,19 @@ void cSnowStrips::func_001154F0(tSnowStrip& strip, float size, const t4Vector& v
         if (scale > 1.2f) {
             scale = 2.4f - scale;
         }
-        float angle = (i * 2) * EA::Math::kPi / (strip.Unknown3B4 - 1.0f);
+        float angle = (i * 2) * EA::Math::kPi / (strip.NumPoints - 1.0f);
         float wave = fabsf(minradian(angle) / EA::Math::kPi) * 2.0f - 1.0f;
         float sine, cosine;
         fSinCos(angle, &sine, &cosine);
         t4Vector offset = cosine * side + sine * up;
         float radius = (1.0f - jitter * wave) * scale * size;
-        strip.Unknown000[i] = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
-        strip.Unknown190[i] = radius * (offset + along * velocity);
+        strip.Offsets[i] = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+        strip.Velocities[i] = radius * (offset + along * velocity);
         strip.Unknown340[i] = alpha * scale;
     }
-    strip.Unknown000[strip.Unknown3B4 - 1] = strip.Unknown000[0];
-    strip.Unknown190[strip.Unknown3B4 - 1] = strip.Unknown190[0];
-    strip.Unknown340[strip.Unknown3B4 - 1] = strip.Unknown340[0];
+    strip.Offsets[strip.NumPoints - 1] = strip.Offsets[0];
+    strip.Velocities[strip.NumPoints - 1] = strip.Velocities[0];
+    strip.Unknown340[strip.NumPoints - 1] = strip.Unknown340[0];
 }
 #endif
 
@@ -269,7 +269,7 @@ void cSnowStrips::func_001157F0(tSnowStrip& strip, float size, const t4Vector& l
 {
     float scale = 1.0f; // the random share of the radius
     float spread = frand(EA::Math::kPi / 6.0f, EA::Math::kPi * 55.0f / 180.0f); // half the fan's angle
-    for (int i = 0; i < strip.Unknown3B4; i++) {
+    for (int i = 0; i < strip.NumPoints; i++) {
         scale += frand(-0.3f, 0.3f);
         if (scale < 0.8f) {
             scale = 1.6f - scale;
@@ -277,15 +277,15 @@ void cSnowStrips::func_001157F0(tSnowStrip& strip, float size, const t4Vector& l
         if (scale > 1.2f) {
             scale = 2.4f - scale;
         }
-        float place = i / (strip.Unknown3B4 - 1.0f) * 2.0f - 1.0f; // from -1 to 1
+        float place = i / (strip.NumPoints - 1.0f) * 2.0f - 1.0f; // from -1 to 1
         float square = place * place;
         float sine, cosine;
         fSinCos(place * spread, &sine, &cosine);
         float taper = 1.0f - square * square;
         t4Vector offset = cosine * side + sine * up;
         float radius = scale * size * taper;
-        strip.Unknown000[i] = across * width * place;
-        strip.Unknown190[i] = radius * (offset + along * lean);
+        strip.Offsets[i] = across * width * place;
+        strip.Velocities[i] = radius * (offset + along * lean);
         strip.Unknown340[i] = alpha * scale * taper;
     }
 }
@@ -298,31 +298,31 @@ void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4
                                           const t4Vector& b)
 {
     const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
-    if (boarder->HitType == tUnknown2E0_2 || surface->Unknown54 < 0.02f || b.Vector.Z < 0.3f) {
+    if (boarder->HitType == tUnknown2E0_2 || surface->StripOpacity < 0.02f || b.Vector.Z < 0.3f) {
         return;
     }
-    float distance = ~(position - Unknown0000);
-    if (Unknown0018 != 0 && (distance == 0.0f || Unknown0010 > 0.3f)) {
+    float distance = ~(position - LastPosition);
+    if (NumStrips != 0 && (distance == 0.0f || RecentTrail > 0.3f)) {
         return;
     }
-    Unknown0000 = position;
-    Unknown0010 += 100.0f / distance;
-    if (Unknown0018 < 5) {
-        Unknown0018++;
+    LastPosition = position;
+    RecentTrail += 100.0f / distance;
+    if (NumStrips < 5) {
+        NumStrips++;
     }
-    Unknown001C = (Unknown001C + 4) % 5;
-    tSnowStrip& strip = Unknown0020[Unknown001C];
+    NewestStrip = (NewestStrip + 4) % 5;
+    tSnowStrip& strip = Strips[NewestStrip];
     t4Vector flat = a - b * (a * b);
     t4Vector side = !(flat % b);
     t4Vector up = b % side;
-    strip.Unknown3B8 = 0.0f;
-    strip.Unknown3BC = kStripLife;
-    strip.Unknown3B4 = 25;
-    strip.Unknown3A4 = boarder->Handler->TotalLight;
-    strip.Unknown320 = position + 5.0f * b;
-    strip.Unknown330 = throwVelocity(boarder->Velocity - b * (boarder->Velocity * b), b);
+    strip.Age = 0.0f;
+    strip.Life = kStripLife;
+    strip.NumPoints = 25;
+    strip.Colour = boarder->Handler->TotalLight;
+    strip.Position = position + 5.0f * b;
+    strip.Velocity = throwVelocity(boarder->Velocity - b * (boarder->Velocity * b), b);
     float size = frand(250.0f, 400.0f);
-    func_001154F0(strip, size, b, up, side, frand(0.0f, 0.3f), surface->Unknown54 * 0.8f, 0.4f);
+    func_001154F0(strip, size, b, up, side, frand(0.0f, 0.3f), surface->StripOpacity * 0.8f, 0.4f);
 }
 #endif
 
@@ -333,7 +333,7 @@ INCLUDE_ASM("ai/boarderrender", func_00115FC8__11cSnowStripsP8cBoarderf);
 void cSnowStrips::func_00115FC8(cBoarder* boarder, float amount)
 {
     const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
-    if (boarder->HitType == tUnknown2E0_2 || surface->Unknown54 < 0.02f) {
+    if (boarder->HitType == tUnknown2E0_2 || surface->StripOpacity < 0.02f) {
         return;
     }
     float speed = amount * -0.28114587f;
@@ -343,21 +343,21 @@ void cSnowStrips::func_00115FC8(cBoarder* boarder, float amount)
     if (speed > 490.53189f) {
         speed = 490.53189f;
     }
-    if (Unknown0018 < 5) {
-        Unknown0018++;
+    if (NumStrips < 5) {
+        NumStrips++;
     }
-    Unknown001C = (Unknown001C + 4) % 5;
-    tSnowStrip& strip = Unknown0020[Unknown001C];
+    NewestStrip = (NewestStrip + 4) % 5;
+    tSnowStrip& strip = Strips[NewestStrip];
     t4Vector flat = boarder->Velocity - boarder->GroundNormal * (boarder->Velocity * boarder->GroundNormal);
     t4Vector side = !(flat % boarder->GroundNormal);
     t4Vector up = boarder->GroundNormal % side;
-    strip.Unknown3BC = (speed * (0.8f / 490.53189f) + 0.2f) * kStripLife;
-    strip.Unknown3B4 = 25;
-    strip.Unknown3B8 = 0.0f;
-    strip.Unknown3A4 = boarder->Handler->TotalLight;
-    strip.Unknown320 = boarder->SurfacePos + 3.0f * boarder->GroundNormal;
-    strip.Unknown330 = throwVelocity(flat, boarder->GroundNormal);
-    func_001154F0(strip, speed, boarder->GroundNormal, up, side, bracket(0.2f, ~flat / boarder->Unknown160, 0.8f), surface->Unknown54 * 0.8f, 0.4f);
+    strip.Life = (speed * (0.8f / 490.53189f) + 0.2f) * kStripLife;
+    strip.NumPoints = 25;
+    strip.Age = 0.0f;
+    strip.Colour = boarder->Handler->TotalLight;
+    strip.Position = boarder->SurfacePos + 3.0f * boarder->GroundNormal;
+    strip.Velocity = throwVelocity(flat, boarder->GroundNormal);
+    func_001154F0(strip, speed, boarder->GroundNormal, up, side, bracket(0.2f, ~flat / boarder->Unknown160, 0.8f), surface->StripOpacity * 0.8f, 0.4f);
 }
 #endif
 
@@ -367,21 +367,21 @@ INCLUDE_ASM("ai/boarderrender", update__11cSnowStripsP8cBoarder);
 // Throws up a new strip when the rider digs an edge in, and moves the old ones.
 void cSnowStrips::update(cBoarder* boarder)
 {
-    Unknown0010 *= 0.6666666f;
+    RecentTrail *= 0.6666666f;
     float lean = EA::Math::fAbs(boarder->Brake.X); // named: the match needs it
     if (boarder->HitType != tUnknown2E0_2 && lean > 0.7f && boarder->MotionState == MS_Ground) {
         const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
-        if (Unknown0014 <= 0.0f || surface->Unknown54 < 0.02f) {
+        if (NextStripTime <= 0.0f || surface->StripOpacity < 0.02f) {
             float speed = boarder->Unknown160 * 0.5396713f;
             if (speed > 71.93751f) {
                 if (speed > kStripMaxSpeed) {
                     speed = kStripMaxSpeed;
                 }
-                if (Unknown0018 < 5) {
-                    Unknown0018++;
+                if (NumStrips < 5) {
+                    NumStrips++;
                 }
-                Unknown001C = (Unknown001C + 4) % 5;
-                tSnowStrip& strip = Unknown0020[Unknown001C];
+                NewestStrip = (NewestStrip + 4) % 5;
+                tSnowStrip& strip = Strips[NewestStrip];
                 const t4Vector& normal = boarder->GroundNormal;
                 t4Vector flat = boarder->Velocity - normal * (boarder->Velocity * normal);
                 const t4Matrix& board = boarder->BoardMatrix;
@@ -393,30 +393,30 @@ void cSnowStrips::update(cBoarder* boarder)
                 if (across * side < 0.0f) {
                     side = -side;
                 }
-                strip.Unknown3B8 = 0.0f;
-                strip.Unknown3B4 = 12;
-                strip.Unknown3BC = (speed * (0.8f / kStripMaxSpeed) + 0.2f) * kStripLife;
-                strip.Unknown3A4 = boarder->Handler->TotalLight;
-                strip.Unknown320 = boarder->SurfacePos;
-                strip.Unknown330 = flat;
-                func_001157F0(strip, speed, normal, forward, side, across, 80.0f, surface->Unknown54 * 0.4f, 0.4f);
-                Unknown0014 += (1.0f - speed * (0.6f / kStripMaxSpeed)) * 0.25f + frand(0.0f, 0.08f);
+                strip.Age = 0.0f;
+                strip.NumPoints = 12;
+                strip.Life = (speed * (0.8f / kStripMaxSpeed) + 0.2f) * kStripLife;
+                strip.Colour = boarder->Handler->TotalLight;
+                strip.Position = boarder->SurfacePos;
+                strip.Velocity = flat;
+                func_001157F0(strip, speed, normal, forward, side, across, 80.0f, surface->StripOpacity * 0.4f, 0.4f);
+                NextStripTime += (1.0f - speed * (0.6f / kStripMaxSpeed)) * 0.25f + frand(0.0f, 0.08f);
             }
         } else {
-            Unknown0014 -= 1.0f / 60.0f;
+            NextStripTime -= 1.0f / 60.0f;
         }
     } else {
-        Unknown0014 = 0.0f;
+        NextStripTime = 0.0f;
     }
-    for (int i = 0; i < Unknown0018; i++) {
-        tSnowStrip& strip = Unknown0020[(Unknown001C + i) % 5];
-        strip.Unknown3B8 += 1.0f / 60.0f;
-        if (strip.Unknown3B8 > kStripLife) {
-            Unknown0018 = i;
+    for (int i = 0; i < NumStrips; i++) {
+        tSnowStrip& strip = Strips[(NewestStrip + i) % 5];
+        strip.Age += 1.0f / 60.0f;
+        if (strip.Age > kStripLife) {
+            NumStrips = i;
             break;
         }
-        strip.Unknown330 *= 0.98197895f;
-        strip.Unknown320 += (1.0f / 60.0f) * strip.Unknown330;
+        strip.Velocity *= 0.98197895f;
+        strip.Position += (1.0f / 60.0f) * strip.Velocity;
     }
 }
 #endif
@@ -436,11 +436,11 @@ static inline float expNeg(float x)
 
 t4Vector cSnowStrips::getPoint(const tSnowStrip* strip, int index, float time)
 {
-    float age = strip->Unknown3B8;
+    float age = strip->Age;
     t4Vector gravity(0.0f, 0.0f, -55.555553f, 0.0f);
-    t4Vector drift = strip->Unknown190[index] * time;
+    t4Vector drift = strip->Velocities[index] * time;
     t4Vector fall = gravity * time * (time * 0.2f + 0.8f);
-    return strip->Unknown320 + strip->Unknown000[index] + drift * (1.0f - expNeg(age * 1.25f)) + fall * age;
+    return strip->Position + strip->Offsets[index] + drift * (1.0f - expNeg(age * 1.25f)) + fall * age;
 }
 #endif
 
@@ -450,31 +450,31 @@ INCLUDE_ASM("ai/boarderrender", func_00116A28__11cSnowStrips);
 // Draws every strip that is still alive and in view, as four bands reaching back along its flight.
 void cSnowStrips::func_00116A28()
 {
-    if (Unknown0018 != 0) {
+    if (NumStrips != 0) {
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
         D_00295E90.func_0011ECF8(0);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ED38(1);
         D_00295E90.func_0011ED28(0, 0, 0.08f);
         D_00295E90.func_0011ED08(2, 0);
-        for (int i = 0; i < Unknown0018; i++) {
-            tSnowStrip& strip = Unknown0020[(Unknown001C + i) % 5];
-            if (strip.Unknown3B8 > strip.Unknown3BC) {
+        for (int i = 0; i < NumStrips; i++) {
+            tSnowStrip& strip = Strips[(NewestStrip + i) % 5];
+            if (strip.Age > strip.Life) {
                 continue;
             }
-            t4Vector min = strip.Unknown320 - t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
-            t4Vector max = strip.Unknown320 + t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
+            t4Vector min = strip.Position - t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
+            t4Vector max = strip.Position + t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
             if (D_00295E90.func_001BE110(min, max) == 1) {
                 continue;
             }
-            tBoarderRenderVector colour = strip.Unknown3A4;
+            tBoarderRenderVector colour = strip.Colour;
             greyOut(colour, 0.75041556f);
             int red = static_cast<int>(bracket(0.0f, colour.Values[1] + 0.5286169f, 1.9941003f) * 128.0f);
             int green = static_cast<int>(bracket(0.0f, colour.Values[2] + 0.5286169f, 1.9941003f) * 128.0f);
             int blue = static_cast<int>(bracket(0.0f, colour.Values[3] + 0.5286169f, 1.9941003f) * 128.0f);
             float lastV = 0.0f; // the texture row of the band's near edge
             t4Vector previous[25]; // where each point of the far edge of the last band was
-            for (int k = 0; k < strip.Unknown3B4; k++) {
+            for (int k = 0; k < strip.NumPoints; k++) {
                 previous[k] = getPoint(&strip, k, 0.0f);
             }
             for (int band = 1; band < 5; band++) {
@@ -482,8 +482,8 @@ void cSnowStrips::func_00116A28()
                 float v = 1.0f - time;
                 int count = 0;
                 tBxVertex vertices[50];
-                for (int k = 0; k < strip.Unknown3B4; k++) {
-                    int alpha = static_cast<int>((strip.Unknown3BC - strip.Unknown3B8) *
+                for (int k = 0; k < strip.NumPoints; k++) {
+                    int alpha = static_cast<int>((strip.Life - strip.Age) *
                                                  (strip.Unknown340[k] * 128.0f / kStripLife));
                     float along = k * 0.25f; // the point's place across the texture
                     t4Vector point = getPoint(&strip, k, time);
@@ -531,11 +531,11 @@ INCLUDE_ASM("ai/boarderrender", reset__11cSnowBursts);
 #ifdef SKIP_ASM
 void cSnowBursts::reset()
 {
-    Unknown0970.reset();
-    Unknown0960 = 0;
-    Unknown0964 = 0;
-    Unknown096C = 0;
-    Unknown0968 = 0;
+    Strips.reset();
+    NumBursts = 0;
+    OldestBurst = 0;
+    Strength = 0;
+    RecentBursts = 0;
 }
 #endif
 
@@ -545,12 +545,12 @@ INCLUDE_ASM("ai/boarderrender", addTrail__11cSnowBurstsP8cBoarderRC8t4VectorT2T2
 void cSnowBursts::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                          const t4Vector& b)
 {
-    Unknown0970.addTrail(boarder, position, a, b);
+    Strips.addTrail(boarder, position, a, b);
     if (boarder->HitType != tUnknown2E0_2) {
-        if (Unknown0968 < 0.7f) {
+        if (RecentBursts < 0.7f) {
             addParticle(boarder->Handler->TotalLight, position, b, a, 0.1f);
         }
-        Unknown096C = minFloat(Unknown096C + 0.5f, 2.0f);
+        Strength = minFloat(Strength + 0.5f, 2.0f);
     }
 }
 #endif
@@ -567,7 +567,7 @@ static inline int clampInt(int x, int lo, int hi)
 // Throws up spray around the board, more of it the faster the rider goes.
 void cSnowBursts::func_001171D8(cBoarder* boarder, float speed)
 {
-    Unknown0970.func_00115FC8(boarder, speed);
+    Strips.func_00115FC8(boarder, speed);
     if (boarder->HitType == tUnknown2E0_2) {
         return;
     }
@@ -581,8 +581,8 @@ void cSnowBursts::func_001171D8(cBoarder* boarder, float speed)
         position += frand(-40.0f, 40.0f) * boarder->DigDir;
         addParticle(light, position, boarder->GroundNormal, boarder->Velocity, 0.1f);
     }
-    Unknown096C = minFloat(Unknown096C + spread, 1.5f);
-    Unknown0968 = 1.0f;
+    Strength = minFloat(Strength + spread, 1.5f);
+    RecentBursts = 1.0f;
 }
 #endif
 
@@ -593,12 +593,12 @@ INCLUDE_ASM("ai/boarderrender", addParticle__11cSnowBurstsRC20tBoarderRenderVect
 void cSnowBursts::addParticle(const tBoarderRenderVector& colour, const t4Vector& position,
                                          const t4Vector& a, const t4Vector& b, float amount)
 {
-    if (Unknown0960 == 30) {
-        Unknown0964 = (Unknown0964 + 1) % 30;
-        Unknown0960 = 29;
+    if (NumBursts == 30) {
+        OldestBurst = (OldestBurst + 1) % 30;
+        NumBursts = 29;
     }
-    tBoardSprayParticle99B0& particle = Unknown0000[(Unknown0964 + Unknown0960) % 30];
-    Unknown0960++;
+    tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + NumBursts) % 30];
+    NumBursts++;
     int flipX = BXrand() & 1;
     int flipY = BXrand() & 1;
     particle.Unknown40 = 0.0f;
@@ -612,7 +612,7 @@ void cSnowBursts::addParticle(const tBoarderRenderVector& colour, const t4Vector
     greyOut(particle.Unknown20, 0.5f);
     particle.Unknown20.Values[0] = 0.0f;
     clampColour(particle.Unknown20, 0.0f, 1.0f);
-    Unknown0968 += 1.0f;
+    RecentBursts += 1.0f;
 }
 #endif
 
@@ -621,27 +621,27 @@ INCLUDE_ASM("ai/boarderrender", func_00117788__11cSnowBurstsP8cBoarder);
 // Ages the snow thrown up, and throws more up while he carves fast.
 void cSnowBursts::func_00117788(cBoarder* boarder)
 {
-    Unknown0970.update(boarder);
+    Strips.update(boarder);
     if (boarder->HitType != tUnknown2E0_2 && fabsf(boarder->Brake.X) > 0.7f &&
         boarder->MotionState == MS_Ground && boarder->Unknown160 > 277.77777f) {
-        Unknown096C = minFloat(Unknown096C + 0.05f, 1.0f);
+        Strength = minFloat(Strength + 0.05f, 1.0f);
     }
-    if (Unknown096C > 0.0f) {
-        float amount = Unknown096C * 0.1f; // how much is thrown up
-        if (Unknown0968 < amount + 0.5f) {
+    if (Strength > 0.0f) {
+        float amount = Strength * 0.1f; // how much is thrown up
+        if (RecentBursts < amount + 0.5f) {
             addParticle(boarder->Handler->TotalLight, boarder->SurfacePos, boarder->GroundNormal,
                           boarder->Velocity, amount * 0.5f);
         }
-        Unknown096C -= 1.0f / 60.0f;
+        Strength -= 1.0f / 60.0f;
     }
-    Unknown0968 *= 0.6666666f;
-    for (int i = Unknown0960 - 1; i >= 0; i--) {
-        int index = Unknown0964 + i;
-        tBoardSprayParticle99B0& particle = Unknown0000[index % 30];
+    RecentBursts *= 0.6666666f;
+    for (int i = NumBursts - 1; i >= 0; i--) {
+        int index = OldestBurst + i;
+        tBoardSprayParticle99B0& particle = Bursts[index % 30];
         particle.Unknown40 += 1.0f / 60.0f;
         if (particle.Unknown40 > 2.0f) {
-            Unknown0960 -= i + 1;
-            Unknown0964 = (index + 1) % 30;
+            NumBursts -= i + 1;
+            OldestBurst = (index + 1) % 30;
             break;
         }
     }
@@ -654,13 +654,13 @@ INCLUDE_ASM("ai/boarderrender", func_00117950__11cSnowBursts);
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
 void cSnowBursts::func_00117950()
 {
-    Unknown0970.func_00116A28();
+    Strips.func_00116A28();
     D_00295E90.func_0011ED28(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED48(5);
     D_00295E90.func_0011ED08(2, 0);
-    for (int i = 0; i < Unknown0960; i++) {
-        tBoardSprayParticle99B0& particle = Unknown0000[(Unknown0964 + i) % 30];
+    for (int i = 0; i < NumBursts; i++) {
+        tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
         ASSERT((unsigned)particle.Unknown44 < 4);
         int texture = particle.Unknown44 + 24;
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[texture], 1);
@@ -704,8 +704,8 @@ INCLUDE_ASM("ai/boarderrender", reset__10cSnowPuffs);
 #ifdef SKIP_ASM
 void cSnowPuffs::reset()
 {
-    Unknown1C10 = 0;
-    Unknown1C14 = 0;
+    NumPuffs = 0;
+    OldestPuff = 0;
 }
 #endif
 
@@ -715,13 +715,13 @@ INCLUDE_ASM("ai/boarderrender", update__10cSnowPuffsP8cBoarder);
 // Ages the particles and adds one where the board has moved far enough.
 void cSnowPuffs::update(cBoarder* boarder)
 {
-    for (int i = Unknown1C10 - 1; i >= 0; i--) {
-        int index = Unknown1C14 + i;
-        tBoardSprayParticle0& particle = Unknown0010[index % 64];
+    for (int i = NumPuffs - 1; i >= 0; i--) {
+        int index = OldestPuff + i;
+        tBoardSprayParticle0& particle = Puffs[index % 64];
         particle.Unknown00 += 1.0f / 60.0f;
         if (particle.Unknown00 > 2.0f) {
-            Unknown1C10 -= i + 1;
-            Unknown1C14 = (index + 1) % 64;
+            NumPuffs -= i + 1;
+            OldestPuff = (index + 1) % 64;
             break;
         }
     }
@@ -734,13 +734,13 @@ void cSnowPuffs::update(cBoarder* boarder)
     if (!isPowder && !(EA::Math::fAbs(boarder->Lean.X) > 0.2f)) {
         return;
     }
-    if (~(position - Unknown0000) > 70.0f) {
-        if (Unknown1C10 == 64) {
-            Unknown1C14 = (Unknown1C14 + 1) % 64;
-            Unknown1C10 = 63;
+    if (~(position - LastPosition) > 70.0f) {
+        if (NumPuffs == 64) {
+            OldestPuff = (OldestPuff + 1) % 64;
+            NumPuffs = 63;
         }
-        tBoardSprayParticle0& particle = Unknown0010[(Unknown1C14 + Unknown1C10) % 64];
-        Unknown1C10++;
+        tBoardSprayParticle0& particle = Puffs[(OldestPuff + NumPuffs) % 64];
+        NumPuffs++;
         float amount = EA::Math::fAbs(boarder->Lean.X);
         if (isPowder) {
             amount = 1.0f;
@@ -762,7 +762,7 @@ void cSnowPuffs::update(cBoarder* boarder)
         particle.Unknown5C = 2.0f;
         particle.Unknown60 = 80.0f;
         particle.Unknown64 = 400.0f;
-        Unknown0000 = position;
+        LastPosition = position;
     }
 }
 #endif
@@ -777,8 +777,8 @@ void cSnowPuffs::func_001180F0()
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED48(5);
     D_00295E90.func_0011ED08(2, 0);
-    for (int i = 0; i < Unknown1C10; i++) {
-        tBoardSprayParticle0& particle = Unknown0010[(Unknown1C14 + i) % 64];
+    for (int i = 0; i < NumPuffs; i++) {
+        tBoardSprayParticle0& particle = Puffs[(OldestPuff + i) % 64];
         if (particle.Unknown00 > particle.Unknown5C) {
             continue;
         }
@@ -823,8 +823,8 @@ INCLUDE_ASM("ai/boarderrender", reset__12cPowderPuffs);
 #ifdef SKIP_ASM
 void cPowderPuffs::reset()
 {
-    Unknown0D50 = 0;
-    Unknown0D54 = 0;
+    NumPuffs = 0;
+    OldestPuff = 0;
 }
 #endif
 
@@ -834,28 +834,28 @@ INCLUDE_ASM("ai/boarderrender", update__12cPowderPuffsP8cBoarder);
 // Ages the particles and, on powder, adds some along the board, more the faster the rider goes.
 void cPowderPuffs::update(cBoarder* boarder)
 {
-    for (int i = Unknown0D50 - 1; i >= 0; i--) {
-        int index = Unknown0D54 + i;
-        tBoardSprayParticleB600& particle = Unknown0050[index % 64];
+    for (int i = NumPuffs - 1; i >= 0; i--) {
+        int index = OldestPuff + i;
+        tBoardSprayParticleB600& particle = Puffs[index % 64];
         particle.Unknown00 += 1.0f / 60.0f;
         if (particle.Unknown00 > 1.0f) {
-            Unknown0D50 -= i + 1;
-            Unknown0D54 = (index + 1) % 64;
+            NumPuffs -= i + 1;
+            OldestPuff = (index + 1) % 64;
             break;
         }
     }
-    Unknown0040 = boarder->Handler->TotalLight;
-    greyOut(Unknown0040, 0.5f);
-    Unknown0040.Values[0] = 0.0f;
-    clampColour(Unknown0040, 0.0f, 0.7f);
+    Colour = boarder->Handler->TotalLight;
+    greyOut(Colour, 0.5f);
+    Colour.Values[0] = 0.0f;
+    clampColour(Colour, 0.0f, 0.7f);
     if (boarder->MotionState == MS_Ground) {
-        Unknown0000 = boarder->SurfacePos;
+        Centre = boarder->SurfacePos;
     } else {
-        Unknown0000 = boarder->Position;
+        Centre = boarder->Position;
     }
-    Unknown0010 = !(boarder->Velocity - (boarder->Velocity * boarder->GroundNormal) * boarder->GroundNormal);
-    Unknown0020 = Unknown0010 % boarder->GroundNormal;
-    Unknown0030 = boarder->GroundNormal;
+    Forward = !(boarder->Velocity - (boarder->Velocity * boarder->GroundNormal) * boarder->GroundNormal);
+    Side = Forward % boarder->GroundNormal;
+    Up = boarder->GroundNormal;
     if (boarder->HitType == tUnknown2E0_2 || boarder->MotionState != MS_Ground ||
         (boarder->SurfaceType != 3 && boarder->SurfaceType != 4)) {
         return;
@@ -866,11 +866,11 @@ void cPowderPuffs::update(cBoarder* boarder)
         count = 1;
     }
     for (int i = 0; i < count; i++) {
-        if (Unknown0D50 == 64) {
-            Unknown0D54 = (Unknown0D54 + 1) % 64;
-            Unknown0D50 = 63;
+        if (NumPuffs == 64) {
+            OldestPuff = (OldestPuff + 1) % 64;
+            NumPuffs = 63;
         }
-        tBoardSprayParticleB600& particle = Unknown0050[(Unknown0D54 + Unknown0D50++) % 64];
+        tBoardSprayParticleB600& particle = Puffs[(OldestPuff + NumPuffs++) % 64];
         int flipX = BXrand() & 1;
         int flipY = BXrand() & 1;
         particle.Unknown00 = 0.0f;
@@ -898,8 +898,8 @@ void cPowderPuffs::func_001189A8()
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED48(5);
     D_00295E90.func_0011ED08(2, 0);
-    for (int i = 0; i < Unknown0D50; i++) {
-        tBoardSprayParticleB600& particle = Unknown0050[(Unknown0D54 + i) % 64];
+    for (int i = 0; i < NumPuffs; i++) {
+        tBoardSprayParticleB600& particle = Puffs[(OldestPuff + i) % 64];
         if (particle.Unknown00 > particle.Unknown28) {
             continue;
         }
@@ -908,16 +908,16 @@ void cPowderPuffs::func_001189A8()
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[texture], 1);
         float size = maxFloat(particle.Unknown30 / particle.Unknown28 * particle.Unknown00, particle.Unknown2C);
         if (particle.Unknown00 < particle.Unknown24) {
-            Unknown0040.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
+            Colour.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
         } else {
-            Unknown0040.Values[0] = (particle.Unknown28 - particle.Unknown00) * particle.Unknown20 /
+            Colour.Values[0] = (particle.Unknown28 - particle.Unknown00) * particle.Unknown20 /
                                     (particle.Unknown28 - particle.Unknown24);
         }
         // where the particle is drawn
-        t4Vector position = Unknown0000 + (particle.Unknown14 - particle.Unknown00 * 200.0f) * Unknown0010 +
-                            particle.Unknown18 * Unknown0020 + (size * 0.5f) * Unknown0030;
+        t4Vector position = Centre + (particle.Unknown14 - particle.Unknown00 * 200.0f) * Forward +
+                            particle.Unknown18 * Side + (size * 0.5f) * Up;
         D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
-                                 reinterpret_cast<const tARGB&>(Unknown0040));
+                                 reinterpret_cast<const tARGB&>(Colour));
     }
     D_00295E90.func_0011ED28(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
@@ -938,11 +938,11 @@ INCLUDE_ASM("ai/boarderrender", reset__11cCarveSpray);
 #ifdef SKIP_ASM
 void cCarveSpray::reset()
 {
-    Unknown0030 = 0;
-    Unknown0050 = 0;
-    Unknown0054 = 0;
-    Unknown0000 = 0;
-    Unknown0004 = 0;
+    Jitter = 0;
+    NumPoints = 0;
+    NewestPoint = 0;
+    IsActive = 0;
+    NumAdded = 0;
 }
 #endif
 
@@ -961,11 +961,11 @@ static inline t4Vector flipped(const t4Vector& v, int flip)
 // Moves the trail's particles and adds to it while the rider carves through the snow.
 void cCarveSpray::update(cBoarder* boarder)
 {
-    for (int i = 0; i < Unknown0050; i++) {
-        tBoardSprayParticle1C20& particle = Unknown0060[(Unknown0054 + i) % 75];
+    for (int i = 0; i < NumPoints; i++) {
+        tBoardSprayParticle1C20& particle = Points[(NewestPoint + i) % 75];
         particle.Unknown94 += 1.0f / 60.0f;
         if (particle.Unknown94 > 0.9f) {
-            Unknown0050 = i;
+            NumPoints = i;
             break;
         }
         for (int j = 0; j < 4; j++) {
@@ -984,44 +984,44 @@ void cCarveSpray::update(cBoarder* boarder)
     t4Vector axis(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z, board.Rows[0].Vector.W);
     t4Vector position = boarder->SurfacePos;
     const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
-    t4Vector edge = !((axis % boarder->GroundNormal) + (lean > 0.0f ? surface->Unknown58 : -surface->Unknown58) * boarder->GroundNormal);
+    t4Vector edge = !((axis % boarder->GroundNormal) + (lean > 0.0f ? surface->StripTilt : -surface->StripTilt) * boarder->GroundNormal);
     float speed = boarder->Unknown160;
-    float push = surface->Unknown5C * speed * lean;
-    float amount = maxFloat(surface->Unknown54 * (fabsf(lean) - 0.2f), 0.0f);
-    if (Unknown0000) {
-        if (Unknown0034 != 0.0f && (push < 0.0f) != (Unknown0034 < 0.0f)) {
-            Unknown0000 = 0;
-            placeNewest(position, flipped(axis, boarder->IsRidingFakie), Unknown0040, boarder->Velocity,
-                          Unknown0034 * (Unknown0030 + 1.0f), 0.0f);
+    float push = surface->StripPush * speed * lean;
+    float amount = maxFloat(surface->StripOpacity * (fabsf(lean) - 0.2f), 0.0f);
+    if (IsActive) {
+        if (Width != 0.0f && (push < 0.0f) != (Width < 0.0f)) {
+            IsActive = 0;
+            placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity,
+                          Width * (Jitter + 1.0f), 0.0f);
         } else {
-            Unknown0034 = push * (1.0f / 30.0f) + Unknown0034 * (29.0f / 30.0f);
-            Unknown0040 = !(edge * (1.0f / 6.0f) + (5.0f / 6.0f) * Unknown0040);
+            Width = push * (1.0f / 30.0f) + Width * (29.0f / 30.0f);
+            Direction = !(edge * (1.0f / 6.0f) + (5.0f / 6.0f) * Direction);
             if (boarder->MotionState != MS_Ground || boarder->HitType == tUnknown2E0_2) {
                 amount = 0.0f;
             }
-            Unknown0038 = amount * (1.0f / 3.0f) + Unknown0038 * 0.6666666f;
-            if (Unknown0038 > 0.02f) {
-                if (~(position - Unknown0010) > 25.0f) {
+            Alpha = amount * (1.0f / 3.0f) + Alpha * 0.6666666f;
+            if (Alpha > 0.02f) {
+                if (~(position - LastPosition) > 25.0f) {
                     addParticle(boarder->Handler->TotalLight, 0);
-                    Unknown0010 = position;
+                    LastPosition = position;
                 }
-                placeNewest(position, flipped(axis, boarder->IsRidingFakie), Unknown0040, boarder->Velocity, Unknown0034, Unknown0038);
+                placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity, Width, Alpha);
             } else {
-                Unknown0000 = 0;
-                placeNewest(position, flipped(axis, boarder->IsRidingFakie), Unknown0040, boarder->Velocity, Unknown0034, 0.0f);
+                IsActive = 0;
+                placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity, Width, 0.0f);
             }
         }
     } else if (boarder->MotionState == MS_Ground && fabsf(lean) > 0.3f && boarder->HitType != tUnknown2E0_2) {
-        Unknown0040 = edge;
-        Unknown0034 = 0.0f;
-        Unknown0038 = amount;
-        Unknown0004 = 0;
+        Direction = edge;
+        Width = 0.0f;
+        Alpha = amount;
+        NumAdded = 0;
         addParticle(boarder->Handler->TotalLight, 1);
-        placeNewest(position, flipped(axis, boarder->IsRidingFakie), Unknown0040, boarder->Velocity, Unknown0034, 0.0f);
-        Unknown0010 = position;
+        placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity, Width, 0.0f);
+        LastPosition = position;
         addParticle(boarder->Handler->TotalLight, 0);
-        placeNewest(position, flipped(axis, boarder->IsRidingFakie), Unknown0040, boarder->Velocity, Unknown0034, Unknown0038);
-        Unknown0000 = 1;
+        placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity, Width, Alpha);
+        IsActive = 1;
     }
 }
 #endif
@@ -1031,9 +1031,9 @@ INCLUDE_ASM("ai/boarderrender", placeNewest__11cCarveSprayRC8t4VectorT1T1T1ff);
 void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
                                           const t4Vector& velocity, float width, float alpha)
 {
-    tBoardSprayParticle1C20& particle = Unknown0060[Unknown0054];
-    float size = width * (Unknown0030 + 1.0f);
-    particle.Unknown80.Values[0] = alpha * (Unknown0030 * 1.2f + 1.0f);
+    tBoardSprayParticle1C20& particle = Points[NewestPoint];
+    float size = width * (Jitter + 1.0f);
+    particle.Unknown80.Values[0] = alpha * (Jitter * 1.2f + 1.0f);
     particle.Unknown94 = 0.0f;
     clampColour(particle.Unknown80, 0.0f, 1.0f);
     float scale = 100.0f / ~velocity;
@@ -1041,7 +1041,7 @@ void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, 
         particle.Unknown40[i] = i * 0.25f * size * direction;
         particle.Unknown00[i] = position - 50.0f * across + particle.Unknown40[i] * scale;
     }
-    Unknown0020 = position + 50.0f * across;
+    FrontPosition = position + 50.0f * across;
 }
 #endif
 
@@ -1051,22 +1051,22 @@ INCLUDE_ASM("ai/boarderrender", addParticle__11cCarveSprayRC20tBoarderRenderVect
 // Adds a particle of about this colour at the start of the trail.
 void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
 {
-    Unknown0030 += frand(-0.13333334f, 0.13333334f);
-    if (Unknown0030 > 0.3f) {
-        Unknown0030 = 0.6f - Unknown0030;
+    Jitter += frand(-0.13333334f, 0.13333334f);
+    if (Jitter > 0.3f) {
+        Jitter = 0.6f - Jitter;
     }
-    if (Unknown0030 < -0.3f) {
-        Unknown0030 = -0.6f - Unknown0030;
+    if (Jitter < -0.3f) {
+        Jitter = -0.6f - Jitter;
     }
-    if (Unknown0050 < 75) {
-        Unknown0050++;
+    if (NumPoints < 75) {
+        NumPoints++;
     }
-    Unknown0054 = (Unknown0054 + 74) % 75;
-    tBoardSprayParticle1C20& particle = Unknown0060[Unknown0054];
+    NewestPoint = (NewestPoint + 74) % 75;
+    tBoardSprayParticle1C20& particle = Points[NewestPoint];
     particle.Unknown80 = colour;
     greyOut(particle.Unknown80, 0.8f);
-    float scroll = Unknown0004 * 0.25f;
-    Unknown0004++;
+    float scroll = NumAdded * 0.25f;
+    NumAdded++;
     particle.Unknown90 = scroll - (static_cast<int>(scroll * (1.0f / 64.0f)) * 64.0f + 32.0f);
     particle.Unknown9C = arg;
 }
@@ -1078,14 +1078,14 @@ INCLUDE_ASM("ai/boarderrender", func_001198D8__11cCarveSpray);
 // Draws the trail: a fan from the board to the newest particle, then three bands along the older ones.
 void cCarveSpray::func_001198D8()
 {
-    if (Unknown0050 != 0) {
+    if (NumPoints != 0) {
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
         D_00295E90.func_0011ECF8(0);
         D_00295E90.func_0011ED48(5);
         D_00295E90.func_0011ED38(1);
         D_00295E90.func_0011ED28(0, 0, 0.08f);
         D_00295E90.func_0011ED08(2, 0);
-        const tBoardSprayParticle1C20& newest = Unknown0060[Unknown0054];
+        const tBoardSprayParticle1C20& newest = Points[NewestPoint];
         float fade = (0.9f - newest.Unknown94) * (1.0f / 0.9f); // the share of its life the newest has left
         // the newest particle's colour as the GS takes it
         int red = static_cast<int>(newest.Unknown80.Values[1] * 128.0f);
@@ -1102,7 +1102,7 @@ void cCarveSpray::func_001198D8()
             fan[count].G = green;
             fan[count].B = blue;
             fan[count].A = 0;
-            fan[count].Position = Unknown0020;
+            fan[count].Position = FrontPosition;
             count++;
             fan[count].U = newest.Unknown90;
             fan[count].V = 0.98f - i * 0.32f;
@@ -1118,8 +1118,8 @@ void cCarveSpray::func_001198D8()
         tBxVertex vertices[150];
         for (int band = 1; band < 4; band++) {
             int count = 0;
-            for (int i = 0; i < Unknown0050 - 1; i++) {
-                const tBoardSprayParticle1C20* particle = &Unknown0060[(Unknown0054 + i) % 75];
+            for (int i = 0; i < NumPoints - 1; i++) {
+                const tBoardSprayParticle1C20* particle = &Points[(NewestPoint + i) % 75];
                 float left = (0.9f - particle->Unknown94) * (1.0f / 0.9f); // the share of its life left
                 // its colour as the GS takes it
                 int red = static_cast<int>(particle->Unknown80.Values[1] * 128.0f);
@@ -1175,11 +1175,11 @@ INCLUDE_ASM("ai/boarderrender", reset__14cBoardEmitters);
 #ifdef SKIP_ASM
 void cBoardEmitters::reset()
 {
-    Unknown0000 = 0;
-    Unknown0004 = 0;
-    Unknown0008 = 0;
-    Unknown0020 = 0;
-    Unknown0024 = tBoarderRenderVector(0.0f, 0.0f, 0.0f, 0.0f);
+    NumEmitters = 0;
+    OldestEmitter = 0;
+    IsInAir = 0;
+    IsSparking = 0;
+    GlowLight = tBoarderRenderVector(0.0f, 0.0f, 0.0f, 0.0f);
 }
 #endif
 
@@ -1231,8 +1231,8 @@ INCLUDE_ASM("ai/boarderrender", update__14cBoardEmittersP8cBoarder);
 // sparks on the hard surfaces.
 void cBoardEmitters::update(cBoarder* boarder)
 {
-    for (int i = 0; i < Unknown0000; i++) {
-        Unknown0040[(Unknown0004 + i) % 40].Unknown000.step(1.0f / 60.0f);
+    for (int i = 0; i < NumEmitters; i++) {
+        Emitters[(OldestEmitter + i) % 40].Unknown000.step(1.0f / 60.0f);
     }
 
     int blend = 5;
@@ -1261,7 +1261,7 @@ void cBoardEmitters::update(cBoarder* boarder)
         if (boarder->IsRidingFakie) {
             lean = -lean;
         }
-        Unknown0008 = 0;
+        IsInAir = 0;
         throwing += up * (lean * 1.1f * boarder->Unknown160);
         rate += lean * lean * 149.0f * rate;
         float across = throwing * up; // how much of it goes along the board's up
@@ -1290,18 +1290,18 @@ void cBoardEmitters::update(cBoarder* boarder)
         grey = surface->Grey;
         lighten = surface->Lighten;
     } else if (boarder->MotionState == MS_Air) {
-        if (Unknown0008 == 0) {
-            Unknown000C = 70.0f;
-        } else if (Unknown000C > 10.0f) {
-            Unknown000C *= 0.94666666f;
+        if (IsInAir == 0) {
+            AirRate = 70.0f;
+        } else if (AirRate > 10.0f) {
+            AirRate *= 0.94666666f;
         }
-        Unknown0008 = 1;
+        IsInAir = 1;
         float share = boarder->Unknown160 / 277.77777f;
-        rate = Unknown000C * (share > 1.0f ? 1.0f : share);
+        rate = AirRate * (share > 1.0f ? 1.0f : share);
         throwing = boarder->Velocity;
         texture = 13;
     } else if (boarder->MotionState == MS_Railslide) {
-        Unknown0008 = 0;
+        IsInAir = 0;
         rate = 30.0f;
         if (boarder->SurfaceType == 13) {
             rate = 0.0f;
@@ -1309,16 +1309,16 @@ void cBoardEmitters::update(cBoarder* boarder)
         texture = 13;
         throwing = boarder->Velocity;
     } else {
-        Unknown0008 = 0;
+        IsInAir = 0;
     }
 
     int count = static_cast<int>(rate * (1.0f / 60.0f) + frand(0.0f, 1.0f));
     if (count != 0) {
-        if (Unknown0000 == 40) {
-            Unknown0004 = (Unknown0004 + 1) % 40;
-            Unknown0000--;
+        if (NumEmitters == 40) {
+            OldestEmitter = (OldestEmitter + 1) % 40;
+            NumEmitters--;
         }
-        int index = (Unknown0004 + Unknown0000++) % 40;
+        int index = (OldestEmitter + NumEmitters++) % 40;
         t4Vector position;
         if (boarder->MotionState != MS_Ground) {
             position = rowOf(*matrix, 3);
@@ -1334,17 +1334,17 @@ void cBoardEmitters::update(cBoarder* boarder)
         t4Vector start(colour.Values[1] * 128.0f, colour.Values[2] * 128.0f, colour.Values[3] * 128.0f,
                        opacity * 128.0f);
         t4Vector end(colour.Values[1] * 128.0f, colour.Values[2] * 128.0f, colour.Values[3] * 128.0f, 0.0f);
-        Unknown0040[index].Unknown000.init(count, 1, 0.025f, 0.005f, t4Vector(0.0f, 0.0f, -100.0f, 0.0f), 5.0f);
-        Unknown0040[index].Unknown000.randomize();
-        Unknown0040[index].Unknown000.setSize(minSize, maxSize);
-        Unknown0040[index].Unknown000.setLife(minLife, maxLife);
-        Unknown0040[index].Unknown000.setPlane(position, up * 15.0f, side * 90.0f);
-        Unknown0040[index].Unknown000.setVelocity(throwing, upSpeed * up, forwardSpeed * forward, sideSpeed * side);
-        Unknown0040[index].Unknown000.stopMotion();
-        Unknown0040[index].Unknown000.setColour(start, end, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f), maxLife);
-        Unknown0040[index].Unknown000.setTime(0.0f);
-        Unknown0040[index].Unknown140 = particleTexture(texture);
-        Unknown0040[index].Unknown144 = blend;
+        Emitters[index].Unknown000.init(count, 1, 0.025f, 0.005f, t4Vector(0.0f, 0.0f, -100.0f, 0.0f), 5.0f);
+        Emitters[index].Unknown000.randomize();
+        Emitters[index].Unknown000.setSize(minSize, maxSize);
+        Emitters[index].Unknown000.setLife(minLife, maxLife);
+        Emitters[index].Unknown000.setPlane(position, up * 15.0f, side * 90.0f);
+        Emitters[index].Unknown000.setVelocity(throwing, upSpeed * up, forwardSpeed * forward, sideSpeed * side);
+        Emitters[index].Unknown000.stopMotion();
+        Emitters[index].Unknown000.setColour(start, end, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f), maxLife);
+        Emitters[index].Unknown000.setTime(0.0f);
+        Emitters[index].Unknown140 = particleTexture(texture);
+        Emitters[index].Unknown144 = blend;
     }
 
     if (boarder->HasTrickBoost) {
@@ -1355,7 +1355,7 @@ void cBoardEmitters::update(cBoarder* boarder)
         }
         boarder->Handler->HandGlow.update();
         float glow = boarder->Handler->HandGlow.X; // how brightly the sparks glow
-        Unknown0024 = tBoarderRenderVector(0.0f, glow, glow, glow);
+        GlowLight = tBoarderRenderVector(0.0f, glow, glow, glow);
     } else {
         boarder->Handler->HandGlow.clear();
     }
@@ -1366,54 +1366,54 @@ void cBoardEmitters::update(cBoarder* boarder)
         if (onRail) {
             position += 0.02f * boarder->Velocity;
         }
-        if (Unknown0020 == 0) {
-            Unknown0010 = position;
+        if (IsSparking == 0) {
+            LastSparkPosition = position;
         }
-        Unknown0020 = 1;
+        IsSparking = 1;
         float sparkRate = 50.0f;
         float sparkLife = 0.25f;
         float widening = 2.0f; // how much the sparks' boarder->Unknown160 counts
         if (frand(0.0f, 1.0f) < 1.0f / 60.0f) {
-            Unknown0024 = tBoarderRenderVector(0.0f, 0.8f, 0.6f, 0.2f);
+            GlowLight = tBoarderRenderVector(0.0f, 0.8f, 0.6f, 0.2f);
             sparkRate = 1050.0f;
             sparkLife = 0.65f;
             widening = 3.0f;
         }
         int count = static_cast<int>(sparkRate * (1.0f / 60.0f) + frand(0.0f, 1.0f));
         if (count != 0) {
-            if (Unknown0000 == 40) {
-                Unknown0000--;
-                Unknown0004 = (Unknown0004 + 1) % 40;
+            if (NumEmitters == 40) {
+                NumEmitters--;
+                OldestEmitter = (OldestEmitter + 1) % 40;
             }
-            int index = (Unknown0004 + Unknown0000++) % 40;
+            int index = (OldestEmitter + NumEmitters++) % 40;
             float spread = widening * (boarder->Unknown160 < 1666.6666f ? boarder->Unknown160 : 1666.6666f);
             float upSpread = minFloat(spread * 0.35f, 1111.1111f);
-                Unknown0040[index].Unknown000.init(count, 7, 0.025f, 0.007f, t4Vector(0.0f, 0.0f, -2000.0f, 0.0f), 12.0f);
-            Unknown0040[index].Unknown000.randomize();
-            Unknown0040[index].Unknown000.setSize(0.75f, 1.25f);
-            Unknown0040[index].Unknown000.setLife(0.1f, sparkLife);
+                Emitters[index].Unknown000.init(count, 7, 0.025f, 0.007f, t4Vector(0.0f, 0.0f, -2000.0f, 0.0f), 12.0f);
+            Emitters[index].Unknown000.randomize();
+            Emitters[index].Unknown000.setSize(0.75f, 1.25f);
+            Emitters[index].Unknown000.setLife(0.1f, sparkLife);
             if (boarder->MotionState == MS_Railslide) {
-                Unknown0040[index].Unknown000.setLine(position, Unknown0010);
+                Emitters[index].Unknown000.setLine(position, LastSparkPosition);
             } else {
-                Unknown0040[index].Unknown000.setPlane(position, up * 15.0f, side * 90.0f);
+                Emitters[index].Unknown000.setPlane(position, up * 15.0f, side * 90.0f);
             }
-            Unknown0040[index].Unknown000.setVelocity((spread * 0.05f) * boarder->Up + (spread * -0.1f) * boarder->Forward,
+            Emitters[index].Unknown000.setVelocity((spread * 0.05f) * boarder->Up + (spread * -0.1f) * boarder->Forward,
                                 upSpread * boarder->Side, (spread * 0.2f) * boarder->Forward,
                                 (spread * 0.2f) * boarder->Up);
-            Unknown0040[index].Unknown000.stopMotion();
-            Unknown0040[index].Unknown000.setColour(t4Vector(200.0f, 90.0f, 0.0f, 80.0f), t4Vector(200.0f, 90.0f, 90.0f, 0.0f),
+            Emitters[index].Unknown000.stopMotion();
+            Emitters[index].Unknown000.setColour(t4Vector(200.0f, 90.0f, 0.0f, 80.0f), t4Vector(200.0f, 90.0f, 90.0f, 0.0f),
                               t4Vector(0.0f, 50.0f, 0.0f, 0.0f), t4Vector(0.0f, 0.0f, 50.0f, 0.0f), sparkLife);
-            Unknown0040[index].Unknown000.setTime(0.03f);
-            Unknown0040[index].Unknown144 = 5;
-            Unknown0040[index].Unknown140 = particleTexture(0);
+            Emitters[index].Unknown000.setTime(0.03f);
+            Emitters[index].Unknown144 = 5;
+            Emitters[index].Unknown140 = particleTexture(0);
         }
-        Unknown0010 = position;
+        LastSparkPosition = position;
     } else {
-        Unknown0020 = 0;
+        IsSparking = 0;
     }
 
-    Unknown0024 += tBoarderRenderVector(0.0f, -0.083333336f, -0.083333336f, -0.083333336f);
-    clampColour(Unknown0024, 0.0f, 1.0f);
+    GlowLight += tBoarderRenderVector(0.0f, -0.083333336f, -0.083333336f, -0.083333336f);
+    clampColour(GlowLight, 0.0f, 1.0f);
 }
 #endif
 
@@ -1425,8 +1425,8 @@ void cBoardEmitters::func_0011AEB0()
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED28(0, 0, 0.08f);
     D_00295E90.func_0011ED08(2, 0);
-    for (int i = 0; i < Unknown0000; i++) {
-        tBoardSprayParticle4B60& particle = Unknown0040[(Unknown0004 + i) % 40];
+    for (int i = 0; i < NumEmitters; i++) {
+        tBoardSprayParticle4B60& particle = Emitters[(OldestEmitter + i) % 40];
         if (*reinterpret_cast<const int*>(&particle.Unknown000)) {
             D_00295E90.func_0011ECD8(particle.Unknown140, 1);
             D_00295E90.func_0011ED48(particle.Unknown144);
@@ -1453,18 +1453,18 @@ INCLUDE_ASM("ai/boarderrender", reset__15cBoardTrailRing);
 // 87.6%: not yet analysed
 void cBoardTrailRing::reset()
 {
-    Unknown194C = 0.0f;
-    Unknown1944 = 0;
-    Unknown1940 = 0;
-    Unknown1948 = 0.0f;
+    LightSide = 0.0f;
+    NumRecords = 0;
+    NextRecord = 0;
+    TrailFade = 0.0f;
     for (int i = 0; i < 100; i++) {
         Records[i].Unknown28 = Records[i].Unknown20 = Records[i].Unknown24 = Records[i].LeftAlpha =
-            Records[i].RightAlpha = Unknown194C;
+            Records[i].RightAlpha = LightSide;
     }
-    Unknown1960 = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
-    Unknown1950 = false;
-    Unknown1970 = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
-    Unknown1980 = 0.0f;
+    LastPosition = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
+    HasCurrent = false;
+    LastDirection = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
+    LastWidth = 0.0f;
     Current.Unknown20 = Current.Unknown24 = Current.LeftAlpha = Current.RightAlpha = Current.Unknown28 = 0.0f;
 }
 #endif
@@ -1555,10 +1555,10 @@ void cBoardTrailRing::update(cBoarder* boarder)
         isMade = false;
     }
     if (!isMade) {
-        if (Unknown1948 != 0.0f) {
+        if (TrailFade != 0.0f) {
             float fade = 0.0f;
-            int index = Unknown1940 - 1;
-            for (int i = 0; i < Unknown1944; i++) {
+            int index = NextRecord - 1;
+            for (int i = 0; i < NumRecords; i++) {
                 if (index < 0) {
                     index += 100;
                 }
@@ -1573,11 +1573,11 @@ void cBoardTrailRing::update(cBoarder* boarder)
                 index--;
             }
         }
-        Unknown1948 = 0.0f;
-        Unknown1950 = false;
-        ASSERT(static_cast<unsigned int>(Unknown1940) < 100);
-        Records[Unknown1940].Unknown28 = Records[Unknown1940].Unknown20 = Records[Unknown1940].Unknown24 =
-            Records[Unknown1940].LeftAlpha = Records[Unknown1940].RightAlpha = Unknown1948;
+        TrailFade = 0.0f;
+        HasCurrent = false;
+        ASSERT(static_cast<unsigned int>(NextRecord) < 100);
+        Records[NextRecord].Unknown28 = Records[NextRecord].Unknown20 = Records[NextRecord].Unknown24 =
+            Records[NextRecord].LeftAlpha = Records[NextRecord].RightAlpha = TrailFade;
         return;
     }
 
@@ -1604,14 +1604,14 @@ void cBoardTrailRing::update(cBoarder* boarder)
     float acrossWidth = across * side;
     float otherWidth = other * side;
     bool isRight = getLight(boarder->Handler, side) < getLight(boarder->Handler, -side);
-    float ramp = Unknown1948;
+    float ramp = TrailFade;
     if (ramp == 0.0f) {
-        Unknown194C = isRight ? 1.0f : -1.0f;
+        LightSide = isRight ? 1.0f : -1.0f;
     } else {
-        Unknown194C = clamp(Unknown194C + (isRight ? 1.0f / 30.0f : -1.0f / 30.0f), -1.0f, 1.0f);
+        LightSide = clamp(LightSide + (isRight ? 1.0f / 30.0f : -1.0f / 30.0f), -1.0f, 1.0f);
     }
-    float left = Unknown194C * (2.0f / 3.0f);
-    float right = -Unknown194C * (2.0f / 3.0f);
+    float left = LightSide * (2.0f / 3.0f);
+    float right = -LightSide * (2.0f / 3.0f);
     float tilt = boarder->Lean.X;
     if (tilt > 0.0f) {
         left *= tilt * 0.5f + 1.0f;
@@ -1620,7 +1620,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
     }
 
     t4Vector move;
-    move = boarder->SurfacePos - Unknown1960;
+    move = boarder->SurfacePos - LastPosition;
     float distance = ~move;
     if (distance != 0.0f) {
         move /= distance;
@@ -1635,33 +1635,33 @@ void cBoardTrailRing::update(cBoarder* boarder)
     }
     float speed = boarder->Unknown160;
     if (distance > 110.141884f || ramp == 0.0f ||
-        (speed > 138.88889f && (EA::Math::fAbs(width - Unknown1980) > 10.0799465f || move * Unknown1970 < 0.99604887f))) {
+        (speed > 138.88889f && (EA::Math::fAbs(width - LastWidth) > 10.0799465f || move * LastDirection < 0.99604887f))) {
         t4Vector offset = half(width, side);
         t4Vector centre = above(boarder);
-        Unknown1960 = boarder->SurfacePos;
-        Unknown1970 = move;
-        Unknown1980 = width;
-        ASSERT(static_cast<unsigned int>(Unknown1940) < 100);
-        Records[Unknown1940].Left = centre + offset;
-        Records[Unknown1940].Right = centre - offset;
-        Records[Unknown1940].Width = width * textureScale;
-        Records[Unknown1940].Unknown34 = static_cast<tAIUnknownSurface>(boarder->SurfaceType);
-        Records[Unknown1940].IsEnd = Unknown1948 == 0.0f;
-        Unknown1940 = (Unknown1940 + 1) % 100;
-        Unknown1948 += 0.3f;
-        if (Unknown1948 > 1.0f) {
-            Unknown1948 = 1.0f;
+        LastPosition = boarder->SurfacePos;
+        LastDirection = move;
+        LastWidth = width;
+        ASSERT(static_cast<unsigned int>(NextRecord) < 100);
+        Records[NextRecord].Left = centre + offset;
+        Records[NextRecord].Right = centre - offset;
+        Records[NextRecord].Width = width * textureScale;
+        Records[NextRecord].Unknown34 = static_cast<tAIUnknownSurface>(boarder->SurfaceType);
+        Records[NextRecord].IsEnd = TrailFade == 0.0f;
+        NextRecord = (NextRecord + 1) % 100;
+        TrailFade += 0.3f;
+        if (TrailFade > 1.0f) {
+            TrailFade = 1.0f;
         }
-        float fade = Unknown1948;
-        Records[Unknown1940].RightAlpha = right * fade;
-        Records[Unknown1940].LeftAlpha = left * fade;
-        Records[Unknown1940].Unknown28 = fade;
-        Records[Unknown1940].Unknown24 = right;
-        Records[Unknown1940].Unknown20 = left;
-        if (Unknown1944 < 100) {
-            Unknown1944++;
+        float fade = TrailFade;
+        Records[NextRecord].RightAlpha = right * fade;
+        Records[NextRecord].LeftAlpha = left * fade;
+        Records[NextRecord].Unknown28 = fade;
+        Records[NextRecord].Unknown24 = right;
+        Records[NextRecord].Unknown20 = left;
+        if (NumRecords < 100) {
+            NumRecords++;
         }
-        fadeEnd(Unknown1944 - 90);
+        fadeEnd(NumRecords - 90);
     }
 
     across = rightFront - leftFront;
@@ -1682,10 +1682,10 @@ void cBoardTrailRing::update(cBoarder* boarder)
     Current.Width = length * textureScale;
     Current.Left = centre + offset;
     Current.Right = centre - offset;
-    Current.LeftAlpha = left * Unknown1948;
-    Current.RightAlpha = right * Unknown1948;
-    if (Unknown1944 >= 2) {
-        int index = Unknown1940 - 1;
+    Current.LeftAlpha = left * TrailFade;
+    Current.RightAlpha = right * TrailFade;
+    if (NumRecords >= 2) {
+        int index = NextRecord - 1;
         if (index < 0) {
             index += 100;
         }
@@ -1699,7 +1699,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
             Current.Right = last.Right;
         }
     }
-    Unknown1950 = true;
+    HasCurrent = true;
 }
 #endif
 
@@ -1708,7 +1708,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011BD30__15cBoardTrailRing);
 // Draws the trail, both sides, once it has two records.
 void cBoardTrailRing::func_0011BD30()
 {
-    if (Unknown1944 < 2) {
+    if (NumRecords < 2) {
         return;
     }
     int layer = D_00295E90.getDrawLayer();
@@ -1746,7 +1746,7 @@ void cBoardTrailRing::renderSide(int side)
     tBxVertex* last[2];
     last[0] = 0;
     last[1] = 0;
-    if (Unknown1950) {
+    if (HasCurrent) {
         int left = static_cast<int>(Current.LeftAlpha * brightness);
         int right = static_cast<int>(Current.RightAlpha * brightness);
         if (left < 0) {
@@ -1788,8 +1788,8 @@ void cBoardTrailRing::renderSide(int side)
         count++;
         odd = !odd;
     }
-    int index = Unknown1940 - 1;
-    for (int i = 0; i < Unknown1944 - 1; i++) {
+    int index = NextRecord - 1;
+    for (int i = 0; i < NumRecords - 1; i++) {
         if (index < 0) {
             index += 100;
         }
@@ -1878,14 +1878,14 @@ void cPlayerIndicator::init()
 {
     for (int i = 0; i < 8; i++) {
         Unknown040[i] = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
-        Unknown0C0[i].Q = 1.0f;
+        Vertices[i].Q = 1.0f;
     }
-    Unknown240 = 20000.0f;
-    Unknown244 = -130.90843f;
-    Unknown248 = 132.54291f;
-    Unknown24C = 50.5f;
-    Unknown250 = 300.13037f;
-    Unknown254.clear();
+    Height = 20000.0f;
+    HeadOffset = -130.90843f;
+    FadeHeight = 132.54291f;
+    ScreenOffset = 50.5f;
+    TextureHeight = 300.13037f;
+    Pulse.clear();
 }
 #endif
 
@@ -1896,59 +1896,59 @@ INCLUDE_ASM("ai/boarderrender", func_0011C400__16cPlayerIndicatorP8cBoarder);
 void cPlayerIndicator::func_0011C400(cBoarder* boarder)
 {
     t4Matrix* bones = boarder->DefaultBones;
-    Unknown010 = boneOffset(bones[4]) + t4Vector(0.0f, 0.0f, -Unknown244, 0.0f);
-    Unknown000 = Unknown010 + t4Vector(0.0f, 0.0f, -Unknown248, 0.0f);
-    Unknown020 = Unknown010 + t4Vector(0.0f, 0.0f, Unknown240 * 0.5f, 0.0f);
-    Unknown030 = Unknown010 + t4Vector(0.0f, 0.0f, Unknown240, 0.0f);
+    Unknown010 = boneOffset(bones[4]) + t4Vector(0.0f, 0.0f, -HeadOffset, 0.0f);
+    Unknown000 = Unknown010 + t4Vector(0.0f, 0.0f, -FadeHeight, 0.0f);
+    Unknown020 = Unknown010 + t4Vector(0.0f, 0.0f, Height * 0.5f, 0.0f);
+    Unknown030 = Unknown010 + t4Vector(0.0f, 0.0f, Height, 0.0f);
 
     // The four rows of the texture. Written in place, the top one costs the match (89.9%).
     float top = 0.0f;
-    float bottom = (Unknown240 + Unknown248) / Unknown250;
-    float lower = bottom - Unknown248 / Unknown250;
-    float upper = lower - Unknown240 * 0.5f / Unknown250;
-    Unknown0C0[0].U = 0.0f;
-    Unknown0C0[0].V = bottom;
-    Unknown0C0[1].U = 1.0f;
-    Unknown0C0[1].V = bottom;
-    Unknown0C0[2].U = 0.0f;
-    Unknown0C0[2].V = lower;
-    Unknown0C0[3].U = 1.0f;
-    Unknown0C0[3].V = lower;
-    Unknown0C0[4].U = 0.0f;
-    Unknown0C0[4].V = upper;
-    Unknown0C0[5].U = 1.0f;
-    Unknown0C0[5].V = upper;
-    Unknown0C0[6].U = 0.0f;
-    Unknown0C0[6].V = top;
-    Unknown0C0[7].U = 1.0f;
-    Unknown0C0[7].V = top;
+    float bottom = (Height + FadeHeight) / TextureHeight;
+    float lower = bottom - FadeHeight / TextureHeight;
+    float upper = lower - Height * 0.5f / TextureHeight;
+    Vertices[0].U = 0.0f;
+    Vertices[0].V = bottom;
+    Vertices[1].U = 1.0f;
+    Vertices[1].V = bottom;
+    Vertices[2].U = 0.0f;
+    Vertices[2].V = lower;
+    Vertices[3].U = 1.0f;
+    Vertices[3].V = lower;
+    Vertices[4].U = 0.0f;
+    Vertices[4].V = upper;
+    Vertices[5].U = 1.0f;
+    Vertices[5].V = upper;
+    Vertices[6].U = 0.0f;
+    Vertices[6].V = top;
+    Vertices[7].U = 1.0f;
+    Vertices[7].V = top;
     if (!reinterpret_cast<const tRacePlayer*>(boarder->Entry)->Rider) {
         for (int i = 0; i < 8; i++) {
-            Unknown0C0[i].R = 0x80;
-            Unknown0C0[i].G = 0;
-            Unknown0C0[i].B = 0;
+            Vertices[i].R = 0x80;
+            Vertices[i].G = 0;
+            Vertices[i].B = 0;
         }
     } else {
         for (int i = 0; i < 8; i++) {
-            Unknown0C0[i].R = 0x80;
-            Unknown0C0[i].G = 0x6E;
-            Unknown0C0[i].B = 0;
+            Vertices[i].R = 0x80;
+            Vertices[i].G = 0x6E;
+            Vertices[i].B = 0;
         }
     }
 
-    if (Unknown254.X <= 20.0f) {
-        Unknown254.RateSlide(40.0f, 45.192516f);
-    } else if (Unknown254.X >= 40.0f) {
-        Unknown254.RateSlide(20.0f, 45.192516f);
+    if (Pulse.X <= 20.0f) {
+        Pulse.RateSlide(40.0f, 45.192516f);
+    } else if (Pulse.X >= 40.0f) {
+        Pulse.RateSlide(20.0f, 45.192516f);
     }
-    Unknown254.update();
+    Pulse.update();
     for (int i = 2; i < 6; i++) {
-        Unknown0C0[i].A = static_cast<int>(Unknown254.X);
+        Vertices[i].A = static_cast<int>(Pulse.X);
     }
-    Unknown0C0[0].A = 0;
-    Unknown0C0[1].A = 0;
-    Unknown0C0[6].A = 0;
-    Unknown0C0[7].A = 0;
+    Vertices[0].A = 0;
+    Vertices[1].A = 0;
+    Vertices[6].A = 0;
+    Vertices[7].A = 0;
 }
 #endif
 
@@ -1977,17 +1977,17 @@ void cPlayerIndicator::func_0011C6F0()
     t4Vector side = right * view * size;
     side.Vector.W = 0.0f;
     t4Vector above(0.0f, 0.0f, 1.0f, 0.0f);
-    t4Vector up = above * view * Unknown24C;
+    t4Vector up = above * view * ScreenOffset;
     up.Vector.W = 0.0f;
-    Unknown0C0[0].Position = Unknown000 - side + up;
-    Unknown0C0[1].Position = Unknown000 + side + up;
-    Unknown0C0[2].Position = Unknown010 - side + up;
-    Unknown0C0[3].Position = Unknown010 + side + up;
-    Unknown0C0[4].Position = Unknown020 - side + up;
-    Unknown0C0[5].Position = Unknown020 + side + up;
-    Unknown0C0[6].Position = Unknown030 - side + up;
-    Unknown0C0[7].Position = Unknown030 + side + up;
-    D_00295E90.func_0011ED68(8, Unknown0C0, 0);
+    Vertices[0].Position = Unknown000 - side + up;
+    Vertices[1].Position = Unknown000 + side + up;
+    Vertices[2].Position = Unknown010 - side + up;
+    Vertices[3].Position = Unknown010 + side + up;
+    Vertices[4].Position = Unknown020 - side + up;
+    Vertices[5].Position = Unknown020 + side + up;
+    Vertices[6].Position = Unknown030 - side + up;
+    Vertices[7].Position = Unknown030 + side + up;
+    D_00295E90.func_0011ED68(8, Vertices, 0);
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ED28(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
@@ -1999,14 +1999,14 @@ INCLUDE_ASM("ai/boarderrender", update__11cBoardSprayP8cBoarder);
 #ifdef SKIP_ASM
 void cBoardSpray::update(cBoarder* boarder)
 {
-    Unknown0000.update(boarder);
-    Unknown1C20.update(boarder);
-    Unknown4B60.update(boarder);
-    Unknown99B0.func_00117788(boarder);
-    UnknownB600.update(boarder);
+    Puffs.update(boarder);
+    Carve.update(boarder);
+    Emitters.update(boarder);
+    Bursts.func_00117788(boarder);
+    Powder.update(boarder);
     cGame* game = D_002852F8.getGame();
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
-        Unknown8020.update(boarder);
+        Trail.update(boarder);
     }
 }
 #endif
@@ -2015,14 +2015,14 @@ INCLUDE_ASM("ai/boarderrender", render__11cBoardSpray);
 #ifdef SKIP_ASM
 void cBoardSpray::render()
 {
-    Unknown0000.func_001180F0();
-    Unknown1C20.func_001198D8();
-    Unknown4B60.func_0011AEB0();
-    Unknown99B0.func_00117950();
-    UnknownB600.func_001189A8();
+    Puffs.func_001180F0();
+    Carve.func_001198D8();
+    Emitters.func_0011AEB0();
+    Bursts.func_00117950();
+    Powder.func_001189A8();
     cGame* game = D_002852F8.getGame();
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
-        Unknown8020.func_0011BD30();
+        Trail.func_0011BD30();
     }
 }
 #endif
@@ -2031,12 +2031,12 @@ INCLUDE_ASM("ai/boarderrender", reset__11cBoardSpray);
 #ifdef SKIP_ASM
 void cBoardSpray::reset()
 {
-    Unknown0000.reset();
-    Unknown1C20.reset();
-    Unknown4B60.reset();
-    Unknown8020.reset();
-    Unknown99B0.reset();
-    UnknownB600.reset();
+    Puffs.reset();
+    Carve.reset();
+    Emitters.reset();
+    Trail.reset();
+    Bursts.reset();
+    Powder.reset();
 }
 #endif
 
@@ -2044,7 +2044,7 @@ INCLUDE_ASM("ai/boarderrender", addTrail__11cBoardSprayP8cBoarderRC8t4VectorT2T2
 #ifdef SKIP_ASM
 void cBoardSpray::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b)
 {
-    Unknown99B0.addTrail(boarder, position, a, b);
+    Bursts.addTrail(boarder, position, a, b);
 }
 #endif
 
@@ -2052,7 +2052,7 @@ INCLUDE_ASM("ai/boarderrender", addLanding__11cBoardSprayP8cBoarderf);
 #ifdef SKIP_ASM
 void cBoardSpray::addLanding(cBoarder* boarder, float speed)
 {
-    Unknown99B0.func_001171D8(boarder, speed);
+    Bursts.func_001171D8(boarder, speed);
 }
 #endif
 
@@ -2205,7 +2205,7 @@ void cBoarderRender::func_0011DA60()
                           matrix.Rows[3].Vector.W);
         func_0021D410(&gCourseData, reinterpret_cast<const t4vect*>(&position), &Ambient, LightColours, LightDirections);
     }
-    Ambient += Spray->Unknown4B60.Unknown0024;
+    Ambient += Spray->Emitters.GlowLight;
     TotalLight = Ambient;
     tBoarderRenderVector lights = LightColours[0];
     lights += LightColours[1];

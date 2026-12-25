@@ -40,10 +40,10 @@ public:
     void update(cBoarder* boarder);
     void func_001180F0();
 
-    /* 0x0000 */ t4Vector Unknown0000; // where the last particle was made
-    /* 0x0010 */ tBoardSprayParticle0 Unknown0010[64];
-    /* 0x1C10 */ int Unknown1C10; // the particles in use
-    /* 0x1C14 */ int Unknown1C14; // the oldest one
+    /* 0x0000 */ t4Vector LastPosition; // where the last particle was made
+    /* 0x0010 */ tBoardSprayParticle0 Puffs[64];
+    /* 0x1C10 */ int NumPuffs; // the particles in use
+    /* 0x1C14 */ int OldestPuff; // the oldest one
     /* 0x1C18 */ char Unknown1C18[8];
 };
 
@@ -70,20 +70,20 @@ public:
     void placeNewest(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
                        const t4Vector& velocity, float width, float alpha);
 
-    /* 0x0000 */ int Unknown0000; // whether the trail is being made
-    /* 0x0004 */ int Unknown0004;
+    /* 0x0000 */ int IsActive; // whether the trail is being made
+    /* 0x0004 */ int NumAdded;
     /* 0x0008 */ char Unknown0008[8];
-    /* 0x0010 */ t4Vector Unknown0010; // where the last particle was added
-    /* 0x0020 */ t4Vector Unknown0020;
-    /* 0x0030 */ float Unknown0030; // wanders between -0.3 and 0.3
-    /* 0x0034 */ float Unknown0034; // the trail's width
-    /* 0x0038 */ float Unknown0038; // and its strength
+    /* 0x0010 */ t4Vector LastPosition; // where the last particle was added
+    /* 0x0020 */ t4Vector FrontPosition;
+    /* 0x0030 */ float Jitter; // wanders between -0.3 and 0.3
+    /* 0x0034 */ float Width; // the trail's width
+    /* 0x0038 */ float Alpha; // and its strength
     /* 0x003C */ char Unknown003C[4];
-    /* 0x0040 */ t4Vector Unknown0040; // the way the spray goes
-    /* 0x0050 */ int Unknown0050;
-    /* 0x0054 */ int Unknown0054;
+    /* 0x0040 */ t4Vector Direction; // the way the spray goes
+    /* 0x0050 */ int NumPoints;
+    /* 0x0054 */ int NewestPoint;
     /* 0x0058 */ char Unknown0058[8];
-    /* 0x0060 */ tBoardSprayParticle1C20 Unknown0060[75];
+    /* 0x0060 */ tBoardSprayParticle1C20 Points[75];
 };
 
 // One particle of the third ring (unnamed). Size 0x150.
@@ -103,15 +103,15 @@ public:
     void update(cBoarder* boarder);
     void func_0011AEB0();
 
-    /* 0x0000 */ int Unknown0000;
-    /* 0x0004 */ int Unknown0004;
-    /* 0x0008 */ int Unknown0008;
-    /* 0x000C */ float Unknown000C; // the particles a second thrown in the air
-    /* 0x0010 */ t4Vector Unknown0010; // where the last sparks were thrown from
-    /* 0x0020 */ int Unknown0020;      // set while sparks are being thrown
-    /* 0x0024 */ tBoarderRenderVector Unknown0024; // the colour, alpha first
+    /* 0x0000 */ int NumEmitters;
+    /* 0x0004 */ int OldestEmitter;
+    /* 0x0008 */ int IsInAir;
+    /* 0x000C */ float AirRate; // the particles a second thrown in the air
+    /* 0x0010 */ t4Vector LastSparkPosition; // where the last sparks were thrown from
+    /* 0x0020 */ int IsSparking;      // set while sparks are being thrown
+    /* 0x0024 */ tBoarderRenderVector GlowLight; // the colour, alpha first
     /* 0x0034 */ char Unknown0034[0xC];
-    /* 0x0040 */ tBoardSprayParticle4B60 Unknown0040[40];
+    /* 0x0040 */ tBoardSprayParticle4B60 Emitters[40];
 };
 
 // A record of the trail (unnamed): the two edges of the board. Size 0x40.
@@ -140,7 +140,7 @@ public:
     void fadeEnd(int count)
     {
         if (count > 0) {
-            int index = Unknown1940 - Unknown1944 + count;
+            int index = NextRecord - NumRecords + count;
             for (int i = 0; i < count; i++, index--) {
                 if (index < 0) {
                     index += 100;
@@ -164,15 +164,15 @@ public:
 
     /* 0x0000 */ tAIUnknownTrail Current;
     /* 0x0040 */ tAIUnknownTrail Records[100];
-    /* 0x1940 */ int Unknown1940; // the next record to write
-    /* 0x1944 */ int Unknown1944; // the number of records in use
-    /* 0x1948 */ float Unknown1948; // goes up to 1 while the trail is made
-    /* 0x194C */ float Unknown194C; // the side the light is on, from -1 to 1
-    /* 0x1950 */ bool Unknown1950; // whether the current record is drawn
+    /* 0x1940 */ int NextRecord; // the next record to write
+    /* 0x1944 */ int NumRecords; // the number of records in use
+    /* 0x1948 */ float TrailFade; // goes up to 1 while the trail is made
+    /* 0x194C */ float LightSide; // the side the light is on, from -1 to 1
+    /* 0x1950 */ bool HasCurrent; // whether the current record is drawn
     /* 0x1954 */ char Unknown1954[0xC];
-    /* 0x1960 */ t4Vector Unknown1960; // where the last record was made
-    /* 0x1970 */ t4Vector Unknown1970; // the direction of travel then
-    /* 0x1980 */ float Unknown1980; // the trail's width then
+    /* 0x1960 */ t4Vector LastPosition; // where the last record was made
+    /* 0x1970 */ t4Vector LastDirection; // the direction of travel then
+    /* 0x1980 */ float LastWidth; // the trail's width then
     /* 0x1984 */ char Unknown1984[0xC];
 };
 
@@ -180,15 +180,15 @@ public:
 struct tSnowStrip {
     tSnowStrip() {}
 
-    /* 0x000 */ t4Vector Unknown000[25]; // where the points started, from Unknown320
-    /* 0x190 */ t4Vector Unknown190[25]; // their velocities
-    /* 0x320 */ t4Vector Unknown320;
-    /* 0x330 */ t4Vector Unknown330; // the velocity of the whole strip
+    /* 0x000 */ t4Vector Offsets[25]; // where the points started, from Position
+    /* 0x190 */ t4Vector Velocities[25]; // their velocities
+    /* 0x320 */ t4Vector Position;
+    /* 0x330 */ t4Vector Velocity; // the velocity of the whole strip
     /* 0x340 */ float Unknown340[25]; // the alpha of each point
-    /* 0x3A4 */ tBoarderRenderVector Unknown3A4; // the colour, alpha first
-    /* 0x3B4 */ int Unknown3B4; // the points in use
-    /* 0x3B8 */ float Unknown3B8; // the strip's age
-    /* 0x3BC */ float Unknown3BC; // the age it ends at
+    /* 0x3A4 */ tBoarderRenderVector Colour; // the colour, alpha first
+    /* 0x3B4 */ int NumPoints; // the points in use
+    /* 0x3B8 */ float Age; // the strip's age
+    /* 0x3BC */ float Life; // the age it ends at
 };
 
 // The object at 0x970 of the fifth part, named after its place in the effects object. Size 0x12E0.
@@ -208,12 +208,12 @@ public:
     t4Vector getPoint(const tSnowStrip* strip, int index, float time);
     void update(cBoarder* boarder);
 
-    /* 0x0000 */ t4Vector Unknown0000; // where the last strip was laid
-    /* 0x0010 */ float Unknown0010;
-    /* 0x0014 */ float Unknown0014; // the time to the next strip
-    /* 0x0018 */ int Unknown0018;   // the strips in use
-    /* 0x001C */ int Unknown001C;   // the newest one
-    /* 0x0020 */ tSnowStrip Unknown0020[5];
+    /* 0x0000 */ t4Vector LastPosition; // where the last strip was laid
+    /* 0x0010 */ float RecentTrail;
+    /* 0x0014 */ float NextStripTime; // the time to the next strip
+    /* 0x0018 */ int NumStrips;   // the strips in use
+    /* 0x001C */ int NewestStrip;   // the newest one
+    /* 0x0020 */ tSnowStrip Strips[5];
 };
 
 // One particle of the fifth ring (unnamed). Size 0x50.
@@ -239,12 +239,12 @@ public:
     void addParticle(const tBoarderRenderVector& colour, const t4Vector& position, const t4Vector& a,
                        const t4Vector& b, float amount);
 
-    /* 0x0000 */ tBoardSprayParticle99B0 Unknown0000[30];
-    /* 0x0960 */ int Unknown0960;
-    /* 0x0964 */ int Unknown0964;
-    /* 0x0968 */ float Unknown0968;
-    /* 0x096C */ float Unknown096C;
-    /* 0x0970 */ cSnowStrips Unknown0970;
+    /* 0x0000 */ tBoardSprayParticle99B0 Bursts[30];
+    /* 0x0960 */ int NumBursts;
+    /* 0x0964 */ int OldestBurst;
+    /* 0x0968 */ float RecentBursts;
+    /* 0x096C */ float Strength;
+    /* 0x0970 */ cSnowStrips Strips;
 };
 
 // One particle of the sixth ring (unnamed). Size 0x34.
@@ -269,14 +269,14 @@ public:
     void update(cBoarder* boarder);
     void func_001189A8();
 
-    /* 0x0000 */ t4Vector Unknown0000; // where the particles come from
-    /* 0x0010 */ t4Vector Unknown0010;
-    /* 0x0020 */ t4Vector Unknown0020;
-    /* 0x0030 */ t4Vector Unknown0030;
-    /* 0x0040 */ tBoarderRenderVector Unknown0040; // the colour, alpha first
-    /* 0x0050 */ tBoardSprayParticleB600 Unknown0050[64];
-    /* 0x0D50 */ int Unknown0D50; // the particles in use
-    /* 0x0D54 */ int Unknown0D54; // the oldest one
+    /* 0x0000 */ t4Vector Centre; // where the particles come from
+    /* 0x0010 */ t4Vector Forward;
+    /* 0x0020 */ t4Vector Side;
+    /* 0x0030 */ t4Vector Up;
+    /* 0x0040 */ tBoarderRenderVector Colour; // the colour, alpha first
+    /* 0x0050 */ tBoardSprayParticleB600 Puffs[64];
+    /* 0x0D50 */ int NumPuffs; // the particles in use
+    /* 0x0D54 */ int OldestPuff; // the oldest one
     /* 0x0D58 */ char Unknown0D58[8];
 };
 
@@ -289,12 +289,12 @@ public:
     void addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void addLanding(cBoarder* boarder, float speed);
 
-    /* 0x0000 */ cSnowPuffs Unknown0000;
-    /* 0x1C20 */ cCarveSpray Unknown1C20;
-    /* 0x4B60 */ cBoardEmitters Unknown4B60;
-    /* 0x8020 */ cBoardTrailRing Unknown8020;
-    /* 0x99B0 */ cSnowBursts Unknown99B0;
-    /* 0xB600 */ cPowderPuffs UnknownB600;
+    /* 0x0000 */ cSnowPuffs Puffs;
+    /* 0x1C20 */ cCarveSpray Carve;
+    /* 0x4B60 */ cBoardEmitters Emitters;
+    /* 0x8020 */ cBoardTrailRing Trail;
+    /* 0x99B0 */ cSnowBursts Bursts;
+    /* 0xB600 */ cPowderPuffs Powder;
 };
 
 #endif /* AI_BOARDSPRAY_H */

@@ -206,11 +206,11 @@ void cFont::downloadTexture(const SHAPE* shape)
     do {
         size <<= 1;
     } while (!(shape->height < size));
-    Unknown2C = Unknown28 = shape->width < size ? size : shape->width;
+    TextureHeight = TextureWidth = shape->width < size ? size : shape->width;
 
-    char* pixels = new ("FontTemp", MemFlags ? 0 : 0x10) char[Unknown28 * Unknown2C];
+    char* pixels = new ("FontTemp", MemFlags ? 0 : 0x10) char[TextureWidth * TextureHeight];
     char* palette = new ("FontPalTemp", MemFlags ? 0 : 0x10) char[0x400];
-    MEM_fill(pixels, 0, Unknown28 * Unknown2C);
+    MEM_fill(pixels, 0, TextureWidth * TextureHeight);
     MEM_fill(pixels, 0, 0x400); // the palette was probably meant
 
     const unsigned char* src = reinterpret_cast<const unsigned char*>(shape + 1);
@@ -223,7 +223,7 @@ void cFont::downloadTexture(const SHAPE* shape)
             dest++;
             src++;
         }
-        dest += Unknown28 - shape->width;
+        dest += TextureWidth - shape->width;
     }
 
     for (int i = 0; i < 16; i++) {
@@ -233,7 +233,7 @@ void cFont::downloadTexture(const SHAPE* shape)
         palette[i * 4 + 3] = (i << 7) / 15;
     }
 
-    TextureID = D_00295E90.func_001BE688(pixels, Unknown28, Unknown2C, 0, 4, "font", palette, 1, 0);
+    TextureID = D_00295E90.func_001BE688(pixels, TextureWidth, TextureHeight, 0, 4, "font", palette, 1, 0);
     delete[] pixels;
     delete[] palette;
 }
@@ -490,8 +490,8 @@ void cFont::text(float x, float y, const char* str, float scale)
     D_00295E90.func_0011ECD8(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
-    float scaleU = 1.0f / Unknown2C;
-    float scaleV = 1.0f / Unknown28;
+    float scaleU = 1.0f / TextureHeight;
+    float scaleV = 1.0f / TextureWidth;
     D_002913B0.computeNetMatrix();
     unsigned long* start = D_002913B0.VifPtr;
     unsigned long* out = start + 10;
@@ -506,7 +506,7 @@ void cFont::text(float x, float y, const char* str, float scale)
             t2Vector uv1((u + glyph->width) * scaleU, (v + glyph->height) * scaleV);
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
-                            gShapeRenderer.Unknown10, 1.0f);
+                            gShapeRenderer.Depth, 1.0f);
             t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * centre;
             float inverseW = 1.0f / projected.w();
             projected.x() *= inverseW;
@@ -560,8 +560,8 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
     D_00295E90.func_0011ECD8(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
-    float scaleU = 1.0f / Unknown2C;
-    float scaleV = 1.0f / Unknown28;
+    float scaleU = 1.0f / TextureHeight;
+    float scaleV = 1.0f / TextureWidth;
     D_002913B0.computeNetMatrix();
     unsigned long* start = D_002913B0.VifPtr;
     unsigned long* out = start + 10;
@@ -576,7 +576,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
             t2Vector uv1((u + glyph->width) * scaleU, (v + glyph->height) * scaleV);
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
-                            gShapeRenderer.Unknown10, 1.0f);
+                            gShapeRenderer.Depth, 1.0f);
             t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * centre;
             float inverseW = 1.0f / projected.w();
             projected.x() *= inverseW;

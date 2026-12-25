@@ -147,7 +147,7 @@ struct tMdfModelHeader {
 class cBoarderModelPart {
 public:
     cBoarderModelPart(cMdfMemBank* first, cMdfMemBank* second)
-        : Unknown00(0), Unknown04(0), Header(0), IsScaled(0), Unknown40(first), Unknown44(second)
+        : Unknown00(0), Matrices(0), Header(0), IsScaled(0), Unknown40(first), Unknown44(second)
     {
     }
     ~cBoarderModelPart();
@@ -164,7 +164,7 @@ public:
     void func_00206818(cBoarderModelPart** parts);
 
     /* 0x00 */ cBoarderSkeleton* Unknown00; // the skeleton it is posed with
-    /* 0x04 */ t4Matrix* Unknown04;      // the joints' matrices
+    /* 0x04 */ t4Matrix* Matrices;      // the joints' matrices
     /* 0x08 */ t4Matrix* Unknown08;
     /* 0x0C */ tMdfModelHeader* Header;
     /* 0x10 */ char* Data;

@@ -136,7 +136,7 @@ public:
     void func_00208010(int index);
     void func_00208400();
     // Descriptive name. cFE3DCharacter's func_002663F8 needs it for the order of the address (w11).
-    cBoarderSkeleton* getSkeleton(int index) { return &Unknown24[index]; }
+    cBoarderSkeleton* getSkeleton(int index) { return &Skeletons[index]; }
     // Descriptive name. In line six times in func_00127D08 and about 50 times in the controls at 0x1000B8-0x108378: the bit of one
     // of the skeleton's bones in cBoarderAnim's Unknown01C.
     int getMask(int index, int bit) const
@@ -144,7 +144,7 @@ public:
         if (index < 0) {
             return 0;
         }
-        return 1 << ((Unknown24 + index)->Unknown390 + bit);
+        return 1 << ((Skeletons + index)->Unknown390 + bit);
     }
     // Descriptive name. In line in functions 0x116AB8 and 0x2021F8, which read it through a pointer to this object.
     int isLoaded() const { return Unknown3F14; }
@@ -157,14 +157,14 @@ public:
     tCharModel* getModels() { return Unknown3F18; }
     void setLoaded(int loaded) { Unknown3F14 = loaded; }
     t4Matrix* getBoneMatrices() { return Unknown3D80; }
-    cBoarderSkeleton* getSkeletons() { return Unknown24; }
+    cBoarderSkeleton* getSkeletons() { return Skeletons; }
 
     /* 0x00 */ cMdfMemBank First;
     /* 0x10 */ cMdfMemBank Second;
-    /* 0x0020 */ int Unknown20; // the count of Unknown24
-    /* 0x0024 */ cBoarderSkeleton Unknown24[17];
+    /* 0x0020 */ int Unknown20; // the count of Skeletons
+    /* 0x0024 */ cBoarderSkeleton Skeletons[17];
     /* 0x3CF8 */ cBoarderModelPart* Unknown3CF8[17]; // the parts by their ID, 0 for the ones he doesn't have
-    /* 0x3D3C */ int Unknown3D3C[17]; // which of Unknown24 each part is posed with, by its ID, -1 for none
+    /* 0x3D3C */ int PartSkeletons[17]; // which of Skeletons each part is posed with, by its ID, -1 for none
     /* 0x3D80 */ t4Matrix* Unknown3D80; // the bones' matrices
     /* 0x3D84 */ char Unknown3D84[0x190];
     /* 0x3F14 */ int Unknown3F14;
@@ -179,9 +179,9 @@ public:
     cBoarderAnim();
     void setGraftingMask(unsigned int mask) { Unknown01C = mask; } // descriptive name
     void setFrameRateFactor(float factor) { Unknown018 = factor; } // SSX 3's name
-    void setHeadingOffset(float angle) { Unknown020 = minradian(angle); } // SSX 3's name
+    void setHeadingOffset(float angle) { HeadingOffset = minradian(angle); } // SSX 3's name
     // Descriptive name. In line in cRailSlideControl::gainFocus and function 0x107730, which take the address first.
-    void setUnknown014(int value) { Unknown014 = value; }
+    void setUnknown014(int value) { IsFlipped = value; }
     void clearGraftingMask() { Unknown01C = 0xFFFFFFFF; } // SSX 3's name
     void func_0015F7C8();
     void func_0015EE30();
@@ -235,10 +235,10 @@ public:
     /* 0x000 */ int StateSize;
     /* 0x004 */ int StateMarker;
     /* 0x008 */ int SequenceIds[3];
-    /* 0x014 */ int Unknown014;
+    /* 0x014 */ int IsFlipped;
     /* 0x018 */ float Unknown018;
     /* 0x01C */ unsigned int Unknown01C; // SSX 3's GraftingMask
-    /* 0x020 */ float Unknown020;
+    /* 0x020 */ float HeadingOffset;
     /* 0x024 */ cBoarder* Unknown24; // the rider
     /* 0x028 */ tSkelSequenceList Layers[3];
 };

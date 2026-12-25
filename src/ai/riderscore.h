@@ -185,20 +185,20 @@ public:
     /* 0x000 */ int StateSize;
     /* 0x004 */ int StateMarker;
     /* 0x008 */ int Unknown08;
-    /* 0x00C */ int Unknown0C;
-    /* 0x010 */ int Unknown10;
+    /* 0x00C */ int ScoreIsZero; // descriptive name
+    /* 0x010 */ int InitTrickIsFakie;
     /* 0x014 */ int Unknown14;
     /* 0x018 */ int Unknown18;
-    /* 0x01C */ int Unknown1C;
-    /* 0x020 */ float Unknown20; // the trick's points, in ten thousands over 0.679
+    /* 0x01C */ int InitTrickRailslideMode;
+    /* 0x020 */ float CurTrickPower; // the trick's points, in ten thousands over 0.679
     /* 0x024 */ float Multiplier;
     /* 0x028 */ float Unknown28;
     /* 0x02C */ int Spin;
     /* 0x030 */ int Flip;
-    /* 0x034 */ int Unknown34;
-    /* 0x038 */ int Unknown38;
+    /* 0x034 */ int CurGrabHoldTicks; // descriptive name
+    /* 0x038 */ int CurTrickRailTicks; // descriptive name
     /* 0x03C */ int Unknown3C;
-    /* 0x040 */ int Unknown40;
+    /* 0x040 */ int CurTrickAirTicks;
     /* 0x044 */ int BestSpin;
     /* 0x048 */ int BestFlip;
     /* 0x04C */ int Grabs[3];

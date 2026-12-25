@@ -52,7 +52,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
     AnimType = data->Type;
     FromTime = data->FromTime < 0.0f ? 1.0f : data->FromTime;
     ToTime = data->ToTime < 0.0f ? model->UnknownC : data->ToTime;
-    ScriptInterval = EA::Math::floatToInt(data->Unknown1C * 60.0f);
+    ScriptInterval = EA::Math::floatToInt(data->ScriptInterval * 60.0f);
     float time = FromTime;
     if (data->RandomStart) {
         time = AIfrand(FromTime, ToTime);

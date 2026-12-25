@@ -231,11 +231,11 @@ extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai)
             float x = offset.Vector.X;
             float y = offset.Vector.Y;
             float distance = EA::Math::fSqrt(x * x + y * y);
-            rider->Slots[j].Unknown00 = distance;
-            rival->Slots[i].Unknown00 = distance;
+            rider->Slots[j].XYDist = distance;
+            rival->Slots[i].XYDist = distance;
             float angle = arcTangent(offset.Vector.Y, offset.Vector.X);
-            rider->Slots[j].Unknown04 = angle + 3.1415927f;
-            rival->Slots[i].Unknown04 = angle;
+            rider->Slots[j].Theta = angle + 3.1415927f;
+            rival->Slots[i].Theta = angle;
         }
     }
 }

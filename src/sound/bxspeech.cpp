@@ -1136,7 +1136,7 @@ void cBXAudio::func_001F0B28(tSpeechTrick* trick, int points)
         d = 2;
     }
     func_001EFBB0(&a, &b, &c, &d);
-    if (Unknown8BB38 != 0) {
+    if (NumTrickNamesSaid != 0) {
         return;
     }
 
@@ -1305,7 +1305,7 @@ void cBXAudio::func_001F0B28(tSpeechTrick* trick, int points)
         }
         Unknown8BB3C = func_001EF968(&e0, &e1, &e2, &e3, &e4, first, second, &e5);
         if (Unknown8BB3C != 0) {
-            Unknown8BB38++;
+            NumTrickNamesSaid++;
             int id = trick->Unknown00[2];
             if (id != 0) {
                 int event = getTrickEventA(id);

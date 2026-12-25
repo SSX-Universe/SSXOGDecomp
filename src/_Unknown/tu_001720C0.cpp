@@ -1229,7 +1229,7 @@ cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
       Unknown108("Speech", &D_002C56E8->Unknown8B6E0, 0, 0, 0),
       Unknown194("Sound Effects", &D_002C56E8->Unknown8B6E4, 0, 0, 0),
       Unknown220("Music", &D_002C56E8->Unknown8B6DC, 0, 0, 0),
-      Unknown2AC("Preset", &D_002C56E8->Unknown8B6D4, 6, D_002813D8)
+      Unknown2AC("Preset", &D_002C56E8->mPreset, 6, D_002813D8)
 {
     setSounds(&Unknown2AC, 0);
     setSounds(&Unknown7C, 0);

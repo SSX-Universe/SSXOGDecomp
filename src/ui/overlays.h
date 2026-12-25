@@ -89,9 +89,9 @@ public:
     virtual void updateOverlay();
     virtual void onShow(int arg);
 
-    /* 0x1C */ int Unknown1C; // frames before the count starts
-    /* 0x20 */ int Unknown20; // the number shown
-    /* 0x24 */ float Unknown24; // its fraction
+    /* 0x1C */ int GoFrames; // frames before the count starts; descriptive name
+    /* 0x20 */ int Number; // the number shown; descriptive name
+    /* 0x24 */ float Progress; // its fraction; descriptive name
 };
 
 // Size 0x20.
@@ -102,9 +102,9 @@ public:
     virtual void renderBack();
     virtual void renderFront();
     virtual void updateOverlay();
-    virtual void onShow(int arg) { Unknown1C = 0; }
+    virtual void onShow(int arg) { Frames = 0; }
 
-    /* 0x1C */ int Unknown1C;
+    /* 0x1C */ int Frames; // descriptive name
 };
 
 // A line of a view's finishing messages (descriptive name); a type of -1 ends a list. Size 0x10.
@@ -218,12 +218,12 @@ public:
     virtual void onShow(int arg);
 
     /* 0x044 */ char Unknown44[0x4];
-    /* 0x048 */ int Unknown48; // the row of the letter table
-    /* 0x04C */ int Unknown4C; // and the column
-    /* 0x050 */ int Unknown50; // the name's length
-    /* 0x054 */ char Unknown54[0xB0]; // the name
+    /* 0x048 */ int CursorRow; // the row of the letter table; descriptive name
+    /* 0x04C */ int CursorColumn; // and the column; descriptive name
+    /* 0x050 */ int NameLength; // the name's length; descriptive name
+    /* 0x054 */ char Name[0xB0]; // the name; descriptive name
     /* 0x104 */ int Unknown104; // the pad
-    /* 0x108 */ int Unknown108; // set while the name is to be started afresh
+    /* 0x108 */ int ReplaceName; // set while the name is to be started afresh; descriptive name
 };
 
 class cNextRaceOverlay : public cResultsOverlay {
@@ -239,7 +239,7 @@ public:
     void setupNextShowoff();
 
     /* 0x44 */ char Unknown44[0x188]; // the riders' names and the event's title
-    /* 0x1CC */ int Unknown1CC;
+    /* 0x1CC */ int ShowsMedals; // descriptive name
     /* 0x1D0 */ int Unknown1D0;
 };
 
@@ -258,8 +258,8 @@ public:
     void func_001B4D90();
     void func_001B7058(int arg);
 
-    /* 0x178 */ int Unknown178; // the screen shown
-    /* 0x17C */ int Unknown17C;
+    /* 0x178 */ int SaveState; // the screen shown; descriptive name
+    /* 0x17C */ int TitleText; // descriptive name
 };
 
 // A line of a menu. Size 0x18.

@@ -257,9 +257,9 @@ cPS2BezierMan::cPS2BezierMan()
     Unknown24 = 0;
     Unknown20 = 0;
     mLmapStart = 0;
-    Unknown2C = 16.0f;
+    LightMapSize = 16.0f;
     InitPatchPool();
-    Unknown540 = 0;
+    TableMemory = 0;
 }
 #endif
 
@@ -283,9 +283,9 @@ INCLUDE_ASM("render/ps2bezierman", func_001D6510__13cPS2BezierMan);
 #ifdef SKIP_ASM
 void cPS2BezierMan::func_001D6510()
 {
-    if (Unknown540) {
-        delete[] reinterpret_cast<char*>(Unknown540);
-        Unknown540 = 0;
+    if (TableMemory) {
+        delete[] reinterpret_cast<char*>(TableMemory);
+        TableMemory = 0;
     }
 }
 #endif
@@ -297,21 +297,21 @@ INCLUDE_ASM("render/ps2bezierman", InitTables__13cPS2BezierMani);
 void cPS2BezierMan::InitTables(int tesselation)
 {
     ASSERT(tesselation >= 8 && tesselation <= 16);
-    if (Unknown540) {
-        delete[] reinterpret_cast<char*>(Unknown540);
-        Unknown540 = 0;
+    if (TableMemory) {
+        delete[] reinterpret_cast<char*>(TableMemory);
+        TableMemory = 0;
     }
-    Unknown2C = tesselation;
+    LightMapSize = tesselation;
     char* block = new ("BEZIER TABLES", 0) char[0xE00];
-    Unknown540 = block;
+    TableMemory = block;
     float* table = reinterpret_cast<float*>(block);
-    Unknown544[0] = reinterpret_cast<unsigned int>(block);
+    Tables[0] = reinterpret_cast<unsigned int>(block);
     block += 0x220;
-    Unknown544[1] = reinterpret_cast<unsigned int>(block);
+    Tables[1] = reinterpret_cast<unsigned int>(block);
     block += 0x360;
-    Unknown544[2] = reinterpret_cast<unsigned int>(block);
+    Tables[2] = reinterpret_cast<unsigned int>(block);
     block += 0x520;
-    Unknown544[3] = reinterpret_cast<unsigned int>(block);
+    Tables[3] = reinterpret_cast<unsigned int>(block);
     float* p;
     float step;
     float s;
@@ -319,7 +319,7 @@ void cPS2BezierMan::InitTables(int tesselation)
     int i;
     FillBasisTable(table);
     p = table;
-    step = Unknown2C * (1.0f / 128.0f) * (1.0f / 3.0f);
+    step = LightMapSize * (1.0f / 128.0f) * (1.0f / 3.0f);
     s = 0.0f;
     for (i = 0; i < 4; i++) {
         float t = 0.0f;
@@ -332,10 +332,10 @@ void cPS2BezierMan::InitTables(int tesselation)
         }
         s += step;
     }
-    table = reinterpret_cast<float*>(Unknown544[1]);
+    table = reinterpret_cast<float*>(Tables[1]);
     FillBasisTable(table);
     p = table;
-    step = Unknown2C * (1.0f / 128.0f) * (1.0f / 5.0f);
+    step = LightMapSize * (1.0f / 128.0f) * (1.0f / 5.0f);
     s = 0.0f;
     for (i = 0; i < 6; i++) {
         float t = 0.0f;
@@ -348,10 +348,10 @@ void cPS2BezierMan::InitTables(int tesselation)
         }
         s += step;
     }
-    table = reinterpret_cast<float*>(Unknown544[2]);
+    table = reinterpret_cast<float*>(Tables[2]);
     FillBasisTable(table);
     p = table;
-    step = Unknown2C * (1.0f / 128.0f) * (1.0f / 7.0f);
+    step = LightMapSize * (1.0f / 128.0f) * (1.0f / 7.0f);
     s = 0.0f;
     for (i = 0; i < 8; i++) {
         float t = 0.0f;
@@ -364,10 +364,10 @@ void cPS2BezierMan::InitTables(int tesselation)
         }
         s += step;
     }
-    table = reinterpret_cast<float*>(Unknown544[3]);
+    table = reinterpret_cast<float*>(Tables[3]);
     FillBasisTable(table);
     p = table;
-    step = Unknown2C * (1.0f / 128.0f) * (1.0f / 7.0f);
+    step = LightMapSize * (1.0f / 128.0f) * (1.0f / 7.0f);
     s = step;
     for (i = 0; i < 6; i++) {
         float t = step;

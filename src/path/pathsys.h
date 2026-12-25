@@ -27,9 +27,9 @@ struct tPathEventNode {
 // Where a search along a path ended (cPath::intersectPath), unnamed; Tricky's tPathIntersectInfo in ai/boarderstate.h, to
 // which it moves when that file is split. Only the members the path code uses.
 struct tPathIntersectInfo {
-    /* 0x00 */ t4Vector Unknown00; // where the segment starts
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ int Unknown14; // the segment, -1 to search the whole path
+    /* 0x00 */ t4Vector Pos; // where the segment starts
+    /* 0x10 */ float Param;
+    /* 0x14 */ int NodeID; // the segment, -1 to search the whole path
 };
 
 // A path through the track. Size 0x38 with the vtable pointer (it sits after the members, GCC 2.x layout). The path's
@@ -84,11 +84,11 @@ public:
 // An AI rider's path. Size 0x3C. It overrides nothing in this game.
 class cAIPath : public cPath {
 public:
-    int initPath(char* data); // descriptive name: reads Unknown38, then the path
+    int initPath(char* data); // descriptive name: reads PathAttributes, then the path
     t4Vector getResetPos(float& dist) const; // SSX 3 name
     bool func_0019C170(float dist); // false inside a reset zone with argument 0x45 (SSX 3's isResetPermitted)
 
-    /* 0x38 */ int Unknown38; // the first word of its data (Tricky's PathAttributes or IsResetPath?)
+    /* 0x38 */ int PathAttributes; // the first word of its data (Tricky's PathAttributes or IsResetPath?)
 };
 
 // Event paths measure positions from the other end of the course. Size 0x3C.

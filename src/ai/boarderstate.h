@@ -24,9 +24,9 @@ enum tUnknown41C { tUnknown41C_0, tUnknown41C_1 };
 // Size 0x10 in this game (0x20 in SSX Tricky), checked: the reset (initAlways) walks six of them from 0x2C.
 class tOpponentInfo {
 public:
-    /* 0x00 */ float Unknown00; // checked. the distance to the other rider in the ground plane
-    /* 0x04 */ float Unknown04; // checked. the direction to him
-    /* 0x08 */ int Unknown08;   // checked
+    /* 0x00 */ float XYDist; // checked. the distance to the other rider in the ground plane
+    /* 0x04 */ float Theta; // checked. the direction to him
+    /* 0x08 */ int CollideTick;   // checked
     /* 0x0C */ int Unknown0C;   // checked
 };
 

@@ -1515,8 +1515,8 @@ void cPS2DrawStateMan::func_001D32B8(int linked)
     added->Unknown60 = 0;
     added->TexState = CurrentTexState;
     added->Unknown48 = CurrentUnknown20;
-    added->Unknown54 = 0;
-    added->Unknown58 = 0;
+    added->ChainStart = 0;
+    added->ChainEnd = 0;
     added->Unknown5C = linked;
     CurrentDrawState = added;
     CurrentStateValid = true;
@@ -1682,14 +1682,14 @@ void cPS2DrawStateMan::AddDMA(unsigned long* start, unsigned long* end, int link
     if (!CurrentStateValid) {
         func_001D32B8(linked);
     }
-    if (CurrentDrawState->Unknown54 == 0) {
-        CurrentDrawState->Unknown54 = start;
-        CurrentDrawState->Unknown58 = end;
+    if (CurrentDrawState->ChainStart == 0) {
+        CurrentDrawState->ChainStart = start;
+        CurrentDrawState->ChainEnd = end;
     } else {
-        unsigned long* tag = CurrentDrawState->Unknown58;
+        unsigned long* tag = CurrentDrawState->ChainEnd;
         tag[0] = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(start)) << 32) | 0x20000000;
         tag[1] = 0;
-        CurrentDrawState->Unknown58 = end;
+        CurrentDrawState->ChainEnd = end;
     }
 }
 #endif
@@ -1724,9 +1724,9 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
                 }
             }
             func_001D3DD8(node, node->Unknown44, node->Unknown48, chain);
-            node->Unknown58[0] = 0x60000000;
-            node->Unknown58[1] = 0;
-            *chain++ = static_cast<unsigned long>(reinterpret_cast<unsigned int>(node->Unknown54)) << 32 | 0x50000000;
+            node->ChainEnd[0] = 0x60000000;
+            node->ChainEnd[1] = 0;
+            *chain++ = static_cast<unsigned long>(reinterpret_cast<unsigned int>(node->ChainStart)) << 32 | 0x50000000;
             *chain++ = 0;
         }
     }
@@ -2219,7 +2219,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown544[0]) << 32) | 0x30000022;
+            *q++ = (static_cast<unsigned long>(bezier->Tables[0]) << 32) | 0x30000022;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2287,7 +2287,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown544[1]) << 32) | 0x30000036;
+            *q++ = (static_cast<unsigned long>(bezier->Tables[1]) << 32) | 0x30000036;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2355,7 +2355,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown544[2]) << 32) | 0x30000052;
+            *q++ = (static_cast<unsigned long>(bezier->Tables[2]) << 32) | 0x30000052;
             q[0] = 0;
             packet = q + 1;
             break;
@@ -2423,7 +2423,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
             unsigned long* q = packet;
-            *q++ = (static_cast<unsigned long>(bezier->Unknown544[3]) << 32) | 0x30000036;
+            *q++ = (static_cast<unsigned long>(bezier->Tables[3]) << 32) | 0x30000036;
             q[0] = 0;
             packet = q + 1;
             break;

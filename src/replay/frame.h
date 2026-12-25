@@ -82,10 +82,10 @@ public:
 
     // This game's layout (0x14 bytes; the names are this game's offsets). Tricky's type and second float are
     // not here.
-    /* 0x00 */ cReplayFrame* Unknown00;
+    /* 0x00 */ cReplayFrame* Frame; // descriptive name
     /* 0x04 */ int Unknown04; // how many ticks the snapshot runs
     /* 0x08 */ float Unknown08;
-    /* 0x0C */ cHighlight* Unknown0C; // the next free slot
+    /* 0x0C */ cHighlight* NextFree; // the next free slot
     /* 0x10 */ int Unknown10; // the owning player
 };
 
@@ -121,10 +121,10 @@ public:
     int func_001985C0();
 
     // This game's layout (0x18 bytes; the names are this game's offsets).
-    /* 0x00 */ int Unknown00; // 0 idle, 1 a snapshot is asked for, 2 being marked, 3 to be closed
-    /* 0x04 */ int Unknown04; // the player
-    /* 0x08 */ cHighlight* Unknown08; // the slot being marked
-    /* 0x0C */ cHighlight* Unknown0C[3]; // the kept snapshots
+    /* 0x00 */ int Current; // 0 idle, 1 a snapshot is asked for, 2 being marked, 3 to be closed
+    /* 0x04 */ int Player; // the player; descriptive name
+    /* 0x08 */ cHighlight* HeldFrame; // the slot being marked
+    /* 0x0C */ cHighlight* Highlights[3]; // the kept snapshots
 };
 
 #endif /* REPLAY_FRAME_H */

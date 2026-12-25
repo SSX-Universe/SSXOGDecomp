@@ -106,11 +106,11 @@ public:
     void func_0019A6A8(); // zeroes it
 
     /* 0x00 */ int FrameCount;
-    /* 0x04 */ unsigned int Unknown04; // the replay's Unknown30
+    /* 0x04 */ unsigned int Length; // the replay's Unknown30
     /* 0x008 */ unsigned int FrameTicks[128]; // the tick each frame starts at
     /* 0x208 */ int SlotCount;
     /* 0x20C */ cHighlight* Slots[16];
-    /* 0x24C */ cCameraTrack* Unknown74;
+    /* 0x24C */ cCameraTrack* CameraTrack;
 };
 class cReplay {
 public:

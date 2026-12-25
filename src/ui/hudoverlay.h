@@ -40,7 +40,7 @@ struct tHUDRider {
     /* 0x09C */ int WipeoutFrames; // descriptive name
     /* 0x0A0 */ int WipeoutBlink; // descriptive name
     /* 0x0A4 */ int IsFakie; // descriptive name
-    /* 0x0A8 */ float Unknown0A8[6]; // one for each rider
+    /* 0x0A8 */ float RiderDistances[6]; // one for each rider; descriptive name
     /* 0x0C0 */ float MarkerDistances[25];
 };
 
@@ -74,12 +74,12 @@ public:
     /* 0x020 */ float MarkerPositions[25];
     /* 0x084 */ int MarkerTypes[25];
     /* 0x0E8 */ unsigned int Unknown0E8[3]; // the score thresholds
-    /* 0x0F4 */ unsigned int Unknown0F4; // one of the three below, by the number of players
+    /* 0x0F4 */ unsigned int ShownParts; // one of the three below, by the number of players; descriptive name
     /* 0x0F8 */ unsigned int Unknown0F8;
     /* 0x0FC */ unsigned int Unknown0FC;
     /* 0x100 */ unsigned int Unknown100;
     /* 0x104 */ tHUDRider Riders[4];
-    /* 0x594 */ float Unknown594; // the race time when the display was made
+    /* 0x594 */ float LastTime; // the race time when the display was made; descriptive name
 };
 
 #endif /* UI_HUDOVERLAY_H */

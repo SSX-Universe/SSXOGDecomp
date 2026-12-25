@@ -81,7 +81,7 @@ public:
     void func_0019F868(float x, float y, float w, float h, tARGB a, tARGB b, tARGB c, tARGB d);
 
     /* 0x00 */ tARGB Colour; // descriptive name
-    /* 0x10 */ float Unknown10; // the depth it draws at
+    /* 0x10 */ float Depth; // the depth it draws at; descriptive name
 };
 
 extern c2DRender gShapeRenderer;

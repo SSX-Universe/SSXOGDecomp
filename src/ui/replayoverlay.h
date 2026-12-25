@@ -36,39 +36,39 @@ public:
     void func_001E6468();
     void func_001E6478();
 
-    /* 0x0EC */ cFont* Unknown0EC;
-    /* 0x0F0 */ float UnknownF0; // the panel's height, and the heights it has
-    /* 0x0F4 */ float UnknownF4;
-    /* 0x0F8 */ float UnknownF8;
-    /* 0x0FC */ float Unknown0FC; // the panel's left, right and width
-    /* 0x100 */ float Unknown100;
+    /* 0x0EC */ cFont* MessageFont; // descriptive name
+    /* 0x0F0 */ float PanelTop; // the panel's height, and the heights it has; descriptive name
+    /* 0x0F4 */ float ControlsTop; // descriptive name
+    /* 0x0F8 */ float FullTop; // descriptive name
+    /* 0x0FC */ float PanelLeft; // the panel's left, right and width; descriptive name
+    /* 0x100 */ float PanelRight; // descriptive name
     /* 0x104 */ float Unknown104;
     /* 0x108 */ float Unknown108;
-    /* 0x10C */ float Unknown10C; // its middle
-    /* 0x110 */ int Unknown110;
-    /* 0x114 */ int Unknown114;
-    /* 0x118 */ cReplaySaveInfo Unknown118; // what the replay holds
-    /* 0x368 */ unsigned short Unknown368[0x20]; // a title
+    /* 0x10C */ float PanelCentre; // its middle; descriptive name
+    /* 0x110 */ int TitleWidth; // descriptive name
+    /* 0x114 */ int TitleHeight; // descriptive name
+    /* 0x118 */ cReplaySaveInfo SaveInfo; // what the replay holds; descriptive name
+    /* 0x368 */ unsigned short Title[0x20]; // a title; descriptive name
     /* 0x3A8 */ char Unknown3A8[0x48]; // a cHighlightPlaylist: the slots the replay is told to follow
-    /* 0x3F0 */ int Unknown3F0; // how many ticks the close view covers
-    /* 0x3F4 */ int Unknown3F4;
-    /* 0x3F8 */ int Unknown3F8;
+    /* 0x3F0 */ int ViewTicks; // how many ticks the close view covers; descriptive name
+    /* 0x3F4 */ int ViewStart; // descriptive name
+    /* 0x3F8 */ int ScrollTicks; // descriptive name
     /* 0x3FC */ int Unknown3FC;
-    /* 0x400 */ int Unknown400;
-    /* 0x404 */ int Unknown404;
-    /* 0x408 */ float Unknown408;
-    /* 0x40C */ int Unknown40C;
-    /* 0x410 */ int Unknown410;
-    /* 0x414 */ int Unknown414;
+    /* 0x400 */ int FrameCount; // descriptive name
+    /* 0x404 */ int ScrollOffset; // descriptive name
+    /* 0x408 */ float MessageAlpha; // descriptive name
+    /* 0x40C */ int MessageFrames; // descriptive name
+    /* 0x410 */ int MessageText; // descriptive name
+    /* 0x414 */ int Player; // descriptive name
     /* 0x418 */ int Target;
-    /* 0x41C */ int Unknown41C;
-    /* 0x420 */ int Unknown420;
-    /* 0x424 */ int Unknown424;
+    /* 0x41C */ int PanelSize; // descriptive name
+    /* 0x420 */ int RepeatFrames; // descriptive name
+    /* 0x424 */ int RepeatButton; // descriptive name
     /* 0x428 */ int Unknown428;
-    /* 0x42C */ int Unknown42C;
-    /* 0x430 */ int Unknown430;
+    /* 0x42C */ int IsDimmed; // descriptive name
+    /* 0x430 */ int Marking; // descriptive name
     /* 0x434 */ int Moving;
-    /* 0x438 */ int Unknown438;
+    /* 0x438 */ int FullControls; // descriptive name
 };
 
 // The replay's memory card screens: a save overlay. Size 0x280, cOverlayMan's Items[9].
@@ -101,10 +101,10 @@ public:
     void func_001E5D98();
 
     /* 0x180 */ int State;
-    /* 0x184 */ int Unknown184; // the answer chosen
-    /* 0x188 */ int Unknown188;
+    /* 0x184 */ int SelectedLine; // the answer chosen; descriptive name
+    /* 0x188 */ int NextOverlay; // descriptive name
     /* 0x18C */ int Port;
-    /* 0x190 */ int Unknown190;
+    /* 0x190 */ int Player; // descriptive name
 };
 
 #endif /* UI_REPLAYOVERLAY_H */

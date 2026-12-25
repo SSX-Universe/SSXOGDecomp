@@ -541,9 +541,9 @@ void cBoarder::initAlways()
     TweakState = 0;
     GrabHoldTicks = 0;
     for (int i = 0; i < 6; i++) {
-        Slots[i].Unknown08 = 0;
-        Slots[i].Unknown00 = 1e10f;
-        Slots[i].Unknown04 = 0.0f;
+        Slots[i].CollideTick = 0;
+        Slots[i].XYDist = 1e10f;
+        Slots[i].Theta = 0.0f;
         Slots[i].Unknown0C = 0;
     }
     MotionState = MS_None;
@@ -556,8 +556,8 @@ void cBoarder::initAlways()
     GridCell = -1;
     PrevGridCell = -1;
     const tSurfData* part = &D_002852F8.getGame()->SnowCache->Unknown000[1];
-    PowderDepth1G = part->Unknown18;
-    PowderDepth3G = part->Unknown1C;
+    PowderDepth1G = part->PowderDepth1G;
+    PowderDepth3G = part->PowderDepth3G;
     tBoarderSettings& settings = *reinterpret_cast<tBoarderSettings*>(reinterpret_cast<char*>(&gGameData) + 0x1278);
     SurfacePos = Position;
     StartPos = t3Vector(Position.Vector.X, Position.Vector.Y, Position.Vector.Z);
@@ -711,10 +711,10 @@ extern "C" void func_00105698(cBoarder* rider)
     *reinterpret_cast<cBoarder**>(player + 0x1C) = rider;
     first->func_slot1();
 
-    int kind = rider->Entry->Unknown40;
+    int kind = rider->Entry->IsGoofy;
     if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
         char* second = static_cast<char*>(func_00151170(reinterpret_cast<char*>(rider) + 0x71C0,
-                                                        rider->Entry->Unknown40));
+                                                        rider->Entry->IsGoofy));
         char* secondState = second + 0x20;
         tPlayerSlots* other = reinterpret_cast<tPlayerSlots*>(second);
         *reinterpret_cast<cBoarder**>(secondState + 0x3A8) = rider;
@@ -776,7 +776,7 @@ void cBoarder::update()
         const tSurfData* surface = surfaceOf(D_002852F8.getGame()->SnowCache, SurfaceType);
         float target = 0.0f;
         if (MotionState == MS_Ground) {
-            target = surface->Unknown24;
+            target = surface->RideHeight;
         }
         RideHeight = rateslide(RideHeight, target, 100.0f / 60.0f);
         float angle = 0.0f;
@@ -785,8 +785,8 @@ void cBoarder::update()
             angle = EA::Math::fATan2(place->zAxis() * Side, place->zAxis() * Forward);
         }
         WalkTurn = rateslide(WalkTurn, angle, 0.05235988f);
-        PowderDepth1G = rateslide(PowderDepth1G, surface->Unknown18, 100.0f / 60.0f);
-        PowderDepth3G = rateslide(PowderDepth3G, surface->Unknown1C, 100.0f / 60.0f);
+        PowderDepth1G = rateslide(PowderDepth1G, surface->PowderDepth1G, 100.0f / 60.0f);
+        PowderDepth3G = rateslide(PowderDepth3G, surface->PowderDepth3G, 100.0f / 60.0f);
         float time = 0.0f;
         if (MotionState == MS_Ground) {
             time = 1.0f;
@@ -968,8 +968,8 @@ void cBoarder::func_00106578(cEventPath* first, cAIPath* second)
     PathParam = 0;
     PrevPathParam = 0;
     PathDistXY = 0;
-    AIPathIntersect.Unknown14 = -1;
-    TrackPathIntersect.Unknown14 = -1;
+    AIPathIntersect.NodeID = -1;
+    TrackPathIntersect.NodeID = -1;
 }
 #endif
 
@@ -1026,7 +1026,7 @@ void cBoarder::func_001067A8()
         }
         if (TrackPath != previous) {
             EventMask = 0;
-            TrackPathIntersect.Unknown14 = -1;
+            TrackPathIntersect.NodeID = -1;
             along = TrackPath->intersectPath(Position, &nearest, &distance, &TrackPathIntersect);
             DistanceLeft = TrackPath->BaseDistanceLeft - along;
             if (DistanceLeft < MinDistanceLeft) {
@@ -1060,7 +1060,7 @@ void cBoarder::checkTrackPathSwitch(int leave)
         }
         float along = paths[i]->intersectPath(position, &nearest, &distance);
         if (paths[i] == TrackPath && fabsf(paths[i]->BaseDistanceLeft - DistanceLeft - along) > 1600.0f) {
-            TrackPathIntersect.Unknown14 = -1;
+            TrackPathIntersect.NodeID = -1;
         }
         t4Vector ahead = position - paths[i]->getPathPos(along + 800.0f, 0);
         t4Vector away = Position - nearest;
@@ -1126,7 +1126,7 @@ void cBoarder::checkAIPathSwitch(int leave)
         t4Vector away = Position - nearest;
         float total = away * away + ahead * ahead;
         if (Driver == 0) {
-            int difference = paths[i]->Unknown38 - wanted;
+            int difference = paths[i]->PathAttributes - wanted;
             if (difference < 0) {
                 difference = -difference;
             }
@@ -1142,7 +1142,7 @@ void cBoarder::checkAIPathSwitch(int leave)
         }
     }
     if (found) {
-        AIPathIntersect.Unknown14 = -1;
+        AIPathIntersect.NodeID = -1;
         AIPath = found;
         PathParam = found->intersectPath(Position, &PathPos, &PathDistXY, &AIPathIntersect);
         IntersectPos = AIPath->getPathPos(PathParam + 800.0f, 0);
@@ -1458,13 +1458,13 @@ void cBoarder::func_00107408(float first, float second, int third)
             PathParam = along;
             PrevPathParam = along;
             PathPos = nearest;
-            AIPathIntersect.Unknown14 = -1;
+            AIPathIntersect.NodeID = -1;
         }
     }
     IntersectPos = AIPath->getPathPos(PathParam + 800.0f, 0);
     PathHeading = EA::Math::fATan2(IntersectPos.Vector.Y - PathPos.Vector.Y, IntersectPos.Vector.X - PathPos.Vector.X);
-    TrackPathIntersect.Unknown14 = -1;
-    AIPathIntersect.Unknown14 = -1;
+    TrackPathIntersect.NodeID = -1;
+    AIPathIntersect.NodeID = -1;
     DistanceLeft = TrackPath->BaseDistanceLeft - TrackPath->intersectPath(PathPos, &nearest, &distance, &TrackPathIntersect);
     if (LapsLeft > 0) {
         float length = gPaths.getMainPath()->BaseDistanceLeft;
@@ -2280,7 +2280,7 @@ void cBoarder::func_00109448(const t4Vector& position, const t4Vector& velocity,
     RailBoardTolScale.clear();
     GroundNormal = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
     if (flag) {
-        TrackPathIntersect.Unknown14 = -1;
+        TrackPathIntersect.NodeID = -1;
         DistanceLeft = MinDistanceLeft = -1.0f;
         LapsLeft = 0;
     } else {
@@ -2628,7 +2628,7 @@ void cBoarder::func_0010A1B8()
         int time = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 * 100.0f);
         FinishTime = time;
         if ((getMode() == 3 || getMode() == 5) && time == 0) {
-            getScoring()->Unknown0C = 1;
+            getScoring()->ScoreIsZero = 1;
         }
         if (ViewIndex >= 0) {
             cGame* game = D_002852F8.getGame();

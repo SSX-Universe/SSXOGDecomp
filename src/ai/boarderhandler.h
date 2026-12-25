@@ -81,7 +81,7 @@ public:
 class cCruiseControlState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float LookBehindSec; // the seconds since func_001033D0 last had something to do
-    /* 0x0C */ int Unknown0C; // this game: set while a flag of the command holds (checked: cruise update)
+    /* 0x0C */ int IsJumpHeld; // this game: set while a flag of the command holds (checked: cruise update)
     /* 0x10 */ // this game: the state is 0x10 bytes; SSX Tricky's int Unknown10 is left out
 };
 

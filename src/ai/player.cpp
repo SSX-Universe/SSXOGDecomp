@@ -690,7 +690,7 @@ void cPlayer::updateSpeedScale()
     if (CheckID >= 0) {
         tOpponentInfo* slot = &Slots[CheckID];
         ASSERT(LoCheckOffset < HiCheckOffset);
-        float ahead = slot->Unknown00 * fCos(slot->Unknown04 - PathHeading + 3.1415927f);
+        float ahead = slot->XYDist * fCos(slot->Theta - PathHeading + 3.1415927f);
         if (ahead < LoCheckOffset) {
             value += (ahead - LoCheckOffset) / LoCheckOffset;
             value *= 1.1792631f;
@@ -817,7 +817,7 @@ INCLUDE_ASM("ai/player", getHighlight__7cPlayeri);
 cHighlight* cPlayer::getHighlight(int index)
 {
     if (Snapshots) {
-        return Snapshots->Unknown0C[index];
+        return Snapshots->Highlights[index];
     }
     return 0;
 }
@@ -828,8 +828,8 @@ INCLUDE_ASM("ai/player", hasHighlight__7cPlayeri);
 bool cPlayer::hasHighlight(int index)
 {
     if (Snapshots) {
-        cHighlight* slot = Snapshots->Unknown0C[index];
-        return slot && slot->Unknown00;
+        cHighlight* slot = Snapshots->Highlights[index];
+        return slot && slot->Frame;
     }
     return false;
 }
@@ -860,7 +860,7 @@ INCLUDE_ASM("ai/player", setTrickScore__7cPlayerf);
 void cPlayer::setTrickScore(float value)
 {
     if (Snapshots) {
-        cHighlight* slot = Snapshots->Unknown08;
+        cHighlight* slot = Snapshots->HeldFrame;
         if (slot) {
             slot->Unknown08 = value;
         }

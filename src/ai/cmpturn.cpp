@@ -149,11 +149,11 @@ void cComputer::attackTargetCruise(tComputerInput* input)
     int index = mTargetID;
     ASSERT(input);
     cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
-    float angle = minradian(Slots[mTargetID].Unknown04 - PathHeading);
+    float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
     if (1.5707964f < EA::Math::fAbs(angle)) {
         turn = calcTurn(IntersectPos);
-        if (200.0f < Slots[mTargetID].Unknown00 && target->Unknown160 + 277.77777f < Unknown160) {
+        if (200.0f < Slots[mTargetID].XYDist && target->Unknown160 + 277.77777f < Unknown160) {
             input->Tuck.Unknown20 = 31;
         }
     } else {
@@ -196,7 +196,7 @@ void cComputer::avoidTargetCruise(tComputerInput* input)
 {
     int index = mTargetID;
     cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
-    float angle = minradian(Slots[mTargetID].Unknown04 - PathHeading);
+    float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
     if (1.5707964f < EA::Math::fAbs(angle)) {
         turn = calcTurn(IntersectPos);
@@ -206,7 +206,7 @@ void cComputer::avoidTargetCruise(tComputerInput* input)
             setupCrouch(input);
         }
     } else {
-        float limit = EA::Math::fATan2(150.0f, Slots[mTargetID].Unknown00);
+        float limit = EA::Math::fATan2(150.0f, Slots[mTargetID].XYDist);
         if (limit < EA::Math::fAbs(angle) || Unknown160 <= target->Unknown160) {
             turn = calcTurn(IntersectPos);
             setupCrouch(input);

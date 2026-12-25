@@ -560,7 +560,7 @@ void cGame::func_00187DD8(int value)
 {
     if (value != gGameData.getOptions()->Unknown75C) {
         gGameData.getOptions()->Unknown75C = value;
-        gGameData.Unknown1664 = 1;
+        gGameData.HasUnsavedChanges = 1;
     }
 }
 #endif
@@ -584,7 +584,7 @@ void cGame::func_00187E10(float brightness)
     setStateColour(&D_002913B0, colour);
     if (brightness != gGameData.getOptions()->Unknown760) {
         gGameData.getOptions()->Unknown760 = brightness;
-        gGameData.Unknown1664 = 1;
+        gGameData.HasUnsavedChanges = 1;
     }
 }
 #endif
@@ -605,7 +605,7 @@ void cGame::setSplitMode(int value)
     divideScreen(this);
     if (value != gGameData.getOptions()->Unknown73C) {
         gGameData.getOptions()->Unknown73C = value;
-        gGameData.Unknown1664 = 1;
+        gGameData.HasUnsavedChanges = 1;
     }
 }
 #endif

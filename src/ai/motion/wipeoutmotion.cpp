@@ -173,8 +173,8 @@ void cWipeOutMotion::resolve()
     if (animation == 0x79 || animation == 0x7A) {
         cWipeoutMotionState::OnGroundSec += time;
         const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
-        float along = GroundNormal.Vector.Z * surface->Unknown00;
-        t4Vector accel(GroundNormal.Vector.X * along, GroundNormal.Vector.Y * along, along - surface->Unknown00, 0.0f);
+        float along = GroundNormal.Vector.Z * surface->Gravity;
+        t4Vector accel(GroundNormal.Vector.X * along, GroundNormal.Vector.Y * along, along - surface->Gravity, 0.0f);
         Position += Velocity * (1.0f / 60.0f);
         Velocity += accel * (1.0f / 60.0f);
         Velocity *= 0.98333335f;
@@ -748,19 +748,19 @@ float cWipeOutMotion::getSnowForce(const tSurfData* surface, float depth, float 
 {
     float force;
     if (depth > 0.0f) {
-        force = -(surface->Unknown00 / 30.0f) * depth;
+        force = -(surface->Gravity / 30.0f) * depth;
         if (depthSpeed > 0.0f) {
-            force += -surface->Unknown20 * depthSpeed;
+            force += -surface->PowderDamping * depthSpeed;
         }
     } else if (depth > -PowderDepth1G) {
-        force = -surface->Unknown00 * depth / PowderDepth1G;
-        force += -surface->Unknown20 * depthSpeed;
+        force = -surface->Gravity * depth / PowderDepth1G;
+        force += -surface->PowderDamping * depthSpeed;
     } else {
-        force = surface->Unknown00 * (1.0f - (depth + PowderDepth1G) / (PowderDepth3G - PowderDepth1G));
+        force = surface->Gravity * (1.0f - (depth + PowderDepth1G) / (PowderDepth3G - PowderDepth1G));
         if (depthSpeed < 0.0f) {
             force += -depthSpeed * 60.0f;
         } else {
-            force += -surface->Unknown20 * depthSpeed;
+            force += -surface->PowderDamping * depthSpeed;
         }
     }
     return force;
@@ -853,8 +853,8 @@ static inline tquat& identityRotation(tquat& q)
 void cWipeOutRecoverMotion::resolve()
 {
     const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
-    float along = GroundNormal.Vector.Z * surface->Unknown00;
-    t4Vector accel(GroundNormal.Vector.X * along, GroundNormal.Vector.Y * along, along - surface->Unknown00, 0.0f);
+    float along = GroundNormal.Vector.Z * surface->Gravity;
+    t4Vector accel(GroundNormal.Vector.X * along, GroundNormal.Vector.Y * along, along - surface->Gravity, 0.0f);
     Position += Velocity * (1.0f / 60.0f);
     Velocity += accel * (1.0f / 60.0f);
     Velocity *= 0.98333335f;

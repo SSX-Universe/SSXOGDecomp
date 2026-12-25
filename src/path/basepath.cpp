@@ -97,15 +97,15 @@ float cPath::intersectPath(const t4vect& position, t4vect* nearest, float* dista
     float bestDistSq = 1e37f;
     float param = 0.0f;
     float distSq = 0.0f;
-    bool resume = last->Unknown14 >= 0;
+    bool resume = last->NodeID >= 0;
     t4Vector cur;
     float total;
     float limit;
     int i;
     if (resume) {
-        total = last->Unknown10;
-        i = last->Unknown14;
-        cur = last->Unknown00;
+        total = last->Param;
+        i = last->NodeID;
+        cur = last->Pos;
         limit = total + 3000.0f;
     } else {
         i = 0;
@@ -127,9 +127,9 @@ float cPath::intersectPath(const t4vect& position, t4vect* nearest, float* dista
             distSq = sq;
             param = total + t;
             *nearest = point;
-            last->Unknown00 = cur;
-            last->Unknown10 = total;
-            last->Unknown14 = i;
+            last->Pos = cur;
+            last->Param = total;
+            last->NodeID = i;
             if (resume && t == along) {
                 break;
             }
@@ -362,7 +362,7 @@ int cAIPath::initPath(char* data)
     int value;
     MEM_copy(&value, data, 4);
     data += 4;
-    Unknown38 = value;
+    PathAttributes = value;
     data += cPath::initPath(data);
     return data - start;
 }

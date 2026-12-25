@@ -97,10 +97,10 @@ void cReplay::reset()
             slot->func_001987D0();
             slot->Unknown10 = -1;
             slot->Unknown04 = 0;
-            slot->Unknown0C = 0;
+            slot->NextFree = 0;
             Highlights[i][j] = 0;
             slot->Unknown08 = 0.0f;
-            slot->Unknown00 = 0;
+            slot->Frame = 0;
         }
         NumHighlights[i] = 0;
     }
@@ -121,9 +121,9 @@ void cReplay::reset()
         CameraTracks[player].seek(0);
     }
     FreeHighlights = HighlightPool;
-    HighlightPool[0].Unknown0C = 0;
+    HighlightPool[0].NextFree = 0;
     for (int k = 1; k < 16; k++) {
-        HighlightPool[k].Unknown0C = FreeHighlights;
+        HighlightPool[k].NextFree = FreeHighlights;
         FreeHighlights = &HighlightPool[k];
     }
 }

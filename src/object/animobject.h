@@ -28,7 +28,7 @@ struct tAnimObjectData {
     /* 0x10 */ float ToTime; // below zero for the animation's own length
     /* 0x14 */ float Speed;
     /* 0x18 */ float SpeedRange;
-    /* 0x1C */ float Unknown1C; // seconds between two runs of the instance's script
+    /* 0x1C */ float ScriptInterval; // seconds between two runs of the instance's script
     /* 0x20 */ int RandomStart;
 };
 

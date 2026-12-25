@@ -390,7 +390,7 @@ void cApplication::Init(const char* name)
     D_002C5AC0 = memoryClass;
     Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
     ModelNames.fill();
-    sprintf(Unknown6FC, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
+    sprintf(BuildDate, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
     D_002795B8.func_00146BF0();
     D_002795B8.func_00146D08();
 }
@@ -629,7 +629,7 @@ void cUnknown184250::func_001844E8()
     D_002913B0.setView(*matrix);
     D_00295E90.func_0011ED28(2, 0, 0.08f);
     D_00295E90.func_0011ED18(6);
-    gShapeRenderer.Unknown10 = 0.01f;
+    gShapeRenderer.Depth = 0.01f;
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
     tRGB black;
@@ -866,7 +866,7 @@ void cUnknown184250::func_00184F58()
     D_002913B0.setView(*matrix);
     D_00295E90.func_0011ED28(2, 0, 0.08f);
     D_00295E90.func_0011ED18(6);
-    gShapeRenderer.Unknown10 = 0.01f;
+    gShapeRenderer.Depth = 0.01f;
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(Texture, 1);
     tRGB white;

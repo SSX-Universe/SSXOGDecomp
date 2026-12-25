@@ -54,8 +54,8 @@ public:
     int findId(int value);
     int func_0018AEA8(int index);
 
-    /* 0x000 */ int Unknown000; // how many entries are filled in
-    /* 0x004 */ tAIUnknown64Entry Unknown004[12];
+    /* 0x000 */ int NumEntries; // how many entries are filled in
+    /* 0x004 */ tAIUnknown64Entry Entries[12];
     /* 0x634 */ int Unknown634; // this game only; cleared with the count
 };
 const char* getModelEntryName(cModelNameList* list, int index);
@@ -216,7 +216,7 @@ public:
     /* 0x6F0 */ class cUnknown165B58* Unknown6F0; // the front end
     /* 0x6F4 */ cLoadModule* Unknown6F4; // the loading screen
     /* 0x6F8 */ int Unknown6F8;
-    /* 0x6FC */ char Unknown6FC[0x80]; // the build's name and date
+    /* 0x6FC */ char BuildDate[0x80]; // the build's name and date
     /* 0x77C */ int Unknown77C;
     /* 0x780 */ int Unknown780;
     /* 0x784 */ int Unknown784;

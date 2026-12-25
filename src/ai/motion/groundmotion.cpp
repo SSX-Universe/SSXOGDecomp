@@ -49,16 +49,16 @@ float cGroundMotion::getSnowForce(const tSurfData* surface, float depth, float d
 {
     float force;
     if (depth > 0.0f) {
-        force = -(surface->Unknown00 / 30.0f) * depth;
+        force = -(surface->Gravity / 30.0f) * depth;
         if (depthSpeed > 0.0f) {
-            force += -surface->Unknown20 * depthSpeed;
+            force += -surface->PowderDamping * depthSpeed;
         }
     } else if (depth > -PowderDepth1G) {
-        force = -surface->Unknown00 * depth / PowderDepth1G;
-        force += -surface->Unknown20 * depthSpeed;
+        force = -surface->Gravity * depth / PowderDepth1G;
+        force += -surface->PowderDamping * depthSpeed;
     } else {
-        float lowest = -PowderDepth3G < depth ? depth : -PowderDepth3G;        force = surface->Unknown00 * (1.0f - (lowest + PowderDepth1G) * 2.0f / (PowderDepth3G - PowderDepth1G));
-        force += -surface->Unknown20 * depthSpeed;
+        float lowest = -PowderDepth3G < depth ? depth : -PowderDepth3G;        force = surface->Gravity * (1.0f - (lowest + PowderDepth1G) * 2.0f / (PowderDepth3G - PowderDepth1G));
+        force += -surface->PowderDamping * depthSpeed;
     }
     return force;
 }
@@ -106,7 +106,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
     room = room < 1111.1111f ? room : 1111.1111f;
     if (room > 0.0f) {
         float push = 0.0f;
-        float carve = Entry->Unknown0E[0] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;
+        float carve = Entry->Stats[0] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;
         float board = push;
         if (0.0f <= aim) {
             board = aim * carve * room + push;
@@ -116,7 +116,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
         }
         boost += push < board ? board : push;
     }
-    return surface->Unknown2C * boost;
+    return surface->AutoBoostFactor * boost;
 }
 #endif
 
@@ -127,9 +127,9 @@ float cGroundMotion::getSlipForce(const tSurfData* surface, float slipSpeed, flo
 {
     grip = grip < 1.0f ? 1.0f : grip;
     float speed = EA::Math::fAbs(slipSpeed) * 0.001f;
-    float fast = Entry->Unknown0E[11] * -0.29035342f * (1.0f / 255.0f) + 1.2848105f;
-    float slow = Entry->Unknown0E[0] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
-    float brake = Entry->Unknown0E[3] * 0.9181778f * (1.0f / 255.0f) + 0.6150995f;
+    float fast = Entry->Stats[11] * -0.29035342f * (1.0f / 255.0f) + 1.2848105f;
+    float slow = Entry->Stats[0] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
+    float brake = Entry->Stats[3] * 0.9181778f * (1.0f / 255.0f) + 0.6150995f;
     // The entry's word at 0x28 (which foot is forward) is Unknown20[2] in main/gamedata.h.
     if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Unknown20[2]) && BoardKind != 1) {
         float scale = BoardKind == 0 ? 0.84998363f : 0.69987833f;
@@ -165,8 +165,8 @@ float cGroundMotion::getDigForce(const tSurfData* surface, float speed, float sl
     }
     float edge = EA::Math::fAbs(lean) * 1.0001484f + 0.0f;
     speed *= edge < 1.0f ? 1.0f : edge;
-    float attribute = Entry->Unknown0E[5] * 1.1412175f * (1.0f / 255.0f) + 0.001f;
-    speed *= -surface->Unknown10;
+    float attribute = Entry->Stats[5] * 1.1412175f * (1.0f / 255.0f) + 0.001f;
+    speed *= -surface->Dig;
     if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Unknown20[2]) && BoardKind != 1) {
         attribute *= BoardKind == 0 ? 0.84998363f : 0.69987833f;
     }
@@ -198,7 +198,7 @@ void cGroundMotion::resolve()
     float normalSpeed = Velocity * GroundNormal;
     float snowForce = getSnowForce(surface, SnowOffset, normalSpeed, time);
     float boostForce = getBoostForce(surface);
-    float slipForce = getSlipForce(surface, slipSpeed, snowForce / surface->Unknown00);
+    float slipForce = getSlipForce(surface, slipSpeed, snowForce / surface->Gravity);
     float digForce = getDigForce(surface, digSpeed, slipSpeed, lean);
     if (GroundNormal.Vector.Z < 0.0f && snowForce < 0.0f) {
         snowForce = 0.0f;
@@ -208,8 +208,8 @@ void cGroundMotion::resolve()
     DigForce = slipForce;
     fSinCos(LeanAngle, &sine, &cosine);
     float leanForce;
-    if (surface->Unknown00 * 2.0f < snowForce) {
-        leanForce = surface->Unknown00 * 2.0f / cosine;
+    if (surface->Gravity * 2.0f < snowForce) {
+        leanForce = surface->Gravity * 2.0f / cosine;
     } else {
         leanForce = snowForce / cosine;
     }
@@ -220,7 +220,7 @@ void cGroundMotion::resolve()
         setControlState(4);
     }
     t4Vector accel = GroundNormal * snowForce + leanDirection * leanForce + SlipDir * (slipForce + boostForce) +
-                     DigDir * digForce + t4Vector(0.0f, 0.0f, -surface->Unknown00, 0.0f);
+                     DigDir * digForce + t4Vector(0.0f, 0.0f, -surface->Gravity, 0.0f);
 
     // Keep the board out of the packed snow under the powder.
     float depth = PowderDepth3G + SnowOffset;
@@ -307,7 +307,7 @@ void cGroundMotion::resolve()
             Velocity *= Unknown160 / newSpeed;
         }
     }
-    if (!hit && (!onGround || surface->Unknown14 < SnowOffset)) {
+    if (!hit && (!onGround || surface->AirHeight < SnowOffset)) {
         leaveGround();
         return;
     }
