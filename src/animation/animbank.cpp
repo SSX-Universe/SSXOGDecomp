@@ -252,7 +252,6 @@ void cUnknownPool::freeStateNode(void* item)
 #ifdef SKIP_ASM
 class cUnknownStateNode;
 struct tUnknownClipFlags;
-extern const char D_002AC1E8[];
 extern int D_002BBD98[] asm("_vt$14tUnknown1EAAF0"), D_002AC230[];
 extern char D_002AC220[];
 extern "C" void initStateNode(cUnknownStateNode* self);
@@ -265,7 +264,7 @@ INCLUDE_ASM("animation/animbank", init__14cUnknown149218);
 void cUnknown149218::init()
 {
     ASSERT(!Objects);
-    char* block = new (D_002AC1E8, 0) char[0x96 * 0x240];
+    char* block = new ("BdrSeqPool", 0) char[0x96 * 0x240];
     char* node = block;
     for (int n = 0x95; n != -1; n--, node += 0x240) {
         *reinterpret_cast<int**>(node + 0x1D0) = D_002BBD98;
@@ -302,6 +301,15 @@ void* cUnknown149218::getItem(int index)
 
 INCLUDE_ASM("animation/animbank", reset__14cUnknown149218Pv);
 #ifdef SKIP_ASM
+// A clip object of the other pool: only its second virtual is used (vtable pointer at 0x1D0). Declared here, not
+// in the header, so that this file emits no table for it.
+class cUnknownClipObject {
+public:
+    char Unknown000[0x1D0];
+    virtual void func_00();
+    virtual void func_01();
+};
+
 void cUnknown149218::reset(void* item)
 {
     static_cast<cUnknownClipObject*>(item)->func_01();

@@ -12,11 +12,11 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5769, in 287 units |
 | With C++ | 5769 |
-| Matching | 4872 |
-| Code matching | 681,248 of 1,483,352 bytes of `.text` (45.93%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 231,098 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (79.19%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Matching | 4874 |
+| Code matching | 681,600 of 1,483,352 bytes of `.text` (45.95%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 253,817 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.28%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 4,538 of 5,769 (78.66%): 2,232 original names, 2,306 created (`scripts/name_progress.py`) |
-| Named variables | 797 of 932 (85.52%): 295 original names, 502 created (`scripts/name_progress.py`) |
+| Named variables | 797 of 955 (83.46%): 295 original names, 502 created (`scripts/name_progress.py`) |
 | Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
 
 28 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
@@ -61,7 +61,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/railslidemotion` | 6 | 6 | 5 |
 | `ai/motion/wipeoutmotion` | 30 | 30 | 27 |
 | `animation/animbank` | 149 | 149 | 132 |
-| `ai/boarderanim` | 136 | 136 | 117 |
+| `ai/boarderanim` | 136 | 136 | 119 |
 | `main/gamedata` | 98 | 98 | 82 |
 | `main/riderstats` | 14 | 14 | 11 |
 | `main/raceprogress` | 25 | 25 | 16 |
@@ -449,8 +449,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `animation/animbank` | `advanceClipState` | 96.1% |
 | `ai/boarderanim` | `initClipState__Fiiiiiii` | 88.3% |
 | `ai/boarderanim` | `startClipState__Fiiiiii` | 99.6% |
-| `ai/boarderanim` | `func_001499E0` | 90.9% |
-| `ai/boarderanim` | `func_00149C78` | 90.9% |
 | `ai/boarderanim` | `func_00149F48` | 94.5% |
 | `ai/boarderanim` | `func_0014A0F8` | 92.3% |
 | `ai/boarderanim` | `func_0014A1C8` | 98.9% |
@@ -2442,10 +2440,10 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderanim` | `func_001497F8__Fiiiiiii` | 112 | MATCH |
 | `ai/boarderanim` | `func_00149868__Fiiiiiii` | 112 | MATCH |
 | `ai/boarderanim` | `func_001498D8` | 264 | MATCH |
-| `ai/boarderanim` | `func_001499E0` | 176 | 90.9% |
+| `ai/boarderanim` | `func_001499E0` | 176 | MATCH |
 | `ai/boarderanim` | `func_00149A90` | 264 | MATCH |
 | `ai/boarderanim` | `func_00149B98` | 224 | MATCH |
-| `ai/boarderanim` | `func_00149C78` | 176 | 90.9% |
+| `ai/boarderanim` | `func_00149C78` | 176 | MATCH |
 | `ai/boarderanim` | `func_00149D28` | 168 | MATCH |
 | `ai/boarderanim` | `func_00149DD0__Fiiiiiii` | 112 | MATCH |
 | `ai/boarderanim` | `func_00149E40__Fiiiiiii` | 112 | MATCH |

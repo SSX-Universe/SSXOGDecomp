@@ -116,11 +116,11 @@ struct tResultsName {
 };
 extern tResultsName gResultsRiders[];
 extern "C" void func_0025C0C8(char* dest, const char* src, int size);
-extern int D_002B6440[];
+extern const int D_002B6440[];
 extern int D_002B6418[];   // the pictures of the three medals (descriptive names)
 extern float D_002B6428[]; // and their places
 extern "C" void drawColumnDivider(); // draws the line that divides the result screens
-extern int D_002B6450[];
+extern const int D_002B6450[];
 // A rider of the next race's settings and the sub-object of the settings that lists them (descriptive names).
 struct tNextRaceRider {
     char Name[0x50];
@@ -5251,7 +5251,7 @@ const tPopLine* kPlacePopLines[6] = { D_002B6298, D_002B62C8, D_002B62F8, D_002B
 
 const unsigned short* D_002C5208[2] = { 0 };
 
-const unsigned short* gHiScoreTitles[1] = { 0 };
+const unsigned short* gHiScoreTitles[2] = { 0 };
 
 int D_0028AD68[12] = { 68, 69, 72, 73, 75, 70, 74, 72, 71, 72, 72, 0 };
 #endif
@@ -5265,4 +5265,9 @@ const unsigned short* D_002C5220 = 0;
 const unsigned short* D_002C5224 = 0;
 const unsigned short* D_002C5228 = 0;
 const unsigned short* D_002C522C = 0;
+#endif
+
+#ifdef SKIP_ASM
+const int D_002B6440[4] = { 85, 85, 86, 87 };
+const int D_002B6450[3] = { 49, 48, 47 };
 #endif

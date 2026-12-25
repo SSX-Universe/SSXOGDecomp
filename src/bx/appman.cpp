@@ -1356,3 +1356,13 @@ void tUnknownARGB::setRGB(float r, float g, float b)
     B = b;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The big files' handles.
+int D_002C4DB0 = 0;
+int D_002C4DB4 = 0;
+int D_002C4DB8 = 0;
+int D_002C4DBC = 0;
+int D_002C4DC0 = 0;
+int D_002C4DC4 = 0;
+#endif

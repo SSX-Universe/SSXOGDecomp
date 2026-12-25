@@ -84,10 +84,6 @@ extern cGameData gGameData;
 void startFade();
 extern "C" int countCmdBlocks(const cReplayCache* cache);
 extern "C" int getRecordingCmdBlock(const cReplayCache* cache);
-extern char D_002B5090[]; // the name the dead nodes are allocated under
-extern char D_002B5188[];
-extern char D_002B5198[];
-extern char D_002B5168[]; // the name the replay's blocks are allocated under
 extern "C" tReplayCmdBlock* newContinuationCmdBlock(cReplayCache* cache, const tControlCmd& cmd);
 extern "C" tReplayCmdBlock* newEmptyCmdBlock(cReplayCache* cache);
 extern "C" void clearReplayCache(cReplayCache* cache);
@@ -344,32 +340,6 @@ void cReplay::restoreBucket(cBxReplayFrame* data, int bucket)
 #endif
 
 #ifdef SKIP_ASM
-extern const char D_002B4B98[];
-extern const char D_002C4F98[];
-extern const char D_002B4BA8[];
-extern const char D_002B4BB8[];
-extern const char D_002B4BC8[];
-extern const char D_002C4FA0[];
-extern const char D_002C4F80[];
-extern const char D_002B4BD8[];
-extern const char D_002C4FA8[];
-extern const char D_002C4FB0[];
-extern const char D_002C4FB8[];
-extern const char D_002C4FC0[];
-extern const char D_002B4BE8[];
-extern const char D_002C4FC8[];
-extern const char D_002B4BF8[];
-extern const char D_002C4FD0[];
-extern const char D_002C4FD8[];
-extern const char D_002C4FE0[];
-extern const char D_002B4C08[];
-extern const char D_002B4C18[];
-extern const char D_002B4C28[];
-extern const char D_002C4FE8[];
-extern const char D_002B4C38[];
-extern const char D_002B4C48[];
-extern const char D_002B4C58[];
-extern const char D_002B4C68[];
 #endif
 
 INCLUDE_ASM("replay/replay", restoreObject__7cReplayP14cBxReplayFramei);
@@ -379,82 +349,82 @@ void cReplay::restoreObject(cBxReplayFrame* data, int bucket)
 {
     switch (data->peekObjNodeType()) {
     case 0x2:
-        new (D_002B4B98, 0x40000000) cDebounceNode(bucket, data);
+        new ("Debounce", 0x40000000) cDebounceNode(bucket, data);
         break;
     case 0x0:
-        new (D_002C4F98, 0x40000000) cRollerNode(bucket, data);
+        new ("Roller", 0x40000000) cRollerNode(bucket, data);
         break;
     case 0x100:
-        new (D_002B4BA8, 0x40000000) cAnimObjectNode(bucket, data);
+        new ("AnimObject", 0x40000000) cAnimObjectNode(bucket, data);
         break;
     case 0x101:
-        new (D_002B4BB8, 0x40000000) cAnimDeltaNode(bucket, data);
+        new ("AnimDelta", 0x40000000) cAnimDeltaNode(bucket, data);
         break;
     case 0x102:
-        new (D_002B4BC8, 0x40000000) cAnimComboNode(bucket, data);
+        new ("AnimCombo", 0x40000000) cAnimComboNode(bucket, data);
         break;
     case 0x6:
-        new (D_002C4FA0, 0x40000000) cCounterNode(bucket, data);
+        new ("Counter", 0x40000000) cCounterNode(bucket, data);
         break;
     case 0x17:
-        new (D_002C4F80, 0x40000000) cScriptNode(bucket, data);
+        new ("Script", 0x40000000) cScriptNode(bucket, data);
         break;
     case 0x18:
-        new (D_002B4BD8, 0x40000000) cSplinePathNode(bucket, data);
+        new ("Splinepath", 0x40000000) cSplinePathNode(bucket, data);
         break;
     case 0x7:
-        new (D_002C4FA8, 0x40000000) cBoostNode(bucket, data);
+        new ("Boost", 0x40000000) cBoostNode(bucket, data);
         break;
     case 0x19:
-        new (D_002C4FB0, 0x40000000) cEmitterNode(bucket, data);
+        new ("Emitter", 0x40000000) cEmitterNode(bucket, data);
         break;
     case 0x8:
-        new (D_002C4FB8, 0x40000000) cTimerNode(bucket, data);
+        new ("Timer", 0x40000000) cTimerNode(bucket, data);
         break;
     case 0x9:
-        new (D_002C4FC0, 0x40000000) cRailNode(bucket, data);
+        new ("Rail", 0x40000000) cRailNode(bucket, data);
         break;
     case 0xA:
-        new (D_002B4BE8, 0x40000000) cUVScrollNode(bucket, data);
+        new ("UVScroll", 0x40000000) cUVScrollNode(bucket, data);
         break;
     case 0xB:
-        new (D_002C4FC8, 0x40000000) cTexFlipNode(bucket, data);
+        new ("TexFlip", 0x40000000) cTexFlipNode(bucket, data);
         break;
     case 0x13:
-        new (D_002B4BF8, 0x40000000) cUVScrollTexFlipNode(bucket, data);
+        new ("UVScrollTexFlip", 0x40000000) cUVScrollTexFlipNode(bucket, data);
         break;
     case 0xC:
-        new (D_002C4FD0, 0x40000000) cFenceNode(bucket, data);
+        new ("Fence", 0x40000000) cFenceNode(bucket, data);
         break;
     case 0xD:
-        new (D_002C4FD8, 0x40000000) cFlagNode(bucket, data);
+        new ("Flag", 0x40000000) cFlagNode(bucket, data);
         break;
     case 0xE:
-        new (D_002C4FE0, 0x40000000) cCrackedNode(bucket, data);
+        new ("Cracked", 0x40000000) cCrackedNode(bucket, data);
         break;
     case 0xF:
-        new (D_002B4C08, 0x40000000) cLapBoostNode(bucket, data);
+        new ("LapBoost", 0x40000000) cLapBoostNode(bucket, data);
         break;
     case 0x10:
-        new (D_002B4C18, 0x40000000) cRandomBoostNode(bucket, data);
+        new ("RandomBoost", 0x40000000) cRandomBoostNode(bucket, data);
         break;
     case 0x11:
-        new (D_002B4C28, 0x40000000) cCrowdBoxNode(bucket, data);
+        new ("CrowdBox", 0x40000000) cCrowdBoxNode(bucket, data);
         break;
     case 0x12:
-        new (D_002C4FE8, 0x40000000) cZBoostNode(bucket, data);
+        new ("ZBoost", 0x40000000) cZBoostNode(bucket, data);
         break;
     case 0x103:
-        new (D_002B4C38, 0x40000000) cAnimTexFlipNode(bucket, data);
+        new ("AnimTexFlip", 0x40000000) cAnimTexFlipNode(bucket, data);
         break;
     case 0x14:
-        new (D_002B4C48, 0x40000000) cMeshAnimNode(bucket, data);
+        new ("MeshAnim", 0x40000000) cMeshAnimNode(bucket, data);
         break;
     case 0x15:
-        new (D_002B4C58, 0x40000000) cTrickTriggerNode(bucket, data);
+        new ("TrickTrigger", 0x40000000) cTrickTriggerNode(bucket, data);
         break;
     case 0x16:
-        new (D_002B4C68, 0x40000000) cParticleNode(bucket, data);
+        new ("Particle", 0x40000000) cParticleNode(bucket, data);
         break;
     }
 }
@@ -491,7 +461,7 @@ void cReplay::restoreDeadBucket(cBxReplayFrame* data)
     for (int i = 0; i < numobj.Count; i++) {
         tInstanceId id;
         data->read(reinterpret_cast<char*>(&id), sizeof(id));
-        new (D_002B5090, 0x40000000) cDeadNode(findCourseInstance(&gCourseData, id), 0);
+        new ("Dead Object", 0x40000000) cDeadNode(findCourseInstance(&gCourseData, id), 0);
     }
 }
 #endif
@@ -1581,7 +1551,7 @@ static inline void replayFull(cReplay* replay)
 extern "C" tReplayCmdBlock* newContinuationCmdBlock(cReplayCache* cache, const tControlCmd& cmd)
 {
     tReplayCmdBlock* block = initContinuationCmdBlock(
-        static_cast<tReplayCmdBlock*>(operator new(sizeof(tReplayCmdBlock), D_002B5168, 0x28000000)), cache, &cmd);
+        static_cast<tReplayCmdBlock*>(operator new(sizeof(tReplayCmdBlock), "CmdFrameList", 0x28000000)), cache, &cmd);
     if (!block) {
         replayFull(D_002852F8.getGame()->Replay);
     }
@@ -1595,7 +1565,7 @@ INCLUDE_ASM("replay/replay", newEmptyCmdBlock);
 extern "C" tReplayCmdBlock* newEmptyCmdBlock(cReplayCache* cache)
 {
     return initEmptyCmdBlock(
-        static_cast<tReplayCmdBlock*>(operator new(sizeof(tReplayCmdBlock), D_002B5168, 0x8000000)), cache);
+        static_cast<tReplayCmdBlock*>(operator new(sizeof(tReplayCmdBlock), "CmdFrameList", 0x8000000)), cache);
 }
 #endif
 
@@ -2755,8 +2725,8 @@ INCLUDE_ASM("replay/replay", initSave__7cReplay);
 #ifdef SKIP_ASM
 void cReplay::initSave()
 {
-    WriteBlock = static_cast<char*>(operator new(0x4000, D_002B5188, 0x4000000));
-    WriteTmp = new (D_002B5198, 0x4000000) char[0x4000];
+    WriteBlock = static_cast<char*>(operator new(0x4000, "WriteBlock", 0x4000000));
+    WriteTmp = new ("WriteTmp", 0x4000000) char[0x4000];
     WriteState = 0;
     WriteData = 0;
     WriteIndex = 0;

@@ -81,7 +81,7 @@ struct SNDSTREAMCHANNEL {
 
 struct SNDSTREAMSTATE {
     /* 0x00 */ SNDSTREAMCHANNEL* stream[8];
-    /* 0x20 */ signed char packetstream[32]; // the stream each packet player plays for
+    /* 0x20 */ signed char packetstream[8]; // the stream each packet player plays for
 };
 
 extern SNDSTREAMSTATE sndss; // the streams

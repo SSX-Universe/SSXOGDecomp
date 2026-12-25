@@ -53,15 +53,6 @@ char* scalePositionPackets(char* data, float scale);
 char* scaleColourPackets(char* data, float scale);
 char* scaleStripPackets(char* data, float scale);
 }
-extern char D_002C5488[];
-extern char D_002C5490[];
-extern char D_002C5498[];
-extern char D_002C54A0[];
-extern char D_002C54A8[];
-extern char D_002C54B0[];
-extern char D_002C54B8[];
-extern char D_002C54C0[];
-extern char D_002C54C8[];
 struct tUnknown1EB2A0Name { // "plr": three bytes are copied
     char Text[3];
 };
@@ -133,16 +124,16 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", addFixedTextures__14tUnknown1EB0E0);
 #ifdef SKIP_ASM
 void tUnknown1EB0E0::addFixedTextures()
 {
-    addTag(D_002C5488);
-    addTag(D_002C5490);
-    addTag(D_002C5498);
-    addTag(D_002C54A0);
-    addTag(D_002C54A8);
-    addTag(D_002C54B0);
-    addTag(D_002C54B8);
-    char* pixels = new (D_002C54C0, 0x10) char[0x4000];
+    addTag("face");
+    addTag("head");
+    addTag("hair");
+    addTag("helm");
+    addTag("boot");
+    addTag("suit");
+    addTag("bord");
+    char* pixels = new ("dummy", 0x10) char[0x4000];
     for (int i = 0; i < Count; i++) {
-        Textures[i] = D_00295E90.AddTexture(pixels, 0x80, 0x80, 3, 4, D_002C54C8, pixels, 1, 0);
+        Textures[i] = D_00295E90.AddTexture(pixels, 0x80, 0x80, 3, 4, "plr", pixels, 1, 0);
     }
     if (pixels) {
         delete[] pixels;
@@ -524,4 +515,9 @@ void tUnknown1EBC68::scaleModel(const float* pscale)
         normal += 4;
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The name the shapes of a loaded file are added under.
+tUnknown1EB2A0Name D_002C54D0[1] = { { { 'p', 'l', 'r' } } };
 #endif

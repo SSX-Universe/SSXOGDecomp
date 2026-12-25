@@ -881,3 +881,5 @@ these first when a ported function is a near-match.
      (`CHANPUB* first = sndgs.chan + voice;`); the operand order of `global == local`; a `const int&` for an early load. The
      sound library's levels per bus are one-element arrays (`chan->fxlevel[bus]`). There is no ASSERT in the EA libraries.
      `~cBxCamera` is right at 99.9%: retail calls this file's own copy of `~CamPath`.
+245. **Five node classes of Tricky's aren't in this game**: `cMovieNode`, `cCameraNode`, `cRailManNode`, `cTubeEndBoostNode` and
+     `cCollideEmitterNode` have neither a virtual table nor functions here.

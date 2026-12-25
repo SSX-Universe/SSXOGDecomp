@@ -34,7 +34,7 @@ extern int hostreadfd; // the host file last read
 extern int gHostReadPos; // and where its read position is
 extern int gNoDiscFileSystem; // nonzero: no disc file system
 extern const char* kDiscPrefix; // "cd:"
-extern const char* D_002C59F0; // "host0:"
+extern const char* REAL_filedevice; // "host0:"
 
 extern "C" {
 int func_00267C80(int fd, int offset, int whence);      // sceLseek
@@ -380,7 +380,7 @@ void FILESYS_setcurrentpath(const char* path)
         }
         currentfilesystem = 1;
         path += 3;
-    } else if (func_0025BF10(path, D_002C59F0, 6) == 0) {
+    } else if (func_0025BF10(path, REAL_filedevice, 6) == 0) {
         if (!(availablefilesystems & 2)) {
             return;
         }
@@ -962,6 +962,6 @@ FILE_FILEDEVICE gFileDevice = { 0 };
 // The unit's small variables.
 int gHostReadPos = 0;
 const char* kDiscPrefix = "cd:";
-const char* D_002C59F0 = "host0:";
+const char* REAL_filedevice = "host0:";
 int gNoDiscFileSystem = 1;
 #endif

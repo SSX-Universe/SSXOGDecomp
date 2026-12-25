@@ -20,7 +20,6 @@ static inline const t4Matrix& checkAligned(const t4Matrix* m)
     ASSERT((reinterpret_cast<int>(m) & 0xF) == 0);
     return *m;
 }
-extern char D_002B0468[];
 extern int D_002C5B88;
 extern int D_002C5B8C;
 extern int D_002C5B90;
@@ -793,7 +792,7 @@ void cFE3DScreen::checkIdleTimeout(int frames)
     if (UnknownB24 >= frames) {
         gpBXAudio->FrontEndPurge();
         blankForMovie();
-        playMovie(D_002B0468);
+        playMovie("data/video/ssx_5_7.mpc");
         restoreAfterMovie();
         gpBXAudio->FrontEndLoad();
         UnknownB24 = 0;

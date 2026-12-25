@@ -415,16 +415,7 @@ struct tMakeTubeEndBoostData : tMakeBoostData {
     /* 0x24 */ float EndBoosts[12];
 };
 
-class cTubeEndBoostNode : public cBoostNode, private cTubeEndBoostNodeState {
-public:
-    virtual ~cTubeEndBoostNode();
-    cTubeEndBoostNode(const int bucket, tInstanceRecord* inst, tMakeTubeEndBoostData* data);
-    cTubeEndBoostNode(const int bucket, cBxReplayFrame* data);
-    virtual void boostStart();
-    virtual void boostEnd();
-    void writeToReplayFrame(cBxReplayFrame* data);
-    virtual void applyBoost(cBoarder* rider);
-};
+// SSX Tricky's tube-end boost node class (cTubeEndBoostNode) is not in this game: retail has neither its table nor its functions.
 
 class cZBoostNodeState : public cReplayRecordHeader { // size 0x40, marker 0xDEADBF26 when written
 public:
@@ -1065,21 +1056,7 @@ public:
     /* 0x1C */ cCamAnimFrame Frame;
 };
 
-// A node that plays a camera animation (RTTI: cCameraNodeState, cBxTypeObjNode).
-class cCameraNode : public cCameraNodeState, public cBxTypeObjNode {
-public:
-    cCameraNode(const int bucket, tMakeCameraData* data);
-    cCameraNode(const int bucket, const tCameraNodeData* params);
-    virtual ~cCameraNode();
-    virtual void update();
-    virtual void render();
-    virtual void writeToReplayFrame(cBxReplayFrame* data);
-    virtual void readFromReplayFrame(cBxReplayFrame* data);
-    virtual void func_00148550(); // updates the frame to Time
-    void func_00148350(const tCameraNodeData* params); // starts the animation
-
-    /* 0xC4 */ tCameraAnimation* Animation;
-};
+// SSX Tricky's camera node class (cCameraNode) is not in this game: retail has neither its table nor its functions.
 
 // A collide emitter node's saved state. Size 0x40.
 class cCollideEmitterNodeState : public cReplayRecordHeader { // size 0x40, marker 0xDEADBF28 when written
@@ -1091,52 +1068,11 @@ public:
     /* 0x34 */ char StateUnknown34[0xC];
 };
 
-// A node that makes emitters collide (RTTI: cCollideEmitterNodeState, cBxTypeObjNode; the state comes first in
-// RTTI but after the node in the layout).
-class cCollideEmitterNode : public cBxTypeObjNode, public cCollideEmitterNodeState {
-public:
-    cCollideEmitterNode(const int bucket, tInstanceRecord* inst, cBoarder* rider, const tScriptPose* pose,
-                        tMakeParticleData* data);
-    cCollideEmitterNode(const int bucket, cBxReplayFrame* data);
-    virtual ~cCollideEmitterNode();
-    void update();
-    void func_00148748(); // sets the effect up from the saved position and velocity
-    void render();
-    void writeToReplayFrame(cBxReplayFrame* data);
+// SSX Tricky's collide emitter node class (cCollideEmitterNode) is not in this game: retail has neither its table nor its functions.
 
-    /* 0x60 */ tInstanceRecord* Instance;
-    /* 0x64 */ tMakeParticleData* ParticleData;
-    /* 0x68 */ char Unknown68[8];
-    /* 0x70 */ tNodeEffect Effect;
-};
+// SSX Tricky's movie node class (cMovieNode) is not in this game: retail has neither its table nor its functions.
 
-// A node that plays a movie (RTTI: cControllerNode).
-class cMovieNode : public cControllerNode {
-public:
-    cMovieNode(const int bucket, tInstanceRecord* inst, tMakeNodeData* data); // data is unused, but it is passed
-    cMovieNode(const int bucket, cBxReplayFrame* data);
-    ~cMovieNode();
-    virtual void update();
-    void render();
-    void func_00148B28();
-    void writeToReplayFrame(cBxReplayFrame* data);
-
-    /* 0x2C */ int Stream; // the movie, released when the node goes
-};
-
-class cRailManNode : public cBxSortObjNode {
-public:
-    cRailManNode(const int bucket);
-    cRailManNode(const int bucket, cBxReplayFrame* data);
-    virtual ~cRailManNode();
-    void writeToReplayFrame(cBxReplayFrame* data);
-    void isEvent8JustSet(int index);
-    static void addRail(int id, int enable);
-
-    /* 0x28 */ tRailInfo RailInfo[128];
-
-    static cRailManNode* ActiveNode;
-};
+// SSX Tricky's rail manager node class (cRailManNode) is not in this game: retail has neither its table nor its functions.
 
 bool func_00148900(cBoarder* rider);
 
