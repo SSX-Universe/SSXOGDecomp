@@ -86,7 +86,8 @@ int func_0015A390(cWorldCircuit* self, int player, int rider);
 
 INCLUDE_ASM("main/raceprogress", func_00159268__Fi);
 #ifdef SKIP_ASM
-// 72.75%: retail keeps the argument in $a1 and builds the result with other registers
+// 72.75%: checked against the assembly; the behaviour is the same; retail keeps the argument in $a1 and builds the
+// result with other registers
 static inline int heatGroup(int level, int low, int high)
 {
     int result = 4;
@@ -179,7 +180,8 @@ cWorldCircuit::~cWorldCircuit()
 
 INCLUDE_ASM("main/raceprogress", func_001593E0__13cWorldCircuitP10tRiderSlot);
 #ifdef SKIP_ASM
-// 89.75%: retail adds the offsets to the table's address; ours folds the first into the address
+// 89.75%: checked against the assembly; the behaviour is the same; retail adds the offsets to the table's address;
+// ours folds the first into the address
 void cWorldCircuit::func_001593E0(tRiderSlot* slot)
 {
     Slot = slot;
@@ -218,7 +220,8 @@ int cWorldCircuit::func_00159470()
 
 INCLUDE_ASM("main/raceprogress", func_00159478__13cWorldCircuit);
 #ifdef SKIP_ASM
-// 97.61%: the constant 4 of the mode test is loaded later than retail loads it
+// 97.61%: checked against the assembly; the behaviour is the same; the constant 4 of the mode test is loaded later
+// than retail loads it
 void cWorldCircuit::func_00159478()
 {
     Unknown18 = 0.0f;
@@ -262,8 +265,9 @@ void cWorldCircuit::func_001595E0()
 
 INCLUDE_ASM("main/raceprogress", func_001595E8__13cWorldCircuit);
 #ifdef SKIP_ASM
+// 84.67%: checked against the assembly; the behaviour is the same; registers; 12 bytes shorter (ours shares more of
+// the career accesses)
 // The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
-// 84.7%: registers; 12 bytes shorter (ours shares more of the career accesses)
 void cWorldCircuit::func_001595E8()
 {
     D_002C4694 = 0;
@@ -370,9 +374,10 @@ int cWorldCircuit::func_00159938()
 
 INCLUDE_ASM("main/raceprogress", func_001599D8);
 #ifdef SKIP_ASM
+// 75.01%: checked against the assembly; the behaviour is the same; registers, the news entries' addressing and the
+// venue's outfit byte
 // Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
 // levels that the money reaches, and the mode's unlocks.
-// 75.01%: registers, the news entries' addressing and the venue's outfit byte
 extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int medal)
 {
     ASSERT(after >= before);
@@ -570,7 +575,8 @@ int func_0015A390(cWorldCircuit* self, int player, int rider)
 
 INCLUDE_ASM("main/raceprogress", func_0015A460__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-// 77.86%: the loads of the race, the slot and the options are ordered differently
+// 77.86%: checked against the assembly; the behaviour is the same; the loads of the race, the slot and the options are
+// ordered differently
 void func_0015A460(cWorldCircuit* self)
 {
     tRiderSlot* slot = self->Slot;
@@ -583,7 +589,8 @@ void func_0015A460(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", func_0015A498__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-// 64.22%: the key row's address and the call for the heat are ordered differently
+// 64.22%: checked against the assembly; the behaviour is the same; the key row's address and the call for the heat are
+// ordered differently
 int func_0015A498(cWorldCircuit* self)
 {
     int result = 0;
@@ -603,7 +610,7 @@ int func_0015A498(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", func_0015A570__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
-// 71.08%: the last choice is laid out with another branch
+// 71.08%: checked against the assembly; the behaviour is the same; the last choice is laid out with another branch
 unsigned int func_0015A570(cWorldCircuit* self, unsigned int heat)
 {
     ASSERT(heat >= 0x18);
@@ -646,8 +653,9 @@ void func_0015A6A8(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", func_0015A6B0__FP13cWorldCircuit);
 #ifdef SKIP_ASM
+// 78.25%: checked against the assembly; the behaviour is the same; register use in the loop over the places and the
+// swap
 // Puts the heat's finishing order into its keys and sorts them for the next one; returns 0 after the last heat.
-// 75.11%: register use in the loop over the places and the swap differ
 int func_0015A6B0(cWorldCircuit* self)
 {
     ASSERT(self->Race->Mode == 4);
@@ -661,11 +669,11 @@ int func_0015A6B0(cWorldCircuit* self)
         D_0027EC00[row][self->Results->Places[i]].Unknown4 = i;
         if (D_0027EC00[row][self->Results->Places[i]].Unknown0 < 0) {
             if (i == 0) {
-                self->Unknown18 = -1.0f;
+                self->Unknown18 = 0.83299613f;
             } else if (i == 1) {
-                self->Unknown18 = -2.0f;
+                self->Unknown18 = 0.33362994f;
             } else if (i == 2) {
-                self->Unknown18 = -3.0f;
+                self->Unknown18 = 0.16681497f;
             } else {
                 result = 0;
             }
@@ -692,7 +700,7 @@ int func_0015A6B0(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", func_0015A890);
 #ifdef SKIP_ASM
-// 93.2%: the loads of the outfit steps in the search differ
+// 93.17%: checked against the assembly; the behaviour is the same; the loads of the outfit steps in the search
 extern "C" void func_0015A890(cWorldCircuit* self, int amount)
 {
     for (int i = 0; i < 0x18; i++) {
