@@ -217,7 +217,7 @@ extern "C" void MIX_audio(short** poutput, int frames)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_playinit);
 #ifdef SKIP_ASM
-// 88.3%: same logic, checked against the assembly; register choice and instruction order differ
+// 92.1%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets a voice up: clears its filters, picks the unpacker from the sample format and the play type, and makes it the
 // head of the voice's chain.
 extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void* psample, void* ptsdata, int numchan,
@@ -253,7 +253,7 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
         index = 18;
     }
     if (playtype == 1) {
-        index += sustainend > 0;
+        index = (sustainend > 0) + index;
     } else if (playtype == 0) {
         index += 2;
     }

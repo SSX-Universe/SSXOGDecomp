@@ -30,7 +30,7 @@ struct SNDMIXVOICE {
     /* 0x34 */ SFILTERNODE* filterhead;
     /* 0x38 */ int (*unpackgetframe)(void* state);
     /* 0x3C */ SFILTERNODE* pups;
-    /* 0x40 */ int Unknown40;
+    /* 0x40 */ SFILTERNODE* Unknown40;
     /* 0x44 */ SFILTERNODE* prss; // resampler
     /* 0x48 */ SFILTERNODE* pclip;
     /* 0x4C */ SFILTERNODE* plps;
