@@ -44,19 +44,16 @@ extern cUnknown146910 gAnimBankMan;
 extern cMenuSys gMenuSystem;
 extern cPathSys gPaths;
 extern cGameData gGameData;
-extern const char D_002C4110[]; // the name the lesson's rider is allocated with
-extern const char D_002AA108[]; // "RaceStart"
-extern char D_002C4138[];       // "RaceEnd"
 extern int D_0027BC08[];
 // The clips the rider picks from, for each of four characters (descriptive account).
 extern int D_002C4118[2];
 extern int D_002C4120[2];
 extern int D_002C4128[2];
 extern int D_002C4130[2];
-extern int D_002AA118[3];
-extern int D_002AA128[3];
-extern int D_002AA138[3];
-extern int D_002AA148[3];
+extern const int D_002AA118[3];
+extern const int D_002AA128[3];
+extern const int D_002AA138[3];
+extern const int D_002AA148[3];
 
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 int getUnquotedString(int id);
@@ -501,7 +498,7 @@ cLessonMan::cLessonMan(tUnknown1E8970* loader, int bucket) : cBxObjNode(bucket)
 {
     reset();
     Font = D_002852F8.getGame()->MenuFont;
-    cBoarder* rider = new (D_002C4110, 0) cBoarder;
+    cBoarder* rider = new ("HudBdr", 0) cBoarder;
     Unknown3C = 0;
     Rider = rider;
     rider->setEntry(1, reinterpret_cast<tRosterEntry*>(lessonDemonstrator(&gGameData)));
@@ -989,7 +986,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__19cLessonIntroHandlerR10cLessonMan);
 void cLessonIntroHandler::OnGainState(cLessonMan& man)
 {
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
-    camera->startScript(D_002AA108);
+    camera->startScript("RaceStart");
     man.func_0012FE30();
     int clip;
     switch (characterOf(man.Rider)) {
@@ -1136,7 +1133,7 @@ void cLessonEndHandler::OnGainState(cLessonMan& man)
     D_002852F8.getGame()->OverlayMan->showOverlay(0xA, -1);
     D_002852F8.getGame()->OverlayMan->hideOverlay(0xE, -1);
     cBxCamera* camera = D_002852F8.getGame()->Views[0].Camera;
-    camera->startScript(D_002C4138);
+    camera->startScript("RaceEnd");
     D_002852F8.getGame()->AI->endLesson();
     tLessonPlayerView* player = humanPlayer();
     player->Input->Pad->Key = 0;
@@ -1672,4 +1669,12 @@ int D_002C4118[2] = {0x193, 0x195};
 int D_002C4120[2] = {0x1A0, 0x1A1};
 int D_002C4128[2] = {0x196, 0x197};
 int D_002C4130[2] = {0x19B, 0x19C};
+#endif
+
+#ifdef SKIP_ASM
+// The clips the practice lessons pick from.
+const int D_002AA118[3] = { 402, 401, 404 };
+const int D_002AA128[3] = { 418, 419, 420 };
+const int D_002AA138[3] = { 408, 409, 410 };
+const int D_002AA148[3] = { 413, 414, 415 };
 #endif

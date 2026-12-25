@@ -166,7 +166,7 @@ struct tUnknownAnimDef {
     /* 0x8 */ int Unknown08;
 };
 
-extern tUnknownAnimDef D_002AC2C0[];
+extern const tUnknownAnimDef D_002AC2C0[];
 
 int playBoarderClip(int player, int clip, int arg, int priority);
 float getClipStateProgress(cUnknown149138* state);
@@ -1627,60 +1627,7 @@ extern "C" void updateBoarderPose(cUnknown151980* self)
 #endif
 
 #ifdef SKIP_ASM
-// The clips' descriptions, one for each case of the switch below (D_002AC2C0 is the first).
-extern tUnknownAnimDef D_002AC2CC, D_002AC2D8, D_002AC2E4, D_002AC2F0, D_002AC2FC, D_002AC308, D_002AC314, D_002AC320;
-extern tUnknownAnimDef D_002AC32C, D_002AC338, D_002AC344, D_002AC350, D_002AC35C, D_002AC368, D_002AC374, D_002AC380;
-extern tUnknownAnimDef D_002AC38C, D_002AC398, D_002AC3A4, D_002AC3B0, D_002AC3BC, D_002AC3C8, D_002AC3D4, D_002AC3E0;
-extern tUnknownAnimDef D_002AC3EC, D_002AC3F8, D_002AC404, D_002AC410, D_002AC41C, D_002AC428, D_002AC434, D_002AC440;
-extern tUnknownAnimDef D_002AC44C, D_002AC458, D_002AC464, D_002AC470, D_002AC47C, D_002AC488, D_002AC494, D_002AC4A0;
-extern tUnknownAnimDef D_002AC4AC, D_002AC4B8, D_002AC4C4, D_002AC4D0, D_002AC4DC, D_002AC4E8, D_002AC4F4, D_002AC500;
-extern tUnknownAnimDef D_002AC50C, D_002AC518, D_002AC524, D_002AC530, D_002AC53C, D_002AC548, D_002AC554, D_002AC560;
-extern tUnknownAnimDef D_002AC56C, D_002AC578, D_002AC584, D_002AC590, D_002AC59C, D_002AC5A8, D_002AC5B4, D_002AC5C0;
-extern tUnknownAnimDef D_002AC5CC, D_002AC5D8, D_002AC5E4, D_002AC5F0, D_002AC5FC, D_002AC608, D_002AC614, D_002AC620;
-extern tUnknownAnimDef D_002AC62C, D_002AC638, D_002AC644, D_002AC650, D_002AC65C, D_002AC668, D_002AC674, D_002AC680;
-extern tUnknownAnimDef D_002AC68C, D_002AC698, D_002AC6A4, D_002AC6B0, D_002AC6BC, D_002AC6C8, D_002AC6D4, D_002AC6E0;
-extern tUnknownAnimDef D_002AC6EC, D_002AC6F8, D_002AC704, D_002AC710, D_002AC71C, D_002AC728, D_002AC734, D_002AC740;
-extern tUnknownAnimDef D_002AC74C, D_002AC758, D_002AC764, D_002AC770, D_002AC77C, D_002AC788, D_002AC794, D_002AC7A0;
-extern tUnknownAnimDef D_002AC7AC, D_002AC7B8, D_002AC7C4, D_002AC7D0, D_002AC7DC, D_002AC7E8, D_002AC7F4, D_002AC800;
-extern tUnknownAnimDef D_002AC80C, D_002AC818, D_002AC824, D_002AC830, D_002AC83C, D_002AC848, D_002AC854, D_002AC860;
-extern tUnknownAnimDef D_002AC86C, D_002AC878, D_002AC884, D_002AC890, D_002AC89C, D_002AC8A8, D_002AC8B4, D_002AC8C0;
-extern tUnknownAnimDef D_002AC8CC, D_002AC8D8, D_002AC8E4, D_002AC8F0, D_002AC8FC, D_002AC908, D_002AC914, D_002AC920;
-extern tUnknownAnimDef D_002AC92C, D_002AC938, D_002AC944, D_002AC950, D_002AC95C, D_002AC968, D_002AC974, D_002AC980;
-extern tUnknownAnimDef D_002AC98C, D_002AC998, D_002AC9A4, D_002AC9B0, D_002AC9BC, D_002AC9C8, D_002AC9D4, D_002AC9E0;
-extern tUnknownAnimDef D_002AC9EC, D_002AC9F8, D_002ACA04, D_002ACA10, D_002ACA1C, D_002ACA28, D_002ACA34, D_002ACA40;
-extern tUnknownAnimDef D_002ACA4C, D_002ACA58, D_002ACA64, D_002ACA70, D_002ACA7C, D_002ACA88, D_002ACA94, D_002ACAA0;
-extern tUnknownAnimDef D_002ACAAC, D_002ACAB8, D_002ACAC4, D_002ACAD0, D_002ACADC, D_002ACAE8, D_002ACAF4, D_002ACB00;
-extern tUnknownAnimDef D_002ACB0C, D_002ACB18, D_002ACB24, D_002ACB30, D_002ACB3C, D_002ACB48, D_002ACB54, D_002ACB60;
-extern tUnknownAnimDef D_002ACB6C, D_002ACB78, D_002ACB84, D_002ACB90, D_002ACB9C, D_002ACBA8, D_002ACBB4, D_002ACBC0;
-extern tUnknownAnimDef D_002ACBCC, D_002ACBD8, D_002ACBE4, D_002ACBF0, D_002ACBFC, D_002ACC08, D_002ACC14, D_002ACC20;
-extern tUnknownAnimDef D_002ACC2C, D_002ACC38, D_002ACC44, D_002ACC50, D_002ACC5C, D_002ACC68, D_002ACC74, D_002ACC80;
-extern tUnknownAnimDef D_002ACC8C, D_002ACC98, D_002ACCA4, D_002ACCB0, D_002ACCBC, D_002ACCC8, D_002ACCD4, D_002ACCE0;
-extern tUnknownAnimDef D_002ACCEC, D_002ACCF8, D_002ACD04, D_002ACD10, D_002ACD1C, D_002ACD28, D_002ACD34, D_002ACD40;
-extern tUnknownAnimDef D_002ACD4C, D_002ACD58, D_002ACD64, D_002ACD70, D_002ACD7C, D_002ACD88, D_002ACD94, D_002ACDA0;
-extern tUnknownAnimDef D_002ACDAC, D_002ACDB8, D_002ACDC4, D_002ACDD0, D_002ACDDC, D_002ACDE8, D_002ACDF4, D_002ACE00;
-extern tUnknownAnimDef D_002ACE0C, D_002ACE18, D_002ACE24, D_002ACE30, D_002ACE3C, D_002ACE48, D_002ACE54, D_002ACE60;
-extern tUnknownAnimDef D_002ACE6C, D_002ACE78, D_002ACE84, D_002ACE90, D_002ACE9C, D_002ACEA8, D_002ACEB4, D_002ACEC0;
-extern tUnknownAnimDef D_002ACECC, D_002ACED8, D_002ACEE4, D_002ACEF0, D_002ACEFC, D_002ACF08, D_002ACF14, D_002ACF20;
-extern tUnknownAnimDef D_002ACF2C, D_002ACF38, D_002ACF44, D_002ACF50, D_002ACF5C, D_002ACF68, D_002ACF74, D_002ACF80;
-extern tUnknownAnimDef D_002ACF8C, D_002ACF98, D_002ACFA4, D_002ACFB0, D_002ACFBC, D_002ACFC8, D_002ACFD4, D_002ACFE0;
-extern tUnknownAnimDef D_002ACFEC, D_002ACFF8, D_002AD004, D_002AD010, D_002AD01C, D_002AD028, D_002AD034, D_002AD040;
-extern tUnknownAnimDef D_002AD04C, D_002AD058, D_002AD064, D_002AD070, D_002AD07C, D_002AD088, D_002AD094, D_002AD0A0;
-extern tUnknownAnimDef D_002AD0AC, D_002AD0B8, D_002AD0C4, D_002AD0D0, D_002AD0DC, D_002AD0E8, D_002AD0F4, D_002AD100;
-extern tUnknownAnimDef D_002AD10C, D_002AD118, D_002AD124, D_002AD130, D_002AD13C, D_002AD148, D_002AD154, D_002AD160;
-extern tUnknownAnimDef D_002AD16C, D_002AD178, D_002AD184, D_002AD190, D_002AD19C, D_002AD1A8, D_002AD1B4, D_002AD1C0;
-extern tUnknownAnimDef D_002AD1CC, D_002AD1D8, D_002AD1E4, D_002AD1F0, D_002AD1FC, D_002AD208, D_002AD214, D_002AD220;
-extern tUnknownAnimDef D_002AD22C, D_002AD238, D_002AD244, D_002AD250, D_002AD25C, D_002AD268, D_002AD274, D_002AD280;
-extern tUnknownAnimDef D_002AD28C, D_002AD298, D_002AD2A4, D_002AD2B0, D_002AD2BC, D_002AD2C8, D_002AD2D4, D_002AD2E0;
-extern tUnknownAnimDef D_002AD2EC, D_002AD2F8, D_002AD304, D_002AD310, D_002AD31C, D_002AD328, D_002AD334, D_002AD340;
-extern tUnknownAnimDef D_002AD34C, D_002AD358, D_002AD364, D_002AD370, D_002AD37C, D_002AD388, D_002AD394, D_002AD3A0;
-extern tUnknownAnimDef D_002AD3AC, D_002AD3B8, D_002AD3C4, D_002AD3D0, D_002AD3DC, D_002AD3E8, D_002AD3F4, D_002AD400;
-extern tUnknownAnimDef D_002AD40C, D_002AD418, D_002AD424, D_002AD430, D_002AD43C, D_002AD448, D_002AD454, D_002AD460;
-extern tUnknownAnimDef D_002AD46C, D_002AD478, D_002AD484, D_002AD490, D_002AD49C, D_002AD4A8, D_002AD4B4, D_002AD4C0;
-extern tUnknownAnimDef D_002AD4CC, D_002AD4D8, D_002AD4E4, D_002AD4F0, D_002AD4FC, D_002AD508, D_002AD514, D_002AD520;
-extern tUnknownAnimDef D_002AD52C, D_002AD538, D_002AD544, D_002AD550, D_002AD55C, D_002AD568, D_002AD574, D_002AD580;
-extern tUnknownAnimDef D_002AD58C, D_002AD598, D_002AD5A4, D_002AD5B0, D_002AD5BC, D_002AD5C8, D_002AD5D4, D_002AD5E0;
-extern tUnknownAnimDef D_002AD5EC, D_002AD5F8, D_002AD604, D_002AD610, D_002AD61C, D_002AD628, D_002AD634, D_002AD640;
-extern tUnknownAnimDef D_002AD64C, D_002AD658, D_002AD664, D_002AD670;
+// The clips' descriptions (D_002AC2C0, at the end of the file) have one for each case of the switch below.
 #endif
 
 INCLUDE_ASM("ai/boarderanim", playBoarderClip__Fiiii);
@@ -1701,1683 +1648,1683 @@ int playBoarderClip(int self, int clip, int arg, int priority)
         sound = 14;
         break;
     case 0x1:
-        result = func_001498D8(self + 0x3E0, state, &player->Unknown20, clip, arg, priority, reinterpret_cast<int>(&D_002AC2CC));
+        result = func_001498D8(self + 0x3E0, state, &player->Unknown20, clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[1]));
         sound = 14;
         break;
     case 0x2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2D8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[2]));
         sound = 14;
         break;
     case 0x3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2E4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[3]));
         sound = 14;
         break;
     case 0x4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2F0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[4]));
         sound = 14;
         break;
     case 0x5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2FC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[5]));
         sound = 14;
         break;
     case 0x6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC308));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[6]));
         sound = 14;
         break;
     case 0x7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC314));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[7]));
         sound = 14;
         break;
     case 0x8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC320));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[8]));
         sound = 14;
         break;
     case 0x9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC32C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[9]));
         sound = 14;
         break;
     case 0xA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC338));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[10]));
         sound = 14;
         break;
     case 0xB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC344));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[11]));
         sound = 14;
         break;
     case 0xC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC350));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[12]));
         sound = 14;
         break;
     case 0xD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC35C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[13]));
         sound = 14;
         break;
     case 0xE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC368));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[14]));
         sound = 14;
         break;
     case 0xF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC374));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[15]));
         sound = 14;
         break;
     case 0x10:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC380));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[16]));
         sound = 14;
         break;
     case 0x11:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC38C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[17]));
         sound = 14;
         break;
     case 0x12:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC398));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[18]));
         sound = 14;
         break;
     case 0x13:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC3A4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[19]));
         sound = 14;
         break;
     case 0x14:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC3B0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[20]));
         sound = 14;
         break;
     case 0x15:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC3BC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[21]));
         sound = 14;
         break;
     case 0x16:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC3C8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[22]));
         sound = 14;
         break;
     case 0x17:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC3D4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[23]));
         sound = 14;
         break;
     case 0x18:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC3E0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[24]));
         sound = 14;
         break;
     case 0x19:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC3EC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[25]));
         sound = 14;
         break;
     case 0x1A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC3F8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[26]));
         sound = 14;
         break;
     case 0x1B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC404));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[27]));
         sound = 14;
         break;
     case 0x1C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC410));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[28]));
         sound = 14;
         break;
     case 0x1D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC41C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[29]));
         sound = 14;
         break;
     case 0x1E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC428));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[30]));
         sound = 14;
         break;
     case 0x1F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC434));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[31]));
         sound = 14;
         break;
     case 0x20:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC440));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[32]));
         sound = 14;
         break;
     case 0x21:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC44C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[33]));
         sound = 14;
         break;
     case 0x22:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC458));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[34]));
         sound = 14;
         break;
     case 0x23:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC464));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[35]));
         sound = 14;
         break;
     case 0x24:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC470));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[36]));
         sound = 14;
         break;
     case 0x25:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC47C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[37]));
         sound = 14;
         break;
     case 0x26:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC488));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[38]));
         sound = 14;
         break;
     case 0x27:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC494));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[39]));
         sound = 14;
         break;
     case 0x28:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC4A0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[40]));
         sound = 14;
         break;
     case 0x29:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC4AC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[41]));
         sound = 14;
         break;
     case 0x2A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC4B8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[42]));
         sound = 14;
         break;
     case 0x2B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC4C4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[43]));
         sound = 14;
         break;
     case 0x2C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC4D0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[44]));
         sound = 14;
         break;
     case 0x2D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC4DC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[45]));
         sound = 14;
         break;
     case 0x2E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC4E8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[46]));
         sound = 14;
         break;
     case 0x2F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC4F4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[47]));
         sound = 14;
         break;
     case 0x30:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC500));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[48]));
         sound = 14;
         break;
     case 0x31:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC50C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[49]));
         sound = 14;
         break;
     case 0x32:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC518));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[50]));
         sound = 14;
         break;
     case 0x33:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC524));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[51]));
         sound = 14;
         break;
     case 0x34:
-        result = func_00149868(self + 0x3DC, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC530));
+        result = func_00149868(self + 0x3DC, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[52]));
         sound = 2;
         break;
     case 0x35:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC53C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[53]));
         sound = 2;
         break;
     case 0x36:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC548));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[54]));
         sound = 2;
         break;
     case 0x37:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC554));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[55]));
         sound = 2;
         break;
     case 0x38:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC560));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[56]));
         sound = 2;
         break;
     case 0x39:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC56C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[57]));
         sound = 2;
         break;
     case 0x3A:
-        result = func_00149B98(self + 0x3E8, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC578));
+        result = func_00149B98(self + 0x3E8, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[58]));
         sound = 6;
         break;
     case 0x3B:
-        result = func_00149B98(self + 0x3E8, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC584));
+        result = func_00149B98(self + 0x3E8, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[59]));
         sound = 6;
         break;
     case 0x3C:
-        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC590));
+        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[60]));
         sound = 6;
         break;
     case 0x3D:
-        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC59C));
+        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[61]));
         sound = 6;
         break;
     case 0x3E:
-        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC5A8));
+        result = func_00149A90(self + 0x3EC, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[62]));
         sound = 6;
         break;
     case 0x3F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC5B4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[63]));
         sound = 6;
         break;
     case 0x40:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC5C0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[64]));
         sound = 6;
         break;
     case 0x41:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC5CC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[65]));
         sound = 6;
         break;
     case 0x42:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC5D8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[66]));
         sound = 6;
         break;
     case 0x43:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC5E4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[67]));
         sound = 6;
         break;
     case 0x44:
-        result = func_00149C78(self + 0x3F0, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC5F0));
+        result = func_00149C78(self + 0x3F0, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[68]));
         sound = 6;
         break;
     case 0x45:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC5FC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[69]));
         sound = 6;
         break;
     case 0x46:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC608));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[70]));
         sound = 7;
         break;
     case 0x47:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC614));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[71]));
         sound = 7;
         break;
     case 0x48:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC620));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[72]));
         sound = 7;
         break;
     case 0x49:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC62C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[73]));
         sound = 7;
         break;
     case 0x4A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC638));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[74]));
         sound = 7;
         break;
     case 0x4B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC644));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[75]));
         sound = 7;
         break;
     case 0x4C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC650));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[76]));
         sound = 7;
         break;
     case 0x4D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC65C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[77]));
         sound = 7;
         break;
     case 0x4E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC668));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[78]));
         sound = 7;
         break;
     case 0x4F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC674));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[79]));
         sound = 7;
         break;
     case 0x50:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC680));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[80]));
         sound = 2;
         break;
     case 0x51:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC68C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[81]));
         sound = 0;
         break;
     case 0x52:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC698));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[82]));
         sound = 0;
         break;
     case 0x53:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC6A4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[83]));
         sound = 0;
         break;
     case 0x54:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC6B0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[84]));
         sound = 0;
         break;
     case 0x55:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC6BC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[85]));
         sound = 12;
         break;
     case 0x56:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC6C8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[86]));
         sound = 12;
         break;
     case 0x57:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC6D4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[87]));
         sound = 12;
         break;
     case 0x58:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC6E0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[88]));
         sound = 12;
         break;
     case 0x59:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC6EC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[89]));
         sound = 12;
         break;
     case 0x5A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC6F8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[90]));
         sound = 12;
         break;
     case 0x5B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC704));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[91]));
         sound = 12;
         break;
     case 0x5C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC710));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[92]));
         sound = 12;
         break;
     case 0x5D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC71C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[93]));
         sound = 13;
         break;
     case 0x5E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC728));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[94]));
         sound = 13;
         break;
     case 0x5F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC734));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[95]));
         sound = 13;
         break;
     case 0x60:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC740));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[96]));
         sound = 13;
         break;
     case 0x61:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC74C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[97]));
         sound = 13;
         break;
     case 0x62:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC758));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[98]));
         sound = 13;
         break;
     case 0x63:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC764));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[99]));
         sound = 13;
         break;
     case 0x64:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC770));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[100]));
         sound = 13;
         break;
     case 0x65:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC77C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[101]));
         sound = 12;
         break;
     case 0x66:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC788));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[102]));
         sound = 12;
         break;
     case 0x67:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC794));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[103]));
         sound = 12;
         break;
     case 0x68:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC7A0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[104]));
         sound = 12;
         break;
     case 0x69:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC7AC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[105]));
         sound = 12;
         break;
     case 0x6A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC7B8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[106]));
         sound = 12;
         break;
     case 0x6B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC7C4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[107]));
         sound = 12;
         break;
     case 0x6C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC7D0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[108]));
         sound = 12;
         break;
     case 0x6D:
-        result = func_001499E0(self + 0x3E4, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC7DC));
+        result = func_001499E0(self + 0x3E4, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[109]));
         sound = 8;
         break;
     case 0x6E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC7E8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[110]));
         sound = 8;
         break;
     case 0x6F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC7F4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[111]));
         sound = 8;
         break;
     case 0x70:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC800));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[112]));
         sound = 8;
         break;
     case 0x71:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC80C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[113]));
         sound = 8;
         break;
     case 0x72:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC818));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[114]));
         sound = 8;
         break;
     case 0x73:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC824));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[115]));
         sound = 1;
         break;
     case 0x74:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC830));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[116]));
         sound = 1;
         break;
     case 0x75:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC83C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[117]));
         sound = 1;
         break;
     case 0x76:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC848));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[118]));
         sound = 1;
         break;
     case 0x77:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC854));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[119]));
         sound = 1;
         break;
     case 0x78:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC860));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[120]));
         sound = 1;
         break;
     case 0x79:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC86C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[121]));
         sound = 18;
         break;
     case 0x7A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC878));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[122]));
         sound = 18;
         break;
     case 0x7B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC884));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[123]));
         sound = 18;
         break;
     case 0x7C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC890));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[124]));
         sound = 17;
         break;
     case 0x7D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC89C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[125]));
         sound = 17;
         break;
     case 0x7E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC8A8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[126]));
         sound = 17;
         break;
     case 0x7F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC8B4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[127]));
         sound = 17;
         break;
     case 0x80:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC8C0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[128]));
         sound = 17;
         break;
     case 0x81:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC8CC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[129]));
         sound = 17;
         break;
     case 0x82:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC8D8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[130]));
         sound = 17;
         break;
     case 0x83:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC8E4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[131]));
         sound = 17;
         break;
     case 0x84:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC8F0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[132]));
         sound = 18;
         break;
     case 0x85:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC8FC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[133]));
         sound = 18;
         break;
     case 0x86:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC908));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[134]));
         sound = 18;
         break;
     case 0x87:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC914));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[135]));
         sound = 18;
         break;
     case 0x88:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC920));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[136]));
         sound = 18;
         break;
     case 0x89:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC92C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[137]));
         sound = 18;
         break;
     case 0x8A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC938));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[138]));
         sound = 5;
         break;
     case 0x8B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC944));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[139]));
         sound = 5;
         break;
     case 0x8C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC950));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[140]));
         sound = 5;
         break;
     case 0x8D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC95C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[141]));
         sound = 5;
         break;
     case 0x8E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC968));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[142]));
         sound = 5;
         break;
     case 0x8F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC974));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[143]));
         sound = 5;
         break;
     case 0x90:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC980));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[144]));
         sound = 5;
         break;
     case 0x91:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC98C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[145]));
         sound = 5;
         break;
     case 0x92:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC998));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[146]));
         sound = 5;
         break;
     case 0x93:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC9A4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[147]));
         sound = 5;
         break;
     case 0x94:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC9B0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[148]));
         sound = 10;
         break;
     case 0x95:
-        result = func_00149D28(self + 0x3F4, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC9BC));
+        result = func_00149D28(self + 0x3F4, state, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[149]));
         sound = 10;
         break;
     case 0x96:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC9C8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[150]));
         sound = 10;
         break;
     case 0x97:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC9D4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[151]));
         sound = 10;
         break;
     case 0x98:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC9E0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[152]));
         sound = 11;
         break;
     case 0x99:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC9EC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[153]));
         sound = 11;
         break;
     case 0x9A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC9F8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[154]));
         sound = 11;
         break;
     case 0x9B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA04));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[155]));
         sound = 11;
         break;
     case 0x9C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA10));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[156]));
         sound = 11;
         break;
     case 0x9D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA1C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[157]));
         sound = 11;
         break;
     case 0x9E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA28));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[158]));
         sound = 11;
         break;
     case 0x9F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA34));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[159]));
         sound = 11;
         break;
     case 0xA0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA40));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[160]));
         sound = 10;
         break;
     case 0xA1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA4C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[161]));
         sound = 10;
         break;
     case 0xA2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA58));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[162]));
         sound = 10;
         break;
     case 0xA3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA64));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[163]));
         sound = 10;
         break;
     case 0xA4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA70));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[164]));
         sound = 10;
         break;
     case 0xA5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA7C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[165]));
         sound = 10;
         break;
     case 0xA6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA88));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[166]));
         sound = 10;
         break;
     case 0xA7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACA94));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[167]));
         sound = 10;
         break;
     case 0xA8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACAA0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[168]));
         sound = 10;
         break;
     case 0xA9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACAAC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[169]));
         sound = 10;
         break;
     case 0xAA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACAB8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[170]));
         sound = 10;
         break;
     case 0xAB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACAC4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[171]));
         sound = 10;
         break;
     case 0xAC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACAD0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[172]));
         sound = 10;
         break;
     case 0xAD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACADC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[173]));
         sound = 10;
         break;
     case 0xAE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACAE8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[174]));
         sound = 12;
         break;
     case 0xAF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACAF4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[175]));
         sound = 12;
         break;
     case 0xB0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB00));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[176]));
         sound = 12;
         break;
     case 0xB1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB0C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[177]));
         sound = 12;
         break;
     case 0xB2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB18));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[178]));
         sound = 12;
         break;
     case 0xB3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB24));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[179]));
         sound = 12;
         break;
     case 0xB4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB30));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[180]));
         sound = 12;
         break;
     case 0xB5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB3C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[181]));
         sound = 12;
         break;
     case 0xB6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB48));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[182]));
         sound = 12;
         break;
     case 0xB7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB54));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[183]));
         sound = 12;
         break;
     case 0xB8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB60));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[184]));
         sound = 15;
         break;
     case 0xB9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB6C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[185]));
         sound = 15;
         break;
     case 0xBA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB78));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[186]));
         sound = 15;
         break;
     case 0xBB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB84));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[187]));
         sound = 15;
         break;
     case 0xBC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB90));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[188]));
         sound = 15;
         break;
     case 0xBD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACB9C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[189]));
         sound = 15;
         break;
     case 0xBE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACBA8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[190]));
         sound = 15;
         break;
     case 0xBF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACBB4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[191]));
         sound = 15;
         break;
     case 0xC0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACBC0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[192]));
         sound = 15;
         break;
     case 0xC1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACBCC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[193]));
         sound = 15;
         break;
     case 0xC2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACBD8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[194]));
         sound = 15;
         break;
     case 0xC3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACBE4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[195]));
         sound = 15;
         break;
     case 0xC4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACBF0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[196]));
         sound = 15;
         break;
     case 0xC5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACBFC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[197]));
         sound = 15;
         break;
     case 0xC6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC08));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[198]));
         sound = 15;
         break;
     case 0xC7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC14));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[199]));
         sound = 15;
         break;
     case 0xC8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC20));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[200]));
         sound = 15;
         break;
     case 0xC9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC2C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[201]));
         sound = 15;
         break;
     case 0xCA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC38));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[202]));
         sound = 15;
         break;
     case 0xCB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC44));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[203]));
         sound = 15;
         break;
     case 0xCC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC50));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[204]));
         sound = 15;
         break;
     case 0xCD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC5C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[205]));
         sound = 15;
         break;
     case 0xCE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC68));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[206]));
         sound = 15;
         break;
     case 0xCF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC74));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[207]));
         sound = 15;
         break;
     case 0xD0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC80));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[208]));
         sound = 15;
         break;
     case 0xD1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC8C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[209]));
         sound = 15;
         break;
     case 0xD2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACC98));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[210]));
         sound = 16;
         break;
     case 0xD3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACCA4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[211]));
         sound = 16;
         break;
     case 0xD4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACCB0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[212]));
         sound = 16;
         break;
     case 0xD5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACCBC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[213]));
         sound = 16;
         break;
     case 0xD6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACCC8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[214]));
         sound = 16;
         break;
     case 0xD7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACCD4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[215]));
         sound = 16;
         break;
     case 0xD8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACCE0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[216]));
         sound = 16;
         break;
     case 0xD9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACCEC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[217]));
         sound = 16;
         break;
     case 0xDA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACCF8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[218]));
         sound = 16;
         break;
     case 0xDB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD04));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[219]));
         sound = 16;
         break;
     case 0xDC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD10));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[220]));
         sound = 16;
         break;
     case 0xDD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD1C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[221]));
         sound = 16;
         break;
     case 0xDE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD28));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[222]));
         sound = 16;
         break;
     case 0xDF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD34));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[223]));
         sound = 16;
         break;
     case 0xE0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD40));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[224]));
         sound = 16;
         break;
     case 0xE1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD4C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[225]));
         sound = 16;
         break;
     case 0xE2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD58));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[226]));
         sound = 16;
         break;
     case 0xE3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD64));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[227]));
         sound = 16;
         break;
     case 0xE4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD70));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[228]));
         sound = 16;
         break;
     case 0xE5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD7C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[229]));
         sound = 16;
         break;
     case 0xE6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD88));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[230]));
         sound = 16;
         break;
     case 0xE7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACD94));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[231]));
         sound = 16;
         break;
     case 0xE8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACDA0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[232]));
         sound = 16;
         break;
     case 0xE9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACDAC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[233]));
         sound = 16;
         break;
     case 0xEA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACDB8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[234]));
         sound = 16;
         break;
     case 0xEB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACDC4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[235]));
         sound = 16;
         break;
     case 0xEC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACDD0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[236]));
         sound = 3;
         break;
     case 0xED:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACDDC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[237]));
         sound = 3;
         break;
     case 0xEE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACDE8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[238]));
         sound = 3;
         break;
     case 0xEF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACDF4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[239]));
         sound = 3;
         break;
     case 0xF0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE00));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[240]));
         sound = 3;
         break;
     case 0xF1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE0C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[241]));
         sound = 3;
         break;
     case 0xF2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE18));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[242]));
         sound = 3;
         break;
     case 0xF3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE24));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[243]));
         sound = 3;
         break;
     case 0xF4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE30));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[244]));
         sound = 3;
         break;
     case 0xF5:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE3C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[245]));
         sound = 3;
         break;
     case 0xF6:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE48));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[246]));
         sound = 3;
         break;
     case 0xF7:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE54));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[247]));
         sound = 3;
         break;
     case 0xF8:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE60));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[248]));
         sound = 3;
         break;
     case 0xF9:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE6C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[249]));
         sound = 3;
         break;
     case 0xFA:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE78));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[250]));
         sound = 3;
         break;
     case 0xFB:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE84));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[251]));
         sound = 3;
         break;
     case 0xFC:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE90));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[252]));
         sound = 3;
         break;
     case 0xFD:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACE9C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[253]));
         sound = 3;
         break;
     case 0xFE:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACEA8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[254]));
         sound = 3;
         break;
     case 0xFF:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACEB4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[255]));
         sound = 3;
         break;
     case 0x100:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACEC0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[256]));
         sound = 3;
         break;
     case 0x101:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACECC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[257]));
         sound = 3;
         break;
     case 0x102:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACED8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[258]));
         sound = 3;
         break;
     case 0x103:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACEE4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[259]));
         sound = 3;
         break;
     case 0x104:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACEF0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[260]));
         sound = 3;
         break;
     case 0x105:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACEFC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[261]));
         sound = 3;
         break;
     case 0x106:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF08));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[262]));
         sound = 3;
         break;
     case 0x107:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF14));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[263]));
         sound = 3;
         break;
     case 0x108:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF20));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[264]));
         sound = 3;
         break;
     case 0x109:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF2C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[265]));
         sound = 3;
         break;
     case 0x10A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF38));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[266]));
         sound = 3;
         break;
     case 0x10B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF44));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[267]));
         sound = 3;
         break;
     case 0x10C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF50));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[268]));
         sound = 3;
         break;
     case 0x10D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF5C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[269]));
         sound = 3;
         break;
     case 0x10E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF68));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[270]));
         sound = 3;
         break;
     case 0x10F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF74));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[271]));
         sound = 3;
         break;
     case 0x110:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF80));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[272]));
         sound = 3;
         break;
     case 0x111:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF8C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[273]));
         sound = 3;
         break;
     case 0x112:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACF98));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[274]));
         sound = 3;
         break;
     case 0x113:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACFA4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[275]));
         sound = 3;
         break;
     case 0x114:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACFB0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[276]));
         sound = 3;
         break;
     case 0x115:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACFBC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[277]));
         sound = 14;
         break;
     case 0x116:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACFC8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[278]));
         sound = 14;
         break;
     case 0x117:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACFD4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[279]));
         sound = 14;
         break;
     case 0x118:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACFE0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[280]));
         sound = 14;
         break;
     case 0x119:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACFEC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[281]));
         sound = 14;
         break;
     case 0x11A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002ACFF8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[282]));
         sound = 14;
         break;
     case 0x11B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD004));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[283]));
         sound = 14;
         break;
     case 0x11C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD010));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[284]));
         sound = 14;
         break;
     case 0x11D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD01C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[285]));
         sound = 14;
         break;
     case 0x11E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD028));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[286]));
         sound = 14;
         break;
     case 0x11F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD034));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[287]));
         sound = 14;
         break;
     case 0x120:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD040));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[288]));
         sound = 14;
         break;
     case 0x121:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD04C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[289]));
         sound = 14;
         break;
     case 0x122:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD058));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[290]));
         sound = 14;
         break;
     case 0x123:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD064));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[291]));
         sound = 14;
         break;
     case 0x124:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD070));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[292]));
         sound = 14;
         break;
     case 0x125:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD07C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[293]));
         sound = 14;
         break;
     case 0x126:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD088));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[294]));
         sound = 14;
         break;
     case 0x127:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD094));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[295]));
         sound = 14;
         break;
     case 0x128:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD0A0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[296]));
         sound = 14;
         break;
     case 0x129:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD0AC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[297]));
         sound = 14;
         break;
     case 0x12A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD0B8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[298]));
         sound = 14;
         break;
     case 0x12B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD0C4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[299]));
         sound = 14;
         break;
     case 0x12C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD0D0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[300]));
         sound = 14;
         break;
     case 0x12D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD0DC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[301]));
         sound = 14;
         break;
     case 0x12E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD0E8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[302]));
         sound = 14;
         break;
     case 0x12F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD0F4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[303]));
         sound = 14;
         break;
     case 0x130:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD100));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[304]));
         sound = 14;
         break;
     case 0x131:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD10C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[305]));
         sound = 14;
         break;
     case 0x132:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD118));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[306]));
         sound = 14;
         break;
     case 0x133:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD124));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[307]));
         sound = 14;
         break;
     case 0x134:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD130));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[308]));
         sound = 14;
         break;
     case 0x135:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD13C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[309]));
         sound = 14;
         break;
     case 0x136:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD148));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[310]));
         sound = 14;
         break;
     case 0x137:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD154));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[311]));
         sound = 14;
         break;
     case 0x138:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD160));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[312]));
         sound = 14;
         break;
     case 0x139:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD16C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[313]));
         sound = 14;
         break;
     case 0x13A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD178));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[314]));
         sound = 14;
         break;
     case 0x13B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD184));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[315]));
         sound = 14;
         break;
     case 0x13C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD190));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[316]));
         sound = 14;
         break;
     case 0x13D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD19C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[317]));
         sound = 14;
         break;
     case 0x13E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD1A8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[318]));
         sound = 14;
         break;
     case 0x13F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD1B4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[319]));
         sound = 14;
         break;
     case 0x140:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD1C0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[320]));
         sound = 14;
         break;
     case 0x141:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD1CC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[321]));
         sound = 14;
         break;
     case 0x142:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD1D8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[322]));
         sound = 14;
         break;
     case 0x143:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD1E4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[323]));
         sound = 14;
         break;
     case 0x144:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD1F0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[324]));
         sound = 14;
         break;
     case 0x145:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD1FC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[325]));
         sound = 14;
         break;
     case 0x146:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD208));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[326]));
         sound = 14;
         break;
     case 0x147:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD214));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[327]));
         sound = 14;
         break;
     case 0x148:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD220));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[328]));
         sound = 14;
         break;
     case 0x149:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD22C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[329]));
         sound = 14;
         break;
     case 0x14A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD238));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[330]));
         sound = 14;
         break;
     case 0x14B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD244));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[331]));
         sound = 14;
         break;
     case 0x14C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD250));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[332]));
         sound = 14;
         break;
     case 0x14D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD25C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[333]));
         sound = 14;
         break;
     case 0x14E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD268));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[334]));
         sound = 14;
         break;
     case 0x14F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD274));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[335]));
         sound = 14;
         break;
     case 0x150:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD280));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[336]));
         sound = 14;
         break;
     case 0x151:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD28C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[337]));
         sound = 14;
         break;
     case 0x152:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD298));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[338]));
         sound = 14;
         break;
     case 0x153:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD2A4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[339]));
         sound = 14;
         break;
     case 0x154:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD2B0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[340]));
         sound = 14;
         break;
     case 0x155:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD2BC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[341]));
         sound = 14;
         break;
     case 0x156:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD2C8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[342]));
         sound = 14;
         break;
     case 0x157:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD2D4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[343]));
         sound = 14;
         break;
     case 0x158:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD2E0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[344]));
         sound = 14;
         break;
     case 0x159:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD2EC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[345]));
         sound = 14;
         break;
     case 0x15A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD2F8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[346]));
         sound = 14;
         break;
     case 0x15B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD304));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[347]));
         sound = 14;
         break;
     case 0x15C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD310));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[348]));
         sound = 14;
         break;
     case 0x15D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD31C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[349]));
         sound = 14;
         break;
     case 0x15E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD328));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[350]));
         sound = 14;
         break;
     case 0x15F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD334));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[351]));
         sound = 14;
         break;
     case 0x160:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD340));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[352]));
         sound = 14;
         break;
     case 0x161:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD34C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[353]));
         sound = 14;
         break;
     case 0x162:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD358));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[354]));
         sound = 14;
         break;
     case 0x163:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD364));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[355]));
         sound = 14;
         break;
     case 0x164:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD370));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[356]));
         sound = 14;
         break;
     case 0x165:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD37C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[357]));
         sound = 14;
         break;
     case 0x166:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD388));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[358]));
         sound = 14;
         break;
     case 0x167:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD394));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[359]));
         sound = 14;
         break;
     case 0x168:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD3A0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[360]));
         sound = 14;
         break;
     case 0x169:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD3AC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[361]));
         sound = 14;
         break;
     case 0x16A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD3B8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[362]));
         sound = 14;
         break;
     case 0x16B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD3C4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[363]));
         sound = 14;
         break;
     case 0x16C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD3D0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[364]));
         sound = 14;
         break;
     case 0x16D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD3DC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[365]));
         sound = 14;
         break;
     case 0x16E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD3E8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[366]));
         sound = 14;
         break;
     case 0x16F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD3F4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[367]));
         sound = 14;
         break;
     case 0x170:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD400));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[368]));
         sound = 14;
         break;
     case 0x171:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD40C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[369]));
         sound = 14;
         break;
     case 0x172:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD418));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[370]));
         sound = 14;
         break;
     case 0x173:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD424));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[371]));
         sound = 14;
         break;
     case 0x174:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD430));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[372]));
         sound = 14;
         break;
     case 0x175:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD43C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[373]));
         sound = 14;
         break;
     case 0x176:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD448));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[374]));
         sound = 14;
         break;
     case 0x177:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD454));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[375]));
         sound = 14;
         break;
     case 0x178:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD460));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[376]));
         sound = 14;
         break;
     case 0x179:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD46C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[377]));
         sound = 14;
         break;
     case 0x17A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD478));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[378]));
         sound = 14;
         break;
     case 0x17B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD484));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[379]));
         sound = 14;
         break;
     case 0x17C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD490));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[380]));
         sound = 14;
         break;
     case 0x17D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD49C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[381]));
         sound = 14;
         break;
     case 0x17E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD4A8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[382]));
         sound = 14;
         break;
     case 0x17F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD4B4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[383]));
         sound = 14;
         break;
     case 0x180:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD4C0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[384]));
         sound = 14;
         break;
     case 0x181:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD4CC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[385]));
         sound = 14;
         break;
     case 0x182:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD4D8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[386]));
         sound = 14;
         break;
     case 0x183:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD4E4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[387]));
         sound = 14;
         break;
     case 0x184:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD4F0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[388]));
         sound = 14;
         break;
     case 0x185:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD4FC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[389]));
         sound = 14;
         break;
     case 0x186:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD508));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[390]));
         sound = 14;
         break;
     case 0x187:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD514));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[391]));
         sound = 14;
         break;
     case 0x188:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD520));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[392]));
         sound = 14;
         break;
     case 0x189:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD52C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[393]));
         sound = 14;
         break;
     case 0x18A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD538));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[394]));
         sound = 14;
         break;
     case 0x18B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD544));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[395]));
         sound = 14;
         break;
     case 0x18C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD550));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[396]));
         sound = 14;
         break;
     case 0x18D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD55C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[397]));
         sound = 14;
         break;
     case 0x18E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD568));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[398]));
         sound = 14;
         break;
     case 0x18F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD574));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[399]));
         sound = 14;
         break;
     case 0x190:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD580));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[400]));
         sound = 14;
         break;
     case 0x191:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD58C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[401]));
         sound = 14;
         break;
     case 0x192:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD598));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[402]));
         sound = 14;
         break;
     case 0x193:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD5A4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[403]));
         sound = 14;
         break;
     case 0x194:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD5B0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[404]));
         sound = 14;
         break;
     case 0x195:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD5BC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[405]));
         sound = 14;
         break;
     case 0x196:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD5C8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[406]));
         sound = 14;
         break;
     case 0x197:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD5D4));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[407]));
         sound = 14;
         break;
     case 0x198:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD5E0));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[408]));
         sound = 14;
         break;
     case 0x199:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD5EC));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[409]));
         sound = 14;
         break;
     case 0x19A:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD5F8));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[410]));
         sound = 14;
         break;
     case 0x19B:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD604));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[411]));
         sound = 14;
         break;
     case 0x19C:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD610));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[412]));
         sound = 14;
         break;
     case 0x19D:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD61C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[413]));
         sound = 14;
         break;
     case 0x19E:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD628));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[414]));
         sound = 14;
         break;
     case 0x19F:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD634));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[415]));
         sound = 14;
         break;
     case 0x1A0:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD640));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[416]));
         sound = 14;
         break;
     case 0x1A1:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD64C));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[417]));
         sound = 14;
         break;
     case 0x1A2:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD658));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[418]));
         sound = 14;
         break;
     case 0x1A3:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD664));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[419]));
         sound = 14;
         break;
     case 0x1A4:
-        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AD670));
+        result = func_00149DD0(self + 0x3F8, stateArg, reinterpret_cast<int>(&player->Unknown20), clip, arg, priority, reinterpret_cast<int>(&D_002AC2C0[420]));
         sound = 14;
         break;
     }
@@ -5593,5 +5540,432 @@ extern const int D_002AD858[6][5] = {
     { 130, 154, 154, 152, 150 },
     { 128, 146, 146, 148, 147 },
     { 130, 154, 154, 156, 155 },
+};
+#endif
+
+#ifdef SKIP_ASM
+// One description for each clip: {Unknown00, Unknown04 (its kind), Unknown08 (flags)}.
+const tUnknownAnimDef D_002AC2C0[421] = {
+    { 58, 14, 0x81 },
+    { 58, 14, 0x81 },
+    { 57, 14, 0x80 },
+    { 201, 14, 0x80 },
+    { 203, 14, 0x60 },
+    { 204, 14, 0x60 },
+    { 205, 14, 0x60 },
+    { 206, 14, 0x60 },
+    { 207, 14, 0x60 },
+    { 208, 14, 0x60 },
+    { 209, 14, 0x60 },
+    { 210, 14, 0x60 },
+    { 211, 14, 0x60 },
+    { 212, 14, 0x60 },
+    { 202, 14, 0x68 },
+    { 213, 14, 0x68 },
+    { 214, 14, 0x60 },
+    { 215, 14, 0x68 },
+    { 216, 14, 0x68 },
+    { 217, 14, 0x68 },
+    { 218, 14, 0x68 },
+    { 219, 14, 0x68 },
+    { 220, 14, 0x68 },
+    { 228, 14, 0x60 },
+    { 229, 14, 0x60 },
+    { 230, 14, 0x60 },
+    { 231, 14, 0x60 },
+    { 232, 14, 0x60 },
+    { 233, 14, 0x60 },
+    { 234, 14, 0x60 },
+    { 235, 14, 0x60 },
+    { 236, 14, 0x60 },
+    { 237, 14, 0x60 },
+    { 238, 14, 0x60 },
+    { 239, 14, 0x60 },
+    { 240, 14, 0x60 },
+    { 241, 14, 0x60 },
+    { 242, 14, 0x60 },
+    { 243, 14, 0x60 },
+    { 244, 14, 0x60 },
+    { 245, 14, 0x60 },
+    { 246, 14, 0x60 },
+    { 247, 14, 0x60 },
+    { 248, 14, 0x60 },
+    { 249, 14, 0x60 },
+    { 221, 14, 0x60 },
+    { 222, 14, 0x60 },
+    { 223, 14, 0x60 },
+    { 224, 14, 0x60 },
+    { 225, 14, 0x60 },
+    { 226, 14, 0x60 },
+    { 227, 14, 0x60 },
+    { 106, 2, 0x101 },
+    { 101, 2, 0x1 },
+    { 102, 2, 0x0 },
+    { 96, 2, 0x101 },
+    { 103, 2, 0x0 },
+    { 104, 2, 0x0 },
+    { 108, 6, 0x100 },
+    { 111, 6, 0x100 },
+    { 117, 6, 0x100 },
+    { 115, 6, 0x100 },
+    { 114, 6, 0x100 },
+    { 93, 6, 0x100 },
+    { 95, 6, 0x100 },
+    { 94, 6, 0x100 },
+    { 119, 6, 0x100 },
+    { 120, 6, 0x100 },
+    { 121, 6, 0x100 },
+    { 26, 6, 0x108 },
+    { 68, 7, 0x81 },
+    { 75, 7, 0x81 },
+    { 76, 7, 0x81 },
+    { 77, 7, 0x81 },
+    { 78, 7, 0x81 },
+    { 79, 7, 0x81 },
+    { 80, 7, 0x81 },
+    { 81, 7, 0x81 },
+    { 83, 7, 0x81 },
+    { 82, 7, 0x81 },
+    { 84, 2, 0x80 },
+    { 27, 0, 0x101 },
+    { 66, 0, 0x101 },
+    { 0, 0, 0x100 },
+    { 25, 0, 0x0 },
+    { 9, 12, 0x80 },
+    { 10, 12, 0x80 },
+    { 11, 12, 0x80 },
+    { 12, 12, 0x80 },
+    { 13, 12, 0x80 },
+    { 14, 12, 0x80 },
+    { 15, 12, 0x80 },
+    { 16, 12, 0x80 },
+    { 1, 13, 0x88 },
+    { 2, 13, 0x88 },
+    { 3, 13, 0x88 },
+    { 4, 13, 0x88 },
+    { 5, 13, 0x88 },
+    { 6, 13, 0x88 },
+    { 7, 13, 0x88 },
+    { 8, 13, 0x88 },
+    { 17, 12, 0xE0 },
+    { 18, 12, 0xE0 },
+    { 19, 12, 0xE0 },
+    { 20, 12, 0xE0 },
+    { 21, 12, 0xE0 },
+    { 22, 12, 0xE0 },
+    { 23, 12, 0xE0 },
+    { 24, 12, 0xE0 },
+    { 85, 8, 0x100 },
+    { 88, 8, 0x100 },
+    { 89, 8, 0x100 },
+    { 90, 8, 0x100 },
+    { 91, 8, 0x100 },
+    { 92, 8, 0x100 },
+    { 36, 1, 0x0 },
+    { 35, 1, 0x0 },
+    { 31, 1, 0x0 },
+    { 32, 1, 0x0 },
+    { 33, 1, 0x0 },
+    { 34, 1, 0x0 },
+    { 37, 18, 0x108 },
+    { 39, 18, 0x108 },
+    { 40, 18, 0x108 },
+    { 38, 17, 0x108 },
+    { 54, 17, 0x100 },
+    { 41, 17, 0x100 },
+    { 42, 17, 0x100 },
+    { 43, 17, 0x100 },
+    { 44, 17, 0x100 },
+    { 45, 17, 0x100 },
+    { 46, 17, 0x100 },
+    { 47, 18, 0x100 },
+    { 48, 18, 0x100 },
+    { 49, 18, 0x100 },
+    { 50, 18, 0x100 },
+    { 51, 18, 0x100 },
+    { 52, 18, 0x100 },
+    { 53, 5, 0x0 },
+    { 59, 5, 0x0 },
+    { 60, 5, 0x0 },
+    { 62, 5, 0x0 },
+    { 63, 5, 0x0 },
+    { 64, 5, 0x0 },
+    { 55, 5, 0x100 },
+    { 56, 5, 0x100 },
+    { 61, 5, 0x0 },
+    { 65, 5, 0x0 },
+    { 146, 10, 0x9 },
+    { 146, 10, 0x9 },
+    { 143, 10, 0x1 },
+    { 140, 10, 0x1 },
+    { 193, 11, 0x60 },
+    { 194, 11, 0x60 },
+    { 195, 11, 0x60 },
+    { 196, 11, 0x60 },
+    { 197, 11, 0x60 },
+    { 198, 11, 0x60 },
+    { 199, 11, 0x60 },
+    { 200, 11, 0x60 },
+    { 178, 10, 0x81 },
+    { 173, 10, 0x81 },
+    { 161, 10, 0x81 },
+    { 162, 10, 0x81 },
+    { 163, 10, 0x81 },
+    { 164, 10, 0x81 },
+    { 174, 10, 0x81 },
+    { 175, 10, 0x81 },
+    { 176, 10, 0x81 },
+    { 177, 10, 0x81 },
+    { 179, 10, 0x81 },
+    { 180, 10, 0x81 },
+    { 181, 10, 0x81 },
+    { 182, 10, 0x81 },
+    { 192, 12, 0x80 },
+    { 191, 12, 0x80 },
+    { 183, 12, 0x80 },
+    { 184, 12, 0x80 },
+    { 185, 12, 0x80 },
+    { 186, 12, 0x80 },
+    { 187, 12, 0x80 },
+    { 188, 12, 0x80 },
+    { 189, 12, 0x80 },
+    { 190, 12, 0x80 },
+    { 290, 15, 0xF0 },
+    { 291, 15, 0xF0 },
+    { 292, 15, 0xF0 },
+    { 293, 15, 0xF0 },
+    { 294, 15, 0xF0 },
+    { 295, 15, 0xF0 },
+    { 296, 15, 0xF0 },
+    { 297, 15, 0xF0 },
+    { 298, 15, 0xF0 },
+    { 299, 15, 0xF0 },
+    { 300, 15, 0xF0 },
+    { 302, 15, 0xF0 },
+    { 303, 15, 0xF0 },
+    { 301, 15, 0xF0 },
+    { 304, 15, 0xF0 },
+    { 305, 15, 0xF0 },
+    { 306, 15, 0xF0 },
+    { 307, 15, 0xF0 },
+    { 308, 15, 0xF0 },
+    { 309, 15, 0xF0 },
+    { 310, 15, 0xF0 },
+    { 311, 15, 0xF0 },
+    { 312, 15, 0xF0 },
+    { 313, 15, 0xF0 },
+    { 314, 15, 0xF0 },
+    { 315, 15, 0xF0 },
+    { 316, 16, 0x70 },
+    { 317, 16, 0x70 },
+    { 318, 16, 0x70 },
+    { 319, 16, 0x70 },
+    { 320, 16, 0x70 },
+    { 321, 16, 0x70 },
+    { 322, 16, 0x70 },
+    { 323, 16, 0x70 },
+    { 324, 16, 0x70 },
+    { 325, 16, 0x70 },
+    { 326, 16, 0x70 },
+    { 328, 16, 0x70 },
+    { 329, 16, 0x70 },
+    { 327, 16, 0x70 },
+    { 330, 16, 0x70 },
+    { 331, 16, 0x70 },
+    { 332, 16, 0x70 },
+    { 333, 16, 0x70 },
+    { 334, 16, 0x70 },
+    { 335, 16, 0x70 },
+    { 336, 16, 0x70 },
+    { 337, 16, 0x70 },
+    { 338, 16, 0x70 },
+    { 339, 16, 0x70 },
+    { 340, 16, 0x70 },
+    { 341, 16, 0x70 },
+    { 126, 3, 0x100 },
+    { 268, 3, 0x0 },
+    { 269, 3, 0x8 },
+    { 270, 3, 0x0 },
+    { 271, 3, 0x8 },
+    { 272, 3, 0x0 },
+    { 273, 3, 0x8 },
+    { 274, 3, 0x0 },
+    { 275, 3, 0x8 },
+    { 276, 3, 0x0 },
+    { 277, 3, 0x8 },
+    { 278, 3, 0x0 },
+    { 279, 3, 0x8 },
+    { 280, 3, 0x0 },
+    { 281, 3, 0x8 },
+    { 250, 3, 0x0 },
+    { 251, 3, 0x8 },
+    { 252, 3, 0x0 },
+    { 253, 3, 0x8 },
+    { 254, 3, 0x0 },
+    { 255, 3, 0x8 },
+    { 256, 3, 0x0 },
+    { 257, 3, 0x8 },
+    { 258, 3, 0x0 },
+    { 259, 3, 0x8 },
+    { 260, 3, 0x0 },
+    { 261, 3, 0x8 },
+    { 262, 3, 0x0 },
+    { 263, 3, 0x8 },
+    { 264, 3, 0x0 },
+    { 265, 3, 0x8 },
+    { 266, 3, 0x0 },
+    { 267, 3, 0x8 },
+    { 282, 3, 0x0 },
+    { 283, 3, 0x8 },
+    { 284, 3, 0x0 },
+    { 285, 3, 0x8 },
+    { 286, 3, 0x0 },
+    { 287, 3, 0x8 },
+    { 288, 3, 0x0 },
+    { 289, 3, 0x8 },
+    { 369, 14, 0x60 },
+    { 370, 14, 0x60 },
+    { 371, 14, 0x60 },
+    { 372, 14, 0x68 },
+    { 373, 14, 0x68 },
+    { 374, 14, 0x68 },
+    { 375, 14, 0x60 },
+    { 376, 14, 0x60 },
+    { 377, 14, 0x60 },
+    { 378, 14, 0x60 },
+    { 379, 14, 0x60 },
+    { 380, 14, 0x60 },
+    { 381, 14, 0x60 },
+    { 382, 14, 0x60 },
+    { 383, 14, 0x60 },
+    { 384, 14, 0x60 },
+    { 385, 14, 0x60 },
+    { 387, 14, 0x60 },
+    { 389, 14, 0x60 },
+    { 386, 14, 0x68 },
+    { 388, 14, 0x68 },
+    { 390, 14, 0x68 },
+    { 391, 14, 0x60 },
+    { 392, 14, 0x60 },
+    { 393, 14, 0x60 },
+    { 394, 14, 0x60 },
+    { 395, 14, 0x60 },
+    { 396, 14, 0x60 },
+    { 397, 14, 0x60 },
+    { 398, 14, 0x60 },
+    { 399, 14, 0x60 },
+    { 400, 14, 0x60 },
+    { 401, 14, 0x60 },
+    { 402, 14, 0x60 },
+    { 403, 14, 0x60 },
+    { 404, 14, 0x68 },
+    { 405, 14, 0x68 },
+    { 406, 14, 0x68 },
+    { 407, 14, 0x60 },
+    { 408, 14, 0x60 },
+    { 409, 14, 0x60 },
+    { 410, 14, 0x60 },
+    { 411, 14, 0x60 },
+    { 412, 14, 0x60 },
+    { 413, 14, 0x60 },
+    { 414, 14, 0x60 },
+    { 415, 14, 0x60 },
+    { 416, 14, 0x60 },
+    { 417, 14, 0x60 },
+    { 418, 14, 0x60 },
+    { 419, 14, 0x60 },
+    { 420, 14, 0x68 },
+    { 421, 14, 0x60 },
+    { 422, 14, 0x60 },
+    { 423, 14, 0x60 },
+    { 424, 14, 0x60 },
+    { 425, 14, 0x60 },
+    { 426, 14, 0x60 },
+    { 427, 14, 0x60 },
+    { 428, 14, 0x60 },
+    { 429, 14, 0x60 },
+    { 430, 14, 0x60 },
+    { 431, 14, 0x60 },
+    { 432, 14, 0x60 },
+    { 433, 14, 0x60 },
+    { 434, 14, 0x68 },
+    { 435, 14, 0x68 },
+    { 436, 14, 0x68 },
+    { 437, 14, 0x60 },
+    { 438, 14, 0x60 },
+    { 439, 14, 0x60 },
+    { 440, 14, 0x60 },
+    { 441, 14, 0x60 },
+    { 442, 14, 0x60 },
+    { 443, 14, 0x60 },
+    { 444, 14, 0x60 },
+    { 445, 14, 0x60 },
+    { 446, 14, 0x60 },
+    { 447, 14, 0x60 },
+    { 448, 14, 0x60 },
+    { 449, 14, 0x60 },
+    { 450, 14, 0x68 },
+    { 451, 14, 0x60 },
+    { 452, 14, 0x60 },
+    { 453, 14, 0x60 },
+    { 454, 14, 0x60 },
+    { 455, 14, 0x60 },
+    { 456, 14, 0x60 },
+    { 457, 14, 0x60 },
+    { 458, 14, 0x60 },
+    { 459, 14, 0x60 },
+    { 460, 14, 0x60 },
+    { 461, 14, 0x60 },
+    { 462, 14, 0x60 },
+    { 463, 14, 0x60 },
+    { 464, 14, 0x68 },
+    { 465, 14, 0x68 },
+    { 466, 14, 0x68 },
+    { 467, 14, 0x60 },
+    { 468, 14, 0x60 },
+    { 469, 14, 0x60 },
+    { 470, 14, 0x60 },
+    { 471, 14, 0x60 },
+    { 472, 14, 0x60 },
+    { 473, 14, 0x60 },
+    { 474, 14, 0x60 },
+    { 475, 14, 0x60 },
+    { 476, 14, 0x60 },
+    { 477, 14, 0x60 },
+    { 478, 14, 0x60 },
+    { 479, 14, 0x60 },
+    { 480, 14, 0x68 },
+    { 481, 14, 0x68 },
+    { 482, 14, 0x68 },
+    { 483, 14, 0x60 },
+    { 484, 14, 0x60 },
+    { 485, 14, 0x60 },
+    { 486, 14, 0x60 },
+    { 487, 14, 0x60 },
+    { 488, 14, 0x60 },
+    { 489, 14, 0x60 },
+    { 490, 14, 0x60 },
+    { 491, 14, 0x60 },
+    { 492, 14, 0x60 },
+    { 493, 14, 0x0 },
+    { 494, 14, 0x0 },
+    { 495, 14, 0x0 },
+    { 496, 14, 0x0 },
+    { 497, 14, 0x0 },
+    { 498, 14, 0x0 },
+    { 499, 14, 0x0 },
+    { 500, 14, 0x0 },
+    { 501, 14, 0x0 },
+    { 502, 14, 0x0 },
+    { 503, 14, 0x0 },
+    { 504, 14, 0x0 },
+    { 505, 14, 0x0 },
+    { 506, 14, 0x0 },
+    { 507, 14, 0x0 },
+    { 508, 14, 0x0 },
+    { 509, 14, 0x0 },
+    { 510, 14, 0x0 },
+    { 511, 14, 0x0 },
+    { 512, 14, 0x0 },
 };
 #endif

@@ -44,10 +44,10 @@ static inline void setTintAlpha(float alpha)
 extern cGameData gGameData;
 
 // The pictures of the track screen.
-extern const char* D_002BDB10[9];
+extern const char* const D_002BDB10[9];
 
 // The riders' pictures and the string ids of the track screen's 70 tips.
-extern const char* D_002BD938[8];
+extern const char* const D_002BD938[8];
 extern int D_002BDB38[70];
 
 INCLUDE_ASM("main/loadmodules", __11cLoadModule);
@@ -514,4 +514,30 @@ int D_002BDB38[70] = {
 // The unit's small variables.
 int gShowTrackTips = 0;
 cLoadModule* volatile gpLoadModule = 0;
+#endif
+
+#ifdef SKIP_ASM
+// The riders' textures.
+const char* const D_002BD938[8] = {
+    "data/textures/hiro.ssh",
+    "data/textures/kaori.ssh",
+    "data/textures/jurgen.ssh",
+    "data/textures/mac.ssh",
+    "data/textures/moby.ssh",
+    "data/textures/zoe.ssh",
+    "data/textures/jp.ssh",
+    "data/textures/elise.ssh",
+};
+// The courses' pictures.
+const char* const D_002BDB10[9] = {
+    "data/textures/snow.ssh",
+    "data/textures/elys.ssh",
+    "data/textures/mega.ssh",
+    "data/textures/mesa.ssh",
+    "data/textures/icej.ssh",
+    "data/textures/merq.ssh",
+    "data/textures/pipe.ssh",
+    "data/textures/untr.ssh",
+    "data/textures/circ.ssh",
+};
 #endif

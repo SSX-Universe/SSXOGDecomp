@@ -6,7 +6,6 @@
 
 // Six pools that hand out 128-byte aligned blocks and are reset whole (descriptive names).
 extern "C" {
-extern char D_002C5480[]; // the allocations' name
 extern int kPoolSizes[6]; // each pool's size
 extern int gPoolUsed[6]; // what is used of it
 extern char* gBlockPools[6]; // the blocks
@@ -30,7 +29,7 @@ INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EAED8__Fv);
 void func_001EAED8()
 {
     for (int i = 0; i < 6; i++) {
-        gBlockPools[i] = new (D_002C5480, 0) char[kPoolSizes[i]];
+        gBlockPools[i] = new ("MdfPool", 0) char[kPoolSizes[i]];
         func_001EAE80(i);
     }
 }

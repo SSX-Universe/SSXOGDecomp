@@ -598,3 +598,7 @@ extern "C" int SNDSTRMI_numcreated(void)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 #endif
+
+#ifdef SKIP_ASM
+SNDSTREAMSTATE sndss = { { 0 } };
+#endif
