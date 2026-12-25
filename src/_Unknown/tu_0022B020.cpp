@@ -375,7 +375,7 @@ extern "C" int SNDPLATFORM_stop(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setpitch);
 #ifdef SKIP_ASM
-// 88.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 96.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_setpitch(int key)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -393,7 +393,7 @@ extern "C" int SNDPLATFORM_setpitch(int key)
         }
     } else {
         unsigned long step = (static_cast<unsigned long>(chan->samplerate) << 16) / platsettings()->outputrate;
-        int pitch = (step * chan->finalpitch) >> 12;
+        unsigned long pitch = (step * chan->finalpitch) >> 12;
 
         for (i = 0; i < plat->numchan; i++) {
             MIX_setpitch(chan->voices[i] - platsettings()->hwvoices, pitch);

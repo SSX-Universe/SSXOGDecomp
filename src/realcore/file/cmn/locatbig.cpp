@@ -179,7 +179,6 @@ extern "C" int BIG_locateoffset(const void* data, const char* name)
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_locatemany);
 #ifdef SKIP_ASM
-// 91.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Stores the address of each member of a comma-separated list; the list is split while it's read.
 extern "C" void BIG_locatemany(const void* data, char* names, void** addresses)
 {
@@ -194,7 +193,8 @@ extern "C" void BIG_locatemany(const void* data, char* names, void** addresses)
         if (names != 0) {
             BIG_locateentryz(data, names, 0, &offset, &gUnusedEntrySize);
         }
-        *addresses++ = offset != 0 ? static_cast<char*>(const_cast<void*>(data)) + offset : 0;
+        *addresses = offset != 0 ? static_cast<char*>(const_cast<void*>(data)) + offset : 0;
+        addresses++;
         if (comma != 0) {
             *comma++ = ',';
             names = comma;
