@@ -600,13 +600,14 @@ void cAnimComboNode::update()
 
 INCLUDE_ASM("object/animobject", signal__14cAnimComboNodeif);
 #ifdef SKIP_ASM
-// 91.88%: checked against the assembly; the behaviour is the same; the order of a few instructions differs.
+// 95.3%: checked against the assembly; the behaviour is the same; the order of a few instructions differs.
 void cAnimComboNode::signal(int signal, float arg)
 {
     if (signal == 3) {
         if (!AnimActive2 && !AnimComplete2) {
             if (FrameCount > 0) {
                 int frame = 0;
+                ASSERT(this);
                 tAnimModel* model = getModel(Instance->UnknownCC);
                 for (int i = 0; i < model->NumMeshes; i++) {
                     if (model->Meshes[i]->Anim) {

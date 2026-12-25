@@ -948,8 +948,6 @@ void cRiderMetrix::addGrab(int id)
 
 INCLUDE_ASM("ai/ridermetrix", addToHistory__12cRiderMetrixPC10tTrickName);
 #ifdef SKIP_ASM
-// 93.2%: checked against the assembly; the behaviour is the same; retail forms the history pointer at the first
-// word of an entry, ours at the second.
 // Counts how often the trick is among the last five, and adds it to them.
 int cRiderMetrix::addToHistory(const tTrickName* trick)
 {
@@ -958,7 +956,8 @@ int cRiderMetrix::addToHistory(const tTrickName* trick)
     int count = 0;
     for (int i = 0; i < 5; i++) {
         const tTrickName& entry = History[i];
-        if (entry.Word0 == word0 && entry.Word1 == word1 && trick->Bytes[2] != 0x35 && trick->Bytes[0] != 0x5C) {
+        unsigned int entryWord1 = entry.Word1;
+        if (entry.Word0 == word0 && entryWord1 == word1 && trick->Bytes[2] != 0x35 && trick->Bytes[0] != 0x5C) {
             count++;
         }
     }

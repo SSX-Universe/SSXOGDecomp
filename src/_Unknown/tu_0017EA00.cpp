@@ -277,12 +277,13 @@ extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", loadPageTextures__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 87.3%: checked against the assembly; the same steps; register use in the loop differs
+// 89.5%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::loadPageTextures()
 {
     if (!UnknownC94) {
         for (int i = 0; i < 10; i++) {
             D_00295E90.SetNewTextureData(static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i)), gTrickPageTextureIds[i]);
+            ASSERT(this);
         }
     }
 }
