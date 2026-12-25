@@ -2680,6 +2680,105 @@ void cRaceResultsOverlay::func_001B7180(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AEEE8__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 53.8%: retail addresses the prompts from the object itself (ours from the results part) and merges the branches
+// differently; registers
+// Sets up a race's final standings: the headings, the prompts for the game's mode and a line per rider.
+void cRaceResultsOverlay::func_001AEEE8()
+{
+    char* all = reinterpret_cast<char*>(&D_0027A598);
+    char* roster = all + 0x1278;
+    const int* order = reinterpret_cast<const int*>(all + 0x1674); // the riders, first to last
+
+    func_001AB478(125.0f);
+    D_0028B248[0] = 110.0f;
+    D_0028B248[4] = 570.0f;
+    D_0028B248[1] = 180.0f;
+    D_0028B248[2] = 360.0f;
+    D_0028B248[3] = 480.0f;
+    func_001B6EA0(0, 0);
+    func_001B6EA0(3, 2);
+    func_001B6EA0(1, 1);
+    func_001B6EA0(2, 1);
+    unsigned short* headings = reinterpret_cast<unsigned short*>(D_0028F270);
+    func_0019A7F8(headings, text(0x11));
+    func_0019A7F8(headings + 0x40, text(0x12));
+    func_0019A7F8(headings + 0x80, text(0x44));
+    func_0019A7F8(headings + 0xC0, text(0x14));
+    cResultsOverlay::Unknown08 = 4;
+    cResultsOverlay::Unknown04 = *reinterpret_cast<int*>(roster);
+    FIELD(float, 0x1CC) = 345.0f;
+    FIELD(float, 0x1D0) = 320.0f;
+
+    int mode = *reinterpret_cast<int*>(roster + 0x278);
+    if (mode == 2 || mode == 8) {
+        addPrompt(2, text(0x72));
+        addPrompt(1, text(0x71));
+        addPrompt(4, text(0x29));
+        addPrompt(3, text(0x73));
+        func_0019A7F8(D_0028F670, text(0xF));
+    } else {
+        int event = func_00154078(&D_0027A598);
+        func_0019A7F8(D_0028F670, D_0028B140[event]);
+        if (FIELD(int, 0x1C4) || event == 3) {
+            addPrompt(0, text(0x70));
+            if (event == 3) {
+                addPrompt(5, text(0x72));
+            }
+            addPrompt(1, text(0x71));
+            addPrompt(4, text(0x29));
+            func_001B6F00(0, 40.0f);
+            func_001B6F00(1, 40.0f);
+            func_001B6F00(2, 40.0f);
+            FIELD(int, 0x27C) = 1;
+            func_001B6F00(3, 20.0f);
+            func_001B6F00(4, 20.0f);
+            func_001B6F00(5, 20.0f);
+        } else {
+            // Whether none of the better half is a player.
+            int beaten = 1;
+            for (int i = 0; i < *reinterpret_cast<int*>(roster) / 2; i++) {
+                if (*reinterpret_cast<signed char*>(roster + order[i] * 0x68 + 0x58) >= 0) {
+                    beaten = 0;
+                    break;
+                }
+            }
+            const unsigned short* better = event == 1 ? text(0x6D) : text(0x6E);
+            const unsigned short* worse = text(0x28);
+            unsigned short* message = &FIELD(unsigned short, 0x1D8);
+            ASSERT(func_0019A7C0(better) < 0x50);
+            ASSERT(func_0019A7C0(worse) < 0x50);
+            if (beaten) {
+                addPrompt(5, text(0x72));
+                func_0019A7F8(message, worse);
+            } else {
+                addPrompt(0, text(0x70));
+                func_0019A7F8(message, better);
+            }
+            addPrompt(1, text(0x71));
+            addPrompt(4, text(0x29));
+            addPrompt(3, text(0x73));
+        }
+    }
+
+    unsigned short* table = reinterpret_cast<unsigned short*>(D_0028B270);
+    for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+        int rider = order[i];
+        char* entry = roster + rider * 0x68;
+        func_0019A8F0(table + i * 0x40, "%d", i + 1);
+        func_0019A830(table + 0x400 + i * 0x40, entry + 8);
+        func_0019A830(table + 0x800 + i * 0x40,
+                      *reinterpret_cast<char**>(D_0027C380 + *reinterpret_cast<int*>(entry + 0x28) * 0x3C + 4));
+        func_001A2650(order[6 + rider], D_0028CA70 + i * 0x40);
+        int player = *reinterpret_cast<signed char*>(entry + 0x58);
+        D_0028B1C0[i] = player == -1 ? -1 : 0;
+        if (FIELD(int, 0x27C) && player >= 0) {
+            FIELD(int, 0x1D4) = func_00159388(i);
+            func_001B0AA8();
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
