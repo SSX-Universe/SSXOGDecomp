@@ -127,7 +127,7 @@ extern char D_002C53A0[];
 extern "C" {
 tUnknownPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
 void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
-void beginTimelineView();
+extern "C" void beginTimelineView(cReplayControlOverlay* overlay);
 }
 int getReplayCameraMode();
 void moveReplayCamera(int a, float b);
@@ -790,7 +790,7 @@ void cReplayControlOverlay::renderBack()
 
 INCLUDE_ASM("ui/replayoverlay", drawStateText__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 92.8%: checked against the assembly; registers, and the settings' rider name is addressed in one step; agrees with retail when run (200 trials, 93% covered).
+// 97.8%: checked against the assembly; registers, and the settings' rider name is addressed in one step; agrees with retail when run (200 trials, 93% covered).
 // The panel's texts: the title, the camera's and the rider's names, the message and the prompts.
 void cReplayControlOverlay::drawStateText()
 {
@@ -889,8 +889,8 @@ void cReplayControlOverlay::drawStateText()
         float width = font->textExtent(appText(0xE0), 0, 1.0f);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         float x = 320.0f - width * 0.5f;
-        float y = PanelTop - 60.0f;
         font = D_002852F8.getGame()->MenuFont;
+        float y = PanelTop - 60.0f;
         font->textShadowed(x, y, appText(0xE0));
     }
 }
@@ -898,7 +898,7 @@ void cReplayControlOverlay::drawStateText()
 
 INCLUDE_ASM("ui/replayoverlay", drawTimelineMarks__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; registers and order around the colours' first stores and the marked part
+// 98.6%: checked against the assembly; registers and order around the colours' first stores and the marked part
 // The panel's close view of the recording: the kept slots, the marked part, the camera cuts, the frames and where the
 // replay is.
 void cReplayControlOverlay::drawTimelineMarks()
@@ -906,9 +906,9 @@ void cReplayControlOverlay::drawTimelineMarks()
     if (!Moving && !Target) {
         return;
     }
-    beginTimelineView();
-    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
+    beginTimelineView(this);
     int now = D_002852F8.getGame()->Replay->PlaybackTick;
+    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB red(0.7f, 1.0f, 0.0f, 0.0f);
     tARGB yellow(0.7f, 1.0f, 1.0f, 0.0f);
     tARGB green(0.5f, 0.0f, 1.0f, 0.0f);
@@ -968,9 +968,12 @@ void cReplayControlOverlay::drawTimelineMarks()
     }
     if (FullControls && Marking) {
         gShapeRenderer.setColour(marked);
+        int from = MarkStartTick;
         int to = first + ViewTicks;
-        int from = first < MarkStartTick ? MarkStartTick : first;
         int tick = D_002852F8.getGame()->Replay->PlaybackTick;
+        if (first > from) {
+            from = first;
+        }
         if (tick < to) {
             to = tick;
         }
@@ -1039,14 +1042,14 @@ void cReplayControlOverlay::showMessage(int value)
 
 INCLUDE_ASM("ui/replayoverlay", drawTimeline__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 94.1%: checked against the assembly; registers and the order of the first stores
+// 99.3%: checked against the assembly; the delay slot of the first drawLine
 // The panel's view of the whole recording: the camera cuts, the kept slots, the marked part and where the replay is.
 void cReplayControlOverlay::drawTimeline()
 {
     if (!Moving && !Target) {
         return;
     }
-    beginTimelineView();
+    beginTimelineView(this);
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB yellow(0.7f, 1.0f, 1.0f, 0.0f);
     tARGB red(0.8f, 1.0f, 0.0f, 0.0f);
@@ -1087,8 +1090,9 @@ void cReplayControlOverlay::drawTimeline()
     for (int i = 0; i < SaveInfo.SlotCount; i++) {
         float start = static_cast<unsigned int>(reinterpret_cast<tUnknownSlot*>(SaveInfo.Slots[i])->Frame->Tick);
         float length = static_cast<unsigned int>(reinterpret_cast<tUnknownSlot*>(SaveInfo.Slots[i])->Length);
+        float end = start + length;
         float offset = start / total * 409.6f;
-        if (SaveInfo.Length < start + length) {
+        if (SaveInfo.Length < end) {
             length = SaveInfo.Length - start;
         }
         drawBar(1, left + offset, y, length / total * 409.6f, 9.0f);
@@ -1098,8 +1102,8 @@ void cReplayControlOverlay::drawTimeline()
     }
     if (FullControls && Marking) {
         gShapeRenderer.setColour(marked);
-        drawBar(1, left + MarkStartTick / total * 409.6f, y,
-                      static_cast<int>(D_002852F8.getGame()->Replay->PlaybackTick - MarkStartTick) / total * 409.6f, 9.0f);
+        float width = static_cast<int>(D_002852F8.getGame()->Replay->PlaybackTick - MarkStartTick) / total * 409.6f;
+        drawBar(1, left + MarkStartTick / total * 409.6f, y, width, 9.0f);
     }
     gShapeRenderer.setColour(white);
     drawBar(2, left, y, 409.6f, 9.0f);
@@ -1117,7 +1121,7 @@ INCLUDE_ASM("ui/replayoverlay", beginTimelineView);
 #ifdef SKIP_ASM
 // Descriptive name: a flat 512 by 448 view pushed over the current one, its matrix the identity (checked against the
 // assembly).
-extern "C" void beginTimelineView()
+extern "C" void beginTimelineView(cReplayControlOverlay* overlay)
 {
     ASSERT(D_00295E90.mViewportStackIdx < 3);
     cUnknown295E90::tView* view = &D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
@@ -1409,7 +1413,7 @@ static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
     return *reinterpret_cast<cBxCamera**>(reinterpret_cast<char*>(game) + index * 0x80 + 0xA0);
 }
-// 92.4%: checked against the assembly; registers, and how the case tails are shared; agrees with retail when run (200 trials, 100% covered).
+// 97.0%: checked against the assembly; registers, and how the case tails are shared; agrees with retail when run (200 trials, 100% covered).
 // Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
 // the assembly).
 void cReplayOverlay::setState(int state)
@@ -1421,7 +1425,10 @@ void cReplayOverlay::setState(int state)
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         gpBXAudio->ResumeAudio();
         state = 1;
-        break;
+    done:
+        startFade();
+        State = state;
+        return;
     case 1:
         cMCOverlayManager::Unknown04 = 1;
         SetUnknown04(false, false);
@@ -1450,15 +1457,15 @@ void cReplayOverlay::setState(int state)
         SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 1;
         ManagerStart();
-        break;
+        goto done;
     case 2:
         SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
-        SelectedLine = 1;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 1;
+        SelectedLine = 1;
     pause:
         gpBXAudio->PauseAudio();
-        break;
+        goto done;
     case 5:
         SetUnknown04(false, true);
         if (!D_002852F8.getGame()->Replay->Loaded) {
@@ -1476,7 +1483,7 @@ void cReplayOverlay::setState(int state)
         } else {
             reinterpret_cast<int*>(D_002852F8.getGame())[0x44 / 4] = 1;
         }
-        break;
+        goto done;
     case 4:
         setMessage(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
                       LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB4),
@@ -1488,8 +1495,6 @@ void cReplayOverlay::setState(int state)
         State = state;
         return;
     }
-    startFade();
-    State = state;
 }
 #endif
 

@@ -468,7 +468,7 @@ void cReplay::restoreDeadBucket(cBxReplayFrame* data)
 
 INCLUDE_ASM("replay/replay", stepFrame__7cReplayi);
 #ifdef SKIP_ASM
-// 94.0%: checked against the assembly; register use
+// 99.3%: checked against the assembly; two register choices around replayViewRider
 // Plays the replay on by one frame; when asked, first restores the frame the playback starts from.
 void cReplay::stepFrame(int restart)
 {
@@ -493,10 +493,10 @@ void cReplay::stepFrame(int restart)
             int player = AutoPlaylist.getCurrent()->Unknown10;
             ASSERT(static_cast<unsigned int>(player) < 4);
             cBoarder* rider = replayViewRider(D_002852F8.getGame(), player);
-            float camera[4];
+            float x, y, z, roll;
             int mode;
-            getReplayCamera(&camera[0], &camera[1], &camera[2], &camera[3], &mode);
-            setReplayCamera(camera[0], camera[1], camera[2], camera[3], replayRiderIndex(rider), 0);
+            getReplayCamera(&x, &y, &z, &roll, &mode);
+            setReplayCamera(x, y, z, roll, replayRiderIndex(rider), 0);
             setReplayCameraMode(7);
         } else {
             CameraTracks[Player].seek(PlaybackTick);
@@ -511,8 +511,8 @@ void cReplay::stepFrame(int restart)
     if (PlaybackTick >= EndRecordTick) {
         if (AutoReplay) {
             Playlist = 0;
-            rewind();
             PlaybackTick = 0;
+            rewind();
             stepFrame(1);
         } else {
             PlaybackTick = EndRecordTick;
@@ -529,14 +529,14 @@ void cReplay::stepFrame(int restart)
                     Player = 0;
                 }
                 Playlist = 0;
-                rewind();
                 PlaybackTick = 0;
+                rewind();
                 stepFrame(1);
                 cBoarder* rider = replayViewRider(D_002852F8.getGame(), Player);
-                float camera[4];
+                float x, y, z, roll;
                 int mode;
-                getReplayCamera(&camera[0], &camera[1], &camera[2], &camera[3], &mode);
-                setReplayCamera(camera[0], camera[1], camera[2], camera[3], replayRiderIndex(rider), 0);
+                getReplayCamera(&x, &y, &z, &roll, &mode);
+                setReplayCamera(x, y, z, roll, replayRiderIndex(rider), 0);
             } else {
                 State = kPlaybackInput;
             }
@@ -3185,7 +3185,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
 
 INCLUDE_ASM("replay/replay", load__7cReplayPPc);
 #ifdef SKIP_ASM
-// 94.8%: checked against the assembly; register use
+// 98.7%: checked against the assembly; two stack slots and a few registers differ
 // Loads a saved replay, moving *data past it, and gets ready to play it back. Fails if it was saved with a
 // different number of riders.
 bool cReplay::load(char** data)
@@ -3197,8 +3197,8 @@ bool cReplay::load(char** data)
     ASSERT(header->Version == 0x12300003);
     SaveFrameTicks = header->SaveFrameTicks;
     Loaded = 1;
-    RecordTick = header->RecordTick;
     ReplayError = header->ReplayError != 0;
+    RecordTick = header->RecordTick;
     EndRecordTick = header->EndRecordTick;
     for (int i = 0; i < 4; i++) {
         NumHighlights[i] = 0;
@@ -3249,8 +3249,8 @@ bool cReplay::load(char** data)
         }
     }
     Cmd = 1;
-    State = 8;
     Playlist = 0;
+    State = 8;
     for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
          rider++) {
         char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->getRider(rider));

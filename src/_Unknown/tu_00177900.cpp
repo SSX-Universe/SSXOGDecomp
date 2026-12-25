@@ -635,7 +635,7 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_00177900", inputList__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
-// 90.72%: checked against the assembly; the behaviour is the same; registers, and retail loads the count in a delay
+// 95.8%: checked against the assembly; the behaviour is the same; registers, and retail loads the count in a delay
 // slot
 int cFE3DTrackSelectScreen::inputList(int buttons)
 {
@@ -653,6 +653,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
             }
         }
         D_0027B810.Mode = UnknownB70[UnknownB68];
+        ASSERT(this);
         updateCourseMarks();
         changed = 1;
     }

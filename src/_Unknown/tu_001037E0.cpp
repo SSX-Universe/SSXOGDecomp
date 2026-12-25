@@ -114,7 +114,8 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
             break;
         default: {
             cBoarder* rider = ai.Boarders[i];
-            if (rider->FinishTime >= 0) {
+            bool finished = rider->FinishTime >= 0;
+            if (finished) {
                 keys[i] = 0x7FFFFFFF - rider->FinishTime;
             } else {
                 keys[i] = -EA::Math::floatToInt(rider->getDistanceLeft() + static_cast<float>(rider->RaceRanking * 20));

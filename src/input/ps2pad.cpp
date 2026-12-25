@@ -76,7 +76,7 @@ int cPS2Device::GetInputBufferSize()
 
 INCLUDE_ASM("input/ps2pad", PadReadImpl__10cPS2DevicePv);
 #ifdef SKIP_ASM
-// 93.5%: retail loads the read bytes and stores them in another order (and the jump table is not paired).
+// 95.7%: retail loads the read bytes and stores them in another order (and the jump table is not paired).
 // Steps the pad's set-up once and, when it is ready, reads the pad (if a buffer is given) and runs the motors.
 void cPS2Device::PadReadImpl(void* buffer)
 {
@@ -217,6 +217,7 @@ void cPS2Device::PadReadImpl(void* buffer)
             input->RightY = data[5];
             input->LeftX = data[6];
             input->LeftY = data[7];
+            ASSERT(this);
             input->HasSticks = IsDualShock2;
             if (HasPressure) {
                 input->Pressures[0] = data[10];

@@ -79,10 +79,10 @@ void func_0024A740(void* player, int a, int (*callback)(void*), int b);
 int STREAM_gettable(void* movie);
 int STREAM_state(void* movie);
 int func_0024A678(void* player);
-void func_0024A560(void* player, int picture, int a);
+int func_0024A560(void* player, int picture, int a);
 void STREAM_destroy(void* movie);
 void func_0024A520(void* player);
-void func_0024A528(void* stream, const void* data, int size);
+int func_0024A528(void* stream, const void* data, int size);
 }
 struct tFE3DSlot { // descriptive name
     int Id;
@@ -188,7 +188,6 @@ void uploadMovieFrame(const int* size, int address)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", feedMovieData);
 #ifdef SKIP_ASM
-// 99.8%: the last count is read into v1; ours into v0.
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
 // bytes, or MPEG's sequence end code when there is none left.
 extern "C" int feedMovieData(void* stream)
@@ -230,7 +229,6 @@ extern "C" int feedMovieData(void* stream)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", playMovie__FPCc);
 #ifdef SKIP_ASM
-// 99.9%: the count after the decode is read into v1; ours into v0.
 // Plays a movie with its sound until it ends or a button is pressed.
 int playMovie(const char* name)
 {
@@ -265,8 +263,8 @@ int playMovie(const char* name)
     }
     gMovieStopped = 0;
     while (!func_0024A678(player) && !gMovieStopped) {
-        unsigned int start;
-        unsigned int end;
+        unsigned short start; // 16 bits: with int the second count goes to another register
+        unsigned short end;
         EE_READ_COUNT(start); // timing left from the debug build, here and below; the counts are never used
         func_0024A560(player, picture, 0x4B0);
         EE_READ_COUNT(end);
