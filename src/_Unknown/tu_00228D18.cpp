@@ -379,14 +379,13 @@ extern "C" int SNDI_getb(const void* src, int size)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_parsetimbre);
 #ifdef SKIP_ASM
-// 98.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Unpacks the next timbre's tags into patch; returns whether another one follows.
 extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
 {
     int val[38];     // the values of the common tags
     void* ptr[38];   // and where their data is
-    int platval[34]; // the same for the platform tags, from 0x80
-    void* platptr[34];
+    int platval[164]; // the same for the platform tags, from 0x80; 164 entries is what gives the frame
+    void* platptr[40];
     SNDTAGINFO info;
     int i;
 
@@ -442,11 +441,11 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
     platval[12] = 8;
     platval[33] = 1;
     platval[8] = 0;
-    platval[28] = 0;
     platval[9] = 0;
-    platval[29] = 0;
     platval[20] = 0;
     platval[21] = 0;
+    platval[28] = 0;
+    platval[29] = 0;
     platval[30] = 0;
     platval[31] = 0;
 
@@ -476,6 +475,7 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
     }
 
     patch->velmin = val[1];
+    patch->velmax = val[2];
     patch->keymin = val[3];
     patch->keymax = val[4];
     patch->priority = val[6];
@@ -489,7 +489,7 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
     patch->randvol = val[15];
     patch->detune = val[16];
     patch->randdetune = val[17];
-    patch->velmax = val[2];
+
     patch->pvoltable = static_cast<signed char*>(ptr[18]) + val[18];
     patch->fxlevel0 = val[19];
     patch->pbendtable = static_cast<signed char*>(ptr[23]) + val[23];
