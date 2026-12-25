@@ -56,34 +56,36 @@ inline int finishop(int op)
     FILEOPERATION_def* fop = &D_002A3358.oplist[((OP_def*)&op)->sep.index];
     int result = 0;
 
-    if (fop->status != 0) {
-        if (fop->status > 0) {
-            if (fop->status == 1) {
-                switch (fop->op.sep.type) {
-                case FOPTYPE_open:
-                case FOPTYPE_addbig:
-                    result = reinterpret_cast<int>(fop->handle);
-                    break;
-                case FOPTYPE_close:
-                case FOPTYPE_null:
-                case FOPTYPE_delbig:
-                    result = fop->status;
-                    break;
-                case FOPTYPE_read:
-                case FOPTYPE_write:
-                    result = fop->amount;
-                    break;
-                case FOPTYPE_size:
-                case FOPTYPE_exist:
-                    result = fop->value;
-                    break;
-                }
-            }
-        } else if (fop->status >= -2) {
-            if (fop->op.sep.type == FOPTYPE_open || fop->op.sep.type == FOPTYPE_addbig) {
-                func_00238BC8(fop->handle);
-            }
+    switch (fop->status) {
+    case 0:
+        break;
+    case 1:
+        switch (fop->op.sep.type) {
+        case FOPTYPE_open:
+        case FOPTYPE_addbig:
+            result = reinterpret_cast<int>(fop->handle);
+            break;
+        case FOPTYPE_close:
+        case FOPTYPE_null:
+        case FOPTYPE_delbig:
+            result = fop->status;
+            break;
+        case FOPTYPE_size:
+        case FOPTYPE_exist:
+            result = fop->value;
+            break;
+        case FOPTYPE_read:
+        case FOPTYPE_write:
+            result = fop->amount;
+            break;
         }
+        break;
+    case -1:
+    case -2:
+        if (fop->op.sep.type == FOPTYPE_open || fop->op.sep.type == FOPTYPE_addbig) {
+            func_00238BC8(fop->handle);
+        }
+        break;
     }
     func_00238B78(fop);
     return result;
@@ -98,6 +100,69 @@ inline void setcallback(int op, void (*callback)(int, int, void*))
     if (fop->status != 0) {
         callback(op, fop->status, fop->userdata);
     }
+}
+
+// FILESYS_open, FILESYS_close and FILESYS_read, which retail also inlines into the big file calls.
+inline int openfile(const char* name, int mode, int priority, void* userdata)
+{
+    FILEOPERATION_def* fop = func_00238A38();
+
+    fop->op.sep.type = FOPTYPE_open;
+    fop->userdata = userdata;
+    fop->value = mode;
+    fop->priority = priority;
+    fop->handle = func_002396D0();
+    if (fop->handle == 0) {
+        fop->error = 2;
+        func_002396C8(fop);
+    }
+    func_0025C0C8(fop->handle->name, name, 0x40);
+    iFILESYS_ExecCommand(fop);
+    return fop->op.id;
+}
+
+inline int closefile(int handle, int priority, void* userdata)
+{
+    FILEOPERATION_def* fop = reserveop();
+    FILEBIG_def* big = D_002A3358.bigfilelist;
+    fop->op.sep.type = FOPTYPE_close;
+    fop->priority = priority;
+    fop->userdata = userdata;
+    fop->handle = reinterpret_cast<HANDLE_def*>(handle);
+    while (big != 0) {
+        if (big->handle == reinterpret_cast<HANDLE_def*>(handle)) {
+            fop->error = 3;
+            iFILE_perror(fop);
+            break;
+        }
+        big = big->next;
+    }
+    iFILESYS_ExecCommand(fop);
+    return fop->op.id;
+}
+
+inline int readfile(int handle, int offset, void* data, int size, int priority, void* userdata)
+{
+    FILEOPERATION_def* fop = func_00238A38();
+    HANDLE_def* file = reinterpret_cast<HANDLE_def*>(handle);
+
+    fop->op.sep.type = FOPTYPE_read;
+    fop->userdata = userdata;
+    fop->priority = priority;
+    if (file == 0) {
+        fop->error = 6;
+        func_002396C8(fop);
+    }
+    int length = file->length;
+    fop->data = data;
+    fop->value = offset;
+    fop->handle = file;
+    if (length < offset + size) {
+        size = length - offset;
+    }
+    fop->amount = size;
+    iFILESYS_ExecCommand(fop);
+    return fop->op.id;
 }
 #endif
 
@@ -122,7 +187,7 @@ extern "C" int func_00237A40(void)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_priorityop);
 #ifdef SKIP_ASM
-// 86.5%: the offsets still differ (scripts/behaviour_diff.py)
+// 86.5%: checked against the assembly; the same logic. Registers and instruction order differ
 // Changes a queued operation's priority and moves it to its new place in the queue.
 extern "C" void FILESYS_priorityop(int op, int priority)
 {
@@ -166,7 +231,7 @@ extern "C" void FILESYS_priorityop(int op, int priority)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00237C50);
 #ifdef SKIP_ASM
-// 80.4%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 94.6%: checked against the assembly; the same logic. Registers and instruction order differ
 // The added big file's header has been read: reads the rest of a header larger than the block, else links the big
 // file in and finishes the addbig operation.
 extern "C" void func_00237C50(int op, int result, void* userdata)
@@ -185,23 +250,9 @@ extern "C" void func_00237C50(int op, int result, void* userdata)
     if (func_0023B460(big->header) < size) {
         REAL__MEM_free(big->header);
         void* header = REAL__MEM_alloc("bigfile buf", size, D_002C5AC0);
-        HANDLE_def* handle = big->handle;
         big->header = header;
-        FILEOPERATION_def* read = func_00238A38();
-        read->op.sep.type = FOPTYPE_read;
-        read->userdata = big;
-        read->priority = priority;
-        if (handle == 0) {
-            read->error = 6;
-            func_002396C8(read);
-        }
-        int length = handle->length;
-        read->data = header;
-        read->handle = handle;
-        read->value = 0;
-        read->amount = length < size ? length : size;
-        iFILESYS_ExecCommand(read);
-        setcallback(read->op.id, func_00237C50);
+        int read = readfile(reinterpret_cast<int>(big->handle), 0, header, size, priority, big);
+        setcallback(read, func_00237C50);
     } else {
         big->next = D_002A3358.bigfilelist;
         D_002A3358.bigfilelist = big;
@@ -212,7 +263,7 @@ extern "C" void func_00237C50(int op, int result, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00237EB8);
 #ifdef SKIP_ASM
-// 75.5%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 91.9%: checked against the assembly; the same logic. Retail keeps one more register across the inlined read
 // The big file of an addbig has been opened: reads its header.
 extern "C" void func_00237EB8(int op, int result, void* userdata)
 {
@@ -226,28 +277,13 @@ extern "C" void func_00237EB8(int op, int result, void* userdata)
         iFILESYS_ExecCommand(big->fop);
         return;
     }
-    void* header = big->header;
-    FILEOPERATION_def* read = func_00238A38();
-    read->op.sep.type = FOPTYPE_read;
-    read->userdata = big;
-    read->priority = priority;
-    if (handle == 0) {
-        read->error = 6;
-        func_002396C8(read);
-    }
-    int length = handle->length;
-    read->data = header;
-    read->handle = handle;
-    read->value = 0;
-    read->amount = length > 0x7FF ? 0x800 : length;
-    iFILESYS_ExecCommand(read);
-    setcallback(read->op.id, func_00237C50);
+    int read = readfile(reinterpret_cast<int>(handle), 0, big->header, 0x800, priority, big);
+    setcallback(read, func_00237C50);
 }
 #endif
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_addbig);
 #ifdef SKIP_ASM
-// 96.7%: same calls, offsets and constants; registers, instruction order or layout differ
 // Queues the addition of a big file: opens it and reads its header. One already added just finishes.
 extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* userdata)
 {
@@ -267,26 +303,15 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
     big = static_cast<FILEBIG_def*>(REAL__MEM_alloc(name, sizeof(FILEBIG_def), flags));
     big->fop = fop;
     big->header = REAL__MEM_alloc("bigfile buf", 0x800, D_002C5AC0);
-    FILEOPERATION_def* open = func_00238A38();
-    open->op.sep.type = FOPTYPE_open;
-    open->userdata = big;
-    open->value = 1;
-    open->priority = priority;
-    open->handle = func_002396D0();
-    if (open->handle == 0) {
-        open->error = 2;
-        func_002396C8(open);
-    }
-    func_0025C0C8(open->handle->name, name, 0x40);
-    iFILESYS_ExecCommand(open);
-    setcallback(open->op.id, func_00237EB8);
+    int open = openfile(name, 1, priority, big);
+    setcallback(open, func_00237EB8);
     return fop->op.id;
 }
 #endif
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_delbig);
 #ifdef SKIP_ASM
-// 91.1%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 93.8%: checked against the assembly; the same logic. Registers and instruction order differ
 // Queues the removal of an added big file and the close of its own file. Fails with error 1 while one of its
 // members is open.
 extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
@@ -326,20 +351,8 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
     }
     REAL__MEM_free(big->header);
     REAL__MEM_free(big);
-    FILEOPERATION_def* close = func_00238A38();
-    close->op.sep.type = FOPTYPE_close;
-    close->priority = priority;
-    close->userdata = fop;
-    close->handle = file;
-    for (FILEBIG_def* other = D_002A3358.bigfilelist; other != 0; other = other->next) {
-        if (other->handle == file) {
-            close->error = 3;
-            func_002396C8(close);
-            break;
-        }
-    }
-    iFILESYS_ExecCommand(close);
-    setcallback(close->op.id, func_002397B8);
+    int close = closefile(handle, priority, fop);
+    setcallback(close, func_002397B8);
     return fop->op.id;
 }
 #endif
@@ -355,30 +368,28 @@ extern "C" void FILESYS_setminpriority(int priority)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_setcurrentpath);
 #ifdef SKIP_ASM
-// 75.2%: the calls and constants and offsets still differ (scripts/behaviour_diff.py)
 // Sets the current directory. A leading disc or host prefix also selects that device, and nothing changes when
 // that device can't be used. A '/' is added at the end when there is none.
 void FILESYS_setcurrentpath(const char* path)
 {
-    int length = func_0025BCF8__FPCc(D_002C59C8);
-
     if (func_0025BF10(path, D_002C59BC, 3) == 0) {
         if ((D_002C5A58 & 3) == 2) {
             return;
         }
         D_002C5A54 = 1;
         path += 3;
-    } else if (func_0025BF10(path, D_002C59C8, length) == 0) {
+    } else if (func_0025BF10(path, D_002C59C8, 6) == 0) {
         if (!(D_002C5A58 & 2)) {
             return;
         }
         D_002C5A54 = 2;
-        path += length;
+        path += 6;
     }
     libc__strcpy_newlib_(D_002A3388, path);
-    if (D_002A3388[0x3F] == 0) {
+    unsigned char* current = reinterpret_cast<unsigned char*>(D_002A3388);
+    if (current[0x3F] == 0) {
         int end = func_0025BCF8__FPCc(D_002A3388);
-        if (end > 0 && D_002A3388[end - 1] != '/') {
+        if (end > 0 && current[end - 1] != '/') {
             libc__strcat(D_002A3388, "/");
         }
     }
@@ -395,7 +406,7 @@ extern "C" void FILESYS_getcurrentpath(char* dest)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILESYS_ExecCommand);
 #ifdef SKIP_ASM
-// 99.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 99.5%: checked against the assembly; the same logic. Registers and instruction order differ
 // Queues command (if not null) by priority, then, unless an operation is running or the system is paused (waitlevel),
 // starts the first queued operation whose priority is within minpriority. Opens and existence checks look the file
 // up on the device and in the added big files as FILESYS_bypassqueuefileinfo does; reads and writes go to the
@@ -450,7 +461,7 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
         FILEBIG_def* big;
         memberName[0] = 0;
         if (func_0025B910(command->handle->name, '|') != 0) {
-            if (command->handle->name[0] == '|') {
+            if (static_cast<unsigned char>(command->handle->name[0]) == '|') {
                 type = 2;
             } else {
                 int length = func_0025B910(command->handle->name, '|') - command->handle->name;
@@ -542,7 +553,7 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00238A38);
 #ifdef SKIP_ASM
-// 81.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 90.2%: checked against the assembly; the same logic. Registers and instruction order differ
 // Reserves a free operation slot and gives it a new count. Hangs when there is none.
 extern "C" FILEOPERATION_def* func_00238A38(void)
 {
@@ -550,11 +561,10 @@ extern "C" FILEOPERATION_def* func_00238A38(void)
 
     func_0023EE58(D_002A3358.mutex);
     for (i = 0; i < D_002A3358.maxfileops; i++) {
-        FILEOPERATION_def* fop = &D_002A3358.oplist[i];
-        if (fop->op.sep.type == FOPTYPE_unused) {
-            fop->op.sep.type = FOPTYPE_used;
-            fop->op.sep.index = i;
-            fop->op.sep.count = D_002C59FC++;
+        if (D_002A3358.oplist[i].op.sep.type == FOPTYPE_unused) {
+            D_002A3358.oplist[i].op.sep.type = FOPTYPE_used;
+            D_002A3358.oplist[i].op.sep.index = i;
+            D_002A3358.oplist[i].op.sep.count = D_002C59FC++;
             if (D_002C59FC > 0xFFFFF) {
                 D_002C59FC = 0;
             }
@@ -592,59 +602,64 @@ extern "C" void func_00238BC8(HANDLE_def* handle)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_init);
 #ifdef SKIP_ASM
-// 15.7%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_init(int handles, int names, int ops)
 {
-    if (D_002A3358.maxfileops != 0) {
-        return 0;
+    if (D_002A3358.maxfileops == 0) {
+        void* buffer = REAL__MEM_alloc("File Sys", func_00238DB8(handles, names, ops), 0x10);
+        return FILESYS_initadr(handles, names, ops, buffer);
     }
-    void* buffer = REAL__MEM_alloc("File Sys", func_00238DB8(handles, names, ops), 0x10);
-    return FILESYS_initadr(handles, names, ops, buffer);
+    return 0;
 }
 #endif
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_initadr);
 #ifdef SKIP_ASM
-// 17.7%: the constants still differ (scripts/behaviour_diff.py)
+// 92.6%: checked against the assembly; the same logic. Registers and instruction order differ
 extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
 {
     int maxopen = handles != 0 ? handles : 8;
     int maxnames = names != 0 ? names : 1000;
     int maxops = ops != 0 ? ops : 0x20;
 
-    if (D_002A3358.maxfileops != 0) {
-        return 0;
+    if (D_002A3358.maxfileops == 0) {
+        D_002A3358.maxfileops = maxops;
+        D_002A3358.minpriority = 0xFF;
+        D_002A3358.maxopen = maxopen;
+        D_002A3358.mutex = func_0023EE10();
+        D_002A3358.oplist = static_cast<FILEOPERATION_def*>(buffer);
+        MEM_fill(D_002A3358.oplist, 0, func_00238DB8(maxopen, maxnames, maxops));
+        D_002A3358.handlelist = reinterpret_cast<HANDLE_def*>(&D_002A3358.oplist[D_002A3358.maxfileops]);
+        int disc = 0;
+        if (D_002C5A50 == 0) {
+            int files = reinterpret_cast<int>(&D_002A3358.handlelist[D_002A3358.maxopen]);
+            disc = func_0018B8A8__FiiP9tDiscFilePFi_v(D_002A3358.maxopen, maxnames,
+                                                      reinterpret_cast<void*>((files + 0x3F) & -0x40),
+                                                      iFILESYS_CommandCompleteCallback);
+        }
+        FILEDEV_init(maxopen, disc);
+        return 1;
     }
-    D_002A3358.maxfileops = maxops;
-    D_002A3358.minpriority = 0xFF;
-    D_002A3358.maxopen = maxopen;
-    D_002A3358.mutex = func_0023EE10();
-    D_002A3358.oplist = static_cast<FILEOPERATION_def*>(buffer);
-    MEM_fill(D_002A3358.oplist, 0, func_00238DB8(maxopen, maxnames, maxops));
-    D_002A3358.handlelist = reinterpret_cast<HANDLE_def*>(&D_002A3358.oplist[D_002A3358.maxfileops]);
-    int disc = 0;
-    if (D_002C5A50 == 0) {
-        unsigned int files = reinterpret_cast<unsigned int>(&D_002A3358.handlelist[D_002A3358.maxopen]);
-        disc = func_0018B8A8__FiiP9tDiscFilePFi_v(D_002A3358.maxopen, maxnames,
-                                                  reinterpret_cast<void*>((files + 0x3F) & ~0x3F),
-                                                  iFILESYS_CommandCompleteCallback);
-    }
-    FILEDEV_init(maxopen, disc);
-    return 1;
+    return 0;
 }
 #endif
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_00238DB8);
 #ifdef SKIP_ASM
-// 54.9%: same calls, offsets and constants; registers, instruction order or layout differ
+// 54.9%: checked against the assembly; the same logic. The defaults are chosen in another order
 // The bytes the file system needs for its tables.
 extern "C" int func_00238DB8(int handles, int names, int ops)
 {
-    int maxnames = names != 0 ? names : 1000;
-    int maxopen = handles != 0 ? handles : 8;
-    int maxops = ops != 0 ? ops : 0x20;
-
-    return maxops * sizeof(FILEOPERATION_def) + 0x40 + (maxopen + maxnames) * sizeof(HANDLE_def);
+    if (names == 0) {
+        names = 1000;
+    }
+    if (handles == 0) {
+        handles = 8;
+    }
+    if (ops == 0) {
+        ops = 0x20;
+    }
+    return ops * static_cast<int>(sizeof(FILEOPERATION_def)) + 0x40 +
+           (handles + names) * static_cast<int>(sizeof(HANDLE_def));
 }
 #endif
 
@@ -731,7 +746,6 @@ int FILESYS_waitop(int op)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_completeop);
 #ifdef SKIP_ASM
-// 3.1%: the constants and offsets still differ (scripts/behaviour_diff.py)
 extern "C" int FILESYS_completeop(int op)
 {
     return finishop(op);
@@ -763,20 +777,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_open);
 #ifdef SKIP_ASM
 extern "C" int FILESYS_open(const char* name, int mode, int priority, void* userdata)
 {
-    FILEOPERATION_def* fop = func_00238A38();
-
-    fop->op.sep.type = FOPTYPE_open;
-    fop->userdata = userdata;
-    fop->value = mode;
-    fop->priority = priority;
-    fop->handle = func_002396D0();
-    if (fop->handle == 0) {
-        fop->error = 2;
-        func_002396C8(fop);
-    }
-    func_0025C0C8(fop->handle->name, name, 0x40);
-    iFILESYS_ExecCommand(fop);
-    return fop->op.id;
+    return openfile(name, mode, priority, userdata);
 }
 #endif
 
@@ -785,47 +786,16 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_close);
 // Queues a close. Closing an added big file's own handle fails with error 3 (FILESYS_delbig closes it).
 int FILESYS_close(int handle, int priority, void* userdata)
 {
-    FILEOPERATION_def* fop = reserveop();
-    FILEBIG_def* big = D_002A3358.bigfilelist;
-    fop->op.sep.type = FOPTYPE_close;
-    fop->priority = priority;
-    fop->userdata = userdata;
-    fop->handle = reinterpret_cast<HANDLE_def*>(handle);
-    while (big != 0) {
-        if (big->handle == reinterpret_cast<HANDLE_def*>(handle)) {
-            fop->error = 3;
-            iFILE_perror(fop);
-            break;
-        }
-        big = big->next;
-    }
-    iFILESYS_ExecCommand(fop);
-    return fop->op.id;
+    return closefile(handle, priority, userdata);
 }
 #endif
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_read);
 #ifdef SKIP_ASM
-// 88.8%: same calls, offsets and constants; registers, instruction order or layout differ
+// 88.8%: checked against the assembly; the same logic. Registers and instruction order differ
 extern "C" int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata)
 {
-    FILEOPERATION_def* fop = func_00238A38();
-    HANDLE_def* file = reinterpret_cast<HANDLE_def*>(handle);
-
-    fop->op.sep.type = FOPTYPE_read;
-    fop->userdata = userdata;
-    fop->priority = priority;
-    if (file == 0) {
-        fop->error = 6;
-        func_002396C8(fop);
-    }
-    int length = file->length;
-    fop->data = data;
-    fop->value = offset;
-    fop->handle = file;
-    fop->amount = length < offset + size ? length - offset : size;
-    iFILESYS_ExecCommand(fop);
-    return fop->op.id;
+    return readfile(handle, offset, data, size, priority, userdata);
 }
 #endif
 
@@ -903,7 +873,7 @@ extern "C" int FILESYS_atomic(int (*atom)(int priority, void* data), int unused,
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILESYS_CommandCompleteCallback);
 #ifdef SKIP_ASM
-// 89.8%: same calls, offsets and constants; registers, instruction order or layout differ
+// 89.8%: checked against the assembly; the same logic. Registers and instruction order differ
 // Finishes the running operation: sets its status (1, -2 on failure, -1 if cancelled), calls its callback and,
 // when no completion is still being handled, starts the next operation.
 void iFILESYS_CommandCompleteCallback(int success)
@@ -963,7 +933,6 @@ extern "C" HANDLE_def* func_002396D0(void)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", func_002397B8);
 #ifdef SKIP_ASM
-// 15.1%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // The big file's own file has been closed: finishes the delbig operation.
 extern "C" void func_002397B8(int op, int result, void* userdata)
 {
