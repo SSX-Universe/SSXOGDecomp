@@ -36,7 +36,8 @@ What it cannot see: callees are not run (their results are random, derived from 
 reordered calls show up as differences); a callee writes nothing through other pointers than stack ones (and
 the few hooks in Run.call); a load from a data table that only our object holds reads our bytes (right for tables, wrong for
 a .bss static, which reads as zero).
-Environment: POKE=hexaddr:n,... gives words a random value below n; STKLEN, RETPTR=<symbol prefix> (that callee
+Environment: POKE=hexaddr:n,... gives words a random value below n (hexaddr:=hex a fixed one,
+hexaddr:!hex one that stores don't change); STKLEN, RETPTR=<symbol prefix> (that callee
 returns a pointer). SEED0=n starts the trials at seed n."""
 import os, difflib, bisect
 import re, struct, subprocess, json, sys, random, zlib, math, collections, glob, time, signal, multiprocessing
@@ -69,6 +70,10 @@ def symaddr(n):
     if m:
         return int(m[1], 16)
     return 0x60000000 + (zlib.crc32(n.encode()) & 0xffff) * 0x1000
+
+
+# the bytes of the POKE words that stores leave alone
+HELD = {int(i.split(':')[0], 16) + q for i in os.environ.get('POKE', '').split(',') if ':!' in i for q in range(4)}
 
 
 SECBASE_KIND = {'d': '.data', 'r': '.rodata', 'g': '.sdata', 's': '.sbss', 'b': '.bss'}
@@ -409,7 +414,8 @@ class Run:
         a = self.o.tr(a & M32)
         self.check(a, n)
         for k in range(n):
-            self.M[a + k] = (v >> (8 * k)) & 255
+            if a + k not in HELD:
+                self.M[a + k] = (v >> (8 * k)) & 255
             self.writes.add(a + k)
 
     def jump_index(self, t):
@@ -436,6 +442,7 @@ class Run:
         R = collections.defaultdict(int)
         F = collections.defaultdict(int)
         V = collections.defaultdict(lambda: [0, 0, 0, 0])
+        V['vf0'] = [0, 0, 0, 0x3f800000]                # the VU's constant register: (0, 0, 0, 1)
         ACC = [0.0] * 4
         ACC_Q = [0.0]
         RND = [0x2a5a5a]
@@ -454,7 +461,10 @@ class Run:
         for item in os.environ.get('POKE', '').split(','):
             if item:
                 ad, n = item.split(':')
-                v = zlib.crc32(('%s|%d' % (ad, self.seed)).encode()) % int(n)
+                if n[0] in '=!':                              # a fixed word (a hardware register's ready value)
+                    v = int(n[1:], 16)
+                else:
+                    v = zlib.crc32(('%s|%d' % (ad, self.seed)).encode()) % int(n)
                 for q in range(4):
                     self.M.setdefault(int(ad, 16) + q, (v >> (8 * q)) & 255)
         fresh = set()
@@ -499,6 +509,9 @@ class Run:
                 return
             if op == 'cache':                    # flushing changes no memory the program can see
                 return
+            if op.startswith(('v', 'lqc2', 'sqc2', 'qm')):
+                # the disassembly may write the fields on a register's name ($vf5xyzw); one letter is a broadcast
+                a = [re.sub(r'(vf\d+)[xyzw]{2,4}(?!\w)', r'\1', x) for x in a]
             if a and a[-1].endswith(')'):
                 m = re.match(r'(-?\d+)\((\w+)\)', a[-1])
                 off, b = int(m[1]), m[2]
@@ -715,15 +728,16 @@ class Run:
                 cc = x < y if op == 'c.lt.s' else x <= y if op == 'c.le.s' else x == y
             elif op.startswith(('vmul', 'vmadd', 'vadd', 'vsub', 'vmsub')) and not op.startswith('vmulq'):
                 base, _, mask = op.partition('.')
-                acc = base in ('vmulax', 'vmulay', 'vmulaz', 'vmulaw', 'vmadda', 'vmaddax', 'vmadday', 'vmaddaz',
-                               'vmaddaw', 'vmula')
-                regs = [x.lstrip('$') for x in a]
+                # the disassembly writes the fields on the register names too ($vf5xyzw)
+                regs = [re.match(r'\$?(vf\d+|\w+)', x)[1] for x in a]
+                acc = regs[0].startswith('ACC')         # vmulax, vmadday, and the vadday of the dot products
                 bc = base[-1] if base[-1] in 'xyzw' else None
                 sv = V[regs[1]]
-                tname = re.match(r'(vf\d+)', regs[2])[1]
-                tv = V[tname]
-                out = []
+                tv = V[regs[2]]
+                out = list(ACC) if acc else [b2f(x) for x in V[regs[0]]]
                 for k in range(4):
+                    if mask and 'xyzw'[k] not in mask:
+                        continue
                     s = b2f(sv[k])
                     t = b2f(tv['xyzw'.index(bc)] if bc else tv[k])
                     if base.startswith('vmadd'):
@@ -736,7 +750,7 @@ class Run:
                         r = s - t
                     else:
                         r = ACC[k] - s * t
-                    out.append(r)
+                    out[k] = r
                 if acc:
                     ACC[:] = out
                 else:
@@ -771,8 +785,13 @@ class Run:
                 m = b2f(V[a[2].lstrip('$')[:-1]]['xyzw'.index(a[2][-1])])
                 ACC_Q[0] = n / m if m else math.copysign(3.4e38, n)
             elif op.startswith('vmulq'):
-                out = [b2f(x) * ACC_Q[0] for x in V[a[1].lstrip('$')]]
-                V[a[0].lstrip('$')] = [f2b(x) for x in out]
+                mask = op.partition('.')[2]
+                d, src = [re.match(r'\$?(vf\d+)', x)[1] for x in a[:2]]
+                out = list(V[d])
+                for k in range(4):
+                    if not mask or 'xyzw'[k] in mask:
+                        out[k] = f2b(b2f(V[src][k]) * ACC_Q[0])
+                V[d] = out
             elif op == 'vwaitq':
                 pass
             elif op == 'dli':
@@ -817,12 +836,12 @@ class Run:
             elif op in ('ei', 'di'):
                 pass
             elif op == 'vopmula.xyz':
-                s_, t = V[a[1].lstrip('$')[:3]], V[a[2].lstrip('$')[:3]]
+                s_, t = [V[re.match(r'\$?(vf\d+)', x)[1]] for x in a[1:3]]
                 ACC[0:3] = [b2f(s_[1]) * b2f(t[2]), b2f(s_[2]) * b2f(t[0]), b2f(s_[0]) * b2f(t[1])]
             elif op == 'vopmsub.xyz':
-                s_, t = V[a[1].lstrip('$')[:3]], V[a[2].lstrip('$')[:3]]
-                d = V[a[0].lstrip('$')[:3]]
-                V[a[0].lstrip('$')[:3]] = [f2b(ACC[0] - b2f(s_[1]) * b2f(t[2])), f2b(ACC[1] - b2f(s_[2]) * b2f(t[0])),
+                dest, fs, ft = [re.match(r'\$?(vf\d+)', x)[1] for x in a]
+                s_, t, d = V[fs], V[ft], V[dest]
+                V[dest] = [f2b(ACC[0] - b2f(s_[1]) * b2f(t[2])), f2b(ACC[1] - b2f(s_[2]) * b2f(t[0])),
                                            f2b(ACC[2] - b2f(s_[0]) * b2f(t[1])), d[3]]
             elif op.split('.')[0] in ('vrinit', 'vrnext', 'vrget', 'vrxor'):
                 # the VU0 random register: any deterministic generator does, both sides run the same one

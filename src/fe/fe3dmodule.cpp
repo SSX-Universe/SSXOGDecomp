@@ -1083,20 +1083,17 @@ void tFE3DModule::popHistory()
 
 INCLUDE_ASM("fe/fe3dmodule", pushHistory__11tFE3DModule);
 #ifdef SKIP_ASM
-// 82.6%: checked against the assembly; the same calls and stores; retail computes the entry's address twice and
-// saves registers in another order
 void tFE3DModule::pushHistory()
 {
-    if (gFE3DHistoryCount < 10) {
-        cFE3DScreen* screen = UnknownScreen488;
-        int player = Unknown46C;
-        int selected = screen->func_0016F2D8(screen->getCursorId(player), player);
-        gFE3DHistory[gFE3DHistoryCount].Selected = selected;
-        gFE3DHistory[gFE3DHistoryCount].Screen = UnknownScreen488->UnknownB38;
-        gFE3DHistory[gFE3DHistoryCount].Player = player;
-        gFE3DHistoryCount++;
-        Unknown490 = -1;
-    }
+    ASSERT(gFE3DHistoryCount < 10);
+    cFE3DScreen* screen = UnknownScreen488;
+    int player = Unknown46C;
+    int selected = screen->func_0016F2D8(screen->getCursorId(player), player);
+    gFE3DHistory[gFE3DHistoryCount].Selected = selected;
+    gFE3DHistory[gFE3DHistoryCount].Screen = UnknownScreen488->UnknownB38;
+    gFE3DHistory[gFE3DHistoryCount].Player = player;
+    gFE3DHistoryCount++;
+    Unknown490 = -1;
 }
 #endif
 

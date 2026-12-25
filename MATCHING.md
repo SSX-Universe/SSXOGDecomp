@@ -12,8 +12,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5769, in 287 units |
 | With C++ | 5769 |
-| Matching | 4901 |
-| Code matching | 696,120 of 1,483,352 bytes of `.text` (46.93%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 4902 |
+| Code matching | 696,312 of 1,483,352 bytes of `.text` (46.94%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 254,813 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.63%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 4,590 of 5,769 (79.56%): 2,241 original names, 2,349 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 1,000 (84.20%): 295 original names, 547 created (`scripts/name_progress.py`) |
@@ -81,7 +81,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00164BD0` | 23 | 23 | 22 |
 | `_Unknown/tu_001650F8` | 26 | 26 | 24 |
 | `_Unknown/tu_001659B8` | 1 | 1 | 1 |
-| `fe/fe3dmodule` | 67 | 67 | 53 |
+| `fe/fe3dmodule` | 67 | 67 | 54 |
 | `fe/fe3dobject` | 135 | 135 | 127 |
 | `fe/fe3dmcoverlay` | 42 | 42 | 31 |
 | `fe/fe3dscreen` | 127 | 127 | 110 |
@@ -530,7 +530,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `fe/fe3dmodule` | `loadFrontEnd` | 73.8% |
 | `fe/fe3dmodule` | `getNextScreen__11tFE3DModulePiT1` | 96.1% |
 | `fe/fe3dmodule` | `popHistory__11tFE3DModule` | 67.7% |
-| `fe/fe3dmodule` | `pushHistory__11tFE3DModule` | 82.6% |
 | `fe/fe3dmodule` | `func_001687F0` | 92.9% |
 | `fe/fe3dobject` | `__11cFE3DObject` | 74.6% |
 | `fe/fe3dobject` | `func_00168E08__Fv` | 71.4% |
@@ -805,7 +804,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/hudoverlay` | `updateOverlay__11cHUDOverlay` | 99.6% |
 | `ui/hudoverlay` | `drawPictures__11cHUDOverlayiffff` | 94.1% |
 | `ui/hudoverlay` | `drawText__11cHUDOverlayiffff` | 80.2% |
-| `_Unknown/tu_001BD2D0` | `func_001BD328__FP14cUnknown295E90PC8t4Vectorfff` | 55.8% |
+| `_Unknown/tu_001BD2D0` | `func_001BD328__FP14cUnknown295E90PC8t4Vectorfff` | 56.0% |
 | `render/lightman` | `turnLightMats__FP10tLightMatsPC8t4Matrix` | 54.0% |
 | `render/unknown295e90` | `DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi` | 83.7% |
 | `render/unknown295e90` | `ClipBoxToView__14cUnknown295E90RC8t4VectorT1` | 86.6% |
@@ -850,7 +849,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/ps2graphicsman` | `InitFlareQueues__15cPS2GraphicsMan` | 95.5% |
 | `render/ps2graphicsman` | `QueueFlare__15cPS2GraphicsManP12tLightRecordf` | 51.6% |
 | `render/ps2graphicsman` | `SetUpFlares__15cPS2GraphicsMan` | 43.0% |
-| `render/ps2graphicsman` | `SetUpSunFlare` | 35.9% |
+| `render/ps2graphicsman` | `SetUpSunFlare` | 37.9% |
 | `render/ps2graphicsman` | `ReadFlareDepth__15cPS2GraphicsMan` | 82.9% |
 | `render/ps2graphicsman` | `BuildFlarePacket` | 16.8% |
 | `render/ps2graphicsman` | `BuildSunFlarePacket` | 48.2% |
@@ -2928,7 +2927,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dmodule` | `resetHistory__11tFE3DModule` | 80 | MATCH |
 | `fe/fe3dmodule` | `returnToScreen__11tFE3DModulei` | 160 | MATCH |
 | `fe/fe3dmodule` | `popHistory__11tFE3DModule` | 104 | 67.7% |
-| `fe/fe3dmodule` | `pushHistory__11tFE3DModule` | 192 | 82.6% |
+| `fe/fe3dmodule` | `pushHistory__11tFE3DModule` | 192 | MATCH |
 | `fe/fe3dmodule` | `func_001686C0__11tFE3DModuleP5cFont` | 8 | MATCH |
 | `fe/fe3dmodule` | `_GLOBAL_$I$setTweenClock__11cFE3DScreenf` | 88 | MATCH |
 | `fe/fe3dmodule` | `setColour__9c2DRenderRC4tRGB` | 16 | MATCH |
@@ -4625,7 +4624,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001BD2D0` | `func_001BD2F0` | 8 | MATCH |
 | `_Unknown/tu_001BD2D0` | `func_001BD2F8` | 32 | MATCH |
 | `_Unknown/tu_001BD2D0` | `func_001BD318` | 16 | MATCH |
-| `_Unknown/tu_001BD2D0` | `func_001BD328__FP14cUnknown295E90PC8t4Vectorfff` | 1376 | 55.8% |
+| `_Unknown/tu_001BD2D0` | `func_001BD328__FP14cUnknown295E90PC8t4Vectorfff` | 1376 | 56.0% |
 | `render/lightman` | `setLightMats__FP10tLightMatsPC8t4VectorT1T1T1T1T1T1` | 312 | MATCH |
 | `render/lightman` | `clearLightMats__FP10tLightMats` | 152 | MATCH |
 | `render/lightman` | `turnLightMats__FP10tLightMatsPC8t4Matrix` | 272 | 54.0% |
@@ -4786,7 +4785,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `func_001CB670` | 48 | MATCH |
 | `render/ps2graphicsman` | `QueueFlare__15cPS2GraphicsManP12tLightRecordf` | 256 | 51.6% |
 | `render/ps2graphicsman` | `SetUpFlares__15cPS2GraphicsMan` | 4760 | 43.0% |
-| `render/ps2graphicsman` | `SetUpSunFlare` | 4072 | 35.9% |
+| `render/ps2graphicsman` | `SetUpSunFlare` | 4072 | 37.9% |
 | `render/ps2graphicsman` | `ReadFlareDepth__15cPS2GraphicsMan` | 904 | 82.9% |
 | `render/ps2graphicsman` | `BuildFlarePacket` | 2792 | 16.8% |
 | `render/ps2graphicsman` | `BuildSunFlarePacket` | 2320 | 48.2% |

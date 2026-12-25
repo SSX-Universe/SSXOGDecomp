@@ -53,13 +53,29 @@ extern "C" void func_001BD318(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP14cUnknown295E90PC8t4Vectorfff);
 #ifdef SKIP_ASM
-// 55.81%: checked against the assembly; the behaviour is the same; retail builds the rotations through kept registers
-// and stores their elements in another order.
-// Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there.
+// 56.0%: retail builds the rotations through kept registers and stores their elements in another order.
+// Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there. It starts
+// not from the identity but from the matrix that exchanges y and z (the world's z is up, the view's y).
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll)
 {
     t4Matrix* m = reinterpret_cast<t4Matrix*>(graphics->CurrentView);
-    graphics->CurrentView->identity();
+    tDrawMatrix* view = graphics->CurrentView;
+    view->M[0][0] = 1.0f;
+    view->M[1][0] = 0.0f;
+    view->M[2][0] = 0.0f;
+    view->M[3][0] = 0.0f;
+    view->M[0][1] = 0.0f;
+    view->M[3][1] = 0.0f;
+    view->M[0][2] = 0.0f;
+    view->M[3][2] = 0.0f;
+    view->M[0][3] = 0.0f;
+    view->M[1][3] = 0.0f;
+    view->M[2][3] = 0.0f;
+    view->M[3][3] = 1.0f;
+    view->M[1][1] = 0.0f;
+    view->M[2][1] = 1.0f;
+    view->M[1][2] = 1.0f;
+    view->M[2][2] = 0.0f;
     m->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), -pitch);
     m->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), -yaw);
     m->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), -roll);
