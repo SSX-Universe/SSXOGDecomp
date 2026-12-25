@@ -13,9 +13,12 @@ cUnknown146910 gAnimBankMan;
 
 #include "bx/bxobjnode.h"
 #include "main/gametable.h"
+inline void* operator new(unsigned int, void* place) { return place; }
 #include "math/eamath.h"
 #include "math/vector.h"
 #include "sound/bxaudio.h"
+#include "ai/ai.h"
+#include "ai/boarder.h"
 
 extern cBXAudio* gpBXAudio; // the sound system object
 
@@ -25,41 +28,8 @@ extern cGameData gGameData;
 
 class cBxReplayFrame;
 
-class cUnknownStatePreparer {
-public:
-    char Unknown000[0x3D4];
-    virtual void func_00(cBoarderSequence* state);
-};
-
-// The list of a player's states as its virtual (vtable at 0x3B0) makes new ones.
-class cUnknownStateList {
-public:
-    /* 0x000 */ char Unknown000[0x30];
-    /* 0x030 */ cBoarderSequence* Unknown30;
-    /* 0x034 */ cBoarderSequence* Unknown34;
-    /* 0x038 */ char Unknown038[0x370];
-    /* 0x3A8 */ int Unknown3A8;
-    /* 0x3AC */ cUnknownStatePreparer* Unknown3AC;
-    virtual cBoarderSequence* newState();
-};
-
-
-
-// A clip's state and the states it blends from: the clip's header word holds their count.
-struct tUnknownClipNode {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ unsigned int Unknown0C0 : 15;
-    /* 0x0D */ unsigned int Children : 4;
-};
-class cUnknownClipNode {
-public:
-    /* 0x00 */ char Unknown00[8];
-    /* 0x08 */ tUnknownClipNode* Clip;
-    /* 0x0C */ cUnknownClipNode* Child[1];
-};
-
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
-extern "C" void freeClipTree(cUnknownClipNode* self);
+extern "C" void freeClipTree(cUnknownClip* self);
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
 #endif
 
@@ -174,7 +144,7 @@ INCLUDE_ASM("animation/animbank", init__14cUnknown149238);
 void cUnknown149238::init()
 {
     ASSERT(Objects == 0);
-    Objects = new ("SkAnmPool", 0) cUnknown147658[150];
+    Objects = new ("SkAnmPool", 0) cUnknownClip[150];
 }
 #endif
 
@@ -202,7 +172,7 @@ INCLUDE_ASM("animation/animbank", reset__14cUnknown149238Pv);
 #ifdef SKIP_ASM
 void cUnknown149238::reset(void* item)
 {
-    MEM_fill(item, 0, sizeof(cUnknown147658));
+    MEM_fill(item, 0, sizeof(cUnknownClip));
 }
 #endif
 
@@ -222,31 +192,13 @@ void cUnknownPool::freeStateNode(void* item)
 }
 #endif
 
-#ifdef SKIP_ASM
-struct tUnknownClipFlags;
-extern int D_002BBD98[] asm("_vt$14tUnknown1EAAF0"), D_002AC230[] asm("_vt$16cBoarderSequence");
-extern char D_002AC220[] asm("_vt$17cSkelSequenceList");
-extern "C" void clearClipFlags(tUnknownClipFlags* flags);
-#endif
-
 INCLUDE_ASM("animation/animbank", init__14cUnknown149218);
 #ifdef SKIP_ASM
-// Makes the pool's 150 state nodes, each built by hand (the class of a node isn't one the compiler sees here).
+// Makes the pool's 150 sequences.
 void cUnknown149218::init()
 {
     ASSERT(!Objects);
-    char* block = new ("BdrSeqPool", 0) char[0x96 * 0x240];
-    char* node = block;
-    for (int n = 0x95; n != -1; n--, node += 0x240) {
-        *reinterpret_cast<int**>(node + 0x1D0) = D_002BBD98;
-        for (int i = 0x15; i != -1; i--) {
-        }
-        reinterpret_cast<tUnknown1EAAF0*>(node)->tUnknown1EAAF0::reset();
-        clearClipFlags(reinterpret_cast<tUnknownClipFlags*>(node + 0x214));
-        *reinterpret_cast<int**>(node + 0x1D0) = D_002AC230;
-        reinterpret_cast<cBoarderSequence*>(node)->init();
-    }
-    Objects = block;
+    Objects = new ("BdrSeqPool", 0) cBoarderSequence[150];
 }
 #endif
 
@@ -266,24 +218,15 @@ INCLUDE_ASM("animation/animbank", getItem__14cUnknown149218i);
 void* cUnknown149218::getItem(int index)
 {
     ASSERT(index < 150);
-    return Objects + index * 0x240;
+    return Objects + index;
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", reset__14cUnknown149218Pv);
 #ifdef SKIP_ASM
-// A clip object of the other pool: only its second virtual is used (vtable pointer at 0x1D0). Declared here, not
-// in the header, so that this file emits no table for it.
-class cUnknownClipObject {
-public:
-    char Unknown000[0x1D0];
-    virtual void func_00();
-    virtual void func_01();
-};
-
 void cUnknown149218::reset(void* item)
 {
-    static_cast<cUnknownClipObject*>(item)->func_01();
+    static_cast<cBoarderSequence*>(item)->reset();
 }
 #endif
 
@@ -291,20 +234,20 @@ INCLUDE_ASM("animation/animbank", func_001466F8__17tUnknownAnimEntryi);
 #ifdef SKIP_ASM
 char* tUnknownAnimEntry::func_001466F8(int index)
 {
-    return Data + *reinterpret_cast<int*>(reinterpret_cast<char*>(&Clips[index]) + 0x30);
+    return Data + Clips[index + 1].DataOffset;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00146718__17tUnknownAnimEntryiP14cUnknown147658);
+INCLUDE_ASM("animation/animbank", func_00146718__17tUnknownAnimEntryiP12cUnknownClip);
 #ifdef SKIP_ASM
 // 93.61%: differing rows checked against the assembly; the behaviour is the same; the data pointer is in another register
-void tUnknownAnimEntry::func_00146718(int index, cUnknown147658* state)
+void tUnknownAnimEntry::func_00146718(int index, cUnknownClip* state)
 {
     tUnknownClipInfo* clip = &Clips[index];
-    ASSERT((clip->Unknown0C >> 15 & 0xF) < 10);
+    ASSERT((clip->Children) < 10);
     char* data = 0;
-    if (clip->Unknown08 != 0) {
-        data = Data + clip->Unknown04;
+    if (clip->FrameSize != 0) {
+        data = Data + clip->DataOffset;
     }
     state->Unknown08 = clip;
     state->UnknownBC = data;
@@ -388,21 +331,21 @@ cUnknown146910::cUnknown146910()
 INCLUDE_ASM("animation/animbank", createClipNode__14cUnknown146910ii);
 #ifdef SKIP_ASM
 // 94.71%: differing rows checked against the assembly; the behaviour is the same; register allocation
-cUnknown147658* cUnknown146910::createClipNode(int bank, int clip)
+cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < 34);
     ASSERT(clip >= 0 && clip < (Entries + bank)->File->ClipCount);
-    cUnknown147658* state = static_cast<cUnknown147658*>(PoolA.allocClipNode());
+    cUnknownClip* state = static_cast<cUnknownClip*>(PoolA.allocClipNode());
     (bank + Entries)->func_00146718(clip, state);
-    state->Unknown00 = clip;
-    state->Unknown04 = bank;
-    int children = state->Unknown08->Unknown0C >> 15 & 0xF;
+    state->Index = clip;
+    state->Bank = bank;
+    int children = state->Unknown08->Children;
     for (int i = 0, next = clip + 1; i < children; i++, next++) {
-        cUnknown147658* child = static_cast<cUnknown147658*>(PoolA.allocClipNode());
+        cUnknownClip* child = static_cast<cUnknownClip*>(PoolA.allocClipNode());
         (bank + Entries)->func_00146718(next, child);
-        child->Unknown00 = next;
-        child->Unknown04 = bank;
-        state->setChild(i, reinterpret_cast<int>(child));
+        child->Index = next;
+        child->Bank = bank;
+        state->setChild(i, child);
     }
     return state;
 }
@@ -640,7 +583,7 @@ void loadStartGateBanks(void* self, int full)
         if (player->Rider < 0) {
             continue;
         }
-        int character = *reinterpret_cast<int*>(&player->Name[0x20]);
+        int character = player->RiderRecord;
         if ((mask >> character & 1) != 0) {
             continue;
         }
@@ -739,24 +682,24 @@ extern "C" void streamFinishBanks(cUnknown146910* anims)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", __14cUnknown147658);
+INCLUDE_ASM("animation/animbank", __12cUnknownClip);
 #ifdef SKIP_ASM
-cUnknown147658::cUnknown147658()
+cUnknownClip::cUnknownClip()
 {
     UnknownBC = 0;
     Unknown08 = 0;
-    Unknown04 = 0;
-    Unknown00 = 0;
-    MEM_fill(Unknown0C, 0, sizeof(Unknown0C));
+    Bank = 0;
+    Index = 0;
+    MEM_fill(Child, 0, sizeof(Child));
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setChild__14cUnknown147658ii);
+INCLUDE_ASM("animation/animbank", setChild__12cUnknownClipiP12cUnknownClip);
 #ifdef SKIP_ASM
-void cUnknown147658::setChild(int index, int value)
+void cUnknownClip::setChild(int index, cUnknownClip* child)
 {
     ASSERT(index < 8);
-    Unknown0C[index] = value;
+    Child[index] = child;
 }
 #endif
 
@@ -764,26 +707,26 @@ INCLUDE_ASM("animation/animbank", sampleClipFrame);
 #ifdef SKIP_ASM
 // 57.24%: differing rows checked against the assembly; the behaviour is the same; the vector arithmetic goes through memory in
 // another order
-extern "C" void sampleClipFrame(cUnknown147658* state, float time, char** frameOut, char** rootOut, char** extraOut)
+extern "C" void sampleClipFrame(cUnknownClip* state, float time, char** frameOut, char** rootOut, char** extraOut)
 {
     tUnknownClipInfo* info = state->Unknown08;
     int frame = static_cast<int>(time);
     char* data = state->UnknownBC;
-    *frameOut = data + info->Unknown08 * frame;
+    *frameOut = data + info->FrameSize * frame;
     char* root = *frameOut + 0xC;
-    if ((info->Unknown0C & 0x20) != 0) {
+    if (info->Unknown0C5) {
         *extraOut = root;
-        root += (state->Unknown08->Unknown0C >> 19 & 0x1F) * 12;
+        root += (state->Unknown08->JointCount) * 12;
     } else {
         *extraOut = 0;
     }
     *rootOut = root;
-    if (time != static_cast<float>(frame) && (info->Unknown0C & 0x20) == 0) {
-        int count = info->Unknown0C >> 19 & 0x1F;
-        char* next = data + info->Unknown08 * (frame + 1);
+    if (time != static_cast<float>(frame) && !info->Unknown0C5) {
+        int count = info->JointCount;
+        char* next = data + info->FrameSize * (frame + 1);
         float t = time - static_cast<float>(frame);
         MEM_copy(state->Unknown2C, root, count * 6);
-        blendAngleList(state->Unknown2C, next + 0xC, state->Unknown08->Unknown0C >> 19 & 0x1F, t);
+        blendAngleList(state->Unknown2C, next + 0xC, state->Unknown08->JointCount, t);
         t3Vector* from = reinterpret_cast<t3Vector*>(*frameOut);
         t3Vector position = *from + (*reinterpret_cast<t3Vector*>(next) - *from) * t;
         t3Vector* out = reinterpret_cast<t3Vector*>(state->UnknownB0);
@@ -797,10 +740,10 @@ extern "C" void sampleClipFrame(cUnknown147658* state, float time, char** frameO
 INCLUDE_ASM("animation/animbank", freeClipTree);
 #ifdef SKIP_ASM
 // Frees a clip state and, first, the states its clip blends from.
-extern "C" void freeClipTree(cUnknownClipNode* self)
+extern "C" void freeClipTree(cUnknownClip* self)
 {
-    if (self->Clip) {
-        for (unsigned int i = 0; i < self->Clip->Children; i++) {
+    if (self->Unknown08) {
+        for (unsigned int i = 0; i < self->Unknown08->Children; i++) {
             if (self->Child[i]) {
                 freeClipTree(self->Child[i]);
             }
@@ -816,15 +759,14 @@ INCLUDE_ASM("animation/animbank", setStateClip);
 // retail
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 {
-    unsigned short* code = &kPlayerClipCodes[clip][*reinterpret_cast<int*>(
-        reinterpret_cast<char*>(state->Rider) + 0x344)];
+    unsigned short* code = &kPlayerClipCodes[clip][state->getBoarder()->BoardKind];
     if (*code != state->Unknown230[layer]) {
         state->Unknown230[layer] = *code;
         if (state->Anims[layer] != 0) {
-            freeClipTree(reinterpret_cast<cUnknownClipNode*>(state->Anims[layer]));
+            freeClipTree(state->Anims[layer]);
         }
         state->Anims[layer] =
-            reinterpret_cast<cUnknownClip*>(gAnimBankMan.createClipNode(*code & 0x3F, *code >> 6));
+            gAnimBankMan.createClipNode(*code & 0x3F, *code >> 6);
         if (layer == 0) {
             state->HoldFrame = state->Anims[0]->Unknown08->Count;
         }
@@ -856,7 +798,7 @@ INCLUDE_ASM("animation/animbank", fadeInClipState);
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 {
     if (state->HasUpdateRule == 0) {
-        tUnknownClipHeader* clip = state->Anims[0]->Unknown08;
+        tUnknownClipInfo* clip = state->Anims[0]->Unknown08;
         if (clip->Unknown10[0] != 0 && clip->Unknown10[2] != 0) {
             for (int i = 0; i < state->Count; i++) {
                 int left = EA::Math::floatToInt(
@@ -883,7 +825,7 @@ extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
     int limit = 1000;
     int left = 1000;
     for (int i = 0; i < state->Count; i++) {
-        tUnknownClipHeader* clip = state->Anims[i]->Unknown08;
+        tUnknownClipInfo* clip = state->Anims[i]->Unknown08;
         int frame = EA::Math::floatToInt(state->Frames[i]);
         left = left < static_cast<int>(clip->Count) - frame ? left : static_cast<int>(clip->Count) - frame;
         if (clip->Unknown10[0] == 0) {
@@ -914,7 +856,7 @@ extern "C" int func_00147BF8(cBoarderSequence* state)
     int limit = 1000;
     int left = 1000;
     for (int i = 0; i < state->Count; i++) {
-        tUnknownClipHeader* clip = state->Anims[i]->Unknown08;
+        tUnknownClipInfo* clip = state->Anims[i]->Unknown08;
         int frame = EA::Math::floatToInt(state->Frames[i]);
         left = left < static_cast<int>(clip->Count) - frame ? left : static_cast<int>(clip->Count) - frame;
         if (clip->Unknown10[0] == 0) {
@@ -962,10 +904,10 @@ INCLUDE_ASM("animation/animbank", writeToReplayFrame__16cBoarderSequenceP14cBxRe
 void cBoarderSequence::writeToReplayFrame(cBxReplayFrame* frame)
 {
     tUnknown1EAAF0::writeToReplayFrame(frame);
-    tUnknownClipStateRecord* record = reinterpret_cast<tUnknownClipStateRecord*>(&Unknown1D4);
-    record->Size = sizeof(tUnknownClipStateRecord);
+    cSequenceRecord* record = static_cast<cSequenceRecord*>(this);
+    record->Size = sizeof(cSequenceRecord);
     record->Marker = 0xDEADBEF7;
-    frame->write(reinterpret_cast<const char*>(record), sizeof(tUnknownClipStateRecord));
+    frame->write(reinterpret_cast<const char*>(record), sizeof(cSequenceRecord));
     for (int i = 0; i < Count; i++) {
         frame->write(reinterpret_cast<const char*>(Anims[i]), 4);
         frame->write(reinterpret_cast<const char*>(Anims[i]) + 4, 4);
@@ -978,18 +920,18 @@ INCLUDE_ASM("animation/animbank", readFromReplayFrame__16cBoarderSequenceP14cBxR
 void cBoarderSequence::readFromReplayFrame(cBxReplayFrame* frame)
 {
     for (int i = 0; i < Count; i++) {
-        freeClipTree(reinterpret_cast<cUnknownClipNode*>(Anims[i]));
+        freeClipTree(Anims[i]);
     }
     tUnknown1EAAF0::readFromReplayFrame(frame);
-    tUnknownClipStateRecord* record = reinterpret_cast<tUnknownClipStateRecord*>(&Unknown1D4);
-    frame->read(reinterpret_cast<char*>(record), sizeof(tUnknownClipStateRecord));
-    ASSERT(record->Size == sizeof(tUnknownClipStateRecord));
+    cSequenceRecord* record = static_cast<cSequenceRecord*>(this);
+    frame->read(reinterpret_cast<char*>(record), sizeof(cSequenceRecord));
+    ASSERT(record->Size == sizeof(cSequenceRecord));
     for (int j = 0; j < Count; j++) {
         int clip;
         int bank;
         frame->read(reinterpret_cast<char*>(&clip), sizeof(clip));
         frame->read(reinterpret_cast<char*>(&bank), sizeof(bank));
-        Anims[j] = reinterpret_cast<cUnknownClip*>(gAnimBankMan.createClipNode(bank, clip));
+        Anims[j] = gAnimBankMan.createClipNode(bank, clip);
     }
 }
 #endif
@@ -1064,8 +1006,8 @@ void cBoarderSequence::reset()
     for (int j = 2; j >= 0; j--) {
         cUnknownClip*& clip = Anims[2 - j];
         if (clip != 0) {
-            ASSERT((reinterpret_cast<cUnknownClipNode*>(clip)->Clip->Children) < 10);
-            freeClipTree(reinterpret_cast<cUnknownClipNode*>(clip));
+            ASSERT((clip->Unknown08->Children) < 10);
+            freeClipTree(clip);
             clip = 0;
         }
     }
@@ -1105,40 +1047,40 @@ extern "C" void advanceClipState(cBoarderSequence* state, float weight)
         if (i == 0) {
             func_00145CC8(&state->Flags, state->Anims[0], state->Frames[0], next);
             if (state->Flags.Set[0].Bit3) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[0]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[0]);
             }
             if (state->Flags.Set[0].Bit4) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[1]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[1]);
             }
             if (state->Flags.Set[0].Bit5) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[2]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[2]);
             }
             if (state->Flags.Set[0].Bit6) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[3]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[3]);
             }
             if (state->Flags.Set[0].Bit7) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[4]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[4]);
             }
             if (state->Flags.Set[0].Bit8) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[5]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[5]);
             }
             if (state->Flags.Set[0].Bit9) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[6]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[6]);
             }
             if (state->Flags.Set[0].Bit10) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[7]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[7]);
             }
             if (state->Flags.Set[0].Bit11) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[8]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[8]);
             }
             if (state->Flags.Set[0].Bit12) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[0]->Unknown08->Sounds[9]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[9]);
             }
             if (state->Flags.Set[0].Bit13) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[i]->Unknown08->Sounds[10]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[i]->Unknown08->Sounds[10]);
             }
             if (state->Flags.Set[0].Bit14) {
-                gpBXAudio->PlayRiderPatch(reinterpret_cast<cBoarder*>(state->Rider), state->Anims[i]->Unknown08->Sounds[11]);
+                gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[i]->Unknown08->Sounds[11]);
             }
         }
         float old = state->Frames[i];
@@ -1210,7 +1152,7 @@ extern "C" int func_001486C8(cSkelSequenceList* self)
         ASSERT(current->Unknown28);
         if (current->Category == 6) {
             state = state->Next;
-            reinterpret_cast<tUnknown1EAC20*>(self)->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(current));
+            self->ring()->func_001EACB0(current->ring());
         } else {
             clip = current->Id;
             state = state->Next;
@@ -1246,11 +1188,9 @@ INCLUDE_ASM("animation/animbank", writeClipStates);
 #ifdef SKIP_ASM
 extern "C" void writeClipStates(cSkelSequenceList* self, cBxReplayFrame* frame)
 {
-    int count = reinterpret_cast<tUnknown1EAC20*>(self)->getCount();
+    int count = self->getCount();
     frame->write(reinterpret_cast<const char*>(&count), sizeof(count));
-    cBoarderSequence* end = reinterpret_cast<cBoarderSequence*>(self);
-    for (cBoarderSequence* state = *reinterpret_cast<cBoarderSequence**>(reinterpret_cast<char*>(self) + 0x204);
-         state != end; state = state->Previous) {
+    for (cBoarderSequence* state = self->Last.Previous; state != self->rend(); state = state->Previous) {
         state->writeToReplayFrame(frame);
     }
 }
@@ -1258,18 +1198,18 @@ extern "C" void writeClipStates(cSkelSequenceList* self, cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", readClipStates);
 #ifdef SKIP_ASM
-extern "C" void readClipStates(cUnknownStateList* self, cBxReplayFrame* frame)
+extern "C" void readClipStates(cSkelSequenceList* self, cBxReplayFrame* frame)
 {
     int count;
     frame->read(reinterpret_cast<char*>(&count), sizeof(count));
     for (int i = 0; i < count; i++) {
-        cBoarderSequence* state = self->newState();
+        cBoarderSequence* state = self->newSequence();
         state->readFromReplayFrame(frame);
-        self->Unknown3AC->func_00(reinterpret_cast<cBoarderSequence*>(state));
-        state->Previous = reinterpret_cast<cBoarderSequence*>(self);
-        state->Next = self->Unknown34;
-        self->Unknown34->Previous = state;
-        self->Unknown34 = state;
+        self->Player->setHandlers(state);
+        state->Previous = self->rend();
+        state->Next = self->First.Next;
+        self->First.Next->Previous = state;
+        self->First.Next = state;
     }
 }
 #endif
@@ -1278,14 +1218,14 @@ INCLUDE_ASM("animation/animbank", crossFadeClipState);
 #ifdef SKIP_ASM
 extern "C" void crossFadeClipState(cSkelSequenceList* self, cBoarderSequence* state, int frames)
 {
-    tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(self);
+    tUnknown1EAC20* list = self->ring();
     if (list->getCount() > 0 && frames > 0) {
         self->fadeOutAll(frames);
         fadeInClipState(state, frames);
     } else {
-        *reinterpret_cast<float*>(reinterpret_cast<char*>(state) + 0x8) = 1.0f;
+        state->Weight = 1.0f;
     }
-    list->insertBefore(reinterpret_cast<tUnknown1EAC20*>(state));
+    list->insertBefore(state->ring());
 }
 #endif
 
@@ -1371,35 +1311,21 @@ INCLUDE_ASM("animation/animbank", _GLOBAL_$D$gAnimBankMan);
 
 INCLUDE_ASM("animation/animbank", _GLOBAL_$I$gAnimBankMan);
 
-INCLUDE_ASM("animation/animbank", func_00148BD8__14cUnknown148BD8ii);
+INCLUDE_ASM("animation/animbank", setOwner__17cSkelSequenceListP13cUnknownRiderP11cAnimPlayer);
 #ifdef SKIP_ASM
-void cUnknown148BD8::func_00148BD8(int first, int second)
+void cSkelSequenceList::setOwner(cUnknownRider* rider, cAnimPlayer* player)
 {
-    Unknown3A8 = first;
-    Unknown3AC = second;
+    Rider = rider;
+    Player = player;
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", func_00148BE8);
 #ifdef SKIP_ASM
-// The clip mixer's constructor: its two lists and the reset.
-extern "C" void* func_00148BE8(char* self)
+// The list's constructor, out of line.
+extern "C" cSkelSequenceList* func_00148BE8(cSkelSequenceList* self)
 {
-    *reinterpret_cast<int**>(self + 0x1D0) = D_002BBD98;
-    for (int i = 0x15; i != -1; i--) {
-    }
-    reinterpret_cast<tUnknown1EAAF0*>(self)->tUnknown1EAAF0::reset();
-    char* second = self + 0x1D4;
-    *reinterpret_cast<int**>(second + 0x1D0) = D_002BBD98;
-    for (int j = 0x15; j != -1; j--) {
-    }
-    reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::reset();
-    reinterpret_cast<tUnknown1EAC20*>(self)->initList();
-    int* state = reinterpret_cast<int*>(self);
-    state[0x3A8 / 4] = 0;
-    state[0x3AC / 4] = 0;
-    state[0x3B0 / 4] = reinterpret_cast<int>(D_002AC220);
-    return self;
+    return new (self) cSkelSequenceList;
 }
 #endif
 
@@ -1925,21 +1851,7 @@ void cBoarderSequence::setRider(cUnknownRider* rider)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149138);
-#ifdef SKIP_ASM
-// A state node's constructor.
-extern "C" void* func_00149138(char* self)
-{
-    *reinterpret_cast<int**>(self + 0x1D0) = D_002BBD98;
-    for (int i = 0x15; i != -1; i--) {
-    }
-    reinterpret_cast<tUnknown1EAAF0*>(self)->tUnknown1EAAF0::reset();
-    clearClipFlags(reinterpret_cast<tUnknownClipFlags*>(self + 0x214));
-    *reinterpret_cast<int**>(self + 0x1D0) = D_002AC230;
-    reinterpret_cast<cBoarderSequence*>(self)->init();
-    return self;
-}
-#endif
+INCLUDE_ASM("animation/animbank", __16cBoarderSequence); // in line in animation/animbank.h
 
 INCLUDE_ASM("animation/animbank", freeState__14cUnknown146910Pv);
 #ifdef SKIP_ASM

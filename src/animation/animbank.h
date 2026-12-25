@@ -12,27 +12,44 @@
 #include "bxassert.h"
 #include "memfill.h"
 
+class cBoarder;
 class cUnknownRider;
 class cSequenceUpdate;
 class cSequenceExpire;
 class cBoarderSequence;
 class cBxReplayFrame;
 
-// What a clip's header word holds: bits 7 to 14 are the number of frames.
-struct tUnknownClipHeader {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ unsigned int Unknown0C0 : 7;
-    /* 0x0D */ unsigned int Count : 8;
-    /* 0x0E */ unsigned int Unknown0C15 : 17;
+// A clip as its bank's file describes it (size 0x2C).
+struct tUnknownClipInfo {
+    /* 0x00 */ int Unknown00;
+    /* 0x04 */ int DataOffset; // of its frames in the bank's data; descriptive name
+    /* 0x08 */ int FrameSize;  // bytes of a frame
+    /* 0x0C */ unsigned int Unknown0C0 : 5;
+    /* 0x0C */ unsigned int Unknown0C5 : 1; // no blending between frames
+    /* 0x0C */ unsigned int Unknown0C6 : 1;
+    /* 0x0C */ unsigned int Count : 8;      // frames
+    /* 0x0D */ unsigned int Children : 4;   // the clips it blends from, which follow it in the bank
+    /* 0x0E */ unsigned int JointCount : 5; // descriptive name
+    /* 0x0F */ unsigned int Unknown0C24 : 5;
+    /* 0x0F */ unsigned int Unknown0C29 : 3;
     /* 0x10 */ unsigned char Unknown10[15]; // the frame of each of the 15 events
     /* 0x1F */ char Unknown1F;
     /* 0x20 */ unsigned char Sounds[12]; // one for each of the flags 3 to 14
 };
 
+// A clip in use: an entry of the pool of 150 (constructor 0x147610).
 class cUnknownClip {
 public:
-    /* 0x00 */ char Unknown00[8];
-    /* 0x08 */ tUnknownClipHeader* Unknown08;
+    cUnknownClip();
+    void setChild(int index, cUnknownClip* child);
+
+    /* 0x00 */ int Index; // the clip's number in its bank
+    /* 0x04 */ int Bank;
+    /* 0x08 */ tUnknownClipInfo* Unknown08;
+    /* 0x0C */ cUnknownClip* Child[8];
+    /* 0x2C */ char Unknown2C[0x84]; // a frame's blended joints
+    /* 0xB0 */ char UnknownB0[0xC];  // a frame's blended position
+    /* 0xBC */ char* UnknownBC;
 };
 
 // One set of 15 event flags.
@@ -55,8 +72,13 @@ struct tUnknownClipEvents {
     unsigned int Bit15 : 17;
 };
 
+struct tUnknownClipFlags;
+extern "C" void clearClipFlags(tUnknownClipFlags* flags);
+
 // The two sets (cleared by 0x149258); bits 3 to 14 of the first play the clip's sounds.
 struct tUnknownClipFlags {
+    tUnknownClipFlags() { clearClipFlags(this); }
+
     tUnknownClipEvents Set[2];
 
     void clear()
@@ -94,10 +116,31 @@ struct tUnknownClipFlags {
     }
 };
 
+// The part of a sequence a replay keeps: its second base, 0x4C bytes from 0x1D4 (descriptive name). Being a base,
+// its flags are cleared before the sequence's table pointer is set.
+class cSequenceRecord {
+public:
+    /* 0x1D4 */ int Size;   // of the record; descriptive name
+    /* 0x1D8 */ int Marker; // descriptive name
+    /* 0x1DC */ int Id; // the clip's id
+    /* 0x1E0 */ int Category;
+    /* 0x1E4 */ int Count;
+    /* 0x1E8 */ float Frames[3];
+    /* 0x1F4 */ float Weights[3];
+    /* 0x200 */ int HasUpdateRule;
+    /* 0x204 */ int Unknown204;
+    /* 0x208 */ int HoldFrame;
+    /* 0x20C */ int IsFlipped;
+    /* 0x210 */ int HasExpireRule;
+    /* 0x214 */ tUnknownClipFlags Flags; // the events passed in the last step
+    /* 0x21C */ int Variant; // which of a state's variants was picked
+};
+
 // A clip being played (constructor 0x149138, vtable pointer at 0x1D0). The members up to 0x1D0 are those of the
 // unsplit base classes (tUnknown1EAAF0, tUnknown1EAC20).
-class cBoarderSequence : public tUnknown1EAAF0 {
+class cBoarderSequence : public tUnknown1EAAF0, public cSequenceRecord {
 public:
+    cBoarderSequence() { init(); }
     // Its virtual table is at 0x2AC230.
     virtual void release(); // back to the pool
     virtual void reset();
@@ -162,6 +205,7 @@ public:
     cUnknownClip* getAnim(int index);
     cUnknownClip* func_001490C0(int index);
     cUnknownRider* getRider();
+    cBoarder* getBoarder() const { return reinterpret_cast<cBoarder*>(Rider); } // the rider in a race
     void setRider(cUnknownRider* rider);
     void setEndHandler(cSequenceExpire* handler);
     void setUpdateHandler(cSequenceUpdate* handler);
@@ -172,20 +216,6 @@ public:
     void fadeOut(int frames);
     const int* words() const { return reinterpret_cast<const int*>(&Flags); } // the flags as two words
 
-    /* 0x1D4 */ int Unknown1D4; // the start of the 0x4C bytes a replay keeps
-    /* 0x1D8 */ int Unknown1D8;
-    /* 0x1DC */ int Id; // the clip's id
-    /* 0x1E0 */ int Category;
-    /* 0x1E4 */ int Count;
-    /* 0x1E8 */ float Frames[3];
-    /* 0x1F4 */ float Weights[3];
-    /* 0x200 */ int HasUpdateRule;
-    /* 0x204 */ int Unknown204;
-    /* 0x208 */ int HoldFrame;
-    /* 0x20C */ int IsFlipped;
-    /* 0x210 */ int HasExpireRule;
-    /* 0x214 */ tUnknownClipFlags Flags; // the events passed in the last step
-    /* 0x21C */ int Variant; // which of a state's variants was picked
     /* 0x220 */ cUnknownRider* Rider;
     /* 0x224 */ cUnknownClip* Anims[3];
     /* 0x230 */ unsigned short Unknown230[4]; // the clip code of each layer
@@ -194,36 +224,6 @@ public:
 };
 
 extern "C" void blendAngleList(void* out, const void* next, int count, float amount);
-
-// The part of a state a replay keeps (from 0x1D4).
-struct tUnknownClipStateRecord {
-    int Size;
-    int Marker;
-    char Unknown08[0x44];
-};
-
-struct tUnknownClipInfo {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ unsigned int Unknown0C;
-    /* 0x10 */ char Unknown10[0x1C];
-};
-
-// An entry of the pool of 150 clip states (constructor 0x147610).
-class cUnknown147658 {
-public:
-    cUnknown147658();
-    void setChild(int index, int value);
-
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ tUnknownClipInfo* Unknown08;
-    /* 0x0C */ int Unknown0C[8];
-    /* 0x2C */ char Unknown2C[0x84]; // a frame's blended joints
-    /* 0xB0 */ char UnknownB0[0xC]; // a frame's blended position
-    /* 0xBC */ char* UnknownBC;
-};
 
 // A stack of 150 free objects (vtable pointer at 0x8; the objects themselves at 0xC, in the derived classes).
 class cUnknownPool {
@@ -260,7 +260,7 @@ public:
     virtual void purge();
     virtual void reset(void* item);
 
-    /* 0x0C */ cUnknown147658* Objects;
+    /* 0x0C */ cUnknownClip* Objects;
 };
 
 // The pool of the clips that are played ("BdrSeqPool"; 0x240 bytes each).
@@ -272,7 +272,7 @@ public:
     virtual void purge();
     virtual void reset(void* item);
 
-    /* 0x0C */ char* Objects;
+    /* 0x0C */ cBoarderSequence* Objects;
 };
 
 #include "ai/asyncbigfile.h" // the big file the anim banks are loaded from
@@ -296,7 +296,7 @@ public:
     }
     ~tUnknownAnimEntry();
     char* func_001466F8(int index);
-    void func_00146718(int index, cUnknown147658* state);
+    void func_00146718(int index, cUnknownClip* state);
     void load(const char* name, int flags);
     void setFile(tUnknownAnimFile* file);
     void unload();
@@ -326,7 +326,7 @@ public:
     int streamLessonBanks();
     int loadLessonBanks();
     void loadRaceBanks();
-    class cUnknown147658* createClipNode(int bank, int clip);
+    class cUnknownClip* createClipNode(int bank, int clip);
     void freeState(void* item);
     void freeClip(void* item);
 
@@ -342,15 +342,6 @@ extern cUnknown146910 gAnimBankMan;
 extern unsigned short kPlayerClipCodes[][3]; // clip codes (by stance) for each of the player's clips
 extern const char* kAnimationFiles[];
 extern "C" void* FILE_loadpack(const char* name, int flags);
-
-class cUnknown148BD8 {
-public:
-    void func_00148BD8(int first, int second);
-
-    /* 0x000 */ char Unknown000[0x3A8];
-    /* 0x3A8 */ int Unknown3A8;
-    /* 0x3AC */ int Unknown3AC;
-};
 
 void loadStartGateBanks(void* self, int unknown);
 float getClipStateProgress(cBoarderSequence* state);
