@@ -158,7 +158,7 @@ void cComputer::Init()
     initSkill();
     mTargetID = -1;
     mAccuracy = BaseAccuracy;
-    CurrentHandler = D_00277BA0[kCruise_FollowPath];
+    CurrentHandler = _9cComputer$mCruiseLogic[kCruise_FollowPath];
     HandlerIndex = kCruise_FollowPath;
 }
 #endif

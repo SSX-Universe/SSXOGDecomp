@@ -101,8 +101,8 @@ public:
     void DecSpeechAmount();
     // Each plays one sound of bank 0 through slot 7.
     void PlayFrontEndSelect();
-    void func_001FAED8();
-    void func_001FAF10();
+    void PlayFrontEndForward();
+    void PlayFrontEndBack();
     void PlayCharacterMove();
     void func_001FAFA8();
     void func_001FAFE0();

@@ -62,11 +62,11 @@ void c2DRender::drawRect(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("render/2drender", func_0019F868__9c2DRenderffffG5tARGBT5T5T5);
+INCLUDE_ASM("render/2drender", drawRect__9c2DRenderffffG5tARGBT5T5T5);
 #ifdef SKIP_ASM
 // 92.4%: differing rows checked against the assembly; the conversions of each vertex's colour are in another order.
 // Written with setVertex() as the others are it is further off.
-void c2DRender::func_0019F868(float x, float y, float w, float h, tARGB topLeft, tARGB topRight, tARGB bottomLeft,
+void c2DRender::drawRect(float x, float y, float w, float h, tARGB topLeft, tARGB topRight, tARGB bottomLeft,
                                    tARGB bottomRight)
 {
     tBxVertex verts[4];
@@ -109,10 +109,10 @@ void c2DRender::func_0019F868(float x, float y, float w, float h, tARGB topLeft,
 }
 #endif
 
-INCLUDE_ASM("render/2drender", func_0019FB08__9c2DRenderffffffff);
+INCLUDE_ASM("render/2drender", drawTexturedRect__9c2DRenderffffffff);
 #ifdef SKIP_ASM
 // 96.6%: differing rows checked against the assembly; the second vertex only, as in drawRect.
-void c2DRender::func_0019FB08(float x, float y, float w, float h, float top, float left, float right, float bottom)
+void c2DRender::drawTexturedRect(float x, float y, float w, float h, float top, float left, float right, float bottom)
 {
     tBxVertex verts[4];
     float x2 = x + w;
@@ -142,10 +142,10 @@ void c2DRender::func_0019FB08(float x, float y, float w, float h, float top, flo
 }
 #endif
 
-INCLUDE_ASM("render/2drender", func_0019FC90__9c2DRenderffffffff);
+INCLUDE_ASM("render/2drender", drawRotatedTexturedRect__9c2DRenderffffffff);
 #ifdef SKIP_ASM
 // 96.6%: checked against the assembly; the behaviour is the same; the second vertex only, as in drawRect.
-void c2DRender::func_0019FC90(float x, float y, float w, float h, float top, float left, float right, float bottom)
+void c2DRender::drawRotatedTexturedRect(float x, float y, float w, float h, float top, float left, float right, float bottom)
 {
     tBxVertex verts[4];
     // The quad is turned a quarter turn: h runs along the screen's x and w along its y.
@@ -194,15 +194,15 @@ void c2DRender::drawLine(float x1, float y1, float x2, float y2)
     verts[1].V = 1.0f;
     verts[1].Q = 1.0f;
     setVertex(verts[1], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
-    D_00295E90.func_001A0390(2, verts, 0);
+    D_00295E90.RenderLineStrip(2, verts, 0);
 }
 #endif
 
-INCLUDE_ASM("render/2drender", func_0019FF30__9c2DRenderffffRC5tARGBT5);
+INCLUDE_ASM("render/2drender", drawLine__9c2DRenderffffRC5tARGBT5);
 #ifdef SKIP_ASM
 // 99.5%: differing rows checked against the assembly; the two alphas are in each other's registers. With
 // setVertex() it is further off.
-void c2DRender::func_0019FF30(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end)
+void c2DRender::drawLine(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end)
 {
     tBxVertex verts[2];
     float z = Depth;
@@ -230,15 +230,15 @@ void c2DRender::func_0019FF30(float x1, float y1, float x2, float y2, const tARG
     verts[1].B = static_cast<int>(b1 * 128.0f);
     verts[1].A = static_cast<int>(a1 * 128.0f);
     verts[1].Position = t4Vector(x2, y2, z, 1.0f);
-    D_00295E90.func_001A0390(2, verts, 0);
+    D_00295E90.RenderLineStrip(2, verts, 0);
 }
 #endif
 
-INCLUDE_ASM("render/2drender", func_001A0070__9c2DRenderffff);
+INCLUDE_ASM("render/2drender", drawRectOutline__9c2DRenderffff);
 #ifdef SKIP_ASM
 // 74.9%: differing rows checked against the assembly; the four colour values are in other registers and so their
 // stores are in another order.
-void c2DRender::func_001A0070(float x, float y, float w, float h)
+void c2DRender::drawRectOutline(float x, float y, float w, float h)
 {
     tBxVertex verts[5];
     float x2 = x + w;
@@ -268,14 +268,14 @@ void c2DRender::func_001A0070(float x, float y, float w, float h)
     verts[4].V = 0.0f;
     verts[4].Q = 1.0f;
     setVertex(verts[4], t4Vector(x, y, z, 1.0f), r, g, b, a);
-    D_00295E90.func_001A0390(5, verts, 0);
+    D_00295E90.RenderLineStrip(5, verts, 0);
 }
 #endif
 
-INCLUDE_ASM("render/2drender", func_001A0230__9c2DRenderffffff);
+INCLUDE_ASM("render/2drender", drawTriangle__9c2DRenderffffff);
 #ifdef SKIP_ASM
 // 96.5%: differing rows checked against the assembly; the second vertex only, as in drawRect.
-void c2DRender::func_001A0230(float x1, float y1, float x2, float y2, float x3, float y3)
+void c2DRender::drawTriangle(float x1, float y1, float x2, float y2, float x3, float y3)
 {
     tBxVertex verts[3];
     float r = Colour.R;
@@ -305,9 +305,9 @@ c2DRender gShapeRenderer;
 #endif
 
 // This file's copies of two of the graphics manager's inline functions.
-INCLUDE_ASM("render/2drender", func_001A0390__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("render/2drender", RenderLineStrip__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001A0390(int numVertices, const tBxVertex* vertices, int unknown)
+void cUnknown295E90::RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
     D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
 }

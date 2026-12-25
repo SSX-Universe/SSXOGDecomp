@@ -23,7 +23,7 @@ int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
 void bxLogPrint(const char* format, ...); // a print (unnamed)
 
 // What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
-extern float D_002C5528;
+extern float gSfxVolumeScale;
 
 INCLUDE_ASM("sound/bankmonitor", __20cBankMonitorInstance);
 #ifdef SKIP_ASM
@@ -208,7 +208,7 @@ void cBankMonitorInstance::VolUpdate(int Vol)
     int vol = (Vol <? 127) >? 0;
     switch (mMonitorType) {
     case MONITOR_BANK:
-        vol = (int)(D_002C5528 * vol);
+        vol = (int)(gSfxVolumeScale * vol);
         if (Vol == -1) {
             SNDstop(mHandle);
         } else {
@@ -633,5 +633,5 @@ void func_001F60A0(void* block)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-float D_002C5528 = 1.0f;
+float gSfxVolumeScale = 1.0f;
 #endif

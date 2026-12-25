@@ -116,7 +116,7 @@ struct tGameView {
 class cGameState : public cReplayRecordHeader {
 };
 
-// One surface's settings, as func_0021AA98 fills them (the table the game keeps at 0x1C). Size 0x60.
+// One surface's settings, as init fills them (the table the game keeps at 0x1C). Size 0x60.
 struct tSurfData {
     /* 0x00 */ float Gravity; // the gravity (SSX 3's Gravity)
     /* 0x04 */ float Unknown04; // the three terms of the friction, by speed
@@ -148,7 +148,7 @@ struct tSurfData {
 // Two of its objects (unnamed): "SnowCache" at 0x1C and "WorldConf" at 0x20.
 class cSurfPropCache {
 public:
-    void func_0021AA98();
+    void init();
     void func_0021B420(); // empty
 
     /* 0x000 */ tSurfData Unknown000[18]; // one for each surface type (descriptive)

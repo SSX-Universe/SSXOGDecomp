@@ -44,13 +44,13 @@ public:
     cSplineCursor() { Segment = 0; }
     ~cSplineCursor();
     void init(int index);
-    cSplineSegment* func_00218898(); // the spline's first segment
-    cSplineSegment* func_002188D8(float distance);
-    cSplineSegment* func_00218968(float distance);
+    cSplineSegment* getFirstSegment(); // the spline's first segment
+    cSplineSegment* findSegmentForward(float distance);
+    cSplineSegment* findSegmentBackward(float distance);
     void getPos(t4vect* position, t4vect* direction, float distance);
-    int func_00218AD0(); // is its box in view?
-    void func_00218B58(const tUnknown1FA108* colour); // draws the path
-    float func_00218D68(); // the length of the whole path
+    int isVisible(); // is its box in view?
+    void draw(const tUnknown1FA108* colour); // draws the path
+    float calcLength(); // the length of the whole path
     float getLength() const { return Length; }
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);

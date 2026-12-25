@@ -13,7 +13,7 @@ public:
     void init(); // SSX 3's init
     void purge(); // SSX 3's purge
     void onFrameDrawn(); // empty on the PS2 (SSX 3's func_00361F90)
-    void func_001CF578(); // SSX 3's resetCounters
+    void resetCounters(); // SSX 3's resetCounters
 
     /* 0x00 */ int IntcHandlerId; // descriptive name: the VIF1 handler's, -1 when there is none
     /* 0x04 */ int Unknown04;

@@ -22,7 +22,7 @@ struct tCullWorld {
     char Unknown00[0x2C];
     tCullObject* Objects;
 };
-extern tCullWorld* D_0029A7B0[];
+extern tCullWorld* gCullWorld[];
 extern "C" tCullList* findBoxCell(tCullWorld* world, const t3Vector& position);
 extern "C" int isPointInVolume(tCullObject* object, const t3Vector& position);
 
@@ -48,7 +48,7 @@ extern "C" void func_00104978(cBoarder* rider)
         return;
     }
     cGame* game = D_002852F8.getGame();
-    tCullWorld* world = D_0029A7B0[0];
+    tCullWorld* world = gCullWorld[0];
     t3Vector position;
     position = game->parseButtons()->View.Position;
     tCullList* list = findBoxCell(world, rider->StartPos);

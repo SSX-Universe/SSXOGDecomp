@@ -47,10 +47,10 @@ struct SNDSPUSTATE {
 
 static inline SNDSPUSTATE* spustate()
 {
-    return reinterpret_cast<SNDSPUSTATE*>(&D_0029AD00);
+    return reinterpret_cast<SNDSPUSTATE*>(&SndDrvPs2);
 }
 
-extern int D_002A1AE0[];   // the size of each reverb mode's work area
+extern int sndreverbmemsize[];   // the size of each reverb mode's work area
 extern char D_002A1AC8[];  // the software effect's default parameters
 extern int sndmix[];   // the software mixer's effect calls
 
@@ -137,7 +137,7 @@ extern "C" void func_0022C6C0(int type, int depth, int param)
     } else if (type == 120) {
         type = 7;
     }
-    spustate()->reverbstart = (0x200000 - D_002A1AE0[type]) >> 6;
+    spustate()->reverbstart = (0x200000 - sndreverbmemsize[type]) >> 6;
     spustate()->reverbmode = type;
     spustate()->reverbdepth = depth;
     spustate()->reverbparam = param;
@@ -185,8 +185,8 @@ extern "C" int func_0022C878(int flags)
 {
     int bus = flags & ~0xE0;
 
-    reinterpret_cast<unsigned char*>(&D_0029AD00)[0x3BD1 + bus] = flags;
-    D_0029AD00.Unknown3BC8 = func_0022C7A0;
+    reinterpret_cast<unsigned char*>(&SndDrvPs2)[0x3BD1 + bus] = flags;
+    SndDrvPs2.Unknown3BC8 = func_0022C7A0;
     if (sndgs.installed) {
         func_0022C7A0(flags, sndgs.fxbus[bus].Unknown00);
     }
@@ -266,13 +266,13 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 extern "C" void SNDPLATFORM_set3dpos(int key)
 {
     CHANPUB* chan = &sndgs.chan[key];
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     int i;
 
     if (platsettings()->outputchannels == 1) {
         for (i = 0; i < plat->numchan; i++) {
-            D_0029AD00.voice[chan->voices[i]].left = 0x5F;
-            D_0029AD00.voice[chan->voices[i]].right = 0x5F;
+            SndDrvPs2.voice[chan->voices[i]].left = 0x5F;
+            SndDrvPs2.voice[chan->voices[i]].right = 0x5F;
         }
     } else if (plat->numchan == 1) {
         func_0022AA80(chan->azimuth, &plat->left);
@@ -287,7 +287,7 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
                 plat->azimuth[i] = 0;
             }
             func_0022AA80(plat->azimuth[i] + sndgs.srcchancfg3d[plat->numchan - 1][i],
-                          &D_0029AD00.voice[chan->voices[i]].left);
+                          &SndDrvPs2.voice[chan->voices[i]].left);
         }
     }
     SNDPLATFORM_setvol(key);
@@ -316,7 +316,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
                                       int pad2, int lowpass, int highpass)
 {
     CHANPUB* chan = &sndgs.chan[voice];
-    SNDPLATVOICE* plat = &D_0029AD00.voice[voice];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[voice];
     int i;
 
     chan->samplerate = patch->samplerate;
@@ -327,7 +327,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         plat->azimuth[i] = patch->Unknown88[i];
     }
     if (plat->rendermode & 8) {
-        int* counter = reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0029AD00) + 0x3BD4);
+        int* counter = reinterpret_cast<int*>(reinterpret_cast<char*>(&SndDrvPs2) + 0x3BD4);
 
         SNDPLATFORM_setpitch(voice);
         SNDPLATFORM_set3dpos(voice);
@@ -335,16 +335,16 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         for (i = 0; i < plat->numchan; i++) {
             int v = chan->voices[i];
 
-            D_0029AD00.voice[v].spuaddr = patch->paudioramaddr[0];
+            SndDrvPs2.voice[v].spuaddr = patch->paudioramaddr[0];
             if (i == 1) {
-                D_0029AD00.voice[chan->voices[1]].spuaddr += (chan->frames << 4) / 28u;
+                SndDrvPs2.voice[chan->voices[1]].spuaddr += (chan->frames << 4) / 28u;
             }
             *counter += 0x200000;
-            D_0029AD00.hw[v].active = D_0029AD00.voice[v].spuaddr | *counter;
-            D_0029AD00.Unknown0190[v] = D_0029AD00.voice[v].spuaddr;
+            SndDrvPs2.hw[v].active = SndDrvPs2.voice[v].spuaddr | *counter;
+            SndDrvPs2.Unknown0190[v] = SndDrvPs2.voice[v].spuaddr;
         }
     } else {
-        if (D_0029AD00.iopbuffer == 0) {
+        if (SndDrvPs2.iopbuffer == 0) {
             return -9;
         }
         for (i = 0; i < plat->numchan; i++) {
@@ -631,9 +631,9 @@ extern "C" void func_0022D758(int* addr, int* size)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 // The size of each reverb mode's work area.
-int D_002A1AE0[10] = { 0x10, 0x226C0, 0x21F40, 0x24840, 0x26FE0, 0x2ADE0, 0x2F6C0, 0x38040, 0x38040, 0x23C00 };
+int sndreverbmemsize[10] = { 0x10, 0x226C0, 0x21F40, 0x24840, 0x26FE0, 0x2ADE0, 0x2F6C0, 0x38040, 0x38040, 0x23C00 };
 
-SNDPLATSTATE D_0029AD00 = { 0 };
+SNDPLATSTATE SndDrvPs2 = { 0 };
 
 char D_002A1AC8[24] = { 70, 88, 0, 0, 4, 0, 0, -6, 0, 100, 64, 0, 0, 70, 64, 95, 0, 49, 76, 0, 0, 34, 76, 95 };
 #endif

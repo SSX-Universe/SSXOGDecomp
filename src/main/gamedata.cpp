@@ -47,9 +47,9 @@ class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 
 extern tRiderDef gRiderRecords[];
-extern tBoardDef D_0027E0C0[];
+extern tBoardDef kBoardDefs[];
 extern tRiderCourseDefs gBoardInfo[];
-extern int D_002C4664; // a flag that unlocks everything
+extern int gCheatUnlockAll; // a flag that unlocks everything
 extern int D_002C4670;
 
 cGameData gGameData;
@@ -414,9 +414,9 @@ int cGameData::hasOpenedUntracked()
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00152EE8__9cGameDatai);
+INCLUDE_ASM("main/gamedata", hasCareer__9cGameDatai);
 #ifdef SKIP_ASM
-bool cGameData::func_00152EE8(int player)
+bool cGameData::hasCareer(int player)
 {
     return Slots[findSlot(player)].Career != 0;
 }
@@ -897,7 +897,7 @@ INCLUDE_ASM("main/gamedata", isRiderOpen__9cGameDatai);
 #ifdef SKIP_ASM
 int cGameData::isRiderOpen(int bit)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     return (Unknown0008 >> bit) & 1;
@@ -918,7 +918,7 @@ INCLUDE_ASM("main/gamedata", isCourseOpen__9cGameDatai);
 int cGameData::isCourseOpen(int course)
 {
     int bits[9] = { -0x401, -0x401, -0x609, -0x641, -0x609, -0x641, -0x37C, -0x401, -1 };
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return (bits[Roster.Mode] >> course) & 1;
     }
     if (Roster.Mode >= 4 && Roster.Mode <= 6) {
@@ -941,7 +941,7 @@ INCLUDE_ASM("main/gamedata", isThisCourseOpen__9cGameDatai);
 #ifdef SKIP_ASM
 int cGameData::isThisCourseOpen(int mode)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     if (mode == 4 || mode == 5) {
@@ -961,7 +961,7 @@ INCLUDE_ASM("main/gamedata", hasBoard__9cGameDataii);
 #ifdef SKIP_ASM
 int cGameData::hasBoard(int player, int bit)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     int index = findSlot(player);
@@ -975,7 +975,7 @@ INCLUDE_ASM("main/gamedata", hasOutfit__9cGameDataii);
 #ifdef SKIP_ASM
 int cGameData::hasOutfit(int player, int bit)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     int index = findSlot(player);
@@ -989,14 +989,14 @@ INCLUDE_ASM("main/gamedata", hasSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
 int cGameData::hasSpecialBoard(int player, int board)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     int index = findSlot(player);
     ASSERT(Slots[index].Index == player);
     ASSERT(board < 8);
     tRiderCareer* career = Slots[index].Career;
-    return career->Unknown04 + career->Unknown08 >= D_0027E0C0[board].Unknown08;
+    return career->Unknown04 + career->Unknown08 >= kBoardDefs[board].Unknown08;
 }
 #endif
 
@@ -1097,7 +1097,7 @@ struct tRiderDoneSet {
     /* 0x0C */ int Unknown0C[2];
 };
 
-extern int D_00284E18[]; // per rider: which run of 50 entries of D_00284128 is theirs
+extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of D_00284128 is theirs
 struct tUnknown284128 {
     /* 0x0 */ int Unknown0;
     /* 0x4 */ int Unknown4;
@@ -1115,7 +1115,7 @@ static inline bool isClear(const int* set, int bit)
 
 extern "C" int func_00154B78(const tRiderDoneSet* set, int id)
 {
-    int group = D_00284E18[set->Rider];
+    int group = kRiderTrickIndex[set->Rider];
     for (int i = group * 50; i < group * 50 + 50; i++) {
         if (D_00284128[i].Unknown4 == id) {
             int bit = i % 50;
@@ -1202,7 +1202,7 @@ void cGameData::getStats(int player, tAIUnknownStat* stat)
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
-    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
     tRiderCourseDef* course = &gBoardInfo[record->Rider].Courses[record->Board];
     fillStats(&Slots[index], def, course, stat);
 }
@@ -1218,7 +1218,7 @@ void cGameData::getStatsWithBoard(int player, int course, tAIUnknownStat* stat)
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
-    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
     fillStats(&Slots[index], def, &gBoardInfo[record->Rider].Courses[course], stat);
 }
 #endif
@@ -1231,7 +1231,7 @@ void cGameData::getStatsWithSpecialBoard(int player, int board, tAIUnknownStat* 
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     tRiderCourseDef* course = &gBoardInfo[record->Rider].Courses[record->Board];
-    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
     fillStats(&Slots[index], def, course, stat);
 }
 #endif
@@ -1824,7 +1824,7 @@ void cGameData::func_00156388()
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], Roster.Players);
+            setupRacePlayer(&Slots[i], Roster.Players);
             Roster.NumPlayers = 1;
             break;
         }
@@ -1839,23 +1839,23 @@ void cGameData::setupLesson()
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], Roster.Players);
+            setupRacePlayer(&Slots[i], Roster.Players);
             break;
         }
     }
     switch (D_002852F8.Language) {
     case 1:
     default:
-        func_00158C78(&gRiderRecords[1], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[1], 0, &Roster.Players[1]);
         break;
     case 3:
-        func_00158C78(&gRiderRecords[6], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[6], 0, &Roster.Players[1]);
         break;
     case 2:
-        func_00158C78(&gRiderRecords[2], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[2], 0, &Roster.Players[1]);
         break;
     case 0:
-        func_00158C78(&gRiderRecords[3], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[3], 0, &Roster.Players[1]);
         break;
     }
     Roster.NumPlayers = 1;
@@ -1877,7 +1877,7 @@ void cGameData::setupRandomRoster()
     }
     SORT_shell(24, keys, order);
     for (i = 0; i < Roster.NumPlayers; i++) {
-        func_00158C78(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
+        setupRacePlayer(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
     }
 }
 #endif
@@ -1898,7 +1898,7 @@ void cGameData::setupComputers()
     }
     SORT_shell(24, keys, order);
     for (i = 0; i < Roster.NumPlayers; i++) {
-        func_00158C78(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
+        setupRacePlayer(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
     }
     D_002C4680 = 0;
 }
@@ -1932,7 +1932,7 @@ void cGameData::setupRace()
             used |= 1 << Slots[i].Record->Rider;
             career = Slots[i].Career;
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], &Roster.Players[count]);
+            setupRacePlayer(&Slots[i], &Roster.Players[count]);
             count++;
             Slots[i].Record->Outfit = saved;
             if (count > Roster.NumPlayers - 1) {
@@ -1943,10 +1943,10 @@ void cGameData::setupRace()
     for (int k = 0; k < 24; k++) {
         if ((used & (1 << gRiderRecords[k].Unknown00)) == 0) {
             if (career) {
-                func_00158C78(&gRiderRecords[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
+                setupRacePlayer(&gRiderRecords[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
                               &Roster.Players[count]);
             } else {
-                func_00158C78(&gRiderRecords[k], 0, &Roster.Players[count]);
+                setupRacePlayer(&gRiderRecords[k], 0, &Roster.Players[count]);
             }
             count++;
             if (count > Roster.NumPlayers - 1) {
@@ -1976,7 +1976,7 @@ void cGameData::setupVersus()
                 }
             }
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], &Roster.Players[count]);
+            setupRacePlayer(&Slots[i], &Roster.Players[count]);
             Slots[i].Record->Outfit = saved;
             count++;
         }
@@ -2042,7 +2042,7 @@ void cGameData::resetProgress(int rider)
             career->OpenOutfits |= 1 << i;
         }
     }
-    func_00159178(career->Unknown0C, &gRiderRecords[rider].Unknown08);
+    averageStats(career->Unknown0C, &gRiderRecords[rider].Unknown08);
     for (i = 0; i < 4; i++) {
         career->Unknown10[i] = static_cast<int>(career->Unknown0C[i] * 0.3f + 0.5f);
     }
@@ -2262,7 +2262,7 @@ tRiderCourseDefs gBoardInfo[24] = {
     { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
 };
 
-tBoardDef D_0027E0C0[8] = {
+tBoardDef kBoardDefs[8] = {
     { 0, reinterpret_cast<int>("Rammstein"), 5, { 0, 0, 0x63, 0 } },
     { 1, reinterpret_cast<int>("Volt"), 20, { 0, 0x27, 0, 0 } },
     { 2, reinterpret_cast<int>("Vite 2"), 35, { 0, 0, 0, 0x27 } },
@@ -2323,7 +2323,7 @@ tUnknown27DDC0 D_0027DDC0[24][4] = {
 #ifdef SKIP_ASM
 // The unit's small variables.
 int D_002C4660 = 1;
-int D_002C4664 = 0;
+int gCheatUnlockAll = 0;
 int D_002C4668 = 0;
 int D_002C466C = 0;
 int D_002C4670 = 0;

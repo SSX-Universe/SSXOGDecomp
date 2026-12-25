@@ -7,7 +7,7 @@
 #include "main/game.h"
 #include "object/counternode.h"
 extern "C" {
-void func_001C51E8(cUnknown2913B0*, int value, int one);
+void SetDepthMask(cUnknown2913B0*, int value, int one);
 }
 class tUVScrollModel;
 class tWorldMaterial;
@@ -40,18 +40,18 @@ struct tUnknown1E84F8Item {
 };
 struct tMdrModelFile;
 struct tMdrMeshData;
-tMdrMeshData* func_0021A900(tMdrModelFile* file, int index);
+tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
 extern char D_0027B810[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8018__FP11cCourseData);
+INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseModels__FP11cCourseData);
 #ifdef SKIP_ASM
 // 82.06%: checked against the assembly; the behaviour is the same; registers, the stack layout and induction
 // variables differ.
 // Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
-void func_001E8018(cCourseData* course)
+void drawCourseModels(cCourseData* course)
 {
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     D_00295E90.SetPixelTest(0, 2, 0.01f);
     for (int i = 0; i < 0xA2; i++) {
         tPS2TGroup* group = course->Unknown050.getGroup(i);
@@ -87,42 +87,42 @@ void func_001E8018(cCourseData* course)
                     int frame = 0;
                     for (int k = 0; k < model->NumMeshes; k++) {
                         if (model->Meshes[k]->Unknown1C) {
-                            tMdrMeshData* data = func_0021A900(reinterpret_cast<tMdrModelFile*>(model), frame++);
+                            tMdrMeshData* data = getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++);
                             static_cast<tDrawMatrix&>(matrices[k]) = *reinterpret_cast<tDrawMatrix*>(data);
                         } else {
                             matrices[k].identity();
                         }
                     }
-                    D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model),
+                    D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(model),
                                              reinterpret_cast<tWorldMaterial*>(gCourseData.Materials), inst, lights,
                                              reinterpret_cast<int>(matrices), 0);
                 } else {
-                    D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model),
+                    D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(model),
                                              reinterpret_cast<tWorldMaterial*>(gCourseData.Materials), inst, lights, 0,
                                              0);
                 }
             }
         }
     }
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetVu1Program(0, 0);
     D_00295E90.SetPixelTest(0, 2, 0.08f);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
+INCLUDE_ASM("_Unknown/tu_001E8018", drawRecordInstance__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
 // against xori and beqz).
 // Draws the model of the instance the record names, unless it is hidden.
-void func_001E8420(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
+void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
     tInstanceRecord* instance = findCourseInstance(course, *reinterpret_cast<tInstanceId*>(record));
     tUnknown1E8420Model* model = courseModels(course)[instance->UnknownCC].Model;
     if ((model->Flags & 1) == 0) {
-        D_002913B0.func_001CB238(5, 0);
-        D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), reinterpret_cast<tWorldMaterial*>(gCourseData.Materials),
+        D_002913B0.SetVu1Program(5, 0);
+        D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(model), reinterpret_cast<tWorldMaterial*>(gCourseData.Materials),
                                  reinterpret_cast<const tInstanceRecord*>(matrix),
                                  reinterpret_cast<const t4Matrix*>(lights), 0, 0);
-        D_002913B0.func_001CB238(0, 0);
+        D_002913B0.SetVu1Program(0, 0);
     }
 }
 #endif
@@ -206,7 +206,7 @@ void func_001E84F8(cCourseData* course)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$func_001E8018__FP11cCourseData);
+INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$drawCourseModels__FP11cCourseData);
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8960__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM

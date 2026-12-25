@@ -31,8 +31,8 @@ void func_00243A00(short resetMode, short interlace, short outputMode, short fie
 void func_001712C0(cUnknown2913B0* graphics, int flag); // flips the pages
 extern "C" void func_00243BB8(int mode, int flag);
 void sendGifDma(void* packet, int count, int channel);
-extern unsigned long D_002CD740[];
-extern unsigned long D_002CC7A0[]; // the flip's GS packet
+extern unsigned long gFinishGifPacket[];
+extern unsigned long gFlipGifPacket[]; // the flip's GS packet
 extern "C" short* func_00243B40(); // the readback's two GS packets
 
 // The kernel's semaphore and thread parameters, as far as they are used here.
@@ -75,8 +75,8 @@ int GSInterruptHandler(int cause, void* arg, void* addr);
 int DMAInterruptHandler(int channel, void* arg, void* addr);
 void sendGifChain(void* packet, int channel);         // sends a packet by DMA
 
-extern int D_002C5A78; // the screen's width and height
-extern int D_002C5A7C;
+extern int gScreenWidth; // the screen's width and height
+extern int gScreenHeight;
 
 int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
@@ -495,8 +495,8 @@ int cUnknown2913B0::ApplyDisplayMode(int width, int height, int frameFormat, int
     Unknown26C = 0;
     Unknown240 = width;
     Unknown244 = height;
-    D_002C5A7C = height;
-    D_002C5A78 = width;
+    gScreenHeight = height;
+    gScreenWidth = width;
     Interlace = interlace;
     FieldMode = fieldMode;
     OutputMode = 2;
@@ -751,7 +751,7 @@ void cUnknown2913B0::FlipDisplayBuffers(int enable1, int waitVsync)
         (static_cast<unsigned long>((static_cast<unsigned int>(Unknown244) - 1) * fieldScale) << 44);
     *reinterpret_cast<volatile unsigned long*>(0x120000E0) = 0; // BGCOLOR
 
-    unsigned long* start = D_002CC7A0;
+    unsigned long* start = gFlipGifPacket;
     unsigned long* p = start;
     if (Unknown228) {
         // Copy the drawn frame into the display buffer: GIF tag, 9 A+D
@@ -865,7 +865,7 @@ void cUnknown2913B0::FlipDisplayBuffers(int enable1, int waitVsync)
     *p++ = 0x47;
     ASSERT((p - start) < 500);
     FlushCache(0);
-    sendGifDma(D_002CC7A0, (reinterpret_cast<unsigned int>(p) - reinterpret_cast<unsigned int>(start)) >> 4, 6);
+    sendGifDma(gFlipGifPacket, (reinterpret_cast<unsigned int>(p) - reinterpret_cast<unsigned int>(start)) >> 4, 6);
 }
 #endif
 
@@ -1282,9 +1282,9 @@ void cUnknown2913B0::SetDefaultDrawState()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5148__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetBlendMode__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5148(int value, int context)
+void cUnknown2913B0::SetBlendMode(int value, int context)
 {
     switch (context) {
     case 1:
@@ -1303,9 +1303,9 @@ void cUnknown2913B0::func_001C5148(int value, int context)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5198__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetTextureClamp__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5198(int value, int context)
+void cUnknown2913B0::SetTextureClamp(int value, int context)
 {
     switch (context) {
     case 1:
@@ -1324,9 +1324,9 @@ void cUnknown2913B0::func_001C5198(int value, int context)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C51E8__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetDepthMask__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C51E8(int value, int context)
+void cUnknown2913B0::SetDepthMask(int value, int context)
 {
     switch (context) {
     case 1:
@@ -1381,9 +1381,9 @@ void cUnknown2913B0::SetDrawLayer(int layer)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5310__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetAlphaSort__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C5310(int a, int b)
+void cUnknown2913B0::SetAlphaSort(int a, int b)
 {
     if (Unknown0C != a || Unknown10 != b) {
         Unknown0C = a;
@@ -1835,7 +1835,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0iPC9tBxVerte
 void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     if (!Unknown04) {
         D_00295E90.func_0011ECD8(
             reinterpret_cast<tDefaultTexture*>(D_002852F8.getGame()->Unknown7C)->Texture, 1);
@@ -2638,10 +2638,10 @@ void cUnknown2913B0::FillRect(const int* rect, const float* colour)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB238__14cUnknown2913B0ii);
+INCLUDE_ASM("render/ps2graphicsman", SetVu1Program__14cUnknown2913B0ii);
 #ifdef SKIP_ASM
 // Sets how what follows is drawn; 8 and 9 take a second value (descriptive account).
-void cUnknown2913B0::func_001CB238(int value, int value2)
+void cUnknown2913B0::SetVu1Program(int value, int value2)
 {
     switch (value) {
     case 3:
@@ -3389,23 +3389,23 @@ void cUnknown2913B0::ReadFlareDepth()
         const tModeNumbers* mode = reinterpret_cast<const tModeNumbers*>(&DisplayModes[DisplayMode]);
         for (int i = 0; i < count; i++) {
             const int* entry = reinterpret_cast<const int*>(&entries[i]);
-            D_002CD740[0] = 0x1000000000008001UL;
-            D_002CD740[3] = 0x61; // FINISH
-            D_002CD740[4] = 0x1000000000008004UL;
-            D_002CD740[1] = 0xE;
-            D_002CD740[5] = 0xE;
-            D_002CD740[2] = 0;
-            D_002CD740[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage << 5))
+            gFinishGifPacket[0] = 0x1000000000008001UL;
+            gFinishGifPacket[3] = 0x61; // FINISH
+            gFinishGifPacket[4] = 0x1000000000008004UL;
+            gFinishGifPacket[1] = 0xE;
+            gFinishGifPacket[5] = 0xE;
+            gFinishGifPacket[2] = 0;
+            gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage << 5))
                             | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZFormat)) << 24)
                             | (static_cast<long>(mode->Width >> 6) << 16)
                             | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZFormat)) << 56);
-            D_002CD740[7] = 0x50; // BITBLTBUF
-            D_002CD740[8] = entry[10] | (static_cast<long>(entry[11]) << 16);
-            D_002CD740[9] = 0x51;               // TRXPOS
-            D_002CD740[10] = 0x800000010UL;     // 16 by 8
-            D_002CD740[11] = 0x52;              // TRXREG
-            D_002CD740[13] = 0x53;              // TRXDIR
-            D_002CD740[12] = 1;                 // local to host
+            gFinishGifPacket[7] = 0x50; // BITBLTBUF
+            gFinishGifPacket[8] = entry[10] | (static_cast<long>(entry[11]) << 16);
+            gFinishGifPacket[9] = 0x51;               // TRXPOS
+            gFinishGifPacket[10] = 0x800000010UL;     // 16 by 8
+            gFinishGifPacket[11] = 0x52;              // TRXREG
+            gFinishGifPacket[13] = 0x53;              // TRXDIR
+            gFinishGifPacket[12] = 1;                 // local to host
             FlushCache(0);
             while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
             }
@@ -3417,11 +3417,11 @@ void cUnknown2913B0::ReadFlareDepth()
             }
             *reinterpret_cast<volatile unsigned long*>(0x12001000) = 2;
             func_00243BB8(0, 0);
-            sendGifDma(D_002CD740, 2, 6);
+            sendGifDma(gFinishGifPacket, 2, 6);
             while (!(*reinterpret_cast<volatile unsigned long*>(0x12001000) & 2)) {
             }
             *reinterpret_cast<volatile unsigned long*>(0x12001000) = 2;
-            sendGifDma(&D_002CD740[4], 5, 6);
+            sendGifDma(&gFinishGifPacket[4], 5, 6);
             *reinterpret_cast<volatile int*>(0x10003C00) = 0x800000;          // VIF1 FIFO reversed
             *reinterpret_cast<volatile unsigned long*>(0x12001040) = 1;       // BUSDIR
             *reinterpret_cast<volatile int*>(0x10009010) = entry[14];         // D1_MADR
@@ -3592,23 +3592,23 @@ extern "C" void BuildSunFlarePacket(cUnknown2913B0* graphics, unsigned long** pa
     if (!sun->Visible) {
         return;
     }
-    D_002CD740[0] = 0x1000000000008001UL;
-    D_002CD740[3] = 0x61; // FINISH
-    D_002CD740[5] = 0xE;
-    D_002CD740[1] = 0xE;
-    D_002CD740[4] = 0x1000000000008004UL;
-    D_002CD740[2] = 0;
-    D_002CD740[6] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage << 5))
+    gFinishGifPacket[0] = 0x1000000000008001UL;
+    gFinishGifPacket[3] = 0x61; // FINISH
+    gFinishGifPacket[5] = 0xE;
+    gFinishGifPacket[1] = 0xE;
+    gFinishGifPacket[4] = 0x1000000000008004UL;
+    gFinishGifPacket[2] = 0;
+    gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage << 5))
                     | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZFormat)) << 24)
                     | (static_cast<long>(mode->Width >> 6) << 16)
                     | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZFormat)) << 56);
-    D_002CD740[8] = sun->BlockX | (static_cast<long>(sun->BlockY) << 16);
-    D_002CD740[13] = 0x53;              // TRXDIR
-    D_002CD740[7] = 0x50;               // BITBLTBUF
-    D_002CD740[9] = 0x51;               // TRXPOS
-    D_002CD740[10] = 0x1000000010UL;    // 16 by 16
-    D_002CD740[11] = 0x52;              // TRXREG
-    D_002CD740[12] = 1;                 // local to host
+    gFinishGifPacket[8] = sun->BlockX | (static_cast<long>(sun->BlockY) << 16);
+    gFinishGifPacket[13] = 0x53;              // TRXDIR
+    gFinishGifPacket[7] = 0x50;               // BITBLTBUF
+    gFinishGifPacket[9] = 0x51;               // TRXPOS
+    gFinishGifPacket[10] = 0x1000000010UL;    // 16 by 16
+    gFinishGifPacket[11] = 0x52;              // TRXREG
+    gFinishGifPacket[12] = 1;                 // local to host
     FlushCache(0);
     while (*reinterpret_cast<volatile int*>(0x10009000) & 0x100) {
     }
@@ -3620,11 +3620,11 @@ extern "C" void BuildSunFlarePacket(cUnknown2913B0* graphics, unsigned long** pa
     }
     *reinterpret_cast<volatile unsigned long*>(0x12001000) = 2;
     func_00243BB8(0, 0);
-    sendGifDma(D_002CD740, 2, 6);
+    sendGifDma(gFinishGifPacket, 2, 6);
     while (!(*reinterpret_cast<volatile unsigned long*>(0x12001000) & 2)) {
     }
     *reinterpret_cast<volatile unsigned long*>(0x12001000) = 2;
-    sendGifDma(&D_002CD740[4], 5, 6);
+    sendGifDma(&gFinishGifPacket[4], 5, 6);
     *reinterpret_cast<volatile int*>(0x10003C00) = 0x800000;          // VIF1 FIFO reversed
     *reinterpret_cast<volatile unsigned long*>(0x12001040) = 1;       // BUSDIR
     *reinterpret_cast<volatile int*>(0x10009010) = reinterpret_cast<int>(sun->Data); // D1_MADR
@@ -3846,8 +3846,8 @@ cPS2IntC gPS2IntC = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5A78 = 0;
-int D_002C5A7C = 0;
+int gScreenWidth = 0;
+int gScreenHeight = 0;
 // The sun rays' angles.
 extern const float D_002B73C8[37] = {
     0.0f, 0.261799008f, 0.453785986f, 0.541051984f, 0.698131979f, 0.959931016f,

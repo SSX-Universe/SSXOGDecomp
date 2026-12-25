@@ -2,7 +2,7 @@
 
 #ifdef SKIP_ASM
 #include "memclass.h"
-extern int D_002C5A2C; // why the last heap check failed
+extern int gHeapCheckError; // why the last heap check failed
 extern "C" {
 int func_0023BFE8(const void* address, int size, int flags);
 int func_0023B9EC(const void* data, int bytes);
@@ -22,7 +22,7 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
         if (block->type & 0x8000) {
             return 2;
         }
-        D_002C5A2C = 2;
+        gHeapCheckError = 2;
     } else if (signature == 0x4246) {
         if (block->type & 0x4000) {
             FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(block);
@@ -33,7 +33,7 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
                 (other->signature == signature || other->signature == 0x4253)) {
                 ok = 1;
             } else {
-                D_002C5A2C = 1;
+                gHeapCheckError = 1;
             }
             result = ok;
             if (ok) {
@@ -44,7 +44,7 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
                     (other->signature == 0x4246 || other->signature == 0x4253)) {
                     both = 1;
                 } else {
-                    D_002C5A2C = 1;
+                    gHeapCheckError = 1;
                 }
                 result = both;
             }
@@ -56,9 +56,9 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
         if (func_0023B9EC(reinterpret_cast<char*>(block) + block->size + sizeof(MEMBLOCK), 4) == 0x42454E44) {
             return 1;
         }
-        D_002C5A2C = 3;
+        gHeapCheckError = 3;
     } else {
-        D_002C5A2C = 4;
+        gHeapCheckError = 4;
     }
     return result;
 }
@@ -87,7 +87,7 @@ extern "C" int func_0023B638(int classID)
                 if (block->type & 0x8000) {
                     linked = 2;
                 } else {
-                    D_002C5A2C = 2;
+                    gHeapCheckError = 2;
                 }
             } else if (block->signature == 0x4246) {
                 if (block->type & 0x4000) {
@@ -95,16 +95,16 @@ extern "C" int func_0023B638(int classID)
 
                     linked = free->nextfree->prevfree == free && free->prevfree->nextfree == free;
                     if (!linked) {
-                        D_002C5A2C = 5;
+                        gHeapCheckError = 5;
                     }
                 }
             } else if (block->signature == 0x424D) {
                 linked = block->next->prev == block && block->prev->next == block;
                 if (!linked) {
-                    D_002C5A2C = 5;
+                    gHeapCheckError = 5;
                 }
             } else {
-                D_002C5A2C = 4;
+                gHeapCheckError = 4;
             }
             if (!linked) {
                 ok = 0;
@@ -130,7 +130,7 @@ extern "C" int func_0023B638(int classID)
             closed = free == head;
         }
         if (!closed) {
-            D_002C5A2C = 6;
+            gHeapCheckError = 6;
         }
         ok = closed;
     }
@@ -159,5 +159,5 @@ extern "C" int func_0023B858(void)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5A2C = 0;
+int gHeapCheckError = 0;
 #endif

@@ -155,9 +155,9 @@ void* cOfflineObject::find(const char* name, void** file, void** fallback, int k
 }
 #endif
 
-INCLUDE_ASM("camera/camfile", func_00160B08__14cOfflineObjectPCcT1PPvT3i);
+INCLUDE_ASM("camera/camfile", findOfNode__14cOfflineObjectPCcT1PPvT3i);
 #ifdef SKIP_ASM
-void* cOfflineObject::func_00160B08(const char* name, const char* suffix, void** file, void** fallback, int kind)
+void* cOfflineObject::findOfNode(const char* name, const char* suffix, void** file, void** fallback, int kind)
 {
     void* data = 0;
     if (file) {

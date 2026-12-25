@@ -27,7 +27,7 @@ extern tSleeper gSleepers[256];
 extern int gMainThreadId;   // the main thread's id
 extern int threadmutex;   // the lock of gSleepers
 extern void* gEndedThreadStack; // the stack of the last thread that ended, until func_0023EED8 frees it
-extern int D_002C5AB4;   // the timer's ticks a second
+extern int TIMERhz;   // the timer's ticks a second
 #endif
 
 INCLUDE_ASM("realcore/system/ps2/threads", wakeSleepers);
@@ -40,7 +40,7 @@ extern "C" void wakeSleepers(void)
     tSleeper* sleeper = gSleepers;
 
     for (int i = 0; i < 256; i++, sleeper++) {
-        if (D_002C5AA0 >= sleeper->tick) {
+        if (libticks >= sleeper->tick) {
             iWakeupThread(sleeper->thread);
             sleeper->thread = 0;
             sleeper->tick = 0;
@@ -86,7 +86,7 @@ INCLUDE_ASM("realcore/system/ps2/threads", THREAD_yield);
 extern "C" void THREAD_yield(int ms)
 {
     if (ms != 0) {
-        int ticks = ms * D_002C5AB4 / 1000;
+        int ticks = ms * TIMERhz / 1000;
         if (ticks > 1) {
             ticks = 1;
         }

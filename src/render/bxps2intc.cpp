@@ -41,7 +41,7 @@ void cPS2IntC::init()
     Unknown08 = -1;
     Unknown04 = -1;
     addHandlers();
-    func_001CF578();
+    resetCounters();
 }
 #endif
 
@@ -56,10 +56,10 @@ void cPS2IntC::purge()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2intc", func_001CF578__8cPS2IntC);
+INCLUDE_ASM("render/bxps2intc", resetCounters__8cPS2IntC);
 #ifdef SKIP_ASM
 // Clears the counters.
-void cPS2IntC::func_001CF578()
+void cPS2IntC::resetCounters()
 {
     for (int i = 0; i < 3; i++) {
         Unknown0C[i].Unknown0 = 0;

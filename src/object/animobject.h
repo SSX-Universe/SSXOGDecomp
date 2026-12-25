@@ -71,11 +71,11 @@ public:
     cUnknown1D7DF0(const tAnimRecord* record, float time);
     ~cUnknown1D7DF0(); // inline in retail: every file that deletes frames has a copy (0x0016A558 is the first)
     void init(); // clears the segment numbers
-    void func_001D7E00(const tAnimRecord* record, float time); // moves it to a time of the animation
+    void evaluate(const tAnimRecord* record, float time); // moves it to a time of the animation
     void transform(const tFrameMatrix* matrix);
-    tAnimFrameSegment* func_001D8598(int& seg, const tAnimFrameChannel* channel, float time);
+    tAnimFrameSegment* nextSegment(int& seg, const tAnimFrameChannel* channel, float time);
     void writeToReplayFrame(cBxReplayFrame* data); // writes it
-    void func_001D8690(cBxReplayFrame* data); // reads it
+    void readFromReplayFrame(cBxReplayFrame* data); // reads it
 
     /* 0x00 */ int StateSize; // the replay record's header
     /* 0x04 */ int StateMarker;
@@ -177,24 +177,24 @@ public:
         }
     }
     virtual void loseFocus();
-    virtual void func_0019D570();
-    virtual void func_0019D688(const t4Matrix* transform, int flag);
-    tFrameMatrix* func_0019E140(int index);
+    virtual void cacheFrame();
+    virtual void drawInstance(const t4Matrix* transform, int flag);
+    tFrameMatrix* getFrameMatrix(int index);
     void setBoundsPose(const t4Vector& center, const t3Vector& value);
     virtual tAnimObjectBounds* getBounds();
     virtual int hasBounds(); // whether it has bounds
     virtual void setPosition(const t4Vector& center, const t3Vector& value);
     // Whether the instance is in view.
-    bool func_0019F2E8()
+    bool isInView()
     {
         if (worldTables().getRecordC(*reinterpret_cast<unsigned short*>(&Instance->m_iModel))->Unknown24 == 0) {
             return false;
         }
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        return D_00295E90.func_001BE110(min, max) != 1;
+        return D_00295E90.ClipBoxToView(min, max) != 1;
     }
-    void func_0019F3B8(); // makes the frames of the meshes that have an animation
+    void createFrames(); // makes the frames of the meshes that have an animation
     // Descriptive name: the instance's model.
     static tAnimModel* getModel(int index) { return worldTables().Models[index].Model; }
     virtual void makeBounds(); // makes the bounds
@@ -234,7 +234,7 @@ public:
     cAnimComboNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start);
     cAnimComboNode(int bucket, cBxReplayFrame* data);
     virtual ~cAnimComboNode();
-    virtual void func_0019D570();
+    virtual void cacheFrame();
     virtual void signal(int signal, float arg);
     virtual void loseFocus();
     virtual void update();
@@ -258,7 +258,7 @@ public:
     virtual ~cAnimTexFlipNode();
     virtual void update();
     virtual void render();
-    virtual void func_0019D688(const t4Matrix* transform, int flag);
+    virtual void drawInstance(const t4Matrix* transform, int flag);
     virtual void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x80 */ cTexFlip Flip;

@@ -37,15 +37,15 @@ struct tCameraModeName {
 extern tCameraModeName kCameraModeNames[];
 
 // The camera files that are loaded: the track's and the common one.
-extern void* D_002C4728;
-extern void* D_002C4730;
-extern int D_002C4734; // the replay camera's mode
+extern void* gpTrackCameraFile;
+extern void* gpCommonCameraFile;
+extern int gReplayCameraMode; // the replay camera's mode
 extern int gReplayCameraRider; // the rider it follows
 extern int gReplayCameraOn; // whether it is the only camera
 extern int gCameraFilesPending; // whether the camera files are still to be loaded
 extern int gNumPlayerCameras; // the players' cameras
 extern cBxCamera* gPlayerCameras[];
-extern CamAnimation D_0027FCA0[8]; // of the riders a camera scene places
+extern CamAnimation gUnusedCamAnimations[8]; // of the riders a camera scene places
 extern cBxCamera gReplayCamera; // the replay camera
 extern char D_0027B810[];
 extern cMenuSys gMenuSystem;
@@ -55,12 +55,12 @@ void func_00160110(void** file); // frees a loaded file
 void func_00160A70(void** file, const char* name);
 }
 
-void func_0015F528();
-void func_0015F558();
+void loadPendingCameraFiles();
+void loadCameraFiles();
 void setReplayCameraMode(int mode);
 void getReplayCamera(float* a, float* b, float* c, float* d, int* rider);
 void setReplayCamera(float a, float b, float c, float d, int rider, int update);
-float func_0015BEC0(float angle, float centre);
+float angleFromCentre(float angle, float centre);
 #endif
 
 INCLUDE_ASM("camera/camcontrol", __11cCamControli);
@@ -70,8 +70,8 @@ cCamControl::cCamControl(int bucket) : cBxObjNode(bucket)
     gReplayCamera.reset();
     gNumPlayerCameras = 0;
     gCameraFilesPending = 1;
-    func_0015F528();
-    D_002C4734 = 7;
+    loadPendingCameraFiles();
+    gReplayCameraMode = 7;
     gReplayCameraOn = 0;
     gReplayCameraRider = 0;
 }
@@ -81,14 +81,14 @@ INCLUDE_ASM("camera/camcontrol", _$_11cCamControl);
 #ifdef SKIP_ASM
 cCamControl::~cCamControl()
 {
-    func_00160110(&D_002C4728);
-    func_00160110(&D_002C4730);
+    func_00160110(&gpTrackCameraFile);
+    func_00160110(&gpCommonCameraFile);
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015F500__FPvT0);
+INCLUDE_ASM("camera/camcontrol", addPlayerCamera__FPvT0);
 #ifdef SKIP_ASM
-void func_0015F500(void*, void* object)
+void addPlayerCamera(void*, void* object)
 {
     int n = gNumPlayerCameras;
     gNumPlayerCameras = n + 1;
@@ -96,21 +96,21 @@ void func_0015F500(void*, void* object)
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015F528__Fv);
+INCLUDE_ASM("camera/camcontrol", loadPendingCameraFiles__Fv);
 #ifdef SKIP_ASM
-void func_0015F528()
+void loadPendingCameraFiles()
 {
     if (gCameraFilesPending == 1) {
-        func_0015F558();
+        loadCameraFiles();
     }
     gCameraFilesPending = 0;
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015F558__Fv);
+INCLUDE_ASM("camera/camcontrol", loadCameraFiles__Fv);
 #ifdef SKIP_ASM
 // Loads the track's camera file and the common one.
-void func_0015F558()
+void loadCameraFiles()
 {
     const char* name = 0;
     switch (*reinterpret_cast<int*>(D_0027B810 + 0x274)) {
@@ -144,11 +144,11 @@ void func_0015F558()
         break;
     }
     if (name) {
-        func_00160A70(&D_002C4728, name);
+        func_00160A70(&gpTrackCameraFile, name);
     } else {
-        func_00160A70(&D_002C4728, "data/camera/commonob.cm2");
+        func_00160A70(&gpTrackCameraFile, "data/camera/commonob.cm2");
     }
-    func_00160A70(&D_002C4730, "data/camera/commonob.cm2");
+    func_00160A70(&gpCommonCameraFile, "data/camera/commonob.cm2");
 }
 #endif
 
@@ -156,7 +156,7 @@ INCLUDE_ASM("camera/camcontrol", update__11cCamControl);
 #ifdef SKIP_ASM
 void cCamControl::update()
 {
-    func_0015F528();
+    loadPendingCameraFiles();
     if (gMenuSystem.isActive() || D_002852F8.getGame()->OverlayMan->isGamePaused()) {
         return;
     }
@@ -171,9 +171,9 @@ void cCamControl::update()
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015F700__Fi);
+INCLUDE_ASM("camera/camcontrol", startReplayCamera__Fi);
 #ifdef SKIP_ASM
-void func_0015F700(int on)
+void startReplayCamera(int on)
 {
     gReplayCameraOn = on;
     gReplayCamera.reset();
@@ -192,26 +192,26 @@ void func_0015F700(int on)
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015F7F0__Fi);
+INCLUDE_ASM("camera/camcontrol", nextReplayCamera__Fi);
 #ifdef SKIP_ASM
-void func_0015F7F0(int)
+void nextReplayCamera(int)
 {
-    D_002C4734++;
-    if (D_002C4734 >= 9) {
-        D_002C4734 = 1;
+    gReplayCameraMode++;
+    if (gReplayCameraMode >= 9) {
+        gReplayCameraMode = 1;
     }
-    if (D_002C4734 == 3) {
-        D_002C4734 = 4;
+    if (gReplayCameraMode == 3) {
+        gReplayCameraMode = 4;
     }
-    setReplayCameraMode(D_002C4734);
+    setReplayCameraMode(gReplayCameraMode);
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015F828__Fv);
+INCLUDE_ASM("camera/camcontrol", getReplayCameraMode__Fv);
 #ifdef SKIP_ASM
-int func_0015F828()
+int getReplayCameraMode()
 {
-    return D_002C4734;
+    return gReplayCameraMode;
 }
 #endif
 
@@ -222,7 +222,7 @@ void setReplayCameraMode(int mode)
     if (mode < 1 || mode > 8) {
         mode = 7;
     }
-    D_002C4734 = mode;
+    gReplayCameraMode = mode;
     gReplayCamera.setMode(mode);
     stopScript(&gReplayCamera);
     const char* name = "replay start";
@@ -231,8 +231,8 @@ void setReplayCameraMode(int mode)
             name = kCameraModeNames[i].Name;
         }
     }
-    CamCamera from(name, &D_002C4728, &D_002C4730);
-    CamCamera to("replay cam", &D_002C4728, &D_002C4730);
+    CamCamera from(name, &gpTrackCameraFile, &gpCommonCameraFile);
+    CamCamera to("replay cam", &gpTrackCameraFile, &gpCommonCameraFile);
     *to.getPosition() = *from.getPosition();
     *to.getLook() = *from.getLook();
     restartView(&gReplayCamera);
@@ -251,7 +251,7 @@ INCLUDE_ASM("camera/camcontrol", getReplayCamera__FPfT0T0T0Pi);
 // The replay camera's values and the rider it follows.
 void getReplayCamera(float* a, float* b, float* c, float* d, int* rider)
 {
-    CamCamera camera("replay cam", &D_002C4728, &D_002C4730);
+    CamCamera camera("replay cam", &gpTrackCameraFile, &gpCommonCameraFile);
     tCamData* data = camera.getPosition();
     tCamLook* look = camera.getLook();
     *a = data->Values->Yaw;
@@ -266,7 +266,7 @@ INCLUDE_ASM("camera/camcontrol", setReplayCamera__Fffffii);
 #ifdef SKIP_ASM
 void setReplayCamera(float a, float b, float c, float d, int rider, int update)
 {
-    CamCamera camera("replay cam", &D_002C4728, &D_002C4730);
+    CamCamera camera("replay cam", &gpTrackCameraFile, &gpCommonCameraFile);
     tCamData* data = camera.getPosition();
     tCamLook* look = camera.getLook();
     if (b > 1.0f) {
@@ -291,7 +291,7 @@ void setReplayCamera(float a, float b, float c, float d, int rider, int update)
     data->Values->Pitch = b;
     data->Values->Distance = c;
     look->Values->FieldOfView = d;
-    func_0015BBE0(&gReplayCamera, D_002852F8.getGame()->getRider(rider));
+    setCameraRider(&gReplayCamera, D_002852F8.getGame()->getRider(rider));
     gReplayCameraRider = rider;
     if (update) {
         restartView(&gReplayCamera);
@@ -355,7 +355,7 @@ void moveReplayCamera(int command, float scale)
         restartView(gPlayerCameras[0]);
         break;
     }
-    func_0015BEC0(a, 0.0f);
+    angleFromCentre(a, 0.0f);
     setReplayCamera(a, b, c, d, rider, 0);
 }
 #endif
@@ -433,7 +433,7 @@ void func_00160118(void* block)
 #ifdef SKIP_ASM
 // The file's own objects. Their static initialiser is compiler-made; defined last so that it takes its name from the
 // first function, as retail's does.
-CamAnimation D_0027FCA0[8]; // of the riders a camera scene places
+CamAnimation gUnusedCamAnimations[8]; // of the riders a camera scene places
 
 cBxCamera gReplayCamera; // the replay camera
 
@@ -443,11 +443,11 @@ cBxCamera gReplayCamera; // the replay camera
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 cBxCamera* gPlayerCameras[4] = { 0 };
 
-void* D_002C4728 = 0;
+void* gpTrackCameraFile = 0;
 
-void* D_002C4730 = 0;
+void* gpCommonCameraFile = 0;
 
-int D_002C4734 = 7;
+int gReplayCameraMode = 7;
 
 int gReplayCameraRider = 0;
 

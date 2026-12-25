@@ -48,7 +48,7 @@ struct UnknownSoundChannel {
     /* 0x11 */ volatile unsigned char count;
     /* 0x12 */ char unused12[2];
 };
-extern UnknownSoundChannel D_0029E080[];
+extern UnknownSoundChannel gSndVoiceFlags[];
 extern void** sndpps[8];
 
 extern "C" {
@@ -180,7 +180,7 @@ extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4
                              const unsigned char* header, int arg8, const int* data)
 {
     UnknownSoundVoice* voice = &sndgs.voices[slot];
-    UnknownSoundChannel* channel = &D_0029E080[slot];
+    UnknownSoundChannel* channel = &gSndVoiceFlags[slot];
     int i;
 
     voice->unknown14 = *reinterpret_cast<const unsigned short*>(header);

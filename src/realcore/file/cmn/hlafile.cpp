@@ -23,12 +23,12 @@ struct REQUESTQUEUE {
     /* 0x4 */ REQUESTSTRUCTtag* tail;
 };
 
-extern REQUESTSTRUCTtag* D_002C5998; // the request array
-extern int D_002C5BD0;               // the number of requests in it
-extern REQUESTQUEUE D_002C5BD8;      // the free requests
-extern int D_002C5BE0;               // counts the ids given out, in steps of 0x100
-extern int D_002C5BE4;               // the mutex that guards the requests
-extern int (*D_002C599C)(const void* data, void* dest); // unpacks type 0x1E, when set
+extern REQUESTSTRUCTtag* request; // the request array
+extern int numrequests;               // the number of requests in it
+extern REQUESTQUEUE freequeue;      // the free requests
+extern int requestidcounter;               // counts the ids given out, in steps of 0x100
+extern int mutex;               // the mutex that guards the requests
+extern int (*gType1EUnpacker)(const void* data, void* dest); // unpacks type 0x1E, when set
 
 extern "C" {
 void takeThreadLock(int mutex);
@@ -70,32 +70,32 @@ inline REQUESTSTRUCTtag* queuefetch(REQUESTQUEUE* queue)
 {
     REQUESTSTRUCTtag* req;
 
-    takeThreadLock(D_002C5BE4);
+    takeThreadLock(mutex);
     req = 0;
     if (queue->head != 0) {
         req = queue->head;
         queue->head = req->nextreq;
     }
-    func_0023EA60(D_002C5BE4);
+    func_0023EA60(mutex);
     return req;
 }
 inline void newrequestid(REQUESTSTRUCTtag* req)
 {
-    D_002C5BE0 += 0x100;
-    if (D_002C5BE0 == 0) {
-        D_002C5BE0 = 0x100;
+    requestidcounter += 0x100;
+    if (requestidcounter == 0) {
+        requestidcounter = 0x100;
     }
-    req->id = (req->id & 0xFF) | D_002C5BE0;
+    req->id = (req->id & 0xFF) | requestidcounter;
 }
 inline REQUESTSTRUCTtag* locaterequest(int id)
 {
     int index = id & 0xFF;
     REQUESTSTRUCTtag* req;
 
-    if (id < 0x100 || index >= D_002C5BD0) {
+    if (id < 0x100 || index >= numrequests) {
         return 0;
     }
-    req = &D_002C5998[index];
+    req = &request[index];
     if (req->id != id) {
         req = 0;
     }
@@ -108,7 +108,7 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", func_00235630);
 // Adds a request to the end of a queue.
 extern "C" void func_00235630(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req)
 {
-    takeThreadLock(D_002C5BE4);
+    takeThreadLock(mutex);
     if (queue->head == 0) {
         queue->head = req;
     } else {
@@ -116,7 +116,7 @@ extern "C" void func_00235630(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req)
     }
     queue->tail = req;
     req->nextreq = 0;
-    func_0023EA60(D_002C5BE4);
+    func_0023EA60(mutex);
 }
 #endif
 
@@ -130,7 +130,7 @@ extern "C" void releaserequest(REQUESTSTRUCTtag* req)
     }
     req->fop = 0;
     req->id &= 0xFF;
-    func_00235630(&D_002C5BD8, req);
+    func_00235630(&freequeue, req);
 }
 #endif
 
@@ -142,11 +142,11 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", func_002356E0);
 extern "C" void func_002356E0(REQUESTSTRUCTtag* req)
 {
     req->fop = 0;
-    takeThreadLock(D_002C5BE4);
+    takeThreadLock(mutex);
     int cancelflag = req->cancelflag;
     void (*callback)(int id) = req->callback;
     int releaseflag = req->releaseflag;
-    func_0023EA60(D_002C5BE4);
+    func_0023EA60(mutex);
     if (cancelflag != 0) {
         if (releaseflag == 0) {
             releaserequest(req);
@@ -211,20 +211,20 @@ void ASYNCFILE_init(int requests, int memtype)
 {
     int i;
 
-    if (D_002C5998 == 0 && requests <= 0x100) {
-        D_002C5BD0 = requests;
-        D_002C5998 = static_cast<REQUESTSTRUCTtag*>(
+    if (request == 0 && requests <= 0x100) {
+        numrequests = requests;
+        request = static_cast<REQUESTSTRUCTtag*>(
             REAL__MEM_alloc("ASYNCFILE", requests * sizeof(REQUESTSTRUCTtag), memtype));
-        D_002C5BD8.head = D_002C5998;
-        D_002C5BD8.tail = &D_002C5998[requests - 1];
-        D_002C5BE4 = createThreadLock();
+        freequeue.head = request;
+        freequeue.tail = &request[requests - 1];
+        mutex = createThreadLock();
         for (i = 0; i < requests; i++) {
-            REQUESTSTRUCTtag* req = &D_002C5998[i];
+            REQUESTSTRUCTtag* req = &request[i];
             req->id = i;
-            req->nextreq = &D_002C5998[i + 1];
+            req->nextreq = &request[i + 1];
             req->fop = 0;
         }
-        D_002C5998[requests - 1].nextreq = 0;
+        request[requests - 1].nextreq = 0;
     }
 }
 #endif
@@ -237,14 +237,14 @@ void ASYNCFILE_restore(void)
     int i;
     int busy;
 
-    if (D_002C5998 != 0) {
-        for (i = 0; i < D_002C5BD0; i++) {
-            ASYNCFILE_cancel(D_002C5998[i].id);
+    if (request != 0) {
+        for (i = 0; i < numrequests; i++) {
+            ASYNCFILE_cancel(request[i].id);
         }
         do {
             busy = 0;
-            for (i = 0; i < D_002C5BD0; i++) {
-                if (D_002C5998[i].fop != 0) {
+            for (i = 0; i < numrequests; i++) {
+                if (request[i].fop != 0) {
                     busy = 1;
                 }
             }
@@ -255,9 +255,9 @@ void ASYNCFILE_restore(void)
                 THREAD_yield(0);
             }
         } while (busy);
-        REAL__MEM_free(D_002C5998);
-        func_0023EA58(D_002C5BE4);
-        D_002C5998 = 0;
+        REAL__MEM_free(request);
+        func_0023EA58(mutex);
+        request = 0;
     }
 }
 #endif
@@ -268,7 +268,7 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_load__FPCci);
 // Starts a load of a whole file into a new buffer; returns the request's id, or 0.
 int ASYNCFILE_load(const char* name, int memtype)
 {
-    REQUESTSTRUCTtag* req = queuefetch(&D_002C5BD8);
+    REQUESTSTRUCTtag* req = queuefetch(&freequeue);
 
     if (req == 0) {
         return 0;
@@ -295,7 +295,7 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_loadat__FPCcPvi);
 // 92.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
 {
-    REQUESTSTRUCTtag* req = queuefetch(&D_002C5BD8);
+    REQUESTSTRUCTtag* req = queuefetch(&freequeue);
 
     if (req == 0) {
         return 0;
@@ -327,7 +327,7 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_read__FiiPvi);
 // Reads size bytes at offset from a file that is already open, as a request.
 int ASYNCFILE_read(int handle, int offset, void* data, int size)
 {
-    REQUESTSTRUCTtag* req = queuefetch(&D_002C5BD8);
+    REQUESTSTRUCTtag* req = queuefetch(&freequeue);
 
     if (req == 0) {
         return 0;
@@ -359,10 +359,10 @@ void ASYNCFILE_setcallback(int id, void (*callback)(int id))
     REQUESTSTRUCTtag* req = locaterequest(id);
 
     if (req != 0 && req->callback == 0) {
-        takeThreadLock(D_002C5BE4);
+        takeThreadLock(mutex);
         int done = req->fop == 0;
         req->callback = callback;
-        func_0023EA60(D_002C5BE4);
+        func_0023EA60(mutex);
         if (done) {
             callback(id);
         }
@@ -375,10 +375,10 @@ INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_getstatus__Fi);
 // 1 when the request has finished, 0 while it runs, -1 for an unknown handle.
 int ASYNCFILE_getstatus(int handle)
 {
-    takeThreadLock(D_002C5BE4);
+    takeThreadLock(mutex);
     REQUESTSTRUCTtag* req = locaterequest(handle);
     int status = req != 0 ? req->fop == 0 : -1;
-    func_0023EA60(D_002C5BE4);
+    func_0023EA60(mutex);
     return status;
 }
 #endif
@@ -392,7 +392,7 @@ int ASYNCFILE_release(int handle, void** address, int* size)
 {
     int cancelflag = 0;
 
-    takeThreadLock(D_002C5BE4);
+    takeThreadLock(mutex);
     REQUESTSTRUCTtag* req = locaterequest(handle);
     if (req != 0) {
         cancelflag = req->cancelflag;
@@ -400,7 +400,7 @@ int ASYNCFILE_release(int handle, void** address, int* size)
             req->releaseflag = 1;
         }
     }
-    func_0023EA60(D_002C5BE4);
+    func_0023EA60(mutex);
     if (req == 0 || cancelflag != 0) {
         return -1;
     }
@@ -439,7 +439,7 @@ int ASYNCFILE_cancel(int handle)
     int cancelflag = 0;
     int releaseflag = 0;
 
-    takeThreadLock(D_002C5BE4);
+    takeThreadLock(mutex);
     REQUESTSTRUCTtag* req = locaterequest(handle);
     if (req != 0) {
         fop = req->fop;
@@ -449,7 +449,7 @@ int ASYNCFILE_cancel(int handle)
             req->cancelflag = 1;
         }
     }
-    func_0023EA60(D_002C5BE4);
+    func_0023EA60(mutex);
     if (req == 0 || cancelflag != 0 || req->cancelflag == 0) {
         return -1;
     }
@@ -560,8 +560,8 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
             result = func_0023F310(data, dest, 1);
             break;
         case 0x1E:
-            if (D_002C599C != 0) {
-                result = D_002C599C(data, dest);
+            if (gType1EUnpacker != 0) {
+                result = gType1EUnpacker(data, dest);
             }
             break;
         case 0x30:
@@ -594,8 +594,8 @@ extern "C" int func_00236440(const unsigned char* data, void* dest)
             result = func_0023F310(data, dest, 1);
             break;
         case 0x1E:
-            if (D_002C599C != 0) {
-                result = D_002C599C(data, dest);
+            if (gType1EUnpacker != 0) {
+                result = gType1EUnpacker(data, dest);
             }
             break;
         case 0x30:
@@ -623,7 +623,7 @@ extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x1E:
-            if (D_002C599C == 0) {
+            if (gType1EUnpacker == 0) {
                 break;
             }
         case 0x10:
@@ -651,7 +651,7 @@ extern "C" int func_002365E8(const unsigned char* data)
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x1E:
-            if (D_002C599C == 0) {
+            if (gType1EUnpacker == 0) {
                 break;
             }
         case 0x10:
@@ -670,10 +670,10 @@ extern "C" int func_002365E8(const unsigned char* data)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-REQUESTSTRUCTtag* D_002C5998 = 0;
-int (*D_002C599C)(const void* data, void* dest) = 0;
-int D_002C5BD0;
-REQUESTQUEUE D_002C5BD8;
-int D_002C5BE0;
-int D_002C5BE4;
+REQUESTSTRUCTtag* request = 0;
+int (*gType1EUnpacker)(const void* data, void* dest) = 0;
+int numrequests;
+REQUESTQUEUE freequeue;
+int requestidcounter;
+int mutex;
 #endif

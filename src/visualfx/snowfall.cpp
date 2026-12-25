@@ -34,7 +34,7 @@ public:
     void setDensity(float density);
     void setCellSize(float size);
     void setRange(float first, float second);
-    void func_001C2020(const t4Vector& velocity);
+    void setVelocity(const t4Vector& velocity);
     void wrapOffset();
     void drawBox(const t4Vector& corner, tSnowBoxData* cell);
     void drawBoxes(const t4Vector& centre, int x, int y, int z, int depth, int inside);
@@ -139,9 +139,9 @@ void cSnowFallMan::setRange(float first, float second)
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", func_001C2020__12cSnowFallManRC8t4Vector);
+INCLUDE_ASM("visualfx/snowfall", setVelocity__12cSnowFallManRC8t4Vector);
 #ifdef SKIP_ASM
-void cSnowFallMan::func_001C2020(const t4Vector& velocity)
+void cSnowFallMan::setVelocity(const t4Vector& velocity)
 {
     Velocity = velocity;
 }
@@ -178,7 +178,7 @@ void cSnowFallMan::drawBox(const t4Vector& corner, tSnowBoxData* cell)
     if (cell->Count) {
         t4Vector origin = corner - t4Vector(CellSize, CellSize, CellSize, 0.0f);
         cell->Origin = origin;
-        D_00295E90.func_001C2838(*cell);
+        D_00295E90.RenderSnowBoxFlakes(*cell);
     }
 }
 #endif
@@ -227,7 +227,7 @@ void cSnowFallMan::drawBoxes(const t4Vector& centre, int x, int y, int z, int de
             if (!seen) {
                 t4Vector min = part - extent;
                 t4Vector max = part + extent;
-                int clip = D_00295E90.func_001BE110(min, max);
+                int clip = D_00295E90.ClipBoxToView(min, max);
                 seen = 1;
                 if (clip == 1) {
                     continue;
@@ -261,14 +261,14 @@ void cSnowFallMan::render()
     int x = static_cast<int>(EA::Math::fFloor(position.Vector.X / CellSize + 0.5f));
     int y = static_cast<int>(EA::Math::fFloor(position.Vector.Y / CellSize + 0.5f));
     int z = static_cast<int>(EA::Math::fFloor(position.Vector.Z / CellSize + 0.5f));
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.func_0011ED48(GM_BLEND_ADD);
+    D_00295E90.SetBlendMode(GM_BLEND_ADD);
     D_00295E90.func_0011ECD8(static_cast<int*>(D_002852F8.getGame()->Unknown7C)[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);
     D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.func_0011ED38(0);
+    D_00295E90.SetDepthMask(0);
 }
 #endif
 
@@ -301,7 +301,7 @@ INCLUDE_ASM("visualfx/snowfall", func_001C2818__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C2818(int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -309,15 +309,15 @@ INCLUDE_ASM("visualfx/snowfall", func_001C2828__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C2828(int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", func_001C2838__14cUnknown295E90RC12tSnowBoxData);
+INCLUDE_ASM("visualfx/snowfall", RenderSnowBoxFlakes__14cUnknown295E90RC12tSnowBoxData);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C2838(const tSnowBoxData& box)
+void cUnknown295E90::RenderSnowBoxFlakes(const tSnowBoxData& box)
 {
-    D_002913B0.func_001E0598(box);
+    D_002913B0.RenderSnowBoxFlakes(box);
 }
 #endif
 

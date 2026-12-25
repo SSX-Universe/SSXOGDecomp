@@ -155,7 +155,7 @@ void cRailSlideMotion::resolve()
     if (!onRail) {
         bool fakie = IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28;
         flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, RailslideMode, 0, 0));
-        func_00115308();
+        endRailslide();
         AirCycle.set(1.0f - Crouch.X);
         func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
         setMotionState(MS_Air);

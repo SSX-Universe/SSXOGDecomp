@@ -77,7 +77,7 @@ void drawWrappedText(const char* text, float x, float y, float width, float scal
 void func_0019A8F0(unsigned short* dest, const char* format, ...);
 extern "C" int sprintf(char* out, const char* format, ...);
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-extern int D_002C512C; // the layout in use
+extern int gHUDLayout; // the layout in use
 extern "C" {
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
@@ -86,7 +86,7 @@ void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x
 // Descriptive name: an entry of the layout in use.
 static inline const tHUDEntry& hudEntry(int n)
 {
-    return gHUDLayouts[D_002C512C].Entries[n];
+    return gHUDLayouts[gHUDLayout].Entries[n];
 }
 #endif
 
@@ -662,8 +662,8 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
     }
     float scaleX = width / 640.0f;
     float scaleY = height / 480.0f;
-    D_00295E90.func_0011ED48(3);
-    D_00295E90.func_0011ECF8(1);
+    D_00295E90.SetBlendMode(3);
+    D_00295E90.SetTextureClamp(1);
     if (ShownParts & 0x200) {
         const tHUDEntry& entry = hudEntry(1);
         const tHUDEntry& suffix = hudEntry(2);
@@ -808,7 +808,7 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
     if (ShownParts & 0x100) {
         int side = 0;
         float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
-        switch (D_002C512C) {
+        switch (gHUDLayout) {
         case 2:
             side = 1;
             break;
@@ -886,7 +886,7 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                     shape = 0x2E;
                     break;
                 }
-                switch (D_002C512C) {
+                switch (gHUDLayout) {
                 case 0:
                     drawPicture(this, shape, 8, bar.Unknown00, bar.Unknown04 + offset, bar.Unknown0C,
                                   bar.Unknown10);
@@ -1026,7 +1026,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         const tHUDEntry& entry = hudEntry(26);
         float fade = alpha;
         int time = boarder->getRaceTime();
-        if (boarder->FinishTime >= 0 && D_002C512C == 1) {
+        if (boarder->FinishTime >= 0 && gHUDLayout == 1) {
             cBoarder* other = D_002852F8.getGame()->Views[1].Boarder;
             time = other->getRaceTime();
             if (other->FinishTime < 0 && !D_002852F8.getGame()->OverlayMan->isInputBlocked()) {
@@ -1230,7 +1230,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                     if (0.0f < offset) {
                         offset = 0.0f;
                     }
-                    switch (D_002C512C) {
+                    switch (gHUDLayout) {
                     case 0:
                         x -= textWidth * 0.5f;
                         break;
@@ -1246,7 +1246,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                 }
                 case 0: {
                     int textWidth = font->textExtent("CHECKPOINT", 0, 1.0f);
-                    switch (D_002C512C) {
+                    switch (gHUDLayout) {
                     case 0:
                         x -= textWidth * 0.5f;
                         break;
@@ -1262,7 +1262,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                 }
                 case 2: {
                     int textWidth = font->textExtent("LAP", 0, 1.0f);
-                    switch (D_002C512C) {
+                    switch (gHUDLayout) {
                     case 0:
                         x -= textWidth * 0.5f;
                         break;
@@ -1346,14 +1346,14 @@ void cHUDOverlay::selectLayout(int index)
 {
     switch (D_002852F8.getGame()->NumViews) {
     case 1:
-        D_002C512C = 0;
+        gHUDLayout = 0;
         break;
     case 2:
         if (!D_002852F8.getGame()->getSplitMode()) {
             if (index == 0) {
-                D_002C512C = 1;
+                gHUDLayout = 1;
             } else if (index == 1) {
-                D_002C512C = 2;
+                gHUDLayout = 2;
             }
         }
         break;
@@ -1384,7 +1384,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD168);
 // This file's copy of one of cUnknown295E90's inline forwarders.
 extern "C" void func_001BD168(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5198(value, 1);
+    D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
@@ -1409,7 +1409,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD198);
 // This file's copy of one of cUnknown295E90's inline forwarders.
 extern "C" void func_001BD198(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -1418,7 +1418,7 @@ INCLUDE_ASM("ui/hudoverlay", setHUDLayout);
 // The layout in use: set and read (header inlines of the original).
 extern "C" void setHUDLayout(cHUDOverlay* hud, int layout)
 {
-    D_002C512C = layout;
+    gHUDLayout = layout;
 }
 #endif
 
@@ -1426,7 +1426,7 @@ INCLUDE_ASM("ui/hudoverlay", getHUDLayout);
 #ifdef SKIP_ASM
 extern "C" int getHUDLayout(cHUDOverlay* hud)
 {
-    return D_002C512C;
+    return gHUDLayout;
 }
 #endif
 
@@ -1434,7 +1434,7 @@ INCLUDE_ASM("ui/hudoverlay", getHUDEntry);
 #ifdef SKIP_ASM
 extern "C" tHUDEntry* getHUDEntry(cHUDOverlay* hud, int index)
 {
-    return &gHUDLayouts[D_002C512C].Entries[index];
+    return &gHUDLayouts[gHUDLayout].Entries[index];
 }
 #endif
 
@@ -1541,5 +1541,5 @@ tHUDPieceLayout gHUDMeterParts[14] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C512C = 0;
+int gHUDLayout = 0;
 #endif

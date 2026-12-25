@@ -52,15 +52,15 @@ void func_0022B060(void);
 int func_0022C620(void);
 }
 
-extern int D_0029AC94[];      // set once the PS2 side has been started
+extern int gSndPlatformStarted[];      // set once the PS2 side has been started
 extern char D_0029AC80[];
 extern char D_0029AE90[];
-extern unsigned int D_0029E980[];
-extern unsigned int D_0029E9A0[];
-extern char D_0029E9F8[];
+extern unsigned int gSndStartCmd[];
+extern unsigned int gSndServeCmd[];
+extern char gSndMixBuffer[];
 extern int D_0029FAB8[];
-extern char D_0029FAC0[];     // the server thread's stack
-extern int D_002A1AC0[];      // the server thread
+extern char snddrvthreadstack[];     // the server thread's stack
+extern int snddrvthreadid[];      // the server thread
 extern char D_002BE1E0[];     // the IOP modules' names
 extern char D_002BE1F0[];
 extern char D_002BE220[];
@@ -68,10 +68,10 @@ extern char D_002BE230[];
 extern char D_002BE260[];
 extern char D_002BE270[];
 extern char D_002C8FF0[];     // gp
-extern int D_002CFFD0[];      // the thread's parameters
-extern SNDSIFDMA D_002D0000;
-extern char D_002D0010[];
-extern unsigned int D_002D0090[];
+extern int snddrvthreadparam[];      // the thread's parameters
+extern SNDSIFDMA gSndMixSifDma;
+extern char gSndSifCmdBuffer[];
+extern unsigned int snddrvcmdbuffer[];
 extern char D_002D0220[];
 
 static inline void append(char* dest, const char* src)
@@ -137,15 +137,15 @@ extern "C" void func_0022B060(void)
             before(0xBB);
         }
         SNDSYSI_timerservice(0xBB);
-        if (D_0029AD00.iopbuffer != 0) {
+        if (SndDrvPs2.iopbuffer != 0) {
             if (platsettings()->outputrate != 24000) {
-                func_0022F4F8(D_0029AD00.mix, 0x100);
+                func_0022F4F8(SndDrvPs2.mix, 0x100);
             } else {
                 // half the samples, each then doubled in place from the end
-                func_0022F4F8(D_0029AD00.mix, 0x80);
+                func_0022F4F8(SndDrvPs2.mix, 0x80);
                 for (int ch = 0; ch < 2; ch++) {
-                    short* src = D_0029AD00.mix[ch] + 0x7F;
-                    short* dest = D_0029AD00.mix[ch] + 0xFE;
+                    short* src = SndDrvPs2.mix[ch] + 0x7F;
+                    short* dest = SndDrvPs2.mix[ch] + 0xFE;
 
                     for (int i = 0x7F; i >= 0; i--) {
                         dest[0] = *src;
@@ -155,9 +155,9 @@ extern "C" void func_0022B060(void)
                     }
                 }
             }
-            D_0029AD00.dma.dest = D_0029AD00.iopbuffer + D_0029AD00.mixhalf * 0x400;
-            func_002649A0(&D_0029AD00.dma, 1);
-            D_0029AD00.mixhalf = D_0029AD00.mixhalf != 0 ? 0 : 1;
+            SndDrvPs2.dma.dest = SndDrvPs2.iopbuffer + SndDrvPs2.mixhalf * 0x400;
+            func_002649A0(&SndDrvPs2.dma, 1);
+            SndDrvPs2.mixhalf = SndDrvPs2.mixhalf != 0 ? 0 : 1;
         }
         void (*after)(void) = *reinterpret_cast<void (**)(void)>(reinterpret_cast<char*>(&sndgs) + 0x110);
         if (after != 0) {
@@ -178,13 +178,13 @@ extern "C" int SNDPLATFORM_init(void)
     SNDPLATSETTINGS* s = platsettings();
     int i;
 
-    D_0029AD00.Unknown39C4 = 0x8000;
-    D_0029AD00.Unknown39C2 = 0x141;
-    if (D_0029AC94[0] == 0) {
+    SndDrvPs2.Unknown39C4 = 0x8000;
+    SndDrvPs2.Unknown39C2 = 0x141;
+    if (gSndPlatformStarted[0] == 0) {
         func_00266A80(0);
         func_00268138();
     }
-    if (s->loadmodules != 0 && D_0029AC94[0] == 0) {
+    if (s->loadmodules != 0 && gSndPlatformStarted[0] == 0) {
         if (loadmodule(D_002BE1E0, D_002BE1F0) < 0) {
             return -1;
         }
@@ -195,7 +195,7 @@ extern "C" int SNDPLATFORM_init(void)
             return -1;
         }
     }
-    if (D_0029AC94[0] == 0) {
+    if (gSndPlatformStarted[0] == 0) {
         func_002463C8();
         func_00246510(1, 0x8000, 0);
         for (i = 0; i < 2; i++) {
@@ -204,27 +204,27 @@ extern "C" int SNDPLATFORM_init(void)
         }
         *reinterpret_cast<void**>(reinterpret_cast<char*>(platstate()) + 0x30C) = func_002681C8(0x3000);
         *reinterpret_cast<int*>(reinterpret_cast<char*>(platstate()) + 0x314) = 0;
-        D_0029AD00.Unknown3BCC = func_00246720(5);
+        SndDrvPs2.Unknown3BCC = func_00246720(5);
     }
 
     sndgs.installed = 1;
     SNDSYS_add100hzclient(func_0022D418);
     sndgs.installed = 0;
 
-    if (D_0029AC94[0] == 0) {
-        D_002CFFD0[1] = reinterpret_cast<int>(func_0022B060);
-        D_002CFFD0[2] = reinterpret_cast<int>(D_0029FAC0);
-        D_002CFFD0[3] = 0x2000;
-        D_002CFFD0[5] = 10;
-        D_002CFFD0[4] = reinterpret_cast<int>(D_002C8FF0);
-        D_002CFFD0[8] = 0;
-        D_002A1AC0[0] = CreateThread(D_002CFFD0);
-        StartThread(D_002A1AC0[0], 0);
+    if (gSndPlatformStarted[0] == 0) {
+        snddrvthreadparam[1] = reinterpret_cast<int>(func_0022B060);
+        snddrvthreadparam[2] = reinterpret_cast<int>(snddrvthreadstack);
+        snddrvthreadparam[3] = 0x2000;
+        snddrvthreadparam[5] = 10;
+        snddrvthreadparam[4] = reinterpret_cast<int>(D_002C8FF0);
+        snddrvthreadparam[8] = 0;
+        snddrvthreadid[0] = CreateThread(snddrvthreadparam);
+        StartThread(snddrvthreadid[0], 0);
         func_0022D150(D_0029AC80, 0x5000, 0x10, 1);
         func_00264470(func_002644D0(), 100);
     }
 
-    func_0022C7A0(static_cast<signed char>(D_0029AD00.Unknown3BD1 | 0x40),
+    func_0022C7A0(static_cast<signed char>(SndDrvPs2.Unknown3BD1 | 0x40),
                   *reinterpret_cast<int*>(&sndgs.fxbus[0]));
 
     for (i = 0; i < s->numoutputs; i++) {
@@ -246,59 +246,59 @@ extern "C" int SNDPLATFORM_init(void)
             output.Unknown06 = 0;
             MIX_create(&output);
             D_0029FAB8[0] = 0;
-            D_0029AD00.iopbuffer = static_cast<char*>(func_002681C8(0x800));
-            D_0029AD00.dma.size = 0x400;
-            D_0029AD00.dma.attr = 0;
-            buffer = reinterpret_cast<char*>(reinterpret_cast<unsigned int>(D_0029E9F8) & ~0x3F);
-            D_0029AD00.dma.src = reinterpret_cast<void*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
-            D_0029AD00.mix[1] =
+            SndDrvPs2.iopbuffer = static_cast<char*>(func_002681C8(0x800));
+            SndDrvPs2.dma.size = 0x400;
+            SndDrvPs2.dma.attr = 0;
+            buffer = reinterpret_cast<char*>(reinterpret_cast<unsigned int>(gSndMixBuffer) & ~0x3F);
+            SndDrvPs2.dma.src = reinterpret_cast<void*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
+            SndDrvPs2.mix[1] =
                 reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
-            D_0029AD00.mix[0] =
+            SndDrvPs2.mix[0] =
                 reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer + 0x200) | 0x20000000);
             func_0022D8C8(buffer, 0x400);
             FlushCache(0);
-            D_002D0000.src = buffer;
-            D_002D0000.dest = D_0029AD00.iopbuffer;
-            D_002D0000.size = 0x400;
-            D_002D0000.attr = 0;
-            id = func_002649A0(&D_002D0000, 1);
+            gSndMixSifDma.src = buffer;
+            gSndMixSifDma.dest = SndDrvPs2.iopbuffer;
+            gSndMixSifDma.size = 0x400;
+            gSndMixSifDma.attr = 0;
+            id = func_002649A0(&gSndMixSifDma, 1);
             if (id != 0) {
                 while (func_00264980(id) >= 0) {
                 }
             }
-            D_002D0000.src = buffer;
-            D_002D0000.dest = D_0029AD00.iopbuffer + 0x400;
-            D_002D0000.size = 0x400;
-            D_002D0000.attr = 0;
-            id = func_002649A0(&D_002D0000, 1);
+            gSndMixSifDma.src = buffer;
+            gSndMixSifDma.dest = SndDrvPs2.iopbuffer + 0x400;
+            gSndMixSifDma.size = 0x400;
+            gSndMixSifDma.attr = 0;
+            id = func_002649A0(&gSndMixSifDma, 1);
             if (id != 0) {
                 while (func_00264980(id) >= 0) {
                 }
             }
             func_00246510(1, 0x8010, 0xF81, 0x7FFF);
             func_00246510(1, 0x8010, 0x1081, 0x7FFF);
-            if (D_0029AC94[0] == 0) {
+            if (gSndPlatformStarted[0] == 0) {
                 func_00246510(1, 0x8110, 1, func_0022C620);
-                func_00246510(1, 0x80E0, 1, 0x10, D_0029AD00.iopbuffer, 0x800);
+                func_00246510(1, 0x80E0, 1, 0x10, SndDrvPs2.iopbuffer, 0x800);
             }
             break;
         }
     }
 
-    if (D_0029AC94[0] == 0) {
+    if (gSndPlatformStarted[0] == 0) {
         // retail has interrupts disabled around these two calls
-        func_00266668(D_002D0010, 0x10);
-        func_00266698(1, func_0022B020, D_002D0090);
-        reinterpret_cast<unsigned char*>(D_0029E980)[0] = 0x18;
-        D_0029E980[3] = 0x601;
-        D_0029E980[4] = 0;
-        D_0029E980[5] = reinterpret_cast<unsigned int>(D_002D0090) + 0x190;
-        func_00266830(0, D_0029E980, 0x18, 0, 0, 0);
+        func_00266668(gSndSifCmdBuffer, 0x10);
+        func_00266698(1, func_0022B020, snddrvcmdbuffer);
+        reinterpret_cast<unsigned char*>(gSndStartCmd)[0] = 0x18;
+        gSndStartCmd[3] = 0x601;
+        gSndStartCmd[4] = 0;
+        gSndStartCmd[5] = reinterpret_cast<unsigned int>(snddrvcmdbuffer) + 0x190;
+        func_00266830(0, gSndStartCmd, 0x18, 0, 0, 0);
         while (D_002D0220 == 0) {
             FlushCache(0);
         }
     }
-    D_0029AC94[0] = 1;
+    gSndPlatformStarted[0] = 1;
     return 0;
 }
 #endif
@@ -313,25 +313,25 @@ extern "C" void iSNDserve(void)
     int i;
     int ch;
 
-    if (D_002D0090[200] != 0) {
-        reinterpret_cast<unsigned char*>(D_0029E9A0)[0] = 0x14;
-        D_0029E9A0[3] = D_002D0090[201];
-        D_002D0090[201]++;
-        D_0029E9A0[4] = 1;
-        SNDI_memcpy(reinterpret_cast<void*>(reinterpret_cast<unsigned int>(D_002D0090) | 0x20000000),
-                      &D_0029AD00, 0x190);
-        func_00266830(0, D_0029E9A0, 0x14, D_002D0090, reinterpret_cast<void*>(D_002D0090[200]), 0x190);
+    if (snddrvcmdbuffer[200] != 0) {
+        reinterpret_cast<unsigned char*>(gSndServeCmd)[0] = 0x14;
+        gSndServeCmd[3] = snddrvcmdbuffer[201];
+        snddrvcmdbuffer[201]++;
+        gSndServeCmd[4] = 1;
+        SNDI_memcpy(reinterpret_cast<void*>(reinterpret_cast<unsigned int>(snddrvcmdbuffer) | 0x20000000),
+                      &SndDrvPs2, 0x190);
+        func_00266830(0, gSndServeCmd, 0x14, snddrvcmdbuffer, reinterpret_cast<void*>(snddrvcmdbuffer[200]), 0x190);
     }
     for (i = 0; i < s->hwvoices; i++) {
-        if (D_0029AD00.hw[i].active != 0) {
+        if (SndDrvPs2.hw[i].active != 0) {
             CHANPUB* chan = &sndgs.chan[i];
 
-            if (chan->masterchan == -1 && D_0029AD00.Unknown0190[i] == 0 &&
+            if (chan->masterchan == -1 && SndDrvPs2.Unknown0190[i] == 0 &&
                 chan->timestamp + 5 < sndgs.audiotick) {
-                for (ch = 0; ch < D_0029AD00.voice[i].numchan; ch++) {
+                for (ch = 0; ch < SndDrvPs2.voice[i].numchan; ch++) {
                     int voice = sndgs.chan[i].voices[ch];
 
-                    D_0029AD00.hw[voice].active = 0;
+                    SndDrvPs2.hw[voice].active = 0;
                     SNDVOICEI_free(voice);
                 }
             }
@@ -345,7 +345,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_stop);
 // 98.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_stop(int key)
 {
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
@@ -353,7 +353,7 @@ extern "C" int SNDPLATFORM_stop(int key)
         for (i = 0; i < plat->numchan; i++) {
             int voice = chan->voices[i];
 
-            D_0029AD00.hw[voice].active = 0;
+            SndDrvPs2.hw[voice].active = 0;
             SNDVOICEI_free(voice);
         }
     } else {
@@ -371,7 +371,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setpitch);
 // 88.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_setpitch(int key)
 {
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
@@ -382,7 +382,7 @@ extern "C" int SNDPLATFORM_setpitch(int key)
             pitch = 0x3FFF;
         }
         for (i = 0; i < plat->numchan; i++) {
-            D_0029AD00.hw[chan->voices[i]].pitch = pitch;
+            SndDrvPs2.hw[chan->voices[i]].pitch = pitch;
         }
     } else {
         unsigned long step = (static_cast<unsigned long>(chan->samplerate) << 16) / platsettings()->outputrate;
@@ -404,16 +404,16 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BD38);
 // Puts a voice into the effect or takes it out, and for a software voice sets how much goes in.
 extern "C" int func_0022BD38(int key)
 {
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
     if (plat->rendermode & 8) {
         for (i = 0; i < plat->numchan; i++) {
             if (chan->fxlevel[0] != 0) {
-                D_0029AD00.fxvoices |= 1UL << chan->voices[i];
+                SndDrvPs2.fxvoices |= 1UL << chan->voices[i];
             } else {
-                D_0029AD00.fxvoices &= ~(1UL << chan->voices[i]);
+                SndDrvPs2.fxvoices &= ~(1UL << chan->voices[i]);
             }
         }
     } else {
@@ -430,7 +430,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setvol);
 // 82.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_setvol(int key)
 {
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
@@ -438,16 +438,16 @@ extern "C" void SNDPLATFORM_setvol(int key)
         for (i = 0; i < plat->numchan; i++) {
             int voice = chan->voices[i];
 
-            D_0029AD00.hw[voice].volleft = D_0029AD00.voice[voice].left * chan->finalvol / 127;
-            D_0029AD00.hw[voice].volright = D_0029AD00.voice[voice].right * chan->finalvol / 127;
+            SndDrvPs2.hw[voice].volleft = SndDrvPs2.voice[voice].left * chan->finalvol / 127;
+            SndDrvPs2.hw[voice].volright = SndDrvPs2.voice[voice].right * chan->finalvol / 127;
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
             int voice = chan->voices[i];
             float levels[2];
 
-            levels[1] = D_0029AD00.voice[voice].right * (1.0f / 127.0f);
-            levels[0] = D_0029AD00.voice[voice].left * (1.0f / 127.0f);
+            levels[1] = SndDrvPs2.voice[voice].right * (1.0f / 127.0f);
+            levels[0] = SndDrvPs2.voice[voice].left * (1.0f / 127.0f);
             func_0022F8C8(voice - platsettings()->hwvoices, levels, chan->finalvol * (1.0f / 127.0f));
         }
     }
@@ -511,8 +511,8 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_restore);
 #ifdef SKIP_ASM
 extern "C" int SNDPLATFORM_restore(void)
 {
-    if (D_0029AD00.Unknown3BC8 != 0) {
-        D_0029AD00.Unknown3BC8(0x60, 0);
+    if (SndDrvPs2.Unknown3BC8 != 0) {
+        SndDrvPs2.Unknown3BC8(0x60, 0);
     }
     sndgs.installed = 0;
     while (sndgs.incritical != 0) {
@@ -521,9 +521,9 @@ extern "C" int SNDPLATFORM_restore(void)
     func_00246510(1, 0x8010, 0xF81, 0);
     func_00246510(1, 0x8010, 0x1081, 0);
     MIX_destroy();
-    if (D_0029AD00.iopbuffer != 0) {
-        func_00268238(D_0029AD00.iopbuffer);
-        D_0029AD00.iopbuffer = 0;
+    if (SndDrvPs2.iopbuffer != 0) {
+        func_00268238(SndDrvPs2.iopbuffer);
+        SndDrvPs2.iopbuffer = 0;
     }
     return 0;
 }
@@ -549,7 +549,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C2A0);
 // 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_0022C2A0(int key, int value)
 {
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
     if (plat->rendermode & 4) {
         CHANPUB* chan = &sndgs.chan[key];
@@ -567,7 +567,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C368);
 // 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void func_0022C368(int key, int value)
 {
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
     if (plat->rendermode & 4) {
         CHANPUB* chan = &sndgs.chan[key];
@@ -585,7 +585,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C428);
 // A frequency for the software voice's filter, as a part of the highest one the output rate allows.
 extern "C" void func_0022C428(int key, int frequency)
 {
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
     if (plat->rendermode & 4) {
         float part = frequency * (1.0f / (platsettings()->outputrate * 0.5f));
@@ -603,7 +603,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C520);
 // 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void func_0022C520(int key, int value)
 {
-    SNDPLATVOICE* plat = &D_0029AD00.voice[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
     if (plat->rendermode & 4) {
         CHANPUB* chan = &sndgs.chan[key];
@@ -640,7 +640,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C620);
 extern "C" int func_0022C620(void)
 {
     if (sndgs.installed) {
-        func_00264510(D_002A1AC0[0]);
+        func_00264510(snddrvthreadid[0]);
     }
     return 0;
 }
@@ -659,18 +659,18 @@ extern "C" void func_0022C658(char* dest, const char* src)
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 char D_0029AC80[16] = { 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-int D_0029AC94[27] = { 0 };
+int gSndPlatformStarted[27] = { 0 };
 
-unsigned int D_0029E980[8] = { 0 };
+unsigned int gSndStartCmd[8] = { 0 };
 
-unsigned int D_0029E9A0[22] = { 0 };
+unsigned int gSndServeCmd[22] = { 0 };
 
-char D_0029E9F8[4288] = { 0 };
+char gSndMixBuffer[4288] = { 0 };
 
 int D_0029FAB8[2] = { 0 };
 
 // The server thread's stack.
-char D_0029FAC0[8192] = { 0 };
+char snddrvthreadstack[8192] = { 0 };
 
-int D_002A1AC0[2] = { 0 };
+int snddrvthreadid[2] = { 0 };
 #endif

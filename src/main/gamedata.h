@@ -233,7 +233,7 @@ class cRosterFiller {
 public:
     cRosterFiller();
     ~cRosterFiller();
-    void func_0016A9D8(tPlayerSlot* slot, tRosterEntry* entry);
+    void getBoundsSize(tPlayerSlot* slot, tRosterEntry* entry);
     void func_0016AE68(tAIUnknown331EA8* record, tSlotValue* value, tRosterEntry* entry);
     void func_0016B298(unsigned char* out, const unsigned char* values);
     tEntryValue func_0016B1D0(int rider, int index);
@@ -552,7 +552,7 @@ public:
     float func_0016B7B0(int course);
     int func_0016B860(int course);
     int func_0016B8E0(int course);
-    void func_0016A998(int index);
+    void setBoundsMin(int index);
     char func_00166580(int index);
     int func_00164398(int id, int stat);
     int func_001644E8(int id, int stat);

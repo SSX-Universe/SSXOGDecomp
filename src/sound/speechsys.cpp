@@ -68,7 +68,7 @@ INCLUDE_ASM("sound/speechsys", func_002088F8__FP13tSpeechSample);
 // The speech library's play function: hands the sample to the speech system.
 int func_002088F8(tSpeechSample* sample)
 {
-    return D_002C5BCC->func_00209660(sample);
+    return gpSpeechSys->SPEECH_FindBank(sample);
 }
 #endif
 
@@ -134,7 +134,7 @@ cSpeechInstance::cSpeechInstance(int index, int stream, const char* section, flo
     mSync = 0;
     Unknown194 = 0;
     Unknown008[0] = 0;
-    D_002C5BCC->STREAM_Create(mStream, volControl, 0, 0x20000);
+    gpSpeechSys->STREAM_Create(mStream, volControl, 0, 0x20000);
     LoadConfig(index, section);
 }
 #endif
@@ -153,7 +153,7 @@ void cSpeechInstance::LoadConfig(int index, const char* section)
             char* key = file.GetName();
             if (stricmp_("BIGFILE", key) == 0) {
                 file.AssignString("BIGFILE", value);
-                D_002C5BCC->STREAM_SetBigFile(mStream, value);
+                gpSpeechSys->STREAM_SetBigFile(mStream, value);
             }
             if (stricmp_("BASEPATH", key) == 0) {
                 file.AssignString("BASEPATH", mBasePath);
@@ -193,7 +193,7 @@ cSpeechInstance::~cSpeechInstance()
     for (i = 0; i < mNumEventData; i++) {
         REAL__MEM_free(mEventData[i]);
     }
-    D_002C5BCC->STREAM_Destroy(mStream);
+    gpSpeechSys->STREAM_Destroy(mStream);
 }
 #endif
 
@@ -201,13 +201,13 @@ INCLUDE_ASM("sound/speechsys", IsReady__15cSpeechInstance);
 #ifdef SKIP_ASM
 int cSpeechInstance::IsReady()
 {
-    int state = D_002C5BCC->STREAM_Requests(mStream);
+    int state = gpSpeechSys->STREAM_Requests(mStream);
     if (state == 0) {
         return 1;
     }
     if (state == 1) {
-        if (D_002C5BCC->STREAM_Playing(mStream)) {
-            if (static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(mStream)) < 500) {
+        if (gpSpeechSys->STREAM_Playing(mStream)) {
+            if (static_cast<int>(gpSpeechSys->STREAM_TimeRemaining(mStream)) < 500) {
                 return 1;
             }
             return 0;
@@ -246,13 +246,13 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
             char name[0x100];
             sprintf(name, "%s.dat", mBanks[i]->mName);
             int handle;
-            int length = static_cast<int>(D_002C5BCC->STREAM_RequestLength(mSyncStream));
-            int otherTime = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(mSyncStream));
-            int time = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(mStream));
+            int length = static_cast<int>(gpSpeechSys->STREAM_RequestLength(mSyncStream));
+            int otherTime = static_cast<int>(gpSpeechSys->STREAM_TimeRemaining(mSyncStream));
+            int time = static_cast<int>(gpSpeechSys->STREAM_TimeRemaining(mStream));
             int difference = abs(time - otherTime);
-            if (D_002C5BCC->STREAM_Requests(mStream) && mSync && mSyncStream != -1) {
-                if (!D_002C5BCC->STREAM_Playing(mStream)) {
-                    return D_002C5BCC->PlayPositional(mStream, name, sample->mOffset, Unknown194);
+            if (gpSpeechSys->STREAM_Requests(mStream) && mSync && mSyncStream != -1) {
+                if (!gpSpeechSys->STREAM_Playing(mStream)) {
+                    return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, Unknown194);
                 } else {
                     if (otherTime > 300) {
                         if (difference >= 40) {
@@ -261,18 +261,18 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
                                 wait += length;
                             }
                             wait -= 30;
-                            handle = D_002C5BCC->STREAM_Queue(mStream, -1, name, sample->mOffset);
-                            D_002C5BCC->MONITOR_Create(
+                            handle = gpSpeechSys->STREAM_Queue(mStream, -1, name, sample->mOffset);
+                            gpSpeechSys->MONITOR_Create(
                                 wait, static_cast<tMonitorCallback>(&cStreamSys::STREAM_ReleaseHoldCallback), 0,
                                 handle, 0, 0, 0);
                             return handle;
                         }
-                        return D_002C5BCC->PlayPositional(mStream, name, sample->mOffset, Unknown194);
+                        return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, Unknown194);
                     } else {
                         otherTime -= 30;
                         otherTime += length;
-                        handle = D_002C5BCC->STREAM_Queue(mStream, -1, name, sample->mOffset);
-                        D_002C5BCC->MONITOR_Create(
+                        handle = gpSpeechSys->STREAM_Queue(mStream, -1, name, sample->mOffset);
+                        gpSpeechSys->MONITOR_Create(
                             otherTime, static_cast<tMonitorCallback>(&cStreamSys::STREAM_ReleaseHoldCallback), 0, handle,
                             0, 0, 0);
                         return handle;
@@ -283,22 +283,22 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
                 if (otherTime < 300) {
                     otherTime += length;
                 }
-                handle = D_002C5BCC->STREAM_Queue(mStream, -1, name, sample->mOffset);
-                D_002C5BCC->MONITOR_Create(otherTime,
+                handle = gpSpeechSys->STREAM_Queue(mStream, -1, name, sample->mOffset);
+                gpSpeechSys->MONITOR_Create(otherTime,
                                            static_cast<tMonitorCallback>(&cStreamSys::STREAM_ReleaseHoldCallback), 0,
                                            handle, 0, 0, 0);
                 return handle;
             }
-            return D_002C5BCC->PlayPositional(mStream, name, sample->mOffset, Unknown194);
+            return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, Unknown194);
         }
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209300__15cSpeechInstancei);
+INCLUDE_ASM("sound/speechsys", SetSync__15cSpeechInstancei);
 #ifdef SKIP_ASM
-void cSpeechInstance::func_00209300(int value)
+void cSpeechInstance::SetSync(int value)
 {
     mSync = value;
 }
@@ -308,7 +308,7 @@ INCLUDE_ASM("sound/speechsys", Purge__15cSpeechInstance);
 #ifdef SKIP_ASM
 void cSpeechInstance::Purge()
 {
-    D_002C5BCC->STREAM_Purge(mStream);
+    gpSpeechSys->STREAM_Purge(mStream);
 }
 #endif
 
@@ -317,7 +317,7 @@ INCLUDE_ASM("sound/speechsys", __10cSpeechSysii);
 cSpeechSys::cSpeechSys(int MaxBanks, int numStreams)
     : cMusicSys(MaxBanks, numStreams)
 {
-    D_002C5BCC = this;
+    gpSpeechSys = this;
     for (int i = 1; i >= 0; i--) {
         mSpeechInstance[i] = 0;
     }
@@ -336,16 +336,16 @@ INCLUDE_ASM("sound/speechsys", SPEECH_Init__10cSpeechSys);
 void cSpeechSys::SPEECH_Init()
 {
     int sampleDataRate = SPCH_GetSampleDataRate(0x5622, 0x10, 1);
-    int random = D_002C5BCC->SndRand();
+    int random = gpSpeechSys->SndRand();
     bxLogPrint("SPCH_Init: rNum=%d\n", random);
     SPCH_Init(func_002088F8, random, sampleDataRate);
     func_00242E28(60);
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209428__10cSpeechSys);
+INCLUDE_ASM("sound/speechsys", SPEECH_Deinit__10cSpeechSys);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209428()
+void cSpeechSys::SPEECH_Deinit()
 {
     for (int i = 0; i < 2; i++) {
         if (mSpeechInstance[i]) {
@@ -368,9 +368,9 @@ int cSpeechSys::SPEECH_IsReady(int index)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_002094C8__10cSpeechSys);
+INCLUDE_ASM("sound/speechsys", SPEECH_Update__10cSpeechSys);
 #ifdef SKIP_ASM
-void cSpeechSys::func_002094C8()
+void cSpeechSys::SPEECH_Update()
 {
     for (int i = 0; i < 2; i++) {
         if (mSpeechInstance[i]) {
@@ -400,10 +400,10 @@ void cSpeechSys::SPEECH_LoadConfig(int index, const char* section)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209660__10cSpeechSysP13tSpeechSample);
+INCLUDE_ASM("sound/speechsys", SPEECH_FindBank__10cSpeechSysP13tSpeechSample);
 #ifdef SKIP_ASM
 // Offers the sample to each channel until one takes it; returns what that channel did.
-int cSpeechSys::func_00209660(tSpeechSample* sample)
+int cSpeechSys::SPEECH_FindBank(tSpeechSample* sample)
 {
     for (int i = 0; i < 2; i++) {
         if (mSpeechInstance[i]) {
@@ -422,14 +422,14 @@ INCLUDE_ASM("sound/speechsys", SPEECH_SetSync__10cSpeechSysii);
 void cSpeechSys::SPEECH_SetSync(int index, int value)
 {
     if (mSpeechInstance[index]) {
-        mSpeechInstance[index]->func_00209300(value);
+        mSpeechInstance[index]->SetSync(value);
     }
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209700__10cSpeechSysiPC6t4vect);
+INCLUDE_ASM("sound/speechsys", SPEECH_SetPosition__10cSpeechSysiPC6t4vect);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209700(int index, const t4vect* value)
+void cSpeechSys::SPEECH_SetPosition(int index, const t4vect* value)
 {
     if (mSpeechInstance[index]) {
         mSpeechInstance[index]->Unknown194 = value;
@@ -437,20 +437,20 @@ void cSpeechSys::func_00209700(int index, const t4vect* value)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209728__10cSpeechSysi);
+INCLUDE_ASM("sound/speechsys", SPEECH_Play__10cSpeechSysi);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209728(int index)
+void cSpeechSys::SPEECH_Play(int index)
 {
     SPCH_Play(index);
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", func_00209730__10cSpeechSysi);
+INCLUDE_ASM("sound/speechsys", ClearAndPurge__10cSpeechSysi);
 #ifdef SKIP_ASM
-void cSpeechSys::func_00209730(int index)
+void cSpeechSys::ClearAndPurge(int index)
 {
     if (mSpeechInstance[index]) {
-        func_00209728(index);
+        SPEECH_Play(index);
         mSpeechInstance[index]->Purge();
     }
 }

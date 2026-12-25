@@ -38,22 +38,22 @@ public:
     // also takes a position, a pointer and a radius.)
     virtual int PlayPositional(int stream, const char* name, int offset, const t4vect* position) = 0;
     void SPEECH_Init(); // starts the speech library
-    void func_00209428(); // deletes the channels and shuts the speech library down
+    void SPEECH_Deinit(); // deletes the channels and shuts the speech library down
     int SPEECH_IsReady(int index); // whether the channel can take a sample now
-    void func_002094C8(); // plays what the speech library has for each channel that can take it
+    void SPEECH_Update(); // plays what the speech library has for each channel that can take it
     void SPEECH_CreateChannel(int index, int stream, const char* section, float* volControl, int a5); // makes a channel
     void SPEECH_LoadConfig(int index, const char* section); // loads another section into the channel's instance
-    int func_00209660(tSpeechSample* sample); // offers the sample to each channel until one takes it
+    int SPEECH_FindBank(tSpeechSample* sample); // offers the sample to each channel until one takes it
     void SPEECH_SetSync(int index, int value); // sets Unknown190 of the channel's instance
-    void func_00209700(int index, const t4vect* value); // sets Unknown194 of it
-    void func_00209728(int index); // plays what the speech library has chosen for a channel
-    void func_00209730(int index); // the same, and stops the channel
+    void SPEECH_SetPosition(int index, const t4vect* value); // sets Unknown194 of it
+    void SPEECH_Play(int index); // plays what the speech library has chosen for a channel
+    void ClearAndPurge(int index); // the same, and stops the channel
 
     /* 0x8B6C0 */ cSpeechInstance* mSpeechInstance[2];
 };
 
 // The speech system, set by its constructor.
-extern cSpeechSys* D_002C5BCC;
+extern cSpeechSys* gpSpeechSys;
 
 // One speaking channel ("SpeechInstance" is its allocation tag). Size 0x198.
 class cSpeechInstance {
@@ -65,7 +65,7 @@ public:
     void Update(int value);
     void AddBank(const char* name);
     int FindBank(tSpeechSample* sample); // plays the sample, or times it against the other stream (unnamed)
-    void func_00209300(int value);
+    void SetSync(int value);
     void Purge();
 
     /* 0x000 */ int mStream;

@@ -13,19 +13,19 @@ class cUnknown19AA08 {
 public:
     cUnknown19AA08();
     ~cUnknown19AA08();
-    void func_0019AA58(); // draws the lines from FirstLine on
-    void func_0019AC28(); // draws the text in the middle of its box
-    void func_0019AD50(); // draws the text Unknown1448 to the right, in the middle of its box from top to bottom
-    void func_0019AE30(); // sets every member to its default
-    void func_0019AEE0(); // empties it
-    void func_0019AF18(cFont* font);
-    void func_0019AF40(float x, float y, float w, float h);
-    int func_0019AF58(const unsigned short* text); // adds to the text; gives the number of lines
-    int func_0019B000(const char* text); // widens the string first
-    void func_0019B0B8(float scale, float height);
-    int func_0019B0E0(); // splits the text into lines that fit the box and gives how many there are
-    int func_0019B358(); // how many lines the text has
-    int func_0019B388(); // the width of the longest line
+    void draw(); // draws the lines from FirstLine on
+    void drawCentred(); // draws the text in the middle of its box
+    void drawVCentred(); // draws the text Unknown1448 to the right, in the middle of its box from top to bottom
+    void init(); // sets every member to its default
+    void clearText(); // empties it
+    void setFont(cFont* font);
+    void setRect(float x, float y, float w, float h);
+    int addText(const unsigned short* text); // adds to the text; gives the number of lines
+    int addText(const char* text); // widens the string first
+    void setScale(float scale, float height);
+    int wrapText(); // splits the text into lines that fit the box and gives how many there are
+    int getNumLines(); // how many lines the text has
+    int getWidth(); // the width of the longest line
     // Descriptive name (an inline of the original, inferred: the track screen's constructor stores the three through
     // the box's address).
     void setUnknown1420(int a, int b, int c)
@@ -56,7 +56,7 @@ public:
     /* 0x1430 */ tARGB Unknown1430; // the colour
     /* 0x1440 */ int Unknown1440; // where the first line was drawn
     /* 0x1444 */ int Unknown1444;
-    /* 0x1448 */ float Unknown1448; // how far to the right func_0019AD50 draws the text
+    /* 0x1448 */ float Unknown1448; // how far to the right drawVCentred draws the text
 };
 
 #endif /* UNKNOWN_TU_0019AA08_H */

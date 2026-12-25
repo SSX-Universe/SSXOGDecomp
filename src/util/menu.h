@@ -461,7 +461,7 @@ public:
     void render();
     void input();
     bool isKey(int key);
-    int func_0018E9E0(int mask);
+    int getButtons(int mask);
     int getActivePad();
     void pushMenu(cMenu* menu);
     void popMenu();

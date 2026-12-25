@@ -61,24 +61,24 @@ public:
     void func_001D5028(const tARGB& colour);
     void func_00250000(const tARGB& colour);
     void drawLine(float x1, float y1, float x2, float y2); // a line
-    void func_0019FF30(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end); // from one colour to another
-    void func_001A0070(float x, float y, float w, float h); // a rectangle's outline
-    void func_001A0230(float x1, float y1, float x2, float y2, float x3, float y3); // a filled triangle
+    void drawLine(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end); // from one colour to another
+    void drawRectOutline(float x, float y, float w, float h); // a rectangle's outline
+    void drawTriangle(float x1, float y1, float x2, float y2, float x3, float y3); // a filled triangle
     void drawRect(float x, float y, float w, float h); // a filled rectangle
-    void func_0019FB08(float x, float y, float w, float h, float top, float left, float right, float bottom); // with the texture
+    void drawTexturedRect(float x, float y, float w, float h, float top, float left, float right, float bottom); // with the texture
     // The same with a colour for each corner.
     void func_0019B4D8(float x, float y, float w, float h, const tVec4F& topLeft, const tVec4F& topRight,
                        const tVec4F& bottomLeft, const tVec4F& bottomRight, float top, float left, float right, float bottom);
     void func_0019B8C8(float angle, float x, float y, float w, float h); // filled, turned about its middle
     void func_0019BB48(float angle, float x, float y, float w, float h, float top, float left, float right, float bottom);
     // The first two with the texture on its side.
-    void func_0019FC90(float x, float y, float w, float h, float top, float left, float right, float bottom);
+    void drawRotatedTexturedRect(float x, float y, float w, float h, float top, float left, float right, float bottom);
     void func_0019BF90(float x, float y, float w, float h, const tVec4F& topLeft, const tVec4F& topRight,
                        const tVec4F& bottomLeft, const tVec4F& bottomRight, float top, float left, float right, float bottom);
     void drawRect(const tRect& rect) { drawRect(rect.X, rect.Y, rect.W, rect.H); }
     // A rectangle with a colour per corner.
     // This game passes the colours by value (cColorMenuItem::render copies each one); Tricky passes references.
-    void func_0019F868(float x, float y, float w, float h, tARGB a, tARGB b, tARGB c, tARGB d);
+    void drawRect(float x, float y, float w, float h, tARGB a, tARGB b, tARGB c, tARGB d);
 
     /* 0x00 */ tARGB Colour; // descriptive name
     /* 0x10 */ float Depth; // the depth it draws at; descriptive name

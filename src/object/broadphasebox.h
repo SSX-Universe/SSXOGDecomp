@@ -86,10 +86,10 @@ class tOverlapPool {
 public:
     tOverlapPool(int count);
     ~tOverlapPool();
-    cBroadPhasePair* func_00131CF0();
-    void func_00131D18(cBroadPhasePair* item);
+    cBroadPhasePair* allocate();
+    void free(cBroadPhasePair* item);
     cBroadPhasePair* getPair(int index);
-    int func_00131D58(cBroadPhasePair* item);
+    int getIndex(cBroadPhasePair* item);
 
     /* 0x00 */ int Capacity;
     /* 0x04 */ int Used;
@@ -113,8 +113,8 @@ class tOverlapIndexPool {
 public:
     tOverlapIndexPool(int count);
     ~tOverlapIndexPool();
-    int func_00131F20();
-    void func_00131F50(int index);
+    int allocate();
+    void free(int index);
 
     /* 0x00 */ int Capacity;
     /* 0x04 */ int Used;

@@ -142,7 +142,7 @@ void tUnknown1EB0E0::addFixedTextures()
     addTag(D_002C54B8);
     char* pixels = new (D_002C54C0, 0x10) char[0x4000];
     for (int i = 0; i < Count; i++) {
-        Textures[i] = D_00295E90.func_001BE688(pixels, 0x80, 0x80, 3, 4, D_002C54C8, pixels, 1, 0);
+        Textures[i] = D_00295E90.AddTexture(pixels, 0x80, 0x80, 3, 4, D_002C54C8, pixels, 1, 0);
     }
     if (pixels) {
         delete[] pixels;
@@ -171,7 +171,7 @@ void tUnknown1EB258::loadShapes(void* data)
         if (shape) {
             char name[0x10];
             *reinterpret_cast<tUnknown1EB2A0Name*>(name) = D_002C54D0[0];
-            self->Textures[i] = D_00295E90.func_001BE538(static_cast<SHAPE*>(shape), name, 0);
+            self->Textures[i] = D_00295E90.AddTexture(static_cast<SHAPE*>(shape), name, 0);
         }
     }
 }
@@ -197,7 +197,7 @@ void tUnknown1EB258::func_001EB3B8(void* data)
         int texture = reinterpret_cast<tUnknown1EB530*>(this)->getTextureIndex(i);
         void* shape = func_0023C088(data, self->Tags[i]);
         if (shape && texture >= 0) {
-            D_00295E90.func_001BE3C0(static_cast<SHAPE*>(shape), texture);
+            D_00295E90.SetNewTextureData(static_cast<SHAPE*>(shape), texture);
         }
     }
 }

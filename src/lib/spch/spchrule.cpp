@@ -59,7 +59,7 @@ INCLUDE_ASM("lib/spch/spchrule", iSPCH_RuleSet);
 // Reports the values of the rules the chosen sentence uses.
 extern "C" void iSPCH_RuleSet(UnkEventRec* rec, int which, int* args)
 {
-    if (D_002C5B20 == 0) {
+    if (gSetRuleCallback == 0) {
         return;
     }
     int n = rec->extra;
@@ -78,7 +78,7 @@ extern "C" void iSPCH_RuleSet(UnkEventRec* rec, int which, int* args)
         case 0:
         case 3:
             if (iSPCH_SentenceUsesParm(sentence, parm)) {
-                D_002C5B20(rec->id, id, args[parm]);
+                gSetRuleCallback(rec->id, id, args[parm]);
             }
             break;
         case 1:
@@ -131,8 +131,8 @@ extern "C" int iSPCH_GetRuleSettings(UnkEventRec* rec, int* args, unsigned char*
             } else {
                 int answer;
 
-                if (D_002C5B1C != 0) {
-                    answer = D_002C5B1C(rec->id, id, value);
+                if (gGetRuleCallback != 0) {
+                    answer = gGetRuleCallback(rec->id, id, value);
                 } else {
                     answer = -1;
                 }

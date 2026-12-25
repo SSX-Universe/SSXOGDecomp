@@ -5,8 +5,8 @@
 #include "math/eamath.h"
 #include "math/matrix.h"
 
-extern float D_002C4858; // the last direction to the target in the ground plane
-extern float D_002C485C;
+extern float gLastTargetDirX; // the last direction to the target in the ground plane
+extern float gLastTargetDirY;
 
 // The rider as the camera reads him (this game's offsets).
 static inline char* riderData(cBoarder* boarder, int offset)
@@ -31,12 +31,12 @@ static inline t3Vector normalized(const t3Vector& v)
 #endif
 
 // SSX Tricky's tCamLook (the half of a camera that says where it looks). Descriptive file name.
-INCLUDE_ASM("camera/camlook", func_00163F68__8tCamLookP8tCamShotP10tCamTargetiPfii);
+INCLUDE_ASM("camera/camlook", aimShot__8tCamLookP8tCamShotP10tCamTargetiPfii);
 #ifdef SKIP_ASM
 // 76.25%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of some
 // arithmetic differ.
 // Turns the shot to what the camera looks at.
-void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
+void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
 {
     t3Vector position = shot->Position;
     t3Vector target(0.0f, 0.0f, 0.0f);
@@ -62,12 +62,12 @@ void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, floa
         float y = target.Vector.Y - position.Vector.Y;
         float distance = EA::Math::fSqrt(x * x + y * y);
         if (distance >= 0.01f) {
-            D_002C4858 = x;
-            D_002C485C = y;
+            gLastTargetDirX = x;
+            gLastTargetDirY = y;
         } else {
-            distance = EA::Math::fSqrt(D_002C4858 * D_002C4858 + D_002C485C * D_002C485C);
+            distance = EA::Math::fSqrt(gLastTargetDirX * gLastTargetDirX + gLastTargetDirY * gLastTargetDirY);
         }
-        shot->Yaw = 3.1415927f / 2.0f - EA::Math::fATan2(D_002C4858, D_002C485C);
+        shot->Yaw = 3.1415927f / 2.0f - EA::Math::fATan2(gLastTargetDirX, gLastTargetDirY);
         shot->Yaw += Values->Yaw;
 
         cBoarder* boarder = targets[Values->Target].Boarder;
@@ -183,7 +183,7 @@ void tCamLook::setAngles(float x, float y, float z, float value)
 }
 #endif
 
-INCLUDE_ASM("camera/camlook", _GLOBAL_$I$func_00163F68__8tCamLookP8tCamShotP10tCamTargetiPfii);
+INCLUDE_ASM("camera/camlook", _GLOBAL_$I$aimShot__8tCamLookP8tCamShotP10tCamTargetiPfii);
 
 INCLUDE_ASM("camera/camlook", func_00164B70__FRC8t3Vectorf);
 #ifdef SKIP_ASM
@@ -205,6 +205,6 @@ float func_00164BA0(const t3Vector& a, const t3Vector& b)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-float D_002C4858 = 0;
-float D_002C485C = 0;
+float gLastTargetDirX = 0;
+float gLastTargetDirY = 0;
 #endif

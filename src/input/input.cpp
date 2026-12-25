@@ -481,25 +481,25 @@ int cPadConfigParser::nextLine()
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00182190__6cInput);
+INCLUDE_ASM("input/input", getPad__6cInput);
 #ifdef SKIP_ASM
-cPadDevice* cInput::func_00182190()
+cPadDevice* cInput::getPad()
 {
     return Pad;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00182198__6cInput);
+INCLUDE_ASM("input/input", clearKey__6cInput);
 #ifdef SKIP_ASM
-void cInput::func_00182198()
+void cInput::clearKey()
 {
     Pad->Key = 0;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001821A8__6cInput);
+INCLUDE_ASM("input/input", getKey__6cInput);
 #ifdef SKIP_ASM
-int cInput::func_001821A8()
+int cInput::getKey()
 {
     return Pad->Key;
 }

@@ -14,9 +14,9 @@
 #include "render/unknown337fe8.h"
 extern cGameData gGameData;
 void setTweenTime(float value, float period);
-extern float D_002C5B80;
-extern float D_002C5B84;
-extern int D_002C48AC;
+extern float gTweenTime;
+extern float gTweenPeriod;
+extern int gFE3DHistoryCount;
 #include "input/padcache.h"
 #include "sound/musicsys.h"
 extern cBXAudio* gpBXAudio;
@@ -53,7 +53,7 @@ public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
     int updateStreaming();
 };
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 extern c2DRender gShapeRenderer;
 extern cCourseData gCourseData;
 extern int D_002C48B0;
@@ -172,8 +172,8 @@ INCLUDE_ASM("_Unknown/tu_00165A10", setTweenTime__Fff);
 #ifdef SKIP_ASM
 void setTweenTime(float value, float period)
 {
-    D_002C5B80 = value;
-    D_002C5B84 = period;
+    gTweenTime = value;
+    gTweenPeriod = period;
 }
 #endif
 
@@ -182,10 +182,10 @@ INCLUDE_ASM("_Unknown/tu_00165A10", isInTweenWindow__Ffff);
 bool isInTweenWindow(float x, float length, float rate)
 {
     if (rate == 0.0f) {
-        if (x <= D_002C5B80) {
+        if (x <= gTweenTime) {
             return true;
         }
-    } else if (x <= D_002C5B80 && D_002C5B80 < x + length * rate) {
+    } else if (x <= gTweenTime && gTweenTime < x + length * rate) {
         return true;
     }
     return false;
@@ -196,8 +196,8 @@ INCLUDE_ASM("_Unknown/tu_00165A10", getTweenTime__FPfT0);
 #ifdef SKIP_ASM
 void getTweenTime(float* value, float* period)
 {
-    *value = D_002C5B80;
-    *period = D_002C5B84;
+    *value = gTweenTime;
+    *period = gTweenPeriod;
 }
 #endif
 
@@ -205,8 +205,8 @@ INCLUDE_ASM("_Unknown/tu_00165A10", restoreTweenTime__Fff);
 #ifdef SKIP_ASM
 void restoreTweenTime(float value, float period)
 {
-    D_002C5B80 = value;
-    D_002C5B84 = period;
+    gTweenTime = value;
+    gTweenPeriod = period;
 }
 #endif
 
@@ -214,10 +214,10 @@ INCLUDE_ASM("_Unknown/tu_00165A10", shiftTweenTime__Fff);
 #ifdef SKIP_ASM
 void shiftTweenTime(float delta, float period)
 {
-    D_002C5B80 -= delta;
-    float value = fmodf(D_002C5B80, period);
-    D_002C5B84 = period;
-    D_002C5B80 = value;
+    gTweenTime -= delta;
+    float value = fmodf(gTweenTime, period);
+    gTweenPeriod = period;
+    gTweenTime = value;
 }
 #endif
 
@@ -225,7 +225,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", getTweenValue__Fv);
 #ifdef SKIP_ASM
 float getTweenValue()
 {
-    return D_002C5B80;
+    return gTweenTime;
 }
 #endif
 
@@ -233,7 +233,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", tweenFloat__Fff);
 #ifdef SKIP_ASM
 float tweenFloat(float from, float to)
 {
-    return (to - from) * D_002C5B80 / D_002C5B84 + from;
+    return (to - from) * gTweenTime / gTweenPeriod + from;
 }
 #endif
 
@@ -242,7 +242,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", tweenInt__Fii);
 
 int tweenInt(int from, int to)
 {
-    return static_cast<int>((to - from) * D_002C5B80 / D_002C5B84) + from;
+    return static_cast<int>((to - from) * gTweenTime / gTweenPeriod) + from;
 }
 #endif
 
@@ -361,7 +361,7 @@ int cUnknown165B58::run()
     Unknown8 = D_002852F8.Unknown6DC;
     int first = 1;
     for (;;) {
-        D_002795B8.updateStreaming();
+        gAnimBankMan.updateStreaming();
         while (!Unknown0) {
             if (gPadCache.GetInputs()) {
                 func_001681A8();
@@ -370,7 +370,7 @@ int cUnknown165B58::run()
                     Unknown488->readInput(-1);
                     Unknown488->readInput(0);
                     Unknown488->readInput(1);
-                    int result = Unknown488->func_0016DC60();
+                    int result = Unknown488->process();
                     if (result == 4) {
                         module->goForward();
                         Unknown4EC = 1;
@@ -383,7 +383,7 @@ int cUnknown165B58::run()
                         Unknown488->UnknownB48 = time;
                     }
                 }
-                Unknown488->func_0016F8F8();
+                Unknown488->animate();
             } else {
                 if (Unknown0) {
                     break;
@@ -573,7 +573,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
     D_002913B0.setView(*matrix);
     *reinterpret_cast<t3Vector*>(reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8)) + 0xFC) = angles;
-    D_00295E90.func_0011ECF8(0);
+    D_00295E90.SetTextureClamp(0);
     t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
     listGroupsNear(&gCourseData, &at, 5);
     t4Vector from(kept[0], kept[1], kept[2], 1.0f);
@@ -589,17 +589,17 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
     setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
     int saved = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0xC);
-    D_00295E90.func_0011ED08(2, 0);
+    D_00295E90.SetAlphaSort(2, 0);
     *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 2.0f;
     D_00295E90.SetDrawLayer(8);
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     renderObjectList(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
-    module->UnknownScreen488->func_0016CF38();
-    D_00295E90.func_0011ED38(1);
+    module->UnknownScreen488->update();
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(0xC);
-    module->UnknownScreen488->func_0016CF98(reinterpret_cast<int>(bytes + 0x434));
+    module->UnknownScreen488->draw(reinterpret_cast<int>(bytes + 0x434));
     module->UnknownScreen488->drawHelp();
     ASSERT(D_00295E90.View < 3);
     D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
@@ -614,7 +614,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
     D_00295E90.Unknown3D4->identity();
     D_002913B0.setView(*D_00295E90.Unknown3D4);
-    D_00295E90.func_0011ED38(1);
+    D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     int& state = *reinterpret_cast<int*>(bytes + 0x4EC);
     float& fade = *reinterpret_cast<float*>(bytes + 0x4F0);
@@ -674,7 +674,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     }
     if (black) {
         D_00295E90.SetDrawLayer(0x13);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
@@ -687,7 +687,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
     D_002913B0.setView(*D_00295E90.Unknown3D4);
-    D_00295E90.func_0011ED08(saved, 0);
+    D_00295E90.SetAlphaSort(saved, 0);
     D_00295E90.func_001689A8();
 }
 #endif
@@ -828,7 +828,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
     *reinterpret_cast<float*>(bytes + 0x41C) = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     SHAPE* shape = reinterpret_cast<SHAPE*>(func_0023BFF0(file, "blay"));
-    *reinterpret_cast<int*>(bytes + 0x468) = D_00295E90.func_001BE538(shape, "blay", 0);
+    *reinterpret_cast<int*>(bytes + 0x468) = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {
         char loader[0x10];
@@ -887,19 +887,19 @@ void tFE3DModule::func_00167FD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168020__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", playForwardSound__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168020()
+void tFE3DModule::playForwardSound()
 {
-    gpBXAudio->func_001FAED8();
+    gpBXAudio->PlayFrontEndForward();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168028__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", playBackSound__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168028()
+void tFE3DModule::playBackSound()
 {
-    gpBXAudio->func_001FAF10();
+    gpBXAudio->PlayFrontEndBack();
 }
 #endif
 
@@ -970,7 +970,7 @@ void tFE3DModule::func_00168128()
             Unknown354 = 5;
             break;
         }
-        gpBXAudio->func_00207088(Unknown354);
+        gpBXAudio->MUSIC_Event(Unknown354);
     }
 }
 #endif
@@ -1030,7 +1030,7 @@ void tFE3DModule::goBack()
         break;
     }
     popHistory();
-    func_00168028();
+    playBackSound();
 }
 #endif
 
@@ -1039,7 +1039,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", goForward__11tFE3DModule);
 void tFE3DModule::goForward()
 {
     pushHistory();
-    func_00168020();
+    playForwardSound();
 }
 #endif
 
@@ -1112,7 +1112,7 @@ void tFE3DModule::resetHistory()
     gGameData.clearSlot(0);
     gGameData.clearSlot(1);
     gGameData.setupSlot(0, 1);
-    D_002C48AC = 0;
+    gFE3DHistoryCount = 0;
 }
 #endif
 
@@ -1120,9 +1120,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", returnToScreen__11tFE3DModulei);
 #ifdef SKIP_ASM
 void tFE3DModule::returnToScreen(int screen)
 {
-    for (int i = 0; i < D_002C48AC; i++) {
+    for (int i = 0; i < gFE3DHistoryCount; i++) {
         if (gFE3DHistory[i].Screen == screen) {
-            D_002C48AC = i + 1;
+            gFE3DHistoryCount = i + 1;
             popHistory();
             switchScreen();
             return;
@@ -1139,10 +1139,10 @@ INCLUDE_ASM("_Unknown/tu_00165A10", popHistory__11tFE3DModule);
 // 67.7%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
 void tFE3DModule::popHistory()
 {
-    D_002C48AC--;
-    Unknown490 = gFE3DHistory[D_002C48AC].Selected;
-    Unknown494 = gFE3DHistory[D_002C48AC].Player;
-    UnknownScreen48C = createScreen(gFE3DHistory[D_002C48AC].Screen);
+    gFE3DHistoryCount--;
+    Unknown490 = gFE3DHistory[gFE3DHistoryCount].Selected;
+    Unknown494 = gFE3DHistory[gFE3DHistoryCount].Player;
+    UnknownScreen48C = createScreen(gFE3DHistory[gFE3DHistoryCount].Screen);
 }
 #endif
 
@@ -1152,14 +1152,14 @@ INCLUDE_ASM("_Unknown/tu_00165A10", pushHistory__11tFE3DModule);
 // saves registers in another order
 void tFE3DModule::pushHistory()
 {
-    if (D_002C48AC < 10) {
+    if (gFE3DHistoryCount < 10) {
         cFE3DScreen* screen = UnknownScreen488;
         int player = Unknown46C;
         int selected = screen->func_0016F2D8(screen->getCursorId(player), player);
-        gFE3DHistory[D_002C48AC].Selected = selected;
-        gFE3DHistory[D_002C48AC].Screen = UnknownScreen488->UnknownB38;
-        gFE3DHistory[D_002C48AC].Player = player;
-        D_002C48AC++;
+        gFE3DHistory[gFE3DHistoryCount].Selected = selected;
+        gFE3DHistory[gFE3DHistoryCount].Screen = UnknownScreen488->UnknownB38;
+        gFE3DHistory[gFE3DHistoryCount].Player = player;
+        gFE3DHistoryCount++;
         Unknown490 = -1;
     }
 }
@@ -1222,7 +1222,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168780__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_00168780(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5198(value, 1);
+    D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
@@ -1230,7 +1230,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168790__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_00168790(cUnknown295E90* graphics, int value, int value2)
 {
-    D_002913B0.func_001C5310(value, value2);
+    D_002913B0.SetAlphaSort(value, value2);
 }
 #endif
 
@@ -1254,7 +1254,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687C0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687C0(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -1262,7 +1262,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001687D0__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001687D0(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -1374,7 +1374,7 @@ tFE3DHistory gFE3DHistory[10] = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C48AC = 0;
+int gFE3DHistoryCount = 0;
 int D_002C48B0 = 0;
-float D_002C5B84;
+float gTweenPeriod;
 #endif

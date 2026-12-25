@@ -34,7 +34,7 @@ struct tPathModelEntry { // the course's table of models
     tUVScrollModel* Model;
     int Unknown04;
 };
-cAnimObjectNode& func_00186198(cControllerNode& node);
+cAnimObjectNode& asAnimObject(cControllerNode& node);
 void clearLightMats(tLightMats* lights);
 struct tPathBoarder {
     char Unknown00[0x9C];
@@ -234,7 +234,7 @@ INCLUDE_ASM("object/splinepathnode", render__15cSplinePathNode);
 // moved here to where the path is, when the path's box is in view.
 void cSplinePathNode::render()
 {
-    if (!(Instance->m_iFlags & 0x80) && Path.func_00218AD0()) {
+    if (!(Instance->m_iFlags & 0x80) && Path.isVisible()) {
         t4Vector direction;
         updatePoses(&direction);
         if (EndMode == 3) {
@@ -242,7 +242,7 @@ void cSplinePathNode::render()
         }
     }
     if (ShowsPath) {
-        Path.func_00218B58(&PathColour);
+        Path.draw(&PathColour);
     }
     char* course = reinterpret_cast<char*>(&gCourseData);
     tPathModelEntry* models = *reinterpret_cast<tPathModelEntry**>(course + 0x18);
@@ -251,7 +251,7 @@ void cSplinePathNode::render()
     for (int i = 0; i < NumPoses; i++) {
         t4Vector min = BoxMin + Poses[i].Position;
         t4Vector max = BoxMax + Poses[i].Position;
-        if (D_00295E90.func_001BE110(min, max) == 1) {
+        if (D_00295E90.ClipBoxToView(min, max) == 1) {
             continue;
         }
         t4Matrix transform;
@@ -264,16 +264,16 @@ void cSplinePathNode::render()
         transform *= upright;
         transform.Rows[3] = Poses[i].Position;
         cControllerNode* node = Instance->m_pActiveNode;
-        if (node && node->func_00186CA0()) {
-            func_00186198(*node).func_0019D688(&transform, 0);
+        if (node && node->isAnimObject()) {
+            asAnimObject(*node).drawInstance(&transform, 0);
         } else {
             tLightMats lights;
             clearLightMats(&lights);
-            D_002913B0.func_001CB238(5, 0);
-            D_00295E90.func_001BE6D8(model, *reinterpret_cast<tWorldMaterial**>(course + 0x20),
+            D_002913B0.SetVu1Program(5, 0);
+            D_00295E90.RenderModel(model, *reinterpret_cast<tWorldMaterial**>(course + 0x20),
                                      reinterpret_cast<const tInstanceRecord*>(&transform),
                                      reinterpret_cast<const t4Matrix*>(&lights), 0, 0);
-            D_002913B0.func_001CB238(0, 0);
+            D_002913B0.SetVu1Program(0, 0);
         }
     }
 }

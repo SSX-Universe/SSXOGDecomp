@@ -112,7 +112,7 @@ void cAIWorld::update()
         }
     }
     if (j < count) {
-        func_001045A0();
+        ageEntries();
         for (i = 0; i < count; i++) {
             requestGroupsAround(getRider(i)->Position);
         }
@@ -203,9 +203,9 @@ void cAIWorld::requestGroupsAround(const t4vect& position)
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_001045A0__8cAIWorld);
+INCLUDE_ASM("ai/aiworld", ageEntries__8cAIWorld);
 #ifdef SKIP_ASM
-void cAIWorld::func_001045A0()
+void cAIWorld::ageEntries()
 {
     tAIWorldEntry* e = Entries;
     int n = 0x6B;

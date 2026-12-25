@@ -4,11 +4,11 @@
 // The first two functions of SSX Tricky's _Unknown/tu_00256188. In this game they are a file of their own: six
 // functions of another class (0x21B428-0x21B5A8) stand between them and the VU0 patch object.
 
-INCLUDE_ASM("_Unknown/tu_0021AA98", func_0021AA98__14cSurfPropCache);
+INCLUDE_ASM("_Unknown/tu_0021AA98", init__14cSurfPropCache);
 #ifdef SKIP_ASM
 // The settings of the eighteen surfaces (SSX Tricky's func_00256188, with this game's values).
 // 88.4%: retail steps a second pointer through the default loop and stores some settings in another order
-void cSurfPropCache::func_0021AA98()
+void cSurfPropCache::init()
 {
     tSurfData* surfaces = Unknown000;
     for (int i = 0; i < 18; i++) {

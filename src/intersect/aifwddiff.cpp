@@ -132,11 +132,11 @@ void cAIFwdDiffCache::Init(int count)
 }
 #endif
 
-INCLUDE_ASM("intersect/aifwddiff", func_0021DEC0__15cAIFwdDiffCachePC12tPatchRecordPP10tAIFwdDiff);
+INCLUDE_ASM("intersect/aifwddiff", GetFwdDiff__15cAIFwdDiffCachePC12tPatchRecordPP10tAIFwdDiff);
 #ifdef SKIP_ASM
 // Returns the patch's cached forward differences; a patch that isn't there takes the least used slot (SSX 3's
 // GetFwdDiff).
-void cAIFwdDiffCache::func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff)
+void cAIFwdDiffCache::GetFwdDiff(const tPatchRecord* patch, tAIFwdDiff** diff)
 {
     tAIFwdDiff* entry = reinterpret_cast<tAIFwdDiff*>(Data);
     int i;
@@ -152,18 +152,18 @@ void cAIFwdDiffCache::func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff
     }
     entry = reinterpret_cast<tAIFwdDiff*>(takeSlot());
     entry->mPatch = patch;
-    D_002C5938.LoadBasis(&patch->m_fBm0);
-    func_0021DF98(entry);
-    D_002C5938.GetVi1();
-    D_002C5938.func_0021B718(entry->mVertex[0]);
+    gPatchTessellator.LoadBasis(&patch->m_fBm0);
+    InitializeCache(entry);
+    gPatchTessellator.GetVi1();
+    gPatchTessellator.func_0021B718(entry->mVertex[0]);
     *diff = entry;
 }
 #endif
 
-INCLUDE_ASM("intersect/aifwddiff", func_0021DF98__15cAIFwdDiffCacheP10tAIFwdDiff);
+INCLUDE_ASM("intersect/aifwddiff", InitializeCache__15cAIFwdDiffCacheP10tAIFwdDiff);
 #ifdef SKIP_ASM
 // Marks every cell of the patch as not yet computed (SSX 3's InitializeCache).
-void cAIFwdDiffCache::func_0021DF98(tAIFwdDiff* diff)
+void cAIFwdDiffCache::InitializeCache(tAIFwdDiff* diff)
 {
     tAIFwdInfo* info = &diff->mInfo[0][0];
     int n = 80;

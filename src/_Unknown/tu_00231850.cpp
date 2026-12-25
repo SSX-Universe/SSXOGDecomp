@@ -24,10 +24,10 @@ struct DECODETABLEENTRY {
     /* 0x8 */ float value; // the sample it stands for
 };
 
-extern unsigned int D_002A2D30[9];      // the bit masks by count
-extern float D_002A2D58[64];            // the reflection coefficient values
-extern unsigned char D_002A2E58[2][256]; // the code for the next 8 bits, by table
-extern DECODETABLEENTRY D_002A3058[29];
+extern unsigned int kBitMasks[9];      // the bit masks by count
+extern float kReflectionCoefficients[64];            // the reflection coefficient values
+extern unsigned char kDecodeCodeTable[2][256]; // the code for the next 8 bits, by table
+extern DECODETABLEENTRY kDecodeTable[29];
 
 extern "C" {
 void func_00231850(UTALKSTATE* state, int voiced, float* sample, int stride);
@@ -38,7 +38,7 @@ void lpcsynthesis(int count, const float* lpc, float* history, float* data);
 // Reads count bits, refilling a byte when fewer than 8 are left.
 static inline unsigned int getbits(UTALKSTATE* state, int count)
 {
-    unsigned int result = state->shiftreg & D_002A2D30[count];
+    unsigned int result = state->shiftreg & kBitMasks[count];
 
     state->shiftreg >>= count;
     state->bitcount -= count;
@@ -87,11 +87,11 @@ extern "C" void func_00231850(UTALKSTATE* state, int voiced, float* sample, int 
         table = 0;
         index = 0;
         do {
-            code = D_002A2E58[table][state->shiftreg & 0xFF];
-            table = D_002A3058[code].next;
-            discardbits(state, D_002A3058[code].bits);
+            code = kDecodeCodeTable[table][state->shiftreg & 0xFF];
+            table = kDecodeTable[code].next;
+            discardbits(state, kDecodeTable[code].bits);
             if (code >= 4) {
-                sample[index] = D_002A3058[code].value;
+                sample[index] = kDecodeTable[code].value;
                 index += stride;
             } else if (code >= 2) {
                 run = getbits(state, 6) + 7;
@@ -213,13 +213,13 @@ extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
     int j;
 
     int first = getbits(state, 6);
-    delta[0] = (D_002A2D58[first] - state->coeff[0]) * 0.25f;
+    delta[0] = (kReflectionCoefficients[first] - state->coeff[0]) * 0.25f;
     int voiced = first < state->voicingthreshold;
     for (j = 1; j < 4; j++) {
-        delta[j] = (D_002A2D58[getbits(state, 6)] - state->coeff[j]) * 0.25f;
+        delta[j] = (kReflectionCoefficients[getbits(state, 6)] - state->coeff[j]) * 0.25f;
     }
     for (j = 4; j < 12; j++) {
-        delta[j] = (D_002A2D58[getbits(state, 5) + 16] - state->coeff[j]) * 0.25f;
+        delta[j] = (kReflectionCoefficients[getbits(state, 5) + 16] - state->coeff[j]) * 0.25f;
     }
     for (i = 0; i < 4; i++) {
         int offset = (i + 2) * 108 - getbits(state, 8);
@@ -261,10 +261,10 @@ extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 // The bit masks by count.
-unsigned int D_002A2D30[9] = { 0, 1, 3, 7, 0x0000000F, 0x0000001F, 0x0000003F, 0x0000007F, 0x000000FF };
+unsigned int kBitMasks[9] = { 0, 1, 3, 7, 0x0000000F, 0x0000001F, 0x0000003F, 0x0000007F, 0x000000FF };
 
 // The reflection coefficient values.
-float D_002A2D58[64] = {
+float kReflectionCoefficients[64] = {
     0.0f, -0.996776f, -0.990327f, -0.983879f, -0.977431f, -0.970982f, -0.964534f, -0.958085f, -0.951637f,
     -0.930754f, -0.90496f, -0.879167f, -0.853373f, -0.827579f, -0.801786f, -0.775992f, -0.750198f, -0.724405f,
     -0.698611f, -0.670635f, -0.619048f, -0.56746f, -0.515873f, -0.464286f, -0.412698f, -0.361111f, -0.309524f,
@@ -275,14 +275,14 @@ float D_002A2D58[64] = {
 };
 
 // The code for the next 8 bits, by table.
-unsigned char D_002A2E58[2][256] = {
+unsigned char kDecodeCodeTable[2][256] = {
     { 4, 6, 5, 9, 4, 6, 5, 0xD, 4, 6, 5, 0xA, 4, 6, 5, 0x11, 4, 6, 5, 9, 4, 6, 5, 0xE, 4, 6, 5, 0xA, 4, 6, 5, 0x15, 4, 6, 5, 9, 4, 6, 5, 0xD, 4, 6, 5, 0xA, 4, 6, 5, 0x12, 4, 6, 5, 9, 4, 6, 5, 0xE, 4, 6, 5, 0xA, 4, 6, 5, 0x19, 4, 6, 5, 9, 4, 6, 5, 0xD, 4, 6, 5, 0xA, 4, 6, 5, 0x11, 4, 6, 5, 9, 4, 6, 5, 0xE, 4, 6, 5, 0xA, 4, 6, 5, 0x16, 4, 6, 5, 9, 4, 6, 5, 0xD, 4, 6, 5, 0xA, 4, 6, 5, 0x12, 4, 6, 5, 9, 4, 6, 5, 0xE, 4, 6, 5, 0xA, 4, 6, 5, 0, 4, 6, 5, 9, 4, 6, 5, 0xD, 4, 6, 5, 0xA, 4, 6, 5, 0x11, 4, 6, 5, 9, 4, 6, 5, 0xE, 4, 6, 5, 0xA, 4, 6, 5, 0x15, 4, 6, 5, 9, 4, 6, 5, 0xD, 4, 6, 5, 0xA, 4, 6, 5, 0x12, 4, 6, 5, 9, 4, 6, 5, 0xE, 4, 6, 5, 0xA, 4, 6, 5, 0x1A, 4, 6, 5, 9, 4, 6, 5, 0xD, 4, 6, 5, 0xA, 4, 6, 5, 0x11, 4, 6, 5, 9, 4, 6, 5, 0xE, 4, 6, 5, 0xA, 4, 6, 5, 0x16, 4, 6, 5, 9, 4, 6, 5, 0xD, 4, 6, 5, 0xA, 4, 6, 5, 0x12, 4, 6, 5, 9, 4, 6, 5, 0xE, 4, 6, 5, 0xA, 4, 6, 5, 2 },
     { 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x13, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x17, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x14, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x1B, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x13, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x18, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x14, 4, 0xB, 7, 0x10, 4, 0xC, 8, 1, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x13, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x17, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x14, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x1C, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x13, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x18, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x14, 4, 0xB, 7, 0x10, 4, 0xC, 8, 3, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x13, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x17, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x14, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x1B, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x13, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x18, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x14, 4, 0xB, 7, 0x10, 4, 0xC, 8, 1, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x13, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x17, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x14, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x1C, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x13, 4, 0xB, 7, 0x10, 4, 0xC, 8, 0x18, 4, 0xB, 7, 0xF, 4, 0xC, 8, 0x14, 4, 0xB, 7, 0x10, 4, 0xC, 8, 3 },
 };
 #endif
 
 #ifdef SKIP_ASM
-DECODETABLEENTRY D_002A3058[29] = {
+DECODETABLEENTRY kDecodeTable[29] = {
     { 1, 8, 0.0f }, { 1, 7, 0.0f }, { 0, 8, 0.0f }, { 0, 7, 0.0f },
     { 0, 2, 0.0f }, { 0, 2, -1.0f }, { 0, 2, 1.0f }, { 0, 3, -1.0f },
     { 0, 3, 1.0f }, { 1, 4, -2.0f }, { 1, 4, 2.0f }, { 1, 3, -2.0f },

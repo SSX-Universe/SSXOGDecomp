@@ -22,7 +22,7 @@ extern cCourseData gCourseData;
 // used here because object/railmannode.h, which has the model's types, comes with declarations of its own).
 class cUnknown2913B0 {
 public:
-    void func_001CB238(int value, int value2);
+    void SetVu1Program(int value, int value2);
 
     /* 0x00 */ char Unknown00[0x18];
 };
@@ -30,7 +30,7 @@ extern cUnknown2913B0 D_002913B0;
 
 class cUnknown295E90 {
 public:
-    void func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+    void RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                        const t4Matrix* matrix, int arg, const t2Vector* offsets); // draws a world model
 
     /* 0x00 */ char Unknown00[0x10];
@@ -73,21 +73,21 @@ struct tMdrModelFile {
     /* 0x24 */ tMdrMesh* Meshes[1]; // NumMeshes of them; offsets in the file, then addresses
 };
 
-int* func_0021A870(tMdrModelFile* file);
-int func_0021A950(tMdrMesh* mesh);
-void func_0021A998(tMdrMesh* mesh);
-int func_0021AA08(tMdrMeshData* data);
+int* fixupModel(tMdrModelFile* file);
+int fixupMesh(tMdrMesh* mesh);
+void fixupMeshChain(tMdrMesh* mesh);
+int fixupMeshData(tMdrMeshData* data);
 
 // Size 0x30.
 class cMdrModel {
 public:
     cMdrModel();
-    void func_0021A398(const char* name, int hasTextures, const char* textureName); // loads <name>.mdr
-    void func_0021A560(const void* data, int size); // makes it from a file in memory
-    void func_0021A658(); // widens the box to hold every mesh
-    void func_0021A718(); // frees it
+    void load(const char* name, int hasTextures, const char* textureName); // loads <name>.mdr
+    void load(const void* data, int size); // makes it from a file in memory
+    void computeBounds(); // widens the box to hold every mesh
+    void unload(); // frees it
     void func_0021A758(const tInstanceRecord* inst, const t4Matrix* matrix);
-    void func_0021A7E8(const tInstanceRecord* inst, const t4Matrix* matrix);
+    void drawModel(const tInstanceRecord* inst, const t4Matrix* matrix);
 
     /* 0x00 */ char* Block; // what was allocated
     /* 0x04 */ tMdrModelFile* File; // the file, on a 128-byte boundary in the block
@@ -112,11 +112,11 @@ cMdrModel::cMdrModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A398__9cMdrModelPCciT1);
+INCLUDE_ASM("_Unknown/tu_0021A378", load__9cMdrModelPCciT1);
 #ifdef SKIP_ASM
 // 93.9%: the same instructions; the prologue's saves of $ra, $s2 and $s0 and the first call's third argument are
 // scheduled in another order (retail has the argument in the call's delay slot, here a save is there).
-void cMdrModel::func_0021A398(const char* name, int hasTextures, const char* textureName)
+void cMdrModel::load(const char* name, int hasTextures, const char* textureName)
 {
     char path[256];
 
@@ -130,7 +130,7 @@ void cMdrModel::func_0021A398(const char* name, int hasTextures, const char* tex
     Block = block;
     File = reinterpret_cast<tMdrModelFile*>(reinterpret_cast<int>(block + 0x7F) & ~0x7F);
     func_00237148(path, File, 0);
-    int* trailer = func_0021A870(File);
+    int* trailer = fixupModel(File);
     Unknown10 = *trailer++;
     NumMaterials = *trailer++;
     if (NumMaterials != 0) {
@@ -151,19 +151,19 @@ void cMdrModel::func_0021A398(const char* name, int hasTextures, const char* tex
             Materials[i].Texture = 0;
         }
     }
-    func_0021A658();
+    computeBounds();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A560__9cMdrModelPCvi);
+INCLUDE_ASM("_Unknown/tu_0021A378", load__9cMdrModelPCvi);
 #ifdef SKIP_ASM
-void cMdrModel::func_0021A560(const void* data, int size)
+void cMdrModel::load(const void* data, int size)
 {
     char* block = new ("cMdrModel_128", 0) char[size + 0x7F];
     Block = block;
     File = reinterpret_cast<tMdrModelFile*>(reinterpret_cast<int>(block + 0x7F) & ~0x7F);
     MEM_copy(File, data, size);
-    int* trailer = func_0021A870(File);
+    int* trailer = fixupModel(File);
     Unknown10 = *trailer++;
     NumMaterials = *trailer++;
     if (NumMaterials != 0) {
@@ -172,13 +172,13 @@ void cMdrModel::func_0021A560(const void* data, int size)
             Materials[i].Texture = 0;
         }
     }
-    func_0021A658();
+    computeBounds();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A658__9cMdrModel);
+INCLUDE_ASM("_Unknown/tu_0021A378", computeBounds__9cMdrModel);
 #ifdef SKIP_ASM
-void cMdrModel::func_0021A658()
+void cMdrModel::computeBounds()
 {
     int numMeshes = File->NumMeshes;
     tMdrMesh** meshes = File->Meshes;
@@ -206,9 +206,9 @@ void cMdrModel::func_0021A658()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A718__9cMdrModel);
+INCLUDE_ASM("_Unknown/tu_0021A378", unload__9cMdrModel);
 #ifdef SKIP_ASM
-void cMdrModel::func_0021A718()
+void cMdrModel::unload()
 {
     ASSERT(File != 0);
     REAL__MEM_free(Block);
@@ -223,27 +223,27 @@ INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A758__9cMdrModelPC15tInstanceRecord
 #ifdef SKIP_ASM
 void cMdrModel::func_0021A758(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
-    D_002913B0.func_001CB238(5, 0);
+    D_002913B0.SetVu1Program(5, 0);
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
-    D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
-    D_002913B0.func_001CB238(0, 0);
+    D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A7E8__9cMdrModelPC15tInstanceRecordPC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_0021A378", drawModel__9cMdrModelPC15tInstanceRecordPC8t4Matrix);
 #ifdef SKIP_ASM
-void cMdrModel::func_0021A7E8(const tInstanceRecord* inst, const t4Matrix* matrix)
+void cMdrModel::drawModel(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
-    D_002913B0.func_001CB238(5, 0);
-    D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
-    D_002913B0.func_001CB238(0, 0);
+    D_002913B0.SetVu1Program(5, 0);
+    D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
+    D_002913B0.SetVu1Program(0, 0);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A870__FP13tMdrModelFile);
+INCLUDE_ASM("_Unknown/tu_0021A378", fixupModel__FP13tMdrModelFile);
 #ifdef SKIP_ASM
 // Turns the offsets of a loaded file into addresses and returns the address of what follows the meshes.
-int* func_0021A870(tMdrModelFile* file)
+int* fixupModel(tMdrModelFile* file)
 {
     if (file->NumMeshes != 0) {
         tMdrMesh** meshes = file->Meshes;
@@ -251,18 +251,18 @@ int* func_0021A870(tMdrModelFile* file)
             tMdrMesh* mesh = reinterpret_cast<tMdrMesh*>(reinterpret_cast<char*>(*meshes) + reinterpret_cast<int>(file));
             *meshes = mesh;
             meshes++;
-            func_0021A950(mesh);
-            func_0021A998(mesh);
+            fixupMesh(mesh);
+            fixupMeshChain(mesh);
         }
     }
     return reinterpret_cast<int*>(reinterpret_cast<char*>(file) + file->Trailer);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A900__FP13tMdrModelFilei);
+INCLUDE_ASM("_Unknown/tu_0021A378", getMeshData__FP13tMdrModelFilei);
 #ifdef SKIP_ASM
 // The index-th of the meshes' data blocks, counting only the meshes that have one.
-tMdrMeshData* func_0021A900(tMdrModelFile* file, int index)
+tMdrMeshData* getMeshData(tMdrModelFile* file, int index)
 {
     int found = 0;
     tMdrMesh** meshes = file->Meshes;
@@ -279,25 +279,25 @@ tMdrMeshData* func_0021A900(tMdrModelFile* file, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A950__FP8tMdrMesh);
+INCLUDE_ASM("_Unknown/tu_0021A378", fixupMesh__FP8tMdrMesh);
 #ifdef SKIP_ASM
-int func_0021A950(tMdrMesh* mesh)
+int fixupMesh(tMdrMesh* mesh)
 {
     int result = 0;
     if (mesh->Data == static_cast<int>(0xDEADBEEF)) {
         mesh->Data = 0;
     } else {
         mesh->Data += reinterpret_cast<int>(mesh);
-        result = func_0021AA08(reinterpret_cast<tMdrMeshData*>(mesh->Data));
+        result = fixupMeshData(reinterpret_cast<tMdrMeshData*>(mesh->Data));
     }
     return result;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021A998__FP8tMdrMesh);
+INCLUDE_ASM("_Unknown/tu_0021A378", fixupMeshChain__FP8tMdrMesh);
 #ifdef SKIP_ASM
 // Finds the mesh's DMA chain, adds a tag after it and fixes the chain up.
-void func_0021A998(tMdrMesh* mesh)
+void fixupMeshChain(tMdrMesh* mesh)
 {
     unsigned long* chain = reinterpret_cast<unsigned long*>(
         reinterpret_cast<unsigned long>(reinterpret_cast<char*>(mesh) + 0xBF) & 0xFFFFFF80);
@@ -311,10 +311,10 @@ void func_0021A998(tMdrMesh* mesh)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021AA08__FP12tMdrMeshData);
+INCLUDE_ASM("_Unknown/tu_0021A378", fixupMeshData__FP12tMdrMeshData);
 #ifdef SKIP_ASM
 // Turns the offsets of a mesh's list into addresses; returns the address after the last entry's records.
-int func_0021AA08(tMdrMeshData* data)
+int fixupMeshData(tMdrMeshData* data)
 {
     int end = 0;
     data->Entries += reinterpret_cast<int>(data);
@@ -329,10 +329,10 @@ int func_0021AA08(tMdrMeshData* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021A378", func_0021AA58__FP12tMdrMeshData);
+INCLUDE_ASM("_Unknown/tu_0021A378", unfixMeshData__FP12tMdrMeshData);
 #ifdef SKIP_ASM
 // The reverse: addresses back to offsets.
-void func_0021AA58(tMdrMeshData* data)
+void unfixMeshData(tMdrMeshData* data)
 {
     int numEntries = data->NumEntries;
     tMdrMeshEntry* entry = reinterpret_cast<tMdrMeshEntry*>(data->Entries);

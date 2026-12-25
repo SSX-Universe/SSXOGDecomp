@@ -31,7 +31,7 @@ extern tRaceRoster D_0027B810;
 // The patch renderer (render/ps2bezierman.h declares tPatchRecord again, so it can't be included here).
 class cPS2BezierMan {
 public:
-    void func_001D6510();                 // frees the tables
+    void PurgeTables();                 // frees the tables
     void InitTables(int tesselation);  // builds the tables
 };
 
@@ -49,7 +49,7 @@ int FILE_size(const char* path);                          // the size of a file
 void func_0021B4F0(tPS2TGroup* group, int nodes);
 }
 struct tMdrModelFile;
-int* func_0021A870(tMdrModelFile* file);
+int* fixupModel(tMdrModelFile* file);
 extern "C" int sprintf(char* out, const char* format, ...);
 void bxLogPrint(const char* format, ...); // an empty log function
 extern cPathSys gPaths;
@@ -258,7 +258,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     for (int m = 0; m < table->Header->Unknown30; m++) {
         int* model = reinterpret_cast<int*>(table->Unknown018 + m * 8);
         *model += table->Unknown010;
-        func_0021A870(reinterpret_cast<tMdrModelFile*>(*model));
+        fixupModel(reinterpret_cast<tMdrModelFile*>(*model));
     }
     loadCourseTextures(table, ssh);
     if (course != -1) {
@@ -281,7 +281,7 @@ INCLUDE_ASM("world/coursedata", freeCourse);
 // 97.7%: the end of the loop that clears Unknown2DC
 extern "C" void freeCourse(cCourseData* table)
 {
-    reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8)->func_001D6510();
+    reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8)->PurgeTables();
     if (!D_002852F8.Unknown6F0) {
         gPaths.purgePaths();
         table->SoundBoxes->purge();
@@ -723,7 +723,7 @@ int func_00223380(cCourseData* table, const char* name)
         SHAPE_name(file, i, shapeName);
         SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(file, i));
         if (shape) {
-            int texture = D_00295E90.func_001BE538(shape, shapeName, 0);
+            int texture = D_00295E90.AddTexture(shape, shapeName, 0);
             if (first == -1) {
                 first = texture;
             }
@@ -750,7 +750,7 @@ int loadShapeTextures(cCourseData* table, const char* name)
         SHAPE_name(file, i, shapeName);
         SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(file, i));
         if (shape) {
-            int texture = D_00295E90.func_001BE538(shape, shapeName, 0);
+            int texture = D_00295E90.AddTexture(shape, shapeName, 0);
             if (first == -1) {
                 first = texture;
             }

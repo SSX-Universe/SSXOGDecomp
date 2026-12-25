@@ -20,7 +20,7 @@ INCLUDE_ASM("util/modelnamelist", __14cModelNameList);
 #ifdef SKIP_ASM
 cModelNameList::cModelNameList()
 {
-    func_0018AD90();
+    clear();
 }
 #endif
 
@@ -28,7 +28,7 @@ INCLUDE_ASM("util/modelnamelist", _$_14cModelNameList);
 #ifdef SKIP_ASM
 cModelNameList::~cModelNameList()
 {
-    func_0018AD90();
+    clear();
 }
 #endif
 
@@ -48,10 +48,10 @@ int cModelNameList::fill()
 }
 #endif
 
-INCLUDE_ASM("util/modelnamelist", func_0018AD90__14cModelNameList);
+INCLUDE_ASM("util/modelnamelist", clear__14cModelNameList);
 #ifdef SKIP_ASM
 // Empties the list.
-void cModelNameList::func_0018AD90()
+void cModelNameList::clear()
 {
     NumEntries = 0;
     Unknown634 = 0;

@@ -928,7 +928,7 @@ void tUnknown1EE3E8::sendMatrices(char* data)
     D_002913B0.VifPtr = end + 2;
     end[1] = programCall(D_00001878);
     end[0] = 0;
-    D_002913B0.func_001CB238(8, reinterpret_cast<int>(start));
+    D_002913B0.SetVu1Program(8, reinterpret_cast<int>(start));
 }
 #endif
 
@@ -963,7 +963,7 @@ void tUnknown1EE3E8::func_001EE960(const char* data, void* object)
     D_002913B0.VifPtr = end + 2;
     end[1] = programCall(D_000018B8);
     end[0] = 0;
-    D_002913B0.func_001CB238(9, reinterpret_cast<int>(first));
+    D_002913B0.SetVu1Program(9, reinterpret_cast<int>(first));
 }
 #endif
 

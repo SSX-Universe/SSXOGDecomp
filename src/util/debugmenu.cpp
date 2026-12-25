@@ -373,7 +373,7 @@ cSoundVolumeMenu::cSoundVolumeMenu()
     MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
     SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
     PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
-    func_0018D378();
+    fillSongList();
     addItem(&MasterVolumeItem, -1);
     addItem(&MusicVolumeItem, -1);
     addItem(&SFXVolumeItem, -1);
@@ -383,15 +383,15 @@ cSoundVolumeMenu::cSoundVolumeMenu()
 }
 #endif
 
-INCLUDE_ASM("util/debugmenu", func_0018D378__16cSoundVolumeMenu);
+INCLUDE_ASM("util/debugmenu", fillSongList__16cSoundVolumeMenu);
 #ifdef SKIP_ASM
-void cSoundVolumeMenu::func_0018D378()
+void cSoundVolumeMenu::fillSongList()
 {
     int count = gpBXAudio->getNumActiveSongs();
     for (int i = 0; i < count; i++) {
         Songs[i].Text = gpBXAudio->SongNames[gpBXAudio->CurrentSong];
         Songs[i].Value = i;
-        gpBXAudio->func_00207268();
+        gpBXAudio->MUSIC_NextSong();
     }
     Song = 0;
     gpBXAudio->MUSIC_SelectSong(0);
@@ -446,9 +446,9 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
 INCLUDE_ASM("util/debugmenu", _GLOBAL_$I$__15cResolutionMenu);
 
 // The rest are the header's inline functions, emitted with the vtables.
-INCLUDE_ASM("util/debugmenu", func_0018D778__10cDebugMenu);
+INCLUDE_ASM("util/debugmenu", getSoundMenu__10cDebugMenu);
 #ifdef SKIP_ASM
-cSoundVolumeMenu* cDebugMenu::func_0018D778()
+cSoundVolumeMenu* cDebugMenu::getSoundMenu()
 {
     return &SoundMenu;
 }

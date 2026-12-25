@@ -38,7 +38,7 @@ void func_001EAF88();
 void clearAsyncBigFileRequests();
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 int textLength(const unsigned short* text); // its length
-void func_0019A7F8(unsigned short* dest, const unsigned short* source);
+void copyText(unsigned short* dest, const unsigned short* source);
 void formatText(unsigned short* dest, const unsigned short* format, ...);
 
 extern cPadCache gPadCache;
@@ -79,7 +79,7 @@ public:
     void func_00146D08();
     void streamFrontEndBanks();
 };
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 
 // A rider of the race as Run reads it (a view of gametable.h's tRacePlayer).
 struct tUnknownRiderSetting {
@@ -114,17 +114,17 @@ public:
 };
 extern cUnknown1837F0 D_002C80C0;
 
-// The memory card screen shown at start-up, on the stack of func_00185178. Size 0x33C0.
+// The memory card screen shown at start-up, on the stack of runMemoryCardScreen. Size 0x33C0.
 class cUnknown184250 {
 public:
     cUnknown184250();
     ~cUnknown184250();
-    void func_001844E8(); // runs it
+    void run(); // runs it
     int getPressedButtons(); // the buttons just pressed, on any pad
-    void func_00184848(); // one step
+    void update(); // one step
     void draw(); // draws a frame
     void setState(int state);
-    void func_00185320(); // draws the message of the state
+    void drawMessage(); // draws the message of the state
     void drawMessageBox(const unsigned short* title, const unsigned short* message, const unsigned short* footer);
     unsigned short* getText(int id); // a message without its quotes
 
@@ -361,7 +361,7 @@ void cApplication::Init(const char* name)
 {
     debug_printf("cApplication::Init(%s)\n", name);
     Unknown00C = name;
-    func_001840E0();
+    loadTextTable();
     gPadCache.init();
     D_002C80C0.func_001837F0();
     Unknown6F4 = 0;
@@ -375,7 +375,7 @@ void cApplication::Init(const char* name)
     Unknown6F8 = 0;
     setLanguage(0);
     gGameData.init();
-    func_00185178();
+    runMemoryCardScreen();
     Unknown6F4 = new ("FirstLoadMan", 0x10) cUnknown216FF8;
     func_001EAED8();
     clearAsyncBigFileRequests();
@@ -393,8 +393,8 @@ void cApplication::Init(const char* name)
     Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
     ModelNames.fill();
     sprintf(BuildDate, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
-    D_002795B8.createPools();
-    D_002795B8.func_00146D08();
+    gAnimBankMan.createPools();
+    gAnimBankMan.func_00146D08();
 }
 #endif
 
@@ -416,8 +416,8 @@ void cApplication::Purge()
     D_002C80C0.terminate();
     freeTextTable();
     gPadCache.purge();
-    D_002795B8.destroyPools();
-    D_002795B8.unloadBanks(0);
+    gAnimBankMan.destroyPools();
+    gAnimBankMan.unloadBanks(0);
     delete reinterpret_cast<cPS2BezierMan*>(Unknown6D8);
 }
 #endif
@@ -432,13 +432,13 @@ void cApplication::Run()
 nextRace: // a goto loop: retail does not rotate it
     {
         if (gGameData.Unknown1670 & 0x1B) {
-            D_002795B8.streamFrontEndBanks();
+            gAnimBankMan.streamFrontEndBanks();
             Unknown6F0 = new ("Front End", 0x80000000) cUnknown165B58;
             int quit = Unknown6F0->run();
             delete Unknown6F0;
             Unknown6F0 = 0;
             reportUsedMemory();
-            D_002795B8.unloadBanks(0);
+            gAnimBankMan.unloadBanks(0);
             Unknown6F4 = new ("TrackLoadMan", 0x10) cUnknown2171B0(getRace().Track);
             if (quit) {
                 return;
@@ -486,11 +486,11 @@ void cApplication::endLoadModule()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_001840E0__12cApplication);
+INCLUDE_ASM("bx/appman", loadTextTable__12cApplication);
 #ifdef SKIP_ASM
 // 86.38%: checked against the assembly; the behaviour is the same; the store of the size comes before the call, not in
 // its delay slot
-void cApplication::func_001840E0()
+void cApplication::loadTextTable()
 {
     if (TextTable) {
         REAL__MEM_free(TextTable);
@@ -575,7 +575,7 @@ cUnknown184250::cUnknown184250()
     Font.ScaleX = 1.5f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0x10);
     SHAPE* shape = func_0023BFF0(file, "blay");
-    Texture = D_00295E90.func_001BE538(shape, "blay", 0);
+    Texture = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     D_00295E90.func_00168740();
     tRGB white;
@@ -609,17 +609,17 @@ cUnknown184250::~cUnknown184250()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_001844E8__14cUnknown184250);
+INCLUDE_ASM("bx/appman", run__14cUnknown184250);
 #ifdef SKIP_ASM
 // 86.11%: checked against the assembly; the behaviour is the same; the loop keeps the addresses of its globals in
 // other registers and orders their loads differently
-void cUnknown184250::func_001844E8()
+void cUnknown184250::run()
 {
     D_002852F8.func_001839D0(1);
     int steps = 0;
     while (!Done) {
         while (!Done && gPadCache.GetInputs()) {
-            func_00184848();
+            update();
             steps++;
         }
         if (!Done && steps && D_002913B0.IsFrameReady() && !Done) {
@@ -637,7 +637,7 @@ void cUnknown184250::func_001844E8()
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(6);
     gShapeRenderer.Depth = 0.01f;
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetBlendMode(3);
     D_00295E90.func_0011ECD8(-1, 1);
     tRGB black;
     setColour(black, 0.0f, 0.0f, 0.0f);
@@ -663,12 +663,12 @@ int cUnknown184250::getPressedButtons()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00184848__14cUnknown184250);
+INCLUDE_ASM("bx/appman", update__14cUnknown184250);
 #ifdef SKIP_ASM
 // 74.57%: checked against the assembly; the behaviour is the same; the tint's clamps and the state switch are
 // allocated differently; retail merges the calls of setState into one, and reaches SaveData's members from the
 // object (both jump tables have the same shape)
-void cUnknown184250::func_00184848()
+void cUnknown184250::update()
 {
     Card.Update();
     CardChanged = Card.CardChanged(Card.Device);
@@ -875,23 +875,23 @@ void cUnknown184250::draw()
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(6);
     gShapeRenderer.Depth = 0.01f;
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetBlendMode(3);
     D_00295E90.func_0011ECD8(Texture, 1);
     tRGB white;
     setColour(white, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.setColour(white);
-    gShapeRenderer.func_0019FB08(0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-    func_00185320();
+    gShapeRenderer.drawTexturedRect(0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+    drawMessage();
     D_00295E90.func_001689A8();
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00185178__12cApplication);
+INCLUDE_ASM("bx/appman", runMemoryCardScreen__12cApplication);
 #ifdef SKIP_ASM
-void cApplication::func_00185178()
+void cApplication::runMemoryCardScreen()
 {
     cUnknown184250 screen;
-    screen.func_001844E8();
+    screen.run();
 }
 #endif
 
@@ -957,16 +957,16 @@ void cUnknown184250::setState(int state)
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00185320__14cUnknown184250);
+INCLUDE_ASM("bx/appman", drawMessage__14cUnknown184250);
 #ifdef SKIP_ASM
 // 80.10%: checked against the assembly; the behaviour is the same; retail keeps Box's address (this + 0xD00) and
 // merges two more calls of drawMessageBox
-void cUnknown184250::func_00185320()
+void cUnknown184250::drawMessage()
 {
-    Box.func_0019AE30();
-    Box.func_0019AF18(&Font);
+    Box.init();
+    Box.setFont(&Font);
     Box.Unknown1428 = 0;
-    Box.func_0019B0B8(1.0f, 1.0f);
+    Box.setScale(1.0f, 1.0f);
     unsigned short message[200];
     unsigned short files[104];
     switch (State) {
@@ -1032,7 +1032,7 @@ void cUnknown184250::func_00185320()
         Box.Unknown1424 = 0;
         formatText(message, getText(0xA2), BlocksNeeded);
         if (NumFiles == 1) {
-            func_0019A7F8(files, getText(0xA4));
+            copyText(files, getText(0xA4));
         } else {
             formatText(files, getText(0xA3), NumFiles);
         }
@@ -1051,27 +1051,27 @@ void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned 
                                    const unsigned short* footer)
 {
     float y = 96.0f;
-    Box.func_0019AF40(112.0f, y, 416.0f, Font.MaxCharHeight * 4.0f);
+    Box.setRect(112.0f, y, 416.0f, Font.MaxCharHeight * 4.0f);
     ASSERT(this);
     if (title) {
-        Box.func_0019AF58(title);
+        Box.addText(title);
     }
     if (message) {
-        Box.func_0019AF58(message);
+        Box.addText(message);
     }
-    Box.func_0019B358();
-    D_00295E90.func_0011ED48(3);
+    Box.getNumLines();
+    D_00295E90.SetBlendMode(3);
     tRGB white;
     white.R = 1.0f;
     white.G = 1.0f;
     white.B = 1.0f;
     gShapeRenderer.setColour(white);
-    Box.func_0019AA58();
+    Box.draw();
     if (footer) {
         float lineHeight = Font.MaxCharHeight * 1.8f;
         float x = 320.0f;
         x -= Font.textExtent(footer, 0, 1.0f) * 0.5f;
-        y += (Box.func_0019B358() + 1) * static_cast<float>(Font.MaxCharHeight);
+        y += (Box.getNumLines() + 1) * static_cast<float>(Font.MaxCharHeight);
         white.R = 1.0f;
         white.G = 1.0f;
         white.B = 1.0f;
@@ -1085,8 +1085,8 @@ void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned 
         white.G = 1.0f;
         white.B = 1.0f;
         gShapeRenderer.setColour(white);
-        gShapeRenderer.func_0019FB08(213.79999f, y, 20.0f, 20.0f, 0.1640625f, 0.2890625f, 0.375f, 0.25f);
-        gShapeRenderer.func_0019FB08(377.2f, y, 20.0f, 20.0f, 0.1640625f, 0.1953125f, 0.28125f, 0.25f);
+        gShapeRenderer.drawTexturedRect(213.79999f, y, 20.0f, 20.0f, 0.1640625f, 0.2890625f, 0.375f, 0.25f);
+        gShapeRenderer.drawTexturedRect(377.2f, y, 20.0f, 20.0f, 0.1640625f, 0.1953125f, 0.28125f, 0.25f);
     }
 }
 #endif
@@ -1305,7 +1305,7 @@ INCLUDE_ASM("bx/appman", func_00185DC8__14cUnknown295E90i);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185DC8(int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

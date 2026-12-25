@@ -40,7 +40,7 @@ public:
 
     char Unknown00[0x20]; // larger than small data
 };
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 extern cMenuSys gMenuSystem;
 extern cPathSys gPaths;
 extern cGameData gGameData;
@@ -59,7 +59,7 @@ extern int D_002AA138[3];
 extern int D_002AA148[3];
 
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-int func_0019A998(int id);
+int getUnquotedString(int id);
 void setLightMats(tLightMats* mats, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
                    const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
                    const t4Vector* colour2);
@@ -470,7 +470,7 @@ void cLessonScript::draw(cScreenOverlay* overlay)
     }
     {
         D_00295E90.SetDrawLayer(0xE);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         float alpha = 1.0f;
         if (Unknown08 > 0) {
             Unknown08--;
@@ -681,7 +681,7 @@ void cLessonMan::render()
         Rider->Model.func_001EF0B0(2);
         func_00131838(graphics);
         int layer = draw->Unknown14;
-        graphics->func_0011ED48(0);
+        graphics->SetBlendMode(0);
         graphics->SetDrawLayer(3);
         tLightMats lights;
         t4Vector ambient(1.0f, 0.4f, 0.4f, 0.4f);
@@ -698,7 +698,7 @@ void cLessonMan::render()
         graphics->SetDrawLayer(layer);
         popMatrix(*graphics);
         PopViewport(graphics);
-        draw->func_001CB238(0, 0);
+        draw->SetVu1Program(0, 0);
         func_00131838(graphics);
     }
 }
@@ -735,7 +735,7 @@ void cLessonMan::drawOverlay(cScreenOverlay* overlay)
     }
     if (backdrop()->UnknownCC) {
         D_00295E90.SetDrawLayer(0x11);
-        D_00295E90.func_0011ED48(3);
+        D_00295E90.SetBlendMode(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
@@ -787,7 +787,7 @@ void func_00130728(cLessonMan* man, cScreenOverlay* overlay)
     drawPicture(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
     drawPicture(overlay, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
@@ -815,16 +815,16 @@ void drawWait(cLessonMan* man, cScreenOverlay* overlay)
     func_00130728(man, overlay);
     cFont* font = D_002852F8.getGame()->MenuFont;
     cUnknown19AA08 box;
-    box.func_0019AF18(font);
-    box.func_0019AE30();
+    box.setFont(font);
+    box.init();
     box.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
-    box.func_0019B0B8(1.1f, 1.1f);
+    box.setScale(1.1f, 1.1f);
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
-    box.func_0019AF40(130.0f, 200.0f, 360.0f, 150.0f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
-    box.func_0019B0E0();
-    box.func_0019AA58();
+    box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
+    box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
+    box.wrapText();
+    box.draw();
     drawMenu(man);
 }
 #endif
@@ -836,16 +836,16 @@ void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
     func_00130728(man, overlay);
     cFont* font = D_002852F8.getGame()->MenuFont;
     cUnknown19AA08 box;
-    box.func_0019AF18(font);
-    box.func_0019AE30();
+    box.setFont(font);
+    box.init();
     box.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
-    box.func_0019B0B8(1.1f, 1.1f);
+    box.setScale(1.1f, 1.1f);
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
-    box.func_0019AF40(130.0f, 200.0f, 360.0f, 150.0f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
-    box.func_0019B0E0();
-    box.func_0019AA58();
+    box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
+    box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
+    box.wrapText();
+    box.draw();
     drawMenu(man);
 }
 #endif
@@ -1193,7 +1193,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cLoadLessonHandler::OnGainState(cAI& ai)
 {
-    D_002795B8.streamLessonBanks();
+    gAnimBankMan.streamLessonBanks();
     ai.IsLoading = 1;
 }
 #endif
@@ -1245,7 +1245,7 @@ INCLUDE_ASM("main/lessonman", getText__10cLessonMani);
 #ifdef SKIP_ASM
 const unsigned short* cLessonMan::getText(int id)
 {
-    return reinterpret_cast<const unsigned short*>(func_0019A998(id));
+    return reinterpret_cast<const unsigned short*>(getUnquotedString(id));
 }
 #endif
 
@@ -1275,7 +1275,7 @@ INCLUDE_ASM("main/lessonman", func_00131828);
 #ifdef SKIP_ASM
 extern "C" void func_00131828(cUnknown295E90* graphics, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

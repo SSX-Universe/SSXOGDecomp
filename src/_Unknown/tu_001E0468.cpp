@@ -6,7 +6,7 @@ extern "C" char D_00000000[]; // the VU1 program, at the start of micro memory
 #include "realmem.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0468__14cUnknown2913B0RC16tParticleEmitter);
+INCLUDE_ASM("_Unknown/tu_001E0468", RenderParticleEmitter__14cUnknown2913B0RC16tParticleEmitter);
 #ifdef SKIP_ASM
 static inline void copyQuadwords(unsigned long*& dst, const unsigned long* src, int count)
 {
@@ -18,10 +18,10 @@ static inline void copyQuadwords(unsigned long*& dst, const unsigned long* src, 
 
 // Tricky's cPS2GraphicsMan::RenderParticleEmitter: sends the emitter to VU1 and runs the particle program.
 // 90%: retail keeps the address of VifPtr in a register and orders the packet header's stores otherwise
-void cUnknown2913B0::func_001E0468(const tParticleEmitter& emitter)
+void cUnknown2913B0::RenderParticleEmitter(const tParticleEmitter& emitter)
 {
-    func_001CB238(6, 0);
-    D_00295E90.func_0011ED08(2, 0);
+    SetVu1Program(6, 0);
+    D_00295E90.SetAlphaSort(2, 0);
     unsigned long* start = VifPtr;
     VifPtr += 4;
     start[0] = 0x10000017;
@@ -36,19 +36,19 @@ void cUnknown2913B0::func_001E0468(const tParticleEmitter& emitter)
     unsigned long* end = VifPtr;
     VifPtr += 2;
     Unknown08->AddDMA(start, end, 0);
-    D_00295E90.func_0011ED08(0, 0);
-    func_001CB238(0, 0);
+    D_00295E90.SetAlphaSort(0, 0);
+    SetVu1Program(0, 0);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0598__14cUnknown2913B0RC12tSnowBoxData);
+INCLUDE_ASM("_Unknown/tu_001E0468", RenderSnowBoxFlakes__14cUnknown2913B0RC12tSnowBoxData);
 #ifdef SKIP_ASM
 // Tricky's cPS2GraphicsMan::RenderSnowBoxFlakes.
-// 90%: as func_001E0468
-void cUnknown2913B0::func_001E0598(const tSnowBoxData& data)
+// 90%: as RenderParticleEmitter
+void cUnknown2913B0::RenderSnowBoxFlakes(const tSnowBoxData& data)
 {
-    func_001CB238(7, 0);
-    D_00295E90.func_0011ED08(2, 0);
+    SetVu1Program(7, 0);
+    D_00295E90.SetAlphaSort(2, 0);
     unsigned long* start = VifPtr;
     VifPtr += 4;
     start[0] = 0x1000000C;
@@ -63,8 +63,8 @@ void cUnknown2913B0::func_001E0598(const tSnowBoxData& data)
     unsigned long* end = VifPtr;
     VifPtr += 2;
     Unknown08->AddDMA(start, end, 0);
-    D_00295E90.func_0011ED08(0, 0);
-    func_001CB238(0, 0);
+    D_00295E90.SetAlphaSort(0, 0);
+    SetVu1Program(0, 0);
 }
 #endif
 
@@ -85,7 +85,7 @@ INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06E8__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_001E06E8(cUnknown295E90*, int value, int value2)
 {
-    D_002913B0.func_001C5310(value, value2);
+    D_002913B0.SetAlphaSort(value, value2);
 }
 #endif
 
@@ -101,7 +101,7 @@ INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0708__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E0708(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -109,7 +109,7 @@ INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0718__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E0718(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
@@ -117,7 +117,7 @@ INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0728__FP14cUnknown295E90RC16tPartic
 #ifdef SKIP_ASM
 void func_001E0728(cUnknown295E90*, const tParticleEmitter& emitter)
 {
-    D_002913B0.func_001E0468(emitter);
+    D_002913B0.RenderParticleEmitter(emitter);
 }
 #endif
 

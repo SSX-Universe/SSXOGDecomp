@@ -154,7 +154,7 @@ tParticleSettings* cParticleMan::getSettings(int index)
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E0AE8__12cParticleMani);
+INCLUDE_ASM("render/particleman", updateSlot__12cParticleMani);
 #ifdef SKIP_ASM
 // 87.2%: checked against the assembly; the behaviour is the same; retail reads the slot through this plus the index
 // times the size, ours through a pointer to the slot.
@@ -163,7 +163,7 @@ static inline bool checkIndex(int index)
     ASSERT(static_cast<unsigned int>(index) < 12);
     return true;
 }
-int cParticleMan::func_001E0AE8(int index)
+int cParticleMan::updateSlot(int index)
 {
     int active = ActiveSlots;
     ASSERT(active);
@@ -273,12 +273,12 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
 }
 #endif
 
-INCLUDE_ASM("render/particleman", func_001E10C8__12cParticleMani);
+INCLUDE_ASM("render/particleman", renderSlot__12cParticleMani);
 #ifdef SKIP_ASM
 // 96.6%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
 // before the range test.
 // Draws an emitter: a glow at its position, then its particles.
-int cParticleMan::func_001E10C8(int index)
+int cParticleMan::renderSlot(int index)
 {
     ASSERT(index < 12);
     if (!ActiveSlots || !Slots[index].Active) {
@@ -287,12 +287,12 @@ int cParticleMan::func_001E10C8(int index)
     tParticleSlot* slot = &Slots[index];
     tDynamicParticle* particle = slot->Head;
     D_00295E90.func_0011ECD8(reinterpret_cast<tParticleGame*>(D_002852F8.getGame())->Textures->Glow, 1);
-    D_00295E90.func_0011ED78(slot->Settings.Position, t2Vector(18.871937f, 18.871937f), t2Vector(0.0f, 0.0f),
+    D_00295E90.DrawSprite(slot->Settings.Position, t2Vector(18.871937f, 18.871937f), t2Vector(0.0f, 0.0f),
                   t2Vector(0.5f, 0.5f),
                   tARGB(slot->Settings.Brightness * 1.6129689f + 0.37703115f, 0.9979741f, 0.998004f, 0.9905221f));
     D_00295E90.func_0011ECD8(slot->Settings.TextureId, 1);
     while (particle) {
-        D_00295E90.func_0011ED78(particle->Position, t2Vector(particle->Size, particle->Size), t2Vector(0.0f, 0.0f),
+        D_00295E90.DrawSprite(particle->Position, t2Vector(particle->Size, particle->Size), t2Vector(0.0f, 0.0f),
                       t2Vector(1.0f, 1.0f),
                       tARGB(particle->Colour.Vector.X, particle->Colour.Vector.Y, particle->Colour.Vector.Z,
                             particle->Colour.Vector.W));
@@ -314,19 +314,19 @@ INCLUDE_ASM("render/particleman", render__12cParticleMan);
 void cParticleMan::render()
 {
     if (ActiveSlots) {
-        D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
-        D_00295E90.func_0011ED08(2, 0);
+        D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
+        D_00295E90.SetAlphaSort(2, 0);
         D_00295E90.SetPixelTest(0, 0, 0.08f);
-        D_00295E90.func_0011ED38(1);
+        D_00295E90.SetDepthMask(1);
         for (int i = 0; i < 12; i++) {
             if (Slots[i].Active) {
-                func_001E10C8(i);
+                renderSlot(i);
             }
         }
-        D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
+        D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
         D_00295E90.SetPixelTest(0, 2, 0.08f);
-        D_00295E90.func_0011ED38(0);
-        D_00295E90.func_0011ED08(0, 0);
+        D_00295E90.SetDepthMask(0);
+        D_00295E90.SetAlphaSort(0, 0);
     }
 }
 #endif
@@ -351,7 +351,7 @@ INCLUDE_ASM("render/particleman", func_001E1408__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 void func_001E1408(cUnknown295E90*, int value, int value2)
 {
-    D_002913B0.func_001C5310(value, value2);
+    D_002913B0.SetAlphaSort(value, value2);
 }
 #endif
 
@@ -367,7 +367,7 @@ INCLUDE_ASM("render/particleman", func_001E1428__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E1428(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C51E8(value, 1);
+    D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
@@ -375,7 +375,7 @@ INCLUDE_ASM("render/particleman", func_001E1438__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_001E1438(cUnknown295E90*, int value)
 {
-    D_002913B0.func_001C5148(value, 1);
+    D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 

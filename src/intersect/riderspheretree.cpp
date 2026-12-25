@@ -16,7 +16,7 @@ extern const float D_002BD400[18]; // the masses of a boarder's collision sphere
 class cUnknown295E90 {
 public:
     // Tricky's cPS2GraphicsMan::DrawSphere (SSX 3's name), called directly here.
-    void func_001BDB68(const t4Vector& center, float radius, const tARGB& colour, int detail);
+    void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail);
 
     /* 0x00 */ char Unknown00[0x10];
 };
@@ -543,10 +543,10 @@ INCLUDE_ASM("intersect/riderspheretree", Draw__C18cBoarderSphereTree);
 // Draws the bounding sphere (blue) and the active spheres (red).
 void cBoarderSphereTree::Draw() const
 {
-    D_00295E90.func_001BDB68(boundCen, boundRad, tARGB(1.0f, 0.0f, 0.0f, 1.0f), -1);
+    D_00295E90.DrawSphere(boundCen, boundRad, tARGB(1.0f, 0.0f, 0.0f, 1.0f), -1);
     for (int i = 0; i < Count; i++) {
         if (sphMask & (1 << i)) {
-            D_00295E90.func_001BDB68(Spheres[i].Center, Spheres[i].Radius, tARGB(1.0f, 1.0f, 0.0f, 0.0f), -1);
+            D_00295E90.DrawSphere(Spheres[i].Center, Spheres[i].Radius, tARGB(1.0f, 1.0f, 0.0f, 0.0f), -1);
         }
     }
 }

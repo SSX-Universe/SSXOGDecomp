@@ -1,11 +1,11 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
-extern signed char* D_002C5BF4;     // per byte: 0 a literal, 1 the escape, -1 a pair
-extern unsigned char* D_002C5BF8;   // a pair's first byte
-extern unsigned char* D_002C5BFC;   // a pair's second byte
-extern const unsigned char* D_002C5C00; // the data being read
-extern unsigned char* D_002C5C04;   // where the output goes
+extern signed char* gUnbtreeFlags;     // per byte: 0 a literal, 1 the escape, -1 a pair
+extern unsigned char* gUnbtreeFirst;   // a pair's first byte
+extern unsigned char* gUnbtreeSecond;   // a pair's second byte
+extern const unsigned char* gUnbtreeSrc; // the data being read
+extern unsigned char* gUnbtreeDest;   // where the output goes
 extern "C" void func_0023F090(unsigned char code);
 #endif
 
@@ -14,11 +14,11 @@ INCLUDE_ASM("realcore/codec/cmn/unbtree", func_0023F090);
 // Writes what a code stands for.
 extern "C" void func_0023F090(unsigned char code)
 {
-    if (D_002C5BF4[code] != 0) {
-        func_0023F090(D_002C5BF8[code]);
-        func_0023F090(D_002C5BFC[code]);
+    if (gUnbtreeFlags[code] != 0) {
+        func_0023F090(gUnbtreeFirst[code]);
+        func_0023F090(gUnbtreeSecond[code]);
     } else {
-        *D_002C5C04++ = code;
+        *gUnbtreeDest++ = code;
     }
 }
 #endif
@@ -35,51 +35,51 @@ extern "C" int func_0023F100(const unsigned char* src, unsigned char* dest)
     int size = 0;
     int i;
 
-    D_002C5C00 = src;
-    D_002C5C04 = dest;
-    D_002C5BF4 = flags;
-    D_002C5BF8 = first;
-    D_002C5BFC = second;
+    gUnbtreeSrc = src;
+    gUnbtreeDest = dest;
+    gUnbtreeFlags = flags;
+    gUnbtreeFirst = first;
+    gUnbtreeSecond = second;
     if (src == 0) {
         return 0;
     }
     if (((src[0] << 8) | src[1]) == 0x47FB) {
-        D_002C5C00 = src + 5;
+        gUnbtreeSrc = src + 5;
     } else {
-        D_002C5C00 = src + 2;
+        gUnbtreeSrc = src + 2;
     }
-    size = D_002C5C00[0] << 16;
-    size |= D_002C5C00[1] << 8;
-    size |= D_002C5C00[2];
-    D_002C5C00 += 3;
+    size = gUnbtreeSrc[0] << 16;
+    size |= gUnbtreeSrc[1] << 8;
+    size |= gUnbtreeSrc[2];
+    gUnbtreeSrc += 3;
     for (i = 0; i < 256; i++) {
         flags[i] = 0;
     }
-    flags[*D_002C5C00++] = 1;
-    int pairs = *D_002C5C00++;
+    flags[*gUnbtreeSrc++] = 1;
+    int pairs = *gUnbtreeSrc++;
     for (i = 0; i < pairs; i++) {
-        unsigned char code = *D_002C5C00++;
+        unsigned char code = *gUnbtreeSrc++;
 
-        first[code] = *D_002C5C00++;
-        second[code] = *D_002C5C00++;
+        first[code] = *gUnbtreeSrc++;
+        second[code] = *gUnbtreeSrc++;
         flags[code] = -1;
     }
     for (;;) {
-        unsigned char code = *D_002C5C00++;
-        int flag = D_002C5BF4[code];
+        unsigned char code = *gUnbtreeSrc++;
+        int flag = gUnbtreeFlags[code];
 
         if (flag != 0) {
             if (flag < 0) {
-                func_0023F090(D_002C5BF8[code]);
-                func_0023F090(D_002C5BFC[code]);
+                func_0023F090(gUnbtreeFirst[code]);
+                func_0023F090(gUnbtreeSecond[code]);
                 continue;
             }
-            code = *D_002C5C00++;
+            code = *gUnbtreeSrc++;
             if (code == 0) {
                 break;
             }
         }
-        *D_002C5C04++ = code;
+        *gUnbtreeDest++ = code;
     }
     return size;
 }
@@ -87,9 +87,9 @@ extern "C" int func_0023F100(const unsigned char* src, unsigned char* dest)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-signed char* D_002C5BF4;
-unsigned char* D_002C5BF8;
-unsigned char* D_002C5BFC;
-const unsigned char* D_002C5C00;
-unsigned char* D_002C5C04;
+signed char* gUnbtreeFlags;
+unsigned char* gUnbtreeFirst;
+unsigned char* gUnbtreeSecond;
+const unsigned char* gUnbtreeSrc;
+unsigned char* gUnbtreeDest;
 #endif

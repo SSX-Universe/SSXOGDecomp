@@ -2,7 +2,7 @@
 #define LIB_SPCH_SPCHPRIV_H
 
 const int SN114LIB_INIT_MAGIC = 0x1789A34;
-extern int D_002C5B2C;
+extern int gSPCH_Initialized;
 
 struct VoxDat {
     /* 0x00 */ unsigned short Format;
@@ -137,11 +137,11 @@ struct SamplePlayInfo {
 };
 
 // The callbacks the game gives the library: separate small globals in this game.
-extern int (*D_002C5B18)(SamplePlayInfo* info);                          // sample request
-extern int (*D_002C5B1C)(int event, int rule, int value);                 // get rule
-extern void (*D_002C5B20)(int event, int rule, int value);                // set rule
-extern int (*D_002C5B24)(int attempt, int* data);                        // reparameterise
-extern int (*D_002C5B28)(int key);                                       // event rule
+extern int (*gSampleRequestCallback)(SamplePlayInfo* info);                          // sample request
+extern int (*gGetRuleCallback)(int event, int rule, int value);                 // get rule
+extern void (*gSetRuleCallback)(int event, int rule, int value);                // set rule
+extern int (*gReparmCallback)(int attempt, int* data);                        // reparameterise
+extern int (*gEventRuleCallback)(int key);                                       // event rule
 
 struct EventDat {
     /* 0x00 */ VoxDat* bank;
@@ -158,10 +158,10 @@ struct VoxInGame {
 extern VoxInGame gVoxInGame[4];
 
 extern int D_002C5B38;
-extern int D_002C5B3C;   // seed
-extern int D_002C5B40;   // sample data rate
-extern int D_002C5B44; // filter setting per channel
-extern int D_002C5B48;   // preload ticks
+extern int gGameNum;   // seed
+extern int gDataRate;   // sample data rate
+extern int gFilterSetting; // filter setting per channel
+extern int gPreLoadTicks;   // preload ticks
 
 struct VOXBANKHDR {
     /* 0x00 */ unsigned short id;
@@ -175,8 +175,8 @@ struct VOXBANKHDR {
     /* 0x0C */ unsigned char rows[1]; // per sample: big-endian offset (0x80 = the same data as sample [1]), parameters
 };
 
-extern VOXBANKHDR** D_002C5B30;
-extern int D_002C5B34;
+extern VOXBANKHDR** gVoxBanks;
+extern int gNumBanks;
 
 inline unsigned char* slotData(VOXBANKHDR* slot)
 {

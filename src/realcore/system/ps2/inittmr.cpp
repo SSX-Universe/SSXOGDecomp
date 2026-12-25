@@ -16,8 +16,8 @@ extern "C" void loadfloatregs(unsigned long* registers); // restores them
 #define T1_MODE (*reinterpret_cast<volatile int*>(0x10000810))
 #define T1_COMP (*reinterpret_cast<volatile int*>(0x10000820))
 
-extern int D_002C5990;            // AddIntcHandler's id (SSX 3's hTimerId)
-extern unsigned short D_002C5994; // timer 1's compare step (uSecTime)
+extern int hTimerId;            // AddIntcHandler's id (SSX 3's hTimerId)
+extern unsigned short uSecTime; // timer 1's compare step (uSecTime)
 #endif
 
 INCLUDE_ASM("realcore/system/ps2/inittmr", REAL__inittimer);
@@ -27,31 +27,31 @@ INCLUDE_ASM("realcore/system/ps2/inittmr", REAL__inittimer);
 int REAL__inittimer(int hz)
 {
     int clock;
-    if (D_002C5990 == 0) {
+    if (hTimerId == 0) {
         hz = hz ? hz : 100;
         if (hz < 3150) {
             if (hz < 196) {
-                D_002C5994 = (0x8CA00 + hz / 2) / hz;
-                D_002C5AB4 = 0x8CA00 / D_002C5994;
+                uSecTime = (0x8CA00 + hz / 2) / hz;
+                TIMERhz = 0x8CA00 / uSecTime;
                 clock = 2;
             } else {
-                D_002C5994 = (0x8CA000 + hz / 2) / hz;
-                D_002C5AB4 = 0x8CA000 / D_002C5994;
+                uSecTime = (0x8CA000 + hz / 2) / hz;
+                TIMERhz = 0x8CA000 / uSecTime;
                 clock = 1;
             }
         } else {
-            D_002C5994 = (0x8CA0000 + hz / 2) / hz;
-            D_002C5AB4 = 0x8CA0000 / D_002C5994;
+            uSecTime = (0x8CA0000 + hz / 2) / hz;
+            TIMERhz = 0x8CA0000 / uSecTime;
             clock = 0;
         }
         T1_COUNT = 0;
-        T1_COMP = D_002C5994;
+        T1_COMP = uSecTime;
         T1_MODE = clock | 0x180;
-        D_002C5990 = AddIntcHandler(10, tmrint, 0);
+        hTimerId = AddIntcHandler(10, tmrint, 0);
         EnableIntc(10);
         REAL_addexit(TIMER_restore);
     }
-    return D_002C5AB4;
+    return TIMERhz;
 }
 #endif
 
@@ -59,8 +59,8 @@ INCLUDE_ASM("realcore/system/ps2/inittmr", TIMER_restore);
 #ifdef SKIP_ASM
 void TIMER_restore(void)
 {
-    if (D_002C5990 != 0) {
-        D_002C5990 = 0;
+    if (hTimerId != 0) {
+        hTimerId = 0;
         T1_MODE = 0;
         DisableIntc(10);
         RemoveIntcHandler(10, reinterpret_cast<int>(tmrint));
@@ -78,11 +78,11 @@ int tmrint(int cause)
     unsigned long registers[32];
     int i;
     func_002353A0(registers);
-    T1_COMP = D_002C5994 + T1_COMP - T1_COUNT;
+    T1_COMP = uSecTime + T1_COMP - T1_COUNT;
     T1_COUNT = 0;
     T1_MODE |= 0x400;
-    D_002C5A9C++;
-    D_002C5AA0++;
+    ticks++;
+    libticks++;
     for (i = 0; i < 8; i++) {
         if (tmrsub[i] != 0) {
             tmrsub[i]();
@@ -176,9 +176,9 @@ void loadfloatregs(unsigned long* registers)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5990 = 0;
-unsigned short D_002C5994 = 0;
-volatile int D_002C5A9C = 0;
-volatile int D_002C5AA0 = 0;
-int D_002C5AB4 = 0;
+int hTimerId = 0;
+unsigned short uSecTime = 0;
+volatile int ticks = 0;
+volatile int libticks = 0;
+int TIMERhz = 0;
 #endif

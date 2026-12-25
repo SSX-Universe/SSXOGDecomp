@@ -38,7 +38,7 @@ public:
     ~cPS2MemCard();
     void Init();
     void func_00210ED8(int mode);
-    void func_00210F40(int device);
+    void SetDevice(int device);
     void GetDir();
     void StartGetSaveDir();
     int GetNumFiles();

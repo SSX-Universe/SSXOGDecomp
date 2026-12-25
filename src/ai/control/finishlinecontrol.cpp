@@ -38,7 +38,7 @@ extern int gReplayCamera[];
 extern "C" int isScriptPlaying(void* camera);
 extern "C" void stopScript(void* camera);
 extern "C" void putAtDistance__8cBoarderffi(cBoarder* rider, float first, float second);
-extern "C" void func_0013D500(cFinishLineControl* control);
+extern "C" void playFinishHoldClip(cFinishLineControl* control);
 int getShowoffMedal(int value, int track);
 // Descriptive names.
 static inline tRaceRoster& getRace(cGameData& table) { return table.Roster; }
@@ -53,8 +53,8 @@ static inline bool isPlayback(const cReplay* replay) { return replay->State && r
 int playBoarderClip(int voice, int sound, int delay, int priority);
 int func_0013D320(cFinishLineControl& control, int rider);
 int func_0013D3C0(cFinishLineControl& control, int rider);
-extern int D_00279548[];
-extern int D_00279598[];
+extern int kFinishClips[];
+extern int kRiderFinishClipMasks[];
 
 unsigned int _AIrand();
 static inline tFinishRiderView* riderView(cBoarder* rider) { return reinterpret_cast<tFinishRiderView*>(rider); }
@@ -144,7 +144,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         break;
     case 3:
         if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
-            func_0013D500(this);
+            playFinishHoldClip(this);
             cFinishLineControlState::FinishState = 4;
         }
         break;
@@ -160,7 +160,7 @@ INCLUDE_ASM("ai/control/finishlinecontrol", func_0013D320__FR18cFinishLineContro
 static inline int riderHasLine(int rider, int line)
 {
     ASSERT(line >= 0);
-    return (D_00279598[rider] >> line) & 1;
+    return (kRiderFinishClipMasks[rider] >> line) & 1;
 }
 
 // Says one of the lines the rider has, picked at random.
@@ -173,7 +173,7 @@ int func_0013D320(cFinishLineControl& control, int rider)
             line = 0;
         }
     }
-    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
+    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, kFinishClips[line], 0, 5);
 }
 #endif
 
@@ -189,7 +189,7 @@ int func_0013D3C0(cFinishLineControl& control, int rider)
             line = 7;
         }
     }
-    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
+    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, kFinishClips[line], 0, 5);
 }
 #endif
 
@@ -205,14 +205,14 @@ int func_0013D468(cFinishLineControl& control, int rider)
             line = 9;
         }
     }
-    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, D_00279548[line], 0, 5);
+    return playBoarderClip(riderView(&static_cast<cBoarder&>(control))->Unknown6CF4, kFinishClips[line], 0, 5);
 }
 #endif
 
-INCLUDE_ASM("ai/control/finishlinecontrol", func_0013D500);
+INCLUDE_ASM("ai/control/finishlinecontrol", playFinishHoldClip);
 #ifdef SKIP_ASM
 // Starts the second half of the pose he holds at the finish.
-extern "C" void func_0013D500(cFinishLineControl* control)
+extern "C" void playFinishHoldClip(cFinishLineControl* control)
 {
     switch (reinterpret_cast<cUnknown151980*>(control->Unknown6CF4)->Unknown08) {
     case 0xED:
@@ -389,10 +389,10 @@ INCLUDE_ASM("ai/control/finishlinecontrol", _GLOBAL_$I$isFinishWaitOver__18cFini
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_00279548[20] = {
+int kFinishClips[20] = {
     237, 239, 241, 243, 245, 247, 249, 251, 253, 255, 257, 259, 261, 263, 265, 267, 269, 271, 273, 275,
 };
 
-// A bit for each of D_00279548's lines that a rider has.
-int D_00279598[8] = { 0xF7FBF, 0xF7FEB, 0xF7FBB, 0xFFFFF, 0xFFFFF, 0xF7FEF, 0xFFFFF, 0xF7FEB };
+// A bit for each of kFinishClips's lines that a rider has.
+int kRiderFinishClipMasks[8] = { 0xF7FBF, 0xF7FEB, 0xF7FBB, 0xFFFFF, 0xFFFFF, 0xF7FEF, 0xFFFFF, 0xF7FEB };
 #endif

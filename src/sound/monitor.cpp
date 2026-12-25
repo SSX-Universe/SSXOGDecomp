@@ -87,7 +87,7 @@ INCLUDE_ASM("sound/monitor", MONITOR_Callback__Fv);
 #ifdef SKIP_ASM
 void MONITOR_Callback()
 {
-    D_002C5BC4->MONITOR_Update();
+    gMonitor->MONITOR_Update();
 }
 #endif
 
@@ -97,7 +97,7 @@ INCLUDE_ASM("sound/monitor", __8cMonitorii);
 cMonitor::cMonitor(int MaxBanks, int numStreams)
     : cSndPlayOpts(MaxBanks, numStreams), mCounter(0), mLastCounter(0), mReEntryCheck(0)
 {
-    D_002C5BC4 = this;
+    gMonitor = this;
     SNDSYS_add100hzclient(MONITOR_Callback);
 }
 #endif

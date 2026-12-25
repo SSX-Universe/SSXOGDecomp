@@ -80,10 +80,10 @@ public:
 extern "C" {
 // Not named yet, in units that are not split.
 extern "C" void stopScript(cBxCamera* camera);
-void func_0015C980();
+void holdPicture();
 }
 extern tRaceRoster D_0027B810;
-extern char D_002795B8[];
+extern char gAnimBankMan[];
 extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int kPausedUpdateBuckets[3];
 extern int D_002C4E40[1];
@@ -133,9 +133,9 @@ public:
     char Unknown0[0xC];
 };
 
-void func_0015F500(void* control, void* camera);
+void addPlayerCamera(void* control, void* camera);
 extern "C" {
-void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
+void setCameraRider(cBxCamera* camera, cBoarder* rider);
 void update__7cReplay(cReplay* replay);
 void func_001CB670(cUnknown2913B0* state);
 int SYNCTASK_run(int value);
@@ -370,7 +370,7 @@ INCLUDE_ASM("main/game", Init__5cGame);
 void cGame::Init()
 {
     tUnknownPadOptions* options = reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&gGameData) + 0x714);
-    D_002C5938.func_0021B630();
+    gPatchTessellator.func_0021B630();
     D_00295E90.func_00168750(0);
     gPadCache.GetPad(0)->setMotorsOn(options->Rumble[0] != 0);
     gPadCache.GetPad(1)->setMotorsOn(options->Rumble[1] != 0);
@@ -397,7 +397,7 @@ void cGame::Init()
         Replay = 0;
     }
     SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
-    SnowCache->func_0021AA98();
+    SnowCache->init();
     OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
     CourseIndex = D_002852F8.ModelNames.findId(D_0027B810.Track);
     WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
@@ -456,7 +456,7 @@ void cGame::Init()
         int c = name[i]; // to upper case
         name[i] = static_cast<unsigned int>(c - 'a') < 26 ? c - 0x20 : c;
     }
-    gpBXAudio->func_00206A00(name);
+    gpBXAudio->SetSectionSongs(name);
     if (D_0027B810.Mode == 6) {
         LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {
@@ -520,7 +520,7 @@ cGame::~cGame()
     delete reinterpret_cast<cUnknownGame34*>(Unknown34);
     purge__9cBlockMan(&gBlockMan);
     D_002913B0.Unknown298 = 1;
-    reinterpret_cast<cUnknown146910*>(D_002795B8)->unloadBanks(1);
+    reinterpret_cast<cUnknown146910*>(gAnimBankMan)->unloadBanks(1);
 }
 #endif
 
@@ -718,7 +718,7 @@ void cGame::createViews()
     ASSERT(NumViews <= 4);
     for (int i = 0; i < NumViews; i++) {
         Views[i].Camera = new ("Camera", 0x80000000) cBxCamera;
-        func_0015F500(CamControl, Views[i].Camera);
+        addPlayerCamera(CamControl, Views[i].Camera);
         if (i < AI->NumberOfPlayersAllocated) {
             tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(AI->Players[i]);
             Views[i].Boarder = player ? player->Boarder : 0;
@@ -728,7 +728,7 @@ void cGame::createViews()
             Views[i].Boarder = AI->Boarders[0];
         }
         reinterpret_cast<tUnknownRiderView*>(Views[i].Boarder)->Unknown24 = i;
-        func_0015BBE0(Views[i].Camera, Views[i].Boarder);
+        setCameraRider(Views[i].Camera, Views[i].Boarder);
     }
     divideScreen(this);
 }
@@ -785,7 +785,7 @@ void cGame::resetViews()
     for (int i = 0; i < NumViews; i++) {
         cBoarder* rider = getViewRider(AI, i);
         reinterpret_cast<tUnknownRiderView*>(Views[i].Boarder)->Unknown24 = i;
-        func_0015BBE0(Views[i].Camera, rider);
+        setCameraRider(Views[i].Camera, rider);
     }
     LeaderView = 0;
 }
@@ -851,7 +851,7 @@ void cGame::restart()
         func_00181D40(i)->Camera->reset();
     }
     stopScript(func_00181D40(0)->Camera);
-    func_0015C980();
+    holdPicture();
     if (Replay) {
         Replay->reset();
     }
@@ -875,7 +875,7 @@ void cGame::restartRiders()
         func_00181D40(i)->Camera->reset();
     }
     stopScript(func_00181D40(0)->Camera);
-    func_0015C980();
+    holdPicture();
     if (Replay) {
         Replay->reset();
     }
@@ -904,7 +904,7 @@ void cGame::finishInit()
             OverlayMan->setActivePad(gGameData.Unknown1668);
             OverlayMan->showOverlay(9, -1);
             OverlayMan->getReplayOverlay()->setState(1);
-            reinterpret_cast<cUnknown146910*>(D_002795B8)->loadRaceBanks();
+            reinterpret_cast<cUnknown146910*>(gAnimBankMan)->loadRaceBanks();
         }
     }
 }
