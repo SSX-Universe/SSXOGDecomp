@@ -118,15 +118,15 @@ public:
     void AddFrameTargetPacket(int textureId, unsigned long*& packet); // makes the texture the render target
     void AddClearPacket(int textureId, const tARGB& colour, unsigned long*& packet);
     void SetNewTextureData(const char* data, const char* clut, int textureId);
-    void func_001D2210(int flags);
+    void beginLoad(int flags);
     void func_001D2340();
-    void func_001D0DF8(int a, int b, int c, int d); // sets the manager up (called with the four values at graphics manager 0x1714)
-    int func_001D2428(int size, int skip); // finds a block for a texture of this size, throwing out the least wanted one
+    void layOutMemory(int a, int b, int c, int d); // sets the manager up (called with the four values at graphics manager 0x1714)
+    int EvictBlock(int size, int skip); // finds a block for a texture of this size, throwing out the least wanted one
     int func_001D2548(int skip);
-    int func_001D25F8(int textureId, int slot, unsigned long*& packet); // makes a texture resident for texture slot 1 or 2
-    void func_001D2990(int textureId, int address);
-    void func_001D2B88(int textureId, unsigned long*& packet, int value);
-    void func_001D2D88(int textureId, unsigned long*& packet, int value);
+    int EnsureResident(int textureId, int slot, unsigned long*& packet); // makes a texture resident for texture slot 1 or 2
+    void UploadImage(int textureId, int address);
+    void AddUploadPacket(int textureId, unsigned long*& packet, int value);
+    void AddClutUploadPacket(int textureId, unsigned long*& packet, int value);
     // The texture swizzle (SSX 3's names), in _Unknown/tu_001FB4E0.
     int Swizzle4Block(unsigned char* src, unsigned char* dst);
     int Swizzle8Block(unsigned char* src, unsigned char* dst);
@@ -215,7 +215,7 @@ struct tDrawStateNode {
 };
 
 bool func_001D5A98(const tRenderState* a, const tRenderState* b); // whether the two states are the same
-bool func_001D5BC8(tTexStateNode* node, int a, int b); // whether the node holds this texture pair
+bool hasTextures(tTexStateNode* node, int a, int b); // whether the node holds this texture pair
 
 // Descriptive name: a matrix as the view cache copies it, eight 8 byte moves.
 struct tDeferMatrix {
@@ -240,11 +240,11 @@ struct tDeferViewState {
 // remembers the state last applied (Current) and builds the GS packets that change it. Size 0xD098 or more.
 class cPS2DrawStateMan {
 public:
-    void func_001D2EA8(); // allocates the pools
-    void func_001D2F50(); // frees them
-    void func_001D2F98();
+    void Init(); // allocates the pools
+    void Purge(); // frees them
+    void Clear();
     void func_001D3018(tRenderState* state); // resets a state to the defaults
-    void func_001D3070();
+    void ClearBuckets();
     void func_001D30A0();
     void func_001D3138();
     void func_001D32B8(int linked);
@@ -253,17 +253,17 @@ public:
     void func_001D3828(const tRenderState& state);
     void func_001D3748(const tWindowRect* window);
     void func_001D37B0(int textureA, int textureB);
-    void func_001D39E8(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet with the current state
+    void AddDMA(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet with the current state
     unsigned long* func_001D3AA0(unsigned long*& chain); // closes the frame's draw call list and links it into chain
     void func_001D3CA8(unsigned long*& packet); // builds the packet that sets every register to the default state
     void func_001D3DD8(tDrawStateNode* node, int viewState, int window, unsigned long*& packet); // applies a state
     int func_001D5BE8();
-    void func_001D49E8(int shader, int stage, int microprogram, unsigned long*& packet); // sends a microprogram
-    void func_001D43C0(int window, unsigned long*& packet); // sets both scissors to the window
-    void func_001D44D0(int mode, int context, unsigned long*& packet); // sets the alpha blending
-    void func_001D4748(int mode, int context, unsigned long*& packet);
-    void func_001D4800(int mode, int context, unsigned long*& packet);
-    void func_001D48C8(int depthTest, int alphaTest, int context, float reference, unsigned long*& packet); // pixel tests
+    void WriteVu1ProgramSetup(int shader, int stage, int microprogram, unsigned long*& packet); // sends a microprogram
+    void WriteScissor(int window, unsigned long*& packet); // sets both scissors to the window
+    void WriteAlpha(int mode, int context, unsigned long*& packet); // sets the alpha blending
+    void WriteClamp(int mode, int context, unsigned long*& packet);
+    void WriteZBuffer(int mode, int context, unsigned long*& packet);
+    void WriteTest(int depthTest, int alphaTest, int context, float reference, unsigned long*& packet); // pixel tests
 
     /* 0x0000 */ int NumTexStates;
     /* 0x0004 */ tTexStateNode* TexStates; // "Texture State Pool", 0x800 nodes

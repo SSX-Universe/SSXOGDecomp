@@ -284,7 +284,7 @@ void cUnknown295E90::func_001BED58(tUVScrollModel* model, tWorldMaterial* materi
                          reinterpret_cast<const char*>(mesh) + 0x30))
                          << 32;
         packet[22] = 0;
-        world->func_001D39E8(start, start + 28, 0);
+        world->AddDMA(start, start + 28, 0);
     }
     D_002913B0.func_001C5310(0, 0);
 }

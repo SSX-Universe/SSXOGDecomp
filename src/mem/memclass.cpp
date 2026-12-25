@@ -18,7 +18,7 @@ extern "C" int func_0023AB60(const char* name, int flags)
     int length = 0;
 
     if (name != 0 && (mem->flags & 0x100)) {
-        length = func_0025BCF8(name) + 1;
+        length = libc__strlen(name) + 1;
     }
     return mem->infosize + length;
 }
@@ -47,7 +47,7 @@ extern "C" int MEM_initblock(MEMBLOCK* block, const char* name, int size, int in
     tail += infosize;
     if (name != 0 && (type & 0x100)) {
         libc__strcpy_newlib_(tail, name);
-        tail += func_0025BCF8(name) + 1;
+        tail += libc__strlen(name) + 1;
     }
     return tail - reinterpret_cast<char*>(block);
 }
@@ -62,12 +62,12 @@ extern "C" int func_0023AC98(void)
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023ACC8__FiPCcPviiiiiiiiPFv_i);
+INCLUDE_ASM("mem/memclass", MEMCLASS_create__FiPCcPviiiiiiiiPFv_i);
 #ifdef SKIP_ASM
 // 77.8%: the calls and constants still differ (scripts/behaviour_diff.py)
 // Lays out a class over the memory: a low block holding the class, one free block and a high end block. Returns the
 // free block's size.
-int func_0023ACC8(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
+int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
                   int endmarks, int arg9, int names, int lock, int (*arg12)(void))
 {
     char buf[256];
@@ -110,7 +110,7 @@ int func_0023ACC8(int classID, const char* name, void* memory, int size, int min
     mem->mutex = 0;
     FREE_add(mem, block);
     if (lock) {
-        mem->mutex = func_0023EE10();
+        mem->mutex = createThreadLock();
     }
     return block->size;
 }
@@ -151,10 +151,10 @@ extern "C" int MEMCLASS_remove(int classID)
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023B030__Fv);
+INCLUDE_ASM("mem/memclass", MEMCLASS_getfree__Fv);
 #ifdef SKIP_ASM
 // The first unused class id from 3 up.
-int func_0023B030(void)
+int MEMCLASS_getfree(void)
 {
     int i;
     for (i = 3; i < 16 && D_002A33C8[i] != 0; i++) {
@@ -163,12 +163,12 @@ int func_0023B030(void)
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023B070__Fv);
+INCLUDE_ASM("mem/memclass", MEM_largestunused__Fv);
 #ifdef SKIP_ASM
 // 81.1%: the constants still differ (scripts/behaviour_diff.py)
 // The size of the default class's largest free block with its header, or 0. The list's head (signature 0x4253) has
 // the largest size of all, so it ends the walk.
-int func_0023B070(void)
+int MEM_largestunused(void)
 {
     FREEBLOCK* block = D_002A33C8[D_002C5AC0 & 0xF]->freehead.nextfree;
     FREEBLOCK* found = 0;
@@ -187,11 +187,11 @@ int func_0023B070(void)
 }
 #endif
 
-INCLUDE_ASM("mem/memclass", func_0023B0F0__Fi);
+INCLUDE_ASM("mem/memclass", MEMCLASS_largestunused__Fi);
 #ifdef SKIP_ASM
 // 81.1%: the constants still differ (scripts/behaviour_diff.py)
-// func_0023B070 for the class of classID.
-int func_0023B0F0(int classID)
+// MEM_largestunused for the class of classID.
+int MEMCLASS_largestunused(int classID)
 {
     FREEBLOCK* block = D_002A33C8[classID & 0xF]->freehead.nextfree;
     FREEBLOCK* found = 0;

@@ -132,9 +132,9 @@ public:
 };
 
 // The animation manager at D_003211A8. Each entry points back to the shared bank.
-class cAIUnknown3211A8 {
+class cAnimBankMan {
 public:
-    cAIUnknown3211A8();
+    cAnimBankMan();
     void func_00158CC8();
     void func_00158D18(int size);
     tAnimKey func_00158D68(int index);
@@ -161,6 +161,6 @@ public:
     /* 0x710 */ cAsyncBigFile File;
     /* 0x724 */ tAnimBankEntry Entries[0x1BE];
 };
-extern cAIUnknown3211A8 D_003211A8;
+extern cAnimBankMan D_003211A8;
 
 #endif

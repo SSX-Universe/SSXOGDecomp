@@ -16,7 +16,7 @@ extern "C" void func_0023BD40(int count, int* keys, int* temp);
 // memmove
 extern "C" void MEM_move(void* dest, const void* source, int size);
 // The game's printf.
-void func_0018AC08(const char* format, ...);
+void debug_printf(const char* format, ...);
 extern "C" char* func_0025C0C8(char* dest, const char* src, int count); // strncpy
 extern "C" float func_00252420(float x); // the natural logarithm
 extern "C" int func_0025BF10(const char* a, const char* b, int length);             // strncmp
@@ -51,7 +51,7 @@ void cPS2TexMan::Init()
     BlockSizes = 0;
     NumSlots = 0;
     Slots = 0;
-    func_0018AC08("Init Tex Man\n");
+    debug_printf("Init Tex Man\n");
     Unknown44 = -1;
     Unknown48 = -1;
     Unknown4C = -1;
@@ -467,10 +467,10 @@ void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textu
 }
 #endif
 
-extern char D_002CD7B0[0x2000];      // room for the block sizes and the blocks
-extern tPS2TexSlot D_002CF7B0[64]; // the slot list
+extern char gTexPoolMemory[0x2000];      // room for the block sizes and the blocks
+extern tPS2TexSlot gTexSlotList[64]; // the slot list
 
-INCLUDE_ASM("render/bxps2tex", func_001D0DF8__10cPS2TexManiiii);
+INCLUDE_ASM("render/bxps2tex", layOutMemory__10cPS2TexManiiii);
 #ifdef SKIP_ASM
 // Descriptive name.
 static inline bool testFlag(int flags, int flag)
@@ -482,7 +482,7 @@ static inline bool testFlag(int flags, int flag)
 static inline void printBuckets(const tPS2TexBucket* buckets, int count)
 {
     for (int i = 0; i < count; i++) {
-        func_0018AC08("Size =%d, lock img = %d, lock img 8H = %d, lock frame = %d, Is8bpp = %d, Is8h = %d, No8h = %d, Count = %d Allocated = %d\n",
+        debug_printf("Size =%d, lock img = %d, lock img 8H = %d, lock frame = %d, Is8bpp = %d, Is8h = %d, No8h = %d, Count = %d Allocated = %d\n",
                       buckets[i].Size, buckets[i].Flags & 1, testFlag(buckets[i].Flags, 2),
                       testFlag(buckets[i].Flags, 4), testFlag(buckets[i].Flags, 8), testFlag(buckets[i].Flags, 0x10),
                       testFlag(buckets[i].Flags, 0x20),
@@ -498,7 +498,7 @@ static inline void printBuckets(const tPS2TexBucket* buckets, int count)
 // array of blocks (its constructor does nothing), a reload of Unknown50 in ours and two induction variables more.
 // Divides the GS memory from a, b blocks long, up among the textures, and uploads the locked ones. c is the start of
 // the 32 bit buffers whose high 8 bits hold 8 bit textures and d their size.
-void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
+void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
 {
     if (LoadTextures) {
         ASSERT(NumTextures <= NumLoadTextures);
@@ -547,7 +547,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
     }
     available = b - slotSize;
     slotAddress = a + available;
-    func_0018AC08("uploading textures\n");
+    debug_printf("uploading textures\n");
 
     // One bucket per texture size and set of flags, smallest size first.
     for (int i = 0; i < NumTextures; i++) {
@@ -613,7 +613,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
     }
 
     ASSERT(numBuckets == 0 || buckets[numBuckets - 1].Size <= available);
-    func_0018AC08("RAW BUCKET INFO\n");
+    debug_printf("RAW BUCKET INFO\n");
     printBuckets(buckets, numBuckets);
 
     // The high 8 bits of 32 bit buffers hold 8 bit textures: the locked ones first, then whole buckets, then parts.
@@ -626,7 +626,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
                 if (size < left) {
                     left -= size;
                     buckets[i].Flags |= 0x10;
-                    func_0018AC08("Assigning locked high8 to high8 area\n");
+                    debug_printf("Assigning locked high8 to high8 area\n");
                 }
             }
         }
@@ -711,7 +711,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
         }
     }
     Unknown40 = numSpecial;
-    func_0018AC08("SLOT BUCKET INFO\n");
+    debug_printf("SLOT BUCKET INFO\n");
     printBuckets(buckets, numBuckets);
     Unknown38 = 0;
     int i;
@@ -722,7 +722,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
 
     // Lays out the block sizes and, behind them, the blocks.
     ASSERT(static_cast<int>(numBuckets * sizeof(tPS2TexBlockSize) + Unknown38 * sizeof(tPS2TexBlock)) <= 0x2000);
-    char* memory = D_002CD7B0;
+    char* memory = gTexPoolMemory;
     Unknown30 = reinterpret_cast<int>(memory);
     BlockSizes = reinterpret_cast<tPS2TexBlockSize*>(memory);
     Unknown2C = numBuckets;
@@ -812,7 +812,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
                         block->Texture = j;
                         Textures[j].Block = block->Index;
                         Textures[j].TexelFormat = 0x1B;
-                        func_001D2990(j, block->Address);
+                        UploadImage(j, block->Address);
                         numLocked--;
                         break;
                     }
@@ -830,7 +830,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
                         block->Texture = j;
                         Textures[j].Block = block->Index;
                         Textures[j].TexelFormat = 0x1B;
-                        func_001D2990(j, block->Address);
+                        UploadImage(j, block->Address);
                         break;
                     }
                 }
@@ -863,7 +863,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
                             block->Texture = i;
                             Textures[i].Block = block->Index;
                             found = true;
-                            func_001D2990(i, block->Address);
+                            UploadImage(i, block->Address);
                             break;
                         }
                     }
@@ -874,7 +874,7 @@ void cPS2TexMan::func_001D0DF8(int a, int b, int c, int d)
     }
 
     ASSERT(NumSlots <= 64);
-    Slots = D_002CF7B0;
+    Slots = gTexSlotList;
     address = slotAddress;
     for (int i = 0; i < NumSlots; i++) {
         Slots[i].Unknown00 = address;
@@ -976,9 +976,9 @@ void cPS2TexMan::func_001D21D0()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2210__10cPS2TexMani);
+INCLUDE_ASM("render/bxps2tex", beginLoad__10cPS2TexMani);
 #ifdef SKIP_ASM
-void cPS2TexMan::func_001D2210(int flags)
+void cPS2TexMan::beginLoad(int flags)
 {
     ASSERT(!LoadTextures);
     NumLoadTextures = 0;
@@ -1022,9 +1022,9 @@ void cPS2TexMan::func_001D2340()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2428__10cPS2TexManii);
+INCLUDE_ASM("render/bxps2tex", EvictBlock__10cPS2TexManii);
 #ifdef SKIP_ASM
-int cPS2TexMan::func_001D2428(int size, int skip)
+int cPS2TexMan::EvictBlock(int size, int skip)
 {
     int best = -1;
     float bestPriority = 0.0f;
@@ -1076,10 +1076,10 @@ int cPS2TexMan::func_001D2548(int skip)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D25F8__10cPS2TexManiiRPUl);
+INCLUDE_ASM("render/bxps2tex", EnsureResident__10cPS2TexManiiRPUl);
 // 98.1%: the order of the last mipmap register writes
 #ifdef SKIP_ASM
-int cPS2TexMan::func_001D25F8(int textureId, int slot, unsigned long*& packet)
+int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
 {
     tPS2TexEntry* texture = &Textures[textureId];
     texture->Unknown58 += 1.0f;
@@ -1119,9 +1119,9 @@ int cPS2TexMan::func_001D25F8(int textureId, int slot, unsigned long*& packet)
     int result = 1;
     if (texture->Block < 0) {
         result = 2;
-        texture->Block = func_001D2428(texture->Unknown0C, otherBlock);
+        texture->Block = EvictBlock(texture->Unknown0C, otherBlock);
         Blocks[texture->Block].Texture = textureId;
-        func_001D2B88(textureId, packet, Blocks[texture->Block].Address);
+        AddUploadPacket(textureId, packet, Blocks[texture->Block].Address);
     }
     int palette;
     switch (texture->TexelFormat) {
@@ -1130,7 +1130,7 @@ int cPS2TexMan::func_001D25F8(int textureId, int slot, unsigned long*& packet)
         if (texture->Slot < 0) {
             texture->Slot = func_001D2548(otherSlot);
             Slots[texture->Slot].Texture = textureId;
-            func_001D2D88(textureId, packet, Slots[texture->Slot].Unknown00);
+            AddClutUploadPacket(textureId, packet, Slots[texture->Slot].Unknown00);
         }
         palette = Slots[texture->Slot].Unknown00;
         break;
@@ -1201,10 +1201,10 @@ static inline unsigned long& scratchpad(int offset)
     return *reinterpret_cast<unsigned long*>(0x70000000 + offset);
 }
 
-INCLUDE_ASM("render/bxps2tex", func_001D2990__10cPS2TexManii);
+INCLUDE_ASM("render/bxps2tex", UploadImage__10cPS2TexManii);
 // 85.6%: registers; the row block count is worked out before the assertion's division here
 #ifdef SKIP_ASM
-void cPS2TexMan::func_001D2990(int textureId, int address)
+void cPS2TexMan::UploadImage(int textureId, int address)
 {
     tPS2TexEntry* texture = &Textures[textureId];
     int bytes;
@@ -1257,14 +1257,14 @@ void cPS2TexMan::func_001D2990(int textureId, int address)
     scratchpad(0xA0) = 0;
     scratchpad(0xA8) = 0x3F;
     FlushCache(0);
-    func_002166B0(reinterpret_cast<void*>(0x70000000), 6);
+    sendGifChain(reinterpret_cast<void*>(0x70000000), 6);
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2B88__10cPS2TexManiRPUli);
+INCLUDE_ASM("render/bxps2tex", AddUploadPacket__10cPS2TexManiRPUli);
 // 64.1%: SSX Tricky's draft, not yet worked on
 #ifdef SKIP_ASM
-void cPS2TexMan::func_001D2B88(int textureId, unsigned long*& packet, int value)
+void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int value)
 {
     tPS2TexEntry* texture = &Textures[textureId];
     int format = texture->TexelFormat;
@@ -1328,9 +1328,9 @@ void cPS2TexMan::func_001D2B88(int textureId, unsigned long*& packet, int value)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2D88__10cPS2TexManiRPUli);
+INCLUDE_ASM("render/bxps2tex", AddClutUploadPacket__10cPS2TexManiRPUli);
 #ifdef SKIP_ASM
-void cPS2TexMan::func_001D2D88(int textureId, unsigned long*& packet, int value)
+void cPS2TexMan::AddClutUploadPacket(int textureId, unsigned long*& packet, int value)
 {
     unsigned long* p = packet;
     *p++ = 0x10000007;
@@ -1362,21 +1362,21 @@ void cPS2TexMan::func_001D2D88(int textureId, unsigned long*& packet, int value)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2EA8__16cPS2DrawStateMan);
+INCLUDE_ASM("render/bxps2tex", Init__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D2EA8()
+void cPS2DrawStateMan::Init()
 {
     NumTexStates = 0;
     TexStates = new ("Texture State Pool", 0) tTexStateNode[0x800];
     NumDrawStates = 0;
     DrawStates = new ("Draw State Pool", 0) tDrawStateNode[0x1000];
-    func_001D2F98();
+    Clear();
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2F50__16cPS2DrawStateMan);
+INCLUDE_ASM("render/bxps2tex", Purge__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D2F50()
+void cPS2DrawStateMan::Purge()
 {
     if (TexStates) {
         delete[] TexStates;
@@ -1387,13 +1387,13 @@ void cPS2DrawStateMan::func_001D2F50()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2F98__16cPS2DrawStateMan);
+INCLUDE_ASM("render/bxps2tex", Clear__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D2F98()
+void cPS2DrawStateMan::Clear()
 {
     NumTexStates = 0;
     NumDrawStates = 0;
-    func_001D3070();
+    ClearBuckets();
     NumSorted = 0;
     CurrentTextureA = -1;
     CurrentTextureB = -1;
@@ -1432,9 +1432,9 @@ void cPS2DrawStateMan::func_001D3018(tRenderState* state)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3070__16cPS2DrawStateMan);
+INCLUDE_ASM("render/bxps2tex", ClearBuckets__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D3070()
+void cPS2DrawStateMan::ClearBuckets()
 {
     for (int i = 127; i >= 0; i--) {
         Buckets[i] = 0;
@@ -1465,7 +1465,7 @@ void cPS2DrawStateMan::func_001D3138()
     int bucket = key % 128;
     tTexStateNode* first = Buckets[bucket];
     for (tTexStateNode* node = first; node != 0; node = node->Next) {
-        if (func_001D5BC8(node, CurrentTextureA, CurrentTextureB)) {
+        if (hasTextures(node, CurrentTextureA, CurrentTextureB)) {
             CurrentTexState = node;
             CurrentTexStateValid = true;
             CurrentStateValid = false;
@@ -1672,9 +1672,9 @@ void cPS2DrawStateMan::func_001D3828(const tRenderState& state)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D39E8__16cPS2DrawStateManPUlT1i);
+INCLUDE_ASM("render/bxps2tex", AddDMA__16cPS2DrawStateManPUlT1i);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D39E8(unsigned long* start, unsigned long* end, int linked)
+void cPS2DrawStateMan::AddDMA(unsigned long* start, unsigned long* end, int linked)
 {
     if (!CurrentTexStateValid) {
         func_001D3138();
@@ -1715,12 +1715,12 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
                 int idA = texState->TextureA;
                 ASSERT(idA >= -1 && idA < D_002913B0.TexMan->NumTextures);
                 if (idA >= 0) {
-                    texMan->func_001D25F8(idA, 1, chain);
+                    texMan->EnsureResident(idA, 1, chain);
                 }
                 int idB = texState->TextureB;
                 ASSERT(idB >= -1 && idB < D_002913B0.TexMan->NumTextures);
                 if (idB >= 0) {
-                    texMan->func_001D25F8(idB, 2, chain);
+                    texMan->EnsureResident(idB, 2, chain);
                 }
             }
             func_001D3DD8(node, node->Unknown44, node->Unknown48, chain);
@@ -1731,7 +1731,7 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
         }
     }
     if (D_002913B0.func_001CB4E8()) {
-        texMan->func_001D25F8(*reinterpret_cast<int*>(D_002852F8.Unknown730->Unknown78 + 0x70), 1, chain);
+        texMan->EnsureResident(*reinterpret_cast<int*>(D_002852F8.Unknown730->Unknown78 + 0x70), 1, chain);
     }
     *chain++ = 0x70000000;
     *chain++ = 0;
@@ -1752,15 +1752,15 @@ void cPS2DrawStateMan::func_001D3CA8(unsigned long*& packet)
     p[1] = 0;
     p[2] = 0x1000000000000000;
     packet = p + 3;
-    func_001D49E8(state.Unknown0C, 0, state.Unknown10, packet);
-    func_001D4748(state.Unknown14, 1, packet);
-    func_001D44D0(state.Unknown18, 1, packet);
-    func_001D4800(state.Unknown1C, 1, packet);
-    func_001D48C8(state.Unknown20, state.Unknown24, 1, state.Unknown28, packet);
-    func_001D4748(state.Unknown2C, 2, packet);
-    func_001D44D0(state.Unknown30, 2, packet);
-    func_001D4800(state.Unknown34, 2, packet);
-    func_001D48C8(state.Unknown38, state.Unknown3C, 2, state.Unknown40, packet);
+    WriteVu1ProgramSetup(state.Unknown0C, 0, state.Unknown10, packet);
+    WriteClamp(state.Unknown14, 1, packet);
+    WriteAlpha(state.Unknown18, 1, packet);
+    WriteZBuffer(state.Unknown1C, 1, packet);
+    WriteTest(state.Unknown20, state.Unknown24, 1, state.Unknown28, packet);
+    WriteClamp(state.Unknown2C, 2, packet);
+    WriteAlpha(state.Unknown30, 2, packet);
+    WriteZBuffer(state.Unknown34, 2, packet);
+    WriteTest(state.Unknown38, state.Unknown3C, 2, state.Unknown40, packet);
 }
 #endif
 
@@ -1790,7 +1790,7 @@ void cPS2DrawStateMan::func_001D3DD8(tDrawStateNode* node, int viewState, int wi
         CurrentUnknown20 = window;
         if (window >= 0) {
             openPacket(packet, open);
-            func_001D43C0(window, packet);
+            WriteScissor(window, packet);
         }
     }
     if (node->State.Unknown0C) {
@@ -1799,36 +1799,36 @@ void cPS2DrawStateMan::func_001D3DD8(tDrawStateNode* node, int viewState, int wi
             Current.Unknown0C = node->State.Unknown0C;
             CurrentUnknown1C = viewState;
             openPacket(packet, open);
-            func_001D49E8(Current.Unknown0C, 0, Current.Unknown10, packet);
+            WriteVu1ProgramSetup(Current.Unknown0C, 0, Current.Unknown10, packet);
         } else if (viewState != CurrentUnknown1C) {
             Current.Unknown10 = node->State.Unknown10;
             Current.Unknown0C = node->State.Unknown0C;
             CurrentUnknown1C = viewState;
             openPacket(packet, open);
-            func_001D49E8(Current.Unknown0C, 1, Current.Unknown10, packet);
+            WriteVu1ProgramSetup(Current.Unknown0C, 1, Current.Unknown10, packet);
         }
         if (Current.Unknown10 != node->State.Unknown10) {
             CurrentUnknown1C = viewState;
             Current.Unknown0C = node->State.Unknown0C;
             Current.Unknown10 = node->State.Unknown10;
             openPacket(packet, open);
-            func_001D49E8(Current.Unknown0C, 2, Current.Unknown10, packet);
+            WriteVu1ProgramSetup(Current.Unknown0C, 2, Current.Unknown10, packet);
         }
     }
     if (Current.Unknown14 != node->State.Unknown14) {
         Current.Unknown14 = node->State.Unknown14;
         openPacket(packet, open);
-        func_001D4748(Current.Unknown14, 1, packet);
+        WriteClamp(Current.Unknown14, 1, packet);
     }
     if (Current.Unknown18 != node->State.Unknown18) {
         Current.Unknown18 = node->State.Unknown18;
         openPacket(packet, open);
-        func_001D44D0(Current.Unknown18, 1, packet);
+        WriteAlpha(Current.Unknown18, 1, packet);
     }
     if (Current.Unknown1C != node->State.Unknown1C) {
         Current.Unknown1C = node->State.Unknown1C;
         openPacket(packet, open);
-        func_001D4800(Current.Unknown1C, 1, packet);
+        WriteZBuffer(Current.Unknown1C, 1, packet);
     }
     int depthTest = node->State.Unknown20;
     int alphaTest = node->State.Unknown24;
@@ -1838,22 +1838,22 @@ void cPS2DrawStateMan::func_001D3DD8(tDrawStateNode* node, int viewState, int wi
         Current.Unknown24 = alphaTest;
         Current.Unknown28 = reference;
         openPacket(packet, open);
-        func_001D48C8(Current.Unknown20, Current.Unknown24, 1, Current.Unknown28, packet);
+        WriteTest(Current.Unknown20, Current.Unknown24, 1, Current.Unknown28, packet);
     }
     if (Current.Unknown2C != node->State.Unknown2C) {
         Current.Unknown2C = node->State.Unknown2C;
         openPacket(packet, open);
-        func_001D4748(Current.Unknown2C, 2, packet);
+        WriteClamp(Current.Unknown2C, 2, packet);
     }
     if (Current.Unknown30 != node->State.Unknown30) {
         Current.Unknown30 = node->State.Unknown30;
         openPacket(packet, open);
-        func_001D44D0(Current.Unknown30, 2, packet);
+        WriteAlpha(Current.Unknown30, 2, packet);
     }
     if (Current.Unknown34 != node->State.Unknown34) {
         Current.Unknown34 = node->State.Unknown34;
         openPacket(packet, open);
-        func_001D4800(Current.Unknown34, 2, packet);
+        WriteZBuffer(Current.Unknown34, 2, packet);
     }
     if (Current.Unknown38 != node->State.Unknown38 || Current.Unknown3C != node->State.Unknown3C ||
         Current.Unknown40 != node->State.Unknown40) {
@@ -1861,14 +1861,14 @@ void cPS2DrawStateMan::func_001D3DD8(tDrawStateNode* node, int viewState, int wi
         Current.Unknown3C = node->State.Unknown3C;
         Current.Unknown40 = node->State.Unknown40;
         openPacket(packet, open);
-        func_001D48C8(Current.Unknown38, Current.Unknown3C, 2, Current.Unknown40, packet);
+        WriteTest(Current.Unknown38, Current.Unknown3C, 2, Current.Unknown40, packet);
     }
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D43C0__16cPS2DrawStateManiRPUl);
+INCLUDE_ASM("render/bxps2tex", WriteScissor__16cPS2DrawStateManiRPUl);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D43C0(int window, unsigned long*& packet)
+void cPS2DrawStateMan::WriteScissor(int window, unsigned long*& packet)
 {
     unsigned long* p = packet;
     *p++ = 0x10000004;
@@ -1889,10 +1889,10 @@ void cPS2DrawStateMan::func_001D43C0(int window, unsigned long*& packet)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D44D0__16cPS2DrawStateManiiRPUl);
+INCLUDE_ASM("render/bxps2tex", WriteAlpha__16cPS2DrawStateManiiRPUl);
 // 0.0% (624 bytes of 632): the shared tail of the cases is placed after the last case, retail has it after the first
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D44D0(int mode, int context, unsigned long*& packet)
+void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
 {
     int reg;
     switch (context) {
@@ -2029,9 +2029,9 @@ void cPS2DrawStateMan::func_001D44D0(int mode, int context, unsigned long*& pack
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D4748__16cPS2DrawStateManiiRPUl);
+INCLUDE_ASM("render/bxps2tex", WriteClamp__16cPS2DrawStateManiiRPUl);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D4748(int mode, int context, unsigned long*& packet)
+void cPS2DrawStateMan::WriteClamp(int mode, int context, unsigned long*& packet)
 {
     int reg;
     switch (context) {
@@ -2061,9 +2061,9 @@ void cPS2DrawStateMan::func_001D4748(int mode, int context, unsigned long*& pack
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D4800__16cPS2DrawStateManiiRPUl);
+INCLUDE_ASM("render/bxps2tex", WriteZBuffer__16cPS2DrawStateManiiRPUl);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D4800(int mode, int context, unsigned long*& packet)
+void cPS2DrawStateMan::WriteZBuffer(int mode, int context, unsigned long*& packet)
 {
     int reg;
     switch (context) {
@@ -2097,9 +2097,9 @@ void cPS2DrawStateMan::func_001D4800(int mode, int context, unsigned long*& pack
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D48C8__16cPS2DrawStateManiiifRPUl);
+INCLUDE_ASM("render/bxps2tex", WriteTest__16cPS2DrawStateManiiifRPUl);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D48C8(int depthTest, int alphaTest, int context, float reference, unsigned long*& packet)
+void cPS2DrawStateMan::WriteTest(int depthTest, int alphaTest, int context, float reference, unsigned long*& packet)
 {
     int reg;
     switch (context) {
@@ -2154,11 +2154,11 @@ void cPS2DrawStateMan::func_001D48C8(int depthTest, int alphaTest, int context, 
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D49E8__16cPS2DrawStateManiiiRPUl);
+INCLUDE_ASM("render/bxps2tex", WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl);
 #ifdef SKIP_ASM
 // The patch shaders' VU1 programs (DMA chains).
-extern char D_0026D790[], D_0026BD90[], D_0026A260[], D_0026EF20[];
-extern char D_00272980[], D_00276830[], D_00276D60[], D_00274670[];
+extern char gVu1Shader3Program[], gVu1Shader2Program[], gVu1Shader1Program[], gVu1Shader4Program[];
+extern char gVu1Shader5Program[], D_00276830[], gVu1Shader6Program[], gVu1Shader8Program[];
 
 // Descriptive name. Adds count vectors to the packet, two doublewords each.
 static inline void addVectors(unsigned long*& packet, const void* vectors, int count)
@@ -2174,7 +2174,7 @@ static inline void addVectors(unsigned long*& packet, const void* vectors, int c
 // SSX Tricky's source with this game's programs; shader 8 sends no world matrix here.
 // Adds what a patch shader needs to the packet. Stage 0 calls its VU1 program and sends the clip matrix with the
 // shader's constants, stage 1 sends the matrix again for another view, stage 2 only calls the microprogram (8 and 9).
-void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, unsigned long*& packet)
+void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprogram, unsigned long*& packet)
 {
     tDeferViewState& view = ViewStates[CurrentUnknown1C];
     const unsigned long* constants = reinterpret_cast<const unsigned long*>(&view);
@@ -2185,7 +2185,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026D790)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader3Program)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2253,7 +2253,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026BD90)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader2Program)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2321,7 +2321,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026A260)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader1Program)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2389,7 +2389,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_0026EF20)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader4Program)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x1000000C;
             p[2] = 0;
@@ -2457,7 +2457,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00272980)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader5Program)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000007;
             p[2] = 0;
@@ -2565,7 +2565,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00276D60)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader6Program)) << 32) | 0x50000000;
             float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
             p[0] = 0;
             p[1] = 0x10000008;
@@ -2613,7 +2613,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00274670)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader8Program)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000007;
             p[2] = 0;
@@ -2691,7 +2691,7 @@ void cPS2DrawStateMan::func_001D49E8(int shader, int stage, int microprogram, un
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00274670)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader8Program)) << 32) | 0x50000000;
             p[0] = 0;
             p[1] = 0x10000004;
             p[2] = 0;
@@ -2752,9 +2752,9 @@ bool func_001D5A98(const tRenderState* a, const tRenderState* b)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D5BC8__FP13tTexStateNodeii);
+INCLUDE_ASM("render/bxps2tex", hasTextures__FP13tTexStateNodeii);
 #ifdef SKIP_ASM
-bool func_001D5BC8(tTexStateNode* node, int a, int b)
+bool hasTextures(tTexStateNode* node, int a, int b)
 {
     if (node->TextureA == a && node->TextureB == b) {
         return true;
@@ -2839,9 +2839,9 @@ INCLUDE_ASM("render/bxps2tex", func_001D5D30__FPv);
 void func_001D5D30(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

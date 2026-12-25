@@ -1,8 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("realcore/system/cmn/nullfunc", func_0023E600);
+INCLUDE_ASM("realcore/system/cmn/nullfunc", returnZero);
 #ifdef SKIP_ASM
-extern "C" int func_0023E600(void)
+extern "C" int returnZero(void)
 {
     return 0;
 }

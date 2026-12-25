@@ -9,7 +9,7 @@
 #include "string.h"
 
 extern "C" {
-int func_0025BCF8__FPCc(const char* text); // strlen
+int libc__strlen__FPCc(const char* text); // strlen
 char* func_0025B910(const char* text, int ch); // strchr
 }
 extern "C" int func_0025BF10(const char* a, const char* b, int length); // strncmp
@@ -30,7 +30,7 @@ struct FILEDEV_READREQ {
     /* 0x10 */ int size;
 };
 extern volatile FILEDEV_READREQ D_002D0400;
-extern int D_002C59CC; // the host file last read
+extern int hostreadfd; // the host file last read
 extern int D_002C59D0; // and where its read position is
 extern int D_002C5A50; // nonzero: no disc file system
 
@@ -42,8 +42,8 @@ char* func_0025C0C8(char* dest, const char* src, int n); // strncpy
 void MEM_fill(void* dest, unsigned int value, int size);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
-int func_0023B460(void* block); // an allocated block's size
-int func_0023EE10(void);
+int MEM_size(void* block); // an allocated block's size
+int createThreadLock(void);
 int func_0018B8A8__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
 int func_00238DB8(int handles, int names, int ops);
 int FILESYS_initadr(int handles, int names, int ops, void* buffer);
@@ -107,11 +107,11 @@ INCLUDE_ASM("realcore/file/ps2/filesys", func_00237A40);
 extern "C" int func_00237A40(void)
 {
     if (D_002D0400.pending != 0) {
-        if (D_002C59CC != D_002D0400.fd || D_002C59D0 != D_002D0400.offset) {
+        if (hostreadfd != D_002D0400.fd || D_002C59D0 != D_002D0400.offset) {
             func_00267C80(D_002D0400.fd, D_002D0400.offset, 0);
         }
         int ok = func_00267DF0(D_002D0400.fd, D_002D0400.data, D_002D0400.size) == D_002D0400.size;
-        D_002C59CC = D_002D0400.fd;
+        hostreadfd = D_002D0400.fd;
         D_002C59D0 = D_002D0400.offset + D_002D0400.size;
         D_002D0400.pending = 0;
         iFILESYS_CommandCompleteCallback(ok);
@@ -131,7 +131,7 @@ extern "C" void FILESYS_priorityop(int op, int priority)
     if (!OPVALID(op)) {
         return;
     }
-    func_0023EE58(D_002A3358.mutex);
+    takeThreadLock(D_002A3358.mutex);
     int old = fop->priority;
     fop->priority = priority;
     if (D_002A3358.numopsqueued > 1 && fop != D_002A3358.exec && fop->status == 0 && old != priority) {
@@ -182,18 +182,18 @@ extern "C" void func_00237C50(int op, int result, void* userdata)
         REAL__MEM_free(big->header);
     }
     int size = BIG_sizeofheader(big->header);
-    if (func_0023B460(big->header) < size) {
+    if (MEM_size(big->header) < size) {
         REAL__MEM_free(big->header);
         void* header = REAL__MEM_alloc("bigfile buf", size, D_002C5AC0);
         HANDLE_def* handle = big->handle;
         big->header = header;
-        FILEOPERATION_def* read = func_00238A38();
+        FILEOPERATION_def* read = reserveop();
         read->op.sep.type = FOPTYPE_read;
         read->userdata = big;
         read->priority = priority;
         if (handle == 0) {
             read->error = 6;
-            func_002396C8(read);
+            iFILE_perror(read);
         }
         int length = handle->length;
         read->data = header;
@@ -227,13 +227,13 @@ extern "C" void func_00237EB8(int op, int result, void* userdata)
         return;
     }
     void* header = big->header;
-    FILEOPERATION_def* read = func_00238A38();
+    FILEOPERATION_def* read = reserveop();
     read->op.sep.type = FOPTYPE_read;
     read->userdata = big;
     read->priority = priority;
     if (handle == 0) {
         read->error = 6;
-        func_002396C8(read);
+        iFILE_perror(read);
     }
     int length = handle->length;
     read->data = header;
@@ -252,7 +252,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_addbig);
 extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* userdata)
 {
     FILEBIG_def* big = D_002A3358.bigfilelist;
-    FILEOPERATION_def* fop = func_00238A38();
+    FILEOPERATION_def* fop = reserveop();
 
     fop->op.sep.type = FOPTYPE_addbig;
     fop->userdata = userdata;
@@ -267,15 +267,15 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
     big = static_cast<FILEBIG_def*>(REAL__MEM_alloc(name, sizeof(FILEBIG_def), flags));
     big->fop = fop;
     big->header = REAL__MEM_alloc("bigfile buf", 0x800, D_002C5AC0);
-    FILEOPERATION_def* open = func_00238A38();
+    FILEOPERATION_def* open = reserveop();
     open->op.sep.type = FOPTYPE_open;
     open->userdata = big;
     open->value = 1;
     open->priority = priority;
-    open->handle = func_002396D0();
+    open->handle = reservehandle();
     if (open->handle == 0) {
         open->error = 2;
-        func_002396C8(open);
+        iFILE_perror(open);
     }
     func_0025C0C8(open->handle->name, name, 0x40);
     iFILESYS_ExecCommand(open);
@@ -293,7 +293,7 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
 {
     FILEBIG_def* big = D_002A3358.bigfilelist;
     FILEBIG_def* prev = 0;
-    FILEOPERATION_def* fop = func_00238A38();
+    FILEOPERATION_def* fop = reserveop();
     HANDLE_def* file = reinterpret_cast<HANDLE_def*>(handle);
 
     fop->op.sep.type = FOPTYPE_delbig;
@@ -326,7 +326,7 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
     }
     REAL__MEM_free(big->header);
     REAL__MEM_free(big);
-    FILEOPERATION_def* close = func_00238A38();
+    FILEOPERATION_def* close = reserveop();
     close->op.sep.type = FOPTYPE_close;
     close->priority = priority;
     close->userdata = fop;
@@ -334,7 +334,7 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
     for (FILEBIG_def* other = D_002A3358.bigfilelist; other != 0; other = other->next) {
         if (other->handle == file) {
             close->error = 3;
-            func_002396C8(close);
+            iFILE_perror(close);
             break;
         }
     }
@@ -360,26 +360,26 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_setcurrentpath);
 // that device can't be used. A '/' is added at the end when there is none.
 void FILESYS_setcurrentpath(const char* path)
 {
-    int length = func_0025BCF8__FPCc(D_002C59C8);
+    int length = libc__strlen__FPCc(D_002C59C8);
 
     if (func_0025BF10(path, D_002C59BC, 3) == 0) {
-        if ((D_002C5A58 & 3) == 2) {
+        if ((availablefilesystems & 3) == 2) {
             return;
         }
-        D_002C5A54 = 1;
+        currentfilesystem = 1;
         path += 3;
     } else if (func_0025BF10(path, D_002C59C8, length) == 0) {
-        if (!(D_002C5A58 & 2)) {
+        if (!(availablefilesystems & 2)) {
             return;
         }
-        D_002C5A54 = 2;
+        currentfilesystem = 2;
         path += length;
     }
-    libc__strcpy_newlib_(D_002A3388, path);
-    if (D_002A3388[0x3F] == 0) {
-        int end = func_0025BCF8__FPCc(D_002A3388);
-        if (end > 0 && D_002A3388[end - 1] != '/') {
-            libc__strcat(D_002A3388, "/");
+    libc__strcpy_newlib_(currentdirectory, path);
+    if (currentdirectory[0x3F] == 0) {
+        int end = libc__strlen__FPCc(currentdirectory);
+        if (end > 0 && currentdirectory[end - 1] != '/') {
+            libc__strcat(currentdirectory, "/");
         }
     }
 }
@@ -389,7 +389,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_getcurrentpath);
 #ifdef SKIP_ASM
 extern "C" void FILESYS_getcurrentpath(char* dest)
 {
-    func_0025C0C8(dest, D_002A3388, 0x40);
+    func_0025C0C8(dest, currentdirectory, 0x40);
 }
 #endif
 
@@ -404,7 +404,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", iFILESYS_ExecCommand);
 void iFILESYS_ExecCommand(FILEOPERATION_def* command)
 {
     FILEOPERATION_def* prev;
-    func_0023EE58(D_002A3358.mutex);
+    takeThreadLock(D_002A3358.mutex);
     if (command != 0) {
         prev = 0;
         for (command->next = D_002A3358.opqhead; command->next != 0 && command->priority >= command->next->priority;
@@ -540,23 +540,23 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_00238A38);
+INCLUDE_ASM("realcore/file/ps2/filesys", reserveop);
 #ifdef SKIP_ASM
 // 81.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // Reserves a free operation slot and gives it a new count. Hangs when there is none.
-extern "C" FILEOPERATION_def* func_00238A38(void)
+extern "C" FILEOPERATION_def* reserveop(void)
 {
     int i;
 
-    func_0023EE58(D_002A3358.mutex);
+    takeThreadLock(D_002A3358.mutex);
     for (i = 0; i < D_002A3358.maxfileops; i++) {
         FILEOPERATION_def* fop = &D_002A3358.oplist[i];
         if (fop->op.sep.type == FOPTYPE_unused) {
             fop->op.sep.type = FOPTYPE_used;
             fop->op.sep.index = i;
-            fop->op.sep.count = D_002C59FC++;
-            if (D_002C59FC > 0xFFFFF) {
-                D_002C59FC = 0;
+            fop->op.sep.count = opcount++;
+            if (opcount > 0xFFFFF) {
+                opcount = 0;
             }
             break;
         }
@@ -574,7 +574,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", func_00238B78);
 #ifdef SKIP_ASM
 extern "C" void func_00238B78(FILEOPERATION_def* op)
 {
-    func_0023EE58(D_002A3358.mutex);
+    takeThreadLock(D_002A3358.mutex);
     MEM_fill(op, 0, sizeof(FILEOPERATION_def));
     func_0023EA60(D_002A3358.mutex);
 }
@@ -584,7 +584,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", func_00238BC8);
 #ifdef SKIP_ASM
 extern "C" void func_00238BC8(HANDLE_def* handle)
 {
-    func_0023EE58(D_002A3358.mutex);
+    takeThreadLock(D_002A3358.mutex);
     MEM_fill(handle, 0, sizeof(HANDLE_def));
     func_0023EA60(D_002A3358.mutex);
 }
@@ -618,7 +618,7 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
     D_002A3358.maxfileops = maxops;
     D_002A3358.minpriority = 0xFF;
     D_002A3358.maxopen = maxopen;
-    D_002A3358.mutex = func_0023EE10();
+    D_002A3358.mutex = createThreadLock();
     D_002A3358.oplist = static_cast<FILEOPERATION_def*>(buffer);
     MEM_fill(D_002A3358.oplist, 0, func_00238DB8(maxopen, maxnames, maxops));
     D_002A3358.handlelist = reinterpret_cast<HANDLE_def*>(&D_002A3358.oplist[D_002A3358.maxfileops]);
@@ -763,16 +763,16 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_open);
 #ifdef SKIP_ASM
 extern "C" int FILESYS_open(const char* name, int mode, int priority, void* userdata)
 {
-    FILEOPERATION_def* fop = func_00238A38();
+    FILEOPERATION_def* fop = reserveop();
 
     fop->op.sep.type = FOPTYPE_open;
     fop->userdata = userdata;
     fop->value = mode;
     fop->priority = priority;
-    fop->handle = func_002396D0();
+    fop->handle = reservehandle();
     if (fop->handle == 0) {
         fop->error = 2;
-        func_002396C8(fop);
+        iFILE_perror(fop);
     }
     func_0025C0C8(fop->handle->name, name, 0x40);
     iFILESYS_ExecCommand(fop);
@@ -809,7 +809,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_read);
 // 88.8%: same calls, offsets and constants; registers, instruction order or layout differ
 extern "C" int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata)
 {
-    FILEOPERATION_def* fop = func_00238A38();
+    FILEOPERATION_def* fop = reserveop();
     HANDLE_def* file = reinterpret_cast<HANDLE_def*>(handle);
 
     fop->op.sep.type = FOPTYPE_read;
@@ -817,7 +817,7 @@ extern "C" int FILESYS_read(int handle, int offset, void* data, int size, int pr
     fop->priority = priority;
     if (file == 0) {
         fop->error = 6;
-        func_002396C8(fop);
+        iFILE_perror(fop);
     }
     int length = file->length;
     fop->data = data;
@@ -833,14 +833,14 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_write);
 #ifdef SKIP_ASM
 extern "C" int FILESYS_write(int handle, int offset, void* data, int size, int priority, void* userdata)
 {
-    FILEOPERATION_def* fop = func_00238A38();
+    FILEOPERATION_def* fop = reserveop();
     HANDLE_def* file = reinterpret_cast<HANDLE_def*>(handle);
 
     fop->op.sep.type = FOPTYPE_write;
     fop->userdata = userdata;
     if (file == 0) {
         fop->error = 6;
-        func_002396C8(fop);
+        iFILE_perror(fop);
     }
     fop->handle = file;
     fop->priority = priority;
@@ -856,7 +856,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_size);
 #ifdef SKIP_ASM
 extern "C" int FILESYS_size(int handle, int priority, void* userdata)
 {
-    FILEOPERATION_def* fop = func_00238A38();
+    FILEOPERATION_def* fop = reserveop();
     HANDLE_def* file = reinterpret_cast<HANDLE_def*>(handle);
 
     fop->op.sep.type = FOPTYPE_size;
@@ -864,7 +864,7 @@ extern "C" int FILESYS_size(int handle, int priority, void* userdata)
     fop->priority = priority;
     if (file == 0) {
         fop->error = 6;
-        func_002396C8(fop);
+        iFILE_perror(fop);
     }
     fop->handle = file;
     iFILESYS_ExecCommand(fop);
@@ -876,7 +876,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_null);
 #ifdef SKIP_ASM
 extern "C" int FILESYS_null(int handle, int priority, void* userdata)
 {
-    FILEOPERATION_def* fop = func_00238A38();
+    FILEOPERATION_def* fop = reserveop();
 
     fop->op.sep.type = FOPTYPE_null;
     fop->userdata = userdata;
@@ -931,21 +931,21 @@ void iFILESYS_CommandCompleteCallback(int success)
 #endif
 
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_002396C8);
+INCLUDE_ASM("realcore/file/ps2/filesys", iFILE_perror);
 #ifdef SKIP_ASM
-extern "C" void func_002396C8(FILEOPERATION_def* fop)
+extern "C" void iFILE_perror(FILEOPERATION_def* fop)
 {
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_002396D0);
+INCLUDE_ASM("realcore/file/ps2/filesys", reservehandle);
 #ifdef SKIP_ASM
 // Reserves a free file handle. Hangs when there is none.
-extern "C" HANDLE_def* func_002396D0(void)
+extern "C" HANDLE_def* reservehandle(void)
 {
     int i;
 
-    func_0023EE58(D_002A3358.mutex);
+    takeThreadLock(D_002A3358.mutex);
     for (i = 0; i < D_002A3358.maxopen; i++) {
         if (D_002A3358.handlelist[i].info.fh == 0) {
             D_002A3358.handlelist[i].info.fh = 1;

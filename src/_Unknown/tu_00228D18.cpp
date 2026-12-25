@@ -6,11 +6,11 @@
 #include "string.h"
 
 extern int D_0029A928[];            // the handle counter, in steps of 0x100
-extern short D_0029A930[];          // the voices SNDVOICEI_alloc has picked so far
+extern short sndvoicereserved[];          // the voices SNDVOICEI_alloc has picked so far
 extern unsigned char D_0029AA38[];  // the envelope of a patch that has none
 extern unsigned char D_0029AA40[];  // the last patch key given out
 extern signed char D_0029AA48[256][2]; // the level of each output channel, by azimuth
-extern unsigned char D_0029A938[256];  // the fractional semitone steps of iSNDdetunetolinear
+extern unsigned char sndcents[256];  // the fractional semitone steps of iSNDdetunetolinear
 
 extern "C" {
 int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end);
@@ -24,14 +24,14 @@ int SNDI_getb(const void* src, int size);
 int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options, SNDIPATCHHEADER* patch,
                         int keynum, int velocity, int detune);
 int SNDBANKI_findfreekey(void);
-int func_0022AAD8(int level);
+int SNDI_curvelevel(int level);
 }
 
 // Retail has these inside their callers as well as out of line.
 static inline int isreserved(int voice, int count)
 {
     for (int i = 0; i < count; i++) {
-        if (D_0029A930[i] == voice) {
+        if (sndvoicereserved[i] == voice) {
             return 1;
         }
     }
@@ -56,9 +56,9 @@ static inline int detunetolinear(int detune)
         step = -0xFF;
     }
     if (step < 0) {
-        pitch = (pitch * (D_0029A938[step + 0x100] + 0x100)) >> 9;
+        pitch = (pitch * (sndcents[step + 0x100] + 0x100)) >> 9;
     } else {
-        pitch = (pitch * (D_0029A938[step] + 0x100)) >> 8;
+        pitch = (pitch * (sndcents[step] + 0x100)) >> 8;
     }
     return pitch;
 }
@@ -80,7 +80,7 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
     unsigned int oldest;
 
     for (i = 0; i < numchan; i++) {
-        D_0029A930[i] = -1;
+        sndvoicereserved[i] = -1;
     }
     D_0029A928[0] += 0x100;
     if (D_0029A928[0] < 0) {
@@ -90,7 +90,7 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
         best = -1;
         oldest = 0xFFFFFFFF;
         for (voice = first; voice < end; voice++) {
-            chan = &D_0029A808.chan[voice];
+            chan = &sndgs.chan[voice];
             if (chan->status == 0 && !isreserved(voice, found)) {
                 if (chan->timestamp < oldest) {
                     oldest = chan->timestamp;
@@ -99,7 +99,7 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
             }
         }
         if (best >= 0) {
-            D_0029A930[found++] = best;
+            sndvoicereserved[found++] = best;
         }
     }
     for (i = found; i < numchan; i++) {
@@ -109,7 +109,7 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
         oldest = 0xFFFFFFFF;
         for (voice = first; voice < end; voice++) {
             if (!isreserved(voice, found)) {
-                chan = &D_0029A808.chan[voice];
+                chan = &sndgs.chan[voice];
                 if (chan->priority <= 100) {
                     if (chan->priority < lowest) {
                         lowest = chan->priority;
@@ -123,7 +123,7 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
             }
         }
         if (best >= 0) {
-            D_0029A930[found++] = best;
+            sndvoicereserved[found++] = best;
             if (found >= numchan) {
                 break;
             }
@@ -135,37 +135,37 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
         do {
             sorted = 1;
             for (i = 0; i < found - 1; i++) {
-                if (D_0029A930[i + 1] < D_0029A930[i]) {
-                    short temp = D_0029A930[i];
-                    D_0029A930[i] = D_0029A930[i + 1];
-                    D_0029A930[i + 1] = temp;
+                if (sndvoicereserved[i + 1] < sndvoicereserved[i]) {
+                    short temp = sndvoicereserved[i];
+                    sndvoicereserved[i] = sndvoicereserved[i + 1];
+                    sndvoicereserved[i + 1] = temp;
                     sorted = 0;
                 }
             }
         } while (!sorted);
-        result = D_0029A930[0];
+        result = sndvoicereserved[0];
         *handle = D_0029A928[0] | result;
         for (i = 0; i < found; i++) {
-            chan = &D_0029A808.chan[D_0029A930[i]];
+            chan = &sndgs.chan[sndvoicereserved[i]];
             int old = chan->handle;
 
             if (chan->status == 1) {
                 if (old < 0) {
-                    old = D_0029A808.chan[chan->masterchan].handle;
+                    old = sndgs.chan[chan->masterchan].handle;
                 }
                 SNDstop(old);
             }
             chan->status = 1;
-            chan->timestamp = D_0029A808.audiotick;
+            chan->timestamp = sndgs.audiotick;
             chan->priority = priority;
         }
-        D_0029A808.chan[D_0029A930[0]].voices[0] = D_0029A930[0];
-        D_0029A808.chan[D_0029A930[0]].handle = *handle;
-        D_0029A808.chan[D_0029A930[0]].masterchan = -1;
+        sndgs.chan[sndvoicereserved[0]].voices[0] = sndvoicereserved[0];
+        sndgs.chan[sndvoicereserved[0]].handle = *handle;
+        sndgs.chan[sndvoicereserved[0]].masterchan = -1;
         for (i = 1; i < found; i++) {
-            D_0029A808.chan[D_0029A930[0]].voices[i] = D_0029A930[i];
-            D_0029A808.chan[D_0029A930[i]].masterchan = D_0029A930[0];
-            D_0029A808.chan[D_0029A930[i]].handle = -1;
+            sndgs.chan[sndvoicereserved[0]].voices[i] = sndvoicereserved[i];
+            sndgs.chan[sndvoicereserved[i]].masterchan = sndvoicereserved[0];
+            sndgs.chan[sndvoicereserved[i]].handle = -1;
         }
     }
     return result;
@@ -178,7 +178,7 @@ static inline void freevoice(CHANPUB* chan)
 {
     chan->status = 0;
     chan->patchkey = 0;
-    chan->timestamp = D_0029A808.audiotick;
+    chan->timestamp = sndgs.audiotick;
 }
 
 // 93.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
@@ -186,14 +186,14 @@ static inline void freevoice(CHANPUB* chan)
 // others have gone.
 extern "C" void SNDVOICEI_free(int voice)
 {
-    CHANPUB* chan = &D_0029A808.chan[voice];
+    CHANPUB* chan = &sndgs.chan[voice];
     int patchkey = chan->patchkey;
     int count = 0;
     int master = -1;
 
     if (patchkey != 0) {
-        for (int i = 0; i < D_0029A808.voicestotal; i++) {
-            CHANPUB* other = &D_0029A808.chan[i];
+        for (int i = 0; i < sndgs.voicestotal; i++) {
+            CHANPUB* other = &sndgs.chan[i];
 
             if (other->patchkey == patchkey && other->handle >= 0 && other->status != 0) {
                 count++;
@@ -202,14 +202,14 @@ extern "C" void SNDVOICEI_free(int voice)
                 }
             }
         }
-        chan = &D_0029A808.chan[voice];
+        chan = &sndgs.chan[voice];
         if (count == 1) {
             freevoice(chan);
-        } else if (D_0029A808.chan[master].status == 2 && voice != master && count == 2) {
+        } else if (sndgs.chan[master].status == 2 && voice != master && count == 2) {
             freevoice(chan);
-            freevoice(&D_0029A808.chan[master]);
-        } else if (D_0029A808.chan[master].status == 1 && voice == master) {
-            D_0029A808.chan[master].status = 2;
+            freevoice(&sndgs.chan[master]);
+        } else if (sndgs.chan[master].status == 1 && voice == master) {
+            sndgs.chan[master].status = 2;
         } else {
             freevoice(chan);
         }
@@ -225,10 +225,10 @@ extern "C" int SNDVOICEI_get(int handle)
 {
     int voice;
 
-    if (handle < 0 || (voice = handle & 0xFF) >= D_0029A808.voicestotal) {
+    if (handle < 0 || (voice = handle & 0xFF) >= sndgs.voicestotal) {
         return -8;
     }
-    CHANPUB* chan = &D_0029A808.chan[voice];
+    CHANPUB* chan = &sndgs.chan[voice];
 
     if (chan->status == 0 || chan->handle != handle) {
         voice = -8;
@@ -250,9 +250,9 @@ INCLUDE_ASM("_Unknown/tu_00228D18", iSNDcalcvol);
 // A voice's volume: the patch, programmed, envelope and master volumes, then the volume LFO and the volume table.
 extern "C" void iSNDcalcvol(int key)
 {
-    CHANPUB* chan = &D_0029A808.chan[key];
+    CHANPUB* chan = &sndgs.chan[key];
 
-    chan->finalvol = chan->builtinvol * (chan->programmedVol >> 16) * (chan->envvol >> 16) * D_0029A808.mastervol /
+    chan->finalvol = chan->builtinvol * (chan->programmedVol >> 16) * (chan->envvol >> 16) * sndgs.mastervol /
                      (127 * 127 * 127);
     if (chan->pvollfo != 0) {
         chan->finalvol = chan->finalvol * chan->pvollfo[chan->curvollfoentry] / 127;
@@ -269,7 +269,7 @@ INCLUDE_ASM("_Unknown/tu_00228D18", iSNDcalcpitch);
 // becomes a linear pitch once and is cached; the final pitch is that times the programmed one.
 extern "C" void iSNDcalcpitch(int key)
 {
-    CHANPUB* chan = &D_0029A808.chan[key];
+    CHANPUB* chan = &sndgs.chan[key];
 
     if (chan->detunepitch == 0) {
         int detune = chan->initialdetune;
@@ -308,11 +308,11 @@ INCLUDE_ASM("_Unknown/tu_00228D18", iSNDpatchkey);
 // Steps key over the voices of the patch that voice belongs to; 0 after the last.
 extern "C" int iSNDpatchkey(int voice, int* key)
 {
-    int patchkey = D_0029A808.chan[voice].patchkey;
+    int patchkey = sndgs.chan[voice].patchkey;
 
     if (patchkey != 0) {
-        for (++*key; *key < D_0029A808.voicestotal; ++*key) {
-            CHANPUB* chan = &D_0029A808.chan[*key];
+        for (++*key; *key < sndgs.voicestotal; ++*key) {
+            CHANPUB* chan = &sndgs.chan[*key];
 
             if (chan->patchkey == patchkey && chan->status == 1 && chan->handle >= 0) {
                 return 1;
@@ -541,7 +541,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         if (voice < 0) {
             continue;
         }
-        CHANPUB* chan = &D_0029A808.chan[voice];
+        CHANPUB* chan = &sndgs.chan[voice];
 
         chan->panmult = patch->panmult;
         chan->initialdetune = patch->detune;
@@ -632,7 +632,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
             return handle;
         }
         for (i = 0; i < patch->numchan; i++) {
-            SNDVOICEI_free(D_0029A808.chan[voice].voices[i]);
+            SNDVOICEI_free(sndgs.chan[voice].voices[i]);
         }
         handle = -9;
     }
@@ -695,7 +695,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
         if (count == 1) {
             voice = SNDVOICEI_get(handles[0]);
             if (voice >= 0) {
-                chan = &D_0029A808.chan[voice];
+                chan = &sndgs.chan[voice];
                 chan->ismaster = 0;
                 chan->patchkey = 0;
             }
@@ -703,7 +703,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
             for (i = 0; i < count; i++) {
                 voice = SNDVOICEI_get(handles[i]);
                 if (voice >= 0) {
-                    chan = &D_0029A808.chan[voice];
+                    chan = &sndgs.chan[voice];
                     chan->ismaster = 0;
                     chan->patchkey = patchkey;
                 }
@@ -730,8 +730,8 @@ extern "C" int SNDBANKI_findfreekey(void)
     if (D_0029AA40[0] == 0) {
         D_0029AA40[0]++;
     }
-    for (int i = 0; i < D_0029A808.voicestotal; i++) {
-        CHANPUB* chan = &D_0029A808.chan[i];
+    for (int i = 0; i < sndgs.voicestotal; i++) {
+        CHANPUB* chan = &sndgs.chan[i];
 
         if (chan->status != 0 && chan->patchkey == D_0029AA40[0]) {
             return SNDBANKI_findfreekey();
@@ -779,11 +779,11 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
             vals[1] = info.tagval;
         } else if (info.tagtype == 152) {
             attr->ptsdata[0] = SNDMEMI_allocz(info.tagsize);
-            func_0022D7D0(attr->ptsdata[0], info.tagptr, info.tagsize);
+            SNDI_memcpy(attr->ptsdata[0], info.tagptr, info.tagsize);
             attr->tsdatasize[0] = info.tagsize;
         } else if (info.tagtype == 153) {
             attr->ptsdata[1] = SNDMEMI_allocz(info.tagsize);
-            func_0022D7D0(attr->ptsdata[1], info.tagptr, info.tagsize);
+            SNDI_memcpy(attr->ptsdata[1], info.tagptr, info.tagsize);
             attr->tsdatasize[1] = info.tagsize;
         } else if (info.tagtype == 0x80) {
             attr->platformver = info.tagval;
@@ -827,8 +827,8 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
     attr->rendermode = flags;
     for (ch = 0; ch < format->channels; ch++) {
         attr->azimuth[ch] = vals[ch];
-        if (!(format->channels == 2 && D_0029A808.sso.set.outputchannels == 2)) {
-            attr->azimuth[ch] = vals[ch] + D_0029A808.srcchancfg3d[format->channels - 1][ch];
+        if (!(format->channels == 2 && sndgs.sso.set.outputchannels == 2)) {
+            attr->azimuth[ch] = vals[ch] + sndgs.srcchancfg3d[format->channels - 1][ch];
         }
     }
 }
@@ -846,41 +846,41 @@ extern "C" void func_0022A770(void)
     for (i = 0; i < 256; i++) {
         int azimuth = i << 8;
 
-        if (D_0029A808.sso.set.outputchannels == 1) {
+        if (sndgs.sso.set.outputchannels == 1) {
             D_0029AA48[i][0] = 127;
             continue;
         }
         signed char* out = &D_0029AA48[i][0];
         int ch;
 
-        for (ch = 0; ch < D_0029A808.sso.set.outputchannels; ch++) {
+        for (ch = 0; ch < sndgs.sso.set.outputchannels; ch++) {
             out[ch] = 0;
         }
-        count = D_0029A808.sso.set.outputchannels;
+        count = sndgs.sso.set.outputchannels;
         const unsigned short* speaker =
-            reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(&D_0029A808) + 0x34) + count * 2;
+            reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(&sndgs) + 0x34) + count * 2;
         if (azimuth <= speaker[0]) {
             // between the last speaker and the first, below the first
             int near = speaker[0] - azimuth;
             int far = azimuth + 0x10000 - speaker[count - 1];
 
-            out[0] = func_0022AAD8(far * 127 / (near + far));
-            out[count - 1] = func_0022AAD8(near * 127 / (near + far));
+            out[0] = SNDI_curvelevel(far * 127 / (near + far));
+            out[count - 1] = SNDI_curvelevel(near * 127 / (near + far));
         } else if (azimuth >= speaker[count - 1]) {
             // the same gap, above the last
             int far = azimuth - speaker[count - 1];
             int near = speaker[0] + 0x10000 - azimuth;
 
-            out[0] = func_0022AAD8(far * 127 / (near + far));
-            out[count - 1] = func_0022AAD8(near * 127 / (near + far));
+            out[0] = SNDI_curvelevel(far * 127 / (near + far));
+            out[count - 1] = SNDI_curvelevel(near * 127 / (near + far));
         } else {
             for (ch = 0; ch < count; ch++) {
                 if (azimuth >= speaker[ch] && speaker[ch + 1] >= azimuth) {
                     int below = azimuth - speaker[ch];
                     int above = speaker[ch + 1] - azimuth;
 
-                    out[ch] = func_0022AAD8(above * 127 / (below + above));
-                    out[ch + 1] = func_0022AAD8(below * 127 / (below + above));
+                    out[ch] = SNDI_curvelevel(above * 127 / (below + above));
+                    out[ch + 1] = SNDI_curvelevel(below * 127 / (below + above));
                 }
             }
         }
@@ -895,15 +895,15 @@ extern "C" void func_0022AA80(int azimuth, signed char* levels)
 {
     int index = azimuth >> 8;
 
-    for (int i = 0; i < D_0029A808.sso.set.outputchannels; i++) {
+    for (int i = 0; i < sndgs.sso.set.outputchannels; i++) {
         levels[i] = D_0029AA48[index][i];
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00228D18", func_0022AAD8);
+INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_curvelevel);
 #ifdef SKIP_ASM
-extern "C" int func_0022AAD8(int level)
+extern "C" int SNDI_curvelevel(int level)
 {
     return level + (level - level * level / 127);
 }

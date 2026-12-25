@@ -5,7 +5,7 @@
 #define TU_00168720_H
 
 class cBoarder;
-class tAIUnknownRoster;
+class tRaceRoster;
 
 // Descriptive names, both: retail's code shows that these are enums, as func_0016A9D8 and func_0016AE68 load them ahead of
 // earlier stores to ints, or ints ahead of earlier stores to them, which our compiler only does if the two types can't
@@ -50,7 +50,7 @@ public:
     tRaceLoadList();
     ~tRaceLoadList();
     void func_00169688();
-    void func_00169698(tAIUnknownRoster* roster);
+    void func_00169698(tRaceRoster* roster);
     int* func_00169948(int* count);
     void func_001699A0(int mode);
     int* func_00169B60(int* count);
@@ -65,7 +65,7 @@ public:
 };
 
 // An entry of the tables at 0x37B390-0x37CD6C (unnamed): what the race must be for its record to be picked. Size 0xC.
-struct tAIUnknown37B390 {
+struct tRaceOpeningRule {
     /* 0x0 */ unsigned char Rider; // 12 = not checked, 13 = any (counts as a match)
     /* 0x1 */ unsigned char Unknown1; // 13 = not checked, 14 = any
     /* 0x2 */ unsigned char Unknown2; // 10 = not checked, 11 = any
@@ -89,22 +89,22 @@ struct tRaceRivals {
 };
 
 // The object at 0x32ECF0 that picks the records of a race's opening (unnamed). Size 0xD0.
-class cAIUnknown32ECF0 {
+class cRaceOpening {
 public:
-    cAIUnknown32ECF0();
-    ~cAIUnknown32ECF0();
+    cRaceOpening();
+    ~cRaceOpening();
     void func_001686A8();
-    void func_00168720(int rider, int course, int mode, int arg);
-    int func_001687F0(int rider, int course, int mode, int arg, const tAIUnknown37B390* rule);
+    void setColour(int rider, int course, int mode, int arg);
+    int func_001687F0(int rider, int course, int mode, int arg, const tRaceOpeningRule* rule);
     int func_001688F0(int rider, int course, int mode, int arg, const int* others, int count,
-                      const tAIUnknown37B390* rule);
-    void func_001689E0(const tAIUnknown37B390* rule);
-    void func_00168A18(int slot, int count, const tAIUnknown37B390* rules, int rider, int course, int mode, int arg);
+                      const tRaceOpeningRule* rule);
+    void func_001689E0(const tRaceOpeningRule* rule);
+    void func_00168A18(int slot, int count, const tRaceOpeningRule* rules, int rider, int course, int mode, int arg);
     tRaceRivals* func_00168B80();
-    void func_00168B88(tAIUnknownRoster* roster);
-    void func_001691F0(int slot, int count, const tAIUnknown37B390* rules, int rider, int course, int mode, int arg,
+    void func_00168B88(tRaceRoster* roster);
+    void func_001691F0(int slot, int count, const tRaceOpeningRule* rules, int rider, int course, int mode, int arg,
                        const int* others, int otherCount);
-    void func_00169378(tAIUnknownRoster* roster, int variant);
+    void func_00169378(tRaceRoster* roster, int variant);
 
     /* 0x00 */ tRaceRivals Others;
     /* 0x14 */ tRaceRecord Records[15];
@@ -113,6 +113,6 @@ public:
     /* 0xC8 */ int Rider;
     /* 0xCC */ char UnknownCC[4];
 };
-extern cAIUnknown32ECF0 D_0032ECF0;
+extern cRaceOpening D_0032ECF0;
 
 #endif /* TU_00168720_H */

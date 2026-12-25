@@ -33,7 +33,7 @@ struct SNDPACKETCHAN {
     /* 0x38 */ SNDPACKETENTRY pe[1];
 };
 
-extern SNDPACKETCHAN* D_002A1B10[8];
+extern SNDPACKETCHAN* sndpps[8];
 
 extern "C" {
 int func_00233F78(void);                     // the platform's part of a packet player's memory
@@ -75,10 +75,10 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
     int i;
     int numchan;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
-    SNDPACKETCHAN* pc = D_002A1B10[channel];
+    SNDPACKETCHAN* pc = sndpps[channel];
 
     numchan = format->channels;
     SNDSYS_entercritical();
@@ -106,7 +106,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         }
         pc->shandle = handle;
         pc->masterpacketchan = SNDPKTPLAYI_gethighchannel(voice, format->channels);
-        CHANPUB* chan = &D_0029A808.chan[voice];
+        CHANPUB* chan = &sndgs.chan[voice];
         chan->azimuth = options->Unknown03 != 0 ? options->azimuth
                                                 : static_cast<unsigned short>((options->Unknown04 - 0x40) << 8);
         chan->bhandle = -1;
@@ -146,7 +146,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
             break;
         }
         for (i = 0; i < numchan; i++) {
-            SNDVOICEI_free(D_0029A808.chan[voice].voices[i]);
+            SNDVOICEI_free(sndgs.chan[voice].voices[i]);
         }
         pc->shandle = error;
     }
@@ -163,10 +163,10 @@ extern "C" int SNDPKTPLAY_submit(int chan, SNDPACKET* packet)
 {
     int handle;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
-    SNDPACKETCHAN* pc = D_002A1B10[chan];
+    SNDPACKETCHAN* pc = sndpps[chan];
 
     SNDSYS_entercritical();
     if (pc->outstandingpackets[0] >= pc->maxpackets - 1) {
@@ -200,7 +200,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_get);
 // releases the packet it has finished with.
 extern "C" void* SNDPKTPLAYI_get(int chan, int platchan, int* numframes)
 {
-    SNDPACKETCHAN* pc = D_002A1B10[chan];
+    SNDPACKETCHAN* pc = sndpps[chan];
 
     if (pc->outstandingpackets[platchan] == 0) {
         if (platchan == pc->masterpacketchan && pc->pending == 0 && pc->playpacket[platchan] != pc->releasepacket) {
@@ -261,11 +261,11 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
 {
     int handle;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     for (handle = 0; handle < 8; handle++) {
-        if (D_002A1B10[handle] == 0) {
+        if (sndpps[handle] == 0) {
             if (func_00233F80(handle, mem) < 0) {
                 return -6;
             }
@@ -278,7 +278,7 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
             pc->shandle = -1;
             pc->preleasefunc = preleasefunc;
             pc->pframesfunc = pframesfunc;
-            D_002A1B10[handle] = pc;
+            sndpps[handle] = pc;
             return handle;
         }
     }
@@ -290,11 +290,11 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_destroy);
 #ifdef SKIP_ASM
 extern "C" int SNDPKTPLAY_destroy(int chan)
 {
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     func_00234160(chan);
-    D_002A1B10[chan] = 0;
+    sndpps[chan] = 0;
     return 0;
 }
 #endif
@@ -303,10 +303,10 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_stop);
 #ifdef SKIP_ASM
 extern "C" int SNDPKTPLAY_stop(int chan)
 {
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
-    SNDPACKETCHAN* pc = D_002A1B10[chan];
+    SNDPACKETCHAN* pc = sndpps[chan];
 
     SNDSYS_entercritical();
     SNDstop(pc->shandle);
@@ -335,10 +335,10 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_submitspace);
 // How many more packets can be submitted.
 extern "C" int SNDPKTPLAY_submitspace(int chan)
 {
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
-    SNDPACKETCHAN* pc = D_002A1B10[chan];
+    SNDPACKETCHAN* pc = sndpps[chan];
     return pc->maxpackets - pc->outstandingpackets[0] - 1;
 }
 #endif
@@ -347,11 +347,11 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_framesoutstanding);
 #ifdef SKIP_ASM
 extern "C" int SNDPKTPLAY_framesoutstanding(int chan)
 {
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     SNDSYS_entercritical();
-    int frames = D_002A1B10[chan]->totalframes + D_002A1B10[chan]->outstandingframes;
+    int frames = sndpps[chan]->totalframes + sndpps[chan]->outstandingframes;
     SNDSYS_leavecritical();
     return frames;
 }
@@ -361,10 +361,10 @@ INCLUDE_ASM("snd/cmn/spktplay", func_0022E820);
 #ifdef SKIP_ASM
 extern "C" int func_0022E820(int chan)
 {
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
-    return D_002A1B10[chan]->outstandingframes;
+    return sndpps[chan]->outstandingframes;
 }
 #endif
 
@@ -372,7 +372,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_hardwareframesoutstanding);
 #ifdef SKIP_ASM
 extern "C" int SNDPKTPLAY_hardwareframesoutstanding(int chan)
 {
-    return D_002A1B10[chan]->totalframes + D_002A1B10[chan]->outstandingframes;
+    return sndpps[chan]->totalframes + sndpps[chan]->outstandingframes;
 }
 #endif
 
@@ -382,7 +382,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_freeframes);
 // The platform played frames: counted, and passed to pframesfunc, for the master channel only.
 extern "C" void SNDPKTPLAYI_freeframes(int chan, int platchan, int frames)
 {
-    SNDPACKETCHAN* pc = D_002A1B10[chan];
+    SNDPACKETCHAN* pc = sndpps[chan];
 
     if (platchan == pc->masterpacketchan) {
         pc->outstandingframes -= frames;
@@ -401,8 +401,8 @@ extern "C" int SNDPKTPLAYI_gethighchannel(int key, int numchan)
     int index = -1;
 
     for (int i = 0; i < numchan; i++) {
-        if (D_0029A808.chan[key].voices[i] > high) {
-            high = D_0029A808.chan[key].voices[i];
+        if (sndgs.chan[key].voices[i] > high) {
+            high = sndgs.chan[key].voices[i];
             index = i;
         }
     }

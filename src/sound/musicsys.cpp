@@ -145,25 +145,25 @@ void cMusicStream::func_002062A8(int value)
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002062B0__12cMusicStreami);
+INCLUDE_ASM("sound/musicsys", SetControl__12cMusicStreami);
 #ifdef SKIP_ASM
-void cMusicStream::func_002062B0(int value)
+void cMusicStream::SetControl(int value)
 {
     func_002280E8(mHandle, value);
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002062B8__12cMusicStreami);
+INCLUDE_ASM("sound/musicsys", SetLatency__12cMusicStreami);
 #ifdef SKIP_ASM
-void cMusicStream::func_002062B8(int value)
+void cMusicStream::SetLatency(int value)
 {
     func_00227F30(mHandle, value);
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002062C0__12cMusicStream);
+INCLUDE_ASM("sound/musicsys", updateVolume__12cMusicStream);
 #ifdef SKIP_ASM
-void cMusicStream::func_002062C0()
+void cMusicStream::updateVolume()
 {
     if (mFadingOut == 0) {
         float volume;
@@ -427,9 +427,9 @@ void cMusicSys::MUSIC_Start(const char* name, int bank)
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00206FB8__9cMusicSys);
+INCLUDE_ASM("sound/musicsys", MUSIC_Pause__9cMusicSys);
 #ifdef SKIP_ASM
-void cMusicSys::func_00206FB8()
+void cMusicSys::MUSIC_Pause()
 {
     if (mSongInstance) {
         mSongInstance->func_00206248();
@@ -437,9 +437,9 @@ void cMusicSys::func_00206FB8()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00206FE0__9cMusicSys);
+INCLUDE_ASM("sound/musicsys", MUSIC_Resume__9cMusicSys);
 #ifdef SKIP_ASM
-void cMusicSys::func_00206FE0()
+void cMusicSys::MUSIC_Resume()
 {
     if (mSongInstance) {
         mSongInstance->func_00206270();
@@ -454,7 +454,7 @@ void cMusicSys::MUSIC_Stop()
     MONITOR_DestroyAll(static_cast<tMonitorCallback>(&cMusicSys::MUSIC_BeatMonitorCallback));
     MONITOR_DestroyAll(static_cast<tMonitorCallback>(&cMusicSys::MUSIC_BeatCallback));
     MONITOR_DestroyAll(static_cast<tMonitorCallback>(&cMusicSys::MUSIC_LoopBankFreeCallback));
-    func_00206FE0();
+    MUSIC_Resume();
     delete mSongInstance;
     mSongInstance = 0;
 }
@@ -480,29 +480,29 @@ void cMusicSys::func_002070B0(int value)
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002070D8__9cMusicSysi);
+INCLUDE_ASM("sound/musicsys", SetControl__9cMusicSysi);
 #ifdef SKIP_ASM
-void cMusicSys::func_002070D8(int value)
+void cMusicSys::SetControl(int value)
 {
     if (mSongInstance) {
-        mSongInstance->func_002062B0(value);
+        mSongInstance->SetControl(value);
     }
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00207100__9cMusicSysi);
+INCLUDE_ASM("sound/musicsys", SetLatency__9cMusicSysi);
 #ifdef SKIP_ASM
-void cMusicSys::func_00207100(int value)
+void cMusicSys::SetLatency(int value)
 {
     if (mSongInstance) {
-        mSongInstance->func_002062B8(value);
+        mSongInstance->SetLatency(value);
     }
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00207128__9cMusicSysSc);
+INCLUDE_ASM("sound/musicsys", MUSIC_SetVolume__9cMusicSysSc);
 #ifdef SKIP_ASM
-void cMusicSys::func_00207128(signed char volume)
+void cMusicSys::MUSIC_SetVolume(signed char volume)
 {
     if (mSongInstance) {
         mSongInstance->mVolume = volume;
@@ -510,9 +510,9 @@ void cMusicSys::func_00207128(signed char volume)
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00207150__9cMusicSysf);
+INCLUDE_ASM("sound/musicsys", MUSIC_FadeOut__9cMusicSysf);
 #ifdef SKIP_ASM
-void cMusicSys::func_00207150(float seconds)
+void cMusicSys::MUSIC_FadeOut(float seconds)
 {
     if (mSongInstance) {
         mSongInstance->FadeOut(seconds);
@@ -520,9 +520,9 @@ void cMusicSys::func_00207150(float seconds)
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_00207178__9cMusicSys);
+INCLUDE_ASM("sound/musicsys", getNumActiveSongs__9cMusicSys);
 #ifdef SKIP_ASM
-int cMusicSys::func_00207178()
+int cMusicSys::getNumActiveSongs()
 {
     int count = 0;
     unsigned int mask = PlayedSongMask;
@@ -534,9 +534,9 @@ int cMusicSys::func_00207178()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002071B8__9cMusicSysi);
+INCLUDE_ASM("sound/musicsys", MUSIC_SelectSong__9cMusicSysi);
 #ifdef SKIP_ASM
-void cMusicSys::func_002071B8(int count)
+void cMusicSys::MUSIC_SelectSong(int count)
 {
     CurrentSong = -1;
     func_00207268();
@@ -574,12 +574,12 @@ void cMusicSys::func_00207268()
 }
 #endif
 
-INCLUDE_ASM("sound/musicsys", func_002072B0__9cMusicSys);
+INCLUDE_ASM("sound/musicsys", updateVolume__9cMusicSys);
 #ifdef SKIP_ASM
-void cMusicSys::func_002072B0()
+void cMusicSys::updateVolume()
 {
     if (mSongInstance) {
-        mSongInstance->func_002062C0();
+        mSongInstance->updateVolume();
     }
 }
 #endif
@@ -754,9 +754,9 @@ INCLUDE_ASM("sound/musicsys", func_00207770__FPv);
 void func_00207770(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -768,9 +768,9 @@ INCLUDE_ASM("sound/musicsys", func_002077D8__FPv);
 void func_002077D8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

@@ -326,13 +326,13 @@ inline t4Vector transform(const t4Matrix& m, const t4Vector& v)
                         v.Vector.Z * m.Rows[3].Vector.Z + v.Vector.W * m.Rows[3].Vector.W);
 }
 
-void func_00218128(float angle, float* sine, float* cosine);
+void fSinCos(float angle, float* sine, float* cosine);
 
 inline void t4Matrix::setRotation(const t4Vector& axis, float angle)
 {
     float s;
     float c;
-    func_00218128(angle, &s, &c);
+    fSinCos(angle, &s, &c);
     float t = 1.0f - c;
     float tx = t * axis.Vector.X;
     float ty = t * axis.Vector.Y;

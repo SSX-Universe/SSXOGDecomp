@@ -13,10 +13,10 @@ struct FILEDEV_READREQ {
 extern volatile FILEDEV_READREQ D_002D0400;
 extern const char* D_002C59BC;  // "cd:"
 extern const char* D_002C59C8;  // "host0:"
-extern const char D_002A3388[]; // the current directory
-extern int D_002C59CC;          // the host file last read, or -1
-extern int D_002C5A54;          // the device a path with no prefix is on: 1 the disc, 2 the host
-extern int D_002C5A58;          // the devices that can be used
+extern const char currentdirectory[]; // the current directory
+extern int hostreadfd;          // the host file last read, or -1
+extern int currentfilesystem;          // the device a path with no prefix is on: 1 the disc, 2 the host
+extern int availablefilesystems;          // the devices that can be used
 
 extern "C" {
 int func_0025BF10(const char* a, const char* b, int count); // strncmp
@@ -65,7 +65,7 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
     int device;
 
     *out = 0;
-    device = D_002C5A54;
+    device = currentfilesystem;
     if (func_0025B910(path, ':') != 0) {
         if (func_0025BF10(path, D_002C59BC, 3) == 0) {
             device = 1;
@@ -74,7 +74,7 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
             device = 2;
             path += 6;
         } else {
-            if (D_002C5A54 == 1) {
+            if (currentfilesystem == 1) {
                 return;
             }
             if (path[2] != ':') {
@@ -86,7 +86,7 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
         libc__strcat(out, D_002C59C8);
     }
     if (*path != '\\' && *path != '/' && *path != '~') {
-        libc__strcat(out, D_002A3388);
+        libc__strcat(out, currentdirectory);
     }
     libc__strcat(out, path);
     for (; *out != 0; out++) {
@@ -106,14 +106,14 @@ INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_init);
 // Starts the read task and picks the device: the host always, the disc too (and first) when names is nonzero.
 extern "C" void FILEDEV_init(int handles, int names)
 {
-    D_002C5A58 = 0;
+    availablefilesystems = 0;
     SYNCTASK_add(func_00237A40, 0, 0);
-    D_002C5A58 |= 2;
+    availablefilesystems |= 2;
     if (names != 0) {
-        D_002C5A58 |= 1;
-        D_002C5A54 = 1;
+        availablefilesystems |= 1;
+        currentfilesystem = 1;
     } else {
-        D_002C5A54 = 2;
+        currentfilesystem = 2;
     }
 }
 #endif
@@ -172,8 +172,8 @@ extern "C" int FILEDEV_close(int handle)
 
     if (device == 2) {
         func_00267BC8(fd);
-        if (D_002C59CC == fd) {
-            D_002C59CC = -1;
+        if (hostreadfd == fd) {
+            hostreadfd = -1;
         }
     }
     return 0;

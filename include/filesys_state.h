@@ -92,31 +92,31 @@ struct FILE_FILEDEVICE {
     /* 0x28 */ FILEBIG_def* bigfilelist;         // the added big files
 };
 extern FILE_FILEDEVICE D_002A3358;
-extern char D_002A3388[];      // the current directory
+extern char currentdirectory[];      // the current directory
 extern const char* D_002C59BC; // the disc prefix, "cd:"
 extern const char* D_002C59C8; // the host prefix
-extern int D_002C59FC;         // the next operation's count, 1 to 0xFFFFF
+extern int opcount;         // the next operation's count, 1 to 0xFFFFF
 extern int D_002C5AC0;         // the default memory flags
-extern int D_002C5A54;         // the file system in use: 1 the disc, 2 the host
-extern int D_002C5A58;         // the ones that can be used: bit 0 the disc, bit 1 the host
+extern int currentfilesystem;         // the file system in use: 1 the disc, 2 the host
+extern int availablefilesystems;         // the ones that can be used: bit 0 the disc, bit 1 the host
 extern "C" {
 void iFILESYS_ExecCommand(FILEOPERATION_def* command);
 void func_00237C50(int op, int result, void* userdata); // the addbig header has been read
 void func_00237EB8(int op, int result, void* userdata); // the big file has been opened
 void func_002397B8(int op, int result, void* userdata); // the big file has been closed
-FILEOPERATION_def* func_00238A38(void);          // reserves an operation
+FILEOPERATION_def* reserveop(void);          // reserves an operation
 void func_00238B78(FILEOPERATION_def* op);       // frees it
-HANDLE_def* func_002396D0(void);                 // reserves a handle
+HANDLE_def* reservehandle(void);                 // reserves a handle
 void func_00238BC8(HANDLE_def* handle);          // frees it
-void func_002396C8(FILEOPERATION_def* fop);      // reports an error (empty here)
-void func_0023EE58(int mutex);
+void iFILE_perror(FILEOPERATION_def* fop);      // reports an error (empty here)
+void takeThreadLock(int mutex);
 void func_0023EA60(int mutex);
 }
-#define reserveop func_00238A38
+#define reserveop reserveop
 #define freeop func_00238B78
-#define reservehandle func_002396D0
+#define reservehandle reservehandle
 #define freehandle func_00238BC8
-#define iFILE_perror func_002396C8
+#define iFILE_perror iFILE_perror
 
 #define OPVALID(op) (((op) & 0xFFFFF) == (D_002A3358.oplist[((OP_def*)&(op))->sep.index].op.id & 0xFFFFF))
 

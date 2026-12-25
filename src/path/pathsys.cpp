@@ -8,7 +8,7 @@
 
 extern "C" {
 // Loads a file into a new block (SSX Tricky's FILE_loadpack?).
-void* func_00237128(const char* name, int memFlags);
+void* FILE_loadpack(const char* name, int memFlags);
 }
 
 INCLUDE_ASM("path/pathsys", loadPaths__8cPathSysPCc);
@@ -20,7 +20,7 @@ INCLUDE_ASM("path/pathsys", loadPaths__8cPathSysPCc);
 // event paths and the riders' paths.
 void cPathSys::loadPaths(const char* fileName)
 {
-    char* data = static_cast<char*>(func_00237128(fileName, 0));
+    char* data = static_cast<char*>(FILE_loadpack(fileName, 0));
     Data = data;
     ASSERT(data);
     int value;
@@ -65,17 +65,17 @@ void cPathSys::purgePaths()
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019C4D0__8cPathSys);
+INCLUDE_ASM("path/pathsys", getMainPath__8cPathSys);
 #ifdef SKIP_ASM
-cEventPath* cPathSys::func_0019C4D0()
+cEventPath* cPathSys::getMainPath()
 {
     return Unknown10;
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019C4D8__8cPathSysi);
+INCLUDE_ASM("path/pathsys", getStartPath__8cPathSysi);
 #ifdef SKIP_ASM
-cAIPath* cPathSys::func_0019C4D8(int index)
+cAIPath* cPathSys::getStartPath(int index)
 {
     ASSERT(index < 8);
     return StartPaths[index];
@@ -158,9 +158,9 @@ int cPathSys::func_0019C680(const t4vect& position, cEventPath** paths, int maxP
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019C810__8cPathSysP6t4vectf);
+INCLUDE_ASM("path/pathsys", findTrackPathAt__8cPathSysP6t4vectf);
 #ifdef SKIP_ASM
-cEventPath* cPathSys::func_0019C810(t4vect* position, float distance)
+cEventPath* cPathSys::findTrackPathAt(t4vect* position, float distance)
 {
     ASSERT(distance >= 0.0f);
     float left = Unknown10->Unknown38;
@@ -186,7 +186,7 @@ cEventPath* cPathSys::func_0019C918(int type, int arg)
 {
     cEventPath* path = TrackPaths;
     for (int i = 0; i < NumTrackPaths; i++) {
-        if (path->func_0019BAE8(type, arg)) {
+        if (path->findEvent(type, arg)) {
             return path;
         }
     }
@@ -207,9 +207,9 @@ int cPathSys::func_0019C9A8(cEventPath* path)
 }
 #endif
 
-INCLUDE_ASM("path/pathsys", func_0019C9E8__8cPathSysP7cAIPath);
+INCLUDE_ASM("path/pathsys", getTrackPathIndex__8cPathSysP7cAIPath);
 #ifdef SKIP_ASM
-int cPathSys::func_0019C9E8(cAIPath* path)
+int cPathSys::getTrackPathIndex(cAIPath* path)
 {
     for (int i = 0; i < NumAIPaths; i++) {
         if (path == &AIPaths[i]) {
@@ -226,9 +226,9 @@ INCLUDE_ASM("path/pathsys", func_0019CA28__FPv);
 void func_0019CA28(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

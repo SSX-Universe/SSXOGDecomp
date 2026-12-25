@@ -1,0 +1,794 @@
+#include "common.h"
+#ifdef SKIP_ASM
+#include "ai/ai.h"
+#include "ai/boarderhandler.h"
+#include "ui/overlaycolours.h"
+#include "bx/bxutil.h"
+#include "bxassert.h"
+#include "bx/appman.h"
+#include "main/game.h"
+#include "ai/riderplayer.h"
+
+// The rider count of the AI manager (at 0x8C).
+struct tAIRiderCount {
+    char Unknown00[0x8C];
+    int Unknown8C;
+};
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's func_00102800__12cSpinControl (_Unknown/tu_00102800): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cSpinControl::func_00102800()
+{
+    cBoarderAnim* animation = &Unknown46C0;
+    animation->Unknown018 = Unknown464->Unknown0E[12] * 0.6741781f * (1.0f / 255.0f) + 0.5449139f;
+    switch (animation->func_001512F0(0)) {
+    case 0x227:
+        Unknown46C0.func_001514E0(0x237, 0, 5);
+        break;
+    case 0x226:
+        Unknown46C0.func_001514E0(0x236, 0, 5);
+        break;
+    case 0x228:
+        Unknown46C0.func_001514E0(0x238, 0, 5);
+        break;
+    case 0x229:
+        Unknown46C0.func_001514E0(0x239, 0, 5);
+        break;
+    case 0x22A:
+        Unknown46C0.func_001514E0(0x23A, 0, 5);
+        break;
+    case 0x22B:
+        Unknown46C0.func_001514E0(0x23B, 0, 5);
+        break;
+    case 0x22D:
+        Unknown46C0.func_001514E0(0x23D, 0, 5);
+        break;
+    case 0x270:
+        Unknown46C0.func_001514E0(0x23D, 0, 5);
+        break;
+    case 0x272:
+        Unknown46C0.func_001514E0(0x237, 0, 5);
+        break;
+    case 0x273:
+        Unknown46C0.func_001514E0(0x236, 0, 5);
+        break;
+    case 0x274:
+        Unknown46C0.func_001514E0(0x23D, 0, 5);
+        break;
+    case 0x276:
+        Unknown46C0.func_001514E0(0x237, 0, 5);
+        break;
+    case 0x277:
+        Unknown46C0.func_001514E0(0x236, 0, 5);
+        break;
+    case 0x22F:
+        Unknown46C0.func_001514E0(0x237, 0, 5);
+        break;
+    case 0x22E:
+        Unknown46C0.func_001514E0(0x236, 0, 5);
+        break;
+    case 0x230:
+        Unknown46C0.func_001514E0(0x238, 0, 5);
+        break;
+    case 0x231:
+        Unknown46C0.func_001514E0(0x239, 0, 5);
+        break;
+    case 0x232:
+        Unknown46C0.func_001514E0(0x23A, 0, 5);
+        break;
+    case 0x233:
+        Unknown46C0.func_001514E0(0x23B, 0, 5);
+        break;
+    case 0x22C:
+    case 0x234:
+    case 0x271:
+    case 0x275:
+        Unknown46C0.func_001514E0(0x23C, 0, 5);
+        break;
+    case 0x235:
+        Unknown46C0.func_001514E0(0x23D, 0, 5);
+        break;
+    }
+    Unknown46C0.Unknown018 = 1.0f;
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's loseFocus__12cSpinControli (_Unknown/tu_001029D0): no function of this game is paired with it
+#ifdef SKIP_ASM
+// Takes the spin and the flip into the rider's own rotation, about the bone's height.
+void cSpinControl::loseFocus(int next)
+{
+    if (Unknown1D0 != 0.0f || Unknown1D4 != 0.0f) {
+        float sine;
+        float cosine;
+        func_00250C10(Unknown1D0 * -0.5f, &sine, &cosine);
+        tquat rotation(cosine, 0.0f, 0.0f, sine);
+        func_00250C10(Unknown1D4 * -0.5f, &sine, &cosine);
+        rotation *= tquat(cosine, sine, 0.0f, 0.0f);
+        Unknown170 *= rotation;
+        func_00129008();
+        t4Vector pivot(0.0f, 0.0f, Unknown79C.Unknown24[Unknown79C.Unknown3D3C[0]].getUnknown108().Vector.Z, 0.0f);
+        Unknown140 += Unknown170.xform(rotation.invxform(pivot) - pivot);
+        Unknown1D0 = 0.0f;
+        Unknown1D4 = 0.0f;
+    }
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's writeToReplayFrame__12cSpinControlP14cBxReplayFrame (_Unknown/tu_001029D0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cSpinControl::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    cSpinControlState& state = *this;
+    state.StateMarker = 0xDEADBF19;
+    state.StateSize = sizeof(cSpinControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cSpinControlState));
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's readFromReplayFrame__12cSpinControlP14cBxReplayFrame (_Unknown/tu_001029D0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cSpinControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    cSpinControlState& state = *this;
+    frame->read(reinterpret_cast<char*>(&state), sizeof(cSpinControlState));
+}
+#endif
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's func_00102E80__FRC5tquatT0 (_Unknown/tu_001029D0): no function of this game is paired with it
+#ifdef SKIP_ASM
+tquat func_00102E80(const tquat& a, const tquat& b)
+{
+    tquat q(a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z,
+            a.W * b.X + a.X * b.W + a.Y * b.Z - a.Z * b.Y,
+            a.W * b.Y + a.Y * b.W + a.Z * b.X - a.X * b.Z,
+            a.W * b.Z + a.Z * b.W + a.X * b.Y - a.Y * b.X);
+    return q;
+}
+#endif
+
+// A copy of the inline operator (math/vector.h).
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's func_00102F80__FRC8t3Vectorf (_Unknown/tu_001029D0): no function of this game is paired with it
+#ifdef SKIP_ASM
+t3Vector func_00102F80(const t3Vector& v, float scale)
+{
+    return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
+}
+#endif
+#endif
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__14cCruiseControli);
+#ifdef SKIP_ASM
+void cCruiseControl::gainFocus(int previous)
+{
+    cCruiseControlState::Unknown08 = 0.0f;
+    Unknown0C = 0;
+    Unknown1DC = 0;
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", update__14cCruiseControlRC11tControlCmd);
+#ifdef SKIP_ASM
+// 99.7%: two registers are swapped where the three values are cleared.
+void cCruiseControl::update(const tControlCmd& cmd)
+{
+    int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    if (Unknown418 >= 0 && anim != 0x50) {
+        setControlState(6);
+        return;
+    }
+    setupBoostWarp(cmd.CruiseCmd.getUnknown4(), cmd.CruiseCmd.getUnknown5Flag());
+    setupLean(cmd.CruiseCmd.getUnknown5());
+    setupCrouchBrake(cmd.CruiseCmd.getUnknown11(), cmd.CruiseCmd.getUnknown17());
+    func_00111AF8(cmd.CruiseCmd.getUnknown6(), cmd.CruiseCmd.getUnknown7());
+    func_00138C18();
+    func_00111C18();
+    if (Unknown0C) {
+        Unknown0C = cmd.CruiseCmd.Unknown1 || cmd.CruiseCmd.Unknown2;
+    } else if (cmd.CruiseCmd.Unknown1) {
+        Unknown0C = 1;
+    }
+    cPrewindControl& prewind = *Unknown5AE0;
+    int unknown = prewind.getUnknown0C();
+    if (unknown && !Unknown0C) {
+        prewind.setUnknown0C(0);
+    }
+    if (anim == 0x50) {
+        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+            Unknown214.clear();
+            Unknown208.clear();
+            Unknown1FC.clear();
+        }
+    } else if (!unknown && (cmd.CruiseCmd.Unknown3 || Unknown0C)) {
+        moveBrake(0.0f);
+        if (Unknown1FC.X == 0.0f) {
+            Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
+            setControlState(0xE);
+            beginHighlight();
+        }
+    } else if (Unknown160 < 833.3333f && Unknown208.X > 0.0f && EA::Math::fAbs(Unknown214.X) < 0.2f &&
+               Unknown1FC.X == 0.0f) {
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x50, 0, 5);
+    }
+    if (cmd.CruiseCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.CruiseCmd.Reset;
+        resetToPath(101.46069f);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__14cCruiseControli);
+#ifdef SKIP_ASM
+void cCruiseControl::loseFocus(int next)
+{
+    setupBoostWarp(false, false);
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", func_00138C18__14cCruiseControl);
+#ifdef SKIP_ASM
+// Once a second, looks for a rider close behind to turn the head to.
+void cCruiseControl::func_00138C18()
+{
+    if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != kRiderUnknown170_0) {
+        cCruiseControlState::Unknown08 = 0.0f;
+        return;
+    }
+    cCruiseControlState::Unknown08 += 1.0f / 60.0f;
+    if (cCruiseControlState::Unknown08 < 1.0f) {
+        return;
+    }
+    for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(D_002852F8.getGame()->Unknown14)->Unknown8C; i++) {
+        if (i != Unknown460) {
+            float angle = minradian(Slots[i].Unknown04 - Unknown1B0);
+            if (Slots[i].Unknown00 < 1477.6294f && EA::Math::fAbs(angle) > 2.0943952f) {
+                *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_5;
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x238;
+                if ((angle < 0.0f) == Unknown1B4) {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x43, 0, 5);
+                } else {
+                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x42, 0, 5);
+                }
+                reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
+                return;
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", writeToReplayFrame__14cCruiseControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cCruiseControl::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    cCruiseControlState& state = *this;
+    state.StateMarker = 0xDEADBF07;
+    state.StateSize = sizeof(cCruiseControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cCruiseControlState));
+}
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's readFromReplayFrame__14cCruiseControlP14cBxReplayFrame (_Unknown/tu_00102FB0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cCruiseControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    cCruiseControlState& state = *this;
+    frame->read(reinterpret_cast<char*>(&state), sizeof(cCruiseControlState));
+}
+#endif
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__14cCruiseControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cCruiseControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cCruiseControlState*>(this)), sizeof(cCruiseControlState));
+    ASSERT(cCruiseControlState::StateSize == sizeof(cCruiseControlState));
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__19cChangeFakieControli);
+#ifdef SKIP_ASM
+void cChangeFakieControl::gainFocus(int previous)
+{
+    Unknown1B4 ^= 1;
+    rotateOrientation(Unknown1A0, 3.1415927f);
+    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(Unknown1B4 ? 3.1415927f : 0.0f);
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    if (Unknown420 == 2) {
+        if (Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x35, 0, 5);
+        } else {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        }
+    } else {
+        player->Unknown0C = Unknown1B4 != 0;
+        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x35, 0, 5);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", update__19cChangeFakieControlRC11tControlCmd);
+#ifdef SKIP_ASM
+void cChangeFakieControl::update(const tControlCmd& cmd)
+{
+    int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    if (anim == 0x37) {
+        setControlState(5);
+    } else if (anim == 0x34 || anim == 0x50) {
+        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
+            Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
+            setControlState(0xE);
+        } else {
+            setControlState(3);
+        }
+    }
+    setupLean(cmd.CruiseCmd.getUnknown5());
+    moveCrouch(cmd.CruiseCmd.getUnknown11());
+    if (cmd.CruiseCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.CruiseCmd.Reset;
+        resetToPath(101.46069f);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__19cChangeFakieControli);
+#ifdef SKIP_ASM
+void cChangeFakieControl::loseFocus(int next)
+{
+    Unknown214.clear();
+    Unknown1FC.clear();
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__12cBumpControli);
+#ifdef SKIP_ASM
+void cBumpControl::gainFocus(int previous)
+{
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", update__12cBumpControlRC11tControlCmd);
+#ifdef SKIP_ASM
+// 98.7%: the two registers of the clip table index are the other way round.
+void cBumpControl::update(const tControlCmd& cmd)
+{
+    setupLean(cmd.CruiseCmd.getUnknown5());
+    setupCrouchBrake(0.0f, cmd.CruiseCmd.getUnknown17());
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    if ((D_002AC2C0 + player->Unknown08)->isTurn()) {
+        float angle = cBumpControlState::Unknown08 * player->func_00150E78();
+        rotateOrientation(Unknown1A0, Unknown0C - angle);
+        Unknown0C = angle;
+    } else if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
+        Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
+        setControlState(0xE);
+    } else {
+        setControlState(3);
+    }
+    if (cmd.CruiseCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.CruiseCmd.Reset;
+        resetToPath(101.46069f);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__12cBumpControli);
+#ifdef SKIP_ASM
+void cBumpControl::loseFocus(int next)
+{
+    Unknown214.clear();
+    Unknown208.clear();
+    Unknown1FC.clear();
+    cBumpControlState::Unknown08 = 0.0f;
+    Unknown0C = 0.0f;
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", writeToReplayFrame__12cBumpControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cBumpControl::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    cBumpControlState& state = *this;
+    state.StateMarker = 0xDEADBF06;
+    state.StateSize = sizeof(cBumpControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cBumpControlState));
+}
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's readFromReplayFrame__12cBumpControlP14cBxReplayFrame (_Unknown/tu_00102FB0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cBumpControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    cBumpControlState& state = *this;
+    frame->read(reinterpret_cast<char*>(&state), sizeof(cBumpControlState));
+}
+#endif
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__12cBumpControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cBumpControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cBumpControlState*>(this)), sizeof(cBumpControlState));
+    ASSERT(cBumpControlState::StateSize == sizeof(cBumpControlState));
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", update__19cFakieCruiseControlRC11tControlCmd);
+#ifdef SKIP_ASM
+void cFakieCruiseControl::update(const tControlCmd& cmd)
+{
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    int anim = player->Unknown08;
+    if (anim == 0x38 || anim == 0x39) {
+        Unknown150 *= 0.98f;
+        Unknown160 *= 0.98f;
+    } else if (anim == 0x37) {
+        float turn = cmd.CruiseCmd.getUnknown5();
+        if (Unknown418 >= 0) {
+            turn = 1.0f;
+        }
+        if (EA::Math::fAbs(turn) > 0.5f || Unknown180 * Unknown150 < 0.0f) {
+            if (Unknown1B4) {
+                Unknown1B4 = 0;
+                player->setHeadingOffset(0.0f);
+                player->Unknown0C = 0;
+            } else {
+                Unknown1B4 = 1;
+                player->setHeadingOffset(3.1415927f);
+                player->Unknown0C = 1;
+            }
+            if (reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
+                turn = -turn;
+            }
+            if (turn > 0.5f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x38, 0, 5);
+            } else if (turn < -0.5f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x39, 0, 5);
+            } else {
+                rotateOrientation(Unknown1A0, 3.1415927f);
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x36, 0, 5);
+            }
+        }
+    } else if (anim == 0x34 || anim == 0x50) {
+        setControlState(3);
+    }
+    if (cmd.CruiseCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.CruiseCmd.Reset;
+        resetToPath(101.46069f);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__19cFakieCruiseControli);
+#ifdef SKIP_ASM
+void cFakieCruiseControl::loseFocus(int next)
+{
+    Unknown214.clear();
+    Unknown1FC.clear();
+    Unknown208.clear();
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", update__12cJumpControlRC11tControlCmd);
+#ifdef SKIP_ASM
+void cJumpControl::update(const tControlCmd& cmd)
+{
+    if (Unknown208.X == 0.0f) {
+        applyJumpPop(630.8786f);
+        setMotionState(1);
+        func_00111500();
+    } else {
+        setupLean(0.0f);
+    }
+    if (cmd.CruiseCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.CruiseCmd.Reset;
+        resetToPath(101.46069f);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__12cJumpControli);
+#ifdef SKIP_ASM
+void cJumpControl::loseFocus(int next)
+{
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__16cLandHardControli);
+#ifdef SKIP_ASM
+void cLandHardControl::gainFocus(int previous)
+{
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__16cLandHardControli);
+#ifdef SKIP_ASM
+void cLandHardControl::loseFocus(int next)
+{
+    endHighlight();
+    Unknown214.clear();
+    Unknown208.clear();
+    Unknown1FC.clear();
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", update__16cLandHardControlRC11tControlCmd);
+#ifdef SKIP_ASM
+void cLandHardControl::update(const tControlCmd& cmd)
+{
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    int anim = player->Unknown08;
+    if (anim == 0x34) {
+        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
+            Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
+            setControlState(0xE);
+        } else {
+            setControlState(3);
+        }
+    } else if (anim == 0x37) {
+        setControlState(5);
+    } else if (player->func_00150F10()) {
+        if (anim == 0x6F) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x37, 0, 5);
+        } else {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        }
+    }
+    if (Unknown150 * Unknown180 < 0.0f) {
+        setupLean(-cmd.CruiseCmd.getUnknown5());
+    } else {
+        setupLean(cmd.CruiseCmd.getUnknown5());
+    }
+    setupCrouchBrake(0.0f, cmd.CruiseCmd.getUnknown17());
+    if (cmd.CruiseCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.CruiseCmd.Reset;
+        resetToPath(101.46069f);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", setLandCrouch__18cLandNormalControlf);
+#ifdef SKIP_ASM
+void cLandNormalControl::setLandCrouch(float speed)
+{
+    speed *= -0.00045000002f;
+    cLandNormalControlState::Unknown08 = speed;
+    cLandNormalControlState::Unknown08 = bracket(0.25f, speed, 1.0f);
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__18cLandNormalControli);
+#ifdef SKIP_ASM
+void cLandNormalControl::gainFocus(int previous)
+{
+    if (cLandNormalControlState::Unknown08 > 0.25f) {
+        // The word at 0x170 (boarderstate.h has it as the float Unknown1E0) holds an enum.
+        if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != 0) {
+            cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+            player->Unknown08 = func_001486C8(player->Unknown20);
+        }
+        unsigned int mask = 0x1FFE;
+        *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_7;
+        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = mask;
+        t4Vector direction = Unknown150 * (1.0f / Unknown160);
+        direction = !(direction - Unknown1A0 * (direction * Unknown1A0));
+        if (EA::Math::fAbs(Unknown180 * direction) > 0.866f) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x3F, 0, 5);
+        } else {
+            float side = Unknown190 * direction;
+            if (Unknown1B4) {
+                side = -side;
+            }
+            if (side > 0.0f) {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x40, 0, 5);
+            } else {
+                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x41, 0, 5);
+            }
+        }
+        reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__18cLandNormalControli);
+#ifdef SKIP_ASM
+void cLandNormalControl::loseFocus(int next)
+{
+    endHighlight();
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", update__18cLandNormalControlRC11tControlCmd);
+#ifdef SKIP_ASM
+void cLandNormalControl::update(const tControlCmd& cmd)
+{
+    if (cLandNormalControlState::Unknown08 <= Unknown208.X) {
+        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
+            Unknown5AE0->setUnknown08(cmd.CruiseCmd.getUnknown3());
+            setControlState(0xE);
+        } else {
+            setControlState(3);
+        }
+    }
+    if (!(cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3)) {
+        if (Unknown150 * Unknown180 < 0.0f) {
+            setupLean(-cmd.CruiseCmd.getUnknown5());
+        } else {
+            setupLean(cmd.CruiseCmd.getUnknown5());
+        }
+    }
+    if (Unknown1FC.X == 0.0f) {
+        float crouch = cmd.CruiseCmd.getUnknown11();
+        Unknown208.RateSlide(crouch < cLandNormalControlState::Unknown08 ? cLandNormalControlState::Unknown08 : crouch, 8.333334f);
+    }
+    if (cmd.CruiseCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.CruiseCmd.Reset;
+        resetToPath(101.46069f);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", writeToReplayFrame__18cLandNormalControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cLandNormalControl::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    cLandNormalControlState& state = *this;
+    state.StateMarker = 0xDEADBF0C;
+    state.StateSize = sizeof(cLandNormalControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cLandNormalControlState));
+}
+#endif
+
+#if 0 // SSX Tricky's source: does not compile against this game's headers yet
+// SSX Tricky's readFromReplayFrame__18cLandNormalControlP14cBxReplayFrame (_Unknown/tu_00102FB0): no function of this game is paired with it
+#ifdef SKIP_ASM
+void cLandNormalControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    cLandNormalControlState& state = *this;
+    frame->read(reinterpret_cast<char*>(&state), sizeof(cLandNormalControlState));
+}
+#endif
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__18cLandNormalControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cLandNormalControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cLandNormalControlState*>(this)), sizeof(cLandNormalControlState));
+    ASSERT(cLandNormalControlState::StateSize == sizeof(cLandNormalControlState));
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__15cPrewindControli);
+#ifdef SKIP_ASM
+void cPrewindControl::gainFocus(int previous)
+{
+    Unknown214.RateSlide(0.0f, 6.6666665f);
+    Unknown1FC.clear();
+    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
+    player->Unknown08 = func_001486C8(player->Unknown20);
+    *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_0;
+    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x46, 0, 5);
+    cPrewindControlState::Unknown0C = 0;
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", update__15cPrewindControlRC11tControlCmd);
+#ifdef SKIP_ASM
+void cPrewindControl::update(const tControlCmd& cmd)
+{
+    if (cmd.PrewindCmd.Unknown2 || cPrewindControlState::Unknown0C || Unknown418 >= 0) {
+        Unknown220.RateSlide(0.0f, 2.000505f);
+        Unknown22C.RateSlide(0.0f, 2.000505f);
+        cPrewindControlState::Unknown0C = 1;
+        if (Unknown220.X == 0.0f && Unknown22C.X == 0.0f) {
+            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+            setControlState(3);
+            return;
+        }
+    } else if (cPrewindControlState::Unknown08 ? Unknown208.X == 1.0f : !cmd.PrewindCmd.Unknown1) {
+        Unknown208.RateSlide(0.0f, 13.333333f);
+        float spin = EA::Math::fAbs(Unknown220.X);
+        Unknown1C8 = Unknown208.X;
+        float flip = EA::Math::fAbs(Unknown22C.X);
+        if (spin < 0.2f) {
+            tBoarderValue& value = Unknown220;
+            value.clear();
+            spin = value.Y;
+        }
+        if (flip < 0.2f) {
+            tBoarderValue& value = Unknown22C;
+            value.clear();
+            flip = value.Y;
+        }
+        if (spin != 0.0f || flip != 0.0f) {
+            float angle = EA::Math::fATan2(flip, spin);
+            if (angle > 1.3962256f) {
+                Unknown220.clear();
+            } else if (angle < 0.17457072f) {
+                Unknown22C.clear();
+            }
+        }
+        func_001504A8(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
+        setControlState(0xA);
+        return;
+    } else {
+        setupBoostWarp(cmd.PrewindCmd.getUnknown3(), false);
+        moveCrouch(1.0f);
+        float turn = bracket(-0.5f, cmd.PrewindCmd.getUnknown16(), 0.5f);
+        if (Unknown150 * Unknown180 > 0.0f) {
+            setupLean(turn);
+        } else if (turn != 0.0f) {
+            cPrewindControlState::Unknown0C = 1;
+        }
+        slidePrewind(cmd.PrewindCmd.getUnknown4(), 0, &Unknown220, 2.000505f);
+        slidePrewind(cmd.PrewindCmd.getUnknown10(), Unknown1B4 ^ 1, &Unknown22C, 2.000505f);
+    }
+    if (cmd.PrewindCmd.Reset || !Unknown290) {
+        Unknown304 = !cmd.PrewindCmd.Reset;
+        resetToPath(101.46069f);
+    }
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__15cPrewindControli);
+#ifdef SKIP_ASM
+void cPrewindControl::loseFocus(int next)
+{
+    setupBoostWarp(false, false);
+    cBoarder* rider = this;
+    rider->Unknown1FC.clear();
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", slidePrewind__15cPrewindControlfiP13tBoarderValuef);
+#ifdef SKIP_ASM
+void cPrewindControl::slidePrewind(float target, int flip, tBoarderValue* value, float rate)
+{
+    if (flip) {
+        target = -target;
+    }
+    value->RateSlide(target, rate * EA::Math::fAbs(target - value->X) *
+                                 (Unknown464->Unknown0E[10] * 0.32901537f * (1.0f / 255.0f) + 0.8124317f));
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", writeToReplayFrame__15cPrewindControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cPrewindControl::writeToReplayFrame(cBxReplayFrame* frame)
+{
+    cPrewindControlState& state = *this;
+    state.StateMarker = 0xDEADBF12;
+    state.StateSize = sizeof(cPrewindControlState);
+    frame->write(reinterpret_cast<const char*>(&state), sizeof(cPrewindControlState));
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__15cPrewindControlP14cBxReplayFrame);
+#ifdef SKIP_ASM
+void cPrewindControl::readFromReplayFrame(cBxReplayFrame* frame)
+{
+    frame->read(reinterpret_cast<char*>(static_cast<cPrewindControlState*>(this)), sizeof(cPrewindControlState));
+    ASSERT(cPrewindControlState::StateSize == sizeof(cPrewindControlState));
+}
+#endif
+
+INCLUDE_ASM("ai/control/cruisecontrol", _GLOBAL_$I$gainFocus__14cCruiseControli);

@@ -3,16 +3,16 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern "C" int func_00230468(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+extern "C" int SFILTER_unpackmtpf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 
 typedef int (*CONVERTFN)(SFILTERNODE* node, int frames, float* src, short* out, int offset);
 #endif
 
-INCLUDE_ASM("snd/mix/supmutlf", func_00230468);
+INCLUDE_ASM("snd/mix/supmutlf", SFILTER_unpackmtpf);
 #ifdef SKIP_ASM
 // 0.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Decodes speech from a packet player's packets. A packet starts with a flag: a new stream, or more of the last one.
-extern "C" int func_00230468(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_unpackmtpf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKMUTPSTATE* state = reinterpret_cast<UNPACKMUTPSTATE*>(node);
 
@@ -73,7 +73,7 @@ extern "C" void func_00230600(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKMUTPSTATE* state = reinterpret_cast<UNPACKMUTPSTATE*>(node);
 
-    state->sfn.filterfn = func_00230468;
+    state->sfn.filterfn = SFILTER_unpackmtpf;
     state->channel = func_00234218(func_00234168(params->voice));
     int platchan = func_00234198(params->voice);
     state->psamples = 0;

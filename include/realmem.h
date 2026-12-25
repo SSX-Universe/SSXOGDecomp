@@ -28,19 +28,19 @@ struct tMemPool {
     /* 0xC */ int NumGroups;
 };
 extern struct tMemPool D_00298590;
-extern struct tMemPool D_0028AC20;
+extern struct tMemPool gBlockMan;
 
 // Allocates from the pool (unnamed in the pool's header; 0x002107C8).
 void* MemPool_Alloc(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
 
 // Returns a block to the pool (unnamed).
-void func_002108C0(struct tMemPool* pool, void* block);
+void MemPool_Free(struct tMemPool* pool, void* block);
 
 // Allocates from the second pool (unnamed; flags 0x0C000000 choose it).
 void* func_00210840(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
 
 // The size of an allocated block (unnamed; 0x0023B460. Tricky's is func_002CD9B0 above).
-int func_0023B460(void* data);
+int MEM_size(void* data);
 // Clears size bytes (unnamed; 0x0023B918).
 void func_0023B918(void* dest, int size);
 
@@ -70,7 +70,7 @@ inline void* gameAlloc(unsigned int size, const char* name, int flags, unsigned 
     if (flags & 0x40000000) {
         block = MemPool_Alloc(&D_00298590, size, flags, name, 0, 0);
     } else if (flags & 0x0C000000) {
-        block = func_00210840(&D_0028AC20, size, flags, name, 0, 0);
+        block = func_00210840(&gBlockMan, size, flags, name, 0, 0);
     } else {
         block = REAL__MEM_alloc(name, size, flags & 0x3FFFFFF);
     }

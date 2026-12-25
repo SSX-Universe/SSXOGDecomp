@@ -18,7 +18,7 @@ struct cUnknownVolume {
     /* 0x2C */ int Unknown2C;
     /* 0x30 */ int Type;
 };
-unsigned int func_0025BCF8(const char* string);
+unsigned int libc__strlen(const char* string);
 extern "C" {
 int func_001651C8(const cUnknownVolume* volume, const float* point);
 int func_00165260(const cUnknownVolume* volume, const float* point);
@@ -48,9 +48,9 @@ struct tCourseGrid {
     int CellSize;
     int Width, Height;
 };
-extern tCourseGrid* D_00299CC8[]; // the first word of the course data object
-static inline int courseWidth() { return D_00299CC8[0] ? D_00299CC8[0]->Width : 0; }
-static inline int courseHeight() { return D_00299CC8[0] ? D_00299CC8[0]->Height : 0; }
+extern tCourseGrid* gCourseData[]; // the first word of the course data object
+static inline int courseWidth() { return gCourseData[0] ? gCourseData[0]->Width : 0; }
+static inline int courseHeight() { return gCourseData[0] ? gCourseData[0]->Height : 0; }
 // Descriptive names. A block of a grid's cells: the file's header at +0, the cells' table at +0x70.
 struct tUnknown165568Cell {
     int Unknown0;
@@ -67,7 +67,7 @@ struct tUnknown165568Data {
 };
 extern "C" int func_00165568(struct tUnknown165520* grid, tUnknown165568Data* data);
 extern "C" int FILE_exists(const char* name);
-extern "C" void* func_00237128(const char* name, int flags);
+extern "C" void* FILE_loadpack(const char* name, int flags);
 struct tUnknown165520 {
     /* 0x00 */ char* Unknown0;
     /* 0x04 */ float Unknown4;
@@ -278,7 +278,7 @@ extern "C" int func_001654B0(tUnknown165520* boxes, const char* name)
 {
     float* data = 0;
     if (FILE_exists(name)) {
-        data = static_cast<float*>(func_00237128(name, 0));
+        data = static_cast<float*>(FILE_loadpack(name, 0));
         ASSERT(data[1] == 0.01f); // the file's version
     }
     func_00165568(boxes, reinterpret_cast<tUnknown165568Data*>(data));
@@ -338,7 +338,7 @@ extern "C" int func_00165568(tUnknown165520* grid, tUnknown165568Data* data)
         grid->Unknown4 = 0.01f;
         grid->Unknown14 = 0;
         grid->Unknown18 = 0;
-        grid->Unknown8 = D_00299CC8[0]->Min;
+        grid->Unknown8 = gCourseData[0]->Min;
         grid->Width = courseWidth();
         grid->Height = courseHeight();
     }
@@ -350,7 +350,7 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_001656F8__14tUnknown1656F8PCc);
 #ifdef SKIP_ASM
 int tUnknown1656F8::func_001656F8(const char* name)
 {
-    if (func_0025BCF8(name) >= 0x40) {
+    if (libc__strlen(name) >= 0x40) {
         return 0;
     }
     libc__strcpy_newlib_(Unknown30, name);
@@ -363,7 +363,7 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_00165750__14tUnknown1656F8);
 const char* tUnknown1656F8::func_00165750()
 {
     const char* name = Unknown30;
-    if (!func_0025BCF8(name)) {
+    if (!libc__strlen(name)) {
         name = 0;
     }
     return name;
@@ -376,7 +376,7 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_00165780);
 // The cell of the course's grid under the position.
 extern "C" int func_00165780(tUnknown165520* boxes, const float* position)
 {
-    const tCourseGrid* course = D_00299CC8[0];
+    const tCourseGrid* course = gCourseData[0];
     float px = position[0];
     float py = position[1];
     float size = static_cast<float>(course->CellSize);
@@ -410,9 +410,9 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_001658E8__FPv);
 void func_001658E8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -425,9 +425,9 @@ INCLUDE_ASM("_Unknown/tu_001650F8", func_00165950__FPv);
 void func_00165950(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

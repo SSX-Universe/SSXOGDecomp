@@ -77,7 +77,7 @@ struct SNDMIXSTATE {
     /* 0x170 */ SNDMIXFN mix;
 };
 
-extern SNDMIXSTATE D_002A1B30;
+extern SNDMIXSTATE sndmix;
 
 // The software effect's send buffer: 256 frames of floats, then how many slices it has gone without input.
 struct SNDFXSEND {
@@ -99,12 +99,12 @@ void func_0022F8C8(int voice, float level, const float* gains);
 void func_0022F970(SNDMIXVOICE* psmv);
 void SFILTER_add(SFILTERNODE** head, SFILTERNODE* node);
 void SFILTER_remove(SFILTERNODE** head, SFILTERNODE* node);
-void func_002300E8(void);
+void MIXI_initunpack16(void);
 void func_00230130(void);
-void func_00230240(void);
-void func_00232B64(int frames, const int* src, short* dest);
+void MIXI_initunpackmt(void);
+void MIXI_convertmixto16(int frames, const int* src, short* dest);
 void func_00232BE8(SFILTERNODE* node);
-void func_00232C08(SFILTERNODE* node, float cutoff);
+void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff);
 void func_00232F68(SFILTERNODE* node);
 void func_00232F90(SFILTERNODE* node, int cutoff, int samplerate);
 void func_00233260(SFILTERNODE* node);

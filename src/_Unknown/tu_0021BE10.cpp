@@ -1,14 +1,14 @@
 #include "common.h"
 
 // The start of SSX Tricky's _Unknown/tu_00257DC0 in this game (not written yet): the settings function of
-// cAIUnknown28 (0x21BE10, 0x838 bytes against Tricky's 0x1268) and its empty neighbour, then four of the world
+// cWorldConf (0x21BE10, 0x838 bytes against Tricky's 0x1268) and its empty neighbour, then four of the world
 // intersection functions, of which only the last is paired with Tricky (func_0025A160, the rider's lighting from
 // the terrain under it). intersect/aifwddiff follows at 0x21DB38, where Tricky's unit goes on, so this game cuts
 // these files differently; the first two functions are probably a file of their own, as their counterparts for
-// cAIUnknown24 at 0x21AA98 are.
+// cSurfPropCache at 0x21AA98 are.
 
 #ifdef SKIP_ASM
-#include "_Unknown/tu_00221A08.h"
+#include "world/coursedata.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldline.h"
 #include "math/eamath.h"
@@ -19,7 +19,7 @@
 extern "C" void func_0021D2D0(float* values, struct tBoarderRenderVector* colours, t4Vector* directions,
                               const t4Vector* direction, const struct tBoarderRenderVector* colour);
 
-float func_0021E000(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
+float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
 
 struct tBoarderRenderVector {
     float Values[4];
@@ -46,7 +46,7 @@ struct tRailSpline {
 // Widens a range of the grid's columns and rows by the cells beside the point's.
 inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, int& maxY)
 {
-    tWorldHeader* header = D_00299CC8.Header;
+    tWorldHeader* header = gCourseData.Header;
     int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
     int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
     minX = minX <? column - 1;
@@ -86,7 +86,7 @@ INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021BE10);
 #ifdef SKIP_ASM
 // The settings of the eleven courses (SSX Tricky's func_00257DC0, with this game's values).
 // 47%: order of the stores and of the constant loads (every offset and value was read off retail)
-extern "C" void func_0021BE10(cAIUnknown28* self)
+extern "C" void func_0021BE10(cWorldConf* self)
 {
     cAIUnknown2C* courses = self->Configs;
     for (int i = 0; i < 11; i++) {
@@ -425,7 +425,7 @@ INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021C650);
 // The height, surface type and normal of the terrain at a point, looked for over the groups' whole height
 // (Tricky's func_00259030).
 // 75.5%: registers, the cell range's set-up and the vector copies
-extern "C" int func_0021C650(cObjUnknown346488* table, const t4Vector& position, float* height, int* surface,
+extern "C" int func_0021C650(cCourseData* table, const t4Vector& position, float* height, int* surface,
                              t4Vector* normal)
 {
     t4Vector start = position;
@@ -455,7 +455,7 @@ extern "C" int func_0021C650(cObjUnknown346488* table, const t4Vector& position,
     cWorldLine line(start, end, (position.Vector.Z - start.Vector.Z) / (end.Vector.Z - start.Vector.Z),
                     static_cast<tIntPrecision>(0));
     int found = 0;
-    if (func_0021E000(table, &line, &info, 0) >= 0.0f) {
+    if (terrainIntersect(table, &line, &info, 0) >= 0.0f) {
         *height = info.Ipos.Vector.Z;
         *surface = info.HitType == 0 ? info.Stype : 1;
         if (normal) {
@@ -472,7 +472,7 @@ INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021C970);
 // The point of a rail within 300 of a position where the rail crosses the plane through it across a direction:
 // the point, the rail's direction and its surface type (in Tricky's func_00259330's place; this game's search).
 // 80.1%: registers, spills and the vector temporaries
-extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position, const t4Vector& direction,
+extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info)
 {
     float along = position * direction;
@@ -489,7 +489,7 @@ extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position,
             if (!group || !isNear(group->Header->BBoxMin, group->Header->BBoxMax, position, 300.0f)) {
                 continue;
             }
-            for (int n = 0; n < D_00299CC8.getNumNodes(); n++) {
+            for (int n = 0; n < gCourseData.getNumNodes(); n++) {
                 tPS2INode* node = &group->Nodes[n];
                 if (node->isEmpty() || !isNear(node->BBoxMin, node->BBoxMax, position, 300.0f)) {
                     continue;
@@ -498,7 +498,7 @@ extern "C" int func_0021C970(cObjUnknown346488* table, const t4Vector& position,
                     int first = *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x16);
                     char* segment = reinterpret_cast<char*>(group->Segments) + group->Refs[first + i].Index * 0x80;
                     const tRailSpline* spline = reinterpret_cast<const tRailSpline*>(func_00223368(
-                        reinterpret_cast<cAIUnknownRefMan*>(&D_00299CC8), *reinterpret_cast<short*>(segment + 0x58)));
+                        reinterpret_cast<cCourseRefMan*>(&gCourseData), *reinterpret_cast<short*>(segment + 0x58)));
                     if (!(spline->Flags & 1) ||
                         !isNear(*reinterpret_cast<const t3Vector*>(segment + 0x5C),
                                 *reinterpret_cast<const t3Vector*>(segment + 0x68), position, 300.0f)) {
@@ -587,7 +587,7 @@ extern "C" void func_0021D2D0(float* values, tBoarderRenderVector* colours, t4Ve
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021D410__FP17cObjUnknown346488PC6t4vectP20tBoarderRenderVectorT2T2);
+INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021D410__FP11cCourseDataPC6t4vectP20tBoarderRenderVectorT2T2);
 #ifdef SKIP_ASM
 // A light of the course, as this function reads it (descriptive names; SSX Tricky's tAIUnknownRef5C).
 struct tCourseLight {
@@ -640,7 +640,7 @@ static inline float lightFalloff(int kind, float distance)
 // The course's light at a point: the ambient colour, and the colours and directions of the three brightest of the
 // node's lights (SSX Tricky's func_0025A160; this game has no tinting lights and a cheaper spot falloff).
 // 73.90%: registers and the vector temporaries
-void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
+void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions)
 {
     *ambient = makeColour(1.0f, 0.0f, 0.0f, 0.0f);

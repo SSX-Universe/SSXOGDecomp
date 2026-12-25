@@ -34,7 +34,7 @@ struct SNDPLATSETTINGS {
 
 static inline SNDPLATSETTINGS* platsettings()
 {
-    return reinterpret_cast<SNDPLATSETTINGS*>(&D_0029A808);
+    return reinterpret_cast<SNDPLATSETTINGS*>(&sndgs);
 }
 
 // What the IOP module is told about one hardware voice.

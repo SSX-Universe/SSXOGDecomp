@@ -9,13 +9,13 @@
 
 // The pictures of the menus and the race display (unnamed; the application keeps it at 0x728, allocated as "shpMngr"). The
 // texture files hold several shapes each, looked up by four-letter names. Only the members used are declared.
-class cUnknown1F8C98 {
+class cPictureMan {
 public:
-    cUnknown1F8C98() : Unknown0004(0)
+    cPictureMan() : Unknown0004(0)
     {
         Unknown1610 = 0;
     }
-    ~cUnknown1F8C98() {}
+    ~cPictureMan() {}
 
     // Set the pictures of one part of the game: which part of which texture each one shows (in _Unknown/tu_001F1520).
     void func_001F1520(); // none

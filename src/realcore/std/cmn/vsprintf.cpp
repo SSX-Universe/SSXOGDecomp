@@ -5,15 +5,15 @@
 
 extern const char D_002BE720[]; // "0123456789abcdef"
 extern const char D_002BE738[]; // "0123456789ABCDEF"
-extern const char D_002C00A1[]; // the character class table: bit 2 marks a digit
+extern const char gCharClasses[]; // the character class table: bit 2 marks a digit
 extern const char D_002C5A30[]; // "null"
 
-int func_0025BCF8(const char* text); // strlen
+int libc__strlen(const char* text); // strlen
 extern "C" {
 void func_0023DD38(char* dest, const char* format, va_list args);
 }
 
-#define ISDIGIT(c) (D_002C00A1[static_cast<unsigned char>(c)] & 4)
+#define ISDIGIT(c) (gCharClasses[static_cast<unsigned char>(c)] & 4)
 
 enum {
     PRINT_LONG = 0x01,
@@ -167,7 +167,7 @@ extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
                 string = D_002C5A30;
             }
             if (precision < 0) {
-                length = func_0025BCF8(string);
+                length = libc__strlen(string);
             } else if (precision > 0 && string[0] != 0) {
                 for (length = 1; length < precision && string[length] != 0; length++) {
                 }

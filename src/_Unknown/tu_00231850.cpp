@@ -32,7 +32,7 @@ extern DECODETABLEENTRY D_002A3058[29];
 extern "C" {
 void func_00231850(UTALKSTATE* state, int voiced, float* sample, int stride);
 void func_00231BC8(const float* ref, float* lpc);
-void func_00232660(int count, const float* lpc, float* history, float* data);
+void lpcsynthesis(int count, const float* lpc, float* history, float* data);
 }
 
 // Reads count bits, refilling a byte when fewer than 8 are left.
@@ -242,13 +242,13 @@ extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
             state->data[i * 108 + j] = hgain * state->history[offset + j] + sgain * sample[5 + j];
         }
     }
-    func_0022D7D0(state->history, &state->data[108], sizeof(state->history));
+    SNDI_memcpy(state->history, &state->data[108], sizeof(state->history));
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 12; j++) {
             state->coeff[j] += delta[j];
         }
         func_00231BC8(state->coeff, lpc);
-        func_00232660(i < 3 ? 1 : 33, lpc, state->output, &state->data[i * 12]);
+        lpcsynthesis(i < 3 ? 1 : 33, lpc, state->output, &state->data[i * 12]);
     }
 }
 #endif

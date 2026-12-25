@@ -73,12 +73,12 @@ extern char D_002C8FF0; // $gp
 int func_001C3A68(void* arg);
 int GSInterruptHandler(int cause, void* arg, void* addr);
 int DMAInterruptHandler(int channel, void* arg, void* addr);
-void func_002166B0(void* packet, int channel);         // sends a packet by DMA
+void sendGifChain(void* packet, int channel);         // sends a packet by DMA
 
 extern int D_002C5A78; // the screen's width and height
 extern int D_002C5A7C;
 
-int func_001C2F98(int width, int height, int frameFormat, int zFormat);
+int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
 extern tUnknown2913B0Mode D_002962A8[];
 extern char D_5D8[] asm("D_5D8"); // the VU1 program that draws a strip
@@ -211,13 +211,13 @@ static inline int clipBox(const t4Vector& min, const t4Vector& max, const t4Matr
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C2850__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", Init__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 81%: retail converts the clear colour and the alpha with fptoui from values it has just stored (the compiler folds
 // ours), which also moves the saved registers; the register writes are scheduled differently.
 // SSX Tricky's Init: the buffers, the DMA and interface registers, the kick thread, the interrupt handlers, the
 // managers and the first display settings.
-void cUnknown2913B0::func_001C2850()
+void cUnknown2913B0::Init()
 {
     func_00245358();
     func_00244A08();
@@ -299,16 +299,16 @@ void cUnknown2913B0::func_001C2850()
     func_00265178(1);
     StartThread(Unknown2B0, this);
 
-    func_001C3048();
+    EnumerateDisplayModes();
     TexMan = new ("TEX MAN", 0) cPS2TexMan;
     TexMan->Init();
     Unknown08 = new ("REND MAN", 0) cPS2DrawStateMan;
-    Unknown08->func_001D2EA8();
-    D_00296620.func_001CF508();
+    Unknown08->Init();
+    D_00296620.init();
     func_001C50B8();
     DitherEnable = 1;
     long dither[16] = {0, 4, 1, 5, 6, 2, 7, 3, 1, 5, 0, 4, 7, 3, 6, 2};
-    func_001C31F8(dither);
+    SetDitherMatrix(dither);
     setClearColour(*this, tRGB(0.0f, 0.0f, 0.0f));
     Unknown228 = 1;
     Brightness = 1.0f;
@@ -333,9 +333,9 @@ void cUnknown2913B0::func_001C2EE8()
     DeleteSema(Unknown2AC);
     TexMan->Purge();
     delete TexMan;
-    Unknown08->func_001D2F50();
+    Unknown08->Purge();
     delete Unknown08;
-    D_00296620.func_001CF540();
+    D_00296620.purge();
     if (Unknown1450) {
         delete[] Unknown1450;
     }
@@ -343,11 +343,11 @@ void cUnknown2913B0::func_001C2EE8()
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C2F98__Fiiii);
+INCLUDE_ASM("render/ps2graphicsman", GetBufferBlocks__Fiiii);
 #ifdef SKIP_ASM
 // 65%: the switch table and the z-format tests are laid out differently.
 // The number of 2 Kbyte pages a frame and its z buffer take, in 32-byte units (descriptive account).
-int func_001C2F98(int width, int height, int frameFormat, int zFormat)
+int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
 {
     int columns = (width + 0x3F) >> 6;
     int frame = 0;
@@ -377,17 +377,17 @@ int func_001C2F98(int width, int height, int frameFormat, int zFormat)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C3048__14cUnknown2913B0);
+INCLUDE_ASM("render/ps2graphicsman", EnumerateDisplayModes__14cUnknown2913B0);
 #ifdef SKIP_ASM
 // 86%: the registers of the list loop differ; not examined further.
-void cUnknown2913B0::func_001C3048()
+void cUnknown2913B0::EnumerateDisplayModes()
 {
     NumDisplayModes = 6;
     DisplayModes = D_002962A8;
     for (int i = 0; i < NumDisplayModes; i++) {
         tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&D_002962A8[i]);
         int bits = mode->FrameFormat == 2 ? 0x10 : mode->FrameFormat == 1 ? 0x18 : 0x20;
-        float megabytes = static_cast<float>(func_001C2F98(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat)
+        float megabytes = static_cast<float>(GetBufferBlocks(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat)
                                              << 8)
                           * (1.0f / 1024.0f);
         sprintf(D_002962A8[i].Name, D_002B70C0, mode->Width, mode->Height, bits, megabytes);
@@ -398,7 +398,7 @@ void cUnknown2913B0::func_001C3048()
 INCLUDE_ASM("render/ps2graphicsman", func_001C3160);
 #ifdef SKIP_ASM
 
-// A free function: _Unknown/tu_0018BFE0 calls it by its plain name.
+// A free function: util/debugmenu calls it by its plain name.
 extern "C" void func_001C3160(cUnknown2913B0* graphics, int index)
 {
     ASSERT(index >= 0 && index < graphics->NumDisplayModes);
@@ -412,10 +412,10 @@ extern "C" void func_001C3160(cUnknown2913B0* graphics, int index)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C31F8__14cUnknown2913B0PCl);
+INCLUDE_ASM("render/ps2graphicsman", SetDitherMatrix__14cUnknown2913B0PCl);
 #ifdef SKIP_ASM
 // SSX Tricky's SetDitherMatrix.
-void cUnknown2913B0::func_001C31F8(const long* fields)
+void cUnknown2913B0::SetDitherMatrix(const long* fields)
 {
     DitherMatrix.DM00 = fields[0];
     DitherMatrix.DM01 = fields[1];
@@ -930,7 +930,7 @@ void cUnknown2913B0::func_001C45E8(int src, int dst, int w, int h, int width, in
     packet[15] = 0x3F; // TEXFLUSH
     packet[16] = 0;
     packet[17] = 0x1300000000000000UL;
-    Unknown08->func_001D39E8(packet, packet + 18, 0);
+    Unknown08->AddDMA(packet, packet + 18, 0);
 }
 #endif
 
@@ -999,7 +999,7 @@ void cUnknown2913B0::func_001C4720(int src, int dbp, int w, int height, int dbw,
 
     unsigned long* end = VifPtr;
     VifPtr = end + 2;
-    Unknown08->func_001D39E8(start, end, 0);
+    Unknown08->AddDMA(start, end, 0);
 }
 #endif
 
@@ -1077,7 +1077,7 @@ void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw,
         src += bpr * rows;
     } while (height != 0);
 
-    func_002166B0(reinterpret_cast<void*>(0x70000000), 6);
+    sendGifChain(reinterpret_cast<void*>(0x70000000), 6);
 }
 #endif
 
@@ -1101,9 +1101,9 @@ void cUnknown2913B0::func_001C4CA0()
     Unknown1468 = Unknown1468 == 0;
     VifPtr = Unknown145C = reinterpret_cast<unsigned long*>(Unknown1464 + Unknown1468 * 0x198F80);
     func_001C50B8();
-    Unknown08->func_001D2F98();
+    Unknown08->Clear();
     TexMan->func_001D21D0();
-    D_00296620.func_001CF5A8();
+    D_00296620.onFrameDrawn();
 }
 #endif
 
@@ -1115,7 +1115,7 @@ void cUnknown2913B0::func_001C4D88(int index)
     TexMan->AddFrameTargetPacket(index, VifPtr);
     unsigned long* end = VifPtr;
     VifPtr = end + 2;
-    Unknown08->func_001D39E8(start, end, 0);
+    Unknown08->AddDMA(start, end, 0);
 }
 #endif
 
@@ -1128,7 +1128,7 @@ void cUnknown2913B0::func_001C4DD8(int textureId, const tARGB& colour)
     TexMan->AddClearPacket(textureId, colour, VifPtr);
     unsigned long* end = VifPtr;
     VifPtr = end + 2;
-    Unknown08->func_001D39E8(start, end, 1);
+    Unknown08->AddDMA(start, end, 1);
 }
 #endif
 
@@ -1172,14 +1172,14 @@ int cUnknown2913B0::func_001C4EC8(int textureId)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EE8__14cUnknown2913B0i);
 #ifdef SKIP_ASM
-void cUnknown2913B0::func_001C4EE8(int flags) { TexMan->func_001D2210(flags); }
+void cUnknown2913B0::func_001C4EE8(int flags) { TexMan->beginLoad(flags); }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4EF0__14cUnknown2913B0);
 #ifdef SKIP_ASM
 void cUnknown2913B0::func_001C4EF0()
 {
-    TexMan->func_001D0DF8(Unknown12C4[0], Unknown12C4[1], Unknown12C4[2], Unknown12C4[3]);
+    TexMan->layOutMemory(Unknown12C4[0], Unknown12C4[1], Unknown12C4[2], Unknown12C4[3]);
 }
 #endif
 
@@ -1221,7 +1221,7 @@ void cUnknown2913B0::func_001C4F28()
                  (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(Unknown244) >> 1)) << 4) << 32);
     packet[11] = 0x18; // XYOFFSET_1
     VifPtr = packet + 14;
-    Unknown08->func_001D39E8(packet, packet + 12, 1);
+    Unknown08->AddDMA(packet, packet + 12, 1);
 }
 #endif
 
@@ -1395,7 +1395,7 @@ void cUnknown2913B0::func_001C5350() {}
 #endif
 
 #ifdef SKIP_ASM
-void func_00218128(float angle, float* sine, float* cosine);
+void fSinCos(float angle, float* sine, float* cosine);
 extern "C" float func_00252148(float angle); // tanf
 
 // Descriptive name: keeps a scissor's side within the screen.
@@ -1428,7 +1428,7 @@ void cUnknown2913B0::func_001C5358(float x, float y, float w, float h, float zNe
     float aspect = static_cast<float>(Unknown244) * 1.3333334f / static_cast<float>(Unknown240);
     float sine;
     float cosine;
-    func_00218128(fov, &sine, &cosine);
+    fSinCos(fov, &sine, &cosine);
     float sx = w * 0.5f / (sine / cosine);
     float sy = sx * aspect;
     if (Unknown13C4 == 1) {
@@ -1620,10 +1620,10 @@ int cUnknown2913B0::func_001C5B08(const t4Vector& min, const t4Vector& max)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001C5B68__14cUnknown2913B0RC8t4VectorT1RC11tDrawMatrix);
+INCLUDE_ASM("render/ps2graphicsman", ClipBoundBox__14cUnknown2913B0RC8t4VectorT1RC11tDrawMatrix);
 #ifdef SKIP_ASM
 // SSX Tricky's ClipBoundBox (exact pair); render/ps2bezierman calls it by this name.
-int cUnknown2913B0::func_001C5B68(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix)
+int cUnknown2913B0::ClipBoundBox(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix)
 {
     return clipBox(min, max, matrix.matrix());
 }
@@ -1878,7 +1878,7 @@ void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
         end[1] = static_cast<unsigned long>(program | 0x14000000) << 32;
         VifPtr = end + 4;
         ASSERT((VifPtr - Unknown145C) <= 0x331F0);
-        Unknown08->func_001D39E8(start, end + 2, 0);
+        Unknown08->AddDMA(start, end + 2, 0);
         continued = 1;
     }
 }
@@ -2425,7 +2425,7 @@ void cUnknown2913B0::func_001CA2F8(int count, const int* indices)
     unsigned long* end = VifPtr;
     VifPtr = end + 2;
     ASSERT((VifPtr - Unknown145C) <= 0x331F0);
-    Unknown08->func_001D39E8(start, end, 0);
+    Unknown08->AddDMA(start, end, 0);
 }
 #endif
 
@@ -2565,7 +2565,7 @@ void cUnknown2913B0::func_001CA890(const t4Vector& position, const t2Vector& siz
                 static_cast<long>(static_cast<int>(high.Vector.Z * high.Vector.W)) << 32;
     unsigned long* end = start + 12;
     VifPtr = end + 2;
-    Unknown08->func_001D39E8(start, end, 0);
+    Unknown08->AddDMA(start, end, 0);
     ASSERT((VifPtr - Unknown145C) <= 0x331F0);
 }
 #endif
@@ -2796,7 +2796,7 @@ void cUnknown2913B0::func_001CB610()
 INCLUDE_ASM("render/ps2graphicsman", func_001CB670);
 #ifdef SKIP_ASM
 // 81%: retail steps the two pointers in another way.
-// A free function: _Unknown/tu_00186EC8 calls it by its plain name.
+// A free function: main/game calls it by its plain name.
 extern "C" void func_001CB670(cUnknown2913B0* graphics)
 {
     for (int i = 0; i < 2; i++) {
@@ -2941,7 +2941,7 @@ cLineBuilder::~cLineBuilder()
         header[2] = 0;
         header[0] = (qwc - 1) | 0x10000000;
         header[3] = static_cast<unsigned long>(static_cast<unsigned int>(qwc - 2) | 0x50000000) << 32;
-        D_002913B0.Unknown08->func_001D39E8(DMATag, end, 0);
+        D_002913B0.Unknown08->AddDMA(DMATag, end, 0);
     }
 }
 #endif
@@ -2996,9 +2996,9 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CF3C0__FPv);
 void func_001CF3C0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -3011,9 +3011,9 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CF428__FPv);
 void func_001CF428(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

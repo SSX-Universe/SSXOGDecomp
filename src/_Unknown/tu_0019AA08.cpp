@@ -1,4 +1,4 @@
-// This game's box of wrapped text (SSX Tricky's cUnknown195FF0 in _Unknown/tu_00196128), written from the assembly
+// This game's box of wrapped text (SSX Tricky's cTextBlock in _Unknown/tu_00196128), written from the assembly
 // with Tricky's source as the guide.
 #include "common.h"
 
@@ -11,11 +11,11 @@
 #include "_Unknown/tu_0019AA08.h"
 #include "ui/overlaytextcolours.h"
 
-int func_0025BCF8(const char* text); // the length of a text
-int func_0019A7C0(const unsigned short* text); // the length of a 16-bit string
+int libc__strlen(const char* text); // the length of a text
+int textLength(const unsigned short* text); // the length of a 16-bit string
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-unsigned short* func_0019A830(unsigned short* dest, const char* src); // widens a string
-void func_0019A870(unsigned short* dest, const unsigned short* src); // adds src to the end of dest
+unsigned short* widenText(unsigned short* dest, const char* src); // widens a string
+void appendText(unsigned short* dest, const unsigned short* src); // adds src to the end of dest
 
 extern unsigned short D_002C4FF8[2];
 #endif
@@ -59,10 +59,10 @@ void cUnknown19AA08::func_0019AA58()
         }
         if (*Lines[i]) {
             if (Unknown1428) {
-                D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+                gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
                 Font->text(x + 2.0f, y + 2.0f, Lines[i], Scale);
             }
-            D_0028AD30.func_00176E38(Unknown1430);
+            gShapeRenderer.setColour(Unknown1430);
             Font->text(x, y, Lines[i], Scale);
             if (i == FirstLine) {
                 Unknown1440 = EA::Math::floatToInt(x);
@@ -189,12 +189,12 @@ INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019AF58__14cUnknown19AA08PCUs);
 // Adds to the text, after a space unless it ends with a backslash (which starts a new line).
 int cUnknown19AA08::func_0019AF58(const unsigned short* text)
 {
-    ASSERT(func_0019A7C0(text) < 0x400);
+    ASSERT(textLength(text) < 0x400);
     if (Unknown0A00[0]) {
-        if (Unknown0A00[func_0019A7C0(Unknown0A00) - 1] != '\\') {
-            func_0019A870(Unknown0A00, D_002C4FF8);
+        if (Unknown0A00[textLength(Unknown0A00) - 1] != '\\') {
+            appendText(Unknown0A00, D_002C4FF8);
         }
-        func_0019A870(Unknown0A00, text);
+        appendText(Unknown0A00, text);
     } else {
         func_0019A7F8(Unknown0A00, text);
     }
@@ -208,12 +208,12 @@ INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B000__14cUnknown19AA08PCc);
 // Sets the text from a string of bytes; the copy has no room for the terminator.
 int cUnknown19AA08::func_0019B000(const char* text)
 {
-    int length = func_0025BCF8(text);
+    int length = libc__strlen(text);
     if (length <= 0) {
         return func_0019B0E0();
     }
     unsigned short* wide = new ("temp", 0x10) unsigned short[length];
-    func_0019A830(wide, text);
+    widenText(wide, text);
     int result = func_0019AF58(wide);
     delete[] wide;
     return result;
@@ -320,10 +320,10 @@ int cUnknown19AA08::func_0019B388()
 
 INCLUDE_ASM("_Unknown/tu_0019AA08", _GLOBAL_$I$__14cUnknown19AA08);
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B4B8__14cUnknown337FE8RC5tARGB);
+INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B4B8__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
-// This file's copy of func_00176E38.
-void cUnknown337FE8::func_0019B4B8(const tARGB& colour)
+// This file's copy of setColour.
+void c2DRender::func_0019B4B8(const tARGB& colour)
 {
     func_00177900(colour.A, colour.R, colour.G, colour.B);
 }
@@ -335,9 +335,9 @@ INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B4D0__FPv);
 void func_0019B4D0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -350,19 +350,19 @@ INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B538__FPv);
 void func_0019B538(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B5A0__14cUnknown337FE8ffff);
+INCLUDE_ASM("_Unknown/tu_0019AA08", func_0019B5A0__9c2DRenderffff);
 #ifdef SKIP_ASM
 // This file's copy of func_00177900.
-void cUnknown337FE8::func_0019B5A0(float a, float r, float g, float b)
+void c2DRender::func_0019B5A0(float a, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = a;

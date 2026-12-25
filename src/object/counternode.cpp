@@ -7,15 +7,15 @@
 #include "ui/overlaycolours.h"
 
 // The world's object tables (Tricky's placeholder class name; its object is at 0x00299CC8 here).
-class cObjUnknown346488;
+class cCourseData;
 class cWorldIntersectType;
 struct tIntersectInfo;
-extern cObjUnknown346488 D_00299CC8;
+extern cCourseData gCourseData;
 // The number of an instance's script of a kind, below zero for none.
-int func_00222970(cObjUnknown346488* table, tInstanceRecord* inst, int kind);
-float func_0021ED18(cObjUnknown346488* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
+int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
+float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
 // Starts a script on an instance (object/scriptnode).
-void func_00124338(int script, void* unknown);
+void startScript(int script, void* unknown);
 
 // Read an instance's reference from the replay and write it (the replay code's).
 class cAIUnknownRefItem;
@@ -85,9 +85,9 @@ INCLUDE_ASM("object/counternode", runExpireScript__15cControllerNode);
 #ifdef SKIP_ASM
 bool cControllerNode::runExpireScript()
 {
-    int script = func_00222970(&D_00299CC8, Instance, 3);
+    int script = getWScriptHeaderId(&gCourseData, Instance, 3);
     if (script >= 0) {
-        func_00124338(script, Instance);
+        startScript(script, Instance);
         return true;
     }
     return false;
@@ -129,19 +129,19 @@ void cControllerNode::clearActiveNode(tInstanceRecord* inst)
 }
 #endif
 
-INCLUDE_ASM("object/counternode", func_001223C8__15cControllerNodePvT1);
+INCLUDE_ASM("object/counternode", intersectInstance__15cControllerNodePvT1);
 #ifdef SKIP_ASM
-float cControllerNode::func_001223C8(void* input, void* output)
+float cControllerNode::intersectInstance(void* input, void* output)
 {
-    return func_0021ED18(&D_00299CC8, static_cast<cWorldIntersectType*>(input), static_cast<tIntersectInfo*>(output),
+    return instanceIntersect(&gCourseData, static_cast<cWorldIntersectType*>(input), static_cast<tIntersectInfo*>(output),
                          Instance);
 }
 #endif
 
-INCLUDE_ASM("object/counternode", func_001223F0__15cControllerNode);
+INCLUDE_ASM("object/counternode", makeThisDead__15cControllerNode);
 #ifdef SKIP_ASM
 // Replaces this node with a dead node for its instance.
-void cControllerNode::func_001223F0()
+void cControllerNode::makeThisDead()
 {
     tInstanceRecord* inst = Instance;
     delete this;
@@ -255,9 +255,9 @@ INCLUDE_ASM("object/counternode", update__12cCounterNode);
 void cCounterNode::update()
 {
     if (Count <= 0) {
-        int script = func_00222970(&D_00299CC8, Instance, 4);
+        int script = getWScriptHeaderId(&gCourseData, Instance, 4);
         if (script >= 0) {
-            func_00124338(script, Instance);
+            startScript(script, Instance);
         }
         expire(false);
     } else if (StateUnknown0C > 0 && --StateUnknown0C == 0) {
@@ -381,7 +381,7 @@ INCLUDE_ASM("object/counternode", func_00122C10__15cControllerNode);
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C18__15cControllerNode);
+INCLUDE_ASM("object/counternode", getBounds__15cControllerNode);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
@@ -391,12 +391,12 @@ INCLUDE_ASM("object/counternode", func_00122C20__15cControllerNodeP13tMakeNodeDa
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C28__15cControllerNodeRC8t4VectorRC8t3Vector);
+INCLUDE_ASM("object/counternode", setPosition__15cControllerNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C30__15cControllerNode);
+INCLUDE_ASM("object/counternode", makeBounds__15cControllerNode);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
@@ -406,12 +406,12 @@ INCLUDE_ASM("object/counternode", func_00122C38__15cControllerNode);
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C40__15cControllerNodePC12tCollideInfoT1);
+INCLUDE_ASM("object/counternode", bump__15cControllerNodePC12tCollideInfoT1);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C68__15cControllerNodePC11tScriptPoseT1P12tScriptRider);
+INCLUDE_ASM("object/counternode", onCollide__15cControllerNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
@@ -421,32 +421,32 @@ INCLUDE_ASM("object/counternode", func_00122C70__15cControllerNode);
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00186CC0__15cControllerNode);
+INCLUDE_ASM("object/counternode", getInstance__15cControllerNode);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C80__15cControllerNode);
+INCLUDE_ASM("object/counternode", hasBounds__15cControllerNode);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C88__15cControllerNode);
+INCLUDE_ASM("object/counternode", canWakeUp__15cControllerNode);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C90__15cControllerNode);
+INCLUDE_ASM("object/counternode", wakeUp__15cControllerNode);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C98__15cControllerNode);
+INCLUDE_ASM("object/counternode", goIdle__15cControllerNode);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122CA0__15cControllerNode);
+INCLUDE_ASM("object/counternode", isIdle__15cControllerNode);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif
