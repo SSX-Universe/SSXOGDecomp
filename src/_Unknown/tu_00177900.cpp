@@ -327,9 +327,9 @@ int cFE3DStartScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00177E20__16cFE3DStartScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF38__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-void cFE3DStartScreen::func_00177E20()
+void cFE3DStartScreen::func_0016CF38()
 {
     if (UnknownB50) {
         UnknownB50->func_0016AF90();
@@ -933,9 +933,9 @@ int cFE3DTrackSelectScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00179618__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016F8F8__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-void cFE3DTrackSelectScreen::func_00179618()
+void cFE3DTrackSelectScreen::func_0016F8F8()
 {
     cFE3DScreen::func_0016F8F8();
     func_001787F0();
@@ -1021,9 +1021,9 @@ int cFE3DTrackSelectScreen::func_00170AB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00179998__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB0__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-int cFE3DTrackSelectScreen::func_00179998()
+int cFE3DTrackSelectScreen::func_00170AB0()
 {
     if (D_002C4A00 == 2 && (func_0016DE00(UnknownB50->Unknown46C)->Unknown98 & 8)) {
         return 1;
@@ -1602,16 +1602,16 @@ extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017B170);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00168BD8__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // 59.90%: checked against the assembly; the behaviour is the same; retail has the identity and rotations in line,
 // with another frame and other registers
 // Draws the board screen's rider and board: a camera of the board's own, the two turns moving on, and both models.
-extern "C" void func_0017B170(cFE3DBoardObject* board)
+void cFE3DBoardObject::func_00168BD8()
 {
-    cFE3DRiderScreen* screen = reinterpret_cast<cFE3DRiderScreen*>(board->Unknown334);
+    cFE3DRiderScreen* screen = reinterpret_cast<cFE3DRiderScreen*>(Unknown334);
     char* module = *reinterpret_cast<char**>(reinterpret_cast<char*>(screen) + 0xB3C);
-    char* rider = *reinterpret_cast<char**>(module + 0x364 + board->Unknown298 * 4);
+    char* rider = *reinterpret_cast<char**>(module + 0x364 + Unknown298 * 4);
     if (!*reinterpret_cast<int*>(rider + 0x6C4C)) {
         return;
     }
@@ -1623,32 +1623,32 @@ extern "C" void func_0017B170(cFE3DBoardObject* board)
     const tBoardCamera* cameras = *reinterpret_cast<int*>(reinterpret_cast<char*>(screen) + 0xB38) == 5
                                       ? D_00283D60
                                       : D_00283CC0;
-    const tBoardCamera* camera = &cameras[board->Unknown29C];
+    const tBoardCamera* camera = &cameras[Unknown29C];
     t4Vector position(camera->X, camera->Y, camera->Z, 1.0f);
     func_001BD328(&D_00295E90, &position, camera->Pitch, camera->Yaw, 0.0f);
-    if (!board->Unknown2C0) {
-        if (board->Unknown2E4) {
-            int elapsed = (D_002852F8.Unknown6DC - board->Unknown2E8) % 120;
-            board->Unknown2C4 = board->Unknown2EC + board->Unknown2E4 * elapsed * 2 * 3.1415927f / 120.0f;
+    if (!Unknown2C0) {
+        if (Unknown2E4) {
+            int elapsed = (D_002852F8.Unknown6DC - Unknown2E8) % 120;
+            Unknown2C4 = Unknown2EC + Unknown2E4 * elapsed * 2 * 3.1415927f / 120.0f;
         }
-        if (board->Unknown300.Vector.X != board->Unknown2B0.Vector.X ||
-            board->Unknown300.Vector.Y != board->Unknown2B0.Vector.Y ||
-            board->Unknown300.Vector.Z != board->Unknown2B0.Vector.Z ||
-            board->Unknown300.Vector.W != board->Unknown2B0.Vector.W) {
-            board->Unknown300 = board->Unknown300 + (board->Unknown2B0 - board->Unknown300) / 20.0f;
+        if (Unknown300.Vector.X != Unknown2B0.Vector.X ||
+            Unknown300.Vector.Y != Unknown2B0.Vector.Y ||
+            Unknown300.Vector.Z != Unknown2B0.Vector.Z ||
+            Unknown300.Vector.W != Unknown2B0.Vector.W) {
+            Unknown300 = Unknown300 + (Unknown2B0 - Unknown300) / 20.0f;
         }
-        if (board->Unknown310 != board->Unknown2C4) {
-            board->Unknown310 += func_0015BEC0(board->Unknown2C4, board->Unknown310) / 10.0f;
+        if (Unknown310 != Unknown2C4) {
+            Unknown310 += func_0015BEC0(Unknown2C4, Unknown310) / 10.0f;
         }
     }
-    float turn = func_0015BEC0(board->Unknown310, 0.0f);
-    board->Unknown310 = turn;
+    float turn = func_0015BEC0(Unknown310, 0.0f);
+    Unknown310 = turn;
     t4Matrix matrix;
     for (int i = 0; i < 4; i++) {
         matrix.Rows[i] = t4Vector(i == 0 ? 1.0f : 0.0f, i == 1 ? 1.0f : 0.0f, i == 2 ? 1.0f : 0.0f,
                                   i == 3 ? 1.0f : 0.0f);
     }
-    matrix.translate(board->Unknown300);
+    matrix.translate(Unknown300);
     matrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), turn);
     tUnknown1EE3E8* model = reinterpret_cast<tUnknown1EE3E8*>(rider + 0x6CC);
     const float* offset = reinterpret_cast<const float*>(rider + 0x472C);
@@ -1656,38 +1656,38 @@ extern "C" void func_0017B170(cFE3DBoardObject* board)
     t4Vector scaled(offset[0] * scale, offset[1] * scale, offset[2] * scale, 1.0f);
     matrix.translate(scaled);
     model->func_001EF098(reinterpret_cast<int>(&matrix));
-    if (!board->Unknown2C0) {
-        if (board->Unknown2F0) {
-            int elapsed = (D_002852F8.Unknown6DC - board->Unknown2F8) % 120;
-            board->Unknown2E0 = board->Unknown2FC + board->Unknown2F0 * elapsed * 2 * 3.1415927f / 120.0f;
+    if (!Unknown2C0) {
+        if (Unknown2F0) {
+            int elapsed = (D_002852F8.Unknown6DC - Unknown2F8) % 120;
+            Unknown2E0 = Unknown2FC + Unknown2F0 * elapsed * 2 * 3.1415927f / 120.0f;
         }
-        if (board->Unknown320.Vector.X != board->Unknown2D0.Vector.X ||
-            board->Unknown320.Vector.Y != board->Unknown2D0.Vector.Y ||
-            board->Unknown320.Vector.Z != board->Unknown2D0.Vector.Z ||
-            board->Unknown320.Vector.W != board->Unknown2D0.Vector.W) {
-            board->Unknown320 = board->Unknown320 + (board->Unknown2D0 - board->Unknown320) / 20.0f;
+        if (Unknown320.Vector.X != Unknown2D0.Vector.X ||
+            Unknown320.Vector.Y != Unknown2D0.Vector.Y ||
+            Unknown320.Vector.Z != Unknown2D0.Vector.Z ||
+            Unknown320.Vector.W != Unknown2D0.Vector.W) {
+            Unknown320 = Unknown320 + (Unknown2D0 - Unknown320) / 20.0f;
         }
-        if (board->Unknown330 != board->Unknown2E0) {
-            board->Unknown330 += func_0015BEC0(board->Unknown2E0, board->Unknown330) / 10.0f;
+        if (Unknown330 != Unknown2E0) {
+            Unknown330 += func_0015BEC0(Unknown2E0, Unknown330) / 10.0f;
         }
     }
-    board->Unknown330 = func_0015BEC0(board->Unknown330, 0.0f);
+    Unknown330 = func_0015BEC0(Unknown330, 0.0f);
     t4Matrix boardMatrix;
     for (int j = 0; j < 4; j++) {
         boardMatrix.Rows[j] = t4Vector(j == 0 ? 1.0f : 0.0f, j == 1 ? 1.0f : 0.0f, j == 2 ? 1.0f : 0.0f,
                                        j == 3 ? 1.0f : 0.0f);
     }
     func_0017E980(reinterpret_cast<tUnknown17E980*>(rider + 0x474C));
-    t4Vector stand(D_00283E00[board->Unknown29C].X, 0.0f, D_00283E00[board->Unknown29C].Y, 0.0f);
-    t4Vector place = board->Unknown320 + stand;
+    t4Vector stand(D_00283E00[Unknown29C].X, 0.0f, D_00283E00[Unknown29C].Y, 0.0f);
+    t4Vector place = Unknown320 + stand;
     boardMatrix.translate(place);
     boardMatrix.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), 1.5707964f);
-    boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), board->Unknown330);
+    boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Unknown330);
     model->func_001EF088(reinterpret_cast<int>(&boardMatrix));
     model->func_001EF0B0(2);
     func_00131838(&D_00295E90);
-    screen->func_0017C4B8(reinterpret_cast<int>(rider), board->Unknown2C0, 0);
-    screen->func_0017E8C0(reinterpret_cast<int>(rider), board->Unknown2C0);
+    screen->func_0017C4B8(reinterpret_cast<int>(rider), Unknown2C0, 0);
+    screen->func_0017E8C0(reinterpret_cast<int>(rider), Unknown2C0);
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
     D_002913B0.setView(*D_00295E90.Unknown3D4);
@@ -1796,10 +1796,10 @@ void cFE3DRiderScreen::func_0017C0E0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017C140__16cFE3DRiderScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__16cFE3DRiderScreeni);
 #ifdef SKIP_ASM
 // The rider screen's draw: the heading and a marker under it.
-void cFE3DRiderScreen::func_0017C140(int arg)
+void cFE3DRiderScreen::func_0016CF98(int arg)
 {
     cFE3DScreen::func_0016CF98(arg);
     if (!UnknownB50) {
@@ -2494,9 +2494,9 @@ int cFE3DCharCustScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__16cFE3DRiderScreenii);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__19cFE3DCharCustScreenii);
 #ifdef SKIP_ASM
-void cFE3DRiderScreen::func_0017E8C0(int a, int b)
+void cFE3DCharCustScreen::func_0017E8C0(int a, int b)
 {
     func_0017C4B8(a, b, 1);
 }
@@ -2575,7 +2575,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0016CF98__19cFE3DCharCustScreeni);
 // Draws the character screen: the two hints over the board or item, the title, the buttons and the popup.
 void cFE3DCharCustScreen::func_0016CF98(int arg)
 {
-    func_0017C140(arg);
+    cFE3DRiderScreen::func_0016CF98(arg);
     switch (UnknownBD0) {
     case 0:
     case 1:
@@ -2818,10 +2818,10 @@ int cFE3DRiderScreen::func_0017E8B8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__16cFE3DRiderScreenii);
 #ifdef SKIP_ASM
-// Empty; a vtable slot's function, not the override of that name above.
-extern "C" void func_0017E8C0()
+// The rider screen's slot 22, empty.
+void cFE3DRiderScreen::func_0017E8C0(int a, int b)
 {
 }
 #endif

@@ -617,14 +617,14 @@ int cFE3DCharSelScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00171DC0);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_0016CF38__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // Updates the screen; while the gallery's banks are loading, keeps the model views' poses going.
-extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
+void cFE3DCharSelScreen::func_0016CF38()
 {
-    screen->cFE3DScreen::func_0016CF38();
+    cFE3DScreen::func_0016CF38();
     if (D_002795B8.func_00146C50()) {
-        cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(screen) + 0xB90);
+        cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(this) + 0xB90);
         if (view) {
             int i = 1;
             do {
@@ -638,23 +638,6 @@ extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
             } while (i++ < 2);
         }
     }
-    screen->UnknownBA4->func_001748C0();
-}
-#endif
-#ifdef SKIP_ASM
-void cFE3DCharSelScreen::func_0016CF38()
-{
-    cFE3DRiderScreen::func_0016CF38();
-    if (D_002795B8.func_00146C50()) {
-        cFE3DBoardObject* board = UnknownB90;
-        if (board) {
-            for (int i = 1; i < 2; i++) {
-                board->Unknown2C0 = i == 2;
-                board->func_00168BD8();
-                board->Unknown2C0 = 0;
-            }
-        }
-    }
     UnknownBA4->func_001748C0();
 }
 #endif
@@ -663,7 +646,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_0016CF98__18cFE3DCharSelScreeni);
 #ifdef SKIP_ASM
 void cFE3DCharSelScreen::func_0016CF98(int arg)
 {
-    func_0017C140(arg);
+    cFE3DRiderScreen::func_0016CF98(arg);
     UnknownB3C->func_001686C0(arg);
     UnknownBA4->func_001748C8(arg);
 }
@@ -707,11 +690,11 @@ void cFE3DCharSelScreen::func_0016F8F8()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$func_00170B68__11tFE3DColourfff);
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_001720B0__FPCi);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AC8__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-bool func_001720B0(const int* object)
+int cFE3DCharSelScreen::func_00170AC8()
 {
-    return object[0xBA0 / 4] == 0;
+    return UnknownBA0 == 0;
 }
 #endif
 
