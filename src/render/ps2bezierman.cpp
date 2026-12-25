@@ -475,7 +475,8 @@ void cPS2BezierMan::func_001D69C8(const t4Vector* vector, const tDrawMatrix* fir
 #endif
 
 INCLUDE_ASM("render/ps2bezierman", DrawPatches__13cPS2BezierMan);
-// 98.0%: the texture ids are compared in another register before being passed, and the list countdown uses another
+// 98.0%: checked against the assembly; the behaviour is the same; the texture ids are compared in other registers
+// and a few loads differ.
 #ifdef SKIP_ASM
 // Draws the four lists, the mixed one with each patch's levels of detail.
 void cPS2BezierMan::DrawPatches()
