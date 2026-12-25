@@ -908,8 +908,8 @@ void cReplayControlOverlay::drawTimelineMarks()
         return;
     }
     beginTimelineView(this);
-    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     int now = D_002852F8.getGame()->Replay->PlaybackTick;
+    tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB red(0.7f, 1.0f, 0.0f, 0.0f);
     tARGB yellow(0.7f, 1.0f, 1.0f, 0.0f);
     tARGB green(0.5f, 0.0f, 1.0f, 0.0f);
@@ -969,9 +969,12 @@ void cReplayControlOverlay::drawTimelineMarks()
     }
     if (FullControls && Marking) {
         gShapeRenderer.setColour(marked);
+        int from = MarkStartTick;
         int to = first + ViewTicks;
-        int from = first < MarkStartTick ? MarkStartTick : first;
         int tick = D_002852F8.getGame()->Replay->PlaybackTick;
+        if (first > from) {
+            from = first;
+        }
         if (tick < to) {
             to = tick;
         }
@@ -1040,9 +1043,8 @@ void cReplayControlOverlay::showMessage(int value)
 
 INCLUDE_ASM("ui/replayoverlay", drawTimeline__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 94.1%: checked against the assembly; registers and the order of the first stores
+// 99.3%: checked against the assembly; the delay slot of the first drawLine
 // The panel's view of the whole recording: the camera cuts, the kept slots, the marked part and where the replay is.
-// 99.3%: the delay slot of the first drawLine
 void cReplayControlOverlay::drawTimeline()
 {
     if (!Moving && !Target) {
