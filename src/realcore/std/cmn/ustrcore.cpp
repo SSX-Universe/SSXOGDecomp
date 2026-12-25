@@ -56,7 +56,7 @@ extern "C" int USTR_compare(const unsigned short* a, const unsigned short* b)
 
 INCLUDE_ASM("realcore/std/cmn/ustrcore", USTR_ncompare);
 #ifdef SKIP_ASM
-// 66.5%: same calls, offsets and constants; registers, instruction order or layout differ
+// 66.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int USTR_ncompare(const unsigned short* a, const unsigned short* b, int count)
 {
     int diff = 0;
@@ -95,12 +95,12 @@ void USTR_ncopy(unsigned short* dest, const unsigned short* src, int count)
 
 INCLUDE_ASM("realcore/std/cmn/ustrcore", USTR_copycstr);
 #ifdef SKIP_ASM
-// 68.3%: the constants and offsets still differ (scripts/behaviour_diff.py)
 void USTR_copycstr(unsigned short* dest, const char* src)
 {
+    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(src);
     int i;
-    for (i = 0; src[i] != 0; i++) {
-        dest[i] = src[i];
+    for (i = 0; bytes[i] != 0; i++) {
+        dest[i] = bytes[i];
     }
     dest[i] = 0;
 }

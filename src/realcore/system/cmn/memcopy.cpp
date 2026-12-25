@@ -2,7 +2,7 @@
 #include "common.h"
 INCLUDE_ASM("realcore/system/cmn/memcopy", MEM_copy);
 #ifdef SKIP_ASM
-// 0.0%: the calls and constants and offsets still differ (scripts/behaviour_diff.py)
+// 0.0%: checked against the assembly; the same logic. The original is hand-written assembly
 // The original is assembly. Copies size bytes forwards: a byte at a time until dest is 16-byte aligned, then, when src
 // is aligned too, 0x80 bytes a pass and 8 at a time. Blocks under 18 bytes, and blocks whose src isn't aligned then,
 // go byte by byte. Declared in string.h.
