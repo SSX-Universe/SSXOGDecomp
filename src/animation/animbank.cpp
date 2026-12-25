@@ -326,7 +326,7 @@ cUnknown146910::cUnknown146910() : State(0)
 
 INCLUDE_ASM("animation/animbank", createClipNode__14cUnknown146910ii);
 #ifdef SKIP_ASM
-// 98.5%: i, the state and the child count are in each other's saved registers.
+// 98.9%: i and the state are in each other's saved registers.
 cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < 34);
@@ -337,7 +337,7 @@ cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
     state->Index = clip;
     ASSERT(this);
     state->Bank = bank;
-    int children = state->Unknown08->Children;
+    short children = state->Unknown08->Children;
     for (int next = clip + 1; i < children; i++, next++) {
         cUnknownClip* child = static_cast<cUnknownClip*>(PoolA.allocClipNode());
         (bank + Entries)->initClip(next, child);
@@ -758,12 +758,11 @@ extern "C" void freeClipTree(cUnknownClip* self)
 
 INCLUDE_ASM("animation/animbank", setStateClip);
 #ifdef SKIP_ASM
-// 86.8%: differing rows checked against the assembly; the behaviour is the same; register allocation and one saved register more in
-// retail
+// 96.4%: retail has one saved register and a 16-byte local more.
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 {
     unsigned short* code = &kPlayerClipCodes[clip][state->getBoarder()->BoardKind];
-    if (*code != state->Unknown230[layer]) {
+    if (*code != *(state->Unknown230 + layer)) {
         state->Unknown230[layer] = *code;
         ASSERT(state);
         if (state->Anims[layer] != 0) {
