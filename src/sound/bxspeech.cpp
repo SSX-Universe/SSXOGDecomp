@@ -164,8 +164,8 @@ int func_001EF898()
 
 INCLUDE_ASM("sound/bxspeech", func_001EF8F0__8cBXAudioii);
 #ifdef SKIP_ASM
-// 80%: retail stores the language in the delay slot of the call to func_001EF838
-// Sends event 0 with a value, a channel as a bit and the language, then plays what the speech library chose.
+// 80.00%: checked against the assembly; the behaviour is the same; retail stores the language in the delay slot of the
+// call to func_001EF838
 void cBXAudio::func_001EF8F0(int value, int channel)
 {
     int mask = 1 << channel;
@@ -1113,7 +1113,8 @@ static inline int getTrickEventB(int id)
 
 INCLUDE_ASM("sound/bxspeech", func_001F0B28__8cBXAudioP12tSpeechTricki);
 #ifdef SKIP_ASM
-// 95%: retail keeps the game's address for its second read, and builds the first flags in another order
+// 95.37%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
+// its second read of the game, and builds the first words of the event in another order
 void cBXAudio::func_001F0B28(tSpeechTrick* trick, int points)
 {
     cReplay* replay = getReplay();
@@ -1594,7 +1595,8 @@ extern "C" void SetRankingBits(int* flags, int surface, int kind)
 
 INCLUDE_ASM("sound/bxspeech", func_001F19D0__8cBXAudioP8cBoarderii);
 #ifdef SKIP_ASM
-// 74%: retail forms D_002852F8's address for each read of the game and keeps a second copy of the game's pointer
+// 74.44%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
+// the second read of the game and keeps a second copy of the game's pointer
 void cBXAudio::func_001F19D0(cBoarder* rider, int surface, int kind)
 {
     cReplay* replay = getReplay();
@@ -1790,8 +1792,8 @@ int func_001F2138()
 
 INCLUDE_ASM("sound/bxspeech", func_001F2190__8cBXAudio);
 #ifdef SKIP_ASM
-// 80%: the saved registers are given out in another order
-// Descriptive name. An inline: retail forms the object's address and then the part's.
+// 85.75%: checked against the assembly; the behaviour is the same; the saved registers and the code of the kind test
+// in the inner loop
 static inline tRaceRoster& getCourse(cGameData& data)
 {
     return data.Roster;
@@ -1808,7 +1810,7 @@ void cBXAudio::func_001F2190()
         case 5: {
             int surface = GetFocusRider()->Unknown110;
             if (mode == 5) {
-                if (GetFocusRider()->Unknown420 > 0.0f) {
+                if (GetFocusRider()->Unknown418 > 0.0f) {
                     switch (func_00159328(gGameData.Unknown1714[0], getCourse(gGameData).getTrack())) {
                     case 0:
                         surface = 0;
@@ -1838,51 +1840,55 @@ void cBXAudio::func_001F2190()
             if (flags & 0x78) {
                 func_001F0490(&surfaceFlags, &language);
                 func_00209728(0);
-                for (int i = 0; i < D_002C4694; i++) {
+                int count = D_002C4694;
+                for (int i = 0; i < count; i++) {
                     int found = 0;
                     for (int j = 0; j < i; j++) {
                         unsigned int kind = D_0027E9A8[i].Unknown04;
                         unsigned int other = D_0027E9A8[j].Unknown04;
-                        if (kind == other || (kind < 3 && other <= 2)) {
+                        if (kind == other) {
+                            found = 1;
+                        }
+                        if (kind < 3 && other < 3) {
                             found = 1;
                         }
                     }
                     if (!found) {
+                        int event;
                         switch (D_0027E9A8[i].Unknown04) {
                         case 0:
                         case 1:
-                        case 2: {
-                            int event = 8;
+                        case 2:
+                            event = 8;
                             func_001F03F0(&event, &language);
                             int trackFlags;
                             func_001F1608(&trackFlags, D_0027E9A8[i].Unknown08);
                             func_001F0398(&trackFlags, &language);
                             break;
-                        }
-                        case 3: {
-                            int event = 0x10;
+                        case 3:
+                            event = 0x10;
                             func_001F03F0(&event, &language);
                             break;
-                        }
-                        case 4: {
-                            int event = 2;
+                        case 4:
+                            event = 2;
                             func_001F03F0(&event, &language);
                             break;
-                        }
-                        case 5: {
-                            int event = 4;
+                        case 5:
+                            event = 4;
                             func_001F03F0(&event, &language);
                             break;
-                        }
+                        case 6:
+                        case 7:
+                            break;
                         }
                         func_00209728(0);
                     }
                 }
             }
-            if (surface < 3) {
-                func_001F02D8(&otherFlags, &surfaceFlags, &language);
-            } else {
+            if (surface >= 3) {
                 func_001F0340(&flags, &language);
+            } else {
+                func_001F02D8(&otherFlags, &surfaceFlags, &language);
             }
             func_00209728(0);
             break;
@@ -1996,7 +2002,7 @@ void cBXAudio::func_001F27C0(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", func_001F2850__8cBXAudioi);
 #ifdef SKIP_ASM
-// 94%: the language switch's last two blocks are in another order
+// 93.56%: checked against the assembly; the behaviour is the same; the order of the language switch's last two blocks
 void cBXAudio::func_001F2850(int speaker)
 {
     int language = getSpeechLanguage();
@@ -2053,6 +2059,8 @@ INCLUDE_ASM("sound/bxspeech", _GLOBAL_$I$func_001EF838);
 
 INCLUDE_ASM("sound/bxspeech", func_001F2A78);
 #ifdef SKIP_ASM
+// 71.43%: checked against the assembly; the behaviour is the same; retail's empty variadic function also saves the
+// float argument registers (docs/notes/compiler_versions.md)
 // An empty variadic function: retail saves the float argument registers too, which no compiler tried does
 // (docs/notes/compiler_versions.md).
 extern "C" void func_001F2A78(const char* format, ...)
