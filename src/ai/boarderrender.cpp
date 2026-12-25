@@ -1049,7 +1049,6 @@ void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, 
 
 INCLUDE_ASM("ai/boarderrender", addParticle__11cCarveSprayRC20tBoarderRenderVectori);
 #ifdef SKIP_ASM
-// 98.9%: differing rows checked against the assembly; one store is scheduled after a register restore.
 // Adds a particle of about this colour at the start of the trail.
 void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
 {
@@ -1070,13 +1069,12 @@ void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
     float scroll = NumAdded * 0.25f;
     NumAdded++;
     particle.Unknown90 = scroll - (static_cast<int>(scroll * (1.0f / 64.0f)) * 64.0f + 32.0f);
-    particle.Unknown9C = arg;
+    particle.Unknown9C = static_cast<tBool>(arg);
 }
 #endif
 
 INCLUDE_ASM("ai/boarderrender", render__11cCarveSpray);
 #ifdef SKIP_ASM
-// 98.8%: differing rows checked against the assembly; registers.
 // Draws the trail: a fan from the board to the newest particle, then three bands along the older ones.
 void cCarveSpray::render()
 {

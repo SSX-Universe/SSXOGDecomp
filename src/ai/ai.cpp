@@ -16,6 +16,7 @@
 #include "input/input.h"
 #include "input/padcache.h"
 #include "main/game.h"
+#include "main/gametable.h"
 #include "ai/computer.h"
 #include "ai/player.h"
 #include "ai/boarder.h"
@@ -41,7 +42,7 @@ struct tRaceSettings {
     /* 0x000 */ int Count;
     /* 0x004 */ tRaceRider Riders[6];
     /* 0x274 */ int Track;
-    /* 0x278 */ int Mode;
+    /* 0x278 */ tGameMode Mode;
     /* 0x27C */ unsigned int Seed;
 };
 
@@ -447,7 +448,6 @@ void cAI::endLesson()
 
 INCLUDE_ASM("ai/ai", rankRiders__3cAIi);
 #ifdef SKIP_ASM
-// 98.8%: checked against the assembly; one store is placed one row earlier.
 void cAI::rankRiders(int arg)
 {
     tRaceSettingsAll& settings = raceSettings(gGameData);

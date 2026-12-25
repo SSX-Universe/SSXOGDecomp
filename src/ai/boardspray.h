@@ -65,7 +65,7 @@ struct tBoardSprayParticle1C20 {
     /* 0x90 */ float Unknown90; // where its texture is along the trail
     /* 0x94 */ float Unknown94; // its age
     /* 0x98 */ char Unknown98[4];
-    /* 0x9C */ int Unknown9C;
+    /* 0x9C */ tBool Unknown9C;
 };
 
 class cCarveSpray {

@@ -154,25 +154,32 @@ static inline float clampColour(float value, float max)
     return value;
 }
 
-// Descriptive names: the draw state's tint (128 is 1.0).
-static inline void getTint(tRGB& colour)
+// Descriptive names, all inferred: the draw state's tint (128 is 1.0) and the brightness.
+static inline tRGB getTint(cPS2GraphicsMan* graphics)
 {
-    colour.R = static_cast<float>(D_002913B0.RGBAScale[0]) * (1.0f / 128.0f);
-    colour.G = static_cast<float>(D_002913B0.RGBAScale[1]) * (1.0f / 128.0f);
-    colour.B = static_cast<float>(D_002913B0.RGBAScale[2]) * (1.0f / 128.0f);
+    tRGB colour;
+    colour.R = static_cast<float>(graphics->RGBAScale[0]) * (1.0f / 128.0f);
+    colour.G = static_cast<float>(graphics->RGBAScale[1]) * (1.0f / 128.0f);
+    colour.B = static_cast<float>(graphics->RGBAScale[2]) * (1.0f / 128.0f);
+    return colour;
+}
+
+static inline void setBrightness(cPS2GraphicsMan* graphics, float brightness)
+{
+    graphics->FilterBrightness = clampColour(brightness, 2.0f);
 }
 
 // The tint's alpha, which only some callers set. Retail keeps the conversion's call although it knows the result.
-static inline void setTintAlpha(float alpha)
+static inline void setTintAlpha(cPS2GraphicsMan* graphics, float alpha)
 {
-    D_002913B0.RGBAScale[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
+    graphics->RGBAScale[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
 }
 
-static inline void setTint(const tRGB& colour)
+static inline void setTint(cPS2GraphicsMan* graphics, tRGB colour)
 {
-    D_002913B0.RGBAScale[0] = static_cast<unsigned int>(clampColour(colour.R, 1.0f) * 128.0f);
-    D_002913B0.RGBAScale[1] = static_cast<unsigned int>(clampColour(colour.G, 1.0f) * 128.0f);
-    D_002913B0.RGBAScale[2] = static_cast<unsigned int>(clampColour(colour.B, 1.0f) * 128.0f);
+    graphics->RGBAScale[0] = static_cast<unsigned int>(clampColour(colour.R, 1.0f) * 128.0f);
+    graphics->RGBAScale[1] = static_cast<unsigned int>(clampColour(colour.G, 1.0f) * 128.0f);
+    graphics->RGBAScale[2] = static_cast<unsigned int>(clampColour(colour.B, 1.0f) * 128.0f);
 }
 #endif
 
@@ -414,13 +421,10 @@ void cApplication::Purge()
 
 INCLUDE_ASM("bx/appman", Run__12cApplication);
 #ifdef SKIP_ASM
-// 85.98%: checked against the assembly; the behaviour is the same; retail keeps the race settings' address for the
-// whole loop and loads the track through it
 void cApplication::Run()
 {
     debug_printf("cApplication::Run\n");
-nextRace: // a goto loop: retail does not rotate it
-    {
+    while (1) {
         if (gGameData.Unknown1670 & 0x1B) {
             gAnimBankMan.streamFrontEndBanks();
             Unknown6F0 = new ("Front End", 0x80000000) tFE3DModule;
@@ -445,8 +449,9 @@ nextRace: // a goto loop: retail does not rotate it
 
         unsigned int rider = 0x18;
         int found = 0;
-        for (int i = 0; i < getRace().Count; i++) {
-            tUnknownRiderSetting& setting = reinterpret_cast<tUnknownRiderSetting*>(getRace().Players)[i];
+        tRaceRoster* race = gGameData.getRoster();
+        for (int i = 0; i < race->NumPlayers; i++) {
+            tUnknownRiderSetting& setting = reinterpret_cast<tUnknownRiderSetting*>(race->Players)[i];
             if (setting.Unknown54 >= 0 && setting.Rider < 8) {
                 unsigned int candidate = setting.Rider;
                 found++;
@@ -460,8 +465,8 @@ nextRace: // a goto loop: retail does not rotate it
         }
         Unknown6F4 = new ("FELoadMan", 0x10) cUnknown217618(rider);
     }
-    goto nextRace;
 }
+
 #endif
 
 INCLUDE_ASM("bx/appman", endLoadModule__12cApplication);
@@ -555,8 +560,6 @@ void cApplication::setLanguage(int language)
 
 INCLUDE_ASM("bx/appman", __14cUnknown184250);
 #ifdef SKIP_ASM
-// 94.4%: checked against the assembly; the behaviour is the same; this and the draw state's address are in each
-// other's saved registers
 cUnknown184250::cUnknown184250()
 {
     D_00295E90.ModuleInitTextures(0);
@@ -568,17 +571,12 @@ cUnknown184250::cUnknown184250()
     Texture = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     D_00295E90.ModuleUploadTextures();
-    tRGB white;
-    white.R = 1.0f;
-    white.G = 1.0f;
-    white.B = 1.0f;
     tRGB tint;
     tint.R = 1.0f;
     tint.G = 1.0f;
     tint.B = 1.0f;
-    setTint(tint);
-    ASSERT(file);
-    setTintAlpha(1.0f);
+    setTint(&D_002913B0, tint);
+    setTintAlpha(&D_002913B0, 1.0f);
     State = 0;
     Timer = 0;
     CardChanged = 0;
@@ -602,23 +600,24 @@ cUnknown184250::~cUnknown184250()
 
 INCLUDE_ASM("bx/appman", run__14cUnknown184250);
 #ifdef SKIP_ASM
-// 86.11%: checked against the assembly; the behaviour is the same; the loop keeps the addresses of its globals in
-// other registers and orders their loads differently
 void cUnknown184250::run()
 {
     D_002852F8.func_001839D0(1);
-    int steps = 0;
     while (!Done) {
-        while (!Done && gPadCache.GetInputs()) {
-            update();
-            steps++;
-        }
-        if (!Done && steps && D_002913B0.IsFrameReady() && !Done) {
+        int steps = 0;
+        do {
+            while (!Done && gPadCache.GetInputs()) {
+                update();
+                steps++;
+            }
+        } while (!Done && (!steps || !D_002913B0.IsFrameReady()));
+        if (!Done) {
             draw();
-            steps = 0;
         }
     }
-    while (!D_002913B0.IsFrameReady()) {
+    int ready = 0; // a local: retail makes the draw state's address anew after the loop
+    while (!ready) {
+        ready = D_002913B0.IsFrameReady();
     }
     D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
@@ -639,6 +638,7 @@ void cUnknown184250::run()
     }
     D_002852F8.func_001839D0(0);
 }
+
 #endif
 
 INCLUDE_ASM("bx/appman", getPressedButtons__14cUnknown184250);
@@ -656,13 +656,10 @@ int cUnknown184250::getPressedButtons()
 
 INCLUDE_ASM("bx/appman", update__14cUnknown184250);
 #ifdef SKIP_ASM
-// 74.57%: checked against the assembly; the behaviour is the same; the tint's clamps and the state switch are
-// allocated differently; retail merges the calls of setState into one, and reaches SaveData's members from the
-// object (both jump tables have the same shape)
 void cUnknown184250::update()
 {
     Card.Update();
-    CardChanged = Card.CardChanged(Card.Device);
+    CardChanged = Card.CardChanged(Card.getDevice());
     int pressed = getPressedButtons();
     if (Timer > 0) {
         Timer--;
@@ -673,25 +670,24 @@ void cUnknown184250::update()
     if (State == 6 && (!Card.IsBusy() || CardChanged)) {
         Card.SetReadFailed();
     }
-    cPS2MemCard* card = &Card;
-    if (!card->IsBusy()) {
+    if (!Card.IsBusy()) {
         if (CardChanged) {
             CardChanged = 0;
             setState(1);
             return;
         }
-        if (State != 1 && card->GetResult(card->Device)) {
-            if (card->GetResult(card->Device) == -10) {
+        if (State != 1 && Card.GetResult(Card.getDevice())) {
+            if (Card.GetResult(Card.getDevice()) == -10) {
                 if (State != 0x11) {
                     setState(0x11);
                     return;
                 }
-            } else if (card->GetResult(card->Device) == -0x2712) {
+            } else if (Card.GetResult(Card.getDevice()) == -0x2712) {
                 if (State != 0x12) {
                     setState(0x12);
                     return;
                 }
-            } else if (card->GetResult(card->Device) == -2) {
+            } else if (Card.GetResult(Card.getDevice()) == -2) {
                 if (State != 0xC) {
                     setState(0xC);
                     return;
@@ -707,58 +703,54 @@ void cUnknown184250::update()
         setState(1);
         break;
     case 1:
-        if (!card->IsBusy() && Timer <= 0) {
+        if (!Card.IsBusy() && Timer <= 0) {
             setState(2);
         }
         break;
     case 3:
-        if (!card->IsBusy()) {
-            if (card->GetNumFiles() > 0) {
-                if (card->IsFileSlotBroken(0)) {
+        if (!Card.IsBusy()) {
+            if (Card.GetNumFiles() <= 0) {
+                Unknown54 = 0;
+                if (Card.GetFreeSpace(Card.getDevice()) < 0x8F) {
+                    BlocksNeeded = 0x8F;
+                    setState(0xE);
+                } else {
+                    setState(8);
+                }
+            } else {
+                if (Card.IsFileSlotBroken(0)) {
                     Unknown54 = 0;
                     setState(0xD);
                 } else {
                     Unknown54 = 1;
                     setState(5);
                 }
-            } else {
-                Unknown54 = 0;
-                if (card->GetFreeSpace(card->Device) < 0x8F) {
-                    BlocksNeeded = 0x8F;
-                    setState(0xE);
-                } else {
-                    setState(8);
-                }
             }
         }
         break;
     case 5:
-        if (card->IsReadWaiting() == 1) {
+        if (Card.IsReadWaiting() == 1) {
             MEM_fill(SaveData, 0, sizeof(SaveData));
-            card->ReadData(SaveData, sizeof(SaveData));
+            Card.ReadData(SaveData, sizeof(SaveData));
             setState(6);
         }
         break;
     case 6:
-        if (card->IsReadWaiting() == 1) {
-            card->SetReadClose();
+        if (Card.IsReadWaiting() == 1) {
+            Card.SetReadClose();
             if (*reinterpret_cast<int*>(&SaveData[0x758])) {
-                char* data = SaveData;
-                int checksum = *reinterpret_cast<int*>(&data[0x126C]);
-                *reinterpret_cast<int*>(&data[0x126C]) = 0;
-                if (MEM_checksum(data, sizeof(SaveData)) != checksum) {
+                int checksum = *reinterpret_cast<int*>(&SaveData[0x126C]);
+                *reinterpret_cast<int*>(&SaveData[0x126C]) = 0;
+                if (MEM_checksum(SaveData, sizeof(SaveData)) != checksum) {
                     setState(0xD);
                     return;
                 }
-                MEM_copy(&gGameData.Unknown0004, data, sizeof(SaveData));
+                MEM_copy(gGameData.getOptions(), SaveData, sizeof(SaveData));
                 gGameData.applyOptions();
-                tRGB loaded;
-                getTint(loaded);
-                float brightness = *reinterpret_cast<float*>(&data[0x760]) + 0.5f;
-                tRGB colour = loaded;
-                D_002913B0.FilterBrightness = clampColour(brightness, 2.0f);
-                setTint(colour);
-                if (*reinterpret_cast<int*>(&data[0x738])) {
+                tRGB tint = getTint(&D_002913B0);
+                setBrightness(&D_002913B0, *reinterpret_cast<float*>(&SaveData[0x760]) + 0.5f);
+                setTint(&D_002913B0, tint);
+                if (*reinterpret_cast<int*>(&SaveData[0x738])) {
                     D_002913B0.Widescreen = 1;
                 } else {
                     D_002913B0.Widescreen = 0;
@@ -768,24 +760,24 @@ void cUnknown184250::update()
         }
         break;
     case 7:
-        if (!card->IsBusy()) {
+        if (!Card.IsBusy()) {
             setState(8);
         }
         break;
     case 8:
-        if (!card->IsBusy() && Timer <= 0) {
+        if (!Card.IsBusy() && Timer <= 0) {
             int broken = 0;
-            for (int i = 0; i < card->GetNumFiles(); i++) {
-                if (card->IsFileSlotBroken(i)) {
+            for (int i = 0; i < Card.GetNumFiles(); i++) {
+                if (Card.IsFileSlotBroken(i)) {
                     broken = 1;
                 }
             }
             if (broken) {
                 Unknown54 = 0;
                 setState(0xF);
-            } else if (card->GetNumFiles() < 4) {
-                NumFiles = card->GetNumFiles();
-                if (card->GetFreeSpace(card->Device) < 0x4CA) {
+            } else if (Card.GetNumFiles() < 4) {
+                NumFiles = Card.GetNumFiles();
+                if (Card.GetFreeSpace(Card.getDevice()) < 0x4CA) {
                     BlocksNeeded = 0x4CA;
                     setState(0x10);
                 } else {
@@ -797,7 +789,7 @@ void cUnknown184250::update()
         }
         break;
     case 10:
-        if (!card->IsBusy() && Timer <= 0) {
+        if (!Card.IsBusy() && Timer <= 0) {
             setState(0xB);
         }
         break;
@@ -809,7 +801,7 @@ void cUnknown184250::update()
             Timer = 0;
         }
         if (Timer > 0) {
-            if (!card->IsAvailable(card->Device)) {
+            if (!Card.IsAvailable(Card.getDevice())) {
                 setState(0x11);
             }
         } else {
@@ -821,12 +813,10 @@ void cUnknown184250::update()
         if (pressed & 0x880) {
             Timer = 0;
         }
-        if (Timer > 0) {
-            if (card->IsAvailable(card->Device)) {
-                setState(0xA);
-            }
-        } else {
+        if (Timer <= 0) {
             setState(0x14);
+        } else if (Card.IsAvailable(Card.getDevice())) {
+            setState(0xA);
         }
         break;
     case 13:
@@ -850,6 +840,8 @@ void cUnknown184250::update()
         break;
     case 20:
         break;
+    default:
+        ASSERT(0);
     }
 }
 #endif
@@ -950,13 +942,11 @@ void cUnknown184250::setState(int state)
 
 INCLUDE_ASM("bx/appman", drawMessage__14cUnknown184250);
 #ifdef SKIP_ASM
-// 80.10%: checked against the assembly; the behaviour is the same; retail keeps Box's address (this + 0xD00) and
-// merges two more calls of drawMessageBox
 void cUnknown184250::drawMessage()
 {
     Box.init();
     Box.setFont(&Font);
-    Box.HasShadow = 0;
+    Box.setShadow(0);
     Box.setScale(1.0f, 1.0f);
     unsigned short message[200];
     unsigned short files[104];
@@ -975,52 +965,44 @@ void cUnknown184250::drawMessage()
     case 9:
     case 10:
     case 11:
-        Box.Centred = 1;
-        Box.RightAligned = 0;
+        Box.setLineFlags(1, 0);
         formatText(message, getText(0xA6), 1);
         drawMessageBox(message, 0, 0);
         break;
     case 12:
-        Box.Centred = 1;
-        Box.RightAligned = 0;
+        Box.setLineFlags(1, 0);
         drawMessageBox(getText(0x9F), 0, 0);
         break;
     case 17:
     case 18:
-        Box.Centred = 1;
-        Box.RightAligned = 0;
+        Box.setLineFlags(1, 0);
         drawMessageBox(getText(0xA0), 0, 0);
         break;
     case 19: {
-        Box.Centred = 1;
-        Box.RightAligned = 0;
+        Box.setLineFlags(1, 0);
         unsigned short* title = getText(0xAB);
         drawMessageBox(title, 0, getText(0xA7));
         break;
     }
     case 13: {
-        Box.Centred = 1;
-        Box.RightAligned = 0;
+        Box.setLineFlags(1, 0);
         unsigned short* title = getText(0xA8);
         drawMessageBox(title, 0, getText(0xA7));
         break;
     }
     case 14:
-        Box.Centred = 1;
-        Box.RightAligned = 0;
+        Box.setLineFlags(1, 0);
         formatText(message, getText(0xA1), BlocksNeeded);
         drawMessageBox(message, 0, getText(0xA7));
         break;
     case 15: {
-        Box.Centred = 1;
-        Box.RightAligned = 0;
+        Box.setLineFlags(1, 0);
         const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xA9);
         drawMessageBox(title, 0, getText(0xA7));
         break;
     }
-    case 16:
-        Box.Centred = 1;
-        Box.RightAligned = 0;
+    case 16: {
+        Box.setLineFlags(1, 0);
         formatText(message, getText(0xA2), BlocksNeeded);
         if (NumFiles == 1) {
             copyText(files, getText(0xA4));
@@ -1029,10 +1011,12 @@ void cUnknown184250::drawMessage()
         }
         drawMessageBox(message, files, getText(0xA7));
         break;
+    }
     case 20:
-        break;
+        ASSERT(0);
     }
 }
+
 #endif
 
 INCLUDE_ASM("bx/appman", drawMessageBox__14cUnknown184250PCUsT1T1);
@@ -1148,11 +1132,10 @@ char* copyMatch(char* dest, unsigned long distance, int length)
 
 INCLUDE_ASM("bx/appman", unpackRefPack__FPCUcPci);
 #ifdef SKIP_ASM
-// 61.60%: checked against the assembly; the behaviour is the same; the unpacker's variables are allocated differently
 // Unpacks a RefPack stream (EA's compression) and returns the size of the data.
 int unpackRefPack(const unsigned char* source, char* dest, int unpack)
 {
-    int size = 0;
+    long size = 0;
     if (source) {
         int header = geti(source, 4);
         source += 2;
@@ -1164,54 +1147,78 @@ int unpackRefPack(const unsigned char* source, char* dest, int unpack)
         if (unpack) {
             int past;
             puti(&past, geti(dest + size, 4), 4);
+            int literal;
+            unsigned long first;
             for (;;) {
-                unsigned long first = static_cast<unsigned int>(geti(source, 4));
-                unsigned long distance;
-                int length;
+                first = static_cast<unsigned int>(geti(source, 4));
                 if (!(first & 0x80)) {
+                    unsigned long distance;
+                    unsigned long length;
+                    unsigned long low;
                     source += 2;
-                    int literal = first & 3;
-                    puti(dest, geti(source, 4), 4);
+                    literal = first & 3;
+                    int value = geti(source, 4);
                     source += literal;
+                    char* out = dest;
                     dest += literal;
-                    distance = ((first << 3) & 0x300) + ((first >> 8) & 0xFF) + 1;
+                    puti(out, value, 4);
+                    low = ((first >> 8) & 0xFF) + 1;
+                    distance = (first << 3) & 0x300;
+                    distance += low;
                     length = ((first >> 2) & 7) + 3;
+                    dest = copyMatch(dest, distance, length);
                 } else if (!(first & 0x40)) {
+                    unsigned long distance;
+                    unsigned long length;
+                    unsigned long low;
                     source += 3;
-                    int literal = (first >> 14) & 3;
-                    puti(dest, geti(source, 4), 4);
+                    unsigned long second = first >> 8;
+                    literal = (first >> 14) & 3;
+                    int value = geti(source, 4);
+                    char* out = dest;
                     dest += literal;
+                    puti(out, value, 4);
                     source += literal;
-                    distance = (first & 0x3F00) + (((first >> 16) & 0xFF) + 1);
+                    distance = (second << 8) & 0x3F00;
+                    low = ((first >> 16) & 0xFF) + 1;
                     length = (first & 0x3F) + 4;
+                    distance += low;
+                    dest = copyMatch(dest, distance, length);
                 } else if (!(first & 0x20)) {
+                    unsigned long distance;
+                    unsigned long length;
+                    unsigned long low;
                     source += 4;
-                    int literal = first & 3;
-                    puti(dest, geti(source, 4), 4);
+                    literal = first & 3;
+                    int value = geti(source, 4);
                     source += literal;
+                    char* out = dest;
                     dest += literal;
-                    length = (((first << 6) & 0x300) | (first >> 24)) + 5;
-                    distance = (((first << 12) & 0x10000) + ((first >> 16) & 0xFF)) + ((first & 0xFF00) + 1);
+                    puti(out, value, 4);
+                    distance = (first << 12) & 0x10000;
+                    distance += (first >> 16) & 0xFF;
+                    low = (((first >> 8) & 0xFF) << 8) + 1;
+                    distance += low;
+                    length = ((first << 6) & 0x300 | (first >> 24)) + 5;
+                    dest = copyMatch(dest, distance, length);
                 } else {
                     source++;
-                    unsigned int code = first & 0xFF;
-                    if (code >= 0xFC) {
-                        int literal = first & 3;
-                        while (literal) {
-                            *dest++ = *source++;
-                            literal--;
-                        }
-                        puti(dest, geti(&past, 4), 4);
+                    if ((first & 0xFF) < 0xFC) {
+                        literal = ((first & 0x1F) + 1) * 4;
+                        copyWords(dest, reinterpret_cast<const char*>(source), literal);
+                        dest += literal;
+                        source += literal;
+                    } else {
                         break;
                     }
-                    int count = ((first & 0x1F) + 1) << 2;
-                    copyWords(dest, reinterpret_cast<const char*>(source), count);
-                    source += count;
-                    dest += count;
-                    continue;
                 }
-                dest = copyMatch(dest, distance, length);
             }
+            literal = first & 3;
+            while (literal) {
+                *dest++ = *source++;
+                literal--;
+            }
+            puti(dest, geti(&past, 4), 4);
         }
     }
     return size;

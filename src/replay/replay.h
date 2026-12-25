@@ -289,7 +289,7 @@ public:
         return start;
     }
     /* 0x1C */ int Player;
-    /* 0x20 */ int Cmd;
+    /* 0x20 */ tReplayCommand Cmd;
     /* 0x24 */ unsigned int RecordTick;
     /* 0x28 */ unsigned int EndRecordTick;
     /* 0x2C */ unsigned int PlaybackTick;

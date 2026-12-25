@@ -46,6 +46,7 @@ struct tBoardProg {
 // The game's audio front end, on cController. Size 0xA4AA0 ("BXAudioSystem").
 class cBXAudio : public cController {
 public:
+    int* getPresetAddress() { return &mPreset; } // descriptive name; for the option menu
     cBXAudio(int MaxBanks, int numStreams);
     ~cBXAudio();
     void LoadLoadingScreenBank(); // called by the track loading screen (main/loadmodules)

@@ -107,9 +107,16 @@ public:
     /* 0x1C */ int Frames; // descriptive name
 };
 
+// Descriptive names: the text of a finishing message, and whether a view shows its messages. Enums: retail loads the
+// counts of cPopFinishOverlay ahead of stores of these.
+enum tPopLineType {
+    kPopLineEnd = -1, kPopLine0, kPopLine1, kPopLine2, kPopLine3, kPopLine4, kPopLine5, kPopLine6, kPopLine7,
+    kPopLine8, kPopLine9, kPopLine10, kPopLine11, kPopLine12, kPopLine13, kPopLine14, kPopLine15, kPopLine16,
+    kPopLine17, kPopLine18, kPopLine19
+};
 // A line of a view's finishing messages (descriptive name); a type of -1 ends a list. Size 0x10.
 struct tPopLine {
-    int Type;
+    tPopLineType Type;
     float Unknown04;
     float Unknown08;
     float Unknown0C;
@@ -134,7 +141,7 @@ public:
     /* 0x28 */ float Unknown28;
     /* 0x2C */ int Unknown2C[2]; // per view
     /* 0x34 */ int Unknown34[2];
-    /* 0x3C */ int Unknown3C[2]; // per view: show the lines
+    /* 0x3C */ tBool Unknown3C[2]; // per view: show the lines
     /* 0x44 */ int Unknown44[2]; // per view: the number of lines, the end mark among them
 
     void addPopLines(const tPopLine* lines, int view);

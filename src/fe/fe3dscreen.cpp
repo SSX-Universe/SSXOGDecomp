@@ -2,6 +2,7 @@
 // constructor calls 0x16C3D0). Role of SSX Tricky's fe/fe3dstate (cFE3DState); only trivial functions pair.
 #include "common.h"
 #ifdef SKIP_ASM
+#pragma implementation "fe3dscreen.h"
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
@@ -1140,7 +1141,7 @@ void cFE3DScreen::hideObjects(int* ids)
 
 INCLUDE_ASM("fe/fe3dscreen", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
-// 88.10%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
+// 91.5%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
 // the second mode
 void cFE3DScreen::setEntries(int* list, int side, int count)
 {
@@ -1183,7 +1184,7 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
         }
         p++;
     }
-    UnknownB1C = 1;
+    UnknownB1C = kTrue;
     selectEntry(*UnknownB14[side], side);
     highlightEntry(*UnknownB14[side], side);
 }
@@ -1623,7 +1624,7 @@ void cFE3DScreen::selectEntry(int id, int list)
     setCursorObject(id, list);
     highlightEntry(getCursorId(list), list);
     if (UnknownB1C && UnknownB38 != 3) {
-        UnknownB1C = 0;
+        UnknownB1C = kFalse;
         gpBXAudio->SayFrontEndLine(getSpeechList(), 0);
     }
 }
@@ -1973,65 +1974,37 @@ void cUnknown295E90::ScreenSetViewportWindow(float x, float y, float w, float h)
 
 INCLUDE_ASM("fe/fe3dscreen", resetIdleFrames__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::resetIdleFrames()
-{
-    UnknownB24 = 0;
-}
+// Emitted by #pragma implementation "fe3dscreen.h".
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", addIdleFrames__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::addIdleFrames(int frames)
-{
-    UnknownB24 += frames;
-}
+// Emitted by #pragma implementation "fe3dscreen.h".
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", setHelpLists__11cFE3DScreenPCiT1);
 #ifdef SKIP_ASM
-void cFE3DScreen::setHelpLists(const int* beside, const int* under)
-{
-    UnknownB28 = beside;
-    UnknownB2C = under;
-}
+// Emitted by #pragma implementation "fe3dscreen.h".
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", releasePulse__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::releasePulse()
-{
-    if (UnknownB30) {
-        float time = D_002852F8.Unknown6DC / 60.0f;
-        UnknownB30 = 0;
-        Unknown8 = time - Unknown0 - 0.25f;
-    }
-}
+// Emitted by #pragma implementation "fe3dscreen.h".
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", holdPulseLow__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::holdPulseLow()
-{
-    UnknownB30 = 1;
-    UnknownB34 = 0;
-}
+// Emitted by #pragma implementation "fe3dscreen.h".
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", holdPulseHigh__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::holdPulseHigh()
-{
-    UnknownB30 = 1;
-    UnknownB34 = 1;
-}
+// Emitted by #pragma implementation "fe3dscreen.h".
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", restartTween__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::restartTween()
-{
-    UnknownB48 = getTweenValue();
-}
+// Emitted by #pragma implementation "fe3dscreen.h".
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", input__11cFE3DScreeni);

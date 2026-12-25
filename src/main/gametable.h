@@ -42,12 +42,52 @@ public:
     /* 0x18 */ float Unknown18;
 };
 
+// The riders, by their place in gRiderRecords (descriptive names, from the records). An enum: retail loads a rider's
+// number ahead of earlier stores to ints (raiseStat and lowerStat of cGameData, tRaceRider's constructor).
+enum tGameRider {
+    kRiderNone = -1,
+    kRiderHiro = 0,
+    kRiderKaori = 1,
+    kRiderJurgen = 2,
+    kRiderMac = 3,
+    kRiderMoby = 4,
+    kRiderZoe = 5,
+    kRiderJP = 6,
+    kRiderElise = 7,
+    kRiderLuther = 8,
+    kRiderAnton = 9,
+    kRiderClaude = 10,
+    kRiderMoses = 11,
+    kRiderGuy = 12,
+    kRiderSpike = 13,
+    kRiderMike = 14,
+    kRiderRon = 15,
+    kRiderTroy = 16,
+    kRiderWilly = 17,
+    kRiderPolly = 18,
+    kRiderMacy = 19,
+    kRiderMolly = 20,
+    kRiderChase = 21,
+    kRiderSaskia = 22,
+    kRiderRuby = 23
+};
+
+// Descriptive names, all of these: retail's loads and stores of the members pass each other, so they are enums of
+// different types (loadRiderModel of cFE3DBoardObject, resetRecord and setupRacePlayer of cGameData). The constants only
+// give the range of the values.
+enum tRiderStance { kStanceRegular, kStanceGoofy };
+// Which of three kinds a board is (descriptive name; the values are only numbered).
+enum tBoardKind { tBoardKind_0, tBoardKind_1, tBoardKind_2 };
+enum tRiderTexture { kRiderTextureNone = -1, kRiderTexture0 };
+enum tRiderModel { kRiderModelNone = -1, kRiderModel0 };
+enum tRiderVoice { kRiderVoiceNone = -1, kRiderVoice0 }; // what the member is isn't known
+
 // A rider's record (0x18 bytes): eight of them in the options, and two copies in each player slot.
 struct tRiderRecord {
-    /* 0x00 */ int Rider;
+    /* 0x00 */ tGameRider Rider;
     /* 0x04 */ unsigned char Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
+    /* 0x08 */ tRiderStance Unknown08;
+    /* 0x0C */ tRiderVoice Unknown0C;
     /* 0x10 */ int Outfit; // descriptive name
     /* 0x14 */ int Board; // descriptive name
 };
@@ -125,13 +165,13 @@ struct tRacePlayer {
     /* 0x04 */ char Name[0x20];
     /* 0x24 */ int RiderRecord; // the rider's place in gRiderRecords; descriptive name
     // What the rider's model is made from (descriptive names).
-    /* 0x28 */ int Goofy;
-    /* 0x2C */ int BoardKind;
-    /* 0x30 */ int BoardTextureId;
-    /* 0x34 */ int SuitTextureId;
-    /* 0x38 */ int BodyModelId;
-    /* 0x3C */ int HeadTextureId;
-    /* 0x40 */ int HeadModelId;
+    /* 0x28 */ tRiderStance Goofy;
+    /* 0x2C */ tBoardKind BoardKind;
+    /* 0x30 */ tRiderTexture BoardTextureId;
+    /* 0x34 */ tRiderTexture SuitTextureId;
+    /* 0x38 */ tRiderModel BodyModelId;
+    /* 0x3C */ tRiderTexture HeadTextureId;
+    /* 0x40 */ tRiderModel HeadModelId;
     /* 0x44 */ int Unknown44;
     /* 0x48 */ float Unknown48;
     /* 0x4C */ int Unknown4C;
@@ -140,6 +180,40 @@ struct tRacePlayer {
     /* 0x55 */ char Unknown55[7];
     /* 0x5C */ float Unknown5C;
     /* 0x60 */ char Unknown60[8];
+};
+
+// Descriptive names: the venues, named after the records of D_00332F28 they index. An enum, as retail's stores of one
+// move past stores of ints (func_001C0050__23cSelectNextVenueOverlayi).
+enum tVenue {
+    kVenueNone = -1,
+    kVenueGaribaldi = 0,
+    kVenueSnowdream = 1,
+    kVenueElysiumAlps = 2,
+    kVenueMesablanca = 3,
+    kVenueMerquryCity = 4,
+    kVenueAlohaIceJam = 5,
+    kVenuePipedream = 6,
+    kVenueUntracked = 7,
+    kVenueTokyoMegaplex = 8,
+    kVenueBigAirDome = 9,
+    kVenueTrickTutorial = 10,
+    kVenueAlaska = 11,
+    kVenueFe = 12
+};
+
+// Descriptive names: the game's modes (func_00163BB8 has a mask of venues for each). An enum for the same reason; the
+// constants are only numbered, as nothing names the modes.
+enum tGameMode {
+    kGameMode0 = 0,
+    kGameMode1 = 1,
+    kGameMode2 = 2,
+    kGameMode3 = 3,
+    kGameMode4 = 4,
+    kGameMode5 = 5,
+    kGameMode6 = 6,
+    kGameMode7 = 7,
+    kGameMode8 = 8,
+    kGameMode9 = 9
 };
 
 // The part of the table from 0x1278, D_0027B810 by its own symbol (0x290 bytes: the replay saves it as one
@@ -151,31 +225,15 @@ struct tRaceRoster {
     int getTrack() const { return Track; }
     int getMode() const { return Mode; }
 
-    union {
-        /* 0x000 */ int NumPlayers;
-        /* 0x000 */ int Count;
-    };
+    /* 0x000 */ int NumPlayers;
     /* 0x004 */ tRacePlayer Players[6];
-    union {
-        /* 0x274 */ int Track;
-        /* 0x274 */ int Unknown31C;
-    };
-    union {
-        /* 0x278 */ int Mode;
-        /* 0x278 */ int Unknown320;
-    };
+    /* 0x274 */ tVenue Track;
+    /* 0x278 */ tGameMode Mode;
     /* 0x27C */ int Unknown27C;
     /* 0x280 */ int Unknown280;
-    union {
-        /* 0x284 */ int Unknown284; // the heat in the low half
-        /* 0x284 */ int Unknown330;
-        /* 0x284 */ unsigned short Unknown284Low;
-    };
+    /* 0x284 */ int Unknown284; // the heat in the low half
     /* 0x288 */ char Unknown288[4];
-    union {
-        /* 0x28C */ int Unknown28C;
-        /* 0x28C */ int Unknown338;
-    };
+    /* 0x28C */ int Unknown28C;
 };
 
 // A rider's statistics of a race (0x74 bytes; names by offset).
@@ -203,7 +261,7 @@ struct tRiderResult {
 
 // The entries of gRiderRecords (0x3C bytes each): the riders.
 struct tRiderDef {
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ tGameRider Unknown00;
     /* 0x04 */ const char* Name; // the rider's name
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int Unknown0C;
@@ -213,11 +271,11 @@ struct tRiderDef {
     /* 0x1C */ unsigned char Unknown1C;
     /* 0x1D */ char Unknown1D[3];
     /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24;
+    /* 0x24 */ tRiderStance Unknown24;
     /* 0x28 */ int Unknown28;
     /* 0x2C */ int Unknown2C;
     /* 0x30 */ int Unknown30;
-    /* 0x34 */ int Unknown34;
+    /* 0x34 */ tRiderVoice Unknown34;
     /* 0x38 */ int Unknown38;
 };
 
@@ -254,6 +312,14 @@ struct tTableOptions {
     /* 0x750 */ char Unknown750[0xC];
     /* 0x75C */ int Unknown75C; // the table's Unknown0760
     /* 0x760 */ float Unknown760; // the table's Unknown0764
+};
+
+// The part of the table from 0x714 (descriptive name; 0x5C bytes, to the course records).
+struct tTableSettings {
+    /* 0x00 */ char Unknown00[0x1C];
+    /* 0x1C */ int Rumble[2]; // whether each pad rumbles (SSX Tricky's Unknown1670 and Unknown1674)
+    /* 0x24 */ char Unknown24[0x30];
+    /* 0x54 */ int NumPlayers; // cGameData::Unknown0768
 };
 
 class cGameData : public cUnknown1572D0 {
@@ -363,6 +429,19 @@ public:
     // Descriptive names; retail forms the address of the table or of the roster first.
     tRaceRoster* getRoster() { return &Roster; }
     tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
+    tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&Unknown0714); }
+    // Where the option menus change them (retail keeps the table's address in a register, so in line).
+    int* getUnknown072C() { return &Unknown072C; }
+    int* getUnknown0730() { return &Unknown0730; }
+    int* getUnknown0734() { return &Unknown0734; }
+    int* getUnknown0738() { return &Unknown0738; }
+    int* getUnknown073C() { return &Unknown073C; }
+    int* getUnknown0740() { return &Unknown0740; }
+    int* getUnknown0744(int i) { return &Unknown0744[i]; }
+    int* getUnknown075C() { return &Unknown075C; }
+    float* getUnknown0764() { return &Unknown0764; }
+    int* getUnknown0768() { return &Unknown0768; }
+    int* getUnknown076C() { return &Unknown076C; }
     int getTrack() const { return Roster.Track; }
     int getMode() const { return Roster.Mode; }
 

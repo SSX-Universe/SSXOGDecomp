@@ -131,6 +131,9 @@ public:
     void setLanguage(int language);
     void runMemoryCardScreen(); // runs the start-up memory card screen
     void InitOnce();
+    // Descriptive names; retail forms the application's address and then the list's.
+    int findCourse(int course) { return ModelNames.findId(course); }
+    const char* getCourseName(int index) { return getModelEntryName(&ModelNames, index); }
     void AlsoInitLocale_(int language);
     void func_0017B848(int index);
     void func_0017B8A8();

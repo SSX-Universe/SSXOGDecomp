@@ -39,7 +39,7 @@ INCLUDE_ASM("main/memcard", __17cMCOverlayManager);
 cMCOverlayManager::cMCOverlayManager()
 {
     Unknown04 = 0;
-    Unknown44 = 0;
+    Unknown44 = static_cast<tMCState>(0);
     Unknown2C = 0;
     Unknown38 = 0;
     Unknown30 = 0;
@@ -48,7 +48,7 @@ cMCOverlayManager::cMCOverlayManager()
     Unknown0C = 0;
     mCanSaveTo = 0;
     mCanLoadFrom = 0;
-    mCanDelete = 0;
+    mCanDelete = kFalse;
     Unknown28 = 0;
     Unknown20 = 0;
     mCanCancel = 0;
@@ -390,7 +390,7 @@ void cMCOverlayManager::SetState(int state)
     case 21:
         // pushState, in line.
         ASSERT(Unknown30 < 15);
-        Unknown12C[Unknown30++] = Unknown44;
+        Unknown12C[Unknown30++] = static_cast<tMCState>(Unknown44);
         break;
     case 2:
     case 6:
@@ -457,7 +457,7 @@ void cMCOverlayManager::SetState(int state)
     case 31:
         break;
     }
-    Unknown44 = state;
+    Unknown44 = static_cast<tMCState>(state);
 }
 #endif
 
@@ -484,9 +484,6 @@ void cMCOverlayManager::ManagerLoseState()
 
 INCLUDE_ASM("main/memcard", update__17cMCOverlayManager);
 #ifdef SKIP_ASM
-// 90.7%: 24 bytes shorter; the early case's place and some registers differ (checked against the assembly)
-// The dialogue's update: fades its text in and out, follows the card (and the chosen slot), then runs the state and
-// shows it.
 void cMCOverlayManager::update()
 {
     if (Unknown44 == 1) {
@@ -495,27 +492,23 @@ void cMCOverlayManager::update()
         return;
     }
     Unknown3C += Unknown40;
-    float limit;
-    bool past;
     if (Unknown40 < 0.0f) {
-        limit = 0.2f;
-        past = Unknown3C < limit;
-    } else {
-        limit = 1.0f;
-        past = limit < Unknown3C;
-    }
-    if (past) {
-        Unknown3C = limit;
+        if (Unknown3C < 0.2f) {
+            Unknown3C = 0.2f;
+            Unknown40 = -Unknown40;
+        }
+    } else if (Unknown3C > 1.0f) {
+        Unknown3C = 1.0f;
         Unknown40 = -Unknown40;
     }
     Unknown0C = 0;
     mCanSaveTo = 0;
     mCanLoadFrom = 0;
-    mCanDelete = 0;
+    mCanDelete = kFalse;
     if (Unknown16C->IsBusy() || (Unknown44 != 0x12 && Unknown44 != 0x20 && Unknown44 != 0x19)) {
         Unknown16C->Update();
         if (Unknown44 == 8 || Unknown44 == 0x1A) {
-            mCanDelete = 1;
+            mCanDelete = kTrue;
             int usable = 0;
             if (Unknown16C->IsAvailable(Unknown16C->Device) && !Unknown16C->IsFileSlotBroken(Unknown2C)) {
                 if (!Unknown16C->IsFileSlotDisabled(Unknown2C)) {
@@ -536,8 +529,8 @@ void cMCOverlayManager::update()
             }
         }
         if (Unknown16C->CardChanged(Unknown16C->Device)) {
-            Unknown16C->ClearCardChanged();
             Unknown08 = 1;
+            Unknown16C->ClearCardChanged();
         }
     }
     switch (Unknown44) {
@@ -631,6 +624,8 @@ void cMCOverlayManager::update()
     case 10:
         UpdateOverwriteConfirm();
         break;
+    default:
+        ASSERT(0);
     }
     switch (Unknown44) {
     case 0:
@@ -672,6 +667,8 @@ void cMCOverlayManager::update()
     case 32:
         func_001DC3E8();
         break;
+    default:
+        ASSERT(0);
     }
 }
 #endif
@@ -1650,7 +1647,7 @@ INCLUDE_ASM("main/memcard", pushState__17cMCOverlayManager);
 void cMCOverlayManager::pushState()
 {
     ASSERT(Unknown30 < 15);
-    Unknown12C[Unknown30++] = Unknown44;
+    Unknown12C[Unknown30++] = static_cast<tMCState>(Unknown44);
 }
 #endif
 

@@ -34,6 +34,13 @@ public:
         Centred = a;
         HasShadow = c;
     }
+    // Sets both flags of the lines' place (SSX Tricky's name).
+    void setLineFlags(int centred, int rightAligned)
+    {
+        RightAligned = rightAligned;
+        Centred = centred;
+    }
+    void setShadow(int shadow) { HasShadow = shadow; } // SSX Tricky's name
     // Descriptive name: sets the height of a line (Tricky's func_001961E8, out of line there).
     void setLineHeight(float value) { LineHeight = value; }
 

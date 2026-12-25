@@ -940,3 +940,9 @@ these first when a ported function is a near-match.
 264. **`a[i]` written as `*(a + i)`**, often with an assertion after it, changes how the address is formed (`cReplay::purge`,
      `removeHighlight`). **A `goto` loop** has no alignment `nop` and hoists less than `for (;;)` (`SNDSTRMI_framescallback`,
      `cFE3DWidget::selectItem`).
+265. **Truth values and states in classes have an enum type of their own** (`tBool` in `include/common.h`, and one enum per state).
+     GCC 2.9 gives each enum an alias set, so retail moves loads and stores of ints past them; with `int` members the order of the
+     stores differs. It gave about twenty matches (the popup constructors, `rankRiders`, `allocMesh`, `STREAM_kill`, `setupShowoff`).
+266. **`t4vect`'s copy takes an offsettable operand** (`"o"`): retail never has `lq %lo(symbol)`.
+267. **GS and VIF packets are written as `*(*vifPtr)++ = x`** through the pointer to the pointer, and each matrix temporary of a
+     `RenderModel` lives in a block of its own.

@@ -41,8 +41,7 @@ void cFE3DPlayerScreen::addScreenEntries()
     addScreenObjects(1, D_002C4CF8);
     addObject(0x12B, 8);
     setEntries(D_00285090, 0, -1);
-    UnknownB28 = D_002850C0;
-    UnknownB2C = D_002850E0;
+    setHelpLists(D_002850C0, D_002850E0);
 }
 #endif
 

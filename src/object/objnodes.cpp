@@ -97,7 +97,7 @@ struct tFenceMesh : public cMdrModel {
     void* getColumns();
     void render(const tInstanceRecord* inst, const t4Matrix* matrix);
 
-    /* 0x30 */ int Used;
+    /* 0x30 */ tBool Used;
     /* 0x34 */ int Unknown34;
     /* 0x38 */ int Unknown38;
     /* 0x3C */ int Unknown3C;
@@ -386,15 +386,12 @@ cUnknownGame34::~cUnknownGame34()
 
 INCLUDE_ASM("object/objnodes", allocMesh__14cUnknownGame34);
 #ifdef SKIP_ASM
-// 85.2%: checked against the assembly; the behaviour is the same; retail keeps the count in a second register and
-// steps the pointer and the offset separately.
 tFenceMesh* cUnknownGame34::allocMesh()
 {
-    ASSERT(this);
     tFenceMesh* mesh = Meshes;
     for (int i = 0; i < Count; i++, mesh++) {
         if (!mesh->Used) {
-            mesh->Used = 1;
+            mesh->Used = kTrue;
             return &Meshes[i];
         }
     }
@@ -411,7 +408,7 @@ void cUnknownGame34::freeMesh(tFenceMesh* mesh)
     tFenceMesh* m = Meshes;
     for (int i = 0; i < Count; i++, m++) {
         if (mesh == m) {
-            m->Used = 0;
+            m->Used = kFalse;
             return;
         }
     }
@@ -422,7 +419,7 @@ INCLUDE_ASM("object/objnodes", __10tFenceMesh);
 #ifdef SKIP_ASM
 tFenceMesh::tFenceMesh()
 {
-    Used = 0;
+    Used = kFalse;
 }
 #endif
 

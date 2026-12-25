@@ -11,6 +11,7 @@
 #ifndef FE_FE3DSCREEN_H
 #define FE_FE3DSCREEN_H
 
+#include "bx/appman.h"
 #include "math/vector.h"
 #include "object/instanceid.h"
 #include "main/memcard.h"
@@ -18,6 +19,7 @@
 #include "animation/riderload.h" // tPartFlags
 
 class cFont;
+float getTweenValue(); // fe/fe3dmodule
 class cFE3DWidget;
 class cFE3DPopup;
 class cFE3DObject;
@@ -305,6 +307,12 @@ public:
 //@methods cFE3DModelView
 };
 
+// Descriptive name: which way the board is turning.
+enum tBoardTurn { kBoardTurnBack = -1, kBoardStill, kBoardTurnOn };
+
+// Descriptive name: the rider's board, by index.
+enum tBoardChoice { kBoardChoiceNone = -1, kBoardChoice0 };
+
 // The board the character screens show (vtable 0x2B1670, a cFE3DObject). Descriptive name.
 class cFE3DBoardObject : public cFE3DObject {
 public:
@@ -318,14 +326,14 @@ public:
     /* 0x2B0 */ t4Vector Unknown2B0;
     /* 0x2C0 */ int Unknown2C0;
     /* 0x2C4 */ float Unknown2C4;
-    /* 0x2C8 */ int Unknown2C8;
+    /* 0x2C8 */ tBool Unknown2C8;
     /* 0x2CC */ char Unknown2CC[0x4];
     /* 0x2D0 */ t4Vector Unknown2D0;
     /* 0x2E0 */ float Unknown2E0;
     /* 0x2E4 */ int Unknown2E4;
     /* 0x2E8 */ int Unknown2E8; // the frame a turn started
     /* 0x2EC */ float Unknown2EC;
-    /* 0x2F0 */ int Unknown2F0;
+    /* 0x2F0 */ tBoardTurn Unknown2F0;
     /* 0x2F4 */ int Unknown2F4;
     /* 0x2F8 */ int Unknown2F8;
     /* 0x2FC */ float Unknown2FC;
@@ -335,7 +343,7 @@ public:
     /* 0x320 */ t4Vector Unknown320;
     /* 0x330 */ float Unknown330;
     /* 0x334 */ class cFE3DScreen* Unknown334;
-    /* 0x338 */ int Board; // descriptive name
+    /* 0x338 */ tBoardChoice Board; // descriptive name
     /* 0x33C */ int Outfit; // descriptive name
     /* 0x340 */ int Unknown340;
     cFE3DBoardObject(class cFE3DScreen* screen, char player);
@@ -372,7 +380,7 @@ public:
     /* 0x17C */ class cFont* Unknown17C; // the module's font
     /* 0x180 */ int Unknown180;
     /* 0x184 */ int Unknown184;
-    /* 0x188 */ int Unknown188;
+    /* 0x188 */ tBool Unknown188;
     /* 0x18C */ int Unknown18C;
     /* 0x190 */ int Unknown190; // what is saved or loaded
     /* 0x194 */ int Unknown194; // a text id
@@ -437,7 +445,7 @@ public:
     /* 0x550 */ cFE3DModelView Unknown550[2];
     /* 0xB10 */ int UnknownB10;
     /* 0xB14 */ int* UnknownB14[2]; // lists of object ids: groups ending in -1
-    /* 0xB1C */ int UnknownB1C;
+    /* 0xB1C */ tBool UnknownB1C;
     /* 0xB20 */ int UnknownB20; // a bit for each of D_00280EC8's entries
     /* 0xB24 */ int UnknownB24; // frames since the last input
     /* 0xB28 */ const int* UnknownB28; // the help column beside the menu
@@ -477,11 +485,23 @@ public:
     cFE3DObject* getCurrentObject();
     class cFE3DObject* getCursorObject(int index);
     int getInput(int index);
-    void resetIdleFrames();
-    void addIdleFrames(int frames);
-    void setHelpLists(const int* beside, const int* under);
-    void holdPulseLow();
-    void holdPulseHigh();
+    void resetIdleFrames() { UnknownB24 = 0; }
+    void addIdleFrames(int frames) { UnknownB24 += frames; }
+    void setHelpLists(const int* beside, const int* under)
+    {
+        UnknownB28 = beside;
+        UnknownB2C = under;
+    }
+    void holdPulseLow()
+    {
+        UnknownB30 = 1;
+        UnknownB34 = 0;
+    }
+    void holdPulseHigh()
+    {
+        UnknownB30 = 1;
+        UnknownB34 = 1;
+    }
     int hasFocus();
     void clearFocus();
     float func_00170AA8();
@@ -511,7 +531,7 @@ public:
     void setObjectAlpha(int id, float value);
     void clearObjectColour(int id);
     void changeScreen(int screen, int value);
-    void restartTween();
+    void restartTween() { UnknownB48 = getTweenValue(); }
     void loseFocus();
     void gainFocus();
     void addObject(int id, int value);
@@ -547,7 +567,14 @@ public:
     void setObjectTranslation(int id, const t4vect& v);
     void resetObjectMatrix(int id);
     void setObjectIdentity(int id);
-    void releasePulse();
+    void releasePulse()
+    {
+        if (UnknownB30) {
+            float time = D_002852F8.Unknown6DC / 60.0f;
+            UnknownB30 = 0;
+            Unknown8 = time - Unknown0 - 0.25f;
+        }
+    }
     void showObjects(int* ids);
     void hideObjects(int* ids);
     int getLastEntry(int list);
@@ -574,12 +601,12 @@ class cFE3DWidget {
 public:
     /* 0x00 */ const char* Unknown0; // the label
     /* 0x04 */ const unsigned short* WideLabel; // drawn when Label is 0
-    /* 0x08 */ int Unknown8; // whether it can be selected
-    /* 0x0C */ int UnknownC; // whether it is selected
-    /* 0x10 */ int Unknown10;
+    /* 0x08 */ tBool Unknown8; // whether it can be selected
+    /* 0x0C */ tBool UnknownC; // whether it is selected
+    /* 0x10 */ tBool Unknown10;
     /* 0x14 */ cFont* Font; // of the shadowed texts
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
+    /* 0x18 */ tBool Unknown18;
+    /* 0x1C */ tBool Unknown1C;
     /* 0x20 */ cFE3DWidget* Unknown20; // the next item
 
     cFE3DWidget() {}
@@ -767,7 +794,7 @@ public:
     void showMenuCursor();
     /* 0xB50 */ struct tFE3DModule* UnknownB50;
     /* 0xB54 */ int UnknownB54;
-    /* 0xB58 */ int UnknownB58;
+    /* 0xB58 */ tBool UnknownB58;
     /* 0xB5C */ int UnknownB5C;
     /* 0xB60 */ cFE3DPopup* UnknownB60; // the popup that is open
     /* 0xB64 */ char UnknownB64[0xC];
@@ -955,8 +982,8 @@ public:
 class cFE3DPopup {
 public:
     /* 0x00 */ int Unknown0; // the number of items
-    /* 0x04 */ int Unknown4;
-    /* 0x08 */ int Unknown8;
+    /* 0x04 */ tBool Unknown4;
+    /* 0x08 */ tBool Unknown8;
     /* 0x0C */ cFE3DWidget* UnknownC; // the first item
     /* 0x10 */ class cFE3DScreen* Unknown10; // the screen it is on
     /* 0x14 */ cFont* Font;
@@ -1110,5 +1137,52 @@ public:
     virtual ~cFE3DSavePopup();
 //@methods cFE3DSavePopup
 };
+
+inline cFE3DWidget::cFE3DWidget(const char* label)
+{
+    // Font is cleared as a truth value: as a pointer GCC 2.9 schedules the stores otherwise.
+    Unknown0 = label;
+    WideLabel = 0;
+    Unknown8 = kTrue;
+    UnknownC = kFalse;
+    Unknown10 = kTrue;
+    *reinterpret_cast<tBool*>(&Font) = kFalse;
+    Unknown18 = kTrue;
+    Unknown1C = kTrue;
+    Unknown20 = 0;
+    init();
+}
+inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text)
+    : cFE3DWidget(label)
+{
+    Text = text;
+    ExtentFont = 0;
+    ValueFont = 0;
+    WideText = 0;
+}
+inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFont* valueFont)
+    : cFE3DWidget(label)
+{
+    Text = text;
+    ExtentFont = 0;
+    ValueFont = valueFont;
+    WideText = 0;
+}
+inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
+{
+    Unknown0 = 0;
+    Unknown4 = kFalse;
+    Unknown8 = kTrue;
+    Unknown10 = screen;
+    UnknownC = 0;
+    Font = 0;
+    Unknown1C = 0;
+    Title = title;
+    Unknown2C = 15;
+    Unknown20 = 0;
+    Unknown24 = 0;
+    Unknown28 = 0;
+    BoxWidth = 0;
+}
 
 #endif /* FE_FE3DSCREEN_H */

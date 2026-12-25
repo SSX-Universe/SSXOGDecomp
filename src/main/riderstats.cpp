@@ -54,7 +54,7 @@ bool isShowoffMode();
 
 // The riders' definitions (tRiderDef) as these two read them.
 struct tRiderDefView {
-    /* 0x00 */ int Rider;
+    /* 0x00 */ tGameRider Rider;
     /* 0x04 */ const char* Name;
     /* 0x08 */ unsigned char Stats[0x10];
     /* 0x18 */ unsigned char Best[4];
@@ -62,8 +62,8 @@ struct tRiderDefView {
     /* 0x1D */ unsigned char Unknown1D;
     /* 0x1E */ unsigned char Unknown1E;
     /* 0x20 */ float Unknown20;
-    /* 0x24 */ int Unknown24;
-    /* 0x28 */ int Unknown28;
+    /* 0x24 */ tRiderStance Unknown24;
+    /* 0x28 */ tBoardKind Unknown28;
     /* 0x2C */ int Unknown2C;
     /* 0x30 */ int Unknown30;
     /* 0x34 */ int Unknown34;
@@ -80,10 +80,13 @@ struct tRacePlayerView {
     /* 0x1F */ unsigned char Unknown1F;
     /* 0x20 */ unsigned char Unknown20;
     /* 0x24 */ int Rider;
-    /* 0x28 */ int Unknown28;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
-    /* 0x34 */ int Equip[4];
+    /* 0x28 */ tRiderStance Unknown28;
+    /* 0x2C */ tBoardKind Unknown2C;
+    /* 0x30 */ tRiderTexture BoardTextureId;
+    /* 0x34 */ tRiderTexture SuitTextureId;
+    /* 0x38 */ tRiderModel BodyModelId;
+    /* 0x3C */ tRiderTexture HeadTextureId;
+    /* 0x40 */ tRiderModel HeadModelId;
     /* 0x44 */ int Unknown44;
     /* 0x48 */ float Unknown48;
     /* 0x4C */ unsigned char Unknown4C;
@@ -1197,7 +1200,7 @@ bool isShowoffMode()
 
 INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP10tRiderSlotP11tRacePlayer);
 #ifdef SKIP_ASM
-// 82.8%: registers and the loops' induction variables
+// 88.8%: registers and the loops' induction variables
 void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
 {
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
@@ -1223,39 +1226,39 @@ void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
     player->Unknown56 = -1;
     player->Unknown55 = -1;
     player->Unknown58 = slot->Unknown04;
-    player->Unknown2C = courseDef->Unknown00[2];
+    player->Unknown2C = static_cast<tBoardKind>(courseDef->Unknown00[2]);
     player->Unknown60 = D_002C4668;
     player->Unknown64 = D_002C466C;
     int equip = 8;
     if (isShowoffMode()) {
         equip = career->SpecialBoard;
     }
-    player->Equip[0] = getSuitTextureId(def->Rider, equip, record->Outfit);
-    player->Equip[1] = getBodyModelId(def->Rider, equip, record->Outfit);
-    player->Equip[2] = getHeadTextureId(def->Rider, equip, record->Outfit);
-    player->Equip[3] = getHeadModelId(def->Rider, equip, record->Outfit);
-    player->Unknown30 = getBoardTextureId(def->Rider, equip, record->Board);
+    player->SuitTextureId = static_cast<tRiderTexture>(getSuitTextureId(def->Rider, equip, record->Outfit));
+    player->BodyModelId = static_cast<tRiderModel>(getBodyModelId(def->Rider, equip, record->Outfit));
+    player->HeadTextureId = static_cast<tRiderTexture>(getHeadTextureId(def->Rider, equip, record->Outfit));
+    player->HeadModelId = static_cast<tRiderModel>(getHeadModelId(def->Rider, equip, record->Outfit));
+    player->BoardTextureId = static_cast<tRiderTexture>(getBoardTextureId(def->Rider, equip, record->Board));
     if (D_002C4678 || D_002C467C) {
         int first = D_002C4678;
         if (D_002C467C && slot->Index == 1) {
             first = 0;
         }
         if (first) {
-            player->Equip[0] = 0x40;
-            player->Equip[1] = 0xE;
-            player->Equip[2] = 0x28;
-            player->Equip[3] = 0x22;
-            player->Unknown30 = 0x71;
+            player->SuitTextureId = static_cast<tRiderTexture>(0x40);
+            player->BodyModelId = static_cast<tRiderModel>(0xE);
+            player->HeadTextureId = static_cast<tRiderTexture>(0x28);
+            player->HeadModelId = static_cast<tRiderModel>(0x22);
+            player->BoardTextureId = static_cast<tRiderTexture>(0x71);
         } else {
-            player->Equip[0] = 0x41;
-            player->Equip[1] = 0xF;
-            player->Equip[2] = 0x29;
-            player->Equip[3] = 0x23;
-            player->Unknown30 = 0x72;
+            player->SuitTextureId = static_cast<tRiderTexture>(0x41);
+            player->BodyModelId = static_cast<tRiderModel>(0xF);
+            player->HeadTextureId = static_cast<tRiderTexture>(0x29);
+            player->HeadModelId = static_cast<tRiderModel>(0x23);
+            player->BoardTextureId = static_cast<tRiderTexture>(0x72);
         }
     }
     if (D_002C4674) {
-        player->Unknown30 = 0x70;
+        player->BoardTextureId = static_cast<tRiderTexture>(0x70);
     }
     MEM_copy(player->Stats, def->Stats, 0x10);
     unsigned char averages[4];
@@ -1292,7 +1295,7 @@ void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
 
 INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP9tRiderDefPCcP11tRacePlayer);
 #ifdef SKIP_ASM
-// 76.1%: registers, and retail shares the end of the two equipment branches another way
+// 91.4%: registers, and retail shares the end of the two equipment branches another way
 void cGameData::setupRacePlayer(tRiderDef* riderDef, const char* name, tRacePlayer* entry)
 {
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
@@ -1317,18 +1320,18 @@ void cGameData::setupRacePlayer(tRiderDef* riderDef, const char* name, tRacePlay
     player->Unknown55 = -1;
     if (isShowoffMode() && player->Board != 8) {
         const tUnknownEquip* equip = &D_002C6788[def->Rider][player->Board];
-        player->Equip[0] = equip->Unknown0;
-        player->Equip[1] = equip->Unknown8;
-        player->Equip[2] = equip->Unknown4;
-        player->Equip[3] = equip->UnknownC;
-        player->Unknown30 = D_0027E7E8[player->Board];
+        player->SuitTextureId = static_cast<tRiderTexture>(equip->Unknown0);
+        player->BodyModelId = static_cast<tRiderModel>(equip->Unknown8);
+        player->HeadTextureId = static_cast<tRiderTexture>(equip->Unknown4);
+        player->HeadModelId = static_cast<tRiderModel>(equip->UnknownC);
+        player->BoardTextureId = static_cast<tRiderTexture>(D_0027E7E8[player->Board]);
     } else {
-        player->Unknown30 = def->Unknown2C;
+        player->BoardTextureId = static_cast<tRiderTexture>(def->Unknown2C);
         const tUnknownEquip* equip = &D_002C7388[def->Rider][0];
-        player->Equip[0] = equip->Unknown0;
-        player->Equip[1] = equip->Unknown8;
-        player->Equip[2] = equip->Unknown4;
-        player->Equip[3] = equip->UnknownC;
+        player->SuitTextureId = static_cast<tRiderTexture>(equip->Unknown0);
+        player->BodyModelId = static_cast<tRiderModel>(equip->Unknown8);
+        player->HeadTextureId = static_cast<tRiderTexture>(equip->Unknown4);
+        player->HeadModelId = static_cast<tRiderModel>(equip->UnknownC);
     }
     MEM_copy(player->Stats, def->Stats, 0x10);
     if (name) {

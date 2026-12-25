@@ -1271,8 +1271,6 @@ void cBXAudio::EndPreraceAmbience()
 
 INCLUDE_ASM("sound/bxaudio", StartAmbience__8cBXAudioi);
 #ifdef SKIP_ASM
-// 98.49%: checked against the assembly; the behaviour is the same; the order of the track's load and the store before
-// it
 // Starts the music: the song's bank named for the course, a stream for it and the first tracks.
 void cBXAudio::StartAmbience(int flag)
 {
