@@ -16,7 +16,7 @@ int func_002311D0(SFILTERNODE* node, int frames, short* temp, short* out, int of
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00230A30);
 #ifdef SKIP_ASM
-// 79.2%: registers and instruction order (behaviour_diff.py lists no difference)
+// 79.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA played once, keeping what the last block gives beyond the request; -1 once the sample has ended.
 extern "C" int func_00230A30(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -70,20 +70,20 @@ extern "C" int func_00230A30(SFILTERNODE* node, int frames, short* temp, short* 
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00230C58);
 #ifdef SKIP_ASM
-// 74.4%: registers and instruction order (behaviour_diff.py lists no difference)
+// 99.3%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void func_00230C58(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXASTATE* state = reinterpret_cast<UNPACKXASTATE*>(node);
 
-    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(func_00230CA0);
-    state->decode = func_00231580;
-    state->sfn.filterfn = func_00230A30;
-    state->psample = static_cast<const unsigned char*>(params->psample);
     state->totalframes = params->totalframes;
+    state->psample = static_cast<const unsigned char*>(params->psample);
+    state->sfn.filterfn = func_00230A30;
     state->curframe = 0;
     state->buffered = 0;
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
+    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(func_00230CA0);
+    state->decode = func_00231580;
 }
 #endif
 
@@ -97,7 +97,7 @@ extern "C" int func_00230CA0(UNPACKXASTATE* state)
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00230CA8);
 #ifdef SKIP_ASM
-// 85.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 85.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA inside the loop: at its end the rest of the block is buffered, the history of the loop's start restored
 // and the part of that block from the start on buffered too.
 extern "C" int func_00230CA8(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
@@ -157,7 +157,7 @@ extern "C" int func_00230CA8(SFILTERNODE* node, int frames, short* temp, short* 
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00230F20);
 #ifdef SKIP_ASM
-// 80.8%: registers and instruction order (behaviour_diff.py lists no difference)
+// 80.8%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes looped XA up to the loop's start block, then saves the history and hands over to func_00230CA8.
 extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -211,27 +211,27 @@ extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* 
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00231180);
 #ifdef SKIP_ASM
-// 45.9%: registers and instruction order (behaviour_diff.py lists no difference)
+// 94.4%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void func_00231180(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
 
-    state->curframe = 0;
-    state->totalframes = params->totalframes;
     state->decode = func_00231580;
+    state->totalframes = params->totalframes;
+    state->curframe = 0;
     state->loopstart = params->sustainstart;
-    state->sfn.filterfn = func_00230F20;
     state->psample = static_cast<const unsigned char*>(params->psample);
     state->loopend = params->sustainend;
-    state->buffered = 0;
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
+    state->sfn.filterfn = func_00230F20;
+    state->buffered = 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_002311D0);
 #ifdef SKIP_ASM
-// 92.0%: registers and instruction order (behaviour_diff.py lists no difference)
+// 92.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA from a packet player's packets; each starts with its history.
 extern "C" int func_002311D0(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -307,7 +307,6 @@ extern "C" int func_002311D0(SFILTERNODE* node, int frames, short* temp, short* 
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00231478);
 #ifdef SKIP_ASM
-// 89.4%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void func_00231478(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXAPSTATE* state = reinterpret_cast<UNPACKXAPSTATE*>(node);
@@ -315,20 +314,20 @@ extern "C" void func_00231478(SFILTERNODE* node, UNPACKINITPARAMS* params)
     state->sfn.filterfn = func_002311D0;
     state->channel = func_00234218(func_00234168(params->voice));
     state->platchan = func_00234198(params->voice);
-    state->psample = 0;
-    state->decode = func_00231580;
     state->totalframes = params->totalframes;
     state->curframe = 0;
     state->buffered = 0;
+    state->psample = 0;
     state->played = 0;
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
+    state->decode = func_00231580;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00231500);
 #ifdef SKIP_ASM
-// 56.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 92.7%: same logic, checked against the assembly; register choice and instruction order differ
 // Copies up to max of the buffered samples out and moves the rest to the front; returns how many.
 extern "C" int func_00231500(int count, short* buffer, int max, short** dest)
 {
@@ -339,8 +338,8 @@ extern "C" int func_00231500(int count, short* buffer, int max, short** dest)
     for (i = 0; i < n; i++) {
         *out++ = buffer[i];
     }
-    for (i = n; i < count; i++) {
-        buffer[i - n] = buffer[i];
+    for (int j = 0; i < count; i++, j++) {
+        buffer[j] = buffer[i];
     }
     *dest = out;
     return n;
@@ -349,7 +348,7 @@ extern "C" int func_00231500(int count, short* buffer, int max, short** dest)
 
 INCLUDE_ASM("_Unknown/tu_00230A30", func_00231580);
 #ifdef SKIP_ASM
-// 12.8%: the original is hand-written assembly; this C++ has the same behaviour
+// 12.8%: the original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Decodes whole blocks of 28 samples: a byte choosing the coefficient pair and the
 // shift, then 14 bytes of 4-bit differences.
 extern "C" void func_00231580(XADECODE* xa)

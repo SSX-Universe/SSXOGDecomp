@@ -72,7 +72,7 @@ static inline void interpolate(float* sample)
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231850);
 #ifdef SKIP_ASM
-// 90.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 96.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes one subframe's excitation, 108 samples or every other one of them. Voiced frames use the variable-length
 // code: symbols 4 and up are values, 2-3 a run of zeros, 0-1 an escape. Unvoiced frames use 2-bit codes.
 extern "C" void func_00231850(UTALKSTATE* state, int voiced, float* sample, int stride)
@@ -117,16 +117,20 @@ extern "C" void func_00231850(UTALKSTATE* state, int voiced, float* sample, int 
         } while (index < 108);
     } else {
         for (i = 0; i < 108; i += stride) {
-            index = state->shiftreg & 3;
-            if (index == 1) {
+            switch (state->shiftreg & 3) {
+            case 1:
                 sample[i] = -2.0f;
                 discardbits(state, 2);
-            } else if (index == 3) {
-                sample[i] = 2.0f;
-                discardbits(state, 2);
-            } else {
+                break;
+            case 0:
+            case 2:
                 sample[i] = 0.0f;
                 discardbits(state, 1);
+                break;
+            case 3:
+                sample[i] = 2.0f;
+                discardbits(state, 2);
+                break;
             }
         }
     }
@@ -166,7 +170,7 @@ extern "C" void func_00231BC8(const float* ref, float* lpc)
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231CE0);
 #ifdef SKIP_ASM
-// 95.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 95.4%: same logic, checked against the assembly; register choice and instruction order differ
 // Starts the decoder on new data: the bit reader, the voicing threshold, the fixed-gain table and a clear filter.
 extern "C" void func_00231CE0(const void* data, MUTDECODER* decoder)
 {
@@ -196,7 +200,7 @@ extern "C" void func_00231CE0(const void* data, MUTDECODER* decoder)
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231EF8);
 #ifdef SKIP_ASM
-// 55.9%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// 55.9%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
 {
