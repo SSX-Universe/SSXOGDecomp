@@ -252,10 +252,6 @@ void cUnknownPool::func_00146558(void* item)
 #ifdef SKIP_ASM
 class cUnknownStateNode;
 struct tUnknownClipFlags;
-struct tUnknownStatePool {
-    char Unknown00[0xC];
-    char* Nodes;
-};
 extern const char D_002AC1E8[];
 extern int D_002BBD98[], D_002AC230[];
 extern char D_002AC220[];
@@ -263,12 +259,12 @@ extern "C" void func_001490D0(cUnknownStateNode* self);
 extern "C" void func_00149258(tUnknownClipFlags* flags);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146560);
+INCLUDE_ASM("_Unknown/tu_00145CC8", init__14cUnknown149218);
 #ifdef SKIP_ASM
 // Makes the pool's 150 state nodes, each built by hand (the class of a node isn't one the compiler sees here).
-extern "C" void func_00146560(tUnknownStatePool* self)
+void cUnknown149218::init()
 {
-    ASSERT(!self->Nodes);
+    ASSERT(!Objects);
     char* block = new (D_002AC1E8, 0) char[0x96 * 0x240];
     char* node = block;
     for (int n = 0x95; n != -1; n--, node += 0x240) {
@@ -280,7 +276,7 @@ extern "C" void func_00146560(tUnknownStatePool* self)
         *reinterpret_cast<int**>(node + 0x1D0) = D_002AC230;
         func_001490D0(reinterpret_cast<cUnknownStateNode*>(node));
     }
-    self->Nodes = block;
+    Objects = block;
 }
 #endif
 
@@ -380,9 +376,9 @@ int tUnknownAnimEntry::func_00146828(cAsyncBigFile* archive)
         return 1;
     }
     ASSERT(Handle >= 0);
-    if (archive->isDone(Handle)) {
+    if (archive->isLoaded(Handle)) {
         func_001467B0(reinterpret_cast<tUnknownAnimFile*>(archive->takeFile(Handle, 0, "AsyncAnimData")));
-        archive->release(Handle);
+        archive->func_00219D50(Handle);
         Handle = -1;
         return 1;
     }
@@ -463,7 +459,7 @@ void cUnknown146910::func_00146B60(int unused)
     State = 0;
     cAsyncBigFile* archive = &Archive;
     if (archive->IsOpen != 0) {
-        archive->close();
+        archive->cAsyncBigFile::close();
     }
 }
 #endif

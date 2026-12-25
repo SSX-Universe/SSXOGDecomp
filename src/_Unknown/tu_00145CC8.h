@@ -303,26 +303,7 @@ public:
     /* 0x0C */ char* Objects;
 };
 
-// The big file the anim banks are loaded from: only what is used (vtable pointer at 0x10).
-class cAsyncBigFile {
-public:
-    cAsyncBigFile();
-    ~cAsyncBigFile();
-    int func_002196A0(const char* name, int priority, int unknown, int flags);
-    void func_002193F0(const char* path, int flags);
-    void close();
-    void* takeFile(int handle, int flags, const char* name);
-
-    /* 0x00 */ int IsOpen;
-    /* 0x04 */ char Unknown04[0xC];
-    virtual void unknownSlot1();
-    virtual void unknownSlot2();
-    virtual void unknownSlot3();
-    virtual void unknownSlot4();
-    virtual void unknownSlot5();
-    virtual void release(int handle);
-    virtual int isDone(int handle);
-};
+#include "ai/asyncbigfile.h" // the big file the anim banks are loaded from
 
 struct tUnknownAnimFile {
     /* 0x0 */ int Type;

@@ -126,7 +126,6 @@ public:
     virtual void renderFront();
     virtual void updateOverlay();
     virtual void onShow(int arg);
-    virtual void onHide(int arg);
     virtual bool isPerView() { return true; }
 
     /* 0x1C */ float Unknown1C;

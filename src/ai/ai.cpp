@@ -1641,9 +1641,9 @@ cAI::~cAI()
 }
 #endif
 
-INCLUDE_ASM("ai/ai", OnLoseState);
+INCLUDE_ASM("ai/ai", OnLoseState__15cAIStateHandlerR3cAI);
 #ifdef SKIP_ASM
-extern "C" void OnLoseState()
+void cAIStateHandler::OnLoseState(cAI& ai)
 {
 }
 #endif
