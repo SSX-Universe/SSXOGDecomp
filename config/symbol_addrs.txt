@@ -3408,6 +3408,7 @@ func_001D5A98__FPC12tRenderStateT0 = 0x001D5A98; // type:func
 func_001D5BC8__FP13tTexStateNodeii = 0x001D5BC8; // type:func tricky
 func_001D5BE8__16cPS2DrawStateMan = 0x001D5BE8; // type:func tricky
 func_001D5D30__FPv = 0x001D5D30; // type:func tricky
+func_001D5D98__FP17cObjUnknown346488 = 0x001D5D98; // type:func
 __13cPS2BezierMan = 0x001D6440; // type:func
 _$_13cPS2BezierMan = 0x001D64B0; // type:func
 func_001D6508__13cPS2BezierMan = 0x001D6508; // type:func
