@@ -165,13 +165,12 @@ void drainMovieStream(void* movie)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", uploadMovieFrame__FPCii);
 #ifdef SKIP_ASM
-// 90.6%: checked against the assembly; the same loop; the saved registers differ
+// 92.3%: checked against the assembly; the same loop; the saved registers differ
 void uploadMovieFrame(const int* size, int address)
 {
     int width = size[0];
     int height = size[1];
     int columns = width >> 4;
-    int rows = height >> 4;
     if (columns > 40) {
         columns = 40;
     }
@@ -181,7 +180,7 @@ void uploadMovieFrame(const int* size, int address)
     for (int i = 0; i < columns; i++) {
         D_002913B0.UploadImage(i << 4, 0, 0x10, height, address);
         SYNCTASK_run(0);
-        address += rows << 10;
+        address += (height >> 4) << 10;
     }
 }
 #endif

@@ -672,7 +672,7 @@ int cPS2GraphicsMan::RunDmaKickThread()
 
 INCLUDE_ASM("render/ps2graphicsman", FlipDisplayBuffers__15cPS2GraphicsManii);
 #ifdef SKIP_ASM
-// 84.98%: checked against the assembly; the registers and the packet fields are the same; the order in which the
+// 88.4%: checked against the assembly; the registers and the packet fields are the same; the order in which the
 // fields are combined differs.
 // SSX Tricky's FlipDisplayBuffers, without its TV format bars.
 void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
@@ -819,7 +819,6 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     *p++ = 0;
     *p++ = 0x3F;
     int x0 = (0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4;
-    int y0 = (0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4;
     int x1 = (0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4;
     int y1 = (0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4;
     *p++ = 0x1000000000008006;
@@ -830,7 +829,7 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     *p++ = 0;
     *p++ = static_cast<unsigned long>(ScreenClearColour | 0x80000000) | (0x3F800000UL << 32);
     *p++ = 1;
-    *p++ = static_cast<unsigned long>(x0) | (static_cast<unsigned long>(y0) << 16);
+    *p++ = static_cast<unsigned long>(x0) | (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 16);
     *p++ = 5;
     *p++ = static_cast<unsigned long>(x1) | (static_cast<unsigned long>(y1) << 16);
     *p++ = 5;
@@ -3282,7 +3281,7 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", ReadFlareDepth__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 82.9%: checked against the assembly; the same packets and register writes; registers and the order of the loads
+// 94.4%: checked against the assembly; the same packets and register writes; registers and the order of the loads
 // differ.
 // Reads back a 16 by 8 block of the z buffer under each entry of the two views' queues (for the lens flares): a
 // local to host transfer through the GS's FINISH signal and VIF1's reverse FIFO.
@@ -3296,7 +3295,6 @@ void cPS2GraphicsMan::ReadFlareDepth()
         const tFlareLight* entries = FlareLights[ActiveVifBuf][view];
         const tDisplayMode* mode = &DisplayModes[CurrentDisplayMode];
         for (int i = 0; i < count; i++) {
-            const tFlareLight* entry = &entries[i];
             gFinishGifPacket[0] = 0x1000000000008001UL;
             gFinishGifPacket[3] = 0x61; // FINISH
             gFinishGifPacket[4] = 0x1000000000008004UL;
@@ -3308,7 +3306,7 @@ void cPS2GraphicsMan::ReadFlareDepth()
                             | (static_cast<long>(mode->FrameWidth >> 6) << 16)
                             | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 56);
             gFinishGifPacket[7] = 0x50; // BITBLTBUF
-            gFinishGifPacket[8] = entry->BlockX | (static_cast<long>(entry->BlockY) << 16);
+            gFinishGifPacket[8] = (&entries[i])->BlockX | (static_cast<long>((&entries[i])->BlockY) << 16);
             gFinishGifPacket[9] = 0x51;               // TRXPOS
             gFinishGifPacket[10] = 0x800000010UL;     // 16 by 8
             gFinishGifPacket[11] = 0x52;              // TRXREG
@@ -3332,7 +3330,7 @@ void cPS2GraphicsMan::ReadFlareDepth()
             sendGifDma(&gFinishGifPacket[4], 5, 6);
             *VIF1_STAT = 0x800000;          // VIF1 FIFO reversed
             *GS_BUSDIR = 1;
-            *D1_MADR = reinterpret_cast<int>(entry->Data);
+            *D1_MADR = reinterpret_cast<int>((&entries[i])->Data);
             *D1_QWC = 0x18;             
             *D1_CHCR = 0x100;
             while (*D1_CHCR & 0x100) {

@@ -17,7 +17,7 @@ int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/ap
 
 INCLUDE_ASM("render/unknown295e90", DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
-// 85.00%: checked against the assembly; the behaviour is the same; registers and layout differ.
+// 94.4%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
 void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {
@@ -61,13 +61,12 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
     int count = 0;
     int k = 0;
     do {
-        tBxVertex& v = vertices[count];
-        v.R = static_cast<int>(colour.R * 128.0f);
-        v.G = static_cast<int>(colour.G * 128.0f);
-        v.B = static_cast<int>(colour.B * 128.0f);
-        v.A = static_cast<int>(colour.A * 128.0f);
+        vertices[count].R = static_cast<int>(colour.R * 128.0f);
+        vertices[count].G = static_cast<int>(colour.G * 128.0f);
+        vertices[count].B = static_cast<int>(colour.B * 128.0f);
+        vertices[count].A = static_cast<int>(colour.A * 128.0f);
         t4Vector offset = circle[k] * radius;
-        v.Position = viewCenter + offset;
+        vertices[count].Position = viewCenter + offset;
         k += step;
         count++;
     } while (k < 16);

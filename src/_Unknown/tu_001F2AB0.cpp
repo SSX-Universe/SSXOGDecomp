@@ -291,11 +291,10 @@ void cBXAudio::SayTrackIntro()
 
 INCLUDE_ASM("_Unknown/tu_001F2AB0", SayPathRemark__8cBXAudioi);
 #ifdef SKIP_ASM
-// 80%: retail forms D_002852F8's address for each read of the game, and tests kind 10 and 11 in another block order
+// 86.7%: retail forms D_002852F8's address for each read of the game, and tests kind 10 and 11 in another block order
 void cBXAudio::SayPathRemark(int kind)
 {
-    cReplay* replay = getReplay();
-    if (replay == 0 || replay->AutoReplay == 0) {
+    if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
         if (D_002852F8.getGame()->AI->getNumRiders() != 1) {
             int tracks = 0;
             int kinds = 0;

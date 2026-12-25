@@ -836,7 +836,7 @@ extern "C" tOverlayPicture* getOverlayPicture(cScreenOverlay* overlay, int index
 
 INCLUDE_ASM("ui/overlayman", drawNumber);
 #ifdef SKIP_ASM
-// 83.3%: checked against the assembly; the same size; the saved registers are given out differently
+// 88.2%: checked against the assembly; the same size; the saved registers are given out differently
 // Draws a number out of pictures and returns nothing of it here: font picks one of two sets of digits. Flags: 8
 // right-aligned, 4 above y, 0x20 centred, 0x40 the digits in cells of the same width; drop lets each digit fall from
 // its own height.
@@ -881,7 +881,7 @@ extern "C" void drawNumber(cScreenOverlay* overlay, int font, int value, int fla
             y -= maxHeight;
         }
     }
-    for (int i = 0; i < count; i++) {
+    for (short i = 0; i < count; i++) {
         int digit = digits[count - 1 - i];
         const tDigitShape* shape = &shapes[digit];
         float fall = static_cast<float>(i ^ digit) + 2.0f;
@@ -1620,22 +1620,21 @@ void cResultsOverlay::clear()
 
 INCLUDE_ASM("ui/overlayman", drawResultsBackground__15cResultsOverlay);
 #ifdef SKIP_ASM
-// 85.7%: checked against the assembly; 12 bytes longer; float registers differ
+// 91.7%: checked against the assembly; 12 bytes longer; float registers differ
 // Draws what every result screen has: the course's picture, the rule under the heading, and the lines offered with a
 // bar and an arrow on the one chosen.
 void cResultsOverlay::drawResultsBackground()
 {
-    cBackdropOverlay* backdrop = this;
     drawBackdrop();
     D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0);
-    drawPicture(backdrop, D_0028AD68[D_0027B810[0x9D]], 40.0f, 70.0f, 4, 1.0f, 1.0f);
+    drawPicture(this, D_0028AD68[D_0027B810[0x9D]], 40.0f, 70.0f, 4, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
-    drawPicture(backdrop, 0x6C, 100.0f, 80.0f, 0x20, 0.5f, 0.5f);
+    drawPicture(this, 0x6C, 100.0f, 80.0f, 0x20, 0.5f, 0.5f);
     cFont* font = D_002852F8.getGame()->MenuFont;
     D_00295E90.SetDrawLayer(6);
     float line = font->MaxCharHeight;
@@ -1655,7 +1654,7 @@ void cResultsOverlay::drawResultsBackground()
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         gShapeRenderer.drawRect(left + 14.0f, top + -2.0f, width, line);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(backdrop, 0x58, left, top + line * 0.35f, 0x20, 1.0f, 1.0f);
+        drawPicture(this, 0x58, left, top + line * 0.35f, 0x20, 1.0f, 1.0f);
     }
 }
 #endif
@@ -2274,7 +2273,7 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
 
 INCLUDE_ASM("ui/overlayman", drawOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 84.6%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
+// 94.1%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
 // Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
 void cPauseMenuOverlay::drawOptionsMenu()
 {
@@ -2290,15 +2289,14 @@ void cPauseMenuOverlay::drawOptionsMenu()
     y += 30.0f;
     float valueX = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
     for (int i = 0; i < menu->Count; i++) {
-        tPauseMenuItem* item = &menu->Items[i];
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         if (i == menu->Selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
-        font->textShadowed(menu->Unknown08 + 45.0f, y, item->Unknown14);
-        switch (item->Type) {
+        font->textShadowed(menu->Unknown08 + 45.0f, y, (&menu->Items[i])->Unknown14);
+        switch ((&menu->Items[i])->Type) {
         case 7:
-            font->textShadowed(valueX, y, gPauseOptionTexts[item->Value]);
+            font->textShadowed(valueX, y, gPauseOptionTexts[(&menu->Items[i])->Value]);
             break;
         case 9: {
                         font->textShadowed(1.0f, valueX, y,
@@ -2815,7 +2813,7 @@ void cRaceResultsOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", setupRaceStandings__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 84.1%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
+// 86.2%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
 // Sets up a race's final standings: the headings, the prompts for the game's mode and a line per rider.
 void cRaceResultsOverlay::setupRaceStandings()
 {
@@ -2897,13 +2895,12 @@ void cRaceResultsOverlay::setupRaceStandings()
     unsigned short* table = gResultsCells;
     for (int i = 0; i < roster->Count; i++) {
         int rider = order[i];
-        tRacePlayer* entry = &roster->Players[rider];
         USTR_asciisprintf(table + i * 0x40, "%d", i + 1);
-        widenText(table + 0x400 + i * 0x40, entry->Name);
+        widenText(table + 0x400 + i * 0x40, (&roster->Players[rider])->Name);
         widenText(table + 0x800 + i * 0x40,
-                      gRiderRecords[entry->RiderRecord].Name);
+                      gRiderRecords[(&roster->Players[rider])->RiderRecord].Name);
         formatTime(gGameData.Heat.Times[rider], gResultsColumn3 + i * 0x40);
-        int player = entry->Rider;
+        int player = (&roster->Players[rider])->Rider;
         gResultsRowColours[i] = player == -1 ? -1 : 0;
         if (ShowsRaceMedal && player >= 0) {
             Medal = getRaceMedal(i);

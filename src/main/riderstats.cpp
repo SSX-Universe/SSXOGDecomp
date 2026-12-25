@@ -1197,17 +1197,16 @@ bool isShowoffMode()
 
 INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP10tRiderSlotP11tRacePlayer);
 #ifdef SKIP_ASM
-// 80.7%: registers and the loops' induction variables
+// 82.8%: registers and the loops' induction variables
 void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
 {
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
     tRiderRecord* record = slot->Record;
     tRiderCareer* career = slot->Career;
-    int rider = record->Rider;
     int course = record->Board;
     ASSERT(course < 11);
-    const tRiderDefView* def = &reinterpret_cast<const tRiderDefView*>(gRiderRecords)[rider];
-    const tRiderCourseDef* courseDef = &gBoardInfo[rider].Courses[course];
+    const tRiderDefView* def = &reinterpret_cast<const tRiderDefView*>(gRiderRecords)[record->Rider];
+    const tRiderCourseDef* courseDef = &gBoardInfo[record->Rider].Courses[course];
     const tBoardDef* board = career->SpecialBoard != 8 ? &kBoardDefs[career->SpecialBoard] : 0;
     libc__strcpy_newlib_(player->Name, slot->Name);
     player->Rider = def->Rider;

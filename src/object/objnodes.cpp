@@ -152,7 +152,7 @@ INCLUDE_ASM("object/objnodes", renderGame__FP5cGame);
 // Descriptive name: the states that are a race.
 static inline bool isRacing(int state) { return state != 0 && state < 10; }
 
-// 88.43%: checked against the assembly; the behaviour is the same; registers, the address of D_002852F8 and layout
+// 90.7%: checked against the assembly; the behaviour is the same; registers, the address of D_002852F8 and layout
 // differ.
 // Draws the frame: every view in turn, then the fade, the frame rate and the menu.
 void renderGame(cGame* game)
@@ -200,8 +200,8 @@ void renderGame(cGame* game)
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
         D_00295E90.SetViewportWindow(game->Views[i].Window);
-        tGameView* view = &game->Views[game->CurrentView];
-        func_00131958(&D_00295E90, view->View.Unknown50, view->View.Unknown54, range);
+        func_00131958(&D_00295E90, game->Views[game->CurrentView].View.Unknown50,
+                      game->Views[game->CurrentView].View.Unknown54, range);
         *D_00295E90.CurrentView = *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix);
         D_002913B0.setView(*D_00295E90.CurrentView);
         func_00131838(&D_00295E90);

@@ -213,7 +213,7 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 #ifdef SKIP_ASM
-// 82.16%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
+// 85.4%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
 // Gives one object the texture of another's model.
 // Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack; the empty
 // constructors are there for that: without them the compiler keeps a pair in one register.
@@ -238,7 +238,6 @@ static inline char* modelOfObject(cFE3DObject* object)
 static inline tAddressPair modelsOf(tObjectPair objects)
 {
     ASSERT(objects.First->Instance);
-    ASSERT(objects.Second->Instance->UnknownCC >= 0);
     tAddressPair pair;
     pair.First = modelOfObject(objects.First);
     pair.Second = modelOfObject(objects.Second);
@@ -289,7 +288,7 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", greyUntriedTricks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 89.1%: retail keeps the mask and the palette in other registers.
+// 92.0%: retail keeps the mask and the palette in other registers.
 void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
@@ -297,10 +296,9 @@ void cFE3DCharFlipbookScreen::greyUntriedTricks()
             unsigned int* shape = reinterpret_cast<unsigned int*>(SHAPE_pointer(UnknownC84, i));
         ASSERT(UnknownC80);
             unsigned char* palette = *shape >> 8 ? reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8) : 0;
-            int parts = 3;
             unsigned char* colour = palette + 0x10;
             for (int j = 0; j < *reinterpret_cast<short*>(palette + 4); j++) {
-                int grey = (colour[0] + colour[1] + colour[2]) / parts;
+                int grey = (colour[0] + colour[1] + colour[2]) / 3;
                 colour[2] = colour[1] = colour[0] = grey;
                 colour += 4;
             }

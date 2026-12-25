@@ -41,7 +41,7 @@ extern char D_0027B810[];
 
 INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseModels__FP11cCourseData);
 #ifdef SKIP_ASM
-// 82.06%: checked against the assembly; the behaviour is the same; registers, the stack layout and induction
+// 90.0%: checked against the assembly; the behaviour is the same; registers, the stack layout and induction
 // variables differ.
 // Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
 void drawCourseModels(cCourseData* course)
@@ -80,7 +80,7 @@ void drawCourseModels(cCourseData* course)
                     ASSERT(model->NumMeshes <= 64);
                     tStackMatrix matrices[64];
                     int frame = 0;
-                    for (int k = 0; k < model->NumMeshes; k++) {
+                    for (short k = 0; k < model->NumMeshes; k++) {
                         if (model->Meshes[k]->Unknown1C) {
                             tMdrMeshData* data = getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++);
                             static_cast<tDrawMatrix&>(matrices[k]) = *reinterpret_cast<tDrawMatrix*>(data);
