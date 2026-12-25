@@ -592,7 +592,6 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 #ifdef SKIP_ASM
-// 95.6%: the move loop reuses the address of the block found; retail works it out again
 extern "C" int SNDPLATFORM_memfree(void* data)
 {
 // Retail addresses the members off the symbol itself, which the inline accessor hides.
@@ -606,7 +605,7 @@ extern "C" int SNDPLATFORM_memfree(void* data)
         if (block->addr == mem) {
             SPU->numblocks--;
             for (; i < SPU->numblocks; i++) {
-                SPU->block[i] = SPU->block[i + 1];
+                spustate()->block[i] = spustate()->block[i + 1];
             }
             return 0;
         }

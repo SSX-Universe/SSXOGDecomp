@@ -63,7 +63,6 @@ extern "C" int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_create);
 #ifdef SKIP_ASM
-// 95.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Allocates the mixing buffers, aligned to 64 bytes, and the voices.
 extern "C" void MIX_create(MIXCONFIG* pmc)
 {
@@ -71,8 +70,8 @@ extern "C" void MIX_create(MIXCONFIG* pmc)
 
     sndmix.mc = *pmc;
     for (i = 0; i < 2; i++) {
-        sndmix.punalignedtempbuf[i] = SNDMEMI_allocz(0x87E);
-        sndmix.ptempbuf[i] = static_cast<short*>(sndmix.punalignedtempbuf[i]) + 2;
+        sndmix.punalignedtempbuf[i] = static_cast<short*>(SNDMEMI_allocz(0x87E));
+        sndmix.ptempbuf[i] = sndmix.punalignedtempbuf[i] + 2;
         while (reinterpret_cast<unsigned int>(sndmix.ptempbuf[i]) & 0x3F) {
             sndmix.ptempbuf[i]++;
         }

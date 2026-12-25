@@ -68,7 +68,7 @@ struct SNDMIXSTATE {
     /* 0x018 */ void (*fxadd)(int frames);
     /* 0x01C */ void (*unpackinit[24])(SFILTERNODE* node, UNPACKINITPARAMS* params);
     /* 0x07C */ int unpacksize[24];
-    /* 0x0DC */ void* punalignedtempbuf[2];
+    /* 0x0DC */ short* punalignedtempbuf[2];
     /* 0x0E4 */ short* ptempbuf[2];
     /* 0x0EC */ void* punalignedmixbuf[4];
     /* 0x0FC */ int* pmixbuf[4]; // samples with 7 bits below the point

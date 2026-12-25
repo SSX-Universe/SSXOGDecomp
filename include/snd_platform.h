@@ -15,7 +15,10 @@ struct SNDPLATSETTINGS {
     /* 0x06 */ unsigned char maxswvoices;
     /* 0x07 */ unsigned char maxhwvoices;
     /* 0x08 */ char Unknown08;
-    /* 0x09 */ unsigned char Unknown09[0x15];
+    /* 0x09 */ unsigned char Unknown09;
+    /* 0x0A */ unsigned char numrendermodes;
+    /* 0x0B */ unsigned char rendermode[4];
+    /* 0x0F */ char Unknown0F[0xF];
     /* 0x1E */ unsigned short outputrate;
     /* 0x20 */ unsigned char outputchannels;
     /* 0x21 */ unsigned char swvoices;
