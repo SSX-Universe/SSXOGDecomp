@@ -2299,4 +2299,23 @@ int kTrickInputs[8][3][15] = {
     { { 7, 11, 12, 22, 13, 25, 20, 14, 15, 8, 1, 9, 2, 16, 19 }, { 11, 7, 22, 12, 25, 13, 15, 5, 21, 9, 2, 16, 6, 8, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
     { { 7, 11, 12, 22, 13, 25, 16, 21, 6, 8, 2, 0, 9, 15, 4 }, { 7, 11, 12, 22, 13, 25, 16, 21, 6, 8, 2, 0, 9, 15, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 } },
 };
+
+tUnknown27DDC0 D_0027DDC0[24][4] = {
+    { { reinterpret_cast<int>("Vapour"), 0 }, { reinterpret_cast<int>("Archtype"), 0 }, { reinterpret_cast<int>("Stealth"), 50 }, { reinterpret_cast<int>("Nemesis"), 120 } },
+    { { reinterpret_cast<int>("Blush"), 0 }, { reinterpret_cast<int>("Tango"), 0 }, { reinterpret_cast<int>("Day-Z"), 50 }, { reinterpret_cast<int>("BumbleBee"), 120 } },
+    { { reinterpret_cast<int>("November"), 0 }, { reinterpret_cast<int>("Fallout"), 0 }, { reinterpret_cast<int>("Tracker"), 50 }, { reinterpret_cast<int>("Autumn"), 120 } },
+    { { reinterpret_cast<int>("Sunday Best"), 0 }, { reinterpret_cast<int>("Camorade"), 0 }, { reinterpret_cast<int>("Macjacket"), 50 }, { reinterpret_cast<int>("G.I.Mojo"), 120 } },
+    { { reinterpret_cast<int>("Emperor"), 0 }, { reinterpret_cast<int>("Entomolo"), 0 }, { reinterpret_cast<int>("Anarchist"), 50 }, { reinterpret_cast<int>("EagleEye"), 120 } },
+    { { reinterpret_cast<int>("Vivid"), 0 }, { reinterpret_cast<int>("Livid"), 0 }, { reinterpret_cast<int>("Viper"), 50 }, { reinterpret_cast<int>("Olio"), 120 } },
+    { { reinterpret_cast<int>("Atlantic"), 0 }, { reinterpret_cast<int>("FlyBoy"), 0 }, { reinterpret_cast<int>("Bandit"), 50 }, { reinterpret_cast<int>("Revolution"), 120 } },
+    { { reinterpret_cast<int>("Venus"), 0 }, { reinterpret_cast<int>("Aphrodite"), 0 }, { reinterpret_cast<int>("DoubleTake"), 50 }, { reinterpret_cast<int>("2nd Skin"), 120 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+};
 #endif

@@ -3008,4 +3008,14 @@ int D_00283EC0[150] = {
     372, -11, 8, 443, -999, -4, 372, -11, 9, 444, -999, -4, 372, -11, 10, 449, -999, -3, 372, -11, -1, 405, -999,
     -3, 372, 407, -999, -3, 370, 450, -999, -999, 0,
 };
+
+int D_00283C40[8] = {
+    reinterpret_cast<int>("A+"), reinterpret_cast<int>("B+"), reinterpret_cast<int>("AB+"),
+    reinterpret_cast<int>("O+"), reinterpret_cast<int>("A-"), reinterpret_cast<int>("B-"),
+    reinterpret_cast<int>("AB-"), reinterpret_cast<int>("O-"),
+};
+
+int D_00283C30[4] = {
+    reinterpret_cast<int>("BX"), reinterpret_cast<int>("FREESTYLE"), reinterpret_cast<int>("ALPINE"), 0,
+};
 #endif

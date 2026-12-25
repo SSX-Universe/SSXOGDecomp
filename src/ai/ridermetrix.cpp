@@ -1506,4 +1506,37 @@ unsigned char gWallSpecial[21][7][4] = {
     { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0xE, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0x21, 0, 0, 0 }, { 0, 0, 0, 0 } },
     { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0xF, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0x22, 0, 0, 0 }, { 0, 0, 0, 0 } },
 };
+
+const char* D_00278D58[12] = {
+    "", "180 ", "360 ", "540 ", "720 ", "900 ", "1080 ", "1260 ", "1440 ", "1620 ", "1800 ", 0,
+};
+
+const char* D_00278DB0[94] = {
+    "", "Crippler ", "Egg Flip ", "Mc Twist ", "Haakon Flip ", "Wetcat ", "Full On ", "Breakdancer ",
+    "Scratch Artist ", "Famous ", "DJ ", "Mindless ", "Banzai ", "Shiny ", "Torpedo ", "Twister ", "Nose Picker ",
+    "Horrifying ", "Gross ", "Backwash ", "Ambulance Trip ", "Ligament ", "Cartilage ", "Hospitalized ",
+    "Life Insurance ", "Tripped Out ", "Plain Brown Wrapper ", "Brown Bag ", "Lunch Box ", "Grab Bag ",
+    "Crippled Squirrel ", "Montezuma ", "Homesick ", "Double Jointed ", "Spider ", "Chunks ", "Heimlich ",
+    "Gargle ", "Sick ", "Shell Cracker ", "Deathwish ", "Iron Lung ", "Multiple Fracture ", "Roadkill ",
+    "Blind Date ", "Weird Uncle ", "QA Social Life ", "Pants Down ", "Hobomotion ", "Bucktooth ", "Tee Hee ",
+    "Baby Brudda ", "Game Breaker ", "Return of the Ex ", "Tatoo ", "1-900-4-FLIP ", "Salesman ", "1-800-4-FLIP ",
+    "Crybaby ", "Dun Dishes ", "Keep on Truckin ", "Redneck ", "Daymaker ", "Sensai ", "Little Friend ",
+    "Pretty Boy ", "Lo Rider ", "Grub ", "L8R Werk ", "Nicky Nicky ", "Vixen ", "Klinger ", "Neutered ", "Meow ",
+    "Will Back Flip for Food ", "Spank ", "The White Bomb ", "Executive Design ", "Beans and Beer ",
+    "Canadian Beer ", "Trippy Duuuude ", "Litterbox ", "Pants Down 2 ", "Baby Taker ", "Out Runem ",
+    "Shoulda Pulled Over ", "Pants Down 3 ", "Unwanted Shower ", "Present for Boss ", "Classy ",
+    "Future Endeavors ", "The Ultimate Cheeze ", "???", 0,
+};
+
+const char* D_00278FD0[54] = {
+    "", "Canadian Bacon ", "Canadian BACK Bacon ", "Chicken Salad ", "RUBBER Chicken Salad ", "Crail ",
+    "HOLY Crail ", "Cross ", "Cross THE ROAD ", "Experimental ", "UNETHICAL Experimental ", "Flying Squirrel ",
+    "SKINNED Flying Squirrel ", "Iguana ", "Iguana KABOB ", "Indy ", "SINFUL Indy ", "Japan ", "MADE IN Japan ",
+    "Lein ", "MEAN Lein ", "Melancholy ", "GLEEFUL Melancholy ", "Method ", "Method MADNESS ", "Mute ",
+    "MUTATION ", "Nosegrab ", "NOSEBLEED ", "Nuclear ", "Nuclear REACTOR ", "Roast Beef ", "Roast Beef JERKY ",
+    "Rocket ", "Rocket BOOSTER ", "Seatbelt ", "BUCKLED Seatbelt ", "Skunk ", "FUNKY Skunk ", "Slob ",
+    "TOTAL Slob ", "Spaghetti ", "MEATBALLED Spaghetti ", "Stiffy ", "IFFY Stiffy ", "Stalefish ",
+    "FILET O'Stalefish ", "Stalemaskey ", "FRESH Stalemaskey ", "Swiss Cheese ", "RIPE Swiss Cheese ", "Tailgrab ",
+    "Tail WAG ", "Combo Grab ",
+};
 #endif

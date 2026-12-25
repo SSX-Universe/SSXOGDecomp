@@ -5248,4 +5248,6 @@ const tPopLine* D_0028AD98[6] = { D_002B6298, D_002B62C8, D_002B62F8, D_002B6328
 const unsigned short* D_002C5208[2] = { 0 };
 
 const unsigned short* gHiScoreTitles[1] = { 0 };
+
+int D_0028AD68[12] = { 68, 69, 72, 73, 75, 70, 74, 72, 71, 72, 72, 0 };
 #endif

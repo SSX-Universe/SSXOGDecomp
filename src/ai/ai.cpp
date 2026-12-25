@@ -1682,3 +1682,18 @@ void operator delete(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tAIRaceCameras D_00277AC8[9] = {
+    { { "RaceLoaded2", "PreLoad", "RacePreRace3", "LoadBlocks", "PreBlocks2", "RaceInBlocks2" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace2", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace1", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace1", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace1", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+};
+#endif

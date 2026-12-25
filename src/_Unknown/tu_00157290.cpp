@@ -1482,4 +1482,6 @@ tUnknownAverage D_0027E808[4] = {
 tUnknownNamed* D_0027E848[8] = { 0 };
 
 tUnknownNamed* D_0027E868[8] = { 0 };
+
+int D_0027E7E8[8] = { 88, 89, 90, 91, 92, 93, 94, 95 };
 #endif
