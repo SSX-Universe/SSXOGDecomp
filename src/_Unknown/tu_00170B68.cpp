@@ -5,6 +5,7 @@
 #include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
 #include "bxassert.h"
+#include "eeasm.h"
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
 extern "C" void* STREAM_get(void* movie);
@@ -187,12 +188,14 @@ void uploadMovieFrame(const int* size, int address)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", feedMovieData);
 #ifdef SKIP_ASM
-// 92.5%: checked against the assembly; the loop that writes the end code and the registers differs
+// 99.8%: the last count is read into v1; ours into v0.
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
 // bytes, or MPEG's sequence end code when there is none left.
 extern "C" int feedMovieData(void* stream)
 {
     void* frame;
+    unsigned int start;
+    EE_READ_COUNT(start); // timing left from the debug build; the count is never used
     while (!(frame = STREAM_get(gMovieStream))) {
         if (STREAM_isendofstream(gMovieStream)) {
             break;
@@ -200,8 +203,9 @@ extern "C" int feedMovieData(void* stream)
         SYNCTASK_run(0);
     }
     int total;
+    int size;
     if (frame) {
-        int size = static_cast<int*>(frame)[1];
+        size = static_cast<int*>(frame)[1];
         total = (size + 7) & -16;
         size -= 8;
         MEM_copy(gMovieFeedUncached, static_cast<char*>(frame) + 8, size);
@@ -211,11 +215,15 @@ extern "C" int feedMovieData(void* stream)
         STREAM_release(gMovieStream, frame);
     } else {
         total = 0x10;
-        for (int i = 0; i < 4; i++) {
-            reinterpret_cast<unsigned int*>(gMovieFeedUncached)[i] = 0xB7010000;
+        unsigned int value = 0xB7010000;
+        unsigned int* code = reinterpret_cast<unsigned int*>(gMovieFeedUncached + 0xC);
+        for (size = 0xC; size >= 0; size -= 4) {
+            *code-- = value;
         }
     }
     func_0024A528(stream, gMovieFeedBuffer, total - 0x10);
+    unsigned int end;
+    EE_READ_COUNT(end);
     return 1;
 }
 #endif
