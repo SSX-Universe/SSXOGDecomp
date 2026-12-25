@@ -91,6 +91,8 @@ def link_order():
 def compiled_as(unit):
     path = os.path.join(ROOT, "src", unit + ".cpp")
     if not os.path.exists(path):
+        path = path[:-4] + ".c"
+    if not os.path.exists(path):
         return []
     with open(path, errors="replace") as f:
         return re.findall(r'INCLUDE_ASM\("[^"]+",\s*([^)\s]+)\s*\);\s*\n\s*// compiled as: (\S+)', f.read())
@@ -137,7 +139,7 @@ class Mapper:
         """objects_used = {object of the normal link: the file this link used for it}; chosen = the C++ units"""
         self.retail = input_sections(os.path.join(ROOT, "out", "SLUS_200.95.map"))
         self.starts = [r[0] for r in self.retail]
-        replaced = {f"obj/src/{u}.cpp.o" for u in chosen}
+        replaced = {f"obj/src/{u}.{ext}.o" for u in chosen for ext in ("cpp", "c")}
         back = {used: original for original, used in objects_used.items() if original not in replaced}
         self.new = {(back.get(o, o), sec): a for a, _, o, sec in input_sections(new_map)}
         self.symbols = new_symbols
@@ -384,7 +386,7 @@ def main():
     for w in wanted + excluded:
         if not any(fnmatch.fnmatch(u, w) for u in units):
             sys.exit(f"no unit matches {w}")
-    source_of = {f"obj/src/{u}.cpp.o": u for u in units}
+    source_of = {f"obj/src/{u}.{ext}.o": u for u in units for ext in ("cpp", "c")}
 
     order = link_order()
     objects = {}

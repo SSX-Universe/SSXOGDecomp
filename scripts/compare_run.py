@@ -1232,7 +1232,7 @@ def source_return(unit, sym):
     else:
         pat = re.escape(re.sub(r'__F.*$', '', sym))
     try:
-        src = open('src/%s.cpp' % unit).read()
+        src = open('src/%s.%s' % (unit, 'cpp' if os.path.exists('src/%s.cpp' % unit) else 'c')).read()
     except OSError:
         return None
     m = re.search(r'^[ \t]*((?:(?:extern "C"|static|inline|const|unsigned|signed|struct|class)[ \t]+)*[\w:]+(?:<[^>\n]*>)?[ \t\*&]*?)[ \t\*&\n]+%s\s*\(' % pat,
