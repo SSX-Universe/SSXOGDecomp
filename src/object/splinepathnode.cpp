@@ -182,14 +182,13 @@ void cSplinePathNode::updatePoses(t4Vector* direction)
 
 INCLUDE_ASM("object/splinepathnode", updatePose__15cSplinePathNodeiP8t4Vectorf);
 #ifdef SKIP_ASM
-// 99.8%: checked against the assembly; the behaviour is the same; ours saves one float register fewer.
 void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
 {
     float level = 0.0f;
+    float pitch = 0.0f;
 
     Path.getPos(&Poses[index].Position, direction, distance);
     float heading = HeadingOffset + EA::Math::kPi / 2.0f;
-    float pitch = level;
     if (EndMode == 2 && Speed < 0.0f) {
         heading += EA::Math::kPi;
     }
@@ -198,12 +197,12 @@ void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
     }
     if (TurnMode != 1 && TurnMode != 3) {
         if (Speed < 0.0f) {
-            pitch = level + direction->Vector.Z;
+            pitch += direction->Vector.Z;
         } else {
-            pitch = level - direction->Vector.Z;
+            pitch -= direction->Vector.Z;
         }
     }
-    Poses[index].Rotation = t3Vector(pitch, 0.0f, heading);
+    Poses[index].Rotation = t3Vector(pitch, level, heading);
 }
 #endif
 

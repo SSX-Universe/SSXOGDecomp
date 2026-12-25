@@ -833,7 +833,6 @@ void cPowderPuffs::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__12cPowderPuffsP8cBoarder);
 #ifdef SKIP_ASM
-// 98.3%: differing rows checked against the assembly; registers, and where the pool's count is put up.
 // Ages the particles and, on powder, adds some along the board, more the faster the rider goes.
 void cPowderPuffs::update(cBoarder* boarder)
 {
@@ -872,7 +871,9 @@ void cPowderPuffs::update(cBoarder* boarder)
             OldestPuff = (OldestPuff + 1) % kMaxPuffs;
             NumPuffs = 63;
         }
-        tBoardSprayParticleB600& particle = Puffs[(OldestPuff + NumPuffs++) % kMaxPuffs];
+        tBoardSprayParticleB600* puff = &Puffs[(OldestPuff + NumPuffs) % kMaxPuffs];
+        NumPuffs = NumPuffs + 1;
+        tBoardSprayParticleB600& particle = *puff;
         int flipX = BXrand() & 1;
         int flipY = BXrand() & 1;
         particle.Unknown00 = 0.0f;
@@ -2250,7 +2251,6 @@ void cBoarderRender::updateStreamers()
 
 INCLUDE_ASM("ai/boarderrender", updateLOD__14cBoarderRender);
 #ifdef SKIP_ASM
-// 96.9%: differing rows checked against the assembly; registers in the two clamps.
 void fSinCos(float angle, float* sine, float* cosine);
 
 // Picks the rider's two levels of detail from how large he is on the screen.
@@ -2275,6 +2275,7 @@ void cBoarderRender::updateLOD()
         SecondLOD = 1;
     }
     int last = Model.NumOwners - 2;
+    ASSERT(last >= 0);
     if (ModelLOD > last) {
         ModelLOD = last;
     }

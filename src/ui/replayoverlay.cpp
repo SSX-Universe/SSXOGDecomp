@@ -126,7 +126,7 @@ extern char D_002C5398[];
 extern char D_002C53A0[];
 extern "C" {
 tUnknownPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
-void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
 void beginTimelineView();
 }
 int getReplayCameraMode();
@@ -740,7 +740,7 @@ void cReplayControlOverlay::renderBack()
         }
         D_00295E90.SetDrawLayer(0xB);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(this, 0x4E, 0, PanelLeft, PanelTop, Unknown104, 480.0f - PanelTop);
+        drawPicture(this, 0x4E, PanelLeft, PanelTop, 0, Unknown104, 480.0f - PanelTop);
         D_00295E90.SetDrawLayer(0xC);
         D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
@@ -749,29 +749,29 @@ void cReplayControlOverlay::renderBack()
     D_00295E90.SetDrawLayer(0xD);
     if (Marking) {
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-        drawPicture(this, 0x52, 0x20, PanelLeft + Unknown104 - 100.0f, PanelTop - 32.0f, 0.5f, 0.5f);
+        drawPicture(this, 0x52, PanelLeft + Unknown104 - 100.0f, PanelTop - 32.0f, 0x20, 0.5f, 0.5f);
         if (FrameCount < 30) {
             gShapeRenderer.setColour(red);
-            drawPicture(this, 0x6C, 0x20, PanelLeft + Unknown104 - 99.0f, PanelTop - 32.0f, 0.67f, 0.67f);
+            drawPicture(this, 0x6C, PanelLeft + Unknown104 - 99.0f, PanelTop - 32.0f, 0x20, 0.67f, 0.67f);
         }
     }
     if (!Moving && !(Target == PanelSize && FullControls)) {
         gShapeRenderer.setColour(white);
-        drawPicture(this, 0x74, 0x20, PanelLeft + 45.0f, PanelTop - 43.0f, 1.0f, 1.0f);
+        drawPicture(this, 0x74, PanelLeft + 45.0f, PanelTop - 43.0f, 0x20, 1.0f, 1.0f);
         D_00295E90.SetDrawLayer(0xE);
         gShapeRenderer.setColour(shadow);
-        drawPicture(this, 0x60, 0x20, PanelLeft + 46.0f, PanelTop - 43.0f, 1.0f, 1.0f);
+        drawPicture(this, 0x60, PanelLeft + 46.0f, PanelTop - 43.0f, 0x20, 1.0f, 1.0f);
         D_00295E90.SetDrawLayer(0xF);
         if (Target == PanelSize) {
             gShapeRenderer.setColour(yellow);
-            drawPicture(this, 0x71, 0x20, PanelLeft + 45.0f, PanelTop - 18.0f, 1.0f, 1.0f);
+            drawPicture(this, 0x71, PanelLeft + 45.0f, PanelTop - 18.0f, 0x20, 1.0f, 1.0f);
             gShapeRenderer.setColour(white);
-            drawPicture(this, 0x7B, 0x20, PanelLeft + 46.0f, PanelTop - 33.0f, 1.0f, 1.0f);
+            drawPicture(this, 0x7B, PanelLeft + 46.0f, PanelTop - 33.0f, 0x20, 1.0f, 1.0f);
         } else {
             gShapeRenderer.setColour(yellow);
-            drawPicture(this, 0x70, 0x20, PanelLeft + 45.0f, PanelTop - 68.0f, 1.0f, 1.0f);
+            drawPicture(this, 0x70, PanelLeft + 45.0f, PanelTop - 68.0f, 0x20, 1.0f, 1.0f);
             gShapeRenderer.setColour(white);
-            drawPicture(this, 0x7A, 0x20, PanelLeft + 45.0f, PanelTop - 52.0f, 1.0f, 1.0f);
+            drawPicture(this, 0x7A, PanelLeft + 45.0f, PanelTop - 52.0f, 0x20, 1.0f, 1.0f);
         }
     }
     D_00295E90.SetDrawLayer(0xD);
@@ -1021,7 +1021,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         }
         x -= 2.0f;
         y -= half + 2.0f;
-        drawPicture(this, 0x54, 0, x - 1.0f, y - 4.0f, 7.0f, 1.2f);
+        drawPicture(this, 0x54, x - 1.0f, y - 4.0f, 0, 7.0f, 1.2f);
     }
     endTimelineView();
 }
@@ -1108,7 +1108,7 @@ void cReplayControlOverlay::drawTimeline()
     } else {
         gShapeRenderer.setColour(red);
     }
-    drawPicture(this, 0x54, 0, left + progress * 409.6f - 2.0f, y - 4.0f, 5.0f, 0.6f);
+    drawPicture(this, 0x54, left + progress * 409.6f - 2.0f, y - 4.0f, 0, 5.0f, 0.6f);
     endTimelineView();
 }
 #endif
@@ -1169,27 +1169,27 @@ void cReplayControlOverlay::drawShortHelp()
     }
     float y0 = PanelTop + 40.0f;
     float y1 = PanelTop + 88.0f;
-    drawPicture(this, 0x5A, 0x20, pictureX0, y0, 1.0f, 1.0f);
-    drawPicture(this, 0x58, 0x20, pictureX0, y0, 1.0f, 1.0f);
-    drawPicture(this, 0x72, 0x20, pictureX0, y1, 1.0f, 1.0f);
-    drawPicture(this, 0x5E, 0x20, pictureX0, y1, 1.0f, 1.0f);
-    drawPicture(this, 0x73, 0x20, pictureX1, y0 - 1.0f, 1.0f, 1.0f);
-    drawPicture(this, 0x5D, 0x20, pictureX1, y0 - 1.0f, 1.0f, 1.0f);
-    drawPicture(this, 0x76, 0x20, pictureX2, y0, 1.0f, 1.0f);
-    drawPicture(this, 0x64, 0x20, pictureX2, y0 + 1.0f, 1.0f, 1.0f);
+    drawPicture(this, 0x5A, pictureX0, y0, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x58, pictureX0, y0, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x72, pictureX0, y1, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x5E, pictureX0, y1, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x73, pictureX1, y0 - 1.0f, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x5D, pictureX1, y0 - 1.0f, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x76, pictureX2, y0, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x64, pictureX2, y0 + 1.0f, 0x20, 1.0f, 1.0f);
     y0 -= shift;
-    drawPicture(this, 0x76, 0x20, pictureX2, y1, 1.0f, 1.0f);
-    drawPicture(this, 0x62, 0x20, pictureX2, y1 + 1.0f, 1.0f, 1.0f);
-    drawPicture(this, 0x6F, 0, pictureX1 + 22.0f, y1 - 6.0f, 1.0f, 1.0f);
-    drawPicture(this, 0x6E, 8, pictureX1 - 22.0f, y1 - 6.0f, 1.0f, 1.0f);
-    drawPicture(this, 0x74, 0x20, pictureX1, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x76, pictureX2, y1, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x62, pictureX2, y1 + 1.0f, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x6F, pictureX1 + 22.0f, y1 - 6.0f, 0, 1.0f, 1.0f);
+    drawPicture(this, 0x6E, pictureX1 - 22.0f, y1 - 6.0f, 8, 1.0f, 1.0f);
+    drawPicture(this, 0x74, pictureX1, y1, 0x20, 1.0f, 1.0f);
     gShapeRenderer.setColour(shadow);
     D_00295E90.SetDrawLayer(0xE);
-    drawPicture(this, 0x60, 0x20, pictureX1 + 1.0f, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x60, pictureX1 + 1.0f, y1, 0x20, 1.0f, 1.0f);
     gShapeRenderer.setColour(white);
     D_00295E90.SetDrawLayer(0xF);
-    drawPicture(this, 0x78, 0x20, pictureX1 - 10.0f, y1, 1.0f, 1.0f);
-    drawPicture(this, 0x79, 0x20, pictureX1 + 10.0f, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x78, pictureX1 - 10.0f, y1, 0x20, 1.0f, 1.0f);
+    drawPicture(this, 0x79, pictureX1 + 10.0f, y1, 0x20, 1.0f, 1.0f);
     y1 -= shift;
     D_00295E90.SetDrawLayer(0xD);
     MessageFont->textShadowed(textX0, y0, appText(0xC7));
@@ -1230,10 +1230,12 @@ void cReplayControlOverlay::drawHelp()
     int i;
     for (i = 0; i < 13; i++) {
         D_00295E90.SetDrawLayer(0xD);
-        drawPicture(this, kReplayHelpPictures[i].Picture2, 0x20, centre + kReplayHelpPictures[i].X + kReplayHelpPictures[i].OffsetX,
-                      top + kReplayHelpPictures[i].Y + kReplayHelpPictures[i].OffsetY, 1.0f, 1.0f);
+        drawPicture(this, kReplayHelpPictures[i].Picture2,
+            centre + kReplayHelpPictures[i].X + kReplayHelpPictures[i].OffsetX,
+            top + kReplayHelpPictures[i].Y + kReplayHelpPictures[i].OffsetY, 0x20, 1.0f, 1.0f);
         D_00295E90.SetDrawLayer(0xE);
-        drawPicture(this, kReplayHelpPictures[i].Picture, 0x20, centre + kReplayHelpPictures[i].X, top + kReplayHelpPictures[i].Y, 1.0f, 1.0f);
+        drawPicture(this, kReplayHelpPictures[i].Picture, centre + kReplayHelpPictures[i].X,
+            top + kReplayHelpPictures[i].Y, 0x20, 1.0f, 1.0f);
     }
     D_00295E90.SetDrawLayer(0xD);
     D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
@@ -1260,12 +1262,12 @@ void cReplayControlOverlay::drawHelp()
                 x = centre + kReplayHelpTexts[i].X;
                 y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight - 6.0f;
                 end = x + kReplayHelpTexts[i].Length;
-                drawPicture(this, 0x69, 0x10, x, y, kReplayHelpTexts[i].Length, 1.0f);
+                drawPicture(this, 0x69, x, y, 0x10, kReplayHelpTexts[i].Length, 1.0f);
             } else if (kReplayHelpTexts[i].Align == 1) {
                 x = centre + kReplayHelpTexts[i].X - 2.0f;
                 y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.3f;
                 end = x - kReplayHelpTexts[i].Length;
-                drawPicture(this, 0x69, 8, x, y, kReplayHelpTexts[i].Length, 1.0f);
+                drawPicture(this, 0x69, x, y, 8, kReplayHelpTexts[i].Length, 1.0f);
                 if (kReplayHelpTexts[i].Picture != -1) {
                     float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
                     tUnknownPicture* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
@@ -1278,13 +1280,14 @@ void cReplayControlOverlay::drawHelp()
                         pictureX = centre + kReplayHelpTexts[i].X + (width + 3.0f);
                         pictureY = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
                     }
-                    drawPicture(this, kReplayHelpTexts[i].Picture, kReplayHelpTexts[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
+                    drawPicture(this, kReplayHelpTexts[i].Picture, pictureX, pictureY,
+                        kReplayHelpTexts[i].Unknown1C, 0.4f, 0.4f);
                 }
             } else {
                 x = centre + kReplayHelpTexts[i].X + 4.0f;
                 y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.3f;
                 end = x + kReplayHelpTexts[i].Length;
-                drawPicture(this, 0x69, 0, x, y, kReplayHelpTexts[i].Length, 1.0f);
+                drawPicture(this, 0x69, x, y, 0, kReplayHelpTexts[i].Length, 1.0f);
                 if (kReplayHelpTexts[i].Picture != -1) {
                     float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
                     tUnknownPicture* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
@@ -1297,7 +1300,8 @@ void cReplayControlOverlay::drawHelp()
                         pictureX = centre + kReplayHelpTexts[i].X - (width + picture->Unknown0C * 0.4f + 3.0f);
                         pictureY = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
                     }
-                    drawPicture(this, kReplayHelpTexts[i].Picture, kReplayHelpTexts[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
+                    drawPicture(this, kReplayHelpTexts[i].Picture, pictureX, pictureY,
+                        kReplayHelpTexts[i].Unknown1C, 0.4f, 0.4f);
                 }
             }
             if (kReplayHelpTexts[i].Drop != 0.0f) {
@@ -1305,12 +1309,12 @@ void cReplayControlOverlay::drawHelp()
                 if (kReplayHelpTexts[i].Drop < 0.0f) {
                     y += kReplayHelpTexts[i].Drop;
                     if (kReplayHelpTexts[i].Align == 2) {
-                        drawPicture(this, 0x69, 0x11, end - 3.0f, y, drop, 1.0f);
+                        drawPicture(this, 0x69, end - 3.0f, y, 0x11, drop, 1.0f);
                     } else {
-                        drawPicture(this, 0x69, 0x10, end, y, drop, 1.0f);
+                        drawPicture(this, 0x69, end, y, 0x10, drop, 1.0f);
                     }
                 } else {
-                    drawPicture(this, 0x69, 0x10, end, y, drop, 1.0f);
+                    drawPicture(this, 0x69, end, y, 0x10, drop, 1.0f);
                 }
             }
         }

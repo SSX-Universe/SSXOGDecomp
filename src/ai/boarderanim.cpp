@@ -802,8 +802,8 @@ void cUpdateRail::update(cBoarderSequence* state)
     if (stance == 2 && surface == stance) {
         state->Weights[0] = 1.0f;
         setStateClip(state, 0, 0x95);
-        state->IsLooping = 1;
         state->Count = 1;
+        state->IsLooping = 1;
         advanceClipState(state, 1.0f);
         return;
     }

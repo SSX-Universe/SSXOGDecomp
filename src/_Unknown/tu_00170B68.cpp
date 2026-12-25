@@ -394,7 +394,6 @@ void toggleCheat(int which)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", __18cFE3DCharSelScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 89.2%: checked against the assembly; same stores and calls; code layout and registers differ
 cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     : cFE3DRiderScreen(module)
 {
@@ -469,6 +468,7 @@ int cFE3DCharSelScreen::getRiderForObject(int id)
 }
 #endif
 
+static inline int isUnder(int value, int limit) { return value < limit; }
 INCLUDE_ASM("_Unknown/tu_00170B68", addScreenEntries__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // 93.6%: checked against the assembly; registers and two reloads
@@ -485,7 +485,7 @@ void cFE3DCharSelScreen::addScreenEntries()
     }
     addScreenObjects(1, 0xFF);
     int players = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x10);
-    if (players < 4 && players >= 0) {
+    if (players < 4) if (!(players < 0)) {
         setEntries(D_00280F38, UnknownB3C->Unknown46C, -1);
     }
     UnknownB28 = 0;

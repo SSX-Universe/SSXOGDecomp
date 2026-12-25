@@ -120,7 +120,7 @@ tOverlayPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
 void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y);
 void animateBackdropPanel(cBackdropOverlay* overlay, int index);
 void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count, int selected, int y);
-void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
+void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
 void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
                    float drop);
 }
@@ -891,10 +891,10 @@ extern "C" void drawNumber(cScreenOverlay* overlay, int font, int value, int fla
         }
         float digitY = y + fall * 200.0f * drop;
         if (flags & 0x40) {
-            drawPicture(overlay, shape->Picture, 0, x + (maxWidth - shapeWidth) * 0.5f, digitY, width, height);
+            drawPicture(overlay, shape->Picture, x + (maxWidth - shapeWidth) * 0.5f, digitY, 0, width, height);
             x += maxWidth;
         } else {
-            drawPicture(overlay, shape->Picture, 0, x, digitY, width, height);
+            drawPicture(overlay, shape->Picture, x, digitY, 0, width, height);
             x += shapeWidth;
         }
     }
@@ -903,8 +903,8 @@ extern "C" void drawNumber(cScreenOverlay* overlay, int font, int value, int fla
 
 INCLUDE_ASM("ui/overlayman", drawPicture);
 #ifdef SKIP_ASM
-extern "C" void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width,
-                             float height)
+extern "C" void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width,
+    float height)
 {
     tOverlayPicture* info = getOverlayPicture(overlay, picture);
     D_00295E90.BoarderRenderSetTexture(info->TextureId, 1);
@@ -965,13 +965,13 @@ extern "C" void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags
     tPopLine* line = lines;
     float drawX = x;
     float drawY = y;
-    float width = height;
+    float width = 0.0f;
     int down = flags & 0x10;
     int type;
     if (flags & 0x2C) {
         int centred = flags & 0x20;
-        int above = flags & 4;
         int left = flags & 8;
+        int above = flags & 4;
         for (; (type = line->Type) != -1; line++) {
             if (type == -2) {
                 width += line->Unknown08 * 10.0f;
@@ -992,11 +992,11 @@ extern "C" void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags
         }
         if (centred) {
             if (down) {
-                drawY -= width * 0.5f;
                 drawX -= height * 0.5f;
+                drawY -= width * 0.5f;
             } else {
-                drawY -= height * 0.5f;
                 drawX -= width * 0.5f;
+                drawY -= height * 0.5f;
             }
         }
     }
@@ -1008,8 +1008,8 @@ extern "C" void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags
                 drawX += line->Unknown08 * 10.0f;
             }
         } else {
-            drawPicture(overlay, type, down, drawX, drawY + line->Unknown04 * line->Unknown0C,
-                          line->Unknown08, line->Unknown0C);
+            drawPicture(overlay, type, drawX, drawY + line->Unknown04 * line->Unknown0C, down, line->Unknown08,
+                line->Unknown0C);
             tOverlayPicture* picture = getOverlayPicture(overlay, type);
             if (down) {
                 drawY += picture->Width * line->Unknown08;
@@ -1164,13 +1164,13 @@ void cBackdropOverlay::drawBackdrop()
     D_00295E90.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     tOverlayPicture* corner = getOverlayPicture(this, 0x4C);
-    drawPicture(this, 0x4C, 8, 660.0f, -20.0f, 1.0f, 1.0f);
-    drawPicture(this, 0x4C, 7, -20.0f, 500.0f, 1.0f, 1.0f);
+    drawPicture(this, 0x4C, 660.0f, -20.0f, 8, 1.0f, 1.0f);
+    drawPicture(this, 0x4C, -20.0f, 500.0f, 7, 1.0f, 1.0f);
     float height = corner->Height;
     float width = corner->Width;
-    drawPicture(this, 0x4E, 0, -20.0f, -20.0f, 680.0f - width, 520.0f - height);
-    drawPicture(this, 0x4E, 0, 660.0f - width, height + -20.0f, width, 520.0f - height);
-    drawPicture(this, 0x4E, 0, width + -20.0f, 500.0f - height, 680.0f - (width + width), height);
+    drawPicture(this, 0x4E, -20.0f, -20.0f, 0, 680.0f - width, 520.0f - height);
+    drawPicture(this, 0x4E, 660.0f - width, height + -20.0f, 0, width, 520.0f - height);
+    drawPicture(this, 0x4E, width + -20.0f, 500.0f - height, 0, 680.0f - (width + width), height);
     drawPanels();
     D_00295E90.SetDepthMask(1);
 }
@@ -1184,8 +1184,8 @@ void cBackdropOverlay::drawPanels()
     D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(0.3f, 1.0f, 1.0f, 1.0f);
     for (int i = 0; i < 5; i++) {
-        drawPicture(this, 0x66, 0x20, Panels[i].Unknown00[0], Panels[i].Unknown00[1], Panels[i].Unknown00[2],
-                      Panels[i].Unknown00[2]);
+        drawPicture(this, 0x66, Panels[i].Unknown00[0], Panels[i].Unknown00[1], 0x20, Panels[i].Unknown00[2],
+            Panels[i].Unknown00[2]);
     }
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     for (int j = 0; j < 3; j++) {
@@ -1205,19 +1205,18 @@ void cBackdropOverlay::drawBox(float x, float y, float w, float h)
     tOverlayPicture* top = getOverlayPicture(this, 0x50);
     tOverlayPicture* end = getOverlayPicture(this, 0x51);
     float middle = h - (top->Height + end->Height);
-    drawPicture(this, 0x50, 0, x, y, 1.0f, 1.0f);
-    drawPicture(this, 0x4F, 0, x, y + top->Height, 1.0f, middle);
-    drawPicture(this, 0x51, 0, x, bottom - end->Height, 1.0f, 1.0f);
-    drawPicture(this, 0x50, 0xF, right, bottom, 1.0f, 1.0f);
-    drawPicture(this, 0x4F, 9, right, y + end->Height, 1.0f, middle);
-    drawPicture(this, 0x51, 0xB, right, y, 1.0f, 1.0f);
-    drawPicture(this, 0x4E, 0, x + top->Width, y, w - (top->Width + top->Width), h);
+    drawPicture(this, 0x50, x, y, 0, 1.0f, 1.0f);
+    drawPicture(this, 0x4F, x, y + top->Height, 0, 1.0f, middle);
+    drawPicture(this, 0x51, x, bottom - end->Height, 0, 1.0f, 1.0f);
+    drawPicture(this, 0x50, right, bottom, 0xF, 1.0f, 1.0f);
+    drawPicture(this, 0x4F, right, y + end->Height, 9, 1.0f, middle);
+    drawPicture(this, 0x51, right, y, 0xB, 1.0f, 1.0f);
+    drawPicture(this, 0x4E, x + top->Width, y, 0, w - (top->Width + top->Width), h);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", drawBar__16cBackdropOverlayiffff);
 #ifdef SKIP_ASM
-// 96.9%: checked against the assembly; the flags argument of the first call is loaded one instruction later
 void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float height)
 {
     float right = x + width;
@@ -1225,13 +1224,13 @@ void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float h
     tOverlayPicture* picture = getOverlayPicture(this, 0x54);
     if (flags & 1) {
         float scale = (height - 0.5f) / picture->Height;
-        drawPicture(this, 0x54, 0, x, y, width, scale);
+        drawPicture(this, 0x54, x, y, 0, width, scale);
     }
     if (flags & 2) {
         float scale = height / picture->Height;
         D_00295E90.SetDrawLayer(D_002913B0.State.DrawLayer + 1);
-        drawPicture(this, 0x55, 0, x - 9.0f, y, 0.7f, scale);
-        drawPicture(this, 0x55, 0xB, right + 9.0f, y, 0.7f, scale);
+        drawPicture(this, 0x55, x - 9.0f, y, 0, 0.7f, scale);
+        drawPicture(this, 0x55, right + 9.0f, y, 0xB, 0.7f, scale);
     }
 }
 #endif
@@ -1304,21 +1303,21 @@ void cBackdropOverlay::drawPromptMessage()
     }
     float x = left + UnknownE8;
     if (UnknownD4) {
-        drawPicture(this, 0x58, 0, x, y, 1.0f, 1.0f);
+        drawPicture(this, 0x58, x, y, 0, 1.0f, 1.0f);
         x += 23.0f;
         font->textShadowed(x, y + 2.0f, UnknownD4);
         int width = font->textExtent(UnknownD4, 0, 1.0f);
         x += width + 40.0f - 23.0f;
     }
     if (UnknownDC) {
-        drawPicture(this, 0x56, 0, x, y, 1.0f, 1.0f);
+        drawPicture(this, 0x56, x, y, 0, 1.0f, 1.0f);
         x += 23.0f;
         font->textShadowed(x, y + 2.0f, UnknownDC);
         int width = font->textExtent(UnknownDC, 0, 1.0f);
         x += width + 40.0f - 23.0f;
     }
     if (UnknownD8) {
-        drawPicture(this, 0x57, 0, x, y, 1.0f, 1.0f);
+        drawPicture(this, 0x57, x, y, 0, 1.0f, 1.0f);
         font->textShadowed(x + 23.0f, y + 2.0f, UnknownD8);
         font->textExtent(UnknownD8, 0, 1.0f);
     }
@@ -1340,13 +1339,13 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
     tOverlayPicture* top = getOverlayPicture(overlay, 0x50);
     tOverlayPicture* end = getOverlayPicture(overlay, 0x51);
     float middle = height - top->Height - end->Height;
-    drawPicture(overlay, 0x50, 8, x, y, 1.0f, 1.0f);
-    drawPicture(overlay, 0x4F, 8, x, y + top->Height, 1.0f, middle);
-    drawPicture(overlay, 0x51, 8, x, bottom - end->Height, 1.0f, 1.0f);
-    drawPicture(overlay, 0x50, 7, right, bottom, 1.0f, 1.0f);
-    drawPicture(overlay, 0x4F, 1, right, y + end->Height, 1.0f, middle);
-    drawPicture(overlay, 0x51, 7, right, y + end->Height, 1.0f, 1.0f);
-    drawPicture(overlay, 0x4E, 0, x, y, width, height);
+    drawPicture(overlay, 0x50, x, y, 8, 1.0f, 1.0f);
+    drawPicture(overlay, 0x4F, x, y + top->Height, 8, 1.0f, middle);
+    drawPicture(overlay, 0x51, x, bottom - end->Height, 8, 1.0f, 1.0f);
+    drawPicture(overlay, 0x50, right, bottom, 7, 1.0f, 1.0f);
+    drawPicture(overlay, 0x4F, right, y + end->Height, 1, 1.0f, middle);
+    drawPicture(overlay, 0x51, right, y + end->Height, 7, 1.0f, 1.0f);
+    drawPicture(overlay, 0x4E, x, y, 0, width, height);
     D_00295E90.SetDepthMask(1);
 }
 #endif
@@ -1399,7 +1398,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
         gShapeRenderer.drawRect(x + 14.0f, y + -2.0f, width - 25.0f - 25.0f, bar);
         D_00295E90.SetDrawLayer(layer + 1);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(overlay, arrow, 0x20, x, y + bar * 0.35, 1.0f, 1.0f);
+        drawPicture(overlay, arrow, x, y + bar * 0.35, 0x20, 1.0f, 1.0f);
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 30.0f;
@@ -1461,7 +1460,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
         gShapeRenderer.drawRect(barX + 14.0f, barY + -2.0f, barWidth, barHeight);
         D_00295E90.SetDrawLayer(layer + 1);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(overlay, picture, 0x20, barX, barY + barHeight * 0.35f, 1.0f, 1.0f);
+        drawPicture(overlay, picture, barX, barY + barHeight * 0.35f, 0x20, 1.0f, 1.0f);
     }
     float middle = x + width * 0.5f;
     float lineY = y + 30.0f;
@@ -1511,7 +1510,6 @@ int cBackdropOverlay::getMessageAnswer(int pad)
 
 INCLUDE_ASM("ui/overlayman", animateBackdrop__16cBackdropOverlay);
 #ifdef SKIP_ASM
-// 93.0%: checked against the assembly; the registers and order of the two loops' induction variables
 void cBackdropOverlay::animateBackdrop()
 {
     tBackdropPanel* panel = Panels;
@@ -1631,13 +1629,13 @@ void cResultsOverlay::drawResultsBackground()
     drawBackdrop();
     D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0);
-    drawPicture(backdrop, D_0028AD68[D_0027B810[0x9D]], 4, 40.0f, 70.0f, 1.0f, 1.0f);
+    drawPicture(backdrop, D_0028AD68[D_0027B810[0x9D]], 40.0f, 70.0f, 4, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
-    drawPicture(backdrop, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
+    drawPicture(backdrop, 0x6C, 100.0f, 80.0f, 0x20, 0.5f, 0.5f);
     cFont* font = D_002852F8.getGame()->MenuFont;
     D_00295E90.SetDrawLayer(6);
     float line = font->MaxCharHeight;
@@ -1657,7 +1655,7 @@ void cResultsOverlay::drawResultsBackground()
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         gShapeRenderer.drawRect(left + 14.0f, top + -2.0f, width, line);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(backdrop, 0x58, 0x20, left, top + line * 0.35f, 1.0f, 1.0f);
+        drawPicture(backdrop, 0x58, left, top + line * 0.35f, 0x20, 1.0f, 1.0f);
     }
 }
 #endif
@@ -1882,7 +1880,7 @@ void cPauseMenuOverlay::renderBack()
     float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
     D_00295E90.SetDrawLayer(0xE);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawPicture(this, 0x57, 0x20, x, y + fontHeight * 0.35f, 1.0f, 1.0f);
+    drawPicture(this, 0x57, x, y + fontHeight * 0.35f, 0x20, 1.0f, 1.0f);
     font->textShadowed(UnknownC0 + 45.0f, y, title);
 }
 #endif
@@ -1975,8 +1973,8 @@ INCLUDE_ASM("ui/overlayman", measureMenu__17cPauseMenuOverlayP10tPauseMenu);
 void cPauseMenuOverlay::measureMenu(tPauseMenu* menu)
 {
     cFont* font = D_002852F8.getGame()->MenuFont;
-    float values = 0.0f;
-    float labels = values;
+    float labels, values;
+    values = labels = 0.0f;
     for (int i = 0; i < menu->Count; i++) {
         if (values < menu->Items[i].Unknown04) {
             values = menu->Items[i].Unknown04;
@@ -1987,10 +1985,10 @@ void cPauseMenuOverlay::measureMenu(tPauseMenu* menu)
         }
     }
     float line = font->MaxCharHeight + 4.0f;
-    float width = labels + values + 90.0f;
+    float width = values + labels + 90.0f;
     float height = menu->Count * line + 90.0f;
-    menu->Unknown10 = values;
     menu->Unknown00 = width;
+    menu->Unknown10 = values;
     menu->Unknown04 = height;
     menu->Unknown08 = 320.0f - width * 0.5f;
     menu->Unknown0C = 240.0f - height * 0.5f;
@@ -2250,7 +2248,7 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
     gShapeRenderer.drawRect(left + 14.0f, chosen - 2.0f - 1.0f, width, height);
     D_00295E90.SetDrawLayer(0xE);
     gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
-    drawPicture(this, 0x65, 0x20, left, chosen + height * 0.3f, 1.0f, 0.7f);
+    drawPicture(this, 0x65, left, chosen + height * 0.3f, 0x20, 1.0f, 0.7f);
     float x = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
     float y = menu->Unknown0C + 30.0f + 30.0f;
     tOverlayPicture* bar = getOverlayPicture(this, 0x54);
@@ -2263,11 +2261,11 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
             float from = x + 17.0f;
             float filled = part * 170.0f;
             gShapeRenderer.setColour(1.0f, 1.0f, 0.2f, 0.2f);
-            drawPicture(this, 0x54, 0, from, top, filled, 0.55f);
+            drawPicture(this, 0x54, from, top, 0, filled, 0.55f);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-            drawPicture(this, 0x54, 0, from + filled, top, (1.0f - part) * 170.0f, 0.55f);
-            drawPicture(this, 0x55, 0, x, top, 1.0f, 0.55f);
-            drawPicture(this, 0x55, 0xB, x + 170.0f + 17.0f + 17.0f, top, 1.0f, 0.55f);
+            drawPicture(this, 0x54, from + filled, top, 0, (1.0f - part) * 170.0f, 0.55f);
+            drawPicture(this, 0x55, x, top, 0, 1.0f, 0.55f);
+            drawPicture(this, 0x55, x + 170.0f + 17.0f + 17.0f, top, 0xB, 1.0f, 0.55f);
         }
         y += line;
     }
@@ -2487,7 +2485,7 @@ void cCountdownOverlay::renderBack()
                 alpha = 2.0f - (Progress + Progress);
             }
             gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-            drawPicture(this, 0xB, 0x20, 320.0f, 240.0f, Progress * 1.8f, Progress * 1.8f);
+            drawPicture(this, 0xB, 320.0f, 240.0f, 0x20, Progress * 1.8f, Progress * 1.8f);
         } else {
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             drawNumber(this, 1, Number, 0x20, 320.0f, 240.0f, Progress, Progress, 0.0f);
@@ -2512,9 +2510,9 @@ void cPopAsyncLoadOverlay::renderBack()
     D_00295E90.SetDrawLayer(0x13);
     float size = fSin(time * EA::Math::kPi) * 0.5f;
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-    drawPicture(this, 0x66, 0x20, 542.0f, 452.0f, size, 0.5f);
+    drawPicture(this, 0x66, 542.0f, 452.0f, 0x20, size, 0.5f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawPicture(this, 0x66, 0x20, 540.0f, 450.0f, size, 0.5f);
+    drawPicture(this, 0x66, 540.0f, 450.0f, 0x20, size, 0.5f);
 }
 #endif
 
@@ -2690,9 +2688,9 @@ void cPopFinishOverlay::renderBack()
         cGame* game = D_002852F8.getGame();
         cBoarder* rider = game->parseButtons()->Boarder;
         if (rider->FinishTime <= 0) {
-            drawPicture(this, 0xE, 0x20, Unknown1C, Unknown20, Unknown24, Unknown28);
+            drawPicture(this, 0xE, Unknown1C, Unknown20, 0x20, Unknown24, Unknown28);
         } else {
-            drawPicture(this, 0xF, 0x20, Unknown1C, Unknown20, Unknown24, Unknown28);
+            drawPicture(this, 0xF, Unknown1C, Unknown20, 0x20, Unknown24, Unknown28);
         }
     }
 }
@@ -2760,7 +2758,6 @@ cRaceResultsOverlay::cRaceResultsOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__19cRaceResultsOverlayi);
 #ifdef SKIP_ASM
-// 98%: the store of 0x284 is scheduled two instructions apart
 void cRaceResultsOverlay::onShow(int arg)
 {
     cResultsOverlay::clear();
@@ -3300,11 +3297,12 @@ void cRaceResultsOverlay::renderBack()
         drawPromptMessage();
         return;
     }
+    cResultsOverlay* results = this;
     if (SaveState == 2) {
         drawBackdrop();
         return;
     }
-    drawResultsBackground();
+    results->drawResultsBackground();
     if (ShowsRiderNames) {
         if (D_0027B810[0] == 2) {
             drawColumnDivider();
@@ -3312,11 +3310,11 @@ void cRaceResultsOverlay::renderBack()
                 D_00295E90.SetDrawLayer(7);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
                 for (int i = 0; i < NumWinners; i++) {
-                    drawPicture(this, 0x23, 0, D_002B6428[Winners[i]], 118.0f, 0.5f, 0.5f);
+                    drawPicture(this, 0x23, D_002B6428[Winners[i]], 118.0f, 0, 0.5f, 0.5f);
                 }
             }
         } else if (Medal != 3 && cResultsOverlay::BlinkOn) {
-            drawPicture(this, D_002B6418[Medal], 8, MedalX, 117.0f, 0.5f, 0.5f);
+            drawPicture(this, D_002B6418[Medal], MedalX, 117.0f, 8, 0.5f, 0.5f);
         }
     } else if (ShowsRaceMedal) {
         D_00295E90.SetDrawLayer(5);
@@ -3332,7 +3330,7 @@ void cRaceResultsOverlay::renderBack()
             } else {
                 gShapeRenderer.setColour(1.0f, 0.6f, 0.6f, 0.6f);
             }
-            drawPicture(this, D_002B6418[i], 8, gResultsColumnPositions[0] - 3.0f, y, 0.7f, 0.7f);
+            drawPicture(this, D_002B6418[i], gResultsColumnPositions[0] - 3.0f, y, 8, 0.7f, 0.7f);
             y += 40.0f;
         }
     } else {
@@ -3821,17 +3819,17 @@ void cNextRaceOverlay::renderBack()
     int mode = D_0027B810[0x9E];
     if (mode == 5 || mode == 3) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 35.0f / 255.0f);
-        drawPicture(this, 0x26, 0, IconX, 160.0f, 0.7f, 0.7f);
+        drawPicture(this, 0x26, IconX, 160.0f, 0, 0.7f, 0.7f);
         gShapeRenderer.setColour(1.0f, 1.0f, 120.0f / 255.0f, 10.0f / 255.0f);
-        drawPicture(this, 0x26, 0, IconX, 230.0f, 0.7f, 0.7f);
+        drawPicture(this, 0x26, IconX, 230.0f, 0, 0.7f, 0.7f);
         gShapeRenderer.setColour(1.0f, 1.0f, 0.0f, 0.0f);
-        drawPicture(this, 0x26, 0, IconX, 300.0f, 0.7f, 0.7f);
+        drawPicture(this, 0x26, IconX, 300.0f, 0, 0.7f, 0.7f);
     }
     if (ShowsMedals) {
         float y = 205.0f;
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         for (int i = 0; i < 3; i++) {
-            drawPicture(this, D_002B6450[i], 0, 410.0f, y, 0.6f, 0.6f);
+            drawPicture(this, D_002B6450[i], 410.0f, y, 0, 0.6f, 0.6f);
             y += 40.0f;
         }
     }
@@ -4214,8 +4212,8 @@ void cHiScoreRecordOverlay::renderBack()
     drawPictureBox(this, 110.0f, 300.0f, 430.0f, 100.0f);
     D_00295E90.SetDrawLayer(7);
     if (D_002852F8.getGame()->AI->IsLoading == 0) {
-        drawPicture(this, 0x58, 0, 540.0f, 430.0f, 1.0f, 1.0f);
-        drawPicture(this, 0x57, 0, 540.0f, 450.0f, 1.0f, 1.0f);
+        drawPicture(this, 0x58, 540.0f, 430.0f, 0, 1.0f, 1.0f);
+        drawPicture(this, 0x57, 540.0f, 450.0f, 0, 1.0f, 1.0f);
     }
     if (BlinkOn) {
             cFont* font = D_002852F8.getGame()->TitleFont;
@@ -4226,14 +4224,14 @@ void cHiScoreRecordOverlay::renderBack()
         float x = CursorColumn * 35.0f + 99.0f;
         float y = CursorRow * 20.0f + 329.0f;
         gShapeRenderer.setColour(1.0f, 0.7f, 0.3f, 0.3f);
-        drawPicture(this, 0x6C, 0x20, x, y, 1.25f, 1.25f);
+        drawPicture(this, 0x6C, x, y, 0x20, 1.25f, 1.25f);
         int length = libc__strlen(Name);
         Name[length] = '.';
         Name[length + 1] = 0;
         int width = font->textExtent(Name, 0, 1.0f);
         Name[length] = 0;
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(this, 0x5C, 1, gResultsColumnPositions[1] + width, RecordY, 1.0f, 0.8f);
+        drawPicture(this, 0x5C, gResultsColumnPositions[1] + width, RecordY, 1, 1.0f, 0.8f);
     }
 }
 #endif
@@ -4572,11 +4570,11 @@ void cSaveOverlay::drawSaveScreen()
     gShapeRenderer.drawRect(0.0f, 48.0f, 512.0f, 1.0f);
 
     tOverlayPicture* edge = getOverlayPicture(this, 0x54);
-    drawPicture(this, 0x4D, 0xB, 256.0f, 48.0f, edge->Width, 1.0f);
-    drawPicture(this, 0x4D, 2, 256.0f, 48.0f, edge->Width, 1.0f);
-    drawPicture(this, 0x4D, 0xD, 384.0f, 49.0f, edge->Width, 1.0f);
-    drawPicture(this, 0x4D, 4, 385.0f, 49.0f, edge->Width, 1.0f);
-    drawPicture(this, 0x4D, 0xB, 512.0f - edge->Width, 48.0f, edge->Width, 1.0f);
+    drawPicture(this, 0x4D, 256.0f, 48.0f, 0xB, edge->Width, 1.0f);
+    drawPicture(this, 0x4D, 256.0f, 48.0f, 2, edge->Width, 1.0f);
+    drawPicture(this, 0x4D, 384.0f, 49.0f, 0xD, edge->Width, 1.0f);
+    drawPicture(this, 0x4D, 385.0f, 49.0f, 4, edge->Width, 1.0f);
+    drawPicture(this, 0x4D, 512.0f - edge->Width, 48.0f, 0xB, edge->Width, 1.0f);
 
     tARGB clear(0.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
@@ -4652,11 +4650,11 @@ void cSaveOverlay::drawSaveScreen()
     font->textShadowed(531.2f, y3, third);
     gShapeRenderer.setColour(cMCOverlayManager::Unknown0C ? normal : faded);
     y3 += -2.0f;
-    drawPicture(this, 0x58, 0, 503.2f, y1, 1.0f, 1.0f);
+    drawPicture(this, 0x58, 503.2f, y1, 0, 1.0f, 1.0f);
     gShapeRenderer.setColour(cMCOverlayManager::mCanLoadFrom ? normal : faded);
-    drawPicture(this, 0x56, 0, 503.2f, y2, 1.0f, 1.0f);
+    drawPicture(this, 0x56, 503.2f, y2, 0, 1.0f, 1.0f);
     gShapeRenderer.setColour(normal);
-    drawPicture(this, 0x57, 0, 503.2f, y3, 1.0f, 1.0f);
+    drawPicture(this, 0x57, 503.2f, y3, 0, 1.0f, 1.0f);
 
     if (cMCOverlayManager::Unknown44 != 8) {
         D_00295E90.SetBlendMode(3);
@@ -4723,12 +4721,12 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
         float x = middle - (middle + gap + 24.0f + noWidth - from) * 0.5f - from + middle;
         float buttonX = x - side;
         float y = top + boxHeight - font->MaxCharHeight * 3.5f;
-        drawPicture(this, yesPicture, 0, buttonX, y, 1.0f, 1.0f);
+        drawPicture(this, yesPicture, buttonX, y, 0, 1.0f, 1.0f);
         float textY = y + 1.0f;
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         font->textShadowed(buttonX + 24.0f, textY, yes);
         buttonX = x + gap;
-        drawPicture(this, noPicture, 0, buttonX, y, 1.0f, 1.0f);
+        drawPicture(this, noPicture, buttonX, y, 0, 1.0f, 1.0f);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         font->textShadowed(buttonX + 24.0f, textY, no);
     } else if (yes || no) {
@@ -4736,7 +4734,7 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
         int answerWidth = font->textExtent(answer, 0, 1.0f);
         float y = top + boxHeight - font->MaxCharHeight * 3.5f;
         float x = middle - (answerWidth + 24.0f) * 0.5f;
-        drawPicture(this, yesPicture, 0, x, y, 1.0f, 1.0f);
+        drawPicture(this, yesPicture, x, y, 0, 1.0f, 1.0f);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         font->textShadowed(x + 24.0f, y + 1.0f, answer);
     }
@@ -5024,7 +5022,6 @@ INCLUDE_ASM("ui/overlayman", _$_15cResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", getInput__12cSaveOverlay);
 #ifdef SKIP_ASM
-// 84.0%: checked against the assembly; retail has the pad in a0; ours takes v1
 int cSaveOverlay::getInput()
 {
     ASSERT(gOverlayInputPad);

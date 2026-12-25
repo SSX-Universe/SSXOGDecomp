@@ -604,11 +604,11 @@ public:
     void setLabel(const char* value);
     void setAlign(int value);
     void selectItem(int index);
-    void drawText(cFont* font, int x, int y, const char* text, int align, float scale);
-    void drawText(cFont* font, int x, int y, const tARGB& colour, const char* text, int align, float scale);
-    void drawWideText(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
-    void drawWideText(cFont* font, int x, int y, const tARGB& colour, const unsigned short* text, int align,
-                       float scale);
+    void drawText(cFont* font, float scale, int x, int y, const char* text, int align);
+    void drawText(cFont* font, float scale, int x, int y, const tARGB& colour, const char* text, int align);
+    void drawWideText(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
+    void drawWideText(cFont* font, float scale, int x, int y, const tARGB& colour, const unsigned short* text,
+        int align);
 //@methods cFE3DWidget
 };
 

@@ -114,6 +114,7 @@ void cBoarder::moveCrouch(float value)
 }
 #endif
 
+static inline float atLeast(float value, float least) { return value < least ? least : value; }
 INCLUDE_ASM("ai/boardercontrol", moveBrake__8cBoarderf);
 #ifdef SKIP_ASM
 // 97.1%: checked against the assembly; the behaviour is the same; retail keeps the address of Brake and uses other
@@ -135,10 +136,7 @@ void cBoarder::moveBrake(float value)
             Brake.RateSlide(target, fabsf(Lean.Y * Brake.X / turn));
         }
     }
-    float rate = fabsf(target - Brake.X);
-    if (rate < 0.1f) {
-        rate = 0.1f;
-    }
+    float rate = atLeast(fabsf(target - Brake.X), 0.1f);
     if (target == 0.0f) {
         rate = 1.1f - rate;
     }

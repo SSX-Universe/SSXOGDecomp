@@ -294,14 +294,14 @@ INCLUDE_ASM("object/objnodes", render__14cUnknown2B6D60);
 void cUnknown2B6D60::render() { func_001E84F8(&gCourseData); }
 #endif
 
+template <class T> inline const char* courseName(T& app, int course) { return getModelEntryName(&app.ModelNames, course); }
+template <class T> inline const char* courseName(T& app) { return getModelEntryName(&app.ModelNames, app.getGame()->CourseIndex); }
 INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
 #ifdef SKIP_ASM
-// 94.97%: checked against the assembly; the behaviour is the same; retail keeps the format string's address in a
-// saved register before the model name lookup.
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    sprintf(path, D_002B6D10, getModelEntryName(&D_002852F8.ModelNames, D_002852F8.getGame()->CourseIndex));
+    sprintf(path, D_002B6D10, courseName(D_002852F8, D_002852F8.getGame()->CourseIndex));
     load(path, 1, 0);
 }
 #endif
