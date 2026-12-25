@@ -80,7 +80,8 @@ static inline void parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
         return;
     }
     // For SNDSTRMI_releasecallback: the word before the samples points at the chunk, and the chunk has the handle.
-    static_cast<int*>(packet.psamples[0])[-1] = reinterpret_cast<int>(chunk);
+    offsets = static_cast<int*>(packet.psamples[0]); // the offsets' local is used again: it is retail's register
+    offsets[-1] = reinterpret_cast<int>(chunk);
     words[0] = request->sndrequesthandle;
     request->outstandingframes += packet.numframes;
     request->Unknown20++;
@@ -198,7 +199,6 @@ extern "C" void SNDSTRMI_releasecallback(void* frames)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_framescallback);
 #ifdef SKIP_ASM
-// 93.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The packet player's callback for frames it has played: counts them off the requests, and removes those that are done.
 extern "C" void SNDSTRMI_framescallback(int chan, int frames)
 {
@@ -206,7 +206,8 @@ extern "C" void SNDSTRMI_framescallback(int chan, int frames)
     unsigned int played = frames;
     unsigned int extra = 0;
 
-    for (;;) {
+again: // a label and a goto, not a loop: retail hoists only the high half of &sndss
+    {
         SNDSTREAMREQUEST* request = stream->Unknown00;
         if (request->outstandingframes < played) {
             extra = played - request->outstandingframes;
@@ -217,11 +218,11 @@ extern "C" void SNDSTRMI_framescallback(int chan, int frames)
         if (request->currentframe >= request->totalframes) {
             removerequest(request->sndrequesthandle);
         }
-        if (extra == 0) {
-            return;
+        if (extra != 0) {
+            played = extra;
+            extra = 0;
+            goto again;
         }
-        played = extra;
-        extra = 0;
     }
 }
 #endif
@@ -272,7 +273,6 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsechunk);
 #ifdef SKIP_ASM
-// 99.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Handles one chunk of a stream's file; 0 when it was a header.
 extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
 {
