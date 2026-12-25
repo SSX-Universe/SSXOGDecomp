@@ -136,6 +136,8 @@ void cRailSlideControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/railslidecontrol", gainFocus__17cRailSlideControli);
 #ifdef SKIP_ASM
+// 85.6%: checked against the assembly; the behaviour is the same; registers and the order of the float work around
+// the new heading.
 void cRailSlideControl::gainFocus(int previous)
 {
     cRailSlideControlState::RailTurn = 0;

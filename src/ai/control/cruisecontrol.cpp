@@ -365,7 +365,8 @@ void cBumpControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__12cBumpControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 98.7%: the two registers of the clip table index are the other way round.
+// 98.7%: differing rows checked against the assembly; the two registers of the clip table index are the other way
+// round.
 void cBumpControl::update(const tControlCmd& cmd)
 {
     setupLean(cmd.CruiseCmd.getUnknown5());

@@ -307,7 +307,8 @@ void cSpinControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/spincontrol", update__12cSpinControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 99.4% (4 bytes long): float registers in floatToInt and in the decay of the four ends, whose last two stores are swapped.
+// 99.4%: differing rows checked against the assembly; float registers in floatToInt and in the decay of the four
+// ends, whose last two stores are swapped (4 bytes long).
 // Spins and flips the rider by the sticks, and brings him round to land when they are let go.
 void cSpinControl::update(const tControlCmd& cmd)
 {
@@ -470,7 +471,8 @@ void cSpinControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/spincontrol", loseFocus__12cSpinControli);
 #ifdef SKIP_ASM
-// 98.3%: the two quaternion temporaries are placed and copied in another order.
+// 98.3%: differing rows checked against the assembly; the two quaternion temporaries are placed and copied in
+// another order (ours uses 0x30 more bytes of stack).
 // Takes the spin and the flip into the rider's rotation, and moves him so that he turns about his middle.
 void cSpinControl::loseFocus(int next)
 {
@@ -585,8 +587,9 @@ void cUnknown7E0Control::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/spincontrol", update__18cUnknown7E0ControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 95.5% (20 bytes long): the heading offset is picked in another order, the stick values are read with other registers
-// and branches, and the float registers differ from there on.
+// 95.5%: checked against the assembly; the behaviour is the same; the heading offset is picked in another order,
+// the stick values are read with other registers and branches, and the float registers differ from there on (20
+// bytes long).
 // Holds the rider's pose while the sticks move him, starts a flip or a spin from it and turns him back.
 void cUnknown7E0Control::update(const tControlCmd& cmd)
 {
