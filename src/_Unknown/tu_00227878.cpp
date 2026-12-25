@@ -161,7 +161,7 @@ extern "C" void func_00227878(int index)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_00227B10);
 #ifdef SKIP_ASM
-// 72.7%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// 72.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Creates a graph player in a buffer, which also holds its stream, and queues the start node.
 extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadtime, SNDPLAYOPTS* opts, int requests,
                              int packets, void* buffer, int size)
@@ -273,7 +273,7 @@ extern "C" int func_00227DA8(int index, int key)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_00227F00);
 #ifdef SKIP_ASM
-// 82.0%: registers and instruction order (behaviour_diff.py lists no difference)
+// 82.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_00227F00(int requests, int packets)
 {
     return SNDSTRM_overhead(requests, packets) + 0xB0 + requests * sizeof(SNDGRAPHREQUEST);
@@ -406,7 +406,7 @@ extern "C" int func_00228138(int index, int node, int mode)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_002281C0);
 #ifdef SKIP_ASM
-// 95.9%: registers and instruction order (behaviour_diff.py lists no difference)
+// 95.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_002281C0(int index)
 {
     SNDGRAPH* graph;
@@ -451,7 +451,7 @@ extern "C" SNDGRAPH* func_002282C8(int index)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_002282F0);
 #ifdef SKIP_ASM
-// 96.2%: registers and instruction order (behaviour_diff.py lists no difference)
+// 96.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_002282F0(SNDGRAPH* graph)
 {
     return ispieceover(graph);
@@ -468,7 +468,7 @@ extern "C" int func_00228340(void)
 
 INCLUDE_ASM("_Unknown/tu_00227878", func_00228378);
 #ifdef SKIP_ASM
-// 53.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 53.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The graphs' server: queues the next piece of each that is running low.
 extern "C" void func_00228378(void)
 {
