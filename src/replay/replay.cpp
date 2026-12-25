@@ -2771,7 +2771,6 @@ void cReplay::writeBuffered()
 
 INCLUDE_ASM("replay/replay", getSaveData__7cReplayPPcRi);
 #ifdef SKIP_ASM
-// 92.8%: checked against the assembly; the loop is entered at its test where retail enters at its top
 bool cReplay::getSaveData(char** data, int& size)
 {
     if (WriteState == 15) {
@@ -2779,7 +2778,7 @@ bool cReplay::getSaveData(char** data, int& size)
     }
     WriteSize = 0;
     WriteData = WriteBlock + 8;
-    do {
+    for (;;) {
         writeBuffered();
         if (WriteSize < 0x3FF8) {
         switch (WriteState) {
@@ -2832,7 +2831,10 @@ bool cReplay::getSaveData(char** data, int& size)
             break;
         }
         }
-    } while (WriteSize < 0x3FF8 && WriteState != 15);
+        if (WriteSize >= 0x3FF8 || WriteState == 15) {
+            break;
+        }
+    }
     size = WriteSize + 8;
     *data = WriteBlock;
     reinterpret_cast<int*>(WriteBlock)[1] = WriteSize;
