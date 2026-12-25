@@ -595,12 +595,15 @@ int func_0018BC78(int index, char* dest, int offset, int length)
                 read->Sectors = whole >> 11;
             }
             read->Remaining = remaining - read->Bytes;
-        } else if (D_00285B00.Callback) {
-            if (D_002C4E9C) {
-                D_002C4E9C(D_002C4EA0, 0, 0);
+        } else {
+            // the buffer had all of it: no read to start
+            if (D_00285B00.Callback) {
+                if (D_002C4E9C) {
+                    D_002C4E9C(D_002C4EA0, 0, 0);
+                }
+                D_00285B00.Timeout = -1;
+                D_00285B00.Callback(1);
             }
-            D_00285B00.Timeout = -1;
-            D_00285B00.Callback(1);
             return count;
         }
     }
