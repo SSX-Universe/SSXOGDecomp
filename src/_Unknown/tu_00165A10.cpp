@@ -319,7 +319,7 @@ cUnknown165B58::~cUnknown165B58()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 #ifdef SKIP_ASM
-// 67.3%: registers and the layout of the main loop
+// 67.3%: checked against the assembly; registers and the layout of the main loop
 // Runs the front end until it is left; returns what it was left with.
 int cUnknown165B58::func_00165F18()
 {
@@ -406,8 +406,8 @@ int cUnknown165B58::func_00165F18()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166208__Fff);
 #ifdef SKIP_ASM
-// 96%: retail keeps y and the zero in each other's saved registers and divides the saved copy of y.
-// The angle of (x, y): an arc tangent over all four quarters.
+// 96.0%: checked against the assembly; retail keeps y and the zero in each other's saved registers and divides the
+// saved copy of y
 // The angle of (x, y): an arc tangent over all four quarters.
 float func_00166208(float y, float x)
 {
@@ -436,7 +436,6 @@ float func_00166208(float y, float x)
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001662B8__FPf);
 #ifdef SKIP_ASM
 // Wraps the angle into -pi..pi, in place.
-// Wraps the angle into -pi..pi, in place.
 void func_001662B8(float* angle)
 {
     float a = *angle;
@@ -452,8 +451,7 @@ void func_001662B8(float* angle)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166368__FPf);
 #ifdef SKIP_ASM
-// 94%: the order of the loads and stores in the second arm.
-// The same rotation with its second angle brought within a quarter turn.
+// 93.9%: checked against the assembly; the order of the loads and stores in the second arm
 // The same rotation with its second angle brought within a quarter turn.
 t3Vector func_00166368(float* angles)
 {
@@ -476,8 +474,7 @@ t3Vector func_00166368(float* angles)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166448__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
-// 90%: the order of two loads and where the middle angle is stored.
-// The matrix's rotation as three angles.
+// 90.0%: checked against the assembly; the order of two loads and where the middle angle is stored
 // The matrix's rotation as three angles.
 t3Vector func_00166448(const tDrawMatrix* matrix)
 {
@@ -502,8 +499,7 @@ t3Vector func_00166448(const tDrawMatrix* matrix)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00166510__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
-// 92%: where the middle angle is stored before the last call.
-// The same, taking the rotation's axes in another order.
+// 91.6%: checked against the assembly; where the middle angle is stored before the last call
 // The same, taking the rotation's axes in another order.
 t3Vector func_00166510(const tDrawMatrix* matrix)
 {
@@ -752,7 +748,7 @@ void func_00167990()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00167998);
 #ifdef SKIP_ASM
-// 94.7%: the colour is addressed through a register in retail
+// 94.7%: checked against the assembly; the colour is addressed through a register in retail
 // Draws the frame rate.
 extern "C" void func_00167998(tFE3DModule* module)
 {
@@ -1279,7 +1275,8 @@ void func_001687E0(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001687F0);
 #ifdef SKIP_ASM
-// 93%: the prologue's saves and the view pointer's set-up are in another order; two instructions short.
+// 92.9%: checked against the assembly; the prologue's saves and the view pointer's set-up are in another order;
+// two instructions short
 // Goes back to the view before (a copy of tu_0012F290's func_00131848).
 extern "C" void func_001687F0(cUnknown295E90* graphics)
 {
