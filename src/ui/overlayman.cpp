@@ -648,8 +648,8 @@ static inline void pushScreenView(cUnknown295E90& graphics)
     graphics.func_001319B0(origin, origin, D_002913B0.Unknown240, D_002913B0.Unknown244);
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
 }
-// 81.0%: retail keeps the 0.0f in a saved register and takes the view's address into other registers (checked
-// against the assembly)
+// 81.0%: checked against the assembly; retail keeps the 0.0f in a saved register and takes the view's address into
+// other registers
 // Draws an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
 // view its requests name.
 extern "C" void func_001A3950(cScreenOverlay* overlay)
@@ -674,8 +674,7 @@ extern "C" void func_001A3950(cScreenOverlay* overlay)
 
 INCLUDE_ASM("ui/overlayman", func_001A3B38);
 #ifdef SKIP_ASM
-// 81.0%: as func_001A3950
-//    (checked against the assembly)
+// 81.0%: checked against the assembly; as func_001A3950
 // Draws the second layer of an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
 // view its requests name.
 extern "C" void func_001A3B38(cScreenOverlay* overlay)
@@ -898,8 +897,7 @@ extern "C" tOverlayPicture* func_001A8DF8(cScreenOverlay* overlay, int index)
 
 INCLUDE_ASM("ui/overlayman", func_001A8E10);
 #ifdef SKIP_ASM
-// 83.3%: the same size; the saved registers are given out differently
-//    (checked against the assembly)
+// 83.3%: checked against the assembly; the same size; the saved registers are given out differently
 // Draws a number out of pictures and returns nothing of it here: font picks one of two sets of digits. Flags: 8
 // right-aligned, 4 above y, 0x20 centred, 0x40 the digits in cells of the same width; drop lets each digit fall from
 // its own height.
@@ -1280,7 +1278,7 @@ void cBackdropOverlay::func_001A9AE0(float x, float y, float w, float h)
 
 INCLUDE_ASM("ui/overlayman", func_001A9CA0__16cBackdropOverlayiffff);
 #ifdef SKIP_ASM
-// 97%: the flags argument of the first call is loaded one instruction later
+// 96.9%: checked against the assembly; the flags argument of the first call is loaded one instruction later
 void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, float height)
 {
     float right = x + width;
@@ -1301,7 +1299,7 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
 
 INCLUDE_ASM("ui/overlayman", func_001A9E20__16cBackdropOverlayPCUsT1T1T1T1);
 #ifdef SKIP_ASM
-// 91.9%: 8 bytes shorter, in the sum of the answers' widths
+// 91.9%: checked against the assembly; 8 bytes shorter, in the sum of the answers' widths
 // Opens the dialogue and measures it.
 void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned short* line1,
                                      const unsigned short* prompt0, const unsigned short* prompt1,
@@ -1339,7 +1337,7 @@ void cBackdropOverlay::func_001A9E20(const unsigned short* line0, const unsigned
 
 INCLUDE_ASM("ui/overlayman", func_001AA010__16cBackdropOverlay);
 #ifdef SKIP_ASM
-// 96.5%: the same size; a few registers
+// 96.5%: checked against the assembly; the same size; a few registers
 // Draws the dialogue: its box, up to two lines of text and the answers, each with its button.
 void cBackdropOverlay::func_001AA010()
 {
@@ -1481,8 +1479,7 @@ void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short*
 
 INCLUDE_ASM("ui/overlayman", func_001AA9D8);
 #ifdef SKIP_ASM
-// 84.7%: 4 bytes shorter; float registers differ
-//    (checked against the assembly)
+// 84.7%: checked against the assembly; 4 bytes shorter; float registers differ
 // Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
 extern "C" void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
                               int count, int selected, int picture, float x, float y)
@@ -1679,7 +1676,7 @@ void cResultsOverlay::func_001AB4F8()
 
 INCLUDE_ASM("ui/overlayman", func_001AB548__15cResultsOverlay);
 #ifdef SKIP_ASM
-// 85.7%: 12 bytes longer; float registers differ
+// 85.7%: checked against the assembly; 12 bytes longer; float registers differ
 // Draws what every result screen has: the course's picture, the rule under the heading, and the lines offered with a
 // bar and an arrow on the one chosen.
 void cResultsOverlay::func_001AB548()
@@ -1748,11 +1745,13 @@ void cResultsOverlay::func_001B7188()
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__15cResultsOverlay);
 #ifdef SKIP_ASM
-// 72.9%: registers; retail keeps two comparisons whose results are unused, and stores the colour again where ours does not
+// 74.2%: checked against the assembly; registers; retail stores the colour again in places where ours does not
 extern "C" void func_00130720(void*);
 // Draws a results screen: the title, the column headings, the table and the prompts at the bottom right.
 void cResultsOverlay::func_001B7190()
 {
+    ASSERT(Unknown04 < 17);
+    ASSERT(NumPrompts < 6);
     cFont* title = D_002852F8.getGame()->TitleFont;
     cFont* menu = D_002852F8.getGame()->MenuFont;
     D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -2636,7 +2635,6 @@ void cPopFinishOverlay::func_001AE338(const tPopLine* line, int view)
 INCLUDE_ASM("ui/overlayman", func_001B7180__17cPopFinishOverlayi);
 #ifdef SKIP_ASM
 // 77%: the same stores; registers and the order the constants are loaded differ.
-//    (checked against the assembly)
 void cPopFinishOverlay::func_001B7180(int arg)
 {
     if (arg < 0) {
