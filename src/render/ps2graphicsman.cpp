@@ -2841,19 +2841,20 @@ void cUnknown2913B0::func_001CB6A0(int value, float depth)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CB7A0__14cUnknown2913B0);
-
-
 #ifdef SKIP_ASM
 // What the flares are drawn from (descriptive names).
 // A light of the depth queue as func_001CDDA8 reads it (0x100 bytes).
 struct tFlareLight {
-    char Unknown00[0x10];
+    char* Item; // what was queued: its type at 0, velocity 0xC, place 0x24, size 0x54, height 0x56
+    int X; // on the screen
+    int Y;
+    float Depth;
     unsigned int Limit; // the z that is in front of it
     float Intensity;
     char Unknown18[4];
     float Colour[3];
-    char Unknown28[8];
+    int BlockX; // the block of the z buffer to read
+    int BlockY;
     int ReadX; // the light in the block read
     int ReadY;
     const unsigned char* Data; // 24 bits a pixel
@@ -2920,7 +2921,199 @@ static inline void writeCorners(unsigned long* q, const float* centre, const flo
     q[7] = flareVertex(centre[0] + size[0] - skew[0], centre[1] + size[1] - skew[1]);
 }
 extern "C" void func_001CE890(cUnknown2913B0* graphics, unsigned long** packet, int view);
+extern "C" void func_001CCA38(cUnknown2913B0* graphics);
+float func_00218328(float angle); // cosine
+float func_00218240(float angle); // sine
 #endif
+
+INCLUDE_ASM("render/ps2graphicsman", func_001CB7A0__14cUnknown2913B0);
+#ifdef SKIP_ASM
+// 43.8%: written from the assembly; registers and layout differ.
+// Sets up the view's flares for this frame: the sun's record, and for each queued light its place and depth on the
+// screen, the block of the z buffer to read, three squares (the middle and two that grow toward the screen's centre),
+// its colour and its fade.
+void cUnknown2913B0::func_001CB7A0()
+{
+    char* game = *reinterpret_cast<char**>(reinterpret_cast<char*>(&D_002852F8) + 0x6EC);
+    const char* settings = *reinterpret_cast<const char* const*>(game + 0x24);
+    if (*reinterpret_cast<const int*>(settings)) {
+        func_001CCA38(this);
+    }
+    if (!Unknown14B8[Unknown1468][Unknown1474]) {
+        return;
+    }
+
+    float view[4][4];
+    memcpy(view, D_00296264[0], sizeof(view));
+    // The view's three axes: its columns.
+    t4Vector right(view[0][0], view[1][0], view[2][0], 0.0f);
+    t4Vector up(view[0][1], view[1][1], view[2][1], 0.0f);
+    t4Vector facing(view[0][2], view[1][2], view[2][2], 0.0f);
+
+    for (int i = 0; i < Unknown14B8[Unknown1468][Unknown1474]; i++) {
+        tFlareLight* light = reinterpret_cast<tFlareLight*>(reinterpret_cast<char*>(Unknown14D0) +
+                                                            Unknown1468 * 0x1400 + Unknown1474 * 0xA00 + i * 0x100);
+        const float* place = reinterpret_cast<const float*>(light->Item + 0x24);
+        t4Vector position(place[0], place[1], place[2], 1.0f);
+        t4Vector onScreen = func_001C5C20(position);
+        int x = static_cast<int>(onScreen.x() -
+                                 (2048.0f - static_cast<float>(static_cast<unsigned int>(Unknown240) >> 1)));
+        int y = static_cast<int>(onScreen.y() -
+                                 (2048.0f - static_cast<float>(static_cast<unsigned int>(Unknown244) >> 1)));
+
+        // The depth it is tested at: a little toward the camera, more the higher it is.
+        float toward = 50.0f;
+        short level = *reinterpret_cast<const short*>(light->Item + 0x56);
+        if (level > 0) {
+            toward = level * 100.0f + 50.0f;
+        }
+        t4Vector nearer(position.x() - facing.x() * toward, position.y() - facing.y() * toward,
+                        position.z() - facing.z() * toward, 1.0f);
+        int z = static_cast<int>(func_001C5C20(nearer).z());
+        if (z < 0) {
+            z = 0;
+        } else if (z > 0xFFFFFF) {
+            z = 0xFFFFFF;
+        }
+
+        const int* rect = reinterpret_cast<const int*>(&Unknown1478[Unknown1468][Unknown1474]);
+        int left = rect[0];
+        int top = rect[1];
+        int width = rect[2];
+        int height = rect[3];
+        if (x < left) {
+            x = left;
+        } else if (x > left + width - 1) {
+            x = left + width - 1;
+        }
+        if (y < top) {
+            y = top;
+        } else if (y > top + height - 1) {
+            y = top + height - 1;
+        }
+        // The 16 by 8 block round it, kept inside the view, and where in the block it is.
+        int blockX = x - 8;
+        int blockY = y - 4;
+        int readX = 8;
+        int readY = 4;
+        if (blockX < left) {
+            readX = 8 - (left - blockX);
+            blockX = left;
+        } else if (x + 8 > static_cast<int>(static_cast<float>(left + width))) {
+            int over = blockX - (left + width - 16);
+            blockX -= over;
+            readX = over + 8;
+        }
+        if (blockY < top) {
+            readY = 4 - (top - blockY);
+            blockY = top;
+        } else if (y + 4 > static_cast<int>(static_cast<float>(top + height))) {
+            int over = blockY - (top + height - 8);
+            blockY -= over;
+            readY = over + 4;
+        }
+        light->Limit = z;
+        light->BlockX = blockX;
+        light->BlockY = blockY;
+        light->ReadX = readX;
+        light->ReadY = readY;
+        light->X = x;
+        light->Y = y;
+
+        short kind = *reinterpret_cast<const short*>(light->Item + 0x54);
+        float scale = 0.0f;
+        switch (kind) {
+        case 1:
+            scale = 100.739632f;
+            break;
+        case 2:
+            scale = 200.078415f;
+            break;
+        case 3:
+            scale = 300.0f;
+            break;
+        }
+
+        // The first square, of the light's own size.
+        place = reinterpret_cast<const float*>(light->Item + 0x24);
+        t4Vector middle(place[0], place[1], place[2], 1.0f);
+        t4Vector centre = func_001C5C20(middle);
+        t4Vector beside(middle.x() + right.x() * scale, middle.y() + right.y() * scale,
+                        middle.z() + right.z() * scale, 1.0f);
+        t4Vector besideOnScreen = func_001C5C20(beside);
+        t4Vector above(middle.x() + up.x() * scale, middle.y() + up.y() * scale, middle.z() + up.z() * scale, 1.0f);
+        t4Vector aboveOnScreen = func_001C5C20(above);
+        *reinterpret_cast<t4Vector*>(light->Centre[0]) = centre * 16.0f;
+        *reinterpret_cast<t4Vector*>(light->Sizes[0]) = (besideOnScreen - centre) * 16.0f;
+        *reinterpret_cast<t4Vector*>(light->Skews[0]) = (aboveOnScreen - centre) * 16.0f;
+
+        // The second: larger the nearer the light is to the middle of the screen.
+        float fromX = (static_cast<float>(x) + x) / static_cast<unsigned int>(Unknown240) - 1.0f;
+        float fromY = (static_cast<float>(y) + y) / static_cast<unsigned int>(Unknown244) - 1.0f;
+        float glow = (1.41421998f - EA::Math::fSqrt(fromX * fromX + fromY * fromY)) * 0.707103550f;
+        glow = glow * glow;
+        glow = glow * glow;
+        float spread = glow * 1.00958133f;
+        float length = scale * (*reinterpret_cast<const float*>(settings + 0x34) + spread);
+        centre = func_001C5C20(middle);
+        t4Vector beside2(middle.x() + right.x() * length, middle.y() + right.y() * length,
+                         middle.z() + right.z() * length, 1.0f);
+        besideOnScreen = func_001C5C20(beside2);
+        t4Vector above2(middle.x() + up.x() * length, middle.y() + up.y() * length, middle.z() + up.z() * length, 1.0f);
+        aboveOnScreen = func_001C5C20(above2);
+        *reinterpret_cast<t4Vector*>(light->Centre[1]) = centre * 16.0f;
+        *reinterpret_cast<t4Vector*>(light->Sizes[1]) = (besideOnScreen - centre) * 16.0f;
+        *reinterpret_cast<t4Vector*>(light->Skews[1]) = (aboveOnScreen - centre) * 16.0f;
+
+        // The third: turned by where the light is across the screen.
+        float angle = -(fromX * 3.1415927f * 0.5f);
+        float cosine = func_00218328(angle);
+        float sine = func_00218240(angle);
+        angle += 1.5707964f;
+        float cosine2 = func_00218328(angle);
+        float sine2 = func_00218240(angle);
+        float reach = scale * (*reinterpret_cast<const float*>(settings + 0x38) + glow * 1.25225449f);
+        t4Vector beside3(middle.x() + (right.x() * cosine + up.x() * sine) * reach,
+                         middle.y() + (right.y() * cosine + up.y() * sine) * reach,
+                         middle.z() + (right.z() * cosine + up.z() * sine) * reach, 1.0f);
+        t4Vector above3(middle.x() + (right.x() * cosine2 + up.x() * sine2) * reach,
+                        middle.y() + (right.y() * cosine2 + up.y() * sine2) * reach,
+                        middle.z() + (right.z() * cosine2 + up.z() * sine2) * reach, 1.0f);
+        centre = func_001C5C20(middle);
+        besideOnScreen = func_001C5C20(beside3);
+        aboveOnScreen = func_001C5C20(above3);
+        *reinterpret_cast<t4Vector*>(light->Centre[2]) = centre * 16.0f;
+        *reinterpret_cast<t4Vector*>(light->Sizes[2]) = (besideOnScreen - centre) * 16.0f;
+        *reinterpret_cast<t4Vector*>(light->Skews[2]) = (aboveOnScreen - centre) * 16.0f;
+
+        // Its colour: the direction of its velocity.
+        const t3vect* velocity = reinterpret_cast<const t3vect*>(light->Item + 0xC);
+        float speed = EA::Math::fSqrt(*velocity * *velocity);
+        t3vect direction;
+        if (speed == 0.0f) {
+            direction = *velocity;
+        } else {
+            direction = *velocity / speed;
+        }
+        light->Colour[0] = direction.Vector.X * 128.0f;
+        light->Colour[1] = direction.Vector.Y * 128.0f;
+        light->Colour[2] = direction.Vector.Z * 128.0f;
+
+        // It fades out over the far half of the range.
+        float half = *reinterpret_cast<const float*>(settings + 0x5C) * 0.5f;
+        float fade = 1.0f;
+        if (half < light->Depth) {
+            fade = (half - (light->Depth - half)) / half;
+        }
+        int type = *reinterpret_cast<const int*>(light->Item);
+        if (type == 1 || type == 2) {
+            light->Intensity = fade;
+        }
+    }
+}
+#endif
+
+
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CCA38);
 #ifdef SKIP_ASM
