@@ -98,7 +98,6 @@ extern "C" int LOCALE_findindex(unsigned short key, const LOCALE_INDEX* index)
 
 INCLUDE_ASM("realcore/std/cmn/locale", LOCALE_getstr__FP17cUnknownTextTablei);
 #ifdef SKIP_ASM
-// 96.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The string of an id in the current language, or 0 when it is out of range.
 const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id)
 {
@@ -109,10 +108,10 @@ const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id)
         id = LOCALE_findindex(id, reinterpret_cast<const LOCALE_INDEX*>(data + header->chunksize));
     }
     const LOCALE_LANGUAGE* language =
-        reinterpret_cast<const LOCALE_LANGUAGE*>(data + header->LanguageOffsets[header->languageid]);
+        reinterpret_cast<const LOCALE_LANGUAGE*>(data + *(header->languageid + header->LanguageOffsets));
     if (id >= 0 && id < language->stringcount) {
         language = reinterpret_cast<const LOCALE_LANGUAGE*>(reinterpret_cast<const char*>(language)
-                                                            + language->StringOffsets[id]);
+                                                            + *(id + language->StringOffsets));
     } else {
         language = 0;
     }
