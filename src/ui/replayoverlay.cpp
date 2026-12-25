@@ -789,6 +789,17 @@ void cReplayControlOverlay::renderBack()
 }
 #endif
 
+#ifdef SKIP_ASM
+// The riders' names in the game data (descriptive names).
+struct tReplayNameView {
+    char Unknown0000[0x1280];
+    struct {
+        char Name[0x68];
+    } Names[1];
+    const char* getName(int rider) const { return Names[rider].Name; }
+};
+#endif
+
 INCLUDE_ASM("ui/replayoverlay", drawStateText__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 92.8%: checked against the assembly; registers, and the settings' rider name is addressed in one step; agrees with retail when run (200 trials, 93% covered).
@@ -890,8 +901,8 @@ void cReplayControlOverlay::drawStateText()
         float width = font->textExtent(appText(0xE0), 0, 1.0f);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         float x = 320.0f - width * 0.5f;
-        float y = PanelTop - 60.0f;
         font = D_002852F8.getGame()->MenuFont;
+        float y = PanelTop - 60.0f;
         font->textShadowed(x, y, appText(0xE0));
     }
 }
@@ -1424,7 +1435,10 @@ void cReplayOverlay::setState(int state)
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         gpBXAudio->ResumeAudio();
         state = 1;
-        break;
+    done:
+        startFade();
+        State = state;
+        return;
     case 1:
         cMCOverlayManager::Unknown04 = 1;
         SetUnknown04(false, false);
@@ -1453,15 +1467,15 @@ void cReplayOverlay::setState(int state)
         SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 1;
         ManagerStart();
-        break;
+        goto done;
     case 2:
         SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
-        SelectedLine = 1;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 1;
+        SelectedLine = 1;
     pause:
         gpBXAudio->PauseAudio();
-        break;
+        goto done;
     case 5:
         SetUnknown04(false, true);
         if (!D_002852F8.getGame()->Replay->Loaded) {
@@ -1479,7 +1493,7 @@ void cReplayOverlay::setState(int state)
         } else {
             reinterpret_cast<int*>(D_002852F8.getGame())[0x44 / 4] = 1;
         }
-        break;
+        goto done;
     case 4:
         setMessage(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
                       LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB4),
@@ -1491,8 +1505,6 @@ void cReplayOverlay::setState(int state)
         State = state;
         return;
     }
-    startFade();
-    State = state;
 }
 #endif
 

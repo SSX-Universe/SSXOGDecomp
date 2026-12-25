@@ -217,6 +217,7 @@ void cPS2Device::PadReadImpl(void* buffer)
             input->RightY = data[5];
             input->LeftX = data[6];
             input->LeftY = data[7];
+            ASSERT(this);
             input->HasSticks = IsDualShock2;
             if (HasPressure) {
                 input->Pressures[0] = data[10];

@@ -494,8 +494,8 @@ void cSnowStrips::render()
                     vertices[count].V = lastV;
                     vertices[count].Q = 1.0f;
                     vertices[count].R = red;
-                    vertices[count].G = green;
                     vertices[count].B = blue;
+                    vertices[count].G = green;
                     vertices[count].A = band == 1 ? 0 : alpha;
                     vertices[count].Position = previous[k];
                     count++;
