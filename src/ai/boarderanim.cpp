@@ -905,6 +905,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014ABC8);
 #ifdef SKIP_ASM
 // 91.0%: differing rows checked against the assembly; the frame slot is addressed from another base register and
 // the counter steps a little later.
+// Blends up to three of the clips for eight directions by the rider's stick.
 extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
 {
     char* rider = reinterpret_cast<char*>(state->Unknown220);

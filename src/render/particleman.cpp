@@ -195,6 +195,7 @@ INCLUDE_ASM("render/particleman", updateSlot__12cParticleManiRC8t4VectorT2);
 #ifdef SKIP_ASM
 // 96.7%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
 // before the range test, and two stores of the new particle are in another order.
+// Moves an emitter to position, moves its particles on a tick, removes those whose time is up and makes new ones.
 int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector& velocity)
 {
     ASSERT(index < 12);
@@ -276,6 +277,7 @@ INCLUDE_ASM("render/particleman", func_001E10C8__12cParticleMani);
 #ifdef SKIP_ASM
 // 96.6%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
 // before the range test.
+// Draws an emitter: a glow at its position, then its particles.
 int cParticleMan::func_001E10C8(int index)
 {
     ASSERT(index < 12);

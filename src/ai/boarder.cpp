@@ -511,6 +511,7 @@ INCLUDE_ASM("ai/boarder", initAlways__8cBoarder);
 #ifdef SKIP_ASM
 // 90.2%: differing rows checked against the assembly; the order of the copies of the position and of the zeroed
 // members after the surface look-up differs.
+// Puts the rider at the start of his AI path and resets him.
 void cBoarder::initAlways()
 {
     LoCheckOffset = 0.0f;
@@ -2257,6 +2258,7 @@ INCLUDE_ASM("ai/boarder", func_00109448__8cBoarderRC8t4VectorT1iff);
 #ifdef SKIP_ASM
 // 98.3%: differing rows checked against the assembly; the registers and the order of the last stores through the
 // handler differ.
+// Puts the rider at a place, with a velocity, a heading and a height above the ground.
 void cBoarder::func_00109448(const t4Vector& position, const t4Vector& velocity, int flag, float heading, float height)
 {
     Position = position;

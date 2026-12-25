@@ -128,6 +128,8 @@ INCLUDE_ASM("ai/boardercollide", func_0010E6D8__8cBoarder);
 #ifdef SKIP_ASM
 // 97.0%: checked against the assembly; the behaviour is the same; retail keeps two of the punch's constants in
 // saved registers through the second loop (16 bytes short).
+// The rider against the others: the bodies are pushed apart and knock each other about, and a punch thrown at a
+// rider within reach lands.
 void cBoarder::func_0010E6D8()
 {
     t4Vector direction;
@@ -363,6 +365,8 @@ INCLUDE_ASM("ai/boardercollide", checkObjectCollisions__8cBoarder);
 // 84.8%: checked against the assembly; the behaviour is the same; the saved registers are shared out differently (8
 // bytes short), and retail tests the node's type as a switch does (as Tricky's func_00125088 has it; our switch
 // comes out at 63%).
+// What the rider's body runs into: the course's objects without a surface type, and the other boxes of the broad phase
+// that his box overlaps (bodies that roll, and nodes that test for themselves).
 void cBoarder::checkObjectCollisions()
 {
     {
@@ -698,6 +702,7 @@ INCLUDE_ASM("ai/boardercollide", func_00110CB0__8cBoarderRC11tRiderFrameRC8t4Vec
 #ifdef SKIP_ASM
 // 97.8%: differing rows checked against the assembly; two float registers the other way round in the extra count of
 // a blow in the air.
+// A blow against a surface: counts it, and by how hard it is knocks the rider off or turns him along it.
 void cBoarder::func_00110CB0(const tRiderFrame& hit, const t4Vector& normal, float speed)
 {
     float facing = Up * normal;

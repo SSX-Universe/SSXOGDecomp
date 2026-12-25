@@ -716,6 +716,7 @@ INCLUDE_ASM("ai/boarderrender", update__10cSnowPuffsP8cBoarder);
 #ifdef SKIP_ASM
 // 96.7%: differing rows checked against the assembly; retail reads the matrix row (0x75E0) float by float, ours as
 // a quadword.
+// Ages the particles and adds one where the board has moved far enough.
 void cSnowPuffs::update(cBoarder* boarder)
 {
     for (int i = NumPuffs - 1; i >= 0; i--) {
@@ -1052,6 +1053,7 @@ void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, 
 INCLUDE_ASM("ai/boarderrender", addParticle__11cCarveSprayRC20tBoarderRenderVectori);
 #ifdef SKIP_ASM
 // 98.9%: differing rows checked against the assembly; one store is scheduled after a register restore.
+// Adds a particle of about this colour at the start of the trail.
 void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
 {
     Jitter += frand(-0.13333334f, 0.13333334f);
@@ -1230,6 +1232,8 @@ INCLUDE_ASM("ai/boarderrender", update__14cBoardEmittersP8cBoarder);
 #ifdef SKIP_ASM
 // 90.2%: differing rows checked against the assembly; the matrix's rows are read off the rider and not through a
 // pointer to it, and the float registers differ.
+// Steps the emitters, then throws a new one behind the board: powder on snow, a trail in the air, chips on a rail, and
+// sparks on the hard surfaces.
 void cBoardEmitters::update(cBoarder* boarder)
 {
     for (int i = 0; i < NumEmitters; i++) {
@@ -1474,6 +1478,7 @@ INCLUDE_ASM("ai/boarderrender", getLight__15cBoardTrailRingP15cBoarderHandlerRC8
 #ifdef SKIP_ASM
 // 83.9%: checked against the assembly; the behaviour is the same; retail steps a pointer to 0x40C (the lights'
 // colours, with the directions 0x34 above), ours one to the directions.
+// How much light the rider gets from a direction: the ambient colour, and each light that shines from that side.
 float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direction)
 {
     float total = handler->Ambient.Values[1] + handler->Ambient.Values[2] + handler->Ambient.Values[3];
@@ -1492,6 +1497,8 @@ INCLUDE_ASM("ai/boarderrender", update__15cBoardTrailRingP8cBoarder);
 #ifdef SKIP_ASM
 // 98.6%: differing rows checked against the assembly; the two clears before the fade are stored in the other order,
 // and some float registers differ.
+// Descriptive names, from update. The match needs along, clamp and cBoardTrailRing::fadeEnd in line: retail
+// takes the addresses and constants again at each of them, and written in place GCC keeps them in registers.
 // The part of a vector along a unit vector.
 static inline t4Vector along(const t4Vector& v, const t4Vector& n) { return v * n * n; }
 
@@ -2437,6 +2444,7 @@ INCLUDE_ASM("ai/boarderrender", func_0011E8A8__14cBoarderRenderP20tBoarderRender
 #ifdef SKIP_ASM
 // 84.2%: checked against the assembly; the behaviour is the same; retail keeps each bone's address and reads the
 // row from it, ours folds the offset.
+// Two points 15 units past bones 8 and 12, on the line from the bone before, and bones 6 and 10.
 void cBoarderRender::func_0011E8A8(tBoarderRenderMatrix* out)
 {
     {
