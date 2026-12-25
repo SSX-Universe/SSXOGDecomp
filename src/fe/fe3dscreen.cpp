@@ -127,7 +127,7 @@ int findIconObject(int number, int bits)
 
 INCLUDE_ASM("fe/fe3dscreen", __11cFE3DScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 60.10%: checked against the assembly; the behaviour is the same; retail counts the two views up where ours counts
+// 67.13%: checked against the assembly; the behaviour is the same; retail counts the two views up where ours counts
 // down, reads the mark before writing it, and the registers
 cFE3DScreen::cFE3DScreen(tFE3DModule* module)
 {
@@ -189,11 +189,10 @@ cFE3DScreen::~cFE3DScreen()
 
 INCLUDE_ASM("fe/fe3dscreen", focusScreenCallback);
 #ifdef SKIP_ASM
-// 74.82%: checked against the assembly; the behaviour is the same; retail reads the mark before writing it and
-// loads the pointer once less
 // Marks the screen, lets it react and tells its two model views.
 extern "C" void focusScreenCallback(cFE3DObject* object, cFE3DScreen** screen)
 {
+    ASSERT(!(*screen)->UnknownB10);
     (*screen)->UnknownB10 = 1;
     (*screen)->onGainFocus();
     for (int i = 0; i < 2; i++) {

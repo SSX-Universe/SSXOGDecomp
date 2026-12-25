@@ -2221,7 +2221,7 @@ void cBoarderRender::updateLights()
 
 INCLUDE_ASM("ai/boarderrender", updateStreamers__14cBoarderRender);
 #ifdef SKIP_ASM
-// 86.4%: differing rows checked against the assembly; retail keeps the record's address (this + 0x20) in a register
+// 86.99%: differing rows checked against the assembly; retail keeps the record's address (this + 0x20) in a register
 // for the colour, the matrix and the count.
 // Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
 void cBoarderRender::updateStreamers()
@@ -2238,6 +2238,7 @@ void cBoarderRender::updateStreamers()
             } else {
                 record.setColour(0.0f, OverlayYellow);
             }
+            ASSERT(D_002852F8.getGame());
             getHandPoints(record.next());
             record.add();
         } else {

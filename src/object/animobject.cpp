@@ -395,12 +395,14 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/animobject", makeBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 54.84%: checked against the assembly; the behaviour is the same; retail copies the vectors member by member and
+// 57.51%: checked against the assembly; the behaviour is the same; retail copies the vectors member by member and
 // asserts the matrix's alignment three times.
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::makeBounds()
 {
+    ASSERT(Bounds == 0);
     Bounds = new ("AnimOverlapInfo", 0x40000000) tAnimObjectBounds;
+    ASSERT((reinterpret_cast<int>(&Instance->m_fmTransform) & 0xF) == 0);
     t4Vector min = t4Vector(Instance->m_fvMin, 1.0f) - Instance->getPosition();
     t4Vector max = t4Vector(Instance->m_fvMax, 1.0f) - Instance->getPosition();
     float extent = 1e-10f;

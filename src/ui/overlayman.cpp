@@ -1353,12 +1353,13 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
 
 INCLUDE_ASM("ui/overlayman", drawDialogue);
 #ifdef SKIP_ASM
-// 85.8%: checked against the assembly; registers; one subtraction of 2 is an addition of -2 in retail
+// 91.92%: checked against the assembly; registers; one subtraction of 2 is an addition of -2 in retail
 // Draws a dialogue in the middle of the screen: its box, the title and the answers, the chosen one with a bar and
 // an arrow.
 void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count, int selected,
                    int arrow)
 {
+    ASSERT(selected < count);
     const unsigned short* heading = title;
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
@@ -1395,7 +1396,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
         }
         D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
-        gShapeRenderer.drawRect(x + 14.0f, y - 2.0f, width - 25.0f - 25.0f, bar);
+        gShapeRenderer.drawRect(x + 14.0f, y + -2.0f, width - 25.0f - 25.0f, bar);
         D_00295E90.SetDrawLayer(layer + 1);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         drawPicture(overlay, arrow, 0x20, x, y + bar * 0.35, 1.0f, 1.0f);
@@ -1423,11 +1424,12 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
 
 INCLUDE_ASM("ui/overlayman", drawTitledList);
 #ifdef SKIP_ASM
-// 84.7%: checked against the assembly; 4 bytes shorter; float registers differ
+// 91.72%: checked against the assembly; 4 bytes shorter; float registers differ
 // Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
 extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
                               int count, int selected, int picture, float x, float y)
 {
+    ASSERT(selected < count);
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);

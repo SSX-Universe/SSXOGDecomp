@@ -820,8 +820,6 @@ void cGameData::clearSlot(int player)
 
 INCLUDE_ASM("main/gamedata", saveRecords__9cGameData);
 #ifdef SKIP_ASM
-// 93.51%: checked against the assembly; the behaviour is the same; the last loop's counters and pointers are set up in
-// another order
 void cGameData::saveRecords()
 {
     int best[8];
@@ -843,6 +841,7 @@ void cGameData::saveRecords()
     }
     for (i = 0; i < 8; i++) {
         if (best[i] != 4) {
+            ASSERT(records[i]);
             if (MEM_checksum(&Records[i], 0x18) != MEM_checksum(records[i], 0x18)) {
                 Records[i] = *records[i];
                 HasUnsavedChanges = 1;
