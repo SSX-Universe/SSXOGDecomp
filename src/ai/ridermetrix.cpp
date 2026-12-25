@@ -74,7 +74,8 @@ extern "C" void func_00138540(cRiderMetrix* scoring, const tTrickName* trick);
 
 INCLUDE_ASM("ai/ridermetrix", gGenTrickName);
 #ifdef SKIP_ASM
-// 61.7%: retail takes the name's parts and the tables in another order; behaviour_diff is clean.
+// 61.7%: checked against the assembly; the behaviour is the same; retail takes the name's parts and the tables in
+// another order.
 // Writes a trick's name from the parts the tables give.
 void gGenTrickName(char* text, const tTrickName* trick)
 {
@@ -947,7 +948,8 @@ void cRiderMetrix::func_00137D98(int id)
 
 INCLUDE_ASM("ai/ridermetrix", addToHistory__12cRiderMetrixPC10tTrickName);
 #ifdef SKIP_ASM
-// 93.2%: retail forms the history pointer at the first word of an entry, ours at the second.
+// 93.2%: checked against the assembly; the behaviour is the same; retail forms the history pointer at the first
+// word of an entry, ours at the second.
 // Counts how often the trick is among the last five, and adds it to them.
 int cRiderMetrix::addToHistory(const tTrickName* trick)
 {
@@ -980,7 +982,8 @@ void cRiderMetrix::removeHUDfx(int type)
 
 INCLUDE_ASM("ai/ridermetrix", addHUDfx__12cRiderMetrixiif);
 #ifdef SKIP_ASM
-// 74.2%: the registers and block order of the first and last searches.
+// 74.2%: checked against the assembly; the behaviour is the same; the registers and block order of the first and
+// last searches.
 // Adds a message, in the place of one of its kind or of an old one.
 void cRiderMetrix::addHUDfx(int type, int value, float duration)
 {
@@ -1022,7 +1025,8 @@ void cRiderMetrix::addHUDfx(int type, int value, float duration)
 
 INCLUDE_ASM("ai/ridermetrix", buildTrickName__12cRiderMetrixP10tTrickNameiii);
 #ifdef SKIP_ASM
-// 95.4%: the registers of the flips and half turns (retail runs the loop on them and puts them back).
+// 95.4%: differing rows checked against the assembly; the registers of the flips and half turns (retail runs the
+// loop on them and puts them back).
 // Names the trick from what was done in the air or on the rail. True when there is something to score.
 int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int steep)
 {
@@ -1205,8 +1209,9 @@ extern "C" int func_00138508(void* object, int clip)
 
 INCLUDE_ASM("ai/ridermetrix", func_00138540);
 #ifdef SKIP_ASM
-// 75%: the loop's pointer and registers differ and retail keeps the bit arrays' addresses; the list is
-// done[0] the index into D_00284E18, done[1..2] and done[3..4] two sets of bits.
+// 75.7%: checked against the assembly; the behaviour is the same; the loop's pointer and registers differ and
+// retail keeps the bit arrays' addresses. The list is done[0] the index into D_00284E18, done[1..2] and done[3..4]
+// two sets of bits.
 // Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
 void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
 {
@@ -1267,8 +1272,8 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
 
 INCLUDE_ASM("ai/ridermetrix", func_00138820__12cRiderMetrix);
 #ifdef SKIP_ASM
-// 50.5%: retail reads the rider before the game and tests the sign with `slti` (the rest is the order of the
-// prologue); behaviour_diff is clean.
+// 50.5%: checked against the assembly; the behaviour is the same; retail reads the rider before the game and tests
+// the sign with slti, and the order of the prologue.
 // Whether the rider is the one followed and not in a replayed part.
 bool cRiderMetrix::func_00138820()
 {

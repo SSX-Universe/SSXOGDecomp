@@ -327,7 +327,7 @@ static inline t3Matrix rotationOf(const t4Matrix& m)
 
 INCLUDE_ASM("ai/boarderanim", func_001493F0__Fiiiiiii);
 #ifdef SKIP_ASM
-// 88%: register use differs
+// 88.3%: differing rows checked against the assembly; register use differs.
 int func_001493F0(int a, int b, int c, int d, int e, int f, int g)
 {
     cUnknown149138* state = reinterpret_cast<cUnknown149138*>(b);
@@ -409,7 +409,8 @@ int func_001493F0(int a, int b, int c, int d, int e, int f, int g)
 
 INCLUDE_ASM("ai/boarderanim", func_00149630__Fiiiiii);
 #ifdef SKIP_ASM
-// 99.6%: the description pointer and the frame count are in each other's registers
+// 99.6%: differing rows checked against the assembly; the description pointer and the frame count are in each
+// other's registers.
 int func_00149630(int a, int b, int c, int d, int g, int one)
 {
     cUnknown149138* state = reinterpret_cast<cUnknown149138*>(b);
@@ -503,7 +504,8 @@ extern "C" int func_001498D8(int a, cUnknown149138* state, cUnknown148998* list,
 
 INCLUDE_ASM("ai/boarderanim", func_001499E0);
 #ifdef SKIP_ASM
-// 90.91%: the choice is stored a little earlier, before the table's address is complete
+// 90.9%: differing rows checked against the assembly; the choice is stored a little earlier, before the table's
+// address is complete.
 extern "C" int func_001499E0(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {
     func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
@@ -549,7 +551,7 @@ extern "C" int func_00149B98(int a, cUnknown149138* state, int c, int d, int e, 
 
 INCLUDE_ASM("ai/boarderanim", func_00149C78);
 #ifdef SKIP_ASM
-// 90.91%: as func_001499E0
+// 90.9%: differing rows checked against the assembly; as func_001499E0.
 extern "C" int func_00149C78(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {
     func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
@@ -612,7 +614,7 @@ extern "C" void func_00149EB0(void* self, cUnknown149138* state)
 
 INCLUDE_ASM("ai/boarderanim", func_00149F48);
 #ifdef SKIP_ASM
-// 94%: the two absolute values are worked out in another order
+// 94.5%: differing rows checked against the assembly; the two absolute values are worked out in another order.
 extern "C" void func_00149F48(void* self, cUnknown149138* state)
 {
     char* rider = reinterpret_cast<char*>(state->Unknown220);
@@ -660,7 +662,8 @@ extern "C" void func_00149F48(void* self, cUnknown149138* state)
 
 INCLUDE_ASM("ai/boarderanim", func_0014A0F8);
 #ifdef SKIP_ASM
-// 92.31%: the call is made before the frame count is taken from the clip
+// 92.3%: differing rows checked against the assembly; the call is made before the frame count is taken from the
+// clip.
 extern "C" void func_0014A0F8(void* self, cUnknown149138* state)
 {
     float amount = tUnknownRiderFloats::get(state)->Unknown198;
@@ -683,7 +686,8 @@ extern "C" void func_0014A0F8(void* self, cUnknown149138* state)
 
 INCLUDE_ASM("ai/boarderanim", func_0014A1C8);
 #ifdef SKIP_ASM
-// 98.9%: the two absolute values and the blend are loaded in another order.
+// 98.9%: differing rows checked against the assembly; the two absolute values and the blend are loaded in another
+// order.
 extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
 {
     char* rider = reinterpret_cast<char*>(state->Unknown220);
@@ -756,7 +760,7 @@ extern "C" void func_0014A1C8(void* self, cUnknown149138* state)
 
 INCLUDE_ASM("ai/boarderanim", func_0014A5C0);
 #ifdef SKIP_ASM
-// 97.3%: load and store order differ
+// 97.3%: differing rows checked against the assembly; load and store order differ.
 extern "C" void func_0014A5C0(void* self, cUnknown149138* state)
 {
     char* rider = reinterpret_cast<char*>(state->Unknown220);
@@ -899,7 +903,8 @@ void func_0014AB70(void* self, cUnknown149138* state)
 
 INCLUDE_ASM("ai/boarderanim", func_0014ABC8);
 #ifdef SKIP_ASM
-// 91%: the frame slot is addressed from another base register and the counter steps a little later
+// 91.0%: differing rows checked against the assembly; the frame slot is addressed from another base register and
+// the counter steps a little later.
 // Blends up to three of the clips for eight directions by the rider's stick.
 extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
 {
@@ -969,7 +974,7 @@ extern "C" void func_0014ABC8(void* self, cUnknown149138* state)
 
 INCLUDE_ASM("ai/boarderanim", func_0014B550);
 #ifdef SKIP_ASM
-// 95%: load and store order differ
+// 94.9%: differing rows checked against the assembly; load and store order differ.
 extern "C" void func_0014B550(void* self, cUnknown149138* state)
 {
     char* rider = reinterpret_cast<char*>(state->Unknown220);
@@ -1098,11 +1103,15 @@ int func_0014B960(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 
 INCLUDE_ASM("ai/boarderanim", func_0014B9A0);
 #ifdef SKIP_ASM
-// 88%: retail keeps the id in the saved register the result goes through
+// 96.6%: checked against the assembly; the behaviour is the same; retail makes the two tests for 0xAE and 0xAF with
+// branches and returns the last call's result through the id's register. The id is read before the list call.
+static inline bool isState0xAE(int id) { return id == 0xAE; } // descriptive names
+static inline bool isState0xAF(int id) { return id == 0xAF; }
+
 extern "C" int func_0014B9A0(void* self, cUnknown149138* state, tUnknown1EAC20* list)
 {
-    list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     int id = state->Unknown1DC;
+    list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
     if (id == 0x55) {
         return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5D, 0, 5);
     } else if (id == 0x56) {
@@ -1135,7 +1144,7 @@ extern "C" int func_0014B9A0(void* self, cUnknown149138* state, tUnknown1EAC20* 
         return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5E, 0, 5);
     } else if (id == 0xB7) {
         return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x5D, 0, 5);
-    } else if (id == 0xAE || id == 0xAF) {
+    } else if (isState0xAE(id) || isState0xAF(id)) {
         return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0x52, 0, 5);
     }
     return id;
@@ -1155,66 +1164,71 @@ int func_0014BB48(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 
 INCLUDE_ASM("ai/boarderanim", func_0014BB98);
 #ifdef SKIP_ASM
-// 91%: retail keeps the rider in a saved register
+static inline cUnknown151980* playerOf(char* rider) // descriptive name
+{
+    return *reinterpret_cast<cUnknown151980**>(rider + 0x6CF4);
+}
+
 extern "C" int func_0014BB98(void* self, cUnknown149138* state, tUnknown1EAC20* list, int kind)
 {
+    char* rider = reinterpret_cast<char*>(state->Unknown220);
     list->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
-    riderPlayer(state)->Unknown10 = state->Unknown10;
+    playerOf(rider)->Unknown10 = state->Unknown10;
     switch (kind) {
     case 0xD2:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xB8, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xB8, 0, 7);
     case 0xD3:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xB9, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xB9, 0, 7);
     case 0xD4:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBA, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xBA, 0, 7);
     case 0xD5:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBB, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xBB, 0, 7);
     case 0xEB:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xD1, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xD1, 0, 7);
     case 0xD6:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBC, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xBC, 0, 7);
     case 0xD7:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBD, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xBD, 0, 7);
     case 0xD8:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBE, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xBE, 0, 7);
     case 0xD9:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xBF, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xBF, 0, 7);
     case 0xDA:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC0, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC0, 0, 7);
     case 0xDB:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC1, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC1, 0, 7);
     case 0xDC:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC2, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC2, 0, 7);
     case 0xDD:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC3, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC3, 0, 7);
     case 0xDE:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC4, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC4, 0, 7);
     case 0xDF:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC5, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC5, 0, 7);
     case 0xE0:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC6, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC6, 0, 7);
     case 0xE1:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC7, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC7, 0, 7);
     case 0xE2:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC8, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC8, 0, 7);
     case 0xE3:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xC9, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xC9, 0, 7);
     case 0xE4:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCA, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xCA, 0, 7);
     case 0xE5:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCB, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xCB, 0, 7);
     case 0xE8:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCE, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xCE, 0, 7);
     case 0xE6:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCC, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xCC, 0, 7);
     case 0xE7:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCD, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xCD, 0, 7);
     case 0xE9:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xCF, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xCF, 0, 7);
     case 0xEA:
-        return func_0014CD18(reinterpret_cast<int>(riderPlayer(state)), 0xD0, 0, 7);
+        return func_0014CD18(reinterpret_cast<int>(playerOf(rider)), 0xD0, 0, 7);
     default:
-        riderPlayer(state)->Unknown10 = 1.0f;
+        playerOf(rider)->Unknown10 = 1.0f;
         return 0x1A6;
     }
 }
@@ -1351,7 +1365,8 @@ extern "C" void func_0014C020(cUnknown151980* self, float delta)
 
 INCLUDE_ASM("ai/boarderanim", func_0014C0F0);
 #ifdef SKIP_ASM
-// 84.29%: the constant 0x1A6 is hoisted out of the loop, which retail does not do
+// 84.3%: checked against the assembly; the behaviour is the same; the constant 0x1A6 is hoisted out of the loop,
+// which retail does not do.
 extern "C" void func_0014C0F0(cUnknown151980* self)
 {
     cUnknown148998* list = &self->Unknown20;
@@ -1384,9 +1399,9 @@ extern "C" void func_0014C0F0(cUnknown151980* self)
 
 INCLUDE_ASM("ai/boarderanim", func_0014C1D0);
 #ifdef SKIP_ASM
+// 79.0%: checked against the assembly; the behaviour is the same; registers and the vector temporaries.
 // Blends the clips of a layered state into one pose (the joints' angles, the extra offsets and the root's position),
 // turns the root by the heading and, for a mirrored state, swaps the pose's sides.
-// 79.00%: registers and the vector temporaries
 extern "C" void func_0014C1D0(tPoseBlend* blend)
 {
     int count = blend->Entries[0]->Unknown08->Unknown0C >> 19 & 0x1F;
@@ -1565,8 +1580,9 @@ extern "C" void func_0014C1D0(tPoseBlend* blend)
 
 INCLUDE_ASM("ai/boarderanim", func_0014CB38);
 #ifdef SKIP_ASM
+// 69.7%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
+// clip count is stored after the loop).
 // Poses the rider's model from the clips being played: each active clip state, layer by layer.
-// 69.73%: registers and the loop set-up
 extern "C" void func_0014CB38(cUnknown151980* self)
 {
     tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(&self->Unknown20);
@@ -4299,7 +4315,7 @@ extern "C" void func_0014FDE8(cUnknown151980* self, cUnknown149138* state)
 
 INCLUDE_ASM("ai/boarderanim", func_001503F8);
 #ifdef SKIP_ASM
-// 97.22%: register choice only
+// 97.2%: differing rows checked against the assembly; register choice only.
 extern "C" int func_001503F8(cUnknown151980* self)
 {
     return D_00279920[D_002AC2C0[self->Unknown08].Unknown00]
@@ -4334,7 +4350,7 @@ void func_00150460(cUnknown151980* self)
 
 INCLUDE_ASM("ai/boarderanim", func_001504A8);
 #ifdef SKIP_ASM
-// 97.5%: register use differs
+// 97.5%: differing rows checked against the assembly; register use differs.
 extern "C" void func_001504A8(cUnknown151980* player)
 {
     int clips[9][5] = {
@@ -4644,7 +4660,7 @@ int cUnknown151980::func_00150F10()
 
 INCLUDE_ASM("ai/boarderanim", func_00150F70);
 #ifdef SKIP_ASM
-// 92.66%: only the first case's branch is laid out the other way round
+// 92.7%: differing rows checked against the assembly; only the first case's branch is laid out the other way round.
 extern "C" int func_00150F70(cUnknown151980* self, int kind)
 {
     switch (kind) {
@@ -4678,7 +4694,7 @@ extern "C" int func_00150F70(cUnknown151980* self, int kind)
 
 INCLUDE_ASM("ai/boarderanim", func_00151070);
 #ifdef SKIP_ASM
-// 92.66%: as func_00150F70
+// 92.7%: differing rows checked against the assembly; as func_00150F70.
 extern "C" int func_00151070(cUnknown151980* self, int kind)
 {
     switch (kind) {
@@ -4720,9 +4736,10 @@ extern char D_002AC220[];
 
 INCLUDE_ASM("ai/boarderanim", func_00151170);
 #ifdef SKIP_ASM
+// 94.1%: differing rows checked against the assembly; the order of the cases' code and one instruction in the
+// vtables' set-up.
 // The animation player's constructor (cUnknown151980, cBoarderAnim in src/ai): the two clip lists, the reset, the
 // vtables and the character's row.
-// 94.1%: one register and instruction in the vtables' set-up
 extern "C" void* func_00151170(char* self, int character)
 {
     *reinterpret_cast<int**>(self + 0x3D4) = D_002A8700;

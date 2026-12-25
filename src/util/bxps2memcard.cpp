@@ -689,7 +689,8 @@ void cPS2MemCard::SetState(int state)
 
 INCLUDE_ASM("util/bxps2memcard", StartGetInfo__11cPS2MemCardi);
 #ifdef SKIP_ASM
-// 92.5%: retail loads the 5 for Unknown60 after the store to Unknown4C; here it is loaded before it.
+// 92.5%: checked against the assembly; the behaviour is the same; retail loads the 5 for Unknown60 after the store
+// to InfoPending; here it is loaded before it.
 bool cPS2MemCard::StartGetInfo(int device)
 {
     ASSERT(Unknown58 != 0);
@@ -837,7 +838,8 @@ bool cPS2MemCard::CardChanged(int device)
 
 INCLUDE_ASM("util/bxps2memcard", GetStatus__11cPS2MemCardiPUs);
 #ifdef SKIP_ASM
-// 95.5%: before the last call, the move of the format's address and the conditional move swap places.
+// 95.5%: checked against the assembly; the behaviour is the same; before the last call, the move of the format's
+// address and the conditional move swap places.
 // The card's state as a text: nothing while it is being checked, the free space when all is well.
 void cPS2MemCard::GetStatus(int device, unsigned short* text)
 {
@@ -900,8 +902,9 @@ void cPS2MemCard::GetFileSlotName(int slot, char* name)
 
 INCLUDE_ASM("util/bxps2memcard", GetTitleString__11cPS2MemCardiPUs);
 #ifdef SKIP_ASM
-// 82.0%: retail has the broken slot's copy on the fall-through path and one shared copy of text 0x7E; here the
-// branch is the other way round and the text is fetched in two places.
+// 82.7%: checked against the assembly; the behaviour is the same; retail has the broken slot's copy on the
+// fall-through path and one shared fetch of text 0x7E; here the branch is the other way round and the text is
+// fetched in two places (behaviour_diff counts that second call).
 void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
 {
     unsigned short text[0x40];
@@ -980,8 +983,9 @@ bool cPS2MemCard::IsFileSlotDisabled(int slot)
 // goes on from the state it was made in.
 INCLUDE_ASM("util/bxps2memcard", Update__11cPS2MemCard);
 #ifdef SKIP_ASM
-// 99.2%: a branch without its delay load at the first test, the order of two zero stores and the switch value's
-// register.
+// 99.2%: differing rows checked against the assembly; a branch without its delay load at the first test, the order
+// of two zero stores, the switch value's register, and retail forms the result globals' addresses without
+// relocations.
 void cPS2MemCard::Update()
 {
     if (!Devices[Device].Formatted) {
@@ -1366,7 +1370,7 @@ void ShiftJISToAscii(void*, unsigned short* dest, const short* src)
 
 INCLUDE_ASM("util/bxps2memcard", asciiToShiftJIS__FUc);
 #ifdef SKIP_ASM
-// 94.8%: offset and range are in each other's registers.
+// 94.8%: checked against the assembly; the behaviour is the same; offset and range are in each other's registers.
 // The Shift-JIS code of a character, low byte first; 0 for one that has none.
 short asciiToShiftJIS(unsigned char c)
 {
@@ -1402,7 +1406,7 @@ short asciiToShiftJIS(unsigned char c)
 
 INCLUDE_ASM("util/bxps2memcard", shiftJISToAscii__Fi);
 #ifdef SKIP_ASM
-// 88.1%: retail takes the second byte before the first.
+// 88.1%: checked against the assembly; the behaviour is the same; retail takes the second byte before the first.
 // The character of a Shift-JIS code (low byte first); 0 for one outside the 0x81 and 0x82 rows.
 unsigned char shiftJISToAscii(int code)
 {

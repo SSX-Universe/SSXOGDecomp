@@ -328,7 +328,7 @@ void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4
 
 INCLUDE_ASM("ai/boarderrender", func_00115FC8__11cSnowStripsP8cBoarderf);
 #ifdef SKIP_ASM
-// 97.1%: registers.
+// 97.1%: differing rows checked against the assembly; registers.
 // Throws up a strip from a landing.
 void cSnowStrips::func_00115FC8(cBoarder* boarder, float amount)
 {
@@ -363,7 +363,8 @@ void cSnowStrips::func_00115FC8(cBoarder* boarder, float amount)
 
 INCLUDE_ASM("ai/boarderrender", update__11cSnowStripsP8cBoarder);
 #ifdef SKIP_ASM
-// 96.1%: registers and spill slots.
+// 96.1%: differing rows checked against the assembly; registers, spill slots and the order the rider's position is
+// copied in.
 // Throws up a new strip when the rider digs an edge in, and moves the old ones.
 void cSnowStrips::update(cBoarder* boarder)
 {
@@ -446,7 +447,8 @@ t4Vector cSnowStrips::getPoint(const tSnowStrip* strip, int index, float time)
 
 INCLUDE_ASM("ai/boarderrender", func_00116A28__11cSnowStrips);
 #ifdef SKIP_ASM
-// 92.9%: registers and spill slots; behaviour_diff is clean.
+// 92.9%: differing rows checked against the assembly; registers, spill slots and the order the constants are loaded
+// in (the three 0.2 are one value apart in the pool).
 // Draws every strip that is still alive and in view, as four bands reaching back along its flight.
 void cSnowStrips::func_00116A28()
 {
@@ -650,7 +652,8 @@ void cSnowBursts::func_00117788(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", func_00117950__11cSnowBursts);
 #ifdef SKIP_ASM
-// 94.3%: retail keeps a second copy of the address of D_00295E90 for the loop.
+// 94.3%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
+// the loop.
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
 void cSnowBursts::func_00117950()
 {
@@ -711,7 +714,8 @@ void cSnowPuffs::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__10cSnowPuffsP8cBoarder);
 #ifdef SKIP_ASM
-// 96.7%: the rider's members after 0x210 are at SSX Tricky's offsets and the row of his matrix is read another way
+// 96.7%: differing rows checked against the assembly; retail reads the matrix row (0x75E0) float by float, ours as
+// a quadword.
 // Ages the particles and adds one where the board has moved far enough.
 void cSnowPuffs::update(cBoarder* boarder)
 {
@@ -769,7 +773,7 @@ void cSnowPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", func_001180F0__10cSnowPuffs);
 #ifdef SKIP_ASM
-// 93.5%: registers and the loop's addresses; behaviour_diff is clean.
+// 93.5%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the first ring's particles.
 void cSnowPuffs::func_001180F0()
 {
@@ -830,7 +834,7 @@ void cPowderPuffs::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__12cPowderPuffsP8cBoarder);
 #ifdef SKIP_ASM
-// 95.1%: registers; retail reads the speed (Unknown160) once more than ours.
+// 95.1%: differing rows checked against the assembly; registers; retail reads the speed once more than ours.
 // Ages the particles and, on powder, adds some along the board, more the faster the rider goes.
 void cPowderPuffs::update(cBoarder* boarder)
 {
@@ -890,7 +894,7 @@ void cPowderPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", func_001189A8__12cPowderPuffs);
 #ifdef SKIP_ASM
-// 95.3%: registers and the loop's addresses; behaviour_diff is clean.
+// 95.3%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the sixth ring's particles.
 void cPowderPuffs::func_001189A8()
 {
@@ -948,6 +952,8 @@ void cCarveSpray::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__11cCarveSprayP8cBoarder);
 #ifdef SKIP_ASM
+// 89.0%: differing rows checked against the assembly; stack slots of the edge and the position copies are swapped,
+// and the registers differ.
 // Descriptive name: the vector, pointing the other way when flip is set.
 static inline t4Vector flipped(const t4Vector& v, int flip)
 {
@@ -957,7 +963,6 @@ static inline t4Vector flipped(const t4Vector& v, int flip)
     return v;
 }
 
-// 88%: registers, spill slots and the order the flipped axis is made in.
 // Moves the trail's particles and adds to it while the rider carves through the snow.
 void cCarveSpray::update(cBoarder* boarder)
 {
@@ -1047,7 +1052,7 @@ void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, 
 
 INCLUDE_ASM("ai/boarderrender", addParticle__11cCarveSprayRC20tBoarderRenderVectori);
 #ifdef SKIP_ASM
-// 98.9%: one store is scheduled after a register restore
+// 98.9%: differing rows checked against the assembly; one store is scheduled after a register restore.
 // Adds a particle of about this colour at the start of the trail.
 void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
 {
@@ -1074,7 +1079,7 @@ void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
 
 INCLUDE_ASM("ai/boarderrender", func_001198D8__11cCarveSpray);
 #ifdef SKIP_ASM
-// 98.8%: registers.
+// 98.8%: differing rows checked against the assembly; registers.
 // Draws the trail: a fan from the board to the newest particle, then three bands along the older ones.
 void cCarveSpray::func_001198D8()
 {
@@ -1225,8 +1230,8 @@ static inline int particleTexture(int index)
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoardEmittersP8cBoarder);
 #ifdef SKIP_ASM
-// 90.2%: the matrix's rows are read off the rider and not through a pointer to it, the float registers differ,
-// and one branch keeps a copy of the velocity that retail shares
+// 90.2%: differing rows checked against the assembly; the matrix's rows are read off the rider and not through a
+// pointer to it, and the float registers differ.
 // Steps the emitters, then throws a new one behind the board: powder on snow, a trail in the air, chips on a rail, and
 // sparks on the hard surfaces.
 void cBoardEmitters::update(cBoarder* boarder)
@@ -1450,7 +1455,7 @@ cBoardTrailRing::cBoardTrailRing()
 
 INCLUDE_ASM("ai/boarderrender", reset__15cBoardTrailRing);
 #ifdef SKIP_ASM
-// 87.6%: not yet analysed
+// 87.6%: checked against the assembly; the behaviour is the same; the clears are stored in another order.
 void cBoardTrailRing::reset()
 {
     LightSide = 0.0f;
@@ -1471,7 +1476,8 @@ void cBoardTrailRing::reset()
 
 INCLUDE_ASM("ai/boarderrender", getLight__15cBoardTrailRingP15cBoarderHandlerRC8t4Vector);
 #ifdef SKIP_ASM
-// 83.9%: not yet analysed
+// 83.9%: checked against the assembly; the behaviour is the same; retail steps a pointer to 0x40C (the lights'
+// colours, with the directions 0x34 above), ours one to the directions.
 // How much light the rider gets from a direction: the ambient colour, and each light that shines from that side.
 float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direction)
 {
@@ -1489,7 +1495,8 @@ float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direct
 
 INCLUDE_ASM("ai/boarderrender", update__15cBoardTrailRingP8cBoarder);
 #ifdef SKIP_ASM
-// 98.6%: the two clears before the fade are stored in the other order, and some float registers differ
+// 98.6%: differing rows checked against the assembly; the two clears before the fade are stored in the other order,
+// and some float registers differ.
 // Descriptive names, from update. The match needs along, clamp and cBoardTrailRing::fadeEnd in line: retail
 // takes the addresses and constants again at each of them, and written in place GCC keeps them in registers.
 // The part of a vector along a unit vector.
@@ -1954,7 +1961,8 @@ void cPlayerIndicator::func_0011C400(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", func_0011C6F0__16cPlayerIndicator);
 #ifdef SKIP_ASM
-// 91.0%: registers and the order inside the two matrix products; behaviour_diff is clean.
+// 91.0%: differing rows checked against the assembly; registers and the order inside the two matrix products (same
+// terms).
 // Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
 void cPlayerIndicator::func_0011C6F0()
 {
@@ -2058,8 +2066,8 @@ void cBoardSpray::addLanding(cBoarder* boarder, float speed)
 
 INCLUDE_ASM("ai/boarderrender", __14cBoarderRenderi);
 #ifdef SKIP_ASM
-// 96.8%: retail keeps `this` and the in-charge flag in the other saved registers and reaches Unknown1C8 from the
-// second record, ours from `this`.
+// 96.8%: differing rows checked against the assembly; retail keeps `this` and the in-charge flag in the other saved
+// registers and reaches the member at 0x3C8 from the second record.
 cBoarderRender::cBoarderRender()
 {
     BoardStreamer.setColour(0.0f, VisualAngerColour);
@@ -2086,6 +2094,8 @@ cBoarderRender::~cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoarderRender);
 #ifdef SKIP_ASM
+// 79.0%: checked against the assembly; the behaviour is the same; retail copies each bone row through temporaries
+// of its own, keeps the row's address unfolded and stores the particle settings in another order.
 void debug_printf(const char* format, ...);
 
 // Descriptive name: the vector scaled to unit length, or itself when it has none.
@@ -2102,8 +2112,6 @@ static inline t3Vector scaled3(const t3Vector& v, float scale)
     return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
 }
 
-// 78.1%: retail copies each bone row through temporaries of its own and keeps the row's address unfolded;
-// behaviour_diff shows only that (the same rows of the same bones).
 // Updates the rider's lighting and effects, and runs the two particle systems at his feet.
 void cBoarderRender::update()
 {
@@ -2216,7 +2224,8 @@ void cBoarderRender::func_0011DA60()
 
 INCLUDE_ASM("ai/boarderrender", updateStreamers__14cBoarderRender);
 #ifdef SKIP_ASM
-// 86.4%: retail keeps the record's address (this + 0x20) in a register for the colour, the matrix and the count.
+// 86.4%: differing rows checked against the assembly; retail keeps the record's address (this + 0x20) in a register
+// for the colour, the matrix and the count.
 // Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
 void cBoarderRender::updateStreamers()
 {
@@ -2249,9 +2258,9 @@ void cBoarderRender::updateStreamers()
 
 INCLUDE_ASM("ai/boarderrender", func_0011DE20__14cBoarderRender);
 #ifdef SKIP_ASM
+// 96.9%: differing rows checked against the assembly; registers in the two clamps.
 void fSinCos(float angle, float* sine, float* cosine);
 
-// 96.9%: the registers of the last two clamps.
 // Picks the rider's two levels of detail from how large he is on the screen.
 void cBoarderRender::func_0011DE20()
 {
@@ -2285,13 +2294,14 @@ void cBoarderRender::func_0011DE20()
 
 INCLUDE_ASM("ai/boarderrender", func_0011DF68__15cBoarderHandler);
 #ifdef SKIP_ASM
+// 87.6%: checked against the assembly; the behaviour is the same; retail takes the rows of the matrices at 0x75F0
+// and 0x7630 through kept addresses and copies the lighting matrices with
+// offsets from the draw state (same values to the same places).
 // Draws a trail's ribbon with its newest matrix (_Unknown/tu_001E65C0).
 void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
 // Draws the rider's model into the shadow's texture (_Unknown/tu_001EC068).
 void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
 
-// 87.6%: registers; retail takes the rows of the matrices at 0x75F0 and 0x7630 through kept addresses and copies the
-// lighting matrices with offsets from the draw state (same values to the same places).
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::func_0011DF68()
 {
@@ -2432,24 +2442,24 @@ void cBoarderHandler::func_0011DF68()
 
 INCLUDE_ASM("ai/boarderrender", func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
-// 56.3%: not yet analysed
+// 84.2%: checked against the assembly; the behaviour is the same; retail keeps each bone's address and reads the
+// row from it, ours folds the offset.
 // Two points 15 units past bones 8 and 12, on the line from the bone before, and bones 6 and 10.
 void cBoarderRender::func_0011E8A8(tBoarderRenderMatrix* out)
 {
-    t4Matrix* bones = DefaultBones;
     {
-        t4Vector end = bones[8].getOffset();
-        t4Vector start = bones[7].getOffset();
+        t4Vector end = rowOf(DefaultBones[8], 3);
+        t4Vector start = rowOf(DefaultBones[7], 3);
         t4Vector direction = !(end - start);
         out->Row0 = t4Vector(asVector3(end + 15.000990f * direction), 1.0f);
-        out->Row1 = bones[6].getOffset();
+        out->Row1 = rowOf(DefaultBones[6], 3);
     }
     {
-        t4Vector end = bones[12].getOffset();
-        t4Vector start = bones[11].getOffset();
+        t4Vector end = rowOf(DefaultBones[12], 3);
+        t4Vector start = rowOf(DefaultBones[11], 3);
         t4Vector direction = !(end - start);
         out->Row2 = t4Vector(asVector3(end + 15.000990f * direction), 1.0f);
-        out->Row3 = bones[10].getOffset();
+        out->Row3 = rowOf(DefaultBones[10], 3);
     }
 }
 #endif

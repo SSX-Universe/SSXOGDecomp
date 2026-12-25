@@ -12,9 +12,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5769, in 287 units |
 | With C++ | 5769 |
-| Matching | 4850 |
-| Code matching | 676,080 of 1,483,352 bytes of `.text` (45.58%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 60,648 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (20.78%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Matching | 4852 |
+| Code matching | 676,776 of 1,483,352 bytes of `.text` (45.62%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 60,760 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (20.82%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 2,824 of 5,769 (48.95%): 2,172 original names, 652 created (`scripts/name_progress.py`) |
 | Named variables | 312 of 974 (32.03%): 247 original names, 65 created (`scripts/name_progress.py`) |
 | Named files | 224 of 287 (78.05%): 181 original names, 43 created (`scripts/name_progress.py`) |
@@ -27,7 +27,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 
 | Unit | Functions | With C++ | Matching |
 |---|---|---|---|
-| `ai/ai` | 78 | 78 | 65 |
+| `ai/ai` | 78 | 78 | 66 |
 | `_Unknown/tu_001037E0` | 6 | 6 | 5 |
 | `ai/aiworld` | 17 | 17 | 15 |
 | `_Unknown/tu_00104978` | 2 | 2 | 2 |
@@ -61,7 +61,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/railslidemotion` | 6 | 6 | 5 |
 | `ai/motion/wipeoutmotion` | 30 | 30 | 27 |
 | `_Unknown/tu_00145CC8` | 149 | 149 | 132 |
-| `ai/boarderanim` | 136 | 136 | 116 |
+| `ai/boarderanim` | 136 | 136 | 117 |
 | `main/gamedata` | 98 | 98 | 82 |
 | `_Unknown/tu_00157290` | 14 | 14 | 11 |
 | `main/raceprogress` | 25 | 25 | 15 |
@@ -319,19 +319,18 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 
 | Unit | Function | Status |
 |---|---|---|
-| `ai/ai` | `InitPlayers__3cAI` | 90.8% |
-| `ai/ai` | `func_001006F0__3cAIii` | 94.7% |
+| `ai/ai` | `InitPlayers__3cAI` | 93.8% |
+| `ai/ai` | `func_001006F0__3cAIii` | 96.3% |
 | `ai/ai` | `func_00100E90__3cAIi` | 94.7% |
-| `ai/ai` | `func_001014F0__3cAIi` | 96.1% |
-| `ai/ai` | `func_00101730__15cPreRaceHandlerR3cAI` | 44.7% |
-| `ai/ai` | `OnUpdate__15cPreRaceHandlerR3cAI` | 89.0% |
+| `ai/ai` | `func_001014F0__3cAIi` | 96.8% |
+| `ai/ai` | `OnUpdate__15cPreRaceHandlerR3cAI` | 90.9% |
 | `ai/ai` | `func_00101D88__15cPreRaceHandlerR3cAI` | 96.6% |
 | `ai/ai` | `func_00101EA8__15cPreRaceHandlerR3cAI` | 94.7% |
 | `ai/ai` | `OnUpdate__12cRaceHandlerR3cAI` | 93.6% |
-| `ai/ai` | `func_00102908__15cEndRaceHandlerR3cAI` | 88.8% |
+| `ai/ai` | `func_00102908__15cEndRaceHandlerR3cAI` | 92.2% |
 | `ai/ai` | `OnGainState__15cEndRaceHandlerR3cAI` | 86.8% |
 | `ai/ai` | `OnUpdate__15cEndRaceHandlerR3cAI` | 98.4% |
-| `ai/ai` | `func_001032D0__7cPostAI` | 85.0% |
+| `ai/ai` | `func_001032D0__7cPostAI` | 93.8% |
 | `_Unknown/tu_001037E0` | `func_001037F0` | 91.6% |
 | `ai/aiworld` | `update__8cAIWorld` | 75.9% |
 | `ai/aiworld` | `requestGroupsAround__8cAIWorldRC6t4vect` | 77.3% |
@@ -342,7 +341,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/boarder` | `writeToReplayFrame__15cBoarderHandlerP14cBxReplayFrame` | 85.4% |
 | `ai/boarder` | `readFromReplayFrame__15cBoarderHandlerP14cBxReplayFrame` | 84.7% |
 | `ai/boarder` | `func_00107408__8cBoarderffi` | 97.6% |
-| `ai/boarder` | `func_00107AF0__8cBoarderi` | 76.9% |
+| `ai/boarder` | `func_00107AF0__8cBoarderi` | 78.9% |
 | `ai/boarder` | `func_00109448__8cBoarderRC8t4VectorT1iff` | 98.3% |
 | `ai/boarder` | `func_00109D28__8cBoarder` | 81.4% |
 | `ai/boarder` | `func_00109DA8__8cBoarder` | 95.7% |
@@ -385,7 +384,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/boarderrender` | `updateStreamers__14cBoarderRender` | 86.4% |
 | `ai/boarderrender` | `func_0011DE20__14cBoarderRender` | 96.9% |
 | `ai/boarderrender` | `func_0011DF68__15cBoarderHandler` | 87.6% |
-| `ai/boarderrender` | `func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix` | 62.8% |
+| `ai/boarderrender` | `func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix` | 84.2% |
 | `ai/cmpturn` | `calcTurn__9cComputerRC6t4vect` | 95.8% |
 | `ai/cmpturn` | `followPathCruise__9cComputerP14tComputerInput` | 93.1% |
 | `ai/cmpturn` | `avoidTargetCruise__9cComputerP14tComputerInput` | 96.8% |
@@ -458,8 +457,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/boarderanim` | `func_0014A5C0` | 97.3% |
 | `ai/boarderanim` | `func_0014ABC8` | 91.0% |
 | `ai/boarderanim` | `func_0014B550` | 94.9% |
-| `ai/boarderanim` | `func_0014B9A0` | 88.4% |
-| `ai/boarderanim` | `func_0014BB98` | 90.6% |
+| `ai/boarderanim` | `func_0014B9A0` | 96.6% |
 | `ai/boarderanim` | `func_0014C0F0` | 84.3% |
 | `ai/boarderanim` | `func_0014C1D0` | 79.0% |
 | `ai/boarderanim` | `func_0014CB38` | 69.7% |
@@ -749,7 +747,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/2drender` | `drawRect__9c2DRenderffff` | 96.0% |
 | `render/2drender` | `func_0019F868__9c2DRenderffffG5tARGBT5T5T5` | 92.4% |
 | `render/2drender` | `func_0019FB08__9c2DRenderffffffff` | 96.6% |
-| `render/2drender` | `func_0019FC90__9c2DRenderffffffff` | 96.3% |
+| `render/2drender` | `func_0019FC90__9c2DRenderffffffff` | 96.6% |
 | `render/2drender` | `func_0019FF30__9c2DRenderffffRC5tARGBT5` | 99.5% |
 | `render/2drender` | `func_001A0070__9c2DRenderffff` | 74.9% |
 | `render/2drender` | `func_001A0230__9c2DRenderffffff` | 96.5% |
@@ -900,7 +898,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001E0468` | `func_001E0598__14cUnknown2913B0RC12tSnowBoxData` | 89.9% |
 | `render/particleman` | `getSettings__12cParticleMani` | 58.8% |
 | `render/particleman` | `func_001E0AE8__12cParticleMani` | 87.2% |
-| `render/particleman` | `updateSlot__12cParticleManiRC8t4VectorT2` | 95.2% |
+| `render/particleman` | `updateSlot__12cParticleManiRC8t4VectorT2` | 96.7% |
 | `render/particleman` | `func_001E10C8__12cParticleMani` | 96.6% |
 | `ui/replayoverlay` | `__21cReplayControlOverlay` | 98.1% |
 | `ui/replayoverlay` | `updateOverlay__21cReplayControlOverlay` | 99.9% |
@@ -1010,7 +1008,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `intersect/worldinttypes` | `IsPatchInt__19cWorldIntersectTypePC12tPatchRecordR8t4VectorT2RfP8tIntHint` | 98.4% |
 | `intersect/worldline` | `IsBoxInt__C10cWorldLineRC8t3VectorT1P8t4VectorT3Pf` | 98.2% |
 | `intersect/worldline` | `IntersectSubPatch__C10cWorldLinePC12tPatchRecordffR8t4VectorT4Rf` | 98.1% |
-| `world/coursedata` | `func_00221B88` | 92.3% |
+| `world/coursedata` | `func_00221B88` | 93.0% |
 | `world/coursedata` | `loadCourseScripts` | 81.4% |
 | `world/coursedata` | `func_00222E98__FP11cCourseDataPC8t4Vectori` | 83.3% |
 | `world/coursedata` | `func_00223058` | 81.0% |
@@ -1246,10 +1244,10 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | Unit | Function | Size | Status |
 |---|---|---|---|
 | `ai/ai` | `func_00100130__3cAI` | 216 | MATCH |
-| `ai/ai` | `InitPlayers__3cAI` | 800 | 90.8% |
+| `ai/ai` | `InitPlayers__3cAI` | 800 | 93.8% |
 | `ai/ai` | `func_00100528__3cAIi` | 72 | MATCH |
 | `ai/ai` | `func_00100570__3cAI` | 384 | MATCH |
-| `ai/ai` | `func_001006F0__3cAIii` | 1088 | 94.7% |
+| `ai/ai` | `func_001006F0__3cAIii` | 1088 | 96.3% |
 | `ai/ai` | `restart__3cAI` | 136 | MATCH |
 | `ai/ai` | `func_00100BB8__3cAI` | 456 | MATCH |
 | `ai/ai` | `startRace__3cAI` | 48 | MATCH |
@@ -1264,11 +1262,11 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/ai` | `readFromReplayFrame__3cAIP14cBxReplayFrame` | 96 | MATCH |
 | `ai/ai` | `hasCountdown__3cAI` | 112 | MATCH |
 | `ai/ai` | `func_00101488__3cAI` | 104 | MATCH |
-| `ai/ai` | `func_001014F0__3cAIi` | 576 | 96.1% |
-| `ai/ai` | `func_00101730__15cPreRaceHandlerR3cAI` | 232 | 44.7% |
+| `ai/ai` | `func_001014F0__3cAIi` | 576 | 96.8% |
+| `ai/ai` | `func_00101730__15cPreRaceHandlerR3cAI` | 232 | MATCH |
 | `ai/ai` | `func_00101818__15cPreRaceHandler` | 56 | MATCH |
 | `ai/ai` | `OnGainState__15cPreRaceHandlerR3cAI` | 216 | MATCH |
-| `ai/ai` | `OnUpdate__15cPreRaceHandlerR3cAI` | 1008 | 89.0% |
+| `ai/ai` | `OnUpdate__15cPreRaceHandlerR3cAI` | 1008 | 90.9% |
 | `ai/ai` | `OnLoseState__15cPreRaceHandlerR3cAI` | 16 | MATCH |
 | `ai/ai` | `func_00101D28__15cPreRaceHandlerR3cAI` | 96 | MATCH |
 | `ai/ai` | `func_00101D88__15cPreRaceHandlerR3cAI` | 168 | 96.6% |
@@ -1290,7 +1288,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/ai` | `func_001028D8__3cAI` | 16 | MATCH |
 | `ai/ai` | `func_001028E8__3cAI` | 16 | MATCH |
 | `ai/ai` | `func_001028F8__3cAI` | 16 | MATCH |
-| `ai/ai` | `func_00102908__15cEndRaceHandlerR3cAI` | 232 | 88.8% |
+| `ai/ai` | `func_00102908__15cEndRaceHandlerR3cAI` | 232 | 92.2% |
 | `ai/ai` | `func_001029F0__15cEndRaceHandlerR3cAI` | 88 | MATCH |
 | `ai/ai` | `func_00102A48__15cEndRaceHandlerR3cAI` | 88 | MATCH |
 | `ai/ai` | `func_00102AA0__15cEndRaceHandlerR3cAI` | 88 | MATCH |
@@ -1300,7 +1298,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/ai` | `OnLoseState__15cEndRaceHandlerR3cAI` | 16 | MATCH |
 | `ai/ai` | `update__6cPreAI` | 104 | MATCH |
 | `ai/ai` | `update__7cPostAI` | 144 | MATCH |
-| `ai/ai` | `func_001032D0__7cPostAI` | 192 | 85.0% |
+| `ai/ai` | `func_001032D0__7cPostAI` | 192 | 93.8% |
 | `ai/ai` | `isLessonMode__3cAI` | 24 | MATCH |
 | `ai/ai` | `_GLOBAL_$I$_$_6cPreAI` | 232 | MATCH |
 | `ai/ai` | `_$_7cPostAI` | 24 | MATCH |
@@ -1375,7 +1373,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarder` | `func_00107A58__8cBoarder` | 16 | MATCH |
 | `ai/boarder` | `launchFromGate__8cBoarder` | 32 | MATCH |
 | `ai/boarder` | `waitAtGate__8cBoarderi` | 104 | MATCH |
-| `ai/boarder` | `func_00107AF0__8cBoarderi` | 216 | 76.9% |
+| `ai/boarder` | `func_00107AF0__8cBoarderi` | 216 | 78.9% |
 | `ai/boarder` | `func_00107BC8__8cBoarderi` | 152 | MATCH |
 | `ai/boarder` | `func_00107C60__8cBoarder` | 32 | MATCH |
 | `ai/boarder` | `putAtLessonGate__8cBoarder` | 48 | MATCH |
@@ -1613,7 +1611,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderrender` | `updateStreamers__14cBoarderRender` | 536 | 86.4% |
 | `ai/boarderrender` | `func_0011DE20__14cBoarderRender` | 328 | 96.9% |
 | `ai/boarderrender` | `func_0011DF68__15cBoarderHandler` | 2368 | 87.6% |
-| `ai/boarderrender` | `func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix` | 600 | 62.8% |
+| `ai/boarderrender` | `func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix` | 600 | 84.2% |
 | `ai/boarderrender` | `func_0011EB00__14cBoarderRenderP20tBoarderRenderMatrix` | 88 | MATCH |
 | `ai/boarderrender` | `addTrail__15cBoarderHandlerRC8t4VectorT1T1` | 32 | MATCH |
 | `ai/boarderrender` | `addLanding__15cBoarderHandlerf` | 16 | MATCH |
@@ -2490,9 +2488,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderanim` | `func_0014B8B0__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
 | `ai/boarderanim` | `func_0014B8F0` | 112 | MATCH |
 | `ai/boarderanim` | `func_0014B960__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
-| `ai/boarderanim` | `func_0014B9A0` | 424 | 88.4% |
+| `ai/boarderanim` | `func_0014B9A0` | 424 | 96.6% |
 | `ai/boarderanim` | `func_0014BB48__FPvP14cUnknown149138P14tUnknown1EAC20` | 80 | MATCH |
-| `ai/boarderanim` | `func_0014BB98` | 464 | 90.6% |
+| `ai/boarderanim` | `func_0014BB98` | 464 | MATCH |
 | `ai/boarderanim` | `func_0014BD68` | 192 | MATCH |
 | `ai/boarderanim` | `func_0014BE28__FPvP14cUnknown149138P14tUnknown1EAC20` | 80 | MATCH |
 | `ai/boarderanim` | `func_0014BE78__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
@@ -4396,7 +4394,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/2drender` | `drawRect__9c2DRenderffff` | 400 | 96.0% |
 | `render/2drender` | `func_0019F868__9c2DRenderffffG5tARGBT5T5T5` | 672 | 92.4% |
 | `render/2drender` | `func_0019FB08__9c2DRenderffffffff` | 392 | 96.6% |
-| `render/2drender` | `func_0019FC90__9c2DRenderffffffff` | 392 | 96.3% |
+| `render/2drender` | `func_0019FC90__9c2DRenderffffffff` | 392 | 96.6% |
 | `render/2drender` | `drawLine__9c2DRenderffff` | 280 | MATCH |
 | `render/2drender` | `func_0019FF30__9c2DRenderffffRC5tARGBT5` | 320 | 99.5% |
 | `render/2drender` | `func_001A0070__9c2DRenderffff` | 448 | 74.9% |
@@ -5078,7 +5076,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/particleman` | `addSlot__12cParticleManPC17tParticleSettings` | 168 | MATCH |
 | `render/particleman` | `getSettings__12cParticleMani` | 64 | 58.8% |
 | `render/particleman` | `func_001E0AE8__12cParticleMani` | 208 | 87.2% |
-| `render/particleman` | `updateSlot__12cParticleManiRC8t4VectorT2` | 1296 | 95.2% |
+| `render/particleman` | `updateSlot__12cParticleManiRC8t4VectorT2` | 1296 | 96.7% |
 | `render/particleman` | `func_001E10C8__12cParticleMani` | 432 | 96.6% |
 | `render/particleman` | `update__12cParticleMan` | 8 | MATCH |
 | `render/particleman` | `render__12cParticleMan` | 272 | MATCH |
@@ -6316,7 +6314,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `world/coursedata` | `addGroup__15cPatchGroupListP10tPS2TGroup` | 32 | MATCH |
 | `world/coursedata` | `__11cCourseData` | 144 | MATCH |
 | `world/coursedata` | `_$_11cCourseData` | 96 | MATCH |
-| `world/coursedata` | `func_00221B88` | 1512 | 92.3% |
+| `world/coursedata` | `func_00221B88` | 1512 | 93.0% |
 | `world/coursedata` | `func_00222170` | 280 | MATCH |
 | `world/coursedata` | `loadCourseScripts` | 1392 | 81.4% |
 | `world/coursedata` | `freeCourseScripts__FP11cCourseData` | 376 | MATCH |

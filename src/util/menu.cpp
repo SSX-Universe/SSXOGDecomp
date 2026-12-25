@@ -1748,8 +1748,8 @@ void cMenu::postRender()
 
 INCLUDE_ASM("util/menu", drawBox__FG5tRectG4tRGBi);
 #ifdef SKIP_ASM
-// 98.5%: one instruction sits two places early (the address of the light colour, addiu a1,sp,0x10, before the last
-// store of that colour instead of after it); everything else is the same.
+// 98.5%: differing rows checked against the assembly; one instruction sits two places early (the address of the
+// light colour before the last store of that colour).
 // Fills the box and draws its edges, lighter at the top and left and darker at the bottom and right.
 void drawBox(tRect rect, tRGB colour, int)
 {
@@ -1941,9 +1941,9 @@ tRect cColorMenuItem::preRender()
 
 INCLUDE_ASM("util/menu", render__14cColorMenuItemG5tRect);
 #ifdef SKIP_ASM
+// 99.5%: differing rows checked against the assembly; the two registers that walk from the item to its font are
+// swapped at the second getFont().
 // The channel's name and value, then a bar that runs through the channel's range with a marker at the value.
-// 99.5%: the two registers that walk from the item to its font (Menu, MenuSys) are swapped at the second
-// getFont(); everything else is the same.
 void cColorMenuItem::render(tRect rect)
 {
     drawBox(rect, this == Menu->getFocusItem() ? kFocusItemBoxColour : kItemBoxColour, 1);

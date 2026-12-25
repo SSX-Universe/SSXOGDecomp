@@ -140,7 +140,8 @@ int cParticleMan::addSlot(const tParticleSettings* settings)
 
 INCLUDE_ASM("render/particleman", getSettings__12cParticleMani);
 #ifdef SKIP_ASM
-// 59%: retail computes the slot and reads ActiveSlots before the range test
+// 58.8%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
+// before the range test.
 tParticleSettings* cParticleMan::getSettings(int index)
 {
     ASSERT(ActiveSlots);
@@ -155,12 +156,13 @@ tParticleSettings* cParticleMan::getSettings(int index)
 
 INCLUDE_ASM("render/particleman", func_001E0AE8__12cParticleMani);
 #ifdef SKIP_ASM
+// 87.2%: checked against the assembly; the behaviour is the same; retail reads the slot through this plus the index
+// times the size, ours through a pointer to the slot.
 static inline bool checkIndex(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 12);
     return true;
 }
-// 87%: retail reads the slot through this plus the index times the size, ours through a pointer to the slot
 int cParticleMan::func_001E0AE8(int index)
 {
     int active = ActiveSlots;
@@ -191,7 +193,8 @@ int cParticleMan::func_001E0AE8(int index)
 
 INCLUDE_ASM("render/particleman", updateSlot__12cParticleManiRC8t4VectorT2);
 #ifdef SKIP_ASM
-// 95%: retail computes the slot and reads ActiveSlots before the range test
+// 96.7%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
+// before the range test, and two stores of the new particle are in another order.
 // Moves an emitter to position, moves its particles on a tick, removes those whose time is up and makes new ones.
 int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector& velocity)
 {
@@ -220,20 +223,17 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
                 particle->Prev->Next = particle->Next;
                 particle->Next->Prev = particle->Prev;
             }
-            tDynamicParticle* next = particle->Next;
+            // Retail goes on to move the freed particle and to follow its Next, and leaves Count as it was.
             freeParticle(particle);
-            particle = next;
-            slot->Count--;
-        } else {
-            particle->Colour += particle->ColourStep;
-            particle->Size += particle->SizeStep;
-            particle->LastPosition = particle->Position;
-            particle->Velocity = particle->Velocity * slot->Settings.Damp;
-            particle->Position += particle->Velocity + slot->Settings.Force;
-            particle->Position.Vector.W = 1.0f;
-            particle->Life--;
-            particle = particle->Next;
         }
+        particle->Colour += particle->ColourStep;
+        particle->Size += particle->SizeStep;
+        particle->LastPosition = particle->Position;
+        particle->Velocity = particle->Velocity * slot->Settings.Damp;
+        particle->Position += particle->Velocity + slot->Settings.Force;
+        particle->Position.Vector.W = 1.0f;
+        particle->Life--;
+        particle = particle->Next;
     }
     float amount = settings->Count + settings->CountR * frand(-1.0f, 1.0f) + settings->CountRest;
     int count = static_cast<int>(amount);
@@ -275,7 +275,8 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
 
 INCLUDE_ASM("render/particleman", func_001E10C8__12cParticleMani);
 #ifdef SKIP_ASM
-// 97%: retail computes the slot and reads ActiveSlots before the range test
+// 96.6%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
+// before the range test.
 // Draws an emitter: a glow at its position, then its particles.
 int cParticleMan::func_001E10C8(int index)
 {
