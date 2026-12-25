@@ -2695,7 +2695,6 @@ void cReplay::func_00198A88()
 
 INCLUDE_ASM("replay/replay", getReplaySaveSize);
 #ifdef SKIP_ASM
-// 96.9%: checked against the assembly; the two tables are kept in other registers
 // The bytes a save takes.
 extern "C" int getReplaySaveSize(cReplay* replay)
 {
@@ -2709,15 +2708,15 @@ extern "C" int getReplaySaveSize(cReplay* replay)
         }
     }
     for (int i = 0; i < 4; i++) {
-        if (replay->Caches[i]) {
-            size += getReplayCacheSaveSize(replay->Caches[i]);
+        if (*(replay->Caches + i)) {
+            size += getReplayCacheSaveSize(*(replay->Caches + i));
         }
     }
     for (int owner = 0; owner < 4; owner++) {
-        if (replay->HighlightRecorders[owner]) {
-            size += replay->HighlightRecorders[owner]->getSaveSize();
+        if (*(replay->HighlightRecorders + owner)) {
+            size += (*(replay->HighlightRecorders + owner))->getSaveSize();
         }
-        for (int j = 0; j < (*(replay->NumHighlights + owner)); j++) {
+        for (int j = 0; j < replay->NumHighlights[owner]; j++) {
             size += replay->HighlightPool[j].getSaveSize();
         }
     }
