@@ -397,14 +397,14 @@ int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_ChooseEvent);
 #ifdef SKIP_ASM
-// 81.0%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_ChooseEvent(int slot)
 {
     UnkIdList follow;
-    int listed = 0;
-    int event;
+    int listed;
+    int event = -1;
 
     iSPCH_InitFollowData(&follow);
+    listed = 0;
     if (gVoxInGame[slot].id != -1) {
         UnkEventRec* rec =
             reinterpret_cast<UnkEventRec*>(iSPCH_FindEvent(gVoxInGame[slot].id));
@@ -436,6 +436,7 @@ int iSPCH_ChooseEvent(int slot)
     }
     return event;
 }
+
 #endif
 
 INCLUDE_ASM("lib/spch/spchevnt", SPCH_ClearEventQueue);

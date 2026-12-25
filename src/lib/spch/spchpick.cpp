@@ -709,97 +709,123 @@ extern "C" int iSPCH_PlayChosen(int channel)
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_ChooseSentence);
 #ifdef SKIP_ASM
-// 39.3%: same logic, checked against the assembly; register choice and instruction order differ
+// 85.9%: retail keeps rec->index in a stack slot and masks the sentence count with -4 (ours 0x3FC); the loop that
+// builds the context mask is compiled differently
+// Whether a parameter is what the context data asks for, 2 bits for each: 1 for not 0, 2 for not -1.
+inline int spchParmFits(unsigned int context, unsigned int value, int parm)
+{
+    int match = 0;
+
+    switch ((context >> (parm * 2)) & 3) {
+    case 1:
+        match = 1;
+        if (value == 0) {
+            match = 0;
+        }
+        break;
+    case 2:
+        if (~value != 0) {
+            match = 1;
+        }
+        break;
+    }
+    return match;
+}
+
+inline char* spchContextData(UnkEventRec* rec, int count)
+{
+    return reinterpret_cast<char*>(rec) + (((count * 2 + 3) & ~3) + 0xC) + ((rec->extra * 2 + 3) & ~3);
+}
+
+// One bit per event value that fits what the context word asks for.
+inline int spchValidParms(unsigned int word, int* data)
+{
+    unsigned short bit = 1;
+    int bits = 0;
+
+    for (int i = 0; i < 12; i++) {
+        if (spchParmFits(word, data[i + 1], i)) {
+            bits |= bit;
+        }
+        bit <<= 1;
+    }
+    return bits;
+}
 // Chooses a sentence of an event and saves it for its channel; -1 when the event has none.
 extern "C" int iSPCH_ChooseSentence(int* data)
 {
-    int result = 0;
+    unsigned char order[100]; // sentence numbers, best first
+    SentencePickInfo q;
     unsigned char missed = 0;
-    unsigned int mask = 0;
-    int limit = 0;
-    int key = data[0];
     int channel;
+    int i = 0;
+    int settings;
+    int mask = 0;
+    int hasContext;
+    int limit = 0;
+    int result = 0;
+    int mode;
+    int n;
+    int key = data[0];
     UnkEventRec* rec = reinterpret_cast<UnkEventRec*>(iSPCH_FindEvent(key));
 
     if (rec != 0 && iSPCH_GetEventDatValue(key, &channel) && iSPCH_RepeatEvent(rec, channel)) {
-        unsigned char order[100]; // sentence numbers, best first
-        int mode = gFilterSetting;
-
+        mode = gFilterSetting;
         if (gVoxEvents.stolen == 1) {
             mode++;
-            if (mode >= 3) {
+            if (mode > 2) {
                 mode = 2;
             }
         }
-        if (!(rec->flags & 1) && mode == 1) {
+        if ((rec->flags & 1) == 0 && mode == 1) {
             mode = 0;
         }
         if (mode != 0) {
             limit = iSPCH_GetFilterLength(key);
         }
-        int settings = iSPCH_GetRuleSettings(rec, data, &missed);
+        settings = iSPCH_GetRuleSettings(rec, data, &missed);
         iSPCH_OrderSentences(rec, order);
-        int n = rec->count;
-
+        n = rec->count;
         if (n <= 0) {
-            return -1;
-        }
-        int useContext = (rec->flags >> 3) & 1;
-        if (useContext) {
-            unsigned int word = *reinterpret_cast<unsigned int*>(
-                reinterpret_cast<char*>(eventRules(rec)) + ((rec->extra * 2 + 3) & ~3));
-            unsigned short bit = 1;
+            result = -1;
+        } else {
+            hasContext = (rec->flags >> 3) & 1;
+            if (hasContext) {
+                mask = spchValidParms(*reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(eventRules(rec)) + ((rec->extra * 2 + 3) & ~3)), data);
+            }
+            unsigned short* index = rec->index;
+            while (result == 0 && i < n) {
+                int which = order[i];
+                int fits = 1;
+                VoxSentence* sentence;
 
-            for (int j = 0; j < 12; j++) {
-                int fits = 0;
-
-                switch ((word >> (j * 2)) & 3) {
-                case 1:
-                    fits = data[j + 1] != 0;
-                    break;
-                case 2:
-                    fits = data[j + 1] != -1;
-                    break;
+                if (which < 0 || which >= n) {
+                    return result;
+                }
+                sentence = reinterpret_cast<VoxSentence*>(reinterpret_cast<char*>(rec) + index[which] * 4);
+                if (hasContext && reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(eventRules(rec)) + ((rec->extra * 2 + 3) & ~3) + 4)[which] != mask) {
+                    fits = 0;
                 }
                 if (fits) {
-                    mask |= bit;
-                }
-                bit <<= 1;
-            }
-        }
-        for (int i = 0; i < n; i++) {
-            int which = order[i];
-
-            if (which >= n) {
-                break;
-            }
-            VoxSentence* sentence = reinterpret_cast<VoxSentence*>(reinterpret_cast<char*>(rec) + rec->index[which] * 4);
-            int ok = 1;
-
-            if (useContext) {
-                unsigned short* need = reinterpret_cast<unsigned short*>(
-                    reinterpret_cast<char*>(eventRules(rec)) + ((rec->extra * 2 + 3) & ~3) + 4);
-
-                ok = need[which] == mask;
-            }
-            if (ok) {
-                SentencePickInfo q;
-
-                iSPCH_InitSentencePickInfo(&q);
-                if (iSPCH_SentenceGetChoices(&q, sentence, data, settings, missed, mode) > 0) {
-                    result = iSPCH_SentenceMakeChoice(&q, sentence, mode, limit);
-                    if (result != 0) {
-                        iSPCH_SaveChosenSentence(&q, channel, reinterpret_cast<int>(rec), sentence, which, data);
+                    iSPCH_InitSentencePickInfo(&q);
+                    if (iSPCH_SentenceGetChoices(&q, sentence, data, settings, missed, mode) > 0) {
+                        result = iSPCH_SentenceMakeChoice(&q, sentence, mode, limit);
+                        if (result != 0) {
+                            iSPCH_SaveChosenSentence(&q, channel, reinterpret_cast<int>(rec), sentence, which, data);
+                        }
                     }
                 }
-            }
-            if (result != 0) {
-                break;
+                i++;
             }
         }
     }
     return result;
 }
+
+
+
+
+
 #endif
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_ChooseSingleSentence);

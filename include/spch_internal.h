@@ -23,7 +23,7 @@ extern "C" {
 void SPCH_FreeBankTable(void);
 void SPCH_ResetBankTable(void);
 VOXBANKHDR** SPCH_InitBankMem(int count);
-long SPCH_InitBankTable(int count);
+int SPCH_InitBankTable(int count);
 unsigned short* iSPCH_FindEvent(int key);
 void SPCH_AddEventV(int first, int count, ...);
 void SPCH_ClearEventQueue(void);
