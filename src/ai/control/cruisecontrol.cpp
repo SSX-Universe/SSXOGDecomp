@@ -365,14 +365,15 @@ void cBumpControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__12cBumpControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 98.7%: differing rows checked against the assembly; the two registers of the clip table index are the other way
-// round.
+// Descriptive name: whether a sequence is of a kind (in line in airmotion.cpp, spincontrol.cpp and wipeoutmotion.cpp as well).
+static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
+
 void cBumpControl::update(const tControlCmd& cmd)
 {
     setupLean(cmd.CruiseCmd.getUnknown5());
     setupCrouchBrake(0.0f, cmd.CruiseCmd.getUnknown17());
     cRiderAnim* player = Unknown6CF4;
-    if ((gRiderSequenceInfo + player->CurrentAnimID)->isTurn()) {
+    if (isClipType(player->CurrentAnimID, 1)) {
         float angle = cBumpControlState::BumpAngle * player->getClipProgress();
         rotateOrientation(Up, BumpAngleDone - angle);
         BumpAngleDone = angle;

@@ -1302,7 +1302,6 @@ void tUnknown1EE3E8::setPool(int pool)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", __14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-// 98.7%: one address is formed another way
 // The out-of-line copy of the constructor that ai/boarder's rider has in line.
 tUnknown1EE3E8::tUnknown1EE3E8()
 {
@@ -1310,9 +1309,7 @@ tUnknown1EE3E8::tUnknown1EE3E8()
     Owners = 0;
     NumOwners = 0;
     for (int i = 0; i < 17; i++) {
-        tRiderModelPose& pose = Unknown3E30[i];
-        pose.Unknown24C = &Unknown0008[i];
-        ASSERT(i < 17);
+        Unknown3E30[i].setSkeleton(&Unknown0008[i]);
     }
     MEM_fill(Unknown6588, 0xFFFFFFFF, sizeof(Unknown6588));
     MEM_fill(Unknown65CC, 0xFFFFFFFF, sizeof(Unknown65CC));

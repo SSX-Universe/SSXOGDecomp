@@ -1259,9 +1259,8 @@ void cBxCamera::update()
     }
 
     SinceLanding += 1.0f / 60.0f;
-    cReplay* replay = D_002852F8.getGame()->Replay;
     int running = IsScripted;
-    if (!replay || isLive(replay) || Restart) {
+    if (!D_002852F8.getGame()->Replay || isLive(D_002852F8.getGame()->Replay) || Restart) {
         updateScript();
         updatePath();
         updateScene();

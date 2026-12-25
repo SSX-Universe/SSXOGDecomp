@@ -908,51 +908,49 @@ int cExpireInto50::expire(cBoarderSequence* state, cSkelSequenceList* list, int 
 
 INCLUDE_ASM("ai/boarderanim", expire__20cExpireIntoSpinCycleP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-// 98.90%: checked against the assembly; the behaviour is the same; retail makes the two tests for 0xAE and 0xAF with
-// branches and returns the last call's result through the id's register. The id is read before the list call.
-static inline bool isState0xAE(int id) { return id == 0xAE; } // descriptive names
-static inline bool isState0xAF(int id) { return id == 0xAF; }
+// Descriptive name: plays the animation that follows one. In line: written in place, GCC merges the equal calls.
+static inline int startNext(cBoarderSequence* state, int clip) { return state->Rider->Anim->play(clip, 0, 5); }
 
 int cExpireIntoSpinCycle::expire(cBoarderSequence* state, cSkelSequenceList* list, int current)
 {
     int id = state->Id;
     list->ring()->removeNode(state->ring());
     if (id == 0x55) {
-        return state->Rider->Anim->play(0x5D, 0, 5);
+        id = startNext(state, 0x5D);
     } else if (id == 0x56) {
-        return state->Rider->Anim->play(0x5E, 0, 5);
+        id = startNext(state, 0x5E);
     } else if (id == 0x57) {
-        return state->Rider->Anim->play(0x5F, 0, 5);
+        id = startNext(state, 0x5F);
     } else if (id == 0x58) {
-        return state->Rider->Anim->play(0x60, 0, 5);
+        id = startNext(state, 0x60);
     } else if (id == 0x59) {
-        return state->Rider->Anim->play(0x61, 0, 5);
+        id = startNext(state, 0x61);
     } else if (id == 0x5A) {
-        return state->Rider->Anim->play(0x62, 0, 5);
+        id = startNext(state, 0x62);
     } else if (id == 0x5B) {
-        return state->Rider->Anim->play(0x63, 0, 5);
+        id = startNext(state, 0x63);
     } else if (id == 0x5C) {
-        return state->Rider->Anim->play(0x64, 0, 5);
+        id = startNext(state, 0x64);
     } else if (id == 0xB1) {
-        return state->Rider->Anim->play(0x63, 0, 5);
+        id = startNext(state, 0x63);
     } else if (id == 0xB0) {
-        return state->Rider->Anim->play(0x64, 0, 5);
+        id = startNext(state, 0x64);
     } else if (id == 0xB2) {
-        return state->Rider->Anim->play(0x5E, 0, 5);
+        id = startNext(state, 0x5E);
     } else if (id == 0xB3) {
-        return state->Rider->Anim->play(0x5D, 0, 5);
+        id = startNext(state, 0x5D);
     } else if (id == 0xB5) {
-        return state->Rider->Anim->play(0x63, 0, 5);
+        id = startNext(state, 0x63);
     } else if (id == 0xB4) {
-        return state->Rider->Anim->play(0x64, 0, 5);
+        id = startNext(state, 0x64);
     } else if (id == 0xB6) {
-        return state->Rider->Anim->play(0x5E, 0, 5);
+        id = startNext(state, 0x5E);
     } else if (id == 0xB7) {
-        return state->Rider->Anim->play(0x5D, 0, 5);
+        id = startNext(state, 0x5D);
     } else if (id == 0xAE) {
-        return state->Rider->Anim->play(0x52, 0, 5);
+        id = startNext(state, 0x52);
     } else if (id == 0xAF) {
-        return state->Rider->Anim->play(0x52, 0, 5);
+        id = startNext(state, 0x52);
     }
     return id;
 }

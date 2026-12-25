@@ -42,6 +42,7 @@ struct tFE3DModule {
     /* 0x3CC */ cFont Unknown3CC; // smlfont
     /* 0x400 */ cFont Unknown400; // locale
     /* 0x434 */ cFont Unknown434; // fehemi
+    cFont* getFont() { return &Unknown434; } // descriptive name
     /* 0x468 */ int Unknown468; // the HUD's texture
     /* 0x46C */ int Unknown46C; // the player
     /* 0x470 */ int Unknown470;

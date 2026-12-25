@@ -125,6 +125,12 @@ public:
 };
 class cCourseData {
 public:
+    // Descriptive name. The assertion's jump is why GCC doesn't copy the loop's test to before the loop.
+    int getNumNodes()
+    {
+        ASSERT(Header);
+        return Header->NodesWide * Header->NodesWide;
+    }
     tBezierWorldHeader* Header;
     char Unknown004[0x1C];
     tBezierMaterial* Materials; // 0x20
@@ -193,7 +199,7 @@ void drawPatchesInView(cCourseData* course)
         if (!group->InView) {
             continue;
         }
-        for (int n = 0; n < course->Header->NodesWide * course->Header->NodesWide; n++) {
+        for (int n = 0; n < course->getNumNodes(); n++) {
             tBezierNode* node = &group->Nodes[n];
             if (!node->NumPatches) {
                 continue;

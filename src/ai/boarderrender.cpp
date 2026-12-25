@@ -329,7 +329,6 @@ void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4
 
 INCLUDE_ASM("ai/boarderrender", addLanding__11cSnowStripsP8cBoarderf);
 #ifdef SKIP_ASM
-// 97.1%: differing rows checked against the assembly; registers.
 // Throws up a strip from a landing.
 void cSnowStrips::addLanding(cBoarder* boarder, float amount)
 {
@@ -352,9 +351,9 @@ void cSnowStrips::addLanding(cBoarder* boarder, float amount)
     t4Vector flat = boarder->Velocity - boarder->GroundNormal * (boarder->Velocity * boarder->GroundNormal);
     t4Vector side = !(flat % boarder->GroundNormal);
     t4Vector up = boarder->GroundNormal % side;
+    strip.Age = 0.0f;
     strip.Life = (speed * (0.8f / 490.53189f) + 0.2f) * kStripLife;
     strip.NumPoints = 25;
-    strip.Age = 0.0f;
     strip.Colour = boarder->Handler->TotalLight;
     strip.Position = boarder->SurfacePos + 3.0f * boarder->GroundNormal;
     strip.Velocity = throwVelocity(flat, boarder->GroundNormal);
@@ -364,8 +363,6 @@ void cSnowStrips::addLanding(cBoarder* boarder, float amount)
 
 INCLUDE_ASM("ai/boarderrender", update__11cSnowStripsP8cBoarder);
 #ifdef SKIP_ASM
-// 96.1%: differing rows checked against the assembly; registers, spill slots and the order the rider's position is
-// copied in.
 // Throws up a new strip when the rider digs an edge in, and moves the old ones.
 void cSnowStrips::update(cBoarder* boarder)
 {
@@ -386,9 +383,8 @@ void cSnowStrips::update(cBoarder* boarder)
                 tSnowStrip& strip = Strips[NewestStrip];
                 const t4Vector& normal = boarder->GroundNormal;
                 t4Vector flat = boarder->Velocity - normal * (boarder->Velocity * normal);
-                const t4Matrix& board = boarder->BoardMatrix;
-                t4Vector across(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z,
-                                board.Rows[0].Vector.W);
+                t4Vector across(boarder->BoardMatrix.Rows[0].Vector.X, boarder->BoardMatrix.Rows[0].Vector.Y, boarder->BoardMatrix.Rows[0].Vector.Z,
+                                boarder->BoardMatrix.Rows[0].Vector.W);
                 across = !(across - (across * normal) * normal);
                 t4Vector forward = !flat;
                 t4Vector side = forward % normal;
@@ -1485,8 +1481,6 @@ float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direct
 
 INCLUDE_ASM("ai/boarderrender", update__15cBoardTrailRingP8cBoarder);
 #ifdef SKIP_ASM
-// 98.6%: differing rows checked against the assembly; the two clears before the fade are stored in the other order,
-// and some float registers differ.
 // Descriptive names, from update. The match needs along, clamp and cBoardTrailRing::fadeEnd in line: retail
 // takes the addresses and constants again at each of them, and written in place GCC keeps them in registers.
 // The part of a vector along a unit vector.
@@ -1570,8 +1564,8 @@ void cBoardTrailRing::update(cBoarder* boarder)
                 index--;
             }
         }
-        TrailFade = 0.0f;
         HasCurrent = false;
+        TrailFade = 0.0f;
         ASSERT(static_cast<unsigned int>(NextRecord) < 100);
         Records[NextRecord].Unknown28 = Records[NextRecord].Unknown20 = Records[NextRecord].Unknown24 =
             Records[NextRecord].LeftAlpha = Records[NextRecord].RightAlpha = TrailFade;
@@ -1632,7 +1626,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
     }
     float speed = boarder->Unknown160;
     if (distance > 110.141884f || ramp == 0.0f ||
-        (speed > 138.88889f && (EA::Math::fAbs(width - LastWidth) > 10.0799465f || move * LastDirection < 0.99604887f))) {
+        (boarder->Unknown160 > 138.88889f && (EA::Math::fAbs(width - LastWidth) > 10.0799465f || move * LastDirection < 0.99604887f))) {
         t4Vector offset = half(width, side);
         t4Vector centre = above(boarder);
         LastPosition = boarder->SurfacePos;
