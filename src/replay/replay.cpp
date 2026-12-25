@@ -1119,7 +1119,7 @@ void cReplay::startReplay(int unused, cHighlightPlaylist* list)
         SaveFrame = saveFrame(1, RecordTick, 1);
     }
     Playlist = list;
-    Cmd = 0;
+    Cmd = static_cast<tReplayCommand>(0);
     AutoReplay = 0;
     State = 7;
     rewind();
@@ -3246,7 +3246,7 @@ bool cReplay::load(char** data)
             HighlightRecorders[record]->load(data);
         }
     }
-    Cmd = 1;
+    Cmd = static_cast<tReplayCommand>(1);
     Playlist = 0;
     State = 8;
     for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);

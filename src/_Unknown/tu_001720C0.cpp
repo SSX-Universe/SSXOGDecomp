@@ -221,7 +221,7 @@ cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
 {
     UnknownB50 = module;
     UnknownB38 = 7;
-    UnknownB58 = 0;
+    UnknownB58 = static_cast<tOptionSaving>(0);
     UnknownB60 = 0;
     UnknownB54 = 0;
     UnknownB5C = gGameData.takeSoundOptions();
@@ -357,7 +357,7 @@ int cFE3DOptionScreen::process()
                 break;
             }
             if (!UnknownB60) {
-                UnknownB58 = 0;
+                UnknownB58 = static_cast<tOptionSaving>(0);
                 showMenuCursor();
                 releasePulse();
                 showEntries(0);
@@ -396,7 +396,7 @@ int cFE3DOptionScreen::process()
     if (buttons & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
         tFE3DModule* module = UnknownB50;
-        UnknownB58 = 1;
+        UnknownB58 = static_cast<tOptionSaving>(1);
         switch (getCursorId(module->Unknown46C)) {
         case 0x100:
         case 0x16C:

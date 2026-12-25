@@ -1156,7 +1156,7 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
     Unknown334 = screen;
     Unknown29C = 0;
     Unknown290 = 0;
-    Unknown2C8 = 0;
+    Unknown2C8 = static_cast<tBoardShown>(0);
     Unknown2A0 = -1;
     loadChoice();
     Unknown340 = 0;
@@ -1173,7 +1173,7 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
     ASSERT(this);
     Unknown2C4 = 1.5707964f;
     Unknown2C0 = 0;
-    Unknown2F0 = 0;
+    Unknown2F0 = static_cast<tBoardTurn>(0);
     Unknown2F4 = 0;
     Unknown2D0 = D_002C8030;
     Unknown320 = Unknown2D0;
@@ -1624,7 +1624,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", loadChoice__16cFE3DBoardObject);
 // 82.3%: checked against the assembly; the same calls and tests; the third loop is laid out another way
 void cFE3DBoardObject::loadChoice()
 {
-    Board = gGameData.getBoard(static_cast<signed char>(Unknown298));
+    Board = static_cast<tBoardChoice>(gGameData.getBoard(static_cast<signed char>(Unknown298)));
     Outfit = gGameData.getOutfit(static_cast<signed char>(Unknown298));
     if (!gGameData.hasBoard(static_cast<signed char>(Unknown298), Board)) {
         int i;
@@ -1636,7 +1636,7 @@ void cFE3DBoardObject::loadChoice()
         if (i >= 0xB) {
             i = 0;
         }
-        Board = i;
+        Board = static_cast<tBoardChoice>(i);
     }
     if (!gGameData.hasOutfit(static_cast<signed char>(Unknown298), Outfit)) {
         int i;
@@ -1881,7 +1881,7 @@ void cFE3DCharCustScreen::addScreenEntries()
     addRankingObjects();
     ASSERT(!UnknownB90);
     cFE3DBoardObject* board = new ("3DCharObj", 0x10) cFE3DBoardObject(this, static_cast<char>(UnknownB3C->Unknown46C));
-    board->Unknown2C8 = 1;
+    board->Unknown2C8 = static_cast<tBoardShown>(1);
     UnknownB90 = board;
     int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
     UnknownBD4.WideLabel = 0;
@@ -1937,7 +1937,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                 } else {
                     UnknownB90->Unknown2E4 = 0;
                 }
-                UnknownB90->Unknown2F0 = 0;
+                UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
                 UnknownB90->Unknown2E0 = 3.1415927f;
                 UnknownB90->Unknown2B0 = D_002C8040;
                 UnknownB90->Unknown2D0 = D_002C8030;
@@ -1949,17 +1949,17 @@ int cFE3DCharCustScreen::onInput(int arg)
                     if (UnknownB90->Unknown2F0 != 1) {
                         UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
                         UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
-                        UnknownB90->Unknown2F0 = 1;
+                        UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(1);
                     }
                 } else if (held & 0x1000) {
                     UnknownB90->Unknown2F4 = 0;
                     if (UnknownB90->Unknown2F0 != -1) {
                         UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
                         UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
-                        UnknownB90->Unknown2F0 = -1;
+                        UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(-1);
                     }
                 } else if (!UnknownB90->Unknown2F4) {
-                    UnknownB90->Unknown2F0 = 0;
+                    UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
                 }
                 UnknownB90->Unknown2E4 = 0;
                 UnknownB90->Unknown2C4 = 1.5707964f;
@@ -1971,7 +1971,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                 UnknownB90->Unknown2C4 = 1.5707964f;
                 UnknownB90->Unknown2E0 = 3.1415927f;
                 UnknownB90->Unknown2E4 = 0;
-                UnknownB90->Unknown2F0 = 0;
+                UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
                 UnknownB90->Unknown2B0 = D_002C8050;
                 UnknownB90->Unknown2D0 = D_002C8030;
                 break;
@@ -1980,7 +1980,7 @@ int cFE3DCharCustScreen::onInput(int arg)
             board->Unknown2C4 = 1.5707964f;
             board->Unknown2E0 = 3.1415927f;
             board->Unknown2E4 = 0;
-            board->Unknown2F0 = 0;
+            board->Unknown2F0 = static_cast<tBoardTurn>(0);
             board->Unknown2F4 = 0;
             board->Unknown2B0 = D_002C8050;
             board->Unknown2D0 = D_002C8030;
@@ -2095,7 +2095,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                     UnknownBA8 = UnknownB90->Board;
                 }
                 UnknownBB0 = (UnknownBB0 ^ 1) != 0;
-                UnknownB90->Unknown2F0 = 1;
+                UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(1);
                 UnknownB90->Unknown2F8 = D_002852F8.Unknown6DC;
                 UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
                 UnknownB90->Unknown2F4 = 1;
@@ -2114,7 +2114,7 @@ int cFE3DCharCustScreen::onInput(int arg)
             if (UnknownBA8 >= 11) {
                 UnknownBA8 = 0;
             }
-            UnknownB90->Board = UnknownBA8;
+            UnknownB90->Board = static_cast<tBoardChoice>(UnknownBA8);
             UnknownB90->storeChoice();
             UnknownB90->loadRiderModel();
             int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
@@ -2143,7 +2143,7 @@ int cFE3DCharCustScreen::onInput(int arg)
             }
             if (UnknownB90) {
                 if (UnknownB90->Board != index) {
-                    UnknownB90->Board = index;
+                    UnknownB90->Board = static_cast<tBoardChoice>(index);
                     UnknownB90->loadRiderModel();
                 }
                 UnknownB90->storeChoice();
@@ -2756,7 +2756,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", setBoard__16cFE3DBoardObjecti);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::setBoard(int value)
 {
-    Board = value;
+    Board = static_cast<tBoardChoice>(value);
 }
 #endif
 
@@ -2780,7 +2780,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E960__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::func_0017E960()
 {
-    Unknown2C8 = 1;
+    Unknown2C8 = static_cast<tBoardShown>(1);
 }
 #endif
 
@@ -2788,7 +2788,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E970__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::func_0017E970()
 {
-    Unknown2C8 = 0;
+    Unknown2C8 = static_cast<tBoardShown>(0);
 }
 #endif
 

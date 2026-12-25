@@ -307,6 +307,15 @@ public:
 //@methods cFE3DModelView
 };
 
+// Descriptive name. An enum: retail stores it past loads of ints.
+enum tBoardShown { kBoardHidden, kBoardShown };
+
+// Descriptive name: which way the board is turning.
+enum tBoardTurn { kBoardTurnBack = -1, kBoardStill, kBoardTurnOn };
+
+// Descriptive name: the rider's board, by index.
+enum tBoardChoice { kBoardChoiceNone = -1, kBoardChoice0 };
+
 // The board the character screens show (vtable 0x2B1670, a cFE3DObject). Descriptive name.
 class cFE3DBoardObject : public cFE3DObject {
 public:
@@ -320,14 +329,14 @@ public:
     /* 0x2B0 */ t4Vector Unknown2B0;
     /* 0x2C0 */ int Unknown2C0;
     /* 0x2C4 */ float Unknown2C4;
-    /* 0x2C8 */ int Unknown2C8;
+    /* 0x2C8 */ tBoardShown Unknown2C8;
     /* 0x2CC */ char Unknown2CC[0x4];
     /* 0x2D0 */ t4Vector Unknown2D0;
     /* 0x2E0 */ float Unknown2E0;
     /* 0x2E4 */ int Unknown2E4;
     /* 0x2E8 */ int Unknown2E8; // the frame a turn started
     /* 0x2EC */ float Unknown2EC;
-    /* 0x2F0 */ int Unknown2F0;
+    /* 0x2F0 */ tBoardTurn Unknown2F0;
     /* 0x2F4 */ int Unknown2F4;
     /* 0x2F8 */ int Unknown2F8;
     /* 0x2FC */ float Unknown2FC;
@@ -337,7 +346,7 @@ public:
     /* 0x320 */ t4Vector Unknown320;
     /* 0x330 */ float Unknown330;
     /* 0x334 */ class cFE3DScreen* Unknown334;
-    /* 0x338 */ int Board; // descriptive name
+    /* 0x338 */ tBoardChoice Board; // descriptive name
     /* 0x33C */ int Outfit; // descriptive name
     /* 0x340 */ int Unknown340;
     cFE3DBoardObject(class cFE3DScreen* screen, char player);
@@ -366,6 +375,9 @@ public:
 //@methods cFE3DBoardObject
 };
 
+// Descriptive name.
+enum tOverlayAsked { kOverlayIdle, kOverlayAsked };
+
 // The memory card screen's overlay ("FEMCOverlay", vtable 0x2B0358; fe/fe3dmcoverlay).
 class cFE3DMCOverlay : public cMCOverlayManager {
 public:
@@ -374,7 +386,7 @@ public:
     /* 0x17C */ class cFont* Unknown17C; // the module's font
     /* 0x180 */ int Unknown180;
     /* 0x184 */ int Unknown184;
-    /* 0x188 */ int Unknown188;
+    /* 0x188 */ tOverlayAsked Unknown188;
     /* 0x18C */ int Unknown18C;
     /* 0x190 */ int Unknown190; // what is saved or loaded
     /* 0x194 */ int Unknown194; // a text id
@@ -421,6 +433,9 @@ public:
 //@methods cFE3DMCOverlay
 };
 
+// Descriptive name: whether the screen's first list is yet to be set.
+enum tScreenEntering { kScreenEntered, kScreenEntering };
+
 // The base of the menu screens (vtable 0x2B0528, 20 slots, vtable pointer at 0x4, size 0xB50; constructor
 // 0x16C3D0, which every screen's constructor calls). The argument it keeps at 0xB3C is the front-end
 // module (the object 0x167648 makes screens for). Descriptive name, after the screens' allocation names.
@@ -439,7 +454,7 @@ public:
     /* 0x550 */ cFE3DModelView Unknown550[2];
     /* 0xB10 */ int UnknownB10;
     /* 0xB14 */ int* UnknownB14[2]; // lists of object ids: groups ending in -1
-    /* 0xB1C */ int UnknownB1C;
+    /* 0xB1C */ tScreenEntering UnknownB1C;
     /* 0xB20 */ int UnknownB20; // a bit for each of D_00280EC8's entries
     /* 0xB24 */ int UnknownB24; // frames since the last input
     /* 0xB28 */ const int* UnknownB28; // the help column beside the menu
@@ -775,6 +790,9 @@ public:
 //@methods cFE3DModeScreen
 };
 
+// Descriptive name.
+enum tOptionSaving { kOptionIdle, kOptionSaving };
+
 // "FE3DOptionScreen" (vtable 0x2B0D08, size 0xB70; constructor 0x172380).
 class cFE3DOptionScreen : public cFE3DScreen {
 public:
@@ -788,7 +806,7 @@ public:
     void showMenuCursor();
     /* 0xB50 */ struct tFE3DModule* UnknownB50;
     /* 0xB54 */ int UnknownB54;
-    /* 0xB58 */ int UnknownB58;
+    /* 0xB58 */ tOptionSaving UnknownB58;
     /* 0xB5C */ int UnknownB5C;
     /* 0xB60 */ cFE3DPopup* UnknownB60; // the popup that is open
     /* 0xB64 */ char UnknownB64[0xC];

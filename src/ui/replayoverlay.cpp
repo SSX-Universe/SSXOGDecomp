@@ -592,7 +592,7 @@ void cReplayControlOverlay::updateOverlay()
         gpBXAudio->PauseAudio();
     }
     if (command) {
-        D_002852F8.getGame()->Replay->Cmd = command;
+        D_002852F8.getGame()->Replay->Cmd = static_cast<tReplayCommand>(command);
     }
     D_002852F8.getGame()->Replay->fillSaveInfo(&SaveInfo);
     int length = SaveInfo.Length;
