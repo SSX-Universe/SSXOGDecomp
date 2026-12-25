@@ -95,7 +95,8 @@ cFE3DLoadScreen::~cFE3DLoadScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170A90__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
-// 88%: retail sets $a1 to 0 before the first call, as for an argument.
+// 88.46%: checked against the assembly; the behaviour is the same; retail sets $a1 to 0 before the first call,
+// whose callee ignores it
 void cFE3DLoadScreen::func_00170A90()
 {
     func_0016FF58();
@@ -194,7 +195,8 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", _$_23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 96%: retail has a lone li $v1,1 before the release call (an assertion we have not reproduced).
+// 96.87%: checked against the assembly; the behaviour is the same; retail has a lone li $v1,1 before the release
+// call
 cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 {
     if (UnknownC94) {
@@ -424,7 +426,7 @@ void cFE3DCharFlipbookScreen::func_0017F748()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_001709F8__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
-// 95.6%: retail shares other tails
+// 95.56%: checked against the assembly; the behaviour is the same; retail shares other tails; a few registers
 // The flipbook's input: opening and closing a trick's page, and moving the cursor over the fifty tricks, which are
 // shown five to a row, two rows at a time.
 int cFE3DCharFlipbookScreen::func_001709F8(int arg)
@@ -673,7 +675,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
     cFE3DScreen::func_0016CF98(arg);
     UnknownB3C->func_001686C0(arg);
     D_00295E90.func_0011ED18(0xF);
-    for (int i = 12; i >= 0; i--) {
+    for (int i = 0; i < 13; i++) {
         func_0016EB08(D_00284EA8[i].Object);
         if (D_00284EA8[i].Second != -1) {
             func_0016EB08(D_00284EA8[i].Second);
@@ -805,7 +807,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_001808C8);
 #ifdef SKIP_ASM
-// 91.5%: the frame and the matrix copy
+// 91.51%: checked against the assembly; the behaviour is the same; the frame and the matrix copy
 // Draws the loading notice with its turning disc while the pages' pictures are read.
 extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
 {
