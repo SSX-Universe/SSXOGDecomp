@@ -224,7 +224,7 @@ void func_001A2650(int time, unsigned short* out)
 
 INCLUDE_ASM("ui/overlayman", func_001A2738__FPCcffffRC5tARGBi);
 #ifdef SKIP_ASM
-// 89.8%: checked against the assembly; 12 bytes longer, in the loop that looks for the next space
+// 91.0%: checked against the assembly; 20 bytes longer, in the loop that looks for the next space
 // Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font (flag 4: the
 // menu font). Flag 1: a text that fits in one line is centred too; flag 2: y is the bottom of the text.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -268,6 +268,7 @@ void func_001A2738(const char* text, float x, float y, float width, float scale,
         }
         float lineWidth = extent;
         if (width < lineWidth) {
+            ASSERT(*space);
             height += lineHeight;
             *end = space;
             line = space + 1;
@@ -1565,7 +1566,7 @@ int cBackdropOverlay::func_001AAD78(int pad)
 
 INCLUDE_ASM("ui/overlayman", func_001AAE20__16cBackdropOverlay);
 #ifdef SKIP_ASM
-// 93%: the registers and order of the two loops' induction variables.
+// 93.0%: checked against the assembly; the registers and order of the two loops' induction variables
 void cBackdropOverlay::func_001AAE20()
 {
     tBackdropPanel* panel = Panels;
@@ -4203,8 +4204,8 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__21cHiScoreRecordOverlayi);
 #ifdef SKIP_ASM
-// 77.4%: the same size; retail calls func_001B4580 where this tail-jumps, the column places are stored in another
-// order and the registers differ (checked against the assembly)
+// 77.4%: checked against the assembly; the same size; retail calls func_001B4580 where ours tail-jumps, and the
+// column places are stored in another order
 // Sets the screen up: the columns, the colours of the cells, the title by the event and the three headings.
 void cHiScoreRecordOverlay::func_001B7180(int arg)
 {
@@ -4802,7 +4803,7 @@ void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned sho
 
 INCLUDE_ASM("ui/overlayman", func_001B5BD8__12cSaveOverlayPCUs);
 #ifdef SKIP_ASM
-// 96.2%: float registers differ
+// 96.2%: checked against the assembly; float registers differ
 // Draws a message in a box in the middle of the screen.
 void cSaveOverlay::func_001B5BD8(const unsigned short* message)
 {
@@ -4906,7 +4907,7 @@ extern "C" void func_001B5F40(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("ui/overlayman", func_001B5F50);
 #ifdef SKIP_ASM
-// 95%: a few instructions are in another order or register
+// 95.3%: checked against the assembly; a few instructions are in another order or register
 extern "C" void func_001B5F50(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
@@ -5081,7 +5082,7 @@ INCLUDE_ASM("ui/overlayman", _$_15cResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001B7028__12cSaveOverlay);
 #ifdef SKIP_ASM
-// 84%: retail has the pad in $a0; ours takes $v1.
+// 84.0%: checked against the assembly; retail has the pad in a0; ours takes v1
 int cSaveOverlay::func_001B7028()
 {
     ASSERT(D_002C5128);
