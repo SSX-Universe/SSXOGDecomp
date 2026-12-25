@@ -32,7 +32,7 @@ int sprintf(char* out, const char* format, ...);
 void func_00243A00(short resetMode, short interlace, short outputMode, short fieldMode); // sceGsResetGraph
 }
 void func_001712C0(cPS2GraphicsMan* graphics, int flag); // flips the pages
-extern "C" void func_00243BB8(int mode, int flag);
+extern "C" int func_00243BB8(int mode, int flag);
 void sendGifDma(void* packet, int count, int channel);
 extern unsigned long gFinishGifPacket[];
 extern unsigned long gFlipGifPacket[]; // the flip's GS packet
@@ -3281,18 +3281,17 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", ReadFlareDepth__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 94.4%: checked against the assembly; the same packets and register writes; registers and the order of the loads
-// differ.
 // Reads back a 16 by 8 block of the z buffer under each entry of the two views' queues (for the lens flares): a
 // local to host transfer through the GS's FINISH signal and VIF1's reverse FIFO.
 void cPS2GraphicsMan::ReadFlareDepth()
 {
     for (int view = 0; view < 2; view++) {
+        const tFlareLight* entries;
         int count = NumFlares[ActiveVifBuf][view];
         if (!count) {
             continue;
         }
-        const tFlareLight* entries = FlareLights[ActiveVifBuf][view];
+        entries = FlareLights[ActiveVifBuf][view];
         const tDisplayMode* mode = &DisplayModes[CurrentDisplayMode];
         for (int i = 0; i < count; i++) {
             gFinishGifPacket[0] = 0x1000000000008001UL;
@@ -3301,10 +3300,7 @@ void cPS2GraphicsMan::ReadFlareDepth()
             gFinishGifPacket[1] = 0xE;
             gFinishGifPacket[5] = 0xE;
             gFinishGifPacket[2] = 0;
-            gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage << 5))
-                            | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 24)
-                            | (static_cast<long>(mode->FrameWidth >> 6) << 16)
-                            | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 56);
+gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage << 5)) | (static_cast<long>(mode->FrameWidth >> 6) << 16) | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 24) | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 56);
             gFinishGifPacket[7] = 0x50; // BITBLTBUF
             gFinishGifPacket[8] = (&entries[i])->BlockX | (static_cast<long>((&entries[i])->BlockY) << 16);
             gFinishGifPacket[9] = 0x51;               // TRXPOS
