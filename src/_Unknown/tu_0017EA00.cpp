@@ -53,11 +53,11 @@ extern char D_002C4CE8[];
 int ASYNCFILE_load(const char* name, int flags);
 int ASYNCFILE_release(int handle, void** out, int* size);
 int ASYNCFILE_getstatus(int handle);
-bool func_00165A30(float x, float length, float rate);
-void func_00165A98(float* value, float* period);
-void func_00165AB0(float value, float period);
-void func_00165AC0(float delta, float period);
-float func_00165B08(float from, float to);
+bool isInTweenWindow(float x, float length, float rate);
+void getTweenTime(float* value, float* period);
+void restoreTweenTime(float value, float period);
+void shiftTweenTime(float delta, float period);
+float tweenFloat(float from, float to);
 float fSin(float angle);
 float fCos(float angle);
 unsigned short* func_0019A998(int id);
@@ -120,7 +120,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__15cFE3DLoadScreen);
 int cFE3DLoadScreen::func_0016DC60()
 {
     if (gpBXAudio->isNarratorDone()) {
-        UnknownB3C->func_00168290();
+        UnknownB3C->requestExit();
     }
     return 0;
 }
@@ -609,19 +609,19 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__23cFE3DCharFlipbookScreen);
 // they have been read; then the input.
 int cFE3DCharFlipbookScreen::func_0016DC60()
 {
-    func_00165A10(D_002852F8.Unknown6DC / 60.0f);
-    if (func_00165A30(0.0f, 5.0f, 0.0f)) {
+    setTweenClock(D_002852F8.Unknown6DC / 60.0f);
+    if (isInTweenWindow(0.0f, 5.0f, 0.0f)) {
         float value;
         float period;
-        func_00165A98(&value, &period);
-        func_00165AC0(0.0f, 5.0f);
-        float wave = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+        getTweenTime(&value, &period);
+        shiftTweenTime(0.0f, 5.0f);
+        float wave = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         float pulse = (wave + 1.0f) / 11.0f + 1.01f;
         resetObjectMatrix(D_00284DC8[UnknownBA4 - UnknownBAC]);
         scaleObject(-1, pulse);
         resetObjectMatrix(D_00284DF0[UnknownBA4 - UnknownBAC]);
         scaleObject(-1, pulse);
-        func_00165AB0(value, period);
+        restoreTweenTime(value, period);
     }
     if (--UnknownC88 == 1) {
         showObject(0x31E);

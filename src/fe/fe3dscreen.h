@@ -118,26 +118,26 @@ struct tFE3DModule {
     /* 0x4F0 */ char Unknown4F0[0x4];
     /* 0x4F4 */ int Unknown4F4;
 
-    void func_00168600();
-    void func_00168038();
-    void func_00168070(int event);
-    void func_00168348(int* a, int* b);
-    int func_00168268(int player);
-    void func_00168290();
-    void func_00168320();
-    void func_00168430();
-    cFE3DScreen* func_00167648(int screen);
-    void func_00168470(int screen, int unknown494);
-    void func_001684A8();
+    void pushHistory();
+    void updateAudio();
+    void playEventSound(int event);
+    void getNextScreen(int* a, int* b);
+    int getRiderId(int player);
+    void requestExit();
+    void goForward();
+    void activateNextScreen();
+    cFE3DScreen* createScreen(int screen);
+    void setNextScreen(int screen, int unknown494);
+    void resetHistory();
     void func_00167B88();
     void func_00168028();
-    void func_00168598();
+    void popHistory();
     void func_00168128();
-    void func_001682A0();
-    void func_00167EF8();
-    void func_001684F8(int screen);
-    void func_001678E0();
-    void func_001681B0();
+    void goBack();
+    void unloadFrontEnd();
+    void returnToScreen(int screen);
+    void switchScreen();
+    void checkSecondPlayerJoin();
     void func_00167F88();
     void func_00167FD8();
     void func_001686C0(int arg);
@@ -544,7 +544,7 @@ public:
     void addScreenObjects(int a, int b);
     void navigate(int buttons, int player, int c);
     void checkIdleTimeout(int frames);
-    void func_00165A10(float now);
+    void setTweenClock(float now);
     int func_0016C598(int value);
     void openMessageBox(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
     void closeMessageBox();
@@ -640,29 +640,29 @@ public:
     cFE3DWidget(const char* label);
     cFE3DWidget(int id);
     virtual ~cFE3DWidget();
-    virtual void func_00173140(int buttons); // input
-    virtual void func_00173278(cFont* font, int x, int y, float scale); // draw
-    virtual void func_00177720();            // update
+    virtual void input(int buttons); // input
+    virtual void draw(cFont* font, int x, int y, float scale); // draw
+    virtual void restore();            // update
     virtual void func_00177718();
     virtual void func_00177710();
-    static void func_00173148(int x, int y, int width, int height); // no this: x is in a0
+    static void drawSelectionBar(int x, int y, int width, int height); // no this: x is in a0
     void func_00177698(int value);
     int func_001776A0();
     void func_001776A8(int value);
     int func_001776B0();
     void func_001776B8(int value);
-    int func_001776C0();
-    int func_001776C8();
-    void func_001776D0();
-    void func_001776E0();
-    void func_001776E8(int value);
-    void func_001776F8(const char* value);
+    int isSelected();
+    int isSelectable();
+    void enableSelect();
+    void disableSelect();
+    void setLabelId(int value);
+    void setLabel(const char* value);
     void func_00177708(int value);
-    void func_001730E0(int index);
-    void func_00172DD0(cFont* font, int x, int y, const char* text, int align, float scale);
-    void func_00172E10(cFont* font, int x, int y, const tARGB& colour, const char* text, int align, float scale);
-    void func_00172EF0(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
-    void func_00172F30(cFont* font, int x, int y, const tARGB& colour, const unsigned short* text, int align,
+    void selectItem(int index);
+    void drawText(cFont* font, int x, int y, const char* text, int align, float scale);
+    void drawText(cFont* font, int x, int y, const tARGB& colour, const char* text, int align, float scale);
+    void drawWideText(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+    void drawWideText(cFont* font, int x, int y, const tARGB& colour, const unsigned short* text, int align,
                        float scale);
 //@methods cFE3DWidget
 };
@@ -679,10 +679,10 @@ public:
     /* 0x40 */ float Unknown40;
     cFE3DListWidget() {}
     cFE3DListWidget(const char* label, const char* text, float a, float b);
-    void func_001743E0();
+    void countLines();
     virtual ~cFE3DListWidget();
-    virtual void func_00173140(int buttons);
-    virtual void func_00173278(cFont* font, int x, int y, float scale);
+    virtual void input(int buttons);
+    virtual void draw(cFont* font, int x, int y, float scale);
 //@methods cFE3DListWidget
 };
 class cFE3DNumberWidget : public cFE3DWidget {
@@ -691,13 +691,13 @@ public:
     /* 0x2C */ int* Unknown2C;
     /* 0x30 */ int Unknown30;
     /* 0x34 */ int Unknown34;
-    virtual void func_00177720();
-    virtual void func_00173140(int buttons);
-    virtual void func_00173278(cFont* font, int x, int y, float scale);
+    virtual void restore();
+    virtual void input(int buttons);
+    virtual void draw(cFont* font, int x, int y, float scale);
     cFE3DNumberWidget(const char* label, int* value, int min, int* table);
     void func_00177280(int value);
-    int func_00177288();
-    void func_00177298(int value);
+    int getValue();
+    void setValue(int value);
 //@methods cFE3DNumberWidget
 };
 class cFE3DSliderWidget : public cFE3DWidget {
@@ -715,13 +715,13 @@ public:
     cFE3DSliderWidget(const char* label, float* value, int a, int b, int c);
 
     virtual ~cFE3DSliderWidget();
-    virtual void func_00173140(int buttons);
-    virtual void func_00173278(cFont* font, int x, int y, float scale);
-    virtual void func_00177720();
-    void func_00173B30(const tFE3DColour* a, const tFE3DColour* b, const tFE3DColour* c, const tFE3DColour* d);
+    virtual void input(int buttons);
+    virtual void draw(cFont* font, int x, int y, float scale);
+    virtual void restore();
+    void setColours(const tFE3DColour* a, const tFE3DColour* b, const tFE3DColour* c, const tFE3DColour* d);
     virtual void func_00177718();
     virtual void func_00177710();
-    float func_00177390();
+    float getValue();
     void func_001773A0(float value);
     void func_001773A8(int value);
     void func_001773B0(float value);
@@ -740,7 +740,7 @@ public:
     void func_00177470(int value);
     cFE3DTextWidget() {}
     cFE3DTextWidget(const char* label, int unknown34);
-    virtual void func_00173278(cFont* font, int x, int y, float scale);
+    virtual void draw(cFont* font, int x, int y, float scale);
     cFE3DTextWidget(const char* label, const unsigned short* unknown30);
     cFE3DTextWidget(const char* label, const unsigned short* text, int* value);
 //@methods cFE3DTextWidget
@@ -751,12 +751,12 @@ public:
     /* 0x2C */ int* Unknown2C;
     /* 0x30 */ int Unknown30;
     /* 0x34 */ int Unknown34;
-    virtual void func_00173140(int buttons);
-    virtual void func_00173278(cFont* font, int x, int y, float scale);
-    virtual void func_00177720();
+    virtual void input(int buttons);
+    virtual void draw(cFont* font, int x, int y, float scale);
+    virtual void restore();
     cFE3DToggleWidget(const char* label, int* value, int min, int max);
-    int func_00177590();
-    void func_001775A0(int value);
+    int getValue();
+    void setValue(int value);
 //@methods cFE3DToggleWidget
 };
 
@@ -814,12 +814,12 @@ public:
     virtual int func_00170AC8();
     virtual int func_0016DC60();
     virtual int func_00170AB8();
-    int func_00172D48();
+    int getPopupChoice();
     virtual void func_0016CF38();
     virtual void func_0016CF98(int arg);
     virtual void func_00170A90();
-    void func_00172550();
-    void func_00172810();
+    void openOptionPopup();
+    void showMenuCursor();
     /* 0xB50 */ struct tFE3DModule* UnknownB50;
     /* 0xB54 */ int UnknownB54;
     /* 0xB58 */ int UnknownB58;
@@ -1010,11 +1010,11 @@ public:
     cFE3DPopup() {}
     cFE3DPopup(class cFE3DScreen* screen, int unknown18);
     virtual ~cFE3DPopup();
-    virtual int func_001746E0(int buttons); // input
-    virtual void func_001748C0();            // update
-    virtual void func_001748C8(int arg);     // draw
+    virtual int input(int buttons); // input
+    virtual void update();            // update
+    virtual void draw(int arg);     // draw
     virtual void func_001770A0();
-    virtual int func_001746B0();             // the selected item's number
+    virtual int getSelectedItem();             // the selected item's number
     void func_00177098(int value);
     void func_00177090(int value);
     void func_00177088(int value);
@@ -1023,8 +1023,8 @@ public:
     void func_00177050();
     void func_00177058();
     void func_00177048();
-    void func_00174C68(cFE3DWidget* item);
-    void func_001743E0();
+    void addItem(cFE3DWidget* item);
+    void countLines();
 //@methods cFE3DPopup
 };
 
@@ -1039,10 +1039,10 @@ public:
     /* 0x2AC */ cFE3DNumberWidget Unknown2AC;
     cFE3DAudioPopup(class cFE3DScreen* screen, const char* title);
     virtual ~cFE3DAudioPopup();
-    virtual void func_001748C0();
-    virtual void func_001748C8(int arg);
+    virtual void update();
+    virtual void draw(int arg);
 //@methods cFE3DAudioPopup
-    virtual int func_001746E0(int buttons);
+    virtual int input(int buttons);
 };
 class cFE3DControllerPopup : public cFE3DPopup {
 public:
@@ -1051,9 +1051,9 @@ public:
     /* 0x0B4 */ cFE3DNumberWidget UnknownB4;
     /* 0x0EC */ cFE3DNumberWidget UnknownEC;
     cFE3DControllerPopup(class cFE3DScreen* screen, const unsigned short* title);
-    virtual void func_001748C0();
-    virtual int func_001746E0(int buttons);
-    virtual void func_001748C8(int arg);
+    virtual void update();
+    virtual int input(int buttons);
+    virtual void draw(int arg);
 //@methods cFE3DControllerPopup
     virtual ~cFE3DControllerPopup();
 };
@@ -1068,18 +1068,18 @@ public:
     /* 0x194 */ cFE3DSliderWidget Unknown194;
     cFE3DGamePopup(class cFE3DScreen* screen, const unsigned short* title);
     virtual ~cFE3DGamePopup();
-    virtual void func_001748C0();
-    virtual void func_001748C8(int arg);
-    virtual int func_001746E0(int buttons);
+    virtual void update();
+    virtual void draw(int arg);
+    virtual int input(int buttons);
 //@methods cFE3DGamePopup
 };
 class cFE3DCreditsPopup : public cFE3DPopup {
 public:
     /* 0x044 */ cFE3DListWidget Unknown44;
     cFE3DCreditsPopup(class cFE3DScreen* screen, const unsigned short* title, float a, float b);
-    virtual int func_001746E0(int buttons);
-    virtual void func_001748C0();
-    virtual void func_001748C8(int arg);
+    virtual int input(int buttons);
+    virtual void update();
+    virtual void draw(int arg);
 //@methods cFE3DCreditsPopup
     virtual ~cFE3DCreditsPopup();
 };
@@ -1097,7 +1097,7 @@ public:
     /* 0x84 */ int Unknown84; // where the slider is drawn
     /* 0x88 */ int Unknown88;
     virtual ~cFE3DPopup17A710();
-    virtual void func_001748C8(int arg);
+    virtual void draw(int arg);
     void func_0017A9D0();
 //@methods cFE3DPopup17A710
 };
@@ -1148,10 +1148,10 @@ public:
     /* 0xF4 */ class cFE3DMCOverlay* UnknownF4; // the memory card screen while one is open
 
     cFE3DSavePopup(struct tFE3DModule* module, class cFE3DScreen* screen, const unsigned short* title, int* loaded);
-    virtual int func_001746E0(int buttons);
-    virtual void func_001748C0();
-    virtual void func_001748C8(int arg);
-    virtual int func_001746B0();
+    virtual int input(int buttons);
+    virtual void update();
+    virtual void draw(int arg);
+    virtual int getSelectedItem();
     virtual ~cFE3DSavePopup();
 //@methods cFE3DSavePopup
 };

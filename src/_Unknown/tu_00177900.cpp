@@ -54,12 +54,12 @@ struct tFE3DCourse { // descriptive name
     int Id;
 };
 extern tFE3DCourse kTrackSelectCourses[8];
-float func_00165B00();
-bool func_00165A30(float x, float length, float rate);
-void func_00165A98(float* value, float* period);
-void func_00165AB0(float value, float period);
-void func_00165AC0(float delta, float period);
-float func_00165B08(float a, float b);
+float getTweenValue();
+bool isInTweenWindow(float x, float length, float rate);
+void getTweenTime(float* value, float* period);
+void restoreTweenTime(float value, float period);
+void shiftTweenTime(float delta, float period);
+float tweenFloat(float a, float b);
 float fSin(float angle);
 float fCos(float angle);
 extern "C" float fabsf(float value);
@@ -254,40 +254,40 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0016F8F8__16cFE3DStartScreen);
 void cFE3DStartScreen::func_0016F8F8()
 {
     cFE3DScreen::func_0016F8F8();
-    if (func_00165A30(0.0f, 1.0f, 1.0f)) {
+    if (isInTweenWindow(0.0f, 1.0f, 1.0f)) {
         float value;
         float period;
-        func_00165A98(&value, &period);
-        func_00165AC0(0.0f, 1.0f);
-        moveObject(0x103, t4Vector(func_00165B08(800.0f, 0.0f), 0.0f, 0.0f, 0.0f));
-        moveObject(0x102, t4Vector(func_00165B08(800.0f, 0.0f), 0.0f, 0.0f, 0.0f));
-        func_00165AB0(value, period);
+        getTweenTime(&value, &period);
+        shiftTweenTime(0.0f, 1.0f);
+        moveObject(0x103, t4Vector(tweenFloat(800.0f, 0.0f), 0.0f, 0.0f, 0.0f));
+        moveObject(0x102, t4Vector(tweenFloat(800.0f, 0.0f), 0.0f, 0.0f, 0.0f));
+        restoreTweenTime(value, period);
     } else {
         moveObject(0x103, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
         moveObject(0x102, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
     }
-    if (func_00165A30(1.0f, 6.0f, 0.0f)) {
+    if (isInTweenWindow(1.0f, 6.0f, 0.0f)) {
         float value;
         float period;
-        func_00165A98(&value, &period);
-        func_00165AC0(1.0f, 6.0f);
-        if (func_00165A30(0.0f, 3.0f, 1.0f)) {
+        getTweenTime(&value, &period);
+        shiftTweenTime(1.0f, 6.0f);
+        if (isInTweenWindow(0.0f, 3.0f, 1.0f)) {
             float value;
             float period;
-            func_00165A98(&value, &period);
-            func_00165AC0(0.0f, 3.0f);
-            fSin(func_00165B08(0.0f, 6.2831855f) * 0.25f);
-            func_00165AB0(value, period);
+            getTweenTime(&value, &period);
+            shiftTweenTime(0.0f, 3.0f);
+            fSin(tweenFloat(0.0f, 6.2831855f) * 0.25f);
+            restoreTweenTime(value, period);
         }
-        if (func_00165A30(3.0f, 3.0f, 1.0f)) {
+        if (isInTweenWindow(3.0f, 3.0f, 1.0f)) {
             float value;
             float period;
-            func_00165A98(&value, &period);
-            func_00165AC0(3.0f, 3.0f);
-            fSin(func_00165B08(0.0f, 6.2831855f) * 0.25f);
-            func_00165AB0(value, period);
+            getTweenTime(&value, &period);
+            shiftTweenTime(3.0f, 3.0f);
+            fSin(tweenFloat(0.0f, 6.2831855f) * 0.25f);
+            restoreTweenTime(value, period);
         }
-        func_00165AB0(value, period);
+        restoreTweenTime(value, period);
     }
 }
 #endif
@@ -303,7 +303,7 @@ int cFE3DStartScreen::func_0016DC60()
             UnknownB50->cleanUp();
             delete UnknownB50;
             UnknownB50 = 0;
-            UnknownB3C->func_00168290();
+            UnknownB3C->requestExit();
             changeScreen(0, -1);
             return 4;
         }
@@ -555,16 +555,16 @@ void cFE3DTrackSelectScreen::func_001786E8()
         switch (D_002C4A00) {
         case 0:
             if (i < UnknownB6C && UnknownB70[i] == D_0027B810.Mode) {
-                UnknownB78[i]->func_001730E0(0);
+                UnknownB78[i]->selectItem(0);
             } else {
-                UnknownB78[i]->func_001730E0(1);
+                UnknownB78[i]->selectItem(1);
             }
             break;
         case 1:
             if (i < 3 && i == D_0027B810.Unknown28C) {
-                UnknownB78[i]->func_001730E0(0);
+                UnknownB78[i]->selectItem(0);
             } else {
-                UnknownB78[i]->func_001730E0(1);
+                UnknownB78[i]->selectItem(1);
             }
             break;
         }
@@ -778,7 +778,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
             }
             cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             UnknownB50->Unknown4EC = 3;
-            screen->UnknownB48 = func_00165B00();
+            screen->UnknownB48 = getTweenValue();
             func_00178458();
             UnknownB28 = reinterpret_cast<int>(D_002838A0);
             UnknownB2C = reinterpret_cast<int>(D_00283AB8);
@@ -809,7 +809,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
             highlightEntry(getCursorId(0), 0);
             cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             UnknownB50->Unknown4EC = 3;
-            screen->UnknownB48 = func_00165B00();
+            screen->UnknownB48 = getTweenValue();
             hideObject(D_002837B0[roster->Mode]);
             func_00178458();
             UnknownB28 = reinterpret_cast<int>(D_002838A0);
@@ -911,7 +911,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         }
         cFE3DScreen* screen = UnknownB50->UnknownScreen488;
         UnknownB50->Unknown4EC = 3;
-        screen->UnknownB48 = func_00165B00();
+        screen->UnknownB48 = getTweenValue();
         unhighlightEntry(getCursorId(0), 0);
         UnknownB34 = 0;
         UnknownB30 = 1;
@@ -952,14 +952,14 @@ void cFE3DTrackSelectScreen::func_0016CF98(int arg)
     if (D_002C4A00 != 2) {
         if (D_002C4A00 == 0 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 0)) {
             for (int i = 0; i < UnknownB6C; i++) {
-                UnknownB78[i]->func_00173278(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
+                UnknownB78[i]->draw(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
                                              -0x2F, UnknownB74 + i * 0x12, 1.0f);
             }
             return;
         }
         if (D_002C4A00 == 1 && (UnknownB50->Unknown4EC != 1 || UnknownB58 == 1)) {
             for (int i = 0; i < 3; i++) {
-                UnknownB78[i]->func_00173278(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
+                UnknownB78[i]->draw(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400),
                                              -0x2F, UnknownB74 + i * 0x12, 1.0f);
             }
             return;
@@ -1050,10 +1050,10 @@ cFE3DPopup1799E0::cFE3DPopup1799E0(tFE3DModule* module, cFE3DScreen* screen)
     func_00179C30();
     cFE3DTextWidget* ranking = &Unknown80;
     ranking->Unknown2C = reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown44) + 0x400);
-    func_00174C68(&Unknown48);
-    func_00174C68(ranking);
-    func_00174C68(&UnknownB8);
-    func_00174C68(&UnknownF0);
+    addItem(&Unknown48);
+    addItem(ranking);
+    addItem(&UnknownB8);
+    addItem(&UnknownF0);
 }
 #endif
 
@@ -1085,11 +1085,11 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
     func_0017A0A0();
     cFE3DTextWidget* ranking = &Unknown80;
     ranking->Unknown2C = reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown44) + 0x400);
-    func_00174C68(&Unknown48);
-    func_00174C68(ranking);
-    func_00174C68(&UnknownB8);
-    func_00174C68(&UnknownF0);
-    func_00174C68(&Unknown128);
+    addItem(&Unknown48);
+    addItem(ranking);
+    addItem(&UnknownB8);
+    addItem(&UnknownF0);
+    addItem(&Unknown128);
     tFE3DTrickBits* bits = reinterpret_cast<tFE3DTrickBits*>(
         gGameData.getTrickBook(reinterpret_cast<cFE3DCharCustScreen*>(screen)->UnknownBA0));
     int count = 0;
@@ -1144,7 +1144,7 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     Unknown68[0] = bar;
     bar->Unknown3C = 35.0f;
     tFE3DColour* last = a ? &orange : &yellow;
-    bar->func_00173B30(&back, &dark, &orange, last);
+    bar->setColours(&back, &dark, &orange, last);
     static_cast<cFE3DSliderWidget*>(Unknown68[0])->Unknown44 = 4.0f;
     Unknown44[1] = stats[1].Unknown04 + stats[1].Unknown08;
     Unknown54[1] = stats[1].Unknown0C;
@@ -1153,7 +1153,7 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     bar->Unknown40 = stats[1].Unknown10;
     Unknown68[1] = bar;
     bar->Unknown3C = 35.0f;
-    bar->func_00173B30(&back, &dark, &orange, last);
+    bar->setColours(&back, &dark, &orange, last);
     static_cast<cFE3DSliderWidget*>(Unknown68[1])->Unknown44 = 4.0f;
     Unknown44[2] = stats[2].Unknown04 + stats[2].Unknown08;
     Unknown54[2] = stats[2].Unknown0C;
@@ -1162,7 +1162,7 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     bar->Unknown40 = stats[2].Unknown10;
     Unknown68[2] = bar;
     bar->Unknown3C = 35.0f;
-    bar->func_00173B30(&back, &dark, &orange, last);
+    bar->setColours(&back, &dark, &orange, last);
     static_cast<cFE3DSliderWidget*>(Unknown68[2])->Unknown44 = 4.0f;
     Unknown44[3] = stats[3].Unknown04 + stats[3].Unknown08;
     Unknown54[3] = stats[3].Unknown0C;
@@ -1171,7 +1171,7 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     bar->Unknown40 = stats[3].Unknown10;
     Unknown68[3] = bar;
     bar->Unknown3C = 35.0f;
-    bar->func_00173B30(&back, &dark, &orange, last);
+    bar->setColours(&back, &dark, &orange, last);
     static_cast<cFE3DSliderWidget*>(Unknown68[3])->Unknown44 = 4.0f;
     Unknown78 = new ("PointsBar", 0) cFE3DSliderWidget("POINTS", &Unknown64, 0, 0, 0);
     Unknown64 = gGameData.getPoints(Unknown7C->Unknown46C);
@@ -1186,7 +1186,7 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     Unknown28 = d + e;
     Unknown2C = e;
     for (int i = 0; i < 4; i++) {
-        func_00174C68(Unknown68[i]);
+        addItem(Unknown68[i]);
     }
 }
 #endif
@@ -1208,11 +1208,11 @@ cFE3DPopup17A710::~cFE3DPopup17A710()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001748C8__16cFE3DPopup17A710i);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DPopup17A710i);
 #ifdef SKIP_ASM
 // 74.8%: checked against the assembly; where the bar is loaded and the order of its stores
 // Draws the popup: its four stat bars are refreshed for the player, then the points slider.
-void cFE3DPopup17A710::func_001748C8(int arg)
+void cFE3DPopup17A710::draw(int arg)
 {
     int player = Unknown7C->Unknown46C;
     tAIUnknownStat stats[4];
@@ -1242,10 +1242,10 @@ void cFE3DPopup17A710::func_001748C8(int arg)
     bar->Unknown30 = reinterpret_cast<int>(&Unknown44[3]);
     bar->Unknown40 = stats[3].Unknown10;
     bar->func_00177718();
-    cFE3DPopup::func_001748C8(arg);
+    cFE3DPopup::draw(arg);
     if (!Unknown80) {
         Unknown64 = gGameData.getPoints(player);
-        Unknown78->func_00173278(reinterpret_cast<cFont*>(arg), Unknown84, Unknown88, 0.8f);
+        Unknown78->draw(reinterpret_cast<cFont*>(arg), Unknown84, Unknown88, 0.8f);
     }
 }
 #endif
@@ -1331,7 +1331,7 @@ void cFE3DBoardObject::func_0017ABC8()
     }
     int state = Unknown290;
     int clip;
-    switch (Unknown334->UnknownB3C->func_00168268(Unknown298)) {
+    switch (Unknown334->UnknownB3C->getRiderId(Unknown298)) {
     case 6:
         switch (state) {
         case 0:
@@ -1457,7 +1457,7 @@ void cFE3DBoardObject::func_0017ADA8()
     }
     Unknown290 = state;
     int clip;
-    switch (Unknown334->UnknownB3C->func_00168268(Unknown298)) {
+    switch (Unknown334->UnknownB3C->getRiderId(Unknown298)) {
     case 6:
         switch (state) {
         case 0:
@@ -1803,7 +1803,7 @@ void cFE3DRiderScreen::func_0017C140(int arg)
 {
     cFE3DScreen::func_0016CF98(arg);
     if (!UnknownB50) {
-        UnknownB54.func_00173278(reinterpret_cast<cFont*>(arg), 0x2D, -0x3A, 0.8f);
+        UnknownB54.draw(reinterpret_cast<cFont*>(arg), 0x2D, -0x3A, 0.8f);
         float x = UnknownB8C * 8.8f + -17.0f;
         D_00295E90.SetDrawLayer(0xC);
         D_00295E90.func_0011ED48(3);
@@ -2131,7 +2131,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
             UnknownB90->func_0017BE40();
             int screen;
             int value;
-            UnknownB3C->func_00168348(&screen, &value);
+            UnknownB3C->getNextScreen(&screen, &value);
             changeScreen(screen, value);
             if (screen == 3) {
                 gGameData.saveRecords();
@@ -2354,7 +2354,7 @@ int cFE3DCharCustScreen::func_0016DC60()
         }
         if (UnknownBC4) {
             int buttons = getInput(player);
-            UnknownBC8->func_001746E0(buttons);
+            UnknownBC8->input(buttons);
             if (buttons & 0x80004) {
                 if (gGameData.raiseStat(player, UnknownBAC)) {
                     gpBXAudio->func_001FAFE0();
@@ -2512,7 +2512,7 @@ void cFE3DCharCustScreen::func_0016CF38()
     case 1:
     case 4:
         if (UnknownBC8) {
-            UnknownBC8->func_001748C0();
+            UnknownBC8->update();
         }
         if (D_002795B8.updateStreaming()) {
             cFE3DBoardObject* board = UnknownB90;
@@ -2583,7 +2583,7 @@ void cFE3DCharCustScreen::func_0016CF98(int arg)
     case 4: {
         int player = UnknownB3C->Unknown46C;
         if (UnknownBC8) {
-            UnknownBC8->func_001748C8(arg);
+            UnknownBC8->draw(arg);
         }
         UnknownB3C->func_001686C0(arg);
         D_00295E90.SetDrawLayer(0xE);
@@ -2604,7 +2604,7 @@ void cFE3DCharCustScreen::func_0016CF98(int arg)
             break;
         }
         D_00295E90.SetDrawLayer(0xC);
-        UnknownBD4.func_00173278(reinterpret_cast<cFont*>(arg), -0x2D, 0x76, 0.8f);
+        UnknownBD4.draw(reinterpret_cast<cFont*>(arg), -0x2D, 0x76, 0.8f);
         if (UnknownBD0 == 2) {
             const unsigned short* a = func_0019A998(0x177);
             const unsigned short* b = func_0019A998(0x77);

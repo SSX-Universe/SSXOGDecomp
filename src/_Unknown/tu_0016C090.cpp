@@ -10,7 +10,7 @@
 #include "render/unknown337fe8.h"
 extern int D_00280EC8[];
 extern float D_00280F28[];
-float func_00165B00();
+float getTweenValue();
 #include "main/memcard.h"
 #include "bx/appman.h"
 #include "sound/bxaudio.h"
@@ -28,7 +28,7 @@ extern int D_002C5B94;
 int func_0016EF88(int id);
 void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale);
 void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
-float func_00165B08(float from, float to);
+float tweenFloat(float from, float to);
 int func_0016C390(int number, int bits);
 extern cApplication D_002852F8;
 class cUnknownTextTable;
@@ -57,10 +57,10 @@ void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* d
                    const t4Vector* colour2);
 void func_0019A7F8(unsigned short* to, const unsigned short* from);
 unsigned short* func_0019A998(int id);
-void func_00165A98(float* value, float* period);
-void func_00165AB0(float value, float period);
-void func_00165AC0(float delta, float period);
-bool func_00165A30(float x, float length, float rate);
+void getTweenTime(float* value, float* period);
+void restoreTweenTime(float value, float period);
+void shiftTweenTime(float delta, float period);
+bool isInTweenWindow(float x, float length, float rate);
 // In line, so that the constructor's call goes through the vtable.
 static inline void startScreen(cFE3DScreen* screen)
 {
@@ -777,7 +777,7 @@ void cFE3DScreen::func_0016DE18()
 {
     cFE3DScreen* screen = UnknownB3C->UnknownScreen488;
     UnknownB3C->Unknown4EC = 0;
-    screen->UnknownB48 = func_00165B00();
+    screen->UnknownB48 = getTweenValue();
     UnknownB3C->Unknown4C8.remAll();
     func_00170A90();
     navigate(0, 0, 1);
@@ -1414,7 +1414,7 @@ void cFE3DScreen::func_0016F448(int id, float from, float to)
         resetObjectMatrix(-1);
         tDrawMatrix& m = findObject(-1)->Unknown50;
         t4Vector v(m.M[3][0], m.M[3][1] - 400.0f, m.M[3][2] - 100.0f, m.M[3][3]);
-        rotatePoint(&v.Vector.Y, &v.Vector.Z, func_00165B08(from, to));
+        rotatePoint(&v.Vector.Y, &v.Vector.Z, tweenFloat(from, to));
         v.Vector.Z += 100.0f;
         v.Vector.Y += 400.0f;
         setObjectTranslation(-1, v);
@@ -1453,14 +1453,14 @@ void cFE3DScreen::slideObject(int id, const float* offset, int in)
 {
     if (findObject(id)) {
         if (in) {
-            float x = func_00165B08(offset[0], 0.0f);
-            float y = func_00165B08(offset[1], 0.0f);
-            float z = func_00165B08(offset[2], 0.0f);
+            float x = tweenFloat(offset[0], 0.0f);
+            float y = tweenFloat(offset[1], 0.0f);
+            float z = tweenFloat(offset[2], 0.0f);
             moveObject(-1, t4Vector(x, y, z, 0.0f));
         } else {
-            float x = func_00165B08(0.0f, offset[0]);
-            float y = func_00165B08(0.0f, offset[1]);
-            float z = func_00165B08(0.0f, offset[2]);
+            float x = tweenFloat(0.0f, offset[0]);
+            float y = tweenFloat(0.0f, offset[1]);
+            float z = tweenFloat(0.0f, offset[2]);
             moveObject(-1, t4Vector(x, y, z, 0.0f));
         }
     }
@@ -1524,19 +1524,19 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F8F8__11cFE3DScreen);
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
 void cFE3DScreen::func_0016F8F8()
 {
-    func_00165A10(D_002852F8.Unknown6DC / 60.0f);
+    setTweenClock(D_002852F8.Unknown6DC / 60.0f);
     for (int i = 0; i < 2; i++) {
-        if (func_00165A30(0.0f, 4.0f, 0.0f)) {
+        if (isInTweenWindow(0.0f, 4.0f, 0.0f)) {
             float value;
             float period;
-            func_00165A98(&value, &period);
-            func_00165AC0(0.0f, 4.0f);
-            float part = (1.0f - fSin(func_00165B08(0.0f, 6.2831855f))) * 0.5f;
+            getTweenTime(&value, &period);
+            shiftTweenTime(0.0f, 4.0f);
+            float part = (1.0f - fSin(tweenFloat(0.0f, 6.2831855f))) * 0.5f;
             ASSERT(part >= 0.0f && part <= 1.0f);
-            float offset = -func_00165B08(i * 0.5f * 100.0f, (i + 1) * 0.5f * 100.0f);
+            float offset = -tweenFloat(i * 0.5f * 100.0f, (i + 1) * 0.5f * 100.0f);
             float alpha;
             if (i == 1) {
-                alpha = func_00165B08(1.0f, 0.0f);
+                alpha = tweenFloat(1.0f, 0.0f);
             } else {
                 alpha = 1.0f;
             }
@@ -1548,15 +1548,15 @@ void cFE3DScreen::func_0016F8F8()
             setObjectAlpha(-1, alpha);
             moveObject((i << 24) | 0x365, t4Vector(offset, 0.0f, 16.0f, 0.0f));
             setObjectAlpha(-1, alpha);
-            func_00165AB0(value, period);
+            restoreTweenTime(value, period);
         }
     }
-    if (func_00165A30(Unknown8, 5.0f, 0.0f)) {
+    if (isInTweenWindow(Unknown8, 5.0f, 0.0f)) {
         float value;
         float period;
-        func_00165A98(&value, &period);
-        func_00165AC0(Unknown8, 5.0f);
-        float glow = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+        getTweenTime(&value, &period);
+        shiftTweenTime(Unknown8, 5.0f);
+        float glow = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         tFE3DColour from;
         from.set(1.0f, 1.0f, 0.8f, 0.0f);
         tFE3DColour to;
@@ -1573,7 +1573,7 @@ void cFE3DScreen::func_0016F8F8()
                 wave = -1.0f;
             }
         } else {
-            wave = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+            wave = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         }
         float pulse = (wave + 1.0f) / 11.0f + 1.01f;
         resetObjectMatrix(id);
@@ -1594,7 +1594,7 @@ void cFE3DScreen::func_0016F8F8()
             scaleObject(-1, pulse);
         }
         UnknownC = pulse;
-        func_00165AB0(value, period);
+        restoreTweenTime(value, period);
     }
 }
 #endif
@@ -1891,7 +1891,7 @@ void cFE3DScreen::changeScreen(int screen, int value)
     if (value < 0) {
         value = UnknownB3C->Unknown46C;
     }
-    UnknownB3C->func_00168470(screen, value);
+    UnknownB3C->setNextScreen(screen, value);
 }
 #endif
 
@@ -2030,7 +2030,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170990__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170990()
 {
-    UnknownB48 = func_00165B00();
+    UnknownB48 = getTweenValue();
 }
 #endif
 

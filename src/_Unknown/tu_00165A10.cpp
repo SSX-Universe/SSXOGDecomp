@@ -13,7 +13,7 @@
 #include "math/eamath.h"
 #include "render/unknown337fe8.h"
 extern cGameData gGameData;
-void func_00165A20(float value, float period);
+void setTweenTime(float value, float period);
 extern float D_002C5B80;
 extern float D_002C5B84;
 extern int D_002C48AC;
@@ -32,10 +32,10 @@ extern cCourseData gCourseData;
 extern cUnknown295E90 D_00295E90;
 extern "C" void freeCourse(cCourseData* table);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
-t3Vector func_00166448(const tDrawMatrix* matrix);
-float func_00166208(float y, float x);
-void func_001662B8(float* angle);
-t3Vector func_00166368(float* angles);
+t3Vector matrixToAngles(const tDrawMatrix* matrix);
+float arcTangent2(float y, float x);
+void wrapAngle(float* angle);
+t3Vector wrapEulerAngles(float* angles);
 float fCos(float angle);
 extern "C" int SNDover(int handle);
 extern "C" int SNDautovol(int handle, int volume, int flags);
@@ -73,8 +73,8 @@ public:
 };
 void func_001E9510(tUnknown1E8970* loader, int flags);
 extern "C" {
-void func_00167BE0(tFE3DModule* module);
-void func_001665D0(tFE3DModule* module);
+void loadFrontEnd(tFE3DModule* module);
+void renderFrontEnd(tFE3DModule* module);
 void func_001689B8(void* loader, int flags);
 int SYNCTASK_run(int mode);
 int MEM_totalunused(void);
@@ -156,30 +156,30 @@ public:
     char& byte(int offset) { return reinterpret_cast<char*>(this)[offset]; }
     cUnknown165B58();
     ~cUnknown165B58();
-    int func_00165F18();
+    int run();
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165A10__11cFE3DScreenf);
+INCLUDE_ASM("_Unknown/tu_00165A10", setTweenClock__11cFE3DScreenf);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_00165A10(float now)
+void cFE3DScreen::setTweenClock(float now)
 {
-    func_00165A20(now - Unknown0, 1209600.0f);
+    setTweenTime(now - Unknown0, 1209600.0f);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165A20__Fff);
+INCLUDE_ASM("_Unknown/tu_00165A10", setTweenTime__Fff);
 #ifdef SKIP_ASM
-void func_00165A20(float value, float period)
+void setTweenTime(float value, float period)
 {
     D_002C5B80 = value;
     D_002C5B84 = period;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165A30__Ffff);
+INCLUDE_ASM("_Unknown/tu_00165A10", isInTweenWindow__Ffff);
 #ifdef SKIP_ASM
-bool func_00165A30(float x, float length, float rate)
+bool isInTweenWindow(float x, float length, float rate)
 {
     if (rate == 0.0f) {
         if (x <= D_002C5B80) {
@@ -192,27 +192,27 @@ bool func_00165A30(float x, float length, float rate)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165A98__FPfT0);
+INCLUDE_ASM("_Unknown/tu_00165A10", getTweenTime__FPfT0);
 #ifdef SKIP_ASM
-void func_00165A98(float* value, float* period)
+void getTweenTime(float* value, float* period)
 {
     *value = D_002C5B80;
     *period = D_002C5B84;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165AB0__Fff);
+INCLUDE_ASM("_Unknown/tu_00165A10", restoreTweenTime__Fff);
 #ifdef SKIP_ASM
-void func_00165AB0(float value, float period)
+void restoreTweenTime(float value, float period)
 {
     D_002C5B80 = value;
     D_002C5B84 = period;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165AC0__Fff);
+INCLUDE_ASM("_Unknown/tu_00165A10", shiftTweenTime__Fff);
 #ifdef SKIP_ASM
-void func_00165AC0(float delta, float period)
+void shiftTweenTime(float delta, float period)
 {
     D_002C5B80 -= delta;
     float value = fmodf(D_002C5B80, period);
@@ -221,26 +221,26 @@ void func_00165AC0(float delta, float period)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165B00__Fv);
+INCLUDE_ASM("_Unknown/tu_00165A10", getTweenValue__Fv);
 #ifdef SKIP_ASM
-float func_00165B00()
+float getTweenValue()
 {
     return D_002C5B80;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165B08__Fff);
+INCLUDE_ASM("_Unknown/tu_00165A10", tweenFloat__Fff);
 #ifdef SKIP_ASM
-float func_00165B08(float from, float to)
+float tweenFloat(float from, float to)
 {
     return (to - from) * D_002C5B80 / D_002C5B84 + from;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165B28__Fii);
+INCLUDE_ASM("_Unknown/tu_00165A10", tweenInt__Fii);
 #ifdef SKIP_ASM
 
-int func_00165B28(int from, int to)
+int tweenInt(int from, int to)
 {
     return static_cast<int>((to - from) * D_002C5B80 / D_002C5B84) + from;
 }
@@ -308,7 +308,7 @@ cUnknown165B58::~cUnknown165B58()
         delete Unknown48C;
         Unknown48C = 0;
     }
-    reinterpret_cast<tFE3DModule*>(this)->func_00167EF8();
+    reinterpret_cast<tFE3DModule*>(this)->unloadFrontEnd();
     gpBXAudio->FrontEndPurge();
     for (int i = 0; i < 2; i++) {
         delete Unknown364[i];
@@ -318,18 +318,18 @@ cUnknown165B58::~cUnknown165B58()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
+INCLUDE_ASM("_Unknown/tu_00165A10", run__14cUnknown165B58);
 #ifdef SKIP_ASM
 // 67.0%: checked against the assembly; registers and the layout of the main loop; agrees with retail when run (100 trials, 84% covered)
 // Runs the front end until it is left; returns what it was left with.
-int cUnknown165B58::func_00165F18()
+int cUnknown165B58::run()
 {
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670) & 1) {
         D_002852F8.func_001839D0(1);
         D_002852F8.func_001839D0(0);
     }
     tFE3DModule* module = reinterpret_cast<tFE3DModule*>(this);
-    func_00167BE0(module);
+    loadFrontEnd(module);
     Unknown0 = 0;
     Unknown4 = 0;
     if (!D_002C48B0) {
@@ -345,13 +345,13 @@ int cUnknown165B58::func_00165F18()
     gpBXAudio->FrontEndLoad();
     int flags = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670);
     if (flags & 8) {
-        module->func_001684F8(5);
+        module->returnToScreen(5);
     } else if (flags & 0x10) {
         *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14F0) = 4;
-        module->func_001684F8(3);
+        module->returnToScreen(3);
     } else {
-        module->func_001684A8();
-        cFE3DScreen* screen = module->func_00167648(0);
+        module->resetHistory();
+        cFE3DScreen* screen = module->createScreen(0);
         Unknown488 = screen;
         screen->func_0016DE18();
     }
@@ -372,14 +372,14 @@ int cUnknown165B58::func_00165F18()
                     Unknown488->readInput(1);
                     int result = Unknown488->func_0016DC60();
                     if (result == 4) {
-                        module->func_00168320();
+                        module->goForward();
                         Unknown4EC = 1;
-                        float time = func_00165B00();
+                        float time = getTweenValue();
                         Unknown488->UnknownB48 = time;
                     } else if (result == 3) {
-                        module->func_001682A0();
+                        module->goBack();
                         Unknown4EC = 1;
-                        float time = func_00165B00();
+                        float time = getTweenValue();
                         Unknown488->UnknownB48 = time;
                     }
                 }
@@ -396,21 +396,21 @@ int cUnknown165B58::func_00165F18()
         if (Unknown0) {
             break;
         }
-        module->func_00168038();
+        module->updateAudio();
         SYNCTASK_run(0);
-        func_001665D0(module);
+        renderFrontEnd(module);
     }
     D_002852F8.func_001839D0(0);
     return Unknown4;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166208__Fff);
+INCLUDE_ASM("_Unknown/tu_00165A10", arcTangent2__Fff);
 #ifdef SKIP_ASM
 // 96.0%: checked against the assembly; retail keeps y and the zero in each other's saved registers and divides the
 // saved copy of y
 // The angle of (x, y): an arc tangent over all four quarters.
-float func_00166208(float y, float x)
+float arcTangent2(float y, float x)
 {
     float from = y;
     if (x == 0.0f) {
@@ -434,10 +434,10 @@ float func_00166208(float y, float x)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001662B8__FPf);
+INCLUDE_ASM("_Unknown/tu_00165A10", wrapAngle__FPf);
 #ifdef SKIP_ASM
 // Wraps the angle into -pi..pi, in place.
-void func_001662B8(float* angle)
+void wrapAngle(float* angle)
 {
     float a = *angle;
     if (3.1415927f <= a) {
@@ -450,13 +450,13 @@ void func_001662B8(float* angle)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166368__FPf);
+INCLUDE_ASM("_Unknown/tu_00165A10", wrapEulerAngles__FPf);
 #ifdef SKIP_ASM
 // 93.9%: checked against the assembly; the order of the loads and stores in the second arm
 // The same rotation with its second angle brought within a quarter turn.
-t3Vector func_00166368(float* angles)
+t3Vector wrapEulerAngles(float* angles)
 {
-    func_001662B8(&angles[1]);
+    wrapAngle(&angles[1]);
     float y = angles[1];
     if (1.5707964f <= y) {
         angles[1] = 3.1415927f - y;
@@ -467,34 +467,34 @@ t3Vector func_00166368(float* angles)
         angles[0] += 3.1415927f;
         angles[2] += 3.1415927f;
     }
-    func_001662B8(&angles[0]);
-    func_001662B8(&angles[2]);
+    wrapAngle(&angles[0]);
+    wrapAngle(&angles[2]);
     return *reinterpret_cast<t3Vector*>(angles);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00166448__FPC11tDrawMatrix);
+INCLUDE_ASM("_Unknown/tu_00165A10", matrixToAngles__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
 // 90.0%: checked against the assembly; the order of two loads and where the middle angle is stored
 // The matrix's rotation as three angles.
-t3Vector func_00166448(const tDrawMatrix* matrix)
+t3Vector matrixToAngles(const tDrawMatrix* matrix)
 {
     const float* m = reinterpret_cast<const float*>(matrix);
     t3Vector v;
-    v.Vector.Z = func_00166208(m[1], -m[0]);
+    v.Vector.Z = arcTangent2(m[1], -m[0]);
     float c = fCos(v.Vector.Z);
-    float y = func_00166208(c * m[2], m[0]);
+    float y = arcTangent2(c * m[2], m[0]);
     if (c < 0.0f) {
         v.Vector.Y = y + 3.1415927f;
     } else {
         v.Vector.Y = y + 0.0f;
     }
-    v.Vector.X = func_00166208(m[6], -m[10]);
+    v.Vector.X = arcTangent2(m[6], -m[10]);
     float angles[3];
     angles[0] = v.Vector.X;
     angles[1] = v.Vector.Y;
     angles[2] = v.Vector.Z;
-    return func_00166368(angles);
+    return wrapEulerAngles(angles);
 }
 #endif
 
@@ -506,31 +506,31 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 {
     const float* m = reinterpret_cast<const float*>(matrix);
     t3Vector v;
-    v.Vector.Z = func_00166208(m[4], m[0]);
+    v.Vector.Z = arcTangent2(m[4], m[0]);
     float c = fCos(v.Vector.Z);
-    float y = func_00166208(-c * m[8], m[0]);
+    float y = arcTangent2(-c * m[8], m[0]);
     if (c < 0.0f) {
         v.Vector.Y = y + 3.1415927f;
     } else {
         v.Vector.Y = y + 0.0f;
     }
-    v.Vector.X = func_00166208(m[9], m[10]);
+    v.Vector.X = arcTangent2(m[9], m[10]);
     float angles[3];
     angles[0] = v.Vector.X;
     angles[1] = v.Vector.Y;
     angles[2] = v.Vector.Z;
-    return func_00166368(angles);
+    return wrapEulerAngles(angles);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001665D0);
+INCLUDE_ASM("_Unknown/tu_00165A10", renderFrontEnd);
 #ifdef SKIP_ASM
 // 51.5%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
 // and the shared inlines, the flat camera and the lights are laid out otherwise, and retail builds the last case's
 // lights over the first ones
 // Draws a frame of the front end: the camera from the node the module's list is at, the screen's scene and its own
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
-extern "C" void func_001665D0(tFE3DModule* module)
+extern "C" void renderFrontEnd(tFE3DModule* module)
 {
     char* bytes = reinterpret_cast<char*>(module);
     int frames = D_002852F8.Unknown6DC - *reinterpret_cast<int*>(bytes + 8);
@@ -627,7 +627,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
         if (fade < 0.0f) {
             debug_printf(D_002B0070);
             state = 3;
-            module->func_001678E0();
+            module->switchScreen();
             *reinterpret_cast<int*>(bytes + 8) = D_002852F8.Unknown6DC;
         }
         fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
@@ -692,10 +692,10 @@ extern "C" void func_001665D0(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00167648__11tFE3DModulei);
+INCLUDE_ASM("_Unknown/tu_00165A10", createScreen__11tFE3DModulei);
 #ifdef SKIP_ASM
 // Makes a screen by its number.
-cFE3DScreen* tFE3DModule::func_00167648(int screen)
+cFE3DScreen* tFE3DModule::createScreen(int screen)
 {
     switch (screen) {
     case 0:
@@ -721,9 +721,9 @@ cFE3DScreen* tFE3DModule::func_00167648(int screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001678E0__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", switchScreen__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_001678E0()
+void tFE3DModule::switchScreen()
 {
     func_00168128();
     if (UnknownScreen488) {
@@ -731,7 +731,7 @@ void tFE3DModule::func_001678E0()
         delete UnknownScreen488;
         UnknownScreen488 = 0;
     }
-    func_00168430();
+    activateNextScreen();
     if (Unknown490 >= 0) {
         int player = Unknown46C;
         UnknownScreen488->changeCursor(UnknownScreen488->getEntry(Unknown490, player), player);
@@ -747,11 +747,11 @@ void func_00167990()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00167998);
+INCLUDE_ASM("_Unknown/tu_00165A10", drawFrameRate);
 #ifdef SKIP_ASM
 // 94.7%: checked against the assembly; the colour is addressed through a register in retail
 // Draws the frame rate.
-extern "C" void func_00167998(tFE3DModule* module)
+extern "C" void drawFrameRate(tFE3DModule* module)
 {
     D_00295E90.SetViewportWindow(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
@@ -775,19 +775,19 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00167B88__11tFE3DModule);
 void tFE3DModule::func_00167B88()
 {
     Unknown498.add(0);
-    t3Vector v = func_00166448(&reinterpret_cast<cFE3DObject*>(*Unknown498.Current)->Unknown50);
+    t3Vector v = matrixToAngles(&reinterpret_cast<cFE3DObject*>(*Unknown498.Current)->Unknown50);
     Unknown388 = v.Vector.X;
     Unknown384 = v.Vector.Y;
     Unknown380 = v.Vector.Z;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00167BE0);
+INCLUDE_ASM("_Unknown/tu_00165A10", loadFrontEnd);
 #ifdef SKIP_ASM
 // 73.8%: checked against the assembly; registers and how the patch loop is addressed; agrees with retail when run (100 trials, 74% covered)
 // Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
 // and the lists.
-extern "C" void func_00167BE0(tFE3DModule* module)
+extern "C" void loadFrontEnd(tFE3DModule* module)
 {
     char* bytes = reinterpret_cast<char*>(module);
     D_00295E90.func_00168750(0);
@@ -846,10 +846,10 @@ extern "C" void func_00167BE0(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00167EF8__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", unloadFrontEnd__11tFE3DModule);
 #ifdef SKIP_ASM
 // 99%: the same code; check_func pairs one reference differently.
-void tFE3DModule::func_00167EF8()
+void tFE3DModule::unloadFrontEnd()
 {
     freeCourse(&gCourseData);
     Unknown4C8.remAll();
@@ -911,18 +911,18 @@ void tFE3DModule::func_00168030()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168038__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", updateAudio__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168038()
+void tFE3DModule::updateAudio()
 {
     gpBXAudio->Update(1.0f / 60.0f);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168070__11tFE3DModulei);
+INCLUDE_ASM("_Unknown/tu_00165A10", playEventSound__11tFE3DModulei);
 #ifdef SKIP_ASM
 // Starts the front end's sound for one of its events, unless it is still playing.
-void tFE3DModule::func_00168070(int event)
+void tFE3DModule::playEventSound(int event)
 {
     if (static_cast<unsigned int>(event) < 4 || event == 0x10 || event == 0x11) {
         int handle = Unknown360;
@@ -982,9 +982,9 @@ void func_001681A8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001681B0__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", checkSecondPlayerJoin__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_001681B0()
+void tFE3DModule::checkSecondPlayerJoin()
 {
     if (gGameData.isSingleEvent() && !Unknown470 && gPadCache.NumPads >= 2) {
         cPadDevice* pad = gPadCache.GetPad(1);
@@ -997,26 +997,26 @@ void tFE3DModule::func_001681B0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168268__11tFE3DModulei);
+INCLUDE_ASM("_Unknown/tu_00165A10", getRiderId__11tFE3DModulei);
 #ifdef SKIP_ASM
-int tFE3DModule::func_00168268(int player)
+int tFE3DModule::getRiderId(int player)
 {
     ASSERT(player < 2);
     return gGameData.getRiderId(player);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168290__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", requestExit__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168290()
+void tFE3DModule::requestExit()
 {
     Unknown0 = 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001682A0__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", goBack__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_001682A0()
+void tFE3DModule::goBack()
 {
     switch (UnknownScreen488->UnknownB38) {
     case 4:
@@ -1029,25 +1029,25 @@ void tFE3DModule::func_001682A0()
         Unknown47C[Unknown46C] = 0;
         break;
     }
-    func_00168598();
+    popHistory();
     func_00168028();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168320__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", goForward__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168320()
+void tFE3DModule::goForward()
 {
-    func_00168600();
+    pushHistory();
     func_00168020();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168348__11tFE3DModulePiT1);
+INCLUDE_ASM("_Unknown/tu_00165A10", getNextScreen__11tFE3DModulePiT1);
 #ifdef SKIP_ASM
 // 96.1%: checked against the assembly; retail loads D_0027BC04 through lui and shares the last store otherwise
 // Which screen comes after this one, and for which player.
-void tFE3DModule::func_00168348(int* screen, int* value)
+void tFE3DModule::getNextScreen(int* screen, int* value)
 {
     *value = Unknown46C;
     switch (UnknownScreen488->UnknownB38) {
@@ -1084,9 +1084,9 @@ void tFE3DModule::func_00168348(int* screen, int* value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168430__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", activateNextScreen__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168430()
+void tFE3DModule::activateNextScreen()
 {
     UnknownScreen488 = UnknownScreen48C;
     UnknownScreen48C = 0;
@@ -1096,18 +1096,18 @@ void tFE3DModule::func_00168430()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168470__11tFE3DModuleii);
+INCLUDE_ASM("_Unknown/tu_00165A10", setNextScreen__11tFE3DModuleii);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168470(int screen, int unknown494)
+void tFE3DModule::setNextScreen(int screen, int unknown494)
 {
-    UnknownScreen48C = func_00167648(screen);
+    UnknownScreen48C = createScreen(screen);
     Unknown494 = unknown494;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001684A8__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", resetHistory__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_001684A8()
+void tFE3DModule::resetHistory()
 {
     gGameData.clearSlot(0);
     gGameData.clearSlot(1);
@@ -1116,41 +1116,41 @@ void tFE3DModule::func_001684A8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_001684F8__11tFE3DModulei);
+INCLUDE_ASM("_Unknown/tu_00165A10", returnToScreen__11tFE3DModulei);
 #ifdef SKIP_ASM
-void tFE3DModule::func_001684F8(int screen)
+void tFE3DModule::returnToScreen(int screen)
 {
     for (int i = 0; i < D_002C48AC; i++) {
         if (gFE3DHistory[i].Screen == screen) {
             D_002C48AC = i + 1;
-            func_00168598();
-            func_001678E0();
+            popHistory();
+            switchScreen();
             return;
         }
     }
-    func_001684A8();
-    UnknownScreen488 = func_00167648(0);
+    resetHistory();
+    UnknownScreen488 = createScreen(0);
     UnknownScreen488->func_0016DE18();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168598__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", popHistory__11tFE3DModule);
 #ifdef SKIP_ASM
 // 67.7%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
-void tFE3DModule::func_00168598()
+void tFE3DModule::popHistory()
 {
     D_002C48AC--;
     Unknown490 = gFE3DHistory[D_002C48AC].Selected;
     Unknown494 = gFE3DHistory[D_002C48AC].Player;
-    UnknownScreen48C = func_00167648(gFE3DHistory[D_002C48AC].Screen);
+    UnknownScreen48C = createScreen(gFE3DHistory[D_002C48AC].Screen);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", func_00168600__11tFE3DModule);
+INCLUDE_ASM("_Unknown/tu_00165A10", pushHistory__11tFE3DModule);
 #ifdef SKIP_ASM
 // 82.6%: checked against the assembly; the same calls and stores; retail computes the entry's address twice and
 // saves registers in another order
-void tFE3DModule::func_00168600()
+void tFE3DModule::pushHistory()
 {
     if (D_002C48AC < 10) {
         cFE3DScreen* screen = UnknownScreen488;
@@ -1172,7 +1172,7 @@ void tFE3DModule::func_001686C0(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00165A10", _GLOBAL_$I$func_00165A10__11cFE3DScreenf);
+INCLUDE_ASM("_Unknown/tu_00165A10", _GLOBAL_$I$setTweenClock__11cFE3DScreenf);
 
 INCLUDE_ASM("_Unknown/tu_00165A10", setColour__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM

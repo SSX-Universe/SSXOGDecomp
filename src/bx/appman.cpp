@@ -64,7 +64,7 @@ class cUnknown165B58 {
 public:
     cUnknown165B58();
     ~cUnknown165B58();
-    int func_00165F18(); // runs it; nonzero to leave the application
+    int run(); // runs it; nonzero to leave the application
 
     char Unknown000[0x4F8];
 };
@@ -434,7 +434,7 @@ nextRace: // a goto loop: retail does not rotate it
         if (gGameData.Unknown1670 & 0x1B) {
             D_002795B8.streamFrontEndBanks();
             Unknown6F0 = new ("Front End", 0x80000000) cUnknown165B58;
-            int quit = Unknown6F0->func_00165F18();
+            int quit = Unknown6F0->run();
             delete Unknown6F0;
             Unknown6F0 = 0;
             reportUsedMemory();

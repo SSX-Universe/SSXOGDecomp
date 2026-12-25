@@ -72,7 +72,7 @@ int cFE3DPlayerScreen::func_0016DC60()
         }
         int screen;
         int value;
-        UnknownB50->func_00168348(&screen, &value);
+        UnknownB50->getNextScreen(&screen, &value);
         changeScreen(screen, -1);
         return 4;
     } else if (input & 0x120) {
