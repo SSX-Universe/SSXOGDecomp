@@ -1604,11 +1604,12 @@ void cBoarder::func_0011AFA8()
 
 INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
-// 91.8%: checked against the assembly; the behaviour is the same; retail loads the player before the floor.
+// 92.9%: checked against the assembly; the behaviour is the same; retail loads the player before the floor.
 void cBoarder::putAtGate(int flag)
 {
     if (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28) {
         cRiderAnim* player = Unknown6CF4;
+        ASSERT(player);
         IsRidingFakie = 1;
         float whole = EA::Math::fFloor(1.0f);
         player->IsFlipped = 1;
