@@ -185,12 +185,14 @@ extern "C" void func_00232CC8(void* state, int frames, short* data)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232D18);
 #ifdef SKIP_ASM
-// 69.8%: same logic, checked against the assembly; register choice and instruction order differ
+// 79.1%: same logic, checked against the assembly; register choice and instruction order differ
+// Members are reached through state, not a BIQUAD pointer, as retail's offsets are. Still different: the inlined
+// filter loop, where retail reloads the history from memory each time round. Flags tried on the unit (-O1, -O3,
+// -fno-strict-aliasing, the scheduling, loop and gcse switches) don't give it.
 // The high-pass filter: a Butterworth section whose cutoff moves towards the one asked for a step a slice.
 extern "C" int func_00232D18(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     HIGHPASSSTATE* state = reinterpret_cast<HIGHPASSSTATE*>(node);
-    BIQUAD* filter = &state->biquad;
 
     if (node->pfnnext != 0) {
         int result = node->pfnnext->filterfn(node->pfnnext, frames, out, temp, node->requester);
@@ -199,59 +201,58 @@ extern "C" int func_00232D18(SFILTERNODE* node, int frames, short* temp, short* 
             return result;
         }
     }
-    if (filter->current != filter->cutoff) {
-        filter->current += filter->step;
-        if (filter->step < 0.0f ? filter->current < filter->cutoff : filter->cutoff < filter->current) {
-            filter->current = filter->cutoff;
+    if (state->biquad.current != state->biquad.cutoff) {
+        state->biquad.current += state->biquad.step;
+        if (state->biquad.step < 0.0f ? state->biquad.current < state->biquad.cutoff : state->biquad.cutoff < state->biquad.current) {
+            state->biquad.current = state->biquad.cutoff;
         }
-        float k = static_cast<float>(func_002520B8(filter->current * 3.14159265f));
+        float k = static_cast<float>(func_002520B8(state->biquad.current * 3.14159265f));
         float k2 = k * k;
         float scale = 1.0f / (static_cast<float>(func_002521D0(2.0)) * k + 1.0f + k2);
         float a1 = (k2 - 1.0f + (k2 - 1.0f)) * scale;
 
-        filter->b0 = scale;
-        filter->b2 = scale;
-        filter->a1 = a1;
-        filter->b1 = scale * -2.0f;
-        filter->a2 = (1.0f - static_cast<float>(func_002521D0(2.0)) * k + k2) * filter->b0;
+        state->biquad.b0 = scale;
+        state->biquad.b2 = scale;
+        state->biquad.a1 = a1;
+        state->biquad.b1 = scale * -2.0f;
+        state->biquad.a2 = (1.0f - static_cast<float>(func_002521D0(2.0)) * k + k2) * state->biquad.b0;
     }
-    runbiquad(filter, frames, temp, out);
+    runbiquad(&state->biquad, frames, temp, out);
     return frames;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232F68);
 #ifdef SKIP_ASM
-// 89.5%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets a high-pass filter's node up.
 extern "C" void func_00232F68(SFILTERNODE* node)
 {
     HIGHPASSSTATE* state = reinterpret_cast<HIGHPASSSTATE*>(node);
 
-    state->biquad.current = 0;
     state->sfn.filterfn = func_00232D18;
     state->biquad.x1 = 0;
     state->biquad.x2 = 0;
     state->biquad.y1 = 0;
     state->biquad.y2 = 0;
+    state->biquad.current = 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232F90);
 #ifdef SKIP_ASM
-// 68.8%: same logic, checked against the assembly; register choice and instruction order differ
+// 96.5%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void func_00232F90(SFILTERNODE* node, int cutoff, int samplerate)
 {
-    BIQUAD* filter = &reinterpret_cast<HIGHPASSSTATE*>(node)->biquad;
+    HIGHPASSSTATE* state = reinterpret_cast<HIGHPASSSTATE*>(node);
 
-    filter->cutoff = static_cast<float>(cutoff) / static_cast<float>(samplerate);
-    if (0.49f < filter->cutoff) {
-        filter->cutoff = 0.49f;
+    state->biquad.cutoff = static_cast<float>(cutoff) / static_cast<float>(samplerate);
+    if (0.49f < state->biquad.cutoff) {
+        state->biquad.cutoff = 0.49f;
     }
-    if (filter->current < filter->cutoff) {
-        filter->step = 0.1f;
+    if (state->biquad.current < state->biquad.cutoff) {
+        state->biquad.step = 0.1f;
     } else {
-        filter->step = -0.1f;
+        state->biquad.step = -0.1f;
     }
 }
 #endif

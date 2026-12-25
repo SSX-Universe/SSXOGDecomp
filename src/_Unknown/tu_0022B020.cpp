@@ -427,7 +427,7 @@ extern "C" int func_0022BD38(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setvol);
 #ifdef SKIP_ASM
-// 82.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_setvol(int key)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -436,19 +436,16 @@ extern "C" void SNDPLATFORM_setvol(int key)
 
     if (plat->rendermode & 8) {
         for (i = 0; i < plat->numchan; i++) {
-            int voice = chan->voices[i];
-
-            SndDrvPs2.hw[voice].volleft = SndDrvPs2.voice[voice].left * chan->finalvol / 127;
-            SndDrvPs2.hw[voice].volright = SndDrvPs2.voice[voice].right * chan->finalvol / 127;
+            SndDrvPs2.hw[chan->voices[i]].volleft = SndDrvPs2.voice[chan->voices[i]].left * chan->finalvol / 127;
+            SndDrvPs2.hw[chan->voices[i]].volright = SndDrvPs2.voice[chan->voices[i]].right * chan->finalvol / 127;
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            int voice = chan->voices[i];
             float levels[2];
 
-            levels[1] = SndDrvPs2.voice[voice].right * (1.0f / 127.0f);
-            levels[0] = SndDrvPs2.voice[voice].left * (1.0f / 127.0f);
-            func_0022F8C8(voice - platsettings()->hwvoices, levels, chan->finalvol * (1.0f / 127.0f));
+            levels[0] = SndDrvPs2.voice[chan->voices[i]].left * (1.0f / 127.0f);
+            levels[1] = SndDrvPs2.voice[chan->voices[i]].right * (1.0f / 127.0f);
+            func_0022F8C8(chan->voices[i] - platsettings()->hwvoices, levels, chan->finalvol * (1.0f / 127.0f));
         }
     }
 }
