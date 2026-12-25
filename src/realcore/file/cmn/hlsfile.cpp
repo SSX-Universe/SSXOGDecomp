@@ -9,7 +9,7 @@ struct FILEREQUEST {
     /* 0xC */ int abortflag;
 };
 
-extern int D_002C59A0; // the priority the synchronous calls queue their operations with (SSX 3's sync_priority)
+extern int sync_priority; // the priority the synchronous calls queue their operations with (SSX 3's sync_priority)
 extern void* (*D_002C5B0C)(void* data, const char* name, int flags); // what a loaded file is passed through, if set
 
 extern "C" {
@@ -112,7 +112,7 @@ INCLUDE_ASM("realcore/file/cmn/hlsfile", FILE_exists);
 #ifdef SKIP_ASM
 extern "C" int FILE_exists(const char* name)
 {
-    return FILESYS_existssync(name, D_002C59A0);
+    return FILESYS_existssync(name, sync_priority);
 }
 #endif
 
@@ -124,7 +124,7 @@ extern "C" int FILE_size(const char* name)
 
     req.name = name;
     req.abortflag = 1;
-    return FILESYS_atomic(filesizeatom, returnZero(name), D_002C59A0, &req);
+    return FILESYS_atomic(filesizeatom, returnZero(name), sync_priority, &req);
 }
 #endif
 
@@ -136,7 +136,7 @@ extern "C" int FILE_sizez(const char* name)
 
     req.name = name;
     req.abortflag = 0;
-    return FILESYS_atomic(filesizeatom, returnZero(name), D_002C59A0, &req);
+    return FILESYS_atomic(filesizeatom, returnZero(name), sync_priority, &req);
 }
 #endif
 
@@ -149,7 +149,7 @@ extern "C" void* REAL__loadfileadr_(const char* name, int flags)
     req.name = name;
     req.parm = flags;
     req.abortflag = 1;
-    return reinterpret_cast<void*>(FILESYS_atomic(loadfileatom, returnZero(name), D_002C59A0, &req));
+    return reinterpret_cast<void*>(FILESYS_atomic(loadfileatom, returnZero(name), sync_priority, &req));
 }
 #endif
 
@@ -162,7 +162,7 @@ extern "C" void* FILE_loadz(const char* name, int flags)
     req.name = name;
     req.parm = flags;
     req.abortflag = 0;
-    return reinterpret_cast<void*>(FILESYS_atomic(loadfileatom, returnZero(name), D_002C59A0, &req));
+    return reinterpret_cast<void*>(FILESYS_atomic(loadfileatom, returnZero(name), sync_priority, &req));
 }
 #endif
 
@@ -176,7 +176,7 @@ extern "C" int FILE_loadat(const char* name, void* address, int maxsize)
     req.location = address;
     req.parm = maxsize;
     req.abortflag = 1;
-    return FILESYS_atomic(loadfileatatom, returnZero(name), D_002C59A0, &req);
+    return FILESYS_atomic(loadfileatatom, returnZero(name), sync_priority, &req);
 }
 #endif
 
@@ -190,7 +190,7 @@ extern "C" int FILE_loadatz(const char* name, void* address, int maxsize)
     req.location = address;
     req.parm = maxsize;
     req.abortflag = 0;
-    return FILESYS_atomic(loadfileatatom, returnZero(name), D_002C59A0, &req);
+    return FILESYS_atomic(loadfileatatom, returnZero(name), sync_priority, &req);
 }
 #endif
 
@@ -215,7 +215,7 @@ extern "C" int FILE_scatterload(int count, const char** names, void** results, i
     req.results = results;
     req.flags = flags;
     req.abortflag = 1;
-    return FILESYS_atomic(scatterloadatom, returnZero(names[0]), D_002C59A0, &req);
+    return FILESYS_atomic(scatterloadatom, returnZero(names[0]), sync_priority, &req);
 }
 #endif
 
@@ -239,7 +239,7 @@ extern "C" int FILE_scatterloadz(int count, const char** names, void** results, 
     req.results = results;
     req.flags = flags;
     req.abortflag = 0;
-    return FILESYS_atomic(scatterloadatom, returnZero(names[0]), D_002C59A0, &req);
+    return FILESYS_atomic(scatterloadatom, returnZero(names[0]), sync_priority, &req);
 }
 #endif
 
@@ -252,7 +252,7 @@ extern "C" void* FILE_loadbigheader(const char* name, int flags)
     req.name = name;
     req.parm = flags;
     req.abortflag = 1;
-    return reinterpret_cast<void*>(FILESYS_atomic(loadbigheaderatom, returnZero(name), D_002C59A0, &req));
+    return reinterpret_cast<void*>(FILESYS_atomic(loadbigheaderatom, returnZero(name), sync_priority, &req));
 }
 #endif
 
@@ -265,12 +265,12 @@ extern "C" void* FILE_loadbigheaderz(const char* name, int flags)
     req.name = name;
     req.parm = flags;
     req.abortflag = 0;
-    return reinterpret_cast<void*>(FILESYS_atomic(loadbigheaderatom, returnZero(name), D_002C59A0, &req));
+    return reinterpret_cast<void*>(FILESYS_atomic(loadbigheaderatom, returnZero(name), sync_priority, &req));
 }
 #endif
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C59A0 = 100;
+int sync_priority = 100;
 void* (*D_002C5B0C)(void* data, const char* name, int flags) = 0;
 #endif

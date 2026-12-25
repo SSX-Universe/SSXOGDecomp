@@ -23,10 +23,10 @@ struct tUnknownClock { // the disc drive library's clock (sceCdCLOCK)
 };
 
 // The bounds of the space before the heap and of the stack, filled with a marker.
-extern unsigned int* D_002C5BAC;
-extern unsigned int* D_002C5BB0;
-extern unsigned int* D_002C5BB4;
-extern unsigned int* D_002C5BB8;
+extern unsigned int* gPreHeapEnd;
+extern unsigned int* gPreHeapStart;
+extern unsigned int* gPostHeapStart;
+extern unsigned int* gPostHeapEnd;
 extern void (*D_002C5ACC)(const char* format, ...); // the library's abort handler
 extern int D_002C5A50;
 extern const char* D_002C4E5C; // where an abort was raised: the file and the line, when known
@@ -88,10 +88,10 @@ INCLUDE_ASM("bx/ps2main", func_0018A280__FPUiT0T0);
 void func_0018A280(unsigned int* preHeapEnd, unsigned int* preHeapStart, unsigned int* stackBase)
 {
     unsigned int here[4];
-    D_002C5BAC = preHeapEnd;
-    D_002C5BB0 = preHeapStart;
-    D_002C5BB4 = stackBase;
-    D_002C5BB8 = reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned int>(here) | 0xFFFF);
+    gPreHeapEnd = preHeapEnd;
+    gPreHeapStart = preHeapStart;
+    gPostHeapStart = stackBase;
+    gPostHeapEnd = reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned int>(here) | 0xFFFF);
     for (unsigned int* p = preHeapStart; p < preHeapEnd; p++) {
         *p = 0xDEAFC0ED;
     }
@@ -106,21 +106,21 @@ INCLUDE_ASM("bx/ps2main", reportUsedMemory__Fv);
 // Reports how much of both was used.
 void reportUsedMemory()
 {
-    if (!D_002C5BAC) {
+    if (!gPreHeapEnd) {
         return;
     }
-    unsigned int* p = D_002C5BAC - 1;
-    for (; p >= D_002C5BB0; p--) {
+    unsigned int* p = gPreHeapEnd - 1;
+    for (; p >= gPreHeapStart; p--) {
         if (*p != 0xDEAFC0ED) {
             break;
         }
     }
-    debug_printf("Pre heap space used: %d\n", p - D_002C5BB0);
-    p = D_002C5BB4;
+    debug_printf("Pre heap space used: %d\n", p - gPreHeapStart);
+    p = gPostHeapStart;
     while (*p == 0xDEAFC0ED) {
         p++;
     }
-    debug_printf("Post heap space used: %d\n", D_002C5BB8 - p);
+    debug_printf("Post heap space used: %d\n", gPostHeapEnd - p);
 }
 #endif
 
@@ -223,8 +223,8 @@ void func_0018A648()
     debug_printf("REAL file system initialised\n");
     ASYNCFILE_init(0x10, 0);
     func_0018A858(0x200020);
-    D_002C5938.Channel = func_00243F08(0);
-    D_002C5938.func_0021B5A8();
+    gPatchTessellator.Channel = func_00243F08(0);
+    gPatchTessellator.func_0021B5A8();
     func_0018A858(0x2020);
     func_001BD2F8(&D_00295E90);
     debug_printf("Renderer initialised\n");
@@ -362,8 +362,8 @@ extern "C" int returnZero(void);
 const char* D_002C4E5C = 0;
 int D_002C4E64 = 0;
 void (*D_002C5ACC)(const char* format, ...) = reinterpret_cast<void (*)(const char*, ...)>(returnZero);
-unsigned int* D_002C5BAC;
-unsigned int* D_002C5BB0;
-unsigned int* D_002C5BB4;
-unsigned int* D_002C5BB8;
+unsigned int* gPreHeapEnd;
+unsigned int* gPreHeapStart;
+unsigned int* gPostHeapStart;
+unsigned int* gPostHeapEnd;
 #endif

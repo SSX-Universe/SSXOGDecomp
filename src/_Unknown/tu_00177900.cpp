@@ -81,7 +81,7 @@ extern tRGB D_002C8070;
 extern tRGB D_002C8080;
 extern "C" void updateBoarderAnim(void* player, float value);
 extern "C" void func_0014C0F0(void* player);
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 class tUnknown1EE3E8 {
 public:
     void func_001EED60(int pass);
@@ -2514,7 +2514,7 @@ void cFE3DCharCustScreen::func_0016CF38()
         if (UnknownBC8) {
             UnknownBC8->update();
         }
-        if (D_002795B8.updateStreaming()) {
+        if (gAnimBankMan.updateStreaming()) {
             cFE3DBoardObject* board = UnknownB90;
             if (board) {
                 int i = 1;

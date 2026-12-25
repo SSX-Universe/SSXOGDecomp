@@ -74,8 +74,8 @@ extern char gDiscDirectory[0x40];           // the directory being listed
 
 extern void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
 extern tDiscFile* D_002C4EA0;                                         // the file being read
-extern volatile int D_002C5AA0;                                                // the frame count
-extern int D_002C5AB4;
+extern volatile int libticks;                                                // the frame count
+extern int TIMERhz;
 extern char D_002C8FF0[]; // the program's global pointer
 extern char gCharClasses[]; // the C library's character classes; 2 is a small letter
 
@@ -292,14 +292,14 @@ void startDiscTransfer()
     for (int i = 0; i < 3; i++) {
         if (func_002486D0(read->Sector, read->Sectors, dest, &gDisc.Mode)) {
             if (gDisc.Timeout == -1) {
-                gDisc.Timeout = D_002C5AA0 + D_002C5AB4 * 1000;
+                gDisc.Timeout = libticks + TIMERhz * 1000;
             }
             started = true;
             break;
         }
     }
     if (!started) {
-        gDisc.Timeout = D_002C5AA0;
+        gDisc.Timeout = libticks;
     }
 }
 #endif
@@ -318,7 +318,7 @@ void discReadThread()
                 if (--gDisc.Retries > 0) {
                     startDiscTransfer();
                 } else {
-                    gDisc.Timeout = D_002C5AA0;
+                    gDisc.Timeout = libticks;
                 }
             }
             continue;
@@ -422,7 +422,7 @@ INCLUDE_ASM("_Unknown/tu_0018B010", checkDiscReadTimeout__Fv);
 // Each frame: gives the read up when it has taken too long.
 int checkDiscReadTimeout()
 {
-    if (gDisc.Timeout != -1 && gDisc.Timeout < D_002C5AA0) {
+    if (gDisc.Timeout != -1 && gDisc.Timeout < libticks) {
         gDisc.Timeout = -1;
         SYNCTASK_add(recoverDiscRead, 0, 0);
     }

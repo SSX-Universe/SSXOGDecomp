@@ -40,7 +40,7 @@ public:
 
     char Unknown00[0x20]; // larger than small data
 };
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 extern cMenuSys gMenuSystem;
 extern cPathSys gPaths;
 extern cGameData gGameData;
@@ -1192,7 +1192,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cLoadLessonHandler::OnGainState(cAI& ai)
 {
-    D_002795B8.streamLessonBanks();
+    gAnimBankMan.streamLessonBanks();
     ai.IsLoading = 1;
 }
 #endif

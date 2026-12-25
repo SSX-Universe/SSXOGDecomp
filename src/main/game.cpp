@@ -83,7 +83,7 @@ extern "C" void stopScript(cBxCamera* camera);
 void func_0015C980();
 }
 extern tRaceRoster D_0027B810;
-extern char D_002795B8[];
+extern char gAnimBankMan[];
 extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int kPausedUpdateBuckets[3];
 extern int D_002C4E40[1];
@@ -370,7 +370,7 @@ INCLUDE_ASM("main/game", Init__5cGame);
 void cGame::Init()
 {
     tUnknownPadOptions* options = reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&gGameData) + 0x714);
-    D_002C5938.func_0021B630();
+    gPatchTessellator.func_0021B630();
     D_00295E90.func_00168750(0);
     gPadCache.GetPad(0)->setMotorsOn(options->Rumble[0] != 0);
     gPadCache.GetPad(1)->setMotorsOn(options->Rumble[1] != 0);
@@ -520,7 +520,7 @@ cGame::~cGame()
     delete reinterpret_cast<cUnknownGame34*>(Unknown34);
     purge__9cBlockMan(&gBlockMan);
     D_002913B0.Unknown298 = 1;
-    reinterpret_cast<cUnknown146910*>(D_002795B8)->unloadBanks(1);
+    reinterpret_cast<cUnknown146910*>(gAnimBankMan)->unloadBanks(1);
 }
 #endif
 
@@ -904,7 +904,7 @@ void cGame::finishInit()
             OverlayMan->setActivePad(gGameData.Unknown1668);
             OverlayMan->showOverlay(9, -1);
             OverlayMan->getReplayOverlay()->setState(1);
-            reinterpret_cast<cUnknown146910*>(D_002795B8)->loadRaceBanks();
+            reinterpret_cast<cUnknown146910*>(gAnimBankMan)->loadRaceBanks();
         }
     }
 }

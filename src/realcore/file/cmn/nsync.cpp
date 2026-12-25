@@ -7,7 +7,7 @@ extern const char D_002C59B0[];  // ".viv"
 extern const char* D_002C59BC;   // "cd:"
 extern const char* D_002C59C8;   // "host0:"
 extern const char currentdirectory[];  // the separator put before a relative path
-extern int D_002C59A0;           // the priority of the loads
+extern int sync_priority;           // the priority of the loads
 extern int hostreadfd;           // a host file that is open, or -1
 extern int currentfilesystem;           // the device a path with no prefix is on: 1 the disc, 2 the host
 extern int availablefilesystems;           // the devices that can be used
@@ -149,7 +149,7 @@ extern "C" int scatterloadatom(int priority, int* request)
         args.Unknown0C = 0;
         const char* name = reinterpret_cast<const char**>(request[1])[i];
         args.name = name;
-        int op = FILESYS_atomic(loadfileatom, returnZero(name), D_002C59A0, &args);
+        int op = FILESYS_atomic(loadfileatom, returnZero(name), sync_priority, &args);
         if (op == 0) {
             ok = 0;
         }

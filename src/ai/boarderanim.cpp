@@ -1326,7 +1326,7 @@ INCLUDE_ASM("ai/boarderanim", newBoarderClipState);
 #ifdef SKIP_ASM
 extern "C" cUnknown149138* newBoarderClipState(cUnknown151980* self)
 {
-    cUnknown146910* banks = &D_002795B8;
+    cUnknown146910* banks = &gAnimBankMan;
     cUnknown149138* state = static_cast<cUnknown149138*>(banks->PoolB.allocStateNode());
     state->Unknown220 = reinterpret_cast<cUnknownRider*>(self->Unknown1C);
     return state;

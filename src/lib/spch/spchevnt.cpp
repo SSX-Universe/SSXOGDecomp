@@ -4,8 +4,8 @@
 #include "spch_internal.h"
 #include <stdarg.h>
 
-extern unsigned int D_002C5B4C;
-extern unsigned short D_002C5B50;
+extern unsigned int gLastTick;
+extern unsigned short gLastSubTick;
 
 struct UnkIdList {
     int count;
@@ -157,8 +157,8 @@ void iSPCH_InitEventQueue(void)
             gVoxEvents.voices[i].data[j] = 0;
         }
     }
-    D_002C5B4C = 0;
-    D_002C5B50 = 0;
+    gLastTick = 0;
+    gLastSubTick = 0;
 }
 #endif
 
@@ -266,15 +266,15 @@ int iSPCH_AddEvent(int* data)
                 return ok;
             }
             now = func_00208800();
-            if (now == D_002C5B4C) {
-                D_002C5B50++;
+            if (now == gLastTick) {
+                gLastSubTick++;
             } else {
-                D_002C5B50 = 0;
+                gLastSubTick = 0;
             }
-            D_002C5B4C = now;
+            gLastTick = now;
             gVoxEvents.voices[index].sound = rec;
             gVoxEvents.voices[index].slot = slot;
-            gVoxEvents.voices[index].sub = D_002C5B50;
+            gVoxEvents.voices[index].sub = gLastSubTick;
             gVoxEvents.voices[index].age = now;
             gVoxEvents.voices[index].next = -1;
             gVoxEvents.voices[index].busy = linked;
@@ -342,7 +342,7 @@ int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
     bestLevel = 0;
     bestSub = 0;
 
-    now = func_00208800() + D_002C5B48;
+    now = func_00208800() + gPreLoadTicks;
     for (i = 0; i < 16; i++) {
         if (gVoxEvents.voices[i].active != 0 && gVoxEvents.voices[i].slot == slot && gVoxEvents.voices[i].busy == 0) {
             UnkEventRec* rec = gVoxEvents.voices[i].sound;
@@ -358,7 +358,7 @@ int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
             if (rec->timeout != 0 && rec->timeout < age) {
                 timedOut = 1;
             }
-            if (D_002C5B44 == 1 && (rec->flags & 1)) {
+            if (gFilterSetting == 1 && (rec->flags & 1)) {
                 // Whether the event's level is below the one its bank sets.
                 int bank;
                 int event;
@@ -630,7 +630,7 @@ INCLUDE_ASM("lib/spch/spchevnt", func_002412A0);
 #ifdef SKIP_ASM
 extern "C" void func_002412A0(int setting)
 {
-    D_002C5B44 = setting;
+    gFilterSetting = setting;
 }
 #endif
 
@@ -645,8 +645,8 @@ VoxInGame gVoxInGame[4] = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5B44 = 0;
-int D_002C5B48 = 0;
-unsigned int D_002C5B4C = 0;
-unsigned short D_002C5B50 = 0;
+int gFilterSetting = 0;
+int gPreLoadTicks = 0;
+unsigned int gLastTick = 0;
+unsigned short gLastSubTick = 0;
 #endif

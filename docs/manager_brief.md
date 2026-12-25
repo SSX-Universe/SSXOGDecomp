@@ -128,8 +128,9 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 ## Keeping up with the SSX Tricky decomp
 
 The Tricky decomp is still improving its structure and naming, and this project's units, headers and names come
-from it. **Last synced with Tricky commit `74cfed23` (2026-12-25: names of
-classes, functions, variables and vtables; members, enums and constants are still to do).** At the start of a session and before
+from it. **Last synced with Tricky commit `32a9e58f` (2026-12-25: names of
+classes, functions, variables and vtables, and the members Tricky named since `74cfed23`; older members, enums and
+constants are still to do).** At the start of a session and before
 merging a batch:
 
 1. `git -C ~/ssxtricky log --oneline 74cfed23..HEAD` (use the commit recorded above). If nothing is new, stop.

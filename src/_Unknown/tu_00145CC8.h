@@ -337,7 +337,7 @@ public:
     /* 0xC */ int Handle;
 };
 
-// The anim banks and the two pools (the object D_002795B8).
+// The anim banks and the two pools (the object gAnimBankMan).
 class cUnknown146910 {
 public:
     cUnknown146910();
@@ -366,7 +366,7 @@ public:
     /* 0x258 */ int Loaded[34];
 };
 
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 extern unsigned short D_00279920[][3]; // clip codes (by stance) for each of the player's clips
 extern const char* kAnimationFiles[];
 extern "C" void* FILE_loadpack(const char* name, int flags);

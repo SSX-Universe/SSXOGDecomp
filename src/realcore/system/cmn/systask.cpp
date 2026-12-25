@@ -12,8 +12,8 @@ struct SYNCTASK {
     /* 0xC */ int running; // set during the call, so a task can call SYNCTASK_run
 };
 
-extern SYNCTASK D_002D0418[16]; // the task table (SSX 3's systemtasksubs)
-extern int D_002C5A38;          // how many SYNCTASK_add calls are in progress (reentry)
+extern SYNCTASK systemtasksubs[16]; // the task table (SSX 3's systemtasksubs)
+extern int reentry;          // how many SYNCTASK_add calls are in progress (reentry)
 extern int D_002C5A3C;          // the tick of the last SYNCTASK_run (lastsystemtask)
 #endif
 
@@ -24,15 +24,15 @@ extern "C" int SYNCTASK_run(int arg)
 {
     int result = 0;
 
-    if (D_002C5A3C != D_002C5AA0) {
-        D_002C5A3C = D_002C5AA0;
+    if (D_002C5A3C != libticks) {
+        D_002C5A3C = libticks;
         for (int i = 0; i < 16; i++) {
-            int (*func)(void) = D_002D0418[i].func;
-            if (func != 0 && D_002C5AA0 >= D_002D0418[i].due && D_002D0418[i].running == 0) {
-                D_002D0418[i].running = 1;
-                result |= reinterpret_cast<int (*)(int, int)>(func)(arg, D_002C5AA0 - D_002D0418[i].due);
-                D_002D0418[i].due = D_002C5AA0 + D_002D0418[i].interval;
-                D_002D0418[i].running = 0;
+            int (*func)(void) = systemtasksubs[i].func;
+            if (func != 0 && libticks >= systemtasksubs[i].due && systemtasksubs[i].running == 0) {
+                systemtasksubs[i].running = 1;
+                result |= reinterpret_cast<int (*)(int, int)>(func)(arg, libticks - systemtasksubs[i].due);
+                systemtasksubs[i].due = libticks + systemtasksubs[i].interval;
+                systemtasksubs[i].running = 0;
             }
         }
     }
@@ -49,11 +49,11 @@ extern "C" void SYNCTASK_add(int (*func)(void), int interval, int delay)
     int slot = -1;
     int i;
     // A nested call skips one free slot per level, so it doesn't take the slot the outer call is filling.
-    skip = D_002C5A38++;
+    skip = reentry++;
     for (i = 0; i < 16; i++) {
-        if (D_002D0418[i].func == func) {
+        if (systemtasksubs[i].func == func) {
             slot = i;
-        } else if (D_002D0418[i].func == 0 && slot == -1) {
+        } else if (systemtasksubs[i].func == 0 && slot == -1) {
             if (skip != 0) {
                 skip--;
             } else {
@@ -62,12 +62,12 @@ extern "C" void SYNCTASK_add(int (*func)(void), int interval, int delay)
         }
     }
     if (slot != -1) {
-        D_002D0418[slot].func = func;
-        D_002D0418[slot].interval = interval;
-        D_002D0418[slot].due = D_002C5AA0 + delay;
-        D_002D0418[slot].running = 0;
+        systemtasksubs[slot].func = func;
+        systemtasksubs[slot].interval = interval;
+        systemtasksubs[slot].due = libticks + delay;
+        systemtasksubs[slot].running = 0;
     }
-    D_002C5A38--;
+    reentry--;
 }
 #endif
 
@@ -77,10 +77,10 @@ extern "C" void SYNCTASK_del(int (*func)(void))
 {
     int i;
 
-    for (i = 0; i < 16 && D_002D0418[i].func != func; i++) {
+    for (i = 0; i < 16 && systemtasksubs[i].func != func; i++) {
     }
-    if (i < 16 && D_002D0418[i].func == func) {
-        D_002D0418[i].func = 0;
+    if (i < 16 && systemtasksubs[i].func == func) {
+        systemtasksubs[i].func = 0;
     }
 }
 #endif
@@ -102,6 +102,6 @@ extern "C" int SYNCTASK_runticks(int ticks)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5A38 = 0;
+int reentry = 0;
 int D_002C5A3C = 0;
 #endif

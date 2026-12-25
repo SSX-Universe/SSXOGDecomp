@@ -94,9 +94,9 @@ public:
 
     char Unknown00[0x10];
 };
-extern tUnknownAnimEntry D_002795B8[];
+extern tUnknownAnimEntry gAnimBankMan[];
 
-extern int D_002C439C; // the spheres to test while he lies
+extern int kLyingSphereMask; // the spheres to test while he lies
 void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
 // tIntersectInfo as this function copies it: the instance is a 4-byte reference, copied unaligned.
 struct tWipeOutContact {
@@ -442,7 +442,7 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", resolveBody__14cWipeOutMotionfP14tInterse
 // Moves the body out of the ground and off the instances and riders it hits.
 void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 {
-    SphereTree.setSphMask(D_002C439C);
+    SphereTree.setSphMask(kLyingSphereMask);
     result->HitType = static_cast<tUnknown2E0>(3);
     tWipeOutContact info;
     cWorldBoarder world(&SphereTree, false);
@@ -675,7 +675,7 @@ void cWipeOutMotion::func_001446B8()
         }
     }
     unsigned int clip = func_001503F8(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
-    tUnknownAnimEntry* bank = D_002795B8 + (clip & 0x3F);
+    tUnknownAnimEntry* bank = gAnimBankMan + (clip & 0x3F);
     t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->func_001466F8((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
     Position += before - after;
@@ -1011,5 +1011,5 @@ extern "C" t4Vector& func_00145CB0(t4Vector& a, const t4Vector& b)
 #ifdef SKIP_ASM
 // The unit's small variables.
 int D_002C4398 = 0xFC3;             // the spheres to test while he gets up
-int D_002C439C = 0x273C3;           // the spheres to test while he lies
+int kLyingSphereMask = 0x273C3;           // the spheres to test while he lies
 #endif

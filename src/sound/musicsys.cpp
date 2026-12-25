@@ -51,25 +51,25 @@ cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor
 {
     int size = func_00227F00(10, 300) + 0x20000;
     mpStreamBuffer = new ("PathfinderStream", 0) char[size];
-    D_002C5BC8->mParser.rewind();
-    if (D_002C5BC8->mParser.FindSection(name)) {
-        while (!D_002C5BC8->mParser.IsEOF()) {
-            char* key = D_002C5BC8->mParser.GetName();
-            D_002C5BC8->mParser.AssignString("PATHDATA", mPathData);
-            D_002C5BC8->mParser.AssignString("MUSDATA", mMusData);
-            D_002C5BC8->mParser.AssignFloat("BPM", &mBPM);
-            D_002C5BC8->mParser.AssignInt("BeatsPerMeasure", &mBeatsPerMeasure);
-            D_002C5BC8->mParser.AssignInt("MeasuresPerBar", &mMeasuresPerBar);
-            D_002C5BC8->mParser.AssignInt("PhrasesPerbank", reinterpret_cast<int*>(&mPhrasesPerBank));
-            D_002C5BC8->mParser.AssignInt("BeatsPerPhrase", &mBeatsPerPhrase);
-            D_002C5BC8->mParser.AssignInt("PhraseAlign", &mPhraseAlign);
-            D_002C5BC8->mParser.AssignInt("DelayCount", &mDelayCount);
-            D_002C5BC8->mParser.AssignInt("DelayTime", &mDelayTime);
-            D_002C5BC8->mParser.AssignInt("DelayFeedback", &mDelayFeedback);
-            D_002C5BC8->mParser.AssignInt("DelayLevel", &mDelayLevel);
-            D_002C5BC8->mParser.AssignInt("PathLevel", &mPathLevel);
-            D_002C5BC8->mParser.AssignInt("AsyncLevel", &mAsyncLevel);
-            if (D_002C5BC8->mParser.AssignString("LOOPDATA", mLoopData[mNumBankData])) {
+    gMusicSys->mParser.rewind();
+    if (gMusicSys->mParser.FindSection(name)) {
+        while (!gMusicSys->mParser.IsEOF()) {
+            char* key = gMusicSys->mParser.GetName();
+            gMusicSys->mParser.AssignString("PATHDATA", mPathData);
+            gMusicSys->mParser.AssignString("MUSDATA", mMusData);
+            gMusicSys->mParser.AssignFloat("BPM", &mBPM);
+            gMusicSys->mParser.AssignInt("BeatsPerMeasure", &mBeatsPerMeasure);
+            gMusicSys->mParser.AssignInt("MeasuresPerBar", &mMeasuresPerBar);
+            gMusicSys->mParser.AssignInt("PhrasesPerbank", reinterpret_cast<int*>(&mPhrasesPerBank));
+            gMusicSys->mParser.AssignInt("BeatsPerPhrase", &mBeatsPerPhrase);
+            gMusicSys->mParser.AssignInt("PhraseAlign", &mPhraseAlign);
+            gMusicSys->mParser.AssignInt("DelayCount", &mDelayCount);
+            gMusicSys->mParser.AssignInt("DelayTime", &mDelayTime);
+            gMusicSys->mParser.AssignInt("DelayFeedback", &mDelayFeedback);
+            gMusicSys->mParser.AssignInt("DelayLevel", &mDelayLevel);
+            gMusicSys->mParser.AssignInt("PathLevel", &mPathLevel);
+            gMusicSys->mParser.AssignInt("AsyncLevel", &mAsyncLevel);
+            if (gMusicSys->mParser.AssignString("LOOPDATA", mLoopData[mNumBankData])) {
                 mNumBankData++;
             }
             if (stricmp_("Sixteenth", key) == 0) {
@@ -102,13 +102,13 @@ INCLUDE_ASM("sound/musicsys", _$_12cMusicStream);
 #ifdef SKIP_ASM
 cMusicStream::~cMusicStream()
 {
-    D_002C5BC8->ASYNCSYS_Cancel(mBank);
+    gMusicSys->ASYNCSYS_Cancel(mBank);
     func_002281C0(mHandle);
     if (mpStreamBuffer) {
         delete[] mpStreamBuffer;
     }
     if (mBank >= 0) {
-        D_002C5BC8->BANK_UnLoad(mBank);
+        gMusicSys->BANK_UnLoad(mBank);
     }
 }
 #endif
@@ -334,7 +334,7 @@ cMusicSys::cMusicSys(int MaxBanks, int numStreams)
     CurrentSong = 0;
     PlayedSongMask = 0;
     mSongInstance = 0;
-    D_002C5BC8 = this;
+    gMusicSys = this;
     mParser.rewind();
     if (mParser.FindSection("GLOBAL")) {
         while (!mParser.IsEOF()) {

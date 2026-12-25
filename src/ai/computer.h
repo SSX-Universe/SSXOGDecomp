@@ -127,7 +127,7 @@ public:
     void func_001207B8(tComputerInput* input);
     void getRailslideCmd(tComputerInput* input);
     void getSpinCmd(tComputerInput* input);
-    // The handlers of D_00277BA0 (SSX 3 names), in ai/cmpturn.
+    // The handlers of _9cComputer$mCruiseLogic (SSX 3 names), in ai/cmpturn.
     void followPathCruise(tComputerInput* input);
     void jumpSetupCruise(tComputerInput* input);
     void attackTargetCruise(tComputerInput* input);
@@ -155,12 +155,12 @@ public:
     /* 0x8A0 */ CruiseLogic CurrentHandler;
 };
 
-extern cComputer::CruiseLogic D_00277BA0[];
+extern cComputer::CruiseLogic _9cComputer$mCruiseLogic[];
 
 // Inlined into readFromReplayFrame; the compiler also emits the out-of-line copy at 0x13A5A0.
 inline void cComputer::setCruiseLogic(int index)
 {
-    CurrentHandler = D_00277BA0[index];
+    CurrentHandler = _9cComputer$mCruiseLogic[index];
     HandlerIndex = index;
 }
 

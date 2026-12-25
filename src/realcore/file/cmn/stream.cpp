@@ -68,7 +68,7 @@ struct STREAMCHUNKHDR {
     int size; // the tap number in the top byte while the tap has not taken it
 };
 
-extern int D_002C5BEC; // counts the request ids given out, in steps of 0x100
+extern int gStreamRequestIds; // counts the request ids given out, in steps of 0x100
 
 void decbufferusage(STREAMHEADERtag* stream, int size);
 void queuerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* req);
@@ -141,11 +141,11 @@ inline REQUESTSTRUCTtag* getfreerequest(STREAMHEADERtag* stream)
     if (stream->freereq != 0) {
         req = stream->freereq;
         stream->freereq = req->nextreq;
-        D_002C5BEC += 0x100;
-        if (D_002C5BEC == 0) {
-            D_002C5BEC = 0x100;
+        gStreamRequestIds += 0x100;
+        if (gStreamRequestIds == 0) {
+            gStreamRequestIds = 0x100;
         }
-        req->id = (req->id & 0xFF) | D_002C5BEC;
+        req->id = (req->id & 0xFF) | gStreamRequestIds;
     }
     func_0023EA60(stream->mutex);
     return req;
@@ -1106,5 +1106,5 @@ extern "C" int STREAM_requeststate(int handle, int request)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5BEC;
+int gStreamRequestIds;
 #endif

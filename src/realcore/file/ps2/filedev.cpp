@@ -10,7 +10,7 @@ struct FILEDEV_READREQ {
     /* 0x10 */ int size;
 };
 
-extern volatile FILEDEV_READREQ D_002D0400;
+extern volatile FILEDEV_READREQ gReadRequest;
 extern const char* D_002C59BC;  // "cd:"
 extern const char* D_002C59C8;  // "host0:"
 extern const char currentdirectory[]; // the current directory
@@ -195,12 +195,12 @@ extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
     if (device == 1) {
         return startDiscFileRead__FiPcii(handle, static_cast<char*>(data), offset, size);
     }
-    if (device == 2 && D_002D0400.pending == 0) {
-        D_002D0400.pending = 1;
-        D_002D0400.fd = handle;
-        D_002D0400.data = data;
-        D_002D0400.offset = offset;
-        D_002D0400.size = size;
+    if (device == 2 && gReadRequest.pending == 0) {
+        gReadRequest.pending = 1;
+        gReadRequest.fd = handle;
+        gReadRequest.data = data;
+        gReadRequest.offset = offset;
+        gReadRequest.size = size;
         return 1;
     }
     return 0;

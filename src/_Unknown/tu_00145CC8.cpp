@@ -8,7 +8,7 @@
 #include "realmem.h"
 #include "ui/overlaycolours.h"
 
-cUnknown146910 D_002795B8;
+cUnknown146910 gAnimBankMan;
 
 #include "bx/bxobjnode.h"
 #include "main/gametable.h"
@@ -522,7 +522,7 @@ int cUnknown146910::streamFrontEndBanks()
     if (State == 2) {
         return 1;
     }
-    D_002795B8.unloadBanks(0);
+    gAnimBankMan.unloadBanks(0);
     State = 2;
     Archive.func_002193F0("data/char/anm.big", 0x10);
     State |= 0x40;
@@ -827,7 +827,7 @@ extern "C" void freeClipTree(cUnknownClipNode* self)
             }
         }
     }
-    D_002795B8.freeClip(self);
+    gAnimBankMan.freeClip(self);
 }
 #endif
 
@@ -845,7 +845,7 @@ extern "C" void setStateClip(cUnknown149138* state, int layer, int clip)
             freeClipTree(reinterpret_cast<cUnknownClipNode*>(state->Unknown224[layer]));
         }
         state->Unknown224[layer] =
-            reinterpret_cast<cUnknownClip*>(D_002795B8.createClipNode(*code & 0x3F, *code >> 6));
+            reinterpret_cast<cUnknownClip*>(gAnimBankMan.createClipNode(*code & 0x3F, *code >> 6));
         if (layer == 0) {
             state->Unknown208 = state->Unknown224[0]->Unknown08->Count;
         }
@@ -1010,7 +1010,7 @@ extern "C" void readClipState(cUnknown149138* state, cBxReplayFrame* frame)
         int bank;
         frame->read(reinterpret_cast<char*>(&clip), sizeof(clip));
         frame->read(reinterpret_cast<char*>(&bank), sizeof(bank));
-        state->Unknown224[j] = reinterpret_cast<cUnknownClip*>(D_002795B8.createClipNode(bank, clip));
+        state->Unknown224[j] = reinterpret_cast<cUnknownClip*>(gAnimBankMan.createClipNode(bank, clip));
     }
 }
 #endif
@@ -1099,7 +1099,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", freeClipStateNode);
 extern "C" void freeClipStateNode(cUnknownStateNode* state)
 {
     state->init();
-    D_002795B8.freeState(state);
+    gAnimBankMan.freeState(state);
 }
 #endif
 
@@ -1388,9 +1388,9 @@ cUnknown146910::~cUnknown146910()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", _GLOBAL_$D$D_002795B8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", _GLOBAL_$D$gAnimBankMan);
 
-INCLUDE_ASM("_Unknown/tu_00145CC8", _GLOBAL_$I$D_002795B8);
+INCLUDE_ASM("_Unknown/tu_00145CC8", _GLOBAL_$I$gAnimBankMan);
 
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148BD8__14cUnknown148BD8ii);
 #ifdef SKIP_ASM

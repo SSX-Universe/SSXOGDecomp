@@ -6,8 +6,8 @@
 #include "ui/overlaycolours.h"
 
 float func_0015BEC0(float angle, float centre); // how far one angle is from another, less than half a turn
-extern void* D_002C4728; // the two camera files (not checked which is which)
-extern void* D_002C4730;
+extern void* gpTrackCameraFile; // the two camera files (not checked which is which)
+extern void* gpCommonCameraFile;
 #endif
 
 INCLUDE_ASM("camera/campath", __7CamPathPCcPPvT2);
@@ -40,7 +40,7 @@ void CamPath::start(tCamTarget* targets)
         Amount = 0.0f;
         LastStep = 0.05f;
         tCamShot shot;
-        CamCamera camera(Data->Names[0], &D_002C4728, &D_002C4730);
+        CamCamera camera(Data->Names[0], &gpTrackCameraFile, &gpCommonCameraFile);
         camera.getPosition()->func_00160D98(&shot, targets, 1);
         Position = shot.Position;
     }
@@ -163,7 +163,7 @@ tCamShot CamPath::update(tCamTarget* targets, int* ended)
         for (int i = 0; i < 4; i++) {
             int index = i - 1;
             if (Index + index >= 0 && Index + index < Data->Count) {
-                CamCamera camera(Data->Names[Index - 1 + i], &D_002C4728, &D_002C4730);
+                CamCamera camera(Data->Names[Index - 1 + i], &gpTrackCameraFile, &gpCommonCameraFile);
                 camera.getPosition()->func_00160D98(&shots[i], targets, 1);
                 float time = 0.0f;
                 camera.getLook()->func_00163F68(&shots[i], targets, 1, &time, 0, 0);

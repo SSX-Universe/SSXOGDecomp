@@ -152,10 +152,10 @@ void cAIFwdDiffCache::func_0021DEC0(const tPatchRecord* patch, tAIFwdDiff** diff
     }
     entry = reinterpret_cast<tAIFwdDiff*>(takeSlot());
     entry->mPatch = patch;
-    D_002C5938.LoadBasis(&patch->m_fBm0);
+    gPatchTessellator.LoadBasis(&patch->m_fBm0);
     func_0021DF98(entry);
-    D_002C5938.GetVi1();
-    D_002C5938.func_0021B718(entry->mVertex[0]);
+    gPatchTessellator.GetVi1();
+    gPatchTessellator.func_0021B718(entry->mVertex[0]);
     *diff = entry;
 }
 #endif

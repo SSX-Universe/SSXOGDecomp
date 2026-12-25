@@ -53,7 +53,7 @@ public:
 };
 
 // The speech system, set by its constructor.
-extern cSpeechSys* D_002C5BCC;
+extern cSpeechSys* gpSpeechSys;
 
 // One speaking channel ("SpeechInstance" is its allocation tag). Size 0x198.
 class cSpeechInstance {

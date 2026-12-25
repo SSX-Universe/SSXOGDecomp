@@ -49,7 +49,7 @@ const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the te
 extern tRiderDef gRiderRecords[];
 extern tBoardDef D_0027E0C0[];
 extern tRiderCourseDefs gBoardInfo[];
-extern int D_002C4664; // a flag that unlocks everything
+extern int gCheatUnlockAll; // a flag that unlocks everything
 extern int D_002C4670;
 
 cGameData gGameData;
@@ -897,7 +897,7 @@ INCLUDE_ASM("main/gamedata", isRiderOpen__9cGameDatai);
 #ifdef SKIP_ASM
 int cGameData::isRiderOpen(int bit)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     return (Unknown0008 >> bit) & 1;
@@ -918,7 +918,7 @@ INCLUDE_ASM("main/gamedata", isCourseOpen__9cGameDatai);
 int cGameData::isCourseOpen(int course)
 {
     int bits[9] = { -0x401, -0x401, -0x609, -0x641, -0x609, -0x641, -0x37C, -0x401, -1 };
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return (bits[Roster.Mode] >> course) & 1;
     }
     if (Roster.Mode >= 4 && Roster.Mode <= 6) {
@@ -941,7 +941,7 @@ INCLUDE_ASM("main/gamedata", isThisCourseOpen__9cGameDatai);
 #ifdef SKIP_ASM
 int cGameData::isThisCourseOpen(int mode)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     if (mode == 4 || mode == 5) {
@@ -961,7 +961,7 @@ INCLUDE_ASM("main/gamedata", hasBoard__9cGameDataii);
 #ifdef SKIP_ASM
 int cGameData::hasBoard(int player, int bit)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     int index = findSlot(player);
@@ -975,7 +975,7 @@ INCLUDE_ASM("main/gamedata", hasOutfit__9cGameDataii);
 #ifdef SKIP_ASM
 int cGameData::hasOutfit(int player, int bit)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     int index = findSlot(player);
@@ -989,7 +989,7 @@ INCLUDE_ASM("main/gamedata", hasSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
 int cGameData::hasSpecialBoard(int player, int board)
 {
-    if (D_002C4664) {
+    if (gCheatUnlockAll) {
         return 1;
     }
     int index = findSlot(player);
@@ -2323,7 +2323,7 @@ tUnknown27DDC0 D_0027DDC0[24][4] = {
 #ifdef SKIP_ASM
 // The unit's small variables.
 int D_002C4660 = 1;
-int D_002C4664 = 0;
+int gCheatUnlockAll = 0;
 int D_002C4668 = 0;
 int D_002C466C = 0;
 int D_002C4670 = 0;

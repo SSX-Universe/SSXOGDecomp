@@ -127,6 +127,6 @@ public:
 };
 
 // The one music system (set by its constructor).
-extern cMusicSys* D_002C5BC8;
+extern cMusicSys* gMusicSys;
 
 #endif /* SOUND_MUSICSYS_H */

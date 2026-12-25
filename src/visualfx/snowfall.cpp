@@ -11,8 +11,8 @@
 // A box of snow, sent to VU1 as it is (SSX 3 has another layout under this name). Size 0x90.
 struct tSnowBoxData {
     /* 0x00 */ int Count;
-    /* 0x04 */ float Unknown04;
-    /* 0x08 */ float Unknown08;
+    /* 0x04 */ float RangeBase;
+    /* 0x08 */ float RangeScale;
     /* 0x0C */ char Unknown0C[4];
     /* 0x10 */ t4Vector Seed;
     /* 0x20 */ t4Vector Origin;
@@ -73,8 +73,8 @@ void cSnowFallMan::initCells()
     tSnowBoxData* cell = &Cells[0][0][0];
     for (int i = 0; i < 8; i++, cell++) {
         cell->Count = count;
-        cell->Unknown04 = RangeFirst + RangeFirst - RangeSecond;
-        cell->Unknown08 = RangeSecond - RangeFirst;
+        cell->RangeBase = RangeFirst + RangeFirst - RangeSecond;
+        cell->RangeScale = RangeSecond - RangeFirst;
         cell->Seed.Vector.X = frand(1.0f, 2.0f);
         cell->Seed.Vector.Z = frand(1.0f, 2.0f);
         cell->Seed.Vector.W = frand(1.0f, 2.0f);
@@ -133,8 +133,8 @@ void cSnowFallMan::setRange(float first, float second)
     RangeSecond = second;
     tSnowBoxData* cell = &Cells[0][0][0];
     for (int i = 0; i < 8; i++, cell++) {
-        cell->Unknown04 = RangeFirst + RangeFirst - RangeSecond;
-        cell->Unknown08 = RangeSecond - RangeFirst;
+        cell->RangeBase = RangeFirst + RangeFirst - RangeSecond;
+        cell->RangeScale = RangeSecond - RangeFirst;
     }
 }
 #endif

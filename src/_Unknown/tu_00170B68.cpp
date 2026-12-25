@@ -28,7 +28,7 @@ static inline void setClearColour(tRGB colour)
 }
 extern cPadCache gPadCache;
 extern int D_002C5BA4;
-extern int D_002C4664;
+extern int gCheatUnlockAll;
 extern int D_002C4668;
 extern int D_002C466C;
 extern int D_002C4670;
@@ -370,7 +370,7 @@ void toggleCheat(int which)
     }
     switch (which) {
     case 0:
-        D_002C4664 ^= 1;
+        gCheatUnlockAll ^= 1;
         break;
     case 3:
         D_002C4668 ^= 1;
@@ -623,7 +623,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_0016CF38__18cFE3DCharSelScreen);
 void cFE3DCharSelScreen::func_0016CF38()
 {
     cFE3DScreen::func_0016CF38();
-    if (D_002795B8.updateStreaming()) {
+    if (gAnimBankMan.updateStreaming()) {
         cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(this) + 0xB90);
         if (view) {
             int i = 1;

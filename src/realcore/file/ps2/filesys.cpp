@@ -29,7 +29,7 @@ struct FILEDEV_READREQ {
     /* 0x0C */ int offset;
     /* 0x10 */ int size;
 };
-extern volatile FILEDEV_READREQ D_002D0400;
+extern volatile FILEDEV_READREQ gReadRequest;
 extern int hostreadfd; // the host file last read
 extern int D_002C59D0; // and where its read position is
 extern int D_002C5A50; // nonzero: no disc file system
@@ -173,14 +173,14 @@ INCLUDE_ASM("realcore/file/ps2/filesys", func_00237A40);
 // The synchronous task: does the host read FILEDEV_readreq queued.
 extern "C" int func_00237A40(void)
 {
-    if (D_002D0400.pending != 0) {
-        if (hostreadfd != D_002D0400.fd || D_002C59D0 != D_002D0400.offset) {
-            func_00267C80(D_002D0400.fd, D_002D0400.offset, 0);
+    if (gReadRequest.pending != 0) {
+        if (hostreadfd != gReadRequest.fd || D_002C59D0 != gReadRequest.offset) {
+            func_00267C80(gReadRequest.fd, gReadRequest.offset, 0);
         }
-        int ok = func_00267DF0(D_002D0400.fd, D_002D0400.data, D_002D0400.size) == D_002D0400.size;
-        hostreadfd = D_002D0400.fd;
-        D_002C59D0 = D_002D0400.offset + D_002D0400.size;
-        D_002D0400.pending = 0;
+        int ok = func_00267DF0(gReadRequest.fd, gReadRequest.data, gReadRequest.size) == gReadRequest.size;
+        hostreadfd = gReadRequest.fd;
+        D_002C59D0 = gReadRequest.offset + gReadRequest.size;
+        gReadRequest.pending = 0;
         iFILESYS_CommandCompleteCallback(ok);
     }
     return 0;

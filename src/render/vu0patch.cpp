@@ -112,7 +112,7 @@ int cPatchTessellator::GetVi1()
 #endif
 
 #ifdef SKIP_ASM
-cPatchTessellator D_002C5938;
+cPatchTessellator gPatchTessellator;
 #endif
 
 INCLUDE_ASM("render/vu0patch", _GLOBAL_$D$func_0021B5A8__17cPatchTessellator);

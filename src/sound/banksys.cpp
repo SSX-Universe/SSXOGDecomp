@@ -19,7 +19,7 @@ INCLUDE_ASM("sound/banksys", __8cBankSysii);
 cBankSys::cBankSys(int MaxBanks, int numStreams)
     : cBankManager(MaxBanks, numStreams)
 {
-    D_002C5BC0 = this;
+    gBankSys = this;
 }
 #endif
 
@@ -34,10 +34,10 @@ INCLUDE_ASM("sound/banksys", Play2DCallback__8cBankSysP16cMonitorInstance);
 #ifdef SKIP_ASM
 int cBankSys::Play2DCallback(cMonitorInstance* Inst)
 {
-    D_002C5BC0->SFX_Begin(Inst->mData1, Inst->mData2);
-    D_002C5BC0->OPTS_VolControl(static_cast<float*>(Inst->mPtr));
-    D_002C5BC0->OPTS_Vol(Inst->mData3);
-    D_002C5BC0->SFX_End();
+    gBankSys->SFX_Begin(Inst->mData1, Inst->mData2);
+    gBankSys->OPTS_VolControl(static_cast<float*>(Inst->mPtr));
+    gBankSys->OPTS_Vol(Inst->mData3);
+    gBankSys->SFX_End();
     return 1;
 }
 #endif
@@ -127,5 +127,5 @@ cSoundSys* SoundSys = 0;
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-cBankSys* D_002C5BC0;
+cBankSys* gBankSys;
 #endif

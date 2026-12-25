@@ -53,7 +53,7 @@ public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
     int updateStreaming();
 };
-extern cUnknown146910 D_002795B8;
+extern cUnknown146910 gAnimBankMan;
 extern c2DRender gShapeRenderer;
 extern cCourseData gCourseData;
 extern int D_002C48B0;
@@ -361,7 +361,7 @@ int cUnknown165B58::run()
     Unknown8 = D_002852F8.Unknown6DC;
     int first = 1;
     for (;;) {
-        D_002795B8.updateStreaming();
+        gAnimBankMan.updateStreaming();
         while (!Unknown0) {
             if (gPadCache.GetInputs()) {
                 func_001681A8();

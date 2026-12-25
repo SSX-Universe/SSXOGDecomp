@@ -22,9 +22,9 @@ struct tUnknownKey {
 };
 
 extern cGameData gGameData;
-extern tHeatDef D_0027E888[6];
-extern tHeatDef D_0027E918[6];
-extern int D_002C4690;
+extern tHeatDef kCourseOrder[6];
+extern tHeatDef kShowoffCourseOrder[6];
+extern int gUntrackedOpened;
 extern int D_002C4694;
 extern int D_0027BBFC[];
 extern int D_002AF8C0[4]; // what each medal is worth
@@ -108,11 +108,11 @@ INCLUDE_ASM("main/raceprogress", findRaceOrder__FiPi);
 tHeatDef* findRaceOrder(int track, int* index)
 {
     for (*index = 0; *index < 6; (*index)++) {
-        if (D_0027E888[*index].Track == track) {
-            return &D_0027E888[*index];
+        if (kCourseOrder[*index].Track == track) {
+            return &kCourseOrder[*index];
         }
     }
-    return &D_0027E888[5];
+    return &kCourseOrder[5];
 }
 #endif
 
@@ -121,11 +121,11 @@ INCLUDE_ASM("main/raceprogress", findShowoffOrder__FiPi);
 tHeatDef* findShowoffOrder(int track, int* index)
 {
     for (*index = 0; *index < 6; (*index)++) {
-        if (D_0027E918[*index].Track == track) {
-            return &D_0027E918[*index];
+        if (kShowoffCourseOrder[*index].Track == track) {
+            return &kShowoffCourseOrder[*index];
         }
     }
-    return &D_0027E918[5];
+    return &kShowoffCourseOrder[5];
 }
 #endif
 
@@ -214,7 +214,7 @@ INCLUDE_ASM("main/raceprogress", hasOpenedUntracked__13cWorldCircuit);
 #ifdef SKIP_ASM
 int cWorldCircuit::hasOpenedUntracked()
 {
-    return D_002C4690;
+    return gUntrackedOpened;
 }
 #endif
 
@@ -271,7 +271,7 @@ INCLUDE_ASM("main/raceprogress", endRace__13cWorldCircuit);
 void cWorldCircuit::endRace()
 {
     D_002C4694 = 0;
-    D_002C4690 = 0;
+    gUntrackedOpened = 0;
     int old;
     int now;
     int place;
@@ -317,14 +317,14 @@ void cWorldCircuit::endRace()
             } else {
                 int all = 1;
                 for (int k = 0; k < 6; k++) {
-                    if (Slot->Career->Unknown30[D_0027E888[k].Track].B) {
+                    if (Slot->Career->Unknown30[kCourseOrder[k].Track].B) {
                         all = 0;
                         break;
                     }
                 }
                 if (all) {
                     for (int m = 0; m < 6; m++) {
-                        if (Slot->Career->Unknown30[D_0027E918[m].Track].A) {
+                        if (Slot->Career->Unknown30[kShowoffCourseOrder[m].Track].A) {
                             all = 0;
                             break;
                         }
@@ -449,7 +449,7 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
         int index;
         findRaceOrder(track, &index);
         if (index < 5) {
-            int next = D_0027E888[index + 1].Track;
+            int next = kCourseOrder[index + 1].Track;
             int* unlocked = reinterpret_cast<int*>(self->Options);
             if (!((unlocked[0] >> next) & 1)) {
                 unlocked[0] |= 1 << next;
@@ -465,7 +465,7 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
         int index;
         findShowoffOrder(track, &index);
         if (index < 5) {
-            int next = D_0027E918[index + 1].Track;
+            int next = kShowoffCourseOrder[index + 1].Track;
             int* unlocked = reinterpret_cast<int*>(self->Options);
             if (!((unlocked[0] >> next) & 1)) {
                 unlocked[0] |= 1 << next;
@@ -479,13 +479,13 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
         }
     }
     tRiderSlot* slot = self->Slot;
-    if (!slot->Career->Unknown30[D_0027E888[5].Track].B &&
-        !slot->Career->Unknown30[D_0027E918[5].Track].A) {
+    if (!slot->Career->Unknown30[kCourseOrder[5].Track].B &&
+        !slot->Career->Unknown30[kShowoffCourseOrder[5].Track].A) {
         int* unlocked = reinterpret_cast<int*>(self->Options);
         if (!((unlocked[0] >> 9) & 1)) {
             unlocked[0] |= 0x200;
             addNews(slot->Index, 2, 9);
-            D_002C4690 = 1;
+            gUntrackedOpened = 1;
         }
     }
     if (medal == 0) {
@@ -730,12 +730,12 @@ INCLUDE_ASM("main/raceprogress", _GLOBAL_$I$func_00159268__Fi);
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tHeatDef D_0027E888[6] = {
+tHeatDef kCourseOrder[6] = {
     { 0, 0, 0, { 1, 2, 3 } }, { 5, 5, 5, { 1, 2, 3 } }, { 8, 10, 10, { 1, 2, 3 } }, { 1, 15, 15, { 1, 2, 3 } },
     { 4, 20, 20, { 1, 2, 3 } }, { 6, 25, 25, { 1, 2, 3 } },
 };
 
-tHeatDef D_0027E918[6] = {
+tHeatDef kShowoffCourseOrder[6] = {
     { 0, 0, 0, { 100000, 50000, 10000 } }, { 5, 5, 5, { 150000, 100000, 50000 } },
     { 8, 10, 10, { 90000, 60000, 40000 } }, { 1, 15, 15, { 90000, 60000, 30000 } },
     { 4, 20, 20, { 120000, 80000, 50000 } }, { 3, 25, 25, { 150000, 100000, 75000 } },
@@ -748,6 +748,6 @@ tUnknownKey D_0027EC00[4][6] = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C4690 = 0;
+int gUntrackedOpened = 0;
 int D_002C4694 = 0;
 #endif
