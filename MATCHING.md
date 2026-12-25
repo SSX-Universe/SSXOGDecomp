@@ -14,9 +14,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | With C++ | 5769 |
 | Matching | 4852 |
 | Code matching | 676,776 of 1,483,352 bytes of `.text` (45.62%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 60,760 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (20.82%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Data in C++ | 224,788 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (77.03%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 2,824 of 5,769 (48.95%): 2,172 original names, 652 created (`scripts/name_progress.py`) |
-| Named variables | 312 of 974 (32.03%): 247 original names, 65 created (`scripts/name_progress.py`) |
+| Named variables | 373 of 918 (40.63%): 257 original names, 116 created (`scripts/name_progress.py`) |
 | Named files | 224 of 287 (78.05%): 181 original names, 43 created (`scripts/name_progress.py`) |
 
 28 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
@@ -642,7 +642,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00177900` | `func_0016DC60__19cFE3DCharCustScreen` | 97.7% |
 | `_Unknown/tu_00177900` | `func_0016CF38__19cFE3DCharCustScreen` | 75.9% |
 | `_Unknown/tu_00177900` | `func_0017DEE0__19cFE3DCharCustScreenPCciiffff` | 96.9% |
-| `_Unknown/tu_00177900` | `func_0016CF98__19cFE3DCharCustScreeni` | 94.1% |
+| `_Unknown/tu_00177900` | `func_0016CF98__19cFE3DCharCustScreeni` | 94.2% |
 | `_Unknown/tu_00177900` | `func_00170AB8__19cFE3DCharCustScreen` | 92.6% |
 | `_Unknown/tu_00177900` | `func_0017E590__Fv` | 28.7% |
 | `_Unknown/tu_0017EA00` | `func_00170A90__15cFE3DLoadScreen` | 88.5% |
@@ -682,7 +682,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/ps2main` | `func_0018A548__FPCce` | 91.8% |
 | `bx/ps2main` | `debug_printf__FPCce` | 74.4% |
 | `_Unknown/tu_0018B010` | `func_0018B110__Fiii` | 77.2% |
-| `_Unknown/tu_0018B010` | `func_0018B488__Fv` | 91.8% |
+| `_Unknown/tu_0018B010` | `func_0018B488__Fv` | 91.9% |
 | `_Unknown/tu_0018B010` | `func_0018B628__Fv` | 73.9% |
 | `_Unknown/tu_0018B010` | `func_0018B8A8__FiiP9tDiscFilePFi_v` | 67.0% |
 | `_Unknown/tu_0018B010` | `func_0018BB30__FPCciPi` | 95.1% |
@@ -801,7 +801,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/overlayman` | `renderBack__19cRaceResultsOverlay` | 90.8% |
 | `ui/overlayman` | `renderFront__19cRaceResultsOverlay` | 89.1% |
 | `ui/overlayman` | `updateOverlay__19cRaceResultsOverlay` | 98.3% |
-| `ui/overlayman` | `onShow__20cViewHiScoresOverlayi` | 83.7% |
+| `ui/overlayman` | `onShow__20cViewHiScoresOverlayi` | 83.6% |
 | `ui/overlayman` | `onShow__16cNextRaceOverlayi` | 88.1% |
 | `ui/overlayman` | `setupNextShowoff__16cNextRaceOverlay` | 78.2% |
 | `ui/overlayman` | `onShow__16cUnlockedOverlayi` | 74.7% |
@@ -908,7 +908,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/replayoverlay` | `drawTimeline__21cReplayControlOverlay` | 94.1% |
 | `ui/replayoverlay` | `func_001E4340` | 98.7% |
 | `ui/replayoverlay` | `drawShortHelp__21cReplayControlOverlay` | 96.7% |
-| `ui/replayoverlay` | `drawHelp__21cReplayControlOverlay` | 95.5% |
+| `ui/replayoverlay` | `drawHelp__21cReplayControlOverlay` | 95.4% |
 | `ui/replayoverlay` | `onShow__14cReplayOverlayi` | 96.2% |
 | `ui/replayoverlay` | `func_001E5608__14cReplayOverlayi` | 86.4% |
 | `ui/replayoverlay` | `func_001E6090` | 77.4% |
@@ -926,7 +926,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001E8970` | `func_001E8A90__14tUnknown1E8970P18tUnknown1E9538Slot` | 77.1% |
 | `_Unknown/tu_001E8970` | `func_001E9070` | 81.0% |
 | `_Unknown/tu_001E8970` | `func_001E95F8__14tUnknown1E8970i` | 95.7% |
-| `_Unknown/tu_001E8970` | `func_001E9718` | 88.0% |
+| `_Unknown/tu_001E8970` | `func_001E9718` | 88.1% |
 | `_Unknown/tu_001E9D98` | `func_001E9D98` | 89.8% |
 | `_Unknown/tu_001E9D98` | `func_001EA128` | 0.0% |
 | `_Unknown/tu_001E9D98` | `func_001EA570` | 81.0% |
@@ -1059,10 +1059,10 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0022B020` | `func_0022C428` | 96.6% |
 | `_Unknown/tu_0022B020` | `func_0022C520` | 95.6% |
 | `_Unknown/tu_0022B020` | `func_0022C5E0` | 61.9% |
-| `_Unknown/tu_0022B020` | `func_0022C620` | 56.4% |
+| `_Unknown/tu_0022B020` | `func_0022C620` | 57.1% |
 | `_Unknown/tu_0022B020` | `func_0022C658` | 65.6% |
 | `snd/ps2/snddrv` | `func_0022C6C0` | 99.8% |
-| `snd/ps2/snddrv` | `func_0022C7A0` | 78.6% |
+| `snd/ps2/snddrv` | `func_0022C7A0` | 78.8% |
 | `snd/ps2/snddrv` | `func_0022C878` | 95.3% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_set3dpos` | 72.2% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_playtimbre` | 91.6% |
@@ -1079,20 +1079,20 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/cmn/smath64` | `iSNDdivu64` | 88.1% |
 | `snd/cmn/sballoc` | `SNDBANKI_alloc` | 57.8% |
 | `snd/cmn/spktplay` | `SNDPKTPLAY_start` | 94.0% |
-| `snd/cmn/spktplay` | `SNDPKTPLAY_create` | 64.3% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_create` | 64.4% |
 | `snd/cmn/sfxlevel` | `SNDfxlevel` | 98.0% |
 | `snd/cmn/sattrdef` | `SNDI_calcfxlevel` | 78.8% |
 | `_Unknown/tu_0022EC28` | `SNDI_gettag` | 83.3% |
 | `snd/mix/smixer` | `SNDMIXI_volramp` | 84.9% |
-| `snd/mix/smixer` | `MIX_create` | 95.2% |
+| `snd/mix/smixer` | `MIX_create` | 95.3% |
 | `snd/mix/smixer` | `func_0022F290` | 93.5% |
 | `snd/mix/smixer` | `MIX_reset` | 80.0% |
-| `snd/mix/smixer` | `func_0022F4F8` | 99.1% |
-| `snd/mix/smixer` | `MIX_playinit` | 88.3% |
+| `snd/mix/smixer` | `func_0022F4F8` | 99.3% |
+| `snd/mix/smixer` | `MIX_playinit` | 88.4% |
 | `snd/mix/smixer` | `func_0022F8C8` | 78.1% |
 | `snd/mix/smixer` | `func_0022F9C8` | 73.3% |
-| `snd/mix/smixer` | `func_0022F9E0` | 95.2% |
-| `snd/mix/smixptch` | `MIX_setpitch` | 57.4% |
+| `snd/mix/smixer` | `func_0022F9E0` | 95.4% |
+| `snd/mix/smixptch` | `MIX_setpitch` | 57.6% |
 | `snd/mix/sfilter` | `SFILTER_remove` | 54.0% |
 | `snd/mix/supmutf` | `func_00230278` | 86.5% |
 | `snd/mix/supmutf` | `func_002302E0` | 89.4% |
@@ -1226,10 +1226,10 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `lib/spch/spchpick` | `iSPCH_GetPhraseBank` | 73.9% |
 | `lib/spch/spchpick` | `iSPCH_SentenceGetChoices` | 90.3% |
 | `lib/spch/spchpick` | `iSPCH_SentenceMakeChoice` | 80.2% |
-| `lib/spch/spchpick` | `iSPCH_ConstantRuleSet` | 81.3% |
-| `lib/spch/spchpick` | `iSPCH_MakeSampleRequests` | 99.5% |
-| `lib/spch/spchpick` | `iSPCH_PlayChosen` | 84.2% |
-| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 39.3% |
+| `lib/spch/spchpick` | `iSPCH_ConstantRuleSet` | 81.4% |
+| `lib/spch/spchpick` | `iSPCH_MakeSampleRequests` | 99.6% |
+| `lib/spch/spchpick` | `iSPCH_PlayChosen` | 84.3% |
+| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 39.4% |
 | `lib/spch/spchinit` | `func_00242E28` | 71.1% |
 | `lib/spch/spchbank` | `SPCH_InitBankMem` | 91.4% |
 | `lib/spch/spchbank` | `iSPCHBank_GetSampleTimeInQueue` | 96.2% |
@@ -3530,7 +3530,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00177900` | `func_0017E8C0__16cFE3DRiderScreenii` | 48 | MATCH |
 | `_Unknown/tu_00177900` | `func_0016CF38__19cFE3DCharCustScreen` | 272 | 75.9% |
 | `_Unknown/tu_00177900` | `func_0017DEE0__19cFE3DCharCustScreenPCciiffff` | 424 | 96.9% |
-| `_Unknown/tu_00177900` | `func_0016CF98__19cFE3DCharCustScreeni` | 824 | 94.1% |
+| `_Unknown/tu_00177900` | `func_0016CF98__19cFE3DCharCustScreeni` | 824 | 94.2% |
 | `_Unknown/tu_00177900` | `func_00170AB8__19cFE3DCharCustScreen` | 144 | 92.6% |
 | `_Unknown/tu_00177900` | `func_00170AB0__19cFE3DCharCustScreen` | 320 | MATCH |
 | `_Unknown/tu_00177900` | `func_0017E590__Fv` | 280 | 28.7% |
@@ -3865,7 +3865,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0018B010` | `func_0018B348__FPCUiPC9tDiscFile` | 16 | MATCH |
 | `_Unknown/tu_0018B010` | `func_0018B358__Fi` | 32 | MATCH |
 | `_Unknown/tu_0018B010` | `func_0018B378__Fv` | 272 | MATCH |
-| `_Unknown/tu_0018B010` | `func_0018B488__Fv` | 416 | 91.8% |
+| `_Unknown/tu_0018B010` | `func_0018B488__Fv` | 416 | 91.9% |
 | `_Unknown/tu_0018B010` | `func_0018B628__Fv` | 552 | 73.9% |
 | `_Unknown/tu_0018B010` | `func_0018B850__Fv` | 88 | MATCH |
 | `_Unknown/tu_0018B010` | `func_0018B8A8__FiiP9tDiscFilePFi_v` | 648 | 67.0% |
@@ -4537,7 +4537,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `func_001B0FD0__19cRaceResultsOverlayP13tResultsRideriffff` | 520 | MATCH |
 | `ui/overlayman` | `renderFront__19cRaceResultsOverlay` | 560 | 89.1% |
 | `ui/overlayman` | `updateOverlay__19cRaceResultsOverlay` | 920 | 98.3% |
-| `ui/overlayman` | `onShow__20cViewHiScoresOverlayi` | 944 | 83.7% |
+| `ui/overlayman` | `onShow__20cViewHiScoresOverlayi` | 944 | 83.6% |
 | `ui/overlayman` | `renderBack__20cViewHiScoresOverlay` | 8 | MATCH |
 | `ui/overlayman` | `updateOverlay__20cViewHiScoresOverlay` | 272 | MATCH |
 | `ui/overlayman` | `__16cNextRaceOverlayi` | 432 | MATCH |
@@ -5103,7 +5103,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/replayoverlay` | `func_001E4340` | 440 | 98.7% |
 | `ui/replayoverlay` | `func_001E44F8__21cReplayControlOverlay` | 16 | MATCH |
 | `ui/replayoverlay` | `drawShortHelp__21cReplayControlOverlay` | 1552 | 96.7% |
-| `ui/replayoverlay` | `drawHelp__21cReplayControlOverlay` | 1936 | 95.5% |
+| `ui/replayoverlay` | `drawHelp__21cReplayControlOverlay` | 1936 | 95.4% |
 | `ui/replayoverlay` | `__14cReplayOverlayi` | 312 | MATCH |
 | `ui/replayoverlay` | `updateOverlay__14cReplayOverlay` | 160 | MATCH |
 | `ui/replayoverlay` | `onShow__14cReplayOverlayi` | 264 | 96.2% |
@@ -5202,7 +5202,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_001E8970` | `func_001E9528__14tUnknown1E9478ii` | 16 | MATCH |
 | `_Unknown/tu_001E8970` | `func_001E9538__14tUnknown1E8970i` | 192 | MATCH |
 | `_Unknown/tu_001E8970` | `func_001E95F8__14tUnknown1E8970i` | 288 | 95.7% |
-| `_Unknown/tu_001E8970` | `func_001E9718` | 976 | 88.0% |
+| `_Unknown/tu_001E8970` | `func_001E9718` | 976 | 88.1% |
 | `_Unknown/tu_001E8970` | `func_001E9AE8__14tUnknown1E8970i` | 368 | MATCH |
 | `_Unknown/tu_001E8970` | `_GLOBAL_$I$func_001E8970__14tUnknown1E8970Pci` | 88 | MATCH |
 | `_Unknown/tu_001E8970` | `_$_14tUnknown1E9CB0` | 40 | MATCH |
@@ -6507,10 +6507,10 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0022B020` | `func_0022C428` | 248 | 96.6% |
 | `_Unknown/tu_0022B020` | `func_0022C520` | 192 | 95.6% |
 | `_Unknown/tu_0022B020` | `func_0022C5E0` | 64 | 61.9% |
-| `_Unknown/tu_0022B020` | `func_0022C620` | 56 | 56.4% |
+| `_Unknown/tu_0022B020` | `func_0022C620` | 56 | 57.1% |
 | `_Unknown/tu_0022B020` | `func_0022C658` | 104 | 65.6% |
 | `snd/ps2/snddrv` | `func_0022C6C0` | 224 | 99.8% |
-| `snd/ps2/snddrv` | `func_0022C7A0` | 216 | 78.6% |
+| `snd/ps2/snddrv` | `func_0022C7A0` | 216 | 78.8% |
 | `snd/ps2/snddrv` | `func_0022C878` | 104 | 95.3% |
 | `snd/ps2/snddrv` | `func_0022C8E0` | 16 | MATCH |
 | `snd/ps2/snddrv` | `func_0022C8F0` | 344 | MATCH |
@@ -6542,7 +6542,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/spktplay` | `SNDPKTPLAY_submit` | 352 | MATCH |
 | `snd/cmn/spktplay` | `SNDPKTPLAYI_get` | 552 | MATCH |
 | `snd/cmn/spktplay` | `SNDPKTPLAY_overhead` | 48 | MATCH |
-| `snd/cmn/spktplay` | `SNDPKTPLAY_create` | 256 | 64.3% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_create` | 256 | 64.4% |
 | `snd/cmn/spktplay` | `SNDPKTPLAY_destroy` | 88 | MATCH |
 | `snd/cmn/spktplay` | `SNDPKTPLAY_stop` | 184 | MATCH |
 | `snd/cmn/spktplay` | `SNDPKTPLAY_purge` | 8 | MATCH |
@@ -6561,23 +6561,23 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0022EC28` | `randrange` | 88 | MATCH |
 | `_Unknown/tu_0022EC28` | `SNDI_gettag` | 240 | 83.3% |
 | `snd/mix/smixer` | `SNDMIXI_volramp` | 600 | 84.9% |
-| `snd/mix/smixer` | `MIX_create` | 520 | 95.2% |
+| `snd/mix/smixer` | `MIX_create` | 520 | 95.3% |
 | `snd/mix/smixer` | `MIX_destroy` | 192 | MATCH |
 | `snd/mix/smixer` | `func_0022F290` | 576 | 93.5% |
 | `snd/mix/smixer` | `MIX_reset` | 32 | 80.0% |
 | `snd/mix/smixer` | `MIX_setresamplequality` | 8 | MATCH |
-| `snd/mix/smixer` | `func_0022F4F8` | 216 | 99.1% |
-| `snd/mix/smixer` | `MIX_playinit` | 464 | 88.3% |
+| `snd/mix/smixer` | `func_0022F4F8` | 216 | 99.3% |
+| `snd/mix/smixer` | `MIX_playinit` | 464 | 88.4% |
 | `snd/mix/smixer` | `MIX_play` | 136 | MATCH |
 | `snd/mix/smixer` | `MIX_stop` | 160 | MATCH |
 | `snd/mix/smixer` | `func_0022F8C8` | 168 | 78.1% |
 | `snd/mix/smixer` | `func_0022F970` | 32 | MATCH |
 | `snd/mix/smixer` | `MIXI_stop` | 56 | MATCH |
 | `snd/mix/smixer` | `func_0022F9C8` | 24 | 73.3% |
-| `snd/mix/smixer` | `func_0022F9E0` | 768 | 95.2% |
+| `snd/mix/smixer` | `func_0022F9E0` | 768 | 95.4% |
 | `snd/mix/smixer` | `func_0022FCE0` | 88 | MATCH |
 | `snd/mix/smixer` | `func_0022FD38` | 32 | MATCH |
-| `snd/mix/smixptch` | `MIX_setpitch` | 160 | 57.4% |
+| `snd/mix/smixptch` | `MIX_setpitch` | 160 | 57.6% |
 | `snd/mix/smixptch` | `MIX_settimemult` | 8 | MATCH |
 | `snd/mix/smixclip` | `MIX_setclip` | 184 | MATCH |
 | `snd/mix/smixhip` | `MIX_sethighpass` | 192 | MATCH |
@@ -6967,14 +6967,14 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `lib/spch/spchpick` | `iSPCH_IterateChoice` | 136 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_ChooseSentenceIteratively` | 192 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_SentenceMakeChoice` | 200 | 80.2% |
-| `lib/spch/spchpick` | `iSPCH_ConstantRuleSet` | 368 | 81.3% |
-| `lib/spch/spchpick` | `iSPCH_MakeSampleRequests` | 360 | 99.5% |
+| `lib/spch/spchpick` | `iSPCH_ConstantRuleSet` | 368 | 81.4% |
+| `lib/spch/spchpick` | `iSPCH_MakeSampleRequests` | 360 | 99.6% |
 | `lib/spch/spchpick` | `iSPCH_InitSentencePickInfo` | 16 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_InitSentenceChoice` | 136 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_SaveChosenSentence` | 264 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_OneChosen` | 40 | MATCH |
-| `lib/spch/spchpick` | `iSPCH_PlayChosen` | 312 | 84.2% |
-| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 760 | 39.3% |
+| `lib/spch/spchpick` | `iSPCH_PlayChosen` | 312 | 84.3% |
+| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 760 | 39.4% |
 | `lib/spch/spchpick` | `iSPCH_ChooseSingleSentence` | 176 | MATCH |
 | `lib/spch/spchpick` | `func_00242878` | 8 | MATCH |
 | `lib/spch/spchrule` | `iSPCH_SentenceUsesParm` | 176 | MATCH |

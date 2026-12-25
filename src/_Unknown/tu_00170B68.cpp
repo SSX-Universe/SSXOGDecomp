@@ -26,7 +26,7 @@ static inline void setClearColour(tRGB colour)
 {
     D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
 }
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern int D_002C5BA4;
 extern int D_002C4664;
 extern int D_002C4668;
@@ -34,12 +34,12 @@ extern int D_002C466C;
 extern int D_002C4670;
 extern int D_002C4674;
 extern int D_002C58B0;
-extern int D_002C5AC0;
+extern int mb_default;
 extern void* D_002C5B98;
 extern char* D_002C5B9C;
 extern char* D_002C5BA0;
 extern int D_002C4910;
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern char D_002B05E0[];
 extern char D_002C48F8[];
 extern char D_002B05F0[];
@@ -140,11 +140,11 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170CA0__Fv);
 #ifdef SKIP_ASM
 void func_00170CA0()
 {
-    while (D_00285290.GetInputs()) {
-        if (D_00285290.GetPad(0)->Buttons & 0xFFF0) {
+    while (gPadCache.GetInputs()) {
+        if (gPadCache.GetPad(0)->Buttons & 0xFFF0) {
             D_002C5BA4 = 1;
         }
-        if (D_00285290.GetPad(1)->Buttons & 0xFFF0) {
+        if (gPadCache.GetPad(1)->Buttons & 0xFFF0) {
             D_002C5BA4 = 1;
         }
     }
@@ -230,10 +230,10 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170F50__FPCc);
 // Plays a movie with its sound until it ends or a button is pressed.
 int func_00170F50(const char* name)
 {
-    void* memory = REAL__MEM_alloc(D_002B05E0, 0x152000, D_002C5AC0 | 0x40);
-    int picture = reinterpret_cast<int>(REAL__MEM_alloc(D_002C48F8, 0x12C000, D_002C5AC0 | 0x40));
-    void* streamBuffer = REAL__MEM_alloc(D_002B05F0, 0x12C000, D_002C5AC0 | 0x40);
-    char* feed = static_cast<char*>(REAL__MEM_alloc(D_002B0600, 0x32000, D_002C5AC0 | 0x40));
+    void* memory = REAL__MEM_alloc(D_002B05E0, 0x152000, mb_default | 0x40);
+    int picture = reinterpret_cast<int>(REAL__MEM_alloc(D_002C48F8, 0x12C000, mb_default | 0x40));
+    void* streamBuffer = REAL__MEM_alloc(D_002B05F0, 0x12C000, mb_default | 0x40);
+    char* feed = static_cast<char*>(REAL__MEM_alloc(D_002B0600, 0x32000, mb_default | 0x40));
     D_002C5B9C = feed;
     D_002C5BA0 = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(feed) & 0xFFFFFFF) | 0x30000000);
     D_002C5B98 = STREAM_create(2, 2, 2, streamBuffer, 0x12C000);
@@ -250,7 +250,7 @@ int func_00170F50(const char* name)
     SNDPLAYOPTS header;
     SNDplaysetdef(&header);
     int size = SNDSTRM_overheadtap(3, 0x1E);
-    void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, D_002C5AC0);
+    void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, mb_default);
     int stream = SNDSTRM_createtap(reinterpret_cast<int>(sound), &header, 3, 0x1E, soundBuffer, size);
     int request;
     if (STREAM_gettable(sound)) {
@@ -317,7 +317,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00171300);
 extern "C" int func_00171300(int* code)
 {
     *code = 11;
-    cPadDevice* pad = D_00285290.GetPad(0);
+    cPadDevice* pad = gPadCache.GetPad(0);
     if (!pad || !pad->Connected) {
         func_001712C8();
         return 0;
@@ -349,7 +349,7 @@ extern "C" int func_00171300(int* code)
                 if (D_002B0660[i].Buttons[++D_002C7F88[i]] == 8) {
                     *code = D_002B0660[i].Code;
                     func_001712C8();
-                    D_002C56E8->func_001FAEA0();
+                    gpBXAudio->func_001FAEA0();
                     return 1;
                 }
             } else {
@@ -579,7 +579,7 @@ int cFE3DCharSelScreen::func_0016DC60()
                 continue;
             }
             if (gGameData.func_00154578(D_00280FA0[i].Rider)) {
-                D_002C56E8->func_001FAEA0();
+                gpBXAudio->func_001FAEA0();
                 UnknownB30 = 1;
                 func_00170480(UnknownB3C->Unknown46C);
                 UnknownB34 = 1;
@@ -596,18 +596,18 @@ int cFE3DCharSelScreen::func_0016DC60()
                 }
                 UnknownBA0 = 1;
             } else {
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             }
         }
     } else if (buttons & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         int player = UnknownB3C->Unknown46C;
         ASSERT(player < 2);
         reinterpret_cast<int*>(UnknownB3C->Unknown474)[player] = 0;
         UnknownB3C->func_00168030();
         return 3;
     } else if (buttons & 0x10) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         UnknownB3C->func_00168030();
         func_001707A8(7, -1);
         UnknownB3C->Unknown4F4 = 1;
@@ -713,4 +713,26 @@ bool func_001720B0(const int* object)
 {
     return object[0xBA0 / 4] == 0;
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_00280F38[26] = {
+    384, 853, -1, 383, 852, -1, 382, 848, -1, 378, 851, -1, 377, 847, -1, 379, 850, -1, 381, 849, -1, 380, 854, -1,
+    -1, 0,
+};
+
+tFE3DRiderItem D_00280FA0[8] = {
+    { 3, 384 }, { 4, 383 }, { 7, 382 }, { 5, 381 }, { 0, 380 }, { 6, 379 }, { 1, 378 }, { 2, 377 },
+};
+
+tFE3DSlot D_00280FE0[8] = {
+    { 1, 282 }, { 4, 284 }, { 7, 283 }, { 3, 285 }, { 2, 281 }, { 6, 280 }, { 5, 279 }, { 0, 278 },
+};
+
+int D_00281020[49] = {
+    -3, 378, 309, -999, -3, 383, 308, -999, -3, 382, 311, -999, -3, 384, 307, -999, -4, 377, 312, -999, -4, 379,
+    314, -999, -4, 381, 316, -999, -4, 380, 318, -999, -6, 377, 317, -999, -6, 379, 313, -999, -6, 381, 315, -999,
+    -6, 380, 310, -999, -999,
+};
 #endif

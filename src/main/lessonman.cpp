@@ -264,9 +264,9 @@ void cLessonCues::func_0012F528(int cue)
     if (Current != cue) {
         Current = cue;
         if (static_cast<unsigned int>(cue) < 12) {
-            tLessonCueList& list = D_002AA050[cue];
+            tLessonCueList& list = kLessonCueLists[cue];
             tLessonCue& entry = list.Cues[BXrand() % list.Count];
-            D_002C56E8->func_001F2850(entry.Speech);
+            gpBXAudio->func_001F2850(entry.Speech);
             Script.func_0012F698();
             for (int i = 0; i < 4; i++) {
                 if (entry.Scripts[i]) {
@@ -303,7 +303,7 @@ void cLessonScript::func_0012F628()
     Unknown08 = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
     for (int i = 0; i < 18; i++) {
-        D_00278068.Anims[i]->func_0012F298();
+        gLessonAnims.Anims[i]->func_0012F298();
     }
 }
 #endif
@@ -317,7 +317,7 @@ void cLessonScript::func_0012F698()
     Unknown08 = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
     for (int i = 0; i < 18; i++) {
-        D_00278068.Anims[i]->func_0012F298();
+        gLessonAnims.Anims[i]->func_0012F298();
     }
 }
 #endif
@@ -345,7 +345,7 @@ INCLUDE_ASM("main/lessonman", func_0012F748__13cLessonScript);
 void cLessonScript::func_0012F748()
 {
     for (int i = 0; i < 18; i++) {
-        D_00278068.Anims[i]->func_0012F2A8();
+        gLessonAnims.Anims[i]->func_0012F2A8();
     }
     tLessonTrack* track_ = Tracks;
     for (int i = 0; i < 32; i++, track_++) {
@@ -447,7 +447,7 @@ INCLUDE_ASM("main/lessonman", func_0012FA08__13cLessonScripti);
 void cLessonScript::func_0012FA08(int anim)
 {
     int index = func_0012F9E0(anim);
-    D_00278068.func_00131B00(index);
+    gLessonAnims.func_00131B00(index);
 }
 #endif
 
@@ -456,7 +456,7 @@ INCLUDE_ASM("main/lessonman", func_0012FA30__13cLessonScripti);
 void cLessonScript::func_0012FA30(int anim)
 {
     int index = func_0012F9E0(anim);
-    D_00278068.func_00131AC0(index);
+    gLessonAnims.func_00131AC0(index);
 }
 #endif
 
@@ -490,7 +490,7 @@ void cLessonScript::func_0012FA58(cScreenOverlay* overlay)
             func_001A90B8(overlay, 0x7D, 0, 20.0f, 20.0f, 1.0f, 1.0f);
         }
         D_00295E90.func_0011ED18(0xF);
-        D_00278068.func_0012F4B8(overlay);
+        gLessonAnims.func_0012F4B8(overlay);
     }
 }
 #endif
@@ -1478,4 +1478,190 @@ void func_00131B68(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// A tLessonAnim as it is written out, with room for eight frames (descriptive name).
+struct tLessonAnimData {
+    int NumFrames;
+    float X;
+    float Y;
+    int Flags;
+    float Duration;
+    int Frame;
+    int State;
+    float Time;
+    int Frames[8];
+};
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tLessonAnimData D_00277BE8 = { 1, 38.0f, 37.0f, 0, 0.0f, 0, 0, 0.0f, { 136, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277C28 = { 1, 38.0f, 68.0f, 0, 0.0f, 0, 0, 0.0f, { 138, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277C68 = { 1, 22.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 135, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277CA8 = { 1, 51.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 137, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277CE8 = { 1, 179.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 127, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277D28 = { 1, 196.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 128, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277D68 = { 1, 216.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 129, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277DA8 = { 1, 196.0f, 75.0f, 0, 0.0f, 0, 0, 0.0f, { 130, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277DE8 = { 1, 192.0f, 12.0f, 0, 0.0f, 0, 0, 0.0f, { 139, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277E28 = { 1, 37.0f, 12.0f, 0, 0.0f, 0, 0, 0.0f, { 141, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277E68 = { 1, 194.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 140, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277EA8 = { 1, 38.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 142, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277EE8 = { 1, 71.0f, 68.0f, 0, 0.0f, 0, 0, 0.0f, { 132, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277F28 = { 1, 71.0f, 8e+01f, 0, 0.0f, 0, 0, 0.0f, { 134, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277F68 = { 1, 55.0f, 79.0f, 0, 0.0f, 0, 0, 0.0f, { 131, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277FA8 = { 1, 75.0f, 79.0f, 0, 0.0f, 0, 0, 0.0f, { 133, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00277FE8 = { 1, 95.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 143, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimData D_00278028 = { 1, 144.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 144, 0, 0, 0, 0, 0, 0, 0 } };
+
+tLessonAnimSet gLessonAnims = { 2e+01f, 2e+01f, { reinterpret_cast<tLessonAnim*>(&D_00277BE8), reinterpret_cast<tLessonAnim*>(&D_00277C28), reinterpret_cast<tLessonAnim*>(&D_00277C68), reinterpret_cast<tLessonAnim*>(&D_00277CA8), reinterpret_cast<tLessonAnim*>(&D_00277CE8), reinterpret_cast<tLessonAnim*>(&D_00277D28), reinterpret_cast<tLessonAnim*>(&D_00277D68), reinterpret_cast<tLessonAnim*>(&D_00277DA8), reinterpret_cast<tLessonAnim*>(&D_00277EE8), reinterpret_cast<tLessonAnim*>(&D_00277F28), reinterpret_cast<tLessonAnim*>(&D_00277F68), reinterpret_cast<tLessonAnim*>(&D_00277FA8), reinterpret_cast<tLessonAnim*>(&D_00277FE8), reinterpret_cast<tLessonAnim*>(&D_00278028), reinterpret_cast<tLessonAnim*>(&D_00277DE8), reinterpret_cast<tLessonAnim*>(&D_00277E28), reinterpret_cast<tLessonAnim*>(&D_00277E68), reinterpret_cast<tLessonAnim*>(&D_00277EA8) } };
+
+int D_002AA698[18] = {
+    0x500000, 0x800000, 5, 0x10000A, 0x300000, 0x12, 0x20000A, 0x300000, 0, 0x10000B, 0x300000, 0x12, 0x20000B,
+    0x300000, 0, 0x900000, 0x700000, 0x400000,
+};
+
+int D_002AA6E0[12] = {
+    0x500000, 0x800000, 5, 0x100008, 0x300000, 0x1E, 0x200008, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+};
+
+int D_002AA710[14] = {
+    0x500000, 0x800000, 2, 0x100002, 0x100003, 0x300000, 0x1E, 0x200002, 0x200003, 0x300000, 0x1E, 0x900000,
+    0x700000, 0x400000,
+};
+
+int D_002AA748[12] = {
+    0x500000, 0x800000, 3, 0x100013, 0x300000, 0x1E, 0x200013, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+};
+
+int D_002AA778[12] = {
+    0x500000, 0x800000, 3, 0x100013, 0x300000, 0x78, 0x200013, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+};
+
+int D_002AA7A8[18] = {
+    0x600000, 0x800000, 5, 0x10000E, 0x10000F, 0x100010, 0x100011, 0x300000, 0x1E, 0x20000E, 0x20000F, 0x200010,
+    0x200011, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+};
+
+int D_002AA7F0[25] = {
+    0x600000, 0x10000E, 0x300000, 0x78, 0x20000E, 0x300000, 0x1E, 0x100010, 0x10000F, 0x300000, 0x78, 0x200010,
+    0x20000F, 0x300000, 0x1E, 0x10000E, 0x100011, 0x300000, 0x78, 0x20000E, 0x200011, 0x300000, 0x1E, 0x700000,
+    0x400000,
+};
+
+int D_002AA858[41] = {
+    0x600000, 0x10000E, 0x300000, 0x3C, 0x20000E, 0x300000, 0x1E, 0x100010, 0x10000F, 0x300000, 0x3C, 0x200010,
+    0x20000F, 0x300000, 0x1E, 0x10000E, 0x100011, 0x300000, 0x3C, 0x20000E, 0x200011, 0x300000, 0x1E, 0x10000E,
+    0x100010, 0x300000, 0x3C, 0x20000E, 0x200010, 0x300000, 0x1E, 0x10000F, 0x100011, 0x300000, 0x3C, 0x20000F,
+    0x200011, 0x300000, 0x1E, 0x700000, 0x400000,
+};
+
+int D_002AA900[23] = {
+    0x500000, 0x100013, 0x100002, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200002, 0x300000, 0x1E, 0x100013,
+    0x100003, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200003, 0x300000, 0x1E, 0x700000, 0x400000,
+};
+
+int D_002AA960[23] = {
+    0x500000, 0x100013, 0x300000, 0x78, 0x200013, 0x100002, 0x300000, 0x78, 0x200002, 0x300000, 0x1E, 0x100013,
+    0x300000, 0x78, 0x200013, 0x100003, 0x300000, 0x78, 0x200003, 0x300000, 0x1E, 0x700000, 0x400000,
+};
+
+int D_002AA9C0[12] = {
+    0x500000, 0x800000, 5, 0x100014, 0x300000, 0x1E, 0x200014, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+};
+
+int D_002AA9F0[23] = {
+    0x500000, 0x100013, 0x100000, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200000, 0x300000, 0x1E, 0x100013,
+    0x100001, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200001, 0x300000, 0x1E, 0x700000, 0x400000,
+};
+
+int D_002AAA50[18] = {
+    0x500000, 0x800000, 2, 0x100013, 0x100000, 0x100002, 0x300000, 0x78, 0x200013, 0x300000, 0x3C, 0x200000,
+    0x200002, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+};
+
+int D_002AAA98[16] = {
+    0x500000, 0x800000, 2, 0x100013, 0x100001, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200001, 0x300000, 0x1E,
+    0x900000, 0x700000, 0x400000,
+};
+
+int D_002AAAD8[27] = {
+    0x500000, 0x100013, 0x100000, 0x300000, 0x78, 0x200013, 0x200000, 0x100002, 0x300000, 0x78, 0x200002, 0x300000,
+    0x1E, 0x100013, 0x100001, 0x300000, 0x78, 0x200013, 0x200001, 0x100003, 0x300000, 0x78, 0x200003, 0x300000,
+    0x1E, 0x700000, 0x400000,
+};
+
+int D_002C4140[1] = { 0x400000 };
+
+tLessonCue D_002AA308[3] = {
+    { 4, { D_002AA698, 0, 0, 0 } }, { 5, { D_002AA698, 0, 0, 0 } }, { 6, { D_002AA698, 0, 0, 0 } },
+};
+
+tLessonCue D_002AA348[5] = {
+    { 7, { D_002AA6E0, 0, 0, 0 } }, { 8, { D_002AA6E0, 0, 0, 0 } }, { 9, { D_002C4140, 0, 0, 0 } },
+    { 10, { D_002C4140, 0, 0, 0 } }, { 11, { D_002C4140, 0, 0, 0 } },
+};
+
+tLessonCue D_002AA3B0[5] = {
+    { 12, { D_002C4140, 0, 0, 0 } }, { 13, { D_002AA710, 0, 0, 0 } }, { 14, { D_002AA748, 0, 0, 0 } },
+    { 15, { D_002AA748, 0, 0, 0 } }, { 16, { D_002C4140, 0, 0, 0 } },
+};
+
+tLessonCue D_002AA418[1] = { { 17, { D_002AA710, 0, 0, 0 } } };
+
+tLessonCue D_002AA430[3] = {
+    { 18, { D_002AA748, 0, 0, 0 } }, { 19, { D_002AA778, 0, 0, 0 } }, { 20, { D_002AA778, 0, 0, 0 } },
+};
+
+tLessonCue D_002AA470[3] = {
+    { 21, { D_002AA7A8, 0, 0, 0 } }, { 22, { D_002AA7F0, 0, 0, 0 } }, { 23, { D_002AA858, 0, 0, 0 } },
+};
+
+tLessonCue D_002AA4B0[7] = {
+    { 24, { D_002C4140, 0, 0, 0 } }, { 25, { D_002AA900, 0, 0, 0 } }, { 26, { D_002C4140, 0, 0, 0 } },
+    { 27, { D_002C4140, 0, 0, 0 } }, { 28, { D_002AA960, 0, 0, 0 } }, { 29, { D_002C4140, 0, 0, 0 } },
+    { 30, { D_002C4140, 0, 0, 0 } },
+};
+
+tLessonCue D_002AA540[4] = {
+    { 31, { D_002C4140, 0, 0, 0 } }, { 32, { D_002AA9C0, 0, 0, 0 } }, { 33, { D_002AA7A8, 0, 0, 0 } },
+    { 34, { D_002C4140, 0, 0, 0 } },
+};
+
+tLessonCue D_002AA590[4] = {
+    { 35, { D_002C4140, 0, 0, 0 } }, { 36, { D_002AAAD8, 0, 0, 0 } }, { 37, { D_002C4140, 0, 0, 0 } },
+    { 38, { D_002AA9F0, 0, 0, 0 } },
+};
+
+tLessonCue D_002AA5E0[2] = { { 39, { D_002AAA50, 0, 0, 0 } }, { 40, { D_002C4140, 0, 0, 0 } } };
+
+tLessonCue D_002AA608[2] = { { 41, { D_002AAA98, 0, 0, 0 } }, { 42, { D_002AA9F0, 0, 0, 0 } } };
+
+tLessonCue D_002AA630[5] = {
+    { 43, { D_002AAA50, 0, 0, 0 } }, { 44, { D_002AA7A8, 0, 0, 0 } }, { 45, { D_002C4140, 0, 0, 0 } },
+    { 46, { D_002C4140, 0, 0, 0 } }, { 47, { D_002C4140, 0, 0, 0 } },
+};
+
+// The lines and picture scripts of each cue.
+tLessonCueList kLessonCueLists[12] = {
+    { 3, D_002AA308 }, { 5, D_002AA348 }, { 5, D_002AA3B0 }, { 1, D_002AA418 }, { 3, D_002AA430 },
+    { 3, D_002AA470 }, { 7, D_002AA4B0 }, { 4, D_002AA540 }, { 4, D_002AA590 }, { 2, D_002AA5E0 },
+    { 2, D_002AA608 }, { 5, D_002AA630 },
+};
 #endif

@@ -14,7 +14,7 @@ float func_00165B00();
 #include "main/memcard.h"
 #include "bx/appman.h"
 #include "sound/bxaudio.h"
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 static inline const t4Matrix& checkAligned(const t4Matrix* m)
 {
     ASSERT((reinterpret_cast<int>(m) & 0xF) == 0);
@@ -45,7 +45,7 @@ float fSin(float angle);
 #include "object/instanceid.h"
 #include "render/ps2graphicsman.h"
 #include "object/objunknown346488.h"
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern cCourseData gCourseData;
 extern int D_00280EF8[];
 extern int D_00280F08[];
@@ -791,11 +791,11 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DEA0__11cFE3DScreeni);
 void cFE3DScreen::func_0016DEA0(int frames)
 {
     if (UnknownB24 >= frames) {
-        D_002C56E8->func_001F87F8();
+        gpBXAudio->func_001F87F8();
         func_00170BB8();
         func_00170F50(D_002B0468);
         func_00170C30();
-        D_002C56E8->func_001F86C8();
+        gpBXAudio->func_001F86C8();
         UnknownB24 = 0;
     }
 }
@@ -1624,7 +1624,7 @@ void cFE3DScreen::func_0016FE18(int id, int list)
     func_0016EEC0(func_0016F348(list), list);
     if (UnknownB1C && UnknownB38 != 3) {
         UnknownB1C = 0;
-        D_002C56E8->func_001EF8F0(func_0016F160(), 0);
+        gpBXAudio->func_001EF8F0(func_0016F160(), 0);
     }
 }
 #endif
@@ -1736,15 +1736,15 @@ void cFE3DScreen::func_001701F0(int player)
 {
     int pressed = 0;
     int held = 0;
-    if (D_00285290.GetPad(0)->Connected && (!UnknownB3C->Unknown470 || D_00285290.GetPad(1)->Connected)) {
+    if (gPadCache.GetPad(0)->Connected && (!UnknownB3C->Unknown470 || gPadCache.GetPad(1)->Connected)) {
         if (player == -1) {
-            for (int i = 0; i < D_00285290.NumPads; i++) {
-                cPadDevice* pad = D_00285290.GetPad(i);
+            for (int i = 0; i < gPadCache.NumPads; i++) {
+                cPadDevice* pad = gPadCache.GetPad(i);
                 held |= pad->Buttons;
                 pressed |= pad->Buttons & ~pad->LastButtons;
             }
         } else {
-            cPadDevice* pad = D_00285290.GetPad(player);
+            cPadDevice* pad = gPadCache.GetPad(player);
             pressed = pad->Buttons & ~pad->LastButtons;
             held = pad->Buttons;
         }
@@ -1805,14 +1805,14 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170480__11cFE3DScreeni);
 // Says the line of the entry given, or of the one the module has picked.
 void cFE3DScreen::func_00170480(int index)
 {
-    reinterpret_cast<cSpeechSys*>(D_002C56E8)->func_00209730(0);
+    reinterpret_cast<cSpeechSys*>(gpBXAudio)->func_00209730(0);
     if (index == -1) {
         int value = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), 0) + 1;
-        D_002C56E8->func_001EF8F0(func_0016F160(), value);
+        gpBXAudio->func_001EF8F0(func_0016F160(), value);
     } else {
         int list = func_0016F160();
         int value = func_0016F2D8(func_0016F348(index), index);
-        D_002C56E8->func_001EF8F0(list, value + 1);
+        gpBXAudio->func_001EF8F0(list, value + 1);
     }
 }
 #endif
@@ -1851,7 +1851,7 @@ void cFE3DScreen::func_00170590(int buttons, int player, int skip)
                 return;
             }
             if (!steps) {
-                D_002C56E8->func_001FAF48();
+                gpBXAudio->func_001FAF48();
             }
             current = next;
             func_0016F018(func_0016F348(player), player);
@@ -2186,4 +2186,17 @@ extern "C" void func_00170B00(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_00280EC8[11] = { 260, 429, 428, 427, 426, 425, 424, 423, 423, 423, 423 };
+
+int D_00280EF8[4] = { -8, 285, -999, -999 };
+
+int D_00280F08[4] = { -8, 286, -999, -999 };
+
+int D_00280F18[4] = { -8, 287, -999, -999 };
+
+float D_00280F28[4] = { 0 };
 #endif

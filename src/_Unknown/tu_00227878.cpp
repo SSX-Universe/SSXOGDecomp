@@ -487,3 +487,10 @@ extern "C" void func_00228378(void)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+SNDGRAPH* D_0029A7E8[8] = { 0 };
+
+SNDGLOBALSTATE sndgs = { 0 };
+#endif

@@ -376,3 +376,14 @@ void func_001829E0(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+const tPadKey kPadKeys[14] = {
+    { 0x100, 27, 27 }, { 0x80, 13, 13 }, { 0x10, 97, 65 }, { 0x20, 98, 66 }, { 0x40, 99, 67 }, { 0x800, 100, 68 },
+    { 0x100008, 19200, 18176 }, { 0x80004, 19712, 20224 }, { 0x40002, 20480, 20736 }, { 0x20001, 18432, 18688 },
+    { 0x400, 114, 114 }, { 0x2000, 82, 82 }, { 0x200, 108, 108 }, { 0x1000, 76, 76 },
+};
+
+cPadCache gPadCache = { 0 };
+#endif

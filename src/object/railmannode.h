@@ -702,7 +702,7 @@ public:
 float fSin(float angle); // the sine
 
 // A sine wave's first quarter in steps of ten degrees: the bend of a fence along its length.
-extern float D_00277BC0[9];
+extern float kFenceNetProfile[9];
 
 // Size 0x370.
 class cFenceNode : public cControllerNode, private cFenceNodeState {

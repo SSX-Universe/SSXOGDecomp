@@ -259,7 +259,7 @@ public:
 };
 
 // The sound system object, made by SSXAUDIO_Init.
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 
 void SSXAUDIO_Init();
 void SSXAUDIO_DeInit();

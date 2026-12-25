@@ -178,7 +178,7 @@ int vif1IntcHandler(int cause)
 {
     unsigned long fpRegisters[32];
     saveRegisters(fpRegisters);
-    cPS2IntC* intc = &D_00296620;
+    cPS2IntC* intc = &gPS2IntC;
     if (VIF1_STAT & 0x400) {
         VIF1_FBRST = 8;
     }

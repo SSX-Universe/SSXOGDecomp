@@ -70,7 +70,7 @@ INCLUDE_ASM("mem/memvalid", func_0023B638);
 // Walks a class's blocks and free list; 0 when something doesn't link up.
 extern "C" int func_0023B638(int classID)
 {
-    MEMCLASS* mem = D_002A33C8[classID & 0xF];
+    MEMCLASS* mem = memclass[classID & 0xF];
     if (mem->mutex) {
         takeThreadLock(mem->mutex);
     }
@@ -149,7 +149,7 @@ extern "C" int func_0023B858(void)
     int ok = 1;
 
     for (int i = 0; i < 16 && ok; i++) {
-        if (D_002A33C8[i] != 0) {
+        if (memclass[i] != 0) {
             ok = func_0023B638(i);
         }
     }

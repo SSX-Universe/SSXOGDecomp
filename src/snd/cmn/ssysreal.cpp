@@ -44,3 +44,8 @@ extern "C" void func_00224D38(void)
 {
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int systaskadded[2] = { 0 };
+#endif

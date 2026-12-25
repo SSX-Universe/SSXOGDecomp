@@ -9,7 +9,7 @@
 #include "math/matrix3.h"
 #include "sound/bxaudio.h"
 
-extern cBXAudio* D_002C56E8; // the sound system object
+extern cBXAudio* gpBXAudio; // the sound system object
 #include "ui/overlaycolours.h"
 
 class cUnknown1EAC20Base;
@@ -3391,7 +3391,7 @@ int func_0014CD18(int self, int clip, int arg, int priority)
     if (result == 0x1A6) {
         return 0x1A6;
     }
-    D_002C56E8->func_001FCEB8(sound);
+    gpBXAudio->func_001FCEB8(sound);
     player->Unknown08 = result;
     return result;
 }
@@ -5553,4 +5553,15 @@ void cUnknown151980::func_00152330()
     Unknown0C = 0;
     Unknown18 = 0;
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tUnknownStartRow D_0027A528[3] = {
+    { { 343, 344, 346, 347, 348, 349, 350, 345, 342 } }, { { 352, 353, 355, 356, 357, 358, 359, 354, 351 } },
+    { { 361, 362, 364, 365, 366, 367, 368, 363, 360 } },
+};
+
+// What a clip's description starts as.
+int D_002AEC68[3] = { 0, 19, 136 };
 #endif

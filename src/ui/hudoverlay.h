@@ -57,7 +57,7 @@ struct tHUDTable {
 };
 
 extern int D_002C512C; // the layout in use
-extern tHUDTable D_0028F6F0[];
+extern tHUDTable gHUDLayouts[];
 
 class cHUDOverlay : public cScreenOverlay {
 public:

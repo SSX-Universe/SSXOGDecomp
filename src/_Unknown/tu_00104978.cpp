@@ -80,3 +80,6 @@ extern "C" void func_00104978(cBoarder* rider)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00104978", _GLOBAL_$I$func_00104978);
+
+#ifdef SKIP_ASM
+#endif

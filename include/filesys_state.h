@@ -91,12 +91,12 @@ struct FILE_FILEDEVICE {
     /* 0x24 */ FILEOPERATION_def* opqhead;       // queued operations, by priority
     /* 0x28 */ FILEBIG_def* bigfilelist;         // the added big files
 };
-extern FILE_FILEDEVICE D_002A3358;
+extern FILE_FILEDEVICE gFileDevice;
 extern char currentdirectory[];      // the current directory
 extern const char* D_002C59BC; // the disc prefix, "cd:"
 extern const char* D_002C59C8; // the host prefix
 extern int opcount;         // the next operation's count, 1 to 0xFFFFF
-extern int D_002C5AC0;         // the default memory flags
+extern int mb_default;         // the default memory flags
 extern int currentfilesystem;         // the file system in use: 1 the disc, 2 the host
 extern int availablefilesystems;         // the ones that can be used: bit 0 the disc, bit 1 the host
 extern "C" {
@@ -118,6 +118,6 @@ void func_0023EA60(int mutex);
 #define freehandle func_00238BC8
 #define iFILE_perror iFILE_perror
 
-#define OPVALID(op) (((op) & 0xFFFFF) == (D_002A3358.oplist[((OP_def*)&(op))->sep.index].op.id & 0xFFFFF))
+#define OPVALID(op) (((op) & 0xFFFFF) == (gFileDevice.oplist[((OP_def*)&(op))->sep.index].op.id & 0xFFFFF))
 
 #endif /* FILESYS_STATE_H */

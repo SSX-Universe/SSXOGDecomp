@@ -451,3 +451,8 @@ extern "C" int func_0022E9E0(int stream, int holdtime, const char* name, int off
     return SNDSTRM_queuefile(stream, holdtime, name, offset);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+SNDPACKETCHAN* sndpps[8] = { 0 };
+#endif

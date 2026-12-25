@@ -38,11 +38,11 @@ extern int D_002C582C;
 
 // Shift-JIS tables: the first code and first character of the digits, capitals and small letters, the codes of the
 // punctuation from the space on, and the characters of the 0x81 row from 0x8140 on.
-extern const unsigned short D_00298720[3][2];
+extern const unsigned short kSjisAsciiRanges[3][2];
 extern const unsigned short kSjisPunctuation[];
 extern const char kSJISPunctuationToAscii[];
 // The second byte the digits, capitals and small letters start at in the 0x82 row, each with its first character.
-extern const unsigned char D_002C5878[3][2];
+extern const unsigned char kSjisTrailRanges[3][2];
 
 // The icon.sys file of a save (Sony's sceMcIconSys). Size 0x3C4.
 struct tMemCardIconSys {
@@ -63,10 +63,10 @@ struct tMemCardIconSys {
 };
 extern tMemCardIconSys gMemCardIconSys;
 // The colours and lights the icon.sys is given.
-extern const char kMemCardIconBgColour[0x40];
-extern const char kMemCardIconLightDir[0x30];
-extern const char kMemCardIconLightColour[0x30];
-extern const char kMemCardIconAmbient[0x10];
+extern const int kMemCardIconBgColour[4][4];
+extern const float kMemCardIconLightDir[3][4];
+extern const float kMemCardIconLightColour[3][4];
+extern const float kMemCardIconAmbient[4];
 int ASYNCFILE_load(const char* name, int flags);
 int ASYNCFILE_release(int handle, void** data, int* size);
 int ASYNCFILE_getstatus(int handle);
@@ -1398,7 +1398,7 @@ short asciiToShiftJIS(unsigned char c)
     if (offset != 0) {
         code = kSjisPunctuation[c - (offset + 0x1F)];
     } else {
-        code = D_00298720[range][0] + c - D_00298720[range][1];
+        code = kSjisAsciiRanges[range][0] + c - kSjisAsciiRanges[range][1];
     }
     return (code << 8) | (code >> 8);
 }
@@ -1425,7 +1425,7 @@ unsigned char shiftJISToAscii(int code)
         } else if (second >= 0x81 && second < 0x9B) {
             range = 2;
         }
-        return second - D_002C5878[range][0] + D_002C5878[range][1];
+        return second - kSjisTrailRanges[range][0] + kSjisTrailRanges[range][1];
     }
     return 0;
 }
@@ -1445,4 +1445,43 @@ void func_00213398(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+const int kMemCardIconBgColour[4][4] = { { 128, 0, 0, 0 }, { 0, 128, 0, 0 }, { 0, 0, 128, 0 }, { 128, 128, 128, 0 } };
+
+const float kMemCardIconLightDir[3][4] = {
+    { 0.5f, 0.5f, 0.5f, 0.0f }, { 0.0f, -0.4f, -0.1f, 0.0f }, { -0.5f, -0.5f, 0.5f, 0.0f },
+};
+
+const float kMemCardIconLightColour[3][4] = {
+    { 0.48f, 0.48f, 0.03f, 0.0f }, { 0.5f, 0.33f, 0.2f, 0.0f }, { 0.14f, 0.14f, 0.38f, 0.0f },
+};
+
+const float kMemCardIconAmbient[4] = { 0.5f, 0.5f, 0.5f, 0.0f };
+
+const unsigned short kSjisAsciiRanges[3][2] = { { 0x824F, 0x30 }, { 0x8260, 0x41 }, { 0x8281, 0x61 } };
+
+const unsigned short kSjisPunctuation[36] = {
+    0x8140, 0x8149, 0x8168, 0x8194, 0x8190, 0x8193, 0x8195, 0x8166, 0x8169, 0x816A, 0x8196, 0x817B, 0x8143, 0x817C,
+    0x8144, 0x815E, 0x8146, 0x8147, 0x8171, 0x8181, 0x8172, 0x8148, 0x8197, 0x816D, 0x818F, 0x816E, 0x814F, 0x8151,
+    0x8165, 0x816F, 0x8162, 0x8170, 0x8150, 0, 0, 0,
+};
+
+const char kSJISPunctuationToAscii[88] = {
+    32, 0, 0, 44, 46, 0, 58, 59, 63, 33, 0, 0, 0, 0, 0, 94, 126, 95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0,
+    0, 124, 0, 0, 96, 39, 0, 34, 40, 41, 0, 0, 91, 93, 123, 125, 60, 62, 0, 0, 0, 0, 0, 0, 0, 0, 43, 45, 0, 0, 0,
+    0, 61, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 92, 36, 0, 0, 37, 35, 38, 42, 64,
+};
+
+tMemCardIconSys gMemCardIconSys = { 0 };
+
+int D_002C5820 = 0;
+
+int D_002C5824 = 0;
+
+int D_002C5828 = 0;
+
+int D_002C582C = 0;
 #endif

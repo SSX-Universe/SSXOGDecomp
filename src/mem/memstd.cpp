@@ -12,7 +12,7 @@ INCLUDE_ASM("mem/memstd", func_0023B3E8);
 extern "C" void func_0023B3E8(void)
 {
     for (int i = 0; i < 16; i++) {
-        if (D_002A33C8[i] != 0) {
+        if (memclass[i] != 0) {
             MEMCLASS_remove(i);
         }
     }
@@ -49,7 +49,7 @@ extern "C" const char* func_0023B468(void* data)
     const char* name = 0;
 
     if (block->type & 0x100) {
-        name = static_cast<char*>(data) + block->size + D_002A33C8[block->type & 0xF]->infosize;
+        name = static_cast<char*>(data) + block->size + memclass[block->type & 0xF]->infosize;
     }
     return name;
 }
@@ -67,6 +67,6 @@ INCLUDE_ASM("mem/memstd", MEM_tailsize);
 #ifdef SKIP_ASM
 extern "C" int MEM_tailsize(int type)
 {
-    return D_002A33C8[type & 0xF]->infosize;
+    return memclass[type & 0xF]->infosize;
 }
 #endif

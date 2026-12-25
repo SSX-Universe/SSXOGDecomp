@@ -41,8 +41,8 @@ int textLength(const unsigned short* text); // its length
 void func_0019A7F8(unsigned short* dest, const unsigned short* source);
 void formatText(unsigned short* dest, const unsigned short* format, ...);
 
-extern cPadCache D_00285290;
-extern int D_002C5AC0; // the current memory class
+extern cPadCache gPadCache;
+extern int mb_default; // the current memory class
 extern char D_002C8FF0[]; // the value of $gp
 
 // The front end (_Unknown/tu_00165A10). Size 0x4F8.
@@ -304,7 +304,7 @@ int cUnknown1837F0::func_00183920()
 {
     for (;;) {
         WaitSema(SemaId);
-        D_00285290.ReadPads(Read);
+        gPadCache.ReadPads(Read);
         cLoadModule::func_002168C8();
     }
 }
@@ -337,7 +337,7 @@ void cApplication::func_001839D0(int value)
 {
     Unknown6E8 = value;
     if (!value) {
-        while (D_00285290.GetInputs()) {
+        while (gPadCache.GetInputs()) {
         }
     }
 }
@@ -362,7 +362,7 @@ void cApplication::Init(const char* name)
     debug_printf("cApplication::Init(%s)\n", name);
     Unknown00C = name;
     func_001840E0();
-    D_00285290.init();
+    gPadCache.init();
     D_002C80C0.func_001837F0();
     Unknown6F4 = 0;
     Unknown6E8 = 0;
@@ -379,8 +379,8 @@ void cApplication::Init(const char* name)
     Unknown6F4 = new ("FirstLoadMan", 0x10) cUnknown216FF8;
     func_001EAED8();
     func_00219378();
-    int memoryClass = D_002C5AC0;
-    D_002C5AC0 = 0;
+    int memoryClass = mb_default;
+    mb_default = 0;
     FILESYS_addbigsync("data/speech/speech.big", 0, 100, &D_002C4DC4);
     FILESYS_addbigsync("data/audio/audio.big", 0, 100, &D_002C4DBC);
     FILESYS_addbigsync("data/char/mdlps2.big", 0, 100, &D_002C4DB4);
@@ -389,7 +389,7 @@ void cApplication::Init(const char* name)
     FILESYS_addbigsync("data/audio/music.big", 0, 100, &D_002C4DC0);
     Unknown6F0 = 0;
     Game = 0;
-    D_002C5AC0 = memoryClass;
+    mb_default = memoryClass;
     Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
     ModelNames.fill();
     sprintf(BuildDate, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
@@ -415,7 +415,7 @@ void cApplication::Purge()
     RemoveIntcHandler(3, Unknown000);
     D_002C80C0.func_001838B0();
     freeTextTable();
-    D_00285290.purge();
+    gPadCache.purge();
     D_002795B8.func_00146C20();
     D_002795B8.func_00146B60(0);
     delete reinterpret_cast<cPS2BezierMan*>(Unknown6D8);
@@ -618,7 +618,7 @@ void cUnknown184250::func_001844E8()
     D_002852F8.func_001839D0(1);
     int steps = 0;
     while (!Done) {
-        while (!Done && D_00285290.GetInputs()) {
+        while (!Done && gPadCache.GetInputs()) {
             func_00184848();
             steps++;
         }
@@ -655,8 +655,8 @@ INCLUDE_ASM("bx/appman", func_001847C8__14cUnknown184250);
 int cUnknown184250::func_001847C8()
 {
     int pressed = 0;
-    for (int i = 0; i < D_00285290.NumPads; i++) {
-        cPadDevice* pad = D_00285290.GetPad(i);
+    for (int i = 0; i < gPadCache.NumPads; i++) {
+        cPadDevice* pad = gPadCache.GetPad(i);
         pressed |= pad->Buttons & ~pad->LastButtons;
     }
     return pressed;

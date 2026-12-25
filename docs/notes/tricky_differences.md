@@ -859,3 +859,6 @@ these first when a ported function is a near-match.
      go elsewhere; `scripts/compare_run.py <unit> <symbol> -n 200` runs both versions on the same random memory and compares
      calls and stores. Together they found that the replay's step cleans up in state 11, records in 0 and 12, and handles
      input in every state it doesn't name.
+239. **Data (2026-12-25)**: `scripts/check_data.py` compares every variable the C++ defines with retail's bytes; run it after
+     each change to data. About 116,000 of the defined bytes are buffers that are zero in retail too. The credits text
+     (`D_00281410`) is left out on purpose: it is game text, not code.

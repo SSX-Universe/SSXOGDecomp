@@ -70,7 +70,7 @@ struct tGameSettingsView {
 
 extern tRaceSettings D_0027B810;
 extern cGameData gGameData;
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern cPathSys gPaths;
 class cCourseData;
 extern cCourseData gCourseData;
@@ -117,9 +117,9 @@ struct tAIUnknown27E9A8 {
     int Unknown04;
     int Unknown08;
 };
-extern tAIUnknown27E9A8 D_0027E9A8[];
-extern int D_002C4694; // how many of D_0027E9A8 there are
-extern int D_0027C330;
+extern tAIUnknown27E9A8 gNews[];
+extern int D_002C4694; // how many of gNews there are
+extern int gNewRecords;
 
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
 class tPartFlags {
@@ -155,7 +155,7 @@ extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 // The sound banks' first instance, +0x8C (2 while it loads).
 static inline int soundBankState()
 {
-    return reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(D_002C56E8) + 0x351C4))[0x8C / 4];
+    return reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(gpBXAudio) + 0x351C4))[0x8C / 4];
 }
 
 // Whether the rider's models are loaded (cBoarderModel's flag, at 0x6580 of it in this game).
@@ -225,7 +225,7 @@ void cAI::InitPlayers()
             Computers[NumberOfComputersAllocated]->func_00105050(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
             Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
         } else {
-            setDefaults(Inputs[NumberOfPlayersAllocated], D_00285290.GetPad(rider->Pad));
+            setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
             Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
             Players[NumberOfPlayersAllocated]->func_00105050(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
             Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
@@ -274,7 +274,7 @@ void cAI::func_00100570()
         Inputs[i] = 0;
     }
     if (Unknown504) {
-        D_002C56E8->BANK_UnLoad(5);
+        gpBXAudio->BANK_UnLoad(5);
         delete[] Unknown504;
         Unknown504 = 0;
     }
@@ -358,11 +358,11 @@ void cAI::func_001006F0(int load, int restart)
         }
         setAIState(AIS_PreRace);
         if (load && !restart && PreRaceHandler.func_00101818()) {
-            D_002C56E8->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, Unknown504, 0x41000);
+            gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, Unknown504, 0x41000);
             if (soundBankState() == 2) {
                 do {
                     SYNCTASK_run(0);
-                    D_002C56E8->Update(1.0f / 60.0f);
+                    gpBXAudio->Update(1.0f / 60.0f);
                 } while (soundBankState() == 2);
             }
         }
@@ -822,9 +822,9 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
     int done = isScriptPlaying(gameCamera()) ^ 1;
     int i = 0;
     int pressed = 0;
-    for (; i < D_00285290.NumPads; i++) {
-        if (ai.func_00100528(i) && D_00285290.getKey(i)) {
-            cPadDevice* pad = D_00285290.GetPad(i);
+    for (; i < gPadCache.NumPads; i++) {
+        if (ai.func_00100528(i) && gPadCache.getKey(i)) {
+            cPadDevice* pad = gPadCache.GetPad(i);
             int buttons = pad->Buttons & ~pad->LastButtons;
             pad->Key = 0;
             if (D_002852F8.Language == static_cast<tLanguage>(1)) {
@@ -850,8 +850,8 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         } else {
             if (pressed) {
                 func_0015C980();
-                D_002C56E8->STREAM_Purge(2);
-                D_002C56E8->func_00209730(0);
+                gpBXAudio->STREAM_Purge(2);
+                gpBXAudio->func_00209730(0);
             } else if (!done) {
                 break;
             }
@@ -879,13 +879,13 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         break;
     case 4:
         ASSERT(!ai.IsLoading);
-        D_002C56E8->func_001F8B30(5);
+        gpBXAudio->func_001F8B30(5);
         if (pressed) {
-            D_002C56E8->STREAM_Purge(2);
-            D_002C56E8->func_00209730(0);
+            gpBXAudio->STREAM_Purge(2);
+            gpBXAudio->func_00209730(0);
             func_00102098(ai);
         } else if (done) {
-            if (D_002C56E8->STREAM_Requests(2) < 2) {
+            if (gpBXAudio->STREAM_Requests(2) < 2) {
                 func_00102098(ai);
             }
         }
@@ -930,7 +930,7 @@ void cPreRaceHandler::func_00101D88(cAI& ai)
         ai.IsLoading = 1;
         func_00147438(&D_002795B8);
         if (func_00101818()) {
-            D_002C56E8->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, ai.Unknown504, 0x41000);
+            gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, ai.Unknown504, 0x41000);
         }
     }
     State = 1;
@@ -969,7 +969,7 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
         camera->func_0015DA00((D_00277AC8 + Unknown08)->Names[3]);
     }
     if (func_00101818()) {
-        D_002C56E8->BANK_UnLoad(5);
+        gpBXAudio->BANK_UnLoad(5);
         ai.IsLoading = 1;
         D_002795B8.func_00146DF0();
         if (func_00101818()) {
@@ -1096,13 +1096,13 @@ void cCountdownHandler::OnUpdate(cAI& ai)
         }
         cReplay* replay = gameReplay();
         if (!replay || !replay->isPlayback()) {
-            D_002C56E8->StartEvent();
+            gpBXAudio->StartEvent();
         }
     } else {
         cReplay* replay = gameReplay();
         if (!replay || !replay->isPlayback()) {
             if (EA::Math::floatToInt(ai.EventTimer) % 60 == 0) {
-                D_002C56E8->func_001FEB30();
+                gpBXAudio->func_001FEB30();
             }
         }
     }
@@ -1161,7 +1161,7 @@ void cRaceHandler::OnUpdate(cAI& ai)
             }
         }
         if (racing) {
-            D_002C56E8->func_001F20D8();
+            gpBXAudio->func_001F20D8();
         }
     } else {
         ai.EventTimer += 1.0f / 60.0f;
@@ -1195,7 +1195,7 @@ void cAI::func_00102778()
     for (int i = 0; i < NumberOfPlayersAllocated; i++) {
         cPlayer* player = Players[i];
         if (func_00181688(player->Input, 0x20)) {
-            D_002C56E8->func_001FC4C0();
+            gpBXAudio->func_001FC4C0();
             player->getViewCamera()->func_0015F100();
         } else if (IsEyesViewHeld[i] && func_00181638(player->Input, 0x21)) {
             player->getViewCamera()->func_0015F170(1);
@@ -1245,7 +1245,7 @@ INCLUDE_ASM("ai/ai", func_00102908__15cEndRaceHandlerR3cAI);
 // assertions' loads are guessed from their offsets.
 void cEndRaceHandler::func_00102908(cAI& ai)
 {
-    D_002C56E8->BANK_UnLoad(5);
+    gpBXAudio->BANK_UnLoad(5);
     {
         cBxCamera* camera = gameCamera();
         camera->func_0015DA00("EndRaceLoad");
@@ -1328,7 +1328,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     func_00103DB8(ai);
     D_002852F8.getGame()->func_00189438();
     D_002852F8.getGame()->func_00103700();
-    D_002C56E8->func_00207088(9);
+    gpBXAudio->func_00207088(9);
     gGameData.func_00155D30();
     FirstScene = 0;
     tRaceSettingsAll& settings = raceSettings(gGameData);
@@ -1361,12 +1361,12 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     }
     D_002852F8.getGame()->OverlayMan->func_001A32C8(0, -1);
     D_002852F8.getGame()->OverlayMan->func_001A32C8(7, -1);
-    if (D_0027C330 >= 0) {
+    if (gNewRecords >= 0) {
         D_002852F8.getGame()->OverlayMan->showOverlay(2, -1);
     } else {
         int found = 0;
         for (int i = 0; i < D_002C4694; i++) {
-            if (static_cast<unsigned int>(D_0027E9A8[i].Unknown04 - 6) >= 3) {
+            if (static_cast<unsigned int>(gNews[i].Unknown04 - 6) >= 3) {
                 found++;
             }
         }
@@ -1400,9 +1400,9 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     ai.IsLoading = 1;
     func_00147440(&D_002795B8);
     if (FirstScene == 2) {
-        D_002C56E8->ASYNCSYS_QueueLoad("|data\\audio\\losecharsp.bnk", 5, ai.Unknown504, 0x41000);
+        gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\losecharsp.bnk", 5, ai.Unknown504, 0x41000);
     } else if (FirstScene == 1) {
-        D_002C56E8->ASYNCSYS_QueueLoad("|data\\audio\\wincharsp.bnk", 5, ai.Unknown504, 0x41000);
+        gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\wincharsp.bnk", 5, ai.Unknown504, 0x41000);
     }
     Step = kEndRaceStep1;
 }
@@ -1481,7 +1481,7 @@ INCLUDE_ASM("ai/ai", OnLoseState__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndRaceHandler::OnLoseState(cAI& ai)
 {
-    D_002C56E8->BANK_UnLoad(5);
+    gpBXAudio->BANK_UnLoad(5);
 }
 #endif
 
@@ -1692,4 +1692,19 @@ void operator delete(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tAIRaceCameras D_00277AC8[9] = {
+    { { "RaceLoaded2", "PreLoad", "RacePreRace3", "LoadBlocks", "PreBlocks2", "RaceInBlocks2" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace2", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace1", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace1", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+    { { "RaceLoaded", "PreLoad", "RacePreRace1", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
+};
 #endif

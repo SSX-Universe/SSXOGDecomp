@@ -85,7 +85,7 @@ struct tUnknownGameView { // the members of cGame two functions here set
 };
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 #include "main/gametable.h"
 extern cGameData gGameData;
 extern int D_00291648[];
@@ -122,7 +122,7 @@ struct tUnknown296950 {
     int Unknown1C;
 };
 extern tUnknown2967E0 kReplayHelpPictures[13];
-extern tUnknown296950 D_00296950[18];
+extern tUnknown296950 kReplayHelpTexts[18];
 extern char D_002C5398[];
 extern char D_002C53A0[];
 extern "C" {
@@ -272,13 +272,13 @@ void cReplayControlOverlay::updateOverlay()
     RepeatButton = 0;
     if (pressed & 1) {
         if (Target < PanelSize) {
-            D_002C56E8->func_001FC2C0();
+            gpBXAudio->func_001FC2C0();
             Moving = 1;
             Target++;
         }
     } else if (pressed & 2) {
         if (Target > 0) {
-            D_002C56E8->func_001FC2C0();
+            gpBXAudio->func_001FC2C0();
             Moving = 1;
             Target--;
         }
@@ -286,7 +286,7 @@ void cReplayControlOverlay::updateOverlay()
     int frameStep = held & 0x200;
     if (frameStep) {
         if (pressed & 0x1000) {
-            D_002C56E8->func_00209730(0);
+            gpBXAudio->func_00209730(0);
             D_002852F8.getGame()->Replay->setPlaylist(0);
             if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                 if (D_002852F8.getGame()->Replay->PlaybackTick) {
@@ -298,7 +298,7 @@ void cReplayControlOverlay::updateOverlay()
                 command = kReplayCmd_Pause;
             }
         } else if (pressed & 0x2000) {
-            D_002C56E8->func_00209730(0);
+            gpBXAudio->func_00209730(0);
             D_002852F8.getGame()->Replay->setPlaylist(0);
             if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                 if (!D_002852F8.getGame()->Replay->isEndOfPlayback() &&
@@ -356,7 +356,7 @@ void cReplayControlOverlay::updateOverlay()
             if (!repeat) {
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     if (D_002852F8.getGame()->Replay->PlaybackTick) {
-                        D_002C56E8->func_00209730(0);
+                        gpBXAudio->func_00209730(0);
                         if (pressed & 0x1000) {
                             func_001A9498();
                         }
@@ -379,7 +379,7 @@ void cReplayControlOverlay::updateOverlay()
             if (!repeat) {
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     if (D_002852F8.getGame()->Replay->PlaybackTick != D_002852F8.getGame()->Replay->RecordTick) {
-                        D_002C56E8->func_00209730(0);
+                        gpBXAudio->func_00209730(0);
                         if (pressed & 0x2000) {
                             func_001A9498();
                         }
@@ -469,7 +469,7 @@ void cReplayControlOverlay::updateOverlay()
             // nothing
         } else if (pressed & 0x100) {
             func_001A9498();
-            D_002C56E8->func_001FC4C0();
+            gpBXAudio->func_001FC4C0();
             func_0015F7F0(1);
             if (!FullControls && func_0015F828() == 8) {
                 func_0015F7F0(1);
@@ -585,12 +585,12 @@ void cReplayControlOverlay::updateOverlay()
     }
     if (command == kReplayCmd_None) {
         if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
-            D_002C56E8->PauseAudio();
+            gpBXAudio->PauseAudio();
         }
     } else if (command == kReplayCmd_PlayPause) {
-        D_002C56E8->ResumeAudio();
+        gpBXAudio->ResumeAudio();
     } else {
-        D_002C56E8->PauseAudio();
+        gpBXAudio->PauseAudio();
     }
     if (command) {
         D_002852F8.getGame()->Replay->Cmd = command;
@@ -1242,73 +1242,73 @@ void cReplayControlOverlay::drawHelp()
     D_00295E90.func_0011ED18(0xD);
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     for (i = 0; i < 18; i++) {
-        float offset = MessageFont->textExtent(appText(D_00296950[i].Text), 0, 1.0f);
-        if (D_00296950[i].Align == 0) {
+        float offset = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
+        if (kReplayHelpTexts[i].Align == 0) {
             offset *= 0.5f;
-        } else if (D_00296950[i].Align == 1) {
+        } else if (kReplayHelpTexts[i].Align == 1) {
             offset = 0.0f;
         }
         gShapeRenderer.setColour(textColour);
-        float x = centre + D_00296950[i].X - offset;
-        float y = top + D_00296950[i].Y;
-        MessageFont->func_001A1368(x, y, appText(D_00296950[i].Text));
+        float x = centre + kReplayHelpTexts[i].X - offset;
+        float y = top + kReplayHelpTexts[i].Y;
+        MessageFont->func_001A1368(x, y, appText(kReplayHelpTexts[i].Text));
     }
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(lineColour);
     for (i = 0; i < 18; i++) {
-        if (D_00296950[i].Length > 0.0f) {
+        if (kReplayHelpTexts[i].Length > 0.0f) {
             float x;
             float y;
             float end;
-            if (D_00296950[i].Align == 0) {
-                x = centre + D_00296950[i].X;
-                y = top + D_00296950[i].Y + MessageFont->MaxCharHeight - 6.0f;
-                end = x + D_00296950[i].Length;
-                func_001A90B8(this, 0x69, 0x10, x, y, D_00296950[i].Length, 1.0f);
-            } else if (D_00296950[i].Align == 1) {
-                x = centre + D_00296950[i].X - 2.0f;
-                y = top + D_00296950[i].Y + MessageFont->MaxCharHeight * 0.3f;
-                end = x - D_00296950[i].Length;
-                func_001A90B8(this, 0x69, 8, x, y, D_00296950[i].Length, 1.0f);
-                if (D_00296950[i].Picture != -1) {
-                    float width = MessageFont->textExtent(appText(D_00296950[i].Text), 0, 1.0f);
-                    tUnknownPicture* picture = func_001A8DF8(this, D_00296950[i].Picture);
+            if (kReplayHelpTexts[i].Align == 0) {
+                x = centre + kReplayHelpTexts[i].X;
+                y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight - 6.0f;
+                end = x + kReplayHelpTexts[i].Length;
+                func_001A90B8(this, 0x69, 0x10, x, y, kReplayHelpTexts[i].Length, 1.0f);
+            } else if (kReplayHelpTexts[i].Align == 1) {
+                x = centre + kReplayHelpTexts[i].X - 2.0f;
+                y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.3f;
+                end = x - kReplayHelpTexts[i].Length;
+                func_001A90B8(this, 0x69, 8, x, y, kReplayHelpTexts[i].Length, 1.0f);
+                if (kReplayHelpTexts[i].Picture != -1) {
+                    float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
+                    tUnknownPicture* picture = func_001A8DF8(this, kReplayHelpTexts[i].Picture);
                     float pictureX;
                     float pictureY;
-                    if (D_00296950[i].Unknown1C == 0) {
-                        pictureX = centre + D_00296950[i].X + (width + 3.0f);
-                        pictureY = top + D_00296950[i].Y + 2.0f;
+                    if (kReplayHelpTexts[i].Unknown1C == 0) {
+                        pictureX = centre + kReplayHelpTexts[i].X + (width + 3.0f);
+                        pictureY = top + kReplayHelpTexts[i].Y + 2.0f;
                     } else {
-                        pictureX = centre + D_00296950[i].X + (width + 3.0f);
-                        pictureY = top + D_00296950[i].Y + MessageFont->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
+                        pictureX = centre + kReplayHelpTexts[i].X + (width + 3.0f);
+                        pictureY = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
                     }
-                    func_001A90B8(this, D_00296950[i].Picture, D_00296950[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
+                    func_001A90B8(this, kReplayHelpTexts[i].Picture, kReplayHelpTexts[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
                 }
             } else {
-                x = centre + D_00296950[i].X + 4.0f;
-                y = top + D_00296950[i].Y + MessageFont->MaxCharHeight * 0.3f;
-                end = x + D_00296950[i].Length;
-                func_001A90B8(this, 0x69, 0, x, y, D_00296950[i].Length, 1.0f);
-                if (D_00296950[i].Picture != -1) {
-                    float width = MessageFont->textExtent(appText(D_00296950[i].Text), 0, 1.0f);
-                    tUnknownPicture* picture = func_001A8DF8(this, D_00296950[i].Picture);
+                x = centre + kReplayHelpTexts[i].X + 4.0f;
+                y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.3f;
+                end = x + kReplayHelpTexts[i].Length;
+                func_001A90B8(this, 0x69, 0, x, y, kReplayHelpTexts[i].Length, 1.0f);
+                if (kReplayHelpTexts[i].Picture != -1) {
+                    float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
+                    tUnknownPicture* picture = func_001A8DF8(this, kReplayHelpTexts[i].Picture);
                     float pictureX;
                     float pictureY;
-                    if (D_00296950[i].Unknown1C == 0) {
-                        pictureX = centre + D_00296950[i].X - (width + picture->Unknown08 * 0.4f + 3.0f);
-                        pictureY = top + D_00296950[i].Y + 4.0f;
+                    if (kReplayHelpTexts[i].Unknown1C == 0) {
+                        pictureX = centre + kReplayHelpTexts[i].X - (width + picture->Unknown08 * 0.4f + 3.0f);
+                        pictureY = top + kReplayHelpTexts[i].Y + 4.0f;
                     } else {
-                        pictureX = centre + D_00296950[i].X - (width + picture->Unknown0C * 0.4f + 3.0f);
-                        pictureY = top + D_00296950[i].Y + MessageFont->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
+                        pictureX = centre + kReplayHelpTexts[i].X - (width + picture->Unknown0C * 0.4f + 3.0f);
+                        pictureY = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight * 0.5f - picture->Unknown0C * 0.5f;
                     }
-                    func_001A90B8(this, D_00296950[i].Picture, D_00296950[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
+                    func_001A90B8(this, kReplayHelpTexts[i].Picture, kReplayHelpTexts[i].Unknown1C, pictureX, pictureY, 0.4f, 0.4f);
                 }
             }
-            if (D_00296950[i].Drop != 0.0f) {
-                float drop = __builtin_fabsf(D_00296950[i].Drop);
-                if (D_00296950[i].Drop < 0.0f) {
-                    y += D_00296950[i].Drop;
-                    if (D_00296950[i].Align == 2) {
+            if (kReplayHelpTexts[i].Drop != 0.0f) {
+                float drop = __builtin_fabsf(kReplayHelpTexts[i].Drop);
+                if (kReplayHelpTexts[i].Drop < 0.0f) {
+                    y += kReplayHelpTexts[i].Drop;
+                    if (kReplayHelpTexts[i].Align == 2) {
                         func_001A90B8(this, 0x69, 0x11, end - 3.0f, y, drop, 1.0f);
                     } else {
                         func_001A90B8(this, 0x69, 0x10, end, y, drop, 1.0f);
@@ -1420,7 +1420,7 @@ void cReplayOverlay::func_001E5608(int state)
         backdrop.SetUnknown04(false, false);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->IsDimmed = 0;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 0;
-        D_002C56E8->ResumeAudio();
+        gpBXAudio->ResumeAudio();
         state = 1;
         break;
     case 1:
@@ -1442,10 +1442,10 @@ void cReplayOverlay::func_001E5608(int state)
             D_002852F8.getGame()->func_00103700();
         }
         D_002852F8.getGame()->OverlayMan->showOverlay(5, -1);
-        D_002C56E8->STREAM_Purge(2);
-        D_002C56E8->STREAM_Purge(0);
-        D_002C56E8->BANKMONITOR_DestroyAll();
-        D_002C56E8->StartEvent();
+        gpBXAudio->STREAM_Purge(2);
+        gpBXAudio->STREAM_Purge(0);
+        gpBXAudio->BANKMONITOR_DestroyAll();
+        gpBXAudio->StartEvent();
         goto pause; // retail has the one call for this case and the next
     case 0:
         backdrop.SetUnknown04(false, true);
@@ -1458,7 +1458,7 @@ void cReplayOverlay::func_001E5608(int state)
         SelectedLine = 1;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->IsDimmed = 1;
     pause:
-        D_002C56E8->PauseAudio();
+        gpBXAudio->PauseAudio();
         break;
     case 5:
         backdrop.SetUnknown04(false, true);
@@ -1469,11 +1469,11 @@ void cReplayOverlay::func_001E5608(int state)
         D_002852F8.getGame()->OverlayMan->func_001A32C8(5, -1);
         if (NextOverlay != -1) {
             D_002852F8.getGame()->OverlayMan->showOverlay(NextOverlay, -1);
-            D_002C56E8->STREAM_Purge(2);
-            D_002C56E8->STREAM_Purge(0);
-            D_002C56E8->BANKMONITOR_DestroyAll();
-            D_002C56E8->ResumeAudio();
-            D_002C56E8->MUSIC_Stop();
+            gpBXAudio->STREAM_Purge(2);
+            gpBXAudio->STREAM_Purge(0);
+            gpBXAudio->BANKMONITOR_DestroyAll();
+            gpBXAudio->ResumeAudio();
+            gpBXAudio->MUSIC_Stop();
         } else {
             reinterpret_cast<int*>(D_002852F8.getGame())[0x44 / 4] = 1;
         }
@@ -1497,9 +1497,9 @@ void cReplayOverlay::func_001E5998(int port)
 {
     if (State == 1) {
         ASSERT(D_002C5128);
-        ASSERT(D_00285290.GetPad(port));
+        ASSERT(gPadCache.GetPad(port));
         if (!reinterpret_cast<tUnknownPad*>(D_002C5128)->Unknown04
-            || reinterpret_cast<tUnknownPad*>(D_00285290.GetPad(port)) == reinterpret_cast<tUnknownPad*>(D_002C5128)) {
+            || reinterpret_cast<tUnknownPad*>(gPadCache.GetPad(port)) == reinterpret_cast<tUnknownPad*>(D_002C5128)) {
             playConfirmSound();
             func_001E5608(2);
         }
@@ -1589,8 +1589,8 @@ void cReplayOverlay::func_001E5CB8()
 {
     int found = 0;
     ASSERT(Player);
-    for (int i = 0; i < D_00285290.NumPads; i++) {
-        if (D_00285290.GetPad(i) == D_002C5128) {
+    for (int i = 0; i < gPadCache.NumPads; i++) {
+        if (gPadCache.GetPad(i) == D_002C5128) {
             found = i;
             break;
         }
@@ -1957,4 +1957,29 @@ void func_001E6558(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tUnknown2967E0 kReplayHelpPictures[13] = {
+    { 18.0f, 155.0f, 94, 0.0f, 0.0f, 114, 0 }, { -18.0f, 155.0f, 93, 0.0f, -1.0f, 115, 0 },
+    { 28.0f, 185.0f, 95, 0.0f, 0.0f, 119, 0 }, { -28.0f, 185.0f, 95, 0.0f, 0.0f, 119, 0 },
+    { -68.0f, 155.0f, 96, -1.0f, 0.0f, 116, 0 }, { 56.0f, 155.0f, 89, 0.0f, 0.5f, 90, 0 },
+    { 94.0f, 155.0f, 86, 0.0f, 0.5f, 90, 0 }, { 75.0f, 136.0f, 87, 0.0f, 0.0f, 90, 0 },
+    { 75.0f, 175.0f, 88, 0.0f, 0.0f, 90, 0 }, { -64.0f, 42.0f, 98, 0.0f, -1.0f, 118, 0 },
+    { -64.0f, 72.0f, 97, 0.0f, 0.0f, 117, 0 }, { 64.0f, 42.0f, 100, 0.0f, -1.0f, 118, 0 },
+    { 64.0f, 72.0f, 99, 0.0f, 0.0f, 117, 0 },
+};
+
+tUnknown296950 kReplayHelpTexts[18] = {
+    { -104.0f, 63.0f, 187, 2, 18.0f, 0.0f, -1, 0 }, { 104.0f, 63.0f, 188, 1, 2e+01f, 0.0f, -1, 0 },
+    { -104.0f, 32.0f, 189, 2, 18.0f, 0.0f, -1, 0 }, { 104.0f, 32.0f, 190, 1, 2e+01f, 0.0f, -1, 0 },
+    { -108.0f, 9e+01f, 191, 2, 85.0f, 48.0f, -1, 0 }, { 16.0f, 101.0f, 192, 0, 27.0f, 0.0f, -1, 0 },
+    { -108.0f, 117.0f, 193, 2, 34.0f, 9.0f, -1, 0 }, { -108.0f, 173.0f, 194, 2, 37.0f, -5.0f, -1, 0 },
+    { -108.0f, 146.0f, 195, 2, 13.0f, 0.0f, -1, 0 }, { -8e+01f, 2.2e+02f, 196, 2, 5e+01f, -22.0f, 104, 16 },
+    { 118.0f, 192.0f, 197, 1, 62.0f, -31.0f, -1, 0 }, { 118.0f, 126.0f, 200, 1, 29.0f, 0.0f, -1, 0 },
+    { 118.0f, 146.0f, 198, 1, 11.0f, 0.0f, -1, 0 }, { 118.0f, 166.0f, 199, 1, 29.0f, 0.0f, -1, 0 },
+    { 6e+01f, 2.2e+02f, 215, 1, 32.0f, -22.0f, -1, 0 }, { -8e+01f, 195.0f, 220, 2, 2e+01f, 25.0f, 104, 0 },
+    { 6e+01f, 2.4e+02f, 222, 1, 32.0f, -17.0f, 104, 16 }, { 6e+01f, 2.6e+02f, 223, 1, 32.0f, -18.0f, 104, 0 },
+};
 #endif

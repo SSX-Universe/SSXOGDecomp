@@ -342,7 +342,7 @@ void cRollerNode::startRolling(cBoarder* rider)
             wakeUp();
         }
         if (rider) {
-            D_002C56E8->func_001FEDD0(rider, Instance);
+            gpBXAudio->func_001FEDD0(rider, Instance);
         }
     }
 }
@@ -1810,10 +1810,10 @@ void cFenceNode::updateGrid()
     t4Vector* offset = &Offsets[1];
     int i;
     for (i = 1; i < GRID_COLUMNS; i++) {
-        *offset++ = amplitude * D_00277BC0[i];
+        *offset++ = amplitude * kFenceNetProfile[i];
     }
     for (int j = 0; j < 7; j++) {
-        *offset++ = amplitude * D_00277BC0[8 - j];
+        *offset++ = amplitude * kFenceNetProfile[8 - j];
     }
 }
 #endif
@@ -3570,4 +3570,10 @@ t4Vector& func_0012F278(t4Vector& a, const t4Vector& b)
     a += b;
     return a;
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The shape of the net across its width.
+float kFenceNetProfile[9] = { 0.0f, 0.17365f, 0.34202f, 0.5f, 0.64278f, 0.76604f, 0.86602f, 0.9848f, 1.0f };
 #endif

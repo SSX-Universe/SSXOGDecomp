@@ -43,3 +43,8 @@ extern "C" void func_002301D8(void)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+float D_002A2920[13][16] = { 0 };
+#endif

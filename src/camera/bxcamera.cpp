@@ -21,7 +21,7 @@
 #include "string.h"
 #include "ui/overlaycolours.h"
 
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern "C" float fabsf(float);
 extern cPathSys gPaths;
 extern cBxCamera gReplayCamera; // the replay camera
@@ -29,7 +29,7 @@ extern cBxCamera D_0027ECC0; // the file's own camera
 extern cGameData gGameData;
 extern void* D_002C4728; // the loaded camera files: the track's and the common one
 extern void* D_002C4730;
-extern int D_002C473C; // whether the replay camera is the only one
+extern int gReplayCameraOn; // whether the replay camera is the only one
 extern int D_002C46B4;
 extern int D_002C46B8;
 extern float D_002C46BC;
@@ -231,7 +231,7 @@ INCLUDE_ASM("camera/bxcamera", getSharedShot__FPc);
 // registers.
 char* getSharedShot(char* camera)
 {
-    while (D_002C473C) {
+    while (gReplayCameraOn) {
         if (camera == reinterpret_cast<char*>(&gReplayCamera)) {
             break;
         }
@@ -878,10 +878,10 @@ void cBxCamera::func_0015DB48()
             }
             break;
         case 17:
-            D_002C56E8->func_001FC950();
+            gpBXAudio->func_001FC950();
             break;
         case 18:
-            D_002C56E8->func_001FC948();
+            gpBXAudio->func_001FC948();
             break;
         case 22:
             HasUnusedValue = 1;
@@ -1214,7 +1214,7 @@ struct tCamModeName {
     int Mode;
     const char* Name;
 };
-extern tCamModeName D_0027FC60[]; // ends with mode 13
+extern tCamModeName kCameraModeNames[]; // ends with mode 13
 extern char* D_002C46B0;
 void* getFirstRecord(void** file, int kind);               // the file's first record of the kind
 void* getNextRecord(void** file, void* record, int kind); // the one after it
@@ -1231,7 +1231,7 @@ void cBxCamera::update()
     int i = 0;
     func_0015BD30();
     if (HasTargets == 1 && !IgnoresRegions) {
-        int single = D_002C473C;
+        int single = gReplayCameraOn;
         do {
             i++;
             void** file = i != 1 ? &D_002C4730 : &D_002C4728;
@@ -1289,7 +1289,7 @@ void cBxCamera::update()
 
     int mode = Mode;
     char* rider = reinterpret_cast<char*>(Targets[0].Boarder);
-    if (mode != 1 && !D_002C473C && rider && *reinterpret_cast<int*>(rider + 0x350) != 18) {
+    if (mode != 1 && !gReplayCameraOn && rider && *reinterpret_cast<int*>(rider + 0x350) != 18) {
         if (!IsBlocked && (*reinterpret_cast<int*>(rider + 0x34C) == MS_Wipeout || *reinterpret_cast<int*>(rider + 0x34C) == MS_WipeoutRecover)) {
             WipeoutAmount += 0.029166667f;
             if (WipeoutAmount > 0.98f) {
@@ -1307,10 +1307,10 @@ void cBxCamera::update()
     }
 
     const char* name = "replay cam";
-    if (!D_002C473C) {
-        for (int j = 0; D_0027FC60[j].Mode != 13; j++) {
-            if (D_0027FC60[j].Mode == mode) {
-                name = D_0027FC60[j].Name;
+    if (!gReplayCameraOn) {
+        for (int j = 0; kCameraModeNames[j].Mode != 13; j++) {
+            if (kCameraModeNames[j].Mode == mode) {
+                name = kCameraModeNames[j].Name;
             }
         }
     }
@@ -1380,7 +1380,7 @@ INCLUDE_ASM("camera/bxcamera", func_0015F170__9cBxCamerai);
 #ifdef SKIP_ASM
 void cBxCamera::func_0015F170(int back)
 {
-    if (!IsScripted && !D_002C473C) {
+    if (!IsScripted && !gReplayCameraOn) {
         if (back == 1 && Mode != back) {
             PreviousMode = Mode;
             WipeoutAmount = 0.0f;
@@ -1420,7 +1420,7 @@ extern "C" void restartView(cBxCamera* camera)
 {
     camera->Restart = 1;
     camera->RestartTwice = 1;
-    D_002C56E8->BANKMONITOR_CameraChange();
+    gpBXAudio->BANKMONITOR_CameraChange();
 }
 #endif
 
@@ -1497,4 +1497,13 @@ void func_0015F3E0(void* block)
 // first function, as retail's does.
 cBxCamera D_0027ECC0; // the file's own camera
 
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The camera modes by name; mode 13 ends the list.
+tCamModeName kCameraModeNames[8] = {
+    { 1, "chase reverse" }, { 2, "chase board" }, { 3, "chase eyes" }, { 4, "chase near" }, { 5, "chase far" },
+    { 6, "chase over" }, { 8, "replay start" }, { 13, "" },
+};
 #endif

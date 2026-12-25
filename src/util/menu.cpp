@@ -30,7 +30,7 @@ void MemPool_Free(tMemPool* pool, void* block);
 }
 
 // This game's pad cache is an object of its own; Tricky reaches it through the application (D_00337C58->Pads).
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 // The language. Tricky tests the application's Unknown58 against kLanguageJapanese (4) where this game tests 1.
 extern int D_00285308[];
 
@@ -505,7 +505,7 @@ INCLUDE_ASM("util/menu", input__8cMenuSys);
 #ifdef SKIP_ASM
 void cMenuSys::input()
 {
-    int key = D_00285290.func_00182690(0);
+    int key = gPadCache.func_00182690(0);
     Key = static_cast<tMenuKeys>(key);
     if (D_00285308[0] == 1) {
         if (key == kMenuKeySelect || key == 100) {
@@ -549,7 +549,7 @@ INCLUDE_ASM("util/menu", isKey__8cMenuSysi);
 #ifdef SKIP_ASM
 bool cMenuSys::isKey(int key)
 {
-    return D_00285290.GetPad(ActivePad)->Key == key;
+    return gPadCache.GetPad(ActivePad)->Key == key;
 }
 #endif
 
@@ -557,7 +557,7 @@ INCLUDE_ASM("util/menu", func_0018E9E0__8cMenuSysi);
 #ifdef SKIP_ASM
 int cMenuSys::func_0018E9E0(int mask)
 {
-    return D_00285290.GetPad(ActivePad)->Buttons & mask;
+    return gPadCache.GetPad(ActivePad)->Buttons & mask;
 }
 #endif
 

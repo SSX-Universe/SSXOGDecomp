@@ -166,7 +166,7 @@ struct tRaceRoster {
     };
 };
 
-// The entries of D_0027C380 (0x3C bytes each): the riders.
+// The entries of gRiderRecords (0x3C bytes each): the riders.
 struct tRiderDef {
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Unknown04;
@@ -194,7 +194,7 @@ struct tBoardDef {
     /* 0x0C */ unsigned char Unknown0C[4];
 };
 
-// D_0027C920: what each rider has for each course (0xDC bytes a rider).
+// gBoardInfo: what each rider has for each course (0xDC bytes a rider).
 struct tRiderCourseDef {
     /* 0x00 */ int Unknown00[4];
     /* 0x10 */ unsigned char Unknown10[4];

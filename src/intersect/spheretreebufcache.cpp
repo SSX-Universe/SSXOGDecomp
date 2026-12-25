@@ -157,3 +157,24 @@ void func_0020DC90(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+unsigned char** D_002C57C8 = 0;
+
+int* D_002C57CC = 0;
+
+int D_002C57D0 = 0;
+
+int D_002C57D4 = 0;
+
+unsigned char** D_002C57D8 = 0;
+
+int* D_002C57DC = 0;
+
+int D_002C57E0 = 0;
+
+int D_002C57E4 = 0;
+
+int D_002C57E8 = 0;
+#endif

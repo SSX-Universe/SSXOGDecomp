@@ -34,9 +34,9 @@ extern tUnknownAverage D_0027E808[4];
 extern tUnknownEquip D_002C6788[][8];
 extern tUnknownEquip D_002C7388[][4];
 extern int D_002C7988[][11];
-extern tRiderDef D_0027C380[];
+extern tRiderDef gRiderRecords[];
 extern tBoardDef D_0027E0C0[];
-extern tRiderCourseDefs D_0027C920[];
+extern tRiderCourseDefs gBoardInfo[];
 extern int D_002C4668;
 extern int D_002C466C;
 extern int D_002C4670;
@@ -1206,8 +1206,8 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
     int rider = record->Rider;
     int course = record->Unknown14;
     ASSERT(course < 11);
-    const tRiderDefView* def = &reinterpret_cast<const tRiderDefView*>(D_0027C380)[rider];
-    const tRiderCourseDef* courseDef = &D_0027C920[rider].Courses[course];
+    const tRiderDefView* def = &reinterpret_cast<const tRiderDefView*>(gRiderRecords)[rider];
+    const tRiderCourseDef* courseDef = &gBoardInfo[rider].Courses[course];
     const tBoardDef* board = career->Unknown14 != 8 ? &D_0027E0C0[career->Unknown14] : 0;
     libc__strcpy_newlib_(player->Name, slot->Name);
     player->Rider = def->Rider;
@@ -1471,4 +1471,17 @@ void func_00159200(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tUnknownAverage D_0027E808[4] = {
+    { 2, { 3, 5, 16 } }, { 2, { 0, 11, 16 } }, { 2, { 4, 8, 16 } }, { 3, { 6, 12, 15 } },
+};
+
+tUnknownNamed* D_0027E848[8] = { 0 };
+
+tUnknownNamed* D_0027E868[8] = { 0 };
+
+int D_0027E7E8[8] = { 88, 89, 90, 91, 92, 93, 94, 95 };
 #endif

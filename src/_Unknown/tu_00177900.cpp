@@ -40,11 +40,11 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short*
 #include "sound/bxaudio.h"
 extern cGameData gGameData;
 extern tRaceRoster D_0027B810; // gGameData.Roster by its own symbol
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 #include "input/padcache.h"
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h"
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern int D_002837B0[9];  // the objects of the eight courses' modes
 extern int D_002837D8[];
 extern int D_002838A0[];
@@ -53,7 +53,7 @@ struct tFE3DCourse { // descriptive name
     int Course;
     int Id;
 };
-extern tFE3DCourse D_00283860[8];
+extern tFE3DCourse kTrackSelectCourses[8];
 float func_00165B00();
 bool func_00165A30(float x, float length, float rate);
 void func_00165A98(float* value, float* period);
@@ -112,8 +112,8 @@ public:
     int Unknown0;
 };
 extern "C" int func_001E9718(void* loader, cBoarder* rider, int flag, tPartFlags flags);
-extern tRiderDef D_0027C380[];
-extern tRiderCourseDefs D_0027C920[];
+extern tRiderDef gRiderRecords[];
+extern tRiderCourseDefs gBoardInfo[];
 extern int D_002C4910;
 extern int D_00283E88[];
 extern int D_00283EC0[];
@@ -312,7 +312,7 @@ int cFE3DStartScreen::func_0016DC60()
         return 0;
     }
     if (func_001703D0(-1) & 0x880) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         func_00170480(UnknownB3C->Unknown46C);
         if (func_0016F348(0) == 0x31A) {
             func_001707A8(2, -1);
@@ -415,7 +415,7 @@ void cFE3DTrackSelectScreen::func_00178190()
 {
     for (unsigned int i = 0; i < 8; i++) {
         int shown = -1;
-        switch (D_00283860[i].Id) {
+        switch (kTrackSelectCourses[i].Id) {
         case 0x195:
             shown = 0x194;
             break;
@@ -441,28 +441,28 @@ void cFE3DTrackSelectScreen::func_00178190()
             shown = 0x18A;
             break;
         }
-        int object = func_0016FF18(func_0016F2D8(D_00283860[i].Id, UnknownB50->Unknown46C) + 1, 0xFF);
-        if (gGameData.func_00154598(D_00283860[i].Course) || D_00283860[i].Course == 0xA) {
-            func_0016EBB8(D_00283860[i].Id);
-            func_0016EAB8(D_00283860[i].Id);
+        int object = func_0016FF18(func_0016F2D8(kTrackSelectCourses[i].Id, UnknownB50->Unknown46C) + 1, 0xFF);
+        if (gGameData.func_00154598(kTrackSelectCourses[i].Course) || kTrackSelectCourses[i].Course == 0xA) {
+            func_0016EBB8(kTrackSelectCourses[i].Id);
+            func_0016EAB8(kTrackSelectCourses[i].Id);
             func_0016EB08(object);
-            func_0016EB08(D_00283860[i].Id);
+            func_0016EB08(kTrackSelectCourses[i].Id);
             if (shown >= 0) {
                 func_0016EB08(shown);
             }
-        } else if (!gGameData.func_00154610(D_00283860[i].Course)) {
-            func_0016EBB8(D_00283860[i].Id);
-            func_0016EA88(D_00283860[i].Id);
+        } else if (!gGameData.func_00154610(kTrackSelectCourses[i].Course)) {
+            func_0016EBB8(kTrackSelectCourses[i].Id);
+            func_0016EA88(kTrackSelectCourses[i].Id);
             func_0016EAE0(object);
             if (shown >= 0) {
                 func_0016EAE0(shown);
-                func_0016EB08(D_00283860[i].Id);
+                func_0016EB08(kTrackSelectCourses[i].Id);
             }
         } else {
-            func_0016EB88(D_00283860[i].Id);
-            func_0016EA88(D_00283860[i].Id);
+            func_0016EB88(kTrackSelectCourses[i].Id);
+            func_0016EA88(kTrackSelectCourses[i].Id);
             func_0016EAE0(object);
-            func_0016EAE0(D_00283860[i].Id);
+            func_0016EAE0(kTrackSelectCourses[i].Id);
             if (shown >= 0) {
                 func_0016EB08(shown);
             }
@@ -478,13 +478,13 @@ void func_001783C8(cFE3DScreen* screen, int mode)
     D_002C4A00 = mode;
     switch (mode) {
     case 0:
-        func_001EF950(reinterpret_cast<int>(D_002C56E8), 0);
+        func_001EF950(reinterpret_cast<int>(gpBXAudio), 0);
         break;
     case 1:
-        func_001EF940(reinterpret_cast<int>(D_002C56E8), 0);
+        func_001EF940(reinterpret_cast<int>(gpBXAudio), 0);
         break;
     case 2:
-        D_002C56E8->func_001EF8F0(screen->func_0016F160(), 0);
+        gpBXAudio->func_001EF8F0(screen->func_0016F160(), 0);
         break;
     }
 }
@@ -649,7 +649,7 @@ int cFE3DTrackSelectScreen::func_00178BD0(int buttons)
     int choice = gGameData.Roster.Unknown28C;
     int changed = 0;
     if (buttons & 0x60003) {
-        D_002C56E8->func_001FB018();
+        gpBXAudio->func_001FB018();
         if (buttons & 0x20001) {
             if (--choice < 0) {
                 choice = 2;
@@ -683,7 +683,7 @@ int cFE3DTrackSelectScreen::func_00178D10(int buttons)
 {
     int changed = 0;
     if (buttons & 0x60003) {
-        D_002C56E8->func_001FB018();
+        gpBXAudio->func_001FB018();
         if (buttons & 0x20001) {
             if (--UnknownB68 < 0) {
                 UnknownB68 = UnknownB6C - 1;
@@ -729,22 +729,22 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         func_00178D10(buttons);
         func_001786E8();
         if (buttons & 0x880) {
-            D_002C56E8->func_001FAEA0();
-            D_002C56E8->func_00209730(0);
+            gpBXAudio->func_001FAEA0();
+            gpBXAudio->func_00209730(0);
             switch (gGameData.Roster.Mode) {
             case 2:
             case 4:
-                func_001EF950(reinterpret_cast<int>(D_002C56E8), 1);
+                func_001EF950(reinterpret_cast<int>(gpBXAudio), 1);
                 break;
             case 3:
             case 5:
-                func_001EF950(reinterpret_cast<int>(D_002C56E8), 2);
+                func_001EF950(reinterpret_cast<int>(gpBXAudio), 2);
                 break;
             case 1:
-                func_001EF950(reinterpret_cast<int>(D_002C56E8), 3);
+                func_001EF950(reinterpret_cast<int>(gpBXAudio), 3);
                 break;
             case 6:
-                func_001EF950(reinterpret_cast<int>(D_002C56E8), 4);
+                func_001EF950(reinterpret_cast<int>(gpBXAudio), 4);
                 break;
             }
             UnknownB58 = D_002C4A00;
@@ -753,8 +753,8 @@ int cFE3DTrackSelectScreen::func_0016DC60()
                 gGameData.Roster.Track = 0xA;
                 gGameData.Roster.NumPlayers = 1;
                 gGameData.func_001543F0();
-                D_002C56E8->fadeOutMusic();
-                D_002C56E8->func_001FD340();
+                gpBXAudio->fadeOutMusic();
+                gpBXAudio->func_001FD340();
                 func_001707A8(8, -1);
                 UnknownB58 = D_002C4A00;
                 func_001783C8(this, 0);
@@ -781,12 +781,12 @@ int cFE3DTrackSelectScreen::func_0016DC60()
             UnknownB2C = reinterpret_cast<int>(D_00283AB8);
             return 0;
         } else if (buttons & 0x120) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             UnknownB58 = D_002C4A00;
             D_002C4A00 = 0;
             return 3;
         } else if (buttons & 0x10) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             func_001707A8(7, -1);
             UnknownB50->Unknown4F4 = 1;
             return 4;
@@ -797,10 +797,10 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         func_00178BD0(buttons);
         func_001786E8();
         if (buttons & 0x880) {
-            D_002C56E8->func_001FAEA0();
-            D_002C56E8->func_00209730(0);
+            gpBXAudio->func_001FAEA0();
+            gpBXAudio->func_00209730(0);
             tRaceRoster* roster = gGameData.getRoster();
-            func_001EF940(reinterpret_cast<int>(D_002C56E8), roster->Unknown28C + 1);
+            func_001EF940(reinterpret_cast<int>(gpBXAudio), roster->Unknown28C + 1);
             UnknownB58 = D_002C4A00;
             func_001783C8(this, 2);
             func_0016EEC0(func_0016F348(0), 0);
@@ -817,13 +817,13 @@ int cFE3DTrackSelectScreen::func_0016DC60()
             }
             return 0;
         } else if (buttons & 0x120) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             UnknownB58 = D_002C4A00;
             func_001783C8(this, 0);
             func_00178458();
             return 0;
         } else if (buttons & 0x10) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             func_001707A8(7, -1);
             UnknownB50->Unknown4F4 = level;
             return 4;
@@ -872,9 +872,9 @@ int cFE3DTrackSelectScreen::func_0016DC60()
     }
     if (buttons & 0x880) {
         for (unsigned int i = 0; i < 8; i++) {
-            if (func_0016F348(0) == D_00283860[i].Id) {
-                if (gGameData.func_00154610(D_00283860[i].Course)) {
-                    D_002C56E8->func_001FAEA0();
+            if (func_0016F348(0) == kTrackSelectCourses[i].Id) {
+                if (gGameData.func_00154610(kTrackSelectCourses[i].Course)) {
+                    gpBXAudio->func_001FAEA0();
                     func_00170480(UnknownB50->Unknown46C);
                     if (course == 0xA) {
                         gGameData.Roster.Mode = 6;
@@ -886,20 +886,20 @@ int cFE3DTrackSelectScreen::func_0016DC60()
                         gGameData.Roster.NumPlayers = gGameData.Unknown0768;
                     }
                     gGameData.func_001543F0();
-                    D_002C56E8->fadeOutMusic();
-                    D_002C56E8->func_001FD340();
+                    gpBXAudio->fadeOutMusic();
+                    gpBXAudio->func_001FD340();
                     func_001707A8(8, -1);
                     UnknownB58 = D_002C4A00;
                     func_001783C8(this, 0);
                     UnknownB54 = 1;
                     return 4;
                 }
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             }
         }
         return 0;
     } else if (buttons & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         UnknownB58 = D_002C4A00;
         if (D_002C4A00 == 0) {
             func_001783C8(this, 0);
@@ -921,7 +921,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         func_00178458();
         return 0;
     } else if (buttons & 0x10) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         func_001707A8(7, -1);
         UnknownB50->Unknown4F4 = 1;
         return 4;
@@ -963,8 +963,8 @@ void cFE3DTrackSelectScreen::func_0016CF98(int arg)
         }
     }
     for (int i = 0; i < 8; i++) {
-        if (func_0016F348(0) == D_00283860[i].Id) {
-            if (!gGameData.func_00154610(D_00283860[i].Course)) {
+        if (func_0016F348(0) == kTrackSelectCourses[i].Id) {
+            if (!gGameData.func_00154610(kTrackSelectCourses[i].Course)) {
                 cUnknown19AA08 box;
                 box.func_0019AE30();
                 box.func_0019AF18(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400));
@@ -1064,7 +1064,7 @@ void cFE3DPopup1799E0::func_00179C30()
     Unknown48.Unknown30 = D_00283C60[gGameData.func_00154C60(player)];
     Unknown80.Unknown34 = reinterpret_cast<int>(gGameData.func_00155178(player));
     UnknownB8.Unknown30 = D_00283C40[gGameData.func_00155BB0(player)];
-    UnknownF0.Unknown30 = D_00283C30[D_0027C920[gGameData.func_00154C60(player)]
+    UnknownF0.Unknown30 = D_00283C30[gBoardInfo[gGameData.func_00154C60(player)]
                                          .Courses[gGameData.func_00155B30(player)].Unknown00[2]];
 }
 #endif
@@ -1109,7 +1109,7 @@ void cFE3DPopup17E6A8::func_0017A0A0()
     Unknown48.Unknown30 = D_00283C60[gGameData.func_00154C60(player)];
     Unknown80.Unknown34 = reinterpret_cast<int>(gGameData.func_00155178(player));
     UnknownB8.Unknown30 = D_00283C40[gGameData.func_00155BB0(player)];
-    UnknownF0.Unknown30 = D_00283C30[D_0027C920[gGameData.func_00154C60(player)]
+    UnknownF0.Unknown30 = D_00283C30[gBoardInfo[gGameData.func_00154C60(player)]
                                          .Courses[gGameData.func_00155B30(player)].Unknown00[2]];
     Unknown128.Unknown30 = reinterpret_cast<int>(Unknown160);
 }
@@ -1546,14 +1546,14 @@ void cFE3DBoardObject::func_0017AF68()
     int player = static_cast<signed char>(Unknown298);
     int rider = gGameData.func_00154C60(player);
     entry[0x28 / 4] = 0;
-    entry[0x2C / 4] = D_0027C920[rider].Courses[Unknown338].Unknown00[2];
+    entry[0x2C / 4] = gBoardInfo[rider].Courses[Unknown338].Unknown00[2];
     entry[0x30 / 4] = gGameData.func_00155558(player, Unknown338);
     entry[0x38 / 4] = gGameData.func_00155718(player);
     entry[0x34 / 4] = gGameData.func_00155660(player, Unknown33C);
     entry[0x40 / 4] = gGameData.func_00155928(player);
     entry[0x3C / 4] = gGameData.func_00155820(player);
     rider = gGameData.func_00154C60(player);
-    reinterpret_cast<float*>(entry)[0x48 / 4] = *reinterpret_cast<float*>(&D_0027C380[rider].Unknown20);
+    reinterpret_cast<float*>(entry)[0x48 / 4] = *reinterpret_cast<float*>(&gRiderRecords[rider].Unknown20);
     cBoarder* boarder = reinterpret_cast<cBoarder*>(Unknown334->UnknownB3C->Unknown364[static_cast<signed char>(Unknown298)]);
     if (Unknown340) {
         Unknown340 = 0;
@@ -1994,7 +1994,7 @@ void cFE3DCharCustScreen::func_00170A90()
     int rider = gGameData.func_00154C60(UnknownB3C->Unknown46C);
     UnknownBD4.Unknown4 = 0;
     UnknownBC0 = 0;
-    UnknownBD4.Unknown0 = reinterpret_cast<const char*>(D_0027C920[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
+    UnknownBD4.Unknown0 = reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
     if (gGameData.func_00154C98(0)) {
         UnknownB34 = 1;
         UnknownBC4 = 1;
@@ -2027,7 +2027,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
     cFE3DBoardObject* board = UnknownB90;
     if (board) {
         if (UnknownBB0) {
-            int held = D_00285290.GetPad(player)->Buttons;
+            int held = gPadCache.GetPad(player)->Buttons;
             switch (func_0016F348(player)) {
             case 0x175: {
                 if (held & 0x2000) {
@@ -2101,11 +2101,11 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         if (buttons & 0x880) {
             func_00170480(UnknownB3C->Unknown46C);
         } else if (buttons & 0x120) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             UnknownB3C->func_00168030();
             return 3;
         } else if (buttons & 0x10) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             UnknownB3C->func_00168030();
             func_001707A8(7, -1);
             UnknownB3C->Unknown4F4 = 1;
@@ -2123,7 +2123,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         break;
     case 0x173:
         if (buttons & 0x880) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             UnknownB3C->func_00168030();
             UnknownB90->func_0017BE40();
             int screen;
@@ -2142,16 +2142,16 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         if (buttons & 0x880) {
             if (!func_00170AB0()) {
                 func_00170480(UnknownB3C->Unknown46C);
-                D_002C56E8->func_001FAEA0();
+                gpBXAudio->func_001FAEA0();
                 if (!UnknownBB0) {
                     UnknownBA4 = UnknownB90->Unknown33C;
                 }
                 UnknownBB0 = (UnknownBB0 ^ 1) != 0;
             } else {
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             }
         } else if (buttons & 0x120) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             if (!gGameData.func_00154808(UnknownB3C->Unknown46C, UnknownBA4)) {
                 for (UnknownBA4 = 0; UnknownBA4 < 4; UnknownBA4++) {
                     if (gGameData.func_00154808(UnknownB3C->Unknown46C, UnknownBA4)) {
@@ -2170,7 +2170,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         } else if (UnknownBB0 == 1) {
             int index = UnknownB90->Unknown33C;
             if (buttons & 0x18000C) {
-                D_002C56E8->func_001FAFE0();
+                gpBXAudio->func_001FAFE0();
             }
             if (buttons & 0x80004) {
                 UnknownBB8 = 0;
@@ -2197,7 +2197,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
     case 0x174:
         if (buttons & 0x880) {
             if (!func_00170AB0()) {
-                D_002C56E8->func_001FAEA0();
+                gpBXAudio->func_001FAEA0();
                 func_00170480(UnknownB3C->Unknown46C);
                 if (!UnknownBB0) {
                     UnknownBA8 = UnknownB90->Unknown338;
@@ -2208,10 +2208,10 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                 UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
                 UnknownB90->Unknown2F4 = 1;
             } else {
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             }
         } else if (buttons & 0x120) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             if (!gGameData.func_00154788(UnknownB3C->Unknown46C, UnknownBA8)) {
                 for (UnknownBA8 = 0; UnknownBA8 < 11; UnknownBA8++) {
                     if (gGameData.func_00154788(UnknownB3C->Unknown46C, UnknownBA8)) {
@@ -2229,11 +2229,11 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
             UnknownBD4.Unknown4 = 0;
             UnknownBB0 = 0;
             UnknownBD4.Unknown0 =
-                reinterpret_cast<const char*>(D_0027C920[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
+                reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
         } else if (UnknownBB0 == 1) {
             int index = UnknownB90->Unknown338;
             if (buttons & 0x18000C) {
-                D_002C56E8->func_001FAFE0();
+                gpBXAudio->func_001FAFE0();
             }
             if (buttons & 0x80004) {
                 UnknownBB8 = 0;
@@ -2258,7 +2258,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                 int rider = gGameData.func_00154C60(UnknownB3C->Unknown46C);
                 UnknownBD4.Unknown4 = 0;
                 UnknownBD4.Unknown0 =
-                    reinterpret_cast<const char*>(D_0027C920[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
+                    reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
             }
         }
         break;
@@ -2354,15 +2354,15 @@ int cFE3DCharCustScreen::func_0016DC60()
             UnknownBC8->func_001746E0(buttons);
             if (buttons & 0x80004) {
                 if (gGameData.func_00154CC8(player, UnknownBAC)) {
-                    D_002C56E8->func_001FAFE0();
+                    gpBXAudio->func_001FAFE0();
                 } else {
-                    D_002C56E8->func_001FAFA8();
+                    gpBXAudio->func_001FAFA8();
                 }
             } else if (buttons & 0x100008) {
                 if (gGameData.func_00154E18(player, UnknownBAC)) {
-                    D_002C56E8->func_001FAFE0();
+                    gpBXAudio->func_001FAFE0();
                 } else {
-                    D_002C56E8->func_001FAFA8();
+                    gpBXAudio->func_001FAFA8();
                 }
             } else if (buttons & 0x40002) {
                 if (++UnknownBAC >= 4) {
@@ -2374,12 +2374,12 @@ int cFE3DCharCustScreen::func_0016DC60()
                 }
             } else if (buttons & 0x880) {
                 if (!gGameData.func_00154C98(UnknownB3C->Unknown46C)) {
-                    D_002C56E8->func_001FAEA0();
+                    gpBXAudio->func_001FAEA0();
                     gGameData.func_00152F20();
                     UnknownBD0 = 1;
                     *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1664) = 1;
                 } else {
-                    D_002C56E8->func_001FAFA8();
+                    gpBXAudio->func_001FAFA8();
                 }
             }
             return 0;
@@ -2392,7 +2392,7 @@ int cFE3DCharCustScreen::func_0016DC60()
                 UnknownB90->func_0017AF68();
             }
             if (buttons & 0x9A0) {
-                D_002C56E8->func_001FAEA0();
+                gpBXAudio->func_001FAEA0();
                 func_0016CB78();
                 if (UnknownB30) {
                     UnknownB30 = 0;
@@ -2935,4 +2935,98 @@ void c2DRender::func_0017E9C0(float a, float r, float g, float b)
     Colour.G = g;
     Colour.B = b;
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_00283768[3] = { 794, -1, -1 };
+
+int D_00283778[5] = { 6, 2, 3, 1, -1 };
+
+int D_00283790[4] = { 2, 3, 1, -1 };
+
+int D_002837A0[4] = { 6, 4, 5, -1 };
+
+int D_002837B0[9] = { -1, 772, 773, 774, 773, 774, 780, -1, -1 };
+
+int D_002837D8[33] = {
+    405, 824, 785, -1, 403, 823, 787, -1, 397, 855, 781, -1, 400, 822, 784, -1, 401, 832, 786, -1, 398, 821, 783,
+    -1, 396, 837, 782, -1, 395, 836, 788, -1, -1,
+};
+
+// Each course and its object on the screen.
+tFE3DCourse kTrackSelectCourses[8] = {
+    { 0, 405 }, { 5, 403 }, { 1, 400 }, { 8, 397 }, { 4, 401 }, { 3, 396 }, { 6, 398 }, { 9, 395 },
+};
+
+int D_00283AB8[94] = {
+    -11, 0, 273, -999, -11, 1, 272, -999, -11, 2, 274, -999, -11, 3, 478, -999, -11, 4, 479, -999, -11, 5, 480,
+    -999, -11, 6, 481, -999, -4, 405, 324, -999, -6, 405, 323, -999, -4, 403, 330, -999, -6, 403, 329, -999, -4,
+    397, 342, -999, -6, 397, 341, -999, -4, 400, 336, -999, -6, 400, 335, -999, -4, 401, 348, -999, -6, 401, 347,
+    -999, -4, 398, 354, -999, -6, 398, 353, -999, -4, 396, 360, -999, -6, 396, 359, -999, -4, 395, 366, -999, -6,
+    395, 365, -999, -999, 0,
+};
+
+int D_002838A0[134] = {
+    -11, 0, -999, -11, 1, -999, -11, 2, -999, -11, 3, -999, -11, 4, -999, -11, 5, -999, -11, 6, -999, -7, 405, 368,
+    320, 303, 367, 319, 303, 369, 321, 303, 370, 322, -999, -7, 403, 368, 326, 303, 367, 325, 303, 369, 327, 303,
+    370, 328, -999, -7, 400, 368, 332, 303, 367, 331, 303, 369, 333, 303, 370, 334, -999, -7, 397, 368, 338, 303,
+    367, 337, 303, 369, 339, 303, 370, 340, -999, -7, 401, 368, 344, 303, 367, 343, 303, 369, 345, 303, 370, 346,
+    -999, -7, 398, 368, 350, 303, 367, 349, 303, 369, 351, 303, 370, 352, -999, -7, 395, 368, 362, 303, 367, 361,
+    303, 369, 363, 303, 370, 364, -999, -7, 396, 368, 356, 303, 367, 355, 303, 369, 357, 303, 370, 358, -999, -999,
+};
+
+int D_00283C60[24] = {
+    reinterpret_cast<int>("HIRO"), reinterpret_cast<int>("KAORI"), reinterpret_cast<int>("JURGEN"),
+    reinterpret_cast<int>("MAC"), reinterpret_cast<int>("MOBY"), reinterpret_cast<int>("ZOE"),
+    reinterpret_cast<int>("JP"), reinterpret_cast<int>("ELISE"), reinterpret_cast<int>("UNKNOWN"),
+    reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"),
+    reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"),
+    reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"),
+    reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"),
+    reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"), reinterpret_cast<int>("UNKNOWN"),
+};
+
+tBoardCamera D_00283CC0[8] = {
+    { -1e+02f, -2.7e+02f, 28.8f, 0.229283f, 0.099831f }, { -1e+02f, -2.4e+02f, 86.4f, 0.219908f, 0.235965f },
+    { -1e+02f, -3e+02f, 28.8f, 0.240283f, 0.06318f }, { -1e+02f, -1.7e+02f, 28.8f, 0.213974f, 0.155334f },
+    { -1e+02f, -3e+02f, 28.8f, 0.211886f, 0.027223f }, { -1e+02f, -2.8e+02f, 28.8f, 0.201407f, 0.070858f },
+    { -1e+02f, -2.4e+02f, 28.8f, 0.218161f, 0.072953f }, { -1.5e+02f, -2.1e+02f, 28.8f, 0.383615f, 0.115888f },
+};
+
+tBoardCamera D_00283D60[8] = {
+    { -1e+02f, -3.4e+02f, 28.8f, 0.284135f, 0.065624f }, { -1e+02f, -3.4e+02f, 28.8f, 0.285881f, 0.066323f },
+    { -1e+02f, -3.4e+02f, 28.8f, 0.284831f, 0.061434f }, { -1e+02f, -3.4e+02f, 28.8f, 0.28169f, 0.091454f },
+    { -1e+02f, -3.4e+02f, 28.8f, 0.27868f, 0.033157f }, { -1e+02f, -3.4e+02f, 28.8f, 0.271919f, 0.055151f },
+    { -1e+02f, -3.4e+02f, 28.8f, 0.284831f, 0.050264f }, { -1e+02f, -3.4e+02f, 28.8f, 0.283086f, 0.078888f },
+};
+
+tUnknown283E00 D_00283E00[8] = {
+    { 2.0f, 65.0f, 8e+01f }, { 2.0f, 75.0f, 1.1e+02f }, { 0.0f, 8e+01f, 1.1e+02f }, { 2.0f, 7e+01f, 1.1e+02f },
+    { 0.0f, 95.0f, 1.2e+02f }, { 0.0f, 8e+01f, 1.1e+02f }, { 3.0f, 9e+01f, 1.1e+02f }, { 4.0f, 7e+01f, 1.1e+02f },
+};
+
+int D_00283E60[10] = { 332, 333, 331, 329, 330, 328, 326, 327, 325, 323 };
+
+int D_00283E88[13] = { 371, 825, -1, 372, 817, -1, 373, 818, -1, 370, 819, -1, -1 };
+
+int D_00283EC0[150] = {
+    -3, 371, -11, 0, 418, 447, -999, -3, 371, -11, 1, 416, 447, -999, -3, 371, -11, 2, 419, 447, -999, -3, 371,
+    -11, 3, 417, 447, -999, -3, 371, -11, -1, 399, -999, -4, 373, -11, 0, 401, -999, -4, 373, -11, 1, 402, -999,
+    -4, 373, -11, 2, 403, -999, -4, 373, -11, 3, 404, -999, -3, 373, -11, -1, 400, -999, -3, 373, 406, -999, -4,
+    372, -11, 0, 408, -999, -4, 372, -11, 1, 409, -999, -4, 372, -11, 2, 410, -999, -4, 372, -11, 3, 411, -999, -4,
+    372, -11, 4, 412, -999, -4, 372, -11, 5, 413, -999, -4, 372, -11, 6, 414, -999, -4, 372, -11, 7, 415, -999, -4,
+    372, -11, 8, 443, -999, -4, 372, -11, 9, 444, -999, -4, 372, -11, 10, 449, -999, -3, 372, -11, -1, 405, -999,
+    -3, 372, 407, -999, -3, 370, 450, -999, -999, 0,
+};
+
+int D_00283C40[8] = {
+    reinterpret_cast<int>("A+"), reinterpret_cast<int>("B+"), reinterpret_cast<int>("AB+"),
+    reinterpret_cast<int>("O+"), reinterpret_cast<int>("A-"), reinterpret_cast<int>("B-"),
+    reinterpret_cast<int>("AB-"), reinterpret_cast<int>("O-"),
+};
+
+int D_00283C30[4] = {
+    reinterpret_cast<int>("BX"), reinterpret_cast<int>("FREESTYLE"), reinterpret_cast<int>("ALPINE"), 0,
+};
 #endif

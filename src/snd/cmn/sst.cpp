@@ -594,3 +594,7 @@ extern "C" int SNDSTRMI_numcreated(void)
     return numcreated();
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+#endif

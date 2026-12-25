@@ -266,7 +266,7 @@ INCLUDE_ASM("main/loadmodules", __14cUnknown2171B0i);
 #ifdef SKIP_ASM
 cUnknown2171B0::cUnknown2171B0(int track)
 {
-    D_002C56E8->func_001FC6C0();
+    gpBXAudio->func_001FC6C0();
     Track = track;
     switch (track) {
     case 0:
@@ -324,7 +324,7 @@ INCLUDE_ASM("main/loadmodules", _$_14cUnknown2171B0);
 #ifdef SKIP_ASM
 cUnknown2171B0::~cUnknown2171B0()
 {
-    D_002C56E8->func_001FC918();
+    gpBXAudio->func_001FC918();
 }
 #endif
 
@@ -498,4 +498,14 @@ void func_002178E0(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_002BDB38[70] = {
+    491, 507, 514, 502, 511, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534,
+    517, 509, 508, 506, 504, 535, 488, 543, 501, 503, 536, 538, 539, 540, 541, 542, 544, 512, 515, 505, 510, 513,
+    516, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 492, 493, 494, 495, 496, 497,
+    498, 537, 499, 500,
+};
 #endif

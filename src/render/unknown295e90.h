@@ -73,7 +73,12 @@ struct tStackMatrix : tDrawMatrix {
 
 // A display mode of the draw state's list (0x94 bytes); it starts with its name.
 struct tUnknown2913B0Mode {
-    /* 0x00 */ char Name[0x94];
+    /* 0x00 */ char Name[0x80];
+    /* 0x80 */ int Width;
+    /* 0x84 */ int Height;
+    /* 0x88 */ int Unknown88;
+    /* 0x8C */ int Unknown8C;
+    /* 0x90 */ int Unknown90;
 };
 
 // Draws a box of snow (not split yet; a member of cUnknown2913B0).

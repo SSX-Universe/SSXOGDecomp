@@ -80,7 +80,7 @@ extern int D_002C5A7C;
 
 int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
-extern tUnknown2913B0Mode D_002962A8[];
+extern tUnknown2913B0Mode modes[];
 extern char D_5D8[] asm("D_5D8"); // the VU1 program that draws a strip
 // The object the game has at 0x7C, as far as the untextured draws use it (descriptive).
 struct tDefaultTexture {
@@ -302,7 +302,7 @@ void cUnknown2913B0::Init()
     TexMan->Init();
     Unknown08 = new ("REND MAN", 0) cPS2DrawStateMan;
     Unknown08->Init();
-    D_00296620.init();
+    gPS2IntC.init();
     func_001C50B8();
     DitherEnable = 1;
     long dither[16] = {0, 4, 1, 5, 6, 2, 7, 3, 1, 5, 0, 4, 7, 3, 6, 2};
@@ -333,7 +333,7 @@ void cUnknown2913B0::func_001C2EE8()
     delete TexMan;
     Unknown08->Purge();
     delete Unknown08;
-    D_00296620.purge();
+    gPS2IntC.purge();
     if (Unknown1450) {
         delete[] Unknown1450;
     }
@@ -382,14 +382,14 @@ INCLUDE_ASM("render/ps2graphicsman", EnumerateDisplayModes__14cUnknown2913B0);
 void cUnknown2913B0::EnumerateDisplayModes()
 {
     NumDisplayModes = 6;
-    DisplayModes = D_002962A8;
+    DisplayModes = modes;
     for (int i = 0; i < NumDisplayModes; i++) {
-        tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&D_002962A8[i]);
+        tModeNumbers* mode = reinterpret_cast<tModeNumbers*>(&modes[i]);
         int bits = mode->FrameFormat == 2 ? 0x10 : mode->FrameFormat == 1 ? 0x18 : 0x20;
         float megabytes = static_cast<float>(GetBufferBlocks(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat)
                                              << 8)
                           * (1.0f / 1024.0f);
-        sprintf(D_002962A8[i].Name, D_002B70C0, mode->Width, mode->Height, bits, megabytes);
+        sprintf(modes[i].Name, D_002B70C0, mode->Width, mode->Height, bits, megabytes);
     }
 }
 #endif
@@ -1107,7 +1107,7 @@ void cUnknown2913B0::func_001C4CA0()
     func_001C50B8();
     Unknown08->Clear();
     TexMan->func_001D21D0();
-    D_00296620.onFrameDrawn();
+    gPS2IntC.onFrameDrawn();
 }
 #endif
 
@@ -3831,4 +3831,15 @@ void func_001CF428(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The display modes: name (empty), width, height and three more.
+tUnknown2913B0Mode modes[6] = {
+    { "", 512, 448, 0, 49, 1 }, { "", 640, 448, 0, 49, 1 }, { "", 640, 480, 0, 49, 1 }, { "", 512, 448, 1, 49, 1 },
+    { "", 640, 448, 1, 49, 1 }, { "", 640, 480, 1, 49, 1 },
+};
+
+cPS2IntC gPS2IntC = { 0 };
 #endif

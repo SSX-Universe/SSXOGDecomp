@@ -396,7 +396,7 @@ int cBankMonitor::FindFreeInstance(int SkipCount)
             return i;
         }
     }
-    D_002C5778->Unknown_2(0, "0", "source/sound/newsound/bankmonitor.cpp", 553);
+    SoundSys->Unknown_2(0, "0", "source/sound/newsound/bankmonitor.cpp", 553);
     return -1;
 }
 #endif

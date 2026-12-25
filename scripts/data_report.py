@@ -198,6 +198,13 @@ def inventory(by_unit):
         table = r["name"] in undefined or (table and not own)
         if table:
             undefined.add(r["name"])
+    # A label inside an object the C++ defines (a member that code reads by its own address) is written out with it.
+    end = 0
+    for r in rows:
+        if r["cls"] == "variable" and r["state"] == "done":
+            end = max(end, r["addr"] + defined[r["name"]])
+        elif r["cls"] == "variable" and r["addr"] < end:
+            r["state"], r["bytes"] = "done", min(r["size"], end - r["addr"])
     # A vtable with an entry too many or too few isn't retail's, whether or not the constructors that store it match.
     for r in rows:
         if r["name"].startswith("_vt"):

@@ -42,7 +42,7 @@ struct MEMCLASS {
 };
 
 // The memory classes by class id (SSX 3's memclass).
-extern MEMCLASS* D_002A33C8[16];
+extern MEMCLASS* memclass[16];
 
 int libc__strlen(const char* text); // strlen
 
@@ -102,7 +102,7 @@ int func_002CDFD8(void);
 // keeps names. func_0023AB60 is its out of line form; retail has it inlined in the allocator.
 inline int MEM_infosize(const char* name, int flags)
 {
-    MEMCLASS* mem = D_002A33C8[flags & 0xF];
+    MEMCLASS* mem = memclass[flags & 0xF];
     int length = 0;
 
     if (name != 0 && (mem->flags & 0x100)) {

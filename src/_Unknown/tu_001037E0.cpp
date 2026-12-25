@@ -126,7 +126,7 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
     SORT_shell(ai.NumberOfRidersAllocated, keys, order);
     cBoarder* leader = ai.Boarders[order[0]];
     if (leader->RaceRanking) {
-        D_002C56E8->func_00201B78(leader);
+        gpBXAudio->func_00201B78(leader);
     }
     for (int place = 0; place < ai.NumberOfRidersAllocated; place++) {
         ai.Boarders[order[place]]->RaceRanking = place;

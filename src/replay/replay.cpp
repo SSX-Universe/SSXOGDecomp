@@ -2668,7 +2668,7 @@ void cReplay::startAutoReplay()
     if (!AutoReplay && State != kStartAutoReplay) {
         State = kStartAutoReplay;
         stopScript(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
-        D_002C56E8->BeginAllRiderSound();
+        gpBXAudio->BeginAllRiderSound();
     }
 }
 #endif
@@ -2679,7 +2679,7 @@ void cReplay::stopAutoReplay()
 {
     if (AutoReplay) {
         func_00195FF0();
-        D_002C56E8->StopAllRiderSounds();
+        gpBXAudio->StopAllRiderSounds();
     }
     State = kReplayEnd;
 }

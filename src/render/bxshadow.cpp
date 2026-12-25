@@ -300,3 +300,7 @@ float func_001C1BB0(const t3Vector& a, const t3Vector& b)
 }
 #endif
 
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+const int kShadowBoardCorners[4] = { 0, 1, 2, 3 };
+#endif

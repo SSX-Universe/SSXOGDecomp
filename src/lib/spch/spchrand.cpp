@@ -159,3 +159,10 @@ int iSPCH_Rand(int range, int tag)
 extern unsigned int seedX[6];
 extern int D_002C5B54;
 extern unsigned short gRandArray[32][2];
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+unsigned int seedX[6] = { 0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64 };
+
+unsigned short gRandArray[32][2] = { 0 };
+#endif

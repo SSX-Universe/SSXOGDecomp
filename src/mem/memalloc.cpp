@@ -16,7 +16,7 @@ INCLUDE_ASM("mem/memalloc", REAL__MEM_alloc);
 // block in it and frees what is left over.
 inline void* allocaligned(const char* name, int size, int align, int offset, int flags)
 {
-    MEMCLASS* mem = D_002A33C8[flags & 0xF];
+    MEMCLASS* mem = memclass[flags & 0xF];
     char* result = 0;
     int retry;
     int minsplit = 0x40; // the smallest left-over worth a free block
@@ -170,7 +170,7 @@ extern "C" int REAL__MEM_free(void* data)
     if (data == 0) {
         return 1;
     }
-    MEMCLASS* mem = D_002A33C8[static_cast<MEMBLOCK*>(data)[-1].type & 0xF];
+    MEMCLASS* mem = memclass[static_cast<MEMBLOCK*>(data)[-1].type & 0xF];
     if (mem->mutex) {
         takeThreadLock(mem->mutex);
     }

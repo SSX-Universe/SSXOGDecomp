@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern int kXaPredictors[16]; // the XA coefficient pairs, two 16-bit values each
+extern int kXaPredictors[4]; // the XA coefficient pairs, two 16-bit values each
 
 extern "C" {
 int func_00230A30(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
@@ -388,4 +388,10 @@ extern "C" void SNDI_decodexa(XADECODE* xa)
     xa->dest = dest;
     xa->frames = frames;
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The XA coefficient pairs, two 16-bit values each.
+int kXaPredictors[4] = { 0, 0xF0, 0xFF3001CC, 0xFF240188 };
 #endif

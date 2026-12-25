@@ -7,7 +7,7 @@
 #include "bx/appman.h"
 #include "main/game.h"
 #include "sound/bxaudio.h"
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 // The rider as func_00164DA8 reads it.
 struct tSoundRiderView {
     /* 0x00 */ char Unknown00[0xE0];
@@ -102,7 +102,7 @@ void cUnknown164BD0::func_00164C88()
         if (target->Unknown36 == 0) {
             bool looped = target->Unknown34 == 1;
             if (looped) {
-                D_002C56E8->BANKMONITOR_FadeOut(Unknown14, 0.5f);
+                gpBXAudio->BANKMONITOR_FadeOut(Unknown14, 0.5f);
             }
         }
         target->Unknown40 &= ~2;
@@ -153,7 +153,7 @@ int cUnknown164BD0::func_00164DA8(cUnknown164Target* target)
         switch (target->Unknown36) {
         case 0:
             if (target->Unknown38 >= 0 && target->Unknown3A >= 0) {
-                Unknown14 = D_002C56E8->func_00202518(reinterpret_cast<tAudioEmitter*>(target));
+                Unknown14 = gpBXAudio->func_00202518(reinterpret_cast<tAudioEmitter*>(target));
                 return Unknown14 != -1;
             }
             break;

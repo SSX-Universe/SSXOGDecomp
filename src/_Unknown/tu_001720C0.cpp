@@ -20,7 +20,7 @@ struct tFE3DChoice { // descriptive name
     int Id;
 };
 extern tFE3DChoice D_00281118[2];
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern c2DRender gShapeRenderer;
 extern cUnknown295E90 D_00295E90;
 extern int D_002810E8[];
@@ -35,7 +35,7 @@ void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int al
 #include "util/bxps2memcard.h"
 #include "stdio.h"
 #include "string.h"
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 extern int D_002B0BA0[][18];
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
@@ -145,7 +145,7 @@ static inline void setBox(cFE3DPopup* popup, int x, int y, int w, int h)
 }
 extern int D_002C4990[2];
 extern unsigned short D_002C4930[];
-extern int D_002813D8[];
+extern int kSoundPresetNames[];
 extern int D_002813F0[];
 extern char D_00281410[];
 extern int D_0027BC00[];
@@ -199,7 +199,7 @@ int cFE3DModeScreen::func_0016DC60()
     cFE3DScreen::func_0016DC60();
     int input = func_001703D0(-1);
     if (input & 0x880) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         for (unsigned int i = 0; i < 2; i++) {
             if (func_0016F348(0) == D_00281118[i].Id) {
                 func_00170480(UnknownB50->Unknown46C);
@@ -232,10 +232,10 @@ int cFE3DModeScreen::func_0016DC60()
         }
         return 0;
     } else if (input & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         return 3;
     } else if (input & 0x10) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         func_001707A8(7, -1);
         UnknownB50->Unknown4F4 = 1;
         return 4;
@@ -437,7 +437,7 @@ int cFE3DOptionScreen::func_0016DC60()
         }
     }
     if (buttons & 0x880) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         UnknownB58 = 1;
         switch (func_0016F348(UnknownB50->Unknown46C)) {
         case 0x100:
@@ -469,7 +469,7 @@ int cFE3DOptionScreen::func_0016DC60()
         return 0;
     }
     if (buttons & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         if (gGameData.func_00152F20() && !UnknownB5C) {
             gGameData.func_00152FC8();
         }
@@ -685,7 +685,7 @@ void cFE3DToggleWidget::func_00173140(int buttons)
 {
     if (Unknown2C && (buttons & 0x18000C)) {
         *Unknown2C = !*Unknown2C;
-        D_002C56E8->func_001FAFE0();
+        gpBXAudio->func_001FAFE0();
     }
 }
 #endif
@@ -772,9 +772,9 @@ void cFE3DSliderWidget::func_00173140(int buttons)
         float* value = reinterpret_cast<float*>(Unknown2C);
         if (buttons & 0x100008) {
             if (*value == 0.0f) {
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             } else if (Unknown1C) {
-                D_002C56E8->func_001FAFE0();
+                gpBXAudio->func_001FAFE0();
             }
             *reinterpret_cast<float*>(Unknown2C) -= 1.0f / 11.0f;
             if (*reinterpret_cast<float*>(Unknown2C) <= 0.0f) {
@@ -783,9 +783,9 @@ void cFE3DSliderWidget::func_00173140(int buttons)
         }
         if (buttons & 0x80004) {
             if (*reinterpret_cast<float*>(Unknown2C) == 1.0f) {
-                D_002C56E8->func_001FAFA8();
+                gpBXAudio->func_001FAFA8();
             } else if (Unknown1C) {
-                D_002C56E8->func_001FAFE0();
+                gpBXAudio->func_001FAFE0();
             }
             *reinterpret_cast<float*>(Unknown2C) += 1.0f / 11.0f;
             if (*reinterpret_cast<float*>(Unknown2C) >= 1.0f) {
@@ -908,7 +908,7 @@ extern "C" void func_00174100(cFE3DNumberWidget* widget, int buttons)
 {
     if (widget->Unknown2C) {
         if (widget->Unknown1C && (buttons & 0x18000C)) {
-            D_002C56E8->func_001FAFE0();
+            gpBXAudio->func_001FAFE0();
         }
         int* value = widget->Unknown2C;
         const int* allowed = reinterpret_cast<const int*>(widget->Unknown34);
@@ -928,7 +928,7 @@ void cFE3DNumberWidget::func_00173140(int buttons)
 {
     if (Unknown2C) {
         if (Unknown1C && (buttons & 0x18000C)) {
-            D_002C56E8->func_001FAFE0();
+            gpBXAudio->func_001FAFE0();
         }
         do {
             if (buttons & 0x100008) {
@@ -1063,7 +1063,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__10cFE3DPopupi);
 int cFE3DPopup::func_001746E0(int buttons)
 {
     if (Unknown0 >= 2 && (buttons & 0x60003)) {
-        D_002C56E8->func_001FB018();
+        gpBXAudio->func_001FB018();
     }
     if (buttons & 0x20001) {
         if (--Unknown1C < 0) {
@@ -1076,14 +1076,14 @@ int cFE3DPopup::func_001746E0(int buttons)
     }
     if (Unknown4) {
         if (buttons & 0x120) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             if (UnknownC) {
                 UnknownC->func_00177720();
             }
             return 3;
         }
         if (buttons & 0x880) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             return 4;
         }
         return 0;
@@ -1097,7 +1097,7 @@ int cFE3DPopup::func_001746E0(int buttons)
             }
             item->func_00173140(buttons);
             if (buttons & 0x9A0) {
-                D_002C56E8->func_001FAEA0();
+                gpBXAudio->func_001FAEA0();
                 if ((buttons & 0x120) && UnknownC) {
                     UnknownC->func_00177720();
                 }
@@ -1107,7 +1107,7 @@ int cFE3DPopup::func_001746E0(int buttons)
         return 0;
     }
     if (buttons & 0x9A0) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         return 3;
     }
     return 0;
@@ -1233,11 +1233,11 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DAudioPopupP11cFE3DScreenPCc);
 cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
       Unknown44("Speaker", &gGameData.Unknown072C, reinterpret_cast<int>("Mono"), reinterpret_cast<int>("Stereo")),
-      Unknown7C("Master", &D_002C56E8->Unknown8B6D8, 0, 0, 0),
-      Unknown108("Speech", &D_002C56E8->Unknown8B6E0, 0, 0, 0),
-      Unknown194("Sound Effects", &D_002C56E8->Unknown8B6E4, 0, 0, 0),
-      Unknown220("Music", &D_002C56E8->Unknown8B6DC, 0, 0, 0),
-      Unknown2AC("Preset", &D_002C56E8->mPreset, 6, D_002813D8)
+      Unknown7C("Master", &gpBXAudio->Unknown8B6D8, 0, 0, 0),
+      Unknown108("Speech", &gpBXAudio->Unknown8B6E0, 0, 0, 0),
+      Unknown194("Sound Effects", &gpBXAudio->Unknown8B6E4, 0, 0, 0),
+      Unknown220("Music", &gpBXAudio->Unknown8B6DC, 0, 0, 0),
+      Unknown2AC("Preset", &gpBXAudio->mPreset, 6, kSoundPresetNames)
 {
     setSounds(&Unknown2AC, 0);
     setSounds(&Unknown7C, 0);
@@ -1278,22 +1278,22 @@ static inline float& levelsVolume(void* audio)
 int cFE3DAudioPopup::func_001746E0(int buttons)
 {
     int item = Unknown1C;
-    float volume = D_002C56E8->func_001FB050(item);
+    float volume = gpBXAudio->func_001FB050(item);
     int result = cFE3DPopup::func_001746E0(buttons);
     if (buttons & 0x18000C) {
         if (Unknown1C == item) {
-            if (Unknown1C == 0 || volume != D_002C56E8->func_001FB050(Unknown1C + 1)) {
-                D_002C56E8->func_001FB0E8(Unknown1C + 1);
+            if (Unknown1C == 0 || volume != gpBXAudio->func_001FB050(Unknown1C + 1)) {
+                gpBXAudio->func_001FB0E8(Unknown1C + 1);
             }
         }
         if (Unknown1C == 0) {
-            D_002C56E8->func_00204108(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002C56E8) + 0x8B6D4));
+            gpBXAudio->func_00204108(*reinterpret_cast<int*>(reinterpret_cast<char*>(gpBXAudio) + 0x8B6D4));
         } else if (Unknown1C == 1) {
-            D_002C56E8->func_001FABC8(levelsVolume(D_002C56E8));
+            gpBXAudio->func_001FABC8(levelsVolume(gpBXAudio));
         }
     }
     if (result) {
-        D_002C56E8->func_001FABC8(levelsVolume(D_002C56E8));
+        gpBXAudio->func_001FABC8(levelsVolume(gpBXAudio));
     }
     return result;
 }
@@ -1525,13 +1525,13 @@ int cFE3DControllerPopup::func_001746E0(int buttons)
     int first = *Unknown44.Unknown2C;
     int second = *Unknown7C.Unknown2C;
     int result = cFE3DPopup::func_001746E0(buttons);
-    D_00285290.GetPad(0)->setMotorsOn(1);
-    D_00285290.GetPad(1)->setMotorsOn(1);
+    gPadCache.GetPad(0)->setMotorsOn(1);
+    gPadCache.GetPad(1)->setMotorsOn(1);
     if (!first && *Unknown44.Unknown2C) {
-        D_00285290.GetPad(0)->func_0017AA58(1, 10);
+        gPadCache.GetPad(0)->func_0017AA58(1, 10);
     }
     if (!second && *Unknown7C.Unknown2C) {
-        D_00285290.GetPad(1)->func_0017AA58(1, 10);
+        gPadCache.GetPad(1)->func_0017AA58(1, 10);
     }
     return result;
 }
@@ -1756,7 +1756,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__17cFE3DCreditsPopupi);
 int cFE3DCreditsPopup::func_001746E0(int buttons)
 {
     if (buttons & 0x120) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         return 3;
     }
     if (buttons & 0x880) {
@@ -2438,4 +2438,40 @@ void func_00177898(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The mode screen's objects, ending with -1.
+int D_002810E8[11] = { 414, 834, 779, 778, -1, 415, 833, 777, 776, -1, -1 };
+
+tFE3DChoice D_00281118[2] = { { 2, 414 }, { 4, 415 } };
+
+int D_00281128[7] = { -3, 414, -999, -3, 415, -999, -999 };
+
+int D_00281148[9] = { -3, 414, 282, -999, -3, 415, 283, -999, -999 };
+
+// The option screen's objects.
+int D_00281170[16] = { 364, 826, -1, 365, 846, -1, 366, 828, -1, 256, 775, -1, 367, 830, -1, -1 };
+
+int D_002811B0[138] = {
+    -2, 224, 192, -3, 364, -11, 0, 381, -999, -3, 364, -11, 1, 382, -999, -3, 364, -11, 2, 383, -999, -3, 364, -11,
+    3, 384, -999, -3, 364, -11, 4, 385, -999, -3, 364, 372, -999, -3, 365, -11, 0, 386, -999, -3, 365, -11, 1, 386,
+    -999, -3, 365, -11, 2, 373, -999, -3, 365, -11, 3, 373, -999, -3, 365, 373, -999, -3, 366, -11, 0, 387, -999,
+    -3, 366, -11, 1, 388, -999, -3, 366, -11, 2, 391, -999, -3, 366, -11, 3, 390, -999, -3, 366, -11, 4, 392, -999,
+    -3, 366, -11, 5, 393, -999, -3, 366, 374, -999, -3, 256, -11, 0, 375, -999, -3, 256, -11, 1, 376, -999, -3,
+    256, -11, 2, 377, -999, -3, 256, -11, 3, -999, -3, 256, 394, -999, -3, 367, 378, -999, -999, 0,
+};
+
+// The names of the sound presets.
+int kSoundPresetNames[6] = {
+    reinterpret_cast<int>("Tasty Mix"), reinterpret_cast<int>("No Speech"), reinterpret_cast<int>("No Music"),
+    reinterpret_cast<int>("SFX Only"), reinterpret_cast<int>("Music Only"), reinterpret_cast<int>("No Sound"),
+};
+
+// The choices of the most boarders in a race.
+int D_002813F0[7] = {
+    0, 0, reinterpret_cast<int>("2"), reinterpret_cast<int>("3"), reinterpret_cast<int>("4"),
+    reinterpret_cast<int>("5"), reinterpret_cast<int>("6"),
+};
 #endif

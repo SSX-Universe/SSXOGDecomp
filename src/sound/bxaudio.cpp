@@ -168,7 +168,7 @@ static inline cReplay* getReplay()
 }
 
 // The sound code's assertion (slot 2 of cSoundSys, empty in cBXAudio).
-#define BXAUDIO_ASSERT(cond, line) D_002C5778->Unknown_2(cond, #cond, "source/sound/newsound/bxaudio.cpp", line)
+#define BXAUDIO_ASSERT(cond, line) SoundSys->Unknown_2(cond, #cond, "source/sound/newsound/bxaudio.cpp", line)
 
 #define BXAUDIO_CLAMP(value, low, high) SNDOPTS_FMAX(SNDOPTS_MIN(value, high), low)
 // Descriptive name: value of range, on a volume's scale of 0 to 127.
@@ -179,8 +179,8 @@ INCLUDE_ASM("sound/bxaudio", SSXAUDIO_Init__Fv);
 #ifdef SKIP_ASM
 void SSXAUDIO_Init()
 {
-    if (D_002C56E8 == 0) {
-        D_002C56E8 = new ("BXAudioSystem", 0x80000040) cBXAudio(7, 4);
+    if (gpBXAudio == 0) {
+        gpBXAudio = new ("BXAudioSystem", 0x80000040) cBXAudio(7, 4);
     }
 }
 #endif
@@ -189,8 +189,8 @@ INCLUDE_ASM("sound/bxaudio", SSXAUDIO_DeInit__Fv);
 #ifdef SKIP_ASM
 void SSXAUDIO_DeInit()
 {
-    delete D_002C56E8;
-    D_002C56E8 = 0;
+    delete gpBXAudio;
+    gpBXAudio = 0;
 }
 #endif
 
@@ -913,12 +913,12 @@ void cBXAudio::func_001FA9F0()
     MONITOR_DestroyAll(static_cast<tMonitorCallback>(&cBankSys::Play2DCallback));
     BANKMONITOR_DestroyAll();
     StopAmbience();
-    D_002C56E8->STREAM_Purge(2);
-    D_002C56E8->func_00209730(0);
-    D_002C56E8->func_00209730(1);
-    D_002C56E8->STREAM_SetBaseVolume(2, 0x7F);
-    D_002C56E8->STREAM_SetBaseVolume(0, 0x7F);
-    D_002C56E8->STREAM_SetBaseVolume(3, 0x7F);
+    gpBXAudio->STREAM_Purge(2);
+    gpBXAudio->func_00209730(0);
+    gpBXAudio->func_00209730(1);
+    gpBXAudio->STREAM_SetBaseVolume(2, 0x7F);
+    gpBXAudio->STREAM_SetBaseVolume(0, 0x7F);
+    gpBXAudio->STREAM_SetBaseVolume(3, 0x7F);
     ResumeAudio();
     if (gGameData.getMode() != 6) {
         MUSIC_Stop();
@@ -2840,4 +2840,13 @@ void func_00204590(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+float D_002C552C = 1.0f;
+
+int D_002C5530 = 0;
+
+cBXAudio* gpBXAudio = 0;
 #endif
