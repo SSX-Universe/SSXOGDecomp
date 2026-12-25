@@ -14,7 +14,6 @@ static inline void constrain(unsigned int* addr, int* size)
 
 INCLUDE_ASM("snd/cmn/smemman", SNDMEMI_allocz);
 #ifdef SKIP_ASM
-// 97.4%: one delay slot: retail clears v0 in the branch to the shared 'return 0'
 // Takes the lowest gap that is big enough, below the first allocation or between two, else the space above the last one.
 // The records are kept at the top of the heap, counting down. 0 when there is no room.
 extern "C" void* SNDMEMI_allocz(int size)
@@ -33,9 +32,10 @@ extern "C" void* SNDMEMI_allocz(int size)
     if (sndgs.mm->nummallocs == 0) {
         addr = 0;
         space = sndgs.mm->endaddr;
-        if (space < size) {
-            return 0;
+        if (space >= size) {
+            goto found;
         }
+        goto fail;
     } else {
         for (i = 0; i > sndgs.mm->nummallocs; i--) {
             rec = &sndgs.mm->r[i];
