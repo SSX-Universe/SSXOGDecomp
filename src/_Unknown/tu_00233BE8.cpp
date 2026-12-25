@@ -254,8 +254,6 @@ extern "C" int func_00234160(void)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", SNDDRV_getmastervoice);
 #ifdef SKIP_ASM
-// 96.2%: same logic, checked against the assembly; register choice and instruction order differ
-// Tried base + voice for the index: worse.
 // The voice that owns a voice (itself when it has no owner).
 extern "C" int SNDDRV_getmastervoice(int voice)
 {
@@ -267,8 +265,6 @@ extern "C" int SNDDRV_getmastervoice(int voice)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", SNDDRV_getsamplechan);
 #ifdef SKIP_ASM
-// 96.3%: same logic, checked against the assembly; register choice and instruction order differ
-// Tried base + voice for the index: worse.
 // Which of its owner's extra channels a voice is (0 if none).
 extern "C" int SNDDRV_getsamplechan(int voice)
 {

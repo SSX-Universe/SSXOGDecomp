@@ -181,7 +181,6 @@ extern "C" void SNDDRV_initfx(int flags, int type)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_selectfx);
 #ifdef SKIP_ASM
-// 95.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDDRV_selectfx(int flags)
 {
     int bus = flags & ~0xE0;
