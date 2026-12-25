@@ -13,7 +13,7 @@
 
 // Reads a pointer back from the replay (stored relative to the level's data).
 char* readReplayEmitterData(cBxReplayFrame* frame, cBxReplayFrame* frame2);
-cAIUnknownRefItem* func_00197C30(cBxReplayFrame* frame, cBxReplayFrame* frame2);
+cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* frame, cBxReplayFrame* frame2);
 char* readReplayNodeData(cBxReplayFrame* frame, cBxReplayFrame* frame2);
 // Writes a pointed-to value of a node to the replay.
 void writeReplayEmitterData(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);

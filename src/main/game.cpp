@@ -136,7 +136,7 @@ public:
 void func_0015F500(void* control, void* camera);
 extern "C" {
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
-void func_001957C8__7cReplay(cReplay* replay);
+void update__7cReplay(cReplay* replay);
 void func_001CB670(cUnknown2913B0* state);
 int SYNCTASK_run(int value);
 }
@@ -345,7 +345,7 @@ struct tUnknownNewReplay {
         char Unknown34[8];
         tFrame()
         {
-            reinterpret_cast<cBxReplayFrame*>(Block)->func_00197218();
+            reinterpret_cast<cBxReplayFrame*>(Block)->clear();
             Unknown30 = 0;
         }
     };
@@ -999,7 +999,7 @@ INCLUDE_ASM("main/game", func_00189C70__5cGame);
 void cGame::func_00189C70()
 {
     if (Replay) {
-        func_001957C8__7cReplay(Replay);
+        update__7cReplay(Replay);
     }
     func_00189BA8();
     if (gMenuSystem.isActive()) {

@@ -416,7 +416,7 @@ cScriptNode::cScriptNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNod
         Rider = reinterpret_cast<tScriptRider*>(
             D_002852F8.getGame()->AI->Boarders[rider]);
     }
-    Instance = reinterpret_cast<tInstanceRecord*>(func_00197C30(data, data));
+    Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, data));
 }
 #endif
 

@@ -423,7 +423,7 @@ void cReplayControlOverlay::updateOverlay()
             if (FullControls) {
                 D_002852F8.getGame()->Replay->setPlaylist(0);
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
-                    if (D_002852F8.getGame()->Replay->func_001968C0()) {
+                    if (D_002852F8.getGame()->Replay->removeHighlight()) {
                         func_001A9498();
                         func_001E3C60(0xCB);
                     }
@@ -474,7 +474,7 @@ void cReplayControlOverlay::updateOverlay()
             if (!FullControls && func_0015F828() == 8) {
                 func_0015F7F0(1);
             }
-            D_002852F8.getGame()->Replay->func_001951E0(D_002852F8.getGame()->Replay->PlaybackTick);
+            D_002852F8.getGame()->Replay->updateCameraCut(D_002852F8.getGame()->Replay->PlaybackTick);
         } else if (pressed & 0xC) {
             if (reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Unknown8C >= 2) {
                 func_001A9498();
@@ -484,14 +484,14 @@ void cReplayControlOverlay::updateOverlay()
                 } else {
                     moveReplayCamera(5, 1.0f);
                 }
-                D_002852F8.getGame()->Replay->func_001951E0(D_002852F8.getGame()->Replay->PlaybackTick);
+                D_002852F8.getGame()->Replay->updateCameraCut(D_002852F8.getGame()->Replay->PlaybackTick);
             }
         } else if (pressed & 0x100000) {
             if (FullControls) {
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
                     for (int i = 0; i < SaveInfo.SlotCount; i++) {
-                        slots()->func_0019A558(SaveInfo.Slots[i]);
+                        slots()->add(SaveInfo.Slots[i]);
                     }
                     if (slots()->count() > 0) {
                         if (slots()->seekPrev(D_002852F8.getGame()->Replay->PlaybackTick)) {
@@ -514,7 +514,7 @@ void cReplayControlOverlay::updateOverlay()
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
                     for (int i = 0; i < SaveInfo.SlotCount; i++) {
-                        slots()->func_0019A558(SaveInfo.Slots[i]);
+                        slots()->add(SaveInfo.Slots[i]);
                     }
                     if (slots()->count() > 0) {
                         if (slots()->seekNext(D_002852F8.getGame()->Replay->PlaybackTick)) {
@@ -539,12 +539,12 @@ void cReplayControlOverlay::updateOverlay()
                         cHighlight* slot = SaveInfo.Slots[i];
                         int end = reinterpret_cast<tUnknownSlot*>(slot)->Frame->Tick + reinterpret_cast<tUnknownSlot*>(slot)->Length;
                         if (end >= static_cast<int>(D_002852F8.getGame()->Replay->PlaybackTick)) {
-                            slots()->func_0019A558(slot);
+                            slots()->add(slot);
                         }
                     }
                     if (slots()->count() > 0) {
                         func_001A9498();
-                        slots()->func_0019A580(0);
+                        slots()->setCurrent(0);
                         D_002852F8.getGame()->Replay->setPlaylist(slots());
                         command = 6;
                     }
@@ -565,8 +565,8 @@ void cReplayControlOverlay::updateOverlay()
         } else if (pressed & 0x8000) {
             if (FullControls) {
                 if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
-                    if (D_002852F8.getGame()->Replay->func_00195200()) {
-                        if (D_002852F8.getGame()->Replay->func_001951A8(D_002852F8.getGame()->Replay->PlaybackTick)) {
+                    if (D_002852F8.getGame()->Replay->hasCameraRoom()) {
+                        if (D_002852F8.getGame()->Replay->addCameraCut(D_002852F8.getGame()->Replay->PlaybackTick)) {
                             func_001A9498();
                             func_001E3C60(0xCE);
                         }
@@ -581,7 +581,7 @@ void cReplayControlOverlay::updateOverlay()
         }
     }
     if ((held & 0x1E00000) && FullControls && func_0015F828() == 8) {
-        D_002852F8.getGame()->Replay->func_001951E0(D_002852F8.getGame()->Replay->PlaybackTick);
+        D_002852F8.getGame()->Replay->updateCameraCut(D_002852F8.getGame()->Replay->PlaybackTick);
     }
     if (command == kReplayCmd_None) {
         if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
@@ -595,7 +595,7 @@ void cReplayControlOverlay::updateOverlay()
     if (command) {
         D_002852F8.getGame()->Replay->Cmd = command;
     }
-    D_002852F8.getGame()->Replay->func_00196198(&SaveInfo);
+    D_002852F8.getGame()->Replay->fillSaveInfo(&SaveInfo);
     int length = SaveInfo.Length;
     if (length > 0 && length < 1800) {
         ViewTicks = length;
@@ -622,7 +622,7 @@ void cReplayControlOverlay::onShow(int arg)
     }
     setViewIfLive(D_002852F8.getGame()->Replay, Player);
     Player = D_002852F8.getGame()->Replay->Player;
-    D_002852F8.getGame()->Replay->func_00196198(&SaveInfo);
+    D_002852F8.getGame()->Replay->fillSaveInfo(&SaveInfo);
     D_002852F8.getGame()->Replay->Cmd = kReplayCmd_FirstFrame;
     if (FullControls) {
         ControlsTop = 360.0f;
@@ -1430,11 +1430,11 @@ void cReplayOverlay::func_001E5608(int state)
         stopScript(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
         if (D_002852F8.getGame()->Replay->Loaded) {
             if (!gGameData.Unknown076C) {
-                D_002852F8.getGame()->Replay->func_001951E0(0);
+                D_002852F8.getGame()->Replay->updateCameraCut(0);
             }
             D_002852F8.getGame()->Replay->applyCamera();
         } else {
-            D_002852F8.getGame()->Replay->func_00195F68((int)gMenuSystem.getActivePad(), 0);
+            D_002852F8.getGame()->Replay->startReplay((int)gMenuSystem.getActivePad(), 0);
         }
         func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
                       replayViewCamera(D_002852F8.getGame(), Player)->func_0015BD28());
@@ -1463,7 +1463,7 @@ void cReplayOverlay::func_001E5608(int state)
     case 5:
         backdrop.SetUnknown04(false, true);
         if (!D_002852F8.getGame()->Replay->Loaded) {
-            D_002852F8.getGame()->Replay->func_00195FF0();
+            D_002852F8.getGame()->Replay->stopReplay();
         }
         D_002852F8.getGame()->OverlayMan->func_001A32C8(9, -1);
         D_002852F8.getGame()->OverlayMan->func_001A32C8(5, -1);
@@ -1650,7 +1650,7 @@ INCLUDE_ASM("ui/replayoverlay", callbackWriteFailed__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::callbackWriteFailed()
 {
-    D_002852F8.getGame()->Replay->func_00199660();
+    D_002852F8.getGame()->Replay->freeSaveBuffers();
 }
 #endif
 
@@ -1658,7 +1658,7 @@ INCLUDE_ASM("ui/replayoverlay", callbackWriteEnd__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::callbackWriteEnd()
 {
-    D_002852F8.getGame()->Replay->func_001996B0();
+    D_002852F8.getGame()->Replay->finishSave();
 }
 #endif
 

@@ -7,7 +7,7 @@
 #include "replay/replay.h"
 #include "replay/frame.h"
 #include "replay/replaycache.h"
-extern "C" void func_00196A58(cReplayCache* cache);
+extern "C" void resetReplayCache(cReplayCache* cache);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00193428", init__7cReplay);
@@ -87,14 +87,14 @@ void cReplay::reset()
     Unknown5D94 = 0;
     for (int i = 0; i < 4; i++) {
         if (Caches[i]) {
-            func_00196A58(Caches[i]);
+            resetReplayCache(Caches[i]);
         }
         if (HighlightRecorders[i]) {
-            HighlightRecorders[i]->func_001981F8();
+            HighlightRecorders[i]->reset();
         }
         for (int j = 0; j < NumHighlights[i]; j++) {
             cHighlight* slot = Highlights[i][j];
-            slot->func_001987D0();
+            slot->purge();
             slot->Unknown10 = -1;
             slot->Unknown04 = 0;
             slot->NextFree = 0;
@@ -106,7 +106,7 @@ void cReplay::reset()
     }
     for (cReplayFrame* frame = FirstFrame; frame; frame = frame->Next) {
         frame->clearFrame();
-        frame->func_00197F88();
+        frame->purge();
     }
     FirstFrame = 0;
     FreeFrames = 0;
@@ -210,7 +210,7 @@ void cReplay::freeReplayFrame(cReplayFrame* frame)
         LastFrame = frame->Prev;
     }
     frame->clearFrame();
-    frame->func_00197F88();
+    frame->purge();
     if (frame->Prev) {
         frame->Prev->Next = frame->Next;
     }
