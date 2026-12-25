@@ -2268,7 +2268,7 @@ void cBoarderRender::updateLOD()
     float distance = position.Vector.Z;
     float sine;
     float cosine;
-    fSinCos(D_00295E90.Views[D_00295E90.View].Unknown1C, &sine, &cosine);
+    fSinCos(D_00295E90.Views[D_00295E90.View].Fov, &sine, &cosine);
     distance *= sine / cosine;
     float size = distance * 0.05f / D_002852F8.getGame()->Unknown6C;
     if (size < 26.020023f) {

@@ -748,9 +748,9 @@ void cFE3DCharFlipbookScreen::draw(int arg)
         }
     }
     title.init();
-    title.Unknown1420 = 1;
+    title.Centred = 1;
     title.setFont(font);
-    title.Unknown1424 = 0;
+    title.RightAligned = 0;
     title.setRect(-200.0f, -129.0f, 400.0f, 30.0f);
     if (!UnknownC94) {
         unsigned short text[0x200];
@@ -764,8 +764,8 @@ void cFE3DCharFlipbookScreen::draw(int arg)
         title.addText(D_002C4CE8);
         title.addText(text);
         title.draw();
-        int right = title.Unknown1440;
-        int bottom = title.Unknown1444;
+        int right = title.FirstLineX;
+        int bottom = title.FirstLineY;
         right = -(right << 4) / 10;
         bottom -= 30;
         setObjectPosition2D(0x13A, right - 50, bottom);
@@ -790,9 +790,9 @@ void cFE3DCharFlipbookScreen::draw(int arg)
         }
     }
     count.init();
-    count.Unknown1420 = 1;
+    count.Centred = 1;
     count.setFont(font);
-    count.Unknown1424 = 0;
+    count.RightAligned = 0;
     count.setRect(-200.0f, 164.0f, 400.0f, 30.0f);
     sprintf(gTricksCompletedText, "\\%2d OF 50 TRICKS COMPLETED", UnknownBB4);
     count.addText(gTricksCompletedText);
@@ -877,11 +877,11 @@ void cUnknown295E90::PopViewport()
 {
     View--;
     SetViewportWindow(Views[View].X, Views[View].Y, Views[View].W, Views[View].H);
-    if (Views[View].Unknown00 == 0) {
-        func_00131958(Views[View].Unknown1C, Views[View].Unknown14, Views[View].Unknown18);
+    if (Views[View].IsOrthographic == 0) {
+        func_00131958(Views[View].Fov, Views[View].ZNear, Views[View].ZFar);
     } else {
-        setOrtho(Views[View].Unknown20, Views[View].Unknown24, Views[View].Unknown28, Views[View].Unknown2C,
-                 Views[View].Unknown14, Views[View].Unknown18);
+        setOrtho(Views[View].Left, Views[View].Top, Views[View].Right, Views[View].Bottom,
+                 Views[View].ZNear, Views[View].ZFar);
     }
 }
 #endif
@@ -891,10 +891,10 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", SetViewportPerspective__14cUnknown295E90fff)
 void cUnknown295E90::SetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
-    view.Unknown00 = 0;
-    view.Unknown14 = zNear;
-    view.Unknown18 = zFar;
-    view.Unknown1C = fov;
+    view.IsOrthographic = 0;
+    view.ZNear = zNear;
+    view.ZFar = zFar;
+    view.Fov = fov;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif

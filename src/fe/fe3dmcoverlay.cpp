@@ -143,7 +143,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayi);
 // register, so its frame is larger
 void cFE3DMCOverlay::draw(int arg)
 {
-    int layer = D_002913B0.Unknown14;
+    int layer = D_002913B0.DrawLayer;
     drawManagerState();
     D_00295E90.SetDrawLayer(layer);
 }
@@ -198,20 +198,20 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
     box.setScale(scale, height);
     box.addText(text);
     if (right) {
-        box.Unknown1420 = 0;
-        box.Unknown1424 = 1;
+        box.Centred = 0;
+        box.RightAligned = 1;
     }
     box.wrapText();
     if (highlight) {
         tARGB colour = *reinterpret_cast<const tARGB*>(D_00280F28);
-        box.Unknown1430 = colour;
+        box.TextColour = colour;
     } else if (dim) {
         tARGB colour;
         colour.A = 0.3f;
         colour.R = 1.0f;
         colour.G = 1.0f;
         colour.B = 1.0f;
-        box.Unknown1430 = colour;
+        box.TextColour = colour;
     }
     box.drawCentred();
 }
@@ -373,13 +373,13 @@ void cFE3DMCOverlay::drawCardWarning()
     cUnknown19AA08 box;
     box.init();
     box.setFont(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
-    box.Unknown1430 = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
+    box.TextColour = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
                             1.0f, 1.0f);
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
+    box.Centred = 1;
+    box.RightAligned = 0;
     box.setRect(-180.0f, 115.0f, 360.0f, 25.0f);
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
+    box.Centred = 1;
+    box.RightAligned = 0;
     box.setScale(0.95f, 0.75f);
     box.addText(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xAC));
     box.drawCentred();
@@ -395,8 +395,8 @@ void cFE3DMCOverlay::drawMessage(const unsigned short* text)
     cUnknown19AA08 box;
     box.init();
     box.setFont(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
+    box.Centred = 1;
+    box.RightAligned = 0;
     box.setRect(-211.0f, 170.0f, 344.0f, 40.0f);
     box.addText(text);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);

@@ -68,7 +68,7 @@ INCLUDE_ASM("fe/fe3dobject", __11cFE3DObject);
 // 74.59%: checked against the assembly; the behaviour is the same; retail stores the three zero floats through a
 // float register, and the order
 cFE3DObject::cFE3DObject()
-    : Unknown20(0.0f, 0.0f, 0.0f, 0.0f), Unknown30(0.0f, 0.0f, 0.0f, 0.0f)
+    : BoundsMax(0.0f, 0.0f, 0.0f, 0.0f), BoundsMin(0.0f, 0.0f, 0.0f, 0.0f)
 {
     UnknownA0.set(1.0f, 1.0f, 1.0f, 1.0f);
     UnknownCallback0.Unknown0 = 0;
@@ -696,7 +696,7 @@ extern "C" void renderObjectList(cFE3DList* list, int lights)
 {
     list->toHead();
     while (list->Current) {
-        int layer = D_002913B0.Unknown14;
+        int layer = D_002913B0.DrawLayer;
         D_00295E90.SetDrawLayer(list->Current[3]);
         reinterpret_cast<cFE3DObject*>(*list->Current)->render(lights);
         D_00295E90.SetDrawLayer(layer);
@@ -1418,7 +1418,7 @@ INCLUDE_ASM("fe/fe3dobject", setBoundsMin__11cFE3DObjectRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::setBoundsMin(const t4vect& value)
 {
-    Unknown30.copyQuad(value);
+    BoundsMin.copyQuad(value);
 }
 #endif
 
@@ -1426,7 +1426,7 @@ INCLUDE_ASM("fe/fe3dobject", setBoundsMax__11cFE3DObjectRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::setBoundsMax(const t4vect& value)
 {
-    Unknown20.copyQuad(value);
+    BoundsMax.copyQuad(value);
 }
 #endif
 
@@ -1434,7 +1434,7 @@ INCLUDE_ASM("fe/fe3dobject", getBoundsMin__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::getBoundsMin(t4vect& value)
 {
-    value.copyQuad(Unknown30);
+    value.copyQuad(BoundsMin);
 }
 #endif
 
@@ -1442,7 +1442,7 @@ INCLUDE_ASM("fe/fe3dobject", getBoundsMax__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::getBoundsMax(t4vect& value)
 {
-    value.copyQuad(Unknown20);
+    value.copyQuad(BoundsMax);
 }
 #endif
 
@@ -1450,7 +1450,7 @@ INCLUDE_ASM("fe/fe3dobject", getBoundsSize__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::getBoundsSize(t4vect& out)
 {
-    out = Unknown20 - Unknown30;
+    out = BoundsMax - BoundsMin;
 }
 #endif
 
@@ -1458,7 +1458,7 @@ INCLUDE_ASM("fe/fe3dobject", getBoundsCentre__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DObject::getBoundsCentre(t4vect& out)
 {
-    out = (Unknown20 + Unknown30) / 2.0f;
+    out = (BoundsMax + BoundsMin) / 2.0f;
 }
 #endif
 

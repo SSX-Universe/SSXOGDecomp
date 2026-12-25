@@ -187,8 +187,8 @@ public:
     /* 0x010 */ tCallback UnknownCallback10;
     /* 0x018 */ int Focused; // descriptive name
     /* 0x01C */ char Unknown1C[0x4];
-    /* 0x020 */ t4Vector Unknown20; // position
-    /* 0x030 */ t4Vector Unknown30; // rotation
+    /* 0x020 */ t4Vector BoundsMax; // position
+    /* 0x030 */ t4Vector BoundsMin; // rotation
     /* 0x040 */ int Unknown40;
     /* 0x044 */ int Unknown44; // nonzero while it is to be drawn
     /* 0x048 */ int Id; // descriptive name

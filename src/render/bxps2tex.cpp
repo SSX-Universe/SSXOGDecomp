@@ -1425,23 +1425,23 @@ INCLUDE_ASM("render/bxps2tex", SetDefaultState__16cPS2DrawStateManP12tRenderStat
 #ifdef SKIP_ASM
 void cPS2DrawStateMan::SetDefaultState(tRenderState* state)
 {
-    state->Unknown00 = 0;
-    state->Unknown04 = 0;
-    state->Unknown08 = 3;
-    state->Unknown0C = 0;
-    state->Unknown10 = 0;
-    state->Unknown14 = 0;
-    state->Unknown18 = 0;
-    state->Unknown1C = 0;
-    state->Unknown20 = 1;
-    state->Unknown24 = 2;
-    state->Unknown28 = 0.1f;
-    state->Unknown2C = 0;
-    state->Unknown30 = 0;
-    state->Unknown34 = 0;
-    state->Unknown38 = 1;
-    state->Unknown3C = 2;
-    state->Unknown40 = 0.1f;
+    state->AlphaSort = 0;
+    state->AlphaSortKey = 0;
+    state->DrawLayer = 3;
+    state->Shader = 0;
+    state->Program = 0;
+    state->TextureClamp1 = 0;
+    state->BlendMode1 = 0;
+    state->DepthMask1 = 0;
+    state->DepthTest1 = 1;
+    state->AlphaTest1 = 2;
+    state->AlphaReference1 = 0.1f;
+    state->TextureClamp2 = 0;
+    state->BlendMode2 = 0;
+    state->DepthMask2 = 0;
+    state->DepthTest2 = 1;
+    state->AlphaTest2 = 2;
+    state->AlphaReference2 = 0.1f;
 }
 #endif
 
@@ -1615,72 +1615,72 @@ INCLUDE_ASM("render/bxps2tex", setState__16cPS2DrawStateManRC12tRenderState);
 // Takes over a whole draw state; a difference means the draw state node has to be looked up again.
 void cPS2DrawStateMan::setState(const tRenderState& state)
 {
-    if (state.Unknown00 != Current.Unknown00) {
-        Current.Unknown00 = state.Unknown00;
+    if (state.AlphaSort != Current.AlphaSort) {
+        Current.AlphaSort = state.AlphaSort;
         CurrentStateValid = false;
     }
-    if (state.Unknown04 != Current.Unknown04) {
-        Current.Unknown04 = state.Unknown04;
+    if (state.AlphaSortKey != Current.AlphaSortKey) {
+        Current.AlphaSortKey = state.AlphaSortKey;
         CurrentStateValid = false;
     }
-    if (state.Unknown08 != Current.Unknown08) {
-        Current.Unknown08 = state.Unknown08;
+    if (state.DrawLayer != Current.DrawLayer) {
+        Current.DrawLayer = state.DrawLayer;
         CurrentStateValid = false;
     }
-    if (state.Unknown0C != Current.Unknown0C) {
-        Current.Unknown0C = state.Unknown0C;
+    if (state.Shader != Current.Shader) {
+        Current.Shader = state.Shader;
         CurrentStateValid = false;
     }
-    if (state.Unknown10 != Current.Unknown10) {
-        Current.Unknown10 = state.Unknown10;
+    if (state.Program != Current.Program) {
+        Current.Program = state.Program;
         CurrentStateValid = false;
     }
-    if (state.Unknown18 != Current.Unknown18) {
-        Current.Unknown18 = state.Unknown18;
+    if (state.BlendMode1 != Current.BlendMode1) {
+        Current.BlendMode1 = state.BlendMode1;
         CurrentStateValid = false;
     }
-    if (state.Unknown14 != Current.Unknown14) {
-        Current.Unknown14 = state.Unknown14;
+    if (state.TextureClamp1 != Current.TextureClamp1) {
+        Current.TextureClamp1 = state.TextureClamp1;
         CurrentStateValid = false;
     }
-    if (state.Unknown1C != Current.Unknown1C) {
-        Current.Unknown1C = state.Unknown1C;
+    if (state.DepthMask1 != Current.DepthMask1) {
+        Current.DepthMask1 = state.DepthMask1;
         CurrentStateValid = false;
     }
-    if (state.Unknown20 != Current.Unknown20) {
-        Current.Unknown20 = state.Unknown20;
+    if (state.DepthTest1 != Current.DepthTest1) {
+        Current.DepthTest1 = state.DepthTest1;
         CurrentStateValid = false;
     }
-    if (state.Unknown24 != Current.Unknown24) {
-        Current.Unknown24 = state.Unknown24;
+    if (state.AlphaTest1 != Current.AlphaTest1) {
+        Current.AlphaTest1 = state.AlphaTest1;
         CurrentStateValid = false;
     }
-    if (state.Unknown28 != Current.Unknown28) {
-        Current.Unknown28 = state.Unknown28;
+    if (state.AlphaReference1 != Current.AlphaReference1) {
+        Current.AlphaReference1 = state.AlphaReference1;
         CurrentStateValid = false;
     }
-    if (state.Unknown30 != Current.Unknown30) {
-        Current.Unknown30 = state.Unknown30;
+    if (state.BlendMode2 != Current.BlendMode2) {
+        Current.BlendMode2 = state.BlendMode2;
         CurrentStateValid = false;
     }
-    if (state.Unknown2C != Current.Unknown2C) {
-        Current.Unknown2C = state.Unknown2C;
+    if (state.TextureClamp2 != Current.TextureClamp2) {
+        Current.TextureClamp2 = state.TextureClamp2;
         CurrentStateValid = false;
     }
-    if (state.Unknown34 != Current.Unknown34) {
-        Current.Unknown34 = state.Unknown34;
+    if (state.DepthMask2 != Current.DepthMask2) {
+        Current.DepthMask2 = state.DepthMask2;
         CurrentStateValid = false;
     }
-    if (state.Unknown38 != Current.Unknown38) {
-        Current.Unknown38 = state.Unknown38;
+    if (state.DepthTest2 != Current.DepthTest2) {
+        Current.DepthTest2 = state.DepthTest2;
         CurrentStateValid = false;
     }
-    if (state.Unknown3C != Current.Unknown3C) {
-        Current.Unknown3C = state.Unknown3C;
+    if (state.AlphaTest2 != Current.AlphaTest2) {
+        Current.AlphaTest2 = state.AlphaTest2;
         CurrentStateValid = false;
     }
-    if (state.Unknown40 != Current.Unknown40) {
-        Current.Unknown40 = state.Unknown40;
+    if (state.AlphaReference2 != Current.AlphaReference2) {
+        Current.AlphaReference2 = state.AlphaReference2;
         CurrentStateValid = false;
     }
 }
@@ -1768,15 +1768,15 @@ void cPS2DrawStateMan::WriteDrawState(unsigned long*& packet)
     p[1] = 0;
     p[2] = 0x1000000000000000;
     packet = p + 3;
-    WriteVu1ProgramSetup(state.Unknown0C, 0, state.Unknown10, packet);
-    WriteClamp(state.Unknown14, 1, packet);
-    WriteAlpha(state.Unknown18, 1, packet);
-    WriteZBuffer(state.Unknown1C, 1, packet);
-    WriteTest(state.Unknown20, state.Unknown24, 1, state.Unknown28, packet);
-    WriteClamp(state.Unknown2C, 2, packet);
-    WriteAlpha(state.Unknown30, 2, packet);
-    WriteZBuffer(state.Unknown34, 2, packet);
-    WriteTest(state.Unknown38, state.Unknown3C, 2, state.Unknown40, packet);
+    WriteVu1ProgramSetup(state.Shader, 0, state.Program, packet);
+    WriteClamp(state.TextureClamp1, 1, packet);
+    WriteAlpha(state.BlendMode1, 1, packet);
+    WriteZBuffer(state.DepthMask1, 1, packet);
+    WriteTest(state.DepthTest1, state.AlphaTest1, 1, state.AlphaReference1, packet);
+    WriteClamp(state.TextureClamp2, 2, packet);
+    WriteAlpha(state.BlendMode2, 2, packet);
+    WriteZBuffer(state.DepthMask2, 2, packet);
+    WriteTest(state.DepthTest2, state.AlphaTest2, 2, state.AlphaReference2, packet);
 }
 #endif
 
@@ -1811,75 +1811,75 @@ void cPS2DrawStateMan::SetupDrawState(tDrawStateNode* node, int viewState, int w
             WriteScissor(window, packet);
         }
     }
-    if (node->State.Unknown0C) {
-        if (Current.Unknown0C != node->State.Unknown0C) {
-            Current.Unknown10 = node->State.Unknown10;
-            Current.Unknown0C = node->State.Unknown0C;
+    if (node->State.Shader) {
+        if (Current.Shader != node->State.Shader) {
+            Current.Program = node->State.Program;
+            Current.Shader = node->State.Shader;
             CurrentUnknown1C = viewState;
             openPacket(packet, open);
-            WriteVu1ProgramSetup(Current.Unknown0C, 0, Current.Unknown10, packet);
+            WriteVu1ProgramSetup(Current.Shader, 0, Current.Program, packet);
         } else if (viewState != CurrentUnknown1C) {
-            Current.Unknown10 = node->State.Unknown10;
-            Current.Unknown0C = node->State.Unknown0C;
+            Current.Program = node->State.Program;
+            Current.Shader = node->State.Shader;
             CurrentUnknown1C = viewState;
             openPacket(packet, open);
-            WriteVu1ProgramSetup(Current.Unknown0C, 1, Current.Unknown10, packet);
+            WriteVu1ProgramSetup(Current.Shader, 1, Current.Program, packet);
         }
-        if (Current.Unknown10 != node->State.Unknown10) {
+        if (Current.Program != node->State.Program) {
             CurrentUnknown1C = viewState;
-            Current.Unknown0C = node->State.Unknown0C;
-            Current.Unknown10 = node->State.Unknown10;
+            Current.Shader = node->State.Shader;
+            Current.Program = node->State.Program;
             openPacket(packet, open);
-            WriteVu1ProgramSetup(Current.Unknown0C, 2, Current.Unknown10, packet);
+            WriteVu1ProgramSetup(Current.Shader, 2, Current.Program, packet);
         }
     }
-    if (Current.Unknown14 != node->State.Unknown14) {
-        Current.Unknown14 = node->State.Unknown14;
+    if (Current.TextureClamp1 != node->State.TextureClamp1) {
+        Current.TextureClamp1 = node->State.TextureClamp1;
         openPacket(packet, open);
-        WriteClamp(Current.Unknown14, 1, packet);
+        WriteClamp(Current.TextureClamp1, 1, packet);
     }
-    if (Current.Unknown18 != node->State.Unknown18) {
-        Current.Unknown18 = node->State.Unknown18;
+    if (Current.BlendMode1 != node->State.BlendMode1) {
+        Current.BlendMode1 = node->State.BlendMode1;
         openPacket(packet, open);
-        WriteAlpha(Current.Unknown18, 1, packet);
+        WriteAlpha(Current.BlendMode1, 1, packet);
     }
-    if (Current.Unknown1C != node->State.Unknown1C) {
-        Current.Unknown1C = node->State.Unknown1C;
+    if (Current.DepthMask1 != node->State.DepthMask1) {
+        Current.DepthMask1 = node->State.DepthMask1;
         openPacket(packet, open);
-        WriteZBuffer(Current.Unknown1C, 1, packet);
+        WriteZBuffer(Current.DepthMask1, 1, packet);
     }
-    int depthTest = node->State.Unknown20;
-    int alphaTest = node->State.Unknown24;
-    float reference = node->State.Unknown28;
-    if (Current.Unknown20 != depthTest || Current.Unknown24 != alphaTest || Current.Unknown28 != reference) {
-        Current.Unknown20 = depthTest;
-        Current.Unknown24 = alphaTest;
-        Current.Unknown28 = reference;
+    int depthTest = node->State.DepthTest1;
+    int alphaTest = node->State.AlphaTest1;
+    float reference = node->State.AlphaReference1;
+    if (Current.DepthTest1 != depthTest || Current.AlphaTest1 != alphaTest || Current.AlphaReference1 != reference) {
+        Current.DepthTest1 = depthTest;
+        Current.AlphaTest1 = alphaTest;
+        Current.AlphaReference1 = reference;
         openPacket(packet, open);
-        WriteTest(Current.Unknown20, Current.Unknown24, 1, Current.Unknown28, packet);
+        WriteTest(Current.DepthTest1, Current.AlphaTest1, 1, Current.AlphaReference1, packet);
     }
-    if (Current.Unknown2C != node->State.Unknown2C) {
-        Current.Unknown2C = node->State.Unknown2C;
+    if (Current.TextureClamp2 != node->State.TextureClamp2) {
+        Current.TextureClamp2 = node->State.TextureClamp2;
         openPacket(packet, open);
-        WriteClamp(Current.Unknown2C, 2, packet);
+        WriteClamp(Current.TextureClamp2, 2, packet);
     }
-    if (Current.Unknown30 != node->State.Unknown30) {
-        Current.Unknown30 = node->State.Unknown30;
+    if (Current.BlendMode2 != node->State.BlendMode2) {
+        Current.BlendMode2 = node->State.BlendMode2;
         openPacket(packet, open);
-        WriteAlpha(Current.Unknown30, 2, packet);
+        WriteAlpha(Current.BlendMode2, 2, packet);
     }
-    if (Current.Unknown34 != node->State.Unknown34) {
-        Current.Unknown34 = node->State.Unknown34;
+    if (Current.DepthMask2 != node->State.DepthMask2) {
+        Current.DepthMask2 = node->State.DepthMask2;
         openPacket(packet, open);
-        WriteZBuffer(Current.Unknown34, 2, packet);
+        WriteZBuffer(Current.DepthMask2, 2, packet);
     }
-    if (Current.Unknown38 != node->State.Unknown38 || Current.Unknown3C != node->State.Unknown3C ||
-        Current.Unknown40 != node->State.Unknown40) {
-        Current.Unknown38 = node->State.Unknown38;
-        Current.Unknown3C = node->State.Unknown3C;
-        Current.Unknown40 = node->State.Unknown40;
+    if (Current.DepthTest2 != node->State.DepthTest2 || Current.AlphaTest2 != node->State.AlphaTest2 ||
+        Current.AlphaReference2 != node->State.AlphaReference2) {
+        Current.DepthTest2 = node->State.DepthTest2;
+        Current.AlphaTest2 = node->State.AlphaTest2;
+        Current.AlphaReference2 = node->State.AlphaReference2;
         openPacket(packet, open);
-        WriteTest(Current.Unknown38, Current.Unknown3C, 2, Current.Unknown40, packet);
+        WriteTest(Current.DepthTest2, Current.AlphaTest2, 2, Current.AlphaReference2, packet);
     }
 }
 #endif
@@ -2762,12 +2762,12 @@ INCLUDE_ASM("render/bxps2tex", isSameDrawState__FPC12tRenderStateT0);
 #ifdef SKIP_ASM
 bool isSameDrawState(const tRenderState* a, const tRenderState* b)
 {
-    if (a->Unknown00 == b->Unknown00 && a->Unknown04 == b->Unknown04 && a->Unknown08 == b->Unknown08 &&
-           a->Unknown0C == b->Unknown0C && a->Unknown10 == b->Unknown10 && a->Unknown14 == b->Unknown14 &&
-           a->Unknown18 == b->Unknown18 && a->Unknown1C == b->Unknown1C && a->Unknown20 == b->Unknown20 &&
-           a->Unknown24 == b->Unknown24 && a->Unknown28 == b->Unknown28 && a->Unknown2C == b->Unknown2C &&
-           a->Unknown30 == b->Unknown30 && a->Unknown34 == b->Unknown34 && a->Unknown38 == b->Unknown38 &&
-           a->Unknown3C == b->Unknown3C && a->Unknown40 == b->Unknown40) {
+    if (a->AlphaSort == b->AlphaSort && a->AlphaSortKey == b->AlphaSortKey && a->DrawLayer == b->DrawLayer &&
+           a->Shader == b->Shader && a->Program == b->Program && a->TextureClamp1 == b->TextureClamp1 &&
+           a->BlendMode1 == b->BlendMode1 && a->DepthMask1 == b->DepthMask1 && a->DepthTest1 == b->DepthTest1 &&
+           a->AlphaTest1 == b->AlphaTest1 && a->AlphaReference1 == b->AlphaReference1 && a->TextureClamp2 == b->TextureClamp2 &&
+           a->BlendMode2 == b->BlendMode2 && a->DepthMask2 == b->DepthMask2 && a->DepthTest2 == b->DepthTest2 &&
+           a->AlphaTest2 == b->AlphaTest2 && a->AlphaReference2 == b->AlphaReference2) {
         return true;
     }
     return false;
@@ -2792,9 +2792,9 @@ INCLUDE_ASM("render/bxps2tex", getSortKey__16cPS2DrawStateMan);
 // The current draw state's sort key.
 int cPS2DrawStateMan::getSortKey()
 {
-    int depth = 19 - CurrentDrawState->State.Unknown08;
+    int depth = 19 - CurrentDrawState->State.DrawLayer;
     int mode;
-    switch (CurrentDrawState->State.Unknown00) {
+    switch (CurrentDrawState->State.AlphaSort) {
     case 0:
         mode = 0x3FF;
         break;
@@ -2802,14 +2802,14 @@ int cPS2DrawStateMan::getSortKey()
         mode = 0;
         break;
     case 2:
-        mode = CurrentDrawState->State.Unknown04;
+        mode = CurrentDrawState->State.AlphaSortKey;
         break;
     default:
         mode = 0;
         break;
     }
     int type;
-    switch (CurrentDrawState->State.Unknown0C) {
+    switch (CurrentDrawState->State.Shader) {
     case 3:
         type = 7;
         break;

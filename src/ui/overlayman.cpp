@@ -446,7 +446,7 @@ INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
 // Draws every overlay over the screen: the first layers, then the second ones.
 void cOverlayMan::render()
 {
-    int layer = D_002913B0.Unknown14;
+    int layer = D_002913B0.DrawLayer;
     cUnknown295E90& graphics = D_00295E90;
     ASSERT(graphics.View < 3);
     graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
@@ -1290,7 +1290,7 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
     }
     if (flags & 2) {
         float scale = height / picture->Height;
-        D_00295E90.SetDrawLayer(D_002913B0.Unknown14 + 1);
+        D_00295E90.SetDrawLayer(D_002913B0.DrawLayer + 1);
         drawPicture(this, 0x55, 0, x - 9.0f, y, 0.7f, scale);
         drawPicture(this, 0x55, 0xB, right + 9.0f, y, 0.7f, scale);
     }
@@ -1348,7 +1348,7 @@ void cBackdropOverlay::drawPromptMessage()
 {
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
-    int layer = D_002913B0.Unknown14;
+    int layer = D_002913B0.DrawLayer;
     D_00295E90.SetDrawLayer(0x12);
     float left = 320.0f - UnknownE0 * 0.5f;
     float top = 240.0f - UnknownE4 * 0.5f;
@@ -1446,7 +1446,7 @@ void drawDialogue(cBackdropOverlay* overlay, void* title, const unsigned short**
     overlay->UnknownBC = top;
     overlay->UnknownC0 = left;
     drawPictureBox(overlay, left + 45.0f, top, width - 90.0f, height);
-    int layer = D_002913B0.Unknown14;
+    int layer = D_002913B0.DrawLayer;
     if (selected >= 0) {
         float bar = font->MaxCharHeight;
         float y = top + 30.0f + selected * line;
@@ -1505,7 +1505,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
             widest = width;
         }
     }
-    int layer = D_002913B0.Unknown14;
+    int layer = D_002913B0.DrawLayer;
     float width = widest + 90.0f;
     if (selected >= 0) {
         float barHeight = font->MaxCharHeight;
@@ -3426,22 +3426,22 @@ void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, int align, float x
     switch (align) {
     default: {
         int titleWidth = font->textExtent(title, 0, 1.2f);
-        text.Unknown1424 = 1;
-        text.Unknown1420 = 0;
+        text.RightAligned = 1;
+        text.Centred = 0;
         titleX = x + width - titleWidth;
         left = x;
         break;
     }
     case 0:
         left = x;
-        text.Unknown1420 = 0;
+        text.Centred = 0;
         titleX = left;
-        text.Unknown1424 = 0;
+        text.RightAligned = 0;
         break;
     case 1: {
         int titleWidth = font->textExtent(title, 0, 1.2f);
-        text.Unknown1420 = align;
-        text.Unknown1424 = 0;
+        text.Centred = align;
+        text.RightAligned = 0;
         left = x - width * 0.5f;
         titleX = x - titleWidth / 2;
         break;
@@ -3490,10 +3490,10 @@ void cRaceResultsOverlay::renderFront()
         cUnknown19AA08 text;
         text.setFont(font);
         text.init();
-        text.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 0.0f);
+        text.TextColour = tARGB(1.0f, 1.0f, 1.0f, 0.0f);
         text.setScale(1.3f, 1.3f);
-        text.Unknown1420 = 1;
-        text.Unknown1424 = 0;
+        text.Centred = 1;
+        text.RightAligned = 0;
         text.setRect(*reinterpret_cast<float*>(members + 0x1D0) - 150.0f,
                            *reinterpret_cast<float*>(members + 0x1CC), 300.0f, 60.0f);
         text.addText(reinterpret_cast<unsigned short*>(members + 0x1D8));
@@ -3911,7 +3911,7 @@ void cNextRaceOverlay::renderFront()
     text.setFont(font);
     text.init();
     text.setScale(1.0f, 1.0f);
-    text.Unknown1430 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
+    text.TextColour = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
     text.setRect(100.0f, 350.0f, 440.0f, 100.0f);
     text.addText(*reinterpret_cast<unsigned short**>(members + 0x108));
     text.wrapText();
@@ -4594,11 +4594,11 @@ void cSaveOverlay::drawCardWarning()
     D_00295E90.SetDrawLayer(0x13);
     cUnknown19AA08 box;
     box.setFont(D_002852F8.getGame()->MenuFont);
-    box.Unknown1420 = 1;
-    box.Unknown1424 = 0;
+    box.Centred = 1;
+    box.RightAligned = 0;
     box.setRect(128.0f, 336.0f, 384.0f, 96.0f);
     box.addText(text(0xAC));
-    box.Unknown1430 = tARGB(cMCOverlayManager::Unknown3C, 1.0f, 1.0f, 1.0f);
+    box.TextColour = tARGB(cMCOverlayManager::Unknown3C, 1.0f, 1.0f, 1.0f);
     box.draw();
 }
 #endif
@@ -4754,8 +4754,8 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
     float middle = left + boxWidth * 0.5f;
     text.setFont(font);
     text.setRect(left, top, boxWidth, 120.0f);
-    text.Unknown1420 = 1;
-    text.Unknown1424 = 0;
+    text.Centred = 1;
+    text.RightAligned = 0;
     if (title) {
         text.addText(title);
     }
@@ -4831,8 +4831,8 @@ void cSaveOverlay::drawMessage(const unsigned short* message)
     cUnknown19AA08 text;
     text.setFont(font);
     text.setRect(left, top, boxWidth, 120.0f);
-    text.Unknown1420 = 1;
-    text.Unknown1424 = 0;
+    text.Centred = 1;
+    text.RightAligned = 0;
     if (message) {
         text.addText(message);
     }
@@ -4917,25 +4917,25 @@ extern "C" void func_001B5F50(cUnknown295E90* graphics)
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
-    if (view.Unknown00 == 0) {
-        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    if (view.IsOrthographic == 0) {
+        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
-        float left = view.Unknown20;
-        float top = view.Unknown24;
-        float right = view.Unknown28;
-        float bottom = view.Unknown2C;
-        float zNear = view.Unknown14;
-        float zFar = view.Unknown18;
+        float left = view.Left;
+        float top = view.Top;
+        float right = view.Right;
+        float bottom = view.Bottom;
+        float zNear = view.ZNear;
+        float zFar = view.ZFar;
         cUnknown295E90::tView& current = graphics->Views[graphics->View];
-        current.Unknown00 = 1;
-        current.Unknown20 = left;
-        current.Unknown24 = top;
-        current.Unknown28 = right;
-        current.Unknown2C = bottom;
-        current.Unknown14 = zNear;
-        current.Unknown18 = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
-                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
+        current.IsOrthographic = 1;
+        current.Left = left;
+        current.Top = top;
+        current.Right = right;
+        current.Bottom = bottom;
+        current.ZNear = zNear;
+        current.ZFar = zFar;
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+                                 current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
@@ -4945,10 +4945,10 @@ INCLUDE_ASM("ui/overlayman", func_001B6060);
 extern "C" void func_001B6060(cUnknown295E90* graphics, float a, float b, float c)
 {
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
-    view.Unknown00 = 0;
-    view.Unknown14 = b;
-    view.Unknown18 = c;
-    view.Unknown1C = a;
+    view.IsOrthographic = 0;
+    view.ZNear = b;
+    view.ZFar = c;
+    view.Fov = a;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, b, c, a);
 }
 #endif

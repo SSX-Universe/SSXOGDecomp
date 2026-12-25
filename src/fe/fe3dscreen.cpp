@@ -472,10 +472,10 @@ void cFE3DScreen::draw(int arg)
         box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
         box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
         box.setScale(1.0f, 0.8f);
-        box.Unknown1420 = 0;
-        box.Unknown1424 = 0;
+        box.Centred = 0;
+        box.RightAligned = 0;
         box.addText(text);
-        box.Unknown1420 = 1;
+        box.Centred = 1;
         box.wrapText();
         if (box.getNumLines() >= 4 || box.getWidth() >= 0xF0) {
             box.setRect(-150.0f, -48.0f, 330.0f, 53.0f);
@@ -492,8 +492,8 @@ void cFE3DScreen::draw(int arg)
             }
             box.setScale(1.0f, 1.0f);
             box.addText(text + 0x200);
-            box.Unknown1424 = 1;
-            box.Unknown1420 = 0;
+            box.RightAligned = 1;
+            box.Centred = 0;
             box.drawCentred();
             box.init();
             box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
@@ -504,8 +504,8 @@ void cFE3DScreen::draw(int arg)
             }
             box.setScale(1.0f, 1.0f);
             box.addText(text + 0x240);
-            box.Unknown1424 = 1;
-            box.Unknown1420 = 0;
+            box.RightAligned = 1;
+            box.Centred = 0;
             box.drawCentred();
         } else {
             box.init();
@@ -517,8 +517,8 @@ void cFE3DScreen::draw(int arg)
             }
             box.setScale(1.0f, 1.0f);
             box.addText(text + 0x200);
-            box.Unknown1424 = 1;
-            box.Unknown1420 = 0;
+            box.RightAligned = 1;
+            box.Centred = 0;
             box.drawCentred();
         }
         D_00295E90.SetDrawLayer(0x10);
@@ -538,8 +538,8 @@ void cFE3DScreen::draw(int arg)
         notice.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
         notice.setRect(-137.0f, -35.0f, 295.0f, 70.0f);
         notice.setScale(1.0f, 1.0f);
-        notice.Unknown1420 = 1;
-        notice.Unknown1424 = 0;
+        notice.Centred = 1;
+        notice.RightAligned = 0;
         notice.addText(reinterpret_cast<const unsigned short*>(Unknown51C));
         notice.wrapText();
         notice.drawCentred();
@@ -572,7 +572,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
         colour.R = 1.0f;
         colour.G = 1.0f;
         colour.B = 1.0f;
-        box.Unknown1430 = colour;
+        box.TextColour = colour;
     }
     while (list[i] != -999) {
         int skip = 0;
@@ -594,7 +594,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             break;
         }
         case -5:
-            box.Unknown1448 = 20.0f;
+            box.ShiftX = 20.0f;
             raised = 1;
         case -4: {
             int chosen = getCursorId(UnknownB3C->Unknown46C);
@@ -605,7 +605,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             break;
         }
         case -7:
-            box.Unknown1448 = 20.0f;
+            box.ShiftX = 20.0f;
             raised = 1;
         case -6: {
             int chosen = getCursorId(UnknownB3C->Unknown46C);
@@ -616,16 +616,16 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             break;
         }
         case -8:
-            box.Unknown1420 = 0;
-            box.Unknown1424 = 1;
+            box.Centred = 0;
+            box.RightAligned = 1;
             break;
         case -9:
-            box.Unknown1424 = 0;
-            box.Unknown1420 = 1;
+            box.RightAligned = 0;
+            box.Centred = 1;
             break;
         case -10:
-            box.Unknown1420 = 0;
-            box.Unknown1424 = 0;
+            box.Centred = 0;
+            box.RightAligned = 0;
             break;
         case -11: {
             i++;
@@ -649,7 +649,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
     } else {
         box.drawCentred();
     }
-    box.Unknown1448 = 0.0f;
+    box.ShiftX = 0.0f;
 }
 #endif
 

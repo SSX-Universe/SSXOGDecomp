@@ -176,20 +176,20 @@ public:
     /* 0x038 */ char Unknown038[0x19C];
     /* 0x1D4 */ int Unknown1D4; // the start of the 0x4C bytes a replay keeps
     /* 0x1D8 */ int Unknown1D8;
-    /* 0x1DC */ int Unknown1DC; // the clip's id
+    /* 0x1DC */ int Id; // the clip's id
     /* 0x1E0 */ int Unknown1E0;
-    /* 0x1E4 */ int Unknown1E4;
-    /* 0x1E8 */ float Unknown1E8[3];
-    /* 0x1F4 */ float Unknown1F4[3];
+    /* 0x1E4 */ int Count;
+    /* 0x1E8 */ float Frames[3];
+    /* 0x1F4 */ float Weights[3];
     /* 0x200 */ int Unknown200;
     /* 0x204 */ int Unknown204;
-    /* 0x208 */ int Unknown208;
+    /* 0x208 */ int HoldFrame;
     /* 0x20C */ int Unknown20C;
-    /* 0x210 */ int Unknown210;
+    /* 0x210 */ int Expired;
     /* 0x214 */ tUnknownClipFlags Flags; // the events passed in the last step
     /* 0x21C */ int Unknown21C; // which of a state's variants was picked
-    /* 0x220 */ cUnknownRider* Unknown220;
-    /* 0x224 */ cUnknownClip* Unknown224[3];
+    /* 0x220 */ cUnknownRider* Rider;
+    /* 0x224 */ cUnknownClip* Anims[3];
     /* 0x230 */ unsigned short Unknown230[4]; // the clip code of each layer
     /* 0x238 */ cUnknownHandler* Unknown238;
     /* 0x23C */ cUnknownHandler* Unknown23C;

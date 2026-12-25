@@ -50,23 +50,23 @@ void cUnknown19AA08::draw()
     float y = Y;
     for (int i = FirstLine; i < 0x80 && Lines[i]; i++) {
         float x = X;
-        if (Unknown1420) {
-            x += Width * 0.5f - Unknown1200[i] * 0.5f;
-        } else if (Unknown1424) {
-            x += Width - Unknown1200[i];
+        if (Centred) {
+            x += Width * 0.5f - LineWidths[i] * 0.5f;
+        } else if (RightAligned) {
+            x += Width - LineWidths[i];
         } else if (i) {
-            x += Unknown142C;
+            x += LineIndent;
         }
         if (*Lines[i]) {
-            if (Unknown1428) {
+            if (HasShadow) {
                 gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
                 Font->text(x + 2.0f, y + 2.0f, Lines[i], Scale);
             }
-            gShapeRenderer.setColour(Unknown1430);
+            gShapeRenderer.setColour(TextColour);
             Font->text(x, y, Lines[i], Scale);
             if (i == FirstLine) {
-                Unknown1440 = EA::Math::floatToInt(x);
-                Unknown1444 = EA::Math::floatToInt(y);
+                FirstLineX = EA::Math::floatToInt(x);
+                FirstLineY = EA::Math::floatToInt(y);
             }
         }
         y += LineHeight;
@@ -87,7 +87,7 @@ void cUnknown19AA08::drawCentred()
             Y += (Height - height) * 0.5f;
         }
         float width = getWidth();
-        if (!Unknown1420 && !Unknown1424 && width < Width) {
+        if (!Centred && !RightAligned && width < Width) {
             X += (Width - width) * 0.5f;
         }
         draw();
@@ -111,13 +111,13 @@ void cUnknown19AA08::drawVCentred()
         if (height < Height) {
             Y += (Height - height) * 0.5f;
         }
-        X += Unknown1448;
+        X += ShiftX;
         draw();
         Y = y;
         X = x;
     } else {
         float x = X;
-        X += Unknown1448;
+        X += ShiftX;
         draw();
         X = x;
     }
@@ -128,12 +128,12 @@ INCLUDE_ASM("ui/textblock", init__14cUnknown19AA08);
 #ifdef SKIP_ASM
 void cUnknown19AA08::init()
 {
-    Unknown0200[0] = 0;
-    Unknown0A00[0] = 0;
-    Unknown1420 = 0;
-    Unknown1424 = 0;
-    Unknown1430 = OverlayWhite;
-    Unknown1428 = 1;
+    SplitText[0] = 0;
+    Text[0] = 0;
+    Centred = 0;
+    RightAligned = 0;
+    TextColour = OverlayWhite;
+    HasShadow = 1;
     X = 0.0f;
     Y = 0.0f;
     Width = 100.0f;
@@ -141,8 +141,8 @@ void cUnknown19AA08::init()
     setLineHeight(9.0f);
     FirstLine = 0;
     Scale = 1.0f;
-    Unknown142C = 0.0f;
-    Unknown1448 = 0.0f;
+    LineIndent = 0.0f;
+    ShiftX = 0.0f;
     for (int i = 0; i < 0x80; i++) {
         Lines[i] = 0;
     }
@@ -154,8 +154,8 @@ INCLUDE_ASM("ui/textblock", clearText__14cUnknown19AA08);
 // Empties the text.
 void cUnknown19AA08::clearText()
 {
-    Unknown0200[0] = 0;
-    Unknown0A00[0] = 0;
+    SplitText[0] = 0;
+    Text[0] = 0;
     for (int i = 0; i < 0x80; i++) {
         Lines[i] = 0;
     }
@@ -190,13 +190,13 @@ INCLUDE_ASM("ui/textblock", addText__14cUnknown19AA08PCUs);
 int cUnknown19AA08::addText(const unsigned short* text)
 {
     ASSERT(textLength(text) < 0x400);
-    if (Unknown0A00[0]) {
-        if (Unknown0A00[textLength(Unknown0A00) - 1] != '\\') {
-            appendText(Unknown0A00, kWideSpace);
+    if (Text[0]) {
+        if (Text[textLength(Text) - 1] != '\\') {
+            appendText(Text, kWideSpace);
         }
-        appendText(Unknown0A00, text);
+        appendText(Text, text);
     } else {
-        copyText(Unknown0A00, text);
+        copyText(Text, text);
     }
     FirstLine = 0;
     return wrapText();
@@ -239,9 +239,9 @@ int cUnknown19AA08::wrapText()
     for (int j = 0; j < 0x80; j++) {
         Lines[j] = 0;
     }
-    copyText(Unknown0200, Unknown0A00);
-    if (Unknown0200[0]) {
-        unsigned short* p = Unknown0200;
+    copyText(SplitText, Text);
+    if (SplitText[0]) {
+        unsigned short* p = SplitText;
         unsigned short* start = p;
         unsigned short* space = p;
         bool end = false;
@@ -253,22 +253,22 @@ int cUnknown19AA08::wrapText()
             if (blank || end || newLine) {
                 unsigned short saved = *p;
                 *p = 0;
-                Unknown1200[i] = Font->textExtent(start, 0, Scale);
+                LineWidths[i] = Font->textExtent(start, 0, Scale);
                 float indent = 0.0f;
                 if (i) {
-                    indent = Unknown142C;
+                    indent = LineIndent;
                 }
-                if (width < Unknown1200[i] + indent || newLine) {
+                if (width < LineWidths[i] + indent || newLine) {
                     if (*space == ' ' && !newLine) {
                         *space = 0;
-                        Unknown1200[i] = Font->textExtent(start, 0, Scale);
+                        LineWidths[i] = Font->textExtent(start, 0, Scale);
                         Lines[i] = start;
                         i++;
                         space++;
                         *p = saved;
                         start = space;
                         if (end && i < 0x80) {
-                            Unknown1200[i] = Font->textExtent(space, 0, Scale);
+                            LineWidths[i] = Font->textExtent(space, 0, Scale);
                             Lines[i] = space;
                             i++;
                         }
@@ -310,8 +310,8 @@ int cUnknown19AA08::getWidth()
 {
     int longest = 0;
     for (int i = 0; i < 0x80 && Lines[i]; i++) {
-        if (longest < Unknown1200[i]) {
-            longest = Unknown1200[i];
+        if (longest < LineWidths[i]) {
+            longest = LineWidths[i];
         }
     }
     return longest;

@@ -617,10 +617,10 @@ INCLUDE_ASM("object/objnodes", setPerspective__14cUnknown295E90fff);
 void cUnknown295E90::setPerspective(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
-    view.Unknown00 = 0;
-    view.Unknown14 = zNear;
-    view.Unknown18 = zFar;
-    view.Unknown1C = fov;
+    view.IsOrthographic = 0;
+    view.ZNear = zNear;
+    view.ZFar = zFar;
+    view.Fov = fov;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif

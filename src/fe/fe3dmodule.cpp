@@ -1284,25 +1284,25 @@ extern "C" void func_001687F0(cUnknown295E90* graphics)
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
-    if (view.Unknown00 == 0) {
-        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    if (view.IsOrthographic == 0) {
+        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
-        float left = view.Unknown20;
-        float top = view.Unknown24;
-        float right = view.Unknown28;
-        float bottom = view.Unknown2C;
-        float zNear = view.Unknown14;
-        float zFar = view.Unknown18;
+        float left = view.Left;
+        float top = view.Top;
+        float right = view.Right;
+        float bottom = view.Bottom;
+        float zNear = view.ZNear;
+        float zFar = view.ZFar;
         cUnknown295E90::tView& current = graphics->Views[graphics->View];
-        current.Unknown00 = 1;
-        current.Unknown20 = left;
-        current.Unknown24 = top;
-        current.Unknown28 = right;
-        current.Unknown2C = bottom;
-        current.Unknown14 = zNear;
-        current.Unknown18 = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.Unknown14, current.Unknown18,
-                                 current.Unknown20, current.Unknown24, current.Unknown28, current.Unknown2C);
+        current.IsOrthographic = 1;
+        current.Left = left;
+        current.Top = top;
+        current.Right = right;
+        current.Bottom = bottom;
+        current.ZNear = zNear;
+        current.ZFar = zFar;
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+                                 current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
@@ -1312,10 +1312,10 @@ INCLUDE_ASM("fe/fe3dmodule", func_00168900__14cUnknown295E90fff);
 void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
-    view.Unknown00 = 0;
-    view.Unknown14 = zNear;
-    view.Unknown18 = zFar;
-    view.Unknown1C = fov;
+    view.IsOrthographic = 0;
+    view.ZNear = zNear;
+    view.ZFar = zFar;
+    view.Fov = fov;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif

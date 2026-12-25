@@ -1729,11 +1729,11 @@ extern "C" void func_001E6090(cUnknown295E90* graphics)
     graphics->View--;
     cUnknown295E90::tView& view = graphics->Views[graphics->View];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
-    if (view.Unknown00 == 0) {
-        func_00131958(graphics, view.Unknown1C, view.Unknown14, view.Unknown18);
+    if (view.IsOrthographic == 0) {
+        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
-        graphics->setOrtho(view.Unknown20, view.Unknown24, view.Unknown28, view.Unknown2C, view.Unknown14,
-                           view.Unknown18);
+        graphics->setOrtho(view.Left, view.Top, view.Right, view.Bottom, view.ZNear,
+                           view.ZFar);
     }
 }
 #endif
@@ -1743,10 +1743,10 @@ INCLUDE_ASM("ui/replayoverlay", func_001E61A0__12tUnknownViewfff);
 void tUnknownView::func_001E61A0(float x, float y, float z)
 {
     cUnknown295E90::tView& view = Views[View];
-    view.Unknown00 = 0;
-    view.Unknown14 = y;
-    view.Unknown18 = z;
-    view.Unknown1C = x;
+    view.IsOrthographic = 0;
+    view.ZNear = y;
+    view.ZFar = z;
+    view.Fov = x;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, y, z, x);
 }
 #endif

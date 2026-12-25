@@ -973,8 +973,8 @@ void cFE3DTrackSelectScreen::draw(int arg)
                 box.setFont(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400));
                 box.setRect(-95.0f, -50.0f, 90.0f, 76.0f);
                 box.setScale(1.25f, 1.25f);
-                box.Unknown1420 = 1;
-                box.Unknown1424 = 0;
+                box.Centred = 1;
+                box.RightAligned = 0;
                 box.addText(getUnquotedText(0x1E2));
                 box.wrapText();
                 box.drawCentred();
@@ -1896,7 +1896,7 @@ void cFE3DRiderScreen::drawRider(int model, int shadow, int board)
     if (!locked && shadow) {
         return;
     }
-    int layer = D_002913B0.Unknown14;
+    int layer = D_002913B0.DrawLayer;
     float ambient;
     if (!shadow) {
         if (locked) {
@@ -2555,14 +2555,14 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, int right, int until
     box.setScale(1.5f, 1.0f);
     box.addText(text);
     if (right) {
-        box.Unknown1420 = 0;
-        box.Unknown1424 = 1;
+        box.Centred = 0;
+        box.RightAligned = 1;
     }
     if (D_002852F8.Unknown6DC < until) {
-        box.Unknown1430 = tARGB(1.0f, 1.0f, 0.0f, 0.0f);
+        box.TextColour = tARGB(1.0f, 1.0f, 0.0f, 0.0f);
     } else {
         float pulse = fCos((D_002852F8.Unknown6DC % 180) / 60.0f * 3.14159274f);
-        box.Unknown1430 = tARGB(fabsf(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
+        box.TextColour = tARGB(fabsf(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
     }
     box.draw();
 }
@@ -2768,10 +2768,10 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E808__14cUnknown295E90fff);
 void cUnknown295E90::func_0017E808(float fov, float zNear, float zFar)
 {
     tView& view = Views[View];
-    view.Unknown00 = 0;
-    view.Unknown14 = zNear;
-    view.Unknown18 = zFar;
-    view.Unknown1C = fov;
+    view.IsOrthographic = 0;
+    view.ZNear = zNear;
+    view.ZFar = zFar;
+    view.Fov = fov;
     D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif

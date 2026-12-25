@@ -965,7 +965,7 @@ void cUnknown184250::drawMessage()
 {
     Box.init();
     Box.setFont(&Font);
-    Box.Unknown1428 = 0;
+    Box.HasShadow = 0;
     Box.setScale(1.0f, 1.0f);
     unsigned short message[200];
     unsigned short files[104];
@@ -984,52 +984,52 @@ void cUnknown184250::drawMessage()
     case 9:
     case 10:
     case 11:
-        Box.Unknown1420 = 1;
-        Box.Unknown1424 = 0;
+        Box.Centred = 1;
+        Box.RightAligned = 0;
         formatText(message, getText(0xA6), 1);
         drawMessageBox(message, 0, 0);
         break;
     case 12:
-        Box.Unknown1420 = 1;
-        Box.Unknown1424 = 0;
+        Box.Centred = 1;
+        Box.RightAligned = 0;
         drawMessageBox(getText(0x9F), 0, 0);
         break;
     case 17:
     case 18:
-        Box.Unknown1420 = 1;
-        Box.Unknown1424 = 0;
+        Box.Centred = 1;
+        Box.RightAligned = 0;
         drawMessageBox(getText(0xA0), 0, 0);
         break;
     case 19: {
-        Box.Unknown1420 = 1;
-        Box.Unknown1424 = 0;
+        Box.Centred = 1;
+        Box.RightAligned = 0;
         unsigned short* title = getText(0xAB);
         drawMessageBox(title, 0, getText(0xA7));
         break;
     }
     case 13: {
-        Box.Unknown1420 = 1;
-        Box.Unknown1424 = 0;
+        Box.Centred = 1;
+        Box.RightAligned = 0;
         unsigned short* title = getText(0xA8);
         drawMessageBox(title, 0, getText(0xA7));
         break;
     }
     case 14:
-        Box.Unknown1420 = 1;
-        Box.Unknown1424 = 0;
+        Box.Centred = 1;
+        Box.RightAligned = 0;
         formatText(message, getText(0xA1), BlocksNeeded);
         drawMessageBox(message, 0, getText(0xA7));
         break;
     case 15: {
-        Box.Unknown1420 = 1;
-        Box.Unknown1424 = 0;
+        Box.Centred = 1;
+        Box.RightAligned = 0;
         const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xA9);
         drawMessageBox(title, 0, getText(0xA7));
         break;
     }
     case 16:
-        Box.Unknown1420 = 1;
-        Box.Unknown1424 = 0;
+        Box.Centred = 1;
+        Box.RightAligned = 0;
         formatText(message, getText(0xA2), BlocksNeeded);
         if (NumFiles == 1) {
             copyText(files, getText(0xA4));

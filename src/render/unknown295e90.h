@@ -242,26 +242,26 @@ public:
     /* 0x0004 */ int Unknown04; // whether a texture is set
     /* 0x0008 */ class cPS2DrawStateMan* Unknown08; // the draw states (render/bxps2tex)
     // The draw state asked for, from here to 0x4C: what setState is given.
-    /* 0x000C */ int Unknown0C;
-    /* 0x0010 */ int Unknown10;
-    /* 0x0014 */ int Unknown14; // the draw layer
-    /* 0x0018 */ int Unknown18;
-    /* 0x001C */ int Unknown1C;
+    /* 0x000C */ int AlphaSort;
+    /* 0x0010 */ int AlphaSortKey;
+    /* 0x0014 */ int DrawLayer; // the draw layer
+    /* 0x0018 */ int Shader;
+    /* 0x001C */ int Program;
     // Two contexts' settings, each: a clamp, an alpha, another, then a test with two values and a float.
-    /* 0x0020 */ int Unknown20;
-    /* 0x0024 */ int Unknown24;
-    /* 0x0028 */ int Unknown28;
-    /* 0x002C */ int Unknown2C;
-    /* 0x0030 */ int Unknown30;
-    /* 0x0034 */ float Unknown34;
-    /* 0x0038 */ int Unknown38;
-    /* 0x003C */ int Unknown3C;
-    /* 0x0040 */ int Unknown40;
-    /* 0x0044 */ int Unknown44;
-    /* 0x0048 */ int Unknown48;
-    /* 0x004C */ float Unknown4C;
-    /* 0x0050 */ int Unknown50; // the two contexts' textures
-    /* 0x0054 */ int Unknown54;
+    /* 0x0020 */ int TextureClamp1;
+    /* 0x0024 */ int BlendMode1;
+    /* 0x0028 */ int DepthMask1;
+    /* 0x002C */ int DepthTest1;
+    /* 0x0030 */ int AlphaTest1;
+    /* 0x0034 */ float AlphaReference1;
+    /* 0x0038 */ int TextureClamp2;
+    /* 0x003C */ int BlendMode2;
+    /* 0x0040 */ int DepthMask2;
+    /* 0x0044 */ int DepthTest2;
+    /* 0x0048 */ int AlphaTest2;
+    /* 0x004C */ float AlphaReference2;
+    /* 0x0050 */ int Texture1; // the two contexts' textures
+    /* 0x0054 */ int Texture2;
     /* 0x0058 */ char Unknown58[8];
     /* 0x0060 */ tDrawMatrix Unknown60;
     /* 0x00A0 */ tDrawMatrix UnknownA0;
@@ -473,31 +473,31 @@ public:
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
     {
         tView& view = Views[View];
-        view.Unknown00 = 1;
-        view.Unknown20 = left;
-        view.Unknown24 = top;
-        view.Unknown28 = right;
-        view.Unknown2C = bottom;
-        view.Unknown14 = zNear;
-        view.Unknown18 = zFar;
+        view.IsOrthographic = 1;
+        view.Left = left;
+        view.Top = top;
+        view.Right = right;
+        view.Bottom = bottom;
+        view.ZNear = zNear;
+        view.ZFar = zFar;
         D_002913B0.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
     }
-    int getDrawLayer() { return D_002913B0.Unknown14; } // descriptive name; Tricky's func_001E9448
+    int getDrawLayer() { return D_002913B0.DrawLayer; } // descriptive name; Tricky's func_001E9448
 
     // What main/loadmodules reads; nothing else of the layout is known.
     struct tView { // descriptive name; size 0x30
-        /* 0x00 */ int Unknown00;
+        /* 0x00 */ int IsOrthographic;
         /* 0x04 */ float X; // the rectangle (descriptive names)
         /* 0x08 */ float Y;
         /* 0x0C */ float W;
         /* 0x10 */ float H;
-        /* 0x14 */ float Unknown14;
-        /* 0x18 */ float Unknown18;
-        /* 0x1C */ float Unknown1C; // the field of view
-        /* 0x20 */ float Unknown20;
-        /* 0x24 */ float Unknown24;
-        /* 0x28 */ float Unknown28;
-        /* 0x2C */ float Unknown2C;
+        /* 0x14 */ float ZNear;
+        /* 0x18 */ float ZFar;
+        /* 0x1C */ float Fov; // the field of view
+        /* 0x20 */ float Left;
+        /* 0x24 */ float Top;
+        /* 0x28 */ float Right;
+        /* 0x2C */ float Bottom;
     };
     /* 0x000 */ tView Views[4];
     /* 0x0C0 */ int View; // the one in use
