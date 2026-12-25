@@ -2531,7 +2531,7 @@ void cCountdownOverlay::func_001B7188()
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// 90%: retail calls func_001A90B8 and func_001A8E10 where this tail-jumps.
+// 89.9%: checked against the assembly; retail calls func_001A90B8 and func_001A8E10 where ours tail-jumps
 void cCountdownOverlay::func_001B7198()
 {
     if (!D_002852F8.getGame()->Unknown30->func_001A3260()) {
@@ -2586,7 +2586,7 @@ void cPopAsyncLoadOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/overlayman", func_001AE280__17cPopFinishOverlayPC8tPopLinei);
 #ifdef SKIP_ASM
-// 91%: the line pointer's copy and the two index registers differ
+// 91.3%: checked against the assembly; the line pointer's copy and the two index registers differ
 void cPopFinishOverlay::func_001AE280(const tPopLine* line, int view)
 {
     ASSERT(line);
@@ -2634,7 +2634,7 @@ void cPopFinishOverlay::func_001AE338(const tPopLine* line, int view)
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__17cPopFinishOverlayi);
 #ifdef SKIP_ASM
-// 77%: the same stores; registers and the order the constants are loaded differ.
+// 76.6%: checked against the assembly; the same stores; registers and the order the constants are loaded differ
 void cPopFinishOverlay::func_001B7180(int arg)
 {
     if (arg < 0) {
@@ -2652,6 +2652,7 @@ void cPopFinishOverlay::func_001B7180(int arg)
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__17cPopFinishOverlay);
 #ifdef SKIP_ASM
+// 84.9%: checked against the assembly; registers, and where the tables' addresses are made
 extern tPopLine D_002B63B8[]; // the medals' lines
 extern tPopLine D_002B63E8[];
 extern const tPopLine* D_0028AD98[];
@@ -2777,7 +2778,7 @@ void cPopFinishOverlay::func_001B7190()
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__17cBlackFadeOverlay);
 #ifdef SKIP_ASM
-// 89%: this keeps the 0.0f of the test in a saved register for the rectangle.
+// 88.7%: checked against the assembly; the 0.0f of the test is kept in a saved register for the rectangle
 void cBlackFadeOverlay::func_001B7198()
 {
     cGame* game = D_002852F8.getGame();
