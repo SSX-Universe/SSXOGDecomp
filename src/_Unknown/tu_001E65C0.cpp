@@ -69,7 +69,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
     float fade[4] = { colour[0], colour[1], colour[2], colour[3] };
     tBxVertex vertices[16];
 
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetBlendMode(3);

@@ -48,7 +48,7 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
         t4Vector(-0.71f, 0.71f, 0.0f, 0.0f), t4Vector(-0.38f, 0.92f, 0.0f, 0.0f),
     };
 
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(0);
     ASSERT(D_00295E90.mViewStackIdx < 12);
     D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];

@@ -265,7 +265,7 @@ void cSnowFallMan::render()
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetBlendMode(GM_BLEND_ADD);
-    D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[19], 1);
+    D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);
     D_00295E90.SetPixelTest(0, 2, 0.08f);

@@ -612,7 +612,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     if (black) {
         D_00295E90.SetDrawLayer(0x13);
         D_00295E90.SetBlendMode(3);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     } else if (fading) {

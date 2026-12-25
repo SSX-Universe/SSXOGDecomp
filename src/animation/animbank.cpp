@@ -21,7 +21,7 @@ cUnknown146910 gAnimBankMan;
 
 extern cBXAudio* gpBXAudio; // the sound system object
 
-extern "C" void func_00145CC8(tUnknownClipFlags* flags, cUnknownClip* clip, float from, float to);
+extern "C" void collectClipEvents(tUnknownClipFlags* flags, cUnknownClip* clip, float from, float to);
 
 extern cGameData gGameData;
 
@@ -34,7 +34,7 @@ extern int D_002BBD98[] asm("_vt$14tUnknown1EAAF0"), D_002AC230[] asm("_vt$16cBo
 extern char D_002AC220[] asm("_vt$17cSkelSequenceList");
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00145CC8);
+INCLUDE_ASM("animation/animbank", collectClipEvents);
 #ifdef SKIP_ASM
 // Marks the events of the clip's header (frame numbers at 0x10) that fall in the step just taken.
 #define CLIP_EVENT(n)                                                                                              \
@@ -44,7 +44,7 @@ INCLUDE_ASM("animation/animbank", func_00145CC8);
             flags->Set[0].Bit##n = 1;                                                                              \
         }                                                                                                          \
     }
-extern "C" void func_00145CC8(tUnknownClipFlags* flags, cUnknownClip* clip, float from, float to)
+extern "C" void collectClipEvents(tUnknownClipFlags* flags, cUnknownClip* clip, float from, float to)
 {
     float low;
     float high;
@@ -231,18 +231,18 @@ void cUnknown149218::reset(void* item)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_001466F8__17tUnknownAnimEntryi);
+INCLUDE_ASM("animation/animbank", getClipData__17tUnknownAnimEntryi);
 #ifdef SKIP_ASM
-char* tUnknownAnimEntry::func_001466F8(int index)
+char* tUnknownAnimEntry::getClipData(int index)
 {
     return Data + Clips[index + 1].DataOffset;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00146718__17tUnknownAnimEntryiP12cUnknownClip);
+INCLUDE_ASM("animation/animbank", initClip__17tUnknownAnimEntryiP12cUnknownClip);
 #ifdef SKIP_ASM
 // 93.61%: differing rows checked against the assembly; the behaviour is the same; the data pointer is in another register
-void tUnknownAnimEntry::func_00146718(int index, cUnknownClip* state)
+void tUnknownAnimEntry::initClip(int index, cUnknownClip* state)
 {
     tUnknownClipInfo* clip = &Clips[index];
     ASSERT((clip->Children) < 10);
@@ -337,13 +337,13 @@ cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
     ASSERT(static_cast<unsigned int>(bank) < 34);
     ASSERT(clip >= 0 && clip < (Entries + bank)->File->ClipCount);
     cUnknownClip* state = static_cast<cUnknownClip*>(PoolA.allocClipNode());
-    (bank + Entries)->func_00146718(clip, state);
+    (bank + Entries)->initClip(clip, state);
     state->Index = clip;
     state->Bank = bank;
     int children = state->Unknown08->Children;
     for (int i = 0, next = clip + 1; i < children; i++, next++) {
         cUnknownClip* child = static_cast<cUnknownClip*>(PoolA.allocClipNode());
-        (bank + Entries)->func_00146718(next, child);
+        (bank + Entries)->initClip(next, child);
         child->Index = next;
         child->Bank = bank;
         state->setChild(i, child);
@@ -845,11 +845,11 @@ extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00147BF8);
+INCLUDE_ASM("animation/animbank", getFadeOutFrames);
 #ifdef SKIP_ASM
 // 62.48%: differing rows checked against the assembly; the behaviour is the same; retail works the frames left out twice and keeps
 // the loop in other registers
-extern "C" int func_00147BF8(cBoarderSequence* state)
+extern "C" int getFadeOutFrames(cBoarderSequence* state)
 {
     if (state->HasUpdateRule != 0) {
         return 3;
@@ -1046,7 +1046,7 @@ extern "C" void advanceClipState(cBoarderSequence* state, float weight)
         float step = weight * state->FrameRateFactor * 30.0f / 60.0f;
         float next = state->Frames[i] + step;
         if (i == 0) {
-            func_00145CC8(&state->Flags, state->Anims[0], state->Frames[0], next);
+            collectClipEvents(&state->Flags, state->Anims[0], state->Frames[0], next);
             if (state->Flags.Set[0].Bit3) {
                 gpBXAudio->PlayRiderPatch(state->getBoarder(), state->Anims[0]->Unknown08->Sounds[0]);
             }
@@ -1143,9 +1143,9 @@ void cSkelSequenceList::fadeOutAll(int frames)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_001486C8);
+INCLUDE_ASM("animation/animbank", removeCategory6Clips);
 #ifdef SKIP_ASM
-extern "C" int func_001486C8(cSkelSequenceList* self)
+extern "C" int removeCategory6Clips(cSkelSequenceList* self)
 {
     int clip = 0x1A6;
     for (cBoarderSequence* state = self->First.Next; state != self->end();) {
@@ -1153,7 +1153,7 @@ extern "C" int func_001486C8(cSkelSequenceList* self)
         ASSERT(current->Unknown28);
         if (current->Category == 6) {
             state = state->Next;
-            self->ring()->func_001EACB0(current->ring());
+            self->ring()->removeNode(current->ring());
         } else {
             clip = current->Id;
             state = state->Next;
@@ -1174,9 +1174,9 @@ void cSkelSequenceList::changeHeadingOffset(float amount)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148798__17cSkelSequenceListi);
+INCLUDE_ASM("animation/animbank", setFlipped__17cSkelSequenceListi);
 #ifdef SKIP_ASM
-void cSkelSequenceList::func_00148798(int value)
+void cSkelSequenceList::setFlipped(int value)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
@@ -1440,17 +1440,17 @@ int cBoarderSequence::func_00148DE0()
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DE8__16cBoarderSequence);
+INCLUDE_ASM("animation/animbank", isFlipped__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cBoarderSequence::func_00148DE8()
+int cBoarderSequence::isFlipped()
 {
     return IsFlipped;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DF0__16cBoarderSequencei);
+INCLUDE_ASM("animation/animbank", setFlipped__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cBoarderSequence::func_00148DF0(int value)
+void cBoarderSequence::setFlipped(int value)
 {
     IsFlipped = value;
 }
@@ -1720,17 +1720,17 @@ int cBoarderSequence::isEvent0Set()
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148FF8__16cBoarderSequencei);
+INCLUDE_ASM("animation/animbank", setHasUpdateRule__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cBoarderSequence::func_00148FF8(int value)
+void cBoarderSequence::setHasUpdateRule(int value)
 {
     HasUpdateRule = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149000__16cBoarderSequence);
+INCLUDE_ASM("animation/animbank", hasUpdateRule__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cBoarderSequence::func_00149000()
+int cBoarderSequence::hasUpdateRule()
 {
     return HasUpdateRule;
 }
@@ -1768,17 +1768,17 @@ float cBoarderSequence::getFrame(int index)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149068__16cBoarderSequencei);
+INCLUDE_ASM("animation/animbank", setCategory__16cBoarderSequencei);
 #ifdef SKIP_ASM
-void cBoarderSequence::func_00149068(int value)
+void cBoarderSequence::setCategory(int value)
 {
     Category = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149070__16cBoarderSequence);
+INCLUDE_ASM("animation/animbank", getCategory__16cBoarderSequence);
 #ifdef SKIP_ASM
-int cBoarderSequence::func_00149070()
+int cBoarderSequence::getCategory()
 {
     return Category;
 }
@@ -1833,9 +1833,9 @@ cUnknownClip* cBoarderSequence::getAnim(int index)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_001490C0__16cBoarderSequencei);
+INCLUDE_ASM("animation/animbank", getClip__16cBoarderSequencei);
 #ifdef SKIP_ASM
-cUnknownClip* cBoarderSequence::func_001490C0(int index)
+cUnknownClip* cBoarderSequence::getClip(int index)
 {
     return Anims[index];
 }
@@ -1905,10 +1905,10 @@ extern "C" void clearClipFlags(tUnknownClipFlags* flags)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149320__FPv);
+INCLUDE_ASM("animation/animbank", animBankFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete, once more.
-void func_00149320(void* block)
+void animBankFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -1920,10 +1920,10 @@ void func_00149320(void* block)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149388__FPv);
+INCLUDE_ASM("animation/animbank", animBankFreeArray__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete[], once more.
-void func_00149388(void* block)
+void animBankFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

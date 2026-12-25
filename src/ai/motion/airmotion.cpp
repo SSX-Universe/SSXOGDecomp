@@ -94,7 +94,7 @@ void cAirMotion::resolve()
         }
     }
     if (inAir) {
-        func_00110148();
+        catchRail();
         checkObjectCollisions();
         SphereTree.setSphMask(0xCF);
         cWorldBoarder test(&SphereTree, false);

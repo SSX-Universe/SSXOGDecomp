@@ -124,7 +124,7 @@ void cSplineCursor::draw(const tUnknown1FA108* colour)
 {
     cSplineSegment* segment = getFirstSegment();
     int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(0);
     for (int i = 0; i < numSegments; i++) {
         if (segment->isVisible()) {

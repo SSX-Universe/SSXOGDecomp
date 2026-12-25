@@ -110,7 +110,7 @@ void cGate2BaseControl::update(const tControlCmd& cmd)
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
         func_00118F10(101.46069f);
-    } else if (getUnknown46C0().func_001512F0(0) != 0x1FD) {
+    } else if (getUnknown46C0().startIdle(0) != 0x1FD) {
         func_0011F610(MS_Ground);
         func_0011F608(3);
     }
@@ -202,7 +202,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
             if (animation != 0x53) {
                 AirCycle.set(1.0f - Crouch.X);
                 if (AirPredictor.getUnknown44() > 0.35f) {
-                    Unknown6CF4->func_00150460();
+                    Unknown6CF4->playRailDismount();
                 }
                 setControlState(0x13);
             }
@@ -341,7 +341,7 @@ void cSpinControl::update(const tControlCmd& cmd)
         if (cSpinControlState::SpinState != 2) {
             cRiderAnim* clip = Unknown6CF4;
             clip->FrameRateFactor = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
-            clip->func_00150A10();
+            clip->playSpin();
             Unknown6CF4->FrameRateFactor = 1.0f;
             cSpinControlState::SpinState = 2;
             if (cSpinControlState::MaxSpinSpeed < 0.0f) {
@@ -551,7 +551,7 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
             rider->setMotionState(MS_Ground);
             rider = this;
         }
-        rider->getUnknown46C0().func_001514E0(0x1FD, 0, 5);
+        rider->getUnknown46C0().startBackwardFast(0x1FD, 0, 5);
         func_0011F608(7);
     }
     Unknown1C0 = func_0011E9D8();
@@ -811,7 +811,7 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
         if (Unknown38 >= 0) {
             (game->Views + Unknown38)->Unknown10->func_00175DE0("RaceStarted2", 0);
         }
-        getUnknown46C0().func_001514E0(0x1FE, 0, 5);
+        getUnknown46C0().startBackwardFast(0x1FE, 0, 5);
         func_0011F610(MS_WipeoutRecover);
         func_0011F608(0x12);
     }
@@ -824,10 +824,10 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
 #ifdef SKIP_ASM
 void cGetupFromSitControl::update(const tControlCmd& cmd)
 {
-    int id = getUnknown46C0().func_001512F0(0);
+    int id = getUnknown46C0().startIdle(0);
     if (id == 0x1FF || id == 0x221 || getUnknown46C0().func_0015FF40(0)) {
         if (id != 0x221) {
-            getUnknown46C0().func_001514E0(0x221, 0, 5);
+            getUnknown46C0().startBackwardFast(0x221, 0, 5);
         }
         func_0011F608(3);
         func_0011F610(MS_Ground);

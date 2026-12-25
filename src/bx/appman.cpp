@@ -630,7 +630,7 @@ void cUnknown184250::run()
     D_00295E90.SetDrawLayer(6);
     gShapeRenderer.Depth = 0.01f;
     D_00295E90.SetBlendMode(3);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     tRGB black;
     setColour(black, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.setColour(black);
@@ -868,7 +868,7 @@ void cUnknown184250::draw()
     D_00295E90.SetDrawLayer(6);
     gShapeRenderer.Depth = 0.01f;
     D_00295E90.SetBlendMode(3);
-    D_00295E90.func_0011ECD8(Texture, 1);
+    D_00295E90.BoarderRenderSetTexture(Texture, 1);
     tRGB white;
     setColour(white, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.setColour(white);
@@ -1072,7 +1072,7 @@ void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned 
         y += lineHeight;
         Font.text(236.79999f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77));
         Font.text(403.2f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
-        D_00295E90.func_0011ECD8(Texture, 1);
+        D_00295E90.BoarderRenderSetTexture(Texture, 1);
         white.R = 1.0f;
         white.G = 1.0f;
         white.B = 1.0f;

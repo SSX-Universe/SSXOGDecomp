@@ -582,7 +582,7 @@ extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tAR
 {
     D_00295E90.SetDrawLayer(0xC);
     D_00295E90.SetBlendMode(3);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(colour);
     gShapeRenderer.drawRect(x, y, w, h);
 }
@@ -674,7 +674,7 @@ void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
     }
     if (UnknownC && Font) {
         D_00295E90.SetDrawLayer(0xB);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         D_00295E90.SetBlendMode(3);
         drawSelectionBar(x - 100, y - 1, 200, 19);
     }

@@ -399,7 +399,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
 {
     UnknownBA0 = 0;
     UnknownBA4 = 0;
-    UnknownB3C->Unknown40.func_001E9528(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
+    UnknownB3C->Unknown40.setFileManagers(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
     UnknownB38 = 4;
     UnknownB90 = 0;
     UnknownBA8 = D_002852F8.Unknown6DC;

@@ -1608,7 +1608,7 @@ void cFE3DBoardObject::draw()
     float scale = model->Unknown3E30[0].Unknown240.x;
     t4Vector scaled(offset[0] * scale, offset[1] * scale, offset[2] * scale, 1.0f);
     matrix.translate(scaled);
-    model->func_001EF098(&matrix);
+    model->poseBody(&matrix);
     if (!Unknown2C0) {
         if (Unknown2F0) {
             int elapsed = (D_002852F8.Unknown6DC - Unknown2F8) % 120;
@@ -1636,8 +1636,8 @@ void cFE3DBoardObject::draw()
     boardMatrix.translate(place);
     boardMatrix.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), 1.5707964f);
     boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Unknown330);
-    model->func_001EF088(&boardMatrix);
-    model->func_001EF0B0(2);
+    model->poseBoard(&boardMatrix);
+    model->poseMeshes(2);
     func_00131838(&D_00295E90);
     screen->drawRider(rider, Unknown2C0, 0);
     screen->drawPreview(rider, Unknown2C0);
@@ -1665,7 +1665,7 @@ void cFE3DBoardObject::updateBoardClip()
     if (Unknown2A0 >= 0) {
         tUnknown1E8970* loader = &Unknown334->UnknownB3C->Unknown40;
         if (loader->isSlotLoaded(Unknown2A0)) {
-            Unknown334->UnknownB3C->Unknown40.func_001E9AE8(Unknown2A0);
+            Unknown334->UnknownB3C->Unknown40.finishLoad(Unknown2A0);
             Unknown334->UnknownB3C->Unknown40.freeSlot(Unknown2A0);
             Unknown2A0 = -1;
             playRandomStateClip();
@@ -1758,7 +1758,7 @@ void cFE3DRiderScreen::draw(cFont* font)
         float x = UnknownB8C * 8.8f + -17.0f;
         D_00295E90.SetDrawLayer(0xC);
         D_00295E90.SetBlendMode(3);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         tARGB colour;
         colour.A = 1.0f;
         colour.R = 1.0f;
@@ -1878,9 +1878,9 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     D_00295E90.SetPixelTest(1, 0, 0.08f);
     D_00295E90.SetDepthMask(0);
     tUnknown1EE3E8* mesh = &rider->Model;
-    mesh->func_001EED60(board);
+    mesh->drawParts(board);
     if (!board) {
-        mesh->func_001EEE30();
+        mesh->drawBlended();
     }
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
@@ -1902,7 +1902,7 @@ cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     UnknownBB4 = 0;
     UnknownBB8 = 0;
     UnknownBC8 = 0;
-    UnknownB3C->Unknown40.func_001E9528(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
+    UnknownB3C->Unknown40.setFileManagers(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
     UnknownBD4.Unknown18 = 0;
     UnknownB38 = 5;
     UnknownB90 = 0;

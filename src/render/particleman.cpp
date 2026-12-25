@@ -278,11 +278,11 @@ int cParticleMan::renderSlot(int index)
     }
     tParticleSlot* slot = &Slots[index];
     tDynamicParticle* particle = slot->Head;
-    D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[28], 1);
+    D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[28], 1);
     D_00295E90.DrawSprite(slot->Settings.Position, t2Vector(18.871937f, 18.871937f), t2Vector(0.0f, 0.0f),
                   t2Vector(0.5f, 0.5f),
                   tARGB(slot->Settings.Brightness * 1.6129689f + 0.37703115f, 0.9979741f, 0.998004f, 0.9905221f));
-    D_00295E90.func_0011ECD8(slot->Settings.TextureId, 1);
+    D_00295E90.BoarderRenderSetTexture(slot->Settings.TextureId, 1);
     while (particle) {
         D_00295E90.DrawSprite(particle->Position, t2Vector(particle->Size, particle->Size), t2Vector(0.0f, 0.0f),
                       t2Vector(1.0f, 1.0f),

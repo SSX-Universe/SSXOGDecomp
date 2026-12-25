@@ -1755,7 +1755,7 @@ INCLUDE_ASM("util/menu", drawBox__FG5tRectG4tRGBi);
 void drawBox(tRect rect, tRGB colour, int)
 {
     D_00295E90.SetDrawLayer(0xB);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(colour, 0.5f);
     gShapeRenderer.drawRect(rect);
@@ -1788,7 +1788,7 @@ INCLUDE_ASM("util/menu", renderUpArrow__5cMenuRC5tRect);
 void cMenu::renderUpArrow(const tRect& rect)
 {
     drawBox(rect, kFocusItemBoxColour, 1);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.setColour(kItemTextColour);
     gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + rect.H - 4.0f, rect.X + rect.W * 0.5f, rect.Y + 4.0f);
@@ -1803,7 +1803,7 @@ INCLUDE_ASM("util/menu", renderDownArrow__5cMenuRC5tRect);
 void cMenu::renderDownArrow(const tRect& rect)
 {
     drawBox(rect, kFocusItemBoxColour, 1);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.setColour(kItemTextColour);
     gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + 4.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f);
@@ -1957,7 +1957,7 @@ void cColorMenuItem::render(tRect rect)
     ASSERT(font);
     font->text(valueX - font->textExtent(text, 0, 1.0f), rect.Y + 1, text);
 
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
     tRect bar(barX, rect.Y + rect.H - 13, 0xB6, 11);
     tRGB from = *Color;
@@ -1992,7 +1992,7 @@ void cRGBTitleMenuItem::render(tRect rect)
 {
     textRender(rect, Caption, 0, 0);
     gShapeRenderer.setColour(*Color);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.drawRect(tRect(rect.X + rect.W - 0x21, rect.Y + 4, 0x17, 0x17));
 }

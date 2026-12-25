@@ -20,14 +20,14 @@ extern "C" {
 
 // Placeholder classes: only the members these functions use. Descriptive names.
 struct tUnknown1E64B0 {
-    void func_001E64B0();
-    void func_001E64C0();
-    int func_001E64A0();
+    void restoreFlags();
+    void saveFlags();
+    int isPerView();
     void func_001E64A8();
-    int func_001E64D0();
-    int func_001E64D8();
-    int func_001E64E0();
-    int func_001E64E8();
+    int getPopFinishOverlay();
+    int getRaceResultsOverlay();
+    int getPauseMenuOverlay();
+    int getReplayOverlay();
     void func_001E6518();
     int Unknown00;
     int Unknown04;
@@ -40,8 +40,8 @@ struct tUnknown1E64B0 {
     int Unknown42C;
 };
 struct tUnknownView {
-    void func_001E61A0(float x, float y, float z);
-    void func_001E61F8(float x, float y, float w, float h);
+    void ReplaySetViewportPerspective(float x, float y, float z);
+    void ReplaySetViewportWindow(float x, float y, float w, float h);
     cUnknown295E90::tView Views[4];
     int View;
 };
@@ -731,11 +731,11 @@ void cReplayControlOverlay::renderBack()
     if (Moving || Target) {
         D_00295E90.SetDrawLayer(0xA);
         if (IsDimmed) {
-            D_00295E90.func_0011ECD8(-1, 1);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
             gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
             gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
         } else {
-            D_00295E90.func_0011ECD8(-1, 1);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
             gShapeRenderer.setColour(0.7f, 0.1f, 0.1f, 0.1f);
             gShapeRenderer.drawRect(PanelLeft, PanelTop, Unknown104, 480.0f - PanelTop);
         }
@@ -743,7 +743,7 @@ void cReplayControlOverlay::renderBack()
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         drawPicture(this, 0x4E, 0, PanelLeft, PanelTop, Unknown104, 480.0f - PanelTop);
         D_00295E90.SetDrawLayer(0xC);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(PanelLeft, PanelTop - 12.0f, Unknown104, 24.0f);
     }
@@ -948,8 +948,8 @@ void cReplayControlOverlay::drawTimelineMarks()
     float half = height * 0.5f - 1.0f;
     float left = PanelCentre * 0.8f + 15.0f - 179.2f;
     gShapeRenderer.setColour(white);
-    func_001A9CA0(1, PanelCentre * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
-    D_00295E90.func_0011ECD8(-1, 1);
+    drawBar(1, PanelCentre * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(green);
     for (i = 0; i < SaveInfo.SlotCount; i++) {
         int start = reinterpret_cast<tUnknownSlot*>(SaveInfo.Slots[i])->Frame->Tick;
@@ -960,7 +960,7 @@ void cReplayControlOverlay::drawTimelineMarks()
             if (end < to) {
                 to = end;
             }
-            func_001A9CA0(1, left + static_cast<float>(from - first) / ViewTicks * 328.4f, y - height * 0.5f,
+            drawBar(1, left + static_cast<float>(from - first) / ViewTicks * 328.4f, y - height * 0.5f,
                           static_cast<float>(to - from) / ViewTicks * 328.4f, height);
         }
         if (reinterpret_cast<tUnknownSlot*>(SaveInfo.Slots[i])->Frame->Tick == now) {
@@ -975,11 +975,11 @@ void cReplayControlOverlay::drawTimelineMarks()
         if (tick < to) {
             to = tick;
         }
-        func_001A9CA0(1, left + static_cast<float>(from - first) / ViewTicks * 328.4f, y - height * 0.5f,
+        drawBar(1, left + static_cast<float>(from - first) / ViewTicks * 328.4f, y - height * 0.5f,
                       static_cast<float>(to - from) / ViewTicks * 328.4f, height);
     }
     if (FullControls) {
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         for (i = 0; i < SaveInfo.CameraTrack->count(); i++) {
             int tick = SaveInfo.CameraTrack->getTick(i);
             if (first + ViewTicks < tick) {
@@ -1012,7 +1012,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         }
     }
     gShapeRenderer.setColour(white);
-    func_001A9CA0(2, PanelCentre * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
+    drawBar(2, PanelCentre * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
     if (now >= first && !(first + ViewTicks < now)) {
         float x = left + (static_cast<float>(now) - static_cast<float>(first)) / ViewTicks * 328.4f;
         if (atSlot) {
@@ -1066,8 +1066,8 @@ void cReplayControlOverlay::drawTimeline()
     float progress = now / total;
     D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(white);
-    func_001A9CA0(1, left, y, 409.6f, 9.0f);
-    D_00295E90.func_0011ECD8(-1, 1);
+    drawBar(1, left, y, 409.6f, 9.0f);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     if (FullControls) {
         for (int i = 1; i < SaveInfo.CameraTrack->count(); i++) {
             int tick = SaveInfo.CameraTrack->getTick(i);
@@ -1092,18 +1092,18 @@ void cReplayControlOverlay::drawTimeline()
         if (SaveInfo.Length < start + length) {
             length = SaveInfo.Length - start;
         }
-        func_001A9CA0(1, left + offset, y, length / total * 409.6f, 9.0f);
+        drawBar(1, left + offset, y, length / total * 409.6f, 9.0f);
         if (static_cast<int>(reinterpret_cast<tUnknownSlot*>(SaveInfo.Slots[i])->Frame->Tick) == now) {
             atSlot = true;
         }
     }
     if (FullControls && Marking) {
         gShapeRenderer.setColour(marked);
-        func_001A9CA0(1, left + MarkStartTick / total * 409.6f, y,
+        drawBar(1, left + MarkStartTick / total * 409.6f, y,
                       static_cast<int>(D_002852F8.getGame()->Replay->PlaybackTick - MarkStartTick) / total * 409.6f, 9.0f);
     }
     gShapeRenderer.setColour(white);
-    func_001A9CA0(2, left, y, 409.6f, 9.0f);
+    drawBar(2, left, y, 409.6f, 9.0f);
     if (atSlot) {
         gShapeRenderer.setColour(yellow);
     } else {
@@ -1493,9 +1493,9 @@ void cReplayOverlay::setState(int state)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E5998__14cReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", onConfirmPad__14cReplayOverlayi);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001E5998(int port)
+void cReplayOverlay::onConfirmPad(int port)
 {
     if (State == 1) {
         ASSERT(gOverlayInputPad);
@@ -1666,18 +1666,18 @@ void cReplayOverlay::callbackWriteEnd()
 
 INCLUDE_ASM("ui/replayoverlay", _GLOBAL_$I$__21cReplayControlOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6018__9c2DRenderRC14tUnknownColour);
+INCLUDE_ASM("ui/replayoverlay", replaySetColour__9c2DRenderRC14tUnknownColour);
 #ifdef SKIP_ASM
-void c2DRender::func_001E6018(const tUnknownColour& colour)
+void c2DRender::replaySetColour(const tUnknownColour& colour)
 {
     func_00177900(colour.R, colour.G, colour.B, colour.A);
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6030__FP14cUnknown295E90ii);
+INCLUDE_ASM("ui/replayoverlay", replaySetTexture__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
-void func_001E6030(cUnknown295E90*, int textureId, int context)
+void replaySetTexture(cUnknown295E90*, int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -1687,44 +1687,44 @@ void func_001E6030(cUnknown295E90*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6050__FP14cUnknown295E90i);
+INCLUDE_ASM("ui/replayoverlay", replaySetTextureClamp__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001E6050(cUnknown295E90*, int value)
+void replaySetTextureClamp(cUnknown295E90*, int value)
 {
     D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6060__FP14cUnknown295E90i);
+INCLUDE_ASM("ui/replayoverlay", replaySetDrawLayer__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001E6060(cUnknown295E90*, int value)
+void replaySetDrawLayer(cUnknown295E90*, int value)
 {
     D_002913B0.SetDrawLayer(value);
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6070__FP14cUnknown295E90i);
+INCLUDE_ASM("ui/replayoverlay", replaySetDepthMask__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001E6070(cUnknown295E90*, int value)
+void replaySetDepthMask(cUnknown295E90*, int value)
 {
     D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6080__FP14cUnknown295E90i);
+INCLUDE_ASM("ui/replayoverlay", replaySetBlendMode__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001E6080(cUnknown295E90*, int value)
+void replaySetBlendMode(cUnknown295E90*, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6090);
+INCLUDE_ASM("ui/replayoverlay", replayPopViewport);
 #ifdef SKIP_ASM
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 // 77.4%: checked against the assembly; registers and the order of the copies in the flat view
 // Goes back to the view before the one in use and sets it up again.
-extern "C" void func_001E6090(cUnknown295E90* graphics)
+extern "C" void replayPopViewport(cUnknown295E90* graphics)
 {
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
@@ -1738,9 +1738,9 @@ extern "C" void func_001E6090(cUnknown295E90* graphics)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E61A0__12tUnknownViewfff);
+INCLUDE_ASM("ui/replayoverlay", ReplaySetViewportPerspective__12tUnknownViewfff);
 #ifdef SKIP_ASM
-void tUnknownView::func_001E61A0(float x, float y, float z)
+void tUnknownView::ReplaySetViewportPerspective(float x, float y, float z)
 {
     cUnknown295E90::tView& view = Views[View];
     view.IsOrthographic = 0;
@@ -1751,10 +1751,10 @@ void tUnknownView::func_001E61A0(float x, float y, float z)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E61F8__12tUnknownViewffff);
+INCLUDE_ASM("ui/replayoverlay", ReplaySetViewportWindow__12tUnknownViewffff);
 #ifdef SKIP_ASM
 // 45.5%: checked against the assembly; retail writes each member through a separate copy of the view's address
-void tUnknownView::func_001E61F8(float x, float y, float w, float h)
+void tUnknownView::ReplaySetViewportWindow(float x, float y, float w, float h)
 {
     cUnknown295E90::tView& view = Views[View];
     view.X = x;
@@ -1847,9 +1847,9 @@ INCLUDE_ASM("ui/replayoverlay", _$_14cUnknown1E6488);
 cUnknown1E6488::~cUnknown1E6488() {}
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E64A0__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", isPerView__14tUnknown1E64B0);
 #ifdef SKIP_ASM
-int tUnknown1E64B0::func_001E64A0()
+int tUnknown1E64B0::isPerView()
 {
     return 0;
 }
@@ -1862,49 +1862,49 @@ void tUnknown1E64B0::func_001E64A8()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E64B0__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", restoreFlags__14tUnknown1E64B0);
 #ifdef SKIP_ASM
-void tUnknown1E64B0::func_001E64B0()
+void tUnknown1E64B0::restoreFlags()
 {
     Unknown00 = Unknown14;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E64C0__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", saveFlags__14tUnknown1E64B0);
 #ifdef SKIP_ASM
-void tUnknown1E64B0::func_001E64C0()
+void tUnknown1E64B0::saveFlags()
 {
     Unknown14 = Unknown00;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E64D0__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", getPopFinishOverlay__14tUnknown1E64B0);
 #ifdef SKIP_ASM
-int tUnknown1E64B0::func_001E64D0()
+int tUnknown1E64B0::getPopFinishOverlay()
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E64D8__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", getRaceResultsOverlay__14tUnknown1E64B0);
 #ifdef SKIP_ASM
-int tUnknown1E64B0::func_001E64D8()
+int tUnknown1E64B0::getRaceResultsOverlay()
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E64E0__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", getPauseMenuOverlay__14tUnknown1E64B0);
 #ifdef SKIP_ASM
-int tUnknown1E64B0::func_001E64E0()
+int tUnknown1E64B0::getPauseMenuOverlay()
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E64E8__14tUnknown1E64B0);
+INCLUDE_ASM("ui/replayoverlay", getReplayOverlay__14tUnknown1E64B0);
 #ifdef SKIP_ASM
-int tUnknown1E64B0::func_001E64E8()
+int tUnknown1E64B0::getReplayOverlay()
 {
     return 0;
 }
@@ -1927,9 +1927,9 @@ void tUnknown1E64B0::func_001E6518()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6538__FP5cGame);
+INCLUDE_ASM("ui/replayoverlay", restoreViewSplit__FP5cGame);
 #ifdef SKIP_ASM
-void func_001E6538(cGame* game)
+void restoreViewSplit(cGame* game)
 {
     tUnknownGameView* view = reinterpret_cast<tUnknownGameView*>(game);
     view->Unknown298 = view->Unknown294;
@@ -1937,19 +1937,19 @@ void func_001E6538(cGame* game)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6548__FP5cGame);
+INCLUDE_ASM("ui/replayoverlay", useSingleView__FP5cGame);
 #ifdef SKIP_ASM
-void func_001E6548(cGame* game)
+void useSingleView(cGame* game)
 {
     reinterpret_cast<tUnknownGameView*>(game)->Unknown298 = 1;
     divideScreen(game);
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6558__FPv);
+INCLUDE_ASM("ui/replayoverlay", replayFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001E6558(void* block)
+void replayFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

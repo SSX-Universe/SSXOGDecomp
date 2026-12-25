@@ -47,7 +47,7 @@ public:
     void DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
                        const tARGB& colour);
     void RenderParticleEmitter(const class tParticleEmitter& emitter);
-    void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
+    void BoarderRenderSetTexture(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
     void SetDrawLayer(int layer); // Tricky's func_001E9458
     void SetPixelTest(int value, int value2, float f); // Tricky's func_001E9478
     void SetBlendMode(int value); // Tricky's func_001E9418
@@ -123,7 +123,7 @@ public:
     void ModuleSetViewportPerspective(float fov, float zNear, float zFar);
     void ModuleSetViewportWindow(float x, float y, float w, float h);
     void SetViewportPerspective(float fov, float zNear, float zFar);
-    void func_00180DA0(float x, float y, float w, float h);
+    void PlayerScreenSetViewportWindow(float x, float y, float w, float h);
     // _Unknown/tu_001720C0's copies of the view setters.
     void ModeScreenSetViewportPerspective(float fov, float zNear, float zFar);
     void ModeScreenSetViewportWindow(float x, float y, float w, float h);

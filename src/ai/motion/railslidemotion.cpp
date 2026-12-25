@@ -156,7 +156,7 @@ void cRailSlideMotion::resolve()
         flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, RailslideMode, 0, 0));
         endRailslide();
         AirCycle.set(1.0f - Crouch.X);
-        Unknown6CF4->func_00150460();
+        Unknown6CF4->playRailDismount();
         setMotionState(MS_Air);
         setControlState(0x13);
     } else {

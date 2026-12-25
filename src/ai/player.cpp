@@ -174,7 +174,7 @@ public:
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     cHighlight* getHighlight(int index);
     bool hasHighlight(int index);
-    cInput* func_00135A00();
+    cInput* getInput();
 
     /* 0x890 */ tPlayerState State;
     /* 0x89C */ int Unknown89C;
@@ -878,9 +878,9 @@ void cPlayer::beginHighlight()
 }
 #endif
 
-INCLUDE_ASM("ai/player", func_00135A00__7cPlayer);
+INCLUDE_ASM("ai/player", getInput__7cPlayer);
 #ifdef SKIP_ASM
-cInput* cPlayer::func_00135A00()
+cInput* cPlayer::getInput()
 {
     return Input;
 }
@@ -932,10 +932,10 @@ void func_00135A30()
 
 INCLUDE_ASM("ai/player", _$_16cPadConfigParser);
 
-INCLUDE_ASM("ai/player", func_00135A58__FPv);
+INCLUDE_ASM("ai/player", playerFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_00135A58(void* block)
+void playerFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

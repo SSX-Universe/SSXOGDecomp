@@ -666,8 +666,8 @@ void cLessonMan::render()
         vector.Vector.Z = offset.Vector.Z;
         vector.Vector.W = 1.0f;
         matrix.translate(vector);
-        Rider->Model.func_001EF098(&matrix);
-        Rider->Model.func_001EF0B0(2);
+        Rider->Model.poseBody(&matrix);
+        Rider->Model.poseMeshes(2);
         func_00131838(graphics);
         int layer = draw->State.DrawLayer;
         graphics->SetBlendMode(0);
@@ -682,8 +682,8 @@ void cLessonMan::render()
         t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
         setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
         draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
-        Rider->Model.func_001EED60(0);
-        Rider->Model.func_001EEE30();
+        Rider->Model.drawParts(0);
+        Rider->Model.drawBlended();
         graphics->SetDrawLayer(layer);
         popMatrix(*graphics);
         PopViewport(graphics);
@@ -725,7 +725,7 @@ void cLessonMan::drawOverlay(cScreenOverlay* overlay)
     if (backdrop()->UnknownCC) {
         D_00295E90.SetDrawLayer(0x11);
         D_00295E90.SetBlendMode(3);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
         D_00295E90.SetDrawLayer(0x12);
@@ -775,7 +775,7 @@ void func_00130728(cLessonMan* man, cScreenOverlay* overlay)
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
     drawPicture(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);

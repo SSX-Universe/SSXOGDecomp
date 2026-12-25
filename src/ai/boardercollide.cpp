@@ -519,14 +519,14 @@ void cBoarder::addNormalDivergence(const t4Vector& direction)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", func_00110148__8cBoarder);
+INCLUDE_ASM("ai/boardercollide", catchRail__8cBoarder);
 #ifdef SKIP_ASM
 // 95.3%: differing rows checked against the assembly; saved registers numbered differently, the foot vector and the
 // offset swap stack slots, and the last flip test is branched where ours uses xor.
 // Catches a rail ahead: from the angle of the board to it picks the way on, turns the rider round if need be, or
 // drops him onto it as a wipeout.
 // behaviour_diff: the matrix row is read at 0x7730+0x30 in retail and at 0x7760 here, the same address.
-void cBoarder::func_00110148()
+void cBoarder::catchRail()
 {
     tIntersectInfo info;
     t4Vector direction = !Velocity;

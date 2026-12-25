@@ -907,7 +907,7 @@ extern "C" void drawPicture(cScreenOverlay* overlay, int picture, int flags, flo
                              float height)
 {
     tOverlayPicture* info = getOverlayPicture(overlay, picture);
-    D_00295E90.func_0011ECD8(info->TextureId, 1);
+    D_00295E90.BoarderRenderSetTexture(info->TextureId, 1);
     float w = info->Width * width;
     float h = info->Height * height;
     float top = info->TexTop;
@@ -1187,7 +1187,7 @@ void cBackdropOverlay::drawPanels()
         drawPicture(this, 0x66, 0x20, Panels[i].Unknown00[0], Panels[i].Unknown00[1], Panels[i].Unknown00[2],
                       Panels[i].Unknown00[2]);
     }
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     for (int j = 0; j < 3; j++) {
         gShapeRenderer.drawLine(Arrows[j].Unknown08[1], Arrows[j].Unknown08[0], Arrows[j].Unknown08[2],
                                  Arrows[j].Unknown08[0]);
@@ -1215,10 +1215,10 @@ void cBackdropOverlay::drawBox(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001A9CA0__16cBackdropOverlayiffff);
+INCLUDE_ASM("ui/overlayman", drawBar__16cBackdropOverlayiffff);
 #ifdef SKIP_ASM
 // 96.9%: checked against the assembly; the flags argument of the first call is loaded one instruction later
-void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, float height)
+void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float height)
 {
     float right = x + width;
     D_00295E90.SetBlendMode(3);
@@ -1393,7 +1393,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
         if (heading) {
             y += 30.0f;
         }
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
         gShapeRenderer.drawRect(x + 14.0f, y - 2.0f, width - 25.0f - 25.0f, bar);
         D_00295E90.SetDrawLayer(layer + 1);
@@ -1454,7 +1454,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
         if (title) {
             barY += 30.0f;
         }
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         gShapeRenderer.drawRect(barX + 14.0f, barY + -2.0f, barWidth, barHeight);
         D_00295E90.SetDrawLayer(layer + 1);
@@ -1631,7 +1631,7 @@ void cResultsOverlay::drawResultsBackground()
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0);
     drawPicture(backdrop, D_0028AD68[D_0027B810[0x9D]], 4, 40.0f, 70.0f, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
@@ -1651,7 +1651,7 @@ void cResultsOverlay::drawResultsBackground()
         float left = 615.0f - widest - 20.0f;
         float top = 450.0f - spacing * (NumPrompts - Selected - 1);
         float width = 640.0f - left;
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         gShapeRenderer.drawRect(left + 14.0f, top + -2.0f, width, line);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1666,7 +1666,7 @@ extern "C" void drawColumnDivider()
 {
     D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(3);
     gShapeRenderer.drawRect(308.5f, 80.0f, 3.0f, 400.0f);
 }
@@ -2242,7 +2242,7 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
     float line = height + 4.0f;
     float left = UnknownC0 + 28.0f;
     float width = UnknownC4 - menu->Unknown10 - 35.0f;
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     float chosen = menu->Unknown0C + 2.0f + 30.0f + 30.0f + menu->Selected * line;
     gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
     gShapeRenderer.drawRect(left + 14.0f, chosen - 2.0f - 1.0f, width, height);
@@ -2728,7 +2728,7 @@ void cBlackFadeOverlay::renderBack()
         if (replay) {
             if (replay->isPlayback() && replay->isCameraTarget(rider)) {
                 D_00295E90.SetDrawLayer(9);
-                D_00295E90.func_0011ECD8(-1, 1);
+                D_00295E90.BoarderRenderSetTexture(-1, 1);
                 D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
                 gShapeRenderer.setColour(rider->FadeAlpha, 1.0f, 1.0f,
                                      1.0f);
@@ -2906,7 +2906,7 @@ void cRaceResultsOverlay::setupRaceStandings()
         gResultsRowColours[i] = player == -1 ? -1 : 0;
         if (ShowsRaceMedal && player >= 0) {
             Medal = getRaceMedal(i);
-            func_001B0AA8();
+            setupMedalMessage();
         }
     }
 }
@@ -3057,7 +3057,7 @@ void cRaceResultsOverlay::setupRaceResults()
         Medal = getShowoffMedal(results[0].Score,
                                           roster->Track);
         if (roster->Mode == 5) {
-            func_001B0AA8();
+            setupMedalMessage();
         }
         setColumns(95.0f);
         gResultsColumnPositions[0] = 160.0f;
@@ -3261,9 +3261,9 @@ void cRaceResultsOverlay::func_001B09B8()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B0AA8__19cRaceResultsOverlay);
+INCLUDE_ASM("ui/overlayman", setupMedalMessage__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-void cRaceResultsOverlay::func_001B0AA8()
+void cRaceResultsOverlay::setupMedalMessage()
 {
     const unsigned short* better = text(0x3D);
     const unsigned short* worse = text(0x3E);
@@ -3319,7 +3319,7 @@ void cRaceResultsOverlay::renderBack()
     } else if (ShowsRaceMedal) {
         D_00295E90.SetDrawLayer(5);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         D_00295E90.SetBlendMode(3);
         gShapeRenderer.drawRect(100.0f, 260.0f, 540.0f, 3.0f);
         D_00295E90.SetDrawLayer(6);
@@ -3684,7 +3684,7 @@ void cNextRaceOverlay::onShow(int arg)
     case 2:
     case 4:
     case 8:
-        func_001B1F60();
+        setupNextRace();
         break;
     case 3:
     case 5:
@@ -3697,7 +3697,7 @@ void cNextRaceOverlay::onShow(int arg)
 }
 #endif
 
-// The race's roster as func_001B1F60 reads it: retail only comes out with the riders as an array of records that
+// The race's roster as setupNextRace reads it: retail only comes out with the riders as an array of records that
 // begin with their names (tRaceRoster's Players[i] from its Name on). Descriptive names.
 struct tNextRaceRider {
     char Name[0x50];
@@ -3712,9 +3712,9 @@ struct tNextRaceSettings {
     int Mode;
 };
 
-INCLUDE_ASM("ui/overlayman", func_001B1F60__16cNextRaceOverlay);
+INCLUDE_ASM("ui/overlayman", setupNextRace__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-void cNextRaceOverlay::func_001B1F60()
+void cNextRaceOverlay::setupNextRace()
 {
     char* all = reinterpret_cast<char*>(&gGameData);
     tNextRaceSettings& settings = *reinterpret_cast<tNextRaceSettings*>(all + 0x1278);
@@ -4042,7 +4042,7 @@ void cUnlockedOverlay::renderBack()
         float y = D_002852F8.getGame()->TitleFont->MaxCharHeight + 85.0f + 3.0f + 6.0f;
         D_00295E90.SetDrawLayer(5);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         D_00295E90.SetBlendMode(3);
         gShapeRenderer.drawRect(308.5f, y, 3.0f, 480.0f - y);
     }
@@ -4061,7 +4061,7 @@ void cUnlockedOverlay::renderFront()
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
     font->textShadowed(1.2f, 320.0f - width * 0.5f, 85.0f, text(0x6F));
     float line = font->MaxCharHeight + 85.0f + 3.0f + 6.0f;
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, line - 1.5f, 518.0f, 3.0f);
@@ -4474,7 +4474,7 @@ INCLUDE_ASM("ui/overlayman", drawRect__12cSaveOverlayRC5tARGBffff);
 void cSaveOverlay::drawRect(const tARGB& colour, float x, float y, float w, float h)
 {
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(colour);
     gShapeRenderer.drawRect(x, y, w, h);
 }
@@ -4489,7 +4489,7 @@ INCLUDE_ASM("ui/overlayman", drawSaving__12cSaveOverlay);
 void cSaveOverlay::drawSaving()
 {
     D_00295E90.SetBlendMode(3);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetDrawLayer(0x10);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawBox(96.0f, 120.0f, 448.0f, 120.0f);
@@ -4497,7 +4497,7 @@ void cSaveOverlay::drawSaving()
     float height = picture->Height * 0.8f;
     D_00295E90.SetDrawLayer(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    func_001A9CA0(1, 136.0f, 180.0f, 348.0f, height);
+    drawBar(1, 136.0f, 180.0f, 348.0f, height);
     cFont* font = D_002852F8.getGame()->MenuFont;
     unsigned short text[256];
     formatText(text, getUnquotedString(0x75), Unknown0E8);
@@ -4508,7 +4508,7 @@ void cSaveOverlay::drawSaving()
     float x = 159.2f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     font->textShadowed(320.0f - width * 0.5f, 147.0f, text);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     for (int i = 0; i < 14; i++) {
         gShapeRenderer.drawLine(x, 180.0f + half, x, bottom - 1.0f);
@@ -4517,10 +4517,10 @@ void cSaveOverlay::drawSaving()
     float progress = Unknown38;
     if (0.0f < progress) {
         gShapeRenderer.setColour(0.8f, 0.0f, 0.9f, 0.0f);
-        func_001A9CA0(1, 136.0f - 1.0f, 180.0f, step * 14.0f * progress + step, height);
+        drawBar(1, 136.0f - 1.0f, 180.0f, step * 14.0f * progress + step, height);
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    func_001A9CA0(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
+    drawBar(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
     drawCardWarning();
 }
 #endif
@@ -4563,7 +4563,7 @@ void cSaveOverlay::drawSaveScreen()
     D_00295E90.SetDrawLayer(0xB);
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.drawRect(0.0f, 0.0f, 383.0f, 48.0f);
     D_00295E90.SetDrawLayer(0xC);
@@ -4578,7 +4578,7 @@ void cSaveOverlay::drawSaveScreen()
     drawPicture(this, 0x4D, 0xB, 512.0f - edge->Width, 48.0f, edge->Width, 1.0f);
 
     tARGB clear(0.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.drawLine(256.0f, 48.0f, 256.0f, 360.0f, normal, clear);
     gShapeRenderer.drawLine(385.0f, 0.0f, 385.0f, 43.2f);
     gShapeRenderer.drawLine(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
@@ -4618,7 +4618,7 @@ void cSaveOverlay::drawSaveScreen()
         if (i == cMCOverlayManager::Unknown2C) {
             if (textLength(title)) {
                 D_00295E90.SetDrawLayer(0xA);
-                D_00295E90.func_0011ECD8(-1, 1);
+                D_00295E90.BoarderRenderSetTexture(-1, 1);
                 gShapeRenderer.setColour(bar);
                 gShapeRenderer.drawRect(217.6f, y - 10.5599995f, 292.4f, 36.0f);
                 D_00295E90.SetDrawLayer(0xE);
@@ -4636,7 +4636,7 @@ void cSaveOverlay::drawSaveScreen()
     const unsigned short* first = text(0x7C);
     const unsigned short* third = text(0x79);
     const unsigned short* second = text(0x7B);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     float step = font->MaxCharHeight + 4.0f;
     float y1 = step * 2.0f + 340.8f;
     float y2 = step * 4.0f + 340.8f;
@@ -4659,7 +4659,7 @@ void cSaveOverlay::drawSaveScreen()
 
     if (cMCOverlayManager::Unknown44 != 8) {
         D_00295E90.SetBlendMode(3);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
     }
@@ -4785,18 +4785,18 @@ void cSaveOverlay::drawMessage(const unsigned short* message)
 // The static initialiser: builds the file's copies of the colours of ui/overlaytextcolours.h.
 INCLUDE_ASM("ui/overlayman", _GLOBAL_$I$_$_14cScreenOverlay);
 
-INCLUDE_ASM("ui/overlayman", func_001B5EC8__9c2DRenderRC5tARGB);
+INCLUDE_ASM("ui/overlayman", overlaySetColour__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
-void c2DRender::func_001B5EC8(const tARGB& colour)
+void c2DRender::overlaySetColour(const tARGB& colour)
 {
     func_00177900(colour.A, colour.R, colour.G, colour.B);
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5EE0);
+INCLUDE_ASM("ui/overlayman", overlaySetTexture);
 #ifdef SKIP_ASM
 // Copies of cUnknown295E90's inline forwarders (they belong in render/unknown295e90.h).
-extern "C" void func_001B5EE0(cUnknown295E90* graphics, int textureId, int context)
+extern "C" void overlaySetTexture(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -4806,50 +4806,50 @@ extern "C" void func_001B5EE0(cUnknown295E90* graphics, int textureId, int conte
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5F00);
+INCLUDE_ASM("ui/overlayman", overlaySetTextureClamp);
 #ifdef SKIP_ASM
-extern "C" void func_001B5F00(cUnknown295E90* graphics, int value)
+extern "C" void overlaySetTextureClamp(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5F10);
+INCLUDE_ASM("ui/overlayman", overlaySetDrawLayer);
 #ifdef SKIP_ASM
-extern "C" void func_001B5F10(cUnknown295E90* graphics, int layer)
+extern "C" void overlaySetDrawLayer(cUnknown295E90* graphics, int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5F20);
+INCLUDE_ASM("ui/overlayman", overlaySetPixelTest);
 #ifdef SKIP_ASM
-extern "C" void func_001B5F20(cUnknown295E90* graphics, int value, int value2, float f)
+extern "C" void overlaySetPixelTest(cUnknown295E90* graphics, int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5F30);
+INCLUDE_ASM("ui/overlayman", overlaySetDepthMask);
 #ifdef SKIP_ASM
-extern "C" void func_001B5F30(cUnknown295E90* graphics, int value)
+extern "C" void overlaySetDepthMask(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5F40);
+INCLUDE_ASM("ui/overlayman", overlaySetBlendMode);
 #ifdef SKIP_ASM
-extern "C" void func_001B5F40(cUnknown295E90* graphics, int value)
+extern "C" void overlaySetBlendMode(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5F50);
+INCLUDE_ASM("ui/overlayman", overlayPopViewport);
 #ifdef SKIP_ASM
 // 95.3%: checked against the assembly; a few instructions are in another order or register
-extern "C" void func_001B5F50(cUnknown295E90* graphics)
+extern "C" void overlayPopViewport(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
     graphics->mViewportStackIdx--;
@@ -4878,9 +4878,9 @@ extern "C" void func_001B5F50(cUnknown295E90* graphics)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B6060);
+INCLUDE_ASM("ui/overlayman", overlaySetViewportPerspective);
 #ifdef SKIP_ASM
-extern "C" void func_001B6060(cUnknown295E90* graphics, float a, float b, float c)
+extern "C" void overlaySetViewportPerspective(cUnknown295E90* graphics, float a, float b, float c)
 {
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     view.IsOrthographic = 0;
@@ -4891,9 +4891,9 @@ extern "C" void func_001B6060(cUnknown295E90* graphics, float a, float b, float 
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B60B8);
+INCLUDE_ASM("ui/overlayman", overlaySetViewportWindow);
 #ifdef SKIP_ASM
-extern "C" void func_001B60B8(cUnknown295E90* graphics, float x, float y, float w, float h)
+extern "C" void overlaySetViewportWindow(cUnknown295E90* graphics, float x, float y, float w, float h)
 {
     graphics->ViewportStack[graphics->mViewportStackIdx].X = x;
     graphics->ViewportStack[graphics->mViewportStackIdx].Y = y;
@@ -5031,9 +5031,9 @@ int cSaveOverlay::getInput()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B7048__12cSaveOverlay);
+INCLUDE_ASM("ui/overlayman", isSaving__12cSaveOverlay);
 #ifdef SKIP_ASM
-bool cSaveOverlay::func_001B7048()
+bool cSaveOverlay::isSaving()
 {
     return SaveState == 2;
 }
@@ -5080,18 +5080,18 @@ INCLUDE_ASM("ui/overlayman", getReplayOverlay__14cScreenOverlay);
 
 INCLUDE_ASM("ui/overlayman", _$_14cScreenOverlay);
 
-INCLUDE_ASM("ui/overlayman", func_001B7208);
+INCLUDE_ASM("ui/overlayman", getMemCardStatus);
 #ifdef SKIP_ASM
-extern "C" void func_001B7208(cPS2MemCard* card, unsigned short* text)
+extern "C" void getMemCardStatus(cPS2MemCard* card, unsigned short* text)
 {
     card->GetStatus(card->Device, text);
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B7218__FPv);
+INCLUDE_ASM("ui/overlayman", overlayFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
-void func_001B7218(void* block)
+void overlayFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -5103,9 +5103,9 @@ void func_001B7218(void* block)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B7280);
+INCLUDE_ASM("ui/overlayman", overlaySetColourValues);
 #ifdef SKIP_ASM
-extern "C" void func_001B7280(float* colour, float a, float r, float g, float b)
+extern "C" void overlaySetColourValues(float* colour, float a, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     colour[0] = a;

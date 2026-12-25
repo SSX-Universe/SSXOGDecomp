@@ -319,7 +319,7 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
     for (int i = 0; i < count; i++) {
         if (i == selected) {
             D_00295E90.SetDrawLayer(0xB);
-            D_00295E90.func_0011ECD8(-1, 1);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
             D_00295E90.SetBlendMode(3);
             if (textLength(titles[i])) {
                 drawFileSelectionBar(-130, static_cast<int>(y - 1.0f), 230, 21);

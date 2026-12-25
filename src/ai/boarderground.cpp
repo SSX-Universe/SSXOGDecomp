@@ -153,7 +153,7 @@ void cBoarder::leaveGround()
     setMotionState(MS_Air);
     if (ControlState == 0xA) {
         applyJumpPop(0.0f);
-        func_00111500();
+        releaseJump();
     } else {
         LaunchAmount = Crouch.X;
         applyJumpPop(0.0f);
@@ -384,7 +384,7 @@ void cBoarder::updateSkeleton()
             }
             ASSERT(place.w() == 1.0f);
             multiplyInto(body.Rows[3], body, place);
-            Model.func_001EF088(&board);
+            Model.poseBoard(&board);
             if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown60) {
                 if (static_cast<unsigned int>(MotionState - 2) < 2) {
                     float sine;
@@ -401,21 +401,21 @@ void cBoarder::updateSkeleton()
                                      Up * (up * (sine < 0.1f ? 0.1f : sine));
                     t4Vector second = base - Side * ahead - Forward * (out * bracket(-0.8f, cosine, 0.8f)) -
                                       Up * (up * (0.1f < sine ? 0.1f : sine));
-                    Model.func_001EF0A8(&body, &first, &second);
+                    Model.poseRider(&body, &first, &second);
                 } else {
-                    Model.func_001EF098(&body);
+                    Model.poseBody(&body);
                 }
                 DefaultBones[4].rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), WalkTurn);
             } else {
-                t4Vector first = Model.func_001EF058(1, 1, &board);
-                t4Vector second = Model.func_001EF058(1, 0, &board);
-                Model.func_001EF0A8(&body, &first, &second);
+                t4Vector first = Model.getNormal(1, 1, &board);
+                t4Vector second = Model.getNormal(1, 0, &board);
+                Model.poseRider(&body, &first, &second);
             }
         } else {
             ASSERT(place.w() == 1.0f);
             multiplyInto(body.Rows[3], body, place);
-            Model.func_001EF098(&body);
-            Model.func_001EF088(&board);
+            Model.poseBody(&body);
+            Model.poseBoard(&board);
         }
 
         t4Vector centre = getMatrixPosition(board);
@@ -580,17 +580,17 @@ void cBoarder::endRailslide()
 
 INCLUDE_ASM("ai/boarderground", _GLOBAL_$I$leaveGround__8cBoarder);
 
-INCLUDE_ASM("ai/boarderground", func_00115420__11cAnimPlayerf);
+INCLUDE_ASM("ai/boarderground", changeListHeadingOffset__11cAnimPlayerf);
 #ifdef SKIP_ASM
-void cAnimPlayer::func_00115420(float value)
+void cAnimPlayer::changeListHeadingOffset(float value)
 {
     List.changeHeadingOffset(value);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderground", func_00115428__5tquatffff);
+INCLUDE_ASM("ai/boarderground", setComponents__5tquatffff);
 #ifdef SKIP_ASM
-tquat& tquat::func_00115428(float w, float x, float y, float z)
+tquat& tquat::setComponents(float w, float x, float y, float z)
 {
     W = w;
     X = x;

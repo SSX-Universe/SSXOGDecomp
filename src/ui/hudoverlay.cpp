@@ -1380,35 +1380,35 @@ float cHUDOverlay::getBounceOffset(float time, float scale)
 
 INCLUDE_ASM("ui/hudoverlay", _GLOBAL_$I$__11cHUDOverlay);
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD168);
+INCLUDE_ASM("ui/hudoverlay", hudSetTextureClamp);
 #ifdef SKIP_ASM
 // This file's copy of one of cUnknown295E90's inline forwarders.
-extern "C" void func_001BD168(cUnknown295E90* graphics, int value)
+extern "C" void hudSetTextureClamp(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD178);
+INCLUDE_ASM("ui/hudoverlay", hudSetDrawLayer);
 #ifdef SKIP_ASM
-extern "C" void func_001BD178(cUnknown295E90* graphics, int layer)
+extern "C" void hudSetDrawLayer(cUnknown295E90* graphics, int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD188);
+INCLUDE_ASM("ui/hudoverlay", hudSetPixelTest);
 #ifdef SKIP_ASM
-extern "C" void func_001BD188(cUnknown295E90* graphics, int value, int value2, float f)
+extern "C" void hudSetPixelTest(cUnknown295E90* graphics, int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD198);
+INCLUDE_ASM("ui/hudoverlay", hudSetBlendMode);
 #ifdef SKIP_ASM
 // This file's copy of one of cUnknown295E90's inline forwarders.
-extern "C" void func_001BD198(cUnknown295E90* graphics, int value)
+extern "C" void hudSetBlendMode(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
@@ -1441,58 +1441,58 @@ extern "C" tHUDEntry* getHUDEntry(cHUDOverlay* hud, int index)
 
 INCLUDE_ASM("ui/hudoverlay", _$_11cHUDOverlay);
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD1F8);
+INCLUDE_ASM("ui/hudoverlay", hudIsPerView);
 #ifdef SKIP_ASM
-extern "C" int func_001BD1F8(cScreenOverlay* overlay)
+extern "C" int hudIsPerView(cScreenOverlay* overlay)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD200);
+INCLUDE_ASM("ui/hudoverlay", hudRestoreFlags);
 #ifdef SKIP_ASM
 // This file's copies of cScreenOverlay's inline virtuals.
-extern "C" void func_001BD200(cScreenOverlay* overlay)
+extern "C" void hudRestoreFlags(cScreenOverlay* overlay)
 {
     overlay->Flags = overlay->SavedFlags;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD210);
+INCLUDE_ASM("ui/hudoverlay", hudSaveFlags);
 #ifdef SKIP_ASM
-extern "C" void func_001BD210(cScreenOverlay* overlay)
+extern "C" void hudSaveFlags(cScreenOverlay* overlay)
 {
     overlay->SavedFlags = overlay->Flags;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD220);
+INCLUDE_ASM("ui/hudoverlay", hudGetPopFinishOverlay);
 #ifdef SKIP_ASM
-extern "C" int func_001BD220(cScreenOverlay* overlay)
+extern "C" int hudGetPopFinishOverlay(cScreenOverlay* overlay)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD228);
+INCLUDE_ASM("ui/hudoverlay", hudGetRaceResultsOverlay);
 #ifdef SKIP_ASM
-extern "C" int func_001BD228(cScreenOverlay* overlay)
+extern "C" int hudGetRaceResultsOverlay(cScreenOverlay* overlay)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD230);
+INCLUDE_ASM("ui/hudoverlay", hudGetPauseMenuOverlay);
 #ifdef SKIP_ASM
-extern "C" int func_001BD230(cScreenOverlay* overlay)
+extern "C" int hudGetPauseMenuOverlay(cScreenOverlay* overlay)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD238);
+INCLUDE_ASM("ui/hudoverlay", hudGetReplayOverlay);
 #ifdef SKIP_ASM
-extern "C" int func_001BD238(cScreenOverlay* overlay)
+extern "C" int hudGetReplayOverlay(cScreenOverlay* overlay)
 {
     return 0;
 }
@@ -1511,10 +1511,10 @@ cUnknown1BD240::~cUnknown1BD240()
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD268);
+INCLUDE_ASM("ui/hudoverlay", hudFreeArray);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
-extern "C" void func_001BD268(void* block)
+extern "C" void hudFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

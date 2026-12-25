@@ -124,7 +124,7 @@ public:
     void getJumpCmd(tComputerInput* input);
     void getNaturalAirCmd(tComputerInput* input);
     void getWipeoutCmd(tComputerInput* input);
-    void func_001207B8(tComputerInput* input);
+    void getAirControlCmd(tComputerInput* input);
     void getRailslideCmd(tComputerInput* input);
     void getSpinCmd(tComputerInput* input);
     // The handlers of _9cComputer$mCruiseLogic (SSX 3 names), in ai/cmpturn.

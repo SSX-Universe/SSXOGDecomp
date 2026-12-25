@@ -177,7 +177,7 @@ void cUnknown216900::draw()
         drawTurningPicture(Unknown3C * (EA::Math::kPi / 2.0f));
         if (Fade > 0.0f) {
             D_00295E90.SetDrawLayer(0x13);
-            D_00295E90.func_0011ECD8(-1, 1);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
             const tARGB* colour = &Unknown48;
             if (Unknown44 != 0) {
                 colour = &Unknown58;
@@ -217,7 +217,7 @@ void cUnknown216900::drawTurningPicture(float angle)
     float bottom = 204.0f / 255.0f;
     float left = 94.0f / 255.0f;
     float right = 174.0f / 255.0f;
-    D_00295E90.func_0011ECD8(Texture, 1);
+    D_00295E90.BoarderRenderSetTexture(Texture, 1);
     float w = fCos(angle) * 40.5f;
     float x = 540.0f - w * 0.5f;
     float h = 45.0f;
@@ -254,7 +254,7 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown216FF8);
 #ifdef SKIP_ASM
 void cUnknown216FF8::drawBackground()
 {
-    D_00295E90.func_0011ECD8(Background, 1);
+    D_00295E90.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     D_00295E90.SetTextureClamp(1);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
@@ -364,7 +364,7 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown2171B0);
 #ifdef SKIP_ASM
 void cUnknown2171B0::drawBackground()
 {
-    D_00295E90.func_0011ECD8(Background, 1);
+    D_00295E90.BoarderRenderSetTexture(Background, 1);
     D_00295E90.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
@@ -403,7 +403,7 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown217618);
 #ifdef SKIP_ASM
 void cUnknown217618::drawBackground()
 {
-    D_00295E90.func_0011ECD8(Background, 1);
+    D_00295E90.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     D_00295E90.SetTextureClamp(1);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);

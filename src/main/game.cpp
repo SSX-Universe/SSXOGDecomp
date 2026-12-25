@@ -1003,7 +1003,7 @@ void cGame::updateGame()
         int pad = 0;
         if (found || (gPadCache.findKey(&pad) == 0xD && AI->isPadInUse(pad))) {
             if (D_002852F8.getGame()->OverlayMan->getReplayOverlay()->Flags) {
-                D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5998(pad);
+                D_002852F8.getGame()->OverlayMan->getReplayOverlay()->onConfirmPad(pad);
             } else {
                 gMenuSystem.setActivePad(pad);
                 OverlayMan->setActivePad(pad);

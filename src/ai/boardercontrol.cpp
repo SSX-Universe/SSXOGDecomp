@@ -146,11 +146,11 @@ void cBoarder::moveBrake(float value)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercontrol", func_00111500__8cBoarder);
+INCLUDE_ASM("ai/boardercontrol", releaseJump__8cBoarder);
 #ifdef SKIP_ASM
 // 95.8%: checked against the assembly; the behaviour is the same; retail reloads the handler pointer for the last
 // store in another register.
-void cBoarder::func_00111500()
+void cBoarder::releaseJump()
 {
     endRailslide();
     switch (Unknown6CF4->CurrentAnimID) {
@@ -158,7 +158,7 @@ void cBoarder::func_00111500()
     case 0xA0:
     case 0xA1:
         AirCycle.set(1.0f - Crouch.X);
-        Unknown6CF4->func_00150460();
+        Unknown6CF4->playRailDismount();
         setControlState(0x13);
         return;
     case 0xAA:
@@ -182,7 +182,7 @@ void cBoarder::func_00111500()
     PrewindSpin.clear();
     PrewindFlip.clear();
     static_cast<cSpinControl*>(Handler)->IsLateSpin = 0.0f;
-    Unknown6CF4->func_00150848();
+    Unknown6CF4->playPrewindRelease();
     setControlState(0x10);
 }
 #endif
@@ -201,14 +201,14 @@ bool cBoarder::updateTweak(int hold, int trick)
     }
     cRiderAnim* player;
     if (CurGrab != 0x1A) {
-        if (Unknown6CF4->func_00150EE0()) {
+        if (Unknown6CF4->isCurrentAnimTweak()) {
             if (GrabHoldTicks == 0) {
                 getScoring()->evGrabHold(Unknown6CF4->CurrentAnimID);
             }
             GrabHoldTicks++;
             gpBXAudio->func_00200A18(this);
         }
-        if (hold && TweakState == 0 && !Unknown6CF4->func_00150EE0()) {
+        if (hold && TweakState == 0 && !Unknown6CF4->isCurrentAnimTweak()) {
             TweakState = 2;
             return 1;
         }
@@ -223,7 +223,7 @@ bool cBoarder::updateTweak(int hold, int trick)
             if (isClipType(player->CurrentAnimID, 0x10)) {
                 player->clearHoldFrame(0x10);
             } else {
-                if (!player->func_00150EE0()) {
+                if (!player->isCurrentAnimTweak()) {
                     if (Unknown6CF4->play(0x52, 0, 5) == 0x1A6) {
                         getScoring()->evGrabHold(Unknown6CF4->CurrentAnimID);
                     }
@@ -235,8 +235,8 @@ bool cBoarder::updateTweak(int hold, int trick)
             GrabHoldTicks = 0;
         } else {
             player = Unknown6CF4;
-            if (isClipType(player->CurrentAnimID, 0xF) && player->func_00150EE0()) {
-                Unknown6CF4->func_00150C60();
+            if (isClipType(player->CurrentAnimID, 0xF) && player->isCurrentAnimTweak()) {
+                Unknown6CF4->playTweak();
                 getScoring()->setGrabPower(Unknown6CF4->CurrentAnimID);
                 TweakState = 1;
             }
@@ -362,7 +362,7 @@ void cBoarder::playPunchAnim(int first, int second)
     }
     if (state != 0) {
         cRiderAnim* player = Unknown6CF4;
-        player->CurrentAnimID = func_001486C8(&player->List);
+        player->CurrentAnimID = removeCategory6Clips(&player->List);
         Unknown1E0 = 0;
     }
     Unknown6CF4->GraftingMask = 0x1FFE;

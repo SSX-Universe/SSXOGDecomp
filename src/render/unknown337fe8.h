@@ -29,8 +29,8 @@ public:
     // (func_001AA630__16cBackdropOverlayiffPCUsfPPCUsiiiiiPb).
     void scaleAlpha(float alpha) { Colour.A *= alpha; }
     void setColour(tRGB colour, float alpha) { func_00177900(alpha, colour.R, colour.G, colour.B); }
-    void func_001B5EC8(const tARGB& colour); // ui/overlayman's copy of the same forwarder
-    void func_001E6018(const struct tUnknownColour& colour); // ui/replayoverlay's copy
+    void overlaySetColour(const tARGB& colour); // ui/overlayman's copy of the same forwarder
+    void replaySetColour(const struct tUnknownColour& colour); // ui/replayoverlay's copy
     void func_001966E8(float a, float r, float g, float b); // a copy of func_00177900
     // Copies of the two above and of setColour that other files hold; nothing calls them.
     void func_00193398(float a, float r, float g, float b); // util/menu's

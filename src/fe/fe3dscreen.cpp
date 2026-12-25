@@ -520,7 +520,7 @@ void cFE3DScreen::draw(cFont* font)
         }
         D_00295E90.SetDrawLayer(0x10);
         D_00295E90.SetBlendMode(3);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.Colour.A = 0.3f;
         gShapeRenderer.Colour.R = 0.0f;
         gShapeRenderer.Colour.G = 0.0f;

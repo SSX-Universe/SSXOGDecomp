@@ -1098,7 +1098,7 @@ INCLUDE_ASM("render/ps2graphicsman", ShadowClearLockTexture__15cPS2GraphicsManiR
 void cPS2GraphicsMan::ShadowClearLockTexture(int textureId, const tARGB& colour)
 {
     unsigned long* start = VifPtr;
-    D_00295E90.func_0011ECD8(textureId, 1);
+    D_00295E90.BoarderRenderSetTexture(textureId, 1);
     mTexMan->AddClearPacket(textureId, colour, VifPtr);
     unsigned long* end = VifPtr;
     VifPtr = end + 2;
@@ -1805,7 +1805,7 @@ void cPS2GraphicsMan::func_001C6BF8(int count, const tBxVertex* vertices)
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
     D_002913B0.SetVu1Program(5, 0);
     if (!TextureSet) {
-        D_00295E90.func_0011ECD8(
+        D_00295E90.BoarderRenderSetTexture(
             D_002852F8.getGame()->EffectsLoader->Textures[29], 1);
     }
     int continued = 0;

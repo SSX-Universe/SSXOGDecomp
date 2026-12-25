@@ -902,9 +902,9 @@ public:
     virtual int onInput(int arg);
     virtual ~cFE3DCharFlipbookScreen();
     virtual void addScreenEntries();
-    void func_0017EF40();
-    void func_0017F0F0();
-    void func_0017EFC8();
+    void loadPageTextures();
+    void updateTrickMarks();
+    void greyUntriedTricks();
     void updatePageArrows();
     virtual int getHelpChoice();
     virtual int isChoiceLocked();

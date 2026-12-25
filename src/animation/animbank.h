@@ -184,26 +184,26 @@ public:
     bool hasHoldFrame();
     void func_00148DD8(int value);
     int func_00148DE0();
-    int func_00148DE8();
-    void func_00148DF0(int value);
+    int isFlipped();
+    void setFlipped(int value);
     void clearExpired();
     void setExpired();
     int getExpired();
-    void func_00148FF8(int value);
-    int func_00149000();
+    void setHasUpdateRule(int value);
+    int hasUpdateRule();
     void setWeight(int index, float value);
     float getWeight(int index);
     void setFrame(int index, float value);
     float getFrame(int index);
-    void func_00149068(int value);
-    int func_00149070();
+    void setCategory(int value);
+    int getCategory();
     void setId(int value);
     int getId();
     void setCount(int value);
     int getCount();
     void setAnim(int index, cUnknownClip* clip);
     cUnknownClip* getAnim(int index);
-    cUnknownClip* func_001490C0(int index);
+    cUnknownClip* getClip(int index);
     cUnknownRider* getRider();
     cBoarder* getBoarder() const { return reinterpret_cast<cBoarder*>(Rider); } // the rider in a race
     void setRider(cUnknownRider* rider);
@@ -295,8 +295,8 @@ public:
         Handle = -1;
     }
     ~tUnknownAnimEntry();
-    char* func_001466F8(int index);
-    void func_00146718(int index, cUnknownClip* state);
+    char* getClipData(int index);
+    void initClip(int index, cUnknownClip* state);
     void load(const char* name, int flags);
     void setFile(tUnknownAnimFile* file);
     void unload();
