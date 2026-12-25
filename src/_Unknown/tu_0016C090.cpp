@@ -2176,3 +2176,16 @@ extern "C" void func_00170B00(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+int D_00280EC8[11] = { 260, 429, 428, 427, 426, 425, 424, 423, 423, 423, 423 };
+
+int D_00280EF8[4] = { -8, 285, -999, -999 };
+
+int D_00280F08[4] = { -8, 286, -999, -999 };
+
+int D_00280F18[4] = { -8, 287, -999, -999 };
+
+float D_00280F28[4] = { 0 };
+#endif

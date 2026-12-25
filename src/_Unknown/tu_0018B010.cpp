@@ -654,4 +654,6 @@ char D_00286B80[16384] = { 0 };
 
 // The directory being listed.
 char D_0028AB80[64] = { 0 };
+
+tDisc D_00285B00 = { 0 };
 #endif

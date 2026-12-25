@@ -3842,4 +3842,6 @@ tUnknown2913B0Mode D_002962A8[6] = {
 };
 
 tDrawMatrix* D_00296264[3] = { 0 };
+
+cPS2IntC D_00296620 = { 0 };
 #endif

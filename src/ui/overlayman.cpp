@@ -5244,4 +5244,8 @@ const tPopLine D_002B6358[3] = { { 5, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f
 const tPopLine D_002B6388[3] = { { 6, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
 
 const tPopLine* D_0028AD98[6] = { D_002B6298, D_002B62C8, D_002B62F8, D_002B6328, D_002B6358, D_002B6388 };
+
+const unsigned short* D_002C5208[2] = { 0 };
+
+const unsigned short* gHiScoreTitles[1] = { 0 };
 #endif

@@ -2841,3 +2841,12 @@ void func_00204590(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+float D_002C552C = 1.0f;
+
+int D_002C5530 = 0;
+
+cBXAudio* D_002C56E8 = 0;
+#endif

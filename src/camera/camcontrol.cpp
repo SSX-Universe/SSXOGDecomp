@@ -442,4 +442,18 @@ cBxCamera gReplayCamera; // the replay camera
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 cBxCamera* gPlayerCameras[4] = { 0 };
+
+void* D_002C4728 = 0;
+
+void* D_002C4730 = 0;
+
+int D_002C4734 = 7;
+
+int D_002C4738 = 0;
+
+int D_002C473C = 0;
+
+int D_002C4740 = 0;
+
+int D_002C4744 = 0;
 #endif

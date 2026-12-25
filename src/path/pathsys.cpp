@@ -234,3 +234,8 @@ void func_0019CA28(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+cPathSys gPaths = { 0 };
+#endif
