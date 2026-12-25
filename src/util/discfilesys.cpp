@@ -121,7 +121,7 @@ int CreateSema(tSemaParam* param);
 int CreateThread(tThreadParam* param);
 void StartThread(int thread, void* arg);
 void FlushCache(int operation);
-void func_0025A55C(void* dest, const void* src);
+void func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
 void* func_002599D8(const void* key, const void* base, int count, int size, tDiscCompare compare); // bsearch
 void func_0025A770(void* base, int count, int size, tDiscCompare compare);                         // qsort
 char* func_0025C0C8(char* dest, const char* src, int count);                                       // strncpy
@@ -210,7 +210,7 @@ void addDiscDirectory(int sector, int sectors, int maxFiles)
         if (record[0x19] & 2) {
             char name[0x10];
             char path[0x40];
-            func_0025A55C(name, record + 0x21);
+            func_0025A55C(name, record + 0x21, static_cast<signed char>(record[0x20]));
             name[static_cast<signed char>(record[0x20])] = '/';
             name[static_cast<signed char>(record[0x20]) + 1] = 0;
             libc__strcpy_newlib_(path, gDiscDirectory);
