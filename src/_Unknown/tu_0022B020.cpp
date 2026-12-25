@@ -328,24 +328,22 @@ extern "C" int SNDPLATFORM_init(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", iSNDserve);
 #ifdef SKIP_ASM
-// 79.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 97.2%: one operand order and the place of ch = 0 differ
 // Sends the hardware voices' state to the IOP, and frees voices the IOP has not reported as playing.
 extern "C" void iSNDserve(void)
 {
-    SNDPLATSETTINGS* s = platsettings();
     int i;
     int ch;
 
     if (snddrvcmdbuffer[200] != 0) {
         reinterpret_cast<unsigned char*>(gSndServeCmd)[0] = 0x14;
-        gSndServeCmd[3] = snddrvcmdbuffer[201];
-        snddrvcmdbuffer[201]++;
+        gSndServeCmd[3] = snddrvcmdbuffer[201]++;
         gSndServeCmd[4] = 1;
         SNDI_memcpy(reinterpret_cast<void*>(reinterpret_cast<unsigned int>(snddrvcmdbuffer) | 0x20000000),
                       &SndDrvPs2, 0x190);
         func_00266830(0, gSndServeCmd, 0x14, snddrvcmdbuffer, reinterpret_cast<void*>(snddrvcmdbuffer[200]), 0x190);
     }
-    for (i = 0; i < s->hwvoices; i++) {
+    for (i = 0; i < platsettings()->hwvoices; i++) {
         if (SndDrvPs2.hw[i].active != 0) {
             CHANPUB* chan = &sndgs.chan[i];
 
