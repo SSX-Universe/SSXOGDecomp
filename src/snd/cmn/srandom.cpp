@@ -31,38 +31,40 @@ static inline int setbend(int handle, int bend)
 
 INCLUDE_ASM("snd/cmn/srandom", iSNDrandom);
 #ifdef SKIP_ASM
-// 84.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Adds the words of the state into each other with carry, then counts the state up.
-extern "C" unsigned int iSNDrandom(void)
+extern "C" unsigned int iSNDrandom()
 {
-    unsigned int a = SNDIrandseed[5] + SNDIrandseed[4];
-    unsigned int carry = a < SNDIrandseed[5] || a < SNDIrandseed[4];
+    unsigned int result;
+    unsigned int carry = 0;
 
-    SNDIrandseed[4] = a;
-    a += SNDIrandseed[3] + carry;
-    carry = a < SNDIrandseed[3];
-    SNDIrandseed[3] = a;
-    a += SNDIrandseed[2] + carry;
-    carry = a < SNDIrandseed[2];
-    SNDIrandseed[2] = a;
-    SNDIrandseed[5]++;
-    a += SNDIrandseed[1] + carry;
-    carry = a < SNDIrandseed[1];
-    SNDIrandseed[1] = a;
-    a += SNDIrandseed[0] + carry;
-    SNDIrandseed[0] = a;
-    if (SNDIrandseed[5] == 0) {
+    result = SNDIrandseed[5] + SNDIrandseed[4];
+    if (result < SNDIrandseed[5] || result < SNDIrandseed[4]) {
+        carry = 1;
+    }
+    SNDIrandseed[4] = result;
+    result = result + SNDIrandseed[3] + carry;
+    carry = result < SNDIrandseed[3];
+    SNDIrandseed[3] = result;
+    result = result + SNDIrandseed[2] + carry;
+    carry = result < SNDIrandseed[2];
+    SNDIrandseed[2] = result;
+    result = result + SNDIrandseed[1] + carry;
+    carry = result < SNDIrandseed[1];
+    SNDIrandseed[1] = result;
+    result = result + SNDIrandseed[0] + carry;
+    SNDIrandseed[0] = result;
+    if (++SNDIrandseed[5] == 0) {
         if (++SNDIrandseed[4] == 0) {
             if (++SNDIrandseed[3] == 0) {
                 if (++SNDIrandseed[2] == 0) {
                     if (++SNDIrandseed[1] == 0) {
-                        a = SNDIrandseed[0] = a + 1;
+                        result = ++SNDIrandseed[0];
                     }
                 }
             }
         }
     }
-    return a;
+    return result;
 }
 #endif
 

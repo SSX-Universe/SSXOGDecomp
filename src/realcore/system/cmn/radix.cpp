@@ -16,40 +16,37 @@ extern "C" void MEM_bcopy(const void* src, void* dest, int size)
 
 INCLUDE_ASM("realcore/system/cmn/radix", SORT_radix);
 #ifdef SKIP_ASM
-// 91.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sorts words by their low 16 bits, highest first, with a radix sort that uses temp.
-extern "C" void SORT_radix(int count, unsigned int* data, unsigned int* temp)
+extern "C" void SORT_radix(int count, int* values, int* temp)
 {
-    int counts[2][256];
-    unsigned int* next[256];
+    int counts[512]; // of the low byte, then of the high byte
+    int* next[256];
+    int* p;
     int i;
-
+    int value;
     MEM_fill(counts, 0, sizeof(counts));
     for (i = count - 1; i >= 0; i--) {
-        unsigned int value = data[i];
-
-        counts[0][value & 0xFF]++;
-        counts[1][(value >> 8) & 0xFF]++;
+        value = values[i];
+        counts[value & 0xFF]++;
+        counts[256 + (static_cast<unsigned int>(value) << 16 >> 24)]++;
     }
-
-    unsigned int* out = temp;
+    p = temp;
     for (i = 255; i >= 0; i--) {
-        next[i] = out;
-        out += counts[0][i];
+        next[i] = p;
+        p += counts[i];
     }
     for (i = 0; i < count; i++) {
-        unsigned int value = data[i];
-
+        value = values[i];
         *next[value & 0xFF]++ = value;
     }
-
-    out = data;
+    p = values;
     for (i = 255; i >= 0; i--) {
-        next[i] = out;
-        out += counts[1][i];
+        next[i] = p;
+        p += counts[256 + i];
     }
     for (i = 0; i < count; i++) {
-        *next[(temp[i] >> 8) & 0xFF]++ = temp[i];
+        value = temp[i];
+        *next[static_cast<unsigned int>(value) << 16 >> 24]++ = value;
     }
 }
 #endif

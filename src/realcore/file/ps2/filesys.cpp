@@ -794,10 +794,25 @@ int FILESYS_close(int handle, int priority, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_read);
 #ifdef SKIP_ASM
-// 88.8%: checked against the assembly; the same logic. Registers and instruction order differ
 extern "C" int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata)
 {
-    return readfile(handle, offset, data, size, priority, userdata);
+    FILEOPERATION_def* fop = reserveop();
+    fop->op.sep.type = FOPTYPE_read;
+    fop->userdata = userdata;
+    fop->priority = priority;
+    if (handle == 0) {
+        fop->error = 6;
+        iFILE_perror(fop);
+    }
+    fop->handle = (HANDLE_def*)handle;
+    if (fop->handle->length < offset + size) {
+        size = fop->handle->length - offset;
+    }
+    fop->amount = size;
+    fop->data = data;
+    fop->value = offset;
+    iFILESYS_ExecCommand(fop);
+    return fop->op.id;
 }
 #endif
 

@@ -53,19 +53,18 @@ extern "C" void SFILTER_add(SFILTERNODE** head, SFILTERNODE* node)
 
 INCLUDE_ASM("snd/mix/sfilter", SFILTER_remove);
 #ifdef SKIP_ASM
-// 54.0%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void SFILTER_remove(SFILTERNODE** head, SFILTERNODE* node)
 {
     SFILTERNODE* previous = *head;
 
-    if (previous == node) {
+    if (node == previous) {
         *head = previous->pfnnext;
         return;
     }
-    while (previous->pfnnext != 0 && previous->pfnnext != node) {
+    while (previous->pfnnext && previous->pfnnext != node) {
         previous = previous->pfnnext;
     }
-    if (previous->pfnnext == node) {
+    if (previous->pfnnext && previous->pfnnext == node) {
         previous->pfnnext = node->pfnnext;
     }
 }

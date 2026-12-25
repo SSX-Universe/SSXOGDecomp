@@ -652,10 +652,15 @@ extern "C" int SNDDRV_wakethread(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_strcat);
 #ifdef SKIP_ASM
-// 65.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" void SNDDRV_strcat(char* dest, const char* src)
+extern "C" void SNDDRV_strcat(unsigned char* dest, const unsigned char* src)
 {
-    append(dest, src);
+    while (*dest) {
+        dest++;
+    }
+    while (*src) {
+        *dest++ = *src++;
+    }
+    *dest = 0;
 }
 #endif
 

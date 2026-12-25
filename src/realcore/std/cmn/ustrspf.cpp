@@ -16,26 +16,26 @@ extern "C" void USTR_format1(unsigned short* output, const unsigned short* forma
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_format2);
 #ifdef SKIP_ASM
-// 91.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Copies the format, putting the first string where it says %1 and the second where it says %2.
 extern "C" void USTR_format2(unsigned short* output, const unsigned short* format, const unsigned short* first,
-                             const unsigned short* second)
+                   const unsigned short* second)
 {
-    unsigned short ch;
-
-    while ((ch = *format) != 0) {
-        if (ch == '%' && format[1] == '1') {
-            USTR_copy(output, first);
-            format += 2;
-            output += USTR_length(first);
-        } else if (ch == '%' && format[1] == '2') {
-            USTR_copy(output, second);
-            format += 2;
-            output += USTR_length(second);
-        } else {
-            *output++ = ch;
-            format++;
+    while (*format) {
+        if (*format == '%') {
+            if (format[1] == '1') {
+                USTR_copy(output, first);
+                format += 2;
+                output += USTR_length(first);
+                continue;
+            }
+            if (format[1] == '2') {
+                USTR_copy(output, second);
+                format += 2;
+                output += USTR_length(second);
+                continue;
+            }
         }
+        *output++ = *format++;
     }
     *output = 0;
 }
