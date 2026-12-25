@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 // The synchronous file calls of EA's library.
 extern const char D_002C59A8[];  // "host0:"
-extern const char D_002C59B0[];  // ".viv"
+extern const char D_002C59B0[5];  // ".viv"; the size makes it gp-relative
 extern const char* kCdPrefix;   // "cd:"
 extern const char* kHostPrefix;   // "host0:"
 extern const char currentdirectory[];  // the separator put before a relative path
@@ -24,7 +24,6 @@ char* libc__strcpy_newlib_(char* dest, const char* src);
 int func_00267A70(const char* name, int flags);              // sceOpen
 int func_00267F20(int fd, const void* data, int size);       // sceWrite
 int func_00267BC8(int fd);                                   // sceClose
-void FlushCache(int mode);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
 void MEM_copy(void* dest, const void* src, int size);
@@ -159,9 +158,32 @@ extern "C" int scatterloadatom(int priority, int* request)
 }
 #endif
 
+#ifdef SKIP_ASM
+// Writes back and invalidates the whole data cache: 64 sets of two 64-byte lines (cache operation 0x14).
+// Hand-written in retail (the same loop as SSX Tricky's); no C produces these instructions.
+static inline void flushDataCache()
+{
+    asm volatile(".set noreorder\n\t"
+                 "addiu $8, $0, 0\n"
+                 "1:\n\t"
+                 "sync\n\t"
+                 "cache 0x14, 0($8)\n\t"
+                 "sync\n\t"
+                 "cache 0x14, 1($8)\n\t"
+                 "sync\n\t"
+                 "addiu $8, $8, 0x40\n\t"
+                 "slti $9, $8, 0x1000\n\t"
+                 "bnez $9, 1b\n\t"
+                 "nop\n\t"
+                 "nop\n\t"
+                 ".set reorder"
+                 : : : "$8", "$9");
+}
+
+#endif
+
 INCLUDE_ASM("realcore/file/cmn/nsync", FILE_loadpackz);
 #ifdef SKIP_ASM
-// 85.3%: checked against the assembly; the same logic. Retail writes the data cache back with cache instructions inline; this calls FlushCache
 // Loads a file into a new block, unpacking it when it is packed.
 extern "C" void* FILE_loadpackz(const char* name, int flags)
 {
@@ -186,7 +208,7 @@ extern "C" void* FILE_loadpackz(const char* name, int flags)
             block = 0;
         }
         REAL__MEM_free(copy);
-        FlushCache(0); // the original has the cache instructions inline
+        flushDataCache();
     }
     return block;
 }
@@ -227,7 +249,6 @@ extern "C" void* FILE_loadpack(const char* name, int flags)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILE_loadinto);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the same logic. Retail writes the data cache back with cache instructions inline; this calls FlushCache
 // Loads a file into the caller's buffer, unpacking it when it is packed; returns the bytes copied.
 extern "C" int FILE_loadinto(const char* name, void* dest, int maxsize)
 {
@@ -245,10 +266,10 @@ extern "C" int FILE_loadinto(const char* name, void* dest, int maxsize)
             out = 0;
         }
         REAL__MEM_free(block);
-        block = out;
         if (out == 0) {
             return 0;
         }
+        block = out;
         size = unpacked;
     }
     if (maxsize > 0 && maxsize < size) {
@@ -256,14 +277,13 @@ extern "C" int FILE_loadinto(const char* name, void* dest, int maxsize)
     }
     MEM_copy(dest, block, size);
     REAL__MEM_free(block);
-    FlushCache(0); // the original has the cache instructions inline
+    flushDataCache();
     return size;
 }
 #endif
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237278);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the same logic. Retail writes the data cache back with cache instructions inline; this calls FlushCache
 // The same as FILE_loadinto.
 extern "C" int func_00237278(const char* name, void* dest, int maxsize)
 {
@@ -292,7 +312,7 @@ extern "C" int func_00237278(const char* name, void* dest, int maxsize)
     }
     MEM_copy(dest, block, size);
     REAL__MEM_free(block);
-    FlushCache(0);
+    flushDataCache();
     return size;
 }
 #endif
@@ -393,7 +413,6 @@ extern "C" int FILESYNC_savez(const char* path, const void* data, int size)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_setaddbig);
 #ifdef SKIP_ASM
-// 90.8%: checked against the assembly; the same logic. Registers or instruction order differ
 // Swaps the added big file for the named one (".viv" when it has no extension); returns its name, or 0.
 extern "C" char* FILESYNC_setaddbig(const char* name)
 {

@@ -213,6 +213,7 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
     ninja.rule("cpp", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -S -o $out.s && {gas} $out.s -o $out && {strip}")
     ninja.rule("cpp_ee_as", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -S -o $out.s && {EE_AS} -o $out $out.s && {strip}")
     ninja.rule("cpp_sound", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -S -o $out.s && {SOUND_AS} -o $out $out.s && {strip}")
+    ninja.rule("cc_sound", description="cc $in", command=f"{COMPILE_C_RULE} $cflags -S -o $out.s && {SOUND_AS} -o $out $out.s && {strip}")
     ninja.rule("cpp_speech", description="cpp $in", command=f"{SPEECH_RULE} $cflags -S -o $out.s && {SPEECH_AS} -o $out $out.s && {strip}")
     ninja.rule("ld", description="link $out", command=f"{cross}ld {ld_args}")
     ninja.rule("copy", description="copy $out", command="cp $in $out")
@@ -273,7 +274,7 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
                 elif LIBRARY_RANGE[0] <= (seg.rom_start or 0) < LIBRARY_RANGE[1]:
                     cflags += " " + LIBRARY_CFLAGS
                     if seg.rom_start < SOUND_RANGE[1]:
-                        current_rule = "cpp_sound"
+                        current_rule = "cc_sound" if current_rule == "cc_ee_as" else "cpp_sound"
                 build(entry.object_path, entry.src_paths, current_rule, out_dir=f"{BUILD_DIR}obj/current",
                       cflags=cflags)
             if link_too:

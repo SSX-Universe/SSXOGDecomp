@@ -138,7 +138,7 @@ def adjustment(word):
 def copies(addresses):
     """{retail address: {symbols compiled there}}, from the sources' `// compiled as:` lines."""
     out = defaultdict(set)
-    for path in glob.glob(os.path.join(ROOT, "src", "**", "*.cpp"), recursive=True):
+    for path in glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True):
         stub = None
         for line in open(path, encoding="utf-8", errors="replace"):
             m = re.match(r'INCLUDE_ASM\("[^"]*", ([^)\s]+)\);', line)

@@ -270,7 +270,6 @@ extern "C" int SNDPKTPLAY_overhead(int packets)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_create);
 #ifdef SKIP_ASM
-// 64.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets a packet player up in the caller's memory: the platform's part, then this one and its queue.
 extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pframesfunc)(int chan, int frames),
                                  void* mem, int memsize)
@@ -285,6 +284,11 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
             if (func_00233F80(handle, mem) < 0) {
                 return -6;
             }
+            goto found;
+        }
+    }
+    return -9;
+found:
             void* platformmem = mem;
             mem = static_cast<char*>(mem) + func_00233F78();
             memsize -= func_00233F78();
@@ -296,9 +300,6 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
             pc->pframesfunc = pframesfunc;
             sndpps[handle] = pc;
             return handle;
-        }
-    }
-    return -9;
 }
 #endif
 

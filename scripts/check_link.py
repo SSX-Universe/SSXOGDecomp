@@ -52,6 +52,8 @@ def copied_names(unit):
     retail's linker had both."""
     path = os.path.join(ROOT, "src", unit + ".cpp")
     if not os.path.exists(path):
+        path = path[:-4] + ".c"
+    if not os.path.exists(path):
         return set()
     with open(path, errors="replace") as f:
         return set(re.findall(r"^\s*// compiled as: (\S+)", f.read(), re.M))

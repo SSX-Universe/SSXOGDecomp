@@ -155,6 +155,8 @@ ANNOTATION = re.compile("^" + STUB_LINE + r"// compiled as: (\S+)[ \t]*$", re.M)
 def annotations(unit):
     """({retail name: compiled symbol}, [errors]) from the unit's `// compiled as:` lines."""
     path = unit.get("metadata", {}).get("source_path") or f"src/{unit['name']}.cpp"
+    if not os.path.exists(os.path.join(ROOT, path)):
+        path = path[:-4] + ".c"
     path = os.path.join(ROOT, path)
     if not unit.get("base_path") or not os.path.exists(path):
         return {}, []

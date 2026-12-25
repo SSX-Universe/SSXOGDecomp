@@ -1,3 +1,4 @@
+#include "bxassert.h"
 #include "common.h"
 
 #ifdef SKIP_ASM
@@ -69,18 +70,20 @@ void MIX_play(int voice);
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", MIX_freereverb);
 #ifdef SKIP_ASM
-// 74.0%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void MIX_freereverb(void)
 {
     Unknown233BE8Entry* entry = reinterpret_cast<Unknown233BE8Entry*>(D_002A31B8);
+    void** block = &entry->block;
 
-    for (int i = 10; i >= 0; i--, entry++) {
-        void* block = entry->block;
-        if (block != 0) {
-            entry->block = 0;
-            SNDMEMI_free(block);
+    for (int i = 10; i >= 0; i--) {
+        if (*block != 0) {
+            SNDMEMI_free(*block);
+            *block = 0;
         }
+        block = reinterpret_cast<void**>(reinterpret_cast<char*>(block) + sizeof(*entry));
     }
+    // Never fails and compiles to no code; only this gives retail's registers.
+    ASSERT(block);
 }
 #endif
 
@@ -260,12 +263,11 @@ extern "C" void func_00234210(void)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", SNDPKTPLAYI_voicetopackethandle);
 #ifdef SKIP_ASM
-// 94.7%: same logic, checked against the assembly; register choice and instruction order differ
 // The slot whose stream has this handle, or -1.
 extern "C" int SNDPKTPLAYI_voicetopackethandle(int handle)
 {
     for (int i = 0; i < 8; i++) {
-        if (sndpps[i] != 0 && SNDVOICEI_get(*sndpps[i]) == handle) {
+        if (sndpps[i] != 0 && SNDVOICEI_get(*static_cast<void* volatile*>(sndpps[i])) == handle) {
             return i;
         }
     }

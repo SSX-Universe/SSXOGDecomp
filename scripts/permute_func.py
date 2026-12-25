@@ -651,8 +651,8 @@ class Tester:
         source = self.text[:self.a] + block + "\n" + self.text[self.b:]
         if "ASSERT(" in block and '"bxassert.h"' not in source:
             source = '#include "bxassert.h"\n' + source
-        open(stem + ".cpp", "w").write(source)
-        comp = [c.replace("IN", stem + ".cpp") if c == "IN" else c.replace("OUT.s", stem + ".s") for c in self.comp]
+        open(stem + os.path.splitext(self.src)[1], "w").write(source)
+        comp = [c.replace("IN", stem + os.path.splitext(self.src)[1]) if c == "IN" else c.replace("OUT.s", stem + ".s") for c in self.comp]
         comp.insert(1, "-I" + os.path.dirname(os.path.join(ROOT, self.src)))
         asm = [c.replace("OUT.s", stem + ".s").replace("OUT.o", stem + ".o") for c in self.asm]
         try:
@@ -678,7 +678,7 @@ class Tester:
             # the percentage first; fewer differing rows breaks ties
             return False, pct - differing * 1e-4
         finally:
-            for ext in (".cpp", ".s", ".o"):
+            for ext in (os.path.splitext(self.src)[1], ".s", ".o"):
                 if os.path.exists(stem + ext):
                     os.unlink(stem + ext)
 

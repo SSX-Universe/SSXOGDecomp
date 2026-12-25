@@ -216,21 +216,20 @@ extern "C" int SFILTER_unpackxalf(SFILTERNODE* node, int frames, short* temp, sh
 
 INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxalfinit);
 #ifdef SKIP_ASM
-// 94.4%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void SFILTER_unpackxalfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
 
-    state->decode = SNDI_decodexa;
+    state->sfn.filterfn = SFILTER_unpackxalf;
+    state->psample = static_cast<const unsigned char*>(params->psample);
     state->totalframes = params->totalframes;
     state->curframe = 0;
     state->loopstart = params->sustainstart;
-    state->psample = static_cast<const unsigned char*>(params->psample);
     state->loopend = params->sustainend;
+    state->buffered = 0;
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
-    state->sfn.filterfn = SFILTER_unpackxalf;
-    state->buffered = 0;
+    state->decode = SNDI_decodexa;
 }
 #endif
 
@@ -332,22 +331,26 @@ extern "C" void SFILTER_unpackxapfinit(SFILTERNODE* node, UNPACKINITPARAMS* para
 
 INCLUDE_ASM("snd/mix/supxaf", SFILTER_takeframes);
 #ifdef SKIP_ASM
-// 92.7%: same logic, checked against the assembly; register choice and instruction order differ
 // Copies up to max of the buffered samples out and moves the rest to the front; returns how many.
-extern "C" int SFILTER_takeframes(int count, short* buffer, int max, short** dest)
+extern "C" int SFILTER_takeframes(int have, short* pbuf, int want, short** ppdst)
 {
-    int n = count < max ? count : max;
-    short* out = *dest;
+    short* pdst = *ppdst;
     int i;
+    int frames;
+    int kept;
 
-    for (i = 0; i < n; i++) {
-        *out++ = buffer[i];
+    frames = want;
+    if (have < frames) {
+        frames = have;
     }
-    for (int j = 0; i < count; i++, j++) {
-        buffer[j] = buffer[i];
+    for (i = 0; i < frames; i++) {
+        *pdst++ = pbuf[i];
     }
-    *dest = out;
-    return n;
+    for (kept = 0; i < have; kept++, i++) {
+        pbuf[kept] = pbuf[i];
+    }
+    *ppdst = pdst;
+    return frames;
 }
 #endif
 

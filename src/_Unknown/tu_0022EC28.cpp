@@ -22,32 +22,34 @@ extern "C" int randrange(int range)
 
 INCLUDE_ASM("_Unknown/tu_0022EC28", SNDI_gettag);
 #ifdef SKIP_ASM
-// 83.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Reads the next tag of a patch: 0 at the end, else 1, with its value or data.
-extern "C" int SNDI_gettag(SNDTAGINFO* info)
+extern "C" int SNDI_gettag(SNDTAGINFO* psti)
 {
-    while (*info->ptag == 0xFC) {
-        info->ptag++;
+    while (*psti->ptag == 0xFC) {
+        psti->ptag++;
     }
-    info->tagtype = *info->ptag;
-    if (info->tagtype == 0xFF) {
+    psti->tagtype = *psti->ptag;
+    if (psti->tagtype == 0xFF) {
         return 0;
     }
-    unsigned char* tag = info->ptag++;
-
-    if (info->tagtype == 0xFD || info->tagtype == 0xFE) {
+    psti->ptag++;
+    if (psti->tagtype == 0xFD) {
         return 1;
     }
-    info->tagsize = tag[1];
-    if (info->tagsize == 0xFF) {
-        info->tagsize = SNDI_getb(tag + 2, 4);
-        info->ptag += 4;
+    if (psti->tagtype == 0xFE) {
+        return 1;
     }
-    info->tagptr = ++info->ptag;
-    if (static_cast<unsigned int>(info->tagsize) <= 4) {
-        info->tagval = SNDI_getb(info->tagptr, info->tagsize);
+    psti->tagsize = *psti->ptag;
+    if (psti->tagsize == 0xFF) {
+        psti->tagsize = SNDI_getb(psti->ptag + 1, 4);
+        psti->ptag += 4;
     }
-    info->ptag += info->tagsize;
+    psti->ptag++;
+    psti->tagptr = psti->ptag;
+    if (static_cast<unsigned int>(psti->tagsize) <= 4) {
+        psti->tagval = SNDI_getb(psti->ptag, psti->tagsize);
+    }
+    psti->ptag += psti->tagsize;
     return 1;
 }
 #endif

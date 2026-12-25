@@ -93,7 +93,7 @@ static inline int detunetolinear(int detune)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_alloc);
 #ifdef SKIP_ASM
-// 92.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Takes numchan voices out of [first, end): free ones first, longest free first, then the lowest priority ones.
 // Returns the first voice and its new handle, or -9.
 extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end)
@@ -186,8 +186,8 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
             chan->timestamp = sndgs.audiotick;
             chan->priority = priority;
         }
-        sndgs.chan[sndvoicereserved[0]].voices[0] = sndvoicereserved[0];
         sndgs.chan[sndvoicereserved[0]].handle = *handle;
+        sndgs.chan[sndvoicereserved[0]].voices[0] = sndvoicereserved[0];
         sndgs.chan[sndvoicereserved[0]].masterchan = -1;
         for (i = 1; i < found; i++) {
             sndgs.chan[sndvoicereserved[0]].voices[i] = sndvoicereserved[i];
@@ -208,7 +208,6 @@ static inline void freevoice(CHANPUB* chan)
     chan->timestamp = sndgs.audiotick;
 }
 
-// 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Frees a voice. The voices of a multi-key patch share a patch key: the master one is kept (status 2) until the
 // others have gone.
 extern "C" void SNDVOICEI_free(int voice)
@@ -234,7 +233,9 @@ extern "C" void SNDVOICEI_free(int voice)
             freevoice(chan);
         } else if (sndgs.chan[master].status == 2 && voice != master && count == 2) {
             freevoice(chan);
-            freevoice(&sndgs.chan[master]);
+            sndgs.chan[master].status = 0;
+            sndgs.chan[master].patchkey = 0;
+            sndgs.chan[master].timestamp = sndgs.audiotick;
         } else if (sndgs.chan[master].status == 1 && voice == master) {
             sndgs.chan[master].status = 2;
         } else {
@@ -355,14 +356,14 @@ extern "C" int iSNDpatchkey(int voice, int* key)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_getb);
 #ifdef SKIP_ASM
-// 92.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads a signed number of up to 4 bytes, the high one first.
 extern "C" int SNDI_getb(const void* src, int size)
 {
     const unsigned char* p = static_cast<const unsigned char*>(src);
     int value = 0;
+    int count = size;
 
-    for (int n = size; n != 0; n--) {
+    while (count--) {
         value = (value << 8) + *p++;
     }
     if (size == 1 && value >= 0x80) {
@@ -378,7 +379,7 @@ extern "C" int SNDI_getb(const void* src, int size)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_parsetimbre);
 #ifdef SKIP_ASM
-// 96.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 98.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Unpacks the next timbre's tags into patch; returns whether another one follows.
 extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
 {

@@ -897,3 +897,9 @@ these first when a ported function is a near-match.
     it in a local pointer or reference. Dropping the local matched four functions at once and raises many others; statement order
     and a `short` return (`getSpeechLanguageId`) gave the rest of that round. No other compiler or assembler setting helps any
     group of files (all were tried on every unit).
+
+250. **What gave 46 matches in EA's libraries** (2026-12-26): an assignment to a dead local after the last call keeps GCC from making
+    it a tail call (retail's `jal`); locals left unset; one inline (`bigtype`) written `type = 0; if / else if`; a callback held in a
+    local; the loop shapes of SSX 3's and Tricky's versions. `snd/cmn/smath64` is a `.c` unit: the only one that C changes
+    (104 of the 119 library units were built as C; the rest gave the same code). The game's compiled-out assertions leave dead loads and
+    compares: `scripts/dead_compares.py` lists them.

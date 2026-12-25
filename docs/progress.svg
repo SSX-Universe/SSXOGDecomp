@@ -15,25 +15,25 @@
   </style>
   <rect width="640" height="484" rx="10" class="bg"/>
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
-  <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-25</text>
+  <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-26</text>
   <text x="24" y="76" class="label">Total matching</text>
-  <text x="616" y="76" class="pct" text-anchor="end">52.59%</text>
+  <text x="616" y="76" class="pct" text-anchor="end">53.24%</text>
   <rect x="24" y="86" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="86" width="311.3" height="18" rx="4" class="done"/>
-  <rect x="335.3" y="86" width="280.7" height="18" class="partial"/>
-  <text x="24" y="118" class="detail">696,936 of 1,325,264 bytes of code matched</text>
+  <rect x="24" y="86" width="315.2" height="18" rx="4" class="done"/>
+  <rect x="339.2" y="86" width="276.8" height="18" class="partial"/>
+  <text x="24" y="118" class="detail">705,592 of 1,325,264 bytes of code matched</text>
   <text x="24" y="136" class="label">Functions</text>
-  <text x="616" y="136" class="pct" text-anchor="end">85.06%</text>
+  <text x="616" y="136" class="pct" text-anchor="end">85.86%</text>
   <rect x="24" y="146" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="146" width="503.5" height="18" rx="4" class="done"/>
-  <rect x="527.5" y="146" width="88.5" height="18" class="partial"/>
-  <text x="24" y="178" class="detail">4,907 of 5,769 functions matched · 862 partial</text>
+  <rect x="24" y="146" width="508.3" height="18" rx="4" class="done"/>
+  <rect x="532.3" y="146" width="83.7" height="18" class="partial"/>
+  <text x="24" y="178" class="detail">4,953 of 5,769 functions matched · 816 partial</text>
   <text x="24" y="196" class="label">Data</text>
   <text x="616" y="196" class="pct" text-anchor="end">87.63%</text>
   <rect x="24" y="206" width="592" height="18" rx="4" class="track"/>
   <rect x="24" y="206" width="518.8" height="18" rx="4" class="done"/>
   <rect x="542.8" y="206" width="0.0" height="18" class="partial"/>
-  <text x="24" y="238" class="detail">184,485 of 187,828 bytes of variables defined · 70,328 of 102,964 bytes of literals with their code matched</text>
+  <text x="24" y="238" class="detail">184,485 of 187,828 bytes of variables defined · 70,344 of 102,964 bytes of literals with their code matched</text>
   <line x1="24" y1="254" x2="616" y2="254" class="rule"/>
   <text x="24" y="280" class="section">Accuracy</text>
   <text x="24" y="304" class="label">Function names</text>
@@ -49,9 +49,9 @@
   <rect x="198.6" y="374" width="323.8" height="18" class="created"/>
   <text x="24" y="406" class="detail">842 of 1,000 variables named · 295 original (green) · 547 created (blue)</text>
   <text x="24" y="424" class="label">Files</text>
-  <text x="616" y="424" class="pct" text-anchor="end">63.07%</text>
+  <text x="616" y="424" class="pct" text-anchor="end">62.94%</text>
   <rect x="24" y="434" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="434" width="373.4" height="18" rx="4" class="done"/>
-  <rect x="397.4" y="434" width="121.7" height="18" class="created"/>
-  <text x="24" y="466" class="detail">287 files used · 181 original (green) · 59 created (blue) · 47 not named yet</text>
+  <rect x="24" y="434" width="372.6" height="18" rx="4" class="done"/>
+  <rect x="396.6" y="434" width="122.1" height="18" class="created"/>
+  <text x="24" y="466" class="detail">286 files used · 180 original (green) · 59 created (blue) · 47 not named yet</text>
 </svg>

@@ -56,16 +56,13 @@ extern "C" int USTR_compare(const unsigned short* a, const unsigned short* b)
 
 INCLUDE_ASM("realcore/std/cmn/ustrcore", USTR_ncompare);
 #ifdef SKIP_ASM
-// 66.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int USTR_ncompare(const unsigned short* a, const unsigned short* b, int count)
 {
+    int i;
     int diff = 0;
-
-    for (int i = 0; i < count; i++) {
-        unsigned short ch = a[i];
-
-        diff = ch - b[i];
-        if (ch == 0 || diff != 0) {
+    for (i = 0; i < count && diff == 0; i++) {
+        diff = a[i] - b[i];
+        if (a[i] == 0) {
             break;
         }
     }

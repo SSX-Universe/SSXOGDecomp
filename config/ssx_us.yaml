@@ -278,7 +278,7 @@ segments:
       - [0x12e7d0, cpp, snd/ps2/smemcpy] # descriptive
       - [0x12e9a0, cpp, snd/cmn/ssysserv]
       - [0x12ea10, cpp, _Unknown/tu_0022DA10]
-      - [0x12ebc0, cpp, snd/cmn/smath64]
+      - [0x12ebc0, c, snd/cmn/smath64]
       - [0x12ed50, cpp, snd/cmn/sballoc]
       - [0x12ed90, cpp, snd/cmn/spktplay]
       - [0x12fa40, cpp, snd/cmn/sfxlevel]

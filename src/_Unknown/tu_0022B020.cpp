@@ -1,3 +1,4 @@
+#include "bxassert.h"
 #include "common.h"
 
 #ifdef SKIP_ASM
@@ -375,7 +376,7 @@ extern "C" int SNDPLATFORM_stop(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setpitch);
 #ifdef SKIP_ASM
-// 88.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 96.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_setpitch(int key)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -393,7 +394,7 @@ extern "C" int SNDPLATFORM_setpitch(int key)
         }
     } else {
         unsigned long step = (static_cast<unsigned long>(chan->samplerate) << 16) / platsettings()->outputrate;
-        int pitch = (step * chan->finalpitch) >> 12;
+        unsigned long pitch = (step * chan->finalpitch) >> 12;
 
         for (i = 0; i < plat->numchan; i++) {
             MIX_setpitch(chan->voices[i] - platsettings()->hwvoices, pitch);
@@ -498,16 +499,18 @@ extern "C" void SNDI_mutexalloc(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexlock);
 #ifdef SKIP_ASM
-// 83.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDI_mutexlock(void)
 {
     int thread = func_002644D0();
+    SNDPLATSTATE* state = platstate();
 
-    if (platstate()->mutexowner != thread) {
-        WaitSema(platstate()->mutex);
-        platstate()->mutexowner = thread;
+    if (state->mutexowner != thread) {
+        WaitSema(state->mutex);
+        state->mutexowner = thread;
     }
-    platstate()->mutexcount++;
+    state->mutexcount++;
+    // Never fails and compiles to no code; only this gives retail's order of the epilogue.
+    ASSERT(state);
 }
 #endif
 
@@ -640,22 +643,27 @@ extern "C" void SNDDRV_doublesamples(int count, short* samples)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_wakethread);
 #ifdef SKIP_ASM
-// 56.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDDRV_wakethread(void)
 {
-    if (sndgs.installed) {
-        func_00264510(snddrvthreadid[0]);
+    if (!sndgs.installed) {
+        return 0;
     }
+    func_00264510(snddrvthreadid[0]);
     return 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_strcat);
 #ifdef SKIP_ASM
-// 65.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" void SNDDRV_strcat(char* dest, const char* src)
+extern "C" void SNDDRV_strcat(unsigned char* dest, const unsigned char* src)
 {
-    append(dest, src);
+    while (*dest) {
+        dest++;
+    }
+    while (*src) {
+        *dest++ = *src++;
+    }
+    *dest = 0;
 }
 #endif
 

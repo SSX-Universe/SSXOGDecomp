@@ -31,38 +31,40 @@ static inline int setbend(int handle, int bend)
 
 INCLUDE_ASM("snd/cmn/srandom", iSNDrandom);
 #ifdef SKIP_ASM
-// 84.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Adds the words of the state into each other with carry, then counts the state up.
-extern "C" unsigned int iSNDrandom(void)
+extern "C" unsigned int iSNDrandom()
 {
-    unsigned int a = SNDIrandseed[5] + SNDIrandseed[4];
-    unsigned int carry = a < SNDIrandseed[5] || a < SNDIrandseed[4];
+    unsigned int result;
+    unsigned int carry = 0;
 
-    SNDIrandseed[4] = a;
-    a += SNDIrandseed[3] + carry;
-    carry = a < SNDIrandseed[3];
-    SNDIrandseed[3] = a;
-    a += SNDIrandseed[2] + carry;
-    carry = a < SNDIrandseed[2];
-    SNDIrandseed[2] = a;
-    SNDIrandseed[5]++;
-    a += SNDIrandseed[1] + carry;
-    carry = a < SNDIrandseed[1];
-    SNDIrandseed[1] = a;
-    a += SNDIrandseed[0] + carry;
-    SNDIrandseed[0] = a;
-    if (SNDIrandseed[5] == 0) {
+    result = SNDIrandseed[5] + SNDIrandseed[4];
+    if (result < SNDIrandseed[5] || result < SNDIrandseed[4]) {
+        carry = 1;
+    }
+    SNDIrandseed[4] = result;
+    result = result + SNDIrandseed[3] + carry;
+    carry = result < SNDIrandseed[3];
+    SNDIrandseed[3] = result;
+    result = result + SNDIrandseed[2] + carry;
+    carry = result < SNDIrandseed[2];
+    SNDIrandseed[2] = result;
+    result = result + SNDIrandseed[1] + carry;
+    carry = result < SNDIrandseed[1];
+    SNDIrandseed[1] = result;
+    result = result + SNDIrandseed[0] + carry;
+    SNDIrandseed[0] = result;
+    if (++SNDIrandseed[5] == 0) {
         if (++SNDIrandseed[4] == 0) {
             if (++SNDIrandseed[3] == 0) {
                 if (++SNDIrandseed[2] == 0) {
                     if (++SNDIrandseed[1] == 0) {
-                        a = SNDIrandseed[0] = a + 1;
+                        result = ++SNDIrandseed[0];
                     }
                 }
             }
         }
     }
-    return a;
+    return result;
 }
 #endif
 
@@ -103,7 +105,7 @@ extern "C" void SNDI_mixervoicedone(int voice)
 
 INCLUDE_ASM("snd/cmn/srandom", SNDPLATFORM_outputcaps);
 #ifdef SKIP_ASM
-// 85.1%: same logic, checked against the assembly; register choice and instruction order differ
+// 94.5%: same logic, checked against the assembly; register choice and instruction order differ
 // Fills in what the PS2 can do and the default settings.
 extern "C" int SNDPLATFORM_outputcaps(void)
 {
@@ -111,8 +113,8 @@ extern "C" int SNDPLATFORM_outputcaps(void)
     SNDPLATSETTINGS* s = platsettings();
 
     s->minrate = 24000;
-    s->maxrate = 48000;
     s->minchannels = 1;
+    s->maxrate = 48000;
     s->maxchannels = 2;
     s->maxswvoices = 32;
     s->maxhwvoices = 48;
@@ -127,12 +129,12 @@ extern "C" int SNDPLATFORM_outputcaps(void)
     s->swvoices = 8;
     s->hwvoices = 48;
     s->Unknown27 = 0;
-    s->modulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
     s->loadmodules = 1;
     s->Unknown2D = 0;
     s->numoutputs = 2;
     s->outputflags[0] = 40;
     s->outputflags[1] = 36;
+    s->modulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
     *reinterpret_cast<unsigned short*>(g + 0x38) = 0;
     *reinterpret_cast<unsigned short*>(g + 0x3C) = 0x4000;
     *reinterpret_cast<unsigned short*>(g + 0x3E) = 0xC000;
@@ -148,12 +150,12 @@ extern "C" int SNDPLATFORM_outputcaps(void)
 
 INCLUDE_ASM("snd/cmn/srandom", SNDPLATFORM_outputset);
 #ifdef SKIP_ASM
-// 75.4%: same logic, checked against the assembly; register choice and instruction order differ
 // Brings the settings within the capabilities, and sets every voice's volume again if the channel count changed.
 extern "C" int SNDPLATFORM_outputset(void)
 {
-    SNDPLATSETTINGS* s = platsettings();
     int i;
+// Retail works the settings' address out again at each use, not once into a register.
+#define s platsettings()
 
     if (s->maxhwvoices < s->hwvoices) {
         s->hwvoices = s->maxhwvoices;
@@ -168,17 +170,20 @@ extern "C" int SNDPLATFORM_outputset(void)
     if (s->maxchannels < s->outputchannels) {
         s->outputchannels = s->maxchannels;
     }
-    s->outputrate = s->outputrate <= 24000 ? 24000 : 48000;
+    if (s->outputrate <= 24000) {
+        s->outputrate = 24000;
+    } else {
+        s->outputrate = 48000;
+    }
     if (sndgs.installed && SndDrvPs2.outputchannels != s->outputchannels) {
         for (i = 0; i < sndgs.voicestotal; i++) {
-            CHANPUB* chan = &sndgs.chan[i];
-
-            if (chan->status == 1 && chan->masterchan >= 0) {
+            if (sndgs.chan[i].status == 1 && sndgs.chan[i].masterchan >= 0) {
                 SNDPLATFORM_setvol(i);
             }
         }
     }
     SndDrvPs2.outputchannels = s->outputchannels;
+#undef s
     return 0;
 }
 #endif

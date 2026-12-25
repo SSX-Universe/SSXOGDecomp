@@ -95,10 +95,7 @@ static inline SNDSTREAMCHANNEL* getstream(int handle)
     return sndss.stream[handle];
 }
 
-typedef struct tSndU64 {
-    /* 0x00 */ unsigned int lo;
-    /* 0x04 */ unsigned int hi;
-} tSndU64;
+#include "smath64.h"
 
 extern "C" {
 int STREAM_queuefile(int handle, const char* name, int offset, int id);
@@ -114,9 +111,6 @@ int STREAM_gettable(int handle);
 int STREAM_state(int handle);
 int STREAM_buffersize(int handle);
 int memcmp(const void* a, const void* b, int size);
-
-tSndU64 iSNDmulu64(unsigned int a, unsigned int b);
-unsigned int iSNDdivu64(tSndU64 x, unsigned int divisor);
 
 int SNDPKTPLAY_overhead(int packets);
 int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pframesfunc)(int chan, int frames), void* mem,

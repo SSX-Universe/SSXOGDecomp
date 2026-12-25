@@ -61,13 +61,13 @@ extern "C" int MEM_initadr(void* memory, int size)
 
 INCLUDE_ASM("mem/meminit", MEM_initsize);
 #ifdef SKIP_ASM
-// 84.2%: checked against the assembly; the same logic. Registers and instruction order differ; agrees with retail when run (100 trials, 98% covered)
+// 86.1%: checked against the assembly; the same logic. Registers and instruction order differ; agrees with retail when run (100 trials, 98% covered)
 // Sets up the main memory class in an allocation of the given size.
 extern "C" int MEM_initsize(int size)
 {
     REAL_addexit(MEM_shutdown);
     void* memory = func_00259AC0(size);
-    int free;
+    int free = 0;
 
     if (memory != 0) {
         gDefaultHeap = memory;
@@ -78,7 +78,6 @@ extern "C" int MEM_initsize(int size)
         }
     } else {
         gDefaultHeap = 0;
-        free = 0;
     }
     return free;
 }
