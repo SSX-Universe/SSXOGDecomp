@@ -10,14 +10,15 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Full link | byte-identical |
 | Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
-| Split into source files | 5769, in 287 units |
-| With C++ | 5769 |
+| Split into source files | 5752 compiled functions, in 287 units |
+| Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
+| With C++ | 5752 |
 | Matching | 4953 |
 | Code matching | 705,592 of 1,483,352 bytes of `.text` (47.57%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 254,829 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.63%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 1,000 (84.20%): 295 original names, 547 created (`scripts/name_progress.py`) |
-| Named files | 239 of 286 (83.57%): 180 original names, 59 created (`scripts/name_progress.py`) |
+| Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
 
 28 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
 
@@ -235,7 +236,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/cmn/srandom` | 6 | 6 | 5 |
 | `_Unknown/tu_0022B020` | 21 | 21 | 10 |
 | `snd/ps2/snddrv` | 19 | 19 | 10 |
-| `snd/ps2/smemcpy` | 2 | 2 | 0 |
+| `snd/ps2/smemcpy` | 0 | 0 | 0 |
 | `snd/cmn/ssysserv` | 1 | 1 | 1 |
 | `_Unknown/tu_0022DA10` | 3 | 3 | 2 |
 | `snd/cmn/smath64` | 2 | 2 | 2 |
@@ -257,15 +258,15 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/mix/supf` | 3 | 3 | 3 |
 | `snd/mix/suplf` | 2 | 2 | 2 |
 | `snd/mix/suppf` | 2 | 2 | 1 |
-| `snd/mix/supxaf` | 10 | 10 | 5 |
+| `snd/mix/supxaf` | 9 | 9 | 5 |
 | `_Unknown/tu_00231850` | 4 | 4 | 2 |
-| `snd/extern/coda/ps2/lpcsynthesis` | 1 | 1 | 0 |
+| `snd/extern/coda/ps2/lpcsynthesis` | 0 | 0 | 0 |
 | `_Unknown/tu_00232A10` | 2 | 2 | 2 |
-| `_Unknown/tu_00232A94` | 10 | 10 | 5 |
+| `_Unknown/tu_00232A94` | 8 | 8 | 5 |
 | `snd/mix/sfclip` | 3 | 3 | 1 |
-| `_Unknown/tu_00233300` | 4 | 4 | 2 |
+| `_Unknown/tu_00233300` | 3 | 3 | 2 |
 | `_Unknown/tu_00233918` | 1 | 1 | 0 |
-| `_Unknown/tu_00233BE8` | 12 | 12 | 7 |
+| `_Unknown/tu_00233BE8` | 11 | 11 | 7 |
 | `realcore/std/cmn/ustrcore` | 8 | 8 | 8 |
 | `realcore/std/cmn/ustrspf` | 7 | 7 | 5 |
 | `realcore/std/cmn/locale` | 5 | 5 | 5 |
@@ -284,16 +285,16 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `mem/memstd` | 6 | 6 | 6 |
 | `mem/memvalid` | 3 | 3 | 1 |
 | `realcore/system/cmn/blkfill` | 4 | 4 | 3 |
-| `realcore/system/cmn/crc` | 1 | 1 | 0 |
-| `realcore/system/cmn/getm` | 4 | 4 | 0 |
-| `realcore/system/cmn/memcopy` | 1 | 1 | 0 |
-| `realcore/system/cmn/memfill` | 1 | 1 | 0 |
+| `realcore/system/cmn/crc` | 0 | 0 | 0 |
+| `realcore/system/cmn/getm` | 0 | 0 | 0 |
+| `realcore/system/cmn/memcopy` | 0 | 0 | 0 |
+| `realcore/system/cmn/memfill` | 0 | 0 | 0 |
 | `realcore/system/cmn/memmove` | 1 | 1 | 1 |
 | `realcore/system/cmn/radix` | 2 | 2 | 2 |
 | `realcore/system/cmn/ssort` | 1 | 1 | 1 |
 | `realcore/system/cmn/validadr` | 1 | 1 | 1 |
 | `shape/cmn/locatshp` | 3 | 3 | 0 |
-| `shape/cmn/shpsubs` | 2 | 2 | 0 |
+| `shape/cmn/shpsubs` | 0 | 0 | 0 |
 | `realcore/file/cmn/stream` | 30 | 30 | 22 |
 | `realcore/std/cmn/vsprintf` | 2 | 2 | 0 |
 | `realcore/system/cmn/exit` | 3 | 3 | 3 |
@@ -1027,8 +1028,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/ps2/snddrv` | `SNDDRV_queuelongtransfer` | 79.7% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 9.5% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 80.0% |
-| `snd/ps2/smemcpy` | `SNDI_memcpy` | 5.4% |
-| `snd/ps2/smemcpy` | `SNDI_memclear` | 0.0% |
 | `_Unknown/tu_0022DA10` | `SNDI_validrendermode` | 39.9% |
 | `snd/cmn/spktplay` | `SNDPKTPLAY_start` | 94.0% |
 | `snd/mix/smixer` | `SNDMIXI_volramp` | 92.2% |
@@ -1044,23 +1043,17 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/mix/supxaf` | `SFILTER_unpackxalfloop` | 85.3% |
 | `snd/mix/supxaf` | `SFILTER_unpackxalf` | 83.3% |
 | `snd/mix/supxaf` | `SFILTER_unpackxapf` | 92.0% |
-| `snd/mix/supxaf` | `SNDI_decodexa` | 12.8% |
 | `_Unknown/tu_00231850` | `MUT_decodeexcitation` | 96.2% |
 | `_Unknown/tu_00231850` | `MUT_decodeframe` | 92.6% |
-| `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 8.8% |
-| `_Unknown/tu_00232A94` | `MIXI_convertfloatto16` | 0.0% |
-| `_Unknown/tu_00232A94` | `MIXI_convertmixto16` | 0.0% |
 | `_Unknown/tu_00232A94` | `SFILTER_highpass` | 79.1% |
 | `_Unknown/tu_00232A94` | `SFILTER_highpasscutoff` | 96.5% |
 | `_Unknown/tu_00232A94` | `SFILTER_biquad` | 52.2% |
 | `snd/mix/sfclip` | `SFILTER_clip` | 74.4% |
 | `snd/mix/sfclip` | `SFILTER_clipsetlevel` | 96.3% |
 | `_Unknown/tu_00233300` | `SFILTER_rsf` | 68.8% |
-| `_Unknown/tu_00233300` | `MIXI_mixscaled` | 0.9% |
 | `_Unknown/tu_00233918` | `MIX_initreverb` | 50.8% |
 | `_Unknown/tu_00233BE8` | `MIXI_nextprime` | 54.1% |
 | `_Unknown/tu_00233BE8` | `MIXI_combfilter` | 23.7% |
-| `_Unknown/tu_00233BE8` | `MIXI_addbuffer` | 0.0% |
 | `_Unknown/tu_00233BE8` | `SNDDRV_getmastervoice` | 96.2% |
 | `_Unknown/tu_00233BE8` | `SNDDRV_getsamplechan` | 96.3% |
 | `realcore/std/cmn/ustrspf` | `output_number` | 84.9% |
@@ -1095,18 +1088,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `mem/memvalid` | `MEM_checkblock` | 85.6% |
 | `mem/memvalid` | `MEM_validateclass` | 80.5% |
 | `realcore/system/cmn/blkfill` | `MEM_fillbyte` | 65.0% |
-| `realcore/system/cmn/crc` | `MEM_checksum` | 0.0% |
-| `realcore/system/cmn/getm` | `getm` | 30.7% |
-| `realcore/system/cmn/getm` | `geti` | 68.8% |
-| `realcore/system/cmn/getm` | `putm` | 57.5% |
-| `realcore/system/cmn/getm` | `puti` | 41.7% |
-| `realcore/system/cmn/memcopy` | `MEM_copy` | 0.0% |
-| `realcore/system/cmn/memfill` | `MEM_fill` | 0.0% |
 | `shape/cmn/locatshp` | `SHAPE_findentry` | 56.7% |
 | `shape/cmn/locatshp` | `SHAPE_findentryz` | 58.2% |
 | `shape/cmn/locatshp` | `SHAPE_count` | 46.7% |
-| `shape/cmn/shpsubs` | `SHAPE_pointer__FPvi` | 70.5% |
-| `shape/cmn/shpsubs` | `SHAPE_name` | 3.4% |
 | `realcore/file/cmn/stream` | `queuerequest__FP15STREAMHEADERtagP16REQUESTSTRUCTtag` | 89.1% |
 | `realcore/file/cmn/stream` | `startnextrequest__FP15STREAMHEADERtagi` | 98.7% |
 | `realcore/file/cmn/stream` | `restartstream__FP15STREAMHEADERtagi` | 69.5% |
@@ -1135,6 +1119,30 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `lib/spch/spchbank` | `iSPCHBank_GetSampleTimeInQueue` | 96.2% |
 | `lib/spch/spchbank` | `SPCH_AddBank` | 95.3% |
 | `lib/spch/spchrand` | `iSPCH_Rand` | 95.1% |
+
+## Hand-written assembly
+
+Written in assembly by EA, so C++ can't match them; the evidence is in `config/handwritten_asm.txt`.
+
+| Unit | Function | Size |
+|---|---|---|
+| `snd/ps2/smemcpy` | `SNDI_memcpy` | 248 |
+| `snd/ps2/smemcpy` | `SNDI_memclear` | 216 |
+| `snd/mix/supxaf` | `SNDI_decodexa` | 720 |
+| `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 944 |
+| `_Unknown/tu_00232A94` | `MIXI_convertfloatto16` | 208 |
+| `_Unknown/tu_00232A94` | `MIXI_convertmixto16` | 132 |
+| `_Unknown/tu_00233300` | `MIXI_mixscaled` | 248 |
+| `_Unknown/tu_00233BE8` | `MIXI_addbuffer` | 128 |
+| `realcore/system/cmn/crc` | `MEM_checksum` | 200 |
+| `realcore/system/cmn/getm` | `getm` | 104 |
+| `realcore/system/cmn/getm` | `geti` | 32 |
+| `realcore/system/cmn/getm` | `putm` | 40 |
+| `realcore/system/cmn/getm` | `puti` | 36 |
+| `realcore/system/cmn/memcopy` | `MEM_copy` | 272 |
+| `realcore/system/cmn/memfill` | `MEM_fill` | 256 |
+| `shape/cmn/shpsubs` | `SHAPE_pointer__FPvi` | 40 |
+| `shape/cmn/shpsubs` | `SHAPE_name` | 64 |
 
 ## Every function
 
@@ -6427,8 +6435,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 504 | 9.5% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 160 | 80.0% |
 | `snd/ps2/snddrv` | `SNDDRV_clipsegment` | 120 | MATCH |
-| `snd/ps2/smemcpy` | `SNDI_memcpy` | 248 | 5.4% |
-| `snd/ps2/smemcpy` | `SNDI_memclear` | 216 | 0.0% |
+| `snd/ps2/smemcpy` | `SNDI_memcpy` | 248 | assembly |
+| `snd/ps2/smemcpy` | `SNDI_memclear` | 216 | assembly |
 | `snd/cmn/ssysserv` | `SNDSYS_service` | 112 | MATCH |
 | `_Unknown/tu_0022DA10` | `iSNDserveraddclient` | 40 | MATCH |
 | `_Unknown/tu_0022DA10` | `iSNDserverremoveclient` | 160 | MATCH |
@@ -6508,16 +6516,16 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/mix/supxaf` | `SFILTER_unpackxapf` | 680 | 92.0% |
 | `snd/mix/supxaf` | `SFILTER_unpackxapfinit` | 136 | MATCH |
 | `snd/mix/supxaf` | `SFILTER_takeframes` | 128 | MATCH |
-| `snd/mix/supxaf` | `SNDI_decodexa` | 720 | 12.8% |
+| `snd/mix/supxaf` | `SNDI_decodexa` | 720 | assembly |
 | `_Unknown/tu_00231850` | `MUT_decodeexcitation` | 888 | 96.2% |
 | `_Unknown/tu_00231850` | `MUT_reftolpc` | 280 | MATCH |
 | `_Unknown/tu_00231850` | `MUT_initdecoder` | 536 | MATCH |
 | `_Unknown/tu_00231850` | `MUT_decodeframe` | 1896 | 92.6% |
-| `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 944 | 8.8% |
+| `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 944 | assembly |
 | `_Unknown/tu_00232A10` | `SFILTER_ft16init` | 16 | MATCH |
 | `_Unknown/tu_00232A10` | `SFILTER_ft16` | 116 | MATCH |
-| `_Unknown/tu_00232A94` | `MIXI_convertfloatto16` | 208 | 0.0% |
-| `_Unknown/tu_00232A94` | `MIXI_convertmixto16` | 132 | 0.0% |
+| `_Unknown/tu_00232A94` | `MIXI_convertfloatto16` | 208 | assembly |
+| `_Unknown/tu_00232A94` | `MIXI_convertmixto16` | 132 | assembly |
 | `_Unknown/tu_00232A94` | `SFILTER_createLPFRC` | 32 | MATCH |
 | `_Unknown/tu_00232A94` | `SFILTER_modifyLPFRC` | 48 | MATCH |
 | `_Unknown/tu_00232A94` | `SFILTER_lpfRC` | 144 | MATCH |
@@ -6532,12 +6540,12 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00233300` | `SFILTER_rsf` | 1168 | 68.8% |
 | `_Unknown/tu_00233300` | `SFILTER_rsfinit` | 112 | MATCH |
 | `_Unknown/tu_00233300` | `SFILTER_rsfsetpitch` | 32 | MATCH |
-| `_Unknown/tu_00233300` | `MIXI_mixscaled` | 248 | 0.9% |
+| `_Unknown/tu_00233300` | `MIXI_mixscaled` | 248 | assembly |
 | `_Unknown/tu_00233918` | `MIX_initreverb` | 720 | 50.8% |
 | `_Unknown/tu_00233BE8` | `MIX_freereverb` | 88 | MATCH |
 | `_Unknown/tu_00233BE8` | `MIXI_nextprime` | 136 | 54.1% |
 | `_Unknown/tu_00233BE8` | `MIXI_combfilter` | 560 | 23.7% |
-| `_Unknown/tu_00233BE8` | `MIXI_addbuffer` | 128 | 0.0% |
+| `_Unknown/tu_00233BE8` | `MIXI_addbuffer` | 128 | assembly |
 | `_Unknown/tu_00233BE8` | `func_00233F78` | 8 | MATCH |
 | `_Unknown/tu_00233BE8` | `func_00233F80` | 8 | MATCH |
 | `_Unknown/tu_00233BE8` | `SNDPLATFORM_startvoices` | 472 | MATCH |
@@ -6726,13 +6734,13 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/system/cmn/blkfill` | `MEM_fillshort` | 24 | MATCH |
 | `realcore/system/cmn/blkfill` | `MEM_filllong` | 16 | MATCH |
 | `realcore/system/cmn/blkfill` | `MEM_clear` | 12 | MATCH |
-| `realcore/system/cmn/crc` | `MEM_checksum` | 200 | 0.0% |
-| `realcore/system/cmn/getm` | `getm` | 104 | 30.7% |
-| `realcore/system/cmn/getm` | `geti` | 32 | 68.8% |
-| `realcore/system/cmn/getm` | `putm` | 40 | 57.5% |
-| `realcore/system/cmn/getm` | `puti` | 36 | 41.7% |
-| `realcore/system/cmn/memcopy` | `MEM_copy` | 272 | 0.0% |
-| `realcore/system/cmn/memfill` | `MEM_fill` | 256 | 0.0% |
+| `realcore/system/cmn/crc` | `MEM_checksum` | 200 | assembly |
+| `realcore/system/cmn/getm` | `getm` | 104 | assembly |
+| `realcore/system/cmn/getm` | `geti` | 32 | assembly |
+| `realcore/system/cmn/getm` | `putm` | 40 | assembly |
+| `realcore/system/cmn/getm` | `puti` | 36 | assembly |
+| `realcore/system/cmn/memcopy` | `MEM_copy` | 272 | assembly |
+| `realcore/system/cmn/memfill` | `MEM_fill` | 256 | assembly |
 | `realcore/system/cmn/memmove` | `MEM_move` | 96 | MATCH |
 | `realcore/system/cmn/radix` | `MEM_bcopy` | 16 | MATCH |
 | `realcore/system/cmn/radix` | `SORT_radix` | 408 | MATCH |
@@ -6741,8 +6749,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `shape/cmn/locatshp` | `SHAPE_findentry` | 152 | 56.7% |
 | `shape/cmn/locatshp` | `SHAPE_findentryz` | 148 | 58.2% |
 | `shape/cmn/locatshp` | `SHAPE_count` | 12 | 46.7% |
-| `shape/cmn/shpsubs` | `SHAPE_pointer__FPvi` | 40 | 70.5% |
-| `shape/cmn/shpsubs` | `SHAPE_name` | 64 | 3.4% |
+| `shape/cmn/shpsubs` | `SHAPE_pointer__FPvi` | 40 | assembly |
+| `shape/cmn/shpsubs` | `SHAPE_name` | 64 | assembly |
 | `realcore/file/cmn/stream` | `decbufferusage__FP15STREAMHEADERtagi` | 152 | MATCH |
 | `realcore/file/cmn/stream` | `queuerequest__FP15STREAMHEADERtagP16REQUESTSTRUCTtag` | 112 | 89.1% |
 | `realcore/file/cmn/stream` | `parsechunks__FP15STREAMHEADERtag` | 504 | MATCH |

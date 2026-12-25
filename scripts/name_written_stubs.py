@@ -27,7 +27,9 @@ for a,old,new,u in sorted(found):
     line=f'{new} = 0x{a}; //type:func\n'
     sy,k=re.subn(rf'(?m)^{re.escape(old)} = 0x{a};.*\n',lambda m:line,sy)
     if not k: sy+=line
-    f=f'src/{u}.cpp'; s=open(f).read()
+    f=f'src/{u}.cpp'
+    if not os.path.exists(f): f=f'src/{u}.c'
+    s=open(f).read()
     s,k=re.subn(rf'(INCLUDE_ASM\("[^"]+", ){re.escape(old)}\)',lambda m:m[1]+new+')',s)
     if k!=1: print('  stub lines changed:',k)
     open(f,'w').write(s)

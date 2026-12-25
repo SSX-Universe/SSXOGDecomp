@@ -13,6 +13,7 @@ disagree:
   MATCH     the C++ compiles to retail's instructions (scripts/match_rules.py)
   NN.N%     has C++ under `#ifdef SKIP_ASM` that differs; the figure is objdiff's score
   stub      only its INCLUDE_ASM so far
+  assembly  written in assembly by EA (config/handwritten_asm.txt): not counted, as in SSX 3's decomp
   MATCH (compiled as <symbol>)   a `// compiled as:` stub (see check_func.py): the code is retail's, the name can't be
 Before diffing, the objects are brought up to date with one `ninja` call over every unit's two objects
 (`--no-build` skips it and trusts what is in obj/). The full link is not run: the "Full link" row compares
@@ -42,6 +43,7 @@ import name_progress
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OBJDIFF = os.path.join(ROOT, "tools", "objdiff", "objdiff-cli")
 OUTPUT = os.path.join(ROOT, "MATCHING.md")
+HANDWRITTEN = os.path.join(ROOT, "config", "handwritten_asm.txt")
 GRAPHIC = os.path.join(ROOT, "docs", "progress.svg")
 TARGET = "SLUS_200.95"
 TARGET_SHA1 = "72d85fcefffc2bcaa1eeacbc02a8965ababb6e92"
@@ -109,13 +111,31 @@ def collect(units):
     return by_unit, failed, asm_funcs, asm_bytes
 
 
+def mark_handwritten(by_unit):
+    """The same rows, with the status "asm" for the functions of config/handwritten_asm.txt."""
+    lines = [l.split(None, 1) for l in open(HANDWRITTEN, encoding="utf-8") if l.strip() and not l.startswith("#")]
+    left = {l[0] for l in lines}
+    listed = frozenset(left)
+    out = {}
+    for unit, rows in by_unit.items():
+        out[unit] = [(r[0], r[1], "asm", *r[3:]) if r[0] in listed else r for r in rows]
+        left -= {r[0] for r in rows}
+    if left:
+        sys.exit("matching_report: config/handwritten_asm.txt names functions no unit has: " + ", ".join(sorted(left)))
+    return out
+
+
 def totals(by_unit):
-    rows = [r for rs in by_unit.values() for r in rs]
+    """Counts and bytes. Hand-written assembly is only in "asm": "functions" and "bytes" are the compiled functions."""
+    every = [r for rs in by_unit.values() for r in rs]
+    rows = [r for r in every if r[2] != "asm"]
     t = {"units": len(by_unit), "functions": len(rows), "bytes": sum(r[1] for r in rows)}
     for key, statuses in (("match", ("match",)), ("partial", ("partial",)), ("stub", ("stub",)),
                           ("cxx", ("match", "partial"))):
         t[key] = sum(1 for r in rows if r[2] in statuses)
         t[key + "_bytes"] = sum(r[1] for r in rows if r[2] in statuses)
+    t["asm"] = len(every) - len(rows)
+    t["asm_bytes"] = sum(r[1] for r in every) - t["bytes"]
     return t
 
 
@@ -131,8 +151,8 @@ def status_text(row, compiled_as=None):
     _, _, status, pct, _ = row
     if status == "match":
         return f"MATCH (compiled as `{compiled_as}`)" if compiled_as else "MATCH"
-    if status == "stub":
-        return "stub"
+    if status in ("stub", "asm"):
+        return {"stub": "stub", "asm": "assembly"}[status]
     return f"{pct:.1f}%"
 
 
@@ -148,13 +168,15 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data, names):
          f"| Target | `{TARGET}`, SHA-1 `{TARGET_SHA1}` |",
          f"| Full link | {link_state()} |",
          "| Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |",
-         f"| Functions | {GHIDRA_FUNCTIONS} (the Ghidra server's count; splat labels {t['functions'] + asm_funcs:,} "
+         f"| Functions | {GHIDRA_FUNCTIONS} (the Ghidra server's count; splat labels {t['functions'] + t['asm'] + asm_funcs:,} "
          "starts, which over-splits) |",
-         f"| Split into source files | {t['functions']}, in {t['units']} units |",
+         f"| Split into source files | {t['functions']} compiled functions, in {t['units']} units |",
+         f"| Hand-written assembly | {t['asm']} more ({t['asm_bytes']:,} bytes) in those units, by EA: not counted "
+         "(`config/handwritten_asm.txt`) |",
          f"| With C++ | {t['cxx']} |",
          f"| Matching | {t['match']} |",
          f"| Code matching | {t['match_bytes']:,} of {TEXT_SIZE:,} bytes of `.text` ({100.0 * t['match_bytes'] / TEXT_SIZE:.2f}%); "
-         f"{t['bytes']:,} bytes ({100.0 * t['bytes'] / TEXT_SIZE:.2f}%) are split into source files |",
+         f"{t['bytes'] + t['asm_bytes']:,} bytes ({100.0 * (t['bytes'] + t['asm_bytes']) / TEXT_SIZE:.2f}%) are split into source files |",
          f"| Data in C++ | {data['done']:,} of {data['total']:,} bytes of `.data`, `.rodata` and `.sdata` "
          f"({100.0 * data['done'] / data['total']:.2f}%), without the {data['sony']:,} that only Sony's code uses "
          "(`scripts/data_report.py` has the rules) |"]
@@ -175,12 +197,18 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data, names):
     for unit, rows in by_unit.items():
         n_cxx = sum(1 for r in rows if r[2] != "stub")
         n_match = sum(1 for r in rows if r[2] == "match")
-        L.append(f"| `{unit}` | {len(rows)} | {n_cxx} | {n_match} |")
+        n_asm = sum(1 for r in rows if r[2] == "asm")
+        L.append(f"| `{unit}` | {len(rows) - n_asm} | {n_cxx - n_asm} | {n_match} |")
     L += ["", "## Not matching yet", "", "| Unit | Function | Status |", "|---|---|---|"]
     for unit, rows in by_unit.items():
         for r in rows:
             if r[2] == "partial":
                 L.append(f"| `{unit}` | {cell(r[0])} | {status_text(r)} |")
+    L += ["", "## Hand-written assembly", "",
+          "Written in assembly by EA, so C++ can't match them; the evidence is in `config/handwritten_asm.txt`.", "",
+          "| Unit | Function | Size |", "|---|---|---|"]
+    for unit, rows in by_unit.items():
+        L += [f"| `{unit}` | {cell(r[0])} | {r[1]} |" for r in rows if r[2] == "asm"]
     L += ["", "## Every function", "",
           "In address order within each unit. Size is the retail function's, in bytes (with its alignment padding).", "",
           "| Unit | Function | Size | Status |", "|---|---|---|---|"]
@@ -211,7 +239,7 @@ def svg(t, date, data, names):
         bar(76, "Total matching", t["match_bytes"], t["partial_bytes"], t["bytes"],
             f"{t['match_bytes']:,} of {t['bytes']:,} bytes of code matched")
         + bar(136, "Functions", t["match"], t["partial"], t["functions"],
-              f"{t['match']:,} of {t['functions']:,} functions matched · {t['partial']:,} partial")
+              f"{t['match']:,} of {t['functions']:,} functions matched · {t['partial']:,} partial · without {t['asm']} in EA's assembly")
         + bar(196, "Data", data["done"], 0, data["total"],
               f"{data['variables_done']:,} of {data['variables']:,} bytes of variables defined · "
               f"{data['literals_done']:,} of {data['literals']:,} bytes of literals with their code matched"))
@@ -253,7 +281,7 @@ def svg(t, date, data, names):
 
 def summary_line(t):
     return (f"{t['match']} matching, {t['partial']} with C++ that differs, {t['stub']} stubs "
-            f"({t['functions']} functions in {t['units']} units)")
+            f"({t['functions']} functions in {t['units']} units; {t['asm']} more are hand-written assembly)")
 
 
 def undated(text):
@@ -283,6 +311,7 @@ def main():
     data_rows = data_report.inventory(by_unit)
     data = data_report.progress(data_rows)
     names = name_progress.progress(by_unit, data_rows)
+    by_unit = mark_handwritten(by_unit)
     text, t = markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data, names)
     graphic = svg(t, date, data, names)
     if "--check" in sys.argv:

@@ -1,0 +1,22 @@
+# EA library functions that were written in assembly, not compiled: C++ can't match them, and as in the SSX 3 decomp they stay
+# assembly and don't count as unmatched (the user's decision, 2026-12-26). scripts/matching_report.py reads this list and
+# leaves them out of the totals. Their C++ under SKIP_ASM stays as a description and for the build made of our C++.
+# Add a function only with evidence that the compiler can't have written it.
+# <symbol as in config/symbol_addrs.txt>  <evidence>
+SHAPE_pointer__FPvi    $at in the comparison (the bgeu macro), $t registers in a leaf; hand-written in Tricky's decomp too
+SHAPE_name             the same, a nop after the load and swr before swl (the usw macro); hand-written in SSX 3 and Tricky
+geti                   only $t registers with $v0 free; the same source file as getm
+getm                   starts in $t1, three exits falling through into each other, `or $v0, $zero, $t1` for a move
+putm                   a 5-instruction loop without the nop ee-gcc puts into every loop that short (R5900 short-loop fault)
+puti                   the same as putm
+MIXI_addbuffer         MMI (paddsw, lq/sq), trapping addi
+MIXI_convertmixto16    MMI (pminw, pmaxw, ppach), trapping addi
+MIXI_convertfloatto16  trapping addi, min.s/max.s, jumps with an empty delay slot
+MIXI_mixscaled         MMI (pmaddh, pextlh, pcpyld), trapping addi
+SNDI_decodexa          MMI (phmadh), trapping addi
+lpcsynthesis           every float register held by hand, adda.s/madda.s chains
+SNDI_memcpy            unrolled lq/sq by hand, jumps between the functions of the file
+SNDI_memclear          $at as a variable, sq/sdl of $zero
+MEM_copy               the same as SNDI_memcpy
+MEM_fill               $at as a variable, pextlw/pcpyld
+MEM_checksum           $t registers only in a leaf with $a and $v free, two table reads held across the loop by hand

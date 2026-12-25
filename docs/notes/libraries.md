@@ -54,3 +54,10 @@ Goal (user, 2026-12-25): every function gets C++, EA's libraries included. Sony'
 
 The sound library (up to 0x234290) was assembled with `as -G0`; REAL was not (measured 2026-12-25, `SOUND_RANGE` in configure.py and
 point 246 of tricky_differences.md).
+
+## Hand-written assembly
+
+17 library functions were written in assembly by EA. As in the SSX 3 decomp they stay assembly and don't count as unmatched
+(decided 2026-12-26): `config/handwritten_asm.txt` lists them with the evidence and `scripts/matching_report.py` leaves them out of
+the totals. Their C++ stays under `SKIP_ASM`. Add one only with evidence that ee-gcc can't have produced it: `$at` or `$t` registers
+used by hand, trapping `addi`/`add`, MMI instructions, or a loop of fewer than six instructions without the compiler's padding `nop`.

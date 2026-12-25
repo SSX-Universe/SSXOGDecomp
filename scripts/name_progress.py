@@ -86,7 +86,7 @@ def variables(syms, sony):
 def files():
     out = {"original": 0, "created": 0, "named": 0, "total": 0}
     for line in open(os.path.join(ROOT, "config", "ssx_us.yaml")):
-        m = re.match(r"\s*- \[0x[0-9A-Fa-f]+,\s*cpp,\s*([^\]\s]+)\s*\](.*)", line)
+        m = re.match(r"\s*- \[0x[0-9A-Fa-f]+,\s*c(?:pp)?,\s*([^\]\s]+)\s*\](.*)", line)
         if not m:
             continue
         out["total"] += 1

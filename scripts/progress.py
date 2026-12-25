@@ -21,6 +21,7 @@ def main():
     if "--no-build" not in sys.argv:
         mr.build_objects(units)
     by_unit, failed, asm_funcs, asm_bytes = mr.collect(units)
+    by_unit = mr.mark_handwritten(by_unit)
     t = mr.totals(by_unit)
     pct = lambda a, b: f"{100.0 * a / b:.2f}%" if b else "n/a"
     if "--units" in sys.argv:
