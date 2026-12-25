@@ -550,7 +550,7 @@ INCLUDE_ASM("ai/computer", checkForTargets__9cComputerPi);
 bool cComputer::checkForTargets(int* value)
 {
     if (mTargetID >= 0) {
-        if (Slots[mTargetID].XYDist > 1050.0f || PathDistXY > 500.0f) {
+        if (Slots[mTargetID].XYDist > 750.0f || PathDistXY > 500.0f) {
             mTargetID = -1;
         }
     }
@@ -694,7 +694,7 @@ void cComputer::setupPrewindState(int left, int right)
         spin = rollSkill(Entry->Stats[kAbility_Trick]);
     }
     mIsSpinTrick = spin;
-    mIsGonnaMessUp = (_AIrand() % 100) * (mAccuracy == 1.0f ? 0.0f : 1.0f - mAccuracy / 14.454015f) > 20.0f;
+    mIsGonnaMessUp = (_AIrand() % 100) * (mAccuracy == 1.0f ? 0.0f : 1.0f - mAccuracy / 3.03295708f) > 20.0f;
     mIsNaturalAir = 0;
     if (rollSkill(Entry->Stats[kAbility_Trick])) {
         mGrabID = chooseRandomGrab();

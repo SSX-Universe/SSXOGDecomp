@@ -700,9 +700,8 @@ extern "C" void func_001A3B38(cScreenOverlay* overlay)
 
 INCLUDE_ASM("ui/overlayman", func_001A3D20);
 #ifdef SKIP_ASM
-// 68.8%: the table it builds is retail's word for word (the two compiled functions were interpreted side by side);
-// retail reaches the table through other base registers and keeps other constants in registers
-extern tOverlayPicture D_0028F050[];
+// 68.8%: the three tables it writes are retail's byte for byte (the two compiled functions were interpreted side by
+// side); retail reaches the table through other base registers and keeps other constants in registers
 
 // Descriptive name (an inline of the original, inferred: retail builds every picture in one place on the stack, cleared
 // first, and copies it into the table).
@@ -874,11 +873,11 @@ extern "C" void func_001A3D20(cScreenOverlay* hud, int numb, int num2, int blay,
     setPicture(144, wrm2, 19.0f, 13.0f, 210.0f / 255.0f, 82.0f / 255.0f, 100.0f / 255.0f, 222.0f / 255.0f);
     setPicture(145, wrm3, 188.0f, 30.0f, 1.0f / 255.0f, 1.0f / 255.0f, 188.0f / 255.0f, 30.0f / 255.0f);
 
-    // Two lists of sizes: of the first ten pictures of D_0028F050 and of this table's pictures 20 to 29.
+    // Two lists of sizes, one for each set of digits: of this table's pictures 0 to 9 and 20 to 29.
     for (int i = 0; i < 10; i++) {
         D_0028FFD8[i].Picture = i;
-        D_0028FFD8[i].Width = D_0028F050[i].Width;
-        D_0028FFD8[i].Height = D_0028F050[i].Height;
+        D_0028FFD8[i].Width = D_00290050[i].Width;
+        D_0028FFD8[i].Height = D_00290050[i].Height;
     }
     for (int i = 0; i < 10; i++) {
         D_0028FF60[i].Picture = 20 + i;

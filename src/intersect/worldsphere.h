@@ -12,9 +12,9 @@ public:
     virtual void Transform(const t4Matrix& matrix);
     virtual void UnTransform();
     virtual float GetIdealParam() const;
-    // This file's copy of cWorldIntersectType's slot 4, which returns false (0x2240F8; the vtable has the first
+    // Not virtual here: this file's copy of cWorldIntersectType's slot 4, which returns false (0x2240F8; the vtable has the first
     // copy, 0x2219D0 in intersect/worldline).
-    virtual bool func_002240F8(const t4Vector& normal, float t);
+    bool func_002240F8(const t4Vector& normal, float t);
     virtual bool IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
                           t4Vector& point, t4Vector& hitNormal, float& param) const;
     virtual bool Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
@@ -22,9 +22,9 @@ public:
     virtual bool IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* hitNormal, float* param) const;
     virtual bool IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                           float* param) const;
-    // This file's copy of slot 9, an empty function (0x2240F0; the vtable has the first copy, 0x21BDA0 in
+    // Not virtual here: this file's copy of slot 9 (the base's IntersectSubPatch), an empty function (0x2240F0; the vtable has the first copy, 0x21BDA0 in
     // intersect/worldboarder).
-    virtual void func_002240F0();
+    void func_002240F0();
 
     /* 0x50 */ t4Vector cen;
     /* 0x60 */ float rad;

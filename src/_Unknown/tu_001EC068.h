@@ -66,15 +66,16 @@ struct tUnknown1EE3E8 : tUnknown1EF740 {
     void func_001EE750(int index, int slot);
     void func_001EE798(int slot);
     void func_001EEE30();
-    void func_001EE480();
     void func_001EE960(const char* data, void* object);
     void func_001EE6C0(char* data);
     void func_001EE7D8(char* data);
     void func_001EEAB0(int index);
     void func_001EF0B0(int arg);
-    void func_001EF2F8(int pool);
-    void func_001EEF48(int arg);
-    void func_001EEFD0(int arg);
+    // The vtable's slots after the destructor, in retail's order.
+    virtual void func_001EF2F8(int pool);
+    virtual void func_001EEF48(int arg);
+    virtual void func_001EEFD0(int arg);
+    virtual void func_001EE480();
     void func_001EF088(int arg);
     void func_001EF098(int arg);
     void func_001EF0A8(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);

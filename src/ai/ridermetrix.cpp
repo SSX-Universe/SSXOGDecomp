@@ -285,7 +285,7 @@ INCLUDE_ASM("ai/ridermetrix", func_00136FC0__12cRiderMetrixf);
 #ifdef SKIP_ASM
 void cRiderMetrix::func_00136FC0(float value)
 {
-    UnknownBC += value * 0.036f;
+    UnknownBC += value * 0.0360000022f;
     UnknownC0 += 1.0f;
 }
 #endif
@@ -841,7 +841,7 @@ void cRiderMetrix::func_00137AD8()
     if (CurGrabHoldTicks >= 0) {
         ASSERT(Unknown28 >= 1.0f);
         CurGrabHoldTicks++;
-        CurTrickPower += Unknown28 * 0.000766731f;
+        CurTrickPower += Unknown28 * 0.000766731042f;
     }
     if (CurTrickRailTicks >= 0) {
         CurTrickRailTicks++;

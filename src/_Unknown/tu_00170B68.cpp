@@ -225,7 +225,8 @@ extern "C" int func_00170E30(void* stream)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170F50__FPCc);
 #ifdef SKIP_ASM
-// 90.5%: register choice and order
+// 90.57%: checked against the assembly; the behaviour is the same; register choice and order; retail also reads the
+// cycle counter in the loop and drops the values
 // Plays a movie with its sound until it ends or a button is pressed.
 int func_00170F50(const char* name)
 {
@@ -538,7 +539,7 @@ void cFE3DCharSelScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_0016DC60__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// 92.6%: registers and the loop over the two players
+// 92.58%: checked against the assembly; the behaviour is the same; registers and the loop over the riders
 // The screen's input: choosing a rider waits for the board object's animations, then leaves; returns the menu's
 // answer.
 int cFE3DCharSelScreen::func_0016DC60()

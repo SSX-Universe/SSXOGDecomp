@@ -649,7 +649,6 @@ public:
     cBoarderHandler(short bucket = 0);
     virtual ~cBoarderHandler();
     virtual void update();
-    virtual void func_0012A6B8();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     void _setMotionState(int state);

@@ -855,3 +855,7 @@ these first when a ported function is a near-match.
      them differently: `cBoarderState` 0x1E0 isn't Tricky's `PunchAngle`; the control state, overlay, text and animation ids
      have other values here. Names in the camera value structs, some `cBxCamera` flags, the `tMake*Data` structs and the
      `cPS2TexMan` mip fields rest only on the structs being alike in both games.
+238. **Switch tables and branch targets** aren't compared by objdiff. `scripts/check_jump_tables.py` lists switches whose cases
+     go elsewhere; `scripts/compare_run.py <unit> <symbol> -n 200` runs both versions on the same random memory and compares
+     calls and stores. Together they found that the replay's step cleans up in state 11, records in 0 and 12, and handles
+     input in every state it doesn't name.

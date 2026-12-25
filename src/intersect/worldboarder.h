@@ -68,8 +68,9 @@ public:
     virtual bool IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* hitNormal, float* param) const;
     virtual bool IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                           float* param) const;
-    // This game's slot 9, an empty function (0x21BDA0); Tricky's class has none here.
-    virtual void func_0021BDA0();
+    // Slot 9 of the vtables, an empty function (0x21BDA0): the copy of the base's IntersectSubPatch, not a new
+    // virtual function.
+    void func_0021BDA0();
     // The last slot: cWorldIntersectType has no virtual destructor.
     virtual ~cWorldBoarder();
     void setFrontOnly(int value);

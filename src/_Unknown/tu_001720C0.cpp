@@ -193,7 +193,7 @@ void cFE3DModeScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__15cFE3DModeScreen);
 #ifdef SKIP_ASM
-// 97.3%: register choice
+// 97.30%: checked against the assembly; the behaviour is the same; registers and the order of two stores
 int cFE3DModeScreen::func_0016DC60()
 {
     cFE3DScreen::func_0016DC60();
@@ -298,7 +298,8 @@ void cFE3DOptionScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00172550__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 93%: the same stores; the tail the cases share is merged differently.
+// 93.07%: checked against the assembly; the behaviour is the same; where the cases' shared tail is merged and the
+// order of the box stores
 void cFE3DOptionScreen::func_00172550()
 {
     cFE3DPopup* popup;
@@ -361,7 +362,7 @@ void cFE3DOptionScreen::func_00172810()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 98.7%: some store scheduling.
+// 98.65%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
 int cFE3DOptionScreen::func_0016DC60()
 {
     cFE3DScreen::func_0016DC60();
@@ -533,7 +534,8 @@ void cFE3DWidget::func_00172DD0(cFont* font, int x, int y, const char* text, int
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00172E10__11cFE3DWidgetP5cFontiiRC5tARGBPCcif);
 #ifdef SKIP_ASM
-// 87%: the same calls; the saved registers are given to the arguments in another order (ASSERT(font) took it from 72%).
+// 87.85%: checked against the assembly; the behaviour is the same; the order the colour is stored and the arguments
+// set up
 void cFE3DWidget::func_00172E10(cFont* font, int x, int y, const tARGB& colour, const char* text, int align,
                                 float scale)
 {
@@ -557,7 +559,8 @@ void cFE3DWidget::func_00172EF0(cFont* font, int x, int y, const unsigned short*
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00172F30__11cFE3DWidgetP5cFontiiRC5tARGBPCUsif);
 #ifdef SKIP_ASM
-// 87%: the same calls; the saved registers are given to the arguments in another order (ASSERT(font) took it from 72%).
+// 87.85%: checked against the assembly; the behaviour is the same; the order the colour is stored and the arguments
+// set up
 void cFE3DWidget::func_00172F30(cFont* font, int x, int y, const tARGB& colour, const unsigned short* text,
                                 int align, float scale)
 {
@@ -585,7 +588,8 @@ extern "C" void func_00173010(void* self, int x, int y, int w, int h, const tARG
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001730E0__11cFE3DWidgeti);
 #ifdef SKIP_ASM
-// 89%: the loop's first load and branch differ from retail by one nop.
+// 89.00%: checked against the assembly; the behaviour is the same; one nop: retail loads the first flag before the
+// loop
 void cFE3DWidget::func_001730E0(int index)
 {
     cFE3DWidget* item = this;
@@ -628,7 +632,8 @@ void cFE3DWidget::func_00173140(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173148__11cFE3DWidgetiiii);
 #ifdef SKIP_ASM
-// 87%: the same calls; registers and the order of the colour stores.
+// 87.96%: checked against the assembly; the behaviour is the same; registers, and which constants stay in saved
+// registers
 void cFE3DWidget::func_00173148(int x, int y, int width, int height)
 {
     for (int i = 0; i <= height; i++) {
@@ -641,7 +646,6 @@ void cFE3DWidget::func_00173148(int x, int y, int width, int height)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__11cFE3DWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 98.4%: the same code but for the order of a few stores.
 void cFE3DWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
     tARGB colour;
@@ -688,7 +692,8 @@ void cFE3DToggleWidget::func_00173140(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__17cFE3DToggleWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 74%: the same calls; retail keeps 1.0 and 0.8 in saved registers.
+// 74.12%: checked against the assembly; the behaviour is the same; retail keeps 1.0 and 0.8 in saved registers, and
+// the registers that follow from that
 void cFE3DToggleWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
     cFE3DWidget::func_00173278(font, x, y, scale);
@@ -715,7 +720,7 @@ void cFE3DToggleWidget::func_00173278(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__15cFE3DTextWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 87%: the same calls; saved registers are given out in another order.
+// 87.84%: checked against the assembly; the behaviour is the same; saved registers are given out in another order
 void cFE3DTextWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
     cFont* valueFont = Unknown2C ? reinterpret_cast<cFont*>(Unknown2C) : font;
@@ -735,7 +740,7 @@ void cFE3DTextWidget::func_00173278(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DSliderWidgetPCcPfiii);
 #ifdef SKIP_ASM
-// 98.4%: the registers of the last three arguments.
+// 98.59%: checked against the assembly; the behaviour is the same; the registers of the last three arguments
 cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int b, int c)
     : cFE3DWidget(label)
 {
@@ -813,7 +818,8 @@ void cFE3DSliderWidget::func_00173B30(const tFE3DColour* a, const tFE3DColour* b
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__17cFE3DSliderWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 74.7%: the position vectors and how the bar is indexed
+// 74.71%: checked against the assembly; the behaviour is the same; where the colours and texts are on the stack,
+// the registers, and how the bar's rows are indexed
 // Draws the slider: its arrows, the value as text where asked for, and the bar with its ends, steps and two fills.
 void cFE3DSliderWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
@@ -895,7 +901,8 @@ void cFE3DSliderWidget::func_00173278(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174100);
 #ifdef SKIP_ASM
-// 89%: the masks are loaded and the pointer copied in another order.
+// 89.12%: checked against the assembly; the behaviour is the same; the masks are loaded and the pointer copied in
+// another order
 // Steps the number to the one before or after it that its table allows.
 extern "C" void func_00174100(cFE3DNumberWidget* widget, int buttons)
 {
@@ -942,7 +949,7 @@ void cFE3DNumberWidget::func_00173140(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__17cFE3DNumberWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 95%: the same calls; registers and the two string copies.
+// 95.38%: checked against the assembly; the behaviour is the same; registers and argument order
 void cFE3DNumberWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
     cFE3DWidget::func_00173278(font, x, y, scale);
@@ -986,7 +993,8 @@ void cFE3DListWidget::func_00173140(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__15cFE3DListWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 86.2%: register choice and the row offsets
+// 86.17%: checked against the assembly; the behaviour is the same; registers, the frame and how the line's time is
+// multiplied
 // Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
 void cFE3DListWidget::func_00173278(cFont* font, int x, int y, float scale)
 {
@@ -1115,7 +1123,7 @@ void cFE3DPopup::func_001748C0()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C8__10cFE3DPopupi);
 #ifdef SKIP_ASM
-// 91%: the same calls; the view push uses other registers.
+// 91.77%: checked against the assembly; the behaviour is the same; registers in the view push
 void cFE3DPopup::func_001748C8(int arg)
 {
     ASSERT(D_00295E90.View < 3);
@@ -1154,7 +1162,7 @@ extern "C" void func_00174A20(void* self, int x, int y, const char* text, int al
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174A60);
 #ifdef SKIP_ASM
-// 89%: x and y are kept in each other's registers.
+// 89.51%: checked against the assembly; the behaviour is the same; x and y are kept in each other's registers
 // Draws the text with a black shadow two pixels down and to the right.
 extern "C" void func_00174A60(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
                               float scale)
@@ -1170,7 +1178,7 @@ extern "C" void func_00174A60(void* widget, int x, int y, const tARGB& colour, c
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174B40);
 #ifdef SKIP_ASM
-// 89%: x and y are kept in each other's registers.
+// 89.51%: checked against the assembly; the behaviour is the same; x and y are kept in each other's registers
 // Draws the text with a black shadow two pixels down and to the right.
 extern "C" void func_00174B40(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
                               float scale)
@@ -1221,7 +1229,7 @@ void cFE3DPopup::func_00174C68(cFE3DWidget* item)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DAudioPopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
-// 89%: the same stores; retail keeps each item's address in a register.
+// 89.47%: checked against the assembly; the behaviour is the same; the order of the items' stores and the registers
 cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
       Unknown44("Speaker", &gGameData.Unknown072C, reinterpret_cast<int>("Mono"), reinterpret_cast<int>("Stereo")),
@@ -1309,7 +1317,7 @@ void cFE3DAudioPopup::func_001748C8(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCUsPi);
 #ifdef SKIP_ASM
-// 91%: the same stores; retail keeps each item's address in a register.
+// 91.70%: checked against the assembly; the behaviour is the same; the order of the items' stores and the registers
 cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const unsigned short* title, int* loaded)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
       Unknown4C("Save Game/Options", D_002C4930),
@@ -1348,7 +1356,7 @@ cFE3DSavePopup::~cFE3DSavePopup()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__14cFE3DSavePopupi);
 #ifdef SKIP_ASM
-// 97.1%: retail tests the flag and returns 4 with the other branch sense.
+// 97.11%: checked against the assembly; the behaviour is the same; one branch's sense before the return of 4
 int cFE3DSavePopup::func_001746E0(int buttons)
 {
     if (UnknownF4) {
@@ -1455,7 +1463,8 @@ int cFE3DSavePopup::func_001746B0()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __20cFE3DControllerPopupP11cFE3DScreenPCUs);
 #ifdef SKIP_ASM
-// 71%: the same stores; retail reaches the settings through a base register.
+// 71.52%: checked against the assembly; the behaviour is the same; retail reaches the settings through a base
+// register
 cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const unsigned short* title)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
       Unknown44("Vibration 1P", &gGameData.Unknown0730, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
@@ -1509,7 +1518,7 @@ extern "C" void func_00175A78(cFE3DControllerPopup* popup)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__20cFE3DControllerPopupi);
 #ifdef SKIP_ASM
-// 90.3%: the two options are addressed from another base
+// 90.29%: checked against the assembly; the behaviour is the same; retail reaches the two options from another base
 // The controller popup's input: a short rumble when a player's vibration is switched on.
 int cFE3DControllerPopup::func_001746E0(int buttons)
 {
@@ -1538,7 +1547,8 @@ void cFE3DControllerPopup::func_001748C0()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C8__20cFE3DControllerPopupi);
 #ifdef SKIP_ASM
-// 95.2%: register choice and one test
+// 95.20%: checked against the assembly; the behaviour is the same; registers and how the player's number is
+// computed
 // Draws the controller layout of the selected player: the pad's title and what each button does.
 void cFE3DControllerPopup::func_001748C8(int arg)
 {
@@ -1607,7 +1617,8 @@ void cFE3DControllerPopup::func_001748C8(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DGamePopupP11cFE3DScreenPCUs);
 #ifdef SKIP_ASM
-// 67%: the same stores; retail reaches the settings through a base register.
+// 67.95%: checked against the assembly; the behaviour is the same; retail reaches the settings through a base
+// register
 cFE3DGamePopup::cFE3DGamePopup(cFE3DScreen* screen, const unsigned short* title)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
       Unknown44("Speed Units", &gGameData.Unknown0738, reinterpret_cast<int>("KM/H"), reinterpret_cast<int>("MPH")),
@@ -1639,7 +1650,8 @@ cFE3DGamePopup::~cFE3DGamePopup()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__14cFE3DGamePopupi);
 #ifdef SKIP_ASM
-// 66.9%: the values are reached through pointers kept in other registers
+// 66.85%: checked against the assembly; the behaviour is the same; the gains are reached through other registers
+// and the clamps are laid out another way
 // The game options popup's input: applies the brightness slider as the screen's colour gain.
 int cFE3DGamePopup::func_001746E0(int buttons)
 {
@@ -1685,7 +1697,8 @@ void cFE3DGamePopup::func_001748C8(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DCreditsPopupP11cFE3DScreenPCUsff);
 #ifdef SKIP_ASM
-// 88%: the same calls; the time is stored through the popup, not the item.
+// 88.28%: checked against the assembly; the behaviour is the same; the time is stored through the popup, not the
+// item, and the stores' order
 cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const unsigned short* title, float a, float b)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)), Unknown44("Credits", D_00281410, a, b)
 {
@@ -1898,7 +1911,7 @@ void func_00176E80(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E90);
 #ifdef SKIP_ASM
-// 93%: the same as tu_00165A10's func_001687F0.
+// 92.88%: checked against the assembly; the behaviour is the same; the order of the prologue
 // Goes back to the view before (a copy of tu_0012F290's func_00131848).
 extern "C" void func_00176E90(cUnknown295E90* graphics)
 {

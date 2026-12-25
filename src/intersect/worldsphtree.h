@@ -15,8 +15,8 @@ public:
     virtual void Transform(const t4Matrix& matrix);
     virtual void UnTransform();
     virtual float GetIdealParam() const;
-    // This file's copy of cWorldIntersectType's slot 4, which returns false (0x2245C8).
-    virtual bool func_002245C8(const t4Vector& normal, float t);
+    // Not virtual here: this file's copy of cWorldIntersectType's slot 4, which returns false (0x2245C8).
+    bool func_002245C8(const t4Vector& normal, float t);
     virtual bool IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
                           t4Vector& point, t4Vector& hitNormal, float& param) const;
     virtual bool Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
@@ -24,8 +24,8 @@ public:
     virtual bool IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* hitNormal, float* param) const;
     virtual bool IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                           float* param) const;
-    // This file's copy of slot 9, an empty function (0x2245C0).
-    virtual void func_002245C0();
+    // Not virtual here: this file's copy of slot 9 (the base's IntersectSubPatch), an empty function (0x2245C0).
+    void func_002245C0();
     // The last slot: cWorldIntersectType has no virtual destructor.
     virtual ~cWorldSphTree();
 

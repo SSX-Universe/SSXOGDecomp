@@ -255,7 +255,7 @@ void cCruiseControl::func_00138C18()
     for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(D_002852F8.getGame()->AI)->Unknown8C; i++) {
         if (i != AIIndex) {
             float angle = minradian(Slots[i].Theta - Heading);
-            if (Slots[i].XYDist < 1477.6294f && EA::Math::fAbs(angle) > 2.0943952f) {
+            if (Slots[i].XYDist < 1000.6453f && EA::Math::fAbs(angle) > 2.0943952f) {
                 *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_5;
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x238;
                 if ((angle < 0.0f) == IsRidingFakie) {
@@ -637,7 +637,7 @@ void cLandNormalControl::update(const tControlCmd& cmd)
     }
     if (Brake.X == 0.0f) {
         float crouch = cmd.CruiseCmd.getUnknown11();
-        Crouch.RateSlide(crouch < cLandNormalControlState::LandCrouch ? cLandNormalControlState::LandCrouch : crouch, 8.333334f);
+        Crouch.RateSlide(crouch < cLandNormalControlState::LandCrouch ? cLandNormalControlState::LandCrouch : crouch, 8.333333f);
     }
     if (cmd.CruiseCmd.Reset || !SurfaceType) {
         IsResetFree = !cmd.CruiseCmd.Reset;

@@ -861,7 +861,7 @@ void cReplay::startRace()
 
 INCLUDE_ASM("replay/replay", func_001957C8__7cReplay);
 #ifdef SKIP_ASM
-// 98%: register use differs
+// 98.75%: checked against the assembly; the behaviour is the same; register use differs
 // The replay's step, once a frame.
 void cReplay::func_001957C8()
 {
@@ -877,7 +877,7 @@ void cReplay::func_001957C8()
         State = 3;
     }
     switch (State) {
-    case 12:
+    case 11:
         gBucketMan.purgeBucket(3);
         gBucketMan.purgeBucket(0xD);
         gBucketMan.purgeBucket(4);
@@ -887,7 +887,7 @@ void cReplay::func_001957C8()
         State = 12;
         break;
     case 0:
-    case 13:
+    case 12:
         State = 0;
         SaveFrame = 0;
         if (EndReplay) {
@@ -973,10 +973,11 @@ void cReplay::func_001957C8()
         State = 3;
         break;
     case 1:
+    default:
         processInput();
         break;
     case 10:
-    case 11:
+    case 13:
         break;
     }
 }
