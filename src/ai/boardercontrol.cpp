@@ -412,7 +412,7 @@ void cBoarder::playLeanAnim()
 
 INCLUDE_ASM("ai/boardercontrol", func_00111D30__8cBoarder);
 #ifdef SKIP_ASM
-// 92.6%: checked against the assembly; the behaviour is the same; retail takes the trick list's address again
+// 92.7%: checked against the assembly; the behaviour is the same; retail takes the trick list's address again
 // inside the loop.
 void cBoarder::func_00111D30()
 {

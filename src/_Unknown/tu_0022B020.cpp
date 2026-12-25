@@ -427,11 +427,10 @@ extern "C" int func_0022BD38(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setvol);
 #ifdef SKIP_ASM
-// 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_setvol(int key)
 {
-    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     CHANPUB* chan = &sndgs.chan[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     int i;
 
     if (plat->rendermode & 8) {
