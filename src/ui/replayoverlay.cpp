@@ -93,7 +93,7 @@ void drawDialogue(void* menu, const unsigned short* title, const unsigned short*
 int MEM_checksum(const void* data, int size);
 }
 void divideScreen(cGame* game);
-void func_0015F700(int on);
+void startReplayCamera(int on);
 void getReplayCamera(float* a, float* b, float* c, float* d, int* rider);
 extern char D_002C5388[];
 extern char D_002C5390[];
@@ -129,9 +129,9 @@ tUnknownPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 void beginTimelineView();
 }
-int func_0015F828();
+int getReplayCameraMode();
 void moveReplayCamera(int a, float b);
-void func_0015F7F0(int a);
+void nextReplayCamera(int a);
 // Views of a slot and of the frame it starts in (descriptive names).
 struct tUnknownSlotFrame {
     char Unknown00[0x38];
@@ -312,7 +312,7 @@ void cReplayControlOverlay::updateOverlay()
         }
     }
     if (held & 0x200000) {
-        if (func_0015F828() == 8) {
+        if (getReplayCameraMode() == 8) {
             if (frameStep) {
                 moveReplayCamera(6, 1.0f);
             } else {
@@ -320,7 +320,7 @@ void cReplayControlOverlay::updateOverlay()
             }
         }
     } else if (held & 0x400000) {
-        if (func_0015F828() == 8) {
+        if (getReplayCameraMode() == 8) {
             if (frameStep) {
                 moveReplayCamera(7, 1.0f);
             } else {
@@ -328,7 +328,7 @@ void cReplayControlOverlay::updateOverlay()
             }
         }
     } else if (held & 0x1000000) {
-        if (func_0015F828() == 8) {
+        if (getReplayCameraMode() == 8) {
             if (frameStep) {
                 moveReplayCamera(8, 1.0f);
             } else {
@@ -336,7 +336,7 @@ void cReplayControlOverlay::updateOverlay()
             }
         }
     } else if (held & 0x800000) {
-        if (func_0015F828() == 8) {
+        if (getReplayCameraMode() == 8) {
             if (frameStep) {
                 moveReplayCamera(9, 1.0f);
             } else {
@@ -469,9 +469,9 @@ void cReplayControlOverlay::updateOverlay()
         } else if (pressed & 0x100) {
             playMoveSound();
             gpBXAudio->PlayReplayCameraChange();
-            func_0015F7F0(1);
-            if (!FullControls && func_0015F828() == 8) {
-                func_0015F7F0(1);
+            nextReplayCamera(1);
+            if (!FullControls && getReplayCameraMode() == 8) {
+                nextReplayCamera(1);
             }
             D_002852F8.getGame()->Replay->updateCameraCut(D_002852F8.getGame()->Replay->PlaybackTick);
         } else if (pressed & 0xC) {
@@ -579,7 +579,7 @@ void cReplayControlOverlay::updateOverlay()
             }
         }
     }
-    if ((held & 0x1E00000) && FullControls && func_0015F828() == 8) {
+    if ((held & 0x1E00000) && FullControls && getReplayCameraMode() == 8) {
         D_002852F8.getGame()->Replay->updateCameraCut(D_002852F8.getGame()->Replay->PlaybackTick);
     }
     if (command == kReplayCmd_None) {
@@ -699,7 +699,7 @@ INCLUDE_ASM("ui/replayoverlay", onHide__21cReplayControlOverlayi);
 void cReplayControlOverlay::onHide(int arg)
 {
     if (!D_002852F8.getGame()->Replay->Loaded) {
-        func_0015F700(0);
+        startReplayCamera(0);
     }
 }
 #endif
@@ -810,7 +810,7 @@ void cReplayControlOverlay::drawStateText()
     MessageFont->textShadowed(1.2f, 20.0f, 20.0f, Title);
     if (Moving || Target) {
         int text;
-        switch (func_0015F828()) {
+        switch (getReplayCameraMode()) {
         case 1:
             text = 0xD8;
             break;
@@ -1394,14 +1394,14 @@ void cReplayOverlay::onHide(int arg)
     if (!reinterpret_cast<int*>(D_002852F8.getGame()->Replay)[0x48 / 4]) {
         D_002852F8.getGame()->restoreViews();
     }
-    func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
+    setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
     D_002913B0.Unknown298 = 1;
 }
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", setState__14cReplayOverlayi);
 #ifdef SKIP_ASM
-void func_0015C970();
+void startFade();
 extern cMenuSys gMenuSystem;
 // Descriptive name: the camera the view at index follows (cGame's Views[index] at 0xA0).
 static inline cBxCamera* replayViewCamera(cGame* game, int index)
@@ -1425,7 +1425,7 @@ void cReplayOverlay::setState(int state)
     case 1:
         cMCOverlayManager::Unknown04 = 1;
         backdrop.SetUnknown04(false, false);
-        func_0015F700(1);
+        startReplayCamera(1);
         stopScript(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
         if (D_002852F8.getGame()->Replay->Loaded) {
             if (!gGameData.Unknown076C) {
@@ -1435,7 +1435,7 @@ void cReplayOverlay::setState(int state)
         } else {
             D_002852F8.getGame()->Replay->startReplay((int)gMenuSystem.getActivePad(), 0);
         }
-        func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
+        setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
                       replayViewCamera(D_002852F8.getGame(), Player)->getRider());
         if (!D_002852F8.getGame()->Replay->EndReplay) {
             D_002852F8.getGame()->useOneView();
@@ -1488,7 +1488,7 @@ void cReplayOverlay::setState(int state)
         State = state;
         return;
     }
-    func_0015C970();
+    startFade();
     State = state;
 }
 #endif

@@ -47,7 +47,7 @@ public:
     void putAtPath(float height); // back to the AI path
     // The functions of the units at 0x1100D8-0x115308.
     void addNormalDivergence(const t4Vector& direction);
-    void func_0010E6D8();
+    void checkOpponentCollisions();
     // One rider pushing against another; true when it knocks this one over.
     int doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4Vector& direction, float impulse);
     void doBump(const t4Vector& normal, int flag);
@@ -57,35 +57,35 @@ public:
                        float depth);
     void func_00110148();
     int checkTerrainCollision();
-    void func_00110CB0(const struct tRiderFrame& hit, const t4Vector& normal, float speed);
-    void func_00110E58();
-    void func_00110EA8(const t4Vector& offset);
+    void reactToCollision(const struct tRiderFrame& hit, const t4Vector& normal, float speed);
+    void updateCollideInfo();
+    void moveFromCollision(const t4Vector& offset);
     void setupLean(float turn);
     void setupRailBalance(float turn);
     void setupCrouchBrake(float first, float second);
     void moveCrouch(float value);
     void moveBrake(float value);
     void func_00111500();
-    bool func_00111670(int hold, int trick); // the grab trick held on the pad
-    void func_00111AF8(int first, int second);
-    void func_00111C18();
+    bool updateTweak(int hold, int trick); // the grab trick held on the pad
+    void playPunchAnim(int first, int second);
+    void playLeanAnim();
     void func_00111D30();
     void func_00111E20();
-    void func_00111E98();
+    void updateExtraAnim();
     void leaveGround();
     void applyJumpPop(float value);
     bool updateGround();
     void resetOrientation();
-    void func_00113180();
-    void func_00114270(t4Matrix& matrix, float); // the float is passed and not read
-    bool func_00114F78(const t4Vector& normal, float& angle, float& turn);
+    void updateSkeleton();
+    void poseBoard(t4Matrix& matrix, float); // the float is passed and not read
+    bool checkLanding(const t4Vector& normal, float& angle, float& turn);
     void rotateOrientation(const t4Vector& axis, float angle);
     void updateOrientationImplicit(); // not written
     void updateLeanOffset();
-    void func_00115308();
+    void endRailslide();
     void predictFlight(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
     void placeOnPath(float height);
-    void func_0010A088(const struct tRiderFrame* frame);
+    void startWipeout(const struct tRiderFrame* frame);
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and 0x118830:
     // written in place, they drop to 83.9% and 97.6%.
     t4Vector getAhead(float distance) const { return Position + distance * !Velocity; }

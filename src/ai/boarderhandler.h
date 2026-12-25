@@ -332,15 +332,15 @@ public:
     t4Vector func_0010D6F8(); // gives the body the rider's mass, and returns the centre of it
     void func_0010DAD8(); // gives the body the rider's place and motion
     void setupBody(); // this game's functions of the class (ai/motion/wipeoutmotion)
-    void func_00144DF0();
+    void playFallAnim();
     void hitRider(cBoarder* rider);
-    void func_001446B8();
+    void playGetUpAnim();
     void resolveBody(float time, struct tIntersectInfo* info);
-    void func_001430F8(float time, struct tIntersectInfo* info);
+    void stepBody(float time, struct tIntersectInfo* info);
     t4Vector setupMass();
     void hitNode(cControllerNode* node);
     void hitRoller(cRollerNode* roller);
-    bool func_001450F8();
+    bool findGround();
     float getSnowForce(const tSurfData* surface, float depth, float depthSpeed); // the snow's push
     void func_0010EBC8(cBoarder* rider); // does nothing
     void func_0010EBD0(cControllerNode* node);
@@ -399,7 +399,7 @@ public:
     void func_001033D0();
     void func_00103660();
     void func_00103B88();
-    void func_00138C18();
+    void lookBehind();
 };
 
 // 0x650 (control state 4). Size 0x10.
@@ -524,11 +524,11 @@ public:
 
 // 0x720 (control state 15). Size 0x20.
 class cRailSlideControl;
-extern "C" void func_0013E220(cRailSlideControl* control, bool side); // turns him a quarter round
+extern "C" void turnOnRail(cRailSlideControl* control, bool side); // turns him a quarter round
 
 class cRailSlideControl : virtual public cBoarder, private cRailSlideControlState {
 public:
-    friend void func_0013E220(cRailSlideControl* control, bool side);
+    friend void turnOnRail(cRailSlideControl* control, bool side);
     void gainFocus(int previous);
     void loseFocus(int next);
     void update(const tControlCmd& cmd);
@@ -537,7 +537,7 @@ public:
     void func_00107628();
     void func_00107730(int arg);
     void func_00107FC8();
-    void func_0013E120();
+    void updateTurn();
 };
 
 // 0x740 (control state 16). Size 0x80.

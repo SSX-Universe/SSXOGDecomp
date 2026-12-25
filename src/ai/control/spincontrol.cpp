@@ -32,7 +32,7 @@ struct tSpinCmdView {
     float getFlip() const { return Flip / 31.0f; }
 };
 
-extern "C" void func_0013C838(cUnknown7E0Control* control, const tControlCmd& cmd, int active);
+extern "C" void turnBoardBySticks(cUnknown7E0Control* control, const tControlCmd& cmd, int active);
 
 // Descriptive name: keeps the pair of ends at least the limit from zero, on the side the first is on.
 static inline void keepTurning(float& high, float& low, float limit)
@@ -458,7 +458,7 @@ void cSpinControl::update(const tControlCmd& cmd)
         }
         // fall through
     case 1:
-        if (func_00111670(stick.getUnknown9(), stick.Unknown0)) {
+        if (updateTweak(stick.getUnknown9(), stick.Unknown0)) {
             AirCycle.clear();
         }
         break;
@@ -629,9 +629,9 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
     }
 
     bool moving = cmd.NaturalAirCmd.getUnknown14() != 0.0f || cmd.NaturalAirCmd.getUnknown20() != 0.0f;
-    bool free = !func_00111670(stick.getUnknown9(), stick.Unknown0);
+    bool free = !updateTweak(stick.getUnknown9(), stick.Unknown0);
     if (free) {
-        func_00111AF8(stick.getUnknown11(), (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
+        playPunchAnim(stick.getUnknown11(), (*reinterpret_cast<const int*>(&cmd) >> 12) & 1);
         if (tUnknown7E0ControlState::Unknown10) {
             if (moving) {
                 playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x51, 0, 5);
@@ -718,17 +718,17 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
     if (!moving && AirPredictor.getUnknown08() < 0.25f) {
         free = false;
     }
-    func_0013C838(this, cmd, free);
+    turnBoardBySticks(this, cmd, free);
     if (stick.Reset) {
         resetToPath(101.46069f);
     }
 }
 #endif
 
-INCLUDE_ASM("ai/control/spincontrol", func_0013C838);
+INCLUDE_ASM("ai/control/spincontrol", turnBoardBySticks);
 #ifdef SKIP_ASM
 // Turns the board by the two sticks while they are held, and lets it swing back when they aren't.
-extern "C" void func_0013C838(cUnknown7E0Control* control, const tControlCmd& cmd, int active)
+extern "C" void turnBoardBySticks(cUnknown7E0Control* control, const tControlCmd& cmd, int active)
 {
     float rate = (control->Entry->Stats[2] * 0.654503107f * (1.0f / 255.0f) + 0.54741764f) * 1.50271153f;
     float first = control->BoostPulse.X;

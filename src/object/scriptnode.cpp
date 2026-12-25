@@ -394,7 +394,7 @@ void cScriptNode::makeEffect(tScriptArgCommand* command)
         cControllerNode* node = Instance->m_pActiveNode;
         if (node) {
             ASSERT(isNodeType(node, 0x11));
-            node->func_00122C20(reinterpret_cast<tMakeNodeData*>(command));
+            node->addScriptData(reinterpret_cast<tMakeNodeData*>(command));
         }
         break;
     }

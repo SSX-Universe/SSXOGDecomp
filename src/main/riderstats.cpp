@@ -47,7 +47,7 @@ extern int D_002C4660; // set until the tables are filled
 extern tUnknownNamed* gBoardsByName[8];
 extern tUnknownNamed* gBoardsByThreshold[8];
 extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
-int func_00157290(tUnknownNamed** first, tUnknownNamed** second);
+int compareByName(tUnknownNamed** first, tUnknownNamed** second);
 int func_001572B8(tUnknownNamed** first, tUnknownNamed** second);
 extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
 bool func_001587F0();
@@ -98,9 +98,9 @@ struct tRacePlayerView {
 };
 #endif
 
-INCLUDE_ASM("main/riderstats", func_00157290__FPP13tUnknownNamedT0);
+INCLUDE_ASM("main/riderstats", compareByName__FPP13tUnknownNamedT0);
 #ifdef SKIP_ASM
-int func_00157290(tUnknownNamed** first, tUnknownNamed** second)
+int compareByName(tUnknownNamed** first, tUnknownNamed** second)
 {
     return libc__strcmp((*first)->Name, (*second)->Name);
 }
@@ -1174,7 +1174,7 @@ cUnknown1572D0::cUnknown1572D0()
             gBoardsByName[i] = reinterpret_cast<tUnknownNamed*>(&kBoardDefs[i]);
             gBoardsByThreshold[i] = reinterpret_cast<tUnknownNamed*>(&kBoardDefs[i]);
         }
-        func_0025A770(gBoardsByName, 8, 4, reinterpret_cast<int (*)(const void*, const void*)>(func_00157290));
+        func_0025A770(gBoardsByName, 8, 4, reinterpret_cast<int (*)(const void*, const void*)>(compareByName));
         func_0025A770(gBoardsByThreshold, 8, 4, reinterpret_cast<int (*)(const void*, const void*)>(func_001572B8));
     }
 }
@@ -1195,10 +1195,10 @@ bool func_001587F0()
 }
 #endif
 
-INCLUDE_ASM("main/riderstats", func_00158808__9cGameDataP10tRiderSlotP11tRacePlayer);
+INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP10tRiderSlotP11tRacePlayer);
 #ifdef SKIP_ASM
 // 80.7%: registers and the loops' induction variables
-void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
+void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
 {
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
     tRiderRecord* record = slot->Record;
@@ -1260,7 +1260,7 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
     }
     MEM_copy(player->Stats, def->Stats, 0x10);
     unsigned char averages[4];
-    func_00159178(averages, reinterpret_cast<const int*>(def->Stats));
+    averageStats(averages, reinterpret_cast<const int*>(def->Stats));
     for (int i = 0; i < 4; i++) {
         float bonus = courseDef->Unknown10[i] * 0.15f;
         if (board) {
@@ -1291,10 +1291,10 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
 }
 #endif
 
-INCLUDE_ASM("main/riderstats", func_00158C78__9cGameDataP9tRiderDefPCcP11tRacePlayer);
+INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP9tRiderDefPCcP11tRacePlayer);
 #ifdef SKIP_ASM
 // 76.1%: registers, and retail shares the end of the two equipment branches another way
-void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer* entry)
+void cGameData::setupRacePlayer(tRiderDef* riderDef, const char* name, tRacePlayer* entry)
 {
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
     const tRiderDefView* def = reinterpret_cast<const tRiderDefView*>(riderDef);
@@ -1335,7 +1335,7 @@ void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer
     if (name) {
         const tBoardDef* board = player->Board != 8 ? &kBoardDefs[player->Board] : 0;
         unsigned char averages[4];
-        func_00159178(averages, reinterpret_cast<const int*>(def->Stats));
+        averageStats(averages, reinterpret_cast<const int*>(def->Stats));
         for (int i = 0; i < 4; i++) {
             float bonus = 0.0f;
             if (board) {
@@ -1443,9 +1443,9 @@ int cGameData::getHeadModelId(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("main/riderstats", func_00159178__9cGameDataPUcPCi);
+INCLUDE_ASM("main/riderstats", averageStats__9cGameDataPUcPCi);
 #ifdef SKIP_ASM
-void cGameData::func_00159178(unsigned char* out, const int* values)
+void cGameData::averageStats(unsigned char* out, const int* values)
 {
     for (int i = 0; i < 4; i++) {
         int sum = 0;

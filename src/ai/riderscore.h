@@ -53,7 +53,7 @@ public:
     void updateTimes();
     void land();
     void writeToReplayFrame(cBxReplayFrame* frame);
-    void func_0010E648(cBxReplayFrame* frame);
+    void readFromReplayFrame(cBxReplayFrame* frame);
 
     /* 0x08 */ float AirTimeLeft; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel); descriptive name
     /* 0x10 */ t4Vector GuessLandPosition; // where he lands

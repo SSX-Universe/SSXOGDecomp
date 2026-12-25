@@ -43,7 +43,7 @@ void cWipeOutMotion::gainFocus(int previous)
     Unknown310 = Unknown290;
     Unknown290 = 10;
     Unknown1DC = kRSM_None;
-    func_00144DF0();
+    playFallAnim();
     cBoarder* rider = this;
     rider->Unknown208.RateSlide(0.0f, 2.0f);
     rider->Unknown1FC.RateSlide(0.0f, 2.0f);
@@ -158,7 +158,7 @@ void cWipeOutMotion::gainFocus(int previous)
     cWipeoutMotionState::OnGroundSec = 0.0f;
     SurfaceType = 0xA;
     RailslideMode = kRSM_None;
-    func_00144DF0();
+    playFallAnim();
 }
 #endif
 
@@ -183,7 +183,7 @@ void cWipeOutMotion::resolve()
         SnowOffset -= offset;
         Velocity -= GroundNormal * (Velocity * GroundNormal);
         Unknown160 = ~Velocity;
-        if (!func_001450F8() || GroundNormal.Vector.Z < 0.3f || !isSafeSurface(SurfaceType)) {
+        if (!findGround() || GroundNormal.Vector.Z < 0.3f || !isSafeSurface(SurfaceType)) {
             playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x7B, 0, 5);
             WipeOut.Unknown00 = Position;
             WipeOut.Unknown10 = GroundNormal;
@@ -207,7 +207,7 @@ void cWipeOutMotion::resolve()
         float slow = cWipeoutMotionState::OnGroundSec * 694.4444f + 833.3333f;
         slow = 2222.2222f < slow ? 2222.2222f : slow;
         if (sine < 0.1f && Unknown160 < slow && EA::Math::fAbs(Forward * GroundNormal) > 0.9f && updateGround()) {
-            func_001446B8();
+            playGetUpAnim();
             return;
         }
         SphereTree.setSphMask(gGetUpSphereMask);
@@ -222,14 +222,14 @@ void cWipeOutMotion::resolve()
             height = 0.0f;
         } else {
             push = GroundNormal * height;
-            func_00110EA8(push);
+            moveFromCollision(push);
         }
         tIntersectInfo info;
-        func_001430F8(time, &info);
+        stepBody(time, &info);
         if (height > 0.0f) {
-            func_00110EA8(-push);
+            moveFromCollision(-push);
         }
-        bool grounded = func_001450F8();
+        bool grounded = findGround();
         HitType = info.HitType;
         if (info.HitType != static_cast<tUnknown2E0>(3)) {
             if (!grounded || info.Inorm.Vector.Z > GroundNormal.Vector.Z) {
@@ -243,7 +243,7 @@ void cWipeOutMotion::resolve()
             }
             if ((cWipeoutMotionState::OnGroundSec == 0.0f && animation == 0x7C) || animation == 0x7B ||
                 animation == 0x7D) {
-                func_00144DF0();
+                playFallAnim();
                 AirPredictor.land();
             }
             cWipeoutMotionState::InAirSec = 0.0f;
@@ -335,7 +335,7 @@ void cWipeOutMotion::resolve()
                 } else {
                     playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x7A, 0, 5);
                 }
-                func_001446B8();
+                playGetUpAnim();
                 return;
             }
             NormalDivergence = 1000000.0f;
@@ -409,10 +409,10 @@ void cWipeOutMotion::setupBody()
 }
 #endif
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_001430F8__14cWipeOutMotionfP14tIntersectInfo);
+INCLUDE_ASM("ai/motion/wipeoutmotion", stepBody__14cWipeOutMotionfP14tIntersectInfo);
 #ifdef SKIP_ASM
 // Moves the body on by a time: gravity, damping and (early on) a pull towards the path, then puts the rider on it.
-void cWipeOutMotion::func_001430F8(float time, tIntersectInfo* info)
+void cWipeOutMotion::stepBody(float time, tIntersectInfo* info)
 {
     t4Vector centre = setupMass();
     float damping = 0.5f;
@@ -598,11 +598,11 @@ void cWipeOutMotion::hitRoller(cRollerNode* roller)
 }
 #endif
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_001446B8__14cWipeOutMotion);
+INCLUDE_ASM("ai/motion/wipeoutmotion", playGetUpAnim__14cWipeOutMotion);
 #ifdef SKIP_ASM
 // Starts the animation for getting up. It depends on how he lies to the point he is to face; the rotation and the
 // place are changed so that he doesn't jump.
-void cWipeOutMotion::func_001446B8()
+void cWipeOutMotion::playGetUpAnim()
 {
     const float limit = 0.70710677f;
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
@@ -684,10 +684,10 @@ void cWipeOutMotion::func_001446B8()
 }
 #endif
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00144DF0__14cWipeOutMotion);
+INCLUDE_ASM("ai/motion/wipeoutmotion", playFallAnim__14cWipeOutMotion);
 #ifdef SKIP_ASM
 // Starts the animation for the way he falls, by which way up he meets the ground.
-void cWipeOutMotion::func_00144DF0()
+void cWipeOutMotion::playFallAnim()
 {
     bool lying = D_002AC2C0[reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08].Unknown04 == 0x11;
     float along = Up * GroundNormal;
@@ -767,10 +767,10 @@ float cWipeOutMotion::getSnowForce(const tSurfData* surface, float depth, float 
 }
 #endif
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_001450F8__14cWipeOutMotion);
+INCLUDE_ASM("ai/motion/wipeoutmotion", findGround__14cWipeOutMotion);
 #ifdef SKIP_ASM
 // Looks for the ground under the body, 400 either way along the old normal.
-bool cWipeOutMotion::func_001450F8()
+bool cWipeOutMotion::findGround()
 {
     tIntersectInfo info;
     t4Vector reach = 400.0f * GroundNormal;
@@ -907,15 +907,15 @@ void cWipeOutRecoverMotion::readFromReplayFrame(cBxReplayFrame* frame)
 INCLUDE_ASM("ai/motion/wipeoutmotion", _GLOBAL_$I$gainFocus__14cWipeOutMotioni);
 
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C18__10cRigidBodyRC8t4Vector);
+INCLUDE_ASM("ai/motion/wipeoutmotion", addMomentum__10cRigidBodyRC8t4Vector);
 #ifdef SKIP_ASM
-void cRigidBody::func_00145C18(const t4Vector& offset)
+void cRigidBody::addMomentum(const t4Vector& offset)
 {
     func_0012F1F8(Pose.P, offset);
 }
 #endif
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cRigidBody::func_00145C18(const t4Vector& offset)
+void cRigidBody::addMomentum(const t4Vector& offset)
 {
     func_001108D0(Pose.P, offset);
 }

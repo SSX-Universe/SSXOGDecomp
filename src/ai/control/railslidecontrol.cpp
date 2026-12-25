@@ -206,7 +206,7 @@ void cRailSlideControl::update(const tControlCmd& cmd)
             }
             moveCrouch(0.0f);
             if (Crouch.X == 0.0f && turn != 0.0f) {
-                func_0013E220(this, 0.0f < turn);
+                turnOnRail(this, 0.0f < turn);
             }
         } else {
             setupRailBalance(turn);
@@ -217,7 +217,7 @@ void cRailSlideControl::update(const tControlCmd& cmd)
             }
         }
     } else if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
-        func_0013E120();
+        updateTurn();
     }
     if (stick.Reset) {
         resetToPath(101.46069f);
@@ -231,7 +231,7 @@ void cRailSlideControl::update(const tControlCmd& cmd)
 void cRailSlideControl::loseFocus(int next)
 {
     func_0011D038(false, false);
-    func_0013E120();
+    updateTurn();
 }
 #endif
 #endif
@@ -244,10 +244,10 @@ void cRailSlideControl::loseFocus(int next)
 }
 #endif
 
-INCLUDE_ASM("ai/control/railslidecontrol", func_0013E120__17cRailSlideControl);
+INCLUDE_ASM("ai/control/railslidecontrol", updateTurn__17cRailSlideControl);
 #ifdef SKIP_ASM
 
-void cRailSlideControl::func_0013E120()
+void cRailSlideControl::updateTurn()
 {
     switch (cRailSlideControlState::RailTurn) {
     case 3:
@@ -281,11 +281,11 @@ void cRailSlideControl::func_0013E120()
 }
 #endif
 
-INCLUDE_ASM("ai/control/railslidecontrol", func_0013E220);
+INCLUDE_ASM("ai/control/railslidecontrol", turnOnRail);
 #ifdef SKIP_ASM
 // 99.6%: retail holds the new step in v1 at the join of each switch, ours in v0.
 // Turns the rider a quarter round on the rail, to one side or the other.
-void func_0013E220(cRailSlideControl* control, bool side)
+void turnOnRail(cRailSlideControl* control, bool side)
 {
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(control->Unknown6CF4);
     float heading = player->Unknown18;

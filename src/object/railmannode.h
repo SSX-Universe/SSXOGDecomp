@@ -289,8 +289,8 @@ public:
     void loseFocus();
     void expire(const bool runscript);
     void signal(int signal, float arg);
-    void func_00127188(); // switches the rail on
-    void func_001271B8(); // switches it off
+    void enableRail(); // switches the rail on
+    void disableRail(); // switches it off
     void writeToReplayFrame(cBxReplayFrame* data);
 };
 
@@ -544,7 +544,7 @@ public:
     cUVScrollNode(const int bucket, cBxReplayFrame* data);
     virtual ~cUVScrollNode();
     virtual void update();
-    void func_00128870();
+    void readScrollData();
     void render();
     void renderMeshes(int* meshes, int count); // draws it with only these meshes scrolled
     void signal(int signal, float arg);
@@ -564,12 +564,12 @@ class cTexFlip {
 public:
     cTexFlip();
     void init(tInstanceRecord* inst, int texIndex); // finds the instance's flipping materials
-    void func_00129308(int* meshes, int* count); // lists the model's meshes whose material flips (up to 9)
+    void findFlipMeshes(int* meshes, int* count); // lists the model's meshes whose material flips (up to 9)
     void setTexIndex(int index); // picks the texture to show
     void applyTextures(int* saved); // puts the flip's texture in the materials; saved gets what they had
     void restoreTextures(int* saved); // puts those back
-    void func_00129548(); // draws the instance
-    void func_001295F8();
+    void render(); // draws the instance
+    void drawModel();
     int getNumTextures() const { return Flips[0]->NumTextures; } // SSX 3's name
 
     /* 0x00 */ tInstanceRecord* Instance;
@@ -754,7 +754,7 @@ public:
     cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data);
     cFlagNode(const int bucket, cBxReplayFrame* data);
     void update();
-    void func_0012AE78(); // sets it up from the script data and makes the mesh
+    void setupFlag(); // sets it up from the script data and makes the mesh
     void render();
     void writeToReplayFrame(cBxReplayFrame* data);
 
@@ -891,7 +891,7 @@ public:
     cCrowdBoxNode(const int bucket, cBxReplayFrame* data);
     void initState(); // empties it
     void animate(); // the next frame of every block
-    virtual void func_00122C20(tMakeNodeData* data); // adds a kind of spectator (a tMakeCrowdBoxData)
+    virtual void addScriptData(tMakeNodeData* data); // adds a kind of spectator (a tMakeCrowdBoxData)
     void layOut(); // sets it up from the instance once the kinds are in
     int pickKind(tCrowdRow* row); // picks a kind at random
     void chooseRowTypes(int detail); // gives each row its type
@@ -1130,7 +1130,7 @@ public:
     cRailManNode(const int bucket, cBxReplayFrame* data);
     virtual ~cRailManNode();
     void writeToReplayFrame(cBxReplayFrame* data);
-    void func_00148ED8(int index);
+    void isEvent8JustSet(int index);
     static void addRail(int id, int enable);
 
     /* 0x28 */ tRailInfo RailInfo[128];

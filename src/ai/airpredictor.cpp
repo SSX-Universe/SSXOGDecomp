@@ -148,9 +148,9 @@ void cAirPredictor::writeToReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("ai/airpredictor", func_0010E648__13cAirPredictorP14cBxReplayFrame);
+INCLUDE_ASM("ai/airpredictor", readFromReplayFrame__13cAirPredictorP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cAirPredictor::func_0010E648(cBxReplayFrame* frame)
+void cAirPredictor::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(this), 0x60);
     ASSERT(StateSize == 0x60);

@@ -414,9 +414,9 @@ int cGameData::hasOpenedUntracked()
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00152EE8__9cGameDatai);
+INCLUDE_ASM("main/gamedata", hasCareer__9cGameDatai);
 #ifdef SKIP_ASM
-bool cGameData::func_00152EE8(int player)
+bool cGameData::hasCareer(int player)
 {
     return Slots[findSlot(player)].Career != 0;
 }
@@ -1824,7 +1824,7 @@ void cGameData::func_00156388()
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], Roster.Players);
+            setupRacePlayer(&Slots[i], Roster.Players);
             Roster.NumPlayers = 1;
             break;
         }
@@ -1839,23 +1839,23 @@ void cGameData::setupLesson()
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], Roster.Players);
+            setupRacePlayer(&Slots[i], Roster.Players);
             break;
         }
     }
     switch (D_002852F8.Language) {
     case 1:
     default:
-        func_00158C78(&gRiderRecords[1], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[1], 0, &Roster.Players[1]);
         break;
     case 3:
-        func_00158C78(&gRiderRecords[6], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[6], 0, &Roster.Players[1]);
         break;
     case 2:
-        func_00158C78(&gRiderRecords[2], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[2], 0, &Roster.Players[1]);
         break;
     case 0:
-        func_00158C78(&gRiderRecords[3], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[3], 0, &Roster.Players[1]);
         break;
     }
     Roster.NumPlayers = 1;
@@ -1877,7 +1877,7 @@ void cGameData::setupRandomRoster()
     }
     SORT_shell(24, keys, order);
     for (i = 0; i < Roster.NumPlayers; i++) {
-        func_00158C78(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
+        setupRacePlayer(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
     }
 }
 #endif
@@ -1898,7 +1898,7 @@ void cGameData::setupComputers()
     }
     SORT_shell(24, keys, order);
     for (i = 0; i < Roster.NumPlayers; i++) {
-        func_00158C78(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
+        setupRacePlayer(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
     }
     D_002C4680 = 0;
 }
@@ -1932,7 +1932,7 @@ void cGameData::setupRace()
             used |= 1 << Slots[i].Record->Rider;
             career = Slots[i].Career;
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], &Roster.Players[count]);
+            setupRacePlayer(&Slots[i], &Roster.Players[count]);
             count++;
             Slots[i].Record->Outfit = saved;
             if (count > Roster.NumPlayers - 1) {
@@ -1943,10 +1943,10 @@ void cGameData::setupRace()
     for (int k = 0; k < 24; k++) {
         if ((used & (1 << gRiderRecords[k].Unknown00)) == 0) {
             if (career) {
-                func_00158C78(&gRiderRecords[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
+                setupRacePlayer(&gRiderRecords[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
                               &Roster.Players[count]);
             } else {
-                func_00158C78(&gRiderRecords[k], 0, &Roster.Players[count]);
+                setupRacePlayer(&gRiderRecords[k], 0, &Roster.Players[count]);
             }
             count++;
             if (count > Roster.NumPlayers - 1) {
@@ -1976,7 +1976,7 @@ void cGameData::setupVersus()
                 }
             }
             Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
-            func_00158808(&Slots[i], &Roster.Players[count]);
+            setupRacePlayer(&Slots[i], &Roster.Players[count]);
             Slots[i].Record->Outfit = saved;
             count++;
         }
@@ -2042,7 +2042,7 @@ void cGameData::resetProgress(int rider)
             career->OpenOutfits |= 1 << i;
         }
     }
-    func_00159178(career->Unknown0C, &gRiderRecords[rider].Unknown08);
+    averageStats(career->Unknown0C, &gRiderRecords[rider].Unknown08);
     for (i = 0; i < 4; i++) {
         career->Unknown10[i] = static_cast<int>(career->Unknown0C[i] * 0.3f + 0.5f);
     }

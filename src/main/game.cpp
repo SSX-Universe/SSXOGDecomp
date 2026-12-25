@@ -80,7 +80,7 @@ public:
 extern "C" {
 // Not named yet, in units that are not split.
 extern "C" void stopScript(cBxCamera* camera);
-void func_0015C980();
+void holdPicture();
 }
 extern tRaceRoster D_0027B810;
 extern char gAnimBankMan[];
@@ -133,9 +133,9 @@ public:
     char Unknown0[0xC];
 };
 
-void func_0015F500(void* control, void* camera);
+void addPlayerCamera(void* control, void* camera);
 extern "C" {
-void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
+void setCameraRider(cBxCamera* camera, cBoarder* rider);
 void update__7cReplay(cReplay* replay);
 void func_001CB670(cUnknown2913B0* state);
 int SYNCTASK_run(int value);
@@ -718,7 +718,7 @@ void cGame::createViews()
     ASSERT(NumViews <= 4);
     for (int i = 0; i < NumViews; i++) {
         Views[i].Camera = new ("Camera", 0x80000000) cBxCamera;
-        func_0015F500(CamControl, Views[i].Camera);
+        addPlayerCamera(CamControl, Views[i].Camera);
         if (i < AI->NumberOfPlayersAllocated) {
             tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(AI->Players[i]);
             Views[i].Boarder = player ? player->Boarder : 0;
@@ -728,7 +728,7 @@ void cGame::createViews()
             Views[i].Boarder = AI->Boarders[0];
         }
         reinterpret_cast<tUnknownRiderView*>(Views[i].Boarder)->Unknown24 = i;
-        func_0015BBE0(Views[i].Camera, Views[i].Boarder);
+        setCameraRider(Views[i].Camera, Views[i].Boarder);
     }
     divideScreen(this);
 }
@@ -785,7 +785,7 @@ void cGame::resetViews()
     for (int i = 0; i < NumViews; i++) {
         cBoarder* rider = getViewRider(AI, i);
         reinterpret_cast<tUnknownRiderView*>(Views[i].Boarder)->Unknown24 = i;
-        func_0015BBE0(Views[i].Camera, rider);
+        setCameraRider(Views[i].Camera, rider);
     }
     LeaderView = 0;
 }
@@ -851,7 +851,7 @@ void cGame::restart()
         func_00181D40(i)->Camera->reset();
     }
     stopScript(func_00181D40(0)->Camera);
-    func_0015C980();
+    holdPicture();
     if (Replay) {
         Replay->reset();
     }
@@ -875,7 +875,7 @@ void cGame::restartRiders()
         func_00181D40(i)->Camera->reset();
     }
     stopScript(func_00181D40(0)->Camera);
-    func_0015C980();
+    holdPicture();
     if (Replay) {
         Replay->reset();
     }

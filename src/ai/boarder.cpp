@@ -185,7 +185,7 @@ struct tRiderResetWait {
     float Unknown10;
 };
 
-// What the rider passes to its handler for the rail (func_0010A088), kept at the handler's 0x510.
+// What the rider passes to its handler for the rail (startWipeout), kept at the handler's 0x510.
 struct tRiderFrame {
     t4vect Rows[3];
     float Unknown30;
@@ -536,7 +536,7 @@ void cBoarder::initAlways()
     t4Vector position = t4Vector(AIPath->Start, 1.0f) +
                         getStartGateHorizOffset() * direction;
     putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
-    this->func_00113180();
+    this->updateSkeleton();
 
     SnowDensity = D_002852F8.getGame()->SnowDensity;
     CurGrab = kIS_NoGrab;
@@ -656,7 +656,7 @@ void cBoarder::func_00117180()
 #ifdef SKIP_ASM
 void cBoarder::func_00117190()
 {
-    getUnknown46C0().func_0015F700();
+    getUnknown46C0().startReplayCamera();
 }
 #endif
 
@@ -839,7 +839,7 @@ void cBoarder::update()
             now = 0.0f;
         }
         SnowDensity = rateslide(SnowDensity, now, 1.0f / 120.0f);
-        func_00111E98();
+        updateExtraAnim();
 
         tComputerInput input;
         getControlCmd(&input);
@@ -864,7 +864,7 @@ void cBoarder::update()
         cGame* current = D_002852F8.getGame();
         int state = current->AI->CurrentAIState;
         if (state != 1 && state != 5) {
-            func_0010E6D8();
+            checkOpponentCollisions();
         }
         updateLeanOffset();
     }
@@ -934,7 +934,7 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
         ASSERT(Unknown6CF8 != 0);
         readBoarderAnimStates(Unknown6CF8, data);
     }
-    AirPredictor.func_0010E648(data);
+    AirPredictor.readFromReplayFrame(data);
     getScoring()->readFromReplayFrame(data);
     GroundHint.func_0010DDD0();
     cAirMotion::readFromReplayFrame(data);
@@ -2352,7 +2352,7 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int fla
         setMotionState(2);
         setControlState(3);
     }
-    func_00110E58();
+    updateCollideInfo();
     if (IsResetFree) {
         getScoring()->evReset();
         IsResetFree = 0;
@@ -2583,9 +2583,9 @@ void cBoarder::func_0011D830(const tAIUnknownWipeOut& wipeOut)
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", func_0010A088__8cBoarderPC11tRiderFrame);
+INCLUDE_ASM("ai/boarder", startWipeout__8cBoarderPC11tRiderFrame);
 #ifdef SKIP_ASM
-void cBoarder::func_0010A088(const tRiderFrame* frame)
+void cBoarder::startWipeout(const tRiderFrame* frame)
 {
     tRiderFrame* kept = reinterpret_cast<tRiderFrame*>(reinterpret_cast<char*>(Handler) + 0x510);
     kept->Rows[0].copyQuad(frame->Rows[0]);

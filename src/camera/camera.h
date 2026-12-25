@@ -355,8 +355,8 @@ extern "C" {
 void restartView(cBxCamera* camera);
 int isScriptPlaying(cBxCamera* camera);
 extern "C" void stopScript(cBxCamera* camera);
-void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
-void func_0015C980();
+void setCameraRider(cBxCamera* camera, cBoarder* rider);
+void holdPicture();
 }
 
 #endif /* CAMERA_CAMERA_H */

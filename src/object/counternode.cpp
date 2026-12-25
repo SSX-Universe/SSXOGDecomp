@@ -387,7 +387,7 @@ INCLUDE_ASM("object/counternode", getBounds__15cControllerNode);
 // Inline in counternode.h.
 #endif
 
-INCLUDE_ASM("object/counternode", func_00122C20__15cControllerNodeP13tMakeNodeData);
+INCLUDE_ASM("object/counternode", addScriptData__15cControllerNodeP13tMakeNodeData);
 #ifdef SKIP_ASM
 // Inline in counternode.h.
 #endif

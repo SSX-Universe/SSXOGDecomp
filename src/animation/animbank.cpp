@@ -863,7 +863,7 @@ void cUnknown149138::fadeOut(int frames)
         rate = -speed;
         Unknown208 = 0;
     } else {
-        func_00147CC8();
+        holdLastFrame();
         rate = speed;
     }
     Unknown0C = rate * -30.0f / static_cast<float>(frames * 60);
@@ -954,9 +954,9 @@ extern "C" int func_00147BF8(cUnknown149138* state)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00147CC8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", holdLastFrame__14cUnknown149138);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00147CC8()
+void cUnknown149138::holdLastFrame()
 {
     Unknown208 = static_cast<int>(Unknown224[0]->Unknown08->Count) - 1;
 }
@@ -1241,9 +1241,9 @@ extern "C" int func_001486C8(cUnknown148998* self)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148760__14cUnknown148998f);
+INCLUDE_ASM("animation/animbank", changeHeadingOffset__14cUnknown148998f);
 #ifdef SKIP_ASM
-void cUnknown148998::func_00148760(float amount)
+void cUnknown148998::changeHeadingOffset(float amount)
 {
     for (cUnknown149138* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
@@ -1346,9 +1346,9 @@ extern "C" cUnknown149138* newState(cUnknownStateList* self)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148A38__14cUnknown148998);
+INCLUDE_ASM("animation/animbank", clearHoldFrames__14cUnknown148998);
 #ifdef SKIP_ASM
-void cUnknown148998::func_00148A38()
+void cUnknown148998::clearHoldFrames()
 {
     for (cUnknown149138* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
@@ -1357,9 +1357,9 @@ void cUnknown148998::func_00148A38()
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148A70__14cUnknown148998i);
+INCLUDE_ASM("animation/animbank", clearHoldFramesOfType__14cUnknown148998i);
 #ifdef SKIP_ASM
-void cUnknown148998::func_00148A70(int value)
+void cUnknown148998::clearHoldFramesOfType(int value)
 {
     for (cUnknown149138* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
@@ -1370,9 +1370,9 @@ void cUnknown148998::func_00148A70(int value)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148AA8__14cUnknown148998);
+INCLUDE_ASM("animation/animbank", clearAllExpired__14cUnknown148998);
 #ifdef SKIP_ASM
-void cUnknown148998::func_00148AA8()
+void cUnknown148998::clearAllExpired()
 {
     for (cUnknown149138* state = Head; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
@@ -1479,25 +1479,25 @@ bool cUnknown149138::isAtClipStart()
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DB0__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", setHoldFrame__14cUnknown149138i);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00148DB0(int value)
+void cUnknown149138::setHoldFrame(int value)
 {
     Unknown208 = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DB8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", clearHoldFrame__14cUnknown149138);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00148DB8()
+void cUnknown149138::clearHoldFrame()
 {
     Unknown208 = 1000;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DC8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", hasHoldFrame__14cUnknown149138);
 #ifdef SKIP_ASM
-bool cUnknown149138::func_00148DC8()
+bool cUnknown149138::hasHoldFrame()
 {
     return Unknown208 < 1000;
 }
@@ -1535,265 +1535,265 @@ void cUnknown149138::func_00148DF0(int value)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148DF8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", clearExpired__14cUnknown149138);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00148DF8()
+void cUnknown149138::clearExpired()
 {
     Unknown210 = 0;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E00__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", setExpired__14cUnknown149138);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00148E00()
+void cUnknown149138::setExpired()
 {
     Unknown210 = 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E10__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getExpired__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E10()
+int cUnknown149138::getExpired()
 {
     return Unknown210;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E18__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent14JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E18()
+int cUnknown149138::isEvent14JustSet()
 {
     return words()[0] >> 14 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E28__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent14Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E28()
+int cUnknown149138::isEvent14Set()
 {
     return words()[1] >> 14 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E38__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent13JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E38()
+int cUnknown149138::isEvent13JustSet()
 {
     return words()[0] >> 13 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E48__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent13Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E48()
+int cUnknown149138::isEvent13Set()
 {
     return words()[1] >> 13 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E58__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent12JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E58()
+int cUnknown149138::isEvent12JustSet()
 {
     return words()[0] >> 12 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E68__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent12Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E68()
+int cUnknown149138::isEvent12Set()
 {
     return words()[1] >> 12 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E78__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent11JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E78()
+int cUnknown149138::isEvent11JustSet()
 {
     return words()[0] >> 11 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E88__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent11Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E88()
+int cUnknown149138::isEvent11Set()
 {
     return words()[1] >> 11 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148E98__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent10JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148E98()
+int cUnknown149138::isEvent10JustSet()
 {
     return words()[0] >> 10 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148EA8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent10Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148EA8()
+int cUnknown149138::isEvent10Set()
 {
     return words()[1] >> 10 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148EB8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent9JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148EB8()
+int cUnknown149138::isEvent9JustSet()
 {
     return words()[0] >> 9 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148EC8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent9Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148EC8()
+int cUnknown149138::isEvent9Set()
 {
     return words()[1] >> 9 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148ED8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent8JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148ED8()
+int cUnknown149138::isEvent8JustSet()
 {
     return words()[0] >> 8 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148EE8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent8Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148EE8()
+int cUnknown149138::isEvent8Set()
 {
     return words()[1] >> 8 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148EF8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent7JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148EF8()
+int cUnknown149138::isEvent7JustSet()
 {
     return (words()[0] & 0x80) != 0;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F08__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent7Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F08()
+int cUnknown149138::isEvent7Set()
 {
     return (words()[1] & 0x80) != 0;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F18__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent6JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F18()
+int cUnknown149138::isEvent6JustSet()
 {
     return words()[0] >> 6 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F28__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent6Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F28()
+int cUnknown149138::isEvent6Set()
 {
     return words()[1] >> 6 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F38__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent5JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F38()
+int cUnknown149138::isEvent5JustSet()
 {
     return words()[0] >> 5 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F48__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent5Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F48()
+int cUnknown149138::isEvent5Set()
 {
     return words()[1] >> 5 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F58__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent4JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F58()
+int cUnknown149138::isEvent4JustSet()
 {
     return words()[0] >> 4 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F68__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent4Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F68()
+int cUnknown149138::isEvent4Set()
 {
     return words()[1] >> 4 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F78__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent3JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F78()
+int cUnknown149138::isEvent3JustSet()
 {
     return words()[0] >> 3 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F88__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent3Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F88()
+int cUnknown149138::isEvent3Set()
 {
     return words()[1] >> 3 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148F98__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent2JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148F98()
+int cUnknown149138::isEvent2JustSet()
 {
     return words()[0] >> 2 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148FA8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent2Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148FA8()
+int cUnknown149138::isEvent2Set()
 {
     return words()[1] >> 2 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148FB8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent1JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148FB8()
+int cUnknown149138::isEvent1JustSet()
 {
     return words()[0] >> 1 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148FC8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent1Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148FC8()
+int cUnknown149138::isEvent1Set()
 {
     return words()[1] >> 1 & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148FD8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent0JustSet__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148FD8()
+int cUnknown149138::isEvent0JustSet()
 {
     return words()[0] & 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00148FE8__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", isEvent0Set__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00148FE8()
+int cUnknown149138::isEvent0Set()
 {
     return words()[1] & 1;
 }
@@ -1815,33 +1815,33 @@ int cUnknown149138::func_00149000()
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149008__14cUnknown149138if);
+INCLUDE_ASM("animation/animbank", setWeight__14cUnknown149138if);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00149008(int index, float value)
+void cUnknown149138::setWeight(int index, float value)
 {
     Unknown1F4[index] = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149018__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", getWeight__14cUnknown149138i);
 #ifdef SKIP_ASM
-float cUnknown149138::func_00149018(int index)
+float cUnknown149138::getWeight(int index)
 {
     return Unknown1F4[index];
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149028__14cUnknown149138if);
+INCLUDE_ASM("animation/animbank", setFrame__14cUnknown149138if);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00149028(int index, float value)
+void cUnknown149138::setFrame(int index, float value)
 {
     Unknown1E8[index] = value < 0.0f ? 0.0f : value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149058__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", getFrame__14cUnknown149138i);
 #ifdef SKIP_ASM
-float cUnknown149138::func_00149058(int index)
+float cUnknown149138::getFrame(int index)
 {
     return Unknown1E8[index];
 }
@@ -1863,50 +1863,50 @@ int cUnknown149138::func_00149070()
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149078__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", setId__14cUnknown149138i);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00149078(int value)
+void cUnknown149138::setId(int value)
 {
     Unknown1DC = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149080__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getId__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00149080()
+int cUnknown149138::getId()
 {
     return Unknown1DC;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149088__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", setCount__14cUnknown149138i);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00149088(int value)
+void cUnknown149138::setCount(int value)
 {
     Unknown1E4 = value;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149090__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getCount__14cUnknown149138);
 #ifdef SKIP_ASM
-int cUnknown149138::func_00149090()
+int cUnknown149138::getCount()
 {
     return Unknown1E4;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149098__14cUnknown149138iP12cUnknownClip);
+INCLUDE_ASM("animation/animbank", setAnim__14cUnknown149138iP12cUnknownClip);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00149098(int index, cUnknownClip* clip)
+void cUnknown149138::setAnim(int index, cUnknownClip* clip)
 {
     ASSERT(index < 3);
     Unknown224[index] = clip;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_001490B0__14cUnknown149138i);
+INCLUDE_ASM("animation/animbank", getAnim__14cUnknown149138i);
 #ifdef SKIP_ASM
-cUnknownClip* cUnknown149138::func_001490B0(int index)
+cUnknownClip* cUnknown149138::getAnim(int index)
 {
     return Unknown224[index];
 }
@@ -1930,17 +1930,17 @@ extern "C" void initStateNode(cUnknownStateNode* self)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149128__14cUnknown149138);
+INCLUDE_ASM("animation/animbank", getRider__14cUnknown149138);
 #ifdef SKIP_ASM
-cUnknownRider* cUnknown149138::func_00149128()
+cUnknownRider* cUnknown149138::getRider()
 {
     return Unknown220;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", func_00149130__14cUnknown149138P13cUnknownRider);
+INCLUDE_ASM("animation/animbank", setRider__14cUnknown149138P13cUnknownRider);
 #ifdef SKIP_ASM
-void cUnknown149138::func_00149130(cUnknownRider* rider)
+void cUnknown149138::setRider(cUnknownRider* rider)
 {
     Unknown220 = rider;
 }

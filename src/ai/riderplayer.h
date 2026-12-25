@@ -17,8 +17,8 @@ public:
     int func_00150EE0();
     int isClipFinished(); // whether the clip has ended
     float getClipProgress();
-    void func_001110B8(float value); // passed on to the clip mixer at 0x20
-    void func_00111F90(int value);
+    void changeHeadingOffset(float value); // passed on to the clip mixer at 0x20
+    void clearHoldFrame(int value);
     void func_00115420(float value);
     void setHeadingOffset(float angle) { Unknown18 = minradian(angle); } // descriptive name
 

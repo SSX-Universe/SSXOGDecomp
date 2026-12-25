@@ -136,7 +136,7 @@ extern "C" int queueRiderLoad(tUnknown1E8970* loader, cBoarder* rider, int flag,
 void func_001E9510(tUnknown1E8970* loader, int flags);
 extern "C" void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void debug_printf(const char* format, ...);
-extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai);
+extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai);
 extern "C" void updateBoarderPose(void* player);
 extern "C" int func_00154078(cGameData* table);
 int getShowoffMedal(int arg, int track);
@@ -146,11 +146,11 @@ extern "C" int func_00181638(cInput* input, int button);
 extern "C" int func_00181688(cInput* input, int button);
 extern "C" int isScriptPlaying(cBxCamera* camera);
 extern "C" void stopScript(cBxCamera* camera);
-extern "C" void func_0015C980();
+extern "C" void holdPicture();
 extern "C" void clearAllNew__9cGameData(cGameData* table);
 extern "C" int MEM_totalunused();
 int MEM_largestunused();
-extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
+extern "C" void setCameraRider(cBxCamera* camera, cBoarder* rider);
 
 // The sound banks' first instance, +0x8C (2 while it loads).
 static inline int soundBankState()
@@ -341,7 +341,7 @@ void cAI::resetRace(int load, int restart)
         Boarders[i]->initAlways();
         cBxCamera* camera = Boarders[i]->getViewCamera();
         if (camera) {
-            func_0015BBE0(camera, Boarders[i]);
+            setCameraRider(camera, Boarders[i]);
         }
     }
     for (int j = 5; j >= 0; j--) {
@@ -849,7 +849,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
             }
         } else {
             if (pressed) {
-                func_0015C980();
+                holdPicture();
                 gpBXAudio->STREAM_Purge(2);
                 gpBXAudio->func_00209730(0);
             } else if (!done) {
@@ -1145,8 +1145,8 @@ void cRaceHandler::OnUpdate(cAI& ai)
     for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->updateBoost();
     }
-    func_00103DF8(this, ai);
-    func_001037F0(ai);
+    UpdateGroupAI(this, ai);
+    UpdateRankingPlacement(ai);
     if (raceSettings(gGameData).Race.Mode == 3 || raceSettings(gGameData).Race.Mode == 5) {
         ai.EventTimer -= 1.0f / 60.0f;
         bool expired = ai.EventTimer <= 0.0f;
@@ -1324,7 +1324,7 @@ INCLUDE_ASM("ai/ai", OnGainState__15cEndRaceHandlerR3cAI);
 // 89.70%: checked against the assembly; the behaviour is the same; registers differ.
 void cEndRaceHandler::OnGainState(cAI& ai)
 {
-    func_00103DB8(ai);
+    clearTargets(ai);
     D_002852F8.getGame()->showLeaderFirst();
     D_002852F8.getGame()->useOneView();
     gpBXAudio->func_00207088(9);
@@ -1506,20 +1506,20 @@ void cPostAI::update()
         cBoarder* boarder = D_002852F8.getGame()->getRider(i);
         boarder->updateAnimation();
         if (isRiderLoaded(boarder)) {
-            boarder->func_00113180();
+            boarder->updateSkeleton();
         }
-        boarder->func_00110E58();
+        boarder->updateCollideInfo();
         boarder->PrevGridCell = boarder->GridCell;
     }
     D_002852F8.getGame()->AI->updateEyesView();
 }
 #endif
 
-INCLUDE_ASM("ai/ai", func_001032D0__7cPostAI);
+INCLUDE_ASM("ai/ai", poseRiders__7cPostAI);
 #ifdef SKIP_ASM
 // 93.8%: checked against the assembly; the behaviour is the same; retail tests the loaded flag twice in a row
 // (bnez, beqz).
-void cPostAI::func_001032D0()
+void cPostAI::poseRiders()
 {
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         cBoarder* boarder = D_002852F8.getGame()->getRider(i);
@@ -1528,9 +1528,9 @@ void cPostAI::func_001032D0()
             if (boarder->Unknown6CF8) {
                 updateBoarderPose(boarder->Unknown6CF8);
             }
-            boarder->func_00113180();
+            boarder->updateSkeleton();
         }
-        boarder->func_00110E58();
+        boarder->updateCollideInfo();
         boarder->PrevGridCell = boarder->GridCell;
     }
     D_002852F8.getGame()->OverlapMan->sortEdges();

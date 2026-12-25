@@ -575,9 +575,9 @@ cRailNode::cRailNode(const int bucket, tInstanceRecord* inst, tMakeRailData* dat
     StateRail = data->Rail;
     StateTime = EA::Math::floatToInt(data->Time * 60.0f);
     if (data->Enable) {
-        func_00127188();
+        enableRail();
     } else {
-        func_001271B8();
+        disableRail();
     }
 }
 #endif
@@ -642,26 +642,26 @@ INCLUDE_ASM("object/railmannode", signal__9cRailNodeif);
 void cRailNode::signal(int signal, float arg)
 {
     if (signal == 0) {
-        func_001271B8();
+        disableRail();
     } else if (signal == 1) {
-        func_00127188();
+        enableRail();
     } else {
         cControllerNode::signal(signal, arg);
     }
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00127188__9cRailNode);
+INCLUDE_ASM("object/railmannode", enableRail__9cRailNode);
 #ifdef SKIP_ASM
-void cRailNode::func_00127188()
+void cRailNode::enableRail()
 {
     getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags |= 1;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_001271B8__9cRailNode);
+INCLUDE_ASM("object/railmannode", disableRail__9cRailNode);
 #ifdef SKIP_ASM
-void cRailNode::func_001271B8()
+void cRailNode::disableRail()
 {
     getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags &= ~1;
 }
@@ -1139,7 +1139,7 @@ cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* 
     TimeOff = data->TimeOff;
     StateUnknown18 = 0;
     StateUnknown08 = data->Type;
-    func_00128870();
+    readScrollData();
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
 }
 #endif
@@ -1151,16 +1151,16 @@ cUVScrollNode::cUVScrollNode(const int bucket, cBxReplayFrame* data) : cControll
     data->read(reinterpret_cast<char*>(static_cast<cUVScrollNodeState*>(this)), sizeof(cUVScrollNodeState));
     ASSERT(cUVScrollNodeState::StateSize == sizeof(cUVScrollNodeState));
     ScrollData = reinterpret_cast<tMakeUVScrollData*>(readReplayNodeData(data, data));
-    func_00128870();
+    readScrollData();
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00128870__13cUVScrollNode);
+INCLUDE_ASM("object/railmannode", readScrollData__13cUVScrollNode);
 #ifdef SKIP_ASM
 // 77.25%: differing rows checked against the assembly; the behaviour is the same; retail reads the model's table, the model and its
 // mesh count between the four copies from the data
 // Takes the scroll and the times from the script data, and the count of the model's meshes.
-void cUVScrollNode::func_00128870()
+void cUVScrollNode::readScrollData()
 {
     tMakeUVScrollData* data = ScrollData;
     UVScroll.Vector.X = data->ScrollU;
@@ -1403,12 +1403,12 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00129308__8cTexFlipPiT1);
+INCLUDE_ASM("object/railmannode", findFlipMeshes__8cTexFlipPiT1);
 #ifdef SKIP_ASM
 // 90.79%: differing rows checked against the assembly; the behaviour is the same; the registers of the loop counter and the count
 // found are swapped
 // Lists the meshes of the instance's model whose material flips, nine at most.
-void cTexFlip::func_00129308(int* meshes, int* count)
+void cTexFlip::findFlipMeshes(int* meshes, int* count)
 {
     int i;
     for (i = 8; i >= 0; i--) {
@@ -1470,12 +1470,12 @@ void cTexFlip::restoreTextures(int* saved)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00129548__8cTexFlip);
+INCLUDE_ASM("object/railmannode", render__8cTexFlip);
 #ifdef SKIP_ASM
 // 64.55%: differing rows checked against the assembly; the behaviour is the same; the manager's address and the box's second corner
 // are set up in another order
 // Draws the instance with the flip's texture, if it is in view.
-void cTexFlip::func_00129548()
+void cTexFlip::render()
 {
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
@@ -1486,14 +1486,14 @@ void cTexFlip::func_00129548()
     }
     int saved[4];
     applyTextures(saved);
-    func_001295F8();
+    drawModel();
     restoreTextures(saved);
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_001295F8__8cTexFlip);
+INCLUDE_ASM("object/railmannode", drawModel__8cTexFlip);
 #ifdef SKIP_ASM
-void cTexFlip::func_001295F8()
+void cTexFlip::drawModel()
 {
     D_002913B0.func_001CB238(5, 0);
     cUnknown295E90* graphics = &D_00295E90;
@@ -1585,7 +1585,7 @@ INCLUDE_ASM("object/railmannode", render__12cTexFlipNode);
 #ifdef SKIP_ASM
 void cTexFlipNode::render()
 {
-    TexFlip.func_00129548();
+    TexFlip.render();
 }
 #endif
 
@@ -1961,7 +1961,7 @@ INCLUDE_ASM("object/railmannode", __9cFlagNodeiP15tInstanceRecordP13tMakeFlagDat
 cFlagNode::cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data) : cControllerNode(bucket, 0xD, inst)
 {
     FlagData = data;
-    func_0012AE78();
+    setupFlag();
     if (StateHeight == -1.0f) {
         StateHeight = frand(5.0f, 50.0f) * (1.0f / 60.0f);
     }
@@ -1979,7 +1979,7 @@ cFlagNode::cFlagNode(const int bucket, cBxReplayFrame* data) : cControllerNode(b
 {
     cFlagNodeState* state = this;
     FlagData = reinterpret_cast<tMakeFlagData*>(readReplayNodeData(data, data));
-    func_0012AE78();
+    setupFlag();
     data->read(reinterpret_cast<char*>(state), sizeof(cFlagNodeState));
     ASSERT(cFlagNodeState::StateSize == sizeof(cFlagNodeState));
 }
@@ -1995,9 +1995,9 @@ cFlagNode::~cFlagNode()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012AE78__9cFlagNode);
+INCLUDE_ASM("object/railmannode", setupFlag__9cFlagNode);
 #ifdef SKIP_ASM
-void cFlagNode::func_0012AE78()
+void cFlagNode::setupFlag()
 {
     MEM_fill(Offsets, 0, sizeof(Offsets));
     Type = FlagData->Type;
@@ -2201,7 +2201,7 @@ INCLUDE_ASM("object/railmannode", render__12cCrackedNode);
 #ifdef SKIP_ASM
 void cCrackedNode::render()
 {
-    TexFlip.func_00129548();
+    TexFlip.render();
 }
 #endif
 
@@ -2340,10 +2340,10 @@ void cCrowdBoxNode::animate()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C20__13cCrowdBoxNodeP13tMakeNodeData);
+INCLUDE_ASM("object/railmannode", addScriptData__13cCrowdBoxNodeP13tMakeNodeData);
 #ifdef SKIP_ASM
 // Adds a kind of spectator to the list of its type; each list takes four.
-void cCrowdBoxNode::func_00122C20(tMakeNodeData* data)
+void cCrowdBoxNode::addScriptData(tMakeNodeData* data)
 {
     tMakeCrowdBoxData* kind = static_cast<tMakeCrowdBoxData*>(data);
     if (kind->Type == 2) {
@@ -2832,7 +2832,7 @@ cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, tInstanceRecord* in
     }
     ASSERT(StateFlipTexture >= 0 && StateFlipTexture < 8);
     TexFlip.init(Instance, StateFlipTexture);
-    TexFlip.func_00129308(Unknown30C, &Unknown308);
+    TexFlip.findFlipMeshes(Unknown30C, &Unknown308);
 }
 #endif
 
@@ -2844,7 +2844,7 @@ cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, cBxReplayFrame* dat
                sizeof(cUVScrollTexFlipNodeState));
     ASSERT(cUVScrollTexFlipNodeState::StateSize == sizeof(cUVScrollTexFlipNodeState));
     TexFlip.init(Instance, StateFlipTexture);
-    TexFlip.func_00129308(Unknown30C, &Unknown308);
+    TexFlip.findFlipMeshes(Unknown30C, &Unknown308);
 }
 #endif
 

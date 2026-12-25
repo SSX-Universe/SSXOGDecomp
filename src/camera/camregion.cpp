@@ -6,7 +6,7 @@
 #include "ui/overlaycolours.h"
 #include "math/matrix3.h"
 
-float func_0015BEC0(float angle, float centre); // how far one angle is from another, less than half a turn
+float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
 int func_001777D0(int which, t4Vector* position, float* angle);
 t3Vector func_00102F80(const t3Vector& v, float scale); // every component times scale
 

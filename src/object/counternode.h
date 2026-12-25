@@ -141,7 +141,7 @@ public:
     virtual void loseFocus();
     virtual void signal(int signal, float arg);
     virtual void setPosition(const t4Vector& center, const t3Vector& value) {}
-    virtual void func_00122C20(struct tMakeNodeData* data) {} // slot 26: more script data for the node
+    virtual void addScriptData(struct tMakeNodeData* data) {} // slot 26: more script data for the node
     virtual struct tAnimObjectBounds* getBounds() { return 0; } // the bounds of an animated object; 0 here
     virtual void func_00122C10(t4Matrix* out) {} // slot 28: the node's transform; Tricky's vtable ends before it
     void makeThisDead();

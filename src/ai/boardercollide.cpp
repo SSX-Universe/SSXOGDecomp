@@ -120,17 +120,17 @@ unsigned int _AIrand();
 
 class cUnknown148998 {
 public:
-    void func_00148760(float value);
+    void changeHeadingOffset(float value);
 };
 #endif
 
-INCLUDE_ASM("ai/boardercollide", func_0010E6D8__8cBoarder);
+INCLUDE_ASM("ai/boardercollide", checkOpponentCollisions__8cBoarder);
 #ifdef SKIP_ASM
 // 97.0%: checked against the assembly; the behaviour is the same; retail keeps two of the punch's constants in
 // saved registers through the second loop (16 bytes short).
 // The rider against the others: the bodies are pushed apart and knock each other about, and a punch thrown at a
 // rider within reach lands.
-void cBoarder::func_0010E6D8()
+void cBoarder::checkOpponentCollisions()
 {
     t4Vector direction;
     t4Vector position;
@@ -149,17 +149,17 @@ void cBoarder::func_0010E6D8()
         }
         if (hasFinishedWaiting()) {
             if (!other->hasFinishedWaiting()) {
-                other->func_00110EA8(direction);
+                other->moveFromCollision(direction);
                 other->Position += direction;
             }
         } else if (other->hasFinishedWaiting()) {
-            func_00110EA8(-direction);
+            moveFromCollision(-direction);
             Position -= direction;
         } else {
             direction *= 0.55f;
-            func_00110EA8(-direction);
+            moveFromCollision(-direction);
             Position -= direction;
-            other->func_00110EA8(direction);
+            other->moveFromCollision(direction);
             other->Position += direction;
         }
         if (mine->CollideTick <= getTick() - 3) {
@@ -300,7 +300,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
         hit.Rows[1] = !Velocity;
         hit.Rows[2] = direction;
         hit.Unknown30 = impulse;
-        func_0010A088(&hit);
+        startWipeout(&hit);
         return 1;
     }
     if (165.02005f < hardness) {
@@ -412,7 +412,7 @@ void cBoarder::checkObjectCollisions()
                 hit.Unknown30 = along * (Velocity - (body->Vel + body->AngVel % (point - body->Pose.P)));
                 float speed = along * Velocity;
                 if (speed > 0.0f) {
-                    func_00110CB0(hit, along, speed);
+                    reactToCollision(hit, along, speed);
                 }
                 if (hit.Unknown30 < 0.0f) {
                     float closing = hit.Unknown30 * 1.3f;
@@ -489,7 +489,7 @@ void cBoarder::doObjectCollision(tInstanceRecord* inst, const tRiderFrame& hit, 
     if (!object->Unknown100 || object->Unknown100->func_10()) {
         t4Vector offset = depth * 1.1f * info.Inorm;
         Position += offset;
-        func_00110EA8(offset);
+        moveFromCollision(offset);
         impulse = elastic * speed + speed;
         if (impulse < speed + 55.555553f) {
             impulse = speed + 55.555553f;
@@ -509,7 +509,7 @@ void cBoarder::doObjectCollision(tInstanceRecord* inst, const tRiderFrame& hit, 
     rumble(speed * 0.0012f);
     Velocity += impulse * info.Inorm;
     Unknown160 = ~Velocity;
-    func_00110CB0(hit, info.Inorm, impulse);
+    reactToCollision(hit, info.Inorm, impulse);
 }
 #endif
 
@@ -591,7 +591,7 @@ void cBoarder::func_00110148()
         if (MotionState == MS_Air) {
             float first;
             float second;
-            if (func_00114F78(along, first, second)) {
+            if (checkLanding(along, first, second)) {
                 catches = true;
             } else {
                 fall = true;
@@ -621,7 +621,7 @@ void cBoarder::func_00110148()
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown18 = minradian(heading);
                 rotateOrientation(Up, 3.1415927f);
                 if (BoardKind == 2) {
-                    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_001110B8(-3.1415927f);
+                    reinterpret_cast<cUnknown151980*>(Unknown6CF4)->changeHeadingOffset(-3.1415927f);
                 } else {
                     reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown0C = IsRidingFakie != 0;
                 }
@@ -643,7 +643,7 @@ void cBoarder::func_00110148()
     hit.Rows[1] = !Velocity;
     hit.Rows[2] = hit.Rows[1];
     hit.Unknown30 = Unknown160;
-    func_0010A088(&hit);
+    startWipeout(&hit);
     flagEventBoostPowerUp(getScoring()->evWipeout(false));
 }
 #endif
@@ -667,7 +667,7 @@ int cBoarder::checkTerrainCollision()
         }
         addNormalDivergence(info.Inorm);
         t4Vector offset = 1.1f * info.Inorm * depth;
-        func_00110EA8(offset);
+        moveFromCollision(offset);
         Position += offset;
         float speed = -info.Inorm * Velocity;
         if (!(speed < 0.0f)) {
@@ -685,7 +685,7 @@ int cBoarder::checkTerrainCollision()
             hit.Rows[1] = !Velocity;
             hit.Rows[2] = info.Inorm;
             hit.Unknown30 = speed;
-            func_00110CB0(hit, info.Inorm, bounce);
+            reactToCollision(hit, info.Inorm, bounce);
             long instance = reinterpret_cast<const unsigned int&>(info.Inst);
             if (instance != 0xFFFFFFFFL) {
                 gpBXAudio->CollisionSound(this, findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
@@ -698,12 +698,12 @@ int cBoarder::checkTerrainCollision()
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", func_00110CB0__8cBoarderRC11tRiderFrameRC8t4Vectorf);
+INCLUDE_ASM("ai/boardercollide", reactToCollision__8cBoarderRC11tRiderFrameRC8t4Vectorf);
 #ifdef SKIP_ASM
 // 97.8%: differing rows checked against the assembly; two float registers the other way round in the extra count of
 // a blow in the air.
 // A blow against a surface: counts it, and by how hard it is knocks the rider off or turns him along it.
-void cBoarder::func_00110CB0(const tRiderFrame& hit, const t4Vector& normal, float speed)
+void cBoarder::reactToCollision(const tRiderFrame& hit, const t4Vector& normal, float speed)
 {
     float facing = Up * normal;
     float limit = facing * 833.33331f;
@@ -720,7 +720,7 @@ void cBoarder::func_00110CB0(const tRiderFrame& hit, const t4Vector& normal, flo
     }
     if (MotionState != MS_Wipeout) {
         if (limit + 1944.4443f < speed) {
-            func_0010A088(&hit);
+            startWipeout(&hit);
             flagEventBoostPowerUp(getScoring()->evWipeout(false));
         } else if (limit < speed) {
             doBump(!(normal - Up * (normal * Up)), 0);
@@ -729,10 +729,10 @@ void cBoarder::func_00110CB0(const tRiderFrame& hit, const t4Vector& normal, flo
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", func_00110E58__8cBoarder);
+INCLUDE_ASM("ai/boardercollide", updateCollideInfo__8cBoarder);
 #ifdef SKIP_ASM
 // Moves the spheres to the pose and the broad phase box to the spheres.
-void cBoarder::func_00110E58()
+void cBoarder::updateCollideInfo()
 {
     SphereTree.Update();
     SphereTree.GetBoundBox(*reinterpret_cast<tBoundBox*>(BoxCorners));
@@ -740,10 +740,10 @@ void cBoarder::func_00110E58()
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", func_00110EA8__8cBoarderRC8t4Vector);
+INCLUDE_ASM("ai/boardercollide", moveFromCollision__8cBoarderRC8t4Vector);
 #ifdef SKIP_ASM
 // Moves the spheres and the box by an offset.
-void cBoarder::func_00110EA8(const t4Vector& offset)
+void cBoarder::moveFromCollision(const t4Vector& offset)
 {
     ASSERT(offset.w() == 0.0f);
     t4Vector move = offset;
@@ -760,7 +760,7 @@ void cBoarder::func_00110EA8(const t4Vector& offset)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", _GLOBAL_$I$func_0010E6D8__8cBoarder);
+INCLUDE_ASM("ai/boardercollide", _GLOBAL_$I$checkOpponentCollisions__8cBoarder);
 
 INCLUDE_ASM("ai/boardercollide", isSecond__15cBroadPhasePairP14cBroadPhaseBox);
 #ifdef SKIP_ASM
@@ -772,12 +772,12 @@ int cBroadPhasePair::isSecond(cBroadPhaseBox* box)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", func_001110B8__14cUnknown151980f);
+INCLUDE_ASM("ai/boardercollide", changeHeadingOffset__14cUnknown151980f);
 #ifdef SKIP_ASM
 // Descriptive name of the class from the animation code.
-void cUnknown151980::func_001110B8(float value)
+void cUnknown151980::changeHeadingOffset(float value)
 {
-    reinterpret_cast<cUnknown148998*>(Unknown20)->func_00148760(value);
+    reinterpret_cast<cUnknown148998*>(Unknown20)->changeHeadingOffset(value);
 }
 #endif
 

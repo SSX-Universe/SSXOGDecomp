@@ -84,13 +84,13 @@ void cReplayEndRaceHandler::OnGainState(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", func_001037F0);
+INCLUDE_ASM("_Unknown/tu_001037E0", UpdateRankingPlacement);
 #ifdef SKIP_ASM
 // 91.6% (8 bytes long): retail leaves 0x7FFFFFFF inside the score loop where ours takes it out into a saved
 // register; the rest is the same shape.
 // Every sixth tick: ranks the riders by the race's mode, and tells each computer rider whom to race and how far from
 // him to stay.
-extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
+extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
 {
     if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(&ai) + 0x18) % 6 != 0 || ai.NumberOfRidersAllocated < 2 || ai.NumberOfPlayersAllocated == 0) {
         return;
@@ -205,9 +205,9 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DB8__15cEndRaceHandlerR3cAI);
+INCLUDE_ASM("_Unknown/tu_001037E0", clearTargets__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-void cEndRaceHandler::func_00103DB8(cAI& ai)
+void cEndRaceHandler::clearTargets(cAI& ai)
 {
     for (int i = 0; i < ai.NumberOfComputersAllocated; i++) {
         ai.Computers[i]->CheckID = -1;
@@ -215,10 +215,10 @@ void cEndRaceHandler::func_00103DB8(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DF8);
+INCLUDE_ASM("_Unknown/tu_001037E0", UpdateGroupAI);
 #ifdef SKIP_ASM
 // Works out, for each pair of riders, how far apart they are on the ground and the direction from each to the other.
-extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai)
+extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai)
 {
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         cBoarder* rider = ai.Boarders[i];

@@ -1596,7 +1596,7 @@ struct tBoardCamera {
 extern tBoardCamera D_00283CC0[];
 extern tBoardCamera D_00283D60[];
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
-float func_0015BEC0(float angle, float centre);
+float angleFromCentre(float angle, float centre);
 void func_0017E980(struct tUnknown17E980* object);
 extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
@@ -1638,10 +1638,10 @@ void cFE3DBoardObject::func_00168BD8()
             Unknown300 = Unknown300 + (Unknown2B0 - Unknown300) / 20.0f;
         }
         if (Unknown310 != Unknown2C4) {
-            Unknown310 += func_0015BEC0(Unknown2C4, Unknown310) / 10.0f;
+            Unknown310 += angleFromCentre(Unknown2C4, Unknown310) / 10.0f;
         }
     }
-    float turn = func_0015BEC0(Unknown310, 0.0f);
+    float turn = angleFromCentre(Unknown310, 0.0f);
     Unknown310 = turn;
     t4Matrix matrix;
     for (int i = 0; i < 4; i++) {
@@ -1668,10 +1668,10 @@ void cFE3DBoardObject::func_00168BD8()
             Unknown320 = Unknown320 + (Unknown2D0 - Unknown320) / 20.0f;
         }
         if (Unknown330 != Unknown2E0) {
-            Unknown330 += func_0015BEC0(Unknown2E0, Unknown330) / 10.0f;
+            Unknown330 += angleFromCentre(Unknown2E0, Unknown330) / 10.0f;
         }
     }
-    Unknown330 = func_0015BEC0(Unknown330, 0.0f);
+    Unknown330 = angleFromCentre(Unknown330, 0.0f);
     t4Matrix boardMatrix;
     for (int j = 0; j < 4; j++) {
         boardMatrix.Rows[j] = t4Vector(j == 0 ? 1.0f : 0.0f, j == 1 ? 1.0f : 0.0f, j == 2 ? 1.0f : 0.0f,

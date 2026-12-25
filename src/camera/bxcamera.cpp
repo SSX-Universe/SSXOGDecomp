@@ -39,11 +39,11 @@ extern float gUnusedFadeValue;
 extern "C" char* libc__strcpy_newlib_(char* out, const char* text);
 extern "C" int libc__strcmp(const char* a, const char* b);
 
-float func_0015BEC0(float angle, float centre);
+float angleFromCentre(float angle, float centre);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
 void func_0015F278(void* camera, int value);
 // The riders a scene is about: the followed one, the other player and the ones placed before and after.
-extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after);
+extern "C" void findRidersBeside(int* first, int* second, int* before, int* after);
 // Keeps the position within the distance of the aim (tu_00160D98).
 extern "C" void pushOffGround(t3Vector* position, t3Vector aim, float distance);
 static inline t3Vector divided(const t3Vector& v, float by)
@@ -144,8 +144,8 @@ void tCamTarget::func_0015AA48(int restart)
                     float wayPitch = EA::Math::fATan2(
                         unit.Vector.Z,
                         EA::Math::fSqrt(unit.Vector.X * unit.Vector.X + unit.Vector.Y * unit.Vector.Y));
-                    float newHeading = heading + func_0015BEC0(wayHeading, heading) / 10.0f;
-                    float newPitch = pitch + func_0015BEC0(wayPitch, pitch) / 10.0f;
+                    float newHeading = heading + angleFromCentre(wayHeading, heading) / 10.0f;
+                    float newPitch = pitch + angleFromCentre(wayPitch, pitch) / 10.0f;
                     t3Matrix turn(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
                     turn.rotate(t3Vector(0.0f, 0.0f, 1.0f) % Direction, newPitch - pitch);
                     Direction = turn * Direction;
@@ -249,14 +249,14 @@ const tCamShot* cBxCamera::getShot()
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", func_0015BBE0);
+INCLUDE_ASM("camera/bxcamera", setCameraRider);
 #ifdef SKIP_ASM
 // 93.90%: checked against the assembly; the behaviour is the same; the loop's counter is stepped another way.
 // Makes the rider the camera's first target and the others the targets after it.
-extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider)
+extern "C" void setCameraRider(cBxCamera* camera, cBoarder* rider)
 {
     if (camera != &gReplayCamera) {
-        func_0015BBE0(&gReplayCamera, rider);
+        setCameraRider(&gReplayCamera, rider);
     }
     camera->Targets[0].Boarder = rider;
     int count = 0;
@@ -318,10 +318,10 @@ void cBxCamera::updateTargets()
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", func_0015BEC0__Fff);
+INCLUDE_ASM("camera/bxcamera", angleFromCentre__Fff);
 #ifdef SKIP_ASM
 // The angle from centre to angle, between -pi and pi.
-float func_0015BEC0(float angle, float centre)
+float angleFromCentre(float angle, float centre)
 {
     float turn = angle - centre;
     while (turn > 3.1415927f) {
@@ -365,21 +365,21 @@ void cBxCamera::moveView()
             if (WipeoutAmount > 0.0f) {
                 pushOffGround(&Shot.Position, WantedShot.TargetDirection, 50.0f);
             }
-            if (func_0015BEC0(WantedShot.Yaw, WantedShot.PlaceYaw) < 0.0f) {
-                WantedShot.Yaw = func_0015BEC0(WantedShot.Yaw + 3.1415927f, 0.0f);
-                WantedShot.Pitch = func_0015BEC0(3.1415927f, WantedShot.Pitch);
+            if (angleFromCentre(WantedShot.Yaw, WantedShot.PlaceYaw) < 0.0f) {
+                WantedShot.Yaw = angleFromCentre(WantedShot.Yaw + 3.1415927f, 0.0f);
+                WantedShot.Pitch = angleFromCentre(3.1415927f, WantedShot.Pitch);
             }
         }
-        Shot.Yaw += func_0015BEC0(WantedShot.Yaw, Shot.Yaw) / frames;
-        Shot.Pitch += func_0015BEC0(WantedShot.Pitch, Shot.Pitch) / frames;
-        Shot.Roll += func_0015BEC0(WantedShot.Roll, Shot.Roll) / 25.0f;
+        Shot.Yaw += angleFromCentre(WantedShot.Yaw, Shot.Yaw) / frames;
+        Shot.Pitch += angleFromCentre(WantedShot.Pitch, Shot.Pitch) / frames;
+        Shot.Roll += angleFromCentre(WantedShot.Roll, Shot.Roll) / 25.0f;
         Shot.FieldOfView += (WantedShot.FieldOfView - Shot.FieldOfView) / frames;
     } else {
         WantedShot.Restart = CAMSHOTVALUE_0;
         if (WantedShot.HasTargetDirection) {
-            if (func_0015BEC0(WantedShot.Yaw, WantedShot.PlaceYaw) < 0.0f) {
-                WantedShot.Yaw = func_0015BEC0(WantedShot.Yaw + 3.1415927f, 0.0f);
-                WantedShot.Pitch = func_0015BEC0(3.1415927f, WantedShot.Pitch);
+            if (angleFromCentre(WantedShot.Yaw, WantedShot.PlaceYaw) < 0.0f) {
+                WantedShot.Yaw = angleFromCentre(WantedShot.Yaw + 3.1415927f, 0.0f);
+                WantedShot.Pitch = angleFromCentre(3.1415927f, WantedShot.Pitch);
             }
         }
         Shot = WantedShot;
@@ -456,18 +456,18 @@ void cBxCamera::updateFade()
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", func_0015C970__Fv);
+INCLUDE_ASM("camera/bxcamera", startFade__Fv);
 #ifdef SKIP_ASM
-void func_0015C970()
+void startFade()
 {
     gFadeTime = 0.0f;
     gFadeRunning = 1;
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", func_0015C980);
+INCLUDE_ASM("camera/bxcamera", holdPicture);
 #ifdef SKIP_ASM
-extern "C" void func_0015C980()
+extern "C" void holdPicture()
 {
     gHoldFrames = 10;
 }
@@ -537,9 +537,9 @@ void cBxCamera::blendCameras(const char* from, const char* to, float amount)
         WantedShot = second;
     }
     WantedShot.Position = (second.Position - first.Position) * amount + first.Position;
-    WantedShot.Yaw = first.Yaw + func_0015BEC0(second.Yaw, first.Yaw) * amount;
-    WantedShot.Pitch = first.Pitch + func_0015BEC0(second.Pitch, first.Pitch) * amount;
-    WantedShot.Roll = first.Roll + func_0015BEC0(second.Roll, first.Roll) * amount;
+    WantedShot.Yaw = first.Yaw + angleFromCentre(second.Yaw, first.Yaw) * amount;
+    WantedShot.Pitch = first.Pitch + angleFromCentre(second.Pitch, first.Pitch) * amount;
+    WantedShot.Roll = first.Roll + angleFromCentre(second.Roll, first.Roll) * amount;
     WantedShot.FieldOfView = first.FieldOfView + (second.FieldOfView - first.FieldOfView) * amount;
     WantedShot.HasTargetDirection = CAMSHOTVALUE_0;
     moveView();
@@ -562,7 +562,7 @@ void cBxCamera::blendValues(const char* from, const char* to, int arg, float amo
     *data->Values = *firstData->Values;
     *look->Values = *first.getLook()->Values;
 
-    float turn = func_0015BEC0(secondData->Values->Yaw, firstData->Values->Yaw);
+    float turn = angleFromCentre(secondData->Values->Yaw, firstData->Values->Yaw);
     if (arg) {
         if (turn < 0.0f) {
             turn += 6.2831855f;
@@ -573,7 +573,7 @@ void cBxCamera::blendValues(const char* from, const char* to, int arg, float amo
     turn = firstData->Values->Yaw + turn * amount;
     data->Values->Yaw = turn;
     float angle = firstData->Values->Pitch;
-    data->Values->Pitch = angle + func_0015BEC0(secondData->Values->Pitch, angle) * amount;
+    data->Values->Pitch = angle + angleFromCentre(secondData->Values->Pitch, angle) * amount;
     data->Values->Distance =
         firstData->Values->Distance +
         (secondData->Values->Distance - firstData->Values->Distance) * amount;
@@ -583,9 +583,9 @@ void cBxCamera::blendValues(const char* from, const char* to, int arg, float amo
     look->func_00163F68(&WantedShot, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
     shot = WantedShot;
     second.getLook()->func_00163F68(&shot, ViewTargets, Restart, &SinceLanding, LeansFully, 0);
-    WantedShot.Yaw += func_0015BEC0(shot.Yaw, WantedShot.Yaw) * amount;
-    WantedShot.Pitch += func_0015BEC0(shot.Pitch, WantedShot.Pitch) * amount;
-    WantedShot.Roll += func_0015BEC0(shot.Roll, WantedShot.Roll) * amount;
+    WantedShot.Yaw += angleFromCentre(shot.Yaw, WantedShot.Yaw) * amount;
+    WantedShot.Pitch += angleFromCentre(shot.Pitch, WantedShot.Pitch) * amount;
+    WantedShot.Roll += angleFromCentre(shot.Roll, WantedShot.Roll) * amount;
     WantedShot.FieldOfView += (shot.FieldOfView - WantedShot.FieldOfView) * amount;
     moveView();
     finishShot(first);
@@ -925,7 +925,7 @@ void cBxCamera::updateScript()
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", func_0015E1C8);
+INCLUDE_ASM("camera/bxcamera", findRidersBeside);
 #ifdef SKIP_ASM
 // Where a rider is: the last row of the matrix at 0x75F0 of it.
 static inline t4Vector riderPlace(cBoarder* rider)
@@ -936,7 +936,7 @@ static inline t4Vector riderPlace(cBoarder* rider)
 
 // 85.48%: checked against the assembly; the behaviour is the same; the stack layout and registers differ.
 // Finds the riders of the two players and, seen from the first one, the nearest rider on either side of him.
-extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
+extern "C" void findRidersBeside(int* first, int* second, int* before, int* after)
 {
     *first = -1;
     *second = -1;
@@ -1023,7 +1023,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
     int second = -1;
     int before = -1;
     int after = -1;
-    func_0015E1C8(&first, &second, &before, &after);
+    findRidersBeside(&first, &second, &before, &after);
 
     int others[8];
     int used[8];

@@ -38,7 +38,7 @@ extern int gReplayCamera[];
 extern "C" int isScriptPlaying(void* camera);
 extern "C" void stopScript(void* camera);
 extern "C" void putAtDistance__8cBoarderffi(cBoarder* rider, float first, float second);
-extern "C" void func_0013D500(cFinishLineControl* control);
+extern "C" void playFinishHoldClip(cFinishLineControl* control);
 int getShowoffMedal(int value, int track);
 // Descriptive names.
 static inline tRaceRoster& getRace(cGameData& table) { return table.Roster; }
@@ -144,7 +144,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         break;
     case 3:
         if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
-            func_0013D500(this);
+            playFinishHoldClip(this);
             cFinishLineControlState::FinishState = 4;
         }
         break;
@@ -209,10 +209,10 @@ int func_0013D468(cFinishLineControl& control, int rider)
 }
 #endif
 
-INCLUDE_ASM("ai/control/finishlinecontrol", func_0013D500);
+INCLUDE_ASM("ai/control/finishlinecontrol", playFinishHoldClip);
 #ifdef SKIP_ASM
 // Starts the second half of the pose he holds at the finish.
-extern "C" void func_0013D500(cFinishLineControl* control)
+extern "C" void playFinishHoldClip(cFinishLineControl* control)
 {
     switch (reinterpret_cast<cUnknown151980*>(control->Unknown6CF4)->Unknown08) {
     case 0xED:
