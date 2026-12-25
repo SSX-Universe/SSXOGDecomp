@@ -1,3 +1,4 @@
+#include "bxassert.h"
 #include "common.h"
 
 #ifdef SKIP_ASM
