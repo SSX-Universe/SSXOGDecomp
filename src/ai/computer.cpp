@@ -550,7 +550,7 @@ INCLUDE_ASM("ai/computer", checkForTargets__9cComputerPi);
 bool cComputer::checkForTargets(int* value)
 {
     if (Unknown890 >= 0) {
-        if (Slots[Unknown890].Unknown00 > 1050.0f || Unknown348 > 500.0f) {
+        if (Slots[Unknown890].Unknown00 > 750.0f || Unknown348 > 500.0f) {
             Unknown890 = -1;
         }
     }
@@ -694,7 +694,7 @@ void cComputer::setupPrewindState(int left, int right)
         spin = rollSkill(Unknown464->Unknown0E[15]);
     }
     Unknown87C = spin;
-    Unknown880 = (_AIrand() % 100) * (Unknown86C == 1.0f ? 0.0f : 1.0f - Unknown86C / 14.454015f) > 20.0f;
+    Unknown880 = (_AIrand() % 100) * (Unknown86C == 1.0f ? 0.0f : 1.0f - Unknown86C / 3.03295708f) > 20.0f;
     Unknown884 = 0;
     if (rollSkill(Unknown464->Unknown0E[15])) {
         Unknown878 = chooseRandomGrab();
