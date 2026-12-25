@@ -706,7 +706,6 @@ void cReplayControlOverlay::onHide(int arg)
 
 INCLUDE_ASM("ui/replayoverlay", renderBack__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 99.7%: an alignment nop.
 // Draws the panel: its backdrop, the recording's indicator, the buttons' pictures and then the panel's contents.
 void cReplayControlOverlay::renderBack()
 {
@@ -1116,7 +1115,6 @@ void cReplayControlOverlay::drawTimeline()
 
 INCLUDE_ASM("ui/replayoverlay", beginTimelineView);
 #ifdef SKIP_ASM
-// 98.7%: one instruction longer
 // Descriptive name: a flat 512 by 448 view pushed over the current one, its matrix the identity (checked against the
 // assembly).
 extern "C" void beginTimelineView()
@@ -1127,8 +1125,7 @@ extern "C" void beginTimelineView()
     D_00295E90.mViewportStackIdx++;
     D_00295E90.setOrtho(0.0f, 0.0f, 512.0f, 448.0f, 0.0f, 1000.0f);
     D_00295E90.CurrentView->identity();
-    D_002913B0.ScreenView = *D_00295E90.CurrentView;
-    D_002913B0.NetMatrixValid = 0;
+    D_002913B0.setView(*D_00295E90.CurrentView);
 }
 #endif
 

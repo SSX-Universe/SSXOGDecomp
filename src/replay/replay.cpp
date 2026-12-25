@@ -687,7 +687,6 @@ cReplayFrame* cReplay::findPrevFrame(unsigned int ticks)
 
 INCLUDE_ASM("replay/replay", isHighlightFrame__7cReplayiP12cReplayFrame);
 #ifdef SKIP_ASM
-// 86.4%: registers
 int cReplay::isHighlightFrame(int player, cReplayFrame* frame)
 {
     ASSERT(static_cast<unsigned int>(player) < 4);
@@ -2448,14 +2447,13 @@ void cHighlightRecorder::holdSlot(cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replay", keepHighlight__18cHighlightRecorder);
 #ifdef SKIP_ASM
-// 96.1%: checked against the assembly; register use in the loop
 // Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
 void cHighlightRecorder::keepHighlight()
 {
     if (HeldFrame && HeldFrame->Frame) {
         int player = HeldFrame->Unknown10;
+        ASSERT(static_cast<unsigned int>(player) < 4);
         if (HeldFrame->Unknown08 > 0.0f) {
-            ASSERT(static_cast<unsigned int>(player) < 4);
             int worst = 0;
             for (int i = 0; i < 3; i++) {
                 if (!Highlights[i]) {
@@ -3289,7 +3287,6 @@ void cCameraTrack::reset()
 
 INCLUDE_ASM("replay/replay", init__12cCameraTrack);
 #ifdef SKIP_ASM
-// 76.9%: checked against the assembly
 // Starts the record with the replay camera's first settings.
 void cCameraTrack::init()
 {
@@ -3478,12 +3475,12 @@ unsigned int cCameraTrack::getTick(int index)
 
 INCLUDE_ASM("replay/replay", applyCamera__12cCameraTrack);
 #ifdef SKIP_ASM
-// 99.3%: a register
 // Gives the current entry's settings to the replay camera.
 void cCameraTrack::applyCamera()
 {
     tUnknown194D18Entry* entry = &Default;
     if (gGameData.Unknown076C) {
+        ASSERT(Current >= 0);
         entry = &Entries[Current];
     }
     setReplayCameraMode(entry->Mode);

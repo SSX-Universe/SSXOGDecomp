@@ -909,8 +909,6 @@ void cPreRaceHandler::startRaceLoaded(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startPreLoad__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 96.6%: differing rows checked against the assembly; retail computes &Names[1] (addiu 4) and keeps the set number
-// in v0, not v1.
 void cPreRaceHandler::startPreLoad(cAI& ai)
 {
     if (ai.HasNewEntries) {
@@ -923,7 +921,8 @@ void cPreRaceHandler::startPreLoad(cAI& ai)
     State = 1;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript(D_00277AC8[Unknown08].Names[1]);
+        int name = 1;
+        camera->startScript(D_00277AC8[Unknown08].Names[name]);
     }
 }
 #endif

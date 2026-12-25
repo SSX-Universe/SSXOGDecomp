@@ -988,7 +988,6 @@ int cPS2GraphicsMan::UploadImage(int a, int b, int c, int d, int e)
 
 INCLUDE_ASM("render/ps2graphicsman", UploadImageRows__15cPS2GraphicsManiiiiiiii);
 #ifdef SKIP_ASM
-// 99.76%: checked against the assembly; the behaviour is the same; the order of two ORs differs.
 // SSX Tricky's UploadImageRows: sends an image to GS memory in strips of as many rows as one transfer takes.
 void cPS2GraphicsMan::UploadImageRows(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
 {
@@ -1043,7 +1042,7 @@ void cPS2GraphicsMan::UploadImageRows(int src, int dbp, int w, int height, int d
         qwc = (bpr * rows) >> 4;
         packet[14] = static_cast<unsigned long>(qwc) | (1UL << 15) | (2UL << 58);
         packet[15] = 0;
-        packet[16] = qwc | ((static_cast<unsigned long>(src) << 32) | (height != 0 ? 3UL << 28 : 0));
+        packet[16] = (height != 0 ? 3UL << 28 : 0) | qwc | (static_cast<unsigned long>(src) << 32);
         dsay += rows;
         packet[17] = 0;
         packet += 18;
@@ -2724,7 +2723,6 @@ void cPS2GraphicsMan::InitFlareQueues()
 
 INCLUDE_ASM("render/ps2graphicsman", HasQueuedFlares__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 100%: the operands of the second array's address are added in the other order
 bool cPS2GraphicsMan::HasQueuedFlares()
 {
     bool result = false;
@@ -2760,7 +2758,6 @@ void cPS2GraphicsMan::freeFlareReadBuffer() { delete[] FlareReadBuffer; }
 
 INCLUDE_ASM("render/ps2graphicsman", ClearFlareQueues__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 100%: as HasQueuedFlares.
 void cPS2GraphicsMan::ClearFlareQueues()
 {
     for (int i = 0; i < 2; i++) {
@@ -2772,7 +2769,6 @@ void cPS2GraphicsMan::ClearFlareQueues()
 
 INCLUDE_ASM("render/ps2graphicsman", clearFlareCounts);
 #ifdef SKIP_ASM
-// 100%: retail steps the two pointers in another way.
 // A free function: main/game calls it by its plain name.
 extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics)
 {

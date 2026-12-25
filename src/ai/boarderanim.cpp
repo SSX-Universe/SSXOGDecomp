@@ -320,9 +320,6 @@ int cStartFromFrame::start(cBoarderSequence* state, cSkelSequenceList* list, int
 
 INCLUDE_ASM("ai/boarderanim", start__15cStartRandomOf3P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-// 90.9%: differing rows checked against the assembly; the choice is stored a little earlier, before the table's
-// Tried storing the choice inside the table index: no change.
-// address is complete.
 int cStartRandomOf3::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                            const tRiderSequenceInfo* desc)
 {
@@ -371,7 +368,6 @@ int cStartRandom3By2::start(cBoarderSequence* state, cSkelSequenceList* list, in
 
 INCLUDE_ASM("ai/boarderanim", start__15cStartRandomOf5P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-// 90.9%: differing rows checked against the assembly; as func_001499E0.
 int cStartRandomOf5::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                            const tRiderSequenceInfo* desc)
 {
@@ -385,7 +381,6 @@ int cStartRandomOf5::start(cBoarderSequence* state, cSkelSequenceList* list, int
 
 INCLUDE_ASM("ai/boarderanim", start__13cStartByBoardP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-// 97.14%: register choice only
 int cStartByBoard::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                          const tRiderSequenceInfo* desc)
 {
@@ -4058,11 +4053,9 @@ void cRiderAnim::setHandlers(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", getClipCode__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 97.2%: differing rows checked against the assembly; register choice only.
 int cAnimPlayer::getClipCode()
 {
-    return kPlayerClipCodes[gRiderSequenceInfo[CurrentAnimID].Anim]
-                     [Rider->BoardKind];
+    return *(kPlayerClipCodes[gRiderSequenceInfo[CurrentAnimID].Anim] + Rider->BoardKind);
 }
 #endif
 

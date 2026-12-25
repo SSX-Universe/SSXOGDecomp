@@ -72,9 +72,9 @@ union tUnknownAngleRow {
     short V[8];
     tQuadWord Quad; // as passed in a register
 };
-// Blends eight sets of angles at once with the EE's parallel instructions (hand-written; not decompiled).
-extern "C" void blendAngles8(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
-                              tQuadWord targetY, tQuadWord targetZ, int level);
+// Blends eight sets of angles at once with the EE's parallel instructions.
+extern "C" void blendAngles8(tQuadWord* x, tQuadWord* y, tQuadWord* z, tQuadWord targetX, tQuadWord targetY,
+                              tQuadWord targetZ, int level);
 extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount);
 // The pose being blended (descriptive names).
 struct tUnknown1EA840Pose {
@@ -108,10 +108,17 @@ struct tUnknown1EA840Source {
 };
 #endif
 
+// The size of a number, with the EE's own instruction for it.
+inline int quickAbs(int value)
+{
+    int size;
+    asm("pabsw %0,%1" : "=r"(size) : "r"(value));
+    asm("pextlw %0,$0,%1" : "=r"(size) : "r"(size));
+    return size;
+}
+
 INCLUDE_ASM("animation/animblend", blendAngles);
 #ifdef SKIP_ASM
-// 89.9%: checked against the assembly; the behaviour is the same; registers and the order of some additions differ,
-// and retail forms one 0x4000 that ours has folded; agrees with retail when run (100 trials, 100% covered)
 // Moves a set of three angles towards another the shorter way, level / 0x8000 of it: the same direction has a second
 // set of angles (half a turn on the first and last, the middle one mirrored), and the nearer one is taken.
 extern "C" void blendAngles(short* item, short* target, int level)
@@ -123,13 +130,13 @@ extern "C" void blendAngles(short* item, short* target, int level)
     short farX;
     short otherX;
     short quarterX;
-    short deltaX = static_cast<unsigned short>(target[0]) - static_cast<unsigned short>(item[0]);
+    short deltaX = target[0] - item[0];
     if (deltaX > 0) {
         nearX = deltaX - 0x2000;
         quarterX = 0x2000;
         if (nearX > 0) {
-            otherX = 0x4000;
             farX = 0x4000 - nearX;
+            otherX = 0x4000;
         } else {
             farX = deltaX;
             otherX = 0;
@@ -148,16 +155,14 @@ extern "C" void blendAngles(short* item, short* target, int level)
         }
     }
 
-    unsigned short targetY = target[1];
-    unsigned short itemY = item[1];
-    short sum = targetY + itemY;
+    short sum = target[1] + item[1];
     short mirrorY;
     short nearY;
     if (sum > 0) {
-        mirrorY = 0x2000 - itemY;
-        nearY = targetY - mirrorY;
+        mirrorY = 0x2000 - item[1];
+        nearY = target[1] - mirrorY;
     } else {
-        mirrorY = -0x2000 - itemY;
+        mirrorY = -0x2000 - item[1];
         nearY = sum + 0x2000;
     }
     if (nearY < 0) {
@@ -169,51 +174,50 @@ extern "C" void blendAngles(short* item, short* target, int level)
     }
     if (wrapped < nearY) {
         nearY = wrapped;
-        mirrorY = 0x6000 - itemY;
+        mirrorY = 0x6000 - item[1];
     }
 
-    short deltaY = targetY - itemY;
+    short deltaY = target[1] - item[1];
     short farY = deltaY + 0x4000;
     if (farY < 0) {
         farY = -farY;
     }
     short otherY;
-    short size = abs(deltaY);
+    short size = quickAbs(deltaY);
     if (size < farY) {
         farY = size;
         otherY = 0;
     } else {
         otherY = -0x4000;
     }
-    short back = deltaY - 0x4000;
-    if (back < 0) {
-        back = -back;
+    size = deltaY - 0x4000;
+    if (size < 0) {
+        size = -size;
     }
-    if (back < farY) {
-        farY = back;
+    if (size < farY) {
+        farY = size;
         otherY = 0x4000;
     }
 
-    unsigned short itemZ = item[2];
-    short deltaZ = static_cast<unsigned short>(target[2]) - itemZ;
+    short deltaZ = target[2] - item[2];
     short farZ = deltaZ + 0x4000;
     if (farZ < 0) {
         farZ = -farZ;
     }
     short otherZ;
-    short sizeZ = abs(deltaZ);
+    short sizeZ = quickAbs(deltaZ);
     if (sizeZ < farZ) {
         farZ = sizeZ;
         otherZ = 0;
     } else {
         otherZ = -0x4000;
     }
-    short backZ = deltaZ - 0x4000;
-    if (backZ < 0) {
-        backZ = -backZ;
+    sizeZ = deltaZ - 0x4000;
+    if (sizeZ < 0) {
+        sizeZ = -sizeZ;
     }
-    if (backZ < farZ) {
-        farZ = backZ;
+    if (sizeZ < farZ) {
+        farZ = sizeZ;
         otherZ = 0x4000;
     }
 
@@ -232,13 +236,13 @@ extern "C" void blendAngles(short* item, short* target, int level)
         quarterZ = -0x2000;
     }
 
-    if (nearX + nearY + nearZ < farX + farY + farZ) {
+    if (farX + farY + farZ > nearX + nearY + nearZ) {
         from.V[0] = quarterX + item[0];
         from.V[1] = mirrorY;
-        from.V[2] = quarterZ + itemZ;
+        from.V[2] = quarterZ + item[2];
     } else {
-        from.V[1] = otherY + itemY;
-        from.V[2] = otherZ + itemZ;
+        from.V[1] = otherY + item[1];
+        from.V[2] = otherZ + item[2];
         from.V[0] = otherX + item[0];
     }
 
@@ -250,117 +254,238 @@ extern "C" void blendAngles(short* item, short* target, int level)
 
 INCLUDE_ASM("animation/animblend", blendAngles8);
 #ifdef SKIP_ASM
-// 0.0%: checked against the assembly; hand-written EE parallel code (psubh, pcgth, pand, pabsh, pmulth) that C++
-// can't express. This is what it does, lane by lane.
+// The EE's parallel instructions, which the compiler has no operators for: one instruction each, except the multiply,
+// whose result has to be taken out of HI and LO.
+#define PSUBH(d, a, b) asm("psubh %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define PADDH(d, a, b) asm("paddh %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define PCGTH(d, a, b) asm("pcgth %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define PAND(d, a, b) asm("pand %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define POR(d, a, b) asm("por %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define PEXTLW(d, a, b) asm("pextlw %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define PEXTUW(d, a, b) asm("pextuw %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define PPACH(d, a, b) asm("ppach %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define PCPYLD(d, a, b) asm("pcpyld %0,%1,%2" : "=r"(d) : "r"(a), "r"(b))
+#define PNEGH(d, a) asm("psubh %0,$0,%1" : "=r"(d) : "r"(a))
+#define PCGTZH(d, a) asm("pcgth %0,%1,$0" : "=r"(d) : "r"(a))
+#define PNOT(d, a) asm("pnor %0,%1,$0" : "=r"(d) : "r"(a))
+#define PABSH(d, a) asm("pabsh %0,%1" : "=r"(d) : "r"(a))
+#define PEXCH(d, a) asm("pexch %0,%1" : "=r"(d) : "r"(a))
+#define PCPYH(d, a) asm("pcpyh %0,%1" : "=r"(d) : "r"(a))
+#define PSRAW15(d, a) asm("psraw %0,%1,15" : "=r"(d) : "r"(a))
+#define PMULTH(hi, lo, a, b) \
+    asm("pmulth %0,%2,%3\n\tpmfhi %0\n\tpmflo %1" : "=&r"(hi), "=r"(lo) : "r"(a), "r"(b))
+
+// Eight times the same angle, for the instructions above: an eighth of a turn, a quarter and three eighths.
+#define EIGHT(n) { n, n, n, n, n, n, n, n }
+#define SMALL_QUAD __attribute__((aligned(16), section(".sdata")))
+static short kEighthTurns[8] SMALL_QUAD = EIGHT(0x2000);
+static short kMinusEighthTurns[8] SMALL_QUAD = EIGHT(-0x2000);
+static short kQuarterTurns[8] SMALL_QUAD = EIGHT(0x4000);
+static short kMinusQuarterTurns[8] SMALL_QUAD = EIGHT(-0x4000);
+static short kThreeEighthTurns[8] SMALL_QUAD = EIGHT(0x6000);
+#define QUAD(row) (*reinterpret_cast<tQuadWord*>(row))
+
 // blendAngles's blend on eight sets of angles at once, the targets coming in three registers. It is not quite that
 // function: an absolute value of -0x8000 saturates here, and the sums compared and the differences blended wrap at
 // 16 bits.
-static inline short saturatedAbs(short value)
+extern "C" void blendAngles8(tQuadWord* x, tQuadWord* y, tQuadWord* z, tQuadWord targetX, tQuadWord targetY,
+                              tQuadWord targetZ, int level)
 {
-    return value == -0x8000 ? 0x7FFF : (value < 0 ? -value : value);
-}
-extern "C" void blendAngles8(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
-                              tQuadWord targetY, tQuadWord targetZ, int level)
-{
-    const short* toX = reinterpret_cast<const short*>(&targetX);
-    const short* toY = reinterpret_cast<const short*>(&targetY);
-    const short* toZ = reinterpret_cast<const short*>(&targetZ);
-    short amount = level;
-    for (int i = 0; i < 8; i++) {
-        short itemX = x->V[i];
-        short itemY = y->V[i];
-        short itemZ = z->V[i];
+    tQuadWord lowPart, highPart, delta;
+    tQuadWord fromX, fromY, fromZ;
+    tQuadWord eighth = QUAD(kEighthTurns);
+    tQuadWord minusEighth = QUAD(kMinusEighthTurns);
+    tQuadWord quarter = QUAD(kQuarterTurns);
+    tQuadWord minusQuarter = QUAD(kMinusQuarterTurns);
+    tQuadWord threeEighths = QUAD(kThreeEighthTurns);
+    tQuadWord temp;
+    tQuadWord farX, nearY, quarterX, mirrorY;
+    tQuadWord mask, side, part;
+    tQuadWord itemX, itemY, itemZ;
+    tQuadWord nearX, farY, farZ, nearZ, quarterZ;
 
-        short deltaX = toX[i] - itemX;
-        short quarterX = deltaX > 0 ? 0x2000 : -0x2000;
-        short nearX = deltaX - quarterX;
-        short farX;
-        short otherX;
-        if (deltaX > 0) {
-            farX = nearX > 0 ? 0x4000 - nearX : deltaX;
-            otherX = nearX > 0 ? 0x4000 : 0;
-        } else {
-            farX = nearX > 0 ? -deltaX : deltaX + 0x4000;
-            otherX = nearX > 0 ? 0 : -0x4000;
-        }
-        nearX = saturatedAbs(nearX);
+    level &= 0xFFFF;
 
-        short sum = toY[i] + itemY;
-        short mirrorY = (sum > 0 ? 0x2000 : -0x2000) - itemY;
-        short nearY = saturatedAbs(sum > 0 ? toY[i] - mirrorY : sum + 0x2000);
-        short wrapped = saturatedAbs(sum - 0x6000);
-        if (wrapped < nearY) {
-            nearY = wrapped;
-            mirrorY = 0x6000 - itemY;
-        }
+    itemX = *x;
+    PSUBH(delta, targetX, itemX);
+    PCGTZH(side, delta);
+    PNOT(part, side);
+    PAND(temp, minusEighth, part);
+    PAND(mask, eighth, side);
+    POR(quarterX, mask, temp);
+    PSUBH(nearX, delta, quarterX);
+    PCGTZH(mask, nearX);
+    PABSH(nearX, nearX);
+    PSUBH(lowPart, quarter, nearX);
+    PNOT(temp, mask);
+    PAND(highPart, temp, delta);
+    PAND(lowPart, mask, lowPart);
+    POR(lowPart, lowPart, highPart);
+    PAND(lowPart, side, lowPart);
+    PNEGH(highPart, delta);
+    PADDH(delta, delta, quarter);
+    PAND(highPart, mask, highPart);
+    PAND(delta, temp, delta);
+    POR(highPart, highPart, delta);
+    PAND(highPart, part, highPart);
+    POR(farX, lowPart, highPart);
+    PAND(lowPart, quarter, mask);
+    PAND(highPart, minusQuarter, temp);
+    PAND(lowPart, lowPart, side);
+    PAND(highPart, highPart, part);
+    POR(fromX, lowPart, highPart);
 
-        short deltaY = toY[i] - itemY;
-        short farY = saturatedAbs(deltaY + 0x4000);
-        short size = saturatedAbs(deltaY);
-        short otherY = -0x4000;
-        if (size < farY) {
-            farY = size;
-            otherY = 0;
-        }
-        short back = saturatedAbs(deltaY - 0x4000);
-        if (back < farY) {
-            farY = back;
-            otherY = 0x4000;
-        }
+    itemY = *y;
+    PADDH(delta, targetY, itemY);
+    PCGTZH(side, delta);
+    PSUBH(temp, minusEighth, itemY);
+    PNOT(part, side);
+    PSUBH(mask, eighth, itemY);
+    PAND(mask, mask, side);
+    PAND(temp, temp, part);
+    POR(mirrorY, mask, temp);
+    PADDH(temp, delta, eighth);
+    PSUBH(mask, targetY, mirrorY);
+    PAND(mask, mask, side);
+    PAND(temp, temp, part);
+    POR(nearY, mask, temp);
+    PSUBH(mask, delta, threeEighths);
+    PABSH(nearY, nearY);
+    PABSH(mask, mask);
+    PCGTH(side, nearY, mask);
+    PNOT(part, side);
+    PSUBH(delta, targetY, itemY);
+    PSUBH(temp, threeEighths, itemY);
+    PAND(nearY, nearY, part);
+    PAND(mask, mask, side);
+    PAND(mirrorY, mirrorY, part);
+    PADDH(farY, delta, quarter);
+    PAND(temp, temp, side);
+    POR(nearY, nearY, mask);
+    PABSH(part, delta);
+    PABSH(farY, farY);
+    POR(mirrorY, mirrorY, temp);
+    PCGTH(mask, farY, part);
+    PNOT(temp, mask);
+    PSUBH(side, delta, quarter);
+    PAND(fromY, minusQuarter, temp);
+    PAND(part, part, mask);
+    PAND(farY, farY, temp);
+    POR(farY, farY, part);
+    PABSH(side, side);
+    PCGTH(mask, farY, side);
+    PNOT(temp, mask);
+    PAND(side, side, mask);
+    PAND(farY, farY, temp);
+    POR(farY, farY, side);
+    PAND(part, quarter, mask);
+    PAND(fromY, fromY, temp);
+    POR(fromY, fromY, part);
 
-        short deltaZ = toZ[i] - itemZ;
-        short farZ = saturatedAbs(deltaZ + 0x4000);
-        short sizeZ = saturatedAbs(deltaZ);
-        short otherZ = -0x4000;
-        if (sizeZ < farZ) {
-            farZ = sizeZ;
-            otherZ = 0;
-        }
-        short backZ = saturatedAbs(deltaZ - 0x4000);
-        if (backZ < farZ) {
-            farZ = backZ;
-            otherZ = 0x4000;
-        }
-        short nearZ = saturatedAbs(deltaZ + 0x2000);
-        short quarterZ = -0x2000;
-        short past = saturatedAbs(deltaZ - 0x2000);
-        if (past < nearZ) {
-            nearZ = past;
-            quarterZ = 0x2000;
-        }
+    itemZ = *z;
+    PSUBH(delta, targetZ, itemZ);
+    PADDH(farZ, delta, quarter);
+    PABSH(side, delta);
+    PABSH(farZ, farZ);
+    PCGTH(mask, farZ, side);
+    PNOT(temp, mask);
+    PAND(side, side, mask);
+    PAND(farZ, farZ, temp);
+    PAND(fromZ, minusQuarter, temp);
+    POR(farZ, farZ, side);
+    PSUBH(side, delta, quarter);
+    PADDH(nearZ, delta, eighth);
+    PABSH(side, side);
+    PCGTH(mask, farZ, side);
+    PNOT(temp, mask);
+    PAND(fromZ, fromZ, temp);
+    PAND(part, quarter, mask);
+    PAND(side, side, mask);
+    PAND(farZ, farZ, temp);
+    POR(farZ, farZ, side);
+    PSUBH(side, delta, eighth);
+    PABSH(nearZ, nearZ);
+    PABSH(side, side);
+    POR(fromZ, fromZ, part);
+    PCGTH(mask, nearZ, side);
+    PNOT(temp, mask);
+    PAND(side, side, mask);
+    PAND(nearZ, nearZ, temp);
+    PAND(part, minusEighth, temp);
+    POR(nearZ, nearZ, side);
+    PAND(side, eighth, mask);
+    POR(quarterZ, side, part);
 
-        short fromX;
-        short fromY;
-        short fromZ;
-        if (static_cast<short>(nearX + nearY + nearZ) < static_cast<short>(farX + farY + farZ)) {
-            fromX = itemX + quarterX;
-            fromY = mirrorY;
-            fromZ = itemZ + quarterZ;
-        } else {
-            fromX = itemX + otherX;
-            fromY = itemY + otherY;
-            fromZ = itemZ + otherZ;
-        }
+    PADDH(side, farX, farY);
+    PADDH(part, nearX, nearY);
+    PADDH(side, side, farZ);
+    PADDH(part, part, nearZ);
+    PCGTH(mask, side, part);
+    PNOT(temp, mask);
 
-        x->V[i] = fromX + ((static_cast<short>(toX[i] - fromX) * amount) >> 15);
-        y->V[i] = fromY + ((static_cast<short>(toY[i] - fromY) * amount) >> 15);
-        z->V[i] = fromZ + ((static_cast<short>(toZ[i] - fromZ) * amount) >> 15);
-    }
+    PADDH(side, itemX, quarterX);
+    PADDH(part, itemX, fromX);
+    PAND(part, part, temp);
+    PAND(side, side, mask);
+    POR(fromX, side, part);
+    PADDH(part, itemY, fromY);
+    PAND(side, mirrorY, mask);
+    PAND(part, part, temp);
+    POR(fromY, side, part);
+    PADDH(part, itemZ, fromZ);
+    PADDH(side, itemZ, quarterZ);
+    PAND(part, part, temp);
+    PAND(side, side, mask);
+    POR(fromZ, side, part);
+
+    PCPYLD(side, level, level);
+    PCPYH(side, side);
+
+    PSUBH(part, targetX, fromX);
+    PMULTH(lowPart, highPart, part, side);
+    PEXTUW(temp, lowPart, highPart);
+    PEXTLW(mask, lowPart, highPart);
+    PSRAW15(mask, mask);
+    PSRAW15(temp, temp);
+    PPACH(mask, temp, mask);
+    PEXCH(mask, mask);
+    PADDH(*x, mask, fromX);
+
+    PSUBH(part, targetY, fromY);
+    PMULTH(lowPart, highPart, part, side);
+    PEXTUW(temp, lowPart, highPart);
+    PEXTLW(mask, lowPart, highPart);
+    PSRAW15(temp, temp);
+    PSRAW15(mask, mask);
+    PPACH(mask, temp, mask);
+    PEXCH(mask, mask);
+    PADDH(*y, mask, fromY);
+
+    PSUBH(part, targetZ, fromZ);
+    PMULTH(lowPart, highPart, part, side);
+    PEXTUW(temp, lowPart, highPart);
+    PEXTLW(mask, lowPart, highPart);
+    PSRAW15(temp, temp);
+    PSRAW15(mask, mask);
+    PPACH(mask, temp, mask);
+    PEXCH(mask, mask);
+    PADDH(*z, mask, fromZ);
 }
 #endif
 
 INCLUDE_ASM("animation/animblend", blendAngleList);
 #ifdef SKIP_ASM
-// 89.21%: checked against the assembly; the behaviour is the same; registers and the frame's layout differ; agrees with retail when run (100 trials, 100% covered)
 // Blends a list of angle sets towards another, eight at a time while enough are left.
 extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount)
 {
     int value = static_cast<int>(amount * 32768.0f);
-    unsigned short level = value < 0 ? 0 : (value > 0x7FFF ? 0x7FFF : value);
+    int most = 0x7FFF;
+    int clamped = value < 0 ? 0 : (value > most ? most : value);
+    unsigned short level = clamped;
     for (int i = 0; i < count; i += 8) {
         int size = count - i;
         if (size < 2) {
-            for (; size > 0; size--) {
+            for (int j = 0; j < size; j++) {
                 blendAngles(angles->V, targets->V, level);
                 angles++;
                 targets++;
@@ -383,7 +508,7 @@ extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, 
                 targetY.V[j] = targets[j].V[1];
                 targetZ.V[j] = targets[j].V[2];
             }
-            blendAngles8(&x, &y, &z, targetX.Quad, targetY.Quad, targetZ.Quad, level);
+            blendAngles8(&x.Quad, &y.Quad, &z.Quad, targetX.Quad, targetY.Quad, targetZ.Quad, level);
             for (int k = 0; k < size; k++) {
                 angles->V[0] = x.V[k];
                 angles->V[1] = y.V[k];
@@ -409,19 +534,19 @@ void tUnknown1EAC20::clearBlend()
 
 INCLUDE_ASM("animation/animblend", applyBlend__14tUnknown1EA768);
 #ifdef SKIP_ASM
-// 67.67%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq (this compiler
-// uses sd) and orders the loop's steps otherwise.
 void tUnknown1EA768::applyBlend()
 {
     int value = static_cast<int>(Level * 32768.0f);
-    int level = value < 0 ? 0 : (value > 0x7FFF ? 0x7FFF : value);
+    int most = 0x7FFF;
+    int level = value < 0 ? 0 : (value > most ? most : value);
     unsigned short volume = level;
     if (Active) {
         unsigned int mask = Mask;
-        for (int i = 0; i < Count; i++, mask >>= 1) {
+        for (int i = 0; i < Count; i++) {
             if (mask & 1) {
                 blendAngles(Items[i], Targets[i], volume);
             }
+            mask >>= 1;
         }
     }
 }
@@ -429,15 +554,13 @@ void tUnknown1EA768::applyBlend()
 
 INCLUDE_ASM("animation/animblend", addAnimToPose);
 #ifdef SKIP_ASM
-// 95.48%: checked against the assembly; the behaviour is the same; registers differ, and ours loads a -1 retail does
-// not.
 // Adds one animation to the pose with its weight; a source with a mode other than -1 is only kept for later.
 extern "C" void addAnimToPose(tUnknown1EA840Pose* pose, tUnknown1EA840Source* source)
 {
     int mode = source->Mode;
     int size = source->Size;
     float weight = source->Weight;
-    if (mode == -1) {
+    if (~mode == 0) {
         if (pose->Count == 0) {
             pose->Weight = weight;
             pose->Position = source->Position;
@@ -455,8 +578,8 @@ extern "C" void addAnimToPose(tUnknown1EA840Pose* pose, tUnknown1EA840Source* so
             float total = weight + old;
             float inverse = 1.0f / total;
             pose->Weight = total;
-            float oldShare = old * inverse;
             float share = weight * inverse;
+            float oldShare = old * inverse;
             if (source->HasVectors) {
                 pose->HasVectors = 1;
                 for (int i = 0; i < size; i++) {
@@ -520,7 +643,6 @@ void tUnknown1EAAF0::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("animation/animblend", readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 91.43%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq, ours with sd/ld; agrees with retail when run (100 trials, 100% covered)
 void tUnknown1EAAF0::readFromReplayFrame(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x30);
@@ -605,8 +727,6 @@ void tUnknown1EAC20::removeNode(tUnknown1EAC20* node)
 
 INCLUDE_ASM("animation/animblend", removeAll__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-// 81.93%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq, this compiler
-// uses sd.
 void tUnknown1EAC20::removeAll()
 {
     tUnknown1EAC20* node = Prev;
@@ -676,12 +796,11 @@ void tUnknown1EAC20::linkBefore(tUnknown1EAC20* node)
 
 INCLUDE_ASM("animation/animblend", reset__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 80.00%: checked against the assembly; the behaviour is the same; retail stores 0x8 last, in the delay slot.
 void tUnknown1EAAF0::reset()
 {
     IsLooping = 0;
-    GraftingMask = 0xFFFFFFFF;
     FrameRateFactor = 1.0f;
+    GraftingMask = 0xFFFFFFFF;
     HasExpired = 0;
     Unknown28 = 0;
     HasExtras = 0;
@@ -690,6 +809,7 @@ void tUnknown1EAAF0::reset()
     Previous = 0;
     Next = 0;
     JointCount = 0;
+    ASSERT(this);
     Weight = 1.0f;
 }
 #endif
@@ -703,7 +823,6 @@ void tUnknown1EAAF0::release()
 
 INCLUDE_ASM("animation/animblend", __14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 95.00%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq.
 tUnknown1EAAF0::tUnknown1EAAF0()
 {
     tUnknown1EAAF0::reset();

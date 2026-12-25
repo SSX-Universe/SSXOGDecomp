@@ -82,7 +82,6 @@ void cMCOverlayManager::writeSetFileType(int mode)
 #endif
 
 INCLUDE_ASM("main/memcard", setTitleString__17cMCOverlayManageri);
-// 96.9%: the track index and the table address come out in each other's registers
 #ifdef SKIP_ASM
 void cMCOverlayManager::setTitleString(int slot)
 {
@@ -90,7 +89,7 @@ void cMCOverlayManager::setTitleString(int slot)
     char title[0x40];
     if (Unknown00 == 0) {
         char name[0x10];
-        libc__strcpy_newlib_(name, gVenueRecords[D_0027B810.Track].Unknown08);
+        libc__strcpy_newlib_(name, (gVenueRecords + D_0027B810.Track)->Unknown08);
         sprintf(title, "SSX Replay%d %s", slot + 1, name);
     } else {
         strcpy(title, "SSX Game/Options");
@@ -1623,7 +1622,6 @@ void cMCOverlayManager::ReadFailed()
 #endif
 
 INCLUDE_ASM("main/memcard", SettingsWriteStart__17cMCOverlayManager);
-// 99.2%: the marker word is built in another register
 #ifdef SKIP_ASM
 void cMCOverlayManager::SettingsWriteStart()
 {
