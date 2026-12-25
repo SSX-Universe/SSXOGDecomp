@@ -161,7 +161,6 @@ extern "C" void SNDGRAPH_queuenext(int index)
 
 INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_play);
 #ifdef SKIP_ASM
-// 95.2%: the order of the first few stores
 // Creates a graph player in a buffer, which also holds its stream, and queues the start node.
 extern "C" int SNDGRAPH_play(SNDGRAPHHEADER* header, const char* name, int leadtime, SNDPLAYOPTS* opts, int requests,
                              int packets, void* buffer, int size)
@@ -187,8 +186,8 @@ found:
     buffer = static_cast<char*>(buffer) + requests * sizeof(SNDGRAPHREQUEST);
     size -= 0xB0;
     size -= requests * sizeof(SNDGRAPHREQUEST);
-    graph->nodes = header->node;
     graph->repeats = header->repeats;
+    graph->nodes = header->node;
     graph->jumptable = reinterpret_cast<unsigned char*>(&graph->nodes[header->numnodes]);
     graph->offsets = reinterpret_cast<int*>(graph->jumptable + header->numrows * header->numkeys);
     graph->leadtime = leadtime;
