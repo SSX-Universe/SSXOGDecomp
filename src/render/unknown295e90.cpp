@@ -17,7 +17,8 @@ int func_001859F8(const unsigned char* source, char* dest, int unpack); // bx/ap
 
 INCLUDE_ASM("render/unknown295e90", func_001BDB68__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
-// 83.7%: written from the assembly; registers and layout differ.// Draws a circle of the radius around the point, facing the view (the outline of a sphere).
+// 83.7%: written from the assembly; registers and layout differ.
+// Draws a circle of the radius around the point, facing the view (the outline of a sphere).
 void cUnknown295E90::func_001BDB68(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {
     t4Matrix m = Unknown3D4->matrix();
@@ -234,7 +235,8 @@ int cUnknown295E90::func_001BE6B8(int width, int height, int one)
 
 INCLUDE_ASM("render/unknown295e90", func_001BE6D8__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
 #ifdef SKIP_ASM
-// 31.9%: written from the assembly; registers and layout differ.// Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
+// 31.9%: written from the assembly; registers and layout differ.
+// Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
 // mesh's packet, and queues the packet behind the mesh's net matrix and the lighting matrices. The names in the
 // symbol are guesses: matrix is the lighting matrices and arg the address of a matrix for each mesh (or 0).
 void cUnknown295E90::func_001BE6D8(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,

@@ -323,7 +323,8 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C10__15cAnimObjectNodeP8t4Matrix);
 #ifdef SKIP_ASM
-// 51.3%: written from the assembly; registers and layout differ.// The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
+// 51.3%: written from the assembly; registers and layout differ.
+// The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
 void cAnimObjectNode::func_00122C10(t4Matrix* out)
 {
     func_00122C80(); // the result goes unused: an assertion

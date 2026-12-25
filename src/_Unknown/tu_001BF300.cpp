@@ -143,7 +143,8 @@ extern "C" void func_001BF300()
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BF350__FP5cGame);
 #ifdef SKIP_ASM
-// 86.1%: written from the assembly; registers and layout differ.// Draws the frame: every view in turn, then the fade, the frame rate and the menu.
+// 86.1%: written from the assembly; registers and layout differ.
+// Draws the frame: every view in turn, then the fade, the frame rate and the menu.
 void func_001BF350(cGame* game)
 {
     char* members = reinterpret_cast<char*>(game);
@@ -430,7 +431,8 @@ tFenceMesh::~tFenceMesh()
 
 INCLUDE_ASM("_Unknown/tu_001BF300", func_001BFF98__10tFenceMeshP15tInstanceRecordP8t4VectorT2);
 #ifdef SKIP_ASM
-// 44.6%: written from the assembly; registers and layout differ.// Takes the instance's mesh (a patch with four corners) apart: sixteen points along each of its two edges, and the
+// 54.0%: written from the assembly; registers and layout differ.
+// Takes the instance's mesh (a patch with four corners) apart: sixteen points along each of its two edges, and the
 // texture coordinates and normals of seventeen columns in the fence's own packet data.
 void tFenceMesh::func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
 {

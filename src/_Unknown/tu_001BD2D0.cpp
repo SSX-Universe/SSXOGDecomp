@@ -53,7 +53,8 @@ extern "C" void func_001BD318(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP14cUnknown295E90PC8t4Vectorfff);
 #ifdef SKIP_ASM
-// 55.8%: written from the assembly; registers and layout differ.// Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there.
+// 55.8%: written from the assembly; registers and layout differ.
+// Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there.
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll)
 {
     t4Matrix* m = reinterpret_cast<t4Matrix*>(graphics->Unknown3D4);

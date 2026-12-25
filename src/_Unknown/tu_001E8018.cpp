@@ -46,7 +46,8 @@ extern char D_0027B810[];
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8018__FP17cObjUnknown346488);
 #ifdef SKIP_ASM
-// 82.1%: written from the assembly; registers and layout differ.// Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
+// 82.1%: written from the assembly; registers and layout differ.
+// Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
 void func_001E8018(cObjUnknown346488* course)
 {
     D_002913B0.func_001CB238(5, 0);
@@ -127,7 +128,8 @@ void func_001E8420(cObjUnknown346488* course, tInstanceRecord* record, const t4M
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8__FP17cObjUnknown346488);
 #ifdef SKIP_ASM
-// 83.6%: written from the assembly; registers and layout differ.// Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
+// 83.6%: written from the assembly; registers and layout differ.
+// Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
 void func_001E84F8(cObjUnknown346488* course)
 {
     cGame* game = D_002852F8.getGame();
