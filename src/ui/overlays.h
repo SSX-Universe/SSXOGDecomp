@@ -168,7 +168,7 @@ public:
 
     // Inline setters of the column layout, declared in the reverse of their retail address order.
     void func_001B6F00(int index, float delta) { D_0028B200[index + 1] = D_0028B200[index] + delta; }
-    void func_001B6EE8(int index, float value) { D_0028B200[index] = value; }
+    void func_001B6EE8(int index, float value) { D_0028B248[index] = value; }
     void func_001B6EB8(int index, float delta) { D_0028B248[index + 1] = D_0028B248[index] + delta; }
     void func_001B6EA0(int index, int align) { D_0028B160[index] = align; }
 
