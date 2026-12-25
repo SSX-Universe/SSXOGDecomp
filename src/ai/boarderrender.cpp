@@ -951,6 +951,8 @@ void cCarveSpray::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__11cCarveSprayP8cBoarder);
 #ifdef SKIP_ASM
+// 89.0%: differing rows checked against the assembly; stack slots of the edge and the position copies are swapped,
+// and the registers differ.
 // Descriptive name: the vector, pointing the other way when flip is set.
 static inline t4Vector flipped(const t4Vector& v, int flip)
 {
@@ -960,8 +962,6 @@ static inline t4Vector flipped(const t4Vector& v, int flip)
     return v;
 }
 
-// 89.0%: differing rows checked against the assembly; stack slots of the edge and the position copies are swapped,
-// and the registers differ.
 // Moves the trail's particles and adds to it while the rider carves through the snow.
 void cCarveSpray::update(cBoarder* boarder)
 {
@@ -2087,6 +2087,8 @@ cBoarderRender::~cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoarderRender);
 #ifdef SKIP_ASM
+// 79.0%: checked against the assembly; the behaviour is the same; retail copies each bone row through temporaries
+// of its own, keeps the row's address unfolded and stores the particle settings in another order.
 void debug_printf(const char* format, ...);
 
 // Descriptive name: the vector scaled to unit length, or itself when it has none.
@@ -2103,8 +2105,6 @@ static inline t3Vector scaled3(const t3Vector& v, float scale)
     return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
 }
 
-// 79.0%: checked against the assembly; the behaviour is the same; retail copies each bone row through temporaries
-// of its own, keeps the row's address unfolded and stores the particle settings in another order.
 // Updates the rider's lighting and effects, and runs the two particle systems at his feet.
 void cBoarderRender::update()
 {
