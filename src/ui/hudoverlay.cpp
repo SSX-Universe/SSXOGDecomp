@@ -92,7 +92,6 @@ static inline const tHUDEntry& hudEntry(int n)
 
 INCLUDE_ASM("ui/hudoverlay", __11cHUDOverlay);
 #ifdef SKIP_ASM
-// 99.5%: retail loads the track before it stores Unknown0FC (and keeps the NumPlayers load out of the delay slot)
 cHUDOverlay::cHUDOverlay()
 {
     findTrackMarkers();
@@ -272,9 +271,9 @@ cHUDOverlay::cHUDOverlay()
         Unknown0FC |= 0x3A2009;
         break;
     case 7:
-        Unknown100 = 0x10000;
         Unknown0F8 = 0x10000;
         Unknown0FC = 0x10000;
+        Unknown100 = 0x10000;
         break;
     }
 }

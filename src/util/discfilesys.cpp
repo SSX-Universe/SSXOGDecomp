@@ -76,7 +76,7 @@ extern void (*gDiscTransferCallback)(tDiscFile* file, int sector, int sectors); 
 extern tDiscFile* gDiscReadFile;                                         // the file being read
 extern volatile int libticks;                                                // the frame count
 extern int TIMERhz;
-extern char D_002C8FF0[]; // the program's global pointer
+extern int _gp; // the value of $gp
 extern char gCharClasses[]; // the C library's character classes; 2 is a small letter
 
 // The disc drive library's sector and directory records, as far as used.
@@ -481,7 +481,7 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
     thread.Stack = gDiscThreadStack;
     thread.StackSize = sizeof(gDiscThreadStack);
     thread.InitPriority = 0xC;
-    thread.GpReg = D_002C8FF0;
+    thread.GpReg = &_gp;
     thread.Option = 0;
     id = CreateThread(&thread);
     if (id <= 0) {

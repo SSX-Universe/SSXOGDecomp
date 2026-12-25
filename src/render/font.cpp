@@ -441,7 +441,7 @@ void cFont::vtextf(float scale, float x, float y, const unsigned short* format, 
 
 INCLUDE_ASM("render/font", text__5cFontffPCcf);
 #ifdef SKIP_ASM
-// 87.10%: differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
+// 89.9%: differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
 // back and copied, and the order the packet header is built in
 // math/matrix.h's operator* is Tricky's; this game's may be written differently.
 // Draws str at (x, y) as one GS sprite per glyph: each glyph's centre is projected and its size divided by w
@@ -464,10 +464,8 @@ void cFont::text(float x, float y, const char* str, float scale)
         const tGlyph* glyph = findChar(static_cast<unsigned char>(*str));
         if (glyph) {
             count++;
-            int u = glyph->u;
-            int v = glyph->v;
-            t2Vector uv0(u * scaleU, v * scaleV);
-            t2Vector uv1((u + glyph->width) * scaleU, (v + glyph->height) * scaleV);
+            t2Vector uv0(glyph->u * scaleU, glyph->v * scaleV);
+            t2Vector uv1((glyph->u + glyph->width) * scaleU, (glyph->v + glyph->height) * scaleV);
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
                             gShapeRenderer.Depth, 1.0f);
@@ -490,29 +488,27 @@ void cFont::text(float x, float y, const char* str, float scale)
         }
     }
     ASSERT(count < 0x7FF);
-    start[0] = (count * 2 + 4) | 0x10000000;
+    int red = static_cast<int>(gShapeRenderer.Colour.R * 128.0f);
+    int green = static_cast<int>(gShapeRenderer.Colour.G * 128.0f);
+    int blue = static_cast<int>(gShapeRenderer.Colour.B * 128.0f);
+    int alpha = static_cast<int>(gShapeRenderer.Colour.A * 128.0f);
+    D_002913B0.VifPtr = out + 2;
+    start[0] = 0x10000000 | (count * 2 + 4);
     start[1] = 0;
     start[2] = 0;
-    start[3] = static_cast<unsigned long>(static_cast<unsigned int>(count * 2 + 3) | 0x50000000) << 32;
+    start[3] = static_cast<unsigned long>(static_cast<unsigned int>(0x50000000 | (count * 2 + 3))) << 32;
     start[4] = 0x2400000000000001;
     start[5] = 0x10;
     start[6] = 0x56;
-    start[7] = static_cast<long>(static_cast<int>(gShapeRenderer.Colour.R * 128.0f)) |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.G * 128.0f)) << 8 |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.B * 128.0f)) << 16 |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.A * 128.0f)) << 24 |
-               static_cast<long>(floatBits(1.0f)) << 32;
+    start[7] = static_cast<unsigned long>(red) | static_cast<unsigned long>(green) << 8 | static_cast<unsigned long>(blue) << 16 | static_cast<unsigned long>(alpha) << 24 | static_cast<unsigned long>(floatBits(1.0f)) << 32;
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
-    D_002913B0.VifPtr = out + 2;
     D_002913B0.mDrawStateMan->AddDMA(start, out, 0);
 }
 #endif
 
 INCLUDE_ASM("render/font", text__5cFontffPCUsf);
 #ifdef SKIP_ASM
-// 87.10%: differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
-// back and copied, and the order the packet header is built in
 // math/matrix.h's operator* is Tricky's; this game's may be written differently.
 // Draws str at (x, y) as one GS sprite per glyph: each glyph's centre is projected and its size divided by w
 // (the perspective half of Tricky's cPS2GraphicsMan::DrawString3D).
@@ -534,10 +530,8 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
         const tGlyph* glyph = findChar(*str);
         if (glyph) {
             count++;
-            int u = glyph->u;
-            int v = glyph->v;
-            t2Vector uv0(u * scaleU, v * scaleV);
-            t2Vector uv1((u + glyph->width) * scaleU, (v + glyph->height) * scaleV);
+            t2Vector uv0(glyph->u * scaleU, glyph->v * scaleV);
+            t2Vector uv1((glyph->u + glyph->width) * scaleU, (glyph->v + glyph->height) * scaleV);
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
                             gShapeRenderer.Depth, 1.0f);
@@ -560,21 +554,21 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
         }
     }
     ASSERT(count < 0x7FF);
-    start[0] = (count * 2 + 4) | 0x10000000;
+    int red = static_cast<int>(gShapeRenderer.Colour.R * 128.0f);
+    int green = static_cast<int>(gShapeRenderer.Colour.G * 128.0f);
+    int blue = static_cast<int>(gShapeRenderer.Colour.B * 128.0f);
+    int alpha = static_cast<int>(gShapeRenderer.Colour.A * 128.0f);
+    D_002913B0.VifPtr = out + 2;
+    start[0] = 0x10000000 | (count * 2 + 4);
     start[1] = 0;
     start[2] = 0;
-    start[3] = static_cast<unsigned long>(static_cast<unsigned int>(count * 2 + 3) | 0x50000000) << 32;
+    start[3] = static_cast<unsigned long>(static_cast<unsigned int>(0x50000000 | (count * 2 + 3))) << 32;
     start[4] = 0x2400000000000001;
     start[5] = 0x10;
     start[6] = 0x56;
-    start[7] = static_cast<long>(static_cast<int>(gShapeRenderer.Colour.R * 128.0f)) |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.G * 128.0f)) << 8 |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.B * 128.0f)) << 16 |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.A * 128.0f)) << 24 |
-               static_cast<long>(floatBits(1.0f)) << 32;
+    start[7] = static_cast<unsigned long>(red) | static_cast<unsigned long>(green) << 8 | static_cast<unsigned long>(blue) << 16 | static_cast<unsigned long>(alpha) << 24 | static_cast<unsigned long>(floatBits(1.0f)) << 32;
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
-    D_002913B0.VifPtr = out + 2;
     D_002913B0.mDrawStateMan->AddDMA(start, out, 0);
 }
 #endif

@@ -117,7 +117,7 @@ public:
     /* 0x040 */ int Unknown40;
     /* 0x044 */ int LoadSize;
     /* 0x048 */ int LoadHandle;
-    /* 0x04C */ volatile int InfoPending; // a libmc call is under way (Tricky's Unknown3C)
+    /* 0x04C */ tBool InfoPending; // a libmc call is under way (Tricky's Unknown3C)
     /* 0x050 */ int ReadFailed;
     /* 0x054 */ int WriteFailed;
     /* 0x058 */ int Unknown58; // nonzero when the second card is in use
