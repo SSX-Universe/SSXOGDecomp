@@ -28,7 +28,7 @@ void func_0022F9C8(void);
 
 INCLUDE_ASM("_Unknown/tu_00233918", func_00233918);
 #ifdef SKIP_ASM
-// 50.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 50.8%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets the software effect up from its parameters: the delay lines of each of three stages. A line's length, given in
 // milliseconds, is rounded up to a prime number of samples.
 extern "C" void func_00233918(int rate, const void* params)
