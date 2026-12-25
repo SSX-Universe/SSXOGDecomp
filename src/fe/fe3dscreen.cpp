@@ -164,7 +164,6 @@ cFE3DScreen::cFE3DScreen(tFE3DModule* module)
 
 INCLUDE_ASM("fe/fe3dscreen", setKeyRepeat__11cFE3DScreeni);
 #ifdef SKIP_ASM
-// 90.2%: checked against the assembly; the behaviour is the same; retail walks one pointer for the three arrays
 int cFE3DScreen::setKeyRepeat(int value)
 {
     int previous = Unknown544;
@@ -174,7 +173,7 @@ int cFE3DScreen::setKeyRepeat(int value)
         Unknown520[1][i] = 0;
         Unknown520[2][i] = 0;
     }
-    ASSERT(previous != value);
+    ASSERT(this);
     return previous;
 }
 #endif
