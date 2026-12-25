@@ -209,7 +209,7 @@ struct tquat {
         Z = z;
     }
     tquat& func_0010C120(float w, float x, float y, float z); // sets the four, out of line
-    tquat& func_0010E158(float w, float x, float y, float z); // the same (ai/boarder)
+    tquat& set(float w, float x, float y, float z); // the same (ai/boarder)
     tquat& func_00115428(float w, float x, float y, float z); // the same (ai/boarderground)
     tquat& func_00141760(float w, float x, float y, float z); // the same (ai/motion/railslidemotion)
     tquat& operator=(const tquat& q)

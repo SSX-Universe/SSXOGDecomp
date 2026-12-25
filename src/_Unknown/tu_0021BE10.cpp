@@ -497,7 +497,7 @@ extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const
                 for (int i = 0; i < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0xA); i++) {
                     int first = *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x16);
                     char* segment = reinterpret_cast<char*>(group->Segments) + group->Refs[first + i].Index * 0x80;
-                    const tRailSpline* spline = reinterpret_cast<const tRailSpline*>(func_00223368(
+                    const tRailSpline* spline = reinterpret_cast<const tRailSpline*>(getRailResource(
                         reinterpret_cast<cCourseRefMan*>(&gCourseData), *reinterpret_cast<short*>(segment + 0x58)));
                     if (!(spline->Flags & 1) ||
                         !isNear(*reinterpret_cast<const t3Vector*>(segment + 0x5C),
@@ -665,7 +665,7 @@ void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVec
     middle.Vector.X = centre.Vector.X;
     middle.Vector.Y = centre.Vector.Y;
     middle.Vector.Z = centre.Vector.Z;
-    const tPS2INode* node = table->func_00223900(group, point.Vector.X - middle.Vector.X,
+    const tPS2INode* node = table->getINodeInGroup(group, point.Vector.X - middle.Vector.X,
                                                  point.Vector.Y - middle.Vector.Y);
     const tGroupRef* refs = group->Refs + *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x14);
     for (int j = 0; j < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x8); j++, refs++) {

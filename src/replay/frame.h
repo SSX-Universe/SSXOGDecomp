@@ -31,9 +31,9 @@ public:
 
     // Empties the frame's block and fields (SSX 3's cReplayFrame::clearFrame, older layout).
     void clearFrame();
-    void func_00197F88(); // zeroes the frame without freeing its blocks
-    void func_00197FD8();
-    int func_00198008(); // the size it is saved in
+    void purge(); // zeroes the frame without freeing its blocks
+    void resetFrame();
+    int getSaveSize(); // the size it is saved in
 };
 
 // A frame as the replay saves it: this header, then the blocks. Size 0x1C (this game's; SSX 3's tReplayFrameSave).
@@ -72,13 +72,13 @@ public:
     void func_0019A6C0();
     float func_00193AA0(int which);
     void func_00193AD0();
-    void func_00198810(int frames);
-    void func_00198848(char** data);
-    bool func_00198900(char** data);
+    void setDuration(int frames);
+    void save(char** data);
+    bool load(char** data);
 
-    void func_001987D0(); // gives its frame back to the replay
-    void func_00198810();
-    int func_00198840();
+    void purge(); // gives its frame back to the replay
+    void setDuration();
+    int getSaveSize();
 
     // This game's layout (0x14 bytes; the names are this game's offsets). Tricky's type and second float are
     // not here.
@@ -104,21 +104,21 @@ public:
     void func_001937D0();
     int func_001934F0(int which);
     void save(char** data);
-    bool func_001986F8(char** data);
+    bool load(char** data);
     int func_00193250(int which);
     int func_001932A8(int type);
     // Forgets a frame.
     void forgetHighlight(cHighlight* slot);
 
-    void func_001981F8();
-    int func_00198208();
-    void func_001982B8();
-    void func_001982E0();
-    void func_00198338();
-    void func_00198398();
-    void func_001983E8(cReplayFrame* frame);
-    void func_00198460();
-    int func_001985C0();
+    void reset();
+    int update();
+    void cancel();
+    void dropCurrent();
+    void begin();
+    void end();
+    void holdSlot(cReplayFrame* frame);
+    void keepHighlight();
+    int getSaveSize();
 
     // This game's layout (0x18 bytes; the names are this game's offsets).
     /* 0x00 */ int Current; // 0 idle, 1 a snapshot is asked for, 2 being marked, 3 to be closed

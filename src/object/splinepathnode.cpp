@@ -98,7 +98,7 @@ cSplinePathNode::cSplinePathNode(int bucket, cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cSplinePathNodeState*>(this)), sizeof(cSplinePathNodeState));
     ASSERT(cSplinePathNodeState::StateSize == sizeof(cSplinePathNodeState));
-    Instance = reinterpret_cast<tInstanceRecord*>(func_00197C30(data, data));
+    Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, data));
     BoxMin = t4Vector(Instance->m_fvMin, 1.0f)
                 - getRowPosition(checkAligned(Instance->m_fmTransform));
     BoxMax = t4Vector(Instance->m_fvMax, 1.0f)

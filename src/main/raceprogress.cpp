@@ -30,8 +30,8 @@ extern int D_0027BBFC;
 extern int D_002AF8C0[4]; // what each medal is worth
 extern "C" void func_0015A890(cWorldCircuit* self, int amount);
 extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int medal);
-int func_00159328(int value, int track);
-int func_00159388(int value);
+int getShowoffMedal(int value, int track);
+int getRaceMedal(int value);
 extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
 
 // Descriptive name: the outfit a heat count earns.
@@ -74,13 +74,13 @@ extern tBoardDef D_0027E0C0[];
 extern tRiderCourseDefs gBoardInfo[];
 
 extern tUnknownKey D_0027EC00[][6];
-int func_0015A6B0(cWorldCircuit* self);
-int func_0015A498(cWorldCircuit* self);
-void func_0015A5A0(cWorldCircuit* self);
-void func_0015A6A8(cWorldCircuit* self);
-void func_0015A460(cWorldCircuit* self);
-unsigned int func_0015A570(cWorldCircuit* self, unsigned int heat);
-int func_0015A390(cWorldCircuit* self, int player, int rider);
+int advanceHeatKeys(cWorldCircuit* self);
+int setupRace(cWorldCircuit* self);
+void randomizeResults(cWorldCircuit* self);
+void onNextShowoff(cWorldCircuit* self);
+void setupShowoff(cWorldCircuit* self);
+unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat);
+int setupEntry(cWorldCircuit* self, int player, int rider);
 
 #endif
 
@@ -103,9 +103,9 @@ int func_00159268(int level)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_00159298__FiPi);
+INCLUDE_ASM("main/raceprogress", findRaceOrder__FiPi);
 #ifdef SKIP_ASM
-tHeatDef* func_00159298(int track, int* index)
+tHeatDef* findRaceOrder(int track, int* index)
 {
     for (*index = 0; *index < 6; (*index)++) {
         if (D_0027E888[*index].Track == track) {
@@ -116,9 +116,9 @@ tHeatDef* func_00159298(int track, int* index)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_001592E0__FiPi);
+INCLUDE_ASM("main/raceprogress", findShowoffOrder__FiPi);
 #ifdef SKIP_ASM
-tHeatDef* func_001592E0(int track, int* index)
+tHeatDef* findShowoffOrder(int track, int* index)
 {
     for (*index = 0; *index < 6; (*index)++) {
         if (D_0027E918[*index].Track == track) {
@@ -129,12 +129,12 @@ tHeatDef* func_001592E0(int track, int* index)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_00159328__Fii);
+INCLUDE_ASM("main/raceprogress", getShowoffMedal__Fii);
 #ifdef SKIP_ASM
-int func_00159328(int value, int track)
+int getShowoffMedal(int value, int track)
 {
     int index;
-    tHeatDef* heat = func_001592E0(track, &index);
+    tHeatDef* heat = findShowoffOrder(track, &index);
     for (int i = 0; i < 3; i++) {
         if (value >= heat->Thresholds[i]) {
             return i;
@@ -144,9 +144,9 @@ int func_00159328(int value, int track)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_00159388__Fi);
+INCLUDE_ASM("main/raceprogress", getRaceMedal__Fi);
 #ifdef SKIP_ASM
-int func_00159388(int value)
+int getRaceMedal(int value)
 {
     int result = 3;
     if (value <= 2) {
@@ -156,9 +156,9 @@ int func_00159388(int value)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_001593A0__FPC11tUnknownKeyT0);
+INCLUDE_ASM("main/raceprogress", compareHeatKeys__FPC11tUnknownKeyT0);
 #ifdef SKIP_ASM
-int func_001593A0(const tUnknownKey* first, const tUnknownKey* second)
+int compareHeatKeys(const tUnknownKey* first, const tUnknownKey* second)
 {
     return first->Unknown4 - second->Unknown4;
 }
@@ -178,11 +178,11 @@ cWorldCircuit::~cWorldCircuit()
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_001593E0__13cWorldCircuitP10tRiderSlot);
+INCLUDE_ASM("main/raceprogress", init__13cWorldCircuitP10tRiderSlot);
 #ifdef SKIP_ASM
 // 89.75%: checked against the assembly; the behaviour is the same; retail adds the offsets to the table's address;
 // ours folds the first into the address
-void cWorldCircuit::func_001593E0(tRiderSlot* slot)
+void cWorldCircuit::init(tRiderSlot* slot)
 {
     Slot = slot;
     Heat = 0;
@@ -199,30 +199,30 @@ int cWorldCircuit::isLastCourse()
 {
     int index;
     if (Race->Mode == 4) {
-        func_00159298(Race->Track, &index);
+        findRaceOrder(Race->Track, &index);
         return index == 5;
     }
     if (Race->Mode == 5) {
-        func_001592E0(Race->Track, &index);
+        findShowoffOrder(Race->Track, &index);
         return index == 5;
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_00159470__13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", hasOpenedUntracked__13cWorldCircuit);
 #ifdef SKIP_ASM
-int cWorldCircuit::func_00159470()
+int cWorldCircuit::hasOpenedUntracked()
 {
     return D_002C4690;
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_00159478__13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", setup__13cWorldCircuit);
 #ifdef SKIP_ASM
 // 97.61%: checked against the assembly; the behaviour is the same; the constant 4 of the mode test is loaded later
 // than retail loads it
-void cWorldCircuit::func_00159478()
+void cWorldCircuit::setup()
 {
     Unknown18 = 0.0f;
     if (Race->Mode == 4) {
@@ -240,35 +240,35 @@ void cWorldCircuit::func_00159478()
                 rider++;
             }
             func_0025A770(D_0027EC00, 0x18, sizeof(tUnknownKey),
-                          reinterpret_cast<int (*)(const void*, const void*)>(func_001593A0));
+                          reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
             Heat = 0x18;
         }
-        while (!func_0015A498(this)) {
-            func_0015A5A0(this);
-            func_0015A6B0(this);
+        while (!setupRace(this)) {
+            randomizeResults(this);
+            advanceHeatKeys(this);
             Heat++;
             ASSERT(static_cast<unsigned int>(Heat) < 0x20);
         }
     } else {
-        func_0015A460(this);
+        setupShowoff(this);
     }
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_001595E0__13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", restartHeats__13cWorldCircuit);
 #ifdef SKIP_ASM
-void cWorldCircuit::func_001595E0()
+void cWorldCircuit::restartHeats()
 {
     Heat = 0;
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_001595E8__13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", endRace__13cWorldCircuit);
 #ifdef SKIP_ASM
 // 84.67%: checked against the assembly; the behaviour is the same; registers; 12 bytes shorter (ours shares more of
 // the career accesses)
 // The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
-void cWorldCircuit::func_001595E8()
+void cWorldCircuit::endRace()
 {
     D_002C4694 = 0;
     D_002C4690 = 0;
@@ -282,12 +282,12 @@ void cWorldCircuit::func_001595E8()
         if (Race->Mode == 5) {
             int track = Race->Track;
             best = Slot->Career->Unknown30[track].A;
-            place = func_00159328(reinterpret_cast<int*>(Results)[0x28], track);
+            place = getShowoffMedal(reinterpret_cast<int*>(Results)[0x28], track);
         } else {
             best = Slot->Career->Unknown30[Race->Track].B;
             for (int i = 0; i < Race->NumPlayers; i++) {
                 if (Race->Players[Results->Places[i]].Rider >= 0) {
-                    place = func_00159388(i);
+                    place = getRaceMedal(i);
                     break;
                 }
             }
@@ -349,23 +349,23 @@ void cWorldCircuit::func_001595E8()
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_00159938__13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", nextRace__13cWorldCircuit);
 #ifdef SKIP_ASM
-int cWorldCircuit::func_00159938()
+int cWorldCircuit::nextRace()
 {
     if (Race->Mode == 4) {
-        func_0015A6B0(this);
+        advanceHeatKeys(this);
         if (++Heat, static_cast<unsigned int>(Heat) < 0x1F) {
             do {
-                if (func_0015A498(this)) {
+                if (setupRace(this)) {
                     return 4;
                 }
-                func_0015A5A0(this);
-                func_0015A6B0(this);
+                randomizeResults(this);
+                advanceHeatKeys(this);
             } while (++Heat, static_cast<unsigned int>(Heat) < 0x1F);
         }
     } else {
-        func_0015A6A8(this);
+        onNextShowoff(this);
     }
     Heat = 0;
     return 8;
@@ -387,17 +387,17 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     int player;
     for (player = 0; player < 4; player++) {
         if (gGameData.func_00152EE8(player)) {
-            tRiderCareer* career = gGameData.func_00154B40(player);
+            tRiderCareer* career = gGameData.getProgress(player);
             tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
             if (func_00154B78(done, 0)) {
-                if (!(career->Unknown60 & 4)) {
+                if (!(career->OpenOutfits & 4)) {
                     addNews(player, 5, 2);
                 }
                 count = 1;
             }
             if (func_00154B78(done, 1)) {
-                if (!(career->Unknown60 & 8)) {
+                if (!(career->OpenOutfits & 8)) {
                     addNews(player, 5, 3);
                 }
                 count++;
@@ -405,10 +405,10 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
             if (func_00154B78(done, 2)) {
                 count++;
                 if (count == 3 && !career->Unknown2C) {
-                    addNews(player, 9, gGameData.func_00154C60(player));
+                    addNews(player, 9, gGameData.getRiderId(player));
                 }
             }
-            int value = gGameData.func_00154AB0(player);
+            int value = gGameData.countNew(player);
             if (value > 0) {
                 addNews(player, 10, value);
             }
@@ -416,18 +416,18 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     }
     for (player = 0; player < 4; player++) {
         if (gGameData.func_00152EE8(player)) {
-            tRiderCareer* career = gGameData.func_00154B40(player);
+            tRiderCareer* career = gGameData.getProgress(player);
             tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
             if (func_00154B78(done, 0)) {
-                if (!(career->Unknown60 & 4)) {
-                    career->Unknown60 |= 4;
+                if (!(career->OpenOutfits & 4)) {
+                    career->OpenOutfits |= 4;
                 }
                 count = 1;
             }
             if (func_00154B78(done, 1)) {
-                if (!(career->Unknown60 & 8)) {
-                    career->Unknown60 |= 8;
+                if (!(career->OpenOutfits & 8)) {
+                    career->OpenOutfits |= 8;
                 }
                 count++;
             }
@@ -447,7 +447,7 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     int track = self->Race->Track;
     if (mode == 4) {
         int index;
-        func_00159298(track, &index);
+        findRaceOrder(track, &index);
         if (index < 5) {
             int next = D_0027E888[index + 1].Track;
             int* unlocked = reinterpret_cast<int*>(self->Options);
@@ -463,7 +463,7 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
         }
     } else {
         int index;
-        func_001592E0(track, &index);
+        findShowoffOrder(track, &index);
         if (index < 5) {
             int next = D_0027E918[index + 1].Track;
             int* unlocked = reinterpret_cast<int*>(self->Options);
@@ -504,8 +504,8 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     for (k = 0; k < 11; k++) {
         if (after >= gBoardInfo[rider].Courses[k].Unknown00[3]) {
             tRiderCareer* career = slot->Career;
-            if (!((career->Unknown5C >> k) & 1)) {
-                career->Unknown5C |= 1 << k;
+            if (!((career->OpenBoards >> k) & 1)) {
+                career->OpenBoards |= 1 << k;
                 addNews(slot->Index, 4, k);
             }
         }
@@ -553,10 +553,10 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_0015A390__FP13cWorldCircuitii);
+INCLUDE_ASM("main/raceprogress", setupEntry__FP13cWorldCircuitii);
 #ifdef SKIP_ASM
 // Fills one player of the race: from the player's slot when there is no rider given.
-int func_0015A390(cWorldCircuit* self, int player, int rider)
+int setupEntry(cWorldCircuit* self, int player, int rider)
 {
     ASSERT(player < 6);
     if (rider < 0) {
@@ -573,11 +573,11 @@ int func_0015A390(cWorldCircuit* self, int player, int rider)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_0015A460__FP13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", setupShowoff__FP13cWorldCircuit);
 #ifdef SKIP_ASM
 // 77.86%: checked against the assembly; the behaviour is the same; the loads of the race, the slot and the options are
 // ordered differently
-void func_0015A460(cWorldCircuit* self)
+void setupShowoff(cWorldCircuit* self)
 {
     tRiderSlot* slot = self->Slot;
     tRacePlayer* player = self->Race->Players;
@@ -587,20 +587,20 @@ void func_0015A460(cWorldCircuit* self)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_0015A498__FP13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", setupRace__FP13cWorldCircuit);
 #ifdef SKIP_ASM
 // 64.22%: checked against the assembly; the behaviour is the same; the key row's address and the call for the heat are
 // ordered differently
-int func_0015A498(cWorldCircuit* self)
+int setupRace(cWorldCircuit* self)
 {
     int result = 0;
     self->Race->NumPlayers = 6;
-    tUnknownKey* keys = D_0027EC00[func_0015A570(self, self->Heat)];
+    tUnknownKey* keys = D_0027EC00[getHeatKeyRow(self, self->Heat)];
     int index;
-    func_00159298(self->Race->Track, &index);
+    findRaceOrder(self->Race->Track, &index);
     self->Race->Unknown284 = self->Heat - 0x18 + (index << 16);
     for (int i = 0; i < 6; i++) {
-        if (func_0015A390(self, i, keys[i].Unknown0)) {
+        if (setupEntry(self, i, keys[i].Unknown0)) {
             result = 1;
         }
     }
@@ -608,10 +608,10 @@ int func_0015A498(cWorldCircuit* self)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_0015A570__FP13cWorldCircuitUi);
+INCLUDE_ASM("main/raceprogress", getHeatKeyRow__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
 // 71.08%: checked against the assembly; the behaviour is the same; the last choice is laid out with another branch
-unsigned int func_0015A570(cWorldCircuit* self, unsigned int heat)
+unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat)
 {
     ASSERT(heat >= 0x18);
     heat -= 0x18;
@@ -623,9 +623,9 @@ unsigned int func_0015A570(cWorldCircuit* self, unsigned int heat)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_0015A5A0__FP13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", randomizeResults__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-void func_0015A5A0(cWorldCircuit* self)
+void randomizeResults(cWorldCircuit* self)
 {
     int order[8];
     int i;
@@ -644,26 +644,26 @@ void func_0015A5A0(cWorldCircuit* self)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_0015A6A8__FP13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", onNextShowoff__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-void func_0015A6A8(cWorldCircuit* self)
+void onNextShowoff(cWorldCircuit* self)
 {
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_0015A6B0__FP13cWorldCircuit);
+INCLUDE_ASM("main/raceprogress", advanceHeatKeys__FP13cWorldCircuit);
 #ifdef SKIP_ASM
 // 78.25%: checked against the assembly; the behaviour is the same; register use in the loop over the places and the
 // swap
 // Puts the heat's finishing order into its keys and sorts them for the next one; returns 0 after the last heat.
-int func_0015A6B0(cWorldCircuit* self)
+int advanceHeatKeys(cWorldCircuit* self)
 {
     ASSERT(self->Race->Mode == 4);
     int heat = self->Heat;
     ASSERT(static_cast<unsigned int>(heat) >= 0x18);
     ASSERT(self->Race->NumPlayers == 6);
     int result = 1;
-    int row = func_0015A570(self, heat);
+    int row = getHeatKeyRow(self, heat);
     heat -= 0x18;
     for (int i = 0; i < 6; i++) {
         D_0027EC00[row][self->Results->Places[i]].Unknown4 = i;
@@ -679,7 +679,7 @@ int func_0015A6B0(cWorldCircuit* self)
             }
         }
     }
-    int (*compare)(const void*, const void*) = reinterpret_cast<int (*)(const void*, const void*)>(func_001593A0);
+    int (*compare)(const void*, const void*) = reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys);
     if (heat == 3) {
         func_0025A770(D_0027EC00, 12, sizeof(tUnknownKey), compare);
         func_0025A770(&D_0027EC00[2][0], 12, sizeof(tUnknownKey), compare);

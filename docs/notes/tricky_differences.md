@@ -862,3 +862,6 @@ these first when a ported function is a near-match.
 239. **Data (2026-12-25)**: `scripts/check_data.py` compares every variable the C++ defines with retail's bytes; run it after
      each change to data. About 116,000 of the defined bytes are buffers that are zero in retail too. The credits text
      (`D_00281410`) is left out on purpose: it is game text, not code.
+240. **Function names from Tricky (2026-12-25)**: a name counts as original only where the two games' functions call the same
+     things or have like size. 62 that rest on the class and its method list alone (most of `cMCOverlayManager`, parts of
+     `cBXAudio`) are marked `tricky descriptive`: probably right, not confirmed.

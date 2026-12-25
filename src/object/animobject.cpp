@@ -293,13 +293,13 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
     }
     if (!hasBounds()) {
         D_002913B0.func_001CB238(5, 0);
-        D_00295E90.func_0011ED28(0, 2, 0.01f);
+        D_00295E90.SetPixelTest(0, 2, 0.01f);
         D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform),
                                  reinterpret_cast<const t4Matrix*>(&Instance->LightMats),
                                  reinterpret_cast<int>(matrices), 0);
         D_002913B0.func_001CB238(0, 0);
-        D_00295E90.func_0011ED28(0, 2, 0.08f);
+        D_00295E90.SetPixelTest(0, 2, 0.08f);
     } else {
         tLightMats lights;
         t4Vector colours[3];
@@ -313,12 +313,12 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
                       &colours[2]);
         turnLightMats(&lights, transform);
         D_002913B0.func_001CB238(5, 0);
-        D_00295E90.func_0011ED28(0, 2, 0.01f);
+        D_00295E90.SetPixelTest(0, 2, 0.01f);
         D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform), &lights.Matrix0,
                                  reinterpret_cast<int>(matrices), 0);
         D_002913B0.func_001CB238(0, 0);
-        D_00295E90.func_0011ED28(0, 2, 0.08f);
+        D_00295E90.SetPixelTest(0, 2, 0.08f);
     }
 }
 #endif
@@ -842,7 +842,7 @@ INCLUDE_ASM("object/animobject", func_0019F5D0__14cUnknown295E90iif);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0019F5D0(int value, int value2, float f)
 {
-    D_002913B0.func_001C5238(value, value2, f, 1);
+    D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 

@@ -6,7 +6,7 @@
 #include "render/unknown295e90.h"
 
 // SSX Tricky's _Unknown/tu_00251390. In this game a segment's neighbours and a spline's first segment are references
-// that func_002238B8 turns into pointers on every use, and a segment says with two flags whether it is the last or
+// that getSplineSegment turns into pointers on every use, and a segment says with two flags whether it is the last or
 // the first; Tricky's file holds pointers. There is no static initialiser.
 
 INCLUDE_ASM("object/spline3d", getPos__C14cSplineSegmentfP6t4vectT2);
@@ -51,9 +51,9 @@ INCLUDE_ASM("object/spline3d", func_00218898__13cSplineCursor);
 cSplineSegment* cSplineCursor::func_00218898()
 {
     cCourseRefMan* man = &gCourseData.Resolver.RefMan;
-    tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(func_00223368(man, Index));
+    tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(getRailResource(man, Index));
     ASSERT(spline != 0);
-    return func_002238B8(man, &spline->Segment);
+    return getSplineSegment(man, &spline->Segment);
 }
 #endif
 
@@ -110,7 +110,7 @@ INCLUDE_ASM("object/spline3d", func_00218AD0__13cSplineCursor);
 int cSplineCursor::func_00218AD0()
 {
     cCourseRefMan* man = &gCourseData.Resolver.RefMan;
-    tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(func_00223368(man, Index));
+    tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(getRailResource(man, Index));
     t4Vector min(spline->BoundMin, 1.0f);
     t4Vector max(spline->BoundMax, 1.0f);
     return D_00295E90.func_001BE110(min, max) != 1;
@@ -212,9 +212,9 @@ INCLUDE_ASM("object/spline3d", func_00218F80__14cUnknown295E90ii);
 void cUnknown295E90::func_00218F80(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -231,6 +231,6 @@ INCLUDE_ASM("object/spline3d", func_00218FB0__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C8688(numVertices, vertices, unknown);
+    D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
 }
 #endif

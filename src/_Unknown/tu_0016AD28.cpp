@@ -50,7 +50,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
     Unknown4198 = 0;
     Unknown17C = &module->Unknown400;
     Unknown18C = screen->func_0016C598(0);
-    func_001D9840();
+    ManagerGainState();
     if (saving) {
         switch (mode) {
         case 1:
@@ -59,7 +59,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
             Unknown194 = 0xB1;
             break;
         }
-        func_001D87A8(mode);
+        writeSetFileType(mode);
     } else {
         switch (mode) {
         case 0:
@@ -77,8 +77,8 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
         Unknown16C->func_00210ED8(mode);
         Unknown04 = 0;
     }
-    func_001D98F0();
-    func_001DC3C8();
+    update();
+    ManagerStart();
 }
 #endif
 
@@ -86,7 +86,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", _$_14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 cFE3DMCOverlay::~cFE3DMCOverlay()
 {
-    func_001D98B8();
+    ManagerLoseState();
     Unknown178->func_0016C598(Unknown18C);
 }
 #endif
@@ -112,7 +112,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF8__14cFE3DMCOverlay);
 void cFE3DMCOverlay::func_0016AEF8()
 {
     if (Unknown190 == 1) {
-        cMCOverlayManager::func_001DB610();
+        cMCOverlayManager::UpdateLoadDone();
     }
 }
 #endif
@@ -122,7 +122,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF18__14cFE3DMCOverlay);
 void cFE3DMCOverlay::func_0016AF18()
 {
     ASSERT(Unknown2C < 0 || Unknown2C < Unknown16C->MaxFiles);
-    func_001D98F0();
+    update();
     if (stateIs(Unknown44, 1)) {
         Unknown180 = 1;
     } else if (stateIs(Unknown44, 0x1F) && Unknown190 != 1) {
@@ -145,8 +145,8 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98__14cFE3DMCOverlayi);
 void cFE3DMCOverlay::func_0016AF98(int arg)
 {
     int layer = D_002913B0.Unknown14;
-    func_001D9DC8();
-    D_00295E90.func_0011ED18(layer);
+    drawManagerState();
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 
@@ -160,7 +160,7 @@ extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
     ASSERT(overlay->Unknown16C->MaxFiles < 9);
     unsigned short names[8][0x40];
     for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
-        overlay->func_001D9548(i, names[i]);
+        overlay->getSlotText(i, names[i]);
     }
     unsigned short* titles[8];
     for (int j = 7; j >= 0; j--) {
@@ -188,7 +188,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B110);
 extern "C" void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
                               int right, int dim, int highlight, float scale, float height)
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     cUnknown19AA08 box;
     box.func_0019AE30();
     box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
@@ -315,14 +315,14 @@ extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, 
     }
     for (int i = 0; i < count; i++) {
         if (i == selected) {
-            D_00295E90.func_0011ED18(0xB);
+            D_00295E90.SetDrawLayer(0xB);
             D_00295E90.func_0011ECD8(-1, 1);
             D_00295E90.func_0011ED48(3);
             if (textLength(titles[i])) {
                 func_0016B6D0(-130, static_cast<int>(y - 1.0f), 230, 21);
             }
             D_00295E90.func_0011ED48(0);
-            D_00295E90.func_0011ED18(0xC);
+            D_00295E90.SetDrawLayer(0xC);
             func_0016B110(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 1, 1.0f, 1.0f);
         } else {
             func_0016B110(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
@@ -341,7 +341,7 @@ extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
     func_0016B2D8(overlay);
     unsigned short title[0x40];
     for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
-        overlay->func_001D9548(i, title);
+        overlay->getSlotText(i, title);
     }
     unsigned short* titles[1];
     titles[0] = title;
@@ -387,7 +387,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BBB8);
 // Draws the text given in the box over the screen.
 extern "C" void func_0016BBB8(cFE3DMCOverlay* overlay, const unsigned short* text)
 {
-    D_00295E90.func_0011ED18(0x12);
+    D_00295E90.SetDrawLayer(0x12);
     cUnknown19AA08 box;
     box.func_0019AE30();
     box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
@@ -444,12 +444,12 @@ void cFE3DMCOverlay::func_0016BCE8()
     switch (Unknown190) {
     case 1:
         MEM_fill(Unknown419C, 0, 0x1274);
-        func_001DC110(Unknown419C, 0x1274);
+        ReadData(Unknown419C, 0x1274);
         break;
     case 0:
         Unknown4198 = D_0027BEF4[0];
         Unknown188 = 1;
-        func_001DC110(Unknown4198, 0x290);
+        ReadData(Unknown4198, 0x290);
         break;
     }
 }
@@ -481,7 +481,7 @@ int cFE3DMCOverlay::func_0016BD88(int size)
             Unknown4198 += Unknown19C;
         }
         if (size > 0) {
-            func_001DC110(reinterpret_cast<char*>(&Unknown198), size < 0x4001 ? size : 0x4000);
+            ReadData(reinterpret_cast<char*>(&Unknown198), size < 0x4001 ? size : 0x4000);
         }
         return 1;
     }
@@ -503,11 +503,11 @@ int cFE3DMCOverlay::func_0016BE70()
         ASSERT(Unknown540C == 0x12300003);
         cGameData& table = gGameData;
         MEM_copy(reinterpret_cast<char*>(&table) + 4, Unknown419C, 0x1274);
-        table.func_00152FC8();
+        table.applyOptions();
         break;
     }
     case 0:
-        gGameData.func_00156E18();
+        gGameData.loadReplayRoster();
         break;
     }
     return 1;
@@ -521,7 +521,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF18__14cFE3DMCOverlay);
 int cFE3DMCOverlay::func_0016BF18()
 {
     if (!Unknown190) {
-        gGameData.func_00156DE8();
+        gGameData.freeReplayFile();
     } else {
         return 1;
     }
@@ -536,7 +536,7 @@ void cFE3DMCOverlay::func_0016BF38()
     case 0:
         break;
     case 1:
-        func_001DC178();
+        SettingsWriteStart();
         break;
     }
 }
@@ -569,7 +569,7 @@ void cFE3DMCOverlay::func_0016BF80()
     case 0:
         break;
     case 1:
-        gGameData.func_00152FC8();
+        gGameData.applyOptions();
         break;
     }
 }
@@ -579,7 +579,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFA8__Fv);
 #ifdef SKIP_ASM
 void func_0016BFA8()
 {
-    gpBXAudio->func_001FAEA0();
+    gpBXAudio->PlayFrontEndSelect();
 }
 #endif
 
@@ -587,7 +587,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFB0__Fv);
 #ifdef SKIP_ASM
 void func_0016BFB0()
 {
-    gpBXAudio->func_001FAEA0();
+    gpBXAudio->PlayFrontEndSelect();
 }
 #endif
 
@@ -619,7 +619,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C028__FP17cMCOverlayManager);
 #ifdef SKIP_ASM
 void func_0016C028(cMCOverlayManager* manager)
 {
-    manager->cMCOverlayManager::func_001D9078();
+    manager->cMCOverlayManager::drawSaving();
 }
 #endif
 
@@ -627,7 +627,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C030__FP17cMCOverlayManager);
 #ifdef SKIP_ASM
 void func_0016C030(cMCOverlayManager* manager)
 {
-    manager->cMCOverlayManager::func_001D9230();
+    manager->cMCOverlayManager::drawLoading();
 }
 #endif
 
@@ -652,9 +652,9 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C050__FP14cUnknown295E90ii);
 void func_0016C050(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif
@@ -663,7 +663,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C070__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
 void func_0016C070(cUnknown295E90* graphics, int layer)
 {
-    D_002913B0.func_001C52E8(layer);
+    D_002913B0.SetDrawLayer(layer);
 }
 #endif
 

@@ -22,12 +22,12 @@ class tUnknown1E8970;
 
 // A picture animation of the lesson (descriptive name).
 struct tLessonAnim {
-    void func_0012F290(); // calls func_0012F298
-    void func_0012F298(); // back to the start, stopped
-    void func_0012F2A8(); // a frame
-    void func_0012F428(); // plays
-    void func_0012F448(); // plays backwards
-    void func_0012F460(cScreenOverlay* overlay, float x, float y);
+    void func_0012F290(); // calls reset
+    void reset(); // back to the start, stopped
+    void update(); // a frame
+    void play(); // plays
+    void playBackwards(); // plays backwards
+    void draw(cScreenOverlay* overlay, float x, float y);
 
     /* 0x00 */ int NumFrames;
     /* 0x04 */ float X;
@@ -42,9 +42,9 @@ struct tLessonAnim {
 
 // The animations of the lesson's pictures and where they are drawn from (descriptive name; gLessonAnims).
 struct tLessonAnimSet {
-    void func_0012F4B8(cScreenOverlay* overlay);
-    void func_00131AC0(int index); // func_0012F448 of one
-    void func_00131B00(int index); // func_0012F428 of one
+    void draw(cScreenOverlay* overlay);
+    void playBackwards(int index); // playBackwards of one
+    void play(int index); // play of one
 
     /* 0x00 */ float X;
     /* 0x04 */ float Y;
@@ -78,15 +78,15 @@ class cLessonScript {
 public:
     cLessonScript();
     ~cLessonScript();
-    void func_0012F620(); // calls func_0012F628
-    void func_0012F628(); // stops every script and animation
-    void func_0012F698(); // the same
-    void func_0012F708(int* script); // starts a script
-    void func_0012F748(); // a frame
-    int func_0012F9E0(int anim); // the animation of an argument
-    void func_0012FA08(int anim);
-    void func_0012FA30(int anim);
-    void func_0012FA58(cScreenOverlay* overlay); // draws
+    void func_0012F620(); // calls reset
+    void reset(); // stops every script and animation
+    void stopAll(); // the same
+    void startScript(int* script); // starts a script
+    void update(); // a frame
+    int getAnimIndex(int anim); // the animation of an argument
+    void playAnim(int anim);
+    void playAnimBackwards(int anim);
+    void draw(cScreenOverlay* overlay); // draws
 
     /* 0x00 */ bool Unknown00; // set while the lesson's background fades in or out
     /* 0x04 */ bool Unknown04; // which background
@@ -98,9 +98,9 @@ public:
 class cLessonCues {
 public:
     ~cLessonCues();
-    void func_0012F528(int cue);
-    void func_00131A38(cScreenOverlay* overlay); // draws
-    void func_00131A40();                        // a frame
+    void playCue(int cue);
+    void draw(cScreenOverlay* overlay); // draws
+    void update();                        // a frame
 
     /* 0x00 */ int Current; // -1: none
     /* 0x04 */ cLessonScript Script;
@@ -170,25 +170,25 @@ public:
     virtual void render(); // draws the rider in his corner of the screen
 
     bool func_0012FD90();              // whether the lesson hides something in this state
-    void func_0012FDC8();              // starts the lesson again
+    void reset();              // starts the lesson again
     void func_0012FE30();              // stops the cues
-    void func_0012FF48(int state);     // asks for a state
+    void setNextState(int state);     // asks for a state
     void changeState(int state);     // changes to it
-    void func_001304E8(cScreenOverlay* overlay); // draws the lesson
-    int func_00130C18();               // reads the menu's buttons
-    void func_00130D50();
+    void drawOverlay(cScreenOverlay* overlay); // draws the lesson
+    int updateMenu();               // reads the menu's buttons
+    void clearWorld();
     void resetPlayer();              // puts the rider back at the start
-    void func_00130E40(int cue);       // a path event's cue, from 1
-    void func_00130E50();
-    void func_00130E70();              // the two choices of the menu
-    void func_00130ED0();              // the one choice
-    const unsigned short* func_001316F0(int id);
+    void playCue(int cue);       // a path event's cue, from 1
+    void onFinishLine();
+    void setupLessonEndMenu();              // the two choices of the menu
+    void setupWaitMenu();              // the one choice
+    const unsigned short* getText(int id);
     void func_00131A00(int value);
-    int func_00131A08();               // the rider's character
+    int getCharacter();               // the rider's character
     int func_00131A18();
 
     /* 0x00C */ int State;
-    /* 0x010 */ int NextState; // what func_0012FF48 asked for; update changes to it
+    /* 0x010 */ int NextState; // what setNextState asked for; update changes to it
     /* 0x014 */ int PreviousState;
     /* 0x018 */ cLessonInitHandler InitHandler;
     /* 0x01C */ cLessonIntroHandler IntroHandler;
@@ -210,7 +210,7 @@ public:
     /* 0x2EC */ const unsigned short* Choices[4];
 };
 
-void func_00130688(cLessonMan* man, cScreenOverlay* overlay); // draws the lesson's controller
+void drawController(cLessonMan* man, cScreenOverlay* overlay); // draws the lesson's controller
 
 // Unnamed functions of the game's own code the lesson system calls.
 void func_00174C48();

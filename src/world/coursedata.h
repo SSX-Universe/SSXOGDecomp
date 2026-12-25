@@ -191,17 +191,17 @@ public:
     // Whether a group of the table is not loaded. A header function that retail does not inline: each file that
     // uses it has a copy, and the calls go to the first, intersect/intersect's.
     bool func_0021F730(int index);
-    bool func_00223A88(int index); // world/coursedata's copy
+    bool isGroupFree(int index); // world/coursedata's copy
     // Looks the patch up in FwdDiffCache (an inline wrapper: intersect/worldinttypes has the copy).
     void func_00220608(const tPatchRecord* patch, tAIFwdDiff** diff);
     // The node of the grid the point is in, or 0; x and y are set to its cell, counted over the whole course.
-    tPS2INode* func_00223530(const t4Vector& position, int* x, int* y);
-    tPS2INode* func_002235B8(int x, int y);
-    tSphereTreeList* func_002236E8(tInstanceId id);
+    tPS2INode* getINodeAt(const t4Vector& position, int* x, int* y);
+    tPS2INode* getINode(int x, int y);
+    tSphereTreeList* getSphereTreeInfo(tInstanceId id);
     // The group's node at x and y, which are relative to the group's centre and kept inside the group.
-    tPS2INode* func_00223900(const tPS2TGroup* group, float x, float y);
-    void func_00223AA8(tPS2TGroup* group); // adds to the groups in view
-    void func_00223AB0();                  // empties them
+    tPS2INode* getINodeInGroup(const tPS2TGroup* group, float x, float y);
+    void addGroup(tPS2TGroup* group); // adds to the groups in view
+    void clearGroups();                  // empties them
 
     /* 0x000 */ tWorldHeader* Header;
     /* 0x004 */ char* Unknown004; // four blocks freed with delete[] when the course is purged
@@ -230,25 +230,25 @@ extern cCourseData gCourseData;
 
 // The functions below are plain functions in SSX Tricky's decomp, which this one follows; they take the course data
 // as their first argument. Three of them were named with Tricky's cCourseRefMan as that argument's type before
-// this file was split (func_00223350, func_00223368, func_002238B8): it is the same object.
+// this file was split (getTexFlip, getRailResource, getSplineSegment): it is the same object.
 
 // The script of one kind for an instance, or -1.
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
-tScriptData* func_002229B8(cCourseData* table, int script);
+tScriptData* getWScriptScript(cCourseData* table, int script);
 void restartScript(cCourseData* table, int script);
-void func_00222C40(cCourseData* table, tPS2TGroup* group);
+void markGroupInstances(cCourseData* table, tPS2TGroup* group);
 void freeCourseScripts(cCourseData* table);
-void func_00223258(cCourseData* table, const char* name);
+void loadCourseTextures(cCourseData* table, const char* name);
 void func_00223320(cCourseData* table, const char* name);
 void func_00223348(cCourseData* table);
-tTexFlipRecord* func_00223350(cCourseRefMan* man, int id);
-tRailResource* func_00223368(cCourseRefMan* man, int id);
+tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id);
+tRailResource* getRailResource(cCourseRefMan* man, int id);
 // Loads every image of a shape file as a texture; returns the first one's number.
 int func_00223380(cCourseData* table, const char* name);
 int loadShapeTextures(cCourseData* table, const char* name); // the same, or -1 without the file
-tPatchRecord* func_00223790(cCourseData* table, int section, int node, int patch);
-tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
-cSplineSegment* func_00223870(cCourseData* table, const tInstanceId* ref);
-cSplineSegment* func_002238B8(cCourseRefMan* man, int* ref);
+tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
+tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
+cSplineSegment* getSplineSegment(cCourseData* table, const tInstanceId* ref);
+cSplineSegment* getSplineSegment(cCourseRefMan* man, int* ref);
 
 #endif /* OBJECT_OBJUNKNOWN346488_H */

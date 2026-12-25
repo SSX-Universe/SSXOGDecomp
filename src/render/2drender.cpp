@@ -58,7 +58,7 @@ void c2DRender::drawRect(float x, float y, float w, float h)
     verts[3].V = 1.0f;
     verts[3].Q = 1.0f;
     setVertex(verts[3], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
-    D_00295E90.func_0011ED68(4, verts, 0);
+    D_00295E90.DrawMenuStrip(4, verts, 0);
 }
 #endif
 
@@ -105,7 +105,7 @@ void c2DRender::func_0019F868(float x, float y, float w, float h, tARGB topLeft,
     verts[3].B = static_cast<int>(bottomRight.B * 128.0f);
     verts[3].A = static_cast<int>(bottomRight.A * 128.0f);
     verts[3].Position = t4Vector(x2, y2, z, 1.0f);
-    D_00295E90.func_0011ED68(4, verts, 0);
+    D_00295E90.DrawMenuStrip(4, verts, 0);
 }
 #endif
 
@@ -138,7 +138,7 @@ void c2DRender::func_0019FB08(float x, float y, float w, float h, float top, flo
     verts[3].V = bottom;
     verts[3].Q = 1.0f;
     setVertex(verts[3], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
-    D_00295E90.func_0011ED68(4, verts, 0);
+    D_00295E90.DrawMenuStrip(4, verts, 0);
 }
 #endif
 
@@ -172,7 +172,7 @@ void c2DRender::func_0019FC90(float x, float y, float w, float h, float top, flo
     verts[3].V = bottom;
     verts[3].Q = 1.0f;
     setVertex(verts[3], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
-    D_00295E90.func_0011ED68(4, verts, 0);
+    D_00295E90.DrawMenuStrip(4, verts, 0);
 }
 #endif
 
@@ -295,7 +295,7 @@ void c2DRender::func_001A0230(float x1, float y1, float x2, float y2, float x3, 
     verts[2].V = 1.0f;
     verts[2].Q = 1.0f;
     setVertex(verts[2], t4Vector(x3, y3, z, 1.0f), r, g, b, a);
-    D_00295E90.func_0011ED68(3, verts, 0);
+    D_00295E90.DrawMenuStrip(3, verts, 0);
 }
 #endif
 
@@ -309,7 +309,7 @@ INCLUDE_ASM("render/2drender", func_001A0390__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001A0390(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.func_001C8688(numVertices, vertices, unknown);
+    D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
 }
 #endif
 
@@ -318,6 +318,6 @@ INCLUDE_ASM("render/2drender", func_001A03A0__14cUnknown295E90iPC9tBxVertex);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001A03A0(int count, const tBxVertex* vertices)
 {
-    D_002913B0.func_001C6E60(count, vertices);
+    D_002913B0.DrawMenuStrip(count, vertices);
 }
 #endif

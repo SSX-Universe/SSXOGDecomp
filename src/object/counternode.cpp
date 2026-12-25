@@ -20,8 +20,8 @@ void startScript(int script, void* unknown);
 
 // Read an instance's reference from the replay and write it (the replay code's).
 class cAIUnknownRefItem;
-cAIUnknownRefItem* func_00197CA0(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data);
-void func_00197E00(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRefItem* item, cBxReplayFrame* data);
+cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data);
+void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRefItem* item, cBxReplayFrame* data);
 #endif
 
 INCLUDE_ASM("object/counternode", __15cControllerNodeiiP15tInstanceRecord);
@@ -40,7 +40,7 @@ INCLUDE_ASM("object/counternode", __15cControllerNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
 cControllerNode::cControllerNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNode(bucket, data)
 {
-    Instance = reinterpret_cast<tInstanceRecord*>(func_00197CA0(data, this, data));
+    Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, this, data));
 }
 #endif
 
@@ -199,7 +199,7 @@ INCLUDE_ASM("object/counternode", writeToReplayFrame__15cControllerNodeP14cBxRep
 void cControllerNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBxSortObjNode::writeToReplayFrame(data);
-    func_00197E00(data, this, reinterpret_cast<cAIUnknownRefItem*>(Instance), data);
+    writeReplayInstance(data, this, reinterpret_cast<cAIUnknownRefItem*>(Instance), data);
 }
 #endif
 

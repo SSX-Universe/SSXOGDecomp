@@ -127,7 +127,7 @@ void func_001689B8(void*, int);
 // ai/boarder's rider: only what is called here (ai/boarder.h has the class).
 class cBoarder {
 public:
-    void func_00104FA8();
+    void dropModel();
     void func_00109D20(char* data);
 };
 struct tUnknown1EF560Owner { // a model of tu_001EDD50's (one for each level of detail)
@@ -137,7 +137,7 @@ struct tUnknown1EB258 { // the texture loader again (tu_001EB0E0)
     void func_001EB2A0(void* texture);
     void func_001EB3B8(void* texture);
 };
-extern "C" void func_00105698(char* rider);
+extern "C" void initAnimation(char* rider);
 // What the rider keeps at 0x394: only what is read here.
 struct tUnknownRiderLooks {
     char Unknown00[0x28];
@@ -208,7 +208,7 @@ void tUnknown1E8970::func_001E8A90(tUnknown1E9538Slot* slot)
     tUnknown1EB258* loader = reinterpret_cast<tUnknown1EB258*>(rider + 0x6CFC);
     int low = kind & 1;
     int shadow = (kind >> 1) & 1;
-    func_00105698(rider);
+    initAnimation(rider);
     if (((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
         tUnknown1EF140* bodyFile = 0;
         tUnknown1E9CD8 body;
@@ -690,7 +690,7 @@ void tUnknown1E8970::func_001E9AE8(int index)
     }
     if ((*reinterpret_cast<unsigned int*>(&Flags) >> 2) & 1) {
         if (table->Unknown6580) {
-            reinterpret_cast<cBoarder*>(rider)->func_00104FA8();
+            reinterpret_cast<cBoarder*>(rider)->dropModel();
         }
     }
     func_001E8A90(slot);

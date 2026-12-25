@@ -21,7 +21,7 @@ class cPopFinishOverlay;
 extern cPadDevice* D_002C5128; // the pad of the overlay that read the input last
 
 // The base of the overlays. Size 0x1C: the data, then a vtable pointer at 0x18. Flags has a bit per kind of request
-// (func_001A37C0 sets the bit of its argument and hide clears it; -1 is every bit).
+// (show sets the bit of its argument and hide clears it; -1 is every bit).
 class cScreenOverlay {
 public:
     cScreenOverlay() { Flags = 0; }
@@ -46,13 +46,13 @@ public:
         PausesGame = b;
     }
     void func_001C0068(int index, float a, float b, int arg, float c, float d); // not found in this game yet
-    void func_001A37C0(int arg);
+    void show(int arg);
     void hide(int arg);
     int getPressed(int pad);
-    int func_001A95B0(int pad);
-    void func_001A9490();
-    void func_001A9498();
-    void func_001A94A0();
+    int getPressedRepeat(int pad);
+    void playSelectSound();
+    void playMoveSound();
+    void playBackSound();
     void playConfirmSound();
 
     /* 0x00 */ int Flags;
@@ -76,15 +76,15 @@ public:
     bool isInputBlocked();
     bool isGamePaused();
     void showOverlay(int index, int arg);
-    void func_001A32C8(int index, int arg);
-    void func_001A32E0(int pad);
+    void hideOverlay(int index, int arg);
+    void setActivePad(int pad);
     void saveAllFlags();
     void restoreAllFlags();
     cReplayOverlay* getReplayOverlay();
     cPopFinishOverlay* getPopFinishOverlay();
-    cScreenOverlay* func_001A3748();
-    cScreenOverlay* func_001A3750();
-    cScreenOverlay* func_001A3758();
+    cScreenOverlay* getReplayControlOverlay();
+    cScreenOverlay* getLessonOverlay();
+    cScreenOverlay* getLessonControllerOverlay();
     cPauseMenuOverlay* getPauseMenuOverlay();
     cRaceResultsOverlay* getRaceResultsOverlay();
 

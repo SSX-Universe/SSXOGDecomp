@@ -15,8 +15,8 @@ enum eRiderUnknown170 { kRiderUnknown170_0 = 0, kRiderUnknown170_5 = 5, kRiderUn
 class cUnknown151980 {
 public:
     int func_00150EE0();
-    int func_00150F10(); // whether the clip has ended
-    float func_00150E78();
+    int isClipFinished(); // whether the clip has ended
+    float getClipProgress();
     void func_001110B8(float value); // passed on to the clip mixer at 0x20
     void func_00111F90(int value);
     void func_00115420(float value);
@@ -56,6 +56,6 @@ extern tUnknown2AC2C0 D_002AC2C0[];
 
 extern "C" int func_001486C8(void* clips);
 extern "C" void func_001504A8(cUnknown151980* player);
-int func_0014CD18(int player, int anim, int arg, int layer); // returns the clip started, 0x1A6 for none
+int playBoarderClip(int player, int anim, int arg, int layer); // returns the clip started, 0x1A6 for none
 
 #endif

@@ -23,7 +23,7 @@ public:
     virtual void OnLoseState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
 
-    void func_00101730(cAI& ai); // picks Unknown08
+    void chooseScriptSet(cAI& ai); // picks Unknown08
     int func_00101818();
     void func_00101D28(cAI& ai);
     void func_00101D88(cAI& ai);
@@ -75,12 +75,12 @@ public:
     virtual void OnLoseState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
 
-    void func_001029F0(cAI& ai);
+    void restartSameRace(cAI& ai);
     void func_00103DB8(cAI& ai); // _Unknown/tu_001037E0
-    void func_00102908(cAI& ai); // reloads the players' riders
-    void func_00102A48(cAI& ai);
-    void func_00102AA0(cAI& ai);
-    void func_00102AF8(cAI& ai);
+    void loadForRestart(cAI& ai); // reloads the players' riders
+    void restart(cAI& ai);
+    void watchReplay(cAI& ai);
+    void goOn(cAI& ai);
 
     /* 0x4 */ tEndRaceStep Step; // the step of the sequence; descriptive name
     /* 0x8 */ int FirstScene;          // how the race ended; descriptive name

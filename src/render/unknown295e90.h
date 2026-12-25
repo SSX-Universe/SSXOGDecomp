@@ -139,84 +139,84 @@ class cUnknown2913B0 {
 public:
     // Project vertices into the array at 0x1450; positions of four or three floats, with or without colours
     // (white without) and texture coordinates.
-    void func_001C5CC8(int count, const t4Vector* positions, const tVertexColour* colours);
-    void func_001C5F30(int count, const t4Vector* positions, const tVertexColour* colours, const tVertexUV* uvs);
-    void func_001C61B8(int count, const t4Vector* positions);
-    void func_001C6428(int count, const tFloat3* positions);
-    void func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs);
-    void func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs);
+    void TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours);
+    void TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours, const tVertexUV* uvs);
+    void TransformVertices(int count, const t4Vector* positions);
+    void TransformVertices(int count, const tFloat3* positions);
+    void TransformVertices(int count, const tFloat3* positions, int unused, const tVertexUV* uvs);
+    void TransformVertices(int count, const t4Vector* positions, int unused, const tVertexUV* uvs);
     void Init(); // sets everything up (Tricky's Init)
     void SetDitherMatrix(const long* fields); // Tricky's SetDitherMatrix
     void EnumerateDisplayModes(); // makes the list of display modes
-    void func_001CAD78(const int* rect, const float* colour); // fills a rectangle of the frame buffer
-    void func_001CDA20(); // reads the z buffer back under the lens flare queues
-    int func_001C3630(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
+    void FillRect(const int* rect, const float* colour); // fills a rectangle of the frame buffer
+    void ReadFlareDepth(); // reads the z buffer back under the lens flare queues
+    int ApplyDisplayMode(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
     int IsZFormatCompatible(int frameFormat, int zFormat);
-    void func_001C3948(); // the vertical blank
-    void func_001C39C8(); // the end of a transfer
-    int func_001C3A88(); // the kick thread
-    void func_001C3BF0(int a, int b);
-    int func_001C4518(int a, int b, int c, int d, int e, int f);
-    void func_001C45E8(int a, int b, int c, int d, int width, int e, int f, int g); // copies within GS memory
-    int func_001C4A18(int a, int b, int c, int d, int e);
-    void func_001C4AB0(int a, int b, int c, int d, int width, int e, int f, int g);
-    void func_001C4720(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay); // queued
-    void func_001C50B8(); // the default draw state
+    void OnGSInterrupt(); // the vertical blank
+    void OnDMAInterrupt(); // the end of a transfer
+    int RunDmaKickThread(); // the kick thread
+    void FlipDisplayBuffers(int a, int b);
+    int CopyFrameBuffer(int a, int b, int c, int d, int e, int f);
+    void CopyImage(int a, int b, int c, int d, int width, int e, int f, int g); // copies within GS memory
+    int UploadImage(int a, int b, int c, int d, int e);
+    void UploadImageRows(int a, int b, int c, int d, int width, int e, int f, int g);
+    void QueueImageUpload(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay); // queued
+    void SetDefaultDrawState(); // the default draw state
     void func_001C5350();
-    int func_001C5B08(const t4Vector& min, const t4Vector& max);
-    int func_001C5BC0(const t4Vector& min, const t4Vector& max);
+    int ClipBoxToView(const t4Vector& min, const t4Vector& max);
+    int ClipBoxToGuardBand(const t4Vector& min, const t4Vector& max);
     // Tricky's ClipBoundBox. 1 when the box is out of view of the matrix (render/ps2bezierman).
     int ClipBoundBox(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix);
-    t4Vector func_001C5C20(const t4Vector& v);
-    t4Vector func_001C5C80(const t4Vector& v);
-    void func_001CB3D8(); // makes the buffer of the queues below
-    void func_001CB560(int view);
+    t4Vector ProjectToScreen(const t4Vector& v);
+    t4Vector ProjectToClip(const t4Vector& v);
+    void InitFlareQueues(); // makes the buffer of the queues below
+    void SetFlareView(int view);
     void func_001CB5F0(); // frees it
-    void func_001CB610();
-    void func_001CA2F8(int count, const int* indices); // draws the vertices named
-    void func_001C94B0(int a, int b, int c);           // one triangle, clipped
-    bool func_001C7210(tBxVertex* vertices, t4Vector* points, int* codes); // Tricky's ClipLineSegment
-    void func_001CA700(int count, const int* indices, int clip);
-    void func_001CB6A0(int value, float depth);
-    void func_001CB7A0(); // draws what func_001CB6A0 queued
-    void func_001C2EE8(); // shuts the drawing down
+    void ClearFlareQueues();
+    void DrawTransformedStrip(int count, const int* indices); // draws the vertices named
+    void ClipPolygonByPlane(int a, int b, int c);           // one triangle, clipped
+    bool ClipLineSegment(tBxVertex* vertices, t4Vector* points, int* codes); // Tricky's ClipLineSegment
+    void DrawClippedStrip(int count, const int* indices, int clip);
+    void QueueFlare(int value, float depth);
+    void SetUpFlares(); // draws what QueueFlare queued
+    void Purge(); // shuts the drawing down
     // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
-    int func_001C4E58(void* pixels, int width, int height, int mipmaps, int bits, const char* name, void* palette,
+    int AddTexture(void* pixels, int width, int height, int mipmaps, int bits, const char* name, void* palette,
                       int one, int type);
-    int func_001C4E88(int width, int height, int one);
-    int func_001C4EA8(int textureId); // the texture's width
-    int func_001C4EC8(int textureId); // and height
+    int AddLockedFrameTexture(int width, int height, int one);
+    int GetTextureWidth(int textureId); // the texture's width
+    int GetTextureHeight(int textureId); // and height
     // What ai/boarderrender's copies of the inline forwarders call.
-    void func_001C4D88(int index);
-    void func_001C4DD8(int textureId, const tARGB& colour); // clears a frame texture to a colour
+    void LockFrameToTexture(int index);
+    void ShadowClearLockTexture(int textureId, const tARGB& colour); // clears a frame texture to a colour
     // The same function as ai/boarderrender's forwarder still declares it (its arguments pass straight through).
-    void func_001C4F28(); // queues a DMA packet
+    void RestoreFrameLock(); // queues a DMA packet
     void func_001C51E8(int value, int one);
     void func_001C5310(int value, int value2);
     void func_001C6BF8(int count, const tBxVertex* vertices); // draws the transformed vertices
     void func_001E0468(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
     void func_001E0598(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
-    void func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
+    void DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
                        const tARGB& colour);
-    void func_001C5048(int textureId, int context);
+    void SetTexture(int textureId, int context);
     void func_001C5148(int value, int one);
-    void func_001C5238(int value, int value2, float f, int one); // where the float sits in the list is a guess
-    void func_001C52E8(int layer);
-    void func_001C8688(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
-    void func_001C6E60(int count, const tBxVertex* vertices); // projects, clips and draws a strip
+    void SetPixelTest(int value, int value2, float f, int one); // where the float sits in the list is a guess
+    void SetDrawLayer(int layer);
+    void RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
+    void DrawMenuStrip(int count, const tBxVertex* vertices); // projects, clips and draws a strip
     // 1 when the box is out of view of the matrix (render/ps2bezierman).
     // What main/loadmodules calls; the arguments are what it passes.
-    int func_001C3A08(); // nonzero once the drawing is taken over by the caller
-    int func_001C3A58(); // and once it is given back
-    void func_001C4CA0();
-    void func_001C4EE8(int value);
-    void func_001C4EF0();
-    void func_001C4F10();
+    int IsFrameReady(); // nonzero once the drawing is taken over by the caller
+    int isRenderThreadIdle(); // and once it is given back
+    void DrawFrame();
+    void InitTextures(int value);
+    void UploadTextures();
+    void PurgeTextures();
     void func_001C5198(int value, int one);
-    void func_001C5358(float x, float y, float w, float h, float zNear, float zFar, float fov);
-    void func_001C5918();
-    void func_001C5860(float x, float y, float w, float h);
-    void func_001C59C0(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float right,
+    void SetViewportPerspective(float x, float y, float w, float h, float zNear, float zFar, float fov);
+    void ApplyView();
+    void SetViewportWindow(float x, float y, float w, float h);
+    void SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float right,
                        float bottom);
     // Descriptive name (an inline of the original, inferred): the view's matrix; the product is made again when
     // it is next needed.
@@ -226,7 +226,7 @@ public:
         Unknown13C0 = 0;
     }
 
-    bool func_001CB4E8(); // render/bxps2tex draws one more texture while it is true
+    bool HasQueuedFlares(); // render/bxps2tex draws one more texture while it is true
     void func_001CB238(int value, int value2); // (5, 0) before a world model is drawn and (0, 0) after
     // Tricky's cPS2GraphicsMan::ComputeNetMatrix, in line in cFont::text.
     void computeNetMatrix()
@@ -351,19 +351,19 @@ extern cUnknown2913B0 D_002913B0;
 class cUnknown295E90 {
 public:
     // bx/appman's copies of inline forwarders and of the view rectangle's setter.
-    void func_00185D58();
-    void func_00185D68();
-    void func_00185D78(int value);
+    void PurgeTextures();
+    void UploadTextures();
+    void InitTextures(int value);
     void func_00185D88(int textureId, int context);
     void func_00185DA8(int layer);
     void func_00185DB8(int value, int value2, float f);
     void func_00185DC8(int value);
     void func_00185DD8(float x, float y, float w, float h);
-    void func_00185E28();
+    void DrawFrame();
     // ai/boarderrender's copies of inline forwarders (the other files call these).
-    void func_0011ECA8();
-    void func_0011ECB8(int textureId, const tARGB& colour);
-    void func_0011ECC8(int index);
+    void RestoreFrameLock();
+    void ShadowClearLockTexture(int textureId, const tARGB& colour);
+    void LockFrameToTexture(int index);
     void func_0011ED08(int value, int value2);
     void func_0011ED38(int value);
     void func_0011ED58(int numVertices, const tBxVertex* vertices, int unknown);
@@ -371,10 +371,10 @@ public:
                        const tARGB& colour);
     void func_0011ED88(const class tParticleEmitter& emitter);
     void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
-    void func_0011ED18(int layer); // Tricky's func_001E9458
-    void func_0011ED28(int value, int value2, float f); // Tricky's func_001E9478
+    void SetDrawLayer(int layer); // Tricky's func_001E9458
+    void SetPixelTest(int value, int value2, float f); // Tricky's func_001E9478
     void func_0011ED48(int value); // Tricky's func_001E9418
-    void func_0011ED68(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's DrawMenuStrip
+    void DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's DrawMenuStrip
     // The 2D renderer's copies of two inline functions: Tricky's RenderLineStrip, and one nothing there calls.
     void func_001A0390(int numVertices, const tBxVertex* vertices, int unknown);
     void func_001A03A0(int count, const tBxVertex* vertices);
@@ -408,9 +408,9 @@ public:
     void func_00189FF8();
     void func_0018A008();
     void func_0018A018(int value);
-    // object/animobject's copy of the inline func_0011ED28.
+    // object/animobject's copy of the inline SetPixelTest.
     void func_0019F5D0(int value, int value2, float f);
-    // render/ps2bezierman's copy of the inline func_0011ED28.
+    // render/ps2bezierman's copy of the inline SetPixelTest.
     void func_001D7BD8(int value, int value2, float f);
     // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
     void func_001A2550(int textureId, int context);
@@ -430,7 +430,7 @@ public:
     void func_00217860(int value);
     void func_00217870(int layer);
     void func_002178D0();
-    void func_001319B0(float x, float y, float w, float h); // sets the view's rectangle
+    void SetViewportWindow(float x, float y, float w, float h); // sets the view's rectangle
     void func_00131958(float fov, float zNear, float zFar);
     void func_00180C38(); // goes back to the view before
     void func_00217880(float x, float y, float w, float h); // main/loadmodules's copy of it
@@ -438,7 +438,7 @@ public:
     void func_00218F80(int textureId, int context);
     void func_00218FA0(int value);
     void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
-    void func_001CF308(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
+    void SetTexture(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
     // _Unknown/tu_00165A10's and tu_0017EA00's copies of the view setters.
     void func_001708B0(float x, float y, float w, float h);
     void func_0016A508(float x, float y, float w, float h);
@@ -450,7 +450,7 @@ public:
     // _Unknown/tu_001720C0's copies of the view setters.
     void func_00176FA0(float fov, float zNear, float zFar);
     void func_00176FF8(float x, float y, float w, float h);
-    // visualfx/snowfall's copies of SetTexture, func_0011ED28, two more forwarders and the snow box draw.
+    // visualfx/snowfall's copies of SetTexture, SetPixelTest, two more forwarders and the snow box draw.
     void func_001C27E8(int textureId, int context);
     void func_001C2808(int value, int value2, float f);
     void func_001C2818(int value);
@@ -462,11 +462,11 @@ public:
     void func_001C0860(int value, int value2, float f);
     void func_001C0870(int value);
     void func_001C0880(int value);
-    void func_001C08A0(float fov, float zNear, float zFar);
+    void setPerspective(float fov, float zNear, float zFar);
     void func_001C08F8(float x, float y, float w, float h);
     void func_001C0948();
-    void func_001C0890();
-    void func_001C0958(const tRect& rect);
+    void ApplyView();
+    void SetViewportWindow(const tRect& rect);
     void func_00131838();
     tDrawMatrix* func_001C0980();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
@@ -480,7 +480,7 @@ public:
         view.Unknown2C = bottom;
         view.Unknown14 = zNear;
         view.Unknown18 = zFar;
-        D_002913B0.func_001C59C0(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
+        D_002913B0.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
     }
     int getDrawLayer() { return D_002913B0.Unknown14; } // descriptive name; Tricky's func_001E9448
 

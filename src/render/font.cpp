@@ -649,9 +649,9 @@ INCLUDE_ASM("render/font", func_001A2550__14cUnknown295E90ii);
 void cUnknown295E90::func_001A2550(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.func_001C5048(-1, context);
+        D_002913B0.SetTexture(-1, context);
     } else {
-        D_002913B0.func_001C5048(textureId, context);
+        D_002913B0.SetTexture(textureId, context);
     }
 }
 #endif

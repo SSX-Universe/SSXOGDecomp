@@ -12,7 +12,7 @@ INCLUDE_ASM("ai/control/lessonwaitcontrol", gainFocus__18cLessonWaitControli);
 #ifdef SKIP_ASM
 void cLessonWaitControl::gainFocus(int previous)
 {
-    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
     cLessonWaitControlState::Unknown08 = 0;
 }
 #endif
@@ -28,49 +28,49 @@ void cLessonWaitControl::update(const tControlCmd& cmd)
             cLessonWaitControlState::Unknown08 = 0.0f;
             switch (_AIrand() % 15) {
             case 0:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x17, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x17, 0, 5);
                 break;
             case 1:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x18, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x18, 0, 5);
                 break;
             case 2:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xF, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xF, 0, 5);
                 break;
             case 3:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x19, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x19, 0, 5);
                 break;
             case 4:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x1A, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x1A, 0, 5);
                 break;
             case 5:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x1B, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x1B, 0, 5);
                 break;
             case 6:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x1C, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x1C, 0, 5);
                 break;
             case 7:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x11, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x11, 0, 5);
                 break;
             case 8:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x1D, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x1D, 0, 5);
                 break;
             case 9:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x1E, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x1E, 0, 5);
                 break;
             case 10:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x1F, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x1F, 0, 5);
                 break;
             case 11:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x21, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x21, 0, 5);
                 break;
             case 12:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x22, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x22, 0, 5);
                 break;
             case 13:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x24, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x24, 0, 5);
                 break;
             case 14:
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x26, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x26, 0, 5);
                 break;
             }
         }

@@ -840,7 +840,7 @@ INCLUDE_ASM("ai/player", clearHighlights__7cPlayer);
 void cPlayer::clearHighlights()
 {
     if (Snapshots) {
-        Snapshots->func_001981F8();
+        Snapshots->reset();
     }
 }
 #endif
@@ -850,7 +850,7 @@ INCLUDE_ASM("ai/player", endHighlight__7cPlayer);
 void cPlayer::endHighlight()
 {
     if (Snapshots) {
-        Snapshots->func_00198398();
+        Snapshots->end();
     }
 }
 #endif
@@ -873,7 +873,7 @@ INCLUDE_ASM("ai/player", beginHighlight__7cPlayer);
 void cPlayer::beginHighlight()
 {
     if (Snapshots) {
-        Snapshots->func_00198338();
+        Snapshots->begin();
     }
 }
 #endif

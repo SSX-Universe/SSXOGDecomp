@@ -1204,11 +1204,11 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
     tRiderRecord* record = slot->Record;
     tRiderCareer* career = slot->Career;
     int rider = record->Rider;
-    int course = record->Unknown14;
+    int course = record->Board;
     ASSERT(course < 11);
     const tRiderDefView* def = &reinterpret_cast<const tRiderDefView*>(gRiderRecords)[rider];
     const tRiderCourseDef* courseDef = &gBoardInfo[rider].Courses[course];
-    const tBoardDef* board = career->Unknown14 != 8 ? &D_0027E0C0[career->Unknown14] : 0;
+    const tBoardDef* board = career->SpecialBoard != 8 ? &D_0027E0C0[career->SpecialBoard] : 0;
     libc__strcpy_newlib_(player->Name, slot->Name);
     player->Rider = def->Rider;
     player->Unknown1F = def->Unknown1D;
@@ -1218,7 +1218,7 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
     player->Unknown4C = def->Unknown38;
     player->Unknown1E = record->Unknown04;
     player->Unknown28 = record->Unknown08;
-    player->Board = career->Unknown14;
+    player->Board = career->SpecialBoard;
     player->Unknown5C = 0;
     player->Index = slot->Index;
     player->Unknown56 = -1;
@@ -1229,13 +1229,13 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
     player->Unknown64 = D_002C466C;
     int equip = 8;
     if (func_001587F0()) {
-        equip = career->Unknown14;
+        equip = career->SpecialBoard;
     }
-    player->Equip[0] = func_00159078(def->Rider, equip, record->Unknown10);
-    player->Equip[1] = func_001590B8(def->Rider, equip, record->Unknown10);
-    player->Equip[2] = func_001590F8(def->Rider, equip, record->Unknown10);
-    player->Equip[3] = func_00159138(def->Rider, equip, record->Unknown10);
-    player->Unknown30 = func_00159028(def->Rider, equip, record->Unknown14);
+    player->Equip[0] = getSuitTextureId(def->Rider, equip, record->Outfit);
+    player->Equip[1] = getBodyModelId(def->Rider, equip, record->Outfit);
+    player->Equip[2] = getHeadTextureId(def->Rider, equip, record->Outfit);
+    player->Equip[3] = getHeadModelId(def->Rider, equip, record->Outfit);
+    player->Unknown30 = getBoardTextureId(def->Rider, equip, record->Board);
     if (D_002C4678 || D_002C467C) {
         int first = D_002C4678;
         if (D_002C467C && slot->Index == 1) {
@@ -1370,9 +1370,9 @@ void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159028__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", getBoardTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
-int cGameData::func_00159028(int rider, int board, int value)
+int cGameData::getBoardTextureId(int rider, int board, int value)
 {
     if (board != 8) {
         return D_0027E7E8[board];
@@ -1383,9 +1383,9 @@ int cGameData::func_00159028(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159078__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", getSuitTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
-int cGameData::func_00159078(int rider, int board, int value)
+int cGameData::getSuitTextureId(int rider, int board, int value)
 {
     const tUnknownEquip* equip;
     if (board != 8) {
@@ -1398,9 +1398,9 @@ int cGameData::func_00159078(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_001590B8__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", getBodyModelId__9cGameDataiii);
 #ifdef SKIP_ASM
-int cGameData::func_001590B8(int rider, int board, int value)
+int cGameData::getBodyModelId(int rider, int board, int value)
 {
     const tUnknownEquip* equip;
     if (board != 8) {
@@ -1413,9 +1413,9 @@ int cGameData::func_001590B8(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_001590F8__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", getHeadTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
-int cGameData::func_001590F8(int rider, int board, int value)
+int cGameData::getHeadTextureId(int rider, int board, int value)
 {
     const tUnknownEquip* equip;
     if (board != 8) {
@@ -1428,9 +1428,9 @@ int cGameData::func_001590F8(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159138__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", getHeadModelId__9cGameDataiii);
 #ifdef SKIP_ASM
-int cGameData::func_00159138(int rider, int board, int value)
+int cGameData::getHeadModelId(int rider, int board, int value)
 {
     const tUnknownEquip* equip;
     if (board != 8) {

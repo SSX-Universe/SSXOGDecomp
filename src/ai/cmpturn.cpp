@@ -148,7 +148,7 @@ void cComputer::attackTargetCruise(tComputerInput* input)
 {
     int index = mTargetID;
     ASSERT(input);
-    cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
+    cBoarder* target = D_002852F8.getGame()->getRider(index);
     float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
     if (1.5707964f < EA::Math::fAbs(angle)) {
@@ -195,7 +195,7 @@ INCLUDE_ASM("ai/cmpturn", avoidTargetCruise__9cComputerP14tComputerInput);
 void cComputer::avoidTargetCruise(tComputerInput* input)
 {
     int index = mTargetID;
-    cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
+    cBoarder* target = D_002852F8.getGame()->getRider(index);
     float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
     if (1.5707964f < EA::Math::fAbs(angle)) {
