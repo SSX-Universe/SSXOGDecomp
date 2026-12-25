@@ -186,7 +186,8 @@ extern "C" int SNDDRV_selectfx(int flags)
 {
     int bus = flags & ~0xE0;
 
-    reinterpret_cast<unsigned char*>(&SndDrvPs2)[0x3BD1 + bus] = flags;
+    char* fx = spustate()->Unknown3BC8;
+    fx[9 + bus] = flags;
     SndDrvPs2.Unknown3BC8 = SNDDRV_initfx;
     if (sndgs.installed) {
         SNDDRV_initfx(flags, sndgs.fxbus[bus].Unknown00);
