@@ -128,15 +128,16 @@ struct tCamDataValues {
     /* 0x028 */ int Unknown028; // whether it is the place of the bone it follows
     /* 0x02C */ int Unknown02C; // the bone of the rider; -1 and -2 for other places of him
     /* 0x030 */ int Unknown030; // the stage area the position is relative to (func_001777D0's which), 0 for none
-    /* 0x034 */ char Unknown034[8];
-    /* 0x03C */ float Unknown03C; // the position: x
-    /* 0x040 */ char Unknown040[0x28];
-    /* 0x068 */ float Unknown068; // y
-    /* 0x06C */ char Unknown06C[0x28];
-    /* 0x094 */ float Unknown094; // z
-    /* 0x098 */ char Unknown098[0x20];
-    /* 0x0B8 */ float Unknown0B8; // the seconds left of a shake
-    /* 0x0BC */ char Unknown0BC[4]; // 8 in SSX Tricky: the members below are 4 lower in this game
+    /* 0x034 */ char Unknown034[4]; // 8 in SSX Tricky: every member from here on is 4 lower in this game, and
+                                    // those below keep names and notes with Tricky's offsets
+    /* 0x038 */ float Unknown03C; // the position: x
+    /* 0x03C */ char Unknown040[0x28];
+    /* 0x064 */ float Unknown068; // y
+    /* 0x068 */ char Unknown06C[0x28];
+    /* 0x090 */ float Unknown094; // z
+    /* 0x094 */ char Unknown098[0x20];
+    /* 0x0B4 */ float Unknown0B8; // the seconds left of a shake
+    /* 0x0B8 */ char Unknown0BC[8];
     /* 0x0C4 */ float Unknown0C4; // how strong it is
     /* 0x0C8 */ int Unknown0C8; // whether the camera stays behind the position
     /* 0x0CC */ float Unknown0CC; // how far
