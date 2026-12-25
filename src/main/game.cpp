@@ -210,7 +210,6 @@ public:
     virtual void unknownSlot12();
     virtual void purge();
 };
-extern int D_0028AC18[];
 
 // Three more empty classes of the file whose deleting destructors are at its tail (unnamed).
 class cUnknown18A190 {
@@ -463,8 +462,6 @@ void cGame::Init()
 
 INCLUDE_ASM("main/game", _$_5cGame);
 #ifdef SKIP_ASM
-// 97.1%: differing rows checked against the assembly; the order of one load and store around the first font's
-// purge, and retail forms gBucketMan's address without a relocation.
 // The end of a race (the counterpart of SSX Tricky's destructor).
 cGame::~cGame()
 {
@@ -473,7 +470,7 @@ cGame::~cGame()
     }
     delete reinterpret_cast<cUnknown18A028*>(Replay);
     delete reinterpret_cast<cUnknownWorldBase*>(OverlayMan);
-    D_0028AC18[0] = 0;
+    gMenuSystem.Font = 0;
     TitleFont->purge();
     delete TitleFont;
     MenuFont->purge();
@@ -496,8 +493,8 @@ cGame::~cGame()
     delete reinterpret_cast<cUnknownWorldBase*>(PostAI);
     delete reinterpret_cast<cUnknownWorldBase*>(LessonMan);
     delete reinterpret_cast<cUnknownWorldBase*>(ParticleMan);
-    gBucketMan.purge();
     ParticleMan = 0;
+    gBucketMan.purge();
     purge__9cBlockMan(&D_00298590);
     delete OverlapMan;
     delete EffectsLoader;

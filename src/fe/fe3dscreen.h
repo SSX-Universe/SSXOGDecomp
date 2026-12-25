@@ -525,7 +525,7 @@ public:
     void hideIcons();
     void showNotice(int a, int value);
     void addLinkedObject(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
-    void addCommonObjects();
+    void addCommonObjects(int unused);
     void selectEntry(int id, int list);
     void scaleObject(int id, float scale);
     void translateObject(int id, float a, float b, float c);

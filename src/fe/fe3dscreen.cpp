@@ -1653,9 +1653,9 @@ int cFE3DScreen::getIconObject(int number, int bits)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", addCommonObjects__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", addCommonObjects__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::addCommonObjects()
+void cFE3DScreen::addCommonObjects(int)
 {
     addHiddenObject(0x2000348, 0x12);
     for (int i = 0; i < 2; i++) {
@@ -1676,7 +1676,7 @@ INCLUDE_ASM("fe/fe3dscreen", addScreenObjects__11cFE3DScreenii);
 void cFE3DScreen::addScreenObjects(int a, int b)
 {
     UnknownB20 = b;
-    addCommonObjects();
+    addCommonObjects(a);
     addObject(0x362, 0xE);
     addObject(0x363, 0xE);
     if (a == 1) {

@@ -1508,8 +1508,6 @@ void cTexFlip::drawModel()
 
 INCLUDE_ASM("object/railmannode", __12cTexFlipNodeiP15tInstanceRecordP16tMakeTexFlipData);
 #ifdef SKIP_ASM
-// 99.88%: differing rows checked against the assembly; the behaviour is the same; which register holds 0x3F800000 in the random
-// number
 cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlipData* data)
     : cControllerNode(bucket, 0xB, inst)
 {
@@ -1517,6 +1515,7 @@ cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlip
     StateUnknown14 = data->Speed * (1.0f / 60.0f);
     StateUnknown10 = 0;
     if (data->StartId < StateUnknown10) {
+        ASSERT(StateUnknown10);
         StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(frand(StateUnknown10, StateUnknown10 + 7.0f)));
     } else {
         StateUnknown1C = data->StartId;
@@ -2814,14 +2813,13 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData);
 #ifdef SKIP_ASM
-// 98.71%: differing rows checked against the assembly; the behaviour is the same; which register holds 0x3F800000 in the random
-// number
 cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeUVScrollTexFlipData* data)
     : cUVScrollNode(bucket, 0x13, inst, data)
 {
     StateFlipRate = data->FlipSpeed * (1.0f / 60.0f);
     StateFlipTime = 0;
     if (data->StartId < StateFlipTime) {
+        ASSERT(StateFlipTime);
         StateFlipTexture = EA::Math::floatToInt(EA::Math::fCeil(frand(StateFlipTime, StateFlipTime + 7.0f)));
     } else {
         StateFlipTexture = data->StartId;

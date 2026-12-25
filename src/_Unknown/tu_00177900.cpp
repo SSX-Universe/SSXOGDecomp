@@ -185,11 +185,9 @@ cFE3DStartScreen::~cFE3DStartScreen()
 
 INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-// 95.45%: checked against the assembly; the behaviour is the same; registers and order (retail also passes 1 to
-// addCommonObjects, which ignores it)
 void cFE3DStartScreen::addScreenEntries()
 {
-    addCommonObjects();
+    addCommonObjects(1);
     hideObject(0x35A);
     hideObject(0x35B);
     hideObject(0x358);
@@ -2500,7 +2498,6 @@ void cFE3DCharCustScreen::update()
 
 INCLUDE_ASM("_Unknown/tu_00177900", drawWrappedText__19cFE3DCharCustScreenPCcffffii);
 #ifdef SKIP_ASM
-// 96.9%: checked against the assembly; the text and flag registers are swapped, the two constants are loaded later, an alignment nop.
 // Draws a wrapped text in a box: right aligned if asked, red until the given frame, else pulsing.
 void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, float width, float height, int right,
     int until)
@@ -2519,7 +2516,7 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, fl
         box.TextColour = tARGB(1.0f, 1.0f, 0.0f, 0.0f);
     } else {
         float pulse = fCos((D_002852F8.Unknown6DC % 180) / 60.0f * 3.14159274f);
-        box.TextColour = tARGB(fabsf(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
+        box.TextColour = tARGB(EA::Math::fAbs(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
     }
     box.draw();
 }

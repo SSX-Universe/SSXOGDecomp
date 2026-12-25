@@ -484,7 +484,6 @@ int cFE3DCharSelScreen::getRiderForObject(int id)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", addScreenEntries__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// 98.50%: checked against the assembly; registers and two reloads
 // Sets the screen up: the board object with the chosen rider, the locked riders hidden and the items of the
 // riders' unlocks shown.
 void cFE3DCharSelScreen::addScreenEntries()
@@ -504,7 +503,9 @@ void cFE3DCharSelScreen::addScreenEntries()
     UnknownB28 = 0;
     UnknownB2C = D_00281020;
     int player = UnknownB3C->Unknown46C;
-    gGameData.setupSlot(player, getRiderForObject(getCursorId(player)));
+    int rider = getRiderForObject(getCursorId(player));
+    gGameData.setupSlot(player, rider);
+    ASSERT(UnknownB90 == 0);
     UnknownB90 = new ("3DCharObj", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
     addRankingObjects();
     setPlayerRider(UnknownB3C->Unknown46C, UnknownB90);

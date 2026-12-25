@@ -681,7 +681,6 @@ void cAnimComboNode::cacheFrame()
 
 INCLUDE_ASM("object/animobject", __16cAnimTexFlipNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
-// 99.87%: checked against the assembly; the behaviour is the same; one register differs.
 cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, 0x103, instance, data, start, 1)
 {
@@ -692,6 +691,7 @@ cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimO
     FlipStep = step;
     float first = FlipTime;
     if (texture < first) {
+        ASSERT(first);
         Texture = EA::Math::floatToInt(EA::Math::fCeil(frand(7.0f) + first));
     } else {
         Texture = flipData->StartTexture;

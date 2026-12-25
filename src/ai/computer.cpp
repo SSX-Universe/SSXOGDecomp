@@ -779,8 +779,6 @@ float cComputer::setupWarp()
 
 INCLUDE_ASM("ai/computer", updateSkill__9cComputer);
 #ifdef SKIP_ASM
-// 95.0%: checked against the assembly; the behaviour is the same; the closing assertions' compares and the epilogue
-// are arranged differently.
 void cComputer::updateSkill()
 {
     cGame* game = D_002852F8.getGame();
@@ -793,9 +791,9 @@ void cComputer::updateSkill()
         } else {
             mAccuracy = LeadAccuracy;
         }
+        ASSERT(mAccuracy > 0.0f);
+        ASSERT(mAccuracy <= 1.0f);
     }
-    ASSERT(mAccuracy > 0.0f);
-    ASSERT(mAccuracy <= 1.0f);
 }
 #endif
 

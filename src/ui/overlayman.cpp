@@ -1280,7 +1280,6 @@ void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned sh
 
 INCLUDE_ASM("ui/overlayman", drawPromptMessage__16cBackdropOverlay);
 #ifdef SKIP_ASM
-// 99.30%: checked against the assembly; the same size; a few registers
 // Draws the dialogue: its box, up to two lines of text and the answers, each with its button.
 void cBackdropOverlay::drawPromptMessage()
 {
@@ -1295,8 +1294,9 @@ void cBackdropOverlay::drawPromptMessage()
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 20.0f;
     cFont* font = D_002852F8.getGame()->MenuFont;
+    int i = 0;
     const unsigned short** lines = &UnknownCC;
-    for (int i = 0; i < 2 && lines[i]; i++) {
+    for (; i < 2 && lines[i]; i++) {
         int width = font->textExtent(lines[i], 0, 1.0f);
         font->textShadowed(left + (UnknownE0 - width) * 0.5f, y, lines[i]);
         y += 30.0f;
@@ -4203,7 +4203,6 @@ void cHiScoreRecordOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", renderBack__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 99.1%: 8 bytes shorter (checked against the assembly)
 // Draws the record screen: the table, the box under it with the buttons or the name being typed, and the cursor on
 // the letter chosen.
 int libc__strlen(const char* text);
@@ -4220,7 +4219,7 @@ void cHiScoreRecordOverlay::renderBack()
     if (BlinkOn) {
             cFont* font = D_002852F8.getGame()->TitleFont;
         char letter[2];
-        letter[0] = gNameEntryCharacters[CursorRow * 14 + CursorColumn];
+        letter[0] = gNameEntryCharacters[CursorColumn + CursorRow * 14];
         letter[1] = 0;
         font->textExtent(letter, 0, 1.0f);
         float x = CursorColumn * 35.0f + 99.0f;
@@ -4849,10 +4848,10 @@ extern "C" void overlaySetBlendMode(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("ui/overlayman", overlayPopViewport);
 #ifdef SKIP_ASM
-// 95.3%: checked against the assembly; a few instructions are in another order or register
 extern "C" void overlayPopViewport(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
+    ASSERT(graphics->mViewportStackIdx > 0);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);

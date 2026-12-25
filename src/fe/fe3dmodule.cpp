@@ -346,26 +346,10 @@ int tFE3DModule::run()
 
 INCLUDE_ASM("fe/fe3dmodule", arcTangent2__Fff);
 #ifdef SKIP_ASM
-// 97.00%: checked against the assembly; retail keeps y and the zero in each other's saved registers and divides the
-// saved copy of y
 // The angle of (x, y): an arc tangent over all four quarters.
 float arcTangent2(float y, float x)
 {
-    if (x == 0.0f) {
-        if (y == 0.0f) {
-            return y;
-        }
-        return y >= 0.0f ? 1.5707964f : -1.5707964f;
-    }
-    float angle = EA::Math::fATan(y / x);
-    if (x < 0.0f) {
-        if (y > 0.0f) {
-            angle += 3.1415927f;
-        } else {
-            angle -= 3.1415927f;
-        }
-    }
-    return angle;
+    return EA::Math::fATan2(y, x);
 }
 #endif
 
