@@ -64,7 +64,7 @@ unsigned short* func_0019A998(int id);
 extern "C" {
 void USTR_copy(unsigned short* to, const unsigned short* from);
 int USTR_length(const unsigned short* text);
-void func_001A1260__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
+void textShadowed__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
 void copyObjectTexture(cFE3DScreen* screen, int from, int to);
 void drawLoadingNotice(cFE3DCharFlipbookScreen* screen);
 void PopViewport(cUnknown295E90* manager);
@@ -729,7 +729,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
                 float wide = size[0];
                 size[0] = wide * 0.8f;
                 size[1] = height * tall * 0.8f;
-                func_001A1260__5cFontffPCce(font, x / 1.6f, drop + 117.5f, text);
+                textShadowed__5cFontffPCce(font, x / 1.6f, drop + 117.5f, text);
                 float advance = size[0] * font->charAdvance(*t);
                 size[1] = height;
                 size[0] = wide;
@@ -820,7 +820,7 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = reinterpret_cast<cFont*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x400);
-    func_001A1260__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
+    textShadowed__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
     float turn = fCos(*reinterpret_cast<float*>(screen->UnknownC98) * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
     D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x468), 1);

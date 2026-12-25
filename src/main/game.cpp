@@ -920,7 +920,7 @@ void cGame::run()
     DebugMenu = new ("DebugMenu", 0x80000000) cDebugMenu;
     finishInit();
     gpBXAudio->InGameInit();
-    D_002852F8.func_00184088();
+    D_002852F8.endLoadModule();
     D_00295E90.func_00168740();
     setClearColour(&D_002913B0, ClearColour);
     divideScreen(this);
@@ -1015,7 +1015,7 @@ void cGame::updateGame()
             }
         }
         int pad = 0;
-        if (found || (gPadCache.func_00182690(&pad) == 0xD && AI->isPadInUse(pad))) {
+        if (found || (gPadCache.findKey(&pad) == 0xD && AI->isPadInUse(pad))) {
             if (D_002852F8.getGame()->OverlayMan->getReplayOverlay()->Flags) {
                 D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5998(pad);
             } else {

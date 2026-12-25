@@ -395,7 +395,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", stream__17tUnknownAnimEntryP13cAsyncBigFileP
 void tUnknownAnimEntry::stream(cAsyncBigFile* archive, const char* name, int priority)
 {
     ASSERT(Handle < 0);
-    Handle = archive->func_002196A0(name, priority, 0, 0);
+    Handle = archive->requestFile(name, priority, 0, 0);
 }
 #endif
 

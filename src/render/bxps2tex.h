@@ -129,17 +129,17 @@ class cPS2TexMan {
 public:
     void Init(); // SSX 3's name (cPS2GraphicsMan::Init calls it right after creating the manager)
     void Purge(); // SSX 3's name (cPS2GraphicsMan::Purge calls it before deleting the manager)
-    void func_001CF988(); // sets the texture filter bias from the game's view
-    void func_001D21D0();
+    void UpdateLodSettings(); // sets the texture filter bias from the game's view
+    void UpdateTextures();
     int AddLockedFrameTexture(int width, int height, int texelFormat);
     void AddFrameTargetPacket(int textureId, unsigned long*& packet); // makes the texture the render target
     void AddClearPacket(int textureId, const tARGB& colour, unsigned long*& packet);
     void SetNewTextureData(const char* data, const char* clut, int textureId);
     void beginLoad(int flags);
-    void func_001D2340();
+    void freeTextures();
     void layOutMemory(int a, int b, int c, int d); // sets the manager up (called with the four values at graphics manager 0x1714)
     int EvictBlock(int size, int skip); // finds a block for a texture of this size, throwing out the least wanted one
-    int func_001D2548(int skip);
+    int EvictSlot(int skip);
     int EnsureResident(int textureId, int slot, unsigned long*& packet); // makes a texture resident for texture slot 1 or 2
     void UploadImage(int textureId, int address);
     void AddUploadPacket(int textureId, unsigned long*& packet, int value);
@@ -231,7 +231,7 @@ struct tDrawStateNode {
     /* 0x64 */ tDrawStateNode* Next; // the next draw state of its texture pair
 };
 
-bool func_001D5A98(const tRenderState* a, const tRenderState* b); // whether the two states are the same
+bool isSameDrawState(const tRenderState* a, const tRenderState* b); // whether the two states are the same
 bool hasTextures(tTexStateNode* node, int a, int b); // whether the node holds this texture pair
 
 // Descriptive name: a matrix as the view cache copies it, eight 8 byte moves.
@@ -260,21 +260,21 @@ public:
     void Init(); // allocates the pools
     void Purge(); // frees them
     void Clear();
-    void func_001D3018(tRenderState* state); // resets a state to the defaults
+    void SetDefaultState(tRenderState* state); // resets a state to the defaults
     void ClearBuckets();
-    void func_001D30A0();
-    void func_001D3138();
-    void func_001D32B8(int linked);
-    void func_001D3518(int a, int b);
-    void func_001D3530(const tDeferViewState& view);
-    void func_001D3828(const tRenderState& state);
-    void func_001D3748(const tWindowRect* window);
-    void func_001D37B0(int textureA, int textureB);
+    void SortDrawStates();
+    void SelectTexState();
+    void SelectDrawState(int linked);
+    void SetZBuffer(int a, int b);
+    void SelectViewState(const tDeferViewState& view);
+    void setState(const tRenderState& state);
+    void SetScissor(const tWindowRect* window);
+    void SetTextures(int textureA, int textureB);
     void AddDMA(unsigned long* start, unsigned long* end, int linked); // queues a DMA packet with the current state
-    unsigned long* func_001D3AA0(unsigned long*& chain); // closes the frame's draw call list and links it into chain
-    void func_001D3CA8(unsigned long*& packet); // builds the packet that sets every register to the default state
-    void func_001D3DD8(tDrawStateNode* node, int viewState, int window, unsigned long*& packet); // applies a state
-    int func_001D5BE8();
+    unsigned long* BuildChain(unsigned long*& chain); // closes the frame's draw call list and links it into chain
+    void WriteDrawState(unsigned long*& packet); // builds the packet that sets every register to the default state
+    void SetupDrawState(tDrawStateNode* node, int viewState, int window, unsigned long*& packet); // applies a state
+    int getSortKey();
     void WriteVu1ProgramSetup(int shader, int stage, int microprogram, unsigned long*& packet); // sends a microprogram
     void WriteScissor(int window, unsigned long*& packet); // sets both scissors to the window
     void WriteAlpha(int mode, int context, unsigned long*& packet); // sets the alpha blending

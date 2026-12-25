@@ -626,35 +626,35 @@ extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kin
                 slot->MoreIds[k] = -1;
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 2) & 1)) {
-                slot->Ids[2] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->func_002196A0(D_002C5418, 0x10, 0, 0);
+                slot->Ids[2] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_002C5418, 0x10, 0, 0);
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 0) & 1)) {
                 if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
-                    slot->Ids[0] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->func_002196A0(D_00297850[looks->Unknown38][0], 0x10, 0, 0);
+                    slot->Ids[0] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_00297850[looks->Unknown38][0], 0x10, 0, 0);
                 }
                 if (((*reinterpret_cast<unsigned int*>(&flags) >> 4) & 1)) {
-                    slot->Ids[1] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->func_002196A0(D_002978D0[looks->Unknown40][0], 0x10, 0, 0);
+                    slot->Ids[1] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_002978D0[looks->Unknown40][0], 0x10, 0, 0);
                 }
             } else {
                 if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
-                    slot->Ids[0] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->func_002196A0(D_00297850[looks->Unknown38][1], 0x10, 0, 0);
+                    slot->Ids[0] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_00297850[looks->Unknown38][1], 0x10, 0, 0);
                 }
                 if (((*reinterpret_cast<unsigned int*>(&flags) >> 4) & 1)) {
-                    slot->Ids[1] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->func_002196A0(D_002978D0[looks->Unknown40][1], 0x10, 0, 0);
+                    slot->Ids[1] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_002978D0[looks->Unknown40][1], 0x10, 0, 0);
                 }
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 7) & 1)) {
-                slot->MoreIds[0] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->func_002196A0(D_00297C00[looks->Unknown3C][2], 0x10, 0, 0);
-                slot->MoreIds[1] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->func_002196A0(D_00297C00[looks->Unknown3C][3], 0x10, 0, 0);
-                slot->MoreIds[5] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->func_002196A0(D_00297C00[looks->Unknown3C][0], 0x10, 0, 0);
-                slot->MoreIds[6] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->func_002196A0(D_00297C00[looks->Unknown3C][1], 0x10, 0, 0);
+                slot->MoreIds[0] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297C00[looks->Unknown3C][2], 0x10, 0, 0);
+                slot->MoreIds[1] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297C00[looks->Unknown3C][3], 0x10, 0, 0);
+                slot->MoreIds[5] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297C00[looks->Unknown3C][0], 0x10, 0, 0);
+                slot->MoreIds[6] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297C00[looks->Unknown3C][1], 0x10, 0, 0);
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 6) & 1)) {
-                slot->MoreIds[2] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->func_002196A0(D_002979F0[looks->Unknown34][0], 0x10, 0, 0);
-                slot->MoreIds[3] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->func_002196A0(D_002979F0[looks->Unknown34][1], 0x10, 0, 0);
+                slot->MoreIds[2] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_002979F0[looks->Unknown34][0], 0x10, 0, 0);
+                slot->MoreIds[3] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_002979F0[looks->Unknown34][1], 0x10, 0, 0);
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 5) & 1)) {
-                slot->MoreIds[4] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->func_002196A0(D_00297EA0[looks->Unknown30], 0x10, 0, 0);
+                slot->MoreIds[4] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297EA0[looks->Unknown30], 0x10, 0, 0);
             }
             return i;
         }

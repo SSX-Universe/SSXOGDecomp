@@ -334,7 +334,7 @@ int cUnknown165B58::run()
     Unknown4 = 0;
     if (!D_002C48B0) {
         D_002C48B0 = 1;
-        D_002852F8.func_00184088();
+        D_002852F8.endLoadModule();
         blankForMovie();
         playMovie("data/video/big_5_7.mpc");
         D_002852F8.func_001839D0(1);
@@ -355,7 +355,7 @@ int cUnknown165B58::run()
         Unknown488 = screen;
         screen->func_0016DE18();
     }
-    D_002852F8.func_00184088();
+    D_002852F8.endLoadModule();
     D_00295E90.func_00168740();
     D_002852F8.func_001839D0(1);
     Unknown8 = D_002852F8.Unknown6DC;

@@ -101,9 +101,9 @@ cPadDevice* cPadCache::GetPad(int pad)
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_00182690__9cPadCachePi);
+INCLUDE_ASM("input/padcache", findKey__9cPadCachePi);
 #ifdef SKIP_ASM
-int cPadCache::func_00182690(int* pad)
+int cPadCache::findKey(int* pad)
 {
     for (int i = 0; i < NumPads; i++) {
         int key = Pads[i]->Key;
@@ -217,114 +217,114 @@ void cPadDevice::setMotorsOn(int on)
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_00182898__10cPadDevice);
+INCLUDE_ASM("input/padcache", clearPressed__10cPadDevice);
 #ifdef SKIP_ASM
-void cPadDevice::func_00182898()
+void cPadDevice::clearPressed()
 {
     Key = 0;
     LastButtons |= Buttons;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_001828B0__10cPadDevicei);
+INCLUDE_ASM("input/padcache", clearPressedButtons__10cPadDevicei);
 #ifdef SKIP_ASM
-void cPadDevice::func_001828B0(int mask)
+void cPadDevice::clearPressedButtons(int mask)
 {
     LastButtons |= Buttons & mask;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_001828C8__10cPadDevice);
+INCLUDE_ASM("input/padcache", clearKey__10cPadDevice);
 #ifdef SKIP_ASM
-void cPadDevice::func_001828C8()
+void cPadDevice::clearKey()
 {
     Key = 0;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_001828D0__10cPadDevice);
+INCLUDE_ASM("input/padcache", getKey__10cPadDevice);
 #ifdef SKIP_ASM
-int cPadDevice::func_001828D0()
+int cPadDevice::getKey()
 {
     return Key;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_001828D8__10cPadDevice);
+INCLUDE_ASM("input/padcache", getRightStickY__10cPadDevice);
 #ifdef SKIP_ASM
-float cPadDevice::func_001828D8()
+float cPadDevice::getRightStickY()
 {
     return RightStickY;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_001828E0__10cPadDevice);
+INCLUDE_ASM("input/padcache", getRightStickX__10cPadDevice);
 #ifdef SKIP_ASM
-float cPadDevice::func_001828E0()
+float cPadDevice::getRightStickX()
 {
     return RightStickX;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_001828E8__10cPadDevice);
+INCLUDE_ASM("input/padcache", getLeftStickY__10cPadDevice);
 #ifdef SKIP_ASM
-float cPadDevice::func_001828E8()
+float cPadDevice::getLeftStickY()
 {
     return LeftStickY;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_001828F0__10cPadDevice);
+INCLUDE_ASM("input/padcache", getLeftStickX__10cPadDevice);
 #ifdef SKIP_ASM
-float cPadDevice::func_001828F0()
+float cPadDevice::getLeftStickX()
 {
     return LeftStickX;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_001828F8__10cPadDevice);
+INCLUDE_ASM("input/padcache", getDirectionY__10cPadDevice);
 #ifdef SKIP_ASM
-float cPadDevice::func_001828F8()
+float cPadDevice::getDirectionY()
 {
     return DirectionY;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_00182900__10cPadDevice);
+INCLUDE_ASM("input/padcache", getDirectionX__10cPadDevice);
 #ifdef SKIP_ASM
-float cPadDevice::func_00182900()
+float cPadDevice::getDirectionX()
 {
     return DirectionX;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_00182908__10cPadDevice);
+INCLUDE_ASM("input/padcache", getReleased__10cPadDevice);
 #ifdef SKIP_ASM
-int cPadDevice::func_00182908()
+int cPadDevice::getReleased()
 {
     return ~Buttons & LastButtons;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_00182920__10cPadDevice);
+INCLUDE_ASM("input/padcache", getPressed__10cPadDevice);
 #ifdef SKIP_ASM
-int cPadDevice::func_00182920()
+int cPadDevice::getPressed()
 {
     return Buttons & ~LastButtons;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_00182938__10cPadDevice);
+INCLUDE_ASM("input/padcache", getHeld__10cPadDevice);
 #ifdef SKIP_ASM
-int cPadDevice::func_00182938()
+int cPadDevice::getHeld()
 {
     return Buttons;
 }
 #endif
 
-INCLUDE_ASM("input/padcache", func_00182940__10cPadDevice);
+INCLUDE_ASM("input/padcache", isConnected__10cPadDevice);
 #ifdef SKIP_ASM
-int cPadDevice::func_00182940()
+int cPadDevice::isConnected()
 {
     return Connected;
 }

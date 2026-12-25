@@ -144,10 +144,10 @@ public:
     void Init(const char* name); // this game (retail's name, from its message), as Purge and Run
     void Purge();
     void Run();
-    void func_00183960(); // the end of the vertical blank
+    void OnVBlankEnd(); // the end of the vertical blank
     void func_001839D0(int value);
     void openCourseArchive(int index);
-    void func_00184088();
+    void endLoadModule();
     void func_001840E0(); // loads the text table
     void freeTextTable();
     void loadLanguage(int language);

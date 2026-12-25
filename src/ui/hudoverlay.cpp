@@ -95,7 +95,7 @@ INCLUDE_ASM("ui/hudoverlay", __11cHUDOverlay);
 // 99%: retail loads the track before it stores Unknown0FC (and keeps the NumPlayers load out of the delay slot)
 cHUDOverlay::cHUDOverlay()
 {
-    func_001B9A78();
+    findTrackMarkers();
     LastTime = D_002852F8.getGame()->AI->EventTimer;
     ShownParts = 0;
     Unknown0F8 = 0;
@@ -284,7 +284,7 @@ INCLUDE_ASM("ui/hudoverlay", onShow__11cHUDOverlayi);
 #ifdef SKIP_ASM
 void cHUDOverlay::onShow(int arg)
 {
-    func_001B9A78();
+    findTrackMarkers();
 }
 #endif
 
@@ -292,14 +292,14 @@ INCLUDE_ASM("ui/hudoverlay", onHide__11cHUDOverlayi);
 #ifdef SKIP_ASM
 void cHUDOverlay::onHide(int arg)
 {
-    func_001B9A78();
+    findTrackMarkers();
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001B9A78__11cHUDOverlay);
+INCLUDE_ASM("ui/hudoverlay", findTrackMarkers__11cHUDOverlay);
 #ifdef SKIP_ASM
 // 99.2%: retail forms gPaths's address again where ours keeps it.
-void cHUDOverlay::func_001B9A78()
+void cHUDOverlay::findTrackMarkers()
 {
     NumMarkers = 0;
     for (int i = 0; i < 25; i++) {
@@ -322,7 +322,7 @@ void cHUDOverlay::func_001B9A78()
                     float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
                     for (int lap = 0; lap < 3; lap++) {
                         float position = length - event->ParamStart + lap * lapLength;
-                        if (!func_001B9F10(position, 0)) {
+                        if (!hasMarkerNear(position, 0)) {
                             MarkerTypes[count] = 0;
                             MarkerPositions[count] = position;
                             count++;
@@ -330,7 +330,7 @@ void cHUDOverlay::func_001B9A78()
                     }
                 } else {
                     float position = length - event->ParamStart;
-                    if (!func_001B9F10(position, 0)) {
+                    if (!hasMarkerNear(position, 0)) {
                         MarkerTypes[count] = 0;
                         MarkerPositions[count] = position;
                         count++;
@@ -342,7 +342,7 @@ void cHUDOverlay::func_001B9A78()
                     float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
                     for (int lap = 1; lap < 3; lap++) {
                         float position = length - event->ParamStart + lap * lapLength;
-                        if (!func_001B9F10(position, 2)) {
+                        if (!hasMarkerNear(position, 2)) {
                             MarkerTypes[count] = 2;
                             MarkerPositions[count] = position;
                             count++;
@@ -350,7 +350,7 @@ void cHUDOverlay::func_001B9A78()
                     }
                 } else {
                     float position = length - event->ParamStart;
-                    if (!func_001B9F10(position, 2)) {
+                    if (!hasMarkerNear(position, 2)) {
                         MarkerTypes[count] = 2;
                         MarkerPositions[count] = position;
                         count++;
@@ -392,9 +392,9 @@ void cHUDOverlay::func_001B9A78()
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001B9F10__11cHUDOverlayfi);
+INCLUDE_ASM("ui/hudoverlay", hasMarkerNear__11cHUDOverlayfi);
 #ifdef SKIP_ASM
-bool cHUDOverlay::func_001B9F10(float position, int type)
+bool cHUDOverlay::hasMarkerNear(float position, int type)
 {
     for (int i = 0; i < 25; i++) {
         if (MarkerTypes[i] == type) {
@@ -408,9 +408,9 @@ bool cHUDOverlay::func_001B9F10(float position, int type)
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001B9F68__11cHUDOverlay);
+INCLUDE_ASM("ui/hudoverlay", chooseShownParts__11cHUDOverlay);
 #ifdef SKIP_ASM
-void cHUDOverlay::func_001B9F68()
+void cHUDOverlay::chooseShownParts()
 {
     if (D_002852F8.getGame()->getHUDDetail() == 0) {
         ShownParts = Unknown0FC;
@@ -427,7 +427,7 @@ INCLUDE_ASM("ui/hudoverlay", updateOverlay__11cHUDOverlay);
 // 99%: register order in the first loop's address, the order of the two loads of the 0x144 test, and one score copy
 void cHUDOverlay::updateOverlay()
 {
-    func_001B9F68();
+    chooseShownParts();
     if (D_002852F8.getGame()->OverlayMan->isGamePaused()) {
         return;
     }
@@ -520,7 +520,7 @@ void cHUDOverlay::updateOverlay()
             for (int j = 0; j < 10; j++) {
                 const tHUDScoreEvent& event = events[j];
                 if (event.getType() == kHFX_EarnPoints || event.getType() == kHFX_EarnRepeatPoints) {
-                    rider->PointsScale = func_001BCFF0(event.Time / event.Duration, 0.6f) + 1.0f;
+                    rider->PointsScale = getBounceOffset(event.Time / event.Duration, 0.6f) + 1.0f;
                     rider->LandingTime = event.Time / event.Duration;
                 }
             }
@@ -608,9 +608,9 @@ void cHUDOverlay::renderBack()
     float scaleX = 640.0f / D_002913B0.Unknown240;
     float scaleY = 480.0f / D_002913B0.Unknown244;
     for (int i = 0; i < D_002852F8.getGame()->NumViews; i++) {
-        func_001BCF68(i);
+        selectLayout(i);
         tGameView* view = &D_002852F8.getGame()->Views[i];
-        func_001BAAA8(i, view->Window.Y * scaleY, view->Window.X * scaleX, view->Window.W * scaleX,
+        drawPictures(i, view->Window.Y * scaleY, view->Window.X * scaleX, view->Window.W * scaleX,
                       view->Window.H * scaleY);
     }
 }
@@ -636,21 +636,21 @@ void cHUDOverlay::renderFront()
     float scaleX = 640.0f / D_002913B0.Unknown240;
     float scaleY = 480.0f / D_002913B0.Unknown244;
     for (int i = 0; i < D_002852F8.getGame()->NumViews; i++) {
-        func_001BCF68(i);
+        selectLayout(i);
         tGameView* view = &D_002852F8.getGame()->Views[i];
-        func_001BBE30(i, view->Window.Y * scaleY, view->Window.X * scaleX, view->Window.W * scaleX,
+        drawText(i, view->Window.Y * scaleY, view->Window.X * scaleX, view->Window.W * scaleX,
                       view->Window.H * scaleY);
     }
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BAAA8__11cHUDOverlayiffff);
+INCLUDE_ASM("ui/hudoverlay", drawPictures__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
 // 92.9%: checked against the assembly; a few values are computed or loaded in another order, and the float registers for width/640 and height/480 are swapped
 // The HUD's first layer: one view's shapes. The place, the medal won, the boost meter (its pieces, the rider's
 // labels and the lit bars), the rider's icon, the progress bar with the other riders and the markers, and the
 // score (the tally, the popping numbers and the countdown).
-void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, float height)
+void cHUDOverlay::drawPictures(int index, float top, float left, float width, float height)
 {
     cBoarder* boarder = D_002852F8.getGame()->Views[index].Boarder;
     tHUDRider* rider = &Riders[index];
@@ -667,7 +667,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
     if (ShownParts & 0x200) {
         const tHUDEntry& entry = hudEntry(1);
         const tHUDEntry& suffix = hudEntry(2);
-        float bounce = func_001BCFF0(rider->LeadTime, 0.8f);
+        float bounce = getBounceOffset(rider->LeadTime, 0.8f);
         float scale = entry.Unknown0C + bounce;
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         int place = boarder->RaceRanking + 1;
@@ -690,7 +690,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
         if (medal) {
             gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
             const tHUDEntry& entry = hudEntry(30);
-            float scale = entry.Unknown0C + func_001BCFF0(rider->MedalBounceTime, 0.7f);
+            float scale = entry.Unknown0C + getBounceOffset(rider->MedalBounceTime, 0.7f);
             drawPicture(this, medal + 0x2E, entry.Unknown08, left + entry.Unknown00, top + entry.Unknown04, scale,
                           scale);
         }
@@ -1005,12 +1005,12 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BBE30__11cHUDOverlayiffff);
+INCLUDE_ASM("ui/hudoverlay", drawText__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
 // 80.2%: checked against the assembly; the frame is 0x10 larger here, the float registers differ from the start and retail's buffers are laid out differently
 // The HUD's second layer: one view's texts (time, speed, rider count, laps, score, combo, trick name, score
 // events, the progress bar's captions, the medal to beat) and the replay error.
-void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, float height)
+void cHUDOverlay::drawText(int index, float top, float left, float width, float height)
 {
     cFont* font = D_002852F8.getGame()->TitleFont;
     cBoarder* boarder = D_002852F8.getGame()->Views[index].Boarder;
@@ -1045,8 +1045,8 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             timeX = x;
         }
         gShapeRenderer.setColour(fade, 1.0f, 1.0f, 1.0f);
-        font->func_001A1578(entry.Unknown0C, timeX, top + entry.Unknown04, text);
-        font->func_001A1470(entry.Unknown10, x, top + entry.Unknown04 - 24.0f, "TIME");
+        font->textShadowed(entry.Unknown0C, timeX, top + entry.Unknown04, text);
+        font->textShadowed(entry.Unknown10, x, top + entry.Unknown04 - 24.0f, "TIME");
     }
     if (ShownParts & 0x800) {
         char speed[32];
@@ -1059,13 +1059,13 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             sprintf(unit, " mph");
         }
         const tHUDEntry& entry = hudEntry(27);
-        float bounce = func_001BCFF0(rider->SpeedBounceTime, 1.5f);
+        float bounce = getBounceOffset(rider->SpeedBounceTime, 1.5f);
         int textWidth = font->textExtent(speed, 0, entry.Unknown0C + bounce);
         float x = left + entry.Unknown00;
         float drop = font->MaxCharHeight * (entry.Unknown10 + bounce) - font->MaxCharHeight;
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        font->func_001A1470(entry.Unknown0C + bounce, x - textWidth, top + entry.Unknown04 - drop, speed);
-        font->func_001A1470(entry.Unknown10 + bounce, left + entry.Unknown00, top + entry.Unknown04 - drop + 4.0f,
+        font->textShadowed(entry.Unknown0C + bounce, x - textWidth, top + entry.Unknown04 - drop, speed);
+        font->textShadowed(entry.Unknown10 + bounce, left + entry.Unknown00, top + entry.Unknown04 - drop + 4.0f,
                             unit);
     }
     if ((ShownParts & 0x200200) == 0x200) {
@@ -1075,7 +1075,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         count[2] = 0;
         const tHUDEntry& entry = hudEntry(3);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        font->func_001A1470(entry.Unknown0C, left + entry.Unknown00, top + entry.Unknown04, count);
+        font->textShadowed(entry.Unknown0C, left + entry.Unknown00, top + entry.Unknown04, count);
     }
     if (ShownParts & 0x400) {
         const tHUDScoreEvent* events =
@@ -1096,7 +1096,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
                 }
                 int textWidth = font->textExtent(text, 0, scale);
                 gShapeRenderer.setColour(fade, 1.0f, 224.0f / 255.0f, 35.0f / 255.0f);
-                font->func_001A1470(scale, left + entry.Unknown00 - textWidth * 0.5f, top + entry.Unknown04, text);
+                font->textShadowed(scale, left + entry.Unknown00 - textWidth * 0.5f, top + entry.Unknown04, text);
                 break;
             }
         }
@@ -1110,7 +1110,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             x -= font->textExtent("SCORE", 0, entry.Unknown0C);
         }
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        font->func_001A1470(entry.Unknown0C, x, top + entry.Unknown04, "SCORE");
+        font->textShadowed(entry.Unknown0C, x, top + entry.Unknown04, "SCORE");
         float scale = entry.Unknown10 * rider->PointsScale;
         float scoreX = left + entry.Unknown00;
         if (entry.Unknown08 & 8) {
@@ -1121,7 +1121,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         } else {
             gShapeRenderer.setColour(alpha, 0.0f, 1.0f, 0.0f);
         }
-        font->func_001A1470(scale, scoreX, top + entry.Unknown04 + 18.0f, score);
+        font->textShadowed(scale, scoreX, top + entry.Unknown04 + 18.0f, score);
     }
     if (ShownParts & 0x20000) {
         const tHUDScoreEvent* events =
@@ -1142,7 +1142,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
                 combo[1] = event.Unknown4 + '0';
                 combo[2] = 0;
                 int textWidth = font->textExtent(combo, 0, entry.Unknown0C);
-                font->func_001A1470(entry.Unknown0C, left + entry.Unknown00 - textWidth * 0.5f, top + entry.Unknown04,
+                font->textShadowed(entry.Unknown0C, left + entry.Unknown00 - textWidth * 0.5f, top + entry.Unknown04,
                                     combo);
                 break;
             }
@@ -1196,7 +1196,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             }
             x += left;
             int textWidth = font->textExtent(text, 0, entry->Unknown10);
-            font->func_001A1578(entry->Unknown10, x - textWidth * 0.5f,
+            font->textShadowed(entry->Unknown10, x - textWidth * 0.5f,
                                 top + entry->Unknown04 - font->MaxCharHeight * entry->Unknown10 * 0.5f, text);
             break;
         }
@@ -1241,7 +1241,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
                         x += 3.0f;
                         break;
                     }
-                    font->func_001A1470(1.0f, x, y + offset, "FINISH");
+                    font->textShadowed(1.0f, x, y + offset, "FINISH");
                     break;
                 }
                 case 0: {
@@ -1257,7 +1257,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
                         x += 3.0f;
                         break;
                     }
-                    font->func_001A1470(1.0f, x, y + offset, "CHECKPOINT");
+                    font->textShadowed(1.0f, x, y + offset, "CHECKPOINT");
                     break;
                 }
                 case 2: {
@@ -1273,7 +1273,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
                         x += 3.0f;
                         break;
                     }
-                    font->func_001A1470(1.0f, x, y + offset, "LAP");
+                    font->textShadowed(1.0f, x, y + offset, "LAP");
                     break;
                 }
                 }
@@ -1309,11 +1309,11 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             }
             gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
             if (rider->MedalBounceTime != 0.0f) {
-                float bounce = func_001BCFF0(rider->MedalBounceTime, 0.7f);
+                float bounce = getBounceOffset(rider->MedalBounceTime, 0.7f);
                 float scale = entry.Unknown0C + bounce;
-                font->func_001A1470(scale, left + entry.Unknown00,
+                font->textShadowed(scale, left + entry.Unknown00,
                                     top + entry.Unknown04 - font->MaxCharHeight * scale, name);
-                font->func_001A1470(entry.Unknown10 + bounce, left + entry.Unknown00, top + entry.Unknown04, heading);
+                font->textShadowed(entry.Unknown10 + bounce, left + entry.Unknown00, top + entry.Unknown04, heading);
             } else if (rider->Medal < 3) {
                 const tHUDEntry* line;
                 if (rider->Medal == 0) {
@@ -1321,9 +1321,9 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
                 } else {
                     line = &hudEntry(33);
                 }
-                font->func_001A1470(line->Unknown0C, left + line->Unknown00,
+                font->textShadowed(line->Unknown0C, left + line->Unknown00,
                                     top + line->Unknown04 - font->MaxCharHeight * line->Unknown0C, reason);
-                font->func_001A1470(line->Unknown10, left + line->Unknown00, top + line->Unknown04, needed);
+                font->textShadowed(line->Unknown10, left + line->Unknown00, top + line->Unknown04, needed);
             }
         }
     }
@@ -1334,15 +1334,15 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         float x = left + width * 0.5f - textWidth * 0.5f;
         float y = top + height - 30.0f;
         gShapeRenderer.setColour(alpha, 1.0f, 198.0f / 255.0f, 0.0f);
-        D_002852F8.getGame()->MenuFont->func_001A1368(
+        D_002852F8.getGame()->MenuFont->textShadowed(
             x, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB));
     }
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BCF68__11cHUDOverlayi);
+INCLUDE_ASM("ui/hudoverlay", selectLayout__11cHUDOverlayi);
 #ifdef SKIP_ASM
-void cHUDOverlay::func_001BCF68(int index)
+void cHUDOverlay::selectLayout(int index)
 {
     switch (D_002852F8.getGame()->NumViews) {
     case 1:
@@ -1361,9 +1361,9 @@ void cHUDOverlay::func_001BCF68(int index)
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BCFF0__11cHUDOverlayff);
+INCLUDE_ASM("ui/hudoverlay", getBounceOffset__11cHUDOverlayff);
 #ifdef SKIP_ASM
-float cHUDOverlay::func_001BCFF0(float time, float scale)
+float cHUDOverlay::getBounceOffset(float time, float scale)
 {
     if (time > 0.25f) {
         return 0.0f;
@@ -1413,26 +1413,26 @@ extern "C" void func_001BD198(cUnknown295E90* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD1A8);
+INCLUDE_ASM("ui/hudoverlay", setHUDLayout);
 #ifdef SKIP_ASM
 // The layout in use: set and read (header inlines of the original).
-extern "C" void func_001BD1A8(cHUDOverlay* hud, int layout)
+extern "C" void setHUDLayout(cHUDOverlay* hud, int layout)
 {
     D_002C512C = layout;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD1B0);
+INCLUDE_ASM("ui/hudoverlay", getHUDLayout);
 #ifdef SKIP_ASM
-extern "C" int func_001BD1B0(cHUDOverlay* hud)
+extern "C" int getHUDLayout(cHUDOverlay* hud)
 {
     return D_002C512C;
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD1B8);
+INCLUDE_ASM("ui/hudoverlay", getHUDEntry);
 #ifdef SKIP_ASM
-extern "C" tHUDEntry* func_001BD1B8(cHUDOverlay* hud, int index)
+extern "C" tHUDEntry* getHUDEntry(cHUDOverlay* hud, int index)
 {
     return &gHUDLayouts[D_002C512C].Entries[index];
 }

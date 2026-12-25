@@ -241,7 +241,7 @@ public:
     /* 0x0000 */ class cPS2TexMan* TexMan; // the textures (render/bxps2tex)
     /* 0x0004 */ int Unknown04; // whether a texture is set
     /* 0x0008 */ class cPS2DrawStateMan* Unknown08; // the draw states (render/bxps2tex)
-    // The draw state asked for, from here to 0x4C: what func_001D3828 is given.
+    // The draw state asked for, from here to 0x4C: what setState is given.
     /* 0x000C */ int Unknown0C;
     /* 0x0010 */ int Unknown10;
     /* 0x0014 */ int Unknown14; // the draw layer

@@ -506,7 +506,7 @@ INCLUDE_ASM("util/menu", input__8cMenuSys);
 #ifdef SKIP_ASM
 void cMenuSys::input()
 {
-    int key = gPadCache.func_00182690(0);
+    int key = gPadCache.findKey(0);
     Key = static_cast<tMenuKeys>(key);
     if (D_002852F8.Language == 1) {
         if (key == kMenuKeySelect || key == 100) {
