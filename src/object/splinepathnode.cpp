@@ -208,17 +208,17 @@ void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
 
 INCLUDE_ASM("object/splinepathnode", updateSpeed__15cSplinePathNodeP8t4Vector);
 #ifdef SKIP_ASM
-// 96.32%: checked against the assembly; the behaviour is the same; registers differ.
 
 void cSplinePathNode::updateSpeed(t4Vector* direction)
 {
     ASSERT(NumPoses == 1);
     tPathRider* last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[0];
     for (int i = 1; i < reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->getNumPlayers(); i++) {
-        tPathRider* rider = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i];
-        if (rider->Boarder->Unknown9C < last->Boarder->Unknown9C) {
+        ASSERT(last);
+        if (reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i]->Boarder->Unknown9C <
+            last->Boarder->Unknown9C) {
             ASSERT(i >= 0);
-            last = rider;
+            last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i];
         }
     }
     Speed = (Poses[0].Position * *direction - (last->Boarder->Position * *direction + 6000.0f)) / -10.0f;

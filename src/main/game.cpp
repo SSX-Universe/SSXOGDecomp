@@ -287,7 +287,6 @@ void setSaveFrameSeconds(cReplay* replay, int riders);
 
 inline cAI::cAI(int bucket) : cBxObjNode(bucket)
 {
-    BoarderLoad.init();
 }
 
 // The two settings objects, as far as their sizes go (main/game.h has SSX Tricky's).

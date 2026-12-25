@@ -48,11 +48,11 @@ void CamAnimation::start(int rider, bool flag, const t4Vector& position, float v
     int animation = Animations->Ids[Index];
     if (animation) {
         if (boarder->Unknown6CF4) {
-            IsPlaying = 1;
+            IsPlaying = kTrue;
             boarder->Unknown6CF4->play(animation, 0, 5);
         }
     } else {
-        IsPlaying = 0;
+        IsPlaying = kFalse;
     }
 }
 #endif

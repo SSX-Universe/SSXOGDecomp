@@ -293,7 +293,7 @@ struct tPauseMenuItem {
     /* 0x04 */ float Unknown04; // the width of what follows the label
     /* 0x08 */ int Value;
     /* 0x0C */ int Max;   // how many values there are
-    /* 0x10 */ int Wraps; // whether the value goes round
+    /* 0x10 */ tBool Wraps; // whether the value goes round
     /* 0x14 */ const unsigned short* Unknown14; // the label
 };
 
@@ -356,6 +356,9 @@ struct tResultsRider {
     /* 0x08 */ char TrickName[0x70];
 };
 
+// The medals as SSX Tricky numbers them.
+enum tMedal { kMedalGold = 0, kMedalSilver = 1, kMedalBronze = 2, kMedalNone = 3 };
+
 class cRaceResultsOverlay : public cSaveOverlay, public cResultsOverlay {
 public:
     cRaceResultsOverlay();
@@ -383,7 +386,7 @@ public:
     /* 0x1C8 */ int SavedNumPrompts; // NumPrompts, given back when the pads may answer
     /* 0x1CC */ float MessageY;
     /* 0x1D0 */ float MessageX;
-    /* 0x1D4 */ int Medal; // 3: none
+    /* 0x1D4 */ tMedal Medal; // 3: none
     /* 0x1D8 */ unsigned short Message[0x50];
     /* 0x278 */ char Unknown278[4];
     /* 0x27C */ int ShowsRaceMedal;

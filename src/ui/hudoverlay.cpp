@@ -424,7 +424,6 @@ void cHUDOverlay::chooseShownParts()
 
 INCLUDE_ASM("ui/hudoverlay", updateOverlay__11cHUDOverlay);
 #ifdef SKIP_ASM
-// 99%: register order in the first loop's address, the order of the two loads of the 0x144 test, and one score copy
 void cHUDOverlay::updateOverlay()
 {
     chooseShownParts();
@@ -443,7 +442,7 @@ void cHUDOverlay::updateOverlay()
         int time = EA::Math::floatToInt(D_002852F8.getGame()->AI->EventTimer);
         if (time >= 1 && time <= 10 && time == last - 1) {
             for (int i = 0; i < 4; i++) {
-                cBoarder* boarder = D_002852F8.getGame()->Views[i].Boarder;
+                cBoarder* boarder = (D_002852F8.getGame()->Views + i)->Boarder;
                 if (boarder && boarder->FinishTime < 0) {
                     if (time == 10) {
                         gpBXAudio->SayTenSecondsLeft();
@@ -559,7 +558,7 @@ void cHUDOverlay::updateOverlay()
             } else {
                 rider->LeadTime = 0.0f;
             }
-            if (reinterpret_cast<const int*>(boarder->Entry)[0x28 / 4] != boarder->IsRidingFakie) {
+            if (boarder->IsRidingFakie != reinterpret_cast<const int*>(boarder->Entry)[0x28 / 4]) {
                 rider->IsFakie = 1;
             }
             if (gGameData.getRoster()->Mode == 3 || gGameData.getRoster()->Mode == 5) {
@@ -575,10 +574,10 @@ void cHUDOverlay::updateOverlay()
                     if (score >= static_cast<int>(Unknown0E8[0]) && rider->Medal == 2) {
                         rider->Medal = 3;
                         rider->MedalBounceTime += 1.0f / 120.0f;
-                    } else if (score >= static_cast<int>(Unknown0E8[1]) && rider->Medal == 1) {
+                    } else if (counts->Unknown70 >= static_cast<int>(Unknown0E8[1]) && rider->Medal == 1) {
                         rider->Medal = 2;
                         rider->MedalBounceTime += 1.0f / 120.0f;
-                    } else if (score >= static_cast<int>(Unknown0E8[2]) && rider->Medal == 0) {
+                    } else if (counts->Unknown70 >= static_cast<int>(Unknown0E8[2]) && rider->Medal == 0) {
                         rider->Medal = 1;
                         rider->MedalBounceTime += 1.0f / 120.0f;
                     }

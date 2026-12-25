@@ -9,12 +9,6 @@
 #include "fe/fe3dscreen.h"
 #include "render/font.h"
 
-// The riders' loader as the module holds it: made and purged with it. Descriptive name.
-struct cFE3DLoader : tUnknown1E8970 {
-    cFE3DLoader() { init(); }
-    ~cFE3DLoader() { func_001E9510(this, 2); }
-};
-
 struct tFE3DModule {
     /* 0x000 */ int Unknown0; // set when the front end is to be left
     /* 0x004 */ int Unknown4; // what it was left with
@@ -22,7 +16,7 @@ struct tFE3DModule {
     /* 0x00C */ float UnknownC; // the frame rate
     /* 0x010 */ cMemoryBigFile Unknown10; // the riders' models
     /* 0x028 */ cMemoryBigFile Unknown28; // their textures
-    /* 0x040 */ cFE3DLoader Unknown40;
+    /* 0x040 */ tUnknown1E8970 Unknown40; // the riders' loader
     /* 0x350 */ char Unknown350;
     /* 0x351 */ char Unknown351;
     /* 0x354 */ int Unknown354;

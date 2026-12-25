@@ -1134,10 +1134,10 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 }
                 Resources[n].start(rider, actorAt(scene, n).Unknown18, t4Vector(position), angle);
             } else {
-                Resources[n].IsPlaying = 0;
+                Resources[n].IsPlaying = kFalse;
             }
         } else {
-            Resources[n].IsPlaying = 0;
+            Resources[n].IsPlaying = kFalse;
         }
     }
 }
@@ -1161,7 +1161,7 @@ void cBxCamera::stopScene()
                         rider->Unknown6CF8->reset();
                     }
                 }
-                (*(Resources + i)).IsPlaying = 0;
+                (*(Resources + i)).IsPlaying = kFalse;
             }
         }
         HasScene = 0;

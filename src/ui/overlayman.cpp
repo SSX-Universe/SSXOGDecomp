@@ -134,7 +134,7 @@ static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned s
     item.Unknown04 = 0.0f;
     item.Max = 0;
     item.Value = 0;
-    item.Wraps = 0;
+    item.Wraps = kFalse;
 }
 
 // Descriptive names (header inlines of the original, inferred).
@@ -2161,7 +2161,7 @@ static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned
     item.Unknown14 = label;
     item.Unknown04 = width;
     item.Max = count;
-    item.Wraps = counted;
+    item.Wraps = static_cast<tBool>(counted);
     item.Value = 0;
 }
 #endif
@@ -2776,7 +2776,7 @@ void cRaceResultsOverlay::onShow(int arg)
     NumPrompts = 0;
     SavedNumPrompts = 0;
     HasOpenedUntracked = gGameData.hasOpenedUntracked();
-    Medal = 3;
+    Medal = kMedalNone;
     MessageY = 224.0f;
     ShowsRiderNames = 0;
     ShowsRaceMedal = 0;
@@ -2906,7 +2906,7 @@ void cRaceResultsOverlay::setupRaceStandings()
         int player = (&roster->Players[rider])->Rider;
         gResultsRowColours[i] = player == -1 ? -1 : 0;
         if (ShowsRaceMedal && player >= 0) {
-            Medal = getRaceMedal(i);
+            Medal = static_cast<tMedal>(getRaceMedal(i));
             setupMedalMessage();
         }
     }
@@ -3055,8 +3055,8 @@ void cRaceResultsOverlay::setupRaceResults()
     copyText(gResultsTitle, text(0xC));
 
     if (roster->NumPlayers == 1) {
-        Medal = getShowoffMedal(results[0].Score,
-                                          roster->Track);
+        Medal = static_cast<tMedal>(getShowoffMedal(results[0].Score,
+                                          roster->Track));
         if (roster->Mode == 5) {
             setupMedalMessage();
         }
@@ -3441,7 +3441,6 @@ void cRaceResultsOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 99.9%: checked against the assembly; one addu, the address of the chosen prompt, has its operands swapped
 void cRaceResultsOverlay::updateOverlay()
 {
     if (D_002852F8.getGame()->AI->IsLoading) {
@@ -3500,7 +3499,8 @@ void cRaceResultsOverlay::updateOverlay()
     }
     if (buttons & 0x800) {
         playConfirmSound();
-        switch (cResultsOverlay::Prompts[cResultsOverlay::Selected].Type) {
+        tResultsPrompt* prompts = cResultsOverlay::Prompts;
+        switch (prompts[cResultsOverlay::Selected].Type) {
         case 0:
             D_002852F8.getGame()->AI->endRaceGoOn();
             break;

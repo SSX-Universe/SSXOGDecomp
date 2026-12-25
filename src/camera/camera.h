@@ -209,7 +209,7 @@ public:
     /* 0x04 */ tCamAnimationList* Animations;
     /* 0x08 */ int Index;
     /* 0x0C */ int Rider;
-    /* 0x10 */ int IsPlaying;
+    /* 0x10 */ tBool IsPlaying;
     /* 0x14 */ int IsPlaced;
     /* 0x20 */ t4Vector Position;
     /* 0x30 */ float Angle;

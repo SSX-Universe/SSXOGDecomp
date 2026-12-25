@@ -756,8 +756,6 @@ int loadShapeTextures(cCourseData* table, const char* name)
 
 INCLUDE_ASM("world/coursedata", getINodeAt__11cCourseDataRC8t4VectorPiT2);
 #ifdef SKIP_ASM
-// 96.4%: checked against the assembly; the behaviour is the same; retail loads the origin's X before the position's
-// X.
 tPS2INode* cCourseData::getINodeAt(const t4Vector& position, int* x, int* y)
 {
     tWorldHeader* header = Header;
@@ -765,8 +763,9 @@ tPS2INode* cCourseData::getINodeAt(const t4Vector& position, int* x, int* y)
         return 0;
     }
     int nodeSize = header->GroupSize / header->NodesWide;
-    float dy = position.Vector.Y - header->OriginY;
-    float dx = position.Vector.X - header->OriginX;
+    const float* place = &position.Vector.X;
+    float dy = place[1] - header->OriginY;
+    float dx = place[0] - header->OriginX;
     *x = static_cast<int>(dx / nodeSize);
     *y = static_cast<int>(dy / nodeSize);
     return getINode(*x, *y);

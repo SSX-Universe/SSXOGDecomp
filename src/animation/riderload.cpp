@@ -44,11 +44,6 @@ struct tUnknown1EF140 { // tu_001EC068
     void setFileData(char* data);
     void loadModel(const char* name, int id, tUnknown1EBC68* model);
 };
-// Its base's table is D_002B0258 (func_001689B8 is that class's destructor).
-struct tUnknown1E9CB0 {
-    int Unknown00;
-    virtual ~tUnknown1E9CB0();
-};
 // A buffer freed with REAL.
 struct tUnknown1E9CD8 {
     tUnknown1E9CD8() { Data = 0; }
@@ -56,9 +51,6 @@ struct tUnknown1E9CD8 {
     void* Data;
     char Unknown04[0xC];
 };
-extern "C" {
-void func_001689B8(void*, int);
-}
 struct tUnknown1EF560Owner { // a model of tu_001EDD50's (one for each level of detail)
     void createItems(int count);
 };
@@ -97,12 +89,11 @@ extern const char* D_00297C00[][4];
 extern const char* D_00297EA0[];
 extern const char* kBoardModelFile;
 extern int D_002972B0[][5][2];
-extern void* D_002BBD20[];
 #endif
 
-INCLUDE_ASM("animation/riderload", initRiderTextures__14tUnknown1E8970P8cBoarderi);
+INCLUDE_ASM("animation/riderload", initRiderTextures__14tUnknown1E9478P8cBoarderi);
 #ifdef SKIP_ASM
-void tUnknown1E8970::initRiderTextures(cBoarder* rider, int flag)
+void tUnknown1E9478::initRiderTextures(cBoarder* rider, int flag)
 {
     fixedTextureLoader(rider)->addFixedTextures();
     if (flag) {
@@ -447,30 +438,26 @@ void tUnknown1E9478::func_001E94C8()
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", init__14tUnknown1E8970);
+INCLUDE_ASM("animation/riderload", __14tUnknown1E8970);
 #ifdef SKIP_ASM
-tUnknown1E8970* tUnknown1E8970::init()
+tUnknown1E8970::tUnknown1E8970()
 {
-    VTable = D_002BBD20;
     for (int i = 7; i >= 0; i--) {
         Slots[i].State = 0;
     }
-    return this;
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E9510__FP14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", _$_14tUnknown1E8970);
 #ifdef SKIP_ASM
-void func_001E9510(tUnknown1E8970* object, int flags)
+tUnknown1E8970::~tUnknown1E8970()
 {
-    object->VTable = D_002BBD20;
-    func_001689B8(object, flags);
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", setFileManagers__14tUnknown1E9478P13cAsyncBigFileT1);
+INCLUDE_ASM("animation/riderload", setFileManagers__14tUnknown1E8970P13cAsyncBigFileT1);
 #ifdef SKIP_ASM
-void tUnknown1E9478::setFileManagers(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr)
+void tUnknown1E8970::setFileManagers(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr)
 {
     Mgr = mgr;
     MoreMgr = moreMgr;
@@ -630,14 +617,11 @@ void tUnknown1E8970::finishLoad(int index)
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", _GLOBAL_$I$initRiderTextures__14tUnknown1E8970P8cBoarderi);
+INCLUDE_ASM("animation/riderload", _GLOBAL_$I$initRiderTextures__14tUnknown1E9478P8cBoarderi);
 
-INCLUDE_ASM("animation/riderload", _$_14tUnknown1E9CB0);
-#ifdef SKIP_ASM
-tUnknown1E9CB0::~tUnknown1E9CB0()
-{
-}
-#endif
+// This file's copy of the inline destructor of the loader's base, whose name another address has.
+INCLUDE_ASM("animation/riderload", func_001E9CB0);
+// compiled as: _$_14tUnknown1E9478
 
 INCLUDE_ASM("animation/riderload", _$_14tUnknown1E9CD8);
 #ifdef SKIP_ASM
