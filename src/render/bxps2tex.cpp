@@ -8,6 +8,7 @@
 #include "eekernel.h"
 #include "main/game.h"
 #include "render/ps2bezierman.h"
+#include "render/dmautil.h"
 
 #ifdef SKIP_ASM
 // The sort the draw list goes through (not decompiled).
@@ -1201,7 +1202,7 @@ static inline unsigned long& scratchpad(int offset)
 }
 
 INCLUDE_ASM("render/bxps2tex", func_001D2990__10cPS2TexManii);
-// 76.3%: SSX Tricky's draft, not yet worked on
+// 85.6%: registers; the row block count is worked out before the assertion's division here
 #ifdef SKIP_ASM
 void cPS2TexMan::func_001D2990(int textureId, int address)
 {
@@ -1226,10 +1227,8 @@ void cPS2TexMan::func_001D2990(int textureId, int address)
     int width = texture->Width;
     int height = texture->Height;
     unsigned long format = texture->TexelFormat;
-    int rowBlocks = width >> 6;
-    if (rowBlocks <= 0) {
-        rowBlocks = 1;
-    }
+    int rowBlocks = (width >> 6) > 0 ? (width >> 6) : 1;
+    ASSERT(height <= 0x7FFF0 / (width * bytes));
     int quadwords = (width * bytes * height) >> 4;
     unsigned long bitblt = (format << 24) | ((format << 56) | ((static_cast<unsigned long>(rowBlocks) << 48) |
             (static_cast<unsigned long>(address) << 32)));
@@ -1258,7 +1257,7 @@ void cPS2TexMan::func_001D2990(int textureId, int address)
     scratchpad(0xA0) = 0;
     scratchpad(0xA8) = 0x3F;
     FlushCache(0);
-    func_002408C8(reinterpret_cast<void*>(0x70000000), 6);
+    func_002166B0(reinterpret_cast<void*>(0x70000000), 6);
 }
 #endif
 

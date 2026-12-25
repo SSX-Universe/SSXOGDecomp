@@ -33,7 +33,7 @@ extern char D_002AB678[];
 extern int D_00284E18[];
 extern tAIUnknownTable D_0027A598;
 extern tTrickName D_002780B8[];
-int sprintf(char* buffer, const char* format, ...);
+extern "C" int sprintf(char* buffer, const char* format, ...);
 // The special tricks by the spin (which way and how far) and the flips; the second table for a steep take-off.
 extern unsigned char D_002790A8[][7][4];
 extern unsigned char D_002792F8[][7][4];
