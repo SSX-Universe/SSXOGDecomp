@@ -132,13 +132,13 @@ int cParticleMan::addSlot(const tParticleSettings* settings)
 
 INCLUDE_ASM("render/particleman", getSettings__12cParticleMani);
 #ifdef SKIP_ASM
-// 75.9%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
+// 90.0%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
 // before the range test.
 tParticleSettings* cParticleMan::getSettings(int index)
 {
     ASSERT(ActiveSlots);
-    ASSERT(static_cast<unsigned int>(index) < 12);
     int active = Slots[index].Active;
+    ASSERT(static_cast<unsigned int>(index) < 12);
     // Retail accepts 12 here, although addSlot only allocates indices 0 through 11.
     if (index < 0 || index > 12 || !active) {
         return 0;

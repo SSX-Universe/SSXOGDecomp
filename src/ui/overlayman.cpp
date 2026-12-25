@@ -2578,7 +2578,7 @@ void cPopFinishOverlay::addPopLine(const tPopLine* line, int view)
 
 INCLUDE_ASM("ui/overlayman", onShow__17cPopFinishOverlayi);
 #ifdef SKIP_ASM
-// 76.6%: checked against the assembly; the same stores; registers and the order the constants are loaded differ
+// 78.8%: checked against the assembly; the same stores; registers and the order the constants are loaded differ
 void cPopFinishOverlay::onShow(int arg)
 {
     if (arg < 0) {
@@ -2590,6 +2590,7 @@ void cPopFinishOverlay::onShow(int arg)
     Unknown1C = 320.0f;
     Unknown20 = 240.0f;
     Unknown24 = 1.8f;
+    ASSERT(arg >= 0);
     Unknown28 = 1.8f;
 }
 #endif

@@ -263,7 +263,7 @@ extern "C" int FILE_loadinto(const char* name, void* dest, int maxsize)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", func_00237278);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the same logic. Retail writes the data cache back with cache instructions inline; this calls FlushCache
+// 85.3%: checked against the assembly; the same logic. Retail writes the data cache back with cache instructions inline; this calls FlushCache
 // The same as FILE_loadinto.
 extern "C" int func_00237278(const char* name, void* dest, int maxsize)
 {
@@ -281,10 +281,10 @@ extern "C" int func_00237278(const char* name, void* dest, int maxsize)
             out = 0;
         }
         REAL__MEM_free(block);
-        block = out;
         if (out == 0) {
             return 0;
         }
+        block = out;
         size = unpacked;
     }
     if (maxsize > 0 && maxsize < size) {

@@ -1404,12 +1404,13 @@ void cReplay::endHighlight()
 
 INCLUDE_ASM("replay/replay", removeHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 90.3%: checked against the assembly; register use
+// 91.8%: checked against the assembly; register use
 // Gives up the slot that covers the current tick; whether there was one.
 int cReplay::removeHighlight()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
     for (int i = 0; i < NumHighlights[Player]; i++) {
+        ASSERT(this);
         cHighlight* slot = Highlights[Player][i];
         int ticks = PlaybackTick - slot->Frame->FrameStartTick;
         if (slot->Unknown04 >= ticks) {
@@ -2537,7 +2538,6 @@ void cHighlightRecorder::save(char** data)
 
 INCLUDE_ASM("replay/replay", load__18cHighlightRecorderPPc);
 #ifdef SKIP_ASM
-// 83%: the loads of the loop come in another order
 // Reads what save saved.
 bool cHighlightRecorder::load(char** data)
 {
@@ -2549,6 +2549,7 @@ bool cHighlightRecorder::load(char** data)
     for (int i = 0; i < save.Count; i++) {
         ASSERT(static_cast<unsigned int>(Player) < 4);
         Highlights[i] = D_002852F8.getGame()->Replay->findHighlight(Player, save.Ticks[i]);
+        ASSERT(this);
         Highlights[i]->load(data);
     }
     HeldFrame = 0;

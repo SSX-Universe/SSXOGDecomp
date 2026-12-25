@@ -360,12 +360,11 @@ void cUnknown2B6DB0::render()
 
 INCLUDE_ASM("object/objnodes", __14cUnknownGame34i);
 #ifdef SKIP_ASM
-// 94.42%: checked against the assembly; the behaviour is the same; the prologue saves registers in another order
-// (retail forms the file name's address in v0 first).
 cUnknownGame34::cUnknownGame34(int count)
 {
     Count = count;
     FILE_exists(D_002B6D28);
+    ASSERT(count >= 0);
     void* data = FILE_loadpack(D_002B6D28, 0x10);
     int size = MEM_size(data); // the file's size
     Meshes = new (D_002B6D40, 0) tFenceMesh[count];

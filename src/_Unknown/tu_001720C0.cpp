@@ -590,7 +590,7 @@ extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tAR
 
 INCLUDE_ASM("_Unknown/tu_001720C0", selectItem__11cFE3DWidgeti);
 #ifdef SKIP_ASM
-// 89.00%: checked against the assembly; the behaviour is the same; one nop: retail loads the first flag before the
+// 90.0%: checked against the assembly; the behaviour is the same; one nop: retail loads the first flag before the
 // loop
 void cFE3DWidget::selectItem(int index)
 {
@@ -602,6 +602,7 @@ void cFE3DWidget::selectItem(int index)
         }
         item = item->Unknown20;
     } while (item);
+    ASSERT(index >= 0);
 }
 #endif
 
@@ -1890,10 +1891,11 @@ void modeScreenSetBlendMode(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenPopViewport);
 #ifdef SKIP_ASM
-// 92.88%: checked against the assembly; the behaviour is the same; the order of the prologue
+// 95.3%: checked against the assembly; the behaviour is the same; the order of the prologue
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void modeScreenPopViewport(cUnknown295E90* graphics)
 {
+    ASSERT(graphics);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);

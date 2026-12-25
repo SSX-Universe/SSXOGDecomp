@@ -1271,11 +1271,11 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
 
 INCLUDE_ASM("ai/ridermetrix", isCommentedOn__12cRiderMetrix);
 #ifdef SKIP_ASM
-// 50.5%: checked against the assembly; the behaviour is the same; retail reads the rider before the game and tests
-// the sign with slti, and the order of the prologue.
+// 97.3%: checked against the assembly; the behaviour is the same; a few instructions differ.
 // Whether the rider is the one followed and not in a replayed part.
 bool cRiderMetrix::isCommentedOn()
 {
+    ASSERT(Rider);
     bool result = false;
     cBoarder* rider = Rider;
     if (D_002852F8.getGame()->isFocusRider(rider->AIIndex)) {

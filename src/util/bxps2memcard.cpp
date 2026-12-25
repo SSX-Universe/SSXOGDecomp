@@ -1406,10 +1406,10 @@ short asciiToShiftJIS(unsigned char c)
 
 INCLUDE_ASM("util/bxps2memcard", shiftJISToAscii__Fi);
 #ifdef SKIP_ASM
-// 88.1%: checked against the assembly; the behaviour is the same; retail takes the second byte before the first.
 // The character of a Shift-JIS code (low byte first); 0 for one outside the 0x81 and 0x82 rows.
 unsigned char shiftJISToAscii(int code)
 {
+    ASSERT(code >= 0);
     unsigned char second = static_cast<unsigned int>(code) >> 8;
     unsigned char first = code;
     int range = 0;

@@ -319,12 +319,12 @@ void tUnknownAnimEntry::stream(cAsyncBigFile* archive, const char* name, int pri
 
 INCLUDE_ASM("animation/animbank", __14cUnknown146910);
 #ifdef SKIP_ASM
-// 94.17%: differing rows checked against the assembly; the behaviour is the same; the first pool's address is in another register,
+// 94.3%: differing rows checked against the assembly; the behaviour is the same; the first pool's address is in another register,
 // and the order of the pool and state stores differs
 cUnknown146910::cUnknown146910()
 {
-    State = 0;
     MEM_fill(Loaded, 0, sizeof(Loaded));
+    State = 0;
 }
 #endif
 
@@ -437,10 +437,11 @@ void cUnknown146910::func_00146D08()
 
 INCLUDE_ASM("animation/animbank", streamFrontEndBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 88.36%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
+// 95.7%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
 // early return and the epilogue are laid out differently
 int cUnknown146910::streamFrontEndBanks()
 {
+    ASSERT(this);
     if (State == 2) {
         return 1;
     }
@@ -461,10 +462,11 @@ int cUnknown146910::streamFrontEndBanks()
 
 INCLUDE_ASM("animation/animbank", streamRaceBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 87.93%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
+// 97.4%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
 // early return and the epilogue are laid out differently
 int cUnknown146910::streamRaceBanks()
 {
+    ASSERT(this);
     if (State == 3) {
         return 1;
     }
@@ -485,10 +487,11 @@ int cUnknown146910::streamRaceBanks()
 
 INCLUDE_ASM("animation/animbank", streamLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 87.03%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
+// 95.9%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
 // early return and the epilogue are laid out differently
 int cUnknown146910::streamLessonBanks()
 {
+    ASSERT(this);
     if (State == 4) {
         return 1;
     }
@@ -510,10 +513,11 @@ int cUnknown146910::streamLessonBanks()
 
 INCLUDE_ASM("animation/animbank", loadLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 83.59%: differing rows checked against the assembly; the behaviour is the same; the order of the prologue, and retail jumps to the
+// 90.3%: differing rows checked against the assembly; the behaviour is the same; the order of the prologue, and retail jumps to the
 // last call instead of calling it
 int cUnknown146910::loadLessonBanks()
 {
+    ASSERT(this);
     if (State != 4) {
         unloadBanks(0);
         State = 4;

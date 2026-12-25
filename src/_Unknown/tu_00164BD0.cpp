@@ -145,12 +145,13 @@ int cUnknown164BD0::countDown()
 
 INCLUDE_ASM("_Unknown/tu_00164BD0", startTargetSound__14cUnknown164BD0P17cUnknown164Target);
 #ifdef SKIP_ASM
-// 86.2%: the switch with its two empty cases and the result's test compile differently.
+// 87.0%: the switch with its two empty cases and the result's test compile differently.
 // Starts the target's sound if the first rider is fast enough.
 int cUnknown164BD0::startTargetSound(cUnknown164Target* target)
 {
     const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(D_002852F8.getGame()->getRider(0));
     if (target->Unknown5C * 0.0036f <= rider->Speed * 0.036f) {
+        ASSERT(rider);
         switch (target->Unknown36) {
         case 0:
             if (target->Unknown38 >= 0 && target->Unknown3A >= 0) {

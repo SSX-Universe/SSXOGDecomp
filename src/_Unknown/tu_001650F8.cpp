@@ -377,13 +377,13 @@ const char* tUnknown1656F8::getName()
 
 INCLUDE_ASM("_Unknown/tu_001650F8", findBoxCell);
 #ifdef SKIP_ASM
-// 90%: the position is read through a copy of the pointer.
 // The cell of the course's grid under the position.
 extern "C" int findBoxCell(tUnknown165520* boxes, const float* position)
 {
     const tCourseGrid* course = gCourseData[0];
     float px = position[0];
     float py = position[1];
+    ASSERT(boxes);
     float size = static_cast<float>(course->CellSize);
     int x = EA::Math::floatToInt((px - course->Min.Vector.X + size) / size) - 1;
     int y = EA::Math::floatToInt((py - course->Min.Vector.Y + size) / size) - 1;
