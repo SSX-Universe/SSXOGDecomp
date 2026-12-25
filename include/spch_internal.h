@@ -45,7 +45,7 @@ int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value);
 int SPCH_Choose(int);
 int iSPCH_PlayChosen(int);
 int iSPCH_OneChosen(int a);
-unsigned int func_00208800(void);
+long func_00208800(void);
 void iSPCH_ClearEvent(unsigned int index);
 unsigned short* iSPCH_SearchEventDat(VoxDat* b, unsigned int id);
 int iSPCH_FindEventDatInfo(int bank, EventDat** out);

@@ -224,7 +224,6 @@ int iSPCH_CheckLastEventIndex(int index)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_AddEvent);
 #ifdef SKIP_ASM
-// 89.0%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_AddEvent(int* data)
 {
     int key;
@@ -247,14 +246,14 @@ int iSPCH_AddEvent(int* data)
 
             if (linked) {
                 if (!iSPCH_CheckLastEventIndex(slot)) {
-                    return ok;
+                    goto done;
                 }
                 last = gVoxEvents.b[slot];
                 prev = gVoxEvents.a[slot];
                 level = gVoxEvents.voices[last].sound->level;
             } else {
                 if (rec->priority < iSPCH_Rand(100, -1)) {
-                    return ok;
+                    goto done;
                 }
                 level = rec->level;
             }
@@ -263,7 +262,7 @@ int iSPCH_AddEvent(int* data)
                 if (linked) {
                     iSPCH_ClearEvent(last);
                 }
-                return ok;
+                goto done;
             }
             now = func_00208800();
             if (now == D_002C5B4C) {
@@ -276,8 +275,8 @@ int iSPCH_AddEvent(int* data)
             gVoxEvents.voices[index].slot = slot;
             gVoxEvents.voices[index].sub = D_002C5B50;
             gVoxEvents.voices[index].age = now;
-            gVoxEvents.voices[index].next = -1;
             gVoxEvents.voices[index].busy = linked;
+            gVoxEvents.voices[index].next = -1;
             if (linked) {
                 gVoxEvents.voices[prev].next = index;
             }
@@ -295,6 +294,7 @@ int iSPCH_AddEvent(int* data)
             ok = 1;
         }
     }
+done:
     return ok;
 }
 #endif
@@ -327,7 +327,6 @@ int iSPCH_EventInFollowGroup(unsigned short id, UnkIdList* list)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_ChooseEventSearch);
 #ifdef SKIP_ASM
-// 97.9%: same logic, checked against the assembly; register choice and instruction order differ
 // The best waiting event of a slot (highest level, then newest), only from the follow list when one is given.
 int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
 {
