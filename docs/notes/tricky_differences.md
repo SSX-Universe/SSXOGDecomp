@@ -928,3 +928,6 @@ these first when a ported function is a near-match.
      reads hardware state through its inline accessor at each use, not through a local (`snddrv`: seven functions).
 259. **An assignment to a local nobody reads, after the last call**, gives retail's `jal` and frame where ours would jump to the
      callee (`loadReplayRoster`, `cCountdownOverlay::renderBack`).
+260. **Fields shared with an interrupt are `volatile`** (`SNDGLOBALSTATE::Unknown82`, `Unknown11A`), and a flag test may be held in a
+     local taken before the other locals are set (`REAL__MEM_alloc`: `int top = flags & 0x10;`).
+261. **`tmrint` saves the FPU registers with inline asm**: all 32 go through `$2` on the way in and `$18` on the way out.

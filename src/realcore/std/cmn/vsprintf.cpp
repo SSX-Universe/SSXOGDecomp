@@ -27,12 +27,13 @@ enum {
 
 INCLUDE_ASM("realcore/std/cmn/vsprintf", REAL_vsprintf);
 #ifdef SKIP_ASM
-// 63.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ; agrees with retail when run (100 trials, 15% covered)
+// 72.4%: the same logic; retail keeps dest + 1 in a second register and spills the fraction (frame 0x1C0 against 0x1B0)
 // The library's vsprintf. %c takes several characters packed in one word, %f a 16.16 fixed-point number, %b binary.
-extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
+extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list args)
 {
+    const unsigned char* format = reinterpret_cast<const unsigned char*>(string_format);
     const char* digits = D_002BE720;
-    char buffer[0x104];
+    unsigned char buffer[0x104];
     unsigned char c;
 
     while ((c = *format) != 0) {
@@ -47,7 +48,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
         int width = 0;
         int precision = -1;
         int sign = 0;
-        const char* text = buffer;
+        const unsigned char* text = buffer;
         int length = 0;
         int number;
         unsigned int value;
@@ -56,10 +57,9 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
     next:
         format++;
     again:
-        switch (static_cast<unsigned char>(*format)) {
+        switch (*format) {
         case 0:
-            *dest = 0;
-            return;
+            goto done;
         case ' ':
             if (sign == 0) {
                 sign = ' ';
@@ -71,12 +71,9 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
         case '*':
             width = va_arg(args, int);
             if (width >= 0) {
-                format++;
-                goto again;
+                goto next;
             }
             width = -width;
-            flags |= PRINT_LEFT;
-            goto next;
         case '-':
             flags |= PRINT_LEFT;
             goto next;
@@ -89,11 +86,14 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
                 number = va_arg(args, int);
             } else {
                 for (number = 0; ISDIGIT(*format); format++) {
-                    number = number * 10 + static_cast<unsigned char>(*format) - '0';
+                    number = number * 10 + *format - '0';
                 }
                 format--;
             }
-            precision = number > -2 ? number : -1;
+            precision = -1;
+            if (number > -2) {
+                precision = number;
+            }
             goto next;
         case '0':
             flags |= PRINT_ZERO;
@@ -108,7 +108,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
         case '8':
         case '9':
             for (number = 0; ISDIGIT(*format); format++) {
-                number = number * 10 + static_cast<unsigned char>(*format) - '0';
+                number = number * 10 + *format - '0';
             }
             width = number;
             format--;
@@ -121,7 +121,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
             goto next;
         case 'c': {
             value = va_arg(args, unsigned int);
-            char* p = buffer + 0x102;
+            unsigned char* p = buffer + 0x102;
             while (precision < 0 ? value != 0 : count < precision) {
                 *--p = value;
                 value >>= 8;
@@ -138,9 +138,9 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
                 number = -number;
                 sign = '-';
             }
-            unsigned int fraction = number & 0xFFFF;
             unsigned int whole = static_cast<unsigned int>(number) >> 16;
-            for (unsigned int divisor = 10000; divisor > 0; divisor /= 10) {
+            unsigned int fraction = number & 0xFFFF;
+            for (int divisor = 10000; divisor > 0; divisor /= 10) {
                 unsigned int digit = whole / divisor;
                 if (digit != 0 || length != 0 || divisor == 1) {
                     buffer[length++] = '0' + digit;
@@ -198,7 +198,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
                 for (length = 1; length < precision && string[length] != 0; length++) {
                 }
             }
-            text = string;
+            text = reinterpret_cast<const unsigned char*>(string);
             sign = 0;
             break;
         }
@@ -223,9 +223,9 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
             if (count >= 0) {
                 flags &= ~PRINT_ZERO;
             }
-            char* p = buffer + 0x102;
+            unsigned char* p = buffer + 0x102;
             if (value != 0 || count != 0) {
-                char digit;
+                unsigned char digit;
                 do {
                     digit = digits[value % base];
                     *--p = digit;
@@ -245,7 +245,10 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
             continue;
         }
 
-        int total = sign ? length + 1 : length;
+        int total = length + 1;
+        if (!sign) {
+            total = length;
+        }
         if (flags & PRINT_HEXPREFIX) {
             total += 2;
         }
@@ -281,6 +284,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
         }
         format++;
     }
+done:
     *dest = 0;
 }
 #endif

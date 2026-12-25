@@ -13,8 +13,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5196 |
-| Code matching | 807,372 of 1,483,352 bytes of `.text` (54.43%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5200 |
+| Code matching | 809,800 of 1,483,352 bytes of `.text` (54.59%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 256,261 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (88.13%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 1,000 (84.20%): 295 original names, 547 created (`scripts/name_progress.py`) |
@@ -198,7 +198,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `intersect/worldsphtree` | 12 | 12 | 12 |
 | `snd/cmn/ssysinit` | 4 | 4 | 4 |
 | `snd/cmn/ssysreal` | 4 | 4 | 4 |
-| `snd/cmn/sserver` | 4 | 4 | 3 |
+| `snd/cmn/sserver` | 4 | 4 | 4 |
 | `snd/cmn/sclnt100` | 2 | 2 | 2 |
 | `snd/cmn/smemman` | 5 | 5 | 4 |
 | `snd/cmn/sbadd` | 2 | 2 | 2 |
@@ -270,7 +270,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/std/cmn/ustrcore` | 8 | 8 | 8 |
 | `realcore/std/cmn/ustrspf` | 7 | 7 | 6 |
 | `realcore/std/cmn/locale` | 5 | 5 | 5 |
-| `realcore/system/ps2/inittmr` | 5 | 5 | 3 |
+| `realcore/system/ps2/inittmr` | 5 | 5 | 4 |
 | `realcore/file/cmn/hlafile` | 21 | 21 | 17 |
 | `realcore/file/cmn/hlsfile` | 13 | 13 | 13 |
 | `realcore/file/cmn/nsync` | 25 | 25 | 25 |
@@ -279,7 +279,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/file/cmn/locatbig` | 10 | 10 | 10 |
 | `realcore/file/cmn/syncfile` | 12 | 12 | 12 |
 | `mem/galloc` | 1 | 1 | 1 |
-| `mem/memalloc` | 3 | 3 | 2 |
+| `mem/memalloc` | 3 | 3 | 3 |
 | `mem/memclass` | 10 | 10 | 7 |
 | `mem/meminit` | 3 | 3 | 2 |
 | `mem/memstd` | 6 | 6 | 6 |
@@ -293,7 +293,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/system/cmn/radix` | 2 | 2 | 2 |
 | `realcore/system/cmn/ssort` | 1 | 1 | 1 |
 | `realcore/system/cmn/validadr` | 1 | 1 | 1 |
-| `shape/cmn/locatshp` | 3 | 3 | 2 |
+| `shape/cmn/locatshp` | 3 | 3 | 3 |
 | `shape/cmn/shpsubs` | 0 | 0 | 0 |
 | `realcore/file/cmn/stream` | 30 | 30 | 25 |
 | `realcore/std/cmn/vsprintf` | 2 | 2 | 1 |
@@ -809,7 +809,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `world/coursedata` | `clipGroups` | 83.2% |
 | `world/coursedata` | `getINodeAt__11cCourseDataRC8t4VectorPiT2` | 96.4% |
 | `world/coursedata` | `getSphereTreeInfo__11cCourseDataG11tInstanceId` | 91.7% |
-| `snd/cmn/sserver` | `SNDSYSI_timerservice` | 91.0% |
 | `snd/cmn/smemman` | `SNDMEMI_allocz` | 97.4% |
 | `snd/cmn/sst` | `SNDSTRMI_framescallback` | 93.3% |
 | `snd/cmn/sst` | `SNDSTRMI_parsechunk` | 99.1% |
@@ -847,7 +846,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00233BE8` | `MIXI_combfilter` | 88.1% |
 | `realcore/std/cmn/ustrspf` | `output_number` | 84.9% |
 | `realcore/system/ps2/inittmr` | `REAL__inittimer` | 84.9% |
-| `realcore/system/ps2/inittmr` | `tmrint` | 18.2% |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_init__Fii` | 94.0% |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_load__FPCci` | 85.1% |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_loadat__FPCcPvi` | 96.7% |
@@ -855,20 +853,18 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/file/ps2/filesys` | `bigheadercallback` | 94.6% |
 | `realcore/file/ps2/filesys` | `bigopencallback` | 96.0% |
 | `realcore/file/ps2/filesys` | `reserveop` | 90.2% |
-| `mem/memalloc` | `REAL__MEM_alloc` | 98.4% |
-| `mem/memclass` | `MEMCLASS_create__FiPCcPviiiiiiiiPFv_i` | 78.0% |
+| `mem/memclass` | `MEMCLASS_create__FiPCcPviiiiiiiiPFv_i` | 78.5% |
 | `mem/memclass` | `MEM_largestunused__Fv` | 96.8% |
 | `mem/memclass` | `MEMCLASS_largestunused__Fi` | 96.9% |
 | `mem/meminit` | `MEM_initall` | 93.0% |
 | `mem/memvalid` | `MEM_checkblock` | 93.3% |
 | `mem/memvalid` | `MEM_validateclass` | 94.2% |
-| `shape/cmn/locatshp` | `SHAPE_count` | 46.7% |
 | `realcore/file/cmn/stream` | `STREAM_create` | 99.9% |
 | `realcore/file/cmn/stream` | `STREAM_queuefile` | 97.0% |
 | `realcore/file/cmn/stream` | `STREAM_cancelrequest` | 99.2% |
 | `realcore/file/cmn/stream` | `STREAM_kill` | 96.5% |
 | `realcore/file/cmn/stream` | `STREAM_queuemem` | 96.2% |
-| `realcore/std/cmn/vsprintf` | `REAL_vsprintf` | 63.8% |
+| `realcore/std/cmn/vsprintf` | `REAL_vsprintf` | 72.4% |
 | `realcore/codec/cmn/unbtree` | `UNBTREE_decode` | 69.7% |
 | `realcore/codec/cmn/undxt` | `UNDXT_decode` | 66.2% |
 | `realcore/codec/cmn/unhuff` | `UNHUFF_decode` | 95.6% |
@@ -6049,7 +6045,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/ssysreal` | `SNDSYS_vectortoreal` | 80 | MATCH |
 | `snd/cmn/ssysreal` | `SNDREAL_systemtask` | 32 | MATCH |
 | `snd/cmn/ssysreal` | `func_00224D38` | 8 | MATCH |
-| `snd/cmn/sserver` | `SNDSYSI_timerservice` | 240 | 91.0% |
+| `snd/cmn/sserver` | `SNDSYSI_timerservice` | 240 | MATCH |
 | `snd/cmn/sserver` | `SNDSYSI_100hzserver` | 624 | MATCH |
 | `snd/cmn/sserver` | `SNDSYS_leavecritical` | 32 | MATCH |
 | `snd/cmn/sserver` | `SNDSYS_entercritical` | 48 | MATCH |
@@ -6333,7 +6329,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/std/cmn/locale` | `LOCALE_getstr__FP17cUnknownTextTablei` | 136 | MATCH |
 | `realcore/system/ps2/inittmr` | `REAL__inittimer` | 280 | 84.9% |
 | `realcore/system/ps2/inittmr` | `TIMER_restore` | 80 | MATCH |
-| `realcore/system/ps2/inittmr` | `tmrint` | 816 | 18.2% |
+| `realcore/system/ps2/inittmr` | `tmrint` | 816 | MATCH |
 | `realcore/system/ps2/inittmr` | `savefloatregisters` | 392 | MATCH |
 | `realcore/system/ps2/inittmr` | `loadfloatregs` | 264 | MATCH |
 | `realcore/file/cmn/hlafile` | `filequeuerequest` | 88 | MATCH |
@@ -6462,13 +6458,13 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/file/cmn/syncfile` | `func_0023A3A8` | 88 | MATCH |
 | `realcore/file/cmn/syncfile` | `MEM_allocsize` | 40 | MATCH |
 | `mem/galloc` | `MEM_gfree` | 32 | MATCH |
-| `mem/memalloc` | `REAL__MEM_alloc` | 1360 | 98.4% |
+| `mem/memalloc` | `REAL__MEM_alloc` | 1360 | MATCH |
 | `mem/memalloc` | `REAL__MEM_free` | 424 | MATCH |
 | `mem/memalloc` | `MEM_allocnamed` | 32 | MATCH |
 | `mem/memclass` | `MEM_blockinfosize` | 96 | MATCH |
 | `mem/memclass` | `MEM_initblock` | 216 | MATCH |
 | `mem/memclass` | `MEMCLASS_reset` | 48 | MATCH |
-| `mem/memclass` | `MEMCLASS_create__FiPCcPviiiiiiiiPFv_i` | 656 | 78.0% |
+| `mem/memclass` | `MEMCLASS_create__FiPCcPviiiiiiiiPFv_i` | 656 | 78.5% |
 | `mem/memclass` | `MEMCLASS_freeblocks__Fi` | 104 | MATCH |
 | `mem/memclass` | `MEMCLASS_remove` | 112 | MATCH |
 | `mem/memclass` | `MEMCLASS_getfree__Fv` | 64 | MATCH |
@@ -6505,7 +6501,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/system/cmn/validadr` | `MEM_validaddress` | 8 | MATCH |
 | `shape/cmn/locatshp` | `SHAPE_findentry` | 152 | MATCH |
 | `shape/cmn/locatshp` | `SHAPE_findentryz` | 148 | MATCH |
-| `shape/cmn/locatshp` | `SHAPE_count` | 12 | 46.7% |
+| `shape/cmn/locatshp` | `SHAPE_count` | 12 | MATCH |
 | `shape/cmn/shpsubs` | `SHAPE_pointer__FPvi` | 40 | assembly |
 | `shape/cmn/shpsubs` | `SHAPE_name` | 64 | assembly |
 | `realcore/file/cmn/stream` | `decbufferusage__FP15STREAMHEADERtagi` | 152 | MATCH |
@@ -6538,7 +6534,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/file/cmn/stream` | `STREAM_buffersize` | 72 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_bufferusage` | 64 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_requeststate` | 136 | MATCH |
-| `realcore/std/cmn/vsprintf` | `REAL_vsprintf` | 1888 | 63.8% |
+| `realcore/std/cmn/vsprintf` | `REAL_vsprintf` | 1888 | 72.4% |
 | `realcore/std/cmn/vsprintf` | `REAL_sprintf` | 72 | MATCH |
 | `realcore/system/cmn/exit` | `REAL_exit` | 96 | MATCH |
 | `realcore/system/cmn/exit` | `REAL_addexit` | 112 | MATCH |

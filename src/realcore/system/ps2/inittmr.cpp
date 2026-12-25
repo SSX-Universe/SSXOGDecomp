@@ -16,6 +16,11 @@ extern "C" void loadfloatregs(unsigned long* registers); // restores them
 #define T1_MODE (*reinterpret_cast<volatile int*>(0x10000810))
 #define T1_COMP (*reinterpret_cast<volatile int*>(0x10000820))
 
+// The handler's inline FPU save and restore. Retail writes $2 by hand when saving and $18 when restoring, between the
+// calls' own registers, so it isn't compiled code: each register goes through a general register to a doubleword.
+#define TMR_SAVE_FPR(n, slot) asm volatile("mfc1 $2, $f" #n "\n\tsd $2, %0" : "=m"(slot) : : "$2")
+#define TMR_LOAD_FPR(n, slot) asm volatile("ld %0, %1\n\tmtc1 %0, $f" #n : "+r"(scratch) : "m"(slot))
+
 extern int hTimerId;            // set while the handler is installed (SSX 3's hTimerId)
 extern unsigned short uSecTime; // timer 1's compare step (uSecTime)
 #endif
@@ -71,14 +76,45 @@ void TIMER_restore(void)
 
 INCLUDE_ASM("realcore/system/ps2/inittmr", tmrint);
 #ifdef SKIP_ASM
-// 18.2%: the calls still differ (scripts/behaviour_diff.py)
 // Timer 1's interrupt handler: moves the compare value on, advances the tick counts and calls the timer clients with
-// the FPU registers saved (retail inlines the save).
+// the FPU registers saved (the save and restore are inline asm, above).
 int tmrint(int cause)
 {
     unsigned long registers[32];
     int i;
-    savefloatregisters(registers);
+    register unsigned long scratch asm("$18"); // the restores go through $18
+    TMR_SAVE_FPR(0, registers[0]);
+    TMR_SAVE_FPR(1, registers[1]);
+    TMR_SAVE_FPR(2, registers[2]);
+    TMR_SAVE_FPR(3, registers[3]);
+    TMR_SAVE_FPR(4, registers[4]);
+    TMR_SAVE_FPR(5, registers[5]);
+    TMR_SAVE_FPR(6, registers[6]);
+    TMR_SAVE_FPR(7, registers[7]);
+    TMR_SAVE_FPR(8, registers[8]);
+    TMR_SAVE_FPR(9, registers[9]);
+    TMR_SAVE_FPR(10, registers[10]);
+    TMR_SAVE_FPR(11, registers[11]);
+    TMR_SAVE_FPR(12, registers[12]);
+    TMR_SAVE_FPR(13, registers[13]);
+    TMR_SAVE_FPR(14, registers[14]);
+    TMR_SAVE_FPR(15, registers[15]);
+    TMR_SAVE_FPR(16, registers[16]);
+    TMR_SAVE_FPR(17, registers[17]);
+    TMR_SAVE_FPR(18, registers[18]);
+    TMR_SAVE_FPR(19, registers[19]);
+    TMR_SAVE_FPR(20, registers[20]);
+    TMR_SAVE_FPR(21, registers[21]);
+    TMR_SAVE_FPR(22, registers[22]);
+    TMR_SAVE_FPR(23, registers[23]);
+    TMR_SAVE_FPR(24, registers[24]);
+    TMR_SAVE_FPR(25, registers[25]);
+    TMR_SAVE_FPR(26, registers[26]);
+    TMR_SAVE_FPR(27, registers[27]);
+    TMR_SAVE_FPR(28, registers[28]);
+    TMR_SAVE_FPR(29, registers[29]);
+    TMR_SAVE_FPR(30, registers[30]);
+    TMR_SAVE_FPR(31, registers[31]);
     T1_COMP = uSecTime + T1_COMP - T1_COUNT;
     T1_COUNT = 0;
     T1_MODE |= 0x400;
@@ -89,7 +125,38 @@ int tmrint(int cause)
             tmrsub[i]();
         }
     }
-    loadfloatregs(registers);
+    TMR_LOAD_FPR(0, registers[0]);
+    TMR_LOAD_FPR(1, registers[1]);
+    TMR_LOAD_FPR(2, registers[2]);
+    TMR_LOAD_FPR(3, registers[3]);
+    TMR_LOAD_FPR(4, registers[4]);
+    TMR_LOAD_FPR(5, registers[5]);
+    TMR_LOAD_FPR(6, registers[6]);
+    TMR_LOAD_FPR(7, registers[7]);
+    TMR_LOAD_FPR(8, registers[8]);
+    TMR_LOAD_FPR(9, registers[9]);
+    TMR_LOAD_FPR(10, registers[10]);
+    TMR_LOAD_FPR(11, registers[11]);
+    TMR_LOAD_FPR(12, registers[12]);
+    TMR_LOAD_FPR(13, registers[13]);
+    TMR_LOAD_FPR(14, registers[14]);
+    TMR_LOAD_FPR(15, registers[15]);
+    TMR_LOAD_FPR(16, registers[16]);
+    TMR_LOAD_FPR(17, registers[17]);
+    TMR_LOAD_FPR(18, registers[18]);
+    TMR_LOAD_FPR(19, registers[19]);
+    TMR_LOAD_FPR(20, registers[20]);
+    TMR_LOAD_FPR(21, registers[21]);
+    TMR_LOAD_FPR(22, registers[22]);
+    TMR_LOAD_FPR(23, registers[23]);
+    TMR_LOAD_FPR(24, registers[24]);
+    TMR_LOAD_FPR(25, registers[25]);
+    TMR_LOAD_FPR(26, registers[26]);
+    TMR_LOAD_FPR(27, registers[27]);
+    TMR_LOAD_FPR(28, registers[28]);
+    TMR_LOAD_FPR(29, registers[29]);
+    TMR_LOAD_FPR(30, registers[30]);
+    TMR_LOAD_FPR(31, registers[31]);
     return 0;
 }
 #endif
