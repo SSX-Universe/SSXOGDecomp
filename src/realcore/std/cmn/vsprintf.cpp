@@ -27,7 +27,7 @@ enum {
 
 INCLUDE_ASM("realcore/std/cmn/vsprintf", func_0023DD38);
 #ifdef SKIP_ASM
-// 55.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 63.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The library's vsprintf. %c takes several characters packed in one word, %f a 16.16 fixed-point number, %b binary.
 extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
 {
@@ -161,21 +161,6 @@ extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
             }
             break;
         }
-        case 's': {
-            const char* string = va_arg(args, const char*);
-            if (string == 0) {
-                string = D_002C5A30;
-            }
-            if (precision < 0) {
-                length = libc__strlen(string);
-            } else if (precision > 0 && string[0] != 0) {
-                for (length = 1; length < precision && string[length] != 0; length++) {
-                }
-            }
-            text = string;
-            sign = 0;
-            break;
-        }
         case 'D':
             flags |= PRINT_LONG;
         case 'd':
@@ -202,6 +187,21 @@ extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
             base = 16;
             value = va_arg(args, unsigned int);
             goto plain;
+        case 's': {
+            const char* string = va_arg(args, const char*);
+            if (string == 0) {
+                string = D_002C5A30;
+            }
+            if (precision < 0) {
+                length = libc__strlen(string);
+            } else if (precision > 0 && string[0] != 0) {
+                for (length = 1; length < precision && string[length] != 0; length++) {
+                }
+            }
+            text = string;
+            sign = 0;
+            break;
+        }
         case 'U':
             flags |= PRINT_LONG;
         case 'u':
