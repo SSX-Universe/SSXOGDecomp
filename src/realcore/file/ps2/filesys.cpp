@@ -189,7 +189,6 @@ extern "C" int FILEDEV_readexec(void)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_priorityop);
 #ifdef SKIP_ASM
-// 86.5%: checked against the assembly; the same logic. Registers and instruction order differ
 // Changes a queued operation's priority and moves it to its new place in the queue.
 extern "C" void FILESYS_priorityop(int op, int priority)
 {
@@ -202,14 +201,11 @@ extern "C" void FILESYS_priorityop(int op, int priority)
     int old = fop->priority;
     fop->priority = priority;
     if (gFileDevice.numopsqueued > 1 && fop != gFileDevice.exec && fop->status == 0 && old != priority) {
-        FILEOPERATION_def* prev = gFileDevice.opqhead;
+        FILEOPERATION_def* prev = 0;
+        FILEOPERATION_def* cur;
 
-        if (prev != 0 && prev != fop) {
-            while (prev->next != 0 && prev->next != fop) {
-                prev = prev->next;
-            }
-        } else {
-            prev = 0;
+        for (cur = gFileDevice.opqhead; cur != 0 && cur != fop; cur = cur->next) {
+            prev = cur;
         }
         if (prev != 0) {
             prev->next = fop->next;
@@ -313,7 +309,7 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_delbig);
 #ifdef SKIP_ASM
-// 93.8%: checked against the assembly; the same logic. Registers and instruction order differ
+// 96.7%: checked against the assembly; the same logic. Registers and instruction order differ
 // Queues the removal of an added big file and the close of its own file. Fails with error 1 while one of its
 // members is open.
 extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
@@ -329,8 +325,8 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
     if (file->bigoffset != 0) {
         fop->error = 1;
     }
-    for (int i = 0; i < gFileDevice.maxopen; i++) {
-        HANDLE_def* open = &gFileDevice.handlelist[i];
+    HANDLE_def* open = gFileDevice.handlelist;
+    for (int i = 0; i < gFileDevice.maxopen; i++, open++) {
         if (open != 0 && open->bigoffset != 0 && open->info.pBig->handle == file) {
             fop->status = -2;
             fop->error = 1;
@@ -616,7 +612,6 @@ extern "C" int FILESYS_init(int handles, int names, int ops)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_initadr);
 #ifdef SKIP_ASM
-// 92.6%: checked against the assembly; the same logic. Registers and instruction order differ
 extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
 {
     int maxopen = handles != 0 ? handles : 8;
@@ -631,8 +626,10 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
         gFileDevice.oplist = static_cast<FILEOPERATION_def*>(buffer);
         MEM_fill(gFileDevice.oplist, 0, FILESYS_overhead(maxopen, maxnames, maxops));
         gFileDevice.handlelist = reinterpret_cast<HANDLE_def*>(&gFileDevice.oplist[gFileDevice.maxfileops]);
-        int disc = 0;
-        if (gNoDiscFileSystem == 0) {
+        int disc;
+        if (gNoDiscFileSystem != 0) {
+            disc = 0;
+        } else {
             int files = reinterpret_cast<int>(&gFileDevice.handlelist[gFileDevice.maxopen]);
             disc = initDiscFileSystem__FiiP9tDiscFilePFi_v(gFileDevice.maxopen, maxnames,
                                                       reinterpret_cast<void*>((files + 0x3F) & -0x40),
@@ -890,7 +887,6 @@ extern "C" int FILESYS_atomic(int (*atom)(int priority, void* data), int unused,
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILESYS_CommandCompleteCallback);
 #ifdef SKIP_ASM
-// 89.8%: checked against the assembly; the same logic. Registers and instruction order differ
 // Finishes the running operation: sets its status (1, -2 on failure, -1 if cancelled), calls its callback and,
 // when no completion is still being handled, starts the next operation.
 void iFILESYS_CommandCompleteCallback(int success)
@@ -912,6 +908,7 @@ void iFILESYS_CommandCompleteCallback(int success)
         gFileDevice.waitlevel--;
         if (gFileDevice.waitlevel == 0) {
             iFILESYS_ExecCommand(0);
+            fop = 0; // keeps the call from becoming a tail call, as retail has it
         }
     }
 }
