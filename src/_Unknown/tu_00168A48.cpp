@@ -65,7 +65,8 @@ void c2DRender::func_00168A48(float r, float g, float b)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", __11cFE3DObject);
 #ifdef SKIP_ASM
-// 74.5%: retail stores three floats that ours stores as integers; order
+// 74.59%: checked against the assembly; the behaviour is the same; retail stores the three zero floats through a
+// float register, and the order
 cFE3DObject::cFE3DObject()
     : Unknown20(0.0f, 0.0f, 0.0f, 0.0f), Unknown30(0.0f, 0.0f, 0.0f, 0.0f)
 {
@@ -144,7 +145,7 @@ void func_00168C10()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E08__Fv);
 #ifdef SKIP_ASM
-// 71%: the same copy; the two global addresses get other registers and retail computes the first one once.
+// 71.42%: checked against the assembly; the behaviour is the same; the two global addresses get other registers
 void func_00168E08()
 {
     cUnknown295E90& graphics = D_00295E90;
@@ -196,7 +197,8 @@ int cFE3DObject::func_00168F18(int id)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F68__11cFE3DObjectfff);
 #ifdef SKIP_ASM
-// 58.4%: the VU0 pose code: another frame and matrix copies
+// 58.38%: checked against the assembly; the behaviour is the same; the VU0 pose code: the frame and how the
+// matrices are copied
 // Poses the model for a part of its animation: from `start` to `end` (the whole for -1).
 void cFE3DObject::func_00168F68(float start, float end, float speed)
 {
@@ -219,7 +221,8 @@ void cFE3DObject::func_00168F68(float start, float end, float speed)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001690F8__11cFE3DObjectf);
 #ifdef SKIP_ASM
-// 79.6%: retail shares the calls that restart the animation
+// 79.55%: checked against the assembly; the behaviour is the same; retail shares the calls that restart the
+// animation
 // Moves the animation on by `step`, then stops, loops, turns back or starts the next one.
 void cFE3DObject::func_001690F8(float step)
 {
@@ -395,7 +398,8 @@ extern "C" void func_00169508(cFE3DObject* object)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_001695F0__11cFE3DObjecti);
 #ifdef SKIP_ASM
-// 75%: the two light matrices are copied in another order.
+// 75.24%: checked against the assembly; the behaviour is the same; how the two light matrices are copied, and
+// registers
 // Draws the object under the lights given, its own colour in place of the ambient one when it has one.
 void cFE3DObject::func_001695F0(int value)
 {
@@ -428,7 +432,7 @@ void cFE3DObject::func_001695F0(int value)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169718__11cFE3DObject);
 #ifdef SKIP_ASM
-// 88%: not checked further.
+// 88.75%: checked against the assembly; the behaviour is the same; register choice
 int cFE3DObject::func_00169718()
 {
     int result = 0;
@@ -509,7 +513,8 @@ cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840__9cFE3DListP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 76.6%: the matrix copies and the frame
+// 76.59%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
+// the order of the list's stores
 // Adds a node holding a new object for the instance.
 void cFE3DList::func_00169840(tInstanceRecord* inst, int value)
 {
@@ -520,7 +525,7 @@ void cFE3DList::func_00169840(tInstanceRecord* inst, int value)
     Current[1] = 0;
     reinterpret_cast<cFE3DObject*>(Current[0])->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(inst);
     reinterpret_cast<cFE3DObject*>(Current[0])->Unknown48 = value;
-    reinterpret_cast<cFE3DList*>(Current[0])->func_001697C0();
+    reinterpret_cast<cFE3DList*>(Current)->func_001697C0();
     cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
     object->Unknown114 = this;
     char* model = modelOf(object);
@@ -565,7 +570,8 @@ int cFE3DList::func_00169B50(int id)
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169BE8__9cFE3DList);
 #ifdef SKIP_ASM
-// 97%: retail stores Head before it clears the tail node's link; the same stores.
+// 97.22%: checked against the assembly; the behaviour is the same; retail stores Head before it clears the tail
+// node's link
 // Empties the list: deletes each node with the object it holds.
 void cFE3DList::func_00169BE8()
 {
@@ -715,7 +721,8 @@ void cFE3DList::func_00169EF8()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_00169F70__9cFE3DList);
 #ifdef SKIP_ASM
-// 77.4%: the matrix copies and the frame
+// 77.42%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
+// registers
 // Poses every object of the list at its animation's time.
 void cFE3DList::func_00169F70()
 {
@@ -754,7 +761,8 @@ cFE3DModelView::~cFE3DModelView()
 
 INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A1F0__14cFE3DModelViewi);
 #ifdef SKIP_ASM
-// 83%: the store of the new entry is scheduled before the reload of the count.
+// 83.33%: checked against the assembly; the behaviour is the same; the store of the new entry is scheduled before
+// the reload of the count
 void cFE3DModelView::func_0016A1F0(int value)
 {
     ASSERT(Unknown2D0 < 16);
