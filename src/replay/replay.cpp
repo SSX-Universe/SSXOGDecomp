@@ -2695,7 +2695,7 @@ void cReplay::func_00198A88()
 
 INCLUDE_ASM("replay/replay", getReplaySaveSize);
 #ifdef SKIP_ASM
-// 93.1%: checked against the assembly; the two tables are kept in other registers
+// 96.9%: checked against the assembly; the two tables are kept in other registers
 // The bytes a save takes.
 extern "C" int getReplaySaveSize(cReplay* replay)
 {
@@ -2717,7 +2717,7 @@ extern "C" int getReplaySaveSize(cReplay* replay)
         if (replay->HighlightRecorders[owner]) {
             size += replay->HighlightRecorders[owner]->getSaveSize();
         }
-        for (int j = 0; j < replay->NumHighlights[owner]; j++) {
+        for (int j = 0; j < (*(replay->NumHighlights + owner)); j++) {
             size += replay->HighlightPool[j].getSaveSize();
         }
     }
@@ -3149,7 +3149,7 @@ void cReplay::finishSave()
 
 INCLUDE_ASM("replay/replay", writeReplaySetup);
 #ifdef SKIP_ASM
-// 83.4%: checked against the assembly; register use
+// 85.2%: checked against the assembly; register use
 // Writes everything but the frames and the input of a save to *data, moving it past them.
 extern "C" void writeReplaySetup(cReplay* replay, char** data)
 {
@@ -3166,6 +3166,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
     }
     *data = reinterpret_cast<char*>(header + 1);
     header->Version = 0x12300003;
+    ASSERT(replay);
     for (int owner = 0; owner < 4; owner++) {
         for (int j = 0; j < replay->NumHighlights[owner]; j++) {
             replay->Highlights[owner][j]->save(data);

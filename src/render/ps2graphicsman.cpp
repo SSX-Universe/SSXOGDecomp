@@ -2403,7 +2403,7 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawClippedStrip__15cPS2GraphicsManiPCii);
 #ifdef SKIP_ASM
-// 79.83%: checked against the assembly; the behaviour is the same; the triangle's indices and codes are read in
+// 81.7%: checked against the assembly; the behaviour is the same; the triangle's indices and codes are read in
 // another order.
 // Draws a strip of the transformed vertices, clipping the triangles that leave the view.
 void cPS2GraphicsMan::DrawClippedStrip(int count, const int* indices, int clip)
@@ -2431,7 +2431,8 @@ void cPS2GraphicsMan::DrawClippedStrip(int count, const int* indices, int clip)
         int odd = j & 1;
         triangle[0] = indices[j];
         triangle[1] = indices[j + odd + 1];
-        triangle[2] = indices[j - odd + 2];
+        (*(triangle + 2)) = indices[j - odd + 2];
+        ASSERT(this);
         int first = Vertices[triangle[0]].Code;
         int second = Vertices[triangle[1]].Code;
         int third = Vertices[triangle[2]].Code;
