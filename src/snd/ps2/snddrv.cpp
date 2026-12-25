@@ -512,78 +512,73 @@ extern "C" int SNDDRV_transferspace(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memalloc);
 #ifdef SKIP_ASM
-// 9.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-// Allocates SPU2 memory: the first gap that is large enough between the start and the reverb's work area.
+// keeps a gap inside the sound memory and below the reverb's work area
+inline void clipsegment(int* start, int* length)
+{
+    if (*start < spustate()->start) {
+        *length -= spustate()->start - *start;
+        *start = spustate()->start;
+    }
+    if (*start + *length > spustate()->end) {
+        *length = spustate()->end - *start;
+    }
+    if (*start + *length > spustate()->reverbstart) {
+        *length = spustate()->reverbstart - *start;
+    }
+}
+
+// 67.1%: the same searches and clips; retail holds the block table and the lengths in other registers
 extern "C" void* SNDPLATFORM_memalloc(int size)
 {
-    SNDSPUSTATE* state = spustate();
+    int start;
+    int length;
     int i = 0;
-    int addr;
-    int gap;
+    int j;
 
-    if (state->numblocks >= 128) {
+    if (spustate()->numblocks >= 128) {
         return 0;
     }
-    size = (size + 0x3F) >> 6;
-    if (state->numblocks == 0) {
-        addr = state->start;
-        gap = state->end - addr;
-        if (addr + gap > state->reverbstart) {
-            gap = state->reverbstart - addr;
-        }
-        if (gap < size) {
+    size += 63;
+    size >>= 6;
+    if (spustate()->numblocks == 0) {
+        start = spustate()->start;
+        length = spustate()->end - start;
+        clipsegment(&start, &length);
+        if (length < size) {
             return 0;
         }
     } else {
-        // the gap in front of each block, then the one after the last
-        for (i = 0; i < state->numblocks; i++) {
+        for (i = 0; i < spustate()->numblocks; i++) {
             if (i == 0) {
-                addr = state->start;
-                gap = state->block[0].addr - addr;
+                start = spustate()->start;
             } else {
-                addr = state->block[i - 1].addr + state->block[i - 1].size;
-                gap = state->block[i].addr - addr;
+                start = spustate()->block[i - 1].addr + spustate()->block[i - 1].size;
             }
-            if (addr < state->start) {
-                gap -= state->start - addr;
-                addr = state->start;
-            }
-            if (addr + gap > state->end) {
-                gap = state->end - addr;
-            }
-            if (addr + gap > state->reverbstart) {
-                gap = state->reverbstart - addr;
-            }
-            if (gap >= size) {
-                break;
+            length = spustate()->block[i].addr - start;
+            clipsegment(&start, &length);
+            if (length >= size) {
+                for (j = spustate()->numblocks; i < j; j--) {
+                    spustate()->block[j] = spustate()->block[j - 1];
+                }
+                spustate()->block[i].size = size;
+    spustate()->block[i].addr = start;
+                spustate()->numblocks++;
+                return reinterpret_cast<void*>(start << 6);
             }
         }
-        if (i == state->numblocks) {
-            addr = state->block[i - 1].addr + state->block[i - 1].size;
-            gap = state->end - addr;
-            if (addr < state->start) {
-                gap -= state->start - addr;
-                addr = state->start;
-            }
-            if (addr + gap > state->end) {
-                gap = state->end - addr;
-            }
-            if (addr + gap > state->reverbstart) {
-                gap = state->reverbstart - addr;
-            }
-            if (gap < size) {
-                return 0;
-            }
-        }
-        for (int n = state->numblocks; n > i; n--) {
-            state->block[n] = state->block[n - 1];
+        start = spustate()->block[i - 1].addr + spustate()->block[i - 1].size;
+        length = spustate()->end - start;
+        clipsegment(&start, &length);
+        if (length < size) {
+            return 0;
         }
     }
-    state->block[i].size = size;
-    state->block[i].addr = addr;
-    state->numblocks++;
-    return reinterpret_cast<void*>(addr << 6);
+    spustate()->block[i].size = size;
+    spustate()->block[i].addr = start;
+    spustate()->numblocks++;
+    return reinterpret_cast<void*>(start << 6);
 }
+
 #endif
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);

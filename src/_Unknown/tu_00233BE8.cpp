@@ -89,27 +89,20 @@ extern "C" void MIX_freereverb(void)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", MIXI_nextprime);
 #ifdef SKIP_ASM
-// 54.1%: same logic, checked against the assembly; register choice and instruction order differ
-// The first prime at or above count * scale.
 extern "C" int MIXI_nextprime(int count, float scale)
 {
-    int n = static_cast<int>(scale * static_cast<float>(count));
+    int samples = static_cast<int>(scale * static_cast<float>(count));
+    int divisor;
 
-    for (;;) {
-        int divisor = 2;
-        if (n >= 2) {
-            if (n % divisor != 0) {
-                divisor++;
-                while (n >= divisor && n % divisor != 0) {
-                    divisor++;
-                }
-            }
+    while (1) {
+        for (divisor = 2; divisor <= samples && samples % divisor != 0; divisor++) {
         }
-        if (divisor == n) {
-            return n;
+        if (divisor == samples) {
+            break;
         }
-        n++;
+        samples++;
     }
+    return samples;
 }
 #endif
 
