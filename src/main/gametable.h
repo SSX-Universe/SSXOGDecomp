@@ -122,7 +122,9 @@ struct tCourseRecords {
 // One of the six players of a race (0x68 bytes at 0x127C).
 struct tRacePlayer {
     /* 0x00 */ int Unknown00;
-    /* 0x04 */ char Name[0x4C];
+    /* 0x04 */ char Name[0x20];
+    /* 0x24 */ int RiderRecord; // the rider's place in gRiderRecords; descriptive name
+    /* 0x28 */ char Unknown28[0x28];
     /* 0x50 */ int Unknown50;
     /* 0x54 */ signed char Rider;
     /* 0x55 */ char Unknown55[7];
@@ -166,10 +168,33 @@ struct tRaceRoster {
     };
 };
 
+// A rider's statistics of a race (0x74 bytes; names by offset).
+struct tRiderResult {
+    /* 0x00 */ int Unknown00; // shown divided by 180
+    /* 0x04 */ int Unknown04; // shown divided by 360
+    /* 0x08 */ int Unknown08;
+    /* 0x0C */ int Unknown0C;
+    /* 0x10 */ int Unknown10;
+    /* 0x14 */ int Unknown14;
+    /* 0x18 */ int Unknown18;
+    /* 0x1C */ char Unknown1C[0x28];
+    /* 0x44 */ int Unknown44;
+    /* 0x48 */ int Unknown48;
+    /* 0x4C */ float Unknown4C; // times in seconds
+    /* 0x50 */ float Unknown50;
+    /* 0x54 */ float Unknown54;
+    /* 0x58 */ float Unknown58;
+    /* 0x5C */ float Unknown5C; // divided by Unknown60: the speed shown in km/h
+    /* 0x60 */ float Unknown60;
+    /* 0x64 */ char Unknown64[4];
+    /* 0x68 */ char TrickName[8]; // a tTrickNameDef: what gGenTrickName spells
+    /* 0x70 */ int Score;
+};
+
 // The entries of gRiderRecords (0x3C bytes each): the riders.
 struct tRiderDef {
     /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
+    /* 0x04 */ const char* Name; // the rider's name
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int Unknown0C;
     /* 0x10 */ int Unknown10;
@@ -366,9 +391,8 @@ public:
     /* 0x1668 */ int Unknown1668;
     /* 0x166C */ int Unknown166C;
     /* 0x1670 */ int Unknown1670;
-    /* 0x1674 */ int Unknown1674[6];
-    /* 0x168C */ int Unknown168C[34];
-    /* 0x1714 */ int Unknown1714[146];
+    /* 0x1674 */ tHeatResults Heat;       // the race's places and times
+    /* 0x16A4 */ tRiderResult Results[6]; // and each rider's statistics
     /* 0x195C */ char* Unknown195C; // the replay's save buffer
     /* 0x1960 */ int Unknown1960[4];
     /* 0x1970 */ int Unknown1970[4];

@@ -16,7 +16,7 @@ struct tARGB;
 struct tBackdropPanel {
     /* 0x00 */ float Unknown00[3];
     /* 0x0C */ float Unknown0C;
-    /* 0x10 */ int Unknown10;
+    /* 0x10 */ float Life;
 };
 struct tBackdropArrow {
     /* 0x00 */ float Unknown00;
@@ -47,11 +47,11 @@ public:
     /* 0xC0 */ float UnknownC0;
     /* 0xC4 */ float UnknownC4;
     /* 0xC8 */ float UnknownC8;
-    /* 0xCC */ int UnknownCC;
-    /* 0xD0 */ int UnknownD0;
-    /* 0xD4 */ int UnknownD4; // set for each of the dialogue's answers
-    /* 0xD8 */ int UnknownD8;
-    /* 0xDC */ int UnknownDC;
+    /* 0xCC */ const unsigned short* UnknownCC;
+    /* 0xD0 */ const unsigned short* UnknownD0;
+    /* 0xD4 */ const unsigned short* UnknownD4; // set for each of the dialogue's answers
+    /* 0xD8 */ const unsigned short* UnknownD8;
+    /* 0xDC */ const unsigned short* UnknownDC;
     /* 0xE0 */ float UnknownE0; // the dialogue's width
     /* 0xE4 */ float UnknownE4; // and height
     /* 0xE8 */ float UnknownE8; // the space left of the answers, on each side
@@ -209,7 +209,11 @@ public:
     virtual void updateOverlay();
     virtual void onShow(int arg);
 
-    /* 0x44 */ char Unknown44[0x28];
+    // Descriptive names.
+    /* 0x44 */ int HasOpenedUntracked;
+    /* 0x48 */ int TwoColumns;
+    /* 0x4C */ char* Names[4];   // the players' names, by column
+    /* 0x5C */ const char* Details[4]; // and their riders'
 };
 
 class cHiScoreRecordOverlay : public cResultsOverlay {
@@ -222,12 +226,14 @@ public:
     virtual void updateOverlay();
     virtual void onShow(int arg);
 
-    /* 0x044 */ char Unknown44[0x4];
+    /* 0x044 */ float RecordY; // the new record's line; descriptive name
     /* 0x048 */ int CursorRow; // the row of the letter table; descriptive name
     /* 0x04C */ int CursorColumn; // and the column; descriptive name
     /* 0x050 */ int NameLength; // the name's length; descriptive name
-    /* 0x054 */ char Name[0xB0]; // the name; descriptive name
-    /* 0x104 */ int Unknown104; // the pad
+    /* 0x054 */ char Name[0xC]; // the name; descriptive name
+    /* 0x060 */ unsigned short Prompt[0x50]; // the line that asks for it; descriptive name
+    /* 0x100 */ int Table; // the next table of gNewRecords; descriptive name
+    /* 0x104 */ int Player; // the pad; descriptive name
     /* 0x108 */ int ReplaceName; // set while the name is to be started afresh; descriptive name
 };
 
@@ -243,9 +249,13 @@ public:
     void func_001B1F60();
     void setupNextShowoff();
 
-    /* 0x44 */ char Unknown44[0x188]; // the riders' names and the event's title
+    // Descriptive names.
+    /* 0x044 */ unsigned short Heading[0x60];
+    /* 0x104 */ float HeadingX;
+    /* 0x108 */ const unsigned short* Description; // of the event
+    /* 0x10C */ unsigned short Goals[3][0x20];
     /* 0x1CC */ int ShowsMedals; // descriptive name
-    /* 0x1D0 */ int Unknown1D0;
+    /* 0x1D0 */ float IconX;
 };
 
 // The overlays that save: a memory card dialogue over a backdrop. Size 0x180 without the backdrop.
@@ -292,7 +302,7 @@ struct tPauseMenu {
     /* 0x14 */ int Selected;
     /* 0x18 */ int Count;
     /* 0x1C */ tPauseMenuItem Items[10];
-    /* 0x10C */ void* Unknown10C;
+    /* 0x10C */ const unsigned short* Unknown10C; // the title
     /* 0x110 */ void (cPauseMenuOverlay::*Unknown110)(); // reads the input
     /* 0x118 */ void (cPauseMenuOverlay::*Unknown118)(); // draws
     /* 0x120 */ void (cPauseMenuOverlay::*OnSelect)();
@@ -332,7 +342,12 @@ public:
     /* 0x3FC */ bool Unknown3FC;
 };
 
-struct tResultsRider; // a rider's line of the race results
+// A rider's line of the race results (descriptive names).
+struct tResultsRider {
+    /* 0x00 */ int Index; // the rider
+    /* 0x04 */ int Column;
+    /* 0x08 */ char TrickName[0x70];
+};
 
 class cRaceResultsOverlay : public cSaveOverlay, public cResultsOverlay {
 public:
@@ -356,7 +371,19 @@ public:
     virtual void callbackWriteEnd();
     virtual void callbackWriteFailed();
 
-    char Unknown1C4[0xE0];
+    // Descriptive names.
+    /* 0x1C4 */ int HasOpenedUntracked;
+    /* 0x1C8 */ int SavedNumPrompts; // NumPrompts, given back when the pads may answer
+    /* 0x1CC */ float MessageY;
+    /* 0x1D0 */ float MessageX;
+    /* 0x1D4 */ int Medal; // 3: none
+    /* 0x1D8 */ unsigned short Message[0x50];
+    /* 0x278 */ char Unknown278[4];
+    /* 0x27C */ int ShowsRaceMedal;
+    /* 0x280 */ int ShowsRiderNames;
+    /* 0x284 */ float MedalX;
+    /* 0x288 */ int Winners[6]; // the riders with the best score
+    /* 0x2A0 */ int NumWinners;
 };
 
 #endif /* UI_OVERLAYS_H */
