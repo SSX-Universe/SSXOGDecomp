@@ -124,7 +124,7 @@ void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Ma
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8__FP11cCourseData);
 #ifdef SKIP_ASM
-// 76.50%: checked against the assembly; the behaviour is the same; registers and the induction variables of the loop
+// 79.0%: checked against the assembly; the behaviour is the same; registers and the induction variables of the loop
 // differ.
 // Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
 void func_001E84F8(cCourseData* course)
@@ -143,7 +143,7 @@ void func_001E84F8(cCourseData* course)
         if (!group->InView) {
             continue;
         }
-        for (int n = 0; n < course->getNumNodes(); n++) {
+        for (short n = 0; n < course->getNumNodes(); n++) {
             tPS2INode* node = &group->Nodes[n];
             int count = node->Unknown06;
             if (!count || !(group->NodesInView & (1 << n))) {

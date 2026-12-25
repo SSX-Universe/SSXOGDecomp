@@ -947,7 +947,7 @@ void cPreRaceHandler::startPreRace(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startLoadBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 96.5%: checked against the assembly; the behaviour is the same; one extra nop before the call in the riders' loop
+// 97.0%: checked against the assembly; the behaviour is the same; one extra nop before the call in the riders' loop
 // and after it.
 void cPreRaceHandler::startLoadBlocks(cAI& ai)
 {
@@ -968,7 +968,6 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
                 cBoarder* rider = ai.Boarders[i];
                 if (riderSettings(rider)->Pad >= 0) {
                     rider->dropModel();
-                    ASSERT(ai.LoadingSlot);
                     tPartFlags flags;
                     flags.func_001E93F0();
                     ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);

@@ -2329,7 +2329,6 @@ void cPS2GraphicsMan::ClipPolygonByPlane(int a, int b, int c)
     CLIP_PLANE(2)
     CLIP_PLANE(1)
 #undef CLIP_PLANE
-    ASSERT(count >= 3);
     for (int i = 0; i < count; i++) {
         int k = i >> 1;
         if (i & 1) {

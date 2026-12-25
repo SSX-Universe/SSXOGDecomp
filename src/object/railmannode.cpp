@@ -1244,7 +1244,7 @@ void cUVScrollNode::update()
 
 INCLUDE_ASM("object/railmannode", render__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 75.67%: differing rows checked against the assembly; the behaviour is the same; the order of the box's corners against the model
+// 77.8%: differing rows checked against the assembly; the behaviour is the same; the order of the box's corners against the model
 // lookup, and register allocation
 // Draws the instance with its scrolled UVs. Out of view it writes the offsets into the model's packets instead.
 void cUVScrollNode::render()
@@ -1259,9 +1259,8 @@ void cUVScrollNode::render()
     t4Vector min(inst->m_fvMin, 1.0f);
     t4Vector max(inst->m_fvMax, 1.0f);
     if (graphics->ClipBoxToView(min, max) == 1) {
-        tUVScrollMesh* mesh = model->Meshes[0];
         for (int i = 0; i < model->NumMeshes; i++) {
-            tUVScrollPacketWord* word = mesh->Unknown34;
+            tUVScrollPacketWord* word = model->Meshes[0]->Unknown34;
             word->Value = 0x3000000005000001;
             word++;
             word->Value = static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.X * 4096.0f))

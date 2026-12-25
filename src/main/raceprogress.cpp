@@ -371,7 +371,7 @@ int cWorldCircuit::nextRace()
 
 INCLUDE_ASM("main/raceprogress", recordRaceRewards);
 #ifdef SKIP_ASM
-// 75.01%: checked against the assembly; the behaviour is the same; registers, the news entries' addressing and the
+// 77.7%: checked against the assembly; the behaviour is the same; registers, the news entries' addressing and the
 // venue's outfit byte
 // Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
 // levels that the money reaches, and the mode's unlocks.
@@ -385,21 +385,20 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
     for (player = 0; player < 4; player++) {
         if (gGameData.hasCareer(player)) {
             tRiderCareer* career = gGameData.getProgress(player);
-            tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
-            if (func_00154B78(done, 0)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 0)) {
                 if (!(career->OpenOutfits & 4)) {
                     addNews(player, 5, 2);
                 }
                 count = 1;
             }
-            if (func_00154B78(done, 1)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 1)) {
                 if (!(career->OpenOutfits & 8)) {
                     addNews(player, 5, 3);
                 }
                 count++;
             }
-            if (func_00154B78(done, 2)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 2)) {
                 count++;
                 if (count == 3 && !career->Unknown2C) {
                     addNews(player, 9, gGameData.getRiderId(player));
@@ -414,21 +413,20 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
     for (player = 0; player < 4; player++) {
         if (gGameData.hasCareer(player)) {
             tRiderCareer* career = gGameData.getProgress(player);
-            tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
-            if (func_00154B78(done, 0)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 0)) {
                 if (!(career->OpenOutfits & 4)) {
                     career->OpenOutfits |= 4;
                 }
                 count = 1;
             }
-            if (func_00154B78(done, 1)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 1)) {
                 if (!(career->OpenOutfits & 8)) {
                     career->OpenOutfits |= 8;
                 }
                 count++;
             }
-            if (func_00154B78(done, 2)) {
+            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 2)) {
                 count++;
                 if (count == 3) {
                     career->Unknown2C = 1;

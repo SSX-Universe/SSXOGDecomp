@@ -33,7 +33,7 @@ static inline t3Vector normalized(const t3Vector& v)
 // SSX Tricky's tCamLook (the half of a camera that says where it looks). Descriptive file name.
 INCLUDE_ASM("camera/camlook", aimShot__8tCamLookP8tCamShotP10tCamTargetiPfii);
 #ifdef SKIP_ASM
-// 76.25%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of some
+// 76.7%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of some
 // arithmetic differ.
 // Turns the shot to what the camera looks at.
 void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
@@ -139,8 +139,7 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
                 if (lean < -1.0f) {
                     lean = -1.0f;
                 }
-                float divisor = arg4 ? 1.0f : Values->LeanDivisor;
-                shot->Roll = angle / divisor;
+                shot->Roll = angle / (arg4 ? 1.0f : Values->LeanDivisor);
             }
         }
         shot->Roll += Values->Roll;

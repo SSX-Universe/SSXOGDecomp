@@ -332,15 +332,14 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
 
 INCLUDE_ASM("object/animobject", getTransform__15cAnimObjectNodeP8t4Matrix);
 #ifdef SKIP_ASM
-// 92.60%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
+// 93.8%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
 // stores building the matrices differ.
 // The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
 void cAnimObjectNode::getTransform(t4Matrix* out)
 {
     hasBounds(); // the result goes unused: an assertion
-    float angleZ = Bounds->Rotation.Vector.Z;
     reinterpret_cast<tDrawMatrix*>(out)->identity();
-    out->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), angleZ);
+    out->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), Bounds->Rotation.Vector.Z);
     out->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), Bounds->Rotation.Vector.Y);
     out->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Bounds->Rotation.Vector.X);
     t4Matrix upright(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
