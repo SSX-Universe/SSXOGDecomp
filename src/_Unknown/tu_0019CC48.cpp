@@ -236,7 +236,8 @@ void cAnimObjectNode::func_0019D570()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00186DC8__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 60.0%: retail tests the transform's alignment in $a0 (an assertion) and makes the virtual call through the address of the vtable entry.
+// 60.00%: checked against the assembly; the behaviour is the same; retail tests the transform's alignment in $a0 (an
+// assertion) and makes the virtual call through the address of the vtable entry.
 void cAnimObjectNode::func_00186DC8()
 {
     if (Instance->m_iFlags & 4) {
@@ -394,8 +395,8 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C30__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 54.8%: retail copies the vectors member by member and asserts the matrix's alignment three times; the calls match
-// Makes the bounds: a cube around the instance that holds it whichever way it is turned.
+// 54.84%: checked against the assembly; the behaviour is the same; retail copies the vectors member by member and
+// asserts the matrix's alignment three times.
 void cAnimObjectNode::func_00122C30()
 {
     Bounds = new ("AnimOverlapInfo", 0x40000000) tAnimObjectBounds;
@@ -737,7 +738,8 @@ void cAnimTexFlipNode::update()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00186DC8__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
-// 72.4%: as cAnimObjectNode::func_00186DC8: an alignment assertion and the form of the virtual call.
+// 72.40%: checked against the assembly; the behaviour is the same; retail has an alignment assertion and another form
+// of the virtual call.
 void cAnimTexFlipNode::func_00186DC8()
 {
     if (Instance->m_iFlags & 4) {
