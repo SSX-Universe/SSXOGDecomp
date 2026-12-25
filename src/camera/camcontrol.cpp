@@ -171,9 +171,9 @@ void cCamControl::update()
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_0015F700__Fii);
+INCLUDE_ASM("camera/camcontrol", func_0015F700__Fi);
 #ifdef SKIP_ASM
-void func_0015F700(int on, int player)
+void func_0015F700(int on)
 {
     D_002C473C = on;
     D_0027FEA0.func_0015B980();

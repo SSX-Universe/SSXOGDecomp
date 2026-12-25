@@ -12,8 +12,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5769, in 287 units |
 | With C++ | 5769 |
-| Matching | 4826 |
-| Code matching | 667,296 of 1,483,352 bytes of `.text` (44.99%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 4827 |
+| Code matching | 667,368 of 1,483,352 bytes of `.text` (44.99%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 61,764 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (21.16%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 2,004 of 5,769 (34.74%): 1,845 original names, 159 created (`scripts/name_progress.py`) |
 | Named variables | 109 of 841 (12.96%): 100 original names, 9 created (`scripts/name_progress.py`) |
@@ -103,7 +103,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_0018BFE0` | 28 | 28 | 26 |
 | `util/menu` | 189 | 189 | 187 |
 | `_Unknown/tu_00193428` | 7 | 7 | 4 |
-| `replay/replay` | 179 | 179 | 142 |
+| `replay/replay` | 179 | 179 | 143 |
 | `_Unknown/tu_0019A7C0` | 7 | 7 | 5 |
 | `_Unknown/tu_0019AA08` | 21 | 21 | 21 |
 | `path/basepath` | 22 | 22 | 22 |
@@ -718,8 +718,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `replay/replay` | `purge__7cReplay` | 90.6% |
 | `replay/replay` | `func_00193C38__7cReplayiii` | 95.0% |
 | `replay/replay` | `func_00194DE8__7cReplayi` | 94.0% |
-| `replay/replay` | `func_001957C8__7cReplay` | 98.3% |
-| `replay/replay` | `func_00195FF0__7cReplay` | 85.0% |
+| `replay/replay` | `func_001957C8__7cReplay` | 98.7% |
+| `replay/replay` | `func_00195FF0__7cReplay` | 91.0% |
 | `replay/replay` | `func_001962B0__7cReplayUii` | 91.3% |
 | `replay/replay` | `func_001965B8__7cReplay` | 67.6% |
 | `replay/replay` | `func_00196768__7cReplay` | 95.1% |
@@ -728,7 +728,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `replay/replay` | `func_00197040` | 97.3% |
 | `replay/replay` | `write__14cBxReplayFramePCci` | 97.7% |
 | `replay/replay` | `func_00197610__14cBxReplayFramePCci` | 67.7% |
-| `replay/replay` | `func_00197738__14cBxReplayFramei` | 2.6% |
+| `replay/replay` | `func_00197738__14cBxReplayFramei` | 93.3% |
 | `replay/replay` | `read__14cBxReplayFramePci` | 95.1% |
 | `replay/replay` | `func_001979E8__14cBxReplayFramei` | 87.9% |
 | `replay/replay` | `func_00197A98__14cBxReplayFrame` | 89.6% |
@@ -746,7 +746,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `replay/replay` | `writeFrames__7cReplay` | 68.0% |
 | `replay/replay` | `func_00199700` | 83.4% |
 | `replay/replay` | `load__7cReplayPPc` | 94.8% |
-| `replay/replay` | `func_00199CA0__14cUnknown194D18` | 76.9% |
 | `replay/replay` | `func_0019A2A8__14cUnknown194D18Ui` | 90.7% |
 | `replay/replay` | `func_0019A348__14cUnknown194D18` | 99.3% |
 | `replay/replay` | `func_0019A3E0__14cUnknown195440` | 85.0% |
@@ -843,7 +842,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/hudoverlay` | `__11cHUDOverlay` | 99.3% |
 | `ui/hudoverlay` | `func_001B9A78__11cHUDOverlay` | 99.2% |
 | `ui/hudoverlay` | `func_001B7188__11cHUDOverlay` | 99.6% |
-| `ui/hudoverlay` | `func_001BAAA8__11cHUDOverlayiffff` | 92.5% |
+| `ui/hudoverlay` | `func_001BAAA8__11cHUDOverlayiffff` | 92.9% |
 | `ui/hudoverlay` | `func_001BBE30__11cHUDOverlayiffff` | 80.2% |
 | `_Unknown/tu_001BD2D0` | `func_001BD328__FP14cUnknown295E90PC8t4Vectorfff` | 55.8% |
 | `render/lightman` | `func_001BDA58__FP10tLightMatsPC8t4Matrix` | 54.0% |
@@ -934,7 +933,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/replayoverlay` | `func_001E4508__21cReplayControlOverlay` | 96.7% |
 | `ui/replayoverlay` | `func_001E4B18__21cReplayControlOverlay` | 95.5% |
 | `ui/replayoverlay` | `func_001B7180__14cReplayOverlayi` | 96.2% |
-| `ui/replayoverlay` | `func_001E5608__14cReplayOverlayi` | 87.2% |
+| `ui/replayoverlay` | `func_001E5608__14cReplayOverlayi` | 86.4% |
 | `ui/replayoverlay` | `func_001E6090` | 77.4% |
 | `ui/replayoverlay` | `func_001E61F8__12tUnknownViewffff` | 45.5% |
 | `ui/replayoverlay` | `func_001DC460__14cReplayOverlay` | 83.6% |
@@ -2816,7 +2815,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `camera/camcontrol` | `func_0015F528__Fv` | 48 | MATCH |
 | `camera/camcontrol` | `func_0015F558__Fv` | 232 | MATCH |
 | `camera/camcontrol` | `update__11cCamControl` | 192 | MATCH |
-| `camera/camcontrol` | `func_0015F700__Fii` | 240 | MATCH |
+| `camera/camcontrol` | `func_0015F700__Fi` | 240 | MATCH |
 | `camera/camcontrol` | `func_0015F7F0__Fi` | 56 | MATCH |
 | `camera/camcontrol` | `func_0015F828__Fv` | 8 | MATCH |
 | `camera/camcontrol` | `func_0015F830__Fi` | 680 | MATCH |
@@ -4157,14 +4156,14 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `replay/replay` | `func_00195708__7cReplay` | 80 | MATCH |
 | `replay/replay` | `endReplay__7cReplay` | 80 | MATCH |
 | `replay/replay` | `startRace__7cReplay` | 32 | MATCH |
-| `replay/replay` | `func_001957C8__7cReplay` | 944 | 98.3% |
+| `replay/replay` | `func_001957C8__7cReplay` | 944 | 98.7% |
 | `replay/replay` | `func_00195B78__7cReplay` | 488 | MATCH |
 | `replay/replay` | `func_00195D60__7cReplay` | 192 | MATCH |
 | `replay/replay` | `func_00195E20__7cReplayi` | 168 | MATCH |
 | `replay/replay` | `func_00195EC8__7cReplayP14cUnknown193118` | 88 | MATCH |
 | `replay/replay` | `func_00195F20__7cReplayP14cUnknown195440` | 72 | MATCH |
 | `replay/replay` | `func_00195F68__7cReplayiP14cUnknown195440` | 136 | MATCH |
-| `replay/replay` | `func_00195FF0__7cReplay` | 184 | 85.0% |
+| `replay/replay` | `func_00195FF0__7cReplay` | 184 | 91.0% |
 | `replay/replay` | `addCache__7cReplay` | 152 | MATCH |
 | `replay/replay` | `removeCache__7cReplayP12cReplayCache` | 88 | MATCH |
 | `replay/replay` | `func_00196198__7cReplayP14cUnknown1956B0` | 280 | MATCH |
@@ -4203,7 +4202,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `replay/replay` | `write__14cBxReplayFramePCci` | 392 | 97.7% |
 | `replay/replay` | `func_00197578__14cBxReplayFrameP14cBxReplayFramei` | 152 | MATCH |
 | `replay/replay` | `func_00197610__14cBxReplayFramePCci` | 296 | 67.7% |
-| `replay/replay` | `func_00197738__14cBxReplayFramei` | 360 | 2.6% |
+| `replay/replay` | `func_00197738__14cBxReplayFramei` | 360 | 93.3% |
 | `replay/replay` | `read__14cBxReplayFramePci` | 256 | 95.1% |
 | `replay/replay` | `func_001979A0__14cBxReplayFramePci` | 72 | MATCH |
 | `replay/replay` | `func_001979E8__14cBxReplayFramei` | 176 | 87.9% |
@@ -4275,7 +4274,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `replay/replay` | `func_00199C10__14cUnknown194D18` | 56 | MATCH |
 | `replay/replay` | `func_00199C48__14cUnknown194D18` | 80 | MATCH |
 | `replay/replay` | `func_00199C98__14cUnknown194D18` | 8 | MATCH |
-| `replay/replay` | `func_00199CA0__14cUnknown194D18` | 72 | 76.9% |
+| `replay/replay` | `func_00199CA0__14cUnknown194D18` | 72 | MATCH |
 | `replay/replay` | `func_00199CE8__14cUnknown194D18Ui` | 816 | MATCH |
 | `replay/replay` | `func_0019A018__14cUnknown194D18Ui` | 296 | MATCH |
 | `replay/replay` | `func_0019A140__14cUnknown194D18` | 40 | MATCH |
@@ -4671,7 +4670,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/hudoverlay` | `func_001B7188__11cHUDOverlay` | 2008 | 99.6% |
 | `ui/hudoverlay` | `func_001B7198__11cHUDOverlay` | 376 | MATCH |
 | `ui/hudoverlay` | `func_001B7190__11cHUDOverlay` | 392 | MATCH |
-| `ui/hudoverlay` | `func_001BAAA8__11cHUDOverlayiffff` | 5000 | 92.5% |
+| `ui/hudoverlay` | `func_001BAAA8__11cHUDOverlayiffff` | 5000 | 92.9% |
 | `ui/hudoverlay` | `func_001BBE30__11cHUDOverlayiffff` | 4408 | 80.2% |
 | `ui/hudoverlay` | `func_001BCF68__11cHUDOverlayi` | 136 | MATCH |
 | `ui/hudoverlay` | `func_001BCFF0__11cHUDOverlayff` | 144 | MATCH |
@@ -5134,7 +5133,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/replayoverlay` | `func_001B7188__14cReplayOverlay` | 160 | MATCH |
 | `ui/replayoverlay` | `func_001B7180__14cReplayOverlayi` | 264 | 96.2% |
 | `ui/replayoverlay` | `func_001B7178__14cReplayOverlayi` | 128 | MATCH |
-| `ui/replayoverlay` | `func_001E5608__14cReplayOverlayi` | 912 | 87.2% |
+| `ui/replayoverlay` | `func_001E5608__14cReplayOverlayi` | 912 | 86.4% |
 | `ui/replayoverlay` | `func_001E5998__14cReplayOverlayi` | 168 | MATCH |
 | `ui/replayoverlay` | `func_001B7198__14cReplayOverlay` | 152 | MATCH |
 | `ui/replayoverlay` | `func_001E5AD8__14cReplayOverlay` | 480 | MATCH |

@@ -94,7 +94,7 @@ void func_001AA568(void* menu, const unsigned short* title, const unsigned short
 int func_0023B924(const void* data, int size);
 }
 void func_00188F68(cGame* game);
-void func_0015F700(int a, int b);
+void func_0015F700(int on);
 void func_0015FAE0(float* a, float* b, float* c, float* d, int* rider);
 extern char D_002C5388[];
 extern char D_002C5390[];
@@ -609,7 +609,7 @@ void cReplayControlOverlay::func_001B7188()
 
 INCLUDE_ASM("ui/replayoverlay", func_001B7180__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
-// 95%: the order of the float stores and of their constants differs
+// 95.7%: checked against the assembly; the order of the float stores and of their constants differs
 void cReplayControlOverlay::func_001B7180(int arg)
 {
     Unknown414 = 0;
@@ -700,7 +700,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001B7178__21cReplayControlOverlayi);
 void cReplayControlOverlay::func_001B7178(int arg)
 {
     if (!D_002852F8.getGame()->Unknown38->Loaded) {
-        func_0015F700(0, arg);
+        func_0015F700(0);
     }
 }
 #endif
@@ -792,7 +792,7 @@ void cReplayControlOverlay::func_001B7198()
 
 INCLUDE_ASM("ui/replayoverlay", func_001E2D58__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 92.4%: registers, and the settings' rider name is addressed in one step.
+// 92.4%: checked against the assembly; registers, and the settings' rider name is addressed in one step
 // The panel's texts: the title, the camera's and the rider's names, the message and the prompts.
 void cReplayControlOverlay::func_001E2D58()
 {
@@ -900,7 +900,7 @@ void cReplayControlOverlay::func_001E2D58()
 
 INCLUDE_ASM("ui/replayoverlay", func_001E3360__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 93.5%: the registers and order around the colours' first stores and the marked part.
+// 93.5%: checked against the assembly; registers and order around the colours' first stores and the marked part
 // The panel's close view of the recording: the kept slots, the marked part, the camera cuts, the frames and where the
 // replay is.
 void cReplayControlOverlay::func_001E3360()
@@ -1041,7 +1041,7 @@ void cReplayControlOverlay::func_001E3C60(int value)
 
 INCLUDE_ASM("ui/replayoverlay", func_001E3C80__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 94.1%: registers and the order of the first stores.
+// 94.1%: checked against the assembly; registers and the order of the first stores
 // The panel's view of the whole recording: the camera cuts, the kept slots, the marked part and where the replay is.
 void cReplayControlOverlay::func_001E3C80()
 {
@@ -1143,7 +1143,7 @@ void cReplayControlOverlay::func_001E44F8()
 
 INCLUDE_ASM("ui/replayoverlay", func_001E4508__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 96.7%: registers and the order of the first stores.
+// 96.7%: checked against the assembly; registers and the order of the first stores
 // The short list of the buttons, without the replay's controls.
 void cReplayControlOverlay::func_001E4508()
 {
@@ -1211,7 +1211,7 @@ void cReplayControlOverlay::func_001E4508()
 
 INCLUDE_ASM("ui/replayoverlay", func_001E4B18__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 95.5%: registers in the three loops.
+// 95.5%: checked against the assembly; registers in the three loops
 // The full list of the buttons: their pictures, their names, and the lines from the names to the buttons.
 void cReplayControlOverlay::func_001E4B18()
 {
@@ -1362,7 +1362,7 @@ void cReplayOverlay::func_001B7188()
 
 INCLUDE_ASM("ui/replayoverlay", func_001B7180__14cReplayOverlayi);
 #ifdef SKIP_ASM
-// 96%: the two constants and the draw state's address use other registers
+// 96.2%: checked against the assembly; the two constants and the draw state's address use other registers
 void cReplayOverlay::func_001B7180(int arg)
 {
     Unknown190 = 0;
@@ -1409,7 +1409,7 @@ static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
     return *reinterpret_cast<cBxCamera**>(reinterpret_cast<char*>(game) + index * 0x80 + 0xA0);
 }
-// 87.2%: registers, and how the case tails are shared.
+// 87.2%: checked against the assembly; registers, and how the case tails are shared
 // Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
 // the assembly).
 void cReplayOverlay::func_001E5608(int state)
@@ -1426,7 +1426,7 @@ void cReplayOverlay::func_001E5608(int state)
     case 1:
         cMCOverlayManager::Unknown04 = 1;
         backdrop.SetUnknown04(false, false);
-        func_0015F700(1, 0);
+        func_0015F700(1);
         func_0015DAC8(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
         if (D_002852F8.getGame()->Unknown38->Loaded) {
             if (!D_0027A598.Unknown076C) {
@@ -1720,7 +1720,7 @@ void func_001E6080(cUnknown295E90*, int value)
 INCLUDE_ASM("ui/replayoverlay", func_001E6090);
 #ifdef SKIP_ASM
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
-// 77.4%: registers and the order of the copies in the flat view
+// 77.4%: checked against the assembly; registers and the order of the copies in the flat view
 // Goes back to the view before the one in use and sets it up again.
 extern "C" void func_001E6090(cUnknown295E90* graphics)
 {
@@ -1751,7 +1751,7 @@ void tUnknownView::func_001E61A0(float x, float y, float z)
 
 INCLUDE_ASM("ui/replayoverlay", func_001E61F8__12tUnknownViewffff);
 #ifdef SKIP_ASM
-// 46%: retail writes each member through a separate copy of the view's address
+// 45.5%: checked against the assembly; retail writes each member through a separate copy of the view's address
 void tUnknownView::func_001E61F8(float x, float y, float w, float h)
 {
     cUnknown295E90::tView& view = Views[View];
@@ -1765,7 +1765,7 @@ void tUnknownView::func_001E61F8(float x, float y, float w, float h)
 
 INCLUDE_ASM("ui/replayoverlay", func_001DC460__14cReplayOverlay);
 #ifdef SKIP_ASM
-// 84%: retail keeps the pad in $a0 where this uses $v1
+// 83.6%: checked against the assembly; retail keeps the pad in $a0 where this uses $v1
 int cReplayOverlay::func_001DC460()
 {
     return reinterpret_cast<tUnknownPad*>(D_002C5128)->takePressed();

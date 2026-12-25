@@ -12,7 +12,7 @@ extern "C" void func_00196A58(cReplayCache* cache);
 
 INCLUDE_ASM("_Unknown/tu_00193428", init__7cReplay);
 #ifdef SKIP_ASM
-// 86%: register use differs
+// 85.7%: checked against the assembly; register use and how the four tables are addressed
 // Gets the replay ready for its first use (SSX 3's init).
 void cReplay::init()
 {
@@ -46,7 +46,7 @@ extern "C" void func_001934D0(cReplay* replay, int count)
 
 INCLUDE_ASM("_Unknown/tu_00193428", reset__7cReplay);
 #ifdef SKIP_ASM
-// 90%: register use differs
+// 90.3%: checked against the assembly; register use and how the four tables are addressed
 // Clears the recording and gets ready for a new race (SSX 3's reset).
 void cReplay::reset()
 {
@@ -184,7 +184,7 @@ cReplayFrame* cReplay::func_001937D8(cReplayFrame* frame)
 
 INCLUDE_ASM("_Unknown/tu_00193428", freeOneReplayFrame__7cReplay);
 #ifdef SKIP_ASM
-// 93.8%: SSX Tricky's source, not yet checked against this game's assembly.
+// 93.8%: checked against the assembly; register use
 // Frees the next frame that is not in use, going back to the start once (SSX 3's freeOneReplayFrame).
 void cReplay::freeOneReplayFrame()
 {
