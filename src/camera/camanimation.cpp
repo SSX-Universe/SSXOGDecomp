@@ -39,7 +39,7 @@ INCLUDE_ASM("camera/camanimation", start__12CamAnimationibRC8t4Vectorf);
 #ifdef SKIP_ASM
 void CamAnimation::start(int rider, bool flag, const t4Vector& position, float value)
 {
-    IsPlaced = flag;
+    IsPlaced = static_cast<tBool>(static_cast<int>(flag));
     Position = position;
     Angle = value;
     Index = 0;
@@ -48,11 +48,11 @@ void CamAnimation::start(int rider, bool flag, const t4Vector& position, float v
     int animation = Animations->Ids[Index];
     if (animation) {
         if (boarder->Unknown6CF4) {
-            IsPlaying = 1;
+            IsPlaying = kTrue;
             boarder->Unknown6CF4->play(animation, 0, 5);
         }
     } else {
-        IsPlaying = 0;
+        IsPlaying = kFalse;
     }
 }
 #endif

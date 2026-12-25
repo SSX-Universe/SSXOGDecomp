@@ -71,11 +71,11 @@ public:
     /* 0x41C */ int PanelSize; // descriptive name
     /* 0x420 */ int RepeatFrames; // descriptive name
     /* 0x424 */ int RepeatButton; // descriptive name
-    /* 0x428 */ int IsHidden; // descriptive name
-    /* 0x42C */ int IsDimmed; // descriptive name
-    /* 0x430 */ int Marking; // descriptive name
-    /* 0x434 */ int Moving;
-    /* 0x438 */ int FullControls; // descriptive name
+    /* 0x428 */ bool IsHidden; // descriptive name
+    /* 0x42C */ bool IsDimmed; // descriptive name
+    /* 0x430 */ bool Marking; // descriptive name
+    /* 0x434 */ bool Moving;
+    /* 0x438 */ bool FullControls; // descriptive name
 };
 
 // The replay's memory card screens: a save overlay. Size 0x280, cOverlayMan's Items[9].

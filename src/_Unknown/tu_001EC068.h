@@ -39,6 +39,7 @@ struct tRiderModelPose {
     int Unknown23C;
     tRiderModelScale Unknown240;
     tRiderModelSkeleton* Unknown24C;
+    void setSkeleton(tRiderModelSkeleton* skeleton) { Unknown24C = skeleton; } // descriptive name
 };
 
 struct tUnknown1EF560Owner;

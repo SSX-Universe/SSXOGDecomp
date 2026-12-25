@@ -186,7 +186,7 @@ struct __attribute__((aligned(16))) t4Matrix {
     t4Vector getOffset() const
     {
         t4Vector offset;
-        offset.Quad = Rows[3].Quad;
+        offset.quad() = Rows[3].quad();
         return offset;
     }
 
@@ -194,21 +194,21 @@ struct __attribute__((aligned(16))) t4Matrix {
     t4Vector getXAxis() const
     {
         t4Vector axis;
-        axis.Quad = Rows[0].Quad;
+        axis.quad() = Rows[0].quad();
         return axis;
     }
 
     t4Vector getYAxis() const
     {
         t4Vector axis;
-        axis.Quad = Rows[1].Quad;
+        axis.quad() = Rows[1].quad();
         return axis;
     }
 
     t4Vector getZAxis() const
     {
         t4Vector axis;
-        axis.Quad = Rows[2].Quad;
+        axis.quad() = Rows[2].quad();
         return axis;
     }
 
@@ -392,9 +392,9 @@ inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
     t4Matrix old(*this);
     t4Vector offset = old.getOffset();
     t4Vector origin(0.0f, 0.0f, 0.0f, 1.0f);
-    old.Rows[3].Quad = origin.Quad;
+    old.Rows[3].quad() = origin.quad();
     setRotation(axis, angle);
-    Rows[3].Quad = offset.Quad;
+    Rows[3].quad() = offset.quad();
     *this *= old;
 }
 

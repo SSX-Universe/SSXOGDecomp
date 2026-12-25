@@ -29,13 +29,12 @@ struct tPartFlags {
 // The loader's first 0x10 bytes: its base, which the front end also makes on its own.
 class tUnknown1E9478 {
 public:
+    tUnknown1E9478() {}
+    virtual ~tUnknown1E9478() {}
     void func_001E9478();
     void func_001E94C8();
-    void setFileManagers(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr);
-    tPartFlags Flags;
-    void* VTable; // D_002BBD20
-    cAsyncBigFile* Mgr;
-    cAsyncBigFile* MoreMgr;
+    void initRiderTextures(cBoarder* rider, int flag);
+    tPartFlags Flags; // the vtable pointer follows it
 };
 // One of the eight slots (size 0x60; descriptive names).
 struct tUnknown1E9538Slot {
@@ -51,18 +50,20 @@ struct tUnknown1E9538Slot {
 // The loader (the AI manager's BoarderLoad). Size 0x310.
 class tUnknown1E8970 : public tUnknown1E9478 {
 public:
-    void initRiderTextures(cBoarder* rider, int flag);
+    void setFileManagers(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr);
     void loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8* table, int* count);
     void createRiderModels(tUnknown1E9538Slot* slot);
-    tUnknown1E8970* init();
+    tUnknown1E8970();
+    virtual ~tUnknown1E8970();
     void freeSlot(int index);
     int isSlotLoaded(int index);
     void finishLoad(int index);
+    cAsyncBigFile* Mgr;
+    cAsyncBigFile* MoreMgr;
     tUnknown1E9538Slot Slots[8];
 };
 
 extern "C" int queueRiderLoad(tUnknown1E8970* loader, cBoarder* rider, int kind, tPartFlags flags);
 extern "C" void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int kind, tPartFlags flags);
-void func_001E9510(tUnknown1E8970* loader, int flags);
 
 #endif /* ANIMATION_RIDERLOAD_H */

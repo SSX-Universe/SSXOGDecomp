@@ -330,8 +330,6 @@ void cLessonScript::startScript(int* script)
 
 INCLUDE_ASM("main/lessonman", update__13cLessonScript);
 #ifdef SKIP_ASM
-// 98.80%: in command 0x900000 the count and the program counter are stored in the other order
-// Tried the permuter (swap, move, compound, extract, inline, args).
 void cLessonScript::update()
 {
     for (int i = 0; i < 18; i++) {
@@ -403,8 +401,8 @@ void cLessonScript::update()
                 track.LoopPc = track.Pc;
                 break;
             case 0x900000:
+                ASSERT(track.LoopPc != 0);
                 if (track.LoopCount > 0) {
-                    ASSERT(track.LoopPc != 0);
                     track.Pc = track.LoopPc;
                     track.LoopCount--;
                 } else {

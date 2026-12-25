@@ -72,7 +72,7 @@ int func_00264300(int channel, int (*handler)(int, void*, void*), int next, void
 void func_00265178(int channel); // EnableDmac
 void SetDisplayMode(class cPS2GraphicsMan* graphics, int index);
 }
-extern char D_002C8FF0; // $gp
+extern int _gp; // the value of $gp
 int RenderThreadEntry(void* arg);
 int GSInterruptHandler(int cause, void* arg, void* addr);
 int DMAInterruptHandler(int channel, void* arg, void* addr);
@@ -96,19 +96,6 @@ static inline float clampUnit(float value)
 
 // ee-gcc converts inline; retail calls libgcc's routine for these (constant) ones.
 extern "C" unsigned int fptoui(float value);
-
-static inline void setColourScale(cPS2GraphicsMan& graphics, const tRGB& colour)
-{
-    graphics.RGBAScale[0] = static_cast<unsigned int>(clampUnit(colour.R) * 128.0f);
-    graphics.RGBAScale[1] = static_cast<unsigned int>(clampUnit(colour.G) * 128.0f);
-    graphics.RGBAScale[2] = static_cast<unsigned int>(clampUnit(colour.B) * 128.0f);
-    graphics.RGBAScale[3] = fptoui(1.0f * 128.0f);
-}
-
-static inline void setClearColour(cPS2GraphicsMan& graphics, tRGB colour)
-{
-    graphics.ScreenClearColour = fptoui(colour.B * 255.0f) << 16;
-}
 
 // Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
 static inline int screenOutCode(const cPS2GraphicsMan& graphics, const t4Vector& p)
@@ -181,8 +168,22 @@ static inline int clipBox(const t4Vector& min, const t4Vector& max, const t4Matr
 
 INCLUDE_ASM("render/ps2graphicsman", Init__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 84.77%: checked against the assembly; the behaviour is the same (retail calls fptoui for the alpha and then stores
-// 0x80 anyway); the saved registers and the scheduling of the register writes differ.
+// Descriptive names, both: the colour of the last filter, and the colour the screen is cleared to.
+static inline void setColourScale(cPS2GraphicsMan& graphics, const tRGB& colour)
+{
+    graphics.RGBAScale[0] = static_cast<unsigned int>(bracket(0.0f, colour.R, 1.0f) * 128.0f);
+    graphics.RGBAScale[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
+    graphics.RGBAScale[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
+    float alpha = 1.0f;
+    graphics.RGBAScale[3] = static_cast<unsigned int>(bracket(0.0f, alpha, 1.0f) * 128.0f);
+}
+static inline void setClearColour(cPS2GraphicsMan& graphics, const tRGB& colour)
+{
+    graphics.ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
+                                 static_cast<unsigned int>(colour.G * 255.0f) << 8 |
+                                 static_cast<unsigned int>(colour.B * 255.0f) << 16;
+}
+
 // SSX Tricky's Init: the buffers, the DMA and interface registers, the kick thread, the interrupt handlers, the
 // managers and the first display settings.
 void cPS2GraphicsMan::Init()
@@ -215,12 +216,12 @@ void cPS2GraphicsMan::Init()
     *VIF1_ERR = 0;
     for (int i = 0; i < 10000; i++) {
     }
-    unsigned long* scratchpad = SPR_REG(0x70000000);
-    scratchpad[0] = 0;
-    scratchpad[1] = 0;
+    unsigned int scratchpad = 0x70000000;
+    SPR_REG(scratchpad)[0] = 0;
+    SPR_REG(0x70000000)[1] = 0;
     while (*D1_CHCR & 0x100) {
     }
-    *D1_MADR = 0x80000000; // the empty tag above, sent from the scratchpad
+    *D1_MADR = (scratchpad & 0x0FFFFFFF) | 0x80000000; // the empty tag above, sent from the scratchpad
     *D1_QWC = 1;
     *D1_CHCR = 0x101;
     while (*D1_CHCR & 0x100) {
@@ -255,7 +256,7 @@ void cPS2GraphicsMan::Init()
     thread.StackSize = 0x1000;
     thread.InitPriority = 5;
     thread.CurrentPriority = 5;
-    thread.GpReg = &D_002C8FF0;
+    thread.GpReg = &_gp;
     thread.Attr = 0;
     thread.Option = 0;
     ThreadId = CreateThread(&thread);
@@ -2885,7 +2886,7 @@ void cPS2GraphicsMan::SetUpFlares()
 
     for (int i = 0; i < NumFlares[CurrentVifBuf][FlareView]; i++) {
         tFlareLight* light = &FlareLights[CurrentVifBuf][FlareView][i];
-        const float* place = light->Light->m_fvWorldPos.Array.M;
+        const float* place = &light->Light->m_fvWorldPos.Vector.X;
         t4Vector position(place[0], place[1], place[2], 1.0f);
         t4Vector onScreen = ProjectToScreen(position);
         int x = static_cast<int>(onScreen.x() -
@@ -2967,7 +2968,7 @@ void cPS2GraphicsMan::SetUpFlares()
         }
 
         // The first square, of the light's own size.
-        place = light->Light->m_fvWorldPos.Array.M;
+        place = &light->Light->m_fvWorldPos.Vector.X;
         t4Vector middle(place[0], place[1], place[2], 1.0f);
         t4Vector centre = ProjectToScreen(middle);
         t4Vector beside(middle.x() + right.x() * scale, middle.y() + right.y() * scale,

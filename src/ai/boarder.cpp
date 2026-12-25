@@ -305,9 +305,7 @@ inline tUnknown1EE3E8::tUnknown1EE3E8()
     Owners = 0;
     NumOwners = 0;
     for (int i = 0; i < 17; i++) {
-        tRiderModelPose& pose = Unknown3E30[i];
-        pose.Unknown24C = &Unknown0008[i];
-        ASSERT(i < 17);
+        Unknown3E30[i].setSkeleton(&Unknown0008[i]);
     }
     MEM_fill(Unknown6588, -1, sizeof(Unknown6588));
     MEM_fill(Unknown65CC, -1, sizeof(Unknown65CC));
@@ -571,7 +569,7 @@ void cBoarder::func_00117190()
 static inline t4Vector getZAxis(const t4Matrix& matrix)
 {
     t4Vector axis;
-    axis.Quad = matrix.Rows[2].Quad;
+    axis.quad() = matrix.Rows[2].quad();
     return axis;
 }
 #endif
@@ -637,8 +635,6 @@ void cBoarder::expireAnimation()
 
 INCLUDE_ASM("ai/boarder", update__8cBoarder);
 #ifdef SKIP_ASM
-// 99.7%: differing rows checked against the assembly; the second copy of the matrix row is loaded in another order
-// and a few registers differ.
 void cBoarder::update()
 {
     startNearbyEmitters(this);
@@ -741,9 +737,7 @@ void cBoarder::update()
         if (ControlState != 0x17) {
             updateHairAnim();
         }
-        cGame* current = D_002852F8.getGame();
-        int state = current->AI->CurrentAIState;
-        if (state != 1 && state != 5) {
+        if (D_002852F8.getGame()->AI->CurrentAIState != 1 && D_002852F8.getGame()->AI->CurrentAIState != 5) {
             checkOpponentCollisions();
         }
         updateLeanOffset();
@@ -1264,8 +1258,13 @@ void cBoarder::func_00119220(float height, int avoid)
 
 #ifdef SKIP_ASM
 // Descriptive name: stands the rider where Unknown350 is, facing along the AI path.
-inline void cBoarder::placeOnPath(float height)
+#endif
+
+INCLUDE_ASM("ai/boarder", putAtPath__8cBoarderf);
+#ifdef SKIP_ASM
+void cBoarder::putAtPath(float height)
 {
+    PathPos = AIPath->getResetPos(PathParam);
     t4Vector direction = AIPath->getPathHeading(PathParam);
     float heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
     direction.Vector.X *= 833.33331f;
@@ -1275,15 +1274,6 @@ inline void cBoarder::placeOnPath(float height)
     if (ViewIndex >= 0) {
         restartView(D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera);
     }
-}
-#endif
-
-INCLUDE_ASM("ai/boarder", putAtPath__8cBoarderf);
-#ifdef SKIP_ASM
-void cBoarder::putAtPath(float height)
-{
-    PathPos = AIPath->getResetPos(PathParam);
-    placeOnPath(height);
 }
 #endif
 
@@ -1321,8 +1311,6 @@ void cBoarder::func_00119C90(float first, float second, int third)
 
 INCLUDE_ASM("ai/boarder", putAtDistance__8cBoarderffi);
 #ifdef SKIP_ASM
-// 97.6%: differing rows checked against the assembly; the arguments of the call that places the rider are set up in
-// another order.
 void cBoarder::putAtDistance(float first, float second, int third)
 {
     t4Vector position;
@@ -1351,12 +1339,19 @@ void cBoarder::putAtDistance(float first, float second, int third)
     DistanceLeft = TrackPath->BaseDistanceLeft - TrackPath->intersectPath(PathPos, &nearest, &distance, &TrackPathIntersect);
     if (LapsLeft > 0) {
         float length = gPaths.getMainPath()->BaseDistanceLeft;
-        float ahead = DistanceLeft - MinDistanceLeft;
-        if (ahead < 0.0f || ahead > length * 0.5f) {
+        if ((DistanceLeft - MinDistanceLeft) < 0.0f || (DistanceLeft - MinDistanceLeft) > length * 0.5f) {
             MinDistanceLeft = DistanceLeft;
         }
     }
-    placeOnPath(second);
+    t4Vector direction = AIPath->getPathHeading(PathParam);
+    float heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
+    direction.Vector.X *= 833.33331f;
+    direction.Vector.Y *= 833.33331f;
+    direction.Vector.Z = 0.0f;
+    putAt(PathPos, direction, 0, heading, second);
+    if (ViewIndex >= 0) {
+        restartView(D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera);
+    }
 }
 #endif
 

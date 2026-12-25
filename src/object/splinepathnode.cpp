@@ -208,17 +208,17 @@ void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
 
 INCLUDE_ASM("object/splinepathnode", updateSpeed__15cSplinePathNodeP8t4Vector);
 #ifdef SKIP_ASM
-// 96.32%: checked against the assembly; the behaviour is the same; registers differ.
 
 void cSplinePathNode::updateSpeed(t4Vector* direction)
 {
     ASSERT(NumPoses == 1);
     tPathRider* last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[0];
     for (int i = 1; i < reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->getNumPlayers(); i++) {
-        tPathRider* rider = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i];
-        if (rider->Boarder->Unknown9C < last->Boarder->Unknown9C) {
+        ASSERT(last);
+        if (reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i]->Boarder->Unknown9C <
+            last->Boarder->Unknown9C) {
             ASSERT(i >= 0);
-            last = rider;
+            last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i];
         }
     }
     Speed = (Poses[0].Position * *direction - (last->Boarder->Position * *direction + 6000.0f)) / -10.0f;
@@ -256,8 +256,6 @@ static inline void putPosition(t4Matrix& m, const t4Vector& v)
 #endif
 INCLUDE_ASM("object/splinepathnode", render__15cSplinePathNode);
 #ifdef SKIP_ASM
-// 99.00%: checked against the assembly; the behaviour is the same; retail loads the instance's node before the matrix
-// product, ours after it.
 // Draws the instance's model at each position that is in view. A node that isn't a script's (flag 0x80) is also
 // moved here to where the path is, when the path's box is in view.
 void cSplinePathNode::render()
@@ -287,8 +285,8 @@ void cSplinePathNode::render()
         transform.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Poses[i].Rotation.Vector.X);
         t4Matrix upright(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                          1.0f);
-        transform *= upright;
         cControllerNode* node = Instance->m_pActiveNode;
+        transform *= upright;
         putPosition(transform, Poses[i].Position);
         if (node && node->isAnimObject()) {
             asAnimObject(*node).drawInstance(&transform, 0);

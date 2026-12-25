@@ -87,7 +87,6 @@ public:
     void updateLeanOffset();
     void endRailslide();
     void predictFlight(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
-    void placeOnPath(float height);
     void startWipeout(const struct tRiderFrame* frame);
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and 0x118830:
     // written in place, they drop to 83.9% and 97.6%.

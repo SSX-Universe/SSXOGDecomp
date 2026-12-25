@@ -61,7 +61,6 @@ extern c2DRender gShapeRenderer;
 extern cCourseData gCourseData;
 extern int D_002C48B0;
 extern int D_0027BC04[];
-extern char D_002B0258[];
 void blankForMovie();
 void restoreAfterMovie();
 int playMovie(const char* name);
@@ -71,7 +70,6 @@ void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
 extern "C" {
 void loadFrontEnd(tFE3DModule* module);
 void renderFrontEnd(tFE3DModule* module);
-void func_001689B8(void* loader, int flags);
 int SYNCTASK_run(int mode);
 int MEM_totalunused(void);
 extern "C" void* SHAPE_findentry(void* file, const char* name);
@@ -221,7 +219,6 @@ tFE3DModule::tFE3DModule()
 
 INCLUDE_ASM("fe/fe3dmodule", _$_11tFE3DModule);
 #ifdef SKIP_ASM
-// 99.2%: the destructor of the member at 0x40 is not in line
 // Leaves the screens, stops the sound and frees the riders.
 tFE3DModule::~tFE3DModule()
 {
@@ -675,7 +672,6 @@ void tFE3DModule::initCamera()
 
 INCLUDE_ASM("fe/fe3dmodule", loadFrontEnd);
 #ifdef SKIP_ASM
-// 94.3%: retail keeps the renderer's address in a register and the allocation's name out of one; the rest are registers
 // Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
 // and the lists.
 // The course data (gCourseData) as far as this unit reads it; world/coursedata.h has the whole class.
@@ -759,15 +755,13 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
     locale->ScaleX = 1.25f;
     locale->ScaleY = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
-    SHAPE* shape = reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay"));
-    module->Unknown468 = D_00295E90.AddTexture(shape, "blay", 0);
+    module->Unknown468 =
+        D_00295E90.AddTexture(reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay")), "blay", 0);
     REAL__MEM_free(file);
-    char loader[0x10];
     for (int n = 0; n < 2; n++) {
-        *reinterpret_cast<char**>(loader + 4) = D_002B0258;
+        tUnknown1E9478 loader;
         module->Unknown364[n] = __8cBoarder(operator new(0x8590, "FeBdr", 0x10));
-        reinterpret_cast<tUnknown1E8970*>(loader)->initRiderTextures(module->Unknown364[n], 0);
-        func_001689B8(loader, 2);
+        loader.initRiderTextures(module->Unknown364[n], 0);
     }
     module->Unknown4C8.remAll();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
@@ -1268,17 +1262,8 @@ void cUnknown295E90::ModuleDrawFrame()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001689B8);
-#ifdef SKIP_ASM
-// This unit's copy of the loader's destructor.
-extern "C" void func_001689B8(void* loader, int flags)
-{
-    *reinterpret_cast<char**>(static_cast<char*>(loader) + 4) = D_002B0258;
-    if (flags & 1) {
-        ::operator delete(loader);
-    }
-}
-#endif
+// The destructor of the riders' loader's base: inline in its class.
+INCLUDE_ASM("fe/fe3dmodule", _$_14tUnknown1E9478);
 
 INCLUDE_ASM("fe/fe3dmodule", moduleFreeBlock__FPv);
 #ifdef SKIP_ASM

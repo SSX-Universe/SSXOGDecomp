@@ -36,17 +36,12 @@ struct t2Vector {
     float& x() { return Vector.X; }
     float& y() { return Vector.Y; }
     // As t4Vector's in vector.h. In line in cVisualAnger::func_00134830.
-    float& operator[](int index) { return Array.M[index]; }
+    float& operator[](int index) { return (&Vector.X)[index]; }
 
-    union {
-        /* 0x0 */ struct {
-            float X;
-            float Y;
-        } Vector;
-        /* 0x0 */ struct {
-            float M[2];
-        } Array;
-    };
+    struct {
+        float X;
+        float Y;
+    } Vector;
 };
 
 #endif /* MATH_VECTOR2_H */

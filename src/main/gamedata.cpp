@@ -1901,16 +1901,21 @@ void cGameData::setupComputers()
 
 INCLUDE_ASM("main/gamedata", setupRace__9cGameData);
 #ifdef SKIP_ASM
-// 99.37%: checked against the assembly; the behaviour is the same; two saved registers (the rider counts and the loop
-// counter) are given out the other way round
+// Descriptive name. The assertion is why GCC forms the address anew at each use.
+static inline const tRiderDef& riderRecord(int k)
+{
+    ASSERT(k >= 0);
+    return gRiderRecords[k];
+}
+
 // As setupVersus, then fills the rest of the race with riders nobody plays.
 void cGameData::setupRace()
 {
     ASSERT(Roster.NumPlayers);
-    int i = 0;
     tRiderCareer* career = 0;
     int used = 0;
     int count = 0;
+    int i = 0;
     for (; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             int saved = Slots[i].Record->Outfit;
@@ -1936,7 +1941,7 @@ void cGameData::setupRace()
         }
     }
     for (int k = 0; k < 24; k++) {
-        if ((used & (1 << gRiderRecords[k].Unknown00)) == 0) {
+        if ((used & (1 << riderRecord(k).Unknown00)) == 0) {
             if (career) {
                 setupRacePlayer(&gRiderRecords[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
                               &Roster.Players[count]);

@@ -16,7 +16,7 @@ struct tCamRegionData {
     /* 0x068 */ char Unknown06C[0x28];
     /* 0x090 */ float Unknown094; // z
     /* 0x094 */ char Unknown098[0x118 - 0x94];
-    /* 0x118 */ tCamRegionData* Unknown11C; // the position half's own start
+    /* 0x118 */ struct tCamDataValues* Unknown11C; // the position half's own start
     /* 0x11C */ char Unknown11C_[0x14C - 0x11C];
     /* 0x14C */ float Radius; // the radius of the region
     /* 0x150 */ int Target;   // an index into cBxCamera's targets

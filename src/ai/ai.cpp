@@ -1619,7 +1619,6 @@ INCLUDE_ASM("ai/ai", __3cAIi);
 #ifdef SKIP_ASM
 cAI::cAI(int bucket) : cBxObjNode(bucket)
 {
-    BoarderLoad.init();
 }
 #endif
 
@@ -1627,7 +1626,6 @@ INCLUDE_ASM("ai/ai", _$_3cAI);
 #ifdef SKIP_ASM
 cAI::~cAI()
 {
-    func_001E9510(&BoarderLoad, 2);
 }
 #endif
 

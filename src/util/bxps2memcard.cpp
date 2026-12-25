@@ -117,7 +117,7 @@ void cPS2MemCard::Init()
     gMcInfoFree = 0;
     gLastMcSyncResult = 0;
     Unknown58 = 0;
-    InfoPending = 0;
+    InfoPending = tBool(0);
     NumDirEntries = 0;
     TransferSize = 0;
     SaveDataSize = 0;
@@ -700,9 +700,9 @@ bool cPS2MemCard::StartGetInfo(int device)
     Unknown5C = device;
     gMcInfoFormat = 0;
     gMcInfoFree = 0;
-    InfoPending = func_00251780(device, 0, &gMcInfoType, &gMcInfoFree, &gMcInfoFormat) == 0;
+    InfoPending = tBool(func_00251780(device, 0, &gMcInfoType, &gMcInfoFree, &gMcInfoFormat) == 0);
     Unknown60 = 5;
-    return InfoPending != 0;
+    return static_cast<volatile tBool&>(InfoPending) != 0;
 }
 #endif
 
@@ -981,7 +981,7 @@ bool cPS2MemCard::IsFileSlotDisabled(int slot)
 // goes on from the state it was made in.
 INCLUDE_ASM("util/bxps2memcard", Update__11cPS2MemCard);
 #ifdef SKIP_ASM
-// 99.2%: differing rows checked against the assembly; a branch without its delay load at the first test, the order
+// 99.6%: differing rows checked against the assembly; a branch without its delay load at the first test, the order
 // of two zero stores, the switch value's register, and retail forms the result globals' addresses without
 // relocations; agrees with retail when run (1500 trials, 42% covered).
 void cPS2MemCard::Update()
@@ -1002,7 +1002,7 @@ void cPS2MemCard::Update()
                 gLastMcSyncResult = -2;
             }
         }
-        InfoPending = 0;
+        InfoPending = tBool(0);
         Devices[Unknown5C].Result = gLastMcSyncResult;
         Devices[Unknown5C].Unknown04 = gMcInfoType;
         Devices[Unknown5C].FreeSpace = gMcInfoFree;
@@ -1322,7 +1322,7 @@ void cPS2MemCard::CleanUp()
     if (InfoPending) {
         func_00251638(0, 0, &gLastMcSyncResult);
     }
-    InfoPending = 0;
+    InfoPending = tBool(0);
     Device = 0;
     for (int i = 0; i < 2; i++) {
         Devices[Device].Unknown04 = 0;

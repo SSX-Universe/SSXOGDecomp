@@ -125,7 +125,7 @@ union tPadInput {
 };
 struct tPadRecord {
     int Control;
-    int Motion;
+    eMotionState Motion;
     tPadInput Input;
 };
 extern "C" int inputCheckExact(cInput* input, int button); // pressed
@@ -216,7 +216,6 @@ cPlayer::~cPlayer()
 
 INCLUDE_ASM("ai/player", getControlCmd__7cPlayerP14tComputerInput);
 #ifdef SKIP_ASM
-// 99.9%: only the two loads that start the record are in the other order.
 // Reads the pad into the frame's input word, for the control state the rider is in (SSX 3's getControlCmd).
 void cPlayer::getControlCmd(tComputerInput* input)
 {
@@ -225,9 +224,9 @@ void cPlayer::getControlCmd(tComputerInput* input)
     tPadRecord* record = reinterpret_cast<tPadRecord*>(Rider()->getInputRecord());
     if (record) {
         MEM_fill(record, 0, sizeof(tPadRecord));
-        int motion = MotionState;
-        record->Control = ControlState;
-        record->Motion = motion;
+        int control = ControlState;
+        record->Motion = MotionState;
+        record->Control = control;
     } else if (D_002852F8.getGame()->OverlayMan->isInputBlocked() &&
                (!D_002852F8.getGame()->Replay || !D_002852F8.getGame()->Replay->AutoReplay)) {
         if (ControlState == 0x10 || ControlState == 0x13) {

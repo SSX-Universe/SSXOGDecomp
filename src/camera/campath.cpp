@@ -144,7 +144,6 @@ tCamShot CamPath::getShot(const tCamShot& before, const tCamShot& from, const tC
 
 INCLUDE_ASM("camera/campath", update__7CamPathP10tCamTargetPi);
 #ifdef SKIP_ASM
-// 98.0%: register and stack differences.
 // Moves along the path by one frame's distance and returns the shot there. Sets *ended after the last camera.
 tCamShot CamPath::update(tCamTarget* targets, int* ended)
 {
@@ -186,7 +185,7 @@ tCamShot CamPath::update(tCamTarget* targets, int* ended)
             } else if (amount < 0.0f) {
                 amount = 0.0f;
             }
-            if (fabsf(step) < 0.000001f) {
+            if (EA::Math::fAbs(step) < 0.000001f) {
                 found = 1;
                 break;
             }
@@ -202,7 +201,7 @@ tCamShot CamPath::update(tCamTarget* targets, int* ended)
             }
             if (excess > 0.0f) {
                 back = 1;
-                step = -fabsf(step) * 0.5f;
+                step = -EA::Math::fAbs(step) * 0.5f;
             } else {
                 if (!(amount < 1.0f)) {
                     break;

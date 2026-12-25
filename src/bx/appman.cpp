@@ -44,7 +44,7 @@ void formatText(unsigned short* dest, const unsigned short* format, ...);
 
 extern cPadCache gPadCache;
 extern int mb_default; // the current memory class
-extern char D_002C8FF0[]; // the value of $gp
+extern int _gp; // the value of $gp
 
 // The front end (fe/fe3dmodule). Size 0x4F8.
 struct tUnknownARGB {
@@ -262,7 +262,7 @@ void cUnknown1837F0::startReadThread()
     thread.stackSize = 0x4000;
     thread.initPriority = 0x63;
     thread.currentPriority = 0x63;
-    thread.gpReg = D_002C8FF0;
+    thread.gpReg = &_gp;
     thread.attr = 0;
     thread.option = 0;
     ThreadId = CreateThread(&thread);

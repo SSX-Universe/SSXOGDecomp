@@ -864,8 +864,7 @@ void cWipeOutRecoverMotion::resolve()
     Unknown160 = ~Velocity;
     tquat rotation;
     identityRotation(rotation);
-    const t4Vector& normal = GroundNormal;
-    rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), normal);
+    rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), GroundNormal);
     t4Vector ahead(0.0f, 1.0f, 0.0f, 0.0f);
     t4Vector facing = IntersectPos - Position;
     facing = !(facing - GroundNormal * (facing * GroundNormal));

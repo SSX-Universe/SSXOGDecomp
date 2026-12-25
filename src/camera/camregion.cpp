@@ -67,13 +67,11 @@ int CamRegion::isInState(tCamTarget* targets)
 
 INCLUDE_ASM("camera/camregion", isTargetInside__9CamRegionP10tCamTarget);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; the calls, stores and offsets are retail's (member names keep SSX Tricky's
-// offsets, 4 more than here). No stage area and no added turn in this
 // game.
 // Whether the region's target is inside it, and in the state it is for.
 int CamRegion::isTargetInside(tCamTarget* targets)
 {
-    Data->Unknown11C = Data;
+    Data->Unknown11C = reinterpret_cast<tCamDataValues*>(Data);
     t3Vector position;
     position.Vector.X = Data->Unknown03C;
     position.Vector.Y = Data->Unknown068;
@@ -85,23 +83,24 @@ int CamRegion::isTargetInside(tCamTarget* targets)
         if (limit < Data->Radius) {
             limit = Data->Radius;
         }
-        if (!(fabsf(offset.Vector.X) <= limit) || !(fabsf(offset.Vector.Y) <= limit) ||
-            !(fabsf(offset.Vector.Z) <= limit)) {
+        if (!(EA::Math::fAbs(offset.Vector.X) <= limit) || !(EA::Math::fAbs(offset.Vector.Y) <= limit) ||
+            !(EA::Math::fAbs(offset.Vector.Z) <= limit)) {
             return 0;
         }
-                t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+                t3Matrix rotation;
+        rotation.setIdentity();
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), Data->Yaw);
         rotation.rotate(t3Vector(0.0f, 1.0f, 0.0f), Data->Pitch);
         t3Vector axis = rotation * t3Vector(half, 0.0f, 0.0f);
         float amount =
             (offset.Vector.X * axis.Vector.X + offset.Vector.Y * axis.Vector.Y + offset.Vector.Z * axis.Vector.Z) /
             (half * half);
-        if (!(fabsf(amount) <= 1.0f)) {
+        if (!(EA::Math::fAbs(amount) <= 1.0f)) {
             return 0;
         }
-        offset = offset - t3Vector(axis.Vector.X * amount, axis.Vector.Y * amount, axis.Vector.Z * amount);
-        if (!(fabsf(offset.Vector.X) <= Data->Radius) || !(fabsf(offset.Vector.Y) <= Data->Radius) ||
-            !(fabsf(offset.Vector.Z) <= Data->Radius)) {
+        offset = offset - t3Vector(amount * axis.Vector.X, amount * axis.Vector.Y, amount * axis.Vector.Z);
+        if (!(EA::Math::fAbs(offset.Vector.X) <= Data->Radius) || !(EA::Math::fAbs(offset.Vector.Y) <= Data->Radius) ||
+            !(EA::Math::fAbs(offset.Vector.Z) <= Data->Radius)) {
             return 0;
         }
         if (~offset < Data->Radius) {
@@ -109,8 +108,8 @@ int CamRegion::isTargetInside(tCamTarget* targets)
         }
     } else {
         t3Vector offset = position - targets[Data->Target].Position;
-        if (!(fabsf(offset.Vector.X) <= Data->Radius) || !(fabsf(offset.Vector.Y) <= Data->Radius) ||
-            !(fabsf(offset.Vector.Z) <= Data->Radius)) {
+        if (!(EA::Math::fAbs(offset.Vector.X) <= Data->Radius) || !(EA::Math::fAbs(offset.Vector.Y) <= Data->Radius) ||
+            !(EA::Math::fAbs(offset.Vector.Z) <= Data->Radius)) {
             return 0;
         }
         if (~offset < Data->Radius) {

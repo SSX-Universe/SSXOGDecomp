@@ -710,7 +710,6 @@ void cFE3DCharFlipbookScreen::update()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", draw__23cFE3DCharFlipbookScreenP5cFont);
 #ifdef SKIP_ASM
-// 69.01%: checked against the assembly; registers, and the two loops over the name are laid out otherwise
 // Draws the flipbook: the chosen trick's name with its buttons as models, its description, and how many tricks
 // are completed.
 void cFE3DCharFlipbookScreen::draw(cFont* shown)
@@ -727,77 +726,69 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
         }
         D_00284EA8[i].Used = 0;
     }
-    cFont* font = &UnknownB3C->Unknown434;
-    float* size = &font->ScaleX;
     if (!UnknownC94) {
-        const char* name = D_00284128[UnknownBA0 * 50 + UnknownBA4].Name;
-        float fontWidth = size[0];
-        float fontHeight = size[1];
-        size[0] = fontWidth * 0.8f;
-        size[1] = fontHeight * 0.8f;
+        cFont* font = UnknownB3C->getFont();
+        float fontWidth = font->ScaleX;
+        float fontHeight = font->ScaleY;
+        font->ScaleX = fontWidth * 0.8f;
+        font->ScaleY = fontHeight * 0.8f;
         float width = 0.0f;
-        for (const char* s = name; *s; s++) {
-            char c = *s;
-            int mark;
-            for (mark = 0; mark < 13; mark++) {
-                if (c == D_00284EA8[mark].Key) {
+        for (const char* s = D_00284128[UnknownBA0 * 50 + UnknownBA4].Name; *s; s++) {
+            for (int mark = 0;; mark++) {
+                if (mark == 13) {
+                    width += UnknownB3C->getFont()->getCharWidth(*s) * 1.6f * 0.8f;
+                    break;
+                }
+                if (*s == D_00284EA8[mark].Key) {
                     width += D_00284EA8[mark].Width * 0.8f;
                     break;
                 }
             }
-            if (mark == 13) {
-                width += size[0] * font->charAdvance(c) * 1.6f * 0.8f;
-            }
         }
-        size[1] = fontHeight;
-        size[0] = fontWidth;
+        UnknownB3C->getFont()->setScale(fontWidth, fontHeight);
         float x = -width * 0.5f;
-        for (const char* t = name; *t; t++) {
-            char c = *t;
-            int mark;
-            for (mark = 0; mark < 13; mark++) {
-                if (c == D_00284EA8[mark].Key) {
+        for (const char* t = D_00284128[UnknownBA0 * 50 + UnknownBA4].Name; *t; t++) {
+            int mark = 0;
+            while (true) {
+                if (mark == 13) {
+                    float tall = 0.8f;
+                    float drop = 0.0f;
+                    if (*t == '(' || *t == ')') {
+                        tall = 1.4399999f;
+                        drop = -4.0f;
+                    }
+                    char text[2];
+                    text[0] = *t;
+                    text[1] = 0;
+                    float height = UnknownB3C->getFont()->getScaleY();
+                    float wide = UnknownB3C->getFont()->getScaleX();
+                    UnknownB3C->getFont()->setScale(wide * 0.8f, height * tall * 0.8f);
+                    textShadowed__5cFontffPCce(UnknownB3C->getFont(), x / 1.6f, drop + 117.5f, text);
+                    float advance = UnknownB3C->getFont()->getCharWidth(*t);
+                    UnknownB3C->getFont()->setScale(wide, height);
+                    x += advance * 1.6f;
                     break;
                 }
-            }
-            if (mark == 13) {
-                float tall = 0.8f;
-                float drop = 0.0f;
-                if (static_cast<unsigned int>(c - '(') < 2) {
-                    tall = 1.4399999f;
-                    drop = -4.0f;
+                if (*t == D_00284EA8[mark].Key) {
+                    ASSERT(static_cast<unsigned int>(D_00284EA8[mark].Used) < 2);
+                    int object = D_00284EA8[mark].Used == 0 ? D_00284EA8[mark].Object : D_00284EA8[mark].Second;
+                    ASSERT(object != -1);
+                    D_00284EA8[mark].Used++;
+                    showObject(object);
+                    resetObjectMatrix(object);
+                    scaleObject(object, D_00284EA8[mark].Scale * 0.8f);
+                    setObjectPosition2D(object, static_cast<int>(-x + D_00284EA8[mark].OffsetX * 0.8f),
+                                        static_cast<int>(D_00284EA8[mark].OffsetY * 1.25f + 188.0f));
+                    x += D_00284EA8[mark].Width * 0.8f;
+                    break;
                 }
-                char text[2];
-                text[0] = c;
-                text[1] = 0;
-                float height = size[1];
-                float wide = size[0];
-                size[0] = wide * 0.8f;
-                size[1] = height * tall * 0.8f;
-                textShadowed__5cFontffPCce(font, x / 1.6f, drop + 117.5f, text);
-                float advance = size[0] * font->charAdvance(*t);
-                size[1] = height;
-                size[0] = wide;
-                x += advance * 1.6f;
-            } else {
-                tFE3DTrickMark* entry = &D_00284EA8[mark];
-                ASSERT(entry->Used < 2);
-                int object = entry->Used == 0 ? entry->Object : entry->Second;
-                ASSERT(object != -1);
-                entry->Used++;
-                showObject(object);
-                resetObjectMatrix(object);
-                scaleObject(object, entry->Scale * 0.8f);
-                setObjectPosition2D(object, static_cast<int>(-x + entry->OffsetX * 0.8f),
-                              static_cast<int>(entry->OffsetY * 1.25f + 188.0f));
-                x += entry->Width * 0.8f;
+                mark++;
             }
         }
     }
     title.init();
-    title.Centred = 1;
-    title.setFont(font);
-    title.RightAligned = 0;
+    title.setLineFlags(1, 0);
+    title.setFont(UnknownB3C->getFont());
     title.setRect(-200.0f, -129.0f, 400.0f, 30.0f);
     if (!UnknownC94) {
         unsigned short text[0x200];
@@ -834,12 +825,15 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
         case 2:
             showObject(0x13B);
             break;
+        default:
+            ASSERT(0);
+            ASSERT(0);
         }
     }
     count.init();
-    count.Centred = 1;
-    count.setFont(font);
-    count.RightAligned = 0;
+    count.Centred = 0;
+    count.setLineFlags(1, 0);
+    count.setFont(UnknownB3C->getFont());
     count.setRect(-200.0f, 164.0f, 400.0f, 30.0f);
     sprintf(gTricksCompletedText, "\\%2d OF 50 TRICKS COMPLETED", UnknownBB4);
     count.addText(gTricksCompletedText);

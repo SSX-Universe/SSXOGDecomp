@@ -107,7 +107,7 @@ inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
 static inline t4Vector getZAxis(const t4Matrix& matrix)
 {
     t4Vector axis;
-    axis.Quad = matrix.Rows[2].Quad;
+    axis.quad() = matrix.Rows[2].quad();
     return axis;
 }
 
@@ -329,7 +329,6 @@ void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4
 
 INCLUDE_ASM("ai/boarderrender", addLanding__11cSnowStripsP8cBoarderf);
 #ifdef SKIP_ASM
-// 97.1%: differing rows checked against the assembly; registers.
 // Throws up a strip from a landing.
 void cSnowStrips::addLanding(cBoarder* boarder, float amount)
 {
@@ -352,9 +351,9 @@ void cSnowStrips::addLanding(cBoarder* boarder, float amount)
     t4Vector flat = boarder->Velocity - boarder->GroundNormal * (boarder->Velocity * boarder->GroundNormal);
     t4Vector side = !(flat % boarder->GroundNormal);
     t4Vector up = boarder->GroundNormal % side;
+    strip.Age = 0.0f;
     strip.Life = (speed * (0.8f / 490.53189f) + 0.2f) * kStripLife;
     strip.NumPoints = 25;
-    strip.Age = 0.0f;
     strip.Colour = boarder->Handler->TotalLight;
     strip.Position = boarder->SurfacePos + 3.0f * boarder->GroundNormal;
     strip.Velocity = throwVelocity(flat, boarder->GroundNormal);
@@ -364,8 +363,6 @@ void cSnowStrips::addLanding(cBoarder* boarder, float amount)
 
 INCLUDE_ASM("ai/boarderrender", update__11cSnowStripsP8cBoarder);
 #ifdef SKIP_ASM
-// 96.1%: differing rows checked against the assembly; registers, spill slots and the order the rider's position is
-// copied in.
 // Throws up a new strip when the rider digs an edge in, and moves the old ones.
 void cSnowStrips::update(cBoarder* boarder)
 {
@@ -386,9 +383,8 @@ void cSnowStrips::update(cBoarder* boarder)
                 tSnowStrip& strip = Strips[NewestStrip];
                 const t4Vector& normal = boarder->GroundNormal;
                 t4Vector flat = boarder->Velocity - normal * (boarder->Velocity * normal);
-                const t4Matrix& board = boarder->BoardMatrix;
-                t4Vector across(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z,
-                                board.Rows[0].Vector.W);
+                t4Vector across(boarder->BoardMatrix.Rows[0].Vector.X, boarder->BoardMatrix.Rows[0].Vector.Y, boarder->BoardMatrix.Rows[0].Vector.Z,
+                                boarder->BoardMatrix.Rows[0].Vector.W);
                 across = !(across - (across * normal) * normal);
                 t4Vector forward = !flat;
                 t4Vector side = forward % normal;
@@ -949,8 +945,6 @@ void cCarveSpray::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__11cCarveSprayP8cBoarder);
 #ifdef SKIP_ASM
-// 89.0%: differing rows checked against the assembly; stack slots of the edge and the position copies are swapped,
-// and the registers differ.
 // Descriptive name: the vector, pointing the other way when flip is set.
 static inline t4Vector flipped(const t4Vector& v, int flip)
 {
@@ -978,7 +972,7 @@ void cCarveSpray::update(cBoarder* boarder)
             particle.Unknown40[j] += acceleration * (1.0f / 60.0f);
         }
     }
-    float lean = boarder->Lean.X * (1.0f - fabsf(boarder->Brake.X));
+    float lean = boarder->Lean.X * (1.0f - EA::Math::fAbs(boarder->Brake.X));
     if (boarder->IsRidingFakie) {
         lean = -lean;
     }
@@ -989,7 +983,7 @@ void cCarveSpray::update(cBoarder* boarder)
     t4Vector edge = !((axis % boarder->GroundNormal) + (lean > 0.0f ? surface->StripTilt : -surface->StripTilt) * boarder->GroundNormal);
     float speed = boarder->Unknown160;
     float push = surface->StripPush * speed * lean;
-    float amount = maxFloat(surface->StripOpacity * (fabsf(lean) - 0.2f), 0.0f);
+    float amount = maxFloat(surface->StripOpacity * (EA::Math::fAbs(lean) - 0.2f), 0.0f);
     if (IsActive) {
         if (Width != 0.0f && (push < 0.0f) != (Width < 0.0f)) {
             IsActive = 0;
@@ -1013,7 +1007,7 @@ void cCarveSpray::update(cBoarder* boarder)
                 placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity, Width, 0.0f);
             }
         }
-    } else if (boarder->MotionState == MS_Ground && fabsf(lean) > 0.3f && boarder->HitType != tUnknown2E0_2) {
+    } else if (boarder->MotionState == MS_Ground && EA::Math::fAbs(lean) > 0.3f && boarder->HitType != tUnknown2E0_2) {
         Direction = edge;
         Width = 0.0f;
         Alpha = amount;
@@ -1487,8 +1481,6 @@ float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direct
 
 INCLUDE_ASM("ai/boarderrender", update__15cBoardTrailRingP8cBoarder);
 #ifdef SKIP_ASM
-// 98.6%: differing rows checked against the assembly; the two clears before the fade are stored in the other order,
-// and some float registers differ.
 // Descriptive names, from update. The match needs along, clamp and cBoardTrailRing::fadeEnd in line: retail
 // takes the addresses and constants again at each of them, and written in place GCC keeps them in registers.
 // The part of a vector along a unit vector.
@@ -1572,8 +1564,8 @@ void cBoardTrailRing::update(cBoarder* boarder)
                 index--;
             }
         }
-        TrailFade = 0.0f;
         HasCurrent = false;
+        TrailFade = 0.0f;
         ASSERT(static_cast<unsigned int>(NextRecord) < 100);
         Records[NextRecord].Unknown28 = Records[NextRecord].Unknown20 = Records[NextRecord].Unknown24 =
             Records[NextRecord].LeftAlpha = Records[NextRecord].RightAlpha = TrailFade;
@@ -1634,7 +1626,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
     }
     float speed = boarder->Unknown160;
     if (distance > 110.141884f || ramp == 0.0f ||
-        (speed > 138.88889f && (EA::Math::fAbs(width - LastWidth) > 10.0799465f || move * LastDirection < 0.99604887f))) {
+        (boarder->Unknown160 > 138.88889f && (EA::Math::fAbs(width - LastWidth) > 10.0799465f || move * LastDirection < 0.99604887f))) {
         t4Vector offset = half(width, side);
         t4Vector centre = above(boarder);
         LastPosition = boarder->SurfacePos;
@@ -2083,8 +2075,6 @@ cBoarderRender::~cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoarderRender);
 #ifdef SKIP_ASM
-// 79.0%: checked against the assembly; the behaviour is the same; retail copies each bone row through temporaries
-// of its own, keeps the row's address unfolded and stores the particle settings in another order.
 void debug_printf(const char* format, ...);
 
 // Descriptive name: the vector scaled to unit length, or itself when it has none.
@@ -2109,40 +2099,40 @@ void cBoarderRender::update()
     if (HasTrickBoost) {
         if (!HasHandParticles) {
             tParticleSettings settings;
+            HasHandParticles = 1;
             settings.LastPosition = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
             settings.Velocity = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
+            settings.Damp = 0.9903558f;
             settings.Count = 0.4455377f;
             settings.CountR = 0.0f;
             settings.CountRest = 0.0f;
-            settings.Life = 60;
-            settings.LifeR = 0;
             settings.StartColour = t4Vector(1.0f, 1.3134012f, 1.2891573f, 1.0417476f);
             settings.StartColourR = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
             settings.EndColour = t4Vector(0.0f, 0.0f, 0.0f, 1.2399222f);
-            HasHandParticles = 1;
             settings.EndColourR = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+            settings.Force = t4Vector(0.0f, 0.0f, -52.315754f, 60.0f) / 60.0f;
+            settings.Life = 60;
+            settings.LifeR = 0;
             settings.StartSize = 22.386444f;
             settings.StartSizeR = 0.0f;
             settings.EndSize = 2.5005205f;
             settings.EndSizeR = 0.0f;
-            settings.Damp = 0.9903558f;
-            settings.Force = t4Vector(0.0f, 0.0f, -52.315754f, 60.0f) / 60.0f;
             settings.TextureId = D_002852F8.getGame()->EffectsLoader->Textures[20];
 
             t3Vector toe0;
             t3Vector foot0;
-            foot0 = asVector3(rowOf(DefaultBones[12], 3));
-            toe0 = asVector3(rowOf(DefaultBones[11], 3));
             t3Vector direction0;
+            foot0 = getMatrixPosition(DefaultBones[12]);
+            toe0 = getMatrixPosition(DefaultBones[11]);
             direction0 = normalized(foot0 - toe0);
             settings.Position = t4Vector(foot0 + scaled3(direction0, 3.0679526f), 1.0f);
             HandParticles[0] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
 
             t3Vector toe1;
             t3Vector foot1;
-            foot1 = asVector3(rowOf(DefaultBones[8], 3));
-            toe1 = asVector3(rowOf(DefaultBones[7], 3));
             t3Vector direction1;
+            foot1 = getMatrixPosition(DefaultBones[8]);
+            toe1 = getMatrixPosition(DefaultBones[7]);
             direction1 = normalized(foot1 - toe1);
             settings.Position = t4Vector(foot1 + scaled3(direction1, 3.0679526f), 1.0f);
             HandParticles[1] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
@@ -2165,21 +2155,27 @@ void cBoarderRender::update()
             }
             t4Vector back0;
             t4Vector front0;
-            front0 = rowOf(DefaultBones[12], 3);
-            back0 = rowOf(DefaultBones[11], 3);
             t4Vector heading0;
+            front0 = getMatrixPosition(DefaultBones[12]);
+            back0 = getMatrixPosition(DefaultBones[11]);
             heading0 = !(front0 - back0);
-            D_002852F8.getGame()->ParticleMan->updateSlot(
-                HandParticles[0], front0 + 3.0679526f * heading0, Velocity * (1.0f / 60.0f));
+            {
+                t4Vector position = front0 + 3.0679526f * heading0;
+                t4Vector velocity = Velocity * (1.0f / 60.0f);
+                D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[0], position, velocity);
+            }
 
             t4Vector back1;
             t4Vector front1;
-            front1 = rowOf(DefaultBones[8], 3);
-            back1 = rowOf(DefaultBones[7], 3);
             t4Vector heading1;
+            front1 = getMatrixPosition(DefaultBones[8]);
+            back1 = getMatrixPosition(DefaultBones[7]);
             heading1 = !(front1 - back1);
-            D_002852F8.getGame()->ParticleMan->updateSlot(
-                HandParticles[1], front1 + 3.0679526f * heading1, Velocity * (1.0f / 60.0f));
+            {
+                t4Vector position = front1 + 3.0679526f * heading1;
+                t4Vector velocity = Velocity * (1.0f / 60.0f);
+                D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[1], position, velocity);
+            }
         }
     }
     if (getUnknown41C(this) == kDriver_Player) {
