@@ -47,7 +47,7 @@ void FILESYS_setcurrentpath(const char* path);
 void FILESYS_getcurrentpath(void);
 int func_00237A40(void);
 void SYNCTASK_add(int (*func)(void), int interval, int delay);
-int func_0018BB30__FPCciPi(const char* name, int mode, int* handle);
+int findDiscFileIndex__FPCciPi(const char* name, int mode, int* handle);
 }
 #endif
 

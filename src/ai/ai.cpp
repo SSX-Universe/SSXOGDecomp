@@ -132,9 +132,9 @@ public:
     int Unknown0;
 };
 
-extern "C" int func_001E9718(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
+extern "C" int queueRiderLoad(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void func_001E9510(tUnknown1E8970* loader, int flags);
-extern "C" void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
+extern "C" void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void debug_printf(const char* format, ...);
 extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai);
 extern "C" void updateBoarderPose(void* player);
@@ -309,7 +309,7 @@ void cAI::resetRace(int load, int restart)
             IsLoading = 1;
             if (!HasNewEntries && !IsRestart) {
                 for (int i = 0; i < settings.Race.Count; i++) {
-                    BoarderLoad.func_001E8970(reinterpret_cast<char*>(Boarders[i]), 1);
+                    BoarderLoad.initRiderTextures(reinterpret_cast<char*>(Boarders[i]), 1);
                 }
             }
         } else {
@@ -326,9 +326,9 @@ void cAI::resetRace(int load, int restart)
                     flags.func_001E9428();
                 }
                 if (HasNewEntries || IsRestart) {
-                    func_001E9070(&BoarderLoad, Boarders[i], 1, flags);
+                    loadRiderNow(&BoarderLoad, Boarders[i], 1, flags);
                 } else {
-                    func_001E9070(&BoarderLoad, Boarders[i], 0, flags);
+                    loadRiderNow(&BoarderLoad, Boarders[i], 0, flags);
                 }
             }
         }
@@ -687,16 +687,16 @@ void cAI::updateModelLoad(int arg)
         } else {
             flags.func_001E9428();
         }
-        LoadingSlot = func_001E9718(&BoarderLoad, Boarders[LoadingRider], 1, flags);
+        LoadingSlot = queueRiderLoad(&BoarderLoad, Boarders[LoadingRider], 1, flags);
     }
     if (LoadingSlot >= 0) {
         tUnknown1E8970* loader = &BoarderLoad;
         started = 1;
-        if (!loader->func_001E95F8(LoadingSlot)) {
+        if (!loader->isSlotLoaded(LoadingSlot)) {
             done = 0;
         } else if (LoadingRider >= 0) {
             loader->func_001E9AE8(LoadingSlot);
-            loader->func_001E9538(LoadingSlot);
+            loader->freeSlot(LoadingSlot);
             if (++LoadingRider < NumberOfRidersAllocated) {
                 tPartFlags flags;
                 if (arg && riderSettings(Boarders[LoadingRider])->Pad >= 0) {
@@ -705,7 +705,7 @@ void cAI::updateModelLoad(int arg)
                     flags.func_001E9428();
                 }
                 done = 0;
-                LoadingSlot = func_001E9718(loader, Boarders[LoadingRider], 1, flags);
+                LoadingSlot = queueRiderLoad(loader, Boarders[LoadingRider], 1, flags);
             } else {
                 LoadingSlot = -1;
                 LoadingRider = -1;
@@ -719,9 +719,9 @@ void cAI::updateModelLoad(int arg)
         if (started) {
             if (LoadingSlot >= 0) {
                 tUnknown1E8970* loader = &BoarderLoad;
-                loader->func_001E95F8(LoadingSlot);
+                loader->isSlotLoaded(LoadingSlot);
                 loader->func_001E9AE8(LoadingSlot);
-                loader->func_001E9538(LoadingSlot);
+                loader->freeSlot(LoadingSlot);
             }
             LoadingSlot = -1;
         }
@@ -980,7 +980,7 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
                     ASSERT(ai.LoadingSlot);
                     tPartFlags flags;
                     flags.func_001E93F0();
-                    ai.LoadingSlot = func_001E9718(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
+                    ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
                     break;
                 }
             }
@@ -1258,7 +1258,7 @@ void cEndRaceHandler::loadForRestart(cAI& ai)
             ai.Boarders[i]->dropModel();
             tPartFlags flags;
             flags.func_001E9428();
-            ai.LoadingSlot = func_001E9718(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
+            ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
         }
     }
     ai.IsLoading = 1;
@@ -1395,7 +1395,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             ai.Boarders[i]->dropModel();
             tPartFlags flags;
             flags.func_001E9448();
-            ai.LoadingSlot = func_001E9718(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
+            ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
         } else {
             ai.Boarders[i]->stopRider(0);
         }
@@ -1632,7 +1632,7 @@ INCLUDE_ASM("ai/ai", __3cAIi);
 #ifdef SKIP_ASM
 cAI::cAI(int bucket) : cBxObjNode(bucket)
 {
-    BoarderLoad.func_001E94D0();
+    BoarderLoad.init();
 }
 #endif
 

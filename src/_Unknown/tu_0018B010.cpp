@@ -127,24 +127,24 @@ void func_0025A770(void* base, int count, int size, tDiscCompare compare);      
 char* func_0025C0C8(char* dest, const char* src, int count);                                       // strncpy
 }
 
-unsigned char* func_0018B010();
-unsigned int func_0018B0B8(const char* path);
-void func_0018B110(int sector, int sectors, int maxFiles);
-int func_0018B300(const char* a, const char* b);
-int func_0018B320(const tDiscFile* a, const tDiscFile* b);
-int func_0018B348(const unsigned int* hash, const tDiscFile* file);
-void func_0018B358(int reason);
-void func_0018B378();
-void func_0018B488();
-void func_0018B628();
-int func_0018B850();
-int func_0018BB30(const char* name, int unused, int* index);
+unsigned char* readDiscSector();
+unsigned int hashDiscPath(const char* path);
+void addDiscDirectory(int sector, int sectors, int maxFiles);
+int compareDiscPaths(const char* a, const char* b);
+int compareDiscFiles(const tDiscFile* a, const tDiscFile* b);
+int compareHashToDiscFile(const unsigned int* hash, const tDiscFile* file);
+void onDiscInterrupt(int reason);
+void startDiscTransfer();
+void discReadThread();
+void recoverDiscRead();
+int checkDiscReadTimeout();
+int findDiscFileIndex(const char* name, int unused, int* index);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B010__Fv);
+INCLUDE_ASM("_Unknown/tu_0018B010", readDiscSector__Fv);
 #ifdef SKIP_ASM
 // Reads the sector of gDisc.Read into the buffer, until it succeeds.
-unsigned char* func_0018B010()
+unsigned char* readDiscSector()
 {
     int tries = 10;
     int done;
@@ -167,10 +167,10 @@ unsigned char* func_0018B010()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B0B8__FPCc);
+INCLUDE_ASM("_Unknown/tu_0018B010", hashDiscPath__FPCc);
 #ifdef SKIP_ASM
 // The ELF hash of a path.
-unsigned int func_0018B0B8(const char* path)
+unsigned int hashDiscPath(const char* path)
 {
     unsigned int hash = 0;
     while (*path) {
@@ -184,17 +184,17 @@ unsigned int func_0018B0B8(const char* path)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B110__Fiii);
+INCLUDE_ASM("_Unknown/tu_0018B010", addDiscDirectory__Fiii);
 #ifdef SKIP_ASM
 // 77.2%: the stack layout and register use differ; the logic follows retail.
 // Adds a directory's files to the table, its directories' too.
-void func_0018B110(int sector, int sectors, int maxFiles)
+void addDiscDirectory(int sector, int sectors, int maxFiles)
 {
     tDiscRead* read = &gDisc.Read;
     int left = sectors - 1;
     int previous = read->Sector;
     read->Sector = sector;
-    unsigned char* record = func_0018B010();
+    unsigned char* record = readDiscSector();
     record += static_cast<signed char>(record[0]); // "." and ".."
     record += static_cast<signed char>(record[0]);
 
@@ -205,7 +205,7 @@ void func_0018B110(int sector, int sectors, int maxFiles)
             }
             left--;
             read->Sector++;
-            record = func_0018B010();
+            record = readDiscSector();
         }
         if (record[0x19] & 2) {
             char name[0x10];
@@ -215,9 +215,9 @@ void func_0018B110(int sector, int sectors, int maxFiles)
             name[static_cast<signed char>(record[0x20]) + 1] = 0;
             libc__strcpy_newlib_(path, gDiscDirectory);
             libc__strcat(gDiscDirectory, name);
-            func_0018B110(getInt(record + 2),
+            addDiscDirectory(getInt(record + 2),
                           getUnsigned(record + 10) >> 11, maxFiles);
-            func_0018B010();
+            readDiscSector();
             libc__strcpy_newlib_(gDiscDirectory, path);
         } else {
             char name[0x50];
@@ -229,7 +229,7 @@ void func_0018B110(int sector, int sectors, int maxFiles)
             libc__strcat(file->Path, name);
             file->Sector = getInt(record + 2);
             file->Size = getInt(record + 10);
-            file->Hash = func_0018B0B8(file->Path);
+            file->Hash = hashDiscPath(file->Path);
             gDisc.NumFiles++;
         }
         record += static_cast<signed char>(record[0]);
@@ -238,39 +238,39 @@ void func_0018B110(int sector, int sectors, int maxFiles)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B300__FPCcT0);
+INCLUDE_ASM("_Unknown/tu_0018B010", compareDiscPaths__FPCcT0);
 #ifdef SKIP_ASM
-int func_0018B300(const char* a, const char* b)
+int compareDiscPaths(const char* a, const char* b)
 {
     return libc__strcmp(a, b);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B320__FPC9tDiscFileT0);
+INCLUDE_ASM("_Unknown/tu_0018B010", compareDiscFiles__FPC9tDiscFileT0);
 #ifdef SKIP_ASM
 // Sorts by hash; two the same make the table search by name.
-int func_0018B320(const tDiscFile* a, const tDiscFile* b)
+int compareDiscFiles(const tDiscFile* a, const tDiscFile* b)
 {
     int difference = a->Hash - b->Hash;
     if (!difference) {
-        gDisc.Compare = reinterpret_cast<tDiscCompare>(func_0018B300);
+        gDisc.Compare = reinterpret_cast<tDiscCompare>(compareDiscPaths);
     }
     return difference;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B348__FPCUiPC9tDiscFile);
+INCLUDE_ASM("_Unknown/tu_0018B010", compareHashToDiscFile__FPCUiPC9tDiscFile);
 #ifdef SKIP_ASM
-int func_0018B348(const unsigned int* hash, const tDiscFile* file)
+int compareHashToDiscFile(const unsigned int* hash, const tDiscFile* file)
 {
     return *hash - file->Hash;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B358__Fi);
+INCLUDE_ASM("_Unknown/tu_0018B010", onDiscInterrupt__Fi);
 #ifdef SKIP_ASM
 // The drive's interrupt.
-void func_0018B358(int reason)
+void onDiscInterrupt(int reason)
 {
     if (reason == 1) {
         iSignalSema(gDisc.Semaphore);
@@ -278,10 +278,10 @@ void func_0018B358(int reason)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B378__Fv);
+INCLUDE_ASM("_Unknown/tu_0018B010", startDiscTransfer__Fv);
 #ifdef SKIP_ASM
 // Starts the transfer of read->
-void func_0018B378()
+void startDiscTransfer()
 {
     tDiscRead* read = &gDisc.Read;
     if (D_002C4E9C) {
@@ -304,11 +304,11 @@ void func_0018B378()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B488__Fv);
+INCLUDE_ASM("_Unknown/tu_0018B010", discReadThread__Fv);
 #ifdef SKIP_ASM
 // 91.8%: retail reads the sector before the copy out of the buffer, and keeps -1 in a saved register.
 // The reading thread.
-void func_0018B488()
+void discReadThread()
 {
     tDiscRead* read = &gDisc.Read;
     for (;;) {
@@ -316,7 +316,7 @@ void func_0018B488()
         if (func_002497E0()) {
             if (gDisc.Timeout > 0) {
                 if (--gDisc.Retries > 0) {
-                    func_0018B378();
+                    startDiscTransfer();
                 } else {
                     gDisc.Timeout = D_002C5AA0;
                 }
@@ -348,7 +348,7 @@ void func_0018B488()
                 read->Bytes = bytes;
             }
             read->Remaining = remaining - read->Bytes;
-            func_0018B378();
+            startDiscTransfer();
         } else if (gDisc.Callback) {
             if (D_002C4E9C) {
                 D_002C4E9C(D_002C4EA0, 0, 0);
@@ -360,12 +360,12 @@ void func_0018B488()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B628__Fv);
+INCLUDE_ASM("_Unknown/tu_0018B010", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
 // 73.9%: the delay loops and the loop over the sectors are laid out differently.
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
-void func_0018B628()
+void recoverDiscRead()
 {
     long delay = 0x10000;
     for (;;) {
@@ -410,31 +410,31 @@ void func_0018B628()
         }
         delay <<= 1;
     }
-    SYNCTASK_del(func_0018B628);
+    SYNCTASK_del(recoverDiscRead);
     func_00247B40(0xB, gDiscInterruptStack, 0x800);
-    func_002479D0(func_0018B358);
+    func_002479D0(onDiscInterrupt);
     func_00264600(gDisc.Semaphore);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B850__Fv);
+INCLUDE_ASM("_Unknown/tu_0018B010", checkDiscReadTimeout__Fv);
 #ifdef SKIP_ASM
 // Each frame: gives the read up when it has taken too long.
-int func_0018B850()
+int checkDiscReadTimeout()
 {
     if (gDisc.Timeout != -1 && gDisc.Timeout < D_002C5AA0) {
         gDisc.Timeout = -1;
-        SYNCTASK_add(func_0018B628, 0, 0);
+        SYNCTASK_add(recoverDiscRead, 0, 0);
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018B8A8__FiiP9tDiscFilePFi_v);
+INCLUDE_ASM("_Unknown/tu_0018B010", initDiscFileSystem__FiiP9tDiscFilePFi_v);
 #ifdef SKIP_ASM
 // 67.0%: the stack frame and the order of the parameter records differ (the drive library's structures are guessed).
 // Makes the table of the disc's files and starts the reading thread; returns the number of files, or 0.
-int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(int))
+int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callback)(int))
 {
     MEM_fill(&gDisc, 0, sizeof(gDisc));
     MEM_fill(files, 0, maxFiles * sizeof(tDiscFile));
@@ -456,16 +456,16 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
         gDisc.Read.Sector = 0x10;
         gDisc.Mode.TryCount = 0;
         gDisc.Mode.DataPattern = 0;
-        unsigned char* descriptor = func_0018B010();
+        unsigned char* descriptor = readDiscSector();
         gDiscDirectory[0] = '/';
         gDisc.Files = files;
         gDiscDirectory[1] = 0;
-        func_0018B110(getInt(descriptor + 0x9E),
+        addDiscDirectory(getInt(descriptor + 0x9E),
                       getUnsigned(descriptor + 0xA6) >> 11, maxFiles);
-        gDisc.Compare = reinterpret_cast<tDiscCompare>(func_0018B348);
+        gDisc.Compare = reinterpret_cast<tDiscCompare>(compareHashToDiscFile);
         func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile),
-                      reinterpret_cast<tDiscCompare>(func_0018B320));
-        if (gDisc.Compare == reinterpret_cast<tDiscCompare>(func_0018B300)) {
+                      reinterpret_cast<tDiscCompare>(compareDiscFiles));
+        if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareDiscPaths)) {
             func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
         }
         tSemaParam sema;
@@ -473,7 +473,7 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
         sema.MaxCount = 0x20;
         gDisc.Semaphore = CreateSema(&sema);
         tThreadParam thread;
-        thread.Entry = func_0018B488;
+        thread.Entry = discReadThread;
         thread.Stack = gDiscThreadStack;
         thread.StackSize = sizeof(gDiscThreadStack);
         thread.InitPriority = 0xC;
@@ -483,11 +483,11 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
         if (id > 0) {
             StartThread(id, 0);
             func_00247B40(0xB, gDiscInterruptStack, 0x800);
-            func_002479D0(func_0018B358);
+            func_002479D0(onDiscInterrupt);
             gDisc.Buffer = gDiscSectorBuffer;
             gDisc.Timeout = -1;
             gDisc.Callback = callback;
-            SYNCTASK_add(func_0018B850, 0, 0);
+            SYNCTASK_add(checkDiscReadTimeout, 0, 0);
             return gDisc.NumFiles;
         }
     }
@@ -496,11 +496,11 @@ int func_0018B8A8(int unused, int maxFiles, tDiscFile* files, void (*callback)(i
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BB30__FPCciPi);
+INCLUDE_ASM("_Unknown/tu_0018B010", findDiscFileIndex__FPCciPi);
 #ifdef SKIP_ASM
 // 95.1%: retail tests the first character through the pointer it then steps.
 // Looks a file up by name; index is its place in the table, counted from 1.
-int func_0018BB30(const char* name, int unused, int* index)
+int findDiscFileIndex(const char* name, int unused, int* index)
 {
     char path[0x40];
     path[0] = '/';
@@ -519,8 +519,8 @@ int func_0018BB30(const char* name, int unused, int* index)
     *dest = 0;
 
     tDiscFile* file;
-    if (gDisc.Compare == reinterpret_cast<tDiscCompare>(func_0018B348)) {
-        unsigned int hash = func_0018B0B8(path);
+    if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareHashToDiscFile)) {
+        unsigned int hash = hashDiscPath(path);
         file = static_cast<tDiscFile*>(
             func_002599D8(&hash, gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare));
     } else {
@@ -536,11 +536,11 @@ int func_0018BB30(const char* name, int unused, int* index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BC78__FiPcii);
+INCLUDE_ASM("_Unknown/tu_0018B010", startDiscFileRead__FiPcii);
 #ifdef SKIP_ASM
 // 93.66%: retail keeps one value more in a saved register; agrees with retail when run (100 trials, 83% covered)
 // Starts reading a file: at most length bytes from offset into dest; returns how many will be read.
-int func_0018BC78(int index, char* dest, int offset, int length)
+int startDiscFileRead(int index, char* dest, int offset, int length)
 {
     tDiscFile* file = &gDisc.Files[index - 1];
     tDiscRead* read = &gDisc.Read;
@@ -616,15 +616,15 @@ int func_0018BC78(int index, char* dest, int offset, int length)
         D_002C4E9C(D_002C4EA0, read->Sector, read->Sectors);
     }
     gDisc.Retries = 3;
-    func_0018B378();
+    startDiscTransfer();
     return count;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BF30__FiPcPi);
+INCLUDE_ASM("_Unknown/tu_0018B010", getDiscFileInfo__FiPcPi);
 #ifdef SKIP_ASM
 // A file's name and size by its place in the table.
-int func_0018BF30(int index, char* name, int* size)
+int getDiscFileInfo(int index, char* name, int* size)
 {
     tDiscFile* file = &gDisc.Files[index - 1];
     if (name) {
@@ -637,12 +637,12 @@ int func_0018BF30(int index, char* name, int* size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0018B010", func_0018BF98__FPCc);
+INCLUDE_ASM("_Unknown/tu_0018B010", findDiscFile__FPCc);
 #ifdef SKIP_ASM
-tDiscFile* func_0018BF98(const char* name)
+tDiscFile* findDiscFile(const char* name)
 {
     int index;
-    if (func_0018BB30(name, 0, &index)) {
+    if (findDiscFileIndex(name, 0, &index)) {
         return &gDisc.Files[index - 1];
     }
     return 0;

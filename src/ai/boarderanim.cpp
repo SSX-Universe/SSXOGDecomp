@@ -26,11 +26,11 @@ public:
 
 class tUnknown1EAC20 {
 public:
-    bool func_001EAC78();
-    cUnknown149138* func_001EAC38(int index);
+    bool getCount();
+    cUnknown149138* getNode(int index);
     void func_001EACB0(tUnknown1EAC20* other);
-    void func_001EACF8();
-    void func_001EAC20();
+    void removeAll();
+    void initList();
 };
 
 // What the clip's rider has at 0x6CF4: its voice.
@@ -290,7 +290,7 @@ public:
     void func_001EE548();
     void func_001EE588();
 };
-extern "C" void func_001EA840(void* joint, cUnknown149138* state);
+extern "C" void addAnimToPose(void* joint, cUnknown149138* state);
 
 // What updateBoarderPose hands the pose blend: a state and its layers' clips.
 struct tPoseBlend {
@@ -419,7 +419,7 @@ int startClipState(int a, int b, int c, int d, int g, int one)
     }
     switch (desc->Flags >> 7 & 3) {
     case 0:
-        reinterpret_cast<tUnknown1EAC20*>(list)->func_001EACF8();
+        reinterpret_cast<tUnknown1EAC20*>(list)->removeAll();
         break;
     case 2:
         list->func_00148AA8();
@@ -434,7 +434,7 @@ int startClipState(int a, int b, int c, int d, int g, int one)
         list->func_00148AA8();
         frames = getClipStateFramesLeft(state);
         if (frames < 0) {
-            reinterpret_cast<tUnknown1EAC20*>(list)->func_001EACF8();
+            reinterpret_cast<tUnknown1EAC20*>(list)->removeAll();
             crossFadeClipState(list, state, 0);
             return d;
         }
@@ -1235,7 +1235,7 @@ extern "C" int func_0014BD68(void* self, cUnknown149138* state, tUnknown1EAC20* 
     if (amount == 0.0f) {
         states->func_001EACB0(reinterpret_cast<tUnknown1EAC20*>(state));
         for (int i = 0; i < 10; i++) {
-            cUnknown149138* other = states->func_001EAC38(i);
+            cUnknown149138* other = states->getNode(i);
             if (other) {
                 return other->Unknown1DC;
             }
@@ -1317,7 +1317,7 @@ extern "C" void readBoarderAnimStates(tUnknownStateRecord* self, cBxReplayFrame*
 {
     frame->read(reinterpret_cast<char*>(self), 0x1C);
     ASSERT(self->Size == 0x1C);
-    self->States.func_001EACF8();
+    self->States.removeAll();
     readClipStates(&self->States, frame);
 }
 #endif
@@ -1338,7 +1338,7 @@ INCLUDE_ASM("ai/boarderanim", updateBoarderAnim);
 extern "C" void updateBoarderAnim(cUnknown151980* self, float delta)
 {
     cUnknown148998* list = &self->Unknown20;
-    if (reinterpret_cast<tUnknown1EAC20*>(list)->func_001EAC78()) {
+    if (reinterpret_cast<tUnknown1EAC20*>(list)->getCount()) {
         cUnknown149138* end = self->Unknown20.end();
         for (cUnknown149138* state = list->Head; state != end; state = state->Next) {
             if (state->Unknown200) {
@@ -1349,7 +1349,7 @@ extern "C" void updateBoarderAnim(cUnknown151980* self, float delta)
             } else {
                 advanceClipState(state, delta);
             }
-            reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::func_001EAAF0();
+            reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::advanceBlend();
         }
         updateBoarderPose(self);
     }
@@ -1363,7 +1363,7 @@ INCLUDE_ASM("ai/boarderanim", func_0014C0F0);
 extern "C" void func_0014C0F0(cUnknown151980* self)
 {
     cUnknown148998* list = &self->Unknown20;
-    if (reinterpret_cast<tUnknown1EAC20*>(list)->func_001EAC78()) {
+    if (reinterpret_cast<tUnknown1EAC20*>(list)->getCount()) {
         cUnknown149138* found[10];
         int count = 0;
         cUnknown149138* end = self->Unknown20.end();
@@ -1428,7 +1428,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
                 }
                 blend->State->HasExtras = 1;
             }
-            func_001EA570(D_002C66A0, root, count, added);
+            blendAngleList(D_002C66A0, root, count, added);
             blend->State->Position = blendVectors(*reinterpret_cast<t3Vector*>(frame), added, blend->State->Position, kept);
             if (weight == 1.0f) {
                 break;
@@ -1579,10 +1579,10 @@ INCLUDE_ASM("ai/boarderanim", updateBoarderPose);
 extern "C" void updateBoarderPose(cUnknown151980* self)
 {
     tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(&self->Unknown20);
-    if (!list->func_001EAC78()) {
+    if (!list->getCount()) {
         return;
     }
-    ASSERT(list->func_001EAC78());
+    ASSERT(list->getCount());
     reinterpret_cast<tUnknown1EE3E8*>(self->Unknown1C + 0x6CC)->func_001EE548();
     cUnknown149138* state;
     cUnknown149138* next;
@@ -1615,7 +1615,7 @@ extern "C" void updateBoarderPose(cUnknown151980* self)
                         blend.Count = i + 1;
                     }
                     blendBoarderPose(&blend);
-                    func_001EA840(joint, state);
+                    addAnimToPose(joint, state);
                     blend.State->Unknown30 = blend.Unknown04;
                     blend.State->Next = blend.Unknown08;
                 }
@@ -4609,7 +4609,7 @@ INCLUDE_ASM("ai/boarderanim", reset__14cUnknown151980);
 #ifdef SKIP_ASM
 void cUnknown151980::reset()
 {
-    reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->func_001EACF8();
+    reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->removeAll();
     Unknown08 = 0x1A6;
     Unknown10 = 1.0f;
     *reinterpret_cast<unsigned int*>(&Unknown14) = 0xFFFFFFFFU;
@@ -4746,7 +4746,7 @@ extern "C" void* func_00151170(char* self, int character)
     for (int j = 0x15; j != -1; j--) {
     }
     reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::func_001EADD0();
-    reinterpret_cast<tUnknown1EAC20*>(first)->func_001EAC20();
+    reinterpret_cast<tUnknown1EAC20*>(first)->initList();
     int* state = reinterpret_cast<int*>(first);
     state[0x3AC / 4] = 0;
     state[0x3A8 / 4] = 0;
@@ -5539,7 +5539,7 @@ INCLUDE_ASM("ai/boarderanim", func_00152330__14cUnknown151980);
 #ifdef SKIP_ASM
 void cUnknown151980::func_00152330()
 {
-    reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->func_001EACF8();
+    reinterpret_cast<tUnknown1EAC20*>(&Unknown20)->removeAll();
     Unknown08 = 0x1A6;
     Unknown10 = 1.0f;
     Unknown14 = 0xFFFFFFFF;

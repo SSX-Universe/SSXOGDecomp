@@ -46,33 +46,33 @@ public:
     void updateKey(); // this game
     void func_0017AA98(int value);
     void func_0017AAA0();
-    void func_00182898(); // this game
+    void clearPressed(); // this game
     void func_0017AAB8(int mask);
-    void func_001828B0(int mask); // this game
+    void clearPressedButtons(int mask); // this game
     void func_0017AAD0();
-    void func_001828C8(); // this game
+    void clearKey(); // this game
     int func_0017AAD8();
-    int func_001828D0(); // this game
+    int getKey(); // this game
     float func_0017AAE0();
-    float func_001828D8(); // this game
+    float getRightStickY(); // this game
     float func_0017AAE8();
-    float func_001828E0(); // this game
+    float getRightStickX(); // this game
     float func_0017AAF0();
-    float func_001828E8(); // this game
+    float getLeftStickY(); // this game
     float func_0017AAF8();
-    float func_001828F0(); // this game
+    float getLeftStickX(); // this game
     float func_0017AB00();
-    float func_001828F8(); // this game
+    float getDirectionY(); // this game
     float func_0017AB08();
-    float func_00182900(); // this game
+    float getDirectionX(); // this game
     int func_0017AB10();
-    int func_00182908(); // this game
+    int getReleased(); // this game
     int func_0017AB28();
-    int func_00182920(); // this game
+    int getPressed(); // this game
     int func_0017AB40();
-    int func_00182938(); // this game
+    int getHeld(); // this game
     int func_0017AB48();
-    int func_00182940(); // this game
+    int isConnected(); // this game
     int func_0017AB50();
     int func_00182948(); // this game
 
@@ -169,7 +169,7 @@ public:
     void ReadPads(int read); // this game
     int GetInputs();
     cPadDevice* GetPad(int pad);
-    int func_00182690(int* pad);
+    int findKey(int* pad);
     int func_0017A898(int pad);
     int getKey(int pad); // this game
     void func_0017A8B0();

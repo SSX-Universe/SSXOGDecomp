@@ -69,13 +69,13 @@ public:
     virtual void onShow(int arg);
     virtual void onHide(int arg);
 
-    void func_001B9A78();
-    bool func_001B9F10(float position, int type); // whether a marker of this type is within 500 units
-    void func_001B9F68();
-    void func_001BAAA8(int view, float x, float y, float width, float height);
-    void func_001BBE30(int view, float x, float y, float width, float height);
-    void func_001BCF68(int index); // picks the layout for one of the views
-    float func_001BCFF0(float time, float scale); // a bounce that dies out
+    void findTrackMarkers();
+    bool hasMarkerNear(float position, int type); // whether a marker of this type is within 500 units
+    void chooseShownParts();
+    void drawPictures(int view, float x, float y, float width, float height);
+    void drawText(int view, float x, float y, float width, float height);
+    void selectLayout(int index); // picks the layout for one of the views
+    float getBounceOffset(float time, float scale); // a bounce that dies out
 
     /* 0x01C */ int NumMarkers;
     /* 0x020 */ float MarkerPositions[25];

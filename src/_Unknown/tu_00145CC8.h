@@ -196,7 +196,7 @@ public:
 };
 
 // The list of the clips a rider is playing: a ring of cUnknown149138 whose head is the node inside the list.
-extern "C" void func_001EA570(void* out, const void* next, int count, float amount);
+extern "C" void blendAngleList(void* out, const void* next, int count, float amount);
 
 // The part of a state a replay keeps (from 0x1D4).
 struct tUnknownClipStateRecord {
@@ -308,7 +308,7 @@ class cAsyncBigFile {
 public:
     cAsyncBigFile();
     ~cAsyncBigFile();
-    int func_002196A0(const char* name, int priority, int unknown, int flags);
+    int requestFile(const char* name, int priority, int unknown, int flags);
     void func_002193F0(const char* path, int flags);
     void close();
     void* takeFile(int handle, int flags, const char* name);

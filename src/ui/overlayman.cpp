@@ -242,7 +242,7 @@ void drawWrappedText(const char* text, float x, float y, float width, float scal
         if (flags & 1) {
             x -= textWidth * 0.5f;
         }
-        font->func_001A1470(scale, x, y, text);
+        font->textShadowed(scale, x, y, text);
         return;
     }
     char* ends[12];
@@ -289,7 +289,7 @@ void drawWrappedText(const char* text, float x, float y, float width, float scal
     while (true) {
         **end = 0;
         float lineWidth = font->textExtent(line, 0, scale);
-        font->func_001A1470(scale, x - lineWidth * 0.5f, y, line);
+        font->textShadowed(scale, x - lineWidth * 0.5f, y, line);
         if (*end == current) {
             break;
         }
@@ -1360,27 +1360,27 @@ void cBackdropOverlay::drawPromptMessage()
     const unsigned short** lines = reinterpret_cast<const unsigned short**>(&UnknownCC);
     for (int i = 0; i < 2 && lines[i]; i++) {
         int width = font->textExtent(lines[i], 0, 1.0f);
-        font->func_001A1368(left + (UnknownE0 - width) * 0.5f, y, lines[i]);
+        font->textShadowed(left + (UnknownE0 - width) * 0.5f, y, lines[i]);
         y += 30.0f;
     }
     float x = left + UnknownE8;
     if (UnknownD4) {
         drawPicture(this, 0x58, 0, x, y, 1.0f, 1.0f);
         x += 23.0f;
-        font->func_001A1368(x, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD4));
+        font->textShadowed(x, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD4));
         int width = font->textExtent(reinterpret_cast<const unsigned short*>(UnknownD4), 0, 1.0f);
         x += width + 40.0f - 23.0f;
     }
     if (UnknownDC) {
         drawPicture(this, 0x56, 0, x, y, 1.0f, 1.0f);
         x += 23.0f;
-        font->func_001A1368(x, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownDC));
+        font->textShadowed(x, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownDC));
         int width = font->textExtent(reinterpret_cast<const unsigned short*>(UnknownDC), 0, 1.0f);
         x += width + 40.0f - 23.0f;
     }
     if (UnknownD8) {
         drawPicture(this, 0x57, 0, x, y, 1.0f, 1.0f);
-        font->func_001A1368(x + 23.0f, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD8));
+        font->textShadowed(x + 23.0f, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD8));
         font->textExtent(reinterpret_cast<const unsigned short*>(UnknownD8), 0, 1.0f);
     }
     D_00295E90.SetDrawLayer(layer);
@@ -1466,7 +1466,7 @@ void drawDialogue(cBackdropOverlay* overlay, void* title, const unsigned short**
     float middle = left + width * 0.5f;
     if (heading) {
         int titleWidth = font->textExtent(heading, 0, 1.2f);
-        font->func_001A1578(1.2f, middle - titleWidth * 0.5f, y - 4.0f, heading);
+        font->textShadowed(1.2f, middle - titleWidth * 0.5f, y - 4.0f, heading);
         y += 30.0f;
     }
     float x = left + 45.0f;
@@ -1475,7 +1475,7 @@ void drawDialogue(cBackdropOverlay* overlay, void* title, const unsigned short**
         if (i == selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
-        font->func_001A1368(x, y, texts[i]);
+        font->textShadowed(x, y, texts[i]);
         y += line;
     }
     D_00295E90.SetDrawLayer(layer);
@@ -1527,7 +1527,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     if (title) {
         int titleWidth = font->textExtent(title, 0, 1.0f);
-        font->func_001A1368(middle - titleWidth * 0.5f, lineY, title);
+        font->textShadowed(middle - titleWidth * 0.5f, lineY, title);
         lineY += 30.0f;
     }
     float left = x + 45.0f;
@@ -1536,7 +1536,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
         if (j == selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
-        font->func_001A1368(left, lineY, lines[j]);
+        font->textShadowed(left, lineY, lines[j]);
         lineY += line;
     }
     D_00295E90.SetDrawLayer(layer);
@@ -1788,7 +1788,7 @@ void cResultsOverlay::renderFront()
             } else if (colour == 1) {
                 gShapeRenderer.setColour(1.0f, 1.0f, 0.3f, 0.3f);
             }
-            menu->func_001A1368(x, D_002C5218, heading);
+            menu->textShadowed(x, D_002C5218, heading);
         }
     }
 
@@ -1825,7 +1825,7 @@ void cResultsOverlay::renderFront()
                     x = gResultsColumnPositions[column];
                     break;
                 }
-                font->func_001A1368(x, gResultsRowPositions[row], cell);
+                font->textShadowed(x, gResultsRowPositions[row], cell);
             }
         }
     }
@@ -1846,7 +1846,7 @@ void cResultsOverlay::renderFront()
             if (i == Selected) {
                 gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
             }
-            menu->func_001A1368(x, y, Prompts[i].Text);
+            menu->textShadowed(x, y, Prompts[i].Text);
             y -= line;
         }
     }
@@ -1942,7 +1942,7 @@ void cPauseMenuOverlay::renderBack()
     D_00295E90.SetDrawLayer(0xE);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawPicture(this, 0x57, 0x20, x, y + fontHeight * 0.35f, 1.0f, 1.0f);
-    font->func_001A1368(UnknownC0 + 45.0f, y, title);
+    font->textShadowed(UnknownC0 + 45.0f, y, title);
 }
 #endif
 
@@ -2348,7 +2348,7 @@ void cPauseMenuOverlay::drawOptionsMenu()
     float x = menu->Unknown08 + menu->Unknown00 * 0.5f - titleWidth * 0.5f;
     float y = menu->Unknown0C + 30.0f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    font->func_001A1368(x, y, reinterpret_cast<const unsigned short*>(menu->Unknown10C));
+    font->textShadowed(x, y, reinterpret_cast<const unsigned short*>(menu->Unknown10C));
     y += 30.0f;
     float valueX = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
     for (int i = 0; i < menu->Count; i++) {
@@ -2357,14 +2357,14 @@ void cPauseMenuOverlay::drawOptionsMenu()
         if (i == menu->Selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
-        font->func_001A1368(menu->Unknown08 + 45.0f, y, item->Unknown14);
+        font->textShadowed(menu->Unknown08 + 45.0f, y, item->Unknown14);
         switch (item->Type) {
         case 7:
-            font->func_001A1368(valueX, y, gPauseOptionTexts[item->Value]);
+            font->textShadowed(valueX, y, gPauseOptionTexts[item->Value]);
             break;
         case 9: {
             const char* audio = reinterpret_cast<const char*>(gpBXAudio);
-            font->func_001A1470(1.0f, valueX, y,
+            font->textShadowed(1.0f, valueX, y,
                                 audio + *reinterpret_cast<const int*>(audio + 0x35F80) * 32 + 0x35B7C);
             break;
         }
@@ -2585,7 +2585,7 @@ void cPopAsyncLoadOverlay::renderFront()
 {
     cFont* font = D_002852F8.getGame()->MenuFont;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    font->func_001A1260(560.0f, 440.0f, "Loading...");
+    font->textShadowed(560.0f, 440.0f, "Loading...");
 }
 #endif
 
@@ -2774,7 +2774,7 @@ void cPopFinishOverlay::renderFront()
             cFont* font = D_002852F8.getGame()->TitleFont;
             int width = font->textExtent(text, 0, Unknown28);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-            font->func_001A1578(Unknown28, Unknown1C - width / 2, y, text);
+            font->textShadowed(Unknown28, Unknown1C - width / 2, y, text);
         }
     }
     ASSERT(this); // inferred: it keeps the call above from becoming a jump
@@ -3452,7 +3452,7 @@ void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, int align, float x
     float top = y + line;
     ASSERT(height > 0.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-    font->func_001A1578(1.2f, titleX, y, title);
+    font->textShadowed(1.2f, titleX, y, title);
     text.func_0019AF40(left, top, width, height);
     text.func_0019B000(reinterpret_cast<const char*>(rider) + 8);
     text.func_0019B0E0();
@@ -3904,7 +3904,7 @@ void cNextRaceOverlay::renderFront()
     char* members = reinterpret_cast<char*>(this);
     if (*reinterpret_cast<unsigned short*>(members + 0x44)) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        font->func_001A1578(1.1f, *reinterpret_cast<float*>(members + 0x104), 125.0f,
+        font->textShadowed(1.1f, *reinterpret_cast<float*>(members + 0x104), 125.0f,
                             reinterpret_cast<unsigned short*>(members + 0x44));
     }
     cUnknown19AA08 text;
@@ -3923,15 +3923,15 @@ void cNextRaceOverlay::renderFront()
         const unsigned short* third = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x49);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         float x = *reinterpret_cast<float*>(members + 0x1D0) + 60.0f;
-        font->func_001A1368(x, 182.0f, first);
-        font->func_001A1368(x, 252.0f, second);
-        font->func_001A1368(x, 322.0f, third);
+        font->textShadowed(x, 182.0f, first);
+        font->textShadowed(x, 252.0f, second);
+        font->textShadowed(x, 322.0f, third);
     }
     if (ShowsMedals) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         float y = 210.0f;
         for (int i = 0; i < 3; i++) {
-            font->func_001A1368(445.0f, y, reinterpret_cast<unsigned short*>(members + 0x10C) + i * 0x20);
+            font->textShadowed(445.0f, y, reinterpret_cast<unsigned short*>(members + 0x10C) + i * 0x20);
             y += 40.0f;
         }
     }
@@ -4118,7 +4118,7 @@ void cUnlockedOverlay::renderFront()
     cFont* font = D_002852F8.getGame()->TitleFont;
     int width = font->textExtent(text(0x6F), 0, 1.2f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-    font->func_001A1578(1.2f, 320.0f - width * 0.5f, 85.0f, text(0x6F));
+    font->textShadowed(1.2f, 320.0f - width * 0.5f, 85.0f, text(0x6F));
     float line = font->MaxCharHeight + 85.0f + 3.0f + 6.0f;
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(3);
@@ -4133,12 +4133,12 @@ void cUnlockedOverlay::renderFront()
         if (names[0]) {
             int nameWidth = big->textExtent(names[0], 0, 1.2f);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-            big->func_001A1470(1.2f, 320.0f - nameWidth / 2, 120.0f, names[0]);
+            big->textShadowed(1.2f, 320.0f - nameWidth / 2, 120.0f, names[0]);
         }
         if (details[0]) {
             int detailWidth = small->textExtent(details[0], 0, 1.2f);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-            small->func_001A1470(1.2f, 320.0f - detailWidth / 2, 145.0f, details[0]);
+            small->textShadowed(1.2f, 320.0f - detailWidth / 2, 145.0f, details[0]);
         }
     } else {
         cFont* big = D_002852F8.getGame()->TitleFont;
@@ -4148,12 +4148,12 @@ void cUnlockedOverlay::renderFront()
             if (names[i]) {
                 int nameWidth = big->textExtent(names[i], 0, 1.2f);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-                big->func_001A1470(1.2f, x - nameWidth / 2, 120.0f, names[i]);
+                big->textShadowed(1.2f, x - nameWidth / 2, 120.0f, names[i]);
             }
             if (details[i]) {
                 int detailWidth = small->textExtent(details[i], 0, 1.2f);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-                small->func_001A1470(1.2f, x - detailWidth / 2, 145.0f, details[i]);
+                small->textShadowed(1.2f, x - detailWidth / 2, 145.0f, details[i]);
             }
             x += 280.0f;
         }
@@ -4165,7 +4165,7 @@ void cUnlockedOverlay::renderFront()
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         for (int i = 0; i < 3; i++) {
             int lineWidth = small->textExtent(lines[i], 0, 1.2f);
-            small->func_001A1578(1.2f, 320.0f - lineWidth * 0.5f, y, lines[i]);
+            small->textShadowed(1.2f, 320.0f - lineWidth * 0.5f, y, lines[i]);
             y += 20.0f;
         }
     }
@@ -4323,9 +4323,9 @@ void cHiScoreRecordOverlay::renderFront()
                 char mark[] = "END";
                 tRect rect;
                 font->textExtent("END", &rect, 1.0f);
-                font->func_001A1260(x - static_cast<int>(rect.W) / 2, y - 7.0f, "END");
+                font->textShadowed(x - static_cast<int>(rect.W) / 2, y - 7.0f, "END");
             } else {
-                font->func_001A2390(letter, x, y, 1.0f);
+                font->textCentredShadowed(letter, x, y, 1.0f);
             }
             x += 35.0f;
         }
@@ -4334,17 +4334,17 @@ void cHiScoreRecordOverlay::renderFront()
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x438) == 0) {
         float buttonY = 432.0f;
         for (int i = 0; i < 2; i++) {
-            menuFont->func_001A1368(570.0f, buttonY, D_002C5208[i]);
+            menuFont->textShadowed(570.0f, buttonY, D_002C5208[i]);
             buttonY += 20.0f;
         }
     }
     if (members[0x54]) {
         gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0);
-        font->func_001A1260(gResultsColumnPositions[1], *reinterpret_cast<float*>(members + 0x44), members + 0x54);
+        font->textShadowed(gResultsColumnPositions[1], *reinterpret_cast<float*>(members + 0x44), members + 0x54);
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     int width = menuFont->textExtent(title, 0, 1.0f);
-    menuFont->func_001A1368(320.0f - width / 2, 265.0f, title);
+    menuFont->textShadowed(320.0f - width / 2, 265.0f, title);
 }
 #endif
 
@@ -4569,7 +4569,7 @@ extern "C" void drawSaving(cSaveOverlay* overlay)
     float width = font->textExtent(text, 0, 1.0f);
     float x = 159.2f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    font->func_001A1368(320.0f - width * 0.5f, 147.0f, text);
+    font->textShadowed(320.0f - width * 0.5f, 147.0f, text);
     D_00295E90.func_0011ECD8(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     for (int i = 0; i < 14; i++) {
@@ -4607,7 +4607,7 @@ INCLUDE_ASM("ui/overlayman", drawSaveScreen);
 #ifdef SKIP_ASM
 // 76.0%: checked against the assembly; registers; retail also loads the card's slot number before the call of
 // func_00211DA0 and does not use it
-void func_0016C040(cPS2MemCard* card, unsigned short* name);
+void getCardStatus(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
 extern "C" void drawSaveScreen(cSaveOverlay* overlay)
 {
@@ -4664,13 +4664,13 @@ extern "C" void drawSaveScreen(cSaveOverlay* overlay)
     func_0019A8F0(line, "%s %d", text(0x84), *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0xC) + 1);
     int width = font->textExtent(line, 0, 1.0f);
     gShapeRenderer.setColour(normal);
-    font->func_001A1368(128.0f - width * 0.5f, 67.2f, line);
+    font->textShadowed(128.0f - width * 0.5f, 67.2f, line);
 
     unsigned short name[0x80];
-    func_0016C040(overlay->cMCOverlayManager::Unknown16C, name);
+    getCardStatus(overlay->cMCOverlayManager::Unknown16C, name);
     int nameWidth = font->textExtent(name, 0, 0.8f);
     gShapeRenderer.setColour(normal);
-    font->func_001A1578(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);
+    font->textShadowed(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);
 
     D_00295E90.SetDrawLayer(0xE);
     float y = 168.0f;
@@ -4690,8 +4690,8 @@ extern "C" void drawSaveScreen(cSaveOverlay* overlay)
         // (retail too sets this over the chosen colour)
         gShapeRenderer.setColour(normal);
         func_0019A8F0(line, "%d", i + 1);
-        font->func_001A1368(230.40001f, y, line);
-        font->func_001A1368(288.0f, y, title);
+        font->textShadowed(230.40001f, y, line);
+        font->textShadowed(288.0f, y, title);
         y += 36.0f;
     }
 
@@ -4704,13 +4704,13 @@ extern "C" void drawSaveScreen(cSaveOverlay* overlay)
     float y2 = step * 4.0f + 340.8f;
     float y3 = step * 3.0f + 340.8f;
     gShapeRenderer.setColour(overlay->cMCOverlayManager::Unknown0C ? normal : faded);
-    font->func_001A1368(531.2f, y1, first);
+    font->textShadowed(531.2f, y1, first);
     y1 += -2.0f;
     gShapeRenderer.setColour(overlay->cMCOverlayManager::mCanLoadFrom ? normal : faded);
-    font->func_001A1368(531.2f, y2, second);
+    font->textShadowed(531.2f, y2, second);
     y2 += -2.0f;
     gShapeRenderer.setColour(overlay->cMCOverlayManager::mCanDelete ? normal : faded);
-    font->func_001A1368(531.2f, y3, third);
+    font->textShadowed(531.2f, y3, third);
     gShapeRenderer.setColour(overlay->cMCOverlayManager::Unknown0C ? normal : faded);
     y3 += -2.0f;
     drawPicture(overlay, 0x58, 0, 503.2f, y1, 1.0f, 1.0f);
@@ -4787,11 +4787,11 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
         drawPicture(this, yesPicture, 0, buttonX, y, 1.0f, 1.0f);
         float textY = y + 1.0f;
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        font->func_001A1368(buttonX + 24.0f, textY, yes);
+        font->textShadowed(buttonX + 24.0f, textY, yes);
         buttonX = x + gap;
         drawPicture(this, noPicture, 0, buttonX, y, 1.0f, 1.0f);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        font->func_001A1368(buttonX + 24.0f, textY, no);
+        font->textShadowed(buttonX + 24.0f, textY, no);
     } else if (yes || no) {
         const unsigned short* answer = yes ? yes : no;
         int answerWidth = font->textExtent(answer, 0, 1.0f);
@@ -4799,7 +4799,7 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
         float x = middle - (answerWidth + 24.0f) * 0.5f;
         drawPicture(this, yesPicture, 0, x, y, 1.0f, 1.0f);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        font->func_001A1368(x + 24.0f, y + 1.0f, answer);
+        font->textShadowed(x + 24.0f, y + 1.0f, answer);
     }
 }
 #endif

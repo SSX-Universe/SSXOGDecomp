@@ -58,11 +58,11 @@ void cPS2TexMan::Init()
     MipAddresses[MIP_8BIT_HIGH] = 0;
     MipAddresses[MIP_8BIT] = 0;
     MipAddresses[MIP_32BIT] = 0;
-    func_001CF988();
+    UpdateLodSettings();
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001CF988__10cPS2TexMan);
+INCLUDE_ASM("render/bxps2tex", UpdateLodSettings__10cPS2TexMan);
 #ifdef SKIP_ASM
 // The course's texture filter settings as read here (descriptive names): a number and L for one view, then for more.
 struct tCourseFilter {
@@ -75,7 +75,7 @@ struct tCourseFilter {
 };
 
 // TEX1's K is -log2 of the number, shifted by L, with four fraction bits.
-void cPS2TexMan::func_001CF988()
+void cPS2TexMan::UpdateLodSettings()
 {
     cGame* game = D_002852F8.Game;
     tCourseFilter* course;
@@ -893,7 +893,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         Slots[i].Texture = -1;
         address += 4;
     }
-    func_001CF988();
+    UpdateLodSettings();
     for (int i = 0; i < NumTextures; i++) {
         switch (Textures[i].Kind) {
         case 0:
@@ -976,10 +976,10 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D21D0__10cPS2TexMan);
+INCLUDE_ASM("render/bxps2tex", UpdateTextures__10cPS2TexMan);
 #ifdef SKIP_ASM
 // Lets the wanted values of the textures decay.
-void cPS2TexMan::func_001D21D0()
+void cPS2TexMan::UpdateTextures()
 {
     for (int i = 0; i < NumTextures; i++) {
         Textures[i].Priority = Textures[i].Priority * 0.8f;
@@ -1000,9 +1000,9 @@ void cPS2TexMan::beginLoad(int flags)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2340__10cPS2TexMan);
+INCLUDE_ASM("render/bxps2tex", freeTextures__10cPS2TexMan);
 #ifdef SKIP_ASM
-void cPS2TexMan::func_001D2340()
+void cPS2TexMan::freeTextures()
 {
     for (int i = 0; i < NumTextures; i++) {
         if (Textures[i].DataMemory) {
@@ -1062,9 +1062,9 @@ int cPS2TexMan::EvictBlock(int size, int skip)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D2548__10cPS2TexMani);
+INCLUDE_ASM("render/bxps2tex", EvictSlot__10cPS2TexMani);
 #ifdef SKIP_ASM
-int cPS2TexMan::func_001D2548(int skip)
+int cPS2TexMan::EvictSlot(int skip)
 {
     int best = -1;
     float bestPriority = 0.0f;
@@ -1141,7 +1141,7 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
     case 0x13:
     case 0x1B:
         if (texture->Slot < 0) {
-            texture->Slot = func_001D2548(otherSlot);
+            texture->Slot = EvictSlot(otherSlot);
             Slots[texture->Slot].Texture = textureId;
             AddClutUploadPacket(textureId, packet, Slots[texture->Slot].Address);
         }
@@ -1413,7 +1413,7 @@ void cPS2DrawStateMan::Clear()
     CurrentTexStateValid = false;
     CurrentStateValid = false;
     CurrentDrawState = 0;
-    func_001D3018(&Current);
+    SetDefaultState(&Current);
     NumViewStates = 0;
     CurrentUnknown1C = -1;
     NumWindows = 0;
@@ -1421,9 +1421,9 @@ void cPS2DrawStateMan::Clear()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3018__16cPS2DrawStateManP12tRenderState);
+INCLUDE_ASM("render/bxps2tex", SetDefaultState__16cPS2DrawStateManP12tRenderState);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D3018(tRenderState* state)
+void cPS2DrawStateMan::SetDefaultState(tRenderState* state)
 {
     state->Unknown00 = 0;
     state->Unknown04 = 0;
@@ -1455,9 +1455,9 @@ void cPS2DrawStateMan::ClearBuckets()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D30A0__16cPS2DrawStateMan);
+INCLUDE_ASM("render/bxps2tex", SortDrawStates__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D30A0()
+void cPS2DrawStateMan::SortDrawStates()
 {
     func_0023BD40(NumSorted, SortKeys, SortTemp);
     for (int i = 0; i < NumSorted; i++) {
@@ -1468,9 +1468,9 @@ void cPS2DrawStateMan::func_001D30A0()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3138__16cPS2DrawStateMan);
+INCLUDE_ASM("render/bxps2tex", SelectTexState__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D3138()
+void cPS2DrawStateMan::SelectTexState()
 {
     ASSERT(CurrentTextureA >= -1 && CurrentTextureA < D_002913B0.TexMan->NumTextures);
     ASSERT(CurrentTextureB >= -1 && CurrentTextureB < D_002913B0.TexMan->NumTextures);
@@ -1498,13 +1498,13 @@ void cPS2DrawStateMan::func_001D3138()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D32B8__16cPS2DrawStateMani);
+INCLUDE_ASM("render/bxps2tex", SelectDrawState__16cPS2DrawStateMani);
 // 99.6%: two loads of the current state come out the other way round
 #ifdef SKIP_ASM
 // 99.57%: checked against the assembly; the behaviour is the same; the order of the new node's stores
 // Makes the draw state node of the current state current: one already queued with the current textures, or a new one.
 // A linked node (linked != 0) hangs off the last node instead of being sorted on its own.
-void cPS2DrawStateMan::func_001D32B8(int linked)
+void cPS2DrawStateMan::SelectDrawState(int linked)
 {
     ASSERT(CurrentTexStateValid);
     if (CurrentStateValid) {
@@ -1513,7 +1513,7 @@ void cPS2DrawStateMan::func_001D32B8(int linked)
     tDrawStateNode* last = CurrentDrawState;
     tDrawStateNode* first = CurrentTexState->DrawStates;
     for (tDrawStateNode* node = first; node != 0; node = node->Next) {
-        if (func_001D5A98(&node->State, &Current) && node->Unknown5C == 0 && node->Unknown44 == CurrentUnknown1C &&
+        if (isSameDrawState(&node->State, &Current) && node->Unknown5C == 0 && node->Unknown44 == CurrentUnknown1C &&
             node->Unknown48 == CurrentUnknown20) {
             CurrentDrawState = node;
             CurrentStateValid = true;
@@ -1538,7 +1538,7 @@ void cPS2DrawStateMan::func_001D32B8(int linked)
         last->Unknown60 = added;
         last->Unknown5C = 1;
     } else {
-        int key = func_001D5BE8();
+        int key = getSortKey();
         added->SortKey = key;
         int index = NumSorted;
         ASSERT(index < 0x1000);
@@ -1549,19 +1549,19 @@ void cPS2DrawStateMan::func_001D32B8(int linked)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3518__16cPS2DrawStateManii);
+INCLUDE_ASM("render/bxps2tex", SetZBuffer__16cPS2DrawStateManii);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D3518(int a, int b)
+void cPS2DrawStateMan::SetZBuffer(int a, int b)
 {
     ZBufferFormat = a;
     ZBufferPage = b;
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3530__16cPS2DrawStateManRC15tDeferViewState);
+INCLUDE_ASM("render/bxps2tex", SelectViewState__16cPS2DrawStateManRC15tDeferViewState);
 #ifdef SKIP_ASM
 // Keeps a copy of a view's matrices for the draw calls that follow.
-void cPS2DrawStateMan::func_001D3530(const tDeferViewState& view)
+void cPS2DrawStateMan::SelectViewState(const tDeferViewState& view)
 {
     ASSERT(NumViewStates < 8);
     ViewStates[NumViewStates].World = view.World;
@@ -1579,10 +1579,10 @@ void cPS2DrawStateMan::func_001D3530(const tDeferViewState& view)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3748__16cPS2DrawStateManPC11tWindowRect);
+INCLUDE_ASM("render/bxps2tex", SetScissor__16cPS2DrawStateManPC11tWindowRect);
 #ifdef SKIP_ASM
 // Adds a window rectangle to the frame's list and makes it the current one.
-void cPS2DrawStateMan::func_001D3748(const tWindowRect* window)
+void cPS2DrawStateMan::SetScissor(const tWindowRect* window)
 {
     ASSERT(NumWindows < 64);
     int index = NumWindows;
@@ -1596,9 +1596,9 @@ void cPS2DrawStateMan::func_001D3748(const tWindowRect* window)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D37B0__16cPS2DrawStateManii);
+INCLUDE_ASM("render/bxps2tex", SetTextures__16cPS2DrawStateManii);
 #ifdef SKIP_ASM
-void cPS2DrawStateMan::func_001D37B0(int textureA, int textureB)
+void cPS2DrawStateMan::SetTextures(int textureA, int textureB)
 {
     if (CurrentTextureA != textureA || CurrentTextureB != textureB) {
         ASSERT(textureA >= -1 && textureA < D_002913B0.TexMan->NumTextures);
@@ -1610,10 +1610,10 @@ void cPS2DrawStateMan::func_001D37B0(int textureA, int textureB)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3828__16cPS2DrawStateManRC12tRenderState);
+INCLUDE_ASM("render/bxps2tex", setState__16cPS2DrawStateManRC12tRenderState);
 #ifdef SKIP_ASM
 // Takes over a whole draw state; a difference means the draw state node has to be looked up again.
-void cPS2DrawStateMan::func_001D3828(const tRenderState& state)
+void cPS2DrawStateMan::setState(const tRenderState& state)
 {
     if (state.Unknown00 != Current.Unknown00) {
         Current.Unknown00 = state.Unknown00;
@@ -1691,10 +1691,10 @@ INCLUDE_ASM("render/bxps2tex", AddDMA__16cPS2DrawStateManPUlT1i);
 void cPS2DrawStateMan::AddDMA(unsigned long* start, unsigned long* end, int linked)
 {
     if (!CurrentTexStateValid) {
-        func_001D3138();
+        SelectTexState();
     }
     if (!CurrentStateValid) {
-        func_001D32B8(linked);
+        SelectDrawState(linked);
     }
     if (CurrentDrawState->ChainStart == 0) {
         CurrentDrawState->ChainStart = start;
@@ -1708,22 +1708,22 @@ void cPS2DrawStateMan::AddDMA(unsigned long* start, unsigned long* end, int link
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3AA0__16cPS2DrawStateManRPUl);
+INCLUDE_ASM("render/bxps2tex", BuildChain__16cPS2DrawStateManRPUl);
 // 74.4%: one more saved register here (a constant is kept out of the loop), so the frame differs
 #ifdef SKIP_ASM
 // 73.71%: checked against the assembly; the behaviour is the same; one more saved register here (a constant is kept
 // out of the loop), so the frame differs
 // Closes the frame's draw call list: sorts the draw states and chains their packets into the list at chain.
-unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
+unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
 {
     CurrentUnknown20 = -1;
     CurrentUnknown1C = -1;
     tTexStateNode* texState = 0;
     unsigned long* start = chain;
     cPS2TexMan* texMan = D_002913B0.TexMan;
-    func_001D3018(&Current);
-    func_001D3CA8(chain);
-    func_001D30A0();
+    SetDefaultState(&Current);
+    WriteDrawState(chain);
+    SortDrawStates();
     for (int i = 0; i < NumSorted; i++) {
         for (tDrawStateNode* node = Sorted[SortKeys[i] >> 16]; node; node = node->Unknown60) {
             if (texState != node->TexState) {
@@ -1739,7 +1739,7 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
                     texMan->EnsureResident(idB, 2, chain);
                 }
             }
-            func_001D3DD8(node, node->Unknown44, node->Unknown48, chain);
+            SetupDrawState(node, node->Unknown44, node->Unknown48, chain);
             node->ChainEnd[0] = 0x60000000;
             node->ChainEnd[1] = 0;
             *chain++ = static_cast<unsigned long>(reinterpret_cast<unsigned int>(node->ChainStart)) << 32 | 0x50000000;
@@ -1755,13 +1755,13 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3CA8__16cPS2DrawStateManRPUl);
+INCLUDE_ASM("render/bxps2tex", WriteDrawState__16cPS2DrawStateManRPUl);
 #ifdef SKIP_ASM
 // Builds the packet that sets every register to the default state.
-void cPS2DrawStateMan::func_001D3CA8(unsigned long*& packet)
+void cPS2DrawStateMan::WriteDrawState(unsigned long*& packet)
 {
     tRenderState state;
-    func_001D3018(&state);
+    SetDefaultState(&state);
     unsigned long* p = packet;
     *p++ = 0x10000001;
     p[0] = 0;
@@ -1780,7 +1780,7 @@ void cPS2DrawStateMan::func_001D3CA8(unsigned long*& packet)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D3DD8__16cPS2DrawStateManP14tDrawStateNodeiiRPUl);
+INCLUDE_ASM("render/bxps2tex", SetupDrawState__16cPS2DrawStateManP14tDrawStateNodeiiRPUl);
 #ifdef SKIP_ASM
 // 93.84%: checked against the assembly; the behaviour is the same; store order, and retail jumps to the last WriteTest
 // instead of calling it
@@ -1801,7 +1801,7 @@ static inline void openPacket(unsigned long*& packet, bool& open)
 // 93.8%: the same tests, stores and calls; retail loads some members again in another order and its last call is a
 // tail jump.
 // Applies what differs between the draw state and the one last applied.
-void cPS2DrawStateMan::func_001D3DD8(tDrawStateNode* node, int viewState, int window, unsigned long*& packet)
+void cPS2DrawStateMan::SetupDrawState(tDrawStateNode* node, int viewState, int window, unsigned long*& packet)
 {
     bool open = false;
     if (window != CurrentUnknown20) {
@@ -2758,9 +2758,9 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D5A98__FPC12tRenderStateT0);
+INCLUDE_ASM("render/bxps2tex", isSameDrawState__FPC12tRenderStateT0);
 #ifdef SKIP_ASM
-bool func_001D5A98(const tRenderState* a, const tRenderState* b)
+bool isSameDrawState(const tRenderState* a, const tRenderState* b)
 {
     if (a->Unknown00 == b->Unknown00 && a->Unknown04 == b->Unknown04 && a->Unknown08 == b->Unknown08 &&
            a->Unknown0C == b->Unknown0C && a->Unknown10 == b->Unknown10 && a->Unknown14 == b->Unknown14 &&
@@ -2785,12 +2785,12 @@ bool hasTextures(tTexStateNode* node, int a, int b)
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D5BE8__16cPS2DrawStateMan);
+INCLUDE_ASM("render/bxps2tex", getSortKey__16cPS2DrawStateMan);
 // 91.4%: register allocation, and where the mode is loaded
 #ifdef SKIP_ASM
 // 91.35%: checked against the assembly; the behaviour is the same; register allocation, and where the mode is loaded
 // The current draw state's sort key.
-int cPS2DrawStateMan::func_001D5BE8()
+int cPS2DrawStateMan::getSortKey()
 {
     int depth = 19 - CurrentDrawState->State.Unknown08;
     int mode;

@@ -75,22 +75,22 @@ public:
     void textf(float scale, int x, int y, const char* format, ...); // where the scale sits in the list is a guess
     void textf(float scale, int x, int y, const unsigned short* format, ...);
     // Formatted text over a black copy of itself two units down and to the right.
-    void func_001A1260(float x, float y, const char* format, ...);
-    void func_001A1368(float x, float y, const unsigned short* format, ...);
-    void func_001A1470(float scale, float x, float y, const char* format, ...);
-    void func_001A1578(float scale, float x, float y, const unsigned short* format, ...);
+    void textShadowed(float x, float y, const char* format, ...);
+    void textShadowed(float x, float y, const unsigned short* format, ...);
+    void textShadowed(float scale, float x, float y, const char* format, ...);
+    void textShadowed(float scale, float x, float y, const unsigned short* format, ...);
     // The functions the variadic ones end in.
-    void func_001A1680(float x, float y, const char* format, va_list args);
-    void func_001A1698(float x, float y, const unsigned short* format, va_list args);
-    void func_001A16B0(float scale, float x, float y, const char* format, va_list args);
-    void func_001A1718(float scale, float x, float y, const unsigned short* format, va_list args);
+    void vtextf(float x, float y, const char* format, va_list args);
+    void vtextf(float x, float y, const unsigned short* format, va_list args);
+    void vtextf(float scale, float x, float y, const char* format, va_list args);
+    void vtextf(float scale, float x, float y, const unsigned short* format, va_list args);
     // Draws str at (x, y).
     void text(float x, float y, const char* str, float scale);
     void text(float x, float y, const unsigned short* str, float scale);
     // Formats value with format and draws it, with a shadow, so that the glyph of format's first character is
     // centred on (x, y). Where the string sits in the list is a guess.
-    void func_001A2390(const char* format, float x, float y, float value);
-    void func_001A2470(const unsigned short* format, float x, float y, float value);
+    void textCentredShadowed(const char* format, float x, float y, float value);
+    void textCentredShadowed(const unsigned short* format, float x, float y, float value);
     // Descriptive name. An inline, as retail reads the scale before the call it is multiplied with (func_00154E20).
     float getScaleX() const { return ScaleX; }
     int textExtent(const char* str, tRect* rect, float scale) const; // the width, and the bounds if rect isn't 0

@@ -310,8 +310,8 @@ struct tUnknown10E0F8 {
     char Unknown20[1];
 };
 struct tUnknown1EAC20 {
-    void func_001EACF8();
-    void func_001EAC20();
+    void removeAll();
+    void initList();
 };
 // One of the animation player's two clip lists, and the player as its constructor sees it.
 struct tUnknownList1D4 {
@@ -382,7 +382,7 @@ inline tUnknown1EAAF0::tUnknown1EAAF0()
 }
 inline tRiderModelSkeleton::tRiderModelSkeleton()
 {
-    reinterpret_cast<tUnknown1EAC20*>(this)->func_001EAC20();
+    reinterpret_cast<tUnknown1EAC20*>(this)->initList();
 }
 inline tRiderModelPose::tRiderModelPose()
 {
@@ -828,7 +828,7 @@ void cBoarder::update()
             Velocity *= TerminalVelocity / Unknown160;
             Unknown160 = TerminalVelocity;
         }
-        getScoring()->func_00136FC0(Unknown160);
+        getScoring()->addSpeed(Unknown160);
 
         PrevEventMask = EventMask;
         EventMask = 0;
@@ -857,7 +857,7 @@ void cBoarder::update()
             resetToPath(101.46069f);
             AirBounceyFactor = 0.0f;
         }
-        getScoring()->func_00137AD8();
+        getScoring()->update();
         if (ControlState != 0x17) {
             updateHairAnim();
         }
@@ -891,7 +891,7 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
         writeBoarderAnimStates(Unknown6CF8, data);
     }
     AirPredictor.writeToReplayFrame(data);
-    getScoring()->func_00138460(data);
+    getScoring()->writeToReplayFrame(data);
     cAirMotion::writeToReplayFrame(data);
     cGroundMotion::writeToReplayFrame(data);
     cRailSlideMotion::writeToReplayFrame(data);
@@ -935,7 +935,7 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
         readBoarderAnimStates(Unknown6CF8, data);
     }
     AirPredictor.func_0010E648(data);
-    getScoring()->func_00138488(data);
+    getScoring()->readFromReplayFrame(data);
     GroundHint.func_0010DDD0();
     cAirMotion::readFromReplayFrame(data);
     cGroundMotion::readFromReplayFrame(data);
@@ -2478,7 +2478,7 @@ INCLUDE_ASM("ai/boarder", func_00109D20__8cBoarderPc);
 #ifdef SKIP_ASM
 void cBoarder::func_00109D20(char* name)
 {
-    Model.func_001EE6C0(name);
+    Model.setMatrixData(name);
 }
 #endif
 
@@ -2776,7 +2776,7 @@ void cBoarder::flagEventTrickMultiplier(float value)
 {
     if (getMode() == 3 || getMode() == 5) {
         if (MotionState == MS_Air || MotionState == MS_Railslide) {
-            getScoring()->func_00136EC8(value);
+            getScoring()->evCollectMultiplier(value);
         }
     }
     if (Driver == kDriver_Player) {
@@ -2802,11 +2802,11 @@ void cBoarder::flagEventPathCheckpoint(int amount)
             }
         }
         float value = amount;
-        getScoring()->func_00136DC8(1, value);
+        getScoring()->evCheckpoint(1, value);
         reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 += value;
     } else if (getMode() == 2 || getMode() == 4) {
         int points = getLead();
-        getScoring()->func_00136DC8(0, points);
+        getScoring()->evCheckpoint(0, points);
     }
 }
 #endif
@@ -2874,7 +2874,7 @@ INCLUDE_ASM("ai/boarder", awardKnockdown__8cBoarder);
 void cBoarder::awardKnockdown()
 {
     if (getMode() == 0) {
-        getScoring()->func_00136F98();
+        getScoring()->evFrag();
     }
 }
 #endif
@@ -3740,7 +3740,7 @@ extern "C" void* func_0010DE58(tUnknown10DE58* self)
     for (int j = 0x15; j != -1; j--) {
     }
     reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::func_001EADD0();
-    reinterpret_cast<tUnknown1EAC20*>(first)->func_001EAC20();
+    reinterpret_cast<tUnknown1EAC20*>(first)->initList();
     int* state = reinterpret_cast<int*>(first);
     state[0x3AC / 4] = 0;
     state[0x3A8 / 4] = 0;
@@ -3788,7 +3788,7 @@ INCLUDE_ASM("ai/boarder", func_0010E0F8__14tUnknown10E0F8);
 #ifdef SKIP_ASM
 void tUnknown10E0F8::func_0010E0F8()
 {
-    reinterpret_cast<tUnknown1EAC20*>(Unknown20)->func_001EACF8();
+    reinterpret_cast<tUnknown1EAC20*>(Unknown20)->removeAll();
     Unknown08 = 0x1A6;
     Unknown10 = 1.0f;
     Unknown14 = 0xFFFFFFFF;

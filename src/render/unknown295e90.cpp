@@ -11,7 +11,7 @@
 extern const char D_002C52A8[];
 extern "C" int func_0023B9EC(const void* data, int bytes); // reads a big-endian number
 extern "C" void func_0023BD30(const void* src, void* dest, int size);
-int func_001859F8(const unsigned char* source, char* dest, int unpack); // bx/appman: decompresses RefPack data
+int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/appman: decompresses RefPack data
 
 #endif
 
@@ -161,7 +161,7 @@ void cUnknown295E90::func_001BE3C0(SHAPE* shape, int textureId)
         int size = func_0023B9EC(reinterpret_cast<unsigned char*>(shape + 1) + 2, 3) + 0x10;
         char* buffer = static_cast<char*>(gameAlloc(size, D_002C52A8, 0x10, 0));
         func_0023BD30(shape, buffer, 0x10);
-        func_001859F8(reinterpret_cast<unsigned char*>(shape + 1), buffer + 0x10, 1);
+        unpackRefPack(reinterpret_cast<unsigned char*>(shape + 1), buffer + 0x10, 1);
         buffer[0] &= 0x7F;
         D_002913B0.TexMan->SetNewTextureData(buffer + 0x10, palette, textureId);
         REAL__MEM_free(buffer);

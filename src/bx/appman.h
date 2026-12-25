@@ -144,10 +144,10 @@ public:
     void Init(const char* name); // this game (retail's name, from its message), as Purge and Run
     void Purge();
     void Run();
-    void func_00183960(); // the end of the vertical blank
+    void OnVBlankEnd(); // the end of the vertical blank
     void func_001839D0(int value);
     void openCourseArchive(int index);
-    void func_00184088();
+    void endLoadModule();
     void func_001840E0(); // loads the text table
     void freeTextTable();
     void loadLanguage(int language);
@@ -163,7 +163,7 @@ public:
     int func_0017C380(int value);
     const char* func_0017C3A8(int index);
     char* func_0017C2A0();
-    int func_0017C2A8();
+    int showRanking();
     void func_0017C2B0();
     int func_0017C2C0();
     void func_0017C2C8();
@@ -172,7 +172,7 @@ public:
     cFont* func_0017C2F0();
     int func_0017C2F8();
     void* func_0017C300();
-    bool func_0017C308();
+    bool updateRanking();
     bool func_0017C318();
     cTransitionMan* func_0017C328();
     void* func_0017C330();

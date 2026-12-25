@@ -55,7 +55,7 @@ public:
     void func_001699A0(int mode);
     int* func_00169B60(int* count);
     const char* func_00169BB8();
-    void func_00169BE8(cBoarder* rider, int animation);
+    void remAll(cBoarder* rider, int animation);
 
     /* 0x000 */ tRaceModeId Mode;
     /* 0x004 */ tRaceLoadChoice Choices[15][6]; // descriptive name

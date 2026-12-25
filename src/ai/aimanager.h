@@ -17,11 +17,11 @@ public:
 };
 class tUnknown1E8970 {
 public:
-    void func_001E94D0(); // the constructor
-    void func_001E8970(char* rider, int flag);
-    int func_001E95F8(int request);
+    void init(); // the constructor
+    void initRiderTextures(char* rider, int flag);
+    int isSlotLoaded(int request);
     void func_001E9AE8(int request);
-    void func_001E9538(int request);
+    void freeSlot(int request);
 
     char Unknown000[0x310];
 };
