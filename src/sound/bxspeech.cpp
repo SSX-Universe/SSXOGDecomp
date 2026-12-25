@@ -2056,10 +2056,7 @@ INCLUDE_ASM("sound/bxspeech", _GLOBAL_$I$addFrontEndLineEvent);
 
 INCLUDE_ASM("sound/bxspeech", func_001F2A78);
 #ifdef SKIP_ASM
-// 71.43%: checked against the assembly; the behaviour is the same; retail's empty variadic function also saves the
-// float argument registers (docs/notes/compiler_versions.md)
-// An empty variadic function: retail saves the float argument registers too, which no compiler tried does
-// (docs/notes/compiler_versions.md).
+// An empty variadic function.
 extern "C" void func_001F2A78(const char* format, ...)
 {
 }

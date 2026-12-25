@@ -467,11 +467,9 @@ INCLUDE_ASM("util/debugmenu", _$_15cResolutionMenu);
 
 INCLUDE_ASM("util/debugmenu", _$_18cBezierOptionsMenu);
 
-// An empty variadic log function: a copy of an inline, as util/menu's at 0x193020 is. A variadic function
-// cannot match yet (docs/notes/tricky_differences.md, point 50).
+// An empty variadic log function: a copy of an inline, as util/menu's at 0x193020 is.
 INCLUDE_ASM("util/debugmenu", bxLogPrint__FPCce);
 #ifdef SKIP_ASM
-// 71.4%: variadic (point 50)
 void bxLogPrint(const char* format, ...)
 {
 }

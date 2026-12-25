@@ -166,9 +166,8 @@ these first when a ported function is a near-match.
 
 ## Added from path/pathsys, the 2D renderer and render/font (2026-12-24)
 
-50. **Open: variadic functions.** Retail's prologue of a variadic function also stores the float argument
-    registers (`swc1 $f12/$f14/$f16/$f18`); no compiler build or flag tried emits them. What was tried is in
-    [compiler_versions.md](compiler_versions.md). It blocks twelve `cFont` functions.
+50. **Variadic functions** store the float argument registers (`swc1 $f12/$f14/$f16/$f18`) on entry. Solved 2026-12-26
+    by a one-byte change to the compiler: [compiler_versions.md](compiler_versions.md).
 51. **A file can be nothing but a static initialiser**: the five 0x58-byte functions at 0x19CA90-0x19CBF0 are
     each a translation unit that only builds its copy of the `ui/overlaycolours.h` colours.
 52. **A derived class that overrides nothing shares its base's vtable** (`-fno-rtti`): `new cAIPath[n]` stores
@@ -457,9 +456,12 @@ these first when a ported function is a near-match.
 
 ## Added from the second pass over the effects range (2026-12-25)
 
-125. **Open: 128-bit register saves.** `_Unknown/tu_001E9D98` (skeleton animation, from 0x1E9D98) saves its
-     s-registers with `sq`/`lq`; our compiler uses `sd`/`ld` there under `-mmad`, `-mips3` and `-fcaller-saves`
-     too. It may be a sign of another compiler or flag for that file, or of 128-bit values in its source.
+125. **128-bit register saves carry over** (found 2026-12-26). Our compiler never resets its list of registers that held a
+     128-bit value: once a function keeps one in, say, `$s0`-`$s4`, every later function of the file saves those registers
+     with `sq`/`lq` even for plain ints, and the others with `sd`/`ld`. In `animation/animblend`, `blendAngles8` holds
+     128-bit values in `$s0`-`$s4` and `$fp`, and all functions after it (0x1EA5B8-0x1EAD68) save exactly those with `sq`.
+     So they need `blendAngles8` written with 128-bit variables, not a flag. When a file's saves switch to `sq`, look at
+     the first function that does it.
 126. **Static initialisers are named after the file's first function**, so writing an earlier function can drop the
      initialiser from a unit's count until its stub is renamed.
 127. **Shapes that matched**: `ASSERT(index >= 0)` right after `index = count - 1`; `ASSERT(i < n)` inside a loop

@@ -23,7 +23,7 @@ no original code; you need your own copy of the game to build it.
   C++ goes directly below the stub under `#ifdef SKIP_ASM`, so the linked build always uses the asm and stays
   byte-identical while the C++ is compared function by function with [objdiff](https://github.com/encounter/objdiff).
   A function counts as done when `scripts/check_func.py` reports `MATCH`.
-- **Compiler.** Sony's `ee-gcc 2.9-ee-991111` with `-O2 -fno-edge-lcm` (default `-G8`), settled by matching functions. The evidence is in [docs/notes/compiler_versions.md](docs/notes/compiler_versions.md).
+- **Compiler.** Sony's `ee-gcc 2.9-ee-991111` with `-O2 -fno-edge-lcm` (default `-G8`), settled by matching functions, with one byte changed so that variadic functions come out as retail's (`scripts/varargs_compiler.py`). The evidence is in [docs/notes/compiler_versions.md](docs/notes/compiler_versions.md).
 
 ## Why some code will stay assembly
 

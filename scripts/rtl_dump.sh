@@ -12,7 +12,7 @@ mkdir -p "$OUT"
 cd "$ROOT"
 CC=tools/cc/ee-991111
 b=$(basename "$1" .cpp)
-$CC/bin/ee-gcc -xc++ -S -Iinclude -Isrc -B$CC/lib/gcc-lib/ee/2.9-ee-991111/ -O2 -fno-edge-lcm -DVERSION_US \
+$CC/bin/ee-gcc -xc++ -S -Iinclude -Isrc -Btools/cc/ee-991111-varargs/ -O2 -fno-edge-lcm -DVERSION_US \
     -DSKIP_ASM -fno-exceptions -fno-rtti "$1" ${2:--dl -dg} -o "$OUT/$b.s"
 # The dumps are named after the source, where the compiler was started or beside the source.
 for f in "$b".cc.* "$(dirname "$1")/$b".cc.*; do

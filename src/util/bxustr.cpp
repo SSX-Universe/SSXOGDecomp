@@ -82,7 +82,6 @@ void appendText(unsigned short* dest, const unsigned short* src)
 
 INCLUDE_ASM("util/bxustr", formatText__FPUsPCUse);
 #ifdef SKIP_ASM
-// 68.9%: variadic; retail's prologue also stores the float argument registers (tricky_differences.md point 50).
 void formatText(unsigned short* dest, const unsigned short* format, ...)
 {
     va_list args;
@@ -94,8 +93,6 @@ void formatText(unsigned short* dest, const unsigned short* format, ...)
 
 INCLUDE_ASM("util/bxustr", USTR_asciisprintf__FPUsPCce);
 #ifdef SKIP_ASM
-// 85.7%: variadic; retail's prologue also stores the float argument registers (tricky_differences.md point 50).
-// sprintf into a 16-bit string, with an ASCII format.
 void USTR_asciisprintf(unsigned short* dest, const char* format, ...)
 {
     unsigned short wideFormat[1024];

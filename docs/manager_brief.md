@@ -154,7 +154,7 @@ All of the game's own code is split; [MATCHING.md](../MATCHING.md) has the figur
   have not been identified in writing.
 - **Large drawing functions** in `ui/overlayman`, `ui/hudoverlay`, `ui/replayoverlay`, `render/ps2graphicsman` and
   `main/memcard`; the replay classes in `replay/replay`; the lesson manager (`main/lessonman`).
-- **Open compiler questions**: variadic functions (notes/compiler_versions.md) and the `sq`/`lq` saves (point 125).
+- **Open compiler questions**: none known. Variadic functions (notes/compiler_versions.md) and the `sq`/`lq` saves (point 125) are explained.
 
 Helpers run on Sonnet, three at most, each in its own worktree; see "Keeping up with the SSX Tricky decomp" above
 before starting a batch.

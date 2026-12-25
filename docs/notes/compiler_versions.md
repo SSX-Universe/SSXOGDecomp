@@ -5,6 +5,7 @@
 | | |
 |---|---|
 | Compiler | Sony `ee-gcc 2.9-ee-991111` (decomp.me's `ee-gcc2.9-991111`), native Linux, no wine |
+| Changed | one test in the compiler proper, for variadic functions (below; `scripts/varargs_compiler.py`) |
 | Assembler | the same build's `as` (`tools/cc/ee-991111/ee/bin/as -O2 -mabi=eabi`) |
 | C flags | `-O2 -fno-edge-lcm`, default `-G8` |
 | C++ flags | the same plus `-fno-exceptions -fno-rtti` |
@@ -78,23 +79,23 @@ The winning set contains every function `990721` matches, plus `__15cExpandMenuI
 To repeat a row: set `CC_DIR` and the flags in `configure.py`, pick the assembler with
 `SSXOG_AS_DIR=<compiler dir>`, run `python3 configure.py -c -a` and `scripts/check_func.py --unit util/menu`.
 
-## Open: variadic functions (2026-12-24)
+## Variadic functions: solved with a one-byte change (2026-12-26)
 
-Retail's variadic functions store the four float argument registers as singles next to the saved integer
-argument registers (`cFont::text(int, int, const char*, ...)` at 0x1A0FC0: `swc1 $f12/$f14/$f16/$f18` at
-0x40-0x4C of the frame, then `sd $t0-$t3` at 0x50-0x68). The frame our compiler makes has the same size, so the
-room is reserved, but the stores never come out. Tried, all with no float store:
+Retail's variadic functions store the four float argument registers next to the saved integer argument registers
+(`cFont::text(int, int, const char*, ...)` at 0x1A0FC0: `swc1 $f12/$f14/$f16/$f18` at 0x40-0x4C of the frame, then
+`sd $t0-$t3` at 0x50-0x68). `ee-gcc 2.9-ee-990721` does that; `2.9-ee-991111` never does, with any flag or source form.
 
-- `ee-990721`, `ee-991111`, `ee-991111-01` (Linux), `ee-991111b` and `eegcc-2.95.3-V1.14` (Windows `cc1.exe`
-  under wine);
-- `-O0` and `-O2`; C and C++;
-- `-mdouble-float`, `-mfp64`, `-mhard-float -mfp64`, `-mips3`, `-mcpu=r5900 -mfp64`, `-mfp32`;
-- `__builtin_saveregs()` in `va_start` (it becomes a library call), and old-style `__builtin_va_alist`.
+The two builds' `assign_parms()` are the same code but for one test. Before saving the float registers 990721 tests
+`MASK_SOFT_FLOAT` (0x100); 991111 tests `MASK_SOFT_FLOAT | MASK_5900` (0x200100), so it skips the save on the R5900. No
+option clears only that bit. So **EA's compiler was a build from between July and November 1999**, with 991111's code
+generation but before that change. Nobody has such a build.
 
-So it is either the toolchain's own `<stdarg.h>`/`va-mips.h` (the project uses a stand-in, `include/stdarg.h`;
-the real header is not in any compiler archive here) or a compiler build none of these is. It blocks twelve
-`cFont` functions and probably every variadic function in the game; the rest of each function matches. Getting
-the SDK's real `va-mips.h` for this compiler is the next thing to try.
+`scripts/varargs_compiler.py` (run by `configure.py`) copies our 991111 to `tools/cc/ee-991111-varargs` and takes the bit out
+of that test, one byte in `cc1plus` and in `cc1`. Measured over all 287 units: 27 functions match that didn't (every variadic
+function there is), none is lost and no other function's score changes. Using 990721 itself loses 487 matches.
+
+**This is not a compiler anyone shipped.** On decomp.me and with the unmodified 991111 these 27 differ by the four stores and
+what follows from them.
 
 ## Not checked
 

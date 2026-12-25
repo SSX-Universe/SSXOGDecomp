@@ -241,11 +241,6 @@ void cFont::downloadTexture(const SHAPE* shape)
 
 INCLUDE_ASM("render/font", text__5cFontiiPCce);
 #ifdef SKIP_ASM
-// 26.75%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// (swc1 $f12/$f14/$f16/$f18, or the odd ones after the named floats) next to the integer ones; ee-991111 never writes
-// those stores (tried -O0 to -O2, -mdouble-float, -mfp32, old-style varargs).
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::text(int x, int y, const char* format, ...)
 {
     va_list args;
@@ -256,9 +251,6 @@ void cFont::text(int x, int y, const char* format, ...)
 
 INCLUDE_ASM("render/font", text__5cFontiiPCUse);
 #ifdef SKIP_ASM
-// 26.75%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::text(int x, int y, const unsigned short* format, ...)
 {
     va_list args;
@@ -269,9 +261,6 @@ void cFont::text(int x, int y, const unsigned short* format, ...)
 
 INCLUDE_ASM("render/font", text__5cFontffPCce);
 #ifdef SKIP_ASM
-// 71.59%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::text(float x, float y, const char* format, ...)
 {
     va_list args;
@@ -282,9 +271,6 @@ void cFont::text(float x, float y, const char* format, ...)
 
 INCLUDE_ASM("render/font", text__5cFontffPCUse);
 #ifdef SKIP_ASM
-// 71.59%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::text(float x, float y, const unsigned short* format, ...)
 {
     va_list args;
@@ -295,9 +281,6 @@ void cFont::text(float x, float y, const unsigned short* format, ...)
 
 INCLUDE_ASM("render/font", textf__5cFontfffPCce);
 #ifdef SKIP_ASM
-// 77.50%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::textf(float scale, float x, float y, const char* format, ...)
 {
     va_list args;
@@ -308,9 +291,6 @@ void cFont::textf(float scale, float x, float y, const char* format, ...)
 
 INCLUDE_ASM("render/font", textf__5cFontfffPCUse);
 #ifdef SKIP_ASM
-// 77.50%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::textf(float scale, float x, float y, const unsigned short* format, ...)
 {
     va_list args;
@@ -321,9 +301,6 @@ void cFont::textf(float scale, float x, float y, const unsigned short* format, .
 
 INCLUDE_ASM("render/font", textf__5cFontfiiPCce);
 #ifdef SKIP_ASM
-// 67.36%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::textf(float scale, int x, int y, const char* format, ...)
 {
     va_list args;
@@ -334,9 +311,6 @@ void cFont::textf(float scale, int x, int y, const char* format, ...)
 
 INCLUDE_ASM("render/font", textf__5cFontfiiPCUse);
 #ifdef SKIP_ASM
-// 67.36%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::textf(float scale, int x, int y, const unsigned short* format, ...)
 {
     va_list args;
@@ -347,9 +321,6 @@ void cFont::textf(float scale, int x, int y, const unsigned short* format, ...)
 
 INCLUDE_ASM("render/font", textShadowed__5cFontffPCce);
 #ifdef SKIP_ASM
-// 95.45%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::textShadowed(float x, float y, const char* format, ...)
 {
     char buffer[0x800];
@@ -371,9 +342,6 @@ void cFont::textShadowed(float x, float y, const char* format, ...)
 
 INCLUDE_ASM("render/font", textShadowed__5cFontffPCUse);
 #ifdef SKIP_ASM
-// 95.45%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::textShadowed(float x, float y, const unsigned short* format, ...)
 {
     unsigned short buffer[0x800];
@@ -395,9 +363,6 @@ void cFont::textShadowed(float x, float y, const unsigned short* format, ...)
 
 INCLUDE_ASM("render/font", textShadowed__5cFontfffPCce);
 #ifdef SKIP_ASM
-// 93.94%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::textShadowed(float scale, float x, float y, const char* format, ...)
 {
     char buffer[0x800];
@@ -419,9 +384,6 @@ void cFont::textShadowed(float scale, float x, float y, const char* format, ...)
 
 INCLUDE_ASM("render/font", textShadowed__5cFontfffPCUse);
 #ifdef SKIP_ASM
-// 93.94%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
-// registers (ours does not)
-// -mfp32, old-style varargs). The rest is the same.
 void cFont::textShadowed(float scale, float x, float y, const unsigned short* format, ...)
 {
     unsigned short buffer[0x800];

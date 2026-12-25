@@ -167,7 +167,7 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data, names):
          "| | |", "|---|---|",
          f"| Target | `{TARGET}`, SHA-1 `{TARGET_SHA1}` |",
          f"| Full link | {link_state()} |",
-         "| Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |",
+         "| Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm`, with one byte changed for variadic functions ([evidence](docs/notes/compiler_versions.md)) |",
          f"| Functions | {GHIDRA_FUNCTIONS} (the Ghidra server's count; splat labels {t['functions'] + t['asm'] + asm_funcs:,} "
          "starts, which over-splits) |",
          f"| Split into source files | {t['functions']} compiled functions, in {t['units']} units |",

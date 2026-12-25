@@ -25,9 +25,6 @@ int BIG_locateentry(void* header, const char* name, int index, int* offset, int*
 
 INCLUDE_ASM("sound/streamsys", streamPrintNothing__FPce);
 #ifdef SKIP_ASM
-// 71.43%: checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
-// argument registers, which no compiler build tried emits (docs/notes/tricky_differences.md, point 50)
-// A print that is compiled out.
 void streamPrintNothing(char* format, ...)
 {
 }

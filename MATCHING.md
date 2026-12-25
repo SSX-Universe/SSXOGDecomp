@@ -8,14 +8,14 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 |---|---|
 | Target | `SLUS_200.95`, SHA-1 `72d85fcefffc2bcaa1eeacbc02a8965ababb6e92` |
 | Full link | byte-identical |
-| Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm` ([evidence](docs/notes/compiler_versions.md)) |
+| Compiler | `ee-gcc 2.9-ee-991111`, `-O2 -fno-edge-lcm`, with one byte changed for variadic functions ([evidence](docs/notes/compiler_versions.md)) |
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 4983 |
-| Code matching | 719,864 of 1,483,352 bytes of `.text` (48.53%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 254,829 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.63%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Matching | 5010 |
+| Code matching | 723,080 of 1,483,352 bytes of `.text` (48.75%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 254,885 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.65%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 1,000 (84.20%): 295 original names, 547 created (`scripts/name_progress.py`) |
 | Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
@@ -97,15 +97,15 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/appman` | 48 | 48 | 37 |
 | `bx/bxobjnode` | 61 | 61 | 61 |
 | `main/game` | 45 | 45 | 38 |
-| `bx/ps2main` | 14 | 14 | 10 |
+| `bx/ps2main` | 14 | 14 | 14 |
 | `util/modelnamelist` | 10 | 10 | 10 |
 | `_Unknown/tu_0018AF30` | 4 | 4 | 4 |
 | `util/discfilesys` | 16 | 16 | 10 |
-| `util/debugmenu` | 28 | 28 | 26 |
+| `util/debugmenu` | 28 | 28 | 27 |
 | `util/menu` | 189 | 189 | 188 |
 | `replay/replayframes` | 7 | 7 | 4 |
 | `replay/replay` | 179 | 179 | 147 |
-| `util/bxustr` | 7 | 7 | 5 |
+| `util/bxustr` | 7 | 7 | 7 |
 | `ui/textblock` | 21 | 21 | 21 |
 | `path/basepath` | 22 | 22 | 22 |
 | `path/pathsys` | 11 | 11 | 10 |
@@ -117,7 +117,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/animobject` | 48 | 48 | 37 |
 | `render/2drender` | 12 | 12 | 5 |
 | `render/fontload` | 5 | 5 | 5 |
-| `render/font` | 31 | 31 | 17 |
+| `render/font` | 31 | 31 | 29 |
 | `ui/overlayman` | 198 | 198 | 147 |
 | `ui/hudoverlay` | 31 | 31 | 26 |
 | `_Unknown/tu_001BD2D0` | 8 | 8 | 7 |
@@ -145,12 +145,12 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001EAE80` | 7 | 7 | 7 |
 | `_Unknown/tu_001EB0E0` | 17 | 17 | 11 |
 | `_Unknown/tu_001EC068` | 89 | 89 | 76 |
-| `sound/bxspeech` | 95 | 95 | 90 |
+| `sound/bxspeech` | 95 | 95 | 91 |
 | `_Unknown/tu_001F2AB0` | 13 | 13 | 12 |
 | `sound/asyncsys` | 12 | 12 | 12 |
 | `sound/bankmanager` | 22 | 22 | 22 |
 | `sound/bankmonitor` | 44 | 44 | 44 |
-| `_Unknown/tu_001F6108` | 1 | 1 | 0 |
+| `_Unknown/tu_001F6108` | 1 | 1 | 1 |
 | `sound/banksys` | 11 | 11 | 10 |
 | `sound/soundcurve` | 1 | 1 | 1 |
 | `sound/bxaudio` | 151 | 151 | 144 |
@@ -161,8 +161,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/sndplayopts` | 44 | 44 | 43 |
 | `sound/soundsys` | 4 | 4 | 4 |
 | `_Unknown/tu_00208778` | 7 | 7 | 7 |
-| `sound/speechsys` | 32 | 32 | 30 |
-| `sound/streamsys` | 46 | 46 | 44 |
+| `sound/speechsys` | 32 | 32 | 32 |
+| `sound/streamsys` | 46 | 46 | 45 |
 | `intersect/riderspheretree` | 20 | 20 | 20 |
 | `intersect/spheretreebufcache` | 4 | 4 | 4 |
 | `intersect/bxtree` | 9 | 9 | 9 |
@@ -194,7 +194,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `intersect/worldinttypes` | 3 | 3 | 2 |
 | `intersect/worldline` | 11 | 11 | 9 |
 | `world/coursedata` | 45 | 45 | 38 |
-| `intersect/worldsphere` | 12 | 12 | 11 |
+| `intersect/worldsphere` | 12 | 12 | 12 |
 | `intersect/worldsphtree` | 12 | 12 | 12 |
 | `snd/cmn/ssysinit` | 4 | 4 | 4 |
 | `snd/cmn/ssysreal` | 4 | 4 | 4 |
@@ -268,7 +268,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00233918` | 1 | 1 | 1 |
 | `_Unknown/tu_00233BE8` | 11 | 11 | 8 |
 | `realcore/std/cmn/ustrcore` | 8 | 8 | 8 |
-| `realcore/std/cmn/ustrspf` | 7 | 7 | 5 |
+| `realcore/std/cmn/ustrspf` | 7 | 7 | 6 |
 | `realcore/std/cmn/locale` | 5 | 5 | 5 |
 | `realcore/system/ps2/inittmr` | 5 | 5 | 3 |
 | `realcore/file/cmn/hlafile` | 21 | 21 | 15 |
@@ -296,7 +296,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `shape/cmn/locatshp` | 3 | 3 | 0 |
 | `shape/cmn/shpsubs` | 0 | 0 | 0 |
 | `realcore/file/cmn/stream` | 30 | 30 | 24 |
-| `realcore/std/cmn/vsprintf` | 2 | 2 | 0 |
+| `realcore/std/cmn/vsprintf` | 2 | 2 | 1 |
 | `realcore/system/cmn/exit` | 3 | 3 | 3 |
 | `realcore/system/cmn/nullfunc` | 1 | 1 | 1 |
 | `realcore/system/cmn/systask` | 4 | 4 | 4 |
@@ -658,10 +658,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/game` | `resetViews__5cGame` | 87.9% |
 | `main/game` | `showLeaderFirst__5cGame` | 83.6% |
 | `main/game` | `run__5cGame` | 79.3% |
-| `bx/ps2main` | `abortMessage__FPCce` | 92.3% |
-| `bx/ps2main` | `printMessage__FPCce` | 74.4% |
-| `bx/ps2main` | `abortHandler__FPCce` | 91.8% |
-| `bx/ps2main` | `debug_printf__FPCce` | 74.4% |
 | `util/discfilesys` | `addDiscDirectory__Fiii` | 77.7% |
 | `util/discfilesys` | `discReadThread__Fv` | 96.0% |
 | `util/discfilesys` | `recoverDiscRead__Fv` | 96.0% |
@@ -669,7 +665,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `util/discfilesys` | `findDiscFileIndex__FPCciPi` | 95.1% |
 | `util/discfilesys` | `startDiscFileRead__FiPcii` | 93.7% |
 | `util/debugmenu` | `onChange__18cRenderOptionsMenuP9cMenuItem` | 91.0% |
-| `util/debugmenu` | `bxLogPrint__FPCce` | 71.4% |
 | `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
 | `replay/replayframes` | `init__7cReplay` | 85.7% |
 | `replay/replayframes` | `reset__7cReplay` | 90.3% |
@@ -706,8 +701,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `replay/replay` | `getStartTick__18cHighlightPlaylist` | 85.0% |
 | `replay/replay` | `getEndTick__18cHighlightPlaylist` | 86.3% |
 | `replay/replay` | `next__18cHighlightPlaylist` | 68.1% |
-| `util/bxustr` | `formatText__FPUsPCUse` | 68.9% |
-| `util/bxustr` | `USTR_asciisprintf__FPUsPCce` | 85.7% |
 | `path/pathsys` | `loadPaths__8cPathSysPCc` | 94.6% |
 | `object/animobject` | `__15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii` | 92.9% |
 | `object/animobject` | `__15cAnimObjectNodeiP14cBxReplayFrame` | 95.3% |
@@ -727,18 +720,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/2drender` | `drawLine__9c2DRenderffffRC5tARGBT5` | 99.5% |
 | `render/2drender` | `drawRectOutline__9c2DRenderffff` | 74.9% |
 | `render/2drender` | `drawTriangle__9c2DRenderffffff` | 96.5% |
-| `render/font` | `text__5cFontiiPCce` | 26.8% |
-| `render/font` | `text__5cFontiiPCUse` | 26.8% |
-| `render/font` | `text__5cFontffPCce` | 71.6% |
-| `render/font` | `text__5cFontffPCUse` | 71.6% |
-| `render/font` | `textf__5cFontfffPCce` | 77.5% |
-| `render/font` | `textf__5cFontfffPCUse` | 77.5% |
-| `render/font` | `textf__5cFontfiiPCce` | 67.4% |
-| `render/font` | `textf__5cFontfiiPCUse` | 67.4% |
-| `render/font` | `textShadowed__5cFontffPCce` | 95.5% |
-| `render/font` | `textShadowed__5cFontffPCUse` | 95.5% |
-| `render/font` | `textShadowed__5cFontfffPCce` | 93.9% |
-| `render/font` | `textShadowed__5cFontfffPCUse` | 93.9% |
 | `render/font` | `text__5cFontffPCcf` | 85.8% |
 | `render/font` | `text__5cFontffPCUsf` | 85.8% |
 | `ui/overlayman` | `drawWrappedText__FPCcffffRC5tARGBi` | 91.0% |
@@ -933,9 +914,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/bxspeech` | `SayRankingChange__8cBXAudioP8cBoarderii` | 74.4% |
 | `sound/bxspeech` | `SayResultsScreen__8cBXAudio` | 85.8% |
 | `sound/bxspeech` | `SayLessonLine__8cBXAudioi` | 93.6% |
-| `sound/bxspeech` | `func_001F2A78` | 71.4% |
 | `_Unknown/tu_001F2AB0` | `SayPathRemark__8cBXAudioi` | 79.5% |
-| `_Unknown/tu_001F6108` | `printCompiledOut__FPce` | 71.4% |
 | `sound/banksys` | `SFX_End__8cBankSys` | 95.1% |
 | `sound/bxaudio` | `Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS` | 90.7% |
 | `sound/bxaudio` | `GetClosestCamera__8cBXAudioP6t4vect` | 89.1% |
@@ -946,9 +925,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/bxaudio` | `RunBoardProgram__FP10tBoardProgP8cBoarderPiT2` | 99.0% |
 | `sound/musicsys` | `MUSIC_LoadLoopBank__9cMusicSys` | 99.2% |
 | `sound/sndplayopts` | `__12cSndPlayOptsii` | 98.7% |
-| `sound/speechsys` | `speechPrintNothing__FPce` | 71.4% |
-| `sound/speechsys` | `speechPrint__FPce` | 76.7% |
-| `sound/streamsys` | `streamPrintNothing__FPce` | 71.4% |
 | `sound/streamsys` | `__10cStreamSysii` | 95.8% |
 | `util/bxps2memcard` | `StartGetInfo__11cPS2MemCardi` | 92.5% |
 | `util/bxps2memcard` | `GetStatus__11cPS2MemCardiPUs` | 95.5% |
@@ -981,7 +957,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `world/coursedata` | `getINodeAt__11cCourseDataRC8t4VectorPiT2` | 96.4% |
 | `world/coursedata` | `getSphereTreeInfo__11cCourseDataG11tInstanceId` | 91.7% |
 | `world/coursedata` | `func_00223748` | 88.6% |
-| `intersect/worldsphere` | `worldSpherePrintNothing__FPCce` | 71.4% |
 | `snd/cmn/sserver` | `SNDSYSI_timerservice` | 91.0% |
 | `snd/cmn/smemman` | `SNDMEMI_allocz` | 78.4% |
 | `snd/cmn/sbadd` | `SNDbankadd` | 96.8% |
@@ -1040,7 +1015,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00233BE8` | `SNDDRV_getmastervoice` | 96.2% |
 | `_Unknown/tu_00233BE8` | `SNDDRV_getsamplechan` | 96.3% |
 | `realcore/std/cmn/ustrspf` | `output_number` | 84.9% |
-| `realcore/std/cmn/ustrspf` | `USTR_sprintf` | 68.9% |
 | `realcore/system/ps2/inittmr` | `REAL__inittimer` | 84.9% |
 | `realcore/system/ps2/inittmr` | `tmrint` | 18.2% |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_init__Fii` | 77.3% |
@@ -1078,7 +1052,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/file/cmn/stream` | `STREAM_kill` | 96.5% |
 | `realcore/file/cmn/stream` | `STREAM_queuemem` | 96.2% |
 | `realcore/std/cmn/vsprintf` | `REAL_vsprintf` | 63.8% |
-| `realcore/std/cmn/vsprintf` | `REAL_sprintf` | 68.9% |
 | `realcore/codec/cmn/unbtree` | `UNBTREE_decode` | 69.7% |
 | `realcore/codec/cmn/undxt` | `UNDXT_decode` | 66.2% |
 | `realcore/codec/cmn/unhuff` | `UNHUFF_decode` | 95.6% |
@@ -3709,17 +3682,17 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `bx/ps2main` | `func_0018A278__FiPPc` | 8 | MATCH |
 | `bx/ps2main` | `markUnusedMemory__FPUiT0T0` | 136 | MATCH |
 | `bx/ps2main` | `reportUsedMemory__Fv` | 224 | MATCH |
-| `bx/ps2main` | `abortMessage__FPCce` | 272 | 92.3% |
-| `bx/ps2main` | `printMessage__FPCce` | 72 | 74.4% |
+| `bx/ps2main` | `abortMessage__FPCce` | 272 | MATCH |
+| `bx/ps2main` | `printMessage__FPCce` | 72 | MATCH |
 | `bx/ps2main` | `func_0018A540__Fv` | 8 | MATCH |
-| `bx/ps2main` | `abortHandler__FPCce` | 256 | 91.8% |
+| `bx/ps2main` | `abortHandler__FPCce` | 256 | MATCH |
 | `bx/ps2main` | `initLibraries__Fv` | 416 | MATCH |
 | `bx/ps2main` | `runApplication__FPc` | 64 | MATCH |
 | `bx/ps2main` | `bxShutdown__Fv` | 48 | MATCH |
 | `bx/ps2main` | `setBootColour__FUi` | 8 | MATCH |
 | `bx/ps2main` | `bxInit__Fv` | 824 | MATCH |
 | `bx/ps2main` | `main` | 112 | MATCH |
-| `bx/ps2main` | `debug_printf__FPCce` | 72 | 74.4% |
+| `bx/ps2main` | `debug_printf__FPCce` | 72 | MATCH |
 | `util/modelnamelist` | `__14cModelNameList` | 40 | MATCH |
 | `util/modelnamelist` | `_$_14cModelNameList` | 80 | MATCH |
 | `util/modelnamelist` | `fill__14cModelNameList` | 200 | MATCH |
@@ -3777,7 +3750,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/debugmenu` | `_$_18cRenderOptionsMenu` | 200 | MATCH |
 | `util/debugmenu` | `_$_15cResolutionMenu` | 160 | MATCH |
 | `util/debugmenu` | `_$_18cBezierOptionsMenu` | 152 | MATCH |
-| `util/debugmenu` | `bxLogPrint__FPCce` | 56 | 71.4% |
+| `util/debugmenu` | `bxLogPrint__FPCce` | 56 | MATCH |
 | `util/menu` | `__9cMenuItemi` | 32 | MATCH |
 | `util/menu` | `_$_9cMenuItem` | 40 | MATCH |
 | `util/menu` | `input__9cMenuItem` | 128 | MATCH |
@@ -4157,8 +4130,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/bxustr` | `copyText__FPUsPCUs` | 56 | MATCH |
 | `util/bxustr` | `widenText__FPUsPCc` | 64 | MATCH |
 | `util/bxustr` | `appendText__FPUsPCUs` | 56 | MATCH |
-| `util/bxustr` | `formatText__FPUsPCUse` | 72 | 68.9% |
-| `util/bxustr` | `USTR_asciisprintf__FPUsPCce` | 168 | 85.7% |
+| `util/bxustr` | `formatText__FPUsPCUse` | 72 | MATCH |
+| `util/bxustr` | `USTR_asciisprintf__FPUsPCce` | 168 | MATCH |
 | `util/bxustr` | `getUnquotedString__Fi` | 112 | MATCH |
 | `ui/textblock` | `__14cUnknown19AA08` | 40 | MATCH |
 | `ui/textblock` | `_$_14cUnknown19AA08` | 32 | MATCH |
@@ -4291,18 +4264,18 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/font` | `charAdvance__C5cFontc` | 40 | MATCH |
 | `render/font` | `charAdvance__C5cFontUs` | 40 | MATCH |
 | `render/font` | `downloadTexture__5cFontPC5SHAPE` | 672 | MATCH |
-| `render/font` | `text__5cFontiiPCce` | 96 | 26.8% |
-| `render/font` | `text__5cFontiiPCUse` | 96 | 26.8% |
-| `render/font` | `text__5cFontffPCce` | 88 | 71.6% |
-| `render/font` | `text__5cFontffPCUse` | 88 | 71.6% |
-| `render/font` | `textf__5cFontfffPCce` | 64 | 77.5% |
-| `render/font` | `textf__5cFontfffPCUse` | 64 | 77.5% |
-| `render/font` | `textf__5cFontfiiPCce` | 88 | 67.4% |
-| `render/font` | `textf__5cFontfiiPCUse` | 88 | 67.4% |
-| `render/font` | `textShadowed__5cFontffPCce` | 264 | 95.5% |
-| `render/font` | `textShadowed__5cFontffPCUse` | 264 | 95.5% |
-| `render/font` | `textShadowed__5cFontfffPCce` | 264 | 93.9% |
-| `render/font` | `textShadowed__5cFontfffPCUse` | 264 | 93.9% |
+| `render/font` | `text__5cFontiiPCce` | 96 | MATCH |
+| `render/font` | `text__5cFontiiPCUse` | 96 | MATCH |
+| `render/font` | `text__5cFontffPCce` | 88 | MATCH |
+| `render/font` | `text__5cFontffPCUse` | 88 | MATCH |
+| `render/font` | `textf__5cFontfffPCce` | 64 | MATCH |
+| `render/font` | `textf__5cFontfffPCUse` | 64 | MATCH |
+| `render/font` | `textf__5cFontfiiPCce` | 88 | MATCH |
+| `render/font` | `textf__5cFontfiiPCUse` | 88 | MATCH |
+| `render/font` | `textShadowed__5cFontffPCce` | 264 | MATCH |
+| `render/font` | `textShadowed__5cFontffPCUse` | 264 | MATCH |
+| `render/font` | `textShadowed__5cFontfffPCce` | 264 | MATCH |
+| `render/font` | `textShadowed__5cFontfffPCUse` | 264 | MATCH |
 | `render/font` | `vtextf__5cFontffPCcPc` | 24 | MATCH |
 | `render/font` | `vtextf__5cFontffPCUsPc` | 24 | MATCH |
 | `render/font` | `vtextf__5cFontfffPCcPc` | 104 | MATCH |
@@ -5319,7 +5292,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxspeech` | `func_001F28D0` | 168 | MATCH |
 | `sound/bxspeech` | `func_001F2978` | 168 | MATCH |
 | `sound/bxspeech` | `_GLOBAL_$I$addFrontEndLineEvent` | 88 | MATCH |
-| `sound/bxspeech` | `func_001F2A78` | 56 | 71.4% |
+| `sound/bxspeech` | `func_001F2A78` | 56 | MATCH |
 | `_Unknown/tu_001F2AB0` | `addRoundIntroEvent` | 104 | MATCH |
 | `_Unknown/tu_001F2AB0` | `addTrackIntroEvent` | 80 | MATCH |
 | `_Unknown/tu_001F2AB0` | `addEventIntroEvent` | 104 | MATCH |
@@ -5411,7 +5384,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bankmonitor` | `BANKMONITOR_Paused__12cBankMonitor` | 16 | MATCH |
 | `sound/bankmonitor` | `BANKMONITOR_GetInstance__12cBankMonitori` | 32 | MATCH |
 | `sound/bankmonitor` | `bankMonitorFreeBlock__FPv` | 104 | MATCH |
-| `_Unknown/tu_001F6108` | `printCompiledOut__FPce` | 56 | 71.4% |
+| `_Unknown/tu_001F6108` | `printCompiledOut__FPce` | 56 | MATCH |
 | `sound/banksys` | `__8cBankSysii` | 64 | MATCH |
 | `sound/banksys` | `_$_8cBankSys` | 24 | MATCH |
 | `sound/banksys` | `Play2DCallback__8cBankSysP16cMonitorInstance` | 648 | MATCH |
@@ -5738,8 +5711,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00208778` | `spchGetTick` | 32 | MATCH |
 | `_Unknown/tu_00208778` | `spchAlloc` | 40 | MATCH |
 | `_Unknown/tu_00208778` | `spchFree` | 8 | MATCH |
-| `sound/speechsys` | `speechPrintNothing__FPce` | 56 | 71.4% |
-| `sound/speechsys` | `speechPrint__FPce` | 96 | 76.7% |
+| `sound/speechsys` | `speechPrintNothing__FPce` | 56 | MATCH |
+| `sound/speechsys` | `speechPrint__FPce` | 96 | MATCH |
 | `sound/speechsys` | `speechCopy__FPvPCvl` | 16 | MATCH |
 | `sound/speechsys` | `speechFindBank__FP13tSpeechSample` | 40 | MATCH |
 | `sound/speechsys` | `speechAlloc__FlPCc` | 48 | MATCH |
@@ -5770,7 +5743,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/speechsys` | `SPEECH_Play__10cSpeechSysi` | 8 | MATCH |
 | `sound/speechsys` | `ClearAndPurge__10cSpeechSysi` | 88 | MATCH |
 | `sound/speechsys` | `speechFreeBlock__FPv` | 104 | MATCH |
-| `sound/streamsys` | `streamPrintNothing__FPce` | 56 | 71.4% |
+| `sound/streamsys` | `streamPrintNothing__FPce` | 56 | MATCH |
 | `sound/streamsys` | `__15cStreamInstanceP12cSndPlayOptsii` | 744 | MATCH |
 | `sound/streamsys` | `__15cStreamInstancei` | 24 | MATCH |
 | `sound/streamsys` | `_$_15cStreamInstance` | 128 | MATCH |
@@ -6230,7 +6203,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `world/coursedata` | `func_00223B18` | 40 | MATCH (compiled as `_$_18SphereTreeBufCache`) |
 | `world/coursedata` | `courseDataFreeBlock__FPv` | 104 | MATCH |
 | `world/coursedata` | `courseDataFreeArray__FPv` | 104 | MATCH |
-| `intersect/worldsphere` | `worldSpherePrintNothing__FPCce` | 56 | 71.4% |
+| `intersect/worldsphere` | `worldSpherePrintNothing__FPCce` | 56 | MATCH |
 | `intersect/worldsphere` | `__12cWorldSphereRC8t4Vectorf` | 152 | MATCH |
 | `intersect/worldsphere` | `Transform__12cWorldSphereRC8t4Matrix` | 80 | MATCH |
 | `intersect/worldsphere` | `UnTransform__12cWorldSphere` | 16 | MATCH |
@@ -6538,7 +6511,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/std/cmn/ustrspf` | `format_int` | 48 | MATCH |
 | `realcore/std/cmn/ustrspf` | `output_number` | 616 | 84.9% |
 | `realcore/std/cmn/ustrspf` | `USTR_vsprintf` | 1184 | MATCH |
-| `realcore/std/cmn/ustrspf` | `USTR_sprintf` | 72 | 68.9% |
+| `realcore/std/cmn/ustrspf` | `USTR_sprintf` | 72 | MATCH |
 | `realcore/std/cmn/locale` | `LOCALE_getstate` | 96 | MATCH |
 | `realcore/std/cmn/locale` | `LOCALE_setstate` | 16 | MATCH |
 | `realcore/std/cmn/locale` | `LOCALE_compareid` | 16 | MATCH |
@@ -6752,7 +6725,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/file/cmn/stream` | `STREAM_bufferusage` | 64 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_requeststate` | 136 | MATCH |
 | `realcore/std/cmn/vsprintf` | `REAL_vsprintf` | 1888 | 63.8% |
-| `realcore/std/cmn/vsprintf` | `REAL_sprintf` | 72 | 68.9% |
+| `realcore/std/cmn/vsprintf` | `REAL_sprintf` | 72 | MATCH |
 | `realcore/system/cmn/exit` | `REAL_exit` | 96 | MATCH |
 | `realcore/system/cmn/exit` | `REAL_addexit` | 112 | MATCH |
 | `realcore/system/cmn/exit` | `REAL_removeexit` | 80 | MATCH |

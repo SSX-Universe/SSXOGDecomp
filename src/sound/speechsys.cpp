@@ -29,9 +29,6 @@ int SPCH_AddEventDB(void* events, int index);
 
 INCLUDE_ASM("sound/speechsys", speechPrintNothing__FPce);
 #ifdef SKIP_ASM
-// 71.43%: differing rows checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
-// argument registers (docs/notes/tricky_differences.md, point 50)
-// A print that is compiled out.
 void speechPrintNothing(char* format, ...)
 {
 }
@@ -39,9 +36,6 @@ void speechPrintNothing(char* format, ...)
 
 INCLUDE_ASM("sound/speechsys", speechPrint__FPce);
 #ifdef SKIP_ASM
-// 76.67%: checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
-// argument registers (docs/notes/tricky_differences.md, point 50)
-// Formats a message and prints it.
 void speechPrint(char* format, ...)
 {
     if (format) {

@@ -124,13 +124,8 @@ void reportUsedMemory()
 }
 #endif
 
-// The abort handlers and the printing functions are variadic, which cannot match yet (docs/notes/
-// tricky_differences.md, point 50).
 INCLUDE_ASM("bx/ps2main", abortMessage__FPCce);
 #ifdef SKIP_ASM
-// 92.3%: checked against the assembly; the behaviour is the same; variadic, which cannot match yet
-// (tricky_differences.md, point 50).
-// The abort message handler: prints the message and where it was raised, waits, and stops the program.
 void abortMessage(const char* format, ...)
 {
     char message[0x400] = "abortmessage: ";
@@ -150,7 +145,6 @@ void abortMessage(const char* format, ...)
 
 INCLUDE_ASM("bx/ps2main", printMessage__FPCce);
 #ifdef SKIP_ASM
-// 74.4%: checked against the assembly; the behaviour is the same; variadic (tricky_differences.md, point 50).
 void printMessage(const char* format, ...)
 {
     va_list args;
@@ -169,8 +163,6 @@ int func_0018A540()
 
 INCLUDE_ASM("bx/ps2main", abortHandler__FPCce);
 #ifdef SKIP_ASM
-// 91.8%: checked against the assembly; the behaviour is the same; variadic (tricky_differences.md, point 50).
-// The library's abort handler: prints the message and where it was raised, waits, and stops the program.
 void abortHandler(const char* format, ...)
 {
     char message[0x400] = "REAL abort: ";
@@ -346,8 +338,6 @@ int main(int argc, char** argv)
 
 INCLUDE_ASM("bx/ps2main", debug_printf__FPCce);
 #ifdef SKIP_ASM
-// 74.4%: checked against the assembly; the behaviour is the same; variadic (tricky_differences.md, point 50).
-// The file's printing function.
 void debug_printf(const char* format, ...)
 {
     va_list args;

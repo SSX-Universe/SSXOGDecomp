@@ -22,6 +22,8 @@ import splat
 import splat.scripts.split as split
 from splat.segtypes.linker_entry import LinkerEntry
 
+from scripts import varargs_compiler
+
 ROOT = Path(__file__).parent.resolve()
 TOOLS_DIR = "tools"
 OUTDIR = "out"
@@ -63,7 +65,9 @@ CC_NEEDS_WINE = False
 AS_DIR = os.environ.get("SSXOG_AS_DIR", f"{TOOLS_DIR}/cc/ee-991111")
 EE_AS = f"{AS_DIR}/ee/bin/as -O2 -mabi=eabi"
 DECOMPME_COMPILER = "ee-gcc2.9-991111"
-DRIVER_PATH_FLAG = f"-B{CC_DIR}/lib/gcc-lib/ee/2.9-ee-991111/"
+# The compiler proper comes from a copy with one test changed, so that variadic functions save the float argument
+# registers as retail's do: scripts/varargs_compiler.py makes it and says why.
+DRIVER_PATH_FLAG = f"-B{TOOLS_DIR}/cc/ee-991111-varargs/"
 # Default -G (8): the executable has a large .lit4 and .sdata, so game code used small data.
 COMMON_CFLAGS = f"-O2 -fno-edge-lcm {VERSION_DEFINE}"
 # No type-info names were found in the executable, so RTTI is assumed off.
@@ -372,6 +376,7 @@ def main():
         if args.only_clean:
             return
 
+    varargs_compiler.make()
     run_splat()
     linker_entries = split.linker_writer.entries
 
