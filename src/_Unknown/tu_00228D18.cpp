@@ -355,14 +355,14 @@ extern "C" int iSNDpatchkey(int voice, int* key)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDI_getb);
 #ifdef SKIP_ASM
-// 92.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads a signed number of up to 4 bytes, the high one first.
 extern "C" int SNDI_getb(const void* src, int size)
 {
     const unsigned char* p = static_cast<const unsigned char*>(src);
     int value = 0;
+    int count = size;
 
-    for (int n = size; n != 0; n--) {
+    while (count--) {
         value = (value << 8) + *p++;
     }
     if (size == 1 && value >= 0x80) {

@@ -136,21 +136,23 @@ extern "C" void releaserequest(REQUESTSTRUCTtag* req)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", finishrequest);
 #ifdef SKIP_ASM
-// 86.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Ends a request's file work: a cancelled request is released (unless its owner is releasing it), otherwise its
 // callback is told.
 extern "C" void finishrequest(REQUESTSTRUCTtag* req)
 {
-    req->fop = 0;
+    int cancelflag;
+    void (*callback)(int id);
+    int releaseflag;
+
     takeThreadLock(mutex);
-    int cancelflag = req->cancelflag;
-    void (*callback)(int id) = req->callback;
-    int releaseflag = req->releaseflag;
+    req->fop = 0;
+    cancelflag = req->cancelflag;
+    callback = req->callback;
+    releaseflag = req->releaseflag;
     releaseThreadLock(mutex);
     if (cancelflag != 0) {
         if (releaseflag == 0) {
             releaserequest(req);
-            return;
         }
     } else if (callback != 0) {
         callback(req->id);
