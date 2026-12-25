@@ -342,15 +342,16 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddFrameTargetPacket__10cPS2TexManiRPUl);
-// 39.2%: SSX Tricky's draft, not yet worked on; the packet here differs
 #ifdef SKIP_ASM
-// 39.22%: checked against the assembly; the behaviour is the same; the entry's fields are read and combined in another
-// order, and the frame differs (two saved registers)
 void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 {
-    unsigned long* p = packet;
+    ASSERT(textureId < NumTextures);
     tPS2TexEntry* texture = &Textures[textureId];
+    ASSERT(texture->LockType == 3);
+    ASSERT(texture->Block >= 0);
     tPS2TexBlock* block = &Blocks[texture->Block];
+    ASSERT(block->Texture == textureId);
+    unsigned long* p = packet;
     *p++ = 0x10000005;
     p[1] = 0x1300000000000000;
     p[2] = 0x5000000400000000;
@@ -369,14 +370,13 @@ void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddClearPacket__10cPS2TexManiRC5tARGBRPUl);
-// 59.5%: SSX Tricky's draft, not yet worked on; the packet here differs
 #ifdef SKIP_ASM
-// 59.45%: checked against the assembly; the behaviour is the same; register allocation and the order the packet words
-// are built and stored
 void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned long*& packet)
 {
-    unsigned long* p = packet;
+    ASSERT(textureId < NumTextures);
     tPS2TexEntry* texture = &Textures[textureId];
+    ASSERT(texture->LockType == 3);
+    unsigned long* p = packet;
     union {
         float f;
         int i;
@@ -1270,16 +1270,12 @@ void cPS2TexMan::UploadImage(int textureId, int address)
 INCLUDE_ASM("render/bxps2tex", AddUploadPacket__10cPS2TexManiRPUli);
 // 64.1%: SSX Tricky's draft, not yet worked on
 #ifdef SKIP_ASM
-// 66.69%: checked against the assembly; the behaviour is the same; register allocation and where the entry's fields
-// are loaded
+// 75.1%: checked against the assembly; the behaviour is the same; registers and the order the packet words are formed.
 void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int value)
 {
     tPS2TexEntry* texture = &Textures[textureId];
-    int format = texture->TexelFormat;
-    int width = texture->Width;
-    int height = texture->Height;
     int bytes;
-    switch (format) {
+    switch (texture->TexelFormat) {
     case 0:
     case 1:
         bytes = 4;
@@ -1294,13 +1290,18 @@ void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int valu
         bytes = 0;
         break;
     }
+    int width = texture->Width;
+    int height = texture->Height;
+    unsigned long format = texture->TexelFormat;
+    char* data = texture->Data;
+    ASSERT(height <= 0x7FFF0 / (width * bytes));
+    int quadwords = (width * bytes * height) >> 4;
     int rowBlocks = width >> 6;
     if (rowBlocks <= 0) {
         rowBlocks = 1;
     }
     unsigned long* p = packet;
     *p++ = 0x10000001;
-    int quadwords = (width * bytes * height) >> 4;
     p[0] = 0;
     p[1] = 0;
     p[2] = static_cast<unsigned long>(static_cast<unsigned int>(quadwords + 6) | 0x50000000) << 32;
