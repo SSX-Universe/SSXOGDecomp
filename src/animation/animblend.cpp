@@ -110,7 +110,7 @@ struct tUnknown1EA840Source {
 
 INCLUDE_ASM("animation/animblend", blendAngles);
 #ifdef SKIP_ASM
-// 89.79%: checked against the assembly; the behaviour is the same; registers and the order of some additions differ,
+// 89.9%: checked against the assembly; the behaviour is the same; registers and the order of some additions differ,
 // and retail forms one 0x4000 that ours has folded; agrees with retail when run (100 trials, 100% covered)
 // Moves a set of three angles towards another the shorter way, level / 0x8000 of it: the same direction has a second
 // set of angles (half a turn on the first and last, the middle one mirrored), and the nearer one is taken.
@@ -148,8 +148,8 @@ extern "C" void blendAngles(short* item, short* target, int level)
         }
     }
 
-    int targetY = static_cast<unsigned short>(target[1]);
-    int itemY = static_cast<unsigned short>(item[1]);
+    unsigned short targetY = target[1];
+    unsigned short itemY = item[1];
     short sum = targetY + itemY;
     short mirrorY;
     short nearY;

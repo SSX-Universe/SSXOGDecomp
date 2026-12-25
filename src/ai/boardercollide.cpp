@@ -121,7 +121,7 @@ unsigned int _AIrand();
 
 INCLUDE_ASM("ai/boardercollide", checkOpponentCollisions__8cBoarder);
 #ifdef SKIP_ASM
-// 97.0%: checked against the assembly; the behaviour is the same; retail keeps two of the punch's constants in
+// 97.4%: checked against the assembly; the behaviour is the same; retail keeps two of the punch's constants in
 // saved registers through the second loop (16 bytes short).
 // The rider against the others: the bodies are pushed apart and knock each other about, and a punch thrown at a
 // rider within reach lands.
@@ -130,9 +130,8 @@ void cBoarder::checkOpponentCollisions()
     t4Vector direction;
     t4Vector position;
     t4Vector normal;
-    cBroadPhaseBox* box = &BroadPhaseBox;
-    for (cBroadPhasePair* pair = box->Pairs; pair; pair = pair->Next[pair->isSecond(box)]) {
-        cBxSortObjNode* node = pair->getOtherChecked(box)->Owner;
+        for (cBroadPhasePair* pair = BroadPhaseBox.Pairs; pair; pair = pair->Next[pair->isSecond(&BroadPhaseBox)]) {
+        cBxSortObjNode* node = pair->getOtherChecked(&BroadPhaseBox)->Owner;
         if (reinterpret_cast<const int*>(node)[0x14 / 4] != 0x1A) {
             continue;
         }
@@ -521,7 +520,7 @@ void cBoarder::addNormalDivergence(const t4Vector& direction)
 
 INCLUDE_ASM("ai/boardercollide", catchRail__8cBoarder);
 #ifdef SKIP_ASM
-// 95.3%: differing rows checked against the assembly; saved registers numbered differently, the foot vector and the
+// 97.4%: differing rows checked against the assembly; saved registers numbered differently, the foot vector and the
 // offset swap stack slots, and the last flip test is branched where ours uses xor.
 // Catches a rail ahead: from the angle of the board to it picks the way on, turns the rider round if need be, or
 // drops him onto it as a wipeout.
@@ -578,10 +577,10 @@ void cBoarder::catchRail()
     if (reach < height) {
         return;
     }
-    gpBXAudio->RailSurface = info.Stype;
     bool fall = false;
     bool catches = false;
     SurfaceType = info.Stype;
+    gpBXAudio->RailSurface = info.Stype;
     if (height < 60.0f && (along * Velocity < 0.0f || MotionState == MS_Ground)) {
         if (MotionState == MS_Air) {
             float first;

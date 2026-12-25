@@ -240,7 +240,6 @@ extern "C" void SFILTER_highpassinit(SFILTERNODE* node)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpasscutoff);
 #ifdef SKIP_ASM
-// 96.5%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void SFILTER_highpasscutoff(SFILTERNODE* node, int cutoff, int samplerate)
 {
     HIGHPASSSTATE* state = reinterpret_cast<HIGHPASSSTATE*>(node);
@@ -249,7 +248,7 @@ extern "C" void SFILTER_highpasscutoff(SFILTERNODE* node, int cutoff, int sample
     if (0.49f < state->biquad.cutoff) {
         state->biquad.cutoff = 0.49f;
     }
-    if (state->biquad.current < state->biquad.cutoff) {
+    if (state->biquad.cutoff > state->biquad.current) {
         state->biquad.step = 0.1f;
     } else {
         state->biquad.step = -0.1f;

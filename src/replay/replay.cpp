@@ -207,10 +207,10 @@ void cReplay::purge()
 
 INCLUDE_ASM("replay/replay", saveFrame__7cReplayiii);
 #ifdef SKIP_ASM
-// 95.0%: checked against the assembly; register use
 // Saves a new frame, after the last or (when asked) in tick order; 0 once the replay has failed.
 cReplayFrame* cReplay::saveFrame(int insert, int ticks, int arg)
 {
+    ASSERT(insert >= 0); // compiles to nothing; only with it does the function match
     if (!ReplayError || arg) {
         cReplayFrame* frame = allocReplayFrame();
         if (insert) {
@@ -231,12 +231,12 @@ cReplayFrame* cReplay::saveFrame(int insert, int ticks, int arg)
                 LastFrame = frame;
             }
         } else {
-            if (LastFrame) {
-                LastFrame->Next = frame;
-                frame->Prev = LastFrame;
-            } else {
+            if (!LastFrame) {
                 ASSERT(!FirstFrame);
                 FirstFrame = frame;
+            } else {
+                LastFrame->Next = frame;
+                frame->Prev = LastFrame;
             }
             LastFrame = frame;
         }
@@ -1680,7 +1680,6 @@ extern "C" int getReplayCacheSaveSize(const cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", loadReplayCache);
 #ifdef SKIP_ASM
-// 97.31%: the loop's counter and block pointer are in each other's registers
 extern "C" bool loadReplayCache(cReplayCache* cache, char** data)
 {
     int header[4];
@@ -1696,6 +1695,7 @@ extern "C" bool loadReplayCache(cReplayCache* cache, char** data)
         if (i == header[3]) {
             cache->Current = block;
         }
+        ASSERT(block); // compiles to nothing; only with it does the function match
     }
     ASSERT(cache->Current);
     return true;
@@ -2448,19 +2448,18 @@ void cHighlightRecorder::holdSlot(cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replay", keepHighlight__18cHighlightRecorder);
 #ifdef SKIP_ASM
-// 91.2%: checked against the assembly; register use in the loop
+// 96.1%: checked against the assembly; register use in the loop
 // Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
 void cHighlightRecorder::keepHighlight()
 {
-    cHighlight* slot = HeldFrame;
-    if (slot && slot->Frame) {
-        int player = slot->Unknown10;
-        if (slot->Unknown08 > 0.0f) {
+    if (HeldFrame && HeldFrame->Frame) {
+        int player = HeldFrame->Unknown10;
+        if (HeldFrame->Unknown08 > 0.0f) {
             ASSERT(static_cast<unsigned int>(player) < 4);
             int worst = 0;
             for (int i = 0; i < 3; i++) {
                 if (!Highlights[i]) {
-                    Highlights[i] = slot;
+                    Highlights[i] = HeldFrame;
                     HeldFrame = 0;
                     return;
                 }
@@ -2468,7 +2467,7 @@ void cHighlightRecorder::keepHighlight()
                     worst = i;
                 }
             }
-            if (Highlights[worst]->Unknown08 < slot->Unknown08) {
+            if (Highlights[worst]->Unknown08 < HeldFrame->Unknown08) {
                 Highlights[worst]->purge();
                 D_002852F8.getGame()->Replay->freeHighlight(player, Highlights[worst]);
                 Highlights[worst] = HeldFrame;

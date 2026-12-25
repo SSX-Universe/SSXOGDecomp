@@ -835,7 +835,7 @@ void cPowderPuffs::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__12cPowderPuffsP8cBoarder);
 #ifdef SKIP_ASM
-// 95.1%: differing rows checked against the assembly; registers; retail reads the speed once more than ours.
+// 98.3%: differing rows checked against the assembly; registers, and where the pool's count is put up.
 // Ages the particles and, on powder, adds some along the board, more the faster the rider goes.
 void cPowderPuffs::update(cBoarder* boarder)
 {
@@ -865,8 +865,7 @@ void cPowderPuffs::update(cBoarder* boarder)
         (boarder->SurfaceType != 3 && boarder->SurfaceType != 4)) {
         return;
     }
-    float speed = boarder->Unknown160;
-    int count = static_cast<int>(speed / 1270.69507f + 0.5f);
+    int count = static_cast<int>(boarder->Unknown160 / 1270.69507f + 0.5f);
     if (count <= 0) {
         count = 1;
     }
@@ -886,7 +885,7 @@ void cPowderPuffs::update(cBoarder* boarder)
         particle.Unknown1C = BXrand() & 3;
         particle.Unknown20 = 0.1699688f;
         particle.Unknown24 = 0.0f;
-        particle.Unknown28 = frand(0.8f, 1.2f) * 0.44652596f * (speed / 972.222168f > 1.0f ? 1.0f : speed / 972.222168f);
+        particle.Unknown28 = frand(0.8f, 1.2f) * 0.44652596f * (boarder->Unknown160 / 972.222168f > 1.0f ? 1.0f : boarder->Unknown160 / 972.222168f);
         particle.Unknown2C = frand(0.8f, 1.2f) * 18.493296f;
         particle.Unknown30 = frand(0.8f, 1.2f) * 113.950874f;
     }

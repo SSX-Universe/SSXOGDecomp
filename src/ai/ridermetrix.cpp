@@ -1209,7 +1209,7 @@ extern "C" int func_00138508(void* object, int clip)
 
 INCLUDE_ASM("ai/ridermetrix", func_00138540);
 #ifdef SKIP_ASM
-// 75.7%: checked against the assembly; the behaviour is the same; the loop's pointer and registers differ and
+// 93.0%: checked against the assembly; the behaviour is the same; the loop's pointer and registers differ and
 // retail keeps the bit arrays' addresses. The list is done[0] the index into kRiderTrickIndex, done[1..2] and done[3..4]
 // two sets of bits.
 // Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
@@ -1246,9 +1246,8 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     int* done = gGameData.getTrickBook(player);
     int* done2 = gGameData.getNewTricks(
         reinterpret_cast<const tScoringRiderEntry*>(scoring->Rider->Entry)->Unknown54);
-    int first = kRiderTrickIndex[done[0]] * 50;
     int found = -1;
-    for (int i = first; i < first + 50; i++) {
+    for (int i = kRiderTrickIndex[done[0]] * 50; i < kRiderTrickIndex[done[0]] * 50 + 50; i++) {
         if (name.Word0 == kTrickBooks[i].Word0 && name.Word1 == kTrickBooks[i].Word1) {
             found = i % 50;
             break;

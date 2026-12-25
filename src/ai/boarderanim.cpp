@@ -798,7 +798,7 @@ void cUpdatePrewind::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__11cUpdateRailP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 94.9%: differing rows checked against the assembly; load and store order differ.
+// 97.4%: differing rows checked against the assembly; load and store order differ.
 void cUpdateRail::update(cBoarderSequence* state)
 {
     cUnknownRider* rider = state->Rider;
@@ -812,11 +812,10 @@ void cUpdateRail::update(cBoarderSequence* state)
         advanceClipState(state, 1.0f);
         return;
     }
-    float blend = rider->Crouch.X;
     float x = rider->Lean.X;
     float across = __builtin_fabsf(x);
-    state->Weights[0] = 1.0f - blend;
-    state->Weights[1] = blend;
+    state->Weights[0] = 1.0f - rider->Crouch.X;
+    state->Weights[1] = rider->Crouch.X;
     state->Count = 2;
     if (across == 0.0f || surface == 1 || surface == 2) {
         setStateClip(state, 0, D_002AD858[4][surface]);

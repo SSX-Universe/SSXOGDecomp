@@ -380,10 +380,9 @@ void readcallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/stream", startnextrequest__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
-// 98.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 void startnextrequest(STREAMHEADERtag* stream, int priority)
 {
-    REQUESTSTRUCTtag* req = 0;
+    REQUESTSTRUCTtag* req;
     int done;
     takeThreadLock(stream->mutex);
     done = advancerequest(stream);

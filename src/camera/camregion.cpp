@@ -67,7 +67,7 @@ int CamRegion::isInState(tCamTarget* targets)
 
 INCLUDE_ASM("camera/camregion", isTargetInside__9CamRegionP10tCamTarget);
 #ifdef SKIP_ASM
-// 95.2%: checked against the assembly; the calls, stores and offsets are retail's (member names keep SSX Tricky's
+// 96.2%: checked against the assembly; the calls, stores and offsets are retail's (member names keep SSX Tricky's
 // offsets, 4 more than here). No stage area and no added turn in this
 // game.
 // Whether the region's target is inside it, and in the state it is for.
@@ -89,9 +89,8 @@ int CamRegion::isTargetInside(tCamTarget* targets)
             !(fabsf(offset.Vector.Z) <= limit)) {
             return 0;
         }
-        float angle = Data->Yaw;
-        t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-        rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), angle);
+                t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+        rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), Data->Yaw);
         rotation.rotate(t3Vector(0.0f, 1.0f, 0.0f), Data->Pitch);
         t3Vector axis = rotation * t3Vector(half, 0.0f, 0.0f);
         float amount =

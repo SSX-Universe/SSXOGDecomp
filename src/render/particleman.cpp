@@ -185,7 +185,7 @@ int cParticleMan::updateSlot(int index)
 
 INCLUDE_ASM("render/particleman", updateSlot__12cParticleManiRC8t4VectorT2);
 #ifdef SKIP_ASM
-// 96.7%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
+// 97.3%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
 // before the range test, and two stores of the new particle are in another order; agrees with retail when run (300 trials, 100% covered).
 // Moves an emitter to position, moves its particles on a tick, removes those whose time is up and makes new ones.
 int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector& velocity)
@@ -251,9 +251,9 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
         particle->Velocity = settings->Velocity;
         particle->Position = settings->Position;
         particle->LastPosition = settings->Position;
-        particle->Prev = 0;
         particle->SizeStep = (endSize - startSize) * step;
         particle->Size = startSize;
+        particle->Prev = 0;
         particle->Next = slot->Head;
         if (slot->Head) {
             slot->Head->Prev = particle;

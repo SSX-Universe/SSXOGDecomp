@@ -117,11 +117,7 @@ struct CODEXABOUT {
 
 INCLUDE_ASM("util/huffread", HUFF_decompress__FPUcT0);
 #ifdef SKIP_ASM
-// 99.9%: the addresses of deltatbl and cmptbl are spilled to 0x4D0 and 0x4CC, retail has them the other way round.
-// The two are GCSE temporaries numbered in hash order, which depends on the number of instructions before GCSE (see
-// SSX 3's docs/problematic_functions.md): one more dead "= 0" on cmp, numbits or v gives MATCH here. Not written,
-// because nothing says which statement the original had. The quick decoder's entry in the middle of its loop is EA's
-// (SSX 3's copy and the C&C Generals release have the goto).
+// The quick decoder's entry in the middle of its loop is EA's (SSX 3's copy and the C&C Generals release have the goto).
 int HUFF_decompress(unsigned char* packbuf, unsigned char* unpackbuf)
 {
     unsigned int type;
@@ -134,7 +130,7 @@ int HUFF_decompress(unsigned char* packbuf, unsigned char* unpackbuf)
     unsigned char *qd;
     unsigned int bits;
     unsigned int bitsunshifted=0;
-    int numbits;
+    int numbits = 0; // not used; only this matches (it moves two compiler temporaries)
     int bitsleft;
     unsigned int v;
 

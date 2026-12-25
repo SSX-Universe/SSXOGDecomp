@@ -163,7 +163,7 @@ extern "C" void* REAL__MEM_alloc(const char* name, int size, int flags)
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_free);
 #ifdef SKIP_ASM
-// 94.7%: checked against the assembly; the same logic. Registers and the order of the first merge differ
+// 96.8%: checked against the assembly; the same logic. Registers and the order of the first merge differ
 // Frees a block: joins it with free neighbours and puts it on its class's free list.
 extern "C" int REAL__MEM_free(void* data)
 {
@@ -180,10 +180,10 @@ extern "C" int REAL__MEM_free(void* data)
     if (prev->type & 0x4000) {
         FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(prev);
         prev->type &= ~0x4000;
-        block = prev;
         FREEBLOCK* before = free->prevfree;
         FREEBLOCK* after = free->nextfree;
         prev->signature = 0x424F;
+        block = prev;
         prev = block->prev;
         block->next = next;
         before->nextfree = after;

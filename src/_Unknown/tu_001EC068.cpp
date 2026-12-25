@@ -22,6 +22,7 @@ struct tUnknown1EDF00Data {
     char Unknown2D[2];
     signed char NumNormals;
     int Unknown30;
+    short Pairs[1][2]; // Unknown30 of them
 };
 struct tUnknown1EC448Normal { // a normal and the bone it follows
     float x;
@@ -551,7 +552,6 @@ void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", drawBlendedModel__14tUnknown1EF6C0P19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-// 83.0%: checked against the assembly; the pair's address is formed another way
 // Sends an item's matrices, with the blended ones after them, to the rider's model, and draws the item.
 void tUnknown1EF6C0::drawBlendedModel(tUnknown1EF560Owner* owner, int arg)
 {
@@ -563,8 +563,7 @@ void tUnknown1EF6C0::drawBlendedModel(tUnknown1EF560Owner* owner, int arg)
         MEM_copy(matrices, item->Unknown10, item->Data->Unknown2A << 6);
         t4Matrix* blended = &matrices[item->Data->Unknown2A];
         for (int i = 0; i < item->Data->Unknown30; i++) {
-            const short* pair = reinterpret_cast<const short*>(reinterpret_cast<const char*>(item->Data) + 0x34) + i * 2;
-            model->copyMatrix(blended++, pair[0], pair[1]);
+            model->copyMatrix(blended++, item->Data->Pairs[i][0], item->Data->Pairs[i][1]);
         }
         model->sendMatrices(reinterpret_cast<char*>(matrices));
         reinterpret_cast<tUnknown1EBC68*>(item)->buildPackets(reinterpret_cast<int>(owner));

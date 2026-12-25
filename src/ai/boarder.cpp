@@ -99,8 +99,7 @@ void debug_printf(const char* format, ...);
 
 #include "render/unknown295e90.h"
 
-// The rider's model object at 0x6CC (tUnknown1EE3E8 of _Unknown/tu_001EC068), only what is used here: its first
-// word and its parts, which take the rider's index.
+// The items of the rider's model object, only what is used here: they take the rider's index.
 struct tRiderModelPartBase {
     int Unknown0;
     virtual void func_1();
@@ -108,13 +107,6 @@ struct tRiderModelPartBase {
 };
 struct tRiderModelPart : public tRiderModelPartBase {
     char Unknown8[0xC];
-};
-struct tRiderModel {
-    int Index;
-    char Unknown0004[0x6584 - 4];
-    tRiderModelPart* Parts;
-    char Unknown6588[0x6610 - 0x6588];
-    int Count;
 };
 
 // The members of a roster entry that are read here.
@@ -405,20 +397,19 @@ void cBoarder::dropModel()
 
 INCLUDE_ASM("ai/boarder", setEntry__8cBoarderiP12tRosterEntry);
 #ifdef SKIP_ASM
-// 84.5%: differing rows checked against the assembly; the stores of the entry's two words and of the entry pointer
+// 95.3%: differing rows checked against the assembly; the stores of the entry's two words and of the entry pointer
 // are in another order, and the loop count is loaded earlier.
 void cBoarder::setEntry(int index, tRosterEntry* entry)
 {
-    tRiderModel* model = reinterpret_cast<tRiderModel*>(&Model);
-    model->Index = index;
+    Model.Unknown00 = index;
     AIIndex = index;
     Entry = entry;
     int first = reinterpret_cast<tRiderEntryView*>(entry)->Unknown28;
     int second = reinterpret_cast<tRiderEntryView*>(entry)->Unknown2C;
     BoardKind = second;
     IsGoofyStance = first;
-    for (int i = 0; i < model->Count; i++) {
-        model->Parts[i].func_2(index);
+    for (int i = 0; i < Model.NumOwners; i++) {
+        reinterpret_cast<tRiderModelPart*>(Model.Owners)[i].func_2(index);
     }
 }
 #endif
@@ -646,7 +637,7 @@ void cBoarder::expireAnimation()
 
 INCLUDE_ASM("ai/boarder", update__8cBoarder);
 #ifdef SKIP_ASM
-// 99.0%: differing rows checked against the assembly; the second copy of the matrix row is loaded in another order
+// 99.7%: differing rows checked against the assembly; the second copy of the matrix row is loaded in another order
 // and a few registers differ.
 void cBoarder::update()
 {
@@ -674,8 +665,7 @@ void cBoarder::update()
         RideHeight = rateslide(RideHeight, target, 100.0f / 60.0f);
         float angle = 0.0f;
         if (BoardKind != 2 && MotionState != MS_Static) {
-            const tRiderMatrix* place = reinterpret_cast<const tRiderMatrix*>(&BoardMatrix);
-            angle = EA::Math::fATan2(place->zAxis() * Side, place->zAxis() * Forward);
+                angle = EA::Math::fATan2(reinterpret_cast<const tRiderMatrix&>(BoardMatrix).zAxis() * Side, reinterpret_cast<const tRiderMatrix&>(BoardMatrix).zAxis() * Forward);
         }
         WalkTurn = rateslide(WalkTurn, angle, 0.05235988f);
         PowderDepth1G = rateslide(PowderDepth1G, surface->PowderDepth1G, 100.0f / 60.0f);

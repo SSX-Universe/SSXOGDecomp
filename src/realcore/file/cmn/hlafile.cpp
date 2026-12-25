@@ -387,12 +387,11 @@ int ASYNCFILE_getstatus(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_release__FiPPvPi);
 #ifdef SKIP_ASM
-// 95.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Waits for a request, hands over its buffer and size, and frees the request. Returns 1, or -1 when the handle is
 // unknown or the request was cancelled.
 int ASYNCFILE_release(int handle, void** address, int* size)
 {
-    int cancelflag = 0;
+    int cancelflag;
 
     takeThreadLock(mutex);
     REQUESTSTRUCTtag* req = locaterequest(handle);

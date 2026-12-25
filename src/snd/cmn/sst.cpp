@@ -228,15 +228,15 @@ extern "C" void SNDSTRMI_framescallback(int chan, int frames)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseheader);
 #ifdef SKIP_ASM
-// 95.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 99.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads a request's header chunk: the format, the attributes and the length, and passes its user data on. The stream
 // restarts when the format or the attributes change; if it is playing, once it has run dry.
 extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
 {
     SNDSTREAMCHANNEL* stream = sndss.stream[handle];
     SNDSTREAMREQUEST* request = &stream->Unknown00[stream->Unknown17];
-    SNDSAMPLEDESC desc;
     SNDUSERDATACBINFO info;
+    SNDSAMPLEDESC desc;
     int i = 0;
     int j;
 

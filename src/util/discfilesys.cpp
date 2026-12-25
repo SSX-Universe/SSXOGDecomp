@@ -362,7 +362,7 @@ void discReadThread()
 
 INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 95.6%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
+// 96.0%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
 // inside. Tried the loop forms, int and long counters and an inline delay function.
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
@@ -396,8 +396,8 @@ int recoverDiscRead()
                     if (func_002497E0()) {
                         break;
                     }
-                    gDisc.Read.Sectors--;
                     gDisc.Read.Sector++;
+                    gDisc.Read.Sectors--;
                     gDisc.Read.Dest += 0x800;
                     gDisc.Read.Bytes -= 0x800;
                 }
