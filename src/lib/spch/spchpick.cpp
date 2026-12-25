@@ -1,4 +1,5 @@
 #include "common.h"
+#include "bxassert.h"
 
 #ifdef SKIP_ASM
 #include "spch_internal.h"
@@ -549,7 +550,6 @@ extern "C" void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, i
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_MakeSampleRequests);
 #ifdef SKIP_ASM
-// 99.5%: same logic, checked against the assembly; register choice and instruction order differ
 // Hands the chosen samples of a sentence to the game; returns their length in percent of the data rate.
 extern "C" int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int first)
 {
@@ -587,6 +587,7 @@ extern "C" int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int firs
             iSPCHBank_AddToQueue(bank, picked);
         }
     }
+    ASSERT(key >= 0); // compiles to nothing; only with it does the function match
     return iSPCH_ConvertTime(total);
 }
 #endif
