@@ -47,7 +47,7 @@ class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 
 extern tRiderDef gRiderRecords[];
-extern tBoardDef D_0027E0C0[];
+extern tBoardDef kBoardDefs[];
 extern tRiderCourseDefs gBoardInfo[];
 extern int gCheatUnlockAll; // a flag that unlocks everything
 extern int D_002C4670;
@@ -996,7 +996,7 @@ int cGameData::hasSpecialBoard(int player, int board)
     ASSERT(Slots[index].Index == player);
     ASSERT(board < 8);
     tRiderCareer* career = Slots[index].Career;
-    return career->Unknown04 + career->Unknown08 >= D_0027E0C0[board].Unknown08;
+    return career->Unknown04 + career->Unknown08 >= kBoardDefs[board].Unknown08;
 }
 #endif
 
@@ -1097,7 +1097,7 @@ struct tRiderDoneSet {
     /* 0x0C */ int Unknown0C[2];
 };
 
-extern int D_00284E18[]; // per rider: which run of 50 entries of D_00284128 is theirs
+extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of D_00284128 is theirs
 struct tUnknown284128 {
     /* 0x0 */ int Unknown0;
     /* 0x4 */ int Unknown4;
@@ -1115,7 +1115,7 @@ static inline bool isClear(const int* set, int bit)
 
 extern "C" int func_00154B78(const tRiderDoneSet* set, int id)
 {
-    int group = D_00284E18[set->Rider];
+    int group = kRiderTrickIndex[set->Rider];
     for (int i = group * 50; i < group * 50 + 50; i++) {
         if (D_00284128[i].Unknown4 == id) {
             int bit = i % 50;
@@ -1202,7 +1202,7 @@ void cGameData::getStats(int player, tAIUnknownStat* stat)
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
-    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
     tRiderCourseDef* course = &gBoardInfo[record->Rider].Courses[record->Board];
     fillStats(&Slots[index], def, course, stat);
 }
@@ -1218,7 +1218,7 @@ void cGameData::getStatsWithBoard(int player, int course, tAIUnknownStat* stat)
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
-    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
     fillStats(&Slots[index], def, &gBoardInfo[record->Rider].Courses[course], stat);
 }
 #endif
@@ -1231,7 +1231,7 @@ void cGameData::getStatsWithSpecialBoard(int player, int board, tAIUnknownStat* 
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     tRiderCourseDef* course = &gBoardInfo[record->Rider].Courses[record->Board];
-    tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
+    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
     fillStats(&Slots[index], def, course, stat);
 }
 #endif
@@ -2262,7 +2262,7 @@ tRiderCourseDefs gBoardInfo[24] = {
     { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
 };
 
-tBoardDef D_0027E0C0[8] = {
+tBoardDef kBoardDefs[8] = {
     { 0, reinterpret_cast<int>("Rammstein"), 5, { 0, 0, 0x63, 0 } },
     { 1, reinterpret_cast<int>("Volt"), 20, { 0, 0x27, 0, 0 } },
     { 2, reinterpret_cast<int>("Vite 2"), 35, { 0, 0, 0, 0x27 } },

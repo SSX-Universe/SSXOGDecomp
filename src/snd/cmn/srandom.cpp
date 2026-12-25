@@ -4,7 +4,7 @@
 #include "snd_platform.h"
 
 extern unsigned int SNDIrandseed[6]; // the random generator's state
-extern int D_0029AC90[];           // the default module path
+extern int kDefaultModulePath[];           // the default module path
 
 static inline int setbend(int handle, int bend)
 {
@@ -127,7 +127,7 @@ extern "C" int SNDPLATFORM_outputcaps(void)
     s->swvoices = 8;
     s->hwvoices = 48;
     s->Unknown27 = 0;
-    s->modulepath = reinterpret_cast<const char*>(D_0029AC90[0]);
+    s->modulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
     s->loadmodules = 1;
     s->Unknown2D = 0;
     s->numoutputs = 2;
@@ -169,7 +169,7 @@ extern "C" int SNDPLATFORM_outputset(void)
         s->outputchannels = s->maxchannels;
     }
     s->outputrate = s->outputrate <= 24000 ? 24000 : 48000;
-    if (sndgs.installed && D_0029AD00.outputchannels != s->outputchannels) {
+    if (sndgs.installed && SndDrvPs2.outputchannels != s->outputchannels) {
         for (i = 0; i < sndgs.voicestotal; i++) {
             CHANPUB* chan = &sndgs.chan[i];
 
@@ -178,7 +178,7 @@ extern "C" int SNDPLATFORM_outputset(void)
             }
         }
     }
-    D_0029AD00.outputchannels = s->outputchannels;
+    SndDrvPs2.outputchannels = s->outputchannels;
     return 0;
 }
 #endif
@@ -187,5 +187,5 @@ extern "C" int SNDPLATFORM_outputset(void)
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 unsigned int SNDIrandseed[6] = { 0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64 };
 
-int D_0029AC90[1] = { reinterpret_cast<int>("host0:") };
+int kDefaultModulePath[1] = { reinterpret_cast<int>("host0:") };
 #endif

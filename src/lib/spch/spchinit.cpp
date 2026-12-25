@@ -16,10 +16,10 @@ extern "C" void SPCH_Deinit(void)
 {
     if (gSPCH_Initialized == SN114LIB_INIT_MAGIC) {
         gSPCH_Initialized = 0;
-        D_002C5B18 = 0;
-        D_002C5B1C = 0;
-        D_002C5B20 = 0;
-        D_002C5B28 = 0;
+        gSampleRequestCallback = 0;
+        gGetRuleCallback = 0;
+        gSetRuleCallback = 0;
+        gEventRuleCallback = 0;
         func_00242EF8();
         iSPCH_InitEventDat();
     }
@@ -62,8 +62,8 @@ INCLUDE_ASM("lib/spch/spchinit", SPCH_InitRuleCallbacks);
 extern "C" void SPCH_InitRuleCallbacks(int a, int b)
 {
     if (gSPCH_Initialized == SN114LIB_INIT_MAGIC) {
-        D_002C5B1C = reinterpret_cast<int (*)(int, int, int)>(a);
-        D_002C5B20 = reinterpret_cast<void (*)(int, int, int)>(b);
+        gGetRuleCallback = reinterpret_cast<int (*)(int, int, int)>(a);
+        gSetRuleCallback = reinterpret_cast<void (*)(int, int, int)>(b);
     }
 }
 #endif
@@ -73,7 +73,7 @@ INCLUDE_ASM("lib/spch/spchinit", func_00242DE8);
 extern "C" void func_00242DE8(int callback)
 {
     if (gSPCH_Initialized == SN114LIB_INIT_MAGIC) {
-        D_002C5B24 = reinterpret_cast<int (*)(int, int*)>(callback);
+        gReparmCallback = reinterpret_cast<int (*)(int, int*)>(callback);
     }
 }
 #endif
@@ -83,7 +83,7 @@ INCLUDE_ASM("lib/spch/spchinit", func_00242E08);
 extern "C" void func_00242E08(int callback)
 {
     if (gSPCH_Initialized == SN114LIB_INIT_MAGIC) {
-        D_002C5B28 = reinterpret_cast<int (*)(int)>(callback);
+        gEventRuleCallback = reinterpret_cast<int (*)(int)>(callback);
     }
 }
 #endif
@@ -109,12 +109,12 @@ INCLUDE_ASM("lib/spch/spchinit", SPCH_Init);
 #ifdef SKIP_ASM
 extern "C" int SPCH_Init(int (*sampleRequest)(int), int gameSeed, int sampleDataRate)
 {
-    D_002C5B18 = reinterpret_cast<int (*)(SamplePlayInfo*)>(sampleRequest);
+    gSampleRequestCallback = reinterpret_cast<int (*)(SamplePlayInfo*)>(sampleRequest);
     gDataRate = sampleDataRate;
     gGameNum = gameSeed;
-    D_002C5B1C = 0;
-    D_002C5B20 = 0;
-    D_002C5B28 = 0;
+    gGetRuleCallback = 0;
+    gSetRuleCallback = 0;
+    gEventRuleCallback = 0;
     iSPCH_InitRandom(gameSeed);
     iSPCH_InitSentenceChoice();
     func_00242878(0);
@@ -151,11 +151,11 @@ extern "C" void func_00242EF8(void)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int (*D_002C5B18)(SamplePlayInfo* info) = 0;
-int (*D_002C5B1C)(int event, int rule, int value) = 0;
-void (*D_002C5B20)(int event, int rule, int value) = 0;
-int (*D_002C5B24)(int attempt, int* data) = 0;
-int (*D_002C5B28)(int key) = 0;
+int (*gSampleRequestCallback)(SamplePlayInfo* info) = 0;
+int (*gGetRuleCallback)(int event, int rule, int value) = 0;
+void (*gSetRuleCallback)(int event, int rule, int value) = 0;
+int (*gReparmCallback)(int attempt, int* data) = 0;
+int (*gEventRuleCallback)(int key) = 0;
 int gSPCH_Initialized = 0;
 int gDataRate = 0;
 #endif

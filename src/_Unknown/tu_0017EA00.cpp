@@ -15,8 +15,8 @@ extern cUnknown295E90 D_00295E90;
 extern c2DRender gShapeRenderer;
 extern int D_00284118[];
 extern int D_00284DF0[];
-extern int D_00284E18[];
-extern int D_00285048[];
+extern int kRiderTrickIndex[];
+extern int gTrickPageTextureIds[];
 #include "sound/bxaudio.h"
 #include "render/font.h"
 #include "render/ps2graphicsman.h"
@@ -42,13 +42,13 @@ extern cCourseData gCourseData;
 extern cBXAudio* gpBXAudio;
 extern tFE3DTrickMark D_00284EA8[13];
 extern tFE3DTrickName D_00284128[];
-extern int D_00284DA8[];
+extern int kRiderTrickTextBase[];
 extern int D_00284DC8[];
 extern int D_00284E38[];
 extern const char* kTrickBookPictures[];
 extern int D_00284E78[];
 extern int D_00284E98[];
-extern char D_00285070[];
+extern char gTricksCompletedText[];
 extern char D_002C4CE8[];
 int ASYNCFILE_load(const char* name, int flags);
 int ASYNCFILE_release(int handle, void** out, int* size);
@@ -175,7 +175,7 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
     : cFE3DRiderScreen(module)
 {
     UnknownB38 = 6;
-    UnknownBA0 = D_00284E18[gGameData.getRiderId(player)];
+    UnknownBA0 = kRiderTrickIndex[gGameData.getRiderId(player)];
     ASSERT(UnknownBA0 < 8);
     UnknownBA4 = 0;
     UnknownBAC = 0;
@@ -237,7 +237,7 @@ void cFE3DCharFlipbookScreen::func_0017EF40()
 {
     if (!UnknownC94) {
         for (int i = 0; i < 10; i++) {
-            D_00295E90.func_001BE3C0(static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i)), D_00285048[i]);
+            D_00295E90.func_001BE3C0(static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i)), gTrickPageTextureIds[i]);
         }
     }
 }
@@ -320,7 +320,7 @@ void cFE3DCharFlipbookScreen::func_00170A90()
         char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(data + 0x18) + index * 8);
         char* material = *reinterpret_cast<char**>(entry + 0x24);
         int texture = *reinterpret_cast<int*>(material + 0x24);
-        D_00285048[j] = *reinterpret_cast<short*>(*reinterpret_cast<char**>(data + 0x20) + texture * 0xC + 4);
+        gTrickPageTextureIds[j] = *reinterpret_cast<short*>(*reinterpret_cast<char**>(data + 0x20) + texture * 0xC + 4);
     }
     for (int k = 0; k < 50; k++) {
         pages[k] = k % 10;
@@ -755,7 +755,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
     if (!UnknownC94) {
         unsigned short text[0x200];
         ASSERT(UnknownBA0 < 8);
-        USTR_copy(text, func_0019A998(D_00284DA8[UnknownBA0] + UnknownBA4));
+        USTR_copy(text, func_0019A998(kRiderTrickTextBase[UnknownBA0] + UnknownBA4));
         unsigned short* end = text + USTR_length(text);
         while (end > text && end[-1] == ' ') {
             end--;
@@ -794,8 +794,8 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
     count.func_0019AF18(font);
     count.Unknown1424 = 0;
     count.func_0019AF40(-200.0f, 164.0f, 400.0f, 30.0f);
-    sprintf(D_00285070, "\\%2d OF 50 TRICKS COMPLETED", UnknownBB4);
-    count.func_0019B000(D_00285070);
+    sprintf(gTricksCompletedText, "\\%2d OF 50 TRICKS COMPLETED", UnknownBB4);
+    count.func_0019B000(gTricksCompletedText);
     count.func_0019AA58();
     if (UnknownC94) {
         *reinterpret_cast<float*>(UnknownC98) += 1.0f / 60.0f;
@@ -915,14 +915,14 @@ void cUnknown295E90::func_00180DA0(float x, float y, float w, float h)
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 int D_00284118[3] = { 364, -1, -1 };
 
-int D_00284DA8[8] = { 560, 610, 660, 710, 760, 810, 860, 910 };
+int kRiderTrickTextBase[8] = { 560, 610, 660, 710, 760, 810, 860, 910 };
 
 int D_00284DC8[10] = { 352, 351, 350, 349, 348, 816, 815, 814, 813, 812 };
 
 int D_00284DF0[10] = { 347, 346, 345, 344, 343, 811, 810, 809, 808, 807 };
 
 // Per rider: which run of 50 entries of D_00284128 is theirs.
-int D_00284E18[8] = { 2, 3, 7, 0, 1, 6, 5, 4 };
+int kRiderTrickIndex[8] = { 2, 3, 7, 0, 1, 6, 5, 4 };
 
 int D_00284E38[8] = { 341, 340, 334, 339, 336, 338, 337, 335 };
 
@@ -937,9 +937,9 @@ int D_00284E78[8] = { -3, 371, -11, 0, 484, 560, -999, -999 };
 
 int D_00284E98[3] = { 794, -1, -1 };
 
-int D_00285048[10] = { 0 };
+int gTrickPageTextureIds[10] = { 0 };
 
-char D_00285070[32] = { 0 };
+char gTricksCompletedText[32] = { 0 };
 
 // The characters of a trick's name that are drawn as models.
 tFE3DTrickMark D_00284EA8[13] = {

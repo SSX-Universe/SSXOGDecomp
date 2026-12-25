@@ -27,10 +27,10 @@ extern unsigned int* gPreHeapEnd;
 extern unsigned int* gPreHeapStart;
 extern unsigned int* gPostHeapStart;
 extern unsigned int* gPostHeapEnd;
-extern void (*D_002C5ACC)(const char* format, ...); // the library's abort handler
-extern int D_002C5A50;
-extern const char* D_002C4E5C; // where an abort was raised: the file and the line, when known
-extern int D_002C4E64;
+extern void (*gAbortHandler)(const char* format, ...); // the library's abort handler
+extern int gNoDiscFileSystem;
+extern const char* gAbortFile; // where an abort was raised: the file and the line, when known
+extern int gAbortLine;
 
 void debug_printf(const char* format, ...); // the file's printing function
 void func_0018A548(const char* format, ...);
@@ -139,8 +139,8 @@ void func_0018A3E8(const char* format, ...)
         va_start(args, format);
         func_0025E858(message + libc__strlen(message), format, args);
     }
-    if (D_002C4E5C) {
-        debug_printf("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
+    if (gAbortFile) {
+        debug_printf("FILE %s LINE %d\n", gAbortFile, gAbortLine);
     }
     for (int i = 200000000; --i != 0;) {
     }
@@ -179,8 +179,8 @@ void func_0018A548(const char* format, ...)
         va_start(args, format);
         func_0025E858(message + libc__strlen(message), format, args);
     }
-    if (D_002C4E5C) {
-        debug_printf("FILE %s LINE %d\n", D_002C4E5C, D_002C4E64);
+    if (gAbortFile) {
+        debug_printf("FILE %s LINE %d\n", gAbortFile, gAbortLine);
     }
     for (int i = 200000000; --i != 0;) {
     }
@@ -194,7 +194,7 @@ INCLUDE_ASM("bx/ps2main", func_0018A648__Fv);
 void func_0018A648()
 {
     func_0018A858(0x808000);
-    D_002C5ACC = func_0018A548;
+    gAbortHandler = func_0018A548;
     func_0018A858(0x808080);
     THREAD_init(0);
     func_0018A858(0x8000);
@@ -216,7 +216,7 @@ void func_0018A648()
     func_0018A858(0x20);
     REAL__inittimer(0x3C);
     func_0018A858(0x2000);
-    D_002C5A50 = 0;
+    gNoDiscFileSystem = 0;
     FILESYS_init(0x30, 0, 0x20);
     func_00237608("cd:");
     func_0018A858(0x200000);
@@ -359,9 +359,9 @@ void debug_printf(const char* format, ...)
 #ifdef SKIP_ASM
 // The unit's small variables.
 extern "C" int returnZero(void);
-const char* D_002C4E5C = 0;
-int D_002C4E64 = 0;
-void (*D_002C5ACC)(const char* format, ...) = reinterpret_cast<void (*)(const char*, ...)>(returnZero);
+const char* gAbortFile = 0;
+int gAbortLine = 0;
+void (*gAbortHandler)(const char* format, ...) = reinterpret_cast<void (*)(const char*, ...)>(returnZero);
 unsigned int* gPreHeapEnd;
 unsigned int* gPreHeapStart;
 unsigned int* gPostHeapStart;

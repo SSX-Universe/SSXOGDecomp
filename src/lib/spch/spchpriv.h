@@ -137,11 +137,11 @@ struct SamplePlayInfo {
 };
 
 // The callbacks the game gives the library: separate small globals in this game.
-extern int (*D_002C5B18)(SamplePlayInfo* info);                          // sample request
-extern int (*D_002C5B1C)(int event, int rule, int value);                 // get rule
-extern void (*D_002C5B20)(int event, int rule, int value);                // set rule
-extern int (*D_002C5B24)(int attempt, int* data);                        // reparameterise
-extern int (*D_002C5B28)(int key);                                       // event rule
+extern int (*gSampleRequestCallback)(SamplePlayInfo* info);                          // sample request
+extern int (*gGetRuleCallback)(int event, int rule, int value);                 // get rule
+extern void (*gSetRuleCallback)(int event, int rule, int value);                // set rule
+extern int (*gReparmCallback)(int attempt, int* data);                        // reparameterise
+extern int (*gEventRuleCallback)(int key);                                       // event rule
 
 struct EventDat {
     /* 0x00 */ VoxDat* bank;

@@ -72,8 +72,8 @@ extern char gDiscInterruptStack[0x800];          // the drive's interrupt stack
 extern char gDiscThreadStack[0x4000];         // the thread's stack
 extern char gDiscDirectory[0x40];           // the directory being listed
 
-extern void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
-extern tDiscFile* D_002C4EA0;                                         // the file being read
+extern void (*gDiscTransferCallback)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
+extern tDiscFile* gDiscReadFile;                                         // the file being read
 extern volatile int libticks;                                                // the frame count
 extern int TIMERhz;
 extern char D_002C8FF0[]; // the program's global pointer
@@ -284,8 +284,8 @@ INCLUDE_ASM("_Unknown/tu_0018B010", startDiscTransfer__Fv);
 void startDiscTransfer()
 {
     tDiscRead* read = &gDisc.Read;
-    if (D_002C4E9C) {
-        D_002C4E9C(D_002C4EA0, read->Sector, read->Sectors);
+    if (gDiscTransferCallback) {
+        gDiscTransferCallback(gDiscReadFile, read->Sector, read->Sectors);
     }
     void* dest = gDisc.Flags & 1 ? static_cast<void*>(gDisc.Buffer) : static_cast<void*>(read->Dest);
     bool started = false;
@@ -350,8 +350,8 @@ void discReadThread()
             read->Remaining = remaining - read->Bytes;
             startDiscTransfer();
         } else if (gDisc.Callback) {
-            if (D_002C4E9C) {
-                D_002C4E9C(D_002C4EA0, 0, 0);
+            if (gDiscTransferCallback) {
+                gDiscTransferCallback(gDiscReadFile, 0, 0);
             }
             gDisc.Timeout = -1;
             gDisc.Callback(1);
@@ -546,7 +546,7 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
     tDiscRead* read = &gDisc.Read;
     int aligned = offset >= 0 ? offset : offset + 0x7FF;
     int skip = offset - ((aligned >> 11) << 11);
-    D_002C4EA0 = file;
+    gDiscReadFile = file;
     int left = file->Size - offset;
     read->Offset = skip;
     int count = left < length ? left : length;
@@ -598,8 +598,8 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
         } else {
             // the buffer had all of it: no read to start
             if (gDisc.Callback) {
-                if (D_002C4E9C) {
-                    D_002C4E9C(D_002C4EA0, 0, 0);
+                if (gDiscTransferCallback) {
+                    gDiscTransferCallback(gDiscReadFile, 0, 0);
                 }
                 gDisc.Timeout = -1;
                 gDisc.Callback(1);
@@ -607,8 +607,8 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
             return count;
         }
     }
-    if (D_002C4E9C) {
-        D_002C4E9C(D_002C4EA0, read->Sector, read->Sectors);
+    if (gDiscTransferCallback) {
+        gDiscTransferCallback(gDiscReadFile, read->Sector, read->Sectors);
     }
     gDisc.Retries = 3;
     startDiscTransfer();
@@ -663,6 +663,6 @@ tDisc gDisc = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-tDiscFile* D_002C4EA0 = 0;
-void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors) = 0;
+tDiscFile* gDiscReadFile = 0;
+void (*gDiscTransferCallback)(tDiscFile* file, int sector, int sectors) = 0;
 #endif

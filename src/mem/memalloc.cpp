@@ -6,7 +6,7 @@
 
 
 // Called when no free block is large enough; returns 1 to try again (SSX 3's MEM_allocfailcallback).
-extern int (*D_002C5A0C)(const char* name, int size, int flags);
+extern int (*MEM_allocfailcallback)(const char* name, int size, int flags);
 #endif
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_alloc);
@@ -144,8 +144,8 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             }
             MEM_initblock(reinterpret_cast<MEMBLOCK*>(result) - 1, name, size, mem->infosize, flags, block->prev,
                           block->next);
-        } else if (D_002C5A0C) {
-            retry = D_002C5A0C(name, size, flags);
+        } else if (MEM_allocfailcallback) {
+            retry = MEM_allocfailcallback(name, size, flags);
         }
         if (mem->mutex) {
             func_0023EA60(mem->mutex);
@@ -222,5 +222,5 @@ extern "C" void* func_0023AB40(const char* name, int size, int flags)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int (*D_002C5A0C)(const char* name, int size, int flags) = 0;
+int (*MEM_allocfailcallback)(const char* name, int size, int flags) = 0;
 #endif

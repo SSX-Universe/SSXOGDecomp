@@ -14,7 +14,7 @@ struct SYNCTASK {
 
 extern SYNCTASK systemtasksubs[16]; // the task table (SSX 3's systemtasksubs)
 extern int reentry;          // how many SYNCTASK_add calls are in progress (reentry)
-extern int D_002C5A3C;          // the tick of the last SYNCTASK_run (lastsystemtask)
+extern int lastsystemtask;          // the tick of the last SYNCTASK_run (lastsystemtask)
 #endif
 
 INCLUDE_ASM("realcore/system/cmn/systask", SYNCTASK_run);
@@ -24,8 +24,8 @@ extern "C" int SYNCTASK_run(int arg)
 {
     int result = 0;
 
-    if (D_002C5A3C != libticks) {
-        D_002C5A3C = libticks;
+    if (lastsystemtask != libticks) {
+        lastsystemtask = libticks;
         for (int i = 0; i < 16; i++) {
             int (*func)(void) = systemtasksubs[i].func;
             if (func != 0 && libticks >= systemtasksubs[i].due && systemtasksubs[i].running == 0) {
@@ -103,5 +103,5 @@ extern "C" int SYNCTASK_runticks(int ticks)
 #ifdef SKIP_ASM
 // The unit's small variables.
 int reentry = 0;
-int D_002C5A3C = 0;
+int lastsystemtask = 0;
 #endif

@@ -521,7 +521,7 @@ INCLUDE_ASM("lib/spch/spchpick", iSPCH_ConstantRuleSet);
 // Reports the rules that the chosen samples of a sentence set.
 extern "C" void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, int first)
 {
-    if (D_002C5B20 == 0) {
+    if (gSetRuleCallback == 0) {
         return;
     }
     int n = sentence->b3 >> 2;
@@ -538,7 +538,7 @@ extern "C" void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, i
                 int picked = static_cast<unsigned short>(entry->c);
 
                 if (iSPCH_GetSampleSizeData(gVoxBanks[entry->a], picked, &sample)) {
-                    D_002C5B20(rec->id, id, 1 << sample.ids[j]);
+                    gSetRuleCallback(rec->id, id, 1 << sample.ids[j]);
                 }
             }
         }
@@ -582,7 +582,7 @@ extern "C" int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int firs
             info.value = value;
             info.subId = bank->subId;
             info.key = key;
-            D_002C5B18(&info);
+            gSampleRequestCallback(&info);
             iSPCHBank_AddToQueue(bank, picked);
         }
     }
@@ -807,12 +807,12 @@ int iSPCH_ChooseSingleSentence(int index)
     int* data = gVoxEvents.voices[index].data;
     int result = iSPCH_ChooseSentence(data);
 
-    if (result == 0 && D_002C5B24 != 0) {
+    if (result == 0 && gReparmCallback != 0) {
         int attempt = 0;
         int status;
 
         do {
-            status = D_002C5B24(attempt, data);
+            status = gReparmCallback(attempt, data);
             if (status >= 0) {
                 result = iSPCH_ChooseSentence(data);
             }

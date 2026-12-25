@@ -61,7 +61,7 @@ struct SNDGRAPH {
     /* 0xAC */ SNDGRAPHREQUEST* requests;
 };
 
-extern SNDGRAPH* D_0029A7E8[8];
+extern SNDGRAPH* gSndGraphs[8];
 extern "C" {
 char* libc__strcpy_newlib_(char* to, const char* from);
 int SNDI_getb(const void* src, int size); // reads size bytes, the low one first
@@ -78,7 +78,7 @@ static inline SNDGRAPH* getgraph(int index)
     if (static_cast<unsigned int>(index) >= 8) {
         return 0;
     }
-    return D_0029A7E8[index];
+    return gSndGraphs[index];
 }
 
 static inline int numgraphs(void)
@@ -87,7 +87,7 @@ static inline int numgraphs(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        if (D_0029A7E8[i] != 0) {
+        if (gSndGraphs[i] != 0) {
             count++;
         }
     }
@@ -115,7 +115,7 @@ INCLUDE_ASM("_Unknown/tu_00227878", func_00227878);
 // Picks the next node (the jump asked for, else a transition for the key once the repeats are done) and queues it.
 extern "C" void func_00227878(int index)
 {
-    SNDGRAPH* graph = D_0029A7E8[index];
+    SNDGRAPH* graph = gSndGraphs[index];
     int request;
     int i;
 
@@ -176,7 +176,7 @@ extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadt
         return -10;
     }
     for (index = 0; index < 8; index++) {
-        if (D_0029A7E8[index] == 0) {
+        if (gSndGraphs[index] == 0) {
             break;
         }
     }
@@ -221,7 +221,7 @@ extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadt
     } else {
         graph->left = graph->nodes[graph->current].repeats;
     }
-    D_0029A7E8[index] = graph;
+    gSndGraphs[index] = graph;
     if (numgraphs() == 1) {
         iSNDserveraddclient(reinterpret_cast<void (*)()>(func_00228378));
         sndgs.UnknownE0 = reinterpret_cast<void (*)()>(func_00228290);
@@ -419,7 +419,7 @@ extern "C" int func_002281C0(int index)
     if (graph == 0) {
         return -8;
     }
-    D_0029A7E8[index] = 0;
+    gSndGraphs[index] = 0;
     SNDSTRM_destroy(graph->stream);
     if (numgraphs() == 0) {
         iSNDserverremoveclient(reinterpret_cast<void (*)()>(func_00228378));
@@ -476,7 +476,7 @@ extern "C" void func_00228378(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        SNDGRAPH* graph = D_0029A7E8[i];
+        SNDGRAPH* graph = gSndGraphs[i];
         SNDSTREAMSTATUS status;
 
         if (graph != 0 && !graph->ended && ispieceover(graph)) {
@@ -491,7 +491,7 @@ extern "C" void func_00228378(void)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-SNDGRAPH* D_0029A7E8[8] = { 0 };
+SNDGRAPH* gSndGraphs[8] = { 0 };
 
 SNDGLOBALSTATE sndgs = { 0 };
 #endif

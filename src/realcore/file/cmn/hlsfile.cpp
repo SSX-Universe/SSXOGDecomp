@@ -10,7 +10,7 @@ struct FILEREQUEST {
 };
 
 extern int sync_priority; // the priority the synchronous calls queue their operations with (SSX 3's sync_priority)
-extern void* (*D_002C5B0C)(void* data, const char* name, int flags); // what a loaded file is passed through, if set
+extern void* (*gFileLoadFilter)(void* data, const char* name, int flags); // what a loaded file is passed through, if set
 
 extern "C" {
 void* REAL__MEM_alloc(const char* name, int size, int flags);
@@ -54,8 +54,8 @@ extern "C" int loadfileatom(int priority, void* data)
     }
     FILESYS_readsync(handle, 0, buffer, size, pri);
     FILESYS_closesync(handle, pri);
-    if (D_002C5B0C != 0) {
-        void* result = D_002C5B0C(buffer, req->name, req->parm);
+    if (gFileLoadFilter != 0) {
+        void* result = gFileLoadFilter(buffer, req->name, req->parm);
         if (result == 0) {
             REAL__MEM_free(buffer);
         }
@@ -272,5 +272,5 @@ extern "C" void* FILE_loadbigheaderz(const char* name, int flags)
 #ifdef SKIP_ASM
 // The unit's small variables.
 int sync_priority = 100;
-void* (*D_002C5B0C)(void* data, const char* name, int flags) = 0;
+void* (*gFileLoadFilter)(void* data, const char* name, int flags) = 0;
 #endif

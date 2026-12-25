@@ -367,7 +367,7 @@ public:
 };
 
 extern cUnknown146910 gAnimBankMan;
-extern unsigned short D_00279920[][3]; // clip codes (by stance) for each of the player's clips
+extern unsigned short kPlayerClipCodes[][3]; // clip codes (by stance) for each of the player's clips
 extern const char* kAnimationFiles[];
 extern "C" void* FILE_loadpack(const char* name, int flags);
 

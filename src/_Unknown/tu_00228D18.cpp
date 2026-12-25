@@ -5,11 +5,11 @@
 #include "snd_patch.h"
 #include "string.h"
 
-extern int D_0029A928[];            // the handle counter, in steps of 0x100
+extern int gSndHandleCounter[];            // the handle counter, in steps of 0x100
 extern short sndvoicereserved[];          // the voices SNDVOICEI_alloc has picked so far
-extern unsigned char D_0029AA38[];  // the envelope of a patch that has none
-extern unsigned char D_0029AA40[];  // the last patch key given out
-extern signed char D_0029AA48[256][2]; // the level of each output channel, by azimuth
+extern unsigned char kDefaultEnvelope[];  // the envelope of a patch that has none
+extern unsigned char gLastPatchKey[];  // the last patch key given out
+extern signed char gPanLevels[256][2]; // the level of each output channel, by azimuth
 extern unsigned char sndcents[256];  // the fractional semitone steps of iSNDdetunetolinear
 
 extern "C" {
@@ -48,19 +48,19 @@ static inline int findfreekey(void)
     for (;;) {
         int i;
 
-        D_0029AA40[0]++;
-        if (D_0029AA40[0] == 0) {
-            D_0029AA40[0]++;
+        gLastPatchKey[0]++;
+        if (gLastPatchKey[0] == 0) {
+            gLastPatchKey[0]++;
         }
         for (i = 0; i < sndgs.voicestotal; i++) {
             CHANPUB* chan = &sndgs.chan[i];
 
-            if (chan->status != 0 && chan->patchkey == D_0029AA40[0]) {
+            if (chan->status != 0 && chan->patchkey == gLastPatchKey[0]) {
                 break;
             }
         }
         if (i >= sndgs.voicestotal) {
-            return D_0029AA40[0];
+            return gLastPatchKey[0];
         }
     }
 }
@@ -109,9 +109,9 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
     for (i = 0; i < numchan; i++) {
         sndvoicereserved[i] = -1;
     }
-    D_0029A928[0] += 0x100;
-    if (D_0029A928[0] < 0) {
-        D_0029A928[0] = 0;
+    gSndHandleCounter[0] += 0x100;
+    if (gSndHandleCounter[0] < 0) {
+        gSndHandleCounter[0] = 0;
     }
     for (i = 0; i < numchan; i++) {
         best = -1;
@@ -171,7 +171,7 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
             }
         } while (!sorted);
         result = sndvoicereserved[0];
-        *handle = D_0029A928[0] | result;
+        *handle = gSndHandleCounter[0] | result;
         for (i = 0; i < found; i++) {
             chan = &sndgs.chan[sndvoicereserved[i]];
             int old = chan->handle;
@@ -420,7 +420,7 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
     val[19] = 0;
     patch->numuserdata = 0;
     val[23] = 0;
-    val[25] = reinterpret_cast<int>(D_0029AA38);
+    val[25] = reinterpret_cast<int>(kDefaultEnvelope);
     val[28] = 127;
     val[29] = 0;
     val[30] = 0;
@@ -758,18 +758,18 @@ INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_findfreekey);
 // Steps the patch key to a nonzero one that no playing voice has and returns it.
 extern "C" int SNDBANKI_findfreekey(void)
 {
-    D_0029AA40[0]++;
-    if (D_0029AA40[0] == 0) {
-        D_0029AA40[0]++;
+    gLastPatchKey[0]++;
+    if (gLastPatchKey[0] == 0) {
+        gLastPatchKey[0]++;
     }
     for (int i = 0; i < sndgs.voicestotal; i++) {
         CHANPUB* chan = &sndgs.chan[i];
 
-        if (chan->status != 0 && chan->patchkey == D_0029AA40[0]) {
+        if (chan->status != 0 && chan->patchkey == gLastPatchKey[0]) {
             return SNDBANKI_findfreekey();
         }
     }
-    return D_0029AA40[0];
+    return gLastPatchKey[0];
 }
 #endif
 
@@ -879,10 +879,10 @@ extern "C" void func_0022A770(void)
         int azimuth = i << 8;
 
         if (sndgs.sso.set.outputchannels == 1) {
-            D_0029AA48[i][0] = 127;
+            gPanLevels[i][0] = 127;
             continue;
         }
-        signed char* out = &D_0029AA48[i][0];
+        signed char* out = &gPanLevels[i][0];
         int ch;
 
         for (ch = 0; ch < sndgs.sso.set.outputchannels; ch++) {
@@ -928,7 +928,7 @@ extern "C" void func_0022AA80(int azimuth, signed char* levels)
     int index = azimuth >> 8;
 
     for (int i = 0; i < sndgs.sso.set.outputchannels; i++) {
-        levels[i] = D_0029AA48[index][i];
+        levels[i] = gPanLevels[index][i];
     }
 }
 #endif
@@ -943,7 +943,7 @@ extern "C" int SNDI_curvelevel(int level)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_0029A928[2] = { 0 };
+int gSndHandleCounter[2] = { 0 };
 
 short sndvoicereserved[4] = { 0 };
 
@@ -964,9 +964,9 @@ unsigned char sndcents[256] = {
     0xEF, 0xF0, 0xF2, 0xF3, 0xF5, 0xF6, 0xF7, 0xF9, 0xFA, 0xFB, 0xFD, 0xFE, 0xFF,
 };
 
-unsigned char D_0029AA38[8] = { 0xFF, 0xFF, 0xFF, 0x7F, 0x7F, 0, 0, 0 };
+unsigned char kDefaultEnvelope[8] = { 0xFF, 0xFF, 0xFF, 0x7F, 0x7F, 0, 0, 0 };
 
-unsigned char D_0029AA40[8] = { 0 };
+unsigned char gLastPatchKey[8] = { 0 };
 
-signed char D_0029AA48[256][2] = { 0 };
+signed char gPanLevels[256][2] = { 0 };
 #endif

@@ -14,9 +14,9 @@
 #include "render/unknown337fe8.h"
 extern cGameData gGameData;
 void setTweenTime(float value, float period);
-extern float D_002C5B80;
-extern float D_002C5B84;
-extern int D_002C48AC;
+extern float gTweenTime;
+extern float gTweenPeriod;
+extern int gFE3DHistoryCount;
 #include "input/padcache.h"
 #include "sound/musicsys.h"
 extern cBXAudio* gpBXAudio;
@@ -172,8 +172,8 @@ INCLUDE_ASM("_Unknown/tu_00165A10", setTweenTime__Fff);
 #ifdef SKIP_ASM
 void setTweenTime(float value, float period)
 {
-    D_002C5B80 = value;
-    D_002C5B84 = period;
+    gTweenTime = value;
+    gTweenPeriod = period;
 }
 #endif
 
@@ -182,10 +182,10 @@ INCLUDE_ASM("_Unknown/tu_00165A10", isInTweenWindow__Ffff);
 bool isInTweenWindow(float x, float length, float rate)
 {
     if (rate == 0.0f) {
-        if (x <= D_002C5B80) {
+        if (x <= gTweenTime) {
             return true;
         }
-    } else if (x <= D_002C5B80 && D_002C5B80 < x + length * rate) {
+    } else if (x <= gTweenTime && gTweenTime < x + length * rate) {
         return true;
     }
     return false;
@@ -196,8 +196,8 @@ INCLUDE_ASM("_Unknown/tu_00165A10", getTweenTime__FPfT0);
 #ifdef SKIP_ASM
 void getTweenTime(float* value, float* period)
 {
-    *value = D_002C5B80;
-    *period = D_002C5B84;
+    *value = gTweenTime;
+    *period = gTweenPeriod;
 }
 #endif
 
@@ -205,8 +205,8 @@ INCLUDE_ASM("_Unknown/tu_00165A10", restoreTweenTime__Fff);
 #ifdef SKIP_ASM
 void restoreTweenTime(float value, float period)
 {
-    D_002C5B80 = value;
-    D_002C5B84 = period;
+    gTweenTime = value;
+    gTweenPeriod = period;
 }
 #endif
 
@@ -214,10 +214,10 @@ INCLUDE_ASM("_Unknown/tu_00165A10", shiftTweenTime__Fff);
 #ifdef SKIP_ASM
 void shiftTweenTime(float delta, float period)
 {
-    D_002C5B80 -= delta;
-    float value = fmodf(D_002C5B80, period);
-    D_002C5B84 = period;
-    D_002C5B80 = value;
+    gTweenTime -= delta;
+    float value = fmodf(gTweenTime, period);
+    gTweenPeriod = period;
+    gTweenTime = value;
 }
 #endif
 
@@ -225,7 +225,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", getTweenValue__Fv);
 #ifdef SKIP_ASM
 float getTweenValue()
 {
-    return D_002C5B80;
+    return gTweenTime;
 }
 #endif
 
@@ -233,7 +233,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", tweenFloat__Fff);
 #ifdef SKIP_ASM
 float tweenFloat(float from, float to)
 {
-    return (to - from) * D_002C5B80 / D_002C5B84 + from;
+    return (to - from) * gTweenTime / gTweenPeriod + from;
 }
 #endif
 
@@ -242,7 +242,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", tweenInt__Fii);
 
 int tweenInt(int from, int to)
 {
-    return static_cast<int>((to - from) * D_002C5B80 / D_002C5B84) + from;
+    return static_cast<int>((to - from) * gTweenTime / gTweenPeriod) + from;
 }
 #endif
 
@@ -1112,7 +1112,7 @@ void tFE3DModule::resetHistory()
     gGameData.clearSlot(0);
     gGameData.clearSlot(1);
     gGameData.setupSlot(0, 1);
-    D_002C48AC = 0;
+    gFE3DHistoryCount = 0;
 }
 #endif
 
@@ -1120,9 +1120,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", returnToScreen__11tFE3DModulei);
 #ifdef SKIP_ASM
 void tFE3DModule::returnToScreen(int screen)
 {
-    for (int i = 0; i < D_002C48AC; i++) {
+    for (int i = 0; i < gFE3DHistoryCount; i++) {
         if (gFE3DHistory[i].Screen == screen) {
-            D_002C48AC = i + 1;
+            gFE3DHistoryCount = i + 1;
             popHistory();
             switchScreen();
             return;
@@ -1139,10 +1139,10 @@ INCLUDE_ASM("_Unknown/tu_00165A10", popHistory__11tFE3DModule);
 // 67.7%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
 void tFE3DModule::popHistory()
 {
-    D_002C48AC--;
-    Unknown490 = gFE3DHistory[D_002C48AC].Selected;
-    Unknown494 = gFE3DHistory[D_002C48AC].Player;
-    UnknownScreen48C = createScreen(gFE3DHistory[D_002C48AC].Screen);
+    gFE3DHistoryCount--;
+    Unknown490 = gFE3DHistory[gFE3DHistoryCount].Selected;
+    Unknown494 = gFE3DHistory[gFE3DHistoryCount].Player;
+    UnknownScreen48C = createScreen(gFE3DHistory[gFE3DHistoryCount].Screen);
 }
 #endif
 
@@ -1152,14 +1152,14 @@ INCLUDE_ASM("_Unknown/tu_00165A10", pushHistory__11tFE3DModule);
 // saves registers in another order
 void tFE3DModule::pushHistory()
 {
-    if (D_002C48AC < 10) {
+    if (gFE3DHistoryCount < 10) {
         cFE3DScreen* screen = UnknownScreen488;
         int player = Unknown46C;
         int selected = screen->func_0016F2D8(screen->getCursorId(player), player);
-        gFE3DHistory[D_002C48AC].Selected = selected;
-        gFE3DHistory[D_002C48AC].Screen = UnknownScreen488->UnknownB38;
-        gFE3DHistory[D_002C48AC].Player = player;
-        D_002C48AC++;
+        gFE3DHistory[gFE3DHistoryCount].Selected = selected;
+        gFE3DHistory[gFE3DHistoryCount].Screen = UnknownScreen488->UnknownB38;
+        gFE3DHistory[gFE3DHistoryCount].Player = player;
+        gFE3DHistoryCount++;
         Unknown490 = -1;
     }
 }
@@ -1374,7 +1374,7 @@ tFE3DHistory gFE3DHistory[10] = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C48AC = 0;
+int gFE3DHistoryCount = 0;
 int D_002C48B0 = 0;
-float D_002C5B84;
+float gTweenPeriod;
 #endif

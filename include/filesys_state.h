@@ -93,8 +93,8 @@ struct FILE_FILEDEVICE {
 };
 extern FILE_FILEDEVICE gFileDevice;
 extern char currentdirectory[];      // the current directory
-extern const char* D_002C59BC; // the disc prefix, "cd:"
-extern const char* D_002C59C8; // the host prefix
+extern const char* kCdPrefix; // the disc prefix, "cd:"
+extern const char* kHostPrefix; // the host prefix
 extern int opcount;         // the next operation's count, 1 to 0xFFFFF
 extern int mb_default;         // the default memory flags
 extern int currentfilesystem;         // the file system in use: 1 the disc, 2 the host

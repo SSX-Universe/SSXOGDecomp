@@ -25,7 +25,7 @@ extern cGameData gGameData;
 extern tHeatDef kCourseOrder[6];
 extern tHeatDef kShowoffCourseOrder[6];
 extern int gUntrackedOpened;
-extern int D_002C4694;
+extern int gNumNews;
 extern int D_0027BBFC[];
 extern int D_002AF8C0[4]; // what each medal is worth
 extern "C" void func_0015A890(cWorldCircuit* self, int amount);
@@ -40,7 +40,7 @@ struct tOutfitStep {
     /* 0x4 */ int Unknown04;
     /* 0x8 */ int Threshold;
 };
-extern tOutfitStep* D_0027E848[8];
+extern tOutfitStep* gBoardsByThreshold[8];
 extern tRiderDef gRiderRecords[];
 extern tRaceRoster D_0027B810;
 
@@ -55,7 +55,7 @@ extern tNews gNews[];
 
 static inline void addNews(int player, int type, int value)
 {
-    int index = D_002C4694++;
+    int index = gNumNews++;
     gNews[index].Player = player;
     gNews[index].Type = type;
     gNews[index].Value = value;
@@ -70,10 +70,10 @@ extern tUnlockList D_002AF8A0;
 // The bit sets of what a rider has done (main/gamedata's tRiderDoneSet).
 struct tRiderDoneSet;
 extern "C" int func_00154B78(const tRiderDoneSet* set, int id);
-extern tBoardDef D_0027E0C0[];
+extern tBoardDef kBoardDefs[];
 extern tRiderCourseDefs gBoardInfo[];
 
-extern tUnknownKey D_0027EC00[][6];
+extern tUnknownKey gHeatResultKeys[][6];
 int advanceHeatKeys(cWorldCircuit* self);
 int setupRace(cWorldCircuit* self);
 void randomizeResults(cWorldCircuit* self);
@@ -227,7 +227,7 @@ void cWorldCircuit::setup()
     Unknown18 = 0.0f;
     if (Race->Mode == 4) {
         if (static_cast<unsigned int>(Heat) < 0x18) {
-            tUnknownKey* keys = D_0027EC00[0];
+            tUnknownKey* keys = gHeatResultKeys[0];
             keys[0].Unknown0 = -1;
             keys[0].Unknown4 = BXrand();
             int rider = 0;
@@ -239,7 +239,7 @@ void cWorldCircuit::setup()
                 keys[i].Unknown4 = BXrand();
                 rider++;
             }
-            func_0025A770(D_0027EC00, 0x18, sizeof(tUnknownKey),
+            func_0025A770(gHeatResultKeys, 0x18, sizeof(tUnknownKey),
                           reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
             Heat = 0x18;
         }
@@ -270,7 +270,7 @@ INCLUDE_ASM("main/raceprogress", endRace__13cWorldCircuit);
 // The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
 void cWorldCircuit::endRace()
 {
-    D_002C4694 = 0;
+    gNumNews = 0;
     gUntrackedOpened = 0;
     int old;
     int now;
@@ -342,8 +342,8 @@ void cWorldCircuit::endRace()
         place = 3;
     }
     func_001599D8(this, old, now, place);
-    if (D_002C4694) {
-        ASSERT(D_002C4694 < 0x33);
+    if (gNumNews) {
+        ASSERT(gNumNews < 0x33);
         D_0027BBFC[0] = 1;
     }
 }
@@ -511,7 +511,7 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
         }
     }
     for (k = 0; k < 8; k++) {
-        const tBoardDef* board = k != 8 ? &D_0027E0C0[k] : 0;
+        const tBoardDef* board = k != 8 ? &kBoardDefs[k] : 0;
         if (before < board->Unknown08 && after >= board->Unknown08) {
             addNews(slot->Index, 6, k);
         }
@@ -595,7 +595,7 @@ int setupRace(cWorldCircuit* self)
 {
     int result = 0;
     self->Race->NumPlayers = 6;
-    tUnknownKey* keys = D_0027EC00[getHeatKeyRow(self, self->Heat)];
+    tUnknownKey* keys = gHeatResultKeys[getHeatKeyRow(self, self->Heat)];
     int index;
     findRaceOrder(self->Race->Track, &index);
     self->Race->Unknown284 = self->Heat - 0x18 + (index << 16);
@@ -666,8 +666,8 @@ int advanceHeatKeys(cWorldCircuit* self)
     int row = getHeatKeyRow(self, heat);
     heat -= 0x18;
     for (int i = 0; i < 6; i++) {
-        D_0027EC00[row][self->Results->Places[i]].Unknown4 = i;
-        if (D_0027EC00[row][self->Results->Places[i]].Unknown0 < 0) {
+        gHeatResultKeys[row][self->Results->Places[i]].Unknown4 = i;
+        if (gHeatResultKeys[row][self->Results->Places[i]].Unknown0 < 0) {
             if (i == 0) {
                 self->Unknown18 = 0.83299613f;
             } else if (i == 1) {
@@ -681,17 +681,17 @@ int advanceHeatKeys(cWorldCircuit* self)
     }
     int (*compare)(const void*, const void*) = reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys);
     if (heat == 3) {
-        func_0025A770(D_0027EC00, 12, sizeof(tUnknownKey), compare);
-        func_0025A770(&D_0027EC00[2][0], 12, sizeof(tUnknownKey), compare);
+        func_0025A770(gHeatResultKeys, 12, sizeof(tUnknownKey), compare);
+        func_0025A770(&gHeatResultKeys[2][0], 12, sizeof(tUnknownKey), compare);
         for (int j = 0; j < 6; j++) {
-            tUnknownKey key = D_0027EC00[1][j];
-            D_0027EC00[1][j] = D_0027EC00[2][j];
-            D_0027EC00[2][j] = key;
+            tUnknownKey key = gHeatResultKeys[1][j];
+            gHeatResultKeys[1][j] = gHeatResultKeys[2][j];
+            gHeatResultKeys[2][j] = key;
         }
     } else if (heat == 5) {
-        func_0025A770(D_0027EC00, 12, sizeof(tUnknownKey), compare);
+        func_0025A770(gHeatResultKeys, 12, sizeof(tUnknownKey), compare);
     } else if (heat == 6) {
-        func_0025A770(D_0027EC00, 6, sizeof(tUnknownKey), compare);
+        func_0025A770(gHeatResultKeys, 6, sizeof(tUnknownKey), compare);
         result = 0;
     }
     return result;
@@ -708,17 +708,17 @@ extern "C" void func_0015A890(cWorldCircuit* self, int amount)
         unsigned short outfit = self->Slot->Career->Unknown64[i].A;
         counts->B += amount;
         if (outfit == 8 && i >= 8) {
-            if (counts->B >= D_0027E848[0]->Threshold) {
+            if (counts->B >= gBoardsByThreshold[0]->Threshold) {
                 int n = 1;
-                if (counts->B >= D_0027E848[1]->Threshold) {
+                if (counts->B >= gBoardsByThreshold[1]->Threshold) {
                     for (n = 2; n < 8; n++) {
-                        if (counts->B < D_0027E848[n]->Threshold) {
+                        if (counts->B < gBoardsByThreshold[n]->Threshold) {
                             break;
                         }
                     }
                 }
                 if (n == 8 || BXrand() % static_cast<unsigned int>(n) != 0) {
-                    counts->A = D_0027E848[n - 1]->Outfit;
+                    counts->A = gBoardsByThreshold[n - 1]->Outfit;
                 }
             }
         }
@@ -743,11 +743,11 @@ tHeatDef kShowoffCourseOrder[6] = {
 
 tNews gNews[50] = { 0 };
 
-tUnknownKey D_0027EC00[4][6] = { 0 };
+tUnknownKey gHeatResultKeys[4][6] = { 0 };
 #endif
 
 #ifdef SKIP_ASM
 // The unit's small variables.
 int gUntrackedOpened = 0;
-int D_002C4694 = 0;
+int gNumNews = 0;
 #endif

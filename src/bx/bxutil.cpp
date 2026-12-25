@@ -25,7 +25,7 @@ void debug_printf(const char* format, ...); // this game's printf
 
 extern char D_002985D0[]; // a line of "="
 extern char D_00298638[]; // the format of a block's line
-extern const char* D_00298660[]; // what the block check found
+extern const char* kBlockStatusNames[]; // what the block check found
 
 #endif
 
@@ -130,7 +130,7 @@ void func_00210AD8()
             if (block->size != 0 && !(block->type & 0x8000)) {
                 checksum = MEM_checksum(data, block->size);
             }
-            const char* status = D_00298660[func_0023B4D8(block)];
+            const char* status = kBlockStatusNames[func_0023B4D8(block)];
             int span = block->next != 0 ? (char*)block->next - (char*)block : 0;
             usedTotal += span;
             debug_printf(D_00298638, name, data, block->size, span, block->type, checksum, status);
@@ -154,7 +154,7 @@ cRandom BXrandom;
 cRandom AIrandom;
 char D_002985D0[] = "\n===============================================================================================\n";
 char D_00298638[] = "%-48s %08lx %11ld %11ld %04x %04x %3s";
-const char* D_00298660[] = { "BAD", "ok", "-" };
+const char* kBlockStatusNames[] = { "BAD", "ok", "-" };
 #endif
 
 #ifdef SKIP_ASM

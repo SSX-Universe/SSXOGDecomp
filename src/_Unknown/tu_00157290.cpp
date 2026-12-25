@@ -30,12 +30,12 @@ struct tUnknownAverage {
 };
 
 extern int D_0027E7E8[];
-extern tUnknownAverage D_0027E808[4];
+extern tUnknownAverage kStatAverages[4];
 extern tUnknownEquip D_002C6788[][8];
 extern tUnknownEquip D_002C7388[][4];
 extern int D_002C7988[][11];
 extern tRiderDef gRiderRecords[];
-extern tBoardDef D_0027E0C0[];
+extern tBoardDef kBoardDefs[];
 extern tRiderCourseDefs gBoardInfo[];
 extern int D_002C4668;
 extern int D_002C466C;
@@ -44,8 +44,8 @@ extern int D_002C4674;
 extern int D_002C4678;
 extern int D_002C467C;
 extern int D_002C4660; // set until the tables are filled
-extern tUnknownNamed* D_0027E868[8];
-extern tUnknownNamed* D_0027E848[8];
+extern tUnknownNamed* gBoardsByName[8];
+extern tUnknownNamed* gBoardsByThreshold[8];
 extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
 int func_00157290(tUnknownNamed** first, tUnknownNamed** second);
 int func_001572B8(tUnknownNamed** first, tUnknownNamed** second);
@@ -1171,11 +1171,11 @@ cUnknown1572D0::cUnknown1572D0()
         D_002C7988[7][10] = 87;
         D_002C4660 = 0;
         for (int i = 0; i < 8; i++) {
-            D_0027E868[i] = reinterpret_cast<tUnknownNamed*>(&D_0027E0C0[i]);
-            D_0027E848[i] = reinterpret_cast<tUnknownNamed*>(&D_0027E0C0[i]);
+            gBoardsByName[i] = reinterpret_cast<tUnknownNamed*>(&kBoardDefs[i]);
+            gBoardsByThreshold[i] = reinterpret_cast<tUnknownNamed*>(&kBoardDefs[i]);
         }
-        func_0025A770(D_0027E868, 8, 4, reinterpret_cast<int (*)(const void*, const void*)>(func_00157290));
-        func_0025A770(D_0027E848, 8, 4, reinterpret_cast<int (*)(const void*, const void*)>(func_001572B8));
+        func_0025A770(gBoardsByName, 8, 4, reinterpret_cast<int (*)(const void*, const void*)>(func_00157290));
+        func_0025A770(gBoardsByThreshold, 8, 4, reinterpret_cast<int (*)(const void*, const void*)>(func_001572B8));
     }
 }
 #endif
@@ -1208,7 +1208,7 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
     ASSERT(course < 11);
     const tRiderDefView* def = &reinterpret_cast<const tRiderDefView*>(gRiderRecords)[rider];
     const tRiderCourseDef* courseDef = &gBoardInfo[rider].Courses[course];
-    const tBoardDef* board = career->SpecialBoard != 8 ? &D_0027E0C0[career->SpecialBoard] : 0;
+    const tBoardDef* board = career->SpecialBoard != 8 ? &kBoardDefs[career->SpecialBoard] : 0;
     libc__strcpy_newlib_(player->Name, slot->Name);
     player->Rider = def->Rider;
     player->Unknown1F = def->Unknown1D;
@@ -1272,8 +1272,8 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
         } else {
             extra = static_cast<float>(career->Unknown0C[i] - averages[i]) / static_cast<float>(100 - averages[i]);
         }
-        for (int j = 0; j < D_0027E808[i].Count; j++) {
-            int k = D_0027E808[i].Offsets[j];
+        for (int j = 0; j < kStatAverages[i].Count; j++) {
+            int k = kStatAverages[i].Offsets[j];
             int value;
             if (D_002C4670) {
                 value = def->Best[i];
@@ -1333,7 +1333,7 @@ void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer
     }
     MEM_copy(player->Stats, def->Stats, 0x10);
     if (name) {
-        const tBoardDef* board = player->Board != 8 ? &D_0027E0C0[player->Board] : 0;
+        const tBoardDef* board = player->Board != 8 ? &kBoardDefs[player->Board] : 0;
         unsigned char averages[4];
         func_00159178(averages, reinterpret_cast<const int*>(def->Stats));
         for (int i = 0; i < 4; i++) {
@@ -1350,8 +1350,8 @@ void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer
             if (1.0f < extra) {
                 extra = 1.0f;
             }
-            for (int j = 0; j < D_0027E808[i].Count; j++) {
-                int k = D_0027E808[i].Offsets[j];
+            for (int j = 0; j < kStatAverages[i].Count; j++) {
+                int k = kStatAverages[i].Offsets[j];
                 int value;
                 if (D_002C4670) {
                     value = def->Best[i];
@@ -1449,9 +1449,9 @@ void cGameData::func_00159178(unsigned char* out, const int* values)
 {
     for (int i = 0; i < 4; i++) {
         int sum = 0;
-        int count = D_0027E808[i].Count;
+        int count = kStatAverages[i].Count;
         for (int j = 0; j < count; j++) {
-            sum += reinterpret_cast<const unsigned char*>(values)[D_0027E808[i].Offsets[j]];
+            sum += reinterpret_cast<const unsigned char*>(values)[kStatAverages[i].Offsets[j]];
         }
         out[i] = sum / count;
     }
@@ -1475,13 +1475,13 @@ void func_00159200(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tUnknownAverage D_0027E808[4] = {
+tUnknownAverage kStatAverages[4] = {
     { 2, { 3, 5, 16 } }, { 2, { 0, 11, 16 } }, { 2, { 4, 8, 16 } }, { 3, { 6, 12, 15 } },
 };
 
-tUnknownNamed* D_0027E848[8] = { 0 };
+tUnknownNamed* gBoardsByThreshold[8] = { 0 };
 
-tUnknownNamed* D_0027E868[8] = { 0 };
+tUnknownNamed* gBoardsByName[8] = { 0 };
 
 int D_0027E7E8[8] = { 88, 89, 90, 91, 92, 93, 94, 95 };
 #endif

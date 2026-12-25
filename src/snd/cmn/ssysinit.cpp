@@ -3,8 +3,8 @@
 #ifdef SKIP_ASM
 #include "snd_internal.h"
 
-extern int D_0029A7B4[]; // whether SNDSYS_getopts has set the defaults yet
-extern char* D_002A1B08[]; // the library's author string
+extern int gSndOptsDefaultsSet[]; // whether SNDSYS_getopts has set the defaults yet
+extern char* kSndAuthor[]; // the library's author string
 extern "C" void func_0022A770(void);
 extern "C" void SNDI_fxrestore(int flags, int value, int first, int second, int third);
 
@@ -15,9 +15,9 @@ extern "C" void SNDI_fxrestore(int flags, int value, int first, int second, int 
 static inline int getopts(SNDSYSOPTS* options)
 {
     int result = 0;
-    if (D_0029A7B4[0] == 0) {
+    if (gSndOptsDefaultsSet[0] == 0) {
         result = SNDPLATFORM_outputcaps();
-        D_0029A7B4[0] = 1;
+        gSndOptsDefaultsSet[0] = 1;
         getSndGlobals()->sso.set.maxbanks = 16;
         getSndGlobals()->prevset = getSndGlobals()->sso.set;
     }
@@ -43,7 +43,7 @@ extern "C" int SNDSYSI_init(void* heap, int size, int)
 {
     int result;
 
-    D_002A1B08[0][0] = 'S';
+    kSndAuthor[0][0] = 'S';
     if (getSndGlobals()->installed) {
         return 0;
     }
@@ -138,7 +138,7 @@ extern "C" int SNDSYS_setopts(SNDSYSOPTS* options)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_0029A7B4[1] = { 0 };
+int gSndOptsDefaultsSet[1] = { 0 };
 
-char* D_002A1B08[1] = { "SNDAUTHOR: Dave Mercier, Tuesday 02:38PM Jun 27, 2000, V6.1" };
+char* kSndAuthor[1] = { "SNDAUTHOR: Dave Mercier, Tuesday 02:38PM Jun 27, 2000, V6.1" };
 #endif

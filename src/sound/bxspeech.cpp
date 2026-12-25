@@ -87,7 +87,7 @@ struct tSpeechUnknown27E9A8 {
     /* 0x8 */ int Unknown08;
 };
 extern tSpeechUnknown27E9A8 gNews[];
-extern int D_002C4694; // how many entries gNews has
+extern int gNumNews; // how many entries gNews has
 
 // What the rider keeps at 0x394 (ai/boarderstate.h declares it as another type).
 struct tSpeechRiderInfo {
@@ -1842,7 +1842,7 @@ void cBXAudio::SayResultsScreen()
             if (flags & 0x78) {
                 func_001F0490(&surfaceFlags, &language);
                 func_00209728(0);
-                int count = D_002C4694;
+                int count = gNumNews;
                 for (int i = 0; i < count; i++) {
                     int found = 0;
                     for (int j = 0; j < i; j++) {

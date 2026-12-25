@@ -118,7 +118,7 @@ struct tAIUnknown27E9A8 {
     int Unknown08;
 };
 extern tAIUnknown27E9A8 gNews[];
-extern int D_002C4694; // how many of gNews there are
+extern int gNumNews; // how many of gNews there are
 extern int gNewRecords[]; // the first word of gNewRecords[0], the rider index (main/gamedata)
 
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
@@ -1365,7 +1365,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         D_002852F8.getGame()->OverlayMan->showOverlay(2, -1);
     } else {
         int found = 0;
-        for (int i = 0; i < D_002C4694; i++) {
+        for (int i = 0; i < gNumNews; i++) {
             if (static_cast<unsigned int>(gNews[i].Unknown04 - 6) >= 3) {
                 found++;
             }

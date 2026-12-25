@@ -9,8 +9,8 @@ extern "C" {
 extern char D_002C5480[]; // the allocations' name
 extern int kPoolSizes[6]; // each pool's size
 extern int gPoolUsed[6]; // what is used of it
-extern char* D_002CFDF0[6]; // the blocks
-extern char* D_002CFE08[6]; // where the next one goes
+extern char* gBlockPools[6]; // the blocks
+extern char* gBlockPoolNext[6]; // where the next one goes
 }
 #include "_Unknown/tu_001EAE80.h"
 #endif
@@ -21,7 +21,7 @@ void func_001EAE80(int pool)
 {
     ASSERT(pool < 6);
     gPoolUsed[pool] = 0;
-    D_002CFE08[pool] = reinterpret_cast<char*>((reinterpret_cast<int>(D_002CFDF0[pool]) + 0x7F) / 0x80 * 0x80);
+    gBlockPoolNext[pool] = reinterpret_cast<char*>((reinterpret_cast<int>(gBlockPools[pool]) + 0x7F) / 0x80 * 0x80);
 }
 #endif
 
@@ -30,7 +30,7 @@ INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EAED8__Fv);
 void func_001EAED8()
 {
     for (int i = 0; i < 6; i++) {
-        D_002CFDF0[i] = new (D_002C5480, 0) char[kPoolSizes[i]];
+        gBlockPools[i] = new (D_002C5480, 0) char[kPoolSizes[i]];
         func_001EAE80(i);
     }
 }
@@ -41,8 +41,8 @@ INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EAF88__Fv);
 void func_001EAF88()
 {
     for (int i = 0; i < 6; i++) {
-        delete D_002CFDF0[i];
-        D_002CFDF0[i] = 0;
+        delete gBlockPools[i];
+        gBlockPools[i] = 0;
     }
 }
 #endif
@@ -55,8 +55,8 @@ char* func_001EAFD8(unsigned int pool, int size)
     int step = size / 0x80 * 0x80 + 0x80;
     gPoolUsed[pool] += step;
     ASSERT(gPoolUsed[pool] <= kPoolSizes[pool]);
-    char* block = D_002CFE08[pool];
-    D_002CFE08[pool] = block + step;
+    char* block = gBlockPoolNext[pool];
+    gBlockPoolNext[pool] = block + step;
     return block;
 }
 #endif

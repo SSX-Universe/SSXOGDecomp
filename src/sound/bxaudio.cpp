@@ -67,8 +67,8 @@ enum tSoundSurface {
 
 extern cGameData gGameData;
 
-extern float D_002C5528;
-extern float D_002C552C;
+extern float gSfxVolumeScale;
+extern float gMusicVolumeScale;
 extern int gWindFadesMusic;
 extern int gLastPunchSoundTick; // the tick of the last punch sound
 
@@ -399,8 +399,8 @@ void cBXAudio::FrontEndLoad()
     BeatVolume = Unknown8B6DC;
     UnknownA4224 = -1;
     SetAudioUpdateState(1);
-    D_002C552C = 1.0f;
-    D_002C5528 = 1.0f;
+    gMusicVolumeScale = 1.0f;
+    gSfxVolumeScale = 1.0f;
     BANK_SyncLoad(0, "|data\\audio\\zbxfe.bnk", 0x10);
     BANK_SyncLoad(5, "|data\\audio\\charspfe.bnk", 0x10);
     SPEECH_Init();
@@ -780,8 +780,8 @@ void cBXAudio::InGameInit()
         char path[0x40];
         int sfxLevel = -1;
         int musicLevel = -1;
-        D_002C5528 = 1.0f;
-        D_002C552C = 1.0f;
+        gSfxVolumeScale = 1.0f;
+        gMusicVolumeScale = 1.0f;
         if (file.FindSection("LEVELSCALING")) {
             while (!file.IsEOF()) {
                 file.GetName();
@@ -790,10 +790,10 @@ void cBXAudio::InGameInit()
             }
         }
         if (sfxLevel >= 0 && sfxLevel <= 100) {
-            D_002C5528 = sfxLevel / 100.0f;
+            gSfxVolumeScale = sfxLevel / 100.0f;
         }
         if (musicLevel >= 0 && musicLevel <= 100) {
-            D_002C552C = musicLevel / 100.0f;
+            gMusicVolumeScale = musicLevel / 100.0f;
         }
         file.rewind();
         if (file.FindSection("GLOBAL")) {
@@ -2844,7 +2844,7 @@ void func_00204590(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-float D_002C552C = 1.0f;
+float gMusicVolumeScale = 1.0f;
 
 int gWindFadesMusic = 0;
 

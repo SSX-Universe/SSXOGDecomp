@@ -31,9 +31,9 @@ struct FILEDEV_READREQ {
 };
 extern volatile FILEDEV_READREQ gReadRequest;
 extern int hostreadfd; // the host file last read
-extern int D_002C59D0; // and where its read position is
-extern int D_002C5A50; // nonzero: no disc file system
-extern const char* D_002C59E4; // "cd:"
+extern int gHostReadPos; // and where its read position is
+extern int gNoDiscFileSystem; // nonzero: no disc file system
+extern const char* kDiscPrefix; // "cd:"
 extern const char* D_002C59F0; // "host0:"
 
 extern "C" {
@@ -174,12 +174,12 @@ INCLUDE_ASM("realcore/file/ps2/filesys", func_00237A40);
 extern "C" int func_00237A40(void)
 {
     if (gReadRequest.pending != 0) {
-        if (hostreadfd != gReadRequest.fd || D_002C59D0 != gReadRequest.offset) {
+        if (hostreadfd != gReadRequest.fd || gHostReadPos != gReadRequest.offset) {
             func_00267C80(gReadRequest.fd, gReadRequest.offset, 0);
         }
         int ok = func_00267DF0(gReadRequest.fd, gReadRequest.data, gReadRequest.size) == gReadRequest.size;
         hostreadfd = gReadRequest.fd;
-        D_002C59D0 = gReadRequest.offset + gReadRequest.size;
+        gHostReadPos = gReadRequest.offset + gReadRequest.size;
         gReadRequest.pending = 0;
         iFILESYS_CommandCompleteCallback(ok);
     }
@@ -374,7 +374,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_setcurrentpath);
 // that device can't be used. A '/' is added at the end when there is none.
 void FILESYS_setcurrentpath(const char* path)
 {
-    if (func_0025BF10(path, D_002C59E4, 3) == 0) {
+    if (func_0025BF10(path, kDiscPrefix, 3) == 0) {
         if ((availablefilesystems & 3) == 2) {
             return;
         }
@@ -632,7 +632,7 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
         MEM_fill(gFileDevice.oplist, 0, func_00238DB8(maxopen, maxnames, maxops));
         gFileDevice.handlelist = reinterpret_cast<HANDLE_def*>(&gFileDevice.oplist[gFileDevice.maxfileops]);
         int disc = 0;
-        if (D_002C5A50 == 0) {
+        if (gNoDiscFileSystem == 0) {
             int files = reinterpret_cast<int>(&gFileDevice.handlelist[gFileDevice.maxopen]);
             disc = initDiscFileSystem__FiiP9tDiscFilePFi_v(gFileDevice.maxopen, maxnames,
                                                       reinterpret_cast<void*>((files + 0x3F) & -0x40),
@@ -960,8 +960,8 @@ FILE_FILEDEVICE gFileDevice = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C59D0 = 0;
-const char* D_002C59E4 = "cd:";
+int gHostReadPos = 0;
+const char* kDiscPrefix = "cd:";
 const char* D_002C59F0 = "host0:";
-int D_002C5A50 = 1;
+int gNoDiscFileSystem = 1;
 #endif

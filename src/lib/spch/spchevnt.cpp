@@ -551,8 +551,8 @@ int iSPCH_Callback_EventRule(int a)
 {
     int result = 1;
 
-    if (D_002C5B28 != 0) {
-        result = D_002C5B28(a);
+    if (gEventRuleCallback != 0) {
+        result = gEventRuleCallback(a);
     }
     return result;
 }

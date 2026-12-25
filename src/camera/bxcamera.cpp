@@ -25,7 +25,7 @@ extern cBXAudio* gpBXAudio;
 extern "C" float fabsf(float);
 extern cPathSys gPaths;
 extern cBxCamera gReplayCamera; // the replay camera
-extern cBxCamera D_0027ECC0; // the file's own camera
+extern cBxCamera gBxCamera; // the file's own camera
 extern cGameData gGameData;
 extern void* gpTrackCameraFile; // the loaded camera files: the track's and the common one
 extern void* gpCommonCameraFile;
@@ -1215,7 +1215,7 @@ struct tCamModeName {
     const char* Name;
 };
 extern tCamModeName kCameraModeNames[]; // ends with mode 13
-extern char* D_002C46B0;
+extern char* gpBxCamera;
 void* getFirstRecord(void** file, int kind);               // the file's first record of the kind
 void* getNextRecord(void** file, void* record, int kind); // the one after it
 struct cUnknown162448 {
@@ -1325,7 +1325,7 @@ void cBxCamera::update()
         break;
     case 10: {
         {
-            const float* shot = reinterpret_cast<const float*>(getSharedShot(D_002C46B0));
+            const float* shot = reinterpret_cast<const float*>(getSharedShot(gpBxCamera));
             CamCamera camera("manual target", &gpTrackCameraFile, &gpCommonCameraFile);
             tCamData* data = camera.getPosition();
             tCamLook* look = camera.getLook();
@@ -1495,7 +1495,7 @@ void func_0015F3E0(void* block)
 #ifdef SKIP_ASM
 // The file's own objects. Their static initialiser is compiler-made; defined last so that it takes its name from the
 // first function, as retail's does.
-cBxCamera D_0027ECC0; // the file's own camera
+cBxCamera gBxCamera; // the file's own camera
 
 #endif
 
@@ -1510,7 +1510,7 @@ tCamModeName kCameraModeNames[8] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-char* D_002C46B0 = reinterpret_cast<char*>(&D_0027ECC0);
+char* gpBxCamera = reinterpret_cast<char*>(&gBxCamera);
 int gHoldFrames = 0;
 int gFadeRunning = 0;
 float gFadeTime = 0;

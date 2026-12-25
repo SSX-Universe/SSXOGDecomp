@@ -56,13 +56,13 @@ struct tUnknown1E9538Slot {
     int MoreIds[7];
     int MoreHandles[7];
 };
-struct tUnknown1E8970Entry { // an entry of the table at D_00296BB0
+struct tUnknown1E8970Entry { // an entry of the table at kRiderModelParts
     int Unknown00;
     int Unknown04;
     int Unknown08;
     int Unknown0C;
 };
-extern tUnknown1E8970Entry D_00296BB0[];
+extern tUnknown1E8970Entry kRiderModelParts[];
 struct tUnknown1E8970Item { // 0x34 bytes
     char Unknown00[0xC];
     int Unknown0C;
@@ -152,7 +152,7 @@ struct tUnknownRiderLooks {
     float Unknown48;
 };
 // The parts of each level of detail for each body, and for each head.
-extern int D_00296EF0[][5][3];
+extern int kRiderPartLods[][5][3];
 extern "C" void* FILE_loadpack(const char* name, int flags);
 // The files of each part: the rider's own, then the ones kept for both players.
 extern const char* D_00297850[][2];
@@ -160,7 +160,7 @@ extern const char* D_002978D0[][2];
 extern const char* D_002979F0[][2];
 extern const char* D_00297C00[][4];
 extern const char* D_00297EA0[];
-extern const char* D_002C5418;
+extern const char* kBoardModelFile;
 extern int D_002972B0[][5][2];
 extern void* D_002BBD20[];
 #endif
@@ -182,7 +182,7 @@ void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* fil
                                   int* count)
 {
     if (type != 0x34 && file) {
-        tUnknown1E8970Entry* entry = &D_00296BB0[type];
+        tUnknown1E8970Entry* entry = &kRiderModelParts[type];
         ASSERT(*count < data->Max);
         tUnknown1E8970Item* item = &data->Items[*count];
         static_cast<tUnknown1EF140*>(file)->loadModel(reinterpret_cast<const char*>(entry->Unknown04), entry->Unknown00,
@@ -247,16 +247,16 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
             int part = D_002972B0[looks->Unknown40][first][i];
             if (part != 0x34) {
                 parts++;
-                if (D_00296BB0[part].Unknown0C) {
+                if (kRiderModelParts[part].Unknown0C) {
                     textures++;
                 }
             }
         }
         for (int j = 0; j < 3; j++) {
-            int part = D_00296EF0[looks->Unknown38][first][j];
+            int part = kRiderPartLods[looks->Unknown38][first][j];
             if (part != 0x34) {
                 parts++;
-                if (D_00296BB0[part].Unknown0C) {
+                if (kRiderModelParts[part].Unknown0C) {
                     textures++;
                 }
             }
@@ -269,12 +269,12 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
             model->createItems(parts);
             tUnknown1E8970Data* data = reinterpret_cast<tUnknown1E8970Data*>(model);
             tUnknown1EE3E8Table* slots = reinterpret_cast<tUnknown1EE3E8Table*>(table);
-            loadPartModel(D_00296EF0[looks->Unknown38][first][0], data, bodyFile, slots, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][0], data, bodyFile, slots, &count);
             loadPartModel(boardPart, data, boardFile, slots, &count);
             loadPartModel(D_002972B0[looks->Unknown40][first][0], data, headFile, slots, &count);
-            loadPartModel(D_00296EF0[looks->Unknown38][first][1], data, bodyFile, slots, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][1], data, bodyFile, slots, &count);
             loadPartModel(D_002972B0[looks->Unknown40][first][1], data, headFile, slots, &count);
-            loadPartModel(D_00296EF0[looks->Unknown38][first][2], data, bodyFile, slots, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][2], data, bodyFile, slots, &count);
             first++;
             if (low) {
                 first = 4;
@@ -363,7 +363,7 @@ extern "C" void loadRiderNow(tUnknown1E8970* object, cBoarder* boarder, int kind
     tUnknownRiderLooks* looks = *reinterpret_cast<tUnknownRiderLooks**>(rider + 0x394);
     slot.clear();
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 2) & 1)) {
-        slot.Handles[2] = reinterpret_cast<int>(FILE_loadpack(D_002C5418, 0x10));
+        slot.Handles[2] = reinterpret_cast<int>(FILE_loadpack(kBoardModelFile, 0x10));
     }
     if (((*reinterpret_cast<unsigned int*>(&flags) >> 0) & 1)) {
         if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
@@ -626,7 +626,7 @@ extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kin
                 slot->MoreIds[k] = -1;
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 2) & 1)) {
-                slot->Ids[2] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_002C5418, 0x10, 0, 0);
+                slot->Ids[2] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(kBoardModelFile, 0x10, 0, 0);
             }
             if (((*reinterpret_cast<unsigned int*>(&flags) >> 0) & 1)) {
                 if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
@@ -733,7 +733,7 @@ void func_001E9D30(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tUnknown1E8970Entry D_00296BB0[52] = {
+tUnknown1E8970Entry kRiderModelParts[52] = {
     { 0, reinterpret_cast<int>("BodyBasic5000"), 0, 1 }, { 0, reinterpret_cast<int>("BodyBasic2500"), 0, 1 },
     { 0, reinterpret_cast<int>("BodyBasic1200"), 0, 1 }, { 0, reinterpret_cast<int>("BodyBasic750"), 0, 1 },
     { 0, reinterpret_cast<int>("BodyShdw750"), 0, 1 }, { 12, reinterpret_cast<int>("KaoriPack5000"), 0, 1 },
@@ -762,7 +762,7 @@ tUnknown1E8970Entry D_00296BB0[52] = {
     { 2, reinterpret_cast<int>("HeadBasic750"), 0, 0 }, { 2, reinterpret_cast<int>("HeadShdw750"), 0, 0 },
 };
 
-int D_00296EF0[16][5][3] = {
+int kRiderPartLods[16][5][3] = {
     { { 0, 52, 15 }, { 1, 52, 16 }, { 2, 52, 17 }, { 3, 52, 18 }, { 4, 52, 19 } },
     { { 0, 5, 15 }, { 1, 6, 16 }, { 2, 7, 17 }, { 3, 8, 18 }, { 4, 9, 19 } },
     { { 0, 52, 15 }, { 1, 52, 16 }, { 2, 52, 17 }, { 3, 52, 18 }, { 4, 52, 19 } },
@@ -1014,5 +1014,5 @@ const char* D_00297EA0[116] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-const char* D_002C5418 = "|data/char/models/board.mpf";
+const char* kBoardModelFile = "|data/char/models/board.mpf";
 #endif

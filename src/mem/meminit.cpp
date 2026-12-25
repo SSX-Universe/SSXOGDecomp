@@ -2,7 +2,7 @@
 
 #ifdef SKIP_ASM
 #include "memclass.h"
-extern int D_002C5A24;         // bytes left to the rest of the program
+extern int gMemReserve;         // bytes left to the rest of the program
 extern const char D_002C5A28[]; // the main class's name
 extern void* gDefaultHeap;       // the memory the classes were set up in
 extern char D_002D8807[];      // the end of the program
@@ -23,7 +23,7 @@ INCLUDE_ASM("mem/meminit", func_0023B1C8);
 // Sets up the main memory class in all the free memory.
 extern "C" int func_0023B1C8(void)
 {
-    int size = reinterpret_cast<char*>(func_002645C0()) - D_002D8807 - D_002C5A24;
+    int size = reinterpret_cast<char*>(func_002645C0()) - D_002D8807 - gMemReserve;
     REAL_addexit(func_0023B3E8);
     void* memory = func_00259AC0(size);
     int free;
@@ -86,5 +86,5 @@ extern "C" int func_0023B328(int size)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C5A24 = 0x2000;
+int gMemReserve = 0x2000;
 #endif

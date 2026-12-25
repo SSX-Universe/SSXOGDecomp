@@ -186,7 +186,7 @@ struct tRiderDef {
     /* 0x38 */ int Unknown38;
 };
 
-// The entries of D_0027E0C0 (0x10 bytes each).
+// The entries of kBoardDefs (0x10 bytes each).
 struct tBoardDef {
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Unknown04;

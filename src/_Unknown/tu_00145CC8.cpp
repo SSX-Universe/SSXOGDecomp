@@ -837,7 +837,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", setStateClip);
 // retail
 extern "C" void setStateClip(cUnknown149138* state, int layer, int clip)
 {
-    unsigned short* code = &D_00279920[clip][*reinterpret_cast<int*>(
+    unsigned short* code = &kPlayerClipCodes[clip][*reinterpret_cast<int*>(
         reinterpret_cast<char*>(state->Unknown220) + 0x344)];
     if (*code != state->Unknown230[layer]) {
         state->Unknown230[layer] = *code;
@@ -2050,7 +2050,7 @@ const char* kAnimationFiles[34] = {
     "|data/char/animations/z2anim.adf", "|data/char/animations/warmupanim.adf",
 };
 
-unsigned short D_00279920[513][3] = {
+unsigned short kPlayerClipCodes[513][3] = {
     { 0x2101, 0x1EC3, 0x2102 }, { 0x3C1, 0x3C3, 0x302 }, { 0x481, 0x483, 0x3C2 }, { 0xC01, 0xC03, 0xB42 },
     { 0xCC1, 0xCC3, 0xC02 }, { 0x1381, 0x1383, 0x12C2 }, { 0x1441, 0x1443, 0x1382 }, { 0x1501, 0x1503, 0x1442 },
     { 0x15C1, 0x15C3, 0x1502 }, { 0x541, 0x543, 0x482 }, { 0x601, 0x603, 0x542 }, { 0x6C1, 0x6C3, 0x602 },

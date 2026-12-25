@@ -28,7 +28,7 @@ extern int numrequests;               // the number of requests in it
 extern REQUESTQUEUE freequeue;      // the free requests
 extern int requestidcounter;               // counts the ids given out, in steps of 0x100
 extern int mutex;               // the mutex that guards the requests
-extern int (*D_002C599C)(const void* data, void* dest); // unpacks type 0x1E, when set
+extern int (*gType1EUnpacker)(const void* data, void* dest); // unpacks type 0x1E, when set
 
 extern "C" {
 void takeThreadLock(int mutex);
@@ -560,8 +560,8 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
             result = func_0023F310(data, dest, 1);
             break;
         case 0x1E:
-            if (D_002C599C != 0) {
-                result = D_002C599C(data, dest);
+            if (gType1EUnpacker != 0) {
+                result = gType1EUnpacker(data, dest);
             }
             break;
         case 0x30:
@@ -594,8 +594,8 @@ extern "C" int func_00236440(const unsigned char* data, void* dest)
             result = func_0023F310(data, dest, 1);
             break;
         case 0x1E:
-            if (D_002C599C != 0) {
-                result = D_002C599C(data, dest);
+            if (gType1EUnpacker != 0) {
+                result = gType1EUnpacker(data, dest);
             }
             break;
         case 0x30:
@@ -623,7 +623,7 @@ extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x1E:
-            if (D_002C599C == 0) {
+            if (gType1EUnpacker == 0) {
                 break;
             }
         case 0x10:
@@ -651,7 +651,7 @@ extern "C" int func_002365E8(const unsigned char* data)
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x1E:
-            if (D_002C599C == 0) {
+            if (gType1EUnpacker == 0) {
                 break;
             }
         case 0x10:
@@ -671,7 +671,7 @@ extern "C" int func_002365E8(const unsigned char* data)
 #ifdef SKIP_ASM
 // The unit's small variables.
 REQUESTSTRUCTtag* request = 0;
-int (*D_002C599C)(const void* data, void* dest) = 0;
+int (*gType1EUnpacker)(const void* data, void* dest) = 0;
 int numrequests;
 REQUESTQUEUE freequeue;
 int requestidcounter;

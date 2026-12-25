@@ -108,7 +108,7 @@ struct tWipeOutContact {
     tInstanceId Inst;
 };
 
-extern int D_002C4398;
+extern int gGetUpSphereMask;
 // Descriptive name: surfaces 6, 9 and 10 can't be got up on.
 static inline bool isSafeSurface(int type)
 {
@@ -210,7 +210,7 @@ void cWipeOutMotion::resolve()
             func_001446B8();
             return;
         }
-        SphereTree.setSphMask(D_002C4398);
+        SphereTree.setSphMask(gGetUpSphereMask);
         checkObjectCollisions();
         checkTerrainCollision();
         SphereTree.setSphMask(0xFFFFFFFF);
@@ -875,7 +875,7 @@ void cWipeOutRecoverMotion::resolve()
     rotation.prerotateto(rotation.xform(ahead), facing);
     Rotation = slerp(Rotation, rotation, 1.0f / 12.0f);
     updateOrientationImplicit();
-    SphereTree.setSphMask(D_002C4398);
+    SphereTree.setSphMask(gGetUpSphereMask);
     checkObjectCollisions();
     checkTerrainCollision();
     SphereTree.setSphMask(0xFFFFFFFF);
@@ -1010,6 +1010,6 @@ extern "C" t4Vector& func_00145CB0(t4Vector& a, const t4Vector& b)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C4398 = 0xFC3;             // the spheres to test while he gets up
+int gGetUpSphereMask = 0xFC3;             // the spheres to test while he gets up
 int kLyingSphereMask = 0x273C3;           // the spheres to test while he lies
 #endif

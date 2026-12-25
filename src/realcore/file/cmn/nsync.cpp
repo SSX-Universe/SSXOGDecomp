@@ -4,16 +4,16 @@
 // The synchronous file calls of EA's library.
 extern const char D_002C59A8[];  // "host0:"
 extern const char D_002C59B0[];  // ".viv"
-extern const char* D_002C59BC;   // "cd:"
-extern const char* D_002C59C8;   // "host0:"
+extern const char* kCdPrefix;   // "cd:"
+extern const char* kHostPrefix;   // "host0:"
 extern const char currentdirectory[];  // the separator put before a relative path
 extern int sync_priority;           // the priority of the loads
 extern int hostreadfd;           // a host file that is open, or -1
 extern int currentfilesystem;           // the device a path with no prefix is on: 1 the disc, 2 the host
 extern int availablefilesystems;           // the devices that can be used
 extern int mb_default;           // the default memory flags
-extern int D_002C5BE8;           // the big file func_00237528 added
-extern char D_002D03C0[];        // and its name
+extern int gAddedBigFile;           // the big file func_00237528 added
+extern char gAddedBigName[];        // and its name
 
 extern "C" {
 int func_0025BF10(const char* a, const char* b, int count); // strncmp
@@ -397,18 +397,18 @@ INCLUDE_ASM("realcore/file/cmn/nsync", func_00237528);
 // Swaps the added big file for the named one (".viv" when it has no extension); returns its name, or 0.
 extern "C" char* func_00237528(const char* name)
 {
-    if (D_002C5BE8 != 0) {
-        FILESYS_delbigsync(D_002C5BE8, 100);
-        D_002C5BE8 = 0;
+    if (gAddedBigFile != 0) {
+        FILESYS_delbigsync(gAddedBigFile, 100);
+        gAddedBigFile = 0;
     }
     if (name != 0) {
-        libc__strcpy_newlib_(D_002D03C0, name);
-        if (func_0025B910(D_002D03C0, '.') == 0) {
-            libc__strcat(D_002D03C0, D_002C59B0);
+        libc__strcpy_newlib_(gAddedBigName, name);
+        if (func_0025B910(gAddedBigName, '.') == 0) {
+            libc__strcat(gAddedBigName, D_002C59B0);
         }
-        FILESYS_addbigsync(D_002D03C0, mb_default ^ 0x10, 100, &D_002C5BE8);
+        FILESYS_addbigsync(gAddedBigName, mb_default ^ 0x10, 100, &gAddedBigFile);
     }
-    return D_002C5BE8 != 0 ? D_002D03C0 : 0;
+    return gAddedBigFile != 0 ? gAddedBigName : 0;
 }
 #endif
 
@@ -416,7 +416,7 @@ INCLUDE_ASM("realcore/file/cmn/nsync", func_002375C8);
 #ifdef SKIP_ASM
 extern "C" char* func_002375C8(void)
 {
-    return D_002C5BE8 != 0 ? D_002D03C0 : 0;
+    return gAddedBigFile != 0 ? gAddedBigName : 0;
 }
 #endif
 
@@ -432,5 +432,5 @@ extern "C" int func_002375E8(const char* name)
 #ifdef SKIP_ASM
 // The unit's small variables.
 const char D_002C59B0[] = ".viv";
-int D_002C5BE8;
+int gAddedBigFile;
 #endif

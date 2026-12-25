@@ -8,7 +8,7 @@
 #include "fe/fe3dscreen.h"
 extern "C" void* STREAM_get(void* movie);
 extern "C" void STREAM_release(void* movie, void* frame);
-extern int D_002C7F88[12];
+extern int gCheatSequencePos[12];
 #include "realmem.h"
 #include "input/padcache.h"
 #include "main/gametable.h"
@@ -20,24 +20,24 @@ extern cGameData gGameData;
 #include "sound/sndplayopts.h"
 #include "snd.h"
 #include "string.h"
-extern int D_002C5BA8; // the display mode the movie screen replaces
+extern int gMovieSavedDisplayMode; // the display mode the movie screen replaces
 extern "C" void SetDisplayMode(cUnknown2913B0* graphics, int index);
 static inline void setClearColour(tRGB colour)
 {
     D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
 }
 extern cPadCache gPadCache;
-extern int D_002C5BA4;
+extern int gMovieStopped;
 extern int gCheatUnlockAll;
 extern int D_002C4668;
 extern int D_002C466C;
 extern int D_002C4670;
 extern int D_002C4674;
-extern int D_002C58B0;
+extern int gShowTrackTips;
 extern int mb_default;
-extern void* D_002C5B98;
-extern char* D_002C5B9C;
-extern char* D_002C5BA0;
+extern void* gMovieStream;
+extern char* gMovieFeedBuffer;
+extern char* gMovieFeedUncached;
 extern int D_002C4910;
 extern cBXAudio* gpBXAudio;
 extern char D_002B05E0[];
@@ -119,7 +119,7 @@ void blankForMovie()
 {
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
     D_002913B0.Unknown228 = 0;
-    D_002C5BA8 = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
+    gMovieSavedDisplayMode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
     SetDisplayMode(&D_002913B0, 2);
 }
 #endif
@@ -132,7 +132,7 @@ void restoreAfterMovie()
 {
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
     D_002913B0.Unknown228 = 1;
-    SetDisplayMode(&D_002913B0, D_002C5BA8);
+    SetDisplayMode(&D_002913B0, gMovieSavedDisplayMode);
 }
 #endif
 
@@ -142,10 +142,10 @@ void checkMovieSkip()
 {
     while (gPadCache.GetInputs()) {
         if (gPadCache.GetPad(0)->Buttons & 0xFFF0) {
-            D_002C5BA4 = 1;
+            gMovieStopped = 1;
         }
         if (gPadCache.GetPad(1)->Buttons & 0xFFF0) {
-            D_002C5BA4 = 1;
+            gMovieStopped = 1;
         }
     }
 }
@@ -196,8 +196,8 @@ INCLUDE_ASM("_Unknown/tu_00170B68", feedMovieData);
 extern "C" int feedMovieData(void* stream)
 {
     void* frame;
-    while (!(frame = STREAM_get(D_002C5B98))) {
-        if (STREAM_isendofstream(D_002C5B98)) {
+    while (!(frame = STREAM_get(gMovieStream))) {
+        if (STREAM_isendofstream(gMovieStream)) {
             break;
         }
         SYNCTASK_run(0);
@@ -207,18 +207,18 @@ extern "C" int feedMovieData(void* stream)
         int size = static_cast<int*>(frame)[1];
         total = (size + 7) & -16;
         size -= 8;
-        MEM_copy(D_002C5BA0, static_cast<char*>(frame) + 8, size);
+        MEM_copy(gMovieFeedUncached, static_cast<char*>(frame) + 8, size);
         for (; size < total; size += 4) {
-            *reinterpret_cast<int*>(D_002C5BA0 + size) = 0;
+            *reinterpret_cast<int*>(gMovieFeedUncached + size) = 0;
         }
-        STREAM_release(D_002C5B98, frame);
+        STREAM_release(gMovieStream, frame);
     } else {
         total = 0x10;
         for (int i = 0; i < 4; i++) {
-            reinterpret_cast<unsigned int*>(D_002C5BA0)[i] = 0xB7010000;
+            reinterpret_cast<unsigned int*>(gMovieFeedUncached)[i] = 0xB7010000;
         }
     }
-    func_0024A528(stream, D_002C5B9C, total - 0x10);
+    func_0024A528(stream, gMovieFeedBuffer, total - 0x10);
     return 1;
 }
 #endif
@@ -234,17 +234,17 @@ int playMovie(const char* name)
     int picture = reinterpret_cast<int>(REAL__MEM_alloc(D_002C48F8, 0x12C000, mb_default | 0x40));
     void* streamBuffer = REAL__MEM_alloc(D_002B05F0, 0x12C000, mb_default | 0x40);
     char* feed = static_cast<char*>(REAL__MEM_alloc(D_002B0600, 0x32000, mb_default | 0x40));
-    D_002C5B9C = feed;
-    D_002C5BA0 = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(feed) & 0xFFFFFFF) | 0x30000000);
-    D_002C5B98 = STREAM_create(2, 2, 2, streamBuffer, 0x12C000);
-    void* sound = STREAM_taphandle(D_002C5B98, 2);
-    STREAM_setfilter(D_002C5B98, 1, 0xFFFF, 0x4353, 2);
-    int file = STREAM_queuefile(D_002C5B98, name, 0, 0);
+    gMovieFeedBuffer = feed;
+    gMovieFeedUncached = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(feed) & 0xFFFFFFF) | 0x30000000);
+    gMovieStream = STREAM_create(2, 2, 2, streamBuffer, 0x12C000);
+    void* sound = STREAM_taphandle(gMovieStream, 2);
+    STREAM_setfilter(gMovieStream, 1, 0xFFFF, 0x4353, 2);
+    int file = STREAM_queuefile(gMovieStream, name, 0, 0);
     func_0024A290();
     int player[0x14];
     func_0024A2E0(player, memory, 0x152000);
     func_0024A740(player, 1, feedMovieData, 0);
-    while (STREAM_gettable(D_002C5B98) <= 0x63FFF && STREAM_state(D_002C5B98) == 1) {
+    while (STREAM_gettable(gMovieStream) <= 0x63FFF && STREAM_state(gMovieStream) == 1) {
         SYNCTASK_run(0);
     }
     SNDPLAYOPTS header;
@@ -258,8 +258,8 @@ int playMovie(const char* name)
     } else {
         request = -1;
     }
-    D_002C5BA4 = 0;
-    while (!func_0024A678(player) && !D_002C5BA4) {
+    gMovieStopped = 0;
+    while (!func_0024A678(player) && !gMovieStopped) {
         func_0024A560(player, picture, 0x4B0);
         uploadMovieFrame(player, picture);
         if (request < 0) {
@@ -277,13 +277,13 @@ int playMovie(const char* name)
             SNDSTRM_requeststatus(request, &status);
             SYNCTASK_run(0);
             checkMovieSkip();
-        } while (*reinterpret_cast<int*>(&status) != 3 && !D_002C5BA4);
+        } while (*reinterpret_cast<int*>(&status) != 3 && !gMovieStopped);
     }
     SNDSTRM_destroy(stream);
-    STREAM_destroy(D_002C5B98);
+    STREAM_destroy(gMovieStream);
     func_0024A520(player);
     REAL__MEM_free(soundBuffer);
-    REAL__MEM_free(D_002C5B9C);
+    REAL__MEM_free(gMovieFeedBuffer);
     REAL__MEM_free(streamBuffer);
     REAL__MEM_free(reinterpret_cast<void*>(picture));
     REAL__MEM_free(memory);
@@ -304,7 +304,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", resetCheatProgress__Fv);
 void resetCheatProgress()
 {
     for (int i = 11; i >= 0; i--) {
-        D_002C7F88[i] = 0;
+        gCheatSequencePos[i] = 0;
     }
 }
 #endif
@@ -345,15 +345,15 @@ extern "C" int checkCheatCodes(int* code)
             button = 8;
         }
         for (int i = 0; i < 12; i++) {
-            if (D_002B0660[i].Buttons[D_002C7F88[i]] == button) {
-                if (D_002B0660[i].Buttons[++D_002C7F88[i]] == 8) {
+            if (D_002B0660[i].Buttons[gCheatSequencePos[i]] == button) {
+                if (D_002B0660[i].Buttons[++gCheatSequencePos[i]] == 8) {
                     *code = D_002B0660[i].Code;
                     resetCheatProgress();
                     gpBXAudio->PlayFrontEndSelect();
                     return 1;
                 }
             } else {
-                D_002C7F88[i] = 0;
+                gCheatSequencePos[i] = 0;
             }
         }
     }
@@ -382,7 +382,7 @@ void toggleCheat(int which)
         D_002C4670 ^= 1;
         break;
     case 5:
-        D_002C58B0 ^= 1;
+        gShowTrackTips ^= 1;
         break;
     case 7:
         D_002C4674 ^= 1;
@@ -723,11 +723,11 @@ int D_00281020[49] = {
 #ifdef SKIP_ASM
 // The unit's small variables.
 int D_002C4910 = 0;
-void* D_002C5B98;
-char* D_002C5B9C;
-char* D_002C5BA0;
-int D_002C5BA4;
-int D_002C5BA8;
+void* gMovieStream;
+char* gMovieFeedBuffer;
+char* gMovieFeedUncached;
+int gMovieStopped;
+int gMovieSavedDisplayMode;
 // The button codes: the buttons to press in turn, ended by 8.
 extern const tFE3DButtonCode D_002B0660[12] = {
     { 0, { 7, 4, 6, 5, 3, 2, 1, 0, 8, 0 } },

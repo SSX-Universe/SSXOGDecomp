@@ -36,7 +36,7 @@ int func_00227B10(void* pathFile, const char* name, int arg2, SNDPLAYOPTS* opts,
                   void* buffer, int size);
 }
 
-extern float D_002C552C; // the music volume scale
+extern float gMusicVolumeScale; // the music volume scale
 
 INCLUDE_ASM("sound/musicsys", __12cMusicStreamPCcT1P8cMonitorScPfi);
 #ifdef SKIP_ASM
@@ -172,7 +172,7 @@ void cMusicStream::updateVolume()
         } else {
             volume = mVolume * (mPathLevel / 100.0f);
         }
-        volume *= D_002C552C;
+        volume *= gMusicVolumeScale;
         int handle = func_00228098(mHandle);
         signed char level = static_cast<signed char>(SNDOPTS_FMAX(SNDOPTS_MIN(volume, 127.0f), 0.0f));
         SNDSTRM_vol(handle, level);

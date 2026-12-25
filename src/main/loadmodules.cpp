@@ -71,8 +71,8 @@ void cLoadModule::show()
     D_00295E90.func_00168740();
     while (!D_002913B0.IsFrameReady()) {
     }
-    ASSERT(D_002C58B4 == 0);
-    D_002C58B4 = this;
+    ASSERT(gpLoadModule == 0);
+    gpLoadModule = this;
 }
 #endif
 
@@ -81,8 +81,8 @@ INCLUDE_ASM("main/loadmodules", hide__11cLoadModule);
 void cLoadModule::hide()
 {
     onHide();
-    ASSERT(D_002C58B4 == this);
-    D_002C58B4 = 0;
+    ASSERT(gpLoadModule == this);
+    gpLoadModule = 0;
     while (!D_002913B0.isRenderThreadIdle()) {
     }
     D_00295E90.func_00168730();
@@ -93,7 +93,7 @@ INCLUDE_ASM("main/loadmodules", drawCurrentModule__11cLoadModule);
 #ifdef SKIP_ASM
 void cLoadModule::drawCurrentModule()
 {
-    cLoadModule* module = D_002C58B4;
+    cLoadModule* module = gpLoadModule;
     if (module != 0) {
         module->draw();
     }
@@ -306,7 +306,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
     Text.func_0019AF40(200.0f, 192.0f, 340.0f, 248.0f);
     Text.setUnknown1420(0, 0, 1);
     Text.func_0019B0B8(1.25f, 1.25f);
-    if (D_002C58B0 == 0) {
+    if (gShowTrackTips == 0) {
         Text.func_0019AF58(gGameData.getNextTip());
     } else {
         Unknown14C0 = 0.0f;
@@ -333,7 +333,7 @@ INCLUDE_ASM("main/loadmodules", draw__14cUnknown2171B0);
 void cUnknown2171B0::draw()
 {
     cUnknown216900::draw();
-    if (D_002C58B0 != 0) {
+    if (gShowTrackTips != 0) {
         Unknown14C0 += 1.0f / 60.0f;
         if (Unknown14C0 > 4.0f) {
             Unknown14C0 = 0.0f;
@@ -352,7 +352,7 @@ INCLUDE_ASM("main/loadmodules", onHide__14cUnknown2171B0);
 #ifdef SKIP_ASM
 void cUnknown2171B0::onHide()
 {
-    if (D_002C58B0 != 0) {
+    if (gShowTrackTips != 0) {
         while (Unknown14C4 < 70) {
         }
     }
@@ -512,6 +512,6 @@ int D_002BDB38[70] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C58B0 = 0;
-cLoadModule* volatile D_002C58B4 = 0;
+int gShowTrackTips = 0;
+cLoadModule* volatile gpLoadModule = 0;
 #endif
