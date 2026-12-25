@@ -3726,7 +3726,7 @@ cNextRaceOverlay::cNextRaceOverlay()
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__16cNextRaceOverlayi);
 #ifdef SKIP_ASM
-// 88%: the order of the first stores and when the text table is loaded.
+// 88.1%: checked against the assembly; the order of the first stores and when the text table is loaded
 void cNextRaceOverlay::func_001B7180(int arg)
 {
     func_001AB4F8();
@@ -3790,7 +3790,7 @@ void cNextRaceOverlay::func_001B1F60()
 
 INCLUDE_ASM("ui/overlayman", func_001B2100__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// 78.2%: 4 bytes shorter; retail keeps the settings' addresses in saved registers (checked against the assembly)
+// 78.2%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
 // Sets the screen up: the heading, the event's description and its three goals.
 void cNextRaceOverlay::func_001B2100()
 {
@@ -4601,7 +4601,8 @@ void cSaveOverlay::func_001B4D90()
 
 INCLUDE_ASM("ui/overlayman", func_001B4E90);
 #ifdef SKIP_ASM
-// 76.0%: registers; retail also reads the card's slot number before it and does not use it
+// 76.0%: checked against the assembly; registers; retail also loads the card's slot number before the call of
+// func_00211DA0 and does not use it
 void func_0016C040(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
 extern "C" void func_001B4E90(cSaveOverlay* overlay)
@@ -4725,7 +4726,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
 
 INCLUDE_ASM("ui/overlayman", func_001B5750__12cSaveOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
-// 86.3%: float registers and the order of the sums
+// 86.3%: checked against the assembly; float registers and the order of the sums
 // Draws a question in a box with up to two answers under it, each with its button's picture.
 void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)
