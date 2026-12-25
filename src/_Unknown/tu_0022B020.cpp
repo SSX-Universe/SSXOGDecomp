@@ -97,7 +97,7 @@ struct SNDSTARTCMD {
     int Unknown08; // the command number goes here, filled in by the send
     int command;
     int opt;
-    unsigned int reply;
+    void* reply; // a pointer: the order of the sends' stores depends on it
     int Unknown18[2];
 };
 
@@ -195,7 +195,6 @@ extern "C" void SNDDRV_thread(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_init);
 #ifdef SKIP_ASM
-// 99.6%: only the sb of the start packet's size is one instruction earlier than retail's
 // Loads the IOP modules, sets the SPU2 up, starts the server thread, the software mix and the link with the IOP.
 extern "C" int SNDPLATFORM_init(void)
 {
@@ -325,7 +324,7 @@ extern "C" int SNDPLATFORM_init(void)
         gSndStartCmd.psize = 0x18;
         gSndStartCmd.command = 0x601;
         gSndStartCmd.opt = 0;
-        gSndStartCmd.reply = reinterpret_cast<unsigned int>(snddrvcmdbuffer + 100);
+        gSndStartCmd.reply = snddrvcmdbuffer + 100;
         func_00266830(0, &gSndStartCmd, 0x18, 0, 0, 0);
         // the address is tested, not the reply at it
         while (snddrvcmdbuffer + 100 == 0) {
@@ -339,7 +338,6 @@ extern "C" int SNDPLATFORM_init(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", iSNDserve);
 #ifdef SKIP_ASM
-// 97.2%: one operand order and the place of ch = 0 differ
 // Sends the hardware voices' state to the IOP, and frees voices the IOP has not reported as playing.
 extern "C" void iSNDserve(void)
 {
@@ -356,7 +354,8 @@ extern "C" void iSNDserve(void)
     }
     for (i = 0; i < platsettings()->hwvoices; i++) {
         if (SndDrvPs2.hw[i].active != 0) {
-            CHANPUB* chan = &sndgs.chan[i];
+            // (the address is summed this way round in retail)
+            CHANPUB* chan = reinterpret_cast<CHANPUB*>(i * sizeof(CHANPUB) + reinterpret_cast<int>(sndgs.chan));
 
             if (chan->masterchan == -1 && SndDrvPs2.Unknown0190[i] == 0 &&
                 chan->timestamp + 5 < sndgs.audiotick) {
@@ -572,7 +571,6 @@ extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_timemult);
 #ifdef SKIP_ASM
-// 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_timemult(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -590,7 +588,6 @@ extern "C" int SNDPLATFORM_timemult(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setclip);
 #ifdef SKIP_ASM
-// 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_setclip(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -607,7 +604,6 @@ extern "C" void SNDPLATFORM_setclip(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_lowpass);
 #ifdef SKIP_ASM
-// 96.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // A frequency for the software voice's filter, as a part of the highest one the output rate allows.
 extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 {
@@ -626,7 +622,6 @@ extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_highpass);
 #ifdef SKIP_ASM
-// 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_highpass(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];

@@ -13,8 +13,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5282 |
-| Code matching | 851,704 of 1,483,352 bytes of `.text` (57.42%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5293 |
+| Code matching | 857,824 of 1,483,352 bytes of `.text` (57.83%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 260,385 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (89.54%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 999 (84.28%): 295 original names, 547 created (`scripts/name_progress.py`) |
@@ -234,18 +234,18 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/cmn/splysdef` | 1 | 1 | 1 |
 | `_Unknown/tu_00228D18` | 17 | 17 | 14 |
 | `snd/cmn/srandom` | 6 | 6 | 5 |
-| `_Unknown/tu_0022B020` | 21 | 21 | 14 |
-| `snd/ps2/snddrv` | 19 | 19 | 15 |
+| `_Unknown/tu_0022B020` | 21 | 21 | 20 |
+| `snd/ps2/snddrv` | 19 | 19 | 18 |
 | `snd/ps2/smemcpy` | 0 | 0 | 0 |
 | `snd/cmn/ssysserv` | 1 | 1 | 1 |
 | `_Unknown/tu_0022DA10` | 3 | 3 | 2 |
 | `snd/cmn/smath64` | 2 | 2 | 2 |
 | `snd/cmn/sballoc` | 1 | 1 | 1 |
-| `snd/cmn/spktplay` | 18 | 18 | 17 |
+| `snd/cmn/spktplay` | 18 | 18 | 18 |
 | `snd/cmn/sfxlevel` | 1 | 1 | 1 |
 | `snd/cmn/sattrdef` | 2 | 2 | 2 |
 | `_Unknown/tu_0022EC28` | 2 | 2 | 2 |
-| `snd/mix/smixer` | 17 | 17 | 14 |
+| `snd/mix/smixer` | 17 | 17 | 15 |
 | `snd/mix/smixptch` | 2 | 2 | 2 |
 | `snd/mix/smixclip` | 1 | 1 | 1 |
 | `snd/mix/smixhip` | 1 | 1 | 1 |
@@ -748,20 +748,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00228D18` | `SNDI_buildazimuthgains` | 96.5% |
 | `snd/cmn/srandom` | `SNDPLATFORM_outputcaps` | 99.2% |
 | `_Unknown/tu_0022B020` | `SNDDRV_thread` | 97.4% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 99.6% |
-| `_Unknown/tu_0022B020` | `iSNDserve` | 97.2% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_timemult` | 93.8% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_setclip` | 95.6% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_lowpass` | 96.6% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_highpass` | 95.6% |
-| `snd/ps2/snddrv` | `SNDPLATFORM_set3dpos` | 82.1% |
-| `snd/ps2/snddrv` | `SNDPLATFORM_playtimbre` | 93.6% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 67.1% |
-| `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 95.6% |
 | `_Unknown/tu_0022DA10` | `SNDI_validrendermode` | 91.5% |
-| `snd/cmn/spktplay` | `SNDPKTPLAY_start` | 95.2% |
-| `snd/mix/smixer` | `MIX_create` | 95.3% |
-| `snd/mix/smixer` | `MIX_playinit` | 88.4% |
+| `snd/mix/smixer` | `MIX_playinit` | 92.1% |
 | `snd/mix/smixer` | `MIXI_rundelay` | 95.4% |
 | `snd/mix/supmutf` | `SFILTER_unpackmtf` | 89.4% |
 | `_Unknown/tu_00231850` | `MUT_decodeframe` | 94.4% |
@@ -6068,8 +6057,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/srandom` | `SNDPLATFORM_outputset` | 352 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDDRV_sifcmdhandler` | 64 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDDRV_thread` | 328 | 97.4% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 1848 | 99.6% |
-| `_Unknown/tu_0022B020` | `iSNDserve` | 464 | 97.2% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 1848 | MATCH |
+| `_Unknown/tu_0022B020` | `iSNDserve` | 464 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_stop` | 280 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setpitch` | 368 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setfxlevel` | 344 | MATCH |
@@ -6080,10 +6069,10 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0022B020` | `SNDI_mutexlock` | 96 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_restore` | 192 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_getvoicerange` | 72 | MATCH |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_timemult` | 200 | 93.8% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_setclip` | 192 | 95.6% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_lowpass` | 248 | 96.6% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_highpass` | 192 | 95.6% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_timemult` | 200 | MATCH |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_setclip` | 192 | MATCH |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_lowpass` | 248 | MATCH |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_highpass` | 192 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDDRV_doublesamples` | 64 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDDRV_wakethread` | 56 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDDRV_strcat` | 104 | MATCH |
@@ -6092,9 +6081,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/ps2/snddrv` | `SNDDRV_selectfx` | 104 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_setfxbuslevel` | 16 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_mirrorgains` | 344 | MATCH |
-| `snd/ps2/snddrv` | `SNDPLATFORM_set3dpos` | 544 | 82.1% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_set3dpos` | 544 | MATCH |
 | `snd/ps2/snddrv` | `SNDPLATFORM_asyncresolvetimbre` | 64 | MATCH |
-| `snd/ps2/snddrv` | `SNDPLATFORM_playtimbre` | 776 | 93.6% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_playtimbre` | 776 | MATCH |
 | `snd/ps2/snddrv` | `SNDPLATFORM_download` | 32 | MATCH |
 | `snd/ps2/snddrv` | `SNDPLATFORM_downloadcomplete` | 32 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_startnexttransfer` | 352 | MATCH |
@@ -6104,7 +6093,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/ps2/snddrv` | `SNDDRV_kicktransfers` | 136 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_transferspace` | 32 | MATCH |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 504 | 67.1% |
-| `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 160 | 95.6% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 160 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_clipsegment` | 120 | MATCH |
 | `snd/ps2/smemcpy` | `SNDI_memcpy` | 248 | assembly |
 | `snd/ps2/smemcpy` | `SNDI_memclear` | 216 | assembly |
@@ -6116,7 +6105,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/smath64` | `iSNDdivu64` | 88 | MATCH |
 | `snd/cmn/sballoc` | `SNDBANKI_alloc` | 64 | MATCH |
 | `snd/cmn/spktplay` | `SNDBANKI_getppatch` | 56 | MATCH |
-| `snd/cmn/spktplay` | `SNDPKTPLAY_start` | 976 | 95.2% |
+| `snd/cmn/spktplay` | `SNDPKTPLAY_start` | 976 | MATCH |
 | `snd/cmn/spktplay` | `SNDPKTPLAY_submit` | 352 | MATCH |
 | `snd/cmn/spktplay` | `SNDPKTPLAYI_get` | 552 | MATCH |
 | `snd/cmn/spktplay` | `SNDPKTPLAY_overhead` | 48 | MATCH |
@@ -6139,13 +6128,13 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_0022EC28` | `randrange` | 88 | MATCH |
 | `_Unknown/tu_0022EC28` | `SNDI_gettag` | 240 | MATCH |
 | `snd/mix/smixer` | `SNDMIXI_volramp` | 600 | MATCH |
-| `snd/mix/smixer` | `MIX_create` | 520 | 95.3% |
+| `snd/mix/smixer` | `MIX_create` | 520 | MATCH |
 | `snd/mix/smixer` | `MIX_destroy` | 192 | MATCH |
 | `snd/mix/smixer` | `MIX_audioslice` | 576 | MATCH |
 | `snd/mix/smixer` | `MIX_reset` | 32 | MATCH |
 | `snd/mix/smixer` | `MIX_setresamplequality` | 8 | MATCH |
 | `snd/mix/smixer` | `MIX_audio` | 216 | MATCH |
-| `snd/mix/smixer` | `MIX_playinit` | 464 | 88.4% |
+| `snd/mix/smixer` | `MIX_playinit` | 464 | 92.1% |
 | `snd/mix/smixer` | `MIX_play` | 136 | MATCH |
 | `snd/mix/smixer` | `MIX_stop` | 160 | MATCH |
 | `snd/mix/smixer` | `MIX_setvol` | 168 | MATCH |

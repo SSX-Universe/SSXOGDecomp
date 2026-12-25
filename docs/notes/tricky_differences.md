@@ -946,3 +946,6 @@ these first when a ported function is a near-match.
 266. **`t4vect`'s copy takes an offsettable operand** (`"o"`): retail never has `lq %lo(symbol)`.
 267. **GS and VIF packets are written as `*(*vifPtr)++ = x`** through the pointer to the pointer, and each matrix temporary of a
      `RenderModel` lives in a block of its own.
+268. **`SNDPLATVOICE` is volatile from `spuaddr` on**: retail reads these fields again. It settled the parameter-copy group (`setclip`,
+     `lowpass`, `highpass`, `timemult`), where the reload keeps the copy out of the branch's delay slot. Pointer members need their
+     real type too (`short*`, `void*`), as GCC's alias sets follow it (`MIX_create`, `SNDPLATFORM_init`).
