@@ -662,8 +662,6 @@ void cAI::resetAllEffects()
 
 INCLUDE_ASM("ai/ai", updateModelLoad__3cAIi);
 #ifdef SKIP_ASM
-// 97.6%: checked against the assembly; the behaviour is the same; s0 and s1 are swapped (retail keeps the manager
-// in s0) and the loader pointer is taken one instruction later.
 void cAI::updateModelLoad(int arg)
 {
     if (!IsLoading) {
@@ -697,10 +695,10 @@ void cAI::updateModelLoad(int arg)
                     flags.func_001E9428();
                 }
                 done = 0;
-                LoadingSlot = queueRiderLoad(loader, Boarders[LoadingRider], 1, flags);
+                LoadingSlot = queueRiderLoad(&BoarderLoad, Boarders[LoadingRider], 1, flags);
             } else {
-                LoadingSlot = -1;
                 LoadingRider = -1;
+                LoadingSlot = -1;
             }
         }
     }
@@ -711,11 +709,12 @@ void cAI::updateModelLoad(int arg)
         if (started) {
             if (LoadingSlot >= 0) {
                 tUnknown1E8970* loader = &BoarderLoad;
+                ASSERT(LoadingSlot);
                 loader->isSlotLoaded(LoadingSlot);
                 loader->finishLoad(LoadingSlot);
                 loader->freeSlot(LoadingSlot);
+                LoadingSlot = -1;
             }
-            LoadingSlot = -1;
         }
         IsLoading = 0;
     } else {

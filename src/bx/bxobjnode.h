@@ -82,15 +82,17 @@ public:
     // Descriptive names; the four are inline in retail (write and read repeat them).
     // The room left in a block from the cursor on.
     static int blockRoom(tReplayFrameBlock* block, char* cursor) { return 0x3FC - (cursor - block->Data); }
-    // The room left in the block being written. The test survives from an assertion.
+    // The room left in the block being written. The tests survive from assertions.
     int writeRoom()
     {
         ASSERT(Block != 0);
+        ASSERT(WriteBlock != 0);
         return blockRoom(WriteBlock, WriteData);
     }
     int readRoom()
     {
         ASSERT(Block != 0);
+        ASSERT(ReadBlock != 0);
         return blockRoom(ReadBlock, ReadData);
     }
     void nextWriteBlock()

@@ -2272,8 +2272,6 @@ void cFE3DCharCustScreen::openItemPopup()
 
 INCLUDE_ASM("_Unknown/tu_00177900", process__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 98.80%: checked against the assembly; the behaviour is the same; registers and two reloads of the popup and
-// overlay
 // The customising screen's input, by its state: the lists and the points popup, the save question, the save itself
 // and the return from it.
 int cFE3DCharCustScreen::process()
@@ -2305,9 +2303,14 @@ int cFE3DCharCustScreen::process()
         if (UnknownBB0) {
             UnknownB30 = 1;
             UnknownB34 = 1;
-            return onInput(0);
+            int result = onInput(0);
+            if (result) {
+                return result;
+            }
+            break;
         }
         if (UnknownBC4) {
+            ASSERT(UnknownBC8);
             int buttons = getInput(player);
             UnknownBC8->input(buttons);
             if (buttons & 0x80004) {
@@ -2386,6 +2389,7 @@ int cFE3DCharCustScreen::process()
         int buttons = getInput(UnknownB3C->Unknown46C);
         if (buttons & 0x880) {
             closeMessageBox();
+            ASSERT(UnknownBCC == 0);
             UnknownBCC = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(UnknownB3C, this, 1, 1);
             Unknown14 = 1;
             hideObject(0x35B);

@@ -1176,8 +1176,6 @@ void cUVScrollNode::readScrollData()
 
 INCLUDE_ASM("object/railmannode", update__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 98.67%: differing rows checked against the assembly; the behaviour is the same; ours reads the flag at 0x48 once more after the
-// turn-round, and two branches are not the likely form
 // Scrolls the texture for TimeOn seconds and rests for TimeOff. Types 1 and 2 turn round each time; type 1 also
 // speeds up and slows down.
 void cUVScrollNode::update()
@@ -1192,18 +1190,19 @@ void cUVScrollNode::update()
         return;
     }
     StateUnknown18 += 1.0f / 60.0f;
-    if (StateUnknown1C) {
+    int on = StateUnknown1C;
+    if (on) {
         if (TimeOn <= StateUnknown18) {
             StateUnknown18 = 0.0f;
             if (TimeOff > 0.0f) {
                 StateUnknown1C = 0;
             }
+            on = StateUnknown1C;
             if (StateUnknown08 == 1 || StateUnknown08 == 2) {
                 UVScroll = -UVScroll;
             }
-            ASSERT(this);
         }
-        if (StateUnknown1C) {
+        if (on) {
             if (StateUnknown08 == 1) {
                 if (UVScroll.Vector.X < 0.0f) {
                     if (StateUnknown18 < TimeOn * 0.5f) {

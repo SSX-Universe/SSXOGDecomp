@@ -92,8 +92,8 @@ static inline void putRow(t4vect& row, const t4vect& v)
 #endif
 INCLUDE_ASM("object/keyframeanim", evaluate__14cUnknown1D7DF0PC11tAnimRecordf);
 #ifdef SKIP_ASM
-// 97.90%: checked against the assembly; the behaviour is the same; the channel mask is sign-extended once more after
-// the loop, and two statements of the loop's end are ordered differently.
+// 99.30%: checked against the assembly; the behaviour is the same; two statements of the loop's end are ordered
+// differently.
 // Evaluates the animation at time into the frame matrix: scale, then turns about z, y and x, then position.
 void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
 {
@@ -104,22 +104,22 @@ void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
     int* seg = Seg;
     t4Matrix& matrix = reinterpret_cast<t4Matrix&>(FrameMatrix);
     float values[9];
-    short mask;
+    int mask;
     float* value = values;
-    for (int i = 0; i < 9; i++, bit <<= 1, value++) {
+    for (int i = 0; i < 9; value++, i++, bit <<= 1) {
         if (static_cast<short>(mask = record->ChannelMask) & bit) {
             tAnimFrameSegment* segment = &channel->Segments[*seg];
             if (!segment->checkTime(time)) {
                 segment = nextSegment(*seg, channel, time);
             }
-            values[i] = segment->getValue(time);
+            *value = segment->getValue(time);
             channel++;
             seg++;
         } else {
-            values[i] = 0.0f;
+            *value = 0.0f;
         }
     }
-    short scales = record->ChannelMask;
+    int scales = record->ChannelMask;
     setIdentity(reinterpret_cast<t4Matrix&>(FrameMatrix));
     if (scales & 0x40) {
         FrameMatrix.M[0][0] = values[6];

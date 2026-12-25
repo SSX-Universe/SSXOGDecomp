@@ -355,7 +355,6 @@ void cMCOverlayManager::clearSlotName(int index)
 #endif
 
 INCLUDE_ASM("main/memcard", getSlotText__17cMCOverlayManageriPUs);
-// 95.6%: the last two calls are laid out slightly differently
 #ifdef SKIP_ASM
 void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
 {
@@ -371,7 +370,7 @@ void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
         } else {
             Unknown16C->GetTitleString(slot, title);
         }
-        ASSERT(Unknown16C != 0);
+        ASSERT(this);
     }
 }
 #endif

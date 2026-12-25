@@ -1370,7 +1370,6 @@ void cReplay::cancelSnapShots()
 
 INCLUDE_ASM("replay/replay", endHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 95.30%: checked against the assembly; register use
 // Ends the slot being recorded, taking in the later slots it now covers.
 void cReplay::endHighlight()
 {
@@ -1391,7 +1390,9 @@ void cReplay::endHighlight()
                     if (over > 0) {
                         RecordingHighlight->Unknown04 += over;
                     }
-                    HighlightRecorders[player]->forgetHighlight(Highlights[player][i]);
+                    cHighlightRecorder*& recorder = HighlightRecorders[player];
+                    ASSERT(recorder);
+                    recorder->forgetHighlight(Highlights[player][i]);
                     Highlights[player][i]->purge();
                     freeHighlight(player, Highlights[player][i]);
                     i--;
@@ -1830,7 +1831,6 @@ void cBxReplayFrame::writeRewind()
 
 INCLUDE_ASM("replay/replay", write__14cBxReplayFramePCci);
 #ifdef SKIP_ASM
-// 97.7%: written from this game's assembly; the instructions still differ (see check_func.py).
 // Appends to the frame, adding blocks as they fill up.
 void cBxReplayFrame::write(const char* data, int size)
 {
@@ -1926,7 +1926,6 @@ void cBxReplayFrame::overwrite(const char* data, int size)
 
 INCLUDE_ASM("replay/replay", writeSkip__14cBxReplayFramei);
 #ifdef SKIP_ASM
-// 96.5%: checked against the assembly; register use and the order of two loads
 // Moves the write cursor on by size bytes, adding blocks where there are none.
 void cBxReplayFrame::writeSkip(int size)
 {
@@ -1970,7 +1969,6 @@ void cBxReplayFrame::writeSkip(int size)
 
 INCLUDE_ASM("replay/replay", read__14cBxReplayFramePci);
 #ifdef SKIP_ASM
-// 95.1%: checked against the assembly; register use and layout
 // Reads from the read cursor on, following the chain of blocks.
 void cBxReplayFrame::read(char* data, int size)
 {

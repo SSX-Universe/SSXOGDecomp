@@ -186,7 +186,6 @@ void cFE3DMCOverlay::drawLoadScreen()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawMenuLine);
 #ifdef SKIP_ASM
-// 96.58%: checked against the assembly; the behaviour is the same; registers and the order of the vector stores
 // Draws a line of the memory card screen: white, dimmed or in the highlight's colour.
 extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
                               float scale, float height, int right, int dim, int highlight)
@@ -207,12 +206,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
         tARGB colour = *reinterpret_cast<const tARGB*>(D_00280F28);
         box.TextColour = colour;
     } else if (dim) {
-        tARGB colour;
-        colour.A = 0.3f;
-        colour.R = 1.0f;
-        colour.G = 1.0f;
-        colour.B = 1.0f;
-        box.TextColour = colour;
+        box.TextColour = tARGB(0.3f, 1.0f, 1.0f, 1.0f);
     }
     box.drawCentred();
 }
