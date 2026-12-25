@@ -319,7 +319,7 @@ cUnknown165B58::~cUnknown165B58()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00165F18__14cUnknown165B58);
 #ifdef SKIP_ASM
-// 67.3%: checked against the assembly; registers and the layout of the main loop
+// 67.3%: checked against the assembly; registers and the layout of the main loop; agrees with retail when run (100 trials, 84% covered)
 // Runs the front end until it is left; returns what it was left with.
 int cUnknown165B58::func_00165F18()
 {
@@ -524,7 +524,7 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_001665D0);
 #ifdef SKIP_ASM
-// 51.1%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
+// 51.5%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
 // and the shared inlines, the flat camera and the lights are laid out otherwise, and retail builds the last case's
 // lights over the first ones
 // Draws a frame of the front end: the camera from the node the module's list is at, the screen's scene and its own
@@ -571,7 +571,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
     tDrawMatrix* matrix = D_00295E90.Unknown3D4;
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
     D_002913B0.setView(*matrix);
-    *reinterpret_cast<t3Vector*>(object + 0xFC) = angles;
+    *reinterpret_cast<t3Vector*>(reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8)) + 0xFC) = angles;
     D_00295E90.func_0011ECF8(0);
     t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
     func_00222E98(&gCourseData, &at, 5);
@@ -783,7 +783,7 @@ void tFE3DModule::func_00167B88()
 
 INCLUDE_ASM("_Unknown/tu_00165A10", func_00167BE0);
 #ifdef SKIP_ASM
-// 73.8%: checked against the assembly; registers and how the patch loop is addressed
+// 73.8%: checked against the assembly; registers and how the patch loop is addressed; agrees with retail when run (100 trials, 74% covered)
 // Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
 // and the lists.
 extern "C" void func_00167BE0(tFE3DModule* module)

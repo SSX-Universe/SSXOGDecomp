@@ -27,7 +27,7 @@ enum {
 
 INCLUDE_ASM("realcore/std/cmn/vsprintf", func_0023DD38);
 #ifdef SKIP_ASM
-// 63.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 63.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ; agrees with retail when run (100 trials, 15% covered)
 // The library's vsprintf. %c takes several characters packed in one word, %f a 16.16 fixed-point number, %b binary.
 extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
 {

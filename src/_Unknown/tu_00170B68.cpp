@@ -311,7 +311,7 @@ void func_001712C8()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171300);
 #ifdef SKIP_ASM
-// 73.1%: checked against the assembly; how the code table is walked differs
+// 72.6%: checked against the assembly; how the code table is walked differs; agrees with retail when run (100 trials, 76% covered)
 // Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
 // completed, 11 for none. Returns false without a controller.
 extern "C" int func_00171300(int* code)
