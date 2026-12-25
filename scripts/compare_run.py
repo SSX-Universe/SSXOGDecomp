@@ -39,7 +39,7 @@ the few hooks in Run.call); a load from a data table that only our object holds 
 a .bss static, which reads as zero).
 Environment: POKE=hexaddr:n,... gives words a random value below n; STKLEN, RETPTR=<symbol prefix> (that callee
 returns a pointer). SEED0=n starts the trials at seed n."""
-import os, difflib
+import os, difflib, bisect
 import re, struct, subprocess, json, sys, random, zlib, math, collections, glob, time, signal, multiprocessing
 sys.path.insert(0, 'scripts')
 import check_strings
@@ -72,6 +72,7 @@ def symaddr(n):
     return 0x60000000 + (zlib.crc32(n.encode()) & 0xffff) * 0x1000
 
 
+SECBASE_KIND = {'d': '.data', 'r': '.rodata', 'g': '.sdata', 's': '.sbss', 'b': '.bss'}
 SECBASE = {'.rodata': 0x74000000, '.data': 0x75000000, '.sdata': 0x76000000, '.bss': 0x77000000, '.sbss': 0x78000000,
            '.text': 0x79000000}
 
@@ -152,6 +153,28 @@ class Obj:
             return (self.anchors[best] + v - best) & M32
         return v
 
+    def moved(self, section, off):
+        """How far to move a section-relative reference of our object so that it lands on retail's copy of the same
+        variable. A table then reads retail's neighbours when an index is out of its range, as the linked game does."""
+        if not hasattr(self, 'named'):
+            self.named = {}
+            # objdump, not nm: nm calls a .sdata symbol "D" like a .data one
+            dump = subprocess.run(['mips-linux-gnu-objdump', '-t', self.path], capture_output=True, text=True).stdout
+            for l in dump.splitlines():
+                m = re.match(r'([0-9a-f]+) .{7} (\.data|\.sdata|\.rodata|\.sbss|\.bss)\s+([0-9a-f]+) (?:\S+ )?(\S+)$', l)
+                if not m:
+                    continue
+                at, where, size, n = int(m[1], 16), m[2], int(m[3], 16), m[4]
+                if (n in SYM or re.match(r'D_[0-9A-F]{8}$', n)) and 0x277900 <= symaddr(n) < 0x400000:
+                    self.named.setdefault(where, []).append((at, size, n))
+            for l in self.named.values():
+                l.sort()
+        syms = self.named.get(section, [])
+        i = bisect.bisect_right(syms, (off, 1 << 32)) - 1
+        if i < 0 or off >= syms[i][0] + syms[i][1]:
+            return 0
+        return symaddr(syms[i][2]) - (SECBASE[section] + syms[i][0])
+
     def pair(self, retail_obj, sym):
         """Anchors for tr(): where the two functions refer to the same datum or function."""
         self.anchors = {}
@@ -198,7 +221,15 @@ class Obj:
                     base = symaddr(name)
                 else:
                     continue
-                self.anchors[(base + ay) & M32] = at
+                key = (base + ay) & M32
+                if name == '.sdata':
+                    # a string literal must not be moved onto another string by a mispaired instruction
+                    off = key - SECBASE[name]
+                    text = self.secs[name][off:].split(b'\0')[0] if 0 <= off < len(self.secs[name]) else b''
+                    if len(text) > 1 and all(32 <= c < 127 for c in text) and 0x277900 <= at < 0x2C5B58 \
+                            and retail[at - 0xFF000:at - 0xFF000 + len(text) + 1] != text + b'\0':
+                        at = key
+                self.anchors[key] = at
 
         # data our object defines under a name retail has too: exact, so it overrides the pairing above
         named = {}
@@ -248,7 +279,9 @@ class Obj:
                 break
             if 'R_MIPS' in l:
                 p = l.split()
-                ins[-1][2] = (p[1], p[2])
+                # binutils shows a section's $gp offset as an addend (".sdata+0x4000"); the instruction holds it too
+                name = re.sub(r'^(\.\w+)\+0x[0-9a-f]+$', r'\1', p[2]) if p[1] == 'R_MIPS_GPREL16' else p[2]
+                ins[-1][2] = (p[1], name)
                 continue
             m = re.match(r'^\s*([0-9a-f]+):\s+(\S+)\s*(.*)', l)
             if m:
@@ -473,12 +506,16 @@ class Run:
                         FW(a[0], struct.unpack_from('<I', self.o.secs['.lit4'], off + self.o.gp0)[0])
                         return
                     ad = self.relval(rel, off) + off + (self.o.gp0 if rel[1] in SECBASE else 0)
+                    if rel[1] in SECBASE and not self.o.retail:
+                        ad += self.o.moved(rel[1], off + self.o.gp0)
                 elif b == 'gp':
                     ad = GP + off
                 elif rel and rel[0] == 'R_MIPS_LO16':
                     full = self.relval(rel, off)
                     lop = ((full & 0xffff) ^ 0x8000) - 0x8000
                     ad = G(b) + off + lop
+                    if rel[1] in SECBASE and not self.o.retail:
+                        ad += self.o.moved(rel[1], off)
                 else:
                     ad = G(b) + off
                 ad &= M32
@@ -520,7 +557,10 @@ class Run:
                 return
             if rel and rel[0] == 'R_MIPS_GPREL16':
                 off = imm(a[-1])
-                W(a[0], self.relval(rel, off) + off + (self.o.gp0 if rel[1] in SECBASE else 0))
+                extra = 0
+                if rel[1] in SECBASE and not self.o.retail:
+                    extra = self.o.moved(rel[1], off + self.o.gp0)
+                W(a[0], self.relval(rel, off) + off + (self.o.gp0 if rel[1] in SECBASE else 0) + extra)
                 return
             if rel and rel[0] == 'R_MIPS_HI16':
                 full = self.relval(rel, 0)
@@ -529,7 +569,8 @@ class Run:
             if rel and rel[0] == 'R_MIPS_LO16':
                 full = self.relval(rel, 0)
                 lop = ((full & 0xffff) ^ 0x8000) - 0x8000
-                W(a[0], sx(G(a[1]) + imm(a[2]) + lop))
+                extra = self.o.moved(rel[1], imm(a[2])) if rel[1] in SECBASE and not self.o.retail else 0
+                W(a[0], sx(G(a[1]) + imm(a[2]) + lop + extra))
                 return
             M64 = 0xffffffffffffffff
             if op in ('addiu', 'addi'):
@@ -1223,12 +1264,13 @@ def fclose(x, y):
 
 def same_value(a, b, x, y):
     """Register or memory words x (retail) and y (ours) mean the same."""
-    y = b.o.tr(y)
+    raw, y = y, b.o.tr(y)
     if x == y:
         return True
     if instack(x) and instack(y):
         return True
-    if same_address(a, b, x, y):
+    # our own literals are compared by their text: the pairing of addresses may have moved them elsewhere
+    if same_address(a, b, x, y) or same_address(a, b, x, raw):
         return True
     if all(0x33000000 <= (v & 0x7FFFFFFF) < 0x4B800000 for v in (x, y)):
         return abs(b2f(x) - b2f(y)) <= 1e-5 * abs(b2f(x))
