@@ -16,7 +16,7 @@ struct CLIPSTATE {
 
 INCLUDE_ASM("snd/mix/sfclip", func_002330E0);
 #ifdef SKIP_ASM
-// 42.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 74.4%: same logic, checked against the assembly (all four lanes use entry 0, as in retail); register use differs
 // Clamps the samples of the filter below and scales them back up, four at a time.
 extern "C" int func_002330E0(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -33,16 +33,34 @@ extern "C" int func_002330E0(SFILTERNODE* node, int frames, short* temp, short* 
     short* to = out;
 
     for (int i = 0; i < frames; i += 4) {
-        for (int k = 0; k < 4; k++) {
-            int x = in[k];
-
-            if (state->high[0] < x) {
-                x = state->high[0];
-            } else if (x < state->low[0]) {
-                x = state->low[0];
-            }
-            to[k] = (x * state->gain[0]) >> 7;
+        int x0 = in[0];
+        if (state->high[0] < x0) {
+            x0 = state->high[0];
+        } else if (x0 < state->low[0]) {
+            x0 = state->low[0];
         }
+        int x1 = in[1];
+        if (state->high[0] < x1) {
+            x1 = state->high[0];
+        } else if (x1 < state->low[0]) {
+            x1 = state->low[0];
+        }
+        int x2 = in[2];
+        if (state->high[0] < x2) {
+            x2 = state->high[0];
+        } else if (x2 < state->low[0]) {
+            x2 = state->low[0];
+        }
+        int x3 = in[3];
+        if (state->high[0] < x3) {
+            x3 = state->high[0];
+        } else if (x3 < state->low[0]) {
+            x3 = state->low[0];
+        }
+        to[0] = (x0 * state->gain[0]) >> 7;
+        to[1] = (x1 * state->gain[0]) >> 7;
+        to[2] = (x2 * state->gain[0]) >> 7;
+        to[3] = (x3 * state->gain[0]) >> 7;
         in += 4;
         to += 4;
     }
@@ -60,7 +78,7 @@ extern "C" void func_00233260(SFILTERNODE* node)
 
 INCLUDE_ASM("snd/mix/sfclip", func_00233270);
 #ifdef SKIP_ASM
-// 90.4%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 90.4%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void func_00233270(SFILTERNODE* node, int level)
 {
     CLIPSTATE* state = reinterpret_cast<CLIPSTATE*>(node);

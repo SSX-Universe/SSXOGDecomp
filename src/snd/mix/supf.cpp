@@ -11,7 +11,6 @@ int func_00230788(UNPACKFSTATE* state);
 
 INCLUDE_ASM("snd/mix/supf", func_00230678);
 #ifdef SKIP_ASM
-// 98.4%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void func_00230678(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKFSTATE* state = reinterpret_cast<UNPACKFSTATE*>(node);
@@ -20,8 +19,8 @@ extern "C" void func_00230678(SFILTERNODE* node, UNPACKINITPARAMS* params)
     state->sfn.filterfn = func_002306B0;
     state->psample = static_cast<const short*>(params->psample);
     state->totalframes = params->totalframes;
-    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(func_00230788);
     state->bits16 = params->bits16;
+    params->unpackgetframe = reinterpret_cast<int (*)(void*)>(func_00230788);
 }
 #endif
 

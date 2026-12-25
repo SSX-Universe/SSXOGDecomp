@@ -14,7 +14,6 @@ void func_00231478(SFILTERNODE* node, UNPACKINITPARAMS* params);
 
 INCLUDE_ASM("snd/mix/sinitxa", func_00230130);
 #ifdef SKIP_ASM
-// 96.1%: registers and instruction order (behaviour_diff.py lists no difference)
 // Builds the shift table and registers the XA unpackers: once, looped and from packets.
 extern "C" void func_00230130(void)
 {
@@ -24,9 +23,9 @@ extern "C" void func_00230130(void)
         }
     }
     D_002A1B30.unpackinit[6] = func_00230C58;
-    D_002A1B30.unpacksize[6] = 0x6C;
     D_002A1B30.unpackinit[7] = func_00231180;
     D_002A1B30.unpackinit[8] = func_00231478;
+    D_002A1B30.unpacksize[6] = 0x6C;
     D_002A1B30.unpacksize[7] = 0xB4;
     D_002A1B30.unpacksize[8] = 0x74;
 }
