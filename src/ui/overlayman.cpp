@@ -4643,7 +4643,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
     D_0028AD30.func_0019FF30(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
 
     D_00295E90.func_0011ED18(0xD);
-    font->textf(1.3f, 38.4f, 19.2f, text(overlay->Unknown17C));
+    font->textf(1.3f, 38.399998f, 19.2f, text(overlay->Unknown17C));
 
     // The results of these are not used.
     switch (overlay->cMCOverlayManager::Unknown16C->func_00211DA0()) {
@@ -4679,7 +4679,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
                 D_00295E90.func_0011ED18(0xA);
                 D_00295E90.func_0011ECD8(-1, 1);
                 D_0028AD30.func_00176E38(bar);
-                D_0028AD30.func_0019F6D8(217.6f, y - 10.56f, 292.4f, 36.0f);
+                D_0028AD30.func_0019F6D8(217.6f, y - 10.5599995f, 292.4f, 36.0f);
                 D_00295E90.func_0011ED18(0xE);
                 D_0028AD30.func_00176E38(chosen);
             }
@@ -4687,7 +4687,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
         // (retail too sets this over the chosen colour)
         D_0028AD30.func_00176E38(normal);
         func_0019A8F0(line, "%d", i + 1);
-        font->func_001A1368(230.4f, y, line);
+        font->func_001A1368(230.40001f, y, line);
         font->func_001A1368(288.0f, y, title);
         y += 36.0f;
     }
