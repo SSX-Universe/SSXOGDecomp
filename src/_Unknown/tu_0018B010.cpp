@@ -70,7 +70,7 @@ extern tDisc D_00285B00;
 extern unsigned char D_00285B80[0x800]; // the sector buffer
 extern char D_00286380[0x800];          // the drive's interrupt stack
 extern char D_00286B80[0x4000];         // the thread's stack
-extern char D_0028AB80[0x80];           // the directory being listed
+extern char D_0028AB80[0x40];           // the directory being listed
 
 extern void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
 extern tDiscFile* D_002C4EA0;                                         // the file being read
@@ -639,4 +639,19 @@ tDiscFile* func_0018BF98(const char* name)
     }
     return 0;
 }
+#endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The sector buffer.
+unsigned char D_00285B80[2048] = { 0 };
+
+// The drive's interrupt stack.
+char D_00286380[2048] = { 0 };
+
+// The thread's stack.
+char D_00286B80[16384] = { 0 };
+
+// The directory being listed.
+char D_0028AB80[64] = { 0 };
 #endif

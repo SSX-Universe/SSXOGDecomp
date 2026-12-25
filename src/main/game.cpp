@@ -1176,4 +1176,13 @@ void func_0018A210(void* block)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 int D_00285A80[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
+
+int D_00285AB0[3] = { 8, 10, 12 };
+
+int D_0028AC18[2] = { 0 };
+
+float D_0028AD40[10] = {
+    0.0f, 0.0f, 4.069886e-39f, 4.069898e-39f, 4.069909e-39f, 4.06992e-39f, 4.069931e-39f, 4.069942e-39f,
+    4.069954e-39f, 0.0f,
+};
 #endif

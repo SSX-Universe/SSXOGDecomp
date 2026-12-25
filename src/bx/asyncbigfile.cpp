@@ -526,3 +526,8 @@ void func_0021A208(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tBigFileRequest gBigFileRequests[50] = { 0 };
+#endif

@@ -1524,3 +1524,17 @@ extern "C" void func_001BD268(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tHUDTable D_0028F6F0[3] = { 0 };
+
+// The pieces of the boost meter.
+tHUDPieceLayout D_00291290[14] = {
+    { 0.2f, 0.75f, 65, 0.0f, 288.0f }, { 0.2f, 0.75f, 65, 0.0f, 2.7e+02f }, { 0.2f, 0.75f, 65, 0.0f, 252.0f },
+    { 0.2f, 0.75f, 65, 0.0f, 234.0f }, { 0.2f, 0.75f, 65, 0.0f, 216.0f }, { 0.2f, 0.75f, 65, 0.0f, 198.0f },
+    { 0.2f, 0.75f, 64, 0.0f, 1.7e+02f }, { 0.2f, 0.75f, 64, 0.0f, 152.0f }, { 0.2f, 0.75f, 64, 0.0f, 134.0f },
+    { 0.2f, 0.75f, 64, 0.0f, 116.0f }, { 0.2f, 0.75f, 64, 0.0f, 98.0f }, { 0.2f, 0.75f, 63, 0.0f, 68.0f },
+    { 0.2f, 0.75f, 63, 0.0f, 5e+01f }, { 0.2f, 0.75f, 63, 0.0f, 32.0f },
+};
+#endif

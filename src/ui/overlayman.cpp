@@ -5172,3 +5172,76 @@ extern "C" void func_001B7280(float* colour, float a, float r, float g, float b)
     colour[3] = b;
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+unsigned short D_0028ADB0[2][16] = { 0 };
+
+tPopLine D_0028ADF0[2][6] = { 0 };
+
+const unsigned short* D_0028AEB0[4] = { 0 };
+
+const unsigned short* D_0028AEC0[12] = { 0 };
+
+const unsigned short* D_0028AEF0[12] = { 0 };
+
+const unsigned short* D_0028AF20[4] = { 0 };
+
+const unsigned short* D_0028B140[4] = { 0 };
+
+const unsigned short* D_0028B150[4] = { 0 };
+
+char D_0028AF30[48] = { 0 };
+
+tResultsName D_0028AF60[4] = { 0 };
+
+int gResultsColumnAlign[8] = { 0 };
+
+int gResultsText[8] = { 0 };
+
+int D_0028B1A0[8] = { 0 };
+
+int D_0028B1C0[16] = { 0 };
+
+float gResultsRowPositions[18] = { 0 };
+
+float gResultsColumnPositions[10] = { 0 };
+
+float D_0028B270[512] = { 0 };
+
+unsigned short D_0028BA70[1024] = { 0 };
+
+unsigned short D_0028C270[1024] = { 0 };
+
+unsigned short D_0028CA70[5120] = { 0 };
+
+float gResultsHeadings[96] = { 0 };
+
+unsigned short D_0028F3F0[320] = { 0 };
+
+unsigned short D_0028F670[64] = { 0 };
+
+tDigitShape D_0028FF60[10] = { 0 };
+
+tDigitShape D_0028FFD8[10] = { 0 };
+
+tOverlayPicture D_00290050[86] = { 0 };
+
+tOverlayPicture D_00290B10[42] = { 0 };
+
+tOverlayPicture D_00291050[18] = { 0 };
+
+const tPopLine D_002B6298[3] = { { 1, 0.0f, 1.0f, 1.0f }, { 16, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+
+const tPopLine D_002B62C8[3] = { { 2, 0.0f, 1.0f, 1.0f }, { 17, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+
+const tPopLine D_002B62F8[3] = { { 3, 0.0f, 1.0f, 1.0f }, { 18, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+
+const tPopLine D_002B6328[3] = { { 4, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+
+const tPopLine D_002B6358[3] = { { 5, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+
+const tPopLine D_002B6388[3] = { { 6, 0.0f, 1.0f, 1.0f }, { 19, 0.0f, 1.0f, 1.0f }, { -1, 0.0f, 1.0f, 1.0f } };
+
+const tPopLine* D_0028AD98[6] = { D_002B6298, D_002B62C8, D_002B62F8, D_002B6328, D_002B6358, D_002B6388 };
+#endif

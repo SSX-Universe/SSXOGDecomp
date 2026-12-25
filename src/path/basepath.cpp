@@ -439,3 +439,8 @@ t4Vector cPath::getStart() const
     return t4Vector(Start, 1.0f);
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's initialised data (retail's values; scripts/check_data.py compares them).
+tPathEventNode* D_0028AC30[50] = { 0 };
+#endif
