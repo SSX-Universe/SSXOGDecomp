@@ -338,7 +338,6 @@ extern "C" int SNDPLATFORM_init(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", iSNDserve);
 #ifdef SKIP_ASM
-// 97.2%: one operand order and the place of ch = 0 differ
 // Sends the hardware voices' state to the IOP, and frees voices the IOP has not reported as playing.
 extern "C" void iSNDserve(void)
 {
@@ -355,7 +354,8 @@ extern "C" void iSNDserve(void)
     }
     for (i = 0; i < platsettings()->hwvoices; i++) {
         if (SndDrvPs2.hw[i].active != 0) {
-            CHANPUB* chan = &sndgs.chan[i];
+            // (the address is summed this way round in retail)
+            CHANPUB* chan = reinterpret_cast<CHANPUB*>(i * sizeof(CHANPUB) + reinterpret_cast<int>(sndgs.chan));
 
             if (chan->masterchan == -1 && SndDrvPs2.Unknown0190[i] == 0 &&
                 chan->timestamp + 5 < sndgs.audiotick) {
