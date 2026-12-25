@@ -1,8 +1,43 @@
 #!/usr/bin/env python3
-"""Differential interpreter: run retail's and our compiled function on the same random memory, compare calls and
-final non-stack memory.   diffrun.py <unit> <symbol>... [-n trials] [-v]"""
-import os
-import re, struct, subprocess, json, sys, random, zlib, math, collections
+"""Run retail's and our compiled function on the same random memory and compare what they do.
+
+    python3 scripts/compare_run.py <unit> <symbol>... [-n trials] [-v]     named functions
+    python3 scripts/compare_run.py --unit <unit>... [options]              their functions MATCHING.md lists
+    python3 scripts/compare_run.py --all [options]                         every function not MATCH
+    python3 scripts/compare_run.py --selftest <count> [options]            a sample of MATCH functions (must agree)
+
+Options: -n trials (default 200), -t seconds per function (default 45; trials stop there), -j processes (default 2),
+-v full argument bytes. Run from the repo root, venv active, after a build (it reads obj/target and obj/current).
+A unit argument of --unit may be a prefix ending in / or * (e.g. ai/*).
+
+One line per function: verdict, unit, symbol, trials compared, share of retail instructions executed.
+  agrees    same calls in the same order with the same parameters, the same memory at each call and at the end,
+            the same return value
+  differs   one of those is not the same; the indented lines say what and in how many trials
+  weak      it differs only where the result is less telling: the trial had already used an invalid pointer (below
+            0x10000, above 0x80000000 or unaligned), the bytes behind a stack pointer argument (frame layouts
+            differ), or a return value that no retail caller reads
+  norun     could not be compared (the reason follows)
+"Agrees" is evidence, not proof: only the covered instructions ran, on random memory.
+
+What is compared, and what is deliberately not:
+  - the parameters of a call are the registers the retail callee reads before writing them (followed through its own
+    calls), so unused argument registers don't count; for calls through a pointer, and variadic callees, the
+    argument registers that both sides have set since the last call;
+  - calls are the same if their targets have the same address (two names for one function);
+  - the return value counts if a retail caller reads it, or (weak) our source declares one;
+  - stack memory is private: only what is passed to a callee by pointer is looked at, 16 bytes of it;
+  - a trial where a side reaches the step or call limit compares only the calls both made (and says "loop" if
+    retail returns quickly and ours never does);
+  - floats are compared with a small tolerance; the FPU has no NaN or infinity and no denormals, as the EE's.
+What it cannot see: callees are not run (their results are random, derived from the callee and the call number, so
+reordered calls show up as differences); a callee writes nothing through its pointer parameters except the few
+hooks in Run.call; a load from a data table that only our object holds reads our bytes (right for tables, wrong for
+a .bss static, which reads as zero).
+Environment: POKE=hexaddr:n,... gives words a random value below n; STKLEN, RETPTR=<symbol prefix> (that callee
+returns a pointer). SEED0=n starts the trials at seed n."""
+import os, difflib
+import re, struct, subprocess, json, sys, random, zlib, math, collections, glob, time, signal, multiprocessing
 sys.path.insert(0, 'scripts')
 import check_strings
 
@@ -25,18 +60,29 @@ for f in ('config/symbol_addrs.txt', 'config/lib_symbol_addrs.txt'):
 def symaddr(n):
     if n in SYM:
         return SYM[n]
-    m = re.match(r'(?:D|jtbl|func)_([0-9A-Fa-f]{8})$', n)
+    m = re.match(r'(?:D|jtbl|func)_([0-9A-Fa-f]{4,8})$', n)
     if m:
         return int(m[1], 16)
     return 0x60000000 + (zlib.crc32(n.encode()) & 0xffff) * 0x1000
 
 
-SECBASE = {'.rodata': 0x50000000, '.data': 0x51000000, '.sdata': 0x52000000, '.bss': 0x53000000, '.sbss': 0x54000000}
+SECBASE = {'.rodata': 0x74000000, '.data': 0x75000000, '.sdata': 0x76000000, '.bss': 0x77000000, '.sbss': 0x78000000,
+           '.text': 0x79000000}
+
+
+def addend(ins):
+    a = ins[1]
+    if a and a[-1].endswith(')'):
+        return int(a[-1].split('(')[0], 0)
+    try:
+        return int(a[-1], 0)
+    except (ValueError, IndexError):
+        return None
 
 
 class Obj:
     def __init__(self, path, is_retail):
-        self.path, self.retail = path, is_retail
+        self.path, self.retail, self.anchors = path, is_retail, {}
         self.secs = check_strings.sections(path)
         s = self.secs.get('.reginfo')
         self.gp0 = struct.unpack_from('<i', s, 20)[0] if s else 0
@@ -46,18 +92,127 @@ class Obj:
         self.local = {}
         for l in nm:
             p = l.split()
-            if len(p) == 3 and p[1] in 'dDrRgGsSbB':
+            if len(p) == 3 and p[1] in 'dDrRgGsSbBtT':
                 self.local[p[2]] = (p[1].lower(), int(p[0], 16))
-        r = subprocess.run(['mips-linux-gnu-objdump', '-r', '-j', '.rodata', path], capture_output=True,
-                           text=True).stdout
-        self.rorel = {}
-        for l in r.splitlines():
-            p = l.split()
-            if len(p) == 3 and p[1] == 'R_MIPS_32':
-                self.rorel[int(p[0], 16)] = p[2]
+        if not is_retail:
+            self.relocate()
+
+    def relocate(self):
+        """Fill in the addresses in our data sections: functions become retail's addresses, our own data the
+        address this interpreter gives it. A .text-relative word inside a function (a jump table) stays."""
+        starts = {off: n for n, (k, off) in self.local.items() if k == 't'}
+        for sec in ('.rodata', '.data', '.sdata'):
+            if not self.secs.get(sec):
+                continue
+            r = subprocess.run(['mips-linux-gnu-objdump', '-r', '-j', sec, self.path], capture_output=True,
+                               text=True).stdout
+            data = bytearray(self.secs[sec])
+            for l in r.splitlines():
+                p = l.split()
+                if len(p) != 3 or p[1] != 'R_MIPS_32':
+                    continue
+                at, name = int(p[0], 16), p[2]
+                add = struct.unpack_from('<I', data, at)[0]
+                if name in SYM:
+                    v = SYM[name] + add
+                elif name == '.text':
+                    if add not in starts or starts[add] not in SYM:
+                        continue
+                    v = SYM[starts[add]]
+                elif name in SECBASE:
+                    v = SECBASE[name] + add
+                elif name in self.local:
+                    kind, off = self.local[name]
+                    if kind == 't':
+                        continue
+                    v = SECBASE[{'d': '.data', 'r': '.rodata', 'g': '.sdata', 's': '.sbss', 'b': '.bss'}[kind]] + off + add
+                elif name.startswith(('.L', '$L')):
+                    continue
+                else:
+                    v = symaddr(name) + add
+                struct.pack_into('<I', data, at, v & M32)
+            self.secs[sec] = bytes(data)
+
+    def tr(self, v):
+        """Our object's address of data or a function, as retail's address when the pairing knows it."""
+        if not (0x60000000 <= v < 0x70000000 or 0x74000000 <= v < 0x7a000000) or self.retail:
+            return v
+        base = v & 0xff000000 if v >= 0x74000000 else v & ~0xfff
+        best = None
+        for ours in self.anchors:
+            if base <= ours <= v < ours + 0x800 and (best is None or ours > best):
+                best = ours
+        if best is not None:
+            return (self.anchors[best] + v - best) & M32
+        return v
+
+    def pair(self, retail_obj, sym):
+        """Anchors for tr(): where the two functions refer to the same datum or function."""
+        self.anchors = {}
+        if not hasattr(self, 'funcs'):
+            self.funcs = {off: n for n, (k, off) in self.local.items() if k == 't' and n in SYM}
+        for off, n in self.funcs.items():
+            self.anchors[SECBASE['.text'] + off] = SYM[n]
+        a, b = retail_obj.func(sym)[0], self.func(sym)[0]
+        theirs, high = [], {}
+        for op, args, rel in a:             # every address retail's instructions refer to
+            at = None
+            imm = addend((op, args))
+            mem = args and re.match(r'-?\d+\((\w+)\)', args[-1])
+            reg = mem[1] if mem else args[1] if op in ('addiu', 'ori') and len(args) == 3 else None
+            if rel and rel[0] in ('R_MIPS_LO16', 'R_MIPS_GPREL16'):
+                at = symaddr(rel[1]) + imm
+            elif not rel and reg == 'gp' and imm is not None:
+                at = GP + imm
+            elif not rel and reg in high and imm is not None:
+                at = high[reg] + imm
+            if op == 'lui' and not rel:
+                high[args[0]] = int(args[1], 0) << 16
+            elif args and not mem:
+                high.pop(args[0], None)
+            theirs.append(None if at is None else at & M32)
+        m = difflib.SequenceMatcher(None, [i[0] for i in a], [i[0] for i in b], autojunk=False)
+        for i, j, n in m.get_matching_blocks():
+            for k in range(n):
+                y, at = b[j + k], theirs[i + k]
+                if at is None or not y[2] or y[2][0] not in ('R_MIPS_LO16', 'R_MIPS_GPREL16'):
+                    continue
+                name, ay = y[2][1], addend(y)
+                if ay is None or (a[i + k][2] and a[i + k][2][1].startswith('jtbl')):
+                    continue
+                if name in SECBASE:
+                    if name == '.rodata':    # strings and jump tables are compared, not assumed
+                        continue
+                    base = SECBASE[name] + (self.gp0 if y[2][0] == 'R_MIPS_GPREL16' else 0)
+                elif name in self.local and name not in SYM and not re.match(r'D_[0-9A-F]{8}', name):
+                    kind, off = self.local[name]
+                    base = SECBASE[{'d': '.data', 'r': '.rodata', 'g': '.sdata', 's': '.sbss', 'b': '.bss',
+                                    't': '.text'}[kind]] + off
+                elif name not in SYM and not re.match(r'(D|func)_[0-9A-F]{4,8}$', name):
+                    base = symaddr(name)
+                else:
+                    continue
+                self.anchors[(base + ay) & M32] = at
 
     def func(self, sym):
-        start = [i for i, l in enumerate(self.dis) if l.endswith('<%s>:' % sym)][0]
+        if not hasattr(self, 'cache'):
+            self.cache, self.labels, self.starts = {}, {}, {}
+            for i, l in enumerate(self.dis):
+                if l.endswith('>:'):
+                    m = re.match(r'^([0-9a-f]+) <(\.L\w+)>:', l)
+                    if m:
+                        self.labels[m[2]] = m[1]
+                    m = re.match(r'^[0-9a-f]+ <(.*)>:$', l)
+                    if m:
+                        self.starts[m[1]] = i
+        if sym not in self.cache:
+            self.cache[sym] = self.parse(sym)
+        return self.cache[sym]
+
+    def parse(self, sym):
+        if sym not in self.starts:
+            raise Exception('symbol not in %s' % self.path)
+        start = self.starts[sym]
         base = int(self.dis[start].split()[0], 16)
         ins, idx = [], {}
         for l in self.dis[start + 1:]:
@@ -71,11 +226,7 @@ class Obj:
             if m:
                 idx[int(m[1], 16)] = len(ins)
                 ins.append([m[2], [x.strip() for x in m[3].split(',')] if m[3] else [], None])
-        labels = {}
-        for l in self.dis:
-            m = re.match(r'^([0-9a-f]+) <(\.L\w+)>:', l)
-            if m:
-                labels[m[2]] = m[1]
+        labels = self.labels
         for i in ins:
             if i[2] and i[2][0] == 'R_MIPS_PC16' and i[2][1] in labels:
                 i[1][-1] = labels[i[2][1]]
@@ -84,14 +235,28 @@ class Obj:
 
 
 def f2b(x):
+    if x != x:
+        return 0x7fffffff
     try:
-        return struct.unpack('<I', struct.pack('<f', x))[0]
+        r = struct.unpack('<I', struct.pack('<f', x))[0]
     except (OverflowError, ValueError):
         return 0x7f7fffff if x > 0 else 0xff7fffff
+    if r & 0x7f800000 == 0x7f800000:
+        return (r & 0x80000000) | 0x7f7fffff
+    if r & 0x7f800000 == 0:
+        return r & 0x80000000
+    return r
 
 
 def b2f(b):
-    return struct.unpack('<f', struct.pack('<I', b & M32))[0]
+    """The EE's reading of a bit pattern: exponent 255 is just a very large number, denormals are zero."""
+    b &= M32
+    e = b & 0x7f800000
+    if e == 0x7f800000:
+        return math.copysign((1 + (b & 0x7fffff) / 8388608.0) * 2.0 ** 128, -1 if b >> 31 else 1)
+    if e == 0:
+        return -0.0 if b >> 31 else 0.0
+    return struct.unpack('<f', struct.pack('<I', b))[0]
 
 
 def s32(v):
@@ -117,12 +282,24 @@ class Run:
         self.trace = []
         self.consts = CONSTS
         self.cov = set()
+        self.profile = seed % 4
+        self.first = None
+        self.words = {}
+        self.dirty = False
 
     def word(self, a):
+        w = self.words.get(a)
+        if w is None:
+            w = self.words[a] = self.random_word(a)
+        return w
+
+    def random_word(self, a):
         h = zlib.crc32(struct.pack('<II', a & M32, self.seed))
         k = h % 16
         v = h >> 8
-        if self.consts and (h >> 4) % 5 == 0:
+        if self.profile == 3 and k < 6 and h & 0x100:
+            k = 15                      # mostly pointers: follows long chains without reaching null
+        if self.consts and (h >> 4) % (2 if self.profile == 2 else 5) == 0:
             return self.consts[(h >> 9) % len(self.consts)]
         if k < 4:
             return 0
@@ -153,15 +330,35 @@ class Run:
             return retail[a - 0xFF000]
         return (self.word(a & ~3) >> (8 * (a & 3))) & 255
 
+    def check(self, a, n):
+        if a < 0x10000 or a >= 0x80000000 or (n <= 8 and a & (n - 1)):
+            self.dirty = True
+
+    def byte0(self, a):
+        return self.byte(a & M32)
+
+    def load0(self, a, n):
+        return sum(self.byte0(a + k) << (8 * k) for k in range(n))
+
     def load(self, a, n):
-        a &= M32
+        a = self.o.tr(a & M32)
+        self.check(a, n)
         return sum(self.byte(a + k) << (8 * k) for k in range(n))
 
     def store(self, a, v, n):
-        a &= M32
+        a = self.o.tr(a & M32)
+        self.check(a, n)
         for k in range(n):
             self.M[a + k] = (v >> (8 * k)) & 255
             self.writes.add(a + k)
+
+    def jump_index(self, t):
+        if not self.o.retail:
+            return self.idx.get(t)
+        if self.first is None:
+            fs = glob.glob('asm/nonmatchings/*/*/%s.s' % self.sym) + glob.glob('asm/nonmatchings/*/%s.s' % self.sym)
+            self.first = int(re.search(r'/\* \w+ ([0-9A-F]{8}) ', open(fs[0]).read())[1], 16) if fs else SYM[self.sym]
+        return self.idx.get(self.base + t - self.first)
 
     def relval(self, rel, imm):
         """address for a HI16/LO16/GPREL relocation"""
@@ -171,7 +368,7 @@ class Run:
                 return SECBASE[name]
             if name in self.o.local and name not in SYM and not re.match(r'D_[0-9A-F]{8}', name):
                 kind, off = self.o.local[name]
-                sec = {'d': '.data', 'r': '.rodata', 'g': '.sdata', 's': '.sbss', 'b': '.bss'}[kind]
+                sec = {'d': '.data', 'r': '.rodata', 'g': '.sdata', 's': '.sbss', 'b': '.bss', 't': '.text'}[kind]
                 return SECBASE[sec] + off
         return symaddr(name)
 
@@ -181,6 +378,8 @@ class Run:
         V = collections.defaultdict(lambda: [0, 0, 0, 0])
         ACC = [0.0] * 4
         ACC_Q = [0.0]
+        RND = [0x2a5a5a]
+        CTRL = {}
         for i, r in enumerate('a0 a1 a2 a3 t0 t1 t2 t3'.split()):
             R[r] = args[i]
         for i in range(8):
@@ -255,6 +454,8 @@ class Run:
                 else:
                     ad = G(b) + off
                 ad &= M32
+                if op in ('lq', 'sq', 'lqc2', 'sqc2'):
+                    ad &= ~15
                 n = {'lw': 4, 'sw': 4, 'ld': 8, 'sd': 8, 'lq': 16, 'sq': 16, 'lb': 1, 'lbu': 1, 'sb': 1, 'lh': 2,
                      'lhu': 2, 'sh': 2, 'lwu': 4}.get(op)
                 if op == 'swc1':
@@ -288,6 +489,10 @@ class Run:
                         v -= 1 << (8 * n)
                         v &= 0xffffffffffffffff
                     W(a[0], v)
+                return
+            if rel and rel[0] == 'R_MIPS_GPREL16':
+                off = imm(a[-1])
+                W(a[0], self.relval(rel, off) + off + (self.o.gp0 if rel[1] in SECBASE else 0))
                 return
             if rel and rel[0] == 'R_MIPS_HI16':
                 full = self.relval(rel, 0)
@@ -468,16 +673,64 @@ class Run:
                 V[a[0].lstrip('$')] = [f2b(x) for x in out]
             elif op == 'vwaitq':
                 pass
+            elif op == 'dli':
+                W(a[0], imm(a[1]) & M64)
+            elif op in ('vsqrt', 'vrsqrt'):
+                last = a[-1].lstrip('$')
+                t = math.sqrt(abs(b2f(V[last[:-1]]['xyzw'.index(last[-1])])))
+                if op == 'vsqrt':
+                    ACC_Q[0] = t
+                else:
+                    first = a[1].lstrip('$')
+                    n = b2f(V[first[:-1]]['xyzw'.index(first[-1])])
+                    ACC_Q[0] = n / t if t else math.copysign(3.4e38, n)
+            elif op in ('ei', 'di'):
+                pass
+            elif op == 'vopmula.xyz':
+                s_, t = V[a[1].lstrip('$')[:3]], V[a[2].lstrip('$')[:3]]
+                ACC[0:3] = [b2f(s_[1]) * b2f(t[2]), b2f(s_[2]) * b2f(t[0]), b2f(s_[0]) * b2f(t[1])]
+            elif op == 'vopmsub.xyz':
+                s_, t = V[a[1].lstrip('$')[:3]], V[a[2].lstrip('$')[:3]]
+                d = V[a[0].lstrip('$')[:3]]
+                V[a[0].lstrip('$')[:3]] = [f2b(ACC[0] - b2f(s_[1]) * b2f(t[2])), f2b(ACC[1] - b2f(s_[2]) * b2f(t[0])),
+                                           f2b(ACC[2] - b2f(s_[0]) * b2f(t[1])), d[3]]
+            elif op.split('.')[0] in ('vrinit', 'vrnext', 'vrget', 'vrxor'):
+                # the VU0 random register: any deterministic generator does, both sides run the same one
+                regs = [re.match(r'\$?(vf\d+)([xyzw]?)', x) for x in a]
+                if op in ('vrinit', 'vrxor'):
+                    m = regs[-1]
+                    x = V[m[1]]['xyzw'.index(m[2] or 'x')] & 0x7fffff
+                    RND[0] = x if op == 'vrinit' else RND[0] ^ x
+                else:
+                    if op.startswith('vrnext'):
+                        RND[0] = (RND[0] * 1103515245 + 12345) & 0x7fffff
+                    V[regs[0][1]] = [0x3f800000 | RND[0]] * 4
+            elif op == 'c2' and imm(a[0]) & 0x7ff in (0x3bd, 0x3be):   # vsqrt / vrsqrt forms objdump does not name
+                c = imm(a[0])
+                t = math.sqrt(abs(b2f(V['vf%d' % (c >> 16 & 31)][c >> 23 & 3])))
+                if c & 0x7ff == 0x3bd:
+                    ACC_Q[0] = t
+                else:
+                    n = b2f(V['vf%d' % (c >> 11 & 31)][c >> 21 & 3])
+                    ACC_Q[0] = n / t if t else math.copysign(3.4e38, n)
+            elif op.startswith('cfc2') and a[1] == '$vi22':
+                W(a[0], sx(f2b(ACC_Q[0])))
             elif op == 'negu':
                 W(a[0], sx((-G(a[1])) & M32))
-            elif op in ('pcpyld',):
+            elif op == 'pcpyld':
                 W(a[0], ((G(a[1]) & M64) << 64) | (G(a[2]) & M64))
             elif op == 'pcpyud':
                 W(a[0], ((G(a[2]) >> 64) << 64) | (G(a[1]) >> 64))
             elif op == 'pextlw':
                 x, y = G(a[1]), G(a[2])
                 W(a[0], (y & M32) | ((x & M32) << 32) | (((y >> 32) & M32) << 64) | (((x >> 32) & M32) << 96))
-            elif op == 'qmtc2' or op.startswith('qmtc2'):
+            elif op.startswith('ctc2'):
+                CTRL[a[1]] = G(a[0])
+            elif op.startswith('cfc2'):
+                W(a[0], CTRL.get(a[1], 0))
+            elif op in ('vcallms', 'vcallmsr'):
+                pass                        # a VU0 microprogram: not run, on either side
+            elif op.startswith('qmtc2'):
                 V[a[1].lstrip('$')] = [(G(a[0]) >> (32 * k)) & M32 for k in range(4)]
             elif op.startswith('qmfc2'):
                 W(a[0], sum(v << (32 * k) for k, v in enumerate(V[a[1].lstrip('$')])))
@@ -486,6 +739,7 @@ class Run:
 
         while True:
             steps += 1
+            self.steps = steps
             if steps > maxsteps:
                 raise Stop('steps')
             if pc >= len(ins):
@@ -514,13 +768,12 @@ class Run:
                     continue
                 target = 'indirect:%x' % (G(a[-1]) & M32) if op == 'jalr' else rel[1]
                 step(*ins[pc + 1])
-                if target.startswith('func_') and target in SYM:
-                    pass
                 ncall += 1
                 if ncall > 400:
                     raise Stop('calls')
                 self.call(target, R, F, fresh, G)
-                h = lambda s: zlib.crc32(('%s|%d|%s|%d' % (target, ncall, s, self.seed)).encode())
+                who = target if target.startswith('indirect') else '%x' % symaddr(target)
+                h = lambda s: zlib.crc32(('%s|%d|%s|%d' % (who, ncall, s, self.seed)).encode())
                 for r in ('v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8',
                           't9'):
                     R[r] = 0x7abc0000 + (h(r) & 0xff0)
@@ -533,8 +786,6 @@ class Run:
                     R['v0'] = 0x30000000 + (h('v') & 0xffff0)
                 for i in range(20):
                     F['$f%d' % i] = f2b((h('f%d' % i) % 2000) / 16.0)
-                for x in ('mem',):
-                    pass
                 fresh.clear()
                 if op == 'j':
                     break
@@ -587,29 +838,16 @@ class Run:
         self.ret = (R['v0'] & M32, F['$f0'])
         return self
 
-    def jump_index(self, t):
-        if self.o.retail:
-            import glob
-            fs = glob.glob('asm/nonmatchings/*/*/%s.s' % self.sym) + glob.glob('asm/nonmatchings/*/%s.s' % self.sym)
-            first = int(re.search(r'/\* \w+ ([0-9A-F]{8}) ', open(fs[0]).read())[1], 16) if fs else SYM[self.sym]
-            off = t - first
-            return self.idx.get(self.base + off)
-        return self.idx.get(t)
-
-    def load_hook(self):
-        pass
-
     def call(self, target, R, F, fresh, G):
-        ints = {}
-        for r in ('a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'):
-            v = G(r) & M32
-            if STK - 0x100000 <= v < STK + 0x100000:
-                v = 'stk:' + bytes(self.byte(v + k) for k in range(int(os.environ.get('STKLEN', '16')))).hex()
-            elif (not self.o.retail and 0x50000001 <= v < 0x50000000 + len(self.o.secs.get('.rodata', b''))) or (self.o.retail and 0x2A6B00 <= v < 0x2C0000):
-                v = 'loc:' + bytes(self.byte(v + k) for k in range(8)).hex()
-            ints[r] = v
-        floats = {'$f%d' % i: F['$f%d' % i] for i in range(12, 20)}
-        self.trace.append((target, ints, floats, frozenset(fresh), {r: G(r) & M32 for r in ints}))
+        ints = {r: self.o.tr(G(r) & M32) for r in INTARGS}
+        stk = {}
+        for r, v in ints.items():
+            if instack(v):
+                n = int(os.environ.get('STKLEN', '16'))
+                stk[r] = [(self.byte(v + k), v + k in self.M) for k in range(n)]
+        floats = {r: F[r] for r in FLOATARGS}
+        mem = {k: self.M[k] for k in self.writes if not instack(k)}
+        self.trace.append((target, ints, floats, frozenset(fresh), stk, mem, self.dirty))
         # out parameters
         if 'func_0016F858' in target:
             for k in range(4):
@@ -622,39 +860,365 @@ class Run:
                 self.store(G(r), f2b(0.6 if r == 'a0' else 0.8), 4)
 
 
-def compare(unit, sym, trials, verbose):
-    u = U[unit]
-    A, B = OBJ[unit]
+INTARGS = ('a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3')
+FLOATARGS = tuple('$f%d' % i for i in range(12, 20))
+
+
+def instack(v):
+    return STK - 0x100000 <= v < STK + 0x100000
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# What retail's code reads: the parameters of a callee, and whether callers use a function's result
+
+FPNAMES = {'fv0': 0, 'fv1': 2, 'ft0': 4, 'ft1': 5, 'ft2': 6, 'ft3': 7, 'ft4': 8, 'ft5': 9, 'ft6': 10, 'ft7': 11,
+           'fa0': 12, 'fa1': 13, 'fa2': 14, 'fa3': 15, 'fa4': 16, 'fa5': 17, 'fa6': 18, 'fa7': 19, 'ft8': 18,
+           'ft9': 19, 'ft10': 1, 'ft11': 3, 'fs0': 20, 'fs1': 22, 'fs2': 24, 'fs3': 26, 'fs4': 28, 'fs5': 30}
+
+
+class Text:
+    """The retail .text, disassembled once from the disc executable."""
+    lo, hi = 0x100000, 0x26A258
+
+    def __init__(self):
+        out = subprocess.run(['mips-linux-gnu-objdump', '-D', '-z', '-b', 'binary', '-mmips:5900', '-EL', '-M',
+                              'no-aliases', '--no-show-raw-insn', '--adjust-vma=0xFF000', '--start-address=0x100000',
+                              '--stop-address=0x26A258', check_strings.ELF],
+                             capture_output=True, text=True).stdout
+        self.ins = {}
+        for l in out.splitlines():
+            m = re.match(r'^\s*([0-9a-f]+):\s+(\S+)\s*(.*)', l)
+            if m:
+                self.ins[int(m[1], 16)] = (m[2], [x.strip() for x in m[3].split(',')] if m[3] else [])
+        self.params_cache, self.variadic, self.callers = {}, set(), None
+
+    @staticmethod
+    def regs(op, a):
+        """(registers read, registers written)"""
+        def name(x):
+            x = x.split()[0] if x else x
+            m = re.match(r'.*\((\w+)\)$', x)
+            if m:
+                return m[1]
+            x = x.lstrip('$')
+            if x in FPNAMES:
+                return '$f%d' % FPNAMES[x]
+            return '$' + x if re.match(r'f\d+$', x) else x
+        r = [name(x) for x in a]
+        if not r or op.startswith('v'):
+            return [], []
+        if op in ('sw', 'sd', 'sq', 'sb', 'sh', 'swc1', 'swl', 'swr', 'sdl', 'sdr', 'sqc2') or \
+                (op[0] in 'bj' and op != 'break') or op.startswith(('c.', 'mt', 'qmtc', 'adda', 'suba', 'mula', 'madda', 'msuba')):
+            if op in ('mtc1', 'ctc1'):
+                return [r[0]], [r[1]]
+            return r, []
+        if op in ('mult', 'multu', 'mult1', 'multu1', 'div', 'divu', 'div1', 'divu1', 'madd', 'maddu'):
+            return (r, []) if len(r) == 2 else (r[1:], r[:1])
+        return r[1:], r[:1]
+
+    def walk(self, start, want, after_call=False, limit=20000):
+        """The registers of `want` that some path from `start` reads before writing."""
+        read, seen, todo = set(), set(), [(start, frozenset())]
+        steps = 0
+        while todo and steps < limit:
+            pc, done = todo.pop()
+            while pc in self.ins and (pc, done) not in seen and steps < limit:
+                seen.add((pc, done))
+                steps += 1
+                op, a = self.ins[pc]
+                rd, wr = self.regs(op, a)
+                read.update(x for x in rd if x in want and x not in done)
+                if op[0] not in 'bj' or op == 'break':
+                    done = done | {x for x in wr if x in want}
+                    pc += 4
+                    continue
+                if pc + 4 in self.ins:
+                    drd, dwr = self.regs(*self.ins[pc + 4])
+                else:
+                    drd, dwr = [], []
+                read.update(x for x in drd if x in want and x not in done)
+                slot = done | {x for x in dwr if x in want}
+                if op in ('jr', 'jalr'):
+                    if op == 'jalr' and not after_call:
+                        pc, done = pc + 8, frozenset(want)
+                        continue
+                    break
+                t = int(a[-1].split()[0], 16)
+                if op in ('jal', 'j') and (op == 'jal' or t in STARTS):
+                    if not after_call:
+                        read.update(x for x in self.params(t) if x in want and x not in slot)
+                    if op == 'jal' and not after_call:
+                        pc, done = pc + 8, frozenset(want)
+                        continue
+                    break
+                if op in ('j', 'b') or (op in ('beq', 'beql') and a[0] == a[1]):
+                    pc, done = t, slot
+                    continue
+                likely = op.endswith('l')
+                todo.append((t, slot))
+                pc, done = pc + 8, done if likely else slot
+        return read
+
+    def params(self, addr):
+        if addr not in self.params_cache:
+            self.params_cache[addr] = set()          # recursion
+            r = self.walk(addr, set(INTARGS) | set(FLOATARGS))
+            self.params_cache[addr] = r
+            # variadic: the prologue saves the unnamed argument registers
+            saved = {self.ins[addr + 4 * i][1][0] for i in range(24)
+                     if self.ins.get(addr + 4 * i, ('', []))[0] == 'sd' and self.ins[addr + 4 * i][1][-1].endswith('(sp)')}
+            if {'t2', 't3'} <= saved:
+                self.variadic.add(addr)
+        return self.params_cache[addr]
+
+    def result_use(self, addr):
+        """(number of direct callers, whether one reads v0, whether one reads f0)"""
+        if self.callers is None:
+            self.callers = collections.defaultdict(list)
+            for pc, (op, a) in self.ins.items():
+                if op == 'jal':
+                    self.callers[int(a[-1].split()[0], 16)].append(pc)
+        v = f = False
+        for pc in self.callers.get(addr, [])[:200]:
+            got = self.walk(pc + 8, {'v0', '$f0'}, after_call=True, limit=60)
+            v |= 'v0' in got
+            f |= '$f0' in got
+        return len(self.callers.get(addr, [])), v, f
+
+
+STARTS = set(SYM.values())
+TEXT = None
+
+
+def source_return(unit, sym):
+    """'void', 'float', 'int' or None (not found), from the definition in our source."""
+    if sym.startswith('_$_'):
+        return 'void'
+    m = re.match(r'_*([A-Za-z]\w*?|_\w+?)__(?:C?)(\d+)(\w+)', sym)
+    pat = None
+    if m and not sym.startswith('func_'):
+        cls = m[3][:int(m[2])]
+        pat = r'%s::%s' % (cls, m[1])
+    elif re.match(r'__\d', sym):
+        return 'int'
+    else:
+        pat = re.escape(re.sub(r'__F.*$', '', sym))
+    try:
+        src = open('src/%s.cpp' % unit).read()
+    except OSError:
+        return None
+    m = re.search(r'^[ \t]*((?:(?:extern "C"|static|inline|const|unsigned|signed|struct|class)[ \t]+)*[\w:]+(?:<[^>\n]*>)?[ \t\*&]*?)[ \t\*&\n]+%s\s*\(' % pat,
+                  src, re.M)
+    if not m:
+        return None
+    t = m[1].replace('extern "C"', '').strip()
+    if re.search(r'\bvoid$', t):
+        return 'void'
+    if t.endswith('float'):
+        return 'float'
+    return 'int'
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Comparison
+
+def constants(ins):
     cs = set()
-    for op, a, rel in A.func(sym)[0]:
+    for op, a, rel in ins:
         if op in ('addiu', 'slti', 'sltiu', 'ori') and len(a) == 3 and not rel and a[1] != 'sp':
             v = int(a[2], 0)
             if v not in (0, 1) and abs(v) < 0x10000:
                 cs.update([v & M32, (v + 1) & M32, (v - 1) & M32])
-    for op, a, rel in A.func(sym)[0]:
         if op in ('andi', 'lui') and not rel:
             v = int(a[-1], 0) << (16 if op == 'lui' else 0)
             if v and v < 0x01000000:
                 cs.add(v & M32)
-    CONSTS[:] = sorted(cs) + [0, 1, 2] * max(2, len(cs) // 9)
-    problems = collections.Counter()
-    ran = 0
-    cov = set()
-    errs = collections.Counter()
-    for seed in range(trials):
-        rng = random.Random(seed)
-        args = [rng.choice([0, 1, 2, 3, 5, 0x10, 0x40, 0x2000, 0x4000, 0x8000]) for i in range(8)]
-        args[0] = 0x21000000 if rng.random() < 0.9 else rng.choice([0, 1])
-        for i in (1, 2, 3):
-            if rng.random() < 0.3:
-                args[i] = 0x22000000 + i * 0x10000
-        for i in (1, 2, 3):
-            if CONSTS and rng.random() < 0.25:
-                args[i] = rng.choice(CONSTS)
-            if rng.random() < 0.15:
-                args[i] = 1 << rng.randrange(21)
-        fargs = [f2b(rng.randrange(-400, 400) / 4.0) for i in range(8)]
-        res = []
+    return sorted(cs) + [0, 1, 2] * max(2, len(cs) // 9)
+
+
+def trial_args(seed):
+    rng = random.Random(seed)
+    args = [rng.choice([0, 1, 2, 3, 5, 0x10, 0x40, 0x2000, 0x4000, 0x8000]) for i in range(8)]
+    args[0] = 0x21000000 if rng.random() < 0.9 else rng.choice([0, 1])
+    for i in (1, 2, 3):
+        if rng.random() < 0.3:
+            args[i] = 0x22000000 + i * 0x10000
+    for i in (1, 2, 3):
+        if CONSTS and rng.random() < 0.25:
+            args[i] = rng.choice(CONSTS)
+        if rng.random() < 0.15:
+            args[i] = 1 << rng.randrange(21)
+    fargs = [f2b(rng.randrange(-400, 400) / 4.0) for i in range(8)]
+    return args, fargs
+
+
+def fclose(x, y):
+    fa, fb = b2f(x), b2f(y)
+    return abs(fa - fb) <= 1e-5 * max(1, abs(fa))
+
+
+def same_value(a, b, x, y):
+    """Register or memory words x (retail) and y (ours) mean the same."""
+    y = b.o.tr(y)
+    if x == y:
+        return True
+    if instack(x) and instack(y):
+        return True
+    if same_address(a, b, x, y):
+        return True
+    if all(0x33000000 <= (v & 0x7FFFFFFF) < 0x4B800000 for v in (x, y)):
+        return abs(b2f(x) - b2f(y)) <= 1e-5 * abs(b2f(x))
+    return False
+
+
+def memory_diff(a, b, ma, mb):
+    d = [k for k in set(ma) | set(mb) if ma.get(k, a.byte0(k)) != mb.get(k, b.byte0(k))]
+    out = []
+    for w in sorted(set(k & ~3 for k in d)):
+        x = sum(ma.get(w + i, a.byte0(w + i)) << (8 * i) for i in range(4))
+        y = sum(mb.get(w + i, b.byte0(w + i)) << (8 * i) for i in range(4))
+        if not same_value(a, b, x, y):
+            out.append('%x:%x/%x' % (w, x, y))
+    return out
+
+
+def compare_trial(a, b, sym, want_ret, verbose):
+    """[(kind, text)] for one trial; kind 'hard' or 'weak'."""
+    found = []
+
+    def say(text, dirty, weak=False):
+        found.append(('weak' if weak or dirty else 'hard', text + (' [after an invalid pointer]' if dirty else '')))
+
+    cut = a.err in ('calls', 'steps') or b.err in ('calls', 'steps')
+    ta, tb = a.trace, b.trace
+    for i in range(min(len(ta), len(tb))):
+        x, y = ta[i], tb[i]
+        name, xi, yi = x[0], x[1], y[1]
+        dirty = x[6] or y[6]
+        indirect = name.startswith('indirect')
+        if name != y[0] and (indirect or y[0].startswith('indirect') or symaddr(name) != symaddr(y[0])):
+            say('call #%d: retail %s ours %s' % (i, name, y[0]), dirty)
+            return found
+        both = x[3] & y[3]
+        if indirect:
+            params = {r for r in both if r in xi or r in x[2]} | {'a0'}
+        else:
+            addr = symaddr(name)
+            params = TEXT.params(addr) if Text.lo <= addr < Text.hi else set()
+            if addr in TEXT.variadic:
+                fixed = {'a0', 'a1'} if 'printf' in name else {'a0'}
+                params = fixed | {r for r in both if r in xi}
+        bad = []
+        for r in INTARGS:
+            if r not in params:
+                continue
+            u, v = xi[r], yi[r]
+            if instack(u) and instack(v):
+                p, q = x[4][r], y[4][r]
+                if any(wp and wq and cp != cq for (cp, wp), (cq, wq) in zip(p, q)):
+                    hx = bytes(c for c, _ in p).hex()
+                    hy = bytes(c for c, _ in q).hex()
+                    say('stack bytes passed to %s in %s: %s/%s' % (name, r, hx, hy) if verbose else
+                        'stack bytes passed to %s in %s' % (name, r), dirty, weak=True)
+                continue
+            if not same_value(a, b, u, v):
+                bad.append('%s %x/%x' % (r, u, v))
+        for r in FLOATARGS:
+            if r in params and not fclose(x[2][r], y[2][r]):
+                bad.append('%s %g/%g' % (r, b2f(x[2][r]), b2f(y[2][r])))
+        if bad:
+            say('args of %s (call #%d): %s' % (name, i, ', '.join(bad)), dirty)
+        d = memory_diff(a, b, x[5], y[5])
+        if d:
+            say('memory at call #%d (%s): %s' % (i, name, ' '.join(d[:4])), dirty)
+            return found
+        if bad:
+            return found
+    if len(ta) != len(tb):
+        if not cut:
+            longer, who = (ta, 'retail') if len(ta) > len(tb) else (tb, 'ours')
+            n = min(len(ta), len(tb))
+            say('call count: retail %d ours %d; only %s calls %s' % (len(ta), len(tb), who, longer[n][0]), longer[n][6])
+    if cut:
+        if b.err and not a.err and a.steps < 5000:
+            say('loop: retail returns, ours does not stop', a.dirty or b.dirty)
+        return found
+    dirty = a.dirty or b.dirty
+    ma = {k: a.M[k] for k in a.writes if not instack(k)}
+    mb = {k: b.M[k] for k in b.writes if not instack(k)}
+    d = memory_diff(a, b, ma, mb)
+    if d:
+        say('memory differs at ' + ' '.join(d[:4]), dirty)
+    used_v, used_f, src = want_ret
+    if src != 'float' or used_v:
+        if (used_v or src == 'int') and not same_value(a, b, a.ret[0], b.ret[0]):
+            say('return v0 %x/%x%s' % (a.ret[0], b.ret[0], '' if used_v else ' (no caller reads it)'), dirty,
+                weak=not used_v)
+    if (used_f or src == 'float') and not fclose(a.ret[1], b.ret[1]):
+        say('return f0 %g/%g%s' % (b2f(a.ret[1]), b2f(b.ret[1]), '' if used_f else ' (no caller reads it)'), dirty,
+            weak=not used_f)
+    return found
+
+
+class Result:
+    def __init__(self, unit, sym):
+        self.unit, self.sym = unit, sym
+        self.verdict, self.ran, self.tried, self.cov, self.total, self.lines, self.why = 'norun', 0, 0, 0, 0, [], ''
+
+    def __str__(self):
+        pct = '%d%%' % (100 * self.cov // self.total) if self.total else '-'
+        head = '%-7s %s %s  trials %d/%d cov %s (%d/%d)' % (self.verdict, self.unit, self.sym, self.ran, self.tried,
+                                                          pct, self.cov, self.total)
+        if self.why:
+            head += '  ' + self.why
+        return '\n'.join([head] + self.lines)
+
+
+class Timeout(BaseException):
+    pass
+
+
+def alarm(*_):
+    raise Timeout()
+
+
+def compare(unit, sym, trials, verbose, seconds):
+    res = Result(unit, sym)
+    signal.signal(signal.SIGALRM, alarm)
+    signal.alarm(int(seconds) + 30)
+    try:
+        compare_into(res, unit, sym, trials, verbose, seconds)
+    except Timeout:
+        res.verdict, res.why = 'norun', 'time limit inside one trial'
+    except Exception as e:
+        res.verdict, res.why = 'norun', '%s: %s' % (type(e).__name__, str(e)[:200])
+    finally:
+        signal.alarm(0)
+    return res
+
+
+def compare_into(res, unit, sym, trials, verbose, seconds):
+    global TEXT
+    if TEXT is None:
+        TEXT = Text()
+    if unit not in OBJ:
+        OBJ[unit] = (Obj(U[unit]['target_path'], True), Obj(U[unit]['base_path'], False))
+    A, B = OBJ[unit]
+    ins = A.func(sym)[0]
+    B.pair(A, sym)
+    CONSTS[:] = constants(ins)
+    addr = symaddr(sym)
+    ncallers, used_v, used_f = TEXT.result_use(addr) if Text.lo <= addr < Text.hi else (0, False, False)
+    want_ret = (used_v, used_f, source_return(unit, sym))
+    problems, cov, errs = {}, set(), collections.Counter()
+    start = time.time()
+    seed0 = int(os.environ.get('SEED0', '0'))
+    for seed in range(seed0, seed0 + trials):
+        if time.time() - start > seconds:
+            break
+        res.tried += 1
+        args, fargs = trial_args(seed)
+        both = []
         for o in (A, B):
             r = Run(o, sym, seed)
             try:
@@ -662,117 +1226,140 @@ def compare(unit, sym, trials, verbose):
                 r.err = None
             except Stop as e:
                 r.err = str(e)
-            res.append(r)
-        a, b = res
+                r.ret = (0, 0)
+            both.append(r)
+        a, b = both
         cov |= a.cov
         if a.err or b.err:
             errs[(a.err, b.err)] += 1
-            if a.err == 'calls' or a.err == 'steps':
-                pass
-            else:
+            if not all(e in (None, 'calls', 'steps') for e in (a.err, b.err)):
+                if a.err is None and not a.dirty:
+                    problems.setdefault('stop', ['hard', 0, 'ours stops (%s) where retail returns' % b.err, seed])[1] += 1
                 continue
-        ran += 1
-        ta, tb = a.trace, b.trace
-        for i in range(max(len(ta), len(tb))):
-            if i >= len(ta) or i >= len(tb):
-                if a.err or b.err:
-                    break
-                problems['call count: retail %d ours %d; extra %s' % (len(ta), len(tb), (ta + tb)[min(len(ta), len(tb))][0] if ta or tb else '')] += 1
-                break
-            x, y = ta[i], tb[i]
-            if x[0].startswith('indirect') and y[0].startswith('indirect'):
-                for k in ('a1', 'a2', 'a3', 't0', 't1', 't2', 't3'):
-                    if not verbose:
-                        x[1].pop(k, None)
-            if x[0] != y[0]:
-                problems['call #%d: retail %s ours %s' % (i, x[0], y[0])] += 1
-                break
-            bad = []
-            for r in x[1]:
-                if r in x[3] and r in y[3] and x[1][r] != y[1][r] and not same_address(a, b, x[4].get(r, 0), y[4].get(r, 0)):
-                    bad.append('%s %s/%s' % (r, fmt(x[1][r]), fmt(y[1][r])))
-            for r in x[2]:
-                if r in x[3] and r in y[3] and x[2][r] != y[2][r]:
-                    fa, fb = b2f(x[2][r]), b2f(y[2][r])
-                    if not (abs(fa - fb) <= 1e-5 * max(1, abs(fa))):
-                        bad.append('%s %g/%g' % (r, fa, fb))
-            if bad:
-                problems['args of %s: %s' % (x[0], re.sub(r'stk:\w+', 'stk', ', '.join(bad)) if not verbose else ', '.join(bad))] += 1
-        if not a.err and not b.err and a.ret[0] != b.ret[0] and not same_address(a, b, a.ret[0], b.ret[0]):
-            problems['return v0 %x/%x (ignore if void)' % (a.ret[0], b.ret[0])] += 1
-        ma = {k: a.M[k] for k in a.writes if not (STK - 0x100000 <= k < STK + 0x100000)}
-        mb = {k: b.M[k] for k in b.writes if not (STK - 0x100000 <= k < STK + 0x100000)}
-        d = sorted(k for k in set(ma) | set(mb) if ma.get(k, a.byte(k)) != mb.get(k, b.byte(k))
-                   and not same_address(a, b, a.load(k & ~3, 4), b.load(k & ~3, 4)))
-        if d:
-            words = sorted(set(k & ~3 for k in d))
-            def close(x, y):
-                return x == y or (all(0x33000000 <= (v & 0x7FFFFFFF) < 0x4B800000 for v in (x, y))
-                                  and abs(b2f(x) - b2f(y)) <= 1e-5 * abs(b2f(x)))
-            if not all(close(a.load(w, 4), b.load(w, 4)) for w in words):
-                problems['memory differs at ' + ' '.join('%x:%x/%x' % (w, a.load(w, 4), b.load(w, 4)) for w in words[:4])] += 1
-    ins = A.func(sym)[0]
-    miss = [i for i in range(len(ins)) if i not in cov and ins[i][0] != 'nop' and not (ins[i][0] == 'sll' and ins[i][1][0] == 'zero') and ins[i][0] != 'break']
-    runs = []
-    for i in miss:
-        if runs and i <= runs[-1][1] + 2:
-            runs[-1][1] = i
-        else:
-            runs.append([i, i])
-    print('==', sym, 'ran %d/%d' % (ran, trials), dict(errs) if errs else '', 'cov %d/%d' % (len(ins) - len(miss), len(ins)), ' '.join('%X-%X' % (x * 4, y * 4) for x, y in runs if y > x)[:200])
-    kinds = collections.Counter()
-    shown = {}
-    for p, c in problems.items():
-        k = re.sub(r'[0-9a-f]{3,}|-?\d+(\.\d+)?(e[+-]?\d+)?', 'N', p)
-        kinds[k] += c
-        shown.setdefault(k, p)
-    for k, c in kinds.most_common(8):
-        print('   %4d  %s' % (c, shown[k][:220]))
+        res.ran += 1
+        seen = set()
+        for kind, text in compare_trial(a, b, sym, want_ret, verbose):
+            k = kind + re.sub(r'\b[0-9a-f]{2,}\b|-?\d+(\.\d+)?(e[+-]?\d+)?', 'N', text)
+            if k not in seen:
+                seen.add(k)
+                problems.setdefault(k, [kind, 0, text, seed])[1] += 1
+    miss = [i for i in range(len(ins)) if i not in cov and ins[i][0] != 'nop' and
+            not (ins[i][0] == 'sll' and ins[i][1][0] == 'zero') and ins[i][0] != 'break']
+    res.total = len(ins)
+    res.cov = len(ins) - len(miss)
+    order = sorted(problems.values(), key=lambda p: (p[0] != 'hard', -p[1]))
+    for kind, count, text, seed in order[:8 if not verbose else 40]:
+        res.lines.append('   %4d %s %s (seed %d)' % (count, kind, text[:240 if not verbose else 2000], seed))
+    if not res.ran:
+        res.verdict, res.why = 'norun', 'no trial finished: %s' % dict(errs.most_common(3))
+        return
+    res.verdict = 'differs' if any(p[0] == 'hard' for p in order) else 'weak' if order else 'agrees'
+    if errs:
+        res.why = 'stopped: %s' % dict(errs.most_common(3))
+    if miss:
+        runs = []
+        for i in miss:
+            if runs and i <= runs[-1][1] + 2:
+                runs[-1][1] = i
+            else:
+                runs.append([i, i])
+        if res.cov < res.total * 0.7:
+            res.lines.append('        not run: ' + ' '.join('%X-%X' % (x * 4, y * 4) for x, y in runs if y > x)[:200])
 
 
 def isro(o, v):
-    if o.retail:
-        return 0x2A6B00 <= v < 0x2C5B58
-    return any(b <= v < b + len(o.secs.get(n, b'')) for n, b in SECBASE.items() if n in ('.rodata', '.sdata', '.data'))
+    if 0x2A6B00 <= v < 0x2C5B58:
+        return True
+    return not o.retail and any(b <= v < b + len(o.secs.get(n, b'')) for n, b in SECBASE.items()
+                                if n in ('.rodata', '.sdata', '.data'))
 
 
 def same_address(a, b, x, y):
     """x (retail) and y (ours) both point at constant data with the same string, or x at a vtable."""
     if not (isro(a.o, x) and isro(b.o, y)):
         return False
-    if a.load(x, 8) == 0:
-        return True
+    if a.load0(x, 8) == 0:
+        return y >= 0x74000000
+
     def text(r, v):
         out = []
         for k in range(64):
-            c = r.byte(v + k)
+            c = r.byte0(v + k)
             if not c:
                 break
             out.append(c)
         return out
-    return text(a, x) == text(b, y)
+    t = text(a, x)
+    return bool(t) and t == text(b, y)
 
 
-def fmt(v):
-    return v if isinstance(v, str) else '%x' % v
+def matching_rows():
+    """[(unit, symbol, status)] from MATCHING.md's tables, plus every MATCH function from the objects."""
+    rows = {}
+    for l in open('MATCHING.md'):
+        m = re.match(r'\| `([^`]+)` \| `(.+?)` \| (?:\d+ \| )?(.+?) \|$', l.strip())
+        if m:
+            rows[(m[1], m[2].replace('\\|', '|'))] = m[3]
+    return [(u, s, v) for (u, s), v in rows.items()]
+
+
+def unit_wanted(unit, wanted):
+    return any(unit == w or (w.endswith(('/', '*')) and unit.startswith(w.rstrip('*'))) for w in wanted)
+
+
+def match_sample(count):
+    """A sample of the matching functions: (unit, symbol)."""
+    pool = [(u, s) for u, s, v in matching_rows() if v == 'MATCH']
+    random.Random(1).shuffle(pool)
+    return pool[:count]
+
+def worker(job):
+    return str(compare(*job)), None
+
+
+def main():
+    args = sys.argv[1:]
+
+    def option(flag, default, conv=int):
+        if flag in args:
+            i = args.index(flag)
+            v = conv(args[i + 1])
+            del args[i:i + 2]
+            return v
+        return default
+
+    def switch(flag):
+        if flag in args:
+            args.remove(flag)
+            return True
+        return False
+
+    trials = option('-n', 200)
+    seconds = option('-t', 45)
+    procs = option('-j', 2)
+    sample = option('--selftest', 0)
+    verbose = switch('-v')
+    if sample:
+        todo = match_sample(sample)
+    elif switch('--all'):
+        todo = [(u, s) for u, s, v in matching_rows() if v.endswith('%')]
+    elif switch('--unit'):
+        todo = [(u, s) for u, s, v in matching_rows() if v.endswith('%') and unit_wanted(u, args)]
+    else:
+        if len(args) < 2:
+            sys.exit(__doc__)
+        todo = [(args[0], s) for s in args[1:]]
+    jobs = [(u, s, trials, verbose, seconds) for u, s in todo]
+    count = collections.Counter()
+    pool = multiprocessing.Pool(min(procs, len(jobs))) if len(jobs) > 1 and procs > 1 else None
+    for text, _ in (pool.imap(worker, jobs) if pool else map(worker, jobs)):
+        print(text, flush=True)
+        count[text.split()[0]] += 1
+    if len(jobs) > 1:
+        print('total %d: %s' % (len(jobs), ', '.join('%s %d' % (k, v) for k, v in sorted(count.items()))))
 
 
 OBJ = {}
 CONSTS = []
 if __name__ == '__main__':
-    args = sys.argv[1:]
-    trials, verbose = 150, False
-    if '-n' in args:
-        i = args.index('-n')
-        trials = int(args[i + 1])
-        del args[i:i + 2]
-    if '-v' in args:
-        verbose = True
-        args.remove('-v')
-    unit = args[0]
-    OBJ[unit] = (Obj(U[unit]['target_path'], True), Obj(U[unit]['base_path'], False))
-    for s in args[1:]:
-        try:
-            compare(unit, s, trials, verbose)
-        except Exception as e:
-            print('==', s, 'ERROR', type(e).__name__, str(e)[:200])
+    main()
