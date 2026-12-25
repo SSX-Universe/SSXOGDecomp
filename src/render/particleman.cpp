@@ -156,13 +156,13 @@ tParticleSettings* cParticleMan::getSettings(int index)
 
 INCLUDE_ASM("render/particleman", func_001E0AE8__12cParticleMani);
 #ifdef SKIP_ASM
+// 87.2%: checked against the assembly; the behaviour is the same; retail reads the slot through this plus the index
+// times the size, ours through a pointer to the slot.
 static inline bool checkIndex(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 12);
     return true;
 }
-// 87.2%: checked against the assembly; the behaviour is the same; retail reads the slot through this plus the index
-// times the size, ours through a pointer to the slot.
 int cParticleMan::func_001E0AE8(int index)
 {
     int active = ActiveSlots;

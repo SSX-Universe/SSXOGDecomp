@@ -1164,7 +1164,6 @@ int func_0014BB48(void* self, cUnknown149138* state, tUnknown1EAC20* from)
 
 INCLUDE_ASM("ai/boarderanim", func_0014BB98);
 #ifdef SKIP_ASM
-// 91%: retail keeps the rider in a saved register
 static inline cUnknown151980* playerOf(char* rider) // descriptive name
 {
     return *reinterpret_cast<cUnknown151980**>(rider + 0x6CF4);
