@@ -53,7 +53,7 @@ extern "C" void func_001BD318(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP14cUnknown295E90PC8t4Vectorfff);
 #ifdef SKIP_ASM
-// 55.81%: retail builds the rotations through kept registers and stores their elements in another order.
+// 56.0%: retail builds the rotations through kept registers and stores their elements in another order.
 // Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there. It starts
 // not from the identity but from the matrix that exchanges y and z (the world's z is up, the view's y).
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll)
