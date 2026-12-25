@@ -36,23 +36,24 @@ public:
 
     cUnknown164BD0(int bucket);
     virtual ~cUnknown164BD0();
+    virtual void update();
+    virtual void render();
     virtual int func_00164C50(cUnknown164Target* target);
     virtual void func_00164C88();
     virtual int func_00164DA8(cUnknown164Target* target);
     int func_00164D80();
-    void func_00164CF0();
 };
 class cUnknown164E60 : public cUnknown164BD0 {
 public:
     cUnknown164E60(int bucket);
     virtual ~cUnknown164E60();
-    void func_00164EE0();
+    virtual void update();
 };
 class cUnknown164F60 : public cUnknown164BD0 {
 public:
     cUnknown164F60(int bucket);
     virtual ~cUnknown164F60();
-    void func_00164FE0();
+    virtual void update();
 };
 #endif
 
@@ -110,10 +111,10 @@ void cUnknown164BD0::func_00164C88()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164CF0__14cUnknown164BD0);
+INCLUDE_ASM("_Unknown/tu_00164BD0", update__14cUnknown164BD0);
 #ifdef SKIP_ASM
 // A frame: the node goes away when it has no target, or its countdown ends.
-void cUnknown164BD0::func_00164CF0()
+void cUnknown164BD0::update()
 {
     if (!UnknownC) {
         delete this;
@@ -123,9 +124,9 @@ void cUnknown164BD0::func_00164CF0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164D78__Fv);
+INCLUDE_ASM("_Unknown/tu_00164BD0", render__14cUnknown164BD0);
 #ifdef SKIP_ASM
-void func_00164D78()
+void cUnknown164BD0::render()
 {
 }
 #endif
@@ -183,9 +184,9 @@ cUnknown164E60::~cUnknown164E60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164EE0__14cUnknown164E60);
+INCLUDE_ASM("_Unknown/tu_00164BD0", update__14cUnknown164E60);
 #ifdef SKIP_ASM
-void cUnknown164E60::func_00164EE0()
+void cUnknown164E60::update()
 {
     if (!UnknownC) {
         delete this;
@@ -211,9 +212,9 @@ cUnknown164F60::~cUnknown164F60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", func_00164FE0__14cUnknown164F60);
+INCLUDE_ASM("_Unknown/tu_00164BD0", update__14cUnknown164F60);
 #ifdef SKIP_ASM
-void cUnknown164F60::func_00164FE0()
+void cUnknown164F60::update()
 {
     if (!UnknownC) {
         delete this;

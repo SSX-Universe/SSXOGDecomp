@@ -441,10 +441,10 @@ extern "C" void func_001A3B38(cScreenOverlay* overlay);
 extern "C" void func_00131848(cUnknown295E90* manager);
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001A3308);
+INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
 #ifdef SKIP_ASM
 // Draws every overlay over the screen: the first layers, then the second ones.
-extern "C" void func_001A3308(cOverlayMan* manager)
+void cOverlayMan::render()
 {
     int layer = D_002913B0.Unknown14;
     cUnknown295E90& graphics = D_00295E90;
@@ -460,11 +460,11 @@ extern "C" void func_001A3308(cOverlayMan* manager)
     D_00295E90.func_0011ED28(2, 2, 0.08f);
     for (int i = 0; i < 15; i++) {
         D_00295E90.func_0011ED18(4);
-        func_001A3950(manager->Items[i]);
+        func_001A3950(Items[i]);
     }
     for (int j = 0; j < 15; j++) {
         D_00295E90.func_0011ED18(9);
-        func_001A3B38(manager->Items[j]);
+        func_001A3B38(Items[j]);
     }
     func_00131848(&D_00295E90);
     D_00295E90.func_0011ED28(1, 2, 0.08f);

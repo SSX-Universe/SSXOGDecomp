@@ -32,10 +32,8 @@ public:
     virtual ~cPadDevice();
     virtual int hasPressure(int button); // whether a button reports pressure
     virtual float getPressure(int button); // how hard a button is pressed (0 to 1)
-    virtual void func_0017AA58(int on, int frames); // runs the small motor
-    void setSmallMotor(int on, int frames); // this game
-    virtual void func_0017AA60(int frames, float strength); // runs the large motor
-    void setLargeMotor(int frames, float strength); // this game
+    virtual void setSmallMotor(int on, int frames); // runs the small motor
+    virtual void setLargeMotor(int frames, float strength); // runs the large motor
     virtual void setMotorsOn(int on); // turns the motors on or off
     // This game has no slots for SSX Tricky's func_0017AA88 and func_0017AA80 (save and load the state).
     virtual int GetInputBufferSize() = 0;
@@ -126,10 +124,8 @@ public:
     virtual ~cPS2Device();
     virtual int hasPressure(int button);
     virtual float getPressure(int button);
-    virtual void func_0017AA58(int on, int frames);
-    void setSmallMotor(int on, int frames); // this game's body of the override above
-    virtual void func_0017AA60(int frames, float strength);
-    void setLargeMotor(int frames, float strength); // this game's body of the override above
+    virtual void setSmallMotor(int on, int frames);
+    virtual void setLargeMotor(int frames, float strength);
     virtual void setMotorsOn(int on);
     virtual int GetInputBufferSize();
     virtual void Read(void* buffer);

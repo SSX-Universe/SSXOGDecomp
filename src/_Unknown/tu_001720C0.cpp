@@ -1505,10 +1505,10 @@ int cFE3DControllerPopup::func_001746E0(int buttons)
     gPadCache.GetPad(0)->setMotorsOn(1);
     gPadCache.GetPad(1)->setMotorsOn(1);
     if (!first && *Unknown44.Unknown2C) {
-        gPadCache.GetPad(0)->func_0017AA58(1, 10);
+        gPadCache.GetPad(0)->setSmallMotor(1, 10);
     }
     if (!second && *Unknown7C.Unknown2C) {
-        gPadCache.GetPad(1)->func_0017AA58(1, 10);
+        gPadCache.GetPad(1)->setSmallMotor(1, 10);
     }
     return result;
 }

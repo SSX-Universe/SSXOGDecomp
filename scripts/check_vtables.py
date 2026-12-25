@@ -55,10 +55,11 @@ def retail_tables(image):
         while at + 16 <= end and header(at) is not None and entry(at + 8):
             entries, start = [(header(at), None)], at
             at += 8
-            while at + 8 <= end and entry(at):
+            while entry(at):                 # past the label's end: splat labels the middle of a table too
                 entries.append(entry(at))
                 at += 8
-            out[start] = (label if start == r["addr"] else f"(in {r['name']})", entries)
+            if start not in out:
+                out[start] = (label if start == r["addr"] else f"(in {r['name']})", entries)
             while at + 16 <= end and not any(image[at - DELTA:at - DELTA + 16]):     # the closing entry or padding
                 at += 8
     return out
