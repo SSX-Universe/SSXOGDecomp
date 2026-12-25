@@ -194,20 +194,21 @@ int cUnknown295E90::AddTexture(SHAPE* shape, const char* name, int type)
 
 INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90P5SHAPET1PCci);
 #ifdef SKIP_ASM
-// 69.1%: checked against the assembly; the behaviour is the same; retail sets both flags with branches; every form
-// tried compiles to movn/sltiu.
+// The two compiled-out assertions in the cases keep the flags as branches (without them: conditional moves).
 int cUnknown295E90::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int type)
 {
     int bits = 1;
+    int one = 0;
     switch (shape->type) {
     case 2:
         bits = 4;
+        ASSERT(shape);
         break;
     }
-    int one = 0;
     switch (clut->type) {
     case 0x21:
         one = 1;
+        ASSERT(clut);
         break;
     }
     ASSERT(this);
