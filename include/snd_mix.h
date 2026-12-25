@@ -29,7 +29,7 @@ struct SNDMIXVOICE {
     /* 0x24 */ float drybusgain[4];
     /* 0x34 */ SFILTERNODE* filterhead;
     /* 0x38 */ int (*unpackgetframe)(void* state);
-    /* 0x3C */ SFILTERNODE* pups;
+    /* 0x3C */ const void* pups; // the unpacker, an SFILTERNODE: the type of the sample pointer (retail reads it again)
     /* 0x40 */ SFILTERNODE* Unknown40;
     /* 0x44 */ SFILTERNODE* prss; // resampler
     /* 0x48 */ SFILTERNODE* pclip;

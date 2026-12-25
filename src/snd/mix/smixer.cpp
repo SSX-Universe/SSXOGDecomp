@@ -217,7 +217,6 @@ extern "C" void MIX_audio(short** poutput, int frames)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_playinit);
 #ifdef SKIP_ASM
-// 92.1%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets a voice up: clears its filters, picks the unpacker from the sample format and the play type, and makes it the
 // head of the voice's chain.
 extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void* psample, void* ptsdata, int numchan,
@@ -253,12 +252,14 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
         index = 18;
     }
     if (playtype == 1) {
-        index = (sustainend > 0) + index;
+        if (sustainend > 0) {
+            index++;
+        }
     } else if (playtype == 0) {
         index += 2;
     }
     if (sndmix.unpackinit[index] != 0) {
-        psmv->pups = static_cast<SFILTERNODE*>(SNDMEMI_allocz(sndmix.unpacksize[index]));
+        psmv->pups = SNDMEMI_allocz(sndmix.unpacksize[index]);
         upip.psample = psample;
         upip.numchan = numchan;
         upip.totalframes = totalframes;
@@ -266,12 +267,12 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
         upip.sustainend = sustainend;
         upip.voice = voice;
         upip.cpu = reinterpret_cast<unsigned char*>(&sndgs)[0x87];
-        psmv->pups->priority = 5;
-        psmv->pups->restorefn = 0;
-        psmv->pups->requester = requester;
-        sndmix.unpackinit[index](psmv->pups, &upip);
+        static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->priority = 5;
+        static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->restorefn = 0;
+        static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->requester = requester;
+        sndmix.unpackinit[index](static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups)), &upip);
         psmv->unpackgetframe = upip.unpackgetframe;
-        SFILTER_add(&psmv->filterhead, psmv->pups);
+        SFILTER_add(&psmv->filterhead, static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups)));
     }
     psmv->status = 1;
 }
