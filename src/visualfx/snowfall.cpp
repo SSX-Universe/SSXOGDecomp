@@ -248,11 +248,11 @@ INCLUDE_ASM("visualfx/snowfall", render__12cSnowFallMan);
 // Draws the snow around the current view.
 void cSnowFallMan::render()
 {
-    if (!D_002852F8.getGame()->Unknown70) {
+    if (!D_002852F8.getGame()->IsSnowing) {
         return;
     }
     tGameView* view = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView];
-    float density = *reinterpret_cast<float*>(reinterpret_cast<char*>(view->Unknown14) + 0x18);
+    float density = *reinterpret_cast<float*>(reinterpret_cast<char*>(view->Boarder) + 0x18);
     if (density != Density) {
         setDensity(density);
     }

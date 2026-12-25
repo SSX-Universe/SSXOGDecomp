@@ -251,7 +251,7 @@ INCLUDE_ASM("ai/computer", getGateCmd__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 void cComputer::getGateCmd(tComputerInput* input)
 {
-    float left = -D_002852F8.getGame()->Unknown14->EventTimer;
+    float left = -D_002852F8.getGame()->AI->EventTimer;
     if (left < (mAccuracy == 1.0f ? 30.0f : mAccuracy / 3.2585914f * 30.0f)) {
         input->Rail.Unknown0 = 31;
         return;
@@ -512,7 +512,7 @@ bool cComputer::func_00120F18(int* side)
     if (Unknown1E0 == 2 || Unknown1E0 == 3) {
         return false;
     }
-    if (D_002852F8.getGame()->Unknown14->Tick % 60 != 0) {
+    if (D_002852F8.getGame()->AI->Tick % 60 != 0) {
         return false;
     }
     float roll = _AIrand() % 100;
@@ -532,7 +532,7 @@ bool cComputer::func_00120F18(int* side)
         }
     }
     cGame* game = D_002852F8.getGame();
-    for (int i = 0; i < game->Unknown14->NumberOfRidersAllocated; i++) {
+    for (int i = 0; i < game->AI->NumberOfRidersAllocated; i++) {
         if (i != AIIndex && Slots[i].Unknown00 < 200.0f) {
             float across = minradian(Heading - Slots[i].Unknown04);
             if (0.523598790f < EA::Math::fAbs(across) && EA::Math::fAbs(across) < 2.61799383f) {
@@ -554,9 +554,9 @@ bool cComputer::checkForTargets(int* value)
             mTargetID = -1;
         }
     }
-    if (mTargetID < 0 && PathDistXY < 450.0f && D_002852F8.getGame()->Unknown14->Tick % 12 == 0) {
+    if (mTargetID < 0 && PathDistXY < 450.0f && D_002852F8.getGame()->AI->Tick % 12 == 0) {
         float best = 1e10f;
-        for (int i = 0; i < D_002852F8.getGame()->Unknown14->NumberOfRidersAllocated; i++) {
+        for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
             if (i != AIIndex) {
                 cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
                 if (other->Entry->Unknown50 == Entry->Unknown50 && other->Entry->Unknown50 != 8) {
@@ -783,7 +783,7 @@ INCLUDE_ASM("ai/computer", updateSkill__9cComputer);
 void cComputer::updateSkill()
 {
     cGame* game = D_002852F8.getGame();
-    if (game->Unknown14->Tick % 60 == 0) {
+    if (game->AI->Tick % 60 == 0) {
         int index = CheckID;
         if (index < 0) {
             mAccuracy = BaseAccuracy;

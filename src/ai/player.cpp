@@ -137,7 +137,7 @@ extern "C" int isAnyPressed(cInput* input, int button);
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown38;
+    cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
 }
@@ -189,9 +189,9 @@ INCLUDE_ASM("ai/player", __7cPlayerii);
 #ifdef SKIP_ASM
 cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 {
-    if (D_002852F8.getGame()->Unknown38) {
-        ReplayCache = D_002852F8.getGame()->Unknown38->addCache();
-        Snapshots = D_002852F8.getGame()->Unknown38->addSnapShot(D_002852F8.getGame()->Unknown14->NumberOfPlayersAllocated);
+    if (D_002852F8.getGame()->Replay) {
+        ReplayCache = D_002852F8.getGame()->Replay->addCache();
+        Snapshots = D_002852F8.getGame()->Replay->addSnapShot(D_002852F8.getGame()->AI->NumberOfPlayersAllocated);
     } else {
         ReplayCache = 0;
         Snapshots = 0;
@@ -205,10 +205,10 @@ INCLUDE_ASM("ai/player", _$_7cPlayer);
 cPlayer::~cPlayer()
 {
     if (ReplayCache) {
-        D_002852F8.getGame()->Unknown38->removeCache(static_cast<cReplayCache*>(ReplayCache));
+        D_002852F8.getGame()->Replay->removeCache(static_cast<cReplayCache*>(ReplayCache));
     }
     if (Snapshots) {
-        D_002852F8.getGame()->Unknown38->removeSnapShot(Snapshots);
+        D_002852F8.getGame()->Replay->removeSnapShot(Snapshots);
     }
     delete Rumble;
 }
@@ -228,8 +228,8 @@ void cPlayer::getControlCmd(tComputerInput* input)
         int motion = MotionState;
         record->Control = ControlState;
         record->Motion = motion;
-    } else if (D_002852F8.getGame()->Unknown30->isInputBlocked() &&
-               (!D_002852F8.getGame()->Unknown38 || !D_002852F8.getGame()->Unknown38->AutoReplay)) {
+    } else if (D_002852F8.getGame()->OverlayMan->isInputBlocked() &&
+               (!D_002852F8.getGame()->Replay || !D_002852F8.getGame()->Replay->AutoReplay)) {
         if (ControlState == 0x10 || ControlState == 0x13) {
             word->Spin.Trick = 0x1A;
         }

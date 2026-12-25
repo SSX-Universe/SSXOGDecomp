@@ -43,13 +43,13 @@ extern "C" int func_00198AF0(cReplay* replay); // the bytes a save takes
 // Descriptive name: the number of riders (the AI manager's word at 0x80; src/ai/aimanager.h is not yet right).
 static inline int riderCount(cGame* game)
 {
-    return *reinterpret_cast<int*>(reinterpret_cast<char*>(game->Unknown14) + 0x80);
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(game->AI) + 0x80);
 }
 
 // The rider the AI manager's view entry (from 0x90) leads to, 0 for none.
 static inline cBoarder* replayViewRider(cGame* game, int player)
 {
-    cBoarder** entry = *reinterpret_cast<cBoarder***>(reinterpret_cast<char*>(game->Unknown14) + 0x90 + player * 4);
+    cBoarder** entry = *reinterpret_cast<cBoarder***>(reinterpret_cast<char*>(game->AI) + 0x90 + player * 4);
     return entry ? *entry : 0;
 }
 static inline int replayRiderIndex(cBoarder* rider)
@@ -248,12 +248,12 @@ cReplayFrame* cReplay::func_00193C38(int insert, int ticks, int arg)
         if (insert) {
             frame->Unknown30 = 1;
         }
-        D_002852F8.getGame()->Unknown28->sortEdges();
-        D_002852F8.getGame()->Unknown28->sortPairs();
+        D_002852F8.getGame()->OverlapMan->sortEdges();
+        D_002852F8.getGame()->OverlapMan->sortPairs();
         return frame;
     }
-    D_002852F8.getGame()->Unknown28->sortEdges();
-    D_002852F8.getGame()->Unknown28->sortPairs();
+    D_002852F8.getGame()->OverlapMan->sortEdges();
+    D_002852F8.getGame()->OverlapMan->sortPairs();
     return 0;
 }
 #endif
@@ -516,9 +516,9 @@ void cReplay::stepFrame(int restart)
             }
         }
         restoreFrame(Unknown0C);
-        D_002852F8.getGame()->Unknown30->func_001A32C8(7, -1);
-        D_002852F8.getGame()->Unknown30->func_001A32C8(4, -1);
-        D_002852F8.getGame()->Unknown14->func_00101488();
+        D_002852F8.getGame()->OverlayMan->func_001A32C8(7, -1);
+        D_002852F8.getGame()->OverlayMan->func_001A32C8(4, -1);
+        D_002852F8.getGame()->AI->func_00101488();
         if (AutoReplay && Unknown3928) {
             int player = Unknown38E0.func_0019A3C0()->Unknown10;
             ASSERT(static_cast<unsigned int>(player) < 4);
@@ -554,7 +554,7 @@ void cReplay::stepFrame(int restart)
         if (!Unknown3928->next()) {
             if (AutoReplay) {
                 cGame* game = D_002852F8.getGame();
-                Unknown1C = game->Unknown54;
+                Unknown1C = game->LeaderView;
                 if (Unknown1C < 0) {
                     Unknown1C = 0;
                 }
@@ -581,8 +581,8 @@ void cReplay::stepFrame(int restart)
     if (Unknown2C % Unknown30 == 0) {
         D_002852F8.getGame()->PostAI->func_001032D0();
     } else if (Unknown2C % 10 == 0) {
-        D_002852F8.getGame()->Unknown28->sortEdges();
-        D_002852F8.getGame()->Unknown28->sortPairs();
+        D_002852F8.getGame()->OverlapMan->sortEdges();
+        D_002852F8.getGame()->OverlapMan->sortPairs();
     }
     Unknown2C++;
 }
@@ -881,8 +881,8 @@ void cReplay::func_001957C8()
         gBucketMan.purgeBucket(3);
         gBucketMan.purgeBucket(0xD);
         gBucketMan.purgeBucket(4);
-        D_002852F8.getGame()->Unknown0C->clear();
-        func_00104210(D_002852F8.getGame()->Unknown0C);
+        D_002852F8.getGame()->AIWorld->clear();
+        func_00104210(D_002852F8.getGame()->AIWorld);
         initCameras();
         State = 12;
         break;
@@ -900,8 +900,8 @@ void cReplay::func_001957C8()
             if (Unknown24 % Unknown30 == 0) {
                 func_00193C38(0, Unknown24, 0);
             } else if (Unknown24 % 10 == 0 && !func_00195D60()) {
-                D_002852F8.getGame()->Unknown28->sortEdges();
-                D_002852F8.getGame()->Unknown28->sortPairs();
+                D_002852F8.getGame()->OverlapMan->sortEdges();
+                D_002852F8.getGame()->OverlapMan->sortPairs();
             }
             if (!ReplayError) {
                 Unknown28++;
@@ -922,7 +922,7 @@ void cReplay::func_001957C8()
     case 9: {
         ASSERT(Loaded || EndReplay);
         reinterpret_cast<cUnknown18A0E0*>(&Unknown38E0)->func_0018A0E0();
-        int player = D_002852F8.getGame()->Unknown54;
+        int player = D_002852F8.getGame()->LeaderView;
         if (player < 0) {
             Unknown1C = 0;
         } else {
@@ -1537,10 +1537,10 @@ INCLUDE_ASM("replay/replay", updateControlCmd__12cReplayCacheR11tControlCmd);
 bool cReplayCache::updateControlCmd(tControlCmd& cmd)
 {
     bool ret = false;
-    switch (D_002852F8.getGame()->Unknown38->State) {
+    switch (D_002852F8.getGame()->Replay->State) {
     case 0:
-        if (D_002852F8.getGame()->Unknown38->EndReplay || D_002852F8.getGame()->Unknown38->Loaded
-            || D_002852F8.getGame()->Unknown38->ReplayError) {
+        if (D_002852F8.getGame()->Replay->EndReplay || D_002852F8.getGame()->Replay->Loaded
+            || D_002852F8.getGame()->Replay->ReplayError) {
             break;
         }
         addControlCmd(cmd);
@@ -1581,7 +1581,7 @@ extern "C" tReplayCmdBlock* func_00196C30(cReplayCache* cache, const tControlCmd
     tReplayCmdBlock* block = func_00197190(
         static_cast<tReplayCmdBlock*>(operator new(sizeof(tReplayCmdBlock), D_002B5168, 0x28000000)), cache, &cmd);
     if (!block) {
-        replayFull(D_002852F8.getGame()->Unknown38);
+        replayFull(D_002852F8.getGame()->Replay);
     }
     return block;
 }
@@ -1604,7 +1604,7 @@ extern "C" void func_00196D58(cReplayCache* cache, const tControlCmd& cmd)
     int index = cache->RecordCursor % 200;
     if ((cache->RecordCursor - 1) % 200 == 199) {
         if (cache->RecordCursor >= 0x6338) {
-            replayFull(D_002852F8.getGame()->Unknown38);
+            replayFull(D_002852F8.getGame()->Replay);
             return;
         }
         tReplayCmdBlock* block = func_00196C30(cache, cmd);
@@ -1812,7 +1812,7 @@ tReplayFrameBlock* cBxReplayFrame::func_00197248()
 {
     tReplayFrameBlock* block = new ("ReplayBlock", 0x28000000) tReplayFrameBlock;
     if (block == 0) {
-        D_002852F8.getGame()->Unknown38->freeOneReplayFrame();
+        D_002852F8.getGame()->Replay->freeOneReplayFrame();
         block = new ("ReplayBlock", 0x08000000) tReplayFrameBlock;
     }
     block->Next = 0;
@@ -2360,7 +2360,7 @@ void cHighlightRecorder::freeHighlights()
         if (Unknown0C[i]) {
             Unknown0C[i]->func_001987D0();
             ASSERT(Unknown04 >= 0 && Unknown04 < 4);
-            D_002852F8.getGame()->Unknown38->func_001963E0(Unknown04, Unknown0C[i]);
+            D_002852F8.getGame()->Replay->func_001963E0(Unknown04, Unknown0C[i]);
             Unknown0C[i] = 0;
         }
     }
@@ -2382,7 +2382,7 @@ INCLUDE_ASM("replay/replay", func_00198208__18cHighlightRecorder);
 int cHighlightRecorder::func_00198208()
 {
     if (Unknown00 == 1) {
-        if (D_002852F8.getGame()->Unknown38->ReplayError) {
+        if (D_002852F8.getGame()->Replay->ReplayError) {
             func_001982B8();
         } else {
             func_001982E0();
@@ -2390,7 +2390,7 @@ int cHighlightRecorder::func_00198208()
             return 1;
         }
     } else if (Unknown00 == 3) {
-        if (D_002852F8.getGame()->Unknown38->ReplayError) {
+        if (D_002852F8.getGame()->Replay->ReplayError) {
             func_001982B8();
         } else {
             Unknown00 = 0;
@@ -2421,7 +2421,7 @@ void cHighlightRecorder::func_001982E0()
     if (Unknown08) {
         Unknown08->func_001987D0();
         ASSERT(Unknown04 >= 0 && Unknown04 < 4);
-        D_002852F8.getGame()->Unknown38->func_001963E0(Unknown04, Unknown08);
+        D_002852F8.getGame()->Replay->func_001963E0(Unknown04, Unknown08);
         Unknown08 = 0;
     }
 }
@@ -2432,8 +2432,8 @@ INCLUDE_ASM("replay/replay", func_00198338__18cHighlightRecorder);
 // Starts marking a snapshot, if the replay is recording.
 void cHighlightRecorder::func_00198338()
 {
-    if (!D_002852F8.getGame()->Unknown38->ReplayError && !D_002852F8.getGame()->Unknown38->isPlayback() &&
-        !D_002852F8.getGame()->Unknown38->EndReplay) {
+    if (!D_002852F8.getGame()->Replay->ReplayError && !D_002852F8.getGame()->Replay->isPlayback() &&
+        !D_002852F8.getGame()->Replay->EndReplay) {
         if (Unknown00 != 0) {
             func_001982B8();
         } else {
@@ -2448,7 +2448,7 @@ INCLUDE_ASM("replay/replay", func_00198398__18cHighlightRecorder);
 // Ends the marking of a snapshot.
 void cHighlightRecorder::func_00198398()
 {
-    if (!D_002852F8.getGame()->Unknown38->ReplayError && !D_002852F8.getGame()->Unknown38->isPlayback()) {
+    if (!D_002852F8.getGame()->Replay->ReplayError && !D_002852F8.getGame()->Replay->isPlayback()) {
         if (Unknown00 != 2) {
             func_001982B8();
         } else {
@@ -2464,7 +2464,7 @@ INCLUDE_ASM("replay/replay", func_001983E8__18cHighlightRecorderP12cReplayFrame)
 void cHighlightRecorder::func_001983E8(cReplayFrame* frame)
 {
     ASSERT(Unknown04 >= 0 && Unknown04 < 4);
-    Unknown08 = D_002852F8.getGame()->Unknown38->func_001962B0(frame->Unknown38, Unknown04);
+    Unknown08 = D_002852F8.getGame()->Replay->func_001962B0(frame->Unknown38, Unknown04);
     if (Unknown08 == 0) {
         frame->clearFrame();
         func_001982B8();
@@ -2498,7 +2498,7 @@ void cHighlightRecorder::func_00198460()
             }
             if (Unknown0C[worst]->Unknown08 < slot->Unknown08) {
                 Unknown0C[worst]->func_001987D0();
-                D_002852F8.getGame()->Unknown38->func_001963E0(player, Unknown0C[worst]);
+                D_002852F8.getGame()->Replay->func_001963E0(player, Unknown0C[worst]);
                 Unknown0C[worst] = Unknown08;
                 Unknown08 = 0;
                 return;
@@ -2573,7 +2573,7 @@ bool cHighlightRecorder::func_001986F8(char** data)
     ASSERT(save.Marker == 0x11111114);
     for (int i = 0; i < save.Count; i++) {
         ASSERT(static_cast<unsigned int>(Unknown04) < 4);
-        Unknown0C[i] = D_002852F8.getGame()->Unknown38->func_001964A8(Unknown04, save.Ticks[i]);
+        Unknown0C[i] = D_002852F8.getGame()->Replay->func_001964A8(Unknown04, save.Ticks[i]);
         Unknown0C[i]->func_00198900(data);
     }
     Unknown08 = 0;
@@ -2587,7 +2587,7 @@ INCLUDE_ASM("replay/replay", func_001987D0__10cHighlight);
 void cHighlight::func_001987D0()
 {
     if (Unknown00) {
-        D_002852F8.getGame()->Unknown38->freeReplayFrame(Unknown00);
+        D_002852F8.getGame()->Replay->freeReplayFrame(Unknown00);
         Unknown00 = 0;
     }
 }
@@ -2599,7 +2599,7 @@ INCLUDE_ASM("replay/replay", func_00198810__10cHighlight);
 void cHighlight::func_00198810()
 {
     ASSERT(Unknown00 != 0);
-    Unknown04 = D_002852F8.getGame()->Unknown38->Unknown24 - Unknown00->Unknown38 + 0x3C;
+    Unknown04 = D_002852F8.getGame()->Replay->Unknown24 - Unknown00->Unknown38 + 0x3C;
 }
 #endif
 
@@ -2624,7 +2624,7 @@ void cHighlight::func_00198848(char** data)
         save.Tick = Unknown00->Unknown38;
         save.Unknown04 = Unknown04;
         save.Unknown08 = Unknown08;
-        save.Index = D_002852F8.getGame()->Unknown38->getFrameIndex(Unknown00);
+        save.Index = D_002852F8.getGame()->Replay->getFrameIndex(Unknown00);
         save.Player = Unknown10;
     } else {
         save.Tick = 0xFFFFFFFF;
@@ -2648,7 +2648,7 @@ bool cHighlight::func_00198900(char** data)
     MEM_copy(&save, src, sizeof(save));
     ASSERT(save.Marker == 0x11111115);
     if (save.Index != -1) {
-        Unknown00 = D_002852F8.getGame()->Unknown38->getFrame(save.Index);
+        Unknown00 = D_002852F8.getGame()->Replay->getFrame(save.Index);
     } else {
         Unknown00 = 0;
     }
@@ -2708,7 +2708,7 @@ void cReplay::func_00198A88()
 {
     Unknown3928 = 0;
     if (!Unknown14) {
-        if (!D_002852F8.getGame()->Unknown38->Loaded) {
+        if (!D_002852F8.getGame()->Replay->Loaded) {
             func_00196768();
             Unknown14 = func_00193C38(0, Unknown24, 0);
         }
@@ -3277,7 +3277,7 @@ bool cReplay::load(char** data)
     Unknown20 = 1;
     State = 8;
     Unknown3928 = 0;
-    for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown14) + 0x8C);
+    for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
          rider++) {
         char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(rider));
         (*reinterpret_cast<cBoarderRender**>(boarder + 0x8584))->func_0011DA60();

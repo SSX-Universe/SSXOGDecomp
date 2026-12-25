@@ -45,7 +45,7 @@ static inline tRaceRoster& getRace(cGameData& table) { return table.Roster; }
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown38;
+    cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
 }
@@ -314,7 +314,7 @@ void cResetWaitControl::loseFocus(int next)
     rider->Unknown370 = 1.0f;
     rider->Unknown374 = 0.0f;
     if (rider->Unknown24 >= 0) {
-        D_002852F8.getGame()->Unknown30->func_001A32C8(0xC, rider->Unknown24);
+        D_002852F8.getGame()->OverlayMan->func_001A32C8(0xC, rider->Unknown24);
     }
 }
 #endif
@@ -336,7 +336,7 @@ void cResetWaitControl::update(const tControlCmd& cmd)
     Opacity = bracket(0.0f, (0.5f - cResetWaitControlState::WaitSec) * 2.0f, 1.0f);
     if (cResetWaitControlState::WaitSec > 0.2f) {
         if (ViewIndex >= 0) {
-            D_002852F8.getGame()->Unknown30->showOverlay(0xC, ViewIndex);
+            D_002852F8.getGame()->OverlayMan->showOverlay(0xC, ViewIndex);
         }
         FadeAlpha = bracket(0.0f, 1.0f - (0.5f - cResetWaitControlState::WaitSec) / 0.3f, 1.0f);
     }
@@ -347,9 +347,9 @@ void cResetWaitControl::update(const tControlCmd& cmd)
                 if (isScriptPlaying(gReplayCamera) || gReplayCamera[0xC]) {
                     stopScript(gReplayCamera);
                 }
-                if (isScriptPlaying(D_002852F8.getGame()->Views[0].Unknown10) ||
-                    reinterpret_cast<int*>(D_002852F8.getGame()->Views[0].Unknown10)[0xC]) {
-                    stopScript(D_002852F8.getGame()->Views[0].Unknown10);
+                if (isScriptPlaying(D_002852F8.getGame()->Views[0].Camera) ||
+                    reinterpret_cast<int*>(D_002852F8.getGame()->Views[0].Camera)[0xC]) {
+                    stopScript(D_002852F8.getGame()->Views[0].Camera);
                 }
             }
         }
@@ -359,7 +359,7 @@ void cResetWaitControl::update(const tControlCmd& cmd)
             func_00107408__8cBoarderffi(this, ResetAhead, ResetHeight);
         }
     }
-    if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->AutoReplay) {
+    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->AutoReplay) {
         FadeAlpha = 0.0f;
     }
 }

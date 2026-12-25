@@ -22,11 +22,11 @@ INCLUDE_ASM("ai/control/gatecontrol", update__18cSitAndWaitControlRC11tControlCm
 void cSitAndWaitControl::update(const tControlCmd& cmd)
 {
     cGame* game = D_002852F8.getGame();
-    ASSERT(game->Unknown14 != 0);
-    if (reinterpret_cast<tAIManagerView*>(game->Unknown14)->CurrentAIState == AIS_Race) {
+    ASSERT(game->AI != 0);
+    if (reinterpret_cast<tAIManagerView*>(game->AI)->CurrentAIState == AIS_Race) {
         if (ViewIndex >= 0) {
             {
-                cBxCamera* camera = game->func_00181D40(ViewIndex)->Unknown10;
+                cBxCamera* camera = game->func_00181D40(ViewIndex)->Camera;
                 camera->func_0015DA00("RaceStarted2");
             }
         }
@@ -69,7 +69,7 @@ void cGate2BaseControl::gainFocus(int previous)
 {
     if (ViewIndex >= 0) {
         {
-            cBxCamera* camera = D_002852F8.getGame()->func_00181D40(ViewIndex)->Unknown10;
+            cBxCamera* camera = D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera;
             camera->func_0015DA00("RaceStarted");
         }
     }

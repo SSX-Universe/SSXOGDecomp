@@ -193,7 +193,7 @@ INCLUDE_ASM("object/broadphasebox", addHit__10cPadRumbleRC8t4VectorT1);
 void cPadRumble::addHit(const t4Vector& velocity, const t4Vector& normal)
 {
     float level = bracket(0.0f, velocity * normal * -1.3888888f, 2.0f);
-    if (level > 0.3f && !(D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback())) {
+    if (level > 0.3f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
         Pad->func_0017AA58(1, static_cast<int>(bracket(0.02f, level * 1.6666666f, 0.1f) * 60.0f));
     }
     if (Unknown4 < level) {
@@ -206,7 +206,7 @@ INCLUDE_ASM("object/broadphasebox", addAmount__10cPadRumblef);
 #ifdef SKIP_ASM
 void cPadRumble::addAmount(float amount)
 {
-    if (amount > 0.5f && !(D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback())) {
+    if (amount > 0.5f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
         Pad->func_0017AA58(1, static_cast<int>(bracket(0.02f, amount * 1.6666666f, 0.1f) * 60.0f));
     }
     Unknown4 = bracket(Unknown4, amount + 0.8f, 2.0f);
@@ -217,7 +217,7 @@ INCLUDE_ASM("object/broadphasebox", update__10cPadRumble);
 #ifdef SKIP_ASM
 void cPadRumble::update()
 {
-    if (Unknown4 > 0.0f && !(D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback())) {
+    if (Unknown4 > 0.0f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
         Pad->func_0017AA60(2, Unknown4 > 1.0f ? 1.0f : Unknown4);
         Unknown4 = Unknown4 * 0.98333335f - 0.025f;
         if (Unknown4 <= 0.0f) {

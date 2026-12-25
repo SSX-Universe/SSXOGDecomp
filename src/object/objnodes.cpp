@@ -189,14 +189,14 @@ void func_001BF350(cGame* game)
         float limit = *reinterpret_cast<float*>(*reinterpret_cast<char**>(members + 0x24) + 0x60);
         range = limit < 30000.0f ? 30000.0f : limit;
     } else if (char* course = *reinterpret_cast<char**>(members + 0x24)) {
-        range = game->Unknown298 < 2 ? *reinterpret_cast<float*>(course + 0x60)
+        range = game->NumViews < 2 ? *reinterpret_cast<float*>(course + 0x60)
                                      : *reinterpret_cast<float*>(course + 0x64);
     }
 
     D_00295E90.func_0011ECF8(0);
     float fade = 0.0f;
     D_002913B0.func_001CB610();
-    for (int i = 0; i < game->Unknown298; i++) {
+    for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
         D_00295E90.func_001C0958(*reinterpret_cast<const tRect*>(members + 0x90 + i * 0x80));
         char* view = members + 0x90 + game->CurrentView * 0x80;
@@ -272,11 +272,11 @@ extern "C" void func_001BF988()
 {
     const t4Vector* position = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView].View.Position;
     float range = 30000.0f;
-    if (D_002852F8.getGame() || D_002852F8.getGame()->Unknown24) {
-        if (D_002852F8.getGame()->Unknown298 < 2) {
-            range = D_002852F8.getGame()->Unknown24->Unknown60;
+    if (D_002852F8.getGame() || D_002852F8.getGame()->CourseConf) {
+        if (D_002852F8.getGame()->NumViews < 2) {
+            range = D_002852F8.getGame()->CourseConf->Unknown60;
         } else {
-            range = D_002852F8.getGame()->Unknown24->Unknown64;
+            range = D_002852F8.getGame()->CourseConf->Unknown64;
         }
     }
     func_00222E98(&gCourseData, position, 4);
@@ -302,7 +302,7 @@ INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    sprintf(path, D_002B6D10, getModelEntryName(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown08));
+    sprintf(path, D_002B6D10, getModelEntryName(&D_002852F8.Unknown64, D_002852F8.getGame()->CourseIndex));
     func_0021A398(path, 1, 0);
 }
 #endif

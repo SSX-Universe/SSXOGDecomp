@@ -125,7 +125,7 @@ static inline int getSpeechLanguage()
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown38;
+    cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
 }
@@ -1123,7 +1123,7 @@ void cBXAudio::func_001F0B28(tSpeechTrick* trick, int points)
     if (Unknown8BB3C == 0) {
         return;
     }
-    if (reinterpret_cast<tSpeechAIManager*>(D_002852F8.getGame()->Unknown14)->Unknown24 == 5) {
+    if (reinterpret_cast<tSpeechAIManager*>(D_002852F8.getGame()->AI)->Unknown24 == 5) {
         return;
     }
     int a = 4;
@@ -1600,13 +1600,13 @@ void cBXAudio::func_001F19D0(cBoarder* rider, int surface, int kind)
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
         cGame* game = D_002852F8.getGame();
-        if (game->Unknown14->getNumRiders() >= 2 && rider->Driver == 1) {
+        if (game->AI->getNumRiders() >= 2 && rider->Driver == 1) {
             int flags;
             int player = 0;
-            if (game->Unknown298 >= 2) {
-                if (game->Views[0].Unknown14 == rider) {
+            if (game->NumViews >= 2) {
+                if (game->Views[0].Boarder == rider) {
                     player = 1;
-                } else if (game->Views[1].Unknown14 == rider) {
+                } else if (game->Views[1].Boarder == rider) {
                     player = 2;
                 }
             }
@@ -1635,7 +1635,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F1AF8__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F1AF8()
 {
-    return D_002852F8.Unknown730->Unknown38;
+    return D_002852F8.Unknown730->Replay;
 }
 #endif
 
@@ -1751,7 +1751,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2108__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2108()
 {
-    return D_002852F8.Unknown730->Unknown38;
+    return D_002852F8.Unknown730->Replay;
 }
 #endif
 
@@ -1759,7 +1759,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2118__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2118()
 {
-    return D_002852F8.Unknown730->Unknown38;
+    return D_002852F8.Unknown730->Replay;
 }
 #endif
 
@@ -1767,7 +1767,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2128__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2128()
 {
-    return D_002852F8.Unknown730->Unknown38;
+    return D_002852F8.Unknown730->Replay;
 }
 #endif
 

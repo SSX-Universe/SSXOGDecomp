@@ -167,14 +167,14 @@ static inline int isRiderLoaded(cBoarder* rider)
 static inline cReplay* gameReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown38;
+    cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
 }
 
 static inline cBxCamera* gameCamera()
 {
-    return D_002852F8.getGame()->Views[0].Unknown10;
+    return D_002852F8.getGame()->Views[0].Camera;
 }
 
 static inline tRaceRider* riderSettings(cBoarder* rider)
@@ -289,7 +289,7 @@ INCLUDE_ASM("ai/ai", func_001006F0__3cAIii);
 // 94.7%: shape read from the assembly, the differing rows not worked through.
 void cAI::func_001006F0(int load, int restart)
 {
-    D_002852F8.getGame()->Unknown30->hideAll();
+    D_002852F8.getGame()->OverlayMan->hideAll();
     tRaceSettingsAll& settings = raceSettings(gGameData);
     LoadingRider = -1;
     IsLoading = 0;
@@ -435,7 +435,7 @@ void cAI::finishRace(int arg)
     cReplay* replay = gameReplay();
     if (replay) {
         replay->endReplay();
-        if (D_002852F8.getGame()->Unknown38->Loaded) {
+        if (D_002852F8.getGame()->Replay->Loaded) {
             setAIState(AIS_ReplayEndRace);
             return;
         }
@@ -713,7 +713,7 @@ void cAI::func_001014F0(int arg)
     int result = D_002795B8.func_00146C50();
     int showing = soundBankState() != 2;
     if (result && done && showing) {
-        D_002852F8.getGame()->Unknown30->func_001A32C8(8, -1);
+        D_002852F8.getGame()->OverlayMan->func_001A32C8(8, -1);
         if (started) {
             if (LoadingSlot >= 0) {
                 tUnknown1E8970* loader = &BoarderLoad;
@@ -725,7 +725,7 @@ void cAI::func_001014F0(int arg)
         }
         IsLoading = 0;
     } else {
-        D_002852F8.getGame()->Unknown30->showOverlay(8, -1);
+        D_002852F8.getGame()->OverlayMan->showOverlay(8, -1);
     }
 }
 #endif
@@ -790,7 +790,7 @@ INCLUDE_ASM("ai/ai", OnGainState__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cPreRaceHandler::OnGainState(cAI& ai)
 {
-    D_002852F8.getGame()->Unknown30->hideAll();
+    D_002852F8.getGame()->OverlayMan->hideAll();
     func_00101730(ai);
     D_002852F8.getGame()->func_00103700();
     if (ai.IsRestart) {
@@ -863,7 +863,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
     case 3:
         if (!ai.IsLoading) {
             if (!Unknown08 || pressed) {
-                D_002852F8.getGame()->Unknown30->func_001A32C8(3, -1);
+                D_002852F8.getGame()->OverlayMan->func_001A32C8(3, -1);
                 func_00101FD8(ai);
             }
         }
@@ -950,7 +950,7 @@ INCLUDE_ASM("ai/ai", func_00101EA8__15cPreRaceHandlerR3cAI);
 void cPreRaceHandler::func_00101EA8(cAI& ai)
 {
     if (Unknown08) {
-        D_002852F8.getGame()->Unknown30->showOverlay(3, -1);
+        D_002852F8.getGame()->OverlayMan->showOverlay(3, -1);
     }
     State = 3;
     {
@@ -1063,7 +1063,7 @@ void cCountdownHandler::OnGainState(cAI& ai)
         ai.startModeScripts();
         if (!ai.isLessonMode()) {
             ai.EventTimer = -300.0f;
-            D_002852F8.getGame()->Unknown30->showOverlay(4, -1);
+            D_002852F8.getGame()->OverlayMan->showOverlay(4, -1);
         }
     }
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
@@ -1178,7 +1178,7 @@ INCLUDE_ASM("ai/ai", func_00102778__3cAI);
 void cAI::func_00102778()
 {
     cGame* game = D_002852F8.getGame();
-    if (game->Unknown14->CurrentAIState != AIS_Race || (game->Unknown38 && game->Unknown38->isPlayback())) {
+    if (game->AI->CurrentAIState != AIS_Race || (game->Replay && game->Replay->isPlayback())) {
         return;
     }
     for (int i = 0; i < NumberOfPlayersAllocated; i++) {
@@ -1262,7 +1262,7 @@ void cEndRaceHandler::func_001029F0(cAI& ai)
     if (static_cast<unsigned int>(Step - 2) < 2) {
         func_00102908(ai);
     } else {
-        D_002852F8.getGame()->Unknown38->stopAutoReplay();
+        D_002852F8.getGame()->Replay->stopAutoReplay();
     }
     Step = kEndRaceStep5;
 }
@@ -1272,7 +1272,7 @@ INCLUDE_ASM("ai/ai", func_00102A48__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndRaceHandler::func_00102A48(cAI& ai)
 {
-    D_002852F8.getGame()->Unknown38->stopAutoReplay();
+    D_002852F8.getGame()->Replay->stopAutoReplay();
     gGameData.func_00152DF8();
     gGameData.func_001543F0();
     D_002852F8.getGame()->func_00189730();
@@ -1286,7 +1286,7 @@ void cEndRaceHandler::func_00102AA0(cAI& ai)
     if (static_cast<unsigned int>(Step - 2) < 2) {
         func_00102908(ai);
     } else {
-        D_002852F8.getGame()->Unknown38->stopAutoReplay();
+        D_002852F8.getGame()->Replay->stopAutoReplay();
     }
     Step = kEndRaceStep4;
 }
@@ -1297,13 +1297,13 @@ INCLUDE_ASM("ai/ai", func_00102AF8__15cEndRaceHandlerR3cAI);
 void cEndRaceHandler::func_00102AF8(cAI& ai)
 {
     Step = kEndRaceStep6;
-    D_002852F8.getGame()->Unknown38->stopAutoReplay();
+    D_002852F8.getGame()->Replay->stopAutoReplay();
     stopScript(gameCamera());
     gGameData.func_00154518();
     if (raceSettings(gGameData).Unknown3F8 == 4) {
         D_002852F8.getGame()->func_00189730();
     } else {
-        D_002852F8.getGame()->Unknown44 = 1;
+        D_002852F8.getGame()->IsLeaving = 1;
     }
 }
 #endif
@@ -1347,10 +1347,10 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             }
         }
     }
-    D_002852F8.getGame()->Unknown30->func_001A32C8(0, -1);
-    D_002852F8.getGame()->Unknown30->func_001A32C8(7, -1);
+    D_002852F8.getGame()->OverlayMan->func_001A32C8(0, -1);
+    D_002852F8.getGame()->OverlayMan->func_001A32C8(7, -1);
     if (D_0027C330 >= 0) {
-        D_002852F8.getGame()->Unknown30->showOverlay(2, -1);
+        D_002852F8.getGame()->OverlayMan->showOverlay(2, -1);
     } else {
         int found = 0;
         for (int i = 0; i < D_002C4694; i++) {
@@ -1359,9 +1359,9 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             }
         }
         if (found) {
-            D_002852F8.getGame()->Unknown30->showOverlay(0xD, -1);
+            D_002852F8.getGame()->OverlayMan->showOverlay(0xD, -1);
         } else {
-            D_002852F8.getGame()->Unknown30->showOverlay(1, -1);
+            D_002852F8.getGame()->OverlayMan->showOverlay(1, -1);
         }
     }
     if (FirstScene == 0) {
@@ -1437,7 +1437,7 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
     } else if (step == kEndRaceStep4) {
         ai.func_001014F0(0);
         if (!ai.IsLoading) {
-            cOverlayMan* overlays = D_002852F8.getGame()->Unknown30;
+            cOverlayMan* overlays = D_002852F8.getGame()->OverlayMan;
             overlays->func_001A32C8(1, -1);
             overlays->showOverlay(9, -1);
             reinterpret_cast<int*>(overlays->getReplayOverlay())[0x188 / 4] = 1;
@@ -1451,11 +1451,11 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
             D_002852F8.getGame()->func_00189640();
         }
     } else if (step == kEndRaceStep0) {
-        if (!D_002852F8.getGame()->Unknown38->AutoReplay) {
+        if (!D_002852F8.getGame()->Replay->AutoReplay) {
             for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 if (riderSettings(ai.Boarders[i])->Pad >= 0 && ai.Boarders[i]->hasReacted()) {
                     D_002852F8.getGame()->func_00103700();
-                    D_002852F8.getGame()->Unknown38->startAutoReplay();
+                    D_002852F8.getGame()->Replay->startAutoReplay();
                     break;
                 }
             }
@@ -1476,7 +1476,7 @@ INCLUDE_ASM("ai/ai", update__6cPreAI);
 #ifdef SKIP_ASM
 void cPreAI::update()
 {
-    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         D_002852F8.getGame()->func_00189B78(i)->func_00105828();
     }
 }
@@ -1486,7 +1486,7 @@ INCLUDE_ASM("ai/ai", update__7cPostAI);
 #ifdef SKIP_ASM
 void cPostAI::update()
 {
-    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         cBoarder* boarder = D_002852F8.getGame()->func_00189B78(i);
         boarder->func_001057D0();
         if (isRiderLoaded(boarder)) {
@@ -1495,7 +1495,7 @@ void cPostAI::update()
         boarder->func_00110E58();
         boarder->PrevGridCell = boarder->GridCell;
     }
-    D_002852F8.getGame()->Unknown14->func_00102778();
+    D_002852F8.getGame()->AI->func_00102778();
 }
 #endif
 
@@ -1505,7 +1505,7 @@ INCLUDE_ASM("ai/ai", func_001032D0__7cPostAI);
 // reloaded.
 void cPostAI::func_001032D0()
 {
-    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         cBoarder* boarder = D_002852F8.getGame()->func_00189B78(i);
         if (isRiderLoaded(boarder)) {
             func_0014CB38(boarder->Unknown6CF4);
@@ -1519,8 +1519,8 @@ void cPostAI::func_001032D0()
         boarder->func_00110E58();
         boarder->PrevGridCell = boarder->GridCell;
     }
-    D_002852F8.getGame()->Unknown28->sortEdges();
-    D_002852F8.getGame()->Unknown28->sortPairs();
+    D_002852F8.getGame()->OverlapMan->sortEdges();
+    D_002852F8.getGame()->OverlapMan->sortPairs();
 }
 #endif
 
@@ -1641,7 +1641,7 @@ INCLUDE_ASM("ai/ai", func_001036F0__5cGame);
 #ifdef SKIP_ASM
 void cGame::func_001036F0()
 {
-    Unknown298 = Unknown294;
+    NumViews = UsualNumViews;
     divideScreen(this);
 }
 #endif
@@ -1650,7 +1650,7 @@ INCLUDE_ASM("ai/ai", func_00103700__5cGame);
 #ifdef SKIP_ASM
 void cGame::func_00103700()
 {
-    Unknown298 = 1;
+    NumViews = 1;
     divideScreen(this);
 }
 #endif

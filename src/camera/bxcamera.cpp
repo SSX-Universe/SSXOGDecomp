@@ -260,7 +260,7 @@ extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider)
     }
     camera->Unknown4E8[0].Boarder = rider;
     int count = 0;
-    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         if (D_002852F8.getGame()->func_00189B78(i) != camera->Unknown4E8[0].Boarder) {
             count++;
             camera->Unknown4E8[count].Boarder = D_002852F8.getGame()->func_00189B78(i);
@@ -275,7 +275,7 @@ INCLUDE_ASM("camera/bxcamera", func_0015BCA8__9cBxCamerai);
 int cBxCamera::func_0015BCA8(int target)
 {
     const tCamTarget& entry = Unknown4E8[target]; // looked up once, before the search: the match needs it
-    for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         if (entry.Boarder == D_002852F8.getGame()->func_00189B78(i)) {
             return i;
         }
@@ -303,7 +303,7 @@ void cBxCamera::func_0015BD30()
         Unknown828[i] = Unknown4E8[i];
     }
     UnknownEA8 = 1;
-    for (i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
+    for (i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         Unknown4E8[i].func_0015AA48(Unknown004);
     }
     if (Unknown4E8[0].Boarder) {
@@ -942,7 +942,7 @@ extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
     *second = -1;
     *before = -1;
     *after = -1;
-    for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown14) + 0x8C); i++) {
+    for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C); i++) {
         if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(i)) + 0x24) == 0) {
             *first = i;
         }
@@ -963,7 +963,7 @@ extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
         if (length != 0.0f) {
             side = static_cast<const t3vect&>(side) / length;
         }
-        for (int j = 0; j < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown14) + 0x8C);
+        for (int j = 0; j < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
              j++) {
             if (j == *second || j == *first) {
                 continue;
@@ -1046,8 +1046,8 @@ void cBxCamera::func_0015E500(tCamDirectorCue* cue)
         }
     }
     int count = 0;
-    cAI* ai = D_002852F8.getGame()->Unknown14;
-    for (int k = 0; k < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown14) + 0x8C); k++) {
+    cAI* ai = D_002852F8.getGame()->AI;
+    for (int k = 0; k < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C); k++) {
         if (!used[k]) {
             others[count++] = k;
         }
@@ -1274,7 +1274,7 @@ void cBxCamera::update()
     }
 
     Unknown010 += 1.0f / 60.0f;
-    cReplay* replay = D_002852F8.getGame()->Unknown38;
+    cReplay* replay = D_002852F8.getGame()->Replay;
     int running = Unknown034;
     if (!replay || (replay->State != 3 && !replay->isEndOfPlayback()) || Unknown004) {
         func_0015DB48();

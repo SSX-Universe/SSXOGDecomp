@@ -172,7 +172,7 @@ void cWipeOutMotion::resolve()
     cWipeoutMotionState::WipeoutSec += time;
     if (animation == 0x79 || animation == 0x7A) {
         cWipeoutMotionState::OnGroundSec += time;
-        const tSurfData* surface = getSurface(D_002852F8.getGame()->Unknown1C, SurfaceType);
+        const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
         float along = GroundNormal.Vector.Z * surface->Unknown00;
         t4Vector accel(GroundNormal.Vector.X * along, GroundNormal.Vector.Y * along, along - surface->Unknown00, 0.0f);
         Position += Velocity * (1.0f / 60.0f);
@@ -579,7 +579,7 @@ void cWipeOutMotion::hitRoller(cRollerNode* roller)
 {
     t4Vector normal;
     t4Vector point;
-    if (roller->Unknown150.IsRiderTreeCollision(&SphereTree, normal, point)) {
+    if (roller->SphTree.IsRiderTreeCollision(&SphereTree, normal, point)) {
         t4Vector direction = !normal;
         t4Vector mine = Body.pointVelocity(point);
         t4Vector its = roller->pointVelocity(point);
@@ -852,7 +852,7 @@ static inline tquat& identityRotation(tquat& q)
 // Lets the rider slide on the ground while he gets up, and turns him to face down the course.
 void cWipeOutRecoverMotion::resolve()
 {
-    const tSurfData* surface = getSurface(D_002852F8.getGame()->Unknown1C, SurfaceType);
+    const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
     float along = GroundNormal.Vector.Z * surface->Unknown00;
     t4Vector accel(GroundNormal.Vector.X * along, GroundNormal.Vector.Y * along, along - surface->Unknown00, 0.0f);
     Position += Velocity * (1.0f / 60.0f);

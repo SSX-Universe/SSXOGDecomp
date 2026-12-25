@@ -82,7 +82,7 @@ void cPS2TexMan::func_001CF988()
     float bias;
     if (game && (course = *reinterpret_cast<tCourseFilter**>(reinterpret_cast<char*>(game) + 0x24)) != 0 &&
         course->Unknown68) {
-        if (game->Unknown298 == 1) {
+        if (game->NumViews == 1) {
             Settings[0].Unknown00 = 0;
             Settings[0].Unknown04 = course->Unknown70;
             bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[0].Unknown04));

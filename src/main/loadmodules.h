@@ -111,13 +111,13 @@ int func_001F9D28(void* application); // whether the textures are loaded
 
 // A picture a loading screen takes from the picture archive.
 struct tLoadPicture {
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ int IsLoaded;
     /* 0x04 */ char File[0x25]; // its file in the archive
     /* 0x29 */ char Name[0x7];  // the name of its texture
     /* 0x30 */ int Texture;     // the texture's id, or -1
     void init()
     {
-        Unknown00 = 0;
+        IsLoaded = 0;
         File[0] = 0;
         Name[0] = 0;
         Texture = -1;

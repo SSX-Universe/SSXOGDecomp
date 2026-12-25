@@ -191,7 +191,7 @@ INCLUDE_ASM("ai/motion/groundmotion", resolve__13cGroundMotion);
 void cGroundMotion::resolve()
 {
     float time = TimeWarp * (1.0f / 60.0f);
-    const tSurfData* surface = getSurface(D_002852F8.getGame()->Unknown1C, SurfaceType);
+    const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
     float lean = Lean.X;
     float slipSpeed = Velocity * SlipDir;
     float digSpeed = Velocity * DigDir;

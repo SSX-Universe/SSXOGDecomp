@@ -1226,7 +1226,7 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if ((name.Word1 & 0x7000000) == 0x1000000) {
         bits->reps = 0;
     }
-    cReplay* replay = D_002852F8.getGame()->Unknown38;
+    cReplay* replay = D_002852F8.getGame()->Replay;
     cBoarder* rider = scoring->Rider;
     if (replay && replay->State && replay->State < 10) {
         return;

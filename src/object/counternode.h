@@ -53,7 +53,7 @@ struct tMeshQuadRecord;
 
 // One mesh of a model. Size 0x18. Tricky's layout, not checked here.
 struct tModelMesh {
-    /* 0x00 */ int Unknown00; // the parent mesh, -1 for none
+    /* 0x00 */ int Parent; // the parent mesh, -1 for none
     /* 0x04 */ tMeshQuadRecord* Data; // 0 for none
     /* 0x08 */ char Unknown08[8];
     /* 0x10 */ struct tAnimRecord* Unknown10; // its animation, 0 for none
@@ -63,16 +63,16 @@ struct tModelMesh {
 // A model, as far as the controller nodes use it (the SSX 3 decomp's tModelRecord has a resource ID, then the
 // mesh count, then the mesh table). Tricky's layout, not checked here.
 struct tModelRecord {
-    /* 0x0 */ int Unknown0;
+    /* 0x0 */ int Length;
     /* 0x4 */ int m_iNumMeshes;
     union {
         /* 0x8 */ int m_iMeshes; // an offset until the course is resolved
         /* 0x8 */ tModelMesh* m_Meshes;
     };
     /* 0xC */ tMaterialBlockRecord* UnknownC;
-    /* 0x10 */ int Unknown10; // flags; bit 0: a crowd
-    /* 0x14 */ float Unknown14; // the length of its animation in 30ths of a second
-    /* 0x18 */ t3Vector Unknown18; // the scale of the packed vertices
+    /* 0x10 */ int Flags; // flags; bit 0: a crowd
+    /* 0x14 */ float AnimTime; // the length of its animation in 30ths of a second
+    /* 0x18 */ t3Vector Scale; // the scale of the packed vertices
 };
 
 // A world instance, as far as the controller nodes use it (the SSX 3 decomp's tInstanceRecord). Checked here:
@@ -80,7 +80,7 @@ struct tModelRecord {
 // layout up to 0xE4 and unknown after the flags.
 struct tInstanceRecord {
     /* 0x00 */ t4Matrix m_fmTransform;
-    /* 0x40 */ t4Matrix Unknown40;
+    /* 0x40 */ t4Matrix LightMats; // descriptive name
     /* 0x80 */ char Unknown80[0x40];
     // An ID or offset in the file, a pointer once the course is resolved (a union in SSX 3 too: m_ModelID, m_pModel).
     union {
@@ -97,7 +97,7 @@ struct tInstanceRecord {
     /* 0xDC */ t3Vector m_fvMax;
     /* 0xE8 */ int m_iFlags;
     // 0xEC to 0xF7 are SSX Tricky's members, not checked in this game.
-    /* 0xEC */ struct tInstanceScripts* UnknownEC;
+    /* 0xEC */ struct tInstanceScripts* Scripts; // descriptive name
     union {
         /* 0xF0 */ int m_iMaterialBlock; // the block's number until the course is resolved
         /* 0xF0 */ tMaterialBlockRecord* m_MaterialBlock;

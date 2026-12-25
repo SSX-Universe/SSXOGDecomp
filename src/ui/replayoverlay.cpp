@@ -248,13 +248,13 @@ void cReplayControlOverlay::updateOverlay()
     if (Unknown400 > 60) {
         Unknown400 = 0;
     }
-    if (D_002852F8.getGame()->Unknown38->isPlaybackStart()) {
+    if (D_002852F8.getGame()->Replay->isPlaybackStart()) {
         return;
     }
-    if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
+    if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
         Unknown430 = 0;
     }
-    if (D_002852F8.getGame()->Unknown38->isInstantPlayback()) {
+    if (D_002852F8.getGame()->Replay->isInstantPlayback()) {
         return;
     }
     int command = 0;
@@ -287,9 +287,9 @@ void cReplayControlOverlay::updateOverlay()
     if (frameStep) {
         if (pressed & 0x1000) {
             D_002C56E8->func_00209730(0);
-            D_002852F8.getGame()->Unknown38->setPlaylist(0);
-            if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                if (D_002852F8.getGame()->Unknown38->Unknown2C) {
+            D_002852F8.getGame()->Replay->setPlaylist(0);
+            if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                if (D_002852F8.getGame()->Replay->Unknown2C) {
                     func_001A9498();
                     command = 1;
                 }
@@ -299,10 +299,10 @@ void cReplayControlOverlay::updateOverlay()
             }
         } else if (pressed & 0x2000) {
             D_002C56E8->func_00209730(0);
-            D_002852F8.getGame()->Unknown38->setPlaylist(0);
-            if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                if (!D_002852F8.getGame()->Unknown38->isEndOfPlayback() &&
-                    D_002852F8.getGame()->Unknown38->Unknown2C != D_002852F8.getGame()->Unknown38->Unknown24) {
+            D_002852F8.getGame()->Replay->setPlaylist(0);
+            if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                if (!D_002852F8.getGame()->Replay->isEndOfPlayback() &&
+                    D_002852F8.getGame()->Replay->Unknown2C != D_002852F8.getGame()->Replay->Unknown24) {
                     func_001A9498();
                     command = 2;
                 }
@@ -354,8 +354,8 @@ void cReplayControlOverlay::updateOverlay()
                 repeat = 0;
             }
             if (!repeat) {
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                    if (D_002852F8.getGame()->Unknown38->Unknown2C) {
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                    if (D_002852F8.getGame()->Replay->Unknown2C) {
                         D_002C56E8->func_00209730(0);
                         if (pressed & 0x1000) {
                             func_001A9498();
@@ -377,8 +377,8 @@ void cReplayControlOverlay::updateOverlay()
                 repeat = 0;
             }
             if (!repeat) {
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                    if (D_002852F8.getGame()->Unknown38->Unknown2C != D_002852F8.getGame()->Unknown38->Unknown24) {
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                    if (D_002852F8.getGame()->Replay->Unknown2C != D_002852F8.getGame()->Replay->Unknown24) {
                         D_002C56E8->func_00209730(0);
                         if (pressed & 0x2000) {
                             func_001A9498();
@@ -393,7 +393,7 @@ void cReplayControlOverlay::updateOverlay()
                 }
             }
         } else if ((pressed & 0x400) || (held & 0x400)) {
-            if (Unknown438 && !D_002852F8.getGame()->Unknown38->isEndOfPlayback()) {
+            if (Unknown438 && !D_002852F8.getGame()->Replay->isEndOfPlayback()) {
                 if (!repeat || repeat >= 15) {
                     if (pressed & 0x400) {
                         func_001A9498();
@@ -405,12 +405,12 @@ void cReplayControlOverlay::updateOverlay()
             }
         } else if (pressed & 0x20) {
             if (Unknown438) {
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                    if (!D_002852F8.getGame()->Unknown38->Unknown2C) {
+                D_002852F8.getGame()->Replay->setPlaylist(0);
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                    if (!D_002852F8.getGame()->Replay->Unknown2C) {
                         func_001A9498();
                         func_001E3C60(0xE1);
-                    } else if (D_002852F8.getGame()->Unknown38->removeCameraCut(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                    } else if (D_002852F8.getGame()->Replay->removeCameraCut(D_002852F8.getGame()->Replay->Unknown2C)) {
                         func_001A9498();
                         func_001E3C60(0xCA);
                     }
@@ -421,9 +421,9 @@ void cReplayControlOverlay::updateOverlay()
             }
         } else if (pressed & 0x10) {
             if (Unknown438) {
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                    if (D_002852F8.getGame()->Unknown38->func_001968C0()) {
+                D_002852F8.getGame()->Replay->setPlaylist(0);
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                    if (D_002852F8.getGame()->Replay->func_001968C0()) {
                         func_001A9498();
                         func_001E3C60(0xCB);
                     }
@@ -434,16 +434,16 @@ void cReplayControlOverlay::updateOverlay()
             }
         } else if (pressed & 0x40) {
             if (Unknown438) {
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                    if (!D_002852F8.getGame()->Unknown38->isEndOfPlayback()) {
-                        int result = D_002852F8.getGame()->Unknown38->canAddHighlight();
+                D_002852F8.getGame()->Replay->setPlaylist(0);
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                    if (!D_002852F8.getGame()->Replay->isEndOfPlayback()) {
+                        int result = D_002852F8.getGame()->Replay->canAddHighlight();
                         if (result == 1) {
                             func_001A9498();
                             Unknown430 = result;
-                            Unknown3FC = D_002852F8.getGame()->Unknown38->Unknown2C;
+                            Unknown3FC = D_002852F8.getGame()->Replay->Unknown2C;
                             command = 8;
-                        } else if (!D_002852F8.getGame()->Unknown38->canAddHighlight()) {
+                        } else if (!D_002852F8.getGame()->Replay->canAddHighlight()) {
                             func_001A9498();
                             func_001E3C60(0xCC);
                         }
@@ -454,15 +454,15 @@ void cReplayControlOverlay::updateOverlay()
                 }
             }
         } else if (pressed & 0x800) {
-            if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                if (!D_002852F8.getGame()->Unknown38->isEndOfPlayback()) {
+            if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                if (!D_002852F8.getGame()->Replay->isEndOfPlayback()) {
                     func_001A9498();
-                    D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                    D_002852F8.getGame()->Replay->setPlaylist(0);
                     command = 6;
                 }
             } else {
                 func_001A9498();
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                D_002852F8.getGame()->Replay->setPlaylist(0);
                 command = 7;
             }
         } else if (pressed & 0x80) {
@@ -474,99 +474,99 @@ void cReplayControlOverlay::updateOverlay()
             if (!Unknown438 && func_0015F828() == 8) {
                 func_0015F7F0(1);
             }
-            D_002852F8.getGame()->Unknown38->func_001951E0(D_002852F8.getGame()->Unknown38->Unknown2C);
+            D_002852F8.getGame()->Replay->func_001951E0(D_002852F8.getGame()->Replay->Unknown2C);
         } else if (pressed & 0xC) {
-            if (reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->Unknown8C >= 2) {
+            if (reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Unknown8C >= 2) {
                 func_001A9498();
-                D_002852F8.getGame()->Unknown38->applyCamera();
+                D_002852F8.getGame()->Replay->applyCamera();
                 if (pressed & 4) {
                     moveReplayCamera(4, 1.0f);
                 } else {
                     moveReplayCamera(5, 1.0f);
                 }
-                D_002852F8.getGame()->Unknown38->func_001951E0(D_002852F8.getGame()->Unknown38->Unknown2C);
+                D_002852F8.getGame()->Replay->func_001951E0(D_002852F8.getGame()->Replay->Unknown2C);
             }
         } else if (pressed & 0x100000) {
             if (Unknown438) {
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
                     for (int i = 0; i < Unknown118.SlotCount; i++) {
                         slots()->func_0019A558(Unknown118.Slots[i]);
                     }
                     if (slots()->count() > 0) {
-                        if (slots()->seekPrev(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                        if (slots()->seekPrev(D_002852F8.getGame()->Replay->Unknown2C)) {
                             func_001A9498();
-                            slots()->seekPrev(D_002852F8.getGame()->Unknown38->Unknown2C);
-                            D_002852F8.getGame()->Unknown38->setPlaylist(slots());
+                            slots()->seekPrev(D_002852F8.getGame()->Replay->Unknown2C);
+                            D_002852F8.getGame()->Replay->setPlaylist(slots());
                             command = 10;
                         }
                     } else {
-                        D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                        D_002852F8.getGame()->Replay->setPlaylist(0);
                     }
                 } else {
                     func_001A9498();
-                    D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                    D_002852F8.getGame()->Replay->setPlaylist(0);
                     command = 7;
                 }
             }
         } else if (pressed & 0x80000) {
             if (Unknown438) {
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
                     for (int i = 0; i < Unknown118.SlotCount; i++) {
                         slots()->func_0019A558(Unknown118.Slots[i]);
                     }
                     if (slots()->count() > 0) {
-                        if (slots()->seekNext(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                        if (slots()->seekNext(D_002852F8.getGame()->Replay->Unknown2C)) {
                             func_001A9498();
-                            D_002852F8.getGame()->Unknown38->setPlaylist(slots());
+                            D_002852F8.getGame()->Replay->setPlaylist(slots());
                             command = 9;
                         }
                     } else {
-                        D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                        D_002852F8.getGame()->Replay->setPlaylist(0);
                     }
                 } else {
                     func_001A9498();
-                    D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                    D_002852F8.getGame()->Replay->setPlaylist(0);
                     command = 7;
                 }
             }
         } else if (pressed & 0x20000) {
             if (Unknown438) {
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
                     for (int i = 0; i < Unknown118.SlotCount; i++) {
                         cHighlight* slot = Unknown118.Slots[i];
                         int end = reinterpret_cast<tUnknownSlot*>(slot)->Frame->Tick + reinterpret_cast<tUnknownSlot*>(slot)->Length;
-                        if (end >= static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                        if (end >= static_cast<int>(D_002852F8.getGame()->Replay->Unknown2C)) {
                             slots()->func_0019A558(slot);
                         }
                     }
                     if (slots()->count() > 0) {
                         func_001A9498();
                         slots()->func_0019A580(0);
-                        D_002852F8.getGame()->Unknown38->setPlaylist(slots());
+                        D_002852F8.getGame()->Replay->setPlaylist(slots());
                         command = 6;
                     }
                 } else {
                     func_001A9498();
-                    D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                    D_002852F8.getGame()->Replay->setPlaylist(0);
                     command = 7;
                 }
             }
         } else if (pressed & 0x40000) {
             if (Unknown438 && slots()->count() > 0) {
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
-                if (!D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
+                D_002852F8.getGame()->Replay->setPlaylist(0);
+                if (!D_002852F8.getGame()->Replay->isPlaybackInput()) {
                     func_001A9498();
                     command = 7;
                 }
             }
         } else if (pressed & 0x8000) {
             if (Unknown438) {
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
-                    if (D_002852F8.getGame()->Unknown38->func_00195200()) {
-                        if (D_002852F8.getGame()->Unknown38->func_001951A8(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+                    if (D_002852F8.getGame()->Replay->func_00195200()) {
+                        if (D_002852F8.getGame()->Replay->func_001951A8(D_002852F8.getGame()->Replay->Unknown2C)) {
                             func_001A9498();
                             func_001E3C60(0xCE);
                         }
@@ -581,10 +581,10 @@ void cReplayControlOverlay::updateOverlay()
         }
     }
     if ((held & 0x1E00000) && Unknown438 && func_0015F828() == 8) {
-        D_002852F8.getGame()->Unknown38->func_001951E0(D_002852F8.getGame()->Unknown38->Unknown2C);
+        D_002852F8.getGame()->Replay->func_001951E0(D_002852F8.getGame()->Replay->Unknown2C);
     }
     if (command == 0) {
-        if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
+        if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
             D_002C56E8->PauseAudio();
         }
     } else if (command == 6) {
@@ -593,9 +593,9 @@ void cReplayControlOverlay::updateOverlay()
         D_002C56E8->PauseAudio();
     }
     if (command) {
-        D_002852F8.getGame()->Unknown38->Unknown20 = command;
+        D_002852F8.getGame()->Replay->Unknown20 = command;
     }
-    D_002852F8.getGame()->Unknown38->func_00196198(&Unknown118);
+    D_002852F8.getGame()->Replay->func_00196198(&Unknown118);
     int length = Unknown118.Unknown04;
     if (length > 0 && length < 1800) {
         Unknown3F0 = length;
@@ -614,16 +614,16 @@ void cReplayControlOverlay::onShow(int arg)
 {
     Unknown414 = 0;
     Unknown438 = gGameData.Unknown076C == 1;
-    for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->NumPlayers; i++) {
-        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->Players[i]) == D_002C5128) {
+    for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->NumPlayers; i++) {
+        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Players[i]) == D_002C5128) {
             Unknown414 = i;
             break;
         }
     }
-    setViewIfLive(D_002852F8.getGame()->Unknown38, Unknown414);
-    Unknown414 = D_002852F8.getGame()->Unknown38->Unknown1C;
-    D_002852F8.getGame()->Unknown38->func_00196198(&Unknown118);
-    D_002852F8.getGame()->Unknown38->Unknown20 = 1;
+    setViewIfLive(D_002852F8.getGame()->Replay, Unknown414);
+    Unknown414 = D_002852F8.getGame()->Replay->Unknown1C;
+    D_002852F8.getGame()->Replay->func_00196198(&Unknown118);
+    D_002852F8.getGame()->Replay->Unknown20 = 1;
     if (Unknown438) {
         UnknownF4 = 360.0f;
         UnknownF8 = 80.0f;
@@ -699,7 +699,7 @@ INCLUDE_ASM("ui/replayoverlay", onHide__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
 void cReplayControlOverlay::onHide(int arg)
 {
-    if (!D_002852F8.getGame()->Unknown38->Loaded) {
+    if (!D_002852F8.getGame()->Replay->Loaded) {
         func_0015F700(0);
     }
 }
@@ -856,7 +856,7 @@ void cReplayControlOverlay::drawStateText()
         float d;
         int rider = 0;
         getReplayCamera(&a, &b, &c, &d, &rider);
-        ASSERT(rider >= 0 && rider < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->Unknown8C);
+        ASSERT(rider >= 0 && rider < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Unknown8C);
         const char* name = reinterpret_cast<const char*>(&gGameData) + rider * 0x68 + 0x1280;
         float right = Unknown100 - 36.0f;
         Unknown0EC->text(right - Unknown0EC->textExtent(name, 0, 1.0f), y, name);
@@ -886,7 +886,7 @@ void cReplayControlOverlay::drawStateText()
             Unknown0EC->func_001A1368(x, y, appText(0xD4));
         }
     }
-    if (D_002852F8.getGame()->Unknown38->isEndOfPlayback()) {
+    if (D_002852F8.getGame()->Replay->isEndOfPlayback()) {
         cFont* font = D_002852F8.getGame()->MenuFont;
         float width = font->textExtent(appText(0xE0), 0, 1.0f);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
@@ -910,7 +910,7 @@ void cReplayControlOverlay::drawTimelineMarks()
     }
     func_001E4340();
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
-    int now = D_002852F8.getGame()->Unknown38->Unknown2C;
+    int now = D_002852F8.getGame()->Replay->Unknown2C;
     tARGB red(0.7f, 1.0f, 0.0f, 0.0f);
     tARGB yellow(0.7f, 1.0f, 1.0f, 0.0f);
     tARGB green(0.5f, 0.0f, 1.0f, 0.0f);
@@ -972,7 +972,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         gShapeRenderer.setColour(marked);
         int to = first + Unknown3F0;
         int from = first < Unknown3FC ? Unknown3FC : first;
-        int tick = D_002852F8.getGame()->Unknown38->Unknown2C;
+        int tick = D_002852F8.getGame()->Replay->Unknown2C;
         if (tick < to) {
             to = tick;
         }
@@ -987,8 +987,8 @@ void cReplayControlOverlay::drawTimelineMarks()
                 break;
             }
             if (tick >= first) {
-                if (D_002852F8.getGame()->Unknown38->isPlaybackInput() &&
-                    tick == static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                if (D_002852F8.getGame()->Replay->isPlaybackInput() &&
+                    tick == static_cast<int>(D_002852F8.getGame()->Replay->Unknown2C)) {
                     gShapeRenderer.setColour(yellow);
                 } else {
                     gShapeRenderer.setColour(0.8f, 1.0f, 0.0f, 0.0f);
@@ -1060,7 +1060,7 @@ void cReplayControlOverlay::drawTimeline()
         green = tARGB(0.1f, 0.0f, 0.4f, 0.0f);
         marked = tARGB(0.5f, 0.4f, 0.0f, 0.0f);
     }
-    float now = static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C);
+    float now = static_cast<int>(D_002852F8.getGame()->Replay->Unknown2C);
     float total = Unknown118.Unknown04;
     float left = Unknown10C * 0.8f - 204.8f;
     float y = UnknownF0 * (448.0f / 480.0f) + 26.046511f;
@@ -1072,8 +1072,8 @@ void cReplayControlOverlay::drawTimeline()
     if (Unknown438) {
         for (int i = 1; i < Unknown118.Unknown74->count(); i++) {
             int tick = Unknown118.Unknown74->getTick(i);
-            if (D_002852F8.getGame()->Unknown38->isPlaybackInput() &&
-                tick == static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+            if (D_002852F8.getGame()->Replay->isPlaybackInput() &&
+                tick == static_cast<int>(D_002852F8.getGame()->Replay->Unknown2C)) {
                 gShapeRenderer.setColour(yellow);
             } else {
                 gShapeRenderer.setColour(0.8f, 1.0f, 0.0f, 0.0f);
@@ -1101,7 +1101,7 @@ void cReplayControlOverlay::drawTimeline()
     if (Unknown438 && Unknown430) {
         gShapeRenderer.setColour(marked);
         func_001A9CA0(1, left + Unknown3FC / total * 409.6f, y,
-                      static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C - Unknown3FC) / total * 409.6f, 9.0f);
+                      static_cast<int>(D_002852F8.getGame()->Replay->Unknown2C - Unknown3FC) / total * 409.6f, 9.0f);
     }
     gShapeRenderer.setColour(white);
     func_001A9CA0(2, left, y, 409.6f, 9.0f);
@@ -1366,15 +1366,15 @@ INCLUDE_ASM("ui/replayoverlay", onShow__14cReplayOverlayi);
 void cReplayOverlay::onShow(int arg)
 {
     Unknown190 = 0;
-    for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->NumPlayers; i++) {
-        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->Players[i]) == D_002C5128) {
+    for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->NumPlayers; i++) {
+        if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Players[i]) == D_002C5128) {
             Unknown190 = i;
             break;
         }
     }
-    setViewIfLive(D_002852F8.getGame()->Unknown38, Unknown190);
-    Unknown190 = D_002852F8.getGame()->Unknown38->Unknown1C;
-    D_002852F8.getGame()->Unknown38->func_00198A88();
+    setViewIfLive(D_002852F8.getGame()->Replay, Unknown190);
+    Unknown190 = D_002852F8.getGame()->Replay->Unknown1C;
+    D_002852F8.getGame()->Replay->func_00198A88();
     func_001D9840();
     Unknown188 = -1;
     reinterpret_cast<int*>(Unknown16C)[0x24 / 4] = 0x110000;
@@ -1392,7 +1392,7 @@ void cReplayOverlay::onHide(int arg)
 {
     ASSERT(Port);
     func_001D98B8();
-    if (!reinterpret_cast<int*>(D_002852F8.getGame()->Unknown38)[0x48 / 4]) {
+    if (!reinterpret_cast<int*>(D_002852F8.getGame()->Replay)[0x48 / 4]) {
         D_002852F8.getGame()->func_001036F0();
     }
     func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
@@ -1418,8 +1418,8 @@ void cReplayOverlay::func_001E5608(int state)
     switch (state) {
     case 3:
         backdrop.SetUnknown04(false, false);
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown30->func_001A3748())->Unknown42C = 0;
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown30->func_001A3748())->Unknown428 = 0;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown42C = 0;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 0;
         D_002C56E8->ResumeAudio();
         state = 1;
         break;
@@ -1428,20 +1428,20 @@ void cReplayOverlay::func_001E5608(int state)
         backdrop.SetUnknown04(false, false);
         func_0015F700(1);
         stopScript(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
-        if (D_002852F8.getGame()->Unknown38->Loaded) {
+        if (D_002852F8.getGame()->Replay->Loaded) {
             if (!gGameData.Unknown076C) {
-                D_002852F8.getGame()->Unknown38->func_001951E0(0);
+                D_002852F8.getGame()->Replay->func_001951E0(0);
             }
-            D_002852F8.getGame()->Unknown38->applyCamera();
+            D_002852F8.getGame()->Replay->applyCamera();
         } else {
-            D_002852F8.getGame()->Unknown38->func_00195F68((int)gMenuSystem.getActivePad(), 0);
+            D_002852F8.getGame()->Replay->func_00195F68((int)gMenuSystem.getActivePad(), 0);
         }
         func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
                       replayViewCamera(D_002852F8.getGame(), Unknown190)->func_0015BD28());
-        if (!D_002852F8.getGame()->Unknown38->EndReplay) {
+        if (!D_002852F8.getGame()->Replay->EndReplay) {
             D_002852F8.getGame()->func_00103700();
         }
-        D_002852F8.getGame()->Unknown30->showOverlay(5, -1);
+        D_002852F8.getGame()->OverlayMan->showOverlay(5, -1);
         D_002C56E8->STREAM_Purge(2);
         D_002C56E8->STREAM_Purge(0);
         D_002C56E8->BANKMONITOR_DestroyAll();
@@ -1449,26 +1449,26 @@ void cReplayOverlay::func_001E5608(int state)
         goto pause; // retail has the one call for this case and the next
     case 0:
         backdrop.SetUnknown04(false, true);
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown30->func_001A3748())->Unknown428 = 1;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 1;
         func_001DC3C8();
         break;
     case 2:
         backdrop.SetUnknown04(false, true);
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown30->func_001A3748())->Unknown428 = 0;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 0;
         Unknown184 = 1;
-        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown30->func_001A3748())->Unknown42C = 1;
+        static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown42C = 1;
     pause:
         D_002C56E8->PauseAudio();
         break;
     case 5:
         backdrop.SetUnknown04(false, true);
-        if (!D_002852F8.getGame()->Unknown38->Loaded) {
-            D_002852F8.getGame()->Unknown38->func_00195FF0();
+        if (!D_002852F8.getGame()->Replay->Loaded) {
+            D_002852F8.getGame()->Replay->func_00195FF0();
         }
-        D_002852F8.getGame()->Unknown30->func_001A32C8(9, -1);
-        D_002852F8.getGame()->Unknown30->func_001A32C8(5, -1);
+        D_002852F8.getGame()->OverlayMan->func_001A32C8(9, -1);
+        D_002852F8.getGame()->OverlayMan->func_001A32C8(5, -1);
         if (Unknown188 != -1) {
-            D_002852F8.getGame()->Unknown30->showOverlay(Unknown188, -1);
+            D_002852F8.getGame()->OverlayMan->showOverlay(Unknown188, -1);
             D_002C56E8->STREAM_Purge(2);
             D_002C56E8->STREAM_Purge(0);
             D_002C56E8->BANKMONITOR_DestroyAll();
@@ -1549,11 +1549,11 @@ void cReplayOverlay::updateMenu()
         if (Unknown184 == 0) {
             playConfirmSound();
             func_001E5608(0);
-            static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown30->func_001A3748())->Unknown428 = 1;
+            static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 1;
             func_001DC3C8();
         } else if (Unknown184 == 1) {
             playConfirmSound();
-            if (D_002852F8.getGame()->Unknown38->Loaded) {
+            if (D_002852F8.getGame()->Replay->Loaded) {
                 func_001E5608(4);
             } else {
                 func_001E5608(5);
@@ -1626,7 +1626,7 @@ void cReplayOverlay::func_001DC4C0()
     *reinterpret_cast<int*>(settings + 0x288) = 0;
     *reinterpret_cast<int*>(settings + 0x288) = MEM_checksum(settings, 0x290);
     func_001DC0A8(reinterpret_cast<char*>(settings), 0x290);
-    D_002852F8.getGame()->Unknown38->initSave();
+    D_002852F8.getGame()->Replay->initSave();
 }
 #endif
 
@@ -1636,7 +1636,7 @@ int cReplayOverlay::func_001DC4B8(int remaining)
 {
     int size = remaining;
     char* buffer = 0;
-    if (D_002852F8.getGame()->Unknown38->getSaveData(&buffer, size)) {
+    if (D_002852F8.getGame()->Replay->getSaveData(&buffer, size)) {
         *reinterpret_cast<int*>(buffer) = 0;
         *reinterpret_cast<int*>(buffer) = MEM_checksum(buffer, size);
         func_001DC0A8(reinterpret_cast<char*>(buffer), size);
@@ -1650,7 +1650,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001DC4A8__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::func_001DC4A8()
 {
-    D_002852F8.getGame()->Unknown38->func_00199660();
+    D_002852F8.getGame()->Replay->func_00199660();
 }
 #endif
 
@@ -1658,7 +1658,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001DC4B0__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::func_001DC4B0()
 {
-    D_002852F8.getGame()->Unknown38->func_001996B0();
+    D_002852F8.getGame()->Replay->func_001996B0();
 }
 #endif
 

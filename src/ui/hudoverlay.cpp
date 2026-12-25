@@ -96,7 +96,7 @@ INCLUDE_ASM("ui/hudoverlay", __11cHUDOverlay);
 cHUDOverlay::cHUDOverlay()
 {
     func_001B9A78();
-    Unknown594 = D_002852F8.getGame()->Unknown14->EventTimer;
+    Unknown594 = D_002852F8.getGame()->AI->EventTimer;
     Unknown0F4 = 0;
     Unknown0F8 = 0;
     Unknown0FC = 0;
@@ -363,7 +363,7 @@ void cHUDOverlay::func_001B9A78()
     NumMarkers = count;
     for (int i = 0; i < 4; i++) {
         tHUDRider* rider = &Riders[i];
-        cBoarder* boarder = D_002852F8.getGame()->Views[i].Unknown14;
+        cBoarder* boarder = D_002852F8.getGame()->Views[i].Boarder;
         if (boarder) {
             rider->Unknown07C = 0.0f;
             rider->Unknown080 = 0.0f;
@@ -381,7 +381,7 @@ void cHUDOverlay::func_001B9A78()
             rider->Unknown098 = 0.0f;
             rider->Unknown088 = 0.0f;
             rider->Unknown0A4 = 0;
-            for (int j = 0; j < D_002852F8.getGame()->Unknown14->NumberOfRidersAllocated; j++) {
+            for (int j = 0; j < D_002852F8.getGame()->AI->NumberOfRidersAllocated; j++) {
                 rider->Unknown0A8[j] = 0.0f;
             }
             for (int j = 0; j < 25; j++) {
@@ -428,7 +428,7 @@ INCLUDE_ASM("ui/hudoverlay", updateOverlay__11cHUDOverlay);
 void cHUDOverlay::updateOverlay()
 {
     func_001B9F68();
-    if (D_002852F8.getGame()->Unknown30->isGamePaused()) {
+    if (D_002852F8.getGame()->OverlayMan->isGamePaused()) {
         return;
     }
     switch (gGameData.getRoster()->Mode) {
@@ -440,10 +440,10 @@ void cHUDOverlay::updateOverlay()
     case 3:
     case 5: {
         int last = EA::Math::floatToInt(Unknown594);
-        int time = EA::Math::floatToInt(D_002852F8.getGame()->Unknown14->EventTimer);
+        int time = EA::Math::floatToInt(D_002852F8.getGame()->AI->EventTimer);
         if (time >= 1 && time <= 10 && time == last - 1) {
             for (int i = 0; i < 4; i++) {
-                cBoarder* boarder = D_002852F8.getGame()->Views[i].Unknown14;
+                cBoarder* boarder = D_002852F8.getGame()->Views[i].Boarder;
                 if (boarder && boarder->FinishTime < 0) {
                     if (time == 10) {
                         D_002C56E8->func_001F20A8();
@@ -456,9 +456,9 @@ void cHUDOverlay::updateOverlay()
         break;
     }
     }
-    Unknown594 = EA::Math::floatToInt(D_002852F8.getGame()->Unknown14->EventTimer);
+    Unknown594 = EA::Math::floatToInt(D_002852F8.getGame()->AI->EventTimer);
     for (int i = 0; i < 4; i++) {
-        cBoarder* boarder = D_002852F8.getGame()->func_00181D40(i)->Unknown14;
+        cBoarder* boarder = D_002852F8.getGame()->func_00181D40(i)->Boarder;
         if (boarder) {
             tHUDRider* rider = &Riders[i];
             int state = boarder->ControlState;
@@ -542,7 +542,7 @@ void cHUDOverlay::updateOverlay()
             if (boarder->FinishTime >= 0) {
                 position = 0.0f;
             }
-            for (int j = 0; j < D_002852F8.getGame()->Unknown14->NumberOfRidersAllocated; j++) {
+            for (int j = 0; j < D_002852F8.getGame()->AI->NumberOfRidersAllocated; j++) {
                 float distance = D_002852F8.getGame()->func_00189B78(j)->getDistanceLeft() - position;
                 rider->Unknown0A8[j] -= (rider->Unknown0A8[j] - distance) / 36.0f;
             }
@@ -593,13 +593,13 @@ INCLUDE_ASM("ui/hudoverlay", renderBack__11cHUDOverlay);
 #ifdef SKIP_ASM
 void cHUDOverlay::renderBack()
 {
-    if (D_002852F8.getGame()->Unknown30->getReplayOverlay()->Flags) {
+    if (D_002852F8.getGame()->OverlayMan->getReplayOverlay()->Flags) {
         return;
     }
-    if (isHidingScreen(D_002852F8.getGame()->Unknown30->getRaceResultsOverlay())) {
+    if (isHidingScreen(D_002852F8.getGame()->OverlayMan->getRaceResultsOverlay())) {
         return;
     }
-    if (isHidingScreen(D_002852F8.getGame()->Unknown30->getPauseMenuOverlay())) {
+    if (isHidingScreen(D_002852F8.getGame()->OverlayMan->getPauseMenuOverlay())) {
         return;
     }
     if (D_002852F8.getGame()->LessonMan && !isLessonRiding(D_002852F8.getGame()->LessonMan)) {
@@ -607,7 +607,7 @@ void cHUDOverlay::renderBack()
     }
     float scaleX = 640.0f / D_002913B0.Unknown240;
     float scaleY = 480.0f / D_002913B0.Unknown244;
-    for (int i = 0; i < D_002852F8.getGame()->Unknown298; i++) {
+    for (int i = 0; i < D_002852F8.getGame()->NumViews; i++) {
         func_001BCF68(i);
         tGameView* view = &D_002852F8.getGame()->Views[i];
         func_001BAAA8(i, view->Window.Y * scaleY, view->Window.X * scaleX, view->Window.W * scaleX,
@@ -620,13 +620,13 @@ INCLUDE_ASM("ui/hudoverlay", renderFront__11cHUDOverlay);
 #ifdef SKIP_ASM
 void cHUDOverlay::renderFront()
 {
-    if (D_002852F8.getGame()->Unknown30->getReplayOverlay()->Flags) {
+    if (D_002852F8.getGame()->OverlayMan->getReplayOverlay()->Flags) {
         return;
     }
-    if (isHidingScreen(D_002852F8.getGame()->Unknown30->getRaceResultsOverlay())) {
+    if (isHidingScreen(D_002852F8.getGame()->OverlayMan->getRaceResultsOverlay())) {
         return;
     }
-    if (isHidingScreen(D_002852F8.getGame()->Unknown30->getPauseMenuOverlay())) {
+    if (isHidingScreen(D_002852F8.getGame()->OverlayMan->getPauseMenuOverlay())) {
         return;
     }
     if (D_002852F8.getGame()->LessonMan && !isLessonRiding(D_002852F8.getGame()->LessonMan)) {
@@ -635,7 +635,7 @@ void cHUDOverlay::renderFront()
     D_00295E90.func_0011ED18(5);
     float scaleX = 640.0f / D_002913B0.Unknown240;
     float scaleY = 480.0f / D_002913B0.Unknown244;
-    for (int i = 0; i < D_002852F8.getGame()->Unknown298; i++) {
+    for (int i = 0; i < D_002852F8.getGame()->NumViews; i++) {
         func_001BCF68(i);
         tGameView* view = &D_002852F8.getGame()->Views[i];
         func_001BBE30(i, view->Window.Y * scaleY, view->Window.X * scaleX, view->Window.W * scaleX,
@@ -652,10 +652,10 @@ INCLUDE_ASM("ui/hudoverlay", func_001BAAA8__11cHUDOverlayiffff);
 // score (the tally, the popping numbers and the countdown).
 void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, float height)
 {
-    cBoarder* boarder = D_002852F8.getGame()->Views[index].Unknown14;
+    cBoarder* boarder = D_002852F8.getGame()->Views[index].Boarder;
     tHUDRider* rider = &Riders[index];
     float alpha;
-    if (D_002852F8.getGame()->Unknown30->isInputBlocked() || boarder->FinishTime >= 0) {
+    if (D_002852F8.getGame()->OverlayMan->isInputBlocked() || boarder->FinishTime >= 0) {
         alpha = 0.5f;
     } else {
         alpha = 1.0f;
@@ -826,7 +826,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             func_001A90B8(this, 0x2A, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
                           bar.Unknown10);
         }
-        for (int i = 0; i < D_002852F8.getGame()->Unknown14->NumberOfRidersAllocated; i++) {
+        for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
             cBoarder* other = D_002852F8.getGame()->func_00189B78(i);
             if (other != boarder && 0.0f < lapLength) {
                 float distance = rider->Unknown0A8[i] / 20000.0f;
@@ -917,7 +917,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
         }
         D_00295E90.func_0011ED28(1, 2, 0.08f);
     }
-    if (D_002852F8.getGame()->Unknown30->isGamePaused()) {
+    if (D_002852F8.getGame()->OverlayMan->isGamePaused()) {
         return;
     }
     if (Unknown0F4 & 0x2000) {
@@ -990,7 +990,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
     }
     if (Unknown0F4 & 0x100000) {
         if (!boarder->hasFinishedWaiting() && boarder->FinishTime < 0) {
-            float time = D_002852F8.getGame()->Unknown14->EventTimer;
+            float time = D_002852F8.getGame()->AI->EventTimer;
             if (time < 11.0f && 1.0f < time) {
                 const tHUDEntry& entry = hudEntry(34);
                 int seconds = EA::Math::floatToInt(time);
@@ -1013,10 +1013,10 @@ INCLUDE_ASM("ui/hudoverlay", func_001BBE30__11cHUDOverlayiffff);
 void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, float height)
 {
     cFont* font = D_002852F8.getGame()->TitleFont;
-    cBoarder* boarder = D_002852F8.getGame()->Views[index].Unknown14;
+    cBoarder* boarder = D_002852F8.getGame()->Views[index].Boarder;
     tHUDRider* rider = &Riders[index];
     float alpha;
-    if (D_002852F8.getGame()->Unknown30->isInputBlocked() || boarder->FinishTime >= 0) {
+    if (D_002852F8.getGame()->OverlayMan->isInputBlocked() || boarder->FinishTime >= 0) {
         alpha = 0.5f;
     } else {
         alpha = 1.0f;
@@ -1027,9 +1027,9 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         float fade = alpha;
         int time = boarder->getRaceTime();
         if (boarder->FinishTime >= 0 && D_002C512C == 1) {
-            cBoarder* other = D_002852F8.getGame()->Views[1].Unknown14;
+            cBoarder* other = D_002852F8.getGame()->Views[1].Boarder;
             time = other->getRaceTime();
-            if (other->FinishTime < 0 && !D_002852F8.getGame()->Unknown30->isInputBlocked()) {
+            if (other->FinishTime < 0 && !D_002852F8.getGame()->OverlayMan->isInputBlocked()) {
                 fade = 1.0f;
             }
         }
@@ -1071,7 +1071,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
     if ((Unknown0F4 & 0x200200) == 0x200) {
         char count[4];
         count[0] = '/';
-        count[1] = '0' + D_002852F8.getGame()->Unknown14->NumberOfRidersAllocated;
+        count[1] = '0' + D_002852F8.getGame()->AI->NumberOfRidersAllocated;
         count[2] = 0;
         const tHUDEntry& entry = hudEntry(3);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
@@ -1281,7 +1281,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         }
     }
     if (Unknown0F4 & 0x200000) {
-        if (D_002852F8.getGame()->Unknown14->NumberOfRidersAllocated == 1) {
+        if (D_002852F8.getGame()->AI->NumberOfRidersAllocated == 1) {
             const tHUDEntry& entry = hudEntry(31);
             char heading[16];
             char name[16];
@@ -1327,7 +1327,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             }
         }
     }
-    cReplay* replay = D_002852F8.getGame()->Unknown38;
+    cReplay* replay = D_002852F8.getGame()->Replay;
     if (replay && replay->ReplayError && replay->State == 0 && replay->ShowError > 0) {
         int textWidth = D_002852F8.getGame()->MenuFont->textExtent(
             func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xDB), 0, 1.0f);
@@ -1344,7 +1344,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BCF68__11cHUDOverlayi);
 #ifdef SKIP_ASM
 void cHUDOverlay::func_001BCF68(int index)
 {
-    switch (D_002852F8.getGame()->Unknown298) {
+    switch (D_002852F8.getGame()->NumViews) {
     case 1:
         D_002C512C = 0;
         break;

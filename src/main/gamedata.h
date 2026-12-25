@@ -146,10 +146,10 @@ struct tRiderBestTime {
 // Descriptive name: the bests of a rider, as the rider profile's fourth page shows them (cFE3DStateRiderProfile::func_00285230
 // copies all 0x9C bytes). The comments are the ids of the labels there.
 struct tRiderBests {
-    /* 0x00 */ tRiderBest Unknown00[4]; // 0xC60, 0xC61, 0xC62, 0xC63
-    /* 0x20 */ tRiderBestTime Unknown20[3]; // 0xC64, 0xC65, 0xC66
-    /* 0x38 */ unsigned int Unknown38[13]; // by track; the largest is the favourite (0xC67)
-    /* 0x6C */ tRiderBest Unknown6C[6]; // 0xC68 to 0xC6C, 0xDB2
+    /* 0x00 */ tRiderBest MostFrags[4]; // 0xC60, 0xC61, 0xC62, 0xC63
+    /* 0x20 */ tRiderBestTime LongestTimes[3]; // 0xC64, 0xC65, 0xC66
+    /* 0x38 */ unsigned int TimesRidden[13]; // by track; the largest is the favourite (0xC67)
+    /* 0x6C */ tRiderBest MostTricksAtLevel[6]; // 0xC68 to 0xC6C, 0xDB2
 };
 
 // What a slot's pointer at 0x18 leads to.
@@ -361,17 +361,17 @@ public:
 
 // descriptive name
 struct tBoardInfo {
-    /* 0x00 */ const char* Unknown00; // the board's name
-    /* 0x04 */ char Unknown04[4];
-    /* 0x08 */ tBoardKind Unknown08; // which of the three tables of D_00333098 the board uses
-    /* 0x0C */ int Unknown0C;
+    /* 0x00 */ const char* Name; // the board's name
+    /* 0x04 */ char Index[4];
+    /* 0x08 */ tBoardKind Kind; // which of the three tables of D_00333098 the board uses
+    /* 0x0C */ int PointsToOpen;
     /* 0x10 */ unsigned char Bonuses[4];
 };
 
 // descriptive name
 struct tRiderStat {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
+    /* 0x00 */ int Min;
+    /* 0x04 */ int Current;
     /* 0x08 */ int BoardBonus;
     /* 0x0C */ int Total;
 };

@@ -297,7 +297,7 @@ INCLUDE_ASM("ai/boarderrender", addTrail__11cSnowStripsP8cBoarderRC8t4VectorT2T2
 void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                           const t4Vector& b)
 {
-    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->SurfaceType);
+    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
     if (boarder->HitType == tUnknown2E0_2 || surface->Unknown54 < 0.02f || b.Vector.Z < 0.3f) {
         return;
     }
@@ -332,7 +332,7 @@ INCLUDE_ASM("ai/boarderrender", func_00115FC8__11cSnowStripsP8cBoarderf);
 // Throws up a strip from a landing.
 void cSnowStrips::func_00115FC8(cBoarder* boarder, float amount)
 {
-    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->SurfaceType);
+    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
     if (boarder->HitType == tUnknown2E0_2 || surface->Unknown54 < 0.02f) {
         return;
     }
@@ -370,7 +370,7 @@ void cSnowStrips::update(cBoarder* boarder)
     Unknown0010 *= 0.6666666f;
     float lean = EA::Math::fAbs(boarder->Brake.X); // named: the match needs it
     if (boarder->HitType != tUnknown2E0_2 && lean > 0.7f && boarder->MotionState == MS_Ground) {
-        const tSurfData* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->SurfaceType);
+        const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
         if (Unknown0014 <= 0.0f || surface->Unknown54 < 0.02f) {
             float speed = boarder->Unknown160 * 0.5396713f;
             if (speed > 71.93751f) {
@@ -983,7 +983,7 @@ void cCarveSpray::update(cBoarder* boarder)
     const t4Matrix& board = boarder->BoardMatrix;
     t4Vector axis(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z, board.Rows[0].Vector.W);
     t4Vector position = boarder->SurfacePos;
-    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->Unknown1C, boarder->SurfaceType);
+    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
     t4Vector edge = !((axis % boarder->GroundNormal) + (lean > 0.0f ? surface->Unknown58 : -surface->Unknown58) * boarder->GroundNormal);
     float speed = boarder->Unknown160;
     float push = surface->Unknown5C * speed * lean;
@@ -1208,7 +1208,7 @@ struct tSpraySurfaceView {
 static inline const tSpraySurfaceView* surfaceRecord(int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return reinterpret_cast<const tSpraySurfaceView*>(&D_002852F8.getGame()->Unknown1C->Unknown000[surface]);
+    return reinterpret_cast<const tSpraySurfaceView*>(&D_002852F8.getGame()->SnowCache->Unknown000[surface]);
 }
 
 // The particle textures' ids (the game's object at 0x7C; descriptive names).
@@ -2005,7 +2005,7 @@ void cBoardSpray::update(cBoarder* boarder)
     Unknown99B0.func_00117788(boarder);
     UnknownB600.update(boarder);
     cGame* game = D_002852F8.getGame();
-    if (game->Unknown298 < 2 || game->Unknown14->NumberOfRidersAllocated < 3) {
+    if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
         Unknown8020.update(boarder);
     }
 }
@@ -2021,7 +2021,7 @@ void cBoardSpray::render()
     Unknown99B0.func_00117950();
     UnknownB600.func_001189A8();
     cGame* game = D_002852F8.getGame();
-    if (game->Unknown298 < 2 || game->Unknown14->NumberOfRidersAllocated < 3) {
+    if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
         Unknown8020.func_0011BD30();
     }
 }
@@ -2220,7 +2220,7 @@ INCLUDE_ASM("ai/boarderrender", updateStreamers__14cBoarderRender);
 // Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
 void cBoarderRender::updateStreamers()
 {
-    if (D_002852F8.getGame()->Unknown14->Tick % 3 == 0) {
+    if (D_002852F8.getGame()->AI->Tick % 3 == 0) {
         if (BoostWarp > 0.0f || SpeedBoostSec > 0.0f) {
             tBoarderRenderRecord& record = HandStreamer;
             if (SpeedBoostSec > 0.0f) {
@@ -2295,14 +2295,14 @@ void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* co
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::func_0011DF68()
 {
-    if (!Model.Unknown6580 || D_002852F8.getGame()->Unknown14->CurrentAIState == 6 || Opacity == 0.0f) {
+    if (!Model.Unknown6580 || D_002852F8.getGame()->AI->CurrentAIState == 6 || Opacity == 0.0f) {
         return;
     }
-    cReplay* replay = D_002852F8.getGame()->Unknown38;
+    cReplay* replay = D_002852F8.getGame()->Replay;
     bool early = replay && replay->State && replay->State < 10;
     bool paused = D_002852F8.getGame()->isPaused();
-    bool countdown = D_002852F8.getGame()->Unknown14->CurrentAIState == 1;
-    if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->Unknown298 == 1) {
+    bool countdown = D_002852F8.getGame()->AI->CurrentAIState == 1;
+    if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->NumViews == 1) {
         cGame* game = D_002852F8.getGame();
         tGameView* view = game->parseButtons();
         if (view->View.Unknown58 < AnimLean.X) {
@@ -2322,10 +2322,10 @@ void cBoarderHandler::func_0011DF68()
         func_001E6620(&other, &newest);
     }
     Spray->render();
-    if (D_002852F8.getGame()->Unknown298 >= 2 && D_002852F8.getGame()->Unknown14->NumberOfPlayersAllocated >= 2 &&
+    if (D_002852F8.getGame()->NumViews >= 2 && D_002852F8.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
         getUnknown41C(this) == 1) {
         cGame* game = D_002852F8.getGame();
-        if (game->parseButtons()->Unknown10->func_0015BD28() != static_cast<cBoarder*>(this)) {
+        if (game->parseButtons()->Camera->func_0015BD28() != static_cast<cBoarder*>(this)) {
             Indicator->func_0011C6F0();
         }
     }

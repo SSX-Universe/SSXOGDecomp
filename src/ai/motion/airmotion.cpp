@@ -83,7 +83,7 @@ void cAirMotion::resolve()
         closing = GroundNormal * Velocity;
         if (closing < 0.0f && updateGround()) {
             closing = GroundNormal * Velocity;
-            if (SnowOffset < getSurface(D_002852F8.getGame()->Unknown1C, SurfaceType)->Unknown14 * 0.5f) {
+            if (SnowOffset < getSurface(D_002852F8.getGame()->SnowCache, SurfaceType)->Unknown14 * 0.5f) {
                 inAir = false;
                 if (SnowOffset < 0.0f) {
                     Position = SurfacePos;

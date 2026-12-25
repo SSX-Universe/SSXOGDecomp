@@ -80,7 +80,7 @@ void func_001E8018(cCourseData* course)
                 if (D_002913B0.func_001C5B08(min, max) == 1) {
                     continue;
                 }
-                const t4Matrix* lights = &inst->Unknown40;
+                const t4Matrix* lights = &inst->LightMats;
                 if (model->Unknown0C != 0.0f) {
                     ASSERT(model->NumMeshes <= 64);
                     tStackMatrix matrices[64];

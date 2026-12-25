@@ -165,11 +165,11 @@ extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
         titles[j] = names[j];
     }
     func_0016B800(overlay, titles, overlay->Unknown16C->MaxFiles, overlay->Unknown2C);
-    int flags = overlay->Unknown10 == 0;
-    if (!overlay->Unknown18) {
+    int flags = overlay->mCanSaveTo == 0;
+    if (!overlay->mCanDelete) {
         flags |= 2;
     }
-    if (!overlay->Unknown14) {
+    if (!overlay->mCanLoadFrom) {
         flags |= 8;
     }
     const unsigned short* a = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7B);
@@ -343,10 +343,10 @@ extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
     titles[0] = title;
     func_0016B800(overlay, titles, 1, 0);
     int flags = overlay->Unknown0C == 0;
-    if (!overlay->Unknown18) {
+    if (!overlay->mCanDelete) {
         flags |= 2;
     }
-    if (!overlay->Unknown14) {
+    if (!overlay->mCanLoadFrom) {
         flags |= 8;
     }
     cUnknownTextTable* table = static_cast<cUnknownTextTable*>(D_002852F8.Unknown50);

@@ -82,16 +82,16 @@ struct __attribute__((aligned(8))) tViewMatrix {
 // descriptive name
 struct tGameView {
     /* 0x00 */ tRect Window; // descriptive name: the part of the screen it draws to, in pixels
-    /* 0x10 */ cBxCamera* Unknown10;
-    /* 0x14 */ cBoarder* Unknown14;
+    /* 0x10 */ cBxCamera* Camera;
+    /* 0x14 */ cBoarder* Boarder;
     /* 0x20 */ cRenderView View;
 
     tGameView() {}
     // Retail copies a view field by field, down to the members of View (func_00180518, func_00180848).
     tGameView(const tGameView& v) : Window(v.Window)
     {
-        Unknown10 = v.Unknown10;
-        Unknown14 = v.Unknown14;
+        Camera = v.Camera;
+        Boarder = v.Boarder;
         View.Position = v.View.Position;
         View.Matrix = v.View.Matrix;
         View.Unknown50 = v.View.Unknown50;
@@ -101,8 +101,8 @@ struct tGameView {
     tGameView& operator=(const tGameView& v)
     {
         Window = v.Window;
-        Unknown10 = v.Unknown10;
-        Unknown14 = v.Unknown14;
+        Camera = v.Camera;
+        Boarder = v.Boarder;
         View.Position = v.View.Position;
         *reinterpret_cast<tViewMatrix*>(&View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&v.View.Matrix);
         View.Unknown50 = v.View.Unknown50;
@@ -169,7 +169,7 @@ void divideScreen(cGame* game); // divides the screen between the views
 
 class cGame : public cGameState {
 public:
-    cOverlapMan* getBroadPhase() { return Unknown28; } // descriptive name
+    cOverlapMan* getBroadPhase() { return OverlapMan; } // descriptive name
     // This game's functions (main/game). The class has no virtual functions and no constructor here.
     void Init(); // SSX Tricky's Init
     ~cGame(); // the end of a race (0x187A38)
@@ -256,32 +256,32 @@ public:
     // This game's layout, read from Init (SSX Tricky's Init) and the debug menus: it has no vtable pointer,
     // no bool at 0x0C and no video stream manager, and keeps its two fonts here. An Unknown member is named after
     // its offset in this game.
-    /* 0x08 */ int Unknown08; // the course's index
-    /* 0x0C */ cAIWorld* Unknown0C;
+    /* 0x08 */ int CourseIndex; // the course's index
+    /* 0x0C */ cAIWorld* AIWorld;
     /* 0x10 */ cPreAI* PreAI; // descriptive name
-    /* 0x14 */ cAI* Unknown14; // the AI manager
+    /* 0x14 */ cAI* AI; // the AI manager
     /* 0x18 */ cPostAI* PostAI; // descriptive name
-    /* 0x1C */ cSurfPropCache* Unknown1C;
-    /* 0x20 */ cWorldConf* Unknown20;
-    /* 0x24 */ cAIUnknown2C* Unknown24;
-    /* 0x28 */ cOverlapMan* Unknown28;
+    /* 0x1C */ cSurfPropCache* SnowCache;
+    /* 0x20 */ cWorldConf* WorldConf;
+    /* 0x24 */ cAIUnknown2C* CourseConf;
+    /* 0x28 */ cOverlapMan* OverlapMan;
     /* 0x2C */ cLessonMan* LessonMan;
-    /* 0x30 */ cOverlayMan* Unknown30;
+    /* 0x30 */ cOverlayMan* OverlayMan;
     /* 0x34 */ void* Unknown34; // the fence and flag mesh object (what func_001BFCA0 makes)
-    /* 0x38 */ cReplay* Unknown38; // the replay
-    /* 0x3C */ int Unknown3C; // set while the debug menu's "AI Paused" is on
-    /* 0x40 */ int Unknown40;
-    /* 0x44 */ bool Unknown44; // set to leave the race
-    /* 0x48 */ tRGB Unknown48; // the colour the screen is cleared to
-    /* 0x54 */ int Unknown54; // the view func_00189438 swapped with the first
+    /* 0x38 */ cReplay* Replay; // the replay
+    /* 0x3C */ int AIPaused; // set while the debug menu's "AI Paused" is on
+    /* 0x40 */ int UpdatesSinceAudio;
+    /* 0x44 */ bool IsLeaving; // set to leave the race
+    /* 0x48 */ tRGB ClearColour; // the colour the screen is cleared to
+    /* 0x54 */ int LeaderView; // the view func_00189438 swapped with the first
     /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/title.sfn and menu.sfn (in the application in
     /* 0x5C */ cFont* MenuFont;  // SSX Tricky)
-    /* 0x60 */ int Unknown60;
-    /* 0x64 */ float Unknown64;
+    /* 0x60 */ int LastDrawTick;
+    /* 0x64 */ float FrameRate;
     /* 0x68 */ bool DynamicLOD; // descriptive name, from the debug menu's caption (this game only)
     /* 0x6C */ float Unknown6C; // this game only; 1.0 when a race starts
-    /* 0x70 */ bool Unknown70; // whether snow falls (the debug menu)
-    /* 0x74 */ float Unknown74;
+    /* 0x70 */ bool IsSnowing; // whether snow falls (the debug menu)
+    /* 0x74 */ float SnowDensity;
     /* 0x78 */ char Unknown78[4];
     /* 0x7C */ void* Unknown7C; // this game only: a 0x88-byte object (func_001D7CE8)
     /* 0x80 */ cParticleMan* ParticleMan;
@@ -289,9 +289,9 @@ public:
     /* 0x88 */ char Unknown88[8];
     /* 0x90 */ tGameView Views[4];
     /* 0x290 */ int CurrentView;
-    /* 0x294 */ int Unknown294;
-    /* 0x298 */ int Unknown298; // how many views are in use
-    /* 0x29C */ int Unknown29C; // the split screen's direction (the debug menu)
+    /* 0x294 */ int UsualNumViews;
+    /* 0x298 */ int NumViews; // how many views are in use
+    /* 0x29C */ int SideBySide; // the split screen's direction (the debug menu)
     /* 0x2A0 */ cDebugMenu* DebugMenu; // descriptive name
 };
 

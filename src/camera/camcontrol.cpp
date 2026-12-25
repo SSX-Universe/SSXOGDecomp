@@ -26,7 +26,7 @@ struct tCamRidersView {
 };
 static inline int riderCount()
 {
-    return reinterpret_cast<tCamRidersView*>(D_002852F8.getGame()->Unknown14)->Count;
+    return reinterpret_cast<tCamRidersView*>(D_002852F8.getGame()->AI)->Count;
 }
 
 // A name for each camera mode, ended by mode 13.
@@ -157,7 +157,7 @@ INCLUDE_ASM("camera/camcontrol", update__11cCamControl);
 void cCamControl::update()
 {
     func_0015F528();
-    if (gMenuSystem.isActive() || D_002852F8.getGame()->Unknown30->isGamePaused()) {
+    if (gMenuSystem.isActive() || D_002852F8.getGame()->OverlayMan->isGamePaused()) {
         return;
     }
     if (D_002C473C) {
