@@ -2773,7 +2773,7 @@ extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", QueueFlare__15cPS2GraphicsManP12tLightRecordf);
 #ifdef SKIP_ASM
-// 73.6%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ widely.
+// 83.8%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ.
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
 {
@@ -2784,9 +2784,7 @@ void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
     int& count = NumFlares[CurrentVifBuf][view];
     tFlareLight* entries = FlareLights[CurrentVifBuf][view];
     tFlareLight* entry;
-    if (count < 10) {
-        entry = &entries[count++];
-    } else {
+    if (count >= 10) {
         float deepest = 0.0f;
         int found = -1;
         for (int i = 0; i < count; i++) {
@@ -2799,6 +2797,8 @@ void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
             return;
         }
         entry = &entries[found];
+    } else {
+        entry = &entries[count++];
     }
     entry->Depth = depth;
     entry->Light = light;
