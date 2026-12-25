@@ -306,7 +306,7 @@ void startDiscTransfer()
 
 INCLUDE_ASM("util/discfilesys", discReadThread__Fv);
 #ifdef SKIP_ASM
-// 91.8%: retail reads the sector before the copy out of the buffer, and keeps -1 in a saved register.
+// 96.0%: retail keeps -1 in a saved register.
 // The reading thread.
 void discReadThread()
 {
@@ -325,8 +325,8 @@ void discReadThread()
         }
         if (gDisc.Flags & 1) {
             gDisc.Flags &= ~1;
-            MEM_copy(read->Dest, gDisc.Buffer + read->Offset, read->Bytes);
             gDisc.BufferSector = read->Sector;
+            MEM_copy(read->Dest, gDisc.Buffer + read->Offset, read->Bytes);
         }
         int remaining = read->Remaining;
         if (remaining > 0) {

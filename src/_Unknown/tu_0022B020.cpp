@@ -1,6 +1,7 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
+#include "eeasm.h"
 #include "snd_platform.h"
 
 // The PS2 and IOP calls, by address where Sony's library has no names here.
@@ -170,8 +171,8 @@ extern "C" void func_0022B060(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_init);
 #ifdef SKIP_ASM
-// 60.8%: checked against the assembly; the same logic (retail also disables interrupts around the sceSifCmd set-up,
-//   // which needs DI/EI). Registers, instruction order and layout differ
+// 63.4%: checked against the assembly; the same calls and stores, and retail's size. Registers, instruction order and
+//   // layout differ
 // Loads the IOP modules, sets the SPU2 up, starts the server thread, the software mix and the link with the IOP.
 extern "C" int SNDPLATFORM_init(void)
 {
@@ -286,9 +287,15 @@ extern "C" int SNDPLATFORM_init(void)
     }
 
     if (gSndPlatformStarted[0] == 0) {
-        // retail has interrupts disabled around these two calls
+        unsigned int status;
+        do {
+            EE_DI();
+            EE_SYNC_P();
+            EE_READ_STATUS(status);
+        } while (status & EE_STATUS_EIE);
         func_00266668(gSndSifCmdBuffer, 0x10);
         func_00266698(1, func_0022B020, snddrvcmdbuffer);
+        EE_EI();
         reinterpret_cast<unsigned char*>(gSndStartCmd)[0] = 0x18;
         gSndStartCmd[3] = 0x601;
         gSndStartCmd[4] = 0;
