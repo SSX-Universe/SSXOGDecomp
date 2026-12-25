@@ -80,7 +80,7 @@ static inline void parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
         return;
     }
     // For SNDSTRMI_releasecallback: the word before the samples points at the chunk, and the chunk has the handle.
-    static_cast<void**>(packet.psamples[0])[-1] = chunk;
+    static_cast<int*>(packet.psamples[0])[-1] = reinterpret_cast<int>(chunk);
     words[0] = request->sndrequesthandle;
     request->outstandingframes += packet.numframes;
     request->Unknown20++;
@@ -113,12 +113,12 @@ static inline int isheld(SNDSTREAMCHANNEL* stream)
         bytes = 4000000;
     }
     if (bytes * 1000 / request->avgdatarate >= static_cast<unsigned int>(request->holdtime)) {
+    clear:
         request->holdtime = 0;
         return 0;
     }
     if (STREAM_state(stream->streamhandle) == 2) {
-        request->holdtime = 0;
-        return 0;
+        goto clear;
     }
     return 1;
 }
@@ -228,7 +228,6 @@ extern "C" void SNDSTRMI_framescallback(int chan, int frames)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseheader);
 #ifdef SKIP_ASM
-// 99.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads a request's header chunk: the format, the attributes and the length, and passes its user data on. The stream
 // restarts when the format or the attributes change; if it is playing, once it has run dry.
 extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
@@ -236,12 +235,12 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
     SNDSTREAMCHANNEL* stream = sndss.stream[handle];
     SNDSTREAMREQUEST* request = &stream->Unknown00[stream->Unknown17];
     SNDUSERDATACBINFO info;
-    SNDSAMPLEDESC desc;
+    unsigned int totalframes; // retail keeps only the first word of the description here
     int i = 0;
     int j;
 
-    SNDI_patchtohdr(static_cast<char*>(chunk) + 8, &stream->newsf, &stream->newsa, &desc);
-    request->totalframes = desc.totalframes;
+    SNDI_patchtohdr(static_cast<char*>(chunk) + 8, &stream->newsf, &stream->newsa, reinterpret_cast<SNDSAMPLEDESC*>(&totalframes));
+    request->totalframes = totalframes;
     while (stream->newsa.puserdata[i] != 0) {
         info.type = 3;
         info.pdata = stream->newsa.puserdata[i];
@@ -273,7 +272,7 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsechunk);
 #ifdef SKIP_ASM
-// 95.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 99.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Handles one chunk of a stream's file; 0 when it was a header.
 extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
 {
@@ -300,7 +299,6 @@ extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_service);
 #ifdef SKIP_ASM
-// 94.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The streams' server: restarts those that waited for a new format, and feeds the chunks that have arrived to the
 // packet players that have room.
 extern "C" void SNDSTRMI_service(void)
@@ -558,7 +556,7 @@ extern "C" void SNDSTRMI_parsecountchunk(SNDSTREAMCHANNEL* stream, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsedata);
 #ifdef SKIP_ASM
-// 90.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 97.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Submits a data chunk to the packet player. The chunk has its length in frames, each channel's offset, then the
 // samples.
 extern "C" void SNDSTRMI_parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
@@ -579,7 +577,6 @@ extern "C" void SNDSTRMI_parseendchunk(SNDSTREAMCHANNEL* stream, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_isheld);
 #ifdef SKIP_ASM
-// 81.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Retail has the STREAM_state test laid out after the return 0. Tried one || condition, two nested forms and
 // other return types for STREAM_state (bool scores higher but cannot hold the 2).
 // Whether the request being parsed has to wait: until its hold time is buffered, or the file stream has nothing to add.
