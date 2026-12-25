@@ -516,12 +516,10 @@ extern "C" int func_001499E0(int a, cUnknown149138* state, int c, int d, int e, 
 
 INCLUDE_ASM("_Unknown/tu_001493F0", func_00149A90);
 #ifdef SKIP_ASM
-// 98.41%: register choice only
 extern "C" int func_00149A90(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {
     func_001493F0(a, reinterpret_cast<int>(state), c, d, e, f, g);
-    int choice = func_002109E0() % 2;
-    state->Unknown21C = choice;
+    int choice = state->Unknown21C = func_002109E0() % 2;
     if (d == 0x3C) {
         func_001478C8(state, 0, D_002AD6D0[choice][0]);
     } else if (d == 0x3D) {

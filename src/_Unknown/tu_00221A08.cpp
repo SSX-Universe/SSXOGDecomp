@@ -303,7 +303,7 @@ extern "C" void func_00222170(cObjUnknown346488* table)
     table->Unknown010 = 0;
     delete[] table->Unknown014;
     table->Unknown014 = 0;
-    func_00223348();
+    func_00223348(table);
     func_002227F8(table);
     table->FwdDiffCache.func_0021DCA8();
 }
@@ -679,9 +679,9 @@ void func_00223320(cObjUnknown346488* table, const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00221A08", func_00223348__Fv);
+INCLUDE_ASM("_Unknown/tu_00221A08", func_00223348__FP17cObjUnknown346488);
 #ifdef SKIP_ASM
-void func_00223348()
+void func_00223348(cObjUnknown346488* table)
 {
 }
 #endif

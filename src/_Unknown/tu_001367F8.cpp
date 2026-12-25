@@ -99,14 +99,10 @@ cAIUnknown5820::cAIUnknown5820()
 
 INCLUDE_ASM("_Unknown/tu_001367F8", func_00136A48__14cAIUnknown5820);
 #ifdef SKIP_ASM
-// 97.9%: retail loads the points before the factor, into the other register of the product.
 float cAIUnknown5820::func_00136A48()
 {
     float points = Unknown20 * 0.6786545f;
-    if (points < 0.0f) {
-        points = 0.0f;
-    }
-    return points;
+    return points < 0.0f ? 0.0f : points;
 }
 #endif
 

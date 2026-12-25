@@ -15,12 +15,11 @@
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", calcTilt__9cComputerRC6t4vect);
 #ifdef SKIP_ASM
-// 99.7%: one instruction apart.
 float cComputer::calcTilt(const t4vect& target)
 {
     const t4Vector& v = static_cast<const t4Vector&>(target);
-    t4Vector side = !(v - Unknown190 * (v * Unknown190));
-    float tilt = side * Unknown180;
+    t4Vector side = v - Unknown190 * (v * Unknown190);
+    float tilt = !side * Unknown180;
     if (Unknown86C != 1.0f) {
         tilt *= Unknown86C / 3.4743004f;
     }

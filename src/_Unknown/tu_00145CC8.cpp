@@ -1399,7 +1399,6 @@ void cUnknown148BD8::func_00148BD8(int first, int second)
 INCLUDE_ASM("_Unknown/tu_00145CC8", func_00148BE8);
 #ifdef SKIP_ASM
 // The clip mixer's constructor: its two lists and the reset.
-// 99.7%: a register
 extern "C" void* func_00148BE8(char* self)
 {
     *reinterpret_cast<int**>(self + 0x1D0) = D_002BBD98;
@@ -1413,8 +1412,8 @@ extern "C" void* func_00148BE8(char* self)
     reinterpret_cast<tUnknown1EAAF0*>(second)->func_001EADD0();
     reinterpret_cast<tUnknown1EAC20*>(self)->func_001EAC20();
     int* state = reinterpret_cast<int*>(self);
-    state[0x3AC / 4] = 0;
     state[0x3A8 / 4] = 0;
+    state[0x3AC / 4] = 0;
     state[0x3B0 / 4] = reinterpret_cast<int>(D_002AC220);
     return self;
 }

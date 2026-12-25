@@ -240,7 +240,7 @@ void func_00222C40(cObjUnknown346488* table, tPS2TGroup* group);
 void func_002227F8(cObjUnknown346488* table);
 void func_00223258(cObjUnknown346488* table, const char* name);
 void func_00223320(cObjUnknown346488* table, const char* name);
-void func_00223348();
+void func_00223348(cObjUnknown346488* table);
 tTexFlipRecord* func_00223350(cAIUnknownRefMan* man, int id);
 tRailResource* func_00223368(cAIUnknownRefMan* man, int id);
 // Loads every image of a shape file as a texture; returns the first one's number.
