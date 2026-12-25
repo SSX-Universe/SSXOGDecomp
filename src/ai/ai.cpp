@@ -161,7 +161,7 @@ static inline int soundBankState()
 // Whether the rider's models are loaded (cBoarderModel's flag, at 0x6580 of it in this game).
 static inline int isRiderLoaded(cBoarder* rider)
 {
-    return rider->Unknown79C.Unknown6580;
+    return rider->Model.Unknown6580;
 }
 
 static inline cReplay* gameReplay()
@@ -179,7 +179,7 @@ static inline cBxCamera* gameCamera()
 
 static inline tRaceRider* riderSettings(cBoarder* rider)
 {
-    return reinterpret_cast<tRaceRider*>(rider->Unknown464);
+    return reinterpret_cast<tRaceRider*>(rider->Entry);
 }
 
 INCLUDE_ASM("ai/ai", func_00100130__3cAI);
@@ -193,14 +193,14 @@ void cAI::func_00100130()
     CurrentAIState = AIS_Null;
     CurrentAIStateHandler = 0;
     AIStateName = 0;
-    UnknownDC = 0;
-    UnknownE0 = 0;
-    Unknown4F8 = 0;
-    Unknown4FC = -1;
-    Unknown500 = -1;
+    IsRestart = 0;
+    HasNewEntries = 0;
+    IsLoading = 0;
+    LoadingRider = -1;
+    LoadingSlot = -1;
     Unknown504 = new ("AISoundBuf", 0) char[0x41000];
     for (int i = 3; i >= 0; i--) {
-        Unknown6C[i] = 0;
+        Inputs[i] = 0;
     }
     InitPlayers();
 }
@@ -212,29 +212,29 @@ INCLUDE_ASM("ai/ai", InitPlayers__3cAI);
 // stack are stored in another order.
 void cAI::InitPlayers()
 {
-    Unknown7C = Unknown80 = Unknown84 = Unknown88 = 0;
+    NumberOfPlayersAllocated = NumberOfComputersAllocated = NumberOfExtraPlayers = NumberOfRidersAllocated = 0;
     for (int i = 0; i < 4; i++) {
-        Unknown6C[i] = new ("Controller", 0) cInput;
+        Inputs[i] = new ("Controller", 0) cInput;
     }
     for (int i = 0; i < raceSettings(gGameData).Race.Count; i++) {
         tRaceRider* rider = &D_0027B810.Riders[i];
         if (rider->Pad < 0) {
             ASSERT(rider->Pad < 4);
-            ASSERT(Unknown80 < 6);
-            Unknown9C[Unknown80] = new ("Computer", 0) cComputer(8);
-            Unknown9C[Unknown80]->func_00105050(Unknown88, reinterpret_cast<tRosterEntry*>(rider));
-            Boarders[Unknown88++] = Unknown9C[Unknown80++];
+            ASSERT(NumberOfComputersAllocated < 6);
+            Computers[NumberOfComputersAllocated] = new ("Computer", 0) cComputer(8);
+            Computers[NumberOfComputersAllocated]->func_00105050(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
         } else {
-            setDefaults(Unknown6C[Unknown7C], D_00285290.GetPad(rider->Pad));
-            Unknown8C[Unknown7C] = new ("Player", 0) cPlayer(8);
-            Unknown8C[Unknown7C]->func_00105050(Unknown88, reinterpret_cast<tRosterEntry*>(rider));
-            Unknown8C[Unknown7C]->setInput(Unknown6C[Unknown7C]);
-            Boarders[Unknown88++] = Unknown8C[Unknown7C++];
+            setDefaults(Inputs[NumberOfPlayersAllocated], D_00285290.GetPad(rider->Pad));
+            Players[NumberOfPlayersAllocated] = new ("Player", 0) cPlayer(8);
+            Players[NumberOfPlayersAllocated]->func_00105050(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
+            Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
         }
     }
     AsyncFile1.open("data/char/texps2.big", 0x10);
     AsyncFile0.open("data/char/mdlps2.big", 0x10);
-    reinterpret_cast<tUnknown1E9478*>(&Unknown124)->func_001E9528(reinterpret_cast<int>(&AsyncFile0), reinterpret_cast<int>(&AsyncFile1));
+    reinterpret_cast<tUnknown1E9478*>(&BoarderLoad)->func_001E9528(reinterpret_cast<int>(&AsyncFile0), reinterpret_cast<int>(&AsyncFile1));
 }
 #endif
 
@@ -243,7 +243,7 @@ INCLUDE_ASM("ai/ai", func_00100528__3cAIi);
 int cAI::func_00100528(int pad)
 {
     tRaceSettingsAll& settings = raceSettings(gGameData);
-    for (int i = 0; i < Unknown88; i++) {
+    for (int i = 0; i < NumberOfRidersAllocated; i++) {
         tRaceRider* rider = settings.Race.Riders + i;
         if (rider->Pad == pad) {
             return 1;
@@ -260,18 +260,18 @@ void cAI::func_00100570()
     if (CurrentAIStateHandler) {
         CurrentAIStateHandler->OnLoseState(*this);
     }
-    for (int i = 0; i < Unknown88; i++) {
+    for (int i = 0; i < NumberOfRidersAllocated; i++) {
         delete Boarders[i];
-        Unknown8C[i] = 0;
-        Unknown9C[i] = 0;
+        Players[i] = 0;
+        Computers[i] = 0;
         UnknownB4[i] = 0;
         Boarders[i] = 0;
     }
     for (int i = 0; i < 4; i++) {
-        if (Unknown6C[i]) {
-            delete Unknown6C[i];
+        if (Inputs[i]) {
+            delete Inputs[i];
         }
-        Unknown6C[i] = 0;
+        Inputs[i] = 0;
     }
     if (Unknown504) {
         D_002C56E8->BANK_UnLoad(5);
@@ -291,10 +291,10 @@ void cAI::func_001006F0(int load, int restart)
 {
     D_002852F8.getGame()->Unknown30->hideAll();
     tRaceSettingsAll& settings = raceSettings(gGameData);
-    Unknown4FC = -1;
-    Unknown4F8 = 0;
+    LoadingRider = -1;
+    IsLoading = 0;
     Tick = 0;
-    Unknown08 = 0.0f;
+    EventTimer = 0.0f;
     PreviousAIState = AIS_Null;
     PreviousAIStateHandler = 0;
     CurrentAIState = AIS_Null;
@@ -305,11 +305,11 @@ void cAI::func_001006F0(int load, int restart)
             Boarders[i]->func_00104FA8();
         }
         if (restart) {
-            Unknown4FC = -2;
-            Unknown4F8 = 1;
-            if (!UnknownE0 && !UnknownDC) {
+            LoadingRider = -2;
+            IsLoading = 1;
+            if (!HasNewEntries && !IsRestart) {
                 for (int i = 0; i < settings.Race.Count; i++) {
-                    Unknown124.func_001E8970(reinterpret_cast<char*>(Boarders[i]), 1);
+                    BoarderLoad.func_001E8970(reinterpret_cast<char*>(Boarders[i]), 1);
                 }
             }
         } else {
@@ -325,17 +325,17 @@ void cAI::func_001006F0(int load, int restart)
                 } else {
                     flags.func_001E9428();
                 }
-                if (UnknownE0 || UnknownDC) {
-                    func_001E9070(&Unknown124, Boarders[i], 1, flags);
+                if (HasNewEntries || IsRestart) {
+                    func_001E9070(&BoarderLoad, Boarders[i], 1, flags);
                 } else {
-                    func_001E9070(&Unknown124, Boarders[i], 0, flags);
+                    func_001E9070(&BoarderLoad, Boarders[i], 0, flags);
                 }
             }
         }
     }
     seedAIRandom(settings.Race.Seed);
     cEventPath* path = gPaths.getMainPath();
-    for (int i = 0; i < Unknown88; i++) {
+    for (int i = 0; i < NumberOfRidersAllocated; i++) {
         Boarders[i]->clearHighlights();
         Boarders[i]->func_00106578(path, gPaths.getStartPath(i));
         Boarders[i]->initAlways();
@@ -345,7 +345,7 @@ void cAI::func_001006F0(int load, int restart)
         }
     }
     for (int j = 5; j >= 0; j--) {
-        UnknownE4[j] = 0;
+        IsEyesViewHeld[j] = 0;
     }
     if (isLessonMode()) {
         if (load && !restart) {
@@ -379,8 +379,8 @@ void cAI::restart()
     gBucketMan.purgeBucket(0xD);
     gBucketMan.purgeBucket(4);
     raceSettings(gGameData).Race.Seed = BXrand();
-    UnknownDC = 1;
-    UnknownE0 = 0;
+    IsRestart = 1;
+    HasNewEntries = 0;
     func_001006F0(0, 0);
 }
 #endif
@@ -393,8 +393,8 @@ void cAI::func_00100BB8()
     gBucketMan.purgeBucket(0xD);
     gBucketMan.purgeBucket(4);
     raceSettings(gGameData).Race.Seed = BXrand();
-    UnknownE0 = 1;
-    UnknownDC = 0;
+    HasNewEntries = 1;
+    IsRestart = 0;
     cBxObjNode* node;
     while ((node = gBucketMan.first(8)) != 0) {
         gBucketMan.remove(node);
@@ -406,16 +406,16 @@ void cAI::func_00100BB8()
         tRaceRider* rider = &settings.Race.Riders[i];
         if (rider->Pad < 0) {
             ASSERT(numComputer < 6);
-            Unknown9C[numComputer]->func_00105050(i, reinterpret_cast<tRosterEntry*>(rider));
-            Boarders[i] = Unknown9C[numComputer++];
+            Computers[numComputer]->func_00105050(i, reinterpret_cast<tRosterEntry*>(rider));
+            Boarders[i] = Computers[numComputer++];
         } else {
             ASSERT(rider->Pad < 4);
-            Unknown8C[numHuman]->func_00105050(i, reinterpret_cast<tRosterEntry*>(rider));
-            Boarders[i] = Unknown8C[numHuman++];
+            Players[numHuman]->func_00105050(i, reinterpret_cast<tRosterEntry*>(rider));
+            Boarders[i] = Players[numHuman++];
         }
-        gBucketMan.add(Boarders[i]->Unknown5AE0, 8);
+        gBucketMan.add(Boarders[i]->Handler, 8);
     }
-    ASSERT(Unknown88 == numHuman + numComputer);
+    ASSERT(NumberOfRidersAllocated == numHuman + numComputer);
     func_001006F0(1, 1);
 }
 #endif
@@ -462,16 +462,16 @@ void cAI::func_00100E90(int arg)
     tRaceResults& results = settings.Results;
     int order[6];
     int keys[6];
-    for (int i = 0; i < Unknown88; i++) {
+    for (int i = 0; i < NumberOfRidersAllocated; i++) {
         cBoarder* boarder = Boarders[i];
         int score = 50000;
         tRaceCounts& counts = *reinterpret_cast<tRaceCounts*>(&boarder->getUnknown83D0());
-        if (boarder->Unknown418 < 0 && riderSettings(boarder)->Pad >= 0) {
-            boarder->Unknown418 = 0;
+        if (boarder->FinishTime < 0 && riderSettings(boarder)->Pad >= 0) {
+            boarder->FinishTime = 0;
         } else {
             score = boarder->estimateFinishTime();
         }
-        int index = *reinterpret_cast<int*>(boarder->Unknown464);
+        int index = *reinterpret_cast<int*>(boarder->Entry);
         results.Scores[index] = score;
         results.Counts[index] = counts;
         order[i] = i;
@@ -491,9 +491,9 @@ void cAI::func_00100E90(int arg)
             break;
         }
     }
-    SORT_shell(Unknown88, keys, order);
-    for (int i = 0; i < Unknown88; i++) {
-        results.Places[i] = order[*reinterpret_cast<int*>(Boarders[i]->Unknown464)];
+    SORT_shell(NumberOfRidersAllocated, keys, order);
+    for (int i = 0; i < NumberOfRidersAllocated; i++) {
+        results.Places[i] = order[*reinterpret_cast<int*>(Boarders[i]->Entry)];
     }
 }
 #endif
@@ -662,7 +662,7 @@ INCLUDE_ASM("ai/ai", func_00101488__3cAI);
 #ifdef SKIP_ASM
 void cAI::func_00101488()
 {
-    for (int i = 0; i < Unknown88; i++) {
+    for (int i = 0; i < NumberOfRidersAllocated; i++) {
         Boarders[i]->func_00107A58();
     }
 }
@@ -673,40 +673,40 @@ INCLUDE_ASM("ai/ai", func_001014F0__3cAIi);
 // 96.1%: s0/s1 are swapped (retail keeps the manager in s0) and the loader pointer is taken one instruction later.
 void cAI::func_001014F0(int arg)
 {
-    if (!Unknown4F8) {
+    if (!IsLoading) {
         return;
     }
     int started = 0;
     int done = 1;
-    if (Unknown4FC == -2) {
-        Unknown4FC = 0;
+    if (LoadingRider == -2) {
+        LoadingRider = 0;
         tPartFlags flags;
         if (arg && riderSettings(Boarders[0])->Pad >= 0) {
             flags.func_001E93D8();
         } else {
             flags.func_001E9428();
         }
-        Unknown500 = func_001E9718(&Unknown124, Boarders[Unknown4FC], 1, flags);
-    } else if (Unknown500 >= 0) {
-        tUnknown1E8970* loader = &Unknown124;
+        LoadingSlot = func_001E9718(&BoarderLoad, Boarders[LoadingRider], 1, flags);
+    } else if (LoadingSlot >= 0) {
+        tUnknown1E8970* loader = &BoarderLoad;
         started = 1;
-        if (!loader->func_001E95F8(Unknown500)) {
+        if (!loader->func_001E95F8(LoadingSlot)) {
             done = 0;
-        } else if (Unknown4FC >= 0) {
-            loader->func_001E9AE8(Unknown500);
-            loader->func_001E9538(Unknown500);
-            if (++Unknown4FC < Unknown88) {
+        } else if (LoadingRider >= 0) {
+            loader->func_001E9AE8(LoadingSlot);
+            loader->func_001E9538(LoadingSlot);
+            if (++LoadingRider < NumberOfRidersAllocated) {
                 tPartFlags flags;
-                if (arg && riderSettings(Boarders[Unknown4FC])->Pad >= 0) {
+                if (arg && riderSettings(Boarders[LoadingRider])->Pad >= 0) {
                     flags.func_001E93D8();
                 } else {
                     flags.func_001E9428();
                 }
                 done = 0;
-                Unknown500 = func_001E9718(loader, Boarders[Unknown4FC], 1, flags);
+                LoadingSlot = func_001E9718(loader, Boarders[LoadingRider], 1, flags);
             } else {
-                Unknown500 = -1;
-                Unknown4FC = -1;
+                LoadingSlot = -1;
+                LoadingRider = -1;
             }
         }
     }
@@ -715,15 +715,15 @@ void cAI::func_001014F0(int arg)
     if (result && done && showing) {
         D_002852F8.getGame()->Unknown30->func_001A32C8(8, -1);
         if (started) {
-            if (Unknown500 >= 0) {
-                tUnknown1E8970* loader = &Unknown124;
-                loader->func_001E95F8(Unknown500);
-                loader->func_001E9AE8(Unknown500);
-                loader->func_001E9538(Unknown500);
+            if (LoadingSlot >= 0) {
+                tUnknown1E8970* loader = &BoarderLoad;
+                loader->func_001E95F8(LoadingSlot);
+                loader->func_001E9AE8(LoadingSlot);
+                loader->func_001E9538(LoadingSlot);
             }
-            Unknown500 = -1;
+            LoadingSlot = -1;
         }
-        Unknown4F8 = 0;
+        IsLoading = 0;
     } else {
         D_002852F8.getGame()->Unknown30->showOverlay(8, -1);
     }
@@ -739,14 +739,14 @@ void cPreRaceHandler::func_00101730(cAI& ai)
     cGameData* table = &gGameData;
     switch (reinterpret_cast<tGameSettingsView*>(table)->Race.Race.Mode) {
     case 3:
-        if (ai.Unknown7C == 1) {
+        if (ai.NumberOfPlayersAllocated == 1) {
             Unknown08 = 1;
         } else {
             Unknown08 = 2;
         }
         break;
     case 2:
-        if (ai.Unknown7C == 1) {
+        if (ai.NumberOfPlayersAllocated == 1) {
             Unknown08 = 4;
         } else {
             Unknown08 = 5;
@@ -793,9 +793,9 @@ void cPreRaceHandler::OnGainState(cAI& ai)
     D_002852F8.getGame()->Unknown30->hideAll();
     func_00101730(ai);
     D_002852F8.getGame()->func_00103700();
-    if (ai.UnknownDC) {
+    if (ai.IsRestart) {
         func_001020D0(ai);
-    } else if (ai.UnknownE0) {
+    } else if (ai.HasNewEntries) {
         func_00101D88(ai);
     } else {
         func_00101D28(ai);
@@ -836,7 +836,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
     }
     switch (State) {
     case 0:
-        if (ai.Unknown4F8) {
+        if (ai.IsLoading) {
             if (done) {
                 func_00101D88(ai);
             }
@@ -850,18 +850,18 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         }
         break;
     case 1:
-        if (!ai.Unknown4F8) {
+        if (!ai.IsLoading) {
             func_00101E30(ai);
         }
         break;
     case 2:
         if (pressed || done) {
-            ASSERT(!ai.Unknown4F8);
+            ASSERT(!ai.IsLoading);
             func_00101EA8(ai);
         }
         break;
     case 3:
-        if (!ai.Unknown4F8) {
+        if (!ai.IsLoading) {
             if (!Unknown08 || pressed) {
                 D_002852F8.getGame()->Unknown30->func_001A32C8(3, -1);
                 func_00101FD8(ai);
@@ -869,7 +869,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         }
         break;
     case 4:
-        ASSERT(!ai.Unknown4F8);
+        ASSERT(!ai.IsLoading);
         D_002C56E8->func_001F8B30(5);
         if (pressed) {
             D_002C56E8->STREAM_Purge(2);
@@ -892,7 +892,7 @@ INCLUDE_ASM("ai/ai", OnLoseState__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cPreRaceHandler::OnLoseState(cAI& ai)
 {
-    ASSERT(ai.Unknown4F8);
+    ASSERT(ai.IsLoading);
     D_002852F8.getGame()->func_001036F0();
 }
 #endif
@@ -901,7 +901,7 @@ INCLUDE_ASM("ai/ai", func_00101D28__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cPreRaceHandler::func_00101D28(cAI& ai)
 {
-    ai.Unknown4F8 = 1;
+    ai.IsLoading = 1;
     func_00147438(&D_002795B8);
     State = 0;
     {
@@ -916,8 +916,8 @@ INCLUDE_ASM("ai/ai", func_00101D88__15cPreRaceHandlerR3cAI);
 // 96.6%: retail computes &Names[1] (addiu 4) and keeps the set number in v0, not v1.
 void cPreRaceHandler::func_00101D88(cAI& ai)
 {
-    if (ai.UnknownE0) {
-        ai.Unknown4F8 = 1;
+    if (ai.HasNewEntries) {
+        ai.IsLoading = 1;
         func_00147438(&D_002795B8);
         if (func_00101818()) {
             D_002C56E8->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, ai.Unknown504, 0x41000);
@@ -959,17 +959,17 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
     }
     if (func_00101818()) {
         D_002C56E8->BANK_UnLoad(5);
-        ai.Unknown4F8 = 1;
+        ai.IsLoading = 1;
         D_002795B8.func_00146DF0();
         if (func_00101818()) {
-            for (int i = 0; i < ai.Unknown88; i++) {
+            for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 cBoarder* rider = ai.Boarders[i];
                 if (riderSettings(rider)->Pad >= 0) {
                     rider->func_00104FA8();
-                    ASSERT(ai.Unknown500);
+                    ASSERT(ai.LoadingSlot);
                     tPartFlags flags;
                     flags.func_001E93F0();
-                    ai.Unknown500 = func_001E9718(&ai.Unknown124, ai.Boarders[i], 1, flags);
+                    ai.LoadingSlot = func_001E9718(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
                     break;
                 }
             }
@@ -983,7 +983,7 @@ INCLUDE_ASM("ai/ai", func_00101FD8__15cPreRaceHandlerR3cAI);
 void cPreRaceHandler::func_00101FD8(cAI& ai)
 {
     int skip = ai.hasCountdown();
-    for (int i = 0; i < ai.Unknown88; i++) {
+    for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->func_00107AF0(skip);
     }
     State = 4;
@@ -1011,7 +1011,7 @@ INCLUDE_ASM("ai/ai", func_001020D0__15cPreRaceHandlerR3cAI);
 void cPreRaceHandler::func_001020D0(cAI& ai)
 {
     int skip = ai.hasCountdown();
-    for (int i = 0; i < ai.Unknown88; i++) {
+    for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->func_00107AF0(skip);
     }
     State = 5;
@@ -1062,11 +1062,11 @@ void cCountdownHandler::OnGainState(cAI& ai)
         restartScript(&gCourseData, 0);
         ai.startModeScripts();
         if (!ai.isLessonMode()) {
-            ai.Unknown08 = -300.0f;
+            ai.EventTimer = -300.0f;
             D_002852F8.getGame()->Unknown30->showOverlay(4, -1);
         }
     }
-    for (int i = 0; i < ai.Unknown88; i++) {
+    for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->waitAtGate(skip);
     }
 }
@@ -1076,8 +1076,8 @@ INCLUDE_ASM("ai/ai", OnUpdate__17cCountdownHandlerR3cAI);
 #ifdef SKIP_ASM
 void cCountdownHandler::OnUpdate(cAI& ai)
 {
-    ai.Unknown08 = ai.Unknown08 + 2.0f;
-    if (ai.Unknown08 >= 0.0f) {
+    ai.EventTimer = ai.EventTimer + 2.0f;
+    if (ai.EventTimer >= 0.0f) {
         ai.setAIState(AIS_Race);
         if (ai.hasCountdown()) {
             restartScript(&gCourseData, 1);
@@ -1090,7 +1090,7 @@ void cCountdownHandler::OnUpdate(cAI& ai)
     } else {
         cReplay* replay = gameReplay();
         if (!replay || !replay->isPlayback()) {
-            if (EA::Math::floatToInt(ai.Unknown08) % 60 == 0) {
+            if (EA::Math::floatToInt(ai.EventTimer) % 60 == 0) {
                 D_002C56E8->func_001FEB30();
             }
         }
@@ -1111,15 +1111,15 @@ void cRaceHandler::OnGainState(cAI& ai)
 {
     int i;
     for (i = 5; i >= 0; i--) {
-        ai.UnknownE4[i] = 0;
+        ai.IsEyesViewHeld[i] = 0;
     }
     tRaceSettingsAll& settings = raceSettings(gGameData);
     if (settings.Race.Mode == 3 || settings.Race.Mode == 5) {
-        ai.Unknown08 = (gVenueRecords + settings.Race.Track)->Unknown0C / 100.0f;
+        ai.EventTimer = (gVenueRecords + settings.Race.Track)->Unknown0C / 100.0f;
     } else {
-        ai.Unknown08 = 0.0f;
+        ai.EventTimer = 0.0f;
     }
-    for (i = 0; i < ai.Unknown88; i++) {
+    for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->launchFromGate();
     }
 }
@@ -1131,19 +1131,19 @@ INCLUDE_ASM("ai/ai", OnUpdate__12cRaceHandlerR3cAI);
 void cRaceHandler::OnUpdate(cAI& ai)
 {
     int i;
-    for (i = 0; i < ai.Unknown88; i++) {
+    for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->func_00107DB8();
     }
     func_00103DF8(this, ai);
     func_001037F0(ai);
     if (raceSettings(gGameData).Race.Mode == 3 || raceSettings(gGameData).Race.Mode == 5) {
-        ai.Unknown08 -= 1.0f / 60.0f;
-        bool expired = ai.Unknown08 <= 0.0f;
+        ai.EventTimer -= 1.0f / 60.0f;
+        bool expired = ai.EventTimer <= 0.0f;
         int racing = 0;
         if (expired) {
-            ai.Unknown08 = 0.0f;
-            for (i = 0; i < ai.Unknown88; i++) {
-                if (!(ai.Boarders[i]->Unknown418 >= 0)) {
+            ai.EventTimer = 0.0f;
+            for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
+                if (!(ai.Boarders[i]->FinishTime >= 0)) {
                     racing = 1;
                 }
                 ai.Boarders[i]->func_0010A1B8();
@@ -1153,16 +1153,16 @@ void cRaceHandler::OnUpdate(cAI& ai)
             D_002C56E8->func_001F20D8();
         }
     } else {
-        ai.Unknown08 += 1.0f / 60.0f;
+        ai.EventTimer += 1.0f / 60.0f;
     }
     if (!D_002852F8.getGame()->LessonMan) {
         int finished = 1;
-        if (ai.Unknown7C > 0) {
-            for (i = 0; i < ai.Unknown7C && finished; i++) {
-                finished = ai.Unknown8C[i]->hasFinishedWaiting();
+        if (ai.NumberOfPlayersAllocated > 0) {
+            for (i = 0; i < ai.NumberOfPlayersAllocated && finished; i++) {
+                finished = ai.Players[i]->hasFinishedWaiting();
             }
         } else {
-            for (i = 0; i < ai.Unknown88 && finished; i++) {
+            for (i = 0; i < ai.NumberOfRidersAllocated && finished; i++) {
                 finished = ai.Boarders[i]->hasFinishedWaiting();
             }
         }
@@ -1181,15 +1181,15 @@ void cAI::func_00102778()
     if (game->Unknown14->CurrentAIState != AIS_Race || (game->Unknown38 && game->Unknown38->isPlayback())) {
         return;
     }
-    for (int i = 0; i < Unknown7C; i++) {
-        cPlayer* player = Unknown8C[i];
-        if (func_00181688(player->Unknown870, 0x20)) {
+    for (int i = 0; i < NumberOfPlayersAllocated; i++) {
+        cPlayer* player = Players[i];
+        if (func_00181688(player->Input, 0x20)) {
             D_002C56E8->func_001FC4C0();
             player->getViewCamera()->func_0015F100();
-        } else if (UnknownE4[i] && func_00181638(player->Unknown870, 0x21)) {
+        } else if (IsEyesViewHeld[i] && func_00181638(player->Input, 0x21)) {
             player->getViewCamera()->func_0015F170(1);
         } else {
-            UnknownE4[i] = func_00181688(player->Unknown870, 0x21);
+            IsEyesViewHeld[i] = func_00181688(player->Input, 0x21);
             player->getViewCamera()->func_0015F170(0);
         }
     }
@@ -1239,18 +1239,18 @@ void cEndRaceHandler::func_00102908(cAI& ai)
         cBxCamera* camera = gameCamera();
         camera->func_0015DA00("EndRaceLoad");
     }
-    for (int i = 0; i < ai.Unknown88; i++) {
+    for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->func_00107C60();
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
-            ASSERT(ai.Unknown500);
+            ASSERT(ai.LoadingSlot);
             ai.Boarders[i]->func_00104FA8();
-            ASSERT(ai.Unknown7C);
+            ASSERT(ai.NumberOfPlayersAllocated);
             tPartFlags flags;
             flags.func_001E9428();
-            ai.Unknown500 = func_001E9718(&ai.Unknown124, ai.Boarders[i], 1, flags);
+            ai.LoadingSlot = func_001E9718(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
         }
     }
-    ai.Unknown4F8 = 1;
+    ai.IsLoading = 1;
     D_002795B8.func_00146DF0();
 }
 #endif
@@ -1259,12 +1259,12 @@ INCLUDE_ASM("ai/ai", func_001029F0__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndRaceHandler::func_001029F0(cAI& ai)
 {
-    if (static_cast<unsigned int>(Unknown04 - 2) < 2) {
+    if (static_cast<unsigned int>(Step - 2) < 2) {
         func_00102908(ai);
     } else {
         D_002852F8.getGame()->Unknown38->stopAutoReplay();
     }
-    Unknown04 = kEndRaceStep5;
+    Step = kEndRaceStep5;
 }
 #endif
 
@@ -1283,12 +1283,12 @@ INCLUDE_ASM("ai/ai", func_00102AA0__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndRaceHandler::func_00102AA0(cAI& ai)
 {
-    if (static_cast<unsigned int>(Unknown04 - 2) < 2) {
+    if (static_cast<unsigned int>(Step - 2) < 2) {
         func_00102908(ai);
     } else {
         D_002852F8.getGame()->Unknown38->stopAutoReplay();
     }
-    Unknown04 = kEndRaceStep4;
+    Step = kEndRaceStep4;
 }
 #endif
 
@@ -1296,7 +1296,7 @@ INCLUDE_ASM("ai/ai", func_00102AF8__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndRaceHandler::func_00102AF8(cAI& ai)
 {
-    Unknown04 = kEndRaceStep6;
+    Step = kEndRaceStep6;
     D_002852F8.getGame()->Unknown38->stopAutoReplay();
     stopScript(gameCamera());
     gGameData.func_00154518();
@@ -1318,9 +1318,9 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     D_002852F8.getGame()->func_00103700();
     D_002C56E8->func_00207088(9);
     gGameData.func_00155D30();
-    Unknown08 = 0;
+    FirstScene = 0;
     tRaceSettingsAll& settings = raceSettings(gGameData);
-    if (ai.Unknown7C == 1) {
+    if (ai.NumberOfPlayersAllocated == 1) {
         int mode = settings.Race.Mode;
         if (static_cast<unsigned int>(mode - 2) < 4) {
             int result = 3;
@@ -1335,15 +1335,15 @@ void cEndRaceHandler::OnGainState(cAI& ai)
                 }
             }
             if (result == 3) {
-                Unknown08 = 2;
+                FirstScene = 2;
             } else {
-                Unknown08 = gGameData.isLastCourse() ? 3 : 1;
+                FirstScene = gGameData.isLastCourse() ? 3 : 1;
             }
             if (static_cast<unsigned int>(mode - 2) < 2 && result != 0) {
-                Unknown08 = 0;
+                FirstScene = 0;
             }
             if (mode == 4 && func_00154078(&gGameData) != 3 && result != 3) {
-                Unknown08 = 0;
+                FirstScene = 0;
             }
         }
     }
@@ -1364,35 +1364,35 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             D_002852F8.getGame()->Unknown30->showOverlay(1, -1);
         }
     }
-    if (Unknown08 == 0) {
-        Unknown04 = kEndRaceStep0;
+    if (FirstScene == 0) {
+        Step = kEndRaceStep0;
         return;
     }
     {
         cBxCamera* camera = gameCamera();
         camera->func_0015DA00("EndRaceLoad");
     }
-    for (int i = 0; i < ai.Unknown88; i++) {
+    for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
-            ASSERT(ai.Unknown500);
-            ASSERT(ai.Unknown7C);
+            ASSERT(ai.LoadingSlot);
+            ASSERT(ai.NumberOfPlayersAllocated);
             ai.Boarders[i]->func_00107BC8(1);
             ai.Boarders[i]->func_00104FA8();
             tPartFlags flags;
             flags.func_001E9448();
-            ai.Unknown500 = func_001E9718(&ai.Unknown124, ai.Boarders[i], 1, flags);
+            ai.LoadingSlot = func_001E9718(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
         } else {
             ai.Boarders[i]->func_00107BC8(0);
         }
     }
-    ai.Unknown4F8 = 1;
+    ai.IsLoading = 1;
     func_00147440(&D_002795B8);
-    if (Unknown08 == 2) {
+    if (FirstScene == 2) {
         D_002C56E8->ASYNCSYS_QueueLoad("|data\\audio\\losecharsp.bnk", 5, ai.Unknown504, 0x41000);
-    } else if (Unknown08 == 1) {
+    } else if (FirstScene == 1) {
         D_002C56E8->ASYNCSYS_QueueLoad("|data\\audio\\wincharsp.bnk", 5, ai.Unknown504, 0x41000);
     }
-    Unknown04 = kEndRaceStep1;
+    Step = kEndRaceStep1;
 }
 #endif
 
@@ -1401,17 +1401,17 @@ INCLUDE_ASM("ai/ai", OnUpdate__15cEndRaceHandlerR3cAI);
 // 98.4%: the step is held in v1 where retail keeps it in s0, and loaded before the time.
 void cEndRaceHandler::OnUpdate(cAI& ai)
 {
-    tEndRaceStep step = Unknown04;
-    ai.Unknown08 += 1.0f / 60.0f;
+    tEndRaceStep step = Step;
+    ai.EventTimer += 1.0f / 60.0f;
     if (step == kEndRaceStep1) {
         ai.func_001014F0(0);
-        if (!ai.Unknown4F8) {
-            if (Unknown08 == 2) {
+        if (!ai.IsLoading) {
+            if (FirstScene == 2) {
                 {
                     cBxCamera* camera = gameCamera();
                     camera->func_0015DA00("EndRaceNeg");
                 }
-            } else if (Unknown08 == 3) {
+            } else if (FirstScene == 3) {
                 {
                     cBxCamera* camera = gameCamera();
                     camera->func_0015DA00("EndRaceBF");
@@ -1422,13 +1422,13 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
                     camera->func_0015DA00("EndRacePos");
                 }
             }
-            Unknown04 = kEndRaceStep2;
+            Step = kEndRaceStep2;
             debug_printf("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), MEM_largestunused());
         }
     } else if (step == kEndRaceStep2) {
-        ASSERT(!ai.Unknown4F8);
+        ASSERT(!ai.IsLoading);
         if (!isScriptPlaying(gameCamera())) {
-            Unknown04 = kEndRaceStep3;
+            Step = kEndRaceStep3;
             {
                 cBxCamera* camera = gameCamera();
                 camera->func_0015DA00("PostHiRes");
@@ -1436,23 +1436,23 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
         }
     } else if (step == kEndRaceStep4) {
         ai.func_001014F0(0);
-        if (!ai.Unknown4F8) {
+        if (!ai.IsLoading) {
             cOverlayMan* overlays = D_002852F8.getGame()->Unknown30;
             overlays->func_001A32C8(1, -1);
             overlays->showOverlay(9, -1);
             reinterpret_cast<int*>(overlays->getReplayOverlay())[0x188 / 4] = 1;
             overlays->getReplayOverlay()->func_001E5608(1);
             stopScript(gameCamera());
-            Unknown04 = kEndRaceStep0;
+            Step = kEndRaceStep0;
         }
     } else if (step == kEndRaceStep5) {
         ai.func_001014F0(0);
-        if (!ai.Unknown4F8) {
+        if (!ai.IsLoading) {
             D_002852F8.getGame()->func_00189640();
         }
     } else if (step == kEndRaceStep0) {
         if (!D_002852F8.getGame()->Unknown38->AutoReplay) {
-            for (int i = 0; i < ai.Unknown88; i++) {
+            for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 if (riderSettings(ai.Boarders[i])->Pad >= 0 && ai.Boarders[i]->hasReacted()) {
                     D_002852F8.getGame()->func_00103700();
                     D_002852F8.getGame()->Unknown38->startAutoReplay();
@@ -1493,7 +1493,7 @@ void cPostAI::update()
             boarder->func_00113180();
         }
         boarder->func_00110E58();
-        boarder->Unknown42C = boarder->Unknown16C;
+        boarder->PrevGridCell = boarder->GridCell;
     }
     D_002852F8.getGame()->Unknown14->func_00102778();
 }
@@ -1517,7 +1517,7 @@ void cPostAI::func_001032D0()
             boarder->func_00113180();
         }
         boarder->func_00110E58();
-        boarder->Unknown42C = boarder->Unknown16C;
+        boarder->PrevGridCell = boarder->GridCell;
     }
     D_002852F8.getGame()->Unknown28->sortEdges();
     D_002852F8.getGame()->Unknown28->sortPairs();
@@ -1562,7 +1562,7 @@ INCLUDE_ASM("ai/ai", func_00103560__3cAI);
 #ifdef SKIP_ASM
 int cAI::func_00103560()
 {
-    return Unknown7C + Unknown84;
+    return NumberOfPlayersAllocated + NumberOfExtraPlayers;
 }
 #endif
 
@@ -1570,7 +1570,7 @@ INCLUDE_ASM("ai/ai", func_00103570__3cAI);
 #ifdef SKIP_ASM
 int cAI::func_00103570()
 {
-    return Unknown88 - Unknown84;
+    return NumberOfRidersAllocated - NumberOfExtraPlayers;
 }
 #endif
 
@@ -1578,7 +1578,7 @@ INCLUDE_ASM("ai/ai", getNumPadPlayers__3cAI);
 #ifdef SKIP_ASM
 int cAI::getNumPadPlayers()
 {
-    return Unknown88 - (Unknown80 + Unknown84);
+    return NumberOfRidersAllocated - (NumberOfComputersAllocated + NumberOfExtraPlayers);
 }
 #endif
 
@@ -1586,7 +1586,7 @@ INCLUDE_ASM("ai/ai", func_00103598__3cAI);
 #ifdef SKIP_ASM
 float cAI::func_00103598()
 {
-    return Unknown08;
+    return EventTimer;
 }
 #endif
 
@@ -1618,7 +1618,7 @@ INCLUDE_ASM("ai/ai", __3cAIi);
 #ifdef SKIP_ASM
 cAI::cAI(int bucket) : cBxObjNode(bucket)
 {
-    Unknown124.func_001E94D0();
+    BoarderLoad.func_001E94D0();
 }
 #endif
 
@@ -1626,7 +1626,7 @@ INCLUDE_ASM("ai/ai", _$_3cAI);
 #ifdef SKIP_ASM
 cAI::~cAI()
 {
-    func_001E9510(&Unknown124, 2);
+    func_001E9510(&BoarderLoad, 2);
 }
 #endif
 

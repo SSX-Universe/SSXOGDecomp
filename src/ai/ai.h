@@ -278,7 +278,7 @@ void func_0016C228(cWorldCircuit* out, int count, tRosterEntry* entries);
 // The state block the replay saves (a base of cAI), 0x0C into the cAI: 0x20 bytes, marker 0xDEADBEF1.
 class cAIState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // the race time
+    /* 0x08 */ float EventTimer; // the race time; descriptive name
     /* 0x0C */ int Tick;
     /* 0x10 */ int SortIndex;        // the next number for a sorted object node
     /* 0x14 */ int NoSortIndex;      // the same for the others

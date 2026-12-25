@@ -769,7 +769,7 @@ float func_001377D0(cRiderMetrix* scoring, int which, int fakie, int steep)
     } else {
         repeats = 0;
     }
-    if (scoring->Rider->Unknown418 >= 0) {
+    if (scoring->Rider->FinishTime >= 0) {
         scoring->func_00137BC0();
         scoring->Multiplier = 1.0f;
         return 0.0f;
@@ -1234,13 +1234,13 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (D_002852F8.getGame()->LessonMan) {
         return;
     }
-    int player = reinterpret_cast<const tScoringRiderEntry*>(rider->Unknown464)->Unknown54;
+    int player = reinterpret_cast<const tScoringRiderEntry*>(rider->Entry)->Unknown54;
     if (player < 0) {
         return;
     }
     int* done = gGameData.func_00154A38(player);
     int* done2 = gGameData.func_00154A70(
-        reinterpret_cast<const tScoringRiderEntry*>(scoring->Rider->Unknown464)->Unknown54);
+        reinterpret_cast<const tScoringRiderEntry*>(scoring->Rider->Entry)->Unknown54);
     int first = D_00284E18[done[0]] * 50;
     int found = -1;
     for (int i = first; i < first + 50; i++) {
@@ -1274,8 +1274,8 @@ bool cRiderMetrix::func_00138820()
 {
     bool result = false;
     cBoarder* rider = Rider;
-    if (D_002852F8.getGame()->func_001880F0(rider->Unknown460)) {
-        result = Rider->Unknown418 < 0;
+    if (D_002852F8.getGame()->func_001880F0(rider->AIIndex)) {
+        result = Rider->FinishTime < 0;
     }
     return result;
 }

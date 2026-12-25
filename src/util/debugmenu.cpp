@@ -246,7 +246,7 @@ cGameOptionsMenu::cGameOptionsMenu()
 {
     AIPaused = D_002852F8.getGame()->isPaused();
     EndRank = 1;
-    EndRankItem.setMinMax(1, D_002852F8.getGame()->Unknown14->Unknown88);
+    EndRankItem.setMinMax(1, D_002852F8.getGame()->Unknown14->NumberOfRidersAllocated);
     addItem(&Title, -1);
     addItem(&Space, -1);
     addItem(&GameRateItem, -1);

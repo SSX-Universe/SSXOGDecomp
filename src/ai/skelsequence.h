@@ -11,14 +11,14 @@
 
 class cSkelSequenceState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08;
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ float Unknown14;
-    /* 0x18 */ unsigned int Unknown18;
+    /* 0x08 */ float Weight;
+    /* 0x0C */ float FadeSpeed;
+    /* 0x10 */ float FrameRateFactor;
+    /* 0x14 */ float HeadingOffset;
+    /* 0x18 */ unsigned int GraftingMask;
     /* 0x1C */ char Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24;
+    /* 0x20 */ int IsLooping;
+    /* 0x24 */ int HasExpired;
     /* 0x28 */ int Unknown28;
 };
 

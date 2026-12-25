@@ -65,7 +65,7 @@ INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6620__FP20tBoarderRenderRecordP20tB
 // side of a ribbon has the record's alpha, the other the table's.
 void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
 {
-    const float* colour = record->Unknown1C8.Values; // alpha first
+    const float* colour = record->Colour.Values; // alpha first
     float fade[4] = { colour[0], colour[1], colour[2], colour[3] };
     tBxVertex vertices[16];
 
@@ -77,9 +77,9 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
 
     // the first ribbon
     {
-        const float* alpha = &D_00296B90[7 - record->Unknown1C4];
+        const float* alpha = &D_00296B90[7 - record->Count];
         fade[0] = *alpha;
-        int index = record->Unknown1C0;
+        int index = record->NextSlot;
         vertices[0].R = static_cast<int>(fade[1] * 128.0f);
         vertices[0].G = static_cast<int>(fade[2] * 128.0f);
         vertices[0].B = static_cast<int>(fade[3] * 128.0f);
@@ -91,7 +91,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
         vertices[1].A = static_cast<int>(colour[0] * 128.0f);
         vertices[1].Position = reinterpret_cast<const t4Vector*>(newest)[1];
         int count = 2;
-        for (int i = 0; i < record->Unknown1C4; i++) {
+        for (int i = 0; i < record->Count; i++) {
             index--;
             if (index < 0) {
                 index = 6;
@@ -116,9 +116,9 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
     }
     // the second
     {
-        const float* alpha = &D_00296B90[7 - record->Unknown1C4];
+        const float* alpha = &D_00296B90[7 - record->Count];
         fade[0] = *alpha;
-        int index = record->Unknown1C0;
+        int index = record->NextSlot;
         vertices[0].R = static_cast<int>(fade[1] * 128.0f);
         vertices[0].G = static_cast<int>(fade[2] * 128.0f);
         vertices[0].B = static_cast<int>(fade[3] * 128.0f);
@@ -130,7 +130,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
         vertices[1].A = static_cast<int>(colour[0] * 128.0f);
         vertices[1].Position = reinterpret_cast<const t4Vector*>(newest)[3];
         int count = 2;
-        for (int i = 0; i < record->Unknown1C4; i++) {
+        for (int i = 0; i < record->Count; i++) {
             index--;
             if (index < 0) {
                 index = 6;

@@ -744,7 +744,7 @@ void cBoostNode::update()
             if (owner->ObjNodeType == 0x1A) {
                 cBoarder* rider = static_cast<cBoarderHandler*>(owner);
                 tCollideInfo collide;
-                cWorldBoarder shape(&rider->Unknown470, true);
+                cWorldBoarder shape(&rider->SphereTree, true);
                 if (intersectInstance(&shape, &collide) > 0.0f) {
                     alive = true;
                     applyBoost(rider);
@@ -765,7 +765,7 @@ INCLUDE_ASM("object/railmannode", applyBoost__10cBoostNodeP8cBoarder);
 // Pushes a rider until it moves at the node's top speed along the push.
 void cBoostNode::applyBoost(cBoarder* rider)
 {
-    t4Vector& velocity = static_cast<t4Vector&>(rider->Unknown150);
+    t4Vector& velocity = static_cast<t4Vector&>(rider->Velocity);
     float speed = MaxSpeed - velocity * Boost;
     if (speed > 0.0f) {
         t4Vector push = Boost * (speed * Drag * (1.0f / 60.0f));
@@ -808,7 +808,7 @@ cLapBoostNode::cLapBoostNode(const int bucket, tInstanceRecord* inst, tMakeLapBo
     StateMaxSpeed = data->Unknown10 * 100.0f;
     StateDrag = data->Unknown0C;
     for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
-        StateUnknown28[i] = D_002852F8.getGame()->func_00189B78(i)->Unknown114;
+        StateUnknown28[i] = D_002852F8.getGame()->func_00189B78(i)->LapsLeft;
         StateUnknown34[i] = 0;
     }
     Unknown70.setOwner(this);
@@ -853,37 +853,37 @@ void cLapBoostNode::update()
             continue;
         }
         cBoarder* rider = static_cast<cBoarderHandler*>(owner);
-        if (StateUnknown28[rider->Unknown460] >= rider->Unknown114) {
-            StateUnknown28[rider->Unknown460]--;
+        if (StateUnknown28[rider->AIIndex] >= rider->LapsLeft) {
+            StateUnknown28[rider->AIIndex]--;
         }
-        touched[rider->Unknown460] = 1;
-        if (StateUnknown28[rider->Unknown460] < 0) {
+        touched[rider->AIIndex] = 1;
+        if (StateUnknown28[rider->AIIndex] < 0) {
             continue;
         }
-        if (rider->Unknown424 == 6) {
-            static_cast<t4Vector&>(rider->Unknown150) *= 0.95f;
+        if (rider->MotionState == 6) {
+            static_cast<t4Vector&>(rider->Velocity) *= 0.95f;
             continue;
         }
-        if (rider->Unknown424 == 5) {
-            rider->Unknown150.Vector.X *= 0.95f;
-            rider->Unknown150.Vector.Y *= 0.95f;
+        if (rider->MotionState == 5) {
+            rider->Velocity.Vector.X *= 0.95f;
+            rider->Velocity.Vector.Y *= 0.95f;
             // The rider's body while he wipes out.
-            rider->Unknown5AE0->cWipeOutMotion::Unknown70.setV(static_cast<t4Vector&>(rider->Unknown150));
+            rider->Handler->cWipeOutMotion::Body.setV(static_cast<t4Vector&>(rider->Velocity));
         }
         t4Vector offset((Instance->m_fvMax + Instance->m_fvMin) * 0.5f, 1.0f);
-        offset -= static_cast<t4Vector&>(rider->Unknown140);
+        offset -= static_cast<t4Vector&>(rider->Position);
         offset.Vector.Z = 0.0f;
-        if (~offset <= 1000.0f || StateUnknown34[rider->Unknown460]) {
-            if (StateUnknown34[rider->Unknown460] == 0) {
+        if (~offset <= 1000.0f || StateUnknown34[rider->AIIndex]) {
+            if (StateUnknown34[rider->AIIndex] == 0) {
                 offset = !offset;
                 offset *= 20.0f;
                 offset.Vector.Z = 10.0f;
-                static_cast<t4Vector&>(rider->Unknown140) += offset;
+                static_cast<t4Vector&>(rider->Position) += offset;
             }
-            rider->Unknown150[0] *= 0.92f;
-            rider->Unknown150[1] *= 0.92f;
-            StateUnknown34[rider->Unknown460] = 1;
-            t4Vector& velocity = static_cast<t4Vector&>(rider->Unknown150);
+            rider->Velocity[0] *= 0.92f;
+            rider->Velocity[1] *= 0.92f;
+            StateUnknown34[rider->AIIndex] = 1;
+            t4Vector& velocity = static_cast<t4Vector&>(rider->Velocity);
             float speed = StateMaxSpeed - velocity * StateUnknown10;
             if (speed > 0.0f) {
                 t4Vector push = StateUnknown10 * (speed * StateDrag * (1.0f / 60.0f));
@@ -957,7 +957,7 @@ INCLUDE_ASM("object/railmannode", applyBoost__16cRandomBoostNodeP8cBoarder);
 // Pushes a rider along a direction of its own: one picked at random between the node's two when it first gets here.
 void cRandomBoostNode::applyBoost(cBoarder* rider)
 {
-    t4Vector& direction = StateUnknown20[rider->Unknown460];
+    t4Vector& direction = StateUnknown20[rider->AIIndex];
     if (direction.Vector.X == 1e10f) {
         t4Vector range = Boost - StateUnknown10;
         direction = (Boost + StateUnknown10) * 0.5f;
@@ -975,13 +975,13 @@ void cRandomBoostNode::applyBoost(cBoarder* rider)
         }
         direction = !direction;
     }
-    t4Vector& velocity = static_cast<t4Vector&>(rider->Unknown150);
+    t4Vector& velocity = static_cast<t4Vector&>(rider->Velocity);
     float speed = MaxSpeed - velocity * direction;
     if (speed > 0.0f) {
         t4Vector push = direction * (speed * Drag * (1.0f / 60.0f));
         velocity += push;
     }
-    StateUnknown80[rider->Unknown460] = 1;
+    StateUnknown80[rider->AIIndex] = 1;
 }
 #endif
 
@@ -1069,9 +1069,9 @@ void cZBoostNode::update()
         if (owner->ObjNodeType == 0x1A) {
             cBoarder* rider = static_cast<cBoarderHandler*>(owner);
             tCollideInfo collide;
-            cWorldBoarder shape(&rider->Unknown470, true);
+            cWorldBoarder shape(&rider->SphereTree, true);
             if (intersectInstance(&shape, &collide) > 0.0f) {
-                StateUnknown34[rider->Unknown460] = 1;
+                StateUnknown34[rider->AIIndex] = 1;
             }
         }
         pair = pair->Next[pair->isSecond(&Unknown70)];
@@ -1080,23 +1080,23 @@ void cZBoostNode::update()
     for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         if (StateUnknown34[i]) {
             cBoarder* rider = D_002852F8.getGame()->Unknown14->Boarders[i];
-            float height = rider->Unknown140.Vector.Z;
+            float height = rider->Position.Vector.Z;
             if (height < StateUnknown2C) {
                 if (StateUnknown2C - height < 40000.0f) {
-                    rider->Unknown140.Vector.Z = StateUnknown2C;
+                    rider->Position.Vector.Z = StateUnknown2C;
                 } else {
-                    if (rider->Unknown424 == 5) {
-                        rider->func_00109448(t4Vector(rider->Unknown140), t4Vector(rider->Unknown150), 0,
-                                             rider->Unknown1B0, 0.0f);
+                    if (rider->MotionState == 5) {
+                        rider->func_00109448(t4Vector(rider->Position), t4Vector(rider->Velocity), 0,
+                                             rider->Heading, 0.0f);
                     }
-                    t4Vector& velocity = rider->Unknown150;
+                    t4Vector& velocity = rider->Velocity;
                     float speed = StateMaxSpeed - velocity * StateUnknown10;
                     if (speed > 0.0f) {
                         t4Vector push = StateUnknown10 * (speed * StateDrag * (1.0f / 60.0f));
                         velocity += push;
                     }
-                    rider->Unknown150.Vector.X = 0.0f;
-                    rider->Unknown150.Vector.Y = 0.0f;
+                    rider->Velocity.Vector.X = 0.0f;
+                    rider->Velocity.Vector.Y = 0.0f;
                 }
                 alive = true;
             } else {
@@ -3117,7 +3117,7 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tM
     StateUnknown0C = data->Unknown10;
     StateUnknown1C = EA::Math::floatToInt(data->Time * 60.0f);
     Unknown4C = rider;
-    StateUnknown14 = rider->Unknown460;
+    StateUnknown14 = rider->AIIndex;
     Unknown50.setOwner(this);
     StateUnknown10 = rider->getUnknown83D0().Unknown70;
     Unknown50.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
@@ -3158,7 +3158,7 @@ void cTrickTriggerNode::update()
             if (owner->ObjNodeType == 0x1A) {
                 cBoarder* rider = static_cast<cBoarderHandler*>(owner);
                 if (rider == Unknown4C) {
-                    if (rider->Unknown424 == 1) {
+                    if (rider->MotionState == 1) {
                         return;
                     }
                     if (rider->getUnknown83D0().Unknown70 - StateUnknown10 >= StateUnknown0C) {

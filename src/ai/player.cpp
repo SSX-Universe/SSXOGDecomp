@@ -42,7 +42,7 @@ struct tPadEntryView {
 };
 static inline const tPadEntryView* padEntry(const cBoarder* rider)
 {
-    return reinterpret_cast<const tPadEntryView*>(rider->Unknown464);
+    return reinterpret_cast<const tPadEntryView*>(rider->Entry);
 }
 extern int kTrickInputs[][3][15]; // the button rows, by board kind and control layout
 
@@ -191,12 +191,12 @@ cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 {
     if (D_002852F8.getGame()->Unknown38) {
         ReplayCache = D_002852F8.getGame()->Unknown38->addCache();
-        Snapshots = D_002852F8.getGame()->Unknown38->addSnapShot(D_002852F8.getGame()->Unknown14->Unknown7C);
+        Snapshots = D_002852F8.getGame()->Unknown38->addSnapShot(D_002852F8.getGame()->Unknown14->NumberOfPlayersAllocated);
     } else {
         ReplayCache = 0;
         Snapshots = 0;
     }
-    Unknown41C = tUnknown41C_1;
+    Driver = tUnknown41C_1;
 }
 #endif
 
@@ -225,18 +225,18 @@ void cPlayer::getControlCmd(tComputerInput* input)
     tPadRecord* record = reinterpret_cast<tPadRecord*>(Rider()->getInputRecord());
     if (record) {
         MEM_fill(record, 0, sizeof(tPadRecord));
-        int motion = Unknown424;
-        record->Control = Unknown428;
+        int motion = MotionState;
+        record->Control = ControlState;
         record->Motion = motion;
     } else if (D_002852F8.getGame()->Unknown30->isInputBlocked() &&
                (!D_002852F8.getGame()->Unknown38 || !D_002852F8.getGame()->Unknown38->AutoReplay)) {
-        if (Unknown428 == 0x10 || Unknown428 == 0x13) {
+        if (ControlState == 0x10 || ControlState == 0x13) {
             word->Spin.Trick = 0x1A;
         }
         ASSERT(getReplay() == 0 || getReplay()->EndReplay);
         return;
     }
-    switch (Unknown428) {
+    switch (ControlState) {
     case 1:
     case 6:
     case 7:
@@ -594,7 +594,7 @@ void cPlayer::getControlCmd(tComputerInput* input)
     if (record) {
         record->Input = *word;
     }
-    switch (Unknown428) {
+    switch (ControlState) {
     case 0x10:
         if (word->Spin.Grab) {
             if (State.Unknown08 == 0x1A) {
@@ -687,12 +687,12 @@ INCLUDE_ASM("ai/player", updateSpeedScale__7cPlayer);
 void cPlayer::updateSpeedScale()
 {
     float value = 1.0f;
-    if (Unknown100 >= 0) {
-        tOpponentInfo* slot = &Slots[Unknown100];
-        ASSERT(Unknown104 < Unknown108);
-        float ahead = slot->Unknown00 * fCos(slot->Unknown04 - Unknown370 + 3.1415927f);
-        if (ahead < Unknown104) {
-            value += (ahead - Unknown104) / Unknown104;
+    if (CheckID >= 0) {
+        tOpponentInfo* slot = &Slots[CheckID];
+        ASSERT(LoCheckOffset < HiCheckOffset);
+        float ahead = slot->Unknown00 * fCos(slot->Unknown04 - PathHeading + 3.1415927f);
+        if (ahead < LoCheckOffset) {
+            value += (ahead - LoCheckOffset) / LoCheckOffset;
             value *= 1.1792631f;
         }
     }
@@ -728,7 +728,7 @@ bool cPlayer::isEventAhead(int type, float ahead)
 {
     tPathEventNode** list;
     int typeMask = 0;
-    int count = Rider()->Unknown57A4->getEventsInRange(Rider()->Unknown340, Rider()->Unknown344 + ahead, &list, &typeMask, 0);
+    int count = Rider()->AIPath->getEventsInRange(Rider()->PrevPathParam, Rider()->PathParam + ahead, &list, &typeMask, 0);
     for (int i = 0; i < count; i++) {
         if (*reinterpret_cast<int*>(list[i]) == type) {
             return true;

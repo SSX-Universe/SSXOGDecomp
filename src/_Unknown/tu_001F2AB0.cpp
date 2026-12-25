@@ -308,9 +308,9 @@ void cBXAudio::func_001F30F0(int kind)
                 kinds |= 9;
             }
             cBoarder* rider = GetFocusRider();
-            int character = reinterpret_cast<tSpeechRiderInfo*>(rider->Unknown464)->Unknown4C;
+            int character = reinterpret_cast<tSpeechRiderInfo*>(rider->Entry)->Unknown4C;
             events |= 2;
-            switch (rider->Unknown110) {
+            switch (rider->RaceRanking) {
             case 0:
                 surfaces |= 1;
                 break;

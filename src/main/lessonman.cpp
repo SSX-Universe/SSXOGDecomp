@@ -95,7 +95,7 @@ struct tLessonModelView {
 
 static inline int characterOf(cBoarder* rider)
 {
-    return reinterpret_cast<tLessonRosterView*>(rider->Unknown464)->Character;
+    return reinterpret_cast<tLessonRosterView*>(rider->Entry)->Character;
 }
 
 static inline cUnknown151980* playerOf(cBoarder* rider)
@@ -105,7 +105,7 @@ static inline cUnknown151980* playerOf(cBoarder* rider)
 
 static inline tLessonPlayerView* humanPlayer()
 {
-    return reinterpret_cast<tLessonPlayerView*>(D_002852F8.getGame()->Unknown14->Unknown8C[0]);
+    return reinterpret_cast<tLessonPlayerView*>(D_002852F8.getGame()->Unknown14->Players[0]);
 }
 
 // The second rider of the race being set up: the one who shows the tricks (descriptive account).
@@ -676,8 +676,8 @@ void cLessonMan::render()
         vector.Vector.Z = offset.Vector.Z;
         vector.Vector.W = 1.0f;
         matrix.translate(vector);
-        Rider->Unknown79C.func_001EF098(reinterpret_cast<int>(&matrix));
-        Rider->Unknown79C.func_001EF0B0(2);
+        Rider->Model.func_001EF098(reinterpret_cast<int>(&matrix));
+        Rider->Model.func_001EF0B0(2);
         func_00131838(graphics);
         int layer = draw->Unknown14;
         graphics->func_0011ED48(0);
@@ -692,8 +692,8 @@ void cLessonMan::render()
         t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
         setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
         draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
-        Rider->Unknown79C.func_001EED60(0);
-        Rider->Unknown79C.func_001EEE30();
+        Rider->Model.func_001EED60(0);
+        Rider->Model.func_001EEE30();
         graphics->func_0011ED18(layer);
         popMatrix(*graphics);
         func_00131848(graphics);
@@ -1193,7 +1193,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__18cLoadLessonHandlerR3cAI);
 void cLoadLessonHandler::OnGainState(cAI& ai)
 {
     D_002795B8.func_00146EC8();
-    ai.Unknown4F8 = 1;
+    ai.IsLoading = 1;
 }
 #endif
 
@@ -1202,7 +1202,7 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLoadLessonHandlerR3cAI);
 void cLoadLessonHandler::OnUpdate(cAI& ai)
 {
     ai.func_001014F0(0);
-    if (ai.Unknown4F8 == 0) {
+    if (ai.IsLoading == 0) {
         D_002852F8.getGame()->LessonMan->resetPlayer();
         D_002852F8.getGame()->LessonMan->func_0012FF48(2);
         ai.forceAIState(AIS_PreLesson);
@@ -1236,7 +1236,7 @@ INCLUDE_ASM("main/lessonman", OnUpdate__17cEndLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndLessonHandler::OnUpdate(cAI& ai)
 {
-    ai.Unknown08 += 1.0f / 60.0f;
+    ai.EventTimer += 1.0f / 60.0f;
 }
 #endif
 

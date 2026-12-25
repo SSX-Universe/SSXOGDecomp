@@ -167,11 +167,11 @@ static inline void setClearColour(cUnknown2913B0* state, tRGB colour)
 static inline cBoarder* getViewRider(cAI* ai, int view)
 {
     cBoarder* rider = ai->Boarders[0];
-    if (view < ai->Unknown7C) {
-        tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(ai->Unknown8C[view]);
+    if (view < ai->NumberOfPlayersAllocated) {
+        tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(ai->Players[view]);
         rider = player ? player->Boarder : 0;
-    } else if (view < ai->Unknown88) {
-        rider = ai->Boarders[ai->Unknown88 - view - 1];
+    } else if (view < ai->NumberOfRidersAllocated) {
+        rider = ai->Boarders[ai->NumberOfRidersAllocated - view - 1];
     }
     return rider;
 }
@@ -297,7 +297,7 @@ void func_001934D0(cReplay* replay, int riders);
 
 inline cAI::cAI(int bucket) : cBxObjNode(bucket)
 {
-    Unknown124.func_001E94D0();
+    BoarderLoad.func_001E94D0();
 }
 
 // The part of the game-data table at 0x714 Init reads: whether each pad rumbles (SSX Tricky's Unknown1670 and
@@ -411,7 +411,7 @@ void cGame::Init()
     Unknown29C = 0;
     createViews();
     if (Unknown38) {
-        func_001934D0(Unknown38, Unknown14->Unknown88);
+        func_001934D0(Unknown38, Unknown14->NumberOfRidersAllocated);
     }
     cUnknown1D7CE8* loader = new ("EffectsLoader", 0) cUnknown1D7CE8;
     Unknown7C = loader;
@@ -421,7 +421,7 @@ void cGame::Init()
     textures->Effect[2] = loader->Unknown78[2];
     PostAI = new ("PostAI", 0) cPostAI(11);
     ParticleMan = new ("PowerFX Particles", 0) cParticleMan(2);
-    if (Unknown14->Unknown88 < 3) {
+    if (Unknown14->NumberOfRidersAllocated < 3) {
         Unknown70 = frand(0.0f, 1.0f) < Unknown24->Unknown54;
     } else {
         Unknown70 = false;
@@ -457,7 +457,7 @@ void cGame::Init()
     }
     D_002C56E8->func_00206A00(name);
     if (D_0027B810.Mode == 6) {
-        LessonMan = new ("LessonMan", 0) cLessonMan(&Unknown14->Unknown124, 6);
+        LessonMan = new ("LessonMan", 0) cLessonMan(&Unknown14->BoarderLoad, 6);
     } else {
         LessonMan = 0;
     }
@@ -616,7 +616,7 @@ INCLUDE_ASM("main/game", func_001880F0__5cGamei);
 bool cGame::func_001880F0(int id)
 {
     if (D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback()) {
-        for (int i = 0; i < D_002852F8.getGame()->Unknown14->Unknown88; i++) {
+        for (int i = 0; i < D_002852F8.getGame()->Unknown14->NumberOfRidersAllocated; i++) {
             if (D_002852F8.getGame()->Unknown38->isCameraTarget(D_002852F8.getGame()->func_00189B78(i)) &&
                 reinterpret_cast<tUnknownRider*>(D_002852F8.getGame()->func_00189B78(i))->Unknown390 == id) {
                 return true;
@@ -703,10 +703,10 @@ INCLUDE_ASM("main/game", createViews__5cGame);
 // Makes the cameras (SSX Tricky's func_00180030).
 void cGame::createViews()
 {
-    if (Unknown14->Unknown7C >= 0) {
-        if (Unknown14->Unknown7C < 2) {
+    if (Unknown14->NumberOfPlayersAllocated >= 0) {
+        if (Unknown14->NumberOfPlayersAllocated < 2) {
             Unknown298 = 1;
-        } else if (Unknown14->Unknown7C < 4) {
+        } else if (Unknown14->NumberOfPlayersAllocated < 4) {
             Unknown298 = 2;
         }
     }
@@ -716,11 +716,11 @@ void cGame::createViews()
     for (int i = 0; i < Unknown298; i++) {
         Views[i].Unknown10 = new ("Camera", 0x80000000) cBxCamera;
         func_0015F500(CamControl, Views[i].Unknown10);
-        if (i < Unknown14->Unknown7C) {
-            tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(Unknown14->Unknown8C[i]);
+        if (i < Unknown14->NumberOfPlayersAllocated) {
+            tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(Unknown14->Players[i]);
             Views[i].Unknown14 = player ? player->Boarder : 0;
-        } else if (i < Unknown14->Unknown88) {
-            Views[i].Unknown14 = Unknown14->Boarders[Unknown14->Unknown88 - i - 1];
+        } else if (i < Unknown14->NumberOfRidersAllocated) {
+            Views[i].Unknown14 = Unknown14->Boarders[Unknown14->NumberOfRidersAllocated - i - 1];
         } else {
             Views[i].Unknown14 = Unknown14->Boarders[0];
         }
@@ -961,7 +961,7 @@ INCLUDE_ASM("main/game", func_00189B78__5cGamei);
 #ifdef SKIP_ASM
 cBoarder* cGame::func_00189B78(int index)
 {
-    ASSERT(index >= 0 && index < Unknown14->Unknown88);
+    ASSERT(index >= 0 && index < Unknown14->NumberOfRidersAllocated);
     return Unknown14->Boarders[index];
 }
 #endif
@@ -1002,8 +1002,8 @@ void cGame::func_00189C70()
                reinterpret_cast<tUnknownAI*>(Unknown14)->Unknown24 != 6) {
         bool found = false;
         if (!Unknown38 || !Unknown38->Loaded) {
-            for (int i = 0; i < Unknown14->Unknown7C; i++) {
-                if (!(*reinterpret_cast<tUnknownPlayer*>(Unknown14->Unknown8C[i])->Unknown8A0)->Unknown04) {
+            for (int i = 0; i < Unknown14->NumberOfPlayersAllocated; i++) {
+                if (!(*reinterpret_cast<tUnknownPlayer*>(Unknown14->Players[i])->Unknown8A0)->Unknown04) {
                     found = true;
                 }
             }

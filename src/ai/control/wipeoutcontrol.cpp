@@ -20,11 +20,11 @@ void cWipeOutControl::update(const tControlCmd& cmd)
 {
     float second = cmd.WipeOutCmd.getUnknown1();
     float first = cmd.WipeOutCmd.getUnknown7();
-    cWipeOutMotion& motion = *Unknown5AE0;
-    motion.cWipeoutMotionState::Unknown14 = first;
-    motion.cWipeoutMotionState::Unknown18 = second;
-    if (cmd.CruiseCmd.Reset || !Unknown290) {
-        Unknown304 = !cmd.CruiseCmd.Reset;
+    cWipeOutMotion& motion = *Handler;
+    motion.cWipeoutMotionState::InputFlip = first;
+    motion.cWipeoutMotionState::InputRoll = second;
+    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+        IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
 }
@@ -49,8 +49,8 @@ void cWipeOutRecoverControl::update(const tControlCmd& cmd)
         setControlState(5);
         setMotionState(2);
     }
-    if (cmd.CruiseCmd.Reset || !Unknown290) {
-        Unknown304 = !cmd.CruiseCmd.Reset;
+    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+        IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
 }
@@ -60,10 +60,10 @@ INCLUDE_ASM("ai/control/wipeoutcontrol", loseFocus__22cWipeOutRecoverControli);
 #ifdef SKIP_ASM
 void cWipeOutRecoverControl::loseFocus(int next)
 {
-    Unknown214.clear();
-    Unknown208.clear();
-    Unknown1FC.clear();
-    Unknown244.clear();
+    Lean.clear();
+    Crouch.clear();
+    Brake.clear();
+    LeanOffset.clear();
 }
 #endif
 

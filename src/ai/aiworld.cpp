@@ -104,7 +104,7 @@ void cAIWorld::update()
     int useCamera = 0;
     int j;
     for (j = 0; j < count; j++) {
-        if (getRider(j)->Unknown42C != getRider(j)->Unknown16C) {
+        if (getRider(j)->PrevGridCell != getRider(j)->GridCell) {
             break;
         }
         if (D_002852F8.getGame()->Unknown14->CurrentAIState < 2) {
@@ -115,7 +115,7 @@ void cAIWorld::update()
     if (j < count) {
         func_001045A0();
         for (i = 0; i < count; i++) {
-            requestGroupsAround(getRider(i)->Unknown140);
+            requestGroupsAround(getRider(i)->Position);
         }
         if (useCamera) {
             float* position = getSharedShot(D_002852F8.getGame()->Views[0].Unknown10);
@@ -136,7 +136,7 @@ INCLUDE_ASM("ai/aiworld", func_00104210__FP8cAIWorld);
 void func_00104210(cAIWorld* world)
 {
     for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
-        getRider(i)->Unknown42C = -1;
+        getRider(i)->PrevGridCell = -1;
     }
     for (int section = 0; section < gCourseData.NumGroups; section++) {
         tPS2TGroup* group = gCourseData.getSection(section);

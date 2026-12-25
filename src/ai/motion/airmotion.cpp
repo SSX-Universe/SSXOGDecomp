@@ -38,10 +38,10 @@ INCLUDE_ASM("ai/motion/airmotion", gainFocus__10cAirMotioni);
 #ifdef SKIP_ASM
 void cAirMotion::gainFocus(int previous)
 {
-    Unknown57B0.startLaunchIntoAir();
-    Unknown1E4 = 0x1A;
-    Unknown1E8 = 0;
-    Unknown1EC = 0;
+    AirPredictor.startLaunchIntoAir();
+    CurGrab = 0x1A;
+    TweakState = 0;
+    GrabHoldTicks = 0;
 }
 #endif
 
@@ -49,7 +49,7 @@ INCLUDE_ASM("ai/motion/airmotion", loseFocus__10cAirMotioni);
 #ifdef SKIP_ASM
 void cAirMotion::loseFocus(int next)
 {
-    Unknown13C = 0;
+    HasTrickBoost = 0;
 }
 #endif
 
@@ -58,36 +58,36 @@ INCLUDE_ASM("ai/motion/airmotion", resolve__10cAirMotion);
 // Moves the rider one frame through the air, and lets him land, knock against something or fall.
 void cAirMotion::resolve()
 {
-    predictFlight(Unknown12C * (1.0f / 60.0f), Unknown140, Unknown150);
-    Unknown160 = ~Unknown150;
-    Unknown57B0.updateTimes();
-    int surface = Unknown57B0.getUnknown40();
+    predictFlight(TimeWarp * (1.0f / 60.0f), Position, Velocity);
+    Unknown160 = ~Velocity;
+    AirPredictor.updateTimes();
+    int surface = AirPredictor.getUnknown40();
     if (surface != -1) {
         ASSERT(static_cast<unsigned int>(surface) < 0x12);
-        if (Unknown290 != surface) {
-            Unknown290 = surface;
-            Unknown29C = 0x80000001;
-        } else if (Unknown29C >= 0) {
-            Unknown29C = 0;
+        if (SurfaceType != surface) {
+            SurfaceType = surface;
+            SurfaceChanged = 0x80000001;
+        } else if (SurfaceChanged >= 0) {
+            SurfaceChanged = 0;
         }
     }
     tIntersectInfo info;
     bool inAir = true;
     float closing = 0.0f;
-    t4Vector start = Unknown140 + -100.0f * Unknown1A0;
-    t4Vector end = Unknown140 + 200.0f * Unknown1A0;
+    t4Vector start = Position + -100.0f * Up;
+    t4Vector end = Position + 200.0f * Up;
     cWorldLine line(start, end, 0.5f, kIntPrecision_Med);
-    float depth = terrainIntersect(&gCourseData, &line, &info, reinterpret_cast<tIntHint*>(&Unknown430));
+    float depth = terrainIntersect(&gCourseData, &line, &info, reinterpret_cast<tIntHint*>(&GroundHint));
     if (depth >= 0.0f) {
-        Unknown2A0 = info.Inorm;
-        closing = Unknown2A0 * Unknown150;
+        GroundNormal = info.Inorm;
+        closing = GroundNormal * Velocity;
         if (closing < 0.0f && updateGround()) {
-            closing = Unknown2A0 * Unknown150;
-            if (Unknown1BC < getSurface(D_002852F8.getGame()->Unknown1C, Unknown290)->Unknown14 * 0.5f) {
+            closing = GroundNormal * Velocity;
+            if (SnowOffset < getSurface(D_002852F8.getGame()->Unknown1C, SurfaceType)->Unknown14 * 0.5f) {
                 inAir = false;
-                if (Unknown1BC < 0.0f) {
-                    Unknown140 = Unknown2D0;
-                    Unknown1BC = 0.0f;
+                if (SnowOffset < 0.0f) {
+                    Position = SurfacePos;
+                    SnowOffset = 0.0f;
                 }
             }
         }
@@ -95,19 +95,19 @@ void cAirMotion::resolve()
     if (inAir) {
         func_00110148();
         checkObjectCollisions();
-        Unknown470.setSphMask(0xCF);
-        cWorldBoarder test(&Unknown470, false);
+        SphereTree.setSphMask(0xCF);
+        cWorldBoarder test(&SphereTree, false);
         float hit = terrainIntersect(&gCourseData, &test, &info, 0);
         if (hit > 0.0f) {
             t4Vector push = info.Inorm * 1.1f * hit;
             func_00110EA8(push);
-            Unknown140 += push;
-            closing = info.Inorm * Unknown150;
+            Position += push;
+            closing = info.Inorm * Velocity;
             if (closing < 0.0f) {
                 float limit = closing * (-1.0f / (80.0f * (100000.0f / 3600.0f)));
                 limit = (limit > 1.0f ? 1.0f : limit) * 0.3f + 0.6f;
-                if (info.Inorm * Unknown1A0 > limit) {
-                    t4Vector cross = Unknown1A0 % info.Inorm;
+                if (info.Inorm * Up > limit) {
+                    t4Vector cross = Up % info.Inorm;
                     float length = ~cross;
                     cross /= length;
                     float angle = EA::Math::fASin(length);
@@ -118,56 +118,56 @@ void cAirMotion::resolve()
                     float cosine;
                     fSinCos(angle * 0.5f, &sine, &cosine);
                     tquat turn(cosine, sine * cross.Vector.X, sine * cross.Vector.Y, sine * cross.Vector.Z);
-                    Unknown170 = multiply(turn, Unknown170);
+                    Rotation = multiply(turn, Rotation);
                     updateOrientationImplicit();
-                    Unknown150 -= info.Inorm * closing;
-                    Unknown160 = ~Unknown150;
+                    Velocity -= info.Inorm * closing;
+                    Unknown160 = ~Velocity;
                 } else {
                     tAIUnknownWipeOut wipeOut;
                     wipeOut.Unknown00 = info.Ipos;
-                    wipeOut.Unknown10 = !Unknown150;
+                    wipeOut.Unknown10 = !Velocity;
                     wipeOut.Velocity = info.Inorm;
                     wipeOut.Unknown30 = closing;
-                    rumbleOnHit(info.Ipos, Unknown150, info.Inorm);
+                    rumbleOnHit(info.Ipos, Velocity, info.Inorm);
                     func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
                     flagEventBoostPowerUp(getScoring()->evWipeout(false));
                 }
             }
         }
-        Unknown470.setSphMask(0xFFFFFFFF);
+        SphereTree.setSphMask(0xFFFFFFFF);
     } else {
-        Unknown57B0.land();
-        Unknown5AE0->setLandCrouch(closing);
+        AirPredictor.land();
+        Handler->setLandCrouch(closing);
         // The factor is 0xBA3CBE63, one step from -0.00072 (-1 over 50 km/h in cm/s), which gives 0xBA3CBE62.
         rumble(closing * -0.00072000007f);
         float first;
         float second;
-        if (func_00114F78(Unknown2A0, first, second)) {
-            Unknown798 = -closing;
-            bool fakie = Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28;
+        if (func_00114F78(GroundNormal, first, second)) {
+            LastLandSpeed = -closing;
+            bool fakie = IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28;
             if (EA::Math::fAbs(first) > 1.57079637f) {
                 fakie = !fakie;
             }
             playLandAnim(first, second, closing);
             second = bracket(0.261799395f, EA::Math::fAbs(second), 0.87266463f);
             if (second > 0.261799395f) {
-                Unknown150 *= second * -0.245418459f + 1.06425035f;
+                Velocity *= second * -0.245418459f + 1.06425035f;
             }
             first = bracket(0.436332315f, EA::Math::fAbs(first), 1.39626336f);
             if (first > 0.436332315f) {
-                Unknown150 *= first * -0.260324538f + 1.11358798f;
+                Velocity *= first * -0.260324538f + 1.11358798f;
             }
-            Unknown160 = ~Unknown150;
-            bool steep = Unknown2A0.Vector.Z < 0.7f;
+            Unknown160 = ~Velocity;
+            bool steep = GroundNormal.Vector.Z < 0.7f;
             flagEventBoostPowerUp(func_001377D0(getScoring(), 0, fakie, steep));
-            Unknown5AE0->addLanding(closing);
+            Handler->addLanding(closing);
         } else {
             tAIUnknownWipeOut wipeOut;
             wipeOut.Unknown00 = info.Ipos;
-            wipeOut.Unknown10 = !Unknown150;
+            wipeOut.Unknown10 = !Velocity;
             wipeOut.Velocity = info.Inorm;
             wipeOut.Unknown30 = closing;
-            rumbleOnHit(info.Ipos, Unknown150, info.Inorm);
+            rumbleOnHit(info.Ipos, Velocity, info.Inorm);
             func_0010A088(reinterpret_cast<const tRiderFrame*>(&wipeOut));
             flagEventBoostPowerUp(getScoring()->evWipeout(false));
         }
@@ -189,26 +189,26 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
     setMotionState(2);
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
     if (isClipType(player->Unknown08, 0xF)) {
-        Unknown208.set(1.0f);
-        Unknown1FC.clear();
-        Unknown214.clear();
+        Crouch.set(1.0f);
+        Brake.clear();
+        Lean.clear();
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
         setControlState(0xC);
-    } else if (Unknown420 == 2) {
+    } else if (BoardKind == 2) {
         if (backwards) {
-            Unknown1B4 ^= 1;
-            player->setHeadingOffset(Unknown1B4 ? 3.1415927f : 0.0f);
-            rotateOrientation(Unknown1A0, 3.1415927f);
+            IsRidingFakie ^= 1;
+            player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
+            rotateOrientation(Up, 3.1415927f);
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_001110B8(-3.1415927f);
-            Unknown320 = -Unknown320;
-            Unknown330 = -Unknown330;
-            if (Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
+            SlipDir = -SlipDir;
+            DigDir = -DigDir;
+            if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
                 func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
             } else {
                 func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
             }
             setControlState(0xB);
-        } else if (Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28) {
+        } else if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
             func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
             setControlState(0xB);
         } else if (hard) {
@@ -305,9 +305,9 @@ INCLUDE_ASM("ai/motion/airmotion", gainFocus__13cGroundMotioni);
 #ifdef SKIP_ASM
 void cGroundMotion::gainFocus(int previous)
 {
-    Unknown1C0 = 0.0f;
-    Unknown1DC = 0;
-    cGroundMotionState::Unknown08 = 0.0f;
+    KneeOffset = 0.0f;
+    RailslideMode = 0;
+    cGroundMotionState::ChatterTime = 0.0f;
 }
 #endif
 

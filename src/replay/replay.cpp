@@ -2694,7 +2694,7 @@ bool cReplay::isCameraTarget(cBoarder* rider)
         float a, b, c, d;
         int index;
         getReplayCamera(&a, &b, &c, &d, &index);
-        if (rider->Unknown460 == index) {
+        if (rider->AIIndex == index) {
             return true;
         }
     }

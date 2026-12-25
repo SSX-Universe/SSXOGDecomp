@@ -24,16 +24,16 @@ public:
     ~cAirPredictor() {}
     // Descriptive name. In line in the rider's constructor (__8cBoarder), which stores through a pointer to this
     // object kept in a register: a direct store to the rider's member doesn't give that.
-    void setRider(cBoarder* rider) { Unknown60 = rider; }
+    void setRider(cBoarder* rider) { Rider = rider; }
     // Descriptive name: a copy, as cBxCamera::func_00174010 has in line.
-    t3Vector getUnknown10() const { return asVector3(Unknown10); }
+    t3Vector getUnknown10() const { return asVector3(GuessLandPosition); }
     // In line in resolve__14cWipeOutMotion, which reaches the two through a pointer to this object, and the members
     // after them directly.
-    float getUnknown08() const { return Unknown08; }
-    float getUnknown4C() const { return Unknown4C; }
-    float getUnknown50() const { return Unknown50; }
-    int getUnknown40() const { return Unknown40; }
-    float getUnknown44() const { return Unknown44; } // in line in cBXAudio::Lift, through a pointer too
+    float getUnknown08() const { return AirTimeLeft; }
+    float getUnknown4C() const { return CurAirTime; }
+    float getUnknown50() const { return ApexTimeLeft; }
+    int getUnknown40() const { return GuessLandSurface; }
+    float getUnknown44() const { return TotalAirTime; } // in line in cBXAudio::Lift, through a pointer too
     void reset();
     void startLaunchIntoAir();
     void updateTimes();
@@ -41,17 +41,17 @@ public:
     void writeToReplayFrame(cBxReplayFrame* frame);
     void func_0010E648(cBxReplayFrame* frame);
 
-    /* 0x08 */ float Unknown08; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel)
-    /* 0x10 */ t4Vector Unknown10; // where he lands
-    /* 0x20 */ t4Vector Unknown20; // his velocity then; compared with where he faces
-    /* 0x30 */ t4Vector Unknown30; // a direction: the rider's normal is this, tipped up (func_0011DB00)
-    /* 0x40 */ int Unknown40;      // a type
-    /* 0x44 */ float Unknown44; // the audio reads it at the rider's 0x57F4 (func_002174F8)
-    /* 0x48 */ float Unknown48;
-    /* 0x4C */ float Unknown4C; // the audio fades the music over it and Unknown50 (func_0021B828)
-    /* 0x50 */ float Unknown50;
+    /* 0x08 */ float AirTimeLeft; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel); descriptive name
+    /* 0x10 */ t4Vector GuessLandPosition; // where he lands
+    /* 0x20 */ t4Vector GuessLandVelocity; // his velocity then; compared with where he faces
+    /* 0x30 */ t4Vector GuessLandNormal; // a direction: the rider's normal is this, tipped up (func_0011DB00)
+    /* 0x40 */ int GuessLandSurface;      // a type
+    /* 0x44 */ float TotalAirTime; // the audio reads it at the rider's 0x57F4 (func_002174F8)
+    /* 0x48 */ float ApexTime;
+    /* 0x4C */ float CurAirTime; // the audio fades the music over it and ApexTimeLeft (func_0021B828)
+    /* 0x50 */ float ApexTimeLeft; // descriptive name
     /* 0x54 */ char Unknown54[0xC];
-    /* 0x60 */ cBoarder* Unknown60; // the rider
+    /* 0x60 */ cBoarder* Rider; // the rider; descriptive name
     /* 0x64 */ char Unknown64[0xC];
 };
 // descriptive name
@@ -67,14 +67,14 @@ struct tRiderScoreEvent {
         Value = value;
         Duration = duration;
         Time = 0.0f;
-        Unknown10 = arg;
+        BasePoints = arg;
     }
 
     /* 0x00 */ int Type;
     /* 0x04 */ int Value; // descriptive name: what the HUD shows, mostly points
     /* 0x08 */ float Duration; // descriptive names: the HUD shakes by Time / Duration
     /* 0x0C */ float Time;
-    /* 0x10 */ int Unknown10; // points; they pick the colour the HUD draws a landed score in
+    /* 0x10 */ int BasePoints; // points; they pick the colour the HUD draws a landed score in
 };
 
 // The counts of a rider's run (unnamed): the part at 0x74 of cRiderMetrix, cleared in one go.
