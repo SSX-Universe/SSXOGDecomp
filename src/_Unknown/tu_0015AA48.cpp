@@ -1009,7 +1009,8 @@ static inline tCamActor& actorAt(CamScene& scene, int index)
     return reinterpret_cast<tCamActor*>(scene.Data)[index];
 }
 
-// 76.5%: registers, the frame's layout and the loops' addressing (retail steps a byte offset through the actors).
+// 76.46%: checked against the assembly; the behaviour is the same; registers, the frame's layout and the loops'
+// addressing differ.
 // Starts the scene a cue names: finds the riders for its actors and gives each its animation and its place.
 void cBxCamera::func_0015E500(tCamDirectorCue* cue)
 {
@@ -1454,13 +1455,16 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", _$_14cOfflineObject);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F380);
 #ifdef SKIP_ASM
-// 14.2%: retail returns the t3Vector through $a0 with the scale in $f12; this is only the arithmetic.
-// This file's copy of a vector divided by a number.
-extern "C" void func_0015F380(t3Vector* out, const t3Vector* v, float scale)
+// This file's copy of a vector divided by a number (the t3Vector it returns by value is out).
+extern "C" t3Vector* func_0015F380(t3Vector* out, const t3Vector* v, float scale)
 {
-    out->Vector.Z = v->Vector.Z / scale;
-    out->Vector.X = v->Vector.X / scale;
-    out->Vector.Y = v->Vector.Y / scale;
+    float x = v->Vector.X / scale;
+    float y = v->Vector.Y / scale;
+    float z = v->Vector.Z / scale;
+    out->Vector.X = x;
+    out->Vector.Y = y;
+    out->Vector.Z = z;
+    return out;
 }
 #endif
 
