@@ -504,7 +504,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `fe/fe3dmodule` | `arcTangent2__Fff` | 97.0% |
 | `fe/fe3dmodule` | `matrixToAngles__FPC11tDrawMatrix` | 91.4% |
 | `fe/fe3dmodule` | `func_00166510__FPC11tDrawMatrix` | 91.6% |
-| `fe/fe3dmodule` | `renderFrontEnd` | 65.2% |
+| `fe/fe3dmodule` | `renderFrontEnd` | 76.2% |
 | `fe/fe3dmodule` | `drawFrameRate` | 94.7% |
 | `fe/fe3dmodule` | `loadFrontEnd` | 73.8% |
 | `fe/fe3dmodule` | `getNextScreen__11tFE3DModulePiT1` | 96.1% |
@@ -2687,7 +2687,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dmodule` | `wrapEulerAngles__FPf` | 224 | MATCH |
 | `fe/fe3dmodule` | `matrixToAngles__FPC11tDrawMatrix` | 200 | 91.4% |
 | `fe/fe3dmodule` | `func_00166510__FPC11tDrawMatrix` | 192 | 91.6% |
-| `fe/fe3dmodule` | `renderFrontEnd` | 4216 | 65.2% |
+| `fe/fe3dmodule` | `renderFrontEnd` | 4216 | 76.2% |
 | `fe/fe3dmodule` | `createScreen__11tFE3DModulei` | 664 | MATCH |
 | `fe/fe3dmodule` | `switchScreen__11tFE3DModule` | 176 | MATCH |
 | `fe/fe3dmodule` | `func_00167990__Fv` | 8 | MATCH |

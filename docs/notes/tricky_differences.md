@@ -905,3 +905,16 @@ these first when a ported function is a near-match.
     local; the loop shapes of SSX 3's and Tricky's versions. `snd/cmn/smath64` is a `.c` unit: the only one that C changes
     (104 of the 119 library units were built as C; the rest gave the same code). The game's compiled-out assertions leave dead loads and
     compares: `scripts/dead_compares.py` lists them.
+
+## Added after the Opus round (2026-12-26)
+
+251. **`t4Matrix::setRotation` has a hidden ASSERT** on the axis's W. It leaves no code, but the matrix's address then escapes, so
+     retail loads the axis again after each store. Tricky's `setRotation` lacks it too. The same check in the other matrix
+     and vector inlines only loses.
+252. **The order of int and float parameters in our own prototypes matters.** They go in different registers, so a wrong order runs
+     correctly and still sets up the call in another order. Fixed for `drawPicture`, `blendValues`, `drawText`,
+     `drawTextAligned`, `drawWrappedText` (character screen) and `drawHelpColumn`; suspect it wherever only a call's
+     argument loads are out of order. Tricky's `blendValues` has the wrong order.
+253. **The full matrix copy is inline asm**: all 44 in retail are `lq lq sq lq sq lq sq sq` with two registers. Copies of single
+     rows are the compiler's.
+254. **The front end's camera** starts from the identity with Y and Z swapped (`renderFrontEnd`).

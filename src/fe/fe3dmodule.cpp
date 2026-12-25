@@ -459,7 +459,7 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 
 INCLUDE_ASM("fe/fe3dmodule", renderFrontEnd);
 #ifdef SKIP_ASM
-// 65.20%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
+// 76.2%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
 // and the shared inlines, the flat camera and the lights are laid out otherwise, and retail builds the last case's
 // lights over the first ones
 // Draws a frame of the front end: the camera from the node the module's list is at, the screen's scene and its own
@@ -491,11 +491,12 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     float roll = -module->Unknown388;
     float pitch = -module->Unknown384;
     float yaw = -module->Unknown380;
-    t4Matrix view;
-    for (int i = 0; i < 4; i++) {
-        view.Rows[i] = t4Vector(i == 0 ? 1.0f : 0.0f, i == 1 ? 1.0f : 0.0f, i == 2 ? 1.0f : 0.0f,
-                                i == 3 ? 1.0f : 0.0f);
-    }
+    t4Matrix view(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    // The camera's Y and Z are swapped.
+    view.Rows[1].Vector.Y = 0.0f;
+    view.Rows[2].Vector.Y = 1.0f;
+    view.Rows[1].Vector.Z = 1.0f;
+    view.Rows[2].Vector.Z = 0.0f;
     view.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), roll);
     view.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), pitch);
     view.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), yaw - 1.5707964f);
