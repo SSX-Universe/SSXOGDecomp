@@ -12,9 +12,9 @@ void* func_00259AC0(int size);
 void REAL_addexit(void (*function)(void));
 void func_0023B3E8(void);
 int func_0023B458(void);
+}
 int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
                   int endmarks, int arg9, int names, int lock, int (*arg12)(void));
-}
 #endif
 
 INCLUDE_ASM("mem/meminit", func_0023B1C8);
