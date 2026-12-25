@@ -116,6 +116,9 @@ static inline float clampUnit(float value)
     return value < 0.0f ? 0.0f : (1.0f < value ? 1.0f : value);
 }
 
+// ee-gcc converts inline; retail calls libgcc's routine for these (constant) ones.
+extern "C" unsigned int fptoui(float value);
+
 static inline unsigned int colourByte(float value)
 {
     return static_cast<unsigned int>(value * 128.0f);
@@ -126,12 +129,12 @@ static inline void setColourScale(cUnknown2913B0& graphics, const tRGB& colour)
     graphics.Unknown22C[0] = static_cast<unsigned int>(clampUnit(colour.R) * 128.0f);
     graphics.Unknown22C[1] = static_cast<unsigned int>(clampUnit(colour.G) * 128.0f);
     graphics.Unknown22C[2] = static_cast<unsigned int>(clampUnit(colour.B) * 128.0f);
-    graphics.Unknown22C[3] = colourByte(1.0f);
+    graphics.Unknown22C[3] = fptoui(1.0f * 128.0f);
 }
 
 static inline void setClearColour(cUnknown2913B0& graphics, tRGB colour)
 {
-    graphics.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
+    graphics.Unknown12D4 = fptoui(colour.B * 255.0f) << 16;
 }
 
 // Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
@@ -213,8 +216,8 @@ static inline int clipBox(const t4Vector& min, const t4Vector& max, const t4Matr
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C2850__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 81.0%: retail converts the clear colour and the alpha with fptoui from values it has just stored (the compiler folds
-// ours), which also moves the saved registers; the register writes are scheduled differently.
+// 84.8%: retail converts the clear colour's blue and the alpha with fptoui (called by name here); the saved registers and
+// the scheduling of the register writes differ.
 // SSX Tricky's Init: the buffers, the DMA and interface registers, the kick thread, the interrupt handlers, the
 // managers and the first display settings.
 void cUnknown2913B0::func_001C2850()
