@@ -11,133 +11,147 @@ int getm(const void* data, int bytes);
 
 INCLUDE_ASM("mem/memvalid", MEM_checkblock);
 #ifdef SKIP_ASM
-// 85.6%: checked against the assembly; the same logic. Registers and the layout of the returns differ
-// Checks one block header: 0 when it is damaged, 2 for an end block, 1 otherwise.
+// Whether a free list link points at a block header.
+static inline int checkfreelink(FREEBLOCK* block)
+{
+    int valid = 0;
+
+    if (MEM_validaddress(block, sizeof(FREEBLOCK), 0) &&
+        (block->signature == 0x4246 || block->signature == 0x4253)) {
+        valid = 1;
+    } else {
+        gHeapCheckError = 1;
+    }
+    return valid;
+}
+
+// 93%: only registers differ (retail: result s0, block s1). valid holds the free list pointers too, as retail's registers show
+// Checks one block header: 0 when it is damaged, 2 for a block with no end mark, 1 otherwise.
 extern "C" int MEM_checkblock(MEMBLOCK* block)
 {
-    unsigned int signature = block->signature;
-    int result = 0;
+    int valid = 0;
 
-    if (signature == 0x4253) {
+    if (block->signature == 0x4253) {
         if (block->type & 0x8000) {
-            return 2;
+            valid = 2;
+        } else {
+            gHeapCheckError = 2;
         }
-        gHeapCheckError = 2;
-    } else if (signature == 0x4246) {
+    } else if (block->signature == 0x4246) {
         if (block->type & 0x4000) {
             FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(block);
-            FREEBLOCK* other = free->nextfree;
-            int ok = 0;
-
-            if (MEM_validaddress(other, sizeof(FREEBLOCK), 0) &&
-                (other->signature == signature || other->signature == 0x4253)) {
-                ok = 1;
+            valid = reinterpret_cast<int>(free->nextfree);
+            valid = checkfreelink(reinterpret_cast<FREEBLOCK*>(valid));
+            if (valid) {
+                valid = reinterpret_cast<int>(free->prevfree);
+                valid = checkfreelink(reinterpret_cast<FREEBLOCK*>(valid));
+            }
+        }
+    } else if (block->signature == 0x424D) {
+        if (block->type & 0x200) {
+            if (getm(reinterpret_cast<char*>(block) + (block->size + sizeof(MEMBLOCK)), 4) == 0x42454E44) {
+                valid = 1;
             } else {
-                gHeapCheckError = 1;
+                gHeapCheckError = 3;
             }
-            result = ok;
-            if (ok) {
-                int both = 0;
-
-                other = free->prevfree;
-                if (MEM_validaddress(other, sizeof(FREEBLOCK), 0) &&
-                    (other->signature == 0x4246 || other->signature == 0x4253)) {
-                    both = 1;
-                } else {
-                    gHeapCheckError = 1;
-                }
-                result = both;
-            }
+        } else {
+            valid = 2;
         }
-    } else if (signature == 0x424D) {
-        if (!(block->type & 0x200)) {
-            return 2;
-        }
-        if (getm(reinterpret_cast<char*>(block) + block->size + sizeof(MEMBLOCK), 4) == 0x42454E44) {
-            return 1;
-        }
-        gHeapCheckError = 3;
     } else {
         gHeapCheckError = 4;
     }
-    return result;
+    return valid;
 }
 #endif
 
 INCLUDE_ASM("mem/memvalid", MEM_validateclass);
 #ifdef SKIP_ASM
-// 80.5%: checked against the assembly; the same logic. The layout of the block checks differs
+// Whether a block's neighbours (a free block's list neighbours) link back to it.
+static inline int checklinks(MEMBLOCK* block)
+{
+    int valid = 0;
+    int error;
+
+    if (block->signature == 0x4253) {
+        if (block->type & 0x8000) {
+            valid = 2;
+        } else {
+            error = 2;
+            goto fail;
+        }
+    } else if (block->signature == 0x4246) {
+        if (block->type & 0x4000) {
+            FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(block);
+            valid = free->nextfree->prevfree == free && free->prevfree->nextfree == free;
+            if (!valid) {
+                error = 5;
+                goto fail;
+            }
+        }
+    } else if (block->signature == 0x424D) {
+        valid = block->next->prev == block && block->prev->next == block;
+        if (!valid) {
+            error = 5;
+                goto fail;
+        }
+    } else {
+        error = 4;
+        goto fail;
+    }
+    return valid;
+fail:
+    gHeapCheckError = error;
+    return valid;
+}
+
+// Whether the free list leads back to its head in both directions.
+static inline int checkfreelist(FREEBLOCK* block)
+{
+    int valid = 0;
+    FREEBLOCK* head = block;
+
+    do {
+        block = block->nextfree;
+    } while (block->signature == 0x4246 && (block->type & 0x4000));
+    if (block->signature == 0x4253) {
+        do {
+            block = block->prevfree;
+        } while (block->signature == 0x4246 && (block->type & 0x4000));
+        valid = block == head;
+    }
+    if (!valid) {
+        gHeapCheckError = 6;
+    }
+    return valid;
+}
+
+// 94%: retail keeps the free and the used block's link tests apart, ours shares their tail
 // Walks a class's blocks and free list; 0 when something doesn't link up.
 extern "C" int MEM_validateclass(int classID)
 {
     MEMCLASS* mem = memclass[classID & 0xF];
+    int valid;
+
     if (mem->mutex) {
         takeThreadLock(mem->mutex);
     }
     MEMBLOCK* block = mem->bottomblock;
-    int ok;
-
     do {
-        ok = 0;
-        if (MEM_checkblock(block)) {
-            int linked = 0;
-
-            ok = 1;
-            if (block->signature == 0x4253) {
-                if (block->type & 0x8000) {
-                    linked = 2;
-                } else {
-                    gHeapCheckError = 2;
-                }
-            } else if (block->signature == 0x4246) {
-                if (block->type & 0x4000) {
-                    FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(block);
-
-                    linked = free->nextfree->prevfree == free && free->prevfree->nextfree == free;
-                    if (!linked) {
-                        gHeapCheckError = 5;
-                    }
-                }
-            } else if (block->signature == 0x424D) {
-                linked = block->next->prev == block && block->prev->next == block;
-                if (!linked) {
-                    gHeapCheckError = 5;
-                }
-            } else {
-                gHeapCheckError = 4;
-            }
-            if (!linked) {
-                ok = 0;
-            }
+        valid = 0;
+        if (MEM_checkblock(block) && checklinks(block)) {
+            valid = 1;
         }
-        if (ok) {
+        if (valid) {
             block = block->next;
         }
-    } while (block != 0 && ok);
-
-    if (ok) {
-        FREEBLOCK* head = &mem->freehead;
-        FREEBLOCK* free = head;
-        int closed = 0;
-
-        do {
-            free = free->nextfree;
-        } while ((*reinterpret_cast<unsigned int*>(free) & 0x4000FFFF) == 0x40004246);
-        if (free->signature == 0x4253) {
-            do {
-                free = free->prevfree;
-            } while ((*reinterpret_cast<unsigned int*>(free) & 0x4000FFFF) == 0x40004246);
-            closed = free == head;
-        }
-        if (!closed) {
-            gHeapCheckError = 6;
-        }
-        ok = closed;
+    } while (block && valid);
+    if (valid) {
+        valid = checkfreelist(&mem->freehead);
     }
     if (mem->mutex) {
         releaseThreadLock(mem->mutex);
     }
-    return ok;
+    return valid;
 }
 #endif
 
