@@ -2719,6 +2719,8 @@ void cPopFinishOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cBlackFadeOverlay);
 #ifdef SKIP_ASM
+// 99.4%: the game's address is in another register.
+// Outside a replay, and in one only for the rider the camera follows.
 void cBlackFadeOverlay::renderBack()
 {
     cGame* game = D_002852F8.getGame();
