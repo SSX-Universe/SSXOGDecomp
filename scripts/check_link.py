@@ -7,7 +7,7 @@ The normal link uses retail's assembly, and the C++ objects (obj/current, -DSKIP
 can call a function or use a variable that does not exist. This lists, over the objects of the units in objdiff.json
 (leftovers of renamed units are ignored):
 
-  * undefined names that neither the retail link, config/link_cpp_syms.ld nor any C++ object defines, with the units and functions that use
+  * undefined names that neither the retail link, config/link_cpp_syms.txt nor any C++ object defines, with the units and functions that use
     them (--brief: names and counts only);
   * names that two C++ objects both define as strong symbols.
 
@@ -38,7 +38,7 @@ def retail_names():
 
 def linker_names():
     """The names scripts/link_cpp.py defines itself."""
-    with open(os.path.join(ROOT, "config", "link_cpp_syms.ld")) as f:
+    with open(os.path.join(ROOT, "config", "link_cpp_syms.txt")) as f:
         return set(re.findall(r"^\s*([\w$.]+)\s*=", f.read(), re.M))
 
 
