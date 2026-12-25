@@ -304,16 +304,14 @@ int cUnknown1837F0::run()
 
 INCLUDE_ASM("bx/appman", OnVBlankEnd__12cApplication);
 #ifdef SKIP_ASM
-// 91.7%: checked against the assembly; the behaviour is the same; retail loads the counter before the first
-// conversion and converts into another register
 void cApplication::OnVBlankEnd()
 {
     float current = Unknown6E4;
     float rate = Unknown6E0;
-    int before = EA::Math::floatToInt(current);
+    int before = static_cast<int>(current);
     Unknown6DC++;
     float next = current + rate;
-    int frames = EA::Math::floatToInt(next) - before;
+    int frames = static_cast<int>(next) - before;
     Unknown6E4 = next;
     if (frames) {
         ASSERT(frames < 2);

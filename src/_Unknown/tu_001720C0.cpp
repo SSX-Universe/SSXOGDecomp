@@ -1492,16 +1492,16 @@ void cFE3DControllerPopup::open()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__20cFE3DControllerPopupi);
 #ifdef SKIP_ASM
-// 90.29%: checked against the assembly; the behaviour is the same; retail reaches the two options from another base
-// The controller popup's input: a short rumble when a player's vibration is switched on.
 int cFE3DControllerPopup::input(int buttons)
 {
-    int first = *Unknown44.Unknown2C;
+    // Retail holds the first option's address in a register across the calls.
+    __typeof__(Unknown44)* option = &Unknown44;
+    int first = *option->Unknown2C;
     int second = *Unknown7C.Unknown2C;
     int result = cFE3DPopup::input(buttons);
     gPadCache.GetPad(0)->setMotorsOn(1);
     gPadCache.GetPad(1)->setMotorsOn(1);
-    if (!first && *Unknown44.Unknown2C) {
+    if (!first && *option->Unknown2C) {
         gPadCache.GetPad(0)->setSmallMotor(1, 10);
     }
     if (!second && *Unknown7C.Unknown2C) {

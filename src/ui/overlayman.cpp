@@ -2472,10 +2472,10 @@ void cCountdownOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; retail calls drawPicture and drawNumber where ours tail-jumps
 void cCountdownOverlay::renderBack()
 {
     if (!D_002852F8.getGame()->OverlayMan->isGamePaused()) {
+        int done;
         ASSERT((unsigned int)Number < 10);
         D_00295E90.SetDrawLayer(9);
         if (Number == 0) {
@@ -2489,6 +2489,8 @@ void cCountdownOverlay::renderBack()
         } else {
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             drawNumber(this, 1, Number, 0x20, 320.0f, 240.0f, Progress, Progress, 0.0f);
+            // Retail calls rather than tail-jumps: a dead local is assigned after the call.
+            done = 1;
         }
     }
 }
@@ -2718,25 +2720,22 @@ void cPopFinishOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cBlackFadeOverlay);
 #ifdef SKIP_ASM
-// 88.6%: checked against the assembly; the 0.0f of the test is kept in a saved register for the rectangle
+// 99.4%: the game's address is in another register.
+// Outside a replay, and in one only for the rider the camera follows.
 void cBlackFadeOverlay::renderBack()
 {
     cGame* game = D_002852F8.getGame();
     cBoarder* rider = game->Views[game->CurrentView].Boarder;
-    float fade = rider->FadeAlpha;
-    if (fade > 0.0f) {
+    if (rider->FadeAlpha > 0.0f) {
         cReplay* replay = game->Replay;
-        if (replay) {
-            if (replay->isPlayback() && replay->isCameraTarget(rider)) {
-                D_00295E90.SetDrawLayer(9);
-                D_00295E90.BoarderRenderSetTexture(-1, 1);
-                D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-                gShapeRenderer.setColour(rider->FadeAlpha, 1.0f, 1.0f,
-                                     1.0f);
-                D_00295E90.SetDepthMask(0);
-                gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-                D_00295E90.SetDepthMask(1);
-            }
+        if (!replay || !replay->isPlayback() || replay->isCameraTarget(rider)) {
+            D_00295E90.SetDrawLayer(9);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
+            D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
+            gShapeRenderer.setColour(rider->FadeAlpha, 1.0f, 1.0f, 1.0f);
+            D_00295E90.SetDepthMask(0);
+            gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
+            D_00295E90.SetDepthMask(1);
         }
     }
 }
@@ -4147,11 +4146,11 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__21cHiScoreRecordOverlayi);
 #ifdef SKIP_ASM
-// 78.4%: checked against the assembly; the same size; retail calls showNextRecordTable where ours tail-jumps, and the
-// column places are stored in another order
+// 81.3%: the same behaviour; the column places and alignments are stored in another order.
 // Sets the screen up: the columns, the colours of the cells, the title by the event and the three headings.
 void cHiScoreRecordOverlay::onShow(int arg)
 {
+    int done;
     clear();
     setColumns(125.0f);
     setColumnAlign(4, 2);
@@ -4195,6 +4194,7 @@ void cHiScoreRecordOverlay::onShow(int arg)
     NumRows = 5;
     Player = -1;
     showNextRecordTable();
+    done = 1;
 }
 #endif
 
@@ -4236,7 +4236,7 @@ void cHiScoreRecordOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", renderFront__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 91.1%: the two loops over the letters take other registers (checked against the assembly)
+// 97.7%: the two float positions are in each other's registers.
 // Draws the letters to choose from, the two buttons' names, the name typed so far under the table and the title.
 void cHiScoreRecordOverlay::renderFront()
 {
@@ -4255,13 +4255,13 @@ void cHiScoreRecordOverlay::renderFront()
             if (!letter[0]) {
                 break;
             }
-            if (letter[0] == 'e') {
+            if (letter[0] != 'e') {
+                font->textCentredShadowed(letter, x, y, 1.0f);
+            } else {
                 char mark[] = "END";
                 tRect rect;
                 font->textExtent("END", &rect, 1.0f);
                 font->textShadowed(x - static_cast<int>(rect.W) / 2, y - 7.0f, "END");
-            } else {
-                font->textCentredShadowed(letter, x, y, 1.0f);
             }
             x += 35.0f;
         }
@@ -4728,7 +4728,10 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         font->textShadowed(buttonX + 24.0f, textY, no);
     } else if (yes || no) {
-        const unsigned short* answer = yes ? yes : no;
+        const unsigned short* answer = yes;
+        if (!answer) {
+            answer = no;
+        }
         int answerWidth = font->textExtent(answer, 0, 1.0f);
         float y = top + boxHeight - font->MaxCharHeight * 3.5f;
         float x = middle - (answerWidth + 24.0f) * 0.5f;

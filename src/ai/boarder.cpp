@@ -2513,7 +2513,7 @@ void cBoarder::doFinishEvent()
         gpBXAudio->CheerFinish(this);
         cGame* current = D_002852F8.getGame();
         int mode = getMode();
-        FinishTime = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(current->AI)->Unknown14 * 100.0f);
+        FinishTime = static_cast<int>(reinterpret_cast<tBoarderAI*>(current->AI)->Unknown14 * 100.0f);
         ASSERT(current);
         if ((mode == 3 || mode == 5) && FinishTime == 0) {
             getScoring()->ScoreIsZero = 1;

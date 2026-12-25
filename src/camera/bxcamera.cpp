@@ -221,17 +221,15 @@ void cBxCamera::reset()
 
 INCLUDE_ASM("camera/bxcamera", getSharedShot__FPc);
 #ifdef SKIP_ASM
-// 52.40%: checked against the assembly; the behaviour is the same; retail keeps the flag and the address in other
-// registers.
+// 97.4%: the flag and the camera's address are in each other's registers.
 char* getSharedShot(char* camera)
 {
-    while (gReplayCameraOn) {
-        if (camera == reinterpret_cast<char*>(&gReplayCamera)) {
-            break;
+    for (;;) {
+        if (!gReplayCameraOn || camera == reinterpret_cast<char*>(&gReplayCamera)) {
+            return camera + 0x41C;
         }
         camera = reinterpret_cast<char*>(&gReplayCamera);
     }
-    return camera + 0x41C;
 }
 #endif
 
@@ -1173,13 +1171,13 @@ void cBxCamera::stopScene()
 
 INCLUDE_ASM("camera/bxcamera", updateScene__9cBxCamera);
 #ifdef SKIP_ASM
-// 73.27%: checked against the assembly; the behaviour is the same; the animation's address is formed another way.
 void cBxCamera::updateScene()
 {
     if (HasScene) {
         for (int i = 0; i < 8; i++) {
-            if (Resources[i].IsPlaying) {
-                Resources[i].update();
+            CamAnimation& resource = Resources[i];
+            if (resource.IsPlaying) {
+                resource.update();
             }
         }
     }

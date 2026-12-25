@@ -3183,7 +3183,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
 
 INCLUDE_ASM("replay/replay", load__7cReplayPPc);
 #ifdef SKIP_ASM
-// 98.7%: checked against the assembly; two stack slots and a few registers differ
+// 99.9%: the game's address is in another register.
 // Loads a saved replay, moving *data past it, and gets ready to play it back. Fails if it was saved with a
 // different number of riders.
 bool cReplay::load(char** data)
@@ -3215,10 +3215,11 @@ bool cReplay::load(char** data)
         if (LastFrame) {
             LastFrame->Next = frame;
             frame->Prev = LastFrame;
+            LastFrame = frame;
         } else {
             FirstFrame = frame;
+            LastFrame = frame;
         }
-        LastFrame = frame;
         frame->loadFrame(data);
     }
     for (int owner = 0; owner < 4; owner++) {
@@ -3246,9 +3247,9 @@ bool cReplay::load(char** data)
             HighlightRecorders[record]->load(data);
         }
     }
-    Cmd = 1;
-    Playlist = 0;
     State = 8;
+    Playlist = 0;
+    Cmd = 1;
     for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
          rider++) {
         char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->getRider(rider));

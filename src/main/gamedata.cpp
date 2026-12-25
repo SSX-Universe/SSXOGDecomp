@@ -2072,13 +2072,12 @@ void cGameData::freeReplayFile()
 
 INCLUDE_ASM("main/gamedata", loadReplayRoster__9cGameData);
 #ifdef SKIP_ASM
-// 31.80%: checked against the assembly; the behaviour is the same; retail keeps a frame and calls MEM_copy with jal
-// where ours is a tail jump. It matched while the call went through an alias returning void*, but MEM_copy is void
-// elsewhere (three wrappers jump to it with j, and declaring it void* loses fifteen matches), so what kept the frame is
-// still unknown (no ASSERT form tried does).
 void cGameData::loadReplayRoster()
 {
+    int size;
     MEM_copy(&Roster, Unknown195C, 0x290);
+    // Retail keeps a frame here (no tail call): an assignment to a dead local after the call gives it.
+    size = 0x290;
 }
 #endif
 

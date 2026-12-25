@@ -1128,7 +1128,6 @@ void cRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__12cRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 93.6%: differing rows checked against the assembly; one more saved register than retail.
 void cRaceHandler::OnUpdate(cAI& ai)
 {
     int i;
@@ -1144,7 +1143,8 @@ void cRaceHandler::OnUpdate(cAI& ai)
         if (expired) {
             ai.EventTimer = 0.0f;
             for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
-                if (!(ai.Boarders[i]->FinishTime >= 0)) {
+                bool done = ai.Boarders[i]->FinishTime >= 0;
+                if (!done) {
                     racing = 1;
                 }
                 ai.Boarders[i]->doFinishEvent();
