@@ -13,8 +13,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5319 |
-| Code matching | 867,576 of 1,483,352 bytes of `.text` (58.49%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5327 |
+| Code matching | 869,632 of 1,483,352 bytes of `.text` (58.63%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 260,713 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (89.66%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 999 (84.28%): 295 original names, 547 created (`scripts/name_progress.py`) |
@@ -65,8 +65,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/boarderanim` | 136 | 136 | 125 |
 | `main/gamedata` | 98 | 98 | 88 |
 | `main/riderstats` | 14 | 14 | 11 |
-| `main/raceprogress` | 25 | 25 | 20 |
-| `camera/bxcamera` | 54 | 54 | 40 |
+| `main/raceprogress` | 25 | 25 | 21 |
+| `camera/bxcamera` | 54 | 54 | 41 |
 | `camera/camcontrol` | 25 | 25 | 25 |
 | `_Unknown/tu_00160180` | 2 | 2 | 2 |
 | `camera/camanimation` | 9 | 9 | 9 |
@@ -85,10 +85,10 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `fe/fe3dmodule` | 67 | 67 | 59 |
 | `fe/fe3dobject` | 135 | 135 | 130 |
 | `fe/fe3dmcoverlay` | 42 | 42 | 38 |
-| `fe/fe3dscreen` | 127 | 127 | 115 |
+| `fe/fe3dscreen` | 127 | 127 | 117 |
 | `_Unknown/tu_00170B68` | 24 | 24 | 20 |
 | `_Unknown/tu_001720C0` | 144 | 144 | 134 |
-| `_Unknown/tu_00177900` | 93 | 93 | 78 |
+| `_Unknown/tu_00177900` | 93 | 93 | 81 |
 | `_Unknown/tu_0017EA00` | 30 | 30 | 24 |
 | `fe/fe3dplayerscreen` | 5 | 5 | 5 |
 | `input/input` | 33 | 33 | 33 |
@@ -186,7 +186,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/mdrmodel` | 13 | 13 | 13 |
 | `intersect/surfpropcache` | 2 | 2 | 2 |
 | `_Unknown/tu_0021B428` | 6 | 6 | 5 |
-| `render/vu0patch` | 9 | 9 | 8 |
+| `render/vu0patch` | 9 | 9 | 9 |
 | `intersect/worldboarder` | 14 | 14 | 14 |
 | `_Unknown/tu_0021BE10` | 6 | 6 | 3 |
 | `intersect/aifwddiff` | 12 | 12 | 12 |
@@ -426,11 +426,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/raceprogress` | `func_00159268__Fi` | 72.8% |
 | `main/raceprogress` | `endRace__13cWorldCircuit` | 87.1% |
 | `main/raceprogress` | `recordRaceRewards` | 77.7% |
-| `main/raceprogress` | `setupRace__FP13cWorldCircuit` | 72.1% |
 | `main/raceprogress` | `getHeatKeyRow__FP13cWorldCircuitUi` | 98.3% |
 | `camera/bxcamera` | `followRider__10tCamTargeti` | 84.9% |
 | `camera/bxcamera` | `__9cBxCamera` | 96.0% |
-| `camera/bxcamera` | `setCameraRider` | 93.9% |
 | `camera/bxcamera` | `updateTargets__9cBxCamera` | 96.8% |
 | `camera/bxcamera` | `moveView__9cBxCamera` | 97.2% |
 | `camera/bxcamera` | `updateShot__9cBxCameraPCc` | 81.1% |
@@ -471,8 +469,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `fe/fe3dscreen` | `draw__11cFE3DScreenP5cFont` | 92.5% |
 | `fe/fe3dscreen` | `drawHelpColumn__11cFE3DScreenPCiiiiiffi` | 93.9% |
 | `fe/fe3dscreen` | `drawHelp__11cFE3DScreen` | 97.2% |
-| `fe/fe3dscreen` | `translateObject__11cFE3DScreenifff` | 80.6% |
-| `fe/fe3dscreen` | `scaleObject__11cFE3DScreenif` | 92.9% |
 | `fe/fe3dscreen` | `renderInstanceAt__11cFE3DScreeniRC8t4Vector` | 95.7% |
 | `fe/fe3dscreen` | `setEntries__11cFE3DScreenPiii` | 91.5% |
 | `fe/fe3dscreen` | `rotateObjectAboutX__11cFE3DScreenif` | 96.4% |
@@ -498,10 +494,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00177900` | `updateModeItems__22cFE3DTrackSelectScreen` | 98.0% |
 | `_Unknown/tu_00177900` | `inputList__22cFE3DTrackSelectScreeni` | 95.8% |
 | `_Unknown/tu_00177900` | `process__22cFE3DTrackSelectScreen` | 96.1% |
-| `_Unknown/tu_00177900` | `fillDetails__16cFE3DPopup17E728` | 99.5% |
-| `_Unknown/tu_00177900` | `fillDetails__16cFE3DPopup17E6A8` | 99.5% |
 | `_Unknown/tu_00177900` | `__16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii` | 99.4% |
-| `_Unknown/tu_00177900` | `loadRiderModel__16cFE3DBoardObject` | 96.2% |
 | `_Unknown/tu_00177900` | `draw__16cFE3DBoardObject` | 74.1% |
 | `_Unknown/tu_00177900` | `loadChoice__16cFE3DBoardObject` | 82.3% |
 | `_Unknown/tu_00177900` | `drawRider__16cFE3DRiderScreenP8cBoarderii` | 64.1% |
@@ -708,7 +701,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/asyncbigfile` | `onArchiveOpened__FiiP13cAsyncBigFile` | 83.3% |
 | `bx/asyncbigfile` | `requestFile__13cAsyncBigFilePCciii` | 96.8% |
 | `_Unknown/tu_0021B428` | `setupCourseTables` | 96.3% |
-| `render/vu0patch` | `copyFromVu0__17cPatchTessellatorP8t4Vector` | 58.8% |
 | `_Unknown/tu_0021BE10` | `findGroundPoint` | 75.5% |
 | `_Unknown/tu_0021BE10` | `findRailCrossing` | 80.1% |
 | `_Unknown/tu_0021BE10` | `getCourseLight__FP11cCourseDataPC6t4vectP20tBoarderRenderVectorT2T2` | 73.9% |
@@ -2264,7 +2256,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/raceprogress` | `recordRaceRewards` | 2488 | 77.7% |
 | `main/raceprogress` | `setupEntry__FP13cWorldCircuitii` | 208 | MATCH |
 | `main/raceprogress` | `setupShowoff__FP13cWorldCircuit` | 56 | MATCH |
-| `main/raceprogress` | `setupRace__FP13cWorldCircuit` | 216 | 72.1% |
+| `main/raceprogress` | `setupRace__FP13cWorldCircuit` | 216 | MATCH |
 | `main/raceprogress` | `getHeatKeyRow__FP13cWorldCircuitUi` | 48 | 98.3% |
 | `main/raceprogress` | `randomizeResults__FP13cWorldCircuit` | 264 | MATCH |
 | `main/raceprogress` | `onNextShowoff__FP13cWorldCircuit` | 8 | MATCH |
@@ -2277,7 +2269,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `camera/bxcamera` | `reset__9cBxCamera` | 560 | MATCH |
 | `camera/bxcamera` | `getSharedShot__FPc` | 40 | MATCH |
 | `camera/bxcamera` | `getShot__9cBxCamera` | 8 | MATCH |
-| `camera/bxcamera` | `setCameraRider` | 200 | 93.9% |
+| `camera/bxcamera` | `setCameraRider` | 200 | MATCH |
 | `camera/bxcamera` | `getTargetRider__9cBxCamerai` | 128 | MATCH |
 | `camera/bxcamera` | `getRider__9cBxCamera` | 8 | MATCH |
 | `camera/bxcamera` | `updateTargets__9cBxCamera` | 400 | 96.8% |
@@ -2754,9 +2746,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dscreen` | `func_0016E0B8__11cFE3DScreeniRC6t4vect` | 72 | MATCH |
 | `fe/fe3dscreen` | `resetObjectMatrix__11cFE3DScreeni` | 104 | MATCH |
 | `fe/fe3dscreen` | `setObjectIdentity__11cFE3DScreeni` | 104 | MATCH |
-| `fe/fe3dscreen` | `translateObject__11cFE3DScreenifff` | 296 | 80.6% |
+| `fe/fe3dscreen` | `translateObject__11cFE3DScreenifff` | 296 | MATCH |
 | `fe/fe3dscreen` | `setObjectTranslation__11cFE3DScreeniRC6t4vect` | 72 | MATCH |
-| `fe/fe3dscreen` | `scaleObject__11cFE3DScreenif` | 224 | 92.9% |
+| `fe/fe3dscreen` | `scaleObject__11cFE3DScreenif` | 224 | MATCH |
 | `fe/fe3dscreen` | `rotateObject__11cFE3DScreenifRC6t4vect` | 400 | MATCH |
 | `fe/fe3dscreen` | `renderObject__11cFE3DScreeniPC10tLightMats` | 48 | MATCH |
 | `fe/fe3dscreen` | `renderInstanceAt__11cFE3DScreeniRC8t4Vector` | 512 | 95.7% |
@@ -3036,9 +3028,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00177900` | `isChoiceLocked__22cFE3DTrackSelectScreen` | 64 | MATCH |
 | `_Unknown/tu_00177900` | `deactivate__22cFE3DTrackSelectScreen` | 8 | MATCH |
 | `_Unknown/tu_00177900` | `__16cFE3DPopup17E728P11tFE3DModuleP11cFE3DScreen` | 592 | MATCH |
-| `_Unknown/tu_00177900` | `fillDetails__16cFE3DPopup17E728` | 256 | 99.5% |
+| `_Unknown/tu_00177900` | `fillDetails__16cFE3DPopup17E728` | 256 | MATCH |
 | `_Unknown/tu_00177900` | `__16cFE3DPopup17E6A8P11tFE3DModuleP11cFE3DScreen` | 880 | MATCH |
-| `_Unknown/tu_00177900` | `fillDetails__16cFE3DPopup17E6A8` | 264 | 99.5% |
+| `_Unknown/tu_00177900` | `fillDetails__16cFE3DPopup17E6A8` | 264 | MATCH |
 | `_Unknown/tu_00177900` | `__16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii` | 1384 | 99.4% |
 | `_Unknown/tu_00177900` | `_$_16cFE3DPopup17A710` | 176 | MATCH |
 | `_Unknown/tu_00177900` | `draw__16cFE3DPopup17A710P5cFont` | 528 | MATCH |
@@ -3049,7 +3041,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00177900` | `isRiderModelLoaded__16cFE3DBoardObject` | 32 | MATCH |
 | `_Unknown/tu_00177900` | `playStateClip__16cFE3DBoardObject` | 480 | MATCH |
 | `_Unknown/tu_00177900` | `playRandomStateClip__16cFE3DBoardObject` | 448 | MATCH |
-| `_Unknown/tu_00177900` | `loadRiderModel__16cFE3DBoardObject` | 408 | 96.2% |
+| `_Unknown/tu_00177900` | `loadRiderModel__16cFE3DBoardObject` | 408 | MATCH |
 | `_Unknown/tu_00177900` | `releaseRiderModel__16cFE3DBoardObject` | 112 | MATCH |
 | `_Unknown/tu_00177900` | `draw__16cFE3DBoardObject` | 3032 | 74.1% |
 | `_Unknown/tu_00177900` | `updateBoardClip__16cFE3DBoardObject` | 248 | MATCH |
@@ -5784,7 +5776,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/vu0patch` | `uploadVu0BootProgram__17cPatchTessellator` | 136 | MATCH |
 | `render/vu0patch` | `uploadVu0GameProgram__17cPatchTessellator` | 136 | MATCH |
 | `render/vu0patch` | `LoadBasis__17cPatchTessellatorPC8t4Matrix` | 96 | MATCH |
-| `render/vu0patch` | `copyFromVu0__17cPatchTessellatorP8t4Vector` | 192 | 58.8% |
+| `render/vu0patch` | `copyFromVu0__17cPatchTessellatorP8t4Vector` | 192 | MATCH |
 | `render/vu0patch` | `GetVi1__17cPatchTessellator` | 16 | MATCH |
 | `render/vu0patch` | `_GLOBAL_$D$uploadVu0BootProgram__17cPatchTessellator` | 16 | MATCH |
 | `render/vu0patch` | `_GLOBAL_$I$uploadVu0BootProgram__17cPatchTessellator` | 8 | MATCH |

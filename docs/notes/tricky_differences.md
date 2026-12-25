@@ -952,3 +952,7 @@ these first when a ported function is a near-match.
 269. **An inline list accessor keeps the head in a local of its own and clears it afterwards** (`getfreerequest`: `head = 0;`): the
      dead store stops GCC from reading the copy through the other register (`STREAM_queuefile`, `STREAM_queuemem`). Two pointers to
      different types never alias; two of the same type do (`MIX_playinit` reads `pups` again after a `const void*` store).
+270. **"Registers only" or "multiply order only" can be an inline accessor's argument order**: a course entry read through
+     `courseOf(rider, board)` multiplies the board first (`fillDetails`, `loadRiderModel`).
+271. **A matrix built as the identity with the 16-float constructor and then changed element by element** (`scaleObject`,
+     `translateObject`). Copies from VU memory go through `volatile tQuadWord` (`copyFromVu0`).
