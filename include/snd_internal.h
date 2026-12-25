@@ -97,10 +97,10 @@ struct CHANPUB {
     /* 0x3D */ signed char curenvelope;
     /* 0x3E */ signed char releaseenvelope;
     /* 0x3F */ signed char panmult;
-    /* 0x40 */ signed char Unknown40; // the patch's fx level
-    /* 0x41 */ signed char progfxlevel;
-    /* 0x42 */ signed char fxlevel;  // the fx level worked out from the two
-    /* 0x43 */ signed char drylevel;
+    /* 0x40 */ signed char Unknown40[1]; // the patch's fx level, per bus
+    /* 0x41 */ signed char progfxlevel[1]; // per fx bus (one)
+    /* 0x42 */ signed char fxlevel[1];  // the fx level worked out from the two
+    /* 0x43 */ signed char drylevel[1];
     /* 0x44 */ unsigned char vollfolength;
     /* 0x45 */ unsigned char pitchlfolength;
     /* 0x46 */ unsigned char curvollfoentry;

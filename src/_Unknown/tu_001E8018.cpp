@@ -111,14 +111,13 @@ void func_001E8018(cCourseData* course)
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
-// 95.19%: checked against the assembly; the behaviour is the same; retail tests the model's flag another way (bnez
 // against xori and beqz).
 // Draws the model of the instance the record names, unless it is hidden.
 void func_001E8420(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
     tInstanceRecord* instance = findCourseInstance(course, *reinterpret_cast<tInstanceId*>(record));
     tUnknown1E8420Model* model = courseModels(course)[instance->UnknownCC].Model;
-    if (!(model->Flags & 1)) {
+    if ((model->Flags & 1) == 0) {
         D_002913B0.func_001CB238(5, 0);
         D_00295E90.func_001BE6D8(reinterpret_cast<tUVScrollModel*>(model), reinterpret_cast<tWorldMaterial*>(gCourseData.Materials),
                                  reinterpret_cast<const tInstanceRecord*>(matrix),

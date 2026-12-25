@@ -220,12 +220,11 @@ int cWorldCircuit::hasOpenedUntracked()
 
 INCLUDE_ASM("main/raceprogress", setup__13cWorldCircuit);
 #ifdef SKIP_ASM
-// 97.61%: checked against the assembly; the behaviour is the same; the constant 4 of the mode test is loaded later
-// than retail loads it
 void cWorldCircuit::setup()
 {
+    const int& mode = Race->Mode; // held by reference: retail loads the 4 before the store below
     Unknown18 = 0.0f;
-    if (Race->Mode == 4) {
+    if (mode == 4) {
         if (static_cast<unsigned int>(Heat) < 0x18) {
             tUnknownKey* keys = D_0027EC00[0];
             keys[0].Unknown0 = -1;

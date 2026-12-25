@@ -1321,8 +1321,7 @@ void cEndRaceHandler::goOn(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 87.4%: checked against the assembly; the behaviour is the same; registers, and the choice of the result is
-// branched where ours uses a conditional move.
+// 89.70%: checked against the assembly; the behaviour is the same; registers differ.
 void cEndRaceHandler::OnGainState(cAI& ai)
 {
     func_00103DB8(ai);
@@ -1349,7 +1348,11 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             if (result == 3) {
                 FirstScene = 2;
             } else {
-                FirstScene = gGameData.isLastCourse() ? 3 : 1;
+                if (gGameData.isLastCourse()) {
+                    FirstScene = 3;
+                } else {
+                    FirstScene = 1;
+                }
             }
             if (static_cast<unsigned int>(mode - 2) < 2 && result != 0) {
                 FirstScene = 0;

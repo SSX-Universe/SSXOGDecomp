@@ -70,14 +70,13 @@ extern "C" int func_00230A30(SFILTERNODE* node, int frames, short* temp, short* 
 
 INCLUDE_ASM("snd/mix/supxaf", func_00230C58);
 #ifdef SKIP_ASM
-// 99.3%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void func_00230C58(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXASTATE* state = reinterpret_cast<UNPACKXASTATE*>(node);
 
-    state->totalframes = params->totalframes;
-    state->psample = static_cast<const unsigned char*>(params->psample);
     state->sfn.filterfn = func_00230A30;
+    state->psample = static_cast<const unsigned char*>(params->psample);
+    state->totalframes = params->totalframes;
     state->curframe = 0;
     state->buffered = 0;
     state->xa.history[0] = 0;
@@ -157,7 +156,7 @@ extern "C" int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp
 
 INCLUDE_ASM("snd/mix/supxaf", func_00230F20);
 #ifdef SKIP_ASM
-// 80.8%: same logic, checked against the assembly; register choice and instruction order differ
+// 83.34%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes looped XA up to the loop's start block, then saves the history and hands over to SFILTER_unpackxalfloop.
 extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -182,7 +181,11 @@ extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* 
     }
     frames -= buffered;
     int before = state->loopstart - state->curframe - 27;
-    n = frames < before ? frames : before;
+    if (frames < before) {
+        n = frames;
+    } else {
+        n = before;
+    }
     if (n < 0) {
         n = 0;
     }

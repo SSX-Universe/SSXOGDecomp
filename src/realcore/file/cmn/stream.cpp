@@ -501,7 +501,8 @@ void restartstream(STREAMHEADERtag* stream, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_create);
 #ifdef SKIP_ASM
-// 99.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 99.92%: only the stores of bufferend and prioritylow are the other way round; tried their lines in every place
+// around the computation of data, and the permuter (2 min).
 // Builds a stream in the caller's buffer: the header, its requests, filters and taps, then the data buffer on a
 // 0x80 boundary. Returns the first tap's handle, or 0 when the arguments are out of range.
 extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, int bufferSize)
@@ -543,8 +544,8 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
     stream->curreq = 0;
     stream->lastreq = 0;
     data = reinterpret_cast<char*>((reinterpret_cast<int>(stream->tap + taps) & ~0x7F) + 0x80);
-    stream->bufferend = static_cast<char*>(buffer) + bufferSize;
     stream->prioritylow = 150;
+    stream->bufferend = static_cast<char*>(buffer) + bufferSize;
     stream->priorityhigh = 50;
     stream->bufferstart = data;
     stream->datastart = data;
@@ -563,8 +564,8 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
     for (i = 0; i < filters; i++) {
         FILTERSTRUCTtag* f = &stream->filter[i];
         f->tapnum = 1;
-        f->mask = 0;
         f->value = 0;
+        f->mask = 0;
     }
     for (i = 0; i < taps; i++) {
         TAPSTRUCTtag* t = &stream->tap[i];
@@ -734,7 +735,6 @@ extern "C" void STREAM_kill(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_get);
 #ifdef SKIP_ASM
-// 97.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Takes the tap's next chunk and moves the tap on to the next one tagged with its number.
 extern "C" unsigned char* STREAM_get(int handle)
 {
@@ -759,7 +759,8 @@ extern "C" unsigned char* STREAM_get(int handle)
     func_0023EA60(stream->mutex);
     if (left > 0) {
         next = reinterpret_cast<STREAMCHUNKHDR*>(reinterpret_cast<char*>(chunk) + size);
-        while ((next->size & 0xFF000000) != (tap->tapnum << 24)) {
+        unsigned int tag = tap->tapnum << 24;
+        while ((next->size & 0xFF000000) != tag) {
             if (next->type == -1) {
                 next = reinterpret_cast<STREAMCHUNKHDR*>(stream->bufferstart);
             } else {
@@ -856,7 +857,6 @@ extern "C" int STREAM_overhead(int requests, int filters, int taps)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setfilter);
 #ifdef SKIP_ASM
-// 97.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value, int tapnum)
 {
     STREAMHEADERtag* stream;
@@ -867,9 +867,9 @@ extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value,
     if (filternum > 0 && filternum <= stream->filters && (filternum != stream->filters || (mask | value) == 0)
         && (tapnum > 0 || tapnum == -1 || tapnum == -2) && tapnum <= stream->taps && stream->state == 0) {
         FILTERSTRUCTtag* filter = &stream->filter[filternum - 1];
-        filter->tapnum = tapnum;
         filter->mask = mask;
         filter->value = value;
+        filter->tapnum = tapnum;
     }
 }
 #endif
@@ -897,7 +897,6 @@ extern "C" void STREAM_destroy(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setpriority);
 #ifdef SKIP_ASM
-// 99.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void STREAM_setpriority(int handle, int low, int high)
 {
     STREAMHEADERtag* stream;
@@ -905,8 +904,8 @@ extern "C" void STREAM_setpriority(int handle, int low, int high)
     if (validatehandle(handle, &stream, &tap) != 0) {
         return;
     }
-    stream->priorityhigh = high;
     stream->prioritylow = low;
+    stream->priorityhigh = high;
 }
 #endif
 

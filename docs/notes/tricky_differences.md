@@ -875,3 +875,9 @@ these first when a ported function is a near-match.
 243. **Virtual tables**: `scripts/check_vtables.py` compares every table we emit with retail's, slot by slot. The 23 names
      `check_link.py` still lists belong to tables no code uses (`cMovieNode`, `cCameraNode`, `cRailManNode`,
      `cTubeEndBoostNode`, `cCollideEmitterNode`, `cUnknownClipObject`): the compiler writes them out, retail has none.
+244. **More patterns that turned near-misses into matches**: `x = c ? a : b` often gives a conditional move where retail
+     branches: write `if`/`else` (or the reverse); `x = v; if (x < 0) x = 0;` to clamp; `int flags = 0; if (!x) flags = 1;`
+     instead of `int flags = x == 0;`; one `int i` for the whole function shared by its loops; a pointer to the element first
+     (`CHANPUB* first = sndgs.chan + voice;`); the operand order of `global == local`; a `const int&` for an early load. The
+     sound library's levels per bus are one-element arrays (`chan->fxlevel[bus]`). There is no ASSERT in the EA libraries.
+     `~cBxCamera` is right at 99.9%: retail calls this file's own copy of `~CamPath`.

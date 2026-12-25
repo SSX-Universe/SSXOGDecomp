@@ -151,22 +151,25 @@ void cFE3DMCOverlay::draw(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", drawLoadScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 98.26%: checked against the assembly; the behaviour is the same; register choice
 // Draws the list of saved files to choose from, and what can be pressed.
 void cFE3DMCOverlay::drawLoadScreen()
 {
     drawCardTitle(this);
     ASSERT(Unknown16C->MaxFiles < 9);
     unsigned short names[8][0x40];
-    for (int i = 0; i < Unknown16C->MaxFiles; i++) {
+    int i;
+    for (i = 0; i < Unknown16C->MaxFiles; i++) {
         getSlotText(i, names[i]);
     }
     unsigned short* titles[8];
-    for (int j = 7; j >= 0; j--) {
-        titles[j] = names[j];
+    for (i = 7; i >= 0; i--) {
+        titles[i] = names[i];
     }
     drawFileTitles(this, titles, Unknown16C->MaxFiles, Unknown2C);
-    int flags = mCanSaveTo == 0;
+    int flags = 0;
+    if (!mCanSaveTo) {
+        flags = 1;
+    }
     if (!mCanDelete) {
         flags |= 2;
     }
@@ -333,7 +336,6 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", drawSaveScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 97.27%: checked against the assembly; the behaviour is the same; the conditional move keeps the other value
 // Draws the list of save slots' titles and what can be pressed.
 void cFE3DMCOverlay::drawSaveScreen()
 {
@@ -345,7 +347,10 @@ void cFE3DMCOverlay::drawSaveScreen()
     unsigned short* titles[1];
     titles[0] = title;
     drawFileTitles(this, titles, 1, 0);
-    int flags = Unknown0C == 0;
+    int flags = 0;
+    if (!Unknown0C) {
+        flags = 1;
+    }
     if (!mCanDelete) {
         flags |= 2;
     }

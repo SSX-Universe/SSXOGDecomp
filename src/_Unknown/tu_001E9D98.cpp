@@ -493,7 +493,6 @@ void tUnknown1EAC20::func_001EAAE8()
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", advanceBlend__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 99.92%: checked against the assembly; the behaviour is the same; one pair of stores is the other way round.
 void tUnknown1EAAF0::advanceBlend()
 {
     ASSERT(Rate >= -1.0f);
@@ -502,9 +501,9 @@ void tUnknown1EAAF0::advanceBlend()
         Value = 1.0f;
         Rate = 0.0f;
     } else if (Value <= 0.0f) {
+        Rate = 0.0f;
         Value = 0.0f;
         Unknown24 = 1;
-        Rate = 0.0f;
     }
 }
 #endif
