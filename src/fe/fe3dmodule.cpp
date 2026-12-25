@@ -65,7 +65,6 @@ extern char D_002B0258[];
 void blankForMovie();
 void restoreAfterMovie();
 int playMovie(const char* name);
-void func_001681A8();
 void debug_printf(const char* format, ...);
 extern "C" void loadCourse(cCourseData* table, int index);
 void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
@@ -260,7 +259,8 @@ tFE3DModule::~tFE3DModule()
 
 INCLUDE_ASM("fe/fe3dmodule", run__11tFE3DModule);
 #ifdef SKIP_ASM
-// 67.0%: checked against the assembly; registers and the layout of the main loop; agrees with retail when run (100 trials, 84% covered)
+// 98.8%: retail also loads gGameData.Unknown1670 & 4 after loadFrontEnd and does nothing with it (a test whose body
+// is gone); all else is the same
 // Runs the front end until it is left; returns what it was left with.
 int tFE3DModule::run()
 {
@@ -299,10 +299,10 @@ int tFE3DModule::run()
     D_002852F8.func_001839D0(1);
     Unknown8 = D_002852F8.Unknown6DC;
     int first = 1;
-    for (;;) {
+    while (1) {
         gAnimBankMan.updateStreaming();
-        while (!Unknown0) {
-            if (gPadCache.GetInputs()) {
+        do {
+            while (!Unknown0 && gPadCache.GetInputs()) {
                 func_001681A8();
                 first = 0;
                 if (Unknown4EC != 1) {
@@ -313,25 +313,16 @@ int tFE3DModule::run()
                     if (result == 4) {
                         goForward();
                         Unknown4EC = 1;
-                        float time = getTweenValue();
-                        UnknownScreen488->UnknownB48 = time;
+                        UnknownScreen488->restartTween();
                     } else if (result == 3) {
                         goBack();
                         Unknown4EC = 1;
-                        float time = getTweenValue();
-                        UnknownScreen488->UnknownB48 = time;
+                        UnknownScreen488->restartTween();
                     }
                 }
                 UnknownScreen488->animate();
-            } else {
-                if (Unknown0) {
-                    break;
-                }
-                if (!first && D_002913B0.IsFrameReady()) {
-                    break;
-                }
             }
-        }
+        } while (!Unknown0 && (first || !D_002913B0.IsFrameReady()));
         if (Unknown0) {
             break;
         }
@@ -342,6 +333,7 @@ int tFE3DModule::run()
     D_002852F8.func_001839D0(0);
     return Unknown4;
 }
+
 #endif
 
 INCLUDE_ASM("fe/fe3dmodule", arcTangent2__Fff);
@@ -888,9 +880,9 @@ void tFE3DModule::playScreenMusic()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001681A8__Fv);
+INCLUDE_ASM("fe/fe3dmodule", func_001681A8__11tFE3DModule);
 #ifdef SKIP_ASM
-void func_001681A8()
+void tFE3DModule::func_001681A8()
 {
 }
 #endif

@@ -1134,11 +1134,10 @@ char* copyMatch(char* dest, unsigned long distance, int length)
 
 INCLUDE_ASM("bx/appman", unpackRefPack__FPCUcPci);
 #ifdef SKIP_ASM
-// 61.60%: checked against the assembly; the behaviour is the same; the unpacker's variables are allocated differently
 // Unpacks a RefPack stream (EA's compression) and returns the size of the data.
 int unpackRefPack(const unsigned char* source, char* dest, int unpack)
 {
-    int size = 0;
+    long size = 0;
     if (source) {
         int header = geti(source, 4);
         source += 2;
@@ -1150,54 +1149,78 @@ int unpackRefPack(const unsigned char* source, char* dest, int unpack)
         if (unpack) {
             int past;
             puti(&past, geti(dest + size, 4), 4);
+            int literal;
+            unsigned long first;
             for (;;) {
-                unsigned long first = static_cast<unsigned int>(geti(source, 4));
-                unsigned long distance;
-                int length;
+                first = static_cast<unsigned int>(geti(source, 4));
                 if (!(first & 0x80)) {
+                    unsigned long distance;
+                    unsigned long length;
+                    unsigned long low;
                     source += 2;
-                    int literal = first & 3;
-                    puti(dest, geti(source, 4), 4);
+                    literal = first & 3;
+                    int value = geti(source, 4);
                     source += literal;
+                    char* out = dest;
                     dest += literal;
-                    distance = ((first << 3) & 0x300) + ((first >> 8) & 0xFF) + 1;
+                    puti(out, value, 4);
+                    low = ((first >> 8) & 0xFF) + 1;
+                    distance = (first << 3) & 0x300;
+                    distance += low;
                     length = ((first >> 2) & 7) + 3;
+                    dest = copyMatch(dest, distance, length);
                 } else if (!(first & 0x40)) {
+                    unsigned long distance;
+                    unsigned long length;
+                    unsigned long low;
                     source += 3;
-                    int literal = (first >> 14) & 3;
-                    puti(dest, geti(source, 4), 4);
+                    unsigned long second = first >> 8;
+                    literal = (first >> 14) & 3;
+                    int value = geti(source, 4);
+                    char* out = dest;
                     dest += literal;
+                    puti(out, value, 4);
                     source += literal;
-                    distance = (first & 0x3F00) + (((first >> 16) & 0xFF) + 1);
+                    distance = (second << 8) & 0x3F00;
+                    low = ((first >> 16) & 0xFF) + 1;
                     length = (first & 0x3F) + 4;
+                    distance += low;
+                    dest = copyMatch(dest, distance, length);
                 } else if (!(first & 0x20)) {
+                    unsigned long distance;
+                    unsigned long length;
+                    unsigned long low;
                     source += 4;
-                    int literal = first & 3;
-                    puti(dest, geti(source, 4), 4);
+                    literal = first & 3;
+                    int value = geti(source, 4);
                     source += literal;
+                    char* out = dest;
                     dest += literal;
-                    length = (((first << 6) & 0x300) | (first >> 24)) + 5;
-                    distance = (((first << 12) & 0x10000) + ((first >> 16) & 0xFF)) + ((first & 0xFF00) + 1);
+                    puti(out, value, 4);
+                    distance = (first << 12) & 0x10000;
+                    distance += (first >> 16) & 0xFF;
+                    low = (((first >> 8) & 0xFF) << 8) + 1;
+                    distance += low;
+                    length = ((first << 6) & 0x300 | (first >> 24)) + 5;
+                    dest = copyMatch(dest, distance, length);
                 } else {
                     source++;
-                    unsigned int code = first & 0xFF;
-                    if (code >= 0xFC) {
-                        int literal = first & 3;
-                        while (literal) {
-                            *dest++ = *source++;
-                            literal--;
-                        }
-                        puti(dest, geti(&past, 4), 4);
+                    if ((first & 0xFF) < 0xFC) {
+                        literal = ((first & 0x1F) + 1) * 4;
+                        copyWords(dest, reinterpret_cast<const char*>(source), literal);
+                        dest += literal;
+                        source += literal;
+                    } else {
                         break;
                     }
-                    int count = ((first & 0x1F) + 1) << 2;
-                    copyWords(dest, reinterpret_cast<const char*>(source), count);
-                    source += count;
-                    dest += count;
-                    continue;
                 }
-                dest = copyMatch(dest, distance, length);
             }
+            literal = first & 3;
+            while (literal) {
+                *dest++ = *source++;
+                literal--;
+            }
+            puti(dest, geti(&past, 4), 4);
         }
     }
     return size;

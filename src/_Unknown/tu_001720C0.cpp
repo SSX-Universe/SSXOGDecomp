@@ -53,28 +53,6 @@ void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const
                    float scale);
 void drawWhiteShadowedWideText(void* widget, int x, int y, const unsigned short* text, int align, float scale);
 }
-inline cFE3DWidget::cFE3DWidget(const char* label)
-{
-    // Font and Title are stored as words: as pointers GCC 2.9 schedules the stores otherwise (lower match).
-    Unknown0 = label;
-    WideLabel = 0;
-    Unknown8 = 1;
-    UnknownC = 0;
-    Unknown10 = 1;
-    *reinterpret_cast<int*>(&Font) = 0;
-    Unknown18 = 1;
-    Unknown1C = 1;
-    Unknown20 = 0;
-    init();
-}
-inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text)
-    : cFE3DWidget(label)
-{
-    Text = text;
-    ExtentFont = 0;
-    ValueFont = 0;
-    WideText = 0;
-}
 inline cFE3DNumberWidget::cFE3DNumberWidget(const char* label, int* value, int count, const char* const* names)
     : cFE3DWidget(label)
 {
@@ -90,22 +68,6 @@ inline cFE3DToggleWidget::cFE3DToggleWidget(const char* label, int* value, const
     Unknown2C = value;
     OnLabel = onLabel;
     OffLabel = offLabel;
-}
-inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
-{
-    Unknown8 = 1;
-    Unknown10 = screen;
-    *reinterpret_cast<int*>(&Title) = reinterpret_cast<int>(title);
-    Unknown2C = 0xF;
-    Unknown0 = 0;
-    Unknown4 = 0;
-    UnknownC = 0;
-    *reinterpret_cast<int*>(&Font) = 0;
-    Unknown1C = 0;
-    Unknown20 = 0;
-    Unknown24 = 0;
-    Unknown28 = 0;
-    BoxWidth = 0;
 }
 inline cFE3DListWidget::cFE3DListWidget(const char* label, const char* text, float a, float b)
     : cFE3DWidget(label)
@@ -187,8 +149,7 @@ void cFE3DModeScreen::addScreenEntries()
     addObject(0x1A1, 8);
     addObject(0x1A0, 8);
     setEntries(D_002810E8, 0, -1);
-    UnknownB28 = D_00281128;
-    UnknownB2C = D_00281148;
+    setHelpLists(D_00281128, D_00281148);
     addHiddenObject(0x19B, 0xC);
 }
 #endif
@@ -281,8 +242,7 @@ void cFE3DOptionScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1F);
     setEntries(D_00281170, 0, -1);
-    UnknownB28 = 0;
-    UnknownB2C = D_002811B0;
+    setHelpLists(0, D_002811B0);
     addObject(0x170, 8);
     addHiddenObject(0x164, 8);
     addHiddenObject(0x165, 8);
@@ -381,10 +341,7 @@ int cFE3DOptionScreen::process()
                 delete UnknownB60;
                 UnknownB60 = 0;
                 if (UnknownB54) {
-                    if (UnknownB30) {
-                        Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
-                        UnknownB30 = 0;
-                    }
+                    releasePulse();
                     showEntries(0);
                     UnknownB50->requestExit();
                     changeScreen(0, -1);
@@ -402,16 +359,12 @@ int cFE3DOptionScreen::process()
             if (!UnknownB60) {
                 UnknownB58 = 0;
                 showMenuCursor();
-                if (UnknownB30) {
-                    Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
-                    UnknownB30 = 0;
-                }
+                releasePulse();
                 showEntries(0);
                 switch (getCursorId(UnknownB50->Unknown46C)) {
                 case 0x16D: {
-                    cFE3DScreen* screen = UnknownB50->UnknownScreen488;
                     UnknownB50->Unknown4EC = 3;
-                    screen->UnknownB48 = getTweenValue();
+                    UnknownB50->UnknownScreen488->restartTween();
                 }
                 case 0x100:
                 case 0x16C:
@@ -448,14 +401,12 @@ int cFE3DOptionScreen::process()
         case 0x100:
         case 0x16C:
         case 0x16E:
-            UnknownB30 = 1;
-            UnknownB34 = 1;
+            holdPulseHigh();
             break;
         case 0x16D: {
             UnknownB60->open();
             UnknownB50->Unknown4EC = 3;
-            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
-            screen->UnknownB48 = getTweenValue();
+            UnknownB50->UnknownScreen488->restartTween();
             break;
         }
         case 0x16F:
@@ -463,8 +414,7 @@ int cFE3DOptionScreen::process()
             UnknownB60->open();
             break;
         default:
-            UnknownB30 = 1;
-            UnknownB34 = 1;
+            holdPulseHigh();
             hideEntries(0);
             openOptionPopup();
             unhighlightEntry(getCursorId(0), 0);
@@ -1692,9 +1642,8 @@ cFE3DCreditsPopup::~cFE3DCreditsPopup()
     Unknown10->showObject(0x363);
     Unknown10->showObject(0x170);
     Unknown10->hideObject(0x165);
-    cFE3DScreen* screen = Unknown10->UnknownB3C->UnknownScreen488;
     Unknown10->UnknownB3C->Unknown4EC = 3;
-    screen->UnknownB48 = getTweenValue();
+    Unknown10->UnknownB3C->UnknownScreen488->restartTween();
 }
 #endif
 
@@ -1713,9 +1662,8 @@ void cFE3DCreditsPopup::open()
     Unknown10->showObject(0x165);
     Unknown10->hideEntries(0);
     Unknown10->unhighlightEntry(Unknown10->getCursorId(0), 0);
-    cFE3DScreen* screen = Unknown10->UnknownB3C->UnknownScreen488;
     Unknown10->UnknownB3C->Unknown4EC = 3;
-    screen->UnknownB48 = getTweenValue();
+    Unknown10->UnknownB3C->UnknownScreen488->restartTween();
 }
 #endif
 

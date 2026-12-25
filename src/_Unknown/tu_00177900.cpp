@@ -16,28 +16,6 @@ extern int gTrackSelectMode;
 void setTrackSelectMode(class cFE3DScreen* screen, int mode);
 extern char D_002C4B00[];
 extern char D_002C4A28[]; // an empty string
-inline cFE3DWidget::cFE3DWidget(const char* label)
-{
-    // Font and Title are stored as words: as pointers GCC 2.9 schedules the stores otherwise (lower match).
-    Unknown0 = label;
-    WideLabel = 0;
-    Unknown8 = 1;
-    UnknownC = 0;
-    Unknown10 = 1;
-    *reinterpret_cast<int*>(&Font) = 0;
-    Unknown18 = 1;
-    Unknown1C = 1;
-    Unknown20 = 0;
-    init();
-}
-inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFont* valueFont)
-    : cFE3DWidget(label)
-{
-    Text = text;
-    ExtentFont = 0;
-    ValueFont = valueFont;
-    WideText = 0;
-}
 #include "realmem.h"
 #include "main/gametable.h"
 #include "main/memcard.h"
@@ -124,30 +102,6 @@ extern int D_00283E60[];
 void func_001EF940(cBXAudio* audio, int channel); // the first argument isn't read
 void func_001EF950(cBXAudio* audio, int channel);
 class tRosterEntry; // a tRacePlayer (main/gametable.h)
-inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text)
-    : cFE3DWidget(label)
-{
-    Text = text;
-    ExtentFont = 0;
-    ValueFont = 0;
-    WideText = 0;
-}
-inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
-{
-    Unknown8 = 1;
-    Unknown10 = screen;
-    *reinterpret_cast<int*>(&Title) = reinterpret_cast<int>(title);
-    Unknown2C = 0xF;
-    Unknown0 = 0;
-    Unknown4 = 0;
-    UnknownC = 0;
-    *reinterpret_cast<int*>(&Font) = 0;
-    Unknown1C = 0;
-    Unknown20 = 0;
-    Unknown24 = 0;
-    Unknown28 = 0;
-    BoxWidth = 0;
-}
 void hideRanking(cFE3DRiderScreen* screen);
 void showRanking(cFE3DRiderScreen* screen);
 #endif
@@ -580,8 +534,7 @@ void cFE3DTrackSelectScreen::addScreenEntries()
         }
     }
     updateCourseMarks();
-    UnknownB28 = D_002838A0;
-    UnknownB2C = D_00283AB8;
+    setHelpLists(D_002838A0, D_00283AB8);
     for (i = 0; i < 4; i++) {
         UnknownB78[i]->Unknown10 = 1;
     }
@@ -724,19 +677,14 @@ int cFE3DTrackSelectScreen::process()
             if (roster->Mode != 2) {
                 setTrackSelectMode(this, 2);
                 highlightEntry(getCursorId(0), 0);
-                if (UnknownB30) {
-                    UnknownB30 = 0;
-                    Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
-                }
+                releasePulse();
             } else {
                 setTrackSelectMode(this, 1);
             }
-            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             UnknownB50->Unknown4EC = 3;
-            screen->UnknownB48 = getTweenValue();
+            UnknownB50->UnknownScreen488->restartTween();
             fillList();
-            UnknownB28 = D_002838A0;
-            UnknownB2C = D_00283AB8;
+            setHelpLists(D_002838A0, D_00283AB8);
             return 0;
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
@@ -762,17 +710,12 @@ int cFE3DTrackSelectScreen::process()
             UnknownB58 = gTrackSelectMode;
             setTrackSelectMode(this, 2);
             highlightEntry(getCursorId(0), 0);
-            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             UnknownB50->Unknown4EC = 3;
-            screen->UnknownB48 = getTweenValue();
+            UnknownB50->UnknownScreen488->restartTween();
             hideObject(D_002837B0[roster->Mode]);
             fillList();
-            UnknownB28 = D_002838A0;
-            UnknownB2C = D_00283AB8;
-            if (UnknownB30) {
-                UnknownB30 = 0;
-                Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
-            }
+            setHelpLists(D_002838A0, D_00283AB8);
+            releasePulse();
             return 0;
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
@@ -864,12 +807,10 @@ int cFE3DTrackSelectScreen::process()
             highlightEntry(getCursorId(0), 0);
             return 3;
         }
-        cFE3DScreen* screen = UnknownB50->UnknownScreen488;
         UnknownB50->Unknown4EC = 3;
-        screen->UnknownB48 = getTweenValue();
+        UnknownB50->UnknownScreen488->restartTween();
         unhighlightEntry(getCursorId(0), 0);
-        UnknownB34 = 0;
-        UnknownB30 = 1;
+        holdPulseLow();
         UnknownB5C = 1;
         if (gGameData.Roster.Mode != 2) {
             setTrackSelectMode(this, 0);
@@ -1932,8 +1873,7 @@ void cFE3DCharCustScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1D);
     setEntries(D_00283E88, UnknownB3C->Unknown46C, -1);
-    UnknownB28 = 0;
-    UnknownB2C = D_00283EC0;
+    setHelpLists(0, D_00283EC0);
     addHiddenObject(0x13E, 8);
     addObject(0x141, 8);
     addHiddenObject(0x325, 9);
@@ -2301,8 +2241,7 @@ int cFE3DCharCustScreen::process()
             UnknownB90->updateBoardClip();
         }
         if (UnknownBB0) {
-            UnknownB30 = 1;
-            UnknownB34 = 1;
+            holdPulseHigh();
             int result = onInput(0);
             if (result) {
                 return result;
@@ -2355,18 +2294,12 @@ int cFE3DCharCustScreen::process()
             if (buttons & 0x9A0) {
                 gpBXAudio->PlayFrontEndSelect();
                 closeMessageBox();
-                if (UnknownB30) {
-                    Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
-                    UnknownB30 = 0;
-                }
+                releasePulse();
                 UnknownBBC = 0;
             }
             return 0;
         }
-        if (UnknownB30) {
-            Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
-            UnknownB30 = 0;
-        }
+        releasePulse();
         int before = getCursorId(player);
         inputMenu(player);
         int result = cFE3DScreen::process();
@@ -2439,10 +2372,7 @@ int cFE3DCharCustScreen::process()
             hideObject(0x13F);
         }
         hideObject(0x325);
-        if (UnknownB30) {
-            Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
-            UnknownB30 = 0;
-        }
+        releasePulse();
         delete UnknownBC8;
         UnknownBC8 = 0;
         openItemPopup();

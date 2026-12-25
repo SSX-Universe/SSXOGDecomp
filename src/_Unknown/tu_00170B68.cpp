@@ -498,8 +498,7 @@ void cFE3DCharSelScreen::addScreenEntries()
     if (players < 4) if (!(players < 0)) {
         setEntries(D_00280F38, UnknownB3C->Unknown46C, -1);
     }
-    UnknownB28 = 0;
-    UnknownB2C = D_00281020;
+    setHelpLists(0, D_00281020);
     int player = UnknownB3C->Unknown46C;
     int rider = getRiderForObject(getCursorId(player));
     gGameData.setupSlot(player, rider);

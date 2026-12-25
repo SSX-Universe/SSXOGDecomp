@@ -11,6 +11,7 @@
 #ifndef FE_FE3DSCREEN_H
 #define FE_FE3DSCREEN_H
 
+#include "bx/appman.h"
 #include "math/vector.h"
 #include "object/instanceid.h"
 #include "main/memcard.h"
@@ -18,6 +19,7 @@
 #include "animation/riderload.h" // tPartFlags
 
 class cFont;
+float getTweenValue(); // fe/fe3dmodule
 class cFE3DWidget;
 class cFE3DPopup;
 class cFE3DObject;
@@ -477,11 +479,23 @@ public:
     cFE3DObject* getCurrentObject();
     class cFE3DObject* getCursorObject(int index);
     int getInput(int index);
-    void resetIdleFrames();
-    void addIdleFrames(int frames);
-    void setHelpLists(const int* beside, const int* under);
-    void holdPulseLow();
-    void holdPulseHigh();
+    void resetIdleFrames() { UnknownB24 = 0; }
+    void addIdleFrames(int frames) { UnknownB24 += frames; }
+    void setHelpLists(const int* beside, const int* under)
+    {
+        UnknownB28 = beside;
+        UnknownB2C = under;
+    }
+    void holdPulseLow()
+    {
+        UnknownB30 = 1;
+        UnknownB34 = 0;
+    }
+    void holdPulseHigh()
+    {
+        UnknownB30 = 1;
+        UnknownB34 = 1;
+    }
     int hasFocus();
     void clearFocus();
     float func_00170AA8();
@@ -511,7 +525,7 @@ public:
     void setObjectAlpha(int id, float value);
     void clearObjectColour(int id);
     void changeScreen(int screen, int value);
-    void restartTween();
+    void restartTween() { UnknownB48 = getTweenValue(); }
     void loseFocus();
     void gainFocus();
     void addObject(int id, int value);
@@ -547,7 +561,14 @@ public:
     void setObjectTranslation(int id, const t4vect& v);
     void resetObjectMatrix(int id);
     void setObjectIdentity(int id);
-    void releasePulse();
+    void releasePulse()
+    {
+        if (UnknownB30) {
+            float time = D_002852F8.Unknown6DC / 60.0f;
+            UnknownB30 = 0;
+            Unknown8 = time - Unknown0 - 0.25f;
+        }
+    }
     void showObjects(int* ids);
     void hideObjects(int* ids);
     int getLastEntry(int list);
@@ -1110,5 +1131,52 @@ public:
     virtual ~cFE3DSavePopup();
 //@methods cFE3DSavePopup
 };
+
+inline cFE3DWidget::cFE3DWidget(const char* label)
+{
+    // Font and Title are stored as words: as pointers GCC 2.9 schedules the stores otherwise (lower match).
+    Unknown0 = label;
+    WideLabel = 0;
+    Unknown8 = 1;
+    UnknownC = 0;
+    Unknown10 = 1;
+    *reinterpret_cast<int*>(&Font) = 0;
+    Unknown18 = 1;
+    Unknown1C = 1;
+    Unknown20 = 0;
+    init();
+}
+inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text)
+    : cFE3DWidget(label)
+{
+    Text = text;
+    ExtentFont = 0;
+    ValueFont = 0;
+    WideText = 0;
+}
+inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFont* valueFont)
+    : cFE3DWidget(label)
+{
+    Text = text;
+    ExtentFont = 0;
+    ValueFont = valueFont;
+    WideText = 0;
+}
+inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
+{
+    Unknown8 = 1;
+    Unknown10 = screen;
+    *reinterpret_cast<int*>(&Title) = reinterpret_cast<int>(title);
+    Unknown2C = 0xF;
+    Unknown0 = 0;
+    Unknown4 = 0;
+    UnknownC = 0;
+    *reinterpret_cast<int*>(&Font) = 0;
+    Unknown1C = 0;
+    Unknown20 = 0;
+    Unknown24 = 0;
+    Unknown28 = 0;
+    BoxWidth = 0;
+}
 
 #endif /* FE_FE3DSCREEN_H */

@@ -35,7 +35,7 @@ extern cPadCache gPadCache;
 extern cBXAudio* gpBXAudio;
 extern float D_002C5218;
 extern unsigned short gResultsHeadings[];
-extern unsigned short gResultsCells[];
+extern unsigned short gResultsCells[][16][0x40]; // [column][row], eight columns: gResultsColumn1 is the second
 extern int gResultsText[];
 extern c2DRender gShapeRenderer;
 
@@ -1746,7 +1746,7 @@ void cResultsOverlay::renderFront()
                 }
             }
             const unsigned short* cell =
-                gResultsCells + column * 0x400 + row * 0x40;
+                gResultsCells[column][row];
             if (cell) {
                 cFont* font = gResultsText[column] ? menu : title;
                 float x;
@@ -2895,7 +2895,7 @@ void cRaceResultsOverlay::setupRaceStandings()
         }
     }
 
-    unsigned short* table = gResultsCells;
+    unsigned short* table = gResultsCells[0][0];
     for (int i = 0; i < roster->Count; i++) {
         int rider = order[i];
         USTR_asciisprintf(table + i * 0x40, "%d", i + 1);
@@ -2944,7 +2944,7 @@ void cRaceResultsOverlay::func_001AF5F0()
     for (int i = 0; i < roster->Count; i++) {
         int place = D_0027BC0C[i];
         const tRiderResult* result = &gGameData.Results[place];
-        USTR_asciisprintf(gResultsCells + i * 0x40, "%d", i + 1);
+        USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         widenText(gResultsColumn1 + i * 0x40, roster->Players[place].Name);
         USTR_asciisprintf(gResultsColumn2 + i * 0x40, "%d", result->Unknown44);
         USTR_asciisprintf(gResultsColumn3 + i * 0x40, "%d", result->Unknown48);
@@ -2956,14 +2956,16 @@ void cRaceResultsOverlay::func_001AF5F0()
 
 INCLUDE_ASM("ui/overlayman", addStatRows);
 #ifdef SKIP_ASM
-// 64.8%: 56 bytes shorter: retail works out each cell's address in another way (checked against the assembly)
+// 91.7%: retail works out the quotients and the time before the address of their cell, and keeps gNewRecords in a
+// register through the search
 // Writes a rider's statistics into two columns of the table, from the row given; gives the next free row. The first
 // heading says whether the rider is among those of gNewRecords.
 extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record, int row)
 {
     int first = row;
     int column = record->Column;
-    const tRiderResult* stats = &gGameData.Results[record->Index];
+    cGameData* table = &gGameData;
+    const tRiderResult* stats = &table->Results[record->Index];
     bool found = false;
     for (int i = 0; gNewRecords[i].Index >= 0; i++) {
         if (gNewRecords[i].Index == record->Index) {
@@ -2971,40 +2973,38 @@ extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record,
             break;
         }
     }
-    unsigned short* labels = gResultsCells + column * 0x400;
     if (!found) {
-        copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2C));
+        copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2C));
     } else {
-        copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x69));
+        copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x69));
     }
     row++;
-    widenText(labels + row * 0x40, D_002C50D0);
+    widenText(gResultsCells[column][row], D_002C50D0);
     row++;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2E));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2E));
     row++;
-    unsigned short* values = gResultsCells + (column + 2) * 0x400;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2F));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2F));
     row++;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x30));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x30));
     row++;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x31));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x31));
     row++;
-    copyText(labels + row * 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2D));
+    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2D));
     row = first;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Score);
+    column += 2;
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Score);
     row++;
-    widenText(values + row * 0x40, D_002C50D0);
+    widenText(gResultsCells[column][row], D_002C50D0);
     row++;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Unknown00 / 180);
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown00 / 180);
     row++;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Unknown04 / 360);
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown04 / 360);
     row++;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Unknown08);
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown08);
     row++;
-    USTR_asciisprintf(values + row * 0x40, "%d", stats->Unknown0C);
+    USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown0C);
     row++;
-    formatTime(static_cast<int>(stats->Unknown58 * 100.0f),
-                  values + row * 0x40);
+    formatTime(static_cast<int>(stats->Unknown58 * 100.0f), gResultsCells[column][row]);
     return row + 1;
 }
 #endif
@@ -3066,8 +3066,8 @@ void cRaceResultsOverlay::setupRaceResults()
     } else {
         setColumns(130.0f);
         gResultsColumnPositions[0] = 60.0f;
-        widenText(gResultsCells, roster->Players[0].Name);
-        widenText(gResultsCells + 0x1C00, roster->Players[1].Name);
+        widenText(gResultsCells[0][0], roster->Players[0].Name);
+        widenText(gResultsCells[7][0], roster->Players[1].Name);
 
         // The riders with the best score are highlighted, unless they all have it.
         int* winners = Winners;
@@ -3140,47 +3140,52 @@ void cRaceResultsOverlay::setupRaceResults()
 
 INCLUDE_ASM("ui/overlayman", addResultRows);
 #ifdef SKIP_ASM
-// 59.1%: checked against the assembly; retail keeps each line number (row + n) from the labels for the values;
-// registers
+// 64.4%: retail keeps the numbers of the lines on the stack, not their offsets, and works out each time before its cell
 // Writes a rider's result as eleven lines, labels in one column and values in the next, and returns the line after.
 extern "C" int addResultRows(cRaceResultsOverlay* overlay, tResultsRider* rider, int row)
 {
-    cGameData* table = &gGameData;
-    const tRiderResult* result = &table->Results[rider->Index];
+    const tRiderResult* result = &gGameData.Results[rider->Index];
     int column = rider->Column;
-    // Columns of 16 lines of 64 characters.
-    unsigned short* labels = gResultsCells + column * 0x400;
-    unsigned short* values = gResultsCells + (column + 1) * 0x400;
 
-    copyText(labels + row * 0x40, text(0x2C));
-    copyText(labels + (row + 1) * 0x40, text(0x33));
-    copyText(labels + (row + 2) * 0x40, text(0x34));
-    copyText(labels + (row + 3) * 0x40, text(0x35));
-    copyText(labels + (row + 4) * 0x40, text(0x36));
-    copyText(labels + (row + 5) * 0x40, text(0x2D));
-    copyText(labels + (row + 6) * 0x40, text(0x37));
-    copyText(labels + (row + 7) * 0x40, text(0x38));
-    copyText(labels + (row + 8) * 0x40, text(0x39));
-    widenText(labels + (row + 9) * 0x40, D_002C50D0);
-    copyText(labels + (row + 10) * 0x40, text(0x3A));
-
-    USTR_asciisprintf(values + row * 0x40, "%d", result->Score);
-    USTR_asciisprintf(values + (row + 1) * 0x40, "%d km/h",
+    copyText(gResultsCells[column][row], text(0x2C));
+    int row1 = row + 1;
+    copyText(gResultsCells[column][row1], text(0x33));
+    int row2 = row + 2;
+    copyText(gResultsCells[column][row2], text(0x34));
+    int row3 = row + 3;
+    copyText(gResultsCells[column][row3], text(0x35));
+    int row4 = row + 4;
+    copyText(gResultsCells[column][row4], text(0x36));
+    int row5 = row + 5;
+    copyText(gResultsCells[column][row5], text(0x2D));
+    int row6 = row + 6;
+    copyText(gResultsCells[column][row6], text(0x37));
+    int row7 = row + 7;
+    copyText(gResultsCells[column][row7], text(0x38));
+    int row8 = row + 8;
+    copyText(gResultsCells[column][row8], text(0x39));
+    int row9 = row + 9;
+    widenText(gResultsCells[column][row9], D_002C50D0);
+    int row10 = row + 10;
+    copyText(gResultsCells[column][row10], text(0x3A));
+    column++;
+    USTR_asciisprintf(gResultsCells[column][row], "%d", result->Score);
+    USTR_asciisprintf(gResultsCells[column][row1], "%d km/h",
                   static_cast<int>(result->Unknown5C /
                                    result->Unknown60));
-    USTR_asciisprintf(values + (row + 2) * 0x40, "%d", result->Unknown10);
-    USTR_asciisprintf(values + (row + 3) * 0x40, "%d", result->Unknown18);
-    USTR_asciisprintf(values + (row + 4) * 0x40, "%d", result->Unknown14);
+    USTR_asciisprintf(gResultsCells[column][row2], "%d", result->Unknown10);
+    USTR_asciisprintf(gResultsCells[column][row3], "%d", result->Unknown18);
+    USTR_asciisprintf(gResultsCells[column][row4], "%d", result->Unknown14);
     formatTime(static_cast<int>(result->Unknown58 * 100.0f),
-                  values + (row + 5) * 0x40);
+                  gResultsCells[column][row5]);
     formatTime(static_cast<int>(result->Unknown4C * 100.0f),
-                  values + (row + 6) * 0x40);
+                  gResultsCells[column][row6]);
     formatTime(static_cast<int>(result->Unknown50 * 100.0f),
-                  values + (row + 7) * 0x40);
+                  gResultsCells[column][row7]);
     formatTime(static_cast<int>(result->Unknown54 * 100.0f),
-                  values + (row + 8) * 0x40);
-    widenText(values + (row + 9) * 0x40, D_002C50D0);
-    formatTime(table->Heat.Times[rider->Index], values + (row + 10) * 0x40);
+                  gResultsCells[column][row8]);
+    widenText(gResultsCells[column][row9], D_002C50D0);
+    formatTime(gGameData.Heat.Times[rider->Index], gResultsCells[column][row10]);
     return row + 11;
 }
 #endif
@@ -3207,12 +3212,12 @@ void cRaceResultsOverlay::func_001B0688()
     if (roster->Count == 1) {
         gResultsColumnPositions[0] = 180.0f;
         cResultsOverlay::NumColumns = 3;
-        widenText(gResultsCells, roster->Players[0].Name);
+        widenText(gResultsCells[0][0], roster->Players[0].Name);
     } else {
         gResultsColumnPositions[0] = 40.0f;
         cResultsOverlay::NumColumns = 7;
-        widenText(gResultsCells, roster->Players[0].Name);
-        widenText(gResultsCells + 0x1000, roster->Players[1].Name);
+        widenText(gResultsCells[0][0], roster->Players[0].Name);
+        widenText(gResultsCells[4][0], roster->Players[1].Name);
     }
     gResultsRiders[0].Column = 1;
     gResultsRiders[1].Column = 5;
@@ -3596,7 +3601,7 @@ void cViewHiScoresOverlay::onShow(int arg)
     for (int i = 0; i < 5; i++) {
         const tCourseEntry* entry = &part->Entries[i];
         gResultsRowColours[i] = -1;
-        USTR_asciisprintf(gResultsCells + i * 0x40, "%d", i + 1);
+        USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         widenText(gResultsColumn1 + i * 0x40, entry->Name);
         widenText(gResultsColumn2 + i * 0x40,
                       gRiderRecords[entry->Unknown10].Name);
@@ -3732,7 +3737,7 @@ void cNextRaceOverlay::setupNextRace()
     copyText(gResultsHeadings, text(0x51));
     cResultsOverlay::NumRows = settings.Count;
     for (int i = 0; i < settings.Count; i++) {
-        widenText(gResultsCells + i * 0x40, settings.Riders[i].Name);
+        widenText(gResultsCells[0][i], settings.Riders[i].Name);
         gResultsRowColours[i] = settings.Riders[i].Rider == -1 ? -1 : 0;
     }
 }
@@ -3982,7 +3987,7 @@ void cUnlockedOverlay::onShow(int arg)
     int columns = 0;
     int column = 0;
     int line = 0;
-    unsigned short* lines = gResultsCells;
+    unsigned short* lines = gResultsCells[0][0];
 #define LIST(kind)                                                                                     \
     if (counts[i][kind] > 1) {                                                                         \
         formatText(lines + column * 0x400 + line * 0x40, gUnlockedTextsPlural[kind], counts[i][kind]);        \
@@ -4410,7 +4415,7 @@ int cHiScoreRecordOverlay::showNextRecordTable()
     char* typed = Name;
     for (int i = 0; i < 5; i++) {
         tCourseEntry* record = &records[i];
-        USTR_asciisprintf(gResultsCells + i * 0x40, "%d", i + 1);
+        USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         if (record == entry->New) {
             gResultsRowColours[i] = 0;
             RecordY = gResultsRowPositions[i];
@@ -5150,7 +5155,7 @@ float gResultsRowPositions[18] = { 0 };
 
 float gResultsColumnPositions[10] = { 0 };
 
-unsigned short gResultsCells[1024] = { 0 };
+unsigned short gResultsCells[1][16][0x40] = { 0 };
 
 unsigned short gResultsColumn1[1024] = { 0 };
 

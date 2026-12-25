@@ -74,6 +74,7 @@ struct tFE3DModule {
     int run();
     void pushHistory();
     void updateAudio();
+    void func_001681A8(); // empty; run calls it for every input step
     void playEventSound(int event);
     void getNextScreen(int* a, int* b);
     int getRiderId(int player);
