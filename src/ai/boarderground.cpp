@@ -384,7 +384,7 @@ void cBoarder::updateSkeleton()
             }
             ASSERT(place.w() == 1.0f);
             multiplyInto(body.Rows[3], body, place);
-            Model.func_001EF088(reinterpret_cast<int>(&board));
+            Model.func_001EF088(&board);
             if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown60) {
                 if (static_cast<unsigned int>(MotionState - 2) < 2) {
                     float sine;
@@ -403,7 +403,7 @@ void cBoarder::updateSkeleton()
                                       Up * (up * (0.1f < sine ? 0.1f : sine));
                     Model.func_001EF0A8(&body, &first, &second);
                 } else {
-                    Model.func_001EF098(reinterpret_cast<int>(&body));
+                    Model.func_001EF098(&body);
                 }
                 DefaultBones[4].rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), WalkTurn);
             } else {
@@ -414,8 +414,8 @@ void cBoarder::updateSkeleton()
         } else {
             ASSERT(place.w() == 1.0f);
             multiplyInto(body.Rows[3], body, place);
-            Model.func_001EF098(reinterpret_cast<int>(&body));
-            Model.func_001EF088(reinterpret_cast<int>(&board));
+            Model.func_001EF098(&body);
+            Model.func_001EF088(&board);
         }
 
         t4Vector centre = getMatrixPosition(board);

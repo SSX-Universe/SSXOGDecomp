@@ -3,6 +3,7 @@
 #include "bx/appman.h"
 #include "main/gametable.h"
 #include "bx/asyncbigfile.h"
+#include "fe/fe3dmodule.h"
 #include "bx/bxutil.h"
 #include "eeasm.h"
 #include "eekernel.h"
@@ -59,15 +60,6 @@ int onVBlankInterrupt(int cause);
 char* copyWords(char* dest, const char* source, int size);
 void copyBytes(char* dest, const char* source, int size);
 extern int D_002C4DB0, D_002C4DB4, D_002C4DB8, D_002C4DBC, D_002C4DC0, D_002C4DC4; // the big files' handles
-
-class cUnknown165B58 {
-public:
-    cUnknown165B58();
-    ~cUnknown165B58();
-    int run(); // runs it; nonzero to leave the application
-
-    char Unknown000[0x4F8];
-};
 
 // The object at 0x002795B8 (unnamed).
 class cUnknown146910 {
@@ -433,7 +425,7 @@ nextRace: // a goto loop: retail does not rotate it
     {
         if (gGameData.Unknown1670 & 0x1B) {
             gAnimBankMan.streamFrontEndBanks();
-            Unknown6F0 = new ("Front End", 0x80000000) cUnknown165B58;
+            Unknown6F0 = new ("Front End", 0x80000000) tFE3DModule;
             int quit = Unknown6F0->run();
             delete Unknown6F0;
             Unknown6F0 = 0;

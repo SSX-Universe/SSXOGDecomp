@@ -221,7 +221,7 @@ void cAI::InitPlayers()
     }
     AsyncFile1.open("data/char/texps2.big", 0x10);
     AsyncFile0.open("data/char/mdlps2.big", 0x10);
-    reinterpret_cast<tUnknown1E9478*>(&BoarderLoad)->func_001E9528(reinterpret_cast<int>(&AsyncFile0), reinterpret_cast<int>(&AsyncFile1));
+    BoarderLoad.func_001E9528(&AsyncFile0, &AsyncFile1);
 }
 #endif
 

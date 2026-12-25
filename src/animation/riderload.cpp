@@ -462,12 +462,12 @@ void func_001E9510(tUnknown1E8970* object, int flags)
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E9528__14tUnknown1E9478ii);
+INCLUDE_ASM("animation/riderload", func_001E9528__14tUnknown1E9478P13cAsyncBigFileT1);
 #ifdef SKIP_ASM
-void tUnknown1E9478::func_001E9528(int a, int b)
+void tUnknown1E9478::func_001E9528(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr)
 {
-    Unknown08 = a;
-    Unknown0C = b;
+    Mgr = mgr;
+    MoreMgr = moreMgr;
 }
 #endif
 

@@ -34,7 +34,8 @@ struct tRiderModelScale {
 struct tRiderModelPose {
     tRiderModelPose(); // in line; ai/boarder defines it
     tUnknownListEntry Entries[22];
-    char Unknown058[0x23C - 22 * 4];
+    char Unknown058[0x230 - 22 * 4];
+    float Offset[3]; // added to the model's place, times the scale (descriptive name)
     int Unknown23C;
     tRiderModelScale Unknown240;
     tRiderModelSkeleton* Unknown24C;
@@ -67,8 +68,8 @@ struct tUnknown1EE3E8 : tUnknown1EF740 {
     virtual void addTextureTags(int arg);
     virtual void resolveTextures(int arg);
     virtual void func_001EE480();
-    void func_001EF088(int arg);
-    void func_001EF098(int arg);
+    void func_001EF088(const t4Matrix* matrix);
+    void func_001EF098(const t4Matrix* matrix);
     void func_001EF0A8(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
     char* getMatrixData();
     int getNumOwners();

@@ -3,6 +3,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "fe/fe3dscreen.h"
+#include "fe/fe3dmodule.h"
 #include "input/padcache.h"
 #include "main/gametable.h"
 extern cGameData gGameData;
@@ -40,8 +41,8 @@ void cFE3DPlayerScreen::addScreenEntries()
     addScreenObjects(1, D_002C4CF8);
     addObject(0x12B, 8);
     setEntries(D_00285090, 0, -1);
-    UnknownB28 = reinterpret_cast<int>(D_002850C0);
-    UnknownB2C = reinterpret_cast<int>(D_002850E0);
+    UnknownB28 = D_002850C0;
+    UnknownB2C = D_002850E0;
 }
 #endif
 

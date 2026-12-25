@@ -176,17 +176,17 @@ void cBXAudio::SayFrontEndLine(int value, int channel)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EF940__Fii);
+INCLUDE_ASM("sound/bxspeech", func_001EF940__FP8cBXAudioi);
 #ifdef SKIP_ASM
-void func_001EF940(int unused, int channel)
+void func_001EF940(cBXAudio* unused, int channel)
 {
     gpBXAudio->SayFrontEndLine(0x100, channel);
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EF950__Fii);
+INCLUDE_ASM("sound/bxspeech", func_001EF950__FP8cBXAudioi);
 #ifdef SKIP_ASM
-void func_001EF950(int unused, int channel)
+void func_001EF950(cBXAudio* unused, int channel)
 {
     gpBXAudio->SayFrontEndLine(0x200, channel);
 }

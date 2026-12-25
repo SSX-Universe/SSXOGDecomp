@@ -7,6 +7,7 @@
 #include "fe/fe3dscreen.h"
 #include "render/unknown295e90.h"
 #include "object/instanceid.h"
+#include "object/counternode.h"
 #include "realmem.h"
 #include "render/unknown337fe8.h"
 #include "bx/appman.h"
@@ -14,33 +15,20 @@
 #include "object/objunknown346488.h"
 class cCourseData;
 extern cCourseData gCourseData;
-struct tInstanceRecord;
 #include "object/animobject.h"
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 extern float D_0028AD40[];
 extern "C" void playNextAnim(cFE3DObject* object);
-// A list node: an object, the nodes before and after it, and its layer. Descriptive name.
-struct tFE3DListNode {
-    int Object;
-    int Previous;
-    int Next;
-    int Layer;
-    tFE3DListNode()
-    {
-        Next = 0;
-        Previous = 0;
-    }
-};
 // The model record of the instance the object was made from (descriptive names).
 static inline char* modelOf(cFE3DObject* object)
 {
     return *reinterpret_cast<char**>(reinterpret_cast<char*>(gCourseData.SphereTrees)
-                                     + reinterpret_cast<int*>(object->Unknown4C)[0x33] * 8);
+                                     + object->Instance->UnknownCC * 8);
 }
 static inline void poseObject(cFE3DObject* object, const cUnknown1D7DF0& frame)
 {
-    ASSERT((reinterpret_cast<int>(object->Unknown4C) & 0xF) == 0);
-    t4Matrix base = *object->Unknown4C;
+    ASSERT((reinterpret_cast<int>(object->Instance) & 0xF) == 0);
+    t4Matrix base = object->Instance->m_fmTransform;
     t4Matrix pose = *reinterpret_cast<const t4Matrix*>(&frame.FrameMatrix);
     t4Matrix result = pose * base;
     object->Unknown50.set(result);
@@ -77,7 +65,7 @@ cFE3DObject::cFE3DObject()
     UnknownCallback8.Func = 0;
     UnknownCallback10.Unknown0 = 0;
     UnknownCallback10.Func = 0;
-    reinterpret_cast<cFE3DLink*>(&Unknown118)->func_001697D0();
+    Unknown118.func_001697D0();
     UnknownD8 = 0;
     UnknownD4 = 0;
     UnknownE8 = 0;
@@ -174,10 +162,10 @@ int cFE3DObject::addInstance(int id, int value)
     ref.Index = id & 0xFF;
     tInstanceRecord* inst = findCourseInstance(&gCourseData, ref);
     if (inst) {
-        if (!Unknown118.UnknownC) {
-            Unknown118.UnknownC = reinterpret_cast<int>(this);
+        if (!Unknown118.Owner) {
+            Unknown118.Owner = this;
         }
-        reinterpret_cast<cFE3DList*>(&Unknown118)->addNode(inst, value);
+        Unknown118.addNode(inst, value);
         return 0;
     }
     return 1;
@@ -186,12 +174,12 @@ int cFE3DObject::addInstance(int id, int value)
 
 INCLUDE_ASM("fe/fe3dobject", findInstance__11cFE3DObjecti);
 #ifdef SKIP_ASM
-int cFE3DObject::findInstance(int id)
+tInstanceRecord* cFE3DObject::findInstance(int id)
 {
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    return reinterpret_cast<int>(findCourseInstance(&gCourseData, ref));
+    return findCourseInstance(&gCourseData, ref);
 }
 #endif
 
@@ -309,9 +297,7 @@ INCLUDE_ASM("fe/fe3dobject", queueAnim__11cFE3DObjectiii);
 int cFE3DObject::queueAnim(int id, int frames, int type)
 {
     if (!Unknown27C
-        || *reinterpret_cast<float*>(*reinterpret_cast<char**>(
-               reinterpret_cast<char*>(gCourseData.SphereTrees) + reinterpret_cast<int*>(Unknown4C)[0x33] * 8) + 0xC)
-               == 0.0f) {
+        || *reinterpret_cast<float*>(modelOf(this) + 0xC) == 0.0f) {
         return 0;
     }
     int flags;
@@ -339,7 +325,7 @@ int cFE3DObject::queueAnim(int id, int frames, int type)
         break;
     }
     if (!PlayFlags) {
-        Unknown4C = reinterpret_cast<t4Matrix*>(findInstance(id));
+        Instance = findInstance(id);
         playRange(0.0f, -1.0f, frames);
         PlayFlags = flags;
         UnknownB4 = D_002852F8.Unknown6DC;
@@ -375,7 +361,7 @@ INCLUDE_ASM("fe/fe3dobject", playNextAnim);
 extern "C" void playNextAnim(cFE3DObject* object)
 {
     if (object->NumQueued) {
-        object->Unknown4C = reinterpret_cast<t4Matrix*>(object->findInstance(object->Unknown154Entries[0].Unknown0));
+        object->Instance = object->findInstance(object->Unknown154Entries[0].Unknown0);
         object->playRange(0.0f, -1.0f, object->Unknown154Entries[0].Unknown8);
         int flags = object->Unknown154Entries[0].Unknown4;
         object->PlayFlags = flags;
@@ -396,15 +382,15 @@ extern "C" void playNextAnim(cFE3DObject* object)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", render__11cFE3DObjecti);
+INCLUDE_ASM("fe/fe3dobject", render__11cFE3DObjectPC10tLightMats);
 #ifdef SKIP_ASM
 // 75.24%: checked against the assembly; the behaviour is the same; how the two light matrices are copied, and
 // registers
 // Draws the object under the lights given, its own colour in place of the ambient one when it has one.
-void cFE3DObject::render(int value)
+void cFE3DObject::render(const tLightMats* source)
 {
     if (Flags & 1) {
-        tLightMats lights = *reinterpret_cast<const tLightMats*>(value);
+        tLightMats lights = *source;
         float* ambient = reinterpret_cast<float*>(&lights) + 0x70 / 4;
         if (UnknownB0) {
             const float* colour = reinterpret_cast<const float*>(&UnknownA0);
@@ -423,7 +409,7 @@ void cFE3DObject::render(int value)
                           reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
         } else {
             drawRecordInstance(&gCourseData,
-                          reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(Unknown4C) + 0xC0),
+                          reinterpret_cast<tInstanceRecord*>(&Instance->UnknownC0),
                           reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
         }
     }
@@ -477,37 +463,37 @@ void cFE3DObject::nextSwapInstance()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", func_001697C0__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", func_001697C0__9cFE3DLink);
 #ifdef SKIP_ASM
-void cFE3DList::func_001697C0()
+void cFE3DLink::func_001697C0()
 {
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", func_001697C8__9cFE3DList);
+INCLUDE_ASM("fe/fe3dobject", func_001697C8__9cFE3DLink);
 #ifdef SKIP_ASM
-void cFE3DList::func_001697C8()
+void cFE3DLink::func_001697C8()
 {
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", func_001697D0__9cFE3DLink);
+INCLUDE_ASM("fe/fe3dobject", func_001697D0__9cFE3DList);
 #ifdef SKIP_ASM
-cFE3DLink* cFE3DLink::func_001697D0()
+cFE3DList* cFE3DList::func_001697D0()
 {
-    Unknown4 = 0;
+    Tail = 0;
     Unknown8 = 1;
-    Unknown0 = 0;
-    UnknownC = 0;
+    Head = 0;
+    Owner = 0;
     return this;
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", _$_21cFE3DObjectUnknown118);
+INCLUDE_ASM("fe/fe3dobject", _$_9cFE3DList);
 #ifdef SKIP_ASM
-cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
+cFE3DList::~cFE3DList()
 {
-    reinterpret_cast<cFE3DList*>(this)->remAll();
+    remAll();
 }
 #endif
 
@@ -518,33 +504,33 @@ INCLUDE_ASM("fe/fe3dobject", addNode__9cFE3DListP15tInstanceRecordi);
 // Adds a node holding a new object for the instance.
 void cFE3DList::addNode(tInstanceRecord* inst, int value)
 {
-    Current = reinterpret_cast<int*>(new ("objlink", 0x80000010) tFE3DListNode);
-    Current[0] = reinterpret_cast<int>(new ("3DObj", 0x80000010) cFE3DObject);
-    Current[2] = 0;
-    reinterpret_cast<cFE3DObject*>(Current[0])->Unknown4C = reinterpret_cast<t4Matrix*>(inst);
-    Current[1] = 0;
-    reinterpret_cast<cFE3DObject*>(Current[0])->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(inst);
-    reinterpret_cast<cFE3DObject*>(Current[0])->Id = value;
-    reinterpret_cast<cFE3DList*>(Current)->func_001697C0();
-    cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
+    Current = new ("objlink", 0x80000010) cFE3DLink;
+    Current->Object = new ("3DObj", 0x80000010) cFE3DObject;
+    Current->Next = 0;
+    Current->Object->Instance = inst;
+    Current->Previous = 0;
+    Current->Object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(inst);
+    Current->Object->Id = value;
+    Current->func_001697C0();
+    cFE3DObject* object = Current->Object;
     object->Unknown114 = this;
     char* model = modelOf(object);
     if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
         cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
-        poseObject(reinterpret_cast<cFE3DObject*>(Current[0]), frame);
+        poseObject(Current->Object, frame);
     } else {
-        ASSERT((reinterpret_cast<int>(object->Unknown4C) & 0xF) == 0);
-        object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(object->Unknown4C);
+        ASSERT((reinterpret_cast<int>(object->Instance) & 0xF) == 0);
+        object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(object->Instance);
     }
     if (!Head && !Tail) {
         Tail = Current;
         Head = Current;
-        Current[2] = 0;
-        Current[1] = 0;
+        Current->Next = 0;
+        Current->Previous = 0;
     } else {
-        static_cast<int**>(Tail)[2] = Current;
-        Current[2] = 0;
-        Current[1] = reinterpret_cast<int>(Tail);
+        Tail->Next = Current;
+        Current->Next = 0;
+        Current->Previous = Tail;
         Tail = Current;
     }
     Unknown8 = 0;
@@ -576,16 +562,16 @@ INCLUDE_ASM("fe/fe3dobject", remAll__9cFE3DList);
 void cFE3DList::remAll()
 {
     while (Head) {
-        Current = static_cast<int*>(Head);
-        Head = reinterpret_cast<int**>(Current)[2];
-        static_cast<int**>(Tail)[1] = 0;
+        Current = Head;
+        Head = Current->Next;
+        Tail->Previous = 0;
         if (Current) {
-            reinterpret_cast<cFE3DList*>(Current)->func_001697C8();
-            cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
+            Current->func_001697C8();
+            cFE3DObject* object = Current->Object;
             if (object) {
                 delete object;
             }
-            delete reinterpret_cast<cFE3DLink*>(Current);
+            delete Current;
         }
     }
     Current = 0;
@@ -599,7 +585,7 @@ INCLUDE_ASM("fe/fe3dobject", toHead__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::toHead()
 {
-    Current = static_cast<int*>(Head);
+    Current = Head;
 }
 #endif
 
@@ -607,7 +593,7 @@ INCLUDE_ASM("fe/fe3dobject", toTail__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::toTail()
 {
-    Current = static_cast<int*>(Tail);
+    Current = Tail;
 }
 #endif
 
@@ -616,7 +602,7 @@ INCLUDE_ASM("fe/fe3dobject", toNext__9cFE3DList);
 void cFE3DList::toNext()
 {
     if (Current) {
-        Current = reinterpret_cast<int*>(Current[2]);
+        Current = Current->Next;
     }
 }
 #endif
@@ -626,7 +612,7 @@ INCLUDE_ASM("fe/fe3dobject", toPrev__9cFE3DList);
 void cFE3DList::toPrev()
 {
     if (Current) {
-        Current = reinterpret_cast<int*>(Current[1]);
+        Current = Current->Previous;
     }
 }
 #endif
@@ -649,12 +635,12 @@ int cFE3DList::isAtHead()
 
 INCLUDE_ASM("fe/fe3dobject", find__9cFE3DListi);
 #ifdef SKIP_ASM
-int cFE3DList::find(int id)
+cFE3DLink* cFE3DList::find(int id)
 {
     toHead();
     while (Current) {
-        if (id == reinterpret_cast<cFE3DObject*>(*Current)->Id) {
-            return reinterpret_cast<int>(Current);
+        if (id == Current->Object->Id) {
+            return Current;
         }
         toNext();
     }
@@ -664,11 +650,11 @@ int cFE3DList::find(int id)
 
 INCLUDE_ASM("fe/fe3dobject", findSelected__9cFE3DList);
 #ifdef SKIP_ASM
-int* cFE3DList::findSelected()
+cFE3DLink* cFE3DList::findSelected()
 {
     toHead();
     while (Current) {
-        if (reinterpret_cast<cFE3DObject*>(*Current)->SelectFlags & 1) {
+        if (Current->Object->SelectFlags & 1) {
             return Current;
         }
         toNext();
@@ -681,10 +667,10 @@ INCLUDE_ASM("fe/fe3dobject", setCursor__9cFE3DListii);
 #ifdef SKIP_ASM
 void cFE3DList::setCursor(int id, int list)
 {
-    int* node = reinterpret_cast<int*>(find(id));
-    Unknown14[list] = node;
+    cFE3DLink* node = find(id);
+    Selected[list] = node;
     if (node) {
-        reinterpret_cast<cFE3DObject*>(*node)->SelectFlags |= 1;
+        node->Object->SelectFlags |= 1;
     }
 }
 #endif
@@ -692,13 +678,13 @@ void cFE3DList::setCursor(int id, int list)
 INCLUDE_ASM("fe/fe3dobject", renderObjectList);
 #ifdef SKIP_ASM
 // Draws every object of the list, each in its own layer.
-extern "C" void renderObjectList(cFE3DList* list, int lights)
+extern "C" void renderObjectList(cFE3DList* list, const tLightMats* lights)
 {
     list->toHead();
     while (list->Current) {
         int layer = D_002913B0.State.DrawLayer;
-        D_00295E90.SetDrawLayer(list->Current[3]);
-        reinterpret_cast<cFE3DObject*>(*list->Current)->render(lights);
+        D_00295E90.SetDrawLayer(list->Current->Layer);
+        list->Current->Object->render(lights);
         D_00295E90.SetDrawLayer(layer);
         list->toNext();
     }
@@ -712,8 +698,8 @@ void cFE3DList::updateAnims()
     float time = D_002852F8.Unknown6DC;
     toHead();
     while (Current) {
-        reinterpret_cast<cFE3DObject*>(*Current)->advanceAnim(0.1f);
-        reinterpret_cast<cFE3DObject*>(*Current)->UnknownB4 = time;
+        Current->Object->advanceAnim(0.1f);
+        Current->Object->UnknownB4 = time;
         toNext();
     }
 }
@@ -728,12 +714,12 @@ void cFE3DList::poseAll()
 {
     toHead();
     while (Current) {
-        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
+        cFE3DObject* object = Current->Object;
         char* model = modelOf(object);
         if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
             cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
-            poseObject(reinterpret_cast<cFE3DObject*>(Current[0]), frame);
-            object = reinterpret_cast<cFE3DObject*>(Current[0]);
+            poseObject(Current->Object, frame);
+            object = Current->Object;
             float y = object->Unknown50.M[3][1] + object->Unknown94;
             object->Unknown50.M[3][2] += object->Unknown90;
             object->Unknown50.M[3][1] = y;
@@ -759,16 +745,16 @@ cFE3DModelView::~cFE3DModelView()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", addEntry__14cFE3DModelViewi);
+INCLUDE_ASM("fe/fe3dobject", addEntry__14cFE3DModelViewP11cFE3DObject);
 #ifdef SKIP_ASM
 // 83.33%: checked against the assembly; the behaviour is the same; the store of the new entry is scheduled before
 // the reload of the count
-void cFE3DModelView::addEntry(int value)
+void cFE3DModelView::addEntry(cFE3DObject* object)
 {
     ASSERT(Unknown2D0 < 16);
     for (int i = 0; i < 16; i++) {
-        if (!Unknown290[i]) {
-            Unknown290[i] = value;
+        if (!Entries[i]) {
+            Entries[i] = object;
             Unknown2D0++;
             return;
         }
@@ -776,14 +762,14 @@ void cFE3DModelView::addEntry(int value)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", remEntry__14cFE3DModelViewi);
+INCLUDE_ASM("fe/fe3dobject", remEntry__14cFE3DModelViewP11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DModelView::remEntry(int value)
+void cFE3DModelView::remEntry(cFE3DObject* object)
 {
     for (int i = 0; i < 16; i++) {
-        if (Unknown290[i] == value) {
+        if (Entries[i] == object) {
             int count = Unknown2D0;
-            Unknown290[i] = 0;
+            Entries[i] = 0;
             Unknown2D0 = count - 1;
         }
     }
@@ -795,7 +781,7 @@ INCLUDE_ASM("fe/fe3dobject", remAllEntries__14cFE3DModelView);
 void cFE3DModelView::remAllEntries()
 {
     Unknown2D0 = 0;
-    MEM_fill(Unknown290, 0, sizeof(Unknown290));
+    MEM_fill(Entries, 0, sizeof(Entries));
 }
 #endif
 
@@ -804,7 +790,7 @@ INCLUDE_ASM("fe/fe3dobject", func_0016AC58__14cFE3DModelView);
 void cFE3DModelView::func_0016AC58()
 {
     for (int i = 0; i < 16; i++) {
-        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
+        cFE3DObject* object = Entries[i];
         if (object) {
             object->func_0016AC58();
         }
@@ -817,7 +803,7 @@ INCLUDE_ASM("fe/fe3dobject", getFocusedEntry__14cFE3DModelView);
 cFE3DObject* cFE3DModelView::getFocusedEntry()
 {
     for (int i = 0; i < 16; i++) {
-        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
+        cFE3DObject* object = Entries[i];
         if (object && object->Focused) {
             return object;
         }
@@ -831,7 +817,7 @@ INCLUDE_ASM("fe/fe3dobject", getFocusedIndex__14cFE3DModelView);
 int cFE3DModelView::getFocusedIndex()
 {
     for (int i = 0; i < 16; i++) {
-        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
+        cFE3DObject* object = Entries[i];
         if (object && object->Focused) {
             return i;
         }
@@ -846,7 +832,7 @@ int cFE3DModelView::inputEntries(int buttons)
 {
     int any = 0;
     for (int i = 0; i < 16; i++) {
-        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
+        cFE3DObject* object = Entries[i];
         if (object && object->input(buttons)) {
             any = 1;
         }
@@ -882,7 +868,7 @@ INCLUDE_ASM("fe/fe3dobject", func_0016A990__14cFE3DModelView);
 void cFE3DModelView::func_0016A990()
 {
     for (int i = 0; i < 16; i++) {
-        cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
+        cFE3DObject* object = Entries[i];
         if (object) {
             object->func_00168BD8();
         }
@@ -943,10 +929,10 @@ int cFE3DModelView::getNumEntries()
 
 INCLUDE_ASM("fe/fe3dobject", getEntry__14cFE3DModelViewi);
 #ifdef SKIP_ASM
-int cFE3DModelView::getEntry(int index)
+cFE3DObject* cFE3DModelView::getEntry(int index)
 {
     ASSERT(index < Unknown2D0);
-    return Unknown290[index];
+    return Entries[index];
 }
 #endif
 
@@ -1535,12 +1521,12 @@ void cFE3DObject::clearFocus()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", func_0016AB88__11cFE3DObjectii);
+INCLUDE_ASM("fe/fe3dobject", func_0016AB88__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AB88(int a, int b)
+void cFE3DObject::func_0016AB88(int value, tCallbackFunc func)
 {
-    UnknownCallback10.Unknown0 = a;
-    UnknownCallback10.Func = reinterpret_cast<tCallbackFunc>(b);
+    UnknownCallback10.Unknown0 = value;
+    UnknownCallback10.Func = func;
 }
 #endif
 
@@ -1555,12 +1541,12 @@ void cFE3DObject::func_0016AB98()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", setLoseFocusCallback__11cFE3DObjectii);
+INCLUDE_ASM("fe/fe3dobject", setLoseFocusCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
 #ifdef SKIP_ASM
-void cFE3DObject::setLoseFocusCallback(int a, int b)
+void cFE3DObject::setLoseFocusCallback(int value, tCallbackFunc func)
 {
-    UnknownCallback8.Unknown0 = a;
-    UnknownCallback8.Func = reinterpret_cast<tCallbackFunc>(b);
+    UnknownCallback8.Unknown0 = value;
+    UnknownCallback8.Func = func;
 }
 #endif
 
@@ -1575,12 +1561,12 @@ void cFE3DObject::callLoseFocusCallback()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", setGainFocusCallback__11cFE3DObjectii);
+INCLUDE_ASM("fe/fe3dobject", setGainFocusCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
 #ifdef SKIP_ASM
-void cFE3DObject::setGainFocusCallback(int a, int b)
+void cFE3DObject::setGainFocusCallback(int value, tCallbackFunc func)
 {
-    UnknownCallback0.Unknown0 = a;
-    UnknownCallback0.Func = reinterpret_cast<tCallbackFunc>(b);
+    UnknownCallback0.Unknown0 = value;
+    UnknownCallback0.Func = func;
 }
 #endif
 

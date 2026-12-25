@@ -74,7 +74,7 @@ struct tUnknown1EF560Owner : tUnknown1EF740 {
     void func_001EE058();
     void func_001EE0D8(int index);
     void func_001EE398(int index);
-    void func_001EE338(int index, int arg);
+    void func_001EE338(int index, const t4Matrix* matrix);
     void func_001EE390(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
     tUnknown1EF6C0* getMappedItem(int index);
     int getCount();
@@ -703,11 +703,11 @@ void tUnknown1EF560Owner::resolveTextures(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE338__19tUnknown1EF560Ownerii);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE338__19tUnknown1EF560OwneriPC8t4Matrix);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EE338(int index, int arg)
+void tUnknown1EF560Owner::func_001EE338(int index, const t4Matrix* matrix)
 {
-    poseChildBones(&Items[index], -1, reinterpret_cast<const tDrawMatrix*>(arg));
+    poseChildBones(&Items[index], -1, reinterpret_cast<const tDrawMatrix*>(matrix));
 }
 #endif
 
@@ -1114,19 +1114,19 @@ t4Vector tUnknown1EE3E8::func_001EF058(int item, int index, const t4Matrix* matr
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF088__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF088__14tUnknown1EE3E8PC8t4Matrix);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF088(int arg)
+void tUnknown1EE3E8::func_001EF088(const t4Matrix* matrix)
 {
-    Owners->func_001EE338(1, arg);
+    Owners->func_001EE338(1, matrix);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF098__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF098__14tUnknown1EE3E8PC8t4Matrix);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF098(int arg)
+void tUnknown1EE3E8::func_001EF098(const t4Matrix* matrix)
 {
-    Owners->func_001EE338(0, arg);
+    Owners->func_001EE338(0, matrix);
 }
 #endif
 

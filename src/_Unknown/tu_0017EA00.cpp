@@ -5,6 +5,8 @@
 #include "ui/overlaycolours.h"
 #include "render/unknown295e90.h"
 #include "fe/fe3dscreen.h"
+#include "fe/fe3dmodule.h"
+#include "object/counternode.h"
 #include "main/gametable.h"
 extern cGameData gGameData;
 #include "bxassert.h"
@@ -134,11 +136,11 @@ void cFE3DLoadScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", draw__15cFE3DLoadScreeni);
+INCLUDE_ASM("_Unknown/tu_0017EA00", draw__15cFE3DLoadScreenP5cFont);
 #ifdef SKIP_ASM
-void cFE3DLoadScreen::draw(int arg)
+void cFE3DLoadScreen::draw(cFont* font)
 {
-    cFE3DScreen::draw(arg);
+    cFE3DScreen::draw(font);
     if (UnknownB3C->Unknown4EC == 2) {
         D_00295E90.func_0011ECD8(-1, 1);
         D_00295E90.SetBlendMode(3);
@@ -216,12 +218,12 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 // Gives one object the texture of another's model.
 extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 {
-    char* objects[2];
-    objects[0] = reinterpret_cast<char*>(screen->findObject(from));
-    objects[1] = reinterpret_cast<char*>(screen->findObject(to));
+    cFE3DObject* objects[2];
+    objects[0] = screen->findObject(from);
+    objects[1] = screen->findObject(to);
     char* materials[2];
     for (int i = 0; i < 2; i++) {
-        int index = *reinterpret_cast<int*>(*reinterpret_cast<char**>(objects[i] + 0x4C) + 0xCC);
+        int index = objects[i]->Instance->UnknownCC;
         char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x18)
                                                 + index * 8);
         materials[i] = *reinterpret_cast<char**>(entry + 0x24);
@@ -298,7 +300,7 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
     setEntries(D_00284E98, UnknownB3C->Unknown46C, -1);
     hideObject(0x31A);
     int rider = UnknownBA0;
-    UnknownB2C = reinterpret_cast<int>(D_00284E78);
+    UnknownB2C = D_00284E78;
     UnknownB28 = 0;
     addObject(D_00284E38[rider], 8);
     addObject(0x326, 8);
@@ -309,13 +311,12 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
         hideObject(D_00284DF0[i]);
     }
     UnknownC84 = 0;
-    int* pages = reinterpret_cast<int*>(UnknownBB8);
     UnknownC90 = ASYNCFILE_load(kTrickBookPictures[UnknownBA0], 0);
     UnknownC94 = 1;
-    *reinterpret_cast<float*>(UnknownC98) = 0.0f;
+    UnknownC98 = 0.0f;
     for (int j = 0; j < 10; j++) {
         cFE3DObject* object = findObject(D_00284DC8[j]);
-        int index = *reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(object) + 0x4C) + 0xCC);
+        int index = object->Instance->UnknownCC;
         char* data = reinterpret_cast<char*>(&gCourseData);
         char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(data + 0x18) + index * 8);
         char* material = *reinterpret_cast<char**>(entry + 0x24);
@@ -323,7 +324,7 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
         gTrickPageTextureIds[j] = *reinterpret_cast<short*>(*reinterpret_cast<char**>(data + 0x20) + texture * 0xC + 4);
     }
     for (int k = 0; k < 50; k++) {
-        pages[k] = k % 10;
+        PageOfTrick[k] = k % 10;
     }
     func_0017EF40();
     addObject(0x156, 9);
@@ -649,9 +650,9 @@ int cFE3DCharFlipbookScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017E8C0__23cFE3DCharFlipbookScreenii);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017E8C0__23cFE3DCharFlipbookScreenP8cBoarderi);
 #ifdef SKIP_ASM
-void cFE3DCharFlipbookScreen::func_0017E8C0(int a, int b)
+void cFE3DCharFlipbookScreen::func_0017E8C0(cBoarder* rider, int shadow)
 {
 }
 #endif
@@ -663,17 +664,17 @@ void cFE3DCharFlipbookScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", draw__23cFE3DCharFlipbookScreeni);
+INCLUDE_ASM("_Unknown/tu_0017EA00", draw__23cFE3DCharFlipbookScreenP5cFont);
 #ifdef SKIP_ASM
 // 68%: checked against the assembly; registers, and the two loops over the name are laid out otherwise
 // Draws the flipbook: the chosen trick's name with its buttons as models, its description, and how many tricks
 // are completed.
-void cFE3DCharFlipbookScreen::draw(int arg)
+void cFE3DCharFlipbookScreen::draw(cFont* shown)
 {
     cUnknown19AA08 title;
     cUnknown19AA08 count;
-    cFE3DScreen::draw(arg);
-    UnknownB3C->func_001686C0(arg);
+    cFE3DScreen::draw(shown);
+    UnknownB3C->func_001686C0(shown);
     D_00295E90.SetDrawLayer(0xF);
     for (int i = 0; i < 13; i++) {
         hideObject(D_00284EA8[i].Object);
@@ -682,8 +683,8 @@ void cFE3DCharFlipbookScreen::draw(int arg)
         }
         D_00284EA8[i].Used = 0;
     }
-    cFont* font = reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB3C) + 0x434);
-    float* size = reinterpret_cast<float*>(reinterpret_cast<char*>(font) + 0x18);
+    cFont* font = &UnknownB3C->Unknown434;
+    float* size = &font->ScaleX;
     if (!UnknownC94) {
         const char* name = D_00284128[UnknownBA0 * 50 + UnknownBA4].Name;
         float fontWidth = size[0];
@@ -798,7 +799,7 @@ void cFE3DCharFlipbookScreen::draw(int arg)
     count.addText(gTricksCompletedText);
     count.draw();
     if (UnknownC94) {
-        *reinterpret_cast<float*>(UnknownC98) += 1.0f / 60.0f;
+        UnknownC98 += 1.0f / 60.0f;
         drawLoadingNotice(this);
     }
     D_00295E90.SetDrawLayer(0xC);
@@ -819,11 +820,11 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    cFont* font = reinterpret_cast<cFont*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x400);
+    cFont* font = &screen->UnknownB3C->Unknown400;
     textShadowed__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
-    float turn = fCos(*reinterpret_cast<float*>(screen->UnknownC98) * 1.5707964f) * 40.5f;
+    float turn = fCos(screen->UnknownC98 * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
-    D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x468), 1);
+    D_00295E90.func_0011ECD8(screen->UnknownB3C->Unknown468, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.drawTexturedRect(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
