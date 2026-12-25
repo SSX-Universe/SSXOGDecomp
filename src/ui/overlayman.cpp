@@ -9,6 +9,7 @@
 #include "ui/overlays.h"
 #include "ui/hudoverlay.h"
 #include "ui/replayoverlay.h"
+#include "ui/overlaytextcolours.h"
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "math/eamath.h"
@@ -2995,71 +2996,71 @@ void cRaceResultsOverlay::func_001B7188()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__20cViewHiScoresOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cViewHiScoresOverlay::func_001B7188(int arg)
+#ifdef SKIP_ASM
+// 77.9%: retail shares one call of func_00153F58 between the two cases; registers
+// Sets the screen up: the column headings and the five best of the course that was raced.
+void cViewHiScoresOverlay::func_001B7180(int arg)
 {
-    cBackdropOverlay::func_001B7188(arg);
     func_001AB4F8();
-    cResultsOverlay::Unknown38 = 0;
-    cResultsOverlay::Unknown34 = 0;
-    func_001AB478(static_cast<tOverlayPicture*>(func_001C0020(0x37))->Unknown08 + 10.0f + 7.0f + 23.0f + 39.0f, 3.0f);
-    D_00338598[0] = 131.0f;
-    D_00338598[1] = 214.0f;
-    D_00338598[2] = 342.0f;
-    D_00338598[3] = 415.0f;
-    D_00338598[4] = 505.0f;
-    D_003384D0[0] = kResultsAlignLeft;
-    D_003384D0[1] = kResultsAlignLeft;
-    D_003384D0[2] = kResultsAlignLeft;
-    D_003384D0[3] = kResultsAlignRight;
+    func_001AB478(125.0f);
+    D_0028B160[3] = 2;
+    D_0028B248[0] = 110.0f;
+    D_0028B160[0] = 0;
+    D_0028B248[4] = 530.0f;
+    D_0028B248[1] = 140.0f;
+    D_0028B248[2] = 320.0f;
+    D_0028B248[3] = 440.0f;
+    D_0028B160[2] = 1;
+    D_0028B160[1] = 0;
+    Selected = 0;
+    NumPrompts = 0;
+    addPrompt(0, text(0x1C8));
     for (int i = 0; i < 16; i++) {
-        D_00338510[i] = kResultsColourNone;
+        D_0028B1C0[i] = -1;
     }
     for (int i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+        D_0028B1A0[i] = -1;
     }
-    tTrickyRoster* roster = D_0032B390.getRoster();
-    if (roster->Unknown320 != 7) {
-        func_001BFAB0(0, appText(0xE5F));
-        func_001BFAB0(1, appText(0xE5D));
-        func_001BFAB0(2, appText(0x1CD));
-        func_001BFAB0(3, appText(0xE61));
-    }
-    int mode = roster->Unknown320;
-    cResultsOverlay::Unknown08 = 4;
-    tAIUnknownCoursePart* part = 0;
+    unsigned short* heading = reinterpret_cast<unsigned short*>(D_0028F270);
+    func_0019A830(heading, D_002C50D0);
+    func_0019A7F8(heading + 0x40, text(0x12));
+    func_0019A7F8(heading + 0x80, text(0x44));
+    const tCoursePart* part = 0;
+    int mode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14F0);
+    Unknown04 = 5;
+    Unknown08 = 4;
     switch (mode) {
     case 3:
     case 5:
-        part = D_0032B390.func_00163468(1, D_0032B390.Roster.Unknown31C);
-        func_0017CE38(D_0033C9C0, D_003384C0[1], part->Count);
+        func_0019A8A8(D_0028F670, D_002C5210[1], 5);
+        part = D_0027A598.func_00153F58(1, *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14EC));
         break;
     case 2:
     case 4:
-    case 9:
-        part = D_0032B390.func_00163468(0, D_0032B390.Roster.Unknown31C);
-        func_0017CE38(D_0033C9C0, D_003384C0[0], part->Count);
+    case 8:
+        func_0019A8A8(D_0028F670, D_002C5210[0], 5);
+        part = D_0027A598.func_00153F58(0, *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14EC));
         break;
     }
-    cResultsOverlay::Unknown04 = part->Count;
-    if (part->Unknown6C) {
-        func_001BFAB0(3, appText(0xE61));
+    if (part->Unknown7C) {
+        func_0019A7F8(D_0028F3F0, text(0x14));
     } else {
-        func_001BFAB0(3, appText(0xE5E));
+        func_0019A7F8(D_0028F3F0, text(0x15));
     }
     for (int i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+        D_0028B1A0[i] = -1;
     }
-    for (int i = 0; i < part->Count; i++) {
-        tAIUnknownCourseEntry* entry = &part->Entries[i];
-        D_00338510[i] = kResultsColourNone;
-        func_001BFA08(0, i, i + 1);
-        func_001BFA50(1, i, entry->Unknown00);
-        func_001BFA50(2, i, (D_00331EA8 + entry->Unknown0C)->Unknown04);
-        if (part->Unknown6C) {
-            func_001A2650(entry->Unknown10, func_001BFA70(3, i));
+    for (int i = 0; i < 5; i++) {
+        const char* entry = reinterpret_cast<const char*>(part) + i * 0x18;
+        D_0028B1C0[i] = -1;
+        func_0019A8F0(reinterpret_cast<unsigned short*>(D_0028B270) + i * 0x40, "%d", i + 1);
+        func_0019A830(D_0028BA70 + i * 0x40, entry);
+        func_0019A830(D_0028C270 + i * 0x40,
+                      *reinterpret_cast<const char**>(D_0027C380 + *reinterpret_cast<const int*>(entry + 0x10) * 0x3C + 4));
+        if (part->Unknown7C) {
+            func_001A2650(*reinterpret_cast<const int*>(entry + 0x14), D_0028CA70 + i * 0x40);
         } else {
-            func_001BFA08(3, i, entry->Unknown10);
+            func_0019A8F0(D_0028CA70 + i * 0x40, "%d", *reinterpret_cast<const int*>(entry + 0x14));
         }
     }
 }
@@ -3947,6 +3948,7 @@ void cSaveOverlay::func_001B5BD8(const unsigned short* message)
 }
 #endif
 
+// The static initialiser: builds the file's copies of the colours of ui/overlaytextcolours.h.
 INCLUDE_ASM("ui/overlayman", _GLOBAL_$I$_$_14cScreenOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001B5EC8__14cUnknown337FE8RC5tARGB);
