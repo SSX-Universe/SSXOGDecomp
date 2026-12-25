@@ -42,14 +42,16 @@ extern "C" int SYNCTASK_run(int arg)
 
 INCLUDE_ASM("realcore/system/cmn/systask", SYNCTASK_add);
 #ifdef SKIP_ASM
-// 86.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 92.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SYNCTASK_add(int (*func)(void), int interval, int delay)
 {
     int skip;
     int slot = -1;
     int i;
     // A nested call skips one free slot per level, so it doesn't take the slot the outer call is filling.
-    skip = reentry++;
+    int depth = reentry;
+    skip = depth;
+    depth++;
     for (i = 0; i < 16; i++) {
         if (systemtasksubs[i].func == func) {
             slot = i;
@@ -67,7 +69,8 @@ extern "C" void SYNCTASK_add(int (*func)(void), int interval, int delay)
         systemtasksubs[slot].due = libticks + delay;
         systemtasksubs[slot].running = 0;
     }
-    reentry--;
+    depth--;
+    reentry = depth;
 }
 #endif
 

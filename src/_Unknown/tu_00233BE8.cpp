@@ -260,12 +260,11 @@ extern "C" void func_00234210(void)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", SNDPKTPLAYI_voicetopackethandle);
 #ifdef SKIP_ASM
-// 94.7%: same logic, checked against the assembly; register choice and instruction order differ
 // The slot whose stream has this handle, or -1.
 extern "C" int SNDPKTPLAYI_voicetopackethandle(int handle)
 {
     for (int i = 0; i < 8; i++) {
-        if (sndpps[i] != 0 && SNDVOICEI_get(*sndpps[i]) == handle) {
+        if (sndpps[i] != 0 && SNDVOICEI_get(*static_cast<void* volatile*>(sndpps[i])) == handle) {
             return i;
         }
     }

@@ -55,7 +55,6 @@ extern "C" void FILE_getcurrentpath(void)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_resolvename);
 #ifdef SKIP_ASM
-// 94.6%: checked against the assembly; the same logic. Instruction order differs
 // Turns a file name into a device path ('/' separators) and says which device it is on. A name with a ':' must
 // start with the disc or the host prefix (dropped); another prefix is refused if the disc is the default, or unless
 // its third character is the ':'.
@@ -89,9 +88,9 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
         libc__strcat(out, currentdirectory);
     }
     libc__strcat(out, path);
-    for (unsigned char* text = reinterpret_cast<unsigned char*>(out); *text != 0; text++) {
-        if (*text == '\\') {
-            *text = '/';
+    for (; *reinterpret_cast<unsigned char*>(out) != 0; out++) {
+        if (*reinterpret_cast<unsigned char*>(out) == '\\') {
+            *out = '/';
         }
     }
     if (kind != 0) {
@@ -102,18 +101,16 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_init);
 #ifdef SKIP_ASM
-// 52.3%: checked against the assembly; the same logic
 // Tried or-ing 3 or 2 inside each arm: worse.
 // Starts the read task and picks the device: the host always, the disc too (and first) when names is nonzero.
 extern "C" void FILEDEV_init(int handles, int names)
 {
     availablefilesystems = 0;
     SYNCTASK_add(FILEDEV_readexec, 0, 0);
-    int devices = availablefilesystems;
-    int device;
-    devices |= 2;
+    int device = availablefilesystems;
+    int devices = device | 2;
     if (names != 0) {
-        devices |= 1;
+        devices = device | 3;
         device = 1;
     } else {
         device = 2;

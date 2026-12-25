@@ -153,7 +153,6 @@ int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCH_SetCycleBits);
 #ifdef SKIP_ASM
-// 87.8%: same logic, checked against the assembly; register choice and instruction order differ
 // Marks this game's share of a cycled bank's samples as usable.
 void iSPCH_SetCycleBits(VOXBANKHDR* bank)
 {
@@ -165,9 +164,9 @@ void iSPCH_SetCycleBits(VOXBANKHDR* bank)
         int part = gGameNum % n;
         int first = part * width / n;
         int last = (part + 1) * width / n;
-        int bit = first % 8;
-        int byte = first / 8 + 1;
         int count = last - first;
+        int byte = first / 8 + 1;
+        int bit = first % 8;
 
         for (int i = 0; i < count; i++) {
             data[byte] |= 1 << bit;

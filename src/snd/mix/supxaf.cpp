@@ -216,21 +216,20 @@ extern "C" int SFILTER_unpackxalf(SFILTERNODE* node, int frames, short* temp, sh
 
 INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxalfinit);
 #ifdef SKIP_ASM
-// 94.4%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void SFILTER_unpackxalfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
 
-    state->decode = SNDI_decodexa;
+    state->sfn.filterfn = SFILTER_unpackxalf;
+    state->psample = static_cast<const unsigned char*>(params->psample);
     state->totalframes = params->totalframes;
     state->curframe = 0;
     state->loopstart = params->sustainstart;
-    state->psample = static_cast<const unsigned char*>(params->psample);
     state->loopend = params->sustainend;
+    state->buffered = 0;
     state->xa.history[0] = 0;
     state->xa.history[1] = 0;
-    state->sfn.filterfn = SFILTER_unpackxalf;
-    state->buffered = 0;
+    state->decode = SNDI_decodexa;
 }
 #endif
 
