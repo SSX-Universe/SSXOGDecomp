@@ -952,14 +952,15 @@ cFE3DPopup17E728::cFE3DPopup17E728(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E728);
 #ifdef SKIP_ASM
-// 86.8%: code layout and register choice.
 // Fills the rider's details for the module's player.
 void cFE3DPopup17E728::fillDetails()
 {
     int player = Unknown44->Unknown46C;
-    Unknown48.Text = D_00283C60[gGameData.getRiderId(player)];
+    __typeof__(D_00283C60)& first = D_00283C60;
+    Unknown48.Text = first[gGameData.getRiderId(player)];
     Unknown80.WideText = gGameData.getRankText(player);
-    UnknownB8.Text = D_00283C40[gGameData.func_00155BB0(player)];
+    __typeof__(D_00283C40)& second = D_00283C40;
+    UnknownB8.Text = second[gGameData.func_00155BB0(player)];
     __typeof__(D_00283C30)& names = D_00283C30;
     UnknownF0.Text = names[(*(gBoardInfo + gGameData.getRiderId(player)))
                                .Courses[gGameData.getBoard(player)].Unknown00[2]];
@@ -996,14 +997,16 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E6A8);
 #ifdef SKIP_ASM
-// 87.2%: code layout and register choice.
+// 99.5%: retail multiplies the board before the rider.
 // Fills the details for the module's player.
 void cFE3DPopup17E6A8::fillDetails()
 {
     int player = Unknown44->Unknown46C;
-    Unknown48.Text = D_00283C60[gGameData.getRiderId(player)];
+    __typeof__(D_00283C60)& first = D_00283C60;
+    Unknown48.Text = first[gGameData.getRiderId(player)];
     Unknown80.WideText = gGameData.getRankText(player);
-    UnknownB8.Text = D_00283C40[gGameData.func_00155BB0(player)];
+    __typeof__(D_00283C40)& second = D_00283C40;
+    UnknownB8.Text = second[gGameData.func_00155BB0(player)];
     __typeof__(D_00283C30)& names = D_00283C30;
     UnknownF0.Text = names[(*(gBoardInfo + gGameData.getRiderId(player)))
                                .Courses[gGameData.getBoard(player)].Unknown00[2]];
@@ -1832,18 +1835,14 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
 
 INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
-// 70.2%: checked against the assembly; the order of the text widget's inline constructor
 cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
-    : cFE3DRiderScreen(module), UnknownBD4("BOARDNAME", D_002C4A28)
+    : cFE3DRiderScreen(module), UnknownBA0(player), UnknownBB0(kFalse), UnknownBB4(0), UnknownBB8(0), UnknownBC4(kFalse), UnknownBC8(0),
+      UnknownBD4("BOARDNAME", D_002C4A28)
 {
-    UnknownBB0 = 0;
-    UnknownBC4 = 0;
-    UnknownBB4 = 0;
-    UnknownBB8 = 0;
-    UnknownBC8 = 0;
     UnknownB3C->Unknown40.setFileManagers(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
-    UnknownBA0 = player;
-    UnknownBD4.Unknown18 = kFalse;
+    cFE3DTextWidget* name = &UnknownBD4;
+    name->Unknown18 = kFalse;
+    
     UnknownB38 = 5;
     UnknownB90 = 0;
     UnknownBBC = 0;
@@ -1889,12 +1888,12 @@ void cFE3DCharCustScreen::addScreenEntries()
     UnknownBD4.Unknown0 = reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Board].Unknown00[0]);
     if (gGameData.getPoints(0)) {
         UnknownB34 = 1;
-        UnknownBC4 = 1;
+        UnknownBC4 = kTrue;
         UnknownBC0 = 1;
         UnknownB30 = 1;
         UnknownBAC = 0;
     } else {
-        UnknownBC4 = 0;
+        UnknownBC4 = kFalse;
     }
     UnknownBD0 = 0;
     UnknownBCC = 0;
@@ -1903,7 +1902,8 @@ void cFE3DCharCustScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00177900", onInput__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
-// 98.6%: the operands of two additions for the board's name; what the branches at the first tests carry in their delay slots
+// 97.8%: the operands of two additions for the board's name; delay slots at the first tests; the order around the two turns
+// of UnknownBB0
 // Gives a text widget its label (an inline here; the descriptive name is setLabel's, which is the same).
 static inline void setText(cFE3DTextWidget* widget, const char* label)
 {
@@ -2042,7 +2042,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                 if (!UnknownBB0) {
                     UnknownBA4 = UnknownB90->Outfit;
                 }
-                UnknownBB0 = (UnknownBB0 ^ 1) != 0;
+                UnknownBB0 = static_cast<tBool>(static_cast<int>((UnknownBB0 ^ 1) != 0));
             } else {
                 gpBXAudio->PlayValueLimit();
             }
@@ -2062,7 +2062,7 @@ int cFE3DCharCustScreen::onInput(int arg)
             UnknownB90->storeChoice();
             UnknownB90->Unknown340 = 1;
             UnknownB90->loadRiderModel();
-            UnknownBB0 = 0;
+            UnknownBB0 = kFalse;
         } else if (UnknownBB0 == 1) {
             int index = UnknownB90->Outfit;
             if (buttons & 0x18000C) {
@@ -2099,7 +2099,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                     UnknownBA8 = UnknownB90->Board;
                 }
                 int now = D_002852F8.Unknown6DC;
-                UnknownBB0 = (UnknownBB0 ^ 1) != 0;
+                UnknownBB0 = static_cast<tBool>(UnknownBB0 ^ 1);
                 cFE3DBoardObject* board = UnknownB90;
                 board->Unknown2F8 = now;
                 board->Unknown2FC = board->Unknown2E0;
@@ -2124,7 +2124,7 @@ int cFE3DCharCustScreen::onInput(int arg)
             UnknownB90->storeChoice();
             UnknownB90->loadRiderModel();
             int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
-            UnknownBB0 = 0;
+            UnknownBB0 = kFalse;
             setText(&UnknownBD4,
                     reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Board].Unknown00[0]));
         } else if (UnknownBB0 == 1) {
@@ -2358,7 +2358,7 @@ int cFE3DCharCustScreen::process()
         }
         break;
     case 4:
-        UnknownBC4 = 0;
+        UnknownBC4 = kFalse;
         gGameData.applyOptions();
         showEntries(UnknownB3C->Unknown46C);
         highlightEntry(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);

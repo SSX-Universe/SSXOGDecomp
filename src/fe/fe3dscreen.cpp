@@ -1390,12 +1390,10 @@ int cFE3DScreen::getCursorId(int index)
 
 INCLUDE_ASM("fe/fe3dscreen", rotateObjectAboutX__11cFE3DScreenif);
 #ifdef SKIP_ASM
-// 79.80%: checked against the assembly; the behaviour is the same; registers and which address the vector is
-// reached through
 void cFE3DScreen::rotateObjectAboutX(int id, float angle)
 {
-    float* row = findObject(id)->Unknown50.M[3];
-    t3Vector position(row[0], row[1], row[2]);
+    tDrawMatrix* m = &findObject(id)->Unknown50;
+    t3Vector position(m->M[3][0], m->M[3][1], m->M[3][2]);
     rotateObject(-1, angle, t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
     float c = fCos(angle);
     float s = fSin(angle);
