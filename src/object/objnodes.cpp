@@ -257,7 +257,7 @@ void renderGame(cGame* game)
     if (node) {
         node->render();
     }
-    D_00295E90.func_001689A8();
+    D_00295E90.ModuleDrawFrame();
 }
 #endif
 

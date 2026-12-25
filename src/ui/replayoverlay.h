@@ -96,7 +96,7 @@ public:
     virtual int getInput();
     virtual void onAccept();
     virtual void onCancel();
-    virtual void func_001DC440();
+    virtual void onCursorMove();
 
     void setState(int state);
     void setNextOverlay(int value); // in line in the original

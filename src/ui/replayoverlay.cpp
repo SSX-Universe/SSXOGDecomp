@@ -1774,9 +1774,9 @@ int cReplayOverlay::getInput()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC440__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", onCursorMove__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001DC440()
+void cReplayOverlay::onCursorMove()
 {
     playMoveSound();
 }

@@ -426,7 +426,7 @@ void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
     if (id != UnknownB3C->getRiderId(player)) {
         gGameData.setupSlot(player, id);
         updateRanking();
-        D_002C4910 = func_0016F2D8(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+        D_002C4910 = getEntryIndex(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
         board->loadChoice();
         board->loadRiderModel();
     }
@@ -567,8 +567,8 @@ int cFE3DCharSelScreen::process()
             return 0;
         }
     }
-    int buttons = func_001703D0(UnknownB3C->Unknown46C);
-    D_002C4910 = func_0016F2D8(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+    int buttons = inputMenu(UnknownB3C->Unknown46C);
+    D_002C4910 = getEntryIndex(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
     if (buttons & 0x880) {
         for (unsigned int i = 0; i < 8; i++) {
             if (getCursorId(UnknownB3C->Unknown46C) != D_00280FA0[i].Item) {
@@ -586,7 +586,7 @@ int cFE3DCharSelScreen::process()
                 int value;
                 UnknownB3C->getNextScreen(&screen, &value);
                 changeScreen(screen, value);
-                if (!board || board->func_0017ABA8() != 1) {
+                if (!board || board->isRiderModelLoaded() != 1) {
                     UnknownB3C->Unknown4F4 = 1;
                     return 4;
                 }
@@ -629,7 +629,7 @@ void cFE3DCharSelScreen::update()
                 } else {
                     view->Unknown2C0 = 0;
                 }
-                view->func_00168BD8();
+                view->draw();
                 view->Unknown2C0 = 0;
             } while (i++ < 2);
         }
@@ -648,9 +648,9 @@ void cFE3DCharSelScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AB0__18cFE3DCharSelScreen);
+INCLUDE_ASM("_Unknown/tu_00170B68", isChoiceLocked__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-int cFE3DCharSelScreen::func_00170AB0()
+int cFE3DCharSelScreen::isChoiceLocked()
 {
     int flags = getCursorObject(UnknownB3C->Unknown46C)->Flags & 8;
     return flags != 0;
@@ -686,9 +686,9 @@ void cFE3DCharSelScreen::animate()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$setRGB__11tFE3DColourfff);
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AC8__18cFE3DCharSelScreen);
+INCLUDE_ASM("_Unknown/tu_00170B68", isSecondPromptEnabled__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-int cFE3DCharSelScreen::func_00170AC8()
+int cFE3DCharSelScreen::isSecondPromptEnabled()
 {
     return UnknownBA0 == 0;
 }

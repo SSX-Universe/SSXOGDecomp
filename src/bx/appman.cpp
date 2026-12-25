@@ -561,7 +561,7 @@ INCLUDE_ASM("bx/appman", __14cUnknown184250);
 // other's saved registers
 cUnknown184250::cUnknown184250()
 {
-    D_00295E90.func_00168750(0);
+    D_00295E90.ModuleInitTextures(0);
     Font.loadFont("data/fonts/locale.sfn", 0);
     Font.ScaleY = 1.0f;
     Font.ScaleX = 1.5f;
@@ -569,7 +569,7 @@ cUnknown184250::cUnknown184250()
     SHAPE* shape = func_0023BFF0(file, "blay");
     Texture = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
-    D_00295E90.func_00168740();
+    D_00295E90.ModuleUploadTextures();
     tRGB white;
     white.R = 1.0f;
     white.G = 1.0f;
@@ -597,7 +597,7 @@ cUnknown184250::~cUnknown184250()
 {
     Card.CleanUp();
     Font.purge();
-    D_00295E90.func_00168730();
+    D_00295E90.ModulePurgeTextures();
 }
 #endif
 
@@ -635,7 +635,7 @@ void cUnknown184250::run()
     setColour(black, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.setColour(black);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.func_001689A8();
+    D_00295E90.ModuleDrawFrame();
     while (!D_002913B0.isRenderThreadIdle()) {
     }
     D_002852F8.func_001839D0(0);
@@ -874,7 +874,7 @@ void cUnknown184250::draw()
     gShapeRenderer.setColour(white);
     gShapeRenderer.drawTexturedRect(0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
     drawMessage();
-    D_00295E90.func_001689A8();
+    D_00295E90.ModuleDrawFrame();
 }
 #endif
 

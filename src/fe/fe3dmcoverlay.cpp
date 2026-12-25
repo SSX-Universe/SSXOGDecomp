@@ -49,7 +49,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
     Unknown188 = 0;
     Unknown4198 = 0;
     Unknown17C = &module->Unknown400;
-    Unknown18C = screen->func_0016C598(0);
+    Unknown18C = screen->setKeyRepeat(0);
     ManagerGainState();
     if (saving) {
         switch (mode) {
@@ -87,7 +87,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", _$_14cFE3DMCOverlay);
 cFE3DMCOverlay::~cFE3DMCOverlay()
 {
     ManagerLoseState();
-    Unknown178->func_0016C598(Unknown18C);
+    Unknown178->setKeyRepeat(Unknown18C);
 }
 #endif
 
@@ -99,9 +99,9 @@ int cFE3DMCOverlay::getInput()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_0016AEF0__FPCi);
+INCLUDE_ASM("fe/fe3dmcoverlay", isMemoryCardOverlayLoaded__FPCi);
 #ifdef SKIP_ASM
-int func_0016AEF0(const int* object)
+int isMemoryCardOverlayLoaded(const int* object)
 {
     return object[0x184 / 4];
 }
@@ -131,9 +131,9 @@ void cFE3DMCOverlay::process()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_0016AF90__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", updateScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_0016AF90()
+void cFE3DMCOverlay::updateScreen()
 {
 }
 #endif
@@ -420,9 +420,9 @@ void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short*
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC3E0__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", closeMessageBox__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_001DC3E0()
+void cFE3DMCOverlay::closeMessageBox()
 {
     Unknown178->closeMessageBox();
 }
@@ -601,26 +601,26 @@ void cFE3DMCOverlay::onCancel()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC440__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", onCursorMove__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_001DC440()
+void cFE3DMCOverlay::onCursorMove()
 {
     gpBXAudio->func_001FAFE0();
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC3F0__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", onCursorBlocked__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_001DC3F0()
+void cFE3DMCOverlay::onCursorBlocked()
 {
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dmcoverlay", _GLOBAL_$I$__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC418__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", onDeviceMove__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_001DC418()
+void cFE3DMCOverlay::onDeviceMove()
 {
 }
 #endif
@@ -641,9 +641,9 @@ void cFE3DMCOverlay::drawLoading()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C038__FPCi);
+INCLUDE_ASM("fe/fe3dmcoverlay", isMemoryCardOverlayClosed__FPCi);
 #ifdef SKIP_ASM
-int func_0016C038(const int* object)
+int isMemoryCardOverlayClosed(const int* object)
 {
     return object[0x180 / 4];
 }
@@ -657,9 +657,9 @@ void getCardStatus(cPS2MemCard* card, unsigned short* out)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C050__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetTexture__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_0016C050(cUnknown295E90* graphics, int textureId, int context)
+void mcOverlaySetTexture(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -669,17 +669,17 @@ void func_0016C050(cUnknown295E90* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C070__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetDrawLayer__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_0016C070(cUnknown295E90* graphics, int layer)
+void mcOverlaySetDrawLayer(cUnknown295E90* graphics, int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_0016C080__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetBlendMode__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_0016C080(cUnknown295E90* graphics, int value)
+void mcOverlaySetBlendMode(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }

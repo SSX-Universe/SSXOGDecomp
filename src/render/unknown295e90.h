@@ -94,10 +94,10 @@ public:
     void func_001A2570(int value);
     // The functions main/loadmodules calls, each of which passes the call on to the draw state, and that file's
     // copies of them (0x217810 on).
-    void func_00168730();
-    void func_00168740();
-    void func_00168750(int value);
-    void func_001689A8();
+    void ModulePurgeTextures();
+    void ModuleUploadTextures();
+    void ModuleInitTextures(int value);
+    void ModuleDrawFrame();
     void SetTextureClamp(int value);
     int AddTexture(SHAPE* shape, const char* name, int unknown); // adds a shape as a texture; returns its id
     void func_00217810();
@@ -117,16 +117,16 @@ public:
     void func_00218FB0(int numVertices, const tBxVertex* vertices, int unknown);
     void SetTexture(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
     // fe/fe3dmodule's and tu_0017EA00's copies of the view setters.
-    void func_001708B0(float x, float y, float w, float h);
-    void func_0016A508(float x, float y, float w, float h);
-    void func_0017E808(float fov, float zNear, float zFar);
-    void func_00168900(float fov, float zNear, float zFar);
-    void func_00168958(float x, float y, float w, float h);
+    void ScreenSetViewportWindow(float x, float y, float w, float h);
+    void ObjectSetViewportWindow(float x, float y, float w, float h);
+    void CustScreenSetViewportPerspective(float fov, float zNear, float zFar);
+    void ModuleSetViewportPerspective(float fov, float zNear, float zFar);
+    void ModuleSetViewportWindow(float x, float y, float w, float h);
     void SetViewportPerspective(float fov, float zNear, float zFar);
     void func_00180DA0(float x, float y, float w, float h);
     // _Unknown/tu_001720C0's copies of the view setters.
-    void func_00176FA0(float fov, float zNear, float zFar);
-    void func_00176FF8(float x, float y, float w, float h);
+    void ModeScreenSetViewportPerspective(float fov, float zNear, float zFar);
+    void ModeScreenSetViewportWindow(float x, float y, float w, float h);
     // visualfx/snowfall's copies of SetTexture, SetPixelTest, two more forwarders and the snow box draw.
     void func_001C27E8(int textureId, int context);
     void func_001C2808(int value, int value2, float f);

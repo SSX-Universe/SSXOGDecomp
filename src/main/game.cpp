@@ -357,7 +357,7 @@ void cGame::Init()
 {
     tUnknownPadOptions* options = reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&gGameData) + 0x714);
     gPatchTessellator.func_0021B630();
-    D_00295E90.func_00168750(0);
+    D_00295E90.ModuleInitTextures(0);
     gPadCache.GetPad(0)->setMotorsOn(options->Rumble[0] != 0);
     gPadCache.GetPad(1)->setMotorsOn(options->Rumble[1] != 0);
     LeaderView = 0;
@@ -478,7 +478,7 @@ cGame::~cGame()
     delete TitleFont;
     MenuFont->purge();
     delete MenuFont;
-    D_00295E90.func_00168730();
+    D_00295E90.ModulePurgeTextures();
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(&D_002913B0, black);
     shutdownWorld(AIWorld);
@@ -907,7 +907,7 @@ void cGame::run()
     finishInit();
     gpBXAudio->InGameInit();
     D_002852F8.endLoadModule();
-    D_00295E90.func_00168740();
+    D_00295E90.ModuleUploadTextures();
     setClearColour(&D_002913B0, ClearColour);
     divideScreen(this);
     LastDrawTick = D_002852F8.Unknown6DC;

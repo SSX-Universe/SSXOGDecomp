@@ -111,11 +111,11 @@ public:
     virtual void drawCardWarning();
     virtual void onAccept();
     virtual void onCancel();
-    virtual void func_001DC440();
-    virtual void func_001DC418();
-    virtual void func_001DC3F0();
+    virtual void onCursorMove();
+    virtual void onDeviceMove();
+    virtual void onCursorBlocked();
     virtual void func_001DC3E8();
-    virtual void func_001DC3E0();
+    virtual void closeMessageBox();
     virtual void drawLoadScreen();
     virtual void drawLoading();
     virtual void UpdateLoadDone();

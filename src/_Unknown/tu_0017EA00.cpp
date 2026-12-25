@@ -425,12 +425,12 @@ void cFE3DCharFlipbookScreen::updatePageArrows()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_001709F8__23cFE3DCharFlipbookScreeni);
+INCLUDE_ASM("_Unknown/tu_0017EA00", onInput__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
 // 95.85%: checked against the assembly; retail shares other tails; a few registers
 // The flipbook's input: opening and closing a trick's page, and moving the cursor over the fifty tricks, which are
 // shown five to a row, two rows at a time.
-int cFE3DCharFlipbookScreen::func_001709F8(int arg)
+int cFE3DCharFlipbookScreen::onInput(int arg)
 {
     const int rows[4] = {798, 799, 800, 801};
     const int details[11] = {314, 313, 315, 298, 297, 795, 797, 286, 288, 796, 287};
@@ -646,13 +646,13 @@ int cFE3DCharFlipbookScreen::process()
         showObject(0x31C);
         func_0017F0F0();
     }
-    return func_001709F8(0);
+    return onInput(0);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017E8C0__23cFE3DCharFlipbookScreenP8cBoarderi);
+INCLUDE_ASM("_Unknown/tu_0017EA00", drawPreview__23cFE3DCharFlipbookScreenP8cBoarderi);
 #ifdef SKIP_ASM
-void cFE3DCharFlipbookScreen::func_0017E8C0(cBoarder* rider, int shadow)
+void cFE3DCharFlipbookScreen::drawPreview(cBoarder* rider, int shadow)
 {
 }
 #endif
@@ -833,17 +833,17 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170AB8__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", getHelpChoice__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-int cFE3DCharFlipbookScreen::func_00170AB8()
+int cFE3DCharFlipbookScreen::getHelpChoice()
 {
     return -0x1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170AB0__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("_Unknown/tu_0017EA00", isChoiceLocked__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-int cFE3DCharFlipbookScreen::func_00170AB0()
+int cFE3DCharFlipbookScreen::isChoiceLocked()
 {
     return 0;
 }

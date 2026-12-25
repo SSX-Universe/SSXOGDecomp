@@ -68,7 +68,7 @@ INCLUDE_ASM("main/loadmodules", show__11cLoadModule);
 #ifdef SKIP_ASM
 void cLoadModule::show()
 {
-    D_00295E90.func_00168740();
+    D_00295E90.ModuleUploadTextures();
     while (!D_002913B0.IsFrameReady()) {
     }
     ASSERT(gpLoadModule == 0);
@@ -85,7 +85,7 @@ void cLoadModule::hide()
     gpLoadModule = 0;
     while (!D_002913B0.isRenderThreadIdle()) {
     }
-    D_00295E90.func_00168730();
+    D_00295E90.ModulePurgeTextures();
 }
 #endif
 
@@ -121,7 +121,7 @@ cUnknown216900::cUnknown216900()
     tRGB clear(0.0f, 0.0f, 0.0f);
     setTintAlpha(1.0f);
     setClearColour(clear);
-    D_00295E90.func_00168750(0x10);
+    D_00295E90.ModuleInitTextures(0x10);
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     SHAPE* shape = func_0023BFF0(file, D_002C58A0);
     Texture = D_00295E90.AddTexture(shape, D_002C58A0, 0);
@@ -193,7 +193,7 @@ void cUnknown216900::draw()
             drawColour->B = b;
             gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
         }
-        D_00295E90.func_001689A8();
+        D_00295E90.ModuleDrawFrame();
     }
 }
 #endif

@@ -83,17 +83,17 @@ struct tFE3DModule {
     cFE3DScreen* createScreen(int screen);
     void setNextScreen(int screen, int unknown494);
     void resetHistory();
-    void func_00167B88();
+    void initCamera();
     void playBackSound();
     void popHistory();
-    void func_00168128();
+    void playScreenMusic();
     void goBack();
     void unloadFrontEnd();
     void returnToScreen(int screen);
     void switchScreen();
     void checkSecondPlayerJoin();
-    void func_00167F88();
-    void func_00167FD8();
+    void updateCamera();
+    void updateObjects();
     void func_001686C0(cFont* font); // does nothing
     void playForwardSound();
     void func_00168030();

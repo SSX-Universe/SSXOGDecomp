@@ -47,9 +47,9 @@ public:
     void func_0014EEE8(const tARGB& colour); // sets the colour
     void setColour(const tARGB& colour); // this game's address of func_0014EEE8
     // ui/textblock's copies of setColour and func_00177900.
-    void func_0017E860(const tARGB& colour); // _Unknown/tu_00177900's copy of setColour
-    void func_00170860(const tRGB& colour); // fe/fe3dscreen's copy of setColour
-    void func_0017E9C0(float a, float r, float g, float b); // _Unknown/tu_00177900's copy of func_00177900
+    void custScreenSetColour(const tARGB& colour); // _Unknown/tu_00177900's copy of setColour
+    void ScreenSetColour(const tRGB& colour); // fe/fe3dscreen's copy of setColour
+    void custScreenSetColour(float a, float r, float g, float b); // _Unknown/tu_00177900's copy of func_00177900
     void func_0019B4B8(const tARGB& colour);
     void func_0019B5A0(float a, float r, float g, float b);
     // The copies of func_0014EEE8 that seven other files hold; nothing calls them.
