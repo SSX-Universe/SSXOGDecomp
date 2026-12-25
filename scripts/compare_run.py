@@ -702,6 +702,21 @@ class Run:
                         x, y = V[regs[1]][k], V[regs[2]]['xyzw'.index(bc) if bc else k]
                         out[k] = (max if base.startswith('vmax') else min)(x, y, key=b2f)
                 V[regs[0]] = out
+            elif op.startswith(('vftoi', 'vitof')):     # float <-> fixed point, with 0, 4, 12 or 15 fraction bits
+                base, _, mask = op.partition('.')
+                regs = [re.match(r'\$?(vf\d+)', x)[1] for x in a]
+                scale = float(1 << int(base[5:]))
+                out = list(V[regs[0]])
+                for k in range(4):
+                    if 'xyzw'[k] in mask:
+                        x = V[regs[1]][k]
+                        if base.startswith('vftoi'):
+                            out[k] = int(max(-2147483648.0, min(2147483647.0, b2f(x) * scale))) & M32
+                        else:
+                            out[k] = f2b((x - (1 << 32) if x >> 31 else x) / scale)
+                V[regs[0]] = out
+            elif op == 'vmtir':                         # one field's low half to an integer register of the VU
+                CTRL[a[0]] = V[a[1].lstrip('$')[:-1]]['xyzw'.index(a[1][-1])] & 0xffff
             elif op == 'vdiv':
                 n = b2f(V[a[1].lstrip('$')[:-1]]['xyzw'.index(a[1][-1])])
                 m = b2f(V[a[2].lstrip('$')[:-1]]['xyzw'.index(a[2][-1])])
