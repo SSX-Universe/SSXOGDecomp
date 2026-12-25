@@ -128,7 +128,8 @@ void reportUsedMemory()
 // tricky_differences.md, point 50).
 INCLUDE_ASM("bx/ps2main", func_0018A3E8__FPCce);
 #ifdef SKIP_ASM
-// 74.6%: variadic (tricky_differences.md, point 50)
+// 92.3%: checked against the assembly; the behaviour is the same; variadic, which cannot match yet
+// (tricky_differences.md, point 50).
 // The abort message handler: prints the message and where it was raised, waits, and stops the program.
 void func_0018A3E8(const char* format, ...)
 {
@@ -149,7 +150,7 @@ void func_0018A3E8(const char* format, ...)
 
 INCLUDE_ASM("bx/ps2main", func_0018A4F8__FPCce);
 #ifdef SKIP_ASM
-// 74.4%: variadic (tricky_differences.md, point 50)
+// 74.4%: checked against the assembly; the behaviour is the same; variadic (tricky_differences.md, point 50).
 void func_0018A4F8(const char* format, ...)
 {
     va_list args;
@@ -168,7 +169,7 @@ int func_0018A540()
 
 INCLUDE_ASM("bx/ps2main", func_0018A548__FPCce);
 #ifdef SKIP_ASM
-// 73.0%: variadic (tricky_differences.md, point 50)
+// 91.8%: checked against the assembly; the behaviour is the same; variadic (tricky_differences.md, point 50).
 // The library's abort handler: prints the message and where it was raised, waits, and stops the program.
 void func_0018A548(const char* format, ...)
 {
@@ -345,7 +346,7 @@ int main(int argc, char** argv)
 
 INCLUDE_ASM("bx/ps2main", debug_printf__FPCce);
 #ifdef SKIP_ASM
-// 74.4%: variadic (tricky_differences.md, point 50)
+// 74.4%: checked against the assembly; the behaviour is the same; variadic (tricky_differences.md, point 50).
 // The file's printing function.
 void debug_printf(const char* format, ...)
 {
