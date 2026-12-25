@@ -123,7 +123,7 @@ struct tUnknown1EBC68 {
     tUnknown1EBB68* Entries;
 };
 extern "C" {
-void func_0025A55C(void* dest, const void* src, int size);
+int func_0025A55C(void* dest, const void* src, int size);
 }
 extern "C" char D_00000000[]; // the two VU1 programs, by their addresses in micro memory
 extern "C" char D_00000580[];
@@ -439,7 +439,6 @@ char* tUnknown1EBC48::allocate(int size)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", initModel__14tUnknown1EBC68PC20tUnknown1EBC68HeaderPCv);
 #ifdef SKIP_ASM
-// 98%: two of the pointers made from the base are added in the other order
 void tUnknown1EBC68::initModel(const tUnknown1EBC68Header* header, const void* data)
 {
     ASSERT(!Buffer);
