@@ -22,90 +22,112 @@ struct RSFSTATE {
 
 INCLUDE_ASM("_Unknown/tu_00233300", SFILTER_rsf);
 #ifdef SKIP_ASM
-// 68.8%: same logic, checked against the assembly; register choice and instruction order differ
+inline void rsflinear(RSFSTATE* state, int frames, short* psrc, short* pdst)
+{
+    int i;
+    unsigned int pos0;
+    unsigned int pos1;
+    unsigned int pos2;
+    unsigned int pos3;
+    unsigned int frac0;
+    unsigned int frac1;
+    unsigned int frac2;
+    unsigned int frac3;
+    int index0;
+    int delta0;
+    int delta1;
+    int delta2;
+    int delta3;
+
+    for (i = 0; i < frames; i += 4) {
+        pos0 = state->position;
+        pos1 = state->position + state->step;
+        pos2 = state->position + state->step2;
+        pos3 = state->position + state->step3;
+        frac0 = pos0 & 0xFFFF;
+        frac1 = pos1 & 0xFFFF;
+        frac2 = pos2 & 0xFFFF;
+        frac3 = pos3 & 0xFFFF;
+        index0 = pos0 >> 16;
+        pos1 >>= 16;
+        pos2 >>= 16;
+        pos3 >>= 16;
+        delta0 = psrc[index0 + 1] - psrc[index0];
+        delta1 = psrc[pos1 + 1] - psrc[pos1];
+        delta2 = psrc[pos2 + 1] - psrc[pos2];
+        delta3 = psrc[pos3 + 1] - psrc[pos3];
+        pdst[i] = psrc[index0] + (delta0 * frac0 >> 16);
+        pdst[i + 1] = psrc[pos1] + (delta1 * frac1 >> 16);
+        pdst[i + 2] = psrc[pos2] + (delta2 * frac2 >> 16);
+        pdst[i + 3] = psrc[pos3] + (delta3 * frac3 >> 16);
+        state->position += state->step4;
+    }
+}
+
+// 98.3%: register choice: retail keeps the loop counter in t7, ours in a3
 extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
-    SFILTERNODE* next = node->pfnnext;
-    int i;
+    short* psample = temp;
+    short* pout = out;
     int result = 1;
+    int need = frames;
+    int i;
 
     if (state->step == 0x10000) {
         // no resampling: the source writes into the output
-        short* dest = out;
-        int count = frames;
-
-        if (state->primed == 0) {
-            count = frames + (state->taps - state->back);
+        if (!state->primed) {
+            need += state->taps - state->back;
         } else {
             for (i = 0; i < state->taps - state->back; i++) {
-                out[i] = state->history[state->back + i];
+                out[i] = state->history[i + state->back];
             }
-            dest = out + (state->taps - state->back);
+            pout = out + (state->taps - state->back);
         }
-        if (next != 0) {
-            result = next->filterfn(next, count, temp, dest, node->requester);
+        if (state->sfn.pfnnext != 0) {
+            result = state->sfn.pfnnext->filterfn(state->sfn.pfnnext, need, temp, pout, state->sfn.requester);
         }
-        if (state->primed == 0) {
+        if (!state->primed) {
             state->primed = 1;
             for (i = 0; i < state->taps; i++) {
-                state->history[i] = dest[frames - state->back + i];
+                state->history[i] = pout[frames + i - state->back];
             }
         } else {
             for (i = 0; i < state->taps; i++) {
-                state->history[i] = dest[frames - state->taps + i];
+                state->history[i] = pout[frames + i - state->taps];
             }
         }
         return result < 1 ? result : frames;
     }
 
-    short* source = temp;
-    unsigned int position = state->position;
-    int count = (state->step * frames + position) >> 16;
-
-    if (state->primed == 0) {
-        count += state->taps - state->back;
+    need = static_cast<unsigned int>(state->step * frames + state->position) >> 16;
+    if (!state->primed) {
+        need += state->taps - state->back;
         for (i = 0; i < state->back; i++) {
-            *source++ = 0;
+            *psample++ = 0;
         }
     } else {
         for (i = 0; i < state->taps; i++) {
-            source[i] = state->history[i];
+            psample[i] = state->history[i];
         }
-        source += state->taps;
+        psample = temp + state->taps;
     }
-    if (count > 0 && next != 0) {
-        result = next->filterfn(next, count, out, source, node->requester);
+    if (need > 0 && state->sfn.pfnnext != 0) {
+        result = state->sfn.pfnnext->filterfn(state->sfn.pfnnext, need, out, psample, state->sfn.requester);
         if (result <= 0) {
             return result;
         }
     }
-    if (state->primed != 0) {
-        source -= state->taps - state->back;
+    if (state->primed) {
+        psample -= state->taps - state->back;
     } else {
         state->primed = 1;
     }
-    position = state->position;
-    for (i = 0; i < frames; i += 4) {
-        unsigned int at[4];
-
-        at[0] = position;
-        at[1] = position + state->step;
-        at[2] = position + state->step2;
-        at[3] = position + state->step3;
-        for (int k = 0; k < 4; k++) {
-            const short* sample = source + (at[k] >> 16);
-            int difference = (sample[1] - sample[0]) * static_cast<int>(at[k] & 0xFFFF);
-
-            out[i + k] = static_cast<unsigned short>(sample[0]) + (static_cast<unsigned int>(difference) >> 16);
-        }
-        position += state->step4;
-        state->position = position;
-    }
+    rsflinear(state, frames, psample, out);
     for (i = 0; i < state->taps; i++) {
-        state->history[i] = source[static_cast<int>(position >> 16) + i - state->back];
+        state->history[i] = psample[(state->position >> 16) + i - state->back];
     }
-    state->position = position & 0xFFFF;
+    state->position &= 0xFFFF;
     return frames;
 }
 #endif

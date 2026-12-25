@@ -6,22 +6,30 @@
 
 INCLUDE_ASM("snd/mix/smixptch", MIX_setpitch);
 #ifdef SKIP_ASM
-// 57.4%: same logic, checked against the assembly; register choice and instruction order differ
-// Sets a voice's pitch (0x40000 at most), creating its resampler on first use.
+// the two of sndgs's settings the resampler is made from
+struct SNDGSRESAMPLE {
+    unsigned char Unknown00[0x2E];
+    unsigned char resamplequality;
+    unsigned char Unknown2F[0x87 - 0x2F];
+    unsigned char cputypes;
+};
+
 extern "C" void MIX_setpitch(int voice, int pitch)
 {
-    SNDMIXVOICE* psmv = &sndmix.smv[voice];
+    SNDMIXVOICE* psmv;
 
-    if (pitch > 0x40000) {
-        pitch = 0x40000;
+    if (pitch > 4 << 16) {
+        pitch = 4 << 16;
     }
+    psmv = &sndmix.smv[voice];
     if (psmv->prss == 0) {
-        const unsigned char* globals = reinterpret_cast<const unsigned char*>(&sndgs);
+        int method;
 
         psmv->prss = static_cast<SFILTERNODE*>(SNDMEMI_allocz(0x30));
-        psmv->prss->priority = 3;
+        method = reinterpret_cast<SNDGSRESAMPLE*>(&sndgs)->resamplequality >= 50;
         psmv->prss->restorefn = 0;
-        SFILTER_rsfinit(psmv->prss, globals[0x87], globals[0x2E] >= 50);
+        psmv->prss->priority = 3;
+        SFILTER_rsfinit(psmv->prss, reinterpret_cast<SNDGSRESAMPLE*>(&sndgs)->cputypes, method);
         SFILTER_add(&psmv->filterhead, psmv->prss);
     }
     SFILTER_rsfsetpitch(psmv->prss, pitch);

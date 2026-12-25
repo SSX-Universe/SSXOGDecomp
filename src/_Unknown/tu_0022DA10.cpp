@@ -33,45 +33,42 @@ extern "C" void iSNDserverremoveclient(void (*client)(void))
 
 INCLUDE_ASM("_Unknown/tu_0022DA10", SNDI_validrendermode);
 #ifdef SKIP_ASM
-// 39.9%: same logic, checked against the assembly; register choice and instruction order differ
-// Finds the next output that can play the patch's render mode, from *index on: returns the mode to use there, 0 when
-// there is none. Bits 2-4 and 5-7 of a mode are two groups that must each be shared, where the patch asks for them.
+// 91.5%: retail keeps the address of the mode list in a register and sets the result up in another order
 extern "C" int SNDI_validrendermode(int* index, SNDIPATCHHEADER* patch)
 {
     const unsigned char* globals = reinterpret_cast<const unsigned char*>(&sndgs);
-    int mode = 0;
+    int result = 0;
 
-    while (*index < globals[0x2F]) {
-        int output = globals[0x30 + *index];
-        int wanted = patch->rendermode;
-
-        if (wanted & 0x1C) {
-            mode = wanted & output & 0x1C;
-            if (mode == 0) {
-                (*index)++;
+    for (; *index < globals[0x2F]; (*index)++) {
+        int kind = globals[0x30 + *index] & 0x1C;
+        if (patch->rendermode & 0x1C) {
+            result = patch->rendermode & kind;
+            if (result == 0) {
                 continue;
             }
         } else {
-            mode = output & 0x1C;
+            result = kind;
         }
-        if (wanted & 0xE0) {
-            if ((wanted & output & 0xE0) == 0) {
-                mode = 0;
-                (*index)++;
+        int format = globals[0x30 + *index] & 0xE0;
+        if (patch->rendermode & 0xE0) {
+            int match = patch->rendermode & format;
+            result |= match;
+            if (match == 0) {
+                result = 0;
                 continue;
             }
-            mode |= wanted & output & 0xE0;
         } else {
-            mode |= output & 0xE0;
+            result |= format;
         }
-        if (patch->numchan != 1 && (mode & 0xC0)) {
-            mode = 0;
+        if (patch->numchan != 1 && (result & 0xC0)) {
+            result = 0;
+            continue;
         }
-        (*index)++;
-        if (mode != 0) {
+        if (result != 0) {
+            (*index)++;
             break;
         }
     }
-    return mode;
+    return result;
 }
 #endif

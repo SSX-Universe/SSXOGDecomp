@@ -19,33 +19,31 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
 
 INCLUDE_ASM("mem/meminit", MEM_initall);
 #ifdef SKIP_ASM
-// 77.2%: checked against the assembly; the same logic. Registers and instruction order differ; agrees with retail when run (100 trials, 98% covered)
+// 93.0%: retail loads gMemReserve first but subtracts the program's end first
 // Sets up the main memory class in all the free memory.
 extern "C" int MEM_initall(void)
 {
-    int size = reinterpret_cast<char*>(func_002645C0()) - D_002D8807 - gMemReserve;
+    int size = reinterpret_cast<int>(func_002645C0()) - gMemReserve - reinterpret_cast<int>(D_002D8807);
     REAL_addexit(MEM_shutdown);
     void* memory = func_00259AC0(size);
-    int free;
 
     if (memory != 0) {
         gDefaultHeap = memory;
-        free = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
+        int result = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
         memclass[1] = memclass[0];
         if (gDefaultHeap == 0) {
             gDefaultHeap = memory;
         }
-    } else {
-        gDefaultHeap = 0;
-        free = 0;
+        return result;
     }
-    return free;
+    gDefaultHeap = 0;
+    return 0;
 }
+
 #endif
 
 INCLUDE_ASM("mem/meminit", MEM_initadr);
 #ifdef SKIP_ASM
-// 99.8%: checked against the assembly; the same logic. Registers and instruction order differ
 // Sets up the main memory class in the caller's memory.
 extern "C" int MEM_initadr(void* memory, int size)
 {
@@ -61,25 +59,23 @@ extern "C" int MEM_initadr(void* memory, int size)
 
 INCLUDE_ASM("mem/meminit", MEM_initsize);
 #ifdef SKIP_ASM
-// 86.1%: checked against the assembly; the same logic. Registers and instruction order differ; agrees with retail when run (100 trials, 98% covered)
 // Sets up the main memory class in an allocation of the given size.
 extern "C" int MEM_initsize(int size)
 {
     REAL_addexit(MEM_shutdown);
     void* memory = func_00259AC0(size);
-    int free = 0;
 
     if (memory != 0) {
         gDefaultHeap = memory;
-        free = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
+        int result = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
         memclass[1] = memclass[0];
         if (gDefaultHeap == 0) {
             gDefaultHeap = memory;
         }
-    } else {
-        gDefaultHeap = 0;
+        return result;
     }
-    return free;
+    gDefaultHeap = 0;
+    return 0;
 }
 #endif
 

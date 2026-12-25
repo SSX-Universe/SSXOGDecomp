@@ -25,64 +25,63 @@ extern "C" void UNBTREE_write(unsigned char code)
 
 INCLUDE_ASM("realcore/codec/cmn/unbtree", UNBTREE_decode);
 #ifdef SKIP_ASM
-// 39.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-// Unpacks byte-pair (BTree) data; returns the unpacked size.
 extern "C" int UNBTREE_decode(const unsigned char* src, unsigned char* dest)
 {
     signed char flags[256];
     unsigned char first[256];
     unsigned char second[256];
     int size = 0;
-    int i;
 
     gUnbtreeSrc = src;
     gUnbtreeDest = dest;
     gUnbtreeFlags = flags;
     gUnbtreeFirst = first;
     gUnbtreeSecond = second;
-    if (src == 0) {
-        return 0;
-    }
-    if (((src[0] << 8) | src[1]) == 0x47FB) {
-        gUnbtreeSrc = src + 5;
-    } else {
-        gUnbtreeSrc = src + 2;
-    }
-    size = gUnbtreeSrc[0] << 16;
-    size |= gUnbtreeSrc[1] << 8;
-    size |= gUnbtreeSrc[2];
-    gUnbtreeSrc += 3;
-    for (i = 0; i < 256; i++) {
-        flags[i] = 0;
-    }
-    flags[*gUnbtreeSrc++] = 1;
-    int pairs = *gUnbtreeSrc++;
-    for (i = 0; i < pairs; i++) {
-        unsigned char code = *gUnbtreeSrc++;
+    if (src != 0) {
+        int type = *gUnbtreeSrc++;
+        type = (type << 8) + *gUnbtreeSrc;
+        if (type == 0x47FB) gUnbtreeSrc = src + 5; else gUnbtreeSrc = src + 2;
 
-        first[code] = *gUnbtreeSrc++;
-        second[code] = *gUnbtreeSrc++;
-        flags[code] = -1;
-    }
-    for (;;) {
-        unsigned char code = *gUnbtreeSrc++;
-        int flag = gUnbtreeFlags[code];
+        size = *gUnbtreeSrc++;
+        size = (size << 8) + *gUnbtreeSrc++;
+        size = (size << 8) + *gUnbtreeSrc++;
+        unsigned char node;
+        int i;
 
-        if (flag != 0) {
-            if (flag < 0) {
-                UNBTREE_write(gUnbtreeFirst[code]);
-                UNBTREE_write(gUnbtreeSecond[code]);
-                continue;
-            }
-            code = *gUnbtreeSrc++;
-            if (code == 0) {
-                break;
+        for (i = 0; i < 256; i++) {
+            gUnbtreeFlags[i] = 0;
+        }
+        unsigned char escape = *gUnbtreeSrc++;
+        gUnbtreeFlags[escape] = 1;
+        int count = *gUnbtreeSrc++;
+        for (i = 0; i < count; i++) {
+            node = *gUnbtreeSrc++;
+            gUnbtreeFirst[node] = *gUnbtreeSrc++;
+            gUnbtreeSecond[node] = *gUnbtreeSrc++;
+            gUnbtreeFlags[node] = -1;
+        }
+        while (true) {
+            node = *gUnbtreeSrc++;
+            int flag = gUnbtreeFlags[node];
+            if (flag == 0) {
+                *gUnbtreeDest++ = node;
+            } else if (flag < 0) {
+                UNBTREE_write(gUnbtreeFirst[node]);
+                UNBTREE_write(gUnbtreeSecond[node]);
+            } else {
+                node = *gUnbtreeSrc++;
+                if (node == 0) {
+                    break;
+                }
+                *gUnbtreeDest++ = node;
             }
         }
-        *gUnbtreeDest++ = code;
     }
     return size;
 }
+
+
+
 #endif
 
 #ifdef SKIP_ASM

@@ -170,8 +170,6 @@ extern "C" void MUT_reftolpc(const float* ref, float* lpc)
 
 INCLUDE_ASM("_Unknown/tu_00231850", MUT_initdecoder);
 #ifdef SKIP_ASM
-// 95.4%: same logic, checked against the assembly; register choice and instruction order differ
-// With `as -G0` (float constants built with lui/ori, as retail's sound library does) this is a match.
 // Starts the decoder on new data: the bit reader, the voicing threshold, the fixed-gain table and a clear filter.
 extern "C" void MUT_initdecoder(const void* data, MUTDECODER* decoder)
 {

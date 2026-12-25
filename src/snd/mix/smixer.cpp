@@ -199,7 +199,6 @@ extern "C" void MIX_setresamplequality(int quality)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_audio);
 #ifdef SKIP_ASM
-// 99.1%: same logic, checked against the assembly; register choice and instruction order differ
 // Mixes any number of frames, a slice of 256 at a time.
 extern "C" void MIX_audio(short** poutput, int frames)
 {
@@ -325,7 +324,6 @@ extern "C" void MIX_stop(int voice)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_setvol);
 #ifdef SKIP_ASM
-// 82.9%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets the level a voice ramps to, and with it its gain on each output; inaudible gains are made 0.
 extern "C" void MIX_setvol(int voice, float level, const float* gains)
 {

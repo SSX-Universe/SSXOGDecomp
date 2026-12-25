@@ -6,7 +6,6 @@
 
 INCLUDE_ASM("snd/cmn/s3dlow", SND3dpos);
 #ifdef SKIP_ASM
-// 99.6%: same logic, checked against the assembly; register choice and instruction order differ
 // Moves a sound: every channel gets the azimuth and the elevation, at most a quarter turn.
 extern "C" int SND3dpos(int handle, int azimuth, int elevation)
 {

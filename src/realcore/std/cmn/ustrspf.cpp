@@ -342,7 +342,8 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_sprintf);
 #ifdef SKIP_ASM
-// 68.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 68.9%: retail stores the float argument registers; ee-990721 does that and matches this, but not the
+// rest of the file, so it needs a unit of its own built with that compiler
 // The wide-character sprintf.
 void USTR_sprintf(unsigned short* dest, const unsigned short* format, ...)
 {
