@@ -928,8 +928,7 @@ void cFE3DTrackSelectScreen::draw(cFont* font)
                 box.setFont(&UnknownB50->Unknown400);
                 box.setRect(-95.0f, -50.0f, 90.0f, 76.0f);
                 box.setScale(1.25f, 1.25f);
-                box.Centred = 1;
-                box.RightAligned = 0;
+                box.setLineFlags(1, 0);
                 box.addText(getUnquotedText(0x1E2));
                 box.wrapText();
                 box.drawCentred();

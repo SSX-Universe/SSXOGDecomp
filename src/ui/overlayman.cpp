@@ -2145,6 +2145,8 @@ void cPauseMenuOverlay::updateMainMenu()
                 setMessage(D_002C522C, 0, D_002C5224, 0, D_002C5220);
             }
             break;
+        default:
+            ASSERT(0);
         }
     }
 }
@@ -4185,6 +4187,8 @@ void cHiScoreRecordOverlay::onShow(int arg)
     case 8:
         formatText(gResultsTitle, gHiScoreTitles[0], 5);
         break;
+    default:
+        ASSERT(0);
     }
     unsigned short* heading = gResultsHeadings;
     widenText(heading, D_002C50D0);

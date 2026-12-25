@@ -39,6 +39,7 @@ public:
     void Init();
     void setFileType(int mode);
     void SetDevice(int device);
+    int getDevice() const { return Device; } // descriptive name; an inline of the original, inferred from cUnknown184250::update
     void GetDir();
     void StartGetSaveDir();
     int GetNumFiles();
