@@ -1233,7 +1233,7 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     }
     cReplay* replay = D_002852F8.getGame()->Replay;
     cBoarder* rider = scoring->Rider;
-    if (replay && replay->State && replay->State < 10) {
+    if (replay && replay->isPlayback()) {
         return;
     }
     if (D_002852F8.getGame()->LessonMan) {
@@ -1261,11 +1261,15 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
         found -= 30;
     }
     int* ticked = done + 3;
-    if (!((ticked[high] >> found) & 1) && !(((done + 1)[high] >> found) & 1)) {
-        ticked[high] |= 1 << found;
-        done2[high] |= 1 << found;
-        gpBXAudio->PlayTrickGoalSound();
+    if ((ticked[high] >> found) & 1) {
+        return;
     }
+    if (((done + 1)[high] >> found) & 1) {
+        return;
+    }
+    ticked[high] |= 1 << found;
+    done2[high] |= 1 << found;
+    gpBXAudio->PlayTrickGoalSound();
 }
 #endif
 

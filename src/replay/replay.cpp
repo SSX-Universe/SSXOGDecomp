@@ -3184,7 +3184,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
 
 INCLUDE_ASM("replay/replay", load__7cReplayPPc);
 #ifdef SKIP_ASM
-// 94.8%: checked against the assembly; register use
+// 98.7%: checked against the assembly; two stack slots and a few registers differ
 // Loads a saved replay, moving *data past it, and gets ready to play it back. Fails if it was saved with a
 // different number of riders.
 bool cReplay::load(char** data)
@@ -3196,8 +3196,8 @@ bool cReplay::load(char** data)
     ASSERT(header->Version == 0x12300003);
     SaveFrameTicks = header->SaveFrameTicks;
     Loaded = 1;
-    RecordTick = header->RecordTick;
     ReplayError = header->ReplayError != 0;
+    RecordTick = header->RecordTick;
     EndRecordTick = header->EndRecordTick;
     for (int i = 0; i < 4; i++) {
         NumHighlights[i] = 0;
@@ -3248,8 +3248,8 @@ bool cReplay::load(char** data)
         }
     }
     Cmd = 1;
-    State = 8;
     Playlist = 0;
+    State = 8;
     for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
          rider++) {
         char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->getRider(rider));

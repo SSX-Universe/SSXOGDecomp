@@ -127,7 +127,7 @@ extern char D_002C53A0[];
 extern "C" {
 tUnknownPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
-void beginTimelineView();
+extern "C" void beginTimelineView(cReplayControlOverlay* overlay);
 }
 int getReplayCameraMode();
 void moveReplayCamera(int a, float b);
@@ -907,7 +907,7 @@ void cReplayControlOverlay::drawTimelineMarks()
     if (!Moving && !Target) {
         return;
     }
-    beginTimelineView();
+    beginTimelineView(this);
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     int now = D_002852F8.getGame()->Replay->PlaybackTick;
     tARGB red(0.7f, 1.0f, 0.0f, 0.0f);
@@ -1042,12 +1042,13 @@ INCLUDE_ASM("ui/replayoverlay", drawTimeline__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 94.1%: checked against the assembly; registers and the order of the first stores
 // The panel's view of the whole recording: the camera cuts, the kept slots, the marked part and where the replay is.
+// 99.3%: the delay slot of the first drawLine
 void cReplayControlOverlay::drawTimeline()
 {
     if (!Moving && !Target) {
         return;
     }
-    beginTimelineView();
+    beginTimelineView(this);
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB yellow(0.7f, 1.0f, 1.0f, 0.0f);
     tARGB red(0.8f, 1.0f, 0.0f, 0.0f);
@@ -1088,8 +1089,9 @@ void cReplayControlOverlay::drawTimeline()
     for (int i = 0; i < SaveInfo.SlotCount; i++) {
         float start = static_cast<unsigned int>(reinterpret_cast<tUnknownSlot*>(SaveInfo.Slots[i])->Frame->Tick);
         float length = static_cast<unsigned int>(reinterpret_cast<tUnknownSlot*>(SaveInfo.Slots[i])->Length);
+        float end = start + length;
         float offset = start / total * 409.6f;
-        if (SaveInfo.Length < start + length) {
+        if (SaveInfo.Length < end) {
             length = SaveInfo.Length - start;
         }
         drawBar(1, left + offset, y, length / total * 409.6f, 9.0f);
@@ -1099,8 +1101,8 @@ void cReplayControlOverlay::drawTimeline()
     }
     if (FullControls && Marking) {
         gShapeRenderer.setColour(marked);
-        drawBar(1, left + MarkStartTick / total * 409.6f, y,
-                      static_cast<int>(D_002852F8.getGame()->Replay->PlaybackTick - MarkStartTick) / total * 409.6f, 9.0f);
+        float width = static_cast<int>(D_002852F8.getGame()->Replay->PlaybackTick - MarkStartTick) / total * 409.6f;
+        drawBar(1, left + MarkStartTick / total * 409.6f, y, width, 9.0f);
     }
     gShapeRenderer.setColour(white);
     drawBar(2, left, y, 409.6f, 9.0f);
@@ -1119,7 +1121,7 @@ INCLUDE_ASM("ui/replayoverlay", beginTimelineView);
 // 98.7%: one instruction longer
 // Descriptive name: a flat 512 by 448 view pushed over the current one, its matrix the identity (checked against the
 // assembly).
-extern "C" void beginTimelineView()
+extern "C" void beginTimelineView(cReplayControlOverlay* overlay)
 {
     ASSERT(D_00295E90.mViewportStackIdx < 3);
     cUnknown295E90::tView* view = &D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
