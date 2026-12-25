@@ -139,7 +139,8 @@ struct tUnknown1EA840Source {
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001E9D98);
 #ifdef SKIP_ASM
-// 89.8%: registers and the order of some additions; retail forms one 0x4000 that ours has folded.
+// 89.79%: checked against the assembly; the behaviour is the same; registers and the order of some additions differ,
+// and retail forms one 0x4000 that ours has folded.
 // Moves a set of three angles towards another the shorter way, level / 0x8000 of it: the same direction has a second
 // set of angles (half a turn on the first and last, the middle one mirrored), and the nearer one is taken.
 extern "C" void func_001E9D98(short* item, short* target, int level)
@@ -278,32 +279,108 @@ extern "C" void func_001E9D98(short* item, short* target, int level)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA128);
 #ifdef SKIP_ASM
-// 3.7%: hand-written EE parallel code (psubh, pcgth, pand, pmulth) that C++ can't express. This is what it does:
-// func_001E9D98's blend on all eight lanes at once, the targets coming in three registers. The one difference is that
-// pabsh saturates where func_001E9D98's absolute value of -0x8000 wraps.
+// 0.0%: checked against the assembly; hand-written EE parallel code (psubh, pcgth, pand, pabsh, pmulth) that C++
+// can't express. This is what it does, lane by lane.
+// func_001E9D98's blend on eight sets of angles at once, the targets coming in three registers. It is not quite that
+// function: an absolute value of -0x8000 saturates here, and the sums compared and the differences blended wrap at
+// 16 bits.
+static inline short saturatedAbs(short value)
+{
+    return value == -0x8000 ? 0x7FFF : (value < 0 ? -value : value);
+}
 extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
                               tQuadWord targetY, tQuadWord targetZ, int level)
 {
-    short* rowX = x->V;
-    short* rowY = y->V;
-    short* rowZ = z->V;
     const short* toX = reinterpret_cast<const short*>(&targetX);
     const short* toY = reinterpret_cast<const short*>(&targetY);
     const short* toZ = reinterpret_cast<const short*>(&targetZ);
+    short amount = level;
     for (int i = 0; i < 8; i++) {
-        short item[3] = { rowX[i], rowY[i], rowZ[i] };
-        short target[3] = { toX[i], toY[i], toZ[i] };
-        func_001E9D98(item, target, level & 0xFFFF);
-        rowX[i] = item[0];
-        rowY[i] = item[1];
-        rowZ[i] = item[2];
+        short itemX = x->V[i];
+        short itemY = y->V[i];
+        short itemZ = z->V[i];
+
+        short deltaX = toX[i] - itemX;
+        short quarterX = deltaX > 0 ? 0x2000 : -0x2000;
+        short nearX = deltaX - quarterX;
+        short farX;
+        short otherX;
+        if (deltaX > 0) {
+            farX = nearX > 0 ? 0x4000 - nearX : deltaX;
+            otherX = nearX > 0 ? 0x4000 : 0;
+        } else {
+            farX = nearX > 0 ? -deltaX : deltaX + 0x4000;
+            otherX = nearX > 0 ? 0 : -0x4000;
+        }
+        nearX = saturatedAbs(nearX);
+
+        short sum = toY[i] + itemY;
+        short mirrorY = (sum > 0 ? 0x2000 : -0x2000) - itemY;
+        short nearY = saturatedAbs(sum > 0 ? toY[i] - mirrorY : sum + 0x2000);
+        short wrapped = saturatedAbs(sum - 0x6000);
+        if (wrapped < nearY) {
+            nearY = wrapped;
+            mirrorY = 0x6000 - itemY;
+        }
+
+        short deltaY = toY[i] - itemY;
+        short farY = saturatedAbs(deltaY + 0x4000);
+        short size = saturatedAbs(deltaY);
+        short otherY = -0x4000;
+        if (size < farY) {
+            farY = size;
+            otherY = 0;
+        }
+        short back = saturatedAbs(deltaY - 0x4000);
+        if (back < farY) {
+            farY = back;
+            otherY = 0x4000;
+        }
+
+        short deltaZ = toZ[i] - itemZ;
+        short farZ = saturatedAbs(deltaZ + 0x4000);
+        short sizeZ = saturatedAbs(deltaZ);
+        short otherZ = -0x4000;
+        if (sizeZ < farZ) {
+            farZ = sizeZ;
+            otherZ = 0;
+        }
+        short backZ = saturatedAbs(deltaZ - 0x4000);
+        if (backZ < farZ) {
+            farZ = backZ;
+            otherZ = 0x4000;
+        }
+        short nearZ = saturatedAbs(deltaZ + 0x2000);
+        short quarterZ = -0x2000;
+        short past = saturatedAbs(deltaZ - 0x2000);
+        if (past < nearZ) {
+            nearZ = past;
+            quarterZ = 0x2000;
+        }
+
+        short fromX;
+        short fromY;
+        short fromZ;
+        if (static_cast<short>(nearX + nearY + nearZ) < static_cast<short>(farX + farY + farZ)) {
+            fromX = itemX + quarterX;
+            fromY = mirrorY;
+            fromZ = itemZ + quarterZ;
+        } else {
+            fromX = itemX + otherX;
+            fromY = itemY + otherY;
+            fromZ = itemZ + otherZ;
+        }
+
+        x->V[i] = fromX + ((static_cast<short>(toX[i] - fromX) * amount) >> 15);
+        y->V[i] = fromY + ((static_cast<short>(toY[i] - fromY) * amount) >> 15);
+        z->V[i] = fromZ + ((static_cast<short>(toZ[i] - fromZ) * amount) >> 15);
     }
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA570);
 #ifdef SKIP_ASM
-// 81.0%: registers and the frame's layout.
+// 81.00%: checked against the assembly; the behaviour is the same; registers and the frame's layout differ.
 // Blends a list of angle sets towards another, eight at a time while enough are left.
 extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount)
 {
@@ -362,7 +439,8 @@ void tUnknown1EAC20::func_001EA750()
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA768__14tUnknown1EA768);
 #ifdef SKIP_ASM
-// 67.7%: retail saves registers with sq/lq (this compiler uses sd), and orders the loop's steps otherwise
+// 67.67%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq (this compiler
+// uses sd) and orders the loop's steps otherwise.
 void tUnknown1EA768::func_001EA768()
 {
     int value = static_cast<int>(Level * 32768.0f);
@@ -381,7 +459,8 @@ void tUnknown1EA768::func_001EA768()
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA840);
 #ifdef SKIP_ASM
-// 95.5%: registers; ours loads a -1 retail does not.
+// 95.48%: checked against the assembly; the behaviour is the same; registers differ, and ours loads a -1 retail does
+// not.
 // Adds one animation to the pose with its weight; a source with a mode other than -1 is only kept for later.
 extern "C" void func_001EA840(tUnknown1EA840Pose* pose, tUnknown1EA840Source* source)
 {
@@ -444,7 +523,7 @@ void tUnknown1EAC20::func_001EAAE8()
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAAF0__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 99.9%: one pair of stores is the other way round
+// 99.92%: checked against the assembly; the behaviour is the same; one pair of stores is the other way round.
 void tUnknown1EAAF0::func_001EAAF0()
 {
     ASSERT(Rate >= -1.0f);
@@ -472,7 +551,7 @@ void tUnknown1EAB58::func_001EAB58(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB80__14tUnknown1EAB58P14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 91.4%: retail saves s0 with sq/lq, ours with sd/ld (as in every function of this file that saves registers)
+// 91.43%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq, ours with sd/ld.
 void tUnknown1EAB58::func_001EAB80(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x30);
@@ -557,7 +636,8 @@ void tUnknown1EAC20::func_001EACB0(tUnknown1EAC20* node)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EACF8__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-// 81.9%: retail saves registers with sq/lq; this compiler uses sd
+// 81.93%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq, this compiler
+// uses sd.
 void tUnknown1EAC20::func_001EACF8()
 {
     tUnknown1EAC20* node = Prev;
@@ -627,7 +707,7 @@ void tUnknown1EAC20::func_001EADB0(tUnknown1EAC20* node)
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EADD0__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 80.0%: retail stores 0x8 last, in the delay slot.
+// 80.00%: checked against the assembly; the behaviour is the same; retail stores 0x8 last, in the delay slot.
 void tUnknown1EAAF0::func_001EADD0()
 {
     Unknown20 = 0;
@@ -654,7 +734,8 @@ void tUnknown1EAC20::func_001EAE18()
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE20__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-// 83.3%: retail saves s0 with sq/lq and keeps the -1 of an empty countdown loop in a register
+// 83.33%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq and keeps the -1 of an
+// empty countdown loop in a register.
 tUnknown1EAC20* tUnknown1EAC20::func_001EAE20()
 {
     *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x1D0) = D_002BBD98;
