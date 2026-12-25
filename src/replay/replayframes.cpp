@@ -24,9 +24,13 @@ void cReplay::init()
     Player = 0;
     RecordingHighlight = 0;
     FreeHighlights = 0;
-    for (int i = 0; i < 4; i++) {
-        Caches[i] = 0;
-        HighlightRecorders[i] = 0;
+    int i;
+    for (i = 0; i < 4; i++) {
+        // through references, to match (as in SSX Tricky)
+        cReplayCache*& cache = Caches[i];
+        cache = 0;
+        cHighlightRecorder*& recorder = HighlightRecorders[i];
+        recorder = 0;
         NumHighlights[i] = 0;
         for (int j = 0; j < 16; j++) {
             Highlights[i][j] = 0;

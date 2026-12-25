@@ -1147,8 +1147,6 @@ int cGameData::getPoints(int player)
 
 INCLUDE_ASM("main/gamedata", raiseStat__9cGameDataii);
 #ifdef SKIP_ASM
-// 89.7%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
-// two divisions
 int cGameData::raiseStat(int player, int stat)
 {
     int index = findSlot(player);
@@ -1158,12 +1156,12 @@ int cGameData::raiseStat(int player, int stat)
         Unknown1970[index]--;
         Unknown1990[index][stat]++;
         career->Unknown10[stat]++;
-        Slots[index].Career->Unknown00 =
-            static_cast<int>(static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]) *
-                             static_cast<float>(Unknown1960[index]));
-        Slots[index].Career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
-                                                   static_cast<float>(Unknown19D0[index][stat]) *
-                                                   gRiderRecords[Slots[index].Record->Rider].Unknown18[stat]);
+        int rider = Slots[index].Record->Rider;
+        float ratio = static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]);
+        Slots[index].Career->Unknown00 = static_cast<int>(ratio * static_cast<float>(Unknown1960[index]));
+        ratio = static_cast<float>(Unknown1990[index][stat]) /
+            static_cast<float>(Unknown19D0[index][stat]);
+        Slots[index].Career->Unknown0C[stat] = static_cast<int>(ratio * gRiderRecords[rider].Unknown18[stat]);
         return 1;
     }
     return 0;
@@ -1172,23 +1170,21 @@ int cGameData::raiseStat(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", lowerStat__9cGameDataii);
 #ifdef SKIP_ASM
-// 86.4%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
-// two divisions
 int cGameData::lowerStat(int player, int stat)
 {
     int index = findSlot(player);
-    tRiderCareer* career = (*(Slots + index)).Career;
+    tRiderCareer* career = Slots[index].Career;
     ASSERT(this);
     if (Unknown1A10[index][stat] < Unknown1990[index][stat]) {
         Unknown1970[index]++;
         Unknown1990[index][stat]--;
         career->Unknown10[stat]--;
-        Slots[index].Career->Unknown00 =
-            static_cast<int>(static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]) *
-                             static_cast<float>(Unknown1960[index]));
-        Slots[index].Career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
-                                                   static_cast<float>(Unknown19D0[index][stat]) *
-                                                   gRiderRecords[Slots[index].Record->Rider].Unknown18[stat]);
+        int rider = Slots[index].Record->Rider;
+        float ratio = static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]);
+        Slots[index].Career->Unknown00 = static_cast<int>(ratio * static_cast<float>(Unknown1960[index]));
+        ratio = static_cast<float>(Unknown1990[index][stat]) /
+            static_cast<float>(Unknown19D0[index][stat]);
+        Slots[index].Career->Unknown0C[stat] = static_cast<int>(ratio * gRiderRecords[rider].Unknown18[stat]);
         return 1;
     }
     return 0;
