@@ -123,7 +123,7 @@ struct tUnknown1EBC68 {
     tUnknown1EBB68* Entries;
 };
 extern "C" {
-int func_0025A55C(void* dest, const void* src, int size);
+void* func_0025A55C(void* dest, const void* src, int size); // memcpy
 }
 extern "C" char D_00000000[]; // the two VU1 programs, by their addresses in micro memory
 extern "C" char D_00000580[];
