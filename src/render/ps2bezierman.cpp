@@ -152,7 +152,8 @@ static inline int patchDetail(float squared)
     return static_cast<int>(level);
 }
 
-// NEW: written from the assembly; registers and layout differ.
+// 56.51%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
+// float arithmetic differ.
 // Goes through the groups in view and puts each patch in view on the list of its tesselation: one of the three whole
 // ones, or the mixed one where its four edges differ.
 void func_001D5D98(cObjUnknown346488* course)
