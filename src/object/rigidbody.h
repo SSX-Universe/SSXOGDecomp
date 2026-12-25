@@ -34,7 +34,7 @@ public:
     void addMomentum(const t4Vector& offset); // ai/motion/wipeoutmotion's copy of it
     void setW(const t4Vector& w); // PSP name
     // Bounces the body off a surface at a point with the given normal (PSP name).
-    void rigidImpact(float elastic, float friction, const t4Vector& hitP, const t4Vector& hitN);
+    void rigidImpact(const t4Vector& hitP, const t4Vector& hitN, float elastic, float friction);
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);
     void applyImpulse(const t4Vector& pos, const t4Vector& impulse); // PSP name; pos is relative to the centre of mass

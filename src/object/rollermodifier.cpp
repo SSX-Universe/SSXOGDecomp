@@ -15,8 +15,6 @@ cRigidBody::cRigidBody()
 
 INCLUDE_ASM("object/rollermodifier", setW__10cRigidBodyRC8t4Vector);
 #ifdef SKIP_ASM
-// 97.6%: differing rows checked against the assembly; the registers of the matrix inverse's cofactors differ, and
-// two of their scalings are in another order.
 // Sets the angular velocity and the angular momentum that gives it: L = MOI * W (SSX 3's).
 void cRigidBody::setW(const t4Vector& w)
 {
@@ -59,13 +57,13 @@ void cRigidBody::stepMotion(float dt, const t4Vector& force, const t4Vector& tor
 }
 #endif
 
-INCLUDE_ASM("object/rollermodifier", rigidImpact__10cRigidBodyffRC8t4VectorT3);
+INCLUDE_ASM("object/rollermodifier", rigidImpact__10cRigidBodyRC8t4VectorT1ff);
 #ifdef SKIP_ASM
 // 66.8%: checked against the assembly; the behaviour is the same; retail asserts vn < 0 before the friction test;
 // the matrix-vector products go through other temporaries.
 // An impulse against the sliding at the hit point (friction), then one along the normal that turns the approach
 // speed round, scaled by elastic (SSX 3's).
-void cRigidBody::rigidImpact(float elastic, float friction, const t4Vector& hitP, const t4Vector& hitN)
+void cRigidBody::rigidImpact(const t4Vector& hitP, const t4Vector& hitN, float elastic, float friction)
 {
     t4Vector r = hitP - Pose.P;
     t4Vector v = pointVelocity(hitP);

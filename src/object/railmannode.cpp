@@ -278,7 +278,7 @@ void cRollerNode::collide()
             if (speed < StopContactSpeed) {
                 elastic = 0.0f;
             }
-            rigidImpact(elastic, friction, hit.Ipos, hit.Inorm);
+            rigidImpact(hit.Ipos, hit.Inorm, elastic, friction);
             HitFrequency += 1.0f / 60.0f;
             if (Life > 5.0f) {
                 Life = 10.0f;
@@ -295,7 +295,7 @@ void cRollerNode::collide()
             setL((29.0f / 30.0f) * getL());
             setV((29.0f / 30.0f) * getV());
             if (pointVelocity(hit.Ipos) * hit.Inorm < 0.0f) {
-                rigidImpact(ContactElastic, ContactFriction, hit.Ipos, hit.Inorm);
+                rigidImpact(hit.Ipos, hit.Inorm, ContactElastic, ContactFriction);
                 HitFrequency += 1.0f / 60.0f;
             }
         }
@@ -319,7 +319,7 @@ void cRollerNode::collideNode(cControllerNode* node)
             collide.Vel = ~Vel;
             node->bump(&collide, &hit);
         }
-        rigidImpact(0.9f, 0.0f, hit.Direct, hit.Reflect);
+        rigidImpact(hit.Direct, hit.Reflect, 0.9f, 0.0f);
     }
 }
 #endif

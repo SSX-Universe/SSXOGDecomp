@@ -368,7 +368,6 @@ void cWipeOutMotion::loseFocus(int next)
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", setupMass__14cWipeOutMotion);
 #ifdef SKIP_ASM
-// 97.5%: same size; the inversion's loads and multiplications are ordered differently.
 // Gives the body the rider's mass and inertia, and returns the centre of them.
 t4Vector cWipeOutMotion::setupMass()
 {
@@ -403,7 +402,7 @@ void cWipeOutMotion::setupBody()
     WipeOut.Velocity *= -1.0f;
     LastImpactNormal = WipeOut.Velocity;
     if (Body.pointVelocity(WipeOut.Unknown00) * WipeOut.Velocity < 0.0f) {
-        Body.rigidImpact(0.15f, 0.0f, WipeOut.Unknown00, WipeOut.Velocity);
+        Body.rigidImpact(WipeOut.Unknown00, WipeOut.Velocity, 0.15f, 0.0f);
     }
 }
 #endif
@@ -437,7 +436,6 @@ void cWipeOutMotion::stepBody(float time, tIntersectInfo* info)
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", resolveBody__14cWipeOutMotionfP14tIntersectInfo);
 #ifdef SKIP_ASM
-// 99.5%: 4 bytes shorter; only where the friction argument of the last impact is loaded differs.
 // Moves the body out of the ground and off the instances and riders it hits.
 void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 {
@@ -460,7 +458,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
             if (~Body.Vel < 100.0f) {
                 elastic = friction = 0.0f;
             }
-            Body.rigidImpact(elastic, friction, info.Ipos, info.Inorm);
+            Body.rigidImpact(info.Ipos, info.Inorm, elastic, friction);
             Body.setP(0.95f * Body.getP());
             Body.setL(0.95f * Body.getL());
             *reinterpret_cast<tWipeOutContact*>(result) = info;
@@ -485,7 +483,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
                 if (~Body.Vel < 100.0f) {
                     elastic = friction = 0.0f;
                 }
-                Body.rigidImpact(elastic, friction, info.Ipos, info.Inorm);
+                Body.rigidImpact(info.Ipos, info.Inorm, elastic, friction);
                 Body.setP(0.95f * Body.getP());
                 Body.setL(0.95f * Body.getL());
                 *reinterpret_cast<tWipeOutContact*>(result) = info;
@@ -512,7 +510,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
                           reinterpret_cast<const tScriptPose*>(&collide), reinterpret_cast<const tScriptPose*>(&info));
             if (inst->m_iFlags & 0x80) {
                 addNormalDivergence(info.Inorm);
-                Body.rigidImpact(0.5f, 0.0f, info.Ipos, info.Inorm);
+                Body.rigidImpact(info.Ipos, info.Inorm, 0.5f, 0.0f);
             }
             gpBXAudio->CollisionSound(this, inst);
         }
@@ -556,7 +554,7 @@ void cWipeOutMotion::hitNode(cControllerNode* node)
     if (node->intersectInstance(&world, &info) > 0.0f) {
         float speed = Body.pointVelocity(info.Ipos) * info.Inorm;
         if (speed < 0.0f) {
-            Body.rigidImpact(0.9f, 0.0f, info.Ipos, info.Inorm);
+            Body.rigidImpact(info.Ipos, info.Inorm, 0.9f, 0.0f);
             if (node->isIdle()) {
                 tWipeOutHit collide;
                 collide.Pos = info.Ipos;
