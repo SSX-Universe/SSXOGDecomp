@@ -40,7 +40,7 @@ void cFont::linkFont(const char* data, int advance, int offsetY)
     OffsetX = file->OffsetX;
     OffsetY = file->OffsetY + offsetY;
     NumGlyphs = file->NumGlyphs;
-    Glyphs = new ("Glyphs", Unknown00) tGlyph[NumGlyphs];
+    Glyphs = new ("Glyphs", MemFlags) tGlyph[NumGlyphs];
 
     const tPackedGlyph* src = reinterpret_cast<const tPackedGlyph*>(data + file->GlyphTableOffset);
     for (int i = 0; i < NumGlyphs; i++) {
@@ -206,11 +206,11 @@ void cFont::downloadTexture(const SHAPE* shape)
     do {
         size <<= 1;
     } while (!(shape->height < size));
-    Unknown2C = Unknown28 = shape->width < size ? size : shape->width;
+    TextureHeight = TextureWidth = shape->width < size ? size : shape->width;
 
-    char* pixels = new ("FontTemp", Unknown00 ? 0 : 0x10) char[Unknown28 * Unknown2C];
-    char* palette = new ("FontPalTemp", Unknown00 ? 0 : 0x10) char[0x400];
-    MEM_fill(pixels, 0, Unknown28 * Unknown2C);
+    char* pixels = new ("FontTemp", MemFlags ? 0 : 0x10) char[TextureWidth * TextureHeight];
+    char* palette = new ("FontPalTemp", MemFlags ? 0 : 0x10) char[0x400];
+    MEM_fill(pixels, 0, TextureWidth * TextureHeight);
     MEM_fill(pixels, 0, 0x400); // the palette was probably meant
 
     const unsigned char* src = reinterpret_cast<const unsigned char*>(shape + 1);
@@ -223,7 +223,7 @@ void cFont::downloadTexture(const SHAPE* shape)
             dest++;
             src++;
         }
-        dest += Unknown28 - shape->width;
+        dest += TextureWidth - shape->width;
     }
 
     for (int i = 0; i < 16; i++) {
@@ -233,7 +233,7 @@ void cFont::downloadTexture(const SHAPE* shape)
         palette[i * 4 + 3] = (i << 7) / 15;
     }
 
-    TextureID = D_00295E90.func_001BE688(pixels, Unknown28, Unknown2C, 0, 4, "font", palette, 1, 0);
+    TextureID = D_00295E90.func_001BE688(pixels, TextureWidth, TextureHeight, 0, 4, "font", palette, 1, 0);
     delete[] pixels;
     delete[] palette;
 }
@@ -241,8 +241,10 @@ void cFont::downloadTexture(const SHAPE* shape)
 
 INCLUDE_ASM("render/font", text__5cFontiiPCce);
 #ifdef SKIP_ASM
-// 26.8%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 26.75%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
+// (swc1 $f12/$f14/$f16/$f18, or the odd ones after the named floats) next to the integer ones; ee-991111 never writes
+// those stores (tried -O0 to -O2, -mdouble-float, -mfp32, old-style varargs).
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::text(int x, int y, const char* format, ...)
 {
@@ -254,8 +256,8 @@ void cFont::text(int x, int y, const char* format, ...)
 
 INCLUDE_ASM("render/font", text__5cFontiiPCUse);
 #ifdef SKIP_ASM
-// 26.8%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 26.75%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::text(int x, int y, const unsigned short* format, ...)
 {
@@ -267,8 +269,8 @@ void cFont::text(int x, int y, const unsigned short* format, ...)
 
 INCLUDE_ASM("render/font", text__5cFontffPCce);
 #ifdef SKIP_ASM
-// 71.6%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 71.59%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::text(float x, float y, const char* format, ...)
 {
@@ -280,8 +282,8 @@ void cFont::text(float x, float y, const char* format, ...)
 
 INCLUDE_ASM("render/font", text__5cFontffPCUse);
 #ifdef SKIP_ASM
-// 71.6%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 71.59%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::text(float x, float y, const unsigned short* format, ...)
 {
@@ -293,8 +295,8 @@ void cFont::text(float x, float y, const unsigned short* format, ...)
 
 INCLUDE_ASM("render/font", textf__5cFontfffPCce);
 #ifdef SKIP_ASM
-// 77.5%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 77.50%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::textf(float scale, float x, float y, const char* format, ...)
 {
@@ -306,8 +308,8 @@ void cFont::textf(float scale, float x, float y, const char* format, ...)
 
 INCLUDE_ASM("render/font", textf__5cFontfffPCUse);
 #ifdef SKIP_ASM
-// 77.5%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 77.50%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::textf(float scale, float x, float y, const unsigned short* format, ...)
 {
@@ -319,8 +321,8 @@ void cFont::textf(float scale, float x, float y, const unsigned short* format, .
 
 INCLUDE_ASM("render/font", textf__5cFontfiiPCce);
 #ifdef SKIP_ASM
-// 67.4%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 67.36%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::textf(float scale, int x, int y, const char* format, ...)
 {
@@ -332,8 +334,8 @@ void cFont::textf(float scale, int x, int y, const char* format, ...)
 
 INCLUDE_ASM("render/font", textf__5cFontfiiPCUse);
 #ifdef SKIP_ASM
-// 67.4%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 67.36%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::textf(float scale, int x, int y, const unsigned short* format, ...)
 {
@@ -345,8 +347,8 @@ void cFont::textf(float scale, int x, int y, const unsigned short* format, ...)
 
 INCLUDE_ASM("render/font", func_001A1260__5cFontffPCce);
 #ifdef SKIP_ASM
-// 95.5%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 95.45%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::func_001A1260(float x, float y, const char* format, ...)
 {
@@ -369,8 +371,8 @@ void cFont::func_001A1260(float x, float y, const char* format, ...)
 
 INCLUDE_ASM("render/font", func_001A1368__5cFontffPCUse);
 #ifdef SKIP_ASM
-// 95.5%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 95.45%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::func_001A1368(float x, float y, const unsigned short* format, ...)
 {
@@ -393,8 +395,8 @@ void cFont::func_001A1368(float x, float y, const unsigned short* format, ...)
 
 INCLUDE_ASM("render/font", func_001A1470__5cFontfffPCce);
 #ifdef SKIP_ASM
-// 93.9%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 93.94%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::func_001A1470(float scale, float x, float y, const char* format, ...)
 {
@@ -417,8 +419,8 @@ void cFont::func_001A1470(float scale, float x, float y, const char* format, ...
 
 INCLUDE_ASM("render/font", func_001A1578__5cFontfffPCUse);
 #ifdef SKIP_ASM
-// 93.9%: retail's prologue also stores the float argument registers (swc1 $f12/$f14/$f16/$f18, or the odd ones after
-// the named floats) next to the integer ones; ee-991111 never writes those stores (tried -O0 to -O2, -mdouble-float,
+// 93.94%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
+// registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
 void cFont::func_001A1578(float scale, float x, float y, const unsigned short* format, ...)
 {
@@ -477,21 +479,21 @@ void cFont::func_001A1718(float scale, float x, float y, const unsigned short* f
 
 INCLUDE_ASM("render/font", text__5cFontffPCcf);
 #ifdef SKIP_ASM
-// 84.9%: the same steps. Retail reads the matrix product back through its address and copies it with two registers,
-// keeps the 1.0f and half constants and the colours in other registers, and builds the packet header in another
-// order. math/matrix.h's operator* is Tricky's; this game's may be written differently.
+// 85.81%: differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
+// back and copied, and the order the packet header is built in
+// math/matrix.h's operator* is Tricky's; this game's may be written differently.
 // Draws str at (x, y) as one GS sprite per glyph: each glyph's centre is projected and its size divided by w
 // (the perspective half of Tricky's cPS2GraphicsMan::DrawString3D).
 void cFont::text(float x, float y, const char* str, float scale)
 {
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     D_00295E90.func_0011ECD8(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
-    float scaleU = 1.0f / Unknown2C;
-    float scaleV = 1.0f / Unknown28;
+    float scaleU = 1.0f / TextureHeight;
+    float scaleV = 1.0f / TextureWidth;
     D_002913B0.computeNetMatrix();
     unsigned long* start = D_002913B0.VifPtr;
     unsigned long* out = start + 10;
@@ -506,7 +508,7 @@ void cFont::text(float x, float y, const char* str, float scale)
             t2Vector uv1((u + glyph->width) * scaleU, (v + glyph->height) * scaleV);
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
-                            gShapeRenderer.Unknown10, 1.0f);
+                            gShapeRenderer.Depth, 1.0f);
             t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * centre;
             float inverseW = 1.0f / projected.w();
             projected.x() *= inverseW;
@@ -547,21 +549,21 @@ void cFont::text(float x, float y, const char* str, float scale)
 
 INCLUDE_ASM("render/font", text__5cFontffPCUsf);
 #ifdef SKIP_ASM
-// 84.9%: the same steps. Retail reads the matrix product back through its address and copies it with two registers,
-// keeps the 1.0f and half constants and the colours in other registers, and builds the packet header in another
-// order. math/matrix.h's operator* is Tricky's; this game's may be written differently.
+// 85.81%: differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
+// back and copied, and the order the packet header is built in
+// math/matrix.h's operator* is Tricky's; this game's may be written differently.
 // Draws str at (x, y) as one GS sprite per glyph: each glyph's centre is projected and its size divided by w
 // (the perspective half of Tricky's cPS2GraphicsMan::DrawString3D).
 void cFont::text(float x, float y, const unsigned short* str, float scale)
 {
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
-    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     D_00295E90.func_0011ECD8(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
-    float scaleU = 1.0f / Unknown2C;
-    float scaleV = 1.0f / Unknown28;
+    float scaleU = 1.0f / TextureHeight;
+    float scaleV = 1.0f / TextureWidth;
     D_002913B0.computeNetMatrix();
     unsigned long* start = D_002913B0.VifPtr;
     unsigned long* out = start + 10;
@@ -576,7 +578,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
             t2Vector uv1((u + glyph->width) * scaleU, (v + glyph->height) * scaleV);
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
-                            gShapeRenderer.Unknown10, 1.0f);
+                            gShapeRenderer.Depth, 1.0f);
             t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * centre;
             float inverseW = 1.0f / projected.w();
             projected.x() *= inverseW;

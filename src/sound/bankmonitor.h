@@ -8,6 +8,11 @@
 #include "math/vector.h"
 #include "sound/monitor.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum  {
+    NUM_BANK_MONITORS = 64,
+};
+
 class cController;
 class cBankMonitorInstance;
 class cBankMonitor;

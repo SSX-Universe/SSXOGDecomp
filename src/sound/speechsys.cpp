@@ -29,8 +29,8 @@ void func_00243820(void* events, int index);
 
 INCLUDE_ASM("sound/speechsys", func_00208850__FPce);
 #ifdef SKIP_ASM
-// 71.4%: retail's variadic prologue also stores the float argument registers, which no compiler build tried
-// emits (docs/notes/tricky_differences.md, point 50).
+// 71.43%: differing rows checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
+// argument registers (docs/notes/tricky_differences.md, point 50)
 // A print that is compiled out.
 void func_00208850(char* format, ...)
 {
@@ -39,7 +39,8 @@ void func_00208850(char* format, ...)
 
 INCLUDE_ASM("sound/speechsys", func_00208888__FPce);
 #ifdef SKIP_ASM
-// 76.7%: a variadic function (point 50, as above).
+// 76.67%: checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
+// argument registers (docs/notes/tricky_differences.md, point 50)
 // Formats a message and prints it.
 void func_00208888(char* format, ...)
 {
@@ -127,10 +128,10 @@ INCLUDE_ASM("sound/speechsys", __15cSpeechInstanceiiPCcPfi);
 cSpeechInstance::cSpeechInstance(int index, int stream, const char* section, float* volControl, int a5)
 {
     mStream = stream;
-    Unknown004 = a5;
+    mSyncStream = a5;
     mNumEventData = 0;
     mNumBanks = 0;
-    Unknown190 = 0;
+    mSync = 0;
     Unknown194 = 0;
     Unknown008[0] = 0;
     D_002C5BCC->STREAM_Create(mStream, volControl, 0, 0x20000);
@@ -140,7 +141,8 @@ cSpeechInstance::cSpeechInstance(int index, int stream, const char* section, flo
 
 INCLUDE_ASM("sound/speechsys", LoadConfig__15cSpeechInstanceiPCc);
 #ifdef SKIP_ASM
-// 98.5%: the count of event files is incremented through $v0 where retail uses $v1 (three instructions).
+// 98.49%: checked against the assembly; the behaviour is the same; the count of event files is incremented through
+// another register
 // Reads the section's file names, and loads its event file and banks.
 void cSpeechInstance::LoadConfig(int index, const char* section)
 {
@@ -246,11 +248,11 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
             char name[0x100];
             sprintf(name, "%s.dat", mBanks[i]->mName);
             int handle;
-            int length = static_cast<int>(D_002C5BCC->STREAM_RequestLength(Unknown004));
-            int otherTime = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(Unknown004));
+            int length = static_cast<int>(D_002C5BCC->STREAM_RequestLength(mSyncStream));
+            int otherTime = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(mSyncStream));
             int time = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(mStream));
             int difference = abs(time - otherTime);
-            if (D_002C5BCC->STREAM_Requests(mStream) && Unknown190 && Unknown004 != -1) {
+            if (D_002C5BCC->STREAM_Requests(mStream) && mSync && mSyncStream != -1) {
                 if (!D_002C5BCC->STREAM_Playing(mStream)) {
                     return D_002C5BCC->PlayPositional(mStream, name, sample->mOffset, Unknown194);
                 } else {
@@ -278,7 +280,7 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
                         return handle;
                     }
                 }
-            } else if (Unknown190 && Unknown004 != -1) {
+            } else if (mSync && mSyncStream != -1) {
                 otherTime -= 30;
                 if (otherTime < 300) {
                     otherTime += length;
@@ -300,7 +302,7 @@ INCLUDE_ASM("sound/speechsys", func_00209300__15cSpeechInstancei);
 #ifdef SKIP_ASM
 void cSpeechInstance::func_00209300(int value)
 {
-    Unknown190 = value;
+    mSync = value;
 }
 #endif
 

@@ -37,7 +37,7 @@ struct tSpeechRiderInfo {
 static inline cReplay* getReplay()
 {
     cGame* game = D_002852F8.getGame();
-    cReplay* replay = game->Unknown38;
+    cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
 }
@@ -296,7 +296,7 @@ void cBXAudio::func_001F30F0(int kind)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        if (D_002852F8.getGame()->Unknown14->getNumRiders() != 1) {
+        if (D_002852F8.getGame()->AI->getNumRiders() != 1) {
             int tracks = 0;
             int kinds = 0;
             int events = 0;
@@ -308,9 +308,9 @@ void cBXAudio::func_001F30F0(int kind)
                 kinds |= 9;
             }
             cBoarder* rider = GetFocusRider();
-            int character = reinterpret_cast<tSpeechRiderInfo*>(rider->Unknown464)->Unknown4C;
+            int character = reinterpret_cast<tSpeechRiderInfo*>(rider->Entry)->Unknown4C;
             events |= 2;
-            switch (rider->Unknown110) {
+            switch (rider->RaceRanking) {
             case 0:
                 surfaces |= 1;
                 break;

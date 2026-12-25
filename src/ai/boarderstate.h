@@ -14,6 +14,21 @@
 #include "math/vector.h"
 #include "path/pathsys.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum eRailslideMode {
+    kRSM_None = 0,
+    kRSM_Riding = 1,
+    kRSM_Fakie = 2,
+    kRSM_FS = 3,
+    kRSM_BS = 4,
+};
+
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tRiderDriver {
+    kDriver_Computer = 0,
+    kDriver_Player = 1,
+};
+
 // tPathIntersectInfo (where a search along a path ended) is in path/pathsys.h, checked against this game there.
 
 // Who steers a rider (unnamed): the computer (cComputer sets 0) or a player (cPlayer sets 1). That it's an enum is
@@ -24,9 +39,9 @@ enum tUnknown41C { tUnknown41C_0, tUnknown41C_1 };
 // Size 0x10 in this game (0x20 in SSX Tricky), checked: the reset (initAlways) walks six of them from 0x2C.
 class tOpponentInfo {
 public:
-    /* 0x00 */ float Unknown00; // checked. the distance to the other rider in the ground plane
-    /* 0x04 */ float Unknown04; // checked. the direction to him
-    /* 0x08 */ int Unknown08;   // checked
+    /* 0x00 */ float XYDist; // checked. the distance to the other rider in the ground plane
+    /* 0x04 */ float Theta; // checked. the direction to him
+    /* 0x08 */ int CollideTick;   // checked
     /* 0x0C */ int Unknown0C;   // checked
 };
 
@@ -136,116 +151,116 @@ class cBoarderState : public cReplayRecordHeader {
 public:
     cBoarderState();
 
-    /* 0x018 */ float Unknown18; // checked. the time the rider was reset
-    /* 0x01C */ float Unknown1C; // checked
-    /* 0x020 */ int Unknown20; // checked
-    /* 0x024 */ int Unknown38; // checked. a player's view (cBXAudio::GetClosestCamera); -1 from the constructor
+    /* 0x018 */ float SnowDensity; // checked. the time the rider was reset; descriptive name
+    /* 0x01C */ float BoostPowerBar; // checked
+    /* 0x020 */ int NumCheckpoints; // checked; descriptive name
+    /* 0x024 */ int ViewIndex; // checked. a player's view (cBXAudio::GetClosestCamera); -1 from the constructor
     /* 0x028 */ int Unknown3C; // checked (0 from the constructor)
     /* 0x02C */ tOpponentInfo Slots[6]; // checked
-    /* 0x08C */ int Unknown100; // checked
-    /* 0x090 */ float Unknown104; // checked. cComputer compares how far another rider is ahead with it
-    /* 0x094 */ float Unknown108; // checked. the same, the upper one of the two
-    /* 0x098 */ int Unknown10C; // checked. the Unknown110 the audio was last told
-    /* 0x09C */ int Unknown110; // checked
-    /* 0x0A0 */ int Unknown114; // checked
-    /* 0x0A4 */ float Unknown12C; // checked
-    /* 0x0A8 */ float Unknown130; // checked
-    /* 0x0AC */ float Unknown134; // checked
-    /* 0x0B0 */ float Unknown138; // checked
-    /* 0x0B4 */ int Unknown13C; // checked
+    /* 0x08C */ int CheckID; // checked
+    /* 0x090 */ float LoCheckOffset; // checked. cComputer compares how far another rider is ahead with it
+    /* 0x094 */ float HiCheckOffset; // checked. the same, the upper one of the two
+    /* 0x098 */ int PrevRanking; // checked. the RaceRanking the audio was last told
+    /* 0x09C */ int RaceRanking; // checked
+    /* 0x0A0 */ int LapsLeft; // checked; descriptive name
+    /* 0x0A4 */ float TimeWarp; // checked
+    /* 0x0A8 */ float BoostWarp; // checked
+    /* 0x0AC */ float SpeedBoostSec; // checked
+    /* 0x0B0 */ float TrickBoostSec; // checked
+    /* 0x0B4 */ int HasTrickBoost; // checked; descriptive name
     /* 0x0B8 */ char UnknownPad0B8[8]; // alignment
-    /* 0x0C0 */ t4Vector Unknown140; // checked. the position
-    /* 0x0D0 */ t4Vector Unknown150; // checked. the velocity
+    /* 0x0C0 */ t4Vector Position; // checked. the position; descriptive name
+    /* 0x0D0 */ t4Vector Velocity; // checked. the velocity
     /* 0x0E0 */ float Unknown160; // checked. the speed
-    /* 0x0E4 */ float UnknownE4; // checked (GetDigForce, the audio)
-    /* 0x0E8 */ float Unknown164; // checked
-    /* 0x0EC */ float Unknown168; // checked
-    /* 0x0F0 */ int Unknown16C; // checked
-    /* 0x0F4 */ tquat Unknown170; // the rotation (resetOrientation)
+    /* 0x0E4 */ float DigForce; // checked (GetDigForce, the audio)
+    /* 0x0E8 */ float ForwardDistance; // checked; descriptive name
+    /* 0x0EC */ float WalkTurn; // checked; descriptive name
+    /* 0x0F0 */ int GridCell; // checked; descriptive name
+    /* 0x0F4 */ tquat Rotation; // the rotation (resetOrientation); descriptive name
     /* 0x104 */ char UnknownPad104[0xC];
-    /* 0x110 */ t4Vector Unknown180; // checked
-    /* 0x120 */ t4Vector Unknown190; // checked
-    /* 0x130 */ t4Vector Unknown1A0; // checked
-    /* 0x140 */ float Unknown1B0; // checked. the angle of Unknown180 in the ground plane
-    /* 0x144 */ int Unknown1B4; // checked
-    /* 0x148 */ int Unknown1B8; // unchecked
-    /* 0x14C */ float Unknown1BC; // unchecked
-    /* 0x150 */ float Unknown1C0; // unchecked
-    /* 0x154 */ float Unknown1C4; // checked. the fastest the rider may go now
-    /* 0x158 */ float Unknown1C8; // unchecked
-    /* 0x15C */ float Unknown1CC; // checked. how far the board chatters
-    /* 0x160 */ float Unknown1D0; // unchecked. the spin's angle, in radians
-    /* 0x164 */ float Unknown1D4; // unchecked. the flip's
-    /* 0x168 */ float Unknown1D8; // checked. how far the rider leans, in radians
-    /* 0x16C */ int Unknown1DC; // checked
+    /* 0x110 */ t4Vector Forward; // checked; descriptive name
+    /* 0x120 */ t4Vector Side; // checked; descriptive name
+    /* 0x130 */ t4Vector Up; // checked; descriptive name
+    /* 0x140 */ float Heading; // checked. the angle of Forward in the ground plane; descriptive name
+    /* 0x144 */ int IsRidingFakie; // checked
+    /* 0x148 */ int IsGoofyStance; // unchecked
+    /* 0x14C */ float SnowOffset; // unchecked
+    /* 0x150 */ float KneeOffset; // unchecked
+    /* 0x154 */ float TerminalVelocity; // checked. the fastest the rider may go now
+    /* 0x158 */ float LaunchAmount; // unchecked; descriptive name
+    /* 0x15C */ float ChatterMag; // checked. how far the board chatters
+    /* 0x160 */ float SpinAngle; // unchecked. the spin's angle, in radians; descriptive name
+    /* 0x164 */ float FlipAngle; // unchecked. the flip's; descriptive name
+    /* 0x168 */ float LeanAngle; // checked. how far the rider leans, in radians; descriptive name
+    /* 0x16C */ int RailslideMode; // checked
     /* 0x170 */ int Unknown1E0; // checked. the direction func_00127918 was given
-    /* 0x174 */ int Unknown1E4; // checked
-    /* 0x178 */ int Unknown1E8; // checked
-    /* 0x17C */ int Unknown1EC; // checked
+    /* 0x174 */ int CurGrab; // checked; descriptive name
+    /* 0x178 */ int TweakState; // checked; descriptive name
+    /* 0x17C */ int GrabHoldTicks; // checked
     // The twelve values: their places are checked (the constructor); which is which follows SSX Tricky's order, checked
     // for 1F0-25C only as far as that.
-    /* 0x180 */ tBoarderValue Unknown1F0;
-    /* 0x18C */ tBoarderValue Unknown1FC;
-    /* 0x198 */ tBoarderValue Unknown208;
-    /* 0x1A4 */ tBoarderValue Unknown214; // X is scaled by 127 for audio
-    /* 0x1B0 */ tBoarderValue Unknown220;
-    /* 0x1BC */ tBoarderValue Unknown22C;
-    /* 0x1C8 */ tBoarderValue Unknown238;
-    /* 0x1D4 */ tBoarderValue Unknown244;
-    /* 0x1E0 */ tBoarderValue Unknown250;
-    /* 0x1EC */ tBoarderValue Unknown25C;
-    /* 0x1F8 */ tBoarderValue Unknown268;
-    /* 0x204 */ tBoarderValue Unknown284;
-    /* 0x210 */ int Unknown290; // checked. the rider's surface type
-    /* 0x214 */ float Unknown294; // checked
-    /* 0x218 */ float Unknown298; // checked
-    /* 0x21C */ int Unknown29C; // checked
-    /* 0x220 */ t4Vector Unknown2A0; // checked. the ground's normal
-    /* 0x230 */ t4Vector Unknown2B0; // unchecked
-    /* 0x240 */ t4Vector Unknown2C0; // unchecked
-    /* 0x250 */ t4Vector Unknown2D0; // checked. a copy of the position at the reset
-    /* 0x260 */ tUnknown2E0 Unknown2E0; // checked
-    /* 0x264 */ float Unknown2E4; // checked
+    /* 0x180 */ tBoarderValue AirCycle; // descriptive name
+    /* 0x18C */ tBoarderValue Brake;
+    /* 0x198 */ tBoarderValue Crouch;
+    /* 0x1A4 */ tBoarderValue Lean; // X is scaled by 127 for audio
+    /* 0x1B0 */ tBoarderValue PrewindSpin;
+    /* 0x1BC */ tBoarderValue PrewindFlip;
+    /* 0x1C8 */ tBoarderValue GateRock;
+    /* 0x1D4 */ tBoarderValue LeanOffset; // descriptive name
+    /* 0x1E0 */ tBoarderValue BoostPulse; // descriptive name
+    /* 0x1EC */ tBoarderValue BoostPulseHold; // descriptive name
+    /* 0x1F8 */ tBoarderValue AnimLean;
+    /* 0x204 */ tBoarderValue RailBoardTolScale;
+    /* 0x210 */ int SurfaceType; // checked. the rider's surface type
+    /* 0x214 */ float PowderDepth1G; // checked
+    /* 0x218 */ float PowderDepth3G; // checked
+    /* 0x21C */ int SurfaceChanged; // checked; descriptive name
+    /* 0x220 */ t4Vector GroundNormal; // checked. the ground's normal
+    /* 0x230 */ t4Vector DownHill; // unchecked
+    /* 0x240 */ t4Vector DampGroundNormal; // unchecked
+    /* 0x250 */ t4Vector SurfacePos; // checked. a copy of the position at the reset
+    /* 0x260 */ tUnknown2E0 HitType; // checked; descriptive name
+    /* 0x264 */ float NormalDivergence; // checked
     /* 0x268 */ char Unknown2E8[8];
-    /* 0x270 */ t4Vector Unknown2F0; // checked
-    /* 0x280 */ float Unknown300; // checked
-    /* 0x284 */ int Unknown304; // checked
-    /* 0x288 */ float Unknown308; // checked
-    /* 0x28C */ float Unknown30C; // checked
-    /* 0x290 */ t4Vector Unknown320; // checked. dotted with Unknown150 by the audio
-    /* 0x2A0 */ t4Vector Unknown330; // unchecked
-    /* 0x2B0 */ float Unknown340; // checked
-    /* 0x2B4 */ float Unknown344; // checked
-    /* 0x2B8 */ float Unknown348; // checked. how far Unknown140 is from the AI path
+    /* 0x270 */ t4Vector LastImpactNormal; // checked
+    /* 0x280 */ float AirBounceyFactor; // checked
+    /* 0x284 */ int IsResetFree; // checked; descriptive name
+    /* 0x288 */ float RideHeight; // checked
+    /* 0x28C */ float GroundAmount; // checked; descriptive name
+    /* 0x290 */ t4Vector SlipDir; // checked. dotted with Velocity by the audio
+    /* 0x2A0 */ t4Vector DigDir; // unchecked
+    /* 0x2B0 */ float PrevPathParam; // checked
+    /* 0x2B4 */ float PathParam; // checked
+    /* 0x2B8 */ float PathDistXY; // checked. how far Position is from the AI path
     /* 0x2BC */ char Unknown34C[4];
-    /* 0x2C0 */ t4Vector Unknown350; // checked. the nearest point on the AI path
-    /* 0x2D0 */ t4Vector Unknown360; // checked
-    /* 0x2E0 */ float Unknown370; // checked. the direction from Unknown350 to Unknown360
-    /* 0x2E4 */ float Unknown374; // checked
-    /* 0x2E8 */ float Unknown378; // checked. the lowest Unknown374 so far
-    /* 0x2EC */ float Unknown37C; // checked
-    /* 0x2F0 */ float Unknown380; // checked
-    /* 0x2F4 */ int Unknown384; // checked. a mask of the event types the rider is in
-    /* 0x2F8 */ int Unknown388; // checked. the mask cPath::getEventsInRange fills
+    /* 0x2C0 */ t4Vector PathPos; // checked. the nearest point on the AI path
+    /* 0x2D0 */ t4Vector IntersectPos; // checked
+    /* 0x2E0 */ float PathHeading; // checked. the direction from PathPos to IntersectPos
+    /* 0x2E4 */ float DistanceLeft; // checked
+    /* 0x2E8 */ float MinDistanceLeft; // checked. the lowest DistanceLeft so far
+    /* 0x2EC */ float LapDistanceLeft; // checked; descriptive name
+    /* 0x2F0 */ float TotalPathDistance; // checked
+    /* 0x2F4 */ int PrevEventMask; // checked. a mask of the event types the rider is in; descriptive name
+    /* 0x2F8 */ int EventMask; // checked. the mask cPath::getEventsInRange fills; descriptive name
     /* 0x2FC */ char Unknown38C[4];
-    /* 0x300 */ tPathIntersectInfo Unknown390; // checked. on the AI path
-    /* 0x320 */ tPathIntersectInfo Unknown3B0; // checked. on the event path
-    /* 0x340 */ tUnknown41C Unknown41C; // checked. who steers the rider
-    /* 0x344 */ int Unknown420; // checked
-    /* 0x348 */ int Unknown418; // checked (-1 at the reset)
-    /* 0x34C */ eMotionState Unknown424; // checked. the motion
-    /* 0x350 */ int Unknown428; // checked. the control
-    // Descriptive name. An inline, as retail compares Unknown424 with two numbers one after the other, which GCC
+    /* 0x300 */ tPathIntersectInfo AIPathIntersect; // checked. on the AI path
+    /* 0x320 */ tPathIntersectInfo TrackPathIntersect; // checked. on the event path
+    /* 0x340 */ tUnknown41C Driver; // checked. who steers the rider
+    /* 0x344 */ int BoardKind; // checked; descriptive name
+    /* 0x348 */ int FinishTime; // checked (-1 at the reset); descriptive name
+    /* 0x34C */ eMotionState MotionState; // checked. the motion
+    /* 0x350 */ int ControlState; // checked. the control
+    // Descriptive name. An inline, as retail compares MotionState with two numbers one after the other, which GCC
     // makes a range test for the member itself.
-    int getUnknown424() const { return Unknown424; }
-    /* 0x354 */ tAIUnknownCell Unknown430; // checked
-    /* 0x36C */ int Unknown42C; // checked (-1 at the reset)
-    /* 0x370 */ float Unknown448; // checked (1 at the reset)
-    /* 0x374 */ float Unknown44C; // checked. the alpha cBlackFadeOverlay draws with
-    /* 0x378 */ t3Vector Unknown450; // checked. the position at the reset
+    int getUnknown424() const { return MotionState; }
+    /* 0x354 */ tAIUnknownCell GroundHint; // checked; descriptive name
+    /* 0x36C */ int PrevGridCell; // checked (-1 at the reset); descriptive name
+    /* 0x370 */ float Opacity; // checked (1 at the reset); descriptive name
+    /* 0x374 */ float FadeAlpha; // checked. the alpha cBlackFadeOverlay draws with; descriptive name
+    /* 0x378 */ t3Vector StartPos; // checked. the position at the reset; descriptive name
     /* 0x384 */ char Unknown45C[0xC]; // unchecked
-    /* 0x390 */ int Unknown460; // checked. the rider's index
-    /* 0x394 */ tRosterEntry* Unknown464; // checked
+    /* 0x390 */ int AIIndex; // checked. the rider's index
+    /* 0x394 */ tRosterEntry* Entry; // checked; descriptive name
     /* 0x398 */ char Unknown468[8];
 };
 

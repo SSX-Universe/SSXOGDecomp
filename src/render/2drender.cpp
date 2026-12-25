@@ -24,7 +24,7 @@ c2DRender::c2DRender()
     Colour.R = 1.0f;
     Colour.G = 1.0f;
     Colour.B = 1.0f;
-    Unknown10 = 0.01f;
+    Depth = 0.01f;
 }
 #endif
 
@@ -40,22 +40,22 @@ void c2DRender::drawRect(float x, float y, float w, float h)
     float g = Colour.G;
     float b = Colour.B;
     float a = Colour.A;
-    float z = Unknown10;
+    float z = Depth;
     verts[0].U = 0.0f;
     verts[0].V = 0.0f;
-    verts[0].Unknown08 = 1.0f;
+    verts[0].Q = 1.0f;
     setVertex(verts[0], t4Vector(x, y, z, 1.0f), r, g, b, a);
     verts[1].U = 1.0f;
     verts[1].V = 0.0f;
-    verts[1].Unknown08 = 1.0f;
+    verts[1].Q = 1.0f;
     setVertex(verts[1], t4Vector(x2, y, z, 1.0f), r, g, b, a);
     verts[2].U = 0.0f;
     verts[2].V = 1.0f;
-    verts[2].Unknown08 = 1.0f;
+    verts[2].Q = 1.0f;
     setVertex(verts[2], t4Vector(x, y2, z, 1.0f), r, g, b, a);
     verts[3].U = 1.0f;
     verts[3].V = 1.0f;
-    verts[3].Unknown08 = 1.0f;
+    verts[3].Q = 1.0f;
     setVertex(verts[3], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
     D_00295E90.func_0011ED68(4, verts, 0);
 }
@@ -71,10 +71,10 @@ void c2DRender::func_0019F868(float x, float y, float w, float h, tARGB topLeft,
     tBxVertex verts[4];
     float x2 = x + w;
     float y2 = y + h;
-    float z = Unknown10;
+    float z = Depth;
     verts[0].U = 0.0f;
     verts[0].V = 0.0f;
-    verts[0].Unknown08 = 1.0f;
+    verts[0].Q = 1.0f;
     verts[0].R = static_cast<int>(topLeft.R * 128.0f);
     verts[0].G = static_cast<int>(topLeft.G * 128.0f);
     verts[0].B = static_cast<int>(topLeft.B * 128.0f);
@@ -82,7 +82,7 @@ void c2DRender::func_0019F868(float x, float y, float w, float h, tARGB topLeft,
     verts[0].Position = t4Vector(x, y, z, 1.0f);
     verts[1].U = 1.0f;
     verts[1].V = 0.0f;
-    verts[1].Unknown08 = 1.0f;
+    verts[1].Q = 1.0f;
     verts[1].R = static_cast<int>(topRight.R * 128.0f);
     verts[1].G = static_cast<int>(topRight.G * 128.0f);
     verts[1].B = static_cast<int>(topRight.B * 128.0f);
@@ -90,7 +90,7 @@ void c2DRender::func_0019F868(float x, float y, float w, float h, tARGB topLeft,
     verts[1].Position = t4Vector(x2, y, z, 1.0f);
     verts[2].U = 0.0f;
     verts[2].V = 1.0f;
-    verts[2].Unknown08 = 1.0f;
+    verts[2].Q = 1.0f;
     verts[2].R = static_cast<int>(bottomLeft.R * 128.0f);
     verts[2].G = static_cast<int>(bottomLeft.G * 128.0f);
     verts[2].B = static_cast<int>(bottomLeft.B * 128.0f);
@@ -98,7 +98,7 @@ void c2DRender::func_0019F868(float x, float y, float w, float h, tARGB topLeft,
     verts[2].Position = t4Vector(x, y2, z, 1.0f);
     verts[3].U = 1.0f;
     verts[3].V = 1.0f;
-    verts[3].Unknown08 = 1.0f;
+    verts[3].Q = 1.0f;
     verts[3].R = static_cast<int>(bottomRight.R * 128.0f);
     verts[3].G = static_cast<int>(bottomRight.G * 128.0f);
     verts[3].B = static_cast<int>(bottomRight.B * 128.0f);
@@ -120,22 +120,22 @@ void c2DRender::func_0019FB08(float x, float y, float w, float h, float top, flo
     float g = Colour.G;
     float b = Colour.B;
     float a = Colour.A;
-    float z = Unknown10;
+    float z = Depth;
     verts[0].U = left;
     verts[0].V = top;
-    verts[0].Unknown08 = 1.0f;
+    verts[0].Q = 1.0f;
     setVertex(verts[0], t4Vector(x, y, z, 1.0f), r, g, b, a);
     verts[1].V = top;
-    verts[1].Unknown08 = 1.0f;
+    verts[1].Q = 1.0f;
     setVertex(verts[1], t4Vector(x2, y, z, 1.0f), r, g, b, a);
     verts[2].U = left;
     verts[2].V = bottom;
-    verts[2].Unknown08 = 1.0f;
+    verts[2].Q = 1.0f;
     verts[1].U = right;
     setVertex(verts[2], t4Vector(x, y2, z, 1.0f), r, g, b, a);
     verts[3].U = right;
     verts[3].V = bottom;
-    verts[3].Unknown08 = 1.0f;
+    verts[3].Q = 1.0f;
     setVertex(verts[3], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
     D_00295E90.func_0011ED68(4, verts, 0);
 }
@@ -153,22 +153,22 @@ void c2DRender::func_0019FC90(float x, float y, float w, float h, float top, flo
     float g = Colour.G;
     float b = Colour.B;
     float a = Colour.A;
-    float z = Unknown10;
+    float z = Depth;
     verts[0].U = right;
     verts[0].V = top;
-    verts[0].Unknown08 = 1.0f;
+    verts[0].Q = 1.0f;
     setVertex(verts[0], t4Vector(x, y, z, 1.0f), r, g, b, a);
     verts[1].V = bottom;
-    verts[1].Unknown08 = 1.0f;
+    verts[1].Q = 1.0f;
     setVertex(verts[1], t4Vector(x2, y, z, 1.0f), r, g, b, a);
     verts[2].U = left;
     verts[2].V = top;
-    verts[2].Unknown08 = 1.0f;
+    verts[2].Q = 1.0f;
     verts[1].U = right;
     setVertex(verts[2], t4Vector(x, y2, z, 1.0f), r, g, b, a);
     verts[3].U = left;
     verts[3].V = bottom;
-    verts[3].Unknown08 = 1.0f;
+    verts[3].Q = 1.0f;
     setVertex(verts[3], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
     D_00295E90.func_0011ED68(4, verts, 0);
 }
@@ -183,14 +183,14 @@ void c2DRender::drawLine(float x1, float y1, float x2, float y2)
     float g = Colour.G;
     float b = Colour.B;
     float a = Colour.A;
-    float z = Unknown10;
+    float z = Depth;
     verts[0].U = 0.0f;
     verts[0].V = 0.0f;
-    verts[0].Unknown08 = 1.0f;
+    verts[0].Q = 1.0f;
     setVertex(verts[0], t4Vector(x1, y1, z, 1.0f), r, g, b, a);
     verts[1].U = 1.0f;
     verts[1].V = 1.0f;
-    verts[1].Unknown08 = 1.0f;
+    verts[1].Q = 1.0f;
     setVertex(verts[1], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
     D_00295E90.func_001A0390(2, verts, 0);
 }
@@ -202,7 +202,7 @@ INCLUDE_ASM("render/2drender", func_0019FF30__9c2DRenderffffRC5tARGBT5);
 void c2DRender::func_0019FF30(float x1, float y1, float x2, float y2, const tARGB& start, const tARGB& end)
 {
     tBxVertex verts[2];
-    float z = Unknown10;
+    float z = Depth;
     float r0 = start.R;
     float g0 = start.G;
     float b0 = start.B;
@@ -213,7 +213,7 @@ void c2DRender::func_0019FF30(float x1, float y1, float x2, float y2, const tARG
     float a1 = end.A;
     verts[0].U = 0.0f;
     verts[0].V = 0.0f;
-    verts[0].Unknown08 = 1.0f;
+    verts[0].Q = 1.0f;
     verts[0].R = static_cast<int>(r0 * 128.0f);
     verts[0].G = static_cast<int>(g0 * 128.0f);
     verts[0].B = static_cast<int>(b0 * 128.0f);
@@ -221,7 +221,7 @@ void c2DRender::func_0019FF30(float x1, float y1, float x2, float y2, const tARG
     verts[0].Position = t4Vector(x1, y1, z, 1.0f);
     verts[1].U = 1.0f;
     verts[1].V = 1.0f;
-    verts[1].Unknown08 = 1.0f;
+    verts[1].Q = 1.0f;
     verts[1].R = static_cast<int>(r1 * 128.0f);
     verts[1].G = static_cast<int>(g1 * 128.0f);
     verts[1].B = static_cast<int>(b1 * 128.0f);
@@ -243,26 +243,26 @@ void c2DRender::func_001A0070(float x, float y, float w, float h)
     float g = Colour.G;
     float b = Colour.B;
     float a = Colour.A;
-    float z = Unknown10;
+    float z = Depth;
     verts[0].U = 0.0f;
     verts[0].V = 0.0f;
-    verts[0].Unknown08 = 1.0f;
+    verts[0].Q = 1.0f;
     setVertex(verts[0], t4Vector(x, y, z, 1.0f), r, g, b, a);
     verts[1].U = 1.0f;
     verts[1].V = 0.0f;
-    verts[1].Unknown08 = 1.0f;
+    verts[1].Q = 1.0f;
     setVertex(verts[1], t4Vector(x2, y, z, 1.0f), r, g, b, a);
     verts[2].U = 1.0f;
     verts[2].V = 1.0f;
-    verts[2].Unknown08 = 1.0f;
+    verts[2].Q = 1.0f;
     setVertex(verts[2], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
     verts[3].U = 0.0f;
     verts[3].V = 1.0f;
-    verts[3].Unknown08 = 1.0f;
+    verts[3].Q = 1.0f;
     setVertex(verts[3], t4Vector(x, y2, z, 1.0f), r, g, b, a);
     verts[4].U = 0.0f;
     verts[4].V = 0.0f;
-    verts[4].Unknown08 = 1.0f;
+    verts[4].Q = 1.0f;
     setVertex(verts[4], t4Vector(x, y, z, 1.0f), r, g, b, a);
     D_00295E90.func_001A0390(5, verts, 0);
 }
@@ -278,18 +278,18 @@ void c2DRender::func_001A0230(float x1, float y1, float x2, float y2, float x3, 
     float g = Colour.G;
     float b = Colour.B;
     float a = Colour.A;
-    float z = Unknown10;
+    float z = Depth;
     verts[0].U = 0.0f;
     verts[0].V = 0.0f;
-    verts[0].Unknown08 = 1.0f;
+    verts[0].Q = 1.0f;
     setVertex(verts[0], t4Vector(x1, y1, z, 1.0f), r, g, b, a);
     verts[1].U = 1.0f;
-    verts[1].Unknown08 = 1.0f;
+    verts[1].Q = 1.0f;
     verts[1].V = 0.0f;
     setVertex(verts[1], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
     verts[2].U = 1.0f;
     verts[2].V = 1.0f;
-    verts[2].Unknown08 = 1.0f;
+    verts[2].Q = 1.0f;
     setVertex(verts[2], t4Vector(x3, y3, z, 1.0f), r, g, b, a);
     D_00295E90.func_0011ED68(3, verts, 0);
 }

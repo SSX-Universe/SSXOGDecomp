@@ -586,6 +586,8 @@ void cMusicSys::updateVolume()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_LoadLoopBank__9cMusicSys);
 #ifdef SKIP_ASM
+// 99.23%: checked against the assembly; the behaviour is the same; the registers that hold the song and the loop's
+// name when the path is built
 
 void cMusicSys::MUSIC_LoadLoopBank()
 {

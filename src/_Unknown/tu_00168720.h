@@ -25,10 +25,10 @@ enum tRaceAnimation { RACEANIMATION_NONE = 0x1BF };
 
 // One of the six parts of a race's opening (descriptive name). Size 0x10.
 struct tRaceLoadPart {
-    /* 0x0 */ tRacePerformer Unknown0;
-    /* 0x4 */ tRaceSequence Unknown4;
-    /* 0x8 */ tRaceAnimation Unknown8;
-    /* 0xC */ int UnknownC[1]; // others, -1 when there is none
+    /* 0x0 */ tRacePerformer Performer;
+    /* 0x4 */ tRaceSequence Sequence;
+    /* 0x8 */ tRaceAnimation AnimBank;
+    /* 0xC */ int Sounds[1]; // others, -1 when there is none
 };
 
 // descriptive name
@@ -39,9 +39,9 @@ struct tRaceLoadMode {
 
 // What tRaceLoadList keeps of a part (descriptive name). Size 0xC.
 struct tRaceLoadChoice {
-    /* 0x0 */ tRacePerformer Unknown0;
-    /* 0x4 */ tRaceSequence Unknown4;
-    /* 0x8 */ int Unknown8; // one of the part's UnknownC, -1 when there is none
+    /* 0x0 */ tRacePerformer Performer;
+    /* 0x4 */ tRaceSequence Sequence;
+    /* 0x8 */ int Sound; // one of the part's UnknownC, -1 when there is none
 };
 
 // descriptive name

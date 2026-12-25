@@ -12,6 +12,14 @@
 #include "replay/recordheader.h"
 #include "bxassert.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tInstanceScriptEvent {
+    kInstanceScript_OnCollide = 1,
+    kInstanceScript_OnLoseFocus = 2,
+    kInstanceScript_OnExpire = 3,
+    kInstanceScript_OnTrigger = 4,
+};
+
 // A pose's pointer is saved relative to its table (descriptive names). In this game the table's address is the
 // word at 0x2C of gCourseData (checked in object/scriptnode); the class in object/objunknown346488.h has Tricky's
 // layout, with SphereTrees at 0x18, so the word is read by its offset here.
@@ -56,12 +64,12 @@ struct tNamedScript {
 };
 // descriptive name
 struct tInstanceScripts {
-    /* 0x00 */ float Unknown00; // a mass; 0 for an instance that can't be pushed
-    /* 0x04 */ float Unknown04; // how much of a hit's speed it gives back
+    /* 0x00 */ float Mass; // a mass; 0 for an instance that can't be pushed
+    /* 0x04 */ float Elasticity; // how much of a hit's speed it gives back
     /* 0x08 */ int Flags; // the instance's flags; the high half is what it starts with (descriptive name)
     /* 0x0C */ int SurfaceType; // -1 for none
     /* 0x10 */ short Method; // how it is intersected, as in SSX 3: 1 meshes, 2 boxes, 3 sphere trees
-    /* 0x12 */ short Unknown12; // an index into cCourseData's SphereTrees or PolyModelMeshes
+    /* 0x12 */ short ModelIndex; // an index into cCourseData's SphereTrees or PolyModelMeshes
     /* 0x14 */ short Index;
 };
 
@@ -77,7 +85,7 @@ struct tPackedModels {
 // What the file gives a rail (descriptive name). Size 8.
 struct tRailScript {
     /* 0x0 */ unsigned int Flags; // the high half is what it starts with
-    /* 0x4 */ int Unknown4;
+    /* 0x4 */ int SurfaceType;
 };
 // The course's .ssf file (descriptive name).
 struct tCourseScripts {
@@ -163,9 +171,9 @@ public:
     }
 
     // StateSize is 0xB0 and StateMarker 0xDEADBF01 when written.
-    /* 0x08 */ int Unknown38;
-    /* 0x0C */ int Unknown3C;
-    /* 0x10 */ float Unknown40;
+    /* 0x08 */ int CommandIndex;
+    /* 0x0C */ int CommandOffset;
+    /* 0x10 */ float Delay;
     /* 0x14 */ int Unknown44; // the script's number (this game only; Tricky has padding here)
     /* 0x20 */ tScriptPose Start; // set if Flag0D0 is
     /* 0x60 */ tScriptPose End;
@@ -196,7 +204,7 @@ public:
     tScriptRider* getRider();
 
     /* 0xE0 */ tScriptData* Script; // from the script table
-    /* 0xE4 */ tInstanceRecord* Unknown0E4; // the instance the script runs on, 0 for none
+    /* 0xE4 */ tInstanceRecord* Instance; // the instance the script runs on, 0 for none
     /* 0xE8 */ tScriptRider* Rider;
     /* 0xEC */ int Unknown0EC;
 };

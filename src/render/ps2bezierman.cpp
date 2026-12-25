@@ -257,9 +257,9 @@ cPS2BezierMan::cPS2BezierMan()
     Unknown24 = 0;
     Unknown20 = 0;
     mLmapStart = 0;
-    Unknown2C = 16.0f;
+    LightMapSize = 16.0f;
     InitPatchPool();
-    Unknown540 = 0;
+    TableMemory = 0;
 }
 #endif
 
@@ -283,9 +283,9 @@ INCLUDE_ASM("render/ps2bezierman", func_001D6510__13cPS2BezierMan);
 #ifdef SKIP_ASM
 void cPS2BezierMan::func_001D6510()
 {
-    if (Unknown540) {
-        delete[] reinterpret_cast<char*>(Unknown540);
-        Unknown540 = 0;
+    if (TableMemory) {
+        delete[] reinterpret_cast<char*>(TableMemory);
+        TableMemory = 0;
     }
 }
 #endif
@@ -297,21 +297,21 @@ INCLUDE_ASM("render/ps2bezierman", InitTables__13cPS2BezierMani);
 void cPS2BezierMan::InitTables(int tesselation)
 {
     ASSERT(tesselation >= 8 && tesselation <= 16);
-    if (Unknown540) {
-        delete[] reinterpret_cast<char*>(Unknown540);
-        Unknown540 = 0;
+    if (TableMemory) {
+        delete[] reinterpret_cast<char*>(TableMemory);
+        TableMemory = 0;
     }
-    Unknown2C = tesselation;
+    LightMapSize = tesselation;
     char* block = new ("BEZIER TABLES", 0) char[0xE00];
-    Unknown540 = block;
+    TableMemory = block;
     float* table = reinterpret_cast<float*>(block);
-    Unknown544[0] = reinterpret_cast<unsigned int>(block);
+    Tables[PATCHLIST_4X4] = reinterpret_cast<unsigned int>(block);
     block += 0x220;
-    Unknown544[1] = reinterpret_cast<unsigned int>(block);
+    Tables[PATCHLIST_6X6] = reinterpret_cast<unsigned int>(block);
     block += 0x360;
-    Unknown544[2] = reinterpret_cast<unsigned int>(block);
+    Tables[PATCHLIST_8X8] = reinterpret_cast<unsigned int>(block);
     block += 0x520;
-    Unknown544[3] = reinterpret_cast<unsigned int>(block);
+    Tables[PATCHLIST_MIXED] = reinterpret_cast<unsigned int>(block);
     float* p;
     float step;
     float s;
@@ -319,7 +319,7 @@ void cPS2BezierMan::InitTables(int tesselation)
     int i;
     FillBasisTable(table);
     p = table;
-    step = Unknown2C * (1.0f / 128.0f) * (1.0f / 3.0f);
+    step = LightMapSize * (1.0f / 128.0f) * (1.0f / 3.0f);
     s = 0.0f;
     for (i = 0; i < 4; i++) {
         float t = 0.0f;
@@ -332,10 +332,10 @@ void cPS2BezierMan::InitTables(int tesselation)
         }
         s += step;
     }
-    table = reinterpret_cast<float*>(Unknown544[1]);
+    table = reinterpret_cast<float*>(Tables[PATCHLIST_6X6]);
     FillBasisTable(table);
     p = table;
-    step = Unknown2C * (1.0f / 128.0f) * (1.0f / 5.0f);
+    step = LightMapSize * (1.0f / 128.0f) * (1.0f / 5.0f);
     s = 0.0f;
     for (i = 0; i < 6; i++) {
         float t = 0.0f;
@@ -348,10 +348,10 @@ void cPS2BezierMan::InitTables(int tesselation)
         }
         s += step;
     }
-    table = reinterpret_cast<float*>(Unknown544[2]);
+    table = reinterpret_cast<float*>(Tables[PATCHLIST_8X8]);
     FillBasisTable(table);
     p = table;
-    step = Unknown2C * (1.0f / 128.0f) * (1.0f / 7.0f);
+    step = LightMapSize * (1.0f / 128.0f) * (1.0f / 7.0f);
     s = 0.0f;
     for (i = 0; i < 8; i++) {
         float t = 0.0f;
@@ -364,10 +364,10 @@ void cPS2BezierMan::InitTables(int tesselation)
         }
         s += step;
     }
-    table = reinterpret_cast<float*>(Unknown544[3]);
+    table = reinterpret_cast<float*>(Tables[PATCHLIST_MIXED]);
     FillBasisTable(table);
     p = table;
-    step = Unknown2C * (1.0f / 128.0f) * (1.0f / 7.0f);
+    step = LightMapSize * (1.0f / 128.0f) * (1.0f / 7.0f);
     s = step;
     for (i = 0; i < 6; i++) {
         float t = step;
@@ -486,22 +486,22 @@ void cPS2BezierMan::DrawPatches()
     int lightMap;
     cPS2DrawStateMan* world = D_002913B0.Unknown08;
     unsigned long*& vifPtr = D_002913B0.VifPtr;
-    mLists[0].NumPatches = mNum4x4Patches;
-    mLists[0].Patches = m4x4Patches;
-    mLists[0].Command = 3;
-    mLists[0].Programs = kPatch4x4Programs;
-    mLists[1].NumPatches = mNum6x6Patches;
-    mLists[1].Patches = m6x6Patches;
-    mLists[1].Command = 2;
-    mLists[1].Programs = kPatch6x6Programs;
-    mLists[2].NumPatches = mNum8x8Patches;
-    mLists[2].Patches = m8x8Patches;
-    mLists[2].Command = 1;
-    mLists[2].Programs = kPatch8x8Programs;
-    mLists[3].NumPatches = mNumMixedPatches;
-    mLists[3].Patches = mMixedPatches;
-    mLists[3].Command = 4;
-    mLists[3].Programs = kPatchMixedPrograms;
+    mLists[PATCHLIST_4X4].NumPatches = mNum4x4Patches;
+    mLists[PATCHLIST_4X4].Patches = m4x4Patches;
+    mLists[PATCHLIST_4X4].Command = 3;
+    mLists[PATCHLIST_4X4].Programs = kPatch4x4Programs;
+    mLists[PATCHLIST_6X6].NumPatches = mNum6x6Patches;
+    mLists[PATCHLIST_6X6].Patches = m6x6Patches;
+    mLists[PATCHLIST_6X6].Command = 2;
+    mLists[PATCHLIST_6X6].Programs = kPatch6x6Programs;
+    mLists[PATCHLIST_8X8].NumPatches = mNum8x8Patches;
+    mLists[PATCHLIST_8X8].Patches = m8x8Patches;
+    mLists[PATCHLIST_8X8].Command = 1;
+    mLists[PATCHLIST_8X8].Programs = kPatch8x8Programs;
+    mLists[PATCHLIST_MIXED].NumPatches = mNumMixedPatches;
+    mLists[PATCHLIST_MIXED].Patches = mMixedPatches;
+    mLists[PATCHLIST_MIXED].Command = 4;
+    mLists[PATCHLIST_MIXED].Programs = kPatchMixedPrograms;
     int program;
     unsigned long* packet;
     texture = 0xFFFF;
@@ -512,7 +512,7 @@ void cPS2BezierMan::DrawPatches()
     D_002913B0.func_001C5148(6, 2);
     D_002913B0.func_001C5198(0, 1);
     D_002913B0.func_001C5198(1, 2);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < PATCHLIST_MIXED; i++) {
         tPatchList* list = &mLists[i];
         if (list->NumPatches) {
             D_002913B0.func_001CB238(list->Command, 0);
@@ -539,7 +539,7 @@ void cPS2BezierMan::DrawPatches()
             }
         }
     }
-    tPatchList* list = &mLists[3];
+    tPatchList* list = &mLists[PATCHLIST_MIXED];
     if (list->NumPatches) {
         D_002913B0.func_001CB238(list->Command, 0);
         for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {

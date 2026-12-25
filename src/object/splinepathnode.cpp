@@ -62,27 +62,27 @@ cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplin
 {
     Instance = inst;
     NumPoses = data->NumPoses;
-    Unknown34 = data->Unknown10;
-    Unknown38 = data->Unknown14;
-    Unknown44 = data->Unknown20;
-    Unknown3C = data->Unknown24 != 0;
+    EndMode = data->EndMode;
+    TurnMode = data->TurnMode;
+    HeadingOffset = data->HeadingOffset;
+    ShowsPath = data->ShowPath != 0;
     Poses = new ("SplinePathModelPoses", 0x40000000) tSplinePathPose[NumPoses];
     Path.init(data->Path.Index);
-    Unknown40 = 0;
+    IsDone = 0;
     Speed = data->Speed * 100.0f / 60.0f;
     Spacing = Path.getLength() / NumPoses;
     Distance = 0.0f;
-    Unknown54 = tUnknown1FA108(data->Unknown28, data->Unknown2C, data->Unknown30, data->Unknown34);
+    PathColour = tUnknown1FA108(data->PathAlpha, data->PathRed, data->PathGreen, data->PathBlue);
     for (int i = 0; i < NumPoses; i++) {
         Poses[i].Position = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
         Poses[i].Rotation = t3Vector(0.0f, 0.0f, 0.0f);
     }
-    Unknown80 = t4Vector(Instance->m_fvMin, 1.0f)
+    BoxMin = t4Vector(Instance->m_fvMin, 1.0f)
                 - getRowPosition(checkAligned(Instance->m_fmTransform));
-    Unknown90 = t4Vector(Instance->m_fvMax, 1.0f)
+    BoxMax = t4Vector(Instance->m_fvMax, 1.0f)
                 - getRowPosition(checkAligned(Instance->m_fmTransform));
-    Unknown90.w() = 1.0f;
-    Unknown80.w() = 1.0f;
+    BoxMax.w() = 1.0f;
+    BoxMin.w() = 1.0f;
     if (NumPoses == 1 && Instance->m_pActiveNode && (Instance->m_iFlags & 0x80)) {
         Instance->m_pActiveNode->makeBounds();
     }
@@ -99,12 +99,12 @@ cSplinePathNode::cSplinePathNode(int bucket, cBxReplayFrame* data)
     data->read(reinterpret_cast<char*>(static_cast<cSplinePathNodeState*>(this)), sizeof(cSplinePathNodeState));
     ASSERT(cSplinePathNodeState::StateSize == sizeof(cSplinePathNodeState));
     Instance = reinterpret_cast<tInstanceRecord*>(func_00197C30(data, data));
-    Unknown80 = t4Vector(Instance->m_fvMin, 1.0f)
+    BoxMin = t4Vector(Instance->m_fvMin, 1.0f)
                 - getRowPosition(checkAligned(Instance->m_fmTransform));
-    Unknown90 = t4Vector(Instance->m_fvMax, 1.0f)
+    BoxMax = t4Vector(Instance->m_fvMax, 1.0f)
                 - getRowPosition(checkAligned(Instance->m_fmTransform));
-    Unknown90.w() = 1.0f;
-    Unknown80.w() = 1.0f;
+    BoxMax.w() = 1.0f;
+    BoxMin.w() = 1.0f;
     Poses = new ("SplinePathModelPoses", 0x40000000) tSplinePathPose[NumPoses];
     data->read(reinterpret_cast<char*>(Poses), NumPoses * sizeof(tSplinePathPose));
     Path.readFromReplayFrame(data);
@@ -127,7 +127,7 @@ void cSplinePathNode::update()
     if (D_002852F8.getGame()->isPaused()) {
         return;
     }
-    if (Unknown40) {
+    if (IsDone) {
         return;
     }
     tInstanceRecord* inst = Instance;
@@ -138,21 +138,21 @@ void cSplinePathNode::update()
     Distance += Speed;
     if (Distance < 0.0f) {
         Distance = 0.0f;
-        if (Unknown34 == 2) {
+        if (EndMode == 2) {
             Speed = -Speed;
         }
     }
     if (Distance >= Path.getLength()) {
-        if (Unknown34 == 0) {
-            Unknown40 = 1;
-        } else if (Unknown34 == 3) {
+        if (EndMode == 0) {
+            IsDone = 1;
+        } else if (EndMode == 3) {
             Speed = 0.0f;
-        } else if (Unknown34 == 2) {
+        } else if (EndMode == 2) {
             Speed = -Speed;
         } else {
             Distance -= Path.getLength();
         }
-    } else if ((Instance->m_iFlags & 0x80) && Unknown34 == 3) {
+    } else if ((Instance->m_iFlags & 0x80) && EndMode == 3) {
         updateSpeed(&direction);
     }
     if (NumPoses == 1 && Instance->m_pActiveNode && (Instance->m_iFlags & 0x80)) {
@@ -189,14 +189,14 @@ void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
     float pitch = level;
 
     Path.getPos(&Poses[index].Position, direction, distance);
-    float heading = Unknown44 + EA::Math::kPi / 2.0f;
-    if (Unknown34 == 2 && Speed < 0.0f) {
+    float heading = HeadingOffset + EA::Math::kPi / 2.0f;
+    if (EndMode == 2 && Speed < 0.0f) {
         heading += EA::Math::kPi;
     }
-    if (Unknown38 != 2 && Unknown38 != 3) {
+    if (TurnMode != 2 && TurnMode != 3) {
         heading -= EA::Math::fATan2(direction->Vector.Y, direction->Vector.X);
     }
-    if (Unknown38 != 1 && Unknown38 != 3) {
+    if (TurnMode != 1 && TurnMode != 3) {
         if (Speed < 0.0f) {
             pitch = level + direction->Vector.Z;
         } else {
@@ -214,9 +214,9 @@ INCLUDE_ASM("object/splinepathnode", updateSpeed__15cSplinePathNodeP8t4Vector);
 void cSplinePathNode::updateSpeed(t4Vector* direction)
 {
     ASSERT(NumPoses == 1);
-    tPathRider* last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown14)->Riders[0];
-    for (int i = 1; i < reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown14)->getNumPlayers(); i++) {
-        tPathRider* rider = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->Unknown14)->Riders[i];
+    tPathRider* last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[0];
+    for (int i = 1; i < reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->getNumPlayers(); i++) {
+        tPathRider* rider = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i];
         if (rider->Boarder->Unknown9C < last->Boarder->Unknown9C) {
             ASSERT(i >= 0);
             last = rider;
@@ -237,20 +237,20 @@ void cSplinePathNode::render()
     if (!(Instance->m_iFlags & 0x80) && Path.func_00218AD0()) {
         t4Vector direction;
         updatePoses(&direction);
-        if (Unknown34 == 3) {
+        if (EndMode == 3) {
             updateSpeed(&direction);
         }
     }
-    if (Unknown3C) {
-        Path.func_00218B58(&Unknown54);
+    if (ShowsPath) {
+        Path.func_00218B58(&PathColour);
     }
     char* course = reinterpret_cast<char*>(&gCourseData);
     tPathModelEntry* models = *reinterpret_cast<tPathModelEntry**>(course + 0x18);
     tUVScrollModel* model =
         models[*reinterpret_cast<const int*>(reinterpret_cast<const char*>(Instance) + 0xCC)].Model;
     for (int i = 0; i < NumPoses; i++) {
-        t4Vector min = Unknown80 + Poses[i].Position;
-        t4Vector max = Unknown90 + Poses[i].Position;
+        t4Vector min = BoxMin + Poses[i].Position;
+        t4Vector max = BoxMax + Poses[i].Position;
         if (D_00295E90.func_001BE110(min, max) == 1) {
             continue;
         }
@@ -300,7 +300,7 @@ INCLUDE_ASM("object/splinepathnode", setColour__15cSplinePathNodeRC4tRGB);
 #ifdef SKIP_ASM
 void cSplinePathNode::setColour(const tRGB& colour)
 {
-    Unknown54 = tUnknown1FA108(1.0f, colour.R, colour.G, colour.B);
+    PathColour = tUnknown1FA108(1.0f, colour.R, colour.G, colour.B);
 }
 #endif
 

@@ -37,12 +37,12 @@ INCLUDE_ASM("util/modelnamelist", fill__14cModelNameList);
 // Fills the list with the models of the first eleven records of the venue table.
 int cModelNameList::fill()
 {
-    Unknown000 = 0;
+    NumEntries = 0;
     for (int i = 0; i < 11; i++) {
-        libc__strcpy_newlib_(Unknown004[Unknown000].Name, gVenueRecords[i].Unknown10);
-        sprintf(Unknown004[Unknown000].Path, "data/models/%s.big", gVenueRecords[i].Unknown14);
-        Unknown004[Unknown000].Unknown80 = gVenueRecords[i].Unknown00;
-        Unknown000++;
+        libc__strcpy_newlib_(Entries[NumEntries].Name, gVenueRecords[i].Unknown10);
+        sprintf(Entries[NumEntries].Path, "data/models/%s.big", gVenueRecords[i].Unknown14);
+        Entries[NumEntries].Unknown80 = gVenueRecords[i].Unknown00;
+        NumEntries++;
     }
     return 1;
 }
@@ -53,7 +53,7 @@ INCLUDE_ASM("util/modelnamelist", func_0018AD90__14cModelNameList);
 // Empties the list.
 void cModelNameList::func_0018AD90()
 {
-    Unknown000 = 0;
+    NumEntries = 0;
     Unknown634 = 0;
 }
 #endif
@@ -62,8 +62,8 @@ INCLUDE_ASM("util/modelnamelist", getModelEntryName__FP14cModelNameListi);
 #ifdef SKIP_ASM
 const char* getModelEntryName(cModelNameList* list, int index)
 {
-    ASSERT(index >= 0 && index < list->Unknown000);
-    return list->Unknown004[index].Name;
+    ASSERT(index >= 0 && index < list->NumEntries);
+    return list->Entries[index].Name;
 }
 #endif
 
@@ -71,8 +71,8 @@ INCLUDE_ASM("util/modelnamelist", getPath__14cModelNameListi);
 #ifdef SKIP_ASM
 char* cModelNameList::getPath(int index)
 {
-    ASSERT(index >= 0 && index < Unknown000);
-    return Unknown004[index].Path;
+    ASSERT(index >= 0 && index < NumEntries);
+    return Entries[index].Path;
 }
 #endif
 
@@ -83,10 +83,10 @@ int cModelNameList::findName(const char* name)
 {
     int i = 0;
     ASSERT(name);
-    while (i < Unknown000 && libc__strcmp(name, Unknown004[i].Name) != 0) {
+    while (i < NumEntries && libc__strcmp(name, Entries[i].Name) != 0) {
         i++;
     }
-    ASSERT(i < Unknown000);
+    ASSERT(i < NumEntries);
     return i;
 }
 #endif
@@ -96,8 +96,8 @@ INCLUDE_ASM("util/modelnamelist", findId__14cModelNameListi);
 // The index of the entry with this id, or -1.
 int cModelNameList::findId(int value)
 {
-    for (int i = 0; i < Unknown000; i++) {
-        if (Unknown004[i].Unknown80 == value) {
+    for (int i = 0; i < NumEntries; i++) {
+        if (Entries[i].Unknown80 == value) {
             return i;
         }
     }
@@ -110,7 +110,7 @@ INCLUDE_ASM("util/modelnamelist", func_0018AEA8__14cModelNameListi);
 // The id of an entry, at most 11.
 int cModelNameList::func_0018AEA8(int index)
 {
-    int id = Unknown004[index].Unknown80;
+    int id = Entries[index].Unknown80;
     if (id >= 12) {
         id = 11;
     }

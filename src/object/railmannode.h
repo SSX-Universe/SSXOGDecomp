@@ -25,6 +25,13 @@
 #include "object/objunknown346488.h"
 #include "video/videostreamman.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum  {
+    FENCE_WAVE_TICKS = 4,
+    GRID_COLUMNS = 8,
+    HIT_DELAY_TICKS = 30,
+};
+
 class cBoarder;
 class cGridMesh;
 
@@ -86,7 +93,7 @@ struct tParticleData {
 // The words every script's node data starts with (descriptive name). 8 bytes in this game (0xC in SSX Tricky), so
 // every tMake...Data below is 4 bytes lower than Tricky's; checked only where a constructor matches.
 struct tMakeNodeData {
-    /* 0x00 */ char Unknown00[8];
+    /* 0x00 */ char CommandType[8]; // descriptive name
 };
 
 // What a script asks for to make a particle or emitter node (descriptive name).
@@ -107,7 +114,7 @@ public:
     void writeToReplayFrame(cBxReplayFrame* data);
     void readFromReplayFrame(cBxReplayFrame* data);
 
-    /* 0x000 */ float Unknown00;
+    /* 0x000 */ float Duration;
     /* 0x004 */ int TextureId; // this and BlendMode are SSX 3's names (cStaticEmitter)
     /* 0x008 */ int BlendMode;
     /* 0x00C */ char Unknown0C[4];
@@ -119,8 +126,8 @@ public:
 // declared yet (cBxSortObjNode in retail has about 90 slots, and the functions below are some of them).
 // One rail the rail manager tracks. Size 0x4.
 struct tRailInfo {
-    /* 0x0 */ short Unknown0; // -1 when the slot is free
-    /* 0x2 */ short Unknown2;
+    /* 0x0 */ short Rail; // -1 when the slot is free
+    /* 0x2 */ short IsOn;
 };
 
 // What a rail's id leads to in the game's table of reference-counted objects (the unnamed gCourseData); only the
@@ -219,10 +226,10 @@ public:
     float getMass();
     bxSphereTree* getSphereTree();
 
-    /* 0x150 */ bxSphereTree Unknown150;
+    /* 0x150 */ bxSphereTree SphTree;
     // The box round the tree. One object: the constructors take its address once, at their start.
     /* 0x2A0 */ tBoundBox Unknown2A0;
-    /* 0x2C0 */ cBroadPhaseBox Unknown2C0;
+    /* 0x2C0 */ cBroadPhaseBox OverlapBox;
 };
 
 // A timer node's saved state. Size 0x10.
@@ -234,8 +241,8 @@ public:
 
 // What a script asks for to make a timer node (descriptive name).
 struct tMakeTimerData : tMakeNodeData {
-    /* 0x08 */ float Unknown0C; // seconds
-    /* 0x0C */ float Unknown10; // seconds
+    /* 0x08 */ float Life; // seconds
+    /* 0x0C */ float Time; // seconds
 };
 
 // A node that runs two timers (RTTI: cTimerNodeState, cControllerNode).
@@ -326,7 +333,7 @@ public:
     virtual void boostEnd();
     virtual void update();
 
-    /* 0x70 */ cBroadPhaseBox Unknown70;
+    /* 0x70 */ cBroadPhaseBox OverlapBox;
 };
 
 class cLapBoostNodeState : public cReplayRecordHeader { // size 0x40, marker 0xDEADBF0D when written
@@ -341,8 +348,8 @@ public:
 
 // What a script asks for to make a lap boost node (descriptive name).
 struct tMakeLapBoostData : tMakeNodeData {
-    /* 0x08 */ float Unknown0C;
-    /* 0x0C */ float Unknown10;
+    /* 0x08 */ float Drag;
+    /* 0x0C */ float MaxSpeed;
     /* 0x10 */ float X;
     /* 0x14 */ float Y;
     /* 0x18 */ float Z;
@@ -359,7 +366,7 @@ public:
     virtual void render(); // SSX 3's render
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x70 */ cBroadPhaseBox Unknown70;
+    /* 0x70 */ cBroadPhaseBox OverlapBox;
 };
 
 // A random boost node's saved state. Size 0x90.
@@ -406,7 +413,7 @@ public:
 
 // What a script asks for to make a tube-end boost node (descriptive name).
 struct tMakeTubeEndBoostData : tMakeBoostData {
-    /* 0x24 */ float Unknown28[12];
+    /* 0x24 */ float EndBoosts[12];
 };
 
 class cTubeEndBoostNode : public cBoostNode, private cTubeEndBoostNodeState {
@@ -440,7 +447,7 @@ struct tMakeZBoostData {
     /* 0x10 */ float BoostX;
     /* 0x14 */ float BoostY;
     /* 0x18 */ float BoostZ;
-    /* 0x1C */ float Unknown20;
+    /* 0x1C */ float Height;
 };
 
 class cZBoostNode : public cControllerNode, private cZBoostNodeState {
@@ -451,7 +458,7 @@ public:
     virtual void update();
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x70 */ cBroadPhaseBox Unknown70;
+    /* 0x70 */ cBroadPhaseBox OverlapBox;
 };
 
 // A UV scroll node's saved state. Size 0x20 (SSX Tricky's has one more member).
@@ -468,12 +475,12 @@ public:
 // node keeps at 0x4C).
 struct tMakeUVScrollData {
     /* 0x00 */ char Unknown00[8];
-    /* 0x08 */ int Unknown0C;
+    /* 0x08 */ int Type;
     /* 0x0C */ float ScrollU;
     /* 0x10 */ float ScrollV;
     /* 0x14 */ float TimeOn;
     /* 0x18 */ float TimeOff;
-    /* 0x1C */ float Unknown20;
+    /* 0x1C */ float Life;
 };
 
 // This game's world models are not SSX Tricky's tModelRecord. The four types below are what the nodes of this file
@@ -544,11 +551,11 @@ public:
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x4C */ tMakeUVScrollData* Unknown50;
+    /* 0x4C */ tMakeUVScrollData* ScrollData;
     /* 0x50 */ t2Vector UVScroll; // SSX 3's name; from the script data, then set by signals 1 and 2
     /* 0x58 */ float TimeOn; // signal 3
     /* 0x5C */ float TimeOff; // signal 4
-    /* 0x60 */ int Unknown64; // how many meshes the instance's model has
+    /* 0x60 */ int NumContexts; // how many meshes the instance's model has
 };
 
 // A flip of texture frames on a world instance (RTTI name; SSX 3's cTexFlipModifier does the same job). The nodes
@@ -588,9 +595,9 @@ public:
 struct tMakeTexFlipData {
     /* 0x00 */ char Unknown00[8];
     /* 0x08 */ int StartId; // below zero for a random start; -2 for random textures
-    /* 0x0C */ int Unknown10;
-    /* 0x10 */ float Unknown14; // textures a second
-    /* 0x14 */ float Unknown18; // seconds until it expires
+    /* 0x0C */ int Dir;
+    /* 0x10 */ float Speed; // textures a second
+    /* 0x14 */ float Life; // seconds until it expires
 };
 
 // Size 0x7C.
@@ -604,7 +611,7 @@ public:
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x4C */ cTexFlip Unknown58;
+    /* 0x4C */ cTexFlip TexFlip;
 };
 
 // A UV scroll and texture flip node's saved state. Size 0x18. It comes first in the layout; the UV scroll node
@@ -620,7 +627,7 @@ public:
 // What a script asks for to make one (descriptive name).
 struct tMakeUVScrollTexFlipData : tMakeUVScrollData {
     /* 0x20 */ int StartId; // below zero for a random start
-    /* 0x24 */ float Unknown28; // textures a second
+    /* 0x24 */ float FlipSpeed; // textures a second
 };
 
 // Size 0xD4.
@@ -634,7 +641,7 @@ public:
     cUVScrollTexFlipNode(const int bucket, cBxReplayFrame* data);
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x7C */ cTexFlip Unknown90;
+    /* 0x7C */ cTexFlip TexFlip;
     /* 0xAC */ int Unknown308; // how many meshes flip
     /* 0xB0 */ int Unknown30C[9]; // which ones
 };
@@ -736,8 +743,8 @@ public:
 // What a script asks for to make a flag (SSX 3 naming style, as tMakeFenceData).
 struct tMakeFlagData : tMakeNodeData {
     /* 0x08 */ int Type;
-    /* 0x0C */ float Unknown10; // waves per second; -1 for a random value
-    /* 0x10 */ float Unknown14; // the wave's height; -1 for a random value
+    /* 0x0C */ float WaveSpeed; // waves per second; -1 for a random value
+    /* 0x10 */ float WaveHeight; // the wave's height; -1 for a random value
     /* 0x14 */ float Time; // in seconds
 };
 
@@ -753,7 +760,7 @@ public:
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x40 */ int Type; // 0: the wave runs from the first point; otherwise from the last
-    /* 0x44 */ float Unknown3C; // added to the state's phase every update
+    /* 0x44 */ float PhaseStep; // added to the state's phase every update
     /* 0x48 */ tMakeFlagData* FlagData;
     /* 0x4C */ tFenceMesh* GridMesh;
     /* 0x50 */ t4Vector Top[16]; // as cFenceNode's
@@ -772,7 +779,7 @@ public:
 // What a script asks for to make a cracked node (descriptive name).
 struct tMakeCrackedData : tMakeNodeData {
     /* 0x08 */ float Time; // seconds
-    /* 0x0C */ float Unknown10;
+    /* 0x0C */ float Strength;
 };
 
 // A node that moves pieces of the world. RTTI lists cCrackedNodeState before cControllerNode, but as in
@@ -791,7 +798,7 @@ public:
     void expire(const bool runscript);
     void loseFocus();
 
-    /* 0x40 */ cTexFlip Unknown40;
+    /* 0x40 */ cTexFlip TexFlip;
 };
 
 // What a script asks for to make a debounce node (SSX 3's tMakeDebounceData; only the time is used so far).
@@ -954,8 +961,8 @@ public:
     /* 0x6F0 */ int Rotation[32]; // which of the four rotations each mesh has (descriptive name)
     /* 0x770 */ int Type;
     /* 0x774 */ float Drag;
-    /* 0x778 */ int Unknown6CC; // whether the meshes still move and draw
-    /* 0x77C */ int Unknown6D0; // set once it has been in view; always drawn from then on
+    /* 0x778 */ int MeshActive; // whether the meshes still move and draw
+    /* 0x77C */ int WasInView; // set once it has been in view; always drawn from then on
 };
 
 class cTrickTriggerNodeState : public cReplayRecordHeader { // size 0x20, marker 0xDEADBF20 when written
@@ -971,7 +978,7 @@ public:
 // What a script asks for to make a trick trigger node (descriptive name).
 struct tMakeTrickTriggerData : tMakeNodeData {
     /* 0x08 */ short Unknown0C;
-    /* 0x0C */ int Unknown10;
+    /* 0x0C */ int PointsNeeded;
     /* 0x10 */ float Time; // seconds
 };
 
@@ -983,8 +990,8 @@ public:
     virtual void update();
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x4C */ cBoarder* Unknown4C; // the rider
-    /* 0x50 */ cBroadPhaseBox Unknown50;
+    /* 0x4C */ cBoarder* Rider; // the rider
+    /* 0x50 */ cBroadPhaseBox OverlapBox;
 };
 
 // The RTTI lists no base; the vtable and the type-info function name cBxTypeObjNode.
@@ -997,8 +1004,8 @@ public:
     virtual void render(); // SSX 3's render
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x18 */ tInstanceRecord* Unknown18;
-    /* 0x1C */ tMakeParticleData* Unknown1C;
+    /* 0x18 */ tInstanceRecord* Instance;
+    /* 0x1C */ tMakeParticleData* ParticleData;
     /* 0x20 */ tNodeEffect Effect;
 };
 
@@ -1013,7 +1020,7 @@ public:
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x2C */ tMakeParticleData* Unknown2C;
+    /* 0x2C */ tMakeParticleData* ParticleData;
     /* 0x30 */ tNodeEffect Effect;
 };
 
@@ -1031,7 +1038,7 @@ struct tCameraNodeData {
 
 // What a script asks for to make a camera node (descriptive name).
 struct tMakeCameraHeader {
-    /* 0x00 */ char Unknown00[8];
+    /* 0x00 */ char CommandType[8];
 };
 struct tMakeCameraData : tMakeCameraHeader, tCameraNodeData {
 };
@@ -1098,8 +1105,8 @@ public:
     void render();
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x60 */ tInstanceRecord* Unknown60;
-    /* 0x64 */ tMakeParticleData* Unknown64;
+    /* 0x60 */ tInstanceRecord* Instance;
+    /* 0x64 */ tMakeParticleData* ParticleData;
     /* 0x68 */ char Unknown68[8];
     /* 0x70 */ tNodeEffect Effect;
 };
@@ -1115,7 +1122,7 @@ public:
     void func_00148B28();
     void writeToReplayFrame(cBxReplayFrame* data);
 
-    /* 0x2C */ int Unknown2C; // the movie, released when the node goes
+    /* 0x2C */ int Stream; // the movie, released when the node goes
 };
 
 class cRailManNode : public cBxSortObjNode {

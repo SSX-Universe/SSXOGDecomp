@@ -39,7 +39,7 @@ extern cPadCache D_00285290;
 extern int D_002B0BA0[][18];
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-#define TEXT(id) func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id)
+#define TEXT(id) func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id)
 bool func_00165A30(float x, float length, float rate);
 void func_00165A98(float* value, float* period);
 void func_00165AB0(float value, float period);
@@ -1237,7 +1237,7 @@ cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
       Unknown108("Speech", &D_002C56E8->Unknown8B6E0, 0, 0, 0),
       Unknown194("Sound Effects", &D_002C56E8->Unknown8B6E4, 0, 0, 0),
       Unknown220("Music", &D_002C56E8->Unknown8B6DC, 0, 0, 0),
-      Unknown2AC("Preset", &D_002C56E8->Unknown8B6D4, 6, D_002813D8)
+      Unknown2AC("Preset", &D_002C56E8->mPreset, 6, D_002813D8)
 {
     setSounds(&Unknown2AC, 0);
     setSounds(&Unknown7C, 0);

@@ -123,22 +123,22 @@ struct tUnknown205080Unknown20 {
 // The header of a model in its file (SSX 3's names; its layout is a little different): offsets in the data that follows, then counts.
 struct tMdfModelHeader {
     /* 0x00 */ char Name[0x10];
-    /* 0x10 */ int Unknown10; // where its data starts in the archive's
+    /* 0x10 */ int DataOffset; // where its data starts in the archive's
     /* 0x14 */ int DataSize;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
+    /* 0x18 */ int JointOffset;
+    /* 0x1C */ int HotSpotOffset;
     /* 0x20 */ int MaterialOffset;
     /* 0x24 */ int Unknown24;
-    /* 0x28 */ int Unknown28;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
+    /* 0x28 */ int DataBlockOffset;
+    /* 0x2C */ int MatrixBlockOffset;
+    /* 0x30 */ int BlendedMatrixOffset;
     /* 0x34 */ char Unknown34[8];
-    /* 0x3C */ short Unknown3C;
-    /* 0x3E */ short Unknown3E;
+    /* 0x3C */ short NumBlendedMatrices;
+    /* 0x3E */ short NumMatrixBlocks;
     /* 0x40 */ short mNumMaterialGroups;
     /* 0x42 */ short mNumBones;
     /* 0x44 */ short NumNames;
-    /* 0x46 */ short Unknown46;
+    /* 0x46 */ short NumHotSpots;
     /* 0x48 */ short mNumMorphTargs;
     /* 0x4A */ signed char mPartId; // 1 when the model goes in the second memory block
     /* 0x4B */ char Unknown4B[5];
@@ -147,7 +147,7 @@ struct tMdfModelHeader {
 class cBoarderModelPart {
 public:
     cBoarderModelPart(cMdfMemBank* first, cMdfMemBank* second)
-        : Unknown00(0), Unknown04(0), Header(0), IsScaled(0), Unknown40(first), Unknown44(second)
+        : Unknown00(0), Matrices(0), Header(0), IsScaled(0), Unknown40(first), Unknown44(second)
     {
     }
     ~cBoarderModelPart();
@@ -164,7 +164,7 @@ public:
     void func_00206818(cBoarderModelPart** parts);
 
     /* 0x00 */ cBoarderSkeleton* Unknown00; // the skeleton it is posed with
-    /* 0x04 */ t4Matrix* Unknown04;      // the joints' matrices
+    /* 0x04 */ t4Matrix* Matrices;      // the joints' matrices
     /* 0x08 */ t4Matrix* Unknown08;
     /* 0x0C */ tMdfModelHeader* Header;
     /* 0x10 */ char* Data;

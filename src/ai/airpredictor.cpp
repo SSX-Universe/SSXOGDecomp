@@ -11,13 +11,13 @@
 #endif
 
 // Descriptive name: the rider of the prediction with this game's layout.
-#define rider() (reinterpret_cast<cBoarder*>(Unknown60))
+#define rider() (reinterpret_cast<cBoarder*>(Rider))
 
 INCLUDE_ASM("ai/airpredictor", __13cAirPredictor);
 #ifdef SKIP_ASM
 cAirPredictor::cAirPredictor()
 {
-    Unknown60 = 0;
+    Rider = 0;
     reset();
 }
 #endif
@@ -27,13 +27,13 @@ INCLUDE_ASM("ai/airpredictor", reset__13cAirPredictor);
 // Clears the prediction (SSX 3's cAirPredictor::reset).
 void cAirPredictor::reset()
 {
-    Unknown08 = 0.0f;
-    Unknown4C = 0.0f;
-    Unknown44 = 0.0f;
-    Unknown50 = 0.0f;
-    Unknown48 = 0.0f;
-    Unknown30 = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
-    Unknown20 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+    AirTimeLeft = 0.0f;
+    CurAirTime = 0.0f;
+    TotalAirTime = 0.0f;
+    ApexTimeLeft = 0.0f;
+    ApexTime = 0.0f;
+    GuessLandNormal = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
+    GuessLandVelocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
 }
 #endif
 
@@ -47,15 +47,15 @@ void cAirPredictor::startLaunchIntoAir()
     t4Vector velocity;
     reset();
     float time = 0.0f;
-    if (rider()->Unknown150.Vector.Z > 0.0f) {
+    if (rider()->Velocity.Vector.Z > 0.0f) {
         float low = 0.0f;
         float high = 4.0f;
         int i = 0;
         time = 2.0f;
         float range;
         do {
-            position = rider()->Unknown140;
-            velocity = rider()->Unknown150;
+            position = rider()->Position;
+            velocity = rider()->Velocity;
             rider()->predictFlight(time, position, velocity);
             if (velocity.Vector.Z >= 0.0f) {
                 low = time;
@@ -69,20 +69,20 @@ void cAirPredictor::startLaunchIntoAir()
             range = high - low;
             time = (high + low) * 0.5f;
         } while (!(range < 0.01f));
-        Unknown48 = time;
+        ApexTime = time;
     }
 
     float step = 8.0f / 60.0f;
-    position = rider()->Unknown140;
-    velocity = rider()->Unknown150;
-    Unknown08 = step;
+    position = rider()->Position;
+    velocity = rider()->Velocity;
+    AirTimeLeft = step;
     rider()->predictFlight(step, position, velocity);
     t4Vector lastPosition = position;
     t4Vector lastVelocity = velocity;
     float scale = 1.0f;
     for (int i = 0; i < 25; i++) {
         step = scale * (1.0f / 60.0f);
-        Unknown08 += step;
+        AirTimeLeft += step;
         rider()->predictFlight(step, position, velocity);
         t4Vector start = lastPosition;
         t4Vector end = position;
@@ -94,28 +94,28 @@ void cAirPredictor::startLaunchIntoAir()
         cWorldLine line(start, end, 0.0f, kIntPrecision_Low);
         float depth = terrainIntersect(&gCourseData, &line, &info, 0);
         if (depth >= 0.0f) {
-            Unknown08 -= step * (1.0f - depth);
-            Unknown10 = info.Ipos;
-            Unknown20 = lastVelocity * depth + velocity * (1.0f - depth);
-            Unknown30 = info.Inorm;
-            Unknown40 = info.Stype;
-            Unknown44 = Unknown08;
-            Unknown50 = Unknown48;
-            ASSERT(Unknown20.w() == 0.0f);
+            AirTimeLeft -= step * (1.0f - depth);
+            GuessLandPosition = info.Ipos;
+            GuessLandVelocity = lastVelocity * depth + velocity * (1.0f - depth);
+            GuessLandNormal = info.Inorm;
+            GuessLandSurface = info.Stype;
+            TotalAirTime = AirTimeLeft;
+            ApexTimeLeft = ApexTime;
+            ASSERT(GuessLandVelocity.w() == 0.0f);
             return;
         }
         lastPosition = position;
         lastVelocity = velocity;
         scale *= 1.25f;
     }
-    Unknown08 = 0.0f;
-    Unknown10 = rider()->Unknown140;
-    Unknown20 = rider()->Unknown150;
-    Unknown30 = rider()->Unknown2A0;
-    Unknown40 = -1;
-    Unknown50 = 0.0f;
-    Unknown44 = 0.0f;
-    ASSERT(Unknown20.w() == 0.0f);
+    AirTimeLeft = 0.0f;
+    GuessLandPosition = rider()->Position;
+    GuessLandVelocity = rider()->Velocity;
+    GuessLandNormal = rider()->GroundNormal;
+    GuessLandSurface = -1;
+    ApexTimeLeft = 0.0f;
+    TotalAirTime = 0.0f;
+    ASSERT(GuessLandVelocity.w() == 0.0f);
 }
 #endif
 
@@ -124,9 +124,9 @@ INCLUDE_ASM("ai/airpredictor", updateTimes__13cAirPredictor);
 // Moves the prediction's times on by a frame.
 void cAirPredictor::updateTimes()
 {
-    Unknown4C += 1.0f / 60.0f;
-    Unknown08 = Unknown44 - Unknown4C;
-    Unknown50 = Unknown48 - Unknown4C;
+    CurAirTime += 1.0f / 60.0f;
+    AirTimeLeft = TotalAirTime - CurAirTime;
+    ApexTimeLeft = ApexTime - CurAirTime;
 }
 #endif
 
@@ -134,7 +134,7 @@ INCLUDE_ASM("ai/airpredictor", land__13cAirPredictor);
 #ifdef SKIP_ASM
 void cAirPredictor::land()
 {
-    Unknown44 = 0.0f;
+    TotalAirTime = 0.0f;
 }
 #endif
 

@@ -188,8 +188,8 @@ INCLUDE_ASM("bx/appman", __12cApplication);
 #ifdef SKIP_ASM
 cApplication::cApplication()
 {
-    Unknown50 = 0;
-    Unknown54 = 0;
+    TextTable = 0;
+    TextTableSize = 0;
     Unknown77C = 1;
     Unknown780 = 1;
     Unknown784 = 0;
@@ -245,7 +245,8 @@ int func_00183540(int cause)
 
 INCLUDE_ASM("bx/appman", func_001837F0__14cUnknown1837F0);
 #ifdef SKIP_ASM
-// 95.1%: the ThreadParam stores are scheduled in another order
+// 95.06%: checked against the assembly; the behaviour is the same; the ThreadParam stores are scheduled in another
+// order
 void cUnknown1837F0::func_001837F0()
 {
     Read = 0;
@@ -311,7 +312,8 @@ int cUnknown1837F0::func_00183920()
 
 INCLUDE_ASM("bx/appman", func_00183960__12cApplication);
 #ifdef SKIP_ASM
-// 81.7%: retail loads the counter before the first conversion and converts into another register
+// 81.71%: checked against the assembly; the behaviour is the same; retail loads the counter before the first
+// conversion and converts into another register
 void cApplication::func_00183960()
 {
     float current = Unknown6E4;
@@ -345,9 +347,9 @@ INCLUDE_ASM("bx/appman", openCourseArchive__12cApplicationi);
 #ifdef SKIP_ASM
 void cApplication::openCourseArchive(int index)
 {
-    const char* path = Unknown64.getPath(index);
+    const char* path = ModelNames.getPath(index);
     if (libc__strlen(path)) {
-        Unknown698.open(path, 0);
+        CourseArchive.open(path, 0);
     }
 }
 #endif
@@ -386,11 +388,11 @@ void cApplication::Init(const char* name)
     FILESYS_addbigsync("data/char/texps2.big", 0, 100, &D_002C4DB8);
     FILESYS_addbigsync("data/audio/music.big", 0, 100, &D_002C4DC0);
     Unknown6F0 = 0;
-    Unknown730 = 0;
+    Game = 0;
     D_002C5AC0 = memoryClass;
     Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
-    Unknown64.fill();
-    sprintf(Unknown6FC, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
+    ModelNames.fill();
+    sprintf(BuildDate, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
     D_002795B8.func_00146BF0();
     D_002795B8.func_00146D08();
 }
@@ -422,7 +424,8 @@ void cApplication::Purge()
 
 INCLUDE_ASM("bx/appman", Run__12cApplication);
 #ifdef SKIP_ASM
-// 86.0%: retail keeps the race settings' address for the whole loop and loads the track through it
+// 85.98%: checked against the assembly; the behaviour is the same; retail keeps the race settings' address for the
+// whole loop and loads the track through it
 void cApplication::Run()
 {
     debug_printf("cApplication::Run\n");
@@ -443,11 +446,11 @@ nextRace: // a goto loop: retail does not rotate it
         } else {
             gGameData.func_001543F0();
         }
-        Unknown730 = new ("Game", 0x80000000) cGame;
-        Unknown730->Init();
-        Unknown730->func_00189900();
-        delete Unknown730;
-        Unknown730 = 0;
+        Game = new ("Game", 0x80000000) cGame;
+        Game->Init();
+        Game->func_00189900();
+        delete Game;
+        Game = 0;
         reportUsedMemory();
 
         unsigned int rider = 0x18;
@@ -485,11 +488,12 @@ void cApplication::func_00184088()
 
 INCLUDE_ASM("bx/appman", func_001840E0__12cApplication);
 #ifdef SKIP_ASM
-// 86.4%: the store of the size comes before the call, not in its delay slot
+// 86.38%: checked against the assembly; the behaviour is the same; the store of the size comes before the call, not in
+// its delay slot
 void cApplication::func_001840E0()
 {
-    if (Unknown50) {
-        REAL__MEM_free(Unknown50);
+    if (TextTable) {
+        REAL__MEM_free(TextTable);
     }
     int american = FILE_size("data/lang/american.loc");
     int french = FILE_size("data/lang/french.loc");
@@ -500,7 +504,7 @@ void cApplication::func_001840E0()
     if (german < french) {
         german = french;
     }
-    Unknown50 = REAL__MEM_alloc("locale2", Unknown54 = german, 0);
+    TextTable = REAL__MEM_alloc("locale2", TextTableSize = german, 0);
 }
 #endif
 
@@ -508,30 +512,31 @@ INCLUDE_ASM("bx/appman", freeTextTable__12cApplication);
 #ifdef SKIP_ASM
 void cApplication::freeTextTable()
 {
-    if (Unknown50) {
-        REAL__MEM_free(Unknown50);
-        Unknown50 = 0;
+    if (TextTable) {
+        REAL__MEM_free(TextTable);
+        TextTable = 0;
     }
 }
 #endif
 
 INCLUDE_ASM("bx/appman", func_001841B8__12cApplicationi);
 #ifdef SKIP_ASM
-// 71.5%: the language is in another register (retail keeps a3 = this, v1 = the value)
+// 71.46%: checked against the assembly; the behaviour is the same; the language is in another register (retail keeps
+// a3 = this, v1 = the value)
 // The argument isn't used: the language is read from the member.
 void cApplication::func_001841B8(int language)
 {
-    switch (Unknown58) {
+    switch (Language) {
     default:
     case 0:
     case 1:
-        FILE_loadat("data/lang/american.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/american.loc", TextTable, TextTableSize);
         break;
     case 2:
-        FILE_loadat("data/lang/german.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/german.loc", TextTable, TextTableSize);
         break;
     case 3:
-        FILE_loadat("data/lang/french.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/french.loc", TextTable, TextTableSize);
         break;
     }
 }
@@ -541,7 +546,7 @@ INCLUDE_ASM("bx/appman", func_00184218__12cApplicationi);
 #ifdef SKIP_ASM
 void cApplication::func_00184218(int language)
 {
-    Unknown58 = static_cast<tLanguage>(language);
+    Language = static_cast<tLanguage>(language);
     switch (language) {
     case 0:
     case 1:
@@ -560,7 +565,8 @@ void cApplication::func_00184218(int language)
 
 INCLUDE_ASM("bx/appman", __14cUnknown184250);
 #ifdef SKIP_ASM
-// 93.8%: `this` and the draw state's address are in each other's saved registers
+// 93.77%: checked against the assembly; the behaviour is the same; this and the draw state's address are in each
+// other's saved registers
 cUnknown184250::cUnknown184250()
 {
     D_00295E90.func_00168750(0);
@@ -605,7 +611,8 @@ cUnknown184250::~cUnknown184250()
 
 INCLUDE_ASM("bx/appman", func_001844E8__14cUnknown184250);
 #ifdef SKIP_ASM
-// 86.1%: the loop keeps the addresses of its globals in other registers and orders their loads differently
+// 86.11%: checked against the assembly; the behaviour is the same; the loop keeps the addresses of its globals in
+// other registers and orders their loads differently
 void cUnknown184250::func_001844E8()
 {
     D_002852F8.func_001839D0(1);
@@ -629,7 +636,7 @@ void cUnknown184250::func_001844E8()
     D_002913B0.setView(*matrix);
     D_00295E90.func_0011ED28(2, 0, 0.08f);
     D_00295E90.func_0011ED18(6);
-    gShapeRenderer.Unknown10 = 0.01f;
+    gShapeRenderer.Depth = 0.01f;
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
     tRGB black;
@@ -650,7 +657,7 @@ int cUnknown184250::func_001847C8()
     int pressed = 0;
     for (int i = 0; i < D_00285290.NumPads; i++) {
         cPadDevice* pad = D_00285290.GetPad(i);
-        pressed |= pad->Unknown0C & ~pad->Unknown08;
+        pressed |= pad->Buttons & ~pad->LastButtons;
     }
     return pressed;
 }
@@ -658,8 +665,9 @@ int cUnknown184250::func_001847C8()
 
 INCLUDE_ASM("bx/appman", func_00184848__14cUnknown184250);
 #ifdef SKIP_ASM
-// 74.6%: the tint's clamps and the state switch are allocated differently; retail merges the calls of func_001851A8
-// into one, and reaches SaveData's members from the object (checked case by case against the jump table).
+// 74.57%: checked against the assembly; the behaviour is the same; the tint's clamps and the state switch are
+// allocated differently; retail merges the calls of func_001851A8 into one, and reaches SaveData's members from the
+// object (both jump tables have the same shape)
 void cUnknown184250::func_00184848()
 {
     Card.Update();
@@ -866,7 +874,7 @@ void cUnknown184250::func_00184F58()
     D_002913B0.setView(*matrix);
     D_00295E90.func_0011ED28(2, 0, 0.08f);
     D_00295E90.func_0011ED18(6);
-    gShapeRenderer.Unknown10 = 0.01f;
+    gShapeRenderer.Depth = 0.01f;
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(Texture, 1);
     tRGB white;
@@ -951,7 +959,8 @@ void cUnknown184250::func_001851A8(int state)
 
 INCLUDE_ASM("bx/appman", func_00185320__14cUnknown184250);
 #ifdef SKIP_ASM
-// 80.1%: retail keeps Box's address (this + 0xD00) and merges two more calls of func_001855B0.
+// 80.10%: checked against the assembly; the behaviour is the same; retail keeps Box's address (this + 0xD00) and
+// merges two more calls of func_001855B0
 void cUnknown184250::func_00185320()
 {
     Box.func_0019AE30();
@@ -1014,7 +1023,7 @@ void cUnknown184250::func_00185320()
     case 15: {
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
-        const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xA9);
+        const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xA9);
         func_001855B0(title, 0, func_00185870(0xA7));
         break;
     }
@@ -1037,7 +1046,7 @@ void cUnknown184250::func_00185320()
 
 INCLUDE_ASM("bx/appman", func_001855B0__14cUnknown184250PCUsT1T1);
 #ifdef SKIP_ASM
-// 99.0%: 4 bytes shorter
+// 98.95%: checked against the assembly; the behaviour is the same; 4 bytes shorter
 void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {
@@ -1069,8 +1078,8 @@ void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned s
         gShapeRenderer.setColour(white);
         Font.text(x, y, footer);
         y += lineHeight;
-        Font.text(236.79999f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x77));
-        Font.text(403.2f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x78));
+        Font.text(236.79999f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77));
+        Font.text(403.2f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
         D_00295E90.func_0011ECD8(Texture, 1);
         white.R = 1.0f;
         white.G = 1.0f;
@@ -1087,7 +1096,7 @@ INCLUDE_ASM("bx/appman", func_00185870__14cUnknown184250i);
 unsigned short* cUnknown184250::func_00185870(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id));
+        func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
     if (*text == '"') {
         text++;
     }
@@ -1148,7 +1157,7 @@ char* func_00185988(char* dest, unsigned long distance, int length)
 
 INCLUDE_ASM("bx/appman", func_001859F8__FPCUcPci);
 #ifdef SKIP_ASM
-// 61.6%: not worked through: the unpacker's variables are allocated differently
+// 61.60%: checked against the assembly; the behaviour is the same; the unpacker's variables are allocated differently
 // Unpacks a RefPack stream (EA's compression) and returns the size of the data.
 int func_001859F8(const unsigned char* source, char* dest, int unpack)
 {

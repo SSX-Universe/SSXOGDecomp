@@ -44,7 +44,7 @@ extern "C" void SORT_shell(int count, int* keys, int* order);
 // Descriptive name: the middle of the rider's spheres (cBoarderSphereTree's vector at 0x10).
 static inline const t4Vector& getCentre(const cBoarder* rider)
 {
-    return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(&rider->Unknown470) + 0x10);
+    return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(&rider->SphereTree) + 0x10);
 }
 // Descriptive name: the angle of the vector (x, y), from fATan.
 static inline float arcTangent(float y, float x)
@@ -92,13 +92,13 @@ INCLUDE_ASM("_Unknown/tu_001037E0", func_001037F0);
 // him to stay.
 extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
 {
-    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(&ai) + 0x18) % 6 != 0 || ai.Unknown88 < 2 || ai.Unknown7C == 0) {
+    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(&ai) + 0x18) % 6 != 0 || ai.NumberOfRidersAllocated < 2 || ai.NumberOfPlayersAllocated == 0) {
         return;
     }
     int order[6];
     int keys[6];
     int mode = D_0027B810.Mode;
-    for (int i = 0; i < ai.Unknown88; i++) {
+    for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         order[i] = i;
         const tScoreView* score = &getScoreState(ai.Boarders[i])->View;
         switch (mode) {
@@ -114,22 +114,22 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
             break;
         default: {
             cBoarder* rider = ai.Boarders[i];
-            if (rider->Unknown418 >= 0) {
-                keys[i] = 0x7FFFFFFF - rider->Unknown418;
+            if (rider->FinishTime >= 0) {
+                keys[i] = 0x7FFFFFFF - rider->FinishTime;
             } else {
-                keys[i] = -EA::Math::floatToInt(rider->getDistanceLeft() + static_cast<float>(rider->Unknown110 * 20));
+                keys[i] = -EA::Math::floatToInt(rider->getDistanceLeft() + static_cast<float>(rider->RaceRanking * 20));
             }
             break;
         }
         }
     }
-    SORT_shell(ai.Unknown88, keys, order);
+    SORT_shell(ai.NumberOfRidersAllocated, keys, order);
     cBoarder* leader = ai.Boarders[order[0]];
-    if (leader->Unknown110) {
+    if (leader->RaceRanking) {
         D_002C56E8->func_00201B78(leader);
     }
-    for (int place = 0; place < ai.Unknown88; place++) {
-        ai.Boarders[order[place]]->Unknown110 = place;
+    for (int place = 0; place < ai.NumberOfRidersAllocated; place++) {
+        ai.Boarders[order[place]]->RaceRanking = place;
     }
 
     // How far the computer riders may run ahead of and behind a player, by their number.
@@ -141,13 +141,13 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
     case 0: {
         int first = order[0];
         int second = order[1];
-        for (int j = 0; j < ai.Unknown88; j++) {
-            ai.Boarders[j]->Unknown104 = -517.343933f;
-            ai.Boarders[j]->Unknown108 = 517.343933f;
+        for (int j = 0; j < ai.NumberOfRidersAllocated; j++) {
+            ai.Boarders[j]->LoCheckOffset = -517.343933f;
+            ai.Boarders[j]->HiCheckOffset = 517.343933f;
         }
-        ai.Boarders[first]->Unknown100 = second;
-        for (int k = 1; k < ai.Unknown88; k++) {
-            ai.Boarders[order[k]]->Unknown100 = order[k - 1];
+        ai.Boarders[first]->CheckID = second;
+        for (int k = 1; k < ai.NumberOfRidersAllocated; k++) {
+            ai.Boarders[order[k]]->CheckID = order[k - 1];
         }
         break;
     }
@@ -157,38 +157,38 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
         int players[6];
         int numComputers = 0;
         int numPlayers = 0;
-        for (int m = 0; m < ai.Unknown88; m++) {
-            if (ai.Boarders[order[m]]->Unknown41C) {
+        for (int m = 0; m < ai.NumberOfRidersAllocated; m++) {
+            if (ai.Boarders[order[m]]->Driver) {
                 players[numPlayers++] = order[m];
             } else {
                 computers[numComputers++] = order[m];
             }
         }
-        int perPlayer = ai.Unknown88 / ai.Unknown7C;
-        float length = gPaths.getMainPath()->Unknown38;
+        int perPlayer = ai.NumberOfRidersAllocated / ai.NumberOfPlayersAllocated;
+        float length = gPaths.getMainPath()->BaseDistanceLeft;
         if (length <= 0.0f) {
             length = 1.0f;
         }
         int player = 0;
-        for (int n = 0; n < ai.Unknown80; n++) {
+        for (int n = 0; n < ai.NumberOfComputersAllocated; n++) {
             cBoarder* rider = ai.Boarders[computers[n]];
             cBoarder* other = ai.Boarders[players[player]];
-            rider->Unknown100 = players[player];
-            float left = (length - rider->Unknown378) / length;
-            rider->Unknown108 = length;
-            rider->Unknown104 = -length;
-            if (rider->Unknown110 < other->Unknown110) {
+            rider->CheckID = players[player];
+            float left = (length - rider->MinDistanceLeft) / length;
+            rider->HiCheckOffset = length;
+            rider->LoCheckOffset = -length;
+            if (rider->RaceRanking < other->RaceRanking) {
                 float limit = mode == 2 ? behind2[computers[n]] : behind4[computers[n]];
                 if (limit < 0.0f) {
                     limit = length;
                 }
-                rider->Unknown108 = limit + left * 206.383484f;
+                rider->HiCheckOffset = limit + left * 206.383484f;
             } else {
                 float limit = mode == 2 ? ahead2[computers[n]] : ahead4[computers[n]];
                 if (0.0f < limit) {
                     limit = -length;
                 }
-                rider->Unknown104 = limit - left * 206.383484f;
+                rider->LoCheckOffset = limit - left * 206.383484f;
             }
             if ((n + 1) % perPlayer == 0) {
                 player++;
@@ -197,8 +197,8 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
         break;
     }
     default:
-        for (int r = 0; r < ai.Unknown88; r++) {
-            ai.Boarders[r]->Unknown100 = -1;
+        for (int r = 0; r < ai.NumberOfRidersAllocated; r++) {
+            ai.Boarders[r]->CheckID = -1;
         }
         break;
     }
@@ -209,8 +209,8 @@ INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DB8__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndRaceHandler::func_00103DB8(cAI& ai)
 {
-    for (int i = 0; i < ai.Unknown80; i++) {
-        ai.Unknown9C[i]->Unknown100 = -1;
+    for (int i = 0; i < ai.NumberOfComputersAllocated; i++) {
+        ai.Computers[i]->CheckID = -1;
     }
 }
 #endif
@@ -220,10 +220,10 @@ INCLUDE_ASM("_Unknown/tu_001037E0", func_00103DF8);
 // Works out, for each pair of riders, how far apart they are on the ground and the direction from each to the other.
 extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai)
 {
-    for (int i = 0; i < ai.Unknown88; i++) {
+    for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         cBoarder* rider = ai.Boarders[i];
         t4Vector position = getCentre(rider);
-        for (int j = i + 1; j < ai.Unknown88; j++) {
+        for (int j = i + 1; j < ai.NumberOfRidersAllocated; j++) {
             cBoarder* rival = ai.Boarders[j];
             t4Vector other = getCentre(rival);
             t4Vector offset;
@@ -231,11 +231,11 @@ extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai)
             float x = offset.Vector.X;
             float y = offset.Vector.Y;
             float distance = EA::Math::fSqrt(x * x + y * y);
-            rider->Slots[j].Unknown00 = distance;
-            rival->Slots[i].Unknown00 = distance;
+            rider->Slots[j].XYDist = distance;
+            rival->Slots[i].XYDist = distance;
             float angle = arcTangent(offset.Vector.Y, offset.Vector.X);
-            rider->Slots[j].Unknown04 = angle + 3.1415927f;
-            rival->Slots[i].Unknown04 = angle;
+            rider->Slots[j].Theta = angle + 3.1415927f;
+            rival->Slots[i].Theta = angle;
         }
     }
 }

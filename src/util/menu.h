@@ -11,6 +11,13 @@
 #include "bxassert.h"
 #include "render/ps2graphicsman.h"
 
+// SSX Tricky's names; only the values this game's code was seen to share.
+enum  {
+    kMenuItemActive = 1,
+    kMenuItemLocked = 8,
+    kMaxItems = 64,
+};
+
 class cMenu;
 class cMenuItem;
 class cMenuSys;
@@ -140,7 +147,7 @@ public:
     void renderUpArrow(const tRect& rect);
     void renderDownArrow(const tRect& rect);
 
-    /* 0x000 */ int Unknown000; // the graphics manager's draw layer, kept while the menu draws
+    /* 0x000 */ int SavedDrawLayer; // the graphics manager's draw layer, kept while the menu draws
     /* 0x004 */ int NumItems;
     /* 0x008 */ int FocusItem;
     /* 0x00C */ int TopItem;
@@ -320,7 +327,7 @@ public:
     /* 0x10 */ const char* Caption;
     /* 0x14 */ char* Text;
     /* 0x18 */ int Size;
-    /* 0x1C */ int Unknown1C;
+    /* 0x1C */ int Cursor;
 };
 
 // A non-selectable line showing a colour swatch and caption.
@@ -382,7 +389,7 @@ public:
     /* 0x554 */ cColorMenuItem Green;
     /* 0x574 */ cColorMenuItem Blue;
     /* 0x594 */ cRGBTitleMenuItem Title;
-    /* 0x5AC */ tRGB* Unknown5AC;  // a second colour that input() keeps equal to Color
+    /* 0x5AC */ tRGB* Mirror;  // a second colour that input() keeps equal to Color
 };
 
 // The error message box: the message, a gap and an "ok" item.

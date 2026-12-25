@@ -81,7 +81,7 @@ struct tDisplayMode {
     /* 0x84 */ unsigned int FrameHeight;
     /* 0x88 */ int FramePSM; // 0 is a 32 bit frame buffer, 1 is 24 bit
     /* 0x8C */ int ZPSM; // 0x31 is a 24 bit z buffer
-    /* 0x90 */ int Unknown90;
+    /* 0x90 */ int Interlace;
 };
 
 // The window of the current viewport in whole pixels.
@@ -102,18 +102,18 @@ struct tViewportWindow {
 
 // What func_001E9508 applies to the draw state through the setters of slots 55-62 (no names yet).
 struct tDrawStateSettings {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24;
-    /* 0x28 */ int Unknown28;
-    /* 0x2C */ int Unknown2C;
+    /* 0x00 */ int DepthMask;
+    /* 0x04 */ int DepthTest;
+    /* 0x08 */ int AlphaTest;
+    /* 0x0C */ float AlphaReference;
+    /* 0x10 */ int DrawLayer;
+    /* 0x14 */ int BlendMode;
+    /* 0x18 */ int AlphaSort;
+    /* 0x1C */ int AlphaSortKey;
+    /* 0x20 */ int Texture0;
+    /* 0x24 */ int Texture1;
+    /* 0x28 */ int TextureClamp0;
+    /* 0x2C */ int TextureClamp1;
 };
 
 // The list a graphics node is on (descriptive names; an enum because its store doesn't alias the lists' counts).
@@ -130,7 +130,7 @@ struct tGraphicsNode {
     /* 0x04 */ tGraphicsNode* Prev;
     /* 0x08 */ cGridMesh* Object; // deleted through its virtual destructor
     /* 0x0C */ eGraphicsList ListIndex;
-    /* 0x10 */ unsigned int Unknown10;
+    /* 0x10 */ unsigned int LastFrame;
 };
 
 // One strip of a grid mesh's packed vertex data (SSX 3's, unnamed there). Size 0x10.
@@ -193,7 +193,7 @@ public:
     /* 0x48 */ int m_iStripLen; // width * 2
     /* 0x4C */ cPS2GraphicsMan* m_pGfxMan;
     /* 0x50 */ bool mbOK; // IsOk returns it
-    /* 0x54 */ tGraphicsNode* Unknown54; // the node in the graphics manager's pool that DeleteGridMesh frees
+    /* 0x54 */ tGraphicsNode* Node; // the node in the graphics manager's pool that DeleteGridMesh frees
 };
 
 // The state of one GS draw call that the draw state manager (render/bxps2tex.h) compares and caches (0x1C bytes; the
@@ -203,23 +203,23 @@ class tPS2DrawState {
 public:
     void func_001EA138();
     virtual void func_001C71B0(); // resets every field to its default, 0xFFFF the two at 8 and 0xA
-    /* 0x00 */ unsigned long* Unknown00; // the packet that sets the shader up, 0 for none
-    /* 0x04 */ unsigned short Unknown04;
-    /* 0x06 */ int Unknown06 : 16;
-    /* 0x08 */ short Unknown08;
-    /* 0x0A */ short Unknown0A;
-    /* 0x0C */ unsigned char Unknown0C;
-    /* 0x0D */ unsigned char Unknown0D;
-    /* 0x0E */ unsigned int Unknown0E : 8;
-    /* 0x0F */ unsigned int Unknown0F : 8;
-    /* 0x10 */ unsigned int Unknown10 : 8; // the shader: which microprogram draws (its stores alias the ints, unlike a byte's)
-    /* 0x11 */ unsigned int Unknown11 : 8;
-    /* 0x12 */ unsigned int Unknown12 : 8;
-    /* 0x13 */ unsigned int Unknown13 : 8;
-    /* 0x14 */ unsigned char Unknown14;
-    /* 0x15 */ unsigned int Unknown15 : 8;
-    /* 0x16 */ unsigned int Unknown16 : 8;
-    /* 0x17 */ unsigned int Unknown17 : 8;
+    /* 0x00 */ unsigned long* ShaderPacket; // the packet that sets the shader up, 0 for none
+    /* 0x04 */ unsigned short AlphaSortKey;
+    /* 0x06 */ int AlphaReference : 16;
+    /* 0x08 */ short Texture0;
+    /* 0x0A */ short Texture1;
+    /* 0x0C */ unsigned char FixAlpha0;
+    /* 0x0D */ unsigned char FixAlpha1;
+    /* 0x0E */ unsigned int AlphaSort : 8;
+    /* 0x0F */ unsigned int DrawLayer : 8;
+    /* 0x10 */ unsigned int Shader : 8; // the shader: which microprogram draws (its stores alias the ints, unlike a byte's)
+    /* 0x11 */ unsigned int DepthMask : 8;
+    /* 0x12 */ unsigned int DepthTest : 8;
+    /* 0x13 */ unsigned int AlphaTest : 8;
+    /* 0x14 */ unsigned char TextureClamp0;
+    /* 0x15 */ unsigned int BlendMode0 : 8;
+    /* 0x16 */ unsigned int TextureClamp1 : 8;
+    /* 0x17 */ unsigned int BlendMode1 : 8;
 };
 
 // The draw state the manager keeps in a stack (Tricky's, 0x1C bytes; SSX 3's is 0x14) is the draw state manager's.
@@ -632,9 +632,9 @@ public:
     /* 0x61C */ float CurrentFarZ;
     /* 0x620 */ float SortZRange;
     /* 0x630 */ t4Vector SortZScale; // what CalcSortZ scales (w) and limits (x) its key with
-    /* 0x640 */ tUnknown640 Unknown640; // an enum or another type than int: func_001C72E8 keeps an int over a store to it
-    /* 0x644 */ int Unknown644;
-    /* 0x648 */ int Unknown648;
+    /* 0x640 */ tUnknown640 ModelSort; // an enum or another type than int: func_001C72E8 keeps an int over a store to it
+    /* 0x644 */ int EnvMapTexture;
+    /* 0x648 */ int EnvMapTexture2;
     /* 0x64C */ int NumDisplayModes;
     /* 0x650 */ int CurrentDisplayMode;
     /* 0x654 */ tDisplayMode* DisplayModes;
@@ -662,11 +662,11 @@ public:
     /* 0x6B8 */ int DisplayMagH; // the display's horizontal magnification, less one (SSX 3's name)
     /* 0x6BC */ int FrameBufferPages; // the size of the frame buffer in 8 KB pages (SSX 3's name)
     /* 0x6C0 */ int ZBufferPages; // SSX 3's name
-    /* 0x6C4 */ int Unknown6C4;
+    /* 0x6C4 */ int FrameCount;
     /* 0x6C8 */ int FrameBufferBase; // the pages the two buffers start at (SSX 3's names)
     /* 0x6CC */ int DisplayBufferBase;
     /* 0x6D0 */ unsigned int FrameBufferPage; // the frame buffer's base (SSX 3's name)
-    /* 0x6D4 */ int Unknown6D4;
+    /* 0x6D4 */ int DisplayBufferPage;
     /* 0x6D8 */ volatile int KickState;
     /* 0x6DC */ volatile eVifBufState VifBufState[2];
     /* 0x6E4 */ volatile int ActiveVifBuf; // the packet buffer being sent (RunDmaKickThread)
@@ -682,10 +682,10 @@ public:
     /* 0x70C */ char Unknown70C[0x4];
     /* 0x710 */ char ThreadStack[0x1000]; // the render thread's stack (SSX 3's name)
     /* 0x1710 */ int ZBufferPage; // the page the z buffer starts at (SSX 3's name)
-    /* 0x1714 */ int Unknown1714; // four values the texture manager is set up with (func_001E1090)
-    /* 0x1718 */ int Unknown1718;
-    /* 0x171C */ int Unknown171C;
-    /* 0x1720 */ int Unknown1720;
+    /* 0x1714 */ int TextureMemory; // four values the texture manager is set up with (func_001E1090)
+    /* 0x1718 */ int TextureMemorySize;
+    /* 0x171C */ int High8Memory;
+    /* 0x1720 */ int High8MemorySize;
     /* 0x1724 */ unsigned int ScreenClearColour; // 0x00BBGGRR
     /* 0x1730 */ t4Matrix ScreenMatrix;    // view space to GS coordinates (SSX 3's descriptive names)
     /* 0x1770 */ t4Matrix ScreenNetMatrix; // ScreenMatrix * view
@@ -709,7 +709,7 @@ public:
 struct tBxVertex {
     /* 0x00 */ float U;
     /* 0x04 */ float V;
-    /* 0x08 */ float Unknown08;
+    /* 0x08 */ float Q;
     /* 0x0C */ float Unknown0C;
     /* 0x10 */ unsigned int R;
     /* 0x14 */ unsigned int G;

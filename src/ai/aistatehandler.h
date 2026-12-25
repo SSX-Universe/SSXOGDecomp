@@ -82,8 +82,8 @@ public:
     void func_00102AA0(cAI& ai);
     void func_00102AF8(cAI& ai);
 
-    /* 0x4 */ tEndRaceStep Unknown04; // the step of the sequence
-    /* 0x8 */ int Unknown08;          // how the race ended
+    /* 0x4 */ tEndRaceStep Step; // the step of the sequence; descriptive name
+    /* 0x8 */ int FirstScene;          // how the race ended; descriptive name
 };
 
 // The lesson handlers and the replay one are defined in other files.

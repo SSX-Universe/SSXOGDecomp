@@ -26,7 +26,7 @@ struct tChannelRecord {
 
 // An animation. Only the members used by decompiled code are declared.
 struct tAnimRecord {
-    /* 0x00 */ float Unknown00[6]; // the first values of channels 0-5, the angles in degrees
+    /* 0x00 */ float StartValues[6]; // the first values of channels 0-5, the angles in degrees; descriptive name
     /* 0x18 */ int m_ChannelMask;
     /* 0x1C */ int m_NumChannels;
     /* 0x20 */ tChannelRecord** m_pChannels;

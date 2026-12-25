@@ -45,8 +45,8 @@ public:
     /* 0x4B0 */ float Alpha;
     /* 0x4B4 */ float Density;
     /* 0x4B8 */ float CellSize;
-    /* 0x4BC */ float Unknown4BC;
-    /* 0x4C0 */ float Unknown4C0;
+    /* 0x4BC */ float RangeFirst; // descriptive name
+    /* 0x4C0 */ float RangeSecond; // descriptive name
 };
 #endif
 
@@ -59,8 +59,8 @@ cSnowFallMan::cSnowFallMan(int bucket) : cBxObjNode(bucket)
     Density = 0.5f;
     Alpha = 0.1875f;
     CellSize = 350.0f;
-    Unknown4BC = 2.0f;
-    Unknown4C0 = 3.0f;
+    RangeFirst = 2.0f;
+    RangeSecond = 3.0f;
     initCells();
 }
 #endif
@@ -73,8 +73,8 @@ void cSnowFallMan::initCells()
     tSnowBoxData* cell = &Cells[0][0][0];
     for (int i = 0; i < 8; i++, cell++) {
         cell->Count = count;
-        cell->Unknown04 = Unknown4BC + Unknown4BC - Unknown4C0;
-        cell->Unknown08 = Unknown4C0 - Unknown4BC;
+        cell->Unknown04 = RangeFirst + RangeFirst - RangeSecond;
+        cell->Unknown08 = RangeSecond - RangeFirst;
         cell->Seed.Vector.X = frand(1.0f, 2.0f);
         cell->Seed.Vector.Z = frand(1.0f, 2.0f);
         cell->Seed.Vector.W = frand(1.0f, 2.0f);
@@ -129,12 +129,12 @@ INCLUDE_ASM("visualfx/snowfall", setRange__12cSnowFallManff);
 #ifdef SKIP_ASM
 void cSnowFallMan::setRange(float first, float second)
 {
-    Unknown4BC = first;
-    Unknown4C0 = second;
+    RangeFirst = first;
+    RangeSecond = second;
     tSnowBoxData* cell = &Cells[0][0][0];
     for (int i = 0; i < 8; i++, cell++) {
-        cell->Unknown04 = Unknown4BC + Unknown4BC - Unknown4C0;
-        cell->Unknown08 = Unknown4C0 - Unknown4BC;
+        cell->Unknown04 = RangeFirst + RangeFirst - RangeSecond;
+        cell->Unknown08 = RangeSecond - RangeFirst;
     }
 }
 #endif
@@ -248,11 +248,11 @@ INCLUDE_ASM("visualfx/snowfall", render__12cSnowFallMan);
 // Draws the snow around the current view.
 void cSnowFallMan::render()
 {
-    if (!D_002852F8.getGame()->Unknown70) {
+    if (!D_002852F8.getGame()->IsSnowing) {
         return;
     }
     tGameView* view = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView];
-    float density = *reinterpret_cast<float*>(reinterpret_cast<char*>(view->Unknown14) + 0x18);
+    float density = *reinterpret_cast<float*>(reinterpret_cast<char*>(view->Boarder) + 0x18);
     if (density != Density) {
         setDensity(density);
     }
@@ -263,7 +263,7 @@ void cSnowFallMan::render()
     int z = static_cast<int>(EA::Math::fFloor(position.Vector.Z / CellSize + 0.5f));
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED28(0, 0, 0.08f);
-    D_00295E90.func_0011ED48(5);
+    D_00295E90.func_0011ED48(GM_BLEND_ADD);
     D_00295E90.func_0011ECD8(static_cast<int*>(D_002852F8.getGame()->Unknown7C)[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);

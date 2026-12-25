@@ -12,7 +12,7 @@ cFont::cFont()
     TextureID = -1;
     Glyphs = 0;
     ScaleY = ScaleX = 1.0f;
-    Unknown00 = 0;
+    MemFlags = 0;
 }
 #endif
 
@@ -38,7 +38,7 @@ INCLUDE_ASM("render/fontload", loadFont__5cFontPCci);
 #ifdef SKIP_ASM
 void cFont::loadFont(const char* fileName, int memFlags)
 {
-    Unknown00 = memFlags;
+    MemFlags = memFlags;
     char* data = static_cast<char*>(REAL__loadfileadr_(fileName, memFlags ? 0 : 0x10));
     linkFont(data, 0, 0);
     delete[] data;

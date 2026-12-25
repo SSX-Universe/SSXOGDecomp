@@ -361,8 +361,8 @@ public:
     /* 0x1270 */ char Unknown1270[8];
     /* 0x1278 */ tRaceRoster Roster;
     /* 0x1508 */ tRiderSlot Slots[4];
-    /* 0x1648 */ cWorldCircuit Unknown1648;
-    /* 0x1664 */ int Unknown1664; // set when there is something to save
+    /* 0x1648 */ cWorldCircuit Circuit;
+    /* 0x1664 */ int HasUnsavedChanges; // set when there is something to save; descriptive name
     /* 0x1668 */ int Unknown1668;
     /* 0x166C */ int Unknown166C;
     /* 0x1670 */ int Unknown1670;

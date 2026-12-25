@@ -18,7 +18,7 @@ public:
     void update(); // passes the level to the pad and lets it fade
 
     /* 0x0 */ cPadDevice* Pad;
-    /* 0x4 */ float Unknown4; // the rumble's level
+    /* 0x4 */ float Level; // the rumble's level; descriptive name
 };
 #endif
 
@@ -183,7 +183,7 @@ INCLUDE_ASM("object/broadphasebox", __10cPadRumbleP10cPadDevice);
 cPadRumble::cPadRumble(cPadDevice* pad)
 {
     Pad = pad;
-    Unknown4 = 0.0f;
+    Level = 0.0f;
 }
 #endif
 
@@ -193,11 +193,11 @@ INCLUDE_ASM("object/broadphasebox", addHit__10cPadRumbleRC8t4VectorT1);
 void cPadRumble::addHit(const t4Vector& velocity, const t4Vector& normal)
 {
     float level = bracket(0.0f, velocity * normal * -1.3888888f, 2.0f);
-    if (level > 0.3f && !(D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback())) {
+    if (level > 0.3f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
         Pad->func_0017AA58(1, static_cast<int>(bracket(0.02f, level * 1.6666666f, 0.1f) * 60.0f));
     }
-    if (Unknown4 < level) {
-        Unknown4 = level;
+    if (Level < level) {
+        Level = level;
     }
 }
 #endif
@@ -206,10 +206,10 @@ INCLUDE_ASM("object/broadphasebox", addAmount__10cPadRumblef);
 #ifdef SKIP_ASM
 void cPadRumble::addAmount(float amount)
 {
-    if (amount > 0.5f && !(D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback())) {
+    if (amount > 0.5f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
         Pad->func_0017AA58(1, static_cast<int>(bracket(0.02f, amount * 1.6666666f, 0.1f) * 60.0f));
     }
-    Unknown4 = bracket(Unknown4, amount + 0.8f, 2.0f);
+    Level = bracket(Level, amount + 0.8f, 2.0f);
 }
 #endif
 
@@ -217,10 +217,10 @@ INCLUDE_ASM("object/broadphasebox", update__10cPadRumble);
 #ifdef SKIP_ASM
 void cPadRumble::update()
 {
-    if (Unknown4 > 0.0f && !(D_002852F8.getGame()->Unknown38 && D_002852F8.getGame()->Unknown38->isPlayback())) {
-        Pad->func_0017AA60(2, Unknown4 > 1.0f ? 1.0f : Unknown4);
-        Unknown4 = Unknown4 * 0.98333335f - 0.025f;
-        if (Unknown4 <= 0.0f) {
+    if (Level > 0.0f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
+        Pad->func_0017AA60(2, Level > 1.0f ? 1.0f : Level);
+        Level = Level * 0.98333335f - 0.025f;
+        if (Level <= 0.0f) {
             Pad->func_0017AA60(-1, 0.0f);
         }
     } else {

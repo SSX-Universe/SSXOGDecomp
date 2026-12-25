@@ -13,8 +13,8 @@ struct tMemBlock {
         /* 0x4 */ tMemBlock* Next;
         /* 0x4 */ const char* Name;
     };
-    /* 0x8 */ int Unknown08; // the allocation's last two arguments (SSX 3's PSP build has a file and a line)
-    /* 0xC */ int Unknown0C;
+    /* 0x8 */ int File; // the allocation's last two arguments (SSX 3's PSP build has a file and a line)
+    /* 0xC */ int Line;
 };
 
 // One group of fixed-size blocks (SSX 3's names, in Tricky's older order). Size 0x10.

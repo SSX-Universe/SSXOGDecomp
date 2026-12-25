@@ -8,6 +8,20 @@
 #include "ai/trickname.h"
 #include "replay/recordheader.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum eHUDFXID {
+    kHFX_None = 0,
+    kHFX_LosePoints = 1,
+    kHFX_EarnPoints = 2,
+    kHFX_EarnRepeatPoints = 3,
+    kHFX_AwardPoints = 6,
+    kHFX_TrickName = 7,
+    kHFX_RepeatTrickName = 8,
+    kHFX_TimeBonus = 9,
+    kHFX_TrickMultiplier = 12,
+    kHFX_LapsLeft = 13,
+};
+
 class cBoarder;
 class cBxReplayFrame;
 
@@ -24,16 +38,16 @@ public:
     ~cAirPredictor() {}
     // Descriptive name. In line in the rider's constructor (__8cBoarder), which stores through a pointer to this
     // object kept in a register: a direct store to the rider's member doesn't give that.
-    void setRider(cBoarder* rider) { Unknown60 = rider; }
+    void setRider(cBoarder* rider) { Rider = rider; }
     // Descriptive name: a copy, as cBxCamera::func_00174010 has in line.
-    t3Vector getUnknown10() const { return asVector3(Unknown10); }
+    t3Vector getUnknown10() const { return asVector3(GuessLandPosition); }
     // In line in resolve__14cWipeOutMotion, which reaches the two through a pointer to this object, and the members
     // after them directly.
-    float getUnknown08() const { return Unknown08; }
-    float getUnknown4C() const { return Unknown4C; }
-    float getUnknown50() const { return Unknown50; }
-    int getUnknown40() const { return Unknown40; }
-    float getUnknown44() const { return Unknown44; } // in line in cBXAudio::Lift, through a pointer too
+    float getUnknown08() const { return AirTimeLeft; }
+    float getUnknown4C() const { return CurAirTime; }
+    float getUnknown50() const { return ApexTimeLeft; }
+    int getUnknown40() const { return GuessLandSurface; }
+    float getUnknown44() const { return TotalAirTime; } // in line in cBXAudio::Lift, through a pointer too
     void reset();
     void startLaunchIntoAir();
     void updateTimes();
@@ -41,17 +55,17 @@ public:
     void writeToReplayFrame(cBxReplayFrame* frame);
     void func_0010E648(cBxReplayFrame* frame);
 
-    /* 0x08 */ float Unknown08; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel)
-    /* 0x10 */ t4Vector Unknown10; // where he lands
-    /* 0x20 */ t4Vector Unknown20; // his velocity then; compared with where he faces
-    /* 0x30 */ t4Vector Unknown30; // a direction: the rider's normal is this, tipped up (func_0011DB00)
-    /* 0x40 */ int Unknown40;      // a type
-    /* 0x44 */ float Unknown44; // the audio reads it at the rider's 0x57F4 (func_002174F8)
-    /* 0x48 */ float Unknown48;
-    /* 0x4C */ float Unknown4C; // the audio fades the music over it and Unknown50 (func_0021B828)
-    /* 0x50 */ float Unknown50;
+    /* 0x08 */ float AirTimeLeft; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel); descriptive name
+    /* 0x10 */ t4Vector GuessLandPosition; // where he lands
+    /* 0x20 */ t4Vector GuessLandVelocity; // his velocity then; compared with where he faces
+    /* 0x30 */ t4Vector GuessLandNormal; // a direction: the rider's normal is this, tipped up (func_0011DB00)
+    /* 0x40 */ int GuessLandSurface;      // a type
+    /* 0x44 */ float TotalAirTime; // the audio reads it at the rider's 0x57F4 (func_002174F8)
+    /* 0x48 */ float ApexTime;
+    /* 0x4C */ float CurAirTime; // the audio fades the music over it and ApexTimeLeft (func_0021B828)
+    /* 0x50 */ float ApexTimeLeft; // descriptive name
     /* 0x54 */ char Unknown54[0xC];
-    /* 0x60 */ cBoarder* Unknown60; // the rider
+    /* 0x60 */ cBoarder* Rider; // the rider; descriptive name
     /* 0x64 */ char Unknown64[0xC];
 };
 // descriptive name
@@ -67,14 +81,14 @@ struct tRiderScoreEvent {
         Value = value;
         Duration = duration;
         Time = 0.0f;
-        Unknown10 = arg;
+        BasePoints = arg;
     }
 
     /* 0x00 */ int Type;
     /* 0x04 */ int Value; // descriptive name: what the HUD shows, mostly points
     /* 0x08 */ float Duration; // descriptive names: the HUD shakes by Time / Duration
     /* 0x0C */ float Time;
-    /* 0x10 */ int Unknown10; // points; they pick the colour the HUD draws a landed score in
+    /* 0x10 */ int BasePoints; // points; they pick the colour the HUD draws a landed score in
 };
 
 // The counts of a rider's run (unnamed): the part at 0x74 of cRiderMetrix, cleared in one go.
@@ -185,20 +199,20 @@ public:
     /* 0x000 */ int StateSize;
     /* 0x004 */ int StateMarker;
     /* 0x008 */ int Unknown08;
-    /* 0x00C */ int Unknown0C;
-    /* 0x010 */ int Unknown10;
+    /* 0x00C */ int ScoreIsZero; // descriptive name
+    /* 0x010 */ int InitTrickIsFakie;
     /* 0x014 */ int Unknown14;
     /* 0x018 */ int Unknown18;
-    /* 0x01C */ int Unknown1C;
-    /* 0x020 */ float Unknown20; // the trick's points, in ten thousands over 0.679
+    /* 0x01C */ int InitTrickRailslideMode;
+    /* 0x020 */ float CurTrickPower; // the trick's points, in ten thousands over 0.679
     /* 0x024 */ float Multiplier;
     /* 0x028 */ float Unknown28;
     /* 0x02C */ int Spin;
     /* 0x030 */ int Flip;
-    /* 0x034 */ int Unknown34;
-    /* 0x038 */ int Unknown38;
+    /* 0x034 */ int CurGrabHoldTicks; // descriptive name
+    /* 0x038 */ int CurTrickRailTicks; // descriptive name
     /* 0x03C */ int Unknown3C;
-    /* 0x040 */ int Unknown40;
+    /* 0x040 */ int CurTrickAirTicks;
     /* 0x044 */ int BestSpin;
     /* 0x048 */ int BestFlip;
     /* 0x04C */ int Grabs[3];

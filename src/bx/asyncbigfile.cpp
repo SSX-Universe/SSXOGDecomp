@@ -91,10 +91,10 @@ bool cBigFile::close()
 INCLUDE_ASM("bx/asyncbigfile", __13cAsyncBigFile);
 #ifdef SKIP_ASM
 // This game's has no lock around the request table (Tricky's makes one here).
-cAsyncBigFile::cAsyncBigFile() : Unknown00(1), Unknown04(0), Unknown0C(false)
+cAsyncBigFile::cAsyncBigFile() : IsOpen(1), ArchiveHandle(0), OneAtATime(false)
 {
-    Unknown08 = 0;
-    Unknown0C = true;
+    IsLoading = 0;
+    OneAtATime = true;
 }
 #endif
 
@@ -119,8 +119,8 @@ INCLUDE_ASM("bx/asyncbigfile", func_00219390__FiiP13cAsyncBigFile);
 void func_00219390(int operation, int status, cAsyncBigFile* file)
 {
     ASSERT(status == 1);
-    file->Unknown00 = 1;
-    file->Unknown04 = FILESYS_completeop(operation);
+    file->IsOpen = 1;
+    file->ArchiveHandle = FILESYS_completeop(operation);
     file->func_00219528();
 }
 #endif
@@ -130,7 +130,7 @@ INCLUDE_ASM("bx/asyncbigfile", func_002193D8__FiiP13cAsyncBigFile);
 void func_002193D8(int operation, int status, cAsyncBigFile* file)
 {
     ASSERT(status == 1);
-    file->Unknown00 = 0;
+    file->IsOpen = 0;
     FILESYS_completeop(operation);
 }
 #endif
@@ -187,9 +187,9 @@ void func_00219408(int handle)
                 callback(gBigFileRequests[i].CallbackData, data);
             }
             cAsyncBigFile* owner = gBigFileRequests[i].Owner;
-            if (owner->Unknown0C) {
+            if (owner->OneAtATime) {
                 ASSERT(owner != 0);
-                owner->Unknown08 = 0;
+                owner->IsLoading = 0;
                 owner->func_00219528();
             }
         }
@@ -202,10 +202,10 @@ INCLUDE_ASM("bx/asyncbigfile", func_00219528__13cAsyncBigFile);
 // Starts loading the queued requests of this file: all of them, or one at a time when Unknown0C is set.
 void cAsyncBigFile::func_00219528()
 {
-    if (Unknown0C && Unknown08) {
+    if (OneAtATime && IsLoading) {
         return;
     }
-    if (!Unknown00) {
+    if (!IsOpen) {
         return;
     }
     for (int i = 0; i < 50; i++) {
@@ -213,8 +213,8 @@ void cAsyncBigFile::func_00219528()
             gBigFileRequests[i].Handle = ASYNCFILE_load(gBigFileRequests[i].Path, gBigFileRequests[i].Flags);
             gBigFileRequests[i].Status = 2;
             ASYNCFILE_setcallback(gBigFileRequests[i].Handle, func_00219408);
-            if (Unknown0C) {
-                Unknown08 = 1;
+            if (OneAtATime) {
+                IsLoading = 1;
                 return;
             }
         }
@@ -361,7 +361,7 @@ void cAsyncBigFile::func_00219D50(int index)
         delete[] gBigFileRequests[index].Buffer;
     }
     MEM_fill(&gBigFileRequests[index], 0, sizeof(tBigFileRequest));
-    Unknown08 = 0;
+    IsLoading = 0;
 }
 #endif
 
@@ -377,7 +377,7 @@ INCLUDE_ASM("bx/asyncbigfile", _$_14cMemoryBigFile);
 #ifdef SKIP_ASM
 cMemoryBigFile::~cMemoryBigFile()
 {
-    Unknown00 = 0;
+    IsOpen = 0;
     close();
 }
 #endif

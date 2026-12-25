@@ -38,13 +38,13 @@ INCLUDE_ASM("ai/motion/railslidemotion", gainFocus__16cRailSlideMotioni);
 #ifdef SKIP_ASM
 void cRailSlideMotion::gainFocus(int previous)
 {
-    bool isShort = Unknown1DC != 3 && Unknown1DC != 4;
+    bool isShort = RailslideMode != 3 && RailslideMode != 4;
     if (isShort) {
-        cRailSlideMotionState::Unknown08 = 40.0f;
+        cRailSlideMotionState::RailLeanAngle = 40.0f;
     } else {
-        cRailSlideMotionState::Unknown08 = 103.0f;
+        cRailSlideMotionState::RailLeanAngle = 103.0f;
     }
-    Unknown0C = 0.0f;
+    RailTime = 0.0f;
 }
 #endif
 
@@ -62,47 +62,47 @@ static inline tquat& identityRotation(tquat& q)
 void cRailSlideMotion::resolve()
 {
     tIntersectInfo info;
-    float time = Unknown12C * (1.0f / 60.0f);
-    t4Vector direction = Unknown150 / Unknown160;
+    float time = TimeWarp * (1.0f / 60.0f);
+    t4Vector direction = Velocity / Unknown160;
     bool onRail = false;
-    if (func_0021C970(&gCourseData, Unknown140, direction, &info)) {
-        Unknown290 = info.Stype;
+    if (func_0021C970(&gCourseData, Position, direction, &info)) {
+        SurfaceType = info.Stype;
         if (direction * info.Inorm < 0.0f) {
             info.Inorm *= -1.0f;
         }
-        Unknown2D0 = info.Ipos;
+        SurfacePos = info.Ipos;
         float grip = Unknown160 < 555.55554f ? 0.5f : Unknown160 * (0.5f / 555.55554f);
-        bool isShort = Unknown1DC != 3 && Unknown1DC != 4;
+        bool isShort = RailslideMode != 3 && RailslideMode != 4;
         float reach = 103.0f;
         float grip2 = grip * grip;
         if (isShort) {
             reach = 40.0f;
         }
-        t4Vector toRail = info.Ipos - Unknown140;
-        float side = toRail * Unknown190;
+        t4Vector toRail = info.Ipos - Position;
+        float side = toRail * Side;
         if (EA::Math::fAbs(side) < reach) {
             onRail = true;
-            Unknown0C += time;
-            float along = bracket(-8.333333f, toRail * Unknown1A0, 8.333333f);
-            Unknown140 += Unknown1A0 * along;
+            RailTime += time;
+            float along = bracket(-8.333333f, toRail * Up, 8.333333f);
+            Position += Up * along;
             float blend = time * 30.0f;
-            float speedAlong = Unknown150 * info.Inorm;
+            float speedAlong = Velocity * info.Inorm;
             t4Vector railVelocity = info.Inorm * speedAlong;
-            Unknown150 = railVelocity * blend + Unknown150 * (1.0f - blend);
+            Velocity = railVelocity * blend + Velocity * (1.0f - blend);
 
             static t4Vector gravity(0.0f, 0.0f, -980.0f, 0.0f);
             t4Vector accel = info.Inorm * (gravity * info.Inorm) - railVelocity * 0.0f;
-            if (0.0f < Unknown130) {
-                accel += info.Inorm * (Unknown130 * (0.0f < speedAlong ? 2500.0f : -2500.0f));
+            if (0.0f < BoostWarp) {
+                accel += info.Inorm * (BoostWarp * (0.0f < speedAlong ? 2500.0f : -2500.0f));
             }
-            Unknown150 += accel * time;
-            Unknown140 += Unknown150 * time;
+            Velocity += accel * time;
+            Position += Velocity * time;
 
             float balance = bracket(0.5f, grip, 2.0f) * 186.786316f;
-            float push = (Unknown1A0.Vector.Z < 0.0f ? Unknown214.X : -Unknown214.X) * balance;
+            float push = (Up.Vector.Z < 0.0f ? Lean.X : -Lean.X) * balance;
             bool steep = 0.92f < EA::Math::fAbs(info.Inorm.Vector.Z);
             float rate;
-            if (Unknown0C < 0.6f || steep) {
+            if (RailTime < 0.6f || steep) {
                 rate = -5.0f;
             } else {
                 rate = 1.81535232f;
@@ -121,23 +121,23 @@ void cRailSlideMotion::resolve()
                 }
             }
             push -= amount * scale;
-            Unknown140 += Unknown190 * (push * time);
+            Position += Side * (push * time);
 
             float sine;
             float cosine;
-            fSinCos(side * 0.261799395f / cRailSlideMotionState::Unknown08, &sine, &cosine);
+            fSinCos(side * 0.261799395f / cRailSlideMotionState::RailLeanAngle, &sine, &cosine);
             t4Vector normal;
             if (!steep) {
                 normal = !(t4Vector(0.0f, 0.0f, 1.0f, 0.0f) - info.Inorm * info.Inorm.Vector.Z);
-                if (normal * Unknown1A0 < 0.0f) {
+                if (normal * Up < 0.0f) {
                     normal *= -1.0f;
                 }
             } else {
-                t4Vector tangent = !(Unknown1A0 % info.Inorm);
+                t4Vector tangent = !(Up % info.Inorm);
                 t4Vector upward = info.Inorm % tangent;
                 normal = upward * cosine - tangent * sine;
             }
-            Unknown2A0 = normal;
+            GroundNormal = normal;
             t4Vector across = normal % info.Inorm;
             t4Vector facing = normal * cosine + across * sine;
             tquat rotation;
@@ -145,26 +145,26 @@ void cRailSlideMotion::resolve()
             rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), facing);
             t4Vector ahead(0.0f, 1.0f, 0.0f, 0.0f);
             rotation.prerotateto(rotation.xform(ahead), info.Inorm);
-            Unknown170 = slerp(Unknown170, rotation, 1.0f / 12.0f);
+            Rotation = slerp(Rotation, rotation, 1.0f / 12.0f);
             updateOrientationImplicit();
         } else {
-            Unknown150 -= Unknown190 * (side * 1.81535232f);
+            Velocity -= Side * (side * 1.81535232f);
         }
-        Unknown160 = ~Unknown150;
+        Unknown160 = ~Velocity;
     }
     if (!onRail) {
-        bool fakie = Unknown1B4 != reinterpret_cast<tRiderEntryView*>(Unknown464)->Unknown28;
-        flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, Unknown1DC, 0, 0));
+        bool fakie = IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28;
+        flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, RailslideMode, 0, 0));
         func_00115308();
-        Unknown1F0.set(1.0f - Unknown208.X);
+        AirCycle.set(1.0f - Crouch.X);
         func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
-        setMotionState(1);
+        setMotionState(MS_Air);
         setControlState(0x13);
     } else {
-        Unknown470.setSphMask(3);
+        SphereTree.setSphMask(3);
         checkObjectCollisions();
         checkTerrainCollision();
-        Unknown470.setSphMask(0xFFFFFFFF);
+        SphereTree.setSphMask(0xFFFFFFFF);
     }
 }
 #endif

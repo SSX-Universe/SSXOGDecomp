@@ -11,6 +11,23 @@
 #include "common.h"
 #include "bxassert.h"
 
+// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+enum tBucket {
+    kBucket_Background = 0,
+    kBucket_Models = 1,
+    kBucket_Effects = 2,
+    kBucket_Objects = 3,
+    kBucket_Emitters = 4,
+    kBucket_PreAI = 5,
+    kBucket_Lesson = 6,
+    kBucket_AI = 7,
+    kBucket_Riders = 8,
+    kBucket_Cameras = 9,
+    kBucket_PostAI = 11,
+    kBucket_Dead = 13,
+    kNumBuckets = 14,
+};
+
 // The saved form of a replay block's first word (SSX 3's tFramePtrSave).
 struct tFramePtrSave {
     /* 0x0 */ int Type;

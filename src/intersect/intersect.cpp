@@ -157,7 +157,7 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
                                 ASSERT(index >= 0 && index < table->NumGroups);
                                 hint->Unknown08 = index;
                                 hint->Unknown0A = i;
-                                hint->Unknown0C = j;
+                                hint->PatchIndex = j;
                             }
                             if (EA::Math::fAbs(t - ideal) < EA::Math::fAbs(best - ideal) &&
                                 !test->IsIgnored(normal, t)) {

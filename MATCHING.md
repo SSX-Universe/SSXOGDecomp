@@ -12,8 +12,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Functions | about 4,800 (the Ghidra server's count; splat labels 6,595 starts, which over-splits) |
 | Split into source files | 5769, in 287 units |
 | With C++ | 5769 |
-| Matching | 4847 |
-| Code matching | 675,032 of 1,483,352 bytes of `.text` (45.51%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 4849 |
+| Code matching | 675,496 of 1,483,352 bytes of `.text` (45.54%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 60,480 of 291,824 bytes of `.data`, `.rodata` and `.sdata` (20.72%), without the 16,000 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 2,824 of 5,769 (48.95%): 2,172 original names, 652 created (`scripts/name_progress.py`) |
 | Named variables | 312 of 974 (32.03%): 247 original names, 65 created (`scripts/name_progress.py`) |
@@ -62,7 +62,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/wipeoutmotion` | 30 | 30 | 27 |
 | `_Unknown/tu_00145CC8` | 149 | 149 | 132 |
 | `ai/boarderanim` | 136 | 136 | 116 |
-| `main/gamedata` | 98 | 98 | 81 |
+| `main/gamedata` | 98 | 98 | 82 |
 | `_Unknown/tu_00157290` | 14 | 14 | 11 |
 | `main/raceprogress` | 25 | 25 | 15 |
 | `camera/bxcamera` | 54 | 54 | 37 |
@@ -152,7 +152,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_001F6108` | 1 | 1 | 0 |
 | `sound/banksys` | 11 | 11 | 10 |
 | `_Unknown/tu_001F7358` | 1 | 1 | 1 |
-| `sound/bxaudio` | 151 | 151 | 143 |
+| `sound/bxaudio` | 151 | 151 | 144 |
 | `sound/controller` | 7 | 7 | 7 |
 | `sound/fileparser` | 19 | 19 | 19 |
 | `sound/monitor` | 23 | 23 | 23 |
@@ -439,10 +439,10 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00145CC8` | `func_00146DF0__14cUnknown146910` | 87.9% |
 | `_Unknown/tu_00145CC8` | `func_00146EC8__14cUnknown146910` | 87.0% |
 | `_Unknown/tu_00145CC8` | `func_00146FB0__14cUnknown146910` | 83.6% |
-| `_Unknown/tu_00145CC8` | `func_00147138__FPvi` | 71.3% |
-| `_Unknown/tu_00145CC8` | `func_00147440` | 89.7% |
+| `_Unknown/tu_00145CC8` | `func_00147138__FPvi` | 72.3% |
+| `_Unknown/tu_00145CC8` | `func_00147440` | 90.2% |
 | `_Unknown/tu_00145CC8` | `func_00147670` | 57.2% |
-| `_Unknown/tu_00145CC8` | `func_001478C8` | 71.6% |
+| `_Unknown/tu_00145CC8` | `func_001478C8` | 79.1% |
 | `_Unknown/tu_00145CC8` | `func_00147A28` | 86.7% |
 | `_Unknown/tu_00145CC8` | `func_00147B18` | 61.4% |
 | `_Unknown/tu_00145CC8` | `func_00147BF8` | 62.5% |
@@ -473,15 +473,14 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/gamedata` | `func_00152DF8__9cGameData` | 98.3% |
 | `main/gamedata` | `resetOptions__9cGameData` | 99.2% |
 | `main/gamedata` | `func_00154078` | 81.1% |
-| `main/gamedata` | `func_00154260__9cGameData` | 93.4% |
+| `main/gamedata` | `func_00154260__9cGameData` | 93.5% |
 | `main/gamedata` | `func_00154B78` | 89.3% |
 | `main/gamedata` | `func_00154CC8__9cGameDataii` | 75.3% |
 | `main/gamedata` | `func_00154E18__9cGameDataii` | 66.3% |
 | `main/gamedata` | `func_00155010__9cGameDataiiP14tAIUnknownStat` | 82.1% |
 | `main/gamedata` | `func_00155D30__9cGameData` | 82.9% |
 | `main/gamedata` | `func_00156358__9cGameDataP9tRiderDefP12tRiderRecord` | 75.0% |
-| `main/gamedata` | `func_00156718__9cGameData` | 96.5% |
-| `main/gamedata` | `func_00156990__9cGameData` | 98.0% |
+| `main/gamedata` | `func_00156718__9cGameData` | 99.4% |
 | `main/gamedata` | `func_00156B88__9cGameDatai` | 78.3% |
 | `main/gamedata` | `func_00156E18__9cGameData` | 31.8% |
 | `main/gamedata` | `func_00156FE0__9cGameData` | 64.0% |
@@ -881,9 +880,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/bxps2tex` | `layOutMemory__10cPS2TexManiiii` | 95.3% |
 | `render/bxps2tex` | `EnsureResident__10cPS2TexManiiRPUl` | 98.1% |
 | `render/bxps2tex` | `UploadImage__10cPS2TexManii` | 85.5% |
-| `render/bxps2tex` | `AddUploadPacket__10cPS2TexManiRPUli` | 64.1% |
+| `render/bxps2tex` | `AddUploadPacket__10cPS2TexManiRPUli` | 66.7% |
 | `render/bxps2tex` | `func_001D32B8__16cPS2DrawStateMani` | 99.6% |
-| `render/bxps2tex` | `func_001D3AA0__16cPS2DrawStateManRPUl` | 74.4% |
+| `render/bxps2tex` | `func_001D3AA0__16cPS2DrawStateManRPUl` | 73.7% |
 | `render/bxps2tex` | `func_001D3DD8__16cPS2DrawStateManP14tDrawStateNodeiiRPUl` | 93.8% |
 | `render/bxps2tex` | `WriteAlpha__16cPS2DrawStateManiiRPUl` | 0.0% |
 | `render/bxps2tex` | `WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl` | 98.1% |
@@ -966,7 +965,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/bxspeech` | `func_001EF8F0__8cBXAudioii` | 80.0% |
 | `sound/bxspeech` | `func_001F0B28__8cBXAudioP12tSpeechTricki` | 95.4% |
 | `sound/bxspeech` | `func_001F19D0__8cBXAudioP8cBoarderii` | 74.4% |
-| `sound/bxspeech` | `func_001F2190__8cBXAudio` | 79.9% |
+| `sound/bxspeech` | `func_001F2190__8cBXAudio` | 85.8% |
 | `sound/bxspeech` | `func_001F2850__8cBXAudioi` | 93.6% |
 | `sound/bxspeech` | `func_001F2A78` | 71.4% |
 | `_Unknown/tu_001F2AB0` | `func_001F30F0__8cBXAudioi` | 79.5% |
@@ -974,7 +973,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/banksys` | `SFX_End__8cBankSys` | 95.1% |
 | `sound/bxaudio` | `Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS` | 90.7% |
 | `sound/bxaudio` | `GetClosestCamera__8cBXAudioP6t4vect` | 89.1% |
-| `sound/bxaudio` | `GetClosestCamera__8cBXAudioPC8cBoarder` | 83.3% |
 | `sound/bxaudio` | `func_001FA0C8__8cBXAudio` | 98.6% |
 | `sound/bxaudio` | `StartAmbience__8cBXAudioi` | 98.5% |
 | `sound/bxaudio` | `WorldSound__8cBXAudioP15tInstanceRecordi` | 95.7% |
@@ -2351,14 +2349,14 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00145CC8` | `func_00146EC8__14cUnknown146910` | 232 | 87.0% |
 | `_Unknown/tu_00145CC8` | `func_00146FB0__14cUnknown146910` | 216 | 83.6% |
 | `_Unknown/tu_00145CC8` | `func_00147088__14cUnknown146910` | 176 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00147138__FPvi` | 768 | 71.3% |
+| `_Unknown/tu_00145CC8` | `func_00147138__FPvi` | 768 | 72.3% |
 | `_Unknown/tu_00145CC8` | `func_00147438__FPv` | 8 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_00147440` | 464 | 89.7% |
+| `_Unknown/tu_00145CC8` | `func_00147440` | 464 | 90.2% |
 | `_Unknown/tu_00145CC8` | `__14cUnknown147658` | 72 | MATCH |
 | `_Unknown/tu_00145CC8` | `func_00147658__14cUnknown147658ii` | 24 | MATCH |
 | `_Unknown/tu_00145CC8` | `func_00147670` | 440 | 57.2% |
 | `_Unknown/tu_00145CC8` | `func_00147828` | 160 | MATCH |
-| `_Unknown/tu_00145CC8` | `func_001478C8` | 216 | 71.6% |
+| `_Unknown/tu_00145CC8` | `func_001478C8` | 216 | 79.1% |
 | `_Unknown/tu_00145CC8` | `func_001479A0__14cUnknown149138i` | 136 | MATCH |
 | `_Unknown/tu_00145CC8` | `func_00147A28` | 240 | 86.7% |
 | `_Unknown/tu_00145CC8` | `func_00147B18` | 224 | 61.4% |
@@ -2616,7 +2614,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/gamedata` | `func_00154078` | 48 | 81.1% |
 | `main/gamedata` | `func_001540A8__9cGameDataii` | 368 | MATCH |
 | `main/gamedata` | `func_00154218__9cGameDatai` | 72 | MATCH |
-| `main/gamedata` | `func_00154260__9cGameData` | 400 | 93.4% |
+| `main/gamedata` | `func_00154260__9cGameData` | 400 | 93.5% |
 | `main/gamedata` | `func_001543F0__9cGameData` | 296 | MATCH |
 | `main/gamedata` | `func_00154518__9cGameData` | 96 | MATCH |
 | `main/gamedata` | `func_00154578__9cGameDatai` | 32 | MATCH |
@@ -2681,8 +2679,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/gamedata` | `func_00156408__9cGameData` | 288 | MATCH |
 | `main/gamedata` | `func_00156528__9cGameData` | 240 | MATCH |
 | `main/gamedata` | `func_00156618__9cGameData` | 256 | MATCH |
-| `main/gamedata` | `func_00156718__9cGameData` | 632 | 96.5% |
-| `main/gamedata` | `func_00156990__9cGameData` | 392 | 98.0% |
+| `main/gamedata` | `func_00156718__9cGameData` | 632 | 99.4% |
+| `main/gamedata` | `func_00156990__9cGameData` | 392 | MATCH |
 | `main/gamedata` | `func_00156B18__9cGameDatai` | 96 | MATCH |
 | `main/gamedata` | `func_00156B78__9cGameDatai` | 16 | MATCH |
 | `main/gamedata` | `func_00156B88__9cGameDatai` | 544 | 78.3% |
@@ -4877,7 +4875,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/bxps2tex` | `func_001D2548__10cPS2TexMani` | 176 | MATCH |
 | `render/bxps2tex` | `EnsureResident__10cPS2TexManiiRPUl` | 920 | 98.1% |
 | `render/bxps2tex` | `UploadImage__10cPS2TexManii` | 504 | 85.5% |
-| `render/bxps2tex` | `AddUploadPacket__10cPS2TexManiRPUli` | 512 | 64.1% |
+| `render/bxps2tex` | `AddUploadPacket__10cPS2TexManiRPUli` | 512 | 66.7% |
 | `render/bxps2tex` | `AddClutUploadPacket__10cPS2TexManiRPUli` | 288 | MATCH |
 | `render/bxps2tex` | `Init__16cPS2DrawStateMan` | 168 | MATCH |
 | `render/bxps2tex` | `Purge__16cPS2DrawStateMan` | 72 | MATCH |
@@ -4893,7 +4891,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/bxps2tex` | `func_001D37B0__16cPS2DrawStateManii` | 120 | MATCH |
 | `render/bxps2tex` | `func_001D3828__16cPS2DrawStateManRC12tRenderState` | 448 | MATCH |
 | `render/bxps2tex` | `AddDMA__16cPS2DrawStateManPUlT1i` | 184 | MATCH |
-| `render/bxps2tex` | `func_001D3AA0__16cPS2DrawStateManRPUl` | 520 | 74.4% |
+| `render/bxps2tex` | `func_001D3AA0__16cPS2DrawStateManRPUl` | 520 | 73.7% |
 | `render/bxps2tex` | `func_001D3CA8__16cPS2DrawStateManRPUl` | 304 | MATCH |
 | `render/bxps2tex` | `func_001D3DD8__16cPS2DrawStateManP14tDrawStateNodeiiRPUl` | 1512 | 93.8% |
 | `render/bxps2tex` | `WriteScissor__16cPS2DrawStateManiRPUl` | 272 | MATCH |
@@ -5436,7 +5434,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxspeech` | `func_001F2118__Fv` | 16 | MATCH |
 | `sound/bxspeech` | `func_001F2128__Fv` | 16 | MATCH |
 | `sound/bxspeech` | `func_001F2138__Fv` | 88 | MATCH |
-| `sound/bxspeech` | `func_001F2190__8cBXAudio` | 840 | 79.9% |
+| `sound/bxspeech` | `func_001F2190__8cBXAudio` | 840 | 85.8% |
 | `sound/bxspeech` | `func_001F24D8` | 120 | MATCH |
 | `sound/bxspeech` | `func_001F2550__8cBXAudioP8cBoarderf` | 192 | MATCH |
 | `sound/bxspeech` | `func_001F2610__8cBXAudioP8cBoarder` | 144 | MATCH |
@@ -5572,7 +5570,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `CameraInRange__8cBXAudioRC8t4Vectorf` | 176 | MATCH |
 | `sound/bxaudio` | `InCameraView__8cBXAudioRC8t4Vectorf` | 192 | MATCH |
 | `sound/bxaudio` | `GetClosestCamera__8cBXAudioP6t4vect` | 200 | 89.1% |
-| `sound/bxaudio` | `GetClosestCamera__8cBXAudioPC8cBoarder` | 72 | 83.3% |
+| `sound/bxaudio` | `GetClosestCamera__8cBXAudioPC8cBoarder` | 72 | MATCH |
 | `sound/bxaudio` | `BeginChatter__8cBXAudioP8cBoarder` | 848 | MATCH |
 | `sound/bxaudio` | `BeginGlide__8cBXAudioP8cBoarderi` | 1600 | MATCH |
 | `sound/bxaudio` | `BeginCarve__8cBXAudioP8cBoarderi` | 864 | MATCH |

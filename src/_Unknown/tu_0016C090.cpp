@@ -1736,17 +1736,17 @@ void cFE3DScreen::func_001701F0(int player)
 {
     int pressed = 0;
     int held = 0;
-    if (D_00285290.GetPad(0)->Unknown04 && (!UnknownB3C->Unknown470 || D_00285290.GetPad(1)->Unknown04)) {
+    if (D_00285290.GetPad(0)->Connected && (!UnknownB3C->Unknown470 || D_00285290.GetPad(1)->Connected)) {
         if (player == -1) {
             for (int i = 0; i < D_00285290.NumPads; i++) {
                 cPadDevice* pad = D_00285290.GetPad(i);
-                held |= pad->Unknown0C;
-                pressed |= pad->Unknown0C & ~pad->Unknown08;
+                held |= pad->Buttons;
+                pressed |= pad->Buttons & ~pad->LastButtons;
             }
         } else {
             cPadDevice* pad = D_00285290.GetPad(player);
-            pressed = pad->Unknown0C & ~pad->Unknown08;
-            held = pad->Unknown0C;
+            pressed = pad->Buttons & ~pad->LastButtons;
+            held = pad->Buttons;
         }
         if (Unknown544) {
             int slot = player + 1;
@@ -1900,7 +1900,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_001707C8__11cFE3DScreeni);
 unsigned short* cFE3DScreen::func_001707C8(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id));
+        func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
     if (*text == '"') {
         text++;
     }

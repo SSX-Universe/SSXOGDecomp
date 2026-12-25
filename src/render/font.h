@@ -40,7 +40,7 @@ struct tPackedGlyph {
 struct tFontFile {
     /* 0x00 */ int Magic; // 'FNTS'
     /* 0x04 */ char Unknown04[0x4];
-    /* 0x08 */ short Unknown08; // the file's version (Tricky reads glyphs of 12 bytes from 200 on; this game doesn't look)
+    /* 0x08 */ short Version; // the file's version (Tricky reads glyphs of 12 bytes from 200 on; this game doesn't look)
     /* 0x0A */ short NumGlyphs;
     /* 0x0C */ char Unknown0C[0x4];
     /* 0x10 */ signed char OffsetX;
@@ -98,7 +98,7 @@ public:
     int charAdvance(char ch) const;
     int charAdvance(unsigned short ch) const;
 
-    /* 0x00 */ int Unknown00; // the memory flags it was loaded with
+    /* 0x00 */ int MemFlags; // the memory flags it was loaded with
     /* 0x04 */ int NumGlyphs;
     /* 0x08 */ tGlyph* Glyphs;
     /* 0x0C */ int MaxCharHeight;
@@ -108,8 +108,8 @@ public:
     /* 0x1C */ float ScaleY;
     /* 0x20 */ int FirstCode;
     /* 0x24 */ int LastLinearCode;
-    /* 0x28 */ int Unknown28; // the texture's width and height; text() divides v by this one and u by the next
-    /* 0x2C */ int Unknown2C;
+    /* 0x28 */ int TextureWidth; // the texture's width and height; text() divides v by this one and u by the next
+    /* 0x2C */ int TextureHeight;
     /* 0x30 */ int TextureID;
 };
 

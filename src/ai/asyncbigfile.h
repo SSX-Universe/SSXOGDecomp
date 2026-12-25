@@ -27,18 +27,18 @@ public:
     int func_002196A0(const char* path, int flags, int callback, int callbackData); // queues a file
     char* takeFile(int index, int flags, const char* name); // the data in a buffer the caller keeps
     // Inline: bx/asyncbigfile has their copies at its end, after cMemoryBigFile's functions.
-    void func_0021A158() { Unknown0C = true; }
-    void func_0021A168() { Unknown0C = false; }
-    int func_0021A170() { return Unknown0C; }
-    void func_0021A178() { Unknown08 = 1; }
-    void func_0021A188() { Unknown08 = 0; }
-    int func_0021A190() { return Unknown08; }
-    int func_0021A198() { return Unknown00; }
+    void func_0021A158() { OneAtATime = true; }
+    void func_0021A168() { OneAtATime = false; }
+    int func_0021A170() { return OneAtATime; }
+    void func_0021A178() { IsLoading = 1; }
+    void func_0021A188() { IsLoading = 0; }
+    int func_0021A190() { return IsLoading; }
+    int func_0021A198() { return IsOpen; }
 
-    /* 0x00 */ int Unknown00; // whether requests may start loading
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08; // a request is loading (only kept when Unknown0C is set)
-    /* 0x0C */ bool Unknown0C; // load one request at a time
+    /* 0x00 */ int IsOpen; // whether requests may start loading
+    /* 0x04 */ int ArchiveHandle;
+    /* 0x08 */ int IsLoading; // a request is loading (only kept when OneAtATime is set)
+    /* 0x0C */ bool OneAtATime; // load one request at a time
     // vtable pointer at 0x10
 };
 
