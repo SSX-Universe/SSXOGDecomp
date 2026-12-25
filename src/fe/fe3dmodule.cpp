@@ -645,7 +645,6 @@ void func_00167990()
 
 INCLUDE_ASM("fe/fe3dmodule", drawFrameRate);
 #ifdef SKIP_ASM
-// 94.7%: checked against the assembly; the colour is addressed through a register in retail
 // Draws the frame rate.
 extern "C" void drawFrameRate(tFE3DModule* module)
 {
@@ -654,10 +653,7 @@ extern "C" void drawFrameRate(tFE3DModule* module)
     tDrawMatrix* matrix = D_00295E90.CurrentView;
     matrix->identity();
     D_002913B0.setView(*matrix);
-    tRGB colour;
-    colour.R = 0.859375f;
-    colour.G = 0.15625f;
-    colour.B = 0.05859375f;
+    tRGB colour(0.859375f, 0.15625f, 0.05859375f);
     gShapeRenderer.setColour(colour);
     text__5cFontiiPCce(&module->Unknown3CC, 10, 34,
                        "framerate = %8.2f fps",
