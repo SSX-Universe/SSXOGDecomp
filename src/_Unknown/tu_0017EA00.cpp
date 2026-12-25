@@ -274,13 +274,13 @@ extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", loadPageTextures__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 89.5%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::loadPageTextures()
 {
     if (!UnknownC94) {
         for (int i = 0; i < 10; i++) {
-            D_00295E90.SetNewTextureData(static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i)), gTrickPageTextureIds[i]);
-            ASSERT(this);
+            SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i));
+            ASSERT(shape);
+            D_00295E90.SetNewTextureData(shape, gTrickPageTextureIds[i]);
         }
     }
 }
@@ -309,13 +309,16 @@ void cFE3DCharFlipbookScreen::greyUntriedTricks()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", updateTrickMarks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 60.3%: checked against the assembly; the same steps; register use in the loop differs
 void cFE3DCharFlipbookScreen::updateTrickMarks()
 {
     for (int i = 0; i < 10; i++) {
-        ASSERT(UnknownC80);
-        int trick = UnknownBAC + i;
-        if (UnknownC80->UnknownC[trick >= 31] & (1 << (trick >= 31 ? trick - 30 : trick))) {
+        int bit = UnknownBAC + i;
+        int word = bit >= 31; // 31 tricks to a word
+        if (word) {
+            bit -= 30;
+        }
+        int mask = 1 << bit;
+        if (UnknownC80->UnknownC[word] & mask) {
             showObject(D_00284DF0[i]);
         } else {
             hideObject(D_00284DF0[i]);

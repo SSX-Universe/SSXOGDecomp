@@ -946,8 +946,7 @@ void cPreRaceHandler::startPreRace(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startLoadBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 97.0%: checked against the assembly; the behaviour is the same; one extra nop before the call in the riders' loop
-// and after it.
+// 97.8%: checked against the assembly; retail puts li v0,1 in the first branch's delay slot.
 void cPreRaceHandler::startLoadBlocks(cAI& ai)
 {
     if (Unknown08) {
@@ -966,6 +965,7 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
             for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 cBoarder* rider = ai.Boarders[i];
                 if (riderSettings(rider)->Pad >= 0) {
+                    ASSERT(ai.LoadingSlot < 0);
                     rider->dropModel();
                     tPartFlags flags;
                     flags.func_001E93F0();

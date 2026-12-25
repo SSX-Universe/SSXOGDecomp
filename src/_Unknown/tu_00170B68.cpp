@@ -165,7 +165,7 @@ void drainMovieStream(void* movie)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", uploadMovieFrame__FPCii);
 #ifdef SKIP_ASM
-// 90.6%: checked against the assembly; the same loop; the saved registers differ
+// 90.7%: the same loop; the saved registers differ.
 void uploadMovieFrame(const int* size, int address)
 {
     int width = size[0];

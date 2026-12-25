@@ -184,12 +184,12 @@ void cReplay::lastFrame()
 
 INCLUDE_ASM("replay/replay", purge__7cReplay);
 #ifdef SKIP_ASM
-// 90.6%: checked against the assembly; the table of the players' records is kept in another register
 // Empties the replay: the players' slots, then the blocks of its frames.
 void cReplay::purge()
 {
     for (int i = 0; i < 4; i++) {
-        cHighlightRecorder* record = HighlightRecorders[i];
+        cHighlightRecorder* record = *(HighlightRecorders + i);
+        ASSERT(this);
         if (record) {
             record->freeHighlights();
         }
@@ -1314,7 +1314,7 @@ int cReplay::canAddHighlight()
 
 INCLUDE_ASM("replay/replay", beginHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 67.6%: checked against the assembly; register use and the loop's counters
+// 85.3%: the player's index and the slot's address are kept in other registers.
 // Starts keeping a slot for the player being watched, from the current tick; whether it did.
 int cReplay::beginHighlight()
 {
@@ -1329,11 +1329,14 @@ int cReplay::beginHighlight()
     int i;
     for (i = 0; i < NumHighlights[player]; i++) {
         cHighlight* slot = Highlights[player][i];
+        ASSERT(slot);
+        ASSERT(slot->Frame);
         int ticks = PlaybackTick - slot->Frame->FrameStartTick;
         if (ticks >= 0 && slot->Unknown04 + 11 >= ticks) {
             break;
         }
     }
+    ASSERT(this);
     if (i < NumHighlights[player]) {
         RecordingStartTick = PlaybackTick;
         RecordingHighlight = Highlights[player][i];
@@ -1406,17 +1409,17 @@ void cReplay::endHighlight()
 
 INCLUDE_ASM("replay/replay", removeHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 91.8%: checked against the assembly; register use
 // Gives up the slot that covers the current tick; whether there was one.
 int cReplay::removeHighlight()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
     for (int i = 0; i < NumHighlights[Player]; i++) {
-        ASSERT(this);
         cHighlight* slot = Highlights[Player][i];
         int ticks = PlaybackTick - slot->Frame->FrameStartTick;
         if (slot->Unknown04 >= ticks) {
-            HighlightRecorders[Player]->forgetHighlight(slot);
+            cHighlightRecorder* record = *(HighlightRecorders + Player);
+            ASSERT(this);
+            record->forgetHighlight(slot);
             Highlights[Player][i]->purge();
             freeHighlight(Player, Highlights[Player][i]);
             return 1;
@@ -2044,18 +2047,20 @@ void cBxReplayFrame::readSkip(int size)
 
 INCLUDE_ASM("replay/replay", peekObjNodeType__14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 90.0%: checked against the assembly; the cursor is addressed from another base register
 // The third word of the 12-byte record at the read cursor (a node's type), without moving the cursor.
 int cBxReplayFrame::peekObjNodeType()
 {
     int record[3];
+    // The cursor's address is taken before the test and again after the read, as retail does.
+    tReplayFrameCursor* cursor = &Cursor18;
     ASSERT(ReadBlock != 0 && ReadData != 0);
-    Cursor18.Data = ReadData;
-    Cursor18.Block = ReadBlock;
+    cursor->Data = ReadData;
+    cursor->Block = ReadBlock;
     read(reinterpret_cast<char*>(record), 0xC);
-    ASSERT(Cursor18.Block != 0 && Cursor18.Data != 0);
-    ReadBlock = Cursor18.Block;
-    ReadData = Cursor18.Data;
+    tReplayFrameCursor* after = &Cursor18;
+    ASSERT(after->Block != 0 && after->Data != 0);
+    ReadBlock = after->Block;
+    ReadData = after->Data;
     return record[2];
 }
 #endif
@@ -2690,7 +2695,7 @@ void cReplay::func_00198A88()
 
 INCLUDE_ASM("replay/replay", getReplaySaveSize);
 #ifdef SKIP_ASM
-// 93.1%: checked against the assembly; the two tables are kept in other registers
+// 96.9%: checked against the assembly; the two tables are kept in other registers
 // The bytes a save takes.
 extern "C" int getReplaySaveSize(cReplay* replay)
 {
@@ -2712,7 +2717,7 @@ extern "C" int getReplaySaveSize(cReplay* replay)
         if (replay->HighlightRecorders[owner]) {
             size += replay->HighlightRecorders[owner]->getSaveSize();
         }
-        for (int j = 0; j < replay->NumHighlights[owner]; j++) {
+        for (int j = 0; j < (*(replay->NumHighlights + owner)); j++) {
             size += replay->HighlightPool[j].getSaveSize();
         }
     }
@@ -3144,7 +3149,7 @@ void cReplay::finishSave()
 
 INCLUDE_ASM("replay/replay", writeReplaySetup);
 #ifdef SKIP_ASM
-// 83.4%: checked against the assembly; register use
+// 86.6%: checked against the assembly; register use
 // Writes everything but the frames and the input of a save to *data, moving it past them.
 extern "C" void writeReplaySetup(cReplay* replay, char** data)
 {
@@ -3162,7 +3167,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
     *data = reinterpret_cast<char*>(header + 1);
     header->Version = 0x12300003;
     for (int owner = 0; owner < 4; owner++) {
-        for (int j = 0; j < replay->NumHighlights[owner]; j++) {
+        for (int j = 0; j < (*(replay->NumHighlights + owner)); j++) {
             replay->Highlights[owner][j]->save(data);
         }
     }

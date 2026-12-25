@@ -318,29 +318,27 @@ void tUnknownAnimEntry::stream(cAsyncBigFile* archive, const char* name, int pri
 
 INCLUDE_ASM("animation/animbank", __14cUnknown146910);
 #ifdef SKIP_ASM
-// 94.3%: differing rows checked against the assembly; the behaviour is the same; the first pool's address is in another register,
-// and the order of the pool and state stores differs
-cUnknown146910::cUnknown146910()
+cUnknown146910::cUnknown146910() : State(0)
 {
     MEM_fill(Loaded, 0, sizeof(Loaded));
-    State = 0;
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", createClipNode__14cUnknown146910ii);
 #ifdef SKIP_ASM
-// 95.4%: differing rows checked against the assembly; the behaviour is the same; register allocation
+// 98.9%: i and the state are in each other's saved registers.
 cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < 34);
     ASSERT(clip >= 0 && clip < (Entries + bank)->File->ClipCount);
+    int i = 0;
     cUnknownClip* state = static_cast<cUnknownClip*>(PoolA.allocClipNode());
     (bank + Entries)->initClip(clip, state);
     state->Index = clip;
     ASSERT(this);
     state->Bank = bank;
-    int children = state->Unknown08->Children;
-    for (int i = 0, next = clip + 1; i < children; i++, next++) {
+    short children = state->Unknown08->Children;
+    for (int next = clip + 1; i < children; i++, next++) {
         cUnknownClip* child = static_cast<cUnknownClip*>(PoolA.allocClipNode());
         (bank + Entries)->initClip(next, child);
         child->Index = next;
@@ -760,12 +758,11 @@ extern "C" void freeClipTree(cUnknownClip* self)
 
 INCLUDE_ASM("animation/animbank", setStateClip);
 #ifdef SKIP_ASM
-// 86.8%: differing rows checked against the assembly; the behaviour is the same; register allocation and one saved register more in
-// retail
+// 96.4%: retail has one saved register and a 16-byte local more.
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 {
     unsigned short* code = &kPlayerClipCodes[clip][state->getBoarder()->BoardKind];
-    if (*code != state->Unknown230[layer]) {
+    if (*code != *(state->Unknown230 + layer)) {
         state->Unknown230[layer] = *code;
         ASSERT(state);
         if (state->Anims[layer] != 0) {

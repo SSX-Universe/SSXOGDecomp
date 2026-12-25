@@ -501,13 +501,14 @@ void cFE3DTrackSelectScreen::fillList()
 
 INCLUDE_ASM("_Unknown/tu_00177900", updateModeItems__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 87.4%: checked against the assembly; the same calls; the two calls of each case are laid out differently
+// 98.0%: the two calls of the second case are laid out differently.
 void cFE3DTrackSelectScreen::updateModeItems()
 {
     for (int i = 0; i < 4; i++) {
         switch (gTrackSelectMode) {
         case 0:
-            if (i < UnknownB6C && UnknownB70[i] == D_0027B810.Mode) {
+            if (i < UnknownB6C && (*(UnknownB70 + i)) == D_0027B810.Mode) {
+                ASSERT(this);
                 UnknownB78[i]->selectItem(0);
             } else {
                 UnknownB78[i]->selectItem(1);
@@ -1014,7 +1015,7 @@ cFE3DPopup17E728::cFE3DPopup17E728(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E728);
 #ifdef SKIP_ASM
-// 83.9%: checked against the assembly; code layout and register choice
+// 86.8%: code layout and register choice.
 // Fills the rider's details for the module's player.
 void cFE3DPopup17E728::fillDetails()
 {
@@ -1023,7 +1024,7 @@ void cFE3DPopup17E728::fillDetails()
     Unknown80.WideText = gGameData.getRankText(player);
     UnknownB8.Text = D_00283C40[gGameData.func_00155BB0(player)];
     __typeof__(D_00283C30)& names = D_00283C30;
-    UnknownF0.Text = names[gBoardInfo[gGameData.getRiderId(player)]
+    UnknownF0.Text = names[(*(gBoardInfo + gGameData.getRiderId(player)))
                                .Courses[gGameData.getBoard(player)].Unknown00[2]];
 }
 #endif
@@ -1060,7 +1061,7 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E6A8);
 #ifdef SKIP_ASM
-// 79.8%: checked against the assembly; code layout and register choice
+// 87.2%: code layout and register choice.
 // Fills the details for the module's player.
 void cFE3DPopup17E6A8::fillDetails()
 {
@@ -1069,7 +1070,7 @@ void cFE3DPopup17E6A8::fillDetails()
     Unknown80.WideText = gGameData.getRankText(player);
     UnknownB8.Text = D_00283C40[gGameData.func_00155BB0(player)];
     __typeof__(D_00283C30)& names = D_00283C30;
-    UnknownF0.Text = names[gBoardInfo[gGameData.getRiderId(player)]
+    UnknownF0.Text = names[(*(gBoardInfo + gGameData.getRiderId(player)))
                                .Courses[gGameData.getBoard(player)].Unknown00[2]];
     Unknown128.Text = Unknown160;
 }

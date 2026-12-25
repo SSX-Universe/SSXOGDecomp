@@ -1373,7 +1373,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
 
 INCLUDE_ASM("ai/boarderanim", setupAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 66.8%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
+// 72.1%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
 // clip count is stored after the loop).
 // Poses the rider's model from the clips being played: each active clip state, layer by layer.
 void cAnimPlayer::setupAnimation()
@@ -1400,6 +1400,7 @@ void cAnimPlayer::setupAnimation()
                 blend.Previous = state->Previous;
                 blend.Next = state->Next;
                 blend.Count = 0;
+    ASSERT(this);
                 unsigned int part = static_cast<tUnknownClipEntries*>(state->Anims[0])
                                         ->Entries[layer]->Unknown08->Unknown0C24;
                 ASSERT(part < 0x11);
@@ -4394,13 +4395,15 @@ int cAnimPlayer::isClipFinished()
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEventSet__11cAnimPlayeri);
 #ifdef SKIP_ASM
-// 92.7%: differing rows checked against the assembly; only the first case's branch is laid out the other way round.
 int cAnimPlayer::isCurrentAnimEventSet(int kind)
 {
     switch (kind) {
     case 1: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
-        return state ? (state->words()[1] >> 3) & 1 : 1;
+        if (!state) { // written out, unlike the cases below: the branch goes the other way
+            return 1;
+        }
+        return (state->words()[1] >> 3) & 1;
     }
     case 2: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
@@ -4428,13 +4431,15 @@ int cAnimPlayer::isCurrentAnimEventSet(int kind)
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEventJustSet__11cAnimPlayeri);
 #ifdef SKIP_ASM
-// 92.7%: differing rows checked against the assembly; as func_00150F70.
 int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
 {
     switch (kind) {
     case 1: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
-        return state ? (state->words()[0] >> 3) & 1 : 1;
+        if (!state) { // written out, unlike the cases below: the branch goes the other way
+            return 1;
+        }
+        return (state->words()[0] >> 3) & 1;
     }
     case 2: {
         cBoarderSequence* state = List.findState(CurrentAnimID);

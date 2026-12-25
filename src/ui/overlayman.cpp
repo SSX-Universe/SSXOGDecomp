@@ -1238,12 +1238,13 @@ void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float h
 
 INCLUDE_ASM("ui/overlayman", setMessage__16cBackdropOverlayPCUsT1T1T1T1);
 #ifdef SKIP_ASM
-// 93.72%: checked against the assembly; still differs in the sum of the answers' widths
+// 95.0%: still differs in the sum of the answers' widths.
 // Opens the dialogue and measures it.
 void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned short* line1,
                                      const unsigned short* prompt0, const unsigned short* prompt1,
                                      const unsigned short* prompt2)
 {
+    ASSERT(this);
     cFont* font = D_002852F8.getGame()->MenuFont;
     UnknownCC = line0;
     UnknownD0 = line1;
@@ -2033,10 +2034,11 @@ void cPauseMenuOverlay::pushMenu(int index)
 
 INCLUDE_ASM("ui/overlayman", popMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 92.9%: checked against the assembly; retail makes the stack's address in $v0 and copies it to $s1
+// 93.7%: checked against the assembly; retail makes the stack's address in $v0 and copies it to $s1
 void cPauseMenuOverlay::popMenu()
 {
     tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
+    ASSERT(stack);
     tPauseMenu* menu = stack->Items[Depth];
     if (menu->OnClose) {
         (this->*menu->OnClose)(1);
@@ -2720,12 +2722,12 @@ void cPopFinishOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cBlackFadeOverlay);
 #ifdef SKIP_ASM
-// 99.4%: the game's address is in another register.
+// 99.5%: the game's address is in another register.
 // Outside a replay, and in one only for the rider the camera follows.
 void cBlackFadeOverlay::renderBack()
 {
     cGame* game = D_002852F8.getGame();
-    cBoarder* rider = game->Views[game->CurrentView].Boarder;
+    cBoarder* rider = (*(game->Views + game->CurrentView)).Boarder;
     if (rider->FadeAlpha > 0.0f) {
         cReplay* replay = game->Replay;
         if (!replay || !replay->isPlayback() || replay->isCameraTarget(rider)) {
