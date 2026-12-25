@@ -204,7 +204,7 @@ int SNDPLATFORM_outputcaps(void);
 int SNDPLATFORM_outputset(void);
 int SNDPLATFORM_init(void);
 int SNDPLATFORM_restore(void);
-void SNDPLATFORM_setpitch(int voice);
+int SNDPLATFORM_setpitch(int voice);
 void SNDPLATFORM_setvol(int voice);
 void* SNDPLATFORM_memalloc(int size);
 void SNDPLATFORM_memfree(void* mem);

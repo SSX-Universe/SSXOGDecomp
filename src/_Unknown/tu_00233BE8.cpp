@@ -54,9 +54,9 @@ extern void** D_002A1B10[8];
 extern "C" {
 void SNDMEMI_free(void* block);
 int SNDVOICEI_get(void* stream);
-void SNDPLATFORM_setpitch(int voice);
+int SNDPLATFORM_setpitch(int voice);
 void SNDPLATFORM_set3dpos(int voice);
-void func_0022BD38(int voice, int arg1);
+int func_0022BD38(int voice, int arg1);
 void func_0022C2A0(int voice, int arg1);
 void func_0022C368(int voice, int arg1);
 void func_0022C428(int voice, int arg1);

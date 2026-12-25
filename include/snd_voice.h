@@ -10,7 +10,7 @@ int SNDVOICEI_get(int handle);
 int iSNDpatchkey(int voice, int* key); // steps key over the voices of a sound; 0 after the last
 void SNDPLATFORM_stop(int key);
 void SNDPLATFORM_set3dpos(int key);
-void SNDPLATFORM_setpitch(int key);
+int SNDPLATFORM_setpitch(int key);
 void SNDPLATFORM_setvol(int key);
 void SNDVOICEI_free(int voice);
 void iSNDcalcpitch(int key);

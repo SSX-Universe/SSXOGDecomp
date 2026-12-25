@@ -4,7 +4,7 @@
 #include "snd_voice.h"
 #include "snd_patch.h"
 
-extern "C" void func_0022BD38(int key, int bus);
+extern "C" int func_0022BD38(int key, int bus);
 #endif
 
 INCLUDE_ASM("snd/cmn/sfxlevel", SNDfxlevel);

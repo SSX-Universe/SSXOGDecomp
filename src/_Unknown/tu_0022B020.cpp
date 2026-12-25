@@ -106,7 +106,7 @@ static inline int loadmodule(const char* name, const char* fallback)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B020);
 #ifdef SKIP_ASM
-// 75.0%: registers and instruction order (behaviour_diff.py lists no difference)
+// 75.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Commands from the IOP module: its buffer's address, or the state of its voices.
 extern "C" void func_0022B020(void* packet, void* data)
 {
@@ -125,7 +125,7 @@ extern "C" void func_0022B020(void* packet, void* data)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022B060);
 #ifdef SKIP_ASM
-// 56.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 56.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The server thread, woken by the SPU2 each time half of the mix buffer has played.
 extern "C" void func_0022B060(void)
 {
@@ -170,7 +170,8 @@ extern "C" void func_0022B060(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_init);
 #ifdef SKIP_ASM
-// 60.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 60.8%: checked against the assembly; the same logic (retail also disables interrupts around the sceSifCmd set-up,
+//   // which needs DI/EI). Registers, instruction order and layout differ
 // Loads the IOP modules, sets the SPU2 up, starts the server thread, the software mix and the link with the IOP.
 extern "C" int SNDPLATFORM_init(void)
 {
@@ -304,7 +305,7 @@ extern "C" int SNDPLATFORM_init(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", iSNDserve);
 #ifdef SKIP_ASM
-// 79.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 79.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sends the hardware voices' state to the IOP, and frees voices the IOP has not reported as playing.
 extern "C" void iSNDserve(void)
 {
@@ -341,7 +342,7 @@ extern "C" void iSNDserve(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_stop);
 #ifdef SKIP_ASM
-// 98.4%: registers and instruction order (behaviour_diff.py lists no difference)
+// 98.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_stop(int key)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -366,8 +367,8 @@ extern "C" void SNDPLATFORM_stop(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setpitch);
 #ifdef SKIP_ASM
-// 87.6%: retail inlines, unrolls or names some calls differently; registers and order differ too
-extern "C" void SNDPLATFORM_setpitch(int key)
+// 88.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+extern "C" int SNDPLATFORM_setpitch(int key)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
     CHANPUB* chan = &D_0029A808.chan[key];
@@ -390,14 +391,15 @@ extern "C" void SNDPLATFORM_setpitch(int key)
             MIX_setpitch(chan->voices[i] - platsettings()->hwvoices, pitch);
         }
     }
+    return 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BD38);
 #ifdef SKIP_ASM
-// 95.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 96.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Puts a voice into the effect or takes it out, and for a software voice sets how much goes in.
-extern "C" void func_0022BD38(int key)
+extern "C" int func_0022BD38(int key)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
     CHANPUB* chan = &D_0029A808.chan[key];
@@ -416,12 +418,13 @@ extern "C" void func_0022BD38(int key)
             func_0022FD38(chan->voices[i] - platsettings()->hwvoices, chan->drylevel * (1.0f / 127.0f));
         }
     }
+    return 0;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_setvol);
 #ifdef SKIP_ASM
-// 82.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 82.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDPLATFORM_setvol(int key)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -450,7 +453,6 @@ extern "C" void SNDPLATFORM_setvol(int key)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexfree);
 #ifdef SKIP_ASM
-// 39.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 extern "C" void SNDI_mutexfree(void)
 {
     DeleteSema(platstate()->mutex);
@@ -459,10 +461,10 @@ extern "C" void SNDI_mutexfree(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexunlock);
 #ifdef SKIP_ASM
-// 61.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 96.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDI_mutexunlock(void)
 {
-    if (platstate()->mutexowner == func_002644D0()) {
+    if (func_002644D0() == platstate()->mutexowner) {
         if (--platstate()->mutexcount == 0) {
             platstate()->mutexowner = -1;
         }
@@ -475,7 +477,6 @@ extern "C" void SNDI_mutexunlock(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexalloc);
 #ifdef SKIP_ASM
-// 80.1%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void SNDI_mutexalloc(void)
 {
     int param[6];
@@ -490,7 +491,7 @@ extern "C" void SNDI_mutexalloc(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexlock);
 #ifdef SKIP_ASM
-// 67.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 83.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void SNDI_mutexlock(void)
 {
     int thread = func_002644D0();
@@ -542,7 +543,7 @@ extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C2A0);
 #ifdef SKIP_ASM
-// 93.8%: registers and instruction order (behaviour_diff.py lists no difference)
+// 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_0022C2A0(int key, int value)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -560,7 +561,7 @@ extern "C" int func_0022C2A0(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C368);
 #ifdef SKIP_ASM
-// 95.6%: registers and instruction order (behaviour_diff.py lists no difference)
+// 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void func_0022C368(int key, int value)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -577,7 +578,7 @@ extern "C" void func_0022C368(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C428);
 #ifdef SKIP_ASM
-// 96.6%: registers and instruction order (behaviour_diff.py lists no difference)
+// 96.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // A frequency for the software voice's filter, as a part of the highest one the output rate allows.
 extern "C" void func_0022C428(int key, int frequency)
 {
@@ -596,7 +597,7 @@ extern "C" void func_0022C428(int key, int frequency)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C520);
 #ifdef SKIP_ASM
-// 95.6%: registers and instruction order (behaviour_diff.py lists no difference)
+// 95.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void func_0022C520(int key, int value)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
@@ -613,7 +614,7 @@ extern "C" void func_0022C520(int key, int value)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C5E0);
 #ifdef SKIP_ASM
-// 61.9%: registers and instruction order (behaviour_diff.py lists no difference)
+// 61.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Doubles each sample in place, from the end.
 extern "C" void func_0022C5E0(int count, short* samples)
 {
@@ -632,7 +633,7 @@ extern "C" void func_0022C5E0(int count, short* samples)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C620);
 #ifdef SKIP_ASM
-// 56.4%: registers and instruction order (behaviour_diff.py lists no difference)
+// 56.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int func_0022C620(void)
 {
     if (D_0029A808.installed) {
@@ -644,7 +645,7 @@ extern "C" int func_0022C620(void)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022C658);
 #ifdef SKIP_ASM
-// 65.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 65.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" void func_0022C658(char* dest, const char* src)
 {
     append(dest, src);

@@ -65,7 +65,7 @@ void func_00233918(int rate, const void* params);
 void func_0022F9C8(void);
 void func_0022F9E0(void);
 void func_0022FCE0(void);
-void func_0022BD38(int key);
+int func_0022BD38(int key);
 int func_0022C2A0(int key, int value);
 void func_0022C368(int key, int value);
 void func_0022C428(int key, int frequency);
