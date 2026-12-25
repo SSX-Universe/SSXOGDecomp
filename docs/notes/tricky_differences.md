@@ -949,3 +949,6 @@ these first when a ported function is a near-match.
 268. **`SNDPLATVOICE` is volatile from `spuaddr` on**: retail reads these fields again. It settled the parameter-copy group (`setclip`,
      `lowpass`, `highpass`, `timemult`), where the reload keeps the copy out of the branch's delay slot. Pointer members need their
      real type too (`short*`, `void*`), as GCC's alias sets follow it (`MIX_create`, `SNDPLATFORM_init`).
+269. **An inline list accessor keeps the head in a local of its own and clears it afterwards** (`getfreerequest`: `head = 0;`): the
+     dead store stops GCC from reading the copy through the other register (`STREAM_queuefile`, `STREAM_queuemem`). Two pointers to
+     different types never alias; two of the same type do (`MIX_playinit` reads `pups` again after a `const void*` store).

@@ -13,8 +13,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5293 |
-| Code matching | 857,824 of 1,483,352 bytes of `.text` (57.83%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5297 |
+| Code matching | 859,304 of 1,483,352 bytes of `.text` (57.93%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 260,385 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (89.54%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 999 (84.28%): 295 original names, 547 created (`scripts/name_progress.py`) |
@@ -234,7 +234,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/cmn/splysdef` | 1 | 1 | 1 |
 | `_Unknown/tu_00228D18` | 17 | 17 | 14 |
 | `snd/cmn/srandom` | 6 | 6 | 5 |
-| `_Unknown/tu_0022B020` | 21 | 21 | 20 |
+| `_Unknown/tu_0022B020` | 21 | 21 | 21 |
 | `snd/ps2/snddrv` | 19 | 19 | 18 |
 | `snd/ps2/smemcpy` | 0 | 0 | 0 |
 | `snd/cmn/ssysserv` | 1 | 1 | 1 |
@@ -245,7 +245,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/cmn/sfxlevel` | 1 | 1 | 1 |
 | `snd/cmn/sattrdef` | 2 | 2 | 2 |
 | `_Unknown/tu_0022EC28` | 2 | 2 | 2 |
-| `snd/mix/smixer` | 17 | 17 | 15 |
+| `snd/mix/smixer` | 17 | 17 | 16 |
 | `snd/mix/smixptch` | 2 | 2 | 2 |
 | `snd/mix/smixclip` | 1 | 1 | 1 |
 | `snd/mix/smixhip` | 1 | 1 | 1 |
@@ -295,7 +295,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/system/cmn/validadr` | 1 | 1 | 1 |
 | `shape/cmn/locatshp` | 3 | 3 | 3 |
 | `shape/cmn/shpsubs` | 0 | 0 | 0 |
-| `realcore/file/cmn/stream` | 30 | 30 | 26 |
+| `realcore/file/cmn/stream` | 30 | 30 | 28 |
 | `realcore/std/cmn/vsprintf` | 2 | 2 | 1 |
 | `realcore/system/cmn/exit` | 3 | 3 | 3 |
 | `realcore/system/cmn/nullfunc` | 1 | 1 | 1 |
@@ -747,12 +747,10 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00228D18` | `SNDBANKI_playtimbre` | 87.2% |
 | `_Unknown/tu_00228D18` | `SNDI_buildazimuthgains` | 96.5% |
 | `snd/cmn/srandom` | `SNDPLATFORM_outputcaps` | 99.2% |
-| `_Unknown/tu_0022B020` | `SNDDRV_thread` | 97.4% |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 67.1% |
 | `_Unknown/tu_0022DA10` | `SNDI_validrendermode` | 91.5% |
-| `snd/mix/smixer` | `MIX_playinit` | 92.1% |
 | `snd/mix/smixer` | `MIXI_rundelay` | 95.4% |
-| `snd/mix/supmutf` | `SFILTER_unpackmtf` | 89.4% |
+| `snd/mix/supmutf` | `SFILTER_unpackmtf` | 95.6% |
 | `_Unknown/tu_00231850` | `MUT_decodeframe` | 94.4% |
 | `_Unknown/tu_00233300` | `SFILTER_rsf` | 98.3% |
 | `_Unknown/tu_00233BE8` | `MIXI_combfilter` | 98.6% |
@@ -766,11 +764,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `mem/memclass` | `MEMCLASS_create__FiPCcPviiiiiiiiPFv_i` | 78.5% |
 | `mem/meminit` | `MEM_initall` | 93.0% |
 | `mem/memvalid` | `MEM_checkblock` | 93.3% |
-| `mem/memvalid` | `MEM_validateclass` | 94.2% |
+| `mem/memvalid` | `MEM_validateclass` | 96.2% |
 | `realcore/file/cmn/stream` | `STREAM_create` | 99.9% |
-| `realcore/file/cmn/stream` | `STREAM_queuefile` | 99.7% |
-| `realcore/file/cmn/stream` | `STREAM_cancelrequest` | 99.2% |
-| `realcore/file/cmn/stream` | `STREAM_queuemem` | 98.6% |
+| `realcore/file/cmn/stream` | `STREAM_cancelrequest` | 99.3% |
 | `realcore/std/cmn/vsprintf` | `REAL_vsprintf` | 72.4% |
 | `realcore/codec/cmn/unbtree` | `UNBTREE_decode` | 69.7% |
 | `realcore/codec/cmn/undxt` | `UNDXT_decode` | 94.8% |
@@ -6056,7 +6052,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/srandom` | `SNDPLATFORM_outputcaps` | 288 | 99.2% |
 | `snd/cmn/srandom` | `SNDPLATFORM_outputset` | 352 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDDRV_sifcmdhandler` | 64 | MATCH |
-| `_Unknown/tu_0022B020` | `SNDDRV_thread` | 328 | 97.4% |
+| `_Unknown/tu_0022B020` | `SNDDRV_thread` | 328 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 1848 | MATCH |
 | `_Unknown/tu_0022B020` | `iSNDserve` | 464 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_stop` | 280 | MATCH |
@@ -6134,7 +6130,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/mix/smixer` | `MIX_reset` | 32 | MATCH |
 | `snd/mix/smixer` | `MIX_setresamplequality` | 8 | MATCH |
 | `snd/mix/smixer` | `MIX_audio` | 216 | MATCH |
-| `snd/mix/smixer` | `MIX_playinit` | 464 | 92.1% |
+| `snd/mix/smixer` | `MIX_playinit` | 464 | MATCH |
 | `snd/mix/smixer` | `MIX_play` | 136 | MATCH |
 | `snd/mix/smixer` | `MIX_stop` | 160 | MATCH |
 | `snd/mix/smixer` | `MIX_setvol` | 168 | MATCH |
@@ -6156,7 +6152,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/mix/sinitxa` | `SNDI_initxatable` | 104 | MATCH |
 | `snd/mix/sinitut` | `MIXI_initunpackmt` | 56 | MATCH |
 | `snd/mix/supmutf` | `SFILTER_unpackmtfinit` | 104 | MATCH |
-| `snd/mix/supmutf` | `SFILTER_unpackmtf` | 384 | 89.4% |
+| `snd/mix/supmutf` | `SFILTER_unpackmtf` | 384 | 95.6% |
 | `snd/mix/supmutf` | `SFILTER_unpackgetframemtf` | 8 | MATCH |
 | `snd/mix/supmutlf` | `SFILTER_unpackmtpf` | 408 | MATCH |
 | `snd/mix/supmutlf` | `SFILTER_unpackmtpfinit` | 120 | MATCH |
@@ -6388,7 +6384,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `mem/memstd` | `MEM_blocktype` | 8 | MATCH |
 | `mem/memstd` | `MEM_tailsize` | 32 | MATCH |
 | `mem/memvalid` | `MEM_checkblock` | 352 | 93.3% |
-| `mem/memvalid` | `MEM_validateclass` | 544 | 94.2% |
+| `mem/memvalid` | `MEM_validateclass` | 544 | 96.2% |
 | `mem/memvalid` | `MEM_validate` | 112 | MATCH |
 | `realcore/system/cmn/blkfill` | `MEM_fillbyte` | 40 | MATCH |
 | `realcore/system/cmn/blkfill` | `MEM_fillshort` | 24 | MATCH |
@@ -6420,8 +6416,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/file/cmn/stream` | `startnextrequest__FP15STREAMHEADERtagi` | 400 | MATCH |
 | `realcore/file/cmn/stream` | `restartstream__FP15STREAMHEADERtagi` | 704 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_create` | 584 | 99.9% |
-| `realcore/file/cmn/stream` | `STREAM_queuefile` | 328 | 99.7% |
-| `realcore/file/cmn/stream` | `STREAM_cancelrequest` | 912 | 99.2% |
+| `realcore/file/cmn/stream` | `STREAM_queuefile` | 328 | MATCH |
+| `realcore/file/cmn/stream` | `STREAM_cancelrequest` | 912 | 99.3% |
 | `realcore/file/cmn/stream` | `STREAM_kill` | 440 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_get` | 288 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_release` | 240 | MATCH |
@@ -6434,7 +6430,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/file/cmn/stream` | `STREAM_setgreedystate` | 104 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_taphandle` | 96 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_tapnum` | 72 | MATCH |
-| `realcore/file/cmn/stream` | `STREAM_queuemem` | 360 | 98.6% |
+| `realcore/file/cmn/stream` | `STREAM_queuemem` | 360 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_gettable` | 72 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_state` | 64 | MATCH |
 | `realcore/file/cmn/stream` | `STREAM_isendofstream` | 88 | MATCH |
