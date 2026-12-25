@@ -14,8 +14,6 @@ struct tUnknown1EAC20 {
     void func_001EA750();
     void func_001EAAE0();
     void func_001EAAE8();
-    void func_001EAB58(cBxReplayFrame* data);
-    void func_001EAB80(cBxReplayFrame* data);
     void func_001EABB8(tUnknown1EAC20* node);
     void func_001EAC20();
     tUnknown1EAC20* func_001EAC38(int index);
@@ -26,7 +24,6 @@ struct tUnknown1EAC20 {
     tUnknown1EAC20* func_001EAD80();
     void func_001EAD88();
     void func_001EADB0(tUnknown1EAC20* node);
-    void func_001EAE18();
     char Unknown00[0x28];
     int Unknown28;
     int Unknown2C;
@@ -42,14 +39,6 @@ struct tUnknown1EAC20 {
     int Unknown23C;
     tUnknown1EAC20* end() { return reinterpret_cast<tUnknown1EAC20*>(Sentinel); }
 };
-// A saved state of 0x30 bytes (descriptive names).
-struct tUnknown1EAB58 {
-    void func_001EAB58(cBxReplayFrame* data);
-    void func_001EAB80(cBxReplayFrame* data);
-    int StateSize;
-    int StateMarker;
-    char Unknown08[0x28];
-};
 // The list's items have their table pointer at 0x1D0, after the data (descriptive names).
 struct tUnknown1EABD8Data {
     char Unknown00[0x1D0];
@@ -60,8 +49,11 @@ struct tUnknown1EABD8Data {
 struct tUnknown1EAAF0 {
     void func_001EAAF0();
     void func_001EADD0();
-    int Unknown00;
-    int Unknown04;
+    void func_001EAE18();
+    void func_001EAB58(cBxReplayFrame* data);
+    void func_001EAB80(cBxReplayFrame* data);
+    int StateSize;   // the replay keeps the first 0x30 bytes
+    int StateMarker;
     float Value;
     float Rate;
     float Unknown10;
@@ -539,9 +531,9 @@ void tUnknown1EAAF0::func_001EAAF0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB58__14tUnknown1EAB58P14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB58__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
-void tUnknown1EAB58::func_001EAB58(cBxReplayFrame* data)
+void tUnknown1EAAF0::func_001EAB58(cBxReplayFrame* data)
 {
     StateMarker = 0xDEADBF19;
     StateSize = 0x30;
@@ -549,10 +541,10 @@ void tUnknown1EAB58::func_001EAB58(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB80__14tUnknown1EAB58P14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB80__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
 // 91.43%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq, ours with sd/ld.
-void tUnknown1EAB58::func_001EAB80(cBxReplayFrame* data)
+void tUnknown1EAAF0::func_001EAB80(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x30);
     ASSERT(StateSize == 0x30);
@@ -725,9 +717,9 @@ void tUnknown1EAAF0::func_001EADD0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE18__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE18__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EAE18()
+void tUnknown1EAAF0::func_001EAE18()
 {
 }
 #endif

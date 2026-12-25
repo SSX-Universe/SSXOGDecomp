@@ -4,6 +4,7 @@
 
 #include "math/matrix.h"
 #include "math/vector.h"
+#include "_Unknown/tu_001E9D98.h"
 
 // The base of the classes here: its vtable pointer follows one word (D_002BBEC8 is its vtable).
 struct tUnknown1EF740 {
@@ -12,19 +13,6 @@ struct tUnknown1EF740 {
     int Unknown00;
 };
 
-// One of the two clip lists of a skeleton (vtable D_002BBD98, size 0x1D4). Only what the rider model's
-// constructor needs: 22 entries with an empty constructor, their place and size not known.
-struct tUnknownListEntry {
-    tUnknownListEntry() {}
-    int Unknown0;
-};
-struct tUnknown1EAAF0 {
-    tUnknown1EAAF0(); // in line; ai/boarder defines it
-    virtual void func_001EAE18();
-    void func_001EADD0();
-    tUnknownListEntry Entries[22];
-    char Unknown58[0x1D0 - 22 * 4];
-};
 // A skeleton's animation (descriptive name; 0x3A8 bytes), and what is posed with it (0x250 bytes).
 struct tRiderModelSkeleton {
     tRiderModelSkeleton(); // in line; ai/boarder defines it

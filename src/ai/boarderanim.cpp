@@ -14,13 +14,6 @@ extern cBXAudio* D_002C56E8; // the sound system object
 
 class cUnknown1EAC20Base;
 
-// The member of tUnknown1EAC20 the state changes call (defined in an unsplit unit).
-class tUnknown1EAAF0 {
-public:
-    void func_001EAAF0();
-    void func_001EADD0();
-};
-
 // What a state's two handlers are (descriptive names).
 class tUnknownStateHandler {
 public:
@@ -1356,7 +1349,7 @@ extern "C" void func_0014C020(cUnknown151980* self, float delta)
             } else {
                 func_00148120(state, delta);
             }
-            reinterpret_cast<tUnknown1EAAF0*>(state)->func_001EAAF0();
+            reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::func_001EAAF0();
         }
         func_0014CB38(self);
     }
@@ -4747,12 +4740,12 @@ extern "C" void* func_00151170(char* self, int character)
     *reinterpret_cast<int**>(first + 0x1D0) = D_002BBD98;
     for (int i = 0x15; i != -1; i--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(first)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAAF0*>(first)->tUnknown1EAAF0::func_001EADD0();
     char* second = first + 0x1D4;
     *reinterpret_cast<int**>(second + 0x1D0) = D_002BBD98;
     for (int j = 0x15; j != -1; j--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(second)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::func_001EADD0();
     reinterpret_cast<tUnknown1EAC20*>(first)->func_001EAC20();
     int* state = reinterpret_cast<int*>(first);
     state[0x3AC / 4] = 0;

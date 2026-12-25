@@ -6,6 +6,7 @@
 
 #pragma interface "tu_00145CC8.h"
 
+#include "_Unknown/tu_001E9D98.h"
 #include "bxassert.h"
 #include "memfill.h"
 
@@ -202,13 +203,6 @@ struct tUnknownClipStateRecord {
     int Size;
     int Marker;
     char Unknown08[0x44];
-};
-
-// The base class of the played clips that reads and writes its part of a replay.
-class tUnknown1EAB58 {
-public:
-    void func_001EAB58(cBxReplayFrame* frame);
-    void func_001EAB80(cBxReplayFrame* frame);
 };
 
 class cUnknown148998 {
