@@ -811,7 +811,7 @@ extern "C" int func_00223748(cCourseData* table, tInstanceId id)
 {
     tPS2TGroup* group = table->getSection(id.Section);
     int result = 0;
-    if (group) {
+    if (!group) {
         result = 0;
     }
     ASSERT(table);
