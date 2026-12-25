@@ -39,6 +39,15 @@ inline void cAnimObjectNode::createFrames()
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive: the alignment assertion on a matrix that goes to VU0, giving the pointer back.
+static inline t4Matrix* alignedMatrix(t4Matrix* matrix)
+{
+    ASSERT((reinterpret_cast<int>(matrix) & 0xF) == 0);
+    return matrix;
+}
+#endif
+
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 #ifdef SKIP_ASM
 // 96.8%: checked against the assembly; the behaviour is the same; registers and the order of the loads and the store
@@ -237,13 +246,10 @@ void cAnimObjectNode::cacheFrame()
 
 INCLUDE_ASM("object/animobject", render__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 60.00%: checked against the assembly; the behaviour is the same; retail tests the transform's alignment in $a0 (an
-// assertion) and makes the virtual call through the address of the vtable entry; agrees with retail when run (500 trials, 100% covered).
 void cAnimObjectNode::render()
 {
     if (Instance->m_iFlags & 4) {
-        ASSERT((reinterpret_cast<int>(&Instance->m_fmTransform) & 0xF) == 0);
-        drawInstance(&Instance->m_fmTransform, 1);
+        drawInstance(alignedMatrix(&Instance->m_fmTransform), 1);
     }
 }
 #endif
@@ -742,12 +748,10 @@ void cAnimTexFlipNode::update()
 
 INCLUDE_ASM("object/animobject", render__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
-// 72.40%: checked against the assembly; the behaviour is the same; retail has an alignment assertion and another form
-// of the virtual call; agrees with retail when run (500 trials, 100% covered).
 void cAnimTexFlipNode::render()
 {
     if (Instance->m_iFlags & 4) {
-        drawInstance(&Instance->m_fmTransform, 1);
+        drawInstance(alignedMatrix(&Instance->m_fmTransform), 1);
     }
 }
 #endif
