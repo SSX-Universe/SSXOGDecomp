@@ -922,12 +922,12 @@ void cLessonMan::func_00130D50()
 
 INCLUDE_ASM("_Unknown/tu_0012F290", func_00130DB8__10cLessonMan);
 #ifdef SKIP_ASM
-// 98.1%: the path system and the player are in each other's registers
 void cLessonMan::func_00130DB8()
 {
     tLessonPlayerView* player = humanPlayer();
     cPathSys* paths = &D_0028ACF8;
     cEventPath* first = paths->func_0019C4D0();
+    ASSERT(first);
     cAIPath* second = paths->func_0019C4D8(0);
     player->Rider->func_00106578(first, second);
     player->Rider->func_001050F0();

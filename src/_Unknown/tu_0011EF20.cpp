@@ -143,11 +143,11 @@ void cComputer::func_0011F4A8(tComputerInput* input)
 
 INCLUDE_ASM("_Unknown/tu_0011EF20", func_0011F620__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 98% (4 bytes short): the rider is saved to its register a little later in retail's prologue
 // Goes after the rider it has picked to attack: beside and just ahead of him.
 void cComputer::func_0011F620(tComputerInput* input)
 {
     int index = Unknown890;
+    ASSERT(input);
     cBoarder* target = D_002852F8.getGame()->func_00189B78(index);
     float angle = minradian(Slots[Unknown890].Unknown04 - Unknown370);
     float turn;
