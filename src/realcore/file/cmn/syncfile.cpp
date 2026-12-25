@@ -96,7 +96,6 @@ extern "C" int FILESYS_opensync(const char* name, int mode, int priority, int* h
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_readsync);
 #ifdef SKIP_ASM
-// 90.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads size bytes in blocks of at most 0x8000 and waits for the whole transfer; returns the bytes read.
 extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, int priority)
 {
@@ -109,11 +108,12 @@ extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, in
     io.result = 0;
     io.requested = size;
     io.buffer = data;
-    io.opfunc = FILESYS_read;
+    __typeof__(io.opfunc) opfunc = FILESYS_read;
+    io.opfunc = opfunc;
     if (io.requested > 0x8000) {
         io.requested = 0x8000;
     }
-    int op = io.opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
+    int op = opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
     io.fileop = op;
     if (op != 0) {
         FILESYS_callbackop(op, synctransfercallback);

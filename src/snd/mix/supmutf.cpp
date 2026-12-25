@@ -14,18 +14,17 @@ typedef int (*CONVERTFN)(SFILTERNODE* node, int frames, float* src, short* out, 
 
 INCLUDE_ASM("snd/mix/supmutf", SFILTER_unpackmtfinit);
 #ifdef SKIP_ASM
-// 86.5%: same logic, checked against the assembly; register choice and instruction order differ
+
 extern "C" void SFILTER_unpackmtfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKMUTSTATE* state = reinterpret_cast<UNPACKMUTSTATE*>(node);
-
     MUT_initdecoder(params->psample, &state->decoder);
+    state->sfn.filterfn = SFILTER_unpackmtf;
+    state->totalframes = params->totalframes;
     state->bufframes = 0;
     state->curframe = 0;
     state->convert.pfnnext = 0;
     params->unpackgetframe = reinterpret_cast<int (*)(void*)>(SFILTER_unpackgetframemtf);
-    state->sfn.filterfn = SFILTER_unpackmtf;
-    state->totalframes = params->totalframes;
     SFILTER_ft16init(&state->convert);
 }
 #endif

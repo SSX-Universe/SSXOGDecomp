@@ -70,7 +70,7 @@ static inline void parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
     channels = stream->cursf.channels;
     offsets = &words[3];
     samples = reinterpret_cast<char*>(&offsets[channels]);
-    for (i = 0; i < channels; i++) {
+    for (i = 0; i < stream->cursf.channels; i++) {
         packet.psamples[i] = samples + offsets[i];
     }
     request = &stream->Unknown00[stream->Unknown17];
@@ -273,7 +273,7 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsechunk);
 #ifdef SKIP_ASM
-// 89.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Handles one chunk of a stream's file; 0 when it was a header.
 extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
 {
