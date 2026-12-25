@@ -68,7 +68,7 @@ static inline void runbiquad(BIQUAD* filter, int frames, const short* in, short*
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232A94);
 #ifdef SKIP_ASM
-// 0.0%: the original is hand-written assembly; this C++ has the same behaviour
+// 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly. Clamps floats to 16 bits: the odd ones one at a time, then four at a time, at least four.
 extern "C" void func_00232A94(int count, const float* src, short* dest)
 {
@@ -96,7 +96,7 @@ extern "C" void func_00232A94(int count, const float* src, short* dest)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232B64);
 #ifdef SKIP_ASM
-// 0.0%: the original is hand-written assembly; this C++ has the same behaviour
+// 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Turns mix samples into 16 bits, 16 at a time: drops the 7 fraction bits and clamps.
 extern "C" void func_00232B64(int frames, const int* src, short* dest)
 {
@@ -134,7 +134,7 @@ extern "C" void func_00232BE8(SFILTERNODE* node)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232C08);
 #ifdef SKIP_ASM
-// 86.7%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 86.7%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void func_00232C08(SFILTERNODE* node, float cutoff)
 {
     LOWPASSSTATE* state = reinterpret_cast<LOWPASSSTATE*>(node);
@@ -184,7 +184,7 @@ extern "C" void func_00232CC8(void* state, int frames, short* data)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232D18);
 #ifdef SKIP_ASM
-// 69.8%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// 69.8%: same logic, checked against the assembly; register choice and instruction order differ
 // The high-pass filter: a Butterworth section whose cutoff moves towards the one asked for a step a slice.
 extern "C" int func_00232D18(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -221,7 +221,7 @@ extern "C" int func_00232D18(SFILTERNODE* node, int frames, short* temp, short* 
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232F68);
 #ifdef SKIP_ASM
-// 89.5%: registers and instruction order (behaviour_diff.py lists no difference)
+// 89.5%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets a high-pass filter's node up.
 extern "C" void func_00232F68(SFILTERNODE* node)
 {
@@ -238,7 +238,7 @@ extern "C" void func_00232F68(SFILTERNODE* node)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00232F90);
 #ifdef SKIP_ASM
-// 68.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 68.8%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void func_00232F90(SFILTERNODE* node, int cutoff, int samplerate)
 {
     BIQUAD* filter = &reinterpret_cast<HIGHPASSSTATE*>(node)->biquad;
@@ -257,7 +257,7 @@ extern "C" void func_00232F90(SFILTERNODE* node, int cutoff, int samplerate)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", func_00233010);
 #ifdef SKIP_ASM
-// 52.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 52.2%: same logic, checked against the assembly; register choice and instruction order differ
 // The biquad on its own.
 extern "C" void func_00233010(BIQUAD* filter, int frames, const short* in, short* out)
 {

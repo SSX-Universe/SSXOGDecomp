@@ -99,7 +99,7 @@ extern "C" void THREAD_yield(int ms)
 
 INCLUDE_ASM("realcore/system/ps2/threads", THREAD_setpriority);
 #ifdef SKIP_ASM
-// 79.0%: same calls, offsets and constants; registers, instruction order or layout differ
+// 79.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int THREAD_setpriority(THREAD* thread, int priority)
 {
     int id;
@@ -117,37 +117,33 @@ extern "C" int THREAD_setpriority(THREAD* thread, int priority)
 
 INCLUDE_ASM("realcore/system/ps2/threads", func_0023EA40);
 #ifdef SKIP_ASM
-// 0.0%: same calls, offsets and constants; registers, instruction order or layout differ
-extern "C" int func_0023EA40(int sema)
+extern "C" void func_0023EA40(int sema)
 {
-    return DeleteSema(sema);
+    DeleteSema(sema);
 }
 #endif
 
 INCLUDE_ASM("realcore/system/ps2/threads", func_0023EA48);
 #ifdef SKIP_ASM
-// 0.0%: same calls, offsets and constants; registers, instruction order or layout differ
-extern "C" int func_0023EA48(int sema)
+extern "C" void func_0023EA48(int sema)
 {
-    return SignalSema(sema);
+    SignalSema(sema);
 }
 #endif
 
 INCLUDE_ASM("realcore/system/ps2/threads", func_0023EA50);
 #ifdef SKIP_ASM
-// 0.0%: same calls, offsets and constants; registers, instruction order or layout differ
-extern "C" int func_0023EA50(int sema)
+extern "C" void func_0023EA50(int sema)
 {
-    return WaitSema(sema);
+    WaitSema(sema);
 }
 #endif
 
 INCLUDE_ASM("realcore/system/ps2/threads", func_0023EA58);
 #ifdef SKIP_ASM
-// 0.0%: same calls, offsets and constants; registers, instruction order or layout differ
-extern "C" int func_0023EA58(int sema)
+extern "C" void func_0023EA58(int sema)
 {
-    return DeleteSema(sema);
+    DeleteSema(sema);
 }
 #endif
 

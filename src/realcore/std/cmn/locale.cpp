@@ -98,7 +98,7 @@ extern "C" int func_00234E40(unsigned short key, const LOCALE_INDEX* index)
 
 INCLUDE_ASM("realcore/std/cmn/locale", func_00234E80__FP17cUnknownTextTablei);
 #ifdef SKIP_ASM
-// 92.5%: same calls, offsets and constants; registers, instruction order or layout differ
+// 92.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The string of an id in the current language, or 0 when it is out of range.
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id)
 {

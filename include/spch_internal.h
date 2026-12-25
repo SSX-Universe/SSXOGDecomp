@@ -23,7 +23,7 @@ extern "C" {
 void func_00242EF8(void);
 void func_00242EE8(void);
 VOXBANKHDR** SPCH_InitBankMem(int count);
-int func_00242E28(int count);
+long func_00242E28(int count);
 unsigned short* iSPCH_FindEvent(int key);
 void SPCH_AddEventV(int first, int count, ...);
 void func_00240DD8(void);
@@ -39,7 +39,7 @@ VOXBANKHDR* SPCH_GetBankPtr(int index);
 int func_00242F88(void);
 int iSPCH_FindBank(unsigned short id);
 int iSPCH_FindSubBank(unsigned short id, unsigned short subId);
-int iSPCH_TestSubBankBounds(int index, unsigned int value);
+int iSPCH_TestSubBankBounds(int index, int value);
 void iSPCHBank_AddToQueue(VOXBANKHDR* slot, int value);
 int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value);
 int SPCH_Choose(int);

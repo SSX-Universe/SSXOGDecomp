@@ -28,7 +28,7 @@ enum FILEOPTYPE {
 union OP_def {
     struct {
         unsigned int count : 20;
-        unsigned int type : 4; // FILEOPTYPE
+        FILEOPTYPE type : 4;
         unsigned int index : 8;
     } sep;
     int id;

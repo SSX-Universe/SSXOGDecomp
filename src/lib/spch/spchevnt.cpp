@@ -164,7 +164,7 @@ void iSPCH_InitEventQueue(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_FindEventSlot);
 #ifdef SKIP_ASM
-// 90.2%: same calls, offsets and constants; registers, instruction order or layout differ
+// 90.2%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
 {
     int result = -1;
@@ -224,7 +224,7 @@ int iSPCH_CheckLastEventIndex(int index)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_AddEvent);
 #ifdef SKIP_ASM
-// 89.0%: same calls, offsets and constants; registers, instruction order or layout differ
+// 89.0%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_AddEvent(int* data)
 {
     int key;
@@ -327,7 +327,7 @@ int iSPCH_EventInFollowGroup(unsigned short id, UnkIdList* list)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_ChooseEventSearch);
 #ifdef SKIP_ASM
-// 97.9%: same calls, offsets and constants; registers, instruction order or layout differ
+// 97.9%: same logic, checked against the assembly; register choice and instruction order differ
 // The best waiting event of a slot (highest level, then newest), only from the follow list when one is given.
 int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
 {
@@ -397,7 +397,7 @@ int iSPCH_ChooseEventSearch(UnkIdList* follow, int slot)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_ChooseEvent);
 #ifdef SKIP_ASM
-// 81.0%: same calls, offsets and constants; registers, instruction order or layout differ
+// 81.0%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_ChooseEvent(int slot)
 {
     UnkIdList follow;
@@ -584,7 +584,7 @@ void func_00241170(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", SPCH_Choose);
 #ifdef SKIP_ASM
-// 98.0%: same calls, offsets and constants; registers, instruction order or layout differ
+// 98.0%: same logic, checked against the assembly; register choice and instruction order differ
 int SPCH_Choose(int slot)
 {
     int done = 0;

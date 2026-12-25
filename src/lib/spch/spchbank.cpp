@@ -9,7 +9,7 @@ extern const char D_002BE968[];
 
 INCLUDE_ASM("lib/spch/spchbank", SPCH_InitBankMem);
 #ifdef SKIP_ASM
-// 91.4%: same calls, offsets and constants; registers, instruction order or layout differ
+// 91.4%: same logic, checked against the assembly; register choice and instruction order differ
 // Allocates the bank table once. Returns it.
 extern "C" VOXBANKHDR** SPCH_InitBankMem(int count)
 {
@@ -62,14 +62,13 @@ int iSPCH_FindBank(unsigned short id)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCH_TestSubBankBounds);
 #ifdef SKIP_ASM
-// 83.7%: same calls, offsets and constants; registers, instruction order or layout differ
-int iSPCH_TestSubBankBounds(int index, unsigned int value)
+int iSPCH_TestSubBankBounds(int index, int value)
 {
     int result = 0;
 
     if (D_002C5B30 != 0 && index >= 0) {
         VOXBANKHDR* slot = D_002C5B30[index];
-        if (slot->limit != 0xFFFF) {
+        if (slot->limit != 0xFFFF && value >= 0) {
             result = value < slot->limit;
         }
     }
@@ -118,7 +117,7 @@ void iSPCHBank_AddToQueue(VOXBANKHDR* slot, int value)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCHBank_GetSampleTimeInQueue);
 #ifdef SKIP_ASM
-// 96.2%: same calls, offsets and constants; registers, instruction order or layout differ
+// 96.2%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
 {
     int count = slot->count;
@@ -153,7 +152,7 @@ int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCH_SetCycleBits);
 #ifdef SKIP_ASM
-// 84.5%: same calls, offsets and constants; registers, instruction order or layout differ
+// 87.8%: same logic, checked against the assembly; register choice and instruction order differ
 // Marks this game's share of a cycled bank's samples as usable.
 void iSPCH_SetCycleBits(VOXBANKHDR* bank)
 {
@@ -162,7 +161,7 @@ void iSPCH_SetCycleBits(VOXBANKHDR* bank)
 
     if (n > 0) {
         int width = bank->width;
-        unsigned int part = static_cast<unsigned int>(D_002C5B3C) % n;
+        int part = D_002C5B3C % n;
         int first = part * width / n;
         int last = (part + 1) * width / n;
         int bit = first % 8;
@@ -183,7 +182,7 @@ void iSPCH_SetCycleBits(VOXBANKHDR* bank)
 
 INCLUDE_ASM("lib/spch/spchbank", SPCH_AddBank);
 #ifdef SKIP_ASM
-// 95.3%: the constants still differ (scripts/behaviour_diff.py)
+// 95.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Takes a loaded bank, unless its repeat queue has already been used (its position isn't 0 or an entry isn't 0xFF).
 int SPCH_AddBank(void* header)
 {

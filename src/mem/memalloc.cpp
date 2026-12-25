@@ -4,8 +4,6 @@
 #include "memclass.h"
 #include "realthread.h"
 
-int func_0025BCF8(const char* text); // strlen
-extern "C" int func_0023AB60(const char* name, int flags);
 
 // Called when no free block is large enough; returns 1 to try again (SSX 3's MEM_allocfailcallback).
 extern int (*D_002C5A0C)(const char* name, int size, int flags);
@@ -13,7 +11,7 @@ extern int (*D_002C5A0C)(const char* name, int size, int flags);
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_alloc);
 #ifdef SKIP_ASM
-// 83.1%: the calls and constants and offsets still differ (scripts/behaviour_diff.py)
+// 98.3%: checked against the assembly; the same logic. Stack slots and a few stores are ordered differently
 // Finds a free block (first fit, or with flag 0x20 the largest; flag 0x10 works from the top), places an aligned
 // block in it and frees what is left over.
 inline void* allocaligned(const char* name, int size, int align, int offset, int flags)
@@ -21,8 +19,9 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
     MEMCLASS* mem = D_002A33C8[flags & 0xF];
     char* result = 0;
     int retry;
+    int minsplit = 0x40; // the smallest left-over worth a free block
 
-    if (size < 0) {
+    if (size <= 0) {
         return 0;
     }
     do {
@@ -33,19 +32,20 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
         int alignmask = mem->defaultalign - 1;
         int blockmask;
         if (align == 0) {
-            blockmask = alignmask;
             if (flags & 0x40) {
                 blockmask = mem->align - 1;
+            } else {
+                blockmask = alignmask;
             }
         } else {
             blockmask = align - 1;
         }
-        int info = func_0023AB60(name, flags);
+        if (minsplit < mem->defaultalign) {
+            minsplit = mem->defaultalign;
+        }
+        int info = MEM_infosize(name, flags);
         int header = blockmask + sizeof(MEMBLOCK);
         int length = size + info;
-        if (length < 8) {
-            length = 8;
-        }
         int need = length + header;
         FREEBLOCK* head = &mem->freehead;
         FREEBLOCK* block;
@@ -58,24 +58,24 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             if (!(flags & 0x10)) {
                 FREEBLOCK* walk = head->nextfree;
                 for (;;) {
-                    if (largest < walk->size - 16) {
+                    if (largest < walk->size) {
                         if (walk->signature == 0x4253) {
                             break;
                         }
                         found = walk;
-                        largest = found->size - 16;
+                        largest = found->size;
                     }
                     walk = walk->nextfree;
                 }
             } else {
                 FREEBLOCK* walk = head->prevfree;
                 for (;;) {
-                    if (largest < walk->size - 16) {
+                    if (largest < walk->size) {
                         if (walk->signature == 0x4253) {
                             break;
                         }
                         found = walk;
-                        largest = found->size - 16;
+                        largest = found->size;
                     }
                     walk = walk->prevfree;
                 }
@@ -101,8 +101,8 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             int blocksize = block->size;
             prevfree->nextfree = nextfree;
             nextfree->prevfree = prevfree;
-            block->signature = 0x424F;
             block->type &= ~0x4000;
+            block->signature = 0x424F;
             MEMBLOCK save;
             save.next = block->next;
             save.prev = block->prev;
@@ -118,7 +118,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             block = reinterpret_cast<FREEBLOCK*>(reinterpret_cast<MEMBLOCK*>(result) - 1);
             block->next = save.next;
             block->prev = save.prev;
-            if (blocksize - need > alignmask + 0x30) {
+            if (blocksize - need > minsplit) {
                 if (flags & 0x10) {
                     rest->next->prev = reinterpret_cast<MEMBLOCK*>(block);
                     block->next = rest->next;
@@ -163,18 +163,18 @@ extern "C" void* REAL__MEM_alloc(const char* name, int size, int flags)
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_free);
 #ifdef SKIP_ASM
-// 86.9%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 94.7%: checked against the assembly; the same logic. Registers and the order of the first merge differ
 // Frees a block: joins it with free neighbours and puts it on its class's free list.
 extern "C" int REAL__MEM_free(void* data)
 {
     if (data == 0) {
         return 1;
     }
-    MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
-    MEMCLASS* mem = D_002A33C8[block->type & 0xF];
+    MEMCLASS* mem = D_002A33C8[static_cast<MEMBLOCK*>(data)[-1].type & 0xF];
     if (mem->mutex) {
         func_0023EE58(mem->mutex);
     }
+    MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
     MEMBLOCK* prev = block->prev;
     MEMBLOCK* next = block->next;
     if (prev->type & 0x4000) {

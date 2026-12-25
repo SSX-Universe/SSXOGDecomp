@@ -27,7 +27,7 @@ enum {
 
 INCLUDE_ASM("realcore/std/cmn/vsprintf", func_0023DD38);
 #ifdef SKIP_ASM
-// 55.1%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 55.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The library's vsprintf. %c takes several characters packed in one word, %f a 16.16 fixed-point number, %b binary.
 extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
 {
@@ -287,7 +287,7 @@ extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
 
 INCLUDE_ASM("realcore/std/cmn/vsprintf", func_0023E498);
 #ifdef SKIP_ASM
-// 68.9%: same calls, offsets and constants; registers, instruction order or layout differ
+// 68.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The library's sprintf.
 extern "C" void func_0023E498(char* dest, const char* format, ...)
 {

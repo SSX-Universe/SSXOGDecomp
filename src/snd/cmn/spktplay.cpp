@@ -15,14 +15,14 @@ struct SNDPACKETENTRY {
 // A packet player: plays the packets submitted to it as one sound. Its memory holds the queue too.
 struct SNDPACKETCHAN {
     /* 0x00 */ volatile int shandle;
-    /* 0x04 */ int lastpackethandle;
+    /* 0x04 */ volatile int lastpackethandle;
     /* 0x08 */ volatile short playpacket[2];
     /* 0x0C */ volatile short outstandingpackets[2];
-    /* 0x10 */ short maxpackets;
-    /* 0x12 */ signed char masterpacketchan;
+    /* 0x10 */ volatile short maxpackets;
+    /* 0x12 */ volatile signed char masterpacketchan;
     /* 0x13 */ volatile unsigned char pending; // the master channel still has a packet to finish
     /* 0x14 */ volatile short releasepacket;
-    /* 0x16 */ short submitpacket;
+    /* 0x16 */ volatile short submitpacket;
     /* 0x18 */ volatile int totalframes;
     /* 0x1C */ volatile int outstandingframes;
     /* 0x20 */ void* pplatformmem;
@@ -45,23 +45,42 @@ int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end);
 int SNDPKTPLAYI_gethighchannel(int key, int numchan);
 int SNDPKTPLAYI_overhead(int packets);
 }
+
+// Retail has these inside their callers as well as out of line.
+static inline int gethighchannel(int key, int numchan)
+{
+    int high = -1;
+    int index = -1;
+
+    for (int i = 0; i < numchan; i++) {
+        if (D_0029A808.chan[key].voices[i] > high) {
+            high = D_0029A808.chan[key].voices[i];
+            index = i;
+        }
+    }
+    return index;
+}
+
+static inline int playeroverhead(int packets)
+{
+    return packets * 0x10 + 0x48;
+}
 #endif
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDBANKI_getppatch);
 #ifdef SKIP_ASM
-// 45.7%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void* SNDBANKI_getppatch(BANKVER5* header, int patch)
 {
-    if (patch < header->numpatches && header->patch[patch] != 0) {
-        return reinterpret_cast<char*>(&header->patch[patch]) + header->patch[patch];
+    if (patch >= header->numpatches || header->patch[patch] == 0) {
+        return 0;
     }
-    return 0;
+    return reinterpret_cast<char*>(&header->patch[patch]) + header->patch[patch];
 }
 #endif
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_start);
 #ifdef SKIP_ASM
-// 78.0%: retail inlines, unrolls or names some calls differently; registers and order differ too
+// 94.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets a voice up for the player's packets and starts it, trying each render mode until one plays.
 // Returns the sound's handle, or a negative error.
 extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDPLAYOPTS* options)
@@ -105,7 +124,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
             continue;
         }
         pc->shandle = handle;
-        pc->masterpacketchan = SNDPKTPLAYI_gethighchannel(voice, format->channels);
+        pc->masterpacketchan = gethighchannel(voice, format->channels);
         CHANPUB* chan = &D_0029A808.chan[voice];
         chan->azimuth = options->Unknown03 != 0 ? options->azimuth
                                                 : static_cast<unsigned short>((options->Unknown04 - 0x40) << 8);
@@ -157,7 +176,6 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_submit);
 #ifdef SKIP_ASM
-// 71.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Queues a packet. Returns its handle, or -13 when the queue is full.
 extern "C" int SNDPKTPLAY_submit(int chan, SNDPACKET* packet)
 {
@@ -195,7 +213,6 @@ extern "C" int SNDPKTPLAY_submit(int chan, SNDPACKET* packet)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_get);
 #ifdef SKIP_ASM
-// 85.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // Gives the platform channel its next packet's samples and length, 0 when nothing is queued. The master channel also
 // releases the packet it has finished with.
 extern "C" void* SNDPKTPLAYI_get(int chan, int platchan, int* numframes)
@@ -245,16 +262,15 @@ extern "C" void* SNDPKTPLAYI_get(int chan, int platchan, int* numframes)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_overhead);
 #ifdef SKIP_ASM
-// 61.2%: retail inlines, unrolls or names some calls differently; registers and order differ too
 extern "C" int SNDPKTPLAY_overhead(int packets)
 {
-    return SNDPKTPLAYI_overhead(packets) + func_00233F78();
+    return playeroverhead(packets) + func_00233F78();
 }
 #endif
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_create);
 #ifdef SKIP_ASM
-// 64.6%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 64.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets a packet player up in the caller's memory: the platform's part, then this one and its queue.
 extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pframesfunc)(int chan, int frames),
                                  void* mem, int memsize)
@@ -331,7 +347,6 @@ extern "C" int SNDPKTPLAY_purge(int chan, int first, int last)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_submitspace);
 #ifdef SKIP_ASM
-// 79.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // How many more packets can be submitted.
 extern "C" int SNDPKTPLAY_submitspace(int chan)
 {
@@ -378,7 +393,6 @@ extern "C" int SNDPKTPLAY_hardwareframesoutstanding(int chan)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_freeframes);
 #ifdef SKIP_ASM
-// 85.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 // The platform played frames: counted, and passed to pframesfunc, for the master channel only.
 extern "C" void SNDPKTPLAYI_freeframes(int chan, int platchan, int frames)
 {
@@ -397,16 +411,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_gethighchannel);
 #ifdef SKIP_ASM
 extern "C" int SNDPKTPLAYI_gethighchannel(int key, int numchan)
 {
-    int high = -1;
-    int index = -1;
-
-    for (int i = 0; i < numchan; i++) {
-        if (D_0029A808.chan[key].voices[i] > high) {
-            high = D_0029A808.chan[key].voices[i];
-            index = i;
-        }
-    }
-    return index;
+    return gethighchannel(key, numchan);
 }
 #endif
 
@@ -414,7 +419,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_overhead);
 #ifdef SKIP_ASM
 extern "C" int SNDPKTPLAYI_overhead(int packets)
 {
-    return packets * 0x10 + 0x48;
+    return playeroverhead(packets);
 }
 #endif
 

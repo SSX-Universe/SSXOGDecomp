@@ -25,7 +25,7 @@ extern "C" void func_0023F090(unsigned char code)
 
 INCLUDE_ASM("realcore/codec/cmn/unbtree", func_0023F100);
 #ifdef SKIP_ASM
-// 35.7%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 39.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Unpacks byte-pair (BTree) data; returns the unpacked size.
 extern "C" int func_0023F100(const unsigned char* src, unsigned char* dest)
 {
@@ -66,13 +66,14 @@ extern "C" int func_0023F100(const unsigned char* src, unsigned char* dest)
     }
     for (;;) {
         unsigned char code = *D_002C5C00++;
+        int flag = D_002C5BF4[code];
 
-        if (flags[code] < 0) {
-            func_0023F090(first[code]);
-            func_0023F090(second[code]);
-            continue;
-        }
-        if (flags[code] > 0) {
+        if (flag != 0) {
+            if (flag < 0) {
+                func_0023F090(D_002C5BF8[code]);
+                func_0023F090(D_002C5BFC[code]);
+                continue;
+            }
             code = *D_002C5C00++;
             if (code == 0) {
                 break;

@@ -6,7 +6,7 @@
 
 INCLUDE_ASM("snd/cmn/sserver", SNDSYSI_timerservice);
 #ifdef SKIP_ASM
-// 91.0%: registers and instruction order (behaviour_diff.py lists no difference)
+// 91.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Runs the 100 Hz server as often as needed to keep up with a timer calling this at hz.
 extern "C" void SNDSYSI_timerservice(int hz)
 {

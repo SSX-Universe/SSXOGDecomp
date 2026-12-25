@@ -8,7 +8,6 @@ extern "C" int func_00230908(SFILTERNODE* node, int frames, short* temp, short* 
 
 INCLUDE_ASM("snd/mix/suppf", func_00230890);
 #ifdef SKIP_ASM
-// 83.3%: registers and instruction order (behaviour_diff.py lists no difference)
 extern "C" void func_00230890(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKPFSTATE* state = reinterpret_cast<UNPACKPFSTATE*>(node);
@@ -19,14 +18,14 @@ extern "C" void func_00230890(SFILTERNODE* node, UNPACKINITPARAMS* params)
     state->totalframes = -1;
     state->psample = 0;
     state->curframe = 0;
-    state->played = 0;
     state->bits16 = params->bits16;
+    state->played = 0;
 }
 #endif
 
 INCLUDE_ASM("snd/mix/suppf", func_00230908);
 #ifdef SKIP_ASM
-// 43.7%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 43.7%: same logic, checked against the assembly; register choice and instruction order differ
 // Reads 16-bit PCM from a packet player's packets.
 extern "C" int func_00230908(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
