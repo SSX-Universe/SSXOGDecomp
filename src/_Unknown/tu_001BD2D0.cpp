@@ -53,7 +53,8 @@ extern "C" void func_001BD318(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP14cUnknown295E90PC8t4Vectorfff);
 #ifdef SKIP_ASM
-// 55.8%: written from the assembly; registers and layout differ.
+// 55.81%: checked against the assembly; the behaviour is the same; retail builds the rotations through kept registers
+// and stores their elements in another order.
 // Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there.
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll)
 {

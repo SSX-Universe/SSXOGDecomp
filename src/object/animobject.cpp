@@ -41,7 +41,8 @@ inline void cAnimObjectNode::func_0019F3B8()
 
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 #ifdef SKIP_ASM
-// 92.9%: retail writes the instance's flags before it fetches the model for the frames (func_0019F3B8 in line); here the loads are interleaved.
+// 92.93%: checked against the assembly; the behaviour is the same; registers and the order of the loads and the store
+// of the instance's flags differ.
 cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance, tAnimObjectData* data, int start,
                                  int flag)
     : cControllerNode(bucket, type, instance)
@@ -83,7 +84,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
 
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95.3%: the in-line func_0019F3B8 loads the instance's model index before the model table in retail, after it here.
+// 95.27%: checked against the assembly; the behaviour is the same; registers and the order of a few loads differ.
 cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimObjectNodeState*>(this)), sizeof(cAnimObjectNodeState));
@@ -215,7 +216,7 @@ void cAnimObjectNode::loseFocus()
 
 INCLUDE_ASM("object/animobject", func_0019D570__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 94.0%: retail clears the frame counter before the loop's guard, the compiler puts it after here. Five loop forms give the same.
+// 94.00%: checked against the assembly; the behaviour is the same; where a register is zeroed differs.
 // Moves each animated mesh's frame to the current time.
 void cAnimObjectNode::func_0019D570()
 {
@@ -235,7 +236,8 @@ void cAnimObjectNode::func_0019D570()
 
 INCLUDE_ASM("object/animobject", render__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 60.0%: retail tests the transform's alignment in $a0 (an assertion) and makes the virtual call through the address of the vtable entry.
+// 60.00%: checked against the assembly; the behaviour is the same; retail tests the transform's alignment in $a0 (an
+// assertion) and makes the virtual call through the address of the vtable entry.
 void cAnimObjectNode::render()
 {
     if (Instance->m_iFlags & 4) {
@@ -323,7 +325,8 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 
 INCLUDE_ASM("object/animobject", func_00122C10__15cAnimObjectNodeP8t4Matrix);
 #ifdef SKIP_ASM
-// 51.3%: written from the assembly; registers and layout differ.
+// 51.28%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
+// stores building the matrices differ.
 // The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
 void cAnimObjectNode::func_00122C10(t4Matrix* out)
 {
@@ -392,7 +395,8 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/animobject", makeBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 54.8%: retail copies the vectors member by member and asserts the matrix's alignment three times; the calls match
+// 54.84%: checked against the assembly; the behaviour is the same; retail copies the vectors member by member and
+// asserts the matrix's alignment three times.
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::makeBounds()
 {
@@ -594,7 +598,7 @@ void cAnimComboNode::update()
 
 INCLUDE_ASM("object/animobject", signal__14cAnimComboNodeif);
 #ifdef SKIP_ASM
-// 91.9%: the loop's counters are cleared before the loop's guard in retail, one of them after it here (as in func_0019D570).
+// 91.88%: checked against the assembly; the behaviour is the same; the order of a few instructions differs.
 void cAnimComboNode::signal(int signal, float arg)
 {
     if (signal == 3) {
@@ -647,7 +651,7 @@ void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/animobject", func_0019D570__14cAnimComboNode);
 #ifdef SKIP_ASM
-// 97.1%: the frame counter is cleared before the loop's guard in retail, after it here (as in cAnimObjectNode's).
+// 97.06%: checked against the assembly; the behaviour is the same; where a register is zeroed differs.
 // Moves each animated mesh's frame to the combo's time and applies the transform kept for it, while the combo
 // plays (or has stopped in place); otherwise as the base.
 void cAnimComboNode::func_0019D570()
@@ -674,7 +678,7 @@ void cAnimComboNode::func_0019D570()
 
 INCLUDE_ASM("object/animobject", __16cAnimTexFlipNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
-// 99.9%: $a0 and $a1 are swapped for the constant of frand().
+// 99.87%: checked against the assembly; the behaviour is the same; one register differs.
 cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, 0x103, instance, data, start, 1)
 {
@@ -735,7 +739,8 @@ void cAnimTexFlipNode::update()
 
 INCLUDE_ASM("object/animobject", render__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
-// 72.4%: as cAnimObjectNode::render: an alignment assertion and the form of the virtual call.
+// 72.40%: checked against the assembly; the behaviour is the same; retail has an alignment assertion and another form
+// of the virtual call.
 void cAnimTexFlipNode::render()
 {
     if (Instance->m_iFlags & 4) {

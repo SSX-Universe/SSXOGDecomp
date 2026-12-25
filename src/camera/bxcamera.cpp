@@ -86,8 +86,8 @@ static inline const t4Vector& riderVelocity(const cBoarder* boarder)
     return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(boarder) + 0xD0);
 }
 
-// 84.9%: retail keeps one less register and reads the rider's fields from him again, where ours keeps the velocity's
-// address; how the unit vector and the position are copied.
+// 84.89%: checked against the assembly; the behaviour is the same; retail keeps one register less, reads the rider's
+// fields from him again and shares the sum of the states 5 and 6.
 // Follows the rider (SSX Tricky's func_00173270): his position and speed, and the direction he goes in, smoothed
 // unless restart is set.
 void tCamTarget::func_0015AA48(int restart)
@@ -167,7 +167,7 @@ void tCamTarget::func_0015AA48(int restart)
 
 INCLUDE_ASM("camera/bxcamera", __9cBxCamera);
 #ifdef SKIP_ASM
-// 96.0%: retail stores the three zeros of the two shots in another order.
+// 95.99%: checked against the assembly; the behaviour is the same; the order of some stores of zero differs.
 cBxCamera::cBxCamera()
 {
     D_002C46B4 = 0;
@@ -227,7 +227,8 @@ void cBxCamera::func_0015B980()
 
 INCLUDE_ASM("camera/bxcamera", getSharedShot__FPc);
 #ifdef SKIP_ASM
-// 52.4%: the same loop; retail keeps the flag and the address in other registers.
+// 52.40%: checked against the assembly; the behaviour is the same; retail keeps the flag and the address in other
+// registers.
 char* getSharedShot(char* camera)
 {
     while (D_002C473C) {
@@ -250,7 +251,7 @@ const tCamShot* cBxCamera::func_0015BBD8()
 
 INCLUDE_ASM("camera/bxcamera", func_0015BBE0);
 #ifdef SKIP_ASM
-// 93.9%: retail forms the game object's address and the targets' offsets in other registers.
+// 93.90%: checked against the assembly; the behaviour is the same; the loop's counter is stepped another way.
 // Makes the rider the camera's first target and the others the targets after it.
 extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider)
 {
@@ -293,7 +294,7 @@ cBoarder* cBxCamera::func_0015BD28()
 
 INCLUDE_ASM("camera/bxcamera", func_0015BD30__9cBxCamera);
 #ifdef SKIP_ASM
-// 91.4%: the copies of the targets load and store their members in another order.
+// 91.39%: checked against the assembly; the behaviour is the same; retail copies a vector through the stack.
 // Keeps the targets of the last frame and brings them up to date.
 void cBxCamera::func_0015BD30()
 {
@@ -335,7 +336,8 @@ float func_0015BEC0(float angle, float centre)
 
 INCLUDE_ASM("camera/bxcamera", func_0015BF40__9cBxCamera);
 #ifdef SKIP_ASM
-// 94.9%: registers; the target's yaw is loaded once more.
+// 94.86%: checked against the assembly; the behaviour is the same; registers differ, retail keeps a member in a
+// register where ours loads it again.
 // Moves the view (Unknown42C) towards where the camera wants it (Unknown484), or puts it there, and keeps the views
 // of the last 16 frames.
 void cBxCamera::func_0015BF40()
@@ -402,7 +404,8 @@ void cBxCamera::func_0015BF40()
 
 INCLUDE_ASM("camera/bxcamera", func_0015C650__9cBxCameraPCc);
 #ifdef SKIP_ASM
-// 81.1%: the size matches; retail copies the shot in another order.
+// 81.15%: checked against the assembly; the behaviour is the same; the order of a shot's copy and of the blend
+// differs.
 // Works out where a camera wants the view and moves the view.
 void cBxCamera::func_0015C650(const char* name)
 {
@@ -511,7 +514,8 @@ void cBxCamera::useCamera(const char* name)
 
 INCLUDE_ASM("camera/bxcamera", func_0015CA68__9cBxCameraPCcT1f);
 #ifdef SKIP_ASM
-// 85.1%: retail copies the shots in another order and forms the two statics' addresses differently.
+// 85.10%: checked against the assembly; the behaviour is the same; the order of the shots' copies and registers
+// differ.
 // Moves the view from one camera to another; amount goes from 0 to 1. 
 void cBxCamera::func_0015CA68(const char* from, const char* to, float amount)
 {
@@ -590,7 +594,7 @@ void cBxCamera::blendValues(const char* from, const char* to, int arg, float amo
 
 INCLUDE_ASM("camera/bxcamera", blendTimed__9cBxCameraPCcT1fffiii);
 #ifdef SKIP_ASM
-// 97.3%: an instruction of the D0C0 call's set-up is still in another place.
+// 97.27%: checked against the assembly; the behaviour is the same; the place of one register move differs.
 // Plays a blend from one camera to another between two times of the script.
 void cBxCamera::blendTimed(const char* from, const char* to, float start, float time, float end, int type,
                               int flag, int arg)
@@ -630,8 +634,8 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
 
 INCLUDE_ASM("camera/bxcamera", func_0015D7B8__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 77.9%: the CamPath assignment copies its members in another order; retail calls func_0015F340, this file's own
-// copy of ~CamPath (the same code as _$_7CamPath).
+// 77.93%: checked against the assembly; the behaviour is the same; retail saves one register more; the order of the
+// copies differs.
 // Follows the camera path of the name.
 void cBxCamera::func_0015D7B8(const char* name, float value, int arg)
 {
@@ -754,7 +758,8 @@ public:
     tCamDirectorData* Data;
 };
 
-// 94.7%: registers; the director's destructor has a placeholder name in retail.
+// 94.70%: checked against the assembly; the behaviour is the same; registers and the order of some stores differ (the
+// script stack's entry is addressed from the other count).
 // Moves the camera's script on by a frame and does what its cues say. A script that has ended goes back to the one
 // that called it.
 void cBxCamera::func_0015DB48()
@@ -929,7 +934,7 @@ static inline t4Vector riderPlace(cBoarder* rider)
     return t4Vector(m.Rows[3].x(), m.Rows[3].y(), m.Rows[3].z(), m.Rows[3].w());
 }
 
-// 85.5%: registers and the frame's layout.
+// 85.48%: checked against the assembly; the behaviour is the same; the stack layout and registers differ.
 // Finds the riders of the two players and, seen from the first one, the nearest rider on either side of him.
 extern "C" void func_0015E1C8(int* first, int* second, int* before, int* after)
 {
@@ -1004,7 +1009,8 @@ static inline tCamActor& actorAt(CamScene& scene, int index)
     return reinterpret_cast<tCamActor*>(scene.Data)[index];
 }
 
-// 76.5%: registers, the frame's layout and the loops' addressing (retail steps a byte offset through the actors).
+// 76.46%: checked against the assembly; the behaviour is the same; registers, the frame's layout and the loops'
+// addressing differ.
 // Starts the scene a cue names: finds the riders for its actors and gives each its animation and its place.
 void cBxCamera::func_0015E500(tCamDirectorCue* cue)
 {
@@ -1146,7 +1152,7 @@ void cBxCamera::func_0015E500(tCamDirectorCue* cue)
 
 INCLUDE_ASM("camera/bxcamera", func_0015EA60__9cBxCamera);
 #ifdef SKIP_ASM
-// 92.5%: the loop over the animations keeps the offset and the address in other registers.
+// 92.54%: checked against the assembly; the behaviour is the same; registers differ.
 // Ends a camera scene: takes its animations off the riders.
 void cBxCamera::func_0015EA60()
 {
@@ -1172,7 +1178,7 @@ void cBxCamera::func_0015EA60()
 
 INCLUDE_ASM("camera/bxcamera", updateScene__9cBxCamera);
 #ifdef SKIP_ASM
-// 73.3%: the same loop; the animation's address is formed differently.
+// 73.27%: checked against the assembly; the behaviour is the same; the animation's address is formed another way.
 void cBxCamera::updateScene()
 {
     if (Unknown210) {
@@ -1216,8 +1222,8 @@ struct cUnknown162448 {
     void func_00162448(float x, float y, float z);
 };
 
-// 89.4%: retail tests the states 5 and 6 one by one and keeps the three calls that start a script apart; the
-// region's destructor has a placeholder name there.
+// 89.37%: checked against the assembly; the behaviour is the same; retail tests the states 5 and 6 one by one and
+// keeps the three calls that start a script apart.
 // A frame of the camera: starts the scripts of the regions the riders are in, moves the view and, when nothing else
 // runs, picks the camera of the rider's mode.
 void cBxCamera::update()
@@ -1428,7 +1434,8 @@ int cBxCamera::func_0015F270()
 
 INCLUDE_ASM("camera/bxcamera", _$_9cBxCamera);
 #ifdef SKIP_ASM
-// 99.9%: retail calls func_0015F340, this file's own copy of ~CamPath.
+// 99.90%: checked against the assembly; the behaviour is the same; one call goes to a placeholder name in retail
+// (CamPath's destructor).
 cBxCamera::~cBxCamera()
 {
 }
@@ -1448,13 +1455,16 @@ INCLUDE_ASM("camera/bxcamera", _$_14cOfflineObject);
 
 INCLUDE_ASM("camera/bxcamera", func_0015F380);
 #ifdef SKIP_ASM
-// 14.2%: retail returns the t3Vector through $a0 with the scale in $f12; this is only the arithmetic.
-// This file's copy of a vector divided by a number.
-extern "C" void func_0015F380(t3Vector* out, const t3Vector* v, float scale)
+// This file's copy of a vector divided by a number (the t3Vector it returns by value is out).
+extern "C" t3Vector* func_0015F380(t3Vector* out, const t3Vector* v, float scale)
 {
-    out->Vector.Z = v->Vector.Z / scale;
-    out->Vector.X = v->Vector.X / scale;
-    out->Vector.Y = v->Vector.Y / scale;
+    float x = v->Vector.X / scale;
+    float y = v->Vector.Y / scale;
+    float z = v->Vector.Z / scale;
+    out->Vector.X = x;
+    out->Vector.Y = y;
+    out->Vector.Z = z;
+    return out;
 }
 #endif
 

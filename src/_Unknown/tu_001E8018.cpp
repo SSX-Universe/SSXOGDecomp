@@ -46,7 +46,8 @@ extern char D_0027B810[];
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8018__FP11cCourseData);
 #ifdef SKIP_ASM
-// 82.1%: written from the assembly; registers and layout differ.
+// 82.06%: checked against the assembly; the behaviour is the same; registers, the stack layout and induction
+// variables differ.
 // Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
 void func_001E8018(cCourseData* course)
 {
@@ -110,7 +111,8 @@ void func_001E8018(cCourseData* course)
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8420__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
-// 95.2%: the same calls; retail keeps the arguments in other registers
+// 95.19%: checked against the assembly; the behaviour is the same; retail tests the model's flag another way (bnez
+// against xori and beqz).
 // Draws the model of the instance the record names, unless it is hidden.
 void func_001E8420(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
@@ -128,7 +130,8 @@ void func_001E8420(cCourseData* course, tInstanceRecord* record, const t4Matrix*
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8__FP11cCourseData);
 #ifdef SKIP_ASM
-// 83.6%: written from the assembly; registers and layout differ.
+// 83.57%: checked against the assembly; the behaviour is the same; registers and the induction variables of the loop
+// differ.
 // Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
 void func_001E84F8(cCourseData* course)
 {

@@ -2562,7 +2562,7 @@ void cHighlightRecorder::save(char** data)
 
 INCLUDE_ASM("replay/replay", func_001986F8__18cHighlightRecorderPPc);
 #ifdef SKIP_ASM
-// 83.1%: checked against the assembly; the loads of the loop come in another order
+// 83%: the loads of the loop come in another order
 // Reads what save saved.
 bool cHighlightRecorder::func_001986F8(char** data)
 {
@@ -2639,7 +2639,7 @@ void cHighlight::func_00198848(char** data)
 
 INCLUDE_ASM("replay/replay", func_00198900__10cHighlightPPc);
 #ifdef SKIP_ASM
-// 85.9%: checked against the assembly; one load comes a little earlier
+// 86%: one load comes a little earlier
 bool cHighlight::func_00198900(char** data)
 {
     char* src = *data;
@@ -2686,7 +2686,7 @@ void cReplay::stopAutoReplay()
 
 INCLUDE_ASM("replay/replay", isCameraTarget__7cReplayP8cBoarder);
 #ifdef SKIP_ASM
-// 95.6%: checked against the assembly; retail keeps the unused result of the state test (one instruction)
+// 95.6%: retail keeps the unused result of the state test (one instruction)
 bool cReplay::isCameraTarget(cBoarder* rider)
 {
     ASSERT(State != 0 && State < 10);
@@ -3556,7 +3556,7 @@ unsigned int cHighlightPlaylist::getEndTick()
 
 INCLUDE_ASM("replay/replay", next__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-// 68.1%: checked against the assembly; the two returns are laid out the other way round
+// 68.12%: the two returns are laid out the other way round
 int cHighlightPlaylist::next()
 {
     ASSERT(Slots[Current]->Unknown00);

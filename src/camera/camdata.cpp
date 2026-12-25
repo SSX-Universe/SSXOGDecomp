@@ -62,7 +62,8 @@ static inline t3Vector xyz(const t4Vector& v)
 
 INCLUDE_ASM("camera/camdata", func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
 #ifdef SKIP_ASM
-// 73.2%: from SSX Tricky's func_0016E900, changed to this game's assembly (no stage areas and no shaking here).
+// 74.40%: checked against the assembly; the behaviour is the same; registers and the order of the matrix and vector
+// arithmetic differ.
 // Places the shot's camera: behind the target it follows, or where the file says. snap: at once, not smoothly. Whether
 // the course was in the way.
 int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
@@ -142,14 +143,11 @@ int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), -yaw);
         offset = rotation * offset;
     }
-    // The position's x, y and z are at 0x38, 0x64 and 0x90 here (camera.h's names for them are 4 higher).
-    const char* values = reinterpret_cast<const char*>(Unknown11C);
-    offset += t3Vector(*reinterpret_cast<const float*>(values + 0x38), *reinterpret_cast<const float*>(values + 0x64),
-                       *reinterpret_cast<const float*>(values + 0x90));
+    offset += t3Vector(Unknown11C->Unknown03C, Unknown11C->Unknown068, Unknown11C->Unknown094);
 
     t3Vector centre(0.0f, 0.0f, 0.0f);
     if (Unknown11C->Unknown000) {
-        centre += targets[Unknown11C->Unknown004].Position;
+        centre = targets[Unknown11C->Unknown004].Position;
         offset += centre;
         if (Unknown11C->Unknown028 && targets[Unknown11C->Unknown004].Boarder) {
             cBoarder* boarder = targets[Unknown11C->Unknown004].Boarder;
@@ -184,7 +182,7 @@ int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
 
 INCLUDE_ASM("camera/camdata", pushOffGround);
 #ifdef SKIP_ASM
-// 96.6%: from SSX Tricky's func_0016FB08.
+// 96.58%: checked against the assembly; the behaviour is the same; the stack layout differs.
 // Puts a camera on the ground or wall that is within size of it, size off the surface: above and below as seen towards
 // the target, then to the sides. Whether there is one.
 extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size)
@@ -212,7 +210,7 @@ extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size)
 
 INCLUDE_ASM("camera/camdata", func_00161ED8);
 #ifdef SKIP_ASM
-// 83.9%: from SSX Tricky's func_0016FE60; the search's size is 60 here where Tricky has 100.
+// 83.92%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 // Keeps a camera out of the course on its way from the target, distance away. Whether something was in the way.
 extern "C" int func_00161ED8(t3Vector* position, t3Vector target, float distance)
 {

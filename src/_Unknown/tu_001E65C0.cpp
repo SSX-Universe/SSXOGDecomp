@@ -60,7 +60,7 @@ void tUnknown1E65C0::func_001E6618()
 
 INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6620__FP20tBoarderRenderRecordP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
-// 57.3%: written from the assembly; registers and layout differ.
+// 57.33%: checked against the assembly; the behaviour is the same; registers, induction variables and layout differ.
 // Draws a rider's trail: two ribbons, each from the newest matrix back through the ring, fading along the way. One
 // side of a ribbon has the record's alpha, the other the table's.
 void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)

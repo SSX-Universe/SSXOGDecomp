@@ -133,7 +133,7 @@ public:
 
 INCLUDE_ASM("object/objnodes", func_001BF300);
 #ifdef SKIP_ASM
-extern "C" void func_001BF300()
+extern "C" void func_001BF300(cGame* game)
 {
     for (int i = 0; i < 13; i++) {
         gBucketMan.renderBucket(D_00296270[i]);
@@ -143,51 +143,52 @@ extern "C" void func_001BF300()
 
 INCLUDE_ASM("object/objnodes", func_001BF350__FP5cGame);
 #ifdef SKIP_ASM
-// 86.1%: written from the assembly; registers and layout differ.
+// Descriptive name: the states that are a race.
+static inline bool isRacing(int state) { return state != 0 && state < 10; }
+
+// 88.43%: checked against the assembly; the behaviour is the same; registers, the address of D_002852F8 and layout
+// differ.
 // Draws the frame: every view in turn, then the fade, the frame rate and the menu.
 void func_001BF350(cGame* game)
 {
     char* members = reinterpret_cast<char*>(game);
-    float& rate = *reinterpret_cast<float*>(members + 0x64);
-    if (rate < 0.0f) {
-        rate = 30.0f;
+    if (*reinterpret_cast<float*>(members + 0x64) < 0.0f) {
+        *reinterpret_cast<float*>(members + 0x64) = 30.0f;
     }
-    int& last = *reinterpret_cast<int*>(members + 0x60);
     int now = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x6DC);
-    int ticks = now - last;
-    last = now;
+    int ticks = now - *reinterpret_cast<int*>(members + 0x60);
+    *reinterpret_cast<int*>(members + 0x60) = now;
     if (ticks > 0) {
-        rate = rate * (5.0f / 6.0f) + 60.0f / ticks * (1.0f / 6.0f);
+        *reinterpret_cast<float*>(members + 0x64) =
+            *reinterpret_cast<float*>(members + 0x64) * (5.0f / 6.0f) + 60.0f / ticks * (1.0f / 6.0f);
     }
 
-    float& scale = *reinterpret_cast<float*>(members + 0x6C);
     if (*reinterpret_cast<int*>(members + 0x68) == 0) {
-        scale = 1.0f;
+        *reinterpret_cast<float*>(members + 0x6C) = 1.0f;
     } else {
-        float value = scale * ((rate - 30.0f) * (1.0f / 180.0f) + 1.0f);
-        scale = value;
+        float value = *reinterpret_cast<float*>(members + 0x6C) *
+                      ((*reinterpret_cast<float*>(members + 0x64) - 30.0f) * (1.0f / 180.0f) + 1.0f);
+        *reinterpret_cast<float*>(members + 0x6C) = value;
         if (value < 0.4f) {
             value = 0.4f;
         } else if (value > 4.0f) {
             value = 4.0f;
         }
-        scale = value;
+        *reinterpret_cast<float*>(members + 0x6C) = value;
     }
 
     float range = 30000.0f;
-    char* app = reinterpret_cast<char*>(D_002852F8.getGame());
-    char* state = *reinterpret_cast<char**>(app + 0x38);
-    int mode = state ? *reinterpret_cast<int*>(state + 0x18) : 0;
-    char* course = *reinterpret_cast<char**>(members + 0x24);
-    if (mode != 0 && mode < 10) {
-        float limit = *reinterpret_cast<float*>(course + 0x60);
+    char* state = *reinterpret_cast<char**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x38);
+    if (state && isRacing(*reinterpret_cast<int*>(state + 0x18))) {
+        float limit = *reinterpret_cast<float*>(*reinterpret_cast<char**>(members + 0x24) + 0x60);
         if (!(limit < range)) {
             range = limit;
         }
-    } else if (*reinterpret_cast<int*>(*reinterpret_cast<char**>(app + 0x14) + 0x24) == 1) {
-        float limit = *reinterpret_cast<float*>(course + 0x60);
+    } else if (*reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x14) +
+                                       0x24) == 1) {
+        float limit = *reinterpret_cast<float*>(*reinterpret_cast<char**>(members + 0x24) + 0x60);
         range = limit < 30000.0f ? 30000.0f : limit;
-    } else if (course) {
+    } else if (char* course = *reinterpret_cast<char**>(members + 0x24)) {
         range = game->Unknown298 < 2 ? *reinterpret_cast<float*>(course + 0x60)
                                      : *reinterpret_cast<float*>(course + 0x64);
     }
@@ -207,7 +208,7 @@ void func_001BF350(cGame* game)
         D_00295E90.func_0011ED48(0);
         int layer = D_00295E90.getDrawLayer();
         D_00295E90.func_0011ED18(3);
-        func_001BF300();
+        func_001BF300(game);
         D_00295E90.func_0011ED18(layer);
         layer = D_00295E90.getDrawLayer();
         D_00295E90.func_0011ED18(2);
@@ -263,9 +264,9 @@ void func_001BF350(cGame* game)
 
 INCLUDE_ASM("object/objnodes", func_001BF988);
 #ifdef SKIP_ASM
-// 68% (the size matches): retail forms the address of D_002852F8 once as a base, computes the view position
-// between the game test and its branch, and branches on the 0x298 test the other way. Retail tests the game OR the
-// course settings (game non-null skips the second test), as written here.
+// 68.02%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 once as a
+// base, computes the view position between the game test and its branch, and branches on the 0x298 test the other
+// way. Retail tests the game OR the course settings (game non-null skips the second test), as written here.
 // Updates the course data for the current view.
 extern "C" void func_001BF988()
 {
@@ -296,7 +297,8 @@ extern "C" void func_001BFA48() { func_001E84F8(&gCourseData); }
 
 INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
 #ifdef SKIP_ASM
-// 95.0%: retail keeps the format string's address in a saved register before the model name lookup.
+// 94.97%: checked against the assembly; the behaviour is the same; retail keeps the format string's address in a
+// saved register before the model name lookup.
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
@@ -359,7 +361,8 @@ void cUnknown2B6DB0::func_001BFB38()
 
 INCLUDE_ASM("object/objnodes", __14cUnknownGame34i);
 #ifdef SKIP_ASM
-// 94.4%: the prologue saves registers in another order (retail forms the file name's address in v0 first).
+// 94.42%: checked against the assembly; the behaviour is the same; the prologue saves registers in another order
+// (retail forms the file name's address in v0 first).
 cUnknownGame34::cUnknownGame34(int count)
 {
     Count = count;
@@ -384,7 +387,8 @@ cUnknownGame34::~cUnknownGame34()
 
 INCLUDE_ASM("object/objnodes", func_001BFE80__14cUnknownGame34);
 #ifdef SKIP_ASM
-// 75.2%: retail keeps the count in a second register and steps the pointer and the offset separately.
+// 75.18%: checked against the assembly; the behaviour is the same; retail keeps the count in a second register and
+// steps the pointer and the offset separately.
 tFenceMesh* cUnknownGame34::func_001BFE80()
 {
     tFenceMesh* mesh = Meshes;
@@ -400,7 +404,7 @@ tFenceMesh* cUnknownGame34::func_001BFE80()
 
 INCLUDE_ASM("object/objnodes", func_001BFED8__14cUnknownGame34P10tFenceMesh);
 #ifdef SKIP_ASM
-// 66.9%: as func_001BFE80.
+// 66.88%: checked against the assembly; the behaviour is the same; the loop differs as in func_001BFE80.
 void cUnknownGame34::func_001BFED8(tFenceMesh* mesh)
 {
     tFenceMesh* m = Meshes;
@@ -431,7 +435,8 @@ tFenceMesh::~tFenceMesh()
 
 INCLUDE_ASM("object/objnodes", func_001BFF98__10tFenceMeshP15tInstanceRecordP8t4VectorT2);
 #ifdef SKIP_ASM
-// 54.0%: written from the assembly; registers and layout differ.
+// 62.68%: checked against the assembly; the behaviour is the same; registers, the stack layout and the loops'
+// induction variables differ.
 // Takes the instance's mesh (a patch with four corners) apart: sixteen points along each of its two edges, and the
 // texture coordinates and normals of seventeen columns in the fence's own packet data.
 void tFenceMesh::func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
@@ -465,14 +470,7 @@ void tFenceMesh::func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* b
     const short* normals = reinterpret_cast<const short*>(source + 0xE0);
     t4Vector first(normals[0], normals[1], normals[2], 1.0f);
     t4Vector second(normals[9], normals[10], normals[11], 1.0f);
-    t4Vector normal = first + second;
-    float length = EA::Math::fSqrt(normal.x() * normal.x() + normal.y() * normal.y() + normal.z() * normal.z());
-    float inverse = 1.0f / length;
-    normal.x() *= inverse;
-    normal.y() *= inverse;
-    normal.z() *= inverse;
-    normal.w() *= inverse;
-    Unknown40 = normal;
+    Unknown40 = !(first + second); // of length 1 over all four parts, w (2) included
 
     const short* corners =
         reinterpret_cast<const short*>(mesh->Data + 0x110);

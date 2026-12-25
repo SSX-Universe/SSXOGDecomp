@@ -609,7 +609,7 @@ void cReplayControlOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/replayoverlay", onShow__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
-// 95.7%: checked against the assembly; the order of the float stores and of their constants differs
+// 95%: the order of the float stores and of their constants differs
 void cReplayControlOverlay::onShow(int arg)
 {
     Unknown414 = 0;
@@ -1362,7 +1362,7 @@ void cReplayOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/replayoverlay", onShow__14cReplayOverlayi);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; the two constants and the draw state's address use other registers
+// 96%: the two constants and the draw state's address use other registers
 void cReplayOverlay::onShow(int arg)
 {
     Unknown190 = 0;
