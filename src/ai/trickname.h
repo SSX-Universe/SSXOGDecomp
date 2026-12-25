@@ -24,11 +24,11 @@ struct tTrickNameDef {
 };
 
 // A trick of the lessons (an entry of the table D_0031E210). Size 0x1C.
-struct tUnknown31E210 {
+struct tTrickKeys {
     /* 0x00 */ tTrickNameDef Name;
     /* 0x08 */ char Unknown08[0x14];
 };
-const tUnknown31E210* func_00154638(int page, int index);
+const tTrickKeys* func_00154638(int page, int index);
 
 void gGenTrickName(char* destBuf, const tTrickNameDef* name);
 

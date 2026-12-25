@@ -39,7 +39,7 @@ extern "C" void func_001BD2F8(cUnknown295E90* graphics)
     graphics->Unknown3D0 = 0;
     graphics->Unknown3D4 = graphics->Unknown0D0;
     graphics->View = 0;
-    D_002913B0.func_001C2850();
+    D_002913B0.Init();
 }
 #endif
 

@@ -31,25 +31,25 @@ extern "C" int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames)
     int i;
     int j;
 
-    if (psmv->filterhead->filterfn(psmv->filterhead, n, D_002A1B30.ptempbuf[0], D_002A1B30.ptempbuf[1], 0) <= 0) {
+    if (psmv->filterhead->filterfn(psmv->filterhead, n, sndmix.ptempbuf[0], sndmix.ptempbuf[1], 0) <= 0) {
         psmv->level = psmv->targetlevel;
-        for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
+        for (i = 0; i < sndmix.mc.numoutputs; i++) {
             psmv->drybusgainprev[i] = psmv->drybusgain[i];
         }
         return 0;
     }
     float levelstep = (psmv->targetlevel - psmv->level) / n;
-    for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
+    for (i = 0; i < sndmix.mc.numoutputs; i++) {
         float step = (psmv->drybusgain[i] - psmv->drybusgainprev[i]) / n;
 
         for (j = 0; j < n; j++) {
             psmv->drybusgainprev[i] += step;
-            D_002A1B30.mix(1, D_002A1B30.ptempbuf[1] + j, D_002A1B30.pmixbuf[i] + j, psmv->drybusgainprev[i]);
-            if (i == D_002A1B30.mc.numoutputs - 1) {
+            sndmix.mix(1, sndmix.ptempbuf[1] + j, sndmix.pmixbuf[i] + j, psmv->drybusgainprev[i]);
+            if (i == sndmix.mc.numoutputs - 1) {
                 psmv->level += levelstep;
                 psmv->fxgain = psmv->level * psmv->fxlevel * 1.5f;
-                if (D_002A1B30.sendfn != 0) {
-                    D_002A1B30.sendfn(psmv, 1, D_002A1B30.ptempbuf[1] + j, j);
+                if (sndmix.sendfn != 0) {
+                    sndmix.sendfn(psmv, 1, sndmix.ptempbuf[1] + j, j);
                 }
             }
         }
@@ -68,30 +68,30 @@ extern "C" void MIX_create(MIXCONFIG* pmc)
 {
     int i;
 
-    D_002A1B30.mc = *pmc;
+    sndmix.mc = *pmc;
     for (i = 0; i < 2; i++) {
-        D_002A1B30.punalignedtempbuf[i] = SNDMEMI_allocz(0x87E);
-        D_002A1B30.ptempbuf[i] = static_cast<short*>(D_002A1B30.punalignedtempbuf[i]) + 2;
-        while (reinterpret_cast<unsigned int>(D_002A1B30.ptempbuf[i]) & 0x3F) {
-            D_002A1B30.ptempbuf[i]++;
+        sndmix.punalignedtempbuf[i] = SNDMEMI_allocz(0x87E);
+        sndmix.ptempbuf[i] = static_cast<short*>(sndmix.punalignedtempbuf[i]) + 2;
+        while (reinterpret_cast<unsigned int>(sndmix.ptempbuf[i]) & 0x3F) {
+            sndmix.ptempbuf[i]++;
         }
     }
-    for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
-        D_002A1B30.punalignedmixbuf[i] = SNDMEMI_allocz(0x440);
-        D_002A1B30.pmixbuf[i] = static_cast<int*>(D_002A1B30.punalignedmixbuf[i]);
-        while (reinterpret_cast<unsigned int>(D_002A1B30.pmixbuf[i]) & 0x3F) {
-            D_002A1B30.pmixbuf[i]++;
+    for (i = 0; i < sndmix.mc.numoutputs; i++) {
+        sndmix.punalignedmixbuf[i] = SNDMEMI_allocz(0x440);
+        sndmix.pmixbuf[i] = static_cast<int*>(sndmix.punalignedmixbuf[i]);
+        while (reinterpret_cast<unsigned int>(sndmix.pmixbuf[i]) & 0x3F) {
+            sndmix.pmixbuf[i]++;
         }
     }
-    D_002A1B30.smv = static_cast<SNDMIXVOICE*>(SNDMEMI_allocz(D_002A1B30.mc.numvoices * sizeof(SNDMIXVOICE)));
-    memset(D_002A1B30.smv, 0, D_002A1B30.mc.numvoices * sizeof(SNDMIXVOICE));
-    func_002300E8();
+    sndmix.smv = static_cast<SNDMIXVOICE*>(SNDMEMI_allocz(sndmix.mc.numvoices * sizeof(SNDMIXVOICE)));
+    memset(sndmix.smv, 0, sndmix.mc.numvoices * sizeof(SNDMIXVOICE));
+    MIXI_initunpack16();
     func_00230130();
-    func_00230240();
+    MIXI_initunpackmt();
     MIX_reset();
-    for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
+    for (i = 0; i < sndmix.mc.numoutputs; i++) {
         for (int j = 255; j >= 0; j--) {
-            D_002A1B30.pmixbuf[i][j] = 0;
+            sndmix.pmixbuf[i][j] = 0;
         }
     }
 }
@@ -103,20 +103,20 @@ extern "C" void MIX_destroy(void)
 {
     int i;
 
-    if (D_002A1B30.smv != 0) {
-        SNDMEMI_free(D_002A1B30.smv);
-        D_002A1B30.smv = 0;
+    if (sndmix.smv != 0) {
+        SNDMEMI_free(sndmix.smv);
+        sndmix.smv = 0;
     }
     for (i = 0; i < 2; i++) {
-        if (D_002A1B30.punalignedtempbuf[i] != 0) {
-            SNDMEMI_free(D_002A1B30.punalignedtempbuf[i]);
-            D_002A1B30.punalignedtempbuf[i] = 0;
+        if (sndmix.punalignedtempbuf[i] != 0) {
+            SNDMEMI_free(sndmix.punalignedtempbuf[i]);
+            sndmix.punalignedtempbuf[i] = 0;
         }
     }
-    for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
-        if (D_002A1B30.punalignedmixbuf[i] != 0) {
-            SNDMEMI_free(D_002A1B30.punalignedmixbuf[i]);
-            D_002A1B30.punalignedmixbuf[i] = 0;
+    for (i = 0; i < sndmix.mc.numoutputs; i++) {
+        if (sndmix.punalignedmixbuf[i] != 0) {
+            SNDMEMI_free(sndmix.punalignedmixbuf[i]);
+            sndmix.punalignedmixbuf[i] = 0;
         }
     }
 }
@@ -132,8 +132,8 @@ extern "C" void func_0022F290(int frames, short** output)
     int voice;
     int i;
 
-    for (voice = 0; voice < D_002A1B30.mc.numvoices; voice++) {
-        SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
+    for (voice = 0; voice < sndmix.mc.numvoices; voice++) {
+        SNDMIXVOICE* psmv = &sndmix.smv[voice];
 
         if (psmv->status != 2) {
             continue;
@@ -147,31 +147,31 @@ extern "C" void func_0022F290(int frames, short** output)
             tomix = frames - ramped;
         }
         if (tomix != 0) {
-            int mixed = psmv->filterhead->filterfn(psmv->filterhead, tomix, D_002A1B30.ptempbuf[0],
-                                                   D_002A1B30.ptempbuf[1], 0);
+            int mixed = psmv->filterhead->filterfn(psmv->filterhead, tomix, sndmix.ptempbuf[0],
+                                                   sndmix.ptempbuf[1], 0);
 
             if (mixed < 0) {
                 MIX_stop(voice);
-                D_002A1B30.mc.stopped(voice);
+                sndmix.mc.stopped(voice);
             } else if (mixed != 0) {
-                for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
+                for (i = 0; i < sndmix.mc.numoutputs; i++) {
                     if (psmv->drybusgainprev[i] != 0.0f) {
-                        D_002A1B30.mix(tomix, D_002A1B30.ptempbuf[1], D_002A1B30.pmixbuf[i] + ramped,
+                        sndmix.mix(tomix, sndmix.ptempbuf[1], sndmix.pmixbuf[i] + ramped,
                                        psmv->drybusgainprev[i]);
                     }
                 }
-                if (D_002A1B30.sendfn != 0) {
-                    D_002A1B30.sendfn(psmv, tomix, D_002A1B30.ptempbuf[1], ramped);
+                if (sndmix.sendfn != 0) {
+                    sndmix.sendfn(psmv, tomix, sndmix.ptempbuf[1], ramped);
                 }
             }
         }
     }
-    if (D_002A1B30.fxadd != 0) {
-        D_002A1B30.fxadd(frames);
+    if (sndmix.fxadd != 0) {
+        sndmix.fxadd(frames);
     }
-    for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
-        func_00232B64(frames, D_002A1B30.pmixbuf[i], output[i]);
-        func_0022D8C8(D_002A1B30.pmixbuf[i], frames * 4);
+    for (i = 0; i < sndmix.mc.numoutputs; i++) {
+        MIXI_convertmixto16(frames, sndmix.pmixbuf[i], output[i]);
+        func_0022D8C8(sndmix.pmixbuf[i], frames * 4);
     }
 }
 #endif
@@ -181,8 +181,8 @@ INCLUDE_ASM("snd/mix/smixer", MIX_reset);
 // 80.0%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void MIX_reset(void)
 {
-    D_002A1B30.outputframeincr = 0x200;
-    D_002A1B30.mix = func_00233820;
+    sndmix.outputframeincr = 0x200;
+    sndmix.mix = func_00233820;
 }
 #endif
 
@@ -202,13 +202,13 @@ extern "C" void func_0022F4F8(short** poutput, int frames)
     short* output[4];
     int i;
 
-    for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
+    for (i = 0; i < sndmix.mc.numoutputs; i++) {
         output[i] = poutput[i];
     }
     while (frames > 0) {
         func_0022F290(frames > 256 ? 256 : frames, output);
-        for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
-            output[i] = reinterpret_cast<short*>(reinterpret_cast<int>(output[i]) + D_002A1B30.outputframeincr);
+        for (i = 0; i < sndmix.mc.numoutputs; i++) {
+            output[i] = reinterpret_cast<short*>(reinterpret_cast<int>(output[i]) + sndmix.outputframeincr);
         }
         frames -= 256;
     }
@@ -224,7 +224,7 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
                              int totalframes, int sustainstart, int sustainend, int requester)
 {
     UNPACKINITPARAMS upip;
-    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
+    SNDMIXVOICE* psmv = &sndmix.smv[voice];
     int index = 0;
 
     psmv->filterhead = 0;
@@ -257,19 +257,19 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
     } else if (playtype == 0) {
         index += 2;
     }
-    if (D_002A1B30.unpackinit[index] != 0) {
-        psmv->pups = static_cast<SFILTERNODE*>(SNDMEMI_allocz(D_002A1B30.unpacksize[index]));
+    if (sndmix.unpackinit[index] != 0) {
+        psmv->pups = static_cast<SFILTERNODE*>(SNDMEMI_allocz(sndmix.unpacksize[index]));
         upip.psample = psample;
         upip.numchan = numchan;
         upip.totalframes = totalframes;
         upip.sustainstart = sustainstart;
         upip.sustainend = sustainend;
         upip.voice = voice;
-        upip.cpu = reinterpret_cast<unsigned char*>(&D_0029A808)[0x87];
+        upip.cpu = reinterpret_cast<unsigned char*>(&sndgs)[0x87];
         psmv->pups->priority = 5;
         psmv->pups->restorefn = 0;
         psmv->pups->requester = requester;
-        D_002A1B30.unpackinit[index](psmv->pups, &upip);
+        sndmix.unpackinit[index](psmv->pups, &upip);
         psmv->unpackgetframe = upip.unpackgetframe;
         SFILTER_add(&psmv->filterhead, psmv->pups);
     }
@@ -282,9 +282,9 @@ INCLUDE_ASM("snd/mix/smixer", MIX_play);
 // Starts a voice at its target levels.
 extern "C" void MIX_play(int voice)
 {
-    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
+    SNDMIXVOICE* psmv = &sndmix.smv[voice];
 
-    for (int i = 0; i < D_002A1B30.mc.numoutputs; i++) {
+    for (int i = 0; i < sndmix.mc.numoutputs; i++) {
         psmv->drybusgainprev[i] = psmv->drybusgain[i];
     }
     psmv->level = psmv->targetlevel;
@@ -302,7 +302,7 @@ extern "C" void MIX_stop(int voice)
     float gains[4];
 
     memset(gains, 0, sizeof(gains));
-    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
+    SNDMIXVOICE* psmv = &sndmix.smv[voice];
     func_0022F8C8(voice, 0.0f, gains);
     SNDMIXI_volramp(psmv, 0x100);
     do {
@@ -325,11 +325,11 @@ INCLUDE_ASM("snd/mix/smixer", func_0022F8C8);
 // Sets the level a voice ramps to, and with it its gain on each output; inaudible gains are made 0.
 extern "C" void func_0022F8C8(int voice, float level, const float* gains)
 {
-    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
+    SNDMIXVOICE* psmv = &sndmix.smv[voice];
 
     psmv->gainchanged = 1;
     psmv->targetlevel = level;
-    for (int i = 0; i < D_002A1B30.mc.numoutputs; i++) {
+    for (int i = 0; i < sndmix.mc.numoutputs; i++) {
         float gain = gains[i] * level;
 
         psmv->drybusgain[i] = gain;
@@ -353,7 +353,7 @@ INCLUDE_ASM("snd/mix/smixer", MIXI_stop);
 extern "C" void MIXI_stop(int voice)
 {
     MIX_stop(voice);
-    D_002A1B30.mc.stopped(voice);
+    sndmix.mc.stopped(voice);
 }
 #endif
 
@@ -422,13 +422,13 @@ extern "C" void func_0022F9E0(int frames)
             }
         }
     }
-    for (i = 0; i < D_002A1B30.mc.numoutputs; i++) {
+    for (i = 0; i < sndmix.mc.numoutputs; i++) {
         if ((i & 1) && D_002A3348[1] != 0) {
-            func_00233EF8(frames, D_002A1CC0.bus[2], D_002A1B30.pmixbuf[i]);
+            func_00233EF8(frames, D_002A1CC0.bus[2], sndmix.pmixbuf[i]);
         } else if (D_002A3348[2] != 0) {
-            func_00233EF8(frames, D_002A1CC0.bus[1], D_002A1B30.pmixbuf[i]);
+            func_00233EF8(frames, D_002A1CC0.bus[1], sndmix.pmixbuf[i]);
         } else {
-            func_00233EF8(frames, D_002A1CC0.bus[0], D_002A1B30.pmixbuf[i]);
+            func_00233EF8(frames, D_002A1CC0.bus[0], sndmix.pmixbuf[i]);
         }
     }
     func_0022D8C8(D_002A1CC0.bus[0], frames * 4);
@@ -441,7 +441,7 @@ INCLUDE_ASM("snd/mix/smixer", func_0022FCE0);
 extern "C" void func_0022FCE0(SNDMIXVOICE* psmv, int frames, short* src, int offset)
 {
     if (psmv->fxgain != 0.0f) {
-        D_002A1B30.mix(frames, src, &D_002A1CC0.bus[0][offset], psmv->fxgain);
+        sndmix.mix(frames, src, &D_002A1CC0.bus[0][offset], psmv->fxgain);
         D_002A1CC0.idle = 0;
     }
 }
@@ -452,7 +452,7 @@ INCLUDE_ASM("snd/mix/smixer", func_0022FD38);
 // Sets the level a voice sends to the effect.
 extern "C" void func_0022FD38(int voice, float level)
 {
-    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
+    SNDMIXVOICE* psmv = &sndmix.smv[voice];
 
     psmv->fxlevel = level;
     func_0022F970(psmv);

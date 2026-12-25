@@ -10,7 +10,7 @@ extern "C" int SNDSTRM_setgreedylevel(int handle, int level)
 {
     SNDSTREAMCHANNEL* stream;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     stream = SNDSTRMI_getstreamptr(handle);

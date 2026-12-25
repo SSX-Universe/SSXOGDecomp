@@ -2,11 +2,11 @@
 
 #ifdef SKIP_ASM
 // Members of BIG archives.
-extern int D_002C5A00; // takes the sizes the calls below have no use for
+extern int gUnusedEntrySize; // takes the sizes the calls below have no use for
 
 extern "C" {
 unsigned int func_0023B9EC(const void* data, int bytes); // getm
-int func_0025BCF8__FPCc(const char* text);               // strlen
+int libc__strlen__FPCc(const char* text);               // strlen
 int stricmp_(const char* a, const char* b);
 char* func_0025B910(const char* text, int ch);           // strchr
 char* libc__strcpy_newlib_(char* dest, const char* src);
@@ -70,7 +70,7 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
                 return entryname;
             }
             i++;
-            entry = entry + func_0025BCF8__FPCc(entryname) + 7;
+            entry = entry + libc__strlen__FPCc(entryname) + 7;
         }
         break;
     case 2:
@@ -87,7 +87,7 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
                 return entryname;
             }
             i++;
-            entry = entry + func_0025BCF8__FPCc(entryname) + 9;
+            entry = entry + libc__strlen__FPCc(entryname) + 9;
         }
         break;
     }
@@ -143,7 +143,7 @@ extern "C" void* BIG_pointer(const void* data, int index)
 {
     int offset;
 
-    if (BIG_locateentryz(data, 0, index, &offset, &D_002C5A00) != 0) {
+    if (BIG_locateentryz(data, 0, index, &offset, &gUnusedEntrySize) != 0) {
         return static_cast<char*>(const_cast<void*>(data)) + offset;
     }
     return 0;
@@ -157,7 +157,7 @@ extern "C" void* BIG_locate(const void* data, const char* name)
     int offset = 0;
 
     if (name != 0) {
-        BIG_locateentryz(data, name, 0, &offset, &D_002C5A00);
+        BIG_locateentryz(data, name, 0, &offset, &gUnusedEntrySize);
     }
     return offset != 0 ? static_cast<char*>(const_cast<void*>(data)) + offset : 0;
 }
@@ -170,7 +170,7 @@ extern "C" int BIG_locateoffset(const void* data, const char* name)
     int offset = 0;
 
     if (name != 0) {
-        BIG_locateentryz(data, name, 0, &offset, &D_002C5A00);
+        BIG_locateentryz(data, name, 0, &offset, &gUnusedEntrySize);
     }
     return offset;
 }
@@ -191,7 +191,7 @@ extern "C" void BIG_locatemany(const void* data, char* names, void** addresses)
         }
         int offset = 0;
         if (names != 0) {
-            BIG_locateentryz(data, names, 0, &offset, &D_002C5A00);
+            BIG_locateentryz(data, names, 0, &offset, &gUnusedEntrySize);
         }
         *addresses++ = offset != 0 ? static_cast<char*>(const_cast<void*>(data)) + offset : 0;
         if (comma != 0) {

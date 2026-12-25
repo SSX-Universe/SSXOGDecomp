@@ -11,7 +11,7 @@ void MEM_clear(void* dest, int count);
 // MEM_move (memmove.h) with the source first.
 void MEM_bcopy(const void* src, void* dest, int count);
 // Allocates size bytes with the library's default name and flags, and frees them.
-void* func_0023A400(int size);
+void* MEM_allocsize(int size);
 void func_0023A428(void* block);
 }
 

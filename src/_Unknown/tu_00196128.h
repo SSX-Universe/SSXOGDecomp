@@ -9,9 +9,9 @@
 
 // A laid-out line of text: a font, the box it is drawn in and a 16-bit string, 0x1470 bytes. The class is named after
 // its first function; no name for it is known. Its functions are out of line in the asm of bx/.
-class cUnknown195FF0 {
+class cTextBlock {
 public:
-    cUnknown195FF0();
+    cTextBlock();
     // Descriptive name: no symbol is known for it. cFE3DWText::func_002B4E60 has it inlined three times: retail stores
     // both members through this+0x12C, the embedded object's address, instead of offsets from the widget.
     void setLineFlags(int first, int second)
@@ -19,7 +19,7 @@ public:
         Unknown20 = first;
         Unknown24 = second;
     }
-    ~cUnknown195FF0() {}
+    ~cTextBlock() {}
     // Descriptive name. func_001957D8 centres each line if Unknown20 is set and aligns it right if Unknown24 is.
     // Retail stores 0 and then 1 to Unknown20 (0x001B778C, 0x001B7794 and 0x001BB5C4, 0x001BB5D8): it's inlined.
     void setAlign(int align)

@@ -8,9 +8,9 @@ INCLUDE_ASM("snd/cmn/sbhdrsze", SNDbankheadersize);
 #ifdef SKIP_ASM
 extern "C" int SNDbankheadersize(int bank)
 {
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
-    return D_0029A808.banklist[bank].phdr->hdrsize;
+    return sndgs.banklist[bank].phdr->hdrsize;
 }
 #endif

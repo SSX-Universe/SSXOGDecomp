@@ -1,16 +1,16 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
-extern unsigned char D_002A3408[512];
+extern unsigned char kMemCRCTable[512];
 #endif
 
-INCLUDE_ASM("realcore/system/cmn/crc", func_0023B924);
+INCLUDE_ASM("realcore/system/cmn/crc", MEM_checksum);
 #ifdef SKIP_ASM
 // 0.0%: checked against the assembly; the same logic. The original is hand-written assembly
 // A 16-bit CRC over two byte tables.
-extern "C" unsigned int func_0023B924(const unsigned char* data, int size)
+extern "C" unsigned int MEM_checksum(const unsigned char* data, int size)
 {
-    const unsigned char* table = D_002A3408;
+    const unsigned char* table = kMemCRCTable;
     unsigned int high = 0xFB;
     unsigned int low = 0xEA;
 

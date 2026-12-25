@@ -19,19 +19,19 @@ extern int PatchMixed_0[] asm("D_0"), PatchMixed_28[] asm("D_28"), PatchMixed_50
 extern int PatchMixed_68[] asm("D_68"), PatchMixed_80[] asm("D_80"), PatchMixed_180[] asm("D_180");
 #define VU1_ADDRESS(label) (reinterpret_cast<unsigned int>(label) >> 3)
 // The entry points as MSCAL takes them, one table for each list.
-static unsigned int D_002CFBF8[6] = {
+static unsigned int kPatch4x4Programs[6] = {
     VU1_ADDRESS(Patch4x4_50), VU1_ADDRESS(Patch4x4_0), VU1_ADDRESS(Patch4x4_80),
     VU1_ADDRESS(Patch4x4_68), VU1_ADDRESS(Patch4x4_28), VU1_ADDRESS(Patch4x4_E0)
 };
-static unsigned int D_002CFBE0[6] = {
+static unsigned int kPatch6x6Programs[6] = {
     VU1_ADDRESS(Patch6x6_50), VU1_ADDRESS(Patch6x6_0), VU1_ADDRESS(Patch6x6_80),
     VU1_ADDRESS(Patch6x6_68), VU1_ADDRESS(Patch6x6_28), VU1_ADDRESS(Patch6x6_E0)
 };
-static unsigned int D_002CFBC8[6] = {
+static unsigned int kPatch8x8Programs[6] = {
     VU1_ADDRESS(Patch8x8_50), VU1_ADDRESS(Patch8x8_0), VU1_ADDRESS(Patch8x8_80),
     VU1_ADDRESS(Patch8x8_68), VU1_ADDRESS(Patch8x8_28), VU1_ADDRESS(Patch8x8_E0)
 };
-static unsigned int D_002CFBB0[6] = {
+static unsigned int kPatchMixedPrograms[6] = {
     VU1_ADDRESS(PatchMixed_50), VU1_ADDRESS(PatchMixed_0), VU1_ADDRESS(PatchMixed_80),
     VU1_ADDRESS(PatchMixed_68), VU1_ADDRESS(PatchMixed_28), VU1_ADDRESS(PatchMixed_180)
 };
@@ -84,9 +84,9 @@ static inline void writeLods(unsigned long* packet, int at, const tPatchEntry* e
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D5D98__FP17cObjUnknown346488);
+INCLUDE_ASM("render/ps2bezierman", func_001D5D98__FP11cCourseData);
 #ifdef SKIP_ASM
-// The parts of the course that the list builder reads (descriptive names; _Unknown/tu_00221A08.h has the whole
+// The parts of the course that the list builder reads (descriptive names; world/coursedata.h has the whole
 // classes, and its patch record is not this one).
 struct tBezierNode { // 0x30 bytes; that header's tPS2INode
     short NumPatches;
@@ -118,19 +118,19 @@ struct tBezierMaterial {
     short TexFlip;
     int Unknown8;
 };
-class cUnknown25EC60 {
+class cPatchGroupList {
 public:
-    tBezierGroup* func_00221A60(int index);
+    tBezierGroup* getGroup(int index);
 };
-class cObjUnknown346488 {
+class cCourseData {
 public:
     tBezierWorldHeader* Header;
     char Unknown004[0x1C];
     tBezierMaterial* Materials; // 0x20
     char Unknown024[0x2C];
-    cUnknown25EC60 Unknown050; // the groups in view
+    cPatchGroupList Unknown050; // the groups in view
 };
-extern cObjUnknown346488 D_00299CC8;
+extern cCourseData gCourseData;
 extern const int D_002B7790[4]; // the tesselation of each level of detail: 4, 4, 6, 8
 
 static inline float patchDistance(const t4Vector& eye, const float* corner)
@@ -156,7 +156,7 @@ static inline int patchDetail(float squared)
 // float arithmetic differ.
 // Goes through the groups in view and puts each patch in view on the list of its tesselation: one of the three whole
 // ones, or the mixed one where its four edges differ.
-void func_001D5D98(cObjUnknown346488* course)
+void func_001D5D98(cCourseData* course)
 {
     cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&D_002852F8) + 0x6D8);
     int lightMaps = man->mLmapStart;
@@ -176,7 +176,7 @@ void func_001D5D98(cObjUnknown346488* course)
     man->ClearPatches();
 
     for (int g = 0; g < 0xA2; g++) {
-        tBezierGroup* group = course->Unknown050.func_00221A60(g);
+        tBezierGroup* group = course->Unknown050.getGroup(g);
         if (!group) {
             break;
         }
@@ -199,7 +199,7 @@ void func_001D5D98(cObjUnknown346488* course)
                     clip = D_002913B0.func_001C5BC0(patch->Unknown190, patch->Unknown1A0);
                 }
                 tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
-                tBezierMaterial* material = &D_00299CC8.Materials[patch->Unknown1B0];
+                tBezierMaterial* material = &gCourseData.Materials[patch->Unknown1B0];
                 entry->Flag = clip ? 3 : 0;
                 entry->Cache = material->Texture;
                 entry->Patch = patch;
@@ -258,7 +258,7 @@ cPS2BezierMan::cPS2BezierMan()
     Unknown20 = 0;
     mLmapStart = 0;
     Unknown2C = 16.0f;
-    func_001D6918();
+    InitPatchPool();
     Unknown540 = 0;
 }
 #endif
@@ -267,7 +267,7 @@ INCLUDE_ASM("render/ps2bezierman", _$_13cPS2BezierMan);
 #ifdef SKIP_ASM
 cPS2BezierMan::~cPS2BezierMan()
 {
-    func_001D6978();
+    PurgePatchPool();
     func_001D6510();
 }
 #endif
@@ -290,11 +290,11 @@ void cPS2BezierMan::func_001D6510()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D6548__13cPS2BezierMani);
+INCLUDE_ASM("render/ps2bezierman", InitTables__13cPS2BezierMani);
 #ifdef SKIP_ASM
 // Builds the constants of the patch programs, one block for each grid size (4, 6, 8 and the mixed one): the powers of
-// the parameter (func_001D6820), then the lightmap coordinates of the grid's points.
-void cPS2BezierMan::func_001D6548(int tesselation)
+// the parameter (FillBasisTable), then the lightmap coordinates of the grid's points.
+void cPS2BezierMan::InitTables(int tesselation)
 {
     ASSERT(tesselation >= 8 && tesselation <= 16);
     if (Unknown540) {
@@ -317,7 +317,7 @@ void cPS2BezierMan::func_001D6548(int tesselation)
     float s;
     int j;
     int i;
-    func_001D6820(table);
+    FillBasisTable(table);
     p = table;
     step = Unknown2C * (1.0f / 128.0f) * (1.0f / 3.0f);
     s = 0.0f;
@@ -333,7 +333,7 @@ void cPS2BezierMan::func_001D6548(int tesselation)
         s += step;
     }
     table = reinterpret_cast<float*>(Unknown544[1]);
-    func_001D6820(table);
+    FillBasisTable(table);
     p = table;
     step = Unknown2C * (1.0f / 128.0f) * (1.0f / 5.0f);
     s = 0.0f;
@@ -349,7 +349,7 @@ void cPS2BezierMan::func_001D6548(int tesselation)
         s += step;
     }
     table = reinterpret_cast<float*>(Unknown544[2]);
-    func_001D6820(table);
+    FillBasisTable(table);
     p = table;
     step = Unknown2C * (1.0f / 128.0f) * (1.0f / 7.0f);
     s = 0.0f;
@@ -365,7 +365,7 @@ void cPS2BezierMan::func_001D6548(int tesselation)
         s += step;
     }
     table = reinterpret_cast<float*>(Unknown544[3]);
-    func_001D6820(table);
+    FillBasisTable(table);
     p = table;
     step = Unknown2C * (1.0f / 128.0f) * (1.0f / 7.0f);
     s = step;
@@ -383,9 +383,9 @@ void cPS2BezierMan::func_001D6548(int tesselation)
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D6820__13cPS2BezierManRPf);
+INCLUDE_ASM("render/ps2bezierman", FillBasisTable__13cPS2BezierManRPf);
 #ifdef SKIP_ASM
-void cPS2BezierMan::func_001D6820(float*& table)
+void cPS2BezierMan::FillBasisTable(float*& table)
 {
     float* p = table;
     float step = 1.0f / 7.0f;
@@ -423,18 +423,18 @@ void cPS2BezierMan::func_001D6820(float*& table)
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D6918__13cPS2BezierMan);
+INCLUDE_ASM("render/ps2bezierman", InitPatchPool__13cPS2BezierMan);
 #ifdef SKIP_ASM
-void cPS2BezierMan::func_001D6918()
+void cPS2BezierMan::InitPatchPool()
 {
     mPatchPool = new ("REND PATCH", 0) tPatchEntry[2048];
     ClearPatches();
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D6978__13cPS2BezierMan);
+INCLUDE_ASM("render/ps2bezierman", PurgePatchPool__13cPS2BezierMan);
 #ifdef SKIP_ASM
-void cPS2BezierMan::func_001D6978()
+void cPS2BezierMan::PurgePatchPool()
 {
     if (mPatchPool) {
         delete[] mPatchPool;
@@ -489,19 +489,19 @@ void cPS2BezierMan::DrawPatches()
     mLists[0].NumPatches = mNum4x4Patches;
     mLists[0].Patches = m4x4Patches;
     mLists[0].Command = 3;
-    mLists[0].Programs = D_002CFBF8;
+    mLists[0].Programs = kPatch4x4Programs;
     mLists[1].NumPatches = mNum6x6Patches;
     mLists[1].Patches = m6x6Patches;
     mLists[1].Command = 2;
-    mLists[1].Programs = D_002CFBE0;
+    mLists[1].Programs = kPatch6x6Programs;
     mLists[2].NumPatches = mNum8x8Patches;
     mLists[2].Patches = m8x8Patches;
     mLists[2].Command = 1;
-    mLists[2].Programs = D_002CFBC8;
+    mLists[2].Programs = kPatch8x8Programs;
     mLists[3].NumPatches = mNumMixedPatches;
     mLists[3].Patches = mMixedPatches;
     mLists[3].Command = 4;
-    mLists[3].Programs = D_002CFBB0;
+    mLists[3].Programs = kPatchMixedPrograms;
     int program;
     unsigned long* packet;
     texture = 0xFFFF;
@@ -535,7 +535,7 @@ void cPS2BezierMan::DrawPatches()
                 packet[3] = 0x6C15800000000000;
                 writePatch(packet, 4, entry, list, program);
                 vifPtr = packet + 18;
-                world->func_001D39E8(packet, packet + 16, 0);
+                world->AddDMA(packet, packet + 16, 0);
             }
         }
     }
@@ -563,7 +563,7 @@ void cPS2BezierMan::DrawPatches()
             writeLods(packet, 4, entry);
             writePatch(packet, 6, entry, list, program);
             vifPtr = packet + 20;
-            world->func_001D39E8(packet, packet + 18, 0);
+            world->AddDMA(packet, packet + 18, 0);
         }
     }
     D_00295E90.func_0011ED28(0, 2, 0.08f);
@@ -608,7 +608,7 @@ void cPS2BezierMan::func_001D7030()
             for (entry = list->Patches; entry; entry = entry->Next) {
                 numHits = 0;
                 for (j = 0; j < mNumQueued; j++) {
-                    if (D_002913B0.func_001C5B68(entry->Patch->Unknown190, entry->Patch->Unknown1A0,
+                    if (D_002913B0.ClipBoundBox(entry->Patch->Unknown190, entry->Patch->Unknown1A0,
                                                  mQueued[j].First) != 1) {
                         hits[numHits++] = j;
                     }
@@ -634,7 +634,7 @@ void cPS2BezierMan::func_001D7030()
                     vifPtr = packet + 18;
                     end = packet + 16;
                     D_002913B0.func_001C5148(6, 2);
-                    world->func_001D39E8(packet, end, 0);
+                    world->AddDMA(packet, end, 0);
                     D_002913B0.func_001C5148(7, 2);
                     int second = entry->Flag + 2;
                     for (j = 0; j < numHits; j++) {
@@ -659,7 +659,7 @@ void cPS2BezierMan::func_001D7030()
                             D_002913B0.func_001C5048(mQueued[hits[j]].Index, 2);
                             lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
                         }
-                        world->func_001D39E8(packet, end, 1);
+                        world->AddDMA(packet, end, 1);
                     }
                     list->NumPatches--;
                     if (entry == list->Patches) {
@@ -680,7 +680,7 @@ void cPS2BezierMan::func_001D7030()
         for (entry = list->Patches; entry; entry = entry->Next) {
             numHits = 0;
             for (j = 0; j < mNumQueued; j++) {
-                if (D_002913B0.func_001C5B68(entry->Patch->Unknown190, entry->Patch->Unknown1A0,
+                if (D_002913B0.ClipBoundBox(entry->Patch->Unknown190, entry->Patch->Unknown1A0,
                                              mQueued[j].First) != 1) {
                     hits[numHits++] = j;
                 }
@@ -708,7 +708,7 @@ void cPS2BezierMan::func_001D7030()
                 vifPtr = packet + 20;
                 end = packet + 18;
                 D_002913B0.func_001C5148(6, 2);
-                world->func_001D39E8(packet, end, 0);
+                world->AddDMA(packet, end, 0);
                 D_002913B0.func_001C5148(7, 2);
                 int second = entry->Flag + 2;
                 for (j = 0; j < numHits; j++) {
@@ -735,7 +735,7 @@ void cPS2BezierMan::func_001D7030()
                         D_002913B0.func_001C5048(mQueued[hits[j]].Index, 2);
                         lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
                     }
-                    world->func_001D39E8(packet, passEnd, 1);
+                    world->AddDMA(packet, passEnd, 1);
                 }
                 list->NumPatches--;
                 if (entry == list->Patches) {
@@ -753,7 +753,7 @@ void cPS2BezierMan::func_001D7030()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$func_001D5D98__FP17cObjUnknown346488);
+INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$func_001D5D98__FP11cCourseData);
 
 INCLUDE_ASM("render/ps2bezierman", func_001D7BD8__14cUnknown295E90iif);
 #ifdef SKIP_ASM
@@ -779,9 +779,9 @@ INCLUDE_ASM("render/ps2bezierman", func_001D7C18__FPv);
 void func_001D7C18(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -793,9 +793,9 @@ INCLUDE_ASM("render/ps2bezierman", func_001D7C80__FPv);
 void func_001D7C80(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

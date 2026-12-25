@@ -8,13 +8,13 @@ INCLUDE_ASM("snd/cmn/sbplay", SNDBANK_play);
 #ifdef SKIP_ASM
 extern "C" int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts)
 {
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     if (SNDBANKI_valid(bank) < 0) {
         return -8;
     }
-    BANKVER5* header = D_0029A808.banklist[bank].phdr;
+    BANKVER5* header = sndgs.banklist[bank].phdr;
     if (patch < 0 || patch >= header->numpatches) {
         return -8;
     }

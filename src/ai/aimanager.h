@@ -41,23 +41,23 @@ public:
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     virtual void setAIState(tAIState state);
     virtual void func_00100130();
-    virtual void func_00100208();
-    virtual void func_00101138();
+    virtual void InitPlayers();
+    virtual void startModeScripts();
     virtual void func_00100570();
     virtual void func_001006F0(int load, int restart);
-    virtual void func_00100B30();
+    virtual void restart();
     virtual void func_00100BB8();
     virtual void func_00100E90(int arg);
-    virtual void func_00100D80();
-    virtual void func_00100DB0(int arg);
+    virtual void startRace();
+    virtual void finishRace(int arg);
     void forceAIState(tAIState state);
-    void func_00100E60();
+    void endLesson();
     int func_00100528(int pad);
-    int func_00101418(); // whether this race has no countdown
+    int hasCountdown(); // whether this race has no countdown
     void func_00101488();
     void func_001014F0(int arg);
     void func_00102778(); // reads the players' pads for the replay
-    int func_00103390(); // whether the mode is 6
+    int isLessonMode(); // whether the mode is 6
     int func_00103530();
     int func_00103548();
 
@@ -66,7 +66,7 @@ public:
     const char* func_001035A8();
     int func_001035A0();
     float func_00103598();
-    int func_00103580();
+    int getNumPadPlayers();
     int func_00103570();
     int func_00103560();
 

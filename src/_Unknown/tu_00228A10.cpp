@@ -10,7 +10,7 @@ extern "C" int SNDover(int handle)
 {
     int voice;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     SNDSYS_entercritical();

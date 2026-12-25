@@ -11,14 +11,14 @@ extern int D_003BB978;
 
 // A mounted .big archive (SSX 3's cBigFile; Tricky's also keeps the file name). Named by its constructor's address.
 // Size 0x8C.
-class cUnknown23BB70 {
+class cBigFile {
 public:
-    cUnknown23BB70();
-    ~cUnknown23BB70();
-    bool func_00219260(const char* path, int flags); // mounts it (SSX 3's open)
-    bool func_002192D8(); // SSX 3's close
+    cBigFile();
+    ~cBigFile();
+    bool open(const char* path, int flags); // mounts it (SSX 3's open)
+    bool close(); // SSX 3's close
 
-    void func_00219228(); // clears every member
+    void reset(); // clears every member
 
     /* 0x00 */ bool Mounted;
     /* 0x04 */ char Name[0x81];
