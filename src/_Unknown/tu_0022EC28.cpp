@@ -22,7 +22,6 @@ extern "C" int randrange(int range)
 
 INCLUDE_ASM("_Unknown/tu_0022EC28", SNDI_gettag);
 #ifdef SKIP_ASM
-// 99.0%: checked against the assembly
 // Reads the next tag of a patch: 0 at the end, else 1, with its value or data.
 extern "C" int SNDI_gettag(SNDTAGINFO* psti)
 {
@@ -47,7 +46,7 @@ extern "C" int SNDI_gettag(SNDTAGINFO* psti)
     }
     psti->ptag++;
     psti->tagptr = psti->ptag;
-    if (psti->tagsize <= 4) {
+    if (static_cast<unsigned int>(psti->tagsize) <= 4) {
         psti->tagval = SNDI_getb(psti->ptag, psti->tagsize);
     }
     psti->ptag += psti->tagsize;
