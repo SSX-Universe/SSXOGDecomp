@@ -1,0 +1,292 @@
+# Pointers of retail's assembly and data that have no symbol, for scripts/link_cpp.py, which rewrites them in the
+# linked ELF. Addresses are retail's.
+#   word <address>            the word there is a pointer: to the same place in the new link
+#   number <address> [<end>]  the word or lui there (or all of [address, end)) looks like an address and is not
+# Every other data word that looks like an address, and every lui that builds a number, is listed as "number" (with
+# the evidence). A lui or %lo of the assembly that splat left without a relocation needs no line: the link finds its
+# other half along the function's control flow (func_0024B9B0's lui at 0x24BA28 and func_00268450's at 0x2684D0
+# are two of those).
+word 0x00277A8C          # the last constructor: func_001000B0 + 8, which registers the exception frames
+word 0x002A529C          # func_0024B9B0: the buffer at 0x2D3440 (loaded, then used as a DMA address)
+word 0x002A5F58          # pc_begin of an exception frame (FDE) of a library function
+word 0x002A600C          # pc_begin of another
+number 0x00252C0C          # 0x200000, a numeric constant of a soft-float loop (func_00252A88), added to a counter
+
+# Data words, by the label they are under:
+number 0x002781A8           # kTrickBooks: byte fields of the trick records
+number 0x002781B0           # kTrickBooks: byte fields of the trick records
+number 0x00278390           # kTrickBooks: byte fields of the trick records
+number 0x002783B0           # kTrickBooks: byte fields of the trick records
+number 0x00278490           # kTrickBooks: byte fields of the trick records
+number 0x002784C0           # kTrickBooks: byte fields of the trick records
+number 0x00278550           # kTrickBooks: byte fields of the trick records
+number 0x00278600           # kTrickBooks: byte fields of the trick records
+number 0x002786B0           # kTrickBooks: byte fields of the trick records
+number 0x002786B8           # kTrickBooks: byte fields of the trick records
+number 0x002786C8           # kTrickBooks: byte fields of the trick records
+number 0x002786E0           # kTrickBooks: byte fields of the trick records
+number 0x002786F0           # kTrickBooks: byte fields of the trick records
+number 0x00278810           # kTrickBooks: byte fields of the trick records
+number 0x00278988           # kTrickBooks: byte fields of the trick records
+number 0x002789B0           # kTrickBooks: byte fields of the trick records
+number 0x002789E8           # kTrickBooks: byte fields of the trick records
+number 0x00278B50           # kTrickBooks: byte fields of the trick records
+number 0x00278B68           # kTrickBooks: byte fields of the trick records
+number 0x00278B78           # kTrickBooks: byte fields of the trick records
+number 0x00278CB8           # kTrickBooks: byte fields of the trick records
+number 0x00278CE8           # kTrickBooks: byte fields of the trick records
+number 0x00278CF0           # kTrickBooks: byte fields of the trick records
+number 0x0027A194 0x0027A19C# D_00279920: pairs of 16-bit values
+number 0x0027A284 0x0027A28C# D_00279920: pairs of 16-bit values
+number 0x0027A2A8           # D_00279920: pairs of 16-bit values
+number 0x0027A360           # D_00279920: pairs of 16-bit values
+number 0x0027A3DC           # D_00279920: pairs of 16-bit values
+number 0x0027A3EC           # D_00279920: pairs of 16-bit values
+number 0x0027A414           # D_00279920: pairs of 16-bit values
+number 0x0027C530           # gRiderRecords: byte fields of the riders' records
+number 0x0027C5F4           # gRiderRecords: byte fields of the riders' records
+number 0x0027E11C           # D_0027E0C0: 16-bit fields of a record
+number 0x00281D64           # D_00281410: the end of a string
+number 0x0028225C           # D_00281410: the end of a string
+number 0x002822F8           # D_00281410: the end of a string
+number 0x0028247C           # D_00281410: the end of a string
+number 0x002825D4           # D_00281410: the end of a string
+number 0x002827F0           # D_00281410: the end of a string
+number 0x00282808           # D_00281410: the end of a string
+number 0x0028298C           # D_00281410: the end of a string
+number 0x002829A4           # D_00281410: the end of a string
+number 0x00282A5C           # D_00281410: the end of a string
+number 0x00282AB0           # D_00281410: the end of a string
+number 0x00282DAC           # D_00281410: the end of a string
+number 0x00282EEC           # D_00281410: the end of a string
+number 0x00282FA8           # D_00281410: the end of a string
+number 0x00283604           # D_00281410: the end of a string
+number 0x00283678           # D_00281410: the end of a string
+number 0x002851A4           # kPadButtonNames: a button mask
+number 0x002984E8           # kSoundCurves: 16-bit curve points
+number 0x00298508           # kSoundCurves: 16-bit curve points
+number 0x0029879C 0x002987A4# kSJISPunctuationToAscii: characters of a conversion table
+number 0x002A5178           # D_002A5150: the end of a string
+number 0x002A5C98           # D_002A5C80: the end of a string
+number 0x002A5D3C           # D_002A5D30: call-frame bytes of the exception tables, not their pointers
+number 0x002A61A0           # D_002A5D30: call-frame bytes of the exception tables, not their pointers
+number 0x002AA6F8           # D_002AA6E0: two 16-bit sizes
+number 0x002AA7BC           # D_002AA7A8: two 16-bit sizes
+number 0x002AA7D4           # D_002AA7A8: two 16-bit sizes
+number 0x002AA80C           # D_002AA7F0: two 16-bit sizes
+number 0x002AA81C           # D_002AA7F0: two 16-bit sizes
+number 0x002AA874           # D_002AA858: two 16-bit sizes
+number 0x002AA884           # D_002AA858: two 16-bit sizes
+number 0x002AA8B8           # D_002AA858: two 16-bit sizes
+number 0x002AA8C8           # D_002AA858: two 16-bit sizes
+number 0x002AA9CC           # D_002AA9C0: two 16-bit sizes
+number 0x002AA9D8           # D_002AA9C0: two 16-bit sizes
+number 0x002AAA10           # D_002AA9F0: 16-bit values
+number 0x002AAA7C           # D_002AAA50: 16-bit values
+number 0x002AAAF0           # D_002AAAD8: 16-bit values
+number 0x002AAFB0           # D_002AAFA8: the end of a string
+number 0x002AB1BC           # D_002AB1B0: the end of a string
+number 0x002AB490           # D_002AB488: the end of a string
+number 0x002AB4A8           # D_002AB498: the end of a string
+number 0x002AEE74           # D_002AEE60: the end of a string
+number 0x002AEEF8           # D_002AEEE8: the end of a string
+number 0x002AEFBC           # D_002AEFA8: the end of a string
+number 0x002AF178           # D_002AF168: the end of a string
+number 0x002AF18C           # D_002AF180: the end of a string
+number 0x002AF1C8           # D_002AF1B8: the end of a string
+number 0x002AF21C           # D_002AF200: the end of a string
+number 0x002AF270           # D_002AF260: the end of a string
+number 0x002AF354           # D_002AF340: the end of a string
+number 0x002AF3F4           # D_002AF3E0: the end of a string
+number 0x002AF47C           # D_002AF468: the end of a string
+number 0x002B17C0           # D_002B17C0: the end of a string
+number 0x002B1834           # D_002B1830: the end of a string
+number 0x002B184C           # D_002B1840: the end of a string
+number 0x002B1910           # D_002B18F8: the end of a string
+number 0x002B19F8           # D_002B19E8: the end of a string
+number 0x002B1A1C           # D_002B1A08: the end of a string
+number 0x002B1A2C           # D_002B1A20: the end of a string
+number 0x002B1A4C           # D_002B1A38: the end of a string
+number 0x002B1A94           # D_002B1A88: the end of a string
+number 0x002B1AB4           # D_002B1AA8: the end of a string
+number 0x002B1AE8           # D_002B1AE0: the end of a string
+number 0x002B1C8C           # D_002B1C88: the end of a string
+number 0x002B1CBC           # D_002B1CB0: the end of a string
+number 0x002B1D08           # D_002B1D00: the end of a string
+number 0x002B1EC0           # D_002B1EB0: the end of a string
+number 0x002B1F98           # D_002B1F98: the end of a string
+number 0x002B2124           # D_002B2110: the end of a string
+number 0x002B21AC           # D_002B21A0: the end of a string
+number 0x002B21C4 0x002B21D0# D_002B21B8: the end of a string
+number 0x002B22E0           # D_002B22D8: the end of a string
+number 0x002B2344           # D_002B2330: the end of a string
+number 0x002B23EC           # D_002B23E0: the end of a string
+number 0x002B2404           # D_002B23F8: the end of a string
+number 0x002B244C           # D_002B2440: the end of a string
+number 0x002B2490           # D_002B2488: the end of a string
+number 0x002B24DC           # D_002B24D8: the end of a string
+number 0x002B2548           # D_002B2538: the end of a string
+number 0x002B2584           # D_002B2570: the end of a string
+number 0x002B25D4           # D_002B25C8: the end of a string
+number 0x002B2604           # D_002B25F0: the end of a string
+number 0x002B2638           # D_002B2628: the end of a string
+number 0x002B2654           # D_002B2648: the end of a string
+number 0x002B2828 0x002B2830# D_002B2818: the end of a string
+number 0x002B2988 0x002B2994# D_002B2978: the end of a string
+number 0x002B2A24           # D_002B2A10: the end of a string
+number 0x002B2AE4           # D_002B2AD8: the end of a string
+number 0x002B2AFC           # D_002B2AF0: the end of a string
+number 0x002B3CC8           # D_002B3CB0: the end of a string
+number 0x002B75A0           # D_002B7568: the end of a string
+number 0x002B75B8           # D_002B7568: the end of a string
+number 0x002BC2F0 0x002BC464# D_002BC2F0: the colour 0x1F1428, repeated
+number 0x002BC654           # D_002BC630: the end of a string
+number 0x002BD0A8           # D_002BD098: the end of a string
+number 0x002BEE9C           # D_002BEE80: the end of a string
+number 0x002BF1AC 0x002BF1B4# D_002BF178: the end of a string
+number 0x002BF348           # D_002BF348: the end of a string
+number 0x002BF368           # D_002BF368: the end of a string
+number 0x002BF388           # D_002BF388: the end of a string
+number 0x002BF670 0x002BF678# D_002BF668: a table of 24-bit colours
+number 0x002BF6F8           # D_002BF668: a table of 24-bit colours
+number 0x002C00A0           # D_002C00A0: the end of a string
+number 0x002C00A4           # gCharClasses: character class bits
+number 0x002C00AC 0x002C00C0# gCharClasses: character class bits
+number 0x002C01B0 0x002C01C0# D_002C01B0: the end of a string
+number 0x002C41E4           # D_002C41E0: the end of a string
+number 0x002C41EC           # D_002C41E8: the end of a string
+number 0x002C4210           # D_002C4210: the end of a string
+number 0x002C4244           # D_002C4240: the end of a string
+number 0x002C4A78           # D_002C4A78: the end of a string
+number 0x002C4B94           # D_002C4B90: the end of a string
+number 0x002C4BA8           # D_002C4BA8: the end of a string
+number 0x002C4C2C           # D_002C4C28: the end of a string
+number 0x002C4C5C           # D_002C4C58: the end of a string
+number 0x002C4CB4           # D_002C4CB0: the end of a string
+number 0x002C4CBC           # D_002C4CB8: the end of a string
+
+# lui that build numbers (no load, store or addiu uses their value):
+number 0x00105FDC           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0012F7D8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0012F7EC           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0013836C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00138394           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001385CC           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0013860C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00156DC0           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00167250           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0016734C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0016AE1C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0016AE20           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0017016C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001702F8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00170648           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00170654           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001706E4           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00170770           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00170F5C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00170FA4           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00170FC4           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00171010           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00171084           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00172AA8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001734C8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00173A20           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00174128           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00174148           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00175048           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00176D58           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0017D10C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0017D154           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0017D358           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0017D3A0           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0017D864           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0017FBE8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00183208           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001832D0           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001852B0           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0018A75C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0018A778           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0018AA94           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0018ABB4           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00198C1C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0019959C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001ADAB8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001B4238           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001B4288           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001B42D0           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001B99E8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001B99F8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001BACD8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001BBCD8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001BC1DC           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001BCBCC           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001C4D2C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001DB2F4           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001DBA68           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001E17FC           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001E180C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001E1878           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001E1898           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001E18A4           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001E1F50           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001E5534           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x001E5538           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00210C30           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00214AF0           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x002293E4           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0022C770           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x0022CE10           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x002381C4           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00238A80           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00239204           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00252B38           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00252B5C           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00252B74           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00252BB8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x002553D0           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00257DC0           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00257EF8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00261D90           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00262BE8           # lui of a constant (mask, size, colour), or of a value nothing uses
+number 0x00264DB8           # lui of a constant (mask, size, colour), or of a value nothing uses
+
+# Numbers that splat wrote as pointers (.word D_... or func_...): the link puts retail's value back.
+number 0x00278110           # kTrickBooks: byte fields of the trick records (0x2B3300)
+number 0x00278D00           # kTrickBooks: byte fields of the trick records (0x2C0B00)
+number 0x00285194           # kPadButtonNames: the button mask 0x100000, not func_00100000
+number 0x002AF070           # text of a string ((BX), trick notation or grades)
+number 0x002AF0F8           # text of a string ((BX), trick notation or grades)
+number 0x002AF25C           # text of a string ((BX), trick notation or grades)
+number 0x002AF284           # text of a string ((BX), trick notation or grades)
+number 0x002AF390           # text of a string ((BX), trick notation or grades)
+number 0x002AF3D8           # text of a string ((BX), trick notation or grades)
+number 0x002AF460           # text of a string ((BX), trick notation or grades)
+number 0x002AF4DC           # text of a string ((BX), trick notation or grades)
+number 0x002AF518           # text of a string ((BX), trick notation or grades)
+number 0x002AF56C           # text of a string ((BX), trick notation or grades)
+number 0x002AF57C           # text of a string ((BX), trick notation or grades)
+number 0x002AF59C           # text of a string ((BX), trick notation or grades)
+number 0x002B17E8           # text of a string ((BX), trick notation or grades)
+number 0x002B1928           # text of a string ((BX), trick notation or grades)
+number 0x002B1A74           # text of a string ((BX), trick notation or grades)
+number 0x002B1A84           # text of a string ((BX), trick notation or grades)
+number 0x002B1DD0           # text of a string ((BX), trick notation or grades)
+number 0x002B1F54           # text of a string ((BX), trick notation or grades)
+number 0x002B1F70           # text of a string ((BX), trick notation or grades)
+number 0x002B2178           # text of a string ((BX), trick notation or grades)
+number 0x002B21D0           # text of a string ((BX), trick notation or grades)
+number 0x002B25C4           # text of a string ((BX), trick notation or grades)
+number 0x002B25EC           # text of a string ((BX), trick notation or grades)
+number 0x002B2658           # text of a string ((BX), trick notation or grades)
+number 0x002B28C0           # text of a string ((BX), trick notation or grades)
+number 0x002B2F10           # text of a regular expression string
+number 0x002BC6DC           # text of a string ((BX), trick notation or grades)
+number 0x002BC720           # text of a string ((BX), trick notation or grades)
+number 0x002C4A58           # text of a string ((BX), trick notation or grades)
+number 0x002C4B80           # text of a string ((BX), trick notation or grades)
+number 0x002C4C88           # text of a string ((BX), trick notation or grades)
+
+# Retail addresses of names the C++ uses that splat labels otherwise: "name <name> <address>". The link needs them when
+# the unit that defines the name is not taken from C++.
+name _vt$6cInput 0x002B31D8    # stored at cInput+0x1FC by retail's cAI::InitPlayers
