@@ -660,7 +660,8 @@ int func_001C3A68(void* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C3A88__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 95.2%: the registers holding the constants 2 and 3 are swapped.
+// 95.21%: checked against the assembly; the behaviour is the same; the constants 2, 3 and 0x185 are in other
+// registers.
 // SSX Tricky's RunDmaKickThread.
 int cUnknown2913B0::func_001C3A88()
 {
@@ -934,7 +935,8 @@ void cUnknown2913B0::func_001C45E8(int src, int dst, int w, int h, int width, in
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4720__14cUnknown2913B0iiiiiiii);
 #ifdef SKIP_ASM
-// 94.6%: one more of the packet's addresses is spilled than in retail (retail keeps `packet + 0x88` in a register).
+// 94.61%: checked against the assembly; the behaviour is the same; registers differ, and ours keeps one more of the
+// packet's addresses on the stack.
 // The same upload as func_001C4AB0, built in the frame's packet buffer and queued with the draw state instead of
 // being sent at once: every DMA tag carries a VIF DIRECT code and refers to its strip of the image.
 void cUnknown2913B0::func_001C4720(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
@@ -1013,7 +1015,7 @@ int cUnknown2913B0::func_001C4A18(int a, int b, int c, int d, int e)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4AB0__14cUnknown2913B0iiiiiiii);
 #ifdef SKIP_ASM
-// 99.8%: the operands of one `or` in the last tag are added in the other order.
+// 99.76%: checked against the assembly; the behaviour is the same; the order of two ORs differs.
 // SSX Tricky's UploadImageRows: sends an image to GS memory in strips of as many rows as one transfer takes.
 void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
 {
@@ -1081,7 +1083,8 @@ void cUnknown2913B0::func_001C4AB0(int src, int dbp, int w, int height, int dbw,
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C4CA0__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 96.8%: the frame's end; a few loads still in another order.
+// 96.79%: checked against the assembly; the behaviour is the same; loads are in another order, and ours loads this+8
+// once more (the assertion).
 // Ends the frame: closes the packet, waits for the other buffer and swaps them.
 void cUnknown2913B0::func_001C4CA0()
 {
@@ -1537,7 +1540,7 @@ void cUnknown2913B0::func_001C5358(float x, float y, float w, float h, float zNe
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5860__14cUnknown2913B0ffff);
 #ifdef SKIP_ASM
-// 92.0%: retail holds the screen height and the clamped values in other registers.
+// 91.96%: checked against the assembly; the behaviour is the same; the order of two loads and registers differ.
 // The window, kept inside the screen.
 void cUnknown2913B0::func_001C5860(float x, float y, float w, float h)
 {
@@ -1563,7 +1566,8 @@ void cUnknown2913B0::func_001C5918()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C59C0__14cUnknown2913B0ffffffffff);
 #ifdef SKIP_ASM
-// 97.5%: the order of a few instructions.
+// 97.46%: checked against the assembly; the behaviour is the same; registers and the order of the two divisions and
+// their products differ.
 // SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
 void cUnknown2913B0::func_001C59C0(float x, float y, float w, float h, float zNear, float zFar, float left, float top,
                                    float right, float bottom)
@@ -1653,7 +1657,7 @@ t4Vector cUnknown2913B0::func_001C5C80(const t4Vector& v)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5CC8__14cUnknown2913B0iPC8t4VectorPC13tVertexColour);
 #ifdef SKIP_ASM
-// 95.9%: the order the net matrix's addresses are taken and its temporary is copied; the white colour's stack slot.
+// 95.90%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const tVertexColour* colours)
 {
     ASSERT(count < 500);
@@ -1677,7 +1681,7 @@ void cUnknown2913B0::func_001C5CC8(int count, const t4Vector* positions, const t
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C5F30__14cUnknown2913B0iPC8t4VectorPC13tVertexColourPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.7%: as func_001C5CC8.
+// 96.65%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const tVertexColour* colours,
                                   const tVertexUV* uvs)
 {
@@ -1705,7 +1709,7 @@ void cUnknown2913B0::func_001C5F30(int count, const t4Vector* positions, const t
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C61B8__14cUnknown2913B0iPC8t4Vector);
 #ifdef SKIP_ASM
-// 96.7%: as func_001C5CC8.
+// 96.69%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
 {
     ASSERT(count < 500);
@@ -1733,7 +1737,7 @@ void cUnknown2913B0::func_001C61B8(int count, const t4Vector* positions)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6428__14cUnknown2913B0iPC7tFloat3);
 #ifdef SKIP_ASM
-// 96.0%: as func_001C5CC8.
+// 96.01%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
 {
     ASSERT(count < 500);
@@ -1761,7 +1765,7 @@ void cUnknown2913B0::func_001C6428(int count, const tFloat3* positions)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C66B8__14cUnknown2913B0iPC7tFloat3iPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.7%: as func_001C5CC8.
+// 96.65%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -1792,7 +1796,7 @@ void cUnknown2913B0::func_001C66B8(int count, const tFloat3* positions, int unus
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6968__14cUnknown2913B0iPC8t4VectoriPC9tVertexUV);
 #ifdef SKIP_ASM
-// 96.1%: as func_001C5CC8.
+// 96.10%: checked against the assembly; the behaviour is the same; registers and the stack layout differ.
 void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unused, const tVertexUV* uvs)
 {
     ASSERT(count < 500);
@@ -1884,7 +1888,8 @@ void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6E60__14cUnknown2913B0iPC9tBxVertex);
 #ifdef SKIP_ASM
-// 90.9%: retail keeps the matrix result in fewer copies and reads the four colour words before multiplying.
+// 90.89%: checked against the assembly; the behaviour is the same; registers, the stack layout and where the colour
+// products are computed differ.
 // Draws a textured strip given as vertices of the menus: projects them, then clips and sends them as
 // func_001CA700 does for a list of indices.
 void cUnknown2913B0::func_001C6E60(int count, const tBxVertex* vertices)
@@ -2324,7 +2329,8 @@ static inline int clipPolygon(cUnknown2913B0& graphics, int plane, int count, co
     return made;
 }
 
-// 93%: retail's frame is 16 bytes larger (it saves one register more) and the loops keep other registers.
+// 92.77%: checked against the assembly; the behaviour is the same; retail's frame is 16 bytes larger (one more
+// register saved), the loops keep other registers, and the last loop forms the index another way.
 // behaviour_diff: retail loads a new point's y once more for the second test of it, writes !(code & 1) as xori/andi
 // (ours branches the other way) and takes count - (k + 1) where ours takes (count - 1) - k.
 // Draws one triangle of the transformed vertices, cut to the view's box, as a strip.
