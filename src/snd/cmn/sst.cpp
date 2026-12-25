@@ -351,14 +351,13 @@ extern "C" void SNDSTRMI_service(void)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_create);
 #ifdef SKIP_ASM
-// 65.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 94.5%: the order of the first size sum, and retail jumps over the 'return -10'
 // Creates a stream in a buffer that holds the stream, its requests, the packet player and, unless it reads from a file
 // stream's tap, a file stream of its own. Returns its handle; negative when that fails.
 extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size, int tap,
                                int fromtap)
 {
     SNDSTREAMCHANNEL* stream;
-    char* next;
     char* packetmem;
     int packetsize;
     int i;
@@ -368,47 +367,48 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
     }
     for (i = 0; i < 8; i++) {
         if (sndss.stream[i] == 0) {
-        stream = static_cast<SNDSTREAMCHANNEL*>(buffer);
-        next = reinterpret_cast<char*>(stream + 1);
-        size -= sizeof(SNDSTREAMCHANNEL);
-        stream->Unknown00 = reinterpret_cast<SNDSTREAMREQUEST*>(next);
-        next += requests * sizeof(SNDSTREAMREQUEST);
-        size -= requests * sizeof(SNDSTREAMREQUEST);
-        size -= SNDPKTPLAY_overhead(packets);
-        packetmem = next;
-        packetsize = SNDPKTPLAY_overhead(packets);
-        next += packetsize;
-        stream->packetinstancehandle =
-            SNDPKTPLAY_create(SNDSTRMI_releasecallback, SNDSTRMI_framescallback, packetmem, packetsize);
-        if (stream->packetinstancehandle < 0) {
+            stream = static_cast<SNDSTREAMCHANNEL*>(buffer);
+            buffer = stream + 1;
+            size -= sizeof(SNDSTREAMCHANNEL);
+            stream->Unknown00 = static_cast<SNDSTREAMREQUEST*>(buffer);
+            buffer = static_cast<char*>(buffer) + requests * sizeof(SNDSTREAMREQUEST);
+            size -= requests * sizeof(SNDSTREAMREQUEST);
+            packetsize = SNDPKTPLAY_overhead(packets);
+            packetmem = static_cast<char*>(buffer);
+            buffer = static_cast<char*>(buffer) + packetsize;
+            size -= packetsize;
+            stream->packetinstancehandle = SNDPKTPLAY_create(SNDSTRMI_releasecallback, SNDSTRMI_framescallback,
+                                                             packetmem, SNDPKTPLAY_overhead(packets));
+            if (stream->packetinstancehandle >= 0) {
+                goto made;
+            }
             return stream->packetinstancehandle;
-        }
-        sndss.packetstream[stream->packetinstancehandle] = i;
-        if (fromtap != 0) {
-            stream->fromtap = 1;
-            stream->streamhandle = tap;
-        } else {
-            int file = STREAM_create(requests + 2, 1, 1, next, size);
-            stream->fromtap = 0;
-            stream->streamhandle = file;
-            // Retail passes the file stream's handle here, not the sound stream's.
-            SNDSTRM_setgreedylevel(file, STREAM_buffersize(file) / 3);
-        }
-        stream->lastsndrequesthandle = 0;
-        stream->shandle = -1;
-        stream->Unknown15 = requests;
-        stream->po = *opts;
-        if (numcreated() == 0) {
-            iSNDserveraddclient(SNDSTRMI_service);
-            sndgs.streamrestore = reinterpret_cast<void (*)()>(SNDSTRMI_destroyall);
-        }
-        stream->newsa.ptsdata[0] = 0;
-        sndss.stream[i] = stream;
-        SNDSTRM_purge(i);
-        return i;
         }
     }
     return -9;
+made:
+    sndss.packetstream[stream->packetinstancehandle] = i;
+    if (fromtap != 0) {
+        stream->fromtap = 1;
+        stream->streamhandle = tap;
+    } else {
+        stream->streamhandle = STREAM_create(requests + 2, 1, 1, buffer, size);
+        stream->fromtap = 0;
+        // Retail passes the file stream's handle here, not the sound stream's.
+        SNDSTRM_setgreedylevel(stream->streamhandle, STREAM_buffersize(stream->streamhandle) / 3);
+    }
+    stream->lastsndrequesthandle = 0;
+    stream->shandle = -1;
+    stream->Unknown15 = requests;
+    stream->po = *opts;
+    if (numcreated() == 0) {
+        iSNDserveraddclient(SNDSTRMI_service);
+        sndgs.streamrestore = reinterpret_cast<void (*)()>(SNDSTRMI_destroyall);
+    }
+    stream->newsa.ptsdata[0] = 0;
+    sndss.stream[i] = stream;
+    SNDSTRM_purge(i);
+    return i;
 }
 #endif
 
