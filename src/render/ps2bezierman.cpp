@@ -573,7 +573,8 @@ void cPS2BezierMan::DrawPatches()
 #endif
 
 INCLUDE_ASM("render/ps2bezierman", func_001D7030__13cPS2BezierMan);
-// 76.0%: the packet stores of the inlined patch writer are scheduled in another order, and register choices differ
+// 76.0%: checked against the assembly; the same packets and calls. The packet stores of the inlined patch writer
+// are scheduled in another order, and register choices differ
 #ifdef SKIP_ASM
 // Draws the patches that the queued entries' boxes fall on, a second pass for each entry over the patch, and takes them
 // off their lists.

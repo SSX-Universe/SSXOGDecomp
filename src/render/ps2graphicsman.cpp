@@ -2728,7 +2728,8 @@ void cUnknown2913B0::func_001CB238(int value, int value2)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB3D8__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 77.7%: the pointer tables are written through casts; retail keeps other base addresses in the loops.
+// 77.74%: checked against the assembly; the behaviour is the same; the pointer tables are written through casts and
+// retail keeps other base addresses in the loops.
 void cUnknown2913B0::func_001CB3D8()
 {
     char* p = new (D_002B73B0, 0) char[0x4800];
@@ -2818,7 +2819,7 @@ extern "C" void func_001CB670(cUnknown2913B0* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CB6A0__14cUnknown2913B0if);
 #ifdef SKIP_ASM
-// 43.0%: the structure is read from the assembly; registers and the entry addressing differ widely.
+// 43.02%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ widely.
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cUnknown2913B0::func_001CB6A0(int value, float depth)
 {
@@ -3373,7 +3374,8 @@ extern "C" void func_001CCA38(cUnknown2913B0* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CDA20__14cUnknown2913B0);
 #ifdef SKIP_ASM
-// 76.8%: registers and the order of the loads differ.
+// 76.82%: checked against the assembly; the same packets and register writes; registers and the order of the loads
+// differ.
 // Reads back a 16 by 8 block of the z buffer under each entry of the two views' queues (for the lens flares): a
 // local to host transfer through the GS's FINISH signal and VIF1's reverse FIFO.
 void cUnknown2913B0::func_001CDA20()
