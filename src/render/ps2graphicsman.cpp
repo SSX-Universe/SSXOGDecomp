@@ -3127,8 +3127,8 @@ void cUnknown2913B0::func_001CB7A0()
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CCA38);
 #ifdef SKIP_ASM
-extern float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
-extern float D_002B7460[]; // how bright each is
+extern const float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
+extern const float D_002B7460[]; // how bright each is
 
 // 37.39%: checked against the assembly; the behaviour is the same; registers, frame layout and instruction order
 // differ.
@@ -3842,4 +3842,30 @@ tUnknown2913B0Mode modes[6] = {
 };
 
 cPS2IntC gPS2IntC = { 0 };
+#endif
+
+#ifdef SKIP_ASM
+// The sun rays' angles.
+extern const float D_002B73C8[37] = {
+    0.0f, 0.261799008f, 0.453785986f, 0.541051984f, 0.698131979f, 0.959931016f,
+    1.16937101f, 1.34390295f, 1.41371703f, 1.51843596f, 1.74532902f, 1.81514204f,
+    1.93731499f, 1.98967505f, 2.26892805f, 2.47836709f, 2.58308697f, 2.65289998f,
+    2.80997992f, 3.07177901f, 3.36848497f, 3.61283112f, 3.71755099f, 3.85717702f,
+    3.9618969f, 4.2411499f, 4.45058918f, 4.69493484f, 4.79965496f, 5.00909519f,
+    5.13126802f, 5.32325411f, 5.41052103f, 5.58505297f, 5.88175917f, 5.96902609f,
+    6.14355898f,
+};
+#endif
+
+#ifdef SKIP_ASM
+// The sun rays' brightness.
+extern const float D_002B7460[37] = {
+    0.285714f, 0.476190001f, 0.761905015f, 0.571429014f, 0.285714f, 0.428570986f,
+    0.523809016f, 0.809524f, 0.714286029f, 0.380952001f, 0.809524f, 0.666666985f,
+    0.857142985f, 0.238095f, 0.428570986f, 0.714286029f, 0.809524f, 0.571429014f,
+    0.285714f, 0.190476f, 0.333332986f, 0.714286029f, 0.619047999f, 0.714286029f,
+    0.238095f, 0.428570986f, 0.333332986f, 0.714286029f, 0.428570986f, 0.666666985f,
+    0.476190001f, 0.761905015f, 0.523809016f, 0.190476f, 0.761905015f, 0.523809016f,
+    0.619047999f,
+};
 #endif

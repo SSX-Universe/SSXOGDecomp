@@ -36,7 +36,7 @@ void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int al
 #include "stdio.h"
 #include "string.h"
 extern cPadCache gPadCache;
-extern int D_002B0BA0[][18];
+extern const int D_002B0BA0[][18];
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 #define TEXT(id) func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id)
@@ -2450,5 +2450,13 @@ int kSoundPresetNames[6] = {
 int D_002813F0[7] = {
     0, 0, reinterpret_cast<int>("2"), reinterpret_cast<int>("3"), reinterpret_cast<int>("4"),
     reinterpret_cast<int>("5"), reinterpret_cast<int>("6"),
+};
+#endif
+
+#ifdef SKIP_ASM
+// Text numbers.
+extern const int D_002B0BA0[2][18] = {
+    { 226, 241, 242, 243, 244, 245, 247, 248, 249, 252, 250, 268, 251, 227, 228, 228, 227, 232 },
+    { 240, 227, 228, 229, 230, 231, 233, 234, 235, 238, 236, 267, 237, 1196, 1196, 1196, 1196, 246 },
 };
 #endif

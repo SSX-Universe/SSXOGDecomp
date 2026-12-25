@@ -224,9 +224,9 @@ static inline cUnknown151980* riderPlayer(cUnknown149138* state)
     return *reinterpret_cast<cUnknown151980**>(reinterpret_cast<char*>(state->Unknown220) + 0x6CF4);
 }
 extern int D_002AD718[][4];
-extern int D_002AD748[][6];
-extern int D_002AD858[6][5];
-extern int D_002AD790[10][5];
+extern const int D_002AD748[][6];
+extern const int D_002AD858[6][5];
+extern const int D_002AD790[10][5];
 float fCos(float angle); // the cosine
 
 // Puts a layer's clip the given part of the way through.
@@ -5557,4 +5557,41 @@ tUnknownStartRow D_0027A528[3] = {
 
 // What a clip's description starts as.
 int D_002AEC68[3] = { 0, 19, 136 };
+#endif
+
+#ifdef SKIP_ASM
+// Animation numbers, one row for each choice.
+extern const int D_002AD748[3][6] = {
+    { 128, 127, 130, 129, 97, 98 },
+    { 132, 131, 134, 133, 97, 98 },
+    { 136, 135, 138, 137, 97, 98 },
+};
+#endif
+
+#ifdef SKIP_ASM
+// Animation numbers by surface.
+extern const int D_002AD790[10][5] = {
+    { 128, 128, 128, 143, 140 },
+    { 105, 105, 105, 143, 140 },
+    { 73, 73, 73, 168, 172 },
+    { 70, 70, 70, 168, 172 },
+    { 68, 68, 68, 165, 170 },
+    { 69, 69, 69, 167, 171 },
+    { 74, 74, 74, 167, 171 },
+    { 71, 71, 71, 167, 171 },
+    { 67, 67, 67, 166, 169 },
+    { 72, 72, 72, 168, 172 },
+};
+#endif
+
+#ifdef SKIP_ASM
+// Animation numbers by surface.
+extern const int D_002AD858[6][5] = {
+    { 127, 146, 146, 145, 142 },
+    { 129, 154, 154, 153, 151 },
+    { 128, 146, 146, 144, 141 },
+    { 130, 154, 154, 152, 150 },
+    { 128, 146, 146, 148, 147 },
+    { 130, 154, 154, 156, 155 },
+};
 #endif

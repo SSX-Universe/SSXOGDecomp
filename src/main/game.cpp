@@ -1185,3 +1185,21 @@ int kUpdateBuckets[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
 
 int kPausedUpdateBuckets[3] = { 8, 10, 12 };
 #endif
+
+#ifdef SKIP_ASM
+// The block pools: how many blocks each has and their size.
+extern const tBlockPoolDesc D_002B37C0[12] = {
+    { 10, 32 },
+    { 20, 48 },
+    { 30, 64 },
+    { 40, 96 },
+    { 50, 128 },
+    { 50, 512 },
+    { 50, 960 },
+    { 350, 1024 },
+    { 32, 2048 },
+    { 1, 4096 },
+    { 1, 8192 },
+    { 1, 16384 },
+};
+#endif
