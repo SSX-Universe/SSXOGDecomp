@@ -64,10 +64,10 @@ extern "C" void* SHAPE_findentryz(SHAPEFILE* file, const char* name)
 
 INCLUDE_ASM("shape/cmn/locatshp", SHAPE_count);
 #ifdef SKIP_ASM
-// 46.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The number of shapes in a shape file.
 extern "C" int SHAPE_count(const SHAPEFILE* file)
 {
-    return file->count;
+    // volatile only to match: retail leaves the delay slot of the return empty
+    return *reinterpret_cast<const volatile int*>(&file->count);
 }
 #endif
