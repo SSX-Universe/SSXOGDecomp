@@ -469,12 +469,12 @@ public:
     void func_00163AB0();
     int func_00166550(int id);
     void func_00114F70();
-    void func_00152DF8();
+    void clearAllNew();
     int isLastCourse();
     int func_00154078();
-    void func_001543F0();
-    void func_00154518();
-    void func_00155D30();
+    void setupRoster();
+    void chooseNextScreen();
+    void endRace();
     void func_001617A0();
     void func_00161B40();
     void func_00161838();

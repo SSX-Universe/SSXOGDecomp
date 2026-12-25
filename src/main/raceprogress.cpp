@@ -387,17 +387,17 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     int player;
     for (player = 0; player < 4; player++) {
         if (gGameData.func_00152EE8(player)) {
-            tRiderCareer* career = gGameData.func_00154B40(player);
+            tRiderCareer* career = gGameData.getProgress(player);
             tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
             if (func_00154B78(done, 0)) {
-                if (!(career->Unknown60 & 4)) {
+                if (!(career->OpenOutfits & 4)) {
                     addNews(player, 5, 2);
                 }
                 count = 1;
             }
             if (func_00154B78(done, 1)) {
-                if (!(career->Unknown60 & 8)) {
+                if (!(career->OpenOutfits & 8)) {
                     addNews(player, 5, 3);
                 }
                 count++;
@@ -405,10 +405,10 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
             if (func_00154B78(done, 2)) {
                 count++;
                 if (count == 3 && !career->Unknown2C) {
-                    addNews(player, 9, gGameData.func_00154C60(player));
+                    addNews(player, 9, gGameData.getRiderId(player));
                 }
             }
-            int value = gGameData.func_00154AB0(player);
+            int value = gGameData.countNew(player);
             if (value > 0) {
                 addNews(player, 10, value);
             }
@@ -416,18 +416,18 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     }
     for (player = 0; player < 4; player++) {
         if (gGameData.func_00152EE8(player)) {
-            tRiderCareer* career = gGameData.func_00154B40(player);
+            tRiderCareer* career = gGameData.getProgress(player);
             tRiderDoneSet* done = reinterpret_cast<tRiderDoneSet*>(&career->Unknown18);
             int count = 0;
             if (func_00154B78(done, 0)) {
-                if (!(career->Unknown60 & 4)) {
-                    career->Unknown60 |= 4;
+                if (!(career->OpenOutfits & 4)) {
+                    career->OpenOutfits |= 4;
                 }
                 count = 1;
             }
             if (func_00154B78(done, 1)) {
-                if (!(career->Unknown60 & 8)) {
-                    career->Unknown60 |= 8;
+                if (!(career->OpenOutfits & 8)) {
+                    career->OpenOutfits |= 8;
                 }
                 count++;
             }
@@ -504,8 +504,8 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     for (k = 0; k < 11; k++) {
         if (after >= gBoardInfo[rider].Courses[k].Unknown00[3]) {
             tRiderCareer* career = slot->Career;
-            if (!((career->Unknown5C >> k) & 1)) {
-                career->Unknown5C |= 1 << k;
+            if (!((career->OpenBoards >> k) & 1)) {
+                career->OpenBoards |= 1 << k;
                 addNews(slot->Index, 4, k);
             }
         }

@@ -503,11 +503,11 @@ int cFE3DMCOverlay::func_0016BE70()
         ASSERT(Unknown540C == 0x12300003);
         cGameData& table = gGameData;
         MEM_copy(reinterpret_cast<char*>(&table) + 4, Unknown419C, 0x1274);
-        table.func_00152FC8();
+        table.applyOptions();
         break;
     }
     case 0:
-        gGameData.func_00156E18();
+        gGameData.loadReplayRoster();
         break;
     }
     return 1;
@@ -521,7 +521,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF18__14cFE3DMCOverlay);
 int cFE3DMCOverlay::func_0016BF18()
 {
     if (!Unknown190) {
-        gGameData.func_00156DE8();
+        gGameData.freeReplayFile();
     } else {
         return 1;
     }
@@ -569,7 +569,7 @@ void cFE3DMCOverlay::func_0016BF80()
     case 0:
         break;
     case 1:
-        gGameData.func_00152FC8();
+        gGameData.applyOptions();
         break;
     }
 }

@@ -307,7 +307,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
     Text.setUnknown1420(0, 0, 1);
     Text.func_0019B0B8(1.25f, 1.25f);
     if (D_002C58B0 == 0) {
-        Text.func_0019AF58(gGameData.func_00152CA8());
+        Text.func_0019AF58(gGameData.getNextTip());
     } else {
         Unknown14C0 = 0.0f;
         Unknown14C4 = 0;
@@ -379,7 +379,7 @@ cUnknown217618::cUnknown217618(int rider)
 {
     ASSERT(static_cast<unsigned int>(rider) < 8);
     void* file;
-    if (gGameData.func_00154C98(0)) {
+    if (gGameData.getPoints(0)) {
         file = REAL__loadfileadr_("data/textures/congrats.ssh", 0);
     } else {
         file = REAL__loadfileadr_(D_002BD938[rider], 0);

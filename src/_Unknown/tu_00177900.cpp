@@ -442,7 +442,7 @@ void cFE3DTrackSelectScreen::func_00178190()
             break;
         }
         int object = func_0016FF18(func_0016F2D8(kTrackSelectCourses[i].Id, UnknownB50->Unknown46C) + 1, 0xFF);
-        if (gGameData.func_00154598(kTrackSelectCourses[i].Course) || kTrackSelectCourses[i].Course == 0xA) {
+        if (gGameData.isCourseExcluded(kTrackSelectCourses[i].Course) || kTrackSelectCourses[i].Course == 0xA) {
             func_0016EBB8(kTrackSelectCourses[i].Id);
             func_0016EAB8(kTrackSelectCourses[i].Id);
             func_0016EB08(object);
@@ -450,7 +450,7 @@ void cFE3DTrackSelectScreen::func_00178190()
             if (shown >= 0) {
                 func_0016EB08(shown);
             }
-        } else if (!gGameData.func_00154610(kTrackSelectCourses[i].Course)) {
+        } else if (!gGameData.isCourseOpen(kTrackSelectCourses[i].Course)) {
             func_0016EBB8(kTrackSelectCourses[i].Id);
             func_0016EA88(kTrackSelectCourses[i].Id);
             func_0016EAE0(object);
@@ -752,7 +752,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
             if (roster->Mode == 6) {
                 gGameData.Roster.Track = 0xA;
                 gGameData.Roster.NumPlayers = 1;
-                gGameData.func_001543F0();
+                gGameData.setupRoster();
                 gpBXAudio->fadeOutMusic();
                 gpBXAudio->func_001FD340();
                 func_001707A8(8, -1);
@@ -859,7 +859,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
         course = 9;
         break;
     }
-    switch (gGameData.func_00154948(course)) {
+    switch (gGameData.getMedal(course)) {
     case 0:
         func_0016EAE0(0x183);
         break;
@@ -873,7 +873,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
     if (buttons & 0x880) {
         for (unsigned int i = 0; i < 8; i++) {
             if (func_0016F348(0) == kTrackSelectCourses[i].Id) {
-                if (gGameData.func_00154610(kTrackSelectCourses[i].Course)) {
+                if (gGameData.isCourseOpen(kTrackSelectCourses[i].Course)) {
                     gpBXAudio->func_001FAEA0();
                     func_00170480(UnknownB50->Unknown46C);
                     if (course == 0xA) {
@@ -885,7 +885,7 @@ int cFE3DTrackSelectScreen::func_0016DC60()
                     } else {
                         gGameData.Roster.NumPlayers = gGameData.Unknown0768;
                     }
-                    gGameData.func_001543F0();
+                    gGameData.setupRoster();
                     gpBXAudio->fadeOutMusic();
                     gpBXAudio->func_001FD340();
                     func_001707A8(8, -1);
@@ -964,7 +964,7 @@ void cFE3DTrackSelectScreen::func_0016CF98(int arg)
     }
     for (int i = 0; i < 8; i++) {
         if (func_0016F348(0) == kTrackSelectCourses[i].Id) {
-            if (!gGameData.func_00154610(kTrackSelectCourses[i].Course)) {
+            if (!gGameData.isCourseOpen(kTrackSelectCourses[i].Course)) {
                 cUnknown19AA08 box;
                 box.func_0019AE30();
                 box.func_0019AF18(reinterpret_cast<cFont*>(reinterpret_cast<char*>(UnknownB50) + 0x400));
@@ -1061,11 +1061,11 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_00179C30__16cFE3DPopup1799E0);
 void cFE3DPopup1799E0::func_00179C30()
 {
     int player = Unknown44->Unknown46C;
-    Unknown48.Unknown30 = D_00283C60[gGameData.func_00154C60(player)];
-    Unknown80.Unknown34 = reinterpret_cast<int>(gGameData.func_00155178(player));
+    Unknown48.Unknown30 = D_00283C60[gGameData.getRiderId(player)];
+    Unknown80.Unknown34 = reinterpret_cast<int>(gGameData.getRankText(player));
     UnknownB8.Unknown30 = D_00283C40[gGameData.func_00155BB0(player)];
-    UnknownF0.Unknown30 = D_00283C30[gBoardInfo[gGameData.func_00154C60(player)]
-                                         .Courses[gGameData.func_00155B30(player)].Unknown00[2]];
+    UnknownF0.Unknown30 = D_00283C30[gBoardInfo[gGameData.getRiderId(player)]
+                                         .Courses[gGameData.getBoard(player)].Unknown00[2]];
 }
 #endif
 
@@ -1088,7 +1088,7 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
     func_00174C68(&UnknownF0);
     func_00174C68(&Unknown128);
     tFE3DTrickBits* bits = reinterpret_cast<tFE3DTrickBits*>(
-        gGameData.func_00154A38(reinterpret_cast<cFE3DCharCustScreen*>(screen)->UnknownBA0));
+        gGameData.getTrickBook(reinterpret_cast<cFE3DCharCustScreen*>(screen)->UnknownBA0));
     int count = 0;
     for (int i = 0; i < 50; i++) {
         if (bits->isDone(i) || bits->isNew(i)) {
@@ -1106,11 +1106,11 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017A0A0__16cFE3DPopup17E6A8);
 void cFE3DPopup17E6A8::func_0017A0A0()
 {
     int player = Unknown44->Unknown46C;
-    Unknown48.Unknown30 = D_00283C60[gGameData.func_00154C60(player)];
-    Unknown80.Unknown34 = reinterpret_cast<int>(gGameData.func_00155178(player));
+    Unknown48.Unknown30 = D_00283C60[gGameData.getRiderId(player)];
+    Unknown80.Unknown34 = reinterpret_cast<int>(gGameData.getRankText(player));
     UnknownB8.Unknown30 = D_00283C40[gGameData.func_00155BB0(player)];
-    UnknownF0.Unknown30 = D_00283C30[gBoardInfo[gGameData.func_00154C60(player)]
-                                         .Courses[gGameData.func_00155B30(player)].Unknown00[2]];
+    UnknownF0.Unknown30 = D_00283C30[gBoardInfo[gGameData.getRiderId(player)]
+                                         .Courses[gGameData.getBoard(player)].Unknown00[2]];
     Unknown128.Unknown30 = reinterpret_cast<int>(Unknown160);
 }
 #endif
@@ -1132,7 +1132,7 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     Unknown88 = d;
     Unknown64 = 0;
     tAIUnknownStat stats[4];
-    gGameData.func_00154F60(module->Unknown46C, stats);
+    gGameData.getStats(module->Unknown46C, stats);
     Unknown44[0] = stats[0].Unknown04 + stats[0].Unknown08;
     Unknown54[0] = stats[0].Unknown0C;
     cFE3DSliderWidget* bar = new ("EDGINGBar", 0) cFE3DSliderWidget("EDGING", &Unknown54[0], 0, 0, 1);
@@ -1171,7 +1171,7 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     bar->func_00173B30(&back, &dark, &orange, last);
     static_cast<cFE3DSliderWidget*>(Unknown68[3])->Unknown44 = 4.0f;
     Unknown78 = new ("PointsBar", 0) cFE3DSliderWidget("POINTS", &Unknown64, 0, 0, 0);
-    Unknown64 = gGameData.func_00154C98(Unknown7C->Unknown46C);
+    Unknown64 = gGameData.getPoints(Unknown7C->Unknown46C);
     Unknown78->Unknown3C = 35.0f;
     Unknown78->Unknown40 = Unknown64;
     if (!Unknown80) {
@@ -1214,7 +1214,7 @@ void cFE3DPopup17A710::func_001748C8(int arg)
     int player = Unknown7C->Unknown46C;
     tAIUnknownStat stats[4];
     cFE3DSliderWidget* bar;
-    gGameData.func_00154F60(player, stats);
+    gGameData.getStats(player, stats);
     Unknown44[0] = stats[0].Unknown04 + stats[0].Unknown08;
     Unknown54[0] = stats[0].Unknown0C;
     bar = static_cast<cFE3DSliderWidget*>(Unknown68[0]);
@@ -1241,7 +1241,7 @@ void cFE3DPopup17A710::func_001748C8(int arg)
     bar->func_00177718();
     cFE3DPopup::func_001748C8(arg);
     if (!Unknown80) {
-        Unknown64 = gGameData.func_00154C98(player);
+        Unknown64 = gGameData.getPoints(player);
         Unknown78->func_00173278(reinterpret_cast<cFont*>(arg), Unknown84, Unknown88, 0.8f);
     }
 }
@@ -1251,7 +1251,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017A9D0__16cFE3DPopup17A710);
 #ifdef SKIP_ASM
 void cFE3DPopup17A710::func_0017A9D0()
 {
-    float value = gGameData.func_00154C98(Unknown7C->Unknown46C);
+    float value = gGameData.getPoints(Unknown7C->Unknown46C);
     Unknown64 = value;
     Unknown78->Unknown40 = value;
 }
@@ -1544,15 +1544,15 @@ void cFE3DBoardObject::func_0017AF68()
     int* entry = reinterpret_cast<int*>(reinterpret_cast<char*>(roster) + 4);
     entry[0x50 / 4] = 8;
     int player = static_cast<signed char>(Unknown298);
-    int rider = gGameData.func_00154C60(player);
+    int rider = gGameData.getRiderId(player);
     entry[0x28 / 4] = 0;
     entry[0x2C / 4] = gBoardInfo[rider].Courses[Unknown338].Unknown00[2];
-    entry[0x30 / 4] = gGameData.func_00155558(player, Unknown338);
-    entry[0x38 / 4] = gGameData.func_00155718(player);
-    entry[0x34 / 4] = gGameData.func_00155660(player, Unknown33C);
-    entry[0x40 / 4] = gGameData.func_00155928(player);
-    entry[0x3C / 4] = gGameData.func_00155820(player);
-    rider = gGameData.func_00154C60(player);
+    entry[0x30 / 4] = gGameData.getSlotBoardTextureId(player, Unknown338);
+    entry[0x38 / 4] = gGameData.getSlotBodyModelId(player);
+    entry[0x34 / 4] = gGameData.getSlotSuitTextureId(player, Unknown33C);
+    entry[0x40 / 4] = gGameData.getSlotHeadModelId(player);
+    entry[0x3C / 4] = gGameData.getSlotHeadTextureId(player);
+    rider = gGameData.getRiderId(player);
     reinterpret_cast<float*>(entry)[0x48 / 4] = *reinterpret_cast<float*>(&gRiderRecords[rider].Unknown20);
     cBoarder* boarder = reinterpret_cast<cBoarder*>(Unknown334->UnknownB3C->Unknown364[static_cast<signed char>(Unknown298)]);
     if (Unknown340) {
@@ -1729,8 +1729,8 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017BE40__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::func_0017BE40()
 {
-    gGameData.func_00155B68(Unknown298, Unknown338);
-    gGameData.func_00155AE8(Unknown298, Unknown33C);
+    gGameData.setBoard(Unknown298, Unknown338);
+    gGameData.setOutfit(Unknown298, Unknown33C);
 }
 #endif
 
@@ -1739,27 +1739,27 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017BE90__16cFE3DBoardObject);
 // 76.0%: checked against the assembly; the same calls and tests; the loops are laid out another way
 void cFE3DBoardObject::func_0017BE90()
 {
-    Unknown338 = gGameData.func_00155B30(static_cast<signed char>(Unknown298));
-    Unknown33C = gGameData.func_00155AB0(static_cast<signed char>(Unknown298));
-    if (!gGameData.func_00154788(static_cast<signed char>(Unknown298), Unknown338)) {
+    Unknown338 = gGameData.getBoard(static_cast<signed char>(Unknown298));
+    Unknown33C = gGameData.getOutfit(static_cast<signed char>(Unknown298));
+    if (!gGameData.hasBoard(static_cast<signed char>(Unknown298), Unknown338)) {
         int i = 0;
-        while (i < 0xB && !gGameData.func_00154788(static_cast<signed char>(Unknown298), i)) {
+        while (i < 0xB && !gGameData.hasBoard(static_cast<signed char>(Unknown298), i)) {
             i++;
         }
         Unknown338 = i < 0xB ? i : 0;
     }
-    if (!gGameData.func_00154808(static_cast<signed char>(Unknown298), Unknown33C)) {
+    if (!gGameData.hasOutfit(static_cast<signed char>(Unknown298), Unknown33C)) {
         int i = 0;
-        while (i < 4 && !gGameData.func_00154808(static_cast<signed char>(Unknown298), i)) {
+        while (i < 4 && !gGameData.hasOutfit(static_cast<signed char>(Unknown298), i)) {
             i++;
         }
         Unknown33C = i < 4 ? i : 0;
     }
     if (static_cast<signed char>(Unknown298) == 1) {
         int chosen = Unknown33C;
-        if (gGameData.func_00154C60(0) == gGameData.func_00154C60(1) && chosen == gGameData.func_00155AB0(0)) {
-            for (int i = 0; gGameData.func_00154808(static_cast<signed char>(Unknown298), i); i++) {
-                if (i != gGameData.func_00155AB0(0)) {
+        if (gGameData.getRiderId(0) == gGameData.getRiderId(1) && chosen == gGameData.getOutfit(0)) {
+            for (int i = 0; gGameData.hasOutfit(static_cast<signed char>(Unknown298), i); i++) {
+                if (i != gGameData.getOutfit(0)) {
                     Unknown33C = i;
                     break;
                 }
@@ -1844,7 +1844,7 @@ void cFE3DRiderScreen::func_0017C308()
 {
     static tFE3DColourInit normal(1.0f, 2.0f, 0.0f, 0.0f);
     static tFE3DColourInit chosen(1.0f, 2.0f, 2.0f, 0.0f);
-    UnknownB8C = 9 - gGameData.func_00155290(UnknownB3C->Unknown46C);
+    UnknownB8C = 9 - gGameData.getRank(UnknownB3C->Unknown46C);
     ASSERT(static_cast<unsigned int>(UnknownB8C) < 10);
     int i = 0;
     cFE3DTextWidget& title = UnknownB54;
@@ -1860,7 +1860,7 @@ void cFE3DRiderScreen::func_0017C308()
             func_0016F7A0(id, chosen);
         }
     }
-    title.Unknown34 = reinterpret_cast<int>(gGameData.func_00155178(UnknownB3C->Unknown46C));
+    title.Unknown34 = reinterpret_cast<int>(gGameData.getRankText(UnknownB3C->Unknown46C));
 }
 #endif
 
@@ -1875,16 +1875,16 @@ void cFE3DRiderScreen::func_0017C4B8(int model, int shadow, int board)
     int locked;
     float brightness = 1.0f;
     if (board) {
-        locked = !gGameData.func_00154788(UnknownB3C->Unknown46C, UnknownB90->Unknown338);
+        locked = !gGameData.hasBoard(UnknownB3C->Unknown46C, UnknownB90->Unknown338);
     } else if (UnknownB38 == 4) {
         int player = UnknownB3C->Unknown46C;
-        locked = !gGameData.func_00154578(gGameData.func_00154C60(player));
+        locked = !gGameData.isRiderOpen(gGameData.getRiderId(player));
     } else {
-        locked = !gGameData.func_00154808(UnknownB3C->Unknown46C, UnknownB90->Unknown33C);
+        locked = !gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownB90->Unknown33C);
         if (UnknownB3C->Unknown46C == 1) {
             int chosen = UnknownB90->Unknown33C;
-            if (gGameData.func_00154C60(0) == gGameData.func_00154C60(1)) {
-                if (chosen == gGameData.func_00155AB0(0)) {
+            if (gGameData.getRiderId(0) == gGameData.getRiderId(1)) {
+                if (chosen == gGameData.getOutfit(0)) {
                     locked = 1;
                 }
             }
@@ -1991,11 +1991,11 @@ void cFE3DCharCustScreen::func_00170A90()
     cFE3DBoardObject* board = new ("3DCharObj", 0x10) cFE3DBoardObject(this, static_cast<char>(UnknownB3C->Unknown46C));
     board->Unknown2C8 = 1;
     UnknownB90 = board;
-    int rider = gGameData.func_00154C60(UnknownB3C->Unknown46C);
+    int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
     UnknownBD4.Unknown4 = 0;
     UnknownBC0 = 0;
     UnknownBD4.Unknown0 = reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
-    if (gGameData.func_00154C98(0)) {
+    if (gGameData.getPoints(0)) {
         UnknownB34 = 1;
         UnknownBC4 = 1;
         UnknownBC0 = 1;
@@ -2131,8 +2131,8 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
             UnknownB3C->func_00168348(&screen, &value);
             func_001707A8(screen, value);
             if (screen == 3) {
-                gGameData.func_00154260();
-                gGameData.func_00152FC8();
+                gGameData.saveRecords();
+                gGameData.applyOptions();
             }
             UnknownB3C->Unknown4F4 = 1;
             return 4;
@@ -2152,9 +2152,9 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
             }
         } else if (buttons & 0x120) {
             gpBXAudio->func_001FAEA0();
-            if (!gGameData.func_00154808(UnknownB3C->Unknown46C, UnknownBA4)) {
+            if (!gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownBA4)) {
                 for (UnknownBA4 = 0; UnknownBA4 < 4; UnknownBA4++) {
-                    if (gGameData.func_00154808(UnknownB3C->Unknown46C, UnknownBA4)) {
+                    if (gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownBA4)) {
                         break;
                     }
                 }
@@ -2212,9 +2212,9 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
             }
         } else if (buttons & 0x120) {
             gpBXAudio->func_001FAEA0();
-            if (!gGameData.func_00154788(UnknownB3C->Unknown46C, UnknownBA8)) {
+            if (!gGameData.hasBoard(UnknownB3C->Unknown46C, UnknownBA8)) {
                 for (UnknownBA8 = 0; UnknownBA8 < 11; UnknownBA8++) {
-                    if (gGameData.func_00154788(UnknownB3C->Unknown46C, UnknownBA8)) {
+                    if (gGameData.hasBoard(UnknownB3C->Unknown46C, UnknownBA8)) {
                         break;
                     }
                 }
@@ -2225,7 +2225,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
             UnknownB90->Unknown338 = UnknownBA8;
             UnknownB90->func_0017BE40();
             UnknownB90->func_0017AF68();
-            int rider = gGameData.func_00154C60(UnknownB3C->Unknown46C);
+            int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
             UnknownBD4.Unknown4 = 0;
             UnknownBB0 = 0;
             UnknownBD4.Unknown0 =
@@ -2255,7 +2255,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                     UnknownB90->func_0017AF68();
                 }
                 UnknownB90->func_0017BE40();
-                int rider = gGameData.func_00154C60(UnknownB3C->Unknown46C);
+                int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
                 UnknownBD4.Unknown4 = 0;
                 UnknownBD4.Unknown0 =
                     reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Unknown338].Unknown00[0]);
@@ -2353,13 +2353,13 @@ int cFE3DCharCustScreen::func_0016DC60()
             int buttons = func_001703B8(player);
             UnknownBC8->func_001746E0(buttons);
             if (buttons & 0x80004) {
-                if (gGameData.func_00154CC8(player, UnknownBAC)) {
+                if (gGameData.raiseStat(player, UnknownBAC)) {
                     gpBXAudio->func_001FAFE0();
                 } else {
                     gpBXAudio->func_001FAFA8();
                 }
             } else if (buttons & 0x100008) {
-                if (gGameData.func_00154E18(player, UnknownBAC)) {
+                if (gGameData.lowerStat(player, UnknownBAC)) {
                     gpBXAudio->func_001FAFE0();
                 } else {
                     gpBXAudio->func_001FAFA8();
@@ -2373,9 +2373,9 @@ int cFE3DCharCustScreen::func_0016DC60()
                     UnknownBAC = 3;
                 }
             } else if (buttons & 0x880) {
-                if (!gGameData.func_00154C98(UnknownB3C->Unknown46C)) {
+                if (!gGameData.getPoints(UnknownB3C->Unknown46C)) {
                     gpBXAudio->func_001FAEA0();
-                    gGameData.func_00152F20();
+                    gGameData.takeSoundOptions();
                     UnknownBD0 = 1;
                     *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1664) = 1;
                 } else {
@@ -2387,7 +2387,7 @@ int cFE3DCharCustScreen::func_0016DC60()
         if (UnknownBBC) {
             int buttons = func_001703B8(player);
             if (buttons & 0x880) {
-                gGameData.func_00154998(player);
+                gGameData.resetRider(player);
                 UnknownB90->func_0017BE90();
                 UnknownB90->func_0017AF68();
             }
@@ -2464,7 +2464,7 @@ int cFE3DCharCustScreen::func_0016DC60()
         break;
     case 4:
         UnknownBC4 = 0;
-        gGameData.func_00152FC8();
+        gGameData.applyOptions();
         func_0016CE58(UnknownB3C->Unknown46C);
         func_0016EEC0(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
         func_0016EB08(0x13E);
@@ -2648,20 +2648,20 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB0__19cFE3DCharCustScreen);
 int cFE3DCharCustScreen::func_00170AB0()
 {
     if (UnknownBC4) {
-        return gGameData.func_00154C98(UnknownB3C->Unknown46C) != 0;
+        return gGameData.getPoints(UnknownB3C->Unknown46C) != 0;
     } else if (UnknownBB0) {
         switch (func_0016F348(UnknownB3C->Unknown46C)) {
         case 0x175:
             if (UnknownB3C->Unknown46C == 1) {
                 int item = UnknownB90->Unknown33C;
-                if (gGameData.func_00154C60(0) == gGameData.func_00154C60(1)
-                    && item == gGameData.func_00155AB0(0)) {
+                if (gGameData.getRiderId(0) == gGameData.getRiderId(1)
+                    && item == gGameData.getOutfit(0)) {
                     return 1;
                 }
             }
-            return gGameData.func_00154808(UnknownB3C->Unknown46C, UnknownB90->Unknown33C) ^ 1;
+            return gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownB90->Unknown33C) ^ 1;
         case 0x174:
-            return gGameData.func_00154788(UnknownB3C->Unknown46C, UnknownB90->Unknown338) ^ 1;
+            return gGameData.hasBoard(UnknownB3C->Unknown46C, UnknownB90->Unknown338) ^ 1;
         }
     }
     return 0;

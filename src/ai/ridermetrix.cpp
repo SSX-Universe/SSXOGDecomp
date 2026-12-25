@@ -1243,8 +1243,8 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (player < 0) {
         return;
     }
-    int* done = gGameData.func_00154A38(player);
-    int* done2 = gGameData.func_00154A70(
+    int* done = gGameData.getTrickBook(player);
+    int* done2 = gGameData.getNewTricks(
         reinterpret_cast<const tScoringRiderEntry*>(scoring->Rider->Entry)->Unknown54);
     int first = D_00284E18[done[0]] * 50;
     int found = -1;

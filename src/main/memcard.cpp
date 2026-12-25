@@ -1627,7 +1627,7 @@ INCLUDE_ASM("main/memcard", SettingsWriteStart__17cMCOverlayManager);
 #ifdef SKIP_ASM
 void cMCOverlayManager::SettingsWriteStart()
 {
-    gGameData.func_00152F20();
+    gGameData.takeSoundOptions();
     tMemCardSettingsBlock* block = reinterpret_cast<tMemCardSettingsBlock*>(&gGameData.Unknown0004);
     block->Checksum = 0;
     block->Magic = 0x12300003;

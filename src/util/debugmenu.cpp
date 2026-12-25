@@ -317,7 +317,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
     switch (item->ID) {
     case 0:
         D_002852F8.getGame()->IsLeaving = true;
-        gGameData.func_00152DF8();
+        gGameData.clearAllNew();
         return MIR_PopMenu;
     case 1:
         D_002852F8.getGame()->func_00189640();

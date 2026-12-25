@@ -428,7 +428,7 @@ void cFE3DCharSelScreen::func_00171688(int player, cFE3DBoardObject* board)
 {
     int id = func_00171770(func_0016F348(player));
     if (id != UnknownB3C->func_00168268(player)) {
-        gGameData.func_001540A8(player, id);
+        gGameData.setupSlot(player, id);
         func_0017C308();
         D_002C4910 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
         board->func_0017BE90();
@@ -494,7 +494,7 @@ void cFE3DCharSelScreen::func_00170A90()
     UnknownB28 = 0;
     UnknownB2C = reinterpret_cast<int>(D_00281020);
     int player = UnknownB3C->Unknown46C;
-    gGameData.func_001540A8(player, func_00171770(func_0016F348(player)));
+    gGameData.setupSlot(player, func_00171770(func_0016F348(player)));
     UnknownB90 = new ("3DCharObj", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
     func_0017C0E0();
     func_00171688(UnknownB3C->Unknown46C, UnknownB90);
@@ -503,7 +503,7 @@ void cFE3DCharSelScreen::func_00170A90()
     func_0016E990(0x177, 0xC);
     func_0016E990(0x131, 0xC);
     for (unsigned int i = 0; i < 8; i++) {
-        if (!gGameData.func_00154578(D_00280FA0[i].Rider)) {
+        if (!gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
             int object = -1;
             switch (D_00280FA0[i].Item) {
             case 0x179:
@@ -578,7 +578,7 @@ int cFE3DCharSelScreen::func_0016DC60()
             if (func_0016F348(UnknownB3C->Unknown46C) != D_00280FA0[i].Item) {
                 continue;
             }
-            if (gGameData.func_00154578(D_00280FA0[i].Rider)) {
+            if (gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
                 gpBXAudio->func_001FAEA0();
                 UnknownB30 = 1;
                 func_00170480(UnknownB3C->Unknown46C);

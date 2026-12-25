@@ -1969,7 +1969,7 @@ void cPauseMenuOverlay::updateOverlay()
         update();
         if (Unknown44 == 1) {
             if (mCanCancel) {
-                gGameData.func_00152FC8();
+                gGameData.applyOptions();
             }
             SaveState = 0;
             ManagerLoseState();
@@ -1991,7 +1991,7 @@ void cPauseMenuOverlay::updateOverlay()
         if (result == 1 && SaveState == result) {
             SaveState = 2;
             for (int i = 0; i < 4; i++) {
-                gGameData.func_001560D8(i);
+                gGameData.clearNew(i);
             }
             TitleText = 0xB1;
             ManagerGainState();
@@ -2004,12 +2004,12 @@ void cPauseMenuOverlay::updateOverlay()
             return;
         }
         if (Unknown3FC) {
-            gGameData.func_00152FC8();
-            gGameData.func_00152DF8();
+            gGameData.applyOptions();
+            gGameData.clearAllNew();
             D_002852F8.getGame()->IsLeaving = true;
         } else {
             for (int i = 0; i < 4; i++) {
-                gGameData.func_001560D8(i);
+                gGameData.clearNew(i);
             }
             D_002852F8.getGame()->func_00189640();
         }
@@ -2193,7 +2193,7 @@ void cPauseMenuOverlay::func_001ACE70()
             break;
         case 4:
             Unknown3FC = true;
-            if (gGameData.func_00152F20()) {
+            if (gGameData.takeSoundOptions()) {
                 SaveState = 1;
                 func_001A9E20(D_002C5228, 0, D_002C5224, D_002C5220, D_002C521C);
             } else {
@@ -3336,7 +3336,7 @@ void cRaceResultsOverlay::func_001B0AA8()
     ASSERT(textLength(worse) < 0x50);
     ASSERT(textLength(first) < 0x50);
     ASSERT(textLength(medal) < 0x50);
-    int place = gGameData.func_00154948(gGameData.Roster.Track);
+    int place = gGameData.getMedal(gGameData.Roster.Track);
     if (place == 3) {
         func_0019A7F8(reinterpret_cast<unsigned short*>(Unknown1C4 + 0x14), medal);
     } else if (place < *reinterpret_cast<int*>(Unknown1C4 + 0x10)) {
@@ -3515,8 +3515,8 @@ void cRaceResultsOverlay::updateOverlay()
             return;
         }
         if (mCanCancel) {
-            gGameData.func_00152FC8();
-            gGameData.func_00152DF8();
+            gGameData.applyOptions();
+            gGameData.clearAllNew();
             D_002852F8.getGame()->IsLeaving = true;
         } else {
             SaveState = 0;
@@ -3549,8 +3549,8 @@ void cRaceResultsOverlay::updateOverlay()
             ManagerStart();
             return;
         }
-        gGameData.func_00152FC8();
-        gGameData.func_00152DF8();
+        gGameData.applyOptions();
+        gGameData.clearAllNew();
         D_002852F8.getGame()->IsLeaving = true;
         return;
     }
@@ -3574,7 +3574,7 @@ void cRaceResultsOverlay::updateOverlay()
             D_002852F8.getGame()->AI->func_001028E8();
             break;
         case 3:
-            if (gGameData.func_00152F20()) {
+            if (gGameData.takeSoundOptions()) {
                 SaveState = 1;
                 func_001A9E20(D_002C5228, 0, D_002C5224, D_002C5220, D_002C521C);
             } else {
@@ -3646,7 +3646,7 @@ void cViewHiScoresOverlay::onShow(int arg)
         formatText(D_0028F670, gHiScoreTitles[0], 5);
         which = 0;
     found:
-        part = gGameData.func_00153F58(which, *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14EC));
+        part = gGameData.getRecords(which, *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14EC));
         break;
     }
     if (part->Unknown7C) {
@@ -3801,7 +3801,7 @@ void cNextRaceOverlay::setupNextShowoff()
     char* roster = settings + 0x1278;
     char* members = reinterpret_cast<char*>(this);
     const char* row = reinterpret_cast<const char*>(
-        gGameData.func_00153F58(1, *reinterpret_cast<int*>(roster + 0x274)));
+        gGameData.getRecords(1, *reinterpret_cast<int*>(roster + 0x274)));
     unsigned short* heading = reinterpret_cast<unsigned short*>(members + 0x44);
     formatText(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x4F), *reinterpret_cast<const int*>(row + 0x14));
     int width = D_002852F8.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
@@ -4057,10 +4057,10 @@ void cUnlockedOverlay::onShow(int arg)
             LIST(9)
             LIST(10)
             cResultsOverlay::NumColumns++;
-            names[column] = gGameData.func_00155370(i);
+            names[column] = gGameData.getPlayerName(i);
             if (counts[i][5] > 0 || counts[i][4] > 0) {
                 details[column] =
-                    *reinterpret_cast<char**>(gRiderRecords + gGameData.func_00154C60(i) * 0x3C + 4);
+                    *reinterpret_cast<char**>(gRiderRecords + gGameData.getRiderId(i) * 0x3C + 4);
             }
             if (cResultsOverlay::NumRows < line) {
                 cResultsOverlay::NumRows = line;
@@ -4448,7 +4448,7 @@ int cHiScoreRecordOverlay::func_001B4580()
     tHiScore* records = entry->Records;
     if (table > 0) {
         char* name = members + 0x54;
-        const char* stored = gGameData.func_001553A8(*reinterpret_cast<int*>(members + 0x104), name);
+        const char* stored = gGameData.setPlayerName(*reinterpret_cast<int*>(members + 0x104), name);
         libc__strcpy_newlib_(name, stored);
         libc__strcpy_newlib_(gNewRecords[*reinterpret_cast<int*>(members + 0x100) - 1].New->Name, stored);
     }

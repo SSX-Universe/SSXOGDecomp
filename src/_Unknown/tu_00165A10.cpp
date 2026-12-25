@@ -985,12 +985,12 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001681B0__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_001681B0()
 {
-    if (gGameData.func_00154920() && !Unknown470 && gPadCache.NumPads >= 2) {
+    if (gGameData.isSingleEvent() && !Unknown470 && gPadCache.NumPads >= 2) {
         cPadDevice* pad = gPadCache.GetPad(1);
         if ((pad->Buttons & ~pad->LastButtons) & 0x880) {
             gpBXAudio->func_001FAEA0();
             Unknown470 = 1;
-            gGameData.func_001540A8(1, 1);
+            gGameData.setupSlot(1, 1);
         }
     }
 }
@@ -1001,7 +1001,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168268__11tFE3DModulei);
 int tFE3DModule::func_00168268(int player)
 {
     ASSERT(player < 2);
-    return gGameData.func_00154C60(player);
+    return gGameData.getRiderId(player);
 }
 #endif
 
@@ -1108,9 +1108,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001684A8__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_001684A8()
 {
-    gGameData.func_00154218(0);
-    gGameData.func_00154218(1);
-    gGameData.func_001540A8(0, 1);
+    gGameData.clearSlot(0);
+    gGameData.clearSlot(1);
+    gGameData.setupSlot(0, 1);
     D_002C48AC = 0;
 }
 #endif

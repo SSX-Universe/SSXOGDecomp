@@ -175,12 +175,12 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
     : cFE3DRiderScreen(module)
 {
     UnknownB38 = 6;
-    UnknownBA0 = D_00284E18[gGameData.func_00154C60(player)];
+    UnknownBA0 = D_00284E18[gGameData.getRiderId(player)];
     ASSERT(UnknownBA0 < 8);
     UnknownBA4 = 0;
     UnknownBAC = 0;
     UnknownBB0 = 0;
-    UnknownC80 = reinterpret_cast<tFE3DTrickBits*>(gGameData.func_00154A38(player));
+    UnknownC80 = reinterpret_cast<tFE3DTrickBits*>(gGameData.getTrickBook(player));
     UnknownBB4 = 0;
     UnknownC88 = 0;
     UnknownC8C = 0;

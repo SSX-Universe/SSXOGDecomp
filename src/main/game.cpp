@@ -897,7 +897,7 @@ void cGame::func_00189820()
     AI->func_001006F0(1, 0);
     resetWorld(AIWorld);
     if (Replay) {
-        gGameData.func_00156E40();
+        gGameData.loadReplayFile();
         if (Replay->Loaded) {
             gpBXAudio->StartEvent();
             gpBXAudio->PauseAudio();

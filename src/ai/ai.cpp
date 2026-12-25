@@ -147,7 +147,7 @@ extern "C" int func_00181688(cInput* input, int button);
 extern "C" int isScriptPlaying(cBxCamera* camera);
 extern "C" void stopScript(cBxCamera* camera);
 extern "C" void func_0015C980();
-extern "C" void func_00152DF8__9cGameData(cGameData* table);
+extern "C" void clearAllNew__9cGameData(cGameData* table);
 extern "C" int MEM_totalunused();
 int MEM_largestunused();
 extern "C" void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
@@ -1284,8 +1284,8 @@ INCLUDE_ASM("ai/ai", func_00102A48__15cEndRaceHandlerR3cAI);
 void cEndRaceHandler::func_00102A48(cAI& ai)
 {
     D_002852F8.getGame()->Replay->stopAutoReplay();
-    gGameData.func_00152DF8();
-    gGameData.func_001543F0();
+    gGameData.clearAllNew();
+    gGameData.setupRoster();
     D_002852F8.getGame()->func_00189730();
 }
 #endif
@@ -1310,7 +1310,7 @@ void cEndRaceHandler::func_00102AF8(cAI& ai)
     Step = kEndRaceStep6;
     D_002852F8.getGame()->Replay->stopAutoReplay();
     stopScript(gameCamera());
-    gGameData.func_00154518();
+    gGameData.chooseNextScreen();
     if (raceSettings(gGameData).Unknown3F8 == 4) {
         D_002852F8.getGame()->func_00189730();
     } else {
@@ -1329,7 +1329,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     D_002852F8.getGame()->func_00189438();
     D_002852F8.getGame()->func_00103700();
     gpBXAudio->func_00207088(9);
-    gGameData.func_00155D30();
+    gGameData.endRace();
     FirstScene = 0;
     tRaceSettingsAll& settings = raceSettings(gGameData);
     if (ai.NumberOfPlayersAllocated == 1) {

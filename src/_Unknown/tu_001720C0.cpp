@@ -165,7 +165,7 @@ cFE3DModeScreen::cFE3DModeScreen(tFE3DModule* module)
 {
     UnknownB50 = module;
     UnknownB38 = 2;
-    gGameData.func_00154218(1);
+    gGameData.clearSlot(1);
     gGameData.Unknown166C = 2;
 }
 #endif
@@ -261,7 +261,7 @@ cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
     UnknownB58 = 0;
     UnknownB60 = 0;
     UnknownB54 = 0;
-    UnknownB5C = gGameData.func_00152F20();
+    UnknownB5C = gGameData.takeSoundOptions();
 }
 #endif
 
@@ -470,8 +470,8 @@ int cFE3DOptionScreen::func_0016DC60()
     }
     if (buttons & 0x120) {
         gpBXAudio->func_001FAEA0();
-        if (gGameData.func_00152F20() && !UnknownB5C) {
-            gGameData.func_00152FC8();
+        if (gGameData.takeSoundOptions() && !UnknownB5C) {
+            gGameData.applyOptions();
         }
         return 3;
     }
@@ -1852,7 +1852,7 @@ extern "C" void func_00176BD0()
         case 8:
             if (!card.IsBusy()) {
                 card.CleanUp();
-                gGameData.func_00156E18();
+                gGameData.loadReplayRoster();
                 return;
             }
             break;

@@ -46,9 +46,9 @@ struct tBoarderCoursePart {
     /* 0x00 */ char Unknown00[0x74];
     /* 0x74 */ int Unknown74;
 };
-// cGameData::func_00153F58 (main/gametable.h, which cannot be included beside main/gamedata.h): under its
+// cGameData::getRecords (main/gametable.h, which cannot be included beside main/gamedata.h): under its
 // mangled name until the two declarations of the class are one.
-extern "C" tBoarderCoursePart* func_00153F58__9cGameDataii(void* table, int type, int course);
+extern "C" tBoarderCoursePart* getRecords__9cGameDataii(void* table, int type, int course);
 cBxCamera* getCamera(int index);
 
 // What this unit reads of a rider's entry, of the course data (gCourseData) and of the AI manager (descriptive names).
@@ -3150,7 +3150,7 @@ INCLUDE_ASM("ai/boarder", func_0010B1F0__8cBoarder);
 #ifdef SKIP_ASM
 bool cBoarder::func_0010B1F0()
 {
-    tBoarderCoursePart* part = func_00153F58__9cGameDataii(&gGameData, 0, gGameData.Track);
+    tBoarderCoursePart* part = getRecords__9cGameDataii(&gGameData, 0, gGameData.Track);
     return estimateFinishTime() < part->Unknown74;
 }
 #endif

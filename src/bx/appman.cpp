@@ -374,7 +374,7 @@ void cApplication::Init(const char* name)
     EnableIntc(3);
     Unknown6F8 = 0;
     func_00184218(0);
-    gGameData.func_00152400();
+    gGameData.init();
     func_00185178();
     Unknown6F4 = new ("FirstLoadMan", 0x10) cUnknown216FF8;
     func_001EAED8();
@@ -444,7 +444,7 @@ nextRace: // a goto loop: retail does not rotate it
                 return;
             }
         } else {
-            gGameData.func_001543F0();
+            gGameData.setupRoster();
         }
         Game = new ("Game", 0x80000000) cGame;
         Game->Init();
@@ -760,7 +760,7 @@ void cUnknown184250::func_00184848()
                     return;
                 }
                 MEM_copy(&gGameData.Unknown0004, data, sizeof(SaveData));
-                gGameData.func_00152FC8();
+                gGameData.applyOptions();
                 tRGB loaded;
                 getTint(loaded);
                 float brightness = *reinterpret_cast<float*>(&data[0x760]) + 0.5f;
