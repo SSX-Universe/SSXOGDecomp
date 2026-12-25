@@ -5,6 +5,9 @@
 #include "ui/overlaycolours.h"
 #include "ui/overlaytextcolours.h"
 #include "main/game.h"
+#include "ai/ai.h"
+#include "main/lessonman.h"
+#include "replay/replay.h"
 #include "math/matrix.h"
 #include "math/vector.h"
 #include "realmem.h"
@@ -154,46 +157,41 @@ static inline bool isRacing(int state) { return state != 0 && state < 10; }
 // Draws the frame: every view in turn, then the fade, the frame rate and the menu.
 void renderGame(cGame* game)
 {
-    char* members = reinterpret_cast<char*>(game);
-    if (*reinterpret_cast<float*>(members + 0x64) < 0.0f) {
-        *reinterpret_cast<float*>(members + 0x64) = 30.0f;
+    if (game->FrameRate < 0.0f) {
+        game->FrameRate = 30.0f;
     }
-    int now = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x6DC);
-    int ticks = now - *reinterpret_cast<int*>(members + 0x60);
-    *reinterpret_cast<int*>(members + 0x60) = now;
+    int now = D_002852F8.Unknown6DC;
+    int ticks = now - game->LastDrawTick;
+    game->LastDrawTick = now;
     if (ticks > 0) {
-        *reinterpret_cast<float*>(members + 0x64) =
-            *reinterpret_cast<float*>(members + 0x64) * (5.0f / 6.0f) + 60.0f / ticks * (1.0f / 6.0f);
+        game->FrameRate = game->FrameRate * (5.0f / 6.0f) + 60.0f / ticks * (1.0f / 6.0f);
     }
 
-    if (*reinterpret_cast<int*>(members + 0x68) == 0) {
-        *reinterpret_cast<float*>(members + 0x6C) = 1.0f;
+    if (!game->DynamicLOD) {
+        game->Unknown6C = 1.0f;
     } else {
-        float value = *reinterpret_cast<float*>(members + 0x6C) *
-                      ((*reinterpret_cast<float*>(members + 0x64) - 30.0f) * (1.0f / 180.0f) + 1.0f);
-        *reinterpret_cast<float*>(members + 0x6C) = value;
+        float value = game->Unknown6C * ((game->FrameRate - 30.0f) * (1.0f / 180.0f) + 1.0f);
+        game->Unknown6C = value;
         if (value < 0.4f) {
             value = 0.4f;
         } else if (value > 4.0f) {
             value = 4.0f;
         }
-        *reinterpret_cast<float*>(members + 0x6C) = value;
+        game->Unknown6C = value;
     }
 
     float range = 30000.0f;
-    char* state = *reinterpret_cast<char**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x38);
-    if (state && isRacing(*reinterpret_cast<int*>(state + 0x18))) {
-        float limit = *reinterpret_cast<float*>(*reinterpret_cast<char**>(members + 0x24) + 0x60);
+    cReplay* replay = D_002852F8.getGame()->Replay;
+    if (replay && isRacing(replay->State)) {
+        float limit = game->CourseConf->FarClip;
         if (!(limit < range)) {
             range = limit;
         }
-    } else if (*reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x14) +
-                                       0x24) == 1) {
-        float limit = *reinterpret_cast<float*>(*reinterpret_cast<char**>(members + 0x24) + 0x60);
+    } else if (D_002852F8.getGame()->AI->CurrentAIState == AIS_PreRace) {
+        float limit = game->CourseConf->FarClip;
         range = limit < 30000.0f ? 30000.0f : limit;
-    } else if (char* course = *reinterpret_cast<char**>(members + 0x24)) {
-        range = game->NumViews < 2 ? *reinterpret_cast<float*>(course + 0x60)
-                                     : *reinterpret_cast<float*>(course + 0x64);
+    } else if (cCourseConf* course = game->CourseConf) {
+        range = game->NumViews < 2 ? course->FarClip : course->SplitFarClip;
     }
 
     D_00295E90.SetTextureClamp(0);
@@ -201,11 +199,10 @@ void renderGame(cGame* game)
     D_002913B0.ClearFlareQueues();
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
-        D_00295E90.SetViewportWindow(*reinterpret_cast<const tRect*>(members + 0x90 + i * 0x80));
-        char* view = members + 0x90 + game->CurrentView * 0x80;
-        func_00131958(&D_00295E90, *reinterpret_cast<float*>(view + 0x70), *reinterpret_cast<float*>(view + 0x74),
-                      range);
-        *D_00295E90.CurrentView = *reinterpret_cast<tDrawMatrix*>(members + 0xC0 + game->CurrentView * 0x80);
+        D_00295E90.SetViewportWindow(game->Views[i].Window);
+        tGameView* view = &game->Views[game->CurrentView];
+        func_00131958(&D_00295E90, view->View.Unknown50, view->View.Unknown54, range);
+        *D_00295E90.CurrentView = *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix);
         D_002913B0.setView(*D_00295E90.CurrentView);
         func_00131838(&D_00295E90);
         D_00295E90.SetBlendMode(0);
@@ -215,16 +212,15 @@ void renderGame(cGame* game)
         D_00295E90.SetDrawLayer(layer);
         layer = D_00295E90.getDrawLayer();
         D_00295E90.SetDrawLayer(2);
-        (*reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&D_002852F8) + 0x6D8))->DrawPatches();
+        D_002852F8.Unknown6D8->DrawPatches();
         D_00295E90.SetDrawLayer(layer);
-        float amount = *reinterpret_cast<float*>(members + 0x108 + game->CurrentView * 0x80);
+        float amount = game->Views[game->CurrentView].View.Unknown58;
         if (fade < amount) {
             fade = amount;
         }
     }
 
-    cOverlayMan* overlays =
-        *reinterpret_cast<cOverlayMan**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x30);
+    cOverlayMan* overlays = D_002852F8.getGame()->OverlayMan;
     if (overlays->isGamePaused()) {
         fptoui(128.0f);
         D_002913B0.RGBAScale[3] = 128;
@@ -237,7 +233,7 @@ void renderGame(cGame* game)
     D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
 
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x784)) {
+    if (D_002852F8.Unknown784) {
         int layer = D_00295E90.getDrawLayer();
         D_00295E90.SetDrawLayer(0x13);
         D_00295E90.SetDepthMask(1);
@@ -248,7 +244,7 @@ void renderGame(cGame* game)
         yellow.G = 1.0f;
         yellow.B = 0.0f;
         gShapeRenderer.setColour(yellow);
-        (*reinterpret_cast<cFont**>(members + 0x58))->textShadowed(10.0f, 100.0f, "FPS=%4.2f", *reinterpret_cast<float*>(members + 0x64));
+        game->TitleFont->textShadowed(10.0f, 100.0f, "FPS=%4.2f", game->FrameRate);
         D_00295E90.SetPixelTest(1, 2, 0.08f);
         D_00295E90.SetDepthMask(0);
         D_00295E90.SetDrawLayer(layer);
@@ -257,7 +253,7 @@ void renderGame(cGame* game)
     if (gMenuSystem.isActive()) {
         gMenuSystem.render();
     }
-    cBxObjNode* node = *reinterpret_cast<cBxObjNode**>(members + 0x2C);
+    cLessonMan* node = game->LessonMan;
     if (node) {
         node->render();
     }
@@ -447,13 +443,13 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
     char* file = cMdrModel::File;
     // the course's table of models is at 0x299CE0
     tFenceSourceModel* model = (*reinterpret_cast<tFenceSourceEntry**>(reinterpret_cast<char*>(&gCourseData) + 0x18))
-        [*reinterpret_cast<const int*>(reinterpret_cast<const char*>(inst) + 0xCC)].Model;
+        [inst->UnknownCC].Model;
     tFenceSourceMesh* mesh = model->Meshes[0];
-    *reinterpret_cast<float*>(file + 0x10) = model->Scale[0];
+    reinterpret_cast<tFenceSourceModel*>(file)->Scale[0] = model->Scale[0];
     Unknown34 = mesh->Material;
     Unknown38 = mesh->Unknown28;
-    *reinterpret_cast<float*>(file + 0x14) = model->Scale[1];
-    *reinterpret_cast<float*>(file + 0x18) = model->Scale[2];
+    reinterpret_cast<tFenceSourceModel*>(file)->Scale[1] = model->Scale[1];
+    reinterpret_cast<tFenceSourceModel*>(file)->Scale[2] = model->Scale[2];
     const char* source = mesh->Data;
     const short* uv = reinterpret_cast<const short*>(source + 0xA0);
 
@@ -493,7 +489,7 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
     }
 
     // The packet data of the fence's own copy: two strips, of 12 columns and of 5 that share one.
-    char* data = *reinterpret_cast<char**>(*reinterpret_cast<char**>(file + 0x24) + 0x30);
+    char* data = reinterpret_cast<tFenceSourceModel*>(file)->Meshes[0]->Data;
     short* outUV = reinterpret_cast<short*>(data + 0xA0);
     char* outNormal = data + 0x160;
     const char* normalA = source + 0xE0;
@@ -533,9 +529,9 @@ INCLUDE_ASM("object/objnodes", getColumns__10tFenceMesh);
 // The columns the node fills in, in the first mesh of the file.
 void* tFenceMesh::getColumns()
 {
-    char* mesh = *reinterpret_cast<char**>(File + 0x24);
-    ASSERT(*reinterpret_cast<int*>(mesh + 0x2C) == 0x370);
-    return *reinterpret_cast<char**>(mesh + 0x30) + 0x240;
+    tFenceSourceMesh* mesh = reinterpret_cast<tFenceSourceModel*>(File)->Meshes[0];
+    ASSERT(mesh->Unknown2C == 0x370);
+    return mesh->Data + 0x240;
 }
 #endif
 
@@ -543,11 +539,11 @@ INCLUDE_ASM("object/objnodes", render__10tFenceMeshPC15tInstanceRecordPC8t4Matri
 #ifdef SKIP_ASM
 void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
-    char* mesh = *reinterpret_cast<char**>(File + 0x24);
+    tFenceSourceMesh* mesh = reinterpret_cast<tFenceSourceModel*>(File)->Meshes[0];
     void* materials = Materials;
-    *reinterpret_cast<int*>(mesh + 0x24) = Unknown34;
+    mesh->Material = Unknown34;
     Materials = *reinterpret_cast<void**>(reinterpret_cast<char*>(&gCourseData) + 0x20);
-    *reinterpret_cast<int*>(mesh + 0x28) = Unknown38;
+    mesh->Unknown28 = Unknown38;
     drawModel(inst, matrix);
     Materials = materials;
 }

@@ -267,7 +267,7 @@ public:
     /* 0x28 */ cOverlapMan* OverlapMan;
     /* 0x2C */ cLessonMan* LessonMan;
     /* 0x30 */ cOverlayMan* OverlayMan;
-    /* 0x34 */ void* Unknown34; // the fence and flag mesh object (what func_001BFCA0 makes)
+    /* 0x34 */ class cUnknownGame34* Unknown34; // the fence and flag meshes (object/railmannode.h)
     /* 0x38 */ cReplay* Replay; // the replay
     /* 0x3C */ int AIPaused; // set while the debug menu's "AI Paused" is on
     /* 0x40 */ int UpdatesSinceAudio;

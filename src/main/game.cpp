@@ -503,7 +503,7 @@ cGame::~cGame()
     delete EffectsLoader;
     EffectsLoader = 0;
     freeCourse(&gCourseData);
-    delete reinterpret_cast<cUnknownGame34*>(Unknown34);
+    delete Unknown34;
     purge__9cBlockMan(&gBlockMan);
     D_002913B0.MinFlipWait = 1;
     reinterpret_cast<cUnknown146910*>(gAnimBankMan)->unloadBanks(1);

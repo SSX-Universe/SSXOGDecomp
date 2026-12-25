@@ -1670,7 +1670,7 @@ INCLUDE_ASM("object/railmannode", _$_10cFenceNode);
 cFenceNode::~cFenceNode()
 {
     if (GridMesh) {
-        reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->freeMesh(GridMesh);
+        D_002852F8.getGame()->Unknown34->freeMesh(GridMesh);
     }
 }
 #endif
@@ -1790,7 +1790,7 @@ void cFenceNode::setupFence()
         PrevInstance = findCourseInstance(&gCourseData, Instance->UnknownC4);
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
-    GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->allocMesh();
+    GridMesh = D_002852F8.getGame()->Unknown34->allocMesh();
     if (GridMesh) {
         Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
         GridMesh->init(Instance, Top, Base);
@@ -1990,7 +1990,7 @@ INCLUDE_ASM("object/railmannode", _$_9cFlagNode);
 cFlagNode::~cFlagNode()
 {
     if (GridMesh) {
-        reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->freeMesh(GridMesh);
+        D_002852F8.getGame()->Unknown34->freeMesh(GridMesh);
     }
 }
 #endif
@@ -2007,7 +2007,7 @@ void cFlagNode::setupFlag()
     StateUnknown44 = 0.0f;
     GridMesh = 0;
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
-    GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->allocMesh();
+    GridMesh = D_002852F8.getGame()->Unknown34->allocMesh();
     if (GridMesh) {
         Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
         GridMesh->init(Instance, Top, Base);
