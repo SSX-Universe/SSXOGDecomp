@@ -41,7 +41,7 @@ INCLUDE_ASM("ai/control/wipeoutcontrol", update__22cWipeOutRecoverControlRC11tCo
 #ifdef SKIP_ASM
 void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
-    int anim = reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08;
+    int anim = Unknown6CF4->CurrentAnimID;
     if (anim == 0x34 || anim == 0x50) {
         setControlState(3);
         setMotionState(MS_Ground);

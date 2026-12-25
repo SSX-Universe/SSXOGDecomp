@@ -1,6 +1,7 @@
 // The start, track select (cFE3DTrackSelectScreen) and character screens ("RANKING", "BOARDNAME", "CharCust").
 // SSX Tricky's fe3dstates_title and fe3dstates_character by role.
 #include "common.h"
+#include "ai/boarderanim.h"
 #ifdef SKIP_ASM
 #include "fe/fe3dscreen.h"
 #include "render/unknown295e90.h"
@@ -79,8 +80,6 @@ extern t4Vector D_002C8050;
 extern tRGB D_002C8060;
 extern tRGB D_002C8070;
 extern tRGB D_002C8080;
-extern "C" void updateBoarderAnim(void* player, float value);
-extern "C" void func_0014C0F0(void* player);
 extern cUnknown146910 gAnimBankMan;
 class tUnknown1EE3E8 {
 public:
@@ -101,7 +100,6 @@ extern int D_00283C30[];
 extern int D_00283C40[];
 extern int D_00283C60[];
 extern "C" int sprintf(char* buffer, const char* format, ...);
-void playBoarderClip(int player, int clip, int a, int b);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
 // The parts' flags (animation/riderload), passed to the loader by value.
@@ -136,15 +134,11 @@ extern int D_00283768[];
 extern int D_00283E60[];
 void func_001EF940(int unused, int channel);
 void func_001EF950(int unused, int channel);
-class cUnknown151980 {
-public:
-    int isClipFinished();
-};
 struct tFE3DRider { // only what the board object reads; descriptive name
     char Unknown0[0x6C4C];
     int Unknown6C4C;
     char Unknown6C50[0xA4];
-    cUnknown151980* Unknown6CF4;
+    cRiderAnim* Unknown6CF4;
 };
 class tUnknown1E9478 {
 public:
@@ -1437,7 +1431,7 @@ void cFE3DBoardObject::playStateClip()
         }
         break;
     }
-    playBoarderClip(reinterpret_cast<int>(rider->Unknown6CF4), clip, 0, 5);
+    rider->Unknown6CF4->play(clip, 0, 5);
 }
 #endif
 
@@ -1533,7 +1527,7 @@ void cFE3DBoardObject::playRandomStateClip()
         }
         break;
     }
-    playBoarderClip(reinterpret_cast<int>(rider->Unknown6CF4), clip, 0, 5);
+    rider->Unknown6CF4->play(clip, 0, 5);
 }
 #endif
 
@@ -1704,8 +1698,8 @@ void cFE3DBoardObject::updateBoardClip()
     tFE3DRider* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
     if (rider->Unknown6C4C) {
         if (rider->Unknown6CF4) {
-            updateBoarderAnim(rider->Unknown6CF4, 1.0f);
-            func_0014C0F0(rider->Unknown6CF4);
+            rider->Unknown6CF4->updateAnimation(1.0f);
+            rider->Unknown6CF4->expireAnimation();
         }
         return;
     }

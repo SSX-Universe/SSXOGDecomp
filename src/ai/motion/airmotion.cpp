@@ -179,7 +179,7 @@ void cAirMotion::resolve()
 INCLUDE_ASM("ai/motion/airmotion", playLandAnim__10cAirMotionfff);
 #ifdef SKIP_ASM
 // Descriptive names.
-static inline bool isClipType(int clip, int type) { return D_002AC2C0[clip].Unknown04 == type; }
+static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 
 // Starts the landing: picks the animation by how far the rider is turned and leans, and how fast he falls.
 void cAirMotion::playLandAnim(float turn, float lean, float fall)
@@ -188,55 +188,55 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
     bool leaning = lean < -0.7853982f;
     bool hard = fall < -2777.1052f;
     setMotionState(2);
-    cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
-    if (isClipType(player->Unknown08, 0xF)) {
+    cRiderAnim* player = Unknown6CF4;
+    if (isClipType(player->CurrentAnimID, 0xF)) {
         Crouch.set(1.0f);
         Brake.clear();
         Lean.clear();
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        Unknown6CF4->play(0x34, 0, 5);
         setControlState(0xC);
     } else if (BoardKind == 2) {
         if (backwards) {
             IsRidingFakie ^= 1;
             player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
             rotateOrientation(Up, 3.1415927f);
-            reinterpret_cast<cUnknown151980*>(Unknown6CF4)->changeHeadingOffset(-3.1415927f);
+            Unknown6CF4->changeHeadingOffset(-3.1415927f);
             SlipDir = -SlipDir;
             DigDir = -DigDir;
             if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
+                Unknown6CF4->play(0x6F, 0, 5);
             } else {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+                Unknown6CF4->play(0x34, 0, 5);
             }
             setControlState(0xB);
         } else if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
+            Unknown6CF4->play(0x6F, 0, 5);
             setControlState(0xB);
         } else if (hard) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6D, 0, 5);
+            Unknown6CF4->play(0x6D, 0, 5);
             setControlState(0xB);
         } else if (leaning) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x71, 0, 5);
+            Unknown6CF4->play(0x71, 0, 5);
             setControlState(0xB);
         } else {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+            Unknown6CF4->play(0x34, 0, 5);
             setControlState(0xC);
         }
     } else if (leaning || hard) {
         if (backwards) {
             if (leaning) {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x72, 0, 5);
+                Unknown6CF4->play(0x72, 0, 5);
             } else {
-                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6E, 0, 5);
+                Unknown6CF4->play(0x6E, 0, 5);
             }
         } else if (leaning) {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x71, 0, 5);
+            Unknown6CF4->play(0x71, 0, 5);
         } else {
-            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6D, 0, 5);
+            Unknown6CF4->play(0x6D, 0, 5);
         }
         setControlState(0xB);
     } else {
-        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        Unknown6CF4->play(0x34, 0, 5);
         setControlState(0xC);
     }
 }
@@ -278,13 +278,9 @@ INCLUDE_ASM("ai/motion/airmotion", _GLOBAL_$I$gainFocus__10cAirMotioni);
 INCLUDE_ASM("ai/motion/airmotion", func_0013F628);
 #ifdef SKIP_ASM
 // The player's clip mixer is at 0x20.
-class cUnknown148998 {
-public:
-    void changeHeadingOffset(float amount);
-};
 struct tPlayerMixerView {
     char Unknown00[0x20];
-    cUnknown148998 Mixer;
+    cSkelSequenceList Mixer;
 };
 extern "C" void func_0013F628(tPlayerMixerView* player, float value)
 {

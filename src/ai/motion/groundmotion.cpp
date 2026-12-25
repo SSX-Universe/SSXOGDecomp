@@ -123,7 +123,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
         if (0.0f <= aim) {
             board = aim * carve * room + push;
         }
-        if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08 == 0x50) {
+        if (Unknown6CF4->CurrentAnimID == 0x50) {
             push += carve * 0.2f * room;
         }
         boost += push < board ? board : push;

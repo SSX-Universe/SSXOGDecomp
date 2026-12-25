@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ai/boarderanim.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "realmem.h"
@@ -12,14 +13,9 @@ public:
     void putAt(const t4Vector& position, const t4Vector& arg2, int arg3, float arg4, float arg5);
 
     /* 0x0000 */ char Unknown0000[0x6CF4];
-    /* 0x6CF4 */ void* Unknown6CF4; // its animation player
+    /* 0x6CF4 */ cRiderAnim* Unknown6CF4; // its animation player
 };
 
-int playBoarderClip(int player, int animation, int arg2, int arg3); // ai/boarderanim; the first is an address
-class cUnknown151980 { // ai/boarderanim
-public:
-    float getClipProgress(); // how far the animation is, 1 at its end
-};
 #endif
 
 // SSX Tricky's CamAnimation. Descriptive file name (the real one isn't known).
@@ -53,7 +49,7 @@ void CamAnimation::start(int rider, bool flag, const t4Vector& position, float v
     if (animation) {
         if (boarder->Unknown6CF4) {
             IsPlaying = 1;
-            playBoarderClip(reinterpret_cast<int>(boarder->Unknown6CF4), animation, 0, 5);
+            boarder->Unknown6CF4->play(animation, 0, 5);
         }
     } else {
         IsPlaying = 0;
@@ -71,12 +67,12 @@ void CamAnimation::update()
         boarder->putAt(Position, zero, 1, Angle, 0.0f);
     }
     if (boarder->Unknown6CF4) {
-        if (reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->getClipProgress() >= 1.0f) {
+        if (boarder->Unknown6CF4->getClipProgress() >= 1.0f) {
             Index++;
             if (!Animations->Ids[Index]) {
                 Index = 0;
             }
-            playBoarderClip(reinterpret_cast<int>(boarder->Unknown6CF4), Animations->Ids[Index], 0, 5);
+            boarder->Unknown6CF4->play(Animations->Ids[Index], 0, 5);
         }
     }
 }
@@ -87,7 +83,7 @@ INCLUDE_ASM("camera/camanimation", isDone__12CamAnimation);
 bool CamAnimation::isDone()
 {
     cBoarder* boarder = D_002852F8.getGame()->getRider(Rider);
-    if (boarder && boarder->Unknown6CF4 && reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->getClipProgress() < 1.0f) {
+    if (boarder && boarder->Unknown6CF4 && boarder->Unknown6CF4->getClipProgress() < 1.0f) {
         return false;
     }
     return true;

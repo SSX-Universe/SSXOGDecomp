@@ -889,3 +889,6 @@ these first when a ported function is a near-match.
 247. **Return types and `volatile` found by sweeping**: a wrapper that returns nothing ends in a tail call; `memcpy` returns `void*`;
      `func_00208800` returns `long`. Three `volatile`s in `snd_mix.h` were not in the original. One exit (`goto done`, `break`)
      instead of a `return` inside a loop often matches.
+248. **The rider animation has one player per layer**: `cRiderAnim` for the body and `cHairAnim` for the hair (`ai/boarderanim.h`) where
+     Tricky's `cBoarderAnim` plays three layers. What a sequence does at its start, on updates and at its end are objects with one
+     virtual each here, plain functions in Tricky. `0xFFFFFFFF` built with `lui`/`ori` means the variable is unsigned (`GraftingMask`).

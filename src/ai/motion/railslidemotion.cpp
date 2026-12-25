@@ -15,7 +15,6 @@
 
 tquat func_00250A48(const tquat& from, const tquat& to, float amount);
 tquat slerp(const tquat& from, const tquat& to, float amount);
-void func_00150460(cUnknown151980* player);
 extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
 #endif
@@ -157,7 +156,7 @@ void cRailSlideMotion::resolve()
         flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, RailslideMode, 0, 0));
         endRailslide();
         AirCycle.set(1.0f - Crouch.X);
-        func_00150460(reinterpret_cast<cUnknown151980*>(Unknown6CF4));
+        Unknown6CF4->func_00150460();
         setMotionState(MS_Air);
         setControlState(0x13);
     } else {

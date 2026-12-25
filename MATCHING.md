@@ -14,9 +14,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | With C++ | 5769 |
 | Matching | 4890 |
 | Code matching | 686,872 of 1,483,352 bytes of `.text` (46.31%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 254,017 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.35%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
-| Named functions | 4,538 of 5,769 (78.66%): 2,232 original names, 2,306 created (`scripts/name_progress.py`) |
-| Named variables | 797 of 955 (83.46%): 295 original names, 502 created (`scripts/name_progress.py`) |
+| Data in C++ | 254,677 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (87.58%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Named functions | 4,588 of 5,769 (79.53%): 2,232 original names, 2,356 created (`scripts/name_progress.py`) |
+| Named variables | 842 of 1,000 (84.20%): 295 original names, 547 created (`scripts/name_progress.py`) |
 | Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
 
 28 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
@@ -420,7 +420,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/ridermetrix` | `isCommentedOn__12cRiderMetrix` | 50.5% |
 | `ai/control/cruisecontrol` | `update__12cBumpControlRC11tControlCmd` | 98.7% |
 | `ai/control/gatecontrol` | `update__18cSitAndWaitControlRC11tControlCmd` | 92.8% |
-| `ai/control/spincontrol` | `update__12cSpinControlRC11tControlCmd` | 99.4% |
+| `ai/control/spincontrol` | `update__12cSpinControlRC11tControlCmd` | 99.6% |
 | `ai/control/spincontrol` | `loseFocus__12cSpinControli` | 98.3% |
 | `ai/control/spincontrol` | `update__18cUnknown7E0ControlRC11tControlCmd` | 95.5% |
 | `ai/control/railslidecontrol` | `gainFocus__17cRailSlideControli` | 85.6% |
@@ -445,25 +445,25 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `animation/animbank` | `fadeInClipState` | 86.7% |
 | `animation/animbank` | `getClipStateFramesLeft` | 61.4% |
 | `animation/animbank` | `func_00147BF8` | 62.5% |
-| `animation/animbank` | `resetClipState` | 63.8% |
+| `animation/animbank` | `reset__16cBoarderSequence` | 61.1% |
 | `animation/animbank` | `advanceClipState` | 96.1% |
-| `ai/boarderanim` | `initClipState__Fiiiiiii` | 88.3% |
-| `ai/boarderanim` | `startClipState__Fiiiiii` | 99.6% |
-| `ai/boarderanim` | `func_00149F48` | 94.5% |
-| `ai/boarderanim` | `func_0014A0F8` | 92.3% |
-| `ai/boarderanim` | `func_0014A1C8` | 98.9% |
-| `ai/boarderanim` | `func_0014A5C0` | 97.3% |
-| `ai/boarderanim` | `func_0014ABC8` | 91.0% |
-| `ai/boarderanim` | `func_0014B550` | 94.9% |
-| `ai/boarderanim` | `func_0014B9A0` | 96.6% |
-| `ai/boarderanim` | `func_0014C0F0` | 84.3% |
+| `ai/boarderanim` | `initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 88.3% |
+| `ai/boarderanim` | `addSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiPC18tRiderSequenceInfoi` | 99.6% |
+| `ai/boarderanim` | `update__16cUpdateAirAdjustP16cBoarderSequence` | 94.5% |
+| `ai/boarderanim` | `update__13cUpdateSwitchP16cBoarderSequence` | 92.3% |
+| `ai/boarderanim` | `update__11cUpdateTurnP16cBoarderSequence` | 98.9% |
+| `ai/boarderanim` | `update__17cUpdateTurnBoard2P16cBoarderSequence` | 97.3% |
+| `ai/boarderanim` | `update__14cUpdatePrewindP16cBoarderSequence` | 91.0% |
+| `ai/boarderanim` | `update__11cUpdateRailP16cBoarderSequence` | 94.9% |
+| `ai/boarderanim` | `expire__20cExpireIntoSpinCycleP16cBoarderSequenceP17cSkelSequenceListi` | 96.6% |
+| `ai/boarderanim` | `expireAnimation__11cAnimPlayer` | 84.3% |
 | `ai/boarderanim` | `blendBoarderPose` | 79.0% |
-| `ai/boarderanim` | `updateBoarderPose` | 69.7% |
-| `ai/boarderanim` | `func_001503F8` | 97.2% |
-| `ai/boarderanim` | `func_001504A8` | 97.5% |
-| `ai/boarderanim` | `func_00150F70` | 92.7% |
-| `ai/boarderanim` | `func_00151070` | 92.7% |
-| `ai/boarderanim` | `func_00151170` | 94.3% |
+| `ai/boarderanim` | `setupAnimation__11cAnimPlayer` | 67.0% |
+| `ai/boarderanim` | `func_001503F8__11cAnimPlayer` | 97.2% |
+| `ai/boarderanim` | `func_001504A8__10cRiderAnim` | 97.5% |
+| `ai/boarderanim` | `isCurrentAnimEventSet__11cAnimPlayeri` | 92.7% |
+| `ai/boarderanim` | `isCurrentAnimEventJustSet__11cAnimPlayeri` | 92.7% |
+| `ai/boarderanim` | `__9cHairAnimi` | 94.3% |
 | `main/gamedata` | `shuffleTips__9cGameData` | 98.7% |
 | `main/gamedata` | `getNextTip__9cGameData` | 68.8% |
 | `main/gamedata` | `clearAllNew__9cGameData` | 98.3% |
@@ -922,7 +922,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `animation/animblend` | `addAnimToPose` | 95.5% |
 | `animation/animblend` | `readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame` | 91.4% |
 | `animation/animblend` | `removeAll__14tUnknown1EAC20` | 81.9% |
-| `animation/animblend` | `func_001EADD0__14tUnknown1EAAF0` | 80.0% |
+| `animation/animblend` | `reset__14tUnknown1EAAF0` | 80.0% |
 | `animation/animblend` | `__14tUnknown1EAAF0` | 95.0% |
 | `_Unknown/tu_001EB0E0` | `scaleColourPackets` | 54.5% |
 | `_Unknown/tu_001EB0E0` | `scaleStripPackets` | 52.1% |
@@ -1452,12 +1452,12 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarder` | `setBox__14cBroadPhaseBoxP6t4vect` | 8 | MATCH |
 | `ai/boarder` | `_$_12cRiderMetrix` | 32 | MATCH |
 | `ai/boarder` | `_$_13cAirPredictor` | 32 | MATCH |
-| `ai/boarder` | `func_0010DE38__14cUnknown10DE38` | 8 | MATCH |
-| `ai/boarder` | `func_0010DE40__14cUnknown10DE38` | 8 | MATCH |
-| `ai/boarder` | `func_0010DE48__14cUnknown10DE38` | 8 | MATCH |
-| `ai/boarder` | `func_0010DE50__14cUnknown10DE38` | 8 | MATCH |
-| `ai/boarder` | `func_0010DE58` | 672 | MATCH |
-| `ai/boarder` | `func_0010E0F8__14tUnknown10E0F8` | 80 | MATCH |
+| `ai/boarder` | `getTurnUpdate2__15cRiderAnimUsual` | 8 | MATCH |
+| `ai/boarder` | `getTurnUpdate__15cRiderAnimUsual` | 8 | MATCH |
+| `ai/boarder` | `getTurnUpdate2__16cRiderAnimBoard2` | 8 | MATCH |
+| `ai/boarder` | `getTurnUpdate__16cRiderAnimBoard2` | 8 | MATCH |
+| `ai/boarder` | `__10cRiderAnim` | 672 | MATCH |
+| `ai/boarder` | `reset__11cAnimPlayer` | 80 | MATCH |
 | `ai/boarder` | `setValue__13tBoarderValuef` | 16 | MATCH |
 | `ai/boarder` | `set__5tquatffff` | 24 | MATCH |
 | `ai/boarder` | `func_0010E170__FPv` | 104 | MATCH |
@@ -1483,7 +1483,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boardercollide` | `moveFromCollision__8cBoarderRC8t4Vector` | 264 | MATCH |
 | `ai/boardercollide` | `_GLOBAL_$I$checkOpponentCollisions__8cBoarder` | 232 | MATCH |
 | `ai/boardercollide` | `isSecond__15cBroadPhasePairP14cBroadPhaseBox` | 32 | MATCH |
-| `ai/boardercollide` | `changeHeadingOffset__14cUnknown151980f` | 8 | MATCH |
+| `ai/boardercollide` | `changeHeadingOffset__11cAnimPlayerf` | 8 | MATCH |
 | `ai/boardercollide` | `__ml__FRC8t4Vectorf` | 48 | MATCH |
 | `ai/boardercontrol` | `setupLean__8cBoarderf` | 256 | 94.6% |
 | `ai/boardercontrol` | `setupRailBalance__8cBoarderf` | 88 | 86.3% |
@@ -1498,7 +1498,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boardercontrol` | `func_00111E20__8cBoarder` | 120 | MATCH |
 | `ai/boardercontrol` | `updateExtraAnim__8cBoarder` | 160 | MATCH |
 | `ai/boardercontrol` | `_GLOBAL_$I$setupLean__8cBoarderf` | 88 | MATCH |
-| `ai/boardercontrol` | `clearHoldFrame__14cUnknown151980i` | 8 | MATCH |
+| `ai/boardercontrol` | `clearHoldFrame__11cAnimPlayeri` | 8 | MATCH |
 | `ai/boarderground` | `leaveGround__8cBoarder` | 112 | MATCH |
 | `ai/boarderground` | `applyJumpPop__8cBoarderf` | 1288 | 96.5% |
 | `ai/boarderground` | `getDownHill__FRC8t4VectorT0` | 216 | MATCH |
@@ -1513,7 +1513,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderground` | `checkLanding__8cBoarderRC8t4VectorRfT2` | 912 | MATCH |
 | `ai/boarderground` | `endRailslide__8cBoarder` | 192 | 88.8% |
 | `ai/boarderground` | `_GLOBAL_$I$leaveGround__8cBoarder` | 88 | MATCH |
-| `ai/boarderground` | `func_00115420__14cUnknown151980f` | 8 | MATCH |
+| `ai/boarderground` | `func_00115420__11cAnimPlayerf` | 8 | MATCH |
 | `ai/boarderground` | `func_00115428__5tquatffff` | 24 | MATCH |
 | `ai/boarderrender` | `__11cSnowStrips` | 152 | MATCH |
 | `ai/boarderrender` | `reset__11cSnowStrips` | 24 | MATCH |
@@ -2167,7 +2167,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/control/spincontrol` | `writeToReplayFrame__18cNaturalAirControlP14cBxReplayFrame` | 40 | MATCH |
 | `ai/control/spincontrol` | `readFromReplayFrame__18cNaturalAirControlP14cBxReplayFrame` | 56 | MATCH |
 | `ai/control/spincontrol` | `gainFocus__12cSpinControli` | 480 | MATCH |
-| `ai/control/spincontrol` | `update__12cSpinControlRC11tControlCmd` | 2520 | 99.4% |
+| `ai/control/spincontrol` | `update__12cSpinControlRC11tControlCmd` | 2520 | 99.6% |
 | `ai/control/spincontrol` | `loseFocus__12cSpinControli` | 944 | 98.3% |
 | `ai/control/spincontrol` | `writeToReplayFrame__12cSpinControlP14cBxReplayFrame` | 40 | MATCH |
 | `ai/control/spincontrol` | `readFromReplayFrame__12cSpinControlP14cBxReplayFrame` | 56 | MATCH |
@@ -2316,31 +2316,31 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animbank` | `sampleClipFrame` | 440 | 62.0% |
 | `animation/animbank` | `freeClipTree` | 160 | MATCH |
 | `animation/animbank` | `setStateClip` | 216 | 79.1% |
-| `animation/animbank` | `fadeOut__14cUnknown149138i` | 136 | MATCH |
+| `animation/animbank` | `fadeOut__16cBoarderSequencei` | 136 | MATCH |
 | `animation/animbank` | `fadeInClipState` | 240 | 86.7% |
 | `animation/animbank` | `getClipStateFramesLeft` | 224 | 61.4% |
 | `animation/animbank` | `func_00147BF8` | 208 | 62.5% |
-| `animation/animbank` | `holdLastFrame__14cUnknown149138` | 32 | MATCH |
-| `animation/animbank` | `getClipStateProgress__FP14cUnknown149138` | 112 | MATCH |
-| `animation/animbank` | `writeClipState` | 184 | MATCH |
-| `animation/animbank` | `readClipState` | 248 | MATCH |
-| `animation/animbank` | `resetClipState` | 472 | 63.8% |
-| `animation/animbank` | `freeClipStateNode` | 64 | MATCH |
+| `animation/animbank` | `holdLastFrame__16cBoarderSequence` | 32 | MATCH |
+| `animation/animbank` | `getClipStateProgress__FP16cBoarderSequence` | 112 | MATCH |
+| `animation/animbank` | `writeToReplayFrame__16cBoarderSequenceP14cBxReplayFrame` | 184 | MATCH |
+| `animation/animbank` | `readFromReplayFrame__16cBoarderSequenceP14cBxReplayFrame` | 248 | MATCH |
+| `animation/animbank` | `reset__16cBoarderSequence` | 472 | 61.1% |
+| `animation/animbank` | `release__16cBoarderSequence` | 64 | MATCH |
 | `animation/animbank` | `advanceClipState` | 1168 | 96.1% |
 | `animation/animbank` | `getMinFramesLeft` | 184 | MATCH |
-| `animation/animbank` | `fadeOutAll__14cUnknown148998i` | 96 | MATCH |
+| `animation/animbank` | `fadeOutAll__17cSkelSequenceListi` | 96 | MATCH |
 | `animation/animbank` | `func_001486C8` | 152 | MATCH |
-| `animation/animbank` | `changeHeadingOffset__14cUnknown148998f` | 56 | MATCH |
-| `animation/animbank` | `func_00148798__14cUnknown148998i` | 48 | MATCH |
+| `animation/animbank` | `changeHeadingOffset__17cSkelSequenceListf` | 56 | MATCH |
+| `animation/animbank` | `func_00148798__17cSkelSequenceListi` | 48 | MATCH |
 | `animation/animbank` | `writeClipStates` | 128 | MATCH |
 | `animation/animbank` | `readClipStates` | 208 | MATCH |
 | `animation/animbank` | `crossFadeClipState` | 128 | MATCH |
-| `animation/animbank` | `findState__14cUnknown148998i` | 64 | MATCH |
-| `animation/animbank` | `getState__14cUnknown148998i` | 64 | MATCH |
-| `animation/animbank` | `newState` | 32 | MATCH |
-| `animation/animbank` | `clearHoldFrames__14cUnknown148998` | 56 | MATCH |
-| `animation/animbank` | `clearHoldFramesOfType__14cUnknown148998i` | 56 | MATCH |
-| `animation/animbank` | `clearAllExpired__14cUnknown148998` | 48 | MATCH |
+| `animation/animbank` | `findState__17cSkelSequenceListi` | 64 | MATCH |
+| `animation/animbank` | `getState__17cSkelSequenceListi` | 64 | MATCH |
+| `animation/animbank` | `newSequence__17cSkelSequenceList` | 32 | MATCH |
+| `animation/animbank` | `clearHoldFrames__17cSkelSequenceList` | 56 | MATCH |
+| `animation/animbank` | `clearHoldFramesOfType__17cSkelSequenceListi` | 56 | MATCH |
+| `animation/animbank` | `clearAllExpired__17cSkelSequenceList` | 48 | MATCH |
 | `animation/animbank` | `_$_14cUnknown146910` | 144 | MATCH |
 | `animation/animbank` | `_GLOBAL_$D$gAnimBankMan` | 16 | MATCH |
 | `animation/animbank` | `_GLOBAL_$I$gAnimBankMan` | 96 | MATCH |
@@ -2348,68 +2348,68 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animbank` | `func_00148BE8` | 192 | MATCH |
 | `animation/animbank` | `getNextClip` | 80 | MATCH |
 | `animation/animbank` | `runUpdateHandler` | 56 | MATCH |
-| `animation/animbank` | `setEndHandler__14cUnknown149138P15cUnknownHandler` | 8 | MATCH |
-| `animation/animbank` | `setUpdateHandler__14cUnknown149138P15cUnknownHandler` | 8 | MATCH |
-| `animation/animbank` | `isAtClipEnd__14cUnknown149138` | 72 | MATCH |
-| `animation/animbank` | `isAtClipStart__14cUnknown149138` | 40 | MATCH |
-| `animation/animbank` | `setHoldFrame__14cUnknown149138i` | 8 | MATCH |
-| `animation/animbank` | `clearHoldFrame__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `hasHoldFrame__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `func_00148DD8__14cUnknown149138i` | 8 | MATCH |
-| `animation/animbank` | `func_00148DE0__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `func_00148DE8__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `func_00148DF0__14cUnknown149138i` | 8 | MATCH |
-| `animation/animbank` | `clearExpired__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `setExpired__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `getExpired__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `isEvent14JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent14Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent13JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent13Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent12JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent12Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent11JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent11Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent10JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent10Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent9JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent9Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent8JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent8Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent7JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent7Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent6JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent6Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent5JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent5Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent4JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent4Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent3JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent3Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent2JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent2Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent1JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent1Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent0JustSet__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `isEvent0Set__14cUnknown149138` | 16 | MATCH |
-| `animation/animbank` | `func_00148FF8__14cUnknown149138i` | 8 | MATCH |
-| `animation/animbank` | `func_00149000__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `setWeight__14cUnknown149138if` | 16 | MATCH |
-| `animation/animbank` | `getWeight__14cUnknown149138i` | 16 | MATCH |
-| `animation/animbank` | `setFrame__14cUnknown149138if` | 48 | MATCH |
-| `animation/animbank` | `getFrame__14cUnknown149138i` | 16 | MATCH |
-| `animation/animbank` | `func_00149068__14cUnknown149138i` | 8 | MATCH |
-| `animation/animbank` | `func_00149070__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `setId__14cUnknown149138i` | 8 | MATCH |
-| `animation/animbank` | `getId__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `setCount__14cUnknown149138i` | 8 | MATCH |
-| `animation/animbank` | `getCount__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `setAnim__14cUnknown149138iP12cUnknownClip` | 24 | MATCH |
-| `animation/animbank` | `getAnim__14cUnknown149138i` | 16 | MATCH |
-| `animation/animbank` | `func_001490C0__14cUnknown149138i` | 16 | MATCH |
-| `animation/animbank` | `initStateNode` | 88 | MATCH |
-| `animation/animbank` | `getRider__14cUnknown149138` | 8 | MATCH |
-| `animation/animbank` | `setRider__14cUnknown149138P13cUnknownRider` | 8 | MATCH |
+| `animation/animbank` | `setEndHandler__16cBoarderSequenceP15cSequenceExpire` | 8 | MATCH |
+| `animation/animbank` | `setUpdateHandler__16cBoarderSequenceP15cSequenceUpdate` | 8 | MATCH |
+| `animation/animbank` | `isAtClipEnd__16cBoarderSequence` | 72 | MATCH |
+| `animation/animbank` | `isAtClipStart__16cBoarderSequence` | 40 | MATCH |
+| `animation/animbank` | `setHoldFrame__16cBoarderSequencei` | 8 | MATCH |
+| `animation/animbank` | `clearHoldFrame__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `hasHoldFrame__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `func_00148DD8__16cBoarderSequencei` | 8 | MATCH |
+| `animation/animbank` | `func_00148DE0__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `func_00148DE8__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `func_00148DF0__16cBoarderSequencei` | 8 | MATCH |
+| `animation/animbank` | `clearExpired__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `setExpired__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `getExpired__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `isEvent14JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent14Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent13JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent13Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent12JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent12Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent11JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent11Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent10JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent10Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent9JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent9Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent8JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent8Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent7JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent7Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent6JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent6Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent5JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent5Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent4JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent4Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent3JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent3Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent2JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent2Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent1JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent1Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent0JustSet__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `isEvent0Set__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `func_00148FF8__16cBoarderSequencei` | 8 | MATCH |
+| `animation/animbank` | `func_00149000__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `setWeight__16cBoarderSequenceif` | 16 | MATCH |
+| `animation/animbank` | `getWeight__16cBoarderSequencei` | 16 | MATCH |
+| `animation/animbank` | `setFrame__16cBoarderSequenceif` | 48 | MATCH |
+| `animation/animbank` | `getFrame__16cBoarderSequencei` | 16 | MATCH |
+| `animation/animbank` | `func_00149068__16cBoarderSequencei` | 8 | MATCH |
+| `animation/animbank` | `func_00149070__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `setId__16cBoarderSequencei` | 8 | MATCH |
+| `animation/animbank` | `getId__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `setCount__16cBoarderSequencei` | 8 | MATCH |
+| `animation/animbank` | `getCount__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `setAnim__16cBoarderSequenceiP12cUnknownClip` | 24 | MATCH |
+| `animation/animbank` | `getAnim__16cBoarderSequencei` | 16 | MATCH |
+| `animation/animbank` | `func_001490C0__16cBoarderSequencei` | 16 | MATCH |
+| `animation/animbank` | `init__16cBoarderSequence` | 88 | MATCH |
+| `animation/animbank` | `getRider__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `setRider__16cBoarderSequenceP13cUnknownRider` | 8 | MATCH |
 | `animation/animbank` | `func_00149138` | 128 | MATCH |
 | `animation/animbank` | `freeState__14cUnknown146910Pv` | 8 | MATCH |
 | `animation/animbank` | `freeClip__14cUnknown146910Pv` | 8 | MATCH |
@@ -2419,142 +2419,142 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animbank` | `clearClipFlags` | 200 | MATCH |
 | `animation/animbank` | `func_00149320__FPv` | 104 | MATCH |
 | `animation/animbank` | `func_00149388__FPv` | 104 | MATCH |
-| `ai/boarderanim` | `initClipState__Fiiiiiii` | 576 | 88.3% |
-| `ai/boarderanim` | `startClipState__Fiiiiii` | 456 | 99.6% |
-| `ai/boarderanim` | `func_001497F8__Fiiiiiii` | 112 | MATCH |
-| `ai/boarderanim` | `func_00149868__Fiiiiiii` | 112 | MATCH |
-| `ai/boarderanim` | `func_001498D8` | 264 | MATCH |
-| `ai/boarderanim` | `func_001499E0` | 176 | MATCH |
-| `ai/boarderanim` | `func_00149A90` | 264 | MATCH |
-| `ai/boarderanim` | `func_00149B98` | 224 | MATCH |
-| `ai/boarderanim` | `func_00149C78` | 176 | MATCH |
-| `ai/boarderanim` | `func_00149D28` | 168 | MATCH |
-| `ai/boarderanim` | `func_00149DD0__Fiiiiiii` | 112 | MATCH |
-| `ai/boarderanim` | `func_00149E40__Fiiiiiii` | 112 | MATCH |
-| `ai/boarderanim` | `func_00149EB0` | 152 | MATCH |
-| `ai/boarderanim` | `func_00149F48` | 432 | 94.5% |
-| `ai/boarderanim` | `func_0014A0F8` | 208 | 92.3% |
-| `ai/boarderanim` | `func_0014A1C8` | 1016 | 98.9% |
-| `ai/boarderanim` | `func_0014A5C0` | 1256 | 97.3% |
-| `ai/boarderanim` | `func_0014AAA8__Fv` | 8 | MATCH |
-| `ai/boarderanim` | `func_0014AAB0` | 104 | MATCH |
-| `ai/boarderanim` | `func_0014AB18__FPvP14cUnknown149138` | 88 | MATCH |
-| `ai/boarderanim` | `func_0014AB70__FPvP14cUnknown149138` | 88 | MATCH |
-| `ai/boarderanim` | `func_0014ABC8` | 2440 | 91.0% |
-| `ai/boarderanim` | `func_0014B550` | 568 | 94.9% |
-| `ai/boarderanim` | `func_0014B788__Fv` | 8 | MATCH |
-| `ai/boarderanim` | `func_0014B790__FPvP14cUnknown149138` | 96 | MATCH |
-| `ai/boarderanim` | `func_0014B7F0__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
-| `ai/boarderanim` | `func_0014B830__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
-| `ai/boarderanim` | `func_0014B870__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
-| `ai/boarderanim` | `func_0014B8B0__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
-| `ai/boarderanim` | `func_0014B8F0` | 112 | MATCH |
-| `ai/boarderanim` | `func_0014B960__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
-| `ai/boarderanim` | `func_0014B9A0` | 424 | 96.6% |
-| `ai/boarderanim` | `func_0014BB48__FPvP14cUnknown149138P14tUnknown1EAC20` | 80 | MATCH |
-| `ai/boarderanim` | `func_0014BB98` | 464 | MATCH |
-| `ai/boarderanim` | `func_0014BD68` | 192 | MATCH |
-| `ai/boarderanim` | `func_0014BE28__FPvP14cUnknown149138P14tUnknown1EAC20` | 80 | MATCH |
-| `ai/boarderanim` | `func_0014BE78__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
-| `ai/boarderanim` | `func_0014BEB8__FPvP14cUnknown149138P14tUnknown1EAC20` | 64 | MATCH |
-| `ai/boarderanim` | `func_0014BEF8__FPvP14cUnknown149138P14tUnknown1EAC20i` | 56 | MATCH |
-| `ai/boarderanim` | `writeBoarderAnimStates` | 88 | MATCH |
-| `ai/boarderanim` | `readBoarderAnimStates` | 88 | MATCH |
-| `ai/boarderanim` | `newBoarderClipState` | 64 | MATCH |
-| `ai/boarderanim` | `updateBoarderAnim` | 208 | MATCH |
-| `ai/boarderanim` | `func_0014C0F0` | 224 | 84.3% |
+| `ai/boarderanim` | `initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 576 | 88.3% |
+| `ai/boarderanim` | `addSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiPC18tRiderSequenceInfoi` | 456 | 99.6% |
+| `ai/boarderanim` | `start__11cStartAnim0P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 112 | MATCH |
+| `ai/boarderanim` | `start__12cStartCruiseP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 112 | MATCH |
+| `ai/boarderanim` | `start__15cStartFromFrameP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 264 | MATCH |
+| `ai/boarderanim` | `start__15cStartRandomOf3P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 176 | MATCH |
+| `ai/boarderanim` | `start__16cStartRandom2By3P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 264 | MATCH |
+| `ai/boarderanim` | `start__16cStartRandom3By2P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 224 | MATCH |
+| `ai/boarderanim` | `start__15cStartRandomOf5P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 176 | MATCH |
+| `ai/boarderanim` | `start__13cStartByBoardP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 168 | MATCH |
+| `ai/boarderanim` | `start__11cStartPlainP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 112 | MATCH |
+| `ai/boarderanim` | `start__10cStartHairP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 112 | MATCH |
+| `ai/boarderanim` | `update__15cUpdateAirCycleP16cBoarderSequence` | 152 | MATCH |
+| `ai/boarderanim` | `update__16cUpdateAirAdjustP16cBoarderSequence` | 432 | 94.5% |
+| `ai/boarderanim` | `update__13cUpdateSwitchP16cBoarderSequence` | 208 | 92.3% |
+| `ai/boarderanim` | `update__11cUpdateTurnP16cBoarderSequence` | 1016 | 98.9% |
+| `ai/boarderanim` | `update__17cUpdateTurnBoard2P16cBoarderSequence` | 1256 | 97.3% |
+| `ai/boarderanim` | `update__17cUpdateNoneBoard2P16cBoarderSequence` | 8 | MATCH |
+| `ai/boarderanim` | `update__15cUpdateHoldMarkP16cBoarderSequence` | 104 | MATCH |
+| `ai/boarderanim` | `update__15cUpdateGateRockP16cBoarderSequence` | 88 | MATCH |
+| `ai/boarderanim` | `update__13cUpdateCrouchP16cBoarderSequence` | 88 | MATCH |
+| `ai/boarderanim` | `update__14cUpdatePrewindP16cBoarderSequence` | 2440 | 91.0% |
+| `ai/boarderanim` | `update__11cUpdateRailP16cBoarderSequence` | 568 | 94.9% |
+| `ai/boarderanim` | `update__11cUpdateNoneP16cBoarderSequence` | 8 | MATCH |
+| `ai/boarderanim` | `update__14cUpdateTakeoffP16cBoarderSequence` | 96 | MATCH |
+| `ai/boarderanim` | `expire__13cExpireInto37P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__13cExpireInto10P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__13cExpireInto05P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__13cExpireInto02P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__22cExpireIntoCruiseResetP16cBoarderSequenceP17cSkelSequenceListi` | 112 | MATCH |
+| `ai/boarderanim` | `expire__13cExpireInto50P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__20cExpireIntoSpinCycleP16cBoarderSequenceP17cSkelSequenceListi` | 424 | 96.6% |
+| `ai/boarderanim` | `expire__14cExpireIntoAirP16cBoarderSequenceP17cSkelSequenceListi` | 80 | MATCH |
+| `ai/boarderanim` | `expire__11cExpireUberP16cBoarderSequenceP17cSkelSequenceListi` | 464 | MATCH |
+| `ai/boarderanim` | `expire__11cExpireFadeP16cBoarderSequenceP17cSkelSequenceListi` | 192 | MATCH |
+| `ai/boarderanim` | `expire__24cExpireIntoCruiseByBoardP16cBoarderSequenceP17cSkelSequenceListi` | 80 | MATCH |
+| `ai/boarderanim` | `expire__13cExpireInto7CP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__13cExpireInto7BP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__10cExpireNopP16cBoarderSequenceP17cSkelSequenceListi` | 56 | MATCH |
+| `ai/boarderanim` | `writeToReplayFrame__11cAnimPlayerP14cBxReplayFrame` | 88 | MATCH |
+| `ai/boarderanim` | `readFromReplayFrame__11cAnimPlayerP14cBxReplayFrame` | 88 | MATCH |
+| `ai/boarderanim` | `newSequence__11cAnimPlayer` | 64 | MATCH |
+| `ai/boarderanim` | `updateAnimation__11cAnimPlayerf` | 208 | MATCH |
+| `ai/boarderanim` | `expireAnimation__11cAnimPlayer` | 224 | 84.3% |
 | `ai/boarderanim` | `blendBoarderPose` | 2408 | 79.0% |
-| `ai/boarderanim` | `updateBoarderPose` | 480 | 69.7% |
-| `ai/boarderanim` | `playBoarderClip__Fiiii` | 12496 | MATCH |
-| `ai/boarderanim` | `setClipHandlers` | 1552 | MATCH |
-| `ai/boarderanim` | `func_001503F8` | 72 | 97.2% |
-| `ai/boarderanim` | `getClipState__FP14cUnknown151980i` | 32 | MATCH |
-| `ai/boarderanim` | `func_00150460__FP14cUnknown151980` | 72 | MATCH |
-| `ai/boarderanim` | `func_001504A8` | 928 | 97.5% |
-| `ai/boarderanim` | `func_00150848` | 456 | MATCH |
-| `ai/boarderanim` | `func_00150A10` | 592 | MATCH |
-| `ai/boarderanim` | `func_00150C60` | 456 | MATCH |
-| `ai/boarderanim` | `reset__14cUnknown151980` | 80 | MATCH |
-| `ai/boarderanim` | `getClipProgress__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isAtClipStart__14cUnknown151980` | 64 | MATCH |
-| `ai/boarderanim` | `func_00150EE0__14cUnknown151980` | 48 | MATCH |
-| `ai/boarderanim` | `isClipFinished__14cUnknown151980` | 96 | MATCH |
-| `ai/boarderanim` | `func_00150F70` | 256 | 92.7% |
-| `ai/boarderanim` | `func_00151070` | 256 | 92.7% |
-| `ai/boarderanim` | `func_00151170` | 360 | 94.3% |
-| `ai/boarderanim` | `func_001512D8__14cUnknown151928P16tUnknownPointers` | 24 | MATCH |
-| `ai/boarderanim` | `func_001512F0__FPv` | 160 | MATCH |
-| `ai/boarderanim` | `func_00151390` | 168 | MATCH |
-| `ai/boarderanim` | `func_00151438` | 168 | MATCH |
-| `ai/boarderanim` | `func_001514E0__FPv` | 168 | MATCH |
-| `ai/boarderanim` | `func_00151588` | 168 | MATCH |
-| `ai/boarderanim` | `func_00151630` | 168 | MATCH |
-| `ai/boarderanim` | `func_001516D8` | 168 | MATCH |
-| `ai/boarderanim` | `func_00151780` | 168 | MATCH |
-| `ai/boarderanim` | `func_00151828` | 168 | MATCH |
-| `ai/boarderanim` | `_GLOBAL_$I$initClipState__Fiiiiiii` | 88 | MATCH |
-| `ai/boarderanim` | `func_00151928__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151930__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151938__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151940__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151948__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151950__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151958__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151960__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151968__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151970__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `func_00151978__14cUnknown151928` | 8 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent14JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent14Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent13JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent13Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent12JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent12Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent11JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent11Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent10JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent10Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent9JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent9Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent8JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent8Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent7JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent7Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent6JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent6Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent5JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent5Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent4JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent4Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent3JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent3Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent2JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent2Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent1JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent1Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent0JustSet__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimEvent0Set__14cUnknown151980` | 56 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory19__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory18__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory17__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory16__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory15__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory14__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory13__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory12__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory11__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory10__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory9__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory8__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory7__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory6__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory5__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory4__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory3__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory2__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory1__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimCategory0__14cUnknown151980` | 40 | MATCH |
-| `ai/boarderanim` | `func_00152330__14cUnknown151980` | 80 | MATCH |
+| `ai/boarderanim` | `setupAnimation__11cAnimPlayer` | 480 | 67.0% |
+| `ai/boarderanim` | `play__10cRiderAnimiii` | 12496 | MATCH |
+| `ai/boarderanim` | `setHandlers__10cRiderAnimP16cBoarderSequence` | 1552 | MATCH |
+| `ai/boarderanim` | `func_001503F8__11cAnimPlayer` | 72 | 97.2% |
+| `ai/boarderanim` | `getClipState__11cAnimPlayeri` | 32 | MATCH |
+| `ai/boarderanim` | `func_00150460__10cRiderAnim` | 72 | MATCH |
+| `ai/boarderanim` | `func_001504A8__10cRiderAnim` | 928 | 97.5% |
+| `ai/boarderanim` | `func_00150848__10cRiderAnim` | 456 | MATCH |
+| `ai/boarderanim` | `func_00150A10__10cRiderAnim` | 592 | MATCH |
+| `ai/boarderanim` | `func_00150C60__10cRiderAnim` | 456 | MATCH |
+| `ai/boarderanim` | `reset__10cRiderAnim` | 80 | MATCH |
+| `ai/boarderanim` | `getClipProgress__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isAtClipStart__11cAnimPlayer` | 64 | MATCH |
+| `ai/boarderanim` | `func_00150EE0__11cAnimPlayer` | 48 | MATCH |
+| `ai/boarderanim` | `isClipFinished__11cAnimPlayer` | 96 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEventSet__11cAnimPlayeri` | 256 | 92.7% |
+| `ai/boarderanim` | `isCurrentAnimEventJustSet__11cAnimPlayeri` | 256 | 92.7% |
+| `ai/boarderanim` | `__9cHairAnimi` | 360 | 94.3% |
+| `ai/boarderanim` | `setHandlers__9cHairAnimP16cBoarderSequence` | 24 | MATCH |
+| `ai/boarderanim` | `func_001512F0__9cHairAnim` | 160 | MATCH |
+| `ai/boarderanim` | `func_00151390__9cHairAnim` | 168 | MATCH |
+| `ai/boarderanim` | `func_00151438__9cHairAnim` | 168 | MATCH |
+| `ai/boarderanim` | `func_001514E0__9cHairAnim` | 168 | MATCH |
+| `ai/boarderanim` | `func_00151588__9cHairAnim` | 168 | MATCH |
+| `ai/boarderanim` | `func_00151630__9cHairAnim` | 168 | MATCH |
+| `ai/boarderanim` | `func_001516D8__9cHairAnim` | 168 | MATCH |
+| `ai/boarderanim` | `func_00151780__9cHairAnim` | 168 | MATCH |
+| `ai/boarderanim` | `func_00151828__9cHairAnim` | 168 | MATCH |
+| `ai/boarderanim` | `_GLOBAL_$I$initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 88 | MATCH |
+| `ai/boarderanim` | `func_00151928__9cHairAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151930__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151938__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151940__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151948__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151950__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151958__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151960__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151968__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151970__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `func_00151978__10cRiderAnim` | 8 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent14JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent14Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent13JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent13Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent12JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent12Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent11JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent11Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent10JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent10Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent9JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent9Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent8JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent8Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent7JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent7Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent6JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent6Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent5JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent5Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent4JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent4Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent3JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent3Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent2JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent2Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent1JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent1Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent0JustSet__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimEvent0Set__11cAnimPlayer` | 56 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory19__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory18__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory17__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory16__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory15__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory14__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory13__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory12__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory11__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory10__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory9__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory8__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory7__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory6__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory5__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory4__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory3__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory2__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory1__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `isCurrentAnimCategory0__11cAnimPlayer` | 40 | MATCH |
+| `ai/boarderanim` | `func_00152330__11cAnimPlayer` | 80 | MATCH |
 | `main/gamedata` | `compareTips__FPC14tUnknown27BFE8T0` | 16 | MATCH |
 | `main/gamedata` | `__9cGameData` | 48 | MATCH |
 | `main/gamedata` | `_$_9cGameData` | 64 | MATCH |
@@ -5194,8 +5194,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animblend` | `getNext__14tUnknown1EAC20` | 8 | MATCH |
 | `animation/animblend` | `unlink__14tUnknown1EAC20` | 40 | MATCH |
 | `animation/animblend` | `func_001EADB0__14tUnknown1EAC20P14tUnknown1EAC20` | 32 | MATCH |
-| `animation/animblend` | `func_001EADD0__14tUnknown1EAAF0` | 72 | 80.0% |
-| `animation/animblend` | `func_001EAE18__14tUnknown1EAAF0` | 8 | MATCH |
+| `animation/animblend` | `reset__14tUnknown1EAAF0` | 72 | 80.0% |
+| `animation/animblend` | `release__14tUnknown1EAAF0` | 8 | MATCH |
 | `animation/animblend` | `__14tUnknown1EAAF0` | 96 | 95.0% |
 | `_Unknown/tu_001EAE80` | `func_001EAE80__Fi` | 88 | MATCH |
 | `_Unknown/tu_001EAE80` | `func_001EAED8__Fv` | 176 | MATCH |

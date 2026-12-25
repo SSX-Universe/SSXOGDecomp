@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ai/boarderanim.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "ui/overlaytextcolours.h"
@@ -137,7 +138,6 @@ void func_001E9510(tUnknown1E8970* loader, int flags);
 extern "C" void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void debug_printf(const char* format, ...);
 extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai);
-extern "C" void updateBoarderPose(void* player);
 extern "C" int func_00154078(cGameData* table);
 int getShowoffMedal(int arg, int track);
 int getRaceMedal(int place);
@@ -1524,9 +1524,9 @@ void cPostAI::poseRiders()
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         cBoarder* boarder = D_002852F8.getGame()->getRider(i);
         if (isRiderLoaded(boarder)) {
-            updateBoarderPose(boarder->Unknown6CF4);
+            boarder->Unknown6CF4->setupAnimation();
             if (boarder->Unknown6CF8) {
-                updateBoarderPose(boarder->Unknown6CF8);
+                boarder->Unknown6CF8->setupAnimation();
             }
             boarder->updateSkeleton();
         }
