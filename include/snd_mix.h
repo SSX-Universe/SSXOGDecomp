@@ -19,7 +19,7 @@ struct SFILTERNODE {
 // A software voice (0x54 bytes).
 struct SNDMIXVOICE {
     /* 0x00 */ volatile unsigned char status; // 0 unused, 1 set up, 2 playing
-    /* 0x01 */ volatile signed char gainchanged;
+    /* 0x01 */ signed char gainchanged;
     /* 0x02 */ char Unknown02[2];
     /* 0x04 */ float fxlevel;
     /* 0x08 */ float fxgain; // worked out from level and fxlevel
