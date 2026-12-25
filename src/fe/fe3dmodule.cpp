@@ -351,25 +351,21 @@ INCLUDE_ASM("fe/fe3dmodule", arcTangent2__Fff);
 // The angle of (x, y): an arc tangent over all four quarters.
 float arcTangent2(float y, float x)
 {
-    float from = y;
     if (x == 0.0f) {
-        if (from == 0.0f) {
-            return from;
+        if (y == 0.0f) {
+            return y;
         }
-        if (!(0.0f <= from)) {
-            return -1.5707964f;
-        }
-        return 1.5707964f;
+        return y >= 0.0f ? 1.5707964f : -1.5707964f;
     }
-    y = EA::Math::fATan(from / x);
+    float angle = EA::Math::fATan(y / x);
     if (x < 0.0f) {
-        if (0.0f < from) {
-            y += 3.1415927f;
+        if (y > 0.0f) {
+            angle += 3.1415927f;
         } else {
-            y -= 3.1415927f;
+            angle -= 3.1415927f;
         }
     }
-    return y;
+    return angle;
 }
 #endif
 
@@ -708,7 +704,6 @@ extern "C" void drawFrameRate(tFE3DModule* module)
 
 INCLUDE_ASM("fe/fe3dmodule", initCamera__11tFE3DModule);
 #ifdef SKIP_ASM
-// 99%: the same code; check_func pairs the callee differently.
 void tFE3DModule::initCamera()
 {
     Unknown498.add(0);
@@ -783,7 +778,6 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
 
 INCLUDE_ASM("fe/fe3dmodule", unloadFrontEnd__11tFE3DModule);
 #ifdef SKIP_ASM
-// 99%: the same code; check_func pairs one reference differently.
 void tFE3DModule::unloadFrontEnd()
 {
     freeCourse(&gCourseData);

@@ -2684,12 +2684,11 @@ void cPS2GraphicsMan::SetVu1Program(int value, int value2)
 
 INCLUDE_ASM("render/ps2graphicsman", InitFlareQueues__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 95.5%: checked against the assembly; the behaviour is the same; the pointer tables are written through casts and
-// retail keeps other base addresses in the loops.
 void cPS2GraphicsMan::InitFlareQueues()
 {
-    char* p = new (D_002B73B0, 0) char[0x4800];
-    FlareReadBuffer = p;
+    char* buffer = new (D_002B73B0, 0) char[0x4800];
+    FlareReadBuffer = buffer;
+    char* p = buffer;
     for (int i = 0; i < 2; i++) {
         NumFlares[0][i] = 0;
         NumFlares[1][i] = 0;

@@ -1384,7 +1384,8 @@ void cReplay::endHighlight()
             if (other != RecordingHighlight) {
                 unsigned int tick = other->Frame->FrameStartTick;
                 if (tick >= start && tick < end) {
-                    int over = other->Unknown04 - static_cast<int>(end - tick);
+                    int over = end - tick;
+                    over = other->Unknown04 - over;
                     if (over > 0) {
                         RecordingHighlight->Unknown04 += over;
                     }
@@ -2070,7 +2071,6 @@ int cBxReplayFrame::getCapacity()
 
 INCLUDE_ASM("replay/replay", loadBlock__14cBxReplayFramePPcPCc);
 #ifdef SKIP_ASM
-// 95.4%: checked against the assembly; register use
 // Reads a saved frame's blocks: header is what was saved before them, *data moves past them.
 bool cBxReplayFrame::loadBlock(char** data, const char* header)
 {
@@ -2089,8 +2089,9 @@ bool cBxReplayFrame::loadBlock(char** data, const char* header)
         MEM_copy(block->Data, *data, 0x3FC);
         *data += 0x3FC;
     }
+    ASSERT(WriteBlock);
     Size = save.Size;
-    WriteData = reinterpret_cast<char*>(WriteBlock) + (save.Offset + 4);
+    WriteData = &WriteBlock->Data[save.Offset];
     readRewind();
     return true;
 }
@@ -2652,12 +2653,14 @@ void cReplay::stopAutoReplay()
 }
 #endif
 
+#ifdef SKIP_ASM
+static inline bool isStateValid(int state) { return state != 0 && state < 10; }
+#endif
 INCLUDE_ASM("replay/replay", isCameraTarget__7cReplayP8cBoarder);
 #ifdef SKIP_ASM
-// 95.6%: retail keeps the unused result of the state test (one instruction)
 bool cReplay::isCameraTarget(cBoarder* rider)
 {
-    ASSERT(State != 0 && State < 10);
+    ASSERT(isStateValid(State));
     if (rider) {
         float a, b, c, d;
         int index;

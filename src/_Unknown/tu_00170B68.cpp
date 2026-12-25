@@ -468,7 +468,6 @@ int cFE3DCharSelScreen::getRiderForObject(int id)
 }
 #endif
 
-static inline int isUnder(int value, int limit) { return value < limit; }
 INCLUDE_ASM("_Unknown/tu_00170B68", addScreenEntries__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // 93.6%: checked against the assembly; registers and two reloads

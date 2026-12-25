@@ -306,10 +306,11 @@ void startDiscTransfer()
 
 INCLUDE_ASM("util/discfilesys", discReadThread__Fv);
 #ifdef SKIP_ASM
-// 96.0%: retail keeps -1 in a saved register.
 // The reading thread.
 void discReadThread()
 {
+    int none = -1; // set before the loop, and the unused words are part of retail's frame
+    int unused[2];
     tDiscRead* read = &gDisc.Read;
     for (;;) {
         WaitSema(gDisc.Semaphore);
@@ -353,7 +354,7 @@ void discReadThread()
             if (gDiscTransferCallback) {
                 gDiscTransferCallback(gDiscReadFile, 0, 0);
             }
-            gDisc.Timeout = -1;
+            gDisc.Timeout = none;
             gDisc.Callback(1);
         }
     }
@@ -382,13 +383,14 @@ int recoverDiscRead()
             FlushCache(0);
             if (!error) {
                 for (long i = 0; i < delay; i++) {}
+                long wait = 0xFFFFF;
                 while (gDisc.Read.Sectors) {
                     func_00249410(0);
                     func_002486D0(gDisc.Read.Sector, 1,
                                   gDisc.Flags & 1 ? static_cast<void*>(gDisc.Buffer)
                                                        : static_cast<void*>(gDisc.Read.Dest),
                                   &gDisc.Mode);
-                    int busy;
+                    int busy = 0;
                     do {
                         busy = func_00248F88(1);
                         for (long i = 0; i < 0x100000; i++) {}

@@ -436,22 +436,25 @@ int cFE3DOptionScreen::process()
         case 0x16E:
             openOptionPopup();
             break;
+        default:
+            break;
         }
     }
     if (buttons & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
+        tFE3DModule* module = UnknownB50;
         UnknownB58 = 1;
-        switch (getCursorId(UnknownB50->Unknown46C)) {
+        switch (getCursorId(module->Unknown46C)) {
         case 0x100:
         case 0x16C:
         case 0x16E:
-            UnknownB34 = 1;
             UnknownB30 = 1;
+            UnknownB34 = 1;
             break;
         case 0x16D: {
             UnknownB60->open();
-            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             UnknownB50->Unknown4EC = 3;
+            cFE3DScreen* screen = UnknownB50->UnknownScreen488;
             screen->UnknownB48 = getTweenValue();
             break;
         }
@@ -460,8 +463,8 @@ int cFE3DOptionScreen::process()
             UnknownB60->open();
             break;
         default:
-            UnknownB34 = 1;
             UnknownB30 = 1;
+            UnknownB34 = 1;
             hideEntries(0);
             openOptionPopup();
             unhighlightEntry(getCursorId(0), 0);

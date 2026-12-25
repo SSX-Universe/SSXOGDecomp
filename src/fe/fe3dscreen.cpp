@@ -917,11 +917,10 @@ void cFE3DScreen::scaleObject(int id, float scale)
 
 INCLUDE_ASM("fe/fe3dscreen", rotateObject__11cFE3DScreenifRC6t4vect);
 #ifdef SKIP_ASM
-// 96.30%: checked against the assembly; the behaviour is the same; float registers and the order of the element
-// stores
 void cFE3DScreen::rotateObject(int id, float angle, const t4vect& axis)
 {
     cFE3DObject* object = findObject(id);
+    t4Matrix& matrix = reinterpret_cast<t4Matrix&>(object->Unknown50);
     ASSERT(axis.w() == 0.0f);
     float s;
     float c;
@@ -930,10 +929,15 @@ void cFE3DScreen::rotateObject(int id, float angle, const t4vect& axis)
     float x = axis.x();
     float y = axis.y();
     float z = axis.z();
-    t4Matrix m(t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0.0f, t * y * x - s * z, t * y * y + c,
-               t * y * z + s * x, 0.0f, t * z * x + s * y, t * z * y - s * x, t * z * z + c, 0.0f, 0.0f, 0.0f, 0.0f,
-               1.0f);
-    reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
+    float tx = t * x;
+    float ty = t * y;
+    float tz = t * z;
+    float sx = s * x;
+    float sy = s * y;
+    float sz = s * z;
+    t4Matrix m(tx * x + c, tx * y + sz, tx * z - sy, 0.0f, ty * x - sz, ty * y + c, ty * z + sx, 0.0f,
+               tz * x + sy, tz * y - sx, tz * z + c, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    matrix *= m;
 }
 #endif
 

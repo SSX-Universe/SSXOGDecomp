@@ -451,12 +451,12 @@ void setTrackSelectMode(cFE3DScreen* screen, int mode)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillList__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 98.15%: checked against the assembly; the behaviour is the same; retail counts its loops down
 void cFE3DTrackSelectScreen::fillList()
 {
+    int i;
     switch (gTrackSelectMode) {
     case 0:
-        for (int i = 0; i < UnknownB6C; i++) {
+        for (i = 0; i < UnknownB6C; i++) {
             switch (UnknownB70[i]) {
             case 2:
             case 4:
@@ -489,8 +489,7 @@ void cFE3DTrackSelectScreen::fillList()
         hideObject(0x198);
         break;
     case 2:
-        int count = UnknownB6C;
-        for (int i = 0; i < count; i++) {
+        for (i = 0; i < UnknownB6C; i++) {
             setLabel(UnknownB78[i], "Unknown");
         }
         hideObject(0x130);
@@ -557,7 +556,6 @@ void cFE3DTrackSelectScreen::moveRankObjects()
 
 INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 96.05%: checked against the assembly; the behaviour is the same; a few instructions in another order
 void cFE3DTrackSelectScreen::addScreenEntries()
 {
     addScreenObjects(1, 0xFF);
@@ -577,7 +575,8 @@ void cFE3DTrackSelectScreen::addScreenEntries()
     addHiddenObject(0x187, 0xC);
     addHiddenObject(0x18A, 0xC);
     addHiddenObject(0x189, 0xC);
-    for (int i = 0; i < 9; i++) {
+    int i;
+    for (i = 0; i < 9; i++) {
         if (D_002837B0[i] != -1) {
             addHiddenObject(D_002837B0[i], 9);
         }
@@ -585,15 +584,15 @@ void cFE3DTrackSelectScreen::addScreenEntries()
     updateCourseMarks();
     UnknownB28 = D_002838A0;
     UnknownB2C = D_00283AB8;
-    for (int j = 0; j < 4; j++) {
-        UnknownB78[j]->Unknown10 = 1;
+    for (i = 0; i < 4; i++) {
+        UnknownB78[i]->Unknown10 = 1;
     }
     fillList();
     updateModeItems();
     if (gTrackSelectMode != 2) {
         UnknownB34 = 0;
-        UnknownB30 = 1;
         UnknownB5C = 1;
+        UnknownB30 = 1;
     } else {
         inputList(0);
     }
@@ -2294,8 +2293,8 @@ int cFE3DCharCustScreen::process()
             UnknownB90->updateBoardClip();
         }
         if (UnknownBB0) {
-            UnknownB34 = 1;
             UnknownB30 = 1;
+            UnknownB34 = 1;
             return onInput(0);
         }
         if (UnknownBC4) {
@@ -2344,16 +2343,16 @@ int cFE3DCharCustScreen::process()
                 gpBXAudio->PlayFrontEndSelect();
                 closeMessageBox();
                 if (UnknownB30) {
-                    UnknownB30 = 0;
                     Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+                    UnknownB30 = 0;
                 }
                 UnknownBBC = 0;
             }
             return 0;
         }
         if (UnknownB30) {
-            UnknownB30 = 0;
             Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+            UnknownB30 = 0;
         }
         int before = getCursorId(player);
         inputMenu(player);
@@ -2427,8 +2426,8 @@ int cFE3DCharCustScreen::process()
         }
         hideObject(0x325);
         if (UnknownB30) {
-            UnknownB30 = 0;
             Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
+            UnknownB30 = 0;
         }
         delete UnknownBC8;
         UnknownBC8 = 0;

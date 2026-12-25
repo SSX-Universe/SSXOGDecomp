@@ -953,7 +953,9 @@ int cExpireIntoSpinCycle::expire(cBoarderSequence* state, cSkelSequenceList* lis
         return state->Rider->Anim->play(0x5E, 0, 5);
     } else if (id == 0xB7) {
         return state->Rider->Anim->play(0x5D, 0, 5);
-    } else if (isState0xAE(id) || isState0xAF(id)) {
+    } else if (id == 0xAE) {
+        return state->Rider->Anim->play(0x52, 0, 5);
+    } else if (id == 0xAF) {
         return state->Rider->Anim->play(0x52, 0, 5);
     }
     return id;

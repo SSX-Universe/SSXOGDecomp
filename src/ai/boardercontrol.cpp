@@ -174,12 +174,13 @@ void cBoarder::releaseJump()
     if (IsRidingFakie) {
         side = -side;
     }
-    cSpinControlState* spin = static_cast<cSpinControl*>(Handler);
-    spin->SpinSpeed = forward;
+    register cSpinControlState* spin = &reinterpret_cast<cSpinControlState&>(*static_cast<cSpinControl*>(Handler));
     spin->FlipSpeed = side;
+    spin->SpinSpeed = forward;
     PrewindSpin.clear();
     PrewindFlip.clear();
-    static_cast<cSpinControl*>(Handler)->IsLateSpin = 0.0f;
+    cSpinControl* handler = static_cast<cSpinControl*>(Handler);
+    handler->IsLateSpin = 0.0f;
     Unknown6CF4->playPrewindRelease();
     setControlState(0x10);
 }
