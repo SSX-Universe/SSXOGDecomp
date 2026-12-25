@@ -1692,25 +1692,34 @@ void cFE3DBoardObject::storeChoice()
 
 INCLUDE_ASM("_Unknown/tu_00177900", loadChoice__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 76.04%: checked against the assembly; the same calls and tests; the loops are laid out another way
+// 82.3%: checked against the assembly; the same calls and tests; the third loop is laid out another way
 void cFE3DBoardObject::loadChoice()
 {
     Board = gGameData.getBoard(static_cast<signed char>(Unknown298));
     Outfit = gGameData.getOutfit(static_cast<signed char>(Unknown298));
     if (!gGameData.hasBoard(static_cast<signed char>(Unknown298), Board)) {
-        int i = 0;
-        while (i < 0xB && !gGameData.hasBoard(static_cast<signed char>(Unknown298), i)) {
-            i++;
+        int i;
+        for (i = 0; i < 0xB; i++) {
+            if (gGameData.hasBoard(static_cast<signed char>(Unknown298), i)) {
+                break;
+            }
         }
-        Board = i < 0xB ? i : 0;
+        if (i >= 0xB) {
+            i = 0;
+        }
+        Board = i;
     }
     if (!gGameData.hasOutfit(static_cast<signed char>(Unknown298), Outfit)) {
-        int i = 0;
-        while (i < 4 && !gGameData.hasOutfit(static_cast<signed char>(Unknown298), i)) {
-            i++;
+        int i;
+        for (i = 0; i < 4; i++) {
+            if (gGameData.hasOutfit(static_cast<signed char>(Unknown298), i)) {
+                break;
+            }
         }
-        ASSERT(i < 4);
-        Outfit = i < 4 ? i : 0;
+        if (i >= 4) {
+            i = 0;
+        }
+        Outfit = i;
     }
     if (static_cast<signed char>(Unknown298) == 1) {
         int chosen = Outfit;

@@ -65,6 +65,7 @@ static inline int tagId(unsigned long tag) { return static_cast<int>(tag >> 28) 
 static inline void relocateTag(char* data, const char* start)
 {
     unsigned long tag = *reinterpret_cast<unsigned long*>(data);
+    ASSERT(tagId(tag) == 2);
     unsigned long address = reinterpret_cast<unsigned long>(start) + static_cast<int>(tag >> 32);
     *reinterpret_cast<unsigned long*>(data) = address << 32 | (tag & 0xFFFF0000u);
 }
@@ -236,7 +237,7 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleColourPackets);
 #ifdef SKIP_ASM
 // Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
 // links; returns where the chain ends (descriptive reading).
-// 54.53%: registers, the packet-length arithmetic and the assertions operands
+// 59.2%: registers, the packet-length arithmetic and the assertions operands
 char* scaleColourPackets(char* data, float scale)
 {
     char* start = data;
@@ -279,7 +280,7 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleStripPackets);
 #ifdef SKIP_ASM
 // The same for a chain whose first packet lists strips: each entry gives how many positions to scale and how many
 // to pass over.
-// 52.14%: registers, the packet-length arithmetic and the assertions operands
+// 62.6%: registers, the packet-length arithmetic and the assertions operands
 char* scaleStripPackets(char* data, float scale)
 {
     char* start = data;
@@ -313,7 +314,7 @@ char* scaleStripPackets(char* data, float scale)
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scalePositionPackets);
 #ifdef SKIP_ASM
 // The same for a chain whose second packet holds only positions.
-// 60.84%: registers, the packet-length arithmetic and the assertions operands
+// 58.6%: registers, the packet-length arithmetic and the assertions operands
 char* scalePositionPackets(char* data, float scale)
 {
     char* start = data;
