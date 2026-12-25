@@ -336,8 +336,8 @@ INCLUDE_ASM("util/debugmenu", onGainFocus__10cDebugMenuP8cMenuSys);
 #ifdef SKIP_ASM
 void cDebugMenu::onGainFocus(cMenuSys* menuSys)
 {
-    D_002C56E8->PauseAudio();
-    D_002C56E8->func_001FD3C8();
+    gpBXAudio->PauseAudio();
+    gpBXAudio->func_001FD3C8();
     cMenu::onGainFocus(menuSys);
 }
 #endif
@@ -348,7 +348,7 @@ void cDebugMenu::onLoseFocus()
 {
     if (!MenuSys->MenuDepth && !D_002852F8.getGame()->IsLeaving) {
         bxLogPrint("Resume\n");
-        D_002C56E8->ResumeAudio();
+        gpBXAudio->ResumeAudio();
     }
     if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->Loaded) {
         D_002852F8.getGame()->OverlayMan->showOverlay(9, -1);
@@ -368,11 +368,11 @@ cSoundVolumeMenu::cSoundVolumeMenu()
       PresetItem(kSoundItem_Preset, &Preset, "Presets", 6, PresetNames), LanguageItem(kSoundItem_Language, &Language, "Language", 4, LanguageNames),
       SongItem(kSoundItem_Song)
 {
-    Preset = D_002C56E8->mPreset;
-    MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
-    MusicVolume = static_cast<int>(D_002C56E8->Unknown8B6DC);
-    SFXVolume = static_cast<int>(D_002C56E8->Unknown8B6E4);
-    PAVolume = static_cast<int>(D_002C56E8->Unknown8B6E0);
+    Preset = gpBXAudio->mPreset;
+    MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
+    MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
+    SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
+    PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
     func_0018D378();
     addItem(&MasterVolumeItem, -1);
     addItem(&MusicVolumeItem, -1);
@@ -387,14 +387,14 @@ INCLUDE_ASM("util/debugmenu", func_0018D378__16cSoundVolumeMenu);
 #ifdef SKIP_ASM
 void cSoundVolumeMenu::func_0018D378()
 {
-    int count = D_002C56E8->getNumActiveSongs();
+    int count = gpBXAudio->getNumActiveSongs();
     for (int i = 0; i < count; i++) {
-        Songs[i].Text = D_002C56E8->SongNames[D_002C56E8->CurrentSong];
+        Songs[i].Text = gpBXAudio->SongNames[gpBXAudio->CurrentSong];
         Songs[i].Value = i;
-        D_002C56E8->func_00207268();
+        gpBXAudio->func_00207268();
     }
     Song = 0;
-    D_002C56E8->MUSIC_SelectSong(0);
+    gpBXAudio->MUSIC_SelectSong(0);
     SongItem.setEnumTags(count, Songs);
     SongItem.setEnum(&Song);
     SongItem.setCaption("Music Selection");
@@ -416,27 +416,27 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
     case kSoundItem_MasterVolume:
-        D_002C56E8->func_001FABC8(bracket(0.0f, MasterVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->func_001FABC8(bracket(0.0f, MasterVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_MusicVolume:
-        D_002C56E8->func_001FAC48(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->func_001FAC48(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_SFXVolume:
-        D_002C56E8->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_PAVolume:
-        D_002C56E8->func_001FACA0(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->func_001FACA0(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_Preset:
-        D_002C56E8->func_00204108(Preset);
-        MasterVolume = static_cast<int>(D_002C56E8->Unknown8B6D8);
-        MusicVolume = static_cast<int>(D_002C56E8->Unknown8B6DC);
-        SFXVolume = static_cast<int>(D_002C56E8->Unknown8B6E4);
-        PAVolume = static_cast<int>(D_002C56E8->Unknown8B6E0);
+        gpBXAudio->func_00204108(Preset);
+        MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
+        MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
+        SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
+        PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
         break;
     case kSoundItem_Song:
-        D_002C56E8->MUSIC_SelectSong(Song);
-        D_002C56E8->func_001FCDA0();
+        gpBXAudio->MUSIC_SelectSong(Song);
+        gpBXAudio->func_001FCDA0();
         break;
     }
 }

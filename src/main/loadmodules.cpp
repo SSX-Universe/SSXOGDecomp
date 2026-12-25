@@ -266,7 +266,7 @@ INCLUDE_ASM("main/loadmodules", __14cUnknown2171B0i);
 #ifdef SKIP_ASM
 cUnknown2171B0::cUnknown2171B0(int track)
 {
-    D_002C56E8->func_001FC6C0();
+    gpBXAudio->func_001FC6C0();
     Track = track;
     switch (track) {
     case 0:
@@ -324,7 +324,7 @@ INCLUDE_ASM("main/loadmodules", _$_14cUnknown2171B0);
 #ifdef SKIP_ASM
 cUnknown2171B0::~cUnknown2171B0()
 {
-    D_002C56E8->func_001FC918();
+    gpBXAudio->func_001FC918();
 }
 #endif
 

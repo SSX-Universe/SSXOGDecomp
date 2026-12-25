@@ -84,8 +84,8 @@ void func_0015C980();
 }
 extern tRaceRoster D_0027B810;
 extern char D_002795B8[];
-extern int D_00285A80[11]; // the buckets updated each frame, then merged, and those updated while paused
-extern int D_00285AB0[3];
+extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
+extern int kPausedUpdateBuckets[3];
 extern int D_002C4E40[1];
 extern float D_0028AD40[];
 
@@ -141,7 +141,7 @@ void func_001CB670(cUnknown2913B0* state);
 int SYNCTASK_run(int value);
 }
 void func_001BF350(cGame* game);
-extern cPadCache D_00285290;
+extern cPadCache gPadCache;
 
 // Descriptive names: inlines of the original, inferred from the repeated code (also in the debug menu's file). The
 // draw state's colour is read before the brightness is set and put back after it.
@@ -371,8 +371,8 @@ void cGame::Init()
     tUnknownPadOptions* options = reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&gGameData) + 0x714);
     D_002C5938.func_0021B630();
     D_00295E90.func_00168750(0);
-    D_00285290.GetPad(0)->setMotorsOn(options->Rumble[0] != 0);
-    D_00285290.GetPad(1)->setMotorsOn(options->Rumble[1] != 0);
+    gPadCache.GetPad(0)->setMotorsOn(options->Rumble[0] != 0);
+    gPadCache.GetPad(1)->setMotorsOn(options->Rumble[1] != 0);
     LeaderView = 0;
     AIPaused = 0;
     DynamicLOD = false;
@@ -455,7 +455,7 @@ void cGame::Init()
         int c = name[i]; // to upper case
         name[i] = static_cast<unsigned int>(c - 'a') < 26 ? c - 0x20 : c;
     }
-    D_002C56E8->func_00206A00(name);
+    gpBXAudio->func_00206A00(name);
     if (D_0027B810.Mode == 6) {
         LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {
@@ -855,7 +855,7 @@ void cGame::func_00189640()
     }
     AI->restart();
     restartWorld(AIWorld);
-    D_002C56E8->func_001FA9F0();
+    gpBXAudio->func_001FA9F0();
     D_002852F8.func_001839D0(1);
 }
 #endif
@@ -879,7 +879,7 @@ void cGame::func_00189730()
     }
     AI->func_00100BB8();
     restartWorld(AIWorld);
-    D_002C56E8->func_001FA9F0();
+    gpBXAudio->func_001FA9F0();
     D_002852F8.func_001839D0(1);
 }
 #endif
@@ -894,8 +894,8 @@ void cGame::func_00189820()
     if (Replay) {
         gGameData.func_00156E40();
         if (Replay->Loaded) {
-            D_002C56E8->StartEvent();
-            D_002C56E8->PauseAudio();
+            gpBXAudio->StartEvent();
+            gpBXAudio->PauseAudio();
             OverlayMan->func_001A32E0(gGameData.Unknown1668);
             OverlayMan->showOverlay(9, -1);
             OverlayMan->getReplayOverlay()->func_001E5608(1);
@@ -913,7 +913,7 @@ void cGame::func_00189900()
 {
     DebugMenu = new ("DebugMenu", 0x80000000) cDebugMenu;
     func_00189820();
-    D_002C56E8->func_001FA0C8();
+    gpBXAudio->func_001FA0C8();
     D_002852F8.func_00184088();
     D_00295E90.func_00168740();
     setClearColour(&D_002913B0, ClearColour);
@@ -923,14 +923,14 @@ void cGame::func_00189900()
 
     int frames = 0;
     while (!IsLeaving) {
-        if (D_00285290.GetInputs()) {
+        if (gPadCache.GetInputs()) {
             func_00189C70();
             frames++;
         } else if (!IsLeaving && frames) {
             if (D_002913B0.func_001C3A08() && !IsLeaving) {
                 func_001BF350(this);
                 SYNCTASK_run(0);
-                reinterpret_cast<cUnknownAudioBase*>(D_002C56E8)->update(frames / 60.0f);
+                reinterpret_cast<cUnknownAudioBase*>(gpBXAudio)->update(frames / 60.0f);
                 frames = 0;
             }
         }
@@ -938,7 +938,7 @@ void cGame::func_00189900()
     while (!D_002913B0.func_001C3A58()) {
     }
     func_001CB670(&D_002913B0);
-    D_002C56E8->func_001FA8A8();
+    gpBXAudio->func_001FA8A8();
     D_002852F8.func_001839D0(0);
     delete DebugMenu;
     DebugMenu = 0;
@@ -973,11 +973,11 @@ void cGame::func_00189BA8()
 {
     if (isPaused()) {
         for (int i = 0; i < 3; i++) {
-            gBucketMan.updateBucket(D_00285AB0[i]);
+            gBucketMan.updateBucket(kPausedUpdateBuckets[i]);
         }
     } else {
         for (int i = 0; i < 11; i++) {
-            gBucketMan.updateBucket(D_00285A80[i]);
+            gBucketMan.updateBucket(kUpdateBuckets[i]);
         }
         for (int i = 0; i < 1; i++) {
             gBucketMan.mergeBucket(D_002C4E40[i]);
@@ -1009,7 +1009,7 @@ void cGame::func_00189C70()
             }
         }
         int pad = 0;
-        if (found || (D_00285290.func_00182690(&pad) == 0xD && AI->func_00100528(pad))) {
+        if (found || (gPadCache.func_00182690(&pad) == 0xD && AI->func_00100528(pad))) {
             if (D_002852F8.getGame()->OverlayMan->getReplayOverlay()->Flags) {
                 D_002852F8.getGame()->OverlayMan->getReplayOverlay()->func_001E5998(pad);
             } else {
@@ -1175,7 +1175,7 @@ void func_0018A210(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_00285A80[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
+int kUpdateBuckets[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
 
-int D_00285AB0[3] = { 8, 10, 12 };
+int kPausedUpdateBuckets[3] = { 8, 10, 12 };
 #endif

@@ -38,11 +38,11 @@ extern int D_002C582C;
 
 // Shift-JIS tables: the first code and first character of the digits, capitals and small letters, the codes of the
 // punctuation from the space on, and the characters of the 0x81 row from 0x8140 on.
-extern const unsigned short D_00298720[3][2];
+extern const unsigned short kSjisAsciiRanges[3][2];
 extern const unsigned short kSjisPunctuation[];
 extern const char kSJISPunctuationToAscii[];
 // The second byte the digits, capitals and small letters start at in the 0x82 row, each with its first character.
-extern const unsigned char D_002C5878[3][2];
+extern const unsigned char kSjisTrailRanges[3][2];
 
 // The icon.sys file of a save (Sony's sceMcIconSys). Size 0x3C4.
 struct tMemCardIconSys {
@@ -1394,7 +1394,7 @@ short asciiToShiftJIS(unsigned char c)
     if (offset != 0) {
         code = kSjisPunctuation[c - (offset + 0x1F)];
     } else {
-        code = D_00298720[range][0] + c - D_00298720[range][1];
+        code = kSjisAsciiRanges[range][0] + c - kSjisAsciiRanges[range][1];
     }
     return (code << 8) | (code >> 8);
 }
@@ -1421,7 +1421,7 @@ unsigned char shiftJISToAscii(int code)
         } else if (second >= 0x81 && second < 0x9B) {
             range = 2;
         }
-        return second - D_002C5878[range][0] + D_002C5878[range][1];
+        return second - kSjisTrailRanges[range][0] + kSjisTrailRanges[range][1];
     }
     return 0;
 }
@@ -1457,7 +1457,7 @@ const float kMemCardIconLightColour[3][4] = {
 
 const float kMemCardIconAmbient[4] = { 0.5f, 0.5f, 0.5f, 0.0f };
 
-const unsigned short D_00298720[3][2] = { { 0x824F, 0x30 }, { 0x8260, 0x41 }, { 0x8281, 0x61 } };
+const unsigned short kSjisAsciiRanges[3][2] = { { 0x824F, 0x30 }, { 0x8260, 0x41 }, { 0x8281, 0x61 } };
 
 const unsigned short kSjisPunctuation[36] = {
     0x8140, 0x8149, 0x8168, 0x8194, 0x8190, 0x8193, 0x8195, 0x8166, 0x8169, 0x816A, 0x8196, 0x817B, 0x8143, 0x817C,

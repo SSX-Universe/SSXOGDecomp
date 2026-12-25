@@ -16,7 +16,7 @@ struct SYNC_TRANSFER_OP {
 };
 
 extern int gDefaultBlockName; // the name of MEM_allocsize's blocks
-extern int D_002C5AC0; // the default memory flags
+extern int mb_default; // the default memory flags
 
 extern "C" {
 int BIG_locateentryz(void* a0, void* a1, void* a2, void* a3);
@@ -270,6 +270,6 @@ INCLUDE_ASM("realcore/file/cmn/syncfile", MEM_allocsize);
 #ifdef SKIP_ASM
 extern "C" void* MEM_allocsize(int size)
 {
-    return REAL__MEM_alloc(gDefaultBlockName, size, D_002C5AC0);
+    return REAL__MEM_alloc(gDefaultBlockName, size, mb_default);
 }
 #endif

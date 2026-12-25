@@ -84,7 +84,7 @@ INCLUDE_ASM("sound/streamsys", SetBigFile__15cStreamInstancePCc);
 // Opens a sound file's header.
 void cStreamInstance::SetBigFile(const char* path)
 {
-    D_002C5778->Unknown_2(!mBigHeader, "!mBigHeader", "source/sound/newsound/streamsys.cpp", 61);
+    SoundSys->Unknown_2(!mBigHeader, "!mBigHeader", "source/sound/newsound/streamsys.cpp", 61);
     libc__strcpy_newlib_(mFileName, path);
     mBigHeader = FILE_loadbigheader(mFileName, 0x10);
 }

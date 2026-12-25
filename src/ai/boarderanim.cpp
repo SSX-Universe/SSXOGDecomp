@@ -9,7 +9,7 @@
 #include "math/matrix3.h"
 #include "sound/bxaudio.h"
 
-extern cBXAudio* D_002C56E8; // the sound system object
+extern cBXAudio* gpBXAudio; // the sound system object
 #include "ui/overlaycolours.h"
 
 class cUnknown1EAC20Base;
@@ -3375,7 +3375,7 @@ int func_0014CD18(int self, int clip, int arg, int priority)
     if (result == 0x1A6) {
         return 0x1A6;
     }
-    D_002C56E8->func_001FCEB8(sound);
+    gpBXAudio->func_001FCEB8(sound);
     player->Unknown08 = result;
     return result;
 }

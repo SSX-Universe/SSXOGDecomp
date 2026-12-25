@@ -39,13 +39,13 @@ struct tFE3DTrickName { // descriptive name
 };
 class cCourseData;
 extern cCourseData gCourseData;
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern tFE3DTrickMark D_00284EA8[13];
 extern tFE3DTrickName D_00284128[];
 extern int D_00284DA8[];
 extern int D_00284DC8[];
 extern int D_00284E38[];
-extern const char* D_00284E58[];
+extern const char* kTrickBookPictures[];
 extern int D_00284E78[];
 extern int D_00284E98[];
 extern char D_00285070[];
@@ -118,7 +118,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 int cFE3DLoadScreen::func_0016DC60()
 {
-    if (D_002C56E8->isNarratorDone()) {
+    if (gpBXAudio->isNarratorDone()) {
         UnknownB3C->func_00168290();
     }
     return 0;
@@ -308,7 +308,7 @@ void cFE3DCharFlipbookScreen::func_00170A90()
     }
     UnknownC84 = 0;
     int* pages = reinterpret_cast<int*>(UnknownBB8);
-    UnknownC90 = ASYNCFILE_load(D_00284E58[UnknownBA0], 0);
+    UnknownC90 = ASYNCFILE_load(kTrickBookPictures[UnknownBA0], 0);
     UnknownC94 = 1;
     *reinterpret_cast<float*>(UnknownC98) = 0.0f;
     for (int j = 0; j < 10; j++) {
@@ -437,7 +437,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
         buttons &= 0xFFE1FFF0;
     }
     if ((buttons & 0x120) && !UnknownBB0) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         UnknownB3C->func_00168030();
         return 3;
     }
@@ -447,7 +447,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
     if ((buttons & 0x880) || ((buttons & 0x120) && UnknownBB0)) {
         UnknownBB0 ^= 1;
         if (UnknownBB0) {
-            D_002C56E8->func_00201138();
+            gpBXAudio->func_00201138();
             func_0017EE28(this, D_00284DC8[UnknownBA4 - UnknownBAC], 0x156);
             func_0016EAE0(0x156);
             for (int i = 0; i < 10; i++) {
@@ -507,7 +507,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 moved = 1;
             }
         } else {
-            D_002C56E8->func_001FAFA8();
+            gpBXAudio->func_001FAFA8();
         }
     }
     if (buttons & 0x100008) {
@@ -529,7 +529,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
             }
             moved++;
         } else {
-            D_002C56E8->func_001FAFA8();
+            gpBXAudio->func_001FAFA8();
         }
     }
     if (buttons & 0x20001) {
@@ -555,7 +555,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 func_0016EB08(0x31F);
             }
         } else {
-            D_002C56E8->func_001FAFA8();
+            gpBXAudio->func_001FAFA8();
         }
     }
     if (buttons & 0x40002) {
@@ -579,7 +579,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
                 func_0016EB08(0x321);
             }
         } else {
-            D_002C56E8->func_001FAFA8();
+            gpBXAudio->func_001FAFA8();
         }
     }
     if (before != UnknownBA4) {
@@ -588,7 +588,7 @@ int cFE3DCharFlipbookScreen::func_001709F8(int arg)
     }
     UnknownBAC = UnknownBA4 / 5 * 5 - UnknownBA8 * 5;
     if (moved) {
-        D_002C56E8->func_001FAEA0();
+        gpBXAudio->func_001FAEA0();
         func_0017EF40();
         func_0017F0F0();
         for (int i = 0; i < 11; i++) {
@@ -925,7 +925,7 @@ int D_00284E18[8] = { 2, 3, 7, 0, 1, 6, 5, 4 };
 int D_00284E38[8] = { 341, 340, 334, 339, 336, 338, 337, 335 };
 
 // Each rider's trick book picture.
-const char* D_00284E58[8] = {
+const char* kTrickBookPictures[8] = {
     "data/textures/tb_mac.ssh", "data/textures/tb_moby.ssh", "data/textures/tb_hiro.ssh",
     "data/textures/tb_kaori.ssh", "data/textures/tb_elise.ssh", "data/textures/tb_jp.ssh",
     "data/textures/tb_zoe.ssh", "data/textures/tb_jurg.ssh",

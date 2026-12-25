@@ -33,7 +33,7 @@ public:
     int Unknown08; // the clip's id
 };
 extern cGameData gGameData;
-extern int D_002C4738;
+extern int gReplayCameraRider;
 extern int gReplayCamera[];
 extern "C" int isScriptPlaying(void* camera);
 extern "C" void stopScript(void* camera);
@@ -343,7 +343,7 @@ void cResetWaitControl::update(const tControlCmd& cmd)
     if (cResetWaitControlState::WaitSec > 0.8f) {
         cReplay* replay = getReplay();
         if (replay) {
-            if (isPlayback(replay) && D_002C4738 == AIIndex) {
+            if (isPlayback(replay) && gReplayCameraRider == AIIndex) {
                 if (isScriptPlaying(gReplayCamera) || gReplayCamera[0xC]) {
                     stopScript(gReplayCamera);
                 }

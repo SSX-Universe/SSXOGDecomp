@@ -23,9 +23,9 @@ struct tUnknown27DDC0 {
     /* 0x4 */ int Unknown04;
 };
 
-extern tTip D_0027BFE8[70];
+extern tTip gTips[70];
 extern tUnknown27DDC0 D_0027DDC0[][4];
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 extern "C" int sprintf(char* out, const char* format, ...);
 tCourseEntry* func_00156F00(struct tCoursePart* part, int value, const struct tCourseEntry* source);
 extern int D_002C4680;
@@ -46,9 +46,9 @@ extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(co
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 
-extern tRiderDef D_0027C380[];
+extern tRiderDef gRiderRecords[];
 extern tBoardDef D_0027E0C0[];
-extern tRiderCourseDefs D_0027C920[];
+extern tRiderCourseDefs gBoardInfo[];
 extern int D_002C4664; // a flag that unlocks everything
 extern int D_002C4670;
 
@@ -68,7 +68,7 @@ static inline const unsigned short* getTextOf(cApplication* app, int id)
 
 INCLUDE_ASM("main/gamedata", func_00152380__FPC14tUnknown27BFE8T0);
 #ifdef SKIP_ASM
-// The order of two of the records at D_0027BFE8, as a sort wants it.
+// The order of two of the records at gTips, as a sort wants it.
 struct tUnknown27BFE8 {
     /* 0x0 */ int Unknown0;
     /* 0x4 */ int Unknown4;
@@ -113,220 +113,220 @@ INCLUDE_ASM("main/gamedata", func_00152440__9cGameData);
 // ours 0x80), so the constants sit in other registers
 void cGameData::func_00152440()
 {
-    D_0027BFE8[0].Text = getTextOf(&D_002852F8, 0x1EB);
-    D_0027BFE8[0].Mask = 0x71;
-    D_0027BFE8[0].Order = BXrand();
-    D_0027BFE8[1].Text = getTextOf(&D_002852F8, 0x1FB);
-    D_0027BFE8[1].Mask = 0x71;
-    D_0027BFE8[1].Order = BXrand();
-    D_0027BFE8[2].Text = getTextOf(&D_002852F8, 0x202);
-    D_0027BFE8[2].Mask = 0x71;
-    D_0027BFE8[2].Order = BXrand();
-    D_0027BFE8[3].Text = getTextOf(&D_002852F8, 0x1F6);
-    D_0027BFE8[3].Mask = 0x71;
-    D_0027BFE8[3].Order = BXrand();
-    D_0027BFE8[4].Text = getTextOf(&D_002852F8, 0x1FF);
-    D_0027BFE8[4].Mask = 0x71;
-    D_0027BFE8[4].Order = BXrand();
-    D_0027BFE8[5].Text = getTextOf(&D_002852F8, 0x206);
-    D_0027BFE8[5].Mask = 0x71;
-    D_0027BFE8[5].Order = BXrand();
-    D_0027BFE8[6].Text = getTextOf(&D_002852F8, 0x207);
-    D_0027BFE8[6].Mask = 0x71;
-    D_0027BFE8[6].Order = BXrand();
-    D_0027BFE8[7].Text = getTextOf(&D_002852F8, 0x208);
-    D_0027BFE8[7].Mask = 0x71;
-    D_0027BFE8[7].Order = BXrand();
-    D_0027BFE8[8].Text = getTextOf(&D_002852F8, 0x209);
-    D_0027BFE8[8].Mask = 0x71;
-    D_0027BFE8[8].Order = BXrand();
-    D_0027BFE8[9].Text = getTextOf(&D_002852F8, 0x20A);
-    D_0027BFE8[9].Mask = 0x71;
-    D_0027BFE8[9].Order = BXrand();
-    D_0027BFE8[10].Text = getTextOf(&D_002852F8, 0x20B);
-    D_0027BFE8[10].Mask = 0x71;
-    D_0027BFE8[10].Order = BXrand();
-    D_0027BFE8[11].Text = getTextOf(&D_002852F8, 0x20C);
-    D_0027BFE8[11].Mask = 0x71;
-    D_0027BFE8[11].Order = BXrand();
-    D_0027BFE8[12].Text = getTextOf(&D_002852F8, 0x20D);
-    D_0027BFE8[12].Mask = 0x71;
-    D_0027BFE8[12].Order = BXrand();
-    D_0027BFE8[13].Text = getTextOf(&D_002852F8, 0x20E);
-    D_0027BFE8[13].Mask = 0x71;
-    D_0027BFE8[13].Order = BXrand();
-    D_0027BFE8[14].Text = getTextOf(&D_002852F8, 0x20F);
-    D_0027BFE8[14].Mask = 0x71;
-    D_0027BFE8[14].Order = BXrand();
-    D_0027BFE8[15].Text = getTextOf(&D_002852F8, 0x210);
-    D_0027BFE8[15].Mask = 0x71;
-    D_0027BFE8[15].Order = BXrand();
-    D_0027BFE8[16].Text = getTextOf(&D_002852F8, 0x211);
-    D_0027BFE8[16].Mask = 0x71;
-    D_0027BFE8[16].Order = BXrand();
-    D_0027BFE8[17].Text = getTextOf(&D_002852F8, 0x212);
-    D_0027BFE8[17].Mask = 0x71;
-    D_0027BFE8[17].Order = BXrand();
-    D_0027BFE8[18].Text = getTextOf(&D_002852F8, 0x213);
-    D_0027BFE8[18].Mask = 0x71;
-    D_0027BFE8[18].Order = BXrand();
-    D_0027BFE8[19].Text = getTextOf(&D_002852F8, 0x214);
-    D_0027BFE8[19].Mask = 0x71;
-    D_0027BFE8[19].Order = BXrand();
-    D_0027BFE8[20].Text = getTextOf(&D_002852F8, 0x215);
-    D_0027BFE8[20].Mask = 0x71;
-    D_0027BFE8[20].Order = BXrand();
-    D_0027BFE8[21].Text = getTextOf(&D_002852F8, 0x216);
-    D_0027BFE8[21].Mask = 0x71;
-    D_0027BFE8[21].Order = BXrand();
-    D_0027BFE8[22].Text = getTextOf(&D_002852F8, 0x205);
-    D_0027BFE8[22].Mask = 0x71;
-    D_0027BFE8[22].Order = BXrand();
-    D_0027BFE8[23].Text = getTextOf(&D_002852F8, 0x1FD);
-    D_0027BFE8[23].Mask = 0x71;
-    D_0027BFE8[23].Order = BXrand();
-    D_0027BFE8[24].Text = getTextOf(&D_002852F8, 0x1FC);
-    D_0027BFE8[24].Mask = 0x71;
-    D_0027BFE8[24].Order = BXrand();
-    D_0027BFE8[25].Text = getTextOf(&D_002852F8, 0x1FA);
-    D_0027BFE8[25].Mask = 0x71;
-    D_0027BFE8[25].Order = BXrand();
-    D_0027BFE8[26].Text = getTextOf(&D_002852F8, 0x1F8);
-    D_0027BFE8[26].Mask = 0x71;
-    D_0027BFE8[26].Order = BXrand();
-    D_0027BFE8[27].Text = getTextOf(&D_002852F8, 0x217);
-    D_0027BFE8[27].Mask = 0x21;
-    D_0027BFE8[27].Order = BXrand();
-    D_0027BFE8[28].Text = getTextOf(&D_002852F8, 0x1E8);
-    D_0027BFE8[28].Mask = 0x21;
-    D_0027BFE8[28].Order = BXrand();
-    D_0027BFE8[29].Text = getTextOf(&D_002852F8, 0x21F);
-    D_0027BFE8[29].Mask = 0x72;
-    D_0027BFE8[29].Order = BXrand();
-    D_0027BFE8[30].Text = getTextOf(&D_002852F8, 0x1F5);
-    D_0027BFE8[30].Mask = 0x72;
-    D_0027BFE8[30].Order = BXrand();
-    D_0027BFE8[31].Text = getTextOf(&D_002852F8, 0x1F7);
-    D_0027BFE8[31].Mask = 0x72;
-    D_0027BFE8[31].Order = BXrand();
-    D_0027BFE8[32].Text = getTextOf(&D_002852F8, 0x218);
-    D_0027BFE8[32].Mask = 0x72;
-    D_0027BFE8[32].Order = BXrand();
-    D_0027BFE8[33].Text = getTextOf(&D_002852F8, 0x21A);
-    D_0027BFE8[33].Mask = 0x72;
-    D_0027BFE8[33].Order = BXrand();
-    D_0027BFE8[34].Text = getTextOf(&D_002852F8, 0x21B);
-    D_0027BFE8[34].Mask = 0x72;
-    D_0027BFE8[34].Order = BXrand();
-    D_0027BFE8[35].Text = getTextOf(&D_002852F8, 0x21C);
-    D_0027BFE8[35].Mask = 0x72;
-    D_0027BFE8[35].Order = BXrand();
-    D_0027BFE8[36].Text = getTextOf(&D_002852F8, 0x21D);
-    D_0027BFE8[36].Mask = 0x72;
-    D_0027BFE8[36].Order = BXrand();
-    D_0027BFE8[37].Text = getTextOf(&D_002852F8, 0x21E);
-    D_0027BFE8[37].Mask = 0x72;
-    D_0027BFE8[37].Order = BXrand();
-    D_0027BFE8[38].Text = getTextOf(&D_002852F8, 0x220);
-    D_0027BFE8[38].Mask = 0x22;
-    D_0027BFE8[38].Order = BXrand();
-    D_0027BFE8[39].Text = getTextOf(&D_002852F8, 0x200);
-    D_0027BFE8[39].Mask = 0x22;
-    D_0027BFE8[39].Order = BXrand();
-    D_0027BFE8[40].Text = getTextOf(&D_002852F8, 0x203);
-    D_0027BFE8[40].Mask = 0x22;
-    D_0027BFE8[40].Order = BXrand();
-    D_0027BFE8[41].Text = getTextOf(&D_002852F8, 0x1F9);
-    D_0027BFE8[41].Mask = 0x74;
-    D_0027BFE8[41].Order = BXrand();
-    D_0027BFE8[42].Text = getTextOf(&D_002852F8, 0x1FE);
-    D_0027BFE8[42].Mask = 0x74;
-    D_0027BFE8[42].Order = BXrand();
-    D_0027BFE8[43].Text = getTextOf(&D_002852F8, 0x201);
-    D_0027BFE8[43].Mask = 0x74;
-    D_0027BFE8[43].Order = BXrand();
-    D_0027BFE8[44].Text = getTextOf(&D_002852F8, 0x204);
-    D_0027BFE8[44].Mask = 0x74;
-    D_0027BFE8[44].Order = BXrand();
-    D_0027BFE8[45].Text = getTextOf(&D_002852F8, 0x221);
-    D_0027BFE8[45].Mask = 0x74;
-    D_0027BFE8[45].Order = BXrand();
-    D_0027BFE8[46].Text = getTextOf(&D_002852F8, 0x222);
-    D_0027BFE8[46].Mask = 0x74;
-    D_0027BFE8[46].Order = BXrand();
-    D_0027BFE8[47].Text = getTextOf(&D_002852F8, 0x223);
-    D_0027BFE8[47].Mask = 0x74;
-    D_0027BFE8[47].Order = BXrand();
-    D_0027BFE8[48].Text = getTextOf(&D_002852F8, 0x224);
-    D_0027BFE8[48].Mask = 0x74;
-    D_0027BFE8[48].Order = BXrand();
-    D_0027BFE8[49].Text = getTextOf(&D_002852F8, 0x225);
-    D_0027BFE8[49].Mask = 0x74;
-    D_0027BFE8[49].Order = BXrand();
-    D_0027BFE8[50].Text = getTextOf(&D_002852F8, 0x226);
-    D_0027BFE8[50].Mask = 0x74;
-    D_0027BFE8[50].Order = BXrand();
-    D_0027BFE8[51].Text = getTextOf(&D_002852F8, 0x227);
-    D_0027BFE8[51].Mask = 0x74;
-    D_0027BFE8[51].Order = BXrand();
-    D_0027BFE8[52].Text = getTextOf(&D_002852F8, 0x228);
-    D_0027BFE8[52].Mask = 0x74;
-    D_0027BFE8[52].Order = BXrand();
-    D_0027BFE8[53].Text = getTextOf(&D_002852F8, 0x229);
-    D_0027BFE8[53].Mask = 0x74;
-    D_0027BFE8[53].Order = BXrand();
-    D_0027BFE8[54].Text = getTextOf(&D_002852F8, 0x22A);
-    D_0027BFE8[54].Mask = 0x74;
-    D_0027BFE8[54].Order = BXrand();
-    D_0027BFE8[55].Text = getTextOf(&D_002852F8, 0x22B);
-    D_0027BFE8[55].Mask = 0x74;
-    D_0027BFE8[55].Order = BXrand();
-    D_0027BFE8[56].Text = getTextOf(&D_002852F8, 0x22C);
-    D_0027BFE8[56].Mask = 0x74;
-    D_0027BFE8[56].Order = BXrand();
-    D_0027BFE8[57].Text = getTextOf(&D_002852F8, 0x22D);
-    D_0027BFE8[57].Mask = 0x74;
-    D_0027BFE8[57].Order = BXrand();
-    D_0027BFE8[58].Text = getTextOf(&D_002852F8, 0x22E);
-    D_0027BFE8[58].Mask = 0x74;
-    D_0027BFE8[58].Order = BXrand();
-    D_0027BFE8[59].Text = getTextOf(&D_002852F8, 0x22F);
-    D_0027BFE8[59].Mask = 0x74;
-    D_0027BFE8[59].Order = BXrand();
-    D_0027BFE8[60].Text = getTextOf(&D_002852F8, 0x1EC);
-    D_0027BFE8[60].Mask = 0x74;
-    D_0027BFE8[60].Order = BXrand();
-    D_0027BFE8[61].Text = getTextOf(&D_002852F8, 0x1ED);
-    D_0027BFE8[61].Mask = 0x74;
-    D_0027BFE8[61].Order = BXrand();
-    D_0027BFE8[62].Text = getTextOf(&D_002852F8, 0x1EE);
-    D_0027BFE8[62].Mask = 0x74;
-    D_0027BFE8[62].Order = BXrand();
-    D_0027BFE8[63].Text = getTextOf(&D_002852F8, 0x1EF);
-    D_0027BFE8[63].Mask = 0x74;
-    D_0027BFE8[63].Order = BXrand();
-    D_0027BFE8[64].Text = getTextOf(&D_002852F8, 0x1F0);
-    D_0027BFE8[64].Mask = 0x74;
-    D_0027BFE8[64].Order = BXrand();
-    D_0027BFE8[65].Text = getTextOf(&D_002852F8, 0x1F1);
-    D_0027BFE8[65].Mask = 0x74;
-    D_0027BFE8[65].Order = BXrand();
-    D_0027BFE8[66].Text = getTextOf(&D_002852F8, 0x1F2);
-    D_0027BFE8[66].Mask = 0x74;
-    D_0027BFE8[66].Order = BXrand();
-    D_0027BFE8[67].Text = getTextOf(&D_002852F8, 0x219);
-    D_0027BFE8[67].Mask = 0x74;
-    D_0027BFE8[67].Order = BXrand();
-    D_0027BFE8[68].Text = getTextOf(&D_002852F8, 0x1F3);
-    D_0027BFE8[68].Mask = 0x14;
-    D_0027BFE8[68].Order = BXrand();
-    D_0027BFE8[69].Text = getTextOf(&D_002852F8, 0x1F4);
-    D_0027BFE8[69].Mask = 0x44;
-    D_0027BFE8[69].Order = BXrand();
-    func_0025A770(D_0027BFE8, 70, sizeof(tTip),
+    gTips[0].Text = getTextOf(&D_002852F8, 0x1EB);
+    gTips[0].Mask = 0x71;
+    gTips[0].Order = BXrand();
+    gTips[1].Text = getTextOf(&D_002852F8, 0x1FB);
+    gTips[1].Mask = 0x71;
+    gTips[1].Order = BXrand();
+    gTips[2].Text = getTextOf(&D_002852F8, 0x202);
+    gTips[2].Mask = 0x71;
+    gTips[2].Order = BXrand();
+    gTips[3].Text = getTextOf(&D_002852F8, 0x1F6);
+    gTips[3].Mask = 0x71;
+    gTips[3].Order = BXrand();
+    gTips[4].Text = getTextOf(&D_002852F8, 0x1FF);
+    gTips[4].Mask = 0x71;
+    gTips[4].Order = BXrand();
+    gTips[5].Text = getTextOf(&D_002852F8, 0x206);
+    gTips[5].Mask = 0x71;
+    gTips[5].Order = BXrand();
+    gTips[6].Text = getTextOf(&D_002852F8, 0x207);
+    gTips[6].Mask = 0x71;
+    gTips[6].Order = BXrand();
+    gTips[7].Text = getTextOf(&D_002852F8, 0x208);
+    gTips[7].Mask = 0x71;
+    gTips[7].Order = BXrand();
+    gTips[8].Text = getTextOf(&D_002852F8, 0x209);
+    gTips[8].Mask = 0x71;
+    gTips[8].Order = BXrand();
+    gTips[9].Text = getTextOf(&D_002852F8, 0x20A);
+    gTips[9].Mask = 0x71;
+    gTips[9].Order = BXrand();
+    gTips[10].Text = getTextOf(&D_002852F8, 0x20B);
+    gTips[10].Mask = 0x71;
+    gTips[10].Order = BXrand();
+    gTips[11].Text = getTextOf(&D_002852F8, 0x20C);
+    gTips[11].Mask = 0x71;
+    gTips[11].Order = BXrand();
+    gTips[12].Text = getTextOf(&D_002852F8, 0x20D);
+    gTips[12].Mask = 0x71;
+    gTips[12].Order = BXrand();
+    gTips[13].Text = getTextOf(&D_002852F8, 0x20E);
+    gTips[13].Mask = 0x71;
+    gTips[13].Order = BXrand();
+    gTips[14].Text = getTextOf(&D_002852F8, 0x20F);
+    gTips[14].Mask = 0x71;
+    gTips[14].Order = BXrand();
+    gTips[15].Text = getTextOf(&D_002852F8, 0x210);
+    gTips[15].Mask = 0x71;
+    gTips[15].Order = BXrand();
+    gTips[16].Text = getTextOf(&D_002852F8, 0x211);
+    gTips[16].Mask = 0x71;
+    gTips[16].Order = BXrand();
+    gTips[17].Text = getTextOf(&D_002852F8, 0x212);
+    gTips[17].Mask = 0x71;
+    gTips[17].Order = BXrand();
+    gTips[18].Text = getTextOf(&D_002852F8, 0x213);
+    gTips[18].Mask = 0x71;
+    gTips[18].Order = BXrand();
+    gTips[19].Text = getTextOf(&D_002852F8, 0x214);
+    gTips[19].Mask = 0x71;
+    gTips[19].Order = BXrand();
+    gTips[20].Text = getTextOf(&D_002852F8, 0x215);
+    gTips[20].Mask = 0x71;
+    gTips[20].Order = BXrand();
+    gTips[21].Text = getTextOf(&D_002852F8, 0x216);
+    gTips[21].Mask = 0x71;
+    gTips[21].Order = BXrand();
+    gTips[22].Text = getTextOf(&D_002852F8, 0x205);
+    gTips[22].Mask = 0x71;
+    gTips[22].Order = BXrand();
+    gTips[23].Text = getTextOf(&D_002852F8, 0x1FD);
+    gTips[23].Mask = 0x71;
+    gTips[23].Order = BXrand();
+    gTips[24].Text = getTextOf(&D_002852F8, 0x1FC);
+    gTips[24].Mask = 0x71;
+    gTips[24].Order = BXrand();
+    gTips[25].Text = getTextOf(&D_002852F8, 0x1FA);
+    gTips[25].Mask = 0x71;
+    gTips[25].Order = BXrand();
+    gTips[26].Text = getTextOf(&D_002852F8, 0x1F8);
+    gTips[26].Mask = 0x71;
+    gTips[26].Order = BXrand();
+    gTips[27].Text = getTextOf(&D_002852F8, 0x217);
+    gTips[27].Mask = 0x21;
+    gTips[27].Order = BXrand();
+    gTips[28].Text = getTextOf(&D_002852F8, 0x1E8);
+    gTips[28].Mask = 0x21;
+    gTips[28].Order = BXrand();
+    gTips[29].Text = getTextOf(&D_002852F8, 0x21F);
+    gTips[29].Mask = 0x72;
+    gTips[29].Order = BXrand();
+    gTips[30].Text = getTextOf(&D_002852F8, 0x1F5);
+    gTips[30].Mask = 0x72;
+    gTips[30].Order = BXrand();
+    gTips[31].Text = getTextOf(&D_002852F8, 0x1F7);
+    gTips[31].Mask = 0x72;
+    gTips[31].Order = BXrand();
+    gTips[32].Text = getTextOf(&D_002852F8, 0x218);
+    gTips[32].Mask = 0x72;
+    gTips[32].Order = BXrand();
+    gTips[33].Text = getTextOf(&D_002852F8, 0x21A);
+    gTips[33].Mask = 0x72;
+    gTips[33].Order = BXrand();
+    gTips[34].Text = getTextOf(&D_002852F8, 0x21B);
+    gTips[34].Mask = 0x72;
+    gTips[34].Order = BXrand();
+    gTips[35].Text = getTextOf(&D_002852F8, 0x21C);
+    gTips[35].Mask = 0x72;
+    gTips[35].Order = BXrand();
+    gTips[36].Text = getTextOf(&D_002852F8, 0x21D);
+    gTips[36].Mask = 0x72;
+    gTips[36].Order = BXrand();
+    gTips[37].Text = getTextOf(&D_002852F8, 0x21E);
+    gTips[37].Mask = 0x72;
+    gTips[37].Order = BXrand();
+    gTips[38].Text = getTextOf(&D_002852F8, 0x220);
+    gTips[38].Mask = 0x22;
+    gTips[38].Order = BXrand();
+    gTips[39].Text = getTextOf(&D_002852F8, 0x200);
+    gTips[39].Mask = 0x22;
+    gTips[39].Order = BXrand();
+    gTips[40].Text = getTextOf(&D_002852F8, 0x203);
+    gTips[40].Mask = 0x22;
+    gTips[40].Order = BXrand();
+    gTips[41].Text = getTextOf(&D_002852F8, 0x1F9);
+    gTips[41].Mask = 0x74;
+    gTips[41].Order = BXrand();
+    gTips[42].Text = getTextOf(&D_002852F8, 0x1FE);
+    gTips[42].Mask = 0x74;
+    gTips[42].Order = BXrand();
+    gTips[43].Text = getTextOf(&D_002852F8, 0x201);
+    gTips[43].Mask = 0x74;
+    gTips[43].Order = BXrand();
+    gTips[44].Text = getTextOf(&D_002852F8, 0x204);
+    gTips[44].Mask = 0x74;
+    gTips[44].Order = BXrand();
+    gTips[45].Text = getTextOf(&D_002852F8, 0x221);
+    gTips[45].Mask = 0x74;
+    gTips[45].Order = BXrand();
+    gTips[46].Text = getTextOf(&D_002852F8, 0x222);
+    gTips[46].Mask = 0x74;
+    gTips[46].Order = BXrand();
+    gTips[47].Text = getTextOf(&D_002852F8, 0x223);
+    gTips[47].Mask = 0x74;
+    gTips[47].Order = BXrand();
+    gTips[48].Text = getTextOf(&D_002852F8, 0x224);
+    gTips[48].Mask = 0x74;
+    gTips[48].Order = BXrand();
+    gTips[49].Text = getTextOf(&D_002852F8, 0x225);
+    gTips[49].Mask = 0x74;
+    gTips[49].Order = BXrand();
+    gTips[50].Text = getTextOf(&D_002852F8, 0x226);
+    gTips[50].Mask = 0x74;
+    gTips[50].Order = BXrand();
+    gTips[51].Text = getTextOf(&D_002852F8, 0x227);
+    gTips[51].Mask = 0x74;
+    gTips[51].Order = BXrand();
+    gTips[52].Text = getTextOf(&D_002852F8, 0x228);
+    gTips[52].Mask = 0x74;
+    gTips[52].Order = BXrand();
+    gTips[53].Text = getTextOf(&D_002852F8, 0x229);
+    gTips[53].Mask = 0x74;
+    gTips[53].Order = BXrand();
+    gTips[54].Text = getTextOf(&D_002852F8, 0x22A);
+    gTips[54].Mask = 0x74;
+    gTips[54].Order = BXrand();
+    gTips[55].Text = getTextOf(&D_002852F8, 0x22B);
+    gTips[55].Mask = 0x74;
+    gTips[55].Order = BXrand();
+    gTips[56].Text = getTextOf(&D_002852F8, 0x22C);
+    gTips[56].Mask = 0x74;
+    gTips[56].Order = BXrand();
+    gTips[57].Text = getTextOf(&D_002852F8, 0x22D);
+    gTips[57].Mask = 0x74;
+    gTips[57].Order = BXrand();
+    gTips[58].Text = getTextOf(&D_002852F8, 0x22E);
+    gTips[58].Mask = 0x74;
+    gTips[58].Order = BXrand();
+    gTips[59].Text = getTextOf(&D_002852F8, 0x22F);
+    gTips[59].Mask = 0x74;
+    gTips[59].Order = BXrand();
+    gTips[60].Text = getTextOf(&D_002852F8, 0x1EC);
+    gTips[60].Mask = 0x74;
+    gTips[60].Order = BXrand();
+    gTips[61].Text = getTextOf(&D_002852F8, 0x1ED);
+    gTips[61].Mask = 0x74;
+    gTips[61].Order = BXrand();
+    gTips[62].Text = getTextOf(&D_002852F8, 0x1EE);
+    gTips[62].Mask = 0x74;
+    gTips[62].Order = BXrand();
+    gTips[63].Text = getTextOf(&D_002852F8, 0x1EF);
+    gTips[63].Mask = 0x74;
+    gTips[63].Order = BXrand();
+    gTips[64].Text = getTextOf(&D_002852F8, 0x1F0);
+    gTips[64].Mask = 0x74;
+    gTips[64].Order = BXrand();
+    gTips[65].Text = getTextOf(&D_002852F8, 0x1F1);
+    gTips[65].Mask = 0x74;
+    gTips[65].Order = BXrand();
+    gTips[66].Text = getTextOf(&D_002852F8, 0x1F2);
+    gTips[66].Mask = 0x74;
+    gTips[66].Order = BXrand();
+    gTips[67].Text = getTextOf(&D_002852F8, 0x219);
+    gTips[67].Mask = 0x74;
+    gTips[67].Order = BXrand();
+    gTips[68].Text = getTextOf(&D_002852F8, 0x1F3);
+    gTips[68].Mask = 0x14;
+    gTips[68].Order = BXrand();
+    gTips[69].Text = getTextOf(&D_002852F8, 0x1F4);
+    gTips[69].Mask = 0x44;
+    gTips[69].Order = BXrand();
+    func_0025A770(gTips, 70, sizeof(tTip),
                   reinterpret_cast<int (*)(const void*, const void*)>(func_00152380));
     for (int i = 69; i >= 0; i--) {
-        D_0027BFE8[i].Order = 0;
+        gTips[i].Order = 0;
     }
 }
 #endif
@@ -363,13 +363,13 @@ const unsigned short* cGameData::func_00152CA8()
     }
     for (;;) {
         for (int i = 0; i != 70; i++) {
-            if (D_0027BFE8[i].Order == 0 && (D_0027BFE8[i].Mask & level) && (D_0027BFE8[i].Mask & group)) {
-                D_0027BFE8[i].Order = 1;
-                return D_0027BFE8[i].Text;
+            if (gTips[i].Order == 0 && (gTips[i].Mask & level) && (gTips[i].Mask & group)) {
+                gTips[i].Order = 1;
+                return gTips[i].Text;
             }
         }
         for (int j = 69; j >= 0; j--) {
-            D_0027BFE8[j].Order = 0;
+            gTips[j].Order = 0;
         }
     }
 }
@@ -426,7 +426,7 @@ INCLUDE_ASM("main/gamedata", func_00152F20__9cGameData);
 #ifdef SKIP_ASM
 int cGameData::func_00152F20()
 {
-    tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(D_002C56E8);
+    tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(gpBXAudio);
     if (audio->Volume[0] != Unknown0714) {
         Unknown0714 = audio->Volume[0];
         HasUnsavedChanges = 1;
@@ -451,10 +451,10 @@ INCLUDE_ASM("main/gamedata", func_00152FC8__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::func_00152FC8()
 {
-    D_002C56E8->func_001FABC8(Unknown0714);
-    D_002C56E8->func_001FAC48(Unknown0718);
-    D_002C56E8->func_001FACA0(Unknown071C);
-    D_002C56E8->SetSpeechAmount(Unknown0724);
+    gpBXAudio->func_001FABC8(Unknown0714);
+    gpBXAudio->func_001FAC48(Unknown0718);
+    gpBXAudio->func_001FACA0(Unknown071C);
+    gpBXAudio->SetSpeechAmount(Unknown0724);
     HasUnsavedChanges = 0;
     func_00156FE0();
 }
@@ -1163,7 +1163,7 @@ int cGameData::func_00154CC8(int player, int stat)
                              static_cast<float>(Unknown1960[index]));
         Slots[index].Career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
                                                    static_cast<float>(Unknown19D0[index][stat]) *
-                                                   D_0027C380[Slots[index].Record->Rider].Unknown18[stat]);
+                                                   gRiderRecords[Slots[index].Record->Rider].Unknown18[stat]);
         return 1;
     }
     return 0;
@@ -1187,7 +1187,7 @@ int cGameData::func_00154E18(int player, int stat)
                              static_cast<float>(Unknown1960[index]));
         Slots[index].Career->Unknown0C[stat] = static_cast<int>(static_cast<float>(Unknown1990[index][stat]) /
                                                    static_cast<float>(Unknown19D0[index][stat]) *
-                                                   D_0027C380[Slots[index].Record->Rider].Unknown18[stat]);
+                                                   gRiderRecords[Slots[index].Record->Rider].Unknown18[stat]);
         return 1;
     }
     return 0;
@@ -1203,7 +1203,7 @@ void cGameData::func_00154F60(int player, tAIUnknownStat* stat)
     ASSERT(record != 0);
     int board = Slots[index].Career->Unknown14;
     tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
-    tRiderCourseDef* course = &D_0027C920[record->Rider].Courses[record->Unknown14];
+    tRiderCourseDef* course = &gBoardInfo[record->Rider].Courses[record->Unknown14];
     func_00156150(&Slots[index], def, course, stat);
 }
 #endif
@@ -1219,7 +1219,7 @@ void cGameData::func_00155010(int player, int course, tAIUnknownStat* stat)
     ASSERT(record != 0);
     int board = Slots[index].Career->Unknown14;
     tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
-    func_00156150(&Slots[index], def, &D_0027C920[record->Rider].Courses[course], stat);
+    func_00156150(&Slots[index], def, &gBoardInfo[record->Rider].Courses[course], stat);
 }
 #endif
 
@@ -1230,7 +1230,7 @@ void cGameData::func_001550C8(int player, int board, tAIUnknownStat* stat)
     int index = func_00156B78(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
-    tRiderCourseDef* course = &D_0027C920[record->Rider].Courses[record->Unknown14];
+    tRiderCourseDef* course = &gBoardInfo[record->Rider].Courses[record->Unknown14];
     tBoardDef* def = board != 8 ? &D_0027E0C0[board] : 0;
     func_00156150(&Slots[index], def, course, stat);
 }
@@ -1644,7 +1644,7 @@ struct tNewRecord {
     /* 0x8 */ tCoursePart* Records;
     /* 0xC */ tCourseEntry* New;
 };
-extern tNewRecord D_0027C330[5];
+extern tNewRecord gNewRecords[5];
 
 // 82.9%: registers and the frame; 8 bytes longer
 void cGameData::func_00155D30()
@@ -1670,7 +1670,7 @@ void cGameData::func_00155D30()
     int track = Roster.Track;
     int mode = Roster.Mode;
     for (int k = 0; k < 5; k++) {
-        D_0027C330[k].Index = -1;
+        gNewRecords[k].Index = -1;
     }
     tCourseRecords* records = &Courses[track];
     int count = 0;
@@ -1689,10 +1689,10 @@ void cGameData::func_00155D30()
                 entry.Unknown10 = Slots[index].Record->Rider;
                 tCourseEntry* added = func_00156F00(part, Unknown1714[place * 29], &entry);
                 if (added) {
-                    D_0027C330[count].Index = player->Rider;
-                    D_0027C330[count].New = added;
-                    D_0027C330[count].Records = part;
-                    D_0027C330[count].Unknown4 = 1;
+                    gNewRecords[count].Index = player->Rider;
+                    gNewRecords[count].New = added;
+                    gNewRecords[count].Records = part;
+                    gNewRecords[count].Unknown4 = 1;
                     count++;
                 }
             }
@@ -1711,10 +1711,10 @@ void cGameData::func_00155D30()
                 entry.Unknown10 = Slots[index].Record->Rider;
                 tCourseEntry* added = func_00156F00(&records->A, Unknown168C[place], &entry);
                 if (added) {
-                    D_0027C330[count].Index = player->Rider;
-                    D_0027C330[count].New = added;
-                    D_0027C330[count].Unknown4 = 0;
-                    D_0027C330[count].Records = &records->A;
+                    gNewRecords[count].Index = player->Rider;
+                    gNewRecords[count].New = added;
+                    gNewRecords[count].Unknown4 = 0;
+                    gNewRecords[count].Records = &records->A;
                     count++;
                 }
             }
@@ -1846,16 +1846,16 @@ void cGameData::func_00156408()
     switch (D_002852F8.Language) {
     case 1:
     default:
-        func_00158C78(&D_0027C380[1], 0, &Roster.Players[1]);
+        func_00158C78(&gRiderRecords[1], 0, &Roster.Players[1]);
         break;
     case 3:
-        func_00158C78(&D_0027C380[6], 0, &Roster.Players[1]);
+        func_00158C78(&gRiderRecords[6], 0, &Roster.Players[1]);
         break;
     case 2:
-        func_00158C78(&D_0027C380[2], 0, &Roster.Players[1]);
+        func_00158C78(&gRiderRecords[2], 0, &Roster.Players[1]);
         break;
     case 0:
-        func_00158C78(&D_0027C380[3], 0, &Roster.Players[1]);
+        func_00158C78(&gRiderRecords[3], 0, &Roster.Players[1]);
         break;
     }
     Roster.NumPlayers = 1;
@@ -1877,7 +1877,7 @@ void cGameData::func_00156528()
     }
     SORT_shell(24, keys, order);
     for (i = 0; i < Roster.NumPlayers; i++) {
-        func_00158C78(&D_0027C380[order[i]], 0, &Roster.Players[i]);
+        func_00158C78(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
     }
 }
 #endif
@@ -1898,7 +1898,7 @@ void cGameData::func_00156618()
     }
     SORT_shell(24, keys, order);
     for (i = 0; i < Roster.NumPlayers; i++) {
-        func_00158C78(&D_0027C380[order[i]], 0, &Roster.Players[i]);
+        func_00158C78(&gRiderRecords[order[i]], 0, &Roster.Players[i]);
     }
     D_002C4680 = 0;
 }
@@ -1941,12 +1941,12 @@ void cGameData::func_00156718()
         }
     }
     for (int k = 0; k < 24; k++) {
-        if ((used & (1 << D_0027C380[k].Unknown00)) == 0) {
+        if ((used & (1 << gRiderRecords[k].Unknown00)) == 0) {
             if (career) {
-                func_00158C78(&D_0027C380[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
+                func_00158C78(&gRiderRecords[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
                               &Roster.Players[count]);
             } else {
-                func_00158C78(&D_0027C380[k], 0, &Roster.Players[count]);
+                func_00158C78(&gRiderRecords[k], 0, &Roster.Players[count]);
             }
             count++;
             if (count > Roster.NumPlayers - 1) {
@@ -2015,7 +2015,7 @@ INCLUDE_ASM("main/gamedata", func_00156B88__9cGameDatai);
 // differently
 void cGameData::func_00156B88(int rider)
 {
-    func_00156358(&D_0027C380[rider], &Records[rider]);
+    func_00156358(&gRiderRecords[rider], &Records[rider]);
     tRiderCareer* career = &Careers[rider];
     int i;
     for (i = 0; i < 11; i++) {
@@ -2033,7 +2033,7 @@ void cGameData::func_00156B88(int rider)
     career->Unknown5C = 0;
     career->Unknown60 = 0;
     for (i = 0; i < 11; i++) {
-        if (D_0027C920[rider].Courses[i].Unknown00[3] == 0) {
+        if (gBoardInfo[rider].Courses[i].Unknown00[3] == 0) {
             career->Unknown5C |= 1 << i;
         }
     }
@@ -2042,7 +2042,7 @@ void cGameData::func_00156B88(int rider)
             career->Unknown60 |= 1 << i;
         }
     }
-    func_00159178(career->Unknown0C, &D_0027C380[rider].Unknown08);
+    func_00159178(career->Unknown0C, &gRiderRecords[rider].Unknown08);
     for (i = 0; i < 4; i++) {
         career->Unknown10[i] = static_cast<int>(career->Unknown0C[i] * 0.3f + 0.5f);
     }
@@ -2152,7 +2152,7 @@ void cGameData::func_00156FE0()
                 Unknown1970[i] = 0;
                 Unknown1980[i] = 0;
             }
-            tRiderDef* def = &D_0027C380[Slots[i].Record->Rider];
+            tRiderDef* def = &gRiderRecords[Slots[i].Record->Rider];
             int left = 0;
             for (int j = 0; j < 4; j++) {
                 Unknown1A10[i][j] = career->Unknown10[j];
@@ -2202,12 +2202,12 @@ struct tVenueRecord {
     /* 0x14 */ const char* FileName;
 };
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tTip D_0027BFE8[70] = { 0 };
+tTip gTips[70] = { 0 };
 
-tNewRecord D_0027C330[5] = { 0 };
+tNewRecord gNewRecords[5] = { 0 };
 
 // The riders.
-tRiderDef D_0027C380[24] = {
+tRiderDef gRiderRecords[24] = {
     { 0, reinterpret_cast<int>("Hiro"), 676354096, 1075325464, 707278868, 405815323, { 0x5A, 0x63, 0x40, 0x3C }, 0, { -93, 80, 0 }, 0x3F4CCCCD, 0, 2, 0, 0, 0, 5 },
     { 1, reinterpret_cast<int>("Kaori"), 341717016, 1210851358, 543049768, 607268910, { 0x49, 0x4C, 0x3F, 0x63 }, 0, { -106, 60, 0 }, 0x3F333333, 0, 1, 11, 1, 1, 2 },
     { 2, reinterpret_cast<int>("Jurgen"), 793782292, 1075189038, 607135772, 425680409, { 0x48, 0x52, 0x63, 0x32 }, 0, { -61, 95, 0 }, 0x3F800000, 0, 0, 22, 2, 2, 8 },
@@ -2235,7 +2235,7 @@ tRiderDef D_0027C380[24] = {
 };
 
 // The boards each rider can have.
-tRiderCourseDefs D_0027C920[24] = {
+tRiderCourseDefs gBoardInfo[24] = {
     { { { { reinterpret_cast<int>("Absolute Zero (Alpine)"), 0, 2, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("Titanium TX (Alpine)"), 1, 2, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("Graphiter (Alpine)"), 2, 2, 5 }, { 0x37, 0x39, 0x25, 0x23 } }, { { reinterpret_cast<int>("Shogun Slinger (Alpine)"), 3, 2, 10 }, { 0x49, 0x4A, 0x30, 0x2D } }, { { reinterpret_cast<int>("Magnate Split (Freestyle)"), 4, 1, 20 }, { 0x26, 0x31, 0x3B, 0x58 } }, { { reinterpret_cast<int>("SSX Chromium (Alpine)"), 5, 2, 35 }, { 0x58, 0x5A, 0x3A, 0x38 } }, { { reinterpret_cast<int>("Corporate (Freestyle)"), 6, 1, 45 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Hiranimo C-Type (Alpine)"), 7, 2, 60 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Metal Opus (Alpine)"), 8, 2, 90 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Technician AK (Alpine)"), 9, 2, 120 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Sunflakez (Alpine)"), 10, 2, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
     { { { { reinterpret_cast<int>("Neo-Vixen (Freestyle)"), 0, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Lady Love Bug (Freestyle)"), 1, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Skyhopper (Freestyle)"), 2, 1, 5 }, { 0x26, 0x27, 0x31, 0x3A } }, { { reinterpret_cast<int>("Moo Moo 22 (Freestyle)"), 3, 1, 10 }, { 0x31, 0x33, 0x40, 0x4C } }, { { reinterpret_cast<int>("Alpha (BX)"), 4, 0, 20 }, { 0x43, 0x4A, 0x3C, 0x2B } }, { { reinterpret_cast<int>("Princes Pie (Freestyle)"), 5, 1, 35 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Corporate (BX)"), 6, 0, 45 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Kaori-animai (Freestyle)"), 7, 1, 60 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Banana Peeler (Freestyle)"), 8, 1, 90 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Sumo Trick Stick (Freestyle)"), 9, 1, 120 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Perpa Traitor (Freestyle)"), 10, 1, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
     { { { { reinterpret_cast<int>("RedBase (BX)"), 0, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("German Scissor (BX)"), 1, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Otis (BX)"), 2, 0, 5 }, { 0x2F, 0x2C, 0x32, 0x2B } }, { { reinterpret_cast<int>("Metaplate (BX)"), 3, 0, 10 }, { 0x3E, 0x39, 0x41, 0x38 } }, { { reinterpret_cast<int>("Alpenshusser (Alpine)"), 4, 2, 20 }, { 0x4B, 0x4D, 0x25, 0x2D } }, { { reinterpret_cast<int>("Chaotic Crippler (BX)"), 5, 0, 35 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Corporate (Alpine)"), 6, 2, 45 }, { 0x58, 0x5A, 0x3A, 0x38 } }, { { reinterpret_cast<int>("Jurganim (BX)"), 7, 0, 60 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Aionic (BX)"), 8, 0, 90 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("The Boot (BX)"), 9, 0, 120 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("HairSuit (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },

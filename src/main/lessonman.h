@@ -40,7 +40,7 @@ struct tLessonAnim {
     /* 0x20 */ int Frames[1]; // NumFrames of them: the overlay's picture numbers
 };
 
-// The animations of the lesson's pictures and where they are drawn from (descriptive name; D_00278068).
+// The animations of the lesson's pictures and where they are drawn from (descriptive name; gLessonAnims).
 struct tLessonAnimSet {
     void func_0012F4B8(cScreenOverlay* overlay);
     void func_00131AC0(int index); // func_0012F448 of one
@@ -50,7 +50,7 @@ struct tLessonAnimSet {
     /* 0x04 */ float Y;
     /* 0x08 */ tLessonAnim* Anims[18];
 };
-extern tLessonAnimSet D_00278068;
+extern tLessonAnimSet gLessonAnims;
 
 // A cue of the lesson: a line of speech and up to four picture scripts that go with it (descriptive names).
 struct tLessonCue {
@@ -61,7 +61,7 @@ struct tLessonCueList {
     /* 0x0 */ int Count; // one of them is picked at random
     /* 0x4 */ tLessonCue* Cues;
 };
-extern tLessonCueList D_002AA050[12];
+extern tLessonCueList kLessonCueLists[12];
 
 // One running picture script (descriptive name). A word of a script is a command in its top half and the
 // command's argument in the bottom half.

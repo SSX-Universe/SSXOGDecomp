@@ -385,5 +385,5 @@ const tPadKey kPadKeys[14] = {
     { 0x400, 114, 114 }, { 0x2000, 82, 82 }, { 0x200, 108, 108 }, { 0x1000, 76, 76 },
 };
 
-cPadCache D_00285290 = { 0 };
+cPadCache gPadCache = { 0 };
 #endif

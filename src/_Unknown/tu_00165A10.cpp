@@ -19,14 +19,14 @@ extern float D_002C5B84;
 extern int D_002C48AC;
 #include "input/padcache.h"
 #include "sound/musicsys.h"
-extern cBXAudio* D_002C56E8;
-extern cPadCache D_00285290;
+extern cBXAudio* gpBXAudio;
+extern cPadCache gPadCache;
 struct tFE3DHistory { // a screen to go back to; descriptive name
     int Screen;
     int Selected;
     int Player;
 };
-extern tFE3DHistory D_00280E50[];
+extern tFE3DHistory gFE3DHistory[];
 class cCourseData;
 extern cCourseData gCourseData;
 extern cUnknown295E90 D_00295E90;
@@ -308,7 +308,7 @@ cUnknown165B58::~cUnknown165B58()
         Unknown48C = 0;
     }
     reinterpret_cast<tFE3DModule*>(this)->func_00167EF8();
-    D_002C56E8->func_001F87F8();
+    gpBXAudio->func_001F87F8();
     for (int i = 0; i < 2; i++) {
         delete Unknown364[i];
     }
@@ -341,7 +341,7 @@ int cUnknown165B58::func_00165F18()
         D_002852F8.func_001839D0(0);
         func_00170C30();
     }
-    D_002C56E8->func_001F86C8();
+    gpBXAudio->func_001F86C8();
     int flags = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670);
     if (flags & 8) {
         module->func_001684F8(5);
@@ -362,7 +362,7 @@ int cUnknown165B58::func_00165F18()
     for (;;) {
         D_002795B8.func_00146C50();
         while (!Unknown0) {
-            if (D_00285290.GetInputs()) {
+            if (gPadCache.GetInputs()) {
                 func_001681A8();
                 first = 0;
                 if (Unknown4EC != 1) {
@@ -890,7 +890,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168020__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168020()
 {
-    D_002C56E8->func_001FAED8();
+    gpBXAudio->func_001FAED8();
 }
 #endif
 
@@ -898,7 +898,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168028__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168028()
 {
-    D_002C56E8->func_001FAF10();
+    gpBXAudio->func_001FAF10();
 }
 #endif
 
@@ -906,7 +906,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168030__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168030()
 {
-    D_002C56E8->func_001FD340();
+    gpBXAudio->func_001FD340();
 }
 #endif
 
@@ -914,7 +914,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168038__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168038()
 {
-    D_002C56E8->Update(1.0f / 60.0f);
+    gpBXAudio->Update(1.0f / 60.0f);
 }
 #endif
 
@@ -929,7 +929,7 @@ void tFE3DModule::func_00168070(int event)
             SNDautovol(Unknown360, 0x64, -1);
             Unknown360 = -1;
         } else {
-            D_002C56E8->SFX_Play2D(0, event);
+            gpBXAudio->SFX_Play2D(0, event);
         }
     }
 }
@@ -969,7 +969,7 @@ void tFE3DModule::func_00168128()
             Unknown354 = 5;
             break;
         }
-        D_002C56E8->func_00207088(Unknown354);
+        gpBXAudio->func_00207088(Unknown354);
     }
 }
 #endif
@@ -985,10 +985,10 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001681B0__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_001681B0()
 {
-    if (gGameData.func_00154920() && !Unknown470 && D_00285290.NumPads >= 2) {
-        cPadDevice* pad = D_00285290.GetPad(1);
+    if (gGameData.func_00154920() && !Unknown470 && gPadCache.NumPads >= 2) {
+        cPadDevice* pad = gPadCache.GetPad(1);
         if ((pad->Buttons & ~pad->LastButtons) & 0x880) {
-            D_002C56E8->func_001FAEA0();
+            gpBXAudio->func_001FAEA0();
             Unknown470 = 1;
             gGameData.func_001540A8(1, 1);
         }
@@ -1054,7 +1054,7 @@ void tFE3DModule::func_00168348(int* screen, int* value)
         *screen = 2;
         break;
     case 2:
-        if (D_0027BC04 != 1 && D_00285290.GetPad(1)->Connected) {
+        if (D_0027BC04 != 1 && gPadCache.GetPad(1)->Connected) {
             *screen = 9;
         } else {
             *screen = 4;
@@ -1120,7 +1120,7 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_001684F8__11tFE3DModulei);
 void tFE3DModule::func_001684F8(int screen)
 {
     for (int i = 0; i < D_002C48AC; i++) {
-        if (D_00280E50[i].Screen == screen) {
+        if (gFE3DHistory[i].Screen == screen) {
             D_002C48AC = i + 1;
             func_00168598();
             func_001678E0();
@@ -1139,9 +1139,9 @@ INCLUDE_ASM("_Unknown/tu_00165A10", func_00168598__11tFE3DModule);
 void tFE3DModule::func_00168598()
 {
     D_002C48AC--;
-    Unknown490 = D_00280E50[D_002C48AC].Selected;
-    Unknown494 = D_00280E50[D_002C48AC].Player;
-    UnknownScreen48C = func_00167648(D_00280E50[D_002C48AC].Screen);
+    Unknown490 = gFE3DHistory[D_002C48AC].Selected;
+    Unknown494 = gFE3DHistory[D_002C48AC].Player;
+    UnknownScreen48C = func_00167648(gFE3DHistory[D_002C48AC].Screen);
 }
 #endif
 
@@ -1155,9 +1155,9 @@ void tFE3DModule::func_00168600()
         cFE3DScreen* screen = UnknownScreen488;
         int player = Unknown46C;
         int selected = screen->func_0016F2D8(screen->func_0016F348(player), player);
-        D_00280E50[D_002C48AC].Selected = selected;
-        D_00280E50[D_002C48AC].Screen = UnknownScreen488->UnknownB38;
-        D_00280E50[D_002C48AC].Player = player;
+        gFE3DHistory[D_002C48AC].Selected = selected;
+        gFE3DHistory[D_002C48AC].Screen = UnknownScreen488->UnknownB38;
+        gFE3DHistory[D_002C48AC].Player = player;
         D_002C48AC++;
         Unknown490 = -1;
     }
@@ -1368,5 +1368,5 @@ void func_001689E0(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tFE3DHistory D_00280E50[10] = { 0 };
+tFE3DHistory gFE3DHistory[10] = { 0 };
 #endif

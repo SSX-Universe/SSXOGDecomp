@@ -96,7 +96,7 @@ void cBankInstance::SyncLoad(char* Filename, int mainMemFlag)
 {
     Unload();
     void* Data = REAL__loadfileadr_(Filename, mainMemFlag);
-    D_002C5778->Unknown_2((int)Data, "(int)Data", "source/sound/newsound/bankmanager.cpp", 82);
+    SoundSys->Unknown_2((int)Data, "(int)Data", "source/sound/newsound/bankmanager.cpp", 82);
     func_001F4500(Data, mainMemFlag ? 0 : 0x10, MEM_size(Data));
 }
 #endif
@@ -144,7 +144,7 @@ INCLUDE_ASM("sound/bankmanager", ASYNCSYS_OnBeginAsyncLoad__12cBankManageri);
 #ifdef SKIP_ASM
 void cBankManager::ASYNCSYS_OnBeginAsyncLoad(int userHandle)
 {
-    D_002C5778->Unknown_2(userHandle < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 129);
+    SoundSys->Unknown_2(userHandle < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 129);
     mBank[userHandle].OnBeginAsyncLoad();
 }
 #endif
@@ -153,7 +153,7 @@ INCLUDE_ASM("sound/bankmanager", func_001F4910__12cBankManageriPvii);
 #ifdef SKIP_ASM
 void cBankManager::func_001F4910(int Bank, void* Data, int memflags, int size)
 {
-    D_002C5778->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 136);
+    SoundSys->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 136);
     mBank[Bank].func_001F4500(Data, memflags, size);
 }
 #endif
@@ -162,7 +162,7 @@ INCLUDE_ASM("sound/bankmanager", ASYNCSYS_OnEndAsyncLoad__12cBankManageriPvi);
 #ifdef SKIP_ASM
 void cBankManager::ASYNCSYS_OnEndAsyncLoad(int userHandle, void* pBuffer, int dataSize)
 {
-    D_002C5778->Unknown_2(userHandle < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 143);
+    SoundSys->Unknown_2(userHandle < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 143);
     mBank[userHandle].OnEndAsyncLoad(pBuffer, dataSize);
 }
 #endif
@@ -171,7 +171,7 @@ INCLUDE_ASM("sound/bankmanager", BANK_SyncLoad__12cBankManageriPci);
 #ifdef SKIP_ASM
 void cBankManager::BANK_SyncLoad(int Bank, char* Filename, int mainMemFlag)
 {
-    D_002C5778->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 150);
+    SoundSys->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 150);
     mBank[Bank].SyncLoad(Filename, mainMemFlag);
 }
 #endif
@@ -180,7 +180,7 @@ INCLUDE_ASM("sound/bankmanager", BANK_UnLoad__12cBankManageri);
 #ifdef SKIP_ASM
 void cBankManager::BANK_UnLoad(int Bank)
 {
-    D_002C5778->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 157);
+    SoundSys->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 157);
     mBank[Bank].Unload();
 }
 #endif
@@ -200,7 +200,7 @@ void cBankManager::func_001F4B60()
         if (BANK_InUse(i)) {
             int bankvalid = BankValid(&mBank[i]);
             if (!bankvalid) {
-                D_002C5778->Unknown_2(bankvalid, "bankvalid", "source/sound/newsound/bankmanager.cpp", 175);
+                SoundSys->Unknown_2(bankvalid, "bankvalid", "source/sound/newsound/bankmanager.cpp", 175);
             }
         }
     }

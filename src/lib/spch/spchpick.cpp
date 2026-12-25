@@ -31,7 +31,7 @@ struct ChoiceState {
     ChoiceRecord records[8];
 };
 
-extern int D_002A47B0[8];
+extern int multiple[8];
 extern ChoiceState gChosenKey;
 
 inline int iSPCH_AddSampleToValidPicks(SentencePickInfo* q, int value)
@@ -290,7 +290,7 @@ INCLUDE_ASM("lib/spch/spchpick", iSPCH_DecodeWeight);
 #ifdef SKIP_ASM
 int iSPCH_DecodeWeight(unsigned char a)
 {
-    return (a & 0x1F) * D_002A47B0[a >> 5];
+    return (a & 0x1F) * multiple[a >> 5];
 }
 #endif
 
@@ -833,7 +833,7 @@ void func_00242878(int value)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_002A47B0[8] = { 1, 4, 0x10, 0x40, 0x100, 0x400, 0x1000, 0x4000 };
+int multiple[8] = { 1, 4, 0x10, 0x40, 0x100, 0x400, 0x1000, 0x4000 };
 
 ChoiceState gChosenKey = { 0 };
 #endif

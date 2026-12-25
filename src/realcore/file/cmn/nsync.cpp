@@ -11,7 +11,7 @@ extern int D_002C59A0;           // the priority of the loads
 extern int hostreadfd;           // a host file that is open, or -1
 extern int currentfilesystem;           // the device a path with no prefix is on: 1 the disc, 2 the host
 extern int availablefilesystems;           // the devices that can be used
-extern int D_002C5AC0;           // the default memory flags
+extern int mb_default;           // the default memory flags
 extern int D_002C5BE8;           // the big file func_00237528 added
 extern char D_002D03C0[];        // and its name
 
@@ -406,7 +406,7 @@ extern "C" char* func_00237528(const char* name)
         if (func_0025B910(D_002D03C0, '.') == 0) {
             libc__strcat(D_002D03C0, D_002C59B0);
         }
-        FILESYS_addbigsync(D_002D03C0, D_002C5AC0 ^ 0x10, 100, &D_002C5BE8);
+        FILESYS_addbigsync(D_002D03C0, mb_default ^ 0x10, 100, &D_002C5BE8);
     }
     return D_002C5BE8 != 0 ? D_002D03C0 : 0;
 }

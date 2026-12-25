@@ -21,7 +21,7 @@
 #include "render/font.h"
 #include "replay/replay.h"
 
-extern cBXAudio* D_002C56E8;
+extern cBXAudio* gpBXAudio;
 
 extern cGameData gGameData;
 extern cPathSys gPaths;
@@ -33,7 +33,7 @@ struct tHUDPieceLayout {
     /* 0x0C */ float Unknown0C; // where it is, from the meter's position
     /* 0x10 */ float Unknown10;
 };
-extern tHUDPieceLayout D_00291290[];
+extern tHUDPieceLayout gHUDMeterParts[];
 
 float fSin(float angle);
 
@@ -86,7 +86,7 @@ void func_001A8E10(cScreenOverlay* overlay, int font, int value, int flags, floa
 // Descriptive name: an entry of the layout in use.
 static inline const tHUDEntry& hudEntry(int n)
 {
-    return D_0028F6F0[D_002C512C].Entries[n];
+    return gHUDLayouts[D_002C512C].Entries[n];
 }
 #endif
 
@@ -110,114 +110,114 @@ cHUDOverlay::cHUDOverlay()
     }
     Unknown0F8 |= 0x1000;
     Unknown0FC |= 0x59C0;
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[1] = (tHUDEntry){66.0f, 24.0f, 0x8, 1.1f, 1.1f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[2] = (tHUDEntry){71.0f, 24.0f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[3] = (tHUDEntry){66.0f, 42.0f, 0x0, 1.3f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[4] = (tHUDEntry){66.0f, 1e+02f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[5] = (tHUDEntry){66.0f, 2.5e+02f, 0x2, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[6] = (tHUDEntry){66.0f, 2.5e+02f, 0x8, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[7] = (tHUDEntry){588.0f, 4.3e+02f, 0x20, 0.8f, 0.8f};
-    D_0028F6F0[0].Entries[8] = (tHUDEntry){3.2e+02f, 38.0f, 0x60, 1.0f, 1.5f};
-    D_0028F6F0[0].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[20] = (tHUDEntry){588.0f, 1e+02f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[21] = (tHUDEntry){3.2e+02f, 8e+01f, 0x60, 1.0f, 2.0f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[22] = (tHUDEntry){3.2e+02f, 1.1e+02f, 0x20, 2.5f, 2.5f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[23] = (tHUDEntry){6.2e+02f, 2e+01f, 0x8, 1.2f, 1.5f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[24] = (tHUDEntry){3.2e+02f, 38.0f, 0x3, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[25] = (tHUDEntry){3.2e+02f, 38.0f, 0x60, 1.0f, 1.3f};
-    D_0028F6F0[0].Entries[26] = (tHUDEntry){26.0f, 4.4e+02f, 0x0, 1.5f, 1.2f};
-    D_0028F6F0[0].Entries[27] = (tHUDEntry){542.0f, 4.4e+02f, 0x8, 1.5f, 1.2f};
-    D_0028F6F0[0].Entries[28] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[29] = (tHUDEntry){3.2e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
-    D_0028F6F0[0].Entries[30] = (tHUDEntry){46.0f, 46.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[0].Entries[31] = (tHUDEntry){7e+01f, 5e+01f, 0x20, 1.5f, 1.1f};
-    D_0028F6F0[0].Entries[32] = (tHUDEntry){3e+01f, 46.0f, 0x0, 1.0f, 1.8f};
-    D_0028F6F0[0].Entries[33] = (tHUDEntry){7e+01f, 46.0f, 0x0, 1.0f, 1.8f};
-    D_0028F6F0[HUD_LAYOUT_FULL].Entries[34] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
-    D_0028F6F0[0].Entries[35] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x60, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[1] = (tHUDEntry){274.0f, 24.0f, 0x8, 1.1f, 1.1f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[2] = (tHUDEntry){279.0f, 24.0f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[3] = (tHUDEntry){274.0f, 42.0f, 0x0, 1.3f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[4] = (tHUDEntry){317.0f, 0.0f, 0x2, 1.0f, 4.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[5] = (tHUDEntry){0.0f, 0.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[6] = (tHUDEntry){317.0f, 2.5e+02f, 0x8, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[7] = (tHUDEntry){38.0f, 426.0f, 0x20, 0.8f, 0.8f};
-    D_0028F6F0[1].Entries[8] = (tHUDEntry){1.7e+02f, 38.0f, 0x60, 0.6f, 1.2f};
-    D_0028F6F0[1].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[1].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[1].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[1].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 0.75f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 0.75f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[20] = (tHUDEntry){36.0f, 1e+02f, 0x0, 0.75f, 1.0f};
-    D_0028F6F0[1].Entries[21] = (tHUDEntry){1.6e+02f, 8e+01f, 0x60, 0.75f, 1.5f};
-    D_0028F6F0[1].Entries[22] = (tHUDEntry){1.6e+02f, 1.1e+02f, 0x20, 2.0f, 2.0f};
-    D_0028F6F0[1].Entries[23] = (tHUDEntry){24.0f, 2e+01f, 0x0, 1.2f, 1.5f};
-    D_0028F6F0[1].Entries[24] = (tHUDEntry){1.6e+02f, 7e+01f, 0x3, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[25] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 1.0f, 1.3f};
-    D_0028F6F0[1].Entries[26] = (tHUDEntry){322.0f, 4.4e+02f, 0x20, 1.5f, 1.2f};
-    D_0028F6F0[1].Entries[27] = (tHUDEntry){6e+01f, 4.4e+02f, 0x0, 1.5f, 1.2f};
-    D_0028F6F0[1].Entries[28] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[1].Entries[29] = (tHUDEntry){1.6e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
-    D_0028F6F0[1].Entries[30] = (tHUDEntry){294.0f, 56.0f, 0x20, 0.5f, 0.5f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[31] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[32] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[33] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[34] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
-    D_0028F6F0[HUD_LAYOUT_LEFT].Entries[35] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[1] = (tHUDEntry){49.0f, 24.0f, 0x8, 1.1f, 1.1f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[2] = (tHUDEntry){54.0f, 24.0f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[3] = (tHUDEntry){49.0f, 42.0f, 0x0, 1.3f, 1.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[4] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[5] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[6] = (tHUDEntry){323.0f, 2.5e+02f, 0x0, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[7] = (tHUDEntry){276.0f, 426.0f, 0x20, 0.8f, 0.8f};
-    D_0028F6F0[2].Entries[8] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 0.6f, 1.2f};
-    D_0028F6F0[2].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 0.75f, 0.75f};
-    D_0028F6F0[2].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 0.75f, 1.0f};
-    D_0028F6F0[2].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 0.75f, 1.0f};
-    D_0028F6F0[2].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[20] = (tHUDEntry){276.0f, 1e+02f, 0x0, 0.75f, 1.0f};
-    D_0028F6F0[2].Entries[21] = (tHUDEntry){1.6e+02f, 8e+01f, 0x60, 0.75f, 1.5f};
-    D_0028F6F0[2].Entries[22] = (tHUDEntry){1.6e+02f, 1.1e+02f, 0x20, 2.0f, 2.0f};
-    D_0028F6F0[2].Entries[23] = (tHUDEntry){296.0f, 2e+01f, 0x8, 1.2f, 1.5f};
-    D_0028F6F0[2].Entries[24] = (tHUDEntry){1.6e+02f, 7e+01f, 0x3, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[25] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 1.0f, 1.3f};
-    D_0028F6F0[2].Entries[26] = (tHUDEntry){0.0f, 0.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[2].Entries[27] = (tHUDEntry){215.0f, 4.4e+02f, 0x0, 1.5f, 1.2f};
-    D_0028F6F0[2].Entries[28] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
-    D_0028F6F0[2].Entries[29] = (tHUDEntry){1.6e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
-    D_0028F6F0[2].Entries[30] = (tHUDEntry){68.0f, 56.0f, 0x20, 0.5f, 0.5f};
-    D_0028F6F0[2].Entries[31] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[32] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[33] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[34] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
-    D_0028F6F0[HUD_LAYOUT_RIGHT].Entries[35] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 0.75f, 0.75f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[1] = (tHUDEntry){66.0f, 24.0f, 0x8, 1.1f, 1.1f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[2] = (tHUDEntry){71.0f, 24.0f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[3] = (tHUDEntry){66.0f, 42.0f, 0x0, 1.3f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[4] = (tHUDEntry){66.0f, 1e+02f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[5] = (tHUDEntry){66.0f, 2.5e+02f, 0x2, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[6] = (tHUDEntry){66.0f, 2.5e+02f, 0x8, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[7] = (tHUDEntry){588.0f, 4.3e+02f, 0x20, 0.8f, 0.8f};
+    gHUDLayouts[0].Entries[8] = (tHUDEntry){3.2e+02f, 38.0f, 0x60, 1.0f, 1.5f};
+    gHUDLayouts[0].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[20] = (tHUDEntry){588.0f, 1e+02f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[21] = (tHUDEntry){3.2e+02f, 8e+01f, 0x60, 1.0f, 2.0f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[22] = (tHUDEntry){3.2e+02f, 1.1e+02f, 0x20, 2.5f, 2.5f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[23] = (tHUDEntry){6.2e+02f, 2e+01f, 0x8, 1.2f, 1.5f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[24] = (tHUDEntry){3.2e+02f, 38.0f, 0x3, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[25] = (tHUDEntry){3.2e+02f, 38.0f, 0x60, 1.0f, 1.3f};
+    gHUDLayouts[0].Entries[26] = (tHUDEntry){26.0f, 4.4e+02f, 0x0, 1.5f, 1.2f};
+    gHUDLayouts[0].Entries[27] = (tHUDEntry){542.0f, 4.4e+02f, 0x8, 1.5f, 1.2f};
+    gHUDLayouts[0].Entries[28] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[29] = (tHUDEntry){3.2e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
+    gHUDLayouts[0].Entries[30] = (tHUDEntry){46.0f, 46.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[0].Entries[31] = (tHUDEntry){7e+01f, 5e+01f, 0x20, 1.5f, 1.1f};
+    gHUDLayouts[0].Entries[32] = (tHUDEntry){3e+01f, 46.0f, 0x0, 1.0f, 1.8f};
+    gHUDLayouts[0].Entries[33] = (tHUDEntry){7e+01f, 46.0f, 0x0, 1.0f, 1.8f};
+    gHUDLayouts[HUD_LAYOUT_FULL].Entries[34] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
+    gHUDLayouts[0].Entries[35] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x60, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[1] = (tHUDEntry){274.0f, 24.0f, 0x8, 1.1f, 1.1f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[2] = (tHUDEntry){279.0f, 24.0f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[3] = (tHUDEntry){274.0f, 42.0f, 0x0, 1.3f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[4] = (tHUDEntry){317.0f, 0.0f, 0x2, 1.0f, 4.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[5] = (tHUDEntry){0.0f, 0.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[6] = (tHUDEntry){317.0f, 2.5e+02f, 0x8, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[7] = (tHUDEntry){38.0f, 426.0f, 0x20, 0.8f, 0.8f};
+    gHUDLayouts[1].Entries[8] = (tHUDEntry){1.7e+02f, 38.0f, 0x60, 0.6f, 1.2f};
+    gHUDLayouts[1].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[1].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[1].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[1].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 0.75f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 0.75f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[20] = (tHUDEntry){36.0f, 1e+02f, 0x0, 0.75f, 1.0f};
+    gHUDLayouts[1].Entries[21] = (tHUDEntry){1.6e+02f, 8e+01f, 0x60, 0.75f, 1.5f};
+    gHUDLayouts[1].Entries[22] = (tHUDEntry){1.6e+02f, 1.1e+02f, 0x20, 2.0f, 2.0f};
+    gHUDLayouts[1].Entries[23] = (tHUDEntry){24.0f, 2e+01f, 0x0, 1.2f, 1.5f};
+    gHUDLayouts[1].Entries[24] = (tHUDEntry){1.6e+02f, 7e+01f, 0x3, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[25] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 1.0f, 1.3f};
+    gHUDLayouts[1].Entries[26] = (tHUDEntry){322.0f, 4.4e+02f, 0x20, 1.5f, 1.2f};
+    gHUDLayouts[1].Entries[27] = (tHUDEntry){6e+01f, 4.4e+02f, 0x0, 1.5f, 1.2f};
+    gHUDLayouts[1].Entries[28] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[1].Entries[29] = (tHUDEntry){1.6e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
+    gHUDLayouts[1].Entries[30] = (tHUDEntry){294.0f, 56.0f, 0x20, 0.5f, 0.5f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[31] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[32] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[33] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[34] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
+    gHUDLayouts[HUD_LAYOUT_LEFT].Entries[35] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[0] = (tHUDEntry){3.2e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[1] = (tHUDEntry){49.0f, 24.0f, 0x8, 1.1f, 1.1f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[2] = (tHUDEntry){54.0f, 24.0f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[3] = (tHUDEntry){49.0f, 42.0f, 0x0, 1.3f, 1.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[4] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[5] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[6] = (tHUDEntry){323.0f, 2.5e+02f, 0x0, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[7] = (tHUDEntry){276.0f, 426.0f, 0x20, 0.8f, 0.8f};
+    gHUDLayouts[2].Entries[8] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 0.6f, 1.2f};
+    gHUDLayouts[2].Entries[9] = (tHUDEntry){0.0f, 306.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[10] = (tHUDEntry){0.0f, 184.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[11] = (tHUDEntry){0.0f, 83.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[12] = (tHUDEntry){0.0f, 2.0f, 0x20, 0.75f, 0.75f};
+    gHUDLayouts[2].Entries[13] = (tHUDEntry){-3.0f, 0.0f, 0x0, 0.75f, 1.0f};
+    gHUDLayouts[2].Entries[14] = (tHUDEntry){-3.0f, 1.5e+02f, 0x2, 0.75f, 1.0f};
+    gHUDLayouts[2].Entries[15] = (tHUDEntry){0.0f, 4e+01f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[16] = (tHUDEntry){0.0f, 98.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[17] = (tHUDEntry){0.0f, 156.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[18] = (tHUDEntry){0.0f, 214.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[19] = (tHUDEntry){0.0f, 272.0f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[20] = (tHUDEntry){276.0f, 1e+02f, 0x0, 0.75f, 1.0f};
+    gHUDLayouts[2].Entries[21] = (tHUDEntry){1.6e+02f, 8e+01f, 0x60, 0.75f, 1.5f};
+    gHUDLayouts[2].Entries[22] = (tHUDEntry){1.6e+02f, 1.1e+02f, 0x20, 2.0f, 2.0f};
+    gHUDLayouts[2].Entries[23] = (tHUDEntry){296.0f, 2e+01f, 0x8, 1.2f, 1.5f};
+    gHUDLayouts[2].Entries[24] = (tHUDEntry){1.6e+02f, 7e+01f, 0x3, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[25] = (tHUDEntry){1.6e+02f, 38.0f, 0x60, 1.0f, 1.3f};
+    gHUDLayouts[2].Entries[26] = (tHUDEntry){0.0f, 0.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[2].Entries[27] = (tHUDEntry){215.0f, 4.4e+02f, 0x0, 1.5f, 1.2f};
+    gHUDLayouts[2].Entries[28] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x20, 1.0f, 1.0f};
+    gHUDLayouts[2].Entries[29] = (tHUDEntry){1.6e+02f, 1.6e+02f, 0x20, 1.3f, 1.3f};
+    gHUDLayouts[2].Entries[30] = (tHUDEntry){68.0f, 56.0f, 0x20, 0.5f, 0.5f};
+    gHUDLayouts[2].Entries[31] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[32] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[33] = (tHUDEntry){-1.0f, -1.0f, 0x0, 0.0f, 0.0f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[34] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 2.0f, 1.8f};
+    gHUDLayouts[HUD_LAYOUT_RIGHT].Entries[35] = (tHUDEntry){1.6e+02f, 2.4e+02f, 0x60, 0.75f, 0.75f};
 
     int track = gGameData.getRoster()->Track;
     if (track == 0) {
@@ -369,7 +369,7 @@ void cHUDOverlay::func_001B9A78()
             rider->TrickPower = 0.0f;
             for (int j = 0; j < 14; j++) {
                 rider->Pieces[j].Unknown4 = 0;
-                rider->Pieces[j].Unknown0 = D_00291290[j].Unknown00;
+                rider->Pieces[j].Unknown0 = gHUDMeterParts[j].Unknown00;
             }
             rider->WipeoutFrames = 0;
             rider->WipeoutBlink = 0;
@@ -446,9 +446,9 @@ void cHUDOverlay::updateOverlay()
                 cBoarder* boarder = D_002852F8.getGame()->Views[i].Boarder;
                 if (boarder && boarder->FinishTime < 0) {
                     if (time == 10) {
-                        D_002C56E8->func_001F20A8();
+                        gpBXAudio->func_001F20A8();
                     }
-                    D_002C56E8->func_001FEB30();
+                    gpBXAudio->func_001FEB30();
                     break;
                 }
             }
@@ -479,7 +479,7 @@ void cHUDOverlay::updateOverlay()
                 rider->TrickPoints = boarder->getScoring()->getCurTrickPoints();
                 if (ShownParts & 0x2000) {
                     if (rider->CountedPoints % 100 < EA::Math::floatToInt(previous) % 100) {
-                        D_002C56E8->func_00202200();
+                        gpBXAudio->func_00202200();
                     }
                 }
             } else {
@@ -490,7 +490,7 @@ void cHUDOverlay::updateOverlay()
             if ((rider->Boost < 1.0f / 3.0f && shown >= 1.0f / 3.0f)
                 || (rider->Boost < 2.0f / 3.0f && shown >= 2.0f / 3.0f)
                 || (rider->Boost < 1.0f && shown >= 1.0f)) {
-                D_002C56E8->func_00200AB0();
+                gpBXAudio->func_00200AB0();
             }
             rider->Boost = shown;
             rider->TrickPower = rateslide(rider->TrickPower, boarder->getScoring()->getCurTrickPower(),
@@ -501,7 +501,7 @@ void cHUDOverlay::updateOverlay()
                 float part;
                 if (first > 0.0f) {
                     if (!rider->Pieces[j].Unknown4) {
-                        D_002C56E8->func_00200AA8(j);
+                        gpBXAudio->func_00200AA8(j);
                     }
                     rider->Pieces[j].Unknown4 = 1;
                     part = first / (1.0f / 14.0f);
@@ -510,7 +510,7 @@ void cHUDOverlay::updateOverlay()
                     part = (second + first) / (1.0f / 14.0f);
                 }
                 part = bracket(0.0f, part, 1.0f);
-                rider->Pieces[j].Unknown0 = part * D_00291290[j].Unknown04 + (1.0f - part) * D_00291290[j].Unknown00;
+                rider->Pieces[j].Unknown0 = part * gHUDMeterParts[j].Unknown04 + (1.0f - part) * gHUDMeterParts[j].Unknown00;
                 first -= 1.0f / 14.0f;
             }
             rider->PointsScale = 1.0f;
@@ -697,7 +697,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
     }
     if (ShownParts & 0x1000) {
         float meterAlpha = alpha;
-        if (rider->Pieces[0].Unknown0 == D_00291290[0].Unknown00) {
+        if (rider->Pieces[0].Unknown0 == gHUDMeterParts[0].Unknown00) {
             meterAlpha = 0.5f;
         }
         const tHUDEntry& meter = hudEntry(20);
@@ -711,14 +711,14 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             if (rider->Pieces[i].Unknown4) {
                 gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
                 last = i;
-                shape = D_00291290[i].Unknown08;
+                shape = gHUDMeterParts[i].Unknown08;
                 scale *= rider->PointsScale;
             } else {
                 gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
                 shape = 0x3E;
             }
             float size = rider->Pieces[i].Unknown0;
-            func_001A90B8(this, shape, 0x20, x + D_00291290[i].Unknown0C, y + D_00291290[i].Unknown10, scale * size,
+            func_001A90B8(this, shape, 0x20, x + gHUDMeterParts[i].Unknown0C, y + gHUDMeterParts[i].Unknown10, scale * size,
                           size);
         }
         D_00295E90.func_0011ED18(4);
@@ -1434,7 +1434,7 @@ INCLUDE_ASM("ui/hudoverlay", func_001BD1B8);
 #ifdef SKIP_ASM
 extern "C" tHUDEntry* func_001BD1B8(cHUDOverlay* hud, int index)
 {
-    return &D_0028F6F0[D_002C512C].Entries[index];
+    return &gHUDLayouts[D_002C512C].Entries[index];
 }
 #endif
 
@@ -1527,10 +1527,10 @@ extern "C" void func_001BD268(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tHUDTable D_0028F6F0[3] = { 0 };
+tHUDTable gHUDLayouts[3] = { 0 };
 
 // The pieces of the boost meter.
-tHUDPieceLayout D_00291290[14] = {
+tHUDPieceLayout gHUDMeterParts[14] = {
     { 0.2f, 0.75f, 65, 0.0f, 288.0f }, { 0.2f, 0.75f, 65, 0.0f, 2.7e+02f }, { 0.2f, 0.75f, 65, 0.0f, 252.0f },
     { 0.2f, 0.75f, 65, 0.0f, 234.0f }, { 0.2f, 0.75f, 65, 0.0f, 216.0f }, { 0.2f, 0.75f, 65, 0.0f, 198.0f },
     { 0.2f, 0.75f, 64, 0.0f, 1.7e+02f }, { 0.2f, 0.75f, 64, 0.0f, 152.0f }, { 0.2f, 0.75f, 64, 0.0f, 134.0f },

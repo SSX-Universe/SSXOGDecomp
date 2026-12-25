@@ -274,12 +274,12 @@ void cSpinControl::gainFocus(int previous)
         cSpinControlState::MaxSpinSpeed = SpinSpeed;
         cSpinControlState::MinSpinSpeed = SpinSpeed * 0.3f;
         cSpinControlState::LeastSpinSpeed = SpinSpeed < 1.39626336f ? SpinSpeed : 1.39626336f;
-        D_002C56E8->func_00200780(this);
+        gpBXAudio->func_00200780(this);
     } else if (SpinSpeed < 0.0f) {
         cSpinControlState::MinSpinSpeed = SpinSpeed;
         cSpinControlState::MaxSpinSpeed = SpinSpeed * 0.3f;
         cSpinControlState::LeastSpinSpeed = -SpinSpeed < 1.39626336f ? -SpinSpeed : 1.39626336f;
-        D_002C56E8->func_00200780(this);
+        gpBXAudio->func_00200780(this);
     } else {
         cSpinControlState::LeastSpinSpeed = 0.0f;
         cSpinControlState::MaxSpinSpeed = 0.0f;
@@ -289,12 +289,12 @@ void cSpinControl::gainFocus(int previous)
         cSpinControlState::MaxFlipSpeed = FlipSpeed;
         cSpinControlState::MinFlipSpeed = FlipSpeed * 0.3f;
         cSpinControlState::LeastFlipSpeed = FlipSpeed < 1.39626336f ? FlipSpeed : 1.39626336f;
-        D_002C56E8->func_002004E8(this);
+        gpBXAudio->func_002004E8(this);
     } else if (FlipSpeed < 0.0f) {
         cSpinControlState::MinFlipSpeed = FlipSpeed;
         cSpinControlState::MaxFlipSpeed = FlipSpeed * 0.3f;
         cSpinControlState::LeastFlipSpeed = -FlipSpeed < 1.39626336f ? -FlipSpeed : 1.39626336f;
-        D_002C56E8->func_002004E8(this);
+        gpBXAudio->func_002004E8(this);
     } else {
         LeastFlipSpeed = 0.0f;
         cSpinControlState::MaxFlipSpeed = 0.0f;

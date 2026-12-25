@@ -86,8 +86,8 @@ struct tSpeechUnknown27E9A8 {
     /* 0x4 */ unsigned int Unknown04; // the kind
     /* 0x8 */ int Unknown08;
 };
-extern tSpeechUnknown27E9A8 D_0027E9A8[];
-extern int D_002C4694; // how many entries D_0027E9A8 has
+extern tSpeechUnknown27E9A8 gNews[];
+extern int D_002C4694; // how many entries gNews has
 
 // What the rider keeps at 0x394 (ai/boarderstate.h declares it as another type).
 struct tSpeechRiderInfo {
@@ -180,7 +180,7 @@ INCLUDE_ASM("sound/bxspeech", func_001EF940__Fii);
 #ifdef SKIP_ASM
 void func_001EF940(int unused, int channel)
 {
-    D_002C56E8->func_001EF8F0(0x100, channel);
+    gpBXAudio->func_001EF8F0(0x100, channel);
 }
 #endif
 
@@ -188,7 +188,7 @@ INCLUDE_ASM("sound/bxspeech", func_001EF950__Fii);
 #ifdef SKIP_ASM
 void func_001EF950(int unused, int channel)
 {
-    D_002C56E8->func_001EF8F0(0x200, channel);
+    gpBXAudio->func_001EF8F0(0x200, channel);
 }
 #endif
 
@@ -1846,8 +1846,8 @@ void cBXAudio::func_001F2190()
                 for (int i = 0; i < count; i++) {
                     int found = 0;
                     for (int j = 0; j < i; j++) {
-                        unsigned int kind = D_0027E9A8[i].Unknown04;
-                        unsigned int other = D_0027E9A8[j].Unknown04;
+                        unsigned int kind = gNews[i].Unknown04;
+                        unsigned int other = gNews[j].Unknown04;
                         if (kind == other) {
                             found = 1;
                         }
@@ -1857,14 +1857,14 @@ void cBXAudio::func_001F2190()
                     }
                     if (!found) {
                         int event;
-                        switch (D_0027E9A8[i].Unknown04) {
+                        switch (gNews[i].Unknown04) {
                         case 0:
                         case 1:
                         case 2:
                             event = 8;
                             func_001F03F0(&event, &language);
                             int trackFlags;
-                            func_001F1608(&trackFlags, D_0027E9A8[i].Unknown08);
+                            func_001F1608(&trackFlags, gNews[i].Unknown08);
                             func_001F0398(&trackFlags, &language);
                             break;
                         case 3:
@@ -2028,7 +2028,7 @@ extern "C" int func_001F28D0(int value)
     case 3:
         return 0x20;
     }
-    D_002C5778->Unknown_2(0, "0", "source/sound/bxspeech.cpp", 0x4F1);
+    SoundSys->Unknown_2(0, "0", "source/sound/bxspeech.cpp", 0x4F1);
     return 0;
 }
 #endif
@@ -2047,7 +2047,7 @@ extern "C" int func_001F2978(int value)
     case 3:
         return 8;
     }
-    D_002C5778->Unknown_2(0, "0", "source/sound/bxspeech.cpp", 0x4FF);
+    SoundSys->Unknown_2(0, "0", "source/sound/bxspeech.cpp", 0x4FF);
     return 0;
 }
 #endif

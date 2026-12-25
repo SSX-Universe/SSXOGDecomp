@@ -192,7 +192,7 @@ void cBoarder::func_0010E6D8()
                 other->flagEventBoostPowerUp(other->getScoring()->evWipeout(false));
                 flagEventBoostPowerUp(getScoring()->evWipeout(false));
             }
-            D_002C56E8->func_001FE1A8(this, other);
+            gpBXAudio->func_001FE1A8(this, other);
         }
     }
 
@@ -247,8 +247,8 @@ void cBoarder::func_0010E6D8()
                 func_0010AF08();
                 other->func_0010AEF0();
             }
-            D_002C56E8->Punch(this, other);
-            D_002C56E8->func_001F1A90(other);
+            gpBXAudio->Punch(this, other);
+            gpBXAudio->func_001F1A90(other);
             theirs->CollideTick = getTick();
             mine->CollideTick = getTick();
             mine->Unknown0C++;
@@ -304,7 +304,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
     }
     if (165.02005f < hardness) {
         doBump(direction, 0);
-        D_002C56E8->func_001F2550(this, impulse * 0.0012f);
+        gpBXAudio->func_001F2550(this, impulse * 0.0012f);
     }
     return 0;
 }
@@ -390,7 +390,7 @@ void cBoarder::checkObjectCollisions()
             if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
                 doObjectCollision(inst, hit, info, depth);
             }
-            D_002C56E8->func_001FEDD0(this, inst);
+            gpBXAudio->func_001FEDD0(this, inst);
         }
     }
     cBroadPhaseBox* box = &BroadPhaseBox;
@@ -440,7 +440,7 @@ void cBoarder::checkObjectCollisions()
                                   reinterpret_cast<tScriptPose*>(&info));
                     if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
                         doObjectCollision(inst, hit, info, depth);
-                        D_002C56E8->func_001FEDD0(this, inst);
+                        gpBXAudio->func_001FEDD0(this, inst);
                     }
                 }
             }
@@ -583,7 +583,7 @@ void cBoarder::func_00110148()
     if (reach < height) {
         return;
     }
-    D_002C56E8->RailSurface = info.Stype;
+    gpBXAudio->RailSurface = info.Stype;
     bool fall = false;
     bool catches = false;
     SurfaceType = info.Stype;
@@ -687,9 +687,9 @@ int cBoarder::checkTerrainCollision()
             func_00110CB0(hit, info.Inorm, bounce);
             long instance = reinterpret_cast<const unsigned int&>(info.Inst);
             if (instance != 0xFFFFFFFFL) {
-                D_002C56E8->func_001FEDD0(this, func_002237F8(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
+                gpBXAudio->func_001FEDD0(this, func_002237F8(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
             }
-            D_002C56E8->func_001FE538(this);
+            gpBXAudio->func_001FE538(this);
             return 1;
         }
     }

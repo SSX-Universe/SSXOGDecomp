@@ -6,7 +6,7 @@
 #include "realthread.h"
 #include "realtimer.h"
 
-extern void (*D_002A4750[8])(void);
+extern void (*tmrsub[8])(void);
 int tmrint(int cause);
 extern "C" void func_002353A0(unsigned long* registers); // saves the FPU registers
 extern "C" void loadfloatregs(unsigned long* registers); // restores them
@@ -84,8 +84,8 @@ int tmrint(int cause)
     D_002C5A9C++;
     D_002C5AA0++;
     for (i = 0; i < 8; i++) {
-        if (D_002A4750[i] != 0) {
-            D_002A4750[i]();
+        if (tmrsub[i] != 0) {
+            tmrsub[i]();
         }
     }
     loadfloatregs(registers);

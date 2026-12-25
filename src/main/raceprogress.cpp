@@ -41,24 +41,24 @@ struct tOutfitStep {
     /* 0x8 */ int Threshold;
 };
 extern tOutfitStep* D_0027E848[8];
-extern tRiderDef D_0027C380[];
+extern tRiderDef gRiderRecords[];
 extern tRaceRoster D_0027B810;
 
 
-// A piece of news for the results screens (D_0027E9A8; descriptive names).
+// A piece of news for the results screens (gNews; descriptive names).
 struct tNews {
     /* 0x0 */ int Player;
     /* 0x4 */ int Type;
     /* 0x8 */ int Value;
 };
-extern tNews D_0027E9A8[];
+extern tNews gNews[];
 
 static inline void addNews(int player, int type, int value)
 {
     int index = D_002C4694++;
-    D_0027E9A8[index].Player = player;
-    D_0027E9A8[index].Type = type;
-    D_0027E9A8[index].Value = value;
+    gNews[index].Player = player;
+    gNews[index].Type = type;
+    gNews[index].Value = value;
 }
 
 // The items a gold medal unlocks, in order (descriptive names).
@@ -71,7 +71,7 @@ extern tUnlockList D_002AF8A0;
 struct tRiderDoneSet;
 extern "C" int func_00154B78(const tRiderDoneSet* set, int id);
 extern tBoardDef D_0027E0C0[];
-extern tRiderCourseDefs D_0027C920[];
+extern tRiderCourseDefs gBoardInfo[];
 
 extern tUnknownKey D_0027EC00[][6];
 int func_0015A6B0(cWorldCircuit* self);
@@ -232,7 +232,7 @@ void cWorldCircuit::func_00159478()
             keys[0].Unknown4 = BXrand();
             int rider = 0;
             for (int i = 1; i < 0x18; i++) {
-                if (D_0027C380[rider].Unknown00 == Slot->Record->Rider) {
+                if (gRiderRecords[rider].Unknown00 == Slot->Record->Rider) {
                     rider++;
                 }
                 keys[i].Unknown0 = rider;
@@ -307,7 +307,7 @@ void cWorldCircuit::func_001595E8()
             Slot->Career->Unknown00 += diff;
             func_0015A890(this, diff);
             const unsigned char* top =
-                reinterpret_cast<const unsigned char*>(&D_0027C380[Slot->Record->Rider]) + 0x18;
+                reinterpret_cast<const unsigned char*>(&gRiderRecords[Slot->Record->Rider]) + 0x18;
             int left = 0;
             for (int j = 0; j < 4; j++) {
                 left += top[j] - Slot->Career->Unknown0C[j];
@@ -502,7 +502,7 @@ extern "C" void func_001599D8(cWorldCircuit* self, int before, int after, int me
     }
     int k;
     for (k = 0; k < 11; k++) {
-        if (after >= D_0027C920[rider].Courses[k].Unknown00[3]) {
+        if (after >= gBoardInfo[rider].Courses[k].Unknown00[3]) {
             tRiderCareer* career = slot->Career;
             if (!((career->Unknown5C >> k) & 1)) {
                 career->Unknown5C |= 1 << k;
@@ -567,7 +567,7 @@ int func_0015A390(cWorldCircuit* self, int player, int rider)
         return 1;
     }
     reinterpret_cast<cGameData*>(self)->func_00158C78(
-        &D_0027C380[rider], reinterpret_cast<const char*>(&self->Slot->Career->Unknown64[rider]),
+        &gRiderRecords[rider], reinterpret_cast<const char*>(&self->Slot->Career->Unknown64[rider]),
         &self->Race->Players[player]);
     return 0;
 }
@@ -741,7 +741,7 @@ tHeatDef D_0027E918[6] = {
     { 4, 20, 20, { 120000, 80000, 50000 } }, { 3, 25, 25, { 150000, 100000, 75000 } },
 };
 
-tNews D_0027E9A8[50] = { 0 };
+tNews gNews[50] = { 0 };
 
 tUnknownKey D_0027EC00[4][6] = { 0 };
 #endif

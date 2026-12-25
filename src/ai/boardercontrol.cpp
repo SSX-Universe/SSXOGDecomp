@@ -210,7 +210,7 @@ bool cBoarder::func_00111670(int hold, int trick)
                 getScoring()->func_001370C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
             }
             GrabHoldTicks++;
-            D_002C56E8->func_00200A18(this);
+            gpBXAudio->func_00200A18(this);
         }
         if (hold && TweakState == 0 && !reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150EE0()) {
             TweakState = 2;
@@ -222,7 +222,7 @@ bool cBoarder::func_00111670(int hold, int trick)
             }
         }
         if (CurGrab != trick || TweakState != 0) {
-            D_002C56E8->FadeRiderSound(this);
+            gpBXAudio->FadeRiderSound(this);
             player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
             if (isClipType(player->Unknown08, 0x10)) {
                 player->func_00111F90(0x10);
@@ -438,7 +438,7 @@ void cBoarder::func_00111D30()
                 func_0014CD18(reinterpret_cast<int>(player), 0x44, 0, 5);
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0xFFFFFFFF;
                 Unknown1E0 = 4;
-                D_002C56E8->func_001F26A0(this);
+                gpBXAudio->func_001F26A0(this);
             }
         }
     }

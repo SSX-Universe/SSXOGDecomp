@@ -42,7 +42,7 @@ INCLUDE_ASM("sound/soundsys", __9cSoundSysii);
 // Starts the sound library on the object's own heap.
 cSoundSys::cSoundSys(int MaxBanks, int numStreams)
 {
-    D_002C5778 = this;
+    SoundSys = this;
     SNDSYS_vectortoreal();
     tSndSysOpts opts;
     SNDSYS_getopts(&opts);

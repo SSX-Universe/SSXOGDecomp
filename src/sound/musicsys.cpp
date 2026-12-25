@@ -88,7 +88,7 @@ cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor
     }
     char file[0x100];
     sprintf(file, "%s%s", path, mPathData);
-    D_002C5778->Unknown_2(FILE_size(file) <= 0x2000, "FILE_size(filename) <= MAXMPFSIZE",
+    SoundSys->Unknown_2(FILE_size(file) <= 0x2000, "FILE_size(filename) <= MAXMPFSIZE",
                           "source/sound/newsound/musicsys.cpp", 84);
     FILE_loadat(file, mPathFile, sizeof(mPathFile));
     sprintf(file, "%s%s", path, mMusData);
@@ -193,7 +193,7 @@ INCLUDE_ASM("sound/musicsys", GetRandomBank__12cMusicStream);
 #ifdef SKIP_ASM
 int cMusicStream::GetRandomBank()
 {
-    return D_002C5778->SndRand() % mNumBankData;
+    return SoundSys->SndRand() % mNumBankData;
 }
 #endif
 
@@ -201,7 +201,7 @@ INCLUDE_ASM("sound/musicsys", func_00206478__12cMusicStream);
 #ifdef SKIP_ASM
 int cMusicStream::func_00206478()
 {
-    return (D_002C5778->SndRand() % mPhrasesPerBank) * mPhraseAlign;
+    return (SoundSys->SndRand() % mPhrasesPerBank) * mPhraseAlign;
 }
 #endif
 

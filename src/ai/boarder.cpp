@@ -1217,7 +1217,7 @@ void cBoarder::resetToPath(float time)
         return;
     }
     if (Driver == 1) {
-        D_002C56E8->func_00200CA0();
+        gpBXAudio->func_00200CA0();
     }
     reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Handler) + 0x850)->Unknown10 = -1.0f;
     reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Handler) + 0x850)->Unknown0C = time;
@@ -1561,47 +1561,47 @@ void cBoarder::flagEventPathEvent(tPathEventNode* event)
     }
     if (((EventMask & ~PrevEventMask) >> event->Type) & 1) {
         if (event->Type == 0xC) {
-            D_002C56E8->func_001F19D0(this, PrevRanking, RaceRanking);
+            gpBXAudio->func_001F19D0(this, PrevRanking, RaceRanking);
             PrevRanking = RaceRanking;
         }
         if (D_002852F8.getGame()->func_001880F0(AIIndex)) {
             switch (event->Type) {
             case 1:
-                D_002C56E8->func_00207088(0);
+                gpBXAudio->func_00207088(0);
                 break;
             case 2:
-                D_002C56E8->func_00207088(1);
+                gpBXAudio->func_00207088(1);
                 break;
             case 3:
-                D_002C56E8->func_00207088(2);
+                gpBXAudio->func_00207088(2);
                 break;
             case 4:
-                D_002C56E8->func_00207088(3);
+                gpBXAudio->func_00207088(3);
                 break;
             case 5:
-                D_002C56E8->func_00207088(4);
+                gpBXAudio->func_00207088(4);
                 break;
             case 6:
-                D_002C56E8->func_00207088(5);
+                gpBXAudio->func_00207088(5);
                 break;
             case 7:
-                D_002C56E8->func_00207088(6);
+                gpBXAudio->func_00207088(6);
                 break;
             case 8:
-                D_002C56E8->func_00207088(7);
+                gpBXAudio->func_00207088(7);
                 break;
             case 9:
-                D_002C56E8->func_00207088(8);
+                gpBXAudio->func_00207088(8);
                 break;
             }
             switch (event->Type) {
             case 0xB:
                 if (D_0027B810.Track != 4 || LapsLeft == 3) {
-                    D_002C56E8->func_001F30F0(0xB);
+                    gpBXAudio->func_001F30F0(0xB);
                 }
                 break;
             case 0xA:
-                D_002C56E8->func_001F30F0(0xA);
+                gpBXAudio->func_001F30F0(0xA);
                 break;
             }
         }
@@ -1861,7 +1861,7 @@ void cBoarder::flagEventBoostPowerUp(float amount)
         setTrickScore(gain);
     }
     if (BoostPowerBar < 0.85f && BoostPowerBar + gain >= 1.0f) {
-        D_002C56E8->StartTurboUseCheck(this);
+        gpBXAudio->StartTurboUseCheck(this);
     }
     BoostPowerBar += gain;
     BoostPowerBar = ClampUnit(BoostPowerBar, 0.0f, 1.0f);
@@ -2384,7 +2384,7 @@ void cBoarder::setupBoostWarp(bool first, bool second)
         if (BoostWarp == 0.0f) {
             cReplay* replay = getRiderReplay();
             if (!replay || !replay->isPlayback()) {
-                D_002C56E8->func_00201448(this, second);
+                gpBXAudio->func_00201448(this, second);
             }
             if (second) {
                 limit = BoostPowerBar > 0.66599226f ? 0.7499248f : (BoostPowerBar > 0.33362994f ? 0.55031186f : 0.6500709f);
@@ -2414,10 +2414,10 @@ void cBoarder::setupBoostWarp(bool first, bool second)
         cReplay* replay = getRiderReplay();
         if (!replay || !replay->isPlayback()) {
             if (first && second) {
-                D_002C56E8->func_00201948(this);
+                gpBXAudio->func_00201948(this);
             }
             if (BoostWarp > 0.0f) {
-                D_002C56E8->func_00201890(this);
+                gpBXAudio->func_00201890(this);
             }
         }
         BoostWarp = 0.0f;
@@ -2587,8 +2587,8 @@ void cBoarder::func_0010A088(const tRiderFrame* frame)
     kept->Unknown30 = frame->Unknown30;
     setControlState(0x14);
     setMotionState(5);
-    D_002C56E8->func_001FE808(this);
-    D_002C56E8->func_001F27C0(this);
+    gpBXAudio->func_001FE808(this);
+    gpBXAudio->func_001F27C0(this);
 }
 #endif
 
@@ -2624,7 +2624,7 @@ INCLUDE_ASM("ai/boarder", func_0010A1B8__8cBoarder);
 void cBoarder::func_0010A1B8()
 {
     if (FinishTime < 0) {
-        D_002C56E8->func_002023F0(this);
+        gpBXAudio->func_002023F0(this);
         int time = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 * 100.0f);
         FinishTime = time;
         if ((getMode() == 3 || getMode() == 5) && time == 0) {
@@ -2771,7 +2771,7 @@ void cBoarder::flagEventTrickMultiplier(float value)
         }
     }
     if (Driver == kDriver_Player) {
-        D_002C56E8->func_00201DC0(value);
+        gpBXAudio->func_00201DC0(value);
     }
 }
 #endif
@@ -2810,7 +2810,7 @@ void cBoarder::func_0010AE08(float value)
         getScoring()->addTimeBonus(value);
         reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 += value;
     }
-    D_002C56E8->func_00201FE0(value);
+    gpBXAudio->func_00201FE0(value);
 }
 #endif
 

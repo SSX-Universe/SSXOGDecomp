@@ -4,7 +4,7 @@
 #include "memclass.h"
 #include "realthread.h"
 
-extern int D_002C5AC0; // the default memory flags
+extern int mb_default; // the default memory flags
 extern const char D_002C5A10[]; // "%s LOW"
 extern const char D_002C5A18[]; // "%s HIGH"
 extern "C" int sprintf(char* dest, const char* format, ...); // sprintf
@@ -50,7 +50,7 @@ INCLUDE_ASM("mem/memclass", func_0023AC98);
 #ifdef SKIP_ASM
 extern "C" int func_0023AC98(void)
 {
-    MEM_fill(D_002A33C8, 0, sizeof(D_002A33C8));
+    MEM_fill(memclass, 0, sizeof(memclass));
     return 1;
 }
 #endif
@@ -84,7 +84,7 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
                   flags, bottom, top);
     sprintf(buf, D_002C5A18, name);
     MEM_initblock(top, buf, 0, infosize, flags | 0x8010, block, 0);
-    D_002A33C8[classID & 0xF] = mem;
+    memclass[classID & 0xF] = mem;
     MEM_fill(mem, 0, sizeof(MEMCLASS));
     libc__strcpy_newlib_(mem->name, name);
     mem->bottomblock = bottom;
@@ -114,7 +114,7 @@ INCLUDE_ASM("mem/memclass", func_0023AF58__Fi);
 // Frees every block of a class but its end blocks.
 void func_0023AF58(int classID)
 {
-    MEMBLOCK* block = D_002A33C8[classID & 0xF]->bottomblock;
+    MEMBLOCK* block = memclass[classID & 0xF]->bottomblock;
     while (block) {
         if (!(block->type & 0x8000)) {
             REAL__MEM_free(block + 1);
@@ -128,7 +128,7 @@ INCLUDE_ASM("mem/memclass", MEMCLASS_remove);
 #ifdef SKIP_ASM
 extern "C" int MEMCLASS_remove(int classID)
 {
-    MEMCLASS** slot = &D_002A33C8[classID & 0xF];
+    MEMCLASS** slot = &memclass[classID & 0xF];
     MEMCLASS* mem = *slot;
     int result = 0;
 
@@ -150,7 +150,7 @@ INCLUDE_ASM("mem/memclass", MEMCLASS_getfree__Fv);
 int MEMCLASS_getfree(void)
 {
     int i;
-    for (i = 3; i < 16 && D_002A33C8[i] != 0; i++) {
+    for (i = 3; i < 16 && memclass[i] != 0; i++) {
     }
     return i;
 }
@@ -162,7 +162,7 @@ INCLUDE_ASM("mem/memclass", MEM_largestunused__Fv);
 // largest size of all, so it ends the walk.
 inline int MEM_largest(int classID)
 {
-    FREEBLOCK* block = D_002A33C8[classID & 0xF]->freehead.nextfree;
+    FREEBLOCK* block = memclass[classID & 0xF]->freehead.nextfree;
     FREEBLOCK* found = 0;
     int largest = 0;
     for (;;) {
@@ -183,7 +183,7 @@ inline int MEM_largest(int classID)
 // the largest size of all, so it ends the walk.
 int MEM_largestunused(void)
 {
-    return MEM_largest(D_002C5AC0);
+    return MEM_largest(mb_default);
 }
 #endif
 
@@ -202,7 +202,7 @@ INCLUDE_ASM("mem/memclass", MEM_totalunused);
 // The total free memory of the default class.
 int MEM_totalunused(void)
 {
-    FREEBLOCK* block = D_002A33C8[D_002C5AC0 & 0xF]->freehead.nextfree;
+    FREEBLOCK* block = memclass[mb_default & 0xF]->freehead.nextfree;
     int total;
     for (total = 0; block->signature != 0x4253; block = block->nextfree) {
         total += block->size;

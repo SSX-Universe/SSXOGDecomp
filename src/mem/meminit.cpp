@@ -31,7 +31,7 @@ extern "C" int func_0023B1C8(void)
     if (memory != 0) {
         gDefaultHeap = memory;
         free = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
-        D_002A33C8[1] = D_002A33C8[0];
+        memclass[1] = memclass[0];
         if (gDefaultHeap == 0) {
             gDefaultHeap = memory;
         }
@@ -51,7 +51,7 @@ extern "C" int MEM_initadr(void* memory, int size)
 {
     int free = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
 
-    D_002A33C8[1] = D_002A33C8[0];
+    memclass[1] = memclass[0];
     if (gDefaultHeap == 0) {
         gDefaultHeap = memory;
     }
@@ -72,7 +72,7 @@ extern "C" int func_0023B328(int size)
     if (memory != 0) {
         gDefaultHeap = memory;
         free = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
-        D_002A33C8[1] = D_002A33C8[0];
+        memclass[1] = memclass[0];
         if (gDefaultHeap == 0) {
             gDefaultHeap = memory;
         }

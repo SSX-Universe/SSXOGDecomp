@@ -221,11 +221,11 @@ int cScriptNode::runCommand()
         break;
     }
     case 7:
-        D_002C56E8->WorldSound(Instance, command->Args[0].Integer);
+        gpBXAudio->WorldSound(Instance, command->Args[0].Integer);
         break;
     case 11:
         if (Instance->m_pActiveNode) {
-            D_002C56E8->func_001FEAF8(Instance, command->Args[0].Integer);
+            gpBXAudio->func_001FEAF8(Instance, command->Args[0].Integer);
         }
         break;
     case 12:
@@ -244,12 +244,12 @@ int cScriptNode::runCommand()
     case 16:
         ASSERT(Rider != 0);
         reinterpret_cast<cBoarder*>(Rider)->extendSpeedBoost(command->Args[0].Real);
-        D_002C56E8->func_001F1C00(reinterpret_cast<cBoarder*>(Rider));
+        gpBXAudio->func_001F1C00(reinterpret_cast<cBoarder*>(Rider));
         break;
     case 17:
         ASSERT(Rider != 0);
         reinterpret_cast<cBoarder*>(Rider)->extendTrickBoost(command->Args[0].Real);
-        D_002C56E8->func_001F1E28(reinterpret_cast<cBoarder*>(Rider));
+        gpBXAudio->func_001F1E28(reinterpret_cast<cBoarder*>(Rider));
         break;
     }
     return 1;

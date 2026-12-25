@@ -122,5 +122,5 @@ INCLUDE_ASM("sound/banksys", SFX_Bank__8cBankSysi);
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-cSoundSys* D_002C5778 = 0;
+cSoundSys* SoundSys = 0;
 #endif

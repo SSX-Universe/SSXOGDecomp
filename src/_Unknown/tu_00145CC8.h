@@ -393,7 +393,7 @@ public:
 
 extern cUnknown146910 D_002795B8;
 extern unsigned short D_00279920[][3]; // clip codes (by stance) for each of the player's clips
-extern const char* D_00279898[];
+extern const char* kAnimationFiles[];
 extern "C" void* FILE_loadpack(const char* name, int flags);
 
 class cUnknown148BD8 {

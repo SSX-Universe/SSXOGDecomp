@@ -57,7 +57,7 @@ extern "C" void FILE_exists(const char* name);
 extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
 void clearLightMats(tLightMats* mats); // render/lightman
 
-extern int D_00296270[13]; // the buckets to draw
+extern int kObjNodeDrawBuckets[13]; // the buckets to draw
 extern const char D_002B6D10[];
 extern const char D_002B6D28[];
 extern const char D_002B6D40[];
@@ -136,7 +136,7 @@ INCLUDE_ASM("object/objnodes", func_001BF300);
 extern "C" void func_001BF300(cGame* game)
 {
     for (int i = 0; i < 13; i++) {
-        gBucketMan.renderBucket(D_00296270[i]);
+        gBucketMan.renderBucket(kObjNodeDrawBuckets[i]);
     }
 }
 #endif
@@ -753,5 +753,5 @@ void func_001C0B68(float* colour, float r, float g, float b)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 // The buckets to draw.
-int D_00296270[13] = { 0, 1, 2, 3, 5, 7, 8, 4, 9, 10, 11, 6, 12 };
+int kObjNodeDrawBuckets[13] = { 0, 1, 2, 3, 5, 7, 8, 4, 9, 10, 11, 6, 12 };
 #endif

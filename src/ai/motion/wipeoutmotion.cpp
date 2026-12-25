@@ -515,7 +515,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
                 addNormalDivergence(info.Inorm);
                 Body.rigidImpact(0.5f, 0.0f, info.Ipos, info.Inorm);
             }
-            D_002C56E8->func_001FEDD0(this, inst);
+            gpBXAudio->func_001FEDD0(this, inst);
         }
     }
     for (cBroadPhasePair* pair = BroadPhaseBox.Pairs; pair; pair = pair->Next[pair->isSecond(&BroadPhaseBox)]) {

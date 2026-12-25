@@ -15,8 +15,8 @@ struct MEMCLASS {
     /* 0x08 */ MEMBLOCK* bottomblock;
 };
 extern "C" {
-extern MEMCLASS* D_002A33C8[16]; // SSX 3's memclass
-extern int D_002C5AC0; // the current memory class
+extern MEMCLASS* memclass[16]; // SSX 3's memclass
+extern int mb_default; // the current memory class
 const char* func_0023B468(void* data); // the block's debug name, or 0
 int MEM_checksum(const void* data, int size); // a checksum
 int func_0023B4D8(MEMBLOCK* block); // checks the block: 0 bad, 1 good, 2 not checked
@@ -49,7 +49,7 @@ INCLUDE_ASM("bx/bxutil", seedAIRandom__FUi);
 #ifdef SKIP_ASM
 void seedAIRandom(unsigned int seed)
 {
-    D_002985B8.seed(seed);
+    AIrandom.seed(seed);
 }
 #endif
 
@@ -57,7 +57,7 @@ INCLUDE_ASM("bx/bxutil", _AIrand__Fv);
 #ifdef SKIP_ASM
 unsigned int _AIrand()
 {
-    return D_002985B8.random();
+    return AIrandom.random();
 }
 #endif
 
@@ -89,7 +89,7 @@ INCLUDE_ASM("bx/bxutil", saveAIRandom__FP14cBxReplayFrame);
 #ifdef SKIP_ASM
 void saveAIRandom(cBxReplayFrame* data)
 {
-    D_002985B8.writeToReplayFrame(data);
+    AIrandom.writeToReplayFrame(data);
 }
 #endif
 
@@ -97,7 +97,7 @@ INCLUDE_ASM("bx/bxutil", restoreAIRandom__FP14cBxReplayFrame);
 #ifdef SKIP_ASM
 void restoreAIRandom(cBxReplayFrame* data)
 {
-    D_002985B8.readFromReplayFrame(data);
+    AIrandom.readFromReplayFrame(data);
 }
 #endif
 
@@ -113,7 +113,7 @@ void func_00210AD8()
     debug_printf(D_002985D0);
     debug_printf(D_002985D0);
 
-    for (MEMBLOCK* block = D_002A33C8[D_002C5AC0 & 0xF]->bottomblock; block != 0; block = block->next) {
+    for (MEMBLOCK* block = memclass[mb_default & 0xF]->bottomblock; block != 0; block = block->next) {
         void* data = block + 1;
         const char* name = "";
         const char* blockName = func_0023B468(data);
@@ -151,7 +151,7 @@ INCLUDE_ASM("bx/bxutil", _GLOBAL_$I$BXsrand__FUi);
 #ifdef SKIP_ASM
 // The file's data, in retail's order. It is defined down here so that the static initialiser keeps its name.
 cRandom BXrandom;
-cRandom D_002985B8;
+cRandom AIrandom;
 char D_002985D0[] = "\n===============================================================================================\n";
 char D_00298638[] = "%-48s %08lx %11ld %11ld %04x %04x %3s";
 const char* D_00298660[] = { "BAD", "ok", "-" };
@@ -159,7 +159,7 @@ const char* D_00298660[] = { "BAD", "ok", "-" };
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-MEMCLASS* D_002A33C8[16] = { 0 };
+MEMCLASS* memclass[16] = { 0 };
 
-int D_002C5AC0 = 0;
+int mb_default = 0;
 #endif

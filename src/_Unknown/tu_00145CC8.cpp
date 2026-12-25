@@ -16,7 +16,7 @@ cUnknown146910 D_002795B8;
 #include "math/vector.h"
 #include "sound/bxaudio.h"
 
-extern cBXAudio* D_002C56E8; // the sound system object
+extern cBXAudio* gpBXAudio; // the sound system object
 
 extern "C" void func_00145CC8(tUnknownClipFlags* flags, cUnknownClip* clip, float from, float to);
 
@@ -442,7 +442,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146AC8__14cUnknown146910i);
 #ifdef SKIP_ASM
 int cUnknown146910::func_00146AC8(int index)
 {
-    Entries[index].func_00146760(D_00279898[index], 0);
+    Entries[index].func_00146760(kAnimationFiles[index], 0);
 }
 #endif
 
@@ -451,7 +451,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146AF0__14cUnknown146910i);
 int cUnknown146910::func_00146AF0(int index)
 {
     if (Loaded[index] == 0 && (index + Entries)->File == 0) {
-        (index + Entries)->func_001468D0(&Archive, D_00279898[index], 0x10);
+        (index + Entries)->func_001468D0(&Archive, kAnimationFiles[index], 0x10);
         Loaded[index] = 1;
     }
 }
@@ -1135,40 +1135,40 @@ extern "C" void func_00148120(cUnknown149138* state, float weight)
         if (i == 0) {
             func_00145CC8(&state->Flags, state->Unknown224[0], state->Unknown1E8[0], next);
             if (state->Flags.Set[0].Bit3) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[0]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[0]);
             }
             if (state->Flags.Set[0].Bit4) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[1]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[1]);
             }
             if (state->Flags.Set[0].Bit5) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[2]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[2]);
             }
             if (state->Flags.Set[0].Bit6) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[3]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[3]);
             }
             if (state->Flags.Set[0].Bit7) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[4]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[4]);
             }
             if (state->Flags.Set[0].Bit8) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[5]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[5]);
             }
             if (state->Flags.Set[0].Bit9) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[6]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[6]);
             }
             if (state->Flags.Set[0].Bit10) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[7]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[7]);
             }
             if (state->Flags.Set[0].Bit11) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[8]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[8]);
             }
             if (state->Flags.Set[0].Bit12) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[9]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[0]->Unknown08->Sounds[9]);
             }
             if (state->Flags.Set[0].Bit13) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[i]->Unknown08->Sounds[10]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[i]->Unknown08->Sounds[10]);
             }
             if (state->Flags.Set[0].Bit14) {
-                D_002C56E8->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[i]->Unknown08->Sounds[11]);
+                gpBXAudio->func_001FCEC0(reinterpret_cast<cBoarder*>(state->Unknown220), state->Unknown224[i]->Unknown08->Sounds[11]);
             }
         }
         float old = state->Unknown1E8[i];
@@ -2040,7 +2040,7 @@ void func_00149388(void* block)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 // The animation files.
-const char* D_00279898[34] = {
+const char* kAnimationFiles[34] = {
     "|data/char/animations/cmanim.adf", "|data/char/animations/bxanim.adf", "|data/char/animations/exanim.adf",
     "|data/char/animations/franim.adf", "|data/char/animations/genflanim.adf",
     "|data/char/animations/gensganim.adf", "|data/char/animations/el2anim.adf",

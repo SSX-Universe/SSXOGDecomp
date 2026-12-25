@@ -264,9 +264,9 @@ void cLessonCues::func_0012F528(int cue)
     if (Current != cue) {
         Current = cue;
         if (static_cast<unsigned int>(cue) < 12) {
-            tLessonCueList& list = D_002AA050[cue];
+            tLessonCueList& list = kLessonCueLists[cue];
             tLessonCue& entry = list.Cues[BXrand() % list.Count];
-            D_002C56E8->func_001F2850(entry.Speech);
+            gpBXAudio->func_001F2850(entry.Speech);
             Script.func_0012F698();
             for (int i = 0; i < 4; i++) {
                 if (entry.Scripts[i]) {
@@ -303,7 +303,7 @@ void cLessonScript::func_0012F628()
     Unknown08 = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
     for (int i = 0; i < 18; i++) {
-        D_00278068.Anims[i]->func_0012F298();
+        gLessonAnims.Anims[i]->func_0012F298();
     }
 }
 #endif
@@ -317,7 +317,7 @@ void cLessonScript::func_0012F698()
     Unknown08 = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
     for (int i = 0; i < 18; i++) {
-        D_00278068.Anims[i]->func_0012F298();
+        gLessonAnims.Anims[i]->func_0012F298();
     }
 }
 #endif
@@ -345,7 +345,7 @@ INCLUDE_ASM("main/lessonman", func_0012F748__13cLessonScript);
 void cLessonScript::func_0012F748()
 {
     for (int i = 0; i < 18; i++) {
-        D_00278068.Anims[i]->func_0012F2A8();
+        gLessonAnims.Anims[i]->func_0012F2A8();
     }
     tLessonTrack* track_ = Tracks;
     for (int i = 0; i < 32; i++, track_++) {
@@ -447,7 +447,7 @@ INCLUDE_ASM("main/lessonman", func_0012FA08__13cLessonScripti);
 void cLessonScript::func_0012FA08(int anim)
 {
     int index = func_0012F9E0(anim);
-    D_00278068.func_00131B00(index);
+    gLessonAnims.func_00131B00(index);
 }
 #endif
 
@@ -456,7 +456,7 @@ INCLUDE_ASM("main/lessonman", func_0012FA30__13cLessonScripti);
 void cLessonScript::func_0012FA30(int anim)
 {
     int index = func_0012F9E0(anim);
-    D_00278068.func_00131AC0(index);
+    gLessonAnims.func_00131AC0(index);
 }
 #endif
 
@@ -490,7 +490,7 @@ void cLessonScript::func_0012FA58(cScreenOverlay* overlay)
             func_001A90B8(overlay, 0x7D, 0, 20.0f, 20.0f, 1.0f, 1.0f);
         }
         D_00295E90.func_0011ED18(0xF);
-        D_00278068.func_0012F4B8(overlay);
+        gLessonAnims.func_0012F4B8(overlay);
     }
 }
 #endif
@@ -1530,7 +1530,7 @@ tLessonAnimData D_00277FE8 = { 1, 95.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 143, 0, 0
 
 tLessonAnimData D_00278028 = { 1, 144.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 144, 0, 0, 0, 0, 0, 0, 0 } };
 
-tLessonAnimSet D_00278068 = { 2e+01f, 2e+01f, { reinterpret_cast<tLessonAnim*>(&D_00277BE8), reinterpret_cast<tLessonAnim*>(&D_00277C28), reinterpret_cast<tLessonAnim*>(&D_00277C68), reinterpret_cast<tLessonAnim*>(&D_00277CA8), reinterpret_cast<tLessonAnim*>(&D_00277CE8), reinterpret_cast<tLessonAnim*>(&D_00277D28), reinterpret_cast<tLessonAnim*>(&D_00277D68), reinterpret_cast<tLessonAnim*>(&D_00277DA8), reinterpret_cast<tLessonAnim*>(&D_00277EE8), reinterpret_cast<tLessonAnim*>(&D_00277F28), reinterpret_cast<tLessonAnim*>(&D_00277F68), reinterpret_cast<tLessonAnim*>(&D_00277FA8), reinterpret_cast<tLessonAnim*>(&D_00277FE8), reinterpret_cast<tLessonAnim*>(&D_00278028), reinterpret_cast<tLessonAnim*>(&D_00277DE8), reinterpret_cast<tLessonAnim*>(&D_00277E28), reinterpret_cast<tLessonAnim*>(&D_00277E68), reinterpret_cast<tLessonAnim*>(&D_00277EA8) } };
+tLessonAnimSet gLessonAnims = { 2e+01f, 2e+01f, { reinterpret_cast<tLessonAnim*>(&D_00277BE8), reinterpret_cast<tLessonAnim*>(&D_00277C28), reinterpret_cast<tLessonAnim*>(&D_00277C68), reinterpret_cast<tLessonAnim*>(&D_00277CA8), reinterpret_cast<tLessonAnim*>(&D_00277CE8), reinterpret_cast<tLessonAnim*>(&D_00277D28), reinterpret_cast<tLessonAnim*>(&D_00277D68), reinterpret_cast<tLessonAnim*>(&D_00277DA8), reinterpret_cast<tLessonAnim*>(&D_00277EE8), reinterpret_cast<tLessonAnim*>(&D_00277F28), reinterpret_cast<tLessonAnim*>(&D_00277F68), reinterpret_cast<tLessonAnim*>(&D_00277FA8), reinterpret_cast<tLessonAnim*>(&D_00277FE8), reinterpret_cast<tLessonAnim*>(&D_00278028), reinterpret_cast<tLessonAnim*>(&D_00277DE8), reinterpret_cast<tLessonAnim*>(&D_00277E28), reinterpret_cast<tLessonAnim*>(&D_00277E68), reinterpret_cast<tLessonAnim*>(&D_00277EA8) } };
 
 int D_002AA698[18] = {
     0x500000, 0x800000, 5, 0x10000A, 0x300000, 0x12, 0x20000A, 0x300000, 0, 0x10000B, 0x300000, 0x12, 0x20000B,
@@ -1659,7 +1659,7 @@ tLessonCue D_002AA630[5] = {
 };
 
 // The lines and picture scripts of each cue.
-tLessonCueList D_002AA050[12] = {
+tLessonCueList kLessonCueLists[12] = {
     { 3, D_002AA308 }, { 5, D_002AA348 }, { 5, D_002AA3B0 }, { 1, D_002AA418 }, { 3, D_002AA430 },
     { 3, D_002AA470 }, { 7, D_002AA4B0 }, { 4, D_002AA540 }, { 4, D_002AA590 }, { 2, D_002AA5E0 },
     { 2, D_002AA608 }, { 5, D_002AA630 },
