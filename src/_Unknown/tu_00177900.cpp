@@ -1021,9 +1021,9 @@ int cFE3DTrackSelectScreen::func_00170AB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", isCursorLocked__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", func_00179998__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-int cFE3DTrackSelectScreen::isCursorLocked()
+int cFE3DTrackSelectScreen::func_00179998()
 {
     if (D_002C4A00 == 2 && (getCursorObject(UnknownB50->Unknown46C)->Flags & 8)) {
         return 1;
@@ -1687,7 +1687,7 @@ extern "C" void func_0017B170(cFE3DBoardObject* board)
     model->func_001EF0B0(2);
     func_00131838(&D_00295E90);
     screen->drawRider(reinterpret_cast<int>(rider), board->Unknown2C0, 0);
-    screen->drawBoard(reinterpret_cast<int>(rider), board->Unknown2C0);
+    screen->func_0017E8C0(reinterpret_cast<int>(rider), board->Unknown2C0);
     D_00295E90.Unknown3D0--;
     D_00295E90.Unknown3D4--;
     D_002913B0.setView(*D_00295E90.Unknown3D4);
@@ -2494,9 +2494,9 @@ int cFE3DCharCustScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", drawBoard__16cFE3DRiderScreenii);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__16cFE3DRiderScreenii);
 #ifdef SKIP_ASM
-void cFE3DRiderScreen::drawBoard(int a, int b)
+void cFE3DRiderScreen::func_0017E8C0(int a, int b)
 {
     drawRider(a, b, 1);
 }
@@ -2818,10 +2818,10 @@ int cFE3DRiderScreen::isRankingHidden()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", drawBoard);
+INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0);
 #ifdef SKIP_ASM
 // Empty; a vtable slot's function, not the override of that name above.
-extern "C" void drawBoard()
+extern "C" void func_0017E8C0()
 {
 }
 #endif

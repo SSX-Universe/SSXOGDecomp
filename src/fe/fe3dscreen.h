@@ -773,7 +773,7 @@ public:
     void updateRanking();
     virtual ~cFE3DRiderScreen();
     virtual void drawRider(int a, int b, int c);
-    virtual void drawBoard(int a, int b);
+    virtual void func_0017E8C0(int a, int b);
     virtual void addRankingObjects();
     int isRankingHidden();
     cFE3DBoardObject* getBoardObject();
@@ -860,7 +860,7 @@ public:
     virtual ~cFE3DTrackSelectScreen();
     void func_00179618();
     void moveRankObjects();
-    int isCursorLocked();
+    int func_00179998();
 //@methods cFE3DTrackSelectScreen
 };
 

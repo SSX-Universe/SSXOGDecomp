@@ -24,7 +24,7 @@ void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsigned short* 
                    const unsigned short* d);
 void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected);
 void drawCardTitle(cFE3DMCOverlay* overlay);
-void drawFileList(cFE3DMCOverlay* overlay);
+void func_0016AFD8(cFE3DMCOverlay* overlay);
 void drawFileSelectionBar(int x, int y, int width, int height);
 }
 int textLength(const unsigned short* text);
@@ -150,11 +150,11 @@ void cFE3DMCOverlay::draw(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawFileList);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
 #ifdef SKIP_ASM
 // 98.26%: checked against the assembly; the behaviour is the same; register choice
 // Draws the list of saved files to choose from, and what can be pressed.
-extern "C" void drawFileList(cFE3DMCOverlay* overlay)
+extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
 {
     drawCardTitle(overlay);
     ASSERT(overlay->Unknown16C->MaxFiles < 9);
@@ -332,11 +332,11 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawSlotList);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B9A0);
 #ifdef SKIP_ASM
 // 97.27%: checked against the assembly; the behaviour is the same; the conditional move keeps the other value
 // Draws the list of save slots' titles and what can be pressed.
-extern "C" void drawSlotList(cFE3DMCOverlay* overlay)
+extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
 {
     drawCardTitle(overlay);
     unsigned short title[0x40];
@@ -361,10 +361,10 @@ extern "C" void drawSlotList(cFE3DMCOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawCardHelpLine);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BAB0);
 #ifdef SKIP_ASM
 // Draws the line of help (text 0xAC) in the middle, faded in by Unknown3C.
-extern "C" void drawCardHelpLine(cFE3DMCOverlay* overlay)
+extern "C" void func_0016BAB0(cFE3DMCOverlay* overlay)
 {
     cUnknown19AA08 box;
     box.func_0019AE30();
@@ -382,10 +382,10 @@ extern "C" void drawCardHelpLine(cFE3DMCOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", drawTextBox);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BBB8);
 #ifdef SKIP_ASM
 // Draws the text given in the box over the screen.
-extern "C" void drawTextBox(cFE3DMCOverlay* overlay, const unsigned short* text)
+extern "C" void func_0016BBB8(cFE3DMCOverlay* overlay, const unsigned short* text)
 {
     D_00295E90.SetDrawLayer(0x12);
     cUnknown19AA08 box;

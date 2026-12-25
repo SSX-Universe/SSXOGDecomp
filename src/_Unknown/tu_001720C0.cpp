@@ -899,12 +899,12 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", stepNumber);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00174100);
 #ifdef SKIP_ASM
 // 89.12%: checked against the assembly; the behaviour is the same; the masks are loaded and the pointer copied in
 // another order
 // Steps the number to the one before or after it that its table allows.
-extern "C" void stepNumber(cFE3DNumberWidget* widget, int buttons)
+extern "C" void func_00174100(cFE3DNumberWidget* widget, int buttons)
 {
     if (widget->Unknown2C) {
         if (widget->Unknown1C && (buttons & 0x18000C)) {
@@ -1496,10 +1496,10 @@ cFE3DControllerPopup::~cFE3DControllerPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", showControllerPopupObjects);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00175A78);
 #ifdef SKIP_ASM
 // Puts the screen's entries away and takes the popup's place.
-extern "C" void showControllerPopupObjects(cFE3DControllerPopup* popup)
+extern "C" void func_00175A78(cFE3DControllerPopup* popup)
 {
     popup->Unknown24 = -0x8A;
     popup->Unknown28 = -0xC0;
@@ -1730,10 +1730,10 @@ cFE3DCreditsPopup::~cFE3DCreditsPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", showCreditsPopupObjects);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00176AB8);
 #ifdef SKIP_ASM
 // Puts the screen's entries away for the credits.
-extern "C" void showCreditsPopupObjects(cFE3DCreditsPopup* popup)
+extern "C" void func_00176AB8(cFE3DCreditsPopup* popup)
 {
     popup->Unknown10->showObject(0x361);
     popup->Unknown10->showObject(0x360);
