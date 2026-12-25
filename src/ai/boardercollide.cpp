@@ -115,6 +115,10 @@ unsigned int _AIrand();
 
 INCLUDE_ASM("ai/boardercollide", checkOpponentCollisions__8cBoarder);
 #ifdef SKIP_ASM
+static inline float lerpByte(float low, float high, unsigned char value)
+{
+    return low + value * (high - low) * 0.003921569f;
+}
 // 97.4%: checked against the assembly; the behaviour is the same; retail keeps two of the punch's constants in
 // saved registers through the second loop (16 bytes short).
 // The rider against the others: the bodies are pushed apart and knock each other about, and a punch thrown at a
@@ -124,14 +128,20 @@ void cBoarder::checkOpponentCollisions()
     t4Vector direction;
     t4Vector position;
     t4Vector normal;
+    cBoarder* other;
+    tOpponentInfo* mine;
+    tOpponentInfo* theirs;
+    float mass;
+    float otherMass;
+    float impulse;
         for (cBroadPhasePair* pair = BroadPhaseBox.Pairs; pair; pair = pair->Next[pair->isSecond(&BroadPhaseBox)]) {
         cBxSortObjNode* node = pair->getOtherChecked(&BroadPhaseBox)->Owner;
         if (reinterpret_cast<const int*>(node)[0x14 / 4] != 0x1A) {
             continue;
         }
-        cBoarder* other = static_cast<cBoarderHandler*>(node);
-        tOpponentInfo* theirs = &other->Slots[AIIndex];
-        tOpponentInfo* mine = &Slots[other->AIIndex];
+        other = static_cast<cBoarderHandler*>(node);
+        theirs = &other->Slots[AIIndex];
+        mine = &Slots[other->AIIndex];
         if (!SphereTree.IsRiderCollision(other->SphereTree, direction, position)) {
             continue;
         }
@@ -153,8 +163,8 @@ void cBoarder::checkOpponentCollisions()
         if (mine->CollideTick <= getTick() - 3) {
             mine->CollideTick = getTick();
             theirs->CollideTick = getTick();
-            float mass = getMass();
-            float otherMass = other->getMass();
+            mass = getMass();
+            otherMass = other->getMass();
             if (hasFinishedWaiting()) {
                 mass = 1e30f;
             }
@@ -162,7 +172,7 @@ void cBoarder::checkOpponentCollisions()
                 otherMass = 1e30f;
             }
             normal = !direction;
-            float impulse = (other->Velocity * normal - Velocity * normal) / (mass + otherMass);
+            impulse = (other->Velocity * normal - Velocity * normal) / (mass + otherMass);
             int fell = doOpponentCollision(other, mine, normal, otherMass * impulse);
             int otherFell = other->doOpponentCollision(this, theirs, normal, -mass * impulse);
             if (otherFell && !fell) {
@@ -190,16 +200,16 @@ void cBoarder::checkOpponentCollisions()
         if (i == AIIndex) {
             continue;
         }
-        cBoarder* other = D_002852F8.getGame()->getRider(i);
-        tOpponentInfo* mine = &Slots[i];
-        tOpponentInfo* theirs = &other->Slots[AIIndex];
+        other = D_002852F8.getGame()->getRider(i);
+        mine = &Slots[i];
+        theirs = &other->Slots[AIIndex];
         if (theirs->CollideTick == getTick()) {
             continue;
         }
         if (static_cast<unsigned int>(Unknown1E0 - 2) >= 2) {
             continue;
         }
-        if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 158.32506f < mine->XYDist) {
+        if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 158.32506f < theirs->XYDist) {
             continue;
         }
         if (150.0f < EA::Math::fAbs(Position.Vector.Z - other->Position.Vector.Z)) {
@@ -219,19 +229,17 @@ void cBoarder::checkOpponentCollisions()
         if (!(0.26043791f < angle && angle < 2.5065284f)) {
             continue;
         }
-        float mass = getMass();
-        float otherMass = other->getMass();
+        mass = getMass();
+        otherMass = other->getMass();
         normal = !(other->Position - Position);
         float reach = 108.58082f;
         if (D_0027B810.Mode == 0) {
             reach = 249.59549f;
         }
         t4Vector push = 7.1016445f * normal;
-        float impulse = reach + push * (other->Velocity - Velocity) * mass / (mass + otherMass);
+        impulse = reach + push * (other->Velocity - Velocity) * mass / (mass + otherMass);
         if (impulse > 0.0f) {
-            float strength = reinterpret_cast<const tUnitEntry*>(Entry)->Unknown12 * 0.73993200f *
-                                 0.003921569f +
-                             0.54663557f;
+            float strength = lerpByte(0.54663557f, 1.28656757f, reinterpret_cast<const tUnitEntry*>(Entry)->Unknown12);
             if (other->doOpponentCollision(this, theirs, normal, impulse * strength)) {
                 awardKnockdown();
                 other->recordWipeout();
