@@ -112,7 +112,8 @@ void tFE3DColour::func_00170B68(float r, float g, float b)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170BB8__Fv);
 #ifdef SKIP_ASM
-// 48%: retail builds the black colour on the stack and converts it with fptoui; ours folds it away.
+// 48.3%: checked against the assembly; retail builds the black colour on the stack and converts it with fptoui;
+// ours folds that away
 // Clears to black with the filter off, keeping the display mode the movie replaces.
 void func_00170BB8()
 {
@@ -125,7 +126,7 @@ void func_00170BB8()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170C30__Fv);
 #ifdef SKIP_ASM
-// 27%: as above, the colour's conversion is folded away.
+// 26.7%: checked against the assembly; as above: retail converts the black colour with fptoui; ours folds it away
 // The other way: black, the filter back on and the display mode restored.
 void func_00170C30()
 {
@@ -166,7 +167,7 @@ void func_00170D28(void* movie)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170D70__FPCii);
 #ifdef SKIP_ASM
-// 87%: the same loop; the saved registers differ.
+// 88.1%: checked against the assembly; the same loop; the saved registers differ
 void func_00170D70(const int* size, int address)
 {
     int width = size[0];
@@ -189,7 +190,7 @@ void func_00170D70(const int* size, int address)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170E30);
 #ifdef SKIP_ASM
-// 92.5%: the loop that writes the end code and registers
+// 92.5%: checked against the assembly; the loop that writes the end code and the registers differs
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
 // bytes, or MPEG's sequence end code when there is none left.
 extern "C" int func_00170E30(void* stream)
@@ -309,7 +310,7 @@ void func_001712C8()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171300);
 #ifdef SKIP_ASM
-// 73.1%: how the code table is walked
+// 73.1%: checked against the assembly; how the code table is walked differs
 // Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
 // completed, 11 for none. Returns false without a controller.
 extern "C" int func_00171300(int* code)
@@ -394,7 +395,7 @@ void func_001714A0(int which)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", __18cFE3DCharSelScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 89%: the same calls; register assignment differs.
+// 89.2%: checked against the assembly; same stores and calls; code layout and registers differ
 cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     : cFE3DRiderScreen(module)
 {
@@ -421,7 +422,7 @@ cFE3DCharSelScreen::~cFE3DCharSelScreen()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00171688__18cFE3DCharSelScreeniP16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 94%: the same calls; register assignment differs.
+// 94.8%: checked against the assembly; register assignment differs
 void cFE3DCharSelScreen::func_00171688(int player, cFE3DBoardObject* board)
 {
     int id = func_00171770(func_0016F348(player));
