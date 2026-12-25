@@ -15,7 +15,8 @@ cRigidBody::cRigidBody()
 
 INCLUDE_ASM("object/rollermodifier", setW__10cRigidBodyRC8t4Vector);
 #ifdef SKIP_ASM
-// 97.6%: the registers of the matrix inverse's cofactors differ, and two of their scalings are in another order.
+// 97.6%: differing rows checked against the assembly; the registers of the matrix inverse's cofactors differ, and
+// two of their scalings are in another order.
 // Sets the angular velocity and the angular momentum that gives it: L = MOI * W (SSX 3's).
 void cRigidBody::setW(const t4Vector& w)
 {
@@ -45,9 +46,8 @@ void cRigidBody::updateImplicit()
 
 INCLUDE_ASM("object/rollermodifier", stepMotion__10cRigidBodyfRC8t4VectorT2);
 #ifdef SKIP_ASM
-// 95.7%: the registers of the quaternion derivative's first product differ, and retail reads the angular velocity's
-//   w for the assert through its address.
-// 99.3%, see doc/problematic_functions.md
+// 95.7%: differing rows checked against the assembly; the registers of the quaternion derivative's first product
+// differ, and retail reads the angular velocity's w for the assert through its address.
 // Moves the body on by dt: position and rotation by the velocities, the momenta by the force and torque (SSX 3's).
 void cRigidBody::stepMotion(float dt, const t4Vector& force, const t4Vector& torque)
 {
@@ -61,7 +61,8 @@ void cRigidBody::stepMotion(float dt, const t4Vector& force, const t4Vector& tor
 
 INCLUDE_ASM("object/rollermodifier", rigidImpact__10cRigidBodyffRC8t4VectorT3);
 #ifdef SKIP_ASM
-// 66.8%: retail asserts vn < 0 before the friction test; the matrix-vector products go through other temporaries.
+// 66.8%: checked against the assembly; the behaviour is the same; retail asserts vn < 0 before the friction test;
+// the matrix-vector products go through other temporaries.
 // An impulse against the sliding at the hit point (friction), then one along the normal that turns the approach
 // speed round, scaled by elastic (SSX 3's).
 void cRigidBody::rigidImpact(float elastic, float friction, const t4Vector& hitP, const t4Vector& hitN)
