@@ -258,9 +258,7 @@ void cFE3DStartScreen::draw(cFont* font)
 
 INCLUDE_ASM("_Unknown/tu_00177900", __22cFE3DTrackSelectScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 91.6%: checked against the assembly; the behaviour is the same; registers, the order of the member stores and
-// how the modes are counted
-// The track select screen: four text items and the list of this game's modes.
+// 97.2%: the item's text is stored two instructions later in retail, and the list's address is loaded after the -1
 cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
@@ -269,7 +267,8 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     UnknownB50 = module;
     UnknownB5C = 0;
     UnknownB60 = 0;
-    for (int i = 0; i < 4; i++) {
+    int i;
+    for (i = 0; i < 4; i++) {
         UnknownB78[i] = new ("cFE3DTrackSelectScreen", 0x10)
             cFE3DTextWidget("Init", D_002C4A10);
         UnknownB78[i]->Unknown18 = static_cast<tBool>(2);
@@ -288,16 +287,20 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     }
     UnknownB6C = 0;
     UnknownB68 = -1;
-    for (int j = 0; UnknownB70[UnknownB6C] != -1; j++) {
-        if (UnknownB70[UnknownB6C] == D_0027B810.Mode) {
-            UnknownB68 = j;
+    int* list = UnknownB70;
+    int* p = list;
+    for (i = 0; *p != -1; i++) {
+        if (*p == D_0027B810.Mode) {
+            UnknownB68 = i;
         }
+        p++;
         UnknownB6C++;
     }
     if (UnknownB68 < 0 && UnknownB6C) {
         UnknownB68 = 0;
-        gGameData.Roster.Mode = static_cast<tGameMode>(UnknownB70[0]);
+        gGameData.Roster.Mode = static_cast<tGameMode>(list[0]);
     }
+    ASSERT(UnknownB6C == 0 || UnknownB68 >= 0);
     ASSERT(UnknownB6C < 5);
     if (UnknownB6C == 0) {
         UnknownB74 = -10;
@@ -307,6 +310,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
         setTrackSelectMode(this, gTrackSelectMode);
     }
 }
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", _$_22cFE3DTrackSelectScreen);
