@@ -255,7 +255,7 @@ void cCruiseControl::func_00138C18()
     for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(D_002852F8.getGame()->Unknown14)->Unknown8C; i++) {
         if (i != Unknown460) {
             float angle = minradian(Slots[i].Unknown04 - Unknown1B0);
-            if (Slots[i].Unknown00 < 1477.6294f && EA::Math::fAbs(angle) > 2.0943952f) {
+            if (Slots[i].Unknown00 < 1000.6453f && EA::Math::fAbs(angle) > 2.0943952f) {
                 *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_5;
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown14 = 0x238;
                 if ((angle < 0.0f) == Unknown1B4) {
@@ -637,7 +637,7 @@ void cLandNormalControl::update(const tControlCmd& cmd)
     }
     if (Unknown1FC.X == 0.0f) {
         float crouch = cmd.CruiseCmd.getUnknown11();
-        Unknown208.RateSlide(crouch < cLandNormalControlState::Unknown08 ? cLandNormalControlState::Unknown08 : crouch, 8.333334f);
+        Unknown208.RateSlide(crouch < cLandNormalControlState::Unknown08 ? cLandNormalControlState::Unknown08 : crouch, 8.333333f);
     }
     if (cmd.CruiseCmd.Reset || !Unknown290) {
         Unknown304 = !cmd.CruiseCmd.Reset;
