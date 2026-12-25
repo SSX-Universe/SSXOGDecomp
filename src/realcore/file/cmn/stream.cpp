@@ -142,9 +142,11 @@ inline REQUESTSTRUCTtag* getfreerequest(STREAMHEADERtag* stream)
 {
     REQUESTSTRUCTtag* req = 0;
     takeThreadLock(stream->mutex);
-    if (stream->freereq != 0) {
-        req = stream->freereq;
-        stream->freereq = req->nextreq;
+    REQUESTSTRUCTtag* head = stream->freereq;
+    if (head != 0) {
+        req = head;
+        stream->freereq = head->nextreq;
+        head = 0; // dead, but without it the uses of req below read the other register
         int id = gStreamRequestIds + 0x100;
         if (id != 0) {
             gStreamRequestIds = id;
@@ -579,7 +581,6 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_queuefile);
 #ifdef SKIP_ASM
-// 99.7%: retail keeps the popped request only in s2; ours reads req->id through the pointer loaded from freereq
 // Queues a file on the stream and starts the stream if it was idle; returns the request's id (0 on failure).
 extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, int endType)
 {
@@ -617,7 +618,7 @@ extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, in
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_cancelrequest);
 #ifdef SKIP_ASM
-// 99.2%: the stream pointer and the next tap number swap registers (s3, s4)
+// 99.3%: the stream pointer and the next tap number swap registers (s3, s4)
 // Cancels a request. One that is only queued is freed; otherwise it is marked cancelled and the chunks it has
 // already put in the buffer are dropped from every tap.
 extern "C" void STREAM_cancelrequest(int handle, int request)
@@ -644,8 +645,8 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
         req->active = kRequestCancelled;
         datastart = stream->datastart;
         reqstart = req == stream->firstreq ? datastart : req->datastart;
-        req = req->nextreq;
-        reqend = req == 0 || req->active == kRequestQueued ? stream->datatail : req->datastart;
+        REQUESTSTRUCTtag* next = req->nextreq;
+        reqend = next == 0 || next->active == kRequestQueued ? stream->datatail : next->datastart;
         done = 0;
     }
     releaseThreadLock(stream->mutex);
@@ -974,7 +975,6 @@ extern "C" int STREAM_tapnum(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_queuemem);
 #ifdef SKIP_ASM
-// 98.6%: the same register as STREAM_queuefile, and a nop
 // Queues chunks already in memory; returns the request's id (0 on failure). A size of 0 is worked out by walking
 // the chunks up to the one of type endType.
 extern "C" int STREAM_queuemem(int handle, void* data, int size, int endType)
