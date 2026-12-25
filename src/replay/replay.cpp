@@ -2271,7 +2271,7 @@ INCLUDE_ASM("replay/replay", purge__12cReplayFrame);
 void cReplayFrame::purge()
 {
     func_0019A6E8();
-    clear();
+    resetFrame();
 }
 #endif
 
@@ -2281,13 +2281,13 @@ INCLUDE_ASM("replay/replay", clearFrame__12cReplayFrame);
 void cReplayFrame::clearFrame()
 {
     purgeBlock();
-    clear();
+    resetFrame();
 }
 #endif
 
-INCLUDE_ASM("replay/replay", clear__12cReplayFrame);
+INCLUDE_ASM("replay/replay", resetFrame__12cReplayFrame);
 #ifdef SKIP_ASM
-void cReplayFrame::clear()
+void cReplayFrame::resetFrame()
 {
     FrameStartTick = 0;
     clear();

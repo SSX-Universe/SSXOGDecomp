@@ -32,7 +32,7 @@ public:
     // Empties the frame's block and fields (SSX 3's cReplayFrame::clearFrame, older layout).
     void clearFrame();
     void purge(); // zeroes the frame without freeing its blocks
-    void clear();
+    void resetFrame();
     int getSaveSize(); // the size it is saved in
 };
 
