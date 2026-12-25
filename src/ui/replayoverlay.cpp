@@ -608,7 +608,6 @@ void cReplayControlOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/replayoverlay", onShow__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
-// 95%: the order of the float stores and of their constants differs
 void cReplayControlOverlay::onShow(int arg)
 {
     Player = 0;

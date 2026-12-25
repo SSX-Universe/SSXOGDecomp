@@ -1142,7 +1142,7 @@ void cFE3DScreen::hideObjects(int* ids)
 
 INCLUDE_ASM("fe/fe3dscreen", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
-// 88.10%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
+// 91.5%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
 // the second mode
 void cFE3DScreen::setEntries(int* list, int side, int count)
 {

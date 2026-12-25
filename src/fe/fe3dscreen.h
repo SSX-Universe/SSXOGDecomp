@@ -18,6 +18,11 @@
 #include "render/unknown295e90.h" // tDrawMatrix
 #include "animation/riderload.h" // tPartFlags
 
+// Descriptive names. Enums: retail moves loads and stores of ints past these members.
+enum tPopupHidden { kPopupShown, kPopupHidden };
+enum tToggleValue { kToggle0, kToggle1 };
+// How a popup's constructor clears its other words (as ints, GCC 2.9 schedules the stores otherwise).
+enum tPopupWord { kPopupWord0, kPopupWord15 = 15 };
 class cFont;
 float getTweenValue(); // fe/fe3dmodule
 class cFE3DWidget;
@@ -729,7 +734,7 @@ public:
 };
 class cFE3DToggleWidget : public cFE3DWidget {
 public:
-    /* 0x28 */ int Unknown28; // the value at the start
+    /* 0x28 */ tToggleValue Unknown28; // the value at the start
     /* 0x2C */ int* Unknown2C;
     /* 0x30 */ const char* OnLabel;
     /* 0x34 */ const char* OffLabel;
@@ -994,7 +999,7 @@ public:
 class cFE3DPopup {
 public:
     /* 0x00 */ int Unknown0; // the number of items
-    /* 0x04 */ int Unknown4;
+    /* 0x04 */ tPopupHidden Unknown4;
     /* 0x08 */ int Unknown8;
     /* 0x0C */ cFE3DWidget* UnknownC; // the first item
     /* 0x10 */ class cFE3DScreen* Unknown10; // the screen it is on
@@ -1182,19 +1187,19 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFo
 }
 inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
 {
+    *reinterpret_cast<tPopupWord*>(&Unknown0) = kPopupWord0;
+    *reinterpret_cast<int*>(&Unknown4) = 0;
     Unknown8 = 1;
     Unknown10 = screen;
-    *reinterpret_cast<int*>(&Title) = reinterpret_cast<int>(title);
-    Unknown2C = 0xF;
-    Unknown0 = 0;
-    Unknown4 = 0;
     UnknownC = 0;
-    *reinterpret_cast<int*>(&Font) = 0;
-    Unknown1C = 0;
-    Unknown20 = 0;
-    Unknown24 = 0;
-    Unknown28 = 0;
-    BoxWidth = 0;
+    Font = 0;
+    *reinterpret_cast<tPopupWord*>(&Unknown1C) = kPopupWord0;
+    Title = title;
+    *reinterpret_cast<tPopupWord*>(&Unknown2C) = kPopupWord15;
+    *reinterpret_cast<float**>(&Unknown20) = 0;
+    *reinterpret_cast<tPopupWord*>(&Unknown24) = kPopupWord0;
+    *reinterpret_cast<tPopupWord*>(&Unknown28) = kPopupWord0;
+    *reinterpret_cast<tPopupWord*>(&BoxWidth) = kPopupWord0;
 }
 
 #endif /* FE_FE3DSCREEN_H */

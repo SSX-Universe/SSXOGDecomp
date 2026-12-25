@@ -56,15 +56,16 @@ void drawWhiteShadowedWideText(void* widget, int x, int y, const unsigned short*
 inline cFE3DNumberWidget::cFE3DNumberWidget(const char* label, int* value, int count, const char* const* names)
     : cFE3DWidget(label)
 {
-    Unknown28 = *value;
+    // An enum's load and stores: as ints GCC 2.9 schedules them otherwise.
+    *reinterpret_cast<tPopupWord*>(&Unknown28) = *reinterpret_cast<tPopupWord*>(value);
     Unknown2C = value;
-    Unknown30 = count;
+    *reinterpret_cast<tPopupWord*>(&Unknown30) = static_cast<tPopupWord>(count);
     Names = names;
 }
 inline cFE3DToggleWidget::cFE3DToggleWidget(const char* label, int* value, const char* onLabel, const char* offLabel)
     : cFE3DWidget(label)
 {
-    Unknown28 = *value;
+    Unknown28 = *reinterpret_cast<tToggleValue*>(value);
     Unknown2C = value;
     OnLabel = onLabel;
     OffLabel = offLabel;
@@ -72,7 +73,8 @@ inline cFE3DToggleWidget::cFE3DToggleWidget(const char* label, int* value, const
 inline cFE3DListWidget::cFE3DListWidget(const char* label, const char* text, float a, float b)
     : cFE3DWidget(label)
 {
-    cFE3DListBase::Unknown0 = D_002852F8.Unknown6DC / 60.0f;
+    cFE3DListBase* list = this;
+    list->Unknown0 = D_002852F8.Unknown6DC / 60.0f;
     Unknown38 = text;
     Unknown30 = 0;
     Unknown3C = a;
@@ -324,7 +326,7 @@ void cFE3DOptionScreen::showMenuCursor()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", process__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 98.80%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
+// 99.5%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
 int cFE3DOptionScreen::process()
 {
     cFE3DScreen::process();
@@ -1050,7 +1052,6 @@ void cFE3DPopup::update()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__10cFE3DPopupP5cFont);
 #ifdef SKIP_ASM
-// 91.77%: checked against the assembly; the behaviour is the same; registers in the view push
 void cFE3DPopup::draw(cFont* font)
 {
     ASSERT(D_00295E90.mViewportStackIdx < 3);
@@ -1154,15 +1155,14 @@ void cFE3DPopup::addItem(cFE3DWidget* item)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DAudioPopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
-// 89.47%: checked against the assembly; the behaviour is the same; the order of the items' stores and the registers
 cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
-      Unknown44("Speaker", &gGameData.Unknown072C, "Mono", "Stereo"),
+      Unknown44("Speaker", gGameData.getUnknown072C(), "Mono", "Stereo"),
       Unknown7C("Master", &gpBXAudio->Unknown8B6D8, 0, 0, 0),
       Unknown108("Speech", &gpBXAudio->Unknown8B6E0, 0, 0, 0),
       Unknown194("Sound Effects", &gpBXAudio->Unknown8B6E4, 0, 0, 0),
       Unknown220("Music", &gpBXAudio->Unknown8B6DC, 0, 0, 0),
-      Unknown2AC("Preset", &gpBXAudio->mPreset, 6, kSoundPresetNames)
+      Unknown2AC("Preset", gpBXAudio->getPresetAddress(), 6, kSoundPresetNames)
 {
     setSounds(&Unknown2AC, 0);
     setSounds(&Unknown7C, 0);
@@ -1241,20 +1241,19 @@ void cFE3DAudioPopup::draw(cFont* font)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCcPi);
 #ifdef SKIP_ASM
-// 91.70%: checked against the assembly; the behaviour is the same; the order of the items' stores and the registers
 cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const char* title, int* loaded)
     : cFE3DPopup(screen, title),
       Unknown4C("Save Game/Options", D_002C4930),
       Unknown84("Load Game/Options", D_002C4930),
       UnknownBC("Load Replay", D_002C4930)
 {
+    UnknownF4 = 0;
     setFixed(&Unknown4C, 1);
     setStays(&Unknown4C, 0);
     setFixed(&Unknown84, 1);
     setStays(&Unknown84, 0);
     setFixed(&UnknownBC, 1);
     setStays(&UnknownBC, 0);
-    UnknownF4 = 0;
     addItem(&Unknown4C);
     addItem(&Unknown84);
     addItem(&UnknownBC);
@@ -1264,6 +1263,7 @@ cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const c
     }
     Unknown44 = module;
 }
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_14cFE3DSavePopup);
@@ -1387,14 +1387,12 @@ int cFE3DSavePopup::getSelectedItem()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __20cFE3DControllerPopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
-// 71.52%: checked against the assembly; the behaviour is the same; retail reaches the settings through a base
-// register
 cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
-      Unknown44("Vibration 1P", &gGameData.Unknown0730, "ON", "OFF"),
-      Unknown7C("Vibration 2P", &gGameData.Unknown0734, "ON", "OFF"),
-      UnknownB4("Controller 1P", &gGameData.Unknown0744[0], 2, D_002C4990),
-      UnknownEC("Controller 2P", &gGameData.Unknown0744[1], 2, D_002C4990)
+      Unknown44("Vibration 1P", gGameData.getUnknown0730(), "ON", "OFF"),
+      Unknown7C("Vibration 2P", gGameData.getUnknown0734(), "ON", "OFF"),
+      UnknownB4("Controller 1P", gGameData.getUnknown0744(0), 2, D_002C4990),
+      UnknownEC("Controller 2P", gGameData.getUnknown0744(1), 2, D_002C4990)
 {
     addItem(&Unknown44);
     addItem(&Unknown7C);
@@ -1535,20 +1533,18 @@ void cFE3DControllerPopup::draw(cFont* font)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DGamePopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
-// 67.95%: checked against the assembly; the behaviour is the same; retail reaches the settings through a base
-// register
 cFE3DGamePopup::cFE3DGamePopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
-      Unknown44("Speed Units", &gGameData.Unknown0738, "KM/H", "MPH"),
-      Unknown7C("Widescreen", &gGameData.Unknown073C, "ON", "OFF"),
-      UnknownB4("Split Screen", &gGameData.Unknown0740, "HORIZONTAL",
+      Unknown44("Speed Units", gGameData.getUnknown0738(), "KM/H", "MPH"),
+      Unknown7C("Widescreen", gGameData.getUnknown073C(), "ON", "OFF"),
+      UnknownB4("Split Screen", gGameData.getUnknown0740(), "HORIZONTAL",
                 "VERTICAL"),
-      UnknownEC("Auto Load Options", &gGameData.Unknown075C, "ON",
+      UnknownEC("Auto Load Options", gGameData.getUnknown075C(), "ON",
                 "OFF"),
-      Unknown124("Replay Mode", &gGameData.Unknown076C, "ADVANCED",
+      Unknown124("Replay Mode", gGameData.getUnknown076C(), "ADVANCED",
                  "NORMAL"),
-      Unknown15C("Max Boarders", &gGameData.Unknown0768, 7, D_002813F0),
-      Unknown194("Brightness", &gGameData.Unknown0764, 0, 0, 0)
+      Unknown15C("Max Boarders", gGameData.getUnknown0768(), 7, D_002813F0),
+      Unknown194("Brightness", gGameData.getUnknown0764(), 0, 0, 0)
 {
     addItem(&Unknown44);
     addItem(&Unknown7C);
@@ -1615,8 +1611,6 @@ void cFE3DGamePopup::draw(cFont* font)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DCreditsPopupP11cFE3DScreenPCcff);
 #ifdef SKIP_ASM
-// 88.28%: checked against the assembly; the behaviour is the same; the time is stored through the popup, not the
-// item, and the stores' order
 cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const char* title, float a, float b)
     : cFE3DPopup(screen, title), Unknown44("Credits", D_00281410, a, b)
 {

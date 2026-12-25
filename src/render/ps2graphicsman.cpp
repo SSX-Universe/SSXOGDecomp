@@ -2533,12 +2533,24 @@ void cPS2GraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size,
 }
 #endif
 
+#ifdef SKIP_ASM
+// A word of a packet, and a float's bits (descriptive names).
+union tGifWord {
+    unsigned long Long;
+    float Floats[2];
+};
+union tFloatBits {
+    float Float;
+    int Int;
+};
+#endif
+
 INCLUDE_ASM("render/ps2graphicsman", FillRect__15cPS2GraphicsManPCiPCf);
 #ifdef SKIP_ASM
-// 50.69%: checked against the assembly; the same packets; how the scratchpad is addressed and how the three screen
-// words are widened differ.
+// 94.4%: retail keeps the second packet's address in a register; ours loads it again at each use
 // Fills a rectangle (x, y, width, height) of the frame buffer being drawn with a colour, through packets built in
-// the scratchpad and sent at once.
+// the scratchpad and sent at once. The packets' words are written through two types: as members of a union they keep
+// loads of the draw state behind them, as plain words they don't, and retail shows both.
 void cPS2GraphicsMan::FillRect(const int* rect, const float* colour)
 {
     FlushCache(0);
@@ -2550,48 +2562,56 @@ void cPS2GraphicsMan::FillRect(const int* rect, const float* colour)
     }
     while ((*GS_CSR & 0xC000) != 0x4000) {
     }
-    *SPR_REG(0x70000000) = 0x1000000000008003UL;
-    *SPR_REG(0x70000008) = 0xE;
-    *SPR_REG(0x70000018) = 0x4C; // FRAME_1
-    *SPR_REG(0x70000020) = 0x30000;
-    *SPR_REG(0x70000028) = 0x47; // TEST_1
-    *SPR_REG(0x70000010) = static_cast<unsigned int>(DisplayBufferPage)
+    tGifWord* start = reinterpret_cast<tGifWord*>(0x70000000);
+    tGifWord* p = start;
+    tFloatBits one;
+    (p++)->Long = 0x1000000000008003UL;
+    (p++)->Long = 0xE;
+    (p++)->Long = static_cast<unsigned int>(DisplayBufferPage)
                 | (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16)
                 | (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
-    *SPR_REG(0x70000030) = (0x80UL << 32) | 0x44;
-    *SPR_REG(0x70000038) = 0x42; // ALPHA_1
-    sendGifDma(reinterpret_cast<void*>(0x70000000), 4, 6);
+    (p++)->Long = 0x4C; // FRAME_1
+    (p++)->Long = 0x30000;
+    (p++)->Long = 0x47; // TEST_1
+    (p++)->Long = (0x80UL << 32) | 0x44;
+    (p++)->Long = 0x42; // ALPHA_1
+    sendGifDma(start, (reinterpret_cast<unsigned int>(p) - reinterpret_cast<unsigned int>(start)) >> 4, 6);
 
-    *SPR_REG(0x70000000) = 0x4400000000008001UL;
-    *SPR_REG(0x70000008) = 0x5510; // RGBAQ, XYZ2, XYZ2
-    *SPR_REG(0x70000010) = 0x46;   // a blended sprite
-    float one = 1.0f;
-    *SPR_REG(0x70000018) = static_cast<unsigned long>(EA::Math::floatToInt(colour[0] * 128.0f))
-                | (static_cast<unsigned long>(EA::Math::floatToInt(colour[1] * 128.0f)) << 8)
-                | (static_cast<unsigned long>(EA::Math::floatToInt(colour[2] * 128.0f)) << 16) | 0x80000000UL
-                | (static_cast<unsigned long>(*reinterpret_cast<int*>(&one)) << 32);
-    *SPR_REG(0x70000020) = static_cast<unsigned long>(EA::Math::floatToInt(
+    unsigned long* tag = SPR_REG(0x70000000);
+    unsigned long* q = tag;
+    one.Float = 1.0f;
+    *q++ = 0x4400000000008001UL;
+    *q++ = 0x5510; // RGBAQ, XYZ2, XYZ2
+    *q++ = 0x46;   // a blended sprite
+    *q++ = static_cast<unsigned long>(static_cast<int>(colour[0] * 128.0f))
+                | (static_cast<unsigned long>(static_cast<int>(colour[1] * 128.0f)) << 8)
+                | (static_cast<unsigned long>(static_cast<int>(colour[2] * 128.0f)) << 16) | 0x80000000UL
+                | (static_cast<unsigned long>(one.Int) << 32);
+    *q++ = static_cast<unsigned long>(static_cast<int>(
                     rect[0] * 16.0f + 32768.0f - static_cast<unsigned int>(FrameWidth) * 8.0f))
-                | (static_cast<unsigned long>(EA::Math::floatToInt(
+                | (static_cast<unsigned long>(static_cast<int>(
                        rect[1] * 16.0f + 32768.0f - static_cast<unsigned int>(FrameHeight) * 8.0f))
                    << 16)
                 | (1UL << 32);
-    *SPR_REG(0x70000028) = static_cast<unsigned long>(EA::Math::floatToInt(
+    *q++ = static_cast<unsigned long>(static_cast<int>(
                     (rect[0] + rect[2]) * 16.0f + 32768.0f - static_cast<unsigned int>(FrameWidth) * 8.0f))
-                | (static_cast<unsigned long>(EA::Math::floatToInt(
+                | (static_cast<unsigned long>(static_cast<int>(
                        (rect[1] + rect[3]) * 16.0f + 32768.0f - static_cast<unsigned int>(FrameHeight) * 8.0f))
                    << 16)
                 | (1UL << 32);
-    sendGifDma(reinterpret_cast<void*>(0x70000000), 3, 6);
+    sendGifDma(tag, (reinterpret_cast<unsigned int>(q) - reinterpret_cast<unsigned int>(tag)) >> 4, 6);
 
-    *SPR_REG(0x70000000) = 0x1000000000008001UL;
-    *SPR_REG(0x70000008) = 0xE;
-    *SPR_REG(0x70000018) = 0x4C;
-    *SPR_REG(0x70000010) = static_cast<unsigned int>(FrameBufferPage)
+    start = reinterpret_cast<tGifWord*>(0x70000000);
+    p = start;
+    (p++)->Long = 0x1000000000008001UL;
+    (p++)->Long = 0xE;
+    (p++)->Long = static_cast<unsigned int>(FrameBufferPage)
                 | (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16)
                 | (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
-    sendGifDma(reinterpret_cast<void*>(0x70000000), 2, 6);
+    (p++)->Long = 0x4C; // FRAME_1
+    sendGifDma(start, (reinterpret_cast<unsigned int>(p) - reinterpret_cast<unsigned int>(start)) >> 4, 6);
 }
+
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", SetVu1Program__15cPS2GraphicsManii);

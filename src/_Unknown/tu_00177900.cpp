@@ -930,7 +930,6 @@ void cFE3DTrackSelectScreen::deactivate()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17E728P11tFE3DModuleP11cFE3DScreen);
 #ifdef SKIP_ASM
-// 85.2%: checked against the assembly; the order of the inlined constructors' stores and their registers
 // The rider's details: four lines of a label and a text.
 cFE3DPopup17E728::cFE3DPopup17E728(tFE3DModule* module, cFE3DScreen* screen)
     : cFE3DPopup(screen, D_002C4A28), Unknown44(module), Unknown48("NAME:", D_002C4A28),
@@ -964,8 +963,6 @@ void cFE3DPopup17E728::fillDetails()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17E6A8P11tFE3DModuleP11cFE3DScreen);
 #ifdef SKIP_ASM
-// 78.46%: checked against the assembly; the behaviour is the same; retail keeps the loop over the items differently
-// and the order of the items' stores
 // The rider's details with how many of the 50 tricks are done, for the character customise screen.
 cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
     : cFE3DPopup(screen, D_002C4A28), Unknown44(module), Unknown48("NAME:", D_002C4A28),
@@ -1862,7 +1859,7 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 
 INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 90.45%: checked against the assembly; the same calls and stores; the order of some and the registers
+// 95.5%: checked against the assembly; the same calls and stores; the order of some and the registers
 void cFE3DCharCustScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1D);
@@ -1903,7 +1900,7 @@ void cFE3DCharCustScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00177900", onInput__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
-// 80.3%: checked against the assembly; retail shares more of the tails between cases; registers
+// 87.3%: checked against the assembly; retail shares more of the tails between cases; registers
 // The customising screen's input while the preview is used: turning and zooming the rider, and on the three lists
 // choosing a rider's part.
 int cFE3DCharCustScreen::onInput(int arg)

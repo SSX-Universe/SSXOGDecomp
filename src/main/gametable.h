@@ -430,6 +430,18 @@ public:
     tRaceRoster* getRoster() { return &Roster; }
     tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
     tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&Unknown0714); }
+    // Where the option menus change them (retail keeps the table's address in a register, so in line).
+    int* getUnknown072C() { return &Unknown072C; }
+    int* getUnknown0730() { return &Unknown0730; }
+    int* getUnknown0734() { return &Unknown0734; }
+    int* getUnknown0738() { return &Unknown0738; }
+    int* getUnknown073C() { return &Unknown073C; }
+    int* getUnknown0740() { return &Unknown0740; }
+    int* getUnknown0744(int i) { return &Unknown0744[i]; }
+    int* getUnknown075C() { return &Unknown075C; }
+    float* getUnknown0764() { return &Unknown0764; }
+    int* getUnknown0768() { return &Unknown0768; }
+    int* getUnknown076C() { return &Unknown076C; }
     int getTrack() const { return Roster.Track; }
     int getMode() const { return Roster.Mode; }
 
