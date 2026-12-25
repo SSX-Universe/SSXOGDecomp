@@ -763,8 +763,17 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F2E8__15cAnimObjectNode);
 // and clears FrameCount after the model is fetched.
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F3B8__15cAnimObjectNode);
 
-// Not decompiled: this file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).
+// This file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F4E8);
+#ifdef SKIP_ASM
+// 100% as a plain function: the class has another name at another address.
+extern "C" void func_0019F4E8(void* self, int flags)
+{
+    if (flags & 1) {
+        ::operator delete(self);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", _$_16cAnimTexFlipNode);
 #ifdef SKIP_ASM
@@ -794,8 +803,19 @@ int cAnimObjectNode::func_00122C80()
 }
 #endif
 
-// Not decompiled: this file's copy of cTexFlip's inline destructor (calls go to _$_8cTexFlip).
+// This file's copy of cTexFlip's inline destructor (calls go to _$_8cTexFlip).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F5A8);
+#ifdef SKIP_ASM
+// 97%: the vtable has to be named by its address here (the compiler's own name for it can't be declared).
+extern int D_002A98B8[]; // _vt$8cTexFlip
+extern "C" void func_0019F5A8(void* self, int flags)
+{
+    *reinterpret_cast<int**>(static_cast<char*>(self) + 0x2C) = D_002A98B8;
+    if (flags & 1) {
+        ::operator delete(self);
+    }
+}
+#endif
 
 // This file's copy of the graphics manager's inline that forwards to the object behind it (util/menu.cpp has
 // another, func_00193090); nothing calls it.
