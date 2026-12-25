@@ -48,8 +48,8 @@ struct tRiderRecord {
     /* 0x04 */ unsigned char Unknown04;
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Outfit;
-    /* 0x14 */ int Board;
+    /* 0x10 */ int Outfit; // descriptive name
+    /* 0x14 */ int Board; // descriptive name
 };
 
 // Four bytes a rider has for each course.
@@ -72,15 +72,15 @@ struct tRiderCareer {
     /* 0x08 */ int Unknown08;
     /* 0x0C */ unsigned char Unknown0C[4];
     /* 0x10 */ unsigned char Unknown10[4];
-    /* 0x14 */ int SpecialBoard; // the board override, 8 for none
+    /* 0x14 */ int SpecialBoard; // the board override, 8 for none // descriptive name
     /* 0x18 */ int Unknown18;
     /* 0x1C */ int Unknown1C;
     /* 0x20 */ int Unknown20;
     /* 0x24 */ int Unknown24[2]; // bit sets
     /* 0x2C */ int Unknown2C;
     /* 0x30 */ tRiderCourseBytes Unknown30[11];
-    /* 0x5C */ int OpenBoards; // a bit for each board
-    /* 0x60 */ int OpenOutfits; // a bit for each outfit
+    /* 0x5C */ int OpenBoards; // a bit for each board // descriptive name
+    /* 0x60 */ int OpenOutfits; // a bit for each outfit // descriptive name
     /* 0x64 */ tRiderShorts Unknown64[24];
 };
 
