@@ -8,7 +8,7 @@
 extern "C" {
 int SNDVOICEI_get(int handle);
 int iSNDpatchkey(int voice, int* key); // steps key over the voices of a sound; 0 after the last
-void SNDPLATFORM_stop(int key);
+int SNDPLATFORM_stop(int key);
 void SNDPLATFORM_set3dpos(int key);
 int SNDPLATFORM_setpitch(int key);
 void SNDPLATFORM_setvol(int key);

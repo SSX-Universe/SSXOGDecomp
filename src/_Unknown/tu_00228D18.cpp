@@ -444,6 +444,10 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
     platval[28] = 0;
     platval[9] = 0;
     platval[29] = 0;
+    platval[20] = 0;
+    platval[21] = 0;
+    platval[30] = 0;
+    platval[31] = 0;
 
     while (SNDI_gettag(&info)) {
         if (info.tagtype < 38) {

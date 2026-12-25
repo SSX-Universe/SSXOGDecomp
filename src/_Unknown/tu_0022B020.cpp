@@ -343,7 +343,7 @@ extern "C" void iSNDserve(void)
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDPLATFORM_stop);
 #ifdef SKIP_ASM
 // 98.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" void SNDPLATFORM_stop(int key)
+extern "C" int SNDPLATFORM_stop(int key)
 {
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
     CHANPUB* chan = &D_0029A808.chan[key];
@@ -362,6 +362,7 @@ extern "C" void SNDPLATFORM_stop(int key)
             SNDVOICEI_free(chan->voices[i]);
         }
     }
+    return 0;
 }
 #endif
 
