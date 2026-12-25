@@ -22,6 +22,9 @@ char* SHAPE_name(void* file, int index, char* name);           // Tricky's SHAPE
 }
 
 #include "main/gametable.h"
+#ifdef SKIP_ASM
+#include "ui/overlaycolours.h" // the three colours the static initialiser builds before the course data
+#endif
 extern tAIUnknownRoster D_0027B810;
 #include "bx/appman.h"
 #include "path/pathsys.h"
@@ -883,6 +886,10 @@ tPS2INode* cObjUnknown346488::func_00223900(const tPS2TGroup* group, float x, fl
 #endif
 
 // The static destructor and initialiser of the course data and of three colours before it in .bss.
+#ifdef SKIP_ASM
+// The course data's global object. The compiler makes the two functions below from it.
+cObjUnknown346488 D_00299CC8;
+#endif
 INCLUDE_ASM("_Unknown/tu_00221A08", _GLOBAL_$D$__14cUnknown25EC60);
 
 INCLUDE_ASM("_Unknown/tu_00221A08", _GLOBAL_$I$__14cUnknown25EC60);
@@ -936,6 +943,12 @@ cUnknown25EC60::~cUnknown25EC60()
 
 // This file's copy of SphereTreeBufCache's destructor (the first is intersect/tree's, 0x20FF78).
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00223B18);
+// compiled as: _$_18SphereTreeBufCache
+#ifdef SKIP_ASM
+SphereTreeBufCache::~SphereTreeBufCache()
+{
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_00221A08", func_00223B40__FPv);
 #ifdef SKIP_ASM

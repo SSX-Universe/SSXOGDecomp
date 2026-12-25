@@ -1502,7 +1502,18 @@ extern "C" int func_001BD238(cScreenOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", func_001BD240);
+INCLUDE_ASM("ui/hudoverlay", _$_14cUnknown1BD240);
+#ifdef SKIP_ASM
+// This file's copy of cScreenOverlay's inline destructor (the table it stores is D_002B6228, that class's). A unit
+// cannot give a destructor a second name, so the copy has a class of its own here, as ui/replayoverlay's does.
+struct cUnknown1BD240 {
+    char Unknown00[0x18];
+    virtual ~cUnknown1BD240();
+};
+cUnknown1BD240::~cUnknown1BD240()
+{
+}
+#endif
 
 INCLUDE_ASM("ui/hudoverlay", func_001BD268);
 #ifdef SKIP_ASM

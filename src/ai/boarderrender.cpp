@@ -2289,9 +2289,9 @@ INCLUDE_ASM("ai/boarderrender", func_0011DF68__15cBoarderHandler);
 extern "C" {
 // Draws a trail's ribbon with its newest matrix (_Unknown/tu_001E65C0).
 void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
+}
 // Draws the rider's model into the shadow's texture (_Unknown/tu_001EC068).
 void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
-}
 
 // 87.6%: registers; retail takes the rows of the matrices at 0x75F0 and 0x7630 through kept addresses and copies the
 // lighting matrices with offsets from the draw state (same values to the same places).

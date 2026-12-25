@@ -9,6 +9,7 @@
 #include "ui/overlays.h"
 #include "ui/hudoverlay.h"
 #include "ui/replayoverlay.h"
+#include "ui/overlaytextcolours.h"
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "math/eamath.h"
@@ -116,6 +117,9 @@ struct tResultsName {
 extern tResultsName D_0028AF60[];
 extern "C" void func_0025C0C8(char* dest, const char* src, int size);
 extern int D_002B6440[];
+extern int D_002B6418[];   // the pictures of the three medals (descriptive names)
+extern float D_002B6428[]; // and their places
+extern "C" void func_001AB870(); // draws the line that divides the result screens
 extern int D_002B6450[];
 // A rider of the next race's settings and the sub-object of the settings that lists them (descriptive names).
 struct tNextRaceRider {
@@ -690,6 +694,194 @@ extern "C" void func_001A3B38(cScreenOverlay* overlay)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001A3D20);
+#ifdef SKIP_ASM
+// 68.8%: the table it builds is retail's word for word (the two compiled functions were interpreted side by side);
+// retail reaches the table through other base registers and keeps other constants in registers
+extern tOverlayPicture D_0028F050[];
+
+// Descriptive name (an inline of the original, inferred: retail builds every picture in one place on the stack, cleared
+// first, and copies it into the table).
+static inline void setPicture(int index, int texture, float width, float height, float top, float left, float right,
+                              float bottom)
+{
+    tOverlayPicture picture;
+    memset(&picture, 0, sizeof(picture));
+    picture.Unknown00 = index;
+    picture.Unknown04 = texture;
+    picture.Unknown08 = width;
+    picture.Unknown0C = height;
+    picture.Unknown10 = top;
+    picture.Unknown14 = left;
+    picture.Unknown18 = right;
+    picture.Unknown1C = bottom;
+    D_00290050[index] = picture;
+}
+
+// Fills the table of the display's pictures: size, texture and where in the texture (in 255ths). The arguments after
+// hud (which is not used) are the textures.
+extern "C" void func_001A3D20(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1,
+                              int wrm2, int wrm3)
+{
+    setPicture(0, numb, 40.0f, 45.0f, 45.0f / 255.0f, 80.0f / 255.0f, 119.0f / 255.0f, 89.0f / 255.0f);
+    setPicture(1, numb, 19.0f, 45.0f, 0.0f, 1.0f / 255.0f, 19.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(2, numb, 39.0f, 45.0f, 0.0f, 20.0f / 255.0f, 60.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(3, numb, 40.0f, 45.0f, 0.0f, 61.0f / 255.0f, 100.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(4, numb, 34.0f, 45.0f, 0.0f, 101.0f / 255.0f, 134.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(5, numb, 41.0f, 45.0f, 0.0f, 136.0f / 255.0f, 176.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(6, numb, 41.0f, 45.0f, 0.0f, 177.0f / 255.0f, 217.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(7, numb, 37.0f, 45.0f, 0.0f, 218.0f / 255.0f, 254.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(8, numb, 40.0f, 45.0f, 45.0f / 255.0f, 0.0f, 39.0f / 255.0f, 89.0f / 255.0f);
+    setPicture(9, numb, 40.0f, 45.0f, 45.0f / 255.0f, 40.0f / 255.0f, 79.0f / 255.0f, 89.0f / 255.0f);
+    setPicture(10, numb, 13.0f, 15.0f, 78.0f / 255.0f, 119.0f / 255.0f, 131.0f / 255.0f, 92.0f / 255.0f);
+    setPicture(11, numb, 102.0f, 45.0f, 45.0f / 255.0f, 133.0f / 255.0f, 234.0f / 255.0f, 89.0f / 255.0f);
+    setPicture(12, numb, 228.0f, 28.0f, 93.0f / 255.0f, 0.0f, 227.0f / 255.0f, 120.0f / 255.0f);
+    setPicture(13, numb, 222.0f, 28.0f, 121.0f / 255.0f, 0.0f, 221.0f / 255.0f, 148.0f / 255.0f);
+    setPicture(14, numb, 239.0f, 45.0f, 167.0f / 255.0f, 0.0f, 238.0f / 255.0f, 211.0f / 255.0f);
+    setPicture(15, numb, 215.0f, 44.0f, 212.0f / 255.0f, 0.0f, 214.0f / 255.0f, 1.0f);
+    setPicture(16, numb, 34.0f, 20.0f, 211.0f / 255.0f, 219.0f / 255.0f, 252.0f / 255.0f, 230.0f / 255.0f);
+    setPicture(17, numb, 34.0f, 20.0f, 233.0f / 255.0f, 219.0f / 255.0f, 252.0f / 255.0f, 252.0f / 255.0f);
+    setPicture(18, numb, 34.0f, 20.0f, 128.0f / 255.0f, 222.0f / 255.0f, 1.0f, 147.0f / 255.0f);
+    setPicture(19, numb, 29.0f, 20.0f, 92.0f / 255.0f, 227.0f / 255.0f, 1.0f, 111.0f / 255.0f);
+    setPicture(20, num2, 40.0f, 45.0f, 45.0f / 255.0f, 80.0f / 255.0f, 119.0f / 255.0f, 89.0f / 255.0f);
+    setPicture(21, num2, 19.0f, 45.0f, 0.0f, 1.0f / 255.0f, 19.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(22, num2, 39.0f, 45.0f, 0.0f, 20.0f / 255.0f, 60.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(23, num2, 40.0f, 45.0f, 0.0f, 61.0f / 255.0f, 100.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(24, num2, 34.0f, 45.0f, 0.0f, 101.0f / 255.0f, 134.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(25, num2, 41.0f, 45.0f, 0.0f, 136.0f / 255.0f, 176.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(26, num2, 41.0f, 45.0f, 0.0f, 177.0f / 255.0f, 217.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(27, num2, 37.0f, 45.0f, 0.0f, 218.0f / 255.0f, 254.0f / 255.0f, 44.0f / 255.0f);
+    setPicture(28, num2, 40.0f, 45.0f, 45.0f / 255.0f, 0.0f, 39.0f / 255.0f, 89.0f / 255.0f);
+    setPicture(29, num2, 40.0f, 45.0f, 45.0f / 255.0f, 40.0f / 255.0f, 79.0f / 255.0f, 89.0f / 255.0f);
+    setPicture(30, num2, 13.0f, 15.0f, 78.0f / 255.0f, 119.0f / 255.0f, 131.0f / 255.0f, 92.0f / 255.0f);
+    setPicture(31, num2, 34.0f, 20.0f, 45.0f / 255.0f, 133.0f / 255.0f, 166.0f / 255.0f, 64.0f / 255.0f);
+    setPicture(32, num2, 34.0f, 20.0f, 67.0f / 255.0f, 133.0f / 255.0f, 166.0f / 255.0f, 86.0f / 255.0f);
+    setPicture(33, num2, 29.0f, 20.0f, 45.0f / 255.0f, 170.0f / 255.0f, 198.0f / 255.0f, 64.0f / 255.0f);
+    setPicture(34, num2, 192.0f, 47.0f, 90.0f / 255.0f, 0.0f, 191.0f / 255.0f, 136.0f / 255.0f);
+    setPicture(35, num2, 252.0f, 45.0f, 138.0f / 255.0f, 0.0f, 251.0f / 255.0f, 182.0f / 255.0f);
+    setPicture(36, num2, 253.0f, 47.0f, 184.0f / 255.0f, 0.0f, 229.0f / 255.0f, 230.0f / 255.0f);
+    setPicture(37, bost, 7.0f, 154.0f, 78.0f / 255.0f, 0.0f, 6.0f / 255.0f, 229.0f / 255.0f);
+    setPicture(38, bost, 75.0f, 83.0f, 61.0f / 255.0f, 15.0f / 255.0f, 89.0f / 255.0f, 143.0f / 255.0f);
+    setPicture(39, bost, 29.0f, 29.0f, 178.0f / 255.0f, 9.0f / 255.0f, 37.0f / 255.0f, 206.0f / 255.0f);
+    setPicture(40, bost, 29.0f, 29.0f, 148.0f / 255.0f, 9.0f / 255.0f, 37.0f / 255.0f, 176.0f / 255.0f);
+    setPicture(41, bost, 29.0f, 29.0f, 178.0f / 255.0f, 39.0f / 255.0f, 67.0f / 255.0f, 206.0f / 255.0f);
+    setPicture(42, bost, 29.0f, 29.0f, 148.0f / 255.0f, 39.0f / 255.0f, 67.0f / 255.0f, 176.0f / 255.0f);
+    setPicture(43, bost, 20.0f, 20.0f, 210.0f / 255.0f, 9.0f / 255.0f, 28.0f / 255.0f, 229.0f / 255.0f);
+    setPicture(44, bost, 20.0f, 20.0f, 210.0f / 255.0f, 30.0f / 255.0f, 48.0f / 255.0f, 229.0f / 255.0f);
+    setPicture(45, bost, 33.0f, 9.0f, 220.0f / 255.0f, 51.0f / 255.0f, 83.0f / 255.0f, 228.0f / 255.0f);
+    setPicture(46, bost, 33.0f, 9.0f, 210.0f / 255.0f, 51.0f / 255.0f, 83.0f / 255.0f, 218.0f / 255.0f);
+    setPicture(47, bost, 49.0f, 49.0f, 71.0f / 255.0f, 104.0f / 255.0f, 152.0f / 255.0f, 119.0f / 255.0f);
+    setPicture(48, bost, 49.0f, 49.0f, 125.0f / 255.0f, 104.0f / 255.0f, 152.0f / 255.0f, 173.0f / 255.0f);
+    setPicture(49, bost, 49.0f, 49.0f, 179.0f / 255.0f, 104.0f / 255.0f, 152.0f / 255.0f, 227.0f / 255.0f);
+    setPicture(50, bost, 25.0f, 27.0f, 121.0f / 255.0f, 163.0f / 255.0f, 187.0f / 255.0f, 146.0f / 255.0f);
+    setPicture(51, bost, 26.0f, 26.0f, 148.0f / 255.0f, 162.0f / 255.0f, 187.0f / 255.0f, 173.0f / 255.0f);
+    setPicture(52, bost, 26.0f, 26.0f, 175.0f / 255.0f, 161.0f / 255.0f, 186.0f / 255.0f, 200.0f / 255.0f);
+    setPicture(53, bost, 20.0f, 26.0f, 202.0f / 255.0f, 165.0f / 255.0f, 184.0f / 255.0f, 227.0f / 255.0f);
+    setPicture(54, bost, 42.0f, 42.0f, 57.0f / 255.0f, 212.0f / 255.0f, 253.0f / 255.0f, 98.0f / 255.0f);
+    setPicture(55, bost, 34.0f, 34.0f, 2.0f / 255.0f, 81.0f / 255.0f, 114.0f / 255.0f, 35.0f / 255.0f);
+    setPicture(56, bost, 34.0f, 34.0f, 2.0f / 255.0f, 118.0f / 255.0f, 151.0f / 255.0f, 35.0f / 255.0f);
+    setPicture(57, bost, 34.0f, 34.0f, 2.0f / 255.0f, 155.0f / 255.0f, 188.0f / 255.0f, 35.0f / 255.0f);
+    setPicture(58, bost, 34.0f, 34.0f, 104.0f / 255.0f, 216.0f / 255.0f, 249.0f / 255.0f, 137.0f / 255.0f);
+    setPicture(59, bost, 16.0f, 15.0f, 169.0f / 255.0f, 207.0f / 255.0f, 221.0f / 255.0f, 184.0f / 255.0f);
+    setPicture(60, bost, 16.0f, 15.0f, 169.0f / 255.0f, 223.0f / 255.0f, 237.0f / 255.0f, 184.0f / 255.0f);
+    setPicture(61, bost, 16.0f, 15.0f, 169.0f / 255.0f, 239.0f / 255.0f, 253.0f / 255.0f, 184.0f / 255.0f);
+    setPicture(62, bost, 63.0f, 17.0f, 185.0f / 255.0f, 191.0f / 255.0f, 253.0f / 255.0f, 201.0f / 255.0f);
+    setPicture(63, bost, 63.0f, 17.0f, 1.0f / 255.0f, 191.0f / 255.0f, 253.0f / 255.0f, 17.0f / 255.0f);
+    setPicture(64, bost, 63.0f, 17.0f, 19.0f / 255.0f, 191.0f / 255.0f, 253.0f / 255.0f, 35.0f / 255.0f);
+    setPicture(65, bost, 63.0f, 17.0f, 38.0f / 255.0f, 191.0f / 255.0f, 253.0f / 255.0f, 54.0f / 255.0f);
+    setPicture(66, bost, 63.0f, 17.0f, 38.0f / 255.0f, 110.0f / 255.0f, 172.0f / 255.0f, 54.0f / 255.0f);
+    setPicture(67, bost, 28.0f, 28.0f, 202.0f / 255.0f, 227.0f / 255.0f, 254.0f / 255.0f, 229.0f / 255.0f);
+    setPicture(68, trak, 255.0f, 30.0f, 0.0f, 0.0f, 1.0f, 30.0f / 255.0f);
+    setPicture(69, trak, 254.0f, 30.0f, 31.0f / 255.0f, 0.0f, 254.0f / 255.0f, 61.0f / 255.0f);
+    setPicture(70, trak, 238.0f, 28.0f, 62.0f / 255.0f, 0.0f, 238.0f / 255.0f, 90.0f / 255.0f);
+    setPicture(71, trak, 251.0f, 48.0f, 91.0f / 255.0f, 0.0f, 251.0f / 255.0f, 139.0f / 255.0f);
+    setPicture(72, trak, 232.0f, 31.0f, 140.0f / 255.0f, 0.0f, 232.0f / 255.0f, 171.0f / 255.0f);
+    setPicture(73, trak, 218.0f, 30.0f, 172.0f / 255.0f, 0.0f, 218.0f / 255.0f, 202.0f / 255.0f);
+    setPicture(74, trak, 255.0f, 27.0f, 203.0f / 255.0f, 0.0f, 1.0f, 230.0f / 255.0f);
+    setPicture(75, trak, 251.0f, 24.0f, 231.0f / 255.0f, 0.0f, 251.0f / 255.0f, 1.0f);
+    setPicture(76, tlay, 198.0f, 256.0f, 0.0f, 60.0f / 255.0f, 1.0f, 1.0f);
+    setPicture(77, tlay, 25.0f, 25.0f, 0.0f, 0.0f, 19.0f / 255.0f, 25.0f / 255.0f);
+    setPicture(78, tlay, 1.0f, 1.0f, 140.0f / 255.0f, 140.0f / 255.0f, 140.0f / 255.0f, 140.0f / 255.0f);
+    setPicture(79, tlay, 60.0f, 1.0f, 88.0f / 255.0f, 0.0f, 58.0f / 255.0f, 88.0f / 255.0f);
+    setPicture(80, tlay, 60.0f, 60.0f, 27.0f / 255.0f, 0.0f, 58.0f / 255.0f, 87.0f / 255.0f);
+    setPicture(81, tlay, 60.0f, 24.0f, 107.0f / 255.0f, 0.0f, 58.0f / 255.0f, 130.0f / 255.0f);
+    setPicture(82, blay, 54.0f, 54.0f, 200.0f / 255.0f, 195.0f / 255.0f, 249.0f / 255.0f, 254.0f / 255.0f);
+    setPicture(83, blay, 15.0f, 14.0f, 79.0f / 255.0f, 1.0f / 255.0f, 17.0f / 255.0f, 94.0f / 255.0f);
+    setPicture(84, blay, 1.0f, 30.0f, 36.0f / 255.0f, 2.0f / 255.0f, 3.0f / 255.0f, 66.0f / 255.0f);
+    setPicture(85, blay, 128.0f, 29.0f, 1.0f / 255.0f, 1.0f / 255.0f, 130.0f / 255.0f, 28.0f / 255.0f);
+    setPicture(86, blay, 20.0f, 20.0f, 42.0f / 255.0f, 25.0f / 255.0f, 47.0f / 255.0f, 64.0f / 255.0f);
+    setPicture(87, blay, 20.0f, 20.0f, 42.0f / 255.0f, 50.0f / 255.0f, 72.0f / 255.0f, 64.0f / 255.0f);
+    setPicture(88, blay, 20.0f, 20.0f, 42.0f / 255.0f, 74.0f / 255.0f, 96.0f / 255.0f, 64.0f / 255.0f);
+    setPicture(89, blay, 20.0f, 20.0f, 42.0f / 255.0f, 99.0f / 255.0f, 121.0f / 255.0f, 64.0f / 255.0f);
+    setPicture(90, blay, 23.0f, 23.0f, 72.0f / 255.0f, 40.0f / 255.0f, 62.0f / 255.0f, 94.0f / 255.0f);
+    setPicture(91, blay, 10.0f, 10.0f, 81.0f / 255.0f, 73.0f / 255.0f, 83.0f / 255.0f, 91.0f / 255.0f);
+    setPicture(92, blay, 20.0f, 20.0f, 76.0f / 255.0f, 88.0f / 255.0f, 102.0f / 255.0f, 92.0f / 255.0f);
+    setPicture(93, blay, 22.0f, 18.0f, 45.0f / 255.0f, 123.0f / 255.0f, 146.0f / 255.0f, 64.0f / 255.0f);
+    setPicture(94, blay, 23.0f, 19.0f, 44.0f / 255.0f, 155.0f / 255.0f, 179.0f / 255.0f, 64.0f / 255.0f);
+    setPicture(95, blay, 43.0f, 43.0f, 31.0f / 255.0f, 184.0f / 255.0f, 229.0f / 255.0f, 75.0f / 255.0f);
+    setPicture(96, blay, 43.0f, 43.0f, 68.0f / 255.0f, 113.0f / 255.0f, 157.0f / 255.0f, 110.0f / 255.0f);
+    setPicture(97, blay, 28.0f, 18.0f, 112.0f / 255.0f, 12.0f / 255.0f, 39.0f / 255.0f, 131.0f / 255.0f);
+    setPicture(98, blay, 28.0f, 36.0f, 132.0f / 255.0f, 12.0f / 255.0f, 39.0f / 255.0f, 169.0f / 255.0f);
+    setPicture(99, blay, 28.0f, 18.0f, 112.0f / 255.0f, 50.0f / 255.0f, 77.0f / 255.0f, 131.0f / 255.0f);
+    setPicture(100, blay, 28.0f, 36.0f, 132.0f / 255.0f, 50.0f / 255.0f, 77.0f / 255.0f, 169.0f / 255.0f);
+    setPicture(101, blay, 25.0f, 20.0f, 180.0f / 255.0f, 0.0f, 65.0f / 255.0f, 212.0f / 255.0f);
+    setPicture(102, blay, 81.0f, 90.0f, 113.0f / 255.0f, 94.0f / 255.0f, 174.0f / 255.0f, 204.0f / 255.0f);
+    setPicture(103, blay, 20.0f, 20.0f, 76.0f / 255.0f, 102.0f / 255.0f, 88.0f / 255.0f, 92.0f / 255.0f);
+    setPicture(104, blay, 65.0f, 31.0f, 181.0f / 255.0f, 0.0f, 64.0f / 255.0f, 211.0f / 255.0f);
+    setPicture(105, blay, 1.0f, 4.0f, 126.0f / 255.0f, 198.0f / 255.0f, 198.0f / 255.0f, 129.0f / 255.0f);
+    setPicture(106, blay, 7.0f, 7.0f, 122.0f / 255.0f, 218.0f / 255.0f, 224.0f / 255.0f, 128.0f / 255.0f);
+    setPicture(107, blay, 7.0f, 7.0f, 128.0f / 255.0f, 224.0f / 255.0f, 218.0f / 255.0f, 122.0f / 255.0f);
+    setPicture(108, blay, 23.0f, 23.0f, 72.0f / 255.0f, 40.0f / 255.0f, 62.0f / 255.0f, 95.0f / 255.0f);
+    setPicture(109, blay, 24.0f, 27.0f, 228.0f / 255.0f, 35.0f / 255.0f, 58.0f / 255.0f, 252.0f / 255.0f);
+    setPicture(110, blay, 7.0f, 11.0f, 240.0f / 255.0f, 16.0f / 255.0f, 22.0f / 255.0f, 250.0f / 255.0f);
+    setPicture(111, blay, 7.0f, 11.0f, 240.0f / 255.0f, 25.0f / 255.0f, 31.0f / 255.0f, 250.0f / 255.0f);
+    setPicture(112, blay, 10.0f, 7.0f, 237.0f / 255.0f, 3.0f / 255.0f, 12.0f / 255.0f, 243.0f / 255.0f);
+    setPicture(113, blay, 10.0f, 7.0f, 246.0f / 255.0f, 3.0f / 255.0f, 12.0f / 255.0f, 252.0f / 255.0f);
+    setPicture(114, blay, 20.0f, 16.0f, 220.0f / 255.0f, 63.0f / 255.0f, 82.0f / 255.0f, 235.0f / 255.0f);
+    setPicture(115, blay, 19.0f, 14.0f, 239.0f / 255.0f, 63.0f / 255.0f, 81.0f / 255.0f, 252.0f / 255.0f);
+    setPicture(116, blay, 39.0f, 39.0f, 214.0f / 255.0f, 90.0f / 255.0f, 128.0f / 255.0f, 252.0f / 255.0f);
+    setPicture(117, blay, 31.0f, 19.0f, 215.0f / 255.0f, 2.0f / 255.0f, 32.0f / 255.0f, 233.0f / 255.0f);
+    setPicture(118, blay, 32.0f, 36.0f, 217.0f / 255.0f, 132.0f / 255.0f, 163.0f / 255.0f, 252.0f / 255.0f);
+    setPicture(119, blay, 39.0f, 39.0f, 158.0f / 255.0f, 201.0f / 255.0f, 239.0f / 255.0f, 196.0f / 255.0f);
+    setPicture(120, blay, 14.0f, 13.0f, 83.0f / 255.0f, 174.0f / 255.0f, 187.0f / 255.0f, 95.0f / 255.0f);
+    setPicture(121, blay, 14.0f, 12.0f, 84.0f / 255.0f, 195.0f / 255.0f, 208.0f / 255.0f, 95.0f / 255.0f);
+    setPicture(122, blay, 12.0f, 14.0f, 72.0f / 255.0f, 157.0f / 255.0f, 168.0f / 255.0f, 85.0f / 255.0f);
+    setPicture(123, blay, 12.0f, 14.0f, 92.0f / 255.0f, 157.0f / 255.0f, 168.0f / 255.0f, 105.0f / 255.0f);
+    setPicture(124, blay, 10.0f, 10.0f, 228.0f / 255.0f, 40.0f / 255.0f, 1.0f, 67.0f / 255.0f);
+    setPicture(125, wrm1, 256.0f, 160.0f, 96.0f / 255.0f, 0.0f, 1.0f, 1.0f);
+    setPicture(126, wrm1, 256.0f, 96.0f, 0.0f, 0.0f, 1.0f, 95.0f / 255.0f);
+    setPicture(127, wrm2, 20.0f, 21.0f, 11.0f / 255.0f, 82.0f / 255.0f, 102.0f / 255.0f, 33.0f / 255.0f);
+    setPicture(128, wrm2, 22.0f, 23.0f, 12.0f / 255.0f, 34.0f / 255.0f, 55.0f / 255.0f, 34.0f / 255.0f);
+    setPicture(129, wrm2, 22.0f, 21.0f, 11.0f / 255.0f, 58.0f / 255.0f, 79.0f / 255.0f, 33.0f / 255.0f);
+    setPicture(130, wrm2, 22.0f, 23.0f, 12.0f / 255.0f, 9.0f / 255.0f, 30.0f / 255.0f, 34.0f / 255.0f);
+    setPicture(131, wrm2, 53.0f, 44.0f, 57.0f / 255.0f, 151.0f / 255.0f, 202.0f / 255.0f, 100.0f / 255.0f);
+    setPicture(132, wrm2, 40.0f, 56.0f, 45.0f / 255.0f, 4.0f / 255.0f, 43.0f / 255.0f, 100.0f / 255.0f);
+    setPicture(133, wrm2, 55.0f, 44.0f, 57.0f / 255.0f, 47.0f / 255.0f, 101.0f / 255.0f, 100.0f / 255.0f);
+    setPicture(134, wrm2, 40.0f, 58.0f, 57.0f / 255.0f, 106.0f / 255.0f, 145.0f / 255.0f, 115.0f / 255.0f);
+    setPicture(135, wrm2, 23.0f, 21.0f, 205.0f / 255.0f, 142.0f / 255.0f, 164.0f / 255.0f, 225.0f / 255.0f);
+    setPicture(136, wrm2, 21.0f, 23.0f, 204.0f / 255.0f, 172.0f / 255.0f, 192.0f / 255.0f, 226.0f / 255.0f);
+    setPicture(137, wrm2, 23.0f, 21.0f, 205.0f / 255.0f, 110.0f / 255.0f, 132.0f / 255.0f, 225.0f / 255.0f);
+    setPicture(138, wrm2, 21.0f, 23.0f, 204.0f / 255.0f, 202.0f / 255.0f, 222.0f / 255.0f, 226.0f / 255.0f);
+    setPicture(139, wrm2, 27.0f, 17.0f, 155.0f / 255.0f, 121.0f / 255.0f, 147.0f / 255.0f, 171.0f / 255.0f);
+    setPicture(140, wrm2, 26.0f, 34.0f, 149.0f / 255.0f, 47.0f / 255.0f, 72.0f / 255.0f, 182.0f / 255.0f);
+    setPicture(141, wrm2, 27.0f, 17.0f, 155.0f / 255.0f, 157.0f / 255.0f, 183.0f / 255.0f, 171.0f / 255.0f);
+    setPicture(142, wrm2, 27.0f, 34.0f, 149.0f / 255.0f, 80.0f / 255.0f, 106.0f / 255.0f, 182.0f / 255.0f);
+    setPicture(143, wrm2, 19.0f, 13.0f, 210.0f / 255.0f, 50.0f / 255.0f, 68.0f / 255.0f, 222.0f / 255.0f);
+    setPicture(144, wrm2, 19.0f, 13.0f, 210.0f / 255.0f, 82.0f / 255.0f, 100.0f / 255.0f, 222.0f / 255.0f);
+    setPicture(145, wrm3, 188.0f, 30.0f, 1.0f / 255.0f, 1.0f / 255.0f, 188.0f / 255.0f, 30.0f / 255.0f);
+
+    // Two lists of sizes: of the first ten pictures of D_0028F050 and of this table's pictures 20 to 29.
+    for (int i = 0; i < 10; i++) {
+        D_0028FFD8[i].Picture = i;
+        D_0028FFD8[i].Width = D_0028F050[i].Unknown08;
+        D_0028FFD8[i].Height = D_0028F050[i].Unknown0C;
+    }
+    for (int i = 0; i < 10; i++) {
+        D_0028FF60[i].Picture = 20 + i;
+        D_0028FF60[i].Width = D_00290050[20 + i].Unknown08;
+        D_0028FF60[i].Height = D_00290050[20 + i].Unknown0C;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001A8DF8);
 #ifdef SKIP_ASM
@@ -1213,6 +1405,74 @@ extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float w
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AA568);
+#ifdef SKIP_ASM
+// 85.8%: registers; one subtraction of 2 is an addition of -2 in retail
+// Draws a dialogue in the middle of the screen: its box, the title and the answers, the chosen one with a bar and
+// an arrow.
+void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short** texts, int count, int selected,
+                   int arrow)
+{
+    const unsigned short* heading = reinterpret_cast<const unsigned short*>(title);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    float line = font->MaxCharHeight + 4.0f;
+    float height = count * line + 60.0f;
+    int widest = 0;
+    if (heading) {
+        widest = font->textExtent(heading, 0, 1.2f);
+        height += 35.0f;
+    }
+    for (int i = 0; i < count; i++) {
+        int width = font->textExtent(texts[i], 0, 1.0f);
+        if (widest < width) {
+            widest = width;
+        }
+    }
+    float width = widest + 90.0f;
+    overlay->UnknownC8 = height;
+    overlay->UnknownC4 = width;
+    float top = 240.0f - height * 0.5f;
+    float left = 320.0f - width * 0.5f;
+    overlay->UnknownBC = top;
+    overlay->UnknownC0 = left;
+    func_001AA360(overlay, left + 45.0f, top, width - 90.0f, height);
+    int layer = D_002913B0.Unknown14;
+    if (selected >= 0) {
+        float bar = font->MaxCharHeight;
+        float y = top + 30.0f + selected * line;
+        float x = left + 28.0f;
+        if (heading) {
+            y += 30.0f;
+        }
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
+        D_0028AD30.func_0019F6D8(x + 14.0f, y - 2.0f, width - 25.0f - 25.0f, bar);
+        D_00295E90.func_0011ED18(layer + 1);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        func_001A90B8(overlay, arrow, 0x20, x, y + bar * 0.35, 1.0f, 1.0f);
+    }
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    float y = top + 30.0f;
+    float middle = left + width * 0.5f;
+    if (heading) {
+        int titleWidth = font->textExtent(heading, 0, 1.2f);
+        font->func_001A1578(1.2f, middle - titleWidth * 0.5f, y - 4.0f, heading);
+        y += 30.0f;
+    }
+    float x = left + 45.0f;
+    for (int i = 0; i < count; i++) {
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        if (i == selected) {
+            D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+        }
+        font->func_001A1368(x, y, texts[i]);
+        y += line;
+    }
+    D_00295E90.func_0011ED18(layer);
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AA9D8);
 #ifdef SKIP_ASM
@@ -1482,6 +1742,111 @@ void cResultsOverlay::func_001B7188()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__15cResultsOverlay);
+#ifdef SKIP_ASM
+// 72.9%: registers; retail keeps two comparisons whose results are unused, and stores the colour again where ours does not
+extern "C" void func_00130720(void*);
+// Draws a results screen: the title, the column headings, the table and the prompts at the bottom right.
+void cResultsOverlay::func_001B7190()
+{
+    cFont* title = D_002852F8.getGame()->TitleFont;
+    cFont* menu = D_002852F8.getGame()->MenuFont;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    menu->textf(1.2f, 110.0f, 85.0f, D_0028F670);
+
+    unsigned short* headings = reinterpret_cast<unsigned short*>(D_0028F270);
+    for (int i = 0; i < Unknown08; i++) {
+        const unsigned short* heading = headings + i * 0x40;
+        if (heading) {
+            float x;
+            switch (D_0028B160[i]) {
+            case 0:
+                x = D_0028B248[i];
+                break;
+            case 1:
+                x = (D_0028B248[i + 1] + D_0028B248[i] - menu->textExtent(heading, 0, 1.0f)) * 0.5f;
+                break;
+            case 2:
+                x = D_0028B248[i + 1] - menu->textExtent(heading, 0, 1.0f);
+                break;
+            default:
+                x = D_0028B248[i];
+                break;
+            }
+            int colour = D_0028B1A0[i];
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            if (colour == 0) {
+                D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+            } else if (colour == 1) {
+                D_0028AD30.setColour(1.0f, 1.0f, 0.3f, 0.3f);
+            }
+            menu->func_001A1368(x, D_002C5218, heading);
+        }
+    }
+
+    for (int row = 0; row < Unknown04; row++) {
+        for (int column = 0; column < Unknown08; column++) {
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            if (D_0028B1C0[row] != -1 || D_0028B1A0[column] != -1) {
+                int colour = D_0028B1A0[column];
+                if (colour < D_0028B1C0[row]) {
+                    colour = D_0028B1C0[row];
+                }
+                if (colour == 0) {
+                    D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+                } else if (colour == 1) {
+                    D_0028AD30.setColour(1.0f, 1.0f, 0.5f, 0.0f);
+                }
+            }
+            const unsigned short* cell =
+                reinterpret_cast<unsigned short*>(D_0028B270) + column * 0x400 + row * 0x40;
+            if (cell) {
+                cFont* font = D_0028B180[column] ? menu : title;
+                float x;
+                switch (D_0028B160[column]) {
+                case 0:
+                    x = D_0028B248[column];
+                    break;
+                case 1:
+                    x = (D_0028B248[column + 1] + D_0028B248[column] - font->textExtent(cell, 0, 1.0f)) * 0.5f;
+                    break;
+                case 2:
+                    x = D_0028B248[column + 1] - font->textExtent(cell, 0, 1.0f);
+                    break;
+                default:
+                    x = D_0028B248[column];
+                    break;
+                }
+                font->func_001A1368(x, D_0028B200[row], cell);
+            }
+        }
+    }
+
+    if (NumPrompts > 0) {
+        int widest = 0;
+        for (int i = 0; i < NumPrompts; i++) {
+            int width = menu->textExtent(Prompts[i].Text, 0, 1.0f);
+            if (widest < width) {
+                widest = width;
+            }
+        }
+        float x = 615.0f - widest;
+        float y = 450.0f;
+        float line = menu->MaxCharHeight + 4.0f;
+        for (int i = NumPrompts - 1; i >= 0; i--) {
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            if (i == Selected) {
+                D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+            }
+            menu->func_001A1368(x, y, Prompts[i].Text);
+            y -= line;
+        }
+    }
+    void* extra = *reinterpret_cast<void**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x2C);
+    if (extra) {
+        func_00130720(extra);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", __17cPauseMenuOverlayi);
 #ifdef SKIP_ASM
@@ -1912,6 +2277,51 @@ void cPauseMenuOverlay::func_001AD040()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AD3F0__17cPauseMenuOverlay);
+#ifdef SKIP_ASM
+// 65.3%: registers and the float constants' order
+// Draws the second menu's frame: its box, the bar and arrow behind the chosen line, and the sliders.
+void cPauseMenuOverlay::func_001AD3F0()
+{
+    tPauseMenu* menu = &Menus[1];
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_00295E90.func_0011ED18(0xC);
+    func_001AA360(this, menu->Unknown08 + 45.0f, menu->Unknown0C, menu->Unknown00 - 90.0f, menu->Unknown04);
+    float height = font->MaxCharHeight;
+    float line = height + 4.0f;
+    float left = UnknownC0 + 28.0f;
+    float width = UnknownC4 - menu->Unknown10 - 35.0f;
+    D_00295E90.func_0011ECD8(-1, 1);
+    float chosen = menu->Unknown0C + 2.0f + 30.0f + 30.0f + menu->Selected * line;
+    D_0028AD30.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
+    D_0028AD30.func_0019F6D8(left + 14.0f, chosen - 2.0f - 1.0f, width, height);
+    D_00295E90.func_0011ED18(0xE);
+    D_0028AD30.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
+    func_001A90B8(this, 0x65, 0x20, left, chosen + height * 0.3f, 1.0f, 0.7f);
+    float x = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
+    float y = menu->Unknown0C + 30.0f + 30.0f;
+    tOverlayPicture* bar = func_001A8DF8(this, 0x54);
+    float offset = (line - bar->Unknown0C * 0.55f) * 0.5f;
+    for (int i = 0; i < menu->Count; i++) {
+        tPauseMenuItem* item = &menu->Items[i];
+        if (item->Wraps == 0) {
+            float part = static_cast<float>(item->Value) / item->Max;
+            float top = y + offset;
+            float from = x + 17.0f;
+            float filled = part * 170.0f;
+            D_0028AD30.setColour(1.0f, 1.0f, 0.2f, 0.2f);
+            func_001A90B8(this, 0x54, 0, from, top, filled, 0.55f);
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            func_001A90B8(this, 0x54, 0, from + filled, top, (1.0f - part) * 170.0f, 0.55f);
+            func_001A90B8(this, 0x55, 0, x, top, 1.0f, 0.55f);
+            func_001A90B8(this, 0x55, 0xB, x + 170.0f + 17.0f + 17.0f, top, 1.0f, 0.55f);
+        }
+        y += line;
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AD7D0__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
@@ -2458,6 +2868,105 @@ void cRaceResultsOverlay::func_001B7180(int arg)
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AEEE8__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 53.8%: retail addresses the prompts from the object itself (ours from the results part) and merges the branches
+// differently; registers
+// Sets up a race's final standings: the headings, the prompts for the game's mode and a line per rider.
+void cRaceResultsOverlay::func_001AEEE8()
+{
+    char* all = reinterpret_cast<char*>(&D_0027A598);
+    char* roster = all + 0x1278;
+    const int* order = reinterpret_cast<const int*>(all + 0x1674); // the riders, first to last
+
+    func_001AB478(125.0f);
+    D_0028B248[0] = 110.0f;
+    D_0028B248[4] = 570.0f;
+    D_0028B248[1] = 180.0f;
+    D_0028B248[2] = 360.0f;
+    D_0028B248[3] = 480.0f;
+    func_001B6EA0(0, 0);
+    func_001B6EA0(3, 2);
+    func_001B6EA0(1, 1);
+    func_001B6EA0(2, 1);
+    unsigned short* headings = reinterpret_cast<unsigned short*>(D_0028F270);
+    func_0019A7F8(headings, text(0x11));
+    func_0019A7F8(headings + 0x40, text(0x12));
+    func_0019A7F8(headings + 0x80, text(0x44));
+    func_0019A7F8(headings + 0xC0, text(0x14));
+    cResultsOverlay::Unknown08 = 4;
+    cResultsOverlay::Unknown04 = *reinterpret_cast<int*>(roster);
+    FIELD(float, 0x1CC) = 345.0f;
+    FIELD(float, 0x1D0) = 320.0f;
+
+    int mode = *reinterpret_cast<int*>(roster + 0x278);
+    if (mode == 2 || mode == 8) {
+        addPrompt(2, text(0x72));
+        addPrompt(1, text(0x71));
+        addPrompt(4, text(0x29));
+        addPrompt(3, text(0x73));
+        func_0019A7F8(D_0028F670, text(0xF));
+    } else {
+        int event = func_00154078(&D_0027A598);
+        func_0019A7F8(D_0028F670, D_0028B140[event]);
+        if (FIELD(int, 0x1C4) || event == 3) {
+            addPrompt(0, text(0x70));
+            if (event == 3) {
+                addPrompt(5, text(0x72));
+            }
+            addPrompt(1, text(0x71));
+            addPrompt(4, text(0x29));
+            func_001B6F00(0, 40.0f);
+            func_001B6F00(1, 40.0f);
+            func_001B6F00(2, 40.0f);
+            FIELD(int, 0x27C) = 1;
+            func_001B6F00(3, 20.0f);
+            func_001B6F00(4, 20.0f);
+            func_001B6F00(5, 20.0f);
+        } else {
+            // Whether none of the better half is a player.
+            int beaten = 1;
+            for (int i = 0; i < *reinterpret_cast<int*>(roster) / 2; i++) {
+                if (*reinterpret_cast<signed char*>(roster + order[i] * 0x68 + 0x58) >= 0) {
+                    beaten = 0;
+                    break;
+                }
+            }
+            const unsigned short* better = event == 1 ? text(0x6D) : text(0x6E);
+            const unsigned short* worse = text(0x28);
+            unsigned short* message = &FIELD(unsigned short, 0x1D8);
+            ASSERT(func_0019A7C0(better) < 0x50);
+            ASSERT(func_0019A7C0(worse) < 0x50);
+            if (beaten) {
+                addPrompt(5, text(0x72));
+                func_0019A7F8(message, worse);
+            } else {
+                addPrompt(0, text(0x70));
+                func_0019A7F8(message, better);
+            }
+            addPrompt(1, text(0x71));
+            addPrompt(4, text(0x29));
+            addPrompt(3, text(0x73));
+        }
+    }
+
+    unsigned short* table = reinterpret_cast<unsigned short*>(D_0028B270);
+    for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+        int rider = order[i];
+        char* entry = roster + rider * 0x68;
+        func_0019A8F0(table + i * 0x40, "%d", i + 1);
+        func_0019A830(table + 0x400 + i * 0x40, entry + 8);
+        func_0019A830(table + 0x800 + i * 0x40,
+                      *reinterpret_cast<char**>(D_0027C380 + *reinterpret_cast<int*>(entry + 0x28) * 0x3C + 4));
+        func_001A2650(order[6 + rider], D_0028CA70 + i * 0x40);
+        int player = *reinterpret_cast<signed char*>(entry + 0x58);
+        D_0028B1C0[i] = player == -1 ? -1 : 0;
+        if (FIELD(int, 0x27C) && player >= 0) {
+            FIELD(int, 0x1D4) = func_00159388(i);
+            func_001B0AA8();
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
@@ -2558,136 +3067,179 @@ extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001AFC30__19cRaceResultsOverlay);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 85.1%, see doc/problematic_functions.md
+#ifdef SKIP_ASM
+// 61.4%: retail addresses the prompts from the object itself and merges the branches differently; registers
+struct tTrickName;
+void func_001367F8(char* text, const tTrickName* trick);
+extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row);
+// Sets up the race results: the prompts, the riders' table, the winners' highlight and the column positions.
 void cRaceResultsOverlay::func_001AFC30()
 {
-    tTrickyRoster* roster = D_0032B390.getRoster();
-    cResultsOverlay::Unknown44 = 0;
-    UnknownC8 = true;
-    Unknown14 = 363.0f;
-    Unknown18 = 320.0f;
-    int i;
-    for (i = 0; i < 16; i++) {
-        D_00338510[i] = kResultsColourNone;
+    char* records = reinterpret_cast<char*>(&D_0027A598) + 0x1674;
+    char* roster = reinterpret_cast<char*>(&D_0027A598) + 0x1278;
+
+    FIELD(int, 0x280) = 1;
+    FIELD(float, 0x1CC) = 400.0f;
+    FIELD(float, 0x1D0) = 325.0f;
+    for (int i = 15; i >= 0; i--) {
+        D_0028B1C0[i] = -1;
     }
-    for (i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+    for (int i = 7; i >= 0; i--) {
+        D_0028B1A0[i] = -1;
     }
-    if (Unknown0C) {
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(0, appText(0x18D));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(1, appText(0x190));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(4, appText(0x193));
-        cResultsOverlay::Unknown34++;
-    } else if (roster->Unknown320 == 3) {
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(0, appText(0xDB5));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(2, appText(0x191));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(1, appText(0x190));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(4, appText(0x193));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(3, appText(0x18E));
-        cResultsOverlay::Unknown34++;
+
+    if (FIELD(int, 0x1C4)) {
+        addPrompt(0, text(0x70));
+        addPrompt(1, text(0x71));
+        addPrompt(4, text(0x29));
+    } else if (*reinterpret_cast<int*>(roster + 0x278) == 3) {
+        addPrompt(2, text(0x72));
+        addPrompt(1, text(0x71));
+        addPrompt(4, text(0x29));
+        addPrompt(3, text(0x73));
     } else {
-        if (D_0032B390.func_00164368(D_0032B390.func_00166580(0)) > 0) {
-            cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(0, appText(0x18D));
-            cResultsOverlay::Unknown34++;
-        } else {
-            cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(0, appText(0xDB5));
-            cResultsOverlay::Unknown34++;
-            cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(2, appText(0x191));
-            cResultsOverlay::Unknown34++;
-        }
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(1, appText(0x190));
-        cResultsOverlay::Unknown34++;
-        cResultsOverlay::Entries[cResultsOverlay::Unknown34].Set(4, appText(0x193));
-        cResultsOverlay::Unknown34++;
+        addPrompt(0, text(0x70));
+        addPrompt(2, text(0x72));
+        addPrompt(1, text(0x71));
+        addPrompt(4, text(0x29));
     }
-    for (i = 0; i < roster->Count; i++) {
-        const tAIUnknown3294& stats = D_0032B390.Unknown3264.Unknown30[roster->Entries[D_0032B390.func_00166598(i)].Index];
-        gGenTrickName(D_003382D0[i].Unknown08, &stats.Unknown74);
+
+    for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+        func_001367F8(reinterpret_cast<char*>(D_0028AF60[i].Unknown08),
+                      reinterpret_cast<const tTrickName*>(records + 0x98 + i * 0x74));
     }
-    cResultsOverlay::Unknown08 = roster->Count * 3;
-    func_001BFB10(appText(0xE56));
-    if (roster->Count == 1) {
-        Unknown1C = func_0016BAA8(D_0032B390.Unknown3264.Unknown30[0].Unknown7C, roster->Unknown31C);
-        if (roster->Unknown320 == 5) {
+    cResultsOverlay::Unknown08 = *reinterpret_cast<int*>(roster) * 4;
+    func_0019A7F8(D_0028F670, text(0xC));
+
+    if (*reinterpret_cast<int*>(roster) == 1) {
+        FIELD(int, 0x1D4) = func_00159328(*reinterpret_cast<int*>(records + 0xA0),
+                                          *reinterpret_cast<int*>(roster + 0x274));
+        if (*reinterpret_cast<int*>(roster + 0x278) == 5) {
             func_001B0AA8();
         }
-        func_001AB478(140.0f, 3.0f);
-        func_001B6EE8(0, 191.0f);
+        func_001AB478(95.0f);
+        D_0028B248[0] = 160.0f;
+        func_0019A830(D_0028C270, roster + 8);
     } else {
+        func_001AB478(130.0f);
+        D_0028B248[0] = 60.0f;
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270), roster + 8);
+        func_0019A830(reinterpret_cast<unsigned short*>(D_0028B270) + 0x1C00, roster + 0x70);
+
+        // The riders with the best score are highlighted, unless they all have it.
+        int* winners = &FIELD(int, 0x288);
+        int& count = FIELD(int, 0x2A0);
         int best = -1;
-        func_001AB478(140.0f, 3.0f);
-        func_001B6EE8(0, 20.0f);
-        for (i = 0; i < roster->Count; i++) {
-            const tAIUnknown3294& stats = D_0032B390.Unknown3264.Unknown30[roster->Entries[D_0032B390.func_00166598(i)].Index];
-            if (stats.Unknown7C > best) {
-                UnknownD0[0] = i;
-                UnknownE8 = 1;
-                best = stats.Unknown7C;
-            } else if (stats.Unknown7C == best) {
-                UnknownD0[UnknownE8] = i;
-                UnknownE8++;
+        for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+            const int* score = reinterpret_cast<const int*>(records + 0x30 + i * 0x74 + 0x70);
+            if (best < *score) {
+                winners[0] = i;
+                count = 1;
+                best = *score;
+            } else if (*score == best) {
+                winners[count] = i;
+                count++;
             }
         }
-        if (UnknownE8 == roster->Count) {
-            UnknownE8 = 0;
+        if (count == *reinterpret_cast<int*>(roster)) {
+            count = 0;
         } else {
-            for (i = 0; i < UnknownE8; i++) {
-                switch (UnknownD0[i]) {
-                case 0:
-                    D_003384F0[1] = kResultsColourYellow;
-                    break;
-                case 1:
-                    D_003384F0[4] = kResultsColourYellow;
-                    break;
+            for (int i = 0; i < count; i++) {
+                if (winners[i] == 0) {
+                    D_0028B1A0[3] = 0;
+                } else if (winners[i] == 1) {
+                    D_0028B1A0[6] = 0;
                 }
             }
         }
     }
-    D_00338510[0] = kResultsColourYellow;
-    D_003382D0[0].Unknown04 = 0;
-    D_003382D0[1].Unknown04 = 3;
-    cResultsOverlay::Unknown04 = func_001B0998(&D_003382D0[0]);
-    if (D_0032B390.func_00164288() == 2) {
-        func_001B0998(&D_003382D0[1]);
+
+    D_0028AF60[1].Unknown04 = 4;
+    D_0028AF60[0].Unknown04 = 1;
+    cResultsOverlay::Unknown04 = 2;
+    D_0028B1C0[0] = 0;
+    D_0028B1C0[2] = 1;
+    for (int i = 0; i < *reinterpret_cast<int*>(roster); i++) {
+        int rows = func_001AF8E8(reinterpret_cast<cScreenOverlay*>(this),
+                                 reinterpret_cast<const int*>(&D_0028AF60[i]), 2);
+        if (cResultsOverlay::Unknown04 < rows) {
+            cResultsOverlay::Unknown04 = rows;
+        }
     }
-    if (roster->Count == 1) {
-        func_001B6EB8(0, 160.0f);
-        func_001B6EB8(1, 90.0f);
-        func_001B6EB8(2, 32.0f);
-        func_001B6EB8(3, 160.0f);
-        func_001B6EB8(4, 90.0f);
-        func_001B6EB8(5, 32.0f);
-        func_001B6EA0(0, kResultsAlignLeft);
-        func_001B6EA0(1, kResultsAlignRight);
-        func_001B6EA0(2, kResultsAlignRight);
-        func_001B6EA0(3, kResultsAlignLeft);
-        func_001B6EA0(4, kResultsAlignRight);
-        func_001B6EA0(5, kResultsAlignRight);
-    } else {
-        func_001B6EB8(0, 140.0f);
-        func_001B6EB8(1, 113.0f);
-        func_001B6EB8(2, 32.0f);
-        func_001B6EB8(3, 140.0f);
-        func_001B6EB8(4, 113.0f);
-        func_001B6EB8(5, 32.0f);
-        func_001B6EA0(0, kResultsAlignLeft);
-        func_001B6EA0(1, kResultsAlignRight);
-        func_001B6EA0(2, kResultsAlignRight);
-        func_001B6EA0(3, kResultsAlignLeft);
-        func_001B6EA0(4, kResultsAlignRight);
-        func_001B6EA0(5, kResultsAlignRight);
+
+    func_001B6EB8(0, 10.0f);
+    func_001B6EB8(1, 160.0f);
+    func_001B6EB8(2, 10.0f);
+    func_001B6EB8(3, 90.0f);
+    func_001B6EB8(4, 160.0f);
+    func_001B6EB8(5, 10.0f);
+    func_001B6EB8(6, 90.0f);
+    func_001B6EB8(7, 10.0f);
+    func_001B6EA0(7, 2);
+    func_001B6EA0(0, 0);
+    func_001B6EA0(1, 2);
+    func_001B6EA0(2, 1);
+    func_001B6EA0(3, 0);
+    func_001B6EA0(4, 2);
+    func_001B6EA0(5, 1);
+    func_001B6EA0(6, 0);
+    D_0028B180[6] = 1;
+    D_0028B180[1] = 1;
+    D_0028B180[3] = 1;
+    D_0028B180[4] = 1;
+
+    if (FIELD(int, 0x1D4) != 3) {
+        int width = D_002852F8.getGame()->MenuFont->textExtent(D_0028C270, 0, 1.0f);
+        FIELD(float, 0x284) = (D_0028B248[3] + D_0028B248[2]) * 0.5f - width / 2 - 5.0f;
     }
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B0298);
+#ifdef SKIP_ASM
+// 59.7%: retail shifts each row number on its own; registers
+// Writes a rider's result as eleven lines, labels in one column and values in the next, and returns the line after.
+extern "C" int func_001B0298(cRaceResultsOverlay* overlay, tResultsName* rider, int row)
+{
+    char* table = reinterpret_cast<char*>(&D_0027A598);
+    const char* result = table + rider->Index * 0x74 + 0x16A4;
+    int column = rider->Unknown04;
+    // Columns of 16 lines of 64 characters.
+    unsigned short* labels = reinterpret_cast<unsigned short*>(D_0028B270) + column * 0x400;
+    unsigned short* values = reinterpret_cast<unsigned short*>(D_0028B270) + (column + 1) * 0x400;
+
+    func_0019A7F8(labels + row * 0x40, text(0x2C));
+    func_0019A7F8(labels + (row + 1) * 0x40, text(0x33));
+    func_0019A7F8(labels + (row + 2) * 0x40, text(0x34));
+    func_0019A7F8(labels + (row + 3) * 0x40, text(0x35));
+    func_0019A7F8(labels + (row + 4) * 0x40, text(0x36));
+    func_0019A7F8(labels + (row + 5) * 0x40, text(0x2D));
+    func_0019A7F8(labels + (row + 6) * 0x40, text(0x37));
+    func_0019A7F8(labels + (row + 7) * 0x40, text(0x38));
+    func_0019A7F8(labels + (row + 8) * 0x40, text(0x39));
+    func_0019A830(labels + (row + 9) * 0x40, D_002C50D0);
+    func_0019A7F8(labels + (row + 10) * 0x40, text(0x3A));
+
+    func_0019A8F0(values + row * 0x40, "%d", *reinterpret_cast<const int*>(result + 0x70));
+    func_0019A8F0(values + (row + 1) * 0x40, "%d km/h",
+                  static_cast<int>(*reinterpret_cast<const float*>(result + 0x5C) /
+                                   *reinterpret_cast<const float*>(result + 0x60)));
+    func_0019A8F0(values + (row + 2) * 0x40, "%d", *reinterpret_cast<const int*>(result + 0x10));
+    func_0019A8F0(values + (row + 3) * 0x40, "%d", *reinterpret_cast<const int*>(result + 0x18));
+    func_0019A8F0(values + (row + 4) * 0x40, "%d", *reinterpret_cast<const int*>(result + 0x14));
+    func_001A2650(static_cast<int>(*reinterpret_cast<const float*>(result + 0x58) * 100.0f),
+                  values + (row + 5) * 0x40);
+    func_001A2650(static_cast<int>(*reinterpret_cast<const float*>(result + 0x4C) * 100.0f),
+                  values + (row + 6) * 0x40);
+    func_001A2650(static_cast<int>(*reinterpret_cast<const float*>(result + 0x50) * 100.0f),
+                  values + (row + 7) * 0x40);
+    func_001A2650(static_cast<int>(*reinterpret_cast<const float*>(result + 0x54) * 100.0f),
+                  values + (row + 8) * 0x40);
+    func_0019A830(values + (row + 9) * 0x40, D_002C50D0);
+    func_001A2650(*reinterpret_cast<int*>(table + 0x168C + rider->Index * 4), values + (row + 10) * 0x40);
+    return row + 11;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
@@ -2799,6 +3351,60 @@ void cRaceResultsOverlay::func_001B0AA8()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__19cRaceResultsOverlay);
+#ifdef SKIP_ASM
+// 90.8%: retail reloads the backdrop's pointer
+// Draws the race results' pictures: the medals or the three choices, or the dialogue over them.
+void cRaceResultsOverlay::func_001B7198()
+{
+    cBackdropOverlay* backdrop = this;
+    if (backdrop->UnknownCC) {
+        backdrop->func_001A9810();
+        backdrop->func_001AA010();
+        return;
+    }
+    if (Unknown178 == 2) {
+        backdrop->func_001A9810();
+        return;
+    }
+    func_001AB548();
+    if (FIELD(int, 0x280)) {
+        if (D_0027B810[0] == 2) {
+            func_001AB870();
+            if (FIELD(int, 0x2A0) && cResultsOverlay::Unknown3C) {
+                D_00295E90.func_0011ED18(7);
+                D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+                for (int i = 0; i < FIELD(int, 0x2A0); i++) {
+                    func_001A90B8(backdrop, 0x23, 0, D_002B6428[(&FIELD(int, 0x288))[i]], 118.0f, 0.5f, 0.5f);
+                }
+            }
+        } else if (FIELD(int, 0x1D4) != 3 && cResultsOverlay::Unknown3C) {
+            func_001A90B8(backdrop, D_002B6418[FIELD(int, 0x1D4)], 8, FIELD(float, 0x284), 117.0f, 0.5f, 0.5f);
+        }
+    } else if (FIELD(int, 0x27C)) {
+        D_00295E90.func_0011ED18(5);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.func_0011ED48(3);
+        D_0028AD30.func_0019F6D8(100.0f, 260.0f, 540.0f, 3.0f);
+        D_00295E90.func_0011ED18(6);
+        float y = 145.0f;
+        for (int i = 0; i < 3; i++) {
+            if (FIELD(int, 0x1D4) == i && cResultsOverlay::Unknown3C) {
+                D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            } else {
+                D_0028AD30.setColour(1.0f, 0.6f, 0.6f, 0.6f);
+            }
+            func_001A90B8(backdrop, D_002B6418[i], 8, D_0028B248[0] - 3.0f, y, 0.7f, 0.7f);
+            y += 40.0f;
+        }
+    } else {
+        char* table = reinterpret_cast<char*>(&D_0027A598);
+        if (*reinterpret_cast<int*>(table + 0x14F0) == 1 && *reinterpret_cast<int*>(table + 0x1278) == 2) {
+            func_001AB870();
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B0FD0__19cRaceResultsOverlayP13tResultsRideriffff);
 #ifdef SKIP_ASM
@@ -2995,71 +3601,71 @@ void cRaceResultsOverlay::func_001B7188()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__20cViewHiScoresOverlayi);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cViewHiScoresOverlay::func_001B7188(int arg)
+#ifdef SKIP_ASM
+// 77.9%: retail shares one call of func_00153F58 between the two cases; registers
+// Sets the screen up: the column headings and the five best of the course that was raced.
+void cViewHiScoresOverlay::func_001B7180(int arg)
 {
-    cBackdropOverlay::func_001B7188(arg);
     func_001AB4F8();
-    cResultsOverlay::Unknown38 = 0;
-    cResultsOverlay::Unknown34 = 0;
-    func_001AB478(static_cast<tOverlayPicture*>(func_001C0020(0x37))->Unknown08 + 10.0f + 7.0f + 23.0f + 39.0f, 3.0f);
-    D_00338598[0] = 131.0f;
-    D_00338598[1] = 214.0f;
-    D_00338598[2] = 342.0f;
-    D_00338598[3] = 415.0f;
-    D_00338598[4] = 505.0f;
-    D_003384D0[0] = kResultsAlignLeft;
-    D_003384D0[1] = kResultsAlignLeft;
-    D_003384D0[2] = kResultsAlignLeft;
-    D_003384D0[3] = kResultsAlignRight;
+    func_001AB478(125.0f);
+    D_0028B160[3] = 2;
+    D_0028B248[0] = 110.0f;
+    D_0028B160[0] = 0;
+    D_0028B248[4] = 530.0f;
+    D_0028B248[1] = 140.0f;
+    D_0028B248[2] = 320.0f;
+    D_0028B248[3] = 440.0f;
+    D_0028B160[2] = 1;
+    D_0028B160[1] = 0;
+    Selected = 0;
+    NumPrompts = 0;
+    addPrompt(0, text(0x1C8));
     for (int i = 0; i < 16; i++) {
-        D_00338510[i] = kResultsColourNone;
+        D_0028B1C0[i] = -1;
     }
     for (int i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+        D_0028B1A0[i] = -1;
     }
-    tTrickyRoster* roster = D_0032B390.getRoster();
-    if (roster->Unknown320 != 7) {
-        func_001BFAB0(0, appText(0xE5F));
-        func_001BFAB0(1, appText(0xE5D));
-        func_001BFAB0(2, appText(0x1CD));
-        func_001BFAB0(3, appText(0xE61));
-    }
-    int mode = roster->Unknown320;
-    cResultsOverlay::Unknown08 = 4;
-    tAIUnknownCoursePart* part = 0;
+    unsigned short* heading = reinterpret_cast<unsigned short*>(D_0028F270);
+    func_0019A830(heading, D_002C50D0);
+    func_0019A7F8(heading + 0x40, text(0x12));
+    func_0019A7F8(heading + 0x80, text(0x44));
+    const tCoursePart* part = 0;
+    int mode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14F0);
+    Unknown04 = 5;
+    Unknown08 = 4;
     switch (mode) {
     case 3:
     case 5:
-        part = D_0032B390.func_00163468(1, D_0032B390.Roster.Unknown31C);
-        func_0017CE38(D_0033C9C0, D_003384C0[1], part->Count);
+        func_0019A8A8(D_0028F670, D_002C5210[1], 5);
+        part = D_0027A598.func_00153F58(1, *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14EC));
         break;
     case 2:
     case 4:
-    case 9:
-        part = D_0032B390.func_00163468(0, D_0032B390.Roster.Unknown31C);
-        func_0017CE38(D_0033C9C0, D_003384C0[0], part->Count);
+    case 8:
+        func_0019A8A8(D_0028F670, D_002C5210[0], 5);
+        part = D_0027A598.func_00153F58(0, *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_0027A598) + 0x14EC));
         break;
     }
-    cResultsOverlay::Unknown04 = part->Count;
-    if (part->Unknown6C) {
-        func_001BFAB0(3, appText(0xE61));
+    if (part->Unknown7C) {
+        func_0019A7F8(D_0028F3F0, text(0x14));
     } else {
-        func_001BFAB0(3, appText(0xE5E));
+        func_0019A7F8(D_0028F3F0, text(0x15));
     }
     for (int i = 0; i < 8; i++) {
-        D_003384F0[i] = kResultsColourNone;
+        D_0028B1A0[i] = -1;
     }
-    for (int i = 0; i < part->Count; i++) {
-        tAIUnknownCourseEntry* entry = &part->Entries[i];
-        D_00338510[i] = kResultsColourNone;
-        func_001BFA08(0, i, i + 1);
-        func_001BFA50(1, i, entry->Unknown00);
-        func_001BFA50(2, i, (D_00331EA8 + entry->Unknown0C)->Unknown04);
-        if (part->Unknown6C) {
-            func_001A2650(entry->Unknown10, func_001BFA70(3, i));
+    for (int i = 0; i < 5; i++) {
+        const char* entry = reinterpret_cast<const char*>(part) + i * 0x18;
+        D_0028B1C0[i] = -1;
+        func_0019A8F0(reinterpret_cast<unsigned short*>(D_0028B270) + i * 0x40, "%d", i + 1);
+        func_0019A830(D_0028BA70 + i * 0x40, entry);
+        func_0019A830(D_0028C270 + i * 0x40,
+                      *reinterpret_cast<const char**>(D_0027C380 + *reinterpret_cast<const int*>(entry + 0x10) * 0x3C + 4));
+        if (part->Unknown7C) {
+            func_001A2650(*reinterpret_cast<const int*>(entry + 0x14), D_0028CA70 + i * 0x40);
         } else {
-            func_001BFA08(3, i, entry->Unknown10);
+            func_0019A8F0(D_0028CA70 + i * 0x40, "%d", *reinterpret_cast<const int*>(entry + 0x14));
         }
     }
 }
@@ -3366,6 +3972,116 @@ cUnlockedOverlay::cUnlockedOverlay()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7180__16cUnlockedOverlayi);
+#ifdef SKIP_ASM
+// 74.2%: retail works out each column offset again at every line (ours keeps it); registers
+struct tAIUnknown27E9A8Entry { // descriptive name
+    int Unknown00;
+    int Unknown04;
+    int Unknown08;
+};
+extern tAIUnknown27E9A8Entry D_0027E9A8[];
+extern int D_002C4694; // how many of D_0027E9A8 there are
+// Lays out the unlocked screen: a column for each player who unlocked something, listing how many of each kind.
+void cUnlockedOverlay::func_001B7180(int arg)
+{
+    func_001AB4F8();
+    FIELD(int, 0x48) = 0;
+    Selected = 0;
+    NumPrompts = 0;
+    Prompts[0].Text = text(0x70);
+    Prompts[0].Type = 0;
+    for (int i = 15; i >= 0; i--) {
+        D_0028B1C0[i] = -1;
+    }
+    char** names = &FIELD(char*, 0x4C);
+    char** details = &FIELD(char*, 0x5C);
+    for (int i = 7; i >= 0; i--) {
+        D_0028B1A0[i] = -1;
+    }
+    func_0019A830(D_0028F670, D_002C50D0);
+    FIELD(int, 0x44) = D_0027A598.func_00152EC8();
+
+    int counts[4][11];
+    int used[4];
+    for (int i = 0; i < 4; i++) {
+        used[i] = 0;
+        names[i] = 0;
+        details[i] = 0;
+        for (int j = 10; j >= 0; j--) {
+            counts[i][j] = 0;
+        }
+    }
+    for (int i = 0; i < D_002C4694; i++) {
+        int player = D_0027E9A8[i].Unknown00;
+        int kind = D_0027E9A8[i].Unknown04;
+        if (player <= -1) {
+            player = 0;
+        }
+        if (kind == 10) {
+            counts[player][10] = D_0027E9A8[i].Unknown08;
+        } else {
+            counts[player][kind]++;
+        }
+        used[player] = 1;
+    }
+
+    cResultsOverlay::Unknown08 = 0;
+    cResultsOverlay::Unknown04 = 0;
+    // The order the kinds are listed in; a line is left empty after the first two.
+    int columns = 0;
+    int column = 0;
+    int line = 0;
+    unsigned short* lines = reinterpret_cast<unsigned short*>(D_0028B270);
+#define LIST(kind)                                                                                     \
+    if (counts[i][kind] > 1) {                                                                         \
+        func_0019A8A8(lines + column * 0x400 + line * 0x40, D_0028AEC0[kind], counts[i][kind]);        \
+        line++;                                                                                        \
+    } else if (counts[i][kind] > 0) {                                                                  \
+        func_0019A8A8(lines + column * 0x400 + line * 0x40, D_0028AEF0[kind], counts[i][kind]);        \
+        line++;                                                                                        \
+    }
+    for (int i = 0; i < 4; i++) {
+        if (used[i]) {
+            columns++;
+            LIST(5)
+            LIST(4)
+            line++;
+            LIST(3)
+            LIST(2)
+            LIST(1)
+            LIST(0)
+            LIST(9)
+            LIST(10)
+            cResultsOverlay::Unknown08++;
+            names[column] = D_0027A598.func_00155370(i);
+            if (counts[i][5] > 0 || counts[i][4] > 0) {
+                details[column] =
+                    *reinterpret_cast<char**>(D_0027C380 + D_0027A598.func_00154C60(i) * 0x3C + 4);
+            }
+            if (cResultsOverlay::Unknown04 < line) {
+                cResultsOverlay::Unknown04 = line;
+            }
+            column++;
+            line = 0;
+        }
+    }
+#undef LIST
+
+    if (columns > 1) {
+        FIELD(int, 0x48) = 1;
+        D_0028B248[0] = 60.0f;
+    } else {
+        D_0028B248[0] = 180.0f;
+    }
+    func_001AB478(145.0f);
+    func_001B6EA0(0, 0);
+    func_001B6EB8(0, 280.0f);
+    func_001B6EB8(1, 280.0f);
+    func_001B6EA0(1, 0);
+    D_0028B180[1] = 1;
+    D_0028B180[0] = 1;
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7198__16cUnlockedOverlay);
 #ifdef SKIP_ASM
@@ -3384,6 +4100,68 @@ void cUnlockedOverlay::func_001B7198()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7190__16cUnlockedOverlay);
+#ifdef SKIP_ASM
+// 96.6%: registers
+// Draws the unlocked screen's texts: the title, what was unlocked and, if there is room, the three lines of help.
+void cUnlockedOverlay::func_001B7190()
+{
+    cResultsOverlay::func_001B7190();
+    cFont* font = D_002852F8.getGame()->TitleFont;
+    int width = font->textExtent(text(0x6F), 0, 1.2f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0.0f);
+    font->func_001A1578(1.2f, 320.0f - width * 0.5f, 85.0f, text(0x6F));
+    float line = font->MaxCharHeight + 85.0f + 3.0f + 6.0f;
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.func_0011ED48(3);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.func_0019F6D8(100.0f, line - 1.5f, 518.0f, 3.0f);
+    int* headed = &FIELD(int, 0x48);
+    char** names = &FIELD(char*, 0x4C);
+    char** details = &FIELD(char*, 0x5C);
+    if (*headed == 0) {
+        cFont* big = D_002852F8.getGame()->TitleFont;
+        cFont* small = D_002852F8.getGame()->MenuFont;
+        if (names[0]) {
+            int nameWidth = big->textExtent(names[0], 0, 1.2f);
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0.0f);
+            big->func_001A1470(1.2f, 320.0f - nameWidth / 2, 120.0f, names[0]);
+        }
+        if (details[0]) {
+            int detailWidth = small->textExtent(details[0], 0, 1.2f);
+            D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+            small->func_001A1470(1.2f, 320.0f - detailWidth / 2, 145.0f, details[0]);
+        }
+    } else {
+        cFont* big = D_002852F8.getGame()->TitleFont;
+        cFont* small = D_002852F8.getGame()->MenuFont;
+        float x = 170.0f;
+        for (int i = 0; i < 4; i++) {
+            if (names[i]) {
+                int nameWidth = big->textExtent(names[i], 0, 1.2f);
+                D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 0.0f);
+                big->func_001A1470(1.2f, x - nameWidth / 2, 120.0f, names[i]);
+            }
+            if (details[i]) {
+                int detailWidth = small->textExtent(details[i], 0, 1.2f);
+                D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+                small->func_001A1470(1.2f, x - detailWidth / 2, 145.0f, details[i]);
+            }
+            x += 280.0f;
+        }
+    }
+    if (FIELD(int, 0x44)) {
+        cFont* small = D_002852F8.getGame()->MenuFont;
+        float y = 345.0f;
+        const unsigned short* lines[3] = { text(0x41), text(0x42), text(0x43) };
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        for (int i = 0; i < 3; i++) {
+            int lineWidth = small->textExtent(lines[i], 0, 1.2f);
+            small->func_001A1578(1.2f, 320.0f - lineWidth * 0.5f, y, lines[i]);
+            y += 20.0f;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B7188__16cUnlockedOverlay);
 #ifdef SKIP_ASM
@@ -3565,13 +4343,6 @@ INCLUDE_ASM("ui/overlayman", func_001B7188__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
 // 82%: the same calls (retail keeps two calls of func_001A32B0 apart where ours merges them); loop layout.
 #define LETTER(row, column) D_0028AF30[(row) * 14 + (column)] // 3 rows of 14; 0x65 ends the name
-struct tAIUnknown27E9A8Entry { // descriptive name
-    int Unknown00;
-    int Unknown04;
-    int Unknown08;
-};
-extern tAIUnknown27E9A8Entry D_0027E9A8[];
-extern int D_002C4694; // how many of D_0027E9A8 there are
 void cHiScoreRecordOverlay::func_001B7188()
 {
     cResultsOverlay::func_001B7188();
@@ -3823,86 +4594,201 @@ void cSaveOverlay::func_001B4D90()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4E90);
+#ifdef SKIP_ASM
+// 76.0%: registers; retail also reads the card's slot number before it and does not use it
+void func_0016C040(cPS2MemCard* card, unsigned short* name);
+// Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
+extern "C" void func_001B4E90(cSaveOverlay* overlay)
+{
+    tARGB normal(1.0f, 1.0f, 1.0f, 1.0f);
+    tARGB faded(0.5f, 1.0f, 1.0f, 1.0f);
+    tARGB chosen(1.0f, 1.0f, 0.8203125f, 0.0f);
+    tARGB bar(0.7f, 40.0f / 256.0f, 75.0f / 256.0f, 200.0f / 256.0f);
+    if (overlay->cMCOverlayManager::Unknown44 != 8) {
+        normal = tARGB(1.0f, 0.4f, 0.4f, 0.4f);
+        chosen = tARGB(0.4f, 1.0f, 0.8203125f, 0.0f);
+        bar = tARGB(0.4f, 40.0f / 256.0f, 75.0f / 256.0f, 200.0f / 256.0f);
+    }
+    cFont* font = D_002852F8.getGame()->MenuFont;
+
+    D_00295E90.func_0011ED18(0xB);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 383.0f, 48.0f);
+    D_00295E90.func_0011ED18(0xC);
+    D_0028AD30.func_00176E38(normal);
+    D_0028AD30.func_0019F6D8(0.0f, 48.0f, 512.0f, 1.0f);
+
+    tOverlayPicture* edge = func_001A8DF8(overlay, 0x54);
+    func_001A90B8(overlay, 0x4D, 0xB, 256.0f, 48.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 2, 256.0f, 48.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 0xD, 384.0f, 49.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 4, 385.0f, 49.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 0xB, 512.0f - edge->Unknown08, 48.0f, edge->Unknown08, 1.0f);
+
+    tARGB clear(0.0f, 1.0f, 1.0f, 1.0f);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.func_0019FF30(256.0f, 48.0f, 256.0f, 360.0f, normal, clear);
+    D_0028AD30.func_0019FE18(385.0f, 0.0f, 385.0f, 43.2f);
+    D_0028AD30.func_0019FF30(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
+
+    D_00295E90.func_0011ED18(0xD);
+    font->textf(1.3f, 38.4f, 19.2f, text(overlay->Unknown17C));
+
+    // The results of these are not used.
+    switch (overlay->cMCOverlayManager::Unknown16C->func_00211DA0()) {
+    case 1:
+        text(0x98);
+        break;
+    case 2:
+        text(0x7A);
+        break;
+    case 3:
+        text(0x99);
+        break;
+    }
+    unsigned short line[0x40];
+    func_0019A8F0(line, "%s %d", text(0x84), *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0xC) + 1);
+    int width = font->textExtent(line, 0, 1.0f);
+    D_0028AD30.func_00176E38(normal);
+    font->func_001A1368(128.0f - width * 0.5f, 67.2f, line);
+
+    unsigned short name[0x80];
+    func_0016C040(overlay->cMCOverlayManager::Unknown16C, name);
+    int nameWidth = font->textExtent(name, 0, 0.8f);
+    D_0028AD30.func_00176E38(normal);
+    font->func_001A1578(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);
+
+    D_00295E90.func_0011ED18(0xE);
+    float y = 168.0f;
+    unsigned short title[0x80];
+    for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0x10); i++) {
+        overlay->func_001D9548(i, title);
+        if (i == overlay->cMCOverlayManager::Unknown2C) {
+            if (func_0019A7C0(title)) {
+                D_00295E90.func_0011ED18(0xA);
+                D_00295E90.func_0011ECD8(-1, 1);
+                D_0028AD30.func_00176E38(bar);
+                D_0028AD30.func_0019F6D8(217.6f, y - 10.56f, 292.4f, 36.0f);
+                D_00295E90.func_0011ED18(0xE);
+                D_0028AD30.func_00176E38(chosen);
+            }
+        }
+        // (retail too sets this over the chosen colour)
+        D_0028AD30.func_00176E38(normal);
+        func_0019A8F0(line, "%d", i + 1);
+        font->func_001A1368(230.4f, y, line);
+        font->func_001A1368(288.0f, y, title);
+        y += 36.0f;
+    }
+
+    const unsigned short* first = text(0x7C);
+    const unsigned short* third = text(0x79);
+    const unsigned short* second = text(0x7B);
+    D_00295E90.func_0011ECD8(-1, 1);
+    float step = font->MaxCharHeight + 4.0f;
+    float y1 = step * 2.0f + 340.8f;
+    float y2 = step * 4.0f + 340.8f;
+    float y3 = step * 3.0f + 340.8f;
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown0C ? normal : faded);
+    font->func_001A1368(531.2f, y1, first);
+    y1 += -2.0f;
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown14 ? normal : faded);
+    font->func_001A1368(531.2f, y2, second);
+    y2 += -2.0f;
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown18 ? normal : faded);
+    font->func_001A1368(531.2f, y3, third);
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown0C ? normal : faded);
+    y3 += -2.0f;
+    func_001A90B8(overlay, 0x58, 0, 503.2f, y1, 1.0f, 1.0f);
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown14 ? normal : faded);
+    func_001A90B8(overlay, 0x56, 0, 503.2f, y2, 1.0f, 1.0f);
+    D_0028AD30.func_00176E38(normal);
+    func_001A90B8(overlay, 0x57, 0, 503.2f, y3, 1.0f, 1.0f);
+
+    if (overlay->cMCOverlayManager::Unknown44 != 8) {
+        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(0.8f, 0.0f, 0.0f, 0.0f);
+        D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B5750__12cSaveOverlayPCUsT1T1i);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 98.9%, see doc/problematic_functions.md
-void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no, int flag)
+#ifdef SKIP_ASM
+// 86.3%: float registers and the order of the sums
+// Draws a question in a box with up to two answers under it, each with its button's picture.
+void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
+                                 int flag)
 {
-    func_001A9BB8(300.0f, 0x10);
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    graphics->func_001E9458(0x12);
-    cFont* font = D_00337C58->Unknown60;
-    cUnknown195FF0 text;
-    text.func_00196028(font);
-    float textWidth = font->textExtent(title, 0, 1.0f);
-    if (textWidth < 200.0f) {
-        textWidth = 200.0f;
-    } else if (textWidth > 384.0f) {
-        if (textWidth > 512.0f) {
-            textWidth = 384.0f;
+    D_00295E90.func_0011ED18(0x12);
+    cFont* font = D_002852F8.getGame()->MenuFont;
+    float width = font->textExtent(title, 0, 1.0f);
+    if (width < 200.0f) {
+        width = 200.0f;
+    } else if (width > 384.0f) {
+        if (width > 512.0f) {
+            width = 384.0f;
         } else {
-            textWidth = 320.0f;
+            width = 256.0f;
         }
     }
-    float width = 640.0f; // the text's width isn't used
-    float centre = 320.0f;
-    text.func_00196070(0.0f, 204.0f, width, 120.0f);
+    float boxWidth = width + 10.0f;
+    float left = 320.0f - boxWidth * 0.5f;
+    float top = 180.0f;
+    cUnknown19AA08 text;
+    float middle = left + boxWidth * 0.5f;
+    text.func_0019AF18(font);
+    text.func_0019AF40(left, top, boxWidth, 120.0f);
+    text.Unknown1420 = 1;
+    text.Unknown1424 = 0;
     if (title) {
-        text.func_00196088(title);
-        text.func_001961E8(text.Unknown14 + 4.0f);
+        text.func_0019AF58(title);
     }
-    text.setAlign(1);
-    text.func_001964A0();
-    D_00337FE8.Colour.A = 1.0f;
-    D_00337FE8.Colour.R = 1.0f;
-    D_00337FE8.Colour.G = 1.0f;
-    D_00337FE8.Colour.B = 1.0f;
-    graphics->func_001E9458(0x13);
-    graphics->func_001E9418(2);
-    text.func_001957D8(-1, 0);
+    int lines = text.func_0019B358();
+    float lineHeight = font->MaxCharHeight;
+    float boxHeight = (lines + 4.0f) * lineHeight;
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    func_001A9AE0(left - 30.0f, top - lineHeight * 1.5f, boxWidth + 60.0f, boxHeight);
+    D_00295E90.func_0011ED18(0x13);
+    D_00295E90.func_0011ED48(2);
+    text.func_0019AA58();
     int yesPicture;
     int noPicture;
     if (flag) {
-        yesPicture = 0x74;
-        noPicture = 0x73;
+        yesPicture = 0x58;
+        noPicture = 0x57;
     } else {
-        yesPicture = 0x73;
-        noPicture = 0x74;
+        yesPicture = 0x57;
+        noPicture = 0x58;
     }
-    float y = 295.0f;
-    float itemX;
     if (yes && no) {
-        float noWidth = font->textExtent(no, 0, 1.0f);
-        float right = width * 0.13f;
-        float left = width * 0.27f;
-        float x = centre - (centre + right + 24.0f + noWidth - (centre - left)) * 0.5f - (centre - left) + centre;
-        itemX = x - left;
-        func_001C0068(yesPicture, itemX, y, 0, 1.0f, 1.0f);
-        D_00337FE8.Colour.A = 1.0f;
-        D_00337FE8.Colour.R = 1.0f;
-        D_00337FE8.Colour.G = 1.0f;
-        D_00337FE8.Colour.B = 1.0f;
-        font->func_0019D568(1.0f, itemX + 24.0f, 296.0f, yes);
-        itemX = x + right;
-        func_001C0068(noPicture, itemX, y, 0, 1.0f, 1.0f);
-        D_00337FE8.Colour.A = 1.0f;
-        D_00337FE8.Colour.R = 1.0f;
-        D_00337FE8.Colour.G = 1.0f;
-        D_00337FE8.Colour.B = 1.0f;
-        font->func_0019D568(1.0f, itemX + 24.0f, 296.0f, no);
+        int noWidth = font->textExtent(no, 0, 1.0f);
+        float gap = boxWidth * 0.13f;
+        float side = boxWidth * 0.27f;
+        float from = middle - side;
+        float x = middle - (middle + gap + 24.0f + noWidth - from) * 0.5f - from + middle;
+        float buttonX = x - side;
+        float y = top + boxHeight - font->MaxCharHeight * 3.5f;
+        func_001A90B8(this, yesPicture, 0, buttonX, y, 1.0f, 1.0f);
+        float textY = y + 1.0f;
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        font->func_001A1368(buttonX + 24.0f, textY, yes);
+        buttonX = x + gap;
+        func_001A90B8(this, noPicture, 0, buttonX, y, 1.0f, 1.0f);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        font->func_001A1368(buttonX + 24.0f, textY, no);
     } else if (yes || no) {
-        const unsigned short* prompt = no;
-        if (yes) {
-            prompt = yes;
-        }
-        itemX = centre - (font->textExtent(prompt, 0, 1.0f) + 24.0f) * 0.5f;
-        func_001C0068(yesPicture, itemX, y, 0, 1.0f, 1.0f);
-        D_00337FE8.Colour.A = 1.0f;
-        D_00337FE8.Colour.R = 1.0f;
-        D_00337FE8.Colour.G = 1.0f;
-        D_00337FE8.Colour.B = 1.0f;
-        font->func_0019D568(1.0f, itemX + 24.0f, y + 1.0f, prompt);
+        const unsigned short* answer = yes ? yes : no;
+        int answerWidth = font->textExtent(answer, 0, 1.0f);
+        float y = top + boxHeight - font->MaxCharHeight * 3.5f;
+        float x = middle - (answerWidth + 24.0f) * 0.5f;
+        func_001A90B8(this, yesPicture, 0, x, y, 1.0f, 1.0f);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        font->func_001A1368(x + 24.0f, y + 1.0f, answer);
     }
 }
 #endif
@@ -3947,6 +4833,7 @@ void cSaveOverlay::func_001B5BD8(const unsigned short* message)
 }
 #endif
 
+// The static initialiser: builds the file's copies of the colours of ui/overlaytextcolours.h.
 INCLUDE_ASM("ui/overlayman", _GLOBAL_$I$_$_14cScreenOverlay);
 
 INCLUDE_ASM("ui/overlayman", func_001B5EC8__14cUnknown337FE8RC5tARGB);
