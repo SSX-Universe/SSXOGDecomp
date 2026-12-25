@@ -372,8 +372,9 @@ tRGB D_002C5F80(1.0f, 0.0758f, 0.002f);
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
-// 98.6%: retail steps the two pointers of the model's loop (the pose's Unknown24C from 0x3E30, the skeleton from 8)
-// in other registers and spills the members' addresses to other slots.
+// 98.6%: differing rows checked against the assembly; retail steps the two pointers of the model's loop (the pose's
+// member at 0x24C from 0x3E30, the skeleton from 8) in other registers and spills `this`'s member addresses to
+// other stack slots.
 // The constructors retail has in line here (the classes are _Unknown/tu_001EC068's).
 inline tUnknown1EAAF0::tUnknown1EAAF0()
 {
@@ -488,8 +489,8 @@ void cBoarder::func_00104FA8()
 
 INCLUDE_ASM("ai/boarder", func_00105050__8cBoarderiP12tRosterEntry);
 #ifdef SKIP_ASM
-// 84.5%: the stores of the entry's two words and of the entry pointer are in another order, and the loop count is
-// loaded earlier.
+// 84.5%: differing rows checked against the assembly; the stores of the entry's two words and of the entry pointer
+// are in another order, and the loop count is loaded earlier.
 void cBoarder::func_00105050(int index, tRosterEntry* entry)
 {
     tRiderModel* model = reinterpret_cast<tRiderModel*>(&Unknown79C);
@@ -508,8 +509,8 @@ void cBoarder::func_00105050(int index, tRosterEntry* entry)
 
 INCLUDE_ASM("ai/boarder", initAlways__8cBoarder);
 #ifdef SKIP_ASM
-// 90%: the order of the copies of the position and the zeroed members after the surface look-up differs
-// Puts the rider at the start of his AI path and resets him.
+// 90.2%: differing rows checked against the assembly; the order of the copies of the position and of the zeroed
+// members after the surface look-up differs.
 void cBoarder::initAlways()
 {
     Unknown104 = 0.0f;
@@ -754,7 +755,8 @@ void cBoarder::func_00105828()
 
 INCLUDE_ASM("ai/boarder", update__8cBoarder);
 #ifdef SKIP_ASM
-// 99%: the second copy of the matrix row is loaded in another order and a few registers differ
+// 99.0%: differing rows checked against the assembly; the second copy of the matrix row is loaded in another order
+// and a few registers differ.
 void cBoarder::update()
 {
     func_00104978(this);
@@ -871,8 +873,8 @@ void cBoarder::update()
 
 INCLUDE_ASM("ai/boarder", writeToReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 85.4%: the order of the first stores (state size and marker) and of the two animation-player flags differs; the calls
-// and offsets agree.
+// 85.4%: differing rows checked against the assembly; retail writes the two animation-player flags straight into
+// the buffer (ours builds them apart and copies) and stores the size and marker in another order.
 void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 {
     static_cast<cBoarderState&>(*this).StateSize = 0x380;
@@ -914,8 +916,8 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/boarder", readFromReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 84.7%: retail loads the animation player into the first argument before the frame in the two reads; the calls and
-// offsets agree.
+// 84.7%: differing rows checked against the assembly; retail loads the animation player before the frame in the two
+// reads and keeps gPaths' address in another register.
 void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderState& state = *this;
@@ -1439,7 +1441,8 @@ void cBoarder::func_00119C90(float first, float second, int third)
 
 INCLUDE_ASM("ai/boarder", func_00107408__8cBoarderffi);
 #ifdef SKIP_ASM
-// 97.6%: the arguments of the call that places the rider are set up in another order.
+// 97.6%: differing rows checked against the assembly; the arguments of the call that places the rider are set up in
+// another order.
 void cBoarder::func_00107408(float first, float second, int third)
 {
     t4Vector position;
@@ -1721,7 +1724,8 @@ void cBoarder::func_0011AFA8()
 
 INCLUDE_ASM("ai/boarder", func_00107AF0__8cBoarderi);
 #ifdef SKIP_ASM
-// 77.0%: the rounding of the 1.0f (an inline floor?) and the last call, which retail makes with what is left in $a1.
+// 78.9%: checked against the assembly; the behaviour is the same; the rounding of the 1.0f (an inline floor?) and
+// its branch are laid out differently; retail's last call passes only the player.
 void cBoarder::func_00107AF0(int flag)
 {
     if (reinterpret_cast<tBoarderEntry*>(Unknown464)->Unknown28) {
@@ -1743,7 +1747,7 @@ void cBoarder::func_00107AF0(int flag)
         func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xE, 0, 5);
     }
     if (Unknown6CF8) {
-        reinterpret_cast<cBoarderAnim*>(Unknown6CF8)->func_001512F0(0);
+        func_001512F0(Unknown6CF8);
     }
 }
 #endif
@@ -2251,8 +2255,8 @@ bool cBoarder::func_00109420()
 
 INCLUDE_ASM("ai/boarder", func_00109448__8cBoarderRC8t4VectorT1iff);
 #ifdef SKIP_ASM
-// 99%: the registers and the order of the last stores through the handler differ
-// Puts the rider at a place, with a velocity, a heading and a height above the ground.
+// 98.3%: differing rows checked against the assembly; the registers and the order of the last stores through the
+// handler differ.
 void cBoarder::func_00109448(const t4Vector& position, const t4Vector& velocity, int flag, float heading, float height)
 {
     Unknown140 = position;
@@ -2478,7 +2482,8 @@ void cBoarder::func_00109D20(char* name)
 
 INCLUDE_ASM("ai/boarder", func_00109D28__8cBoarder);
 #ifdef SKIP_ASM
-// 81.4%: the same work with the loads of the position and the course's header in another order.
+// 81.4%: differing rows checked against the assembly; the same work with the loads of the position and the course's
+// header in another order.
 void cBoarder::func_00109D28()
 {
     tBoarderCourseData* data = reinterpret_cast<tBoarderCourseData*>(&gCourseData);
@@ -2495,8 +2500,8 @@ void cBoarder::func_00109D28()
 
 INCLUDE_ASM("ai/boarder", func_00109DA8__8cBoarder);
 #ifdef SKIP_ASM
-// 95.7%: retail keeps the matrix's address in v1 and copies the rows from it; here the row's address is formed
-// separately.
+// 95.7%: differing rows checked against the assembly; retail keeps the matrix's address in v1 and copies the rows
+// from it; here each row's address is formed separately.
 void cBoarder::func_00109DA8()
 {
     if (!Unknown6CF8 || Unknown428 == 1) {
@@ -2620,7 +2625,8 @@ int cBoarder::hasReacted()
 
 INCLUDE_ASM("ai/boarder", func_0010A1B8__8cBoarder);
 #ifdef SKIP_ASM
-// 82.4%: the store of the time and the load of the mode are in another order.
+// 82.4%: checked against the assembly; the behaviour is the same; retail loads the game mode before it stores the
+// time and reads the time once more into a register it then overwrites.
 void cBoarder::func_0010A1B8()
 {
     if (Unknown418 < 0) {
@@ -2710,8 +2716,9 @@ void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
-// 90%: retail keeps this in s4 and the angle's address in s3 (the other way round here), and builds the first
-// temporary vectors with its zeros and ones in other registers, which moves the frame's later rows.
+// 90.3%: differing rows checked against the assembly; retail keeps this in s4 and the angle's address in s3 (the
+// other way round here) and builds the first temporary vectors with its zeros in other registers and stack slots;
+// the quaternion-to-axes block was not traced term by term.
 // The turn still needed to come down the way the air predictor expects: its axis (a t4Vector, four floats) and its
 // angle, 0 when there is no landing or the turn is more than the ground's steepness allows.
 void cBoarder::getAirTurn(float* first, float* second)
@@ -3370,13 +3377,13 @@ INCLUDE_ASM("ai/boarder", _$_10cAirMotion);
 
 INCLUDE_ASM("ai/boarder", func_0010DAA8__FPvPC16tAIUnknownMotionP16tAIUnknownMotion);
 #ifdef SKIP_ASM
-// 93.4%: SSX Tricky's source; the remaining differences are not analysed.
+// 93.4%: differing rows checked against the assembly; retail reads the velocity's members straight from the state,
+// ours through its address.
 struct tAIUnknownMotion {
     /* 0x00 */ t4Vector Position;
     /* 0x10 */ t4Vector Velocity;
 };
 
-// 60.4%, see doc/problematic_functions.md
 // How a falling rider's position and velocity change: gravity (weaker on the way up) and drag in the ground plane.
 // Nothing calls it.
 void func_0010DAA8(void*, const tAIUnknownMotion* state, tAIUnknownMotion* change)
