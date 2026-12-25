@@ -83,7 +83,7 @@ class cUnknown2B6DB0 : public cMdrModel, public cBxObjNode {
 public:
     cUnknown2B6DB0(int bucket);
     virtual ~cUnknown2B6DB0();
-    void func_001BFB38();
+    virtual void render();
 };
 
 // A fence's or flag's mesh (object/railmannode's tFenceMesh). Size 0x60.
@@ -118,16 +118,19 @@ class cUnknown2B6D60 : public cBxObjNode {
 public:
     cUnknown2B6D60(int bucket);
     virtual ~cUnknown2B6D60();
+    virtual void render();
 };
 class cModelsObjNode : public cBxObjNode {
 public:
     cModelsObjNode(int bucket);
     virtual ~cModelsObjNode();
+    virtual void render();
 };
 class cTerrainObjNode : public cBxObjNode {
 public:
     cTerrainObjNode(int bucket);
     virtual ~cTerrainObjNode();
+    virtual void render();
 };
 #endif
 
@@ -262,13 +265,13 @@ void renderGame(cGame* game)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BF988);
+INCLUDE_ASM("object/objnodes", render__15cTerrainObjNode);
 #ifdef SKIP_ASM
 // 68.02%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 once as a
 // base, computes the view position between the game test and its branch, and branches on the 0x298 test the other
 // way. Retail tests the game OR the course settings (game non-null skips the second test), as written here.
 // Updates the course data for the current view.
-extern "C" void func_001BF988()
+void cTerrainObjNode::render()
 {
     const t4Vector* position = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView].View.Position;
     float range = 30000.0f;
@@ -285,14 +288,14 @@ extern "C" void func_001BF988()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BFA38);
+INCLUDE_ASM("object/objnodes", render__14cModelsObjNode);
 #ifdef SKIP_ASM
-extern "C" void func_001BFA38() { func_001E8018(&gCourseData); }
+void cModelsObjNode::render() { func_001E8018(&gCourseData); }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BFA48);
+INCLUDE_ASM("object/objnodes", render__14cUnknown2B6D60);
 #ifdef SKIP_ASM
-extern "C" void func_001BFA48() { func_001E84F8(&gCourseData); }
+void cUnknown2B6D60::render() { func_001E84F8(&gCourseData); }
 #endif
 
 INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
@@ -315,11 +318,11 @@ cUnknown2B6DB0::~cUnknown2B6DB0()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BFB38__14cUnknown2B6DB0);
+INCLUDE_ASM("object/objnodes", render__14cUnknown2B6DB0);
 #ifdef SKIP_ASM
 
 // Draws the model around the current view.
-void cUnknown2B6DB0::func_001BFB38()
+void cUnknown2B6DB0::render()
 {
     t4Matrix matrix;
     matrix.Rows[0].x() = 1.0f;

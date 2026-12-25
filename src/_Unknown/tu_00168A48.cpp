@@ -799,9 +799,9 @@ void cFE3DModelView::func_0016A270()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A288__14cFE3DModelView);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC58__14cFE3DModelView);
 #ifdef SKIP_ASM
-void cFE3DModelView::func_0016A288()
+void cFE3DModelView::func_0016AC58()
 {
     for (int i = 0; i < 16; i++) {
         cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
@@ -866,21 +866,20 @@ int cFE3DModelView::func_0016AA60(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A420__14cFE3DModelView);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00168BD8__14cFE3DModelView);
 #ifdef SKIP_ASM
-// Stands in the vtable slot of func_00168BD8.
-void cFE3DModelView::func_0016A420()
+void cFE3DModelView::func_00168BD8()
 {
     if (Unknown44) {
         func_0016A990();
-        func_0016A470();
+        cFE3DModelView::func_0016A990();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A470__14cFE3DModelView);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A990__14cFE3DModelView);
 #ifdef SKIP_ASM
-void cFE3DModelView::func_0016A470()
+void cFE3DModelView::func_0016A990()
 {
     for (int i = 0; i < 16; i++) {
         cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);

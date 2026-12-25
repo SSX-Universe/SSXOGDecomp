@@ -664,4 +664,5 @@ tDisc gDisc = { 0 };
 #ifdef SKIP_ASM
 // The unit's small variables.
 tDiscFile* D_002C4EA0 = 0;
+void (*D_002C4E9C)(tDiscFile* file, int sector, int sectors) = 0;
 #endif

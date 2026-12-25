@@ -1549,4 +1549,5 @@ const char* D_00278FD0[54] = {
 #ifdef SKIP_ASM
 // The unit's small variables.
 const char* D_002C42A0[2] = {"", "To Late "};
+float D_002C4308[1] = { -0.0f };
 #endif

@@ -143,11 +143,12 @@ cWorldBoarder::~cWorldBoarder()
 }
 #endif
 
-// An empty virtual function, slot 9 of the vtable (Tricky's class has none here): probably an inline of
-// cWorldIntersectType, of which this is the file's copy.
-INCLUDE_ASM("intersect/worldboarder", func_0021BDA0__13cWorldBoarder);
+// cWorldIntersectType's slot 9, empty (Tricky's class has none here): the first copy of the base's inline function,
+// which the vtables of cWorldBoarder, cWorldSphere and cWorldSphTree have.
+INCLUDE_ASM("intersect/worldboarder", IntersectSubPatch__C19cWorldIntersectTypePC12tPatchRecordffR8t4VectorT4Rf);
 #ifdef SKIP_ASM
-void cWorldBoarder::func_0021BDA0()
+void cWorldIntersectType::IntersectSubPatch(const tPatchRecord* patch, float u, float v, t4Vector& point,
+                                            t4Vector& normal, float& t) const
 {
 }
 #endif

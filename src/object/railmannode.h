@@ -363,7 +363,6 @@ public:
     void expire(const bool runscript);
     virtual void loseFocus();
     virtual void update();
-    virtual void render(); // SSX 3's render
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x70 */ cBroadPhaseBox OverlapBox;

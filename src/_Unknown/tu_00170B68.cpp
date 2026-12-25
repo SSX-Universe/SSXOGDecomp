@@ -56,7 +56,7 @@ struct tFE3DButtonCode { // descriptive name
     int Code;
     int Buttons[10];
 };
-extern tFE3DButtonCode D_002B0660[12];
+extern const tFE3DButtonCode D_002B0660[];
 class cUnknown2913B0;
 void func_001712C8();
 void func_001712C0(cUnknown2913B0* state, int value);
@@ -617,14 +617,14 @@ int cFE3DCharSelScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00171DC0);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_0016CF38__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // Updates the screen; while the gallery's banks are loading, keeps the model views' poses going.
-extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
+void cFE3DCharSelScreen::func_0016CF38()
 {
-    screen->cFE3DScreen::func_0016CF38();
+    cFE3DScreen::func_0016CF38();
     if (D_002795B8.updateStreaming()) {
-        cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(screen) + 0xB90);
+        cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(this) + 0xB90);
         if (view) {
             int i = 1;
             do {
@@ -638,23 +638,6 @@ extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
             } while (i++ < 2);
         }
     }
-    screen->UnknownBA4->func_001748C0();
-}
-#endif
-#ifdef SKIP_ASM
-void cFE3DCharSelScreen::func_0016CF38()
-{
-    cFE3DRiderScreen::func_0016CF38();
-    if (D_002795B8.updateStreaming()) {
-        cFE3DBoardObject* board = UnknownB90;
-        if (board) {
-            for (int i = 1; i < 2; i++) {
-                board->Unknown2C0 = i == 2;
-                board->func_00168BD8();
-                board->Unknown2C0 = 0;
-            }
-        }
-    }
     UnknownBA4->func_001748C0();
 }
 #endif
@@ -663,7 +646,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_0016CF98__18cFE3DCharSelScreeni);
 #ifdef SKIP_ASM
 void cFE3DCharSelScreen::func_0016CF98(int arg)
 {
-    func_0017C140(arg);
+    cFE3DRiderScreen::func_0016CF98(arg);
     UnknownB3C->func_001686C0(arg);
     UnknownBA4->func_001748C8(arg);
 }
@@ -707,11 +690,11 @@ void cFE3DCharSelScreen::func_0016F8F8()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$func_00170B68__11tFE3DColourfff);
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_001720B0__FPCi);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AC8__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-bool func_001720B0(const int* object)
+int cFE3DCharSelScreen::func_00170AC8()
 {
-    return object[0xBA0 / 4] == 0;
+    return UnknownBA0 == 0;
 }
 #endif
 
@@ -745,4 +728,19 @@ char* D_002C5B9C;
 char* D_002C5BA0;
 int D_002C5BA4;
 int D_002C5BA8;
+// The button codes: the buttons to press in turn, ended by 8.
+extern const tFE3DButtonCode D_002B0660[12] = {
+    { 0, { 7, 4, 6, 5, 3, 2, 1, 0, 8, 0 } },
+    { 1, { 2, 2, 2, 2, 0, 0, 0, 0, 8, 0 } },
+    { 2, { 3, 1, 3, 1, 3, 1, 3, 1, 8, 0 } },
+    { 3, { 0, 1, 2, 3, 0, 1, 2, 3, 8, 0 } },
+    { 4, { 3, 3, 3, 3, 3, 3, 3, 3, 8, 0 } },
+    { 6, { 3, 3, 3, 3, 3, 3, 3, 0, 8, 0 } },
+    { 5, { 2, 3, 2, 3, 2, 3, 2, 3, 8, 0 } },
+    { 7, { 2, 2, 2, 2, 2, 3, 1, 0, 8, 0 } },
+    { 8, { 3, 3, 3, 3, 3, 3, 3, 2, 8, 0 } },
+    { 9, { 3, 3, 3, 3, 3, 3, 3, 1, 8, 0 } },
+    { 10, { 3, 3, 3, 3, 1, 1, 1, 1, 8, 0 } },
+    { 11, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
+};
 #endif

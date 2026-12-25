@@ -131,8 +131,8 @@ INCLUDE_ASM("input/padcache", clearAllVibrations__9cPadCache);
 void cPadCache::clearAllVibrations()
 {
     for (int i = 0; i < NumPads; i++) {
-        Pads[i]->func_0017AA58(0, -1);
-        Pads[i]->func_0017AA60(-1, 0.0f);
+        Pads[i]->setSmallMotor(0, -1);
+        Pads[i]->setLargeMotor(-1, 0.0f);
     }
 }
 #endif

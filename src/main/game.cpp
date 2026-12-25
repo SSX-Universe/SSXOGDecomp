@@ -1189,4 +1189,19 @@ int kPausedUpdateBuckets[3] = { 8, 10, 12 };
 #ifdef SKIP_ASM
 // The unit's small variables.
 int D_002C4E40[1] = {3};
+// The block pools: how many blocks each has and their size.
+extern const tBlockPoolDesc D_002B37C0[12] = {
+    { 10, 32 },
+    { 20, 48 },
+    { 30, 64 },
+    { 40, 96 },
+    { 50, 128 },
+    { 50, 512 },
+    { 50, 960 },
+    { 350, 1024 },
+    { 32, 2048 },
+    { 1, 4096 },
+    { 1, 8192 },
+    { 1, 16384 },
+};
 #endif

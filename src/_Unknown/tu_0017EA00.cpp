@@ -649,16 +649,16 @@ int cFE3DCharFlipbookScreen::func_0016DC60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180168__Fv);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_0017E8C0__23cFE3DCharFlipbookScreenii);
 #ifdef SKIP_ASM
-void func_00180168()
+void cFE3DCharFlipbookScreen::func_0017E8C0(int a, int b)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180170__Fv);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF38__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-void func_00180170()
+void cFE3DCharFlipbookScreen::func_0016CF38()
 {
 }
 #endif
@@ -832,17 +832,17 @@ extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180BA0__Fv);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170AB8__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-int func_00180BA0()
+int cFE3DCharFlipbookScreen::func_00170AB8()
 {
     return -0x1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180BA8__Fv);
+INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170AB0__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-int func_00180BA8()
+int cFE3DCharFlipbookScreen::func_00170AB0()
 {
     return 0;
 }

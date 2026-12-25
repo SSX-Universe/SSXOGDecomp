@@ -36,63 +36,56 @@ struct tUnknown1EC448 {
     char Unknown1C[0xC];
     tUnknown1EC448Normal* Normals;
 };
-struct tUnknown1EF560Base {
-    int Unknown00;
-    virtual void unknownSlot1();
-    virtual void unknownSlot2(int pool);
-    virtual void unknownSlot3(int arg);
-    virtual void unknownSlot4(int arg);
-    virtual void unknownSlot5(int arg);
-    virtual void unknownSlot6(tUnknown1EF560Owner* owner);
-    virtual void unknownSlot7(tUnknown1EF560Owner* owner);
-    virtual void unknownSlot8(tUnknown1EF560Owner* owner, int arg);
-    virtual void unknownSlot9(tUnknown1EF560Owner* owner);
-};
-struct tUnknown1EF560 : tUnknown1EF560Base {
-    tUnknown1EF560() { Unknown00 = 0; Unknown08 = 0; Unknown0C = 0; Unknown14 = 0; }
+struct tUnknown1EDF00Data;
+// An item of tUnknown1EF560Owner (D_002BBE78 is its vtable).
+struct tUnknown1EF6C0 : tUnknown1EF740 {
+    tUnknown1EF6C0();
+    // The constructor again, in line, for func_001EDEF0: retail has it both in line there and out of line.
+    tUnknown1EF6C0(int) { Unknown08 = 0; Unknown0C = 0; Unknown14 = 0; }
+    virtual ~tUnknown1EF6C0();
+    virtual void func_001EE228(int arg);
+    virtual void func_001EE2B0(int arg);
+    virtual void func_001EF6B0(int value);
+    virtual void func_001EDB88(tUnknown1EF560Owner* owner);
+    virtual void func_001EDBA8(tUnknown1EF560Owner* owner);
+    virtual void func_001EDD38(tUnknown1EF560Owner* owner, int arg);
+    virtual void func_001ED7E8(tUnknown1EF560Owner* owner);
     int Unknown08;
     int Unknown0C;
     char* Unknown10;
-    int Unknown14;
+    char* Unknown14;
     tUnknown1EDF00Data* Data; // 0x18
     char Unknown1C[0x18];
 };
 struct tUnknown1EF560Owner : tUnknown1EF740 {
     tUnknown1EF560Owner();
     virtual ~tUnknown1EF560Owner();
-    virtual void unknownSlot2(int arg);
-    virtual void unknownSlot3(int arg);
-    virtual void unknownSlot4(int arg);
-    virtual void unknownSlot5(int index, char* list);
-    void func_001EDB88(int arg);
-    void func_001EF5B8(int pool);
+    virtual void func_001EF738(int pool);
+    virtual void func_001EE228(int arg);
+    virtual void func_001EE2B0(int arg);
+    virtual void func_001EDE60(int index, int arg);
     void func_001EDEF0(int count);
     t4Vector func_001EE350(int item, int index, const t4Matrix* matrices);
-    void func_001EDE60(int index, int arg);
-    tUnknown1EF560* func_001EDFC0(int id);
+    tUnknown1EF6C0* func_001EDFC0(int id);
     void func_001EE008(int index);
     void func_001EE128(int arg);
     void func_001EE1B8(const float* scale);
-    void func_001EE228(int arg);
-    void func_001EE2B0(int arg);
     void func_001EDEB0(char* data);
     void func_001EE058();
     void func_001EE0D8(int index);
     void func_001EE398(int index);
     void func_001EE338(int index, int arg);
     void func_001EE390(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
-    tUnknown1EF560* func_001EF560(int index);
+    tUnknown1EF6C0* func_001EF560(int index);
     int func_001EF590();
-    tUnknown1EF560* func_001EF598(int index);
+    tUnknown1EF6C0* func_001EF598(int index);
     void func_001EF640(int* value);
     void func_001EF690(int* value);
     void func_001EF698();
     int func_001EF6A8();
-    void func_001EF6B0(int value);
     int func_001EF6B8();
-    void func_001EF738(int value);
     int Count;                // 0x8
-    tUnknown1EF560* Items;    // 0xC
+    tUnknown1EF6C0* Items;    // 0xC
     int* Unknown10;
 };
 struct tUnknown1EF668 {
@@ -109,15 +102,6 @@ struct tUnknown1EE430 {
     void func_001EE468(int index);
     char Unknown00[0x8];
     char Unknown08[1][0x3A8];
-};
-// Another class with the same base (D_002BBE78 is its vtable).
-struct tUnknown1EF6C0 : tUnknown1EF740 {
-    tUnknown1EF6C0();
-    virtual ~tUnknown1EF6C0();
-    int Unknown08;
-    int Unknown0C;
-    int Unknown10;
-    char* Unknown14;
 };
 // An item's header and the entries the class below walks (descriptive names).
 struct tUnknown1EC068Header {
@@ -136,8 +120,6 @@ struct tUnknown1EC068Record {
     char Unknown00[0x10];
 };
 struct tUnknown1EC068 {
-    void func_001EC068(void* arg);
-    void func_001EC0D8(void* arg);
     char Unknown00[0x18];
     tUnknown1EC068Header* Header; // 0x18
     char Unknown1C[4];
@@ -196,7 +178,6 @@ struct tUnknown1EDBA8Header {
 };
 struct tUnknown1EBC68 { // tu_001EB0E0: what an owner's items are
     void func_001EBD88(int arg);
-    void func_001EDBA8();
     char Unknown00[0x18];
     tUnknown1EDBA8Header* Header;
     char Unknown1C[0x10];
@@ -236,21 +217,21 @@ struct tUnknownBone {
 struct tUnknownPoseAngles { // in units of a 16384th of a turn
     short X, Y, Z;
 };
-inline tUnknownBone* bonesOf(const tUnknown1EF560* item)
+inline tUnknownBone* bonesOf(const tUnknown1EF6C0* item)
 {
     return *reinterpret_cast<tUnknownBone* const*>(reinterpret_cast<const char*>(item) + 0x24);
 }
-inline tDrawMatrix* matricesOf(const tUnknown1EF560* item)
+inline tDrawMatrix* matricesOf(const tUnknown1EF6C0* item)
 {
     return reinterpret_cast<tDrawMatrix*>(item->Unknown10);
 }
 // The angles follow an 8-byte header, six bytes a bone.
-inline const tUnknownPoseAngles& poseAngles(const tUnknown1EF560* item, int bone)
+inline const tUnknownPoseAngles& poseAngles(const tUnknown1EF6C0* item, int bone)
 {
     return reinterpret_cast<const tUnknownPoseAngles*>(reinterpret_cast<const char*>(item->Unknown08) + 8)[bone];
 }
 // And for a skeleton with its own positions, twelve bytes a bone at 0x8C.
-inline const float* posePosition(const tUnknown1EF560* item, int bone)
+inline const float* posePosition(const tUnknown1EF6C0* item, int bone)
 {
     return reinterpret_cast<const float*>(reinterpret_cast<const char*>(item->Unknown08) + 0x8C + bone * 0xC);
 }
@@ -305,9 +286,9 @@ inline void poseBone(tDrawMatrix* matrix, const tDrawMatrix* parent, const tUnkn
 }
 
 extern "C" {
-void func_001EC180(tUnknown1EF560* item, int parent, const tDrawMatrix* parentMatrix);
-void func_001EC4D8(tUnknown1EF560*, const t4Matrix*, const t4Vector*, const t4Vector*);
-void func_001EC9F8(tUnknown1EF560* item, int upper, int lower, int end, const t4Vector* target,
+void func_001EC180(tUnknown1EF6C0* item, int parent, const tDrawMatrix* parentMatrix);
+void func_001EC4D8(tUnknown1EF6C0*, const t4Matrix*, const t4Vector*, const t4Vector*);
+void func_001EC9F8(tUnknown1EF6C0* item, int upper, int lower, int end, const t4Vector* target,
                    tDrawMatrix* matrices);
 int FILE_loadpack(const char*, int);
 }
@@ -330,26 +311,28 @@ inline tRiderModelPose::tRiderModelPose()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC068__14tUnknown1EC068Pv);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE228__14tUnknown1EF6C0i);
 #ifdef SKIP_ASM
-void tUnknown1EC068::func_001EC068(void* arg)
+void tUnknown1EF6C0::func_001EE228(int arg)
 {
-    for (int i = 0; i < Header->Unknown2E; i++) {
-        static_cast<tUnknown1EB0E0*>(arg)->func_001EB468(Records[i].Unknown00);
+    tUnknown1EC068* self = reinterpret_cast<tUnknown1EC068*>(this);
+    for (int i = 0; i < self->Header->Unknown2E; i++) {
+        reinterpret_cast<tUnknown1EB0E0*>(arg)->func_001EB468(self->Records[i].Unknown00);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC0D8__14tUnknown1EC068Pv);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE2B0__14tUnknown1EF6C0i);
 #ifdef SKIP_ASM
-void tUnknown1EC068::func_001EC0D8(void* arg)
+void tUnknown1EF6C0::func_001EE2B0(int arg)
 {
-    tUnknown1EC068Entry* entries = Entries;
-    for (int i = 0; i < Header->Unknown28; i++) {
+    tUnknown1EC068* self = reinterpret_cast<tUnknown1EC068*>(this);
+    tUnknown1EC068Entry* entries = self->Entries;
+    for (int i = 0; i < self->Header->Unknown28; i++) {
         tUnknown1EC068Entry& entry = entries[i];
-        entry.Unknown04 = static_cast<tUnknown1EB0E0*>(arg)->func_001EB548(Records[entry.Unknown04].Unknown00);
+        entry.Unknown04 = reinterpret_cast<tUnknown1EB0E0*>(arg)->func_001EB548(self->Records[entry.Unknown04].Unknown00);
         if (entry.Unknown08 >= 0) {
-            entry.Unknown08 = static_cast<tUnknown1EB0E0*>(arg)->func_001EB548(Records[entry.Unknown08].Unknown00);
+            entry.Unknown08 = reinterpret_cast<tUnknown1EB0E0*>(arg)->func_001EB548(self->Records[entry.Unknown08].Unknown00);
         }
     }
 }
@@ -359,7 +342,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC180);
 #ifdef SKIP_ASM
 // 55.0%: checked against the assembly; registers and stack layout
 // Poses the bones below one, each from its parent's matrix.
-extern "C" void func_001EC180(tUnknown1EF560* item, int parent, const tDrawMatrix* parentMatrix)
+extern "C" void func_001EC180(tUnknown1EF6C0* item, int parent, const tDrawMatrix* parentMatrix)
 {
     for (int i = 0; i < item->Data->Unknown2A; i++) {
         if (bonesOf(item)[i].Parent == parent) {
@@ -385,7 +368,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC4D8);
 #ifdef SKIP_ASM
 // 79.2%: checked against the assembly; registers and stack layout
 // Poses the first thirteen bones, then puts the two legs (bones 16 to 18 and 13 to 15) on their targets.
-extern "C" void func_001EC4D8(tUnknown1EF560* item, const t4Matrix* matrix, const t4Vector* first,
+extern "C" void func_001EC4D8(tUnknown1EF6C0* item, const t4Matrix* matrix, const t4Vector* first,
                               const t4Vector* second)
 {
     tUnknownBone* bones = bonesOf(item);
@@ -406,7 +389,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EC9F8);
 #ifdef SKIP_ASM
 // 71.9%: checked against the assembly; registers and stack layout; t4Matrix::preRotate copies the fourth row as a quadword, retail by floats
 // Two-bone inverse kinematics: bends the chain upper-lower-end so that the end reaches for the target.
-extern "C" void func_001EC9F8(tUnknown1EF560* item, int upper, int lower, int end, const t4Vector* target,
+extern "C" void func_001EC9F8(tUnknown1EF6C0* item, int upper, int lower, int end, const t4Vector* target,
                               tDrawMatrix* matrices)
 {
     tUnknownBone* bones = bonesOf(item);
@@ -491,16 +474,17 @@ extern "C" void func_001EC9F8(tUnknown1EF560* item, int upper, int lower, int en
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001ED7E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001ED7E8__14tUnknown1EF6C0P19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
 // 70.9%: checked against the assembly; register use and stack layout
 // Poses all of an item's bones; each parent's matrix comes from the owner's item that has the parent.
-extern "C" void func_001ED7E8(tUnknown1EF560* item, tUnknown1EF560Owner* owner)
+void tUnknown1EF6C0::func_001ED7E8(tUnknown1EF560Owner* owner)
 {
+    tUnknown1EF6C0* item = this;
     for (int i = 0; i < item->Data->Unknown2A; i++) {
         tUnknownBone* bone = &bonesOf(item)[i];
         ASSERT(bone->Model < 17);
-        const tUnknown1EF560* other = &owner->Items[owner->Unknown10[bone->Model]];
+        const tUnknown1EF6C0* other = &owner->Items[owner->Unknown10[bone->Model]];
         matricesOf(item)[i] = matricesOf(other)[bone->Parent];
         tUnknown1EE3E8Vector angles;
         t4Matrix local;
@@ -516,27 +500,28 @@ extern "C" void func_001ED7E8(tUnknown1EF560* item, tUnknown1EF560Owner* owner)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDB88__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDB88__14tUnknown1EF6C0P19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EDB88(int arg)
+void tUnknown1EF6C0::func_001EDB88(tUnknown1EF560Owner* owner)
 {
-    if (!Items) {
-        reinterpret_cast<tUnknown1EBC68*>(this)->func_001EBD88(arg);
+    if (!Unknown0C) {
+        reinterpret_cast<tUnknown1EBC68*>(this)->func_001EBD88(reinterpret_cast<int>(owner));
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDBA8__14tUnknown1EBC68);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDBA8__14tUnknown1EF6C0P19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
 // 45.8%: checked against the assembly; retail holds the two packet words and the draw state's members in saved registers
-void tUnknown1EBC68::func_001EDBA8()
+void tUnknown1EF6C0::func_001EDBA8(tUnknown1EF560Owner* owner)
 {
+    tUnknown1EBC68* self = reinterpret_cast<tUnknown1EBC68*>(this);
     unsigned long first = programCall(D_00001A70);
     unsigned long second = programCall(D_00001C70);
     void* list = D_002913B0.Unknown08;
     D_002913B0.SetTexture(-1, 1);
-    for (int i = 0; i < Header->NumEntries; i++) {
-        tUnknown1EDBA8Entry* entry = &Entries[i];
+    for (int i = 0; i < self->Header->NumEntries; i++) {
+        tUnknown1EDBA8Entry* entry = &self->Entries[i];
         if (entry->Flags & 0x10) {
             if (entry->Flags & 1) {
                 unsigned long* tail = entry->Unknown10;
@@ -548,7 +533,7 @@ void tUnknown1EBC68::func_001EDBA8()
                 start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
                 static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 1);
             }
-            entry = &Entries[i];
+            entry = &self->Entries[i];
             if (entry->Flags & 2) {
                 unsigned long* tail = entry->Unknown18;
                 tail[1] = second;
@@ -564,12 +549,14 @@ void tUnknown1EBC68::func_001EDBA8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDD38);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDD38__14tUnknown1EF6C0P19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
 // 83.0%: checked against the assembly; the pair's address is formed another way
 // Sends an item's matrices, with the blended ones after them, to the rider's model, and draws the item.
-extern "C" void func_001EDD38(tUnknown1EF560* item, int arg, tUnknown1EE3E8* model)
+void tUnknown1EF6C0::func_001EDD38(tUnknown1EF560Owner* owner, int arg)
 {
+    tUnknown1EF6C0* item = this;
+    tUnknown1EE3E8* model = reinterpret_cast<tUnknown1EE3E8*>(arg);
     if (item->Unknown0C != 0) {
         t4Matrix matrices[25];
         MEM_fill(matrices, 0, sizeof(matrices));
@@ -580,7 +567,7 @@ extern "C" void func_001EDD38(tUnknown1EF560* item, int arg, tUnknown1EE3E8* mod
             model->func_001EE738(blended++, pair[0], pair[1]);
         }
         model->func_001EE7D8(reinterpret_cast<char*>(matrices));
-        reinterpret_cast<tUnknown1EBC68*>(item)->func_001EBD88(arg);
+        reinterpret_cast<tUnknown1EBC68*>(item)->func_001EBD88(reinterpret_cast<int>(owner));
     }
 }
 #endif
@@ -598,7 +585,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDE60__19tUnknown1EF560Ownerii);
 void tUnknown1EF560Owner::func_001EDE60(int index, int arg)
 {
     if (index < Count) {
-        Items[index].unknownSlot5(arg);
+        Items[index].func_001EF6B0(arg);
     }
 }
 #endif
@@ -623,11 +610,11 @@ void tUnknown1EF560Owner::func_001EDEF0(int count)
 {
     ASSERT(!Count);
     ASSERT(!Items);
-    Items = reinterpret_cast<tUnknown1EF560*>(reinterpret_cast<tUnknown1EBC48*>(this)->func_001EBC48(
-        static_cast<unsigned int>(count * sizeof(tUnknown1EF560) * 8) >> 3));
+    Items = reinterpret_cast<tUnknown1EF6C0*>(reinterpret_cast<tUnknown1EBC48*>(this)->func_001EBC48(
+        static_cast<unsigned int>(count * sizeof(tUnknown1EF6C0) * 8) >> 3));
     for (int i = 0; i < count; i++) {
-        new (&Items[i]) tUnknown1EF560;
-        Items[i].unknownSlot2(Unknown00);
+        new (&Items[i]) tUnknown1EF6C0(0);
+        Items[i].func_001EF738(Unknown00);
     }
     Count = count;
 }
@@ -635,7 +622,7 @@ void tUnknown1EF560Owner::func_001EDEF0(int count)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EDFC0__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-tUnknown1EF560* tUnknown1EF560Owner::func_001EDFC0(int id)
+tUnknown1EF6C0* tUnknown1EF560Owner::func_001EDFC0(int id)
 {
     for (int i = 0; i < Count; i++) {
         if (Items[i].Data->Id == id) {
@@ -651,7 +638,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE008__19tUnknown1EF560Owneri);
 void tUnknown1EF560Owner::func_001EE008(int index)
 {
     if (index < Count) {
-        Items[index].unknownSlot6(this);
+        Items[index].func_001EDB88(this);
     }
 }
 #endif
@@ -661,7 +648,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE058__19tUnknown1EF560Owner);
 void tUnknown1EF560Owner::func_001EE058()
 {
     for (int i = 0; i < Count; i++) {
-        Items[i].unknownSlot6(this);
+        Items[i].func_001EDB88(this);
     }
 }
 #endif
@@ -671,7 +658,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE0D8__19tUnknown1EF560Owneri);
 void tUnknown1EF560Owner::func_001EE0D8(int index)
 {
     if (index < Count) {
-        Items[index].unknownSlot7(this);
+        Items[index].func_001EDBA8(this);
     }
 }
 #endif
@@ -681,7 +668,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE128__19tUnknown1EF560Owneri);
 void tUnknown1EF560Owner::func_001EE128(int arg)
 {
     for (int i = 0; i < Count; i++) {
-        Items[i].unknownSlot8(this, arg);
+        Items[i].func_001EDD38(this, arg);
     }
 }
 #endif
@@ -701,7 +688,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE228__19tUnknown1EF560Owneri);
 void tUnknown1EF560Owner::func_001EE228(int arg)
 {
     for (int i = 0; i < Count; i++) {
-        Items[i].unknownSlot3(arg);
+        Items[i].func_001EE228(arg);
     }
 }
 #endif
@@ -711,7 +698,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE2B0__19tUnknown1EF560Owneri);
 void tUnknown1EF560Owner::func_001EE2B0(int arg)
 {
     for (int i = 0; i < Count; i++) {
-        Items[i].unknownSlot4(arg);
+        Items[i].func_001EE2B0(arg);
     }
 }
 #endif
@@ -745,7 +732,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE398__19tUnknown1EF560Owneri);
 void tUnknown1EF560Owner::func_001EE398(int index)
 {
     if (index < Count) {
-        Items[index].unknownSlot9(this);
+        Items[index].func_001ED7E8(this);
     }
 }
 #endif
@@ -795,7 +782,7 @@ void tUnknown1EE3E8::func_001EE480()
 {
     for (int j = 0; j < 5; j++) {
         for (int i = 0; i < Unknown6610; i++) {
-            Unknown6584[i].unknownSlot5(j, reinterpret_cast<char*>(&Unknown3E30[j]));
+            Unknown6584[i].func_001EDE60(j, reinterpret_cast<int>(&Unknown3E30[j]));
         }
     }
 }
@@ -833,7 +820,7 @@ void tUnknown1EE3E8::func_001EE5C8(int count)
         static_cast<unsigned int>(count * sizeof(tUnknown1EF560Owner) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Unknown6584[i]) tUnknown1EF560Owner;
-        Unknown6584[i].unknownSlot2(Unknown00);
+        Unknown6584[i].func_001EF738(Unknown00);
         Unknown6584[i].Unknown10 = Unknown65CC;
     }
 }
@@ -1099,22 +1086,22 @@ void tUnknown1EE3E8::func_001EEE40(const float* scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEF48__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE228__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EEF48(int arg)
+void tUnknown1EE3E8::func_001EE228(int arg)
 {
     for (int i = 0; i < Unknown6610; i++) {
-        Unknown6584[i].unknownSlot3(arg);
+        Unknown6584[i].func_001EE228(arg);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EEFD0__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EE2B0__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EEFD0(int arg)
+void tUnknown1EE3E8::func_001EE2B0(int arg)
 {
     for (int i = 0; i < Unknown6610; i++) {
-        Unknown6584[i].unknownSlot4(arg);
+        Unknown6584[i].func_001EE2B0(arg);
     }
 }
 #endif
@@ -1303,13 +1290,13 @@ char* tUnknown1EE3E8::func_001EF2E0(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF2F8__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF738__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::func_001EF2F8(int pool)
+void tUnknown1EE3E8::func_001EF738(int pool)
 {
     Unknown00 = pool;
     for (int i = 0; i < Unknown6610; i++) {
-        Unknown6584[i].unknownSlot2(pool);
+        Unknown6584[i].func_001EF738(pool);
     }
 }
 #endif
@@ -1335,7 +1322,7 @@ tUnknown1EE3E8::tUnknown1EE3E8()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF560__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-tUnknown1EF560* tUnknown1EF560Owner::func_001EF560(int index)
+tUnknown1EF6C0* tUnknown1EF560Owner::func_001EF560(int index)
 {
     ASSERT(index < 17);
     return &Items[Unknown10[index]];
@@ -1352,21 +1339,21 @@ int tUnknown1EF560Owner::func_001EF590()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF598__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-tUnknown1EF560* tUnknown1EF560Owner::func_001EF598(int index)
+tUnknown1EF6C0* tUnknown1EF560Owner::func_001EF598(int index)
 {
     ASSERT(index < Count);
     return &Items[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF5B8__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF738__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
 // Keeps the pool and tells each item.
-void tUnknown1EF560Owner::func_001EF5B8(int pool)
+void tUnknown1EF560Owner::func_001EF738(int pool)
 {
     Unknown00 = pool;
     for (int i = 0; i < Count; i++) {
-        Items[i].unknownSlot2(pool);
+        Items[i].func_001EF738(pool);
     }
 }
 #endif
@@ -1416,7 +1403,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF698__19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
 void tUnknown1EF560Owner::func_001EF698()
 {
-    Items = reinterpret_cast<tUnknown1EF560*>(1);
+    Items = reinterpret_cast<tUnknown1EF6C0*>(1);
 }
 #endif
 
@@ -1428,11 +1415,11 @@ int tUnknown1EF560Owner::func_001EF6A8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF6B0__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF6B0__14tUnknown1EF6C0i);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EF6B0(int value)
+void tUnknown1EF6C0::func_001EF6B0(int value)
 {
-    Count = value;
+    Unknown08 = value;
 }
 #endif
 
@@ -1462,9 +1449,9 @@ tUnknown1EF6C0::tUnknown1EF6C0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF738__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF738__14tUnknown1EF740i);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EF738(int value)
+void tUnknown1EF740::func_001EF738(int value)
 {
     Unknown00 = value;
 }

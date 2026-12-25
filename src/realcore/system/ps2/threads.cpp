@@ -376,3 +376,7 @@ int threadmutex = 0;
 
 void* gEndedThreadStack = 0;
 #endif
+
+#ifdef SKIP_ASM
+tSemaLock gSemaOwners[256] = { { 0, 0 } };
+#endif

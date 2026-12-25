@@ -24,7 +24,6 @@ void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, 
                    const unsigned short* d);
 void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected);
 void func_0016B2D8(cFE3DMCOverlay* overlay);
-void func_0016AFD8(cFE3DMCOverlay* overlay);
 void func_0016B6D0(int x, int y, int width, int height);
 }
 int textLength(const unsigned short* text);
@@ -91,9 +90,9 @@ cFE3DMCOverlay::~cFE3DMCOverlay()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AED0__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", getInput__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-int cFE3DMCOverlay::func_0016AED0()
+int cFE3DMCOverlay::getInput()
 {
     return Unknown178->func_001703B8(-1);
 }
@@ -107,9 +106,9 @@ int func_0016AEF0(const int* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF8__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", UpdateLoadDone__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_0016AEF8()
+void cFE3DMCOverlay::UpdateLoadDone()
 {
     if (Unknown190 == 1) {
         cMCOverlayManager::UpdateLoadDone();
@@ -150,34 +149,34 @@ void cFE3DMCOverlay::func_0016AF98(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawLoadScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // 98.26%: checked against the assembly; the behaviour is the same; register choice
 // Draws the list of saved files to choose from, and what can be pressed.
-extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
+void cFE3DMCOverlay::drawLoadScreen()
 {
-    func_0016B2D8(overlay);
-    ASSERT(overlay->Unknown16C->MaxFiles < 9);
+    func_0016B2D8(this);
+    ASSERT(Unknown16C->MaxFiles < 9);
     unsigned short names[8][0x40];
-    for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
-        overlay->getSlotText(i, names[i]);
+    for (int i = 0; i < Unknown16C->MaxFiles; i++) {
+        getSlotText(i, names[i]);
     }
     unsigned short* titles[8];
     for (int j = 7; j >= 0; j--) {
         titles[j] = names[j];
     }
-    func_0016B800(overlay, titles, overlay->Unknown16C->MaxFiles, overlay->Unknown2C);
-    int flags = overlay->mCanSaveTo == 0;
-    if (!overlay->mCanDelete) {
+    func_0016B800(this, titles, Unknown16C->MaxFiles, Unknown2C);
+    int flags = mCanSaveTo == 0;
+    if (!mCanDelete) {
         flags |= 2;
     }
-    if (!overlay->mCanLoadFrom) {
+    if (!mCanLoadFrom) {
         flags |= 8;
     }
     const unsigned short* a = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7B);
     const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB3);
     const unsigned short* d = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
-    func_0016B3D8(overlay, flags, a, b, 0, d);
+    func_0016B3D8(this, flags, a, b, 0, d);
 }
 #endif
 
@@ -332,44 +331,44 @@ extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B9A0);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawSaveScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // 97.27%: checked against the assembly; the behaviour is the same; the conditional move keeps the other value
 // Draws the list of save slots' titles and what can be pressed.
-extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
+void cFE3DMCOverlay::drawSaveScreen()
 {
-    func_0016B2D8(overlay);
+    func_0016B2D8(this);
     unsigned short title[0x40];
-    for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
-        overlay->getSlotText(i, title);
+    for (int i = 0; i < Unknown16C->MaxFiles; i++) {
+        getSlotText(i, title);
     }
     unsigned short* titles[1];
     titles[0] = title;
-    func_0016B800(overlay, titles, 1, 0);
-    int flags = overlay->Unknown0C == 0;
-    if (!overlay->mCanDelete) {
+    func_0016B800(this, titles, 1, 0);
+    int flags = Unknown0C == 0;
+    if (!mCanDelete) {
         flags |= 2;
     }
-    if (!overlay->mCanLoadFrom) {
+    if (!mCanLoadFrom) {
         flags |= 8;
     }
     cUnknownTextTable* table = static_cast<cUnknownTextTable*>(D_002852F8.TextTable);
     const unsigned short* a = func_00234E80(table, 0x7B);
     const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7C);
     const unsigned short* c = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
-    func_0016B3D8(overlay, flags, a, b, 0, c);
+    func_0016B3D8(this, flags, a, b, 0, c);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BAB0);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawCardWarning__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 // Draws the line of help (text 0xAC) in the middle, faded in by Unknown3C.
-extern "C" void func_0016BAB0(cFE3DMCOverlay* overlay)
+void cFE3DMCOverlay::drawCardWarning()
 {
     cUnknown19AA08 box;
     box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
-    box.Unknown1430 = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(overlay) + 0x3C), 1.0f,
+    box.func_0019AF18(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
+    box.Unknown1430 = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
                             1.0f, 1.0f);
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
@@ -382,15 +381,15 @@ extern "C" void func_0016BAB0(cFE3DMCOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BBB8);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawMessage__14cFE3DMCOverlayPCUs);
 #ifdef SKIP_ASM
 // Draws the text given in the box over the screen.
-extern "C" void func_0016BBB8(cFE3DMCOverlay* overlay, const unsigned short* text)
+void cFE3DMCOverlay::drawMessage(const unsigned short* text)
 {
     D_00295E90.SetDrawLayer(0x12);
     cUnknown19AA08 box;
     box.func_0019AE30();
-    box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
+    box.func_0019AF18(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
     box.func_0019AF40(-211.0f, 170.0f, 344.0f, 40.0f);
@@ -400,46 +399,47 @@ extern "C" void func_0016BBB8(cFE3DMCOverlay* overlay, const unsigned short* tex
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BC88__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC3E8__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016BC88()
+void cFE3DMCOverlay::func_001DC3E8()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BC90__14cFE3DMCOverlayPCUsT1T1i);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_0016BC90(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
+void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
 {
     Unknown178->func_0016C6F0(reinterpret_cast<cFont*>(&Unknown174->Unknown400), a, b, c, d);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC0__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC3E0__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_0016BCC0()
+void cFE3DMCOverlay::func_001DC3E0()
 {
     Unknown178->func_0016CB78();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC8__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackLoadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 46.87%: checked against the assembly; the behaviour is the same; one register and the block order around the tail
-// call
-int cFE3DMCOverlay::func_0016BCC8()
+// 54.38%: retail loads 1 into v0 when Unknown190 is set, and lays the tail call out after it
+void cFE3DMCOverlay::callbackLoadStart()
 {
-    if (!Unknown190) {
+    switch (Unknown190) {
+    case 0:
         gGameData.allocReplayFile();
-    } else {
-        return 1;
+        break;
+    case 1:
+        break;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCE8__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackReadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_0016BCE8()
+void cFE3DMCOverlay::callbackReadStart()
 {
     switch (Unknown190) {
     case 1:
@@ -455,10 +455,10 @@ void cFE3DMCOverlay::func_0016BCE8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BD88__14cFE3DMCOverlayi);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackReadUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
 // 91.29%: checked against the assembly; the behaviour is the same; registers and the order of the blocks
-int cFE3DMCOverlay::func_0016BD88(int size)
+int cFE3DMCOverlay::callbackReadUpdate(int size)
 {
     if (Unknown190 == 0) {
         if (Unknown188) {
@@ -489,9 +489,9 @@ int cFE3DMCOverlay::func_0016BD88(int size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BE70__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackReadEnd__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-int cFE3DMCOverlay::func_0016BE70()
+int cFE3DMCOverlay::callbackReadEnd()
 {
     switch (Unknown190) {
     case 1: {
@@ -514,23 +514,24 @@ int cFE3DMCOverlay::func_0016BE70()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF18__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackReadFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 46.87%: checked against the assembly; the behaviour is the same; one register and the block order around the tail
-// call
-int cFE3DMCOverlay::func_0016BF18()
+// 54.38%: retail loads 1 into v0 when Unknown190 is set, and lays the tail call out after it
+void cFE3DMCOverlay::callbackReadFailed()
 {
-    if (!Unknown190) {
+    switch (Unknown190) {
+    case 0:
         gGameData.freeReplayFile();
-    } else {
-        return 1;
+        break;
+    case 1:
+        break;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF38__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackWriteStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_0016BF38()
+void cFE3DMCOverlay::callbackWriteStart()
 {
     switch (Unknown190) {
     case 0:
@@ -542,28 +543,31 @@ void cFE3DMCOverlay::func_0016BF38()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF60__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackWriteUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
-int func_0016BF60()
+int cFE3DMCOverlay::callbackWriteUpdate(int)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF68__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackWriteFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 81.66%: checked against the assembly; the behaviour is the same; one register
-int cFE3DMCOverlay::func_0016BF68()
+// 33.33%: retail compares Unknown190 and loads 1 (the slot returns nothing); our empty switch is dropped
+void cFE3DMCOverlay::callbackWriteFailed()
 {
-    if (Unknown190) {
-        return 1;
+    switch (Unknown190) {
+    case 0:
+        break;
+    case 1:
+        break;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF80__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", callbackWriteEnd__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_0016BF80()
+void cFE3DMCOverlay::callbackWriteEnd()
 {
     switch (Unknown190) {
     case 0:
@@ -575,59 +579,59 @@ void cFE3DMCOverlay::func_0016BF80()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFA8__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", onAccept__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016BFA8()
+void cFE3DMCOverlay::onAccept()
 {
     gpBXAudio->PlayFrontEndSelect();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFB0__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", onCancel__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016BFB0()
+void cFE3DMCOverlay::onCancel()
 {
     gpBXAudio->PlayFrontEndSelect();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFB8__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC440__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016BFB8()
+void cFE3DMCOverlay::func_001DC440()
 {
     gpBXAudio->func_001FAFE0();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BFC0__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC3F0__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016BFC0()
+void cFE3DMCOverlay::func_001DC3F0()
 {
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", _GLOBAL_$I$__14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C020__Fv);
+INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC418__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016C020()
+void cFE3DMCOverlay::func_001DC418()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C028__FP17cMCOverlayManager);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawSaving__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016C028(cMCOverlayManager* manager)
+void cFE3DMCOverlay::drawSaving()
 {
-    manager->cMCOverlayManager::drawSaving();
+    cMCOverlayManager::drawSaving();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C030__FP17cMCOverlayManager);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawLoading__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void func_0016C030(cMCOverlayManager* manager)
+void cFE3DMCOverlay::drawLoading()
 {
-    manager->cMCOverlayManager::drawLoading();
+    cMCOverlayManager::drawLoading();
 }
 #endif
 

@@ -126,7 +126,6 @@ public:
     virtual void renderFront();
     virtual void updateOverlay();
     virtual void onShow(int arg);
-    virtual void onHide(int arg);
     virtual bool isPerView() { return true; }
 
     /* 0x1C */ float Unknown1C;
@@ -254,14 +253,17 @@ class cSaveOverlay : public cMCOverlayManager, public virtual cBackdropOverlay {
 public:
     cSaveOverlay();
     virtual ~cSaveOverlay() {}
+    // The memory card dialogue's drawing.
+    virtual void drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
+                               int flag); // a question with the answers under it
+    virtual void drawMessage(const unsigned short* message); // draws it in a box
+    virtual void drawSaveScreen();
+    virtual void drawSaving();
+    virtual int getInput(); // the buttons pressed on the last pad that was read
+    virtual void drawCardWarning();
 
-    int getInput(); // the buttons pressed on the last pad that was read
     bool func_001B7048();
-    void drawMessage(const unsigned short* message); // draws it in a box
-    // Draws it with the answers under it.
-    void drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no, int flag);
     void drawRect(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
-    void drawCardWarning();
     void setTitleText(int arg);
 
     /* 0x178 */ int SaveState; // the screen shown; descriptive name
@@ -319,10 +321,10 @@ public:
     void updateOptionsMenu(); // the options page
     void drawMainMenu();
     // Overrides of the memory card dialogue.
-    void callbackWriteFailed();
-    void callbackWriteEnd();
-    int callbackWriteUpdate(int remaining);
-    void callbackWriteStart();
+    virtual void callbackWriteStart();
+    virtual int callbackWriteUpdate(int remaining);
+    virtual void callbackWriteEnd();
+    virtual void callbackWriteFailed();
 
     /* 0x180 */ tPauseMenu Menus[2];
     /* 0x3F0 */ tPauseMenu* Stack[2];
@@ -349,10 +351,10 @@ public:
     void func_001B0688();
     void func_001B09B8();
     void func_001B0AA8();
-    void callbackWriteFailed();
-    void callbackWriteEnd();
-    int callbackWriteUpdate(int remaining);
-    void callbackWriteStart();
+    virtual void callbackWriteStart();
+    virtual int callbackWriteUpdate(int remaining);
+    virtual void callbackWriteEnd();
+    virtual void callbackWriteFailed();
 
     char Unknown1C4[0xE0];
 };

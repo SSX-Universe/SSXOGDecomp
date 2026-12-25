@@ -29,25 +29,25 @@
   <rect x="522.4" y="146" width="93.6" height="18" class="partial"/>
   <text x="24" y="178" class="detail">4,857 of 5,769 functions matched · 912 partial</text>
   <text x="24" y="196" class="label">Data</text>
-  <text x="616" y="196" class="pct" text-anchor="end">77.05%</text>
+  <text x="616" y="196" class="pct" text-anchor="end">79.03%</text>
   <rect x="24" y="206" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="206" width="456.1" height="18" rx="4" class="done"/>
-  <rect x="480.1" y="206" width="0.0" height="18" class="partial"/>
-  <text x="24" y="238" class="detail">167,696 of 174,533 bytes of variables defined · 57,140 of 117,291 bytes of literals with their code matched</text>
+  <rect x="24" y="206" width="467.9" height="18" rx="4" class="done"/>
+  <rect x="491.9" y="206" width="0.0" height="18" class="partial"/>
+  <text x="24" y="238" class="detail">170,546 of 174,561 bytes of variables defined · 60,080 of 117,263 bytes of literals with their code matched</text>
   <line x1="24" y1="254" x2="616" y2="254" class="rule"/>
   <text x="24" y="280" class="section">Accuracy</text>
   <text x="24" y="304" class="label">Function names</text>
-  <text x="616" y="304" class="pct" text-anchor="end">62.40%</text>
+  <text x="616" y="304" class="pct" text-anchor="end">62.91%</text>
   <rect x="24" y="314" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="314" width="229.0" height="18" rx="4" class="done"/>
-  <rect x="253.0" y="314" width="140.4" height="18" class="created"/>
-  <text x="24" y="346" class="detail">3,600 of 5,769 functions named · 2,232 original (green) · 1,368 created (blue)</text>
+  <rect x="24" y="314" width="231.3" height="18" rx="4" class="done"/>
+  <rect x="255.3" y="314" width="141.1" height="18" class="created"/>
+  <text x="24" y="346" class="detail">3,629 of 5,769 functions named · 2,254 original (green) · 1,375 created (blue)</text>
   <text x="24" y="364" class="label">Variable names</text>
-  <text x="616" y="364" class="pct" text-anchor="end">40.63%</text>
+  <text x="616" y="364" class="pct" text-anchor="end">41.46%</text>
   <rect x="24" y="374" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="374" width="165.7" height="18" rx="4" class="done"/>
-  <rect x="189.7" y="374" width="74.8" height="18" class="created"/>
-  <text x="24" y="406" class="detail">373 of 918 variables named · 257 original (green) · 116 created (blue)</text>
+  <rect x="24" y="374" width="164.1" height="18" rx="4" class="done"/>
+  <rect x="188.1" y="374" width="81.4" height="18" class="created"/>
+  <text x="24" y="406" class="detail">386 of 931 variables named · 258 original (green) · 128 created (blue)</text>
   <text x="24" y="424" class="label">Files</text>
   <text x="616" y="424" class="pct" text-anchor="end">63.07%</text>
   <rect x="24" y="434" width="592" height="18" rx="4" class="track"/>

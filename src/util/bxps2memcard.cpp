@@ -1485,3 +1485,7 @@ int D_002C5828 = 0;
 
 int D_002C582C = 0;
 #endif
+
+#ifdef SKIP_ASM
+extern const unsigned char kSjisTrailRanges[3][2] = { { 0x4F, 0x30 }, { 0x60, 0x41 }, { 0x81, 0x61 } };
+#endif

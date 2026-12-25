@@ -239,9 +239,9 @@ void setReplayCameraMode(int mode)
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", render__11cCamControl);
+INCLUDE_ASM("camera/camcontrol", func_0015FAD8__Fv);
 #ifdef SKIP_ASM
-void cCamControl::render()
+void func_0015FAD8()
 {
 }
 #endif
@@ -360,9 +360,9 @@ void moveReplayCamera(int command, float scale)
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", render__Fv);
+INCLUDE_ASM("camera/camcontrol", render__11cCamControl);
 #ifdef SKIP_ASM
-void render()
+void cCamControl::render()
 {
 }
 #endif

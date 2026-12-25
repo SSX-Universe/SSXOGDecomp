@@ -4,13 +4,13 @@
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include <string.h>
+#include "_Unknown/tu_001E9D98.h"
 extern "C" int abs(int);
 // A link in a list that ends in a sentinel held by the list's owner (descriptive names).
 struct tUnknown1EAC20 {
     void func_001EABD8(tUnknown1EAC20* node);
     void func_001EACB0(tUnknown1EAC20* node);
     void func_001EACF8();
-    tUnknown1EAC20* func_001EAE20();
     void func_001EA750();
     void func_001EAAE0();
     void func_001EAAE8();
@@ -44,28 +44,6 @@ struct tUnknown1EABD8Data {
     char Unknown00[0x1D0];
     virtual void unknownSlot1();
     virtual void unknownSlot2();
-};
-// One item's state (descriptive names).
-struct tUnknown1EAAF0 {
-    void func_001EAAF0();
-    void func_001EADD0();
-    void func_001EAE18();
-    void func_001EAB58(cBxReplayFrame* data);
-    void func_001EAB80(cBxReplayFrame* data);
-    int StateSize;   // the replay keeps the first 0x30 bytes
-    int StateMarker;
-    float Value;
-    float Rate;
-    float Unknown10;
-    int Unknown14;
-    int Unknown18;
-    char Unknown1C;
-    int Unknown20;
-    int Unknown24;
-    int Unknown28;
-    int Unknown2C;
-    int Unknown30;
-    int Unknown34;
 };
 struct tUnknown1EA768 {
     void func_001EA768();
@@ -724,16 +702,11 @@ void tUnknown1EAAF0::func_001EAE18()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE20__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", __14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-// 83.8%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq and keeps the -1 of an
-// empty countdown loop in a register.
-tUnknown1EAC20* tUnknown1EAC20::func_001EAE20()
+// 95.00%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq.
+tUnknown1EAAF0::tUnknown1EAAF0()
 {
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x1D0) = D_002BBD98;
-    for (int i = 0x15; i >= 0; i--) {
-    }
-    reinterpret_cast<tUnknown1EAAF0*>(this)->func_001EADD0();
-    return this;
+    tUnknown1EAAF0::func_001EADD0();
 }
 #endif

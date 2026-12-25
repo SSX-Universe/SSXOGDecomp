@@ -36,7 +36,7 @@ void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int al
 #include "stdio.h"
 #include "string.h"
 extern cPadCache gPadCache;
-extern int D_002B0BA0[][18];
+extern const int D_002B0BA0[][18];
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 #define TEXT(id) func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id)
@@ -899,50 +899,27 @@ void cFE3DSliderWidget::func_00173278(cFont* font, int x, int y, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00174100);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173140__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
 // 89.12%: checked against the assembly; the behaviour is the same; the masks are loaded and the pointer copied in
 // another order
 // Steps the number to the one before or after it that its table allows.
-extern "C" void func_00174100(cFE3DNumberWidget* widget, int buttons)
-{
-    if (widget->Unknown2C) {
-        if (widget->Unknown1C && (buttons & 0x18000C)) {
-            gpBXAudio->func_001FAFE0();
-        }
-        int* value = widget->Unknown2C;
-        const int* allowed = reinterpret_cast<const int*>(widget->Unknown34);
-        do {
-            if ((buttons & 0x100008) && --*value < 0) {
-                *value = widget->Unknown30 - 1;
-            }
-            if ((buttons & 0x80004) && ++*value >= widget->Unknown30) {
-                *value = 0;
-            }
-        } while (!allowed[*value]);
-    }
-}
-#endif
-#ifdef SKIP_ASM
 void cFE3DNumberWidget::func_00173140(int buttons)
 {
     if (Unknown2C) {
         if (Unknown1C && (buttons & 0x18000C)) {
             gpBXAudio->func_001FAFE0();
         }
+        int* value = Unknown2C;
+        const int* allowed = reinterpret_cast<const int*>(Unknown34);
         do {
-            if (buttons & 0x100008) {
-                if (--*Unknown2C < 0) {
-                    *Unknown2C = Unknown30 - 1;
-                }
+            if ((buttons & 0x100008) && --*value < 0) {
+                *value = Unknown30 - 1;
             }
-            if (buttons & 0x80004) {
-                (*Unknown2C)++;
-                if (*Unknown2C >= Unknown30) {
-                    *Unknown2C = 0;
-                }
+            if ((buttons & 0x80004) && ++*value >= Unknown30) {
+                *value = 0;
             }
-        } while (!reinterpret_cast<int*>(Unknown34)[*Unknown2C]);
+        } while (!allowed[*value]);
     }
 }
 #endif
@@ -1496,23 +1473,23 @@ cFE3DControllerPopup::~cFE3DControllerPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00175A78);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001770A0__20cFE3DControllerPopup);
 #ifdef SKIP_ASM
 // Puts the screen's entries away and takes the popup's place.
-extern "C" void func_00175A78(cFE3DControllerPopup* popup)
+void cFE3DControllerPopup::func_001770A0()
 {
-    popup->Unknown24 = -0x8A;
-    popup->Unknown28 = -0xC0;
-    popup->Unknown10->func_0016EAE0(0x16B);
-    popup->Unknown10->func_0016EAE0(0x16A);
-    popup->Unknown10->func_0016EAE0(0x34C);
-    popup->Unknown10->func_0016EAE0(0x34D);
-    popup->Unknown10->func_0016CDA0(0);
-    popup->Unknown10->func_0016EB08(0x319);
-    popup->Unknown10->func_0016EB08(0x318);
-    popup->Unknown10->func_0016F018(popup->Unknown10->func_0016F348(0), 0);
-    popup->Unknown10->func_0016EB08(0x170);
-    popup->Unknown10->func_0016EAE0(0x164);
+    Unknown24 = -0x8A;
+    Unknown28 = -0xC0;
+    Unknown10->func_0016EAE0(0x16B);
+    Unknown10->func_0016EAE0(0x16A);
+    Unknown10->func_0016EAE0(0x34C);
+    Unknown10->func_0016EAE0(0x34D);
+    Unknown10->func_0016CDA0(0);
+    Unknown10->func_0016EB08(0x319);
+    Unknown10->func_0016EB08(0x318);
+    Unknown10->func_0016F018(Unknown10->func_0016F348(0), 0);
+    Unknown10->func_0016EB08(0x170);
+    Unknown10->func_0016EAE0(0x164);
 }
 #endif
 
@@ -1528,10 +1505,10 @@ int cFE3DControllerPopup::func_001746E0(int buttons)
     gPadCache.GetPad(0)->setMotorsOn(1);
     gPadCache.GetPad(1)->setMotorsOn(1);
     if (!first && *Unknown44.Unknown2C) {
-        gPadCache.GetPad(0)->func_0017AA58(1, 10);
+        gPadCache.GetPad(0)->setSmallMotor(1, 10);
     }
     if (!second && *Unknown7C.Unknown2C) {
-        gPadCache.GetPad(1)->func_0017AA58(1, 10);
+        gPadCache.GetPad(1)->setSmallMotor(1, 10);
     }
     return result;
 }
@@ -1730,23 +1707,23 @@ cFE3DCreditsPopup::~cFE3DCreditsPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00176AB8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001770A0__17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
 // Puts the screen's entries away for the credits.
-extern "C" void func_00176AB8(cFE3DCreditsPopup* popup)
+void cFE3DCreditsPopup::func_001770A0()
 {
-    popup->Unknown10->func_0016EAE0(0x361);
-    popup->Unknown10->func_0016EAE0(0x360);
-    popup->Unknown10->func_0016EAE0(0x1AF);
-    popup->Unknown10->func_0016EAE0(0x1AE);
-    popup->Unknown10->func_0016EB08(0x362);
-    popup->Unknown10->func_0016EB08(0x363);
-    popup->Unknown10->func_0016EB08(0x170);
-    popup->Unknown10->func_0016EAE0(0x165);
-    popup->Unknown10->func_0016CDA0(0);
-    popup->Unknown10->func_0016F018(popup->Unknown10->func_0016F348(0), 0);
-    cFE3DScreen* screen = popup->Unknown10->UnknownB3C->UnknownScreen488;
-    popup->Unknown10->UnknownB3C->Unknown4EC = 3;
+    Unknown10->func_0016EAE0(0x361);
+    Unknown10->func_0016EAE0(0x360);
+    Unknown10->func_0016EAE0(0x1AF);
+    Unknown10->func_0016EAE0(0x1AE);
+    Unknown10->func_0016EB08(0x362);
+    Unknown10->func_0016EB08(0x363);
+    Unknown10->func_0016EB08(0x170);
+    Unknown10->func_0016EAE0(0x165);
+    Unknown10->func_0016CDA0(0);
+    Unknown10->func_0016F018(Unknown10->func_0016F348(0), 0);
+    cFE3DScreen* screen = Unknown10->UnknownB3C->UnknownScreen488;
+    Unknown10->UnknownB3C->Unknown4EC = 3;
     screen->UnknownB48 = func_00165B00();
 }
 #endif
@@ -1861,10 +1838,10 @@ extern "C" void func_00176BD0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00170AC8__17cFE3DOptionScreen);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00170AD0__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 
-int cFE3DOptionScreen::func_00170AC8()
+int cFE3DOptionScreen::func_00170AD0()
 {
     if (UnknownB58 && func_0016F348(reinterpret_cast<tFE3DModule*>(UnknownB50)->Unknown46C) == 0x16F) {
         return 1;
@@ -1966,9 +1943,9 @@ void cUnknown295E90::func_00176FF8(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177048__10cFE3DPopup);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00170AA0__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-void cFE3DPopup::func_00177048()
+void cFE3DOptionScreen::func_00170AA0()
 {
 }
 #endif
@@ -2479,4 +2456,9 @@ int D_002813F0[7] = {
 #ifdef SKIP_ASM
 // The unit's small variables.
 const char* D_002C4990[2] = {"(Default)", "(Pro)"};
+// Text numbers.
+extern const int D_002B0BA0[2][18] = {
+    { 226, 241, 242, 243, 244, 245, 247, 248, 249, 252, 250, 268, 251, 227, 228, 228, 227, 232 },
+    { 240, 227, 228, 229, 230, 231, 233, 234, 235, 238, 236, 267, 237, 1196, 1196, 1196, 1196, 246 },
+};
 #endif

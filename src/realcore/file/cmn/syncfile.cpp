@@ -273,3 +273,7 @@ extern "C" void* MEM_allocsize(int size)
     return REAL__MEM_alloc(gDefaultBlockName, size, mb_default);
 }
 #endif
+
+#ifdef SKIP_ASM
+int gDefaultBlockName = 0;
+#endif

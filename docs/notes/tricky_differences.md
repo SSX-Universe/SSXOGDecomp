@@ -872,3 +872,6 @@ these first when a ported function is a near-match.
 242. **Comparing by running**: `scripts/compare_run.py --unit <unit>` or `--all` runs every function that doesn't match against
      retail's. Of 476 game functions 401 agree and 72 differ only weakly (mostly after an invalid pointer); 37 are less than
      half covered, so there "agrees" says little. It doesn't run callees.
+243. **Virtual tables**: `scripts/check_vtables.py` compares every table we emit with retail's, slot by slot. The 23 names
+     `check_link.py` still lists belong to tables no code uses (`cMovieNode`, `cCameraNode`, `cRailManNode`,
+     `cTubeEndBoostNode`, `cCollideEmitterNode`, `cUnknownClipObject`): the compiler writes them out, retail has none.

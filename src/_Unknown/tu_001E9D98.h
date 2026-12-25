@@ -18,8 +18,22 @@ struct tUnknown1EAAF0 {
     virtual void func_001EAB58(cBxReplayFrame* frame);  // writes its first 0x30 bytes to a replay
     virtual void func_001EAB80(cBxReplayFrame* frame);  // reads them back
     void func_001EAAF0();
-    tUnknownListEntry Entries[22];
-    char Unknown58[0x1D0 - 22 * 4];
+    int StateSize;   // the replay keeps the first 0x30 bytes
+    int StateMarker;
+    float Value;
+    float Rate;
+    float Unknown10;
+    int Unknown14;
+    int Unknown18;
+    char Unknown1C;
+    int Unknown20;
+    int Unknown24;
+    int Unknown28;
+    int Unknown2C;
+    int Unknown30;
+    int Unknown34;
+    tUnknownListEntry Entries[22]; // place not known
+    char Unknown90[0x1D0 - 0x38 - 22 * 4];
 };
 
 #endif
