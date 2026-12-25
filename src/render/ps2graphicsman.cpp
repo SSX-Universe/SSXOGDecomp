@@ -3053,7 +3053,7 @@ INCLUDE_ASM("render/ps2graphicsman", SetUpSunFlare);
 extern const float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
 extern const float D_002B7460[]; // how bright each is
 
-// 35.9%: checked against the assembly; the behaviour is the same; registers, frame layout and instruction order
+// 37.9%: registers, frame layout and instruction order
 // differ.
 // Fills the current view's sun record: nothing unless the sun is in view, else its place and depth, the block of the
 // z buffer to read, the glare's square and the ends of the rays on the view's edges.
@@ -3093,11 +3093,12 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
     t4Vector position(direction[0] * distance + eye[0], direction[1] * distance + eye[1],
                       direction[2] * distance + eye[2], 1.0f);
 
-    float(*product)[4] = graphics->ScreenNetMatrix.M;
-    if (!graphics->NetMatrixValid) {
-        graphics->NetMatrixValid = 1;
-        const float(*screen)[4] = graphics->ScreenMatrix.M;
-        const float(*world)[4] = graphics->ScreenView.M;
+    // The screen's matrices and bounds are read from the one graphics object by name, not through the argument.
+    float(*product)[4] = D_002913B0.ScreenNetMatrix.M;
+    if (!D_002913B0.NetMatrixValid) {
+        D_002913B0.NetMatrixValid = 1;
+        const float(*screen)[4] = D_002913B0.ScreenMatrix.M;
+        const float(*world)[4] = D_002913B0.ScreenView.M;
         float result[4][4];
         for (int row = 0; row < 4; row++) {
             for (int column = 0; column < 4; column++) {
@@ -3116,7 +3117,7 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
     float inverse = 1.0f / clip[3];
     float screenX = clip[0] * inverse;
     float screenY = clip[1] * inverse;
-    const float* limits = graphics->ScreenBounds;
+    const float* limits = D_002913B0.ScreenBounds;
     int outside = 0;
     if (screenX < limits[0]) {
         outside = 2;
