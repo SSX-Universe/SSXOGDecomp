@@ -26,13 +26,14 @@ What is compared, and what is deliberately not:
     argument registers that both sides have set since the last call;
   - calls are the same if their targets have the same address (two names for one function);
   - the return value counts if a retail caller reads it, or (weak) our source declares one;
-  - stack memory is private: only what is passed to a callee by pointer is looked at, 16 bytes of it;
+  - stack memory is private: only what is passed to a callee by pointer is looked at, 16 bytes of it; where the
+    retail callee stores through such a pointer, both sides get the same made-up words;
   - a trial where a side reaches the step or call limit compares only the calls both made (and says "loop" if
     retail returns quickly and ours never does);
   - floats are compared with a small tolerance; the FPU has no NaN or infinity and no denormals, as the EE's.
 What it cannot see: callees are not run (their results are random, derived from the callee and the call number, so
-reordered calls show up as differences); a callee writes nothing through its pointer parameters except the few
-hooks in Run.call; a load from a data table that only our object holds reads our bytes (right for tables, wrong for
+reordered calls show up as differences); a callee writes nothing through other pointers than stack ones (and
+the few hooks in Run.call); a load from a data table that only our object holds reads our bytes (right for tables, wrong for
 a .bss static, which reads as zero).
 Environment: POKE=hexaddr:n,... gives words a random value below n; STKLEN, RETPTR=<symbol prefix> (that callee
 returns a pointer). SEED0=n starts the trials at seed n."""
@@ -60,6 +61,9 @@ for f in ('config/symbol_addrs.txt', 'config/lib_symbol_addrs.txt'):
 def symaddr(n):
     if n in SYM:
         return SYM[n]
+    m = re.match(r'func_([0-9A-F]{8})__', n)          # our source's guess at a placeholder's signature
+    if m:
+        return int(m[1], 16)
     m = re.match(r'(?:D|jtbl|func)_([0-9A-Fa-f]{4,8})$', n)
     if m:
         return int(m[1], 16)
@@ -193,6 +197,22 @@ class Obj:
                 else:
                     continue
                 self.anchors[(base + ay) & M32] = at
+
+        # data our object defines under a name retail has too: exact, so it overrides the pairing above
+        named = {}
+        for n, (k, off) in self.local.items():
+            sec = {'d': '.data', 'g': '.sdata', 's': '.sbss', 'b': '.bss'}.get(k)
+            if sec:
+                named.setdefault(sec, []).append((off, n))
+        for sec, syms in named.items():
+            syms.sort()
+            for i, (off, n) in enumerate(syms):
+                if n in SYM or re.match(r'D_[0-9A-F]{8}$', n):
+                    start = SECBASE[sec] + off
+                    end = SECBASE[sec] + (syms[i + 1][0] if i + 1 < len(syms) else off + 0x800)
+                    for key in [k for k in self.anchors if start <= k < end]:
+                        del self.anchors[key]
+                    self.anchors[start] = symaddr(n)
 
     def func(self, sym):
         if not hasattr(self, 'cache'):
@@ -684,6 +704,18 @@ class Run:
                     first = a[1].lstrip('$')
                     n = b2f(V[first[:-1]]['xyzw'.index(first[-1])])
                     ACC_Q[0] = n / t if t else math.copysign(3.4e38, n)
+            elif op == 'c1' and imm(a[0]) & 0x3f in (0x04, 0x16):    # the EE's sqrt.s / rsqrt.s take ft
+                c = imm(a[0])
+                t = math.sqrt(abs(b2f(F['$f%d' % (c >> 16 & 31)])))
+                if c & 0x3f == 0x16:
+                    n = b2f(F['$f%d' % (c >> 11 & 31)])
+                    t = n / t if t else math.copysign(3.4e38, n)
+                F['$f%d' % (c >> 6 & 31)] = f2b(t)
+                fresh.add('$f%d' % (c >> 6 & 31))
+            elif op == 'mtlo':
+                lo = sx(G(a[0]))
+            elif op == 'mthi':
+                hi = sx(G(a[0]))
             elif op in ('ei', 'di'):
                 pass
             elif op == 'vopmula.xyz':
@@ -728,7 +760,7 @@ class Run:
                 CTRL[a[1]] = G(a[0])
             elif op.startswith('cfc2'):
                 W(a[0], CTRL.get(a[1], 0))
-            elif op in ('vcallms', 'vcallmsr'):
+            elif op in ('vcallms', 'vcallmsr', 'vnop'):
                 pass                        # a VU0 microprogram: not run, on either side
             elif op.startswith('qmtc2'):
                 V[a[1].lstrip('$')] = [(G(a[0]) >> (32 * k)) & M32 for k in range(4)]
@@ -769,8 +801,9 @@ class Run:
                 target = 'indirect:%x' % (G(a[-1]) & M32) if op == 'jalr' else rel[1]
                 step(*ins[pc + 1])
                 ncall += 1
-                if ncall > 400:
+                if ncall > 150:
                     raise Stop('calls')
+                this = G('a0')
                 self.call(target, R, F, fresh, G)
                 who = target if target.startswith('indirect') else '%x' % symaddr(target)
                 h = lambda s: zlib.crc32(('%s|%d|%s|%d' % (who, ncall, s, self.seed)).encode())
@@ -782,6 +815,10 @@ class Run:
                     else 0x30000000 + (h('v') & 0xffff0)
                 if k >= 8:
                     R['v0'] = self.consts[h('c') % len(self.consts)]
+                if re.search(r'alloc|^__builtin_(vec_)?new', target):
+                    R['v0'] = 0x30000000 + (h('v') & 0xffff0)
+                elif re.match(r'__\d', target):          # a constructor returns this
+                    R['v0'] = sx(this)
                 if os.environ.get('RETPTR') and target.startswith(os.environ['RETPTR']):
                     R['v0'] = 0x30000000 + (h('v') & 0xffff0)
                 for i in range(20):
@@ -848,6 +885,16 @@ class Run:
         floats = {r: F[r] for r in FLOATARGS}
         mem = {k: self.M[k] for k in self.writes if not instack(k)}
         self.trace.append((target, ints, floats, frozenset(fresh), stk, mem, self.dirty))
+        # what the callee writes into our stack frame: the same words for both sides, whatever their layouts
+        if not target.startswith('indirect') and Text.lo <= symaddr(target) < Text.hi:
+            n = len(self.trace)
+            for r, offs in TEXT.outputs(symaddr(target)).items():
+                if instack(ints[r]):
+                    for off in offs:
+                        if 0 <= off < 0x100:
+                            h = zlib.crc32(('out|%d|%s|%d|%d' % (n, r, off, self.seed)).encode())
+                            v = f2b((h % 4000 - 2000) / 16.0) if h % 4 else (h >> 8) % 3
+                            self.store(G(r) + off, v, 4)
         # out parameters
         if 'func_0016F858' in target:
             for k in range(4):
@@ -890,7 +937,7 @@ class Text:
             m = re.match(r'^\s*([0-9a-f]+):\s+(\S+)\s*(.*)', l)
             if m:
                 self.ins[int(m[1], 16)] = (m[2], [x.strip() for x in m[3].split(',')] if m[3] else [])
-        self.params_cache, self.variadic, self.callers = {}, set(), None
+        self.params_cache, self.variadic, self.callers, self.outputs_cache = {}, set(), None, {}
 
     @staticmethod
     def regs(op, a):
@@ -970,6 +1017,62 @@ class Text:
             if {'t2', 't3'} <= saved:
                 self.variadic.add(addr)
         return self.params_cache[addr]
+
+    def outputs(self, addr, depth=0):
+        """{argument register: offsets of the words the callee stores through it} (a linear reading of its code,
+        following copies of the pointer and calls that pass it on)."""
+        if addr in self.outputs_cache:
+            return self.outputs_cache[addr]
+        out = self.outputs_cache[addr] = {}
+        alias = {r: (r, 0) for r in INTARGS}
+        pc, end = addr, addr + 4 * 800
+        sizes = {'sw': 4, 'swc1': 4, 'sd': 8, 'sq': 16, 'sqc2': 16, 'sh': 4, 'sb': 4}
+        sizes.update({'sdl': 1, 'sdr': 1, 'swl': 1, 'swr': 1, 'sh': 2, 'sb': 1})
+
+        def one(pc):
+            op, a = self.ins[pc]
+            mem = a and re.match(r'(-?\d+)\((\w+)\)', a[-1])
+            if op in sizes and mem and mem[2] in alias:
+                root, off = alias[mem[2]]
+                at = (off + int(mem[1])) & ~3
+                out.setdefault(root, set()).update(range(at, at + sizes[op], 4))
+                return
+            rd, wr = self.regs(op, a)
+            new = None
+            if op in ('daddu', 'addu', 'or') and len(a) == 3 and a[2] == 'zero' and a[1] in alias:
+                new = alias[a[1]]
+            elif op in ('addiu', 'daddiu') and a[1] in alias:
+                new = (alias[a[1]][0], alias[a[1]][1] + int(a[2], 0))
+            for r in wr:
+                alias.pop(r, None)
+                if new:
+                    alias[r] = new
+
+        while pc < end and pc in self.ins:
+            op, a = self.ins[pc]
+            if op in ('jal', 'jalr'):
+                one(pc + 4)
+                if op == 'jal' and depth < 3:
+                    inner = self.outputs(int(a[-1].split()[0], 16), depth + 1)
+                    for r, offs in inner.items():
+                        if r in alias:
+                            out.setdefault(alias[r][0], set()).update(alias[r][1] + o for o in offs)
+                for r in INTARGS + ('v0', 'v1', 't4', 't5', 't6', 't7', 't8', 't9'):
+                    alias.pop(r, None)
+                pc += 8
+                continue
+            if op == 'jr' and a[0] == 'ra':
+                one(pc + 4)
+                if pc + 8 >= end or self.ins.get(pc + 8, ('nop', []))[0] == 'addiu' and \
+                        self.ins[pc + 8][1][:2] == ['sp', 'sp'] or pc + 8 in STARTS:
+                    break
+                pc += 8
+                continue
+            if pc > addr and pc in STARTS:
+                break
+            one(pc)
+            pc += 4
+        return out
 
     def result_use(self, addr):
         """(number of direct callers, whether one reads v0, whether one reads f0)"""
