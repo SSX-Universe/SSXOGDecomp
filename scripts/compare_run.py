@@ -28,6 +28,8 @@ What is compared, and what is deliberately not:
   - the return value counts if a retail caller reads it, or (weak) our source declares one;
   - stack memory is private: only what is passed to a callee by pointer is looked at, 16 bytes of it; where the
     retail callee stores through such a pointer, both sides get the same made-up words;
+  - memset and memcpy are carried out;
+  - memset and memcpy are carried out;
   - a trial where a side reaches the step or call limit compares only the calls both made (and says "loop" if
     retail returns quickly and ours never does);
   - floats are compared with a small tolerance; the FPU has no NaN or infinity and no denormals, as the EE's.
@@ -209,10 +211,16 @@ class Obj:
             for i, (off, n) in enumerate(syms):
                 if n in SYM or re.match(r'D_[0-9A-F]{8}$', n):
                     start = SECBASE[sec] + off
-                    end = SECBASE[sec] + (syms[i + 1][0] if i + 1 < len(syms) else off + 0x800)
-                    for key in [k for k in self.anchors if start <= k < end]:
-                        del self.anchors[key]
-                    self.anchors[start] = symaddr(n)
+                    end = SECBASE[sec] + next((o for o, _ in syms[i + 1:] if o > off), off + 0x800)
+                    # a D_ name says its address outright; any other name can be one file's static that shares its
+                    # name with another's, so it only fills in where the pairing of instructions found nothing
+                    exact = n.startswith('D_')
+                    if exact:
+                        for key in [k for k in self.anchors if start <= k < end]:
+                            del self.anchors[key]
+                    for k in range(0, max(end - start, 1), 0x400):
+                        if exact or start + k not in self.anchors:
+                            self.anchors[start + k] = (symaddr(n) + k) & M32
 
     def func(self, sym):
         if not hasattr(self, 'cache'):
@@ -684,6 +692,16 @@ class Run:
                     ACC[:] = out
                 else:
                     V[regs[0]] = [f2b(x) for x in out]
+            elif op.startswith(('vmax', 'vmini')):
+                base, _, mask = op.partition('.')
+                regs = [re.match(r'\$?(vf\d+)', x)[1] for x in a]
+                bc = base[-1] if base[-1] in 'xyzw' and base not in ('vmax', 'vmini') else None
+                out = list(V[regs[0]])
+                for k in range(4):
+                    if 'xyzw'[k] in mask:
+                        x, y = V[regs[1]][k], V[regs[2]]['xyzw'.index(bc) if bc else k]
+                        out[k] = (max if base.startswith('vmax') else min)(x, y, key=b2f)
+                V[regs[0]] = out
             elif op == 'vdiv':
                 n = b2f(V[a[1].lstrip('$')[:-1]]['xyzw'.index(a[1][-1])])
                 m = b2f(V[a[2].lstrip('$')[:-1]]['xyzw'.index(a[2][-1])])
@@ -712,10 +730,26 @@ class Run:
                     t = n / t if t else math.copysign(3.4e38, n)
                 F['$f%d' % (c >> 6 & 31)] = f2b(t)
                 fresh.add('$f%d' % (c >> 6 & 31))
-            elif op == 'mtlo':
-                lo = sx(G(a[0]))
-            elif op == 'mthi':
-                hi = sx(G(a[0]))
+            elif op in ('mtlo', 'mtlo1', 'mthi', 'mthi1'):
+                v = sx(G(a[0]))
+                if op == 'mtlo':
+                    lo = v
+                elif op == 'mthi':
+                    hi = v
+                elif op == 'mtlo1':
+                    lo1 = v
+                else:
+                    hi1 = v
+            elif op in ('madd', 'maddu', 'madd1', 'maddu1'):
+                x, y = G(a[-2]), G(a[-1])
+                p = s32(x) * s32(y) if 'u' not in op else (x & M32) * (y & M32)
+                p += (((hi1 if op.endswith('1') else hi) & M32) << 32) | ((lo1 if op.endswith('1') else lo) & M32)
+                if op.endswith('1'):
+                    lo1, hi1 = sx(p), sx(p >> 32)
+                else:
+                    lo, hi = sx(p), sx(p >> 32)
+                if len(a) == 3:
+                    W(a[0], sx(p))
             elif op in ('ei', 'di'):
                 pass
             elif op == 'vopmula.xyz':
@@ -756,6 +790,10 @@ class Run:
             elif op == 'pextlw':
                 x, y = G(a[1]), G(a[2])
                 W(a[0], (y & M32) | ((x & M32) << 32) | (((y >> 32) & M32) << 64) | (((x >> 32) & M32) << 96))
+            elif op == 'pextuw':
+                x, y = G(a[1]), G(a[2])
+                W(a[0], ((y >> 64) & M32) | (((x >> 64) & M32) << 32) | (((y >> 96) & M32) << 64)
+                  | (((x >> 96) & M32) << 96))
             elif op.startswith('ctc2'):
                 CTRL[a[1]] = G(a[0])
             elif op.startswith('cfc2'):
@@ -895,6 +933,14 @@ class Run:
                             h = zlib.crc32(('out|%d|%s|%d|%d' % (n, r, off, self.seed)).encode())
                             v = f2b((h % 4000 - 2000) / 16.0) if h % 4 else (h >> 8) % 3
                             self.store(G(r) + off, v, 4)
+        # the two library routines whose effect is known
+        if target in ('memset', 'memcpy') and G('a2') & M32 <= 0x800:
+            for k in range(G('a2') & M32):
+                self.store(G('a0') + k, G('a1') if target == 'memset' else self.byte(self.o.tr((G('a1') + k) & M32)), 1)
+        # the two library routines whose effect is known
+        if target in ('memset', 'memcpy') and G('a2') & M32 <= 0x800:
+            for k in range(G('a2') & M32):
+                self.store(G('a0') + k, G('a1') if target == 'memset' else self.byte(self.o.tr((G('a1') + k) & M32)), 1)
         # out parameters
         if 'func_0016F858' in target:
             for k in range(4):
@@ -1205,12 +1251,30 @@ def compare_trial(a, b, sym, want_ret, verbose):
         both = x[3] & y[3]
         if indirect:
             params = {r for r in both if r in xi or r in x[2]} | {'a0'}
+            # a register holding the target or the vtable it came from is the call's own business
+            at = int(name.split(':')[1], 16)
+            params -= {r for r in params if r != 'a0' and r in xi and
+                       (xi[r] == at or any(a.load0(xi[r] + k, 4) == at for k in range(0, 0x100, 4)))}
+            # a register holding the target or the vtable it came from is the call's own business
+            at = int(name.split(':')[1], 16)
+            params -= {r for r in params if r != 'a0' and r in xi and
+                       (xi[r] == at or any(a.load0(xi[r] + k, 4) == at for k in range(0, 0x100, 4)))}
         else:
             addr = symaddr(name)
             params = TEXT.params(addr) if Text.lo <= addr < Text.hi else set()
             if addr in TEXT.variadic:
                 fixed = {'a0', 'a1'} if 'printf' in name else {'a0'}
                 params = fixed | {r for r in both if r in xi}
+                if 'printf' in name:            # the format says how many arguments follow
+                    i = 1 if 'sprintf' in name else 0
+                    at = xi[INTARGS[i]]
+                    text = bytearray()
+                    if 0x2A6B00 <= at < 0x2C5B58:
+                        while len(text) < 300 and a.byte0(at + len(text)):
+                            text.append(a.byte0(at + len(text)))
+                    if text:
+                        count = len(re.findall(rb'%[-+ #0-9.*]*[a-zA-Z]', bytes(text).replace(b'%%', b'')))
+                        params = set(INTARGS[:i + 1 + count])
         bad = []
         for r in INTARGS:
             if r not in params:
@@ -1218,7 +1282,10 @@ def compare_trial(a, b, sym, want_ret, verbose):
             u, v = xi[r], yi[r]
             if instack(u) and instack(v):
                 p, q = x[4][r], y[4][r]
-                if any(wp and wq and cp != cq for (cp, wp), (cq, wq) in zip(p, q)):
+                # what the callee writes through the pointer doesn't matter beforehand
+                out = TEXT.outputs(symaddr(name)).get(r, set()) if not indirect and Text.lo <= symaddr(name) < Text.hi \
+                    else set()
+                if not out and any(wp and wq and cp != cq for (cp, wp), (cq, wq) in zip(p, q)):
                     hx = bytes(c for c, _ in p).hex()
                     hy = bytes(c for c, _ in q).hex()
                     say('stack bytes passed to %s in %s: %s/%s' % (name, r, hx, hy) if verbose else
