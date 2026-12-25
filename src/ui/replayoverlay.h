@@ -89,13 +89,13 @@ public:
     virtual void onShow(int arg);
     virtual void onHide(int arg);
     // The memory card dialogue's.
-    virtual void func_001DC4C0();
-    virtual int func_001DC4B8(int remaining);
-    virtual void func_001DC4B0();
-    virtual void func_001DC4A8();
-    virtual int func_001DC460();
-    virtual void func_001DC450();
-    virtual void func_001DC448();
+    virtual void callbackWriteStart();
+    virtual int callbackWriteUpdate(int remaining);
+    virtual void callbackWriteEnd();
+    virtual void callbackWriteFailed();
+    virtual int getInput();
+    virtual void onAccept();
+    virtual void onCancel();
     virtual void func_001DC440();
 
     void func_001E5608(int state);

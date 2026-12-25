@@ -1339,7 +1339,7 @@ void cReplayOverlay::updateOverlay()
 {
     switch (State) {
     case 0:
-        func_001D98F0();
+        update();
         if (isUnknown44()) {
             func_001E5608(2);
         }
@@ -1375,11 +1375,11 @@ void cReplayOverlay::onShow(int arg)
     setViewIfLive(D_002852F8.getGame()->Replay, Player);
     Player = D_002852F8.getGame()->Replay->Player;
     D_002852F8.getGame()->Replay->func_00198A88();
-    func_001D9840();
+    ManagerGainState();
     NextOverlay = -1;
     reinterpret_cast<int*>(Unknown16C)[0x24 / 4] = 0x110000;
     Unknown28 = 0x12FB88;
-    func_001D87A8(0);
+    writeSetFileType(0);
     Port = reinterpret_cast<int>(
         reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]->func_0015BD28());
     D_002913B0.Unknown298 = 2;
@@ -1391,7 +1391,7 @@ INCLUDE_ASM("ui/replayoverlay", onHide__14cReplayOverlayi);
 void cReplayOverlay::onHide(int arg)
 {
     ASSERT(Port);
-    func_001D98B8();
+    ManagerLoseState();
     if (!reinterpret_cast<int*>(D_002852F8.getGame()->Replay)[0x48 / 4]) {
         D_002852F8.getGame()->func_001036F0();
     }
@@ -1450,7 +1450,7 @@ void cReplayOverlay::func_001E5608(int state)
     case 0:
         backdrop.SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 1;
-        func_001DC3C8();
+        ManagerStart();
         break;
     case 2:
         backdrop.SetUnknown04(false, true);
@@ -1517,7 +1517,7 @@ void cReplayOverlay::renderBack()
         break;
     case 0:
         func_001A9810();
-        func_001D9DC8();
+        drawManagerState();
         break;
     case 1:
         break;
@@ -1538,7 +1538,7 @@ INCLUDE_ASM("ui/replayoverlay", updateMenu__14cReplayOverlay);
 // Reads the buttons of the replay's menu.
 void cReplayOverlay::updateMenu()
 {
-    int buttons = func_001DC460();
+    int buttons = getInput();
     if (buttons & 0x80) {
         func_001A94A0();
         func_001E5608(3);
@@ -1550,7 +1550,7 @@ void cReplayOverlay::updateMenu()
             playConfirmSound();
             func_001E5608(0);
             static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->func_001A3748())->Unknown428 = 1;
-            func_001DC3C8();
+            ManagerStart();
         } else if (SelectedLine == REPLAY_MENU_EXIT) {
             playConfirmSound();
             if (D_002852F8.getGame()->Replay->Loaded) {
@@ -1618,45 +1618,45 @@ void cReplayOverlay::func_001E5D98()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC4C0__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", callbackWriteStart__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001DC4C0()
+void cReplayOverlay::callbackWriteStart()
 {
     char* settings = reinterpret_cast<char*>(gGameData.getRoster());
     *reinterpret_cast<int*>(settings + 0x288) = 0;
     *reinterpret_cast<int*>(settings + 0x288) = MEM_checksum(settings, 0x290);
-    func_001DC0A8(reinterpret_cast<char*>(settings), 0x290);
+    WriteData(reinterpret_cast<char*>(settings), 0x290);
     D_002852F8.getGame()->Replay->initSave();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC4B8__14cReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", callbackWriteUpdate__14cReplayOverlayi);
 #ifdef SKIP_ASM
-int cReplayOverlay::func_001DC4B8(int remaining)
+int cReplayOverlay::callbackWriteUpdate(int remaining)
 {
     int size = remaining;
     char* buffer = 0;
     if (D_002852F8.getGame()->Replay->getSaveData(&buffer, size)) {
         *reinterpret_cast<int*>(buffer) = 0;
         *reinterpret_cast<int*>(buffer) = MEM_checksum(buffer, size);
-        func_001DC0A8(reinterpret_cast<char*>(buffer), size);
+        WriteData(reinterpret_cast<char*>(buffer), size);
         return 1;
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC4A8__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", callbackWriteFailed__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001DC4A8()
+void cReplayOverlay::callbackWriteFailed()
 {
     D_002852F8.getGame()->Replay->func_00199660();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC4B0__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", callbackWriteEnd__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001DC4B0()
+void cReplayOverlay::callbackWriteEnd()
 {
     D_002852F8.getGame()->Replay->func_001996B0();
 }
@@ -1763,10 +1763,10 @@ void tUnknownView::func_001E61F8(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC460__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", getInput__14cReplayOverlay);
 #ifdef SKIP_ASM
 // 83.6%: checked against the assembly; retail keeps the pad in $a0 where this uses $v1
-int cReplayOverlay::func_001DC460()
+int cReplayOverlay::getInput()
 {
     return reinterpret_cast<tUnknownPad*>(D_002C5128)->takePressed();
 }
@@ -1780,17 +1780,17 @@ void cReplayOverlay::func_001DC440()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC448__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", onCancel__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001DC448()
+void cReplayOverlay::onCancel()
 {
     func_001A94A0();
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", func_001DC450__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", onAccept__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::func_001DC450()
+void cReplayOverlay::onAccept()
 {
     playConfirmSound();
 }

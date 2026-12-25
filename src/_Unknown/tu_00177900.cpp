@@ -297,7 +297,7 @@ int cFE3DStartScreen::func_0016DC60()
     if (UnknownB50) {
         UnknownB50->func_0016AF18();
         if (func_0016AEF0(reinterpret_cast<const int*>(UnknownB50))) {
-            UnknownB50->func_001DC310();
+            UnknownB50->cleanUp();
             delete UnknownB50;
             UnknownB50 = 0;
             UnknownB3C->func_00168290();
@@ -305,7 +305,7 @@ int cFE3DStartScreen::func_0016DC60()
             return 4;
         }
         if (UnknownB50->Unknown180) {
-            UnknownB50->func_001DC310();
+            UnknownB50->cleanUp();
             delete UnknownB50;
             UnknownB50 = 0;
         }
@@ -2442,7 +2442,7 @@ int cFE3DCharCustScreen::func_0016DC60()
     case 3:
         UnknownBCC->func_0016AF18();
         if (UnknownBCC->Unknown180) {
-            UnknownBCC->func_001DC310();
+            UnknownBCC->cleanUp();
             int failed = *reinterpret_cast<int*>(reinterpret_cast<char*>(UnknownBCC) + 0x1C);
             delete UnknownBCC;
             UnknownBCC = 0;

@@ -12,113 +12,113 @@ class cMCOverlayManager {
 public:
     cMCOverlayManager();
 
-    void func_001D87A8(int mode);
-    void func_001D87E8(int slot);
-    void func_001D88B0();
-    void func_001D8908();
-    void func_001D8960();
-    void func_001D89E8();
-    void func_001D8A50();
-    void func_001D8AB8();
-    void func_001D8B28();
-    void func_001D8C08();
-    void func_001D8C90();
-    void func_001D8D20();
+    void writeSetFileType(int mode);
+    void setTitleString(int slot);
+    void drawCheckCards();
+    void drawCheckCardsWait();
+    void drawDeleteConfirm();
+    void drawDeleteStartWait();
+    void drawDeleteProgress();
+    void drawDeleteDone();
+    void drawDeleteFailed();
+    void drawOverwriteConfirm();
+    void drawNoCardsError();
+    void drawCardInvalid();
     void func_001D8DB0();
-    void func_001D8E40();
-    void func_001D8E98();
-    void func_001D8F28();
-    void func_001D8F98();
-    void func_001D90E0();
-    void func_001D91C0();
-    void func_001D9298();
-    void func_001D9378();
-    void func_001D93E8();
-    void func_001D9488();
-    void func_001D9538(int index);
-    void func_001D9548(int slot, unsigned short* title); // the text of a save slot
-    void func_001D9840();
-    void func_001D98B8();
-    void func_001D9D78();
-    void func_001D9DC8(); // does what the current state asks for
-    void func_001DA170();
+    void drawReadingCard();
+    void drawFormatConfirm();
+    void drawFormatProgress();
+    void drawFormatFailed();
+    void drawSaveFailed();
+    void drawSaveDone();
+    void drawLoadFailed();
+    void drawLoadDone();
+    void drawSaveTooBig();
+    void drawNoFreeBlocks();
+    void clearSlotName(int index);
+    void getSlotText(int slot, unsigned short* title); // the text of a save slot
+    void ManagerGainState();
+    void ManagerLoseState();
+    void drawFileScreen();
+    void drawManagerState(); // does what the current state asks for
+    void UpdateCheckCardsWait();
     void func_001DA780();
-    void func_001DAA48();
-    void func_001DAAB0();
-    void func_001DAE38();
-    void func_001DB4D0();
-    void func_001DA198();
-    void func_001DA598();
-    void func_001DA7A8();
-    void func_001DA2B8();
-    void func_001DA380(int choice);
-    void func_001DA948();
-    void func_001DAB60();
-    void func_001DAC10();
-    void func_001DACC0();
-    void func_001DAD88();
-    void func_001DAEE0();
-    void func_001D98F0(); // the update
-    void func_001DB018();
-    void func_001DB8C0();
-    void func_001DB538();
-    void func_001DB6B0();
-    void func_001DB760();
-    void func_001DBCA8();
-    void func_001DBE60();
-    void func_001DBF10();
-    void func_001DBFC0();
-    void func_001DB5E8();
-    void func_001DBC40();
-    void func_001DBDD0();
-    void func_001DBDF8();
-    void func_001D9670(int state);
-    void func_001DC0A8(char* data, int size);
-    void func_001DC0C8();
-    void func_001DC110(char* data, int size);
-    void func_001DC130();
-    void func_001DC178();
-    void func_001DC2C8();
-    void func_001DC2E8();
-    void func_001DC310();
-    void func_001DC318(int size);
-    void func_001DC338();
-    void func_001DC340(int mode);
-    void func_001DC378(int size);
-    void func_001DC398();
-    int func_001DC3A0();
-    bool func_001DC3A8();
-    bool func_001DC3B8();
-    void func_001DC3C8();
+    void UpdateFormatProgress();
+    void UpdateFormatFailed();
+    void UpdateCreateFile();
+    void UpdateSaveClosing();
+    void UpdateCheckCards();
+    void UpdateCardInvalid();
+    void UpdateReadingCard();
+    void UpdateNoCardsError();
+    void CheckForCard(int choice);
+    void UpdateFormatConfirm();
+    void UpdateSaveFailed();
+    void UpdateSaveTooBig();
+    void UpdateNoFreeBlocks();
+    void UpdateSaveDone();
+    void UpdateSaveProgress();
+    void update(); // the update
+    void UpdateSave();
+    void UpdateLoad();
+    void UpdateLoadFailed();
+    void UpdateLoadStart();
+    void UpdateLoadProgress();
+    void UpdateDeleteConfirm();
+    void UpdateDeleteFailed();
+    void UpdateDeleteDone();
+    void UpdateOverwriteConfirm();
+    void UpdateLoadDoneWait();
+    void UpdateLoadClosing();
+    void UpdateDeleteStartWait();
+    void UpdateDeleteProgress();
+    void SetState(int state);
+    void WriteData(char* data, int size);
+    void WriteFailed();
+    void ReadData(char* data, int size);
+    void ReadFailed();
+    void SettingsWriteStart();
+    void popState();
+    void pushState();
+    void cleanUp();
+    void readSetSize(int size);
+    void readClose();
+    void readSetFileType(int mode);
+    void writeSetSize(int size);
+    void writeClose();
+    int canCancel();
+    bool isManagerLoaded();
+    bool isManagerDone();
+    void ManagerStart();
 
     virtual ~cMCOverlayManager();
-    virtual void func_001DC4C0();
-    virtual int func_001DC4B8(int remaining); // writes the next part
-    virtual void func_001DC4B0();
-    virtual void func_001DC4A8(); // the write failed
-    virtual void func_001DC4A0();
-    virtual void func_001DC498();
-    virtual int func_001DC490(int remaining); // reads the next part
-    virtual int func_001DC488();
-    virtual void func_001DC480(); // the read failed
+    virtual void callbackWriteStart();
+    virtual int callbackWriteUpdate(int remaining); // writes the next part
+    virtual void callbackWriteEnd();
+    virtual void callbackWriteFailed(); // the write failed
+    virtual void callbackLoadStart();
+    virtual void callbackReadStart();
+    virtual int callbackReadUpdate(int remaining); // reads the next part
+    virtual int callbackReadEnd();
+    virtual void callbackReadFailed(); // the read failed
     // Shows a question with up to two answers.
-    virtual void func_001DC478(const unsigned short* text, const unsigned short* first, const unsigned short* second,
+    virtual void drawQuestion(const unsigned short* text, const unsigned short* first, const unsigned short* second,
                                int flag);
-    virtual void func_001DC470(const unsigned short* text); // shows a message
-    virtual void func_001DC468();
-    virtual void func_001D9078();
-    virtual int func_001DC460();
-    virtual void func_001DC458();
-    virtual void func_001DC450();
-    virtual void func_001DC448();
+    virtual void drawMessage(const unsigned short* text); // shows a message
+    virtual void drawSaveScreen();
+    virtual void drawSaving();
+    virtual int getInput();
+    virtual void drawCardWarning();
+    virtual void onAccept();
+    virtual void onCancel();
     virtual void func_001DC440();
     virtual void func_001DC418();
     virtual void func_001DC3F0();
     virtual void func_001DC3E8();
     virtual void func_001DC3E0();
-    virtual void func_001DC3D8();
-    virtual void func_001D9230();
-    virtual void func_001DB610();
+    virtual void drawLoadScreen();
+    virtual void drawLoading();
+    virtual void UpdateLoadDone();
 
     /* 0x000 */ int Unknown00; // the card's use: func_00210ED8's argument
     /* 0x004 */ int Unknown04;

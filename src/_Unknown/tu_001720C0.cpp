@@ -1364,7 +1364,7 @@ int cFE3DSavePopup::func_001746E0(int buttons)
         switch (Unknown1C) {
         case 2:
             if (func_0016AEF0(reinterpret_cast<const int*>(UnknownF4))) {
-                UnknownF4->func_001DC310();
+                UnknownF4->cleanUp();
                 delete UnknownF4;
                 UnknownF4 = 0;
                 if (Unknown48) {
@@ -1374,14 +1374,14 @@ int cFE3DSavePopup::func_001746E0(int buttons)
             }
         case 0:
             if (UnknownF4->Unknown180) {
-                UnknownF4->func_001DC310();
+                UnknownF4->cleanUp();
                 delete UnknownF4;
                 UnknownF4 = 0;
             }
             break;
         case 1:
             if (UnknownF4->Unknown180) {
-                UnknownF4->func_001DC310();
+                UnknownF4->cleanUp();
                 delete UnknownF4;
                 UnknownF4 = 0;
             }

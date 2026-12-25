@@ -1947,7 +1947,7 @@ void cPauseMenuOverlay::renderFront()
 {
     if (!UnknownCC) {
         if (SaveState == 2) {
-            func_001D9DC8();
+            drawManagerState();
         } else {
             tPauseMenu* menu = Stack[Depth];
             if (menu->OnSelect) {
@@ -1966,13 +1966,13 @@ void cPauseMenuOverlay::updateOverlay()
 {
     func_001AAE20();
     if (SaveState == 2) {
-        func_001D98F0();
+        update();
         if (Unknown44 == 1) {
             if (mCanCancel) {
                 gGameData.func_00152FC8();
             }
             SaveState = 0;
-            func_001D98B8();
+            ManagerLoseState();
         }
         return;
     }
@@ -1994,13 +1994,13 @@ void cPauseMenuOverlay::updateOverlay()
                 gGameData.func_001560D8(i);
             }
             TitleText = 0xB1;
-            func_001D9840();
+            ManagerGainState();
             *reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown16C) + 0x24) = 0x1274;
             Unknown28 = 0x20DFC;
             ASSERT(this);
-            func_001D87A8(1);
-            func_001D98F0();
-            func_001DC3C8();
+            writeSetFileType(1);
+            update();
+            ManagerStart();
             return;
         }
         if (Unknown3FC) {
@@ -3466,7 +3466,7 @@ void cRaceResultsOverlay::renderFront()
         return;
     }
     if (SaveState == 2) {
-        func_001D9DC8();
+        drawManagerState();
         return;
     }
     cResultsOverlay::renderFront();
@@ -3509,7 +3509,7 @@ void cRaceResultsOverlay::updateOverlay()
         cResultsOverlay::NumPrompts = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1C8);
     }
     if (SaveState == 2) {
-        func_001D98F0();
+        update();
         bool ready = Unknown44 == 1;
         if (!ready) {
             return;
@@ -3522,7 +3522,7 @@ void cRaceResultsOverlay::updateOverlay()
             SaveState = 0;
             ASSERT(this);
         }
-        func_001D98B8();
+        ManagerLoseState();
         return;
     }
     cResultsOverlay::updateOverlay();
@@ -3541,12 +3541,12 @@ void cRaceResultsOverlay::updateOverlay()
         if (result == 1 && SaveState == 1) {
             SaveState = 2;
             TitleText = 0xB1;
-            func_001D9840();
+            ManagerGainState();
             *reinterpret_cast<int*>(reinterpret_cast<char*>(Unknown16C) + 0x24) = 0x1274;
             Unknown28 = 0x20DFC;
-            func_001D87A8(1);
-            func_001D98F0();
-            func_001DC3C8();
+            writeSetFileType(1);
+            update();
+            ManagerStart();
             return;
         }
         gGameData.func_00152FC8();
@@ -4537,13 +4537,13 @@ void cSaveOverlay::drawRect(const tARGB& colour, float x, float y, float w, floa
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B4A78);
+INCLUDE_ASM("ui/overlayman", drawSaving);
 #ifdef SKIP_ASM
 // 80.6%: 24 bytes shorter; retail loads the constants in another order (checked against the assembly; the
 // checker's constant message is from the order of the literals)
 // Draws the box shown while the memory card is written: the message, a bar of fifteen divisions filled to the
 // progress, and whatever the dialogue draws over it.
-extern "C" void func_001B4A78(cSaveOverlay* overlay)
+extern "C" void drawSaving(cSaveOverlay* overlay)
 {
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
@@ -4578,13 +4578,13 @@ extern "C" void func_001B4A78(cSaveOverlay* overlay)
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     overlay->func_001A9CA0(2, 136.0f, 180.0f - 0.5f, 348.0f, height);
-    overlay->func_001DC458();
+    overlay->drawCardWarning();
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B4D90__12cSaveOverlay);
+INCLUDE_ASM("ui/overlayman", drawCardWarning__12cSaveOverlay);
 #ifdef SKIP_ASM
-void cSaveOverlay::func_001B4D90()
+void cSaveOverlay::drawCardWarning()
 {
     D_00295E90.func_0011ED18(0x13);
     cUnknown19AA08 box;
@@ -4598,13 +4598,13 @@ void cSaveOverlay::func_001B4D90()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B4E90);
+INCLUDE_ASM("ui/overlayman", drawSaveScreen);
 #ifdef SKIP_ASM
 // 76.0%: checked against the assembly; registers; retail also loads the card's slot number before the call of
 // func_00211DA0 and does not use it
 void func_0016C040(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
-extern "C" void func_001B4E90(cSaveOverlay* overlay)
+extern "C" void drawSaveScreen(cSaveOverlay* overlay)
 {
     tARGB normal(1.0f, 1.0f, 1.0f, 1.0f);
     tARGB faded(0.5f, 1.0f, 1.0f, 1.0f);
@@ -4671,7 +4671,7 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
     float y = 168.0f;
     unsigned short title[0x80];
     for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0x10); i++) {
-        overlay->func_001D9548(i, title);
+        overlay->getSlotText(i, title);
         if (i == overlay->cMCOverlayManager::Unknown2C) {
             if (textLength(title)) {
                 D_00295E90.func_0011ED18(0xA);
@@ -4723,11 +4723,11 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5750__12cSaveOverlayPCUsT1T1i);
+INCLUDE_ASM("ui/overlayman", drawQuestion__12cSaveOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 // 86.3%: checked against the assembly; float registers and the order of the sums
 // Draws a question in a box with up to two answers under it, each with its button's picture.
-void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
+void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)
 {
     D_00295E90.func_0011ED18(0x12);
@@ -4799,11 +4799,11 @@ void cSaveOverlay::func_001B5750(const unsigned short* title, const unsigned sho
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B5BD8__12cSaveOverlayPCUs);
+INCLUDE_ASM("ui/overlayman", drawMessage__12cSaveOverlayPCUs);
 #ifdef SKIP_ASM
 // 96.2%: checked against the assembly; float registers differ
 // Draws a message in a box in the middle of the screen.
-void cSaveOverlay::func_001B5BD8(const unsigned short* message)
+void cSaveOverlay::drawMessage(const unsigned short* message)
 {
     D_00295E90.func_0011ED18(0x12);
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -4990,9 +4990,9 @@ INCLUDE_ASM("ui/overlayman", _$_17cCountdownOverlay);
 
 INCLUDE_ASM("ui/overlayman", __17cCountdownOverlay);
 
-INCLUDE_ASM("ui/overlayman", func_001B6280__17cPauseMenuOverlay);
+INCLUDE_ASM("ui/overlayman", callbackWriteFailed__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-void cPauseMenuOverlay::func_001B6280()
+void cPauseMenuOverlay::callbackWriteFailed()
 {
 }
 #endif
@@ -5012,11 +5012,11 @@ int cPauseMenuOverlay::callbackWriteUpdate(int remaining)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B6298__17cPauseMenuOverlay);
+INCLUDE_ASM("ui/overlayman", callbackWriteStart__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-void cPauseMenuOverlay::func_001B6298()
+void cPauseMenuOverlay::callbackWriteStart()
 {
-    func_001DC178();
+    SettingsWriteStart();
 }
 #endif
 
@@ -5034,9 +5034,9 @@ INCLUDE_ASM("ui/overlayman", _$_20cViewHiScoresOverlay);
 
 INCLUDE_ASM("ui/overlayman", __20cViewHiScoresOverlayi);
 
-INCLUDE_ASM("ui/overlayman", func_001B6C18__19cRaceResultsOverlay);
+INCLUDE_ASM("ui/overlayman", callbackWriteFailed__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-void cRaceResultsOverlay::func_001B6C18()
+void cRaceResultsOverlay::callbackWriteFailed()
 {
 }
 #endif
@@ -5056,11 +5056,11 @@ int cRaceResultsOverlay::callbackWriteUpdate(int remaining)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B6C30__19cRaceResultsOverlay);
+INCLUDE_ASM("ui/overlayman", callbackWriteStart__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-void cRaceResultsOverlay::func_001B6C30()
+void cRaceResultsOverlay::callbackWriteStart()
 {
-    func_001DC178();
+    SettingsWriteStart();
 }
 #endif
 
@@ -5078,10 +5078,10 @@ INCLUDE_ASM("ui/overlayman", setRowHeight__15cResultsOverlayif);
 
 INCLUDE_ASM("ui/overlayman", _$_15cResultsOverlay);
 
-INCLUDE_ASM("ui/overlayman", func_001B7028__12cSaveOverlay);
+INCLUDE_ASM("ui/overlayman", getInput__12cSaveOverlay);
 #ifdef SKIP_ASM
 // 84.0%: checked against the assembly; retail has the pad in a0; ours takes v1
-int cSaveOverlay::func_001B7028()
+int cSaveOverlay::getInput()
 {
     ASSERT(D_002C5128);
     return reinterpret_cast<tOverlayPadView*>(D_002C5128)->takePressed();

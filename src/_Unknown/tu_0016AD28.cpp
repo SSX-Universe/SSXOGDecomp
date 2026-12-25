@@ -50,7 +50,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
     Unknown4198 = 0;
     Unknown17C = &module->Unknown400;
     Unknown18C = screen->func_0016C598(0);
-    func_001D9840();
+    ManagerGainState();
     if (saving) {
         switch (mode) {
         case 1:
@@ -59,7 +59,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
             Unknown194 = 0xB1;
             break;
         }
-        func_001D87A8(mode);
+        writeSetFileType(mode);
     } else {
         switch (mode) {
         case 0:
@@ -77,8 +77,8 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
         Unknown16C->func_00210ED8(mode);
         Unknown04 = 0;
     }
-    func_001D98F0();
-    func_001DC3C8();
+    update();
+    ManagerStart();
 }
 #endif
 
@@ -86,7 +86,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", _$_14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 cFE3DMCOverlay::~cFE3DMCOverlay()
 {
-    func_001D98B8();
+    ManagerLoseState();
     Unknown178->func_0016C598(Unknown18C);
 }
 #endif
@@ -112,7 +112,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AEF8__14cFE3DMCOverlay);
 void cFE3DMCOverlay::func_0016AEF8()
 {
     if (Unknown190 == 1) {
-        cMCOverlayManager::func_001DB610();
+        cMCOverlayManager::UpdateLoadDone();
     }
 }
 #endif
@@ -122,7 +122,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF18__14cFE3DMCOverlay);
 void cFE3DMCOverlay::func_0016AF18()
 {
     ASSERT(Unknown2C < 0 || Unknown2C < Unknown16C->MaxFiles);
-    func_001D98F0();
+    update();
     if (stateIs(Unknown44, 1)) {
         Unknown180 = 1;
     } else if (stateIs(Unknown44, 0x1F) && Unknown190 != 1) {
@@ -145,7 +145,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98__14cFE3DMCOverlayi);
 void cFE3DMCOverlay::func_0016AF98(int arg)
 {
     int layer = D_002913B0.Unknown14;
-    func_001D9DC8();
+    drawManagerState();
     D_00295E90.func_0011ED18(layer);
 }
 #endif
@@ -160,7 +160,7 @@ extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
     ASSERT(overlay->Unknown16C->MaxFiles < 9);
     unsigned short names[8][0x40];
     for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
-        overlay->func_001D9548(i, names[i]);
+        overlay->getSlotText(i, names[i]);
     }
     unsigned short* titles[8];
     for (int j = 7; j >= 0; j--) {
@@ -341,7 +341,7 @@ extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
     func_0016B2D8(overlay);
     unsigned short title[0x40];
     for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
-        overlay->func_001D9548(i, title);
+        overlay->getSlotText(i, title);
     }
     unsigned short* titles[1];
     titles[0] = title;
@@ -444,12 +444,12 @@ void cFE3DMCOverlay::func_0016BCE8()
     switch (Unknown190) {
     case 1:
         MEM_fill(Unknown419C, 0, 0x1274);
-        func_001DC110(Unknown419C, 0x1274);
+        ReadData(Unknown419C, 0x1274);
         break;
     case 0:
         Unknown4198 = D_0027BEF4[0];
         Unknown188 = 1;
-        func_001DC110(Unknown4198, 0x290);
+        ReadData(Unknown4198, 0x290);
         break;
     }
 }
@@ -481,7 +481,7 @@ int cFE3DMCOverlay::func_0016BD88(int size)
             Unknown4198 += Unknown19C;
         }
         if (size > 0) {
-            func_001DC110(reinterpret_cast<char*>(&Unknown198), size < 0x4001 ? size : 0x4000);
+            ReadData(reinterpret_cast<char*>(&Unknown198), size < 0x4001 ? size : 0x4000);
         }
         return 1;
     }
@@ -536,7 +536,7 @@ void cFE3DMCOverlay::func_0016BF38()
     case 0:
         break;
     case 1:
-        func_001DC178();
+        SettingsWriteStart();
         break;
     }
 }
@@ -619,7 +619,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C028__FP17cMCOverlayManager);
 #ifdef SKIP_ASM
 void func_0016C028(cMCOverlayManager* manager)
 {
-    manager->cMCOverlayManager::func_001D9078();
+    manager->cMCOverlayManager::drawSaving();
 }
 #endif
 
@@ -627,7 +627,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C030__FP17cMCOverlayManager);
 #ifdef SKIP_ASM
 void func_0016C030(cMCOverlayManager* manager)
 {
-    manager->cMCOverlayManager::func_001D9230();
+    manager->cMCOverlayManager::drawLoading();
 }
 #endif
 

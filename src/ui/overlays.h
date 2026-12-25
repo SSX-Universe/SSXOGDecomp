@@ -255,13 +255,13 @@ public:
     cSaveOverlay();
     virtual ~cSaveOverlay() {}
 
-    int func_001B7028(); // the buttons pressed on the last pad that was read
+    int getInput(); // the buttons pressed on the last pad that was read
     bool func_001B7048();
-    void func_001B5BD8(const unsigned short* message); // draws it in a box
+    void drawMessage(const unsigned short* message); // draws it in a box
     // Draws it with the answers under it.
-    void func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no, int flag);
+    void drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no, int flag);
     void drawRect(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
-    void func_001B4D90();
+    void drawCardWarning();
     void func_001B7058(int arg);
 
     /* 0x178 */ int SaveState; // the screen shown; descriptive name
@@ -319,10 +319,10 @@ public:
     void func_001ADA48(); // the options page
     void func_001ACE08();
     // Overrides of the memory card dialogue.
-    void func_001B6280();
+    void callbackWriteFailed();
     void callbackWriteEnd();
     int callbackWriteUpdate(int remaining);
-    void func_001B6298();
+    void callbackWriteStart();
 
     /* 0x180 */ tPauseMenu Menus[2];
     /* 0x3F0 */ tPauseMenu* Stack[2];
@@ -349,10 +349,10 @@ public:
     void func_001B0688();
     void func_001B09B8();
     void func_001B0AA8();
-    void func_001B6C18();
+    void callbackWriteFailed();
     void callbackWriteEnd();
     int callbackWriteUpdate(int remaining);
-    void func_001B6C30();
+    void callbackWriteStart();
 
     char Unknown1C4[0xE0];
 };
