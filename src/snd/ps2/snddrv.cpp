@@ -265,7 +265,8 @@ extern "C" void SNDDRV_mirrorgains(int angle, signed char* x, signed char* y, in
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 #ifdef SKIP_ASM
-// 72.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 82.1%: the loop over several voices keeps the channel count in other registers, and retail extends the two old
+// levels after loading them unsigned
 // Works out each voice's speaker levels from the sound's azimuth, then sets the volume.
 extern "C" void SNDPLATFORM_set3dpos(int key)
 {
@@ -278,7 +279,10 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
             SndDrvPs2.voice[chan->voices[i]].left = 0x5F;
             SndDrvPs2.voice[chan->voices[i]].right = 0x5F;
         }
-    } else if (plat->numchan == 1) {
+        SNDPLATFORM_setvol(key);
+        return;
+    }
+    if (plat->numchan == 1) {
         SNDDRV_azimuthgains(chan->azimuth, &plat->left);
         if (plat->rendermode & 0x40) {
             SNDDRV_mirrorgains(chan->azimuth, &plat->right, &plat->left, plat->prevright, plat->prevleft);
