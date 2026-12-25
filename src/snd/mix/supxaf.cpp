@@ -156,7 +156,9 @@ extern "C" int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp
 
 INCLUDE_ASM("snd/mix/supxaf", func_00230F20);
 #ifdef SKIP_ASM
-// 83.34%: same logic, checked against the assembly; register choice and instruction order differ
+// 83.34%: same logic, checked against the assembly; register choice and instruction order differ. compare_run.py's
+// "differs" is from the tool: it compares scratch registers at the decode callback, and cannot map our object's local
+// SFILTER_unpackxalfloop (.text+0x280) to retail's address.
 // Decodes looped XA up to the loop's start block, then saves the history and hands over to SFILTER_unpackxalfloop.
 extern "C" int func_00230F20(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
