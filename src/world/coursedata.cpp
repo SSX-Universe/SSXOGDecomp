@@ -804,8 +804,6 @@ tSphereTreeList* cCourseData::getSphereTreeInfo(tInstanceId id)
 
 INCLUDE_ASM("world/coursedata", func_00223748);
 #ifdef SKIP_ASM
-// 96.7%: checked against the assembly; the behaviour is the same; the result is always 0 (only the look-up is left
-// of the function).
 extern "C" int func_00223748(cCourseData* table, tInstanceId id)
 {
     tPS2TGroup* group = table->getSection(id.Section);
