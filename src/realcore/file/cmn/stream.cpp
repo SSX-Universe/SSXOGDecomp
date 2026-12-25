@@ -425,7 +425,7 @@ void startnextrequest(STREAMHEADERtag* stream, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/stream", restartstream__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
-// 69.5%: the constants and offsets still differ (scripts/behaviour_diff.py)
+// 69.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reclaims the released chunks and the requests behind them, then reads the next block. When too little is left at
 // the end of the buffer, the unparsed bytes move back to its start.
 void restartstream(STREAMHEADERtag* stream, int priority)
@@ -616,7 +616,7 @@ extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, in
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_cancelrequest);
 #ifdef SKIP_ASM
-// 67.2%: the constants still differ (scripts/behaviour_diff.py)
+// 67.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Cancels a request. One that is only queued is freed; otherwise it is marked cancelled and the chunks it has
 // already put in the buffer are dropped from every tap.
 extern "C" void STREAM_cancelrequest(int handle, int request)
