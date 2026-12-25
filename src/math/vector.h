@@ -37,15 +37,19 @@ struct t3Vector : t3vect {
     // cRollerNode::update), so the copy constructor is the programmer's, as the assignment is.
     t3Vector(const t3Vector& v)
     {
-        Vector.X = v.Vector.X;
-        Vector.Y = v.Vector.Y;
-        Vector.Z = v.Vector.Z;
+        float* o = &Vector.X;
+        o[0] = v.Vector.X;
+        o[1] = v.Vector.Y;
+        o[2] = v.Vector.Z;
     }
+    // The three vector constructors below write through a float pointer, as t4Vector(x, y, z, w) does: only so do
+    // the functions that need it match (the stores don't hold back retail's loads of ints and pointers).
     t3Vector(float ix, float iy, float iz)
     {
-        Vector.X = ix;
-        Vector.Y = iy;
-        Vector.Z = iz;
+        float* o = &Vector.X;
+        o[0] = ix;
+        o[1] = iy;
+        o[2] = iz;
     }
     // The copy goes through plain floats, not the Vector members: retail schedules these loads and stores as
     // independent of the int members copied around them (bxSphereTree::operator=), which GCC only does for
@@ -184,10 +188,11 @@ struct __attribute__((aligned(16))) t4Vector : t4vect {
     }
     t4Vector(const t3Vector& v, float w_)
     {
-        Vector.X = v.Vector.X;
-        Vector.Y = v.Vector.Y;
-        Vector.Z = v.Vector.Z;
-        Vector.W = w_;
+        float* o = &Vector.X;
+        o[0] = v.Vector.X;
+        o[1] = v.Vector.Y;
+        o[2] = v.Vector.Z;
+        o[3] = w_;
     }
     // Written through a float pointer, not the members: four functions match only so (the stores of a vector made
     // this way don't hold back retail's loads of ints and pointers, as stores through the union's members would).
