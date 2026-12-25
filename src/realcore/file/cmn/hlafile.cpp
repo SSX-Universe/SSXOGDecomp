@@ -209,7 +209,7 @@ extern "C" void loadfileopencallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_init__Fii);
 #ifdef SKIP_ASM
-// 77.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 94.0%: retail copies the thread lock to a second register before the loop
 // Allocates the requests, 256 at most.
 void ASYNCFILE_init(int requests, int memtype)
 {
@@ -221,12 +221,22 @@ void ASYNCFILE_init(int requests, int memtype)
             REAL__MEM_alloc("ASYNCFILE", requests * sizeof(REQUESTSTRUCTtag), memtype));
         freequeue.head = request;
         freequeue.tail = &request[requests - 1];
-        mutex = createThreadLock();
-        for (i = 0; i < requests; i++) {
+        int lock = createThreadLock();
+        i = 0;
+        // A goto loop, and mutex set on both paths of its guard: retail has no loop optimisation here.
+        if (i < requests) {
+            mutex = lock;
+        loop:
             REQUESTSTRUCTtag* req = &request[i];
             req->id = i;
             req->nextreq = &request[i + 1];
             req->fop = 0;
+            i++;
+            if (i < requests) {
+                goto loop;
+            }
+        } else {
+            mutex = lock;
         }
         request[requests - 1].nextreq = 0;
     }
@@ -622,7 +632,6 @@ extern "C" int FILE_unpack(const unsigned char* data, void* dest)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", REAL__unpacksize_wrapper_);
 #ifdef SKIP_ASM
-// 42.4%: checked against the assembly; the same logic. Retail compiles the switch to compares, ours to a jump table; agrees with retail when run (100 trials, 22% covered)
 // The unpacked size from the header of packed data, 0 when it is not packed.
 extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
 {
@@ -642,6 +651,9 @@ extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
         case 0x46:
             result = getm(data + 2, 3);
             break;
+        // No such value: it only makes the range too wide for a jump table, and its test is optimised away.
+        case 0x100:
+            break;
         }
     }
     return result;
@@ -650,7 +662,6 @@ extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", FILE_unpacksizebytype);
 #ifdef SKIP_ASM
-// 42.4%: checked against the assembly; the same logic. Retail compiles the switch to compares, ours to a jump table; agrees with retail when run (100 trials, 22% covered)
 // The same as REAL__unpacksize_wrapper_.
 extern "C" int FILE_unpacksizebytype(const unsigned char* data)
 {
@@ -669,6 +680,9 @@ extern "C" int FILE_unpacksizebytype(const unsigned char* data)
         case 0x34:
         case 0x46:
             result = getm(data + 2, 3);
+            break;
+        // No such value: it only makes the range too wide for a jump table, and its test is optimised away.
+        case 0x100:
             break;
         }
     }

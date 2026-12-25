@@ -14,7 +14,7 @@ static inline void constrain(unsigned int* addr, int* size)
 
 INCLUDE_ASM("snd/cmn/smemman", SNDMEMI_allocz);
 #ifdef SKIP_ASM
-// 78.4%: same logic, checked against the assembly; register choice and instruction order differ
+// 97.4%: one delay slot: retail clears v0 in the branch to the shared 'return 0'
 // Takes the lowest gap that is big enough, below the first allocation or between two, else the space above the last one.
 // The records are kept at the top of the heap, counting down. 0 when there is no room.
 extern "C" void* SNDMEMI_allocz(int size)
@@ -27,13 +27,13 @@ extern "C" void* SNDMEMI_allocz(int size)
     int left;
     int i = 0;
     int j;
-    int found = 0;
 
     size += 15;
     size &= ~15;
     if (sndgs.mm->nummallocs == 0) {
         addr = 0;
-        if (sndgs.mm->endaddr < size) {
+        space = sndgs.mm->endaddr;
+        if (space < size) {
             return 0;
         }
     } else {
@@ -52,30 +52,30 @@ extern "C" void* SNDMEMI_allocz(int size)
                 for (j = sndgs.mm->nummallocs; j < i; j++) {
                     sndgs.mm->r[j] = sndgs.mm->r[j + 1];
                 }
-                found = 1;
-                break;
+                goto found;
             }
         }
-        if (!found) {
-            prev = &sndgs.mm->r[i + 1];
-            addr = prev->addr + prev->size;
-            space = sndgs.mm->endaddr - addr;
-            if (space < size) {
-                return 0;
-            }
+        prev = &sndgs.mm->r[i + 1];
+        addr = prev->addr + prev->size;
+        space = sndgs.mm->endaddr - addr;
+        if (space < size) {
+            goto fail;
         }
     }
+found:
     rec = &sndgs.mm->r[i];
-    rec->size = size;
     rec->addr = addr;
+    rec->size = size;
     result = sndgs.mm->pheap + addr;
-    sndgs.mm->endaddr -= sizeof(SNDMEMREC);
     sndgs.mm->nummallocs--;
+    sndgs.mm->endaddr -= sizeof(SNDMEMREC);
     left = sndgs.mm->endaddr - (addr + size);
     if (left < sndgs.mm->lowmark) {
         sndgs.mm->lowmark = left;
     }
     return result;
+fail:
+    return 0;
 }
 #endif
 

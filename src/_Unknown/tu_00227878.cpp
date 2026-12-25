@@ -161,14 +161,13 @@ extern "C" void SNDGRAPH_queuenext(int index)
 
 INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_play);
 #ifdef SKIP_ASM
-// 72.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.2%: the order of the first few stores
 // Creates a graph player in a buffer, which also holds its stream, and queues the start node.
 extern "C" int SNDGRAPH_play(SNDGRAPHHEADER* header, const char* name, int leadtime, SNDPLAYOPTS* opts, int requests,
                              int packets, void* buffer, int size)
 {
     SNDGRAPH* graph;
-    char* streammem;
-    int index;
+        int index;
     int i;
 
     if (!sndgs.installed) {
@@ -176,27 +175,27 @@ extern "C" int SNDGRAPH_play(SNDGRAPHHEADER* header, const char* name, int leadt
     }
     for (index = 0; index < 8; index++) {
         if (gSndGraphs[index] == 0) {
-            break;
+            goto found;
         }
     }
-    if (index >= 8) {
-        return -13;
-    }
+    return -13;
+found:
     graph = static_cast<SNDGRAPH*>(buffer);
     graph->header = header;
-    graph->requests = reinterpret_cast<SNDGRAPHREQUEST*>(static_cast<char*>(buffer) + 0xB0);
-    streammem = reinterpret_cast<char*>(graph->requests) + requests * sizeof(SNDGRAPHREQUEST);
+    buffer = static_cast<char*>(buffer) + 0xB0;
+    graph->requests = static_cast<SNDGRAPHREQUEST*>(buffer);
+    buffer = static_cast<char*>(buffer) + requests * sizeof(SNDGRAPHREQUEST);
     size -= 0xB0;
     size -= requests * sizeof(SNDGRAPHREQUEST);
     graph->nodes = header->node;
     graph->repeats = header->repeats;
-    graph->jumptable = reinterpret_cast<unsigned char*>(&header->node[header->numnodes]);
+    graph->jumptable = reinterpret_cast<unsigned char*>(&graph->nodes[header->numnodes]);
+    graph->offsets = reinterpret_cast<int*>(graph->jumptable + header->numrows * header->numkeys);
     graph->leadtime = leadtime;
-    graph->nextjump.node = -1;
     graph->jump.node = -1;
+    graph->nextjump.node = -1;
     graph->jump.mode = 0;
     graph->nextjump.mode = 0;
-    graph->offsets = reinterpret_cast<int*>(graph->jumptable + header->numrows * header->numkeys);
     graph->ended = 0;
     graph->key = 0;
     graph->current = header->start;
@@ -206,7 +205,7 @@ extern "C" int SNDGRAPH_play(SNDGRAPHHEADER* header, const char* name, int leadt
         graph->requests[i].node = 0;
     }
     libc__strcpy_newlib_(graph->name, name);
-    graph->stream = SNDSTRM_create(opts, requests, packets, streammem, size);
+    graph->stream = SNDSTRM_create(opts, requests, packets, buffer, size);
     if (graph->stream < 0) {
         return graph->stream;
     }

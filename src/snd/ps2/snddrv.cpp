@@ -92,17 +92,19 @@ static inline int queuetransfer(const void* src, int dest, int size, int priorit
 
     SNDSYS_entercritical();
     state = spustate();
-    if (++state->transferid == 0) {
-        state->transferid = 1;
+    if (++spustate()->transferid == 0) {
+        spustate()->transferid = 1;
     }
     for (i = 0; i < 8; i++) {
-        if (state->queue[i].id == 0) {
+        volatile SNDSPUTRANSFER* entry = &state->queue[i];
+
+        if (entry->id == 0) {
             state->numtransfers++;
-            state->queue[i].src = src;
-            state->queue[i].id = state->transferid;
-            state->queue[i].dest = dest;
-            state->queue[i].size = size;
-            state->queue[i].priority = priority;
+            entry->src = src;
+            entry->id = state->transferid;
+            entry->dest = dest;
+            entry->size = size;
+            entry->priority = priority;
             SNDSYS_leavecritical();
             return state->transferid;
         }
@@ -146,7 +148,6 @@ extern "C" void SNDDRV_reverbmode(int type, int depth, int param)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_initfx);
 #ifdef SKIP_ASM
-// 78.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets an effect bus up: bit 6 of flags for the SPU2's reverb, bit 5 for the software mixer's effect.
 extern "C" void SNDDRV_initfx(int flags, int type)
 {
@@ -158,20 +159,22 @@ extern "C" void SNDDRV_initfx(int flags, int type)
     }
     if (flags & 0x20) {
         if (type == 0) {
-            sndmix[6] = 0;
             sndmix[4] = 0;
             sndmix[5] = 0;
+            sndmix[6] = 0;
             MIX_freereverb();
         } else {
-            const void* params = D_002A1AC8;
+            const void* params;
 
             if (type == 1) {
                 params = reinterpret_cast<const void*>(fx->Unknown08);
+            } else {
+                params = D_002A1AC8;
             }
             MIX_initreverb(platsettings()->outputrate, params);
-            sndmix[6] = reinterpret_cast<int>(MIXI_rundelay);
             sndmix[4] = reinterpret_cast<int>(MIXI_clearfx);
             sndmix[5] = reinterpret_cast<int>(MIXI_fxsend);
+            sndmix[6] = reinterpret_cast<int>(MIXI_rundelay);
         }
     }
     SNDSYS_leavecritical();
@@ -261,7 +264,8 @@ extern "C" void SNDDRV_mirrorgains(int angle, signed char* x, signed char* y, in
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 #ifdef SKIP_ASM
-// 72.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 82.1%: the loop over several voices keeps the channel count in other registers, and retail extends the two old
+// levels after loading them unsigned
 // Works out each voice's speaker levels from the sound's azimuth, then sets the volume.
 extern "C" void SNDPLATFORM_set3dpos(int key)
 {
@@ -274,7 +278,10 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
             SndDrvPs2.voice[chan->voices[i]].left = 0x5F;
             SndDrvPs2.voice[chan->voices[i]].right = 0x5F;
         }
-    } else if (plat->numchan == 1) {
+        SNDPLATFORM_setvol(key);
+        return;
+    }
+    if (plat->numchan == 1) {
         SNDDRV_azimuthgains(chan->azimuth, &plat->left);
         if (plat->rendermode & 0x40) {
             SNDDRV_mirrorgains(chan->azimuth, &plat->right, &plat->left, plat->prevright, plat->prevleft);
@@ -427,11 +434,12 @@ extern "C" void SNDDRV_startnexttransfer(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuedownload);
 #ifdef SKIP_ASM
-// 84.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 94.4%: the address of the state is one register here, two in retail
 extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int priority)
 {
     if (size & 0x3F) {
-        size = (size + 0x40) & ~0x3F;
+        size += 0x40;
+        size &= ~0x3Fu;
     }
     return queuetransfer(src, dest, size, priority);
 }
@@ -439,26 +447,35 @@ extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int pri
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuelongtransfer);
 #ifdef SKIP_ASM
-// 79.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-// Queues a long transfer in pieces, leaving at least four slots free.
-extern "C" void SNDDRV_queuelongtransfer(const char* src, int dest, int size, int priority)
+// 96.0%: registers differ
+// Queues a long transfer in pieces, leaving at least four slots free. Returns the last piece's id.
+extern "C" int SNDDRV_queuelongtransfer(const char* src, int dest, int size, int priority)
 {
+    int id = 0;
+
     while (size > 0) {
-        int piece = size > 0x2FFF ? 0x3000 : size;
+        int piece = 0x3000;
+        if (size <= 0x2FFF) {
+            piece = size;
+        }
         int rest = size - piece;
         const char* nextsrc = src + piece;
+        int odd = piece & 0x3F;
         int nextdest = dest + piece;
 
         while (8 - spustate()->numtransfers < 5) {
         }
-        if (piece & 0x3F) {
-            piece = (piece + 0x40) & ~0x3F;
+        int length = piece;
+        if (odd) {
+            length += 0x40;
+            length &= ~0x3Fu;
         }
-        queuetransfer(src, dest, piece, priority);
+        id = queuetransfer(src, dest, length, priority);
         src = nextsrc;
         dest = nextdest;
         size = rest;
     }
+    return id;
 }
 #endif
 
@@ -581,21 +598,27 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 #ifdef SKIP_ASM
-// 80.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.6%: the move loop reuses the address of the block found; retail works it out again
 extern "C" int SNDPLATFORM_memfree(void* data)
 {
-    SNDSPUSTATE* state = spustate();
+// Retail addresses the members off the symbol itself, which the inline accessor hides.
+#define SPU (reinterpret_cast<SNDSPUSTATE*>(&SndDrvPs2))
     int mem = reinterpret_cast<int>(data) >> 6;
-    for (int i = 0; i < state->numblocks; i++) {
-        if (state->block[i].addr == mem) {
-            state->numblocks--;
-            for (; i < state->numblocks; i++) {
-                state->block[i] = state->block[i + 1];
+    int i;
+
+    for (i = 0; i < SPU->numblocks; i++) {
+        SNDSPUBLOCK* block = &SPU->block[i];
+
+        if (block->addr == mem) {
+            SPU->numblocks--;
+            for (; i < SPU->numblocks; i++) {
+                SPU->block[i] = SPU->block[i + 1];
             }
             return 0;
         }
     }
     return -8;
+#undef SPU
 }
 #endif
 
