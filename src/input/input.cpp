@@ -20,7 +20,7 @@ extern tPadButtonName D_00285108[49];
 // C string functions (unnamed).
 int func_0025BCF8(const char* text);
 extern "C" int func_0025BF10(const char* a, const char* b, int length);
-extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
+extern "C" int sprintf(char* out, const char* format, ...);
 extern "C" int FILE_exists(const char* path);                   // whether the file exists
 
 INCLUDE_ASM("input/input", func_001810B0);
@@ -229,7 +229,7 @@ INCLUDE_ASM("input/input", func_00181950__19cInputParserUnknowni);
 int cInputParserUnknown::func_00181950(int index)
 {
     char path[0x50];
-    func_0025B630(path, "data/config/btnmap%d.dat", index);
+    sprintf(path, "data/config/btnmap%d.dat", index);
     if (!FILE_exists(path)) {
         return 0;
     }

@@ -50,7 +50,7 @@ void func_0021B4F0(tPS2TGroup* group, int nodes);
 }
 struct tMdrModelFile;
 int* func_0021A870(tMdrModelFile* file);
-extern "C" int func_0025B630(char* out, const char* format, ...);
+extern "C" int sprintf(char* out, const char* format, ...);
 void func_0018DB98(const char* format, ...); // an empty log function
 extern cPathSys D_0028ACF8;
 extern const char D_002C5980[]; // "TGroups"
@@ -167,26 +167,26 @@ extern "C" void func_00221B88(cObjUnknown346488* table, int course)
     }
     if (course == -1) {
         func_0018DB98("Base FE Path: %s\n", "data/feart/track/bxfe3d");
-        func_0025B630(big, "data/feart/track/bxfe3d.big");
-        func_0025B630(wdx, "data/feart/track/bxfe3d.wdx");
-        func_0025B630(wdf, "data/feart/track/bxfe3d.wdf");
-        func_0025B630(wdr, "data/feart/track/bxfe3d.wdr");
-        func_0025B630(wdv, "data/feart/track/bxfe3d.wdv");
-        func_0025B630(wds, "data/feart/track/bxfe3d.wds");
-        func_0025B630(wfx, "data/feart/track/bxfe3d.wfx");
-        func_0025B630(aip, "data/feart/track/bxfe3d.aip");
-        func_0025B630(ssh, "data/feart/track/bxfe3d.ssh");
+        sprintf(big, "data/feart/track/bxfe3d.big");
+        sprintf(wdx, "data/feart/track/bxfe3d.wdx");
+        sprintf(wdf, "data/feart/track/bxfe3d.wdf");
+        sprintf(wdr, "data/feart/track/bxfe3d.wdr");
+        sprintf(wdv, "data/feart/track/bxfe3d.wdv");
+        sprintf(wds, "data/feart/track/bxfe3d.wds");
+        sprintf(wfx, "data/feart/track/bxfe3d.wfx");
+        sprintf(aip, "data/feart/track/bxfe3d.aip");
+        sprintf(ssh, "data/feart/track/bxfe3d.ssh");
     } else {
-        func_0025B630(big, "|data/models/%s.big", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(wdx, "|data/models/%s.wdx", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(wdf, "|data/models/%s.wdf", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(wdr, "|data/models/%s.wdr", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(wdv, "|data/models/%s.wdv", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(wds, "|data/models/%s.wds", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(wfx, "|data/models/%s.wfx", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(aip, "|data/models/%s.aip", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(ssh, "|data/models/%s.ssh", func_0018ADA0(&D_002852F8.Unknown64, course));
-        func_0025B630(lightSsh, "|data/models/%sl.ssh", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(big, "|data/models/%s.big", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(wdx, "|data/models/%s.wdx", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(wdf, "|data/models/%s.wdf", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(wdr, "|data/models/%s.wdr", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(wdv, "|data/models/%s.wdv", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(wds, "|data/models/%s.wds", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(wfx, "|data/models/%s.wfx", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(aip, "|data/models/%s.aip", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(ssh, "|data/models/%s.ssh", func_0018ADA0(&D_002852F8.Unknown64, course));
+        sprintf(lightSsh, "|data/models/%sl.ssh", func_0018ADA0(&D_002852F8.Unknown64, course));
     }
     int cacheSize = 0x28;
     if (D_002852F8.Unknown6F0) {

@@ -23,7 +23,7 @@ extern "C" {
 void FILESYS_addbigsync(const char* path, int flags, int priority, int* handle);
 void FILESYS_delbigsync(int handle, int priority);
 
-void func_0025B630(char* dest, const char* format, ...); // a sprintf
+void sprintf(char* dest, const char* format, ...);
 int func_0023BA54(const void* source, int size); // reads size bytes at any alignment
 void func_0023BA9C(void* dest, int value, int size); // and writes them
 int func_0023B924(const void* data, int size); // a checksum
@@ -390,7 +390,7 @@ void cApplication::Init(const char* name)
     D_002C5AC0 = memoryClass;
     Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
     Unknown64.func_0018ACC8();
-    func_0025B630(Unknown6FC, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
+    sprintf(Unknown6FC, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
     D_002795B8.func_00146BF0();
     D_002795B8.func_00146D08();
 }

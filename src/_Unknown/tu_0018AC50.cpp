@@ -13,7 +13,7 @@ struct tUnknown27E140 {
     /* 0x14 */ const char* Unknown14; // the model's file name
 };
 extern tUnknown27E140 D_0027E140[];
-extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
+extern "C" int sprintf(char* out, const char* format, ...);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0018AC50", __12cAIUnknown64);
@@ -40,7 +40,7 @@ int cAIUnknown64::func_0018ACC8()
     Unknown000 = 0;
     for (int i = 0; i < 11; i++) {
         libc__strcpy_newlib_(Unknown004[Unknown000].Name, D_0027E140[i].Unknown10);
-        func_0025B630(Unknown004[Unknown000].Path, "data/models/%s.big", D_0027E140[i].Unknown14);
+        sprintf(Unknown004[Unknown000].Path, "data/models/%s.big", D_0027E140[i].Unknown14);
         Unknown004[Unknown000].Unknown80 = D_0027E140[i].Unknown00;
         Unknown000++;
     }

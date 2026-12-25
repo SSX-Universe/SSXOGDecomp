@@ -15,7 +15,7 @@
 
 int func_0025BCF8(const char* text); // the length of a text
 extern "C" {
-int func_0025B630(char* out, const char* format, ...); // libc's sprintf
+int sprintf(char* out, const char* format, ...); // libc
 int func_0023E498(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
 }
 
@@ -1204,7 +1204,7 @@ void cFloatMenuItem::render(tRect rect)
 {
     char text[100];
 
-    func_0025B630(text, "%.4f", *Value * ValueScale + ValueOffset);
+    sprintf(text, "%.4f", *Value * ValueScale + ValueOffset);
     textRender(rect, Caption, 0, text);
 }
 #endif
@@ -1282,7 +1282,7 @@ void cAngleMenuItem::render(tRect rect)
 {
     char text[100];
 
-    func_0025B630(text, "%3.2f", *Value * (180.0f / EA::Math::kPi));
+    sprintf(text, "%3.2f", *Value * (180.0f / EA::Math::kPi));
     textRender(rect, Caption, 0, text);
 }
 #endif

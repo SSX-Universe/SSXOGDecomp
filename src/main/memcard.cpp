@@ -12,7 +12,7 @@
 unsigned short* func_0019A998(int id); // the text of a string id
 void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
 unsigned short* func_0019A830(unsigned short* dest, const char* src);
-extern "C" int func_0025B630(char* dest, const char* format, ...); // sprintf
+extern "C" int sprintf(char* dest, const char* format, ...);
 extern "C" int func_0023B924(const void* data, int size); // a checksum of the block
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
@@ -91,7 +91,7 @@ void cMCOverlayManager::func_001D87E8(int slot)
     if (Unknown00 == 0) {
         char name[0x10];
         libc__strcpy_newlib_(name, D_0027E140[D_0027B810.Track].Unknown08);
-        func_0025B630(title, "SSX Replay%d %s", slot + 1, name);
+        sprintf(title, "SSX Replay%d %s", slot + 1, name);
     } else {
         strcpy(title, "SSX Game/Options");
     }

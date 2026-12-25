@@ -26,7 +26,7 @@ struct tUnknown27DDC0 {
 extern tTip D_0027BFE8[70];
 extern tUnknown27DDC0 D_0027DDC0[][4];
 extern cBXAudio* D_002C56E8;
-extern "C" int func_0025B630(char* out, const char* format, ...);
+extern "C" int sprintf(char* out, const char* format, ...);
 tCourseEntry* func_00156F00(struct tCoursePart* part, int value, const struct tCourseEntry* source);
 extern int D_002C4680;
 int func_0023B924(const void* data, int size);
@@ -479,7 +479,7 @@ void tAIUnknownTable::func_00153020()
     Unknown076C = 0;
     for (int i = 0; i < 4; i++) {
         Unknown0744[i] = 0;
-        func_0025B630(Names[i], "PLAYER%d", i + 1);
+        sprintf(Names[i], "PLAYER%d", i + 1);
     }
     for (int j = 0; j < 4; j++) {
         Slots[j].Index = -1;

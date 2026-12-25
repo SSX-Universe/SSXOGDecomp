@@ -12,7 +12,7 @@
 // This game's unit has none of the PathFinder glue that opens Tricky's (pathxSND_play and the player table):
 // the music player is the sound library's own here, and the unit starts with cMusicStream.
 
-extern "C" int func_0025B630(char* out, const char* format, ...); // libc's sprintf
+extern "C" int sprintf(char* out, const char* format, ...); // libc
 
 // The sound library and its music player (unnamed here). By their use: func_00228098 gives the stream of a
 // player (Tricky reads it from its player table), SNDSTRM_pitchmult is Tricky's SNDSTRM_pitchmult, SNDSTRM_vol
@@ -87,11 +87,11 @@ cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor
         }
     }
     char file[0x100];
-    func_0025B630(file, "%s%s", path, mPathData);
+    sprintf(file, "%s%s", path, mPathData);
     D_002C5778->Unknown_2(FILE_size(file) <= 0x2000, "FILE_size(filename) <= MAXMPFSIZE",
                           "source/sound/newsound/musicsys.cpp", 84);
     FILE_loadat(file, mPathFile, sizeof(mPathFile));
-    func_0025B630(file, "%s%s", path, mMusData);
+    sprintf(file, "%s%s", path, mMusData);
     monitor->OPTS_ScaleVol(mPathLevel / 100.0f);
     monitor->OPTS_ScaleVol(0.75f);
     mHandle = func_00227B10(mPathFile, file, 2000, monitor->OPTS_Current(), 10, 300, mpStreamBuffer, size);
@@ -599,7 +599,7 @@ void cMusicSys::MUSIC_LoadLoopBank()
             int index = stream->GetRandomBank();
             ASSERT(mSongInstance);
             char path[0x100];
-            func_0025B630(path, "%s%s", mBasePath, mSongInstance->mLoopData[index]);
+            sprintf(path, "%s%s", mBasePath, mSongInstance->mLoopData[index]);
             ASYNCSYS_QueueLoad(path, bank, mLoopBank, sizeof(mLoopBank));
         }
     }

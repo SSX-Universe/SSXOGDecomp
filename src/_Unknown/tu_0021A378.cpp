@@ -13,7 +13,7 @@
 // a boundary).
 
 extern "C" {
-int func_0025B630(char* out, const char* format, ...); // libc's sprintf
+int sprintf(char* out, const char* format, ...); // libc
 }
 int func_00223380(cObjUnknown346488* world, const char* name); // the first texture of a loaded .ssh
 extern cObjUnknown346488 D_00299CC8;
@@ -120,7 +120,7 @@ void cMdrModel::func_0021A398(const char* name, int hasTextures, const char* tex
 {
     char path[256];
 
-    func_0025B630(path, "%s.mdr", name);
+    sprintf(path, "%s.mdr", name);
     FILE_exists(path);
     int size = FILE_unpacksize(path);
     if (size == 0) {
@@ -138,9 +138,9 @@ void cMdrModel::func_0021A398(const char* name, int hasTextures, const char* tex
     }
     if (hasTextures) {
         if (textureName != 0) {
-            func_0025B630(path, "%s.ssh", textureName);
+            sprintf(path, "%s.ssh", textureName);
         } else {
-            func_0025B630(path, "%s.ssh", name);
+            sprintf(path, "%s.ssh", name);
         }
         int first = func_00223380(&D_00299CC8, path);
         for (int i = 0; i < NumMaterials; i++) {

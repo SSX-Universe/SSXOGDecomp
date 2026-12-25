@@ -25,7 +25,7 @@ void func_00264600(int semaphore);
 void func_001CDDA8(class cUnknown2913B0* graphics);
 void WaitSema(int semaphore);
 void func_002456B8(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
-int func_0025B630(char* out, const char* format, ...); // sprintf
+int sprintf(char* out, const char* format, ...);
 void func_00243A00(short resetMode, short interlace, short outputMode, short fieldMode); // sceGsResetGraph
 }
 void func_001712C0(cUnknown2913B0* graphics, int flag); // flips the pages
@@ -390,7 +390,7 @@ void cUnknown2913B0::func_001C3048()
         float megabytes = static_cast<float>(func_001C2F98(mode->Width, mode->Height, mode->FrameFormat, mode->ZFormat)
                                              << 8)
                           * (1.0f / 1024.0f);
-        func_0025B630(D_002962A8[i].Name, D_002B70C0, mode->Width, mode->Height, bits, megabytes);
+        sprintf(D_002962A8[i].Name, D_002B70C0, mode->Width, mode->Height, bits, megabytes);
     }
 }
 #endif

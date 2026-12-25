@@ -33,7 +33,7 @@ extern char D_002AB678[];
 extern int D_00284E18[];
 extern tAIUnknownTable D_0027A598;
 extern tTrickName D_002780B8[];
-int func_0025B630(char* buffer, const char* format, ...);
+int sprintf(char* buffer, const char* format, ...);
 // The special tricks by the spin (which way and how far) and the flips; the second table for a steep take-off.
 extern unsigned char D_002790A8[][7][4];
 extern unsigned char D_002792F8[][7][4];
@@ -79,7 +79,7 @@ INCLUDE_ASM("_Unknown/tu_001367F8", func_001367F8);
 void func_001367F8(char* text, const tTrickName* trick)
 {
     const tTrickNameDef* name = reinterpret_cast<const tTrickNameDef*>(trick);
-    func_0025B630(text, D_002AB678, D_00278F88[name->rail], D_00278FA0[name->railSpin], D_00278D38[name->takeoff],
+    sprintf(text, D_002AB678, D_00278F88[name->rail], D_00278FA0[name->railSpin], D_00278D38[name->takeoff],
                   D_00278D48[name->orient], D_00278D58[name->spin], D_00278D88[name->reps], D_00278D98[name->flip],
                   D_00278DB0[name->special], D_00278F28[name->postSpin], D_00278FD0[name->grab],
                   D_002C42A0[name->toLate], D_00278FD0[name->lateGrab], D_00278F58[name->land],

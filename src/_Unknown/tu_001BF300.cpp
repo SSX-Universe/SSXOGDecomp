@@ -18,7 +18,7 @@ extern "C" void func_00223058(cObjUnknown346488* course, const t4Vector* positio
 extern "C" void func_001D5D98(cObjUnknown346488* course);
 extern "C" void func_001E8018(cObjUnknown346488* course);
 extern "C" void func_001E84F8(cObjUnknown346488* course);
-extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
+extern "C" int sprintf(char* out, const char* format, ...);
 extern "C" void FILE_exists(const char* name);
 extern "C" void* func_00237128(const char* name, int flags); // loads a file
 void func_001BD9C0(tLightMats* mats); // render/lightman
@@ -147,7 +147,7 @@ INCLUDE_ASM("_Unknown/tu_001BF300", __14cUnknown2B6DB0i);
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    func_0025B630(path, D_002B6D10, func_0018ADA0(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown08));
+    sprintf(path, D_002B6D10, func_0018ADA0(&D_002852F8.Unknown64, D_002852F8.getGame()->Unknown08));
     func_0021A398(path, 1, 0);
 }
 #endif

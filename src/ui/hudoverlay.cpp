@@ -75,7 +75,7 @@ static inline bool isLessonRiding(const cLessonMan* man)
 void func_001A2650(int time, unsigned short* out); // ui/overlayman
 void func_001A2738(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
 void func_0019A8F0(unsigned short* dest, const char* format, ...);
-extern "C" int func_0025B630(char* out, const char* format, ...); // sprintf
+extern "C" int sprintf(char* out, const char* format, ...);
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 extern int D_002C512C; // the layout in use
 extern "C" {
@@ -1057,11 +1057,11 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
         char speed[32];
         char unit[32];
         if (D_0027A598.Unknown0738) {
-            func_0025B630(speed, "%d", static_cast<int>(boarder->Unknown160 * (0.01f * 0.001f * 3600.0f)));
-            func_0025B630(unit, " km/h");
+            sprintf(speed, "%d", static_cast<int>(boarder->Unknown160 * (0.01f * 0.001f * 3600.0f)));
+            sprintf(unit, " km/h");
         } else {
-            func_0025B630(speed, "%d", static_cast<int>(boarder->Unknown160 * 0.022369362f));
-            func_0025B630(unit, " mph");
+            sprintf(speed, "%d", static_cast<int>(boarder->Unknown160 * 0.022369362f));
+            sprintf(unit, " mph");
         }
         const tHUDEntry& entry = hudEntry(27);
         float bounce = func_001BCFF0(rider->Unknown090, 1.5f);
@@ -1095,9 +1095,9 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
                 float fade = (1.0f - time) * alpha;
                 char text[64];
                 if (left_ == 1) {
-                    func_0025B630(text, "FINAL LAP");
+                    sprintf(text, "FINAL LAP");
                 } else {
-                    func_0025B630(text, "%d LAPS TO GO", left_);
+                    sprintf(text, "%d LAPS TO GO", left_);
                 }
                 int textWidth = font->textExtent(text, 0, scale);
                 D_0028AD30.setColour(fade, 1.0f, 224.0f / 255.0f, 35.0f / 255.0f);
@@ -1109,7 +1109,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
     if (Unknown0F4 & 8) {
         const tHUDEntry& entry = hudEntry(23);
         char score[32];
-        func_0025B630(score, "%d", boarder->getUnknown83D0().Unknown70);
+        sprintf(score, "%d", boarder->getUnknown83D0().Unknown70);
         float x = left + entry.Unknown00;
         if (entry.Unknown08 & 8) {
             x -= font->textExtent("SCORE", 0, entry.Unknown0C);
@@ -1292,24 +1292,24 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
             char name[16];
             char reason[48];
             char needed[16];
-            func_0025B630(heading, "MEDAL");
+            sprintf(heading, "MEDAL");
             switch (rider->Unknown094) {
             case 3:
-                func_0025B630(name, "GOLD");
+                sprintf(name, "GOLD");
                 break;
             case 2:
-                func_0025B630(name, "SILVER");
-                func_0025B630(reason, "FOR GOLD");
-                func_0025B630(needed, "%d", Unknown0E8[0]);
+                sprintf(name, "SILVER");
+                sprintf(reason, "FOR GOLD");
+                sprintf(needed, "%d", Unknown0E8[0]);
                 break;
             case 1:
-                func_0025B630(name, "BRONZE");
-                func_0025B630(reason, "FOR SILVER");
-                func_0025B630(needed, "%d", Unknown0E8[1]);
+                sprintf(name, "BRONZE");
+                sprintf(reason, "FOR SILVER");
+                sprintf(needed, "%d", Unknown0E8[1]);
                 break;
             case 0:
-                func_0025B630(reason, "FOR BRONZE");
-                func_0025B630(needed, "%d", Unknown0E8[2]);
+                sprintf(reason, "FOR BRONZE");
+                sprintf(needed, "%d", Unknown0E8[2]);
                 break;
             }
             D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
