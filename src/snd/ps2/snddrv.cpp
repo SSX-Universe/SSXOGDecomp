@@ -158,20 +158,22 @@ extern "C" void SNDDRV_initfx(int flags, int type)
     }
     if (flags & 0x20) {
         if (type == 0) {
-            sndmix[6] = 0;
             sndmix[4] = 0;
             sndmix[5] = 0;
+            sndmix[6] = 0;
             MIX_freereverb();
         } else {
-            const void* params = D_002A1AC8;
+            const void* params;
 
             if (type == 1) {
                 params = reinterpret_cast<const void*>(fx->Unknown08);
+            } else {
+                params = D_002A1AC8;
             }
             MIX_initreverb(platsettings()->outputrate, params);
-            sndmix[6] = reinterpret_cast<int>(MIXI_rundelay);
             sndmix[4] = reinterpret_cast<int>(MIXI_clearfx);
             sndmix[5] = reinterpret_cast<int>(MIXI_fxsend);
+            sndmix[6] = reinterpret_cast<int>(MIXI_rundelay);
         }
     }
     SNDSYS_leavecritical();
@@ -581,21 +583,27 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 #ifdef SKIP_ASM
-// 80.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.6%: the move loop reuses the address of the block found; retail works it out again
 extern "C" int SNDPLATFORM_memfree(void* data)
 {
-    SNDSPUSTATE* state = spustate();
+// Retail addresses the members off the symbol itself, which the inline accessor hides.
+#define SPU (reinterpret_cast<SNDSPUSTATE*>(&SndDrvPs2))
     int mem = reinterpret_cast<int>(data) >> 6;
-    for (int i = 0; i < state->numblocks; i++) {
-        if (state->block[i].addr == mem) {
-            state->numblocks--;
-            for (; i < state->numblocks; i++) {
-                state->block[i] = state->block[i + 1];
+    int i;
+
+    for (i = 0; i < SPU->numblocks; i++) {
+        SNDSPUBLOCK* block = &SPU->block[i];
+
+        if (block->addr == mem) {
+            SPU->numblocks--;
+            for (; i < SPU->numblocks; i++) {
+                SPU->block[i] = SPU->block[i + 1];
             }
             return 0;
         }
     }
     return -8;
+#undef SPU
 }
 #endif
 
