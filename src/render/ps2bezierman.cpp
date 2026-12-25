@@ -4,6 +4,7 @@
 #include "render/bxps2tex.h"
 #include "math/eamath.h"
 #include "realmem.h"
+#include "bx/appman.h"
 
 #ifdef SKIP_ASM
 // Descriptive names: the entry points of the four patch microprograms, by their byte address in VU1 memory. Each
@@ -83,9 +84,170 @@ static inline void writeLods(unsigned long* packet, int at, const tPatchEntry* e
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", func_001D5D98);
-// Not decompiled: goes through the course's groups in view and adds their patches to the lists (it may be a file of
-// its own; 0x6A8 bytes, with AddPatch's choice of list in line).
+INCLUDE_ASM("render/ps2bezierman", func_001D5D98__FP17cObjUnknown346488);
+#ifdef SKIP_ASM
+// The parts of the course that the list builder reads (descriptive names; _Unknown/tu_00221A08.h has the whole
+// classes, and its patch record is not this one).
+struct tBezierNode { // 0x30 bytes; that header's tPS2INode
+    short NumPatches;
+    char Unknown02[0xC];
+    short FirstPatch;
+    char Unknown10[0x20];
+};
+struct tBezierRef {
+    unsigned short Unknown0;
+    unsigned short Index;
+};
+struct tBezierGroup { // that header's tPS2TGroup
+    void* Header;
+    tBezierNode* Nodes;
+    tBezierRef* Refs;
+    void* Instances;
+    tPatchRecord* Patches;
+    char Unknown14[0xC];
+    int NodesInView;
+    int InView;
+};
+struct tBezierWorldHeader {
+    char Unknown00[0x42];
+    short NodesWide;
+};
+struct tBezierMaterial {
+    int Unknown0;
+    short Texture;
+    short TexFlip;
+    int Unknown8;
+};
+class cUnknown25EC60 {
+public:
+    tBezierGroup* func_00221A60(int index);
+};
+class cObjUnknown346488 {
+public:
+    tBezierWorldHeader* Header;
+    char Unknown004[0x1C];
+    tBezierMaterial* Materials; // 0x20
+    char Unknown024[0x2C];
+    cUnknown25EC60 Unknown050; // the groups in view
+};
+extern cObjUnknown346488 D_00299CC8;
+extern const int D_002B7790[4]; // the tesselation of each level of detail: 4, 4, 6, 8
+
+static inline float patchDistance(const t4Vector& eye, const float* corner)
+{
+    float x = eye.x() - corner[0];
+    float y = eye.y() - corner[1];
+    float z = eye.z() - corner[2];
+    return x * x + y * y + z * z;
+}
+
+static inline int patchDetail(float squared)
+{
+    float level = 37.0f / 12.0f + squared * (-1.0f / 216000000.0f);
+    if (level < 1.0f) {
+        level = 1.0f;
+    } else if (level > 3.0f) {
+        level = 3.0f;
+    }
+    return static_cast<int>(level);
+}
+
+// NEW: written from the assembly; registers and layout differ.
+// Goes through the groups in view and puts each patch in view on the list of its tesselation: one of the three whole
+// ones, or the mixed one where its four edges differ.
+void func_001D5D98(cObjUnknown346488* course)
+{
+    cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&D_002852F8) + 0x6D8);
+    int lightMaps = man->mLmapStart;
+
+    // The eye's position: the view matrix's translation, turned back.
+    const float* view = reinterpret_cast<const float*>(D_00295E90.Unknown3D4);
+    t4Vector place(view[12], view[13], view[14], view[15]);
+    t4Vector back = -place;
+    t4Vector eye;
+    for (int i = 0; i < 4; i++) {
+        const float* row = view + i * 4;
+        (&eye.x())[i] = back.x() * row[0] + back.y() * row[1] + back.z() * row[2] + back.w() * row[3];
+    }
+    eye.w() = 1.0f;
+
+    man->func_001D6508();
+    man->ClearPatches();
+
+    for (int g = 0; g < 0xA2; g++) {
+        tBezierGroup* group = course->Unknown050.func_00221A60(g);
+        if (!group) {
+            break;
+        }
+        if (!group->InView) {
+            continue;
+        }
+        for (int n = 0; n < course->Header->NodesWide * course->Header->NodesWide; n++) {
+            tBezierNode* node = &group->Nodes[n];
+            if (!node->NumPatches || !(group->NodesInView & (1 << n))) {
+                continue;
+            }
+            tBezierRef* refs = group->Refs + node->FirstPatch;
+            for (int p = 0; p < node->NumPatches; p++) {
+                tPatchRecord* patch = &group->Patches[refs[p].Index];
+                int clip = D_002913B0.func_001C5B08(patch->Unknown190, patch->Unknown1A0);
+                if (clip == 1) {
+                    continue;
+                }
+                if (clip == 2) {
+                    clip = D_002913B0.func_001C5BC0(patch->Unknown190, patch->Unknown1A0);
+                }
+                tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
+                tBezierMaterial* material = &D_00299CC8.Materials[patch->Unknown1B0];
+                entry->Flag = clip ? 3 : 0;
+                entry->Cache = material->Texture;
+                entry->Patch = patch;
+                entry->Cache2 = patch->Unknown1B4 + lightMaps;
+
+                float d0 = patchDistance(eye, patch->Unknown150[0]);
+                float d1 = patchDistance(eye, patch->Unknown150[1]);
+                float d2 = patchDistance(eye, patch->Unknown150[2]);
+                float d3 = patchDistance(eye, patch->Unknown150[3]);
+                int edge0 = patchDetail(d0 + d1);
+                int edge1 = patchDetail(d2 + d3);
+                int edge2 = patchDetail(d0 + d2);
+                int edge3 = patchDetail(d1 + d3);
+                if (edge0 == edge1 && edge1 == edge2 && edge2 == edge3) {
+                    switch (edge3) {
+                    case 1:
+                        entry->Next = man->m4x4Patches;
+                        man->m4x4Patches = entry;
+                        man->mNum4x4Patches++;
+                        entry->Type = PATCHLIST_4X4;
+                        break;
+                    case 2:
+                        entry->Next = man->m6x6Patches;
+                        man->m6x6Patches = entry;
+                        man->mNum6x6Patches++;
+                        entry->Type = PATCHLIST_6X6;
+                        break;
+                    case 3:
+                        entry->Type = PATCHLIST_8X8;
+                        entry->Next = man->m8x8Patches;
+                        man->m8x8Patches = entry;
+                        man->mNum8x8Patches++;
+                        break;
+                    }
+                } else {
+                    entry->Lod[0] = D_002B7790[edge0];
+                    entry->Lod[1] = D_002B7790[edge1];
+                    entry->Lod[2] = D_002B7790[edge2];
+                    entry->Lod[3] = D_002B7790[edge3];
+                    entry->Type = PATCHLIST_MIXED;
+                    entry->Next = man->mMixedPatches;
+                    man->mMixedPatches = entry;
+                    man->mNumMixedPatches++;
+                }
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("render/ps2bezierman", __13cPS2BezierMan);
 #ifdef SKIP_ASM
@@ -588,7 +750,7 @@ void cPS2BezierMan::func_001D7030()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$__13cPS2BezierMan);
+INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$func_001D5D98__FP17cObjUnknown346488);
 
 INCLUDE_ASM("render/ps2bezierman", func_001D7BD8__14cUnknown295E90iif);
 #ifdef SKIP_ASM

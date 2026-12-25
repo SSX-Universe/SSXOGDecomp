@@ -146,7 +146,6 @@ extern "C" {
 void func_0014C020(void* player, float value);
 void func_0014C0F0(void* player);
 void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
-void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
@@ -154,6 +153,7 @@ void func_00131848(cUnknown295E90* graphics);
 void func_00131838(cUnknown295E90* graphics);
 void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 }
+void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
 
 void func_00130728(cLessonMan* man, cScreenOverlay* overlay);
 void func_00130860(cLessonMan* man, cScreenOverlay* overlay);

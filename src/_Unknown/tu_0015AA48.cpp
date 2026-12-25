@@ -19,6 +19,7 @@
 #include "realmem.h"
 #include "sound/bxaudio.h"
 #include "string.h"
+#include "ui/overlaycolours.h"
 
 extern cBXAudio* D_002C56E8;
 extern "C" float fabsf(float);
@@ -292,7 +293,7 @@ cBoarder* cBxCamera::func_0015BD28()
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015BD30__9cBxCamera);
 #ifdef SKIP_ASM
-// 91.3%: the copies of the targets load and store their members in another order.
+// 91.4%: the copies of the targets load and store their members in another order.
 // Keeps the targets of the last frame and brings them up to date.
 void cBxCamera::func_0015BD30()
 {
@@ -1385,22 +1386,19 @@ void cBxCamera::func_0015F170(int back)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F1D0__Fv);
-#ifdef SKIP_ASM
-// The end of the file's own camera.
-void func_0015F1D0()
-{
-    D_0027ECC0.cBxCamera::~cBxCamera();
-}
-#endif
+// The file's own camera's destructor call and the file's static initialiser: compiler-made from the objects at the
+// end of the file.
+INCLUDE_ASM("_Unknown/tu_0015AA48", _GLOBAL_$D$func_0015AA48__10tCamTargeti);
 
-INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F1E0);
+INCLUDE_ASM("_Unknown/tu_0015AA48", _GLOBAL_$I$func_0015AA48__10tCamTargeti);
 
-// No C++: this file's copy of ~CamPath, whose name another address has, so the compiled one can't be paired with it.
+// This file's copy of an inline destructor of a camera class, whose name another address has.
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F240);
+// compiled as: _$_11CamDirector
 
-// No C++: this file's copy of ~CamPath, whose name another address has, so the compiled one can't be paired with it.
+// This file's copy of an inline destructor of a camera class, whose name another address has.
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F248);
+// compiled as: _$_9CamRegion
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F250__9cBxCamera);
 #ifdef SKIP_ASM
@@ -1450,7 +1448,7 @@ INCLUDE_ASM("_Unknown/tu_0015AA48", _$_14cOfflineObject);
 
 INCLUDE_ASM("_Unknown/tu_0015AA48", func_0015F380);
 #ifdef SKIP_ASM
-// 14%: retail returns the t3Vector through $a0 with the scale in $f12; this is only the arithmetic.
+// 14.2%: retail returns the t3Vector through $a0 with the scale in $f12; this is only the arithmetic.
 // This file's copy of a vector divided by a number.
 extern "C" void func_0015F380(t3Vector* out, const t3Vector* v, float scale)
 {
@@ -1482,4 +1480,11 @@ void func_0015F3E0(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The file's own objects. Their static initialiser is compiler-made; defined last so that it takes its name from the
+// first function, as retail's does.
+cBxCamera D_0027ECC0; // the file's own camera
+
 #endif

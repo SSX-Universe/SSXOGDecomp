@@ -8,6 +8,7 @@
 #include "main/game.h"
 #include "ui/overlayman.h"
 #include "util/menu.h"
+#include "ui/overlaytextcolours.h"
 
 // The camera control node (RTTI name in SSX Tricky).
 class cCamControl : public cBxObjNode {
@@ -44,6 +45,7 @@ extern int D_002C473C; // whether it is the only camera
 extern int D_002C4740; // whether the camera files are still to be loaded
 extern int D_002C4744; // the players' cameras
 extern cBxCamera* D_00280E40[];
+extern CamAnimation D_0027FCA0[8]; // of the riders a camera scene places
 extern cBxCamera D_0027FEA0; // the replay camera
 extern char D_0027B810[];
 extern cMenuSys D_0028ABE0;
@@ -393,8 +395,9 @@ int func_001600D0()
 }
 #endif
 
-// No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
+// No C++ of its own: this file's copy of ~CamAnimation (of the array above), whose name another address has.
 INCLUDE_ASM("camera/camcontrol", func_001600D8);
+// compiled as: _$_12CamAnimation
 
 // No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/camcontrol", func_001600E0);
@@ -425,4 +428,13 @@ void func_00160118(void* block)
         REAL__MEM_free(block);
     }
 }
+#endif
+
+#ifdef SKIP_ASM
+// The file's own objects. Their static initialiser is compiler-made; defined last so that it takes its name from the
+// first function, as retail's does.
+CamAnimation D_0027FCA0[8]; // of the riders a camera scene places
+
+cBxCamera D_0027FEA0; // the replay camera
+
 #endif

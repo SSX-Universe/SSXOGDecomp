@@ -2286,10 +2286,8 @@ void cBoarderRender::func_0011DE20()
 
 INCLUDE_ASM("ai/boarderrender", func_0011DF68__15cBoarderHandler);
 #ifdef SKIP_ASM
-extern "C" {
 // Draws a trail's ribbon with its newest matrix (_Unknown/tu_001E65C0).
 void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
-}
 // Draws the rider's model into the shadow's texture (_Unknown/tu_001EC068).
 void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
 

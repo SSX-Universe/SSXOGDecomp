@@ -321,9 +321,23 @@ void cAnimObjectNode::func_0019D688(const t4Matrix* transform, int flag)
 }
 #endif
 
-// Not decompiled yet. Virtual slot 28, which Tricky's vtable does not have (0x5D8 bytes; it calls func_00218128
-// three times).
-INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C10__15cAnimObjectNode);
+INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C10__15cAnimObjectNodeP8t4Matrix);
+#ifdef SKIP_ASM
+// 51.3%: written from the assembly; registers and layout differ.
+// The node's transform: turned by the bounds' three angles, stood upright and moved to the bounds' centre.
+void cAnimObjectNode::func_00122C10(t4Matrix* out)
+{
+    func_00122C80(); // the result goes unused: an assertion
+    float angleZ = Bounds->UnknownC8.Vector.Z;
+    reinterpret_cast<tDrawMatrix*>(out)->identity();
+    out->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), angleZ);
+    out->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), Bounds->UnknownC8.Vector.Y);
+    out->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Bounds->UnknownC8.Vector.X);
+    t4Matrix upright(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    *out *= upright;
+    out->Rows[3] = Bounds->Center;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", signal__15cAnimObjectNodeif);
 #ifdef SKIP_ASM
@@ -378,7 +392,7 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_00122C30__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 55%: retail copies the vectors member by member and asserts the matrix's alignment three times; the calls match
+// 54.8%: retail copies the vectors member by member and asserts the matrix's alignment three times; the calls match
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::func_00122C30()
 {
@@ -418,7 +432,7 @@ void cAnimObjectNode::func_00122C30()
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019E598__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
-// 77.5%: retail loads value.X before it loads Bounds again; here after.
+// 100%: retail loads value.X before it loads Bounds again; here after.
 void cAnimObjectNode::func_0019E598(const t4Vector& center, const t3Vector& value)
 {
     if (Bounds) {
@@ -763,8 +777,17 @@ INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F2E8__15cAnimObjectNode);
 // and clears FrameCount after the model is fetched.
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F3B8__15cAnimObjectNode);
 
-// Not decompiled: this file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).
+// This file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F4E8);
+#ifdef SKIP_ASM
+// Written as a plain function: the class has another name at another address.
+extern "C" void func_0019F4E8(void* self, int flags)
+{
+    if (flags & 1) {
+        ::operator delete(self);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0019CC48", _$_16cAnimTexFlipNode);
 #ifdef SKIP_ASM
@@ -794,8 +817,19 @@ int cAnimObjectNode::func_00122C80()
 }
 #endif
 
-// Not decompiled: this file's copy of cTexFlip's inline destructor (calls go to _$_8cTexFlip).
+// This file's copy of cTexFlip's inline destructor (calls go to _$_8cTexFlip).
 INCLUDE_ASM("_Unknown/tu_0019CC48", func_0019F5A8);
+#ifdef SKIP_ASM
+// The vtable has to be named by its address here (the compiler's own name for it can't be declared).
+extern int D_002A98B8[]; // _vt$8cTexFlip
+extern "C" void func_0019F5A8(void* self, int flags)
+{
+    *reinterpret_cast<int**>(static_cast<char*>(self) + 0x2C) = D_002A98B8;
+    if (flags & 1) {
+        ::operator delete(self);
+    }
+}
+#endif
 
 // This file's copy of the graphics manager's inline that forwards to the object behind it (util/menu.cpp has
 // another, func_00193090); nothing calls it.
