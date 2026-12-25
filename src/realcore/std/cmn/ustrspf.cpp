@@ -72,27 +72,27 @@ unsigned short* format_int(unsigned short* end, int value, unsigned int base, co
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", output_number);
 #ifdef SKIP_ASM
-// 84.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 98.1%: checked against the assembly; value, width and the output pointer are in other registers
 // Writes one number of a %d, %u, %o or %x conversion, with its sign, prefix and padding. Returns its length.
 extern "C" int output_number(unsigned short** out, int value, int base, int flags, int width, int precision,
                              const unsigned short* digits)
 {
     unsigned short buffer[128];
-    unsigned short* end = &buffer[127];
+    unsigned short* text = &buffer[127];
     unsigned short* dest = *out;
     int isUnsigned = flags & 0x20;
-    unsigned short* text;
     int length;
 
-    *end = 0;
+    *text = 0;
     if (isUnsigned) {
-        text = format_uint(end, value, base, digits);
+        text = format_uint(text, value, base, digits);
     } else {
-        text = format_int(end, value, base, digits);
+        text = format_int(text, value, base, digits);
     }
     if ((flags & 0x18) == 8) {
-        for (length = USTR_length(text); length < width; length++) {
-            *--text = '0';
+        unsigned short zero = '0';
+        for (int i = USTR_length(text); i < width; i++) {
+            *--text = zero;
         }
     }
     int left = flags & 0x10;
@@ -120,8 +120,7 @@ extern "C" int output_number(unsigned short** out, int value, int base, int flag
     if (!left) {
         unsigned short pad = (flags & 8) ? '0' : ' ';
 
-        length = USTR_length(text);
-        for (int i = length; i < width; i++) {
+        for (length = USTR_length(text); length < width; length++) {
             *--text = pad;
         }
     }
@@ -129,7 +128,7 @@ extern "C" int output_number(unsigned short** out, int value, int base, int flag
     USTR_copy(dest, text);
     dest += length;
     if (left && length < width) {
-        for (int i = width - length; i != 0; i--) {
+        for (; length < width; length++) {
             *dest++ = ' ';
         }
         length = width;

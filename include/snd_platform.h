@@ -80,7 +80,8 @@ struct SNDPLATSTATE {
     /* 0x3BCC */ int Unknown3BCC;
     /* 0x3BD0 */ unsigned char outputchannels; // the channels the voices' levels were set for
     /* 0x3BD1 */ unsigned char Unknown3BD1;
-    /* 0x3BD2 */ char Unknown3BD2[6];
+    /* 0x3BD2 */ char Unknown3BD2[2];
+    /* 0x3BD4 */ int keyoncount; // the hardware voices started, in the upper bits of the active word
     /* 0x3BD8 */ char* iopbuffer;  // the software mix's two halves on the IOP
     /* 0x3BDC */ short* mix[2];    // where the mixer writes, uncached
     /* 0x3BE4 */ int mixhalf;

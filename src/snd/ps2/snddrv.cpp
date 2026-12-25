@@ -316,7 +316,7 @@ extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 #ifdef SKIP_ASM
-// 92.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 93.6%: checked against the assembly; voice, plat and the sample offsets are in other saved registers
 extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
                                       int pad2, int lowpass, int highpass)
 {
@@ -332,8 +332,6 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         plat->azimuth[i] = patch->Unknown88[i];
     }
     if (plat->rendermode & 8) {
-        int* counter = reinterpret_cast<int*>(reinterpret_cast<char*>(&SndDrvPs2) + 0x3BD4);
-
         SNDPLATFORM_setpitch(voice);
         SNDPLATFORM_set3dpos(voice);
         SNDPLATFORM_setfxlevel(voice, 0);
@@ -342,14 +340,11 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
             if (i == 1) {
                 SndDrvPs2.voice[chan->voices[1]].spuaddr += (chan->frames << 4) / 28u;
             }
-            *counter += 0x200000;
-            SndDrvPs2.hw[chan->voices[i]].active = SndDrvPs2.voice[chan->voices[i]].spuaddr | *counter;
+            SndDrvPs2.keyoncount += 0x200000;
+            SndDrvPs2.hw[chan->voices[i]].active = SndDrvPs2.voice[chan->voices[i]].spuaddr | SndDrvPs2.keyoncount;
             SndDrvPs2.Unknown0190[chan->voices[i]] = SndDrvPs2.voice[chan->voices[i]].spuaddr;
         }
-    } else {
-        if (SndDrvPs2.iopbuffer == 0) {
-            return -9;
-        }
+    } else if (SndDrvPs2.iopbuffer != 0) {
         for (i = 0; i < plat->numchan; i++) {
             MIX_playinit(chan->voices[i] - platsettings()->hwvoices, patch->samplerep, 1,
                           static_cast<char*>(bank) + patch->sampleoffset[i], patch->ptsdata[i], plat->numchan,
@@ -365,6 +360,8 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         for (i = 0; i < plat->numchan; i++) {
             MIX_play(chan->voices[i] - platsettings()->hwvoices);
         }
+    } else {
+        return -9;
     }
     return 0;
 }

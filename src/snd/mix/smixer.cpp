@@ -125,7 +125,6 @@ extern "C" void MIX_destroy(void)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_audioslice);
 #ifdef SKIP_ASM
-// 94.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Mixes one slice: every playing voice into the outputs and the effect send, then the effect, then each output to 16
 // bits, clearing its mix buffer for the next slice.
 extern "C" void MIX_audioslice(int frames, short** output)
@@ -139,13 +138,16 @@ extern "C" void MIX_audioslice(int frames, short** output)
         if (psmv->status != 2) {
             continue;
         }
-        int ramped = 0;
-        int tomix = frames;
+        int ramped;
+        int tomix;
 
         if (psmv->gainchanged != 0) {
             ramped = SNDMIXI_volramp(psmv, frames);
             psmv->gainchanged = 0;
             tomix = frames - ramped;
+        } else {
+            ramped = 0;
+            tomix = frames;
         }
         if (tomix != 0) {
             int mixed = psmv->filterhead->filterfn(psmv->filterhead, tomix, sndmix.ptempbuf[0],
