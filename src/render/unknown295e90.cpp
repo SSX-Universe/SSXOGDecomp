@@ -17,7 +17,8 @@ int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/ap
 
 INCLUDE_ASM("render/unknown295e90", DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
-// 94.4%: checked against the assembly; the behaviour is the same; registers and layout differ.
+// 99.1%: checked against the assembly; the behaviour is the same; the static table's guard is stored one instruction
+// earlier.
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
 void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {
@@ -28,6 +29,7 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
     }
     int step;
     if (detail > 0) {
+        ASSERT(detail == 4 || detail == 2 || detail == 1);
         step = detail;
     } else if (viewCenter.z() > 2000.0f) {
         step = 4;
@@ -65,24 +67,22 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
         vertices[count].G = static_cast<int>(colour.G * 128.0f);
         vertices[count].B = static_cast<int>(colour.B * 128.0f);
         vertices[count].A = static_cast<int>(colour.A * 128.0f);
-        t4Vector offset = circle[k] * radius;
-        vertices[count].Position = viewCenter + offset;
+vertices[count].Position = viewCenter + circle[k] * radius;
         k += step;
         count++;
     } while (k < 16);
 
-    tBxVertex& last = vertices[count];
-    last.R = static_cast<int>(colour.R * 128.0f);
-    last.G = static_cast<int>(colour.G * 128.0f);
-    last.B = static_cast<int>(colour.B * 128.0f);
-    last.A = static_cast<int>(colour.A * 128.0f);
-    t4Vector offset = circle[0] * radius;
-    last.Position = viewCenter + offset;
+    vertices[count].R = static_cast<int>(colour.R * 128.0f);
+    vertices[count].G = static_cast<int>(colour.G * 128.0f);
+    vertices[count].B = static_cast<int>(colour.B * 128.0f);
+    vertices[count].A = static_cast<int>(colour.A * 128.0f);
+vertices[count].Position = viewCenter + circle[0] * radius;
     count++;
 
     D_00295E90.RenderLineStrip(count, vertices, 0);
     D_00295E90.SetBlendMode(0);
 
+    ASSERT(D_00295E90.mViewStackIdx > 0);
     D_00295E90.mViewStackIdx--;
     D_00295E90.CurrentView--;
     D_002913B0.setView(*D_00295E90.CurrentView);
@@ -194,20 +194,21 @@ int cUnknown295E90::AddTexture(SHAPE* shape, const char* name, int type)
 
 INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90P5SHAPET1PCci);
 #ifdef SKIP_ASM
-// 69.1%: checked against the assembly; the behaviour is the same; retail sets both flags with branches; every form
-// tried compiles to movn/sltiu.
+// The two compiled-out assertions in the cases keep the flags as branches (without them: conditional moves).
 int cUnknown295E90::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int type)
 {
     int bits = 1;
+    int one = 0;
     switch (shape->type) {
     case 2:
         bits = 4;
+        ASSERT(shape);
         break;
     }
-    int one = 0;
     switch (clut->type) {
     case 0x21:
         one = 1;
+        ASSERT(clut);
         break;
     }
     ASSERT(this);

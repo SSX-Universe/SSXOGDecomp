@@ -1604,18 +1604,13 @@ void cBoarder::func_0011AFA8()
 
 INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
-// 83.6%: checked against the assembly; the behaviour is the same; the rounding of the 1.0f (an inline floor?) and
-// its branch are laid out differently; retail's last call passes only the player.
+// 91.8%: checked against the assembly; the behaviour is the same; retail loads the player before the floor.
 void cBoarder::putAtGate(int flag)
 {
     if (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28) {
         cRiderAnim* player = Unknown6CF4;
-        float time = 1.0f;
-        float whole = EA::Math::floatToInt(time);
         IsRidingFakie = 1;
-        if (time < whole) {
-            whole -= time;
-        }
+        float whole = EA::Math::fFloor(1.0f);
         player->IsFlipped = 1;
         player->HeadingOffset = 3.1415927f - whole * 6.2831855f;
     }
@@ -2361,14 +2356,13 @@ void cBoarder::setModelMatrixData(char* name)
 
 INCLUDE_ASM("ai/boarder", updateGridCell__8cBoarder);
 #ifdef SKIP_ASM
-// 93.9%: differing rows checked against the assembly; the same work with the loads of the position and the course's
-// header in another order.
 void cBoarder::updateGridCell()
 {
     tBoarderCourseData* data = reinterpret_cast<tBoarderCourseData*>(&gCourseData);
     float x = Position.Vector.X;
     float y = Position.Vector.Y;
     tBoarderCourseHeader* header = data->Header;
+    ASSERT(this);
     int column = EA::Math::floatToInt((x - header->Unknown0C + header->Unknown24) / header->Unknown24) - 1;
     int row = EA::Math::floatToInt((y - header->Unknown10 + header->Unknown24) / header->Unknown24) - 1;
     ASSERT(this);
@@ -2505,8 +2499,6 @@ int cBoarder::hasReacted()
 
 INCLUDE_ASM("ai/boarder", doFinishEvent__8cBoarder);
 #ifdef SKIP_ASM
-// 95.1%: checked against the assembly; the behaviour is the same; retail loads the game mode before it stores the
-// time and reads the time once more into a register it then overwrites.
 void cBoarder::doFinishEvent()
 {
     if (FinishTime < 0) {
@@ -2514,7 +2506,6 @@ void cBoarder::doFinishEvent()
         cGame* current = D_002852F8.getGame();
         int mode = getMode();
         FinishTime = static_cast<int>(reinterpret_cast<tBoarderAI*>(current->AI)->Unknown14 * 100.0f);
-        ASSERT(current);
         if ((mode == 3 || mode == 5) && FinishTime == 0) {
             getScoring()->ScoreIsZero = 1;
         }

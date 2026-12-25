@@ -931,3 +931,6 @@ these first when a ported function is a near-match.
 260. **Fields shared with an interrupt are `volatile`** (`SNDGLOBALSTATE::Unknown82`, `Unknown11A`), and a flag test may be held in a
      local taken before the other locals are set (`REAL__MEM_alloc`: `int top = flags & 0x10;`).
 261. **`tmrint` saves the FPU registers with inline asm**: all 32 go through `$2` on the way in and `$18` on the way out.
+262. **A compiled-out ASSERT in each case of a switch keeps real branches** where GCC would otherwise use conditional moves
+     (`cUnknown295E90::AddTexture`). An assertion of ours that retail lacks costs a match just as well (`doFinishEvent`,
+     `fadeInClipState`).

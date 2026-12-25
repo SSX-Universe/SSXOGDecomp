@@ -386,10 +386,11 @@ cUnknownGame34::~cUnknownGame34()
 
 INCLUDE_ASM("object/objnodes", allocMesh__14cUnknownGame34);
 #ifdef SKIP_ASM
-// 75.18%: checked against the assembly; the behaviour is the same; retail keeps the count in a second register and
+// 85.2%: checked against the assembly; the behaviour is the same; retail keeps the count in a second register and
 // steps the pointer and the offset separately.
 tFenceMesh* cUnknownGame34::allocMesh()
 {
+    ASSERT(this);
     tFenceMesh* mesh = Meshes;
     for (int i = 0; i < Count; i++, mesh++) {
         if (!mesh->Used) {

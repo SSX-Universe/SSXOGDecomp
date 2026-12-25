@@ -53,7 +53,24 @@ extern "C" void func_001BD318(cUnknown295E90* graphics)
 
 INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP14cUnknown295E90PC8t4Vectorfff);
 #ifdef SKIP_ASM
-// 96.7%: retail builds the rotations through kept registers and stores their elements in another order.
+static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vector& v)
+{
+    ASSERT(v.w() == 1.0f);
+    asm("lqc2 $vf4, 0x0(%1)\n"
+        "lqc2 $vf5, 0x10(%1)\n"
+        "lqc2 $vf6, 0x20(%1)\n"
+        "lqc2 $vf7, 0x30(%1)\n"
+        "lqc2 $vf8, 0x0(%2)\n"
+        "vmulax.xyzw ACC, $vf4, $vf8x\n"
+        "vmadday.xyzw ACC, $vf5, $vf8y\n"
+        "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+        "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
+        "sqc2 $vf12, %0"
+        : "=m"(result)
+        : "r"(&m), "r"(&v));
+}
+// 98.7%: checked against the assembly; the behaviour is the same; at the end retail keeps the position vector's address
+// in a register of its own.
 // Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there. It starts
 // not from the identity but from the matrix that exchanges y and z (the world's z is up, the view's y).
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll)
@@ -81,8 +98,7 @@ void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pit
     VIEW_MATRIX->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), -roll);
     t4Vector offset = -*position;
     offset.w() = -offset.w();
-    ASSERT(offset.w() == 1.0f);
-    VIEW_MATRIX->Rows[3] = *VIEW_MATRIX * offset;
+    multiplyInto(VIEW_MATRIX->Rows[3], *VIEW_MATRIX, offset);
 #undef VIEW_MATRIX
 }
 #endif

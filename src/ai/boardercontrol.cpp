@@ -406,7 +406,7 @@ void cBoarder::playLeanAnim()
 
 INCLUDE_ASM("ai/boardercontrol", func_00111D30__8cBoarder);
 #ifdef SKIP_ASM
-// 92.7%: checked against the assembly; the behaviour is the same; retail takes the trick list's address again
+// 95.0%: checked against the assembly; the behaviour is the same; retail takes the trick list's address again
 // inside the loop.
 void cBoarder::func_00111D30()
 {
@@ -426,6 +426,7 @@ void cBoarder::func_00111D30()
                 Unknown6CF4->GraftingMask = 0x1FFE;
                 Unknown6CF4->play(0x44, 0, 5);
                 Unknown6CF4->GraftingMask = 0xFFFFFFFF;
+                ASSERT(this);
                 Unknown1E0 = 4;
                 gpBXAudio->SayCelebration(this);
             }

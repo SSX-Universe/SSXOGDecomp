@@ -130,12 +130,12 @@ void pushScreenView()
 
 INCLUDE_ASM("fe/fe3dobject", popScreenView__Fv);
 #ifdef SKIP_ASM
-// 71.42%: checked against the assembly; the behaviour is the same; the two global addresses get other registers
 void popScreenView()
 {
-    cUnknown295E90& graphics = D_00295E90;
-    graphics.mViewStackIdx--;
-    D_002913B0.setView(*--graphics.CurrentView);
+    ASSERT(D_00295E90.mViewStackIdx > 0);
+    D_00295E90.mViewStackIdx--;
+    D_00295E90.CurrentView--;
+    D_002913B0.setView(*D_00295E90.CurrentView);
 }
 #endif
 

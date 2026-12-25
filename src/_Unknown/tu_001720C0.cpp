@@ -1879,11 +1879,11 @@ void modeScreenSetBlendMode(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenPopViewport);
 #ifdef SKIP_ASM
-// 95.3%: checked against the assembly; the behaviour is the same; the order of the prologue
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void modeScreenPopViewport(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
+    ASSERT(graphics->mViewportStackIdx > 0);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);

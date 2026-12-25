@@ -221,9 +221,9 @@ void cBxCamera::reset()
 
 INCLUDE_ASM("camera/bxcamera", getSharedShot__FPc);
 #ifdef SKIP_ASM
-// 97.4%: the flag and the camera's address are in each other's registers.
 char* getSharedShot(char* camera)
 {
+    ASSERT(camera);
     for (;;) {
         if (!gReplayCameraOn || camera == reinterpret_cast<char*>(&gReplayCamera)) {
             return camera + 0x41C;

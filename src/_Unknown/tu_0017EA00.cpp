@@ -917,17 +917,32 @@ void playerScreenSetDrawLayer(cUnknown295E90* graphics, int layer)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", PopViewport__14cUnknown295E90);
 #ifdef SKIP_ASM
-// 34.5%: checked against the assembly; the same calls; the view is reloaded differently between them
 void cUnknown295E90::PopViewport()
 {
+    ASSERT(this);
+    ASSERT(mViewportStackIdx > 0);
     mViewportStackIdx--;
-    SetViewportWindow(ViewportStack[mViewportStackIdx].X, ViewportStack[mViewportStackIdx].Y, ViewportStack[mViewportStackIdx].W, ViewportStack[mViewportStackIdx].H);
-    if (ViewportStack[mViewportStackIdx].IsOrthographic == 0) {
-        __typeof__(ViewportStack[mViewportStackIdx].ZFar) zFar = ViewportStack[mViewportStackIdx].ZFar;
-        func_00131958(ViewportStack[mViewportStackIdx].Fov, ViewportStack[mViewportStackIdx].ZNear, zFar);
+    cUnknown295E90::tView& view = ViewportStack[mViewportStackIdx];
+    SetViewportWindow(view.X, view.Y, view.W, view.H);
+    if (view.IsOrthographic == 0) {
+        func_00131958(view.Fov, view.ZNear, view.ZFar);
     } else {
-        setOrtho(ViewportStack[mViewportStackIdx].Left, ViewportStack[mViewportStackIdx].Top, ViewportStack[mViewportStackIdx].Right, ViewportStack[mViewportStackIdx].Bottom,
-                 ViewportStack[mViewportStackIdx].ZNear, ViewportStack[mViewportStackIdx].ZFar);
+        float left = view.Left;
+        float top = view.Top;
+        float right = view.Right;
+        float bottom = view.Bottom;
+        float zNear = view.ZNear;
+        float zFar = view.ZFar;
+        cUnknown295E90::tView& current = ViewportStack[mViewportStackIdx];
+        current.IsOrthographic = 1;
+        current.Left = left;
+        current.Top = top;
+        current.Right = right;
+        current.Bottom = bottom;
+        current.ZNear = zNear;
+        current.ZFar = zFar;
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+                                 current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif

@@ -1724,19 +1724,33 @@ void replaySetBlendMode(cUnknown295E90*, int value)
 INCLUDE_ASM("ui/replayoverlay", replayPopViewport);
 #ifdef SKIP_ASM
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
-// 79.8%: checked against the assembly; registers and the order of the copies in the flat view
 // Goes back to the view before the one in use and sets it up again.
 extern "C" void replayPopViewport(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
+    ASSERT(graphics->mViewportStackIdx > 0);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
-        graphics->setOrtho(view.Left, view.Top, view.Right, view.Bottom, view.ZNear,
-                           view.ZFar);
+        float left = view.Left;
+        float top = view.Top;
+        float right = view.Right;
+        float bottom = view.Bottom;
+        float zNear = view.ZNear;
+        float zFar = view.ZFar;
+        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
+        current.IsOrthographic = 1;
+        current.Left = left;
+        current.Top = top;
+        current.Right = right;
+        current.Bottom = bottom;
+        current.ZNear = zNear;
+        current.ZFar = zFar;
+        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+                                 current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
