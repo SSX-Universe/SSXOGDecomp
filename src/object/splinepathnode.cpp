@@ -11,6 +11,10 @@
 #include "main/game.h"
 #include "math/eamath.h"
 #include "math/matrix.h"
+#include "render/ps2graphicsman.h"
+#include "render/unknown295e90.h"
+#include "_Unknown/tu_0019CC48.h"
+#include "_Unknown/tu_00218710.h"
 #include "realmem.h"
 #include "ui/overlaycolours.h"
 
@@ -26,6 +30,12 @@ static inline t4Vector getRowPosition(const t4Matrix& m)
 }
 
 // A rider as func_001E7538 reads it (descriptive names; src/ai/boarder.h is still Tricky's layout).
+struct tPathModelEntry { // the course's table of models
+    tUVScrollModel* Model;
+    int Unknown04;
+};
+cAnimObjectNode& func_00186198(cControllerNode& node);
+void func_001BD9C0(tLightMats* lights);
 struct tPathBoarder {
     char Unknown00[0x9C];
     int Unknown9C;
@@ -217,64 +227,52 @@ void cSplinePathNode::func_001E7538(t4Vector* direction)
 #endif
 
 INCLUDE_ASM("object/splinepathnode", func_00186DC8__15cSplinePathNode);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Turns matrix by angle about axis (SSX 3's t4Matrix::rotate).
-static inline void rotateMatrix(t4Matrix& matrix, const t4Vector& axis, float angle)
+#ifdef SKIP_ASM
+// 66.2%: written from the assembly; registers and layout differ.
+// Draws the instance's model at each position that is in view. A node that isn't a script's (flag 0x80) is also
+// moved here to where the path is, when the path's box is in view.
+void cSplinePathNode::func_00186DC8()
 {
-    t4Matrix rotation;
-    float s;
-    float c;
-    func_00250C10(angle, &s, &c);
-    float t = 1.0f - c;
-    float tx = t * axis.Vector.X;
-    float ty = t * axis.Vector.Y;
-    float tz = t * axis.Vector.Z;
-    float sx = s * axis.Vector.X;
-    float sy = s * axis.Vector.Y;
-    float sz = s * axis.Vector.Z;
-    rotation.Rows[0].Vector.X = tx * axis.Vector.X + c;
-    rotation.Rows[1].Vector.X = tx * axis.Vector.Y + sz;
-    rotation.Rows[2].Vector.X = tx * axis.Vector.Z - sy;
-    rotation.Rows[3].Vector.X = 0.0f;
-    rotation.Rows[0].Vector.Y = ty * axis.Vector.X - sz;
-    rotation.Rows[1].Vector.Y = ty * axis.Vector.Y + c;
-    rotation.Rows[2].Vector.Y = ty * axis.Vector.Z + sx;
-    rotation.Rows[3].Vector.Y = 0.0f;
-    rotation.Rows[0].Vector.Z = tz * axis.Vector.X + sy;
-    rotation.Rows[1].Vector.Z = tz * axis.Vector.Y - sx;
-    rotation.Rows[2].Vector.Z = tz * axis.Vector.Z + c;
-    rotation.Rows[3].Vector.Z = 0.0f;
-    rotation.Rows[0].Vector.W = 0.0f;
-    rotation.Rows[1].Vector.W = 0.0f;
-    rotation.Rows[2].Vector.W = 0.0f;
-    rotation.Rows[3].Vector.W = 1.0f;
-    matrix *= rotation;
-}
-
-// Draws the instance's model at each position that is in view.
-void cSplinePathNode::func_0017DF00()
-{
-    if (Unknown3C) {
-        Path.func_00251748(&Unknown54);
+    if (!(Instance->m_iFlags & 0x80) && Path.func_00218AD0()) {
+        t4Vector direction;
+        func_001E72D0(&direction);
+        if (Unknown34 == 3) {
+            func_001E7538(&direction);
+        }
     }
-    cPS2GraphicsMan* graphics = D_00337C58->Unknown724;
-    tModelRecord* model = Instance->m_Model;
+    if (Unknown3C) {
+        Path.func_00218B58(&Unknown54);
+    }
+    char* course = reinterpret_cast<char*>(&D_00299CC8);
+    tPathModelEntry* models = *reinterpret_cast<tPathModelEntry**>(course + 0x18);
+    tUVScrollModel* model =
+        models[*reinterpret_cast<const int*>(reinterpret_cast<const char*>(Instance) + 0xCC)].Model;
     for (int i = 0; i < NumPoses; i++) {
         t4Vector min = Unknown80 + Poses[i].Position;
         t4Vector max = Unknown90 + Poses[i].Position;
-        if (graphics->func_001E1B10(min, max) != 1) {
-            t4Matrix transform = t4Matrix::Identity;
-            rotateMatrix(transform, t4Vector(0.0f, 0.0f, 1.0f, 0.0f), Poses[i].Rotation.Vector.Z);
-            rotateMatrix(transform, t4Vector(0.0f, 1.0f, 0.0f, 0.0f), Poses[i].Rotation.Vector.Y);
-            rotateMatrix(transform, t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Poses[i].Rotation.Vector.X);
-            transform.Rows[3].Quad = Poses[i].Position.Quad;
-            if (Instance->m_pActiveNode && Instance->m_pActiveNode->func_0017DD78()) {
-                func_0017D1C8(*Instance->m_pActiveNode).func_00199320(&transform, 0);
-            } else {
-                tLightMats lights;
-                func_001CE278(&lights);
-                graphics->RenderModel(model, Instance->m_MaterialBlock, transform, &lights.Matrix0, 0, 0);
-            }
+        if (D_00295E90.func_001BE110(min, max) == 1) {
+            continue;
+        }
+        t4Matrix transform;
+        reinterpret_cast<tDrawMatrix*>(&transform)->identity();
+        transform.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), Poses[i].Rotation.Vector.Z);
+        transform.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), Poses[i].Rotation.Vector.Y);
+        transform.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Poses[i].Rotation.Vector.X);
+        t4Matrix upright(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                         1.0f);
+        transform *= upright;
+        transform.Rows[3] = Poses[i].Position;
+        cControllerNode* node = Instance->m_pActiveNode;
+        if (node && node->func_00186CA0()) {
+            func_00186198(*node).func_0019D688(&transform, 0);
+        } else {
+            tLightMats lights;
+            func_001BD9C0(&lights);
+            D_002913B0.func_001CB238(5, 0);
+            D_00295E90.func_001BE6D8(model, *reinterpret_cast<tWorldMaterial**>(course + 0x20),
+                                     reinterpret_cast<const tInstanceRecord*>(&transform),
+                                     reinterpret_cast<const t4Matrix*>(&lights), 0, 0);
+            D_002913B0.func_001CB238(0, 0);
         }
     }
 }
