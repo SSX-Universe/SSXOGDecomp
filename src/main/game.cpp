@@ -290,12 +290,6 @@ inline cAI::cAI(int bucket) : cBxObjNode(bucket)
     BoarderLoad.init();
 }
 
-// The part of the game-data table at 0x714 Init reads: whether each pad rumbles (SSX Tricky's Unknown1670 and
-// Unknown1674).
-struct tUnknownPadOptions {
-    char Unknown00[0x1C];
-    int Rumble[2];
-};
 // The two settings objects, as far as their sizes go (main/game.h has SSX Tricky's).
 struct tUnknownNewSnowCache {
     char Unknown0[0x6C0];
@@ -346,25 +340,34 @@ struct tUnknownNewReplay {
 };
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive name.
+static inline char toUpper(char c)
+{
+    if (c >= 'a' && c <= 'z') {
+        return c - 0x20;
+    }
+    return c;
+}
+#endif
+
 INCLUDE_ASM("main/game", Init__5cGame);
 #ifdef SKIP_ASM
-// 92.9%: differing rows checked against the assembly; saved registers, the order of the first stores and of two
-// stores that put 1 in the draw state, and the upper-casing loop's copies; retail forms the pad options' address
-// before the first call and names this unit's vtables by address.
+// 96.2%: saved registers and what follows from them; retail forms the address of the race set up at each use
 // Loads a race: makes the game's managers, its views, its fonts and overlays (SSX Tricky's Init).
 void cGame::Init()
 {
-#define PAD_OPTIONS reinterpret_cast<tUnknownPadOptions*>(reinterpret_cast<char*>(&gGameData) + 0x714)
+    tTableSettings* settings = gGameData.getSettings();
     gPatchTessellator.uploadVu0GameProgram();
     D_00295E90.ModuleInitTextures(0);
-    gPadCache.GetPad(0)->setMotorsOn(PAD_OPTIONS->Rumble[0] != 0);
-    gPadCache.GetPad(1)->setMotorsOn(PAD_OPTIONS->Rumble[1] != 0);
+    gPadCache.GetPad(0)->setMotorsOn(settings->Rumble[0] != 0);
+    gPadCache.GetPad(1)->setMotorsOn(settings->Rumble[1] != 0);
     LeaderView = 0;
     AIPaused = 0;
     DynamicLOD = false;
     Unknown6C = 1.0f;
-    seedAIRandom(D_0027B810.Unknown280);
     FrameRate = -1.0f;
+    seedAIRandom(gGameData.getRoster()->Unknown280);
     IsLeaving = false;
     UpdatesSinceAudio = 0;
     reinterpret_cast<cBlockMan*>(&D_00298590)->init(12, D_002B37C0);
@@ -384,7 +387,7 @@ void cGame::Init()
     SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
     SnowCache->init();
     OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
-    CourseIndex = D_002852F8.ModelNames.findId(D_0027B810.Track);
+    CourseIndex = D_002852F8.findCourse(D_0027B810.Track);
     WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
     initCourseConfigs(WorldConf);
     int course = bracket(0, gGameData.getTrack(), 10);
@@ -429,17 +432,17 @@ void cGame::Init()
     loadCourse(&gCourseData, CourseIndex);
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
     if (patchSet >= 0) {
-        D_002852F8.Unknown6D8->Unknown20 = 1;
         D_002852F8.Unknown6D8->mLmapStart = patchSet;
         D_002852F8.Unknown6D8->Unknown24 = 1;
+        D_002852F8.Unknown6D8->Unknown20 = 1;
     } else {
         D_002852F8.Unknown6D8->Unknown24 = 0;
     }
     char name[0x40];
-    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.ModelNames, CourseIndex));
-    for (int i = 0; name[i]; i++) {
-        int c = name[i]; // to upper case
-        name[i] = static_cast<unsigned int>(c - 'a') < 26 ? c - 0x20 : c;
+    int i = 0;
+    libc__strcpy_newlib_(name, D_002852F8.getCourseName(CourseIndex));
+    for (; name[i]; i++) {
+        name[i] = toUpper(name[i]);
     }
     gpBXAudio->SetSectionSongs(name);
     if (D_0027B810.Mode == 6) {
@@ -458,6 +461,7 @@ void cGame::Init()
     setSplitMode(getSplitMode());
     D_002852F8.closeCourseArchive();
 }
+
 #endif
 
 INCLUDE_ASM("main/game", _$_5cGame);

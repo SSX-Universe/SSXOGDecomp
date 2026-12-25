@@ -452,7 +452,7 @@ void cApplication::Run()
         unsigned int rider = 0x18;
         int found = 0;
         tRaceRoster* race = gGameData.getRoster();
-        for (int i = 0; i < race->Count; i++) {
+        for (int i = 0; i < race->NumPlayers; i++) {
             tUnknownRiderSetting& setting = reinterpret_cast<tUnknownRiderSetting*>(race->Players)[i];
             if (setting.Unknown54 >= 0 && setting.Rider < 8) {
                 unsigned int candidate = setting.Rider;

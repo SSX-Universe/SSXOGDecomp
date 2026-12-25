@@ -182,7 +182,7 @@ int cFE3DModeScreen::process()
                     break;
                 }
                 tFE3DModule* module = UnknownB50;
-                gGameData.Roster.Mode = mode;
+                gGameData.Roster.Mode = static_cast<tGameMode>(mode);
                 gGameData.Unknown166C = flag;
                 gGameData.Roster.Unknown28C = 0;
                 int screen;

@@ -2840,7 +2840,7 @@ void cRaceResultsOverlay::setupRaceStandings()
     copyText(headings + 0x80, text(0x44));
     copyText(headings + 0xC0, text(0x14));
     cResultsOverlay::NumColumns = 4;
-    cResultsOverlay::NumRows = roster->Count;
+    cResultsOverlay::NumRows = roster->NumPlayers;
     MessageY = 345.0f;
     MessageX = 320.0f;
 
@@ -2871,7 +2871,7 @@ void cRaceResultsOverlay::setupRaceStandings()
         } else {
             // Whether none of the better half is a player.
             int beaten = 1;
-            for (int i = 0; i < roster->Count / 2; i++) {
+            for (int i = 0; i < roster->NumPlayers / 2; i++) {
                 if (roster->Players[order[i]].Rider >= 0) {
                     beaten = 0;
                     break;
@@ -2896,7 +2896,7 @@ void cRaceResultsOverlay::setupRaceStandings()
     }
 
     unsigned short* table = gResultsCells[0][0];
-    for (int i = 0; i < roster->Count; i++) {
+    for (int i = 0; i < roster->NumPlayers; i++) {
         int rider = order[i];
         USTR_asciisprintf(table + i * 0x40, "%d", i + 1);
         widenText(table + 0x400 + i * 0x40, (&roster->Players[rider])->Name);
@@ -2940,8 +2940,8 @@ void cRaceResultsOverlay::func_001AF5F0()
     copyText(heading + 0xC0, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x18));
     cResultsOverlay::NumColumns = 4;
     tRaceRoster* roster = &gGameData.Roster;
-    cResultsOverlay::NumRows = roster->Count;
-    for (int i = 0; i < roster->Count; i++) {
+    cResultsOverlay::NumRows = roster->NumPlayers;
+    for (int i = 0; i < roster->NumPlayers; i++) {
         int place = D_0027BC0C[i];
         const tRiderResult* result = &gGameData.Results[place];
         USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
@@ -3047,14 +3047,14 @@ void cRaceResultsOverlay::setupRaceResults()
         ADD_PROMPT(4, text(0x29));
     }
 
-    for (int i = 0; i < roster->Count; i++) {
+    for (int i = 0; i < roster->NumPlayers; i++) {
         gGenTrickName(gResultsRiders[i].TrickName,
                       reinterpret_cast<const tTrickName*>(results[i].TrickName));
     }
-    cResultsOverlay::NumColumns = roster->Count * 4;
+    cResultsOverlay::NumColumns = roster->NumPlayers * 4;
     copyText(gResultsTitle, text(0xC));
 
-    if (roster->Count == 1) {
+    if (roster->NumPlayers == 1) {
         Medal = getShowoffMedal(results[0].Score,
                                           roster->Track);
         if (roster->Mode == 5) {
@@ -3073,7 +3073,7 @@ void cRaceResultsOverlay::setupRaceResults()
         int* winners = Winners;
         int& count = NumWinners;
         int best = -1;
-        for (int i = 0; i < roster->Count; i++) {
+        for (int i = 0; i < roster->NumPlayers; i++) {
             const int* score = &results[i].Score;
             if (best < *score) {
                 winners[0] = i;
@@ -3084,7 +3084,7 @@ void cRaceResultsOverlay::setupRaceResults()
                 count++;
             }
         }
-        if (count == roster->Count) {
+        if (count == roster->NumPlayers) {
             count = 0;
         } else {
             for (int i = 0; i < count; i++) {
@@ -3102,7 +3102,7 @@ void cRaceResultsOverlay::setupRaceResults()
     cResultsOverlay::NumRows = 2;
     gResultsRowColours[0] = 0;
     gResultsRowColours[2] = 1;
-    for (int i = 0; i < roster->Count; i++) {
+    for (int i = 0; i < roster->NumPlayers; i++) {
         int rows = addStatRows(static_cast<cBackdropOverlay*>(this),
                                  &gResultsRiders[i], 2);
         if (cResultsOverlay::NumRows < rows) {
@@ -3209,7 +3209,7 @@ void cRaceResultsOverlay::func_001B0688()
     ADD_PROMPT(3, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x73));
     copyText(gResultsTitle, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xD));
     setColumns(87.0f);
-    if (roster->Count == 1) {
+    if (roster->NumPlayers == 1) {
         gResultsColumnPositions[0] = 180.0f;
         cResultsOverlay::NumColumns = 3;
         widenText(gResultsCells[0][0], roster->Players[0].Name);
@@ -3222,7 +3222,7 @@ void cRaceResultsOverlay::func_001B0688()
     gResultsRiders[0].Column = 1;
     gResultsRiders[1].Column = 5;
     cResultsOverlay::NumRows = 2;
-    for (i = 0; i < roster->Count; i++) {
+    for (i = 0; i < roster->NumPlayers; i++) {
         int rows = addResultRows(this, &gResultsRiders[i], 2);
         if (cResultsOverlay::NumRows < rows) {
             cResultsOverlay::NumRows = rows;
@@ -3340,7 +3340,7 @@ void cRaceResultsOverlay::renderBack()
             y += 40.0f;
         }
     } else {
-        if (gGameData.Roster.Mode == 1 && gGameData.Roster.Count == 2) {
+        if (gGameData.Roster.Mode == 1 && gGameData.Roster.NumPlayers == 2) {
             drawColumnDivider(results);
         }
     }
@@ -3764,7 +3764,7 @@ void cNextRaceOverlay::setupNextShowoff()
     const unsigned short* description;
     if (roster->Mode == 3) {
         copyText(gResultsTitle, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x5C));
-        if (roster->Count == 1) {
+        if (roster->NumPlayers == 1) {
             description = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x54);
         } else {
             description = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x53);

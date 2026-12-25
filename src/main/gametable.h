@@ -142,6 +142,40 @@ struct tRacePlayer {
     /* 0x60 */ char Unknown60[8];
 };
 
+// Descriptive names: the venues, named after the records of D_00332F28 they index. An enum, as retail's stores of one
+// move past stores of ints (func_001C0050__23cSelectNextVenueOverlayi).
+enum tVenue {
+    kVenueNone = -1,
+    kVenueGaribaldi = 0,
+    kVenueSnowdream = 1,
+    kVenueElysiumAlps = 2,
+    kVenueMesablanca = 3,
+    kVenueMerquryCity = 4,
+    kVenueAlohaIceJam = 5,
+    kVenuePipedream = 6,
+    kVenueUntracked = 7,
+    kVenueTokyoMegaplex = 8,
+    kVenueBigAirDome = 9,
+    kVenueTrickTutorial = 10,
+    kVenueAlaska = 11,
+    kVenueFe = 12
+};
+
+// Descriptive names: the game's modes (func_00163BB8 has a mask of venues for each). An enum for the same reason; the
+// constants are only numbered, as nothing names the modes.
+enum tGameMode {
+    kGameMode0 = 0,
+    kGameMode1 = 1,
+    kGameMode2 = 2,
+    kGameMode3 = 3,
+    kGameMode4 = 4,
+    kGameMode5 = 5,
+    kGameMode6 = 6,
+    kGameMode7 = 7,
+    kGameMode8 = 8,
+    kGameMode9 = 9
+};
+
 // The part of the table from 0x1278, D_0027B810 by its own symbol (0x290 bytes: the replay saves it as one
 // block): the race being set up. SSX Tricky's tRaceRoster; the second name of a member is the one Tricky's
 // offsets give it, which src/ai still uses.
@@ -151,31 +185,15 @@ struct tRaceRoster {
     int getTrack() const { return Track; }
     int getMode() const { return Mode; }
 
-    union {
-        /* 0x000 */ int NumPlayers;
-        /* 0x000 */ int Count;
-    };
+    /* 0x000 */ int NumPlayers;
     /* 0x004 */ tRacePlayer Players[6];
-    union {
-        /* 0x274 */ int Track;
-        /* 0x274 */ int Unknown31C;
-    };
-    union {
-        /* 0x278 */ int Mode;
-        /* 0x278 */ int Unknown320;
-    };
+    /* 0x274 */ tVenue Track;
+    /* 0x278 */ tGameMode Mode;
     /* 0x27C */ int Unknown27C;
     /* 0x280 */ int Unknown280;
-    union {
-        /* 0x284 */ int Unknown284; // the heat in the low half
-        /* 0x284 */ int Unknown330;
-        /* 0x284 */ unsigned short Unknown284Low;
-    };
+    /* 0x284 */ int Unknown284; // the heat in the low half
     /* 0x288 */ char Unknown288[4];
-    union {
-        /* 0x28C */ int Unknown28C;
-        /* 0x28C */ int Unknown338;
-    };
+    /* 0x28C */ int Unknown28C;
 };
 
 // A rider's statistics of a race (0x74 bytes; names by offset).
@@ -254,6 +272,14 @@ struct tTableOptions {
     /* 0x750 */ char Unknown750[0xC];
     /* 0x75C */ int Unknown75C; // the table's Unknown0760
     /* 0x760 */ float Unknown760; // the table's Unknown0764
+};
+
+// The part of the table from 0x714 (descriptive name; 0x5C bytes, to the course records).
+struct tTableSettings {
+    /* 0x00 */ char Unknown00[0x1C];
+    /* 0x1C */ int Rumble[2]; // whether each pad rumbles (SSX Tricky's Unknown1670 and Unknown1674)
+    /* 0x24 */ char Unknown24[0x30];
+    /* 0x54 */ int NumPlayers; // cGameData::Unknown0768
 };
 
 class cGameData : public cUnknown1572D0 {
@@ -363,6 +389,7 @@ public:
     // Descriptive names; retail forms the address of the table or of the roster first.
     tRaceRoster* getRoster() { return &Roster; }
     tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
+    tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&Unknown0714); }
     int getTrack() const { return Roster.Track; }
     int getMode() const { return Roster.Mode; }
 

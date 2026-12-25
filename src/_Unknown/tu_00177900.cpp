@@ -296,7 +296,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     }
     if (UnknownB68 < 0 && UnknownB6C) {
         UnknownB68 = 0;
-        gGameData.Roster.Mode = UnknownB70[0];
+        gGameData.Roster.Mode = static_cast<tGameMode>(UnknownB70[0]);
     }
     ASSERT(UnknownB6C < 5);
     if (UnknownB6C == 0) {
@@ -603,7 +603,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
                 UnknownB68 = 0;
             }
         }
-        D_0027B810.Mode = UnknownB70[UnknownB68];
+        D_0027B810.Mode = static_cast<tGameMode>(UnknownB70[UnknownB68]);
         ASSERT(this);
         updateCourseMarks();
         changed = 1;
@@ -623,8 +623,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_00177900", process__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 87.28%: checked against the assembly; the behaviour is the same; retail merges the four func_001EF950 calls into
-// one; registers follow
+// 96.1%: retail keeps the 6 of the loop in a register and not the 0xA
 int cFE3DTrackSelectScreen::process()
 {
     hideObject(0x183);
@@ -657,11 +656,13 @@ int cFE3DTrackSelectScreen::process()
             case 6:
                 func_001EF950(gpBXAudio, 4);
                 break;
+            default:
+                ASSERT(0);
             }
             UnknownB58 = gTrackSelectMode;
             tRaceRoster* roster = gGameData.getRoster();
             if (roster->Mode == 6) {
-                gGameData.Roster.Track = 0xA;
+                gGameData.Roster.Track = kVenueTrickTutorial;
                 gGameData.Roster.NumPlayers = 1;
                 gGameData.setupRoster();
                 gpBXAudio->fadeOutMusic();
@@ -685,7 +686,6 @@ int cFE3DTrackSelectScreen::process()
             UnknownB50->UnknownScreen488->restartTween();
             fillList();
             setHelpLists(D_002838A0, D_00283AB8);
-            return 0;
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
             UnknownB58 = gTrackSelectMode;
@@ -697,7 +697,6 @@ int cFE3DTrackSelectScreen::process()
             UnknownB50->Unknown4F4 = 1;
             return 4;
         }
-        return 0;
     } else if (level == 1) {
         int buttons = getInput(-1);
         inputChoice(buttons);
@@ -716,21 +715,18 @@ int cFE3DTrackSelectScreen::process()
             fillList();
             setHelpLists(D_002838A0, D_00283AB8);
             releasePulse();
-            return 0;
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
             UnknownB58 = gTrackSelectMode;
             setTrackSelectMode(this, 0);
             fillList();
-            return 0;
         } else if (buttons & 0x10) {
             gpBXAudio->PlayFrontEndSelect();
             changeScreen(7, -1);
             UnknownB50->Unknown4F4 = level;
             return 4;
         }
-        return 0;
-    }
+    } else {
     cFE3DScreen::process();
     int course = 0;
     int buttons = inputMenu(-1);
@@ -778,13 +774,13 @@ int cFE3DTrackSelectScreen::process()
                     gpBXAudio->PlayFrontEndSelect();
                     sayEntry(UnknownB50->Unknown46C);
                     if (course == 0xA) {
-                        gGameData.Roster.Mode = 6;
+                                                gGameData.Roster.Mode = kGameMode6;
                     }
-                    gGameData.Roster.Track = course;
-                    if (D_0027B810.Mode == 1) {
+                    gGameData.Roster.Track = static_cast<tVenue>(course);
+                    if (gGameData.getRoster()->Mode == 1) {
                         gGameData.Roster.NumPlayers = UnknownB50->Unknown470 ? 2 : 1;
                     } else {
-                        gGameData.Roster.NumPlayers = gGameData.Unknown0768;
+                        gGameData.Roster.NumPlayers = gGameData.getSettings()->NumPlayers;
                     }
                     gGameData.setupRoster();
                     gpBXAudio->fadeOutMusic();
@@ -798,7 +794,6 @@ int cFE3DTrackSelectScreen::process()
                 gpBXAudio->PlayValueLimit();
             }
         }
-        return 0;
     } else if (buttons & 0x120) {
         gpBXAudio->PlayFrontEndSelect();
         UnknownB58 = gTrackSelectMode;
@@ -818,12 +813,12 @@ int cFE3DTrackSelectScreen::process()
             setTrackSelectMode(this, 1);
         }
         fillList();
-        return 0;
     } else if (buttons & 0x10) {
         gpBXAudio->PlayFrontEndSelect();
         changeScreen(7, -1);
         UnknownB50->Unknown4F4 = 1;
         return 4;
+    }
     }
     return 0;
 }

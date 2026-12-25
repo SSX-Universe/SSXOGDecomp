@@ -780,7 +780,7 @@ static inline int rank(int value, int low, int high)
 // 81.1%: register choice only; retail builds the result in $v0 and keeps the count in $a1
 extern "C" int func_00154078(cGameData* table)
 {
-    return rank(table->Roster.Unknown284Low, 4, 5);
+    return rank(static_cast<unsigned short>(table->Roster.Unknown284), 4, 5);
 }
 #endif
 
@@ -856,7 +856,7 @@ INCLUDE_ASM("main/gamedata", setupRoster__9cGameData);
 void cGameData::setupRoster()
 {
     if (Roster.Track == 10) {
-        Roster.Mode = 6;
+        Roster.Mode = kGameMode6;
     }
     setupEvent();
     int i;
@@ -884,7 +884,7 @@ void cGameData::chooseNextScreen()
         Unknown1670 = Circuit.nextRace();
     } else {
         if (Roster.Mode == 6) {
-            Roster.Mode = 4;
+            Roster.Mode = kGameMode4;
         }
         Unknown1670 = 2;
     }
@@ -1648,7 +1648,7 @@ extern tNewRecord gNewRecords[5];
 void cGameData::endRace()
 {
     if (getMode() == 3 || getMode() == 5) {
-        for (int i = 0; i < Roster.Count; i++) {
+        for (int i = 0; i < Roster.NumPlayers; i++) {
             if (Roster.Players[i].Rider >= 0) {
                 if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x348) <= 0) {
                     clearNew(Roster.Players[i].Rider);
@@ -1675,7 +1675,7 @@ void cGameData::endRace()
     switch (mode) {
     case 3:
     case 5:
-        for (int i = 0; i < Roster.Count; i++) {
+        for (int i = 0; i < Roster.NumPlayers; i++) {
             int place = Heat.Places[i];
             tRacePlayer* player = &Roster.Players[place];
             if (player->Rider >= 0) {
@@ -1698,7 +1698,7 @@ void cGameData::endRace()
         break;
     case 2:
     case 4:
-        for (int i = 0; i < Roster.Count; i++) {
+        for (int i = 0; i < Roster.NumPlayers; i++) {
             int place = Heat.Places[i];
             tRacePlayer* player = &Roster.Players[place];
             if (player->Rider >= 0) {

@@ -220,7 +220,7 @@ INCLUDE_ASM("main/raceprogress", setup__13cWorldCircuit);
 #ifdef SKIP_ASM
 void cWorldCircuit::setup()
 {
-    const int& mode = Race->Mode; // held by reference: retail loads the 4 before the store below
+    const tGameMode& mode = Race->Mode; // held by reference: retail loads the 4 before the store below
     Unknown18 = 0.0f;
     if (mode == 4) {
         if (static_cast<unsigned int>(Heat) < 0x18) {
