@@ -43,25 +43,33 @@ struct HIGHPASSSTATE {
     /* 0x10 */ BIQUAD biquad;
 };
 
+// The loop is a goto inside a for that runs once: only so does the compiler reload the history each time round and
+// still align the loop, as retail does.
 static inline void runbiquad(BIQUAD* filter, int frames, const short* in, short* out)
 {
-    float b0 = filter->b0;
-    float b1 = filter->b1;
-    float b2 = filter->b2;
-    float a1 = filter->a1;
-    float a2 = filter->a2;
+    int i = 0;
 
-    for (int i = 0; i < frames; i++) {
+    for (; i < frames;) {
+        float b0 = filter->b0;
+        float b1 = filter->b1;
+        float b2 = filter->b2;
+        float a1 = filter->a1;
+        float a2 = filter->a2;
+    loop:
         float x1 = filter->x1;
         float y1 = filter->y1;
         float y = b0 * static_cast<float>(in[i]) + b1 * x1 + b2 * filter->x2 - a1 * y1 - a2 * filter->y2;
-        short sample = static_cast<int>(y);
+        int sample = static_cast<int>(y);
 
-        filter->x2 = x1;
         out[i] = sample;
-        filter->y2 = y1;
-        filter->y1 = sample;
+        filter->x2 = x1;
         filter->x1 = in[i];
+        filter->y2 = y1;
+        filter->y1 = static_cast<short>(sample);
+        if (++i < frames) {
+            goto loop;
+        }
+        break;
     }
 }
 #endif
@@ -185,10 +193,7 @@ extern "C" void SFILTER_lpfRCprocess(void* state, int frames, short* data)
 
 INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpass);
 #ifdef SKIP_ASM
-// 79.1%: same logic, checked against the assembly; register choice and instruction order differ
-// Members are reached through state, not a BIQUAD pointer, as retail's offsets are. Still different: the inlined
-// filter loop, where retail reloads the history from memory each time round. Flags tried on the unit (-O1, -O3,
-// -fno-strict-aliasing, the scheduling, loop and gcse switches) don't give it.
+// 96%: members are reached through state, not a BIQUAD pointer, as retail's offsets are. Registers differ.
 // The high-pass filter: a Butterworth section whose cutoff moves towards the one asked for a step a slice.
 extern "C" int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -258,7 +263,6 @@ extern "C" void SFILTER_highpasscutoff(SFILTERNODE* node, int cutoff, int sample
 
 INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_biquad);
 #ifdef SKIP_ASM
-// 52.2%: same logic, checked against the assembly; register choice and instruction order differ
 // The biquad on its own.
 extern "C" void SFILTER_biquad(BIQUAD* filter, int frames, const short* in, short* out)
 {
