@@ -3734,12 +3734,12 @@ extern "C" void* func_0010DE58(tUnknown10DE58* self)
     first->Vtable1D0 = D_002BBD98;
     for (int i = 0x15; i != -1; i--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(first)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAAF0*>(first)->tUnknown1EAAF0::func_001EADD0();
     tUnknownList1D4* second = first + 1;
     second->Vtable1D0 = D_002BBD98;
     for (int j = 0x15; j != -1; j--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(second)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::func_001EADD0();
     reinterpret_cast<tUnknown1EAC20*>(first)->func_001EAC20();
     int* state = reinterpret_cast<int*>(first);
     state[0x3AC / 4] = 0;

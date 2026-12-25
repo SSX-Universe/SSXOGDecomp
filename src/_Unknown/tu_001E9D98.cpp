@@ -14,8 +14,6 @@ struct tUnknown1EAC20 {
     void func_001EA750();
     void func_001EAAE0();
     void func_001EAAE8();
-    void func_001EAB58(cBxReplayFrame* data);
-    void func_001EAB80(cBxReplayFrame* data);
     void func_001EABB8(tUnknown1EAC20* node);
     void func_001EAC20();
     tUnknown1EAC20* func_001EAC38(int index);
@@ -26,7 +24,6 @@ struct tUnknown1EAC20 {
     tUnknown1EAC20* func_001EAD80();
     void func_001EAD88();
     void func_001EADB0(tUnknown1EAC20* node);
-    void func_001EAE18();
     char Unknown00[0x28];
     int Unknown28;
     int Unknown2C;
@@ -42,14 +39,6 @@ struct tUnknown1EAC20 {
     int Unknown23C;
     tUnknown1EAC20* end() { return reinterpret_cast<tUnknown1EAC20*>(Sentinel); }
 };
-// A saved state of 0x30 bytes (descriptive names).
-struct tUnknown1EAB58 {
-    void func_001EAB58(cBxReplayFrame* data);
-    void func_001EAB80(cBxReplayFrame* data);
-    int StateSize;
-    int StateMarker;
-    char Unknown08[0x28];
-};
 // The list's items have their table pointer at 0x1D0, after the data (descriptive names).
 struct tUnknown1EABD8Data {
     char Unknown00[0x1D0];
@@ -60,8 +49,11 @@ struct tUnknown1EABD8Data {
 struct tUnknown1EAAF0 {
     void func_001EAAF0();
     void func_001EADD0();
-    int Unknown00;
-    int Unknown04;
+    void func_001EAE18();
+    void func_001EAB58(cBxReplayFrame* data);
+    void func_001EAB80(cBxReplayFrame* data);
+    int StateSize;   // the replay keeps the first 0x30 bytes
+    int StateMarker;
     float Value;
     float Rate;
     float Unknown10;
@@ -98,9 +90,10 @@ struct tUnknownAngles {
     short V[3];
 };
 // Eight values of one angle, handed over as one quadword.
-struct tUnknownAngleRow {
+union tUnknownAngleRow {
     short V[8];
-} __attribute__((aligned(16)));
+    tQuadWord Quad; // as passed in a register
+};
 // Blends eight sets of angles at once with the EE's parallel instructions (hand-written; not decompiled).
 extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
                               tQuadWord targetY, tQuadWord targetZ, int level);
@@ -140,7 +133,7 @@ struct tUnknown1EA840Source {
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001E9D98);
 #ifdef SKIP_ASM
 // 89.79%: checked against the assembly; the behaviour is the same; registers and the order of some additions differ,
-// and retail forms one 0x4000 that ours has folded.
+// and retail forms one 0x4000 that ours has folded; agrees with retail when run (100 trials, 100% covered)
 // Moves a set of three angles towards another the shorter way, level / 0x8000 of it: the same direction has a second
 // set of angles (half a turn on the first and last, the middle one mirrored), and the nearer one is taken.
 extern "C" void func_001E9D98(short* item, short* target, int level)
@@ -380,7 +373,7 @@ extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknown
 
 INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA570);
 #ifdef SKIP_ASM
-// 81.00%: checked against the assembly; the behaviour is the same; registers and the frame's layout differ.
+// 89.21%: checked against the assembly; the behaviour is the same; registers and the frame's layout differ; agrees with retail when run (100 trials, 100% covered)
 // Blends a list of angle sets towards another, eight at a time while enough are left.
 extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount)
 {
@@ -412,8 +405,7 @@ extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, i
                 targetY.V[j] = targets[j].V[1];
                 targetZ.V[j] = targets[j].V[2];
             }
-            func_001EA128(&x, &y, &z, *reinterpret_cast<tQuadWord*>(&targetX), *reinterpret_cast<tQuadWord*>(&targetY),
-                          *reinterpret_cast<tQuadWord*>(&targetZ), level);
+            func_001EA128(&x, &y, &z, targetX.Quad, targetY.Quad, targetZ.Quad, level);
             for (int k = 0; k < size; k++) {
                 angles->V[0] = x.V[k];
                 angles->V[1] = y.V[k];
@@ -539,9 +531,9 @@ void tUnknown1EAAF0::func_001EAAF0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB58__14tUnknown1EAB58P14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB58__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
-void tUnknown1EAB58::func_001EAB58(cBxReplayFrame* data)
+void tUnknown1EAAF0::func_001EAB58(cBxReplayFrame* data)
 {
     StateMarker = 0xDEADBF19;
     StateSize = 0x30;
@@ -549,10 +541,10 @@ void tUnknown1EAB58::func_001EAB58(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB80__14tUnknown1EAB58P14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB80__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 91.43%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq, ours with sd/ld.
-void tUnknown1EAB58::func_001EAB80(cBxReplayFrame* data)
+// 91.43%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq, ours with sd/ld; agrees with retail when run (100 trials, 100% covered)
+void tUnknown1EAAF0::func_001EAB80(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x30);
     ASSERT(StateSize == 0x30);
@@ -725,9 +717,9 @@ void tUnknown1EAAF0::func_001EADD0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE18__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAE18__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EAE18()
+void tUnknown1EAAF0::func_001EAE18()
 {
 }
 #endif

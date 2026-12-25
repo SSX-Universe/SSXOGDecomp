@@ -2416,10 +2416,10 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __11cFE3DWidgetPCc);
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00177870);
 #ifdef SKIP_ASM
 // This unit's copy of cFE3DListBase's destructor, under another name as there is already one.
-extern char D_002B05D0[];
+extern char cFE3DListBaseVtable[] asm("_vt$13cFE3DListBase");
 extern "C" void func_00177870(cFE3DListBase* list, int flags)
 {
-    *reinterpret_cast<char**>(reinterpret_cast<char*>(list) + 4) = D_002B05D0;
+    *reinterpret_cast<char**>(reinterpret_cast<char*>(list) + 4) = cFE3DListBaseVtable;
     if (flags & 1) {
         ::operator delete(list);
     }

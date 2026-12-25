@@ -250,11 +250,6 @@ void cUnknownPool::func_00146558(void* item)
 #endif
 
 #ifdef SKIP_ASM
-// The base class's function the node constructors call (_Unknown/tu_001E9D98).
-class tUnknown1EAAF0 {
-public:
-    void func_001EADD0();
-};
 class cUnknownStateNode;
 struct tUnknownClipFlags;
 struct tUnknownStatePool {
@@ -280,7 +275,7 @@ extern "C" void func_00146560(tUnknownStatePool* self)
         *reinterpret_cast<int**>(node + 0x1D0) = D_002BBD98;
         for (int i = 0x15; i != -1; i--) {
         }
-        reinterpret_cast<tUnknown1EAAF0*>(node)->func_001EADD0();
+        reinterpret_cast<tUnknown1EAAF0*>(node)->tUnknown1EAAF0::func_001EADD0();
         func_00149258(reinterpret_cast<tUnknownClipFlags*>(node + 0x214));
         *reinterpret_cast<int**>(node + 0x1D0) = D_002AC230;
         func_001490D0(reinterpret_cast<cUnknownStateNode*>(node));
@@ -812,7 +807,7 @@ extern "C" void func_00147670(cUnknown147658* state, float time, char** frameOut
         int count = info->Unknown0C >> 19 & 0x1F;
         char* next = data + info->Unknown08 * (frame + 1);
         float t = time - static_cast<float>(frame);
-        MEM_copy(state->Unknown2C, next, count * 6);
+        MEM_copy(state->Unknown2C, root, count * 6);
         func_001EA570(state->Unknown2C, next + 0xC, state->Unknown08->Unknown0C >> 19 & 0x1F, t);
         t3Vector* from = reinterpret_cast<t3Vector*>(*frameOut);
         t3Vector position = *from + (*reinterpret_cast<t3Vector*>(next) - *from) * t;
@@ -991,7 +986,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00147D58);
 #ifdef SKIP_ASM
 extern "C" void func_00147D58(cUnknown149138* state, cBxReplayFrame* frame)
 {
-    reinterpret_cast<tUnknown1EAB58*>(state)->func_001EAB58(frame);
+    reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::func_001EAB58(frame);
     tUnknownClipStateRecord* record = reinterpret_cast<tUnknownClipStateRecord*>(&state->Unknown1D4);
     record->Size = sizeof(tUnknownClipStateRecord);
     record->Marker = 0xDEADBEF7;
@@ -1010,7 +1005,7 @@ extern "C" void func_00147E10(cUnknown149138* state, cBxReplayFrame* frame)
     for (int i = 0; i < state->Unknown1E4; i++) {
         func_00147828(reinterpret_cast<cUnknownClipNode*>(state->Unknown224[i]));
     }
-    reinterpret_cast<tUnknown1EAB58*>(state)->func_001EAB80(frame);
+    reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::func_001EAB80(frame);
     tUnknownClipStateRecord* record = reinterpret_cast<tUnknownClipStateRecord*>(&state->Unknown1D4);
     frame->read(reinterpret_cast<char*>(record), sizeof(tUnknownClipStateRecord));
     ASSERT(record->Size == sizeof(tUnknownClipStateRecord));
@@ -1418,12 +1413,12 @@ extern "C" void* func_00148BE8(char* self)
     *reinterpret_cast<int**>(self + 0x1D0) = D_002BBD98;
     for (int i = 0x15; i != -1; i--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(self)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAAF0*>(self)->tUnknown1EAAF0::func_001EADD0();
     char* second = self + 0x1D4;
     *reinterpret_cast<int**>(second + 0x1D0) = D_002BBD98;
     for (int j = 0x15; j != -1; j--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(second)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::func_001EADD0();
     reinterpret_cast<tUnknown1EAC20*>(self)->func_001EAC20();
     int* state = reinterpret_cast<int*>(self);
     state[0x3A8 / 4] = 0;
@@ -1963,7 +1958,7 @@ extern "C" void* func_00149138(char* self)
     *reinterpret_cast<int**>(self + 0x1D0) = D_002BBD98;
     for (int i = 0x15; i != -1; i--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(self)->func_001EADD0();
+    reinterpret_cast<tUnknown1EAAF0*>(self)->tUnknown1EAAF0::func_001EADD0();
     func_00149258(reinterpret_cast<tUnknownClipFlags*>(self + 0x214));
     *reinterpret_cast<int**>(self + 0x1D0) = D_002AC230;
     func_001490D0(reinterpret_cast<cUnknownStateNode*>(self));
