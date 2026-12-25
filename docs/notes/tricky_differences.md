@@ -173,7 +173,7 @@ these first when a ported function is a near-match.
     each a translation unit that only builds its copy of the `ui/overlaycolours.h` colours.
 52. **A derived class that overrides nothing shares its base's vtable** (`-fno-rtti`): `new cAIPath[n]` stores
     `_vt$5cPath`.
-53. **The 2D renderer** (`render/2drender`, Tricky's `cUnknown337FE8`) builds each vertex through an inline
+53. **The 2D renderer** (`_Unknown/tu_0019F6B0`, Tricky's `cUnknown337FE8`) builds each vertex through an inline
     taking the position and colours; Tricky's flat statement order gives the wrong store order.
     **`cFont` draws its own text here** (0x34 bytes, variadic `text`/`textf`, no centred or right-aligned
     versions, colours scaled by 128). `cUnknown295E90` and `cUnknown2913B0` now have a header,
@@ -273,7 +273,7 @@ these first when a ported function is a near-match.
     `func_00122C20(tMakeNodeData*)`; all overrides renamed), 45 (0x1243D0-0x124E00 is the start of
     `object/railmannode`; its four functions match), 62 (`tInstanceId` is in `counternode.h`) and 36/53
     (`util/menu.cpp`, `object/railmannode.cpp` and `tu_0019CC48.h` use `src/render/unknown295e90.h`; local
-    copies remain in `render/particle.cpp`, `intersect/bxtree.cpp`, `intersect/riderspheretree.cpp`).
+    copies remain in `_Unknown/tu_001DC530.cpp`, `intersect/bxtree.cpp`, `intersect/riderspheretree.cpp`).
     Tricky's `tu_00198810.h` is gone. `tScriptPose` and `tCollideInfo` are two names for one record, still to
     be unified.
 80. **Reading shapes**: an object member shows in a constructor as its address taken once and kept in a saved
@@ -341,15 +341,15 @@ these first when a ported function is a near-match.
 95. **The game's own code ends at 0x224638** (end of `intersect/worldsphtree`); the sound library starts
     there. The Tricky "pair" at 0x224D18 is a chance match inside the library.
 96. **Course data** (`D_00299CC8`, at least 0xAEC bytes): this game's layout of the class and its records is in
-    `src/world/coursedata.h` (header 0x0, groups table 0xC, tex flips 0x1C, materials 0x20, rails 0x24,
+    `src/_Unknown/tu_00221A08.h` (header 0x0, groups table 0xC, tex flips 0x1C, materials 0x20, rails 0x24,
     scripts 0x28, sphere-tree lists 0x2C, forward-difference cache 0x3C, group count 0xAE4). Groups, nodes
     (0x30 bytes), instances (0x110) and patches (0x1C0) are reached by index through 4-byte
     `{ushort, ushort Index}` references, not pointers. That header has the include guard of
     `src/object/objunknown346488.h`, which still has Tricky's layout: a file includes one of the two, and the
     Tricky one is to be replaced. `tInstanceId` is in `src/object/instanceid.h`.
 97. **Tricky's tu_0025EC60, tu_0025EDF0, tu_00260B18, tu_00260FE0 and tu_00261030 are one file here**
-    (`world/coursedata`; its static initialiser is named after its first function). `intersect/aifwddiff`,
-    `_Unknown/tu_0021BE10` and `intersect/intersect` are probably one file too (the cache classes' accessors
+    (`_Unknown/tu_00221A08`; its static initialiser is named after its first function). `intersect/aifwddiff`,
+    `_Unknown/tu_0021BE10` and `_Unknown/tu_0021E000` are probably one file too (the cache classes' accessors
     are in the tail at 0x21F750, and nothing ends a file before 0x21F8C8); the cut is still Tricky's.
 98. **`EA::Math::fAbs` and `__builtin_fabsf` schedule differently** though both give `abs.s`. A loop that
     jumps to its test has an assertion inside the condition (an inline getter with an assert).
@@ -367,7 +367,7 @@ these first when a ported function is a near-match.
 
 ## Added from the split of 0x1CF8B8-0x1DC530 (2026-12-24)
 
-102. **Units**: `render/bxps2tex` (0x1CF8B8), `render/ps2bezierman` (0x1D5D98), `visualfx/fxloader` (particle
+102. **Units**: `render/bxps2tex` (0x1CF8B8), `render/ps2bezierman` (0x1D5D98), `_Unknown/tu_001D7CE8` (particle
      texture loader), `object/keyframeanim` (0x1D7DA0), `main/memcard` (0x1D86C8). Two bounds are not proven:
      `func_001D5D98` may be a file of its own, and `tu_001D7CE8` rests on the change of class alone.
      Tricky's snowfall and player-shadow code pairs with 0x1C0BB8-0x1C2828, before `cPS2IntC`.
@@ -472,7 +472,7 @@ these first when a ported function is a near-match.
 ## Added from lights, shadows, snow and the graphics manager (0x1BD2D0-0x1CF490; 2026-12-25)
 
 129. **Units**: `_Unknown/tu_001BD2D0`, `render/lightman` (0x1BD888), `render/unknown295e90` (0x1BDB68),
-     `object/objnodes` (fence meshes), `render/bxshadow` (`cPlayerShadow`, 0x1C0BB8; the name still has
+     `_Unknown/tu_001BF300` (fence meshes), `_Unknown/tu_001C7E90` (`cPlayerShadow`, 0x1C0BB8; the name still has
      Tricky's address), `visualfx/snowfall` (0x1C1BE0), `render/ps2graphicsman` (0x1C2850). The first three may be
      one file: `cUnknown295E90` has methods on both sides of lightman.
 130. **The graphics manager's** kick state (`D_00295E90`+0x280) and buffer states (0x284) are `volatile`; a view's
@@ -512,9 +512,9 @@ these first when a ported function is a near-match.
 ## Added from animation banks and game data (0x145CC8-0x15AA48; 2026-12-25)
 
 140. **All of the game's own code is split now** (0x100130-0x224638). Units here: `_Unknown/tu_00145CC8` (animation
-     banks, pools and clip list, object `D_002795B8`), `ai/boarderanim` (the animation player,
+     banks, pools and clip list, object `D_002795B8`), `_Unknown/tu_001493F0` (the animation player,
      `cUnknown151980`), `main/gamedata` (0x152380, the table of settings and records at `D_0027A598`),
-     `_Unknown/tu_00157290` (its defaults), `main/raceprogress` (race set-up) and `_Unknown/tu_00208778` (sound
+     `_Unknown/tu_00157290` (its defaults), `_Unknown/tu_00159268` (race set-up) and `_Unknown/tu_00208778` (sound
      callbacks).
 141. **The game-data table** is `tAIUnknownTable` in `src/main/gametable.h` (this game's layout). The Tricky leftovers in
      `gamedata.h` are `tTrickyTable`, `tTrickyRoster` and `tTricky320C`, read by a few drafts through `D_0032B390`.
@@ -562,7 +562,7 @@ these first when a ported function is a near-match.
      `(*(const int*)cmd >> n) & 1`, not an unsigned bitfield. `tBoarderValue::update` has `ASSERT(Y >= 0.0f)`.
 151. **Still to correct**: the roster entry has a word at 0x28 (which foot is forward) where `gamedata.h` has
      `Unknown20[2]`; `riderscore.h` needs this game's `cAIUnknown5820`, now declared inside
-     `ai/ridermetrix.cpp`; `src/main/lessonman.h` is Tricky's layout.
+     `_Unknown/tu_001367F8.cpp`; `src/main/lessonman.h` is Tricky's layout.
 
 ## Added from ai/ai and the rest of the rider (2026-12-25)
 
@@ -582,7 +582,7 @@ these first when a ported function is a near-match.
 155. **Replay**: a save has a 0x58-byte header; `cReplayCache` is a linked list of blocks of 200 commands and 200 run
      lengths (0x3EC bytes). `D_0027AD04` is the game-data table's `Unknown076C`.
 156. **`gameAlloc`'s fill value tells the source form**: 0xDEADC0DE is `operator new`, 0xDEADC0ED is `new T[]`.
-157. **The animation player**: `cUnknown151980` (`ai/boarderanim`) and `cAIUnknown46C0` (`src/ai/ai.h`) are one
+157. **The animation player**: `cUnknown151980` (`_Unknown/tu_001493F0`) and `cAIUnknown46C0` (`src/ai/ai.h`) are one
      class. Its constructor is `func_00151170`: the clip list at 0x20 (0x3B4 bytes), vtable pointers at 0x3D4, 0x3DC,
      0x3E0 and 0x3E4, the character's row at 0x3D8. The two declarations are still to be made one. `func_001512F0` and
      `func_001514E0` take only the player. `func_0015F700`'s second value is left unset by some callers.
@@ -719,7 +719,7 @@ these first when a ported function is a near-match.
 ## Added from the lesson manager and the last rider functions (2026-12-25)
 
 193. **`cLessonMan`** (`src/main/lessonman.h`, this game's): 0x2FC bytes with 7 state handlers (Tricky 11). The first
-     half of `main/lessonman` is a picture-script player (`tLessonAnim`, `cLessonScript`, `cLessonCues`).
+     half of `_Unknown/tu_0012F290` is a picture-script player (`tLessonAnim`, `cLessonScript`, `cLessonCues`).
 194. **`sizeof(cBoarder)` is 0x8590**, by its two allocation sites (point 142 said 0x85A0). The surface record's spray
      fields: Rate 0x30, Size 0x34, MinLife 0x38, MaxLife 0x3C, Texture 0x40, Grey 0x44, Lighten 0x48, Opacity 0x4C,
      Blend 0x50 (`main/game.h` still has Tricky's offsets).

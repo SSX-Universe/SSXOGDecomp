@@ -10,13 +10,13 @@ INCLUDE_ASM("snd/mix/smixptch", MIX_setpitch);
 // Sets a voice's pitch (0x40000 at most), creating its resampler on first use.
 extern "C" void MIX_setpitch(int voice, int pitch)
 {
-    SNDMIXVOICE* psmv = &sndmix.smv[voice];
+    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
 
     if (pitch > 0x40000) {
         pitch = 0x40000;
     }
     if (psmv->prss == 0) {
-        const unsigned char* globals = reinterpret_cast<const unsigned char*>(&sndgs);
+        const unsigned char* globals = reinterpret_cast<const unsigned char*>(&D_0029A808);
 
         psmv->prss = static_cast<SFILTERNODE*>(SNDMEMI_allocz(0x30));
         psmv->prss->priority = 3;

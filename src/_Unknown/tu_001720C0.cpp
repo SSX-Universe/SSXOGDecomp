@@ -13,7 +13,7 @@ int func_00173108(cFE3DWidget* item);
 #include "render/bxps2tex.h" // tARGB
 #include "main/gametable.h"
 #include "bx/appman.h"
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 #include "render/font.h"
 struct tFE3DChoice { // descriptive name
     int Unknown0;
@@ -21,7 +21,7 @@ struct tFE3DChoice { // descriptive name
 };
 extern tFE3DChoice D_00281118[2];
 extern cBXAudio* D_002C56E8;
-extern c2DRender gShapeRenderer;
+extern cUnknown337FE8 D_0028AD30;
 extern cUnknown295E90 D_00295E90;
 extern int D_002810E8[];
 extern int D_00281128[];
@@ -165,8 +165,8 @@ cFE3DModeScreen::cFE3DModeScreen(tFE3DModule* module)
 {
     UnknownB50 = module;
     UnknownB38 = 2;
-    gGameData.func_00154218(1);
-    gGameData.Unknown166C = 2;
+    D_0027A598.func_00154218(1);
+    D_0027A598.Unknown166C = 2;
 }
 #endif
 
@@ -219,9 +219,9 @@ int cFE3DModeScreen::func_0016DC60()
                     flag = 0;
                     break;
                 }
-                gGameData.Roster.Mode = mode;
-                gGameData.Unknown166C = flag;
-                gGameData.Roster.Unknown28C = 0;
+                D_0027A598.Roster.Mode = mode;
+                D_0027A598.Unknown166C = flag;
+                D_0027A598.Roster.Unknown28C = 0;
                 int screen;
                 int value;
                 UnknownB50->func_00168348(&screen, &value);
@@ -261,7 +261,7 @@ cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
     UnknownB58 = 0;
     UnknownB60 = 0;
     UnknownB54 = 0;
-    UnknownB5C = gGameData.func_00152F20();
+    UnknownB5C = D_0027A598.func_00152F20();
 }
 #endif
 
@@ -469,8 +469,8 @@ int cFE3DOptionScreen::func_0016DC60()
     }
     if (buttons & 0x120) {
         D_002C56E8->func_001FAEA0();
-        if (gGameData.func_00152F20() && !UnknownB5C) {
-            gGameData.func_00152FC8();
+        if (D_0027A598.func_00152F20() && !UnknownB5C) {
+            D_0027A598.func_00152FC8();
         }
         return 3;
     }
@@ -539,9 +539,9 @@ void cFE3DWidget::func_00172E10(cFont* font, int x, int y, const tARGB& colour, 
 {
     ASSERT(font);
     D_00295E90.func_0011ED18(0xC);
-    gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     func_0016C090(font, x + 2, y + 2, text, align, scale);
-    gShapeRenderer.setColour(colour);
+    D_0028AD30.func_00176E38(colour);
     func_0016C090(font, x, y, text, align, scale);
 }
 #endif
@@ -563,9 +563,9 @@ void cFE3DWidget::func_00172F30(cFont* font, int x, int y, const tARGB& colour, 
 {
     ASSERT(font);
     D_00295E90.func_0011ED18(0xC);
-    gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     func_0016C210(font, x + 2, y + 2, text, align, scale);
-    gShapeRenderer.setColour(colour);
+    D_0028AD30.func_00176E38(colour);
     func_0016C210(font, x, y, text, align, scale);
 }
 #endif
@@ -578,8 +578,8 @@ extern "C" void func_00173010(void* self, int x, int y, int w, int h, const tARG
     D_00295E90.func_0011ED18(0xC);
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
-    gShapeRenderer.setColour(colour);
-    gShapeRenderer.drawRect(x, y, w, h);
+    D_0028AD30.func_00176E38(colour);
+    D_0028AD30.func_0019F6D8(x, y, w, h);
 }
 #endif
 
@@ -632,9 +632,9 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00173148__11cFE3DWidgetiiii);
 void cFE3DWidget::func_00173148(int x, int y, int width, int height)
 {
     for (int i = 0; i <= height; i++) {
-        gShapeRenderer.setColour(i / static_cast<float>(height) * 0.35f + 0.35f, 40.0f / 255.0f, 75.0f / 255.0f,
+        D_0028AD30.setColour(i / static_cast<float>(height) * 0.35f + 0.35f, 40.0f / 255.0f, 75.0f / 255.0f,
                              200.0f / 255.0f);
-        gShapeRenderer.drawRect(x, y + i, width, 1.0f);
+        D_0028AD30.func_0019F6D8(x, y + i, width, 1.0f);
     }
 }
 #endif
@@ -1160,10 +1160,10 @@ extern "C" void func_00174A60(void* widget, int x, int y, const tARGB& colour, c
                               float scale)
 {
     D_00295E90.func_0011ED18(0xC);
-    gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
     func_0016C090(font, x + 2, y + 2, text, align, scale);
-    gShapeRenderer.setColour(colour);
+    D_0028AD30.func_00176E38(colour);
     func_0016C090(*reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14), x, y, text, align, scale);
 }
 #endif
@@ -1176,10 +1176,10 @@ extern "C" void func_00174B40(void* widget, int x, int y, const tARGB& colour, c
                               float scale)
 {
     D_00295E90.func_0011ED18(0xC);
-    gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
     func_0016C210(font, x + 2, y + 2, text, align, scale);
-    gShapeRenderer.setColour(colour);
+    D_0028AD30.func_00176E38(colour);
     func_0016C210(*reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14), x, y, text, align, scale);
 }
 #endif
@@ -1224,7 +1224,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DAudioPopupP11cFE3DScreenPCc);
 // 89%: the same stores; retail keeps each item's address in a register.
 cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
-      Unknown44("Speaker", &gGameData.Unknown072C, reinterpret_cast<int>("Mono"), reinterpret_cast<int>("Stereo")),
+      Unknown44("Speaker", &D_0027A598.Unknown072C, reinterpret_cast<int>("Mono"), reinterpret_cast<int>("Stereo")),
       Unknown7C("Master", &D_002C56E8->Unknown8B6D8, 0, 0, 0),
       Unknown108("Speech", &D_002C56E8->Unknown8B6E0, 0, 0, 0),
       Unknown194("Sound Effects", &D_002C56E8->Unknown8B6E4, 0, 0, 0),
@@ -1458,10 +1458,10 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __20cFE3DControllerPopupP11cFE3DScreenPCUs);
 // 71%: the same stores; retail reaches the settings through a base register.
 cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const unsigned short* title)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
-      Unknown44("Vibration 1P", &gGameData.Unknown0730, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
-      Unknown7C("Vibration 2P", &gGameData.Unknown0734, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
-      UnknownB4("Controller 1P", &gGameData.Unknown0744[0], 2, D_002C4990),
-      UnknownEC("Controller 2P", &gGameData.Unknown0744[1], 2, D_002C4990)
+      Unknown44("Vibration 1P", &D_0027A598.Unknown0730, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
+      Unknown7C("Vibration 2P", &D_0027A598.Unknown0734, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
+      UnknownB4("Controller 1P", &D_0027A598.Unknown0744[0], 2, D_002C4990),
+      UnknownEC("Controller 2P", &D_0027A598.Unknown0744[1], 2, D_002C4990)
 {
     func_00174C68(&Unknown44);
     func_00174C68(&Unknown7C);
@@ -1516,8 +1516,8 @@ int cFE3DControllerPopup::func_001746E0(int buttons)
     int first = *Unknown44.Unknown2C;
     int second = *Unknown7C.Unknown2C;
     int result = cFE3DPopup::func_001746E0(buttons);
-    D_00285290.GetPad(0)->setMotorsOn(1);
-    D_00285290.GetPad(1)->setMotorsOn(1);
+    D_00285290.GetPad(0)->func_00182890(1);
+    D_00285290.GetPad(1)->func_00182890(1);
     if (!first && *Unknown44.Unknown2C) {
         D_00285290.GetPad(0)->func_0017AA58(1, 10);
     }
@@ -1552,7 +1552,7 @@ void cFE3DControllerPopup::func_001748C8(int arg)
     if (!UnknownB4.UnknownC) {
         player = Unknown44.UnknownC ? 0 : 1;
     }
-    const int* texts = D_002B0BA0[gGameData.Unknown0744[player]];
+    const int* texts = D_002B0BA0[D_0027A598.Unknown0744[player]];
     if (selected & 1) {
         tARGB colour;
         colour.A = 1.0f;
@@ -1610,16 +1610,16 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DGamePopupP11cFE3DScreenPCUs);
 // 67%: the same stores; retail reaches the settings through a base register.
 cFE3DGamePopup::cFE3DGamePopup(cFE3DScreen* screen, const unsigned short* title)
     : cFE3DPopup(screen, reinterpret_cast<int>(title)),
-      Unknown44("Speed Units", &gGameData.Unknown0738, reinterpret_cast<int>("KM/H"), reinterpret_cast<int>("MPH")),
-      Unknown7C("Widescreen", &gGameData.Unknown073C, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
-      UnknownB4("Split Screen", &gGameData.Unknown0740, reinterpret_cast<int>("HORIZONTAL"),
+      Unknown44("Speed Units", &D_0027A598.Unknown0738, reinterpret_cast<int>("KM/H"), reinterpret_cast<int>("MPH")),
+      Unknown7C("Widescreen", &D_0027A598.Unknown073C, reinterpret_cast<int>("ON"), reinterpret_cast<int>("OFF")),
+      UnknownB4("Split Screen", &D_0027A598.Unknown0740, reinterpret_cast<int>("HORIZONTAL"),
                 reinterpret_cast<int>("VERTICAL")),
-      UnknownEC("Auto Load Options", &gGameData.Unknown075C, reinterpret_cast<int>("ON"),
+      UnknownEC("Auto Load Options", &D_0027A598.Unknown075C, reinterpret_cast<int>("ON"),
                 reinterpret_cast<int>("OFF")),
-      Unknown124("Replay Mode", &gGameData.Unknown076C, reinterpret_cast<int>("ADVANCED"),
+      Unknown124("Replay Mode", &D_0027A598.Unknown076C, reinterpret_cast<int>("ADVANCED"),
                  reinterpret_cast<int>("NORMAL")),
-      Unknown15C("Max Boarders", &gGameData.Unknown0768, 7, D_002813F0),
-      Unknown194("Brightness", &gGameData.Unknown0764, 0, 0, 0)
+      Unknown15C("Max Boarders", &D_0027A598.Unknown0768, 7, D_002813F0),
+      Unknown194("Brightness", &D_0027A598.Unknown0764, 0, 0, 0)
 {
     func_00174C68(&Unknown44);
     func_00174C68(&Unknown7C);
@@ -1779,7 +1779,7 @@ extern "C" void func_00176BD0()
     int size = 0;
     char name[0x20];
     MEM_fill(name, 0, sizeof(name));
-    gGameData.allocReplayFile();
+    D_0027A598.func_00156DA8();
     for (;;) {
         card.Update();
         switch (state) {
@@ -1825,9 +1825,9 @@ extern "C" void func_00176BD0()
             break;
         case 6:
             if (card.IsReadWaiting() == 1) {
-                MEM_fill(gGameData.Unknown195C, 0x1010101, 0x177000);
+                MEM_fill(D_0027A598.Unknown195C, 0x1010101, 0x177000);
                 state++;
-                card.ReadData(gGameData.Unknown195C, size);
+                card.ReadData(D_0027A598.Unknown195C, size);
             }
             break;
         case 7:
@@ -1839,7 +1839,7 @@ extern "C" void func_00176BD0()
         case 8:
             if (!card.IsBusy()) {
                 card.CleanUp();
-                gGameData.func_00156E18();
+                D_0027A598.func_00156E18();
                 return;
             }
             break;
@@ -1860,9 +1860,9 @@ int cFE3DOptionScreen::func_00170AC8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setColour__9c2DRenderRC5tARGB);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E38__14cUnknown337FE8RC5tARGB);
 #ifdef SKIP_ASM
-void c2DRender::setColour(const tARGB& colour)
+void cUnknown337FE8::func_00176E38(const tARGB& colour)
 {
     func_00177900(colour.A, colour.R, colour.G, colour.B);
 }
@@ -2418,9 +2418,9 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00177898__FPv);
 void func_00177898(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

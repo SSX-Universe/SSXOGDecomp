@@ -114,10 +114,10 @@ public:
 };
 
 // What draws a line of text with a font, all of it or its first count characters (named after its first function).
-class cTextPrinter {
+class cUnknown19DEC0 {
 public:
-    cTextPrinter();
-    ~cTextPrinter();
+    cUnknown19DEC0();
+    ~cUnknown19DEC0();
     void func_0019DEF0(int align, const char* text, float scale, float x, float y, int count, int shadow);
     void func_0019DF90(int align, float scale, float x, float y, const unsigned short* text, int count, int shadow,
                        int unknown);
@@ -131,15 +131,15 @@ public:
 };
 
 // The same with a blinking cursor after the text (named after its first function).
-class cCursorTextPrinter : public cTextPrinter {
+class cUnknown19E388 : public cUnknown19DEC0 {
 public:
-    cCursorTextPrinter();
-    ~cCursorTextPrinter();
+    cUnknown19E388();
+    ~cUnknown19E388();
     void func_0019E3B8(int align, const char* text, float scale, float x, float y, int count, int shadow, int cursor);
     void func_0019E460(int align, float scale, float x, float y, const unsigned short* text, int count, int shadow,
                        int cursor);
 };
 
-unsigned short* widenText(unsigned short* out, const char* text); // widens a string
+unsigned short* func_0019A830(unsigned short* out, const char* text); // widens a string
 
 #endif /* RENDER_FONT_H */

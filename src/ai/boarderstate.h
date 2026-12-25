@@ -14,15 +14,15 @@
 #include "math/vector.h"
 #include "path/pathsys.h"
 
-// tPathIntersectInfo (where a search along a path ended) is in path/pathsys.h, checked against this game there.
+// tAIUnknown390 (where a search along a path ended) is in path/pathsys.h, checked against this game there.
 
 // Who steers a rider (unnamed): the computer (cComputer sets 0) or a player (cPlayer sets 1). That it's an enum is
 // inferred from cComputer::func_001383B0, whose stores come in another order with an int (96.3%).
 enum tUnknown41C { tUnknown41C_0, tUnknown41C_1 };
 
 // What a rider keeps about each of the others: how far away he is and in which direction, and the counts between the two.
-// Size 0x10 in this game (0x20 in SSX Tricky), checked: the reset (initAlways) walks six of them from 0x2C.
-class tOpponentInfo {
+// Size 0x10 in this game (0x20 in SSX Tricky), checked: the reset (func_001050F0) walks six of them from 0x2C.
+class tAIUnknownSlot {
 public:
     /* 0x00 */ float Unknown00; // checked. the distance to the other rider in the ground plane
     /* 0x04 */ float Unknown04; // checked. the direction to him
@@ -31,7 +31,7 @@ public:
 };
 
 // What the rider keeps at 0x354 (unnamed, 0x18 bytes, checked): three halfwords and the object the game finds from them
-// (func_00260CB8, in the table gCourseData), which the replay reader looks up again when it restores the rider.
+// (func_00260CB8, in the table D_00299CC8), which the replay reader looks up again when it restores the rider.
 class tAIUnknownCell {
 public:
     // Descriptive name. In line in function 0x116AB8, which stores through a pointer to this object.
@@ -75,8 +75,8 @@ struct tBoarderValue {
         ASSERT(Y >= 0.0f);
         X = rateslide(X, Z, Y * (1.0f / 60.0f));
     }
-    tBoarderValue() { setValue(0.0f); }
-    void setValue(float value);
+    tBoarderValue() { func_0010E148(0.0f); }
+    void func_0010E148(float value);
     void func_0011EE18(float value); // the same (ai/boarderrender)
     void clear()
     {
@@ -96,7 +96,7 @@ struct tBoarderValue {
         Z = target;
         Y = fabsf(target - X) / time;
     }
-    // Descriptive name: setValue in line, as in function 0x116AB8.
+    // Descriptive name: func_0010E148 in line, as in function 0x116AB8.
     void set(float value)
     {
         Z = value;
@@ -129,7 +129,7 @@ enum eMotionState {
 // THIS GAME's layout: 0x390 bytes, at 0x10 of the rider (the rider's own members start at 0x3A0); 0x380 of them are
 // what the replay writes (cBoarderHandler's writeToReplayFrame). The comments give the offset IN THE RIDER, which is
 // what retail's code shows; the member names are SSX Tricky's (its offsets). "checked": a retail function of this game
-// reads or writes the member there (mostly the reset initAlways, the state constructor func_0010DCC0 and pairs of
+// reads or writes the member there (mostly the reset func_001050F0, the state constructor func_0010DCC0 and pairs of
 // identical code with Tricky). "unchecked": the place follows from the neighbours only. SSX Tricky's members that have
 // no room here (0x118-0x128, 0x2D0's neighbours, the matrix at 0x3D0) are left out.
 class cBoarderState : public cReplayRecordHeader {
@@ -141,7 +141,7 @@ public:
     /* 0x020 */ int Unknown20; // checked
     /* 0x024 */ int Unknown38; // checked. a player's view (cBXAudio::GetClosestCamera); -1 from the constructor
     /* 0x028 */ int Unknown3C; // checked (0 from the constructor)
-    /* 0x02C */ tOpponentInfo Slots[6]; // checked
+    /* 0x02C */ tAIUnknownSlot Slots[6]; // checked
     /* 0x08C */ int Unknown100; // checked
     /* 0x090 */ float Unknown104; // checked. cComputer compares how far another rider is ahead with it
     /* 0x094 */ float Unknown108; // checked. the same, the upper one of the two
@@ -157,11 +157,11 @@ public:
     /* 0x0C0 */ t4Vector Unknown140; // checked. the position
     /* 0x0D0 */ t4Vector Unknown150; // checked. the velocity
     /* 0x0E0 */ float Unknown160; // checked. the speed
-    /* 0x0E4 */ float UnknownE4; // checked (GetDigForce, the audio)
+    /* 0x0E4 */ float UnknownE4; // checked (func_00202B70, the audio)
     /* 0x0E8 */ float Unknown164; // checked
     /* 0x0EC */ float Unknown168; // checked
     /* 0x0F0 */ int Unknown16C; // checked
-    /* 0x0F4 */ tquat Unknown170; // the rotation (resetOrientation)
+    /* 0x0F4 */ tquat Unknown170; // the rotation (func_00112980)
     /* 0x104 */ char UnknownPad104[0xC];
     /* 0x110 */ t4Vector Unknown180; // checked
     /* 0x120 */ t4Vector Unknown190; // checked
@@ -228,8 +228,8 @@ public:
     /* 0x2F4 */ int Unknown384; // checked. a mask of the event types the rider is in
     /* 0x2F8 */ int Unknown388; // checked. the mask cPath::getEventsInRange fills
     /* 0x2FC */ char Unknown38C[4];
-    /* 0x300 */ tPathIntersectInfo Unknown390; // checked. on the AI path
-    /* 0x320 */ tPathIntersectInfo Unknown3B0; // checked. on the event path
+    /* 0x300 */ tAIUnknown390 Unknown390; // checked. on the AI path
+    /* 0x320 */ tAIUnknown390 Unknown3B0; // checked. on the event path
     /* 0x340 */ tUnknown41C Unknown41C; // checked. who steers the rider
     /* 0x344 */ int Unknown420; // checked
     /* 0x348 */ int Unknown418; // checked (-1 at the reset)
@@ -245,7 +245,7 @@ public:
     /* 0x378 */ t3Vector Unknown450; // checked. the position at the reset
     /* 0x384 */ char Unknown45C[0xC]; // unchecked
     /* 0x390 */ int Unknown460; // checked. the rider's index
-    /* 0x394 */ tRosterEntry* Unknown464; // checked
+    /* 0x394 */ tAIUnknownEntry* Unknown464; // checked
     /* 0x398 */ char Unknown468[8];
 };
 

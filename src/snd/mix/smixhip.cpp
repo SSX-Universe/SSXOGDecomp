@@ -9,7 +9,7 @@ INCLUDE_ASM("snd/mix/smixhip", MIX_sethighpass);
 // Sets a voice's high-pass cutoff, adding or removing the filter.
 extern "C" void MIX_sethighpass(int voice, int cutoff)
 {
-    SNDMIXVOICE* psmv = &sndmix.smv[voice];
+    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
 
     if (cutoff > 0) {
         if (psmv->phps == 0) {
@@ -20,7 +20,7 @@ extern "C" void MIX_sethighpass(int voice, int cutoff)
             SFILTER_add(&psmv->filterhead, psmv->phps);
         }
         func_00232F90(psmv->phps, cutoff,
-                      *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(&sndgs) + 0x1E));
+                      *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(&D_0029A808) + 0x1E));
     } else if (psmv->phps != 0) {
         SFILTER_remove(&psmv->filterhead, psmv->phps);
         SNDMEMI_free(psmv->phps);

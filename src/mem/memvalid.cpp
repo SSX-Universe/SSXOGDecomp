@@ -72,7 +72,7 @@ extern "C" int func_0023B638(int classID)
 {
     MEMCLASS* mem = D_002A33C8[classID & 0xF];
     if (mem->mutex) {
-        takeThreadLock(mem->mutex);
+        func_0023EE58(mem->mutex);
     }
     MEMBLOCK* block = mem->bottomblock;
     int ok;

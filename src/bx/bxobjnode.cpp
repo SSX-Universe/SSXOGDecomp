@@ -311,9 +311,9 @@ void cBucketMan::unlink(cBxObjNode* node)
 }
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", moveToBucket__10cBucketManP10cBxObjNodei);
+INCLUDE_ASM("bx/bxobjnode", func_001866A8__10cBucketManP10cBxObjNodei);
 #ifdef SKIP_ASM
-void cBucketMan::moveToBucket(cBxObjNode* node, int bucket)
+void cBucketMan::func_001866A8(cBxObjNode* node, int bucket)
 {
     ASSERT(node);
     remove(node);
@@ -321,10 +321,10 @@ void cBucketMan::moveToBucket(cBxObjNode* node, int bucket)
 }
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", moveBucket__10cBucketManii);
+INCLUDE_ASM("bx/bxobjnode", func_001866F8__10cBucketManii);
 #ifdef SKIP_ASM
 // Moves every node of fromBucket to bucket, then merges the bucket if it is collecting new nodes.
-void cBucketMan::moveBucket(int bucket, int fromBucket)
+void cBucketMan::func_001866F8(int bucket, int fromBucket)
 {
     cBxObjNode* node = first(fromBucket);
     while (node != 0) {
@@ -421,12 +421,12 @@ void cBucketMan::updateBucket(int bucket)
 }
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", renderBucket__10cBucketMani);
+INCLUDE_ASM("bx/bxobjnode", func_00186990__10cBucketMani);
 #ifdef SKIP_ASM
-void cBucketMan::renderBucket(int bucket)
+void cBucketMan::func_00186990(int bucket)
 {
     for (cBxObjNode* node = first(bucket); node; node = next(node, bucket)) {
-        node->render();
+        node->func_00186DC8();
     }
 }
 #endif
@@ -456,10 +456,10 @@ void cBucketMan::setsortflag(int bucket)
 }
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", limitBucket__10cBucketManii);
+INCLUDE_ASM("bx/bxobjnode", func_00186AE8__10cBucketManii);
 #ifdef SKIP_ASM
 // Deletes the nodes with the lowest section ids until fewer than count nodes are left in the bucket.
-void cBucketMan::limitBucket(int bucket, int count)
+void cBucketMan::func_00186AE8(int bucket, int count)
 {
     int numNodes;
     do {
@@ -467,8 +467,8 @@ void cBucketMan::limitBucket(int bucket, int count)
         cBxObjNode* lowest = first(bucket);
         for (cBxObjNode* node = lowest; node != 0; node = next(node, bucket)) {
             numNodes++;
-            unsigned int id = node->getCreatedTick();
-            unsigned int lowestId = lowest->getCreatedTick();
+            unsigned int id = node->getSectionId();
+            unsigned int lowestId = lowest->getSectionId();
             if (!(lowestId < id)) {
                 lowest = node;
             }
@@ -491,7 +491,7 @@ INCLUDE_ASM("bx/bxobjnode", _GLOBAL_$I$_$_14cBxTypeObjNode);
 #endif
 
 // The rest are the inline functions of bxobjnode.h, emitted here by #pragma implementation, last declared first.
-INCLUDE_ASM("bx/bxobjnode", getCreatedTick__14cBxSortObjNode);
+INCLUDE_ASM("bx/bxobjnode", getSectionId__14cBxSortObjNode);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
@@ -511,7 +511,7 @@ INCLUDE_ASM("bx/bxobjnode", compare__C14cBxSortObjNodeP10cBxObjNode);
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", render__14cBxSortObjNode);
+INCLUDE_ASM("bx/bxobjnode", func_00186DC8__14cBxSortObjNode);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
@@ -531,17 +531,17 @@ INCLUDE_ASM("bx/bxobjnode", func_00186CB0__14cBxTypeObjNodei);
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", getInstance__14cBxTypeObjNode);
+INCLUDE_ASM("bx/bxobjnode", func_00186CC0__14cBxTypeObjNode);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", shouldRebound__14cBxTypeObjNode);
+INCLUDE_ASM("bx/bxobjnode", func_00186CC8__14cBxTypeObjNode);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", render__14cBxTypeObjNode);
+INCLUDE_ASM("bx/bxobjnode", func_00186DC8__14cBxTypeObjNode);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
@@ -576,7 +576,7 @@ INCLUDE_ASM("bx/bxobjnode", writeToReplayFrame__10cBxObjNodeP14cBxReplayFrame);
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", getCreatedTick__10cBxObjNode);
+INCLUDE_ASM("bx/bxobjnode", getSectionId__10cBxObjNode);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
@@ -596,7 +596,7 @@ INCLUDE_ASM("bx/bxobjnode", compare__C10cBxObjNodeP10cBxObjNode);
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
 
-INCLUDE_ASM("bx/bxobjnode", render__10cBxObjNode);
+INCLUDE_ASM("bx/bxobjnode", func_00186DC8__10cBxObjNode);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "bxobjnode.h".
 #endif
@@ -619,9 +619,9 @@ INCLUDE_ASM("bx/bxobjnode", func_00186DF8__FPv);
 void func_00186DF8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -634,9 +634,9 @@ INCLUDE_ASM("bx/bxobjnode", func_00186E60__FPv);
 void func_00186E60(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

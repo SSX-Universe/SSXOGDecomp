@@ -17,11 +17,11 @@ extern "C" int SNDbankremove(int bank)
     int i;
     int more;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     if (bank == -1) {
-        for (i = 0; i < sndgs.sso.set.maxbanks; i++) {
+        for (i = 0; i < D_0029A808.sso.set.maxbanks; i++) {
             SNDbankremove(i);
         }
         return 0;
@@ -30,9 +30,9 @@ extern "C" int SNDbankremove(int bank)
         return -8;
     }
     SNDSYS_entercritical();
-    header = sndgs.banklist[bank].phdr;
-    for (i = 0; i < sndgs.voicestotal; i++) {
-        CHANPUB* chan = &sndgs.chan[i];
+    header = D_0029A808.banklist[bank].phdr;
+    for (i = 0; i < D_0029A808.voicestotal; i++) {
+        CHANPUB* chan = &D_0029A808.chan[i];
         if (chan->bhandle == bank) {
             SNDstop(chan->handle);
         }
@@ -47,11 +47,11 @@ extern "C" int SNDbankremove(int bank)
             } while (more);
         }
     }
-    if (sndgs.banklist[bank].Unknown04 != 0) {
-        SNDPLATFORM_memfree(sndgs.banklist[bank].Unknown04);
+    if (D_0029A808.banklist[bank].Unknown04 != 0) {
+        SNDPLATFORM_memfree(D_0029A808.banklist[bank].Unknown04);
     }
-    sndgs.banklist[bank].locked = 0;
-    sndgs.banklist[bank].phdr = 0;
+    D_0029A808.banklist[bank].locked = 0;
+    D_0029A808.banklist[bank].phdr = 0;
     SNDSYS_leavecritical();
     return 0;
 }

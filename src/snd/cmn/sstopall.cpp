@@ -10,8 +10,8 @@ extern "C" void SNDstopall(void)
 {
     int i;
 
-    for (i = 0; i < sndgs.voicestotal; i++) {
-        SNDstop(sndgs.chan[i].handle);
+    for (i = 0; i < D_0029A808.voicestotal; i++) {
+        SNDstop(D_0029A808.chan[i].handle);
     }
 }
 #endif

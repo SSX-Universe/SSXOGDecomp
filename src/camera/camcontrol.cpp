@@ -15,7 +15,7 @@ public:
     cCamControl(int bucket);
     virtual ~cCamControl();
     virtual void update();
-    virtual void render(); // empty
+    virtual void func_00186DC8(); // empty
 };
 
 // The AI manager's rider count, as the camera uses it.
@@ -43,10 +43,10 @@ extern int D_002C4738; // the rider it follows
 extern int D_002C473C; // whether it is the only camera
 extern int D_002C4740; // whether the camera files are still to be loaded
 extern int D_002C4744; // the players' cameras
-extern cBxCamera* gPlayerCameras[];
-extern cBxCamera gReplayCamera; // the replay camera
+extern cBxCamera* D_00280E40[];
+extern cBxCamera D_0027FEA0; // the replay camera
 extern char D_0027B810[];
-extern cMenuSys gMenuSystem;
+extern cMenuSys D_0028ABE0;
 
 extern "C" {
 void func_00160110(void** file); // frees a loaded file
@@ -55,9 +55,9 @@ void func_00160A70(void** file, const char* name);
 
 void func_0015F528();
 void func_0015F558();
-void setReplayCameraMode(int mode);
-void getReplayCamera(float* a, float* b, float* c, float* d, int* rider);
-void setReplayCamera(float a, float b, float c, float d, int rider, int update);
+void func_0015F830(int mode);
+void func_0015FAE0(float* a, float* b, float* c, float* d, int* rider);
+void func_0015FBA0(float a, float b, float c, float d, int rider, int update);
 float func_0015BEC0(float angle, float centre);
 #endif
 
@@ -65,7 +65,7 @@ INCLUDE_ASM("camera/camcontrol", __11cCamControli);
 #ifdef SKIP_ASM
 cCamControl::cCamControl(int bucket) : cBxObjNode(bucket)
 {
-    gReplayCamera.func_0015B980();
+    D_0027FEA0.func_0015B980();
     D_002C4744 = 0;
     D_002C4740 = 1;
     func_0015F528();
@@ -90,7 +90,7 @@ void func_0015F500(void*, void* object)
 {
     int n = D_002C4744;
     D_002C4744 = n + 1;
-    gPlayerCameras[n] = static_cast<cBxCamera*>(object);
+    D_00280E40[n] = static_cast<cBxCamera*>(object);
 }
 #endif
 
@@ -155,14 +155,14 @@ INCLUDE_ASM("camera/camcontrol", update__11cCamControl);
 void cCamControl::update()
 {
     func_0015F528();
-    if (gMenuSystem.isActive() || D_002852F8.getGame()->Unknown30->isGamePaused()) {
+    if (D_0028ABE0.isActive() || D_002852F8.getGame()->Unknown30->func_001A3260()) {
         return;
     }
     if (D_002C473C) {
-        gReplayCamera.cBxCamera::update();
+        D_0027FEA0.cBxCamera::func_0015EBE8();
     } else {
         for (int i = 0; i < D_002C4744; i++) {
-            gPlayerCameras[i]->update();
+            D_00280E40[i]->func_0015EBE8();
         }
     }
     D_002C4740 = 0;
@@ -174,18 +174,18 @@ INCLUDE_ASM("camera/camcontrol", func_0015F700__Fii);
 void func_0015F700(int on, int player)
 {
     D_002C473C = on;
-    gReplayCamera.func_0015B980();
+    D_0027FEA0.func_0015B980();
     D_002C4738 = 0;
     if (on) {
         int followed = 0;
         for (int i = 0; i < riderCount(); i++) {
             cBoarder* rider = D_002852F8.getGame()->func_00189B78(i);
-            if (rider == gPlayerCameras[0]->func_0015BD28()) {
+            if (rider == D_00280E40[0]->func_0015BD28()) {
                 followed = i;
             }
         }
-        setReplayCamera(0.0f, 0.0f, 10.0f, 1.0f, followed, 0);
-        setReplayCameraMode(7);
+        func_0015FBA0(0.0f, 0.0f, 10.0f, 1.0f, followed, 0);
+        func_0015F830(7);
     }
 }
 #endif
@@ -201,7 +201,7 @@ void func_0015F7F0(int)
     if (D_002C4734 == 3) {
         D_002C4734 = 4;
     }
-    setReplayCameraMode(D_002C4734);
+    func_0015F830(D_002C4734);
 }
 #endif
 
@@ -213,16 +213,16 @@ int func_0015F828()
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", setReplayCameraMode__Fi);
+INCLUDE_ASM("camera/camcontrol", func_0015F830__Fi);
 #ifdef SKIP_ASM
-void setReplayCameraMode(int mode)
+void func_0015F830(int mode)
 {
     if (mode < 1 || mode > 8) {
         mode = 7;
     }
     D_002C4734 = mode;
-    gReplayCamera.func_0015F150(mode);
-    stopScript(&gReplayCamera);
+    D_0027FEA0.func_0015F150(mode);
+    func_0015DAC8(&D_0027FEA0);
     const char* name = "replay start";
     for (int i = 0; D_0027FC60[i].Mode != 13; i++) {
         if (D_0027FC60[i].Mode == mode) {
@@ -231,27 +231,27 @@ void setReplayCameraMode(int mode)
     }
     CamCamera from(name, &D_002C4728, &D_002C4730);
     CamCamera to("replay cam", &D_002C4728, &D_002C4730);
-    *to.getPosition() = *from.getPosition();
-    *to.getLook() = *from.getLook();
-    restartView(&gReplayCamera);
+    *to.func_00160570() = *from.func_00160570();
+    *to.func_00160580() = *from.func_00160580();
+    func_0015F258(&D_0027FEA0);
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", render__11cCamControl);
+INCLUDE_ASM("camera/camcontrol", func_00186DC8__11cCamControl);
 #ifdef SKIP_ASM
-void cCamControl::render()
+void cCamControl::func_00186DC8()
 {
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", getReplayCamera__FPfT0T0T0Pi);
+INCLUDE_ASM("camera/camcontrol", func_0015FAE0__FPfT0T0T0Pi);
 #ifdef SKIP_ASM
 // The replay camera's values and the rider it follows.
-void getReplayCamera(float* a, float* b, float* c, float* d, int* rider)
+void func_0015FAE0(float* a, float* b, float* c, float* d, int* rider)
 {
     CamCamera camera("replay cam", &D_002C4728, &D_002C4730);
-    tCamData* data = camera.getPosition();
-    tCamLook* look = camera.getLook();
+    tCamData* data = camera.func_00160570();
+    tCamLook* look = camera.func_00160580();
     *a = data->Unknown11C->Unknown0DC;
     *rider = D_002C4738;
     *b = data->Unknown11C->Unknown100;
@@ -260,13 +260,13 @@ void getReplayCamera(float* a, float* b, float* c, float* d, int* rider)
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", setReplayCamera__Fffffii);
+INCLUDE_ASM("camera/camcontrol", func_0015FBA0__Fffffii);
 #ifdef SKIP_ASM
-void setReplayCamera(float a, float b, float c, float d, int rider, int update)
+void func_0015FBA0(float a, float b, float c, float d, int rider, int update)
 {
     CamCamera camera("replay cam", &D_002C4728, &D_002C4730);
-    tCamData* data = camera.getPosition();
-    tCamLook* look = camera.getLook();
+    tCamData* data = camera.func_00160570();
+    tCamLook* look = camera.func_00160580();
     if (b > 1.0f) {
         b = 1.0f;
     } else if (b < -1.0f) {
@@ -289,18 +289,18 @@ void setReplayCamera(float a, float b, float c, float d, int rider, int update)
     data->Unknown11C->Unknown100 = b;
     data->Unknown11C->Unknown0CC = c;
     look->Unknown44->Unknown20 = d;
-    func_0015BBE0(&gReplayCamera, D_002852F8.getGame()->func_00189B78(rider));
+    func_0015BBE0(&D_0027FEA0, D_002852F8.getGame()->func_00189B78(rider));
     D_002C4738 = rider;
     if (update) {
-        restartView(&gReplayCamera);
+        func_0015F258(&D_0027FEA0);
     }
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", moveReplayCamera__Fif);
+INCLUDE_ASM("camera/camcontrol", func_0015FD58__Fif);
 #ifdef SKIP_ASM
 // Steps one of the replay camera's values, or the rider it follows.
-void moveReplayCamera(int command, float scale)
+void func_0015FD58(int command, float scale)
 {
     float angle = scale * 0.034906585f;
     float distance = scale * 5.0f;
@@ -310,7 +310,7 @@ void moveReplayCamera(int command, float scale)
     float c;
     float d;
     int rider;
-    getReplayCamera(&a, &b, &c, &d, &rider);
+    func_0015FAE0(&a, &b, &c, &d, &rider);
     switch (command) {
     case 0:
         a -= angle;
@@ -341,26 +341,26 @@ void moveReplayCamera(int command, float scale)
         if (rider >= riderCount()) {
             rider = 0;
         }
-        restartView(&gReplayCamera);
-        restartView(gPlayerCameras[0]);
+        func_0015F258(&D_0027FEA0);
+        func_0015F258(D_00280E40[0]);
         break;
     case 5:
         rider--;
         if (rider < 0) {
             rider = riderCount() - 1;
         }
-        restartView(&gReplayCamera);
-        restartView(gPlayerCameras[0]);
+        func_0015F258(&D_0027FEA0);
+        func_0015F258(D_00280E40[0]);
         break;
     }
     func_0015BEC0(a, 0.0f);
-    setReplayCamera(a, b, c, d, rider, 0);
+    func_0015FBA0(a, b, c, d, rider, 0);
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", render__Fv);
+INCLUDE_ASM("camera/camcontrol", func_0015FF18__Fv);
 #ifdef SKIP_ASM
-void render()
+void func_0015FF18()
 {
 }
 #endif
@@ -381,7 +381,7 @@ INCLUDE_ASM("camera/camcontrol", func_001600C0__Fv);
 #ifdef SKIP_ASM
 void* func_001600C0()
 {
-    return &gReplayCamera;
+    return &D_0027FEA0;
 }
 #endif
 
@@ -418,9 +418,9 @@ INCLUDE_ASM("camera/camcontrol", func_00160118__FPv);
 void func_00160118(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

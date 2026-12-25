@@ -56,7 +56,7 @@ extern "C" int func_00230908(SFILTERNODE* node, int frames, short* temp, short* 
             n = frames;
         }
         if (state->bits16 != 0) {
-            SNDI_memcpy(out, state->psample + state->curframe, n * 2);
+            func_0022D7D0(out, state->psample + state->curframe, n * 2);
         }
         state->curframe += n;
         out += n;

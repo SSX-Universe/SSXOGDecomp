@@ -22,8 +22,8 @@ public:
     // The record with this name and kind of the first camera file that has it; the second adds a suffix to the name.
     void* func_0016E518(const char* name, int kind);
     void* func_0016E588(const char* name, const char* suffix, int kind);
-    // This game (camera/camfile): the two files to search are arguments.
-    void* find(const char* name, void** file, void** fallback, int kind);
+    // This game (_Unknown/tu_00160688): the two files to search are arguments.
+    void* func_00160AA0(const char* name, void** file, void** fallback, int kind);
     void* func_00160B08(const char* name, const char* suffix, void** file, void** fallback, int kind);
 };
 // Descriptive names. An enum, as retail copies the member out of its order among the ints (it doesn't alias with them)
@@ -107,7 +107,7 @@ struct tCamLookValues {
 // The second part of a camera's data, at 0x120 of it (unnamed).
 struct tCamLook {
     void func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5);
-    void setAngles(float x, float y, float z, float value); // SSX Tricky's func_001730C0
+    void func_00164B00(float x, float y, float z, float value); // SSX Tricky's func_001730C0
     void func_001730D8();
 
     /* 0x00 */ tCamLookValues Unknown00;
@@ -179,9 +179,9 @@ struct tCamDataPair : tCamData {
 class CamCamera : public cOfflineObject {
 public:
     CamCamera(const char* name);
-    CamCamera(const char* name, void** file, void** fallback); // this game (camera/camcamera)
-    tCamData* getPosition(); // this game's func_0016DDA8
-    tCamLook* getLook(); // this game's func_0016DDB8
+    CamCamera(const char* name, void** file, void** fallback); // this game (_Unknown/tu_00160530)
+    tCamData* func_00160570(); // this game's func_0016DDA8
+    tCamLook* func_00160580(); // this game's func_0016DDB8
     tCamData* func_0016DDA8();
     tCamLook* func_0016DDB8();
     void func_0016DDD0();
@@ -202,7 +202,7 @@ public:
     CamAnimation(const char* name, void** file, void** fallback); // this game
     CamAnimation(const char* name, const char* suffix, void** file, void** fallback); // this game
     void func_00160260(int rider, bool flag, const t4Vector& position, float value);
-    void update();
+    void func_001602F0();
     bool func_001603D8();
 
     /* 0x04 */ tCamAnimationList* Animations;
@@ -226,12 +226,12 @@ public:
     CamPath() {}
     CamPath(const char* name);
     CamPath(const char* name, void** file, void** fallback); // this game
-    void start(tCamTarget* targets);
-    t3Vector getPosition(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
+    void func_00162558(tCamTarget* targets);
+    t3Vector func_00162648(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
                            float amount, float* first, float* last);
-    tCamShot getShot(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
+    tCamShot func_00162938(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
                            float amount);
-    tCamShot update(tCamTarget* targets, int* ended);
+    tCamShot func_00162CD0(tCamTarget* targets, int* ended);
 
     /* 0x04 */ int Unknown04;      // the camera it is at
     /* 0x08 */ float Unknown08;    // how far it is to the next one, 0 to 1
@@ -274,7 +274,7 @@ struct tCamProgress {
     /* 0x04 */ char Name[16];
     /* 0x14 */ int Index;
 };
-// The camera in each player view (camera/bxcamera), 0xFA0 bytes here; the vtable pointer is at 0xF9C. The camera
+// The camera in each player view (_Unknown/tu_0015AA48), 0xFA0 bytes here; the vtable pointer is at 0xF9C. The camera
 // director of that unit and this class are one. Members named after an offset keep SSX Tricky's offsets; the
 // comments give this game's. This game has no choice of player (Tricky's Unknown000), no Unknown018, Unknown01C
 // pair and one member fewer before the list; its targets are 14 to a list (Tricky: 26) and it keeps 16 shots.
@@ -282,8 +282,8 @@ class cBxCamera {
 public:
     cBxCamera();
     virtual ~cBxCamera();
-    virtual void update(); // a frame
-    void setAtStart();
+    virtual void func_0015EBE8(); // a frame
+    void func_0015B910();
     void func_0015B980();
     int func_0015BCA8(int target);
     cBoarder* func_0015BD28();
@@ -292,20 +292,20 @@ public:
     void func_0015C650(const char* name);
     void func_0015C8C0();
     void func_0015C990(CamCamera& camera);
-    void useCameraIfFree(const char* name);
-    void useCamera(const char* name);
+    void func_0015C9A8(const char* name);
+    void func_0015C9D0(const char* name);
     void func_0015CA68(const char* from, const char* to, float amount);
-    void blendValues(const char* from, const char* to, int arg, float amount);
-    void blendTimed(const char* from, const char* to, float start, float time, float end, int type, int flag, int arg);
+    void func_0015D0C0(const char* from, const char* to, int arg, float amount);
+    void func_0015D600(const char* from, const char* to, float start, float time, float end, int type, int flag, int arg);
     void func_0015D7B8(const char* name, float value, int arg);
-    void stopPath();
-    void updatePath();
+    void func_0015D890();
+    void func_0015D8D0();
     void func_0015DA00(const char* name); // starts the camera script of the name
-    void setScript(const char* name);
+    void func_0015DA98(const char* name);
     void func_0015DB48();
     void func_0015E500(tCamDirectorCue* cue);
     void func_0015EA60();
-    void updateScene();
+    void func_0015EB90();
     void func_0015F100();
     void func_0015F150(int mode);
     void func_0015F170(int back);
@@ -351,9 +351,9 @@ public:
 
 // The camera's functions that the rider and AI code calls by name.
 extern "C" {
-void restartView(cBxCamera* camera);
-int isScriptPlaying(cBxCamera* camera);
-void stopScript(cBxCamera* camera);
+void func_0015F258(cBxCamera* camera);
+int func_0015DA60(cBxCamera* camera);
+void func_0015DAC8(cBxCamera* camera);
 void func_0015BBE0(cBxCamera* camera, cBoarder* rider);
 void func_0015C980();
 }

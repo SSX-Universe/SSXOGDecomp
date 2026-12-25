@@ -8,7 +8,7 @@
 #include "main/memcard.h"
 #include "fe/fe3dscreen.h"
 #include "main/gametable.h"
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 #include "bxassert.h"
 #include "util/bxps2memcard.h"
 #include "_Unknown/tu_0019AA08.h"
@@ -16,7 +16,7 @@ extern cGameData gGameData;
 #include "bx/appman.h"
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-extern c2DRender gShapeRenderer;
+extern cUnknown337FE8 D_0028AD30;
 extern "C" {
 void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, int a,
                    int b, int c, float scale, float height);
@@ -27,9 +27,9 @@ void func_0016B2D8(cFE3DMCOverlay* overlay);
 void func_0016AFD8(cFE3DMCOverlay* overlay);
 void func_0016B6D0(int x, int y, int width, int height);
 }
-int textLength(const unsigned short* text);
+int func_0019A7C0(const unsigned short* text);
 extern float D_00280F28[];
-extern "C" int MEM_checksum(const void* data, int size);
+extern "C" int func_0023B924(const void* data, int size);
 extern char* D_0027BEF4[];
 static inline bool stateIs(int state, int value) { return state == value; }
 void func_0016C040(cPS2MemCard* card, unsigned short* out);
@@ -290,11 +290,11 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B6D0);
 extern "C" void func_0016B6D0(int x, int y, int width, int height)
 {
     for (int i = 0; i <= height; i++) {
-        gShapeRenderer.Colour.A = i / static_cast<float>(height) * 0.35f + 0.35f;
-        gShapeRenderer.Colour.R = 40.0f / 255.0f;
-        gShapeRenderer.Colour.G = 75.0f / 255.0f;
-        gShapeRenderer.Colour.B = 200.0f / 255.0f;
-        gShapeRenderer.drawRect(x, y + i, width, 1.0f);
+        D_0028AD30.Colour.A = i / static_cast<float>(height) * 0.35f + 0.35f;
+        D_0028AD30.Colour.R = 40.0f / 255.0f;
+        D_0028AD30.Colour.G = 75.0f / 255.0f;
+        D_0028AD30.Colour.B = 200.0f / 255.0f;
+        D_0028AD30.func_0019F6D8(x, y + i, width, 1.0f);
     }
 }
 #endif
@@ -314,7 +314,7 @@ extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, 
             D_00295E90.func_0011ED18(0xB);
             D_00295E90.func_0011ECD8(-1, 1);
             D_00295E90.func_0011ED48(3);
-            if (textLength(titles[i])) {
+            if (func_0019A7C0(titles[i])) {
                 func_0016B6D0(-130, static_cast<int>(y - 1.0f), 230, 21);
             }
             D_00295E90.func_0011ED48(0);
@@ -391,7 +391,7 @@ extern "C" void func_0016BBB8(cFE3DMCOverlay* overlay, const unsigned short* tex
     box.Unknown1424 = 0;
     box.func_0019AF40(-211.0f, 170.0f, 344.0f, 40.0f);
     box.func_0019AF58(text);
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     box.func_0019AA58();
 }
 #endif
@@ -425,7 +425,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BCC8__14cFE3DMCOverlay);
 int cFE3DMCOverlay::func_0016BCC8()
 {
     if (!Unknown190) {
-        gGameData.allocReplayFile();
+        D_0027A598.func_00156DA8();
     } else {
         return 1;
     }
@@ -461,14 +461,14 @@ int cFE3DMCOverlay::func_0016BD88(int size)
             Unknown188 = 0;
             int checksum = *reinterpret_cast<int*>(header + 0x288);
             *reinterpret_cast<int*>(header + 0x288) = 0;
-            if (MEM_checksum(header, 0x290) != checksum) {
+            if (func_0023B924(header, 0x290) != checksum) {
                 return 0;
             }
             Unknown4198 += 0x290;
         } else {
             int checksum = Unknown198;
             Unknown198 = 0;
-            if (MEM_checksum(&Unknown198, 0x4000) != checksum) {
+            if (func_0023B924(&Unknown198, 0x4000) != checksum) {
                 return 0;
             }
             MEM_copy(Unknown4198, Unknown1A0, Unknown19C);
@@ -491,17 +491,17 @@ int cFE3DMCOverlay::func_0016BE70()
     case 1: {
         int checksum = Unknown5408;
         Unknown5408 = 0;
-        if (MEM_checksum(Unknown419C, 0x1274) != checksum) {
+        if (func_0023B924(Unknown419C, 0x1274) != checksum) {
             return 0;
         }
         ASSERT(Unknown540C == 0x12300003);
-        cGameData& table = gGameData;
+        tAIUnknownTable& table = D_0027A598;
         MEM_copy(reinterpret_cast<char*>(&table) + 4, Unknown419C, 0x1274);
         table.func_00152FC8();
         break;
     }
     case 0:
-        gGameData.func_00156E18();
+        D_0027A598.func_00156E18();
         break;
     }
     return 1;
@@ -514,7 +514,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BF18__14cFE3DMCOverlay);
 int cFE3DMCOverlay::func_0016BF18()
 {
     if (!Unknown190) {
-        gGameData.func_00156DE8();
+        D_0027A598.func_00156DE8();
     } else {
         return 1;
     }
@@ -562,7 +562,7 @@ void cFE3DMCOverlay::func_0016BF80()
     case 0:
         break;
     case 1:
-        gGameData.func_00152FC8();
+        D_0027A598.func_00152FC8();
         break;
     }
 }

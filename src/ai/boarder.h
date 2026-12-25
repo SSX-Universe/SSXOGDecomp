@@ -23,7 +23,7 @@ public:
     virtual void func_0010DD90();
     virtual void func_0010DD88();
     virtual int func_0010DD80();
-    virtual int getInputRecord();
+    virtual int func_0010DD78();
 };
 
 // Descriptive name: a row of a matrix by value. Retail has the copy in line in functions 0x11A098, 0x11D4E8 and 0x136C48.
@@ -41,30 +41,30 @@ struct tAIUnknown5760 {
 class cBoarder : public cBoarderCache, public cBoarderState {
 public:
     void func_00104FA8();
-    void func_00105050(int index, class tRosterEntry* entry);
+    void func_00105050(int index, class tAIUnknownEntry* entry);
     void func_00107BC8(int arg);
     void func_00107DB8();
     void func_001071F0(float height); // back to the AI path
     // The functions of the units at 0x1100D8-0x115308.
-    void addNormalDivergence(const t4Vector& direction);
+    void func_001100D8(const t4Vector& direction);
     void func_0010E6D8();
     // One rider pushing against another; true when it knocks this one over.
-    int doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4Vector& direction, float impulse);
-    void doBump(const t4Vector& normal, int flag);
-    void checkObjectCollisions();
-    void turnFromCollision(const struct tIntersectInfo& info);
-    void doObjectCollision(struct tInstanceRecord* inst, const struct tRiderFrame& hit, const struct tIntersectInfo& info,
+    int func_0010EE48(cBoarder* other, tAIUnknownSlot* slot, const t4Vector& direction, float impulse);
+    void func_0010F278(const t4Vector& normal, int flag);
+    void func_0010F4D8();
+    void func_0010FC30(const struct tIntersectInfo& info);
+    void func_0010FE48(struct tInstanceRecord* inst, const struct tRiderFrame& hit, const struct tIntersectInfo& info,
                        float depth);
     void func_00110148();
-    int checkTerrainCollision();
+    int func_00110940();
     void func_00110CB0(const struct tRiderFrame& hit, const t4Vector& normal, float speed);
     void func_00110E58();
     void func_00110EA8(const t4Vector& offset);
-    void setupLean(float turn);
-    void setupRailBalance(float turn);
-    void setupCrouchBrake(float first, float second);
-    void moveCrouch(float value);
-    void moveBrake(float value);
+    void func_001110F0(float turn);
+    void func_001111F0(float turn);
+    void func_00111248(float first, float second);
+    void func_001112F8(float value);
+    void func_00111360(float value);
     void func_00111500();
     bool func_00111670(int hold, int trick); // the grab trick held on the pad
     void func_00111AF8(int first, int second);
@@ -72,18 +72,18 @@ public:
     void func_00111D30();
     void func_00111E20();
     void func_00111E98();
-    void leaveGround();
-    void applyJumpPop(float value);
-    bool updateGround();
-    void resetOrientation();
+    void func_00111F98();
+    void func_00112008(float value);
+    bool func_001125E8();
+    void func_00112980();
     void func_00113180();
     void func_00114270(t4Matrix& matrix, float); // the float is passed and not read
     bool func_00114F78(const t4Vector& normal, float& angle, float& turn);
-    void rotateOrientation(const t4Vector& axis, float angle);
-    void updateOrientationImplicit(); // not written
-    void updateLeanOffset();
+    void func_001129E8(const t4Vector& axis, float angle);
+    void func_00112BD8(); // not written
+    void func_00113040();
     void func_00115308();
-    void predictFlight(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
+    void func_001148C8(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
     void placeOnPath(float height);
     void func_0010A088(const struct tRiderFrame* frame);
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and 0x118830:
@@ -94,46 +94,46 @@ public:
     // function in line that returns them does.
     tAIUnknown5894& getUnknown83D0() { return *reinterpret_cast<tAIUnknown5894*>(Unknown5820.Unknown60); }
 
-    cBoarderAnim& getUnknown46C0() { return *reinterpret_cast<cBoarderAnim*>(UnknownPad46C0); }
+    cAIUnknown46C0& getUnknown46C0() { return *reinterpret_cast<cAIUnknown46C0*>(UnknownPad46C0); }
 
     // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member Unknown5820).
-    cRiderMetrix* getScoring() { return &Unknown5820; }
+    cAIUnknown5820* getScoring() { return &Unknown5820; }
 
     // This game's functions.
     void func_00105828();
     void func_001057D0();
     void func_00107C60();
     void func_00109D20(char* name);
-    void flagEventBoostPowerUp(float value);
+    void func_00107CB0(float value);
     void func_00107AF0(int arg);
     void func_0010AF08();
     cBoarder();
     virtual ~cBoarder();
     virtual void update();
-    virtual void initAlways(); // the reset
-    virtual void getControlCmd(tComputerInput* input);
-    virtual void flagEventPathEvent(tPathEventNode* event);
-    virtual void rumbleOnHit(const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    virtual void rumble(float value);
-    virtual float getSkill();
-    virtual void beginHighlight(); // slot 0x78: no argument
-    virtual void setTrickScore(float value);
-    virtual void endHighlight(); // slot 0x88: no argument
-    virtual void clearHighlights();
+    virtual void func_001050F0(); // the reset
+    virtual void func_0010DC60(tComputerInput* input);
+    virtual void func_00107798(tPathEventNode* event);
+    virtual void func_00107A40(const t4Vector& position, const t4Vector& a, const t4Vector& b);
+    virtual void func_00107A50(float value);
+    virtual float func_0010DC30();
+    virtual void func_0010DBA0(); // slot 0x78: no argument
+    virtual void func_0010DB98(float value);
+    virtual void func_0010DB90(); // slot 0x88: no argument
+    virtual void func_0010DB88();
     virtual void func_0010DB80();
-    void getAirTurn(float* first, float* second); // not written
+    void func_0010A2C0(float* first, float* second); // not written
     void func_00117180();
     void func_00117190();
-    bool isLandableSurface(int type);
-    float mixByte(float from, float to, unsigned char amount);
+    bool func_0010DB30(int type);
+    float func_0010DB58(float from, float to, unsigned char amount);
     void func_00129628();
     void func_00126748();
     void func_001166F0();
     void func_00123FC8();
     void func_00129500();
-    void resetToPath(float time);
+    void func_00107070(float time);
     void func_0011DB00(t4Vector& axis, float& angle);
-    bool func_00124920(cBoarder* other, tOpponentInfo* slot, const t4Vector& direction, float impulse);
+    bool func_00124920(cBoarder* other, tAIUnknownSlot* slot, const t4Vector& direction, float impulse);
     void func_00124DD0(const t4Vector& normal, int arg);
     void func_001257A0(const t4Vector& normal);
     void func_00125088();
@@ -167,12 +167,13 @@ public:
     void func_0012AE18(float value);
     bool func_0012BA78(const t4Vector& normal, float& angle, float& turn);
     void func_0012BEE0();
-    void launchFromGate();
-    void waitAtGate(int flag);
-    void setControlState(int arg);
-    void func_00116A68(int count, tRosterEntry* entry);
+    void func_00107A68();
+    void func_00107A88(int flag);
+    void func_0010B330(int arg);
+    void func_00116A68(int count, tAIUnknownEntry* entry);
     int func_00122D38();
     void func_00122D40(int value);
+    void func_0010DB88(int value);
     int func_0010DC20();
     void func_0010DC28(int value);
     int func_0010DC40();
@@ -185,75 +186,75 @@ public:
     void func_0010DC78();
     bool func_0010DC88();
     bool func_0010DCA8();
-    float getTotalPathDistance();
+    float func_0010AF78();
     bool func_0011F430();
     void func_0011F440(int value);
     int func_0011F468();
-    void extendSpeedBoost(float value);
-    void extendTrickBoost(float value);
+    void func_0010AE78(float value);
+    void func_0010AE98(float value);
     void func_00106578(cEventPath* first, cAIPath* second);
     void func_0011F3B8(int flag, float value);
     void func_0010A1B8();
-    void flagEventPathCheckpoint(int amount);
+    void func_0010ACA8(int amount);
     void func_00109D28();
-    void setupBoostWarp(bool first, bool second);
-    int getLead();
+    void func_001099F0(bool first, bool second);
+    int func_0010AFC0();
     bool func_0010B1F0();
     void func_0011F3F8(int flag);
     void func_00107A58();
-    void setMotionState(int arg);
+    void func_0010B340(int arg);
     void func_00116A88(int flag);
     void func_0010AEF0();
     void func_0011E9A0();
     void func_0011AFA8();
-    void putAtLessonGate();
-    void addShowoffBoost(float value);
-    void flagEventAddPoints(int points);
-    cBxCamera* getViewCamera();
+    void func_00107C80();
+    void func_0010AEC0(float value);
+    void func_0010ABB0(int points);
+    cBxCamera* func_001093E8();
     void func_00109448(const t4Vector& position, const t4Vector& vector, int flag, float value, float arg);
-    int hasFinishedWaiting();
-    int hasReacted();
+    int func_0010A100();
+    int func_0010A150();
     bool func_0011F488();
-    void updateTimeWarp(float value);
+    void func_001099B0(float value);
     void func_0011B018(float value);
     void func_0011A840(int arg);
-    void flagEventTrickMultiplier(float value);
+    void func_0010AC10(float value);
     void func_0010AE08(float value);
     bool func_00109420();
-    int chooseBasicGrab();
-    int chooseRandomGrab();
+    int func_00109CC0();
+    int func_00109C50();
     float func_0010A030();
-    float getStartGateHorizOffset();
+    float func_0010AF58();
     float func_0010AF30();
-    int getRaceTime();
+    int func_0010AF80();
     void func_0011EA70(cBoarder* other);
     void func_0011EAF8(cBoarder* other);
     void func_0011EBF8(cBoarder* other);
     void func_0011ECF8(cBoarder* other);
     void func_0011EF00(int which);
     void func_0011EFD8();
-    float getDistanceLeft();
+    float func_001055F8();
     void func_0011F050(cBoarder* other);
-    t4Vector getRaisedDirection(const t4Vector& vector);
+    t4Vector func_0010DBA8(const t4Vector& vector);
     void func_00109DA8();
     void func_0011D830(const tAIUnknownWipeOut& wipeOut);
-    int estimateFinishTime();
+    int func_0010B140();
     void func_00116A18(int flag);
     void func_00107348(float first, float second);
     void func_00119C90(float first, float second, int third);
     void func_001065A8();
     void func_001067A8();
-    void checkTrackPathSwitch(int leave);
+    void func_00106A60(int leave);
     void func_00118C08(float ahead);
     void func_0011A098(const t4Matrix& start);
-    void checkAIPathSwitch(int arg);
+    void func_00106CA0(int arg);
     void func_00119220(float value, int arg);
     void func_00107408(float first, float second, int third);
     void func_0011A020(float first, float second, int index);
     void func_0011B1F8();
     void func_00117170();
     // THIS GAME's layout. The comments are offsets in the rider; the member names are SSX Tricky's. "checked": retail
-    // shows the member there (the constructor __8cBoarder, the reset initAlways, pairs of identical code).
+    // shows the member there (the constructor __8cBoarder, the reset func_001050F0, pairs of identical code).
     // "unchecked": the place follows from the neighbours only.
     /* 0x000 */ // vtable pointer (cBoarderCache's), checked
     /* 0x010 */ // cBoarderState (0x390 bytes, 16-byte aligned), checked
@@ -270,9 +271,9 @@ public:
     /* 0x6CF4 */ void* Unknown6CF4; // checked. an animation player (func_0014BF30 writes it to the replay)
     /* 0x6CF8 */ void* Unknown6CF8; // checked. a second one
     /* 0x6CFC */ tUnknown1EB0C0 Unknown4838; // checked
-    char UnknownPad6D5C[sizeof(cBoarderTextures) - sizeof(tUnknown1EB0C0)];
-    /* ...... */ char UnknownPad46C0[sizeof(cBoarderAnim)]; // SSX Tricky's animation sequences: not here, or unknown
-    char UnknownPad72A0[0x75B0 - 0x6CFC - sizeof(cBoarderTextures) - sizeof(cBoarderAnim)];
+    char UnknownPad6D5C[sizeof(cAIUnknown4838) - sizeof(tUnknown1EB0C0)];
+    /* ...... */ char UnknownPad46C0[sizeof(cAIUnknown46C0)]; // SSX Tricky's animation sequences: not here, or unknown
+    char UnknownPad72A0[0x75B0 - 0x6CFC - sizeof(cAIUnknown4838) - sizeof(cAIUnknown46C0)];
     /* 0x75B0 */ t4Matrix Unknown4A60; // checked (place)
     /* 0x75F0 */ t4Matrix Unknown4AA0; // unchecked
     /* 0x7630 */ t4Matrix Unknown4AE0[50]; // checked
@@ -281,8 +282,8 @@ public:
     /* 0x82F4 */ cAIPath* Unknown57A4; // checked
     /* 0x82F8 */ char Unknown57A8[8];
     /* 0x8300 */ cAirPredictor Unknown57B0; // checked
-    /* 0x8370 */ cRiderMetrix Unknown5820; // checked; the counts of the run are its part from 0x60 (0x83D0)
-    char UnknownPad8554[0x8584 - 0x8370 - sizeof(cRiderMetrix)];
+    /* 0x8370 */ cAIUnknown5820 Unknown5820; // checked; the counts of the run are its part from 0x60 (0x83D0)
+    char UnknownPad8554[0x8584 - 0x8370 - sizeof(cAIUnknown5820)];
     /* 0x8584 */ cBoarderHandler* Unknown5AE0; // checked
     /* 0x8588 */ int Unknown5AE4; // unchecked
     /* 0x858C */ int Unknown5AE8; // unchecked

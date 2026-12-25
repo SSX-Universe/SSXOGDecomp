@@ -13,7 +13,7 @@
 
 // Draws a text at x, y and measures one (unnamed).
 
-int libc__strlen(const char* text); // the length of a text
+int func_0025BCF8(const char* text); // the length of a text
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
 int func_0023E498(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
@@ -25,8 +25,8 @@ void drawBox(tRect rect, tRGB colour, int);
 // for blocks outside them.
 extern "C" {
 extern tMemPool D_00298590;
-extern tMemPool gBlockMan;
-void MemPool_Free(tMemPool* pool, void* block);
+extern tMemPool D_0028AC20;
+void func_002108C0(tMemPool* pool, void* block);
 }
 
 // This game's pad cache is an object of its own; Tricky reaches it through the application (D_00337C58->Pads).
@@ -164,17 +164,17 @@ int cMenuItem::getKey()
 }
 #endif
 
-INCLUDE_ASM("util/menu", isKey__9cMenuItemi);
+INCLUDE_ASM("util/menu", func_0018DD80__9cMenuItemi);
 #ifdef SKIP_ASM
-bool cMenuItem::isKey(int key)
+bool cMenuItem::func_0018DD80(int key)
 {
-    return Menu->MenuSys->isKey(key);
+    return Menu->MenuSys->func_0018E9A0(key);
 }
 #endif
 
-INCLUDE_ASM("util/menu", getButtons__9cMenuItemi);
+INCLUDE_ASM("util/menu", func_0018DDA0__9cMenuItemi);
 #ifdef SKIP_ASM
-int cMenuItem::getButtons(int mask)
+int cMenuItem::func_0018DDA0(int mask)
 {
     return Menu->MenuSys->func_0018E9E0(mask);
 }
@@ -545,9 +545,9 @@ int cMenuSys::getKey()
 }
 #endif
 
-INCLUDE_ASM("util/menu", isKey__8cMenuSysi);
+INCLUDE_ASM("util/menu", func_0018E9A0__8cMenuSysi);
 #ifdef SKIP_ASM
-bool cMenuSys::isKey(int key)
+bool cMenuSys::func_0018E9A0(int key)
 {
     return D_00285290.GetPad(ActivePad)->Unknown28 == key;
 }
@@ -569,9 +569,9 @@ void cMenuSys::setActivePad(int pad)
 }
 #endif
 
-INCLUDE_ASM("util/menu", getActivePad__8cMenuSys);
+INCLUDE_ASM("util/menu", func_0018EA20__8cMenuSys);
 #ifdef SKIP_ASM
-int cMenuSys::getActivePad()
+int cMenuSys::func_0018EA20()
 {
     return ActivePad;
 }
@@ -1077,10 +1077,10 @@ tMIR cIntMenuItem::input()
     }
 
     int dir;
-    if (getButtons(8)) {
+    if (func_0018DDA0(8)) {
         dir = -1;
     } else {
-        dir = getButtons(4) != 0;
+        dir = func_0018DDA0(4) != 0;
     }
 
     if (dir == AccelDir) {
@@ -1159,7 +1159,7 @@ tMIR cFloatMenuItem::input()
         return result;
     }
 
-    float dir = getButtons(8) ? -1.0f : getButtons(4) ? 1.0f : 0.0f;
+    float dir = func_0018DDA0(8) ? -1.0f : func_0018DDA0(4) ? 1.0f : 0.0f;
 
     if (dir == AccelDir) {
         AccelCount = AccelCount + 1.0f;
@@ -1236,7 +1236,7 @@ tMIR cAngleMenuItem::input()
         return result;
     }
 
-    float dir = getButtons(8) ? -1.0f : getButtons(4) ? 1.0f : 0.0f;
+    float dir = func_0018DDA0(8) ? -1.0f : func_0018DDA0(4) ? 1.0f : 0.0f;
 
     if (dir == AccelDir) {
         AccelCount = AccelCount + 1.0f;
@@ -1348,7 +1348,7 @@ tMIR cStringMenuItem::input()
         }
         break;
     case kMenuKeyRight: {
-        int length = libc__strlen(Text);
+        int length = func_0025BCF8(Text);
         if (Unknown1C < length - 1) {
             Unknown1C++;
         } else if (length < Size - 1) {
@@ -1368,7 +1368,7 @@ tMIR cStringMenuItem::input()
         Menu->onChange(this);
         break;
     case 0x61: {
-        int length = libc__strlen(Text);
+        int length = func_0025BCF8(Text);
         if (length < Size - 1) {
             Text[length + 1] = 0;
             while (Unknown1C < length--) {
@@ -1415,7 +1415,7 @@ tMIR cColorMenuItem::input()
         return result;
     }
 
-    int dir = getButtons(8) ? -1 : (getButtons(4) != 0);
+    int dir = func_0018DDA0(8) ? -1 : (func_0018DDA0(4) != 0);
 
     if (dir == AccelDir) {
         AccelCount++;
@@ -1756,44 +1756,44 @@ void drawBox(tRect rect, tRGB colour, int)
     D_00295E90.func_0011ED18(0xB);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(3);
-    gShapeRenderer.setColour(colour, 0.5f);
-    gShapeRenderer.drawRect(rect);
+    D_0028AD30.func_00193040(colour, 0.5f);
+    D_0028AD30.func_00193018(rect);
     tRGB light(clampTo(0.0f, colour.R * 1.4f, 1.0f), clampTo(0.0f, colour.G * 1.4f, 1.0f),
                clampTo(0.0f, colour.B * 1.4f, 1.0f));
-    gShapeRenderer.setColour(light, 0.5f);
-    gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + 0.5f);
-    gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + 0.5f, rect.X + 0.5f, rect.Y + rect.H - 0.5f);
+    D_0028AD30.func_00193040(light, 0.5f);
+    D_0028AD30.func_0019FE18(rect.X + 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + 0.5f);
+    D_0028AD30.func_0019FE18(rect.X + 0.5f, rect.Y + 0.5f, rect.X + 0.5f, rect.Y + rect.H - 0.5f);
     tRGB dark(colour.R * 0.7f, colour.G * 0.7f, colour.B * 0.7f);
-    gShapeRenderer.setColour(dark, 0.5f);
-    gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + rect.H - 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
-    gShapeRenderer.drawLine(rect.X + rect.W - 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
+    D_0028AD30.func_00193040(dark, 0.5f);
+    D_0028AD30.func_0019FE18(rect.X + 0.5f, rect.Y + rect.H - 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
+    D_0028AD30.func_0019FE18(rect.X + rect.W - 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
     D_00295E90.func_0011ED18(0xC);
 }
 #endif
 
 #ifdef SKIP_ASM
 // The menu system instance and the menu's six colours, built by the unit's static initialiser.
-cMenuSys gMenuSystem;
-static const tRGB kItemBoxColour = tRGB(0.0f, 0.0f, 0.7699f);      // the box of the other items
-static const tRGB kFocusItemBoxColour = tRGB(0.0f, 1.0f, 0.0f);         // the box of the focused item
-static const tRGB kLockedItemBoxColour = tRGB(0.6273f, 0.6258f, 1.0f);   // the box of a locked item
-static const tRGB kItemTextColour = tRGB(1.0f, 1.0f, 0.0f);         // the text of the other items
-static const tRGB kFocusItemTextColour = tRGB(0.0f, 0.0f, 0.0f);         // the text of the focused item
-static const tRGB kLockedItemTextColour = tRGB(0.0f, 0.0f, 0.0199f);      // the text of a locked item
+cMenuSys D_0028ABE0;
+static const tRGB D_002CC240 = tRGB(0.0f, 0.0f, 0.7699f);      // the box of the other items
+static const tRGB D_002CC230 = tRGB(0.0f, 1.0f, 0.0f);         // the box of the focused item
+static const tRGB D_002CC220 = tRGB(0.6273f, 0.6258f, 1.0f);   // the box of a locked item
+static const tRGB D_002CC210 = tRGB(1.0f, 1.0f, 0.0f);         // the text of the other items
+static const tRGB D_002CC200 = tRGB(0.0f, 0.0f, 0.0f);         // the text of the focused item
+static const tRGB D_002CC1F0 = tRGB(0.0f, 0.0f, 0.0199f);      // the text of a locked item
 #endif
 
 INCLUDE_ASM("util/menu", renderUpArrow__5cMenuRC5tRect);
 #ifdef SKIP_ASM
 void cMenu::renderUpArrow(const tRect& rect)
 {
-    drawBox(rect, kFocusItemBoxColour, 1);
+    drawBox(rect, D_002CC230, 1);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(0);
-    gShapeRenderer.setColour(kItemTextColour);
-    gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + rect.H - 4.0f, rect.X + rect.W * 0.5f, rect.Y + 4.0f);
-    gShapeRenderer.drawLine(rect.X + rect.W * 0.5f, rect.Y + 4.0f, rect.X + rect.W - 4.0f, rect.Y + rect.H - 4.0f);
-    gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + rect.H - 5.0f, rect.X + rect.W * 0.5f, rect.Y + 3.0f);
-    gShapeRenderer.drawLine(rect.X + rect.W * 0.5f, rect.Y + 3.0f, rect.X + rect.W - 4.0f, rect.Y + rect.H - 5.0f);
+    D_0028AD30.func_00168720(D_002CC210);
+    D_0028AD30.func_0019FE18(rect.X + 4.0f, rect.Y + rect.H - 4.0f, rect.X + rect.W * 0.5f, rect.Y + 4.0f);
+    D_0028AD30.func_0019FE18(rect.X + rect.W * 0.5f, rect.Y + 4.0f, rect.X + rect.W - 4.0f, rect.Y + rect.H - 4.0f);
+    D_0028AD30.func_0019FE18(rect.X + 4.0f, rect.Y + rect.H - 5.0f, rect.X + rect.W * 0.5f, rect.Y + 3.0f);
+    D_0028AD30.func_0019FE18(rect.X + rect.W * 0.5f, rect.Y + 3.0f, rect.X + rect.W - 4.0f, rect.Y + rect.H - 5.0f);
 }
 #endif
 
@@ -1801,14 +1801,14 @@ INCLUDE_ASM("util/menu", renderDownArrow__5cMenuRC5tRect);
 #ifdef SKIP_ASM
 void cMenu::renderDownArrow(const tRect& rect)
 {
-    drawBox(rect, kFocusItemBoxColour, 1);
+    drawBox(rect, D_002CC230, 1);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(0);
-    gShapeRenderer.setColour(kItemTextColour);
-    gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + 4.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f);
-    gShapeRenderer.drawLine(rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f, rect.X + rect.W - 4.0f, rect.Y + 4.0f);
-    gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + 5.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 3.0f);
-    gShapeRenderer.drawLine(rect.X + rect.W * 0.5f, rect.Y + rect.H - 3.0f, rect.X + rect.W - 4.0f, rect.Y + 5.0f);
+    D_0028AD30.func_00168720(D_002CC210);
+    D_0028AD30.func_0019FE18(rect.X + 4.0f, rect.Y + 4.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f);
+    D_0028AD30.func_0019FE18(rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f, rect.X + rect.W - 4.0f, rect.Y + 4.0f);
+    D_0028AD30.func_0019FE18(rect.X + 4.0f, rect.Y + 5.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 3.0f);
+    D_0028AD30.func_0019FE18(rect.X + rect.W * 0.5f, rect.Y + rect.H - 3.0f, rect.X + rect.W - 4.0f, rect.Y + 5.0f);
 }
 #endif
 
@@ -1848,7 +1848,7 @@ void cMenuItem::textRender(tRect rect, const char* caption, const char* value, c
                            tRGB textColour)
 {
     drawBox(rect, boxColour, 1);
-    gShapeRenderer.setColour(textColour);
+    D_0028AD30.func_00168720(textColour);
     if (caption) {
         getFont()->text(rect.X + 10, rect.Y + 1, caption);
     }
@@ -1870,9 +1870,9 @@ void cMenuItem::textRender(tRect rect, const char* caption, const char* value, c
     bool focused = this == Menu->getFocusItem();
 
     if (isLocked()) {
-        textRender(rect, caption, value, widest, kLockedItemBoxColour, kLockedItemTextColour);
+        textRender(rect, caption, value, widest, D_002CC220, D_002CC1F0);
     } else {
-        textRender(rect, caption, value, widest, focused ? kFocusItemBoxColour : kItemBoxColour, focused ? kFocusItemTextColour : kItemTextColour);
+        textRender(rect, caption, value, widest, focused ? D_002CC230 : D_002CC240, focused ? D_002CC200 : D_002CC210);
     }
 }
 #endif
@@ -1900,9 +1900,9 @@ void cStringMenuItem::render(tRect rect)
 {
     bool focused = this == Menu->getFocusItem();
 
-    drawBox(rect, focused ? kFocusItemBoxColour : kItemBoxColour, 1);
-    tRGB textColour = focused ? kFocusItemTextColour : kItemTextColour;
-    gShapeRenderer.setColour(textColour);
+    drawBox(rect, focused ? D_002CC230 : D_002CC240, 1);
+    tRGB textColour = focused ? D_002CC200 : D_002CC210;
+    D_0028AD30.func_00168720(textColour);
     getFont()->text(rect.X + 10, rect.Y + 1, Caption);
     int width = TEXT_WIDTH(Text);
     getFont()->text(rect.X + (rect.W - width) - 10, rect.Y + 1, Text);
@@ -1916,9 +1916,9 @@ void cStringMenuItem::render(tRect rect)
     int right = left + 2 >? TEXT_WIDTH(Text);
     Text[Unknown1C + 1] = saved;
     if (focused) {
-        gShapeRenderer.drawLine(static_cast<float>(rect.X) + (rect.W - width + left) - 10.0f, rect.Y + 5.0f,
+        D_0028AD30.func_0019FE18(static_cast<float>(rect.X) + (rect.W - width + left) - 10.0f, rect.Y + 5.0f,
                                  static_cast<float>(rect.X) + (rect.W - width + right) - 10.0f, rect.Y + 5.0f);
-        gShapeRenderer.drawLine(static_cast<float>(rect.X) + (rect.W - width + left) - 10.0f, rect.Y + 6.0f,
+        D_0028AD30.func_0019FE18(static_cast<float>(rect.X) + (rect.W - width + left) - 10.0f, rect.Y + 6.0f,
                                  static_cast<float>(rect.X) + (rect.W - width + right) - 10.0f, rect.Y + 6.0f);
     }
 }
@@ -1946,11 +1946,11 @@ INCLUDE_ASM("util/menu", render__14cColorMenuItemG5tRect);
 // getFont(); everything else is the same.
 void cColorMenuItem::render(tRect rect)
 {
-    drawBox(rect, this == Menu->getFocusItem() ? kFocusItemBoxColour : kItemBoxColour, 1);
+    drawBox(rect, this == Menu->getFocusItem() ? D_002CC230 : D_002CC240, 1);
     int barX = rect.X + rect.W - 0xC0;
     int valueX = barX - 0x14;
-    tRGB textColour = this == Menu->getFocusItem() ? kFocusItemTextColour : kItemTextColour;
-    gShapeRenderer.setColour(textColour);
+    tRGB textColour = this == Menu->getFocusItem() ? D_002CC200 : D_002CC210;
+    D_0028AD30.func_00168720(textColour);
     getFont()->text(rect.X + 10, rect.Y + 1, D_002B4B38[Adjust]);
     char text[16];
     func_0023E498(text, "%d", static_cast<int>((*Color)[Adjust] * 255.99f));
@@ -1967,10 +1967,10 @@ void cColorMenuItem::render(tRect rect)
     to[Adjust] = 1.0f;
     tARGB left(1.0f, from.R, from.G, from.B);
     tARGB right(1.0f, to.R, to.G, to.B);
-    gShapeRenderer.func_0019F868(bar.X, bar.Y, bar.W, bar.H, left, right, right, left);
+    D_0028AD30.func_0019F868(bar.X, bar.Y, bar.W, bar.H, left, right, right, left);
     float marker = static_cast<int>(bar.X + bar.W * (*Color)[Adjust]);
-    gShapeRenderer.drawLine(marker, bar.Y - 2.0f, marker - 5.0f, bar.Y - 7.0f);
-    gShapeRenderer.drawLine(marker, bar.Y - 2.0f, marker + 5.0f, bar.Y - 7.0f);
+    D_0028AD30.func_0019FE18(marker, bar.Y - 2.0f, marker - 5.0f, bar.Y - 7.0f);
+    D_0028AD30.func_0019FE18(marker, bar.Y - 2.0f, marker + 5.0f, bar.Y - 7.0f);
 }
 #endif
 
@@ -1992,10 +1992,10 @@ INCLUDE_ASM("util/menu", render__17cRGBTitleMenuItemG5tRect);
 void cRGBTitleMenuItem::render(tRect rect)
 {
     textRender(rect, Caption, 0, 0);
-    gShapeRenderer.setColour(*Color);
+    D_0028AD30.func_00168720(*Color);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(0);
-    gShapeRenderer.drawRect(tRect(rect.X + rect.W - 0x21, rect.Y + 4, 0x17, 0x17));
+    D_0028AD30.func_00193018(tRect(rect.X + rect.W - 0x21, rect.Y + 4, 0x17, 0x17));
 }
 #endif
 
@@ -2005,16 +2005,16 @@ INCLUDE_ASM("util/menu", _GLOBAL_$D$_$_9cMenuItem);
 INCLUDE_ASM("util/menu", _GLOBAL_$I$_$_9cMenuItem);
 
 
-INCLUDE_ASM("util/menu", drawRect__9c2DRenderRC5tRect);
+INCLUDE_ASM("util/menu", func_00193018__14cUnknown337FE8RC5tRect);
 
 
-INCLUDE_ASM("util/menu", setColour__9c2DRenderG4tRGBf);
+INCLUDE_ASM("util/menu", func_00193040__14cUnknown337FE8G4tRGBf);
 
 
-INCLUDE_ASM("util/menu", func_00193050__9c2DRenderRC4tRGB);
+INCLUDE_ASM("util/menu", func_00193050__14cUnknown337FE8RC4tRGB);
 #ifdef SKIP_ASM
 // A copy of the function that sets the colour from a tRGB; nothing calls it.
-void c2DRender::func_00193050(const tRGB& colour)
+void cUnknown337FE8::func_00193050(const tRGB& colour)
 {
     func_00168A48(colour.R, colour.G, colour.B);
 }
@@ -2156,18 +2156,18 @@ INCLUDE_ASM("util/menu", func_00193330__FPv);
 void func_00193330(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_00193398__9c2DRenderffff);
+INCLUDE_ASM("util/menu", func_00193398__14cUnknown337FE8ffff);
 #ifdef SKIP_ASM
-void c2DRender::func_00193398(float a, float r, float g, float b)
+void cUnknown337FE8::func_00193398(float a, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = a;
@@ -2177,9 +2177,9 @@ void c2DRender::func_00193398(float a, float r, float g, float b)
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_001933D8__9c2DRenderfff);
+INCLUDE_ASM("util/menu", func_001933D8__14cUnknown337FE8fff);
 #ifdef SKIP_ASM
-void c2DRender::func_001933D8(float r, float g, float b)
+void cUnknown337FE8::func_001933D8(float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = 1.0f;

@@ -39,12 +39,12 @@ public:
     virtual int PlayPositional(int stream, const char* name, int offset, const t4vect* position) = 0;
     void SPEECH_Init(); // starts the speech library
     void func_00209428(); // deletes the channels and shuts the speech library down
-    int SPEECH_IsReady(int index); // whether the channel can take a sample now
+    int func_00209480(int index); // whether the channel can take a sample now
     void func_002094C8(); // plays what the speech library has for each channel that can take it
-    void SPEECH_CreateChannel(int index, int stream, const char* section, float* volControl, int a5); // makes a channel
-    void SPEECH_LoadConfig(int index, const char* section); // loads another section into the channel's instance
+    void func_00209530(int index, int stream, const char* section, float* volControl, int a5); // makes a channel
+    void func_00209630(int index, const char* section); // loads another section into the channel's instance
     int func_00209660(tSpeechSample* sample); // offers the sample to each channel until one takes it
-    void SPEECH_SetSync(int index, int value); // sets Unknown190 of the channel's instance
+    void func_002096D0(int index, int value); // sets Unknown190 of the channel's instance
     void func_00209700(int index, const t4vect* value); // sets Unknown194 of it
     void func_00209728(int index); // plays what the speech library has chosen for a channel
     void func_00209730(int index); // the same, and stops the channel
@@ -61,10 +61,10 @@ public:
     cSpeechInstance(int index, int stream, const char* section, float* volControl, int a5);
     void LoadConfig(int index, const char* section); // reads the channel's section of the speech config
     ~cSpeechInstance();
-    int IsReady(); // whether the stream is free, or within half a second of its end
-    void Update(int value);
+    int func_00208F00(); // whether the stream is free, or within half a second of its end
+    void func_00208F80(int value);
     void AddBank(const char* name);
-    int FindBank(tSpeechSample* sample); // plays the sample, or times it against the other stream (unnamed)
+    int func_00209090(tSpeechSample* sample); // plays the sample, or times it against the other stream (unnamed)
     void func_00209300(int value);
     void Purge();
 

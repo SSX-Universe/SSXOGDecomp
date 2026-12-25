@@ -56,11 +56,11 @@ class cHUDOverlay : public cScreenOverlay {
 public:
     cHUDOverlay();
     virtual ~cHUDOverlay() {}
-    virtual void renderBack(); // draws
-    virtual void renderFront(); // draws the second layer
-    virtual void updateOverlay(); // the update
-    virtual void onShow(int arg);
-    virtual void onHide(int arg);
+    virtual void func_001B7198(); // draws
+    virtual void func_001B7190(); // draws the second layer
+    virtual void func_001B7188(); // the update
+    virtual void func_001B7180(int arg);
+    virtual void func_001B7178(int arg);
 
     void func_001B9A78();
     bool func_001B9F10(float position, int type); // whether a marker of this type is within 500 units

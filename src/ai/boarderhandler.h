@@ -14,14 +14,14 @@
 #include "math/quat.h"
 #include "object/rigidbody.h"
 
-class cBoardSpray;
-struct tSurfData;
+class cAIUnknown3E0;
+struct tAIUnknown24;
 struct tIntersectInfo;
 class cControllerNode;
 class cRollerNode;
 class cPlayerShadow;
-class cPlayerIndicator;
-class cVisualAnger;
+class cAIUnknown3E4;
+class cAIUnknown3E8;
 
 // The rider's motion and control classes (all RTTI names, from the type-info functions at 0x120998-0x1239D0).
 // cBoarderHandler derives from every one of them, and each has the rider as a virtual base, as SSX 3's motion and
@@ -248,7 +248,7 @@ public:
     virtual ~cBoarderRender();
     virtual void update();
     void func_0011DA60();
-    void updateStreamers();
+    void func_0011DC08();
     void func_0011DE20();
     void func_0011E8A8(tBoarderRenderMatrix* out);
     void func_0011EB00(tBoarderRenderMatrix* out);
@@ -259,8 +259,8 @@ public:
     /* 0x00C */ tBoarderValue Unknown00C;
     /* 0x020 */ tBoarderRenderRecord Unknown020;
     /* 0x200 */ tBoarderRenderRecord Unknown200;
-    /* 0x3E0 */ cBoardSpray* Unknown3E0; // the rider's effects (0xC360 bytes)
-    /* 0x3E4 */ cPlayerIndicator* Unknown3E4; // the player's indicator (0x260 bytes)
+    /* 0x3E0 */ cAIUnknown3E0* Unknown3E0; // the rider's effects (0xC360 bytes)
+    /* 0x3E4 */ cAIUnknown3E4* Unknown3E4; // the player's indicator (0x260 bytes)
     /* 0x3E8 */ int Unknown3EC; // set while the two particle systems below run
     /* 0x3EC */ int Unknown3F0[2]; // the ids of the two particle systems, by side
     /* 0x3F4 */ int Unknown3F8; // the two levels of detail
@@ -280,7 +280,7 @@ inline t4Vector scaled(const t4Vector& v, float scale) { return scale * v; }
 class cAirMotion : virtual public cBoarder, private cAirMotionState {
 public:
     void func_00109308(float turn, float lean, float fall);
-    void playLandAnim(float turn, float lean, float fall);
+    void func_0013F270(float turn, float lean, float fall);
     void gainFocus(int previous);
     void loseFocus(int next);
     void resolve();
@@ -297,10 +297,10 @@ public:
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
     // SSX 3's names for the four.
-    float getSnowForce(const tSurfData* surface, float depth, float depthSpeed, float time);
-    float getBoostForce(const tSurfData* surface);
-    float getSlipForce(const tSurfData* surface, float slipSpeed, float grip);
-    float getDigForce(const tSurfData* surface, float speed, float slipSpeed, float lean);
+    float getSnowForce(const tAIUnknown24* surface, float depth, float depthSpeed, float time);
+    float getBoostForce(const tAIUnknown24* surface);
+    float getSlipForce(const tAIUnknown24* surface, float slipSpeed, float grip);
+    float getDigForce(const tAIUnknown24* surface, float speed, float slipSpeed, float lean);
 };
 
 // 0x4C0 (motion state 3). Size 0x20.
@@ -331,17 +331,17 @@ public:
     void readFromReplayFrame(cBxReplayFrame* frame);
     t4Vector func_0010D6F8(); // gives the body the rider's mass, and returns the centre of it
     void func_0010DAD8(); // gives the body the rider's place and motion
-    void setupBody(); // this game's functions of the class (ai/motion/wipeoutmotion)
+    void func_00142F28(); // this game's functions of the class (_Unknown/tu_00141778)
     void func_00144DF0();
-    void hitRider(cBoarder* rider);
+    void func_00144090(cBoarder* rider);
     void func_001446B8();
-    void resolveBody(float time, struct tIntersectInfo* info);
+    void func_001435F0(float time, struct tIntersectInfo* info);
     void func_001430F8(float time, struct tIntersectInfo* info);
-    t4Vector setupMass();
-    void hitNode(cControllerNode* node);
-    void hitRoller(cRollerNode* roller);
+    t4Vector func_00142BE8();
+    void func_00144098(cControllerNode* node);
+    void func_00144240(cRollerNode* roller);
     bool func_001450F8();
-    float getSnowForce(const tSurfData* surface, float depth, float depthSpeed); // the snow's push
+    float func_00145020(const tAIUnknown24* surface, float depth, float depthSpeed); // the snow's push
     void func_0010EBC8(cBoarder* rider); // does nothing
     void func_0010EBD0(cControllerNode* node);
     void func_0010ED68(cRollerNode* roller);
@@ -349,7 +349,7 @@ public:
     void func_0010F9A0(); // starts the animation for the way he falls
     void func_0010DCA8(float time, tIntersectInfo* info); // moves the body, and the rider with it
     void func_0010E190(float time, tIntersectInfo* result); // moves the body out of what it hits
-    float func_0010FC88(const tSurfData* surface, float depth, float depthSpeed);
+    float func_0010FC88(const tAIUnknown24* surface, float depth, float depthSpeed);
     bool func_0010FD58(); // looks for the ground under the body
     /* 0x64 */ char Unknown64[0xC];
     /* 0x70 */ cRigidBody Unknown70; // the body that tumbles
@@ -424,8 +424,8 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    int isFinishWaitOver();
-    int isReactionDone();
+    int func_0013CFF8();
+    int func_0013D020();
 };
 
 // 0x810 (control state 22). Size 0x20.
@@ -492,7 +492,7 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void setLandCrouch(float speed); // SSX Tricky's func_001049A0
+    void func_001398A0(float speed); // SSX Tricky's func_001049A0
 };
 
 // 0x700 (control state 13). Size 0x10.
@@ -519,7 +519,7 @@ public:
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
     void func_001055F0();
-    void slidePrewind(float target, int flip, tBoarderValue* value, float rate); // SSX Tricky's func_00105A60
+    void func_0013A270(float target, int flip, tBoarderValue* value, float rate); // SSX Tricky's func_00105A60
 };
 
 // 0x720 (control state 15). Size 0x20.
@@ -606,7 +606,7 @@ public:
 // The rider's handler (RTTI name; type-info function 0x11F628, vtable 0x3661F0; cPlayer and cComputer derive from it).
 // The bucket node, the last base, is at 0x868 here (the nodes of object/railmannode cast from it).
 // Its counterpart in SSX 3 is cRiderHandler.
-// THIS GAME's offsets of the bases, all checked against the handler's switches (loseMotionState-updateControl) and its
+// THIS GAME's offsets of the bases, all checked against the handler's switches (func_00109010-func_001092F8) and its
 // replay functions (func_00106178, func_00106370): cBoarderRender 0x0, cAirMotion 0x480, cGroundMotion 0x4B0,
 // cRailSlideMotion 0x4C0, cStaticMotion 0x4E0, cWipeOutMotion 0x4F0, cWipeOutRecoverMotion 0x5F0, cVoidControl 0x600,
 // then the controls 0x610, 0x630, 0x650, 0x660, 0x670, 0x690, 0x6A0, 0x6C0, 0x6D0, 0x6E0, 0x6F0, 0x700, 0x710, 0x730,
@@ -652,24 +652,24 @@ public:
     virtual void func_0012A6B8();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
-    void _setMotionState(int state);
+    void func_00108FA8(int state);
     void func_0011DF68(); // draws the rider (ai/boarderrender)
-    void _setControlState(int state);
-    void loseMotionState(int next);
-    void gainMotionState(int previous);
-    void loseControlState(int next);
-    void gainControlState(int previous);
-    void resolveMotion();
-    void updateControl(const tControlCmd& cmd);
+    void func_00109130(int state);
+    void func_00109010(int next);
+    void func_00109068(int previous);
+    void func_00109198(int next);
+    void func_00109240(int previous);
+    void func_001090C8();
+    void func_001092F8(const tControlCmd& cmd);
     void func_001364D0();
-    void addTrail(const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    void addLanding(float speed);
+    void func_0011EB58(const t4Vector& position, const t4Vector& a, const t4Vector& b);
+    void func_0011EB78(float speed);
     tBoarderRenderVector* func_0011ED98(int index);
     tBoarderRenderVector* func_0011EDA8(int index);
     tBoarderRenderVector* func_0011EDB8();
-    tBoarderRenderVector* getTotalLight();
-    void clearStreamers();
-    void render();
+    tBoarderRenderVector* func_0011EDC0();
+    void func_0011EDC8();
+    void func_0010B358();
 };
 
 void func_00106DC0(cBoarder* rider); // empty

@@ -1,5 +1,5 @@
 // This game's box of wrapped text, written from the assembly (0x19AA08-0x19B5E0). SSX Tricky's version is
-// cTextBlock (_Unknown/tu_00196128), with its members in another order and a different draw function.
+// cUnknown195FF0 (_Unknown/tu_00196128), with its members in another order and a different draw function.
 #ifndef UNKNOWN_TU_0019AA08_H
 #define UNKNOWN_TU_0019AA08_H
 

@@ -125,11 +125,11 @@ public:
     cBxObjNode(const int bucket, cBxReplayFrame* data);
     virtual ~cBxObjNode();
     virtual void update() {}
-    virtual void render() {} // slot 3; cBucketMan::renderBucket calls it on every node of a bucket
+    virtual void func_00186DC8() {} // slot 3; cBucketMan::func_00186990 calls it on every node of a bucket
     virtual bool compare(cBxObjNode* node) const { return false; }
     virtual bool equal(cBxObjNode* node) const { return false; }
     virtual unsigned int getSortIndex() const { return 0; }
-    virtual unsigned int getCreatedTick() { return 0; }
+    virtual unsigned int getSectionId() { return 0; }
     virtual void writeToReplayFrame(cBxReplayFrame* data) {}
     virtual void readFromReplayFrame(cBxReplayFrame* data) {}
 
@@ -147,10 +147,10 @@ public:
     cBxTypeObjNode(const int bucket, cBxReplayFrame* data);
     virtual ~cBxTypeObjNode() {}
     virtual void update() {}
-    virtual void render() {}
+    virtual void func_00186DC8() {}
     virtual void writeToReplayFrame(cBxReplayFrame* data);
-    virtual int shouldRebound() { return ObjNodeType != 0; } // slot 10
-    virtual int getInstance() { return 0; }                // slot 11; cControllerNode returns its instance
+    virtual int func_00186CC8() { return ObjNodeType != 0; } // slot 10
+    virtual int func_00186CC0() { return 0; }                // slot 11; cControllerNode returns its instance
 
     bool func_00186CB0(int type) { return ObjNodeType == type; }
     bool func_00186CA0() { return (ObjNodeType >> 8) & 1; }
@@ -164,11 +164,11 @@ public:
     cBxSortObjNode(const int bucket, cBxReplayFrame* data);
     virtual ~cBxSortObjNode();
     virtual void update() {}
-    virtual void render() {}
+    virtual void func_00186DC8() {}
     virtual bool compare(cBxObjNode* node) const { return SortIndex <= node->getSortIndex(); }
     virtual bool equal(cBxObjNode* node) const { return SortIndex == node->getSortIndex(); }
     virtual unsigned int getSortIndex() const { return SortIndex; }
-    virtual unsigned int getCreatedTick() { return SectionId; }
+    virtual unsigned int getSectionId() { return SectionId; }
     virtual void writeToReplayFrame(cBxReplayFrame* data);
 
     // The next index of a node that is sorted, and of the dead nodes (type 5), which are numbered apart.
@@ -201,15 +201,15 @@ public:
     void add(cBxObjNode* node, const int bucket);
     void purgeBucket(int bucket);
     void mergeBucket(int bucket);
-    void renderBucket(int bucket); // calls virtual slot 3 on every node
+    void func_00186990(int bucket); // calls virtual slot 3 on every node
     void updateBucket(int bucket);
     void init(int numBuckets);
     void setsortflag(int bucket);
     void remove(cBxObjNode* node);
     void unlink(cBxObjNode* node);
-    void moveToBucket(cBxObjNode* node, int bucket); // remove, then add
-    void moveBucket(int bucket, int fromBucket);
-    void limitBucket(int bucket, int count);
+    void func_001866A8(cBxObjNode* node, int bucket); // remove, then add
+    void func_001866F8(int bucket, int fromBucket);
+    void func_00186AE8(int bucket, int count);
     void purge();
 
     /* 0x0 */ int NumBuckets;

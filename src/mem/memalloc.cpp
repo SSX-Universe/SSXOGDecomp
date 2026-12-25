@@ -4,7 +4,7 @@
 #include "memclass.h"
 #include "realthread.h"
 
-int libc__strlen(const char* text); // strlen
+int func_0025BCF8(const char* text); // strlen
 extern "C" int func_0023AB60(const char* name, int flags);
 
 // Called when no free block is large enough; returns 1 to try again (SSX 3's MEM_allocfailcallback).
@@ -28,7 +28,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
     do {
         retry = 0;
         if (mem->mutex) {
-            takeThreadLock(mem->mutex);
+            func_0023EE58(mem->mutex);
         }
         int alignmask = mem->defaultalign - 1;
         int blockmask;
@@ -173,7 +173,7 @@ extern "C" int REAL__MEM_free(void* data)
     MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
     MEMCLASS* mem = D_002A33C8[block->type & 0xF];
     if (mem->mutex) {
-        takeThreadLock(mem->mutex);
+        func_0023EE58(mem->mutex);
     }
     MEMBLOCK* prev = block->prev;
     MEMBLOCK* next = block->next;

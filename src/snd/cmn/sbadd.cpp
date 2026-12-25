@@ -19,12 +19,12 @@ extern "C" int SNDbankadd(int* handle, void* data)
     int transfer;
     int state;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
-    sndgs.bankremove = SNDbankremove;
+    D_0029A808.bankremove = SNDbankremove;
     *handle = SNDBANKI_alloc();
-    bank = &sndgs.banklist[*handle];
+    bank = &D_0029A808.banklist[*handle];
     bank->phdr = header;
     if (header->spusize != 0) {
         bank->Unknown04 = static_cast<char*>(SNDPLATFORM_memalloc(header->spusize + 0x30));
@@ -66,8 +66,8 @@ extern "C" void SNDBANKI_userdatacallback(SNDIPATCHHEADER* patch, int type)
         info.type = type;
         info.pdata = patch->puserdata[patch->numuserdata];
         info.size = patch->userdatasize[patch->numuserdata];
-        for (int i = 0; i < sndgs.numuserdataclients; i++) {
-            sndgs.userdataclient[i](&info);
+        for (int i = 0; i < D_0029A808.numuserdataclients; i++) {
+            D_0029A808.userdataclient[i](&info);
         }
     }
 }

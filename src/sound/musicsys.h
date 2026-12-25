@@ -38,9 +38,9 @@ public:
     void func_00206270(); // restores it (resume)
     void func_00206298(int value);
     void func_002062A8(int value);
-    void SetControl(int value);
-    void SetLatency(int value);
-    void updateVolume(); // applies the volume, unless the song is fading out
+    void func_002062B0(int value);
+    void func_002062B8(int value);
+    void func_002062C0(); // applies the volume, unless the song is fading out
     int IsLoopBankBusy(cBankManager* banks);
     int func_002064D8(); // the first word of the player's status
     int func_00206478(); // a random phrase's offset in beats
@@ -82,20 +82,20 @@ public:
     void MUSIC_Play(const char* name, int bank, float* volControl); // plays a song by name (SSX 3's name)
     void MUSIC_Start(const char* name, int bank); // (SSX 3's name)
     // Unnamed members that forward to the current song.
-    void MUSIC_Pause();
-    void MUSIC_Resume();
+    void func_00206FB8();
+    void func_00206FE0();
     void MUSIC_Stop();
     void func_00207088(int value);
     void func_002070B0(int value);
-    void SetControl(int value);
-    void SetLatency(int value);
-    void MUSIC_SetVolume(signed char volume);
-    void MUSIC_FadeOut(float seconds);
-    int getNumActiveSongs(); // how many songs the mask allows
-    void MUSIC_SelectSong(int count); // goes to the first allowed song and count songs on
+    void func_002070D8(int value);
+    void func_00207100(int value);
+    void func_00207128(signed char volume);
+    void func_00207150(float seconds);
+    int func_00207178(); // how many songs the mask allows
+    void func_002071B8(int count); // goes to the first allowed song and count songs on
     void func_00207218(); // the previous allowed song
     void func_00207268(); // the next allowed song
-    void updateVolume();
+    void func_002072B0();
     void MUSIC_LoadLoopBank();
     void MUSIC_StartBeatMonitor();
     void MUSIC_StopBeatMonitor();

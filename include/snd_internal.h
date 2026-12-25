@@ -156,12 +156,12 @@ struct SNDGLOBALSTATE {
     /* 0x11A */ short Unknown11A; // how often the timer service found the library in its critical section
 };
 
-extern SNDGLOBALSTATE sndgs; // the library's globals
+extern SNDGLOBALSTATE D_0029A808; // the library's globals
 
 // Retail works the address of the globals out again for each statement, which an inline function like this one does.
 static inline SNDGLOBALSTATE* getSndGlobals()
 {
-    return &sndgs;
+    return &D_0029A808;
 }
 
 extern "C" {
@@ -194,7 +194,7 @@ void SNDstopall(void);
 void iSNDserve(void);
 void iSNDcalcpitch(int voice);
 void iSNDcalcvol(int voice);
-void SNDI_memcpy(void* dest, const void* src, int size); // copies memory
+void func_0022D7D0(void* dest, const void* src, int size); // copies memory
 void func_0022D8C8(void* dest, int size);                  // clears memory
 void SNDI_mutexalloc(void);
 void SNDI_mutexfree(void);

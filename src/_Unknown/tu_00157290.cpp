@@ -7,7 +7,7 @@
 #include "string.h"
 #include "math/eamath.h"
 
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 extern "C" int libc__strcmp(const char* first, const char* second);
 
 struct tUnknownNamed {
@@ -1191,14 +1191,14 @@ INCLUDE_ASM("_Unknown/tu_00157290", func_001587F0__Fv);
 #ifdef SKIP_ASM
 bool func_001587F0()
 {
-    return gGameData.Roster.Mode == 4 || gGameData.Roster.Mode == 5;
+    return D_0027A598.Roster.Mode == 4 || D_0027A598.Roster.Mode == 5;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00158808__9cGameDataP10tRiderSlotP11tRacePlayer);
+INCLUDE_ASM("_Unknown/tu_00157290", func_00158808__15tAIUnknownTableP10tRiderSlotP11tRacePlayer);
 #ifdef SKIP_ASM
 // 80.7%: registers and the loops' induction variables
-void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
+void tAIUnknownTable::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
 {
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
     tRiderRecord* record = slot->Record;
@@ -1291,10 +1291,10 @@ void cGameData::func_00158808(tRiderSlot* slot, tRacePlayer* entry)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00158C78__9cGameDataP9tRiderDefPCcP11tRacePlayer);
+INCLUDE_ASM("_Unknown/tu_00157290", func_00158C78__15tAIUnknownTableP9tRiderDefPCcP11tRacePlayer);
 #ifdef SKIP_ASM
 // 76.1%: registers, and retail shares the end of the two equipment branches another way
-void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer* entry)
+void tAIUnknownTable::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer* entry)
 {
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
     const tRiderDefView* def = reinterpret_cast<const tRiderDefView*>(riderDef);
@@ -1370,9 +1370,9 @@ void cGameData::func_00158C78(tRiderDef* riderDef, const char* name, tRacePlayer
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159028__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", func_00159028__15tAIUnknownTableiii);
 #ifdef SKIP_ASM
-int cGameData::func_00159028(int rider, int board, int value)
+int tAIUnknownTable::func_00159028(int rider, int board, int value)
 {
     if (board != 8) {
         return D_0027E7E8[board];
@@ -1383,9 +1383,9 @@ int cGameData::func_00159028(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159078__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", func_00159078__15tAIUnknownTableiii);
 #ifdef SKIP_ASM
-int cGameData::func_00159078(int rider, int board, int value)
+int tAIUnknownTable::func_00159078(int rider, int board, int value)
 {
     const tUnknownEquip* equip;
     if (board != 8) {
@@ -1398,9 +1398,9 @@ int cGameData::func_00159078(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_001590B8__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", func_001590B8__15tAIUnknownTableiii);
 #ifdef SKIP_ASM
-int cGameData::func_001590B8(int rider, int board, int value)
+int tAIUnknownTable::func_001590B8(int rider, int board, int value)
 {
     const tUnknownEquip* equip;
     if (board != 8) {
@@ -1413,9 +1413,9 @@ int cGameData::func_001590B8(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_001590F8__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", func_001590F8__15tAIUnknownTableiii);
 #ifdef SKIP_ASM
-int cGameData::func_001590F8(int rider, int board, int value)
+int tAIUnknownTable::func_001590F8(int rider, int board, int value)
 {
     const tUnknownEquip* equip;
     if (board != 8) {
@@ -1428,9 +1428,9 @@ int cGameData::func_001590F8(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159138__9cGameDataiii);
+INCLUDE_ASM("_Unknown/tu_00157290", func_00159138__15tAIUnknownTableiii);
 #ifdef SKIP_ASM
-int cGameData::func_00159138(int rider, int board, int value)
+int tAIUnknownTable::func_00159138(int rider, int board, int value)
 {
     const tUnknownEquip* equip;
     if (board != 8) {
@@ -1443,9 +1443,9 @@ int cGameData::func_00159138(int rider, int board, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00157290", func_00159178__9cGameDataPUcPCi);
+INCLUDE_ASM("_Unknown/tu_00157290", func_00159178__15tAIUnknownTablePUcPCi);
 #ifdef SKIP_ASM
-void cGameData::func_00159178(unsigned char* out, const int* values)
+void tAIUnknownTable::func_00159178(unsigned char* out, const int* values)
 {
     for (int i = 0; i < 4; i++) {
         int sum = 0;
@@ -1464,9 +1464,9 @@ INCLUDE_ASM("_Unknown/tu_00157290", func_00159200__FPv);
 void func_00159200(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

@@ -24,9 +24,9 @@ struct tPathEventNode {
     /* 0xC */ float ParamEnd;
 };
 
-// Where a search along a path ended (cPath::intersectPath), unnamed; Tricky's tPathIntersectInfo in ai/boarderstate.h, to
+// Where a search along a path ended (cPath::func_0019B848), unnamed; Tricky's tAIUnknown390 in ai/boarderstate.h, to
 // which it moves when that file is split. Only the members the path code uses.
-struct tPathIntersectInfo {
+struct tAIUnknown390 {
     /* 0x00 */ t4Vector Unknown00; // where the segment starts
     /* 0x10 */ float Unknown10;
     /* 0x14 */ int Unknown14; // the segment, -1 to search the whole path
@@ -64,11 +64,11 @@ public:
 
     // The distance along the path of the point nearest to a position, which is stored with its distance from it.
     // The rider's version starts at the segment of the last call.
-    float intersectPath(const t4vect& position, t4vect* nearest, float* distance);
-    float intersectPath(const t4vect& position, t4vect* nearest, float* distance, tPathIntersectInfo* last);
-    t4Vector getPathHeading(float distance); // the direction there
-    tPathEventNode* findEvent(int type, int arg); // its first event of a type with an argument
-    tPathEventNode* findEvent(int type); // its first event of a type
+    float func_0019B688(const t4vect& position, t4vect* nearest, float* distance);
+    float func_0019B848(const t4vect& position, t4vect* nearest, float* distance, tAIUnknown390* last);
+    t4Vector func_0019BA80(float distance); // the direction there
+    tPathEventNode* func_0019BAE8(int type, int arg); // its first event of a type with an argument
+    tPathEventNode* func_0019BB38(int type); // its first event of a type
     // How far position is from the path's bounds along the worse of x and y, 0 inside them (SSX 3 name).
     float getProximity(const t4vect& position) const;
     int getNumEvents() const; // SSX 3 names
@@ -110,19 +110,19 @@ public:
     void loadPaths(const char* fileName); // SSX 3 names
     void purgePaths();
     // Replay frames identify the rider's event and AI paths by index.
-    cEventPath* getMainPath();
-    cAIPath* getStartPath(int index);
+    cEventPath* func_0019C4D0();
+    cAIPath* func_0019C4D8(int index);
     // Fills paths with up to maxPaths paths: first those position is within, then the nearest others (SSX 3's
     // getNearAIPaths and getNearTrackPaths).
     int func_0019C4F0(const t4vect& position, cAIPath** paths, int maxPaths);
     int func_0019C680(const t4vect& position, cEventPath** paths, int maxPaths);
     // The first event path that reaches a distance from the end of the course, with its position there, or 0.
-    cEventPath* findTrackPathAt(t4vect* position, float distance);
+    cEventPath* func_0019C810(t4vect* position, float distance);
     // Looks for an event path with an event of a type with an argument.
     cEventPath* func_0019C918(int type, int arg);
     // The index of a path, or -1 (SSX 3's getTrackPathIndex and getAIPathIndex).
     int func_0019C9A8(cEventPath* path);
-    int getTrackPathIndex(cAIPath* path);
+    int func_0019C9E8(cAIPath* path);
 
     /* 0x00 */ int NumTrackPaths;
     /* 0x04 */ cEventPath* TrackPaths;

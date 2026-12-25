@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "ustr.h"
 
-int libc__strlen(const char* text); // strlen
+int func_0025BCF8(const char* text); // strlen
 #endif
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_format1);

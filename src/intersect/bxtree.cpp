@@ -22,10 +22,10 @@ public:
 extern cUnknown295E90 D_00295E90;
 #endif
 
-INCLUDE_ASM("intersect/bxtree", assertTrue__Fb);
+INCLUDE_ASM("intersect/bxtree", func_0020DCF8__Fb);
 #ifdef SKIP_ASM
 // The sphere-tree code's assertion function in a release build: callers in other files pass the condition.
-void assertTrue(bool)
+void func_0020DCF8(bool)
 {
 }
 #endif

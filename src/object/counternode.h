@@ -102,7 +102,7 @@ struct tInstanceRecord {
         /* 0xF0 */ int m_iMaterialBlock; // the block's number until the course is resolved
         /* 0xF0 */ tMaterialBlockRecord* m_MaterialBlock;
     };
-    /* 0xF4 */ short UnknownF4; // the index of its collision trees (cCourseData::func_002236E8)
+    /* 0xF4 */ short UnknownF4; // the index of its collision trees (cObjUnknown346488::func_002236E8)
     /* 0xF6 */ short UnknownF6; // the instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::func_001FEDD0)
     /* 0xF8 */ char UnknownF8[8];
     /* 0x100 */ cControllerNode* m_pActiveNode; // the node driving the instance
@@ -123,32 +123,32 @@ public:
     cControllerNode(const int bucket, cBxReplayFrame* data);
     virtual ~cControllerNode();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
-    virtual int isIdle() { return 0; }  // slot 12
-    virtual void goIdle() {}
-    virtual void wakeUp() {}
-    virtual int canWakeUp() { return 1; }
-    virtual int hasBounds() { return 0; }
+    virtual int func_00122CA0() { return 0; }  // slot 12
+    virtual void func_00122C98() {}
+    virtual void func_00122C90() {}
+    virtual int func_00122C88() { return 1; }
+    virtual int func_00122C80() { return 0; }
     // Slot 11 of cBxTypeObjNode. It returns the instance; the base declares an int.
-    virtual int getInstance() { return reinterpret_cast<int>(Instance); }
+    virtual int func_00186CC0() { return reinterpret_cast<int>(Instance); }
     virtual void func_00122C70() {}
     // A rider hit it. Tricky has the rider first.
-    virtual void onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider) {}
+    virtual void func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider) {}
     // Something rolled into it.
-    virtual void bump(const tCollideInfo* collide, const tCollideInfo* hit) { wakeUp(); }
+    virtual void func_00122C40(const tCollideInfo* collide, const tCollideInfo* hit) { func_00122C90(); }
     virtual void func_00122C38() {}
-    virtual void makeBounds() {}
+    virtual void func_00122C30() {}
     virtual void expire(const bool runscript);
     virtual void loseFocus();
     virtual void signal(int signal, float arg);
-    virtual void setPosition(const t4Vector& center, const t3Vector& value) {}
+    virtual void func_00122C28(const t4Vector& center, const t3Vector& value) {}
     virtual void func_00122C20(struct tMakeNodeData* data) {} // slot 26: more script data for the node
-    virtual struct tAnimObjectBounds* getBounds() { return 0; } // the bounds of an animated object; 0 here
+    virtual struct tAnimObjectBounds* func_00122C18() { return 0; } // the bounds of an animated object; 0 here
     virtual void func_00122C10() {} // slot 28; Tricky's vtable ends before it
-    void makeThisDead();
+    void func_001223F0();
     void setActiveNode(tInstanceRecord* inst);
     void clearActiveNode(tInstanceRecord* inst);
     bool runExpireScript();
-    float intersectInstance(void* input, void* output);
+    float func_001223C8(void* input, void* output);
 
     /* 0x28 */ tInstanceRecord* Instance; // the world instance it drives
 };

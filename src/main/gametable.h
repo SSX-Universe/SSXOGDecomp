@@ -1,9 +1,9 @@
 #ifndef MAIN_GAMETABLE_H
 #define MAIN_GAMETABLE_H
 
-// The game-data table gGameData, this game's layout (SSX Tricky's cGameData, its D_0032B390): the one
+// The game-data table D_0027A598, this game's layout (SSX Tricky's tAIUnknownTable, its D_0032B390): the one
 // declaration of the class, included by every unit that reads it (src/main/gamedata.h includes it too). Each file
-// declares `extern cGameData gGameData;` itself. Only what decompiled code uses is declared.
+// declares `extern tAIUnknownTable D_0027A598;` itself. Only what decompiled code uses is declared.
 
 // The base of the table (its constructor and destructor are in _Unknown/tu_00157290; which members are the
 // base's isn't known beyond the first).
@@ -15,19 +15,19 @@ public:
     /* 0x0000 */ int Unknown0000;
 };
 
-// The sub-object at 0x1648 (SSX Tricky's cWorldCircuit; defined in main/raceprogress).
+// The sub-object at 0x1648 (SSX Tricky's tAIUnknown320C; defined in _Unknown/tu_00159268).
 // Six places, then six times (hundredths, as drawn for the riders nobody plays).
 struct tHeatResults {
     /* 0x00 */ int Places[6];
     /* 0x18 */ int Times[6];
 };
 
-class cWorldCircuit : public cUnknown1572D0 {
+class tAIUnknown320C : public cUnknown1572D0 {
 public:
-    cWorldCircuit();
-    ~cWorldCircuit();
+    tAIUnknown320C();
+    ~tAIUnknown320C();
     void func_001593E0(struct tRiderSlot* slot);
-    int isLastCourse();
+    int func_00159410();
     int func_00159470();
     void func_00159478();
     void func_001595E0();
@@ -35,7 +35,7 @@ public:
     int func_00159938();
 
     /* 0x04 */ struct tTableOptions* Options; // the table's 0x4
-    /* 0x08 */ struct tRaceRoster* Race;
+    /* 0x08 */ struct tAIUnknownRoster* Race;
     /* 0x0C */ struct tHeatResults* Results; // the table's 0x1674
     /* 0x10 */ struct tRiderSlot* Slot;
     /* 0x14 */ int Heat;
@@ -131,9 +131,9 @@ struct tRacePlayer {
 };
 
 // The part of the table from 0x1278, D_0027B810 by its own symbol (0x290 bytes: the replay saves it as one
-// block): the race being set up. SSX Tricky's tRaceRoster; the second name of a member is the one Tricky's
+// block): the race being set up. SSX Tricky's tAIUnknownRoster; the second name of a member is the one Tricky's
 // offsets give it, which src/ai still uses.
-struct tRaceRoster {
+struct tAIUnknownRoster {
     // Descriptive names.
     int getCourse() const { return Track; }
     int getTrack() const { return Track; }
@@ -221,20 +221,20 @@ struct tTableOptions {
     /* 0x760 */ float Unknown760; // the table's Unknown0764
 };
 
-class cGameData : public cUnknown1572D0 {
+class tAIUnknownTable : public cUnknown1572D0 {
 public:
-    cGameData();
-    ~cGameData();
+    tAIUnknownTable();
+    ~tAIUnknownTable();
     void func_00152400();
     void func_00152440();
     const unsigned short* func_00152CA8();
     void func_00152DF8();
-    int isLastCourse();
-    int hasOpenedUntracked();
+    int func_00152EA8();
+    int func_00152EC8();
     bool func_00152EE8(int player);
     int func_00152F20();
     void func_00152FC8();
-    void resetOptions();
+    void func_00153020();
     tCoursePart* func_00153F58(int type, int course);
     const unsigned short* func_00153F90(int place);
     void func_001540A8(int player, int rider);
@@ -308,7 +308,7 @@ public:
     int func_00156B18(int player);
     int func_00156B78(int player);
     void func_00156B88(int rider);
-    void allocReplayFile();
+    void func_00156DA8();
     void func_00156DE8();
     void func_00156E18();
     void func_00156E40();
@@ -326,7 +326,7 @@ public:
     void func_00159178(unsigned char* out, const int* values);
 
     // Descriptive names; retail forms the address of the table or of the roster first.
-    tRaceRoster* getRoster() { return &Roster; }
+    tAIUnknownRoster* getRoster() { return &Roster; }
     tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
     int getTrack() const { return Roster.Track; }
     int getMode() const { return Roster.Mode; }
@@ -359,9 +359,9 @@ public:
     /* 0x076C */ int Unknown076C;
     /* 0x0770 */ tCourseRecords Courses[11];
     /* 0x1270 */ char Unknown1270[8];
-    /* 0x1278 */ tRaceRoster Roster;
+    /* 0x1278 */ tAIUnknownRoster Roster;
     /* 0x1508 */ tRiderSlot Slots[4];
-    /* 0x1648 */ cWorldCircuit Unknown1648;
+    /* 0x1648 */ tAIUnknown320C Unknown1648;
     /* 0x1664 */ int Unknown1664; // set when there is something to save
     /* 0x1668 */ int Unknown1668;
     /* 0x166C */ int Unknown166C;
@@ -378,6 +378,6 @@ public:
     /* 0x1A10 */ int Unknown1A10[4][4];
 };
 
-extern "C" int func_00154078(cGameData* table); // main/gamedata
+extern "C" int func_00154078(tAIUnknownTable* table); // main/gamedata
 
 #endif /* MAIN_GAMETABLE_H */

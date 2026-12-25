@@ -11,12 +11,12 @@ struct tSemaLock {
     /* 0x0 */ int owner; // the thread that has it
     /* 0x4 */ int count;
 };
-extern tSemaLock gSemaOwners[]; // by semaphore id
+extern tSemaLock D_002A3EC0[]; // by semaphore id
 
 extern "C" {
-int createThreadLock(void);
+int func_0023EE10(void);
 int func_0023EA58(int sema);
-void takeThreadLock(int sema);
+void func_0023EE58(int sema);
 void func_0023EA60(int sema);
 void TIMER_addtask(void (*callback)(void));
 void TIMER_removetask(void (*callback)(void));
@@ -59,9 +59,9 @@ int THREAD_waitexit(THREAD* thread);
 void THREAD_exit(void);
 int func_0023EED8(void);
 // The timer callback that wakes the threads whose sleep is over.
-void wakeSleepers(void);
+void func_0023E860(void);
 // A semaphore that starts at 0, and calls that pass on to the kernel's.
-int createSemaphore(void);
+int func_0023EDC8(void);
 int func_0023EA40(int sema);
 int func_0023EA50(int sema);
 int func_0023EDF0(int sema);

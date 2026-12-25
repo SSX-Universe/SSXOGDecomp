@@ -12,14 +12,14 @@
 // twice. One declaration of each, here: scriptnode.h and railmannode.h both include this header.
 
 // Reads a pointer back from the replay (stored relative to the level's data).
-char* readReplayEmitterData(cBxReplayFrame* frame, cBxReplayFrame* frame2);
+char* func_00197D48(cBxReplayFrame* frame, cBxReplayFrame* frame2);
 cAIUnknownRefItem* func_00197C30(cBxReplayFrame* frame, cBxReplayFrame* frame2);
-char* readReplayNodeData(cBxReplayFrame* frame, cBxReplayFrame* frame2);
+char* func_00197D80(cBxReplayFrame* frame, cBxReplayFrame* frame2);
 // Writes a pointed-to value of a node to the replay.
-void writeReplayEmitterData(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);
-void writeReplayNodeData(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);
+void func_00197E68(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);
+void func_00197EA0(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);
 // Saves what an entry of the game's reference table (the node at 0xE4 of a script node) holds.
 void func_00192F78(cBxReplayFrame* frame, cBxObjNode* node, cAIUnknownRefItem* item, cBxReplayFrame* data);
-void writeReplayInstance(cBxReplayFrame* frame, cAIUnknownRefItem* item, cBxReplayFrame* frame2);
+void func_00197DB8(cBxReplayFrame* frame, cAIUnknownRefItem* item, cBxReplayFrame* frame2);
 
 #endif /* OBJECT_NODEREPLAY_H */

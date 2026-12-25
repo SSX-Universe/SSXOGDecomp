@@ -26,9 +26,9 @@ extern "C" VOXBANKHDR** SPCH_InitBankMem(int count)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchbank", iSPCH_FindInsertPosition);
+INCLUDE_ASM("lib/spch/spchbank", func_00242F88);
 #ifdef SKIP_ASM
-int iSPCH_FindInsertPosition(void)
+int func_00242F88(void)
 {
     int result = -1;
     int i;
@@ -208,7 +208,7 @@ int SPCH_AddBank(void* header)
                 }
             }
         }
-        result = iSPCH_FindInsertPosition();
+        result = func_00242F88();
         if (result >= 0) {
             if (bank->flags & 0xF0) {
                 iSPCH_SetCycleBits(bank);

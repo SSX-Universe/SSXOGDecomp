@@ -10,10 +10,10 @@
 #include "ui/overlaytextcolours.h"
 // The text of a string id (the second argument is not set at these calls).
 unsigned short* func_0019A998(int id); // the text of a string id
-void formatText(unsigned short* dest, const unsigned short* format, ...);
-unsigned short* widenText(unsigned short* dest, const char* src);
+void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
+unsigned short* func_0019A830(unsigned short* dest, const char* src);
 extern "C" int sprintf(char* dest, const char* format, ...);
-extern "C" int MEM_checksum(const void* data, int size); // a checksum of the block
+extern "C" int func_0023B924(const void* data, int size); // a checksum of the block
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
@@ -24,14 +24,14 @@ struct tMemCardSettingsBlock {
     int Checksum;
     int Magic;
 };
-extern cGameData gGameData;
-extern tRaceRoster D_0027B810;
+extern tAIUnknownTable D_0027A598;
+extern tAIUnknownRoster D_0027B810;
 struct tMemCardTrackName {
     char Unknown00[8];
     const char* Unknown08;
     char Unknown0C[0xC];
 };
-extern tMemCardTrackName gVenueRecords[];
+extern tMemCardTrackName D_0027E140[];
 #endif
 
 INCLUDE_ASM("main/memcard", __17cMCOverlayManager);
@@ -90,13 +90,13 @@ void cMCOverlayManager::func_001D87E8(int slot)
     char title[0x40];
     if (Unknown00 == 0) {
         char name[0x10];
-        libc__strcpy_newlib_(name, gVenueRecords[D_0027B810.Track].Unknown08);
+        libc__strcpy_newlib_(name, D_0027E140[D_0027B810.Track].Unknown08);
         sprintf(title, "SSX Replay%d %s", slot + 1, name);
     } else {
         strcpy(title, "SSX Game/Options");
     }
     Unknown16C->SetTitleString(title);
-    widenText(Unknown0E8, title);
+    func_0019A830(Unknown0E8, title);
 }
 #endif
 
@@ -105,7 +105,7 @@ INCLUDE_ASM("main/memcard", func_001D88B0__17cMCOverlayManager);
 void cMCOverlayManager::func_001D88B0()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xA5), Unknown16C->Device + 1);
+    func_0019A8A8(text, func_0019A998(0xA5), Unknown16C->Device + 1);
     func_001DC470(text);
 }
 #endif
@@ -115,7 +115,7 @@ INCLUDE_ASM("main/memcard", func_001D8908__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8908()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xA5), Unknown16C->Device + 1);
+    func_0019A8A8(text, func_0019A998(0xA5), Unknown16C->Device + 1);
     func_001DC470(text);
 }
 #endif
@@ -125,7 +125,7 @@ INCLUDE_ASM("main/memcard", func_001D8960__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8960()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x7F), Unknown0E8);
+    func_0019A8A8(text, func_0019A998(0x7F), Unknown0E8);
     func_001DC478(text, func_0019A998(0x77), func_0019A998(0x78), 1);
 }
 #endif
@@ -135,7 +135,7 @@ INCLUDE_ASM("main/memcard", func_001D89E8__17cMCOverlayManager);
 void cMCOverlayManager::func_001D89E8()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x81), Unknown0E8);
+    func_0019A8A8(text, func_0019A998(0x81), Unknown0E8);
     func_001DC470(text);
     func_001DC458();
 }
@@ -146,7 +146,7 @@ INCLUDE_ASM("main/memcard", func_001D8A50__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8A50()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x81), Unknown0E8);
+    func_0019A8A8(text, func_0019A998(0x81), Unknown0E8);
     func_001DC470(text);
     func_001DC458();
 }
@@ -168,7 +168,7 @@ void cMCOverlayManager::func_001D8B28()
         func_001DC478(func_0019A998(0x9E), func_0019A998(0x9B), 0, 1);
     } else {
         unsigned short text[0x100];
-        formatText(text, func_0019A998(0x93), Unknown16C->Device + 1);
+        func_0019A8A8(text, func_0019A998(0x93), Unknown16C->Device + 1);
         func_001DC478(text, func_0019A998(0x9B), 0, 1);
     }
 }
@@ -179,7 +179,7 @@ INCLUDE_ASM("main/memcard", func_001D8C08__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8C08()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x80), Unknown0E8);
+    func_0019A8A8(text, func_0019A998(0x80), Unknown0E8);
     func_001DC478(text, func_0019A998(0x77), func_0019A998(0x78), 1);
 }
 #endif
@@ -189,7 +189,7 @@ INCLUDE_ASM("main/memcard", func_001D8C90__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8C90()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x85), Unknown16C->Device + 1);
+    func_0019A8A8(text, func_0019A998(0x85), Unknown16C->Device + 1);
     func_001DC478(text, func_0019A998(0x86), func_0019A998(0x79), 1);
 }
 #endif
@@ -199,7 +199,7 @@ INCLUDE_ASM("main/memcard", func_001D8D20__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8D20()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x9A), Unknown16C->Device + 1);
+    func_0019A8A8(text, func_0019A998(0x9A), Unknown16C->Device + 1);
     func_001DC478(text, func_0019A998(0x86), func_0019A998(0x79), 1);
 }
 #endif
@@ -221,7 +221,7 @@ INCLUDE_ASM("main/memcard", func_001D8E40__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8E40()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x8E), Unknown16C->Device + 1);
+    func_0019A8A8(text, func_0019A998(0x8E), Unknown16C->Device + 1);
     func_001DC470(text);
 }
 #endif
@@ -231,7 +231,7 @@ INCLUDE_ASM("main/memcard", func_001D8E98__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8E98()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x89), Unknown16C->Device + 1);
+    func_0019A8A8(text, func_0019A998(0x89), Unknown16C->Device + 1);
     func_001DC478(text, func_0019A998(0x77), func_0019A998(0x79), 0);
 }
 #endif
@@ -241,7 +241,7 @@ INCLUDE_ASM("main/memcard", func_001D8F28__17cMCOverlayManager);
 void cMCOverlayManager::func_001D8F28()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x8A), Unknown16C->Device + 1);
+    func_0019A8A8(text, func_0019A998(0x8A), Unknown16C->Device + 1);
     func_001DC470(text);
     func_001DC458();
 }
@@ -255,7 +255,7 @@ void cMCOverlayManager::func_001D8F98()
         func_001DC478(func_0019A998(0x9E), func_0019A998(0x9B), 0, 1);
     } else {
         unsigned short text[0x100];
-        formatText(text, func_0019A998(0x94), Unknown16C->Device + 1);
+        func_0019A8A8(text, func_0019A998(0x94), Unknown16C->Device + 1);
         func_001DC478(text, func_0019A998(0x9B), 0, 1);
     }
 }
@@ -266,7 +266,7 @@ INCLUDE_ASM("main/memcard", func_001D9078__17cMCOverlayManager);
 void cMCOverlayManager::func_001D9078()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0x75), Unknown0E8);
+    func_0019A8A8(text, func_0019A998(0x75), Unknown0E8);
     func_001DC470(text);
     func_001DC458();
 }
@@ -280,7 +280,7 @@ void cMCOverlayManager::func_001D90E0()
         func_001DC478(func_0019A998(0x9E), func_0019A998(0x9B), 0, 1);
     } else {
         unsigned short text[0x100];
-        formatText(text, func_0019A998(0x92), Unknown16C->Device + 1);
+        func_0019A8A8(text, func_0019A998(0x92), Unknown16C->Device + 1);
         func_001DC478(text, func_0019A998(0x9B), 0, 1);
     }
 }
@@ -299,7 +299,7 @@ INCLUDE_ASM("main/memcard", func_001D9230__17cMCOverlayManager);
 void cMCOverlayManager::func_001D9230()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xAA), Unknown0E8);
+    func_0019A8A8(text, func_0019A998(0xAA), Unknown0E8);
     func_001DC470(text);
     func_001DC458();
 }
@@ -313,7 +313,7 @@ void cMCOverlayManager::func_001D9298()
         func_001DC478(func_0019A998(0x9E), func_0019A998(0x9B), 0, 1);
     } else {
         unsigned short text[0x100];
-        formatText(text, func_0019A998(0x95), Unknown16C->Device + 1);
+        func_0019A8A8(text, func_0019A998(0x95), Unknown16C->Device + 1);
         func_001DC478(text, func_0019A998(0x9B), 0, 1);
     }
 }
@@ -332,7 +332,7 @@ INCLUDE_ASM("main/memcard", func_001D93E8__17cMCOverlayManager);
 void cMCOverlayManager::func_001D93E8()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xAD), Unknown16C->Device + 1, cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize));
+    func_0019A8A8(text, func_0019A998(0xAD), Unknown16C->Device + 1, cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize));
     func_001DC478(text, func_0019A998(0x9B), 0, 1);
 }
 #endif
@@ -342,7 +342,7 @@ INCLUDE_ASM("main/memcard", func_001D9488__17cMCOverlayManager);
 void cMCOverlayManager::func_001D9488()
 {
     unsigned short text[0x100];
-    formatText(text, func_0019A998(0xAD), Unknown16C->Device + 1, cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize));
+    func_0019A8A8(text, func_0019A998(0xAD), Unknown16C->Device + 1, cPS2MemCard::SpaceRequired(Unknown16C->SaveDataSize));
     func_001DC478(text, func_0019A998(0x86), func_0019A998(0x79), 1);
 }
 #endif
@@ -361,9 +361,9 @@ INCLUDE_ASM("main/memcard", func_001D9548__17cMCOverlayManageriPUs);
 void cMCOverlayManager::func_001D9548(int slot, unsigned short* title)
 {
     if (static_cast<unsigned int>(Unknown44 - 2) < 2 || Unknown44 == 7) {
-        widenText(title, "");
+        func_0019A830(title, "");
     } else if (!Unknown16C->IsAvailable(Unknown16C->Device) || Unknown16C->IsInvalid(Unknown16C->Device)) {
-        widenText(title, "");
+        func_0019A830(title, "");
     } else if (Unknown04 != 0) {
         Unknown16C->GetTitleString(slot, title);
     } else {
@@ -1627,11 +1627,11 @@ INCLUDE_ASM("main/memcard", func_001DC178__17cMCOverlayManager);
 #ifdef SKIP_ASM
 void cMCOverlayManager::func_001DC178()
 {
-    gGameData.func_00152F20();
-    tMemCardSettingsBlock* block = reinterpret_cast<tMemCardSettingsBlock*>(&gGameData.Unknown0004);
+    D_0027A598.func_00152F20();
+    tMemCardSettingsBlock* block = reinterpret_cast<tMemCardSettingsBlock*>(&D_0027A598.Unknown0004);
     block->Checksum = 0;
     block->Magic = 0x12300003;
-    block->Checksum = MEM_checksum(block, 0x1274);
+    block->Checksum = func_0023B924(block, 0x1274);
     func_001DC0A8(reinterpret_cast<char*>(block), 0x1274);
 }
 #endif
@@ -1912,9 +1912,9 @@ INCLUDE_ASM("main/memcard", func_001DC4C8__FPv);
 void func_001DC4C8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

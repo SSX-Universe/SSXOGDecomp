@@ -2,7 +2,7 @@
 #ifdef SKIP_ASM
 #pragma implementation "worldinttypes.h"
 #endif
-#include "world/coursedata.h"
+#include "_Unknown/tu_00221A08.h"
 #include "intersect/worldinttypes.h"
 #include "intersect/aifwddiff.h"
 #include "math/eamath.h"
@@ -71,7 +71,7 @@ bool cWorldIntersectType::IsPatchInt(const tPatchRecord* patch, t4Vector& point,
     tAIFwdInfo* cell;
     tAIFwdDiff* diff;
 
-    gCourseData.func_00220608(patch, &diff);
+    D_00299CC8.func_00220608(patch, &diff);
     if (Precision == kIntPrecision_Low) {
         step = 3;
         rowStep = 3;
@@ -205,11 +205,11 @@ bool cWorldIntersectType::IsMeshInt(const tPolyModelMesh* mesh, bool is2Sided, t
 }
 #endif
 
-INCLUDE_ASM("intersect/worldinttypes", func_00220608__11cCourseDataPC12tPatchRecordPP10tAIFwdDiff);
+INCLUDE_ASM("intersect/worldinttypes", func_00220608__17cObjUnknown346488PC12tPatchRecordPP10tAIFwdDiff);
 #ifdef SKIP_ASM
 // This file's copy of an inline function of the course data's class (a wrapper that ends in a call is not inlined):
 // Tricky's func_0025C750, which is a function of its _Unknown/tu_00257DC0.
-void cCourseData::func_00220608(const tPatchRecord* patch, tAIFwdDiff** diff)
+void cObjUnknown346488::func_00220608(const tPatchRecord* patch, tAIFwdDiff** diff)
 {
     FwdDiffCache.func_0021DEC0(patch, diff);
 }

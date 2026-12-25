@@ -87,15 +87,15 @@ class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 extern cPadCache D_00285290;
 #include "main/gametable.h"
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 extern int D_00291648[];
 extern "C" {
 void func_001AA568(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected, int arg);
-int MEM_checksum(const void* data, int size);
+int func_0023B924(const void* data, int size);
 }
-void divideScreen(cGame* game);
+void func_00188F68(cGame* game);
 void func_0015F700(int a, int b);
-void getReplayCamera(float* a, float* b, float* c, float* d, int* rider);
+void func_0015FAE0(float* a, float* b, float* c, float* d, int* rider);
 extern char D_002C5388[];
 extern char D_002C5390[];
 // Descriptive name: the part of a picture's record this unit reads.
@@ -121,7 +121,7 @@ struct tUnknown296950 {
     int Picture; // -1 for none
     int Unknown1C;
 };
-extern tUnknown2967E0 kReplayHelpPictures[13];
+extern tUnknown2967E0 D_002967E0[13];
 extern tUnknown296950 D_00296950[18];
 extern char D_002C5398[];
 extern char D_002C53A0[];
@@ -131,7 +131,7 @@ void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, flo
 void func_001E4340();
 }
 int func_0015F828();
-void moveReplayCamera(int a, float b);
+void func_0015FD58(int a, float b);
 void func_0015F7F0(int a);
 // Views of a slot and of the frame it starts in (descriptive names).
 struct tUnknownSlotFrame {
@@ -208,16 +208,16 @@ cReplayControlOverlay::~cReplayControlOverlay()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", updateOverlay__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001B7188__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 99.9%: two registers swapped in the second frame step's end-of-playback test.
 // The update: the message's fade, the panel's buttons, and what the replay is told to do.
-void cReplayControlOverlay::updateOverlay()
+void cReplayControlOverlay::func_001B7188()
 {
     if (!D_002C5128) {
         return;
     }
-    slidePanel();
+    func_001E25B0();
     if (Unknown408 > 0.0f) {
         if (Unknown40C > 0) {
             Unknown40C--;
@@ -287,7 +287,7 @@ void cReplayControlOverlay::updateOverlay()
     if (frameStep) {
         if (pressed & 0x1000) {
             D_002C56E8->func_00209730(0);
-            D_002852F8.getGame()->Unknown38->setPlaylist(0);
+            D_002852F8.getGame()->Unknown38->func_00195F20(0);
             if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
                 if (D_002852F8.getGame()->Unknown38->Unknown2C) {
                     func_001A9498();
@@ -299,7 +299,7 @@ void cReplayControlOverlay::updateOverlay()
             }
         } else if (pressed & 0x2000) {
             D_002C56E8->func_00209730(0);
-            D_002852F8.getGame()->Unknown38->setPlaylist(0);
+            D_002852F8.getGame()->Unknown38->func_00195F20(0);
             if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
                 if (!D_002852F8.getGame()->Unknown38->isEndOfPlayback() &&
                     D_002852F8.getGame()->Unknown38->Unknown2C != D_002852F8.getGame()->Unknown38->Unknown24) {
@@ -315,33 +315,33 @@ void cReplayControlOverlay::updateOverlay()
     if (held & 0x200000) {
         if (func_0015F828() == 8) {
             if (frameStep) {
-                moveReplayCamera(6, 1.0f);
+                func_0015FD58(6, 1.0f);
             } else {
-                moveReplayCamera(2, 1.0f);
+                func_0015FD58(2, 1.0f);
             }
         }
     } else if (held & 0x400000) {
         if (func_0015F828() == 8) {
             if (frameStep) {
-                moveReplayCamera(7, 1.0f);
+                func_0015FD58(7, 1.0f);
             } else {
-                moveReplayCamera(3, 1.0f);
+                func_0015FD58(3, 1.0f);
             }
         }
     } else if (held & 0x1000000) {
         if (func_0015F828() == 8) {
             if (frameStep) {
-                moveReplayCamera(8, 1.0f);
+                func_0015FD58(8, 1.0f);
             } else {
-                moveReplayCamera(0, 1.0f);
+                func_0015FD58(0, 1.0f);
             }
         }
     } else if (held & 0x800000) {
         if (func_0015F828() == 8) {
             if (frameStep) {
-                moveReplayCamera(9, 1.0f);
+                func_0015FD58(9, 1.0f);
             } else {
-                moveReplayCamera(1, 1.0f);
+                func_0015FD58(1, 1.0f);
             }
         }
     }
@@ -405,12 +405,12 @@ void cReplayControlOverlay::updateOverlay()
             }
         } else if (pressed & 0x20) {
             if (Unknown438) {
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                D_002852F8.getGame()->Unknown38->func_00195F20(0);
                 if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
                     if (!D_002852F8.getGame()->Unknown38->Unknown2C) {
                         func_001A9498();
                         func_001E3C60(0xE1);
-                    } else if (D_002852F8.getGame()->Unknown38->removeCameraCut(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                    } else if (D_002852F8.getGame()->Unknown38->func_00195238(D_002852F8.getGame()->Unknown38->Unknown2C)) {
                         func_001A9498();
                         func_001E3C60(0xCA);
                     }
@@ -421,7 +421,7 @@ void cReplayControlOverlay::updateOverlay()
             }
         } else if (pressed & 0x10) {
             if (Unknown438) {
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                D_002852F8.getGame()->Unknown38->func_00195F20(0);
                 if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
                     if (D_002852F8.getGame()->Unknown38->func_001968C0()) {
                         func_001A9498();
@@ -434,16 +434,16 @@ void cReplayControlOverlay::updateOverlay()
             }
         } else if (pressed & 0x40) {
             if (Unknown438) {
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                D_002852F8.getGame()->Unknown38->func_00195F20(0);
                 if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
                     if (!D_002852F8.getGame()->Unknown38->isEndOfPlayback()) {
-                        int result = D_002852F8.getGame()->Unknown38->canAddHighlight();
+                        int result = D_002852F8.getGame()->Unknown38->func_00196500();
                         if (result == 1) {
                             func_001A9498();
                             Unknown430 = result;
                             Unknown3FC = D_002852F8.getGame()->Unknown38->Unknown2C;
                             command = 8;
-                        } else if (!D_002852F8.getGame()->Unknown38->canAddHighlight()) {
+                        } else if (!D_002852F8.getGame()->Unknown38->func_00196500()) {
                             func_001A9498();
                             func_001E3C60(0xCC);
                         }
@@ -457,12 +457,12 @@ void cReplayControlOverlay::updateOverlay()
             if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
                 if (!D_002852F8.getGame()->Unknown38->isEndOfPlayback()) {
                     func_001A9498();
-                    D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                    D_002852F8.getGame()->Unknown38->func_00195F20(0);
                     command = 6;
                 }
             } else {
                 func_001A9498();
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                D_002852F8.getGame()->Unknown38->func_00195F20(0);
                 command = 7;
             }
         } else if (pressed & 0x80) {
@@ -478,11 +478,11 @@ void cReplayControlOverlay::updateOverlay()
         } else if (pressed & 0xC) {
             if (reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->Unknown8C >= 2) {
                 func_001A9498();
-                D_002852F8.getGame()->Unknown38->applyCamera();
+                D_002852F8.getGame()->Unknown38->func_00195188();
                 if (pressed & 4) {
-                    moveReplayCamera(4, 1.0f);
+                    func_0015FD58(4, 1.0f);
                 } else {
-                    moveReplayCamera(5, 1.0f);
+                    func_0015FD58(5, 1.0f);
                 }
                 D_002852F8.getGame()->Unknown38->func_001951E0(D_002852F8.getGame()->Unknown38->Unknown2C);
             }
@@ -494,18 +494,18 @@ void cReplayControlOverlay::updateOverlay()
                         slots()->func_0019A558(Unknown118.Slots[i]);
                     }
                     if (slots()->count() > 0) {
-                        if (slots()->seekPrev(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                        if (slots()->func_0019A4B8(D_002852F8.getGame()->Unknown38->Unknown2C)) {
                             func_001A9498();
-                            slots()->seekPrev(D_002852F8.getGame()->Unknown38->Unknown2C);
-                            D_002852F8.getGame()->Unknown38->setPlaylist(slots());
+                            slots()->func_0019A4B8(D_002852F8.getGame()->Unknown38->Unknown2C);
+                            D_002852F8.getGame()->Unknown38->func_00195F20(slots());
                             command = 10;
                         }
                     } else {
-                        D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                        D_002852F8.getGame()->Unknown38->func_00195F20(0);
                     }
                 } else {
                     func_001A9498();
-                    D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                    D_002852F8.getGame()->Unknown38->func_00195F20(0);
                     command = 7;
                 }
             }
@@ -517,17 +517,17 @@ void cReplayControlOverlay::updateOverlay()
                         slots()->func_0019A558(Unknown118.Slots[i]);
                     }
                     if (slots()->count() > 0) {
-                        if (slots()->seekNext(D_002852F8.getGame()->Unknown38->Unknown2C)) {
+                        if (slots()->func_0019A468(D_002852F8.getGame()->Unknown38->Unknown2C)) {
                             func_001A9498();
-                            D_002852F8.getGame()->Unknown38->setPlaylist(slots());
+                            D_002852F8.getGame()->Unknown38->func_00195F20(slots());
                             command = 9;
                         }
                     } else {
-                        D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                        D_002852F8.getGame()->Unknown38->func_00195F20(0);
                     }
                 } else {
                     func_001A9498();
-                    D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                    D_002852F8.getGame()->Unknown38->func_00195F20(0);
                     command = 7;
                 }
             }
@@ -536,7 +536,7 @@ void cReplayControlOverlay::updateOverlay()
                 if (D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
                     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
                     for (int i = 0; i < Unknown118.SlotCount; i++) {
-                        cHighlight* slot = Unknown118.Slots[i];
+                        cUnknown193A78* slot = Unknown118.Slots[i];
                         int end = reinterpret_cast<tUnknownSlot*>(slot)->Frame->Tick + reinterpret_cast<tUnknownSlot*>(slot)->Length;
                         if (end >= static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C)) {
                             slots()->func_0019A558(slot);
@@ -545,18 +545,18 @@ void cReplayControlOverlay::updateOverlay()
                     if (slots()->count() > 0) {
                         func_001A9498();
                         slots()->func_0019A580(0);
-                        D_002852F8.getGame()->Unknown38->setPlaylist(slots());
+                        D_002852F8.getGame()->Unknown38->func_00195F20(slots());
                         command = 6;
                     }
                 } else {
                     func_001A9498();
-                    D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                    D_002852F8.getGame()->Unknown38->func_00195F20(0);
                     command = 7;
                 }
             }
         } else if (pressed & 0x40000) {
             if (Unknown438 && slots()->count() > 0) {
-                D_002852F8.getGame()->Unknown38->setPlaylist(0);
+                D_002852F8.getGame()->Unknown38->func_00195F20(0);
                 if (!D_002852F8.getGame()->Unknown38->isPlaybackInput()) {
                     func_001A9498();
                     command = 7;
@@ -607,13 +607,13 @@ void cReplayControlOverlay::updateOverlay()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", onShow__21cReplayControlOverlayi);
+INCLUDE_ASM("ui/replayoverlay", func_001B7180__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
 // 95%: the order of the float stores and of their constants differs
-void cReplayControlOverlay::onShow(int arg)
+void cReplayControlOverlay::func_001B7180(int arg)
 {
     Unknown414 = 0;
-    Unknown438 = gGameData.Unknown076C == 1;
+    Unknown438 = D_0027A598.Unknown076C == 1;
     for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->NumPlayers; i++) {
         if (padOf(reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->Players[i]) == D_002C5128) {
             Unknown414 = i;
@@ -661,9 +661,9 @@ void cReplayControlOverlay::func_001E2570()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", slidePanel__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E25B0__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::slidePanel()
+void cReplayControlOverlay::func_001E25B0()
 {
     float current = UnknownF0;
     Moving = 0;
@@ -695,9 +695,9 @@ void cReplayControlOverlay::slidePanel()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", onHide__21cReplayControlOverlayi);
+INCLUDE_ASM("ui/replayoverlay", func_001B7178__21cReplayControlOverlayi);
 #ifdef SKIP_ASM
-void cReplayControlOverlay::onHide(int arg)
+void cReplayControlOverlay::func_001B7178(int arg)
 {
     if (!D_002852F8.getGame()->Unknown38->Loaded) {
         func_0015F700(0, arg);
@@ -705,11 +705,11 @@ void cReplayControlOverlay::onHide(int arg)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", renderBack__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001B7198__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 99.7%: an alignment nop.
 // Draws the panel: its backdrop, the recording's indicator, the buttons' pictures and then the panel's contents.
-void cReplayControlOverlay::renderBack()
+void cReplayControlOverlay::func_001B7198()
 {
     if (Unknown428) {
         return;
@@ -733,68 +733,68 @@ void cReplayControlOverlay::renderBack()
         D_00295E90.func_0011ED18(0xA);
         if (Unknown42C) {
             D_00295E90.func_0011ECD8(-1, 1);
-            gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
-            gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
+            D_0028AD30.setColour(0.8f, 0.1f, 0.1f, 0.1f);
+            D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
         } else {
             D_00295E90.func_0011ECD8(-1, 1);
-            gShapeRenderer.setColour(0.7f, 0.1f, 0.1f, 0.1f);
-            gShapeRenderer.drawRect(Unknown0FC, UnknownF0, Unknown104, 480.0f - UnknownF0);
+            D_0028AD30.setColour(0.7f, 0.1f, 0.1f, 0.1f);
+            D_0028AD30.func_0019F6D8(Unknown0FC, UnknownF0, Unknown104, 480.0f - UnknownF0);
         }
         D_00295E90.func_0011ED18(0xB);
-        gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+        D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         func_001A90B8(this, 0x4E, 0, Unknown0FC, UnknownF0, Unknown104, 480.0f - UnknownF0);
         D_00295E90.func_0011ED18(0xC);
         D_00295E90.func_0011ECD8(-1, 1);
-        gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-        gShapeRenderer.drawRect(Unknown0FC, UnknownF0 - 12.0f, Unknown104, 24.0f);
+        D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+        D_0028AD30.func_0019F6D8(Unknown0FC, UnknownF0 - 12.0f, Unknown104, 24.0f);
     }
     D_00295E90.func_0011ED18(0xD);
     if (Unknown430) {
-        gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+        D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         func_001A90B8(this, 0x52, 0x20, Unknown0FC + Unknown104 - 100.0f, UnknownF0 - 32.0f, 0.5f, 0.5f);
         if (Unknown400 < 30) {
-            gShapeRenderer.setColour(red);
+            D_0028AD30.func_00176E38(red);
             func_001A90B8(this, 0x6C, 0x20, Unknown0FC + Unknown104 - 99.0f, UnknownF0 - 32.0f, 0.67f, 0.67f);
         }
     }
     if (!Moving && !(Target == Unknown41C && Unknown438)) {
-        gShapeRenderer.setColour(white);
+        D_0028AD30.func_00176E38(white);
         func_001A90B8(this, 0x74, 0x20, Unknown0FC + 45.0f, UnknownF0 - 43.0f, 1.0f, 1.0f);
         D_00295E90.func_0011ED18(0xE);
-        gShapeRenderer.setColour(shadow);
+        D_0028AD30.func_00176E38(shadow);
         func_001A90B8(this, 0x60, 0x20, Unknown0FC + 46.0f, UnknownF0 - 43.0f, 1.0f, 1.0f);
         D_00295E90.func_0011ED18(0xF);
         if (Target == Unknown41C) {
-            gShapeRenderer.setColour(yellow);
+            D_0028AD30.func_00176E38(yellow);
             func_001A90B8(this, 0x71, 0x20, Unknown0FC + 45.0f, UnknownF0 - 18.0f, 1.0f, 1.0f);
-            gShapeRenderer.setColour(white);
+            D_0028AD30.func_00176E38(white);
             func_001A90B8(this, 0x7B, 0x20, Unknown0FC + 46.0f, UnknownF0 - 33.0f, 1.0f, 1.0f);
         } else {
-            gShapeRenderer.setColour(yellow);
+            D_0028AD30.func_00176E38(yellow);
             func_001A90B8(this, 0x70, 0x20, Unknown0FC + 45.0f, UnknownF0 - 68.0f, 1.0f, 1.0f);
-            gShapeRenderer.setColour(white);
+            D_0028AD30.func_00176E38(white);
             func_001A90B8(this, 0x7A, 0x20, Unknown0FC + 45.0f, UnknownF0 - 52.0f, 1.0f, 1.0f);
         }
     }
     D_00295E90.func_0011ED18(0xD);
     if (Unknown438) {
-        drawTimeline();
-        drawTimelineMarks();
-        drawStateText();
-        drawHelp();
+        func_001E3C80();
+        func_001E3360();
+        func_001E2D58();
+        func_001E4B18();
     } else {
-        drawStateText();
-        drawShortHelp();
+        func_001E2D58();
+        func_001E4508();
     }
     D_00295E90.func_0011ED38(1);
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", drawStateText__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E2D58__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 92.4%: registers, and the settings' rider name is addressed in one step.
 // The panel's texts: the title, the camera's and the rider's names, the message and the prompts.
-void cReplayControlOverlay::drawStateText()
+void cReplayControlOverlay::func_001E2D58()
 {
     float alpha = 1.0f;
     if (Unknown42C) {
@@ -807,7 +807,7 @@ void cReplayControlOverlay::drawStateText()
         white = tARGB(0.5f, 0.4f, 0.4f, 0.4f);
         yellow = tARGB(0.5f, 0.4f, 0.4f, 0.0f);
     }
-    gShapeRenderer.setColour(white);
+    D_0028AD30.func_00176E38(white);
     Unknown0EC->func_001A1578(1.2f, 20.0f, 20.0f, Unknown368);
     if (Moving || Target) {
         int text;
@@ -840,7 +840,7 @@ void cReplayControlOverlay::drawStateText()
             text = 0xD3;
             break;
         }
-        gShapeRenderer.setColour(white);
+        D_0028AD30.func_00176E38(white);
         float x = Unknown0FC + 20.0f;
         float y = UnknownF0 - 10.0f;
         if (text == -1) {
@@ -855,25 +855,25 @@ void cReplayControlOverlay::drawStateText()
         float c;
         float d;
         int rider = 0;
-        getReplayCamera(&a, &b, &c, &d, &rider);
+        func_0015FAE0(&a, &b, &c, &d, &rider);
         ASSERT(rider >= 0 && rider < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->Unknown8C);
-        const char* name = reinterpret_cast<const char*>(&gGameData) + rider * 0x68 + 0x1280;
+        const char* name = reinterpret_cast<const char*>(&D_0027A598) + rider * 0x68 + 0x1280;
         float right = Unknown100 - 36.0f;
         Unknown0EC->text(right - Unknown0EC->textExtent(name, 0, 1.0f), y, name);
     }
     if (Unknown430) {
-        gShapeRenderer.setColour(1.0f, 1.0f, 0.0f, 0.0f);
+        D_0028AD30.setColour(1.0f, 1.0f, 0.0f, 0.0f);
         D_002852F8.getGame()->TitleFont->func_001A1260(Unknown0FC + Unknown104 - 80.0f, UnknownF0 - 38.0f, D_002C5390);
     }
     if (Unknown408 > 0.0f) {
-        gShapeRenderer.setColour(Unknown408, 1.0f, 0.0f, 0.0f);
+        D_0028AD30.setColour(Unknown408, 1.0f, 0.0f, 0.0f);
         float width = Unknown0EC->textExtent(appText(Unknown410), 0, 1.0f);
         float x = Unknown0FC + (Unknown100 - Unknown0FC) * 0.5f - width * 0.5f;
         float y = UnknownF0 - 42.0f;
         Unknown0EC->text(x, y, appText(Unknown410));
     }
     if (!Moving) {
-        gShapeRenderer.setColour(white);
+        D_0028AD30.func_00176E38(white);
         if (Target == Unknown41C) {
             if (!Unknown438) {
                 float x = Unknown0FC + 70.0f;
@@ -889,7 +889,7 @@ void cReplayControlOverlay::drawStateText()
     if (D_002852F8.getGame()->Unknown38->isEndOfPlayback()) {
         cFont* font = D_002852F8.getGame()->MenuFont;
         float width = font->textExtent(appText(0xE0), 0, 1.0f);
-        gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
+        D_0028AD30.setColour(alpha, 1.0f, 1.0f, 1.0f);
         float x = 320.0f - width * 0.5f;
         float y = UnknownF0 - 60.0f;
         font = D_002852F8.getGame()->MenuFont;
@@ -898,12 +898,12 @@ void cReplayControlOverlay::drawStateText()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", drawTimelineMarks__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E3360__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 93.5%: the registers and order around the colours' first stores and the marked part.
 // The panel's close view of the recording: the kept slots, the marked part, the camera cuts, the frames and where the
 // replay is.
-void cReplayControlOverlay::drawTimelineMarks()
+void cReplayControlOverlay::func_001E3360()
 {
     if (!Moving && !Target) {
         return;
@@ -948,10 +948,10 @@ void cReplayControlOverlay::drawTimelineMarks()
     float y = UnknownF0 * (448.0f / 480.0f) + 68.92308f;
     float half = height * 0.5f - 1.0f;
     float left = Unknown10C * 0.8f + 15.0f - 179.2f;
-    gShapeRenderer.setColour(white);
+    D_0028AD30.func_00176E38(white);
     func_001A9CA0(1, Unknown10C * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
     D_00295E90.func_0011ECD8(-1, 1);
-    gShapeRenderer.setColour(green);
+    D_0028AD30.func_00176E38(green);
     for (i = 0; i < Unknown118.SlotCount; i++) {
         int start = reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Frame->Tick;
         int end = start + reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Length;
@@ -969,7 +969,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         }
     }
     if (Unknown438 && Unknown430) {
-        gShapeRenderer.setColour(marked);
+        D_0028AD30.func_00176E38(marked);
         int to = first + Unknown3F0;
         int from = first < Unknown3FC ? Unknown3FC : first;
         int tick = D_002852F8.getGame()->Unknown38->Unknown2C;
@@ -982,25 +982,25 @@ void cReplayControlOverlay::drawTimelineMarks()
     if (Unknown438) {
         D_00295E90.func_0011ECD8(-1, 1);
         for (i = 0; i < Unknown118.Unknown74->count(); i++) {
-            int tick = Unknown118.Unknown74->getTick(i);
+            int tick = Unknown118.Unknown74->func_0019A310(i);
             if (first + Unknown3F0 < tick) {
                 break;
             }
             if (tick >= first) {
                 if (D_002852F8.getGame()->Unknown38->isPlaybackInput() &&
                     tick == static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C)) {
-                    gShapeRenderer.setColour(yellow);
+                    D_0028AD30.func_00176E38(yellow);
                 } else {
-                    gShapeRenderer.setColour(0.8f, 1.0f, 0.0f, 0.0f);
+                    D_0028AD30.setColour(0.8f, 1.0f, 0.0f, 0.0f);
                 }
                 float x = static_cast<int>(left + static_cast<float>(tick - first) / Unknown3F0 * 328.4f);
-                gShapeRenderer.drawLine(x, y - (half + 6.0f), x, y - half);
-                gShapeRenderer.drawLine(x + 1.0f, y - (half + 6.0f), x + 1.0f, y - half);
-                gShapeRenderer.drawRect(x - 1.0f, y - (half + 6.0f + 4.0f), 4.0f, 4.0f);
+                D_0028AD30.func_0019FE18(x, y - (half + 6.0f), x, y - half);
+                D_0028AD30.func_0019FE18(x + 1.0f, y - (half + 6.0f), x + 1.0f, y - half);
+                D_0028AD30.func_0019F6D8(x - 1.0f, y - (half + 6.0f + 4.0f), 4.0f, 4.0f);
             }
         }
     }
-    gShapeRenderer.setColour(grey);
+    D_0028AD30.func_00176E38(grey);
     for (i = 0; i < Unknown118.FrameCount; i++) {
         int tick = Unknown118.FrameTicks[i];
         if (first + Unknown3F0 < tick) {
@@ -1008,18 +1008,18 @@ void cReplayControlOverlay::drawTimelineMarks()
         }
         if (tick >= first) {
             float x = left + static_cast<float>(tick - first) / Unknown3F0 * 328.4f;
-            gShapeRenderer.drawLine(x, y - half, x, y + half);
-            gShapeRenderer.drawLine(x + 1.0f, y - half, x + 1.0f, y + half);
+            D_0028AD30.func_0019FE18(x, y - half, x, y + half);
+            D_0028AD30.func_0019FE18(x + 1.0f, y - half, x + 1.0f, y + half);
         }
     }
-    gShapeRenderer.setColour(white);
+    D_0028AD30.func_00176E38(white);
     func_001A9CA0(2, Unknown10C * 0.8f - 179.2f, y - height * 0.5f, 358.4f, height);
     if (now >= first && !(first + Unknown3F0 < now)) {
         float x = left + (static_cast<float>(now) - static_cast<float>(first)) / Unknown3F0 * 328.4f;
         if (atSlot) {
-            gShapeRenderer.setColour(yellow);
+            D_0028AD30.func_00176E38(yellow);
         } else {
-            gShapeRenderer.setColour(red);
+            D_0028AD30.func_00176E38(red);
         }
         x -= 2.0f;
         y -= half + 2.0f;
@@ -1039,11 +1039,11 @@ void cReplayControlOverlay::func_001E3C60(int value)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", drawTimeline__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E3C80__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 94.1%: registers and the order of the first stores.
 // The panel's view of the whole recording: the camera cuts, the kept slots, the marked part and where the replay is.
-void cReplayControlOverlay::drawTimeline()
+void cReplayControlOverlay::func_001E3C80()
 {
     if (!Moving && !Target) {
         return;
@@ -1066,25 +1066,25 @@ void cReplayControlOverlay::drawTimeline()
     float y = UnknownF0 * (448.0f / 480.0f) + 26.046511f;
     float progress = now / total;
     D_00295E90.func_0011ED48(3);
-    gShapeRenderer.setColour(white);
+    D_0028AD30.func_00176E38(white);
     func_001A9CA0(1, left, y, 409.6f, 9.0f);
     D_00295E90.func_0011ECD8(-1, 1);
     if (Unknown438) {
         for (int i = 1; i < Unknown118.Unknown74->count(); i++) {
-            int tick = Unknown118.Unknown74->getTick(i);
+            int tick = Unknown118.Unknown74->func_0019A310(i);
             if (D_002852F8.getGame()->Unknown38->isPlaybackInput() &&
                 tick == static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C)) {
-                gShapeRenderer.setColour(yellow);
+                D_0028AD30.func_00176E38(yellow);
             } else {
-                gShapeRenderer.setColour(0.8f, 1.0f, 0.0f, 0.0f);
+                D_0028AD30.setColour(0.8f, 1.0f, 0.0f, 0.0f);
             }
             float x = left + tick / total * 409.6f;
-            gShapeRenderer.drawLine(x, y - 6.0f, x, y);
+            D_0028AD30.func_0019FE18(x, y - 6.0f, x, y);
             x += 1.0f;
-            gShapeRenderer.drawLine(x, y - 6.0f, x, y);
+            D_0028AD30.func_0019FE18(x, y - 6.0f, x, y);
         }
     }
-    gShapeRenderer.setColour(green);
+    D_0028AD30.func_00176E38(green);
     bool atSlot = false;
     for (int i = 0; i < Unknown118.SlotCount; i++) {
         float start = static_cast<unsigned int>(reinterpret_cast<tUnknownSlot*>(Unknown118.Slots[i])->Frame->Tick);
@@ -1099,16 +1099,16 @@ void cReplayControlOverlay::drawTimeline()
         }
     }
     if (Unknown438 && Unknown430) {
-        gShapeRenderer.setColour(marked);
+        D_0028AD30.func_00176E38(marked);
         func_001A9CA0(1, left + Unknown3FC / total * 409.6f, y,
                       static_cast<int>(D_002852F8.getGame()->Unknown38->Unknown2C - Unknown3FC) / total * 409.6f, 9.0f);
     }
-    gShapeRenderer.setColour(white);
+    D_0028AD30.func_00176E38(white);
     func_001A9CA0(2, left, y, 409.6f, 9.0f);
     if (atSlot) {
-        gShapeRenderer.setColour(yellow);
+        D_0028AD30.func_00176E38(yellow);
     } else {
-        gShapeRenderer.setColour(red);
+        D_0028AD30.func_00176E38(red);
     }
     func_001A90B8(this, 0x54, 0, left + progress * 409.6f - 2.0f, y - 4.0f, 5.0f, 0.6f);
     func_001E44F8();
@@ -1141,11 +1141,11 @@ void cReplayControlOverlay::func_001E44F8()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", drawShortHelp__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E4508__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 96.7%: registers and the order of the first stores.
 // The short list of the buttons, without the replay's controls.
-void cReplayControlOverlay::drawShortHelp()
+void cReplayControlOverlay::func_001E4508()
 {
     tARGB shadow(0.35f, 1.0f, 1.0f, 1.0f);
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1162,7 +1162,7 @@ void cReplayControlOverlay::drawShortHelp()
     float pictureX2 = 575.0f;
     D_00295E90.func_0011ED18(0xD);
     D_00295E90.func_0011ED48(3);
-    gShapeRenderer.setColour(white);
+    D_0028AD30.func_00176E38(white);
     float shift = Unknown0EC->MaxCharHeight * 0.5f;
     if (D_002852F8.Unknown58 == 1) {
         shift -= 1.0f;
@@ -1187,10 +1187,10 @@ void cReplayControlOverlay::drawShortHelp()
     func_001A90B8(this, 0x6F, 0, pictureX1 + 22.0f, y1 - 6.0f, 1.0f, 1.0f);
     func_001A90B8(this, 0x6E, 8, pictureX1 - 22.0f, y1 - 6.0f, 1.0f, 1.0f);
     func_001A90B8(this, 0x74, 0x20, pictureX1, y1, 1.0f, 1.0f);
-    gShapeRenderer.setColour(shadow);
+    D_0028AD30.func_00176E38(shadow);
     D_00295E90.func_0011ED18(0xE);
     func_001A90B8(this, 0x60, 0x20, pictureX1 + 1.0f, y1, 1.0f, 1.0f);
-    gShapeRenderer.setColour(white);
+    D_0028AD30.func_00176E38(white);
     D_00295E90.func_0011ED18(0xF);
     func_001A90B8(this, 0x78, 0x20, pictureX1 - 10.0f, y1, 1.0f, 1.0f);
     func_001A90B8(this, 0x79, 0x20, pictureX1 + 10.0f, y1, 1.0f, 1.0f);
@@ -1209,11 +1209,11 @@ void cReplayControlOverlay::drawShortHelp()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", drawHelp__21cReplayControlOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E4B18__21cReplayControlOverlay);
 #ifdef SKIP_ASM
 // 95.5%: registers in the three loops.
 // The full list of the buttons: their pictures, their names, and the lines from the names to the buttons.
-void cReplayControlOverlay::drawHelp()
+void cReplayControlOverlay::func_001E4B18()
 {
     if (!Moving && Target != Unknown41C) {
         return;
@@ -1229,15 +1229,15 @@ void cReplayControlOverlay::drawHelp()
     D_00295E90.func_0011ED18(0xD);
     D_00295E90.func_0011ED48(3);
     float centre = 320.0f;
-    gShapeRenderer.setColour(pictureColour);
+    D_0028AD30.func_00176E38(pictureColour);
     float top = UnknownF0 + 96.0f;
     int i;
     for (i = 0; i < 13; i++) {
         D_00295E90.func_0011ED18(0xD);
-        func_001A90B8(this, kReplayHelpPictures[i].Picture2, 0x20, centre + kReplayHelpPictures[i].X + kReplayHelpPictures[i].OffsetX,
-                      top + kReplayHelpPictures[i].Y + kReplayHelpPictures[i].OffsetY, 1.0f, 1.0f);
+        func_001A90B8(this, D_002967E0[i].Picture2, 0x20, centre + D_002967E0[i].X + D_002967E0[i].OffsetX,
+                      top + D_002967E0[i].Y + D_002967E0[i].OffsetY, 1.0f, 1.0f);
         D_00295E90.func_0011ED18(0xE);
-        func_001A90B8(this, kReplayHelpPictures[i].Picture, 0x20, centre + kReplayHelpPictures[i].X, top + kReplayHelpPictures[i].Y, 1.0f, 1.0f);
+        func_001A90B8(this, D_002967E0[i].Picture, 0x20, centre + D_002967E0[i].X, top + D_002967E0[i].Y, 1.0f, 1.0f);
     }
     D_00295E90.func_0011ED18(0xD);
     D_00295E90.func_0011ED48(3);
@@ -1248,13 +1248,13 @@ void cReplayControlOverlay::drawHelp()
         } else if (D_00296950[i].Align == 1) {
             offset = 0.0f;
         }
-        gShapeRenderer.setColour(textColour);
+        D_0028AD30.func_00176E38(textColour);
         float x = centre + D_00296950[i].X - offset;
         float y = top + D_00296950[i].Y;
         Unknown0EC->func_001A1368(x, y, appText(D_00296950[i].Text));
     }
     D_00295E90.func_0011ED48(3);
-    gShapeRenderer.setColour(lineColour);
+    D_0028AD30.func_00176E38(lineColour);
     for (i = 0; i < 18; i++) {
         if (D_00296950[i].Length > 0.0f) {
             float x;
@@ -1333,9 +1333,9 @@ cReplayOverlay::cReplayOverlay()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", updateOverlay__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001B7188__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::updateOverlay()
+void cReplayOverlay::func_001B7188()
 {
     switch (State) {
     case 0:
@@ -1347,7 +1347,7 @@ void cReplayOverlay::updateOverlay()
     case 1:
         break;
     case 2:
-        updateMenu();
+        func_001E5AD8();
         break;
     case 3:
         break;
@@ -1360,10 +1360,10 @@ void cReplayOverlay::updateOverlay()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", onShow__14cReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", func_001B7180__14cReplayOverlayi);
 #ifdef SKIP_ASM
 // 96%: the two constants and the draw state's address use other registers
-void cReplayOverlay::onShow(int arg)
+void cReplayOverlay::func_001B7180(int arg)
 {
     Unknown190 = 0;
     for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->Unknown14)->NumPlayers; i++) {
@@ -1386,9 +1386,9 @@ void cReplayOverlay::onShow(int arg)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", onHide__14cReplayOverlayi);
+INCLUDE_ASM("ui/replayoverlay", func_001B7178__14cReplayOverlayi);
 #ifdef SKIP_ASM
-void cReplayOverlay::onHide(int arg)
+void cReplayOverlay::func_001B7178(int arg)
 {
     ASSERT(Port);
     func_001D98B8();
@@ -1403,7 +1403,7 @@ void cReplayOverlay::onHide(int arg)
 INCLUDE_ASM("ui/replayoverlay", func_001E5608__14cReplayOverlayi);
 #ifdef SKIP_ASM
 void func_0015C970();
-extern cMenuSys gMenuSystem;
+extern cMenuSys D_0028ABE0;
 // Descriptive name: the camera the view at index follows (cGame's Views[index] at 0xA0).
 static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
@@ -1427,25 +1427,25 @@ void cReplayOverlay::func_001E5608(int state)
         cMCOverlayManager::Unknown04 = 1;
         backdrop.SetUnknown04(false, false);
         func_0015F700(1, 0);
-        stopScript(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
+        func_0015DAC8(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
         if (D_002852F8.getGame()->Unknown38->Loaded) {
-            if (!gGameData.Unknown076C) {
+            if (!D_0027A598.Unknown076C) {
                 D_002852F8.getGame()->Unknown38->func_001951E0(0);
             }
-            D_002852F8.getGame()->Unknown38->applyCamera();
+            D_002852F8.getGame()->Unknown38->func_00195188();
         } else {
-            D_002852F8.getGame()->Unknown38->func_00195F68((int)gMenuSystem.getActivePad(), 0);
+            D_002852F8.getGame()->Unknown38->func_00195F68((int)D_0028ABE0.func_0018EA20(), 0);
         }
         func_0015BBE0(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
                       replayViewCamera(D_002852F8.getGame(), Unknown190)->func_0015BD28());
         if (!D_002852F8.getGame()->Unknown38->EndReplay) {
             D_002852F8.getGame()->func_00103700();
         }
-        D_002852F8.getGame()->Unknown30->showOverlay(5, -1);
+        D_002852F8.getGame()->Unknown30->func_001A32B0(5, -1);
         D_002C56E8->STREAM_Purge(2);
         D_002C56E8->STREAM_Purge(0);
         D_002C56E8->BANKMONITOR_DestroyAll();
-        D_002C56E8->StartEvent();
+        D_002C56E8->func_001FCDF0();
         goto pause; // retail has the one call for this case and the next
     case 0:
         backdrop.SetUnknown04(false, true);
@@ -1468,7 +1468,7 @@ void cReplayOverlay::func_001E5608(int state)
         D_002852F8.getGame()->Unknown30->func_001A32C8(9, -1);
         D_002852F8.getGame()->Unknown30->func_001A32C8(5, -1);
         if (Unknown188 != -1) {
-            D_002852F8.getGame()->Unknown30->showOverlay(Unknown188, -1);
+            D_002852F8.getGame()->Unknown30->func_001A32B0(Unknown188, -1);
             D_002C56E8->STREAM_Purge(2);
             D_002C56E8->STREAM_Purge(0);
             D_002C56E8->BANKMONITOR_DestroyAll();
@@ -1500,16 +1500,16 @@ void cReplayOverlay::func_001E5998(int port)
         ASSERT(D_00285290.GetPad(port));
         if (!reinterpret_cast<tUnknownPad*>(D_002C5128)->Unknown04
             || reinterpret_cast<tUnknownPad*>(D_00285290.GetPad(port)) == reinterpret_cast<tUnknownPad*>(D_002C5128)) {
-            playConfirmSound();
+            func_001A94A8();
             func_001E5608(2);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", renderBack__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001B7198__14cReplayOverlay);
 #ifdef SKIP_ASM
-void cReplayOverlay::renderBack()
+void cReplayOverlay::func_001B7198()
 {
     switch (State) {
     case 2:
@@ -1533,10 +1533,10 @@ void cReplayOverlay::renderBack()
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", updateMenu__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001E5AD8__14cReplayOverlay);
 #ifdef SKIP_ASM
 // Reads the buttons of the replay's menu.
-void cReplayOverlay::updateMenu()
+void cReplayOverlay::func_001E5AD8()
 {
     int buttons = func_001DC460();
     if (buttons & 0x80) {
@@ -1547,12 +1547,12 @@ void cReplayOverlay::updateMenu()
         func_001E5608(3);
     } else if (buttons & 0x800) {
         if (Unknown184 == 0) {
-            playConfirmSound();
+            func_001A94A8();
             func_001E5608(0);
             static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->Unknown30->func_001A3748())->Unknown428 = 1;
             func_001DC3C8();
         } else if (Unknown184 == 1) {
-            playConfirmSound();
+            func_001A94A8();
             if (D_002852F8.getGame()->Unknown38->Loaded) {
                 func_001E5608(4);
             } else {
@@ -1595,7 +1595,7 @@ void cReplayOverlay::func_001E5CB8()
             break;
         }
     }
-    int answer = getMessageAnswer(found);
+    int answer = func_001AAD78(found);
     if (answer == 1) {
         func_001E5608(5);
     } else if (answer == 2) {
@@ -1622,9 +1622,9 @@ INCLUDE_ASM("ui/replayoverlay", func_001DC4C0__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::func_001DC4C0()
 {
-    char* settings = reinterpret_cast<char*>(gGameData.getRoster());
+    char* settings = reinterpret_cast<char*>(D_0027A598.getRoster());
     *reinterpret_cast<int*>(settings + 0x288) = 0;
-    *reinterpret_cast<int*>(settings + 0x288) = MEM_checksum(settings, 0x290);
+    *reinterpret_cast<int*>(settings + 0x288) = func_0023B924(settings, 0x290);
     func_001DC0A8(reinterpret_cast<char*>(settings), 0x290);
     D_002852F8.getGame()->Unknown38->initSave();
 }
@@ -1638,7 +1638,7 @@ int cReplayOverlay::func_001DC4B8(int remaining)
     char* buffer = 0;
     if (D_002852F8.getGame()->Unknown38->getSaveData(&buffer, size)) {
         *reinterpret_cast<int*>(buffer) = 0;
-        *reinterpret_cast<int*>(buffer) = MEM_checksum(buffer, size);
+        *reinterpret_cast<int*>(buffer) = func_0023B924(buffer, size);
         func_001DC0A8(reinterpret_cast<char*>(buffer), size);
         return 1;
     }
@@ -1664,9 +1664,9 @@ void cReplayOverlay::func_001DC4B0()
 
 INCLUDE_ASM("ui/replayoverlay", _GLOBAL_$I$__21cReplayControlOverlay);
 
-INCLUDE_ASM("ui/replayoverlay", func_001E6018__9c2DRenderRC14tUnknownColour);
+INCLUDE_ASM("ui/replayoverlay", func_001E6018__14cUnknown337FE8RC14tUnknownColour);
 #ifdef SKIP_ASM
-void c2DRender::func_001E6018(const tUnknownColour& colour)
+void cUnknown337FE8::func_001E6018(const tUnknownColour& colour)
 {
     func_00177900(colour.R, colour.G, colour.B, colour.A);
 }
@@ -1792,7 +1792,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001DC450__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::func_001DC450()
 {
-    playConfirmSound();
+    func_001A94A8();
 }
 #endif
 
@@ -1804,7 +1804,7 @@ void cReplayOverlay::func_001E6280(int value)
 }
 #endif
 
-INCLUDE_ASM("ui/replayoverlay", getReplayOverlay__14cReplayOverlay);
+INCLUDE_ASM("ui/replayoverlay", func_001B71D8__14cReplayOverlay);
 
 INCLUDE_ASM("ui/replayoverlay", _$_14cReplayOverlay);
 
@@ -1931,7 +1931,7 @@ void func_001E6538(cGame* game)
 {
     tUnknownGameView* view = reinterpret_cast<tUnknownGameView*>(game);
     view->Unknown298 = view->Unknown294;
-    divideScreen(game);
+    func_00188F68(game);
 }
 #endif
 
@@ -1940,7 +1940,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6548__FP5cGame);
 void func_001E6548(cGame* game)
 {
     reinterpret_cast<tUnknownGameView*>(game)->Unknown298 = 1;
-    divideScreen(game);
+    func_00188F68(game);
 }
 #endif
 
@@ -1950,9 +1950,9 @@ INCLUDE_ASM("ui/replayoverlay", func_001E6558__FPv);
 void func_001E6558(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

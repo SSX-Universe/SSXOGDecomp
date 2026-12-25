@@ -20,7 +20,7 @@ extern cBXAudio* D_002C56E8; // the sound system object
 
 extern "C" void func_00145CC8(tUnknownClipFlags* flags, cUnknownClip* clip, float from, float to);
 
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 
 class cBxReplayFrame;
 
@@ -346,7 +346,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00146760__17tUnknownAnimEntryPCci);
 void tUnknownAnimEntry::func_00146760(const char* name, int flags)
 {
     if (File == 0) {
-        func_001467B0(static_cast<tUnknownAnimFile*>(FILE_loadpack(name, flags)));
+        func_001467B0(static_cast<tUnknownAnimFile*>(func_00237128(name, flags)));
     }
 }
 #endif
@@ -386,7 +386,7 @@ int tUnknownAnimEntry::func_00146828(cAsyncBigFile* archive)
     }
     ASSERT(Handle >= 0);
     if (archive->isDone(Handle)) {
-        func_001467B0(reinterpret_cast<tUnknownAnimFile*>(archive->takeFile(Handle, 0, "AsyncAnimData")));
+        func_001467B0(reinterpret_cast<tUnknownAnimFile*>(archive->func_00219AC0(Handle, 0, "AsyncAnimData")));
         archive->release(Handle);
         Handle = -1;
         return 1;
@@ -467,7 +467,7 @@ void cUnknown146910::func_00146B60(int unused)
     State = 0;
     cAsyncBigFile* archive = &Archive;
     if (archive->Unknown00 != 0) {
-        archive->close();
+        archive->func_002193F8();
     }
 }
 #endif
@@ -506,7 +506,7 @@ int cUnknown146910::func_00146C50()
             }
         }
         if (done) {
-            Archive.close();
+            Archive.func_002193F8();
             State &= ~0x40;
         }
     }
@@ -658,7 +658,7 @@ void func_00147138(void* self, int full)
         anims->func_00146AF0(5);
     }
     unsigned int mask = 0;
-    tRaceRoster* roster = gGameData.getRoster();
+    tAIUnknownRoster* roster = D_0027A598.getRoster();
     for (int i = 0; i < roster->NumPlayers; i++) {
         tRacePlayer* player = &roster->Players[i];
         if (player->Rider < 0) {
@@ -731,12 +731,12 @@ extern "C" void func_00147440(cUnknown146910* anims)
     anims->Archive.func_002193F0("data/char/anm.big", 0x10);
     anims->State |= 0x40;
     unsigned int mask = 0;
-    tRaceRoster* roster = gGameData.getRoster();
+    tAIUnknownRoster* roster = D_0027A598.getRoster();
     for (int i = 0; i < roster->NumPlayers; i++) {
         if (roster->Players[i].Rider < 0) {
             continue;
         }
-        int character = gGameData.func_00154C60(i);
+        int character = D_0027A598.func_00154C60(i);
         if ((mask >> character & 1) != 0) {
             continue;
         }
@@ -1999,9 +1999,9 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149320__FPv);
 void func_00149320(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -2014,9 +2014,9 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", func_00149388__FPv);
 void func_00149388(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

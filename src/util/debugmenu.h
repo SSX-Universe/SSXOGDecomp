@@ -1,4 +1,4 @@
-// This game's debug menu and the menus it opens, written from this game's code (util/debugmenu). SSX Tricky's
+// This game's debug menu and the menus it opens, written from this game's code (_Unknown/tu_0018BFE0). SSX Tricky's
 // classes of the same names (its util/debugmenu.h) have other members: the class names are Tricky's RTTI names,
 // the member names are descriptive (from the items' captions).
 #ifndef UTIL_DEBUGMENU_H

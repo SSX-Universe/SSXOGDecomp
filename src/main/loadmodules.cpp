@@ -16,7 +16,7 @@ struct tLoadApplication {
 };
 
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
-float fCos(float x); // the cosine
+float func_00218328(float x); // the cosine
 SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
 extern char D_002C58A0[]; // "blay"
 #ifdef SKIP_ASM
@@ -41,7 +41,7 @@ static inline void setTintAlpha(float alpha)
 #endif
 // (unnamed) Asked whether the game was finished: the rider screen then shows data/textures/congrats.ssh.
 #include "main/gametable.h"
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 
 // The pictures of the track screen.
 extern const char* D_002BDB10[9];
@@ -168,7 +168,7 @@ void cUnknown216900::func_00216B18()
         D_00295E90.func_0011ED18(4);
         func_00217110();
         D_00295E90.func_0011ED18(6);
-        tARGB* drawColour = &gShapeRenderer.Colour;
+        tARGB* drawColour = &D_0028AD30.Colour;
         drawColour->A = 1.0f;
         drawColour->R = 1.0f;
         drawColour->G = 1.0f;
@@ -191,7 +191,7 @@ void cUnknown216900::func_00216B18()
             drawColour->R = r;
             drawColour->G = g;
             drawColour->B = b;
-            gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
+            D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
         }
         D_00295E90.func_001689A8();
     }
@@ -218,15 +218,15 @@ void cUnknown216900::func_00216E88(float angle)
     float left = 94.0f / 255.0f;
     float right = 174.0f / 255.0f;
     D_00295E90.func_0011ECD8(Texture, 1);
-    float w = fCos(angle) * 40.5f;
+    float w = func_00218328(angle) * 40.5f;
     float x = 540.0f - w * 0.5f;
     float h = 45.0f;
     D_00295E90.func_0011ED18(6);
-    gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-    gShapeRenderer.func_0019FB08(x + 2.0f, 429.5f, w, h, top, left, right, bottom);
+    D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.func_0019FB08(x + 2.0f, 429.5f, w, h, top, left, right, bottom);
     D_00295E90.func_0011ED18(7);
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    gShapeRenderer.func_0019FB08(x, 427.5f, w, h, top, left, right, bottom);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.func_0019FB08(x, 427.5f, w, h, top, left, right, bottom);
 }
 #endif
 
@@ -255,9 +255,9 @@ INCLUDE_ASM("main/loadmodules", func_00217110__14cUnknown216FF8);
 void cUnknown216FF8::func_00217110()
 {
     D_00295E90.func_0011ECD8(Background, 1);
-    gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
+    D_0028AD30.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     D_00295E90.func_0011ECF8(1);
-    gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
+    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.func_0011ECF8(0);
 }
 #endif
@@ -307,7 +307,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
     Text.setUnknown1420(0, 0, 1);
     Text.func_0019B0B8(1.25f, 1.25f);
     if (D_002C58B0 == 0) {
-        Text.func_0019AF58(gGameData.func_00152CA8());
+        Text.func_0019AF58(D_0027A598.func_00152CA8());
     } else {
         Unknown14C0 = 0.0f;
         Unknown14C4 = 0;
@@ -366,8 +366,8 @@ void cUnknown2171B0::func_00217110()
 {
     D_00295E90.func_0011ECD8(Background, 1);
     D_00295E90.func_0011ECF8(1);
-    gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
-    gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
+    D_0028AD30.setColour(1.0f, 0.5f, 0.5f, 0.5f);
+    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.func_0011ECF8(0);
     Text.func_0019AA58();
 }
@@ -379,7 +379,7 @@ cUnknown217618::cUnknown217618(int rider)
 {
     ASSERT(static_cast<unsigned int>(rider) < 8);
     void* file;
-    if (gGameData.func_00154C98(0)) {
+    if (D_0027A598.func_00154C98(0)) {
         file = REAL__loadfileadr_("data/textures/congrats.ssh", 0);
     } else {
         file = REAL__loadfileadr_(D_002BD938[rider], 0);
@@ -404,9 +404,9 @@ INCLUDE_ASM("main/loadmodules", func_00217110__14cUnknown217618);
 void cUnknown217618::func_00217110()
 {
     D_00295E90.func_0011ECD8(Background, 1);
-    gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
+    D_0028AD30.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     D_00295E90.func_0011ECF8(1);
-    gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
+    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.func_0011ECF8(0);
 }
 #endif
@@ -491,9 +491,9 @@ INCLUDE_ASM("main/loadmodules", func_002178E0__FPv);
 void func_002178E0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

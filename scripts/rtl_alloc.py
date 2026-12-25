@@ -2,9 +2,9 @@
 """Shows how GCC 2.9 allocated registers in one function: each pseudo's use count, live length and allocation
 priority, which pseudos cross calls, global-alloc's preferences, and where every pseudo ended up.
 
-    scripts/rtl_alloc.py src/object/rollermodifier.cpp updateImplicit            # compiles with -dl -dg first
-    scripts/rtl_alloc.py src/object/rollermodifier.cpp updateImplicit --no-build # reuse rtl_dumps/ from rtl_dump.sh
-    scripts/rtl_alloc.py src/object/rollermodifier.cpp updateImplicit --all      # block-local pseudos too
+    scripts/rtl_alloc.py src/_Unknown/tu_00135AC0.cpp updateImplicit            # compiles with -dl -dg first
+    scripts/rtl_alloc.py src/_Unknown/tu_00135AC0.cpp updateImplicit --no-build # reuse rtl_dumps/ from rtl_dump.sh
+    scripts/rtl_alloc.py src/_Unknown/tu_00135AC0.cpp updateImplicit --all      # block-local pseudos too
 
 The function argument is a regex matched against the ";; Function" header of the dumps (the demangled name).
 Priority is global-alloc's floor_log2(refs) * refs / live_length * 10000: higher goes first, ties to the lower

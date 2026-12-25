@@ -124,7 +124,7 @@ struct UNPACKXAPSTATE {
 };
 
 extern "C" {
-void SNDI_memcpy(void* dest, const void* src, int size);
+void func_0022D7D0(void* dest, const void* src, int size);
 void* SNDPKTPLAYI_get(int chan, int platchan, int* numframes);
 void SNDPKTPLAYI_freeframes(int chan, int platchan, int frames);
 void* func_00234168(int voice); // the voice's platform data
@@ -133,8 +133,8 @@ int func_00234198(int voice);   // which of the sound's channels it is
 void func_00231CE0(const void* data, MUTDECODER* decoder);
 void func_00231EF8(MUTDECODER* decoder, int flags);
 void func_00232A10(SFILTERNODE* node);
-int SFILTER_takeframes(int count, short* buffer, int max, short** dest);
-void SNDI_decodexa(XADECODE* xa);
+int func_00231500(int count, short* buffer, int max, short** dest);
+void func_00231580(XADECODE* xa);
 }
 
 #endif /* SND_UNPACK_H */

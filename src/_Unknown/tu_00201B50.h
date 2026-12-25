@@ -13,7 +13,7 @@ class cMdfArchive;
 struct tCharModel;
 
 // Which of a rider's files to load. Unnamed: called after the function that sets all but Unknown13.
-struct tBoarderLoadFlags {
+struct tUnknown201A98 {
     void func_00201A38(); // the preset cFE3DCharacter::func_00266320 loads with
     void func_00201A58(); // this one and the next three are the same: everything but Unknown13
     void func_00201A78();
@@ -45,7 +45,7 @@ struct tBdrLoadSlot {
     /* 0x00 */ int State; // 0 free, 1 loading, 2 loaded
     /* 0x04 */ cBoarder* Boarder;
     /* 0x08 */ int Unknown08;
-    /* 0x0C */ tBoarderLoadFlags Flags;
+    /* 0x0C */ tUnknown201A98 Flags;
     /* 0x10 */ int CharacterFiles[3]; // indices of the requests, -1 for none
     /* 0x1C */ char* CharacterData[3];
     /* 0x28 */ int BoardFiles[5];
@@ -64,7 +64,7 @@ public:
     // Loads the files that flags asks for now, gives them to the rider and frees them. It is among this class's functions,
     // before cAsyncBdrLoad's, and uses its object only to call func_00201138.
     void func_00201788(int wait);
-    void func_00201790(cBoarder* rider, int arg, tBoarderLoadFlags flags);
+    void func_00201790(cBoarder* rider, int arg, tUnknown201A98 flags);
 
     /* 0x00 */ int Unknown00; // whether to wait for the drawing to finish before a rider's models change
     /* 0x04 */ // vtable pointer
@@ -78,7 +78,7 @@ public:
     void func_00201C10(cAsyncBigFile* characters, cAsyncBigFile* bodies, cAsyncBigFile* boards);
     void func_00201C20(int index); // frees a slot
     bool func_00201D30(int index); // whether a slot's files are loaded
-    int func_00201E68(cBoarder* rider, int arg, tBoarderLoadFlags flags); // starts loading; returns the slot, or -1 when none is free
+    int func_00201E68(cBoarder* rider, int arg, tUnknown201A98 flags); // starts loading; returns the slot, or -1 when none is free
     void func_002021F8(int index); // uses what was loaded
 
     /* 0x08 */ cAsyncBigFile* Unknown08; // the character's files

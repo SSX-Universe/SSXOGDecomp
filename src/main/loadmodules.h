@@ -47,10 +47,10 @@ enum eUnknown1F0E58Type {
 };
 
 // One value that changes over time (named after the address of its constructor). Size 0x20.
-class cValueTimeline {
+class cUnknown1F0E58 {
 public:
-    cValueTimeline();
-    ~cValueTimeline();
+    cUnknown1F0E58();
+    ~cUnknown1F0E58();
     bool func_001F0E80(); // steps it; true once its count has reached the end
     float func_001F0F48(); // its value
 
@@ -65,10 +65,10 @@ public:
 };
 
 // Size 0x294: an object that takes its parameters in six ints (func_001F11C0) and is stepped each frame.
-class cValueSequence {
+class cUnknown1F10C0 {
 public:
-    cValueSequence();
-    ~cValueSequence();
+    cUnknown1F10C0();
+    ~cUnknown1F10C0();
     void func_001F11C0(int a, int b, int c, int d, int e, int f);
     void func_001F12D0(); // update
     void func_001F1258(); // removes every record
@@ -81,7 +81,7 @@ public:
     /* 0x008 */ int NumRecords;
     /* 0x00C */ int Finished;
     /* 0x010 */ int LastStep;
-    /* 0x014 */ cValueTimeline Records[20];
+    /* 0x014 */ cUnknown1F0E58 Records[20];
 };
 
 
@@ -124,7 +124,7 @@ struct tLoadPicture {
     }
 };
 
-int textLength(const unsigned short* text); // the length of a text
+int func_0019A7C0(const unsigned short* text); // the length of a text
 void func_002459B0(int mode, char* file);  // the picture of a game mode
 void func_00245A48(int track, char* file); // the picture of a track
 void func_00245B68(int rider, char* file); // the picture of a rider

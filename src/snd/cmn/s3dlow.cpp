@@ -13,7 +13,7 @@ extern "C" int SND3dpos(int handle, int azimuth, int elevation)
     int voice;
     int key;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     azimuth &= 0xFFFF;
@@ -27,7 +27,7 @@ extern "C" int SND3dpos(int handle, int azimuth, int elevation)
     if (voice >= 0) {
         key = -1;
         while (iSNDpatchkey(voice, &key)) {
-            CHANPUB* chan = &sndgs.chan[key];
+            CHANPUB* chan = &D_0029A808.chan[key];
 
             chan->elevation = elevation;
             chan->azimuth = azimuth;

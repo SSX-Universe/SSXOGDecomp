@@ -5,7 +5,7 @@
 #include "fe/fe3dscreen.h"
 #include "input/padcache.h"
 #include "main/gametable.h"
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 #include "sound/bxaudio.h"
 extern cBXAudio* D_002C56E8;
 extern int D_002C4CF8;
@@ -22,7 +22,7 @@ cFE3DPlayerScreen::cFE3DPlayerScreen(tFE3DModule* module)
 {
     UnknownB50 = module;
     UnknownB38 = 9;
-    gGameData.func_00154218(1);
+    D_0027A598.func_00154218(1);
 }
 #endif
 
@@ -68,7 +68,7 @@ int cFE3DPlayerScreen::func_0016DC60()
         func_00170480(UnknownB50->Unknown46C);
         if (func_0016F348(0) == 0x12E) {
             UnknownB50->Unknown470 = 1;
-            gGameData.func_001540A8(1, 3);
+            D_0027A598.func_001540A8(1, 3);
         }
         int screen;
         int value;

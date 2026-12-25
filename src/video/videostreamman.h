@@ -35,7 +35,7 @@ public:
     ~cVideoStream();
     void Init();
     void DecompressStreamChunk(unsigned char* data);
-    void Lift(); // frees what Init allocated
+    void func_001FF988(); // frees what Init allocated
     void OpenFile(const char* path, int loop, int framesPerSecond);
     void Stop();
     void func_001FFA38(); // stops the movie and makes the stream anew

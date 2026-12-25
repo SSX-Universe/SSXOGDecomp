@@ -24,11 +24,11 @@ class cGridMesh;
 struct tBxVertex;
 struct tParticleEmitter;
 struct tCharModel;
-class cBoarderModel;
+class cAIUnknown79C;
 struct tSnowBoxData;
 struct tARGB;
 struct tMdfBlendedMatrix;
-class cBoarderModelPart;
+class cUnknown205018;
 struct tInstanceRecord;
 struct tModelRecord;
 struct tMeshQuadRecord;
@@ -413,10 +413,10 @@ public:
     virtual void func_001E8FD8(const t4Vector* vector, const t4Matrix* first, const t4Matrix* second, float value,
                                int index) = 0;
     virtual void func_001DF478(const tCharModel* model, const t4Matrix* matrices) = 0;
-    virtual void func_001EA2E8(cBoarderModelPart* part, float* weights) {}
+    virtual void func_001EA2E8(cUnknown205018* part, float* weights) {}
     virtual void func_001DFE30(int unknown, int unknown2, const unsigned long* matrix, const unsigned long* vector,
                                const unsigned long* vector2) = 0;
-    virtual void func_001DFF88(int flag, int unknown, const cBoarderModel* model, const tARGB& colour) = 0;
+    virtual void func_001DFF88(int flag, int unknown, const cAIUnknown79C* model, const tARGB& colour) = 0;
     virtual void func_001EA2E0() {}
     virtual void* func_001E9FF0() { return 0; }
     virtual void GenerateBlendedMatrices(const t4Matrix* matrices, int* partOffsets, const tMdfBlendedMatrix* table,
@@ -536,7 +536,7 @@ public:
     virtual void func_001DFE30(int unknown, int unknown2, const unsigned long* matrix, const unsigned long* vector,
                                const unsigned long* vector2); // slot 93: queues a matrix and two vectors for VU1
     // slot 94: draws a rider's shadow model in one colour (the part 1 only if flag is set; unknown is unused)
-    virtual void func_001DFF88(int flag, int unknown, const cBoarderModel* model, const tARGB& colour);
+    virtual void func_001DFF88(int flag, int unknown, const cAIUnknown79C* model, const tARGB& colour);
     // slot 95 is the base class's
     virtual void* func_001E9FF0();                             // slot 96
     // slot 97 (SSX 3's name): blends each entry of table from the bones' matrices, into out or BlendedMats

@@ -9,7 +9,7 @@ INCLUDE_ASM("snd/mix/smixclip", MIX_setclip);
 // A positive level gives the voice a clipping filter and sets it; 0 or less takes the filter away.
 extern "C" void MIX_setclip(int voice, int level)
 {
-    SNDMIXVOICE* psmv = &sndmix.smv[voice];
+    SNDMIXVOICE* psmv = &D_002A1B30.smv[voice];
 
     if (level > 0) {
         if (psmv->pclip == 0) {

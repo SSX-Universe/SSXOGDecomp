@@ -20,7 +20,7 @@ int SNDautovol(int handle, int fadetime, int volume);
 int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
 }
 
-void bxLogPrint(const char* format, ...); // a print (unnamed)
+void func_0018DB98(const char* format, ...); // a print (unnamed)
 
 // What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
 extern float D_002C5528;
@@ -429,7 +429,7 @@ cBankMonitorInstance* cBankMonitor::BANKMONITOR_Create(int Handle, int Vol, eMon
         }
         instance->SetActive(Handle >= 0);
     } else {
-        bxLogPrint("************* WARNING: Out of BankMonitor instances\n");
+        func_0018DB98("************* WARNING: Out of BankMonitor instances\n");
         if (Type == MONITOR_BANK) {
             SNDstop(Handle);
         }
@@ -622,9 +622,9 @@ INCLUDE_ASM("sound/bankmonitor", func_001F60A0__FPv);
 void func_001F60A0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

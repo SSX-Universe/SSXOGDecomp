@@ -39,7 +39,7 @@ public:
     void func_001A9E20(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
                        const unsigned short* e);
     void func_001AAE20();
-    int getMessageAnswer(int pad);
+    int func_001AAD78(int pad);
 
     /* 0x1C */ tBackdropPanel Panels[5];
     /* 0x80 */ tBackdropArrow Arrows[3];
@@ -62,14 +62,14 @@ class cLessonOverlay : public cBackdropOverlay {
 public:
     cLessonOverlay() {}
     virtual ~cLessonOverlay() {}
-    virtual void renderBack();
+    virtual void func_001B7198();
 };
 
 class cLessonControllerOverlay : public cBackdropOverlay {
 public:
     cLessonControllerOverlay() {}
     virtual ~cLessonControllerOverlay() {}
-    virtual void renderBack();
+    virtual void func_001B7198();
 };
 
 // Fades the screen to black. Size 0x1C.
@@ -77,7 +77,7 @@ class cBlackFadeOverlay : public cScreenOverlay {
 public:
     cBlackFadeOverlay() {}
     virtual ~cBlackFadeOverlay() {}
-    virtual void renderBack();
+    virtual void func_001B7198();
 };
 
 // The countdown before a race. Size 0x28.
@@ -85,9 +85,9 @@ class cCountdownOverlay : public cScreenOverlay {
 public:
     cCountdownOverlay() {}
     virtual ~cCountdownOverlay() {}
-    virtual void renderBack();
-    virtual void updateOverlay();
-    virtual void onShow(int arg);
+    virtual void func_001B7198();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg);
 
     /* 0x1C */ int Unknown1C; // frames before the count starts
     /* 0x20 */ int Unknown20; // the number shown
@@ -99,10 +99,10 @@ class cPopAsyncLoadOverlay : public cScreenOverlay {
 public:
     cPopAsyncLoadOverlay() {}
     virtual ~cPopAsyncLoadOverlay() {}
-    virtual void renderBack();
-    virtual void renderFront();
-    virtual void updateOverlay();
-    virtual void onShow(int arg) { Unknown1C = 0; }
+    virtual void func_001B7198();
+    virtual void func_001B7190();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg) { Unknown1C = 0; }
 
     /* 0x1C */ int Unknown1C;
 };
@@ -121,13 +121,13 @@ class cPopFinishOverlay : public cScreenOverlay {
 public:
     cPopFinishOverlay() {}
     virtual ~cPopFinishOverlay() {}
-    virtual cPopFinishOverlay* getPopFinishOverlay() { return this; }
-    virtual void renderBack();
-    virtual void renderFront();
-    virtual void updateOverlay();
-    virtual void onShow(int arg);
-    virtual void onHide(int arg);
-    virtual bool isPerView() { return true; }
+    virtual cPopFinishOverlay* func_001B71C0() { return this; }
+    virtual void func_001B7198();
+    virtual void func_001B7190();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg);
+    virtual void func_001B7178(int arg);
+    virtual bool func_001B7170() { return true; }
 
     /* 0x1C */ float Unknown1C;
     /* 0x20 */ float Unknown20;
@@ -142,9 +142,9 @@ public:
     void func_001AE338(const tPopLine* line, int view);
 };
 
-extern float gResultsRowPositions[]; // the columns' places
-extern float gResultsColumnPositions[];
-extern int gResultsColumnAlign[];
+extern float D_0028B200[]; // the columns' places
+extern float D_0028B248[];
+extern int D_0028B160[];
 
 // A line the result screens offer. Size 8.
 struct tResultsPrompt {
@@ -157,18 +157,18 @@ class cResultsOverlay : public virtual cBackdropOverlay {
 public:
     cResultsOverlay();
     virtual ~cResultsOverlay() {}
-    virtual void renderFront();
-    virtual void updateOverlay();
+    virtual void func_001B7190();
+    virtual void func_001B7188();
 
     // Inline setters of the column layout, declared in the reverse of their retail address order.
-    void setRowHeight(int index, float delta) { gResultsRowPositions[index + 1] = gResultsRowPositions[index] + delta; }
-    void setColumnX(int index, float value) { gResultsColumnPositions[index] = value; }
-    void setColumnWidth(int index, float delta) { gResultsColumnPositions[index + 1] = gResultsColumnPositions[index] + delta; }
-    void setColumnAlign(int index, int align) { gResultsColumnAlign[index] = align; }
+    void func_001B6F00(int index, float delta) { D_0028B200[index + 1] = D_0028B200[index] + delta; }
+    void func_001B6EE8(int index, float value) { D_0028B200[index] = value; }
+    void func_001B6EB8(int index, float delta) { D_0028B248[index + 1] = D_0028B248[index] + delta; }
+    void func_001B6EA0(int index, int align) { D_0028B160[index] = align; }
 
     void func_001AB478(float x);
     void func_001AB548();
-    void clear();
+    void func_001AB4F8();
 
     void addPrompt(int type, const unsigned short* label) // descriptive name (an inline of the original, inferred)
     {
@@ -190,19 +190,19 @@ class cViewHiScoresOverlay : public cResultsOverlay {
 public:
     cViewHiScoresOverlay() {}
     virtual ~cViewHiScoresOverlay() {}
-    virtual void renderBack();
-    virtual void updateOverlay();
-    virtual void onShow(int arg);
+    virtual void func_001B7198();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg);
 };
 
 class cUnlockedOverlay : public cResultsOverlay {
 public:
     cUnlockedOverlay();
     virtual ~cUnlockedOverlay() {}
-    virtual void renderBack();
-    virtual void renderFront();
-    virtual void updateOverlay();
-    virtual void onShow(int arg);
+    virtual void func_001B7198();
+    virtual void func_001B7190();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg);
 
     /* 0x44 */ char Unknown44[0x28];
 };
@@ -212,10 +212,10 @@ public:
     int func_001B4580(); // fills the next table; 0 when there is none
     cHiScoreRecordOverlay();
     virtual ~cHiScoreRecordOverlay() {}
-    virtual void renderBack();
-    virtual void renderFront();
-    virtual void updateOverlay();
-    virtual void onShow(int arg);
+    virtual void func_001B7198();
+    virtual void func_001B7190();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg);
 
     /* 0x044 */ char Unknown44[0x4];
     /* 0x048 */ int Unknown48; // the row of the letter table
@@ -230,13 +230,13 @@ class cNextRaceOverlay : public cResultsOverlay {
 public:
     cNextRaceOverlay();
     virtual ~cNextRaceOverlay() {}
-    virtual void renderBack();
-    virtual void renderFront();
-    virtual void updateOverlay();
-    virtual void onShow(int arg);
+    virtual void func_001B7198();
+    virtual void func_001B7190();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg);
 
     void func_001B1F60();
-    void setupNextShowoff();
+    void func_001B2100();
 
     /* 0x44 */ char Unknown44[0x188]; // the riders' names and the event's title
     /* 0x1CC */ int Unknown1CC;
@@ -254,7 +254,7 @@ public:
     void func_001B5BD8(const unsigned short* message); // draws it in a box
     // Draws it with the answers under it.
     void func_001B5750(const unsigned short* title, const unsigned short* yes, const unsigned short* no, int flag);
-    void drawRect(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
+    void func_001B49D0(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
     void func_001B4D90();
     void func_001B7058(int arg);
 
@@ -296,11 +296,11 @@ class cPauseMenuOverlay : public cSaveOverlay {
 public:
     cPauseMenuOverlay();
     virtual ~cPauseMenuOverlay() {}
-    virtual cPauseMenuOverlay* getPauseMenuOverlay() { return this; }
-    virtual void renderBack();
-    virtual void renderFront();
-    virtual void updateOverlay();
-    virtual void onShow(int arg);
+    virtual cPauseMenuOverlay* func_001B71D0() { return this; }
+    virtual void func_001B7198();
+    virtual void func_001B7190();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg);
 
     void func_001AC838(tPauseMenu* menu); // sizes the menu's box
     void func_001AC988(int index);
@@ -330,11 +330,11 @@ class cRaceResultsOverlay : public cSaveOverlay, public cResultsOverlay {
 public:
     cRaceResultsOverlay();
     virtual ~cRaceResultsOverlay() {}
-    virtual cRaceResultsOverlay* getRaceResultsOverlay() { return this; }
-    virtual void renderBack();
-    virtual void renderFront();
-    virtual void updateOverlay();
-    virtual void onShow(int arg);
+    virtual cRaceResultsOverlay* func_001B71C8() { return this; }
+    virtual void func_001B7198();
+    virtual void func_001B7190();
+    virtual void func_001B7188();
+    virtual void func_001B7180(int arg);
 
     void func_001AEEE8();
     void func_001B0FD0(tResultsRider* rider, int align, float x, float y, float width, float height);

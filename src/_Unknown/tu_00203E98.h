@@ -10,14 +10,14 @@
 #include "render/mdfblendedmatrix.h"
 
 struct SHAPE;
-class cBoarderSkeleton;
+class cAIUnknown7C0;
 
 // A block of memory handed out from the front in 128-byte pieces ("MdfMemBank" is the name of its allocation; the
 // class itself is unnamed). The rider keeps a pair of them at 0x79C.
-class cMdfMemBank {
+class cAIUnknown79CTimer {
 public:
-    cMdfMemBank();
-    ~cMdfMemBank();
+    cAIUnknown79CTimer();
+    ~cAIUnknown79CTimer();
     void func_00203E98(int size);
     char* func_00203F60(int size);
     void func_00203FA0();
@@ -30,10 +30,10 @@ public:
 
 // What a rider keeps at 0x4838 (unnamed, 0x228 bytes up to the matrix at 0x4A60): the four-letter names of its
 // textures and the ids the graphics manager gave them.
-class cBoarderTextures {
+class cAIUnknown4838 {
 public:
-    cBoarderTextures();
-    ~cBoarderTextures();
+    cAIUnknown4838();
+    ~cAIUnknown4838();
     void func_00204048();
     void func_00204068();
     void func_002042A0(const char* path);
@@ -52,7 +52,7 @@ public:
 
 // A DMA tag of a model's packet (its low 16 bits are the quadwords that follow, bits 28-30 the kind, 6 ending the
 // packet, and the high 32 an address) in the quadword it fills. Unnamed.
-struct tDmaTag {
+struct tUnknown204638 {
     /* 0x0 */ unsigned long Tag;
     /* 0x8 */ unsigned long Unknown8;
 };
@@ -71,12 +71,12 @@ struct tUnknown204638Runs {
     /* 0x30 */ tUnknown204638Run Runs[1]; // NumRuns of them
 };
 // These walk a packet's tags, scale its vertices and return the tag after it (unnamed).
-tDmaTag* func_00204638(tDmaTag* packet, float scale);
-tDmaTag* func_00204810(tDmaTag* tag, float scale);
-tDmaTag* func_002049B0(tDmaTag* tag, float scale, int count);
-tDmaTag* func_00204B80(tDmaTag* packet, float scale);
-tDmaTag* func_00204CB8(tDmaTag* packet, float scale);
-tDmaTag* func_00204E00(tDmaTag* packet, float scale);
+tUnknown204638* func_00204638(tUnknown204638* packet, float scale);
+tUnknown204638* func_00204810(tUnknown204638* tag, float scale);
+tUnknown204638* func_002049B0(tUnknown204638* tag, float scale, int count);
+tUnknown204638* func_00204B80(tUnknown204638* packet, float scale);
+tUnknown204638* func_00204CB8(tUnknown204638* packet, float scale);
+tUnknown204638* func_00204E00(tUnknown204638* packet, float scale);
 
 // Where one piece of a track's mesh data is.
 struct tMdfKey {
@@ -144,26 +144,26 @@ struct tMdfModelHeader {
     /* 0x4B */ char Unknown4B[5];
 };
 // A model of a rider (unnamed).
-class cBoarderModelPart {
+class cUnknown205018 {
 public:
-    cBoarderModelPart(cMdfMemBank* first, cMdfMemBank* second)
+    cUnknown205018(cAIUnknown79CTimer* first, cAIUnknown79CTimer* second)
         : Unknown00(0), Unknown04(0), Header(0), IsScaled(0), Unknown40(first), Unknown44(second)
     {
     }
-    ~cBoarderModelPart();
+    ~cUnknown205018();
     void func_00205068();
     void func_00205080(const tMdfModelHeader* header, const void* data);
     char* func_002054C8(int index, int* unknown0);
     void func_002054F0(float scale);
-    void func_002055C0(cBoarderTextures* textures);
-    void func_00205670(cBoarderTextures* textures);
+    void func_002055C0(cAIUnknown4838* textures);
+    void func_00205670(cAIUnknown4838* textures);
     void func_002057A0(int parent, t4Matrix* matrix);
     t4Vector func_002059F8(int index, t4Matrix* matrices);
     void func_00205A78(t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
     void func_00205E98(int joint, int joint2, int joint3, const t4Vector* target, t4Matrix* matrices);
-    void func_00206818(cBoarderModelPart** parts);
+    void func_00206818(cUnknown205018** parts);
 
-    /* 0x00 */ cBoarderSkeleton* Unknown00; // the skeleton it is posed with
+    /* 0x00 */ cAIUnknown7C0* Unknown00; // the skeleton it is posed with
     /* 0x04 */ t4Matrix* Unknown04;      // the joints' matrices
     /* 0x08 */ t4Matrix* Unknown08;
     /* 0x0C */ tMdfModelHeader* Header;
@@ -178,8 +178,8 @@ public:
     /* 0x34 */ tMdfMaterial* Materials;
     /* 0x38 */ float Scale;
     /* 0x3C */ int IsScaled;
-    /* 0x40 */ cMdfMemBank* Unknown40;
-    /* 0x44 */ cMdfMemBank* Unknown44;
+    /* 0x40 */ cAIUnknown79CTimer* Unknown40;
+    /* 0x44 */ cAIUnknown79CTimer* Unknown44;
 };
 
 #endif /* _UNKNOWN_TU_00203E98_H */

@@ -171,7 +171,7 @@ extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadt
     int index;
     int i;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     for (index = 0; index < 8; index++) {
@@ -223,7 +223,7 @@ extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadt
     D_0029A7E8[index] = graph;
     if (numgraphs() == 1) {
         iSNDserveraddclient(reinterpret_cast<void (*)()>(func_00228378));
-        sndgs.UnknownE0 = reinterpret_cast<void (*)()>(func_00228290);
+        D_0029A808.UnknownE0 = reinterpret_cast<void (*)()>(func_00228290);
     }
     return index;
 }
@@ -238,7 +238,7 @@ extern "C" int func_00227DA8(int index, int key)
     int node;
     int request;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     graph = getgraph(index);
@@ -286,7 +286,7 @@ extern "C" int func_00227F30(int index, int leadtime)
 {
     SNDGRAPH* graph;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     graph = getgraph(index);
@@ -311,7 +311,7 @@ extern "C" int func_00227F80(int index, int* out)
 
     out[0] = -1;
     out[1] = 0;
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     graph = getgraph(index);
@@ -345,7 +345,7 @@ extern "C" int func_00228098(int index)
 {
     SNDGRAPH* graph;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     graph = getgraph(index);
@@ -362,7 +362,7 @@ extern "C" int func_002280E8(int index, int key)
 {
     SNDGRAPH* graph;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     graph = getgraph(index);
@@ -381,7 +381,7 @@ extern "C" int func_00228138(int index, int node, int mode)
 {
     SNDGRAPH* graph;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     graph = getgraph(index);
@@ -411,7 +411,7 @@ extern "C" int func_002281C0(int index)
 {
     SNDGRAPH* graph;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     graph = getgraph(index);
@@ -422,7 +422,7 @@ extern "C" int func_002281C0(int index)
     SNDSTRM_destroy(graph->stream);
     if (numgraphs() == 0) {
         iSNDserverremoveclient(reinterpret_cast<void (*)()>(func_00228378));
-        sndgs.UnknownE0 = 0;
+        D_0029A808.UnknownE0 = 0;
     }
     return 0;
 }

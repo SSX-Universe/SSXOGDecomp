@@ -52,10 +52,10 @@ static inline SNDSPUSTATE* spustate()
 
 extern int D_002A1AE0[];   // the size of each reverb mode's work area
 extern char D_002A1AC8[];  // the software effect's default parameters
-extern int sndmix[];   // the software mixer's effect calls
+extern int D_002A1B30[];   // the software mixer's effect calls
 
 extern "C" {
-void SNDI_memcpy(void* dest, const void* src, int size);
+void func_0022D7D0(void* dest, const void* src, int size);
 int func_00246510(int wait, int command, ...); // sceSdRemote
 int func_002649A0(SNDSIFDMA* dma, int count);  // sceSifSetDma
 int func_00264980(int id);                     // sceSifDmaStat
@@ -151,7 +151,7 @@ INCLUDE_ASM("snd/ps2/snddrv", func_0022C7A0);
 // Sets an effect bus up: bit 6 of flags for the SPU2's reverb, bit 5 for the software mixer's effect.
 extern "C" void func_0022C7A0(int flags, int type)
 {
-    SNDFXBUS* fx = &sndgs.fxbus[0];
+    SNDFXBUS* fx = &D_0029A808.fxbus[0];
 
     SNDSYS_entercritical();
     if (flags & 0x40) {
@@ -159,9 +159,9 @@ extern "C" void func_0022C7A0(int flags, int type)
     }
     if (flags & 0x20) {
         if (type == 0) {
-            sndmix[6] = 0;
-            sndmix[4] = 0;
-            sndmix[5] = 0;
+            D_002A1B30[6] = 0;
+            D_002A1B30[4] = 0;
+            D_002A1B30[5] = 0;
             func_00233BE8();
         } else {
             const void* params = D_002A1AC8;
@@ -170,9 +170,9 @@ extern "C" void func_0022C7A0(int flags, int type)
                 params = reinterpret_cast<const void*>(fx->Unknown08);
             }
             func_00233918(platsettings()->outputrate, params);
-            sndmix[6] = reinterpret_cast<int>(func_0022F9E0);
-            sndmix[4] = reinterpret_cast<int>(func_0022F9C8);
-            sndmix[5] = reinterpret_cast<int>(func_0022FCE0);
+            D_002A1B30[6] = reinterpret_cast<int>(func_0022F9E0);
+            D_002A1B30[4] = reinterpret_cast<int>(func_0022F9C8);
+            D_002A1B30[5] = reinterpret_cast<int>(func_0022FCE0);
         }
     }
     SNDSYS_leavecritical();
@@ -188,8 +188,8 @@ extern "C" int func_0022C878(int flags)
 
     reinterpret_cast<unsigned char*>(&D_0029AD00)[0x3BD1 + bus] = flags;
     D_0029AD00.Unknown3BC8 = func_0022C7A0;
-    if (sndgs.installed) {
-        func_0022C7A0(flags, sndgs.fxbus[bus].Unknown00);
+    if (D_0029A808.installed) {
+        func_0022C7A0(flags, D_0029A808.fxbus[bus].Unknown00);
     }
     return 0;
 }
@@ -266,7 +266,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 // Works out each voice's speaker levels from the sound's azimuth, then sets the volume.
 extern "C" void SNDPLATFORM_set3dpos(int key)
 {
-    CHANPUB* chan = &sndgs.chan[key];
+    CHANPUB* chan = &D_0029A808.chan[key];
     SNDPLATVOICE* plat = &D_0029AD00.voice[key];
     int i;
 
@@ -287,7 +287,7 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
             if (plat->numchan == 2 && platsettings()->outputchannels == 2) {
                 plat->azimuth[i] = 0;
             }
-            func_0022AA80(plat->azimuth[i] + sndgs.srcchancfg3d[plat->numchan - 1][i],
+            func_0022AA80(plat->azimuth[i] + D_0029A808.srcchancfg3d[plat->numchan - 1][i],
                           &D_0029AD00.voice[chan->voices[i]].left);
         }
     }
@@ -316,7 +316,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
                                       int pad2, int lowpass, int highpass)
 {
-    CHANPUB* chan = &sndgs.chan[voice];
+    CHANPUB* chan = &D_0029A808.chan[voice];
     SNDPLATVOICE* plat = &D_0029AD00.voice[voice];
     int i;
 
@@ -412,7 +412,7 @@ extern "C" void func_0022CFF0(void)
     const void* src = transfer->src;
 
     if (reinterpret_cast<int>(src) & 0xF) {
-        SNDI_memcpy(spustate()->bounce, src, transfer->size);
+        func_0022D7D0(spustate()->bounce, src, transfer->size);
         spustate()->dma.src = spustate()->bounce;
     } else {
         spustate()->dma.src = src;

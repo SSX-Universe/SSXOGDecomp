@@ -84,7 +84,7 @@ struct SNDSTREAMSTATE {
     /* 0x20 */ signed char packetstream[32]; // the stream each packet player plays for
 };
 
-extern SNDSTREAMSTATE sndss; // the streams
+extern SNDSTREAMSTATE D_0029A7C0; // the streams
 
 // The stream of a handle, or 0.
 static inline SNDSTREAMCHANNEL* getstream(int handle)
@@ -92,7 +92,7 @@ static inline SNDSTREAMCHANNEL* getstream(int handle)
     if (static_cast<unsigned int>(handle) >= 8) {
         return 0;
     }
-    return sndss.stream[handle];
+    return D_0029A7C0.stream[handle];
 }
 
 typedef struct tSndU64 {

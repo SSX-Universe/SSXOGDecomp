@@ -13,7 +13,7 @@ INCLUDE_ASM("snd/cmn/sfxlevel", SNDfxlevel);
 // Sets the level a playing sound sends to an fx bus, on each of its channels.
 extern "C" int SNDfxlevel(int handle, int bus, int value)
 {
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     SNDSYS_entercritical();
@@ -22,7 +22,7 @@ extern "C" int SNDfxlevel(int handle, int bus, int value)
     if (voice >= 0) {
         int key = -1;
         while (iSNDpatchkey(voice, &key)) {
-            (&sndgs.chan[key].progfxlevel)[bus] = value;
+            (&D_0029A808.chan[key].progfxlevel)[bus] = value;
             SNDI_calcfxlevel(bus, key);
             func_0022BD38(key, bus);
         }

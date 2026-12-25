@@ -13,7 +13,7 @@ static inline int setpitch(int handle, int pitch)
     if (voice >= 0) {
         key = -1;
         while (iSNDpatchkey(voice, &key)) {
-            CHANPUB* chan = &sndgs.chan[key];
+            CHANPUB* chan = &D_0029A808.chan[key];
 
             if (chan->progpitch == pitch) {
                 return 0;
@@ -33,7 +33,7 @@ extern "C" int SNDpitchmult(int handle, int pitch)
 {
     int voice;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     SNDSYS_entercritical();

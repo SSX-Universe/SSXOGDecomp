@@ -42,10 +42,10 @@ cBoarderSphereTree::cBoarderSphereTree(const cBoarderSphereTree& other)
 }
 #endif
 
-INCLUDE_ASM("intersect/riderspheretree", init__18cBoarderSphereTreef);
+INCLUDE_ASM("intersect/riderspheretree", func_0020AB48__18cBoarderSphereTreef);
 #ifdef SKIP_ASM
 // Sets the spheres' radii and turns them all on; the bounding sphere's radius is 100 times size.
-void cBoarderSphereTree::init(float size)
+void cBoarderSphereTree::func_0020AB48(float size)
 {
     sphMask = 0xFFFFFFFF;
     Count = 18;
@@ -72,9 +72,9 @@ void cBoarderSphereTree::init(float size)
 }
 #endif
 
-INCLUDE_ASM("intersect/riderspheretree", setBones__18cBoarderSphereTreeP8t4Matrix);
+INCLUDE_ASM("intersect/riderspheretree", func_0020AC20__18cBoarderSphereTreeP8t4Matrix);
 #ifdef SKIP_ASM
-void cBoarderSphereTree::setBones(t4Matrix* bones)
+void cBoarderSphereTree::func_0020AC20(t4Matrix* bones)
 {
     Bones = bones;
 }
@@ -178,10 +178,10 @@ void cBoarderSphereTree::ApplyTransform(const t4Matrix& matrix)
 }
 #endif
 
-INCLUDE_ASM("intersect/riderspheretree", getMassProperties__FPC18cBoarderSphereTreeRfR8t4VectorPf);
+INCLUDE_ASM("intersect/riderspheretree", func_0020B318__FPC18cBoarderSphereTreeRfR8t4VectorPf);
 #ifdef SKIP_ASM
 // Adds up a boarder's collision spheres: their mass, its centre and the inertia matrix about it.
-void getMassProperties(const cBoarderSphereTree* spheres, float& mass, t4Vector& center, float* inertia)
+void func_0020B318(const cBoarderSphereTree* spheres, float& mass, t4Vector& center, float* inertia)
 {
     mass = 0.0f;
     center = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
@@ -417,10 +417,10 @@ bool cBoarderSphereTree::IsTriCollision(const t4Vector& a, const t4Vector& b, co
 }
 #endif
 
-INCLUDE_ASM("intersect/riderspheretree", IsTriFrontCollision__18cBoarderSphereTreeRC8t4VectorT1T1T1R8t4VectorT5);
+INCLUDE_ASM("intersect/riderspheretree", func_0020C260__18cBoarderSphereTreeRC8t4VectorT1T1T1R8t4VectorT5);
 #ifdef SKIP_ASM
 // IsTriCollision for a tree whose centre must be in front of the triangle.
-bool cBoarderSphereTree::IsTriFrontCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n,
+bool cBoarderSphereTree::func_0020C260(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& n,
                                       t4Vector& overlap, t4Vector& ipos)
 {
     float dist = n * (boundCen - a);
@@ -569,9 +569,9 @@ INCLUDE_ASM("intersect/riderspheretree", func_0020D6B8__FPv);
 void func_0020D6B8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

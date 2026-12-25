@@ -93,7 +93,7 @@ void cReplay::reset()
             Unknown392C[i]->func_001981F8();
         }
         for (int j = 0; j < Unknown394C[i]; j++) {
-            cHighlight* slot = Unknown3E68[i][j];
+            cUnknown193A78* slot = Unknown3E68[i][j];
             slot->func_001987D0();
             slot->Unknown10 = -1;
             slot->Unknown04 = 0;
@@ -117,8 +117,8 @@ void cReplay::reset()
         Unknown04 = free;
     }
     for (int player = 0; player < 4; player++) {
-        Unknown50[player].reset();
-        Unknown50[player].seek(0);
+        Unknown50[player].func_00199C98();
+        Unknown50[player].func_0019A240(0);
     }
     Unknown3964 = Unknown3968;
     Unknown3968[0].Unknown0C = 0;

@@ -10,13 +10,13 @@ extern "C" int SNDmastervol(int volume)
 {
     int i;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     SNDSYS_entercritical();
-    sndgs.mastervol = volume;
-    for (i = 0; i < sndgs.voicestotal; i++) {
-        CHANPUB* chan = &sndgs.chan[i];
+    D_0029A808.mastervol = volume;
+    for (i = 0; i < D_0029A808.voicestotal; i++) {
+        CHANPUB* chan = &D_0029A808.chan[i];
 
         if (chan->status == 1 && chan->handle >= 0) {
             iSNDcalcvol(i);

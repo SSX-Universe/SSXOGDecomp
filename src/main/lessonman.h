@@ -167,17 +167,17 @@ public:
     cLessonMan(tUnknown1E8970* loader, int bucket);
     virtual ~cLessonMan();
     virtual void update();
-    virtual void render(); // draws the rider in his corner of the screen
+    virtual void func_00186DC8(); // draws the rider in his corner of the screen
 
     bool func_0012FD90();              // whether the lesson hides something in this state
     void func_0012FDC8();              // starts the lesson again
     void func_0012FE30();              // stops the cues
     void func_0012FF48(int state);     // asks for a state
-    void changeState(int state);     // changes to it
+    void func_0012FF98(int state);     // changes to it
     void func_001304E8(cScreenOverlay* overlay); // draws the lesson
     int func_00130C18();               // reads the menu's buttons
     void func_00130D50();
-    void resetPlayer();              // puts the rider back at the start
+    void func_00130DB8();              // puts the rider back at the start
     void func_00130E40(int cue);       // a path event's cue, from 1
     void func_00130E50();
     void func_00130E70();              // the two choices of the menu

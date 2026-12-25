@@ -15,7 +15,7 @@ struct SYNC_TRANSFER_OP {
     /* 0x20 */ int fileop; // the operation in flight, or 0
 };
 
-extern int gDefaultBlockName; // the name of MEM_allocsize's blocks
+extern int D_002C5A08; // the name of func_0023A400's blocks
 extern int D_002C5AC0; // the default memory flags
 
 extern "C" {
@@ -27,7 +27,7 @@ int FILESYS_write(int handle, int offset, void* data, int size, int priority, vo
 int FILESYS_size(int handle, int priority, void* userdata);                          // size
 int FILESYS_addbig(const char* name, int a1, int priority, void* userdata);            // addbig
 int FILESYS_delbig(int handle, int priority, void* userdata);                          // delbig
-int returnZero(int a0, int a1, int a2, void* userdata);                            // always 0 here
+int func_0023E600(int a0, int a1, int a2, void* userdata);                            // always 0 here
 int FILESYS_close(int handle, int priority, void* userdata);
 int FILESYS_exists(const char* name, int priority, void* userdata);
 int FILESYS_opstatus(int op);
@@ -189,11 +189,11 @@ extern "C" int FILESYS_sizesync(int handle, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", func_0023A230);
 #ifdef SKIP_ASM
-// An operation this build leaves out: returnZero always returns 0.
+// An operation this build leaves out: func_0023E600 always returns 0.
 extern "C" int func_0023A230(int a0, int a1, int a2)
 {
     int result = 0;
-    int op = returnZero(a0, a1, a2, 0);
+    int op = func_0023E600(a0, a1, a2, 0);
 
     if (op != 0) {
         FILESYS_waitop(op);
@@ -260,7 +260,7 @@ INCLUDE_ASM("realcore/file/cmn/syncfile", func_0023A3A8);
 extern "C" int func_0023A3A8(int a0, int a1)
 {
     int result = 0;
-    int op = returnZero(a0, a1, 0, 0);
+    int op = func_0023E600(a0, a1, 0, 0);
 
     if (op != 0) {
         FILESYS_waitop(op);
@@ -270,10 +270,10 @@ extern "C" int func_0023A3A8(int a0, int a1)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/syncfile", MEM_allocsize);
+INCLUDE_ASM("realcore/file/cmn/syncfile", func_0023A400);
 #ifdef SKIP_ASM
-extern "C" void* MEM_allocsize(int size)
+extern "C" void* func_0023A400(int size)
 {
-    return REAL__MEM_alloc(gDefaultBlockName, size, D_002C5AC0);
+    return REAL__MEM_alloc(D_002C5A08, size, D_002C5AC0);
 }
 #endif

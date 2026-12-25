@@ -63,10 +63,10 @@ struct tUnknown193A78Save {
 
 // A slot of the replay's per-player tables at 0x3DC8 (unnamed): it keeps a frame, a position in a run of
 // frames and two floats, and sits in a free list while unused (owner -1).
-class cHighlight {
+class cUnknown193A78 {
 public:
-    cHighlight() {}
-    ~cHighlight();
+    cUnknown193A78() {}
+    ~cUnknown193A78();
     void func_001956C8();
     void func_00193A78();
     void func_0019A6C0();
@@ -85,30 +85,30 @@ public:
     /* 0x00 */ cReplayFrame* Unknown00;
     /* 0x04 */ int Unknown04; // how many ticks the snapshot runs
     /* 0x08 */ float Unknown08;
-    /* 0x0C */ cHighlight* Unknown0C; // the next free slot
+    /* 0x0C */ cUnknown193A78* Unknown0C; // the next free slot
     /* 0x10 */ int Unknown10; // the owning player
 };
 
 // What the replay keeps for each of up to four players (unnamed; the replay holds them at 0x3920): the frame
 // being marked, four more frames, and a frame it holds a count on.
-class cHighlightRecorder {
+class cUnknown193118 {
 public:
-    cHighlightRecorder(int player);
-    ~cHighlightRecorder();
-    void clear();
-    void freeHighlights();
+    cUnknown193118(int player);
+    ~cUnknown193118();
+    void func_00198130();
+    void func_00198168();
     void func_001932E8();
     void func_00193370(int value);
     void func_00193448();
-    int func_001935D8(cHighlight* slot);
+    int func_001935D8(cUnknown193A78* slot);
     void func_001937D0();
     int func_001934F0(int which);
-    void save(char** data);
+    void func_00198620(char** data);
     bool func_001986F8(char** data);
     int func_00193250(int which);
     int func_001932A8(int type);
     // Forgets a frame.
-    void forgetHighlight(cHighlight* slot);
+    void func_00198598(cUnknown193A78* slot);
 
     void func_001981F8();
     int func_00198208();
@@ -123,8 +123,8 @@ public:
     // This game's layout (0x18 bytes; the names are this game's offsets).
     /* 0x00 */ int Unknown00; // 0 idle, 1 a snapshot is asked for, 2 being marked, 3 to be closed
     /* 0x04 */ int Unknown04; // the player
-    /* 0x08 */ cHighlight* Unknown08; // the slot being marked
-    /* 0x0C */ cHighlight* Unknown0C[3]; // the kept snapshots
+    /* 0x08 */ cUnknown193A78* Unknown08; // the slot being marked
+    /* 0x0C */ cUnknown193A78* Unknown0C[3]; // the kept snapshots
 };
 
 #endif /* REPLAY_FRAME_H */

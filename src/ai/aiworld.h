@@ -11,9 +11,9 @@
 #include "ai/airefman.h"
 #include "object/objunknown346488.h"
 
-void func_00260060(cCourseRefMan* man, void* object);
-void func_0025FED0(cCourseRefMan* man, void* object);
-void func_00260108(cCourseRefMan* man, void* object);
+void func_00260060(cAIUnknownRefMan* man, void* object);
+void func_0025FED0(cAIUnknownRefMan* man, void* object);
+void func_00260108(cAIUnknownRefMan* man, void* object);
 
 // A slot of cAIWorld's table: the object, how many updates it has left, and a flag.
 struct tAIWorldEntry {
@@ -32,24 +32,24 @@ public:
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
 
-    void clear(); // clears both arrays
-    void requestGroupsAround(const t4vect& position);
+    void func_00104050(); // clears both arrays
+    void func_00104418(const t4vect& position);
     void func_001045A0();
-    void updateGroups();
-    void dropAll();
-    void request(int id);
+    void func_001045D8();
+    void func_00104680();
+    void func_00104700(int id);
 
     /* 0x00C */ tAIWorldEntry Entries[0x6C];
     /* 0x36C */ int Slots[0x6C]; // the id of each entry's object (-1 for none)
 };
 
 void func_00149A88(); // clears a 0x600-byte table
-void initWorld(cAIWorld* world); // the same as clear
+void func_00104018(cAIWorld* world); // the same as func_00104050
 // Called with a cAIWorld, which it doesn't use.
 void func_00104210(cAIWorld* world);
-// Clears the entries, then calls func_00104210; restartWorld forwards to it.
-void resetWorld(cAIWorld* world);
-void shutdownWorld(cAIWorld* world);
-void restartWorld(cAIWorld* world);
+// Clears the entries, then calls func_00104210; func_00104920 forwards to it.
+void func_00104020(cAIWorld* world);
+void func_00104048(cAIWorld* world);
+void func_00104920(cAIWorld* world);
 
 #endif /* AI_AIWORLD_H */

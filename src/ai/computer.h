@@ -10,7 +10,7 @@
 
 // The input word a computer rider makes each frame, in place of the pad's. Each handler fills it in its own way.
 union tComputerInput {
-    // Descriptive name: which side to hit a rider on. An inline setter, inferred: getCruiseCmd has it in line, and
+    // Descriptive name: which side to hit a rider on. An inline setter, inferred: func_00120410 has it in line, and
     // with the field assigned there directly it drops to 95.65%.
     void setAttack(unsigned int side) { Ground.Unknown23 = side; }
 
@@ -106,18 +106,18 @@ public:
     cComputer(const int bucket);
     virtual ~cComputer();
     float calcTurn(const t4vect& target);
-    void Init();
-    virtual void initAlways();
-    virtual void getControlCmd(tComputerInput* input);
-    virtual float getSkill();
-    void getCruiseCmd(tComputerInput* input);
-    void getGateCmd(tComputerInput* input);
+    void func_0011FE48();
+    virtual void func_0011FED0();
+    virtual void func_0011FF48(tComputerInput* input);
+    virtual float func_0011FEF8();
+    void func_00120410(tComputerInput* input);
+    void func_001200D0(tComputerInput* input);
     void func_00120270(tComputerInput* input);
-    void getJumpCmd(tComputerInput* input);
-    void getNaturalAirCmd(tComputerInput* input);
-    void getWipeoutCmd(tComputerInput* input);
+    void func_00120408(tComputerInput* input);
+    void func_00120508(tComputerInput* input);
+    void func_001205B8(tComputerInput* input);
     void func_001207B8(tComputerInput* input);
-    void getRailslideCmd(tComputerInput* input);
+    void func_00120610(tComputerInput* input);
     void func_001209F8(tComputerInput* input);
     // The handlers of D_00277BA0 (SSX 3 names), in ai/cmpturn.
     void followPathCruise(tComputerInput* input);
@@ -126,23 +126,27 @@ public:
     void avoidTargetCruise(tComputerInput* input);
     float calcTilt(const t4vect& target);
     int func_00120C58();
-    bool checkForTargets(int* value); // whether a rider is near enough to attack (value 1) or to avoid (0)
-    bool checkForJumpEvent(float* angle, int* passed, int* left, int* right);
-    bool checkForSpeedZone(float* angle, int* passed);
+    bool func_001211A8(int* value); // whether a rider is near enough to attack (value 1) or to avoid (0)
+    bool func_00120CF0(float* angle, int* passed, int* left, int* right);
+    bool func_00120E20(float* angle, int* passed);
     bool func_00120F18(int* value);
     bool func_001213F0(int index);
-    void setupPrewindState(int left, int right);
-    int isFarBehind();
-    int isFarAhead();
-    bool checkForReset();
-    float setupWarp();
-    void setupCrouch(tComputerInput* input);
-    void setupRecklessCrouch(tComputerInput* input);
-    void updateSkill();
+    void func_001217D8(int left, int right);
+    int func_00121460();
+    int func_001214E0();
+    bool func_00121560();
+    float func_00121AE8();
+    void func_001219D8(tComputerInput* input);
+    void func_00121A60(tComputerInput* input);
+    void func_00121C00();
+    void func_0011F270(tComputerInput* input);
+    void func_0011F4A8(tComputerInput* input);
+    void func_0011F620(tComputerInput* input);
+    void func_0011F940(tComputerInput* input);
     void func_00121CB0();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
-    void setCruiseLogic(int index);
+    void func_00121F50(int index);
 
     /* 0x8A0 */ Handler CurrentHandler;
 };
@@ -150,7 +154,7 @@ public:
 extern cComputer::Handler D_00277BA0[];
 
 // Inlined into readFromReplayFrame; the compiler also emits the out-of-line copy at 0x13A5A0.
-inline void cComputer::setCruiseLogic(int index)
+inline void cComputer::func_00121F50(int index)
 {
     CurrentHandler = D_00277BA0[index];
     HandlerIndex = index;

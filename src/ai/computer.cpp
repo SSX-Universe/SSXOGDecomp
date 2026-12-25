@@ -9,16 +9,16 @@
 #include "string.h"
 #include "main/gamedata.h"
 // The table main/gamedata.h still declares under SSX Tricky's address.
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 #include "main/loadmodules.h"
 #include "math/eamath.h"
 #include "replay/frame.h"
 #include "ui/overlaycolours.h"
 
-unsigned int _AIrand(); // a random number
-float fCos(float angle); // cosine
+unsigned int func_002109E0(); // a random number
+float func_00218328(float angle); // cosine
 
-// The part of the game's settings object that the mode is in (gGameData + 0x1278).
+// The part of the game's settings object that the mode is in (D_0027A598 + 0x1278).
 struct tComputerSettings {
     /* 0x000 */ char Unknown000[0x278];
     /* 0x278 */ int Mode;
@@ -28,7 +28,7 @@ extern tComputerSettings D_0027B810;
 // Descriptive name: whether a roll of 0 to 99, less 16, comes out below a rider's skill.
 static inline bool rollSkill(int skill)
 {
-    return static_cast<int>(_AIrand() % 100 - 16) < skill;
+    return static_cast<int>(func_002109E0() % 100 - 16) < skill;
 }
 
 // Descriptive name: -1, 0 or 1, for a direction's sign with a dead zone of a half around zero.
@@ -77,7 +77,7 @@ static inline float getSkillTime(int skill)
     ASSERT(0.0f < speed);
     return 0.8f / speed;
 }
-static inline float getJumpTime(int fixed, const tRosterEntry* entry)
+static inline float getJumpTime(int fixed, const tAIUnknownEntry* entry)
 {
     if (fixed) {
         return 0.3f;
@@ -85,7 +85,7 @@ static inline float getJumpTime(int fixed, const tRosterEntry* entry)
     return getSkillTime(entry->Unknown0E[6]);
 }
 
-// The race that is set up: the part of the game's settings object (gGameData) from 0x1278.
+// The race that is set up: the part of the game's settings object (D_0027A598) from 0x1278.
 struct tComputerRace {
     char Unknown000[0x278];
     int Mode;
@@ -98,7 +98,7 @@ struct tComputerSettingsView {
     char Unknown0000[0x1278];
     tComputerRace Race;
 };
-static inline tComputerRace& computerRace(cGameData& table)
+static inline tComputerRace& computerRace(tAIUnknownTable& table)
 {
     return reinterpret_cast<tComputerSettingsView&>(table).Race;
 }
@@ -137,13 +137,13 @@ INCLUDE_ASM("ai/computer", __9cComputerii);
 // 88.6%: not analysed; the members the constructor sets up still partly have SSX Tricky's types.
 cComputer::cComputer(const int bucket) : cBoarderHandler(bucket)
 {
-    Init();
+    func_0011FE48();
 }
 #endif
 
-INCLUDE_ASM("ai/computer", Init__9cComputer);
+INCLUDE_ASM("ai/computer", func_0011FE48__9cComputer);
 #ifdef SKIP_ASM
-void cComputer::Init()
+void cComputer::func_0011FE48()
 {
     Unknown87C = 0;
     Unknown880 = 0;
@@ -163,19 +163,19 @@ void cComputer::Init()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", initAlways__9cComputer);
+INCLUDE_ASM("ai/computer", func_0011FED0__9cComputer);
 #ifdef SKIP_ASM
-void cComputer::initAlways()
+void cComputer::func_0011FED0()
 {
-    Init();
-    cBoarder::initAlways();
+    func_0011FE48();
+    cBoarder::func_001050F0();
 }
 #endif
 
-INCLUDE_ASM("ai/computer", getSkill__9cComputer);
+INCLUDE_ASM("ai/computer", func_0011FEF8__9cComputer);
 #ifdef SKIP_ASM
 // 89.5%: not analysed.
-float cComputer::getSkill()
+float cComputer::func_0011FEF8()
 {
     if (!D_0027BA9C[0]) {
         return 0.0f;
@@ -187,12 +187,12 @@ float cComputer::getSkill()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", getControlCmd__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_0011FF48__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-void cComputer::getControlCmd(tComputerInput* input)
+void cComputer::func_0011FF48(tComputerInput* input)
 {
     MEM_fill(input, 0, sizeof(tComputerInput));
-    updateTimeWarp(setupWarp());
+    func_001099B0(func_00121AE8());
     switch (Unknown428) {
     case 5:
         input->Sit.Unknown8 = 31;
@@ -203,16 +203,16 @@ void cComputer::getControlCmd(tComputerInput* input)
     case 11:
     case 12:
     case 18:
-        getCruiseCmd(input);
+        func_00120410(input);
         break;
     case 14:
         func_00120270(input);
         break;
     case 13:
-        getNaturalAirCmd(input);
+        func_00120508(input);
         break;
     case 10:
-        getJumpCmd(input);
+        func_00120408(input);
         break;
     case 16:
         func_001209F8(input);
@@ -221,16 +221,16 @@ void cComputer::getControlCmd(tComputerInput* input)
         func_001207B8(input);
         break;
     case 20:
-        getWipeoutCmd(input);
+        func_001205B8(input);
         break;
     case 21:
-        input->Ground.Unknown0 = checkForReset();
+        input->Ground.Unknown0 = func_00121560();
         break;
     case 15:
-        getRailslideCmd(input);
+        func_00120610(input);
         break;
     case 8:
-        getGateCmd(input);
+        func_001200D0(input);
         break;
     case 9:
     case 17:
@@ -243,13 +243,13 @@ void cComputer::getControlCmd(tComputerInput* input)
     case 23:
         break;
     }
-    updateSkill();
+    func_00121C00();
 }
 #endif
 
-INCLUDE_ASM("ai/computer", getGateCmd__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_001200D0__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-void cComputer::getGateCmd(tComputerInput* input)
+void cComputer::func_001200D0(tComputerInput* input)
 {
     float left = -D_002852F8.getGame()->Unknown14->Unknown08;
     if (left < (Unknown86C == 1.0f ? 30.0f : Unknown86C / 3.2585914f * 30.0f)) {
@@ -294,19 +294,19 @@ void cComputer::func_00120270(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", getJumpCmd__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_00120408__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-void cComputer::getJumpCmd(tComputerInput* input)
+void cComputer::func_00120408(tComputerInput* input)
 {
 }
 #endif
 
-INCLUDE_ASM("ai/computer", getCruiseCmd__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_00120410__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 87.2%: not analysed.
-void cComputer::getCruiseCmd(tComputerInput* input)
+void cComputer::func_00120410(tComputerInput* input)
 {
-    input->Ground.Unknown0 = checkForReset();
+    input->Ground.Unknown0 = func_00121560();
     int value;
     if (func_00120F18(&value)) {
         input->Attack.Unknown7 = value;
@@ -316,9 +316,9 @@ void cComputer::getCruiseCmd(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", getNaturalAirCmd__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_00120508__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-void cComputer::getNaturalAirCmd(tComputerInput* input)
+void cComputer::func_00120508(tComputerInput* input)
 {
     Unknown884 = 1;
     Unknown87C = 0;
@@ -330,26 +330,26 @@ void cComputer::getNaturalAirCmd(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", getWipeoutCmd__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_001205B8__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-void cComputer::getWipeoutCmd(tComputerInput* input)
+void cComputer::func_001205B8(tComputerInput* input)
 {
     input->Ground.Unknown1 = 0;
     input->Ground.Unknown7 = 0;
-    input->Ground.Unknown0 = checkForReset();
+    input->Ground.Unknown0 = func_00121560();
 }
 #endif
 
-INCLUDE_ASM("ai/computer", getRailslideCmd__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_00120610__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-void cComputer::getRailslideCmd(tComputerInput* input)
+void cComputer::func_00120610(tComputerInput* input)
 {
     int passed;
     int left;
     int right;
-    if (checkForJumpEvent(&Unknown868, &passed, &left, &right) && passed) {
+    if (func_00120CF0(&Unknown868, &passed, &left, &right) && passed) {
         input->Air.Unknown1 = 1;
-        setupPrewindState(left, right);
+        func_001217D8(left, right);
         return;
     }
     float turn = clamp(-Unknown190.Vector.Z * 2.0f, -1.0f, 1.0f);
@@ -388,7 +388,7 @@ void cComputer::func_001207B8(tComputerInput* input)
     if (Unknown884) {
         float needed = getSkillTime(Unknown464->Unknown0E[6]);
         if (needed < Unknown57B0.getUnknown4C() && needed < time) {
-            Unknown878 = chooseRandomGrab();
+            Unknown878 = func_00109C50();
             Unknown884 = 0;
         }
     }
@@ -462,9 +462,9 @@ int cComputer::func_00120C58()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", checkForJumpEvent__9cComputerPfPiT2T2);
+INCLUDE_ASM("ai/computer", func_00120CF0__9cComputerPfPiT2T2);
 #ifdef SKIP_ASM
-bool cComputer::checkForJumpEvent(float* angle, int* passed, int* left, int* right)
+bool cComputer::func_00120CF0(float* angle, int* passed, int* left, int* right)
 {
     tPathEventNode** events;
     int mask = 0;
@@ -483,9 +483,9 @@ bool cComputer::checkForJumpEvent(float* angle, int* passed, int* left, int* rig
 }
 #endif
 
-INCLUDE_ASM("ai/computer", checkForSpeedZone__9cComputerPfPi);
+INCLUDE_ASM("ai/computer", func_00120E20__9cComputerPfPi);
 #ifdef SKIP_ASM
-bool cComputer::checkForSpeedZone(float* angle, int* passed)
+bool cComputer::func_00120E20(float* angle, int* passed)
 {
     tPathEventNode** events;
     int mask = 0;
@@ -515,19 +515,19 @@ bool cComputer::func_00120F18(int* side)
     if (D_002852F8.getGame()->Unknown14->Tick % 60 != 0) {
         return false;
     }
-    float roll = _AIrand() % 100;
+    float roll = func_002109E0() % 100;
     float chance = Unknown86C != 1.0f ? 1.0f - Unknown86C / 61.050213f : 0.0f;
     if (20.0f < roll * chance) {
         return false;
     }
     if (D_0027B810.Mode == 0) {
         int skill = Unknown464->Unknown0E[1];
-        if (!(static_cast<int>(_AIrand() % 100 - 90) < skill)) {
+        if (!(static_cast<int>(func_002109E0() % 100 - 90) < skill)) {
             return false;
         }
     } else {
         int skill = Unknown464->Unknown0E[1];
-        if (!(static_cast<int>(_AIrand() % 100 - 48) < skill)) {
+        if (!(static_cast<int>(func_002109E0() % 100 - 48) < skill)) {
             return false;
         }
     }
@@ -545,9 +545,9 @@ bool cComputer::func_00120F18(int* side)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", checkForTargets__9cComputerPi);
+INCLUDE_ASM("ai/computer", func_001211A8__9cComputerPi);
 #ifdef SKIP_ASM
-bool cComputer::checkForTargets(int* value)
+bool cComputer::func_001211A8(int* value)
 {
     if (Unknown890 >= 0) {
         if (Slots[Unknown890].Unknown00 > 1050.0f || Unknown348 > 500.0f) {
@@ -565,7 +565,7 @@ bool cComputer::checkForTargets(int* value)
                 float distance = Slots[i].Unknown00;
                 if (!(distance > 500.0f)) {
                     int hit = func_001213F0(i);
-                    float ahead = fCos(minradian(Slots[i].Unknown04 - Unknown1B0));
+                    float ahead = func_00218328(minradian(Slots[i].Unknown04 - Unknown1B0));
                     if (hit) {
                         distance *= __builtin_fabsf(ahead) + 1.0f;
                     } else {
@@ -599,14 +599,14 @@ bool cComputer::func_001213F0(int index)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", isFarBehind__9cComputer);
+INCLUDE_ASM("ai/computer", func_00121460__9cComputer);
 #ifdef SKIP_ASM
-int cComputer::isFarBehind()
+int cComputer::func_00121460()
 {
     int index = Unknown100;
     if (index >= 0) {
-        tOpponentInfo* slot = &Slots[index];
-        if (slot->Unknown00 * fCos(slot->Unknown04 - Unknown370 + 3.1415927f) < Unknown104) {
+        tAIUnknownSlot* slot = &Slots[index];
+        if (slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370 + 3.1415927f) < Unknown104) {
             return 1;
         }
     }
@@ -614,14 +614,14 @@ int cComputer::isFarBehind()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", isFarAhead__9cComputer);
+INCLUDE_ASM("ai/computer", func_001214E0__9cComputer);
 #ifdef SKIP_ASM
-int cComputer::isFarAhead()
+int cComputer::func_001214E0()
 {
     int index = Unknown100;
     if (index >= 0) {
-        tOpponentInfo* slot = &Slots[index];
-        if (slot->Unknown00 * fCos(slot->Unknown04 - Unknown370 + 3.1415927f) > Unknown108) {
+        tAIUnknownSlot* slot = &Slots[index];
+        if (slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370 + 3.1415927f) > Unknown108) {
             return 1;
         }
     }
@@ -629,10 +629,10 @@ int cComputer::isFarAhead()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", checkForReset__9cComputer);
+INCLUDE_ASM("ai/computer", func_00121560__9cComputer);
 #ifdef SKIP_ASM
 // Whether the rider has been stuck, or going the wrong way, for long enough to be put back on the course.
-bool cComputer::checkForReset()
+bool cComputer::func_00121560()
 {
     float angle = minradian(Unknown370 - Unknown1B0);
     if (Unknown890 < 0 && EA::Math::fAbs(angle) > 1.0471976f) {
@@ -673,7 +673,7 @@ bool cComputer::checkForReset()
     switch (Unknown428) {
     case 20:
     case 21:
-        stuck = (stuck || isFarBehind()) && !isFarAhead();
+        stuck = (stuck || func_00121460()) && !func_001214E0();
         break;
     default:
         stuck = stuck && Unknown890 < 0;
@@ -683,10 +683,10 @@ bool cComputer::checkForReset()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", setupPrewindState__9cComputerii);
+INCLUDE_ASM("ai/computer", func_001217D8__9cComputerii);
 #ifdef SKIP_ASM
 // Picks what the rider does in the next jump: a trick for the better riders, and which ways it spins.
-void cComputer::setupPrewindState(int left, int right)
+void cComputer::func_001217D8(int left, int right)
 {
     int spin = 0;
     Unknown878 = 26;
@@ -694,30 +694,30 @@ void cComputer::setupPrewindState(int left, int right)
         spin = rollSkill(Unknown464->Unknown0E[15]);
     }
     Unknown87C = spin;
-    Unknown880 = (_AIrand() % 100) * (Unknown86C == 1.0f ? 0.0f : 1.0f - Unknown86C / 14.454015f) > 20.0f;
+    Unknown880 = (func_002109E0() % 100) * (Unknown86C == 1.0f ? 0.0f : 1.0f - Unknown86C / 14.454015f) > 20.0f;
     Unknown884 = 0;
     if (rollSkill(Unknown464->Unknown0E[15])) {
-        Unknown878 = chooseRandomGrab();
+        Unknown878 = func_00109C50();
     } else {
         Unknown878 = 26;
     }
     if (Unknown87C) {
         Unknown888 = left ? 1.0f : 0.0f;
         Unknown88C = right ? 1.0f : 0.0f;
-        if (_AIrand() & 1) {
+        if (func_002109E0() & 1) {
             Unknown888 = -Unknown888;
         }
-        if (_AIrand() & 1) {
+        if (func_002109E0() & 1) {
             Unknown88C = -Unknown88C;
         }
     }
 }
 #endif
 
-INCLUDE_ASM("ai/computer", setupCrouch__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_001219D8__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 62.7%: not analysed.
-void cComputer::setupCrouch(tComputerInput* input)
+void cComputer::func_001219D8(tComputerInput* input)
 {
     float scale;
     if (Unknown86C == 1.0f) {
@@ -732,10 +732,10 @@ void cComputer::setupCrouch(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", setupRecklessCrouch__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", func_00121A60__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 65.6%: not analysed.
-void cComputer::setupRecklessCrouch(tComputerInput* input)
+void cComputer::func_00121A60(tComputerInput* input)
 {
     float scale;
     if (Unknown86C == 1.0f) {
@@ -751,19 +751,19 @@ void cComputer::setupRecklessCrouch(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", setupWarp__9cComputer);
+INCLUDE_ASM("ai/computer", func_00121AE8__9cComputer);
 #ifdef SKIP_ASM
 // 83.4%: not analysed.
 // How fast the rider should go for how far ahead the rider he follows is.
-float cComputer::setupWarp()
+float cComputer::func_00121AE8()
 {
     int index = Unknown100;
     if (index < 0) {
         return 1.0f;
     }
     ASSERT(Unknown104 < Unknown108);
-    tOpponentInfo* slot = &Slots[index];
-    float ahead = -slot->Unknown00 * fCos(slot->Unknown04 - Unknown370);
+    tAIUnknownSlot* slot = &Slots[index];
+    float ahead = -slot->Unknown00 * func_00218328(slot->Unknown04 - Unknown370);
     float speed;
     if (ahead < Unknown104) {
         speed = ((ahead - Unknown104) / Unknown104 + 1.0f) * 1.1359849f;
@@ -777,10 +777,10 @@ float cComputer::setupWarp()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", updateSkill__9cComputer);
+INCLUDE_ASM("ai/computer", func_00121C00__9cComputer);
 #ifdef SKIP_ASM
 // 95.0%: the closing assertions' compares and the epilogue are arranged differently.
-void cComputer::updateSkill()
+void cComputer::func_00121C00()
 {
     cGame* game = D_002852F8.getGame();
     if (game->Unknown14->Tick % 60 == 0) {
@@ -803,7 +803,7 @@ INCLUDE_ASM("ai/computer", func_00121CB0__9cComputer);
 // The rider's two skill factors for the mode, the round and the difficulty.
 void cComputer::func_00121CB0()
 {
-    tComputerRace& race = computerRace(gGameData);
+    tComputerRace& race = computerRace(D_0027A598);
     if (race.Mode == 4) {
         int round = race.Round & 0xFFFF;
         unsigned int heat = static_cast<unsigned int>(race.Round) >> 16;
@@ -886,14 +886,14 @@ void cComputer::readFromReplayFrame(cBxReplayFrame* data)
     cBoarderHandler::readFromReplayFrame(data);
     data->read(reinterpret_cast<char*>(static_cast<cComputerState*>(this)), sizeof(cComputerState));
     ASSERT(cComputerState::StateSize == sizeof(cComputerState));
-    setCruiseLogic(HandlerIndex);
+    func_00121F50(HandlerIndex);
 }
 #endif
 
 INCLUDE_ASM("ai/computer", _GLOBAL_$I$__9cComputerii);
 
 
-INCLUDE_ASM("ai/computer", setCruiseLogic__9cComputeri);
+INCLUDE_ASM("ai/computer", func_00121F50__9cComputeri);
 
 
 INCLUDE_ASM("ai/computer", _$_9cComputer);
@@ -955,9 +955,9 @@ INCLUDE_ASM("ai/computer", func_001220C0);
 extern "C" void func_001220C0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

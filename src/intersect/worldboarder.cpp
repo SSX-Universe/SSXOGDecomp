@@ -19,9 +19,9 @@ cWorldBoarder::cWorldBoarder(cBoarderSphereTree* tree, bool isLow)
 }
 #endif
 
-INCLUDE_ASM("intersect/worldboarder", IsIgnored__13cWorldBoarderRC8t4Vectorf);
+INCLUDE_ASM("intersect/worldboarder", func_0021B948__13cWorldBoarderRC8t4Vectorf);
 #ifdef SKIP_ASM
-bool cWorldBoarder::IsIgnored(const t4Vector& normal, float t)
+bool cWorldBoarder::func_0021B948(const t4Vector& normal, float t)
 {
     return Unknown2D0 != 0 && normal * Unknown2E0 > 0.8f;
 }
@@ -55,7 +55,7 @@ bool cWorldBoarder::IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vec
     t4Vector offset;
     bool hit;
     if (Unknown2F0) {
-        hit = st->IsTriFrontCollision(p0, p1, p2, normal, offset, point);
+        hit = st->func_0020C260(p0, p1, p2, normal, offset, point);
     } else {
         hit = st->IsTriCollision(p0, p1, p2, normal, offset, point);
     }
@@ -119,17 +119,17 @@ float cWorldBoarder::GetIdealParam() const
 }
 #endif
 
-INCLUDE_ASM("intersect/worldboarder", setFrontOnly__13cWorldBoarderi);
+INCLUDE_ASM("intersect/worldboarder", func_0021BD20__13cWorldBoarderi);
 #ifdef SKIP_ASM
-void cWorldBoarder::setFrontOnly(int value)
+void cWorldBoarder::func_0021BD20(int value)
 {
     Unknown2F0 = value;
 }
 #endif
 
-INCLUDE_ASM("intersect/worldboarder", setIgnoredNormal__13cWorldBoarderRC8t4Vector);
+INCLUDE_ASM("intersect/worldboarder", func_0021BD28__13cWorldBoarderRC8t4Vector);
 #ifdef SKIP_ASM
-void cWorldBoarder::setIgnoredNormal(const t4Vector& vector)
+void cWorldBoarder::func_0021BD28(const t4Vector& vector)
 {
     Unknown2D0 = 1;
     Unknown2E0 = vector;
@@ -158,9 +158,9 @@ INCLUDE_ASM("intersect/worldboarder", func_0021BDA8__FPv);
 void func_0021BDA8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

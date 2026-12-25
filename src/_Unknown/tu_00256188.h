@@ -9,22 +9,22 @@
 
 // The object at D_00346480 that cAIFwdDiffCache runs the VU0 patch tesselation through (unnamed class; the SSX 3
 // decomp's tVu0Patch). The last three methods are EA's hand-written VU0 code.
-class cPatchTessellator {
+class cUnknown346480 {
 public:
-    cPatchTessellator() : Channel(0) {}
-    ~cPatchTessellator();
+    cUnknown346480() : Channel(0) {}
+    ~cUnknown346480();
     void func_0021B5A8(); // uploads the VU0 microprogram chain D_00277090
     void func_0021B630(); // uploads the VU0 microprogram chain D_002777A0
     // Loads a patch's four matrices into vf1-vf16 and starts the microprogram at VU0 address 0.
-    void LoadBasis(const t4Matrix* basis);
+    void func_0021B6B8(const t4Matrix* basis);
     // Copies the 10 x 10 points out of VU0's data memory.
     void func_0021B718(t4Vector* dest);
     // Reads vi1, which waits for the running microprogram to finish.
-    int GetVi1();
+    int func_0021B7D8();
 
     /* 0x0 */ void* Channel; // descriptive name: the registers of DMA channel 0 (VIF0)
 };
-extern cPatchTessellator D_00346480;
-extern cPatchTessellator D_002C5938; // this game's (SSX 2000) object, in small data
+extern cUnknown346480 D_00346480;
+extern cUnknown346480 D_002C5938; // this game's (SSX 2000) object, in small data
 
 #endif /* UNKNOWN_TU_00256188_H */

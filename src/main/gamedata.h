@@ -9,7 +9,7 @@
 #include "main/gametable.h"
 
 // SSX Tricky's layout of the game-data table and its parts, for the drafts that still read it (tTrickyTable at
-// Tricky's D_0032B390) and for the rider's entry that src/ai uses. This game's table is cGameData in
+// Tricky's D_0032B390) and for the rider's entry that src/ai uses. This game's table is tAIUnknownTable in
 // main/gametable.h; move a draft over to it as it is checked.
 
 // Two numbers an entry has per rider (4 bytes; the race overlay draws the first as a time).
@@ -24,7 +24,7 @@ struct tAIUnknownEntry20 {
 enum tBoardKind { tBoardKind_0, tBoardKind_1, tBoardKind_2 };
 
 // An entry of the roster: 0x84 bytes at 0x27E0.
-class tRosterEntry {
+class tAIUnknownEntry {
 public:
     /* 0x00 */ int Index; // descriptive name: its place in the roster, -1 when unused
     /* 0x04 */ char Name[0xA]; // descriptive name
@@ -76,7 +76,7 @@ public:
 };
 
 // A record of the array at 0x10 of the table (0x14 bytes each, one per index of D_00332148's rows).
-class tRiderSetup {
+class tAIUnknownRecord14 {
 public:
     /* 0x00 */ tRiderId Unknown00;
     /* 0x04 */ int Unknown04;
@@ -88,27 +88,27 @@ public:
 
 // A record of 0x150 bytes: three parts of 0x70.
 // An entry of a part of the course table (unnamed): 0x14 bytes, the word at 0x10 is a distance.
-class tRecordEntry {
+class tAIUnknownCourseEntry {
 public:
     /* 0x00 */ char Unknown00[0xC]; // a name
     /* 0x0C */ int Unknown0C; // an index into D_00331EA8
     /* 0x10 */ int Unknown10;
 };
 // A part of the course table's record (unnamed, 0x70 bytes: tAIUnknownRecord150's A, B and C).
-class tRecordTable {
+class tAIUnknownCoursePart {
 public:
     void func_001668F0(int a, bool b, int count); // empties the entries, with random riders
 
-    /* 0x00 */ tRecordEntry Entries[5];
+    /* 0x00 */ tAIUnknownCourseEntry Entries[5];
     /* 0x64 */ int Count;
     /* 0x68 */ int Unknown68;
     /* 0x6C */ bool Unknown6C; // the values are times
 };
 class tAIUnknownRecord150 {
 public:
-    /* 0x00 */ tRecordTable A;
-    /* 0x70 */ tRecordTable B;
-    /* 0xE0 */ tRecordTable C;
+    /* 0x00 */ tAIUnknownCoursePart A;
+    /* 0x70 */ tAIUnknownCoursePart B;
+    /* 0xE0 */ tAIUnknownCoursePart C;
 };
 
 // A byte per index in the table a slot's pointer at 0x18 leads to. Bitfields: func_00166600 only matches with them.
@@ -180,7 +180,7 @@ class tAIUnknownOptions {
 public:
     /* 0x0000 */ int Unknown0000;
     /* 0x0004 */ int Unknown0004;
-    /* 0x0008 */ tRiderSetup Records[12]; // at 0x10 of the table
+    /* 0x0008 */ tAIUnknownRecord14 Records[12]; // at 0x10 of the table
     /* 0x00F8 */ tAIUnknownSlotExtra Unknown00F8[12];
     /* 0x1628 */ char PlayerNames[4][10];
     /* 0x1650 */ float Unknown1650;
@@ -213,17 +213,17 @@ public:
 
 // The array at 0x320C of the table: the rest of the table is unknown.
 class tTrickyRoster;
-class tPlayerSlot;
+class tAIUnknownTableSlot;
 struct tAIUnknown3264;
 
 // The base class of tTrickyTable and tTricky320C (unnamed): the constructors of both call its constructor on
 // themselves first, and their destructors end with its. It has no members; its constructor fills the shared tables.
-class cRosterFiller {
+class cUnknown169E38 {
 public:
-    cRosterFiller();
-    ~cRosterFiller();
-    void func_0016A9D8(tPlayerSlot* slot, tRosterEntry* entry);
-    void func_0016AE68(tAIUnknown331EA8* record, tSlotValue* value, tRosterEntry* entry);
+    cUnknown169E38();
+    ~cUnknown169E38();
+    void func_0016A9D8(tAIUnknownTableSlot* slot, tAIUnknownEntry* entry);
+    void func_0016AE68(tAIUnknown331EA8* record, tSlotValue* value, tAIUnknownEntry* entry);
     void func_0016B298(unsigned char* out, const unsigned char* values);
     tEntryValue func_0016B1D0(int rider, int index);
     tEntryValue func_0016B1F8(int rider, int index);
@@ -235,11 +235,11 @@ public:
 // Descriptive name: which of the three races against the rivals is next.
 enum tRivalRace { RIVAL_RACE_FIRST, RIVAL_RACE_SECOND, RIVAL_RACE_LAST };
 
-class tTricky320C : public cRosterFiller {
+class tTricky320C : public cUnknown169E38 {
 public:
     tTricky320C();
     ~tTricky320C();
-    void func_0016BBA0(tPlayerSlot* slot);
+    void func_0016BBA0(tAIUnknownTableSlot* slot);
     void func_0016BCA0();
     void func_0016BCA8();
     void func_0016C328();
@@ -253,7 +253,7 @@ public:
     bool func_0016BC40();
     void func_0016BC50();
     void func_0016BCB0();
-    void func_0016C008(int count, tRosterEntry* entries, tPlayerSlot* slots);
+    void func_0016C008(int count, tAIUnknownEntry* entries, tAIUnknownTableSlot* slots);
     void func_0016C420(int before, int after, int medal); // gives the prizes for the points before and after the race
     void givePrizes(int before, int after, int medal); // descriptive name
     void func_0016CFD8(int index, int rider); // fills an entry of the roster in for a rider
@@ -262,7 +262,7 @@ public:
     /* 0x04 */ tAIUnknownOptions* Options; // descriptive name
     /* 0x08 */ tTrickyRoster* Roster;
     /* 0x0C */ tAIUnknown3264* Results; // descriptive name
-    /* 0x10 */ tPlayerSlot* Slot;
+    /* 0x10 */ tAIUnknownTableSlot* Slot;
     /* 0x14 */ tRivalRace Unknown14;
     /* 0x18 */ float Unknown18;
     /* 0x1C */ int Values[12];
@@ -312,7 +312,7 @@ public:
     int getMode() const { return Unknown320; }
 
     /* 0x000 */ int Count; // the number of entries
-    /* 0x004 */ tRosterEntry Entries[6];
+    /* 0x004 */ tAIUnknownEntry Entries[6];
     /* 0x31C */ tVenue Unknown31C; // an index into D_00332F28
     /* 0x320 */ tGameMode Unknown320; // a mode (3 and 5 read D_00332F28)
     /* 0x324 */ int Unknown324; // a random seed (BXrand)
@@ -327,7 +327,7 @@ public:
 };
 
 // What a slot's pointer at 0x14 leads to: five words, the bits of two of them are tested by index.
-class tTrickBook {
+class tAIUnknownSlotInfo {
 public:
     int func_00163F08();
     int func_00163B10(int bit);
@@ -345,7 +345,7 @@ public:
 };
 
 // One of the four slots at 0x30FC (0x44 bytes each).
-class tPlayerSlot {
+class tAIUnknownTableSlot {
 public:
     /* 0x00 */ char Id; // -1: the slot is free
     /* 0x01 */ char Unknown01[3];
@@ -353,10 +353,10 @@ public:
     /* 0x08 */ int Unknown08;
     /* 0x0C */ char* Name; // descriptive name
     /* 0x10 */ int Unknown10;
-    /* 0x14 */ tTrickBook* Unknown14;
+    /* 0x14 */ tAIUnknownSlotInfo* Unknown14;
     /* 0x18 */ tAIUnknownSlotExtra* Unknown18;
-    /* 0x1C */ tRiderSetup Unknown1C;
-    /* 0x30 */ tRiderSetup Unknown30;
+    /* 0x1C */ tAIUnknownRecord14 Unknown1C;
+    /* 0x30 */ tAIUnknownRecord14 Unknown30;
 };
 
 // descriptive name
@@ -404,7 +404,7 @@ int func_001640A8(int count);
 int func_00164110(int count);
 
 // One of the six records in the table's results (unnamed). Size 0xBC.
-struct tRiderStats {
+struct tAIUnknown3294 {
     /* 0x00 */ int Unknown00; // shown divided by 180
     /* 0x04 */ int Unknown04; // shown divided by 360
     /* 0x08 */ int Unknown08;
@@ -438,14 +438,14 @@ struct tRiderStats {
 // The results of a race at 0x3264 of the table (unnamed). Size 0x498.
 struct tAIUnknown3264 {
     // Descriptive name: a rider's record.
-    tRiderStats* getRecord(int index) { return &Unknown30[index]; }
+    tAIUnknown3294* getRecord(int index) { return &Unknown30[index]; }
 
     /* 0x00 */ int Unknown00[6]; // the riders' numbers by place
     /* 0x18 */ int Unknown18[6]; // another order of the riders
-    /* 0x30 */ tRiderStats Unknown30[6];
+    /* 0x30 */ tAIUnknown3294 Unknown30[6];
 };
 
-class tTrickyTable : public cRosterFiller {
+class tTrickyTable : public cUnknown169E38 {
 public:
     tTrickyTable();
     ~tTrickyTable();
@@ -459,7 +459,7 @@ public:
     int func_00166550(int id);
     void func_00114F70();
     void func_00152DF8();
-    int isLastCourse();
+    int func_00152EA8();
     int func_00154078();
     void func_001543F0();
     void func_00154518();
@@ -497,7 +497,7 @@ public:
     int func_00163CC0(int which);
     int func_00163B38(int bit);
     bool func_00163BB8(int mode, int index);
-    tRecordTable* isInState(int which, int index);
+    tAIUnknownCoursePart* func_00163468(int which, int index);
     void func_00166450();
     void func_001664B0();
     int func_00166598(int index);
@@ -547,17 +547,17 @@ public:
     int func_001644E8(int id, int stat);
     void func_00164638(int id, tRiderStat* stats);
     void func_001646B0(int id, int board, tRiderStat* stats);
-    void func_00165468(tPlayerSlot* slot, tBoardInfo* board, tRiderStat* stats);
+    void func_00165468(tAIUnknownTableSlot* slot, tBoardInfo* board, tRiderStat* stats);
     int func_00164730(int id);
     int func_00164840(int id);
     const unsigned short* func_00164808(int id);
     const unsigned short* func_001634C0(int n);
     void func_00161A98();
     void func_00166C70();
-    void func_00166CB0(int rider, tRiderStats results, int course);
+    void func_00166CB0(int rider, tAIUnknown3294 results, int course);
     void func_00166870();
     void func_00167060(int index);
-    void func_00165660(tAIUnknown331EA8* src, tRiderSetup* out);
+    void func_00165660(tAIUnknown331EA8* src, tAIUnknownRecord14* out);
     void func_00163E70(int id);
     void func_00166600(int index);
     void func_00165558();
@@ -571,7 +571,7 @@ public:
     /* 0x0004 */ int Unknown0004;
     /* 0x0008 */ tAIUnknownOptions Options;
     /* 0x27DC */ tTrickyRoster Roster;
-    /* 0x30FC */ tPlayerSlot Slots[4];
+    /* 0x30FC */ tAIUnknownTableSlot Slots[4];
     /* 0x320C */ tTricky320C Unknown320C;
     /* 0x3258 */ int Unknown3258;
     /* 0x325C */ int Unknown325C;

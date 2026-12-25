@@ -7,8 +7,8 @@
 #include "string.h"
 #include "sound/controller.h"
 
-int libc__strlen(const char* text); // the length of a text
-void bxLogPrint(const char* format, ...); // a print (unnamed)
+int func_0025BCF8(const char* text); // the length of a text
+void func_0018DB98(const char* format, ...); // a print (unnamed)
 
 // The speech library and libc (unnamed here). By their use against Tricky's code: SPCH_AddBank is
 // SPCH_AddBank, SPCH_FreeBank SPCH_FreeBank, SPCH_Play SPCH_Play, SPCH_GetSampleDataRate SPCH_GetSampleDataRate,
@@ -48,7 +48,7 @@ void func_00208888(char* format, ...)
         va_list args;
         va_start(args, format);
         func_0025E858(text, format, args);
-        bxLogPrint(text);
+        func_0018DB98(text);
     }
 }
 #endif
@@ -94,7 +94,7 @@ INCLUDE_ASM("sound/speechsys", __11cSpeechBankPCcT1);
 #ifdef SKIP_ASM
 cSpeechBank::cSpeechBank(const char* path, const char* name)
 {
-    D_002C5778->Unknown_2(libc__strlen(name) < 0x40, "strlen(Name) < SNDMAXPATHLEN",
+    D_002C5778->Unknown_2(func_0025BCF8(name) < 0x40, "strlen(Name) < SNDMAXPATHLEN",
                           "source/sound/newsound/speechsys.cpp", 35);
     sprintf(mName, "%s%s", path, name);
     char file[0x100];
@@ -197,9 +197,9 @@ cSpeechInstance::~cSpeechInstance()
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", IsReady__15cSpeechInstance);
+INCLUDE_ASM("sound/speechsys", func_00208F00__15cSpeechInstance);
 #ifdef SKIP_ASM
-int cSpeechInstance::IsReady()
+int cSpeechInstance::func_00208F00()
 {
     int state = D_002C5BCC->STREAM_Requests(mStream);
     if (state == 0) {
@@ -217,11 +217,11 @@ int cSpeechInstance::IsReady()
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", Update__15cSpeechInstancei);
+INCLUDE_ASM("sound/speechsys", func_00208F80__15cSpeechInstancei);
 #ifdef SKIP_ASM
-void cSpeechInstance::Update(int value)
+void cSpeechInstance::func_00208F80(int value)
 {
-    if (IsReady()) {
+    if (func_00208F00()) {
         SPCH_Play(value);
     }
 }
@@ -237,9 +237,9 @@ void cSpeechInstance::AddBank(const char* name)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", FindBank__15cSpeechInstanceP13tSpeechSample);
+INCLUDE_ASM("sound/speechsys", func_00209090__15cSpeechInstanceP13tSpeechSample);
 #ifdef SKIP_ASM
-int cSpeechInstance::FindBank(tSpeechSample* sample)
+int cSpeechInstance::func_00209090(tSpeechSample* sample)
 {
     for (int i = 0; i < mNumBanks; i++) {
         if (mBanks[i]->IsBank(sample->mBank)) {
@@ -337,7 +337,7 @@ void cSpeechSys::SPEECH_Init()
 {
     int sampleDataRate = SPCH_GetSampleDataRate(0x5622, 0x10, 1);
     int random = D_002C5BCC->SndRand();
-    bxLogPrint("SPCH_Init: rNum=%d\n", random);
+    func_0018DB98("SPCH_Init: rNum=%d\n", random);
     SPCH_Init(func_002088F8, random, sampleDataRate);
     func_00242E28(60);
 }
@@ -357,12 +357,12 @@ void cSpeechSys::func_00209428()
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", SPEECH_IsReady__10cSpeechSysi);
+INCLUDE_ASM("sound/speechsys", func_00209480__10cSpeechSysi);
 #ifdef SKIP_ASM
-int cSpeechSys::SPEECH_IsReady(int index)
+int cSpeechSys::func_00209480(int index)
 {
     if (mSpeechInstance[index]) {
-        return mSpeechInstance[index]->IsReady();
+        return mSpeechInstance[index]->func_00208F00();
     }
     return 0;
 }
@@ -374,15 +374,15 @@ void cSpeechSys::func_002094C8()
 {
     for (int i = 0; i < 2; i++) {
         if (mSpeechInstance[i]) {
-            mSpeechInstance[i]->Update(i);
+            mSpeechInstance[i]->func_00208F80(i);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", SPEECH_CreateChannel__10cSpeechSysiiPCcPfi);
+INCLUDE_ASM("sound/speechsys", func_00209530__10cSpeechSysiiPCcPfi);
 #ifdef SKIP_ASM
-void cSpeechSys::SPEECH_CreateChannel(int index, int stream, const char* section, float* volControl, int a5)
+void cSpeechSys::func_00209530(int index, int stream, const char* section, float* volControl, int a5)
 {
     D_002C5778->Unknown_2(!mSpeechInstance[index], "!mSpeechInstance[Channel]", "source/sound/newsound/speechsys.cpp",
                           448);
@@ -390,9 +390,9 @@ void cSpeechSys::SPEECH_CreateChannel(int index, int stream, const char* section
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", SPEECH_LoadConfig__10cSpeechSysiPCc);
+INCLUDE_ASM("sound/speechsys", func_00209630__10cSpeechSysiPCc);
 #ifdef SKIP_ASM
-void cSpeechSys::SPEECH_LoadConfig(int index, const char* section)
+void cSpeechSys::func_00209630(int index, const char* section)
 {
     if (mSpeechInstance[index]) {
         mSpeechInstance[index]->LoadConfig(index, section);
@@ -407,7 +407,7 @@ int cSpeechSys::func_00209660(tSpeechSample* sample)
 {
     for (int i = 0; i < 2; i++) {
         if (mSpeechInstance[i]) {
-            int result = mSpeechInstance[i]->FindBank(sample);
+            int result = mSpeechInstance[i]->func_00209090(sample);
             if (result != 0) {
                 return result;
             }
@@ -417,9 +417,9 @@ int cSpeechSys::func_00209660(tSpeechSample* sample)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", SPEECH_SetSync__10cSpeechSysii);
+INCLUDE_ASM("sound/speechsys", func_002096D0__10cSpeechSysii);
 #ifdef SKIP_ASM
-void cSpeechSys::SPEECH_SetSync(int index, int value)
+void cSpeechSys::func_002096D0(int index, int value)
 {
     if (mSpeechInstance[index]) {
         mSpeechInstance[index]->func_00209300(value);
@@ -463,9 +463,9 @@ INCLUDE_ASM("sound/speechsys", func_00209788__FPv);
 void func_00209788(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

@@ -100,8 +100,8 @@ public:
     int getID() { return ID; }
     void setID(int id) { ID = id; }
     int getKey();
-    bool isKey(int key);
-    int getButtons(int mask);
+    bool func_0018DD80(int key);
+    int func_0018DDA0(int mask);
 
     /* 0x00 */ int ID;
     /* 0x04 */ cMenu* Menu;
@@ -453,9 +453,9 @@ public:
     void setActivePad(int pad);
     void render();
     void input();
-    bool isKey(int key);
+    bool func_0018E9A0(int key);
     int func_0018E9E0(int mask);
-    int getActivePad();
+    int func_0018EA20();
     void pushMenu(cMenu* menu);
     void popMenu();
 

@@ -11,7 +11,7 @@ extern "C" int SNDSTRM_modifyhold(int handle, int hold)
     int result = -8;
     SNDSTREAMREQUEST* request;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     SNDSYS_entercritical();

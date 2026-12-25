@@ -146,10 +146,10 @@ All of the game's own code is split; [MATCHING.md](../MATCHING.md) has the figur
 - **Riders and AI**: `ai/boarder`, `ai/ai`, `ai/computer` and the units around them (0x100130-0x122128), then the
   control and motion units (0x1367F8-0x145CC8). All wait for this game's layout of `cBoarder` and its handler and
   state classes in `src/ai/` (points 112 and 122 of [notes/tricky_differences.md](notes/tricky_differences.md)).
-- **Front end**: `camera/bxcamera`, `tu_00168A48`, `tu_0016C090`, `tu_001720C0` and `tu_00177900` have no C++ and
+- **Front end**: `_Unknown/tu_0015AA48`, `tu_00168A48`, `tu_0016C090`, `tu_001720C0` and `tu_00177900` have no C++ and
   have not been identified in writing.
 - **Large drawing functions** in `ui/overlayman`, `ui/hudoverlay`, `ui/replayoverlay`, `render/ps2graphicsman` and
-  `main/memcard`; the replay classes in `replay/replay`; the lesson manager (`main/lessonman`).
+  `main/memcard`; the replay classes in `replay/replay`; the lesson manager (`_Unknown/tu_0012F290`).
 - **Open compiler questions**: variadic functions (notes/compiler_versions.md) and the `sq`/`lq` saves (point 125).
 
 Helpers run on Sonnet, three at most, each in its own worktree; see "Keeping up with the SSX Tricky decomp" above

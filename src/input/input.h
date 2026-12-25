@@ -20,20 +20,20 @@ public:
     };
 
     // Virtual slots in the order of the retail vtable; each takes an index into the tables.
-    virtual bool checkExact(int index);
-    virtual bool checkAny(int index);
-    virtual bool checkExactPressed(int index);
-    virtual bool checkAnyPressed(int index);
+    virtual bool func_00181730(int index);
+    virtual bool func_00181760(int index);
+    virtual bool func_00181798(int index);
+    virtual bool func_001817D0(int index);
 
     bool func_00179758(int index);
     bool func_001797A8(int index);
     int func_00179780(int index);
     int func_001797D0(int index);
     float func_001797F8(int index);
-    float readAxis(int index);
-    float getAxis(int index);
-    void setButtons(int index, unsigned int value, int others);
-    void setAxis(int index, int flags, int inverted);
+    float func_00181810(int index);
+    float func_001816D8(int index);
+    void func_001816F8(int index, unsigned int value, int others);
+    void func_00181718(int index, int flags, int inverted);
     void func_00179850(int index, int value);
     void func_0017A290(unsigned int* values, int* masks, tAxis* axes); // copies its three tables out
     void func_0017A2F8(unsigned int* values, int* masks, tAxis* axes); // the reverse
@@ -58,27 +58,27 @@ struct tInputPair {
 
 // Reads the pad config text: entries of button names turned into masks (unnamed). Only the members used by
 // decompiled code are declared.
-class cPadConfigParser {
+class cInputParserUnknown {
 public:
-    cPadConfigParser() : NumA(0), NumB(0), NumC(0) {}
-    ~cPadConfigParser() {}
+    cInputParserUnknown() : NumA(0), NumB(0), NumC(0) {}
+    ~cInputParserUnknown() {}
 
-    int loadFile(int index); // reads a button map file
-    int parseButtons(const char* names);
-    void addBool(const char* first, const char* second);
-    int getBoolButtons(int index);
-    int getBoolOthers(int index);
-    void addBoolGrab(const char* first, const char* second);
-    void addAnalog(const char* first, const char* second);
-    int getAnalogInputs(int index);
-    int getAnalogInverted(int index);
-    int getBoolGrabButtons(int index);
-    int getBoolGrabOthers(int index);
-    int skipSpace();
-    int findEntry(const char* name);
-    int isAtEnd();
-    int nextLine();
-    void parse(); // parses its text
+    int func_00181950(int index); // reads a button map file
+    int func_00181D28(const char* names);
+    void func_00181E38(const char* first, const char* second);
+    int func_00181EB0(int index);
+    int func_00181EC8(int index);
+    void func_00181EE0(const char* first, const char* second);
+    void func_00181F58(const char* first, const char* second);
+    int func_00181FD0(int index);
+    int func_00181FE8(int index);
+    int func_00182000(int index);
+    int func_00182018(int index);
+    int func_00182030();
+    int func_00181C60(const char* name);
+    int func_001820A0();
+    int func_00182100();
+    void func_001819E0(); // parses its text
 
     /* 0x00 */ const char* Text;
     /* 0x04 */ int Remaining; // characters left in Text
@@ -92,11 +92,11 @@ public:
 
 // The free functions of input.cpp that take a cInput (ai/ai calls them by these names).
 extern "C" {
-void setDefaults(cInput* input, cPadDevice* pad); // sets up the pad and the default controls
+void func_001810B0(cInput* input, cPadDevice* pad); // sets up the pad and the default controls
 int func_00181638(cInput* input, int index);
-int isAny(cInput* input, int index);
+int func_00181660(cInput* input, int index);
 int func_00181688(cInput* input, int index);
-int isAnyPressed(cInput* input, int index);
+int func_001816B0(cInput* input, int index);
 }
 
 #endif /* INPUT_INPUT_H */

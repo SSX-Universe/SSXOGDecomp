@@ -5,7 +5,7 @@
 
 extern "C" {
 int func_00232A20(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
-void MIXI_convertfloatto16(int count, const float* src, short* dest);
+void func_00232A94(int count, const float* src, short* dest);
 }
 #endif
 
@@ -29,7 +29,7 @@ extern "C" int func_00232A20(SFILTERNODE* node, int frames, short* temp, short* 
             return result;
         }
     }
-    MIXI_convertfloatto16(frames, reinterpret_cast<const float*>(temp), out);
+    func_00232A94(frames, reinterpret_cast<const float*>(temp), out);
     return frames;
 }
 #endif

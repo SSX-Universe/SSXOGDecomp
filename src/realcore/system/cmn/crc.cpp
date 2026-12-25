@@ -1,16 +1,16 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
-extern unsigned char kMemCRCTable[512];
+extern unsigned char D_002A3408[512];
 #endif
 
-INCLUDE_ASM("realcore/system/cmn/crc", MEM_checksum);
+INCLUDE_ASM("realcore/system/cmn/crc", func_0023B924);
 #ifdef SKIP_ASM
 // 53.9%: the constants and offsets still differ (scripts/behaviour_diff.py)
 // A 16-bit CRC over two byte tables.
-extern "C" unsigned int MEM_checksum(const unsigned char* data, int size)
+extern "C" unsigned int func_0023B924(const unsigned char* data, int size)
 {
-    const unsigned char* table = kMemCRCTable;
+    const unsigned char* table = D_002A3408;
     unsigned int high = 0xFB;
     unsigned int low = 0xEA;
 

@@ -23,21 +23,21 @@ struct tSleeper {
     /* 0x0 */ int tick; // when to wake it, or 0 for a free slot
     /* 0x4 */ int thread;
 };
-extern tSleeper gSleepers[256];
-extern int gMainThreadId;   // the main thread's id
-extern int threadmutex;   // the lock of gSleepers
-extern void* gEndedThreadStack; // the stack of the last thread that ended, until func_0023EED8 frees it
+extern tSleeper D_002A36C0[256];
+extern int D_002C5BF0;   // the main thread's id
+extern int D_002C5A40;   // the lock of D_002A36C0
+extern void* D_002C5A44; // the stack of the last thread that ended, until func_0023EED8 frees it
 extern int D_002C5AB4;   // the timer's ticks a second
 #endif
 
-INCLUDE_ASM("realcore/system/ps2/threads", wakeSleepers);
+INCLUDE_ASM("realcore/system/ps2/threads", func_0023E860);
 #ifdef SKIP_ASM
 // Runs in the timer interrupt. Wakes the first thread whose sleep is over (a free slot counts as one, so thread 0 is
 // woken for it) and stops being a timer client once no slot before that one is waiting.
-extern "C" void wakeSleepers(void)
+extern "C" void func_0023E860(void)
 {
     int waiting = 0;
-    tSleeper* sleeper = gSleepers;
+    tSleeper* sleeper = D_002A36C0;
 
     for (int i = 0; i < 256; i++, sleeper++) {
         if (D_002C5AA0 >= sleeper->tick) {
@@ -51,7 +51,7 @@ extern "C" void wakeSleepers(void)
         }
     }
     if (waiting == 0) {
-        TIMER_removetask(wakeSleepers);
+        TIMER_removetask(func_0023E860);
     }
 }
 #endif
@@ -60,10 +60,10 @@ INCLUDE_ASM("realcore/system/ps2/threads", THREAD_yieldticks);
 #ifdef SKIP_ASM
 extern "C" void THREAD_yieldticks(int ticks)
 {
-    tSleeper* sleeper = gSleepers;
+    tSleeper* sleeper = D_002A36C0;
 
     if (ticks > 0) {
-        takeThreadLock(threadmutex);
+        func_0023EE58(D_002C5A40);
         for (int i = 0; i < 256; i++, sleeper++) {
             if (sleeper->tick == 0) {
                 sleeper->tick = TIMER_gettick() + ticks;
@@ -71,8 +71,8 @@ extern "C" void THREAD_yieldticks(int ticks)
                 break;
             }
         }
-        TIMER_addtask(wakeSleepers);
-        func_0023EA60(threadmutex);
+        TIMER_addtask(func_0023E860);
+        func_0023EA60(D_002C5A40);
         SleepThread();
     } else {
         RotateThreadReadyQueue(128);
@@ -105,7 +105,7 @@ extern "C" int THREAD_setpriority(THREAD* thread, int priority)
     int id;
 
     if (thread == 0) {
-        id = gMainThreadId;
+        id = D_002C5BF0;
     } else if (thread == reinterpret_cast<THREAD*>(-1)) {
         id = GetThreadId();
     } else {
@@ -153,11 +153,11 @@ extern "C" int func_0023EA58(int sema)
 
 INCLUDE_ASM("realcore/system/ps2/threads", func_0023EA60);
 #ifdef SKIP_ASM
-// Releases one lock of a mutex createThreadLock made; the last one signals the semaphore.
+// Releases one lock of a mutex func_0023EE10 made; the last one signals the semaphore.
 extern "C" void func_0023EA60(int sema)
 {
-    if (--gSemaOwners[sema].count == 0) {
-        gSemaOwners[sema].owner = 0;
+    if (--D_002A3EC0[sema].count == 0) {
+        D_002A3EC0[sema].owner = 0;
         SignalSema(sema);
     }
 }
@@ -167,9 +167,9 @@ INCLUDE_ASM("realcore/system/ps2/threads", THREAD_init);
 #ifdef SKIP_ASM
 extern "C" void THREAD_init(int)
 {
-    gMainThreadId = GetThreadId();
-    ChangeThreadPriority(gMainThreadId, 100);
-    threadmutex = createThreadLock();
+    D_002C5BF0 = GetThreadId();
+    ChangeThreadPriority(D_002C5BF0, 100);
+    D_002C5A40 = func_0023EE10();
 }
 #endif
 
@@ -219,7 +219,7 @@ extern "C" int THREAD_iscurrent(THREAD* thread)
     int id = GetThreadId();
 
     if (thread == 0) {
-        return id == gMainThreadId;
+        return id == D_002C5BF0;
     }
     if (thread == reinterpret_cast<THREAD*>(-1)) {
         return 1;
@@ -236,7 +236,7 @@ extern "C" int THREAD_getpriority(THREAD* thread)
     int id;
 
     if (thread == 0) {
-        id = gMainThreadId;
+        id = D_002C5BF0;
     } else if (thread == reinterpret_cast<THREAD*>(-1)) {
         id = GetThreadId();
     } else {
@@ -297,21 +297,21 @@ extern "C" void THREAD_exit(void)
     struct ThreadParam status;
 
     ReferThreadStatus(GetThreadId(), &status);
-    while (gEndedThreadStack != 0) {
-        REAL__MEM_free(gEndedThreadStack); // func_0023EED8, inlined
-        gEndedThreadStack = 0;
+    while (D_002C5A44 != 0) {
+        REAL__MEM_free(D_002C5A44); // func_0023EED8, inlined
+        D_002C5A44 = 0;
         SYNCTASK_del(func_0023EED8);
     }
-    gEndedThreadStack = status.stack;
+    D_002C5A44 = status.stack;
     SYNCTASK_add(func_0023EED8, 0, 0);
     ExitDeleteThread();
 }
 #endif
 
-INCLUDE_ASM("realcore/system/ps2/threads", createSemaphore);
+INCLUDE_ASM("realcore/system/ps2/threads", func_0023EDC8);
 #ifdef SKIP_ASM
 // Creates a semaphore that starts taken.
-extern "C" int createSemaphore(void)
+extern "C" int func_0023EDC8(void)
 {
     struct SemaParam param;
 
@@ -329,33 +329,33 @@ extern "C" int func_0023EDF0(int sema)
 }
 #endif
 
-INCLUDE_ASM("realcore/system/ps2/threads", createThreadLock);
+INCLUDE_ASM("realcore/system/ps2/threads", func_0023EE10);
 #ifdef SKIP_ASM
 // Creates a semaphore for use as a mutex.
-extern "C" int createThreadLock(void)
+extern "C" int func_0023EE10(void)
 {
     struct SemaParam param;
 
     param.maxCount = 1;
     param.initCount = 1;
     int sema = CreateSema(&param);
-    gSemaOwners[sema].count = 0;
-    gSemaOwners[sema].owner = 0;
+    D_002A3EC0[sema].count = 0;
+    D_002A3EC0[sema].owner = 0;
     return sema;
 }
 #endif
 
-INCLUDE_ASM("realcore/system/ps2/threads", takeThreadLock);
+INCLUDE_ASM("realcore/system/ps2/threads", func_0023EE58);
 #ifdef SKIP_ASM
 // Takes the mutex; the owning thread may take it again (the lock counts).
-extern "C" void takeThreadLock(int sema)
+extern "C" void func_0023EE58(int sema)
 {
-    if (gSemaOwners[sema].owner == GetThreadId()) {
-        gSemaOwners[sema].count++;
+    if (D_002A3EC0[sema].owner == GetThreadId()) {
+        D_002A3EC0[sema].count++;
     } else {
         WaitSema(sema);
-        gSemaOwners[sema].owner = GetThreadId();
-        gSemaOwners[sema].count++;
+        D_002A3EC0[sema].owner = GetThreadId();
+        D_002A3EC0[sema].count++;
     }
 }
 #endif
@@ -365,8 +365,8 @@ INCLUDE_ASM("realcore/system/ps2/threads", func_0023EED8);
 // The synchronous task THREAD_exit queues: frees the ended thread's stack.
 extern "C" int func_0023EED8(void)
 {
-    REAL__MEM_free(gEndedThreadStack);
-    gEndedThreadStack = 0;
+    REAL__MEM_free(D_002C5A44);
+    D_002C5A44 = 0;
     SYNCTASK_del(func_0023EED8);
     return 0;
 }

@@ -16,7 +16,7 @@ extern "C" int SNDSTRM_requeststatus(int handle, SNDREQUESTSTATUS* status)
     status->currenttime = 0;
     status->timetoend = 0;
     status->timebuffered = 0;
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     if (handle < 0) {

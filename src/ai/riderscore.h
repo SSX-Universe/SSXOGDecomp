@@ -16,7 +16,7 @@ class cBxReplayFrame;
 
 // The prediction of a rider's landing, at 0x57B0 of the rider (its size isn't known, 0x70 bytes reach the next one).
 // SSX 3's name: the members and the calls are the same, but Tricky does its startLaunchIntoAir and simStep in one
-// function, startLaunchIntoAir. Base from the size and marker in its first 8 bytes and its replay functions; retail has no
+// function, func_0010E260. Base from the size and marker in its first 8 bytes and its replay functions; retail has no
 // type info for this class.
 class cAirPredictor : public cReplayRecordHeader {
 public:
@@ -33,12 +33,12 @@ public:
     float getUnknown4C() const { return Unknown4C; }
     float getUnknown50() const { return Unknown50; }
     int getUnknown40() const { return Unknown40; }
-    float getUnknown44() const { return Unknown44; } // in line in cBXAudio::Lift, through a pointer too
-    void reset();
-    void startLaunchIntoAir();
-    void updateTimes();
-    void land();
-    void writeToReplayFrame(cBxReplayFrame* frame);
+    float getUnknown44() const { return Unknown44; } // in line in cBXAudio::func_001FF988, through a pointer too
+    void func_0010E208();
+    void func_0010E260();
+    void func_0010E5E8();
+    void func_0010E618();
+    void func_0010E620(cBxReplayFrame* frame);
     void func_0010E648(cBxReplayFrame* frame);
 
     /* 0x08 */ float Unknown08; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel)
@@ -77,7 +77,7 @@ struct tRiderScoreEvent {
     /* 0x10 */ int Unknown10; // points; they pick the colour the HUD draws a landed score in
 };
 
-// The counts of a rider's run (unnamed): the part at 0x74 of cRiderMetrix, cleared in one go.
+// The counts of a rider's run (unnamed): the part at 0x74 of cAIUnknown5820, cleared in one go.
 struct tAIUnknown5894 {
     /* 0x00 */ int Unknown00; // the total of Angle30
     /* 0x04 */ int Unknown04; // the total of Angle34
@@ -142,42 +142,42 @@ struct tScoreMessage {
 
 // The rider's scoring state as this game has it (the class the rider keeps at 0x8370; src/ai/riderscore.h is SSX
 // Tricky's). 0x1A0 of it is written to the replay. Member names are descriptive.
-class cRiderMetrix {
+class cAIUnknown5820 {
 public:
-    cRiderMetrix();
-    ~cRiderMetrix() {}
-    float getCurTrickPower();
-    int getCurTrickPointsWithMult();
-    int getCurTrickPoints();
-    char* getShownTrickName(int* flag);
-    void reset();
-    float evReset();
-    float evAddPoints(int points);
-    void addTimeBonus(float value);
+    cAIUnknown5820();
+    ~cAIUnknown5820() {}
+    float func_00136A48();
+    int func_00136A70();
+    int func_00136AF0();
+    char* func_00136B58(int* flag);
+    void func_00136BA8();
+    float func_00136C30();
+    float func_00136C88(int points);
+    void func_00136D20(float value);
     void func_00136DC8(int kind, float value);
-    void showLapsLeft(int count);
+    void func_00136E58(int count);
     void func_00136E80();
     void func_00136EC8(float multiplier);
     void func_00136F98();
     void func_00136FC0(float value);
-    void evSpin(int angle);
-    void evFlip(int angle);
-    float evLateSpin(int arg);
-    float evTakeoff(int arg, int a, int b, int c);
+    void func_00136FF0(int angle);
+    void func_00137050(int angle);
+    float func_001374F0(int arg);
+    float func_001375A0(int arg, int a, int b, int c);
     void func_001377B8();
     void func_001370C8(int clip);
-    void setGrabPower(int clip);
-    void evReleaseGrab(int clip);
-    float evWipeout(bool value);
+    void func_001371F0(int clip);
+    void func_001372C8(int clip);
+    float func_00137A48(bool value);
     void func_00137AD8();
     void func_00137BC0();
-    void addTrick(const tTrickName* trick, bool bonus);
-    int roundToHalfTurn(int angle);
+    void func_00137C30(const tTrickName* trick, bool bonus);
+    int func_00137D50(int angle);
     void func_00137D98(int id);
-    int addToHistory(const tTrickName* trick);
-    void removeHUDfx(int type);
-    void addHUDfx(int type, int value, float duration);
-    int buildTrickName(tTrickName* trick, int a, int b, int c);
+    int func_00137DD8(const tTrickName* trick);
+    void func_00137E78(int type);
+    void func_00137EA0(int type, int value, float duration);
+    int func_00137FD0(tTrickName* trick, int a, int b, int c);
     void func_00138460(cBxReplayFrame* frame);
     void func_00138488(cBxReplayFrame* frame);
     bool func_00138820();

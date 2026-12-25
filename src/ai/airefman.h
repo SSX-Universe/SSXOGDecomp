@@ -8,7 +8,7 @@
 #include "bx/bxobjnode.h"
 #include "math/matrix.h"
 
-// The inline accessors of cCourseRefMan have out-of-line copies in main/courseresolve_common.
+// The inline accessors of cAIUnknownRefMan have out-of-line copies in main/courseresolve_common.
 #pragma interface
 
 // An entry of the table at 0x50 of cAIUnknownRefTable (unnamed, 0x54 bytes).
@@ -16,7 +16,7 @@ struct tAIUnknownRefEntry {
     /* 0x00 */ char Unknown00[0x54];
 };
 
-// The game's table of reference-counted objects (unnamed; the global gCourseData): its first member leads to a
+// The game's table of reference-counted objects (unnamed; the global D_00299CC8): its first member leads to a
 // block whose pointer at 0x4C is the array objects are looked up in by id.
 class cAIUnknownRefTable {
 public:
@@ -78,7 +78,7 @@ struct tAIUnknownRefTextures {
     /* 0x4 */ int Textures[1];
 };
 struct tPS2ParticleModel;
-struct tParticleInstanceRecord { // SSX 3's tParticleInstanceRecord
+struct tAIUnknownRef70 { // SSX 3's tParticleInstanceRecord
     /* 0x00 */ t4Matrix m_fmTransform;
     /* 0x40 */ union {
         int ParticleModelIndex; // resolved to a pointer
@@ -111,11 +111,11 @@ struct tAIUnknownRef48 {
         tAIUnknownRefTextures* Unknown44Textures;
     };
 };
-struct cSplineSegment;
-// A spline of the course (unnamed). This game's layout, checked against object/spline3d: the first segment is a
+struct tAIUnknownRef80;
+// A spline of the course (unnamed). This game's layout, checked against _Unknown/tu_00218710: the first segment is a
 // reference that func_002238B8 turns into a pointer on every use. object/railmannode.h's tRailResource is the same
 // record.
-struct tSplineRecord {
+struct tAIUnknownRef28 {
     /* 0x00 */ t3Vector BoundMin; // descriptive names; the box around the spline
     /* 0x0C */ t3Vector BoundMax;
     /* 0x18 */ char Unknown18[0xC];
@@ -124,9 +124,9 @@ struct tSplineRecord {
     /* 0x28 */ int NumSegments;
     /* 0x2C */ int Segment; // a reference to the first segment
 };
-// One segment of a spline (unnamed). This game's layout, checked against object/spline3d.
-struct cSplineSegment {
-    void getPos(float distance, t4vect* position, t4vect* direction) const; // the point at a distance
+// One segment of a spline (unnamed). This game's layout, checked against _Unknown/tu_00218710.
+struct tAIUnknownRef80 {
+    void func_00218710(float distance, t4vect* position, t4vect* direction) const; // the point at a distance
     int func_00218F00() const; // is its box in view?
     int isLast() const { return Unknown5A & 1; } // descriptive names
     int isFirst() const { return (Unknown5A >> 1) & 1; }
@@ -145,43 +145,43 @@ struct cSplineSegment {
 };
 
 // A sorted table of hash and value pairs (unnamed).
-struct tCourseHashEntry {
+struct tAIUnknownRefHash {
     /* 0x00 */ unsigned int Key;
     /* 0x04 */ int Value;
 };
 
 // The block at 0x80 of the header: the counts and sorted hash tables of its lookups (unnamed).
-struct tCourseHashTable {
+struct tAIUnknownRefHashBlock {
     /* 0x00 */ int Length;
     /* 0x04 */ int Count04;
     /* 0x08 */ union {
         int Offset08; // resolved to a pointer
-        tCourseHashEntry* Hashes08;
+        tAIUnknownRefHash* Hashes08;
     };
     /* 0x0C */ int Count0C;
     /* 0x10 */ union {
         int Offset10; // resolved to a pointer
-        tCourseHashEntry* Hashes10;
+        tAIUnknownRefHash* Hashes10;
     };
     /* 0x14 */ int Count14;
     /* 0x18 */ union {
         int Offset18; // resolved to a pointer
-        tCourseHashEntry* Hashes18;
+        tAIUnknownRefHash* Hashes18;
     };
     /* 0x1C */ int Count1C;
     /* 0x20 */ union {
         int Offset20; // resolved to a pointer
-        tCourseHashEntry* Hashes20;
+        tAIUnknownRefHash* Hashes20;
     };
     /* 0x24 */ int Count24;
     /* 0x28 */ union {
         int Offset28; // resolved to a pointer
-        tCourseHashEntry* Hashes28;
+        tAIUnknownRefHash* Hashes28;
     };
     /* 0x2C */ int Count2C;
     /* 0x30 */ union {
         int Offset30; // resolved to a pointer
-        tCourseHashEntry* Hashes30;
+        tAIUnknownRefHash* Hashes30;
     };
 };
 
@@ -206,12 +206,12 @@ public:
     /* 0x40 */ tAIUnknownRef0C* Unknown40;
     /* 0x44 */ tAIUnknownRef1C0* Unknown44;
     /* 0x48 */ cAIUnknownRefItem* Items;
-    /* 0x4C */ tParticleInstanceRecord* Unknown4C;
+    /* 0x4C */ tAIUnknownRef70* Unknown4C;
     /* 0x50 */ tAIUnknownRef48* Unknown50;
     /* 0x54 */ int* Unknown54;
     /* 0x58 */ tAIUnknownRef5C* Unknown58;
-    /* 0x5C */ tSplineRecord* Unknown5C;
-    /* 0x60 */ cSplineSegment* Unknown60;
+    /* 0x5C */ tAIUnknownRef28* Unknown5C;
+    /* 0x60 */ tAIUnknownRef80* Unknown60;
     /* 0x64 */ int* Unknown64;
     /* 0x68 */ void** Unknown68;
     /* 0x6C */ int Unknown6C;
@@ -219,37 +219,37 @@ public:
     /* 0x74 */ int Unknown74;
     /* 0x78 */ void** Unknown78;
     /* 0x7C */ int Unknown7C;
-    /* 0x80 */ tCourseHashTable* HashBlock;
+    /* 0x80 */ tAIUnknownRefHashBlock* HashBlock;
 };
 
-class cCourseRefMan {
+class cAIUnknownRefMan {
 public:
     tAIUnknownRefEntry* func_00254970(int index);
     void** func_002549A0(int index);
     tAIUnknownRef0C* func_002549C8(int index);
     tAIUnknownRef1C0* func_002549F8(int index);
     cAIUnknownRefItem* func_00254A28(int index);
-    tParticleInstanceRecord* func_00254A50(int index);
+    tAIUnknownRef70* func_00254A50(int index);
     tAIUnknownRef5C* func_00254A80(int index);
     tAIUnknownRef5C* func_00254AB0();
     tAIUnknownRef5C* func_00254AD0();
     tAIUnknownRef48* func_00254AF0(int index);
-    tSplineRecord* func_00254B20(int index);
-    cSplineSegment* func_00254B50(int index);
+    tAIUnknownRef28* func_00254B20(int index);
+    tAIUnknownRef80* func_00254B50(int index);
     void* func_00254B78(int index);
-    tCourseHashTable* func_00254BA8();
+    tAIUnknownRefHashBlock* func_00254BA8();
     int func_00254BB8();
-    tCourseHashEntry* func_00254BF0();
+    tAIUnknownRefHash* func_00254BF0();
     int func_00254C28();
-    tCourseHashEntry* func_00254C60();
+    tAIUnknownRefHash* func_00254C60();
     int func_00254C98();
-    tCourseHashEntry* func_00254CD0();
+    tAIUnknownRefHash* func_00254CD0();
     int func_00254D08();
-    tCourseHashEntry* func_00254D40();
+    tAIUnknownRefHash* func_00254D40();
     int func_00254D78();
-    tCourseHashEntry* func_00254DB0();
+    tAIUnknownRefHash* func_00254DB0();
     int func_00254DE8();
-    tCourseHashEntry* func_00254E20();
+    tAIUnknownRefHash* func_00254E20();
     int func_00254E58();
     int func_00254E98();
     int func_00254F30(unsigned int key);
@@ -271,9 +271,9 @@ public:
     int func_00255398() { return Header->Unknown38; }
     int func_002553A8() { return Header->Unknown7C; }
     int func_002553B8() { return Header->Unknown24; }
-    cSplineSegment* func_002553C8() { return Header->Unknown60; }
+    tAIUnknownRef80* func_002553C8() { return Header->Unknown60; }
     int func_002553D8() { return Header->Unknown20; }
-    tSplineRecord* func_002553E8() { return Header->Unknown5C; }
+    tAIUnknownRef28* func_002553E8() { return Header->Unknown5C; }
     int func_002553F8() { return Header->Unknown18; }
     int* func_00255408() { return Header->Unknown64; }
     int* func_00255418() { return Header->Unknown54; }
@@ -283,7 +283,7 @@ public:
     int func_00255458() { return Header->Unknown1C; }
     tAIUnknownRef5C* func_00255468() { return Header->Unknown58; }
     int func_00255478() { return Header->Unknown10; }
-    tParticleInstanceRecord* func_00255488() { return Header->Unknown4C; }
+    tAIUnknownRef70* func_00255488() { return Header->Unknown4C; }
     int func_00255498() { return Header->NumFogVolumes; }
     int func_002554A8() { return Header->Unknown74; }
     int func_002554B8() { return Header->Count; }
@@ -306,6 +306,6 @@ public:
 };
 
 // Binary search of a sorted hash table for a key: its index, or -1 (unnamed).
-int func_00254ED8(int low, int high, unsigned int key, tCourseHashEntry* table);
+int func_00254ED8(int low, int high, unsigned int key, tAIUnknownRefHash* table);
 
 #endif /* AI_AIREFMAN_H */

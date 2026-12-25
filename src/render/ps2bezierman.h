@@ -62,10 +62,10 @@ public:
     ~cPS2BezierMan();
     void func_001D6508(); // does nothing
     void func_001D6510(); // frees the tables
-    void InitTables(int tesselation); // builds the tables
-    void FillBasisTable(float*& table);
-    void InitPatchPool(); // allocates the patch pool and clears the lists
-    void PurgePatchPool(); // frees the patch pool
+    void func_001D6548(int tesselation); // builds the tables
+    void func_001D6820(float*& table);
+    void func_001D6918(); // allocates the patch pool and clears the lists
+    void func_001D6978(); // frees the patch pool
     void ClearPatches();
     void func_001D69C8(const t4Vector* vector, const tDrawMatrix* first, const tDrawMatrix* second, int index,
                        float value);

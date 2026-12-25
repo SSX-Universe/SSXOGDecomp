@@ -355,14 +355,14 @@ void cFont::func_001A1260(float x, float y, const char* format, ...)
     va_start(args, format);
     func_0025E858(buffer, format, args);
 
-    tARGB colour = gShapeRenderer.Colour;
-    gShapeRenderer.Colour.R = 0.0f;
-    gShapeRenderer.Colour.G = 0.0f;
-    gShapeRenderer.Colour.B = 0.0f;
+    tARGB colour = D_0028AD30.Colour;
+    D_0028AD30.Colour.R = 0.0f;
+    D_0028AD30.Colour.G = 0.0f;
+    D_0028AD30.Colour.B = 0.0f;
     text(x + 2.0f, y + 2.0f, buffer, 1.0f);
-    gShapeRenderer.Colour.R = colour.R;
-    gShapeRenderer.Colour.G = colour.G;
-    gShapeRenderer.Colour.B = colour.B;
+    D_0028AD30.Colour.R = colour.R;
+    D_0028AD30.Colour.G = colour.G;
+    D_0028AD30.Colour.B = colour.B;
     text(x, y, buffer, 1.0f);
 }
 #endif
@@ -379,14 +379,14 @@ void cFont::func_001A1368(float x, float y, const unsigned short* format, ...)
     va_start(args, format);
     USTR_vsprintf(buffer, format, args);
 
-    tARGB colour = gShapeRenderer.Colour;
-    gShapeRenderer.Colour.R = 0.0f;
-    gShapeRenderer.Colour.G = 0.0f;
-    gShapeRenderer.Colour.B = 0.0f;
+    tARGB colour = D_0028AD30.Colour;
+    D_0028AD30.Colour.R = 0.0f;
+    D_0028AD30.Colour.G = 0.0f;
+    D_0028AD30.Colour.B = 0.0f;
     text(x + 2.0f, y + 2.0f, buffer, 1.0f);
-    gShapeRenderer.Colour.R = colour.R;
-    gShapeRenderer.Colour.G = colour.G;
-    gShapeRenderer.Colour.B = colour.B;
+    D_0028AD30.Colour.R = colour.R;
+    D_0028AD30.Colour.G = colour.G;
+    D_0028AD30.Colour.B = colour.B;
     text(x, y, buffer, 1.0f);
 }
 #endif
@@ -403,14 +403,14 @@ void cFont::func_001A1470(float scale, float x, float y, const char* format, ...
     va_start(args, format);
     func_0025E858(buffer, format, args);
 
-    tARGB colour = gShapeRenderer.Colour;
-    gShapeRenderer.Colour.R = 0.0f;
-    gShapeRenderer.Colour.G = 0.0f;
-    gShapeRenderer.Colour.B = 0.0f;
+    tARGB colour = D_0028AD30.Colour;
+    D_0028AD30.Colour.R = 0.0f;
+    D_0028AD30.Colour.G = 0.0f;
+    D_0028AD30.Colour.B = 0.0f;
     text(x + 2.0f, y + 2.0f, buffer, scale);
-    gShapeRenderer.Colour.R = colour.R;
-    gShapeRenderer.Colour.G = colour.G;
-    gShapeRenderer.Colour.B = colour.B;
+    D_0028AD30.Colour.R = colour.R;
+    D_0028AD30.Colour.G = colour.G;
+    D_0028AD30.Colour.B = colour.B;
     text(x, y, buffer, scale);
 }
 #endif
@@ -427,14 +427,14 @@ void cFont::func_001A1578(float scale, float x, float y, const unsigned short* f
     va_start(args, format);
     USTR_vsprintf(buffer, format, args);
 
-    tARGB colour = gShapeRenderer.Colour;
-    gShapeRenderer.Colour.R = 0.0f;
-    gShapeRenderer.Colour.G = 0.0f;
-    gShapeRenderer.Colour.B = 0.0f;
+    tARGB colour = D_0028AD30.Colour;
+    D_0028AD30.Colour.R = 0.0f;
+    D_0028AD30.Colour.G = 0.0f;
+    D_0028AD30.Colour.B = 0.0f;
     text(x + 2.0f, y + 2.0f, buffer, scale);
-    gShapeRenderer.Colour.R = colour.R;
-    gShapeRenderer.Colour.G = colour.G;
-    gShapeRenderer.Colour.B = colour.B;
+    D_0028AD30.Colour.R = colour.R;
+    D_0028AD30.Colour.G = colour.G;
+    D_0028AD30.Colour.B = colour.B;
     text(x, y, buffer, scale);
 }
 #endif
@@ -506,7 +506,7 @@ void cFont::text(float x, float y, const char* str, float scale)
             t2Vector uv1((u + glyph->width) * scaleU, (v + glyph->height) * scaleV);
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
-                            gShapeRenderer.Unknown10, 1.0f);
+                            D_0028AD30.Unknown10, 1.0f);
             t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * centre;
             float inverseW = 1.0f / projected.w();
             projected.x() *= inverseW;
@@ -533,15 +533,15 @@ void cFont::text(float x, float y, const char* str, float scale)
     start[4] = 0x2400000000000001;
     start[5] = 0x10;
     start[6] = 0x56;
-    start[7] = static_cast<long>(static_cast<int>(gShapeRenderer.Colour.R * 128.0f)) |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.G * 128.0f)) << 8 |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.B * 128.0f)) << 16 |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.A * 128.0f)) << 24 |
+    start[7] = static_cast<long>(static_cast<int>(D_0028AD30.Colour.R * 128.0f)) |
+               static_cast<long>(static_cast<int>(D_0028AD30.Colour.G * 128.0f)) << 8 |
+               static_cast<long>(static_cast<int>(D_0028AD30.Colour.B * 128.0f)) << 16 |
+               static_cast<long>(static_cast<int>(D_0028AD30.Colour.A * 128.0f)) << 24 |
                static_cast<long>(floatBits(1.0f)) << 32;
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
     D_002913B0.VifPtr = out + 2;
-    D_002913B0.Unknown08->AddDMA(start, out, 0);
+    D_002913B0.Unknown08->func_001D39E8(start, out, 0);
 }
 #endif
 
@@ -576,7 +576,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
             t2Vector uv1((u + glyph->width) * scaleU, (v + glyph->height) * scaleV);
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
-                            gShapeRenderer.Unknown10, 1.0f);
+                            D_0028AD30.Unknown10, 1.0f);
             t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * centre;
             float inverseW = 1.0f / projected.w();
             projected.x() *= inverseW;
@@ -603,15 +603,15 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
     start[4] = 0x2400000000000001;
     start[5] = 0x10;
     start[6] = 0x56;
-    start[7] = static_cast<long>(static_cast<int>(gShapeRenderer.Colour.R * 128.0f)) |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.G * 128.0f)) << 8 |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.B * 128.0f)) << 16 |
-               static_cast<long>(static_cast<int>(gShapeRenderer.Colour.A * 128.0f)) << 24 |
+    start[7] = static_cast<long>(static_cast<int>(D_0028AD30.Colour.R * 128.0f)) |
+               static_cast<long>(static_cast<int>(D_0028AD30.Colour.G * 128.0f)) << 8 |
+               static_cast<long>(static_cast<int>(D_0028AD30.Colour.B * 128.0f)) << 16 |
+               static_cast<long>(static_cast<int>(D_0028AD30.Colour.A * 128.0f)) << 24 |
                static_cast<long>(floatBits(1.0f)) << 32;
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
     D_002913B0.VifPtr = out + 2;
-    D_002913B0.Unknown08->AddDMA(start, out, 0);
+    D_002913B0.Unknown08->func_001D39E8(start, out, 0);
 }
 #endif
 
@@ -668,9 +668,9 @@ INCLUDE_ASM("render/font", func_001A2580__FPv);
 void func_001A2580(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -683,9 +683,9 @@ INCLUDE_ASM("render/font", func_001A25E8__FPv);
 void func_001A25E8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

@@ -63,9 +63,9 @@ public:
     SphereTree();
     virtual ~SphereTree();
     void TransformRel(const t4Matrix& matrix);
-    void TransformAbs(const t4Matrix& matrix); // SSX 3's TransformAbs
+    void func_0020E858(const t4Matrix& matrix); // SSX 3's TransformAbs
     void AddOffset(const t4Vector& offset);
-    void addOffset(const t4Vector& offset); // SSX 3's MoveOffset
+    void func_0020E810(const t4Vector& offset); // SSX 3's MoveOffset
     bool IsSphereCollision(const t4Vector& center, float radius, t4Vector& hitPos, t4Vector& hitNorm);
     bool IsTreeCollision(SphereTree& other, t4Vector& hitPos, t4Vector& hitNorm);
     bool IsPlaneCollision(const t4Vector& plane, t4Vector& hitPos, t4Vector& hitNorm);

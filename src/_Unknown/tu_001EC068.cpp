@@ -1,5 +1,5 @@
 #include "common.h"
-#include "render/bxshadow.h"
+#include "_Unknown/tu_001C7E90.h"
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "math/matrix.h"
@@ -271,9 +271,9 @@ inline void setBoneMatrix(t4Matrix& m, const tUnknown1EE3E8Vector& angles, const
     float cy;
     float sz;
     float cz;
-    fSinCos(angles.x, &sx, &cx);
-    fSinCos(angles.y, &sy, &cy);
-    fSinCos(angles.z, &sz, &cz);
+    func_00218128(angles.x, &sx, &cx);
+    func_00218128(angles.y, &sy, &cy);
+    func_00218128(angles.z, &sz, &cz);
     m.Rows[0].Vector.X = cy * cz;
     m.Rows[0].Vector.Y = -cy * sz;
     m.Rows[0].Vector.Z = sy;
@@ -309,7 +309,7 @@ void func_001EC180(tUnknown1EF560* item, int parent, const tDrawMatrix* parentMa
 void func_001EC4D8(tUnknown1EF560*, const t4Matrix*, const t4Vector*, const t4Vector*);
 void func_001EC9F8(tUnknown1EF560* item, int upper, int lower, int end, const t4Vector* target,
                    tDrawMatrix* matrices);
-int FILE_loadpack(const char*, int);
+int func_00237128(const char*, int);
 }
 #include "realmem.h"
 
@@ -457,7 +457,7 @@ extern "C" void func_001EC9F8(tUnknown1EF560* item, int upper, int lower, int en
 
     float sine;
     float cosine;
-    fSinCos(bend, &sine, &cosine);
+    func_00218128(bend, &sine, &cosine);
     // Where the end is with the lower bone bent that far, and the turn of the upper bone that brings it in line.
     t4Vector reach(bones[lower].Position[0] + cosine * bones[end].Position[0], sine * bones[end].Position[0], 0.0f,
                    1.0f);
@@ -546,7 +546,7 @@ void tUnknown1EBC68::func_001EDBA8()
                 D_002913B0.VifPtr = start + 4;
                 start[1] = 0;
                 start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
-                static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 1);
+                static_cast<cPS2DrawStateMan*>(list)->func_001D39E8(start, start + 2, 1);
             }
             entry = &Entries[i];
             if (entry->Flags & 2) {
@@ -557,7 +557,7 @@ void tUnknown1EBC68::func_001EDBA8()
                 D_002913B0.VifPtr = start + 4;
                 start[1] = 0;
                 start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
-                static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 1);
+                static_cast<cPS2DrawStateMan*>(list)->func_001D39E8(start, start + 2, 1);
             }
         }
     }
@@ -1020,7 +1020,7 @@ inline void sendColour(void* list, const tARGB* colour, unsigned long second)
     packet[0] = 0x10000003;
     packet[1] = 0;
     packet[2] = second;
-    static_cast<cPS2DrawStateMan*>(list)->AddDMA(packet, packet + 8, 1);
+    static_cast<cPS2DrawStateMan*>(list)->func_001D39E8(packet, packet + 8, 1);
 }
 
 // 83.0%: register use in the two packets
@@ -1166,7 +1166,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF108__14tUnknown1EF140PCc);
 #ifdef SKIP_ASM
 void tUnknown1EF140::func_001EF108(const char* name)
 {
-    Unknown00 = FILE_loadpack(name, 0);
+    Unknown00 = func_00237128(name, 0);
     func_001EF140(reinterpret_cast<char*>(Unknown00));
 }
 #endif
@@ -1483,9 +1483,9 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF768__FPv);
 void func_001EF768(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }
@@ -1498,9 +1498,9 @@ INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF7D0__FPv);
 void func_001EF7D0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

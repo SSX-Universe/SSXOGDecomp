@@ -10,7 +10,7 @@ extern "C" int SNDSTRM_vol(int handle, int volume)
 {
     SNDSTREAMCHANNEL* stream;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     stream = SNDSTRMI_getstreamptr(handle);

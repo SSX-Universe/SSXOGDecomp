@@ -80,10 +80,10 @@ void startnextrequest(STREAMHEADERtag* stream, int priority);
 void restartstream(STREAMHEADERtag* stream, int priority);
 
 extern "C" {
-void takeThreadLock(int mutex); // lock
+void func_0023EE58(int mutex); // lock
 void func_0023EA60(int mutex); // unlock
 void func_0023EA58(int mutex); // destroy
-int createThreadLock(void);       // create
+int func_0023EE10(void);       // create
 int FILESYS_completeop(int op);
 int FILESYS_open(const char* name, int mode, int priority, void* userdata);
 int FILESYS_close(int handle, int priority, void* userdata);
@@ -137,7 +137,7 @@ inline int inbetween(char* start, char* end, char* ptr)
 inline REQUESTSTRUCTtag* getfreerequest(STREAMHEADERtag* stream)
 {
     REQUESTSTRUCTtag* req = 0;
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     if (stream->freereq != 0) {
         req = stream->freereq;
         stream->freereq = req->nextreq;
@@ -226,7 +226,7 @@ INCLUDE_ASM("realcore/file/cmn/stream", decbufferusage__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
 void decbufferusage(STREAMHEADERtag* stream, int size)
 {
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     int oldusage = stream->bufferusage;
     int usage = oldusage - size;
     stream->bufferusage = usage;
@@ -248,7 +248,7 @@ void queuerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* req)
 {
     req->nextreq = 0;
     req->active = 1;
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     if (stream->lastreq == 0) {
         req->prevreq = 0;
         stream->firstreq = req;
@@ -279,7 +279,7 @@ int parsechunks(STREAMHEADERtag* stream)
            && stream->datatail + size <= stream->dataend) {
         tapnum = filterchunk(stream, chunk);
         if (tapnum < 0) {
-            takeThreadLock(stream->mutex);
+            func_0023EE58(stream->mutex);
             cancelled = req->active == 4;
             if (!cancelled) {
                 chunk->type = -2;
@@ -288,7 +288,7 @@ int parsechunks(STREAMHEADERtag* stream)
             func_0023EA60(stream->mutex);
         } else {
             chunk->size = size | (tapnum << 24);
-            takeThreadLock(stream->mutex);
+            func_0023EE58(stream->mutex);
             cancelled = req->active == 4;
             if (!cancelled) {
                 TAPSTRUCTtag* tap = &stream->tap[tapnum - 1];
@@ -366,7 +366,7 @@ void readcallback(int op, int result, void* data)
     if (req->active == 4) {
         startnextrequest(stream, stream->priorityhigh);
     } else if (done || parsed != 0) {
-        takeThreadLock(stream->mutex);
+        func_0023EE58(stream->mutex);
         if (req->active != 4) {
             req->active = 3;
         }
@@ -385,7 +385,7 @@ void startnextrequest(STREAMHEADERtag* stream, int priority)
 {
     REQUESTSTRUCTtag* req = 0;
     int done;
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     done = advancerequest(stream);
     if (done != 0) {
         stream->state = 0;
@@ -444,7 +444,7 @@ void restartstream(STREAMHEADERtag* stream, int priority)
             break;
         }
     }
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     for (;;) {
         req = stream->firstreq;
         next = req->nextreq;
@@ -528,7 +528,7 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
     }
     stream = static_cast<STREAMHEADERtag*>(buffer);
     stream->id = 0x4D525453;
-    stream->mutex = createThreadLock();
+    stream->mutex = func_0023EE10();
     stream->requests = requests;
     stream->filters = filters;
     stream->taps = taps;
@@ -597,7 +597,7 @@ extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, in
     req->offset = offset;
     req->endType = endType;
     queuerequest(stream, req);
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     state = stream->state;
     if (state == 0) {
         stream->state = 1;
@@ -632,7 +632,7 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
     if (validatehandle(handle, &stream, &tap) != 0) {
         return;
     }
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     req = locaterequest(stream, request);
     if (req == 0 || req->active == 4) {
         done = 1;
@@ -663,7 +663,7 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
                     } else {
                         int size = chunk->size & 0xFFFFFF;
                         if ((chunk->size & 0xFF000000) == mask) {
-                            takeThreadLock(stream->mutex);
+                            func_0023EE58(stream->mutex);
                             tap->gettable -= size;
                             func_0023EA60(stream->mutex);
                             decbufferusage(stream, size);
@@ -753,7 +753,7 @@ extern "C" unsigned char* STREAM_get(int handle)
     chunk = reinterpret_cast<STREAMCHUNKHDR*>(tap->getptr);
     size = chunk->size & 0xFFFFFF;
     chunk->size = size;
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     left = tap->gettable - size;
     tap->gettable = left;
     func_0023EA60(stream->mutex);
@@ -795,7 +795,7 @@ extern "C" void STREAM_release(int handle, void* chunk)
     int size = hdr->size;
     hdr->type = -2;
     decbufferusage(stream, size);
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     state = stream->state;
     if (state == 2) {
         stream->state = 1;
@@ -827,7 +827,7 @@ extern "C" int STREAM_taprequestid(int handle)
     if (tap->gettable == 0) {
         return 0;
     }
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     ptr = tap->getptr;
     req = stream->firstreq;
     start = stream->datastart;
@@ -1003,7 +1003,7 @@ extern "C" int STREAM_queuemem(int handle, void* data, int size, int endType)
     req->endType = endType;
     req->fromMemory = 1;
     queuerequest(stream, req);
-    takeThreadLock(stream->mutex);
+    func_0023EE58(stream->mutex);
     state = stream->state;
     if (state == 0) {
         stream->state = 1;

@@ -77,7 +77,7 @@ extern tDiscFile* D_002C4EA0;                                         // the fil
 extern volatile int D_002C5AA0;                                                // the frame count
 extern int D_002C5AB4;
 extern char D_002C8FF0[]; // the program's global pointer
-extern char gCharClasses[]; // the C library's character classes; 2 is a small letter
+extern char D_002C00A1[]; // the C library's character classes; 2 is a small letter
 
 // The disc drive library's sector and directory records, as far as used.
 struct tThreadParam {
@@ -513,7 +513,7 @@ int func_0018BB30(const char* name, int unused, int* index)
         if (*src == '\\') {
             *dest = '/';
         } else {
-            *dest = ({ int c = *src; gCharClasses[c] & 2 ? c - 'a' + 'A' : c; });
+            *dest = ({ int c = *src; D_002C00A1[c] & 2 ? c - 'a' + 'A' : c; });
         }
     }
     *dest = 0;

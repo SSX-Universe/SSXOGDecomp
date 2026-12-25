@@ -6,7 +6,7 @@
 // Retail has these bodies inside their callers as well as in functions of their own.
 static inline void removerequest(int request)
 {
-    SNDSTREAMCHANNEL* stream = sndss.stream[request & 0xFF];
+    SNDSTREAMCHANNEL* stream = D_0029A7C0.stream[request & 0xFF];
     int kept = 0;
     int i;
 
@@ -129,7 +129,7 @@ static inline int numcreated(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        if (sndss.stream[i] != 0) {
+        if (D_0029A7C0.stream[i] != 0) {
             count++;
         }
     }
@@ -142,7 +142,7 @@ static inline int queue(int handle, int holdtime, const char* name, int offset, 
     SNDSTREAMREQUEST* request;
     int id;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     stream = getstream(handle);
@@ -192,7 +192,7 @@ extern "C" void SNDSTRMI_releasecallback(void* frames)
 {
     unsigned char* chunk = static_cast<unsigned char**>(frames)[-1];
 
-    STREAM_release(sndss.stream[*chunk]->streamhandle, chunk);
+    STREAM_release(D_0029A7C0.stream[*chunk]->streamhandle, chunk);
 }
 #endif
 
@@ -202,7 +202,7 @@ INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_framescallback);
 // The packet player's callback for frames it has played: counts them off the requests, and removes those that are done.
 extern "C" void SNDSTRMI_framescallback(int chan, int frames)
 {
-    SNDSTREAMCHANNEL* stream = sndss.stream[sndss.packetstream[chan]];
+    SNDSTREAMCHANNEL* stream = D_0029A7C0.stream[D_0029A7C0.packetstream[chan]];
     unsigned int played = frames;
     unsigned int extra = 0;
 
@@ -233,7 +233,7 @@ INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseheader);
 // restarts when the format or the attributes change; if it is playing, once it has run dry.
 extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
 {
-    SNDSTREAMCHANNEL* stream = sndss.stream[handle];
+    SNDSTREAMCHANNEL* stream = D_0029A7C0.stream[handle];
     SNDSTREAMREQUEST* request = &stream->Unknown00[stream->Unknown17];
     SNDSAMPLEDESC desc;
     SNDUSERDATACBINFO info;
@@ -248,8 +248,8 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
         info.size = stream->newsa.userdatasize[i];
         *reinterpret_cast<int*>(&info.Unknown0C[4]) = request->sndrequesthandle;
         i++;
-        for (j = 0; j < sndgs.numuserdataclients; j++) {
-            sndgs.userdataclient[j](&info);
+        for (j = 0; j < D_0029A808.numuserdataclients; j++) {
+            D_0029A808.userdataclient[j](&info);
         }
     }
     STREAM_release(stream->streamhandle, chunk);
@@ -277,7 +277,7 @@ INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsechunk);
 // Handles one chunk of a stream's file; 0 when it was a header.
 extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
 {
-    SNDSTREAMCHANNEL* stream = sndss.stream[handle];
+    SNDSTREAMCHANNEL* stream = D_0029A7C0.stream[handle];
     int type = *static_cast<int*>(chunk);
 
     if (type == 0x6C444353) { // "SCDl", data
@@ -309,7 +309,7 @@ extern "C" void SNDSTRMI_service(void)
 
     SNDSYS_entercritical();
     for (i = 0; i < 8; i++) {
-        SNDSTREAMCHANNEL* stream = sndss.stream[i];
+        SNDSTREAMCHANNEL* stream = D_0029A7C0.stream[i];
         int space;
         int more;
 
@@ -365,11 +365,11 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
     int packetsize;
     int i;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     for (i = 0; i < 8; i++) {
-        if (sndss.stream[i] == 0) {
+        if (D_0029A7C0.stream[i] == 0) {
         stream = static_cast<SNDSTREAMCHANNEL*>(buffer);
         next = reinterpret_cast<char*>(stream + 1);
         size -= sizeof(SNDSTREAMCHANNEL);
@@ -385,7 +385,7 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
         if (stream->packetinstancehandle < 0) {
             return stream->packetinstancehandle;
         }
-        sndss.packetstream[stream->packetinstancehandle] = i;
+        D_0029A7C0.packetstream[stream->packetinstancehandle] = i;
         if (fromtap != 0) {
             stream->fromtap = 1;
             stream->streamhandle = tap;
@@ -402,10 +402,10 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
         stream->po = *opts;
         if (numcreated() == 0) {
             iSNDserveraddclient(SNDSTRMI_service);
-            sndgs.streamrestore = reinterpret_cast<void (*)()>(SNDSTRMI_destroyall);
+            D_0029A808.streamrestore = reinterpret_cast<void (*)()>(SNDSTRMI_destroyall);
         }
         stream->newsa.ptsdata[0] = 0;
-        sndss.stream[i] = stream;
+        D_0029A7C0.stream[i] = stream;
         SNDSTRM_purge(i);
         return i;
         }
@@ -422,7 +422,7 @@ extern "C" int SNDSTRM_purge(int handle)
     SNDSTREAMCHANNEL* stream;
     int i;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     stream = getstream(handle);
@@ -467,7 +467,7 @@ extern "C" int SNDSTRM_destroy(int handle)
     SNDSTREAMCHANNEL* stream;
     int fromtap;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     stream = getstream(handle);
@@ -477,14 +477,14 @@ extern "C" int SNDSTRM_destroy(int handle)
     SNDSTRM_purge(handle);
     if (numcreated() == 1) {
         iSNDserverremoveclient(SNDSTRMI_service);
-        sndgs.streamrestore = 0;
+        D_0029A808.streamrestore = 0;
     }
     SNDPKTPLAY_destroy(stream->packetinstancehandle);
     fromtap = stream->fromtap;
     if (fromtap == 0) {
         STREAM_destroy(stream->streamhandle);
     }
-    sndss.stream[handle] = 0;
+    D_0029A7C0.stream[handle] = 0;
     return 0;
 }
 #endif

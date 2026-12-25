@@ -2,7 +2,7 @@
 
 #ifdef SKIP_ASM
 #include "memclass.h"
-extern void* gDefaultHeap;
+extern void* D_002C5AD4;
 extern "C" void func_00259AE8(void* memory);
 #endif
 
@@ -16,10 +16,10 @@ extern "C" void func_0023B3E8(void)
             MEMCLASS_remove(i);
         }
     }
-    if (gDefaultHeap != 0) {
-        func_00259AE8(gDefaultHeap);
+    if (D_002C5AD4 != 0) {
+        func_00259AE8(D_002C5AD4);
     }
-    gDefaultHeap = 0;
+    D_002C5AD4 = 0;
 }
 #endif
 
@@ -31,10 +31,10 @@ extern "C" int func_0023B458(void)
 }
 #endif
 
-INCLUDE_ASM("mem/memstd", MEM_size);
+INCLUDE_ASM("mem/memstd", func_0023B460);
 #ifdef SKIP_ASM
 // The size of an allocated block.
-extern "C" int MEM_size(void* data)
+extern "C" int func_0023B460(void* data)
 {
     return (static_cast<MEMBLOCK*>(data) - 1)->size;
 }

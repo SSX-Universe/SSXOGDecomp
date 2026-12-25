@@ -18,14 +18,14 @@ extern "C" int func_00243740(VoxDat* bank, int key)
         int b8 = func_002412A8(bank);
 
         for (i = 0; i < 4; i++) {
-            if (gEventDats[i].bank && gEventDats[i].bank->b8 == b8) {
+            if (D_002A4B40[i].bank && D_002A4B40[i].bank->b8 == b8) {
                 return result;
             }
         }
         for (i = 0; i < 4; i++) {
-            if (gEventDats[i].bank == 0) {
-                gEventDats[i].bank = bank;
-                gEventDats[i].value = key;
+            if (D_002A4B40[i].bank == 0) {
+                D_002A4B40[i].bank = bank;
+                D_002A4B40[i].value = key;
                 result = 1;
                 break;
             }

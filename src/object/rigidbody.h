@@ -30,8 +30,8 @@ public:
 class cRigidBody : public cRigidBodyState {
 public:
     cRigidBody();
-    void move(const t4Vector& offset); // moves the body
-    void func_00145C18(const t4Vector& offset); // ai/motion/wipeoutmotion's copy of it
+    void func_0012F0D0(const t4Vector& offset); // moves the body
+    void func_00145C18(const t4Vector& offset); // _Unknown/tu_00141778's copy of it
     void setW(const t4Vector& w); // PSP name
     // Bounces the body off a surface at a point with the given normal (PSP name).
     void rigidImpact(float elastic, float friction, const t4Vector& hitP, const t4Vector& hitN);

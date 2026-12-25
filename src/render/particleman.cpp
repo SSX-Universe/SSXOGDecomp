@@ -76,9 +76,9 @@ cParticleMan::~cParticleMan()
 }
 #endif
 
-INCLUDE_ASM("render/particleman", allocParticle__12cParticleMan);
+INCLUDE_ASM("render/particleman", func_001E0968__12cParticleMan);
 #ifdef SKIP_ASM
-tDynamicParticle* cParticleMan::allocParticle()
+tDynamicParticle* cParticleMan::func_001E0968()
 {
     if (!FreeCount) {
         return 0;
@@ -94,9 +94,9 @@ tDynamicParticle* cParticleMan::allocParticle()
 }
 #endif
 
-INCLUDE_ASM("render/particleman", freeParticle__12cParticleManP16tDynamicParticle);
+INCLUDE_ASM("render/particleman", func_001E09B0__12cParticleManP16tDynamicParticle);
 #ifdef SKIP_ASM
-int cParticleMan::freeParticle(tDynamicParticle* particle)
+int cParticleMan::func_001E09B0(tDynamicParticle* particle)
 {
     ASSERT(FreeCount < 500);
     if (FreeList) {
@@ -113,9 +113,9 @@ int cParticleMan::freeParticle(tDynamicParticle* particle)
 }
 #endif
 
-INCLUDE_ASM("render/particleman", addSlot__12cParticleManPC17tParticleSettings);
+INCLUDE_ASM("render/particleman", func_001E0A00__12cParticleManPC17tParticleSettings);
 #ifdef SKIP_ASM
-int cParticleMan::addSlot(const tParticleSettings* settings)
+int cParticleMan::func_001E0A00(const tParticleSettings* settings)
 {
     if (ActiveSlots >= 12) {
         return -1;
@@ -138,14 +138,14 @@ int cParticleMan::addSlot(const tParticleSettings* settings)
 }
 #endif
 
-INCLUDE_ASM("render/particleman", getSettings__12cParticleMani);
+INCLUDE_ASM("render/particleman", func_001E0AA8__12cParticleMani);
 #ifdef SKIP_ASM
 // 59%: retail computes the slot and reads ActiveSlots before the range test
-tParticleSettings* cParticleMan::getSettings(int index)
+tParticleSettings* cParticleMan::func_001E0AA8(int index)
 {
     ASSERT(ActiveSlots);
     ASSERT(static_cast<unsigned int>(index) < 12);
-    // Retail accepts 12 here, although addSlot only allocates indices 0 through 11.
+    // Retail accepts 12 here, although func_001E0A00 only allocates indices 0 through 11.
     if (index < 0 || index > 12 || !Slots[index].Active) {
         return 0;
     }
@@ -177,7 +177,7 @@ int cParticleMan::func_001E0AE8(int index)
         tDynamicParticle* particle = Slots[index].Head;
         while (particle) {
             tDynamicParticle* next = particle->Next;
-            freeParticle(particle);
+            func_001E09B0(particle);
             particle = next;
         }
         Slots[index].Count = 0;
@@ -189,11 +189,11 @@ int cParticleMan::func_001E0AE8(int index)
 }
 #endif
 
-INCLUDE_ASM("render/particleman", updateSlot__12cParticleManiRC8t4VectorT2);
+INCLUDE_ASM("render/particleman", func_001E0BB8__12cParticleManiRC8t4VectorT2);
 #ifdef SKIP_ASM
 // 95%: retail computes the slot and reads ActiveSlots before the range test
 // Moves an emitter to position, moves its particles on a tick, removes those whose time is up and makes new ones.
-int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector& velocity)
+int cParticleMan::func_001E0BB8(int index, const t4Vector& position, const t4Vector& velocity)
 {
     ASSERT(index < 12);
     if (!ActiveSlots || !Slots[index].Active) {
@@ -221,7 +221,7 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
                 particle->Next->Prev = particle->Prev;
             }
             tDynamicParticle* next = particle->Next;
-            freeParticle(particle);
+            func_001E09B0(particle);
             particle = next;
             slot->Count--;
         } else {
@@ -247,7 +247,7 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
         t4Vector endColour;
         startColour = settings->StartColour + settings->StartColourR * frand(-1.0f, 1.0f);
         endColour = settings->EndColour + settings->EndColourR * frand(-1.0f, 1.0f);
-        particle = allocParticle();
+        particle = func_001E0968();
         if (!particle) {
             return 1;
         }
@@ -308,9 +308,9 @@ void cParticleMan::update()
 }
 #endif
 
-INCLUDE_ASM("render/particleman", render__12cParticleMan);
+INCLUDE_ASM("render/particleman", func_00186DC8__12cParticleMan);
 #ifdef SKIP_ASM
-void cParticleMan::render()
+void cParticleMan::func_00186DC8()
 {
     if (ActiveSlots) {
         D_00295E90.func_0011ED48(3);
@@ -392,9 +392,9 @@ INCLUDE_ASM("render/particleman", func_001E1458__FPv);
 void func_001E1458(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

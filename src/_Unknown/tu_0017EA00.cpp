@@ -6,13 +6,13 @@
 #include "render/unknown295e90.h"
 #include "fe/fe3dscreen.h"
 #include "main/gametable.h"
-extern cGameData gGameData;
+extern tAIUnknownTable D_0027A598;
 #include "bxassert.h"
 #include "realmem.h"
 #include "main/loadmodules.h"
 #include "render/unknown337fe8.h"
 extern cUnknown295E90 D_00295E90;
-extern c2DRender gShapeRenderer;
+extern cUnknown337FE8 D_0028AD30;
 extern int D_00284118[];
 extern int D_00284DF0[];
 extern int D_00284E18[];
@@ -37,8 +37,8 @@ struct tFE3DTrickName { // descriptive name
     const char* Name;
     int Kind;
 };
-class cCourseData;
-extern cCourseData gCourseData;
+class cObjUnknown346488;
+extern cObjUnknown346488 D_00299CC8;
 extern cBXAudio* D_002C56E8;
 extern tFE3DTrickMark D_00284EA8[13];
 extern tFE3DTrickName D_00284128[];
@@ -58,8 +58,8 @@ void func_00165A98(float* value, float* period);
 void func_00165AB0(float value, float period);
 void func_00165AC0(float delta, float period);
 float func_00165B08(float from, float to);
-float fSin(float angle);
-float fCos(float angle);
+float func_00218240(float angle);
+float func_00218328(float angle);
 unsigned short* func_0019A998(int id);
 extern "C" {
 void USTR_copy(unsigned short* to, const unsigned short* from);
@@ -85,7 +85,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 cFE3DLoadScreen::~cFE3DLoadScreen()
 {
-    if (gGameData.Unknown073C) {
+    if (D_0027A598.Unknown073C) {
         D_002913B0.Unknown13C4 = 1;
     } else {
         D_002913B0.Unknown13C4 = 0;
@@ -118,7 +118,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016DC60__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 int cFE3DLoadScreen::func_0016DC60()
 {
-    if (D_002C56E8->isNarratorDone()) {
+    if (D_002C56E8->func_001F87D8()) {
         UnknownB3C->func_00168290();
     }
     return 0;
@@ -141,8 +141,8 @@ void cFE3DLoadScreen::func_0016CF98(int arg)
     if (UnknownB3C->Unknown4EC == 2) {
         D_00295E90.func_0011ECD8(-1, 1);
         D_00295E90.func_0011ED48(3);
-        gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-        gShapeRenderer.drawRect(-400.0f, -300.0f, 800.0f, 600.0f);
+        D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+        D_0028AD30.func_0019F6D8(-400.0f, -300.0f, 800.0f, 600.0f);
     }
 }
 #endif
@@ -174,12 +174,12 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
     : cFE3DRiderScreen(module)
 {
     UnknownB38 = 6;
-    UnknownBA0 = D_00284E18[gGameData.func_00154C60(player)];
+    UnknownBA0 = D_00284E18[D_0027A598.func_00154C60(player)];
     ASSERT(UnknownBA0 < 8);
     UnknownBA4 = 0;
     UnknownBAC = 0;
     UnknownBB0 = 0;
-    UnknownC80 = reinterpret_cast<tFE3DTrickBits*>(gGameData.func_00154A38(player));
+    UnknownC80 = reinterpret_cast<tFE3DTrickBits*>(D_0027A598.func_00154A38(player));
     UnknownBB4 = 0;
     UnknownC88 = 0;
     UnknownC8C = 0;
@@ -220,7 +220,7 @@ extern "C" void func_0017EE28(cFE3DScreen* screen, int from, int to)
     char* materials[2];
     for (int i = 0; i < 2; i++) {
         int index = *reinterpret_cast<int*>(*reinterpret_cast<char**>(objects[i] + 0x4C) + 0xCC);
-        char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x18)
+        char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(&D_00299CC8) + 0x18)
                                                 + index * 8);
         materials[i] = *reinterpret_cast<char**>(entry + 0x24);
     }
@@ -314,7 +314,7 @@ void cFE3DCharFlipbookScreen::func_00170A90()
     for (int j = 0; j < 10; j++) {
         cFE3DObject* object = func_0016DD88(D_00284DC8[j]);
         int index = *reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(object) + 0x4C) + 0xCC);
-        char* data = reinterpret_cast<char*>(&gCourseData);
+        char* data = reinterpret_cast<char*>(&D_00299CC8);
         char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(data + 0x18) + index * 8);
         char* material = *reinterpret_cast<char**>(entry + 0x24);
         int texture = *reinterpret_cast<int*>(material + 0x24);
@@ -613,7 +613,7 @@ int cFE3DCharFlipbookScreen::func_0016DC60()
         float period;
         func_00165A98(&value, &period);
         func_00165AC0(0.0f, 5.0f);
-        float wave = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+        float wave = func_00218240(func_00165B08(0.0f, 6.2831855f) * 4.0f);
         float pulse = (wave + 1.0f) / 11.0f + 1.01f;
         func_0016E100(D_00284DC8[UnknownBA4 - UnknownBAC]);
         func_0016E340(-1, pulse);
@@ -816,16 +816,16 @@ extern "C" void func_001808C8(cFE3DCharFlipbookScreen* screen)
     D_00295E90.View++;
     D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = reinterpret_cast<cFont*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x400);
     func_001A1260__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
-    float turn = fCos(*reinterpret_cast<float*>(screen->UnknownC98) * 1.5707964f) * 40.5f;
+    float turn = func_00218328(*reinterpret_cast<float*>(screen->UnknownC98) * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
     D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(screen->UnknownB3C) + 0x468), 1);
-    gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-    gShapeRenderer.func_0019FB08(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    gShapeRenderer.func_0019FB08(x, 354.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
+    D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.func_0019FB08(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
+    D_0028AD30.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    D_0028AD30.func_0019FB08(x, 354.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     func_00131848(&D_00295E90);
 }
 #endif

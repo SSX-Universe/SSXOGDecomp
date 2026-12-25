@@ -11,7 +11,7 @@ extern "C" int SNDSTRM_pitchmult(int handle, int pitch)
 {
     SNDSTREAMCHANNEL* stream;
 
-    if (!sndgs.installed) {
+    if (!D_0029A808.installed) {
         return -10;
     }
     stream = SNDSTRMI_getstreamptr(handle);

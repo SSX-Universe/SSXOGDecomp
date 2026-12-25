@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_internal.h"
 
-extern int systaskadded[]; // whether SNDREAL_systemtask is added yet
+extern int D_0029A7B8[]; // whether SNDREAL_systemtask is added yet
 extern "C" void SYNCTASK_add(int (*task)(void), int, int);
 extern "C" int SNDREAL_systemtask(void);
 #endif
@@ -12,7 +12,7 @@ INCLUDE_ASM("snd/cmn/ssysreal", SNDSYS_inited);
 #ifdef SKIP_ASM
 extern "C" int SNDSYS_inited(void)
 {
-    return sndgs.installed;
+    return D_0029A808.installed;
 }
 #endif
 
@@ -20,9 +20,9 @@ INCLUDE_ASM("snd/cmn/ssysreal", SNDSYS_vectortoreal);
 #ifdef SKIP_ASM
 extern "C" int SNDSYS_vectortoreal(void)
 {
-    if (systaskadded[0] == 0) {
+    if (D_0029A7B8[0] == 0) {
         SYNCTASK_add(SNDREAL_systemtask, 0, 1);
-        systaskadded[0] = 1;
+        D_0029A7B8[0] = 1;
     }
     return 0;
 }

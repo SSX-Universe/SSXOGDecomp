@@ -463,7 +463,7 @@ INCLUDE_ASM("util/huffread", HUFF_about);
 #ifdef SKIP_ASM
 CODEXABOUT* HUFF_about()
 {
-    CODEXABOUT* info = static_cast<CODEXABOUT*>(MEM_allocsize(sizeof(CODEXABOUT)));
+    CODEXABOUT* info = static_cast<CODEXABOUT*>(func_0023A400(sizeof(CODEXABOUT)));
     if (info) {
         memset(info, 0, sizeof(CODEXABOUT));
         info->signature = 0x48554646; // 'HUFF'

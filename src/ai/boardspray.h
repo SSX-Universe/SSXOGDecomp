@@ -32,12 +32,12 @@ struct tBoardSprayParticle0 {
     /* 0x68 */ char Unknown68[8];
 };
 
-class cSnowPuffs {
+class cAIUnknown3E0Part0 {
 public:
-    cSnowPuffs();
-    ~cSnowPuffs();
-    void reset(); // empties the ring
-    void update(cBoarder* boarder);
+    cAIUnknown3E0Part0();
+    ~cAIUnknown3E0Part0();
+    void func_00117C30(); // empties the ring
+    void func_00117C40(cBoarder* boarder);
     void func_001180F0();
 
     /* 0x0000 */ t4Vector Unknown0000; // where the last particle was made
@@ -58,16 +58,16 @@ struct tBoardSprayParticle1C20 {
     /* 0x9C */ int Unknown9C;
 };
 
-class cCarveSpray {
+class cAIUnknown3E0Part1C20 {
 public:
-    cCarveSpray();
-    void reset(); // empties the ring
-    void update(cBoarder* boarder);
+    cAIUnknown3E0Part1C20();
+    void func_00118CF0(); // empties the ring
+    void func_00118D08(cBoarder* boarder);
     void func_001198D8();
     // Adds a particle of about this colour.
-    void addParticle(const tBoarderRenderVector& colour, int arg);
+    void func_001196F0(const tBoarderRenderVector& colour, int arg);
     // Lays out the points and velocities of the next particle.
-    void placeNewest(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
+    void func_00119468(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
                        const t4Vector& velocity, float width, float alpha);
 
     /* 0x0000 */ int Unknown0000; // whether the trail is being made
@@ -96,11 +96,11 @@ struct tBoardSprayParticle4B60 {
     /* 0x148 */ char Unknown148[8];
 };
 
-class cBoardEmitters {
+class cAIUnknown3E0Part4B60 {
 public:
-    cBoardEmitters();
-    void reset(); // empties the ring
-    void update(cBoarder* boarder);
+    cAIUnknown3E0Part4B60();
+    void func_00119DE8(); // empties the ring
+    void func_00119E38(cBoarder* boarder);
     void func_0011AEB0();
 
     /* 0x0000 */ int Unknown0000;
@@ -134,7 +134,7 @@ struct tAIUnknownTrail {
 };
 
 // The trail: a ring of up to 100 records.
-class cBoardTrailRing {
+class cAIUnknown3E0Part8020 {
 public:
     // Descriptive name: fades the oldest records.
     void fadeEnd(int count)
@@ -155,12 +155,12 @@ public:
             }
         }
     }
-    cBoardTrailRing();
-    void reset();
-    float getLight(cBoarderHandler* handler, const t4Vector& direction);
-    void update(cBoarder* boarder);
+    cAIUnknown3E0Part8020();
+    void func_0011B050();
+    float func_0011B0F0(cBoarderHandler* handler, const t4Vector& direction);
+    void func_0011B180(cBoarder* boarder);
     void func_0011BD30();
-    void renderSide(int side);
+    void func_0011BE88(int side);
 
     /* 0x0000 */ tAIUnknownTrail Current;
     /* 0x0040 */ tAIUnknownTrail Records[100];
@@ -177,8 +177,8 @@ public:
 };
 
 // A strip of 25 points along each of the board's edges, five of them (unnamed). Size 0x3C0.
-struct tSnowStrip {
-    tSnowStrip() {}
+struct tBoardSprayStrip {
+    tBoardSprayStrip() {}
 
     /* 0x000 */ t4Vector Unknown000[25]; // where the points started, from Unknown320
     /* 0x190 */ t4Vector Unknown190[25]; // their velocities
@@ -192,28 +192,28 @@ struct tSnowStrip {
 };
 
 // The object at 0x970 of the fifth part, named after its place in the effects object. Size 0x12E0.
-class cSnowStrips {
+class cAIUnknown3E0PartA320 {
 public:
-    cSnowStrips();
-    void reset(); // empties it
-    void addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
+    cAIUnknown3E0PartA320();
+    void func_001154D8(); // empties it
+    void func_00115AE0(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void func_00116A28();
     void func_00115FC8(cBoarder* boarder, float amount);
     // Two shapes of a strip: an arch and a fan.
-    void func_001154F0(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
+    void func_001154F0(tBoardSprayStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
                        float jitter, float alpha, float along);
-    void func_001157F0(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
+    void func_001157F0(tBoardSprayStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
                        const t4Vector& across, float width, float alpha, float along);
     // Where a point of a strip is, a time after the strip's age.
-    t4Vector getPoint(const tSnowStrip* strip, int index, float time);
-    void update(cBoarder* boarder);
+    t4Vector func_001168A0(const tBoardSprayStrip* strip, int index, float time);
+    void func_00116378(cBoarder* boarder);
 
     /* 0x0000 */ t4Vector Unknown0000; // where the last strip was laid
     /* 0x0010 */ float Unknown0010;
     /* 0x0014 */ float Unknown0014; // the time to the next strip
     /* 0x0018 */ int Unknown0018;   // the strips in use
     /* 0x001C */ int Unknown001C;   // the newest one
-    /* 0x0020 */ tSnowStrip Unknown0020[5];
+    /* 0x0020 */ tBoardSprayStrip Unknown0020[5];
 };
 
 // One particle of the fifth ring (unnamed). Size 0x50.
@@ -228,15 +228,15 @@ struct tBoardSprayParticle99B0 {
     /* 0x4C */ char Unknown4C[4];
 };
 
-class cSnowBursts {
+class cAIUnknown3E0Part99B0 {
 public:
-    cSnowBursts();
-    void reset(); // empties it
-    void addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
+    cAIUnknown3E0Part99B0();
+    void func_001170D0(); // empties it
+    void func_00117108(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void func_001171D8(cBoarder* boarder, float speed);
     void func_00117788(cBoarder* boarder);
     void func_00117950();
-    void addParticle(const tBoarderRenderVector& colour, const t4Vector& position, const t4Vector& a,
+    void func_001173E0(const tBoarderRenderVector& colour, const t4Vector& position, const t4Vector& a,
                        const t4Vector& b, float amount);
 
     /* 0x0000 */ tBoardSprayParticle99B0 Unknown0000[30];
@@ -244,7 +244,7 @@ public:
     /* 0x0964 */ int Unknown0964;
     /* 0x0968 */ float Unknown0968;
     /* 0x096C */ float Unknown096C;
-    /* 0x0970 */ cSnowStrips Unknown0970;
+    /* 0x0970 */ cAIUnknown3E0PartA320 Unknown0970;
 };
 
 // One particle of the sixth ring (unnamed). Size 0x34.
@@ -261,12 +261,12 @@ struct tBoardSprayParticleB600 {
     /* 0x30 */ float Unknown30; // its size at the end
 };
 
-class cPowderPuffs {
+class cAIUnknown3E0PartB600 {
 public:
-    cPowderPuffs();
-    ~cPowderPuffs();
-    void reset(); // empties the ring
-    void update(cBoarder* boarder);
+    cAIUnknown3E0PartB600();
+    ~cAIUnknown3E0PartB600();
+    void func_001183B0(); // empties the ring
+    void func_001183C0(cBoarder* boarder);
     void func_001189A8();
 
     /* 0x0000 */ t4Vector Unknown0000; // where the particles come from
@@ -281,20 +281,20 @@ public:
 };
 
 // The effects object at 0x3E0 of cBoarderRender (unnamed; its allocation is called "BoardSpray"). Size 0xC360.
-class cBoardSpray {
+class cAIUnknown3E0 {
 public:
-    void update(cBoarder* boarder);
-    void render();
-    void reset();
-    void addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    void addLanding(cBoarder* boarder, float speed);
+    void func_0011CD10(cBoarder* boarder);
+    void func_0011CDC0();
+    void func_0011CE48();
+    void func_0011CEA0(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
+    void func_0011CEB0(cBoarder* boarder, float speed);
 
-    /* 0x0000 */ cSnowPuffs Unknown0000;
-    /* 0x1C20 */ cCarveSpray Unknown1C20;
-    /* 0x4B60 */ cBoardEmitters Unknown4B60;
-    /* 0x8020 */ cBoardTrailRing Unknown8020;
-    /* 0x99B0 */ cSnowBursts Unknown99B0;
-    /* 0xB600 */ cPowderPuffs UnknownB600;
+    /* 0x0000 */ cAIUnknown3E0Part0 Unknown0000;
+    /* 0x1C20 */ cAIUnknown3E0Part1C20 Unknown1C20;
+    /* 0x4B60 */ cAIUnknown3E0Part4B60 Unknown4B60;
+    /* 0x8020 */ cAIUnknown3E0Part8020 Unknown8020;
+    /* 0x99B0 */ cAIUnknown3E0Part99B0 Unknown99B0;
+    /* 0xB600 */ cAIUnknown3E0PartB600 UnknownB600;
 };
 
 #endif /* AI_BOARDSPRAY_H */

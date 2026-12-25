@@ -12,10 +12,10 @@ class cUnknownTextTable;
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
 }
-int libc__strlen(const char* text); // the length of a text
-int textLength(const unsigned short* text); // the length of a 16-bit text
+int func_0025BCF8(const char* text); // the length of a text
+int func_0019A7C0(const unsigned short* text); // the length of a 16-bit text
 unsigned short* func_0019A7F8(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
-unsigned short* widenText(unsigned short* out, const char* text); // widens a string
+unsigned short* func_0019A830(unsigned short* out, const char* text); // widens a string
 void func_0019A8F0(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
 const unsigned short* func_0019A998(int id); // the text of a string id without its quotes
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
@@ -39,8 +39,8 @@ extern int D_002C582C;
 // Shift-JIS tables: the first code and first character of the digits, capitals and small letters, the codes of the
 // punctuation from the space on, and the characters of the 0x81 row from 0x8140 on.
 extern const unsigned short D_00298720[3][2];
-extern const unsigned short kSjisPunctuation[];
-extern const char kSJISPunctuationToAscii[];
+extern const unsigned short D_00298730[];
+extern const char D_00298778[];
 // The second byte the digits, capitals and small letters start at in the 0x82 row, each with its first character.
 extern const unsigned char D_002C5878[3][2];
 
@@ -61,12 +61,12 @@ struct tMemCardIconSys {
     /* 0x184 */ char DeleteIcon[0x40];
     /* 0x1C4 */ char Unknown1C4[0x200];
 };
-extern tMemCardIconSys gMemCardIconSys;
+extern tMemCardIconSys D_002987D0;
 // The colours and lights the icon.sys is given.
-extern const char kMemCardIconBgColour[0x40];
-extern const char kMemCardIconLightDir[0x30];
-extern const char kMemCardIconLightColour[0x30];
-extern const char kMemCardIconAmbient[0x10];
+extern const char D_00298670[0x40];
+extern const char D_002986B0[0x30];
+extern const char D_002986E0[0x30];
+extern const char D_00298710[0x10];
 int ASYNCFILE_load(const char* name, int flags);
 int ASYNCFILE_release(int handle, void** data, int* size);
 int ASYNCFILE_getstatus(int handle);
@@ -206,7 +206,7 @@ int cPS2MemCard::GetNumFiles()
 {
     int count = 0;
     for (int i = 0; i < MaxFiles; i++) {
-        if (libc__strlen(Files[i].Name)) {
+        if (func_0025BCF8(Files[i].Name)) {
             count++;
         }
     }
@@ -450,20 +450,20 @@ void cPS2MemCard::SetState(int state)
         break;
     case 31:
         Unknown40 = 1;
-        MEM_fill(&gMemCardIconSys, 0, sizeof(gMemCardIconSys));
-        strcpy(gMemCardIconSys.Head, "PS2D");
-        AsciiToShiftJIS(this, gMemCardIconSys.Title, TitleString);
-        gMemCardIconSys.LineBreak = Unknown08;
-        gMemCardIconSys.Transparency = 0x60;
-        MEM_copy(gMemCardIconSys.BackColour, kMemCardIconBgColour, sizeof(gMemCardIconSys.BackColour));
-        MEM_copy(gMemCardIconSys.LightDirection, kMemCardIconLightDir, sizeof(gMemCardIconSys.LightDirection));
-        MEM_copy(gMemCardIconSys.LightColour, kMemCardIconLightColour, sizeof(gMemCardIconSys.LightColour));
-        MEM_copy(gMemCardIconSys.Ambient, kMemCardIconAmbient, sizeof(gMemCardIconSys.Ambient));
-        strcpy(gMemCardIconSys.ListIcon, "ssx1.ico");
-        strcpy(gMemCardIconSys.CopyIcon, "ssx2.ico");
-        strcpy(gMemCardIconSys.DeleteIcon, "ssx3.ico");
-        D_002C5828 = func_00251500(Unknown18, &gMemCardIconSys, sizeof(gMemCardIconSys));
-        Unknown2C = sizeof(gMemCardIconSys);
+        MEM_fill(&D_002987D0, 0, sizeof(D_002987D0));
+        strcpy(D_002987D0.Head, "PS2D");
+        AsciiToShiftJIS(this, D_002987D0.Title, TitleString);
+        D_002987D0.LineBreak = Unknown08;
+        D_002987D0.Transparency = 0x60;
+        MEM_copy(D_002987D0.BackColour, D_00298670, sizeof(D_002987D0.BackColour));
+        MEM_copy(D_002987D0.LightDirection, D_002986B0, sizeof(D_002987D0.LightDirection));
+        MEM_copy(D_002987D0.LightColour, D_002986E0, sizeof(D_002987D0.LightColour));
+        MEM_copy(D_002987D0.Ambient, D_00298710, sizeof(D_002987D0.Ambient));
+        strcpy(D_002987D0.ListIcon, "ssx1.ico");
+        strcpy(D_002987D0.CopyIcon, "ssx2.ico");
+        strcpy(D_002987D0.DeleteIcon, "ssx3.ico");
+        D_002C5828 = func_00251500(Unknown18, &D_002987D0, sizeof(D_002987D0));
+        Unknown2C = sizeof(D_002987D0);
         if (D_002C5828 < 0) {
             SetState(1);
         }
@@ -631,7 +631,7 @@ void cPS2MemCard::SetState(int state)
         }
         break;
     case 9:
-        D_002C5828 = func_00251428(Unknown18, &gMemCardIconSys, sizeof(gMemCardIconSys));
+        D_002C5828 = func_00251428(Unknown18, &D_002987D0, sizeof(D_002987D0));
         if (D_002C5828 < 0) {
             SetBrokenFile(Unknown34);
             SetState(0xC);
@@ -845,7 +845,7 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
     ASSERT(device >= 0 && device < 2);
     if (!Devices[device].Formatted) {
         if (!IsAvailable(device) || State == 3) {
-            widenText(text, "");
+            func_0019A830(text, "");
         } else {
             func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x8C));
         }
@@ -866,7 +866,7 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
         break;
     }
     default:
-        widenText(text, "--");
+        func_0019A830(text, "--");
         break;
     }
 }
@@ -908,7 +908,7 @@ void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
 
     ASSERT(slot >= 0 && slot < MaxFiles);
     if (State == 3 || isReadingDir()) {
-        widenText(text, "");
+        func_0019A830(text, "");
     } else if (IsAvailable(Device)) {
         if (!IsFormatted(Device)) {
             func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x91));
@@ -924,7 +924,7 @@ void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
     } else {
         func_0019A7F8(text, func_00234E80(D_002852F8.TextTable, 0x7E));
     }
-    ASSERT(textLength(text) <= 0x20);
+    ASSERT(func_0019A7C0(text) <= 0x20);
     text[0x20] = 0;
     func_0019A7F8(title, text);
 }
@@ -934,8 +934,8 @@ INCLUDE_ASM("util/bxps2memcard", SetTitleString__11cPS2MemCardPCc);
 #ifdef SKIP_ASM
 void cPS2MemCard::SetTitleString(const char* title)
 {
-    ASSERT(libc__strlen(title) <= 0x20);
-    widenText(TitleString, title);
+    ASSERT(func_0025BCF8(title) <= 0x20);
+    func_0019A830(TitleString, title);
 }
 #endif
 
@@ -944,7 +944,7 @@ INCLUDE_ASM("util/bxps2memcard", HasFileName__11cPS2MemCardi);
 bool cPS2MemCard::HasFileName(int slot)
 {
     ASSERT(slot >= 0 && slot < MaxFiles);
-    return libc__strlen(Files[slot].Name) != 0;
+    return func_0025BCF8(Files[slot].Name) != 0;
 }
 #endif
 
@@ -1149,7 +1149,7 @@ void cPS2MemCard::Update()
         for (int i = 0; i < MaxFiles; i++) {
             unsigned char last = i + '1';
             for (int j = 0; j < Unknown68; j++) {
-                int length = libc__strlen(DirEntries[j].Name);
+                int length = func_0025BCF8(DirEntries[j].Name);
                 if (length && static_cast<unsigned char>(DirEntries[j].Name[length - 1]) == last) {
                     libc__strcpy_newlib_(Files[i].Name, DirEntries[j].Name);
                     break;
@@ -1164,7 +1164,7 @@ void cPS2MemCard::Update()
         SetState(9);
         return;
     case 9:
-        ShiftJISToAscii(this, Files[Unknown34].Title, reinterpret_cast<const short*>(gMemCardIconSys.Title));
+        ShiftJISToAscii(this, Files[Unknown34].Title, reinterpret_cast<const short*>(D_002987D0.Title));
         SetState(8);
         return;
     case 8:
@@ -1344,7 +1344,7 @@ INCLUDE_ASM("util/bxps2memcard", AsciiToShiftJIS__FPvPUsPCUs);
 #ifdef SKIP_ASM
 void AsciiToShiftJIS(void*, unsigned short* dest, const unsigned short* src)
 {
-    ASSERT(libc__strlen(reinterpret_cast<const char*>(src)) <= 0x20);
+    ASSERT(func_0025BCF8(reinterpret_cast<const char*>(src)) <= 0x20);
     while (*src != 0) {
         *dest++ = asciiToShiftJIS(*src++);
     }
@@ -1356,7 +1356,7 @@ INCLUDE_ASM("util/bxps2memcard", ShiftJISToAscii__FPvPUsPCs);
 #ifdef SKIP_ASM
 void ShiftJISToAscii(void*, unsigned short* dest, const short* src)
 {
-    ASSERT(textLength(reinterpret_cast<const unsigned short*>(src)) <= 0x20);
+    ASSERT(func_0019A7C0(reinterpret_cast<const unsigned short*>(src)) <= 0x20);
     while (*src != 0) {
         *dest++ = shiftJISToAscii(*src++);
     }
@@ -1392,7 +1392,7 @@ short asciiToShiftJIS(unsigned char c)
         return 0;
     }
     if (offset != 0) {
-        code = kSjisPunctuation[c - (offset + 0x1F)];
+        code = D_00298730[c - (offset + 0x1F)];
     } else {
         code = D_00298720[range][0] + c - D_00298720[range][1];
     }
@@ -1411,7 +1411,7 @@ unsigned char shiftJISToAscii(int code)
     int range = 0;
 
     if (first == 0x81) {
-        return kSJISPunctuationToAscii[second - 0x40];
+        return D_00298778[second - 0x40];
     }
     if (first == 0x82) {
         if (second >= 0x4F && second < 0x59) {
@@ -1434,9 +1434,9 @@ INCLUDE_ASM("util/bxps2memcard", func_00213398__FPv);
 void func_00213398(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
-    } else if (isInPool(&gBlockMan, block)) {
-        MemPool_Free(&gBlockMan, block);
+        func_002108C0(&D_00298590, block);
+    } else if (isInPool(&D_0028AC20, block)) {
+        func_002108C0(&D_0028AC20, block);
     } else {
         REAL__MEM_free(block);
     }

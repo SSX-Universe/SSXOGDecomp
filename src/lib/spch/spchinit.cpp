@@ -31,8 +31,8 @@ INCLUDE_ASM("lib/spch/spchinit", iSPCH_InitInGame);
 extern "C" void iSPCH_InitInGame(void)
 {
     for (long i = 0; i < 4; i++) {
-        gVoxInGame[(int)i].id = -1;
-        gVoxInGame[(int)i].value = 0;
+        D_002A4F98[(int)i].id = -1;
+        D_002A4F98[(int)i].value = 0;
     }
 }
 #endif
@@ -116,7 +116,7 @@ extern "C" int SPCH_Init(int (*sampleRequest)(int), int gameSeed, int sampleData
     D_002C5B1C = 0;
     D_002C5B20 = 0;
     D_002C5B28 = 0;
-    iSPCH_InitRandom(gameSeed);
+    func_002435F8(gameSeed);
     iSPCH_InitSentenceChoice();
     func_00242878(0);
     D_002C5B44 = 0;

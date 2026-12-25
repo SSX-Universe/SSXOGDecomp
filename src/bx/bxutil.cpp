@@ -18,10 +18,10 @@ extern "C" {
 extern MEMCLASS* D_002A33C8[16]; // SSX 3's memclass
 extern int D_002C5AC0; // the current memory class
 const char* func_0023B468(void* data); // the block's debug name, or 0
-int MEM_checksum(const void* data, int size); // a checksum
+int func_0023B924(const void* data, int size); // a checksum
 int func_0023B4D8(MEMBLOCK* block); // checks the block: 0 bad, 1 good, 2 not checked
 }
-void debug_printf(const char* format, ...); // this game's printf
+void func_0018AC08(const char* format, ...); // this game's printf
 
 extern char D_002985D0[]; // a line of "="
 extern char D_00298638[]; // the format of a block's line
@@ -45,17 +45,17 @@ unsigned int BXrand()
 }
 #endif
 
-INCLUDE_ASM("bx/bxutil", seedAIRandom__FUi);
+INCLUDE_ASM("bx/bxutil", func_002109D0__FUi);
 #ifdef SKIP_ASM
-void seedAIRandom(unsigned int seed)
+void func_002109D0(unsigned int seed)
 {
     D_002985B8.seed(seed);
 }
 #endif
 
-INCLUDE_ASM("bx/bxutil", _AIrand__Fv);
+INCLUDE_ASM("bx/bxutil", func_002109E0__Fv);
 #ifdef SKIP_ASM
-unsigned int _AIrand()
+unsigned int func_002109E0()
 {
     return D_002985B8.random();
 }
@@ -71,7 +71,7 @@ float AIfrand(float lo, float hi)
         float f;
     } value;
 
-    value.i = (_AIrand() & 0x7FFFFF) | 0x3F800000;
+    value.i = (func_002109E0() & 0x7FFFFF) | 0x3F800000;
     return lo + (hi - lo) * (value.f - 1.0f);
 }
 #endif
@@ -85,33 +85,33 @@ float AIrangernd(float c, float r)
 }
 #endif
 
-INCLUDE_ASM("bx/bxutil", saveAIRandom__FP14cBxReplayFrame);
+INCLUDE_ASM("bx/bxutil", func_00210AB8__FP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void saveAIRandom(cBxReplayFrame* data)
+void func_00210AB8(cBxReplayFrame* data)
 {
-    D_002985B8.writeToReplayFrame(data);
+    D_002985B8.func_00213410(data);
 }
 #endif
 
-INCLUDE_ASM("bx/bxutil", restoreAIRandom__FP14cBxReplayFrame);
+INCLUDE_ASM("bx/bxutil", func_00210AC8__FP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void restoreAIRandom(cBxReplayFrame* data)
+void func_00210AC8(cBxReplayFrame* data)
 {
-    D_002985B8.readFromReplayFrame(data);
+    D_002985B8.func_00213428(data);
 }
 #endif
 
 INCLUDE_ASM("bx/bxutil", func_00210AD8__Fv);
 #ifdef SKIP_ASM
 // Prints every block of the current memory class, then the totals. Tricky has an empty debug_printf in this
-// place; this game's printf is debug_printf.
+// place; this game's printf is func_0018AC08.
 void func_00210AD8()
 {
     int freeTotal = 0;
     int usedTotal = 0;
 
-    debug_printf(D_002985D0);
-    debug_printf(D_002985D0);
+    func_0018AC08(D_002985D0);
+    func_0018AC08(D_002985D0);
 
     for (MEMBLOCK* block = D_002A33C8[D_002C5AC0 & 0xF]->bottomblock; block != 0; block = block->next) {
         void* data = block + 1;
@@ -123,27 +123,27 @@ void func_00210AD8()
 
         if (block->type & 0x4000) {
             freeTotal += block->size;
-            debug_printf(D_00298638, "   SPACE ", data, block->size, (char*)block->next - (char*)block, block->type,
+            func_0018AC08(D_00298638, "   SPACE ", data, block->size, (char*)block->next - (char*)block, block->type,
                           0, "-");
         } else {
             int checksum = 0;
             if (block->size != 0 && !(block->type & 0x8000)) {
-                checksum = MEM_checksum(data, block->size);
+                checksum = func_0023B924(data, block->size);
             }
             const char* status = D_00298660[func_0023B4D8(block)];
             int span = block->next != 0 ? (char*)block->next - (char*)block : 0;
             usedTotal += span;
-            debug_printf(D_00298638, name, data, block->size, span, block->type, checksum, status);
+            func_0018AC08(D_00298638, name, data, block->size, span, block->type, checksum, status);
         }
-        debug_printf("\n");
+        func_0018AC08("\n");
 
         // Lets the output drain.
         for (int i = 3000000; i != 0; i--) {
         }
     }
 
-    debug_printf("\nMemory used/free/total: %d/%d/%d\n", usedTotal, freeTotal, usedTotal + freeTotal);
-    debug_printf(D_002985D0);
+    func_0018AC08("\nMemory used/free/total: %d/%d/%d\n", usedTotal, freeTotal, usedTotal + freeTotal);
+    func_0018AC08(D_002985D0);
 }
 #endif
 
