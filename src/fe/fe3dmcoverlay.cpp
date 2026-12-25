@@ -430,15 +430,12 @@ void cFE3DMCOverlay::func_001DC3E0()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackLoadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 54.38%: retail loads 1 into v0 when Unknown190 is set, and lays the tail call out after it
 void cFE3DMCOverlay::callbackLoadStart()
 {
-    switch (Unknown190) {
-    case 0:
+    if (Unknown190 != 0) {
+        ASSERT(Unknown190 == 1);
+    } else {
         gGameData.allocReplayFile();
-        break;
-    case 1:
-        break;
     }
 }
 #endif
@@ -522,15 +519,12 @@ int cFE3DMCOverlay::callbackReadEnd()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 54.38%: retail loads 1 into v0 when Unknown190 is set, and lays the tail call out after it
 void cFE3DMCOverlay::callbackReadFailed()
 {
-    switch (Unknown190) {
-    case 0:
+    if (Unknown190 != 0) {
+        ASSERT(Unknown190 == 1);
+    } else {
         gGameData.freeReplayFile();
-        break;
-    case 1:
-        break;
     }
 }
 #endif
@@ -559,14 +553,10 @@ int cFE3DMCOverlay::callbackWriteUpdate(int)
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// 33.33%: retail compares Unknown190 and loads 1 (the slot returns nothing); our empty switch is dropped
 void cFE3DMCOverlay::callbackWriteFailed()
 {
-    switch (Unknown190) {
-    case 0:
-        break;
-    case 1:
-        break;
+    if (Unknown190 != 0) {
+        ASSERT(Unknown190 == 1);
     }
 }
 #endif

@@ -2517,17 +2517,19 @@ int cBoarder::hasReacted()
 
 INCLUDE_ASM("ai/boarder", doFinishEvent__8cBoarder);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the behaviour is the same; retail loads the game mode before it stores the
+// 94.83%: checked against the assembly; the behaviour is the same; retail loads the game mode before it stores the
 // time and reads the time once more into a register it then overwrites.
 void cBoarder::doFinishEvent()
 {
     if (FinishTime < 0) {
         gpBXAudio->func_002023F0(this);
-        int time = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 * 100.0f);
-        FinishTime = time;
-        if ((getMode() == 3 || getMode() == 5) && time == 0) {
+        cGame* current = D_002852F8.getGame();
+        int mode = getMode();
+        FinishTime = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(current->AI)->Unknown14 * 100.0f);
+        if ((mode == 3 || mode == 5) && FinishTime == 0) {
             getScoring()->ScoreIsZero = 1;
         }
+        ASSERT(FinishTime >= 0);
         if (ViewIndex >= 0) {
             cGame* game = D_002852F8.getGame();
             if (game->LessonMan == 0) {

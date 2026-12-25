@@ -666,7 +666,7 @@ void cFE3DCharFlipbookScreen::update()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", draw__23cFE3DCharFlipbookScreenP5cFont);
 #ifdef SKIP_ASM
-// 68%: checked against the assembly; registers, and the two loops over the name are laid out otherwise
+// 69.01%: checked against the assembly; registers, and the two loops over the name are laid out otherwise
 // Draws the flipbook: the chosen trick's name with its buttons as models, its description, and how many tricks
 // are completed.
 void cFE3DCharFlipbookScreen::draw(cFont* shown)
@@ -737,7 +737,9 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
                 x += advance * 1.6f;
             } else {
                 tFE3DTrickMark* entry = &D_00284EA8[mark];
+                ASSERT(entry->Used < 2);
                 int object = entry->Used == 0 ? entry->Object : entry->Second;
+                ASSERT(object != -1);
                 entry->Used++;
                 showObject(object);
                 resetObjectMatrix(object);

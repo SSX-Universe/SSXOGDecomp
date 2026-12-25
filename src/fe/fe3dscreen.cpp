@@ -189,11 +189,10 @@ cFE3DScreen::~cFE3DScreen()
 
 INCLUDE_ASM("fe/fe3dscreen", func_0016C668);
 #ifdef SKIP_ASM
-// 74.82%: checked against the assembly; the behaviour is the same; retail reads the mark before writing it and
-// loads the pointer once less
 // Marks the screen, lets it react and tells its two model views.
 extern "C" void func_0016C668(cFE3DObject* object, cFE3DScreen** screen)
 {
+    ASSERT(!(*screen)->UnknownB10);
     (*screen)->UnknownB10 = 1;
     (*screen)->func_00170A08();
     for (int i = 0; i < 2; i++) {

@@ -195,8 +195,7 @@ void cAI::init()
 
 INCLUDE_ASM("ai/ai", InitPlayers__3cAI);
 #ifdef SKIP_ASM
-// 93.8%: checked against the assembly; the behaviour is the same; the order in which the member addresses are kept
-// on the stack, and two loads retail has (the rider count before the first open).
+// 94.36%: checked against the assembly; the order in which the member addresses are kept on the stack, and one load of the player count
 void cAI::InitPlayers()
 {
     NumberOfPlayersAllocated = NumberOfComputersAllocated = NumberOfExtraPlayers = NumberOfRidersAllocated = 0;
@@ -219,6 +218,7 @@ void cAI::InitPlayers()
             Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
         }
     }
+    ASSERT(NumberOfRidersAllocated);
     AsyncFile1.open("data/char/texps2.big", 0x10);
     AsyncFile0.open("data/char/mdlps2.big", 0x10);
     BoarderLoad.func_001E9528(&AsyncFile0, &AsyncFile1);

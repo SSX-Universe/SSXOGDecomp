@@ -1690,7 +1690,7 @@ void cFE3DBoardObject::storeChoice()
 
 INCLUDE_ASM("_Unknown/tu_00177900", loadChoice__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 76.0%: checked against the assembly; the same calls and tests; the loops are laid out another way
+// 76.04%: checked against the assembly; the same calls and tests; the loops are laid out another way
 void cFE3DBoardObject::loadChoice()
 {
     Board = gGameData.getBoard(static_cast<signed char>(Unknown298));
@@ -1707,6 +1707,7 @@ void cFE3DBoardObject::loadChoice()
         while (i < 4 && !gGameData.hasOutfit(static_cast<signed char>(Unknown298), i)) {
             i++;
         }
+        ASSERT(i < 4);
         Outfit = i < 4 ? i : 0;
     }
     if (static_cast<signed char>(Unknown298) == 1) {

@@ -308,7 +308,7 @@ void resetCheatProgress()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", checkCheatCodes);
 #ifdef SKIP_ASM
-// 72.6%: checked against the assembly; how the code table is walked differs; agrees with retail when run (100 trials, 76% covered)
+// 72.64%: checked against the assembly; how the code table is walked differs; agrees with retail when run (100 trials, 76% covered)
 // Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
 // completed, 11 for none. Returns false without a controller.
 extern "C" int checkCheatCodes(int* code)
@@ -341,6 +341,7 @@ extern "C" int checkCheatCodes(int* code)
         } else {
             button = 8;
         }
+        ASSERT(button != 8);
         for (int i = 0; i < 12; i++) {
             if (D_002B0660[i].Buttons[gCheatSequencePos[i]] == button) {
                 if (D_002B0660[i].Buttons[++gCheatSequencePos[i]] == 8) {
