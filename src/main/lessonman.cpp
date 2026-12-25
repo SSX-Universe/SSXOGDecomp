@@ -114,24 +114,24 @@ static inline tRacePlayer* lessonDemonstrator(cGameData* table)
 // Descriptive names (inlines of the original, inferred from the two asserted depths): the view and matrix stacks.
 static inline void pushView(cUnknown295E90& graphics)
 {
-    ASSERT(graphics.View < 3);
-    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
-    graphics.View++;
+    ASSERT(graphics.mViewportStackIdx < 3);
+    graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
+    graphics.mViewportStackIdx++;
 }
 
 static inline void pushMatrix(cUnknown295E90& graphics)
 {
-    ASSERT(graphics.Unknown3D0 < 12);
-    graphics.Unknown3D4[1] = *graphics.Unknown3D4;
-    graphics.Unknown3D4++;
-    graphics.Unknown3D0++;
+    ASSERT(graphics.mViewStackIdx < 12);
+    graphics.CurrentView[1] = *graphics.CurrentView;
+    graphics.CurrentView++;
+    graphics.mViewStackIdx++;
 }
 
 static inline void popMatrix(cUnknown295E90& graphics)
 {
-    graphics.Unknown3D0--;
-    graphics.Unknown3D4--;
-    D_002913B0.setView(*graphics.Unknown3D4);
+    graphics.mViewStackIdx--;
+    graphics.CurrentView--;
+    D_002913B0.setView(*graphics.CurrentView);
 }
 
 static inline cBackdropOverlay* backdrop()
@@ -1290,8 +1290,8 @@ INCLUDE_ASM("main/lessonman", PopViewport);
 extern "C" void PopViewport(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
-    graphics->View--;
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->mViewportStackIdx--;
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
@@ -1302,7 +1302,7 @@ extern "C" void PopViewport(cUnknown295E90* graphics)
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -1320,7 +1320,7 @@ INCLUDE_ASM("main/lessonman", func_00131958);
 #ifdef SKIP_ASM
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar)
 {
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
@@ -1333,10 +1333,10 @@ INCLUDE_ASM("main/lessonman", SetViewportWindow__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::SetViewportWindow(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

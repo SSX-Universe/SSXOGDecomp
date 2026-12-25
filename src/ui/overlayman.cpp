@@ -448,12 +448,12 @@ void cOverlayMan::render()
 {
     int layer = D_002913B0.State.DrawLayer;
     cUnknown295E90& graphics = D_00295E90;
-    ASSERT(graphics.View < 3);
-    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
-    graphics.View++;
+    ASSERT(graphics.mViewportStackIdx < 3);
+    graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
+    graphics.mViewportStackIdx++;
     graphics.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    graphics.Unknown3D4->identity();
-    D_002913B0.setView(*graphics.Unknown3D4);
+    graphics.CurrentView->identity();
+    D_002913B0.setView(*graphics.CurrentView);
     D_00295E90.SetBlendMode(0);
     gShapeRenderer.Depth = 0.15f;
     D_00295E90.SetDepthMask(1);
@@ -642,9 +642,9 @@ extern unsigned short gResultsColumn3[];
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
 static inline void pushScreenView(cUnknown295E90& graphics)
 {
-    ASSERT(graphics.View < 3);
-    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
-    graphics.View++;
+    ASSERT(graphics.mViewportStackIdx < 3);
+    graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
+    graphics.mViewportStackIdx++;
     float origin = 0.0f;
     graphics.SetViewportWindow(origin, origin, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
@@ -4914,8 +4914,8 @@ INCLUDE_ASM("ui/overlayman", func_001B5F50);
 extern "C" void func_001B5F50(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
-    graphics->View--;
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->mViewportStackIdx--;
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
@@ -4926,7 +4926,7 @@ extern "C" void func_001B5F50(cUnknown295E90* graphics)
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -4944,7 +4944,7 @@ INCLUDE_ASM("ui/overlayman", func_001B6060);
 #ifdef SKIP_ASM
 extern "C" void func_001B6060(cUnknown295E90* graphics, float a, float b, float c)
 {
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = b;
     view.ZFar = c;
@@ -4957,10 +4957,10 @@ INCLUDE_ASM("ui/overlayman", func_001B60B8);
 #ifdef SKIP_ASM
 extern "C" void func_001B60B8(cUnknown295E90* graphics, float x, float y, float w, float h)
 {
-    graphics->Views[graphics->View].X = x;
-    graphics->Views[graphics->View].Y = y;
-    graphics->Views[graphics->View].W = w;
-    graphics->Views[graphics->View].H = h;
+    graphics->ViewportStack[graphics->mViewportStackIdx].X = x;
+    graphics->ViewportStack[graphics->mViewportStackIdx].Y = y;
+    graphics->ViewportStack[graphics->mViewportStackIdx].W = w;
+    graphics->ViewportStack[graphics->mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

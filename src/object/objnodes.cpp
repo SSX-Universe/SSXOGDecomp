@@ -205,8 +205,8 @@ void renderGame(cGame* game)
         char* view = members + 0x90 + game->CurrentView * 0x80;
         func_00131958(&D_00295E90, *reinterpret_cast<float*>(view + 0x70), *reinterpret_cast<float*>(view + 0x74),
                       range);
-        *D_00295E90.Unknown3D4 = *reinterpret_cast<tDrawMatrix*>(members + 0xC0 + game->CurrentView * 0x80);
-        D_002913B0.setView(*D_00295E90.Unknown3D4);
+        *D_00295E90.CurrentView = *reinterpret_cast<tDrawMatrix*>(members + 0xC0 + game->CurrentView * 0x80);
+        D_002913B0.setView(*D_00295E90.CurrentView);
         func_00131838(&D_00295E90);
         D_00295E90.SetBlendMode(0);
         int layer = D_00295E90.getDrawLayer();
@@ -616,7 +616,7 @@ INCLUDE_ASM("object/objnodes", setPerspective__14cUnknown295E90fff);
 // A perspective view of the current rectangle.
 void cUnknown295E90::setPerspective(float fov, float zNear, float zFar)
 {
-    tView& view = Views[View];
+    tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
@@ -629,10 +629,10 @@ INCLUDE_ASM("object/objnodes", func_001C08F8__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C08F8(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

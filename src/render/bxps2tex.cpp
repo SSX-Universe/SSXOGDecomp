@@ -9,6 +9,7 @@
 #include "main/game.h"
 #include "render/ps2bezierman.h"
 #include "render/dmautil.h"
+#include "visualfx/effectsloader.h"
 
 #ifdef SKIP_ASM
 // The sort the draw list goes through (not decompiled).
@@ -1738,7 +1739,7 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
         }
     }
     if (D_002913B0.HasQueuedFlares()) {
-        texMan->EnsureResident(*reinterpret_cast<int*>(static_cast<char*>(D_002852F8.Game->Unknown7C) + 0x70), 1, chain);
+        texMan->EnsureResident(D_002852F8.Game->EffectsLoader->Textures[28], 1, chain);
     }
     *chain++ = 0x70000000;
     *chain++ = 0;
@@ -2230,7 +2231,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[0]) << 32) | 0x30000022;
             q[0] = 0;
@@ -2298,7 +2299,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[1]) << 32) | 0x30000036;
             q[0] = 0;
@@ -2366,7 +2367,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[2]) << 32) | 0x30000052;
             q[0] = 0;
@@ -2434,7 +2435,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[3]) << 32) | 0x30000036;
             q[0] = 0;

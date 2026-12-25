@@ -9,17 +9,10 @@
 #include "realmem.h"
 #include "render/bxps2tex.h"
 #include "render/ps2graphicsman.h"
+#include "render/unknown295e90.h"
 
 // This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
 // application to a cPS2GraphicsMan. Only what this file calls is declared.
-class cUnknown295E90 {
-public:
-    // Tricky's cPS2GraphicsMan::DrawSphere (SSX 3's name), called directly here.
-    void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail);
-
-    /* 0x00 */ char Unknown00[0x10];
-};
-extern cUnknown295E90 D_00295E90;
 #endif
 
 INCLUDE_ASM("intersect/bxtree", assertTrue__Fb);

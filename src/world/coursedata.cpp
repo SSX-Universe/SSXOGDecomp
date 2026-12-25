@@ -28,13 +28,7 @@ char* SHAPE_name(void* file, int index, char* name);           // Tricky's SHAPE
 extern tRaceRoster D_0027B810;
 #include "bx/appman.h"
 #include "path/pathsys.h"
-// The patch renderer (render/ps2bezierman.h declares tPatchRecord again, so it can't be included here).
-class cPS2BezierMan {
-public:
-    void PurgeTables();                 // frees the tables
-    void InitTables(int tesselation);  // builds the tables
-};
-
+#include "render/ps2bezierman.h"
 // The sound boxes of the course (_Unknown/tu_001650F8).
 struct tUnknown165520 {
     tUnknown165520();

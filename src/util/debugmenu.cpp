@@ -18,6 +18,7 @@
 extern cMenuSys gMenuSystem;
 extern char gDebugMenuCaption[]; // the caption of the debug menu's second line
 #include "main/gametable.h"
+#include "render/ps2bezierman.h"
 extern cGameData gGameData;
 
 void bxLogPrint(const char* format, ...); // an empty log function; this file's copy

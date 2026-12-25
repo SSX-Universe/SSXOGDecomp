@@ -1609,10 +1609,10 @@ void cFE3DBoardObject::func_00168BD8()
     if (!*reinterpret_cast<int*>(rider + 0x6C4C)) {
         return;
     }
-    ASSERT(D_00295E90.Unknown3D0 < 12);
-    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
-    D_00295E90.Unknown3D4++;
-    D_00295E90.Unknown3D0++;
+    ASSERT(D_00295E90.mViewStackIdx < 12);
+    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
+    D_00295E90.CurrentView++;
+    D_00295E90.mViewStackIdx++;
     func_00131958(&D_00295E90, 0.3926991f, 10.0f, 5000.0f);
     const tBoardCamera* cameras = *reinterpret_cast<int*>(reinterpret_cast<char*>(screen) + 0xB38) == 5
                                       ? D_00283D60
@@ -1682,9 +1682,9 @@ void cFE3DBoardObject::func_00168BD8()
     func_00131838(&D_00295E90);
     screen->drawRider(reinterpret_cast<int>(rider), Unknown2C0, 0);
     screen->func_0017E8C0(reinterpret_cast<int>(rider), Unknown2C0);
-    D_00295E90.Unknown3D0--;
-    D_00295E90.Unknown3D4--;
-    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.mViewStackIdx--;
+    D_00295E90.CurrentView--;
+    D_002913B0.setView(*D_00295E90.CurrentView);
     D_002913B0.SetVu1Program(0, 0);
     func_00131838(&D_00295E90);
 }
@@ -2761,7 +2761,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E808__14cUnknown295E90fff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0017E808(float fov, float zNear, float zFar)
 {
-    tView& view = Views[View];
+    tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;

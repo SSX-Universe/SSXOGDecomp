@@ -390,7 +390,7 @@ void cApplication::Init(const char* name)
     Unknown6F0 = 0;
     Game = 0;
     mb_default = memoryClass;
-    Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
+    Unknown6D8 = new ("Bezier Manager", 0) cPS2BezierMan;
     ModelNames.fill();
     sprintf(BuildDate, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
     gAnimBankMan.createPools();
@@ -418,7 +418,7 @@ void cApplication::Purge()
     gPadCache.purge();
     gAnimBankMan.destroyPools();
     gAnimBankMan.unloadBanks(0);
-    delete reinterpret_cast<cPS2BezierMan*>(Unknown6D8);
+    delete Unknown6D8;
 }
 #endif
 
@@ -631,7 +631,7 @@ void cUnknown184250::run()
     }
     D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    tDrawMatrix* matrix = D_00295E90.CurrentView;
     matrix->identity();
     D_002913B0.setView(*matrix);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
@@ -869,7 +869,7 @@ void cUnknown184250::draw()
 {
     D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    tDrawMatrix* matrix = D_00295E90.CurrentView;
     matrix->identity();
     D_002913B0.setView(*matrix);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
@@ -1313,10 +1313,10 @@ INCLUDE_ASM("bx/appman", func_00185DD8__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185DD8(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

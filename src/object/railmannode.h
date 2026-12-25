@@ -487,7 +487,8 @@ struct tUVScrollMesh {
     /* 0x0C */ t3Vector Max;
     /* 0x18 */ char Unknown18[0xC];
     /* 0x24 */ int Material; // its index in the course's materials
-    /* 0x28 */ char Unknown28[0xC];
+    /* 0x28 */ char Unknown28[8];
+    /* 0x30 */ unsigned int Packet; // the address of its DMA packet (descriptive name)
     /* 0x34 */ tUVScrollPacketWord* Unknown34; // the two doublewords of its packet that hold the UV offset
 };
 
@@ -495,8 +496,8 @@ struct tUVScrollModel {
     /* 0x00 */ int NumMeshes;
     /* 0x04 */ int Flags; // cMeshAnimNode draws it with bit 0 off
     /* 0x08 */ char Unknown08[8];
-    /* 0x10 */ float Unknown10; // the fence and the flag divide by it: the scale of the model's points
-    /* 0x14 */ char Unknown14[0x10];
+    /* 0x10 */ t3Vector Scale; // the scale of the model's points (the fence and the flag divide by X)
+    /* 0x1C */ char Unknown1C[8];
     /* 0x24 */ tUVScrollMesh* Meshes[1]; // NumMeshes of them
 };
 
@@ -508,7 +509,7 @@ struct tUVScrollModelEntry {
 
 // A material of the course. Size 0xC.
 struct tWorldMaterial {
-    /* 0x0 */ char Unknown0[4];
+    /* 0x0 */ int Flags; // 1 sorted by alpha, with 0x20 by depth, 0x10 first
     /* 0x4 */ short Texture;
     /* 0x6 */ short TexFlip; // the id of its texture flip, -1 for none
     /* 0x8 */ char Unknown8[4];

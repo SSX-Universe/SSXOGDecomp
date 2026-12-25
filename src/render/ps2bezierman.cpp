@@ -162,7 +162,7 @@ void func_001D5D98(cCourseData* course)
     int lightMaps = man->mLmapStart;
 
     // The eye's position: the view matrix's translation, turned back.
-    const float* view = reinterpret_cast<const float*>(D_00295E90.Unknown3D4);
+    const float* view = reinterpret_cast<const float*>(D_00295E90.CurrentView);
     t4Vector place(view[12], view[13], view[14], view[15]);
     t4Vector back = -place;
     t4Vector eye;

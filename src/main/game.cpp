@@ -10,6 +10,7 @@
 #include "ui/overlaytextcolours.h"
 #include "ui/replayoverlay.h"
 #include "main/game.h"
+#include "render/ps2bezierman.h"
 #include "object/broadphasebox.h"
 #include "main/lessonman.h"
 #include "math/vector.h"
@@ -32,6 +33,8 @@
 extern cMenuSys gMenuSystem;
 
 #include "main/gametable.h"
+#include "visualfx/effectsloader.h"
+#include "render/bxps2tex.h"
 extern cGameData gGameData;
 
 extern "C" {
@@ -209,11 +212,6 @@ public:
 };
 extern int D_0028AC18[];
 
-// A fourth empty class (unnamed).
-class cUnknown189FD8 {
-public:
-    ~cUnknown189FD8();
-};
 // Three more empty classes of the file whose deleting destructors are at its tail (unnamed).
 class cUnknown18A190 {
 public:
@@ -282,13 +280,6 @@ public:
     void setRange(float first, float second);
     char Unknown0C[0x4D0 - 0xC];
 };
-class cUnknown1D7CE8 { // visualfx/fxloader
-public:
-    cUnknown1D7CE8();
-    char Unknown00[0x78];
-    int Unknown78[3]; // texture handles
-    char Unknown84[4];
-};
 extern "C" {
 void func_0021BE10(cWorldConf* courses);
 extern "C" void loadCourse(cCourseData* table, int course);
@@ -305,11 +296,6 @@ inline cAI::cAI(int bucket) : cBxObjNode(bucket)
 struct tUnknownPadOptions {
     char Unknown00[0x1C];
     int Rumble[2];
-};
-// The texture manager's three effect textures.
-struct tUnknownEffectTextures {
-    char Unknown00[0x5C];
-    int Effect[3];
 };
 // The two settings objects, as far as their sizes go (main/game.h has SSX Tricky's).
 struct tUnknownNewSnowCache {
@@ -414,12 +400,12 @@ void cGame::Init()
     if (Replay) {
         func_001934D0(Replay, AI->NumberOfRidersAllocated);
     }
-    cUnknown1D7CE8* loader = new ("EffectsLoader", 0) cUnknown1D7CE8;
-    Unknown7C = loader;
-    tUnknownEffectTextures* textures = *reinterpret_cast<tUnknownEffectTextures**>(&D_002913B0);
-    textures->Effect[0] = loader->Unknown78[0];
-    textures->Effect[1] = loader->Unknown78[1];
-    textures->Effect[2] = loader->Unknown78[2];
+    cEffectsLoader* loader = new ("EffectsLoader", 0) cEffectsLoader;
+    EffectsLoader = loader;
+    cPS2TexMan* textures = D_002913B0.mTexMan;
+    textures->MipTextureHigh8 = loader->Textures[30];
+    textures->MipTexture8Bit = loader->Textures[31];
+    textures->MipTexture32Bit = loader->Textures[32];
     PostAI = new ("PostAI", 0) cPostAI(kBucket_PostAI);
     ParticleMan = new ("PowerFX Particles", 0) cParticleMan(kBucket_Effects);
     if (AI->NumberOfRidersAllocated < 3) {
@@ -444,11 +430,11 @@ void cGame::Init()
     loadCourse(&gCourseData, CourseIndex);
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
     if (patchSet >= 0) {
-        D_002852F8.Unknown6D8->Unknown020 = 1;
-        D_002852F8.Unknown6D8->Unknown5BC = patchSet;
-        D_002852F8.Unknown6D8->Unknown024 = 1;
+        D_002852F8.Unknown6D8->Unknown20 = 1;
+        D_002852F8.Unknown6D8->mLmapStart = patchSet;
+        D_002852F8.Unknown6D8->Unknown24 = 1;
     } else {
-        D_002852F8.Unknown6D8->Unknown024 = 0;
+        D_002852F8.Unknown6D8->Unknown24 = 0;
     }
     char name[0x40];
     libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.ModelNames, CourseIndex));
@@ -514,8 +500,8 @@ cGame::~cGame()
     ParticleMan = 0;
     purge__9cBlockMan(&D_00298590);
     delete OverlapMan;
-    delete reinterpret_cast<cUnknown189FD8*>(Unknown7C);
-    Unknown7C = 0;
+    delete EffectsLoader;
+    EffectsLoader = 0;
     freeCourse(&gCourseData);
     delete reinterpret_cast<cUnknownGame34*>(Unknown34);
     purge__9cBlockMan(&gBlockMan);
@@ -1040,17 +1026,17 @@ INCLUDE_ASM("main/game", func_00189E40__Fv);
 // SSX Tricky's func_001818C0.
 void func_00189E40()
 {
-    D_00295E90.Unknown3D4->identity();
-    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.CurrentView->identity();
+    D_002913B0.setView(*D_00295E90.CurrentView);
     D_0028AD40[0] = 0.002f;
 }
 #endif
 
 INCLUDE_ASM("main/game", _GLOBAL_$I$Init__5cGame);
 
-INCLUDE_ASM("main/game", _$_14cUnknown189FD8);
+INCLUDE_ASM("main/game", _$_14cEffectsLoader);
 #ifdef SKIP_ASM
-cUnknown189FD8::~cUnknown189FD8()
+cEffectsLoader::~cEffectsLoader()
 {
 }
 #endif

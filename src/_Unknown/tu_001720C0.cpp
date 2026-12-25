@@ -1103,10 +1103,10 @@ INCLUDE_ASM("_Unknown/tu_001720C0", draw__10cFE3DPopupi);
 // 91.77%: checked against the assembly; the behaviour is the same; registers in the view push
 void cFE3DPopup::draw(int arg)
 {
-    ASSERT(D_00295E90.View < 3);
-    cUnknown295E90::tView* view = &D_00295E90.Views[D_00295E90.View];
+    ASSERT(D_00295E90.mViewportStackIdx < 3);
+    cUnknown295E90::tView* view = &D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
     view[1] = view[0];
-    D_00295E90.View++;
+    D_00295E90.mViewportStackIdx++;
     if (Unknown4) {
         for (cFE3DWidget* item = UnknownC; item; item = item->Unknown20) {
             item->func_00177710();
@@ -1892,8 +1892,8 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176E90);
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void func_00176E90(cUnknown295E90* graphics)
 {
-    graphics->View--;
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->mViewportStackIdx--;
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
@@ -1904,7 +1904,7 @@ extern "C" void func_00176E90(cUnknown295E90* graphics)
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -1922,7 +1922,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176FA0__14cUnknown295E90fff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00176FA0(float fov, float zNear, float zFar)
 {
-    tView& view = Views[View];
+    tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
@@ -1935,10 +1935,10 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00176FF8__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00176FF8(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

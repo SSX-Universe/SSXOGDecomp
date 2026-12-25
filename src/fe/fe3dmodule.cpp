@@ -569,7 +569,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     view.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), yaw - 1.5707964f);
     t4Vector back(-eye.Vector.X, -eye.Vector.Y, -eye.Vector.Z, 1.0f);
     view.translate(back);
-    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    tDrawMatrix* matrix = D_00295E90.CurrentView;
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
     D_002913B0.setView(*matrix);
     *reinterpret_cast<t3Vector*>(reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8)) + 0xFC) = angles;
@@ -601,19 +601,19 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.SetDrawLayer(0xC);
     module->UnknownScreen488->draw(reinterpret_cast<int>(bytes + 0x434));
     module->UnknownScreen488->drawHelp();
-    ASSERT(D_00295E90.View < 3);
-    D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
-    D_00295E90.View++;
-    ASSERT(D_00295E90.Unknown3D0 < 12);
-    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
-    D_00295E90.Unknown3D4++;
-    D_00295E90.Unknown3D0++;
+    ASSERT(D_00295E90.mViewportStackIdx < 3);
+    D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx + 1] = D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
+    D_00295E90.mViewportStackIdx++;
+    ASSERT(D_00295E90.mViewStackIdx < 12);
+    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
+    D_00295E90.CurrentView++;
+    D_00295E90.mViewStackIdx++;
     float flatWidth = D_002913B0.FrameWidth;
     float flatHeight = D_002913B0.FrameHeight;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, flatWidth, flatHeight);
     D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
-    D_00295E90.Unknown3D4->identity();
-    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.CurrentView->identity();
+    D_002913B0.setView(*D_00295E90.CurrentView);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     int& state = *reinterpret_cast<int*>(bytes + 0x4EC);
@@ -684,9 +684,9 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
             fptoui((1.0f - shown) * 128.0f);
     }
     PopViewport(&D_00295E90);
-    D_00295E90.Unknown3D0--;
-    D_00295E90.Unknown3D4--;
-    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.mViewStackIdx--;
+    D_00295E90.CurrentView--;
+    D_002913B0.setView(*D_00295E90.CurrentView);
     D_00295E90.SetAlphaSort(saved, 0);
     D_00295E90.func_001689A8();
 }
@@ -755,7 +755,7 @@ extern "C" void drawFrameRate(tFE3DModule* module)
 {
     D_00295E90.SetViewportWindow(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    tDrawMatrix* matrix = D_00295E90.CurrentView;
     matrix->identity();
     D_002913B0.setView(*matrix);
     tRGB colour;
@@ -1281,8 +1281,8 @@ INCLUDE_ASM("fe/fe3dmodule", func_001687F0);
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void func_001687F0(cUnknown295E90* graphics)
 {
-    graphics->View--;
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->mViewportStackIdx--;
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
@@ -1293,7 +1293,7 @@ extern "C" void func_001687F0(cUnknown295E90* graphics)
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -1311,7 +1311,7 @@ INCLUDE_ASM("fe/fe3dmodule", func_00168900__14cUnknown295E90fff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
 {
-    tView& view = Views[View];
+    tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
@@ -1324,10 +1324,10 @@ INCLUDE_ASM("fe/fe3dmodule", func_00168958__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00168958(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

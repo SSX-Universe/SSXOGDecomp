@@ -2,6 +2,7 @@
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
 #include "string.h"
+#include "visualfx/effectsloader.h"
 
 extern "C" void REAL__MEM_free(void* block);
 extern "C" void* func_00237408(const char* file, int flags); // opens a shape file
@@ -14,18 +15,11 @@ struct tParticleTexture {
 };
 extern tParticleTexture kParticleTextures[34];
 
-// The particle textures (placeholder name after its constructor's address).
-class cUnknown1D7CE8 {
-public:
-    cUnknown1D7CE8();
-
-    int Textures[34];
-};
 #endif
 
-INCLUDE_ASM("visualfx/fxloader", __14cUnknown1D7CE8);
+INCLUDE_ASM("visualfx/fxloader", __14cEffectsLoader);
 #ifdef SKIP_ASM
-cUnknown1D7CE8::cUnknown1D7CE8()
+cEffectsLoader::cEffectsLoader()
 {
     void* file = func_00237408("data/textures/particle.ssh", 0x10);
     for (int i = 0; i < 34; i++) {

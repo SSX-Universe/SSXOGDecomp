@@ -12,6 +12,7 @@
 #include "render/lightman.h"
 #include "render/ps2intc.h"
 #include "render/unknown295e90.h"
+#include "visualfx/effectsloader.h"
 
 extern "C" {
 void iSignalSema(int semaphore); // iSignalSema
@@ -84,14 +85,8 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
 extern tDisplayMode modes[];
 extern char D_5D8[] asm("D_5D8"); // the VU1 program that draws a strip
-// The object the game has at 0x7C, as far as the untextured draws use it (descriptive).
-struct tDefaultTexture {
-    char Unknown00[0x74];
-    int Texture;
-};
 extern const char D_002B70C0[];
 extern const char D_002B73B0[];
-extern tDrawMatrix* D_00296264[];
 
 // Descriptive names: a colour channel held to 0..1, and the colour the GS registers take (128 is 1.0).
 static inline float clampUnit(float value)
@@ -1532,7 +1527,7 @@ INCLUDE_ASM("render/ps2graphicsman", ApplyView__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::ApplyView()
 {
-    ViewState.ViewMatrix = *D_00296264[0];
+    ViewState.ViewMatrix = *D_00295E90.CurrentView;
     func_002456B8(&ViewState.GuardBandMatrix, &ViewState.GuardBandProjMatrix, &ViewState.ViewMatrix);
     func_002456B8(&ViewState.CurrentNetMatrix, &ViewState.ProjMatrix, &ViewState.ViewMatrix);
     mDrawStateMan->SelectViewState(ViewState);
@@ -1811,7 +1806,7 @@ void cPS2GraphicsMan::func_001C6BF8(int count, const tBxVertex* vertices)
     D_002913B0.SetVu1Program(5, 0);
     if (!TextureSet) {
         D_00295E90.func_0011ECD8(
-            reinterpret_cast<tDefaultTexture*>(D_002852F8.getGame()->Unknown7C)->Texture, 1);
+            D_002852F8.getGame()->EffectsLoader->Textures[29], 1);
     }
     int continued = 0;
     int offset = 0;
@@ -2883,7 +2878,7 @@ void cPS2GraphicsMan::SetUpFlares()
     }
 
     float view[4][4];
-    memcpy(view, D_00296264[0], sizeof(view));
+    memcpy(view, D_00295E90.CurrentView, sizeof(view));
     // The view's three axes: its columns.
     t4Vector right(view[0][0], view[1][0], view[2][0], 0.0f);
     t4Vector up(view[0][1], view[1][1], view[2][1], 0.0f);
@@ -3066,7 +3061,7 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
 {
     const cCourseConf* settings = D_002852F8.Game->CourseConf;
     float view[4][4];
-    memcpy(view, D_00295E90.Unknown3D4, sizeof(view));
+    memcpy(view, D_00295E90.CurrentView, sizeof(view));
     tFlareSun* sun = &graphics->FlareSuns[graphics->CurrentVifBuf][graphics->FlareView];
 
     float heading = settings->SunHeading * 0.0174532925f;

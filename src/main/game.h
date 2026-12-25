@@ -162,6 +162,7 @@ public:
 };
 
 class cCamControl;
+class cEffectsLoader;
 class cDebugMenu;
 class cGame;
 void divideScreen(cGame* game); // divides the screen between the views
@@ -282,7 +283,7 @@ public:
     /* 0x70 */ bool IsSnowing; // whether snow falls (the debug menu)
     /* 0x74 */ float SnowDensity;
     /* 0x78 */ char Unknown78[4];
-    /* 0x7C */ void* Unknown7C; // this game only: a 0x88-byte object (func_001D7CE8)
+    /* 0x7C */ cEffectsLoader* EffectsLoader; // the particle and effect textures (visualfx/effectsloader.h)
     /* 0x80 */ cParticleMan* ParticleMan;
     /* 0x84 */ cCamControl* CamControl; // descriptive name
     /* 0x88 */ char Unknown88[8];

@@ -163,8 +163,8 @@ void cUnknown216900::draw()
     if (D_002913B0.IsFrameReady()) {
         D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
         D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-        D_00295E90.Unknown3D4->identity();
-        D_002913B0.setView(*D_00295E90.Unknown3D4);
+        D_00295E90.CurrentView->identity();
+        D_002913B0.setView(*D_00295E90.CurrentView);
         D_00295E90.SetDrawLayer(4);
         drawBackground();
         D_00295E90.SetDrawLayer(6);
@@ -469,10 +469,10 @@ INCLUDE_ASM("main/loadmodules", func_00217880__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00217880(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

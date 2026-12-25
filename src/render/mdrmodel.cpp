@@ -6,6 +6,7 @@
 #include "string.h"
 #include "object/railmannode.h" // tUVScrollModel, tWorldMaterial
 #include "object/objunknown346488.h"
+#include "render/unknown295e90.h"
 
 // A model loaded from an .mdr file and drawn as a world model is: the class is named in its allocation
 // ("cMdrModel_128"); the file's name isn't known. SSX Tricky has no counterpart. The functions from 0x21A870 on are
@@ -20,22 +21,7 @@ extern cCourseData gCourseData;
 
 // This game's graphics objects, as far as this file calls them (render/unknown295e90.h has the classes; it is not
 // used here because object/railmannode.h, which has the model's types, comes with declarations of its own).
-class cPS2GraphicsMan {
-public:
-    void SetVu1Program(int value, int value2);
 
-    /* 0x00 */ char Unknown00[0x18];
-};
-extern cPS2GraphicsMan D_002913B0;
-
-class cUnknown295E90 {
-public:
-    void RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
-                       const t4Matrix* matrix, int arg, const t2Vector* offsets); // draws a world model
-
-    /* 0x00 */ char Unknown00[0x10];
-};
-extern cUnknown295E90 D_00295E90;
 
 // The types below are this file's view of an .mdr file (descriptive names). object/railmannode.h's tUVScrollModel
 // and tUVScrollMesh are the same two structures as the nodes read them.

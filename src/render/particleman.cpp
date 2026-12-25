@@ -15,6 +15,7 @@
 #include "math/vector2.h"
 #include "bx/appman.h"
 #include "main/game.h"
+#include "visualfx/effectsloader.h"
 
 // A colour with float components, alpha first (descriptive name).
 struct tARGB {
@@ -23,15 +24,6 @@ struct tARGB {
     float R;
     float G;
     float B;
-};
-// What the game holds at 0x7C: only the texture the emitters' glow uses (descriptive names).
-struct tParticleTextures {
-    char Unknown00[0x70];
-    int Glow;
-};
-struct tParticleGame {
-    char Unknown00[0x7C];
-    tParticleTextures* Textures;
 };
 #endif
 
@@ -286,7 +278,7 @@ int cParticleMan::renderSlot(int index)
     }
     tParticleSlot* slot = &Slots[index];
     tDynamicParticle* particle = slot->Head;
-    D_00295E90.func_0011ECD8(reinterpret_cast<tParticleGame*>(D_002852F8.getGame())->Textures->Glow, 1);
+    D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[28], 1);
     D_00295E90.DrawSprite(slot->Settings.Position, t2Vector(18.871937f, 18.871937f), t2Vector(0.0f, 0.0f),
                   t2Vector(0.5f, 0.5f),
                   tARGB(slot->Settings.Brightness * 1.6129689f + 0.37703115f, 0.9979741f, 0.998004f, 0.9905221f));

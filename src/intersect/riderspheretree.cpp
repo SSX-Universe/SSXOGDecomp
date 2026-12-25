@@ -8,19 +8,12 @@
 #include "render/bxps2tex.h"
 #include "render/ps2graphicsman.h"
 #include "string.h"
+#include "render/unknown295e90.h"
 
 extern const float D_002BD400[18]; // the masses of a boarder's collision spheres
 
 // This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
 // application to a cPS2GraphicsMan. Only what this file calls is declared.
-class cUnknown295E90 {
-public:
-    // Tricky's cPS2GraphicsMan::DrawSphere (SSX 3's name), called directly here.
-    void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail);
-
-    /* 0x00 */ char Unknown00[0x10];
-};
-extern cUnknown295E90 D_00295E90;
 
 bool gIsPointInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point, float epsilon);
 bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector& cen, float rad, t4Vector& ipos,

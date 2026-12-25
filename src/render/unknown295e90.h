@@ -149,7 +149,7 @@ public:
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
     {
-        tView& view = Views[View];
+        tView& view = ViewportStack[mViewportStackIdx];
         view.IsOrthographic = 1;
         view.Left = left;
         view.Top = top;
@@ -161,7 +161,7 @@ public:
     }
     int getDrawLayer() { return D_002913B0.State.DrawLayer; } // descriptive name; Tricky's func_001E9448
 
-    // What main/loadmodules reads; nothing else of the layout is known.
+    // The viewport and matrix stacks, under the names of SSX Tricky's cPS2GraphicsMan members.
     struct tView { // descriptive name; size 0x30
         /* 0x00 */ int IsOrthographic;
         /* 0x04 */ float X; // the rectangle (descriptive names)
@@ -176,12 +176,12 @@ public:
         /* 0x28 */ float Right;
         /* 0x2C */ float Bottom;
     };
-    /* 0x000 */ tView Views[4];
-    /* 0x0C0 */ int View; // the one in use
+    /* 0x000 */ tView ViewportStack[4];
+    /* 0x0C0 */ int mViewportStackIdx; // the one in use
     /* 0x0C4 */ char Unknown0C4[0xC];
-    /* 0x0D0 */ tStackMatrix Unknown0D0[12]; // the matrix stack
-    /* 0x3D0 */ int Unknown3D0; // its depth
-    /* 0x3D4 */ tDrawMatrix* Unknown3D4; // the matrix being built
+    /* 0x0D0 */ tStackMatrix ViewStack[12]; // the matrix stack
+    /* 0x3D0 */ int mViewStackIdx; // its depth
+    /* 0x3D4 */ tDrawMatrix* CurrentView; // the matrix being built
 };
 extern cUnknown295E90 D_00295E90;
 
