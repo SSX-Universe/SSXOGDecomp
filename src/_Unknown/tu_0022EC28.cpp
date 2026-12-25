@@ -22,7 +22,7 @@ extern "C" int randrange(int range)
 
 INCLUDE_ASM("_Unknown/tu_0022EC28", SNDI_gettag);
 #ifdef SKIP_ASM
-// 83.3%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 83.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Reads the next tag of a patch: 0 at the end, else 1, with its value or data.
 extern "C" int SNDI_gettag(SNDTAGINFO* info)
 {

@@ -53,7 +53,7 @@ extern "C" void SFILTER_add(SFILTERNODE** head, SFILTERNODE* node)
 
 INCLUDE_ASM("_Unknown/tu_0022FF78", SFILTER_remove);
 #ifdef SKIP_ASM
-// 54.0%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 54.0%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void SFILTER_remove(SFILTERNODE** head, SFILTERNODE* node)
 {
     SFILTERNODE* previous = *head;

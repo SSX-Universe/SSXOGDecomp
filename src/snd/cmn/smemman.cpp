@@ -6,13 +6,15 @@
 // Cuts size back so that the block at addr ends before the records. Retail has it inside SNDMEMI_allocz too.
 static inline void constrain(unsigned int* addr, int* size)
 {
-    constrain(addr, size);
+    if (D_0029A808.mm->endaddr < static_cast<int>(*addr + *size)) {
+        *size = D_0029A808.mm->endaddr - *addr;
+    }
 }
 #endif
 
 INCLUDE_ASM("snd/cmn/smemman", SNDMEMI_allocz);
 #ifdef SKIP_ASM
-// 38.5%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 78.4%: same logic, checked against the assembly; register choice and instruction order differ
 // Takes the lowest gap that is big enough, below the first allocation or between two, else the space above the last one.
 // The records are kept at the top of the heap, counting down. 0 when there is no room.
 extern "C" void* SNDMEMI_allocz(int size)

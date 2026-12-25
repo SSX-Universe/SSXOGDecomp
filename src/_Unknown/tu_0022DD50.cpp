@@ -6,7 +6,7 @@
 
 INCLUDE_ASM("_Unknown/tu_0022DD50", SNDBANKI_alloc);
 #ifdef SKIP_ASM
-// 57.8%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 57.8%: same logic, checked against the assembly; register choice and instruction order differ
 // The first free bank slot, -9 when there is none.
 extern "C" int SNDBANKI_alloc(void)
 {

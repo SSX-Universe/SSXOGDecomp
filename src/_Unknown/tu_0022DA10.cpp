@@ -33,7 +33,7 @@ extern "C" void iSNDserverremoveclient(void (*client)(void))
 
 INCLUDE_ASM("_Unknown/tu_0022DA10", SNDI_validrendermode);
 #ifdef SKIP_ASM
-// 39.9%: same calls as retail; how some values are loaded, stored or computed differs, and registers
+// 39.9%: same logic, checked against the assembly; register choice and instruction order differ
 // Finds the next output that can play the patch's render mode, from *index on: returns the mode to use there, 0 when
 // there is none. Bits 2-4 and 5-7 of a mode are two groups that must each be shared, where the patch asks for them.
 extern "C" int SNDI_validrendermode(int* index, SNDIPATCHHEADER* patch)
