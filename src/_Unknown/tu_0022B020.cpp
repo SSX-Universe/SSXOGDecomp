@@ -48,7 +48,7 @@ void MIX_setclip(int voice, int value);
 void MIX_sethighpass(int voice, int value);
 void MIX_setlowpass(int voice, float value);
 void SNDI_mixervoicedone(int voice);
-int SNDSYSI_timerservice(int ms);
+void SNDSYSI_timerservice(int ms);
 void SNDDRV_sifcmdhandler(void* packet, void* data);
 void SNDDRV_thread(void);
 int SNDDRV_wakethread(void);
@@ -137,7 +137,6 @@ extern "C" void SNDDRV_sifcmdhandler(void* packet, void* data)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_thread);
 #ifdef SKIP_ASM
-// 97.4%: registers around the mix buffer transfer, and one delay slot
 // SNDDRV_doublesamples, as retail inlines it here
 inline void doublesamples(int count, short* samples)
 {
@@ -150,7 +149,7 @@ inline void doublesamples(int count, short* samples)
 // sndgs's two hooks around the server's work
 struct SNDSERVERHOOKS {
     char Unknown000[0x10C];
-    void (*enter)(int);
+    void (*enter)(void); // retail passes no argument (its jalr delay slot is empty)
     void (*leave)(void);
 };
 
@@ -161,7 +160,7 @@ extern "C" void SNDDRV_thread(void)
         func_00264500();
         SNDI_mutexlock();
         if (reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->enter != 0) {
-            reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->enter(0xBB);
+            reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->enter();
         }
         SNDSYSI_timerservice(0xBB);
         if (SndDrvPs2.iopbuffer != 0) {
