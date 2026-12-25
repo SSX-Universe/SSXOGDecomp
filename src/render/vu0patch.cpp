@@ -78,25 +78,23 @@ void cPatchTessellator::LoadBasis(const t4Matrix* basis)
 
 INCLUDE_ASM("render/vu0patch", copyFromVu0__17cPatchTessellatorP8t4Vector);
 #ifdef SKIP_ASM
-// 58.8%: retail steps both pointers after every vector (lq 0(src); addiu src; sq 0(dest); addiu dest), which is
-// what a copy through an asm statement that takes the two addresses in registers gives; t4Vector's own copy takes
-// memory operands and the compiler folds the steps into offsets. Tricky's function is written with indices and has
-// no steps either. Asserts between the copies make it worse.
+// A whole quadword, copied by the compiler's own lq and sq. The source is the VU0's memory, so it is volatile:
+// that keeps the two pointers stepping, as retail has them.
 void cPatchTessellator::copyFromVu0(t4Vector* dest)
 {
-    const t4Vector* src = reinterpret_cast<const t4Vector*>(0x11004200);
+    const volatile tQuadWord* src = reinterpret_cast<const volatile tQuadWord*>(0x11004200);
+    tQuadWord* out = reinterpret_cast<tQuadWord*>(dest);
     for (int i = 9; i >= 0; i--) {
-        *dest++ = *src++;
-        *dest++ = *src++;
-        *dest++ = *src++;
-        *dest++ = *src++;
-        ASSERT(dest);
-        *dest++ = *src++;
-        *dest++ = *src++;
-        *dest++ = *src++;
-        *dest++ = *src++;
-        *dest++ = *src++;
-        *dest++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
+        *out++ = *src++;
     }
 }
 #endif
