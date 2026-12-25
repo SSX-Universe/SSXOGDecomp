@@ -4602,7 +4602,7 @@ INCLUDE_ASM("ui/overlayman", drawSaveScreen);
 #ifdef SKIP_ASM
 // 76.0%: checked against the assembly; registers; retail also loads the card's slot number before the call of
 // func_00211DA0 and does not use it
-void func_0016C040(cPS2MemCard* card, unsigned short* name);
+void getCardStatus(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
 extern "C" void drawSaveScreen(cSaveOverlay* overlay)
 {
@@ -4662,7 +4662,7 @@ extern "C" void drawSaveScreen(cSaveOverlay* overlay)
     font->func_001A1368(128.0f - width * 0.5f, 67.2f, line);
 
     unsigned short name[0x80];
-    func_0016C040(overlay->cMCOverlayManager::Unknown16C, name);
+    getCardStatus(overlay->cMCOverlayManager::Unknown16C, name);
     int nameWidth = font->textExtent(name, 0, 0.8f);
     gShapeRenderer.setColour(normal);
     font->func_001A1578(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);

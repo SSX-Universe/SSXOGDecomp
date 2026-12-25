@@ -25,7 +25,7 @@ struct tARGB;
 // A colour as the front end keeps it: alpha first. Descriptive name.
 struct tFE3DColour {
     float A, R, G, B;
-    void func_00170B68(float r, float g, float b);
+    void setRGB(float r, float g, float b);
     tFE3DColour& blend(const tFE3DColour& from, const tFE3DColour& to, float t);
     void set(float a, float r, float g, float b) // descriptive name
     {
@@ -396,31 +396,31 @@ public:
     /* 0x320 */ t4Vector Unknown320;
     /* 0x330 */ float Unknown330;
     /* 0x334 */ class cFE3DScreen* Unknown334;
-    /* 0x338 */ int Unknown338;
-    /* 0x33C */ int Unknown33C;
+    /* 0x338 */ int Board; // descriptive name
+    /* 0x33C */ int Outfit; // descriptive name
     /* 0x340 */ int Unknown340;
     cFE3DBoardObject(class cFE3DScreen* screen, char player);
     cFE3DBoardObject() {}
     int func_0017E920();
     void func_0017E928();
     void func_0017E938();
-    void func_0017E940(int value);
-    void func_0017E948(int value);
-    int func_0017E950();
-    int func_0017E958();
+    void setOutfit(int value);
+    void setBoard(int value);
+    int getOutfit();
+    int getBoard();
     void func_0017E960();
     void func_0017E970();
     int func_0017E978();
-    void func_0017BE90();
-    void func_0017AF68();
+    void loadChoice();
+    void loadRiderModel();
     virtual ~cFE3DBoardObject();
-    void func_0017B100();
+    void releaseRiderModel();
     int func_0017ABA8();
-    int func_0017AB70();
-    void func_0017BE40();
-    void func_0017BD48();
-    void func_0017ABC8();
-    void func_0017ADA8();
+    int isClipFinished();
+    void storeChoice();
+    void updateBoardClip();
+    void playStateClip();
+    void playRandomStateClip();
 //@methods cFE3DBoardObject
 };
 
@@ -446,7 +446,7 @@ public:
     /* 0x540C */ unsigned int Unknown540C;
 
     cFE3DMCOverlay(struct tFE3DModule* module, class cFE3DScreen* screen, int mode, int saving);
-    void func_0016AF18();
+    void process();
     void func_0016BCE8();
     int func_0016BE70();
     int func_0016BD88(int size);
@@ -458,7 +458,7 @@ public:
     void func_0016AF90();
     int func_0016AED0();
     void func_0016AEF8();
-    void func_0016AF98(int arg);
+    void draw(int arg);
     void func_0016BCC0();
     void func_0016BF38();
     void func_0016BF80();
@@ -770,13 +770,13 @@ public:
     /* 0xB90 */ cFE3DBoardObject* UnknownB90;
     cFE3DRiderScreen() {}
     cFE3DRiderScreen(struct tFE3DModule* module);
-    void func_0017C308();
+    void updateRanking();
     virtual ~cFE3DRiderScreen();
-    virtual void func_0017C4B8(int a, int b, int c);
-    virtual void func_0017E8C0(int a, int b);
-    virtual void func_0017C0E0();
-    int func_0017E8B8();
-    cFE3DBoardObject* func_0017E8C8();
+    virtual void drawRider(int a, int b, int c);
+    virtual void drawBoard(int a, int b);
+    virtual void addRankingObjects();
+    int isRankingHidden();
+    cFE3DBoardObject* getBoardObject();
     void func_0017C140(int arg);
 //@methods cFE3DRiderScreen
 };
@@ -852,15 +852,15 @@ public:
     virtual void func_00170A90();
     virtual int func_0016DC60();
     virtual void func_0016CF98(int arg);
-    void func_00178190();
-    void func_00178458();
+    void updateCourseMarks();
+    void fillList();
     void func_001786E8();
-    int func_00178BD0(int buttons);
-    int func_00178D10(int buttons);
+    int inputChoice(int buttons);
+    int inputList(int buttons);
     virtual ~cFE3DTrackSelectScreen();
     void func_00179618();
-    void func_001787F0();
-    int func_00179998();
+    void moveRankObjects();
+    int isCursorLocked();
 //@methods cFE3DTrackSelectScreen
 };
 
@@ -878,8 +878,8 @@ public:
     virtual void func_0016F8F8();
     virtual void func_0016CF38();
     virtual void func_0016CF98(int arg);
-    int func_00171770(int id);
-    void func_00171688(int player, cFE3DBoardObject* board);
+    int getRiderForObject(int id);
+    void setPlayerRider(int player, cFE3DBoardObject* board);
     virtual int func_00170AB0();
     virtual ~cFE3DCharSelScreen();
 //@methods cFE3DCharSelScreen
@@ -913,7 +913,7 @@ public:
     virtual int func_0016DC60();
     virtual int func_001709F8(int arg);
     virtual ~cFE3DCharCustScreen();
-    void func_0017DEE0(const char* text, int right, int until, float x, float y, float width, float height);
+    void drawWrappedText(const char* text, int right, int until, float x, float y, float width, float height);
     void func_0017E878();
     void func_0017E890();
     void func_0017D480();
@@ -1098,7 +1098,7 @@ public:
     /* 0x88 */ int Unknown88;
     virtual ~cFE3DPopup17A710();
     virtual void draw(int arg);
-    void func_0017A9D0();
+    void refreshPoints();
 //@methods cFE3DPopup17A710
 };
 // The rider's details and the other popup of the character screen (named after their constructors).
@@ -1111,7 +1111,7 @@ public:
     /* 0xF0 */ cFE3DTextWidget UnknownF0;
     cFE3DPopup1799E0(struct tFE3DModule* module, class cFE3DScreen* screen);
     virtual ~cFE3DPopup1799E0();
-    void func_00179C30();
+    void fillDetails();
 //@methods cFE3DPopup1799E0
 };
 class cFE3DPopup17E728 : public cFE3DPopup {
@@ -1135,7 +1135,7 @@ public:
     /* 0x160 */ char Unknown160[0x14];
     cFE3DPopup17E6A8(struct tFE3DModule* module, class cFE3DScreen* screen);
     virtual ~cFE3DPopup17E6A8();
-    void func_0017A0A0();
+    void fillDetails();
 //@methods cFE3DPopup17E6A8
 };
 class cFE3DSavePopup : public cFE3DPopup {

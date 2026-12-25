@@ -34,9 +34,9 @@ extern cApplication D_002852F8;
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 int textLength(const unsigned short* text);
-void func_00170BB8();
-void func_00170F50(const char* name);
-void func_00170C30();
+void blankForMovie();
+void playMovie(const char* name);
+void restoreAfterMovie();
 float fCos(float angle);
 float fSin(float angle);
 #include "_Unknown/tu_0019AA08.h"
@@ -792,9 +792,9 @@ void cFE3DScreen::checkIdleTimeout(int frames)
 {
     if (UnknownB24 >= frames) {
         gpBXAudio->FrontEndPurge();
-        func_00170BB8();
-        func_00170F50(D_002B0468);
-        func_00170C30();
+        blankForMovie();
+        playMovie(D_002B0468);
+        restoreAfterMovie();
         gpBXAudio->FrontEndLoad();
         UnknownB24 = 0;
     }

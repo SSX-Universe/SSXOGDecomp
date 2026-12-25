@@ -59,9 +59,9 @@ extern cCourseData gCourseData;
 extern int D_002C48B0;
 extern int D_0027BC04[];
 extern char D_002B0258[];
-void func_00170BB8();
-void func_00170C30();
-int func_00170F50(const char* name);
+void blankForMovie();
+void restoreAfterMovie();
+int playMovie(const char* name);
 void func_001681A8();
 void debug_printf(const char* format, ...);
 extern "C" void loadCourse(cCourseData* table, int index);
@@ -335,12 +335,12 @@ int cUnknown165B58::run()
     if (!D_002C48B0) {
         D_002C48B0 = 1;
         D_002852F8.func_00184088();
-        func_00170BB8();
-        func_00170F50("data/video/big_5_7.mpc");
+        blankForMovie();
+        playMovie("data/video/big_5_7.mpc");
         D_002852F8.func_001839D0(1);
-        func_00170F50("data/video/ssx_5_7.mpc");
+        playMovie("data/video/ssx_5_7.mpc");
         D_002852F8.func_001839D0(0);
-        func_00170C30();
+        restoreAfterMovie();
     }
     gpBXAudio->FrontEndLoad();
     int flags = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670);

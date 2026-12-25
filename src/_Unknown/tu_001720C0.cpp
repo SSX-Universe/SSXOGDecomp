@@ -150,8 +150,8 @@ extern int D_002813F0[];
 extern char D_00281410[];
 extern int D_0027BC00[];
 int func_0016AEF0(const int* object);
-extern "C" int func_00171300(int* out);
-void func_001714A0(int arg);
+extern "C" int checkCheatCodes(int* out);
+void toggleCheat(int arg);
 float getTweenValue();
 extern "C" void PopViewport(cUnknown295E90* manager); // goes back to the view before
 extern float D_00280F28[];
@@ -367,8 +367,8 @@ int cFE3DOptionScreen::func_0016DC60()
 {
     cFE3DScreen::func_0016DC60();
     int arg;
-    if (func_00171300(&arg)) {
-        func_001714A0(arg);
+    if (checkCheatCodes(&arg)) {
+        toggleCheat(arg);
         return 0;
     }
     if (UnknownB58) {
@@ -1360,7 +1360,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", input__14cFE3DSavePopupi);
 int cFE3DSavePopup::input(int buttons)
 {
     if (UnknownF4) {
-        UnknownF4->func_0016AF18();
+        UnknownF4->process();
         switch (Unknown1C) {
         case 2:
             if (func_0016AEF0(reinterpret_cast<const int*>(UnknownF4))) {
@@ -1443,7 +1443,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", draw__14cFE3DSavePopupi);
 void cFE3DSavePopup::draw(int arg)
 {
     if (UnknownF4) {
-        UnknownF4->func_0016AF98(arg);
+        UnknownF4->draw(arg);
     } else {
         cFE3DPopup::draw(arg);
     }

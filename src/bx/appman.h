@@ -163,7 +163,7 @@ public:
     int func_0017C380(int value);
     const char* func_0017C3A8(int index);
     char* func_0017C2A0();
-    int func_0017C2A8();
+    int showRanking();
     void func_0017C2B0();
     int func_0017C2C0();
     void func_0017C2C8();
@@ -172,7 +172,7 @@ public:
     cFont* func_0017C2F0();
     int func_0017C2F8();
     void* func_0017C300();
-    bool func_0017C308();
+    bool updateRanking();
     bool func_0017C318();
     cTransitionMan* func_0017C328();
     void* func_0017C330();
