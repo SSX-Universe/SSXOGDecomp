@@ -152,22 +152,25 @@ void cFE3DMCOverlay::func_0016AF98(int arg)
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AFD8);
 #ifdef SKIP_ASM
-// 98.26%: checked against the assembly; the behaviour is the same; register choice
 // Draws the list of saved files to choose from, and what can be pressed.
 extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
 {
     func_0016B2D8(overlay);
     ASSERT(overlay->Unknown16C->MaxFiles < 9);
     unsigned short names[8][0x40];
-    for (int i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
+    int i;
+    for (i = 0; i < overlay->Unknown16C->MaxFiles; i++) {
         overlay->getSlotText(i, names[i]);
     }
     unsigned short* titles[8];
-    for (int j = 7; j >= 0; j--) {
-        titles[j] = names[j];
+    for (i = 7; i >= 0; i--) {
+        titles[i] = names[i];
     }
     func_0016B800(overlay, titles, overlay->Unknown16C->MaxFiles, overlay->Unknown2C);
-    int flags = overlay->mCanSaveTo == 0;
+    int flags = 0;
+    if (!overlay->mCanSaveTo) {
+        flags = 1;
+    }
     if (!overlay->mCanDelete) {
         flags |= 2;
     }

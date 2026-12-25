@@ -861,7 +861,6 @@ void cReplay::startRace()
 
 INCLUDE_ASM("replay/replay", update__7cReplay);
 #ifdef SKIP_ASM
-// 98.75%: checked against the assembly; the behaviour is the same; register use differs
 // The replay's step, once a frame.
 void cReplay::update()
 {
@@ -915,18 +914,20 @@ void cReplay::update()
         break;
     case 2:
         if (PlaybackTick % SaveFrameTicks != 0 && PlaybackTick % 10 == 0) {
-            State = beginHighlight() ? 1 : 3;
+            if (beginHighlight()) {
+                State = 1;
+            } else {
+                State = 3;
+            }
         }
         processInput();
         break;
     case 9: {
         ASSERT(Loaded || EndReplay);
         reinterpret_cast<cUnknown18A0E0*>(&AutoPlaylist)->func_0018A0E0();
-        int player = D_002852F8.getGame()->LeaderView;
-        if (player < 0) {
+        Player = D_002852F8.getGame()->LeaderView;
+        if (Player < 0) {
             Player = 0;
-        } else {
-            Player = player;
         }
         int count = 0;
         cHighlightRecorder** record = &HighlightRecorders[Player];
@@ -958,8 +959,8 @@ void cReplay::update()
         } else {
             startReplay(0, 0);
         }
-        AutoReplay = 1;
         State = 1;
+        AutoReplay = 1;
         break;
     }
     case 8:
