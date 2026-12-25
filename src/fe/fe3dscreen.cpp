@@ -27,8 +27,8 @@ extern int D_002C5B8C;
 extern int D_002C5B90;
 extern int D_002C5B94;
 int getPairedObject(int id);
-void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale);
-void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
+void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 float tweenFloat(float from, float to);
 int findIconObject(int number, int bits);
 extern cApplication D_002852F8;
@@ -69,9 +69,9 @@ static inline void startScreen(cFE3DScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", drawTextAligned__FP5cFontiiPCcif);
+INCLUDE_ASM("fe/fe3dscreen", drawTextAligned__FP5cFontfiiPCci);
 #ifdef SKIP_ASM
-void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale)
+void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align)
 {
     switch (align) {
     case 0:
@@ -87,9 +87,9 @@ void drawTextAligned(cFont* font, int x, int y, const char* text, int align, flo
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", drawWideTextAligned__FP5cFontiiPCUsif);
+INCLUDE_ASM("fe/fe3dscreen", drawWideTextAligned__FP5cFontfiiPCUsi);
 #ifdef SKIP_ASM
-void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale)
+void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align)
 {
     switch (align) {
     case 0:
@@ -543,14 +543,14 @@ void cFE3DScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", drawHelpColumn__11cFE3DScreenPCiiiiiiff);
+INCLUDE_ASM("fe/fe3dscreen", drawHelpColumn__11cFE3DScreenPCiiiiiffi);
 #ifdef SKIP_ASM
 // 93.89%: checked against the assembly; the behaviour is the same; registers, and how the dimmed colour is stored
 // Draws one column of a screen's help text. The list has text ids and, below zero, commands (the text's scale, its
 // alignment, and whether the group of items that follows is left out), each group ending in -999, and another -999
 // after the last.
-void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int height, int dim, float scale,
-                                float lineHeight)
+void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int height, float scale,
+    float lineHeight, int dim)
 {
     if (!list) {
         return;
@@ -657,28 +657,28 @@ INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 void cFE3DScreen::drawHelp()
 {
     D_00295E90.SetDrawLayer(0xC);
-    drawHelpColumn(UnknownB28, -139, -61, 191, 97, 0, 1.0f, 0.75f);
+    drawHelpColumn(UnknownB28, -139, -61, 191, 97, 1.0f, 0.75f, 0);
     if (isObjectShown(0x362)) {
         D_00295E90.SetDrawLayer(0xF);
-        drawHelpColumn(UnknownB2C, -211, 170, 344, 40, 0, 0.8f, 0.65f);
+        drawHelpColumn(UnknownB2C, -211, 170, 344, 40, 0.8f, 0.65f, 0);
     }
     if (UnknownB38 && UnknownB38 != 8) {
         D_00295E90.SetDrawLayer(0xF);
         if (!Unknown10 && !Unknown14) {
             if (isChoiceLocked() || isSelectDisabled()) {
-                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1, 1.0f, 1.0f);
+                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 1);
             } else {
-                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 0, 1.0f, 1.0f);
+                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 0);
             }
             if (isSecondPromptEnabled()) {
-                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 0, 1.0f, 1.0f);
+                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 1.0f, 1.0f, 0);
             } else {
-                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 1, 1.0f, 1.0f);
+                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 1.0f, 1.0f, 1);
             }
             if (static_cast<unsigned int>(UnknownB38 - 6) < 2 || (UnknownB30 == 1 && UnknownB34 == 1)) {
-                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 1, 1.0f, 1.0f);
+                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 1.0f, 1.0f, 1);
             } else {
-                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 0, 1.0f, 1.0f);
+                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 1.0f, 1.0f, 0);
             }
         }
     }

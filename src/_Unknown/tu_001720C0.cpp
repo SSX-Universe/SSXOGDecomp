@@ -29,8 +29,8 @@ extern int D_00281128[];
 extern int D_00281148[];
 extern int D_00281170[];
 extern int D_002811B0[];
-void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale);
-void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
+void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 #include "input/padcache.h"
 #include "render/ps2graphicsman.h"
 #include "util/bxps2memcard.h"
@@ -536,16 +536,14 @@ void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const char* t
 
 INCLUDE_ASM("_Unknown/tu_001720C0", drawText__11cFE3DWidgetP5cFontfiiRC5tARGBPCci);
 #ifdef SKIP_ASM
-// 87.85%: checked against the assembly; the behaviour is the same; the order the colour is stored and the arguments
-// set up
 void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const tARGB& colour, const char* text, int align)
 {
     ASSERT(font);
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
-    drawTextAligned(font, x + 2, y + 2, text, align, scale);
+    drawTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
-    drawTextAligned(font, x, y, text, align, scale);
+    drawTextAligned(font, scale, x, y, text, align);
 }
 #endif
 
@@ -560,17 +558,15 @@ void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const uns
 
 INCLUDE_ASM("_Unknown/tu_001720C0", drawWideText__11cFE3DWidgetP5cFontfiiRC5tARGBPCUsi);
 #ifdef SKIP_ASM
-// 87.85%: checked against the assembly; the behaviour is the same; the order the colour is stored and the arguments
-// set up
 void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const tARGB& colour,
     const unsigned short* text, int align)
 {
     ASSERT(font);
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
-    drawWideTextAligned(font, x + 2, y + 2, text, align, scale);
+    drawWideTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
-    drawWideTextAligned(font, x, y, text, align, scale);
+    drawWideTextAligned(font, scale, x, y, text, align);
 }
 #endif
 
@@ -1138,7 +1134,6 @@ extern "C" void drawWhiteShadowedText(void* self, int x, int y, const char* text
 
 INCLUDE_ASM("_Unknown/tu_001720C0", drawShadowedText);
 #ifdef SKIP_ASM
-// 89.51%: checked against the assembly; the behaviour is the same; x and y are kept in each other's registers
 // Draws the text with a black shadow two pixels down and to the right.
 extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
                               float scale)
@@ -1146,15 +1141,14 @@ extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = static_cast<cFE3DWidget*>(widget)->Font;
-    drawTextAligned(font, x + 2, y + 2, text, align, scale);
+    drawTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
-    drawTextAligned(static_cast<cFE3DWidget*>(widget)->Font, x, y, text, align, scale);
+    drawTextAligned(static_cast<cFE3DWidget*>(widget)->Font, scale, x, y, text, align);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", drawShadowedWideText);
 #ifdef SKIP_ASM
-// 89.51%: checked against the assembly; the behaviour is the same; x and y are kept in each other's registers
 // Draws the text with a black shadow two pixels down and to the right.
 extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
                               float scale)
@@ -1162,9 +1156,9 @@ extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& co
     D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = static_cast<cFE3DWidget*>(widget)->Font;
-    drawWideTextAligned(font, x + 2, y + 2, text, align, scale);
+    drawWideTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
-    drawWideTextAligned(static_cast<cFE3DWidget*>(widget)->Font, x, y, text, align, scale);
+    drawWideTextAligned(static_cast<cFE3DWidget*>(widget)->Font, scale, x, y, text, align);
 }
 #endif
 
@@ -1522,22 +1516,16 @@ void cFE3DControllerPopup::update()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__20cFE3DControllerPopupP5cFont);
 #ifdef SKIP_ASM
-// 95.20%: checked against the assembly; the behaviour is the same; registers and how the player's number is
-// computed
 // Draws the controller layout of the selected player: the pad's title and what each button does.
 void cFE3DControllerPopup::draw(cFont* font)
 {
-    cFE3DPopup::draw(font);
     BoxWidth = 0;
+    cFE3DPopup::draw(font);
     int selected = getSelectedIndex(UnknownC);
     if (selected < 0) {
         return;
     }
-    int player = 0;
-    if (!UnknownB4.UnknownC) {
-        player = Unknown44.UnknownC ? 0 : 1;
-    }
-    const int* texts = D_002B0BA0[gGameData.Unknown0744[player]];
+    const int* texts = D_002B0BA0[gGameData.Unknown0744[UnknownB4.UnknownC || Unknown44.UnknownC ? 0 : 1]];
     if (selected & 1) {
         tARGB colour;
         colour.A = 1.0f;
