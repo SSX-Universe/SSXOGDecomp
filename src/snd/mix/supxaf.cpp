@@ -16,53 +16,62 @@ int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, short* out, i
 
 INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxaf);
 #ifdef SKIP_ASM
-// 79.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA played once, keeping what the last block gives beyond the request; -1 once the sample has ended.
 extern "C" int SFILTER_unpackxaf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXASTATE* state = reinterpret_cast<UNPACKXASTATE*>(node);
     int i;
+    int left;
     int n;
 
     if (state->curframe >= state->totalframes) {
         return -1;
     }
     state->xa.dest = out;
-    int buffered = state->buffered;
-    if (frames <= buffered) {
+    if (frames <= state->buffered) {
         for (i = 0; i < frames; i++) {
-            *state->xa.dest++ = state->buffer[i];
+            *state->xa.dest = state->buffer[i];
+            state->xa.dest++;
         }
-        for (n = 0; i < buffered; i++, n++) {
+        for (n = 0; i < state->buffered; n++, i++) {
             state->buffer[n] = state->buffer[i];
         }
         state->buffered = n;
-        return 1;
-    }
-    for (i = 0; i < buffered; i++) {
-        *state->xa.dest++ = state->buffer[i];
-    }
-    int left = state->totalframes - state->curframe;
-    if (left < 0) {
-        left = 0;
-    }
-    frames -= buffered;
-    n = frames < left ? frames : left;
-    state->xa.frames = n;
-    state->xa.src = state->psample + state->curframe * 15 / 28;
-    state->decode(&state->xa);
-    state->curframe += n - state->xa.frames;
-    if (left == n) {
-        for (frames -= n + (state->curframe - state->totalframes); frames > 0; frames--) {
-            *state->xa.dest++ = 0;
-        }
     } else {
-        int past = state->xa.frames;
-
-        for (i = 0; past < 0; past++, i++) {
-            state->buffer[i] = state->xa.dest[past];
+        for (i = 0; i < state->buffered; i++) {
+            *state->xa.dest = state->buffer[i];
+            state->xa.dest++;
         }
-        state->buffered = i;
+        frames -= state->buffered;
+        left = state->totalframes - state->curframe;
+        if (left < 0) {
+            left = 0;
+        }
+        if (frames < left) {
+            n = frames;
+        } else {
+            n = left;
+        }
+        state->xa.frames = n;
+        state->xa.src = state->psample + state->curframe * 15 / 28;
+        state->decode(&state->xa);
+        state->curframe += n;
+        state->curframe -= state->xa.frames;
+        if (left == n) {
+            frames -= n;
+            frames -= state->curframe - state->totalframes;
+            while (frames > 0) {
+                *state->xa.dest = 0;
+                state->xa.dest++;
+                frames--;
+            }
+        } else {
+            frames = state->xa.frames;
+            for (i = 0; frames < 0; frames++, i++) {
+                state->buffer[i] = state->xa.dest[frames];
+            }
+            state->buffered = i;
+        }
     }
     return 1;
 }
@@ -96,58 +105,65 @@ extern "C" int SFILTER_unpackgetframexaf(UNPACKXASTATE* state)
 
 INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxalfloop);
 #ifdef SKIP_ASM
-// 85.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA inside the loop: at its end the rest of the block is buffered, the history of the loop's start restored
 // and the part of that block from the start on buffered too.
 extern "C" int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
-    short block[30];
+    short block[28 + 2];
+    short* psaved;
+    short* pframe;
+    int n;
+    int kept;
+    int over;
+    int i;
 
     state->xa.dest = out;
     while (frames > 0) {
         if (state->buffered != 0) {
-            int n = SFILTER_takeframes(state->buffered, state->buffer, frames, &state->xa.dest);
-
+            n = SFILTER_takeframes(state->buffered, state->buffer, frames, &state->xa.dest);
             frames -= n;
             state->buffered -= n;
-        } else if (state->curframe + 27 < state->loopend) {
+        } else if (state->curframe + 28 - 1 < state->loopend) {
             state->xa.frames = 28;
             state->xa.src = state->psample + state->curframe * 15 / 28;
-            state->decode(&state->xa);
             frames -= 28;
+            state->decode(&state->xa);
             state->curframe += 28;
         } else {
+            psaved = state->xa.dest;
             state->xa.frames = 28;
             state->xa.src = state->psample + state->curframe * 15 / 28;
-            short* dest = state->xa.dest;
             state->xa.dest = state->buffer;
             state->decode(&state->xa);
+            state->curframe += 28;
+            kept = 28 - (state->curframe - state->loopend);
+            state->buffered = kept + 1;
             state->xa.history[0] = state->loophistory[0];
             state->xa.history[1] = state->loophistory[1];
-            state->buffered = 28 - (state->curframe + 28 - state->loopend) + 1;
-            int skip = state->loopstart % 28;
             state->curframe = state->loopstart / 28 * 28;
-            if (skip != 0) {
+            if (state->loopstart % 28 != 0) {
                 state->xa.frames = 28;
                 state->xa.src = state->psample + state->curframe * 15 / 28;
-                state->xa.dest = block + 2;
+                pframe = block + 2;
+                state->xa.dest = pframe;
                 state->decode(&state->xa);
                 state->curframe += 28;
-                int count = state->curframe - state->loopstart;
-                const short* from = block + 30 - count;
-
-                while (count > 0) {
-                    state->buffer[state->buffered++] = *from++;
-                    count--;
+                over = state->curframe - state->loopstart;
+                pframe = &block[28 + 2 - over];
+                for (i = 0; i < over; i++) {
+                    state->buffer[state->buffered] = *pframe++;
+                    state->buffered++;
                 }
             }
-            state->xa.dest = dest;
+            state->xa.dest = psaved;
         }
     }
     state->xa.dest += frames;
     while (frames < 0) {
-        state->buffer[state->buffered++] = *state->xa.dest++;
+        state->buffer[state->buffered] = *state->xa.dest;
+        state->xa.dest++;
+        state->buffered++;
         frames++;
     }
     return 1;
@@ -156,58 +172,62 @@ extern "C" int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp
 
 INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxalf);
 #ifdef SKIP_ASM
-// 83.34%: same logic, checked against the assembly; register choice and instruction order differ. compare_run.py's
-// "differs" is from the tool: it compares scratch registers at the decode callback, and cannot map our object's local
-// SFILTER_unpackxalfloop (.text+0x280) to retail's address.
 // Decodes looped XA up to the loop's start block, then saves the history and hands over to SFILTER_unpackxalfloop.
 extern "C" int SFILTER_unpackxalf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
     int i;
+    int left;
+    int over;
     int n;
 
     state->xa.dest = out;
-    int buffered = state->buffered;
-    if (frames <= buffered) {
+    if (frames <= state->buffered) {
         for (i = 0; i < frames; i++) {
-            *state->xa.dest++ = state->buffer[i];
+            *state->xa.dest = state->buffer[i];
+            state->xa.dest++;
         }
-        for (n = 0; i < buffered; i++, n++) {
+        for (n = 0; i < state->buffered; n++, i++) {
             state->buffer[n] = state->buffer[i];
         }
         state->buffered = n;
-        return 1;
-    }
-    for (i = 0; i < buffered; i++) {
-        *state->xa.dest++ = state->buffer[i];
-    }
-    frames -= buffered;
-    int before = state->loopstart - state->curframe - 27;
-    if (frames < before) {
-        n = frames;
     } else {
-        n = before;
-    }
-    if (n < 0) {
-        n = 0;
-    }
-    state->xa.frames = n;
-    state->xa.src = state->psample + state->curframe * 15 / 28;
-    state->decode(&state->xa);
-    state->curframe += n - state->xa.frames;
-    int past = state->xa.frames;
-    for (i = 0; past < 0; past++, i++) {
-        state->buffer[i] = state->xa.dest[past];
-    }
-    frames -= n;
-    state->xa.dest -= i;
-    state->buffered = i;
-    if (state->loopstart - state->curframe < 28) {
-        state->loophistory[0] = state->xa.history[0];
-        state->loophistory[1] = state->xa.history[1];
-        state->sfn.filterfn = SFILTER_unpackxalfloop;
-        if (frames > 0) {
-            state->sfn.filterfn(node, frames, temp, state->xa.dest, state->sfn.requester);
+        for (i = 0; i < state->buffered; i++) {
+            *state->xa.dest = state->buffer[i];
+            state->xa.dest++;
+        }
+        frames -= state->buffered;
+        left = state->loopstart - state->curframe;
+        left -= 28 - 1;
+        if (frames < left) {
+            n = frames;
+        } else {
+            n = left;
+        }
+        if (n < 0) {
+            n = 0;
+        }
+        state->xa.frames = n;
+        state->xa.src = state->psample + state->curframe * 15 / 28;
+        state->decode(&state->xa);
+        state->curframe += n;
+        state->curframe -= state->xa.frames;
+        over = state->xa.frames;
+        for (i = 0; over < 0; over++, i++) {
+            state->buffer[i] = state->xa.dest[over];
+        }
+        frames -= n;
+        state->xa.dest -= i;
+        state->buffered = i;
+        left = state->loopstart - state->curframe;
+        if (left < 28) {
+            state->loophistory[0] = state->xa.history[0];
+            state->loophistory[1] = state->xa.history[1];
+            state->sfn.filterfn = SFILTER_unpackxalfloop;
+            if (frames > 0) {
+                state->sfn.filterfn(node, frames, temp, state->xa.dest, state->sfn.requester);
+                return 1;
+            }
         }
     }
     return 1;

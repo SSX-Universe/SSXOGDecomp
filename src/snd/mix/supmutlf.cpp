@@ -10,7 +10,6 @@ typedef int (*CONVERTFN)(SFILTERNODE* node, int frames, float* src, short* out, 
 
 INCLUDE_ASM("snd/mix/supmutlf", SFILTER_unpackmtpf);
 #ifdef SKIP_ASM
-// 0.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes speech from a packet player's packets. A packet starts with a flag: a new stream, or more of the last one.
 extern "C" int SFILTER_unpackmtpf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -33,15 +32,15 @@ extern "C" int SFILTER_unpackmtpf(SFILTERNODE* node, int frames, short* temp, sh
                     SNDI_memclear(out, frames * 4);
                 }
                 state->totalframes = 0;
-                break;
+                return state->played;
             }
             if (packet[0] != 0) {
                 state->bufframes = 0;
                 MUT_initdecoder(packet + 1, &state->decoder);
             } else {
+                state->decoder.bits = packet[1];
                 state->decoder.bitcount = 8;
                 state->decoder.src = packet + 2;
-                state->decoder.bits = packet[1];
             }
         }
         if (state->bufframes == 0) {
