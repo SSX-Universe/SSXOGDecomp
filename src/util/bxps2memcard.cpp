@@ -1368,7 +1368,6 @@ void ShiftJISToAscii(void*, unsigned short* dest, const short* src)
 
 INCLUDE_ASM("util/bxps2memcard", asciiToShiftJIS__FUc);
 #ifdef SKIP_ASM
-// 94.8%: checked against the assembly; the behaviour is the same; offset and range are in each other's registers.
 // The Shift-JIS code of a character, low byte first; 0 for one that has none.
 short asciiToShiftJIS(unsigned char c)
 {
@@ -1394,7 +1393,7 @@ short asciiToShiftJIS(unsigned char c)
         return 0;
     }
     if (offset != 0) {
-        code = kSjisPunctuation[c - (offset + 0x1F)];
+        code = kSjisPunctuation[c - ' ' + 1 - offset];
     } else {
         code = kSjisAsciiRanges[range][0] + c - kSjisAsciiRanges[range][1];
     }
