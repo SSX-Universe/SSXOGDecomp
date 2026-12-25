@@ -82,12 +82,15 @@ struct tUnknown165520 {
     int func_001654A8(int width, int height);
     int func_001657E8(int x, int y); // the address of a cell of the course's grid
 
-    // Descriptive name, inferred: what both the constructor and the destructor do first.
-    void reset()
+    // Descriptive names, inferred: what both the constructor and the destructor do. Only the destructor clears
+    // Unknown0 between them.
+    void resetCellSize()
     {
         Unknown4 = 0.01f;
         Unknown8 = t3Vector(0.0f, 0.0f, 0.0f);
-        Unknown0 = 0;
+    }
+    void resetGrid()
+    {
         Unknown14 = 0;
         Unknown18 = 0;
         Width = 0;
@@ -243,10 +246,10 @@ void tUnknown1653B8::func_001653B8()
 
 INCLUDE_ASM("_Unknown/tu_001650F8", __14tUnknown165520);
 #ifdef SKIP_ASM
-// 86%: the zero vector is stored in another order.
 tUnknown165520::tUnknown165520()
 {
-    reset();
+    resetCellSize();
+    resetGrid();
     Cells = 0;
     Items = 0;
     End = 0;
@@ -257,7 +260,9 @@ INCLUDE_ASM("_Unknown/tu_001650F8", _$_14tUnknown165520);
 #ifdef SKIP_ASM
 tUnknown165520::~tUnknown165520()
 {
-    reset();
+    resetCellSize();
+    Unknown0 = 0;
+    resetGrid();
     func_00165520();
 }
 #endif

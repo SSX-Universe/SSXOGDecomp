@@ -807,7 +807,7 @@ extern "C" void func_00147670(cUnknown147658* state, float time, char** frameOut
         int count = info->Unknown0C >> 19 & 0x1F;
         char* next = data + info->Unknown08 * (frame + 1);
         float t = time - static_cast<float>(frame);
-        MEM_copy(state->Unknown2C, next, count * 6);
+        MEM_copy(state->Unknown2C, root, count * 6);
         func_001EA570(state->Unknown2C, next + 0xC, state->Unknown08->Unknown0C >> 19 & 0x1F, t);
         t3Vector* from = reinterpret_cast<t3Vector*>(*frameOut);
         t3Vector position = *from + (*reinterpret_cast<t3Vector*>(next) - *from) * t;

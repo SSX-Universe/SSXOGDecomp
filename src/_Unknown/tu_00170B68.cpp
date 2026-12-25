@@ -318,12 +318,12 @@ extern "C" int func_00171300(int* code)
 {
     *code = 11;
     cPadDevice* pad = D_00285290.GetPad(0);
-    if (!pad || !pad->Connected) {
+    if (!pad || !pad->Connected || (pad->Buttons & 0x3600) != 0x3600) {
         func_001712C8();
         return 0;
     }
     int pressed = pad->Buttons & ~pad->LastButtons;
-    if ((pad->Buttons & 0x3600) == 0x3600 && (pressed & 0x87F)) {
+    if (pressed & 0x87F) {
         int button;
         if (pressed & 0x10) {
             button = 0;
@@ -402,8 +402,8 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
 {
     UnknownBA0 = 0;
     UnknownBA4 = 0;
-    reinterpret_cast<tUnknown1E9478*>(reinterpret_cast<char*>(module) + 0x40)
-        ->func_001E9528(reinterpret_cast<int>(module) + 0x10, reinterpret_cast<int>(module) + 0x28);
+    reinterpret_cast<tUnknown1E9478*>(reinterpret_cast<char*>(UnknownB3C) + 0x40)
+        ->func_001E9528(reinterpret_cast<int>(UnknownB3C) + 0x10, reinterpret_cast<int>(UnknownB3C) + 0x28);
     UnknownB38 = 4;
     UnknownB90 = 0;
     UnknownBA8 = D_002852F8.Unknown6DC;
