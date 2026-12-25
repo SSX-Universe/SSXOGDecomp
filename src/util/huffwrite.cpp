@@ -997,7 +997,7 @@ int HUFF_encode(const void* source, int sourcesize, void* compresseddata, int* o
         opt = opts[0];
     }
 
-    EC = static_cast<HuffEncodeContext*>(func_0023A400(sizeof(HuffEncodeContext)));
+    EC = static_cast<HuffEncodeContext*>(MEM_allocsize(sizeof(HuffEncodeContext)));
     if (EC) {
         switch (opt) {
             default:
@@ -1005,12 +1005,12 @@ int HUFF_encode(const void* source, int sourcesize, void* compresseddata, int* o
             infile.ptr = (char*)source;
             break;
             case 1:
-            deltabuf = static_cast<unsigned char*>(func_0023A400(sourcesize));
+            deltabuf = static_cast<unsigned char*>(MEM_allocsize(sourcesize));
             HUFF_deltabytes((unsigned char*)source, deltabuf, sourcesize);
             infile.ptr = (char*)deltabuf;
             break;
             case 2:
-            deltabuf = static_cast<unsigned char*>(func_0023A400(sourcesize));
+            deltabuf = static_cast<unsigned char*>(MEM_allocsize(sourcesize));
             HUFF_deltabytes((unsigned char*)source, deltabuf, sourcesize);
             HUFF_deltabytes(deltabuf, deltabuf, sourcesize);
             infile.ptr = (char*)deltabuf;

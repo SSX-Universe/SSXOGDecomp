@@ -20,7 +20,7 @@
 #include "render/ps2graphicsman.h"
 #include "render/unknown295e90.h"
 #include "object/scriptnode.h"
-#include "_Unknown/tu_0019CC48.h"
+#include "object/animobject.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldsphtree.h"
 #include "sound/bxaudio.h"
@@ -31,12 +31,12 @@
 extern int D_0032DE88; // the current track number
 extern int D_0031D498[];
 int bxStringHash(char* name);
-void func_001E8420(cObjUnknown346488* table, tInstanceRecord* inst, const t4Matrix* transform, tLightMats* lights); // draws it
+void func_001E8420(cCourseData* table, tInstanceRecord* inst, const t4Matrix* transform, tLightMats* lights); // draws it
 // The course's light at a point: an ambient colour, three colours and three directions.
-void func_0021D410(cObjUnknown346488* table, const t4vect* position, tBoarderRenderVector* ambient,
+void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
-// render/lightman's func_001BD888 is declared in _Unknown/tu_0019CC48.h.
-void func_001BDA58(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
+// render/lightman's setLightMats is declared in object/animobject.h.
+void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
 
 t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
@@ -67,7 +67,7 @@ cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* ride
         Unknown150 = *reinterpret_cast<const bxSphereTree*>(end->Unknown30);
     } else {
         hasVelocity = 1;
-        Unknown150 = *D_00299CC8.func_002236E8(inst->UnknownC0)->Trees;
+        Unknown150 = *gCourseData.func_002236E8(inst->UnknownC0)->Trees;
     }
     Mass = data->Mass;
     Elast = data->Elast;
@@ -92,20 +92,20 @@ cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* ride
     Instance->m_iFlags = (Instance->m_iFlags & 0xFFFFFFFD) | 0x4;
     if (hasVelocity) {
         t4Vector velocity(data->VelocityX, data->VelocityY, data->VelocityZ, 0.0f);
-        func_00124910(velocity);
+        launch(velocity);
     } else {
         Collision(collide, end);
     }
     Unknown2C0.setOwner(this);
-    Unknown2C0.func_0010DDF0(reinterpret_cast<t4vect*>(&Unknown2A0));
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown2C0);
+    Unknown2C0.setBox(reinterpret_cast<t4vect*>(&Unknown2A0));
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown2C0);
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00124910__11cRollerNodeR8t4Vector);
+INCLUDE_ASM("object/railmannode", launch__11cRollerNodeR8t4Vector);
 #ifdef SKIP_ASM
 // Sends it off with a velocity, spinning against it.
-void cRollerNode::func_00124910(t4Vector& velocity)
+void cRollerNode::launch(t4Vector& velocity)
 {
     StateUnknown30 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
     HitFrequency = 0.0f;
@@ -138,15 +138,15 @@ cRollerNode::cRollerNode(const int bucket, cBxReplayFrame* data) : cControllerNo
     data->read(reinterpret_cast<char*>(static_cast<cRollerNodeState*>(this)), sizeof(cRollerNodeState));
     ASSERT(cRollerNodeState::StateSize == sizeof(cRollerNodeState));
     cRigidBody::readFromReplayFrame(data);
-    Unknown150 = *D_00299CC8.func_002236E8(Instance->UnknownC0)->Trees;
-    Unknown150.func_0020E858(func_00125438().func_00217948());
+    Unknown150 = *gCourseData.func_002236E8(Instance->UnknownC0)->Trees;
+    Unknown150.TransformAbs(getBodyPose().toMatrix());
     Unknown2A0.MinPoint = Unknown150.transCenter
                  - t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
     Unknown2A0.MaxPoint = Unknown150.transCenter
                  + t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
     Unknown2C0.setOwner(this);
-    Unknown2C0.func_0010DDF0(reinterpret_cast<t4vect*>(&Unknown2A0));
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown2C0);
+    Unknown2C0.setBox(reinterpret_cast<t4vect*>(&Unknown2A0));
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown2C0);
 }
 #endif
 
@@ -154,7 +154,7 @@ INCLUDE_ASM("object/railmannode", _$_11cRollerNode);
 #ifdef SKIP_ASM
 cRollerNode::~cRollerNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown2C0);
+    D_002852F8.getGame()->getBroadPhase()->removeBox(&Unknown2C0);
     Instance->m_iFlags &= 0xFFFF0100;
     Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> 16) | 2;
 }
@@ -175,10 +175,10 @@ void cRollerNode::updateMOI()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00125438__11cRollerNode);
+INCLUDE_ASM("object/railmannode", getBodyPose__11cRollerNode);
 #ifdef SKIP_ASM
 // The pose of the instance: the body's, moved back by the offset of its centre (SSX 3's getBodyPose).
-tPose cRollerNode::func_00125438()
+tPose cRollerNode::getBodyPose()
 {
     tPose pose = Pose;
     func_0012F1F8(pose.P, -Pose.Q.xform(StateUnknown70));
@@ -194,7 +194,7 @@ void cRollerNode::expire(const bool runscript)
     if (runscript && runExpireScript()) {
         return;
     }
-    func_00122C98();
+    goIdle();
 }
 #endif
 
@@ -204,10 +204,10 @@ INCLUDE_ASM("object/railmannode", update__11cRollerNode);
 // stops and expires.
 void cRollerNode::update()
 {
-    if (D_002852F8.getGame()->func_00187CE8()) {
+    if (D_002852F8.getGame()->isPaused()) {
         return;
     }
-    if (func_00122CA0()) {
+    if (isIdle()) {
         return;
     }
     StateUnknown08 = StateUnknown08 * 0.95f + getKineticEnergy() * 0.05f / getM();
@@ -227,25 +227,25 @@ void cRollerNode::update()
     stepMotion(1.0f / 60.0f, force, torque);
     updateMOI();
     updateImplicit();
-    Unknown150.func_0020E858(func_00125438().func_00217948());
+    Unknown150.TransformAbs(getBodyPose().toMatrix());
     Unknown2A0.MinPoint = Unknown150.transCenter
                  - t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
     Unknown2A0.MaxPoint = Unknown150.transCenter
                  + t4Vector(Unknown150.GetRadius(), Unknown150.GetRadius(), Unknown150.GetRadius(), 0.0f);
-    D_002852F8.getGame()->getBroadPhase()->func_001324E0(&Unknown2C0);
-    func_00125B30();
+    D_002852F8.getGame()->getBroadPhase()->updateBox(&Unknown2C0);
+    collide();
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00125AC0__11cRollerNodeRC8t4Vector);
+INCLUDE_ASM("object/railmannode", translateMe__11cRollerNodeRC8t4Vector);
 #ifdef SKIP_ASM
-void cRollerNode::func_00125AC0(const t4Vector& offset)
+void cRollerNode::translateMe(const t4Vector& offset)
 {
-    func_0012F0D0(offset);
-    Unknown150.func_0020E810(offset);
+    move(offset);
+    Unknown150.addOffset(offset);
     Unknown2A0.MinPoint += offset;
     Unknown2A0.MaxPoint += offset;
-    D_002852F8.getGame()->getBroadPhase()->func_001324E0(&Unknown2C0);
+    D_002852F8.getGame()->getBroadPhase()->updateBox(&Unknown2C0);
 }
 #endif
 
@@ -257,18 +257,18 @@ static inline t4Vector pushOffset(float overlap, const t4Vector& normal)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00125B30__11cRollerNode);
+INCLUDE_ASM("object/railmannode", collide__11cRollerNode);
 #ifdef SKIP_ASM
 // Pushes the node out of the terrain and the instances it overlaps, damps it and bounces it off them (SSX 3's
 // cRollerModifier::collide).
-void cRollerNode::func_00125B30()
+void cRollerNode::collide()
 {
     tIntersectInfo hit;
     cWorldSphTree shape(&Unknown150, true);
-    float overlap = func_0021E000(&D_00299CC8, &shape, &hit, 0);
+    float overlap = terrainIntersect(&gCourseData, &shape, &hit, 0);
     if (overlap > 0.0f) {
         t4Vector offset = pushOffset(overlap, hit.Inorm);
-        func_00125AC0(offset);
+        translateMe(offset);
         setL((29.0f / 30.0f) * getL());
         setV((29.0f / 30.0f) * getV());
         if (pointVelocity(hit.Ipos) * hit.Inorm < 0.0f) {
@@ -288,10 +288,10 @@ void cRollerNode::func_00125B30()
     {
         tIntersectInfo hit;
         cWorldSphTree shape(&Unknown150, true);
-        float overlap = func_0021E828(&D_00299CC8, &shape, &hit);
+        float overlap = staticObjectIntersect(&gCourseData, &shape, &hit);
         if (overlap > 0.0f) {
             t4Vector offset = pushOffset(overlap, hit.Inorm);
-            func_00125AC0(offset);
+            translateMe(offset);
             setL((29.0f / 30.0f) * getL());
             setV((29.0f / 30.0f) * getV());
             if (pointVelocity(hit.Ipos) * hit.Inorm < 0.0f) {
@@ -303,43 +303,43 @@ void cRollerNode::func_00125B30()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_001260D0__11cRollerNodeP15cControllerNode);
+INCLUDE_ASM("object/railmannode", collideNode__11cRollerNodeP15cControllerNode);
 #ifdef SKIP_ASM
 // Bounces off another instance, and tells its node about the hit if it can be set off.
-void cRollerNode::func_001260D0(cControllerNode* node)
+void cRollerNode::collideNode(cControllerNode* node)
 {
     tCollideInfo hit;
     cWorldSphTree shape(&Unknown150, true);
-    if (node->func_001223C8(&shape, &hit) > 0.0f) {
-        if (node->func_00122CA0()) {
+    if (node->intersectInstance(&shape, &hit) > 0.0f) {
+        if (node->isIdle()) {
             tCollideInfo collide;
             collide.Pos = hit.Direct;
             collide.Direct = hit.Reflect;
             collide.Reflect = hit.Reflect;
             collide.Vel = ~Vel;
-            node->func_00122C40(&collide, &hit);
+            node->bump(&collide, &hit);
         }
         rigidImpact(0.9f, 0.0f, hit.Direct, hit.Reflect);
     }
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_001261F8__11cRollerNodeP8cBoarder);
+INCLUDE_ASM("object/railmannode", startRolling__11cRollerNodeP8cBoarder);
 #ifdef SKIP_ASM
 // Starts it rolling: takes its energy, runs the instance's script (or sets the body going without one) and has
 // the hit heard if a rider did it.
-void cRollerNode::func_001261F8(cBoarder* rider)
+void cRollerNode::startRolling(cBoarder* rider)
 {
     ASSERT(Instance != 0);
-    if (func_00122CA0()) {
+    if (isIdle()) {
         Life = 0.0f;
         HitFrequency = 0.0f;
         StateUnknown08 = Vel * BodyUnknown50 + AngVel * BodyUnknown60;
-        int script = func_00222970(&D_00299CC8, Instance, 1);
+        int script = getWScriptHeaderId(&gCourseData, Instance, 1);
         if (script != -1) {
             new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
         } else {
-            func_00122C90();
+            wakeUp();
         }
         if (rider) {
             D_002C56E8->func_001FEDD0(rider, Instance);
@@ -348,7 +348,7 @@ void cRollerNode::func_001261F8(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00126378__11cRollerNodeP11cRollerNode);
+INCLUDE_ASM("object/railmannode", collideRoller__11cRollerNodeP11cRollerNode);
 #ifdef SKIP_ASM
 // Descriptive name: the dot product of two t3Vectors, in line here (t3Vector's own operator is a real function).
 static inline float dot3(const t3Vector& a, const t3Vector& b)
@@ -357,7 +357,7 @@ static inline float dot3(const t3Vector& a, const t3Vector& b)
 }
 
 // Bounces off another roller node with half of both nodes' elasticity, and sets the other one off.
-void cRollerNode::func_00126378(cRollerNode* other)
+void cRollerNode::collideRoller(cRollerNode* other)
 {
     t4Vector away;
     t4Vector point;
@@ -376,34 +376,34 @@ void cRollerNode::func_00126378(cRollerNode* other)
             t4Vector force = normal * (-(elastic + 1.0f) * vn / (getInvM() + other->getInvM() + turn + otherTurn));
             applyImpulse(r, force);
             other->applyImpulse(otherR, -force);
-            other->func_001261F8(0);
+            other->startRolling(0);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__11cRollerNode);
+INCLUDE_ASM("object/railmannode", render__11cRollerNode);
 #ifdef SKIP_ASM
-void cRollerNode::func_00186DC8()
+void cRollerNode::render()
 {
     if (Instance->m_iFlags & 4) {
         if (D_00295E90.func_001BE110(Unknown2A0.MinPoint, Unknown2A0.MaxPoint) == 1) {
             return;
         }
         tLightMats lights;
-        t4Matrix matrix = func_00125438().func_00217948();
+        t4Matrix matrix = getBodyPose().toMatrix();
         t4Vector ambient;
         t4Vector colours[3];
         t4Vector directions[3];
         t4Vector position = getMatrixPosition(matrix);
-        func_0021D410(&D_00299CC8, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
+        func_0021D410(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
                       reinterpret_cast<tBoarderRenderVector*>(colours),
                       reinterpret_cast<tBoarderRenderVector*>(directions));
-        func_001BD888(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
+        setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
                       &colours[2]);
-        func_001BDA58(&lights, &matrix);
+        turnLightMats(&lights, &matrix);
         // This game passes the instance from its model on (0xC0).
-        func_001E8420(&D_00299CC8, reinterpret_cast<tInstanceRecord*>(&Instance->m_iModel), &matrix, &lights);
+        func_001E8420(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Instance->m_iModel), &matrix, &lights);
     }
 }
 #endif
@@ -507,7 +507,7 @@ void cTimerNode::update()
 {
     StateUnknown0C--;
     if (StateUnknown0C <= 0) {
-        int script = func_00222970(&D_00299CC8, Instance, 4);
+        int script = getWScriptHeaderId(&gCourseData, Instance, 4);
         if (script != -1) {
             new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
         }
@@ -598,7 +598,7 @@ cRailNode::~cRailNode()
 {
     Instance->m_iFlags &= 0xFFFF0100;
     Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> 16) | 2;
-    tRailResource* rail = func_00223368(&D_00299CC8.Resolver.RefMan, StateRail.Rail);
+    tRailResource* rail = func_00223368(&gCourseData.Resolver.RefMan, StateRail.Rail);
     rail->Flags = rail->SavedFlags;
 }
 #endif
@@ -655,7 +655,7 @@ INCLUDE_ASM("object/railmannode", func_00127188__9cRailNode);
 #ifdef SKIP_ASM
 void cRailNode::func_00127188()
 {
-    func_00223368(&D_00299CC8.Resolver.RefMan, StateRail.Rail)->Flags |= 1;
+    func_00223368(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags |= 1;
 }
 #endif
 
@@ -663,7 +663,7 @@ INCLUDE_ASM("object/railmannode", func_001271B8__9cRailNode);
 #ifdef SKIP_ASM
 void cRailNode::func_001271B8()
 {
-    func_00223368(&D_00299CC8.Resolver.RefMan, StateRail.Rail)->Flags &= ~1;
+    func_00223368(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags &= ~1;
 }
 #endif
 
@@ -691,8 +691,8 @@ cBoostNode::cBoostNode(const int bucket, const int type, tInstanceRecord* inst, 
     Drag = data->Drag;
     Time = Type == 1 ? BoostTime : 0;
     Unknown70.setOwner(this);
-    Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown70);
+    Unknown70.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown70);
 }
 #endif
 
@@ -703,8 +703,8 @@ cBoostNode::cBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNode
     data->read(reinterpret_cast<char*>(static_cast<cBoostNodeState*>(this)), sizeof(cBoostNodeState));
     ASSERT(cBoostNodeState::StateSize == sizeof(cBoostNodeState));
     Unknown70.setOwner(this);
-    Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown70);
+    Unknown70.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown70);
 }
 #endif
 
@@ -712,7 +712,7 @@ INCLUDE_ASM("object/railmannode", _$_10cBoostNode);
 #ifdef SKIP_ASM
 cBoostNode::~cBoostNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown70);
+    D_002852F8.getGame()->getBroadPhase()->removeBox(&Unknown70);
 }
 #endif
 
@@ -745,12 +745,12 @@ void cBoostNode::update()
                 cBoarder* rider = static_cast<cBoarderHandler*>(owner);
                 tCollideInfo collide;
                 cWorldBoarder shape(&rider->Unknown470, true);
-                if (func_001223C8(&shape, &collide) > 0.0f) {
+                if (intersectInstance(&shape, &collide) > 0.0f) {
                     alive = true;
                     applyBoost(rider);
                 }
             }
-            pair = pair->Next[pair->func_00111098(&Unknown70)];
+            pair = pair->Next[pair->isSecond(&Unknown70)];
         }
     }
     boostEnd();
@@ -812,8 +812,8 @@ cLapBoostNode::cLapBoostNode(const int bucket, tInstanceRecord* inst, tMakeLapBo
         StateUnknown34[i] = 0;
     }
     Unknown70.setOwner(this);
-    Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown70);
+    Unknown70.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown70);
 }
 #endif
 
@@ -824,8 +824,8 @@ cLapBoostNode::cLapBoostNode(const int bucket, cBxReplayFrame* data) : cControll
     data->read(reinterpret_cast<char*>(static_cast<cLapBoostNodeState*>(this)), sizeof(cLapBoostNodeState));
     ASSERT(cLapBoostNodeState::StateSize == sizeof(cLapBoostNodeState));
     Unknown70.setOwner(this);
-    Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown70);
+    Unknown70.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown70);
 }
 #endif
 
@@ -833,7 +833,7 @@ INCLUDE_ASM("object/railmannode", _$_13cLapBoostNode);
 #ifdef SKIP_ASM
 cLapBoostNode::~cLapBoostNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown70);
+    D_002852F8.getGame()->getBroadPhase()->removeBox(&Unknown70);
 }
 #endif
 
@@ -847,7 +847,7 @@ void cLapBoostNode::update()
     for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
         touched[i] = 0;
     }
-    for (cBroadPhasePair* pair = Unknown70.Pairs; pair; pair = pair->Next[pair->func_00111098(&Unknown70)]) {
+    for (cBroadPhasePair* pair = Unknown70.Pairs; pair; pair = pair->Next[pair->isSecond(&Unknown70)]) {
         cBxSortObjNode* owner = pair->getOtherChecked(&Unknown70)->Owner;
         if (owner->ObjNodeType != 0x1A) {
             continue;
@@ -1029,8 +1029,8 @@ cZBoostNode::cZBoostNode(const int bucket, tInstanceRecord* inst, tMakeZBoostDat
     StateUnknown2C = data->Unknown20;
     MEM_fill(StateUnknown34, 0, 6);
     Unknown70.setOwner(this);
-    Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown70);
+    Unknown70.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown70);
 }
 #endif
 
@@ -1041,8 +1041,8 @@ cZBoostNode::cZBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNo
     data->read(reinterpret_cast<char*>(static_cast<cZBoostNodeState*>(this)), sizeof(cZBoostNodeState));
     ASSERT(cZBoostNodeState::StateSize == sizeof(cZBoostNodeState));
     Unknown70.setOwner(this);
-    Unknown70.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown70);
+    Unknown70.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown70);
 }
 #endif
 
@@ -1050,7 +1050,7 @@ INCLUDE_ASM("object/railmannode", _$_11cZBoostNode);
 #ifdef SKIP_ASM
 cZBoostNode::~cZBoostNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown70);
+    D_002852F8.getGame()->getBroadPhase()->removeBox(&Unknown70);
 }
 #endif
 
@@ -1064,17 +1064,17 @@ void cZBoostNode::update()
     cBroadPhasePair* pair = Unknown70.Pairs;
     while (pair) {
         ASSERT(&Unknown70 == pair->Boxes[0] || &Unknown70 == pair->Boxes[1]);
-        int other = !pair->func_00111098(&Unknown70);
+        int other = !pair->isSecond(&Unknown70);
         cBxSortObjNode* owner = pair->Boxes[other]->Owner;
         if (owner->ObjNodeType == 0x1A) {
             cBoarder* rider = static_cast<cBoarderHandler*>(owner);
             tCollideInfo collide;
             cWorldBoarder shape(&rider->Unknown470, true);
-            if (func_001223C8(&shape, &collide) > 0.0f) {
+            if (intersectInstance(&shape, &collide) > 0.0f) {
                 StateUnknown34[rider->Unknown460] = 1;
             }
         }
-        pair = pair->Next[pair->func_00111098(&Unknown70)];
+        pair = pair->Next[pair->isSecond(&Unknown70)];
         ASSERT(this);
     }
     for (int i = 0; i < D_002852F8.getGame()->Unknown14->getNumRiders(); i++) {
@@ -1149,7 +1149,7 @@ cUVScrollNode::cUVScrollNode(const int bucket, cBxReplayFrame* data) : cControll
 {
     data->read(reinterpret_cast<char*>(static_cast<cUVScrollNodeState*>(this)), sizeof(cUVScrollNodeState));
     ASSERT(cUVScrollNodeState::StateSize == sizeof(cUVScrollNodeState));
-    Unknown50 = reinterpret_cast<tMakeUVScrollData*>(func_00197D80(data, data));
+    Unknown50 = reinterpret_cast<tMakeUVScrollData*>(readReplayNodeData(data, data));
     func_00128870();
 }
 #endif
@@ -1238,11 +1238,11 @@ void cUVScrollNode::update()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__13cUVScrollNode);
+INCLUDE_ASM("object/railmannode", render__13cUVScrollNode);
 #ifdef SKIP_ASM
 // 75%: the order of the box's corners against the model lookup, and the registers of the loop counters.
 // Draws the instance with its scrolled UVs. Out of view it writes the offsets into the model's packets instead.
-void cUVScrollNode::func_00186DC8()
+void cUVScrollNode::render()
 {
     t2Vector offsets[128];
     tInstanceRecord* inst = Instance;
@@ -1352,7 +1352,7 @@ void cUVScrollNode::writeToReplayFrame(cBxReplayFrame* data)
     state->StateSize = sizeof(cUVScrollNodeState);
     state->StateMarker = 0xDEADBF23;
     data->write(reinterpret_cast<const char*>(state), sizeof(cUVScrollNodeState));
-    func_00197EA0(data, reinterpret_cast<char*>(Unknown50), data);
+    writeReplayNodeData(data, reinterpret_cast<char*>(Unknown50), data);
 }
 #endif
 
@@ -1366,11 +1366,11 @@ cTexFlip::cTexFlip()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00129170__8cTexFlipP15tInstanceRecordi);
+INCLUDE_ASM("object/railmannode", init__8cTexFlipP15tInstanceRecordi);
 #ifdef SKIP_ASM
 // 85%: retail keeps the address of Materials in a register through the loop and texIndex on the stack; ours keeps texIndex in the register.
 // Finds the materials of the instance's model that flip, four at most, and picks the texture.
-void cTexFlip::func_00129170(tInstanceRecord* inst, int texIndex)
+void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 {
     Instance = inst;
     tUVScrollModel* model = getWorldModel(inst);
@@ -1386,13 +1386,13 @@ void cTexFlip::func_00129170(tInstanceRecord* inst, int texIndex)
                 }
             }
             if (j >= NumMaterials) {
-                Flips[NumMaterials] = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+                Flips[NumMaterials] = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
                 Materials[NumMaterials] = material;
                 NumMaterials++;
             }
         }
     }
-    func_001293C8(texIndex);
+    setTexIndex(texIndex);
     ASSERT(NumMaterials != 0);
     ASSERT(TexIndex >= 0 && TexIndex < Flips[0]->NumTextures);
 }
@@ -1420,10 +1420,10 @@ void cTexFlip::func_00129308(int* meshes, int* count)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_001293C8__8cTexFlipi);
+INCLUDE_ASM("object/railmannode", setTexIndex__8cTexFlipi);
 #ifdef SKIP_ASM
 // Picks the texture to show: a negative index is a random one, then it is kept inside the flip's textures.
-void cTexFlip::func_001293C8(int index)
+void cTexFlip::setTexIndex(int index)
 {
     ASSERT(Instance != 0);
     if (index < 0) {
@@ -1518,7 +1518,7 @@ cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlip
         StateUnknown28 = 0;
     }
     ASSERT(StateUnknown1C >= 0 && StateUnknown1C < 8);
-    Unknown58.func_00129170(Instance, StateUnknown1C);
+    Unknown58.init(Instance, StateUnknown1C);
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
 }
 #endif
@@ -1529,7 +1529,7 @@ cTexFlipNode::cTexFlipNode(const int bucket, cBxReplayFrame* data) : cController
 {
     data->read(reinterpret_cast<char*>(static_cast<cTexFlipNodeState*>(this)), sizeof(cTexFlipNodeState));
     ASSERT(cTexFlipNodeState::StateSize == sizeof(cTexFlipNodeState));
-    Unknown58.func_00129170(Instance, StateUnknown1C);
+    Unknown58.init(Instance, StateUnknown1C);
 }
 #endif
 
@@ -1567,15 +1567,15 @@ void cTexFlipNode::update()
                     }
                 }
             }
-            Unknown58.func_001293C8(StateUnknown1C);
+            Unknown58.setTexIndex(StateUnknown1C);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__12cTexFlipNode);
+INCLUDE_ASM("object/railmannode", render__12cTexFlipNode);
 #ifdef SKIP_ASM
-void cTexFlipNode::func_00186DC8()
+void cTexFlipNode::render()
 {
     Unknown58.func_00129548();
 }
@@ -1591,14 +1591,14 @@ void cTexFlipNode::signal(int signal, float arg)
     } else if (signal == 2) {
         if (arg >= 0.0f && arg <= 7.0f) {
             StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(arg));
-            Unknown58.func_001293C8(StateUnknown1C);
+            Unknown58.setTexIndex(StateUnknown1C);
         }
     } else if (signal == 3) {
         StateUnknown1C++;
         if (StateUnknown1C >= Unknown58.getNumTextures()) {
             StateUnknown1C = 1;
         }
-        Unknown58.func_001293C8(StateUnknown1C);
+        Unknown58.setTexIndex(StateUnknown1C);
     } else {
         cControllerNode::signal(signal, arg);
     }
@@ -1672,7 +1672,7 @@ INCLUDE_ASM("object/railmannode", __10cFenceNodeiP14cBxReplayFrame);
 cFenceNode::cFenceNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     cFenceNodeState* state = this;
-    FenceData = reinterpret_cast<tMakeFenceData*>(func_00197D80(data, data));
+    FenceData = reinterpret_cast<tMakeFenceData*>(readReplayNodeData(data, data));
     setupFence();
     data->read(reinterpret_cast<char*>(state), sizeof(cFenceNodeState));
     ASSERT(cFenceNodeState::StateSize == sizeof(cFenceNodeState));
@@ -1776,10 +1776,10 @@ void cFenceNode::setupFence()
     PrevInstance = 0;
     GridMesh = 0;
     if (!(Instance->m_iFlags & 0x400)) {
-        NextInstance = func_002237F8(&D_00299CC8, Instance->UnknownC8);
+        NextInstance = func_002237F8(&gCourseData, Instance->UnknownC8);
     }
     if (!(Instance->m_iFlags & 0x200)) {
-        PrevInstance = func_002237F8(&D_00299CC8, Instance->UnknownC4);
+        PrevInstance = func_002237F8(&gCourseData, Instance->UnknownC4);
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
     GridMesh = reinterpret_cast<cUnknownGame34*>(D_002852F8.getGame()->Unknown34)->func_001BFE80();
@@ -1810,11 +1810,11 @@ void cFenceNode::updateGrid()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C68__10cFenceNodePC11tScriptPoseT1P12tScriptRider);
+INCLUDE_ASM("object/railmannode", onCollide__10cFenceNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
 // Something hit the fence: it takes the force and passes it to both neighbours.
 // tScriptPose is the collision record that this file knows as tCollideInfo.
-void cFenceNode::func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
+void cFenceNode::onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
     const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(start);
     if (ForceMax >= 1.0f) {
@@ -1853,12 +1853,12 @@ void cFenceNode::setForce(float force)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__10cFenceNode);
+INCLUDE_ASM("object/railmannode", render__10cFenceNode);
 #ifdef SKIP_ASM
 // 94%: only the store of the point's z to the stack comes too early in each of the eight copies (retail has it after the three short stores).
 // Draws the mesh when it is in view: twelve columns along the points and then five more from the twelfth on, each
 // point moved by its offset (the offsets are taken from the last one back). Only a type 1 fence moves its base.
-void cFenceNode::func_00186DC8()
+void cFenceNode::render()
 {
     if (!GridMesh) {
         return;
@@ -1937,7 +1937,7 @@ INCLUDE_ASM("object/railmannode", writeToReplayFrame__10cFenceNodeP14cBxReplayFr
 void cFenceNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);
-    func_00197EA0(data, reinterpret_cast<char*>(FenceData), data);
+    writeReplayNodeData(data, reinterpret_cast<char*>(FenceData), data);
     cFenceNodeState* state = this;
     state->StateSize = sizeof(cFenceNodeState);
     state->StateMarker = 0xDEADBF03;
@@ -1969,7 +1969,7 @@ INCLUDE_ASM("object/railmannode", __9cFlagNodeiP14cBxReplayFrame);
 cFlagNode::cFlagNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     cFlagNodeState* state = this;
-    FlagData = reinterpret_cast<tMakeFlagData*>(func_00197D80(data, data));
+    FlagData = reinterpret_cast<tMakeFlagData*>(readReplayNodeData(data, data));
     func_0012AE78();
     data->read(reinterpret_cast<char*>(state), sizeof(cFlagNodeState));
     ASSERT(cFlagNodeState::StateSize == sizeof(cFlagNodeState));
@@ -2023,12 +2023,12 @@ void cFlagNode::update()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__9cFlagNode);
+INCLUDE_ASM("object/railmannode", render__9cFlagNode);
 #ifdef SKIP_ASM
 // 96%: only the store of the point's z to the stack comes too early in each of the four copies (retail has it after the three short stores).
 // Draws the mesh when it is in view, as cFenceNode does, with a sine wave along the flag that grows towards its
 // free end.
-void cFlagNode::func_00186DC8()
+void cFlagNode::render()
 {
     if (!GridMesh) {
         return;
@@ -2047,14 +2047,14 @@ void cFlagNode::func_00186DC8()
         wave = &Offsets[1];
         for (i = 1.0f; i < 16.0f; i += 1.0f) {
             float along = i * (1.0f / 16.0f);
-            wave->Vector.X = StateHeight * along * func_00218240(phase + along * (2.0f * EA::Math::kPi));
+            wave->Vector.X = StateHeight * along * fSin(phase + along * (2.0f * EA::Math::kPi));
             wave++;
         }
     } else {
         wave = &Offsets[15];
         for (i = 1.0f; i < 16.0f; i += 1.0f) {
             float along = i * (1.0f / 16.0f);
-            wave->Vector.X = StateHeight * along * func_00218240(phase + along * (2.0f * EA::Math::kPi));
+            wave->Vector.X = StateHeight * along * fSin(phase + along * (2.0f * EA::Math::kPi));
             wave--;
         }
     }
@@ -2099,7 +2099,7 @@ INCLUDE_ASM("object/railmannode", writeToReplayFrame__9cFlagNodeP14cBxReplayFram
 void cFlagNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);
-    func_00197EA0(data, reinterpret_cast<char*>(FlagData), data);
+    writeReplayNodeData(data, reinterpret_cast<char*>(FlagData), data);
     cFlagNodeState* state = this;
     state->StateSize = sizeof(cFlagNodeState);
     state->StateMarker = 0xDEADBF04;
@@ -2116,10 +2116,10 @@ cCrackedNode::cCrackedNode(const int bucket, tInstanceRecord* inst, tMakeCracked
     StateUnknown08 = EA::Math::floatToInt(data->Time * 60.0f);
     StateUnknown10 = data->Unknown10;
     StateUnknown0C = 30;
-    func_0012B788(collide);
+    applyHit(collide);
     Instance->m_iFlags &= ~2u;
     Instance->m_iFlags |= 4;
-    Unknown40.func_00129170(Instance, -1);
+    Unknown40.init(Instance, -1);
 }
 #endif
 
@@ -2129,7 +2129,7 @@ cCrackedNode::cCrackedNode(const int bucket, cBxReplayFrame* data) : cController
 {
     data->read(reinterpret_cast<char*>(static_cast<cCrackedNodeState*>(this)), sizeof(cCrackedNodeState));
     ASSERT(cCrackedNodeState::StateSize == sizeof(cCrackedNodeState));
-    Unknown40.func_00129170(Instance, -1);
+    Unknown40.init(Instance, -1);
 }
 #endif
 
@@ -2148,11 +2148,11 @@ void cCrackedNode::update()
         StateUnknown0C--;
     }
     if (StateUnknown10 <= 0.0f) {
-        int script = func_00222970(&D_00299CC8, Instance, 4);
+        int script = getWScriptHeaderId(&gCourseData, Instance, 4);
         if (script != -1) {
             new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
         } else {
-            func_001223F0();
+            makeThisDead();
         }
     }
 }
@@ -2187,9 +2187,9 @@ void cCrackedNode::loseFocus()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__12cCrackedNode);
+INCLUDE_ASM("object/railmannode", render__12cCrackedNode);
 #ifdef SKIP_ASM
-void cCrackedNode::func_00186DC8()
+void cCrackedNode::render()
 {
     Unknown40.func_00129548();
 }
@@ -2207,20 +2207,20 @@ void cCrackedNode::signal(int signal, float arg)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C68__12cCrackedNodePC11tScriptPoseT1P12tScriptRider);
+INCLUDE_ASM("object/railmannode", onCollide__12cCrackedNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
-void cCrackedNode::func_00122C68(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
+void cCrackedNode::onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
     if (StateUnknown0C == 0) {
-        func_0012B788(reinterpret_cast<const tCollideInfo*>(start));
+        applyHit(reinterpret_cast<const tCollideInfo*>(start));
     }
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012B788__12cCrackedNodePC12tCollideInfo);
+INCLUDE_ASM("object/railmannode", applyHit__12cCrackedNodePC12tCollideInfo);
 #ifdef SKIP_ASM
 // A hit wears the ice out by its force along the surface normal.
-void cCrackedNode::func_0012B788(const tCollideInfo* collide)
+void cCrackedNode::applyHit(const tCollideInfo* collide)
 {
     if (collide != 0 && StateUnknown10 > 0.0f) {
         StateUnknown10 -= __builtin_fabsf(collide->Direct * collide->Reflect * collide->Vel) * (36.0f * 0.001f);
@@ -2261,13 +2261,13 @@ cCrowdBoxNode::cCrowdBoxNode(const int bucket, cBxReplayFrame* data) : cControll
     data->read(reinterpret_cast<char*>(static_cast<cCrowdBoxNodeState*>(this)), sizeof(cCrowdBoxNodeState));
     ASSERT(cCrowdBoxNodeState::StateSize == sizeof(cCrowdBoxNodeState));
     for (int i = 0; i < StateNumSingles; i++) {
-        Singles[i] = reinterpret_cast<tMakeCrowdBoxData*>(func_00197D48(data, data));
+        Singles[i] = reinterpret_cast<tMakeCrowdBoxData*>(readReplayEmitterData(data, data));
     }
     for (int j = 0; j < StateNumDoubles; j++) {
-        Doubles[j] = reinterpret_cast<tMakeCrowdBoxData*>(func_00197D48(data, data));
+        Doubles[j] = reinterpret_cast<tMakeCrowdBoxData*>(readReplayEmitterData(data, data));
     }
     for (int k = 0; k < StateNumQuads; k++) {
-        Quads[k] = reinterpret_cast<tMakeCrowdBoxData*>(func_00197D48(data, data));
+        Quads[k] = reinterpret_cast<tMakeCrowdBoxData*>(readReplayEmitterData(data, data));
     }
     if (StateActive) {
         func_0012BCE8();
@@ -2590,11 +2590,11 @@ void cCrowdBoxNode::signal(int signal, float arg)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__13cCrowdBoxNode);
+INCLUDE_ASM("object/railmannode", render__13cCrowdBoxNode);
 #ifdef SKIP_ASM
 // Draws the rows when the instance is in view. Every sixteenth time it sets the detail by the distance to the
 // camera.
-void cCrowdBoxNode::func_00186DC8()
+void cCrowdBoxNode::render()
 {
     if (!StateActive) {
         return;
@@ -2610,7 +2610,7 @@ void cCrowdBoxNode::func_00186DC8()
         ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
         t4Vector distance = getMatrixPosition(Instance->m_fmTransform);
         cGame* game = D_002852F8.getGame();
-        distance -= game->func_00181D28()->View.Position;
+        distance -= game->parseButtons()->View.Position;
         int detail = EA::Math::floatToInt(~distance * 0.00128f);
         if (detail > 5) {
             detail = 5;
@@ -2638,7 +2638,7 @@ void cCrowdBoxNode::func_00186DC8()
 // Descriptive name: the model a block shows now, that of the instance its kind names for the frame.
 static inline tUVScrollModel* getCrowdModel(const tCrowdRow* row, const tCrowdBlock* block)
 {
-    return getWorldModel(func_002237F8(&D_00299CC8, row->Kinds[block->Kind]->Frames[block->Frame]));
+    return getWorldModel(func_002237F8(&gCourseData, row->Kinds[block->Kind]->Frames[block->Frame]));
 }
 #endif
 
@@ -2658,12 +2658,12 @@ void cCrowdBoxNode::func_0012C788(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
@@ -2689,23 +2689,23 @@ void cCrowdBoxNode::func_0012C968(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[2];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[3];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
@@ -2731,45 +2731,45 @@ void cCrowdBoxNode::func_0012CBC8(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[2];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[3];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[4];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[5];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[6];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[7];
         material = &getWorldMaterials()[mesh->Material];
-        flip = func_00223350(&D_00299CC8.Resolver.RefMan, material->TexFlip);
+        flip = func_00223350(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         D_00295E90.func_001BE6D8(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
@@ -2790,13 +2790,13 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
     state->StateMarker = 0xDEADBF00;
     data->write(reinterpret_cast<const char*>(state), sizeof(cCrowdBoxNodeState));
     for (int i = 0; i < StateNumSingles; i++) {
-        func_00197E68(data, reinterpret_cast<char*>(Singles[i]), data);
+        writeReplayEmitterData(data, reinterpret_cast<char*>(Singles[i]), data);
     }
     for (int j = 0; j < StateNumDoubles; j++) {
-        func_00197E68(data, reinterpret_cast<char*>(Doubles[j]), data);
+        writeReplayEmitterData(data, reinterpret_cast<char*>(Doubles[j]), data);
     }
     for (int k = 0; k < StateNumQuads; k++) {
-        func_00197E68(data, reinterpret_cast<char*>(Quads[k]), data);
+        writeReplayEmitterData(data, reinterpret_cast<char*>(Quads[k]), data);
     }
 }
 #endif
@@ -2820,7 +2820,7 @@ cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, tInstanceRecord* in
         StateFlipRandom = 0;
     }
     ASSERT(StateFlipTexture >= 0 && StateFlipTexture < 8);
-    Unknown90.func_00129170(Instance, StateFlipTexture);
+    Unknown90.init(Instance, StateFlipTexture);
     Unknown90.func_00129308(Unknown30C, &Unknown308);
 }
 #endif
@@ -2832,7 +2832,7 @@ cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, cBxReplayFrame* dat
     data->read(reinterpret_cast<char*>(static_cast<cUVScrollTexFlipNodeState*>(this)),
                sizeof(cUVScrollTexFlipNodeState));
     ASSERT(cUVScrollTexFlipNodeState::StateSize == sizeof(cUVScrollTexFlipNodeState));
-    Unknown90.func_00129170(Instance, StateFlipTexture);
+    Unknown90.init(Instance, StateFlipTexture);
     Unknown90.func_00129308(Unknown30C, &Unknown308);
 }
 #endif
@@ -2853,16 +2853,16 @@ void cUVScrollTexFlipNode::update()
                     StateFlipTexture = 0;
                 }
             }
-            Unknown90.func_001293C8(StateFlipTexture);
+            Unknown90.setTexIndex(StateFlipTexture);
         }
     }
     cUVScrollNode::update();
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__20cUVScrollTexFlipNode);
+INCLUDE_ASM("object/railmannode", render__20cUVScrollTexFlipNode);
 #ifdef SKIP_ASM
-void cUVScrollTexFlipNode::func_00186DC8()
+void cUVScrollTexFlipNode::render()
 {
     int saved[4];
     Unknown90.func_00129498(saved);
@@ -2881,14 +2881,14 @@ void cUVScrollTexFlipNode::signal(int signal, float arg)
     } else if (signal == 0x16) {
         if (arg >= 0.0f && arg <= 7.0f) {
             StateFlipTexture = EA::Math::floatToInt(EA::Math::fCeil(arg));
-            Unknown90.func_001293C8(StateFlipTexture);
+            Unknown90.setTexIndex(StateFlipTexture);
         }
     } else if (signal == 0x17) {
         StateFlipTexture++;
         if (StateFlipTexture >= Unknown90.getNumTextures()) {
             StateFlipTexture = 1;
         }
-        Unknown90.func_001293C8(StateFlipTexture);
+        Unknown90.setTexIndex(StateFlipTexture);
     } else {
         cUVScrollNode::signal(signal, arg);
     }
@@ -2992,17 +2992,17 @@ static inline void rotateQuat(tquat& q, const t4Vector& axis, float angle)
 {
     float sine;
     float cosine;
-    func_00218128(angle * 0.5f, &sine, &cosine);
+    fSinCos(angle * 0.5f, &sine, &cosine);
     ASSERT(axis.Vector.W == 0.0f);
     tquat rotation(cosine, sine * axis.Vector.X, sine * axis.Vector.Y, sine * axis.Vector.Z);
-    q = func_0012F0F8(q, rotation);
+    q = multiplyQuats(q, rotation);
 }
 
 // Counts the life down (going at zero), then spins the four rotations about their axes and lets the meshes fall.
 void cMeshAnimNode::update()
 {
     if (--StateLife <= 0) {
-        func_001223F0();
+        makeThisDead();
         return;
     }
     if (Unknown6CC) {
@@ -3023,7 +3023,7 @@ INCLUDE_ASM("object/railmannode", expire__13cMeshAnimNodeb);
 #ifdef SKIP_ASM
 void cMeshAnimNode::expire(const bool runscript)
 {
-    func_001223F0();
+    makeThisDead();
 }
 #endif
 
@@ -3031,16 +3031,16 @@ INCLUDE_ASM("object/railmannode", loseFocus__13cMeshAnimNode);
 #ifdef SKIP_ASM
 void cMeshAnimNode::loseFocus()
 {
-    func_001223F0();
+    makeThisDead();
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__13cMeshAnimNode);
+INCLUDE_ASM("object/railmannode", render__13cMeshAnimNode);
 #ifdef SKIP_ASM
 // 86%: the stack slots of the loop's vectors and of the lights' vectors, and the order of some loads; the calls and what they are given are retail's.
 // Draws each mesh turned about the middle of its box by its rotation and moved by how far it has flown, lit by
 // the course's lights at the instance.
-void cMeshAnimNode::func_00186DC8()
+void cMeshAnimNode::render()
 {
     if (!Unknown6CC) {
         return;
@@ -3077,12 +3077,12 @@ void cMeshAnimNode::func_00186DC8()
         t4Vector directions[3];
         t4Vector position = getMatrixPosition(inst->m_fmTransform);
         tLightMats lights;
-        func_0021D410(&D_00299CC8, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
+        func_0021D410(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
                       reinterpret_cast<tBoarderRenderVector*>(colours),
                       reinterpret_cast<tBoarderRenderVector*>(directions));
-        func_001BD888(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
+        setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
                       &colours[2]);
-        func_001BDA58(&lights, &inst->m_fmTransform);
+        turnLightMats(&lights, &inst->m_fmTransform);
         D_002913B0.func_001CB238(5, 0);
         unsigned int flags = model->Flags;
         model->Flags = flags & 0xFFFFFFFE;
@@ -3120,8 +3120,8 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tM
     StateUnknown14 = rider->Unknown460;
     Unknown50.setOwner(this);
     StateUnknown10 = rider->getUnknown83D0().Unknown70;
-    Unknown50.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown50);
+    Unknown50.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown50);
 }
 #endif
 
@@ -3133,8 +3133,8 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, cBxReplayFrame* data) : c
     ASSERT(cTrickTriggerNodeState::StateSize == sizeof(cTrickTriggerNodeState));
     Unknown4C = D_002852F8.getGame()->func_00189B78(StateUnknown14);
     Unknown50.setOwner(this);
-    Unknown50.func_00132F40(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->func_00132090(&Unknown50);
+    Unknown50.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
+    D_002852F8.getGame()->getBroadPhase()->addBox(&Unknown50);
 }
 #endif
 
@@ -3142,7 +3142,7 @@ INCLUDE_ASM("object/railmannode", _$_17cTrickTriggerNode);
 #ifdef SKIP_ASM
 cTrickTriggerNode::~cTrickTriggerNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->func_00132160(&Unknown50);
+    D_002852F8.getGame()->getBroadPhase()->removeBox(&Unknown50);
 }
 #endif
 
@@ -3162,7 +3162,7 @@ void cTrickTriggerNode::update()
                         return;
                     }
                     if (rider->getUnknown83D0().Unknown70 - StateUnknown10 >= StateUnknown0C) {
-                        int script = func_00222970(&D_00299CC8, Instance, 4);
+                        int script = getWScriptHeaderId(&gCourseData, Instance, 4);
                         if (script != -1) {
                             new ("Script", 0x40000000) cScriptNode(3, script, Instance, 0, 0, 0);
                             Unknown4C = 0;
@@ -3171,7 +3171,7 @@ void cTrickTriggerNode::update()
                     }
                 }
             }
-            pair = pair->Next[pair->func_00111098(&Unknown50)];
+            pair = pair->Next[pair->isSecond(&Unknown50)];
         }
         expire(true);
     } else if (StateUnknown1C > 0) {
@@ -3201,7 +3201,7 @@ cEmitterNode::cEmitterNode(const int bucket, tInstanceRecord* inst, tMakeParticl
 {
     Unknown18 = inst;
     Unknown1C = data;
-    Effect.func_001DFB38(inst->m_fmTransform, data);
+    Effect.init(inst->m_fmTransform, data);
 }
 #endif
 
@@ -3210,9 +3210,9 @@ INCLUDE_ASM("object/railmannode", __12cEmitterNodeiP14cBxReplayFrame);
 cEmitterNode::cEmitterNode(const int bucket, cBxReplayFrame* data) : cBxTypeObjNode(bucket, data)
 {
     Unknown18 = reinterpret_cast<tInstanceRecord*>(func_00197C30(data, data));
-    Unknown1C = reinterpret_cast<tMakeParticleData*>(func_00197D48(data, data));
+    Unknown1C = reinterpret_cast<tMakeParticleData*>(readReplayEmitterData(data, data));
     Effect.readFromReplayFrame(data);
-    Effect.func_001DFB38(Unknown18->m_fmTransform, Unknown1C);
+    Effect.init(Unknown18->m_fmTransform, Unknown1C);
 }
 #endif
 
@@ -3231,9 +3231,9 @@ void cEmitterNode::update()
         return;
     }
     if (Effect.Unknown00 < 0.0f) {
-        Effect.func_001E0200();
+        Effect.update();
     } else {
-        Effect.func_001E0200();
+        Effect.update();
         if (Effect.Unknown00 <= 0.0f) {
             delete this;
         }
@@ -3241,9 +3241,9 @@ void cEmitterNode::update()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__12cEmitterNode);
+INCLUDE_ASM("object/railmannode", render__12cEmitterNode);
 #ifdef SKIP_ASM
-void cEmitterNode::func_00186DC8()
+void cEmitterNode::render()
 {
     Effect.func_001E0298();
 }
@@ -3254,8 +3254,8 @@ INCLUDE_ASM("object/railmannode", writeToReplayFrame__12cEmitterNodeP14cBxReplay
 void cEmitterNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBxTypeObjNode::writeToReplayFrame(data);
-    func_00197DB8(data, reinterpret_cast<cAIUnknownRefItem*>(Unknown18), data);
-    func_00197E68(data, reinterpret_cast<char*>(Unknown1C), data);
+    writeReplayInstance(data, reinterpret_cast<cAIUnknownRefItem*>(Unknown18), data);
+    writeReplayEmitterData(data, reinterpret_cast<char*>(Unknown1C), data);
     Effect.writeToReplayFrame(data);
 }
 #endif
@@ -3266,9 +3266,9 @@ cParticleNode::cParticleNode(const int bucket, tInstanceRecord* inst, tMakeParti
     : cControllerNode(bucket, 0x16, inst)
 {
     Unknown2C = data;
-    Effect.func_001DFB38(inst->m_fmTransform, data);
+    Effect.init(inst->m_fmTransform, data);
     if (Effect.Unknown00 < 0.0f) {
-        Effect.func_001E01A8(0.0f);
+        Effect.setTime(0.0f);
     }
 }
 #endif
@@ -3277,9 +3277,9 @@ INCLUDE_ASM("object/railmannode", __13cParticleNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
 cParticleNode::cParticleNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
-    Unknown2C = reinterpret_cast<tMakeParticleData*>(func_00197D80(data, data));
+    Unknown2C = reinterpret_cast<tMakeParticleData*>(readReplayNodeData(data, data));
     Effect.readFromReplayFrame(data);
-    Effect.func_001DFB38(Instance->m_fmTransform, Unknown2C);
+    Effect.init(Instance->m_fmTransform, Unknown2C);
 }
 #endif
 
@@ -3294,10 +3294,10 @@ INCLUDE_ASM("object/railmannode", update__13cParticleNode);
 void cParticleNode::update()
 {
     if (Effect.Unknown00 < 0.0f) {
-        Effect.func_001E0200();
+        Effect.update();
         return;
     }
-    Effect.func_001E0200();
+    Effect.update();
     if (Effect.Unknown00 <= 0.0f) {
         expire(true);
     }
@@ -3310,7 +3310,7 @@ void cParticleNode::signal(int signal, float arg)
 {
     if (signal == 1) {
         if (Effect.Unknown00 < 0.0f) {
-            Effect.func_001E01A8(arg);
+            Effect.setTime(arg);
         }
     } else {
         cControllerNode::signal(signal, arg);
@@ -3318,9 +3318,9 @@ void cParticleNode::signal(int signal, float arg)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00186DC8__13cParticleNode);
+INCLUDE_ASM("object/railmannode", render__13cParticleNode);
 #ifdef SKIP_ASM
-void cParticleNode::func_00186DC8()
+void cParticleNode::render()
 {
     Effect.func_001E0298();
 }
@@ -3331,7 +3331,7 @@ INCLUDE_ASM("object/railmannode", writeToReplayFrame__13cParticleNodeP14cBxRepla
 void cParticleNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);
-    func_00197EA0(data, reinterpret_cast<char*>(Unknown2C), data);
+    writeReplayNodeData(data, reinterpret_cast<char*>(Unknown2C), data);
     Effect.writeToReplayFrame(data);
 }
 #endif
@@ -3422,49 +3422,49 @@ cTimerNode::~cTimerNode()
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C90__11cRollerNode);
+INCLUDE_ASM("object/railmannode", wakeUp__11cRollerNode);
 #ifdef SKIP_ASM
-void cRollerNode::func_00122C90()
+void cRollerNode::wakeUp()
 {
     StateUnknown80 = 0;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122C98__11cRollerNode);
+INCLUDE_ASM("object/railmannode", goIdle__11cRollerNode);
 #ifdef SKIP_ASM
-void cRollerNode::func_00122C98()
+void cRollerNode::goIdle()
 {
     StateUnknown80 = 1;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_00122CA0__11cRollerNode);
+INCLUDE_ASM("object/railmannode", isIdle__11cRollerNode);
 #ifdef SKIP_ASM
-int cRollerNode::func_00122CA0()
+int cRollerNode::isIdle()
 {
     return StateUnknown80;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F078__11cRollerNode);
+INCLUDE_ASM("object/railmannode", getElast__11cRollerNode);
 #ifdef SKIP_ASM
-float cRollerNode::func_0012F078()
+float cRollerNode::getElast()
 {
     return Elast;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F080__11cRollerNode);
+INCLUDE_ASM("object/railmannode", getMass__11cRollerNode);
 #ifdef SKIP_ASM
-float cRollerNode::func_0012F080()
+float cRollerNode::getMass()
 {
     return Mass;
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F088__11cRollerNode);
+INCLUDE_ASM("object/railmannode", getSphereTree__11cRollerNode);
 #ifdef SKIP_ASM
-bxSphereTree* cRollerNode::func_0012F088()
+bxSphereTree* cRollerNode::getSphereTree()
 {
     return &Unknown150;
 }
@@ -3484,13 +3484,13 @@ INCLUDE_ASM("object/railmannode", func_0012F0C8__14cBroadPhaseBoxP6t4vect);
 // This file's copy of a function in line: gives the box the two corners of an array.
 void cBroadPhaseBox::func_0012F0C8(t4vect* box)
 {
-    func_00132F10(&box[0], &box[1]);
+    setBounds(&box[0], &box[1]);
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F0D0__10cRigidBodyRC8t4Vector);
+INCLUDE_ASM("object/railmannode", move__10cRigidBodyRC8t4Vector);
 #ifdef SKIP_ASM
-void cRigidBody::func_0012F0D0(const t4Vector& offset)
+void cRigidBody::move(const t4Vector& offset)
 {
     func_0012F1F8(Pose.P, offset);
 }
@@ -3498,7 +3498,7 @@ void cRigidBody::func_0012F0D0(const t4Vector& offset)
 
 INCLUDE_ASM("object/railmannode", func_0012F0D8__15cBroadPhasePairP14cBroadPhaseBox);
 #ifdef SKIP_ASM
-// This file's copy of cBroadPhasePair::func_00111098, which the calls go to.
+// This file's copy of cBroadPhasePair::isSecond, which the calls go to.
 int cBroadPhasePair::func_0012F0D8(cBroadPhaseBox* box)
 {
     int index = Boxes[1] == box;
@@ -3507,9 +3507,9 @@ int cBroadPhasePair::func_0012F0D8(cBroadPhaseBox* box)
 }
 #endif
 
-INCLUDE_ASM("object/railmannode", func_0012F0F8__FRC5tquatT0);
+INCLUDE_ASM("object/railmannode", multiplyQuats__FRC5tquatT0);
 #ifdef SKIP_ASM
-tquat func_0012F0F8(const tquat& a, const tquat& b)
+tquat multiplyQuats(const tquat& a, const tquat& b)
 {
     tquat q(a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z, a.W * b.X + a.X * b.W + a.Y * b.Z - a.Z * b.Y,
             a.W * b.Y + a.Y * b.W + a.Z * b.X - a.X * b.Z, a.W * b.Z + a.Z * b.W + a.X * b.Y - a.Y * b.X);
@@ -3541,9 +3541,9 @@ INCLUDE_ASM("object/railmannode", func_0012F210__FPv);
 void func_0012F210(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

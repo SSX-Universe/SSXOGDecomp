@@ -15,8 +15,8 @@
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
 }
-int func_00223380(cObjUnknown346488* world, const char* name); // the first texture of a loaded .ssh
-extern cObjUnknown346488 D_00299CC8;
+int func_00223380(cCourseData* world, const char* name); // the first texture of a loaded .ssh
+extern cCourseData gCourseData;
 
 // This game's graphics objects, as far as this file calls them (render/unknown295e90.h has the classes; it is not
 // used here because object/railmannode.h, which has the model's types, comes with declarations of its own).
@@ -142,7 +142,7 @@ void cMdrModel::func_0021A398(const char* name, int hasTextures, const char* tex
         } else {
             sprintf(path, "%s.ssh", name);
         }
-        int first = func_00223380(&D_00299CC8, path);
+        int first = func_00223380(&gCourseData, path);
         for (int i = 0; i < NumMaterials; i++) {
             Materials[i].Texture += first;
         }

@@ -15,84 +15,84 @@ struct tPadButtonName {
     const char* Name;
     int Mask;
 };
-extern tPadButtonName D_00285108[49];
+extern tPadButtonName kPadButtonNames[49];
 
 // C string functions (unnamed).
-int func_0025BCF8(const char* text);
+int libc__strlen(const char* text);
 extern "C" int func_0025BF10(const char* a, const char* b, int length);
 extern "C" int sprintf(char* out, const char* format, ...);
 extern "C" int FILE_exists(const char* path);                   // whether the file exists
 
-INCLUDE_ASM("input/input", func_001810B0);
+INCLUDE_ASM("input/input", setDefaults);
 #ifdef SKIP_ASM
 // Attaches the pad and sets the default buttons and axes.
-extern "C" void func_001810B0(cInput* input, cPadDevice* pad)
+extern "C" void setDefaults(cInput* input, cPadDevice* pad)
 {
     input->Pad = pad;
     pad->Unknown28 = 0;
     pad->Unknown08 |= pad->Unknown0C;
-    input->func_001816F8(0, -1, 0);
-    input->func_001816F8(1, -1, 0);
-    input->func_001816F8(2, -1, 0);
-    input->func_001816F8(3, -1, 0);
-    input->func_001816F8(4, -1, 0);
-    input->func_001816F8(5, -1, 0);
-    input->func_001816F8(6, -1, 0);
-    input->func_001816F8(7, -1, 0);
-    input->func_001816F8(8, -1, 0);
-    input->func_001816F8(9, -1, 0);
-    input->func_001816F8(10, -1, 0);
-    input->func_001816F8(11, -1, 0);
-    input->func_001816F8(12, -1, 0);
-    input->func_001816F8(13, -1, 0);
-    input->func_001816F8(14, -1, 0);
-    input->func_001816F8(15, -1, 0);
-    input->func_001816F8(16, -1, 0);
-    input->func_001816F8(17, -1, 0);
-    input->func_001816F8(18, -1, 0);
-    input->func_001816F8(19, -1, 0);
-    input->func_001816F8(20, -1, 0);
-    input->func_001816F8(21, -1, 0);
-    input->func_001816F8(22, -1, 0);
-    input->func_001816F8(23, -1, 0);
-    input->func_001816F8(24, -1, 0);
-    input->func_001816F8(25, -1, 0);
-    input->func_001816F8(27, 0x3600, 0);
-    input->func_001816F8(28, 0x800, 0);
-    input->func_001816F8(29, 0x4000, 0);
-    input->func_001816F8(30, -1, 0);
-    input->func_001816F8(31, 0x20, 0);
-    input->func_001816F8(32, 0x40, 0);
-    input->func_001816F8(33, 0x40, 0);
-    input->func_001816F8(34, 0x1000, 0);
-    input->func_001816F8(35, 0x2000, 0);
-    input->func_001816F8(36, 0x10, 0);
-    input->func_001816F8(37, 0x10, 0);
-    input->func_001816F8(38, 0x10, 0);
-    input->func_001816F8(39, 0x10, 0);
-    input->func_001816F8(40, -1, 0x3600);
-    input->func_001816F8(41, 0x100, 0);
-    input->func_001816F8(42, 0x801, 0);
-    input->func_001816F8(43, 0x200, 0);
-    input->func_001816F8(44, 0x400, 0);
-    input->func_001816F8(45, 0x200, 0);
-    input->func_001816F8(46, 0x400, 0);
-    input->func_001816F8(47, 0x40, 0);
-    input->func_00181718(0, 0x20020, 0x1);
-    input->func_00181718(1, 0x10010, 0);
-    input->func_00181718(2, 0x1001, 0x1);
-    input->func_00181718(3, 0x8008, 0x1);
-    input->func_00181718(4, 0x1001, 0);
-    input->func_00181718(5, 0x40, 0);
-    input->func_00181718(6, 0, 0);
-    input->func_00181718(7, 0, 0);
-    input->func_00181718(8, 0, 0);
-    input->func_00181718(9, 0x1001, 0);
-    input->func_00181718(10, 0x8008, 0);
-    input->func_00181718(11, 0, 0);
-    input->func_00181718(12, 0x1001, 0x1);
-    input->func_00181718(13, 0x8008, 0x1);
-    input->func_00181718(14, 0x8008, 0);
+    input->setButtons(0, -1, 0);
+    input->setButtons(1, -1, 0);
+    input->setButtons(2, -1, 0);
+    input->setButtons(3, -1, 0);
+    input->setButtons(4, -1, 0);
+    input->setButtons(5, -1, 0);
+    input->setButtons(6, -1, 0);
+    input->setButtons(7, -1, 0);
+    input->setButtons(8, -1, 0);
+    input->setButtons(9, -1, 0);
+    input->setButtons(10, -1, 0);
+    input->setButtons(11, -1, 0);
+    input->setButtons(12, -1, 0);
+    input->setButtons(13, -1, 0);
+    input->setButtons(14, -1, 0);
+    input->setButtons(15, -1, 0);
+    input->setButtons(16, -1, 0);
+    input->setButtons(17, -1, 0);
+    input->setButtons(18, -1, 0);
+    input->setButtons(19, -1, 0);
+    input->setButtons(20, -1, 0);
+    input->setButtons(21, -1, 0);
+    input->setButtons(22, -1, 0);
+    input->setButtons(23, -1, 0);
+    input->setButtons(24, -1, 0);
+    input->setButtons(25, -1, 0);
+    input->setButtons(27, 0x3600, 0);
+    input->setButtons(28, 0x800, 0);
+    input->setButtons(29, 0x4000, 0);
+    input->setButtons(30, -1, 0);
+    input->setButtons(31, 0x20, 0);
+    input->setButtons(32, 0x40, 0);
+    input->setButtons(33, 0x40, 0);
+    input->setButtons(34, 0x1000, 0);
+    input->setButtons(35, 0x2000, 0);
+    input->setButtons(36, 0x10, 0);
+    input->setButtons(37, 0x10, 0);
+    input->setButtons(38, 0x10, 0);
+    input->setButtons(39, 0x10, 0);
+    input->setButtons(40, -1, 0x3600);
+    input->setButtons(41, 0x100, 0);
+    input->setButtons(42, 0x801, 0);
+    input->setButtons(43, 0x200, 0);
+    input->setButtons(44, 0x400, 0);
+    input->setButtons(45, 0x200, 0);
+    input->setButtons(46, 0x400, 0);
+    input->setButtons(47, 0x40, 0);
+    input->setAxis(0, 0x20020, 0x1);
+    input->setAxis(1, 0x10010, 0);
+    input->setAxis(2, 0x1001, 0x1);
+    input->setAxis(3, 0x8008, 0x1);
+    input->setAxis(4, 0x1001, 0);
+    input->setAxis(5, 0x40, 0);
+    input->setAxis(6, 0, 0);
+    input->setAxis(7, 0, 0);
+    input->setAxis(8, 0, 0);
+    input->setAxis(9, 0x1001, 0);
+    input->setAxis(10, 0x8008, 0);
+    input->setAxis(11, 0, 0);
+    input->setAxis(12, 0x1001, 0x1);
+    input->setAxis(13, 0x8008, 0x1);
+    input->setAxis(14, 0x8008, 0);
 }
 #endif
 
@@ -100,15 +100,15 @@ INCLUDE_ASM("input/input", func_00181638);
 #ifdef SKIP_ASM
 extern "C" int func_00181638(cInput* input, int index)
 {
-    return input->func_00181730(index);
+    return input->checkExact(index);
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181660);
+INCLUDE_ASM("input/input", isAny);
 #ifdef SKIP_ASM
-extern "C" int func_00181660(cInput* input, int index)
+extern "C" int isAny(cInput* input, int index)
 {
-    return input->func_00181760(index);
+    return input->checkAny(index);
 }
 #endif
 
@@ -116,57 +116,57 @@ INCLUDE_ASM("input/input", func_00181688);
 #ifdef SKIP_ASM
 extern "C" int func_00181688(cInput* input, int index)
 {
-    return input->func_00181798(index);
+    return input->checkExactPressed(index);
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001816B0);
+INCLUDE_ASM("input/input", isAnyPressed);
 #ifdef SKIP_ASM
-extern "C" int func_001816B0(cInput* input, int index)
+extern "C" int isAnyPressed(cInput* input, int index)
 {
-    return input->func_001817D0(index);
+    return input->checkAnyPressed(index);
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001816D8__6cInputi);
+INCLUDE_ASM("input/input", getAxis__6cInputi);
 #ifdef SKIP_ASM
-float cInput::func_001816D8(int index)
+float cInput::getAxis(int index)
 {
-    return func_00181810(index);
+    return readAxis(index);
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001816F8__6cInputiUii);
+INCLUDE_ASM("input/input", setButtons__6cInputiUii);
 #ifdef SKIP_ASM
-void cInput::func_001816F8(int index, unsigned int value, int others)
+void cInput::setButtons(int index, unsigned int value, int others)
 {
     Values[index] = value;
     Masks[index] = others | value;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181718__6cInputiii);
+INCLUDE_ASM("input/input", setAxis__6cInputiii);
 #ifdef SKIP_ASM
-void cInput::func_00181718(int index, int flags, int inverted)
+void cInput::setAxis(int index, int flags, int inverted)
 {
     Axes[index].Inverted = inverted;
     Axes[index].Flags = flags;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181730__6cInputi);
+INCLUDE_ASM("input/input", checkExact__6cInputi);
 #ifdef SKIP_ASM
 // Whether the buttons held match the entry exactly.
-bool cInput::func_00181730(int index)
+bool cInput::checkExact(int index)
 {
     return (Pad->Unknown0C & Masks[index]) == Values[index];
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181760__6cInputi);
+INCLUDE_ASM("input/input", checkAny__6cInputi);
 #ifdef SKIP_ASM
 // Whether any of the entry's buttons is held.
-bool cInput::func_00181760(int index)
+bool cInput::checkAny(int index)
 {
     if (Values[index] == -1) {
         return 0;
@@ -175,19 +175,19 @@ bool cInput::func_00181760(int index)
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181798__6cInputi);
+INCLUDE_ASM("input/input", checkExactPressed__6cInputi);
 #ifdef SKIP_ASM
-// Like func_00181730, for the buttons that went down since last time.
-bool cInput::func_00181798(int index)
+// Like checkExact, for the buttons that went down since last time.
+bool cInput::checkExactPressed(int index)
 {
     return (Pad->Unknown0C & ~Pad->Unknown08 & Masks[index]) == Values[index];
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001817D0__6cInputi);
+INCLUDE_ASM("input/input", checkAnyPressed__6cInputi);
 #ifdef SKIP_ASM
-// Like func_00181760, for the buttons that went down since last time.
-bool cInput::func_001817D0(int index)
+// Like checkAny, for the buttons that went down since last time.
+bool cInput::checkAnyPressed(int index)
 {
     if (Values[index] == -1) {
         return 0;
@@ -196,11 +196,11 @@ bool cInput::func_001817D0(int index)
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181810__6cInputi);
+INCLUDE_ASM("input/input", readAxis__6cInputi);
 #ifdef SKIP_ASM
 // The value of an axis entry: the first of its pad inputs that is not zero, negated, zeroed when it points the
 // wrong way for the entry or is inside the dead zone.
-float cInput::func_00181810(int index)
+float cInput::readAxis(int index)
 {
     unsigned int flags = Axes[index].Flags;
     float value = 0.0f;
@@ -224,9 +224,9 @@ float cInput::func_00181810(int index)
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181950__19cInputParserUnknowni);
+INCLUDE_ASM("input/input", loadFile__16cPadConfigParseri);
 #ifdef SKIP_ASM
-int cInputParserUnknown::func_00181950(int index)
+int cPadConfigParser::loadFile(int index)
 {
     char path[0x50];
     sprintf(path, "data/config/btnmap%d.dat", index);
@@ -237,18 +237,18 @@ int cInputParserUnknown::func_00181950(int index)
     if (!text) {
         return 0;
     }
-    int size = func_0023B460(text);
+    int size = MEM_size(text);
     Text = text;
     Remaining = size;
-    func_001819E0();
+    parse();
     delete[] text;
     return 1;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001819E0__19cInputParserUnknown);
+INCLUDE_ASM("input/input", parse__16cPadConfigParser);
 #ifdef SKIP_ASM
-void cInputParserUnknown::func_001819E0()
+void cPadConfigParser::parse()
 {
     char first[0x50];
     char second[0x50];
@@ -256,32 +256,32 @@ void cInputParserUnknown::func_001819E0()
     NumA = 0;
     NumB = 0;
     NumC = 0;
-    if (func_00181C60("IS_BOOL")) {
-        while (!func_001820A0() && func_00182030()) {
+    if (findEntry("IS_BOOL")) {
+        while (!isAtEnd() && skipSpace()) {
             if (sscanf(Text, format, first, second) == 2) {
-                func_00181E38(first, second);
+                addBool(first, second);
             }
-            if (!func_00182100()) {
+            if (!nextLine()) {
                 break;
             }
         }
     }
-    if (func_00181C60("IS_BOOLGRAB")) {
-        while (!func_001820A0() && func_00182030()) {
+    if (findEntry("IS_BOOLGRAB")) {
+        while (!isAtEnd() && skipSpace()) {
             if (sscanf(Text, format, first, second) == 2) {
-                func_00181EE0(first, second);
+                addBoolGrab(first, second);
             }
-            if (!func_00182100()) {
+            if (!nextLine()) {
                 break;
             }
         }
     }
-    if (func_00181C60("IS_ANALOG")) {
-        while (!func_001820A0() && func_00182030()) {
+    if (findEntry("IS_ANALOG")) {
+        while (!isAtEnd() && skipSpace()) {
             if (sscanf(Text, format, first, second) == 2) {
-                func_00181F58(first, second);
+                addAnalog(first, second);
             }
-            if (!func_00182100()) {
+            if (!nextLine()) {
                 break;
             }
         }
@@ -289,44 +289,44 @@ void cInputParserUnknown::func_001819E0()
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181C60__19cInputParserUnknownPCc);
+INCLUDE_ASM("input/input", findEntry__16cPadConfigParserPCc);
 #ifdef SKIP_ASM
 // Skips ahead to the entry called name and past its '{'; whether it was found.
-int cInputParserUnknown::func_00181C60(const char* name)
+int cPadConfigParser::findEntry(const char* name)
 {
     do {
-        if (!func_00182030()) {
+        if (!skipSpace()) {
             break;
         }
-        if (func_0025BF10(Text, name, func_0025BCF8(name)) == 0) {
-            if (!func_00182100() || !func_00182030()) {
+        if (func_0025BF10(Text, name, libc__strlen(name)) == 0) {
+            if (!nextLine() || !skipSpace()) {
                 break;
             }
             if (func_0025BF10(Text, "{", 1) == 0) {
-                if (!func_00182100()) {
+                if (!nextLine()) {
                     break;
                 }
                 return 1;
             }
         }
-    } while (func_00182100());
+    } while (nextLine());
     return 0;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181D28__19cInputParserUnknownPCc);
+INCLUDE_ASM("input/input", parseButtons__16cPadConfigParserPCc);
 #ifdef SKIP_ASM
 // Turns a list of button names (separated by blanks, tabs or '|') into the mask of those buttons; stops at the
 // first name it doesn't know. A name only has to start the text here (SSX Tricky also checks what follows it).
-int cInputParserUnknown::func_00181D28(const char* names)
+int cPadConfigParser::parseButtons(const char* names)
 {
     int mask = 0;
     while (*names != 0) {
         int i;
         for (i = 0; i < 49; i++) {
-            if (func_0025BF10(names, D_00285108[i].Name, func_0025BCF8(D_00285108[i].Name)) == 0) {
-                mask |= D_00285108[i].Mask;
-                names += func_0025BCF8(D_00285108[i].Name);
+            if (func_0025BF10(names, kPadButtonNames[i].Name, libc__strlen(kPadButtonNames[i].Name)) == 0) {
+                mask |= kPadButtonNames[i].Mask;
+                names += libc__strlen(kPadButtonNames[i].Name);
                 break;
             }
         }
@@ -341,96 +341,96 @@ int cInputParserUnknown::func_00181D28(const char* names)
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181E38__19cInputParserUnknownPCcT1);
+INCLUDE_ASM("input/input", addBool__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
-void cInputParserUnknown::func_00181E38(const char* first, const char* second)
+void cPadConfigParser::addBool(const char* first, const char* second)
 {
     ASSERT(NumA < 21);
-    A[NumA].First = func_00181D28(first);
-    A[NumA].Second = func_00181D28(second);
+    A[NumA].First = parseButtons(first);
+    A[NumA].Second = parseButtons(second);
     NumA++;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181EB0__19cInputParserUnknowni);
+INCLUDE_ASM("input/input", getBoolButtons__16cPadConfigParseri);
 #ifdef SKIP_ASM
-int cInputParserUnknown::func_00181EB0(int index)
+int cPadConfigParser::getBoolButtons(int index)
 {
     ASSERT(index < 21);
     return A[index].First;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181EC8__19cInputParserUnknowni);
+INCLUDE_ASM("input/input", getBoolOthers__16cPadConfigParseri);
 #ifdef SKIP_ASM
-int cInputParserUnknown::func_00181EC8(int index)
+int cPadConfigParser::getBoolOthers(int index)
 {
     ASSERT(index < 21);
     return A[index].Second;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181EE0__19cInputParserUnknownPCcT1);
+INCLUDE_ASM("input/input", addBoolGrab__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
-void cInputParserUnknown::func_00181EE0(const char* first, const char* second)
+void cPadConfigParser::addBoolGrab(const char* first, const char* second)
 {
     ASSERT(NumB < 15);
-    B[NumB].First = func_00181D28(first);
-    B[NumB].Second = func_00181D28(second);
+    B[NumB].First = parseButtons(first);
+    B[NumB].Second = parseButtons(second);
     NumB++;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181F58__19cInputParserUnknownPCcT1);
+INCLUDE_ASM("input/input", addAnalog__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
-void cInputParserUnknown::func_00181F58(const char* first, const char* second)
+void cPadConfigParser::addAnalog(const char* first, const char* second)
 {
     ASSERT(NumC < 15);
-    C[NumC].First = func_00181D28(first);
-    C[NumC++].Second = func_00181D28(second) != 0;
+    C[NumC].First = parseButtons(first);
+    C[NumC++].Second = parseButtons(second) != 0;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181FD0__19cInputParserUnknowni);
+INCLUDE_ASM("input/input", getAnalogInputs__16cPadConfigParseri);
 #ifdef SKIP_ASM
-int cInputParserUnknown::func_00181FD0(int index)
+int cPadConfigParser::getAnalogInputs(int index)
 {
     ASSERT(index < 15);
     return C[index].First;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00181FE8__19cInputParserUnknowni);
+INCLUDE_ASM("input/input", getAnalogInverted__16cPadConfigParseri);
 #ifdef SKIP_ASM
-int cInputParserUnknown::func_00181FE8(int index)
+int cPadConfigParser::getAnalogInverted(int index)
 {
     ASSERT(index < 15);
     return C[index].Second;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00182000__19cInputParserUnknowni);
+INCLUDE_ASM("input/input", getBoolGrabButtons__16cPadConfigParseri);
 #ifdef SKIP_ASM
-int cInputParserUnknown::func_00182000(int index)
+int cPadConfigParser::getBoolGrabButtons(int index)
 {
     ASSERT(index < 15);
     return B[index].First;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00182018__19cInputParserUnknowni);
+INCLUDE_ASM("input/input", getBoolGrabOthers__16cPadConfigParseri);
 #ifdef SKIP_ASM
-int cInputParserUnknown::func_00182018(int index)
+int cPadConfigParser::getBoolGrabOthers(int index)
 {
     ASSERT(index < 15);
     return B[index].Second;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00182030__19cInputParserUnknown);
+INCLUDE_ASM("input/input", skipSpace__16cPadConfigParser);
 #ifdef SKIP_ASM
 // Skips the white space at the read position; whether any text is left.
-int cInputParserUnknown::func_00182030()
+int cPadConfigParser::skipSpace()
 {
     if (Remaining <= 0) {
         return 0;
@@ -443,28 +443,28 @@ int cInputParserUnknown::func_00182030()
 }
 #endif
 
-INCLUDE_ASM("input/input", func_001820A0__19cInputParserUnknown);
+INCLUDE_ASM("input/input", isAtEnd__16cPadConfigParser);
 #ifdef SKIP_ASM
 // Whether the text is at the end of an entry ("};") or has run out; moves past the "};".
-int cInputParserUnknown::func_001820A0()
+int cPadConfigParser::isAtEnd()
 {
     if (Remaining <= 0) {
         return 0;
     }
-    if (func_00182030()) {
+    if (skipSpace()) {
         if (func_0025BF10(Text, "};", 2) != 0) {
             return 0;
         }
-        func_00182100();
+        nextLine();
     }
     return 1;
 }
 #endif
 
-INCLUDE_ASM("input/input", func_00182100__19cInputParserUnknown);
+INCLUDE_ASM("input/input", nextLine__16cPadConfigParser);
 #ifdef SKIP_ASM
 // Moves to the start of the next line; whether any text is left.
-int cInputParserUnknown::func_00182100()
+int cPadConfigParser::nextLine()
 {
     if (Remaining <= 0) {
         return 0;
@@ -511,9 +511,9 @@ INCLUDE_ASM("input/input", func_001821B8__FPv);
 void func_001821B8(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

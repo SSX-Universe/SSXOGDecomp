@@ -40,7 +40,7 @@ struct UnknownSoundState {
     /* 0x23 */ char unused23[0xC5];
     /* 0xE8 */ UnknownSoundVoice* voices;
 };
-extern UnknownSoundState D_0029A808;
+extern UnknownSoundState sndgs;
 
 struct UnknownSoundChannel {
     /* 0x00 */ char unused00[0x10];
@@ -49,7 +49,7 @@ struct UnknownSoundChannel {
     /* 0x12 */ char unused12[2];
 };
 extern UnknownSoundChannel D_0029E080[];
-extern void** D_002A1B10[8];
+extern void** sndpps[8];
 
 extern "C" {
 void SNDMEMI_free(void* block);
@@ -179,7 +179,7 @@ INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233F88);
 extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4, int arg5, int arg6,
                              const unsigned char* header, int arg8, const int* data)
 {
-    UnknownSoundVoice* voice = &D_0029A808.voices[slot];
+    UnknownSoundVoice* voice = &sndgs.voices[slot];
     UnknownSoundChannel* channel = &D_0029E080[slot];
     int i;
 
@@ -189,7 +189,7 @@ extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4
     channel->count = header[2];
     if (!(channel->flags & 8) && (channel->flags & 4)) {
         for (i = 0; i < channel->count; i++) {
-            MIX_playinit(voice->ids[i] - D_0029A808.base, header[3], 0, 0, data[i], channel->count,
+            MIX_playinit(voice->ids[i] - sndgs.base, header[3], 0, 0, data[i], channel->count,
                           voice->unknown0C, -1, -1, i);
         }
         SNDPLATFORM_setpitch(voice->ids[0]);
@@ -200,7 +200,7 @@ extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4
         func_0022C428(voice->ids[0], arg5);
         func_0022C520(voice->ids[0], arg6);
         for (i = 0; i < channel->count; i++) {
-            MIX_play(voice->ids[i] - D_0029A808.base);
+            MIX_play(voice->ids[i] - sndgs.base);
         }
     }
     return 0;
@@ -221,8 +221,8 @@ INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234168);
 // The voice that owns a voice (itself when it has no owner).
 extern "C" int func_00234168(int voice)
 {
-    int index = voice + D_0029A808.base;
-    int master = D_0029A808.voices[index].master;
+    int index = voice + sndgs.base;
+    int master = sndgs.voices[index].master;
     return master == -1 ? index : master;
 }
 #endif
@@ -233,13 +233,13 @@ INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234198);
 // Which of its owner's extra channels a voice is (0 if none).
 extern "C" int func_00234198(int voice)
 {
-    int index = voice + D_0029A808.base;
-    int master = D_0029A808.voices[index].master;
+    int index = voice + sndgs.base;
+    int master = sndgs.voices[index].master;
 
     if (master == -1) {
         return 0;
     }
-    UnknownSoundVoice* owner = &D_0029A808.voices[master];
+    UnknownSoundVoice* owner = &sndgs.voices[master];
     for (int i = 1; i < 2; i++) {
         if (owner->ids[i] == index) {
             return i;
@@ -263,7 +263,7 @@ INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234218);
 extern "C" int func_00234218(int handle)
 {
     for (int i = 0; i < 8; i++) {
-        if (D_002A1B10[i] != 0 && SNDVOICEI_get(*D_002A1B10[i]) == handle) {
+        if (sndpps[i] != 0 && SNDVOICEI_get(*sndpps[i]) == handle) {
             return i;
         }
     }

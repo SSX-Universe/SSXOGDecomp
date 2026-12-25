@@ -9,7 +9,7 @@
 #include "math/vector.h"
 #include "util/courseresolve.h"
 
-// The course data the world nodes read (unnamed global D_00299CC8): the sky box, models, terrain, script and fog nodes
+// The course data the world nodes read (unnamed global gCourseData): the sky box, models, terrain, script and fog nodes
 // all go through it. Only what decompiled code uses is declared.
 
 struct t4Matrix;
@@ -55,11 +55,11 @@ struct tPolyModelMeshList {
 };
 
 // A list of up to 0xA2 terrain groups (unnamed; the functions at 0x0025EC60-0x0025ECC8). A null entry ends it.
-class cUnknown25EC60 {
+class cPatchGroupList {
 public:
-    cUnknown25EC60();
-    ~cUnknown25EC60();
-    void func_00221A30(); // empties it
+    cPatchGroupList();
+    ~cPatchGroupList();
+    void clear(); // empties it
     tPS2TGroup* func_0025ECB8(int index);
     void func_0025ECC8(tPS2TGroup* group); // adds one
 
@@ -69,12 +69,12 @@ public:
 
 class cWorldSound;
 
-class cObjUnknown346488 {
+class cCourseData {
 public:
-    // This game: an instance's collision trees (defined in _Unknown/tu_00221A08, which has the class's real layout).
+    // This game: an instance's collision trees (defined in world/coursedata, which has the class's real layout).
     tSphereTreeList* func_002236E8(struct tInstanceId id);
-    cObjUnknown346488();
-    ~cObjUnknown346488();
+    cCourseData();
+    ~cCourseData();
 
     // The node of the grid the point is in, or 0; x and y are set to its cell, counted over the whole course.
     tPS2INode* func_00260B18(const t4Vector& position, int* x, int* y);
@@ -94,19 +94,19 @@ public:
     /* 0x20 */ tPolyModelMeshList* PolyModelMeshes;
     /* 0x24 */ tPolyModelMesh* AllPolyModelMeshes; // the same for PolyModelMeshes (descriptive name)
     /* 0x28 */ cAIFwdDiffCache FwdDiffCache; // descriptive name
-    /* 0x3C */ cUnknown25EC60 Unknown3C; // the groups in view
+    /* 0x3C */ cPatchGroupList Unknown3C; // the groups in view
     /* 0x2C8 */ int Unknown2C8[512]; // -1 when the course is loaded and when it is freed
     /* 0xAC8 */ int UnknownAC8; // 0 when the course is loaded
     /* 0xACC */ char UnknownACC[4];
     /* 0xAD0 */ cWorldSound* WorldSound; // descriptive name
 };
-extern cObjUnknown346488 D_00299CC8;
+extern cCourseData gCourseData;
 
 // The lights at a position: the ambient colour, and three colours and directions.
-void func_0021D410(cObjUnknown346488* object, const t4vect* position, struct tBoarderRenderVector* ambient,
+void func_0021D410(cCourseData* object, const t4vect* position, struct tBoarderRenderVector* ambient,
                    struct tBoarderRenderVector* colours, struct tBoarderRenderVector* directions);
 
 // Draws an instance with a transform and lights of the caller's.
-void func_001E8420(cObjUnknown346488* data, tInstanceRecord* instance, const t4Matrix* transform, tLightMats* lights);
+void func_001E8420(cCourseData* data, tInstanceRecord* instance, const t4Matrix* transform, tLightMats* lights);
 
 #endif /* OBJECT_OBJUNKNOWN346488_H */

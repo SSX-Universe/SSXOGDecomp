@@ -12,11 +12,11 @@
 #include "bx/appman.h"
 #include "render/ps2graphicsman.h"
 #include "object/objunknown346488.h"
-class cObjUnknown346488;
-extern cObjUnknown346488 D_00299CC8;
+class cCourseData;
+extern cCourseData gCourseData;
 struct tInstanceRecord;
-#include "_Unknown/tu_0019CC48.h"
-tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId id);
+#include "object/animobject.h"
+tInstanceRecord* func_002237F8(cCourseData* table, tInstanceId id);
 extern float D_0028AD40[];
 extern "C" void func_00169508(cFE3DObject* object);
 // A list node: an object, the nodes before and after it, and its layer. Descriptive name.
@@ -34,7 +34,7 @@ struct tFE3DListNode {
 // The model record of the instance the object was made from (descriptive names).
 static inline char* modelOf(cFE3DObject* object)
 {
-    return *reinterpret_cast<char**>(reinterpret_cast<char*>(D_00299CC8.SphereTrees)
+    return *reinterpret_cast<char**>(reinterpret_cast<char*>(gCourseData.SphereTrees)
                                      + reinterpret_cast<int*>(object->Unknown4C)[0x33] * 8);
 }
 static inline void poseObject(cFE3DObject* object, const cUnknown1D7DF0& frame)
@@ -51,9 +51,9 @@ static inline t4Vector positionRow(const tDrawMatrix& m)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168A48__14cUnknown337FE8fff);
+INCLUDE_ASM("_Unknown/tu_00168A48", func_00168A48__9c2DRenderfff);
 #ifdef SKIP_ASM
-void cUnknown337FE8::func_00168A48(float r, float g, float b)
+void c2DRender::func_00168A48(float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = 1.0f;
@@ -171,7 +171,7 @@ int cFE3DObject::func_00168E88(int id, int value)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&D_00299CC8, ref);
+    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
     if (inst) {
         if (!Unknown118.UnknownC) {
             Unknown118.UnknownC = reinterpret_cast<int>(this);
@@ -190,7 +190,7 @@ int cFE3DObject::func_00168F18(int id)
     tInstanceId ref;
     ref.Section = id >> 8;
     ref.Index = id & 0xFF;
-    return reinterpret_cast<int>(func_002237F8(&D_00299CC8, ref));
+    return reinterpret_cast<int>(func_002237F8(&gCourseData, ref));
 }
 #endif
 
@@ -307,7 +307,7 @@ int cFE3DObject::func_00169348(int id, int frames, int type)
 {
     if (!Unknown27C
         || *reinterpret_cast<float*>(*reinterpret_cast<char**>(
-               reinterpret_cast<char*>(D_00299CC8.SphereTrees) + reinterpret_cast<int*>(Unknown4C)[0x33] * 8) + 0xC)
+               reinterpret_cast<char*>(gCourseData.SphereTrees) + reinterpret_cast<int*>(Unknown4C)[0x33] * 8) + 0xC)
                == 0.0f) {
         return 0;
     }
@@ -415,10 +415,10 @@ void cFE3DObject::func_001695F0(int value)
         }
         if (Unknown24C) {
             func_00169790();
-            func_001E8420(&D_00299CC8, reinterpret_cast<tInstanceRecord*>(&Unknown250[Unknown278]),
+            func_001E8420(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Unknown250[Unknown278]),
                           reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
         } else {
-            func_001E8420(&D_00299CC8,
+            func_001E8420(&gCourseData,
                           reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(Unknown4C) + 0xC0),
                           reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
         }
@@ -554,7 +554,7 @@ int cFE3DList::func_00169B50(int id)
     tInstanceId ref;
     ref.Section = (id & 0xFFFFFFF) >> 8;
     ref.Index = id & 0xFF;
-    tInstanceRecord* inst = func_002237F8(&D_00299CC8, ref);
+    tInstanceRecord* inst = func_002237F8(&gCourseData, ref);
     if (!inst) {
         return 1;
     }
@@ -1606,9 +1606,9 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016ACC0__FPv);
 void func_0016ACC0(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }

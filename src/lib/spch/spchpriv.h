@@ -124,7 +124,7 @@ struct VoxEvents {
     /* 0x34 */ Voice voices[16];
 };
 
-extern VoxEvents D_002A4B60;
+extern VoxEvents gVoxEvents;
 
 // What the sample callback gets.
 struct SamplePlayInfo {
@@ -148,14 +148,14 @@ struct EventDat {
     /* 0x04 */ int value;
 };
 
-extern EventDat D_002A4B40[4];
+extern EventDat gEventDats[4];
 
 struct VoxInGame {
     /* 0x00 */ int id;
     /* 0x04 */ int value;
 };
 
-extern VoxInGame D_002A4F98[4];
+extern VoxInGame gVoxInGame[4];
 
 extern int D_002C5B38;
 extern int D_002C5B3C;   // seed

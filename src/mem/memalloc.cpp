@@ -27,7 +27,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
     do {
         retry = 0;
         if (mem->mutex) {
-            func_0023EE58(mem->mutex);
+            takeThreadLock(mem->mutex);
         }
         int alignmask = mem->defaultalign - 1;
         int blockmask;
@@ -172,7 +172,7 @@ extern "C" int REAL__MEM_free(void* data)
     }
     MEMCLASS* mem = D_002A33C8[static_cast<MEMBLOCK*>(data)[-1].type & 0xF];
     if (mem->mutex) {
-        func_0023EE58(mem->mutex);
+        takeThreadLock(mem->mutex);
     }
     MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
     MEMBLOCK* prev = block->prev;

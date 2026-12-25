@@ -12,7 +12,7 @@ extern "C" int SNDautovol(int handle, int fadetime, int volume)
     int voice;
     int key;
 
-    if (!D_0029A808.installed) {
+    if (!sndgs.installed) {
         return -10;
     }
     SNDSYS_entercritical();
@@ -24,7 +24,7 @@ extern "C" int SNDautovol(int handle, int fadetime, int volume)
         int target = volume << 16;
         key = -1;
         while (iSNDpatchkey(voice, &key)) {
-            CHANPUB* chan = &D_0029A808.chan[key];
+            CHANPUB* chan = &sndgs.chan[key];
 
             chan->fadeTargetVol = target;
             chan->fadePer100Hz = (target - chan->programmedVol) / fadetime;

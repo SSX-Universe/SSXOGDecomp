@@ -13,7 +13,7 @@ extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int th
     if (!(flags & 0xE0)) {
         flags |= 0xE0;
     }
-    SNDFXBUS* fx = &D_0029A808.fxbus[bus];
+    SNDFXBUS* fx = &sndgs.fxbus[bus];
     fx->Unknown00 = type;
     fx->Unknown08 = second;
     fx->Unknown0C = third;
@@ -35,18 +35,18 @@ extern "C" int SNDI_fxbuslevel(int flags, int value)
         flags |= 0xE0;
     }
     if (flags & 0x40) {
-        D_0029A808.fxbus[bus].Unknown04 = value;
+        sndgs.fxbus[bus].Unknown04 = value;
     }
     if (flags & 0x20) {
-        D_0029A808.fxbus[bus].Unknown05 = value;
+        sndgs.fxbus[bus].Unknown05 = value;
     }
     result = func_0022C8E0(flags, value);
     if (result < 0) {
         return result;
     }
-    if (D_0029A808.installed) {
-        for (i = 0; i < D_0029A808.voicestotal; i++) {
-            CHANPUB* chan = &D_0029A808.chan[i];
+    if (sndgs.installed) {
+        for (i = 0; i < sndgs.voicestotal; i++) {
+            CHANPUB* chan = &sndgs.chan[i];
             SNDfxlevel(chan->handle, bus, (&chan->progfxlevel)[bus]);
         }
     }

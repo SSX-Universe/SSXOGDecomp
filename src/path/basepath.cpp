@@ -54,10 +54,10 @@ int cPath::initPath(char* data)
 }
 #endif
 
-INCLUDE_ASM("path/basepath", func_0019B688__5cPathRC6t4vectP6t4vectPf);
+INCLUDE_ASM("path/basepath", intersectPath__5cPathRC6t4vectP6t4vectPf);
 #ifdef SKIP_ASM
 // SSX 3's intersectPath, always measured in x and y only.
-float cPath::func_0019B688(const t4vect& position, t4vect* nearest, float* distance)
+float cPath::intersectPath(const t4vect& position, t4vect* nearest, float* distance)
 {
     t4Vector cur(Start, 1.0f);
     float bestDistSq = 1e37f;
@@ -87,12 +87,12 @@ float cPath::func_0019B688(const t4vect& position, t4vect* nearest, float* dista
 }
 #endif
 
-INCLUDE_ASM("path/basepath", func_0019B848__5cPathRC6t4vectP6t4vectPfP13tAIUnknown390);
+INCLUDE_ASM("path/basepath", intersectPath__5cPathRC6t4vectP6t4vectPfP18tPathIntersectInfo);
 #ifdef SKIP_ASM
-// As func_0019B688, but resumes from the last result when it holds a segment, and stores the segment the nearest
+// As intersectPath, but resumes from the last result when it holds a segment, and stores the segment the nearest
 // point is on back into it. A resumed search stops at the first segment whose nearest point is inside it, or once
 // it is more than 3000 units past where it started.
-float cPath::func_0019B848(const t4vect& position, t4vect* nearest, float* distance, tAIUnknown390* last)
+float cPath::intersectPath(const t4vect& position, t4vect* nearest, float* distance, tPathIntersectInfo* last)
 {
     float bestDistSq = 1e37f;
     float param = 0.0f;
@@ -145,10 +145,10 @@ float cPath::func_0019B848(const t4vect& position, t4vect* nearest, float* dista
 }
 #endif
 
-INCLUDE_ASM("path/basepath", func_0019BA80__5cPathf);
+INCLUDE_ASM("path/basepath", getPathHeading__5cPathf);
 #ifdef SKIP_ASM
 // The direction of the segment that holds the distance (SSX 3's getPathHeading).
-t4Vector cPath::func_0019BA80(float distance)
+t4Vector cPath::getPathHeading(float distance)
 {
     for (int i = 0;; i++) {
         tPathNode* node = &Nodes[i];
@@ -160,10 +160,10 @@ t4Vector cPath::func_0019BA80(float distance)
 }
 #endif
 
-INCLUDE_ASM("path/basepath", func_0019BAE8__5cPathii);
+INCLUDE_ASM("path/basepath", findEvent__5cPathii);
 #ifdef SKIP_ASM
 // The first event of a type with an argument, or 0.
-tPathEventNode* cPath::func_0019BAE8(int type, int arg)
+tPathEventNode* cPath::findEvent(int type, int arg)
 {
     tPathEventNode* event = Events;
     for (int i = 0; i < NumEvents; i++, event++) {
@@ -175,10 +175,10 @@ tPathEventNode* cPath::func_0019BAE8(int type, int arg)
 }
 #endif
 
-INCLUDE_ASM("path/basepath", func_0019BB38__5cPathi);
+INCLUDE_ASM("path/basepath", findEvent__5cPathi);
 #ifdef SKIP_ASM
 // The first event of a type, or 0.
-tPathEventNode* cPath::func_0019BB38(int type)
+tPathEventNode* cPath::findEvent(int type)
 {
     tPathEventNode* event = Events;
     for (int i = 0; i < NumEvents; i++, event++) {

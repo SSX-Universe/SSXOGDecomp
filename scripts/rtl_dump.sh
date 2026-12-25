@@ -1,8 +1,8 @@
 #!/bin/bash
 # Dumps GCC's RTL passes for one unit, to see why the compiler orders instructions or allocates registers the way
 # it does (the allocation order and each pseudo's use counts are in the .lreg and .greg dumps).
-#   scripts/rtl_dump.sh src/_Unknown/tu_00135AC0.cpp              (-dl -dg)
-#   scripts/rtl_dump.sh src/_Unknown/tu_00135AC0.cpp -da          every pass
+#   scripts/rtl_dump.sh src/object/rollermodifier.cpp              (-dl -dg)
+#   scripts/rtl_dump.sh src/object/rollermodifier.cpp -da          every pass
 # Compiles the decompiled C++ (-DSKIP_ASM) with the build's compiler and flags. Writes <unit>.s and the pass dumps
 # (<unit>.cc.<pass>) to rtl_dumps/ (git-ignored).
 set -e

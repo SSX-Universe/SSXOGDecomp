@@ -15,9 +15,9 @@ struct tTransitionValue {
 
 // The screen's transitions, which the application keeps at 0x72C: its allocation is tagged "Transition Man" (SSX 3 has a
 // cTransitionMan, built differently). The members' names are descriptive. Size 0x7C.
-class cAIUnknown72C {
+class cTransitionMan {
 public:
-    cAIUnknown72C();
+    cTransitionMan();
     void func_001FECE8(); // the step of a frame
     void func_001FF000(); // draws the fade
     void func_001FF4C8(float value); // starts the way back to the player's picture, which takes this long
@@ -45,6 +45,6 @@ public:
 };
 
 // Squeezes the picture; it takes this long.
-void func_001FF2B0(cAIUnknown72C* obj, float value);
+void func_001FF2B0(cTransitionMan* obj, float value);
 
 #endif /* UNKNOWN_TU_001FECC8_H */

@@ -26,20 +26,20 @@ void FILESYS_delbigsync(int handle, int priority);
 void sprintf(char* dest, const char* format, ...);
 int func_0023BA54(const void* source, int size); // reads size bytes at any alignment
 void func_0023BA9C(void* dest, int value, int size); // and writes them
-int func_0023B924(const void* data, int size); // a checksum
+int MEM_checksum(const void* data, int size); // a checksum
 SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
 }
 
-void func_0018A308();
-void func_0018AC08(const char* format, ...); // this game's printf
-int func_0025BCF8(const char* path);
+void reportUsedMemory();
+void debug_printf(const char* format, ...); // this game's printf
+int libc__strlen(const char* path);
 void func_001EAED8();
 void func_001EAF88();
 void func_00219378();
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-int func_0019A7C0(const unsigned short* text); // its length
+int textLength(const unsigned short* text); // its length
 void func_0019A7F8(unsigned short* dest, const unsigned short* source);
-void func_0019A8A8(unsigned short* dest, const unsigned short* format, ...);
+void formatText(unsigned short* dest, const unsigned short* format, ...);
 
 extern cPadCache D_00285290;
 extern int D_002C5AC0; // the current memory class
@@ -89,12 +89,12 @@ struct tUnknownRiderSetting {
     /* 0x54 */ signed char Unknown54;
     /* 0x55 */ char Unknown55[0x13];
 };
-extern tAIUnknownTable D_0027A598;
+extern cGameData gGameData;
 
 // Descriptive name: an inline of the original, inferred from retail's two-step address.
-static inline tAIUnknownRoster& getRace()
+static inline tRaceRoster& getRace()
 {
-    return D_0027A598.Roster;
+    return gGameData.Roster;
 }
 
 // The thread that reads the pads and steps the loading screen once a frame (SSX Tricky's cPS2ExecutionMan is a
@@ -341,13 +341,13 @@ void cApplication::func_001839D0(int value)
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00183A08__12cApplicationi);
+INCLUDE_ASM("bx/appman", openCourseArchive__12cApplicationi);
 #ifdef SKIP_ASM
-void cApplication::func_00183A08(int index)
+void cApplication::openCourseArchive(int index)
 {
-    const char* path = Unknown64.func_0018ADC8(index);
-    if (func_0025BCF8(path)) {
-        Unknown698.func_00219260(path, 0);
+    const char* path = Unknown64.getPath(index);
+    if (libc__strlen(path)) {
+        Unknown698.open(path, 0);
     }
 }
 #endif
@@ -357,7 +357,7 @@ INCLUDE_ASM("bx/appman", Init__12cApplicationPCc);
 // 98.3%: one delay slot at the Bezier Manager's fill (the rest are names of data)
 void cApplication::Init(const char* name)
 {
-    func_0018AC08("cApplication::Init(%s)\n", name);
+    debug_printf("cApplication::Init(%s)\n", name);
     Unknown00C = name;
     func_001840E0();
     D_00285290.init();
@@ -372,7 +372,7 @@ void cApplication::Init(const char* name)
     EnableIntc(3);
     Unknown6F8 = 0;
     func_00184218(0);
-    D_0027A598.func_00152400();
+    gGameData.func_00152400();
     func_00185178();
     Unknown6F4 = new ("FirstLoadMan", 0x10) cUnknown216FF8;
     func_001EAED8();
@@ -389,7 +389,7 @@ void cApplication::Init(const char* name)
     Unknown730 = 0;
     D_002C5AC0 = memoryClass;
     Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
-    Unknown64.func_0018ACC8();
+    Unknown64.fill();
     sprintf(Unknown6FC, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
     D_002795B8.func_00146BF0();
     D_002795B8.func_00146D08();
@@ -401,7 +401,7 @@ INCLUDE_ASM("bx/appman", Purge__12cApplication);
 // 98.0%: only names of data and string addresses differ in the listing, or one delay slot
 void cApplication::Purge()
 {
-    func_0018AC08("cApplication::Purge\n");
+    debug_printf("cApplication::Purge\n");
     func_001EAF88();
     FILESYS_delbigsync(D_002C4DB0, 100);
     FILESYS_delbigsync(D_002C4DB4, 100);
@@ -412,7 +412,7 @@ void cApplication::Purge()
     DisableIntc(3);
     RemoveIntcHandler(3, Unknown000);
     D_002C80C0.func_001838B0();
-    func_00184180();
+    freeTextTable();
     D_00285290.purge();
     D_002795B8.func_00146C20();
     D_002795B8.func_00146B60(0);
@@ -425,30 +425,30 @@ INCLUDE_ASM("bx/appman", Run__12cApplication);
 // 86.0%: retail keeps the race settings' address for the whole loop and loads the track through it
 void cApplication::Run()
 {
-    func_0018AC08("cApplication::Run\n");
+    debug_printf("cApplication::Run\n");
 nextRace: // a goto loop: retail does not rotate it
     {
-        if (D_0027A598.Unknown1670 & 0x1B) {
+        if (gGameData.Unknown1670 & 0x1B) {
             D_002795B8.func_00146D10();
             Unknown6F0 = new ("Front End", 0x80000000) cUnknown165B58;
             int quit = Unknown6F0->func_00165F18();
             delete Unknown6F0;
             Unknown6F0 = 0;
-            func_0018A308();
+            reportUsedMemory();
             D_002795B8.func_00146B60(0);
             Unknown6F4 = new ("TrackLoadMan", 0x10) cUnknown2171B0(getRace().Track);
             if (quit) {
                 return;
             }
         } else {
-            D_0027A598.func_001543F0();
+            gGameData.func_001543F0();
         }
         Unknown730 = new ("Game", 0x80000000) cGame;
-        Unknown730->func_00186EC8();
+        Unknown730->Init();
         Unknown730->func_00189900();
         delete Unknown730;
         Unknown730 = 0;
-        func_0018A308();
+        reportUsedMemory();
 
         unsigned int rider = 0x18;
         int found = 0;
@@ -504,9 +504,9 @@ void cApplication::func_001840E0()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00184180__12cApplication);
+INCLUDE_ASM("bx/appman", freeTextTable__12cApplication);
 #ifdef SKIP_ASM
-void cApplication::func_00184180()
+void cApplication::freeTextTable()
 {
     if (Unknown50) {
         REAL__MEM_free(Unknown50);
@@ -629,13 +629,13 @@ void cUnknown184250::func_001844E8()
     D_002913B0.setView(*matrix);
     D_00295E90.func_0011ED28(2, 0, 0.08f);
     D_00295E90.func_0011ED18(6);
-    D_0028AD30.Unknown10 = 0.01f;
+    gShapeRenderer.Unknown10 = 0.01f;
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
     tRGB black;
     setColour(black, 0.0f, 0.0f, 0.0f);
-    D_0028AD30.func_00168720(black);
-    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
+    gShapeRenderer.setColour(black);
+    gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
     D_00295E90.func_001689A8();
     while (!D_002913B0.func_001C3A58()) {
     }
@@ -747,12 +747,12 @@ void cUnknown184250::func_00184848()
                 char* data = SaveData;
                 int checksum = *reinterpret_cast<int*>(&data[0x126C]);
                 *reinterpret_cast<int*>(&data[0x126C]) = 0;
-                if (func_0023B924(data, sizeof(SaveData)) != checksum) {
+                if (MEM_checksum(data, sizeof(SaveData)) != checksum) {
                     func_001851A8(0xD);
                     return;
                 }
-                MEM_copy(&D_0027A598.Unknown0004, data, sizeof(SaveData));
-                D_0027A598.func_00152FC8();
+                MEM_copy(&gGameData.Unknown0004, data, sizeof(SaveData));
+                gGameData.func_00152FC8();
                 tRGB loaded;
                 getTint(loaded);
                 float brightness = *reinterpret_cast<float*>(&data[0x760]) + 0.5f;
@@ -866,13 +866,13 @@ void cUnknown184250::func_00184F58()
     D_002913B0.setView(*matrix);
     D_00295E90.func_0011ED28(2, 0, 0.08f);
     D_00295E90.func_0011ED18(6);
-    D_0028AD30.Unknown10 = 0.01f;
+    gShapeRenderer.Unknown10 = 0.01f;
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(Texture, 1);
     tRGB white;
     setColour(white, 0.0f, 0.0f, 0.0f);
-    D_0028AD30.func_00168720(white);
-    D_0028AD30.func_0019FB08(0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+    gShapeRenderer.setColour(white);
+    gShapeRenderer.func_0019FB08(0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
     func_00185320();
     D_00295E90.func_001689A8();
 }
@@ -977,7 +977,7 @@ void cUnknown184250::func_00185320()
     case 11:
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
-        func_0019A8A8(message, func_00185870(0xA6), 1);
+        formatText(message, func_00185870(0xA6), 1);
         func_001855B0(message, 0, 0);
         break;
     case 12:
@@ -1008,7 +1008,7 @@ void cUnknown184250::func_00185320()
     case 14:
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
-        func_0019A8A8(message, func_00185870(0xA1), BlocksNeeded);
+        formatText(message, func_00185870(0xA1), BlocksNeeded);
         func_001855B0(message, 0, func_00185870(0xA7));
         break;
     case 15: {
@@ -1021,11 +1021,11 @@ void cUnknown184250::func_00185320()
     case 16:
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
-        func_0019A8A8(message, func_00185870(0xA2), BlocksNeeded);
+        formatText(message, func_00185870(0xA2), BlocksNeeded);
         if (NumFiles == 1) {
             func_0019A7F8(files, func_00185870(0xA4));
         } else {
-            func_0019A8A8(files, func_00185870(0xA3), NumFiles);
+            formatText(files, func_00185870(0xA3), NumFiles);
         }
         func_001855B0(message, files, func_00185870(0xA7));
         break;
@@ -1056,7 +1056,7 @@ void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned s
     white.R = 1.0f;
     white.G = 1.0f;
     white.B = 1.0f;
-    D_0028AD30.func_00168720(white);
+    gShapeRenderer.setColour(white);
     Box.func_0019AA58();
     if (footer) {
         float lineHeight = Font.MaxCharHeight * 1.8f;
@@ -1066,7 +1066,7 @@ void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned s
         white.R = 1.0f;
         white.G = 1.0f;
         white.B = 1.0f;
-        D_0028AD30.func_00168720(white);
+        gShapeRenderer.setColour(white);
         Font.text(x, y, footer);
         y += lineHeight;
         Font.text(236.79999f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x77));
@@ -1075,9 +1075,9 @@ void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned s
         white.R = 1.0f;
         white.G = 1.0f;
         white.B = 1.0f;
-        D_0028AD30.func_00168720(white);
-        D_0028AD30.func_0019FB08(213.79999f, y, 20.0f, 20.0f, 0.1640625f, 0.2890625f, 0.375f, 0.25f);
-        D_0028AD30.func_0019FB08(377.2f, y, 20.0f, 20.0f, 0.1640625f, 0.1953125f, 0.28125f, 0.25f);
+        gShapeRenderer.setColour(white);
+        gShapeRenderer.func_0019FB08(213.79999f, y, 20.0f, 20.0f, 0.1640625f, 0.2890625f, 0.375f, 0.25f);
+        gShapeRenderer.func_0019FB08(377.2f, y, 20.0f, 20.0f, 0.1640625f, 0.1953125f, 0.28125f, 0.25f);
     }
 }
 #endif
@@ -1091,7 +1091,7 @@ unsigned short* cUnknown184250::func_00185870(int id)
     if (*text == '"') {
         text++;
     }
-    int length = func_0019A7C0(text);
+    int length = textLength(text);
     if (length && text[length - 1] == '"') {
         text[length - 1] = 0;
     }
@@ -1232,9 +1232,9 @@ INCLUDE_ASM("bx/appman", _GLOBAL_$I$__12cApplication);
 cApplication D_002852F8;
 #endif
 
-INCLUDE_ASM("bx/appman", func_00185D48__14cUnknown337FE8RC4tRGB);
+INCLUDE_ASM("bx/appman", func_00185D48__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
-void cUnknown337FE8::func_00185D48(const tRGB& colour)
+void c2DRender::func_00185D48(const tRGB& colour)
 {
     func_00168A48(colour.R, colour.G, colour.B);
 }
@@ -1326,9 +1326,9 @@ INCLUDE_ASM("bx/appman", func_00185E38__FPv);
 void func_00185E38(void* block)
 {
     if (isInPool(&D_00298590, block)) {
-        func_002108C0(&D_00298590, block);
-    } else if (isInPool(&D_0028AC20, block)) {
-        func_002108C0(&D_0028AC20, block);
+        MemPool_Free(&D_00298590, block);
+    } else if (isInPool(&gBlockMan, block)) {
+        MemPool_Free(&gBlockMan, block);
     } else {
         REAL__MEM_free(block);
     }
