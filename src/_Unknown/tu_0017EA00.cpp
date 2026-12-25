@@ -216,7 +216,8 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 #ifdef SKIP_ASM
 // 82.16%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
 // Gives one object the texture of another's model.
-// Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack.
+// Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack; the empty
+// constructors are there for that: without them the compiler keeps a pair in one register.
 struct tObjectPair {
     tObjectPair() {}
     cFE3DObject* First;
