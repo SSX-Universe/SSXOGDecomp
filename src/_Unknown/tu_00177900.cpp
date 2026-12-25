@@ -45,6 +45,7 @@ extern cBXAudio* gpBXAudio;
 #include "input/padcache.h"
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h"
+#include "animation/riderload.h"
 extern cPadCache gPadCache;
 extern int D_002837B0[9];  // the objects of the eight courses' modes
 extern int D_002837D8[];
@@ -103,13 +104,6 @@ extern "C" int sprintf(char* buffer, const char* format, ...);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
 // The parts' flags (animation/riderload), passed to the loader by value.
-class tPartFlags {
-public:
-    void func_001E93B8();
-    void func_001E9480();
-    int Unknown0;
-};
-extern "C" int queueRiderLoad(void* loader, cBoarder* rider, int flag, tPartFlags flags);
 extern tRiderDef gRiderRecords[];
 extern tRiderCourseDefs gBoardInfo[];
 extern int D_002C4910;
@@ -139,16 +133,6 @@ struct tFE3DRider { // only what the board object reads; descriptive name
     int Unknown6C4C;
     char Unknown6C50[0xA4];
     cRiderAnim* Unknown6CF4;
-};
-class tUnknown1E9478 {
-public:
-    void func_001E9528(int first, int second);
-};
-class tUnknown1E8970 {
-public:
-    int isSlotLoaded(int request);
-    void func_001E9AE8(int request);
-    void freeSlot(int index);
 };
 class tRosterEntry;
 class cBoarder { // ai/boarder.h
@@ -1561,7 +1545,7 @@ void cFE3DBoardObject::loadRiderModel()
         releaseRiderModel();
     }
     boarder->setEntry(0, reinterpret_cast<tRosterEntry*>(entry));
-    Unknown2A0 = queueRiderLoad(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40, boarder, 1,
+    Unknown2A0 = queueRiderLoad(reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40), boarder, 1,
                                *reinterpret_cast<tPartFlags*>(&Unknown294));
     Unknown29C = D_002C4910;
 }

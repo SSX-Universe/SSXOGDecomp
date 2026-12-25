@@ -63,11 +63,6 @@ void setLightMats(tLightMats* mats, const t4Vector* ambient, const t4Vector* dir
 void resetWorld(cAIWorld* world);
 
 // The flags of a rider's parts, passed to the loader by value.
-struct tPartFlags {
-    void func_001E93B8();
-
-    int Unknown0;
-};
 
 // What the lesson reads of the human player (descriptive view): the rider, and his input at 0x8A0 of the handler.
 struct tLessonPlayerView {
@@ -140,7 +135,6 @@ static inline cBackdropOverlay* backdrop()
 }
 
 extern "C" {
-void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);

@@ -9,22 +9,7 @@
 // end. The inline members have out-of-line copies in ai/aistate and _Unknown/tu_00114C00 (#pragma implementation there).
 #pragma interface
 
-// The loader of the riders' models at cAI+0x128 (a class of _Unknown/tu_001E9xxx with no header yet). The AI
-// calls its constructor, destructor and methods as they are named there. Size 0x310.
-class tUnknown1E9478 {
-public:
-    void func_001E9528(int first, int second); // starts loading from the two archives
-};
-class tUnknown1E8970 {
-public:
-    void init(); // the constructor
-    void initRiderTextures(char* rider, int flag);
-    int isSlotLoaded(int request);
-    void func_001E9AE8(int request);
-    void freeSlot(int request);
-
-    char Unknown000[0x310];
-};
+#include "animation/riderload.h"
 
 // The AI manager, this game's layout (size 0x448): a cBxObjNode, then the state the replay saves (cAIState).
 class cAI : public cBxObjNode, public cAIState {

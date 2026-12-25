@@ -41,8 +41,8 @@ public:
     cSkelSequenceNodes()
     {
         ring()->initList();
-        Rider = 0;
         Player = 0;
+        Rider = 0;
     }
 
     /* 0x000 */ tUnknown1EAAF0 First;

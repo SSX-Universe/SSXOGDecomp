@@ -6,59 +6,14 @@
 #include "realmem.h"
 #include "_Unknown/tu_001EC068.h"
 #include "ai/asyncbigfile.h"
+#include "animation/riderload.h"
+#include "ai/ai.h"
+#include "ai/boarder.h"
+#include "ai/boarderhandler.h"
 #include "bx/bxutil.h"
-// A word of one-bit flags (descriptive names); nine are used.
-struct tPartFlags {
-    int F0 : 1;
-    int F1 : 1;
-    int F2 : 1;
-    int F3 : 1;
-    int F4 : 1;
-    int F5 : 1;
-    int F6 : 1;
-    int F7 : 1;
-    int F8 : 1;
-    void func_001E93B8();
-    void func_001E93D8();
-    void func_001E93F0();
-    void func_001E9428();
-    void func_001E9448();
-    void func_001E9480();
-};
-struct tUnknown1E9478 {
-    void func_001E9478();
-    void func_001E94C8();
-    void func_001E9528(int a, int b);
-    int Unknown00;
-    int Unknown04;
-    int Unknown08;
-    int Unknown0C;
-};
-// What the two managers at 0x8 and 0xC of the class below do; known only by their places in the table at 0x10.
-struct tUnknown1E9538Mgr {
-    virtual void unknownSlot1();
-    virtual void unknownSlot2();
-    virtual void unknownSlot3();
-    virtual void unknownSlot4();
-    virtual void unknownSlot5();
-    virtual void unknownSlot6(int id);
-    virtual int unknownSlot7(int id);
-    virtual int unknownSlot8(int id, int arg);
-    char Unknown00[0x10];
-};
-// One of the eight slots (size 0x60; descriptive names).
-struct tUnknown1E9538Slot {
-    int State;
-    char* Data; // the rider
-    char Unknown08[0x8];
-    int Ids[3];
-    int Handles[3];
-    int MoreIds[7];
-    int MoreHandles[7];
-};
 struct tUnknown1E8970Entry { // an entry of the table at kRiderModelParts
     int Unknown00;
-    int Unknown04;
+    const char* Name; // the model's
     int Unknown08;
     int Unknown0C;
 };
@@ -73,21 +28,14 @@ struct tUnknown1E8970Data {
     int Max;
     tUnknown1E8970Item* Items;
 };
-// The members of the class in tu_001EC068 that this file writes.
-struct tUnknown1EE3E8Table {
-    char Unknown0000[0x6580];
-    int Unknown6580;
-    int Unknown6584;
-    int Unknown6588[17];
-    int Unknown65CC[17];
-    void setSlot(int index, int id)
-    {
-        ASSERT(index < 17);
-        ASSERT(id < 17);
-        Unknown6588[index] = id;
-        Unknown65CC[id] = index;
-    }
-};
+// Makes an item of the model's owners findable by its part's id, and the other way round (descriptive name).
+static inline void setSlot(tUnknown1EE3E8* model, int index, int id)
+{
+    ASSERT(index < 17);
+    ASSERT(id < 17);
+    model->Unknown6588[index] = id;
+    model->Unknown65CC[id] = index;
+}
 struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
     void addFixedTextures();
 };
@@ -95,20 +43,6 @@ struct tUnknown1EBC68; // tu_001EB0E0
 struct tUnknown1EF140 { // tu_001EC068
     void setFileData(char* data);
     void loadModel(const char* name, int id, tUnknown1EBC68* model);
-};
-struct tUnknown1E8970 {
-    void initRiderTextures(char* rider, int flag);
-    void loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table, int* count);
-    void createRiderModels(tUnknown1E9538Slot* slot);
-    tUnknown1E8970* init();
-    void freeSlot(int index);
-    int isSlotLoaded(int index);
-    void func_001E9AE8(int index);
-    tPartFlags Flags;
-    void* VTable; // D_002BBD20
-    tUnknown1E9538Mgr* Mgr;
-    tUnknown1E9538Mgr* MoreMgr;
-    tUnknown1E9538Slot Slots[8];
 };
 // Its base's table is D_002B0258 (func_001689B8 is that class's destructor).
 struct tUnknown1E9CB0 {
@@ -124,12 +58,6 @@ struct tUnknown1E9CD8 {
 extern "C" {
 void func_001689B8(void*, int);
 }
-// ai/boarder's rider: only what is called here (ai/boarder.h has the class).
-class cBoarder {
-public:
-    void dropModel();
-    void func_00109D20(char* data);
-};
 struct tUnknown1EF560Owner { // a model of tu_001EDD50's (one for each level of detail)
     void createItems(int count);
 };
@@ -137,7 +65,7 @@ struct tUnknown1EB258 { // the texture loader again (tu_001EB0E0)
     void loadShapes(void* texture);
     void func_001EB3B8(void* texture);
 };
-extern "C" void initAnimation(char* rider);
+extern "C" void initAnimation(cBoarder* rider);
 // What the rider keeps at 0x394: only what is read here.
 struct tUnknownRiderLooks {
     char Unknown00[0x28];
@@ -151,6 +79,10 @@ struct tUnknownRiderLooks {
     int Unknown44;
     float Unknown48;
 };
+// The rider's texture loader (cBoarder's Textures) as the two views that have its methods, and the rider's look (a part of the roster entry, main/gamedata.h).
+static inline tUnknown1EB258* textureLoader(cBoarder* rider) { return reinterpret_cast<tUnknown1EB258*>(&rider->Textures); }
+static inline tUnknown1EB0E0* fixedTextureLoader(cBoarder* rider) { return reinterpret_cast<tUnknown1EB0E0*>(&rider->Textures); }
+static inline tUnknownRiderLooks* riderLooks(cBoarder* rider) { return reinterpret_cast<tUnknownRiderLooks*>(rider->Entry); }
 // The parts of each level of detail for each body, and for each head.
 extern int kRiderPartLods[][5][3];
 extern "C" void* FILE_loadpack(const char* name, int flags);
@@ -165,32 +97,32 @@ extern int D_002972B0[][5][2];
 extern void* D_002BBD20[];
 #endif
 
-INCLUDE_ASM("animation/riderload", initRiderTextures__14tUnknown1E8970Pci);
+INCLUDE_ASM("animation/riderload", initRiderTextures__14tUnknown1E8970P8cBoarderi);
 #ifdef SKIP_ASM
-void tUnknown1E8970::initRiderTextures(char* rider, int flag)
+void tUnknown1E8970::initRiderTextures(cBoarder* rider, int flag)
 {
-    reinterpret_cast<tUnknown1EB0E0*>(rider + 0x6CFC)->addFixedTextures();
+    fixedTextureLoader(rider)->addFixedTextures();
     if (flag) {
-        (*reinterpret_cast<cPlayerShadow**>(*reinterpret_cast<char**>(rider + 0x8584) + 0x8))->LockShadowTexture();
+        rider->Handler->Shadow->LockShadowTexture();
     }
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP19tUnknown1EE3E8TablePi);
+INCLUDE_ASM("animation/riderload", loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP14tUnknown1EE3E8Pi);
 #ifdef SKIP_ASM
-void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8Table* table,
+void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8* table,
                                   int* count)
 {
     if (type != 0x34 && file) {
         tUnknown1E8970Entry* entry = &kRiderModelParts[type];
         ASSERT(*count < data->Max);
         tUnknown1E8970Item* item = &data->Items[*count];
-        static_cast<tUnknown1EF140*>(file)->loadModel(reinterpret_cast<const char*>(entry->Unknown04), entry->Unknown00,
+        static_cast<tUnknown1EF140*>(file)->loadModel(entry->Name, entry->Unknown00,
                                                   reinterpret_cast<tUnknown1EBC68*>(item));
         if (entry->Unknown08) {
             item->Unknown0C = 1;
         }
-        table->setSlot(*count, entry->Unknown00);
+        setSlot(table, *count, entry->Unknown00);
         (*count)++;
     }
 }
@@ -202,14 +134,14 @@ INCLUDE_ASM("animation/riderload", createRiderModels__14tUnknown1E8970P18tUnknow
 // Makes the rider's models from what the slot has loaded: the parts of each level of detail and their textures.
 void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
 {
-    char* rider = slot->Data;
-    unsigned int kind = *reinterpret_cast<unsigned int*>(&slot->Unknown08[4]);
-    tUnknownRiderLooks* looks = *reinterpret_cast<tUnknownRiderLooks**>(rider + 0x394);
-    tUnknown1EB258* loader = reinterpret_cast<tUnknown1EB258*>(rider + 0x6CFC);
+    cBoarder* rider = slot->Rider;
+    unsigned int kind = *reinterpret_cast<unsigned int*>(&slot->Parts);
+    tUnknownRiderLooks* looks = riderLooks(rider);
+    tUnknown1EB258* loader = textureLoader(rider);
     int low = kind & 1;
     int shadow = (kind >> 1) & 1;
     initAnimation(rider);
-    if (((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
+    if (Flags.isSet(3)) {
         tUnknown1EF140* bodyFile = 0;
         tUnknown1E9CD8 body;
         tUnknown1EF140* headFile = 0;
@@ -218,15 +150,15 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
         tUnknown1E9CD8 head;
         if (slot->Handles[1]) {
             headFile = reinterpret_cast<tUnknown1EF140*>(&head);
-            headFile->setFileData(reinterpret_cast<char*>(slot->Handles[1]));
+            headFile->setFileData(slot->Handles[1]);
         }
         if (slot->Handles[0]) {
-            reinterpret_cast<tUnknown1EF140*>(&body)->setFileData(reinterpret_cast<char*>(slot->Handles[0]));
+            reinterpret_cast<tUnknown1EF140*>(&body)->setFileData(slot->Handles[0]);
             bodyFile = reinterpret_cast<tUnknown1EF140*>(&body);
         }
         if (slot->Handles[2]) {
             boardFile = reinterpret_cast<tUnknown1EF140*>(&board);
-            boardFile->setFileData(reinterpret_cast<char*>(slot->Handles[2]));
+            boardFile->setFileData(slot->Handles[2]);
         }
         int boardPart = looks->Unknown28 ? looks->Unknown2C + 0x17 : looks->Unknown2C + 0x14;
         int parts = 1;
@@ -261,20 +193,19 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
                 }
             }
         }
-        tUnknown1EE3E8* table = reinterpret_cast<tUnknown1EE3E8*>(rider + 0x6CC);
+        tUnknown1EE3E8* table = &rider->Model;
         table->createOwners(levels);
         for (int k = 0; k < levels; k++) {
             int count = 0;
             tUnknown1EF560Owner* model = table->getOwner(k);
             model->createItems(parts);
             tUnknown1E8970Data* data = reinterpret_cast<tUnknown1E8970Data*>(model);
-            tUnknown1EE3E8Table* slots = reinterpret_cast<tUnknown1EE3E8Table*>(table);
-            loadPartModel(kRiderPartLods[looks->Unknown38][first][0], data, bodyFile, slots, &count);
-            loadPartModel(boardPart, data, boardFile, slots, &count);
-            loadPartModel(D_002972B0[looks->Unknown40][first][0], data, headFile, slots, &count);
-            loadPartModel(kRiderPartLods[looks->Unknown38][first][1], data, bodyFile, slots, &count);
-            loadPartModel(D_002972B0[looks->Unknown40][first][1], data, headFile, slots, &count);
-            loadPartModel(kRiderPartLods[looks->Unknown38][first][2], data, bodyFile, slots, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][0], data, bodyFile, table, &count);
+            loadPartModel(boardPart, data, boardFile, table, &count);
+            loadPartModel(D_002972B0[looks->Unknown40][first][0], data, headFile, table, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][1], data, bodyFile, table, &count);
+            loadPartModel(D_002972B0[looks->Unknown40][first][1], data, headFile, table, &count);
+            loadPartModel(kRiderPartLods[looks->Unknown38][first][2], data, bodyFile, table, &count);
             first++;
             if (low) {
                 first = 4;
@@ -283,38 +214,37 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
                 boardPart = looks->Unknown28 ? looks->Unknown2C + 0x1D : looks->Unknown2C + 0x1A;
             }
         }
-        *reinterpret_cast<int*>(rider + 0x6CE0) = textures;
+        rider->Model.Unknown6614 = textures;
     }
-    if (((*reinterpret_cast<unsigned int*>(&Flags) >> 6) & 1) || ((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
-        tUnknown1EE3E8* table = reinterpret_cast<tUnknown1EE3E8*>(rider + 0x6CC);
+    if (Flags.isSet(6) || Flags.isSet(3)) {
+        tUnknown1EE3E8* table = &rider->Model;
         table->tUnknown1EE3E8::addTextureTags(reinterpret_cast<int>(loader));
-        if (!*reinterpret_cast<int*>(&slot->Unknown08[0])) {
+        if (!slot->Kind) {
             for (int i = 0; i < 7; i++) {
                 if (slot->MoreHandles[i]) {
-                    loader->loadShapes(reinterpret_cast<void*>(slot->MoreHandles[i]));
+                    loader->loadShapes(slot->MoreHandles[i]);
                 }
             }
             if (shadow) {
-                (*reinterpret_cast<cPlayerShadow**>(*reinterpret_cast<char**>(rider + 0x8584) + 0x8))
-                    ->LockShadowTexture();
+                rider->Handler->Shadow->LockShadowTexture();
             }
         } else {
             for (int i = 0; i < 7; i++) {
                 if (slot->MoreHandles[i]) {
-                    loader->func_001EB3B8(reinterpret_cast<void*>(slot->MoreHandles[i]));
+                    loader->func_001EB3B8(slot->MoreHandles[i]);
                 }
             }
         }
-        if (((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
+        if (Flags.isSet(3)) {
             table->tUnknown1EE3E8::resolveTextures(reinterpret_cast<int>(loader));
         }
     }
-    tUnknown1EE3E8* table = reinterpret_cast<tUnknown1EE3E8*>(rider + 0x6CC);
+    tUnknown1EE3E8* table = &rider->Model;
     table->tUnknown1EE3E8::func_001EE480();
-    reinterpret_cast<cBoarder*>(rider)->func_00109D20(rider + 0x7630);
-    if (((*reinterpret_cast<unsigned int*>(&Flags) >> 3) & 1)) {
+    rider->func_00109D20(reinterpret_cast<char*>(rider->DefaultBones));
+    if (Flags.isSet(3)) {
         float size = looks->Unknown48;
-        if (((*reinterpret_cast<unsigned int*>(&Flags) >> 8) & 1) && looks->Unknown2C == 2) {
+        if (Flags.isSet(8) && looks->Unknown2C == 2) {
             size = -size;
         }
         float scale[3];
@@ -343,60 +273,59 @@ struct tUnknownLoadSlot : tUnknown1E9538Slot {
     {
         for (int i = 0; i < 3; i++) {
             if (Handles[i]) {
-                REAL__MEM_free(reinterpret_cast<void*>(Handles[i]));
+                REAL__MEM_free(Handles[i]);
             }
         }
         for (int j = 0; j < 7; j++) {
             if (MoreHandles[j]) {
-                REAL__MEM_free(reinterpret_cast<void*>(MoreHandles[j]));
+                REAL__MEM_free(MoreHandles[j]);
             }
         }
     }
 };
-// 81.0%: retail stores the slot's fields through a register holding its address, and registers differ.
+// 89.0%: retail stores the slot's fields through a register holding its address, and registers differ.
 // Loads the files of a rider's parts, makes the models from them and frees them again.
 extern "C" void loadRiderNow(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
 {
     MEM_copy(&object->Flags, &flags, sizeof(flags));
     tUnknownLoadSlot slot;
-    char* rider = reinterpret_cast<char*>(boarder);
-    tUnknownRiderLooks* looks = *reinterpret_cast<tUnknownRiderLooks**>(rider + 0x394);
+    tUnknownRiderLooks* looks = riderLooks(boarder);
     slot.clear();
-    if (((*reinterpret_cast<unsigned int*>(&flags) >> 2) & 1)) {
-        slot.Handles[2] = reinterpret_cast<int>(FILE_loadpack(kBoardModelFile, 0x10));
+    if (flags.isSet(2)) {
+        slot.Handles[2] = static_cast<char*>(FILE_loadpack(kBoardModelFile, 0x10));
     }
-    if (((*reinterpret_cast<unsigned int*>(&flags) >> 0) & 1)) {
-        if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
-            slot.Handles[0] = reinterpret_cast<int>(FILE_loadpack(D_00297850[looks->Unknown38][0], 0x10));
+    if (flags.isSet(0)) {
+        if (flags.isSet(3)) {
+            slot.Handles[0] = static_cast<char*>(FILE_loadpack(D_00297850[looks->Unknown38][0], 0x10));
         }
-        if (((*reinterpret_cast<unsigned int*>(&flags) >> 4) & 1)) {
-            slot.Handles[1] = reinterpret_cast<int>(FILE_loadpack(D_002978D0[looks->Unknown40][0], 0x10));
+        if (flags.isSet(4)) {
+            slot.Handles[1] = static_cast<char*>(FILE_loadpack(D_002978D0[looks->Unknown40][0], 0x10));
         }
     } else {
-        if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
-            slot.Handles[0] = reinterpret_cast<int>(FILE_loadpack(D_00297850[looks->Unknown38][1], 0x10));
+        if (flags.isSet(3)) {
+            slot.Handles[0] = static_cast<char*>(FILE_loadpack(D_00297850[looks->Unknown38][1], 0x10));
         }
-        if (((*reinterpret_cast<unsigned int*>(&flags) >> 4) & 1)) {
-            slot.Handles[1] = reinterpret_cast<int>(FILE_loadpack(D_002978D0[looks->Unknown40][1], 0x10));
+        if (flags.isSet(4)) {
+            slot.Handles[1] = static_cast<char*>(FILE_loadpack(D_002978D0[looks->Unknown40][1], 0x10));
         }
     }
-    if (((*reinterpret_cast<unsigned int*>(&flags) >> 7) & 1)) {
-        slot.MoreHandles[0] = reinterpret_cast<int>(FILE_loadpack(D_00297C00[looks->Unknown3C][2], 0x10));
-        slot.MoreHandles[1] = reinterpret_cast<int>(FILE_loadpack(D_00297C00[looks->Unknown3C][3], 0x10));
-        slot.MoreHandles[5] = reinterpret_cast<int>(FILE_loadpack(D_00297C00[looks->Unknown3C][0], 0x10));
-        slot.MoreHandles[6] = reinterpret_cast<int>(FILE_loadpack(D_00297C00[looks->Unknown3C][1], 0x10));
+    if (flags.isSet(7)) {
+        slot.MoreHandles[0] = static_cast<char*>(FILE_loadpack(D_00297C00[looks->Unknown3C][2], 0x10));
+        slot.MoreHandles[1] = static_cast<char*>(FILE_loadpack(D_00297C00[looks->Unknown3C][3], 0x10));
+        slot.MoreHandles[5] = static_cast<char*>(FILE_loadpack(D_00297C00[looks->Unknown3C][0], 0x10));
+        slot.MoreHandles[6] = static_cast<char*>(FILE_loadpack(D_00297C00[looks->Unknown3C][1], 0x10));
     }
-    if (((*reinterpret_cast<unsigned int*>(&flags) >> 6) & 1)) {
-        slot.MoreHandles[2] = reinterpret_cast<int>(FILE_loadpack(D_002979F0[looks->Unknown34][0], 0x10));
-        slot.MoreHandles[3] = reinterpret_cast<int>(FILE_loadpack(D_002979F0[looks->Unknown34][1], 0x10));
+    if (flags.isSet(6)) {
+        slot.MoreHandles[2] = static_cast<char*>(FILE_loadpack(D_002979F0[looks->Unknown34][0], 0x10));
+        slot.MoreHandles[3] = static_cast<char*>(FILE_loadpack(D_002979F0[looks->Unknown34][1], 0x10));
     }
-    if (((*reinterpret_cast<unsigned int*>(&flags) >> 5) & 1)) {
-        slot.MoreHandles[4] = reinterpret_cast<int>(FILE_loadpack(D_00297EA0[looks->Unknown30], 0x10));
+    if (flags.isSet(5)) {
+        slot.MoreHandles[4] = static_cast<char*>(FILE_loadpack(D_00297EA0[looks->Unknown30], 0x10));
     }
-    slot.Data = rider;
+    slot.Rider = boarder;
     slot.State = 2;
-    *reinterpret_cast<int*>(&slot.Unknown08[0]) = kind;
-    *reinterpret_cast<tPartFlags*>(&slot.Unknown08[4]) = flags;
+    slot.Kind = kind;
+    slot.Parts = flags;
     object->createRiderModels(&slot);
     slot.release();
 }
@@ -550,12 +479,12 @@ void tUnknown1E8970::freeSlot(int index)
     tUnknown1E9538Slot* slot = &Slots[index];
     for (int i = 0; i < 3; i++) {
         if (slot->Ids[i] >= 0) {
-            Mgr->unknownSlot6(slot->Ids[i]);
+            Mgr->releaseFile(slot->Ids[i]);
         }
     }
     for (int j = 0; j < 7; j++) {
         if (slot->MoreIds[j] >= 0) {
-            MoreMgr->unknownSlot6(slot->MoreIds[j]);
+            MoreMgr->releaseFile(slot->MoreIds[j]);
         }
     }
     slot->State = 0;
@@ -577,7 +506,7 @@ int tUnknown1E8970::isSlotLoaded(int index)
     int done = 1;
     for (int i = 0; i < 3; i++) {
         if (slot->Ids[i] >= 0) {
-            done = Mgr->unknownSlot7(slot->Ids[i]);
+            done = Mgr->isLoaded(slot->Ids[i]);
             if (!done) {
                 break;
             }
@@ -586,7 +515,7 @@ int tUnknown1E8970::isSlotLoaded(int index)
     if (done) {
         for (int j = 0; j < 7; j++) {
             if (slot->MoreIds[j] >= 0) {
-                done = MoreMgr->unknownSlot7(slot->MoreIds[j]);
+                done = MoreMgr->isLoaded(slot->MoreIds[j]);
                 if (!done) {
                     break;
                 }
@@ -608,15 +537,14 @@ INCLUDE_ASM("animation/riderload", queueRiderLoad);
 extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
 {
     MEM_copy(&object->Flags, &flags, sizeof(flags));
-    char* rider = reinterpret_cast<char*>(boarder);
-    tUnknownRiderLooks* looks = *reinterpret_cast<tUnknownRiderLooks**>(rider + 0x394);
+    tUnknownRiderLooks* looks = riderLooks(boarder);
     for (int i = 0; i < 8; i++) {
         tUnknown1E9538Slot* slot = &object->Slots[i];
         if (!slot->State) {
             slot->State = 1;
-            *reinterpret_cast<tPartFlags*>(&slot->Unknown08[4]) = flags;
-            slot->Data = rider;
-            *reinterpret_cast<int*>(&slot->Unknown08[0]) = kind;
+            slot->Parts = flags;
+            slot->Rider = boarder;
+            slot->Kind = kind;
             ASSERT(*reinterpret_cast<void**>(object->Mgr));
             ASSERT(*reinterpret_cast<void**>(object->MoreMgr));
             for (int j = 0; j < 3; j++) {
@@ -625,36 +553,36 @@ extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kin
             for (int k = 0; k < 7; k++) {
                 slot->MoreIds[k] = -1;
             }
-            if (((*reinterpret_cast<unsigned int*>(&flags) >> 2) & 1)) {
-                slot->Ids[2] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(kBoardModelFile, 0x10, 0, 0);
+            if (flags.isSet(2)) {
+                slot->Ids[2] = object->Mgr->requestFile(kBoardModelFile, 0x10, 0, 0);
             }
-            if (((*reinterpret_cast<unsigned int*>(&flags) >> 0) & 1)) {
-                if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
-                    slot->Ids[0] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_00297850[looks->Unknown38][0], 0x10, 0, 0);
+            if (flags.isSet(0)) {
+                if (flags.isSet(3)) {
+                    slot->Ids[0] = object->Mgr->requestFile(D_00297850[looks->Unknown38][0], 0x10, 0, 0);
                 }
-                if (((*reinterpret_cast<unsigned int*>(&flags) >> 4) & 1)) {
-                    slot->Ids[1] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_002978D0[looks->Unknown40][0], 0x10, 0, 0);
+                if (flags.isSet(4)) {
+                    slot->Ids[1] = object->Mgr->requestFile(D_002978D0[looks->Unknown40][0], 0x10, 0, 0);
                 }
             } else {
-                if (((*reinterpret_cast<unsigned int*>(&flags) >> 3) & 1)) {
-                    slot->Ids[0] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_00297850[looks->Unknown38][1], 0x10, 0, 0);
+                if (flags.isSet(3)) {
+                    slot->Ids[0] = object->Mgr->requestFile(D_00297850[looks->Unknown38][1], 0x10, 0, 0);
                 }
-                if (((*reinterpret_cast<unsigned int*>(&flags) >> 4) & 1)) {
-                    slot->Ids[1] = reinterpret_cast<cAsyncBigFile*>(object->Mgr)->requestFile(D_002978D0[looks->Unknown40][1], 0x10, 0, 0);
+                if (flags.isSet(4)) {
+                    slot->Ids[1] = object->Mgr->requestFile(D_002978D0[looks->Unknown40][1], 0x10, 0, 0);
                 }
             }
-            if (((*reinterpret_cast<unsigned int*>(&flags) >> 7) & 1)) {
-                slot->MoreIds[0] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297C00[looks->Unknown3C][2], 0x10, 0, 0);
-                slot->MoreIds[1] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297C00[looks->Unknown3C][3], 0x10, 0, 0);
-                slot->MoreIds[5] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297C00[looks->Unknown3C][0], 0x10, 0, 0);
-                slot->MoreIds[6] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297C00[looks->Unknown3C][1], 0x10, 0, 0);
+            if (flags.isSet(7)) {
+                slot->MoreIds[0] = object->MoreMgr->requestFile(D_00297C00[looks->Unknown3C][2], 0x10, 0, 0);
+                slot->MoreIds[1] = object->MoreMgr->requestFile(D_00297C00[looks->Unknown3C][3], 0x10, 0, 0);
+                slot->MoreIds[5] = object->MoreMgr->requestFile(D_00297C00[looks->Unknown3C][0], 0x10, 0, 0);
+                slot->MoreIds[6] = object->MoreMgr->requestFile(D_00297C00[looks->Unknown3C][1], 0x10, 0, 0);
             }
-            if (((*reinterpret_cast<unsigned int*>(&flags) >> 6) & 1)) {
-                slot->MoreIds[2] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_002979F0[looks->Unknown34][0], 0x10, 0, 0);
-                slot->MoreIds[3] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_002979F0[looks->Unknown34][1], 0x10, 0, 0);
+            if (flags.isSet(6)) {
+                slot->MoreIds[2] = object->MoreMgr->requestFile(D_002979F0[looks->Unknown34][0], 0x10, 0, 0);
+                slot->MoreIds[3] = object->MoreMgr->requestFile(D_002979F0[looks->Unknown34][1], 0x10, 0, 0);
             }
-            if (((*reinterpret_cast<unsigned int*>(&flags) >> 5) & 1)) {
-                slot->MoreIds[4] = reinterpret_cast<cAsyncBigFile*>(object->MoreMgr)->requestFile(D_00297EA0[looks->Unknown30], 0x10, 0, 0);
+            if (flags.isSet(5)) {
+                slot->MoreIds[4] = object->MoreMgr->requestFile(D_00297EA0[looks->Unknown30], 0x10, 0, 0);
             }
             return i;
         }
@@ -670,34 +598,34 @@ void tUnknown1E8970::func_001E9AE8(int index)
     ASSERT(static_cast<unsigned int>(index) < 8);
     ASSERT(Slots[index].State == 2);
     tUnknown1E9538Slot* slot = &Slots[index];
-    char* rider = slot->Data;
+    cBoarder* rider = slot->Rider;
     for (int i = 0; i < 3; i++) {
         if (slot->Ids[i] >= 0) {
-            Mgr->unknownSlot7(slot->Ids[i]);
-            slot->Handles[i] = Mgr->unknownSlot8(slot->Ids[i], 0x10);
+            Mgr->isLoaded(slot->Ids[i]);
+            slot->Handles[i] = Mgr->getFile(slot->Ids[i], 0x10);
         } else {
             slot->Handles[i] = 0;
         }
     }
-    tUnknown1EE3E8Table* table = reinterpret_cast<tUnknown1EE3E8Table*>(rider + 0x6CC);
+    tUnknown1EE3E8* table = &rider->Model;
     for (int j = 0; j < 7; j++) {
         if (slot->MoreIds[j] >= 0) {
-            MoreMgr->unknownSlot7(slot->MoreIds[j]);
-            slot->MoreHandles[j] = MoreMgr->unknownSlot8(slot->MoreIds[j], 0x10);
+            MoreMgr->isLoaded(slot->MoreIds[j]);
+            slot->MoreHandles[j] = MoreMgr->getFile(slot->MoreIds[j], 0x10);
         } else {
             slot->MoreHandles[j] = 0;
         }
     }
-    if ((*reinterpret_cast<unsigned int*>(&Flags) >> 2) & 1) {
-        if (table->Unknown6580) {
-            reinterpret_cast<cBoarder*>(rider)->dropModel();
+    if (Flags.isSet(2)) {
+        if (table->InUse) {
+            rider->dropModel();
         }
     }
     createRiderModels(slot);
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", _GLOBAL_$I$initRiderTextures__14tUnknown1E8970Pci);
+INCLUDE_ASM("animation/riderload", _GLOBAL_$I$initRiderTextures__14tUnknown1E8970P8cBoarderi);
 
 INCLUDE_ASM("animation/riderload", _$_14tUnknown1E9CB0);
 #ifdef SKIP_ASM
@@ -734,32 +662,32 @@ void func_001E9D30(void* block)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 tUnknown1E8970Entry kRiderModelParts[52] = {
-    { 0, reinterpret_cast<int>("BodyBasic5000"), 0, 1 }, { 0, reinterpret_cast<int>("BodyBasic2500"), 0, 1 },
-    { 0, reinterpret_cast<int>("BodyBasic1200"), 0, 1 }, { 0, reinterpret_cast<int>("BodyBasic750"), 0, 1 },
-    { 0, reinterpret_cast<int>("BodyShdw750"), 0, 1 }, { 12, reinterpret_cast<int>("KaoriPack5000"), 0, 1 },
-    { 12, reinterpret_cast<int>("KaoriPack2500"), 0, 1 }, { 12, reinterpret_cast<int>("KaoriPack1200"), 0, 1 },
-    { 12, reinterpret_cast<int>("KaoriPack750"), 0, 1 }, { 12, reinterpret_cast<int>("KaoriPackShdw750"), 0, 1 },
-    { 16, reinterpret_cast<int>("ZoeSweater5000"), 0, 1 }, { 16, reinterpret_cast<int>("ZoeSweater2500"), 0, 1 },
-    { 16, reinterpret_cast<int>("ZoeSweater1200"), 0, 1 }, { 16, reinterpret_cast<int>("ZoeSweater750"), 0, 1 },
-    { 16, reinterpret_cast<int>("ZoeSweaterShdw750"), 0, 1 }, { 3, reinterpret_cast<int>("GloveBasic5000"), 0, 0 },
-    { 3, reinterpret_cast<int>("GloveBasic2500"), 0, 0 }, { 3, reinterpret_cast<int>("GloveBasic1200"), 0, 0 },
-    { 3, reinterpret_cast<int>("GloveBasic750"), 0, 0 }, { 3, reinterpret_cast<int>("GloveShdw750"), 0, 0 },
-    { 1, reinterpret_cast<int>("Bx"), 0, 1 }, { 1, reinterpret_cast<int>("Fr"), 0, 1 },
-    { 1, reinterpret_cast<int>("Al"), 0, 1 }, { 1, reinterpret_cast<int>("BxGoofy"), 0, 1 },
-    { 1, reinterpret_cast<int>("FrGoofy"), 0, 1 }, { 1, reinterpret_cast<int>("AlGoofy"), 0, 1 },
-    { 1, reinterpret_cast<int>("ShdwBx"), 0, 1 }, { 1, reinterpret_cast<int>("ShdwFr"), 0, 1 },
-    { 1, reinterpret_cast<int>("ShdwAl"), 0, 1 }, { 1, reinterpret_cast<int>("ShdwBx"), 0, 1 },
-    { 1, reinterpret_cast<int>("ShdwFr"), 0, 1 }, { 1, reinterpret_cast<int>("ShdwAlGoofy"), 0, 1 },
-    { 11, reinterpret_cast<int>("KaoriHair5000"), 0, 1 }, { 11, reinterpret_cast<int>("KaoriHair2500"), 0, 1 },
-    { 11, reinterpret_cast<int>("KaoriHair1200"), 0, 1 }, { 11, reinterpret_cast<int>("KaoriHair750"), 0, 1 },
-    { 11, reinterpret_cast<int>("KaoriHairShdw750"), 0, 1 }, { 7, reinterpret_cast<int>("Elise2nd5000"), 0, 1 },
-    { 7, reinterpret_cast<int>("Elise2nd2500"), 0, 1 }, { 7, reinterpret_cast<int>("Elise2nd1200"), 0, 1 },
-    { 7, reinterpret_cast<int>("Elise2nd750"), 0, 1 }, { 7, reinterpret_cast<int>("Elise2ndShdw750"), 0, 1 },
-    { 15, reinterpret_cast<int>("ZoeHair5000"), 0, 1 }, { 15, reinterpret_cast<int>("ZoeHair2500"), 0, 1 },
-    { 15, reinterpret_cast<int>("ZoeHair1200"), 0, 1 }, { 15, reinterpret_cast<int>("ZoeHair750"), 0, 1 },
-    { 15, reinterpret_cast<int>("ZoeHairShdw750"), 0, 1 }, { 2, reinterpret_cast<int>("HeadBasic5000"), 1, 1 },
-    { 2, reinterpret_cast<int>("HeadBasic2500"), 0, 0 }, { 2, reinterpret_cast<int>("HeadBasic1200"), 0, 0 },
-    { 2, reinterpret_cast<int>("HeadBasic750"), 0, 0 }, { 2, reinterpret_cast<int>("HeadShdw750"), 0, 0 },
+    { 0, "BodyBasic5000", 0, 1 }, { 0, "BodyBasic2500", 0, 1 },
+    { 0, "BodyBasic1200", 0, 1 }, { 0, "BodyBasic750", 0, 1 },
+    { 0, "BodyShdw750", 0, 1 }, { 12, "KaoriPack5000", 0, 1 },
+    { 12, "KaoriPack2500", 0, 1 }, { 12, "KaoriPack1200", 0, 1 },
+    { 12, "KaoriPack750", 0, 1 }, { 12, "KaoriPackShdw750", 0, 1 },
+    { 16, "ZoeSweater5000", 0, 1 }, { 16, "ZoeSweater2500", 0, 1 },
+    { 16, "ZoeSweater1200", 0, 1 }, { 16, "ZoeSweater750", 0, 1 },
+    { 16, "ZoeSweaterShdw750", 0, 1 }, { 3, "GloveBasic5000", 0, 0 },
+    { 3, "GloveBasic2500", 0, 0 }, { 3, "GloveBasic1200", 0, 0 },
+    { 3, "GloveBasic750", 0, 0 }, { 3, "GloveShdw750", 0, 0 },
+    { 1, "Bx", 0, 1 }, { 1, "Fr", 0, 1 },
+    { 1, "Al", 0, 1 }, { 1, "BxGoofy", 0, 1 },
+    { 1, "FrGoofy", 0, 1 }, { 1, "AlGoofy", 0, 1 },
+    { 1, "ShdwBx", 0, 1 }, { 1, "ShdwFr", 0, 1 },
+    { 1, "ShdwAl", 0, 1 }, { 1, "ShdwBx", 0, 1 },
+    { 1, "ShdwFr", 0, 1 }, { 1, "ShdwAlGoofy", 0, 1 },
+    { 11, "KaoriHair5000", 0, 1 }, { 11, "KaoriHair2500", 0, 1 },
+    { 11, "KaoriHair1200", 0, 1 }, { 11, "KaoriHair750", 0, 1 },
+    { 11, "KaoriHairShdw750", 0, 1 }, { 7, "Elise2nd5000", 0, 1 },
+    { 7, "Elise2nd2500", 0, 1 }, { 7, "Elise2nd1200", 0, 1 },
+    { 7, "Elise2nd750", 0, 1 }, { 7, "Elise2ndShdw750", 0, 1 },
+    { 15, "ZoeHair5000", 0, 1 }, { 15, "ZoeHair2500", 0, 1 },
+    { 15, "ZoeHair1200", 0, 1 }, { 15, "ZoeHair750", 0, 1 },
+    { 15, "ZoeHairShdw750", 0, 1 }, { 2, "HeadBasic5000", 1, 1 },
+    { 2, "HeadBasic2500", 0, 0 }, { 2, "HeadBasic1200", 0, 0 },
+    { 2, "HeadBasic750", 0, 0 }, { 2, "HeadShdw750", 0, 0 },
 };
 
 int kRiderPartLods[16][5][3] = {

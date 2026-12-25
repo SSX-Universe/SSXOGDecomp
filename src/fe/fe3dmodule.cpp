@@ -48,6 +48,7 @@ extern "C" float fmodf(float x, float y);
 #include "ai/asyncbigfile.h"
 #include "math/matrix.h"
 #include "bx/appman.h"
+#include "animation/riderload.h"
 class cUnknown146910 {
 public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
@@ -66,12 +67,7 @@ void func_001681A8();
 void debug_printf(const char* format, ...);
 extern "C" void loadCourse(cCourseData* table, int index);
 void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
-class tUnknown1E8970 {
-public:
-    void init(); // the constructor
-    void initRiderTextures(char* rider, int flag);
-};
-void func_001E9510(tUnknown1E8970* loader, int flags);
+class cBoarder;
 extern "C" {
 void loadFrontEnd(tFE3DModule* module);
 void renderFrontEnd(tFE3DModule* module);
@@ -835,7 +831,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
         *reinterpret_cast<char**>(loader + 4) = D_002B0258;
         module->Unknown364[n] = reinterpret_cast<tFE3DRider*>(__8cBoarder(
             operator new(0x8590, "FeBdr", 0x10)));
-        reinterpret_cast<tUnknown1E8970*>(loader)->initRiderTextures(reinterpret_cast<char*>(module->Unknown364[n]), 0);
+        reinterpret_cast<tUnknown1E8970*>(loader)->initRiderTextures(reinterpret_cast<cBoarder*>(module->Unknown364[n]), 0);
         func_001689B8(loader, 2);
     }
     reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->remAll();

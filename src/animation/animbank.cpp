@@ -13,7 +13,6 @@ cUnknown146910 gAnimBankMan;
 
 #include "bx/bxobjnode.h"
 #include "main/gametable.h"
-inline void* operator new(unsigned int, void* place) { return place; }
 #include "math/eamath.h"
 #include "math/vector.h"
 #include "sound/bxaudio.h"
@@ -31,6 +30,8 @@ class cBxReplayFrame;
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
 extern "C" void freeClipTree(cUnknownClip* self);
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
+extern int D_002BBD98[] asm("_vt$14tUnknown1EAAF0"), D_002AC230[] asm("_vt$16cBoarderSequence");
+extern char D_002AC220[] asm("_vt$17cSkelSequenceList");
 #endif
 
 INCLUDE_ASM("animation/animbank", func_00145CC8);
@@ -1322,10 +1323,25 @@ void cSkelSequenceList::setOwner(cUnknownRider* rider, cAnimPlayer* player)
 
 INCLUDE_ASM("animation/animbank", func_00148BE8);
 #ifdef SKIP_ASM
-// The list's constructor, out of line.
-extern "C" cSkelSequenceList* func_00148BE8(cSkelSequenceList* self)
+// The list's constructor, out of line (by hand: the class's own, in line, stores Player before Rider, as the
+// riders' constructor needs).
+extern "C" void* func_00148BE8(char* self)
 {
-    return new (self) cSkelSequenceList;
+    *reinterpret_cast<int**>(self + 0x1D0) = D_002BBD98;
+    for (int i = 0x15; i != -1; i--) {
+    }
+    reinterpret_cast<tUnknown1EAAF0*>(self)->tUnknown1EAAF0::reset();
+    char* second = self + 0x1D4;
+    *reinterpret_cast<int**>(second + 0x1D0) = D_002BBD98;
+    for (int j = 0x15; j != -1; j--) {
+    }
+    reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::reset();
+    reinterpret_cast<tUnknown1EAC20*>(self)->initList();
+    int* state = reinterpret_cast<int*>(self);
+    state[0x3A8 / 4] = 0;
+    state[0x3AC / 4] = 0;
+    state[0x3B0 / 4] = reinterpret_cast<int>(D_002AC220);
+    return self;
 }
 #endif
 
