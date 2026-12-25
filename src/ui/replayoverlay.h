@@ -110,7 +110,7 @@ public:
     /* 0x180 */ int State;
     /* 0x184 */ int SelectedLine; // the answer chosen; descriptive name
     /* 0x188 */ int NextOverlay; // descriptive name
-    /* 0x18C */ int Port;
+    /* 0x18C */ cBoarder* Port; // the rider whose view is kept while the overlay shows
     /* 0x190 */ int Player; // descriptive name
 };
 

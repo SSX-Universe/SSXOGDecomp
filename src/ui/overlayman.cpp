@@ -94,7 +94,8 @@ extern "C" void func_0025C0C8(char* dest, const char* src, int size);
 extern const int D_002B6440[];
 extern int D_002B6418[];   // the pictures of the three medals (descriptive names)
 extern float D_002B6428[]; // and their places
-extern "C" void drawColumnDivider(); // draws the line that divides the result screens
+// draws the line that divides the result screens; its callers in cRaceResultsOverlay pass the results, which it ignores
+extern "C" void drawColumnDivider(cResultsOverlay* overlay);
 extern const int D_002B6450[];
 extern cGameData gGameData;
 
@@ -1662,7 +1663,7 @@ void cResultsOverlay::drawResultsBackground()
 
 INCLUDE_ASM("ui/overlayman", drawColumnDivider);
 #ifdef SKIP_ASM
-extern "C" void drawColumnDivider()
+extern "C" void drawColumnDivider(cResultsOverlay* overlay)
 {
     D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -3289,8 +3290,6 @@ void cRaceResultsOverlay::setupMedalMessage()
 
 INCLUDE_ASM("ui/overlayman", renderBack__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 97.40%: checked against the assembly; retail keeps the results overlay's address
-// in another register
 // Draws the race results' pictures: the medals or the three choices, or the dialogue over them.
 void cRaceResultsOverlay::renderBack()
 {
@@ -3307,7 +3306,8 @@ void cRaceResultsOverlay::renderBack()
     results->drawResultsBackground();
     if (ShowsRiderNames) {
         if (D_0027B810[0] == 2) {
-            drawColumnDivider();
+            ASSERT(Medal == 3);
+            drawColumnDivider(results);
             if (NumWinners && cResultsOverlay::BlinkOn) {
                 D_00295E90.SetDrawLayer(7);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -3337,7 +3337,7 @@ void cRaceResultsOverlay::renderBack()
         }
     } else {
         if (gGameData.Roster.Mode == 1 && gGameData.Roster.Count == 2) {
-            drawColumnDivider();
+            drawColumnDivider(results);
         }
     }
 }
@@ -3479,8 +3479,7 @@ void cRaceResultsOverlay::updateOverlay()
             SaveState = 2;
             TitleText = 0xB1;
             ManagerGainState();
-            Unknown16C->SaveDataSize = 0x1274;
-            Unknown28 = 0x20DFC;
+            setSaveSize(0x1274);
             writeSetFileType(1);
             update();
             ManagerStart();
@@ -3526,7 +3525,8 @@ void cRaceResultsOverlay::updateOverlay()
         }
     } else if (buttons & 0x20001) {
         playMoveSound();
-        if (--cResultsOverlay::Selected < 0) {
+        cResultsOverlay::Selected--;
+        if (cResultsOverlay::Selected < 0) {
             cResultsOverlay::Selected = cResultsOverlay::NumPrompts - 1;
         }
     } else if (buttons & 0x40002) {

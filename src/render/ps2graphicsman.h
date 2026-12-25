@@ -547,6 +547,7 @@ public:
     /* 0x028C */ volatile int ActiveVifBuf; // the buffer being sent
     /* 0x0290 */ volatile int ReadyVifBuf; // the buffer queued next
     /* 0x0294 */ unsigned long* volatile ReadyVifChain; // its packet chain
+    void setMinFlipWait(int wait) { MinFlipWait = wait; } // descriptive name
     /* 0x0298 */ int MinFlipWait; // vertical blanks to wait for; also set to 1 when a race ends
     /* 0x029C */ int FlipWaitCount; // vertical blanks since the last flip
     /* 0x02A0 */ int IntcHandlerId;

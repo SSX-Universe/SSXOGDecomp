@@ -1195,9 +1195,10 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
     q[2] = tex0;
     packet = q + 3;
     if (texture->NumMipLevels) {
+        ASSERT(texture->MipKind == 3);
         q[3] = MipAddresses[texture->MipKind];
-        packet = q + 5;
         q[4] = miptbp;
+        packet = q + 5;
     }
     return result;
 }

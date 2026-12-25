@@ -1362,7 +1362,6 @@ void cReplayOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/replayoverlay", onShow__14cReplayOverlayi);
 #ifdef SKIP_ASM
-// 96%: the two constants and the draw state's address use other registers
 void cReplayOverlay::onShow(int arg)
 {
     Player = 0;
@@ -1377,12 +1376,10 @@ void cReplayOverlay::onShow(int arg)
     D_002852F8.getGame()->Replay->func_00198A88();
     ManagerGainState();
     NextOverlay = -1;
-    reinterpret_cast<int*>(Unknown16C)[0x24 / 4] = 0x110000;
-    Unknown28 = 0x12FB88;
+    setSaveSize(0x110000);
     writeSetFileType(0);
-    Port = reinterpret_cast<int>(
-        reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]->getRider());
-    D_002913B0.MinFlipWait = 2;
+    Port = reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]->getRider();
+    D_002913B0.setMinFlipWait(2);
 }
 #endif
 
@@ -1395,7 +1392,7 @@ void cReplayOverlay::onHide(int arg)
     if (!reinterpret_cast<int*>(D_002852F8.getGame()->Replay)[0x48 / 4]) {
         D_002852F8.getGame()->restoreViews();
     }
-    setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
+    setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], Port);
     D_002913B0.MinFlipWait = 1;
 }
 #endif

@@ -466,7 +466,6 @@ void cFE3DCharFlipbookScreen::updatePageArrows()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", onInput__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
-// 95.85%: checked against the assembly; retail shares other tails; a few registers
 // The flipbook's input: opening and closing a trick's page, and moving the cursor over the fifty tricks, which are
 // shown five to a row, two rows at a time.
 int cFE3DCharFlipbookScreen::onInput(int arg)
@@ -507,10 +506,12 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             UnknownC8C = 0;
             UnknownC88 = 0;
             int word = trick >= 31;
-            int bit = word ? trick - 30 : trick;
-            if (bits->UnknownC[word] >> bit & 1) {
-                bits->UnknownC[word] &= ~(1 << bit);
-                bits->Unknown4[word] |= 1 << bit;
+            if (word) {
+                trick -= 30;
+            }
+            if (bits->UnknownC[word] >> trick & 1) {
+                bits->UnknownC[word] &= ~(1 << trick);
+                bits->Unknown4[word] |= 1 << trick;
             }
         } else {
             hideObject(0x156);
@@ -576,12 +577,9 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
     }
     if (buttons & 0x20001) {
         if (UnknownBA4 >= 5) {
-            int previous = UnknownBA4 - 5;
+            UnknownBA4 -= 5;
             if (UnknownBA8 > 0) {
-                UnknownBA4 = previous;
                 UnknownBA8--;
-            } else {
-                UnknownBA4 = previous;
             }
             moved++;
             if (UnknownBA4 >= 5) {
@@ -624,11 +622,14 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             gpBXAudio->PlayValueLimit();
         }
     }
+    ASSERT(UnknownBA4 < 50);
     if (before != UnknownBA4) {
         resetObjectMatrix(D_00284DC8[before - UnknownBAC]);
         resetObjectMatrix(D_00284DF0[before - UnknownBAC]);
     }
-    UnknownBAC = UnknownBA4 / 5 * 5 - UnknownBA8 * 5;
+    int row = UnknownBA4 / 5 * 5;
+    int top = UnknownBA8 * 5;
+    UnknownBAC = row - top;
     if (moved) {
         gpBXAudio->PlayFrontEndSelect();
         loadPageTextures();
