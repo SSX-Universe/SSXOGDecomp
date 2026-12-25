@@ -1830,9 +1830,8 @@ void cUnknown2913B0::func_001C6968(int count, const t4Vector* positions, int unu
 
 INCLUDE_ASM("render/ps2graphicsman", func_001C6BF8__14cUnknown2913B0iPC9tBxVertex);
 #ifdef SKIP_ASM
-// 78.1%: the same size and the same stores; the packet words' parts are worked out in another order and in other
-// registers
-// Sends the vertices to VU1 as a strip, in batches that overlap by two.
+// 78.15%: checked against the assembly; the same size and the same stores; the packet words' parts are worked out in
+// another order and in other registers.
 void cUnknown2913B0::func_001C6BF8(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
@@ -2161,8 +2160,9 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
     *mppPacket += 6;
     AddVertex(vertex, pos);
 }
-// 68%: the packet words are stored through other registers and offsets (the line builder's packet pointer), and the
-// vertex positions are copied with lq/sq in retail.
+// 67.49%: checked against the assembly; the same words go to the same places; retail keeps all seven copies of the
+// vertex writer (ours merges the tails of three), copies the net matrix through a second one and the positions with
+// lq/sq.
 // behaviour_diff: retail keeps all seven copies of the vertex writer (21 conversions to int), ours merges the tails of
 // three of them, which accounts for the store offsets, cursor steps and shifts listed; retail also copies the net
 // matrix through a second one. The same words go to the same places.
@@ -2381,7 +2381,8 @@ void cUnknown2913B0::func_001C94B0(int a, int b, int c)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CA2F8__14cUnknown2913B0iPCi);
 #ifdef SKIP_ASM
-// 68.5%: the registers and the order of the packet pointer's steps differ.
+// 68.47%: checked against the assembly; the same stores; the registers and the order of the packet pointer's steps
+// differ.
 // Sends the named transformed vertices to the GS as a strip through VU1's XGKICK path, textured or not.
 void cUnknown2913B0::func_001CA2F8(int count, const int* indices)
 {
@@ -2438,7 +2439,8 @@ void cUnknown2913B0::func_001CA2F8(int count, const int* indices)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CA700__14cUnknown2913B0iPCii);
 #ifdef SKIP_ASM
-// 79.8%: the triangle's indices and codes are read in another order.
+// 79.83%: checked against the assembly; the behaviour is the same; the triangle's indices and codes are read in
+// another order.
 // Draws a strip of the transformed vertices, clipping the triangles that leave the view.
 void cUnknown2913B0::func_001CA700(int count, const int* indices, int clip)
 {
@@ -2525,10 +2527,8 @@ static inline int projOutCode(const t4Vector& point, const cUnknown2913B0* draw)
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CA890__14cUnknown2913B0RC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-// 71.9%: the packet words are built and stored in another order, and the matrix product is not copied through a
-// second temporary as retail does
-// A screen-facing sprite of size around position: skipped when both corners are outside the same side of the
-// clip bounds, otherwise a GS sprite queued with the draw state (SSX Tricky's DrawSprite).
+// 71.93%: checked against the assembly; the behaviour is the same; the packet words are built and stored in another
+// order, and the matrix product is not copied through a second temporary as retail does.
 void cUnknown2913B0::func_001CA890(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                    const t2Vector& uv1, const tARGB& colour)
 {
@@ -2579,7 +2579,8 @@ void cUnknown2913B0::func_001CA890(const t4Vector& position, const t2Vector& siz
 
 INCLUDE_ASM("render/ps2graphicsman", func_001CAD78__14cUnknown2913B0PCiPCf);
 #ifdef SKIP_ASM
-// 50.7%: how the scratchpad is addressed and how the three screen words are widened differ.
+// 50.69%: checked against the assembly; the same packets; how the scratchpad is addressed and how the three screen
+// words are widened differ.
 // Fills a rectangle (x, y, width, height) of the frame buffer being drawn with a colour, through packets built in
 // the scratchpad and sent at once.
 void cUnknown2913B0::func_001CAD78(const int* rect, const float* colour)
