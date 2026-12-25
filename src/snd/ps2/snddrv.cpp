@@ -92,17 +92,19 @@ static inline int queuetransfer(const void* src, int dest, int size, int priorit
 
     SNDSYS_entercritical();
     state = spustate();
-    if (++state->transferid == 0) {
-        state->transferid = 1;
+    if (++spustate()->transferid == 0) {
+        spustate()->transferid = 1;
     }
     for (i = 0; i < 8; i++) {
-        if (state->queue[i].id == 0) {
+        volatile SNDSPUTRANSFER* entry = &state->queue[i];
+
+        if (entry->id == 0) {
             state->numtransfers++;
-            state->queue[i].src = src;
-            state->queue[i].id = state->transferid;
-            state->queue[i].dest = dest;
-            state->queue[i].size = size;
-            state->queue[i].priority = priority;
+            entry->src = src;
+            entry->id = state->transferid;
+            entry->dest = dest;
+            entry->size = size;
+            entry->priority = priority;
             SNDSYS_leavecritical();
             return state->transferid;
         }
@@ -429,11 +431,12 @@ extern "C" void SNDDRV_startnexttransfer(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuedownload);
 #ifdef SKIP_ASM
-// 84.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 94.4%: the address of the state is one register here, two in retail
 extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int priority)
 {
     if (size & 0x3F) {
-        size = (size + 0x40) & ~0x3F;
+        size += 0x40;
+        size &= ~0x3Fu;
     }
     return queuetransfer(src, dest, size, priority);
 }
@@ -441,26 +444,35 @@ extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int pri
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuelongtransfer);
 #ifdef SKIP_ASM
-// 79.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-// Queues a long transfer in pieces, leaving at least four slots free.
-extern "C" void SNDDRV_queuelongtransfer(const char* src, int dest, int size, int priority)
+// 94.2%: as SNDDRV_queuedownload, and the order of the piece's three sums
+// Queues a long transfer in pieces, leaving at least four slots free. Returns the last piece's id.
+extern "C" int SNDDRV_queuelongtransfer(const char* src, int dest, int size, int priority)
 {
+    int id = 0;
+
     while (size > 0) {
-        int piece = size > 0x2FFF ? 0x3000 : size;
+        int piece = 0x3000;
+        if (size <= 0x2FFF) {
+            piece = size;
+        }
         int rest = size - piece;
         const char* nextsrc = src + piece;
+        int odd = piece & 0x3F;
         int nextdest = dest + piece;
 
         while (8 - spustate()->numtransfers < 5) {
         }
-        if (piece & 0x3F) {
-            piece = (piece + 0x40) & ~0x3F;
+        int length = piece;
+        if (odd) {
+            length += 0x40;
+            length &= ~0x3Fu;
         }
-        queuetransfer(src, dest, piece, priority);
+        id = queuetransfer(src, dest, length, priority);
         src = nextsrc;
         dest = nextdest;
         size = rest;
     }
+    return id;
 }
 #endif
 
