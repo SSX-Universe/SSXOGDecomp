@@ -671,7 +671,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `bx/ps2main` | `abortHandler__FPCce` | 91.8% |
 | `bx/ps2main` | `debug_printf__FPCce` | 74.4% |
 | `util/discfilesys` | `addDiscDirectory__Fiii` | 77.7% |
-| `util/discfilesys` | `discReadThread__Fv` | 91.9% |
+| `util/discfilesys` | `discReadThread__Fv` | 96.0% |
 | `util/discfilesys` | `recoverDiscRead__Fv` | 95.6% |
 | `util/discfilesys` | `initDiscFileSystem__FiiP9tDiscFilePFi_v` | 67.0% |
 | `util/discfilesys` | `findDiscFileIndex__FPCciPi` | 95.1% |
@@ -1021,7 +1021,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/cmn/srandom` | `SNDPLATFORM_outputset` | 75.4% |
 | `_Unknown/tu_0022B020` | `func_0022B020` | 75.0% |
 | `_Unknown/tu_0022B020` | `func_0022B060` | 56.3% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 60.8% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 63.4% |
 | `_Unknown/tu_0022B020` | `iSNDserve` | 79.6% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setpitch` | 88.9% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setvol` | 95.6% |
@@ -1072,7 +1072,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/mix/supxaf` | `SNDI_decodexa` | 12.8% |
 | `_Unknown/tu_00231850` | `func_00231850` | 96.2% |
 | `_Unknown/tu_00231850` | `func_00231EF8` | 92.6% |
-| `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 7.3% |
+| `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 8.8% |
 | `_Unknown/tu_00232A94` | `MIXI_convertfloatto16` | 0.0% |
 | `_Unknown/tu_00232A94` | `MIXI_convertmixto16` | 0.0% |
 | `_Unknown/tu_00232A94` | `func_00232D18` | 79.1% |
@@ -3818,7 +3818,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/discfilesys` | `compareHashToDiscFile__FPCUiPC9tDiscFile` | 16 | MATCH |
 | `util/discfilesys` | `onDiscInterrupt__Fi` | 32 | MATCH |
 | `util/discfilesys` | `startDiscTransfer__Fv` | 272 | MATCH |
-| `util/discfilesys` | `discReadThread__Fv` | 416 | 91.9% |
+| `util/discfilesys` | `discReadThread__Fv` | 416 | 96.0% |
 | `util/discfilesys` | `recoverDiscRead__Fv` | 552 | 95.6% |
 | `util/discfilesys` | `checkDiscReadTimeout__Fv` | 88 | MATCH |
 | `util/discfilesys` | `initDiscFileSystem__FiiP9tDiscFilePFi_v` | 648 | 67.0% |
@@ -6443,7 +6443,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/cmn/srandom` | `SNDPLATFORM_outputset` | 352 | 75.4% |
 | `_Unknown/tu_0022B020` | `func_0022B020` | 64 | 75.0% |
 | `_Unknown/tu_0022B020` | `func_0022B060` | 328 | 56.3% |
-| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 1848 | 60.8% |
+| `_Unknown/tu_0022B020` | `SNDPLATFORM_init` | 1848 | 63.4% |
 | `_Unknown/tu_0022B020` | `iSNDserve` | 464 | 79.6% |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_stop` | 280 | MATCH |
 | `_Unknown/tu_0022B020` | `SNDPLATFORM_setpitch` | 368 | 88.9% |
@@ -6567,7 +6567,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00231850` | `func_00231BC8` | 280 | MATCH |
 | `_Unknown/tu_00231850` | `func_00231CE0` | 536 | MATCH |
 | `_Unknown/tu_00231850` | `func_00231EF8` | 1896 | 92.6% |
-| `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 944 | 7.3% |
+| `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 944 | 8.8% |
 | `_Unknown/tu_00232A10` | `func_00232A10` | 16 | MATCH |
 | `_Unknown/tu_00232A10` | `func_00232A20` | 116 | MATCH |
 | `_Unknown/tu_00232A94` | `MIXI_convertfloatto16` | 208 | 0.0% |
