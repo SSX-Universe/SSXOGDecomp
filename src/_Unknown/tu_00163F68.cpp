@@ -2,43 +2,58 @@
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "camera/camera.h"
+#include "math/eamath.h"
+#include "math/matrix.h"
+
+extern float D_002C4858; // the last direction to the target in the ground plane
+extern float D_002C485C;
+
+// The rider as the camera reads him (this game's offsets).
+static inline char* riderData(cBoarder* boarder, int offset)
+{
+    return reinterpret_cast<char*>(boarder) + offset;
+}
+static inline float dot(const t3Vector& a, const t3Vector& b)
+{
+    return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
+}
+// The vector at length 1, or unchanged when its length is 0.
+static inline t3Vector normalized(const t3Vector& v)
+{
+    float length = EA::Math::fSqrt(v.t3vect::operator*(v));
+    if (length == 0.0f) {
+        return v;
+    }
+    t3Vector result;
+    result = v.t3vect::operator/(length);
+    return result;
+}
 #endif
 
 // SSX Tricky's tCamLook (the half of a camera that says where it looks). Descriptive file name.
 INCLUDE_ASM("_Unknown/tu_00163F68", func_00163F68__8tCamLookP8tCamShotP10tCamTargetiPfii);
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// 0%: not ported (retail is 0xB94 bytes, Tricky's 0xDD4).
-float D_00335724; // the last direction to the target in the ground plane
-float D_00335728;
-
+#ifdef SKIP_ASM
+// 76.3%: from SSX Tricky's func_001722E8, changed to this game's assembly.
 // Turns the shot to what the camera looks at.
-void tCamLook::func_001722E8(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5, float arg6)
+void tCamLook::func_00163F68(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
 {
-    t3Vector target(0.0f, 0.0f, 0.0f);
     t3Vector position = shot->Unknown00;
+    t3Vector target(0.0f, 0.0f, 0.0f);
     target += t3Vector(Unknown44->Unknown08.Vector.X, Unknown44->Unknown08.Vector.Y, Unknown44->Unknown08.Vector.Z);
     if (Unknown44->Unknown00) {
-        if (Unknown44->Bone != -2) {
-            target += targets[Unknown44->Target].Position;
-        } else {
-            target += asVector3(targets[Unknown44->Target].Boarder->Unknown2D0);
-        }
-        if (Unknown44->Unknown30 && targets[Unknown44->Target].Boarder) {
-            if (Unknown44->Bone != -1 && Unknown44->Bone != -2) {
-                t4Matrix* bones = getMatrices(targets[Unknown44->Target].Boarder->Unknown79C.Unknown3CF8[0]);
-                target += asVector3(bones[Unknown44->Bone].getOffset());
-                target -= targets[Unknown44->Target].Position;
-            } else if (Unknown44->Bone == -1) {
-                // The inline asVector3 keeps the row's address in a register here, which retail doesn't.
-                t4Matrix* root = getMatrices(targets[Unknown44->Target].Boarder->Unknown79C.Unknown3CF8[1]);
-                target += reinterpret_cast<const t3Vector&>(static_cast<const t4Vector&>(root[0].getOffset())) -
-                          targets[Unknown44->Target].Position;
-            } else {
-                target += t3Vector(targets[Unknown44->Target].Boarder->Unknown4A60.getOffset().Vector.X,
-                                   targets[Unknown44->Target].Boarder->Unknown4A60.getOffset().Vector.Y,
-                                   targets[Unknown44->Target].Boarder->Unknown2D0.Vector.Z -
-                                       targets[Unknown44->Target].Boarder->Unknown464->Unknown60 * 195.0f * -0.4f);
-                target -= asVector3(targets[Unknown44->Target].Boarder->Unknown2D0);
+        target += targets[Unknown44->Target].Position;
+        if (Unknown44->Unknown30) {
+            cBoarder* boarder = targets[Unknown44->Target].Boarder;
+            if (boarder) {
+                if (Unknown44->Bone == -1) {
+                    t4Vector root = *reinterpret_cast<t4Vector*>(riderData(boarder, 0x75E0));
+                    target += t3Vector(root.x(), root.y(), root.z()) - targets[Unknown44->Target].Position;
+                } else {
+                    t4Vector bone =
+                        reinterpret_cast<t4Matrix*>(riderData(boarder, 0x7630))[Unknown44->Bone].Rows[3];
+                    target += t3Vector(bone.x(), bone.y(), bone.z());
+                    target -= targets[Unknown44->Target].Position;
+                }
             }
         }
 
@@ -46,32 +61,36 @@ void tCamLook::func_001722E8(tCamShot* shot, tCamTarget* targets, int arg2, floa
         float y = target.Vector.Y - position.Vector.Y;
         float distance = EA::Math::fSqrt(x * x + y * y);
         if (distance >= 0.01f) {
-            D_00335724 = x;
-            D_00335728 = y;
+            D_002C4858 = x;
+            D_002C485C = y;
         } else {
-            distance = EA::Math::fSqrt(D_00335724 * D_00335724 + D_00335728 * D_00335728);
+            distance = EA::Math::fSqrt(D_002C4858 * D_002C4858 + D_002C485C * D_002C485C);
         }
-        shot->Unknown0C = 3.1415927f / 2.0f - EA::Math::fATan2(D_00335724, D_00335728);
+        shot->Unknown0C = 3.1415927f / 2.0f - EA::Math::fATan2(D_002C4858, D_002C485C);
         shot->Unknown0C += Unknown44->Unknown14;
 
-        if (targets[Unknown44->Target].Boarder) {
-            int motion = targets[Unknown44->Target].Boarder->Unknown424;
-            if (motion == 1 && targets[Unknown44->Target].Boarder->Unknown57B0.Unknown08 < 0.033333335f) {
-                t3Vector velocity = asVector3(targets[Unknown44->Target].Boarder->Unknown57B0.Unknown20);
-                t3Vector normal = asVector3(!targets[Unknown44->Target].Boarder->Unknown57B0.Unknown30);
-                if (dot(-velocity, normal) > 1000.0f) {
+        cBoarder* boarder = targets[Unknown44->Target].Boarder;
+        if (boarder) {
+            int motion = *reinterpret_cast<int*>(riderData(boarder, 0x34C));
+            if (motion == 1 && *reinterpret_cast<float*>(riderData(boarder, 0x8308)) < 1.0f / 30.0f) {
+                t3Vector velocity = *reinterpret_cast<t3Vector*>(riderData(boarder, 0x8320));
+                t4Vector normal = !*reinterpret_cast<t4Vector*>(riderData(boarder, 0x8330));
+                if (-velocity.Vector.X * normal.x() + -velocity.Vector.Y * normal.y() +
+                        -velocity.Vector.Z * normal.z() >
+                    1000.0f) {
                     *arg3 = 0.0f;
                 }
-            } else if (arg5 == 1 && motion == 2 && *arg3 < 0.083333336f) {
-                t3Vector velocity = asVector3(targets[Unknown44->Target].Boarder->Unknown57B0.Unknown20);
-                t3Vector normal = asVector3(!targets[Unknown44->Target].Boarder->Unknown57B0.Unknown30);
-                float amount = dot(-velocity, normal);
+            } else if (arg5 == 1 && motion == 2 && *arg3 < 1.0f / 12.0f) {
+                t3Vector velocity = *reinterpret_cast<t3Vector*>(riderData(boarder, 0x8320));
+                t4Vector normal = !*reinterpret_cast<t4Vector*>(riderData(boarder, 0x8330));
+                float amount = -velocity.Vector.X * normal.x() + -velocity.Vector.Y * normal.y() +
+                               -velocity.Vector.Z * normal.z();
                 amount = (amount - 1000.0f) / 3000.0f;
                 if (amount > 1.0f) {
                     amount = 1.0f;
                 }
                 float height = 200.0f;
-                switch (targets[Unknown44->Target].Boarder->Unknown290) {
+                switch (*reinterpret_cast<int*>(riderData(boarder, 0x210))) {
                 case 3:
                     height = 166.0f;
                     break;
@@ -94,13 +113,14 @@ void tCamLook::func_001722E8(tCamShot* shot, tCamTarget* targets, int arg2, floa
 
         cBoarder* rider = targets[Unknown44->Target].Boarder;
         if (rider) {
-            int motion = rider->Unknown424;
-            if ((Unknown44->Unknown2C || arg4 == 1) && motion != 1 && motion != 3 && motion != 5 && motion != 6) {
-                t3Vector up = asVector3(rider->Unknown2A0);
-                t3vect direction = !(target - position);
-                t3vect tipped = !(up - projectedOnto(up, direction));
+            int motion = *reinterpret_cast<int*>(riderData(rider, 0x34C));
+            if ((Unknown44->Unknown2C == 1 || arg4 == 1) && motion != 1 && motion != 3 && motion != 5 &&
+                motion != 6) {
+                t3Vector up = *reinterpret_cast<t3Vector*>(riderData(rider, 0x220));
+                t3Vector direction = normalized(target - position);
+                t3Vector tipped = normalized(up - direction * dot(up, direction));
                 t3Vector level(0.0f, 0.0f, 1.0f);
-                level = !(level - projectedOnto(level, direction));
+                level = normalized(level - direction * dot(level, direction));
                 float cosine = dot(level, tipped);
                 if (cosine < -1.0f || cosine > 1.0f) {
                     cosine = 1.0f;
@@ -110,8 +130,8 @@ void tCamLook::func_001722E8(tCamShot* shot, tCamTarget* targets, int arg2, floa
                     angle = -angle;
                 }
                 // Never used, but retail computes it, too.
-                float lean = dot(up, asVector3(targets[Unknown44->Target].Boarder->Unknown1A0)) /
-                             (~up * ~targets[Unknown44->Target].Boarder->Unknown1A0);
+                const t4Vector& spin = *reinterpret_cast<t4Vector*>(riderData(targets[Unknown44->Target].Boarder, 0x130));
+                float lean = dot(up, *reinterpret_cast<const t3Vector*>(&spin)) / (~up * ~spin);
                 if (lean > 1.0f) {
                     lean = 1.0f;
                 }
@@ -130,8 +150,8 @@ void tCamLook::func_001722E8(tCamShot* shot, tCamTarget* targets, int arg2, floa
     }
 
     if (Unknown44->Unknown40) {
-        shot->Unknown0C += 3.1415927f;
         shot->Unknown10 = -shot->Unknown10;
+        shot->Unknown0C += 3.1415927f;
     }
     if (Unknown44->Unknown00 && Unknown44->Unknown38) {
         float value = Unknown44->Unknown3C / (~(target - position) * Unknown44->Unknown20);
@@ -144,7 +164,6 @@ void tCamLook::func_001722E8(tCamShot* shot, tCamTarget* targets, int arg2, floa
     } else {
         shot->Unknown18 = Unknown44->Unknown20;
     }
-    shot->Unknown0C += arg6;
     shot->Unknown48 = Unknown44->Unknown24;
     if (shot->Unknown48 < 1.0f) {
         shot->Unknown48 = 1.0f;
