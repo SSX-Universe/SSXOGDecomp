@@ -644,14 +644,12 @@ void cBoarder::catchRail()
 
 INCLUDE_ASM("ai/boardercollide", checkTerrainCollision__8cBoarder);
 #ifdef SKIP_ASM
-// 96.9%: differing rows checked against the assembly; saved registers numbered differently (retail keeps the rider
-// in s0 and the test in s2) and other stack slots.
 // Pushes the rider out of the ground his body is in, and bounces him off it.
 // An instance id of all ones is none (retail compares the zero-extended word with 0xFFFFFFFF).
 int cBoarder::checkTerrainCollision()
 {
-    cWorldBoarder test(&SphereTree, true);
     tIntersectInfo info;
+    cWorldBoarder test(&SphereTree, true);
     test.setUnknown2E0(GroundNormal);
     float depth = terrainIntersect(&gCourseData, &test, &info, 0);
     if (depth > 0.0f) {
@@ -664,29 +662,30 @@ int cBoarder::checkTerrainCollision()
         moveFromCollision(offset);
         Position += offset;
         float speed = -info.Inorm * Velocity;
-        if (!(speed < 0.0f)) {
-            float bounce = speed * 0.5f;
-            if (bounce < 55.555553f) {
-                bounce = 55.555553f;
-            }
-            Velocity += (speed + bounce) * info.Inorm;
-            Unknown160 = ~Velocity;
-            if (MotionState == MS_Ground) {
-                turnFromCollision(info);
-            }
-            tRiderFrame hit;
-            hit.Rows[0] = info.Ipos;
-            hit.Rows[1] = !Velocity;
-            hit.Rows[2] = info.Inorm;
-            hit.Unknown30 = speed;
-            reactToCollision(hit, info.Inorm, bounce);
-            long instance = reinterpret_cast<const unsigned int&>(info.Inst);
-            if (instance != 0xFFFFFFFFL) {
-                gpBXAudio->CollisionSound(this, findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
-            }
-            gpBXAudio->WallCollision(this);
-            return 1;
+        if (speed < 0.0f) {
+            return 0;
         }
+        float bounce = speed * 0.5f;
+        if (bounce < 55.555553f) {
+            bounce = 55.555553f;
+        }
+        Velocity += (speed + bounce) * info.Inorm;
+        Unknown160 = ~Velocity;
+        if (MotionState == MS_Ground) {
+            turnFromCollision(info);
+        }
+        tRiderFrame hit;
+        hit.Rows[0] = info.Ipos;
+        hit.Rows[1] = !Velocity;
+        hit.Rows[2] = info.Inorm;
+        hit.Unknown30 = speed;
+        reactToCollision(hit, info.Inorm, bounce);
+        long instance = reinterpret_cast<const unsigned int&>(info.Inst);
+        if (instance != 0xFFFFFFFFL) {
+            gpBXAudio->CollisionSound(this, findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));
+        }
+        gpBXAudio->WallCollision(this);
+        return 1;
     }
     return 0;
 }

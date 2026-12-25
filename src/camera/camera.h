@@ -4,6 +4,7 @@
 #ifndef CAMERA_CAMERA_H
 #define CAMERA_CAMERA_H
 
+#include "bxassert.h"
 #include "math/vector.h"
 
 class cBoarder;
@@ -70,6 +71,8 @@ struct tCamShot {
         Restart = CAMSHOTVALUE_0;
         Position = t3Vector(0.0f, 0.0f, 0.0f);
     }
+    // Retail makes a copy with the assignment's order of loads and stores (the statics of blendCameras).
+    tCamShot(const tCamShot& shot) { *this = shot; }
 };
 // What a camera can follow (unnamed): a rider and a position.
 struct tCamTarget {
@@ -210,7 +213,7 @@ public:
     /* 0x08 */ int Index;
     /* 0x0C */ int Rider;
     /* 0x10 */ tBool IsPlaying;
-    /* 0x14 */ int IsPlaced;
+    /* 0x14 */ tBool IsPlaced;
     /* 0x20 */ t4Vector Position;
     /* 0x30 */ float Angle;
 };
@@ -242,15 +245,14 @@ public:
     /* 0x20 */ int EaseMode;      // whether it speeds up at the start and slows down at the end (0 to 3)
     /* 0x24 */ tCamPathData* Data;
 };
-// One of the riders a camera scene places (descriptive name).
+// One of a scene's actors (descriptive names). SSX Tricky's is 4 bytes longer.
 struct tCamSceneActor {
     /* 0x00 */ char Name[16]; // of its animation
-    /* 0x10 */ int IsUsed; // whether the entry is used
-    /* 0x14 */ int Who; // descriptive name: which rider it is
-    /* 0x18 */ int IsPlaced;
-    /* 0x1C */ int StageArea; // the stage area its position is relative to (func_001777D0's which), 0 for none
-    /* 0x20 */ t3vect Position;
-    /* 0x2C */ float Angle;
+    /* 0x10 */ int IsUsed;    // whether the entry is used
+    /* 0x14 */ int Who;       // which rider it is
+    /* 0x18 */ bool IsPlaced; // whether the rider is put there first
+    /* 0x1C */ t3Vector Position;
+    /* 0x28 */ float Angle;
 };
 
 // A camera file's record of kind 5 (unnamed).
@@ -264,7 +266,40 @@ public:
     CamScene() {}
     CamScene(const char* name);
     CamScene(const char* name, void** file, void** fallback); // this game
-    int func_00172100(int index, t4Vector* position, float* angle);
+    // Descriptive names, all of these. Retail works the actor's address out again for each of them, which an accessor
+    // with an assertion gives.
+    int isUsed(int index)
+    {
+        ASSERT(Data);
+        return Data->Actors[index].IsUsed;
+    }
+    int getWho(int index)
+    {
+        ASSERT(Data);
+        return Data->Actors[index].Who;
+    }
+    bool isPlaced(int index)
+    {
+        ASSERT(Data);
+        return Data->Actors[index].IsPlaced;
+    }
+    const char* getName(int index)
+    {
+        ASSERT(Data);
+        return Data->Actors[index].Name;
+    }
+    t3Vector getPosition(int index)
+    {
+        ASSERT(Data);
+        return t3Vector(Data->Actors[index].Position.Vector.X, Data->Actors[index].Position.Vector.Y,
+                        Data->Actors[index].Position.Vector.Z);
+    }
+    float getAngle(int index)
+    {
+        ASSERT(Data);
+        return Data->Actors[index].Angle;
+    }
+
 
     /* 0x4 */ tCamSceneData* Data; // 0x8 in SSX Tricky
 };
@@ -321,7 +356,7 @@ public:
     /* 0x010 */ int PreviousMode;
     /* 0x014 */ float WipeoutAmount;
     /* 0x018 */ char Name[16];
-    /* 0x028 */ int IsScripted;
+    /* 0x028 */ tBool IsScripted;
     /* 0x02C */ int KeepsCamera;
     /* 0x030 */ int IsWaiting;
     /* 0x034 */ int IsHolding;

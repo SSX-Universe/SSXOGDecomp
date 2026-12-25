@@ -39,7 +39,7 @@ INCLUDE_ASM("camera/camanimation", start__12CamAnimationibRC8t4Vectorf);
 #ifdef SKIP_ASM
 void CamAnimation::start(int rider, bool flag, const t4Vector& position, float value)
 {
-    IsPlaced = flag;
+    IsPlaced = static_cast<tBool>(static_cast<int>(flag));
     Position = position;
     Angle = value;
     Index = 0;

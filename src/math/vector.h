@@ -23,6 +23,13 @@ struct t3vect {
         } Array;
     };
 
+    t3vect() {}
+    t3vect(const t3vect& v)
+    {
+        Vector.X = v.Vector.X;
+        Vector.Y = v.Vector.Y;
+        Vector.Z = v.Vector.Z;
+    }
     float operator*(const t3vect& v) const; // the dot product, a real call in retail (0x00137140)
     t3vect operator/(float scale) const;    // also a real call (0x00137108)
     inline float operator~() const;         // the length (t3vect::operator~ in the PSP build)

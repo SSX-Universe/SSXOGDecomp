@@ -68,11 +68,7 @@ static inline t3vect operator!(const t3vect& v)
     if (length != 0.0f) {
         return v / length;
     }
-    t3vect same;
-    same.Vector.X = v.Vector.X;
-    same.Vector.Y = v.Vector.Y;
-    same.Vector.Z = v.Vector.Z;
-    return same;
+    return v;
 }
 
 static inline const t4Vector& riderVelocity(const cBoarder* boarder)
@@ -194,7 +190,7 @@ void cBxCamera::reset()
     StillFrames = 0;
     HasTargets = 0;
     IgnoresRegions = 0;
-    IsScripted = 0;
+    IsScripted = kFalse;
     KeepsCamera = 0;
     IsWaiting = 0;
     IsOnPath = 0;
@@ -507,9 +503,7 @@ void cBxCamera::useCamera(const char* name)
 
 INCLUDE_ASM("camera/bxcamera", blendCameras__9cBxCameraPCcT1f);
 #ifdef SKIP_ASM
-// 85.10%: checked against the assembly; the behaviour is the same; the order of the shots' copies and registers
-// differ.
-// Moves the view from one camera to another; amount goes from 0 to 1. 
+// Moves the view from one camera to another; amount goes from 0 to 1.
 void cBxCamera::blendCameras(const char* from, const char* to, float amount)
 {
     static tCamShot first = WantedShot;
@@ -626,17 +620,16 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
 
 INCLUDE_ASM("camera/bxcamera", startPath__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 85.3%: checked against the assembly; the behaviour is the same; retail saves one register more; the order of the
-// copies differs.
+// 99.9%: only the name of the destructor called differs (func_0015F340 is this unit's own copy of it).
 // Follows the camera path of the name.
 void cBxCamera::startPath(const char* name, float value, int arg)
 {
     IsOnPath = 1;
     CamPath path(name, &gpTrackCameraFile, &gpCommonCameraFile);
-    Path = path;
-    Path.start(Targets);
-    Path.Speed = value;
-    Path.EaseMode = arg;
+    CamPath* state = &(Path = path);
+    state->start(Targets);
+    state->Speed = value;
+    state->EaseMode = arg;
 }
 #endif
 
@@ -680,7 +673,7 @@ void cBxCamera::startScript(const char* name)
     WipeoutAmount = 0.0f;
     KeepsCamera = 0;
     HasUnusedValue = 0;
-    IsScripted = 1;
+    IsScripted = kTrue;
     setScript(name);
     NumCallers = 0;
 }
@@ -720,7 +713,7 @@ extern "C" void stopScript(cBxCamera* camera)
     camera->stopScene();
     camera->stopPath();
     camera->IgnoresRegions = 0;
-    camera->IsScripted = 0;
+    camera->IsScripted = kFalse;
     camera->KeepsCamera = 0;
     camera->IsWaiting = 0;
     camera->HasUnusedValue = 0;
@@ -750,22 +743,23 @@ public:
     tCamDirectorData* Data;
 };
 
-// 96.2%: checked against the assembly; the behaviour is the same; registers and the order of some stores differ (the
-// script stack's entry is addressed from the other count).
+// 99.1%: the calls of the destructor go to this unit's own copy of it (func_0015F248); `moved = true` is made two
+// instructions later than in retail.
 // Moves the camera's script on by a frame and does what its cues say. A script that has ended goes back to the one
 // that called it.
 void cBxCamera::updateScript()
 {
-    float time = Script.Time;
     int& index = Script.Index;
+    float& now = Script.Time;
+    float time = now;
     IsWaiting = 0;
     if (IsScripted != 1 || IsOnPath) {
         return;
     }
-    Script.Time = time + 1.0f / 60.0f;
+    now = time + 1.0f / 60.0f;
     CamDirector director(Script.Name, &gpTrackCameraFile, &gpCommonCameraFile);
     bool moved = false;
-    while (director.Data->Cues[index].Start < Script.Time) {
+    while (director.Data->Cues[index].Start < now) {
         switch (director.Data->Cues[index].Type) {
         case 0:
             if (moved || (index == 0 && time == 0.0f)) {
@@ -776,15 +770,15 @@ void cBxCamera::updateScript()
             useCamera(director.Data->Cues[index].Name);
             break;
         case 1:
-            blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, Script.Time,
+            blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, now,
                           director.Data->Cues[index].End, director.Data->Cues[index].EaseMode, 0, 0);
             break;
         case 2:
-            blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, Script.Time,
+            blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, now,
                           director.Data->Cues[index].End, director.Data->Cues[index].EaseMode, 1, 0);
             break;
         case 3:
-            blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, Script.Time,
+            blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, now,
                           director.Data->Cues[index].End, director.Data->Cues[index].EaseMode, 1, 1);
             break;
         case 4:
@@ -817,8 +811,8 @@ void cBxCamera::updateScript()
             stopScript(this);
             return;
         case 7:
-            IsHolding = 1;
             IsWaiting = 1;
+            IsHolding = 1;
             useCamera(Name);
             return;
         case 8:
@@ -848,7 +842,7 @@ void cBxCamera::updateScript()
             LeansFully = 0;
             break;
         case 32:
-            IsScripted = 0;
+            IsScripted = kFalse;
             stopScript(this);
             return;
         case 30:
@@ -893,7 +887,7 @@ void cBxCamera::updateScript()
         case 29:
             break;
         }
-        if (!(director.Data->Cues[index].End < Script.Time)) {
+        if (!(director.Data->Cues[index].End < now)) {
             break;
         }
         if (index < director.Data->Count - 1) {
@@ -905,9 +899,11 @@ void cBxCamera::updateScript()
                     stopScript(this);
                     return;
                 }
-                Script = Callers[--NumCallers];
+                Script = Callers[NumCallers - 1];
+                NumCallers--;
                 CamDirector caller(Script.Name, &gpTrackCameraFile, &gpCommonCameraFile);
-                if (index++ < caller.Data->Count - 1) {
+                int last = index++;
+                if (last < caller.Data->Count - 1) {
                     updateScript();
                     return;
                 }
@@ -920,6 +916,19 @@ void cBxCamera::updateScript()
 INCLUDE_ASM("camera/bxcamera", findRidersBeside);
 #ifdef SKIP_ASM
 // Where a rider is: the last row of the matrix at 0x75F0 of it.
+// The horizontal direction at right angles to the rider's.
+static inline t3vect getSide(const cBoarder* rider)
+{
+    t3Vector forward = *reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(rider) + 0x110);
+    t3Vector up = t3Vector(0.0f, 0.0f, 1.0f);
+    return !(forward % up);
+}
+static inline t3Vector getForward(const cBoarder* rider) { return *reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(rider) + 0x110); }
+static inline t3Vector toThree(const t4Vector& v) { return t3Vector(v.Vector.X, v.Vector.Y, v.Vector.Z); }
+static inline float dot(const t3vect& a, const t3vect& b)
+{
+    return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
+}
 static inline t4Vector riderPlace(cBoarder* rider)
 {
     const t4Matrix& m = *reinterpret_cast<const t4Matrix*>(reinterpret_cast<const char*>(rider) + 0x75F0);
@@ -934,7 +943,7 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
     *second = -1;
     *before = -1;
     *after = -1;
-    for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C); i++) {
+    for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
         if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x24) == 0) {
             *first = i;
         }
@@ -947,25 +956,13 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
         float nearestRight = 1000.0f;
         int left = -1;
         int right = -1;
-        char* rider = reinterpret_cast<char*>(D_002852F8.getGame()->getRider(*first));
-        t3Vector forward = *reinterpret_cast<t3Vector*>(rider + 0x110);
-        t3Vector up(0.0f, 0.0f, 1.0f);
-        t3Vector side = forward % up;
-        float length = EA::Math::fSqrt(static_cast<const t3vect&>(side) * static_cast<const t3vect&>(side));
-        if (length != 0.0f) {
-            side = static_cast<const t3vect&>(side) / length;
-        }
-        for (int j = 0; j < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
+        t3vect side = !(getForward(D_002852F8.getGame()->getRider(*first)) % t3Vector(0.0f, 0.0f, 1.0f));
+        for (int j = 0; j < D_002852F8.getGame()->AI->NumberOfRidersAllocated;
              j++) {
             if (j == *second || j == *first) {
                 continue;
             }
-            t4Vector position = riderPlace(D_002852F8.getGame()->getRider(j));
-            t4Vector centre = riderPlace(D_002852F8.getGame()->getRider(*first));
-            t4Vector offset = position - centre;
-            t3Vector delta(offset.Vector.X, offset.Vector.Y, offset.Vector.Z);
-            float across = delta.Vector.X * side.Vector.X + delta.Vector.Y * side.Vector.Y
-                           + delta.Vector.Z * side.Vector.Z;
+            float across = dot(toThree(riderPlace(D_002852F8.getGame()->getRider(j)) - riderPlace(D_002852F8.getGame()->getRider(*first))), side);
             if (across > 0.0f && across < nearestRight) {
                 nearestRight = across;
                 right = j;
@@ -986,30 +983,13 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
 
 INCLUDE_ASM("camera/bxcamera", startScene__9cBxCameraP15tCamDirectorCue);
 #ifdef SKIP_ASM
-// One of a scene's actors (descriptive names). camera.h's tCamSceneActor is SSX Tricky's, 4 bytes longer.
-struct tCamActor {
-    char Name[16]; // of its animation
-    int Unknown10; // whether the entry is used
-    int Who;       // which rider it is
-    bool Unknown18; // whether the rider is put there first
-    t3vect Position;
-    float Angle;
-};
-
-static inline tCamActor& actorAt(CamScene& scene, int index)
-{
-    return reinterpret_cast<tCamActor*>(scene.Data)[index];
-}
-
-// 76.46%: checked against the assembly; the behaviour is the same; registers, the frame's layout and the loops'
-// addressing differ.
+// 98.2%: only the call of putAt differs, where the angle is moved into its register one instruction early.
 // Starts the scene a cue names: finds the riders for its actors and gives each its animation and its place.
 void cBxCamera::startScene(tCamDirectorCue* cue)
 {
     stopScene();
     HasScene = 1;
     Scene = CamScene(reinterpret_cast<const char*>(cue), &gpTrackCameraFile, &gpCommonCameraFile);
-    CamScene& scene = Scene;
 
     int first = -1;
     int second = -1;
@@ -1017,17 +997,20 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
     int after = -1;
     findRidersBeside(&first, &second, &before, &after);
 
+    int i;
     int others[8];
     int used[8];
-    for (int i = 0; i < 8; i++) {
+    for (i = 0; i < 8; i++) {
         others[i] = -1;
         used[i] = 0;
     }
-    for (int j = 0; j < 8; j++) {
-        if (actorAt(scene, j).Unknown10) {
-            int who = actorAt(scene, j).Who;
+    CamScene& scene = Scene;
+    int me = first;
+    for (i = 0; i < 8; i++) {
+        if (scene.isUsed(i)) {
+            int who = scene.getWho(i);
             if (who == 0) {
-                used[first] = 1;
+                used[me] = 1;
             } else if (who == 10 && second != -1) {
                 used[second] = 1;
             } else if (who == 11 && before != -1) {
@@ -1038,19 +1021,18 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
         }
     }
     int count = 0;
-    cAI* ai = D_002852F8.getGame()->AI;
-    for (int k = 0; k < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C); k++) {
-        if (!used[k]) {
-            others[count++] = k;
+    for (i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
+        if (!used[i]) {
+            others[count++] = i;
         }
     }
 
     int next = 0;
-    for (int n = 0; n < 8; n++) {
-        if (actorAt(scene, n).Unknown10) {
+    for (i = 0; i < 8; i++) {
+        if (scene.isUsed(i)) {
             int rider = -1;
             int found;
-            switch (actorAt(scene, n).Who) {
+            switch (scene.getWho(i)) {
             case 0:
                 found = first;
                 if (found != -1) {
@@ -1121,23 +1103,23 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                     break;
                 }
                 if (suffix) {
-                    Resources[n] = CamAnimation(actorAt(scene, n).Name, suffix, &gpTrackCameraFile, &gpCommonCameraFile);
+                    Resources[i] = CamAnimation(scene.getName(i), suffix, &gpTrackCameraFile, &gpCommonCameraFile);
                 } else {
-                    Resources[n] = CamAnimation(actorAt(scene, n).Name, &gpTrackCameraFile, &gpCommonCameraFile);
+                    Resources[i] = CamAnimation(scene.getName(i), &gpTrackCameraFile, &gpCommonCameraFile);
                 }
-                t4Vector position = t4Vector(
-                    t3Vector(actorAt(scene, n).Position.Vector.X, actorAt(scene, n).Position.Vector.Y, actorAt(scene, n).Position.Vector.Z), 1.0f);
-                float angle = actorAt(scene, n).Angle;
-                if (actorAt(scene, n).Unknown18) {
+                t4Vector position = t4Vector(scene.getPosition(i), 1.0f);
+                float angle = scene.getAngle(i);
+                if (scene.isPlaced(i)) {
                     t4Vector still(0.0f, 0.0f, 0.0f, 0.0f);
                     D_002852F8.getGame()->getRider(rider)->putAt(position, still, 1, angle, 0.0f);
                 }
-                Resources[n].start(rider, actorAt(scene, n).Unknown18, t4Vector(position), angle);
+                t4Vector place = position;
+                Resources[i].start(rider, scene.isPlaced(i), place, angle);
             } else {
-                Resources[n].IsPlaying = kFalse;
+                (Resources + i)->IsPlaying = kFalse;
             }
         } else {
-            Resources[n].IsPlaying = kFalse;
+            (Resources + i)->IsPlaying = kFalse;
         }
     }
 }
@@ -1215,8 +1197,17 @@ struct cUnknown162448 {
     void func_00162448(float x, float y, float z);
 };
 
-// 89.37%: checked against the assembly; the behaviour is the same; retail tests the states 5 and 6 one by one and
-// keeps the three calls that start a script apart.
+// Descriptive names, all of these.
+static inline tCamRegionRecord* getRecord(const CamRegion& region)
+{
+    return reinterpret_cast<tCamRegionRecord*>(region.Data);
+}
+static inline bool hasFinished(const cBoarder* boarder) { return boarder->FinishTime >= 0; }
+static inline eMotionState getMotionState(const cBoarder* b) { return b->MotionState; }
+static inline bool isLive(const cReplay* replay) { return replay->State != 3 && !replay->isEndOfPlayback(); }
+
+// 98.6%: IsScripted is loaded two instructions later than in retail; the region's destructor is called by another name
+// (func_0015F240 is this unit's own copy of it).
 // A frame of the camera: starts the scripts of the regions the riders are in, moves the view and, when nothing else
 // runs, picks the camera of the rider's mode.
 void cBxCamera::update()
@@ -1227,35 +1218,33 @@ void cBxCamera::update()
         int single = gReplayCameraOn;
         do {
             i++;
-            void** file = i != 1 ? &gpCommonCameraFile : &gpTrackCameraFile;
+            void** file = i == 1 ? &gpTrackCameraFile : &gpCommonCameraFile;
             void* record = getFirstRecord(file, 4);
             while (record) {
                 CamRegion region(reinterpret_cast<tCamRegionData*>(record));
-                tCamRegionRecord* data = reinterpret_cast<tCamRegionRecord*>(region.Data);
-                if ((!single && data->Unknown160 == 1) || (single == 1 && Mode == 7 && data->Unknown164 == single)) {
+                if ((!single && getRecord(region)->Unknown160 == 1) || (single == 1 && Mode == 7 && getRecord(region)->Unknown164 == single)) {
                     int skip = 0;
-                    cBoarder* boarder = Targets[data->Target].Boarder;
+                    cBoarder* boarder = Targets[getRecord(region)->Target].Boarder;
                     if (boarder) {
-                        char* rider = reinterpret_cast<char*>(boarder);
-                        if (data->Unknown168 == 1 && *reinterpret_cast<int*>(rider + 0x348) < 0) {
+                        if (getRecord(region)->Unknown168 == 1 && !hasFinished(boarder)) {
                             skip = 1;
                         }
-                        if (data->Unknown16C && !*reinterpret_cast<int*>(rider + 0xA0)) {
+                        if (getRecord(region)->Unknown16C && !boarder->LapsLeft) {
                             skip = 1;
                         }
                     }
                     if (!skip) {
-                        if (data->First && region.check(Targets, LastTargets, 0)) {
-                            startScript(data->OnFirst);
+                        if (getRecord(region)->First && region.check(Targets, LastTargets, 0)) {
+                            startScript(getRecord(region)->OnFirst);
                             break;
                         }
-                        if (data->Second && region.check(Targets, LastTargets, 1)) {
-                            startScript(data->OnSecond);
+                        if (getRecord(region)->Second && region.check(Targets, LastTargets, 1)) {
+                            startScript(getRecord(region)->OnSecond);
                             break;
                         }
-                        if (data->Third && !isScriptPlaying(this) && region.check(Targets, LastTargets, 2)) {
-                            if (!IsScripted || libc__strcmp(data->OnThird, Script.Name)) {
-                                startScript(data->OnThird);
+                        if (getRecord(region)->Third && !isScriptPlaying(this) && region.check(Targets, LastTargets, 2)) {
+                            if (!IsScripted || libc__strcmp(getRecord(region)->OnThird, Script.Name)) {
+                                startScript(getRecord(region)->OnThird);
                             }
                             break;
                         }
@@ -1269,7 +1258,7 @@ void cBxCamera::update()
     SinceLanding += 1.0f / 60.0f;
     cReplay* replay = D_002852F8.getGame()->Replay;
     int running = IsScripted;
-    if (!replay || (replay->State != 3 && !replay->isEndOfPlayback()) || Restart) {
+    if (!replay || isLive(replay) || Restart) {
         updateScript();
         updatePath();
         updateScene();
@@ -1281,9 +1270,9 @@ void cBxCamera::update()
     }
 
     int mode = Mode;
-    char* rider = reinterpret_cast<char*>(Targets[0].Boarder);
-    if (mode != 1 && !gReplayCameraOn && rider && *reinterpret_cast<int*>(rider + 0x350) != 18) {
-        if (!IsBlocked && (*reinterpret_cast<int*>(rider + 0x34C) == MS_Wipeout || *reinterpret_cast<int*>(rider + 0x34C) == MS_WipeoutRecover)) {
+    cBoarder* rider = Targets[0].Boarder;
+    if (mode != 1 && !gReplayCameraOn && rider && rider->ControlState != 18) {
+        if (!IsBlocked && (getMotionState(rider) == MS_Wipeout || getMotionState(rider) == MS_WipeoutRecover)) {
             WipeoutAmount += 0.029166667f;
             if (WipeoutAmount > 0.98f) {
                 WipeoutAmount = 0.98f;
@@ -1295,7 +1284,7 @@ void cBxCamera::update()
             }
         }
     }
-    if (*reinterpret_cast<int*>(rider + 0x34C) != MS_Wipeout && *reinterpret_cast<int*>(rider + 0x34C) != MS_WipeoutRecover) {
+    if (getMotionState(rider) != MS_Wipeout && getMotionState(rider) != MS_WipeoutRecover) {
         IsBlocked = 0;
     }
 
