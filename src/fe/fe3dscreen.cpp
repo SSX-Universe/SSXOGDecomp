@@ -4,6 +4,8 @@
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
+#include "fe/fe3dmodule.h"
+#include "object/counternode.h"
 #include "render/font.h"
 #include "render/unknown295e90.h"
 #include "bxassert.h"
@@ -190,12 +192,12 @@ INCLUDE_ASM("fe/fe3dscreen", func_0016C668);
 // 74.82%: checked against the assembly; the behaviour is the same; retail reads the mark before writing it and
 // loads the pointer once less
 // Marks the screen, lets it react and tells its two model views.
-extern "C" void func_0016C668(int value, cFE3DScreen** screen)
+extern "C" void func_0016C668(cFE3DObject* object, cFE3DScreen** screen)
 {
     (*screen)->UnknownB10 = 1;
     (*screen)->func_00170A08();
     for (int i = 0; i < 2; i++) {
-        reinterpret_cast<cFE3DModelView*>(reinterpret_cast<char*>(*screen) + 0x550)[i].remEntry(value);
+        (*screen)->Unknown550[i].remEntry(object);
     }
 }
 #endif
@@ -230,7 +232,7 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
     }
     cUnknown19AA08 box;
     box.init();
-    box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+    box.setFont(&UnknownB3C->Unknown400);
     box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
     box.setScale(1.0f, 0.8f);
     box.addText(Unknown18);
@@ -420,12 +422,12 @@ void cFE3DScreen::showEntries(int list)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", addViewObject__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", addViewObject__11cFE3DScreeniP11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DScreen::addViewObject(int index, int value)
+void cFE3DScreen::addViewObject(int index, cFE3DObject* object)
 {
     ASSERT(index < 2);
-    Unknown550[index].addEntry(value);
+    Unknown550[index].addEntry(object);
 }
 #endif
 
@@ -439,12 +441,12 @@ void cFE3DScreen::update()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreenP5cFont);
 #ifdef SKIP_ASM
 // 91.51%: checked against the assembly; the behaviour is the same; registers, the frame, and the order of the box
 // flags' stores
 // Draws the screen's own things over its models: the message box and the notice.
-void cFE3DScreen::draw(int arg)
+void cFE3DScreen::draw(cFont* font)
 {
     float width = D_002913B0.FrameWidth;
     float height = D_002913B0.FrameHeight;
@@ -464,7 +466,7 @@ void cFE3DScreen::draw(int arg)
         D_00295E90.SetDrawLayer(0x12);
         cUnknown19AA08 box;
         box.init();
-        box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+        box.setFont(&UnknownB3C->Unknown400);
         box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
         box.setScale(1.0f, 0.8f);
         box.Centred = 0;
@@ -479,7 +481,7 @@ void cFE3DScreen::draw(int arg)
         box.drawCentred();
         if (Unknown18[0x240]) {
             box.init();
-            box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            box.setFont(&UnknownB3C->Unknown400);
             if (isObjectShown(0x324)) {
                 box.setRect(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
@@ -491,7 +493,7 @@ void cFE3DScreen::draw(int arg)
             box.Centred = 0;
             box.drawCentred();
             box.init();
-            box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            box.setFont(&UnknownB3C->Unknown400);
             if (isObjectShown(0x324)) {
                 box.setRect(60.0f, 49.0f, 63.0f, 1.0f);
             } else {
@@ -504,7 +506,7 @@ void cFE3DScreen::draw(int arg)
             box.drawCentred();
         } else {
             box.init();
-            box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            box.setFont(&UnknownB3C->Unknown400);
             if (isObjectShown(0x324)) {
                 box.setRect(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
@@ -530,7 +532,7 @@ void cFE3DScreen::draw(int arg)
         D_00295E90.SetDrawLayer(0x13);
         cUnknown19AA08 notice;
         notice.init();
-        notice.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+        notice.setFont(&UnknownB3C->Unknown400);
         notice.setRect(-137.0f, -35.0f, 295.0f, 70.0f);
         notice.setScale(1.0f, 1.0f);
         notice.Centred = 1;
@@ -558,7 +560,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
     int i = 0;
     int raised = 0;
     box.init();
-    box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+    box.setFont(&UnknownB3C->Unknown400);
     box.setRect(x, y, width, height);
     box.setScale(scale, lineHeight);
     if (dim) {
@@ -656,10 +658,10 @@ INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 void cFE3DScreen::drawHelp()
 {
     D_00295E90.SetDrawLayer(0xC);
-    drawHelpColumn(reinterpret_cast<const int*>(UnknownB28), -139, -61, 191, 97, 0, 1.0f, 0.75f);
+    drawHelpColumn(UnknownB28, -139, -61, 191, 97, 0, 1.0f, 0.75f);
     if (isObjectShown(0x362)) {
         D_00295E90.SetDrawLayer(0xF);
-        drawHelpColumn(reinterpret_cast<const int*>(UnknownB2C), -211, 170, 344, 40, 0, 0.8f, 0.65f);
+        drawHelpColumn(UnknownB2C, -211, 170, 344, 40, 0, 0.8f, 0.65f);
     }
     if (UnknownB38 && UnknownB38 != 8) {
         D_00295E90.SetDrawLayer(0xF);
@@ -732,11 +734,11 @@ INCLUDE_ASM("fe/fe3dscreen", findObject__11cFE3DScreeni);
 cFE3DObject* cFE3DScreen::findObject(int id)
 {
     if (id == -1) {
-        return reinterpret_cast<cFE3DObject*>(getCurrentObject());
+        return getCurrentObject();
     }
-    int* node = reinterpret_cast<int*>(UnknownB3C->Unknown4C8.find(id));
+    cFE3DLink* node = UnknownB3C->Unknown4C8.find(id);
     if (node) {
-        return reinterpret_cast<cFE3DObject*>(*node);
+        return node->Object;
     }
     return 0;
 }
@@ -744,7 +746,7 @@ cFE3DObject* cFE3DScreen::findObject(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", findObjectNode__11cFE3DScreeni);
 #ifdef SKIP_ASM
-int cFE3DScreen::findObjectNode(int id)
+cFE3DLink* cFE3DScreen::findObjectNode(int id)
 {
     return UnknownB3C->Unknown4C8.find(id);
 }
@@ -752,9 +754,9 @@ int cFE3DScreen::findObjectNode(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", getCurrentObject__11cFE3DScreen);
 #ifdef SKIP_ASM
-int cFE3DScreen::getCurrentObject()
+cFE3DObject* cFE3DScreen::getCurrentObject()
 {
-    return *UnknownB3C->Unknown4C8.Current;
+    return UnknownB3C->Unknown4C8.Current->Object;
 }
 #endif
 
@@ -762,7 +764,7 @@ INCLUDE_ASM("fe/fe3dscreen", getCursorObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 cFE3DObject* cFE3DScreen::getCursorObject(int index)
 {
-    return *reinterpret_cast<cFE3DObject**>(UnknownB3C->Unknown4C8.Unknown14[index]);
+    return UnknownB3C->Unknown4C8.Selected[index]->Object;
 }
 #endif
 
@@ -864,7 +866,7 @@ INCLUDE_ASM("fe/fe3dscreen", resetObjectMatrix__11cFE3DScreeni);
 void cFE3DScreen::resetObjectMatrix(int id)
 {
     cFE3DObject* object = findObject(id);
-    object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(&checkAligned(object->Unknown4C));
+    object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(&checkAligned(&object->Instance->m_fmTransform));
 }
 #endif
 
@@ -936,11 +938,11 @@ void cFE3DScreen::rotateObject(int id, float angle, const t4vect& axis)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", renderObject__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", renderObject__11cFE3DScreeniPC10tLightMats);
 #ifdef SKIP_ASM
-void cFE3DScreen::renderObject(int id, int value)
+void cFE3DScreen::renderObject(int id, const tLightMats* lights)
 {
-    findObject(id)->render(value);
+    findObject(id)->render(lights);
 }
 #endif
 
@@ -979,7 +981,7 @@ void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
     t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
     setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
-    drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(inst) + 0xC0),
+    drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&inst->UnknownC0),
                   reinterpret_cast<const t4Matrix*>(&matrix), &lights);
 }
 #endif
@@ -1002,7 +1004,7 @@ INCLUDE_ASM("fe/fe3dscreen", addObject__11cFE3DScreenii);
 void cFE3DScreen::addObject(int id, int value)
 {
     UnknownB3C->Unknown4C8.add(id);
-    reinterpret_cast<int*>(findObjectNode(id))[3] = value;
+    findObjectNode(id)->Layer = value;
 }
 #endif
 
@@ -1041,7 +1043,7 @@ INCLUDE_ASM("fe/fe3dscreen", func_0016E9C0__11cFE3DScreeniiiiiiiiiii);
 void cFE3DScreen::func_0016E9C0(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
     addObject(id, 0xB);
-    tFE3DNode* node = reinterpret_cast<tFE3DNode*>(getCurrentObject());
+    cFE3DObject* node = getCurrentObject();
     node->UnknownC4 = a;
     node->UnknownC8 = b;
     node->UnknownCC = c;
@@ -1982,12 +1984,12 @@ void cFE3DScreen::addIdleFrames(int frames)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_00170918__11cFE3DScreenii);
+INCLUDE_ASM("fe/fe3dscreen", func_00170918__11cFE3DScreenPCiT1);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_00170918(int a, int b)
+void cFE3DScreen::func_00170918(const int* beside, const int* under)
 {
-    UnknownB28 = a;
-    UnknownB2C = b;
+    UnknownB28 = beside;
+    UnknownB2C = under;
 }
 #endif
 

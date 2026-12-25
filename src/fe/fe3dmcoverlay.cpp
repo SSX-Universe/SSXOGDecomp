@@ -7,6 +7,7 @@
 #include "sound/bxaudio.h"
 #include "main/memcard.h"
 #include "fe/fe3dscreen.h"
+#include "fe/fe3dmodule.h"
 #include "main/gametable.h"
 extern cGameData gGameData;
 #include "bxassert.h"
@@ -137,11 +138,11 @@ void cFE3DMCOverlay::func_0016AF90()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayi);
+INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayP5cFont);
 #ifdef SKIP_ASM
 // 65.68%: checked against the assembly; the behaviour is the same; retail keeps the screen's address in a saved
 // register, so its frame is larger
-void cFE3DMCOverlay::draw(int arg)
+void cFE3DMCOverlay::draw(cFont* font)
 {
     int layer = D_002913B0.State.DrawLayer;
     drawManagerState();
@@ -193,7 +194,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
     D_00295E90.SetDrawLayer(0xC);
     cUnknown19AA08 box;
     box.init();
-    box.setFont(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
+    box.setFont(&overlay->Unknown174->Unknown400);
     box.setRect(x, y, w, h);
     box.setScale(scale, height);
     box.addText(text);
@@ -372,7 +373,7 @@ void cFE3DMCOverlay::drawCardWarning()
 {
     cUnknown19AA08 box;
     box.init();
-    box.setFont(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
+    box.setFont(&Unknown174->Unknown400);
     box.TextColour = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
                             1.0f, 1.0f);
     box.Centred = 1;
@@ -394,7 +395,7 @@ void cFE3DMCOverlay::drawMessage(const unsigned short* text)
     D_00295E90.SetDrawLayer(0x12);
     cUnknown19AA08 box;
     box.init();
-    box.setFont(reinterpret_cast<cFont*>(&Unknown174->Unknown400));
+    box.setFont(&Unknown174->Unknown400);
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(-211.0f, 170.0f, 344.0f, 40.0f);
@@ -415,7 +416,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
 {
-    Unknown178->openMessageBox(reinterpret_cast<cFont*>(&Unknown174->Unknown400), a, b, c, d);
+    Unknown178->openMessageBox(&Unknown174->Unknown400, a, b, c, d);
 }
 #endif
 

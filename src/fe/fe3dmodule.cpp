@@ -9,6 +9,8 @@
 #include "sound/bxaudio.h"
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
+#include "fe/fe3dmodule.h"
+#include "ai/ai.h"
 #include "main/gametable.h"
 #include "math/eamath.h"
 #include "render/unknown337fe8.h"
@@ -67,7 +69,6 @@ void func_001681A8();
 void debug_printf(const char* format, ...);
 extern "C" void loadCourse(cCourseData* table, int index);
 void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
-class cBoarder;
 extern "C" {
 void loadFrontEnd(tFE3DModule* module);
 void renderFrontEnd(tFE3DModule* module);
@@ -75,7 +76,7 @@ void func_001689B8(void* loader, int flags);
 int SYNCTASK_run(int mode);
 int MEM_totalunused(void);
 extern "C" void* func_0023BFF0(void* file, const char* name);
-void* __8cBoarder(void* memory);
+cBoarder* __8cBoarder(void* memory);
 }
 extern char D_002B0070[];
 t3Vector func_00166510(const tDrawMatrix* matrix);
@@ -96,63 +97,6 @@ struct tFE3DModelData { // descriptive name: what the loop over the level's mode
     char* Patches;
     char* Groups;
     char* Materials;
-};
-struct cModuleLoader { // the member at 0x40, a tUnknown1E8970 (descriptive name)
-    char Unknown0[0x324];
-    cModuleLoader() { reinterpret_cast<tUnknown1E8970*>(this)->init(); }
-    ~cModuleLoader() { func_001E9510(reinterpret_cast<tUnknown1E8970*>(this), 2); }
-};
-struct tFE3DRiderObject { // descriptive name: a rider, of which only the destructor is needed
-    virtual ~tFE3DRiderObject();
-};
-// The front-end module as its own code sees it; the screens read it as tFE3DModule (fe/fe3dscreen).
-class cUnknown165B58 {
-public:
-    /* 0x000 */ int Unknown0; // set when the front end is to be left
-    /* 0x004 */ int Unknown4; // what it was left with
-    /* 0x008 */ int Unknown8;
-    /* 0x00C */ float UnknownC;
-    /* 0x010 */ cMemoryBigFile Unknown10;
-    /* 0x028 */ cMemoryBigFile Unknown28;
-    /* 0x040 */ cModuleLoader Unknown40;
-    /* 0x364 */ tFE3DRiderObject* Unknown364[2];
-    /* 0x36C */ float Unknown36C;
-    /* 0x370 */ int Unknown370;
-    /* 0x374 */ float Unknown374;
-    /* 0x378 */ float Unknown378;
-    /* 0x37C */ float Unknown37C;
-    /* 0x380 */ float Unknown380;
-    /* 0x384 */ float Unknown384;
-    /* 0x388 */ float Unknown388;
-    /* 0x38C */ float Unknown38C;
-    /* 0x390 */ char Unknown390[0x3C];
-    /* 0x3CC */ cFont Unknown3CC;
-    /* 0x400 */ cFont Unknown400;
-    /* 0x434 */ cFont Unknown434;
-    /* 0x468 */ int Unknown468;
-    /* 0x46C */ int Unknown46C;
-    /* 0x470 */ int Unknown470;
-    /* 0x474 */ int Unknown474[2];
-    /* 0x47C */ int Unknown47C[2];
-    /* 0x484 */ int Unknown484;
-    /* 0x488 */ cFE3DScreen* Unknown488;
-    /* 0x48C */ cFE3DScreen* Unknown48C;
-    /* 0x490 */ char Unknown490[0x8];
-    /* 0x498 */ cFE3DObjectUnknown118 Unknown498;
-    /* 0x4B8 */ char Unknown4B8[0x4];
-    /* 0x4BC */ int Unknown4BC;
-    /* 0x4C0 */ char Unknown4C0[0x8];
-    /* 0x4C8 */ cFE3DObjectUnknown118 Unknown4C8;
-    /* 0x4E8 */ char Unknown4E8[0x4];
-    /* 0x4EC */ int Unknown4EC;
-    /* 0x4F0 */ float Unknown4F0;
-    /* 0x4F4 */ int Unknown4F4;
-
-    // The other fields below 0x364.
-    char& byte(int offset) { return reinterpret_cast<char*>(this)[offset]; }
-    cUnknown165B58();
-    ~cUnknown165B58();
-    int run();
 };
 #endif
 
@@ -242,19 +186,19 @@ int tweenInt(int from, int to)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", __14cUnknown165B58);
+INCLUDE_ASM("fe/fe3dmodule", __11tFE3DModule);
 #ifdef SKIP_ASM
 // 28.7%: checked against the assembly; the same final values; retail builds the camera at 0x374 as a member object
 // (first 1.6 at 0x38C and zeroes, overwritten by the body) before the fonts, so most code is in another order
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
-cUnknown165B58::cUnknown165B58()
+tFE3DModule::tFE3DModule()
 {
-    reinterpret_cast<cFE3DLink*>(&Unknown498)->func_001697D0();
-    reinterpret_cast<cFE3DLink*>(&Unknown4C8)->func_001697D0();
-    *reinterpret_cast<float*>(&byte(0x390)) = 100.0f;
-    *reinterpret_cast<int*>(&byte(0x394)) = 0;
-    *reinterpret_cast<int*>(&byte(0x3A4)) = 0;
-    *reinterpret_cast<int*>(&byte(0x3C8)) = 0;
+    Unknown498.func_001697D0();
+    Unknown4C8.func_001697D0();
+    Unknown390 = 100.0f;
+    Unknown394 = 0;
+    Unknown3A4 = 0;
+    Unknown3C8 = 0;
     Unknown46C = 0;
     Unknown374 = 0.0f;
     Unknown378 = -5000.0f;
@@ -263,14 +207,14 @@ cUnknown165B58::cUnknown165B58()
     Unknown384 = 0.0f;
     Unknown388 = 0.0f;
     Unknown38C = 0.7853982f;
-    byte(0x351) = 0;
-    byte(0x350) = 0;
+    Unknown351 = 0;
+    Unknown350 = 0;
     Unknown36C = 0.7853982f;
-    Unknown48C = 0;
-    Unknown488 = 0;
+    UnknownScreen48C = 0;
+    UnknownScreen488 = 0;
     *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x13C4) = 0;
     Unknown4F0 = 0.0f;
-    *reinterpret_cast<int*>(&byte(0x358)) = 0;
+    Unknown358 = 0;
     Unknown4BC = 0;
     Unknown4EC = 0;
     Unknown47C[0] = 0;
@@ -278,33 +222,33 @@ cUnknown165B58::cUnknown165B58()
     Unknown474[0] = 0;
     Unknown474[1] = 0;
     Unknown470 = 0;
-    *reinterpret_cast<int*>(&byte(0x360)) = -1;
+    Unknown360 = -1;
     Unknown484 = 1;
     Unknown4F4 = 1;
-    *reinterpret_cast<int*>(&byte(0x354)) = -1;
+    Unknown354 = -1;
     Unknown370 = 1;
     Unknown28.open("data/char/texps2.big", 0x10);
     Unknown10.open("data/char/mdlps2hi.big", 0x10);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", _$_14cUnknown165B58);
+INCLUDE_ASM("fe/fe3dmodule", _$_11tFE3DModule);
 #ifdef SKIP_ASM
 // 99.2%: the destructor of the member at 0x40 is not in line
 // Leaves the screens, stops the sound and frees the riders.
-cUnknown165B58::~cUnknown165B58()
+tFE3DModule::~tFE3DModule()
 {
-    if (Unknown488) {
-        Unknown488->func_00170AA0();
-        delete Unknown488;
-        Unknown488 = 0;
+    if (UnknownScreen488) {
+        UnknownScreen488->func_00170AA0();
+        delete UnknownScreen488;
+        UnknownScreen488 = 0;
     }
-    if (Unknown48C) {
-        Unknown48C->func_00170AA0();
-        delete Unknown48C;
-        Unknown48C = 0;
+    if (UnknownScreen48C) {
+        UnknownScreen48C->func_00170AA0();
+        delete UnknownScreen48C;
+        UnknownScreen48C = 0;
     }
-    reinterpret_cast<tFE3DModule*>(this)->unloadFrontEnd();
+    unloadFrontEnd();
     gpBXAudio->FrontEndPurge();
     for (int i = 0; i < 2; i++) {
         delete Unknown364[i];
@@ -314,18 +258,17 @@ cUnknown165B58::~cUnknown165B58()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", run__14cUnknown165B58);
+INCLUDE_ASM("fe/fe3dmodule", run__11tFE3DModule);
 #ifdef SKIP_ASM
 // 67.0%: checked against the assembly; registers and the layout of the main loop; agrees with retail when run (100 trials, 84% covered)
 // Runs the front end until it is left; returns what it was left with.
-int cUnknown165B58::run()
+int tFE3DModule::run()
 {
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670) & 1) {
+    if (gGameData.Unknown1670 & 1) {
         D_002852F8.func_001839D0(1);
         D_002852F8.func_001839D0(0);
     }
-    tFE3DModule* module = reinterpret_cast<tFE3DModule*>(this);
-    loadFrontEnd(module);
+    loadFrontEnd(this);
     Unknown0 = 0;
     Unknown4 = 0;
     if (!D_002C48B0) {
@@ -339,16 +282,16 @@ int cUnknown165B58::run()
         restoreAfterMovie();
     }
     gpBXAudio->FrontEndLoad();
-    int flags = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1670);
+    int flags = gGameData.Unknown1670;
     if (flags & 8) {
-        module->returnToScreen(5);
+        returnToScreen(5);
     } else if (flags & 0x10) {
         *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14F0) = 4;
-        module->returnToScreen(3);
+        returnToScreen(3);
     } else {
-        module->resetHistory();
-        cFE3DScreen* screen = module->createScreen(0);
-        Unknown488 = screen;
+        resetHistory();
+        cFE3DScreen* screen = createScreen(0);
+        UnknownScreen488 = screen;
         screen->func_0016DE18();
     }
     D_002852F8.endLoadModule();
@@ -363,23 +306,23 @@ int cUnknown165B58::run()
                 func_001681A8();
                 first = 0;
                 if (Unknown4EC != 1) {
-                    Unknown488->readInput(-1);
-                    Unknown488->readInput(0);
-                    Unknown488->readInput(1);
-                    int result = Unknown488->process();
+                    UnknownScreen488->readInput(-1);
+                    UnknownScreen488->readInput(0);
+                    UnknownScreen488->readInput(1);
+                    int result = UnknownScreen488->process();
                     if (result == 4) {
-                        module->goForward();
+                        goForward();
                         Unknown4EC = 1;
                         float time = getTweenValue();
-                        Unknown488->UnknownB48 = time;
+                        UnknownScreen488->UnknownB48 = time;
                     } else if (result == 3) {
-                        module->goBack();
+                        goBack();
                         Unknown4EC = 1;
                         float time = getTweenValue();
-                        Unknown488->UnknownB48 = time;
+                        UnknownScreen488->UnknownB48 = time;
                     }
                 }
-                Unknown488->animate();
+                UnknownScreen488->animate();
             } else {
                 if (Unknown0) {
                     break;
@@ -392,9 +335,9 @@ int cUnknown165B58::run()
         if (Unknown0) {
             break;
         }
-        module->updateAudio();
+        updateAudio();
         SYNCTASK_run(0);
-        renderFrontEnd(module);
+        renderFrontEnd(this);
     }
     D_002852F8.func_001839D0(0);
     return Unknown4;
@@ -528,10 +471,9 @@ INCLUDE_ASM("fe/fe3dmodule", renderFrontEnd);
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
 extern "C" void renderFrontEnd(tFE3DModule* module)
 {
-    char* bytes = reinterpret_cast<char*>(module);
-    int frames = D_002852F8.Unknown6DC - *reinterpret_cast<int*>(bytes + 8);
-    *reinterpret_cast<int*>(bytes + 8) = D_002852F8.Unknown6DC;
-    float& rate = *reinterpret_cast<float*>(bytes + 0xC);
+    int frames = D_002852F8.Unknown6DC - module->Unknown8;
+    module->Unknown8 = D_002852F8.Unknown6DC;
+    float& rate = module->UnknownC;
     if (frames > 0) {
         rate = rate * 0.95f + 60.0f / frames * 0.05f;
     }
@@ -544,17 +486,16 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     float width = D_002913B0.FrameWidth;
     float height = D_002913B0.FrameHeight;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
-    func_00131958(&D_00295E90, *reinterpret_cast<float*>(bytes + 0x36C), 1.0f, 7500.0f);
-    char* object = reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8));
-    t3Vector angles = func_00166510(reinterpret_cast<const tDrawMatrix*>(object + 0x50));
+    func_00131958(&D_00295E90, module->Unknown36C, 1.0f, 7500.0f);
+    t3Vector angles = func_00166510(&module->Unknown498.Current->Object->Unknown50);
     t4Vector eye(-50.0f, 0.0f, -30.0f, 1.0f);
-    float* kept = reinterpret_cast<float*>(bytes + 0x374);
+    float* kept = &module->Unknown374;
     kept[0] = eye.Vector.X;
     kept[1] = eye.Vector.Y;
     kept[2] = eye.Vector.Z;
-    float roll = -*reinterpret_cast<float*>(bytes + 0x388);
-    float pitch = -*reinterpret_cast<float*>(bytes + 0x384);
-    float yaw = -*reinterpret_cast<float*>(bytes + 0x380);
+    float roll = -module->Unknown388;
+    float pitch = -module->Unknown384;
+    float yaw = -module->Unknown380;
     t4Matrix view;
     for (int i = 0; i < 4; i++) {
         view.Rows[i] = t4Vector(i == 0 ? 1.0f : 0.0f, i == 1 ? 1.0f : 0.0f, i == 2 ? 1.0f : 0.0f,
@@ -568,7 +509,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     tDrawMatrix* matrix = D_00295E90.CurrentView;
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
     D_002913B0.setView(*matrix);
-    *reinterpret_cast<t3Vector*>(reinterpret_cast<char*>(**reinterpret_cast<int***>(bytes + 0x4A8)) + 0xFC) = angles;
+    *reinterpret_cast<t3Vector*>(module->Unknown498.Current->Object->UnknownFC) = angles;
     D_00295E90.SetTextureClamp(0);
     t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
     listGroupsNear(&gCourseData, &at, 5);
@@ -590,12 +531,12 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.SetDrawLayer(8);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
-    renderObjectList(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
+    renderObjectList(&module->Unknown4C8, &lights);
     module->UnknownScreen488->update();
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(0xC);
-    module->UnknownScreen488->draw(reinterpret_cast<int>(bytes + 0x434));
+    module->UnknownScreen488->draw(&module->Unknown434);
     module->UnknownScreen488->drawHelp();
     ASSERT(D_00295E90.mViewportStackIdx < 3);
     D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx + 1] = D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
@@ -612,8 +553,8 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_002913B0.setView(*D_00295E90.CurrentView);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
-    int& state = *reinterpret_cast<int*>(bytes + 0x4EC);
-    float& fade = *reinterpret_cast<float*>(bytes + 0x4F0);
+    int& state = module->Unknown4EC;
+    float& fade = module->Unknown4F0;
     int black = 0;
     int fading = 0;
     float shown = 0.0f;
@@ -624,7 +565,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
             debug_printf(D_002B0070);
             state = 3;
             module->switchScreen();
-            *reinterpret_cast<int*>(bytes + 8) = D_002852F8.Unknown6DC;
+            module->Unknown8 = D_002852F8.Unknown6DC;
         }
         fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
         if (module->Unknown4F4) {
@@ -759,9 +700,9 @@ extern "C" void drawFrameRate(tFE3DModule* module)
     colour.G = 0.15625f;
     colour.B = 0.05859375f;
     gShapeRenderer.setColour(colour);
-    text__5cFontiiPCce(reinterpret_cast<cFont*>(reinterpret_cast<char*>(module) + 0x3CC), 10, 34,
+    text__5cFontiiPCce(&module->Unknown3CC, 10, 34,
                        "framerate = %8.2f fps",
-                       static_cast<double>(*reinterpret_cast<float*>(reinterpret_cast<char*>(module) + 0xC)));
+                       static_cast<double>(module->UnknownC));
 }
 #endif
 
@@ -771,7 +712,7 @@ INCLUDE_ASM("fe/fe3dmodule", func_00167B88__11tFE3DModule);
 void tFE3DModule::func_00167B88()
 {
     Unknown498.add(0);
-    t3Vector v = matrixToAngles(&reinterpret_cast<cFE3DObject*>(*Unknown498.Current)->Unknown50);
+    t3Vector v = matrixToAngles(&Unknown498.Current->Object->Unknown50);
     Unknown388 = v.Vector.X;
     Unknown384 = v.Vector.Y;
     Unknown380 = v.Vector.Z;
@@ -785,7 +726,6 @@ INCLUDE_ASM("fe/fe3dmodule", loadFrontEnd);
 // and the lists.
 extern "C" void loadFrontEnd(tFE3DModule* module)
 {
-    char* bytes = reinterpret_cast<char*>(module);
     D_00295E90.func_00168750(0);
     loadCourse(&gCourseData, -1);
     char* level = reinterpret_cast<char*>(&gCourseData);
@@ -817,24 +757,23 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
         }
     }
     module->func_00167B88();
-    reinterpret_cast<cFont*>(bytes + 0x3CC)->loadFont("data/fonts/smlfont.sfn", 0);
-    reinterpret_cast<cFont*>(bytes + 0x434)->loadFont("data/fonts/fehemi.sfn", 0);
-    reinterpret_cast<cFont*>(bytes + 0x400)->loadFont("data/fonts/locale.sfn", 0);
-    *reinterpret_cast<float*>(bytes + 0x418) = 1.25f;
-    *reinterpret_cast<float*>(bytes + 0x41C) = 1.0f;
+    module->Unknown3CC.loadFont("data/fonts/smlfont.sfn", 0);
+    module->Unknown434.loadFont("data/fonts/fehemi.sfn", 0);
+    module->Unknown400.loadFont("data/fonts/locale.sfn", 0);
+    module->Unknown400.ScaleX = 1.25f;
+    module->Unknown400.ScaleY = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     SHAPE* shape = reinterpret_cast<SHAPE*>(func_0023BFF0(file, "blay"));
-    *reinterpret_cast<int*>(bytes + 0x468) = D_00295E90.AddTexture(shape, "blay", 0);
+    module->Unknown468 = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {
         char loader[0x10];
         *reinterpret_cast<char**>(loader + 4) = D_002B0258;
-        module->Unknown364[n] = reinterpret_cast<tFE3DRider*>(__8cBoarder(
-            operator new(0x8590, "FeBdr", 0x10)));
-        reinterpret_cast<tUnknown1E8970*>(loader)->initRiderTextures(reinterpret_cast<cBoarder*>(module->Unknown364[n]), 0);
+        module->Unknown364[n] = __8cBoarder(operator new(0x8590, "FeBdr", 0x10));
+        reinterpret_cast<tUnknown1E8970*>(loader)->initRiderTextures(module->Unknown364[n], 0);
         func_001689B8(loader, 2);
     }
-    reinterpret_cast<cFE3DList*>(bytes + 0x4C8)->remAll();
+    module->Unknown4C8.remAll();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
     listGroupsNear(&gCourseData, &position, 0x14);
     int used = MEM_totalunused();
@@ -1161,9 +1100,9 @@ void tFE3DModule::pushHistory()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001686C0__11tFE3DModulei);
+INCLUDE_ASM("fe/fe3dmodule", func_001686C0__11tFE3DModuleP5cFont);
 #ifdef SKIP_ASM
-void tFE3DModule::func_001686C0(int arg)
+void tFE3DModule::func_001686C0(cFont* font)
 {
 }
 #endif

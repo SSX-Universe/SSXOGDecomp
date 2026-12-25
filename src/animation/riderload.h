@@ -26,15 +26,16 @@ struct tPartFlags {
     void func_001E9448();
     void func_001E9480();
 };
+// The loader's first 0x10 bytes: its base, which the front end also makes on its own.
 class tUnknown1E9478 {
 public:
     void func_001E9478();
     void func_001E94C8();
-    void func_001E9528(int a, int b);
-    int Unknown00;
-    int Unknown04;
-    int Unknown08;
-    int Unknown0C;
+    void func_001E9528(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr);
+    tPartFlags Flags;
+    void* VTable; // D_002BBD20
+    cAsyncBigFile* Mgr;
+    cAsyncBigFile* MoreMgr;
 };
 // One of the eight slots (size 0x60; descriptive names).
 struct tUnknown1E9538Slot {
@@ -48,7 +49,7 @@ struct tUnknown1E9538Slot {
     char* MoreHandles[7];
 };
 // The loader (the AI manager's BoarderLoad). Size 0x310.
-class tUnknown1E8970 {
+class tUnknown1E8970 : public tUnknown1E9478 {
 public:
     void initRiderTextures(cBoarder* rider, int flag);
     void loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8* table, int* count);
@@ -57,10 +58,6 @@ public:
     void freeSlot(int index);
     int isSlotLoaded(int index);
     void func_001E9AE8(int index);
-    tPartFlags Flags;
-    void* VTable; // D_002BBD20
-    cAsyncBigFile* Mgr;
-    cAsyncBigFile* MoreMgr;
     tUnknown1E9538Slot Slots[8];
 };
 

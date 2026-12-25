@@ -6,6 +6,7 @@
 #include "render/unknown295e90.h"
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
+#include "fe/fe3dmodule.h"
 extern "C" void* STREAM_get(void* movie);
 extern "C" void STREAM_release(void* movie, void* frame);
 extern int gCheatSequencePos[12];
@@ -88,10 +89,6 @@ struct tFE3DSlot { // descriptive name
 };
 extern tFE3DSlot D_00280FE0[8];
 extern "C" int SYNCTASK_run(int mode);
-class tUnknown1E9478 {
-public:
-    void func_001E9528(int a, int b);
-};
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
 void shiftTweenTime(float delta, float period);
@@ -402,8 +399,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
 {
     UnknownBA0 = 0;
     UnknownBA4 = 0;
-    reinterpret_cast<tUnknown1E9478*>(reinterpret_cast<char*>(UnknownB3C) + 0x40)
-        ->func_001E9528(reinterpret_cast<int>(UnknownB3C) + 0x10, reinterpret_cast<int>(UnknownB3C) + 0x28);
+    UnknownB3C->Unknown40.func_001E9528(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
     UnknownB38 = 4;
     UnknownB90 = 0;
     UnknownBA8 = D_002852F8.Unknown6DC;
@@ -492,7 +488,7 @@ void cFE3DCharSelScreen::addScreenEntries()
         setEntries(D_00280F38, UnknownB3C->Unknown46C, -1);
     }
     UnknownB28 = 0;
-    UnknownB2C = reinterpret_cast<int>(D_00281020);
+    UnknownB2C = D_00281020;
     int player = UnknownB3C->Unknown46C;
     gGameData.setupSlot(player, getRiderForObject(getCursorId(player)));
     UnknownB90 = new ("3DCharObj", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
@@ -603,7 +599,7 @@ int cFE3DCharSelScreen::process()
         gpBXAudio->PlayFrontEndSelect();
         int player = UnknownB3C->Unknown46C;
         ASSERT(player < 2);
-        reinterpret_cast<int*>(UnknownB3C->Unknown474)[player] = 0;
+        UnknownB3C->Unknown474[player] = 0;
         UnknownB3C->func_00168030();
         return 3;
     } else if (buttons & 0x10) {
@@ -624,17 +620,17 @@ void cFE3DCharSelScreen::update()
 {
     cFE3DScreen::update();
     if (gAnimBankMan.updateStreaming()) {
-        cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(this) + 0xB90);
+        cFE3DBoardObject* view = UnknownB90;
         if (view) {
             int i = 1;
             do {
                 if (i == 2) {
-                    *reinterpret_cast<int*>(reinterpret_cast<char*>(view) + 0x2C0) = 1;
+                    view->Unknown2C0 = 1;
                 } else {
-                    *reinterpret_cast<int*>(reinterpret_cast<char*>(view) + 0x2C0) = 0;
+                    view->Unknown2C0 = 0;
                 }
                 view->func_00168BD8();
-                *reinterpret_cast<int*>(reinterpret_cast<char*>(view) + 0x2C0) = 0;
+                view->Unknown2C0 = 0;
             } while (i++ < 2);
         }
     }
@@ -642,13 +638,13 @@ void cFE3DCharSelScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", draw__18cFE3DCharSelScreeni);
+INCLUDE_ASM("_Unknown/tu_00170B68", draw__18cFE3DCharSelScreenP5cFont);
 #ifdef SKIP_ASM
-void cFE3DCharSelScreen::draw(int arg)
+void cFE3DCharSelScreen::draw(cFont* font)
 {
-    cFE3DRiderScreen::draw(arg);
-    UnknownB3C->func_001686C0(arg);
-    UnknownBA4->draw(arg);
+    cFE3DRiderScreen::draw(font);
+    UnknownB3C->func_001686C0(font);
+    UnknownBA4->draw(font);
 }
 #endif
 

@@ -124,7 +124,17 @@ struct tRacePlayer {
     /* 0x00 */ int Unknown00;
     /* 0x04 */ char Name[0x20];
     /* 0x24 */ int RiderRecord; // the rider's place in gRiderRecords; descriptive name
-    /* 0x28 */ char Unknown28[0x28];
+    // What the rider's model is made from (descriptive names).
+    /* 0x28 */ int Goofy;
+    /* 0x2C */ int BoardKind;
+    /* 0x30 */ int BoardTextureId;
+    /* 0x34 */ int SuitTextureId;
+    /* 0x38 */ int BodyModelId;
+    /* 0x3C */ int HeadTextureId;
+    /* 0x40 */ int HeadModelId;
+    /* 0x44 */ int Unknown44;
+    /* 0x48 */ float Unknown48;
+    /* 0x4C */ int Unknown4C;
     /* 0x50 */ int Unknown50;
     /* 0x54 */ signed char Rider;
     /* 0x55 */ char Unknown55[7];

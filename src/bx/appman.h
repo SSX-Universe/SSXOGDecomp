@@ -190,7 +190,7 @@ public:
     };
     /* 0x6E8 */ int Unknown6E8; // nonzero: the vertical blank reads the pads (SSX Tricky's Unknown72C is here)
     /* 0x6EC */ cGame* Game; // the running game
-    /* 0x6F0 */ class cUnknown165B58* Unknown6F0; // the front end
+    /* 0x6F0 */ struct tFE3DModule* Unknown6F0; // the front end
     /* 0x6F4 */ cLoadModule* Unknown6F4; // the loading screen
     /* 0x6F8 */ int Unknown6F8;
     /* 0x6FC */ char BuildDate[0x80]; // the build's name and date

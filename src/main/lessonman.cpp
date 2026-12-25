@@ -666,7 +666,7 @@ void cLessonMan::render()
         vector.Vector.Z = offset.Vector.Z;
         vector.Vector.W = 1.0f;
         matrix.translate(vector);
-        Rider->Model.func_001EF098(reinterpret_cast<int>(&matrix));
+        Rider->Model.func_001EF098(&matrix);
         Rider->Model.func_001EF0B0(2);
         func_00131838(graphics);
         int layer = draw->State.DrawLayer;
