@@ -20,12 +20,6 @@ struct tUnknownStartRow {
 extern tUnknownStartRow kCharacterStateAnims[];
 extern tRiderSequenceInfo D_002AEC68; // what a hair sequence's description starts as
 
-// The part of a played clip that its virtual (vtable at 0x1D0) frees it through.
-class cUnknownStateNode {
-public:
-    /* 0x000 */ char Unknown000[0x1D0];
-    virtual void unknownSlot1();
-};
 extern "C" void crossFadeClipState(cSkelSequenceList* list, cBoarderSequence* state, int frames);
 extern "C" int getMinFramesLeft(cSkelSequenceList* list);
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
@@ -254,7 +248,7 @@ int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list
         break;
     case 1:
         if (getMinFramesLeft(list) < 0) {
-            reinterpret_cast<cUnknownStateNode*>(state)->unknownSlot1();
+            state->release();
             return 0x1A6;
         }
         list->clearAllExpired();
@@ -272,7 +266,7 @@ int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list
         if (previous && desc->AnimCategory != 0xF) {
             list->fadeOutAll(3);
             fadeInClipState(previous, 3);
-            reinterpret_cast<cUnknownStateNode*>(state)->unknownSlot1();
+            state->release();
         } else {
             crossFadeClipState(list, state, frames);
         }

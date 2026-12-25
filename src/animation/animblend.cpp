@@ -495,15 +495,15 @@ INCLUDE_ASM("animation/animblend", advanceBlend__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
 void tUnknown1EAAF0::advanceBlend()
 {
-    ASSERT(Rate >= -1.0f);
-    Value += Rate;
-    if (Value >= 1.0f) {
-        Value = 1.0f;
-        Rate = 0.0f;
-    } else if (Value <= 0.0f) {
-        Rate = 0.0f;
-        Value = 0.0f;
-        Unknown24 = 1;
+    ASSERT(FadeSpeed >= -1.0f);
+    Weight += FadeSpeed;
+    if (Weight >= 1.0f) {
+        Weight = 1.0f;
+        FadeSpeed = 0.0f;
+    } else if (Weight <= 0.0f) {
+        FadeSpeed = 0.0f;
+        Weight = 0.0f;
+        HasExpired = 1;
     }
 }
 #endif
@@ -674,29 +674,29 @@ void tUnknown1EAC20::func_001EADB0(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EADD0__14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", reset__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
 // 80.00%: checked against the assembly; the behaviour is the same; retail stores 0x8 last, in the delay slot.
-void tUnknown1EAAF0::func_001EADD0()
+void tUnknown1EAAF0::reset()
 {
-    Unknown20 = 0;
-    *reinterpret_cast<unsigned int*>(&Unknown18) = 0xFFFFFFFF;
-    Unknown10 = 1.0f;
-    Unknown24 = 0;
+    IsLooping = 0;
+    GraftingMask = 0xFFFFFFFF;
+    FrameRateFactor = 1.0f;
+    HasExpired = 0;
     Unknown28 = 0;
-    Unknown2C = 0;
-    Rate = 0.0f;
-    Unknown14 = 0;
+    HasExtras = 0;
+    FadeSpeed = 0.0f;
+    HeadingOffset = 0;
     Previous = 0;
     Next = 0;
-    Unknown1C = 0;
-    Value = 1.0f;
+    JointCount = 0;
+    Weight = 1.0f;
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EAE18__14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", release__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
-void tUnknown1EAAF0::func_001EAE18()
+void tUnknown1EAAF0::release()
 {
 }
 #endif
@@ -706,6 +706,6 @@ INCLUDE_ASM("animation/animblend", __14tUnknown1EAAF0);
 // 95.00%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq.
 tUnknown1EAAF0::tUnknown1EAAF0()
 {
-    tUnknown1EAAF0::func_001EADD0();
+    tUnknown1EAAF0::reset();
 }
 #endif

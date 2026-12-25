@@ -96,15 +96,14 @@ struct tUnknownClipFlags {
 
 // A clip being played (constructor 0x149138, vtable pointer at 0x1D0). The members up to 0x1D0 are those of the
 // unsplit base classes (tUnknown1EAAF0, tUnknown1EAC20).
-// One joint's three angles, as a clip's frames hold them (descriptive names).
-struct tJointAngles {
-    short X;
-    short Y;
-    short Z;
-};
-
-class cBoarderSequence {
+class cBoarderSequence : public tUnknown1EAAF0 {
 public:
+    // Its virtual table is at 0x2AC230.
+    virtual void release(); // back to the pool
+    virtual void reset();
+    virtual void writeToReplayFrame(cBxReplayFrame* frame);
+    virtual void readFromReplayFrame(cBxReplayFrame* frame);
+    void init(); // descriptive: what the constructor does after its members
     // As a node of its list's ring (ai/sequencelist.h).
     tUnknown1EAC20* ring() { return reinterpret_cast<tUnknown1EAC20*>(this); }
     int isEvent14JustSet();
@@ -173,23 +172,6 @@ public:
     void fadeOut(int frames);
     const int* words() const { return reinterpret_cast<const int*>(&Flags); } // the flags as two words
 
-    /* 0x000 */ char Unknown000[8]; // the replay record's size and marker
-    /* 0x008 */ float Weight;
-    /* 0x00C */ float FadeSpeed;
-    /* 0x010 */ float FrameRateFactor;
-    /* 0x014 */ float HeadingOffset;
-    /* 0x018 */ int GraftingMask;
-    /* 0x01C */ char JointCount;
-    /* 0x020 */ int IsLooping;
-    /* 0x024 */ int HasExpired;
-    /* 0x028 */ int Unknown28;
-    /* 0x02C */ int HasExtras; // descriptive name
-    /* 0x030 */ cBoarderSequence* Previous;
-    /* 0x034 */ cBoarderSequence* Next;
-    /* 0x038 */ tJointAngles Joints[22]; // descriptive name: the pose the sequence blends to
-    /* 0x0BC */ t3Vector Extras[22];     // descriptive name: the joints' offsets
-    /* 0x1C4 */ t3Vector Position;       // descriptive name: the root's
-    /* 0x1D0 */ const void* VtablePtr;
     /* 0x1D4 */ int Unknown1D4; // the start of the 0x4C bytes a replay keeps
     /* 0x1D8 */ int Unknown1D8;
     /* 0x1DC */ int Id; // the clip's id

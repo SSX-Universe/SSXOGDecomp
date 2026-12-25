@@ -297,7 +297,7 @@ int FILE_loadpack(const char*, int);
 // The constructors the rider's model builds with (ai/boarder has them in line too).
 inline tUnknown1EAAF0::tUnknown1EAAF0()
 {
-    tUnknown1EAAF0::func_001EADD0();
+    tUnknown1EAAF0::reset();
 }
 inline tRiderModelSkeleton::tRiderModelSkeleton()
 {

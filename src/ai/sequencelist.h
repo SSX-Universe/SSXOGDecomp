@@ -27,7 +27,7 @@ public:
 // The sequence base's constructor, which retail has in line wherever one is made.
 inline tUnknown1EAAF0::tUnknown1EAAF0()
 {
-    tUnknown1EAAF0::func_001EADD0();
+    tUnknown1EAAF0::reset();
 }
 
 class cSkelSequenceNodes {
