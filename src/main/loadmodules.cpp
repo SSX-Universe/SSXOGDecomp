@@ -17,7 +17,7 @@ struct tLoadApplication {
 
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
 float fCos(float x); // the cosine
-SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
+extern "C" SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
 extern char D_002C58A0[]; // "blay"
 #ifdef SKIP_ASM
 static inline float clampColour(float value, float max)

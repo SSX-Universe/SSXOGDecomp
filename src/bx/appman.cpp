@@ -27,7 +27,7 @@ void sprintf(char* dest, const char* format, ...);
 int func_0023BA54(const void* source, int size); // reads size bytes at any alignment
 void func_0023BA9C(void* dest, int value, int size); // and writes them
 int MEM_checksum(const void* data, int size); // a checksum
-SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
+extern "C" SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
 }
 
 void reportUsedMemory();

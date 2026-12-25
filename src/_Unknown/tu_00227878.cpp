@@ -63,6 +63,7 @@ struct SNDGRAPH {
 
 extern SNDGRAPH* D_0029A7E8[8];
 extern "C" {
+char* libc__strcpy_newlib_(char* to, const char* from);
 int SNDI_getb(const void* src, int size); // reads size bytes, the low one first
 int func_0022E9E0(int stream, int holdtime, const char* name, int offset);
 void func_00227878(int index);
@@ -205,7 +206,7 @@ extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadt
         graph->requests[i].request = -1;
         graph->requests[i].node = 0;
     }
-    strcpy(graph->name, name);
+    libc__strcpy_newlib_(graph->name, name);
     graph->stream = SNDSTRM_create(opts, requests, packets, streammem, size);
     if (graph->stream < 0) {
         return graph->stream;

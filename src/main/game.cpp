@@ -79,7 +79,7 @@ public:
 };
 extern "C" {
 // Not named yet, in units that are not split.
-void stopScript(cBxCamera* camera);
+extern "C" void stopScript(cBxCamera* camera);
 void func_0015C980();
 }
 extern tRaceRoster D_0027B810;
@@ -291,7 +291,7 @@ public:
 };
 extern "C" {
 void func_0021BE10(cWorldConf* courses);
-void loadCourse(cCourseData* table, int course);
+extern "C" void loadCourse(cCourseData* table, int course);
 void func_001934D0(cReplay* replay, int riders);
 }
 

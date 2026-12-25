@@ -150,8 +150,8 @@ void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float
 void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
 void PopViewport(cUnknown295E90* graphics);
-void func_00131838(cUnknown295E90* graphics);
-void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
+extern "C" void func_00131838(cUnknown295E90* graphics);
+extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 }
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
 

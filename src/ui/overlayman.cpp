@@ -41,7 +41,7 @@ extern c2DRender gShapeRenderer;
 
 extern "C" {
 void* func_00237408(const char* file, int flags); // opens a shape file
-SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
+extern "C" SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
 // Gives the display its textures (unwritten; 0x1A3D20).
 void func_001A3D20(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
                    int wrm3);
@@ -3075,7 +3075,7 @@ INCLUDE_ASM("ui/overlayman", setupRaceResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 // 74.2%: checked against the assembly; merges the branches differently; registers
 struct tTrickName;
-void gGenTrickName(char* text, const tTrickName* trick);
+extern "C" void gGenTrickName(char* text, const tTrickName* trick);
 extern "C" int addStatRows(cScreenOverlay* overlay, const int* record, int row);
 // Sets up the race results: the prompts, the riders' table, the winners' highlight and the column positions.
 void cRaceResultsOverlay::setupRaceResults()

@@ -62,7 +62,7 @@ static inline t3Vector xyz(const t4Vector& v)
 
 INCLUDE_ASM("camera/camdata", func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
 #ifdef SKIP_ASM
-// 74.40%: checked against the assembly; the behaviour is the same; registers and the order of the matrix and vector
+// 76.8%: checked against the assembly; the behaviour is the same; registers and the order of the matrix and vector
 // arithmetic differ.
 // Places the shot's camera: behind the target it follows, or where the file says. snap: at once, not smoothly. Whether
 // the course was in the way.
@@ -77,7 +77,7 @@ int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
             distance += Values->BoostDistance * boarderSize(targets[Values->Target].Boarder);
         }
         offset += t3Vector(0.0f, -distance, 0.0f);
-        t3Matrix rotation = t3Matrix::Identity;
+        t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
         float pitch = Values->Pitch;
         if (Values->TipsWithTarget == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
             shot->HasTargetDirection = CAMSHOTVALUE_1;
@@ -116,7 +116,7 @@ int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
         offset = rotation * offset;
 
         follows = 0;
-        rotation = t3Matrix::Identity;
+        rotation = t3Matrix(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
         float yaw = Values->Yaw;
         if (Values->MirrorsForGoofy == 1 && boarderReversed(targets[Values->Target].Boarder)) {
             yaw = func_0015BEC0(3.1415927f, yaw) + 3.1415927f;

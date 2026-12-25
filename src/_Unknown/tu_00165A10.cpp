@@ -63,7 +63,7 @@ void func_00170C30();
 int func_00170F50(const char* name);
 void func_001681A8();
 void debug_printf(const char* format, ...);
-void loadCourse(cCourseData* table, int index);
+extern "C" void loadCourse(cCourseData* table, int index);
 void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
 class tUnknown1E8970 {
 public:
@@ -77,13 +77,13 @@ void func_001665D0(tFE3DModule* module);
 void func_001689B8(void* loader, int flags);
 int SYNCTASK_run(int mode);
 int MEM_totalunused(void);
-void* func_0023BFF0(void* file, const char* name);
+extern "C" void* func_0023BFF0(void* file, const char* name);
 void* __8cBoarder(void* memory);
 }
 extern char D_002B0070[];
 t3Vector func_00166510(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
-void func_00131838(cUnknown295E90* graphics);
+extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void PopViewport(cUnknown295E90* manager);
 extern "C" void func_00169E50(cFE3DList* list, tLightMats* lights);
 extern "C" void clipGroups(cCourseData* table, const t4Vector* position, float distance);
