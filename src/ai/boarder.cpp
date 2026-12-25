@@ -98,7 +98,7 @@ struct tBoarderPlayer {
     /* 0x18 */ float Unknown18;
 };
 void debug_printf(const char* format, ...);
-int func_0014CD18(int player, int anim, int arg, int layer);
+int playBoarderClip(int player, int anim, int arg, int layer);
 
 #include "render/unknown295e90.h"
 
@@ -334,10 +334,10 @@ extern int kTrickInputs[][3][15];
 unsigned int _AIrand();
 extern "C" void func_00104978(cBoarder* rider);
 extern "C" {
-void func_0014C020(void* player, float value);
+void updateBoarderAnim(void* player, float value);
 void func_0014C0F0(void* player);
-void func_0014BF30(void* player, cBxReplayFrame* data);
-void func_0014BF88(void* player, cBxReplayFrame* data);
+void writeBoarderAnimStates(void* player, cBxReplayFrame* data);
+void readBoarderAnimStates(void* player, cBxReplayFrame* data);
 }
 #endif
 
@@ -733,10 +733,10 @@ INCLUDE_ASM("ai/boarder", func_001057D0__8cBoarder);
 void cBoarder::func_001057D0()
 {
     if (Unknown6CF4) {
-        func_0014C020(Unknown6CF4, 1.0f);
+        updateBoarderAnim(Unknown6CF4, 1.0f);
     }
     if (Unknown6CF8) {
-        func_0014C020(Unknown6CF8, 1.0f);
+        updateBoarderAnim(Unknown6CF8, 1.0f);
     }
 }
 #endif
@@ -885,10 +885,10 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     int players[2] = { Unknown6CF4 != 0, Unknown6CF8 != 0 };
     data->write(reinterpret_cast<const char*>(players), 8);
     if (Unknown6CF4) {
-        func_0014BF30(Unknown6CF4, data);
+        writeBoarderAnimStates(Unknown6CF4, data);
     }
     if (Unknown6CF8) {
-        func_0014BF30(Unknown6CF8, data);
+        writeBoarderAnimStates(Unknown6CF8, data);
     }
     AirPredictor.writeToReplayFrame(data);
     getScoring()->func_00138460(data);
@@ -928,11 +928,11 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     data->read(reinterpret_cast<char*>(players), 8);
     if (players[0]) {
         ASSERT(Unknown6CF4 != 0);
-        func_0014BF88(Unknown6CF4, data);
+        readBoarderAnimStates(Unknown6CF4, data);
     }
     if (players[1]) {
         ASSERT(Unknown6CF8 != 0);
-        func_0014BF88(Unknown6CF8, data);
+        readBoarderAnimStates(Unknown6CF8, data);
     }
     AirPredictor.func_0010E648(data);
     getScoring()->func_00138488(data);
@@ -1741,11 +1741,11 @@ void cBoarder::func_00107AF0(int flag)
         player->Unknown18 = 3.1415927f - whole * 6.2831855f;
     }
     if (flag) {
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0, 0, 5);
         GateRock.set(1.0f);
         KneeOffset = func_0010AF30();
     } else {
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0xE, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0xE, 0, 5);
     }
     if (Unknown6CF8) {
         func_001512F0(Unknown6CF8);
@@ -2343,7 +2343,7 @@ void cBoarder::func_00109448(const t4Vector& position, const t4Vector& velocity,
         setMotionState(1);
         setControlState(13);
         if (Unknown6CF4) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5);
         }
         AirPredictor.startLaunchIntoAir();
         TweakState = 3;

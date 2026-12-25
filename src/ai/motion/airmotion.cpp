@@ -193,7 +193,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
         Crouch.set(1.0f);
         Brake.clear();
         Lean.clear();
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
         setControlState(0xC);
     } else if (BoardKind == 2) {
         if (backwards) {
@@ -204,39 +204,39 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
             SlipDir = -SlipDir;
             DigDir = -DigDir;
             if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
             } else {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
             }
             setControlState(0xB);
         } else if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6F, 0, 5);
             setControlState(0xB);
         } else if (hard) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6D, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6D, 0, 5);
             setControlState(0xB);
         } else if (leaning) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x71, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x71, 0, 5);
             setControlState(0xB);
         } else {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
             setControlState(0xC);
         }
     } else if (leaning || hard) {
         if (backwards) {
             if (leaning) {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x72, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x72, 0, 5);
             } else {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6E, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6E, 0, 5);
             }
         } else if (leaning) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x71, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x71, 0, 5);
         } else {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x6D, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x6D, 0, 5);
         }
         setControlState(0xB);
     } else {
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x34, 0, 5);
         setControlState(0xC);
     }
 }

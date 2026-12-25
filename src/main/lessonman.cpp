@@ -36,7 +36,7 @@
 
 class cUnknown146910 {
 public:
-    void func_00146EC8();
+    void streamLessonBanks();
 
     char Unknown00[0x20]; // larger than small data
 };
@@ -143,7 +143,7 @@ static inline cBackdropOverlay* backdrop()
 }
 
 extern "C" {
-void func_0014C020(void* player, float value);
+void updateBoarderAnim(void* player, float value);
 void func_0014C0F0(void* player);
 void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
@@ -1007,7 +1007,7 @@ void cLessonIntroHandler::OnGainState(cLessonMan& man)
         clip = D_002C4130[BXrand() & 1];
         break;
     }
-    func_0014CD18(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
+    playBoarderClip(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
     if (characterOf(man.Rider) != 1) {
         man.Unknown3C = 1;
     }
@@ -1019,9 +1019,9 @@ INCLUDE_ASM("main/lessonman", OnUpdate__19cLessonIntroHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonIntroHandler::OnUpdate(cLessonMan& man)
 {
-    func_0014C020(man.Rider->Unknown6CF4, 1.0f);
+    updateBoarderAnim(man.Rider->Unknown6CF4, 1.0f);
     func_0014C0F0(man.Rider->Unknown6CF4);
-    if (playerOf(man.Rider)->func_00150F10()) {
+    if (playerOf(man.Rider)->isClipFinished()) {
         man.Unknown3C = 0;
         man.func_0012FF48(3);
     }
@@ -1101,19 +1101,19 @@ void cLessonPracticeHandler::OnUpdate(cLessonMan& man)
                 clip = D_002AA148[BXrand() % 3];
                 break;
             }
-            func_0014CD18(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(man.Rider->Unknown6CF4), clip, 0, 5);
             if (characterOf(man.Rider) != 1) {
                 man.Unknown3C = 1;
             }
-        } else if (playerOf(man.Rider)->func_00150F10()) {
+        } else if (playerOf(man.Rider)->isClipFinished()) {
             man.Unknown3C = 0;
         } else {
-            func_0014C020(man.Rider->Unknown6CF4, 1.0f);
+            updateBoarderAnim(man.Rider->Unknown6CF4, 1.0f);
             func_0014C0F0(man.Rider->Unknown6CF4);
         }
         man.Unknown2E0 += 1.0f / 60.0f;
         if (man.Unknown2E0 >= 8.0f) {
-            if (playerOf(man.Rider)->func_00150F10()) {
+            if (playerOf(man.Rider)->isClipFinished()) {
                 man.Unknown3C = 0;
                 man.func_0012FF48(6);
             }
@@ -1192,7 +1192,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cLoadLessonHandler::OnGainState(cAI& ai)
 {
-    D_002795B8.func_00146EC8();
+    D_002795B8.streamLessonBanks();
     ai.IsLoading = 1;
 }
 #endif

@@ -79,7 +79,7 @@ extern t4Vector D_002C8050;
 extern tRGB D_002C8060;
 extern tRGB D_002C8070;
 extern tRGB D_002C8080;
-extern "C" void func_0014C020(void* player, float value);
+extern "C" void updateBoarderAnim(void* player, float value);
 extern "C" void func_0014C0F0(void* player);
 extern cUnknown146910 D_002795B8;
 class tUnknown1EE3E8 {
@@ -101,7 +101,7 @@ extern int D_00283C30[];
 extern int D_00283C40[];
 extern int D_00283C60[];
 extern "C" int sprintf(char* buffer, const char* format, ...);
-void func_0014CD18(int player, int clip, int a, int b);
+void playBoarderClip(int player, int clip, int a, int b);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
 // The parts' flags (_Unknown/tu_001E8970), passed to the loader by value.
@@ -138,7 +138,7 @@ void func_001EF940(int unused, int channel);
 void func_001EF950(int unused, int channel);
 class cUnknown151980 {
 public:
-    int func_00150F10();
+    int isClipFinished();
 };
 struct tFE3DRider { // only what the board object reads; descriptive name
     char Unknown0[0x6C4C];
@@ -1305,7 +1305,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017AB70__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 int cFE3DBoardObject::func_0017AB70()
 {
-    return Unknown334->UnknownB3C->Unknown364[Unknown298]->Unknown6CF4->func_00150F10();
+    return Unknown334->UnknownB3C->Unknown364[Unknown298]->Unknown6CF4->isClipFinished();
 }
 #endif
 
@@ -1434,7 +1434,7 @@ void cFE3DBoardObject::func_0017ABC8()
         }
         break;
     }
-    func_0014CD18(reinterpret_cast<int>(rider->Unknown6CF4), clip, 0, 5);
+    playBoarderClip(reinterpret_cast<int>(rider->Unknown6CF4), clip, 0, 5);
 }
 #endif
 
@@ -1530,7 +1530,7 @@ void cFE3DBoardObject::func_0017ADA8()
         }
         break;
     }
-    func_0014CD18(reinterpret_cast<int>(rider->Unknown6CF4), clip, 0, 5);
+    playBoarderClip(reinterpret_cast<int>(rider->Unknown6CF4), clip, 0, 5);
 }
 #endif
 
@@ -1701,7 +1701,7 @@ void cFE3DBoardObject::func_0017BD48()
     tFE3DRider* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
     if (rider->Unknown6C4C) {
         if (rider->Unknown6CF4) {
-            func_0014C020(rider->Unknown6CF4, 1.0f);
+            updateBoarderAnim(rider->Unknown6CF4, 1.0f);
             func_0014C0F0(rider->Unknown6CF4);
         }
         return;
@@ -2512,7 +2512,7 @@ void cFE3DCharCustScreen::func_0016CF38()
         if (UnknownBC8) {
             UnknownBC8->func_001748C0();
         }
-        if (D_002795B8.func_00146C50()) {
+        if (D_002795B8.updateStreaming()) {
             cFE3DBoardObject* board = UnknownB90;
             if (board) {
                 for (int i = 1; i <= 2; i++) {

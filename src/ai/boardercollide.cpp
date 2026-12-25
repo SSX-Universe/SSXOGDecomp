@@ -321,9 +321,9 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
     }
     if (ControlState == 3 || ControlState == 0xE) {
         if (Forward * normal > 0.70710701f) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x74, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x74, 0, 5);
         } else if (Forward * normal < -0.70710701f) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x73, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x73, 0, 5);
         } else {
             float side = Side * normal;
             int isSlow = 0;
@@ -341,18 +341,18 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
                         value->Unknown08 = height;
                         value->Unknown0C = 0.0f;
                     }
-                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x78, 0, 5);
+                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x78, 0, 5);
                 } else {
-                    func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x76, 0, 5);
+                    playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x76, 0, 5);
                 }
             } else if (isSlow) {
                 float height = kBumpSpins[_AIrand() % 5];
                 tStumbleValue* value = stumbleOf(Handler);
                 value->Unknown08 = height;
                 value->Unknown0C = 0.0f;
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x77, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x77, 0, 5);
             } else {
-                func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x75, 0, 5);
+                playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x75, 0, 5);
             }
         }
         setControlState(2);

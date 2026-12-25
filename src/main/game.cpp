@@ -68,8 +68,8 @@ public:
 
 class cUnknown146910 { // _Unknown/tu_00145CC8
 public:
-    void func_00146B60(int unused);
-    void func_00147088();
+    void unloadBanks(int unused);
+    void loadRaceBanks();
 };
 class cUnknownGame34 { // the fence meshes (object/objnodes)
 public:
@@ -520,7 +520,7 @@ cGame::~cGame()
     delete reinterpret_cast<cUnknownGame34*>(Unknown34);
     purge__9cBlockMan(&gBlockMan);
     D_002913B0.Unknown298 = 1;
-    reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00146B60(1);
+    reinterpret_cast<cUnknown146910*>(D_002795B8)->unloadBanks(1);
 }
 #endif
 
@@ -904,7 +904,7 @@ void cGame::func_00189820()
             OverlayMan->func_001A32E0(gGameData.Unknown1668);
             OverlayMan->showOverlay(9, -1);
             OverlayMan->getReplayOverlay()->func_001E5608(1);
-            reinterpret_cast<cUnknown146910*>(D_002795B8)->func_00147088();
+            reinterpret_cast<cUnknown146910*>(D_002795B8)->loadRaceBanks();
         }
     }
 }

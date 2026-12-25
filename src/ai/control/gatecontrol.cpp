@@ -31,7 +31,7 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
                 camera->func_0015DA00("RaceStarted2");
             }
         }
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 3, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 3, 0, 5);
         setMotionState(6);
         setControlState(0x12);
     }
@@ -44,9 +44,9 @@ void cGetupFromSitControl::update(const tControlCmd& cmd)
 {
     cUnknown151980* player = reinterpret_cast<cUnknown151980*>(Unknown6CF4);
     int anim = player->Unknown08;
-    if (anim == 0x34 || anim == 0x50 || player->func_00150F10()) {
+    if (anim == 0x34 || anim == 0x50 || player->isClipFinished()) {
         if (anim != 0x50) {
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x50, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x50, 0, 5);
         }
         setControlState(3);
         setMotionState(MS_Ground);
@@ -166,7 +166,7 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
     KneeOffset = func_0010AF30();
     float scale = Entry->Stats[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f;
     if (anim == 0) {
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 1, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 1, 0, 5);
         GateRock.RateSlide(1.0f, scale * 4.437673f * 0.2146618f);
     } else if (anim != 1) {
         setMotionState(2);

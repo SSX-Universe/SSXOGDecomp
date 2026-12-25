@@ -158,10 +158,10 @@ void cRailSlideControl::gainFocus(int previous)
                 player->setHeadingOffset(heading - 1.5707964f);
             }
             RailslideMode = 4;
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
         } else {
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(heading - 1.5707964f);
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
         }
     } else if (RailslideMode == 4) {
         rotateOrientation(Up, 1.5707964f);
@@ -175,13 +175,13 @@ void cRailSlideControl::gainFocus(int previous)
                 player->setHeadingOffset(heading + 1.5707964f);
             }
             RailslideMode = 3;
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
         } else {
             reinterpret_cast<cUnknown151980*>(Unknown6CF4)->setHeadingOffset(heading + 1.5707964f);
-            func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
         }
     } else {
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x94, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x94, 0, 5);
     }
 }
 #endif
@@ -216,7 +216,7 @@ void cRailSlideControl::update(const tControlCmd& cmd)
                 setControlState(0xE);
             }
         }
-    } else if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150F10()) {
+    } else if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->isClipFinished()) {
         func_0013E120();
     }
     if (stick.Reset) {
@@ -252,7 +252,7 @@ void cRailSlideControl::func_0013E120()
     switch (cRailSlideControlState::RailTurn) {
     case 3:
         RailslideMode = 1;
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x94, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x94, 0, 5);
         break;
     case 4:
         if (BoardKind == 2) {
@@ -264,15 +264,15 @@ void cRailSlideControl::func_0013E120()
             player->Unknown0C = 1;
         }
         RailslideMode = 2;
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x95, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x95, 0, 5);
         break;
     case 2:
         RailslideMode = 3;
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x96, 0, 5);
         break;
     case 1:
         RailslideMode = 4;
-        func_0014CD18(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
+        playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x97, 0, 5);
         break;
     case 0:
         break;
@@ -308,19 +308,19 @@ void func_0013E220(cRailSlideControl* control, bool side)
         switch (control->RailslideMode) {
         case 0:
         case 1:
-            func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x98, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x98, 0, 5);
             control->cRailSlideControlState::RailTurn = 2;
             break;
         case 2:
-            func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9B, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9B, 0, 5);
             control->cRailSlideControlState::RailTurn = 1;
             break;
         case 3:
-            func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9D, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9D, 0, 5);
             control->cRailSlideControlState::RailTurn = 4;
             break;
         case 4:
-            func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9E, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9E, 0, 5);
             control->cRailSlideControlState::RailTurn = 3;
             break;
         }
@@ -331,19 +331,19 @@ void func_0013E220(cRailSlideControl* control, bool side)
         switch (control->RailslideMode) {
         case 0:
         case 1:
-            func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9A, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9A, 0, 5);
             control->cRailSlideControlState::RailTurn = 1;
             break;
         case 2:
-            func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x99, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x99, 0, 5);
             control->cRailSlideControlState::RailTurn = 2;
             break;
         case 3:
-            func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9C, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9C, 0, 5);
             control->cRailSlideControlState::RailTurn = 3;
             break;
         case 4:
-            func_0014CD18(reinterpret_cast<int>(control->Unknown6CF4), 0x9F, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(control->Unknown6CF4), 0x9F, 0, 5);
             control->cRailSlideControlState::RailTurn = 4;
             break;
         }

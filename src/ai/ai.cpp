@@ -81,15 +81,15 @@ void seedAIRandom(unsigned int seed);
 class cUnknown146910 {
 public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
-    int func_00146B60(int arg);
-    int func_00146C50();
-    int func_00146DF0();
-    int func_00146FB0();
+    int unloadBanks(int arg);
+    int updateStreaming();
+    int streamRaceBanks();
+    int loadLessonBanks();
 };
 extern cUnknown146910 D_002795B8;
-void func_00147138(void* self, int arg);
-void func_00147438(void* self);
-extern "C" void func_00147440(void* self);
+void loadStartGateBanks(void* self, int arg);
+void streamStartGateBanks(void* self);
+extern "C" void streamFinishBanks(void* self);
 extern "C" int SYNCTASK_run(int arg);
 
 // The settings object's race through a pointer: retail builds the object's address and adds 0x1278 to it.
@@ -137,7 +137,7 @@ void func_001E9510(tUnknown1E8970* loader, int flags);
 extern "C" void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void debug_printf(const char* format, ...);
 extern "C" void func_00103DF8(cRaceHandler* handler, cAI& ai);
-extern "C" void func_0014CB38(void* player);
+extern "C" void updateBoarderPose(void* player);
 extern "C" int func_00154078(cGameData* table);
 int func_00159328(int arg, int track);
 int func_00159388(int place);
@@ -280,7 +280,7 @@ void cAI::func_00100570()
     }
     AsyncFile1.close();
     AsyncFile0.close();
-    D_002795B8.func_00146B60(0);
+    D_002795B8.unloadBanks(0);
 }
 #endif
 
@@ -349,12 +349,12 @@ void cAI::func_001006F0(int load, int restart)
     }
     if (isLessonMode()) {
         if (load && !restart) {
-            D_002795B8.func_00146FB0();
+            D_002795B8.loadLessonBanks();
         }
         setAIState(AIS_LoadLesson);
     } else {
         if (load && !restart) {
-            func_00147138(&D_002795B8, 1);
+            loadStartGateBanks(&D_002795B8, 1);
         }
         setAIState(AIS_PreRace);
         if (load && !restart && PreRaceHandler.func_00101818()) {
@@ -712,7 +712,7 @@ void cAI::func_001014F0(int arg)
             }
         }
     }
-    int result = D_002795B8.func_00146C50();
+    int result = D_002795B8.updateStreaming();
     int showing = soundBankState() != 2;
     if (result && done && showing) {
         D_002852F8.getGame()->OverlayMan->func_001A32C8(8, -1);
@@ -911,7 +911,7 @@ INCLUDE_ASM("ai/ai", func_00101D28__15cPreRaceHandlerR3cAI);
 void cPreRaceHandler::func_00101D28(cAI& ai)
 {
     ai.IsLoading = 1;
-    func_00147438(&D_002795B8);
+    streamStartGateBanks(&D_002795B8);
     State = 0;
     {
         cBxCamera* camera = gameCamera();
@@ -928,7 +928,7 @@ void cPreRaceHandler::func_00101D88(cAI& ai)
 {
     if (ai.HasNewEntries) {
         ai.IsLoading = 1;
-        func_00147438(&D_002795B8);
+        streamStartGateBanks(&D_002795B8);
         if (func_00101818()) {
             gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, ai.Unknown504, 0x41000);
         }
@@ -971,7 +971,7 @@ void cPreRaceHandler::func_00101EA8(cAI& ai)
     if (func_00101818()) {
         gpBXAudio->BANK_UnLoad(5);
         ai.IsLoading = 1;
-        D_002795B8.func_00146DF0();
+        D_002795B8.streamRaceBanks();
         if (func_00101818()) {
             for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 cBoarder* rider = ai.Boarders[i];
@@ -1262,7 +1262,7 @@ void cEndRaceHandler::func_00102908(cAI& ai)
         }
     }
     ai.IsLoading = 1;
-    D_002795B8.func_00146DF0();
+    D_002795B8.streamRaceBanks();
 }
 #endif
 
@@ -1398,7 +1398,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         }
     }
     ai.IsLoading = 1;
-    func_00147440(&D_002795B8);
+    streamFinishBanks(&D_002795B8);
     if (FirstScene == 2) {
         gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\losecharsp.bnk", 5, ai.Unknown504, 0x41000);
     } else if (FirstScene == 1) {
@@ -1521,9 +1521,9 @@ void cPostAI::func_001032D0()
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         cBoarder* boarder = D_002852F8.getGame()->func_00189B78(i);
         if (isRiderLoaded(boarder)) {
-            func_0014CB38(boarder->Unknown6CF4);
+            updateBoarderPose(boarder->Unknown6CF4);
             if (boarder->Unknown6CF8) {
-                func_0014CB38(boarder->Unknown6CF8);
+                updateBoarderPose(boarder->Unknown6CF8);
             }
             boarder->func_00113180();
         }

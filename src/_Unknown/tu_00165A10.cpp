@@ -50,7 +50,7 @@ extern "C" float fmodf(float x, float y);
 #include "bx/appman.h"
 class cUnknown146910 {
 public:
-    int func_00146C50();
+    int updateStreaming();
 };
 extern cUnknown146910 D_002795B8;
 extern c2DRender gShapeRenderer;
@@ -360,7 +360,7 @@ int cUnknown165B58::func_00165F18()
     Unknown8 = D_002852F8.Unknown6DC;
     int first = 1;
     for (;;) {
-        D_002795B8.func_00146C50();
+        D_002795B8.updateStreaming();
         while (!Unknown0) {
             if (gPadCache.GetInputs()) {
                 func_001681A8();

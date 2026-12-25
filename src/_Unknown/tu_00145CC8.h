@@ -150,13 +150,13 @@ public:
     cUnknownClip* func_001490C0(int index);
     cUnknownRider* func_00149128();
     void func_00149130(cUnknownRider* rider);
-    void func_00148D30(cUnknownHandler* handler);
-    void func_00148D38(cUnknownHandler* handler);
-    bool func_00148D88();
-    bool func_00148D40();
+    void setEndHandler(cUnknownHandler* handler);
+    void setUpdateHandler(cUnknownHandler* handler);
+    bool isAtClipStart();
+    bool isAtClipEnd();
     void func_00147CC8();
 
-    void func_001479A0(int frames);
+    void fadeOut(int frames);
     const int* words() const { return reinterpret_cast<const int*>(&Flags); } // the flags as two words
 
     /* 0x000 */ char Unknown000[8];
@@ -213,14 +213,14 @@ public:
 
 class cUnknown148998 {
 public:
-    cUnknown149138* func_00148998(int id);
-    cUnknown149138* func_001489D8(int id);
+    cUnknown149138* findState(int id);
+    cUnknown149138* getState(int id);
     void func_00148760(float amount);
     void func_00148798(int value);
     void func_00148A38();
     void func_00148A70(int value);
     void func_00148AA8();
-    void func_00148668(int frames);
+    void fadeOutAll(int frames);
 
     cUnknown149138* end() { return reinterpret_cast<cUnknown149138*>(&Unknown000[0x1D4]); }
 
@@ -240,7 +240,7 @@ struct tUnknownClipInfo {
 class cUnknown147658 {
 public:
     cUnknown147658();
-    void func_00147658(int index, int value);
+    void setChild(int index, int value);
 
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Unknown04;
@@ -268,14 +268,14 @@ public:
         Top = 0;
     }
 
-    void func_00146290();
-    void func_00146348();
-    void* func_00146398();
-    void func_001463F8(void* item);
-    void* func_00146418();
-    void func_00146438(void* item);
-    void* func_00146538();
-    void func_00146558(void* item);
+    void create();
+    void destroy();
+    void* pop();
+    void push(void* item);
+    void* allocClipNode();
+    void freeClipNode(void* item);
+    void* allocStateNode();
+    void freeStateNode(void* item);
 
     /* 0x00 */ void** Items;
     /* 0x04 */ void** Top;
@@ -350,11 +350,11 @@ public:
     ~tUnknownAnimEntry();
     char* func_001466F8(int index);
     void func_00146718(int index, cUnknown147658* state);
-    void func_00146760(const char* name, int flags);
-    void func_001467B0(tUnknownAnimFile* file);
-    void func_001467E0();
-    int func_00146828(cAsyncBigFile* archive);
-    void func_001468D0(cAsyncBigFile* archive, const char* name, int priority);
+    void load(const char* name, int flags);
+    void setFile(tUnknownAnimFile* file);
+    void unload();
+    int finishStreaming(cAsyncBigFile* archive);
+    void stream(cAsyncBigFile* archive, const char* name, int priority);
 
     /* 0x0 */ tUnknownAnimFile* File;
     /* 0x4 */ tUnknownClipInfo* Clips;
@@ -367,21 +367,21 @@ class cUnknown146910 {
 public:
     cUnknown146910();
     ~cUnknown146910();
-    int func_00146AC8(int index);
-    int func_00146AF0(int index);
-    void func_00146B60(int unused);
+    int loadBank(int index);
+    int streamBank(int index);
+    void unloadBanks(int unused);
     void func_00146D08();
-    void func_00146BF0();
-    void func_00146C20();
-    int func_00146C50();
-    int func_00146D10();
-    int func_00146DF0();
-    int func_00146EC8();
-    int func_00146FB0();
-    void func_00147088();
-    class cUnknown147658* func_001469B8(int bank, int clip);
-    void func_001491B8(void* item);
-    void func_001491C0(void* item);
+    void createPools();
+    void destroyPools();
+    int updateStreaming();
+    int streamFrontEndBanks();
+    int streamRaceBanks();
+    int streamLessonBanks();
+    int loadLessonBanks();
+    void loadRaceBanks();
+    class cUnknown147658* createClipNode(int bank, int clip);
+    void freeState(void* item);
+    void freeClip(void* item);
 
     /* 0x000 */ tUnknownAnimEntry Entries[34];
     /* 0x220 */ cUnknown149238 PoolA;
@@ -405,7 +405,7 @@ public:
     /* 0x3AC */ int Unknown3AC;
 };
 
-void func_00147138(void* self, int unknown);
-float func_00147CE8(cUnknown149138* state);
+void loadStartGateBanks(void* self, int unknown);
+float getClipStateProgress(cUnknown149138* state);
 
 #endif /* UNKNOWN_TU_00145CC8_H */

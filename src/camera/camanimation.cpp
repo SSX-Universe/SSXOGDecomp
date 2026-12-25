@@ -15,10 +15,10 @@ public:
     /* 0x6CF4 */ void* Unknown6CF4; // its animation player
 };
 
-int func_0014CD18(int player, int animation, int arg2, int arg3); // ai/boarderanim; the first is an address
+int playBoarderClip(int player, int animation, int arg2, int arg3); // ai/boarderanim; the first is an address
 class cUnknown151980 { // ai/boarderanim
 public:
-    float func_00150E78(); // how far the animation is, 1 at its end
+    float getClipProgress(); // how far the animation is, 1 at its end
 };
 #endif
 
@@ -53,7 +53,7 @@ void CamAnimation::func_00160260(int rider, bool flag, const t4Vector& position,
     if (animation) {
         if (boarder->Unknown6CF4) {
             IsPlaying = 1;
-            func_0014CD18(reinterpret_cast<int>(boarder->Unknown6CF4), animation, 0, 5);
+            playBoarderClip(reinterpret_cast<int>(boarder->Unknown6CF4), animation, 0, 5);
         }
     } else {
         IsPlaying = 0;
@@ -71,12 +71,12 @@ void CamAnimation::update()
         boarder->func_00109448(Position, zero, 1, Angle, 0.0f);
     }
     if (boarder->Unknown6CF4) {
-        if (reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->func_00150E78() >= 1.0f) {
+        if (reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->getClipProgress() >= 1.0f) {
             Index++;
             if (!Animations->Ids[Index]) {
                 Index = 0;
             }
-            func_0014CD18(reinterpret_cast<int>(boarder->Unknown6CF4), Animations->Ids[Index], 0, 5);
+            playBoarderClip(reinterpret_cast<int>(boarder->Unknown6CF4), Animations->Ids[Index], 0, 5);
         }
     }
 }
@@ -87,7 +87,7 @@ INCLUDE_ASM("camera/camanimation", func_001603D8__12CamAnimation);
 bool CamAnimation::func_001603D8()
 {
     cBoarder* boarder = D_002852F8.getGame()->func_00189B78(Rider);
-    if (boarder && boarder->Unknown6CF4 && reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->func_00150E78() < 1.0f) {
+    if (boarder && boarder->Unknown6CF4 && reinterpret_cast<cUnknown151980*>(boarder->Unknown6CF4)->getClipProgress() < 1.0f) {
         return false;
     }
     return true;

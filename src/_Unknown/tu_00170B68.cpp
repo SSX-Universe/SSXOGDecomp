@@ -623,7 +623,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00171DC0);
 extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
 {
     screen->cFE3DScreen::func_0016CF38();
-    if (D_002795B8.func_00146C50()) {
+    if (D_002795B8.updateStreaming()) {
         cFE3DModelView* view = *reinterpret_cast<cFE3DModelView**>(reinterpret_cast<char*>(screen) + 0xB90);
         if (view) {
             int i = 1;
@@ -645,7 +645,7 @@ extern "C" void func_00171DC0(cFE3DCharSelScreen* screen)
 void cFE3DCharSelScreen::func_0016CF38()
 {
     cFE3DRiderScreen::func_0016CF38();
-    if (D_002795B8.func_00146C50()) {
+    if (D_002795B8.updateStreaming()) {
         cFE3DBoardObject* board = UnknownB90;
         if (board) {
             for (int i = 1; i < 2; i++) {

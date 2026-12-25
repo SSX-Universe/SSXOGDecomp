@@ -73,11 +73,11 @@ public:
 class cUnknown146910 {
 public:
     char Unknown000[0x10]; // the size isn't known
-    void func_00146B60(int value);
-    void func_00146BF0();
-    void func_00146C20();
+    void unloadBanks(int value);
+    void createPools();
+    void destroyPools();
     void func_00146D08();
-    void func_00146D10();
+    void streamFrontEndBanks();
 };
 extern cUnknown146910 D_002795B8;
 
@@ -393,7 +393,7 @@ void cApplication::Init(const char* name)
     Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
     ModelNames.fill();
     sprintf(BuildDate, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
-    D_002795B8.func_00146BF0();
+    D_002795B8.createPools();
     D_002795B8.func_00146D08();
 }
 #endif
@@ -416,8 +416,8 @@ void cApplication::Purge()
     D_002C80C0.func_001838B0();
     freeTextTable();
     gPadCache.purge();
-    D_002795B8.func_00146C20();
-    D_002795B8.func_00146B60(0);
+    D_002795B8.destroyPools();
+    D_002795B8.unloadBanks(0);
     delete reinterpret_cast<cPS2BezierMan*>(Unknown6D8);
 }
 #endif
@@ -432,13 +432,13 @@ void cApplication::Run()
 nextRace: // a goto loop: retail does not rotate it
     {
         if (gGameData.Unknown1670 & 0x1B) {
-            D_002795B8.func_00146D10();
+            D_002795B8.streamFrontEndBanks();
             Unknown6F0 = new ("Front End", 0x80000000) cUnknown165B58;
             int quit = Unknown6F0->func_00165F18();
             delete Unknown6F0;
             Unknown6F0 = 0;
             reportUsedMemory();
-            D_002795B8.func_00146B60(0);
+            D_002795B8.unloadBanks(0);
             Unknown6F4 = new ("TrackLoadMan", 0x10) cUnknown2171B0(getRace().Track);
             if (quit) {
                 return;
