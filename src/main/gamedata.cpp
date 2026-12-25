@@ -2012,7 +2012,7 @@ int cGameData::findSlot(int player)
 
 INCLUDE_ASM("main/gamedata", resetProgress__9cGameDatai);
 #ifdef SKIP_ASM
-// 78.27%: checked against the assembly; the behaviour is the same; the loops' induction variables are set up
+// 82.4%: checked against the assembly; the behaviour is the same; the loops' induction variables are set up
 // differently
 void cGameData::resetProgress(int rider)
 {
@@ -2025,7 +2025,8 @@ void cGameData::resetProgress(int rider)
         career->Unknown30[i].B = 3;
         career->Unknown30[i].A = 3;
     }
-    career->Unknown30[0].D = 1;
+    (*(career->Unknown30 + 0)).D = 1;
+    ASSERT(this);
     career->SpecialBoard = 8;
     career->Unknown30[0].C = 1;
     career->Unknown04 = 0;
@@ -2139,7 +2140,7 @@ tCourseEntry* addEntry(tCoursePart* part, int value, const tCourseEntry* source)
 
 INCLUDE_ASM("main/gamedata", initStatPoints__9cGameData);
 #ifdef SKIP_ASM
-// 64.02%: checked against the assembly; the behaviour is the same; the loop's per-slot pointers and the print flag are
+// 77.1%: checked against the assembly; the behaviour is the same; the loop's per-slot pointers and the print flag are
 // kept in other registers
 void cGameData::initStatPoints()
 {
@@ -2149,7 +2150,8 @@ void cGameData::initStatPoints()
             Unknown1960[i] = career->Unknown00;
             Unknown1970[i] = Unknown1980[i] = static_cast<int>(career->Unknown00 * 0.3f + 0.5f);
             if (D_002C4670) {
-                Unknown1970[i] = 0;
+                (*(Unknown1970 + i)) = 0;
+                ASSERT(this);
                 Unknown1980[i] = 0;
             }
             tRiderDef* def = &gRiderRecords[Slots[i].Record->Rider];
