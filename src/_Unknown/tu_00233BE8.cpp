@@ -259,9 +259,9 @@ INCLUDE_ASM("_Unknown/tu_00233BE8", SNDDRV_getmastervoice);
 // The voice that owns a voice (itself when it has no owner).
 extern "C" int SNDDRV_getmastervoice(int voice)
 {
-    int index = voice + sndgs.base;
-    int master = sndgs.voices[index].master;
-    return master == -1 ? index : master;
+    voice += sndgs.base;
+    UnknownSoundVoice* v = &sndgs.voices[voice];
+    return v->master == -1 ? voice : v->master;
 }
 #endif
 
@@ -272,15 +272,14 @@ INCLUDE_ASM("_Unknown/tu_00233BE8", SNDDRV_getsamplechan);
 // Which of its owner's extra channels a voice is (0 if none).
 extern "C" int SNDDRV_getsamplechan(int voice)
 {
-    int index = voice + sndgs.base;
-    int master = sndgs.voices[index].master;
-
-    if (master == -1) {
+    voice += sndgs.base;
+    UnknownSoundVoice* v = &sndgs.voices[voice];
+    if (v->master == -1) {
         return 0;
     }
-    UnknownSoundVoice* owner = &sndgs.voices[master];
+    UnknownSoundVoice* owner = &sndgs.voices[v->master];
     for (int i = 1; i < 2; i++) {
-        if (owner->ids[i] == index) {
+        if (owner->ids[i] == voice) {
             return i;
         }
     }
