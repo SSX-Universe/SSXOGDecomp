@@ -165,13 +165,13 @@ void drainMovieStream(void* movie)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", uploadMovieFrame__FPCii);
 #ifdef SKIP_ASM
-// 98.0%: the saved registers differ.
+// 90.7%: the same loop; the saved registers differ.
 void uploadMovieFrame(const int* size, int address)
 {
     int width = size[0];
     int height = size[1];
     int columns = width >> 4;
-    short rows = height >> 4;
+    int rows = height >> 4;
     if (columns > 40) {
         columns = 40;
     }
