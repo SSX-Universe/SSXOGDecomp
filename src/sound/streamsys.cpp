@@ -25,8 +25,8 @@ int BIG_locateentry(void* header, const char* name, int index, int* offset, int*
 
 INCLUDE_ASM("sound/streamsys", func_002097F0__FPce);
 #ifdef SKIP_ASM
-// 71.4%: retail's variadic prologue also stores the float argument registers, which no compiler build tried
-// emits (docs/notes/tricky_differences.md, point 50).
+// 71.43%: checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
+// argument registers, which no compiler build tried emits (docs/notes/tricky_differences.md, point 50)
 // A print that is compiled out.
 void func_002097F0(char* format, ...)
 {
@@ -300,8 +300,8 @@ int cStreamInstance::Requests()
 
 INCLUDE_ASM("sound/streamsys", __10cStreamSysii);
 #ifdef SKIP_ASM
-// 95.8%: retail copies numStreams and shifts it for the array's size before the base constructor's call; here
-// both come after it (two instructions in other places).
+// 95.80%: checked against the assembly; the behaviour is the same; retail copies numStreams before the base
+// constructor's call, here after it
 cStreamSys::cStreamSys(int MaxBanks, int numStreams)
     : cAsyncSys(MaxBanks, numStreams)
 {

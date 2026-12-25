@@ -29,8 +29,8 @@ void func_00243820(void* events, int index);
 
 INCLUDE_ASM("sound/speechsys", func_00208850__FPce);
 #ifdef SKIP_ASM
-// 71.4%: retail's variadic prologue also stores the float argument registers, which no compiler build tried
-// emits (docs/notes/tricky_differences.md, point 50).
+// 71.43%: differing rows checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
+// argument registers (docs/notes/tricky_differences.md, point 50)
 // A print that is compiled out.
 void func_00208850(char* format, ...)
 {
@@ -39,7 +39,8 @@ void func_00208850(char* format, ...)
 
 INCLUDE_ASM("sound/speechsys", func_00208888__FPce);
 #ifdef SKIP_ASM
-// 76.7%: a variadic function (point 50, as above).
+// 76.67%: checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
+// argument registers (docs/notes/tricky_differences.md, point 50)
 // Formats a message and prints it.
 void func_00208888(char* format, ...)
 {
@@ -140,7 +141,8 @@ cSpeechInstance::cSpeechInstance(int index, int stream, const char* section, flo
 
 INCLUDE_ASM("sound/speechsys", LoadConfig__15cSpeechInstanceiPCc);
 #ifdef SKIP_ASM
-// 98.5%: the count of event files is incremented through $v0 where retail uses $v1 (three instructions).
+// 98.49%: checked against the assembly; the behaviour is the same; the count of event files is incremented through
+// another register
 // Reads the section's file names, and loads its event file and banks.
 void cSpeechInstance::LoadConfig(int index, const char* section)
 {

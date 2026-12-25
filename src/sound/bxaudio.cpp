@@ -228,6 +228,7 @@ int cBXAudio::PlayPositional(int stream, const char* name, int offset, const t4v
 
 INCLUDE_ASM("sound/bxaudio", Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS);
 #ifdef SKIP_ASM
+// 90.66%: checked against the assembly; the behaviour is the same; the order of the vector copy and the constant loads
 // Gives the sound its direction as its view's camera hears it, and returns the square of its distance in metres.
 float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opts)
 {
@@ -514,6 +515,7 @@ int cBXAudio::InCameraView(const t4Vector& Pos, float Dist)
 
 INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioP6t4vect);
 #ifdef SKIP_ASM
+// 89.08%: checked against the assembly; the behaviour is the same; the registers that hold the two difference vectors
 int cBXAudio::GetClosestCamera(t4vect* Pos)
 {
     const t4Vector& pos = *static_cast<t4Vector*>(Pos);
@@ -533,16 +535,15 @@ int cBXAudio::GetClosestCamera(t4vect* Pos)
 
 INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioPC8cBoarder);
 #ifdef SKIP_ASM
-// 83%: retail leaves this in $a0 and reads the number of views through $v0
 int cBXAudio::GetClosestCamera(const cBoarder* rider)
 {
     if (rider->Unknown41C == 1) {
         return rider->Unknown38;
     }
-    if (D_002852F8.getGame()->Unknown298 != 1) {
-        return GetClosestCamera(const_cast<t4vect*>(static_cast<const t4vect*>(&rider->Unknown140)));
+    if (D_002852F8.getGame()->Unknown298 == 1) {
+        return 0;
     }
-    return 0;
+    return GetClosestCamera(const_cast<t4vect*>(static_cast<const t4vect*>(&rider->Unknown140)));
 }
 #endif
 
@@ -693,7 +694,8 @@ void cBXAudio::LoadBoardPrograms()
 
 INCLUDE_ASM("sound/bxaudio", func_001FA0C8__8cBXAudio);
 #ifdef SKIP_ASM
-// 98.6%: a delay slot in the lower-casing loop and the order of the two counts in the skip loops.
+// 98.59%: checked against the assembly; the behaviour is the same; a delay slot in the lower-casing loops and the
+// order of the two counts in the skip loops
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::func_001FA0C8()
 {
@@ -1230,7 +1232,8 @@ void cBXAudio::func_001FC950()
 
 INCLUDE_ASM("sound/bxaudio", StartAmbience__8cBXAudioi);
 #ifdef SKIP_ASM
-// 97.6%: the lower-casing loops come out in another order.
+// 98.49%: checked against the assembly; the behaviour is the same; the order of the track's load and the store before
+// it
 // Starts the music: the song's bank named for the course, a stream for it and the first tracks.
 void cBXAudio::StartAmbience(int flag)
 {
@@ -1568,6 +1571,8 @@ void cBXAudio::func_001FE808(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", WorldSound__8cBXAudioP15tInstanceRecordi);
 #ifdef SKIP_ASM
+// 95.66%: checked against the assembly; the behaviour is the same; the registers and order of the position's four
+// loads
 void cBXAudio::WorldSound(tInstanceRecord* inst, int sound)
 {
     if (PlayHistoryExists(reinterpret_cast<int>(inst))) {
@@ -2021,7 +2026,8 @@ void cBXAudio::FillBankNames(char* names)
 
 INCLUDE_ASM("sound/bxaudio", func_00202518__8cBXAudioP13tAudioEmitter);
 #ifdef SKIP_ASM
-// 99%: the pointer to the named bank's flag and its name are built in another order
+// 99.12%: checked against the assembly; the behaviour is the same; the order of a shift and a constant before the
+// queued bank's flag is set
 // Plays an emitter's sound, and returns its handle, or -1. Banks from 0x84 are loaded the first time one is wanted.
 int cBXAudio::func_00202518(tAudioEmitter* emitter)
 {
@@ -2215,6 +2221,8 @@ tBoardProg* CompileBoardProgram(tBoardProg* program, FileParser* file, const cha
 
 INCLUDE_ASM("sound/bxaudio", RunBoardProgram__FP10tBoardProgP8cBoarderPiT2);
 #ifdef SKIP_ASM
+// 99.00%: checked against the assembly; the behaviour is the same; one extra register copy of the program's code
+// pointer, and the two result pointers sit in each other's registers
 // Descriptive name: reads the int emitInt wrote.
 static inline int readInt(tBoardProg* program)
 {

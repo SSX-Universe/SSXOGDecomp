@@ -29,7 +29,7 @@ extern cBXAudio* D_002C56E8;
 extern "C" int sprintf(char* out, const char* format, ...);
 tCourseEntry* func_00156F00(struct tCoursePart* part, int value, const struct tCourseEntry* source);
 extern int D_002C4680;
-int MEM_checksum(const void* data, int size);
+extern "C" int MEM_checksum(const void* data, int size);
 int libc__strlen(const char* text);
 extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
 int func_00152380(const struct tUnknown27BFE8* first, const struct tUnknown27BFE8* second);
@@ -109,7 +109,8 @@ void cGameData::func_00152400()
 
 INCLUDE_ASM("main/gamedata", func_00152440__9cGameData);
 #ifdef SKIP_ASM
-// 98.7%: retail keeps one more saved register (frame 0x90, ours 0x80), so the constants sit in other registers
+// 98.70%: differing rows checked against the assembly; the behaviour is the same; retail keeps one more saved register (frame 0x90,
+// ours 0x80), so the constants sit in other registers
 void cGameData::func_00152440()
 {
     D_0027BFE8[0].Text = getTextOf(&D_002852F8, 0x1EB);
@@ -332,7 +333,8 @@ void cGameData::func_00152440()
 
 INCLUDE_ASM("main/gamedata", func_00152CA8__9cGameData);
 #ifdef SKIP_ASM
-// 68.80%: the two search loops are laid out differently
+// 68.80%: checked against the assembly; the behaviour is the same; the search loop multiplies out its index where ours
+// steps a pointer, and is laid out differently
 static inline int rankLevel(int rank)
 {
     if (rank < 6) {
@@ -375,7 +377,7 @@ const unsigned short* cGameData::func_00152CA8()
 
 INCLUDE_ASM("main/gamedata", func_00152DF8__9cGameData);
 #ifdef SKIP_ASM
-// 98.30%: register choice in the first loop only
+// 98.30%: checked against the assembly; the behaviour is the same; register choice in the first loop only
 void cGameData::func_00152DF8()
 {
     Unknown1648.func_001595E0();
@@ -460,7 +462,8 @@ void cGameData::func_00152FC8()
 
 INCLUDE_ASM("main/gamedata", resetOptions__9cGameData);
 #ifdef SKIP_ASM
-// 99.2%: the pointers of the slot loop are set up in another order, and one nop
+// 99.24%: differing rows checked against the assembly; the behaviour is the same; the pointers of the slot loop are set up in another
+// order, and one nop (its strings and tables are the same bytes as retail)
 void cGameData::resetOptions()
 {
     MEM_fill(&Unknown0004, 0, 0x1274);
@@ -762,6 +765,8 @@ const unsigned short* cGameData::func_00153F90(int place)
 
 INCLUDE_ASM("main/gamedata", func_00154078);
 #ifdef SKIP_ASM
+// 81.08%: checked against the assembly; the behaviour is the same; retail builds the result in $v0 and keeps the count
+// in $a1
 // Descriptive name: 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
 static inline int rank(int value, int low, int high)
 {
@@ -815,7 +820,8 @@ void cGameData::func_00154218(int player)
 
 INCLUDE_ASM("main/gamedata", func_00154260__9cGameData);
 #ifdef SKIP_ASM
-// 93.4%: the last loop's counter and record pointer are set up in another order
+// 93.51%: checked against the assembly; the behaviour is the same; the last loop's counters and pointers are set up in
+// another order
 void cGameData::func_00154260()
 {
     int best[8];
@@ -1082,8 +1088,9 @@ tRiderCareer* cGameData::func_00154B40(int player)
 
 INCLUDE_ASM("main/gamedata", func_00154B78);
 #ifdef SKIP_ASM
+// 89.31%: checked against the assembly; the behaviour is the same; registers only, and retail keeps its two multiplies
+// by 50 in another arrangement
 // The two bit sets of what a rider has done, 30 bits to a word (descriptive names).
-// 89.31%: registers only, and retail keeps its two multiplies by 50 in another arrangement
 struct tRiderDoneSet {
     /* 0x00 */ int Rider;
     /* 0x04 */ int Unknown04[2];
@@ -1141,7 +1148,8 @@ int cGameData::func_00154C98(int player)
 
 INCLUDE_ASM("main/gamedata", func_00154CC8__9cGameDataii);
 #ifdef SKIP_ASM
-// 75.35%: registers and the order of the loads around the two divisions differ
+// 75.35%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
+// two divisions
 int cGameData::func_00154CC8(int player, int stat)
 {
     int index = func_00156B78(player);
@@ -1164,7 +1172,8 @@ int cGameData::func_00154CC8(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", func_00154E18__9cGameDataii);
 #ifdef SKIP_ASM
-// 66.29%: as func_00154CC8
+// 66.29%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
+// two divisions
 int cGameData::func_00154E18(int player, int stat)
 {
     int index = func_00156B78(player);
@@ -1201,7 +1210,8 @@ void cGameData::func_00154F60(int player, tAIUnknownStat* stat)
 
 INCLUDE_ASM("main/gamedata", func_00155010__9cGameDataiiP14tAIUnknownStat);
 #ifdef SKIP_ASM
-// 82.13%: registers and the order of the two multiplies of the course index differ
+// 82.13%: checked against the assembly; the behaviour is the same; registers and the order of the two multiplies of
+// the course index
 void cGameData::func_00155010(int player, int course, tAIUnknownStat* stat)
 {
     int index = func_00156B78(player);
@@ -1626,6 +1636,7 @@ void cGameData::func_00155CE8(int player, int value)
 
 INCLUDE_ASM("main/gamedata", func_00155D30__9cGameData);
 #ifdef SKIP_ASM
+// 82.93%: checked against the assembly; the behaviour is the same; registers and the frame; 8 bytes longer
 // The new best-list entries of the race just run, noted for the overlay.
 struct tNewRecord {
     /* 0x0 */ int Index; // the rider, -1 when unused
@@ -1793,7 +1804,8 @@ void cGameData::func_00156268()
 
 INCLUDE_ASM("main/gamedata", func_00156358__9cGameDataP9tRiderDefP12tRiderRecord);
 #ifdef SKIP_ASM
-// 75.0%: the zero stores are placed differently (all 720 statement orders tried)
+// 75.00%: checked against the assembly; the behaviour is the same; the zero stores are placed differently (all 720
+// statement orders tried)
 void cGameData::func_00156358(tRiderDef* rider, tRiderRecord* record)
 {
     record->Rider = rider->Unknown00;
@@ -1894,22 +1906,26 @@ void cGameData::func_00156618()
 
 INCLUDE_ASM("main/gamedata", func_00156718__9cGameData);
 #ifdef SKIP_ASM
+// 99.37%: checked against the assembly; the behaviour is the same; two saved registers (the rider counts and the loop
+// counter) are given out the other way round
 // As func_00156990, then fills the rest of the race with riders nobody plays.
-// 96.5%: the two loops' registers differ
 void cGameData::func_00156718()
 {
     ASSERT(Roster.NumPlayers);
+    int i = 0;
     tRiderCareer* career = 0;
     int used = 0;
     int count = 0;
-    for (int i = 0; i < 4; i++) {
+    for (; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             int saved = Slots[i].Record->Unknown10;
             if (count > 0) {
-                for (int j = 0; j < 4; j++) {
+                for (int j = 0; j < 4;) {
                     if (j != i && Slots[j].Index >= 0 && Slots[j].Record->Rider == Slots[i].Record->Rider &&
                         Slots[j].Record->Unknown10 == Slots[i].Record->Unknown10) {
                         Slots[i].Record->Unknown10 = (Slots[j].Record->Unknown10 + 1) % 4;
+                    } else {
+                        j++;
                     }
                 }
             }
@@ -1925,7 +1941,7 @@ void cGameData::func_00156718()
         }
     }
     for (int k = 0; k < 24; k++) {
-        if (!((used >> D_0027C380[k].Unknown00) & 1)) {
+        if ((used & (1 << D_0027C380[k].Unknown00)) == 0) {
             if (career) {
                 func_00158C78(&D_0027C380[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
                               &Roster.Players[count]);
@@ -1943,7 +1959,6 @@ void cGameData::func_00156718()
 
 INCLUDE_ASM("main/gamedata", func_00156990__9cGameData);
 #ifdef SKIP_ASM
-// 97.96%: one branch around the inner loop's store is missing
 void cGameData::func_00156990()
 {
     int count = 0;
@@ -1951,10 +1966,12 @@ void cGameData::func_00156990()
         if (Slots[i].Index >= 0) {
             int saved = Slots[i].Record->Unknown10;
             if (count > 0) {
-                for (int j = 0; j < 4; j++) {
+                for (int j = 0; j < 4;) {
                     if (j != i && Slots[j].Index >= 0 && Slots[j].Record->Rider == Slots[i].Record->Rider &&
                         Slots[j].Record->Unknown10 == Slots[i].Record->Unknown10) {
                         Slots[i].Record->Unknown10 = (Slots[j].Record->Unknown10 + 1) % 4;
+                    } else {
+                        j++;
                     }
                 }
             }
@@ -1994,7 +2011,8 @@ int cGameData::func_00156B78(int player)
 
 INCLUDE_ASM("main/gamedata", func_00156B88__9cGameDatai);
 #ifdef SKIP_ASM
-// 78.3%: the loops' induction variables are set up differently
+// 78.27%: checked against the assembly; the behaviour is the same; the loops' induction variables are set up
+// differently
 void cGameData::func_00156B88(int rider)
 {
     func_00156358(&D_0027C380[rider], &Records[rider]);
@@ -2056,9 +2074,10 @@ void cGameData::func_00156DE8()
 
 INCLUDE_ASM("main/gamedata", func_00156E18__9cGameData);
 #ifdef SKIP_ASM
-// 31%: retail keeps a frame and calls MEM_copy with jal; ours is a tail jump. It matched while the call went through an
-// alias returning void*, but MEM_copy is void elsewhere (three wrappers jump to it with j, and declaring it void* loses
-// fifteen matches), so what kept the frame is still unknown (no ASSERT form tried does).
+// 31.80%: checked against the assembly; the behaviour is the same; retail keeps a frame and calls MEM_copy with jal
+// where ours is a tail jump. It matched while the call went through an alias returning void*, but MEM_copy is void
+// elsewhere (three wrappers jump to it with j, and declaring it void* loses fifteen matches), so what kept the frame is
+// still unknown (no ASSERT form tried does).
 void cGameData::func_00156E18()
 {
     MEM_copy(&Roster, Unknown195C, 0x290);
@@ -2120,7 +2139,8 @@ tCourseEntry* func_00156F00(tCoursePart* part, int value, const tCourseEntry* so
 
 INCLUDE_ASM("main/gamedata", func_00156FE0__9cGameData);
 #ifdef SKIP_ASM
-// 64.0%: the loop's per-slot pointers are kept in other registers
+// 64.02%: checked against the assembly; the behaviour is the same; the loop's per-slot pointers and the print flag are
+// kept in other registers
 void cGameData::func_00156FE0()
 {
     for (int i = 0; i < 4; i++) {

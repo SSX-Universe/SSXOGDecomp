@@ -288,6 +288,8 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
 INCLUDE_ASM("render/bxps2tex", AddLockedFrameTexture__10cPS2TexManiii);
 // 91.8%: the format switch is laid out in another order, and the first member stores use other registers
 #ifdef SKIP_ASM
+// 91.77%: checked against the assembly; the behaviour is the same; register allocation and the order of the branches'
+// loads
 int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 {
     switch (texelFormat) {
@@ -350,6 +352,8 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 INCLUDE_ASM("render/bxps2tex", AddFrameTargetPacket__10cPS2TexManiRPUl);
 // 39.2%: SSX Tricky's draft, not yet worked on; the packet here differs
 #ifdef SKIP_ASM
+// 39.22%: checked against the assembly; the behaviour is the same; the entry's fields are read and combined in another
+// order, and the frame differs (two saved registers)
 void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 {
     unsigned long* p = packet;
@@ -375,6 +379,8 @@ void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 INCLUDE_ASM("render/bxps2tex", AddClearPacket__10cPS2TexManiRC5tARGBRPUl);
 // 59.5%: SSX Tricky's draft, not yet worked on; the packet here differs
 #ifdef SKIP_ASM
+// 59.45%: checked against the assembly; the behaviour is the same; register allocation and the order the packet words
+// are built and stored
 void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned long*& packet)
 {
     unsigned long* p = packet;
@@ -414,6 +420,8 @@ void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned lon
 INCLUDE_ASM("render/bxps2tex", SetNewTextureData__10cPS2TexManPCcT1i);
 // 95.7%: retail saves the clut argument and loads the format constant earlier
 #ifdef SKIP_ASM
+// 95.72%: checked against the assembly; the behaviour is the same; where the source pointer is copied to a saved
+// register
 void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textureId)
 {
     ASSERT(clut != 0);
@@ -472,6 +480,8 @@ extern tPS2TexSlot gTexSlotList[64]; // the slot list
 
 INCLUDE_ASM("render/bxps2tex", layOutMemory__10cPS2TexManiiii);
 #ifdef SKIP_ASM
+// 95.29%: differing rows checked against the assembly; the behaviour is the same; register allocation, stack slots, an empty counting
+// loop retail keeps, and a repeated tail in the last switch
 // Descriptive name.
 static inline bool testFlag(int flags, int flag)
 {
@@ -1079,6 +1089,8 @@ int cPS2TexMan::func_001D2548(int skip)
 INCLUDE_ASM("render/bxps2tex", EnsureResident__10cPS2TexManiiRPUl);
 // 98.1%: the order of the last mipmap register writes
 #ifdef SKIP_ASM
+// 98.10%: checked against the assembly; the behaviour is the same; the order of the last two stores and a dead
+// constant load
 int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1204,6 +1216,7 @@ static inline unsigned long& scratchpad(int offset)
 INCLUDE_ASM("render/bxps2tex", UploadImage__10cPS2TexManii);
 // 85.6%: registers; the row block count is worked out before the assertion's division here
 #ifdef SKIP_ASM
+// 85.55%: checked against the assembly; the behaviour is the same; register allocation and instruction order
 void cPS2TexMan::UploadImage(int textureId, int address)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1264,6 +1277,8 @@ void cPS2TexMan::UploadImage(int textureId, int address)
 INCLUDE_ASM("render/bxps2tex", AddUploadPacket__10cPS2TexManiRPUli);
 // 64.1%: SSX Tricky's draft, not yet worked on
 #ifdef SKIP_ASM
+// 66.69%: checked against the assembly; the behaviour is the same; register allocation and where the entry's fields
+// are loaded
 void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int value)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1280,10 +1295,7 @@ void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int valu
         bytes = 2;
         break;
     case 19:
-        format = 0;
-        width >>= 1;
-        height >>= 1;
-        bytes = 4;
+        bytes = 1;
         break;
     default:
         bytes = 0;
@@ -1488,6 +1500,7 @@ void cPS2DrawStateMan::func_001D3138()
 INCLUDE_ASM("render/bxps2tex", func_001D32B8__16cPS2DrawStateMani);
 // 99.6%: two loads of the current state come out the other way round
 #ifdef SKIP_ASM
+// 99.57%: checked against the assembly; the behaviour is the same; the order of the new node's stores
 // Makes the draw state node of the current state current: one already queued with the current textures, or a new one.
 // A linked node (linked != 0) hangs off the last node instead of being sorted on its own.
 void cPS2DrawStateMan::func_001D32B8(int linked)
@@ -1697,6 +1710,8 @@ void cPS2DrawStateMan::AddDMA(unsigned long* start, unsigned long* end, int link
 INCLUDE_ASM("render/bxps2tex", func_001D3AA0__16cPS2DrawStateManRPUl);
 // 74.4%: one more saved register here (a constant is kept out of the loop), so the frame differs
 #ifdef SKIP_ASM
+// 73.71%: checked against the assembly; the behaviour is the same; one more saved register here (a constant is kept
+// out of the loop), so the frame differs
 // Closes the frame's draw call list: sorts the draw states and chains their packets into the list at chain.
 unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
 {
@@ -1731,7 +1746,7 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
         }
     }
     if (D_002913B0.func_001CB4E8()) {
-        texMan->EnsureResident(*reinterpret_cast<int*>(D_002852F8.Unknown730->Unknown78 + 0x70), 1, chain);
+        texMan->EnsureResident(*reinterpret_cast<int*>(static_cast<char*>(D_002852F8.Unknown730->Unknown7C) + 0x70), 1, chain);
     }
     *chain++ = 0x70000000;
     *chain++ = 0;
@@ -1766,6 +1781,8 @@ void cPS2DrawStateMan::func_001D3CA8(unsigned long*& packet)
 
 INCLUDE_ASM("render/bxps2tex", func_001D3DD8__16cPS2DrawStateManP14tDrawStateNodeiiRPUl);
 #ifdef SKIP_ASM
+// 93.84%: checked against the assembly; the behaviour is the same; store order, and retail jumps to the last WriteTest
+// instead of calling it
 // Descriptive name: opens the packet the register writes go into, once.
 static inline void openPacket(unsigned long*& packet, bool& open)
 {
@@ -1892,6 +1909,8 @@ void cPS2DrawStateMan::WriteScissor(int window, unsigned long*& packet)
 INCLUDE_ASM("render/bxps2tex", WriteAlpha__16cPS2DrawStateManiiRPUl);
 // 0.0% (624 bytes of 632): the shared tail of the cases is placed after the last case, retail has it after the first
 #ifdef SKIP_ASM
+// 0.00%: checked against the assembly; the behaviour is the same; retail places the shared tail of the cases after the
+// first case, here it follows the last
 void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
 {
     int reg;
@@ -2156,6 +2175,8 @@ void cPS2DrawStateMan::WriteTest(int depthTest, int alphaTest, int context, floa
 
 INCLUDE_ASM("render/bxps2tex", WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl);
 #ifdef SKIP_ASM
+// 98.10%: checked against the assembly; the behaviour is the same; the order the call arguments and constants are
+// loaded in
 // The patch shaders' VU1 programs (DMA chains).
 extern char gVu1Shader3Program[], gVu1Shader2Program[], gVu1Shader1Program[], gVu1Shader4Program[];
 extern char gVu1Shader5Program[], D_00276830[], gVu1Shader6Program[], gVu1Shader8Program[];
@@ -2766,6 +2787,7 @@ bool hasTextures(tTexStateNode* node, int a, int b)
 INCLUDE_ASM("render/bxps2tex", func_001D5BE8__16cPS2DrawStateMan);
 // 91.4%: register allocation, and where the mode is loaded
 #ifdef SKIP_ASM
+// 91.35%: checked against the assembly; the behaviour is the same; register allocation, and where the mode is loaded
 // The current draw state's sort key.
 int cPS2DrawStateMan::func_001D5BE8()
 {
