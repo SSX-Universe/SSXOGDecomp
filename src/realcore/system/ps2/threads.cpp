@@ -99,8 +99,8 @@ extern "C" void THREAD_yield(int ms)
 
 INCLUDE_ASM("realcore/system/ps2/threads", THREAD_setpriority);
 #ifdef SKIP_ASM
-// 79.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" int THREAD_setpriority(THREAD* thread, int priority)
+// Sets a thread's priority; 0 is the main thread, -1 the running one.
+extern "C" void THREAD_setpriority(THREAD* thread, int priority)
 {
     int id;
 
@@ -111,7 +111,7 @@ extern "C" int THREAD_setpriority(THREAD* thread, int priority)
     } else {
         id = thread->id;
     }
-    return ChangeThreadPriority(id, priority);
+    ChangeThreadPriority(id, priority);
 }
 #endif
 
