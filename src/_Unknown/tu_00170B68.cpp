@@ -589,7 +589,7 @@ int cFE3DCharSelScreen::process()
             }
             if (gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
                 gpBXAudio->PlayFrontEndSelect();
-                UnknownB30 = 1;
+                UnknownB30 = kTrue;
                 sayEntry(UnknownB3C->Unknown46C);
                 UnknownB34 = 1;
                 int player = UnknownB3C->Unknown46C;

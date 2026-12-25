@@ -956,3 +956,7 @@ these first when a ported function is a near-match.
      `courseOf(rider, board)` multiplies the board first (`fillDetails`, `loadRiderModel`).
 271. **A matrix built as the identity with the 16-float constructor and then changed element by element** (`scaleObject`,
      `translateObject`). Copies from VU memory go through `volatile tQuadWord` (`copyFromVu0`).
+272. **The vectors are plain structures, not unions** (`t3vect`, `t4vect`; SSX 3 has a union with an array). GCC 2.9 gives any access
+     through a union alias set 0, so every store of a component made our code load pointers and integers again. It gave seventeen
+     matches at once. Pictures and other small records are initialised structures (`= { ... }`), as GCC clears and then stores only
+     what isn't 0.

@@ -44,8 +44,6 @@ struct tRiderScoringView {
 
 INCLUDE_ASM("ai/boardercontrol", setupLean__8cBoarderf);
 #ifdef SKIP_ASM
-// 94.6%: checked against the assembly; retail loads the clamps' upper limit before the first test, and tests the
-// first clamp with the other sense; agrees with retail when run (200 trials, 100% covered).
 static inline float Clamp(float value, float low, float high)
 {
     return value < low ? low : (high < value ? high : value);
@@ -63,11 +61,12 @@ void cBoarder::setupLean(float turn)
             full = 1134.9739f;
         }
     }
-    float scale = Unknown160 / full;
+    float scale = Unknown160;
+    scale /= full;
     if (scale < 1.0f) {
         turn *= scale;
     }
-    float rate = Clamp(fabsf(turn - Lean.X) * 7.0173593f, 0.1f, 8.018349f);
+    float rate = bracket(0.1f, EA::Math::fAbs(turn - Lean.X) * 7.0173593f, 8.018349f);
     if (static_cast<unsigned int>(SurfaceType - 3) < 2) {
         rate *= 0.5999726f;
     }
@@ -77,12 +76,9 @@ void cBoarder::setupLean(float turn)
 
 INCLUDE_ASM("ai/boardercontrol", setupRailBalance__8cBoarderf);
 #ifdef SKIP_ASM
-// 86.3%: checked against the assembly; the behaviour is the same; retail loads the clamp's upper limit before the
-// first test.
 void cBoarder::setupRailBalance(float turn)
 {
-    float rate = Clamp(fabsf(turn - Lean.X) * 7.0173593f, 0.1f, 8.018349f);
-    Lean.RateSlide(turn, rate);
+    Lean.RateSlide(turn, bracket(0.1f, EA::Math::fAbs(turn - Lean.X) * 7.0173593f, 8.018349f));
 }
 #endif
 
