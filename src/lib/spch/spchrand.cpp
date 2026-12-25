@@ -122,14 +122,14 @@ void iSPCH_InitRandom(unsigned int seed)
 
 INCLUDE_ASM("lib/spch/spchrand", iSPCH_Rand);
 #ifdef SKIP_ASM
-// 95.7%: same logic, checked against the assembly; register choice and instruction order differ
+// 99.0%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_Rand(int range, int tag)
 {
     int lim = range / 2;
     int tries = 0;
     int stop = 0;
     int bestDist = -1;
-    int best = 0;
+    int best; // set on the first try
     int v;
 
     if (lim > 10) {

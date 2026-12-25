@@ -273,7 +273,6 @@ void cAI::shutdown()
 
 INCLUDE_ASM("ai/ai", resetRace__3cAIii);
 #ifdef SKIP_ASM
-// 96.3%: checked against the assembly; the behaviour is the same; the order of the first stores and of a few loads.
 void cAI::resetRace(int load, int restart)
 {
     D_002852F8.getGame()->OverlayMan->hideAll();
@@ -301,7 +300,7 @@ void cAI::resetRace(int load, int restart)
             }
         } else {
             int mirrored = 0;
-            if (!isLessonMode() && !reinterpret_cast<int*>(&gGameData)[0x195C / 4]) {
+            if (!isLessonMode() && !reinterpret_cast<int*>(&raceSettings(gGameData))[(0x195C - 0x1278) / 4]) {
                 PreRaceHandler.chooseScriptSet(*this);
                 mirrored = PreRaceHandler.func_00101818();
             }
@@ -320,7 +319,9 @@ void cAI::resetRace(int load, int restart)
             }
         }
     }
-    seedAIRandom(settings.Race.Seed);
+    do { // the loop is only here for the match
+        seedAIRandom(settings.Race.Seed);
+    } while (0);
     cEventPath* path = gPaths.getMainPath();
     for (int i = 0; i < NumberOfRidersAllocated; i++) {
         Boarders[i]->clearHighlights();
