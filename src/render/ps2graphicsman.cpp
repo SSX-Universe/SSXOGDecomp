@@ -568,7 +568,7 @@ int cUnknown2913B0::ApplyDisplayMode(int width, int height, int frameFormat, int
     *reinterpret_cast<volatile unsigned long*>(0x12001000);
     func_00243A00(resetMode, Interlace, OutputMode, FieldMode);
     func_001712C0(this, 0);
-    Unknown08->func_001D3518(Unknown24C, ZBufferPage);
+    Unknown08->SetZBuffer(Unknown24C, ZBufferPage);
     return 1;
 }
 #endif
@@ -1092,7 +1092,7 @@ INCLUDE_ASM("render/ps2graphicsman", DrawFrame__14cUnknown2913B0);
 void cUnknown2913B0::DrawFrame()
 {
     unsigned long* start = VifPtr;
-    Unknown08->func_001D3AA0(VifPtr);
+    Unknown08->BuildChain(VifPtr);
     ASSERT((VifPtr - Unknown145C) <= 0x331F0);
     FlushCache(0);
     WaitSema(Unknown2AC);
@@ -1106,7 +1106,7 @@ void cUnknown2913B0::DrawFrame()
     VifPtr = Unknown145C = reinterpret_cast<unsigned long*>(Unknown1464 + Unknown1468 * 0x198F80);
     SetDefaultDrawState();
     Unknown08->Clear();
-    TexMan->func_001D21D0();
+    TexMan->UpdateTextures();
     gPS2IntC.onFrameDrawn();
 }
 #endif
@@ -1193,7 +1193,7 @@ void cUnknown2913B0::PurgeTextures()
 {
     Unknown50 = -1;
     Unknown54 = -1;
-    TexMan->func_001D2340();
+    TexMan->freeTextures();
 }
 #endif
 
@@ -1242,13 +1242,13 @@ void cUnknown2913B0::SetTexture(int textureId, int context)
     case 1:
         if (Unknown50 != textureId) {
             Unknown50 = textureId;
-            Unknown08->func_001D37B0(textureId, Unknown54);
+            Unknown08->SetTextures(textureId, Unknown54);
         }
         break;
     case 2:
         if (Unknown54 != textureId) {
             Unknown54 = textureId;
-            Unknown08->func_001D37B0(Unknown50, textureId);
+            Unknown08->SetTextures(Unknown50, textureId);
         }
         break;
     }
@@ -1276,7 +1276,7 @@ void cUnknown2913B0::SetDefaultDrawState()
     Unknown44 = 1;
     Unknown48 = 2;
     Unknown4C = 0.1f;
-    Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+    Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
     Unknown50 = -1;
     Unknown54 = -1;
 }
@@ -1290,13 +1290,13 @@ void cUnknown2913B0::func_001C5148(int value, int context)
     case 1:
         if (Unknown24 != value) {
             Unknown24 = value;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 2:
         if (Unknown3C != value) {
             Unknown3C = value;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     }
@@ -1311,13 +1311,13 @@ void cUnknown2913B0::func_001C5198(int value, int context)
     case 1:
         if (Unknown20 != value) {
             Unknown20 = value;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 2:
         if (Unknown38 != value) {
             Unknown38 = value;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     }
@@ -1332,13 +1332,13 @@ void cUnknown2913B0::func_001C51E8(int value, int context)
     case 1:
         if (Unknown28 != value) {
             Unknown28 = value;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 2:
         if (Unknown40 != value) {
             Unknown40 = value;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     }
@@ -1355,7 +1355,7 @@ void cUnknown2913B0::SetPixelTest(int value, int value2, float f, int context)
             Unknown2C = value;
             Unknown30 = value2;
             Unknown34 = f;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 2:
@@ -1363,7 +1363,7 @@ void cUnknown2913B0::SetPixelTest(int value, int value2, float f, int context)
             Unknown44 = value;
             Unknown48 = value2;
             Unknown4C = f;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     }
@@ -1376,7 +1376,7 @@ void cUnknown2913B0::SetDrawLayer(int layer)
 {
     if (Unknown14 != layer) {
         Unknown14 = layer;
-        Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
     }
 }
 #endif
@@ -1388,7 +1388,7 @@ void cUnknown2913B0::func_001C5310(int a, int b)
     if (Unknown0C != a || Unknown10 != b) {
         Unknown0C = a;
         Unknown10 = b;
-        Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+        Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
     }
 }
 #endif
@@ -1551,7 +1551,7 @@ void cUnknown2913B0::SetViewportWindow(float x, float y, float w, float h)
     Window.Y = bracket(0, EA::Math::floatToInt(y), Unknown244 - 1);
     Window.W = bracket(0, EA::Math::floatToInt(w), Unknown240 - Window.X);
     Window.H = bracket(0, EA::Math::floatToInt(h), Unknown244 - Window.Y);
-    Unknown08->func_001D3748(&Window);
+    Unknown08->SetScissor(&Window);
 }
 #endif
 
@@ -1562,8 +1562,8 @@ void cUnknown2913B0::ApplyView()
     Unknown60 = *D_00296264[0];
     func_002456B8(&UnknownE0, &UnknownA0, &Unknown60);
     func_002456B8(&Unknown180, &Unknown140, &Unknown60);
-    Unknown08->func_001D3530(*reinterpret_cast<tDeferViewState*>(&Unknown60));
-    Unknown08->func_001D3748(&Window);
+    Unknown08->SelectViewState(*reinterpret_cast<tDeferViewState*>(&Unknown60));
+    Unknown08->SetScissor(&Window);
 }
 #endif
 
@@ -2648,76 +2648,76 @@ void cUnknown2913B0::func_001CB238(int value, int value2)
         if (Unknown18 != 3) {
             Unknown18 = 3;
             Unknown1C = 0;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 2:
         if (Unknown18 != 2) {
             Unknown18 = 2;
             Unknown1C = 0;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 1:
         if (Unknown18 != 1) {
             Unknown18 = 1;
             Unknown1C = 0;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 4:
         if (Unknown18 != 4) {
             Unknown18 = 4;
             Unknown1C = 0;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 5:
         if (Unknown18 != 5) {
             Unknown18 = 5;
             Unknown1C = 0;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 6:
         if (Unknown18 != 6) {
             Unknown18 = 6;
             Unknown1C = 0;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 7:
         if (Unknown18 != 7) {
             Unknown18 = 7;
             Unknown1C = 0;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 8:
         if (Unknown18 != 8) {
             Unknown18 = 8;
             Unknown1C = value2;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         } else if (Unknown1C != value2) {
             Unknown1C = value2;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 9:
         if (Unknown18 != 9) {
             Unknown18 = 9;
             Unknown1C = value2;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         } else if (Unknown1C != value2) {
             Unknown1C = value2;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 0:
         if (Unknown18 != 0) {
             Unknown18 = 0;
             Unknown1C = 0;
-            Unknown08->func_001D3828(*reinterpret_cast<tRenderState*>(&Unknown0C));
+            Unknown08->setState(*reinterpret_cast<tRenderState*>(&Unknown0C));
         }
         break;
     case 10:

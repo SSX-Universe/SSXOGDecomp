@@ -145,7 +145,7 @@ static inline cBackdropOverlay* backdrop()
 extern "C" {
 void updateBoarderAnim(void* player, float value);
 void func_0014C0F0(void* player);
-void func_001E9070(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
+void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
@@ -507,7 +507,7 @@ cLessonMan::cLessonMan(tUnknown1E8970* loader, int bucket) : cBxObjNode(bucket)
     rider->setEntry(1, reinterpret_cast<tRosterEntry*>(lessonDemonstrator(&gGameData)));
     tPartFlags flags;
     flags.func_001E93B8();
-    func_001E9070(loader, Rider, 0, flags);
+    loadRiderNow(loader, Rider, 0, flags);
 }
 #endif
 

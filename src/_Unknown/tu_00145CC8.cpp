@@ -66,10 +66,10 @@ public:
 
 class tUnknown1EAC20 {
 public:
-    int func_001EAC78();
+    int getCount();
     void func_001EACB0(tUnknown1EAC20* other);
-    void func_001EABB8(tUnknown1EAC20* other);
-    void func_001EAC20();
+    void insertBefore(tUnknown1EAC20* other);
+    void initList();
 };
 
 // A clip's state and the states it blends from: the clip's header word holds their count.
@@ -378,7 +378,7 @@ int tUnknownAnimEntry::finishStreaming(cAsyncBigFile* archive)
     ASSERT(Handle >= 0);
     if (archive->isLoaded(Handle)) {
         setFile(reinterpret_cast<tUnknownAnimFile*>(archive->takeFile(Handle, 0, "AsyncAnimData")));
-        archive->func_00219D50(Handle);
+        archive->releaseFile(Handle);
         Handle = -1;
         return 1;
     }
@@ -391,7 +391,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", stream__17tUnknownAnimEntryP13cAsyncBigFileP
 void tUnknownAnimEntry::stream(cAsyncBigFile* archive, const char* name, int priority)
 {
     ASSERT(Handle < 0);
-    Handle = archive->func_002196A0(name, priority, 0, 0);
+    Handle = archive->requestFile(name, priority, 0, 0);
 }
 #endif
 
@@ -804,7 +804,7 @@ extern "C" void sampleClipFrame(cUnknown147658* state, float time, char** frameO
         char* next = data + info->Unknown08 * (frame + 1);
         float t = time - static_cast<float>(frame);
         MEM_copy(state->Unknown2C, root, count * 6);
-        func_001EA570(state->Unknown2C, next + 0xC, state->Unknown08->Unknown0C >> 19 & 0x1F, t);
+        blendAngleList(state->Unknown2C, next + 0xC, state->Unknown08->Unknown0C >> 19 & 0x1F, t);
         t3Vector* from = reinterpret_cast<t3Vector*>(*frameOut);
         t3Vector position = *from + (*reinterpret_cast<t3Vector*>(next) - *from) * t;
         t3Vector* out = reinterpret_cast<t3Vector*>(state->UnknownB0);
@@ -982,7 +982,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", writeClipState);
 #ifdef SKIP_ASM
 extern "C" void writeClipState(cUnknown149138* state, cBxReplayFrame* frame)
 {
-    reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::func_001EAB58(frame);
+    reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::writeToReplayFrame(frame);
     tUnknownClipStateRecord* record = reinterpret_cast<tUnknownClipStateRecord*>(&state->Unknown1D4);
     record->Size = sizeof(tUnknownClipStateRecord);
     record->Marker = 0xDEADBEF7;
@@ -1001,7 +1001,7 @@ extern "C" void readClipState(cUnknown149138* state, cBxReplayFrame* frame)
     for (int i = 0; i < state->Unknown1E4; i++) {
         freeClipTree(reinterpret_cast<cUnknownClipNode*>(state->Unknown224[i]));
     }
-    reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::func_001EAB80(frame);
+    reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::readFromReplayFrame(frame);
     tUnknownClipStateRecord* record = reinterpret_cast<tUnknownClipStateRecord*>(&state->Unknown1D4);
     frame->read(reinterpret_cast<char*>(record), sizeof(tUnknownClipStateRecord));
     ASSERT(record->Size == sizeof(tUnknownClipStateRecord));
@@ -1267,7 +1267,7 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", writeClipStates);
 #ifdef SKIP_ASM
 extern "C" void writeClipStates(cUnknown148998* self, cBxReplayFrame* frame)
 {
-    int count = reinterpret_cast<tUnknown1EAC20*>(self)->func_001EAC78();
+    int count = reinterpret_cast<tUnknown1EAC20*>(self)->getCount();
     frame->write(reinterpret_cast<const char*>(&count), sizeof(count));
     cUnknownStateNode* end = reinterpret_cast<cUnknownStateNode*>(self);
     for (cUnknownStateNode* state = *reinterpret_cast<cUnknownStateNode**>(reinterpret_cast<char*>(self) + 0x204);
@@ -1300,13 +1300,13 @@ INCLUDE_ASM("_Unknown/tu_00145CC8", crossFadeClipState);
 extern "C" void crossFadeClipState(cUnknown148998* self, cUnknown149138* state, int frames)
 {
     tUnknown1EAC20* list = reinterpret_cast<tUnknown1EAC20*>(self);
-    if (list->func_001EAC78() > 0 && frames > 0) {
+    if (list->getCount() > 0 && frames > 0) {
         self->fadeOutAll(frames);
         fadeInClipState(state, frames);
     } else {
         *reinterpret_cast<float*>(reinterpret_cast<char*>(state) + 0x8) = 1.0f;
     }
-    list->func_001EABB8(reinterpret_cast<tUnknown1EAC20*>(state));
+    list->insertBefore(reinterpret_cast<tUnknown1EAC20*>(state));
 }
 #endif
 
@@ -1415,7 +1415,7 @@ extern "C" void* func_00148BE8(char* self)
     for (int j = 0x15; j != -1; j--) {
     }
     reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::func_001EADD0();
-    reinterpret_cast<tUnknown1EAC20*>(self)->func_001EAC20();
+    reinterpret_cast<tUnknown1EAC20*>(self)->initList();
     int* state = reinterpret_cast<int*>(self);
     state[0x3A8 / 4] = 0;
     state[0x3AC / 4] = 0;

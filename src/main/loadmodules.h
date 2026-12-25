@@ -192,12 +192,12 @@ class cLoadModule {
 public:
     cLoadModule();
     virtual ~cLoadModule();
-    virtual void func_00216B18() = 0; // one frame: called from the handler
-    virtual void func_002168F8(); // called before the module stops; empty here
+    virtual void draw() = 0; // one frame: called from the handler
+    virtual void onHide(); // called before the module stops; empty here
 
-    void func_00216818(); // starts drawing it
-    void func_00216870(); // stops drawing it
-    static void func_002168C8(); // the handler's call
+    void show(); // starts drawing it
+    void hide(); // stops drawing it
+    static void drawCurrentModule(); // the handler's call
 
     // vtable pointer at 0x0
 };
@@ -208,11 +208,11 @@ class cUnknown216900 : public cLoadModule {
 public:
     cUnknown216900();
     virtual ~cUnknown216900();
-    virtual void func_00216B18();
-    virtual void func_002168F8(); // 0x216E50: waits for the screen to fade in
-    virtual void func_00217110() = 0; // draws the background
+    virtual void draw();
+    virtual void onHide(); // 0x216E50: waits for the screen to fade in
+    virtual void drawBackground() = 0; // draws the background
 
-    void func_00216E88(float angle); // draws the bar
+    void drawTurningPicture(float angle); // draws the bar
 
     /* 0x04 */ cFont Font;
     /* 0x38 */ int Texture; // "blay" of data/textures/hud.ssh
@@ -228,7 +228,7 @@ class cUnknown216FF8 : public cUnknown216900 {
 public:
     cUnknown216FF8();
     virtual ~cUnknown216FF8();
-    virtual void func_00217110();
+    virtual void drawBackground();
 
     /* 0x68 */ int Background;
 };
@@ -239,9 +239,9 @@ class cUnknown2171B0 : public cUnknown216900 {
 public:
     cUnknown2171B0(int track);
     virtual ~cUnknown2171B0();
-    virtual void func_00216B18(); // 0x217468
-    virtual void func_002168F8(); // 0x217538: waits for the last tip
-    virtual void func_00217110(); // 0x217570
+    virtual void draw(); // 0x217468
+    virtual void onHide(); // 0x217538: waits for the last tip
+    virtual void drawBackground(); // 0x217570
 
     /* 0x0068 */ int Track;
     /* 0x006C */ cUnknown19AA08 Text;
@@ -256,7 +256,7 @@ class cUnknown217618 : public cUnknown216900 {
 public:
     cUnknown217618(int rider);
     virtual ~cUnknown217618();
-    virtual void func_00217110(); // 0x217770
+    virtual void drawBackground(); // 0x217770
 
     /* 0x68 */ int Background;
 };

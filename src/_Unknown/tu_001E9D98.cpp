@@ -10,19 +10,19 @@ extern "C" int abs(int);
 struct tUnknown1EAC20 {
     void func_001EABD8(tUnknown1EAC20* node);
     void func_001EACB0(tUnknown1EAC20* node);
-    void func_001EACF8();
+    void removeAll();
     void func_001EA750();
     void func_001EAAE0();
     void func_001EAAE8();
-    void func_001EABB8(tUnknown1EAC20* node);
-    void func_001EAC20();
-    tUnknown1EAC20* func_001EAC38(int index);
-    int func_001EAC78();
-    void func_001EAD68(tUnknown1EAC20* node);
-    void func_001EAD70(tUnknown1EAC20* node);
-    tUnknown1EAC20* func_001EAD78();
-    tUnknown1EAC20* func_001EAD80();
-    void func_001EAD88();
+    void insertBefore(tUnknown1EAC20* node);
+    void initList();
+    tUnknown1EAC20* getNode(int index);
+    int getCount();
+    void setPrev(tUnknown1EAC20* node);
+    void setNext(tUnknown1EAC20* node);
+    tUnknown1EAC20* getPrev();
+    tUnknown1EAC20* getNext();
+    void unlink();
     void func_001EADB0(tUnknown1EAC20* node);
     char Unknown00[0x28];
     int Unknown28;
@@ -61,7 +61,7 @@ struct tUnknown1EAE20Element {
     tUnknown1EAE20Element() {}
     char Unknown00[0x14];
 };
-extern "C" void func_001E9D98(short* item, short* target, int level);
+extern "C" void blendAngles(short* item, short* target, int level);
 extern void* D_002BBD98[] asm("_vt$14tUnknown1EAAF0");
 // Three angles (a full turn is 0x10000).
 struct tUnknownAngles {
@@ -73,9 +73,9 @@ union tUnknownAngleRow {
     tQuadWord Quad; // as passed in a register
 };
 // Blends eight sets of angles at once with the EE's parallel instructions (hand-written; not decompiled).
-extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
+extern "C" void blendAngles8(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
                               tQuadWord targetY, tQuadWord targetZ, int level);
-extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount);
+extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount);
 // The pose being blended (descriptive names).
 struct tUnknown1EA840Pose {
     char Unknown000[0x8];
@@ -108,13 +108,13 @@ struct tUnknown1EA840Source {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001E9D98);
+INCLUDE_ASM("_Unknown/tu_001E9D98", blendAngles);
 #ifdef SKIP_ASM
 // 89.79%: checked against the assembly; the behaviour is the same; registers and the order of some additions differ,
 // and retail forms one 0x4000 that ours has folded; agrees with retail when run (100 trials, 100% covered)
 // Moves a set of three angles towards another the shorter way, level / 0x8000 of it: the same direction has a second
 // set of angles (half a turn on the first and last, the middle one mirrored), and the nearer one is taken.
-extern "C" void func_001E9D98(short* item, short* target, int level)
+extern "C" void blendAngles(short* item, short* target, int level)
 {
     unsigned short amount = level;
     tUnknownAngles from;
@@ -248,18 +248,18 @@ extern "C" void func_001E9D98(short* item, short* target, int level)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA128);
+INCLUDE_ASM("_Unknown/tu_001E9D98", blendAngles8);
 #ifdef SKIP_ASM
 // 0.0%: checked against the assembly; hand-written EE parallel code (psubh, pcgth, pand, pabsh, pmulth) that C++
 // can't express. This is what it does, lane by lane.
-// func_001E9D98's blend on eight sets of angles at once, the targets coming in three registers. It is not quite that
+// blendAngles's blend on eight sets of angles at once, the targets coming in three registers. It is not quite that
 // function: an absolute value of -0x8000 saturates here, and the sums compared and the differences blended wrap at
 // 16 bits.
 static inline short saturatedAbs(short value)
 {
     return value == -0x8000 ? 0x7FFF : (value < 0 ? -value : value);
 }
-extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
+extern "C" void blendAngles8(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknownAngleRow* z, tQuadWord targetX,
                               tQuadWord targetY, tQuadWord targetZ, int level)
 {
     const short* toX = reinterpret_cast<const short*>(&targetX);
@@ -349,11 +349,11 @@ extern "C" void func_001EA128(tUnknownAngleRow* x, tUnknownAngleRow* y, tUnknown
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA570);
+INCLUDE_ASM("_Unknown/tu_001E9D98", blendAngleList);
 #ifdef SKIP_ASM
 // 89.21%: checked against the assembly; the behaviour is the same; registers and the frame's layout differ; agrees with retail when run (100 trials, 100% covered)
 // Blends a list of angle sets towards another, eight at a time while enough are left.
-extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount)
+extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount)
 {
     int value = static_cast<int>(amount * 32768.0f);
     unsigned short level = value < 0 ? 0 : (value > 0x7FFF ? 0x7FFF : value);
@@ -361,7 +361,7 @@ extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, i
         int size = count - i;
         if (size < 2) {
             for (; size > 0; size--) {
-                func_001E9D98(angles->V, targets->V, level);
+                blendAngles(angles->V, targets->V, level);
                 angles++;
                 targets++;
             }
@@ -383,7 +383,7 @@ extern "C" void func_001EA570(tUnknownAngles* angles, tUnknownAngles* targets, i
                 targetY.V[j] = targets[j].V[1];
                 targetZ.V[j] = targets[j].V[2];
             }
-            func_001EA128(&x, &y, &z, targetX.Quad, targetY.Quad, targetZ.Quad, level);
+            blendAngles8(&x, &y, &z, targetX.Quad, targetY.Quad, targetZ.Quad, level);
             for (int k = 0; k < size; k++) {
                 angles->V[0] = x.V[k];
                 angles->V[1] = y.V[k];
@@ -420,19 +420,19 @@ void tUnknown1EA768::func_001EA768()
         unsigned int mask = Mask;
         for (int i = 0; i < Count; i++, mask >>= 1) {
             if (mask & 1) {
-                func_001E9D98(Items[i], Targets[i], volume);
+                blendAngles(Items[i], Targets[i], volume);
             }
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EA840);
+INCLUDE_ASM("_Unknown/tu_001E9D98", addAnimToPose);
 #ifdef SKIP_ASM
 // 95.48%: checked against the assembly; the behaviour is the same; registers differ, and ours loads a -1 retail does
 // not.
 // Adds one animation to the pose with its weight; a source with a mode other than -1 is only kept for later.
-extern "C" void func_001EA840(tUnknown1EA840Pose* pose, tUnknown1EA840Source* source)
+extern "C" void addAnimToPose(tUnknown1EA840Pose* pose, tUnknown1EA840Source* source)
 {
     int mode = source->Mode;
     int size = source->Size;
@@ -463,7 +463,7 @@ extern "C" void func_001EA840(tUnknown1EA840Pose* pose, tUnknown1EA840Source* so
                     pose->Vectors[i] = source->Vectors[i] * share + pose->Vectors[i] * oldShare;
                 }
             }
-            func_001EA570(pose->Angles, source->Angles, size, share);
+            blendAngleList(pose->Angles, source->Angles, size, share);
             pose->Position = source->Position * share + pose->Position * oldShare;
         }
         pose->Count++;
@@ -491,10 +491,10 @@ void tUnknown1EAC20::func_001EAAE8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAAF0__14tUnknown1EAAF0);
+INCLUDE_ASM("_Unknown/tu_001E9D98", advanceBlend__14tUnknown1EAAF0);
 #ifdef SKIP_ASM
 // 99.92%: checked against the assembly; the behaviour is the same; one pair of stores is the other way round.
-void tUnknown1EAAF0::func_001EAAF0()
+void tUnknown1EAAF0::advanceBlend()
 {
     ASSERT(Rate >= -1.0f);
     Value += Rate;
@@ -509,9 +509,9 @@ void tUnknown1EAAF0::func_001EAAF0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB58__14tUnknown1EAAF0P14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_001E9D98", writeToReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
-void tUnknown1EAAF0::func_001EAB58(cBxReplayFrame* data)
+void tUnknown1EAAF0::writeToReplayFrame(cBxReplayFrame* data)
 {
     StateMarker = 0xDEADBF19;
     StateSize = 0x30;
@@ -519,19 +519,19 @@ void tUnknown1EAAF0::func_001EAB58(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAB80__14tUnknown1EAAF0P14cBxReplayFrame);
+INCLUDE_ASM("_Unknown/tu_001E9D98", readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
 #ifdef SKIP_ASM
 // 91.43%: checked against the assembly; the behaviour is the same; retail saves s0 with sq/lq, ours with sd/ld; agrees with retail when run (100 trials, 100% covered)
-void tUnknown1EAAF0::func_001EAB80(cBxReplayFrame* data)
+void tUnknown1EAAF0::readFromReplayFrame(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x30);
     ASSERT(StateSize == 0x30);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EABB8__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", insertBefore__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EABB8(tUnknown1EAC20* node)
+void tUnknown1EAC20::insertBefore(tUnknown1EAC20* node)
 {
     node->Next = this;
     node->Prev = Prev;
@@ -552,9 +552,9 @@ void tUnknown1EAC20::func_001EABD8(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAC20__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", initList__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EAC20()
+void tUnknown1EAC20::initList()
 {
     Next = 0;
     Prev = end();
@@ -563,9 +563,9 @@ void tUnknown1EAC20::func_001EAC20()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAC38__14tUnknown1EAC20i);
+INCLUDE_ASM("_Unknown/tu_001E9D98", getNode__14tUnknown1EAC20i);
 #ifdef SKIP_ASM
-tUnknown1EAC20* tUnknown1EAC20::func_001EAC38(int index)
+tUnknown1EAC20* tUnknown1EAC20::getNode(int index)
 {
     int i = 0;
     for (tUnknown1EAC20* node = Prev; node != end(); node = node->Prev) {
@@ -579,9 +579,9 @@ tUnknown1EAC20* tUnknown1EAC20::func_001EAC38(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAC78__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", getCount__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-int tUnknown1EAC20::func_001EAC78()
+int tUnknown1EAC20::getCount()
 {
     int count = 0;
     for (tUnknown1EAC20* node = Prev; node != end(); node = node->Prev) {
@@ -604,11 +604,11 @@ void tUnknown1EAC20::func_001EACB0(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EACF8__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", removeAll__14tUnknown1EAC20);
 #ifdef SKIP_ASM
 // 81.93%: checked against the assembly; the behaviour is the same; retail saves registers with sq/lq, this compiler
 // uses sd.
-void tUnknown1EAC20::func_001EACF8()
+void tUnknown1EAC20::removeAll()
 {
     tUnknown1EAC20* node = Prev;
     while (node != end()) {
@@ -617,45 +617,45 @@ void tUnknown1EAC20::func_001EACF8()
         reinterpret_cast<tUnknown1EABD8Data*>(node)->unknownSlot1();
         node = prev;
     }
-    func_001EAC20();
+    initList();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAD68__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", setPrev__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EAD68(tUnknown1EAC20* node)
+void tUnknown1EAC20::setPrev(tUnknown1EAC20* node)
 {
     Prev = node;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAD70__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", setNext__14tUnknown1EAC20P14tUnknown1EAC20);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EAD70(tUnknown1EAC20* node)
+void tUnknown1EAC20::setNext(tUnknown1EAC20* node)
 {
     Next = node;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAD78__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", getPrev__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-tUnknown1EAC20* tUnknown1EAC20::func_001EAD78()
+tUnknown1EAC20* tUnknown1EAC20::getPrev()
 {
     return Prev;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAD80__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", getNext__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-tUnknown1EAC20* tUnknown1EAC20::func_001EAD80()
+tUnknown1EAC20* tUnknown1EAC20::getNext()
 {
     return Next;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E9D98", func_001EAD88__14tUnknown1EAC20);
+INCLUDE_ASM("_Unknown/tu_001E9D98", unlink__14tUnknown1EAC20);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EAD88()
+void tUnknown1EAC20::unlink()
 {
     Next->Prev = Prev;
     Prev->Next = Next;

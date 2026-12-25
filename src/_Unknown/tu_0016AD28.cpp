@@ -18,20 +18,20 @@ class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 extern c2DRender gShapeRenderer;
 extern "C" {
-void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, int a,
+void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, int a,
                    int b, int c, float scale, float height);
-void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b, int c,
+void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b, int c,
                    const unsigned short* d);
-void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected);
-void func_0016B2D8(cFE3DMCOverlay* overlay);
-void func_0016B6D0(int x, int y, int width, int height);
+void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected);
+void drawCardTitle(cFE3DMCOverlay* overlay);
+void drawFileSelectionBar(int x, int y, int width, int height);
 }
 int textLength(const unsigned short* text);
 extern float D_00280F28[];
 extern "C" int MEM_checksum(const void* data, int size);
 extern char* D_0027BEF4[];
 static inline bool stateIs(int state, int value) { return state == value; }
-void func_0016C040(cPS2MemCard* card, unsigned short* out);
+void getCardStatus(cPS2MemCard* card, unsigned short* out);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016AD28", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
@@ -94,7 +94,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", getInput__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 int cFE3DMCOverlay::getInput()
 {
-    return Unknown178->func_001703B8(-1);
+    return Unknown178->getInput(-1);
 }
 #endif
 
@@ -116,9 +116,9 @@ void cFE3DMCOverlay::UpdateLoadDone()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF18__14cFE3DMCOverlay);
+INCLUDE_ASM("_Unknown/tu_0016AD28", process__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_0016AF18()
+void cFE3DMCOverlay::process()
 {
     ASSERT(Unknown2C < 0 || Unknown2C < Unknown16C->MaxFiles);
     update();
@@ -137,11 +137,11 @@ void cFE3DMCOverlay::func_0016AF90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016AF98__14cFE3DMCOverlayi);
+INCLUDE_ASM("_Unknown/tu_0016AD28", draw__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
 // 65.68%: checked against the assembly; the behaviour is the same; retail keeps the screen's address in a saved
 // register, so its frame is larger
-void cFE3DMCOverlay::func_0016AF98(int arg)
+void cFE3DMCOverlay::draw(int arg)
 {
     int layer = D_002913B0.Unknown14;
     drawManagerState();
@@ -155,7 +155,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", drawLoadScreen__14cFE3DMCOverlay);
 // Draws the list of saved files to choose from, and what can be pressed.
 void cFE3DMCOverlay::drawLoadScreen()
 {
-    func_0016B2D8(this);
+    drawCardTitle(this);
     ASSERT(Unknown16C->MaxFiles < 9);
     unsigned short names[8][0x40];
     for (int i = 0; i < Unknown16C->MaxFiles; i++) {
@@ -165,7 +165,7 @@ void cFE3DMCOverlay::drawLoadScreen()
     for (int j = 7; j >= 0; j--) {
         titles[j] = names[j];
     }
-    func_0016B800(this, titles, Unknown16C->MaxFiles, Unknown2C);
+    drawFileTitles(this, titles, Unknown16C->MaxFiles, Unknown2C);
     int flags = mCanSaveTo == 0;
     if (!mCanDelete) {
         flags |= 2;
@@ -176,15 +176,15 @@ void cFE3DMCOverlay::drawLoadScreen()
     const unsigned short* a = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7B);
     const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB3);
     const unsigned short* d = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
-    func_0016B3D8(this, flags, a, b, 0, d);
+    drawButtonLegend(this, flags, a, b, 0, d);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B110);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawMenuLine);
 #ifdef SKIP_ASM
 // 96.58%: checked against the assembly; the behaviour is the same; registers and the order of the vector stores
 // Draws a line of the memory card screen: white, dimmed or in the highlight's colour.
-extern "C" void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
+extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
                               int right, int dim, int highlight, float scale, float height)
 {
     D_00295E90.SetDrawLayer(0xC);
@@ -214,12 +214,12 @@ extern "C" void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* tex
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B2D8);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawCardTitle);
 #ifdef SKIP_ASM
 // 71.68%: checked against the assembly; the behaviour is the same; retail leaves the card's device in a1 for the
 // status call, which does not use it, and the order the arguments are set up
 // Draws the screen's title when the card asks for it, and the card's status.
-extern "C" void func_0016B2D8(cFE3DMCOverlay* overlay)
+extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
     D_00295E90.func_0011ED48(0);
     const unsigned short* title = 0;
@@ -227,70 +227,70 @@ extern "C" void func_0016B2D8(cFE3DMCOverlay* overlay)
         title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7A);
     }
     if (title) {
-        func_0016B110(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
+        drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
     }
     unsigned short status[0x40];
-    func_0016C040(overlay->Unknown16C, status);
-    func_0016B110(overlay, status, -136.0f, -60.0f, 272.0f, 20.0f, 0, 0, 0, 0.8f, 1.0f);
+    getCardStatus(overlay->Unknown16C, status);
+    drawMenuLine(overlay, status, -136.0f, -60.0f, 272.0f, 20.0f, 0, 0, 0, 0.8f, 1.0f);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B3D8);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawButtonLegend);
 #ifdef SKIP_ASM
 // 94.52%: checked against the assembly; the behaviour is the same; register choice and argument order
 // Draws the button legend: up to four lines, each dimmed by its bit of `flags`, with its button's model.
-extern "C" void func_0016B3D8(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b,
+extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsigned short* a, const unsigned short* b,
                               int c, const unsigned short* d)
 {
     float y = -25.0f;
     if (b) {
-        overlay->Unknown178->func_0016EAE0(0x359);
-        overlay->Unknown178->func_0016E100(-1);
-        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -256.0f, 70.0f, 0.0f));
-        func_0016B110(overlay, b, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+        overlay->Unknown178->showObject(0x359);
+        overlay->Unknown178->resetObjectMatrix(-1);
+        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -256.0f, 70.0f, 0.0f));
+        drawMenuLine(overlay, b, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
         y = -8.0f;
     } else {
-        overlay->Unknown178->func_0016EB08(0x359);
+        overlay->Unknown178->hideObject(0x359);
     }
     flags >>= 1;
     if (d) {
-        overlay->Unknown178->func_0016EAE0(0x358);
-        overlay->Unknown178->func_0016E100(-1);
-        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -255.0f, 70.0f, 0.0f));
-        func_0016B110(overlay, d, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+        overlay->Unknown178->showObject(0x358);
+        overlay->Unknown178->resetObjectMatrix(-1);
+        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -255.0f, 70.0f, 0.0f));
+        drawMenuLine(overlay, d, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
         y += 17.0f;
     } else {
-        overlay->Unknown178->func_0016EB08(0x358);
+        overlay->Unknown178->hideObject(0x358);
     }
     flags >>= 1;
     if (c) {
-        overlay->Unknown178->func_0016EAE0(0x35B);
-        overlay->Unknown178->func_0016E100(-1);
-        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
-        func_0016B110(overlay, reinterpret_cast<const unsigned short*>(c), 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0,
+        overlay->Unknown178->showObject(0x35B);
+        overlay->Unknown178->resetObjectMatrix(-1);
+        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
+        drawMenuLine(overlay, reinterpret_cast<const unsigned short*>(c), 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0,
                       1.0f, 1.0f);
         y += 17.0f;
     } else {
-        overlay->Unknown178->func_0016EB08(0x35B);
+        overlay->Unknown178->hideObject(0x35B);
     }
     flags >>= 1;
     if (a) {
-        overlay->Unknown178->func_0016EAE0(0x35A);
-        overlay->Unknown178->func_0016E100(-1);
-        overlay->Unknown178->func_0016F538(-1, t4Vector(0.0f, -180.0f, 70.0f, 0.0f));
-        func_0016B110(overlay, a, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
+        overlay->Unknown178->showObject(0x35A);
+        overlay->Unknown178->resetObjectMatrix(-1);
+        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -180.0f, 70.0f, 0.0f));
+        drawMenuLine(overlay, a, 0.0f, y, 182.0f, 25.0f, 1, flags & 1, 0, 1.0f, 1.0f);
     } else {
-        overlay->Unknown178->func_0016EB08(0x35A);
+        overlay->Unknown178->hideObject(0x35A);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B6D0);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawFileSelectionBar);
 #ifdef SKIP_ASM
 // 88.84%: checked against the assembly; the behaviour is the same; registers, and which constants stay in saved
 // registers
 // Draws the bar behind the chosen line: one pixel rows that get more opaque downwards.
-extern "C" void func_0016B6D0(int x, int y, int width, int height)
+extern "C" void drawFileSelectionBar(int x, int y, int width, int height)
 {
     for (int i = 0; i <= height; i++) {
         gShapeRenderer.Colour.A = i / static_cast<float>(height) * 0.35f + 0.35f;
@@ -302,11 +302,11 @@ extern "C" void func_0016B6D0(int x, int y, int width, int height)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B800);
+INCLUDE_ASM("_Unknown/tu_0016AD28", drawFileTitles);
 #ifdef SKIP_ASM
 // 90.22%: checked against the assembly; the behaviour is the same; register choice and order
 // Draws the titles of the saved files, the chosen one on its bar.
-extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected)
+extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles, int count, int selected)
 {
     float y = -40.0f;
     if (count == 1) {
@@ -318,13 +318,13 @@ extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, 
             D_00295E90.func_0011ECD8(-1, 1);
             D_00295E90.func_0011ED48(3);
             if (textLength(titles[i])) {
-                func_0016B6D0(-130, static_cast<int>(y - 1.0f), 230, 21);
+                drawFileSelectionBar(-130, static_cast<int>(y - 1.0f), 230, 21);
             }
             D_00295E90.func_0011ED48(0);
             D_00295E90.SetDrawLayer(0xC);
-            func_0016B110(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 1, 1.0f, 1.0f);
+            drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 1, 1.0f, 1.0f);
         } else {
-            func_0016B110(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
+            drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
         }
         y += 20.0f;
     }
@@ -337,14 +337,14 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", drawSaveScreen__14cFE3DMCOverlay);
 // Draws the list of save slots' titles and what can be pressed.
 void cFE3DMCOverlay::drawSaveScreen()
 {
-    func_0016B2D8(this);
+    drawCardTitle(this);
     unsigned short title[0x40];
     for (int i = 0; i < Unknown16C->MaxFiles; i++) {
         getSlotText(i, title);
     }
     unsigned short* titles[1];
     titles[0] = title;
-    func_0016B800(this, titles, 1, 0);
+    drawFileTitles(this, titles, 1, 0);
     int flags = Unknown0C == 0;
     if (!mCanDelete) {
         flags |= 2;
@@ -356,7 +356,7 @@ void cFE3DMCOverlay::drawSaveScreen()
     const unsigned short* a = func_00234E80(table, 0x7B);
     const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7C);
     const unsigned short* c = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
-    func_0016B3D8(this, flags, a, b, 0, c);
+    drawButtonLegend(this, flags, a, b, 0, c);
 }
 #endif
 
@@ -410,7 +410,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
 {
-    Unknown178->func_0016C6F0(reinterpret_cast<cFont*>(&Unknown174->Unknown400), a, b, c, d);
+    Unknown178->openMessageBox(reinterpret_cast<cFont*>(&Unknown174->Unknown400), a, b, c, d);
 }
 #endif
 
@@ -418,7 +418,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_001DC3E0__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::func_001DC3E0()
 {
-    Unknown178->func_0016CB78();
+    Unknown178->closeMessageBox();
 }
 #endif
 
@@ -643,9 +643,9 @@ int func_0016C038(const int* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016C040__FP11cPS2MemCardPUs);
+INCLUDE_ASM("_Unknown/tu_0016AD28", getCardStatus__FP11cPS2MemCardPUs);
 #ifdef SKIP_ASM
-void func_0016C040(cPS2MemCard* card, unsigned short* out)
+void getCardStatus(cPS2MemCard* card, unsigned short* out)
 {
     card->GetStatus(card->Device, out);
 }

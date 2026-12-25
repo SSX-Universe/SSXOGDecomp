@@ -155,7 +155,7 @@ void cComputer::Init()
     mDesiredSpeed = 0.0f;
     mWanderTime = 0;
     mBadHeadingTime = 0;
-    func_00121CB0();
+    initSkill();
     mTargetID = -1;
     mAccuracy = BaseAccuracy;
     CurrentHandler = D_00277BA0[kCruise_FollowPath];
@@ -206,7 +206,7 @@ void cComputer::getControlCmd(tComputerInput* input)
         getCruiseCmd(input);
         break;
     case 14:
-        func_00120270(input);
+        getPrewindCmd(input);
         break;
     case 13:
         getNaturalAirCmd(input);
@@ -215,7 +215,7 @@ void cComputer::getControlCmd(tComputerInput* input)
         getJumpCmd(input);
         break;
     case 16:
-        func_001209F8(input);
+        getSpinCmd(input);
         break;
     case 19:
         func_001207B8(input);
@@ -269,10 +269,10 @@ void cComputer::getGateCmd(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_00120270__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", getPrewindCmd__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 73.3%: not analysed.
-void cComputer::func_00120270(tComputerInput* input)
+void cComputer::getPrewindCmd(tComputerInput* input)
 {
     tPathEventNode** events;
     int mask = 0;
@@ -308,7 +308,7 @@ void cComputer::getCruiseCmd(tComputerInput* input)
 {
     input->Ground.Unknown0 = checkForReset();
     int value;
-    if (func_00120F18(&value)) {
+    if (checkForPunching(&value)) {
         input->Attack.Unknown7 = value;
         input->Attack.Unknown6 = value ^ 1;
     }
@@ -393,7 +393,7 @@ void cComputer::func_001207B8(tComputerInput* input)
         }
     }
     int side;
-    if (func_00120F18(&side)) {
+    if (checkForPunching(&side)) {
         reinterpret_cast<tComputerAirView*>(input)->Right = side & 1;
         reinterpret_cast<tComputerAirView*>(input)->Left = (side ^ 1) & 1;
     }
@@ -403,12 +403,12 @@ void cComputer::func_001207B8(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_001209F8__9cComputerP14tComputerInput);
+INCLUDE_ASM("ai/computer", getSpinCmd__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
 // 58.5%: checked against the assembly; the behaviour is the same; the registers and the order around the two turn
 // tests; retail keeps the period in a register for the flip's remainder too.
 // Holds the spin and the flip until there is just time to finish the turn before landing.
-void cComputer::func_001209F8(tComputerInput* input)
+void cComputer::getSpinCmd(tComputerInput* input)
 {
     float time = AirPredictor.getUnknown08();
     if (mIsSpinTrick) {
@@ -445,9 +445,9 @@ void cComputer::func_001209F8(tComputerInput* input)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_00120C58__9cComputer);
+INCLUDE_ASM("ai/computer", checkForRail__9cComputer);
 #ifdef SKIP_ASM
-int cComputer::func_00120C58()
+int cComputer::checkForRail()
 {
     tPathEventNode** events;
     int mask = 0;
@@ -501,13 +501,13 @@ bool cComputer::checkForSpeedZone(float* angle, int* passed)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_00120F18__9cComputerPi);
+INCLUDE_ASM("ai/computer", checkForPunching__9cComputerPi);
 #ifdef SKIP_ASM
 // 80.0%: checked against the assembly; the behaviour is the same; retail reads the game through
 // %lo(D_002852F8+0x6EC), indexes the rider afresh in the loop (ours steps a pointer and tests the loop twice) and
 // uses other float registers.
 // Looks for a rider beside this one to hit: returns whether there is one, and which side it is on.
-bool cComputer::func_00120F18(int* side)
+bool cComputer::checkForPunching(int* side)
 {
     if (Unknown1E0 == 2 || Unknown1E0 == 3) {
         return false;
@@ -564,7 +564,7 @@ bool cComputer::checkForTargets(int* value)
                 }
                 float distance = Slots[i].XYDist;
                 if (!(distance > 500.0f)) {
-                    int hit = func_001213F0(i);
+                    int hit = checkForAttack(i);
                     float ahead = fCos(minradian(Slots[i].Theta - Heading));
                     if (hit) {
                         distance *= __builtin_fabsf(ahead) + 1.0f;
@@ -584,9 +584,9 @@ bool cComputer::checkForTargets(int* value)
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_001213F0__9cComputeri);
+INCLUDE_ASM("ai/computer", checkForAttack__9cComputeri);
 #ifdef SKIP_ASM
-bool cComputer::func_001213F0(int index)
+bool cComputer::checkForAttack(int index)
 {
     if (D_0027B810.Mode == 0) {
         return true;
@@ -799,10 +799,10 @@ void cComputer::updateSkill()
 }
 #endif
 
-INCLUDE_ASM("ai/computer", func_00121CB0__9cComputer);
+INCLUDE_ASM("ai/computer", initSkill__9cComputer);
 #ifdef SKIP_ASM
 // The rider's two skill factors for the mode, the round and the difficulty.
-void cComputer::func_00121CB0()
+void cComputer::initSkill()
 {
     tComputerRace& race = computerRace(gGameData);
     if (race.Mode == 4) {

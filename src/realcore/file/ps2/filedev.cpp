@@ -31,9 +31,9 @@ void FILESYS_getcurrentpath(void);
 int func_00237A40(void);
 void SYNCTASK_add(int (*func)(void), int interval, int delay);
 void iFILESYS_CommandCompleteCallback(int ok);
-int func_0018BB30__FPCciPi(const char* name, int mode, int* handle);
-int func_0018BC78__FiPcii(int handle, char* data, int offset, int size);
-int func_0018BF30__FiPcPi(int handle, char* a1, int* a2);
+int findDiscFileIndex__FPCciPi(const char* name, int mode, int* handle);
+int startDiscFileRead__FiPcii(int handle, char* data, int offset, int size);
+int getDiscFileInfo__FiPcPi(int handle, char* a1, int* a2);
 }
 #endif
 
@@ -134,7 +134,7 @@ extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
 
     FILEDEV_resolvename(path, name, &device);
     if (device == 1) {
-        if (func_0018BB30__FPCciPi(name, mode, handle) == 0) {
+        if (findDiscFileIndex__FPCciPi(name, mode, handle) == 0) {
             return 0;
         }
         *handle |= 0x1000000;
@@ -193,7 +193,7 @@ extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
     int handle = fd & 0xFFFFFF;
 
     if (device == 1) {
-        return func_0018BC78__FiPcii(handle, static_cast<char*>(data), offset, size);
+        return startDiscFileRead__FiPcii(handle, static_cast<char*>(data), offset, size);
     }
     if (device == 2 && D_002D0400.pending == 0) {
         D_002D0400.pending = 1;
@@ -229,7 +229,7 @@ extern "C" int FILEDEV_getsize(int handle)
 
     handle &= 0xFFFFFF;
     if (device == 1) {
-        size = func_0018BF30__FiPcPi(handle, 0, 0);
+        size = getDiscFileInfo__FiPcPi(handle, 0, 0);
     } else if (device == 2) {
         size = func_00267C80(handle, 0, 2);
     }

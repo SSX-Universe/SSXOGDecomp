@@ -18,7 +18,7 @@ struct tInstanceRecord;
 #include "object/animobject.h"
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 extern float D_0028AD40[];
-extern "C" void func_00169508(cFE3DObject* object);
+extern "C" void playNextAnim(cFE3DObject* object);
 // A list node: an object, the nodes before and after it, and its layer. Descriptive name.
 struct tFE3DListNode {
     int Object;
@@ -51,9 +51,9 @@ static inline t4Vector positionRow(const tDrawMatrix& m)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168A48__9c2DRenderfff);
+INCLUDE_ASM("_Unknown/tu_00168A48", setColour__9c2DRenderfff);
 #ifdef SKIP_ASM
-void c2DRender::func_00168A48(float r, float g, float b)
+void c2DRender::setColour(float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = 1.0f;
@@ -88,17 +88,17 @@ cFE3DObject::cFE3DObject()
     UnknownCC = 0;
     UnknownC8 = 0;
     UnknownC4 = 0;
-    Unknown13C = 0;
-    Unknown98 = 1;
+    SelectFlags = 0;
+    Flags = 1;
     UnknownB0 = 0;
-    Unknown154 = 0;
-    Unknown144 = 1.0f;
-    Unknown9C = 1.0f;
+    NumQueued = 0;
+    AnimTime = 1.0f;
+    Alpha = 1.0f;
     UnknownB8 = 1.0f;
     UnknownF8 = 1.0f;
     UnknownF4 = 1.0f;
     UnknownF0 = 1.0f;
-    Unknown140 = 0;
+    PlayFlags = 0;
     Unknown280 = 0;
     UnknownEC = 0;
     Unknown108 = 0;
@@ -158,16 +158,16 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E78__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_00168E78()
 {
-    Unknown18 = 0;
+    Focused = 0;
     Unknown40 = 0;
     Unknown44 = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E88__11cFE3DObjectii);
+INCLUDE_ASM("_Unknown/tu_00168A48", addInstance__11cFE3DObjectii);
 #ifdef SKIP_ASM
 // 99%: the same calls; retail sets the default result before reading the list's field.
-int cFE3DObject::func_00168E88(int id, int value)
+int cFE3DObject::addInstance(int id, int value)
 {
     tInstanceId ref;
     ref.Section = id >> 8;
@@ -177,16 +177,16 @@ int cFE3DObject::func_00168E88(int id, int value)
         if (!Unknown118.UnknownC) {
             Unknown118.UnknownC = reinterpret_cast<int>(this);
         }
-        reinterpret_cast<cFE3DList*>(&Unknown118)->func_00169840(inst, value);
+        reinterpret_cast<cFE3DList*>(&Unknown118)->addNode(inst, value);
         return 0;
     }
     return 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F18__11cFE3DObjecti);
+INCLUDE_ASM("_Unknown/tu_00168A48", findInstance__11cFE3DObjecti);
 #ifdef SKIP_ASM
-int cFE3DObject::func_00168F18(int id)
+int cFE3DObject::findInstance(int id)
 {
     tInstanceId ref;
     ref.Section = id >> 8;
@@ -195,107 +195,107 @@ int cFE3DObject::func_00168F18(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00168F68__11cFE3DObjectfff);
+INCLUDE_ASM("_Unknown/tu_00168A48", playRange__11cFE3DObjectfff);
 #ifdef SKIP_ASM
 // 58.38%: checked against the assembly; the behaviour is the same; the VU0 pose code: the frame and how the
 // matrices are copied
 // Poses the model for a part of its animation: from `start` to `end` (the whole for -1).
-void cFE3DObject::func_00168F68(float start, float end, float speed)
+void cFE3DObject::playRange(float start, float end, float speed)
 {
     char* model = modelOf(this);
     if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
         UnknownB8 = speed;
-        Unknown144 = start;
+        AnimTime = start;
         UnknownB4 = 0.0f;
-        Unknown14C = start;
+        AnimStart = start;
         if (end == -1.0f) {
-            Unknown150 = *reinterpret_cast<float*>(model + 0xC) - 0.01f;
+            AnimEnd = *reinterpret_cast<float*>(model + 0xC) - 0.01f;
         } else {
-            Unknown150 = end;
+            AnimEnd = end;
         }
-        cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, Unknown144);
+        cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, AnimTime);
         poseObject(this, frame);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001690F8__11cFE3DObjectf);
+INCLUDE_ASM("_Unknown/tu_00168A48", advanceAnim__11cFE3DObjectf);
 #ifdef SKIP_ASM
 // 79.55%: checked against the assembly; the behaviour is the same; retail shares the calls that restart the
 // animation
 // Moves the animation on by `step`, then stops, loops, turns back or starts the next one.
-void cFE3DObject::func_001690F8(float step)
+void cFE3DObject::advanceAnim(float step)
 {
     char* model = modelOf(this);
     if (*reinterpret_cast<float*>(model + 0xC) > 0.0f) {
-        if (!Unknown140) {
-            func_00169508(this);
+        if (!PlayFlags) {
+            playNextAnim(this);
         }
-        int flags = Unknown140;
+        int flags = PlayFlags;
         if (flags & 1) {
-            func_00169508(this);
+            playNextAnim(this);
         } else if (flags & 2) {
             UnknownB4 = D_002852F8.Unknown6DC;
         } else if (flags & 0x10) {
-            Unknown144 += step;
-            if (Unknown150 <= Unknown144) {
+            AnimTime += step;
+            if (AnimEnd <= AnimTime) {
                 do {
-                    Unknown144 = Unknown14C;
-                    if (Unknown154) {
-                        func_00169508(this);
+                    AnimTime = AnimStart;
+                    if (NumQueued) {
+                        playNextAnim(this);
                     }
-                } while (Unknown150 <= Unknown144);
+                } while (AnimEnd <= AnimTime);
             }
         } else if (flags & 0x20) {
-            float time = Unknown144 - step;
-            Unknown144 = time;
-            if (time < Unknown14C) {
-                Unknown144 = time + Unknown150;
-                if (Unknown154) {
-                    func_00169508(this);
+            float time = AnimTime - step;
+            AnimTime = time;
+            if (time < AnimStart) {
+                AnimTime = time + AnimEnd;
+                if (NumQueued) {
+                    playNextAnim(this);
                 }
             }
         } else if (flags & 0x40) {
             if (flags & 4) {
-                Unknown144 += step;
-                if (Unknown150 <= Unknown144) {
-                    if (Unknown154) {
-                        Unknown144 = Unknown14C;
-                        func_00169508(this);
+                AnimTime += step;
+                if (AnimEnd <= AnimTime) {
+                    if (NumQueued) {
+                        AnimTime = AnimStart;
+                        playNextAnim(this);
                     } else {
-                        Unknown144 = Unknown150;
-                        Unknown140 = 0x48;
+                        AnimTime = AnimEnd;
+                        PlayFlags = 0x48;
                     }
                 }
             } else {
-                Unknown144 -= step;
-                if (Unknown144 <= Unknown14C) {
-                    Unknown144 = Unknown14C;
-                    if (Unknown154) {
-                        func_00169508(this);
+                AnimTime -= step;
+                if (AnimTime <= AnimStart) {
+                    AnimTime = AnimStart;
+                    if (NumQueued) {
+                        playNextAnim(this);
                     }
                 }
             }
         } else if (flags & 4) {
-            Unknown144 += step;
-            if (Unknown150 <= Unknown144) {
-                if (Unknown154) {
-                    Unknown144 = Unknown14C;
-                    func_00169508(this);
+            AnimTime += step;
+            if (AnimEnd <= AnimTime) {
+                if (NumQueued) {
+                    AnimTime = AnimStart;
+                    playNextAnim(this);
                 } else {
-                    Unknown144 = Unknown150;
-                    Unknown140 = 1;
+                    AnimTime = AnimEnd;
+                    PlayFlags = 1;
                 }
             }
         } else if (flags & 8) {
-            Unknown144 -= step;
-            if (Unknown144 <= Unknown14C) {
-                if (Unknown154) {
-                    Unknown144 = Unknown14C;
-                    func_00169508(this);
+            AnimTime -= step;
+            if (AnimTime <= AnimStart) {
+                if (NumQueued) {
+                    AnimTime = AnimStart;
+                    playNextAnim(this);
                 } else {
-                    Unknown144 = Unknown14C;
-                    Unknown140 = 1;
+                    AnimTime = AnimStart;
+                    PlayFlags = 1;
                 }
             }
         }
@@ -303,10 +303,10 @@ void cFE3DObject::func_001690F8(float step)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169348__11cFE3DObjectiii);
+INCLUDE_ASM("_Unknown/tu_00168A48", queueAnim__11cFE3DObjectiii);
 #ifdef SKIP_ASM
 // Starts an animation of the object's model, or queues it behind the one playing (20 at most).
-int cFE3DObject::func_00169348(int id, int frames, int type)
+int cFE3DObject::queueAnim(int id, int frames, int type)
 {
     if (!Unknown27C
         || *reinterpret_cast<float*>(*reinterpret_cast<char**>(
@@ -338,57 +338,57 @@ int cFE3DObject::func_00169348(int id, int frames, int type)
         flags = 4;
         break;
     }
-    if (!Unknown140) {
-        Unknown4C = reinterpret_cast<t4Matrix*>(func_00168F18(id));
-        func_00168F68(0.0f, -1.0f, frames);
-        Unknown140 = flags;
+    if (!PlayFlags) {
+        Unknown4C = reinterpret_cast<t4Matrix*>(findInstance(id));
+        playRange(0.0f, -1.0f, frames);
+        PlayFlags = flags;
         UnknownB4 = D_002852F8.Unknown6DC;
         return 1;
     } else {
-        if (++Unknown154 >= 0x15) {
-            Unknown154 = 0x14;
+        if (++NumQueued >= 0x15) {
+            NumQueued = 0x14;
             return 0;
         }
-        Unknown154Entries[Unknown154 - 1].Unknown0 = id;
-        Unknown154Entries[Unknown154 - 1].Unknown8 = frames;
-        Unknown154Entries[Unknown154 - 1].Unknown4 = flags;
+        Unknown154Entries[NumQueued - 1].Unknown0 = id;
+        Unknown154Entries[NumQueued - 1].Unknown8 = frames;
+        Unknown154Entries[NumQueued - 1].Unknown4 = flags;
         return 1;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_001694D0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", clearAnimQueue__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_001694D0()
+void cFE3DObject::clearAnimQueue()
 {
     int value = -1;
     for (int i = 19; i >= 0; i--) {
         Unknown154Entries[i].Unknown0 = value;
     }
-    Unknown154 = 0;
+    NumQueued = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169508);
+INCLUDE_ASM("_Unknown/tu_00168A48", playNextAnim);
 #ifdef SKIP_ASM
 // Starts the next of the queued animations.
-extern "C" void func_00169508(cFE3DObject* object)
+extern "C" void playNextAnim(cFE3DObject* object)
 {
-    if (object->Unknown154) {
-        object->Unknown4C = reinterpret_cast<t4Matrix*>(object->func_00168F18(object->Unknown154Entries[0].Unknown0));
-        object->func_00168F68(0.0f, -1.0f, object->Unknown154Entries[0].Unknown8);
+    if (object->NumQueued) {
+        object->Unknown4C = reinterpret_cast<t4Matrix*>(object->findInstance(object->Unknown154Entries[0].Unknown0));
+        object->playRange(0.0f, -1.0f, object->Unknown154Entries[0].Unknown8);
         int flags = object->Unknown154Entries[0].Unknown4;
-        object->Unknown140 = flags;
+        object->PlayFlags = flags;
         if (flags & 4) {
-            object->Unknown144 = 1.0f;
+            object->AnimTime = 1.0f;
         } else if (flags & 8) {
-            object->Unknown144 = object->Unknown150;
+            object->AnimTime = object->AnimEnd;
         }
         object->Unknown280 = 1;
-        for (int i = 0; i < object->Unknown154; i++) {
+        for (int i = 0; i < object->NumQueued; i++) {
             object->Unknown154Entries[i] = object->Unknown154Entries[i + 1];
         }
-        if (--object->Unknown154 != 0) {
+        if (--object->NumQueued != 0) {
             return;
         }
     }
@@ -403,7 +403,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_001695F0__11cFE3DObjecti);
 // Draws the object under the lights given, its own colour in place of the ambient one when it has one.
 void cFE3DObject::func_001695F0(int value)
 {
-    if (Unknown98 & 1) {
+    if (Flags & 1) {
         tLightMats lights = *reinterpret_cast<const tLightMats*>(value);
         float* ambient = reinterpret_cast<float*>(&lights) + 0x70 / 4;
         if (UnknownB0) {
@@ -413,12 +413,12 @@ void cFE3DObject::func_001695F0(int value)
             ambient[2] = colour[3];
             ambient[3] = colour[0];
         }
-        ambient[3] *= Unknown9C;
-        if (Unknown98 & 8) {
+        ambient[3] *= Alpha;
+        if (Flags & 8) {
             ambient[3] *= 0.35f;
         }
         if (Unknown24C) {
-            func_00169790();
+            nextSwapInstance();
             func_001E8420(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Unknown250[Unknown278]),
                           reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
         } else {
@@ -436,8 +436,8 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_00169718__11cFE3DObject);
 int cFE3DObject::func_00169718()
 {
     int result = 0;
-    if (Unknown140 & 1) {
-        result = Unknown154 == 0;
+    if (PlayFlags & 1) {
+        result = NumQueued == 0;
     }
     return result;
 }
@@ -451,9 +451,9 @@ int cFE3DList::func_00169738()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169740__11cFE3DObjecti);
+INCLUDE_ASM("_Unknown/tu_00168A48", addSwapInstance__11cFE3DObjecti);
 #ifdef SKIP_ASM
-int cFE3DObject::func_00169740(int id)
+int cFE3DObject::addSwapInstance(int id)
 {
     if (Unknown24C < Unknown248) {
         Unknown250[Unknown24C].Section = id >> 8;
@@ -465,9 +465,9 @@ int cFE3DObject::func_00169740(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169790__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", nextSwapInstance__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_00169790()
+void cFE3DObject::nextSwapInstance()
 {
     if (Unknown24C) {
         if (++Unknown278 >= Unknown24C) {
@@ -507,16 +507,16 @@ INCLUDE_ASM("_Unknown/tu_00168A48", _$_21cFE3DObjectUnknown118);
 #ifdef SKIP_ASM
 cFE3DObjectUnknown118::~cFE3DObjectUnknown118()
 {
-    reinterpret_cast<cFE3DList*>(this)->func_00169BE8();
+    reinterpret_cast<cFE3DList*>(this)->remAll();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169840__9cFE3DListP15tInstanceRecordi);
+INCLUDE_ASM("_Unknown/tu_00168A48", addNode__9cFE3DListP15tInstanceRecordi);
 #ifdef SKIP_ASM
 // 76.59%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
 // the order of the list's stores
 // Adds a node holding a new object for the instance.
-void cFE3DList::func_00169840(tInstanceRecord* inst, int value)
+void cFE3DList::addNode(tInstanceRecord* inst, int value)
 {
     Current = reinterpret_cast<int*>(new ("objlink", 0x80000010) tFE3DListNode);
     Current[0] = reinterpret_cast<int>(new ("3DObj", 0x80000010) cFE3DObject);
@@ -524,13 +524,13 @@ void cFE3DList::func_00169840(tInstanceRecord* inst, int value)
     reinterpret_cast<cFE3DObject*>(Current[0])->Unknown4C = reinterpret_cast<t4Matrix*>(inst);
     Current[1] = 0;
     reinterpret_cast<cFE3DObject*>(Current[0])->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(inst);
-    reinterpret_cast<cFE3DObject*>(Current[0])->Unknown48 = value;
+    reinterpret_cast<cFE3DObject*>(Current[0])->Id = value;
     reinterpret_cast<cFE3DList*>(Current)->func_001697C0();
     cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
     object->Unknown114 = this;
     char* model = modelOf(object);
     if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-        cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->Unknown144);
+        cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
         poseObject(reinterpret_cast<cFE3DObject*>(Current[0]), frame);
     } else {
         ASSERT((reinterpret_cast<int>(object->Unknown4C) & 0xF) == 0);
@@ -551,10 +551,10 @@ void cFE3DList::func_00169840(tInstanceRecord* inst, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169B50__9cFE3DListi);
+INCLUDE_ASM("_Unknown/tu_00168A48", add__9cFE3DListi);
 #ifdef SKIP_ASM
 // 97%: the same steps; retail keeps the id and list in registers in another order.
-int cFE3DList::func_00169B50(int id)
+int cFE3DList::add(int id)
 {
     tInstanceId ref;
     ref.Section = (id & 0xFFFFFFF) >> 8;
@@ -563,17 +563,17 @@ int cFE3DList::func_00169B50(int id)
     if (!inst) {
         return 1;
     }
-    func_00169840(inst, id);
+    addNode(inst, id);
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169BE8__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", remAll__9cFE3DList);
 #ifdef SKIP_ASM
 // 97.22%: checked against the assembly; the behaviour is the same; retail stores Head before it clears the tail
 // node's link
 // Empties the list: deletes each node with the object it holds.
-void cFE3DList::func_00169BE8()
+void cFE3DList::remAll()
 {
     while (Head) {
         Current = static_cast<int*>(Head);
@@ -595,25 +595,25 @@ void cFE3DList::func_00169BE8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169C98__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", toHead__9cFE3DList);
 #ifdef SKIP_ASM
-void cFE3DList::func_00169C98()
+void cFE3DList::toHead()
 {
     Current = static_cast<int*>(Head);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CA8__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", toTail__9cFE3DList);
 #ifdef SKIP_ASM
-void cFE3DList::func_00169CA8()
+void cFE3DList::toTail()
 {
     Current = static_cast<int*>(Tail);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CB8__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", toNext__9cFE3DList);
 #ifdef SKIP_ASM
-void cFE3DList::func_00169CB8()
+void cFE3DList::toNext()
 {
     if (Current) {
         Current = reinterpret_cast<int*>(Current[2]);
@@ -621,9 +621,9 @@ void cFE3DList::func_00169CB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CD8__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", toPrev__9cFE3DList);
 #ifdef SKIP_ASM
-void cFE3DList::func_00169CD8()
+void cFE3DList::toPrev()
 {
     if (Current) {
         Current = reinterpret_cast<int*>(Current[1]);
@@ -631,114 +631,114 @@ void cFE3DList::func_00169CD8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169CF8__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", isAtTail__9cFE3DList);
 #ifdef SKIP_ASM
-int cFE3DList::func_00169CF8()
+int cFE3DList::isAtTail()
 {
     return Current == Tail;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169D10__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", isAtHead__9cFE3DList);
 #ifdef SKIP_ASM
-int cFE3DList::func_00169D10()
+int cFE3DList::isAtHead()
 {
     return Current == Head;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169D28__9cFE3DListi);
+INCLUDE_ASM("_Unknown/tu_00168A48", find__9cFE3DListi);
 #ifdef SKIP_ASM
-int cFE3DList::func_00169D28(int id)
+int cFE3DList::find(int id)
 {
-    func_00169C98();
+    toHead();
     while (Current) {
-        if (id == reinterpret_cast<cFE3DObject*>(*Current)->Unknown48) {
+        if (id == reinterpret_cast<cFE3DObject*>(*Current)->Id) {
             return reinterpret_cast<int>(Current);
         }
-        func_00169CB8();
+        toNext();
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169D98__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", findSelected__9cFE3DList);
 #ifdef SKIP_ASM
-int* cFE3DList::func_00169D98()
+int* cFE3DList::findSelected()
 {
-    func_00169C98();
+    toHead();
     while (Current) {
-        if (reinterpret_cast<cFE3DObject*>(*Current)->Unknown13C & 1) {
+        if (reinterpret_cast<cFE3DObject*>(*Current)->SelectFlags & 1) {
             return Current;
         }
-        func_00169CB8();
+        toNext();
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169E00__9cFE3DListii);
+INCLUDE_ASM("_Unknown/tu_00168A48", setCursor__9cFE3DListii);
 #ifdef SKIP_ASM
-void cFE3DList::func_00169E00(int id, int list)
+void cFE3DList::setCursor(int id, int list)
 {
-    int* node = reinterpret_cast<int*>(func_00169D28(id));
+    int* node = reinterpret_cast<int*>(find(id));
     Unknown14[list] = node;
     if (node) {
-        reinterpret_cast<cFE3DObject*>(*node)->Unknown13C |= 1;
+        reinterpret_cast<cFE3DObject*>(*node)->SelectFlags |= 1;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169E50);
+INCLUDE_ASM("_Unknown/tu_00168A48", renderObjectList);
 #ifdef SKIP_ASM
 // Draws every object of the list, each in its own layer.
-extern "C" void func_00169E50(cFE3DList* list, int lights)
+extern "C" void renderObjectList(cFE3DList* list, int lights)
 {
-    list->func_00169C98();
+    list->toHead();
     while (list->Current) {
         int layer = D_002913B0.Unknown14;
         D_00295E90.SetDrawLayer(list->Current[3]);
         reinterpret_cast<cFE3DObject*>(*list->Current)->func_001695F0(lights);
         D_00295E90.SetDrawLayer(layer);
-        list->func_00169CB8();
+        list->toNext();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169EF8__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", updateAnims__9cFE3DList);
 #ifdef SKIP_ASM
-void cFE3DList::func_00169EF8()
+void cFE3DList::updateAnims()
 {
     float time = D_002852F8.Unknown6DC;
-    func_00169C98();
+    toHead();
     while (Current) {
-        reinterpret_cast<cFE3DObject*>(*Current)->func_001690F8(0.1f);
+        reinterpret_cast<cFE3DObject*>(*Current)->advanceAnim(0.1f);
         reinterpret_cast<cFE3DObject*>(*Current)->UnknownB4 = time;
-        func_00169CB8();
+        toNext();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_00169F70__9cFE3DList);
+INCLUDE_ASM("_Unknown/tu_00168A48", poseAll__9cFE3DList);
 #ifdef SKIP_ASM
 // 77.42%: checked against the assembly; the behaviour is the same; the VU0 pose code's matrix copies, the frame and
 // registers
 // Poses every object of the list at its animation's time.
-void cFE3DList::func_00169F70()
+void cFE3DList::poseAll()
 {
-    func_00169C98();
+    toHead();
     while (Current) {
         cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Current[0]);
         char* model = modelOf(object);
         if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-            cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->Unknown144);
+            cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
             poseObject(reinterpret_cast<cFE3DObject*>(Current[0]), frame);
             object = reinterpret_cast<cFE3DObject*>(Current[0]);
             float y = object->Unknown50.M[3][1] + object->Unknown94;
             object->Unknown50.M[3][2] += object->Unknown90;
             object->Unknown50.M[3][1] = y;
         }
-        func_00169CB8();
+        toNext();
     }
 }
 #endif
@@ -748,7 +748,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", __14cFE3DModelView);
 cFE3DModelView::cFE3DModelView()
 {
     Unknown2D0 = 0;
-    func_0016A270();
+    remAllEntries();
 }
 #endif
 
@@ -759,11 +759,11 @@ cFE3DModelView::~cFE3DModelView()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A1F0__14cFE3DModelViewi);
+INCLUDE_ASM("_Unknown/tu_00168A48", addEntry__14cFE3DModelViewi);
 #ifdef SKIP_ASM
 // 83.33%: checked against the assembly; the behaviour is the same; the store of the new entry is scheduled before
 // the reload of the count
-void cFE3DModelView::func_0016A1F0(int value)
+void cFE3DModelView::addEntry(int value)
 {
     ASSERT(Unknown2D0 < 16);
     for (int i = 0; i < 16; i++) {
@@ -776,9 +776,9 @@ void cFE3DModelView::func_0016A1F0(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A238__14cFE3DModelViewi);
+INCLUDE_ASM("_Unknown/tu_00168A48", remEntry__14cFE3DModelViewi);
 #ifdef SKIP_ASM
-void cFE3DModelView::func_0016A238(int value)
+void cFE3DModelView::remEntry(int value)
 {
     for (int i = 0; i < 16; i++) {
         if (Unknown290[i] == value) {
@@ -790,9 +790,9 @@ void cFE3DModelView::func_0016A238(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A270__14cFE3DModelView);
+INCLUDE_ASM("_Unknown/tu_00168A48", remAllEntries__14cFE3DModelView);
 #ifdef SKIP_ASM
-void cFE3DModelView::func_0016A270()
+void cFE3DModelView::remAllEntries()
 {
     Unknown2D0 = 0;
     MEM_fill(Unknown290, 0, sizeof(Unknown290));
@@ -812,13 +812,13 @@ void cFE3DModelView::func_0016AC58()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A2E8__14cFE3DModelView);
+INCLUDE_ASM("_Unknown/tu_00168A48", getFocusedEntry__14cFE3DModelView);
 #ifdef SKIP_ASM
-cFE3DObject* cFE3DModelView::func_0016A2E8()
+cFE3DObject* cFE3DModelView::getFocusedEntry()
 {
     for (int i = 0; i < 16; i++) {
         cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
-        if (object && object->Unknown18) {
+        if (object && object->Focused) {
             return object;
         }
     }
@@ -826,13 +826,13 @@ cFE3DObject* cFE3DModelView::func_0016A2E8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A328__14cFE3DModelView);
+INCLUDE_ASM("_Unknown/tu_00168A48", getFocusedIndex__14cFE3DModelView);
 #ifdef SKIP_ASM
-int cFE3DModelView::func_0016A328()
+int cFE3DModelView::getFocusedIndex()
 {
     for (int i = 0; i < 16; i++) {
         cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
-        if (object && object->Unknown18) {
+        if (object && object->Focused) {
             return i;
         }
     }
@@ -840,14 +840,14 @@ int cFE3DModelView::func_0016A328()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A368__14cFE3DModelViewi);
+INCLUDE_ASM("_Unknown/tu_00168A48", inputEntries__14cFE3DModelViewi);
 #ifdef SKIP_ASM
-int cFE3DModelView::func_0016A368(int buttons)
+int cFE3DModelView::inputEntries(int buttons)
 {
     int any = 0;
     for (int i = 0; i < 16; i++) {
         cFE3DObject* object = reinterpret_cast<cFE3DObject*>(Unknown290[i]);
-        if (object && object->func_0016AA60(buttons)) {
+        if (object && object->input(buttons)) {
             any = 1;
         }
     }
@@ -855,12 +855,12 @@ int cFE3DModelView::func_0016A368(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AA60__14cFE3DModelViewi);
+INCLUDE_ASM("_Unknown/tu_00168A48", input__14cFE3DModelViewi);
 #ifdef SKIP_ASM
-int cFE3DModelView::func_0016AA60(int buttons)
+int cFE3DModelView::input(int buttons)
 {
-    if (Unknown18) {
-        func_0016A368(buttons);
+    if (Focused) {
+        inputEntries(buttons);
     }
     return 0;
 }
@@ -895,7 +895,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_00168E78__14cFE3DModelView);
 void cFE3DModelView::func_00168E78()
 {
     cFE3DObject::func_00168E78();
-    func_0016A270();
+    remAllEntries();
 }
 #endif
 
@@ -933,17 +933,17 @@ void cFE3DModelView::func_0016A578()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A580__14cFE3DModelView);
+INCLUDE_ASM("_Unknown/tu_00168A48", getNumEntries__14cFE3DModelView);
 #ifdef SKIP_ASM
-int cFE3DModelView::func_0016A580()
+int cFE3DModelView::getNumEntries()
 {
     return Unknown2D0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A588__14cFE3DModelViewi);
+INCLUDE_ASM("_Unknown/tu_00168A48", getEntry__14cFE3DModelViewi);
 #ifdef SKIP_ASM
-int cFE3DModelView::func_0016A588(int index)
+int cFE3DModelView::getEntry(int index)
 {
     ASSERT(index < Unknown2D0);
     return Unknown290[index];
@@ -957,75 +957,75 @@ cFE3DLink::~cFE3DLink()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A5C0__11cFE3DObjectf);
+INCLUDE_ASM("_Unknown/tu_00168A48", setAnimTime__11cFE3DObjectf);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A5C0(float value)
+void cFE3DObject::setAnimTime(float value)
 {
-    Unknown144 = value;
+    AnimTime = value;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A5C8__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", getAnimEnd__11cFE3DObject);
 #ifdef SKIP_ASM
-float cFE3DObject::func_0016A5C8()
+float cFE3DObject::getAnimEnd()
 {
-    return Unknown150;
+    return AnimEnd;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A5D0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", getAnimStart__11cFE3DObject);
 #ifdef SKIP_ASM
-float cFE3DObject::func_0016A5D0()
+float cFE3DObject::getAnimStart()
 {
-    return Unknown14C;
+    return AnimStart;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A5D8__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", getAnimTime__11cFE3DObject);
 #ifdef SKIP_ASM
-float cFE3DObject::func_0016A5D8()
+float cFE3DObject::getAnimTime()
 {
-    return Unknown144;
+    return AnimTime;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A5E0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isAnimating__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A5E0()
+int cFE3DObject::isAnimating()
 {
-    return (Unknown140 & 1) ^ 1;
+    return (PlayFlags & 1) ^ 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A5F0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", loopBackward__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A5F0()
+void cFE3DObject::loopBackward()
 {
-    Unknown140 = 0x28;
+    PlayFlags = 0x28;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A600__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", loopForward__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A600()
+void cFE3DObject::loopForward()
 {
-    Unknown140 = 0x14;
+    PlayFlags = 0x14;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A610__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", playBackward__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A610()
+void cFE3DObject::playBackward()
 {
-    Unknown140 = 8;
+    PlayFlags = 8;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A620__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", playForward__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A620()
+void cFE3DObject::playForward()
 {
-    Unknown140 = 4;
+    PlayFlags = 4;
 }
 #endif
 
@@ -1033,55 +1033,55 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A630__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A630()
 {
-    Unknown140 = 2;
+    PlayFlags = 2;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A640__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", stopAnim__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A640()
+void cFE3DObject::stopAnim()
 {
-    Unknown140 = 1;
+    PlayFlags = 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A650__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isPingPong__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A650()
+int cFE3DObject::isPingPong()
 {
-    return Unknown140 & 0x40;
+    return PlayFlags & 0x40;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A660__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isLoopingBackward__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A660()
+int cFE3DObject::isLoopingBackward()
 {
-    return Unknown140 & 0x20;
+    return PlayFlags & 0x20;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A670__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isLoopingForward__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A670()
+int cFE3DObject::isLoopingForward()
 {
-    return Unknown140 & 0x10;
+    return PlayFlags & 0x10;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A680__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isPlayingBackward__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A680()
+int cFE3DObject::isPlayingBackward()
 {
-    return Unknown140 & 8;
+    return PlayFlags & 8;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A690__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isPlayingForward__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A690()
+int cFE3DObject::isPlayingForward()
 {
-    return Unknown140 & 4;
+    return PlayFlags & 4;
 }
 #endif
 
@@ -1089,15 +1089,15 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6A0__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A6A0()
 {
-    return Unknown140 & 2;
+    return PlayFlags & 2;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A6B0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isAnimStopped__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A6B0()
+int cFE3DObject::isAnimStopped()
 {
-    return Unknown140 & 1;
+    return PlayFlags & 1;
 }
 #endif
 
@@ -1165,41 +1165,41 @@ int cFE3DObject::func_0016A6F8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A700__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isSelected__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A700()
+int cFE3DObject::isSelected()
 {
-    return Unknown13C & 1;
+    return SelectFlags & 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A710__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", deselect__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A710()
+void cFE3DObject::deselect()
 {
-    Unknown13C &= ~1;
+    SelectFlags &= ~1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A728__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", select__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A728()
+void cFE3DObject::select()
 {
-    Unknown13C |= 1;
+    SelectFlags |= 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A738__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", clearColour__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A738()
+void cFE3DObject::clearColour()
 {
     UnknownB0 = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A740__11cFE3DObjectRC11tFE3DColour);
+INCLUDE_ASM("_Unknown/tu_00168A48", setColour__11cFE3DObjectRC11tFE3DColour);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A740(const tFE3DColour& colour)
+void cFE3DObject::setColour(const tFE3DColour& colour)
 {
     UnknownA0 = colour;
     UnknownB0 = 1;
@@ -1207,11 +1207,11 @@ void cFE3DObject::func_0016A740(const tFE3DColour& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7A8__11cFE3DObjectf);
+INCLUDE_ASM("_Unknown/tu_00168A48", setAlpha__11cFE3DObjectf);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A7A8(float value)
+void cFE3DObject::setAlpha(float value)
 {
-    Unknown9C = value;
+    Alpha = value;
 }
 #endif
 
@@ -1219,7 +1219,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7B0__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::func_0016A7B0()
 {
-    return Unknown98 & 0x10;
+    return Flags & 0x10;
 }
 #endif
 
@@ -1227,7 +1227,7 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7C0__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A7C0()
 {
-    Unknown98 &= ~0x10;
+    Flags &= ~0x10;
 }
 #endif
 
@@ -1235,78 +1235,78 @@ INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7D8__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::func_0016A7D8()
 {
-    Unknown98 |= 0x10;
+    Flags |= 0x10;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7E8__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isDimmed__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A7E8()
+int cFE3DObject::isDimmed()
 {
-    return Unknown98 & 8;
+    return Flags & 8;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A7F8__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", undim__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A7F8()
+void cFE3DObject::undim()
 {
-    Unknown98 &= ~8;
+    Flags &= ~8;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A810__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", dim__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A810()
+void cFE3DObject::dim()
 {
-    Unknown98 |= 8;
+    Flags |= 8;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A820__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", isShown__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A820()
+int cFE3DObject::isShown()
 {
-    return Unknown98 & 1;
+    return Flags & 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A830__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", hide__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A830()
+void cFE3DObject::hide()
 {
-    Unknown98 &= ~1;
+    Flags &= ~1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A848__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", show__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A848()
+void cFE3DObject::show()
 {
-    Unknown98 |= 1;
+    Flags |= 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A858__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", getFlags__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016A858()
+int cFE3DObject::getFlags()
 {
-    return Unknown98;
+    return Flags;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A860__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", clearFlags__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A860()
+void cFE3DObject::clearFlags()
 {
-    Unknown98 = 0;
+    Flags = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A868__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", getPosition__11cFE3DObject);
 #ifdef SKIP_ASM
 // The object's position: its matrix's last row.
-t3Vector cFE3DObject::func_0016A868()
+t3Vector cFE3DObject::getPosition()
 {
     return t3Vector(positionRow(Unknown50).Vector.X, positionRow(Unknown50).Vector.Y,
                     positionRow(Unknown50).Vector.Z);
@@ -1323,9 +1323,9 @@ void cFE3DObject::func_0016A8E8(int value, int value2, float time)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016A8F8__11cFE3DObjectf);
+INCLUDE_ASM("_Unknown/tu_00168A48", setScale__11cFE3DObjectf);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016A8F8(float scale)
+void cFE3DObject::setScale(float scale)
 {
     UnknownF8 = scale;
     UnknownF4 = scale;
@@ -1462,76 +1462,76 @@ void cFE3DObject::func_0016AA08(t4vect& out)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AA60__11cFE3DObjecti);
+INCLUDE_ASM("_Unknown/tu_00168A48", input__11cFE3DObjecti);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016AA60(int buttons)
+int cFE3DObject::input(int buttons)
 {
-    if (Unknown18) {
-        return func_0016AAA0(buttons);
+    if (Focused) {
+        return onInput(buttons);
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AAA0__11cFE3DObjecti);
+INCLUDE_ASM("_Unknown/tu_00168A48", onInput__11cFE3DObjecti);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016AAA0(int buttons)
+int cFE3DObject::onInput(int buttons)
 {
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AAA8__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", onLoseFocus__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AAA8()
+void cFE3DObject::onLoseFocus()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AAB0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", onGainFocus__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AAB0()
+void cFE3DObject::onGainFocus()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AAB8__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", loseFocus__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AAB8()
+void cFE3DObject::loseFocus()
 {
-    ASSERT(Unknown18);
-    Unknown18 = 0;
+    ASSERT(Focused);
+    Focused = 0;
     UnknownCallback8.call(this);
-    func_0016AAA8();
+    onLoseFocus();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AB18__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", gainFocus__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AB18()
+void cFE3DObject::gainFocus()
 {
-    ASSERT(!Unknown18);
-    Unknown18 = 1;
+    ASSERT(!Focused);
+    Focused = 1;
     if (UnknownCallback0.Unknown0 && UnknownCallback0.Func) {
         UnknownCallback0.Func(this, &UnknownCallback0);
     }
-    func_0016AAB0();
+    onGainFocus();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AB78__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", hasFocus__11cFE3DObject);
 #ifdef SKIP_ASM
-int cFE3DObject::func_0016AB78()
+int cFE3DObject::hasFocus()
 {
-    return Unknown18;
+    return Focused;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AB80__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", clearFocus__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AB80()
+void cFE3DObject::clearFocus()
 {
-    Unknown18 = 0;
+    Focused = 0;
 }
 #endif
 
@@ -1555,18 +1555,18 @@ void cFE3DObject::func_0016AB98()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016ABD0__11cFE3DObjectii);
+INCLUDE_ASM("_Unknown/tu_00168A48", setLoseFocusCallback__11cFE3DObjectii);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016ABD0(int a, int b)
+void cFE3DObject::setLoseFocusCallback(int a, int b)
 {
     UnknownCallback8.Unknown0 = a;
     UnknownCallback8.Func = reinterpret_cast<tCallbackFunc>(b);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016ABE0__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", callLoseFocusCallback__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016ABE0()
+void cFE3DObject::callLoseFocusCallback()
 {
     tCallback* callback = &UnknownCallback8;
     if (callback->Unknown0 && callback->Func) {
@@ -1575,18 +1575,18 @@ void cFE3DObject::func_0016ABE0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC18__11cFE3DObjectii);
+INCLUDE_ASM("_Unknown/tu_00168A48", setGainFocusCallback__11cFE3DObjectii);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AC18(int a, int b)
+void cFE3DObject::setGainFocusCallback(int a, int b)
 {
     UnknownCallback0.Unknown0 = a;
     UnknownCallback0.Func = reinterpret_cast<tCallbackFunc>(b);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00168A48", func_0016AC28__11cFE3DObject);
+INCLUDE_ASM("_Unknown/tu_00168A48", callGainFocusCallback__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AC28()
+void cFE3DObject::callGainFocusCallback()
 {
     if (UnknownCallback0.Unknown0 && UnknownCallback0.Func) {
         UnknownCallback0.Func(this, &UnknownCallback0);

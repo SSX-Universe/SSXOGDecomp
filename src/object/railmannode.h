@@ -546,7 +546,7 @@ public:
     virtual void update();
     void func_00128870();
     void render();
-    void func_00128E08(int* meshes, int count); // draws it with only these meshes scrolled
+    void renderMeshes(int* meshes, int count); // draws it with only these meshes scrolled
     void signal(int signal, float arg);
     void writeToReplayFrame(cBxReplayFrame* data);
 
@@ -566,8 +566,8 @@ public:
     void init(tInstanceRecord* inst, int texIndex); // finds the instance's flipping materials
     void func_00129308(int* meshes, int* count); // lists the model's meshes whose material flips (up to 9)
     void setTexIndex(int index); // picks the texture to show
-    void func_00129498(int* saved); // puts the flip's texture in the materials; saved gets what they had
-    void func_00129510(int* saved); // puts those back
+    void applyTextures(int* saved); // puts the flip's texture in the materials; saved gets what they had
+    void restoreTextures(int* saved); // puts those back
     void func_00129548(); // draws the instance
     void func_001295F8();
     int getNumTextures() const { return Flips[0]->NumTextures; } // SSX 3's name
@@ -683,7 +683,7 @@ struct tFenceColumn {
 // What a fence or a flag draws in this game (unnamed; made and freed by the object at 0x34 of the game).
 struct tFenceMesh {
     // Takes the instance's mesh apart: sixteen points along each of its two edges.
-    void func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base);
+    void init(tInstanceRecord* inst, t4Vector* top, t4Vector* base);
     tFenceColumn* getColumns(); // the seventeen columns to fill in
     void render(const tInstanceRecord* inst, const t4Matrix* matrix); // draws it
 
@@ -694,8 +694,8 @@ struct tFenceMesh {
 // The object at 0x34 of the game that owns those meshes (unnamed; cGame::Unknown3C in src/main/game.h, a void pointer there).
 class cUnknownGame34 {
 public:
-    tFenceMesh* func_001BFE80(); // makes one, or gives 0
-    void func_001BFED8(tFenceMesh* mesh); // frees one
+    tFenceMesh* allocMesh(); // makes one, or gives 0
+    void freeMesh(tFenceMesh* mesh); // frees one
 };
 
 float fSin(float angle); // the sine
@@ -889,20 +889,20 @@ public:
     virtual void update();
     cCrowdBoxNode(const int bucket, tInstanceRecord* inst, tMakeCrowdBoxData* data);
     cCrowdBoxNode(const int bucket, cBxReplayFrame* data);
-    void func_0012BA80(); // empties it
-    void func_0012BB88(); // the next frame of every block
+    void initState(); // empties it
+    void animate(); // the next frame of every block
     virtual void func_00122C20(tMakeNodeData* data); // adds a kind of spectator (a tMakeCrowdBoxData)
-    void func_0012BCE8(); // sets it up from the instance once the kinds are in
-    int func_0012C008(tCrowdRow* row); // picks a kind at random
-    void func_0012C0B0(int detail); // gives each row its type
-    void func_0012C290(int row); // a row of singles
-    void func_0012C390(int row); // a row of doubles
-    void func_0012C4A8(int row); // a row of quads
+    void layOut(); // sets it up from the instance once the kinds are in
+    int pickKind(tCrowdRow* row); // picks a kind at random
+    void chooseRowTypes(int detail); // gives each row its type
+    void setupSingleRow(int row); // a row of singles
+    void setupDoubleRow(int row); // a row of doubles
+    void setupQuadRow(int row); // a row of quads
     void signal(int signal, float arg);
     void render();
-    void func_0012C788(tCrowdRow* row); // draws a row of singles
-    void func_0012C968(tCrowdRow* row); // of doubles
-    void func_0012CBC8(tCrowdRow* row); // of quads
+    void renderSingleRow(tCrowdRow* row); // draws a row of singles
+    void renderDoubleRow(tCrowdRow* row); // of doubles
+    void renderQuadRow(tCrowdRow* row); // of quads
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x050 */ tCrowdMatrix Transforms[3]; // the instance's three, turned to face the other way

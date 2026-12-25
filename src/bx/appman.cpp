@@ -35,7 +35,7 @@ void debug_printf(const char* format, ...); // this game's printf
 int libc__strlen(const char* path);
 void func_001EAED8();
 void func_001EAF88();
-void func_00219378();
+void clearAsyncBigFileRequests();
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 int textLength(const unsigned short* text); // its length
 void func_0019A7F8(unsigned short* dest, const unsigned short* source);
@@ -47,7 +47,7 @@ extern char D_002C8FF0[]; // the value of $gp
 
 // The front end (_Unknown/tu_00165A10). Size 0x4F8.
 struct tUnknownARGB {
-    void func_00185EA0(float r, float g, float b);
+    void setRGB(float r, float g, float b);
 
     float A;
     float R;
@@ -55,7 +55,7 @@ struct tUnknownARGB {
     float B;
 };
 
-int func_00183540(int cause);
+int onVBlankInterrupt(int cause);
 char* copyWords(char* dest, const char* source, int size);
 void copyBytes(char* dest, const char* source, int size);
 extern int D_002C4DB0, D_002C4DB4, D_002C4DB8, D_002C4DBC, D_002C4DC0, D_002C4DC4; // the big files' handles
@@ -64,7 +64,7 @@ class cUnknown165B58 {
 public:
     cUnknown165B58();
     ~cUnknown165B58();
-    int func_00165F18(); // runs it; nonzero to leave the application
+    int run(); // runs it; nonzero to leave the application
 
     char Unknown000[0x4F8];
 };
@@ -103,7 +103,7 @@ class cUnknown1837F0 {
 public:
     void func_001837F0();
     void terminate();
-    void func_001838E8(int read);
+    void signalRead(int read);
     static int threadEntry(void* arg);
     int run(); // never returns
 
@@ -120,12 +120,12 @@ public:
     cUnknown184250();
     ~cUnknown184250();
     void func_001844E8(); // runs it
-    int func_001847C8(); // the buttons just pressed, on any pad
+    int getPressedButtons(); // the buttons just pressed, on any pad
     void func_00184848(); // one step
     void draw(); // draws a frame
     void setState(int state);
     void func_00185320(); // draws the message of the state
-    void func_001855B0(const unsigned short* title, const unsigned short* message, const unsigned short* footer);
+    void drawMessageBox(const unsigned short* title, const unsigned short* message, const unsigned short* footer);
     unsigned short* getText(int id); // a message without its quotes
 
     /* 0x0000 */ cFont Font;
@@ -196,9 +196,9 @@ cApplication::cApplication()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00183540__Fi);
+INCLUDE_ASM("bx/appman", onVBlankInterrupt__Fi);
 #ifdef SKIP_ASM
-// The vertical blank's interrupt handler: calls func_00183960 keeping the FPU registers (the form is SSX Tricky's
+// The vertical blank's interrupt handler: calls OnVBlankEnd keeping the FPU registers (the form is SSX Tricky's
 // callWithFpuSaved; the hand-written part is retail's).
 #define FPR_SAVE(reg, operand) "mfc1 $2, $f" #reg "\n\tsw $2, %" #operand "\n\t"
 #define FPR_LOAD(reg, operand) "lw $2, %" #operand "\n\tmtc1 $2, $f" #reg "\n\t"
@@ -206,7 +206,7 @@ INCLUDE_ASM("bx/appman", func_00183540__Fi);
     c(save[i]), c(save[i + 1]), c(save[i + 2]), c(save[i + 3]), c(save[i + 4]), c(save[i + 5]), c(save[i + 6]),     \
         c(save[i + 7])
 
-int func_00183540(int cause)
+int onVBlankInterrupt(int cause)
 {
     int save[32];
     asm volatile(FPR_SAVE(0, 0) FPR_SAVE(1, 1) FPR_SAVE(2, 2) FPR_SAVE(3, 3)
@@ -221,7 +221,7 @@ int func_00183540(int cause)
     asm volatile(FPR_SAVE(24, 0) FPR_SAVE(25, 1) FPR_SAVE(26, 2) FPR_SAVE(27, 3)
                  FPR_SAVE(28, 4) FPR_SAVE(29, 5) FPR_SAVE(30, 6) FPR_SAVE(31, 7)
                  : FPR_SLOTS("=m", 24) : : "$2");
-    D_002852F8.func_00183960();
+    D_002852F8.OnVBlankEnd();
     asm volatile(FPR_LOAD(0, 0) FPR_LOAD(1, 1) FPR_LOAD(2, 2) FPR_LOAD(3, 3)
                  FPR_LOAD(4, 4) FPR_LOAD(5, 5) FPR_LOAD(6, 6) FPR_LOAD(7, 7)
                  : : FPR_SLOTS("m", 0) : "$2");
@@ -281,9 +281,9 @@ void cUnknown1837F0::terminate()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_001838E8__14cUnknown1837F0i);
+INCLUDE_ASM("bx/appman", signalRead__14cUnknown1837F0i);
 #ifdef SKIP_ASM
-void cUnknown1837F0::func_001838E8(int read)
+void cUnknown1837F0::signalRead(int read)
 {
     Read = read;
     iSignalSema(SemaId);
@@ -305,16 +305,16 @@ int cUnknown1837F0::run()
     for (;;) {
         WaitSema(SemaId);
         gPadCache.ReadPads(Read);
-        cLoadModule::func_002168C8();
+        cLoadModule::drawCurrentModule();
     }
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00183960__12cApplication);
+INCLUDE_ASM("bx/appman", OnVBlankEnd__12cApplication);
 #ifdef SKIP_ASM
 // 81.71%: checked against the assembly; the behaviour is the same; retail loads the counter before the first
 // conversion and converts into another register
-void cApplication::func_00183960()
+void cApplication::OnVBlankEnd()
 {
     float current = Unknown6E4;
     float rate = Unknown6E0;
@@ -326,7 +326,7 @@ void cApplication::func_00183960()
     if (frames) {
         ASSERT(frames < 2);
         Unknown6E4 -= frames;
-        D_002C80C0.func_001838E8(Unknown6E8 != 0);
+        D_002C80C0.signalRead(Unknown6E8 != 0);
     }
 }
 #endif
@@ -370,7 +370,7 @@ void cApplication::Init(const char* name)
     Unknown6E4 = 0.0f;
     Unknown6E0 = 1.0f;
     DisableIntc(3);
-    Unknown000 = AddIntcHandler(3, func_00183540, 0);
+    Unknown000 = AddIntcHandler(3, onVBlankInterrupt, 0);
     EnableIntc(3);
     Unknown6F8 = 0;
     setLanguage(0);
@@ -378,7 +378,7 @@ void cApplication::Init(const char* name)
     func_00185178();
     Unknown6F4 = new ("FirstLoadMan", 0x10) cUnknown216FF8;
     func_001EAED8();
-    func_00219378();
+    clearAsyncBigFileRequests();
     int memoryClass = mb_default;
     mb_default = 0;
     FILESYS_addbigsync("data/speech/speech.big", 0, 100, &D_002C4DC4);
@@ -434,7 +434,7 @@ nextRace: // a goto loop: retail does not rotate it
         if (gGameData.Unknown1670 & 0x1B) {
             D_002795B8.streamFrontEndBanks();
             Unknown6F0 = new ("Front End", 0x80000000) cUnknown165B58;
-            int quit = Unknown6F0->func_00165F18();
+            int quit = Unknown6F0->run();
             delete Unknown6F0;
             Unknown6F0 = 0;
             reportUsedMemory();
@@ -474,12 +474,12 @@ nextRace: // a goto loop: retail does not rotate it
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00184088__12cApplication);
+INCLUDE_ASM("bx/appman", endLoadModule__12cApplication);
 #ifdef SKIP_ASM
-void cApplication::func_00184088()
+void cApplication::endLoadModule()
 {
     if (Unknown6F4) {
-        Unknown6F4->func_00216870();
+        Unknown6F4->hide();
         delete Unknown6F4;
     }
     Unknown6F4 = 0;
@@ -650,9 +650,9 @@ void cUnknown184250::func_001844E8()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_001847C8__14cUnknown184250);
+INCLUDE_ASM("bx/appman", getPressedButtons__14cUnknown184250);
 #ifdef SKIP_ASM
-int cUnknown184250::func_001847C8()
+int cUnknown184250::getPressedButtons()
 {
     int pressed = 0;
     for (int i = 0; i < gPadCache.NumPads; i++) {
@@ -672,7 +672,7 @@ void cUnknown184250::func_00184848()
 {
     Card.Update();
     CardChanged = Card.CardChanged(Card.Device);
-    int pressed = func_001847C8();
+    int pressed = getPressedButtons();
     if (Timer > 0) {
         Timer--;
     }
@@ -960,7 +960,7 @@ void cUnknown184250::setState(int state)
 INCLUDE_ASM("bx/appman", func_00185320__14cUnknown184250);
 #ifdef SKIP_ASM
 // 80.10%: checked against the assembly; the behaviour is the same; retail keeps Box's address (this + 0xD00) and
-// merges two more calls of func_001855B0
+// merges two more calls of drawMessageBox
 void cUnknown184250::func_00185320()
 {
     Box.func_0019AE30();
@@ -987,44 +987,44 @@ void cUnknown184250::func_00185320()
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
         formatText(message, getText(0xA6), 1);
-        func_001855B0(message, 0, 0);
+        drawMessageBox(message, 0, 0);
         break;
     case 12:
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
-        func_001855B0(getText(0x9F), 0, 0);
+        drawMessageBox(getText(0x9F), 0, 0);
         break;
     case 17:
     case 18:
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
-        func_001855B0(getText(0xA0), 0, 0);
+        drawMessageBox(getText(0xA0), 0, 0);
         break;
     case 19: {
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
         unsigned short* title = getText(0xAB);
-        func_001855B0(title, 0, getText(0xA7));
+        drawMessageBox(title, 0, getText(0xA7));
         break;
     }
     case 13: {
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
         unsigned short* title = getText(0xA8);
-        func_001855B0(title, 0, getText(0xA7));
+        drawMessageBox(title, 0, getText(0xA7));
         break;
     }
     case 14:
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
         formatText(message, getText(0xA1), BlocksNeeded);
-        func_001855B0(message, 0, getText(0xA7));
+        drawMessageBox(message, 0, getText(0xA7));
         break;
     case 15: {
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
         const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xA9);
-        func_001855B0(title, 0, getText(0xA7));
+        drawMessageBox(title, 0, getText(0xA7));
         break;
     }
     case 16:
@@ -1036,7 +1036,7 @@ void cUnknown184250::func_00185320()
         } else {
             formatText(files, getText(0xA3), NumFiles);
         }
-        func_001855B0(message, files, getText(0xA7));
+        drawMessageBox(message, files, getText(0xA7));
         break;
     case 20:
         break;
@@ -1044,10 +1044,10 @@ void cUnknown184250::func_00185320()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_001855B0__14cUnknown184250PCUsT1T1);
+INCLUDE_ASM("bx/appman", drawMessageBox__14cUnknown184250PCUsT1T1);
 #ifdef SKIP_ASM
 // 98.95%: checked against the assembly; the behaviour is the same; 4 bytes shorter
-void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned short* message,
+void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {
     float y = 96.0f;
@@ -1155,11 +1155,11 @@ char* copyMatch(char* dest, unsigned long distance, int length)
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_001859F8__FPCUcPci);
+INCLUDE_ASM("bx/appman", unpackRefPack__FPCUcPci);
 #ifdef SKIP_ASM
 // 61.60%: checked against the assembly; the behaviour is the same; the unpacker's variables are allocated differently
 // Unpacks a RefPack stream (EA's compression) and returns the size of the data.
-int func_001859F8(const unsigned char* source, char* dest, int unpack)
+int unpackRefPack(const unsigned char* source, char* dest, int unpack)
 {
     int size = 0;
     if (source) {
@@ -1245,7 +1245,7 @@ INCLUDE_ASM("bx/appman", func_00185D48__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
 void c2DRender::func_00185D48(const tRGB& colour)
 {
-    func_00168A48(colour.R, colour.G, colour.B);
+    setColour(colour.R, colour.G, colour.B);
 }
 #endif
 
@@ -1344,10 +1344,10 @@ void func_00185E38(void* block)
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_00185EA0__12tUnknownARGBfff);
+INCLUDE_ASM("bx/appman", setRGB__12tUnknownARGBfff);
 #ifdef SKIP_ASM
 // tARGB(r, g, b), with an assertion on the channels.
-void tUnknownARGB::func_00185EA0(float r, float g, float b)
+void tUnknownARGB::setRGB(float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     A = 1.0f;

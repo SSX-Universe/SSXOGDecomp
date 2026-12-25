@@ -89,7 +89,7 @@ public:
     unsigned int getTick(int index); // an entry's tick
     int hasRoom();
     int removeCut(unsigned int tick);
-    // Descriptive name: the number of entries. Written in place, cReplayControlOverlay::func_001EDEF0 is 99.2%.
+    // Descriptive name: the number of entries. Written in place, cReplayControlOverlay::createItems is 99.2%.
     int count() const { return Count; }
     int advance(unsigned int tick);
     void applyCamera();

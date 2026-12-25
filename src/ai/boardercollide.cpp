@@ -26,7 +26,7 @@ extern cCourseData gCourseData;
 
 extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
-extern "C" float func_001377D0(cRiderMetrix* scoring, int which, int fakie, int steep);
+extern "C" float evLand(cRiderMetrix* scoring, int which, int fakie, int steep);
 // A row of a matrix copied component by component (descriptive name).
 static inline t4Vector axisOf(const t4Matrix& matrix, int row)
 {
@@ -628,7 +628,7 @@ void cBoarder::func_00110148()
             }
             RailslideMode = type;
             SurfaceType = info.Stype;
-            flagEventBoostPowerUp(func_001377D0(getScoring(), type, IsRidingFakie, 0));
+            flagEventBoostPowerUp(evLand(getScoring(), type, IsRidingFakie, 0));
             setMotionState(3);
             setControlState(0xF);
             return;

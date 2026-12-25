@@ -48,7 +48,7 @@ void FILESYS_callbackop(int op, void (*callback)(int, int, void*));
 int THREAD_iscurrent(void* thread);
 int SYNCTASK_run(int arg);
 void THREAD_yield(int ms);
-int func_001859F8__FPCUcPci(const void* data, void* dest, int flag);
+int unpackRefPack__FPCUcPci(const void* data, void* dest, int flag);
 int func_0023F310(const void* data, void* dest, int flag);
 int func_0023F678(const void* data, void* dest, int flag);
 int func_0023F100(const void* data, void* dest);
@@ -554,7 +554,7 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x10:
-            result = func_001859F8__FPCUcPci(data, dest, 1);
+            result = unpackRefPack__FPCUcPci(data, dest, 1);
             break;
         case 0x18:
             result = func_0023F310(data, dest, 1);
@@ -588,7 +588,7 @@ extern "C" int func_00236440(const unsigned char* data, void* dest)
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x10:
-            result = func_001859F8__FPCUcPci(data, dest, 1);
+            result = unpackRefPack__FPCUcPci(data, dest, 1);
             break;
         case 0x18:
             result = func_0023F310(data, dest, 1);

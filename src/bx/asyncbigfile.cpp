@@ -31,7 +31,7 @@ extern tBigFileRequest gBigFileRequests[50];
 #include "realmem.h"
 #include "string.h"
 
-void func_00219408(int handle);
+void onFileLoaded(int handle);
 #endif
 
 INCLUDE_ASM("bx/asyncbigfile", __8cBigFile);
@@ -105,29 +105,29 @@ cAsyncBigFile::~cAsyncBigFile()
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_00219378__Fv);
+INCLUDE_ASM("bx/asyncbigfile", clearAsyncBigFileRequests__Fv);
 #ifdef SKIP_ASM
-void func_00219378()
+void clearAsyncBigFileRequests()
 {
     memset(gBigFileRequests, 0, sizeof(gBigFileRequests));
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_00219390__FiiP13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", onArchiveOpened__FiiP13cAsyncBigFile);
 #ifdef SKIP_ASM
 // 83%: the same instructions; retail saves s0 before it loads the 1 and ra after, this the other way round.
-void func_00219390(int operation, int status, cAsyncBigFile* file)
+void onArchiveOpened(int operation, int status, cAsyncBigFile* file)
 {
     ASSERT(status == 1);
     file->IsOpen = 1;
     file->ArchiveHandle = FILESYS_completeop(operation);
-    file->func_00219528();
+    file->startPendingLoads();
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_002193D8__FiiP13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", onArchiveClosed__FiiP13cAsyncBigFile);
 #ifdef SKIP_ASM
-void func_002193D8(int operation, int status, cAsyncBigFile* file)
+void onArchiveClosed(int operation, int status, cAsyncBigFile* file)
 {
     ASSERT(status == 1);
     file->IsOpen = 0;
@@ -163,12 +163,12 @@ void cAsyncBigFile::func_00219400()
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_00219408__Fi);
+INCLUDE_ASM("bx/asyncbigfile", onFileLoaded__Fi);
 #ifdef SKIP_ASM
 // The file library's callback: finishes the request that was loading through handle. (Tricky's takes the table's
 // lock here and does the rest in a second function.)
 // Retail clears Handle twice too, before and after the other members.
-void func_00219408(int handle)
+void onFileLoaded(int handle)
 {
     for (int i = 0; i < 50; i++) {
         if (gBigFileRequests[i].Status == 2 && gBigFileRequests[i].Handle == handle) {
@@ -190,17 +190,17 @@ void func_00219408(int handle)
             if (owner->OneAtATime) {
                 ASSERT(owner != 0);
                 owner->IsLoading = 0;
-                owner->func_00219528();
+                owner->startPendingLoads();
             }
         }
     }
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_00219528__13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", startPendingLoads__13cAsyncBigFile);
 #ifdef SKIP_ASM
 // Starts loading the queued requests of this file: all of them, or one at a time when Unknown0C is set.
-void cAsyncBigFile::func_00219528()
+void cAsyncBigFile::startPendingLoads()
 {
     if (OneAtATime && IsLoading) {
         return;
@@ -212,7 +212,7 @@ void cAsyncBigFile::func_00219528()
         if (gBigFileRequests[i].Status == 1 && gBigFileRequests[i].Owner == this) {
             gBigFileRequests[i].Handle = ASYNCFILE_load(gBigFileRequests[i].Path, gBigFileRequests[i].Flags);
             gBigFileRequests[i].Status = 2;
-            ASYNCFILE_setcallback(gBigFileRequests[i].Handle, func_00219408);
+            ASYNCFILE_setcallback(gBigFileRequests[i].Handle, onFileLoaded);
             if (OneAtATime) {
                 IsLoading = 1;
                 return;
@@ -250,12 +250,12 @@ int cAsyncBigFile::getNumPending()
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_002196A0__13cAsyncBigFilePCciii);
+INCLUDE_ASM("bx/asyncbigfile", requestFile__13cAsyncBigFilePCciii);
 #ifdef SKIP_ASM
 // Queues a file, or finds the request already holding it. Returns the request's index.
 // 96.8%: the same stores to the new request in another order, and flags, callback and callbackData in each
 // other's saved registers (retail: s6, s5, s4). Fifteen orders of the eight statements were tried.
-int cAsyncBigFile::func_002196A0(const char* path, int flags, int callback, int callbackData)
+int cAsyncBigFile::requestFile(const char* path, int flags, int callback, int callbackData)
 {
     char name[0x80];
     getArchivePath(name, path);
@@ -280,7 +280,7 @@ int cAsyncBigFile::func_002196A0(const char* path, int flags, int callback, int 
             break;
         }
     }
-    func_00219528();
+    startPendingLoads();
     return index;
 }
 #endif
@@ -344,10 +344,10 @@ char* cAsyncBigFile::takeFile(int index, int flags, const char* name)
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_00219D50__13cAsyncBigFilei);
+INCLUDE_ASM("bx/asyncbigfile", releaseFile__13cAsyncBigFilei);
 #ifdef SKIP_ASM
 // Gives a request up: cancels it if it is loading and frees its data.
-void cAsyncBigFile::func_00219D50(int index)
+void cAsyncBigFile::releaseFile(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 50);
     if (gBigFileRequests[index].Status == 2) {
@@ -415,9 +415,9 @@ void cMemoryBigFile::close()
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_00219D50__14cMemoryBigFilei);
+INCLUDE_ASM("bx/asyncbigfile", releaseFile__14cMemoryBigFilei);
 #ifdef SKIP_ASM
-void cMemoryBigFile::func_00219D50(int index)
+void cMemoryBigFile::releaseFile(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 50);
     if (gBigFileRequests[index].Buffer) {
@@ -428,9 +428,9 @@ void cMemoryBigFile::func_00219D50(int index)
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_00219528__14cMemoryBigFile);
+INCLUDE_ASM("bx/asyncbigfile", startPendingLoads__14cMemoryBigFile);
 #ifdef SKIP_ASM
-void cMemoryBigFile::func_00219528()
+void cMemoryBigFile::startPendingLoads()
 {
 }
 #endif
@@ -461,37 +461,37 @@ char* cMemoryBigFile::getFile(int index, int flags)
 }
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A158__13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", setOneAtATime__13cAsyncBigFile);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "asyncbigfile.h".
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A168__13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", clearOneAtATime__13cAsyncBigFile);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "asyncbigfile.h".
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A170__13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", isOneAtATime__13cAsyncBigFile);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "asyncbigfile.h".
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A178__13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", setIsLoading__13cAsyncBigFile);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "asyncbigfile.h".
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A188__13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", clearIsLoading__13cAsyncBigFile);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "asyncbigfile.h".
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A190__13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", getIsLoading__13cAsyncBigFile);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "asyncbigfile.h".
 #endif
 
-INCLUDE_ASM("bx/asyncbigfile", func_0021A198__13cAsyncBigFile);
+INCLUDE_ASM("bx/asyncbigfile", isOpen__13cAsyncBigFile);
 #ifdef SKIP_ASM
 // Emitted by #pragma implementation "asyncbigfile.h".
 #endif

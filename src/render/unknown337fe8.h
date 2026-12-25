@@ -37,7 +37,7 @@ public:
     void func_001C0328(float a, float r, float g, float b);
     void func_001D5098(float a, float r, float g, float b);
     void func_001933D8(float r, float g, float b); // util/menu's
-    void func_00168A48(float r, float g, float b); // this game's address of func_00182040 (from util/menu's copy of its caller)
+    void setColour(float r, float g, float b); // this game's address of func_00182040 (from util/menu's copy of its caller)
     void func_00193050(const tRGB& colour); // util/menu's copy of setColour
     void func_00184528(const tRGB& colour);
     void func_00185D48(const tRGB& colour); // bx/appman's copy of setColour

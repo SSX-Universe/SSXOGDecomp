@@ -10,7 +10,7 @@
 #include "render/unknown337fe8.h"
 extern int D_00280EC8[];
 extern float D_00280F28[];
-float func_00165B00();
+float getTweenValue();
 #include "main/memcard.h"
 #include "bx/appman.h"
 #include "sound/bxaudio.h"
@@ -26,17 +26,17 @@ extern int D_002C5B8C;
 extern int D_002C5B90;
 extern int D_002C5B94;
 int func_0016EF88(int id);
-void func_0016C090(cFont* font, int x, int y, const char* text, int align, float scale);
-void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
-float func_00165B08(float from, float to);
+void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale);
+void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+float tweenFloat(float from, float to);
 int func_0016C390(int number, int bits);
 extern cApplication D_002852F8;
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
 int textLength(const unsigned short* text);
-void func_00170BB8();
-void func_00170F50(const char* name);
-void func_00170C30();
+void blankForMovie();
+void playMovie(const char* name);
+void restoreAfterMovie();
 float fCos(float angle);
 float fSin(float angle);
 #include "_Unknown/tu_0019AA08.h"
@@ -57,10 +57,10 @@ void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* d
                    const t4Vector* colour2);
 void func_0019A7F8(unsigned short* to, const unsigned short* from);
 unsigned short* func_0019A998(int id);
-void func_00165A98(float* value, float* period);
-void func_00165AB0(float value, float period);
-void func_00165AC0(float delta, float period);
-bool func_00165A30(float x, float length, float rate);
+void getTweenTime(float* value, float* period);
+void restoreTweenTime(float value, float period);
+void shiftTweenTime(float delta, float period);
+bool isInTweenWindow(float x, float length, float rate);
 // In line, so that the constructor's call goes through the vtable.
 static inline void startScreen(cFE3DScreen* screen)
 {
@@ -68,9 +68,9 @@ static inline void startScreen(cFE3DScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C090__FP5cFontiiPCcif);
+INCLUDE_ASM("_Unknown/tu_0016C090", drawTextAligned__FP5cFontiiPCcif);
 #ifdef SKIP_ASM
-void func_0016C090(cFont* font, int x, int y, const char* text, int align, float scale)
+void drawTextAligned(cFont* font, int x, int y, const char* text, int align, float scale)
 {
     switch (align) {
     case 0:
@@ -86,9 +86,9 @@ void func_0016C090(cFont* font, int x, int y, const char* text, int align, float
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C210__FP5cFontiiPCUsif);
+INCLUDE_ASM("_Unknown/tu_0016C090", drawWideTextAligned__FP5cFontiiPCUsif);
 #ifdef SKIP_ASM
-void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int align, float scale)
+void drawWideTextAligned(cFont* font, int x, int y, const unsigned short* text, int align, float scale)
 {
     switch (align) {
     case 0:
@@ -146,9 +146,9 @@ cFE3DScreen::cFE3DScreen(tFE3DModule* module)
     UnknownB48 = D_002852F8.Unknown6DC / 60.0f;
     for (int i = 0; i < 2; i++) {
         cFE3DModelView* view = &Unknown550[i];
-        view->Unknown18 = 1;
+        view->Focused = 1;
         view->UnknownCallback0.call(view);
-        view->func_0016AAB0();
+        view->onGainFocus();
         view->Unknown44 = 1;
     }
     for (int j = 0; j < 3; j++) {
@@ -196,30 +196,30 @@ extern "C" void func_0016C668(int value, cFE3DScreen** screen)
     (*screen)->UnknownB10 = 1;
     (*screen)->func_00170A08();
     for (int i = 0; i < 2; i++) {
-        reinterpret_cast<cFE3DModelView*>(reinterpret_cast<char*>(*screen) + 0x550)[i].func_0016A238(value);
+        reinterpret_cast<cFE3DModelView*>(reinterpret_cast<char*>(*screen) + 0x550)[i].remEntry(value);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0__11cFE3DScreenP5cFontPCUsT2T2i);
+INCLUDE_ASM("_Unknown/tu_0016C090", openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i);
 #ifdef SKIP_ASM
 // 97.96%: checked against the assembly; the behaviour is the same; the text buffer is addressed from the screen
 // where ours takes its start, the frame and the registers
 // Opens the message box: the message and up to two choices, `first` choosing which of the two places is the first.
-void cFE3DScreen::func_0016C6F0(cFont* font, const unsigned short* message, const unsigned short* choice0,
+void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, const unsigned short* choice0,
                                 const unsigned short* choice1, int first)
 {
     if (!Unknown10) {
-        D_002C5B94 = func_0016EB38(0x358);
-        D_002C5B8C = func_0016EB38(0x359);
-        D_002C5B90 = func_0016EB38(0x35B);
-        D_002C5B88 = func_0016EB38(0x35A);
+        D_002C5B94 = isObjectShown(0x358);
+        D_002C5B8C = isObjectShown(0x359);
+        D_002C5B90 = isObjectShown(0x35B);
+        D_002C5B88 = isObjectShown(0x35A);
     }
-    func_0016EB08(0x35A);
-    func_0016EB08(0x359);
-    func_0016EB08(0x35B);
-    func_0016EB08(0x358);
-    func_0016EB08(0x161);
+    hideObject(0x35A);
+    hideObject(0x359);
+    hideObject(0x35B);
+    hideObject(0x358);
+    hideObject(0x161);
     unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
     func_0019A7F8(text, message);
     if (choice0) {
@@ -240,71 +240,71 @@ void cFE3DScreen::func_0016C6F0(cFont* font, const unsigned short* message, cons
     box.func_0019AF58(text);
     box.func_0019B0E0();
     if (box.func_0019B358() < 4 && box.func_0019B388() < 0xF0) {
-        func_0016EAE0(0x348);
-        func_0016EB08(0x324);
+        showObject(0x348);
+        hideObject(0x324);
         if (first) {
             if (choice0) {
-                func_0016EAE0(0x169);
-                func_0016E100(-1);
-                func_0016F538(-1, t4Vector(0.0f, 103.0f, 15.0f, 0.0f));
+                showObject(0x169);
+                resetObjectMatrix(-1);
+                moveObject(-1, t4Vector(0.0f, 103.0f, 15.0f, 0.0f));
             } else {
-                func_0016EB08(0x169);
+                hideObject(0x169);
             }
             if (choice1) {
-                func_0016EAE0(0x161);
-                func_0016E100(-1);
-                func_0016F538(-1, t4Vector(0.0f, 125.0f, 15.0f, 0.0f));
+                showObject(0x161);
+                resetObjectMatrix(-1);
+                moveObject(-1, t4Vector(0.0f, 125.0f, 15.0f, 0.0f));
             } else {
-                func_0016EB08(0x161);
+                hideObject(0x161);
             }
         } else {
             if (choice0) {
-                func_0016EAE0(0x161);
-                func_0016E100(-1);
-                func_0016F538(-1, t4Vector(0.0f, 103.0f, 15.0f, 0.0f));
+                showObject(0x161);
+                resetObjectMatrix(-1);
+                moveObject(-1, t4Vector(0.0f, 103.0f, 15.0f, 0.0f));
             } else {
-                func_0016EB08(0x161);
+                hideObject(0x161);
             }
             if (choice1) {
-                func_0016EAE0(0x169);
-                func_0016E100(-1);
-                func_0016F538(-1, t4Vector(0.0f, 125.0f, 15.0f, 0.0f));
+                showObject(0x169);
+                resetObjectMatrix(-1);
+                moveObject(-1, t4Vector(0.0f, 125.0f, 15.0f, 0.0f));
             } else {
-                func_0016EB08(0x169);
+                hideObject(0x169);
             }
         }
     } else {
-        func_0016EB08(0x348);
-        func_0016EAE0(0x324);
+        hideObject(0x348);
+        showObject(0x324);
         if (first) {
             if (choice0) {
-                func_0016EAE0(0x169);
-                func_0016E100(-1);
-                func_0016F538(-1, t4Vector(0.0f, 124.0f, -80.0f, 0.0f));
+                showObject(0x169);
+                resetObjectMatrix(-1);
+                moveObject(-1, t4Vector(0.0f, 124.0f, -80.0f, 0.0f));
             } else {
-                func_0016EB08(0x169);
+                hideObject(0x169);
             }
             if (choice1) {
-                func_0016EAE0(0x161);
-                func_0016E100(-1);
-                func_0016F538(-1, t4Vector(0.0f, 146.0f, -80.0f, 0.0f));
+                showObject(0x161);
+                resetObjectMatrix(-1);
+                moveObject(-1, t4Vector(0.0f, 146.0f, -80.0f, 0.0f));
             } else {
-                func_0016EB08(0x161);
+                hideObject(0x161);
             }
         } else {
             if (choice0) {
-                func_0016EAE0(0x161);
-                func_0016E100(-1);
-                func_0016F538(-1, t4Vector(0.0f, 124.0f, -80.0f, 0.0f));
+                showObject(0x161);
+                resetObjectMatrix(-1);
+                moveObject(-1, t4Vector(0.0f, 124.0f, -80.0f, 0.0f));
             } else {
-                func_0016EB08(0x161);
+                hideObject(0x161);
             }
             if (choice1) {
-                func_0016EAE0(0x169);
-                func_0016E100(-1);
-                func_0016F538(-1, t4Vector(0.0f, 146.0f, -80.0f, 0.0f));
+                showObject(0x169);
+                resetObjectMatrix(-1);
+                moveObject(-1, t4Vector(0.0f, 146.0f, -80.0f, 0.0f));
             } else {
-                func_0016EB08(0x169);
+                hideObject(0x169);
             }
         }
     }
@@ -312,51 +312,51 @@ void cFE3DScreen::func_0016C6F0(cFont* font, const unsigned short* message, cons
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CB78__11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_0016C090", closeMessageBox__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016CB78()
+void cFE3DScreen::closeMessageBox()
 {
     if (Unknown10) {
-        func_0016EB08(0x348);
-        func_0016EB08(0x324);
-        func_0016EB08(0x168);
-        func_0016EB08(0x169);
-        func_0016EB08(0x161);
+        hideObject(0x348);
+        hideObject(0x324);
+        hideObject(0x168);
+        hideObject(0x169);
+        hideObject(0x161);
         if (D_002C5B88) {
-            func_0016EAE0(0x35A);
+            showObject(0x35A);
         }
         if (D_002C5B8C) {
-            func_0016EAE0(0x359);
+            showObject(0x359);
         }
         if (D_002C5B90) {
-            func_0016EAE0(0x35B);
+            showObject(0x35B);
         }
         if (D_002C5B94) {
-            func_0016EAE0(0x358);
+            showObject(0x358);
         }
         Unknown10 = 0;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CC30__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", showNotice__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016CC30(int a, int value)
+void cFE3DScreen::showNotice(int a, int value)
 {
     if (!Unknown518) {
-        func_0016EAE0(0x2000348);
+        showObject(0x2000348);
         Unknown51C = value;
     }
     Unknown518 = 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CC80__11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_0016C090", hideNotice__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016CC80()
+void cFE3DScreen::hideNotice()
 {
     if (Unknown518) {
-        func_0016EB08(0x2000348);
+        hideObject(0x2000348);
     }
     Unknown518 = 0;
 }
@@ -368,8 +368,8 @@ void cFE3DScreen::func_0016CCC0()
 {
     for (int i = 0; i < 11; i++) {
         int id = D_00280EC8[i];
-        if (func_0016DD88(id)) {
-            func_0016EAE0(-1);
+        if (findObject(id)) {
+            showObject(-1);
         }
     }
 }
@@ -381,21 +381,21 @@ void cFE3DScreen::func_0016CD30()
 {
     for (int i = 0; i < 11; i++) {
         int id = D_00280EC8[i];
-        if (func_0016DD88(id)) {
-            func_0016EB08(-1);
+        if (findObject(id)) {
+            hideObject(-1);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CDA0__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", hideEntries__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016CDA0(int list)
+void cFE3DScreen::hideEntries(int list)
 {
     int* entry = UnknownB14[list];
     if (entry) {
         while (*entry != -1) {
-            func_0016EB08(*entry);
+            hideObject(*entry);
             while (*entry != -1) {
                 entry++;
             }
@@ -406,14 +406,14 @@ void cFE3DScreen::func_0016CDA0(int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CE58__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", showEntries__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016CE58(int list)
+void cFE3DScreen::showEntries(int list)
 {
     int* entry = UnknownB14[list];
     if (entry) {
         while (*entry != -1) {
-            func_0016EAE0(*entry);
+            showObject(*entry);
             while (*entry != -1) {
                 entry++;
             }
@@ -424,12 +424,12 @@ void cFE3DScreen::func_0016CE58(int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF10__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", addViewObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016CF10(int index, int value)
+void cFE3DScreen::addViewObject(int index, int value)
 {
     ASSERT(index < 2);
-    Unknown550[index].func_0016A1F0(value);
+    Unknown550[index].addEntry(value);
 }
 #endif
 
@@ -485,7 +485,7 @@ void cFE3DScreen::func_0016CF98(int arg)
         if (text[0x240]) {
             box.func_0019AE30();
             box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
-            if (func_0016EB38(0x324)) {
+            if (isObjectShown(0x324)) {
                 box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
                 box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
@@ -497,7 +497,7 @@ void cFE3DScreen::func_0016CF98(int arg)
             box.func_0019AC28();
             box.func_0019AE30();
             box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
-            if (func_0016EB38(0x324)) {
+            if (isObjectShown(0x324)) {
                 box.func_0019AF40(60.0f, 49.0f, 63.0f, 1.0f);
             } else {
                 box.func_0019AF40(0.0f, 34.0f, 63.0f, 1.0f);
@@ -510,7 +510,7 @@ void cFE3DScreen::func_0016CF98(int arg)
         } else {
             box.func_0019AE30();
             box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
-            if (func_0016EB38(0x324)) {
+            if (isObjectShown(0x324)) {
                 box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
                 box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
@@ -530,7 +530,7 @@ void cFE3DScreen::func_0016CF98(int arg)
         gShapeRenderer.Colour.B = 0.0f;
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     }
-    func_0016CC80();
+    hideNotice();
     if (Unknown518) {
         D_00295E90.SetDrawLayer(0x13);
         cUnknown19AA08 notice;
@@ -547,13 +547,13 @@ void cFE3DScreen::func_0016CF98(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D5D0__11cFE3DScreenPCiiiiiiff);
+INCLUDE_ASM("_Unknown/tu_0016C090", drawHelpColumn__11cFE3DScreenPCiiiiiiff);
 #ifdef SKIP_ASM
 // 93.89%: checked against the assembly; the behaviour is the same; registers, and how the dimmed colour is stored
 // Draws one column of a screen's help text. The list has text ids and, below zero, commands (the text's scale, its
 // alignment, and whether the group of items that follows is left out), each group ending in -999, and another -999
 // after the last.
-void cFE3DScreen::func_0016D5D0(const int* list, int x, int y, int width, int height, int dim, float scale,
+void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int height, int dim, float scale,
                                 float lineHeight)
 {
     if (!list) {
@@ -588,7 +588,7 @@ void cFE3DScreen::func_0016D5D0(const int* list, int x, int y, int width, int he
             }
             break;
         case -3: {
-            int chosen = func_0016F348(UnknownB3C->Unknown46C);
+            int chosen = getCursorId(UnknownB3C->Unknown46C);
             i++;
             skip = chosen != list[i];
             break;
@@ -597,7 +597,7 @@ void cFE3DScreen::func_0016D5D0(const int* list, int x, int y, int width, int he
             box.Unknown1448 = 20.0f;
             raised = 1;
         case -4: {
-            int chosen = func_0016F348(UnknownB3C->Unknown46C);
+            int chosen = getCursorId(UnknownB3C->Unknown46C);
             i++;
             if (chosen != list[i] || !func_00170AB0()) {
                 skip = 1;
@@ -608,7 +608,7 @@ void cFE3DScreen::func_0016D5D0(const int* list, int x, int y, int width, int he
             box.Unknown1448 = 20.0f;
             raised = 1;
         case -6: {
-            int chosen = func_0016F348(UnknownB3C->Unknown46C);
+            int chosen = getCursorId(UnknownB3C->Unknown46C);
             i++;
             if (chosen != list[i] || func_00170AB0()) {
                 skip = 1;
@@ -653,36 +653,36 @@ void cFE3DScreen::func_0016D5D0(const int* list, int x, int y, int width, int he
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D9A8__11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_0016C090", drawHelp__11cFE3DScreen);
 #ifdef SKIP_ASM
 // 86.51%: checked against the assembly; the behaviour is the same; retail loads two words where ours loads a
 // doubleword, and the order the arguments are set up
 // Draws the screen's help: its two lists, and under the menus the button legend.
-void cFE3DScreen::func_0016D9A8()
+void cFE3DScreen::drawHelp()
 {
     D_00295E90.SetDrawLayer(0xC);
-    func_0016D5D0(reinterpret_cast<const int*>(UnknownB28), -139, -61, 191, 97, 0, 1.0f, 0.75f);
-    if (func_0016EB38(0x362)) {
+    drawHelpColumn(reinterpret_cast<const int*>(UnknownB28), -139, -61, 191, 97, 0, 1.0f, 0.75f);
+    if (isObjectShown(0x362)) {
         D_00295E90.SetDrawLayer(0xF);
-        func_0016D5D0(reinterpret_cast<const int*>(UnknownB2C), -211, 170, 344, 40, 0, 0.8f, 0.65f);
+        drawHelpColumn(reinterpret_cast<const int*>(UnknownB2C), -211, 170, 344, 40, 0, 0.8f, 0.65f);
     }
     if (UnknownB38 && UnknownB38 != 8) {
         D_00295E90.SetDrawLayer(0xF);
         if (!Unknown10 && !Unknown14) {
             if (func_00170AB0() || func_00170AD0()) {
-                func_0016D5D0(D_00280EF8, 0, 164, 227, 20, 1, 1.0f, 1.0f);
+                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1, 1.0f, 1.0f);
             } else {
-                func_0016D5D0(D_00280EF8, 0, 164, 227, 20, 0, 1.0f, 1.0f);
+                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 0, 1.0f, 1.0f);
             }
             if (func_00170AC8()) {
-                func_0016D5D0(D_00280F08, 0, 181, 227, 20, 0, 1.0f, 1.0f);
+                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 0, 1.0f, 1.0f);
             } else {
-                func_0016D5D0(D_00280F08, 0, 181, 227, 20, 1, 1.0f, 1.0f);
+                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 1, 1.0f, 1.0f);
             }
             if (static_cast<unsigned int>(UnknownB38 - 6) < 2 || (UnknownB30 == 1 && UnknownB34 == 1)) {
-                func_0016D5D0(D_00280F18, 0, 198, 227, 20, 1, 1.0f, 1.0f);
+                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 1, 1.0f, 1.0f);
             } else {
-                func_0016D5D0(D_00280F18, 0, 198, 227, 20, 0, 1.0f, 1.0f);
+                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 0, 1.0f, 1.0f);
             }
         }
     }
@@ -705,12 +705,12 @@ int cFE3DScreen::func_0016DC60()
     for (int i = 0; i < 2; i++) {
         Unknown550[i].func_0016AC58();
     }
-    int input = func_001703B8(UnknownB3C->Unknown46C);
+    int input = getInput(UnknownB3C->Unknown46C);
     if (UnknownB10) {
         return func_001709B8(input);
     }
     for (int j = 0; j < 2; j++) {
-        Unknown550[j].func_0016AA60(input);
+        Unknown550[j].input(input);
     }
     return 0;
 }
@@ -720,26 +720,26 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DD50__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016DD50()
 {
-    UnknownB3C->Unknown4C8.func_00169BE8();
+    UnknownB3C->Unknown4C8.remAll();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DD60__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", hasObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016DD60(int id)
+int cFE3DScreen::hasObject(int id)
 {
-    return UnknownB3C->Unknown4C8.func_00169D28(id) != 0;
+    return UnknownB3C->Unknown4C8.find(id) != 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DD88__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", findObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
-cFE3DObject* cFE3DScreen::func_0016DD88(int id)
+cFE3DObject* cFE3DScreen::findObject(int id)
 {
     if (id == -1) {
-        return reinterpret_cast<cFE3DObject*>(func_0016DDF0());
+        return reinterpret_cast<cFE3DObject*>(getCurrentObject());
     }
-    int* node = reinterpret_cast<int*>(UnknownB3C->Unknown4C8.func_00169D28(id));
+    int* node = reinterpret_cast<int*>(UnknownB3C->Unknown4C8.find(id));
     if (node) {
         return reinterpret_cast<cFE3DObject*>(*node);
     }
@@ -747,25 +747,25 @@ cFE3DObject* cFE3DScreen::func_0016DD88(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DDD0__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", findObjectNode__11cFE3DScreeni);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016DDD0(int id)
+int cFE3DScreen::findObjectNode(int id)
 {
-    return UnknownB3C->Unknown4C8.func_00169D28(id);
+    return UnknownB3C->Unknown4C8.find(id);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DDF0__11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_0016C090", getCurrentObject__11cFE3DScreen);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016DDF0()
+int cFE3DScreen::getCurrentObject()
 {
     return *UnknownB3C->Unknown4C8.Current;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DE00__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", getCursorObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
-cFE3DObject* cFE3DScreen::func_0016DE00(int index)
+cFE3DObject* cFE3DScreen::getCursorObject(int index)
 {
     return *reinterpret_cast<cFE3DObject**>(UnknownB3C->Unknown4C8.Unknown14[index]);
 }
@@ -777,75 +777,75 @@ void cFE3DScreen::func_0016DE18()
 {
     cFE3DScreen* screen = UnknownB3C->UnknownScreen488;
     UnknownB3C->Unknown4EC = 0;
-    screen->UnknownB48 = func_00165B00();
-    UnknownB3C->Unknown4C8.func_00169BE8();
+    screen->UnknownB48 = getTweenValue();
+    UnknownB3C->Unknown4C8.remAll();
     func_00170A90();
-    func_00170590(0, 0, 1);
+    navigate(0, 0, 1);
     UnknownB24 = 0;
     func_0016F8F8();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DEA0__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", checkIdleTimeout__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016DEA0(int frames)
+void cFE3DScreen::checkIdleTimeout(int frames)
 {
     if (UnknownB24 >= frames) {
         gpBXAudio->FrontEndPurge();
-        func_00170BB8();
-        func_00170F50(D_002B0468);
-        func_00170C30();
+        blankForMovie();
+        playMovie(D_002B0468);
+        restoreAfterMovie();
         gpBXAudio->FrontEndLoad();
         UnknownB24 = 0;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DF00__11cFE3DScreeniPiT2);
+INCLUDE_ASM("_Unknown/tu_0016C090", getObjectPosition2D__11cFE3DScreeniPiT2);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016DF00(int id, int* x, int* y)
+void cFE3DScreen::getObjectPosition2D(int id, int* x, int* y)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     *x = static_cast<int>(object->Unknown50.M[3][2]);
     *y = static_cast<int>(object->Unknown50.M[3][1]);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DF48__11cFE3DScreeniPiT2T2);
+INCLUDE_ASM("_Unknown/tu_0016C090", getObjectPosition__11cFE3DScreeniPiT2T2);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016DF48(int id, int* x, int* y, int* z)
+void cFE3DScreen::getObjectPosition(int id, int* x, int* y, int* z)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     *x = static_cast<int>(object->Unknown50.M[3][2]);
     *y = static_cast<int>(object->Unknown50.M[3][1]);
     *z = static_cast<int>(object->Unknown50.M[3][0]);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DFA8__11cFE3DScreeniR6t4vect);
+INCLUDE_ASM("_Unknown/tu_0016C090", getObjectTranslation__11cFE3DScreeniR6t4vect);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016DFA8(int id, t4vect& out)
+void cFE3DScreen::getObjectTranslation(int id, t4vect& out)
 {
-    tDrawMatrix& m = func_0016DD88(id)->Unknown50;
+    tDrawMatrix& m = findObject(id)->Unknown50;
     out = t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DFF8__11cFE3DScreeniii);
+INCLUDE_ASM("_Unknown/tu_0016C090", setObjectPosition2D__11cFE3DScreeniii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016DFF8(int id, int x, int y)
+void cFE3DScreen::setObjectPosition2D(int id, int x, int y)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     object->Unknown50.M[3][2] = static_cast<float>(x);
     object->Unknown50.M[3][1] = static_cast<float>(y);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E048__11cFE3DScreeniiii);
+INCLUDE_ASM("_Unknown/tu_0016C090", setObjectPosition__11cFE3DScreeniiii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E048(int id, int x, int y, int z)
+void cFE3DScreen::setObjectPosition(int id, int x, int y, int z)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     object->Unknown50.M[3][2] = static_cast<float>(x);
     object->Unknown50.M[3][1] = static_cast<float>(y);
     object->Unknown50.M[3][0] = static_cast<float>(z);
@@ -856,7 +856,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E0B8__11cFE3DScreeniRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016E0B8(int id, const t4vect& v)
 {
-    tDrawMatrix& m = func_0016DD88(id)->Unknown50;
+    tDrawMatrix& m = findObject(id)->Unknown50;
     m.M[3][0] = v.x();
     m.M[3][1] = v.y();
     m.M[3][2] = v.z();
@@ -864,30 +864,30 @@ void cFE3DScreen::func_0016E0B8(int id, const t4vect& v)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E100__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", resetObjectMatrix__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E100(int id)
+void cFE3DScreen::resetObjectMatrix(int id)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(&checkAligned(object->Unknown4C));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E168__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", setObjectIdentity__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E168(int id)
+void cFE3DScreen::setObjectIdentity(int id)
 {
-    func_0016DD88(id)->Unknown50.identity();
+    findObject(id)->Unknown50.identity();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E1D0__11cFE3DScreenifff);
+INCLUDE_ASM("_Unknown/tu_0016C090", translateObject__11cFE3DScreenifff);
 #ifdef SKIP_ASM
 // 80.60%: checked against the assembly; the behaviour is the same; where the matrix and the translation vector are
 // on the stack, and the order of their stores
-void cFE3DScreen::func_0016E1D0(int id, float a, float b, float c)
+void cFE3DScreen::translateObject(int id, float a, float b, float c)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     t4Vector position(c, b, a, 1.0f);
     t4Matrix m(1.0f, 0.0f, 0.0f, position.x(), 0.0f, 1.0f, 0.0f, position.y(), 0.0f, 0.0f, 1.0f, position.z(), 0.0f,
                0.0f, 0.0f, position.w());
@@ -895,11 +895,11 @@ void cFE3DScreen::func_0016E1D0(int id, float a, float b, float c)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E2F8__11cFE3DScreeniRC6t4vect);
+INCLUDE_ASM("_Unknown/tu_0016C090", setObjectTranslation__11cFE3DScreeniRC6t4vect);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E2F8(int id, const t4vect& v)
+void cFE3DScreen::setObjectTranslation(int id, const t4vect& v)
 {
-    tDrawMatrix& m = func_0016DD88(id)->Unknown50;
+    tDrawMatrix& m = findObject(id)->Unknown50;
     m.M[3][0] = v.x();
     m.M[3][1] = v.y();
     m.M[3][2] = v.z();
@@ -907,25 +907,25 @@ void cFE3DScreen::func_0016E2F8(int id, const t4vect& v)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E340__11cFE3DScreenif);
+INCLUDE_ASM("_Unknown/tu_0016C090", scaleObject__11cFE3DScreenif);
 #ifdef SKIP_ASM
 // 92.85%: checked against the assembly; the behaviour is the same; retail stores the diagonal's first two elements
 // after the zeros
-void cFE3DScreen::func_0016E340(int id, float scale)
+void cFE3DScreen::scaleObject(int id, float scale)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     t4Matrix m(scale, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E420__11cFE3DScreenifRC6t4vect);
+INCLUDE_ASM("_Unknown/tu_0016C090", rotateObject__11cFE3DScreenifRC6t4vect);
 #ifdef SKIP_ASM
 // 96.30%: checked against the assembly; the behaviour is the same; float registers and the order of the element
 // stores
-void cFE3DScreen::func_0016E420(int id, float angle, const t4vect& axis)
+void cFE3DScreen::rotateObject(int id, float angle, const t4vect& axis)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     ASSERT(axis.w() == 0.0f);
     float s;
     float c;
@@ -941,19 +941,19 @@ void cFE3DScreen::func_0016E420(int id, float angle, const t4vect& axis)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E5B0__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", renderObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E5B0(int id, int value)
+void cFE3DScreen::renderObject(int id, int value)
 {
-    func_0016DD88(id)->func_001695F0(value);
+    findObject(id)->func_001695F0(value);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E5E0__11cFE3DScreeniRC8t4Vector);
+INCLUDE_ASM("_Unknown/tu_0016C090", renderInstanceAt__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
 // 95.68%: checked against the assembly; the behaviour is the same; registers and the rows' loop
 // Draws an instance at a place, unturned and fully lit.
-void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
+void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
 {
     tInstanceId ref;
     ref.Section = id >> 8;
@@ -989,9 +989,9 @@ void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E7E0__11cFE3DScreenPfT1f);
+INCLUDE_ASM("_Unknown/tu_0016C090", rotatePoint__11cFE3DScreenPfT1f);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E7E0(float* x, float* y, float angle)
+void cFE3DScreen::rotatePoint(float* x, float* y, float angle)
 {
     float c = fCos(angle);
     float s = fSin(angle);
@@ -1002,41 +1002,41 @@ void cFE3DScreen::func_0016E7E0(float* x, float* y, float angle)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E858__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", addObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E858(int id, int value)
+void cFE3DScreen::addObject(int id, int value)
 {
-    UnknownB3C->Unknown4C8.func_00169B50(id);
-    reinterpret_cast<int*>(func_0016DDD0(id))[3] = value;
+    UnknownB3C->Unknown4C8.add(id);
+    reinterpret_cast<int*>(findObjectNode(id))[3] = value;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E8B0__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", addPlayingObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E8B0(int id, int value)
+void cFE3DScreen::addPlayingObject(int id, int value)
 {
-    func_0016E858(id, value);
-    func_0016DD88(id)->Unknown140 = 4;
-    func_0016DD88(id)->func_00168F68(1.0f, -1.0f, 4.0f);
+    addObject(id, value);
+    findObject(id)->PlayFlags = 4;
+    findObject(id)->playRange(1.0f, -1.0f, 4.0f);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E920__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", addLoopingObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E920(int id, int value)
+void cFE3DScreen::addLoopingObject(int id, int value)
 {
-    func_0016E858(id, value);
-    func_0016DD88(id)->Unknown140 = 0x14;
-    func_0016DD88(id)->func_00168F68(1.0f, -1.0f, 4.0f);
+    addObject(id, value);
+    findObject(id)->PlayFlags = 0x14;
+    findObject(id)->playRange(1.0f, -1.0f, 4.0f);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E990__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", addHiddenObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E990(int id, int value)
+void cFE3DScreen::addHiddenObject(int id, int value)
 {
-    func_0016E858(id, value);
-    func_0016EB08(-1);
+    addObject(id, value);
+    hideObject(-1);
 }
 #endif
 
@@ -1045,8 +1045,8 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E9C0__11cFE3DScreeniiiiiiiiiii);
 // 90.50%: checked against the assembly; the behaviour is the same; registers and order
 void cFE3DScreen::func_0016E9C0(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
-    func_0016E858(id, 0xB);
-    tFE3DNode* node = reinterpret_cast<tFE3DNode*>(func_0016DDF0());
+    addObject(id, 0xB);
+    tFE3DNode* node = reinterpret_cast<tFE3DNode*>(getCurrentObject());
     node->UnknownC4 = a;
     node->UnknownC8 = b;
     node->UnknownCC = c;
@@ -1065,7 +1065,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EA88__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016EA88(int id)
 {
-    func_0016DD88(id)->Unknown98 &= ~0x10;
+    findObject(id)->Flags &= ~0x10;
 }
 #endif
 
@@ -1073,98 +1073,98 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EAB8__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016EAB8(int id)
 {
-    func_0016DD88(id)->Unknown98 |= 0x10;
+    findObject(id)->Flags |= 0x10;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EAE0__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", showObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016EAE0(int id)
+void cFE3DScreen::showObject(int id)
 {
-    func_0016DD88(id)->Unknown98 |= 1;
+    findObject(id)->Flags |= 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EB08__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", hideObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016EB08(int id)
+void cFE3DScreen::hideObject(int id)
 {
-    func_0016DD88(id)->Unknown98 &= ~1;
+    findObject(id)->Flags &= ~1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EB38__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", isObjectShown__11cFE3DScreeni);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016EB38(int id)
+int cFE3DScreen::isObjectShown(int id)
 {
-    if (func_0016DD88(id)) {
-        return func_0016DD88(id)->Unknown98 & 1;
+    if (findObject(id)) {
+        return findObject(id)->Flags & 1;
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EB88__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", undimObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016EB88(int id)
+void cFE3DScreen::undimObject(int id)
 {
-    func_0016DD88(id)->Unknown98 &= ~8;
+    findObject(id)->Flags &= ~8;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EBB8__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", dimObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016EBB8(int id)
+void cFE3DScreen::dimObject(int id)
 {
-    func_0016DD88(id)->Unknown98 |= 8;
+    findObject(id)->Flags |= 8;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EBE0__11cFE3DScreenPi);
+INCLUDE_ASM("_Unknown/tu_0016C090", showObjects__11cFE3DScreenPi);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016EBE0(int* ids)
+void cFE3DScreen::showObjects(int* ids)
 {
     while (*ids != -1) {
-        func_0016EAE0(*ids++);
+        showObject(*ids++);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EC40__11cFE3DScreenPi);
+INCLUDE_ASM("_Unknown/tu_0016C090", hideObjects__11cFE3DScreenPi);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016EC40(int* ids)
+void cFE3DScreen::hideObjects(int* ids)
 {
     while (*ids != -1) {
-        func_0016EB08(*ids++);
+        hideObject(*ids++);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016ECA0__11cFE3DScreenPiii);
+INCLUDE_ASM("_Unknown/tu_0016C090", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
 // 88.10%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
 // the second mode
-void cFE3DScreen::func_0016ECA0(int* list, int side, int count)
+void cFE3DScreen::setEntries(int* list, int side, int count)
 {
     UnknownB14[side] = list;
     int i = 0;
     while (count < 0 || count >= i) {
-        int id = func_0016F2A8(i, side);
+        int id = getEntry(i, side);
         if (id == -1) {
             break;
         }
-        if (!func_0016DD60(id)) {
-            int previous = func_0016F2A8(i - 1, side);
+        if (!hasObject(id)) {
+            int previous = getEntry(i - 1, side);
             if (previous == -1) {
                 if (count == previous) {
-                    previous = func_0016F0F8(side);
+                    previous = getLastEntry(side);
                 } else {
-                    previous = func_0016F2A8(count, side);
+                    previous = getEntry(count, side);
                 }
             }
-            int next = func_0016F2A8(i + 1, side);
+            int next = getEntry(i + 1, side);
             if (next == -1) {
-                next = func_0016F2A8(0, side);
+                next = getEntry(0, side);
             }
             func_0016E9C0(id, previous, next, 0, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -1176,9 +1176,9 @@ void cFE3DScreen::func_0016ECA0(int* list, int side, int count)
         int first = 1;
         while (*p != -1) {
             if (first) {
-                func_0016E990(*p, 9);
+                addHiddenObject(*p, 9);
             } else {
-                func_0016E990(*p, 0xA);
+                addHiddenObject(*p, 0xA);
             }
             first = 0;
             p++;
@@ -1187,22 +1187,22 @@ void cFE3DScreen::func_0016ECA0(int* list, int side, int count)
     }
     UnknownB1C = 1;
     func_0016FE18(*UnknownB14[side], side);
-    func_0016EEC0(*UnknownB14[side], side);
+    highlightEntry(*UnknownB14[side], side);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016EEC0__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", highlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016EEC0(int value, int list)
+void cFE3DScreen::highlightEntry(int value, int list)
 {
     if (UnknownB14[list]) {
-        int flag = func_0016DD88(value)->Unknown98 & 8;
-        for (int* entry = func_0016F230(value, list); *entry != -1; entry++) {
-            func_0016EAE0(*entry);
+        int flag = findObject(value)->Flags & 8;
+        for (int* entry = getEntryObjects(value, list); *entry != -1; entry++) {
+            showObject(*entry);
             if (flag) {
-                func_0016EBB8(*entry);
+                dimObject(*entry);
             } else {
-                func_0016EB88(*entry);
+                undimObject(*entry);
             }
         }
     }
@@ -1256,30 +1256,30 @@ int func_0016EF88(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F018__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", unhighlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016F018(int value, int list)
+void cFE3DScreen::unhighlightEntry(int value, int list)
 {
-    func_0016E100(value);
+    resetObjectMatrix(value);
     int other = func_0016EF88(value);
     if (other >= 0) {
-        func_0016E100(other);
+        resetObjectMatrix(other);
     }
     int icon = func_0016C390(func_0016F2D8(value, list), UnknownB20);
     if (icon >= 0) {
-        func_0016E100(icon);
+        resetObjectMatrix(icon);
     }
     if (UnknownB14[list]) {
-        for (int* entry = func_0016F230(value, list); *entry != -1; entry++) {
-            func_0016EB08(*entry);
+        for (int* entry = getEntryObjects(value, list); *entry != -1; entry++) {
+            hideObject(*entry);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F0F8__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", getLastEntry__11cFE3DScreeni);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016F0F8(int list)
+int cFE3DScreen::getLastEntry(int list)
 {
     int last = -1;
     int* entry = UnknownB14[list];
@@ -1294,9 +1294,9 @@ int cFE3DScreen::func_0016F0F8(int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F160__11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_0016C090", getSpeechList__11cFE3DScreen);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016F160()
+int cFE3DScreen::getSpeechList()
 {
     switch (UnknownB38) {
     case 0:
@@ -1318,9 +1318,9 @@ int cFE3DScreen::func_0016F160()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F1C8__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", getEntryGroup__11cFE3DScreenii);
 #ifdef SKIP_ASM
-int* cFE3DScreen::func_0016F1C8(int index, int list)
+int* cFE3DScreen::getEntryGroup(int index, int list)
 {
     int* entry = UnknownB14[list];
     for (int i = 0; i < index && *entry != -1; i++) {
@@ -1333,9 +1333,9 @@ int* cFE3DScreen::func_0016F1C8(int index, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F230__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", getEntryObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
-int* cFE3DScreen::func_0016F230(int id, int list)
+int* cFE3DScreen::getEntryObjects(int id, int list)
 {
     int* entry = UnknownB14[list];
     while (*entry != -1) {
@@ -1351,12 +1351,12 @@ int* cFE3DScreen::func_0016F230(int id, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F2A8__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", getEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016F2A8(int index, int list)
+int cFE3DScreen::getEntry(int index, int list)
 {
     if (index >= 0) {
-        return *func_0016F1C8(index, list);
+        return *getEntryGroup(index, list);
     }
     return -1;
 }
@@ -1381,11 +1381,11 @@ int cFE3DScreen::func_0016F2D8(int value, int list)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F348__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", getCursorId__11cFE3DScreeni);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_0016F348(int index)
+int cFE3DScreen::getCursorId(int index)
 {
-    return func_0016DE00(index)->Unknown48;
+    return getCursorObject(index)->Id;
 }
 #endif
 
@@ -1395,12 +1395,12 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F368__11cFE3DScreenif);
 // reached through
 void cFE3DScreen::func_0016F368(int id, float angle)
 {
-    float* row = func_0016DD88(id)->Unknown50.M[3];
+    float* row = findObject(id)->Unknown50.M[3];
     t3Vector position(row[0], row[1], row[2]);
-    func_0016E420(-1, angle, t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
+    rotateObject(-1, angle, t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
     float c = fCos(angle);
     float s = fSin(angle);
-    func_0016E2F8(-1, t4Vector(0.0f, c * position.Vector.Y + s * position.Vector.Z,
+    setObjectTranslation(-1, t4Vector(0.0f, c * position.Vector.Y + s * position.Vector.Z,
                                c * position.Vector.Z - s * position.Vector.Y, 0.0f));
 }
 #endif
@@ -1410,27 +1410,27 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F448__11cFE3DScreeniff);
 // 76.78%: checked against the assembly; the behaviour is the same; registers and order
 void cFE3DScreen::func_0016F448(int id, float from, float to)
 {
-    if (func_0016DD88(id)) {
-        func_0016E100(-1);
-        tDrawMatrix& m = func_0016DD88(-1)->Unknown50;
+    if (findObject(id)) {
+        resetObjectMatrix(-1);
+        tDrawMatrix& m = findObject(-1)->Unknown50;
         t4Vector v(m.M[3][0], m.M[3][1] - 400.0f, m.M[3][2] - 100.0f, m.M[3][3]);
-        func_0016E7E0(&v.Vector.Y, &v.Vector.Z, func_00165B08(from, to));
+        rotatePoint(&v.Vector.Y, &v.Vector.Z, tweenFloat(from, to));
         v.Vector.Z += 100.0f;
         v.Vector.Y += 400.0f;
-        func_0016E2F8(-1, v);
+        setObjectTranslation(-1, v);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F538__11cFE3DScreeniRC8t4Vector);
+INCLUDE_ASM("_Unknown/tu_0016C090", moveObject__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016F538(int id, const t4Vector& delta)
+void cFE3DScreen::moveObject(int id, const t4Vector& delta)
 {
-    if (func_0016DD88(id)) {
-        func_0016E100(-1);
-        tDrawMatrix& m = func_0016DD88(-1)->Unknown50;
+    if (findObject(id)) {
+        resetObjectMatrix(-1);
+        tDrawMatrix& m = findObject(-1)->Unknown50;
         t4Vector position(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
-        func_0016E2F8(-1, position + delta);
+        setObjectTranslation(-1, position + delta);
     }
 }
 #endif
@@ -1439,50 +1439,50 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F5D8__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016F5D8(int id, const t4Vector& delta)
 {
-    if (func_0016DD88(id)) {
-        tDrawMatrix& m = func_0016DD88(-1)->Unknown50;
+    if (findObject(id)) {
+        tDrawMatrix& m = findObject(-1)->Unknown50;
         t4Vector position(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
-        func_0016E2F8(-1, position + delta);
+        setObjectTranslation(-1, position + delta);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F668__11cFE3DScreeniPCfi);
+INCLUDE_ASM("_Unknown/tu_0016C090", slideObject__11cFE3DScreeniPCfi);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016F668(int id, const float* offset, int in)
+void cFE3DScreen::slideObject(int id, const float* offset, int in)
 {
-    if (func_0016DD88(id)) {
+    if (findObject(id)) {
         if (in) {
-            float x = func_00165B08(offset[0], 0.0f);
-            float y = func_00165B08(offset[1], 0.0f);
-            float z = func_00165B08(offset[2], 0.0f);
-            func_0016F538(-1, t4Vector(x, y, z, 0.0f));
+            float x = tweenFloat(offset[0], 0.0f);
+            float y = tweenFloat(offset[1], 0.0f);
+            float z = tweenFloat(offset[2], 0.0f);
+            moveObject(-1, t4Vector(x, y, z, 0.0f));
         } else {
-            float x = func_00165B08(0.0f, offset[0]);
-            float y = func_00165B08(0.0f, offset[1]);
-            float z = func_00165B08(0.0f, offset[2]);
-            func_0016F538(-1, t4Vector(x, y, z, 0.0f));
+            float x = tweenFloat(0.0f, offset[0]);
+            float y = tweenFloat(0.0f, offset[1]);
+            float z = tweenFloat(0.0f, offset[2]);
+            moveObject(-1, t4Vector(x, y, z, 0.0f));
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F770__11cFE3DScreenif);
+INCLUDE_ASM("_Unknown/tu_0016C090", setObjectAlpha__11cFE3DScreenif);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016F770(int id, float value)
+void cFE3DScreen::setObjectAlpha(int id, float value)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     if (object) {
-        object->Unknown9C = value;
+        object->Alpha = value;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F7A0__11cFE3DScreeniRC11tFE3DColour);
+INCLUDE_ASM("_Unknown/tu_0016C090", setObjectColour__11cFE3DScreeniRC11tFE3DColour);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016F7A0(int id, const tFE3DColour& colour)
+void cFE3DScreen::setObjectColour(int id, const tFE3DColour& colour)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     if (object) {
         object->UnknownA0 = colour;
         object->UnknownB0 = 1;
@@ -1491,20 +1491,20 @@ void cFE3DScreen::func_0016F7A0(int id, const tFE3DColour& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F830__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", clearObjectColour__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016F830(int id)
+void cFE3DScreen::clearObjectColour(int id)
 {
-    cFE3DObject* object = func_0016DD88(id);
+    cFE3DObject* object = findObject(id);
     if (object) {
         object->UnknownB0 = 0;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F858__11tFE3DColourRC11tFE3DColourT1f);
+INCLUDE_ASM("_Unknown/tu_0016C090", blend__11tFE3DColourRC11tFE3DColourT1f);
 #ifdef SKIP_ASM
-tFE3DColour& tFE3DColour::func_0016F858(const tFE3DColour& from, const tFE3DColour& to, float t)
+tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, float t)
 {
     float a = (to.A - from.A) * 0.5f * t + (to.A + from.A) * 0.5f;
     float r = (to.R - from.R) * 0.5f * t + (to.R + from.R) * 0.5f;
@@ -1524,47 +1524,47 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F8F8__11cFE3DScreen);
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
 void cFE3DScreen::func_0016F8F8()
 {
-    func_00165A10(D_002852F8.Unknown6DC / 60.0f);
+    setTweenClock(D_002852F8.Unknown6DC / 60.0f);
     for (int i = 0; i < 2; i++) {
-        if (func_00165A30(0.0f, 4.0f, 0.0f)) {
+        if (isInTweenWindow(0.0f, 4.0f, 0.0f)) {
             float value;
             float period;
-            func_00165A98(&value, &period);
-            func_00165AC0(0.0f, 4.0f);
-            float part = (1.0f - fSin(func_00165B08(0.0f, 6.2831855f))) * 0.5f;
+            getTweenTime(&value, &period);
+            shiftTweenTime(0.0f, 4.0f);
+            float part = (1.0f - fSin(tweenFloat(0.0f, 6.2831855f))) * 0.5f;
             ASSERT(part >= 0.0f && part <= 1.0f);
-            float offset = -func_00165B08(i * 0.5f * 100.0f, (i + 1) * 0.5f * 100.0f);
+            float offset = -tweenFloat(i * 0.5f * 100.0f, (i + 1) * 0.5f * 100.0f);
             float alpha;
             if (i == 1) {
-                alpha = func_00165B08(1.0f, 0.0f);
+                alpha = tweenFloat(1.0f, 0.0f);
             } else {
                 alpha = 1.0f;
             }
-            func_0016F538((i << 24) | 0x1B0, t4Vector(offset, 0.0f, 14.0f, 0.0f));
-            func_0016F770(-1, alpha);
-            func_0016F538((i << 24) | 0x364, t4Vector(offset, 0.0f, 14.0f, 0.0f));
-            func_0016F770(-1, alpha);
-            func_0016F538((i << 24) | 0x1B1, t4Vector(offset, 0.0f, 16.0f, 0.0f));
-            func_0016F770(-1, alpha);
-            func_0016F538((i << 24) | 0x365, t4Vector(offset, 0.0f, 16.0f, 0.0f));
-            func_0016F770(-1, alpha);
-            func_00165AB0(value, period);
+            moveObject((i << 24) | 0x1B0, t4Vector(offset, 0.0f, 14.0f, 0.0f));
+            setObjectAlpha(-1, alpha);
+            moveObject((i << 24) | 0x364, t4Vector(offset, 0.0f, 14.0f, 0.0f));
+            setObjectAlpha(-1, alpha);
+            moveObject((i << 24) | 0x1B1, t4Vector(offset, 0.0f, 16.0f, 0.0f));
+            setObjectAlpha(-1, alpha);
+            moveObject((i << 24) | 0x365, t4Vector(offset, 0.0f, 16.0f, 0.0f));
+            setObjectAlpha(-1, alpha);
+            restoreTweenTime(value, period);
         }
     }
-    if (func_00165A30(Unknown8, 5.0f, 0.0f)) {
+    if (isInTweenWindow(Unknown8, 5.0f, 0.0f)) {
         float value;
         float period;
-        func_00165A98(&value, &period);
-        func_00165AC0(Unknown8, 5.0f);
-        float glow = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+        getTweenTime(&value, &period);
+        shiftTweenTime(Unknown8, 5.0f);
+        float glow = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         tFE3DColour from;
         from.set(1.0f, 1.0f, 0.8f, 0.0f);
         tFE3DColour to;
         to.set(1.0f, 1.0f, 0.8f, 0.7529412f);
         tFE3DColour colour;
-        colour.func_0016F858(from, to, glow);
+        colour.blend(from, to, glow);
         *reinterpret_cast<tFE3DColour*>(D_00280F28) = colour;
-        int id = func_0016F348(UnknownB3C->Unknown46C);
+        int id = getCursorId(UnknownB3C->Unknown46C);
         float wave;
         if (UnknownB30) {
             if (UnknownB34) {
@@ -1573,28 +1573,28 @@ void cFE3DScreen::func_0016F8F8()
                 wave = -1.0f;
             }
         } else {
-            wave = fSin(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+            wave = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         }
         float pulse = (wave + 1.0f) / 11.0f + 1.01f;
-        func_0016E100(id);
-        func_0016E340(-1, pulse);
+        resetObjectMatrix(id);
+        scaleObject(-1, pulse);
         int other = func_0016EF88(id);
         if (other >= 0) {
-            if (func_0016DD88(other)) {
-                func_0016E100(other);
-                func_0016E340(-1, pulse);
+            if (findObject(other)) {
+                resetObjectMatrix(other);
+                scaleObject(-1, pulse);
             }
         }
         int number = func_0016C390(func_0016F2D8(id, UnknownB3C->Unknown46C), UnknownB20);
-        func_0016E100(number);
-        func_0016E340(-1, pulse);
-        int* linked = func_0016F230(id, UnknownB3C->Unknown46C);
+        resetObjectMatrix(number);
+        scaleObject(-1, pulse);
+        int* linked = getEntryObjects(id, UnknownB3C->Unknown46C);
         if (*linked >= 0) {
-            func_0016E100(*linked);
-            func_0016E340(-1, pulse);
+            resetObjectMatrix(*linked);
+            scaleObject(-1, pulse);
         }
         UnknownC = pulse;
-        func_00165AB0(value, period);
+        restoreTweenTime(value, period);
     }
 }
 #endif
@@ -1606,13 +1606,13 @@ void cFE3DScreen::func_0016FD88()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FD90__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", changeCursor__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016FD90(int id, int list)
+void cFE3DScreen::changeCursor(int id, int list)
 {
-    func_0016F018(func_0016F348(list), list);
+    unhighlightEntry(getCursorId(list), list);
     func_0016FEB8(id, list);
-    func_0016EEC0(func_0016F348(list), list);
+    highlightEntry(getCursorId(list), list);
 }
 #endif
 
@@ -1621,10 +1621,10 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FE18__11cFE3DScreenii);
 void cFE3DScreen::func_0016FE18(int id, int list)
 {
     func_0016FEB8(id, list);
-    func_0016EEC0(func_0016F348(list), list);
+    highlightEntry(getCursorId(list), list);
     if (UnknownB1C && UnknownB38 != 3) {
         UnknownB1C = 0;
-        gpBXAudio->SayFrontEndLine(func_0016F160(), 0);
+        gpBXAudio->SayFrontEndLine(getSpeechList(), 0);
     }
 }
 #endif
@@ -1633,7 +1633,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FEB8__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016FEB8(int id, int list)
 {
-    UnknownB3C->Unknown4C8.func_00169E00(id, list);
+    UnknownB3C->Unknown4C8.setCursor(id, list);
     Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0;
     UnknownC = 1.0f;
 }
@@ -1653,57 +1653,57 @@ int cFE3DScreen::func_0016FF18(int number, int bits)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FF58__11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_0016C090", addCommonObjects__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016FF58()
+void cFE3DScreen::addCommonObjects()
 {
-    func_0016E990(0x2000348, 0x12);
+    addHiddenObject(0x2000348, 0x12);
     for (int i = 0; i < 2; i++) {
-        func_0016E858((i << 24) | 0x1B0, i);
-        func_0016E858((i << 24) | 0x364, i);
-        func_0016E858((i << 24) | 0x1B1, i);
-        func_0016E858((i << 24) | 0x365, i);
+        addObject((i << 24) | 0x1B0, i);
+        addObject((i << 24) | 0x364, i);
+        addObject((i << 24) | 0x1B1, i);
+        addObject((i << 24) | 0x365, i);
     }
-    func_0016E858(0x358, 0xF);
-    func_0016E858(0x35B, 0xF);
-    func_0016E858(0x359, 0xF);
-    func_0016E990(0x35A, 0xF);
+    addObject(0x358, 0xF);
+    addObject(0x35B, 0xF);
+    addObject(0x359, 0xF);
+    addHiddenObject(0x35A, 0xF);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170030__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", addScreenObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_00170030(int a, int b)
+void cFE3DScreen::addScreenObjects(int a, int b)
 {
     UnknownB20 = b;
-    func_0016FF58();
-    func_0016E858(0x362, 0xE);
-    func_0016E858(0x363, 0xE);
+    addCommonObjects();
+    addObject(0x362, 0xE);
+    addObject(0x363, 0xE);
     if (a == 1) {
-        func_0016E858(0x319, 8);
-        func_0016E858(0x318, 8);
+        addObject(0x319, 8);
+        addObject(0x318, 8);
         if (b) {
             int* entry = D_00280EC8;
             do {
                 if (b & 1) {
-                    func_0016E858(*entry, 0xA);
+                    addObject(*entry, 0xA);
                 }
                 b >>= 1;
                 entry++;
             } while (b);
         }
     }
-    func_0016E990(0x348, 0x11);
-    func_0016E990(0x324, 0x11);
-    func_0016E990(0x168, 0x12);
-    func_0016E990(0x169, 0x12);
-    func_0016E990(0x161, 0x12);
+    addHiddenObject(0x348, 0x11);
+    addHiddenObject(0x324, 0x11);
+    addHiddenObject(0x168, 0x12);
+    addHiddenObject(0x169, 0x12);
+    addHiddenObject(0x161, 0x12);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170138__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", countBits__11cFE3DScreeni);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_00170138(int bits)
+int cFE3DScreen::countBits(int bits)
 {
     int count = 0;
     while (bits) {
@@ -1714,25 +1714,25 @@ int cFE3DScreen::func_00170138(int bits)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170168__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", filterButtons__11cFE3DScreenii);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_00170168(int buttons, int held)
+int cFE3DScreen::filterButtons(int buttons, int held)
 {
-    if (func_00170138(held & 0x1E000F) >= 2) {
+    if (countBits(held & 0x1E000F) >= 2) {
         buttons &= 0xFFE1FFF0;
     }
-    if (func_00170138(held & 0x9F0) >= 2) {
+    if (countBits(held & 0x9F0) >= 2) {
         buttons &= 0xFFFFF60F;
     }
     return buttons;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001701F0__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", readInput__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // 96.57%: checked against the assembly; the behaviour is the same; register choice
 // Reads the pads for one player, or for all with -1: what was pressed, with a repeat while a direction is held.
-void cFE3DScreen::func_001701F0(int player)
+void cFE3DScreen::readInput(int player)
 {
     int pressed = 0;
     int held = 0;
@@ -1760,7 +1760,7 @@ void cFE3DScreen::func_001701F0(int player)
                 Unknown520[1][slot] = D_002852F8.Unknown6DC + 0x17;
             }
         }
-        pressed = func_00170168(pressed, held);
+        pressed = filterButtons(pressed, held);
     }
     Unknown520[2][player + 1] = pressed;
     int any = Unknown520[2][0] & 0x130;
@@ -1769,9 +1769,9 @@ void cFE3DScreen::func_001701F0(int player)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001703B8__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", getInput__11cFE3DScreeni);
 #ifdef SKIP_ASM
-int cFE3DScreen::func_001703B8(int index)
+int cFE3DScreen::getInput(int index)
 {
     return Unknown520[2][index + 1];
 }
@@ -1781,49 +1781,49 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_001703D0__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::func_001703D0(int player)
 {
-    int buttons = func_001703B8(player);
+    int buttons = getInput(player);
     if (buttons) {
         UnknownB24 = 0;
     }
     UnknownB24++;
     if (!UnknownB38) {
-        func_0016DEA0(0x708);
+        checkIdleTimeout(0x708);
     }
     if (!UnknownB3C->Unknown4C8.Unknown8) {
         if (player == -1) {
-            func_00170590(buttons, 0, 0);
+            navigate(buttons, 0, 0);
         } else {
-            func_00170590(buttons, player, 0);
+            navigate(buttons, player, 0);
         }
     }
     return buttons;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170480__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", sayEntry__11cFE3DScreeni);
 #ifdef SKIP_ASM
 // Says the line of the entry given, or of the one the module has picked.
-void cFE3DScreen::func_00170480(int index)
+void cFE3DScreen::sayEntry(int index)
 {
     reinterpret_cast<cSpeechSys*>(gpBXAudio)->func_00209730(0);
     if (index == -1) {
-        int value = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), 0) + 1;
-        gpBXAudio->SayFrontEndLine(func_0016F160(), value);
+        int value = func_0016F2D8(getCursorId(UnknownB3C->Unknown46C), 0) + 1;
+        gpBXAudio->SayFrontEndLine(getSpeechList(), value);
     } else {
-        int list = func_0016F160();
-        int value = func_0016F2D8(func_0016F348(index), index);
+        int list = getSpeechList();
+        int value = func_0016F2D8(getCursorId(index), index);
         gpBXAudio->SayFrontEndLine(list, value + 1);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170590__11cFE3DScreeniii);
+INCLUDE_ASM("_Unknown/tu_0016C090", navigate__11cFE3DScreeniii);
 #ifdef SKIP_ASM
 // 22.23%: checked against the assembly; the behaviour is the same; the loop and the switch are laid out another
 // way, with the same calls and tests
-void cFE3DScreen::func_00170590(int buttons, int player, int skip)
+void cFE3DScreen::navigate(int buttons, int player, int skip)
 {
-    int current = func_0016F348(player);
+    int current = getCursorId(player);
     int first = current;
     int steps = 0;
     int next = 0;
@@ -1831,19 +1831,19 @@ void cFE3DScreen::func_00170590(int buttons, int player, int skip)
         switch (buttons) {
         case 8:
         case 0x100000:
-            next = func_0016DE00(player)->UnknownC4;
+            next = getCursorObject(player)->UnknownC4;
             break;
         case 4:
         case 0x80000:
-            next = func_0016DE00(player)->UnknownC8;
+            next = getCursorObject(player)->UnknownC8;
             break;
         case 1:
         case 0x20000:
-            next = func_0016DE00(player)->UnknownCC;
+            next = getCursorObject(player)->UnknownCC;
             break;
         case 2:
         case 0x40000:
-            next = func_0016DE00(player)->UnknownD0;
+            next = getCursorObject(player)->UnknownD0;
             break;
         }
         if (next) {
@@ -1854,26 +1854,26 @@ void cFE3DScreen::func_00170590(int buttons, int player, int skip)
                 gpBXAudio->PlayCharacterMove();
             }
             current = next;
-            func_0016F018(func_0016F348(player), player);
+            unhighlightEntry(getCursorId(player), player);
             func_0016FE18(next, player);
-            func_0016EEC0(func_0016F348(player), player);
+            highlightEntry(getCursorId(player), player);
             if (next == first && steps > 0) {
                 return;
             }
         }
         if (!(buttons & 0x18000C)) {
-            if (func_0016DE00(player)->Unknown98 & 8) {
+            if (getCursorObject(player)->Flags & 8) {
                 buttons = 4;
-            } else if (func_0016DE00(player)->Unknown98 & 0x10) {
+            } else if (getCursorObject(player)->Flags & 0x10) {
                 buttons = 4;
             }
         }
         steps++;
-        if (!(func_0016DE00(player)->Unknown98 & 0x10)) {
+        if (!(getCursorObject(player)->Flags & 0x10)) {
             if (!skip) {
                 return;
             }
-            if (!(func_0016DE00(player)->Unknown98 & 8)) {
+            if (!(getCursorObject(player)->Flags & 8)) {
                 return;
             }
         }
@@ -1881,9 +1881,9 @@ void cFE3DScreen::func_00170590(int buttons, int player, int skip)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001707A8__11cFE3DScreenii);
+INCLUDE_ASM("_Unknown/tu_0016C090", changeScreen__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_001707A8(int screen, int value)
+void cFE3DScreen::changeScreen(int screen, int value)
 {
     if (screen == 7) {
         value = 0;
@@ -1891,13 +1891,13 @@ void cFE3DScreen::func_001707A8(int screen, int value)
     if (value < 0) {
         value = UnknownB3C->Unknown46C;
     }
-    UnknownB3C->func_00168470(screen, value);
+    UnknownB3C->setNextScreen(screen, value);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001707C8__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", getUnquotedText__11cFE3DScreeni);
 #ifdef SKIP_ASM
-unsigned short* cFE3DScreen::func_001707C8(int id)
+unsigned short* cFE3DScreen::getUnquotedText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
         func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
@@ -1927,7 +1927,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170860__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
 void c2DRender::func_00170860(const tRGB& colour)
 {
-    func_00168A48(colour.R, colour.G, colour.B);
+    setColour(colour.R, colour.G, colour.B);
 }
 #endif
 
@@ -1971,17 +1971,17 @@ void cUnknown295E90::func_001708B0(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170900__11cFE3DScreen);
+INCLUDE_ASM("_Unknown/tu_0016C090", resetIdleFrames__11cFE3DScreen);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_00170900()
+void cFE3DScreen::resetIdleFrames()
 {
     UnknownB24 = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_00170908__11cFE3DScreeni);
+INCLUDE_ASM("_Unknown/tu_0016C090", addIdleFrames__11cFE3DScreeni);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_00170908(int frames)
+void cFE3DScreen::addIdleFrames(int frames)
 {
     UnknownB24 += frames;
 }
@@ -2030,7 +2030,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170990__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170990()
 {
-    UnknownB48 = func_00165B00();
+    UnknownB48 = getTweenValue();
 }
 #endif
 
@@ -2107,7 +2107,7 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_00170A90__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_00170A90()
 {
-    func_00170030(1, 0xFF);
+    addScreenObjects(1, 0xFF);
 }
 #endif
 

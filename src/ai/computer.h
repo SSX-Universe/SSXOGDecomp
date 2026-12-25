@@ -120,25 +120,25 @@ public:
     virtual float getSkill();
     void getCruiseCmd(tComputerInput* input);
     void getGateCmd(tComputerInput* input);
-    void func_00120270(tComputerInput* input);
+    void getPrewindCmd(tComputerInput* input);
     void getJumpCmd(tComputerInput* input);
     void getNaturalAirCmd(tComputerInput* input);
     void getWipeoutCmd(tComputerInput* input);
     void func_001207B8(tComputerInput* input);
     void getRailslideCmd(tComputerInput* input);
-    void func_001209F8(tComputerInput* input);
+    void getSpinCmd(tComputerInput* input);
     // The handlers of D_00277BA0 (SSX 3 names), in ai/cmpturn.
     void followPathCruise(tComputerInput* input);
     void jumpSetupCruise(tComputerInput* input);
     void attackTargetCruise(tComputerInput* input);
     void avoidTargetCruise(tComputerInput* input);
     float calcTilt(const t4vect& target);
-    int func_00120C58();
+    int checkForRail();
     bool checkForTargets(int* value); // whether a rider is near enough to attack (value 1) or to avoid (0)
     bool checkForJumpEvent(float* angle, int* passed, int* left, int* right);
     bool checkForSpeedZone(float* angle, int* passed);
-    bool func_00120F18(int* value);
-    bool func_001213F0(int index);
+    bool checkForPunching(int* value);
+    bool checkForAttack(int index);
     void setupPrewindState(int left, int right);
     int isFarBehind();
     int isFarAhead();
@@ -147,7 +147,7 @@ public:
     void setupCrouch(tComputerInput* input);
     void setupRecklessCrouch(tComputerInput* input);
     void updateSkill();
-    void func_00121CB0();
+    void initSkill();
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     void setCruiseLogic(int index);

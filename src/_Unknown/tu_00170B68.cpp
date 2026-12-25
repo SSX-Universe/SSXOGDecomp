@@ -58,14 +58,14 @@ struct tFE3DButtonCode { // descriptive name
 };
 extern const tFE3DButtonCode D_002B0660[];
 class cUnknown2913B0;
-void func_001712C8();
+void resetCheatProgress();
 void func_001712C0(cUnknown2913B0* state, int value);
-void func_00170CA0();
-void func_00170D28(void* movie);
-void func_00170D70(const int* size, int address);
-void func_0017C2A8(cFE3DRiderScreen* screen);
+void checkMovieSkip();
+void drainMovieStream(void* movie);
+void uploadMovieFrame(const int* size, int address);
+void showRanking(cFE3DRiderScreen* screen);
 extern "C" {
-int func_00170E30(void* stream);
+int feedMovieData(void* stream);
 int STREAM_isendofstream(void* movie);
 void* STREAM_create(int a, int b, int c, void* buffer, int size);
 void* STREAM_taphandle(void* movie, int a);
@@ -92,15 +92,15 @@ class tUnknown1E9478 {
 public:
     void func_001E9528(int a, int b);
 };
-void func_00165A98(float* value, float* period);
-void func_00165AB0(float value, float period);
-void func_00165AC0(float delta, float period);
-bool func_00165A30(float x, float length, float rate);
+void getTweenTime(float* value, float* period);
+void restoreTweenTime(float value, float period);
+void shiftTweenTime(float delta, float period);
+bool isInTweenWindow(float x, float length, float rate);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170B68__11tFE3DColourfff);
+INCLUDE_ASM("_Unknown/tu_00170B68", setRGB__11tFE3DColourfff);
 #ifdef SKIP_ASM
-void tFE3DColour::func_00170B68(float r, float g, float b)
+void tFE3DColour::setRGB(float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     A = 1.0f;
@@ -110,12 +110,12 @@ void tFE3DColour::func_00170B68(float r, float g, float b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170BB8__Fv);
+INCLUDE_ASM("_Unknown/tu_00170B68", blankForMovie__Fv);
 #ifdef SKIP_ASM
 // 48.3%: checked against the assembly; retail builds the black colour on the stack and converts it with fptoui;
 // ours folds that away
 // Clears to black with the filter off, keeping the display mode the movie replaces.
-void func_00170BB8()
+void blankForMovie()
 {
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
     D_002913B0.Unknown228 = 0;
@@ -124,11 +124,11 @@ void func_00170BB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170C30__Fv);
+INCLUDE_ASM("_Unknown/tu_00170B68", restoreAfterMovie__Fv);
 #ifdef SKIP_ASM
 // 26.7%: checked against the assembly; as above: retail converts the black colour with fptoui; ours folds it away
 // The other way: black, the filter back on and the display mode restored.
-void func_00170C30()
+void restoreAfterMovie()
 {
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
     D_002913B0.Unknown228 = 1;
@@ -136,9 +136,9 @@ void func_00170C30()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170CA0__Fv);
+INCLUDE_ASM("_Unknown/tu_00170B68", checkMovieSkip__Fv);
 #ifdef SKIP_ASM
-void func_00170CA0()
+void checkMovieSkip()
 {
     while (gPadCache.GetInputs()) {
         if (gPadCache.GetPad(0)->Buttons & 0xFFF0) {
@@ -151,9 +151,9 @@ void func_00170CA0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170D28__FPv);
+INCLUDE_ASM("_Unknown/tu_00170B68", drainMovieStream__FPv);
 #ifdef SKIP_ASM
-void func_00170D28(void* movie)
+void drainMovieStream(void* movie)
 {
     void* frame = STREAM_get(movie);
     if (frame) {
@@ -165,10 +165,10 @@ void func_00170D28(void* movie)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170D70__FPCii);
+INCLUDE_ASM("_Unknown/tu_00170B68", uploadMovieFrame__FPCii);
 #ifdef SKIP_ASM
 // 88.1%: checked against the assembly; the same loop; the saved registers differ
-void func_00170D70(const int* size, int address)
+void uploadMovieFrame(const int* size, int address)
 {
     int width = size[0];
     int height = size[1];
@@ -188,12 +188,12 @@ void func_00170D70(const int* size, int address)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170E30);
+INCLUDE_ASM("_Unknown/tu_00170B68", feedMovieData);
 #ifdef SKIP_ASM
 // 92.5%: checked against the assembly; the loop that writes the end code and the registers differs
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
 // bytes, or MPEG's sequence end code when there is none left.
-extern "C" int func_00170E30(void* stream)
+extern "C" int feedMovieData(void* stream)
 {
     void* frame;
     while (!(frame = STREAM_get(D_002C5B98))) {
@@ -223,12 +223,12 @@ extern "C" int func_00170E30(void* stream)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00170F50__FPCc);
+INCLUDE_ASM("_Unknown/tu_00170B68", playMovie__FPCc);
 #ifdef SKIP_ASM
 // 90.57%: checked against the assembly; the behaviour is the same; register choice and order; retail also reads the
 // cycle counter in the loop and drops the values
 // Plays a movie with its sound until it ends or a button is pressed.
-int func_00170F50(const char* name)
+int playMovie(const char* name)
 {
     void* memory = REAL__MEM_alloc(D_002B05E0, 0x152000, mb_default | 0x40);
     int picture = reinterpret_cast<int>(REAL__MEM_alloc(D_002C48F8, 0x12C000, mb_default | 0x40));
@@ -243,7 +243,7 @@ int func_00170F50(const char* name)
     func_0024A290();
     int player[0x14];
     func_0024A2E0(player, memory, 0x152000);
-    func_0024A740(player, 1, func_00170E30, 0);
+    func_0024A740(player, 1, feedMovieData, 0);
     while (STREAM_gettable(D_002C5B98) <= 0x63FFF && STREAM_state(D_002C5B98) == 1) {
         SYNCTASK_run(0);
     }
@@ -261,22 +261,22 @@ int func_00170F50(const char* name)
     D_002C5BA4 = 0;
     while (!func_0024A678(player) && !D_002C5BA4) {
         func_0024A560(player, picture, 0x4B0);
-        func_00170D70(player, picture);
+        uploadMovieFrame(player, picture);
         if (request < 0) {
-            func_00170D28(sound);
+            drainMovieStream(sound);
         }
         while (*reinterpret_cast<volatile long*>(0x12001000) & 0x2000) {
             SYNCTASK_run(0);
         }
         func_001712C0(&D_002913B0, 1);
-        func_00170CA0();
+        checkMovieSkip();
     }
     if (request >= 0) {
         SNDREQUESTSTATUS status;
         do {
             SNDSTRM_requeststatus(request, &status);
             SYNCTASK_run(0);
-            func_00170CA0();
+            checkMovieSkip();
         } while (*reinterpret_cast<int*>(&status) != 3 && !D_002C5BA4);
     }
     SNDSTRM_destroy(stream);
@@ -299,9 +299,9 @@ void func_001712C0(cUnknown2913B0* state, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_001712C8__Fv);
+INCLUDE_ASM("_Unknown/tu_00170B68", resetCheatProgress__Fv);
 #ifdef SKIP_ASM
-void func_001712C8()
+void resetCheatProgress()
 {
     for (int i = 11; i >= 0; i--) {
         D_002C7F88[i] = 0;
@@ -309,17 +309,17 @@ void func_001712C8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00171300);
+INCLUDE_ASM("_Unknown/tu_00170B68", checkCheatCodes);
 #ifdef SKIP_ASM
 // 72.6%: checked against the assembly; how the code table is walked differs; agrees with retail when run (100 trials, 76% covered)
 // Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
 // completed, 11 for none. Returns false without a controller.
-extern "C" int func_00171300(int* code)
+extern "C" int checkCheatCodes(int* code)
 {
     *code = 11;
     cPadDevice* pad = gPadCache.GetPad(0);
     if (!pad || !pad->Connected || (pad->Buttons & 0x3600) != 0x3600) {
-        func_001712C8();
+        resetCheatProgress();
         return 0;
     }
     int pressed = pad->Buttons & ~pad->LastButtons;
@@ -348,7 +348,7 @@ extern "C" int func_00171300(int* code)
             if (D_002B0660[i].Buttons[D_002C7F88[i]] == button) {
                 if (D_002B0660[i].Buttons[++D_002C7F88[i]] == 8) {
                     *code = D_002B0660[i].Code;
-                    func_001712C8();
+                    resetCheatProgress();
                     gpBXAudio->PlayFrontEndSelect();
                     return 1;
                 }
@@ -361,9 +361,9 @@ extern "C" int func_00171300(int* code)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_001714A0__Fi);
+INCLUDE_ASM("_Unknown/tu_00170B68", toggleCheat__Fi);
 #ifdef SKIP_ASM
-void func_001714A0(int which)
+void toggleCheat(int which)
 {
     if (which == 11) {
         return;
@@ -421,25 +421,25 @@ cFE3DCharSelScreen::~cFE3DCharSelScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00171688__18cFE3DCharSelScreeniP16cFE3DBoardObject);
+INCLUDE_ASM("_Unknown/tu_00170B68", setPlayerRider__18cFE3DCharSelScreeniP16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // 94.8%: checked against the assembly; register assignment differs
-void cFE3DCharSelScreen::func_00171688(int player, cFE3DBoardObject* board)
+void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
 {
-    int id = func_00171770(func_0016F348(player));
-    if (id != UnknownB3C->func_00168268(player)) {
+    int id = getRiderForObject(getCursorId(player));
+    if (id != UnknownB3C->getRiderId(player)) {
         gGameData.setupSlot(player, id);
-        func_0017C308();
-        D_002C4910 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
-        board->func_0017BE90();
-        board->func_0017AF68();
+        updateRanking();
+        D_002C4910 = func_0016F2D8(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+        board->loadChoice();
+        board->loadRiderModel();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_00171770__18cFE3DCharSelScreeni);
+INCLUDE_ASM("_Unknown/tu_00170B68", getRiderForObject__18cFE3DCharSelScreeni);
 #ifdef SKIP_ASM
-int cFE3DCharSelScreen::func_00171770(int id)
+int cFE3DCharSelScreen::getRiderForObject(int id)
 {
     unsigned int result = 0xFFFFFFFF;
     switch (id) {
@@ -479,29 +479,29 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170A90__18cFE3DCharSelScreen);
 // riders' unlocks shown.
 void cFE3DCharSelScreen::func_00170A90()
 {
-    func_0016E858(0x182, 8);
-    func_0016E858(0x181, 8);
+    addObject(0x182, 8);
+    addObject(0x181, 8);
     if (UnknownB3C->Unknown46C == 0) {
-        func_0016E858(0x12D, 8);
+        addObject(0x12D, 8);
     } else {
-        func_0016E858(0x12C, 8);
+        addObject(0x12C, 8);
     }
-    func_00170030(1, 0xFF);
+    addScreenObjects(1, 0xFF);
     int players = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x10);
     if (players < 4 && players >= 0) {
-        func_0016ECA0(D_00280F38, UnknownB3C->Unknown46C, -1);
+        setEntries(D_00280F38, UnknownB3C->Unknown46C, -1);
     }
     UnknownB28 = 0;
     UnknownB2C = reinterpret_cast<int>(D_00281020);
     int player = UnknownB3C->Unknown46C;
-    gGameData.setupSlot(player, func_00171770(func_0016F348(player)));
+    gGameData.setupSlot(player, getRiderForObject(getCursorId(player)));
     UnknownB90 = new ("3DCharObj", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
-    func_0017C0E0();
-    func_00171688(UnknownB3C->Unknown46C, UnknownB90);
-    func_0016E990(0x178, 0xC);
-    func_0016E990(0x176, 0xC);
-    func_0016E990(0x177, 0xC);
-    func_0016E990(0x131, 0xC);
+    addRankingObjects();
+    setPlayerRider(UnknownB3C->Unknown46C, UnknownB90);
+    addHiddenObject(0x178, 0xC);
+    addHiddenObject(0x176, 0xC);
+    addHiddenObject(0x177, 0xC);
+    addHiddenObject(0x131, 0xC);
     for (unsigned int i = 0; i < 8; i++) {
         if (!gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
             int object = -1;
@@ -520,18 +520,18 @@ void cFE3DCharSelScreen::func_00170A90()
                 break;
             }
             if (object >= 0) {
-                func_0016EAE0(object);
-                func_0016EBB8(D_00280FA0[i].Item);
-                func_0016EB08(D_00280FA0[i].Item);
+                showObject(object);
+                dimObject(D_00280FA0[i].Item);
+                hideObject(D_00280FA0[i].Item);
             }
         }
     }
-    func_0017C2A8(this);
+    showRanking(this);
     for (unsigned int j = 0; j < 8; j++) {
         if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0xF8 + D_00280FE0[j].Id * 0xC4)) {
-            func_0016E858(D_00280FE0[j].Object, 9);
+            addObject(D_00280FE0[j].Object, 9);
         } else {
-            func_0016E990(D_00280FE0[j].Object, 9);
+            addHiddenObject(D_00280FE0[j].Object, 9);
         }
     }
 }
@@ -547,12 +547,12 @@ int cFE3DCharSelScreen::func_0016DC60()
     cFE3DScreen::func_0016DC60();
     cFE3DBoardObject* board = UnknownB90;
     if (board) {
-        func_00171688(UnknownB3C->Unknown46C, board);
-        board->func_0017BD48();
-        int buttons = func_001703B8(UnknownB3C->Unknown46C);
+        setPlayerRider(UnknownB3C->Unknown46C, board);
+        board->updateBoardClip();
+        int buttons = getInput(UnknownB3C->Unknown46C);
         if (UnknownBA0 == 1) {
-            if (board->func_0017AB70()) {
-                board->func_0017ABC8();
+            if (board->isClipFinished()) {
+                board->playStateClip();
                 UnknownBA0 = 2;
             }
             if (buttons & 0x880) {
@@ -563,7 +563,7 @@ int cFE3DCharSelScreen::func_0016DC60()
             return 0;
         }
         if (UnknownBA0 == 2) {
-            if (board->func_0017AB70() || (buttons & 0x880)) {
+            if (board->isClipFinished() || (buttons & 0x880)) {
                 UnknownB3C->func_00168030();
                 UnknownB3C->Unknown4F4 = 1;
                 return 4;
@@ -572,24 +572,24 @@ int cFE3DCharSelScreen::func_0016DC60()
         }
     }
     int buttons = func_001703D0(UnknownB3C->Unknown46C);
-    D_002C4910 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+    D_002C4910 = func_0016F2D8(getCursorId(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
     if (buttons & 0x880) {
         for (unsigned int i = 0; i < 8; i++) {
-            if (func_0016F348(UnknownB3C->Unknown46C) != D_00280FA0[i].Item) {
+            if (getCursorId(UnknownB3C->Unknown46C) != D_00280FA0[i].Item) {
                 continue;
             }
             if (gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
                 gpBXAudio->PlayFrontEndSelect();
                 UnknownB30 = 1;
-                func_00170480(UnknownB3C->Unknown46C);
+                sayEntry(UnknownB3C->Unknown46C);
                 UnknownB34 = 1;
                 int player = UnknownB3C->Unknown46C;
                 ASSERT(player < 2);
                 UnknownB3C->Unknown47C[player] = 1;
                 int screen;
                 int value;
-                UnknownB3C->func_00168348(&screen, &value);
-                func_001707A8(screen, value);
+                UnknownB3C->getNextScreen(&screen, &value);
+                changeScreen(screen, value);
                 if (!board || board->func_0017ABA8() != 1) {
                     UnknownB3C->Unknown4F4 = 1;
                     return 4;
@@ -609,7 +609,7 @@ int cFE3DCharSelScreen::func_0016DC60()
     } else if (buttons & 0x10) {
         gpBXAudio->PlayFrontEndSelect();
         UnknownB3C->func_00168030();
-        func_001707A8(7, -1);
+        changeScreen(7, -1);
         UnknownB3C->Unknown4F4 = 1;
         return 4;
     }
@@ -638,7 +638,7 @@ void cFE3DCharSelScreen::func_0016CF38()
             } while (i++ < 2);
         }
     }
-    UnknownBA4->func_001748C0();
+    UnknownBA4->update();
 }
 #endif
 
@@ -648,7 +648,7 @@ void cFE3DCharSelScreen::func_0016CF98(int arg)
 {
     cFE3DRiderScreen::func_0016CF98(arg);
     UnknownB3C->func_001686C0(arg);
-    UnknownBA4->func_001748C8(arg);
+    UnknownBA4->draw(arg);
 }
 #endif
 
@@ -656,7 +656,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AB0__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 int cFE3DCharSelScreen::func_00170AB0()
 {
-    int flags = func_0016DE00(UnknownB3C->Unknown46C)->Unknown98 & 8;
+    int flags = getCursorObject(UnknownB3C->Unknown46C)->Flags & 8;
     return flags != 0;
 }
 #endif
@@ -666,29 +666,29 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_0016F8F8__18cFE3DCharSelScreen);
 void cFE3DCharSelScreen::func_0016F8F8()
 {
     cFE3DScreen::func_0016F8F8();
-    if (func_00165A30(0.0f, 4.0f, 0.0f)) {
+    if (isInTweenWindow(0.0f, 4.0f, 0.0f)) {
         float value;
         float period;
-        func_00165A98(&value, &period);
-        func_00165AC0(0.0f, 4.0f);
+        getTweenTime(&value, &period);
+        shiftTweenTime(0.0f, 4.0f);
         float alpha = (UnknownC - 1.0f) * 0.5f * 5.5f + 0.5f;
-        int selected = func_00171770(func_0016F348(UnknownB3C->Unknown46C));
+        int selected = getRiderForObject(getCursorId(UnknownB3C->Unknown46C));
         for (unsigned int i = 0; i < 8; i++) {
             int object = D_00280FE0[i].Object;
-            if (func_0016EB38(object)) {
-                func_0016E100(object);
+            if (isObjectShown(object)) {
+                resetObjectMatrix(object);
                 if (selected == D_00280FE0[i].Id) {
-                    func_0016E340(object, UnknownC);
+                    scaleObject(object, UnknownC);
                 }
-                func_0016F770(object, alpha);
+                setObjectAlpha(object, alpha);
             }
         }
-        func_00165AB0(value, period);
+        restoreTweenTime(value, period);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$func_00170B68__11tFE3DColourfff);
+INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$setRGB__11tFE3DColourfff);
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170AC8__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM

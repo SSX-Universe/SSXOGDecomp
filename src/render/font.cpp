@@ -250,7 +250,7 @@ void cFont::text(int x, int y, const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_001A16B0(1.0f, x, y, format, args);
+    vtextf(1.0f, x, y, format, args);
 }
 #endif
 
@@ -263,7 +263,7 @@ void cFont::text(int x, int y, const unsigned short* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_001A1718(1.0f, x, y, format, args);
+    vtextf(1.0f, x, y, format, args);
 }
 #endif
 
@@ -276,7 +276,7 @@ void cFont::text(float x, float y, const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_001A16B0(1.0f, x, y, format, args);
+    vtextf(1.0f, x, y, format, args);
 }
 #endif
 
@@ -289,7 +289,7 @@ void cFont::text(float x, float y, const unsigned short* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_001A1718(1.0f, x, y, format, args);
+    vtextf(1.0f, x, y, format, args);
 }
 #endif
 
@@ -302,7 +302,7 @@ void cFont::textf(float scale, float x, float y, const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_001A16B0(scale, x, y, format, args);
+    vtextf(scale, x, y, format, args);
 }
 #endif
 
@@ -315,7 +315,7 @@ void cFont::textf(float scale, float x, float y, const unsigned short* format, .
 {
     va_list args;
     va_start(args, format);
-    func_001A1718(scale, x, y, format, args);
+    vtextf(scale, x, y, format, args);
 }
 #endif
 
@@ -328,7 +328,7 @@ void cFont::textf(float scale, int x, int y, const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_001A16B0(scale, x, y, format, args);
+    vtextf(scale, x, y, format, args);
 }
 #endif
 
@@ -341,16 +341,16 @@ void cFont::textf(float scale, int x, int y, const unsigned short* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_001A1718(scale, x, y, format, args);
+    vtextf(scale, x, y, format, args);
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A1260__5cFontffPCce);
+INCLUDE_ASM("render/font", textShadowed__5cFontffPCce);
 #ifdef SKIP_ASM
 // 95.45%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
 // registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
-void cFont::func_001A1260(float x, float y, const char* format, ...)
+void cFont::textShadowed(float x, float y, const char* format, ...)
 {
     char buffer[0x800];
     va_list args;
@@ -369,12 +369,12 @@ void cFont::func_001A1260(float x, float y, const char* format, ...)
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A1368__5cFontffPCUse);
+INCLUDE_ASM("render/font", textShadowed__5cFontffPCUse);
 #ifdef SKIP_ASM
 // 95.45%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
 // registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
-void cFont::func_001A1368(float x, float y, const unsigned short* format, ...)
+void cFont::textShadowed(float x, float y, const unsigned short* format, ...)
 {
     unsigned short buffer[0x800];
     va_list args;
@@ -393,12 +393,12 @@ void cFont::func_001A1368(float x, float y, const unsigned short* format, ...)
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A1470__5cFontfffPCce);
+INCLUDE_ASM("render/font", textShadowed__5cFontfffPCce);
 #ifdef SKIP_ASM
 // 93.94%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
 // registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
-void cFont::func_001A1470(float scale, float x, float y, const char* format, ...)
+void cFont::textShadowed(float scale, float x, float y, const char* format, ...)
 {
     char buffer[0x800];
     va_list args;
@@ -417,12 +417,12 @@ void cFont::func_001A1470(float scale, float x, float y, const char* format, ...
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A1578__5cFontfffPCUse);
+INCLUDE_ASM("render/font", textShadowed__5cFontfffPCUse);
 #ifdef SKIP_ASM
 // 93.94%: differing rows checked against the assembly; the behaviour is the same; retail's prologue also stores the float argument
 // registers (ours does not)
 // -mfp32, old-style varargs). The rest is the same.
-void cFont::func_001A1578(float scale, float x, float y, const unsigned short* format, ...)
+void cFont::textShadowed(float scale, float x, float y, const unsigned short* format, ...)
 {
     unsigned short buffer[0x800];
     va_list args;
@@ -441,25 +441,25 @@ void cFont::func_001A1578(float scale, float x, float y, const unsigned short* f
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A1680__5cFontffPCcPc);
+INCLUDE_ASM("render/font", vtextf__5cFontffPCcPc);
 #ifdef SKIP_ASM
-void cFont::func_001A1680(float x, float y, const char* format, va_list args)
+void cFont::vtextf(float x, float y, const char* format, va_list args)
 {
-    func_001A16B0(1.0f, x, y, format, args);
+    vtextf(1.0f, x, y, format, args);
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A1698__5cFontffPCUsPc);
+INCLUDE_ASM("render/font", vtextf__5cFontffPCUsPc);
 #ifdef SKIP_ASM
-void cFont::func_001A1698(float x, float y, const unsigned short* format, va_list args)
+void cFont::vtextf(float x, float y, const unsigned short* format, va_list args)
 {
-    func_001A1718(1.0f, x, y, format, args);
+    vtextf(1.0f, x, y, format, args);
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A16B0__5cFontfffPCcPc);
+INCLUDE_ASM("render/font", vtextf__5cFontfffPCcPc);
 #ifdef SKIP_ASM
-void cFont::func_001A16B0(float scale, float x, float y, const char* format, va_list args)
+void cFont::vtextf(float scale, float x, float y, const char* format, va_list args)
 {
     char buffer[0x800];
     func_0025E858(buffer, format, args);
@@ -467,9 +467,9 @@ void cFont::func_001A16B0(float scale, float x, float y, const char* format, va_
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A1718__5cFontfffPCUsPc);
+INCLUDE_ASM("render/font", vtextf__5cFontfffPCUsPc);
 #ifdef SKIP_ASM
-void cFont::func_001A1718(float scale, float x, float y, const unsigned short* format, va_list args)
+void cFont::vtextf(float scale, float x, float y, const unsigned short* format, va_list args)
 {
     unsigned short buffer[0x800];
     USTR_vsprintf(buffer, format, args);
@@ -617,28 +617,28 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A2390__5cFontPCcfff);
+INCLUDE_ASM("render/font", textCentredShadowed__5cFontPCcfff);
 #ifdef SKIP_ASM
-void cFont::func_001A2390(const char* format, float x, float y, float value)
+void cFont::textCentredShadowed(const char* format, float x, float y, float value)
 {
     const tGlyph* glyph = findChar(*format);
     if (glyph) {
         x -= (glyph->width >> 1) + glyph->xoffset;
         y -= (glyph->height >> 1) + glyph->yoffset;
-        func_001A1260(x, y, format, value);
+        textShadowed(x, y, format, value);
     }
 }
 #endif
 
-INCLUDE_ASM("render/font", func_001A2470__5cFontPCUsfff);
+INCLUDE_ASM("render/font", textCentredShadowed__5cFontPCUsfff);
 #ifdef SKIP_ASM
-void cFont::func_001A2470(const unsigned short* format, float x, float y, float value)
+void cFont::textCentredShadowed(const unsigned short* format, float x, float y, float value)
 {
     const tGlyph* glyph = findChar(*format);
     if (glyph) {
         x -= (glyph->width >> 1) + glyph->xoffset;
         y -= (glyph->height >> 1) + glyph->yoffset;
-        func_001A1368(x, y, format, value);
+        textShadowed(x, y, format, value);
     }
 }
 #endif

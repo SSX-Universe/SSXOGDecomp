@@ -15,9 +15,9 @@ struct tUnknown1EAAF0 {
     tUnknown1EAAF0(); // in line; ai/boarder defines it
     virtual void func_001EAE18();                       // empty
     virtual void func_001EADD0();                       // resets the state
-    virtual void func_001EAB58(cBxReplayFrame* frame);  // writes its first 0x30 bytes to a replay
-    virtual void func_001EAB80(cBxReplayFrame* frame);  // reads them back
-    void func_001EAAF0();
+    virtual void writeToReplayFrame(cBxReplayFrame* frame);  // writes its first 0x30 bytes to a replay
+    virtual void readFromReplayFrame(cBxReplayFrame* frame);  // reads them back
+    void advanceBlend();
     int StateSize;   // the replay keeps the first 0x30 bytes
     int StateMarker;
     float Value;

@@ -755,9 +755,9 @@ INCLUDE_ASM("object/animobject", func_0019D688__16cAnimTexFlipNodePC8t4Matrixi);
 void cAnimTexFlipNode::func_0019D688(const t4Matrix* transform, int flag)
 {
     int saved[4];
-    Flip.func_00129498(saved);
+    Flip.applyTextures(saved);
     cAnimObjectNode::func_0019D688(transform, flag);
-    Flip.func_00129510(saved);
+    Flip.restoreTextures(saved);
 }
 #endif
 

@@ -13,7 +13,7 @@
 
 extern "C" {
 void gGenTrickName(char* text, const tTrickName* trick);
-float func_001377D0(cRiderMetrix* scoring, int which, int fakie, int steep);
+float evLand(cRiderMetrix* scoring, int which, int fakie, int steep);
 }
 // The parts of a trick's name, by the fields of tTrickNameDef.
 extern const char* gStrTrickNameMonster[];
@@ -176,7 +176,7 @@ float cRiderMetrix::evReset()
     if (score > 0) {
         addHUDfx(kHFX_LosePoints, score, 1.5f);
     }
-    func_00137BC0();
+    resetCurTrick();
     Unknown74++;
     return -0.11108152f;
 }
@@ -218,9 +218,9 @@ void cRiderMetrix::addTimeBonus(float value)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00136DC8__12cRiderMetrixif);
+INCLUDE_ASM("ai/ridermetrix", evCheckpoint__12cRiderMetrixif);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00136DC8(int kind, float value)
+void cRiderMetrix::evCheckpoint(int kind, float value)
 {
     gpBXAudio->func_001F2050();
     if (kind) {
@@ -245,16 +245,16 @@ INCLUDE_ASM("ai/ridermetrix", func_00136E80__12cRiderMetrix);
 #ifdef SKIP_ASM
 void cRiderMetrix::func_00136E80()
 {
-    if (func_00138820()) {
+    if (isCommentedOn()) {
         gpBXAudio->func_001F1698();
     }
     addHUDfx(0xE, -1, 1.5f);
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00136EC8__12cRiderMetrixf);
+INCLUDE_ASM("ai/ridermetrix", evCollectMultiplier__12cRiderMetrixf);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00136EC8(float multiplier)
+void cRiderMetrix::evCollectMultiplier(float multiplier)
 {
     ASSERT(multiplier >= 1.0f);
     if (EA::Math::floatToInt(multiplier) == 2) {
@@ -273,18 +273,18 @@ void cRiderMetrix::func_00136EC8(float multiplier)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00136F98__12cRiderMetrix);
+INCLUDE_ASM("ai/ridermetrix", evFrag__12cRiderMetrix);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00136F98()
+void cRiderMetrix::evFrag()
 {
     UnknownA4++;
     addHUDfx(4, 0, 1.5f);
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00136FC0__12cRiderMetrixf);
+INCLUDE_ASM("ai/ridermetrix", addSpeed__12cRiderMetrixf);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00136FC0(float value)
+void cRiderMetrix::addSpeed(float value)
 {
     UnknownBC += value * 0.0360000022f;
     UnknownC0 += 1.0f;
@@ -317,10 +317,10 @@ void cRiderMetrix::evFlip(int angle)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_001370C8__12cRiderMetrixi);
+INCLUDE_ASM("ai/ridermetrix", evGrabHold__12cRiderMetrixi);
 #ifdef SKIP_ASM
 // A grab starts: its points by how many the trick already has, and the rate they grow at by the clip.
-void cRiderMetrix::func_001370C8(int clip)
+void cRiderMetrix::evGrabHold(int clip)
 {
     int count;
     for (count = 0; count < 3; count++) {
@@ -660,7 +660,7 @@ void cRiderMetrix::evReleaseGrab(int clip)
             id = 52;
             break;
         }
-        func_00137D98(id);
+        addGrab(id);
         Unknown60[2]++;
         *reinterpret_cast<float*>(&UnknownAC[1]) += CurGrabHoldTicks * (1.0f / 60.0f);
         CurGrabHoldTicks = -1;
@@ -695,7 +695,7 @@ INCLUDE_ASM("ai/ridermetrix", evTakeoff__12cRiderMetrixiiii);
 // A rail starts or ends: the rail left is named and scored, then the new one noted.
 float cRiderMetrix::evTakeoff(int arg, int a, int b, int c)
 {
-    if (func_00138820()) {
+    if (isCommentedOn()) {
         tRiderVoiceState* voice = reinterpret_cast<tRiderVoiceState*>(gpBXAudio);
         voice->Unknown8BB38 = 0;
         voice->Unknown8BB3C = 1;
@@ -722,7 +722,7 @@ float cRiderMetrix::evTakeoff(int arg, int a, int b, int c)
                 *reinterpret_cast<tTrickName*>(UnknownC8) = name;
             }
         }
-        func_00137BC0();
+        resetCurTrick();
         Multiplier = arg ? 1.3f : 1.0f;
     }
     if (CurTrickAirTicks < 0) {
@@ -746,11 +746,11 @@ void cRiderMetrix::func_001377B8()
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_001377D0);
+INCLUDE_ASM("ai/ridermetrix", evLand);
 #ifdef SKIP_ASM
 // A trick is landed (which: it goes on as a rail or manual): it is named and its points counted, less the more
 // often it was done lately; a rider who did not land it (Unknown418 not negative) gets nothing.
-float func_001377D0(cRiderMetrix* scoring, int which, int fakie, int steep)
+float evLand(cRiderMetrix* scoring, int which, int fakie, int steep)
 {
     tTrickName trick;
     int repeats = 0;
@@ -771,7 +771,7 @@ float func_001377D0(cRiderMetrix* scoring, int which, int fakie, int steep)
         repeats = 0;
     }
     if (scoring->Rider->FinishTime >= 0) {
-        scoring->func_00137BC0();
+        scoring->resetCurTrick();
         scoring->Multiplier = 1.0f;
         return 0.0f;
     }
@@ -801,10 +801,10 @@ float func_001377D0(cRiderMetrix* scoring, int which, int fakie, int steep)
     }
     if (which) {
         int count = scoring->CurTrickRailTicks;
-        scoring->func_00137BC0();
+        scoring->resetCurTrick();
         scoring->CurTrickRailTicks = count + 1;
     } else {
-        scoring->func_00137BC0();
+        scoring->resetCurTrick();
     }
     scoring->InitTrickRailslideMode = which;
     scoring->Multiplier = 1.0f;
@@ -826,15 +826,15 @@ float cRiderMetrix::evWipeout(bool value)
     if (score > 0) {
         addHUDfx(kHFX_LosePoints, score, 1.5f);
     }
-    func_00137BC0();
+    resetCurTrick();
     return D_002C4308[0];
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00137AD8__12cRiderMetrix);
+INCLUDE_ASM("ai/ridermetrix", update__12cRiderMetrix);
 #ifdef SKIP_ASM
 // One frame.
-void cRiderMetrix::func_00137AD8()
+void cRiderMetrix::update()
 {
     if (CurTrickAirTicks >= 0) {
         CurTrickAirTicks++;
@@ -869,9 +869,9 @@ void cRiderMetrix::func_00137AD8()
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00137BC0__12cRiderMetrix);
+INCLUDE_ASM("ai/ridermetrix", resetCurTrick__12cRiderMetrix);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00137BC0()
+void cRiderMetrix::resetCurTrick()
 {
     Spin = 0;
     Flip = 0;
@@ -895,7 +895,7 @@ void cRiderMetrix::addTrick(const tTrickName* trick, bool bonus)
 {
     Name = *trick;
     gGenTrickName(Text, trick);
-    if (func_00138820()) {
+    if (isCommentedOn()) {
         if (bonus) {
             gpBXAudio->func_001F1708();
         } else {
@@ -933,9 +933,9 @@ int cRiderMetrix::roundToHalfTurn(int angle)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00137D98__12cRiderMetrixi);
+INCLUDE_ASM("ai/ridermetrix", addGrab__12cRiderMetrixi);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00137D98(int id)
+void cRiderMetrix::addGrab(int id)
 {
     for (int i = 0; i < 3; i++) {
         if (Grabs[i] == id || Grabs[i] == 0) {
@@ -1143,9 +1143,9 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int st
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00138460__12cRiderMetrixP14cBxReplayFrame);
+INCLUDE_ASM("ai/ridermetrix", writeToReplayFrame__12cRiderMetrixP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00138460(cBxReplayFrame* frame)
+void cRiderMetrix::writeToReplayFrame(cBxReplayFrame* frame)
 {
     StateSize = 0x1A0;
     StateMarker = 0xDEADBF20;
@@ -1153,9 +1153,9 @@ void cRiderMetrix::func_00138460(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00138488__12cRiderMetrixP14cBxReplayFrame);
+INCLUDE_ASM("ai/ridermetrix", readFromReplayFrame__12cRiderMetrixP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00138488(cBxReplayFrame* frame)
+void cRiderMetrix::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(this), 0x1A0);
     ASSERT(StateSize == 0x1A0);
@@ -1270,12 +1270,12 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00138820__12cRiderMetrix);
+INCLUDE_ASM("ai/ridermetrix", isCommentedOn__12cRiderMetrix);
 #ifdef SKIP_ASM
 // 50.5%: checked against the assembly; the behaviour is the same; retail reads the rider before the game and tests
 // the sign with slti, and the order of the prologue.
 // Whether the rider is the one followed and not in a replayed part.
-bool cRiderMetrix::func_00138820()
+bool cRiderMetrix::isCommentedOn()
 {
     bool result = false;
     cBoarder* rider = Rider;

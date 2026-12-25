@@ -2282,7 +2282,7 @@ void cBoarderRender::updateLOD()
         ModelLOD = 2;
         SecondLOD = 1;
     }
-    int last = Model.Unknown6610 - 2;
+    int last = Model.NumOwners - 2;
     if (ModelLOD > last) {
         ModelLOD = last;
     }
@@ -2305,7 +2305,7 @@ void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* co
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::renderEffects()
 {
-    if (!Model.Unknown6580 || D_002852F8.getGame()->AI->CurrentAIState == 6 || Opacity == 0.0f) {
+    if (!Model.InUse || D_002852F8.getGame()->AI->CurrentAIState == 6 || Opacity == 0.0f) {
         return;
     }
     cReplay* replay = D_002852F8.getGame()->Replay;

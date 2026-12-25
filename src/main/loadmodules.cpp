@@ -64,9 +64,9 @@ cLoadModule::~cLoadModule()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00216818__11cLoadModule);
+INCLUDE_ASM("main/loadmodules", show__11cLoadModule);
 #ifdef SKIP_ASM
-void cLoadModule::func_00216818()
+void cLoadModule::show()
 {
     D_00295E90.func_00168740();
     while (!D_002913B0.IsFrameReady()) {
@@ -76,11 +76,11 @@ void cLoadModule::func_00216818()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00216870__11cLoadModule);
+INCLUDE_ASM("main/loadmodules", hide__11cLoadModule);
 #ifdef SKIP_ASM
-void cLoadModule::func_00216870()
+void cLoadModule::hide()
 {
-    func_002168F8();
+    onHide();
     ASSERT(D_002C58B4 == this);
     D_002C58B4 = 0;
     while (!D_002913B0.isRenderThreadIdle()) {
@@ -89,20 +89,20 @@ void cLoadModule::func_00216870()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_002168C8__11cLoadModule);
+INCLUDE_ASM("main/loadmodules", drawCurrentModule__11cLoadModule);
 #ifdef SKIP_ASM
-void cLoadModule::func_002168C8()
+void cLoadModule::drawCurrentModule()
 {
     cLoadModule* module = D_002C58B4;
     if (module != 0) {
-        module->func_00216B18();
+        module->draw();
     }
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_002168F8__11cLoadModule);
+INCLUDE_ASM("main/loadmodules", onHide__11cLoadModule);
 #ifdef SKIP_ASM
-void cLoadModule::func_002168F8()
+void cLoadModule::onHide()
 {
 }
 #endif
@@ -140,13 +140,13 @@ cUnknown216900::~cUnknown216900()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00216B18__14cUnknown216900);
+INCLUDE_ASM("main/loadmodules", draw__14cUnknown216900);
 #ifdef SKIP_ASM
 // 99.2%: the fade's colour pick has its three registers permuted (retail reads Unknown44 into $v0 first and has
 // the two addresses in $v1 and $a0; here the addresses come first). Five ways of writing the pick give this or worse.
 // One frame, from the vertical-blank handler: moves the fade, then draws the background, the text, the bar and the
 // fade over them if the drawing can be taken over.
-void cUnknown216900::func_00216B18()
+void cUnknown216900::draw()
 {
     Unknown3C += 1.0f / 60.0f;
     if (Unknown44 != 0) {
@@ -166,15 +166,15 @@ void cUnknown216900::func_00216B18()
         D_00295E90.Unknown3D4->identity();
         D_002913B0.setView(*D_00295E90.Unknown3D4);
         D_00295E90.SetDrawLayer(4);
-        func_00217110();
+        drawBackground();
         D_00295E90.SetDrawLayer(6);
         tARGB* drawColour = &gShapeRenderer.Colour;
         drawColour->A = 1.0f;
         drawColour->R = 1.0f;
         drawColour->G = 1.0f;
         drawColour->B = 1.0f;
-        Font.func_001A1260(560.0f, 440.0f, "Loading...");
-        func_00216E88(Unknown3C * (EA::Math::kPi / 2.0f));
+        Font.textShadowed(560.0f, 440.0f, "Loading...");
+        drawTurningPicture(Unknown3C * (EA::Math::kPi / 2.0f));
         if (Fade > 0.0f) {
             D_00295E90.SetDrawLayer(0x13);
             D_00295E90.func_0011ECD8(-1, 1);
@@ -198,9 +198,9 @@ void cUnknown216900::func_00216B18()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_002168F8__14cUnknown216900);
+INCLUDE_ASM("main/loadmodules", onHide__14cUnknown216900);
 #ifdef SKIP_ASM
-void cUnknown216900::func_002168F8()
+void cUnknown216900::onHide()
 {
     Unknown44 = 1;
     while (Fade != 1.0f) {
@@ -208,10 +208,10 @@ void cUnknown216900::func_002168F8()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00216E88__14cUnknown216900f);
+INCLUDE_ASM("main/loadmodules", drawTurningPicture__14cUnknown216900f);
 #ifdef SKIP_ASM
 // Draws the picture that turns, as wide as the angle's cosine, over its shadow.
-void cUnknown216900::func_00216E88(float angle)
+void cUnknown216900::drawTurningPicture(float angle)
 {
     float top = 113.0f / 255.0f;
     float bottom = 204.0f / 255.0f;
@@ -239,7 +239,7 @@ cUnknown216FF8::cUnknown216FF8()
     REAL__MEM_free(file);
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    func_00216818();
+    show();
 }
 #endif
 
@@ -250,9 +250,9 @@ cUnknown216FF8::~cUnknown216FF8()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00217110__14cUnknown216FF8);
+INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown216FF8);
 #ifdef SKIP_ASM
-void cUnknown216FF8::func_00217110()
+void cUnknown216FF8::drawBackground()
 {
     D_00295E90.func_0011ECD8(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
@@ -316,7 +316,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
     }
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    func_00216818();
+    show();
 }
 #endif
 
@@ -328,11 +328,11 @@ cUnknown2171B0::~cUnknown2171B0()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00216B18__14cUnknown2171B0);
+INCLUDE_ASM("main/loadmodules", draw__14cUnknown2171B0);
 #ifdef SKIP_ASM
-void cUnknown2171B0::func_00216B18()
+void cUnknown2171B0::draw()
 {
-    cUnknown216900::func_00216B18();
+    cUnknown216900::draw();
     if (D_002C58B0 != 0) {
         Unknown14C0 += 1.0f / 60.0f;
         if (Unknown14C0 > 4.0f) {
@@ -348,21 +348,21 @@ void cUnknown2171B0::func_00216B18()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_002168F8__14cUnknown2171B0);
+INCLUDE_ASM("main/loadmodules", onHide__14cUnknown2171B0);
 #ifdef SKIP_ASM
-void cUnknown2171B0::func_002168F8()
+void cUnknown2171B0::onHide()
 {
     if (D_002C58B0 != 0) {
         while (Unknown14C4 < 70) {
         }
     }
-    cUnknown216900::func_002168F8();
+    cUnknown216900::onHide();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00217110__14cUnknown2171B0);
+INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown2171B0);
 #ifdef SKIP_ASM
-void cUnknown2171B0::func_00217110()
+void cUnknown2171B0::drawBackground()
 {
     D_00295E90.func_0011ECD8(Background, 1);
     D_00295E90.func_0011ECF8(1);
@@ -388,7 +388,7 @@ cUnknown217618::cUnknown217618(int rider)
     REAL__MEM_free(file);
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
-    func_00216818();
+    show();
 }
 #endif
 
@@ -399,9 +399,9 @@ cUnknown217618::~cUnknown217618()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00217110__14cUnknown217618);
+INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown217618);
 #ifdef SKIP_ASM
-void cUnknown217618::func_00217110()
+void cUnknown217618::drawBackground()
 {
     D_00295E90.func_0011ECD8(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);

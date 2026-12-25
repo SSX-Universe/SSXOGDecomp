@@ -196,7 +196,7 @@ public:
 };
 
 // The list of the clips a rider is playing: a ring of cUnknown149138 whose head is the node inside the list.
-extern "C" void func_001EA570(void* out, const void* next, int count, float amount);
+extern "C" void blendAngleList(void* out, const void* next, int count, float amount);
 
 // The part of a state a replay keeps (from 0x1D4).
 struct tUnknownClipStateRecord {

@@ -506,7 +506,7 @@ INCLUDE_ASM("util/menu", input__8cMenuSys);
 #ifdef SKIP_ASM
 void cMenuSys::input()
 {
-    int key = gPadCache.func_00182690(0);
+    int key = gPadCache.findKey(0);
     Key = static_cast<tMenuKeys>(key);
     if (D_002852F8.Language == 1) {
         if (key == kMenuKeySelect || key == 100) {
@@ -2017,7 +2017,7 @@ INCLUDE_ASM("util/menu", func_00193050__9c2DRenderRC4tRGB);
 // A copy of the function that sets the colour from a tRGB; nothing calls it.
 void c2DRender::func_00193050(const tRGB& colour)
 {
-    func_00168A48(colour.R, colour.G, colour.B);
+    setColour(colour.R, colour.G, colour.B);
 }
 #endif
 

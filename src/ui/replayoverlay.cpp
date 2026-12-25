@@ -807,7 +807,7 @@ void cReplayControlOverlay::drawStateText()
         yellow = tARGB(0.5f, 0.4f, 0.4f, 0.0f);
     }
     gShapeRenderer.setColour(yellow); // the title; the other texts are white
-    MessageFont->func_001A1578(1.2f, 20.0f, 20.0f, Title);
+    MessageFont->textShadowed(1.2f, 20.0f, 20.0f, Title);
     if (Moving || Target) {
         int text;
         switch (func_0015F828()) {
@@ -862,7 +862,7 @@ void cReplayControlOverlay::drawStateText()
     }
     if (Marking) {
         gShapeRenderer.setColour(1.0f, 1.0f, 0.0f, 0.0f);
-        D_002852F8.getGame()->TitleFont->func_001A1260(PanelLeft + Unknown104 - 80.0f, PanelTop - 38.0f, D_002C5390);
+        D_002852F8.getGame()->TitleFont->textShadowed(PanelLeft + Unknown104 - 80.0f, PanelTop - 38.0f, D_002C5390);
     }
     if (MessageAlpha > 0.0f) {
         gShapeRenderer.setColour(MessageAlpha, 1.0f, 0.0f, 0.0f);
@@ -877,12 +877,12 @@ void cReplayControlOverlay::drawStateText()
             if (!FullControls) {
                 float x = PanelLeft + 70.0f;
                 float y = PanelTop - 39.0f;
-                MessageFont->func_001A1368(x, y, appText(0xD5));
+                MessageFont->textShadowed(x, y, appText(0xD5));
             }
         } else {
             float x = PanelLeft + 70.0f;
             float y = PanelTop - 39.0f;
-            MessageFont->func_001A1368(x, y, appText(0xD4));
+            MessageFont->textShadowed(x, y, appText(0xD4));
         }
     }
     if (D_002852F8.getGame()->Replay->isEndOfPlayback()) {
@@ -892,7 +892,7 @@ void cReplayControlOverlay::drawStateText()
         float x = 320.0f - width * 0.5f;
         float y = PanelTop - 60.0f;
         font = D_002852F8.getGame()->MenuFont;
-        font->func_001A1368(x, y, appText(0xE0));
+        font->textShadowed(x, y, appText(0xE0));
     }
 }
 #endif
@@ -1195,16 +1195,16 @@ void cReplayControlOverlay::drawShortHelp()
     drawPicture(this, 0x79, 0x20, pictureX1 + 10.0f, y1, 1.0f, 1.0f);
     y1 -= shift;
     D_00295E90.SetDrawLayer(0xD);
-    MessageFont->func_001A1368(textX0, y0, appText(0xC7));
-    MessageFont->func_001A1368(textX0, y1, appText(0xC0));
-    MessageFont->func_001A1368(190.0f, y0, appText(0xBF));
-    MessageFont->func_001A1368(190.0f, y1, appText(0xC3));
-    MessageFont->func_001A1368(textX2, y0, appText(0xBE));
-    MessageFont->func_001A1368(textX2, y1, appText(0xBD));
+    MessageFont->textShadowed(textX0, y0, appText(0xC7));
+    MessageFont->textShadowed(textX0, y1, appText(0xC0));
+    MessageFont->textShadowed(190.0f, y0, appText(0xBF));
+    MessageFont->textShadowed(190.0f, y1, appText(0xC3));
+    MessageFont->textShadowed(textX2, y0, appText(0xBE));
+    MessageFont->textShadowed(textX2, y1, appText(0xBD));
     const char* start = D_002C5398;
     const char* select = D_002C53A0;
-    MessageFont->func_001A1470(0.8f, pictureX0 - MessageFont->textExtent(start, 0, 0.8f) * 0.5f, y1 + 20.0f, start);
-    MessageFont->func_001A1470(0.8f, pictureX1 - MessageFont->textExtent(select, 0, 0.8f) * 0.5f, y0 + 20.0f, select);
+    MessageFont->textShadowed(0.8f, pictureX0 - MessageFont->textExtent(start, 0, 0.8f) * 0.5f, y1 + 20.0f, start);
+    MessageFont->textShadowed(0.8f, pictureX1 - MessageFont->textExtent(select, 0, 0.8f) * 0.5f, y0 + 20.0f, select);
 }
 #endif
 
@@ -1250,7 +1250,7 @@ void cReplayControlOverlay::drawHelp()
         gShapeRenderer.setColour(textColour);
         float x = centre + kReplayHelpTexts[i].X - offset;
         float y = top + kReplayHelpTexts[i].Y;
-        MessageFont->func_001A1368(x, y, appText(kReplayHelpTexts[i].Text));
+        MessageFont->textShadowed(x, y, appText(kReplayHelpTexts[i].Text));
     }
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(lineColour);

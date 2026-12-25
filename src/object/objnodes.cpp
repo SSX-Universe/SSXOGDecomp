@@ -88,7 +88,7 @@ public:
 
 // A fence's or flag's mesh (object/railmannode's tFenceMesh). Size 0x60.
 struct tFenceMesh : public cMdrModel {
-    void func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base); // fills it from the instance's mesh
+    void init(tInstanceRecord* inst, t4Vector* top, t4Vector* base); // fills it from the instance's mesh
     tFenceMesh();
     virtual ~tFenceMesh();
     void* getColumns();
@@ -106,8 +106,8 @@ class cUnknownGame34 {
 public:
     cUnknownGame34(int count);
     ~cUnknownGame34();
-    tFenceMesh* func_001BFE80();
-    void func_001BFED8(tFenceMesh* mesh);
+    tFenceMesh* allocMesh();
+    void freeMesh(tFenceMesh* mesh);
 
     /* 0x00 */ int Count;
     /* 0x04 */ tFenceMesh* Meshes;
@@ -248,7 +248,7 @@ void renderGame(cGame* game)
         yellow.G = 1.0f;
         yellow.B = 0.0f;
         gShapeRenderer.setColour(yellow);
-        (*reinterpret_cast<cFont**>(members + 0x58))->func_001A1260(10.0f, 100.0f, "FPS=%4.2f", *reinterpret_cast<float*>(members + 0x64));
+        (*reinterpret_cast<cFont**>(members + 0x58))->textShadowed(10.0f, 100.0f, "FPS=%4.2f", *reinterpret_cast<float*>(members + 0x64));
         D_00295E90.SetPixelTest(1, 2, 0.08f);
         D_00295E90.func_0011ED38(0);
         D_00295E90.SetDrawLayer(layer);
@@ -388,11 +388,11 @@ cUnknownGame34::~cUnknownGame34()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BFE80__14cUnknownGame34);
+INCLUDE_ASM("object/objnodes", allocMesh__14cUnknownGame34);
 #ifdef SKIP_ASM
 // 75.18%: checked against the assembly; the behaviour is the same; retail keeps the count in a second register and
 // steps the pointer and the offset separately.
-tFenceMesh* cUnknownGame34::func_001BFE80()
+tFenceMesh* cUnknownGame34::allocMesh()
 {
     tFenceMesh* mesh = Meshes;
     for (int i = 0; i < Count; i++, mesh++) {
@@ -405,10 +405,10 @@ tFenceMesh* cUnknownGame34::func_001BFE80()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BFED8__14cUnknownGame34P10tFenceMesh);
+INCLUDE_ASM("object/objnodes", freeMesh__14cUnknownGame34P10tFenceMesh);
 #ifdef SKIP_ASM
-// 66.88%: checked against the assembly; the behaviour is the same; the loop differs as in func_001BFE80.
-void cUnknownGame34::func_001BFED8(tFenceMesh* mesh)
+// 66.88%: checked against the assembly; the behaviour is the same; the loop differs as in allocMesh.
+void cUnknownGame34::freeMesh(tFenceMesh* mesh)
 {
     tFenceMesh* m = Meshes;
     for (int i = 0; i < Count; i++, m++) {
@@ -436,13 +436,13 @@ tFenceMesh::~tFenceMesh()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", func_001BFF98__10tFenceMeshP15tInstanceRecordP8t4VectorT2);
+INCLUDE_ASM("object/objnodes", init__10tFenceMeshP15tInstanceRecordP8t4VectorT2);
 #ifdef SKIP_ASM
 // 62.68%: checked against the assembly; the behaviour is the same; registers, the stack layout and the loops'
 // induction variables differ.
 // Takes the instance's mesh (a patch with four corners) apart: sixteen points along each of its two edges, and the
 // texture coordinates and normals of seventeen columns in the fence's own packet data.
-void tFenceMesh::func_001BFF98(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
+void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
 {
     char* file = cMdrModel::File;
     // the course's table of models is at 0x299CE0
@@ -559,7 +559,7 @@ INCLUDE_ASM("object/objnodes", func_001C0830__FP9c2DRenderRC8t3Vector);
 #ifdef SKIP_ASM
 void func_001C0830(c2DRender* renderer, const t3Vector& colour)
 {
-    renderer->func_00168A48(colour.Vector.X, colour.Vector.Y, colour.Vector.Z);
+    renderer->setColour(colour.Vector.X, colour.Vector.Y, colour.Vector.Z);
 }
 #endif
 

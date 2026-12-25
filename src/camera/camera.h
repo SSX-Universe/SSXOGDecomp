@@ -162,7 +162,7 @@ struct tCamDataValues {
 struct tCamData {
     void func_0016E8F0(float first, float second);
     void func_001703A0(float x, float y, float z);
-    void func_001703B8();
+    void getInput();
     int func_0016E900(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3);
     int func_00160D98(tCamShot* shot, tCamTarget* targets, int arg2); // this game's func_0016E900
 
@@ -185,7 +185,7 @@ public:
     tCamLook* getLook(); // this game's func_0016DDB8
     tCamData* func_0016DDA8();
     tCamLook* func_0016DDB8();
-    void func_0016DDD0();
+    void findObjectNode();
 
     /* 0x4 */ tCamDataPair* Data;
 };
