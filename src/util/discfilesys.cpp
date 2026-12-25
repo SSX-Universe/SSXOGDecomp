@@ -109,7 +109,7 @@ void func_00247B40(int type, void* stack, int size);
 int func_002486D0(int sector, int sectors, void* dest, tDiscMode* mode); // starts a read
 void func_002489E8(void* clock);
 void func_00248E00();
-void func_00248F88(int mode);
+int func_00248F88(int mode);  // waits for, or (mode 1) asks after, the last command: nonzero while busy
 int func_00249218(int mode);
 void func_00249410(int mode); // waits for the drive
 int func_00249690();          // the kind of disc
@@ -362,7 +362,7 @@ void discReadThread()
 
 INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 73.9%: the delay loops and the loop over the sectors are laid out differently.
+// 78.1%: the delay loops and the loop over the sectors are laid out differently.
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
 void recoverDiscRead()
@@ -390,8 +390,7 @@ void recoverDiscRead()
                                   &gDisc.Mode);
                     int busy;
                     do {
-                        busy = 0;
-                        func_00248F88(1);
+                        busy = func_00248F88(1);
                         for (long i = 0x100000; i > 0; i--) {
                         }
                     } while (busy);
