@@ -93,7 +93,7 @@ static inline int detunetolinear(int detune)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_alloc);
 #ifdef SKIP_ASM
-// 92.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Takes numchan voices out of [first, end): free ones first, longest free first, then the lowest priority ones.
 // Returns the first voice and its new handle, or -9.
 extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end)
@@ -186,8 +186,8 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
             chan->timestamp = sndgs.audiotick;
             chan->priority = priority;
         }
-        sndgs.chan[sndvoicereserved[0]].voices[0] = sndvoicereserved[0];
         sndgs.chan[sndvoicereserved[0]].handle = *handle;
+        sndgs.chan[sndvoicereserved[0]].voices[0] = sndvoicereserved[0];
         sndgs.chan[sndvoicereserved[0]].masterchan = -1;
         for (i = 1; i < found; i++) {
             sndgs.chan[sndvoicereserved[0]].voices[i] = sndvoicereserved[i];
