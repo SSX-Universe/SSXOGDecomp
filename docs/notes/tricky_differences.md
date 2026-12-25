@@ -892,3 +892,8 @@ these first when a ported function is a near-match.
 248. **The rider animation has one player per layer**: `cRiderAnim` for the body and `cHairAnim` for the hair (`ai/boarderanim.h`) where
      Tricky's `cBoarderAnim` plays three layers. What a sequence does at its start, on updates and at its end are objects with one
      virtual each here, plain functions in Tricky. `0xFFFFFFFF` built with `lui`/`ori` means the variable is unsigned (`GraftingMask`).
+
+249. **A member read where it is used, not through a local**: retail often reads a member or element at each use where our C++ held
+    it in a local pointer or reference. Dropping the local matched four functions at once and raises many others; statement order
+    and a `short` return (`getSpeechLanguageId`) gave the rest of that round. No other compiler or assembler setting helps any
+    group of files (all were tried on every unit).

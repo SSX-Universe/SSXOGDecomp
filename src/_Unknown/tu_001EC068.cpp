@@ -1174,14 +1174,12 @@ void tUnknown1EF140::setFileData(char* data)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", loadModel__14tUnknown1EF140PCciP14tUnknown1EBC68);
 #ifdef SKIP_ASM
-// 90.3%: checked against the assembly; the loop is rotated otherwise
 // Loads the model with this name and kind from the file.
 void tUnknown1EF140::loadModel(const char* name, int id, tUnknown1EBC68* model)
 {
     for (int i = 0; i < Unknown04->NumEntries; i++) {
-        tUnknown1EF168Entry* entry = &Unknown08[i];
-        if (entry->Id == id && func_0025BE30(entry->Name, name, 0xF) == 0) {
-            model->initModel(reinterpret_cast<const tUnknown1EBC68Header*>(entry), Unknown0C + entry->Offset);
+        if (Unknown08[i].Id == id && func_0025BE30(Unknown08[i].Name, name, 0xF) == 0) {
+            model->initModel(reinterpret_cast<const tUnknown1EBC68Header*>(&Unknown08[i]), Unknown0C + Unknown08[i].Offset);
             return;
         }
     }

@@ -42,7 +42,7 @@ int FILESYS_read(int handle, int offset, void* data, int size, int priority, voi
 int FILESYS_size(int handle, int priority, void* userdata);                                    // size
 int FILESYS_close(int handle, int priority, void* userdata);
 int FILESYS_completeop(int op);
-void FILESYS_waitop(int op);
+int FILESYS_waitop(int op);
 void FILESYS_cancelop(int op);
 void FILESYS_callbackop(int op, void (*callback)(int, int, void*));
 int THREAD_iscurrent(void* thread);
@@ -385,7 +385,7 @@ int ASYNCFILE_getstatus(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_release__FiPPvPi);
 #ifdef SKIP_ASM
-// 93.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 95.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Waits for a request, hands over its buffer and size, and frees the request. Returns 1, or -1 when the handle is
 // unknown or the request was cancelled.
 int ASYNCFILE_release(int handle, void** address, int* size)

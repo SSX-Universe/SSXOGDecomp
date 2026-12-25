@@ -201,7 +201,7 @@ extern "C" void func_00231CE0(const void* data, MUTDECODER* decoder)
 
 INCLUDE_ASM("_Unknown/tu_00231850", func_00231EF8);
 #ifdef SKIP_ASM
-// 55.9%: same logic, checked against the assembly; register choice and instruction order differ
+// 92.6%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
 {
@@ -248,13 +248,26 @@ extern "C" void func_00231EF8(MUTDECODER* decoder, int flags)
         }
     }
     SNDI_memcpy(state->history, &state->data[108], sizeof(state->history));
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 12; j++) {
-            state->coeff[j] += delta[j];
-        }
-        func_00231BC8(state->coeff, lpc);
-        lpcsynthesis(i < 3 ? 1 : 33, lpc, state->output, &state->data[i * 12]);
+    for (j = 0; j < 12; j++) {
+        state->coeff[j] += delta[j];
     }
+    func_00231BC8(state->coeff, lpc);
+    lpcsynthesis(1, lpc, state->output, &state->data[0]);
+    for (j = 0; j < 12; j++) {
+        state->coeff[j] += delta[j];
+    }
+    func_00231BC8(state->coeff, lpc);
+    lpcsynthesis(1, lpc, state->output, &state->data[12]);
+    for (j = 0; j < 12; j++) {
+        state->coeff[j] += delta[j];
+    }
+    func_00231BC8(state->coeff, lpc);
+    lpcsynthesis(1, lpc, state->output, &state->data[24]);
+    for (j = 0; j < 12; j++) {
+        state->coeff[j] += delta[j];
+    }
+    func_00231BC8(state->coeff, lpc);
+    lpcsynthesis(33, lpc, state->output, &state->data[36]);
 }
 #endif
 

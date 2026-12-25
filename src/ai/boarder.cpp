@@ -3269,8 +3269,6 @@ INCLUDE_ASM("ai/boarder", _$_10cAirMotion);
 
 INCLUDE_ASM("ai/boarder", func_0010DAA8__FPvPC16tAIUnknownMotionP16tAIUnknownMotion);
 #ifdef SKIP_ASM
-// 93.4%: differing rows checked against the assembly; retail reads the velocity's members straight from the state,
-// ours through its address.
 struct tAIUnknownMotion {
     /* 0x00 */ t4Vector Position;
     /* 0x10 */ t4Vector Velocity;
@@ -3280,20 +3278,18 @@ struct tAIUnknownMotion {
 // Nothing calls it.
 void func_0010DAA8(void*, const tAIUnknownMotion* state, tAIUnknownMotion* change)
 {
-    const t4Vector& velocity = state->Velocity;
     t4Vector fall;
-    fall.Vector.Z = velocity.Vector.Z > 0.0f ? -850.2414f : -1900.8359f;
+    fall.Vector.Z = state->Velocity.Vector.Z > 0.0f ? -850.2414f : -1900.8359f;
     fall.Vector.X = 0.0f;
     fall.Vector.Y = 0.0f;
     fall.Vector.W = 0.0f;
     t4Vector drag;
-    drag.Vector.X = velocity.Vector.X * -0.20002478f;
-    drag.Vector.Y = velocity.Vector.Y * -0.20002478f;
+    drag.Vector.X = state->Velocity.Vector.X * -0.20002478f;
+    drag.Vector.Y = state->Velocity.Vector.Y * -0.20002478f;
     drag.Vector.Z = 0.0f;
     drag.Vector.W = 0.0f;
-    change->Position = velocity;
-    t4Vector acceleration = fall + drag;
-    change->Velocity = acceleration;
+    change->Position = state->Velocity;
+    change->Velocity = fall + drag;
 }
 #endif
 

@@ -30,7 +30,6 @@ int func_00247720(int port, int slot);                  // scePadEnterPressMode
 
 INCLUDE_ASM("input/ps2pad", __10cPS2Deviceiiii);
 #ifdef SKIP_ASM
-// 95.7%: the stores of 1 (0x44 and 0x7C) and of the two 32768.0f come out in another order.
 cPS2Device::cPS2Device(int port, int slot, int a, int b)
 {
     ASSERT((reinterpret_cast<int>(PadDMABuf) & 0x3F) == 0);
@@ -38,11 +37,10 @@ cPS2Device::cPS2Device(int port, int slot, int a, int b)
     Slot = slot;
     WantAnalog = a;
     LockMode = b;
-    DirectionY = 32768.0f;
     Connected = 0;
-    MotorsChanged = 1;
     Reconnecting = 0;
     MotorsOn = 1;
+    MotorsChanged = 1;
     HasPressure = 0;
     IsDualShock2 = 0;
     MotorsReady = 0;
@@ -53,6 +51,7 @@ cPS2Device::cPS2Device(int port, int slot, int a, int b)
     Buttons = 0;
     LastButtons = 0;
     DirectionX = 32768.0f;
+    DirectionY = 32768.0f;
     HeldKey = -1;
     Key = 0;
     RepeatCount = 0;

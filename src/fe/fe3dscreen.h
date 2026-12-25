@@ -492,7 +492,7 @@ public:
     /* 0x00C */ float UnknownC;
     /* 0x010 */ int Unknown10;
     /* 0x014 */ int Unknown14;
-    /* 0x018 */ char Unknown18[0x500];
+    /* 0x018 */ unsigned short Unknown18[0x280]; // the message box's text: the message, and the choices at 0x200 and 0x240
     /* 0x518 */ int Unknown518;
     /* 0x51C */ int Unknown51C;
     /* 0x520 */ int Unknown520[3][3];

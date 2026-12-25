@@ -130,7 +130,7 @@ static inline cReplay* getReplay()
     return replay;
 }
 
-int getSpeechLanguageId();
+short getSpeechLanguageId();
 
 INCLUDE_ASM("sound/bxspeech", func_001EF838);
 #ifdef SKIP_ASM
@@ -148,7 +148,7 @@ void func_001EF838(int* p0, int* p1, int* p2)
 INCLUDE_ASM("sound/bxspeech", getSpeechLanguageId__Fv);
 #ifdef SKIP_ASM
 // The speech library's number for the game's language (4 for the fourth, else 1).
-int getSpeechLanguageId()
+short getSpeechLanguageId()
 {
     switch (D_002852F8.Language) {
     case 0:
@@ -164,8 +164,6 @@ int getSpeechLanguageId()
 
 INCLUDE_ASM("sound/bxspeech", SayFrontEndLine__8cBXAudioii);
 #ifdef SKIP_ASM
-// 80.00%: checked against the assembly; the behaviour is the same; retail stores the language in the delay slot of the
-// call to func_001EF838
 // Sends event 0 with a value, a channel as a bit and the language, then plays what the speech library chose.
 void cBXAudio::SayFrontEndLine(int value, int channel)
 {

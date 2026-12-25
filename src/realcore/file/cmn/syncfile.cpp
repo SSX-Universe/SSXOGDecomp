@@ -32,7 +32,7 @@ int FILESYS_close(int handle, int priority, void* userdata);
 int FILESYS_exists(const char* name, int priority, void* userdata);
 int FILESYS_opstatus(int op);
 int FILESYS_completeop(int op);
-void FILESYS_waitop(int op);
+int FILESYS_waitop(int op);
 void FILESYS_callbackop(int op, void (*callback)(int, int, void*));
 void* REAL__MEM_alloc(int name, int size, int flags);
 void func_00239EA0(int op, int status, void* userdata);
@@ -96,7 +96,7 @@ extern "C" int FILESYS_opensync(const char* name, int mode, int priority, int* h
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_readsync);
 #ifdef SKIP_ASM
-// 84.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 90.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads size bytes in blocks of at most 0x8000 and waits for the whole transfer; returns the bytes read.
 extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, int priority)
 {
@@ -127,7 +127,7 @@ extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, in
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_writesync);
 #ifdef SKIP_ASM
-// 84.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 90.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int FILESYS_writesync(int handle, int offset, void* data, int size, int priority)
 {
     SYNC_TRANSFER_OP io;

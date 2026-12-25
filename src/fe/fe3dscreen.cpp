@@ -202,8 +202,6 @@ extern "C" void func_0016C668(int value, cFE3DScreen** screen)
 
 INCLUDE_ASM("fe/fe3dscreen", openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i);
 #ifdef SKIP_ASM
-// 97.96%: checked against the assembly; the behaviour is the same; the text buffer is addressed from the screen
-// where ours takes its start, the frame and the registers
 // Opens the message box: the message and up to two choices, `first` choosing which of the two places is the first.
 void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, const unsigned short* choice0,
                                 const unsigned short* choice1, int first)
@@ -219,24 +217,23 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
     hideObject(0x35B);
     hideObject(0x358);
     hideObject(0x161);
-    unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
-    copyText(text, message);
+    copyText(Unknown18, message);
     if (choice0) {
-        copyText(text + 0x200, choice0);
+        copyText(Unknown18 + 0x200, choice0);
     } else {
-        text[0x200] = 0;
+        Unknown18[0x200] = 0;
     }
     if (choice1) {
-        copyText(text + 0x240, choice1);
+        copyText(Unknown18 + 0x240, choice1);
     } else {
-        text[0x240] = 0;
+        Unknown18[0x240] = 0;
     }
     cUnknown19AA08 box;
     box.init();
     box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
     box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
     box.setScale(1.0f, 0.8f);
-    box.addText(text);
+    box.addText(Unknown18);
     box.wrapText();
     if (box.getNumLines() < 4 && box.getWidth() < 0xF0) {
         showObject(0x348);
@@ -464,7 +461,6 @@ void cFE3DScreen::draw(int arg)
         gShapeRenderer.setColour(white);
     }
     if (Unknown10) {
-        unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
         D_00295E90.SetDrawLayer(0x12);
         cUnknown19AA08 box;
         box.init();
@@ -473,7 +469,7 @@ void cFE3DScreen::draw(int arg)
         box.setScale(1.0f, 0.8f);
         box.Centred = 0;
         box.RightAligned = 0;
-        box.addText(text);
+        box.addText(Unknown18);
         box.Centred = 1;
         box.wrapText();
         if (box.getNumLines() >= 4 || box.getWidth() >= 0xF0) {
@@ -481,7 +477,7 @@ void cFE3DScreen::draw(int arg)
             box.wrapText();
         }
         box.drawCentred();
-        if (text[0x240]) {
+        if (Unknown18[0x240]) {
             box.init();
             box.setFont(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
             if (isObjectShown(0x324)) {
@@ -490,7 +486,7 @@ void cFE3DScreen::draw(int arg)
                 box.setRect(0.0f, 17.0f, 63.0f, 1.0f);
             }
             box.setScale(1.0f, 1.0f);
-            box.addText(text + 0x200);
+            box.addText(Unknown18 + 0x200);
             box.RightAligned = 1;
             box.Centred = 0;
             box.drawCentred();
@@ -502,7 +498,7 @@ void cFE3DScreen::draw(int arg)
                 box.setRect(0.0f, 34.0f, 63.0f, 1.0f);
             }
             box.setScale(1.0f, 1.0f);
-            box.addText(text + 0x240);
+            box.addText(Unknown18 + 0x240);
             box.RightAligned = 1;
             box.Centred = 0;
             box.drawCentred();
@@ -515,7 +511,7 @@ void cFE3DScreen::draw(int arg)
                 box.setRect(0.0f, 17.0f, 63.0f, 1.0f);
             }
             box.setScale(1.0f, 1.0f);
-            box.addText(text + 0x200);
+            box.addText(Unknown18 + 0x200);
             box.RightAligned = 1;
             box.Centred = 0;
             box.drawCentred();
