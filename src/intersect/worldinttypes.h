@@ -50,7 +50,7 @@ struct tIntHint {
 // indices, no bound boxes).
 struct tPolyModelMesh {
     /* 0x00 */ int NumFaces;
-    /* 0x04 */ int Unknown04;
+    /* 0x04 */ int NumVertices;
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int (*Face)[3]; // three vertex indices per face
     /* 0x10 */ t4Vector* Vertex;

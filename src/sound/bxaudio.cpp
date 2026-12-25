@@ -231,7 +231,7 @@ INCLUDE_ASM("sound/bxaudio", Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDP
 // Gives the sound its direction as its view's camera hears it, and returns the square of its distance in metres.
 float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opts)
 {
-    cGame* game = D_002852F8.Unknown730;
+    cGame* game = D_002852F8.Game;
     if (game == 0) {
         return 1.0f;
     }
@@ -287,7 +287,7 @@ INCLUDE_ASM("sound/bxaudio", Update__8cBXAudiof);
 void cBXAudio::Update(float time)
 {
     cController::Update(time);
-    if (D_002852F8.Unknown730 == 0) {
+    if (D_002852F8.Game == 0) {
         return;
     }
     func_00203D78();
@@ -517,7 +517,7 @@ INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioP6t4vect);
 int cBXAudio::GetClosestCamera(t4vect* Pos)
 {
     const t4Vector& pos = *static_cast<t4Vector*>(Pos);
-    cGame* game = D_002852F8.Unknown730;
+    cGame* game = D_002852F8.Game;
     t3Vector toFirst = asVector3(game->Views[0].View.Position - pos);
     t3Vector toSecond = asVector3(game->Views[1].View.Position - pos);
     float firstSq = toFirst.Vector.X * toFirst.Vector.X + toFirst.Vector.Y * toFirst.Vector.Y +
@@ -706,7 +706,7 @@ void cBXAudio::func_001FA0C8()
     SPEECH_CreateChannel(1, 3, "CHARSPCH", &Unknown8B6E0, -1);
     char speaker[0x40];
     int speakerCourse = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(speaker, getModelEntryName(&D_002852F8.Unknown64, speakerCourse));
+    libc__strcpy_newlib_(speaker, getModelEntryName(&D_002852F8.ModelNames, speakerCourse));
     for (char* p = speaker; *p; p++) {
         *p = toUpper(*p);
     }
@@ -719,7 +719,7 @@ void cBXAudio::func_001FA0C8()
     int length = 0;
     char course[0x40];
     int courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.Unknown64, courseNumber));
+    libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.ModelNames, courseNumber));
     for (char* p = course; *p; p++) {
         *p = toUpper(*p);
         length++;
@@ -727,7 +727,7 @@ void cBXAudio::func_001FA0C8()
     func_00206A00(course);
     D_002852F8.getGame()->DebugMenu->SoundMenu.func_0018D378();
     courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.Unknown64, courseNumber));
+    libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.ModelNames, courseNumber));
     makeLower(course + length);
 
     char basePath[0x20];
@@ -1236,7 +1236,7 @@ void cBXAudio::StartAmbience(int flag)
 {
     char name[0x40];
     int course = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.Unknown64, course));
+    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.ModelNames, course));
     makeLower(name);
     FileParser file("data/config/intromus.inf", 0x10);
     char path[0x40];

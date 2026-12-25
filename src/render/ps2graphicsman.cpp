@@ -2760,7 +2760,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CB4E8__14cUnknown2913B0);
 bool cUnknown2913B0::func_001CB4E8()
 {
     bool result = false;
-    if (D_002852F8.Unknown730) {
+    if (D_002852F8.Game) {
         for (int i = 0; i < 2; i++) {
             if (Unknown14B8[Unknown1468][i] > 0 || Unknown3CD0[Unknown1468][i].Count) {
                 result = true;
@@ -2823,7 +2823,7 @@ INCLUDE_ASM("render/ps2graphicsman", func_001CB6A0__14cUnknown2913B0if);
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cUnknown2913B0::func_001CB6A0(int value, float depth)
 {
-    ASSERT(depth > 0.0f && depth < D_002852F8.Unknown730->CourseConf->Unknown5C);
+    ASSERT(depth > 0.0f && depth < D_002852F8.Game->CourseConf->Unknown5C);
     int view = Unknown1474;
     ASSERT(static_cast<unsigned int>(view) < 2);
     int& count = Unknown14B8[Unknown1468][view];

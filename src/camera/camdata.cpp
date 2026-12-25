@@ -68,114 +68,114 @@ INCLUDE_ASM("camera/camdata", func_00160D98__8tCamDataP8tCamShotP10tCamTargeti);
 // the course was in the way.
 int tCamData::func_00160D98(tCamShot* shot, tCamTarget* targets, int snap)
 {
-    shot->Unknown30 = CAMSHOTVALUE_0;
+    shot->HasTargetDirection = CAMSHOTVALUE_0;
     t3Vector offset(0.0f, 0.0f, 0.0f);
-    if (Unknown11C->Unknown0C8) {
+    if (Values->StaysBehind) {
         int follows = 0;
-        float distance = Unknown11C->Unknown0CC;
-        if (Unknown11C->Unknown000 == 1 && targets[Unknown11C->Unknown004].Boarder) {
-            distance += Unknown11C->Unknown0D0 * boarderSize(targets[Unknown11C->Unknown004].Boarder);
+        float distance = Values->Distance;
+        if (Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
+            distance += Values->BoostDistance * boarderSize(targets[Values->Target].Boarder);
         }
         offset += t3Vector(0.0f, -distance, 0.0f);
         t3Matrix rotation = t3Matrix::Identity;
-        float pitch = Unknown11C->Unknown100;
-        if (Unknown11C->Unknown0F8 == 1 && Unknown11C->Unknown000 == 1 && targets[Unknown11C->Unknown004].Boarder) {
-            shot->Unknown30 = CAMSHOTVALUE_1;
-            shot->Unknown24 = targets[Unknown11C->Unknown004].Direction;
-            float x = getComponent(targets[Unknown11C->Unknown004].Direction, 0);
-            float y = getComponent(targets[Unknown11C->Unknown004].Direction, 1);
-            float z = getComponent(targets[Unknown11C->Unknown004].Direction, 2);
+        float pitch = Values->Pitch;
+        if (Values->TipsWithTarget == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
+            shot->HasTargetDirection = CAMSHOTVALUE_1;
+            shot->TargetDirection = targets[Values->Target].Direction;
+            float x = getComponent(targets[Values->Target].Direction, 0);
+            float y = getComponent(targets[Values->Target].Direction, 1);
+            float z = getComponent(targets[Values->Target].Direction, 2);
             float length = EA::Math::fSqrt(x * x + y * y);
             if (length > 0.1f) {
                 float slope = 3.1415927f / 2.0f - EA::Math::fATan2(length, z);
-                slope /= z < 0.0f ? Unknown11C->Unknown114 : Unknown11C->Unknown118;
+                slope /= z < 0.0f ? Values->DownhillDivisor : Values->UphillDivisor;
                 pitch += slope;
-                if (Unknown11C->Unknown108) {
-                    if (pitch < Unknown11C->Unknown10C) {
-                        pitch = Unknown11C->Unknown10C;
-                    } else if (pitch > Unknown11C->Unknown110) {
-                        pitch = Unknown11C->Unknown110;
+                if (Values->LimitsPitch) {
+                    if (pitch < Values->MinPitch) {
+                        pitch = Values->MinPitch;
+                    } else if (pitch > Values->MaxPitch) {
+                        pitch = Values->MaxPitch;
                     }
                 }
                 follows = 1;
             }
         }
-        if (Unknown11C->Unknown0FC == 1 && Unknown11C->Unknown000 == 1 && targets[Unknown11C->Unknown004].Boarder &&
-            Unknown11C->Unknown02C != -1) {
+        if (Values->TipsWithBone == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder &&
+            Values->Bone != -1) {
             t4Vector direction(0.0f, 100.0f, 0.0f, 0.0f);
-            direction = boarderBone(targets[Unknown11C->Unknown004].Boarder, Unknown11C->Unknown02C) * direction;
+            direction = boarderBone(targets[Values->Target].Boarder, Values->Bone) * direction;
             pitch += EA::Math::fATan2(direction.z(),
                                       EA::Math::fSqrt(direction.x() * direction.x() + direction.y() * direction.y()));
             follows = 1;
         }
-        if (follows && !snap && Unknown11C->Unknown010 == 1 && Unknown11C->Unknown014 != 0.0f) {
-            pitch = shot->Unknown50 + (pitch - shot->Unknown50) / Unknown11C->Unknown014;
+        if (follows && !snap && Values->IsSmooth == 1 && Values->SmoothFrames != 0.0f) {
+            pitch = shot->PlacePitch + (pitch - shot->PlacePitch) / Values->SmoothFrames;
         }
-        shot->Unknown50 = pitch;
+        shot->PlacePitch = pitch;
         rotation.rotate(t3Vector(1.0f, 0.0f, 0.0f), -pitch);
         offset = rotation * offset;
 
         follows = 0;
         rotation = t3Matrix::Identity;
-        float yaw = Unknown11C->Unknown0DC;
-        if (Unknown11C->Unknown0E0 == 1 && boarderReversed(targets[Unknown11C->Unknown004].Boarder)) {
+        float yaw = Values->Yaw;
+        if (Values->MirrorsForGoofy == 1 && boarderReversed(targets[Values->Target].Boarder)) {
             yaw = func_0015BEC0(3.1415927f, yaw) + 3.1415927f;
         }
-        if (Unknown11C->Unknown0D4 == 1 && Unknown11C->Unknown000 == 1 && targets[Unknown11C->Unknown004].Boarder) {
-            const tCamTarget& target = targets[Unknown11C->Unknown004];
+        if (Values->TurnsWithTarget == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
+            const tCamTarget& target = targets[Values->Target];
             yaw += -EA::Math::fATan2(target.Direction.Vector.X, target.Direction.Vector.Y);
             if (yaw < 0.0f) {
                 yaw += 6.2831855f;
             }
             follows = 1;
         }
-        if (Unknown11C->Unknown0D8 == 1 && Unknown11C->Unknown000 == 1 && targets[Unknown11C->Unknown004].Boarder &&
-            Unknown11C->Unknown02C != -1) {
+        if (Values->TurnsWithBone == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder &&
+            Values->Bone != -1) {
             t4Vector direction(0.0f, 100.0f, 0.0f, 0.0f);
-            direction = boarderBone(targets[Unknown11C->Unknown004].Boarder, Unknown11C->Unknown02C) * direction;
+            direction = boarderBone(targets[Values->Target].Boarder, Values->Bone) * direction;
             yaw -= EA::Math::fATan2(direction.x(), direction.y());
             follows = 1;
         }
-        if (follows && !snap && Unknown11C->Unknown010 == 1 && Unknown11C->Unknown014 != 0.0f) {
-            yaw = shot->Unknown4C + func_0015BEC0(yaw, shot->Unknown4C) / Unknown11C->Unknown014;
+        if (follows && !snap && Values->IsSmooth == 1 && Values->SmoothFrames != 0.0f) {
+            yaw = shot->PlaceYaw + func_0015BEC0(yaw, shot->PlaceYaw) / Values->SmoothFrames;
         }
-        shot->Unknown4C = yaw;
+        shot->PlaceYaw = yaw;
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), -yaw);
         offset = rotation * offset;
     }
-    offset += t3Vector(Unknown11C->Unknown03C, Unknown11C->Unknown068, Unknown11C->Unknown094);
+    offset += t3Vector(Values->X, Values->Y, Values->Z);
 
     t3Vector centre(0.0f, 0.0f, 0.0f);
-    if (Unknown11C->Unknown000) {
-        centre = targets[Unknown11C->Unknown004].Position;
+    if (Values->FollowsTarget) {
+        centre = targets[Values->Target].Position;
         offset += centre;
-        if (Unknown11C->Unknown028 && targets[Unknown11C->Unknown004].Boarder) {
-            cBoarder* boarder = targets[Unknown11C->Unknown004].Boarder;
-            if (Unknown11C->Unknown02C == -1) {
-                offset += xyz(boarderRoot(boarder)) - targets[Unknown11C->Unknown004].Position;
+        if (Values->FollowsBone && targets[Values->Target].Boarder) {
+            cBoarder* boarder = targets[Values->Target].Boarder;
+            if (Values->Bone == -1) {
+                offset += xyz(boarderRoot(boarder)) - targets[Values->Target].Position;
             } else {
-                offset += xyz(boarderBone(boarder, Unknown11C->Unknown02C).Rows[3]);
-                offset -= targets[Unknown11C->Unknown004].Position;
+                offset += xyz(boarderBone(boarder, Values->Bone).Rows[3]);
+                offset -= targets[Values->Target].Position;
             }
         }
     }
-    if (Unknown11C->Unknown018) {
-        shot->Unknown38 = CAMSHOTVALUE_1;
-        shot->Unknown3C = Unknown11C->Unknown01C;
+    if (Values->HasPositionSmoothing) {
+        shot->HasPositionSmoothing = CAMSHOTVALUE_1;
+        shot->PositionSmoothing = Values->PositionSmoothing;
     } else {
-        shot->Unknown38 = CAMSHOTVALUE_0;
+        shot->HasPositionSmoothing = CAMSHOTVALUE_0;
     }
-    if (Unknown11C->Unknown020) {
+    if (Values->Unknown020) {
         shot->Unknown40 = CAMSHOTVALUE_1;
-        shot->Unknown44 = Unknown11C->Unknown024;
+        shot->Unknown44 = Values->Unknown024;
     } else {
         shot->Unknown40 = CAMSHOTVALUE_0;
     }
     int moved = 0;
-    if (Unknown11C->Unknown0C8) {
-        moved = func_00161ED8(&offset, centre, Unknown11C->Unknown0CC);
+    if (Values->StaysBehind) {
+        moved = func_00161ED8(&offset, centre, Values->Distance);
     }
-    shot->Unknown00 = offset;
+    shot->Position = offset;
     return moved;
 }
 #endif

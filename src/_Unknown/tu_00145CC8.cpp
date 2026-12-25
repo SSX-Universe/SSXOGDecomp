@@ -466,7 +466,7 @@ void cUnknown146910::func_00146B60(int unused)
     }
     State = 0;
     cAsyncBigFile* archive = &Archive;
-    if (archive->Unknown00 != 0) {
+    if (archive->IsOpen != 0) {
         archive->close();
     }
 }

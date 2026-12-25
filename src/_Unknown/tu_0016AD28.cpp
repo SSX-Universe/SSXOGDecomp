@@ -172,9 +172,9 @@ extern "C" void func_0016AFD8(cFE3DMCOverlay* overlay)
     if (!overlay->mCanLoadFrom) {
         flags |= 8;
     }
-    const unsigned short* a = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7B);
-    const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xB3);
-    const unsigned short* d = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x79);
+    const unsigned short* a = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7B);
+    const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB3);
+    const unsigned short* d = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
     func_0016B3D8(overlay, flags, a, b, 0, d);
 }
 #endif
@@ -222,7 +222,7 @@ extern "C" void func_0016B2D8(cFE3DMCOverlay* overlay)
     D_00295E90.func_0011ED48(0);
     const unsigned short* title = 0;
     if (overlay->Unknown16C->func_00211DA0() == 2) {
-        title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7A);
+        title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7A);
     }
     if (title) {
         func_0016B110(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
@@ -349,10 +349,10 @@ extern "C" void func_0016B9A0(cFE3DMCOverlay* overlay)
     if (!overlay->mCanLoadFrom) {
         flags |= 8;
     }
-    cUnknownTextTable* table = static_cast<cUnknownTextTable*>(D_002852F8.Unknown50);
+    cUnknownTextTable* table = static_cast<cUnknownTextTable*>(D_002852F8.TextTable);
     const unsigned short* a = func_00234E80(table, 0x7B);
-    const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7C);
-    const unsigned short* c = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x79);
+    const unsigned short* b = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7C);
+    const unsigned short* c = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
     func_0016B3D8(overlay, flags, a, b, 0, c);
 }
 #endif
@@ -373,7 +373,7 @@ extern "C" void func_0016BAB0(cFE3DMCOverlay* overlay)
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
     box.func_0019B0B8(0.95f, 0.75f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xAC));
+    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xAC));
     box.func_0019AC28();
 }
 #endif

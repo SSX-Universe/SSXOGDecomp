@@ -398,7 +398,7 @@ void cGame::Init()
     SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
     SnowCache->func_0021AA98();
     OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
-    CourseIndex = D_002852F8.Unknown64.findId(D_0027B810.Track);
+    CourseIndex = D_002852F8.ModelNames.findId(D_0027B810.Track);
     WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
     func_0021BE10(WorldConf);
     int course = bracket(0, gGameData.getTrack(), 10);
@@ -450,7 +450,7 @@ void cGame::Init()
         D_002852F8.Unknown6D8->Unknown024 = 0;
     }
     char name[0x40];
-    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.Unknown64, CourseIndex));
+    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.ModelNames, CourseIndex));
     for (int i = 0; name[i]; i++) {
         int c = name[i]; // to upper case
         name[i] = static_cast<unsigned int>(c - 'a') < 26 ? c - 0x20 : c;
@@ -1129,7 +1129,7 @@ INCLUDE_ASM("main/game", func_0018A188__12cApplication);
 #ifdef SKIP_ASM
 void cApplication::func_0018A188()
 {
-    Unknown698.close();
+    CourseArchive.close();
 }
 #endif
 

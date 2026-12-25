@@ -113,13 +113,13 @@ public:
 
     /* 0x00 */ cGameModule* ActiveModule; // SSX 3 name: the module that is running
     /* 0x04 */ cLoadModule* Module; // the loading screen
-    /* 0x08 */ int Unknown08; // the loading screens test it against 8 and 9
+    /* 0x08 */ int LoadStep; // the loading screens test it against 8 and 9; descriptive name
     /* 0x0C */ volatile int LoadState; // SSX 3 name: set by the load thread (kLoadFinished = 2, kLoadEnd = 3)
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ float Unknown18;
-    /* 0x1C */ float Unknown1C;
-    /* 0x20 */ int Unknown20; // set to leave Run
+    /* 0x10 */ int TimerTick;
+    /* 0x14 */ int MaxUpdateSteps;
+    /* 0x18 */ float GameRate;
+    /* 0x1C */ float FracTick;
+    /* 0x20 */ int Quit; // set to leave Run; descriptive name
     /* 0x24 */ cPadCache* Pads;
     /* 0x28 */ cExecutionMan* ExecutionMan;
     // vtable pointer at 0x2C
@@ -181,8 +181,8 @@ public:
     cGame* func_0017C348();
     cGame* getGame() // descriptive name; inline in this game
     {
-        ASSERT(Unknown730 != 0);
-        return Unknown730;
+        ASSERT(Game != 0);
+        return Game;
     }
     void func_0017C350(cGame* value);
     void func_0017C358(cFE3D* value);
@@ -198,12 +198,12 @@ public:
     // big file's record at 0x64C and the running game at 0x6EC. The members keep SSX Tricky's names where they
     // have a counterpart there.
     /* 0x000 */ int Unknown000; // the vertical blank's interrupt handler
-    /* 0x004 */ void* Unknown50; // the text table (a cUnknownTextTable)
-    /* 0x008 */ int Unknown54;
+    /* 0x004 */ void* TextTable; // the text table (a cUnknownTextTable)
+    /* 0x008 */ int TextTableSize;
     /* 0x00C */ const char* Unknown00C; // what Init is given
-    /* 0x010 */ tLanguage Unknown58; // the language
-    /* 0x014 */ cModelNameList Unknown64; // the list of the models' names
-    /* 0x64C */ cBigFile Unknown698; // a big file's record
+    /* 0x010 */ tLanguage Language; // the language
+    /* 0x014 */ cModelNameList ModelNames; // the list of the models' names; descriptive name
+    /* 0x64C */ cBigFile CourseArchive; // a big file's record
     /* 0x6D8 */ cUnknown6D8* Unknown6D8; // the patch renderer's settings (this game only)
     /* 0x6DC */ int Unknown6DC; // a tick count (sound/bxaudio times the punch sound with it)
     /* 0x6E0 */ float Unknown6E0; // the debug menu's "Game Rate" (this game only)
@@ -212,7 +212,7 @@ public:
         /* 0x6E4 */ float Unknown6E4; // this game: the loading screen's frames owed
     };
     /* 0x6E8 */ int Unknown6E8; // nonzero: the vertical blank reads the pads (SSX Tricky's Unknown72C is here)
-    /* 0x6EC */ cGame* Unknown730; // the running game
+    /* 0x6EC */ cGame* Game; // the running game
     /* 0x6F0 */ class cUnknown165B58* Unknown6F0; // the front end
     /* 0x6F4 */ cLoadModule* Unknown6F4; // the loading screen
     /* 0x6F8 */ int Unknown6F8;

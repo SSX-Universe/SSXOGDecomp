@@ -109,7 +109,7 @@ void bxLogPrint(const char* format, ...); // a print (unnamed)
 // Descriptive name: the speech library's number for the game's language in func_001F2850.
 static inline int getSpeechLanguage()
 {
-    switch (D_002852F8.Unknown58) {
+    switch (D_002852F8.Language) {
     case 1:
         return 4;
     case 0:
@@ -150,7 +150,7 @@ INCLUDE_ASM("sound/bxspeech", func_001EF898__Fv);
 // The speech library's number for the game's language (4 for the fourth, else 1).
 int func_001EF898()
 {
-    switch (D_002852F8.Unknown58) {
+    switch (D_002852F8.Language) {
     case 0:
         return 1;
     case 2:
@@ -1635,7 +1635,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F1AF8__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F1AF8()
 {
-    return D_002852F8.Unknown730->Replay;
+    return D_002852F8.Game->Replay;
 }
 #endif
 
@@ -1751,7 +1751,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2108__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2108()
 {
-    return D_002852F8.Unknown730->Replay;
+    return D_002852F8.Game->Replay;
 }
 #endif
 
@@ -1759,7 +1759,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2118__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2118()
 {
-    return D_002852F8.Unknown730->Replay;
+    return D_002852F8.Game->Replay;
 }
 #endif
 
@@ -1767,7 +1767,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2128__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2128()
 {
-    return D_002852F8.Unknown730->Replay;
+    return D_002852F8.Game->Replay;
 }
 #endif
 
@@ -1776,7 +1776,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2138__Fv);
 // The speech library's number for the game's language in the announcer's events (2 for the fourth, else 1).
 int func_001F2138()
 {
-    switch (D_002852F8.Unknown58) {
+    switch (D_002852F8.Language) {
     case 0:
         return 1;
     case 2:

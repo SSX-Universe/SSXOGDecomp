@@ -368,7 +368,7 @@ void cMCOverlayManager::func_001D9548(int slot, unsigned short* title)
         Unknown16C->GetTitleString(slot, title);
     } else {
         if (Unknown16C->IsFileSlotDisabled(slot)) {
-            func_0019A7F8(title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x7E));
+            func_0019A7F8(title, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7E));
         } else {
             Unknown16C->GetTitleString(slot, title);
         }

@@ -302,7 +302,7 @@ INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    sprintf(path, D_002B6D10, getModelEntryName(&D_002852F8.Unknown64, D_002852F8.getGame()->CourseIndex));
+    sprintf(path, D_002B6D10, getModelEntryName(&D_002852F8.ModelNames, D_002852F8.getGame()->CourseIndex));
     func_0021A398(path, 1, 0);
 }
 #endif

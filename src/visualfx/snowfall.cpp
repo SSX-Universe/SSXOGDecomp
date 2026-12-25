@@ -45,8 +45,8 @@ public:
     /* 0x4B0 */ float Alpha;
     /* 0x4B4 */ float Density;
     /* 0x4B8 */ float CellSize;
-    /* 0x4BC */ float Unknown4BC;
-    /* 0x4C0 */ float Unknown4C0;
+    /* 0x4BC */ float RangeFirst; // descriptive name
+    /* 0x4C0 */ float RangeSecond; // descriptive name
 };
 #endif
 
@@ -59,8 +59,8 @@ cSnowFallMan::cSnowFallMan(int bucket) : cBxObjNode(bucket)
     Density = 0.5f;
     Alpha = 0.1875f;
     CellSize = 350.0f;
-    Unknown4BC = 2.0f;
-    Unknown4C0 = 3.0f;
+    RangeFirst = 2.0f;
+    RangeSecond = 3.0f;
     initCells();
 }
 #endif
@@ -73,8 +73,8 @@ void cSnowFallMan::initCells()
     tSnowBoxData* cell = &Cells[0][0][0];
     for (int i = 0; i < 8; i++, cell++) {
         cell->Count = count;
-        cell->Unknown04 = Unknown4BC + Unknown4BC - Unknown4C0;
-        cell->Unknown08 = Unknown4C0 - Unknown4BC;
+        cell->Unknown04 = RangeFirst + RangeFirst - RangeSecond;
+        cell->Unknown08 = RangeSecond - RangeFirst;
         cell->Seed.Vector.X = frand(1.0f, 2.0f);
         cell->Seed.Vector.Z = frand(1.0f, 2.0f);
         cell->Seed.Vector.W = frand(1.0f, 2.0f);
@@ -129,12 +129,12 @@ INCLUDE_ASM("visualfx/snowfall", setRange__12cSnowFallManff);
 #ifdef SKIP_ASM
 void cSnowFallMan::setRange(float first, float second)
 {
-    Unknown4BC = first;
-    Unknown4C0 = second;
+    RangeFirst = first;
+    RangeSecond = second;
     tSnowBoxData* cell = &Cells[0][0][0];
     for (int i = 0; i < 8; i++, cell++) {
-        cell->Unknown04 = Unknown4BC + Unknown4BC - Unknown4C0;
-        cell->Unknown08 = Unknown4C0 - Unknown4BC;
+        cell->Unknown04 = RangeFirst + RangeFirst - RangeSecond;
+        cell->Unknown08 = RangeSecond - RangeFirst;
     }
 }
 #endif

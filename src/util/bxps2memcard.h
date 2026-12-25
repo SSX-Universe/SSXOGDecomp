@@ -8,7 +8,7 @@
 
 // What is known of one card. Size 0x14. (Tricky's has the same members four bytes lower and a Changed flag.)
 struct tMemCardDevice {
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ int Type;
     /* 0x04 */ int Unknown04;
     /* 0x08 */ int FreeSpace;
     /* 0x0C */ int Result; // the last libmc result for the device
@@ -103,18 +103,18 @@ public:
     /* 0x00C */ int Device; // the current device
     /* 0x010 */ int MaxFiles;
     /* 0x014 */ int Unknown14;
-    /* 0x018 */ int Unknown18;
+    /* 0x018 */ int FileHandle;
     /* 0x01C */ int DeleteSlot;
     /* 0x020 */ int TransferSize;
     /* 0x024 */ int SaveDataSize;
     /* 0x028 */ int Unknown28;
     /* 0x02C */ int Unknown2C;
     /* 0x030 */ int Unknown30;
-    /* 0x034 */ int Unknown34;
+    /* 0x034 */ int FileSlot;
     /* 0x038 */ char* TransferData;
     /* 0x03C */ void* LoadBuffer;
     /* 0x040 */ int Unknown40;
-    /* 0x044 */ int Unknown44;
+    /* 0x044 */ int LoadSize;
     /* 0x048 */ int Unknown48;
     /* 0x04C */ volatile int Unknown4C; // a libmc call is under way (Tricky's Unknown3C)
     /* 0x050 */ int ReadFailed;

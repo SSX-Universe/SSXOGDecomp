@@ -97,10 +97,10 @@ public:
     virtual int getEventsInRange(float l, float h, tPathEventNode*** list, int* typeMask, int index);
     virtual bool isForkInPath(float l, float h);
 
-    int initPath(char* data); // descriptive name: reads Unknown38, then the path
+    int initPath(char* data); // descriptive name: reads BaseDistanceLeft, then the path
     float getBaseDistanceLeft() const; // SSX 3's cTrackPath has it
 
-    /* 0x38 */ float Unknown38; // the distance left to the end of the course at the path's start
+    /* 0x38 */ float BaseDistanceLeft; // the distance left to the end of the course at the path's start
 };
 
 // The course's paths (SSX 3's cPathSys, an older layout). Size 0x38. The two kinds are the other way round from
@@ -128,7 +128,7 @@ public:
     /* 0x04 */ cEventPath* TrackPaths;
     /* 0x08 */ int NumAIPaths;
     /* 0x0C */ cAIPath* AIPaths;
-    /* 0x10 */ cEventPath* Unknown10; // one of the event paths, by an index in the data
+    /* 0x10 */ cEventPath* MainPath; // one of the event paths, by an index in the data; descriptive name
     /* 0x14 */ cAIPath* StartPaths[8]; // by an index in the data
     /* 0x34 */ char* Data;
 };

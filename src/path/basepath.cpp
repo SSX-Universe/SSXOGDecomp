@@ -315,7 +315,7 @@ INCLUDE_ASM("path/basepath", getEventsInRange__10cEventPathffPPP14tPathEventNode
 // An event path's distances count down to the end of the course.
 int cEventPath::getEventsInRange(float l, float h, tPathEventNode*** list, int* typeMask, int index)
 {
-    return cPath::getEventsInRange(Unknown38 - l, Unknown38 - h, list, typeMask, index);
+    return cPath::getEventsInRange(BaseDistanceLeft - l, BaseDistanceLeft - h, list, typeMask, index);
 }
 #endif
 
@@ -329,12 +329,12 @@ bool cEventPath::isForkInPath(float l, float h)
     if (l < 0.0f) {
         low = 0.0f;
     } else {
-        low = Unknown38 - l;
+        low = BaseDistanceLeft - l;
     }
     if (h < 0.0f) {
         high = getLength();
     } else {
-        high = Unknown38 - h;
+        high = BaseDistanceLeft - h;
     }
     return cPath::isForkInPath(low, high);
 }
@@ -346,7 +346,7 @@ int cEventPath::initPath(char* data)
 {
     char* start = data;
     ASSERT(data);
-    MEM_copy(&Unknown38, data, 4);
+    MEM_copy(&BaseDistanceLeft, data, 4);
     data += 4;
     data += cPath::initPath(data);
     return data - start;
@@ -412,7 +412,7 @@ INCLUDE_ASM("path/basepath", getBaseDistanceLeft__C10cEventPath);
 #ifdef SKIP_ASM
 float cEventPath::getBaseDistanceLeft() const
 {
-    return Unknown38;
+    return BaseDistanceLeft;
 }
 #endif
 

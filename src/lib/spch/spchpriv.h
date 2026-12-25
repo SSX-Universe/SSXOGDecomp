@@ -31,7 +31,7 @@ struct PhraseKey {
 
 // The rule bits a sentence needs.
 struct EventSpec {
-    /* 0x00 */ unsigned char Unknown00;
+    /* 0x00 */ unsigned char weight;
     /* 0x01 */ unsigned char mask;
     /* 0x02 */ unsigned char value;
 };

@@ -127,7 +127,7 @@ INCLUDE_ASM("sound/speechsys", __15cSpeechInstanceiiPCcPfi);
 cSpeechInstance::cSpeechInstance(int index, int stream, const char* section, float* volControl, int a5)
 {
     mStream = stream;
-    Unknown004 = a5;
+    mSyncStream = a5;
     mNumEventData = 0;
     mNumBanks = 0;
     Unknown190 = 0;
@@ -246,11 +246,11 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
             char name[0x100];
             sprintf(name, "%s.dat", mBanks[i]->mName);
             int handle;
-            int length = static_cast<int>(D_002C5BCC->STREAM_RequestLength(Unknown004));
-            int otherTime = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(Unknown004));
+            int length = static_cast<int>(D_002C5BCC->STREAM_RequestLength(mSyncStream));
+            int otherTime = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(mSyncStream));
             int time = static_cast<int>(D_002C5BCC->STREAM_TimeRemaining(mStream));
             int difference = abs(time - otherTime);
-            if (D_002C5BCC->STREAM_Requests(mStream) && Unknown190 && Unknown004 != -1) {
+            if (D_002C5BCC->STREAM_Requests(mStream) && Unknown190 && mSyncStream != -1) {
                 if (!D_002C5BCC->STREAM_Playing(mStream)) {
                     return D_002C5BCC->PlayPositional(mStream, name, sample->mOffset, Unknown194);
                 } else {
@@ -278,7 +278,7 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
                         return handle;
                     }
                 }
-            } else if (Unknown190 && Unknown004 != -1) {
+            } else if (Unknown190 && mSyncStream != -1) {
                 otherTime -= 30;
                 if (otherTime < 300) {
                     otherTime += length;

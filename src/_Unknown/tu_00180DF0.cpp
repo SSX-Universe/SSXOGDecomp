@@ -52,7 +52,7 @@ int cFE3DPlayerScreen::func_0016DC60()
     int buttons = cFE3DScreen::func_0016DC60();
     int input = func_001703D0(-1);
     int character = func_0016FF18(func_0016F2D8(0x12E, UnknownB50->Unknown46C) + 1, D_002C4CF8);
-    if (!D_00285290.GetPad(1)->Unknown04) {
+    if (!D_00285290.GetPad(1)->Connected) {
         func_0016EBB8(0x12E);
         func_0016EAB8(0x12E);
         func_0016EB08(character);

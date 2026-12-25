@@ -165,7 +165,7 @@ extern "C" void func_001037F0(cRaceHandler* handler, cAI& ai)
             }
         }
         int perPlayer = ai.NumberOfRidersAllocated / ai.NumberOfPlayersAllocated;
-        float length = gPaths.getMainPath()->Unknown38;
+        float length = gPaths.getMainPath()->BaseDistanceLeft;
         if (length <= 0.0f) {
             length = 1.0f;
         }

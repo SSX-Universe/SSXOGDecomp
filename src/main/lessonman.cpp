@@ -821,7 +821,7 @@ void func_00130870(cLessonMan* man, cScreenOverlay* overlay)
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
     box.func_0019AF40(130.0f, 200.0f, 360.0f, 150.0f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x6B));
+    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6B));
     box.func_0019B0E0();
     box.func_0019AA58();
     func_00130AB0(man);
@@ -842,7 +842,7 @@ void func_00130990(cLessonMan* man, cScreenOverlay* overlay)
     box.Unknown1420 = 1;
     box.Unknown1424 = 0;
     box.func_0019AF40(130.0f, 200.0f, 360.0f, 150.0f);
-    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x6C));
+    box.func_0019AF58(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x6C));
     box.func_0019B0E0();
     box.func_0019AA58();
     func_00130AB0(man);
@@ -890,8 +890,8 @@ int cLessonMan::func_00130C18()
         return 0;
     }
     cPadDevice* pad = humanPlayer()->Input->Pad;
-    int pressed = pad->Unknown0C & ~pad->Unknown08;
-    pad->Unknown08 |= pad->Unknown0C & pressed;
+    int pressed = pad->Buttons & ~pad->LastButtons;
+    pad->LastButtons |= pad->Buttons & pressed;
     if (pressed & 1) {
         if (Selected > 0) {
             backdrop()->func_001A9498();
@@ -1139,7 +1139,7 @@ void cLessonEndHandler::OnGainState(cLessonMan& man)
     camera->func_0015DA00(D_002C4138);
     D_002852F8.getGame()->AI->endLesson();
     tLessonPlayerView* player = humanPlayer();
-    player->Input->Pad->Unknown28 = 0;
+    player->Input->Pad->Key = 0;
     player->Rider->func_0010A1B8();
     man.func_00130E70();
 }
@@ -1228,7 +1228,7 @@ INCLUDE_ASM("main/lessonman", OnGainState__17cEndLessonHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndLessonHandler::OnGainState(cAI& ai)
 {
-    humanPlayer()->Input->Pad->Unknown28 = 0;
+    humanPlayer()->Input->Pad->Key = 0;
 }
 #endif
 

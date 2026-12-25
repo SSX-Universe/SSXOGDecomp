@@ -188,8 +188,8 @@ INCLUDE_ASM("bx/appman", __12cApplication);
 #ifdef SKIP_ASM
 cApplication::cApplication()
 {
-    Unknown50 = 0;
-    Unknown54 = 0;
+    TextTable = 0;
+    TextTableSize = 0;
     Unknown77C = 1;
     Unknown780 = 1;
     Unknown784 = 0;
@@ -345,9 +345,9 @@ INCLUDE_ASM("bx/appman", openCourseArchive__12cApplicationi);
 #ifdef SKIP_ASM
 void cApplication::openCourseArchive(int index)
 {
-    const char* path = Unknown64.getPath(index);
+    const char* path = ModelNames.getPath(index);
     if (libc__strlen(path)) {
-        Unknown698.open(path, 0);
+        CourseArchive.open(path, 0);
     }
 }
 #endif
@@ -386,10 +386,10 @@ void cApplication::Init(const char* name)
     FILESYS_addbigsync("data/char/texps2.big", 0, 100, &D_002C4DB8);
     FILESYS_addbigsync("data/audio/music.big", 0, 100, &D_002C4DC0);
     Unknown6F0 = 0;
-    Unknown730 = 0;
+    Game = 0;
     D_002C5AC0 = memoryClass;
     Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
-    Unknown64.fill();
+    ModelNames.fill();
     sprintf(Unknown6FC, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
     D_002795B8.func_00146BF0();
     D_002795B8.func_00146D08();
@@ -443,11 +443,11 @@ nextRace: // a goto loop: retail does not rotate it
         } else {
             gGameData.func_001543F0();
         }
-        Unknown730 = new ("Game", 0x80000000) cGame;
-        Unknown730->Init();
-        Unknown730->func_00189900();
-        delete Unknown730;
-        Unknown730 = 0;
+        Game = new ("Game", 0x80000000) cGame;
+        Game->Init();
+        Game->func_00189900();
+        delete Game;
+        Game = 0;
         reportUsedMemory();
 
         unsigned int rider = 0x18;
@@ -488,8 +488,8 @@ INCLUDE_ASM("bx/appman", func_001840E0__12cApplication);
 // 86.4%: the store of the size comes before the call, not in its delay slot
 void cApplication::func_001840E0()
 {
-    if (Unknown50) {
-        REAL__MEM_free(Unknown50);
+    if (TextTable) {
+        REAL__MEM_free(TextTable);
     }
     int american = FILE_size("data/lang/american.loc");
     int french = FILE_size("data/lang/french.loc");
@@ -500,7 +500,7 @@ void cApplication::func_001840E0()
     if (german < french) {
         german = french;
     }
-    Unknown50 = REAL__MEM_alloc("locale2", Unknown54 = german, 0);
+    TextTable = REAL__MEM_alloc("locale2", TextTableSize = german, 0);
 }
 #endif
 
@@ -508,9 +508,9 @@ INCLUDE_ASM("bx/appman", freeTextTable__12cApplication);
 #ifdef SKIP_ASM
 void cApplication::freeTextTable()
 {
-    if (Unknown50) {
-        REAL__MEM_free(Unknown50);
-        Unknown50 = 0;
+    if (TextTable) {
+        REAL__MEM_free(TextTable);
+        TextTable = 0;
     }
 }
 #endif
@@ -521,17 +521,17 @@ INCLUDE_ASM("bx/appman", func_001841B8__12cApplicationi);
 // The argument isn't used: the language is read from the member.
 void cApplication::func_001841B8(int language)
 {
-    switch (Unknown58) {
+    switch (Language) {
     default:
     case 0:
     case 1:
-        FILE_loadat("data/lang/american.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/american.loc", TextTable, TextTableSize);
         break;
     case 2:
-        FILE_loadat("data/lang/german.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/german.loc", TextTable, TextTableSize);
         break;
     case 3:
-        FILE_loadat("data/lang/french.loc", Unknown50, Unknown54);
+        FILE_loadat("data/lang/french.loc", TextTable, TextTableSize);
         break;
     }
 }
@@ -541,7 +541,7 @@ INCLUDE_ASM("bx/appman", func_00184218__12cApplicationi);
 #ifdef SKIP_ASM
 void cApplication::func_00184218(int language)
 {
-    Unknown58 = static_cast<tLanguage>(language);
+    Language = static_cast<tLanguage>(language);
     switch (language) {
     case 0:
     case 1:
@@ -650,7 +650,7 @@ int cUnknown184250::func_001847C8()
     int pressed = 0;
     for (int i = 0; i < D_00285290.NumPads; i++) {
         cPadDevice* pad = D_00285290.GetPad(i);
-        pressed |= pad->Unknown0C & ~pad->Unknown08;
+        pressed |= pad->Buttons & ~pad->LastButtons;
     }
     return pressed;
 }
@@ -1014,7 +1014,7 @@ void cUnknown184250::func_00185320()
     case 15: {
         Box.Unknown1420 = 1;
         Box.Unknown1424 = 0;
-        const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xA9);
+        const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xA9);
         func_001855B0(title, 0, func_00185870(0xA7));
         break;
     }
@@ -1069,8 +1069,8 @@ void cUnknown184250::func_001855B0(const unsigned short* title, const unsigned s
         gShapeRenderer.setColour(white);
         Font.text(x, y, footer);
         y += lineHeight;
-        Font.text(236.79999f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x77));
-        Font.text(403.2f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x78));
+        Font.text(236.79999f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77));
+        Font.text(403.2f, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
         D_00295E90.func_0011ECD8(Texture, 1);
         white.R = 1.0f;
         white.G = 1.0f;
@@ -1087,7 +1087,7 @@ INCLUDE_ASM("bx/appman", func_00185870__14cUnknown184250i);
 unsigned short* cUnknown184250::func_00185870(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id));
+        func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
     if (*text == '"') {
         text++;
     }

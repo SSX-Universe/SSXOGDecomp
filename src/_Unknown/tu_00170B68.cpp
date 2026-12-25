@@ -141,10 +141,10 @@ INCLUDE_ASM("_Unknown/tu_00170B68", func_00170CA0__Fv);
 void func_00170CA0()
 {
     while (D_00285290.GetInputs()) {
-        if (D_00285290.GetPad(0)->Unknown0C & 0xFFF0) {
+        if (D_00285290.GetPad(0)->Buttons & 0xFFF0) {
             D_002C5BA4 = 1;
         }
-        if (D_00285290.GetPad(1)->Unknown0C & 0xFFF0) {
+        if (D_00285290.GetPad(1)->Buttons & 0xFFF0) {
             D_002C5BA4 = 1;
         }
     }
@@ -317,12 +317,12 @@ extern "C" int func_00171300(int* code)
 {
     *code = 11;
     cPadDevice* pad = D_00285290.GetPad(0);
-    if (!pad || !pad->Unknown04) {
+    if (!pad || !pad->Connected) {
         func_001712C8();
         return 0;
     }
-    int pressed = pad->Unknown0C & ~pad->Unknown08;
-    if ((pad->Unknown0C & 0x3600) == 0x3600 && (pressed & 0x87F)) {
+    int pressed = pad->Buttons & ~pad->LastButtons;
+    if ((pad->Buttons & 0x3600) == 0x3600 && (pressed & 0x87F)) {
         int button;
         if (pressed & 0x10) {
             button = 0;

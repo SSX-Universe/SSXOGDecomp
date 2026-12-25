@@ -63,33 +63,33 @@ public:
 
     // This game (checked by cMenuSys::isKey and func_0018E9E0 only): the button mask is at 0x0C and the
     // key at 0x28, four bytes lower than in Tricky (0x10, 0x2C). Which of Tricky's first four members this game
-    // lacks is not known; Tricky's Unknown0C is the one left out here, and the rest is Tricky's order, unchecked.
+    // lacks is not known; Tricky's Buttons is the one left out here, and the rest is Tricky's order, unchecked.
     /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C; // the buttons held (Tricky: Unknown10)
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ float Unknown14;
-    /* 0x18 */ float Unknown18;
-    /* 0x1C */ float Unknown1C;
-    /* 0x20 */ float Unknown20;
-    /* 0x24 */ float Unknown24;
-    /* 0x28 */ int Unknown28; // the key (Tricky: Unknown2C)
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
+    /* 0x04 */ int Connected; // descriptive name
+    /* 0x08 */ int LastButtons; // descriptive name
+    /* 0x0C */ int Buttons; // the buttons held (Tricky: DirectionX)
+    /* 0x10 */ float DirectionX;
+    /* 0x14 */ float DirectionY;
+    /* 0x18 */ float LeftStickX;
+    /* 0x1C */ float LeftStickY;
+    /* 0x20 */ float RightStickX;
+    /* 0x24 */ float RightStickY;
+    /* 0x28 */ int Key; // the key (Tricky: HeldKey)
+    /* 0x2C */ int HeldKey;
+    /* 0x30 */ int RepeatCount;
     /* 0x34 */ // vtable pointer
 };
 
 // The pad state that cPS2Device's slots 6 and 7 save to and load from a buffer (members 0x0C-0x28 of cPadDevice).
 struct tPadDeviceState {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ float Unknown08;
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ float Unknown14;
-    /* 0x18 */ float Unknown18;
-    /* 0x1C */ float Unknown1C;
+    /* 0x00 */ int LastButtons;
+    /* 0x04 */ int Buttons;
+    /* 0x08 */ float DirectionX;
+    /* 0x0C */ float DirectionY;
+    /* 0x10 */ float LeftStickX;
+    /* 0x14 */ float LeftStickY;
+    /* 0x18 */ float RightStickX;
+    /* 0x1C */ float RightStickY;
 };
 
 // Descriptive name: one frame of a PS2 pad's input as the pad cache stores it. Size 0x2C (GetInputBufferSize).
@@ -124,16 +124,16 @@ public:
 
     /* 0x38 */ int Port;
     /* 0x3C */ int Slot;
-    /* 0x40 */ int Unknown40;
-    /* 0x44 */ int Unknown44; // 1 after construction; the motor setters do nothing while it is 0
-    /* 0x48 */ int Unknown48; // the buttons report pressure
-    /* 0x4C */ int Unknown4C; // a DualShock 2
-    /* 0x50 */ int Unknown50; // the motors are set up
-    /* 0x54 */ int Unknown54;
-    /* 0x58 */ int Unknown58;
+    /* 0x40 */ int Reconnecting; // descriptive name
+    /* 0x44 */ int MotorsOn; // 1 after construction; the motor setters do nothing while it is 0
+    /* 0x48 */ int HasPressure; // the buttons report pressure
+    /* 0x4C */ int IsDualShock2; // a DualShock 2
+    /* 0x50 */ int MotorsReady; // the motors are set up
+    /* 0x54 */ int WantAnalog;
+    /* 0x58 */ int LockMode;
     /* 0x5C */ int State; // descriptive name: the setup state machine's state (0 = port closed)
-    /* 0x60 */ int Unknown60; // reads since the last request was done
-    /* 0x64 */ unsigned char Buttons[0x10]; // descriptive name: one byte per button
+    /* 0x60 */ int ReadsSinceRequest; // reads since the last request was done
+    /* 0x64 */ unsigned char Pressures[0x10]; // descriptive name: one byte per button
     /* 0x74 */ unsigned char SmallMotor; // descriptive name
     /* 0x75 */ unsigned char LargeMotor; // descriptive name
     /* 0x76 */ char Unknown76[6];

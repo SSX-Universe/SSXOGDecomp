@@ -160,7 +160,7 @@ static inline void setViewIfLive(cReplay* replay, int view) // descriptive name 
 // Descriptive name: a text of the application's table.
 static inline const unsigned short* appText(int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id);
+    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
 }
 static inline cPadDevice* padOf(const void* player)
 {
@@ -179,7 +179,7 @@ INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
 cReplayControlOverlay::cReplayControlOverlay()
 {
     reinterpret_cast<cUnknown18A0E0*>(Unknown3A8)->func_0018A0E0();
-    func_0019A7F8(Unknown368, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x9C));
+    func_0019A7F8(Unknown368, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x9C));
     Unknown0EC = D_002852F8.getGame()->MenuFont;
     tRect rect;
     Unknown0EC->textExtent(Unknown368, &rect, 1.0f);
@@ -1164,7 +1164,7 @@ void cReplayControlOverlay::drawShortHelp()
     D_00295E90.func_0011ED48(3);
     gShapeRenderer.setColour(white);
     float shift = Unknown0EC->MaxCharHeight * 0.5f;
-    if (D_002852F8.Unknown58 == 1) {
+    if (D_002852F8.Language == 1) {
         shift -= 1.0f;
         pictureX0 = 150.0f;
         textX2 = 450.0f;
@@ -1479,10 +1479,10 @@ void cReplayOverlay::func_001E5608(int state)
         }
         break;
     case 4:
-        func_001A9E20(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xBA),
-                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xB4),
-                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x77), 0,
-                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x78));
+        func_001A9E20(func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
+                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB4),
+                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77), 0,
+                      func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
         State = state;
         return;
     }
@@ -1610,10 +1610,10 @@ void cReplayOverlay::func_001E5D98()
 {
     D_00295E90.func_0011ED18(0x12);
     const unsigned short* lines[3];
-    lines[0] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xB6);
-    lines[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xBA);
-    lines[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1D3);
-    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xB9);
+    lines[0] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB6);
+    lines[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA);
+    lines[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1D3);
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB9);
     func_001AA568(static_cast<cBackdropOverlay*>(this), title, lines, 3, Unknown184, 0x58);
 }
 #endif

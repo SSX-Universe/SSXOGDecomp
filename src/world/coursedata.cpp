@@ -177,16 +177,16 @@ extern "C" void func_00221B88(cCourseData* table, int course)
         sprintf(aip, "data/feart/track/bxfe3d.aip");
         sprintf(ssh, "data/feart/track/bxfe3d.ssh");
     } else {
-        sprintf(big, "|data/models/%s.big", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(wdx, "|data/models/%s.wdx", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(wdf, "|data/models/%s.wdf", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(wdr, "|data/models/%s.wdr", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(wdv, "|data/models/%s.wdv", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(wds, "|data/models/%s.wds", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(wfx, "|data/models/%s.wfx", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(aip, "|data/models/%s.aip", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(ssh, "|data/models/%s.ssh", getModelEntryName(&D_002852F8.Unknown64, course));
-        sprintf(lightSsh, "|data/models/%sl.ssh", getModelEntryName(&D_002852F8.Unknown64, course));
+        sprintf(big, "|data/models/%s.big", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(wdx, "|data/models/%s.wdx", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(wdf, "|data/models/%s.wdf", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(wdr, "|data/models/%s.wdr", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(wdv, "|data/models/%s.wdv", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(wds, "|data/models/%s.wds", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(wfx, "|data/models/%s.wfx", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(aip, "|data/models/%s.aip", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(ssh, "|data/models/%s.ssh", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(lightSsh, "|data/models/%sl.ssh", getModelEntryName(&D_002852F8.ModelNames, course));
     }
     int cacheSize = 0x28;
     if (D_002852F8.Unknown6F0) {
@@ -396,7 +396,7 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
                 mesh->NumFaces = faces;
                 data += 3;
                 mesh->Face = reinterpret_cast<int(*)[3]>(data);
-                mesh->Unknown04 = vertices;
+                mesh->NumVertices = vertices;
                 char* next = reinterpret_cast<char*>(data) + faces * 12 + extra;
                 mesh->Vertex = reinterpret_cast<t4Vector*>(next);
                 next += vertices * 16;

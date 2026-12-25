@@ -254,11 +254,11 @@ void getReplayCamera(float* a, float* b, float* c, float* d, int* rider)
     CamCamera camera("replay cam", &D_002C4728, &D_002C4730);
     tCamData* data = camera.getPosition();
     tCamLook* look = camera.getLook();
-    *a = data->Unknown11C->Unknown0DC;
+    *a = data->Values->Yaw;
     *rider = D_002C4738;
-    *b = data->Unknown11C->Unknown100;
-    *c = data->Unknown11C->Unknown0CC;
-    *d = look->Unknown44->Unknown20;
+    *b = data->Values->Pitch;
+    *c = data->Values->Distance;
+    *d = look->Values->FieldOfView;
 }
 #endif
 
@@ -287,10 +287,10 @@ void setReplayCamera(float a, float b, float c, float d, int rider, int update)
     } else if (d > 1.9f) {
         d = 1.9f;
     }
-    data->Unknown11C->Unknown0DC = a;
-    data->Unknown11C->Unknown100 = b;
-    data->Unknown11C->Unknown0CC = c;
-    look->Unknown44->Unknown20 = d;
+    data->Values->Yaw = a;
+    data->Values->Pitch = b;
+    data->Values->Distance = c;
+    look->Values->FieldOfView = d;
     func_0015BBE0(&gReplayCamera, D_002852F8.getGame()->func_00189B78(rider));
     D_002C4738 = rider;
     if (update) {

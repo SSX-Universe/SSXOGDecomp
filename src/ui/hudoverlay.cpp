@@ -313,13 +313,13 @@ void cHUDOverlay::func_001B9A78()
         ASSERT(this);
         ASSERT(i >= 0 && i < gPaths.NumTrackPaths);
         cEventPath* path = &gPaths.TrackPaths[i];
-        float length = path->Unknown38;
+        float length = path->BaseDistanceLeft;
         tPathEventNode* event = path->Events;
         for (int j = 0; j < path->NumEvents; j++, event++) {
             switch (event->Type) {
             case 12:
                 if (gGameData.getRoster()->Track == 4) {
-                    float lapLength = gPaths.getMainPath()->Unknown38;
+                    float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
                     for (int lap = 0; lap < 3; lap++) {
                         float position = length - event->ParamStart + lap * lapLength;
                         if (!func_001B9F10(position, 0)) {
@@ -339,7 +339,7 @@ void cHUDOverlay::func_001B9A78()
                 break;
             case 13:
                 if (gGameData.getRoster()->Track == 4) {
-                    float lapLength = gPaths.getMainPath()->Unknown38;
+                    float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
                     for (int lap = 1; lap < 3; lap++) {
                         float position = length - event->ParamStart + lap * lapLength;
                         if (!func_001B9F10(position, 2)) {
@@ -807,7 +807,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
     }
     if (Unknown0F4 & 0x100) {
         int side = 0;
-        float lapLength = gPaths.getMainPath()->Unknown38;
+        float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
         switch (D_002C512C) {
         case 2:
             side = 1;
@@ -1330,12 +1330,12 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
     cReplay* replay = D_002852F8.getGame()->Replay;
     if (replay && replay->ReplayError && replay->State == 0 && replay->ShowError > 0) {
         int textWidth = D_002852F8.getGame()->MenuFont->textExtent(
-            func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xDB), 0, 1.0f);
+            func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB), 0, 1.0f);
         float x = left + width * 0.5f - textWidth * 0.5f;
         float y = top + height - 30.0f;
         gShapeRenderer.setColour(alpha, 1.0f, 198.0f / 255.0f, 0.0f);
         D_002852F8.getGame()->MenuFont->func_001A1368(
-            x, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xDB));
+            x, y, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xDB));
     }
 }
 #endif

@@ -36,26 +36,26 @@ cPS2Device::cPS2Device(int port, int slot, int a, int b)
     ASSERT((reinterpret_cast<int>(PadDMABuf) & 0x3F) == 0);
     Port = port;
     Slot = slot;
-    Unknown54 = a;
-    Unknown58 = b;
-    Unknown14 = 32768.0f;
-    Unknown04 = 0;
+    WantAnalog = a;
+    LockMode = b;
+    DirectionY = 32768.0f;
+    Connected = 0;
     MotorsChanged = 1;
-    Unknown40 = 0;
-    Unknown44 = 1;
-    Unknown48 = 0;
-    Unknown4C = 0;
-    Unknown50 = 0;
+    Reconnecting = 0;
+    MotorsOn = 1;
+    HasPressure = 0;
+    IsDualShock2 = 0;
+    MotorsReady = 0;
     State = 0;
-    Unknown60 = 0;
+    ReadsSinceRequest = 0;
     SmallMotorFrames = -1;
     LargeMotorFrames = -1;
-    Unknown0C = 0;
-    Unknown08 = 0;
-    Unknown10 = 32768.0f;
-    Unknown2C = -1;
-    Unknown28 = 0;
-    Unknown30 = 0;
+    Buttons = 0;
+    LastButtons = 0;
+    DirectionX = 32768.0f;
+    HeldKey = -1;
+    Key = 0;
+    RepeatCount = 0;
 }
 #endif
 
@@ -88,20 +88,20 @@ void cPS2Device::PadReadImpl(void* buffer)
         int result = func_00246BF0(Port, Slot, PadDMABuf);
         if (result == 1) {
             State = result;
-            Unknown40 = 0;
+            Reconnecting = 0;
         }
     }
     int state = func_00246ED0(Port, Slot);
     if (state == 0) {
-        Unknown40 = 0;
+        Reconnecting = 0;
         State = 1;
     }
     switch (State) {
     case 1:
         if (state == 6) {
-            Unknown48 = 0;
-            Unknown4C = 0;
-            Unknown50 = 0;
+            HasPressure = 0;
+            IsDualShock2 = 0;
+            MotorsReady = 0;
             int id = func_002472B0(Port, Slot, 1, 0);
             if (id != 0) {
                 switch (func_002472B0(Port, Slot, 2, 0)) {
@@ -114,7 +114,7 @@ void cPS2Device::PadReadImpl(void* buffer)
                     State = 2;
                     break;
                 case 7:
-                    Unknown4C = 1;
+                    IsDualShock2 = 1;
                     State = 2;
                     break;
                 }
@@ -122,19 +122,19 @@ void cPS2Device::PadReadImpl(void* buffer)
         }
         break;
     case 2:
-        if (Unknown4C != Unknown54 && (Unknown58 || !Unknown40)) {
+        if (IsDualShock2 != WantAnalog && (LockMode || !Reconnecting)) {
             int lock = 2;
-            if (Unknown58) {
+            if (LockMode) {
                 lock = 3;
             }
             int mode = 0;
-            if (Unknown54) {
+            if (WantAnalog) {
                 mode = 1;
             }
             if (func_002473B8(Port, Slot, mode, lock) == 1) {
                 State = 3;
             }
-        } else if (Unknown4C) {
+        } else if (IsDualShock2) {
             State = 4;
         } else {
             State = 7;
@@ -154,7 +154,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         break;
     case 5:
         if (func_00247720(Port, Slot) == 1) {
-            Unknown60 = 0;
+            ReadsSinceRequest = 0;
             State = 6;
         }
         break;
@@ -163,12 +163,12 @@ void cPS2Device::PadReadImpl(void* buffer)
         if (result == 1) {
             State = 5;
         } else if (result == 0) {
-            if (++Unknown60 >= 5) {
-                Unknown48 = 1;
+            if (++ReadsSinceRequest >= 5) {
+                HasPressure = 1;
                 State = 7;
             }
         } else {
-            Unknown60 = 0;
+            ReadsSinceRequest = 0;
         }
         break;
     }
@@ -181,7 +181,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         break;
     case 8:
         if (func_00247500(Port, Slot, D_002C4D88) == 1) {
-            Unknown60 = 0;
+            ReadsSinceRequest = 0;
             State = 9;
         }
         break;
@@ -190,21 +190,21 @@ void cPS2Device::PadReadImpl(void* buffer)
         if (result == 1) {
             State = 8;
         } else if (result == 0) {
-            if (++Unknown60 >= 5) {
-                Unknown50 = 1;
+            if (++ReadsSinceRequest >= 5) {
+                MotorsReady = 1;
                 State = 10;
             }
         } else {
-            Unknown60 = 0;
+            ReadsSinceRequest = 0;
         }
         break;
     }
     case 10:
         if (func_00246E40(Port, Slot, data) == 0 || data[0] != 0) {
             State = 1;
-            Unknown40 = 1;
+            Reconnecting = 1;
         } else {
-            Unknown40 = 0;
+            Reconnecting = 0;
             read = 1;
         }
         break;
@@ -218,8 +218,8 @@ void cPS2Device::PadReadImpl(void* buffer)
             input->RightY = data[5];
             input->LeftX = data[6];
             input->LeftY = data[7];
-            input->HasSticks = Unknown4C;
-            if (Unknown48) {
+            input->HasSticks = IsDualShock2;
+            if (HasPressure) {
                 input->Pressures[0] = data[10];
                 input->Pressures[1] = data[11];
                 input->Pressures[2] = data[8];
@@ -241,7 +241,7 @@ void cPS2Device::PadReadImpl(void* buffer)
             }
         } else {
             MEM_fill(input, 0, sizeof(tPS2PadInput));
-            if (Unknown40) {
+            if (Reconnecting) {
                 input->Connected = 1;
             }
         }
@@ -289,54 +289,54 @@ INCLUDE_ASM("input/ps2pad", ConvertToBxFormat__10cPS2DevicePv);
 void cPS2Device::ConvertToBxFormat(void* buffer)
 {
     tPS2PadInput* input = static_cast<tPS2PadInput*>(buffer);
-    Unknown04 = input->Connected;
-    if (Unknown04) {
-        Unknown08 = Unknown0C;
-        Unknown0C = 0;
+    Connected = input->Connected;
+    if (Connected) {
+        LastButtons = Buttons;
+        Buttons = 0;
         for (int i = 0; i < 16; i++) {
             if (D_002852B8[i] >= 0 && (input->Buttons & D_002852B8[i])) {
-                Unknown0C |= 1 << i;
+                Buttons |= 1 << i;
             }
         }
-        MEM_copy(Buttons, input->Pressures, sizeof(Buttons));
+        MEM_copy(Pressures, input->Pressures, sizeof(Pressures));
         if (input->HasSticks) {
-            Unknown18 = (input->LeftX - 127.5f) / 127.5f;
-            Unknown1C = (input->LeftY - 127.5f) / 127.5f;
-            Unknown20 = (input->RightX - 127.5f) / 127.5f;
-            Unknown24 = (input->RightY - 127.5f) / 127.5f;
-            Unknown10 = (Unknown0C & 8) ? -1.0f : (Unknown0C & 4) ? 1.0f : 0.0f;
-            Unknown14 = (Unknown0C & 1) ? -1.0f : (Unknown0C & 2) ? 1.0f : 0.0f;
-            if (Unknown18 < -0.5f) {
-                Unknown0C |= 0x100000;
+            LeftStickX = (input->LeftX - 127.5f) / 127.5f;
+            LeftStickY = (input->LeftY - 127.5f) / 127.5f;
+            RightStickX = (input->RightX - 127.5f) / 127.5f;
+            RightStickY = (input->RightY - 127.5f) / 127.5f;
+            DirectionX = (Buttons & 8) ? -1.0f : (Buttons & 4) ? 1.0f : 0.0f;
+            DirectionY = (Buttons & 1) ? -1.0f : (Buttons & 2) ? 1.0f : 0.0f;
+            if (LeftStickX < -0.5f) {
+                Buttons |= 0x100000;
             }
-            if (Unknown18 > 0.5f) {
-                Unknown0C |= 0x80000;
+            if (LeftStickX > 0.5f) {
+                Buttons |= 0x80000;
             }
-            if (Unknown1C < -0.5f) {
-                Unknown0C |= 0x20000;
+            if (LeftStickY < -0.5f) {
+                Buttons |= 0x20000;
             }
-            if (Unknown1C > 0.5f) {
-                Unknown0C |= 0x40000;
+            if (LeftStickY > 0.5f) {
+                Buttons |= 0x40000;
             }
-            if (Unknown20 < -0.5f) {
-                Unknown0C |= 0x1000000;
+            if (RightStickX < -0.5f) {
+                Buttons |= 0x1000000;
             }
-            if (Unknown20 > 0.5f) {
-                Unknown0C |= 0x800000;
+            if (RightStickX > 0.5f) {
+                Buttons |= 0x800000;
             }
-            if (Unknown24 < -0.5f) {
-                Unknown0C |= 0x200000;
+            if (RightStickY < -0.5f) {
+                Buttons |= 0x200000;
             }
-            if (Unknown24 > 0.5f) {
-                Unknown0C |= 0x400000;
+            if (RightStickY > 0.5f) {
+                Buttons |= 0x400000;
             }
         } else {
-            Unknown18 = 0.0f;
-            Unknown1C = 0.0f;
-            Unknown20 = 0.0f;
-            Unknown24 = 0.0f;
-            Unknown10 = (Unknown0C & 8) ? -1.0f : (Unknown0C & 4) ? 1.0f : 0.0f;
-            Unknown14 = (Unknown0C & 1) ? -1.0f : (Unknown0C & 2) ? 1.0f : 0.0f;
+            LeftStickX = 0.0f;
+            LeftStickY = 0.0f;
+            RightStickX = 0.0f;
+            RightStickY = 0.0f;
+            DirectionX = (Buttons & 8) ? -1.0f : (Buttons & 4) ? 1.0f : 0.0f;
+            DirectionY = (Buttons & 1) ? -1.0f : (Buttons & 2) ? 1.0f : 0.0f;
         }
         updateKey();
     }
@@ -347,7 +347,7 @@ INCLUDE_ASM("input/ps2pad", setSmallMotor__10cPS2Deviceii);
 #ifdef SKIP_ASM
 void cPS2Device::setSmallMotor(int on, int frames)
 {
-    if (Unknown44) {
+    if (MotorsOn) {
         MotorsChanged = 1;
         SmallMotorFrames = frames;
         SmallMotor = on;
@@ -359,7 +359,7 @@ INCLUDE_ASM("input/ps2pad", setLargeMotor__10cPS2Deviceif);
 #ifdef SKIP_ASM
 void cPS2Device::setLargeMotor(int frames, float strength)
 {
-    if (Unknown44) {
+    if (MotorsOn) {
         ASSERT(strength >= 0.0f && strength <= 1.0f);
         MotorsChanged = 1;
         LargeMotorFrames = frames;
@@ -372,8 +372,8 @@ INCLUDE_ASM("input/ps2pad", setMotorsOn__10cPS2Devicei);
 #ifdef SKIP_ASM
 void cPS2Device::setMotorsOn(int on)
 {
-    if (Unknown44 != on) {
-        Unknown44 = on;
+    if (MotorsOn != on) {
+        MotorsOn = on;
         MotorsChanged = 1;
         LargeMotor = 0;
         SmallMotor = 0;
@@ -386,7 +386,7 @@ INCLUDE_ASM("input/ps2pad", hasPressure__10cPS2Devicei);
 int cPS2Device::hasPressure(int button)
 {
     int ok = 0;
-    if (Unknown48 && (unsigned int)button < 14 && button != 7) {
+    if (HasPressure && (unsigned int)button < 14 && button != 7) {
         ok = button != 8;
     }
     return ok;
@@ -398,6 +398,6 @@ INCLUDE_ASM("input/ps2pad", getPressure__10cPS2Devicei);
 float cPS2Device::getPressure(int button)
 {
     ASSERT(hasPressure(button));
-    return Buttons[button] / 255.0f;
+    return Pressures[button] / 255.0f;
 }
 #endif

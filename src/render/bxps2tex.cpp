@@ -77,7 +77,7 @@ struct tCourseFilter {
 // TEX1's K is -log2 of the number, shifted by L, with four fraction bits.
 void cPS2TexMan::func_001CF988()
 {
-    cGame* game = D_002852F8.Unknown730;
+    cGame* game = D_002852F8.Game;
     tCourseFilter* course;
     float bias;
     if (game && (course = *reinterpret_cast<tCourseFilter**>(reinterpret_cast<char*>(game) + 0x24)) != 0 &&
@@ -515,7 +515,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     if (NumTextures == 0) {
         return;
     }
-    if (D_002852F8.Unknown730 == 0) {
+    if (D_002852F8.Game == 0) {
         MipTextureHigh8 = -1;
         MipTexture8Bit = -1;
         MipTexture32Bit = -1;
@@ -902,7 +902,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             break;
         }
     }
-    if (D_002852F8.Unknown730) {
+    if (D_002852F8.Game) {
         if (MipTextureHigh8 >= 0) {
             tPS2TexEntry* texture = &Textures[MipTextureHigh8];
             tPS2TexBlock* block = &Blocks[texture->Block];
@@ -1731,7 +1731,7 @@ unsigned long* cPS2DrawStateMan::func_001D3AA0(unsigned long*& chain)
         }
     }
     if (D_002913B0.func_001CB4E8()) {
-        texMan->EnsureResident(*reinterpret_cast<int*>(D_002852F8.Unknown730->Unknown78 + 0x70), 1, chain);
+        texMan->EnsureResident(*reinterpret_cast<int*>(D_002852F8.Game->Unknown78 + 0x70), 1, chain);
     }
     *chain++ = 0x70000000;
     *chain++ = 0;

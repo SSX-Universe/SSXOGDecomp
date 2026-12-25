@@ -824,9 +824,9 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
     for (; i < D_00285290.NumPads; i++) {
         if (ai.func_00100528(i) && D_00285290.getKey(i)) {
             cPadDevice* pad = D_00285290.GetPad(i);
-            int buttons = pad->Unknown0C & ~pad->Unknown08;
-            pad->Unknown28 = 0;
-            if (D_002852F8.Unknown58 == static_cast<tLanguage>(1)) {
+            int buttons = pad->Buttons & ~pad->LastButtons;
+            pad->Key = 0;
+            if (D_002852F8.Language == static_cast<tLanguage>(1)) {
                 pressed = (buttons & 0xC0) != 0;
             } else {
                 pressed = (buttons & 0x880) != 0;

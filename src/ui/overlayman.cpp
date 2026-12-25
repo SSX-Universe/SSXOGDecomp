@@ -79,13 +79,13 @@ struct tOverlayPadView {
 // A picture's record (descriptive name). Size 0x20.
 struct tOverlayPicture {
     int Unknown00;
-    int Unknown04; // the texture
-    float Unknown08; // width and height
-    float Unknown0C;
-    float Unknown10; // the texture coordinates: top, left, right, bottom
-    float Unknown14;
-    float Unknown18;
-    float Unknown1C;
+    int TextureId; // the texture; descriptive name
+    float Width; // width and height; descriptive name
+    float Height; // descriptive name
+    float TexTop; // the texture coordinates: top, left, right, bottom; descriptive name
+    float TexLeft; // descriptive name
+    float TexRight; // descriptive name
+    float TexBottom; // descriptive name
 };
 extern tOverlayPicture D_00290050[];
 extern unsigned short D_0028ADB0[][16]; // a line of text for each view
@@ -147,7 +147,7 @@ int textLength(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id);
+    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
 }
 
 extern "C" {
@@ -707,13 +707,13 @@ static inline void setPicture(int index, int texture, float width, float height,
     tOverlayPicture picture;
     memset(&picture, 0, sizeof(picture));
     picture.Unknown00 = index;
-    picture.Unknown04 = texture;
-    picture.Unknown08 = width;
-    picture.Unknown0C = height;
-    picture.Unknown10 = top;
-    picture.Unknown14 = left;
-    picture.Unknown18 = right;
-    picture.Unknown1C = bottom;
+    picture.TextureId = texture;
+    picture.Width = width;
+    picture.Height = height;
+    picture.TexTop = top;
+    picture.TexLeft = left;
+    picture.TexRight = right;
+    picture.TexBottom = bottom;
     D_00290050[index] = picture;
 }
 
@@ -872,13 +872,13 @@ extern "C" void func_001A3D20(cScreenOverlay* hud, int numb, int num2, int blay,
     // Two lists of sizes: of the first ten pictures of D_0028F050 and of this table's pictures 20 to 29.
     for (int i = 0; i < 10; i++) {
         D_0028FFD8[i].Picture = i;
-        D_0028FFD8[i].Width = D_0028F050[i].Unknown08;
-        D_0028FFD8[i].Height = D_0028F050[i].Unknown0C;
+        D_0028FFD8[i].Width = D_0028F050[i].Width;
+        D_0028FFD8[i].Height = D_0028F050[i].Height;
     }
     for (int i = 0; i < 10; i++) {
         D_0028FF60[i].Picture = 20 + i;
-        D_0028FF60[i].Width = D_00290050[20 + i].Unknown08;
-        D_0028FF60[i].Height = D_00290050[20 + i].Unknown0C;
+        D_0028FF60[i].Width = D_00290050[20 + i].Width;
+        D_0028FF60[i].Height = D_00290050[20 + i].Height;
     }
 }
 #endif
@@ -965,22 +965,22 @@ extern "C" void func_001A90B8(cScreenOverlay* overlay, int picture, int flags, f
                              float height)
 {
     tOverlayPicture* info = func_001A8DF8(overlay, picture);
-    D_00295E90.func_0011ECD8(info->Unknown04, 1);
-    float w = info->Unknown08 * width;
-    float h = info->Unknown0C * height;
-    float top = info->Unknown10;
-    float bottom = info->Unknown1C;
-    float left = info->Unknown14;
-    float right = info->Unknown18;
+    D_00295E90.func_0011ECD8(info->TextureId, 1);
+    float w = info->Width * width;
+    float h = info->Height * height;
+    float top = info->TexTop;
+    float bottom = info->TexBottom;
+    float left = info->TexLeft;
+    float right = info->TexRight;
     float px = x;
     float py = y;
     if (flags & 1) {
-        left = info->Unknown18;
-        right = info->Unknown14;
+        left = info->TexRight;
+        right = info->TexLeft;
     }
     if (flags & 2) {
-        top = info->Unknown1C;
-        bottom = info->Unknown10;
+        top = info->TexBottom;
+        bottom = info->TexTop;
     }
     if (flags & 4) {
         if (flags & 0x10) {
@@ -1035,8 +1035,8 @@ extern "C" void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flag
                 width += line->Unknown08 * 10.0f;
             } else {
                 tOverlayPicture* picture = func_001A8DF8(overlay, type);
-                float tall = (line->Unknown04 + picture->Unknown0C) * line->Unknown0C;
-                width += picture->Unknown08 * line->Unknown08;
+                float tall = (line->Unknown04 + picture->Height) * line->Unknown0C;
+                width += picture->Width * line->Unknown08;
                 if (height < tall) {
                     height = tall;
                 }
@@ -1070,9 +1070,9 @@ extern "C" void func_001A9220(cScreenOverlay* overlay, tPopLine* lines, int flag
                           line->Unknown08, line->Unknown0C);
             tOverlayPicture* picture = func_001A8DF8(overlay, type);
             if (down) {
-                drawY += picture->Unknown08 * line->Unknown08;
+                drawY += picture->Width * line->Unknown08;
             } else {
-                drawX += picture->Unknown08 * line->Unknown08;
+                drawX += picture->Width * line->Unknown08;
             }
         }
     }
@@ -1224,8 +1224,8 @@ void cBackdropOverlay::func_001A9810()
     tOverlayPicture* corner = func_001A8DF8(this, 0x4C);
     func_001A90B8(this, 0x4C, 8, 660.0f, -20.0f, 1.0f, 1.0f);
     func_001A90B8(this, 0x4C, 7, -20.0f, 500.0f, 1.0f, 1.0f);
-    float height = corner->Unknown0C;
-    float width = corner->Unknown08;
+    float height = corner->Height;
+    float width = corner->Width;
     func_001A90B8(this, 0x4E, 0, -20.0f, -20.0f, 680.0f - width, 520.0f - height);
     func_001A90B8(this, 0x4E, 0, 660.0f - width, height + -20.0f, width, 520.0f - height);
     func_001A90B8(this, 0x4E, 0, width + -20.0f, 500.0f - height, 680.0f - (width + width), height);
@@ -1262,14 +1262,14 @@ void cBackdropOverlay::func_001A9AE0(float x, float y, float w, float h)
     D_00295E90.func_0011ED48(3);
     tOverlayPicture* top = func_001A8DF8(this, 0x50);
     tOverlayPicture* end = func_001A8DF8(this, 0x51);
-    float middle = h - (top->Unknown0C + end->Unknown0C);
+    float middle = h - (top->Height + end->Height);
     func_001A90B8(this, 0x50, 0, x, y, 1.0f, 1.0f);
-    func_001A90B8(this, 0x4F, 0, x, y + top->Unknown0C, 1.0f, middle);
-    func_001A90B8(this, 0x51, 0, x, bottom - end->Unknown0C, 1.0f, 1.0f);
+    func_001A90B8(this, 0x4F, 0, x, y + top->Height, 1.0f, middle);
+    func_001A90B8(this, 0x51, 0, x, bottom - end->Height, 1.0f, 1.0f);
     func_001A90B8(this, 0x50, 0xF, right, bottom, 1.0f, 1.0f);
-    func_001A90B8(this, 0x4F, 9, right, y + end->Unknown0C, 1.0f, middle);
+    func_001A90B8(this, 0x4F, 9, right, y + end->Height, 1.0f, middle);
     func_001A90B8(this, 0x51, 0xB, right, y, 1.0f, 1.0f);
-    func_001A90B8(this, 0x4E, 0, x + top->Unknown08, y, w - (top->Unknown08 + top->Unknown08), h);
+    func_001A90B8(this, 0x4E, 0, x + top->Width, y, w - (top->Width + top->Width), h);
 }
 #endif
 
@@ -1282,11 +1282,11 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
     D_00295E90.func_0011ED48(3);
     tOverlayPicture* picture = func_001A8DF8(this, 0x54);
     if (flags & 1) {
-        float scale = (height - 0.5f) / picture->Unknown0C;
+        float scale = (height - 0.5f) / picture->Height;
         func_001A90B8(this, 0x54, 0, x, y, width, scale);
     }
     if (flags & 2) {
-        float scale = height / picture->Unknown0C;
+        float scale = height / picture->Height;
         D_00295E90.func_0011ED18(D_002913B0.Unknown14 + 1);
         func_001A90B8(this, 0x55, 0, x - 9.0f, y, 0.7f, scale);
         func_001A90B8(this, 0x55, 0xB, right + 9.0f, y, 0.7f, scale);
@@ -1392,13 +1392,13 @@ extern "C" void func_001AA360(cScreenOverlay* overlay, float x, float y, float w
     D_00295E90.func_0011ED38(0);
     tOverlayPicture* top = func_001A8DF8(overlay, 0x50);
     tOverlayPicture* end = func_001A8DF8(overlay, 0x51);
-    float middle = height - top->Unknown0C - end->Unknown0C;
+    float middle = height - top->Height - end->Height;
     func_001A90B8(overlay, 0x50, 8, x, y, 1.0f, 1.0f);
-    func_001A90B8(overlay, 0x4F, 8, x, y + top->Unknown0C, 1.0f, middle);
-    func_001A90B8(overlay, 0x51, 8, x, bottom - end->Unknown0C, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x4F, 8, x, y + top->Height, 1.0f, middle);
+    func_001A90B8(overlay, 0x51, 8, x, bottom - end->Height, 1.0f, 1.0f);
     func_001A90B8(overlay, 0x50, 7, right, bottom, 1.0f, 1.0f);
-    func_001A90B8(overlay, 0x4F, 1, right, y + end->Unknown0C, 1.0f, middle);
-    func_001A90B8(overlay, 0x51, 7, right, y + end->Unknown0C, 1.0f, 1.0f);
+    func_001A90B8(overlay, 0x4F, 1, right, y + end->Height, 1.0f, middle);
+    func_001A90B8(overlay, 0x51, 7, right, y + end->Height, 1.0f, 1.0f);
     func_001A90B8(overlay, 0x4E, 0, x, y, width, height);
     D_00295E90.func_0011ED38(1);
 }
@@ -1925,7 +1925,7 @@ void cPauseMenuOverlay::renderBack()
     if (menu->Unknown118) {
         (this->*menu->Unknown118)();
     }
-    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1C8);
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1C8);
     cFont* font = D_002852F8.getGame()->MenuFont;
     float fontHeight = font->MaxCharHeight;
     float x = UnknownC0 + 28.0f;
@@ -2223,15 +2223,15 @@ void cPauseMenuOverlay::func_001AD040()
 {
     tPauseMenu* menu = &Menus[1];
     cFont* font = D_002852F8.getGame()->MenuFont;
-    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1C9);
-    const unsigned short* first = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CA);
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1C9);
+    const unsigned short* first = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CA);
     const unsigned short* labels[6];
-    labels[0] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CB);
-    labels[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CD);
-    labels[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CE);
-    labels[3] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1CF);
-    labels[4] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1D0);
-    labels[5] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x1D1);
+    labels[0] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CB);
+    labels[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CD);
+    labels[2] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CE);
+    labels[3] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CF);
+    labels[4] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1D0);
+    labels[5] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1D1);
     menu->Unknown10C = const_cast<unsigned short*>(title);
     int count = 0;
     setPauseOption(menu->Items[count], 6, first, 249.0f, 50, 0);
@@ -2303,7 +2303,7 @@ void cPauseMenuOverlay::func_001AD3F0()
     float x = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
     float y = menu->Unknown0C + 30.0f + 30.0f;
     tOverlayPicture* bar = func_001A8DF8(this, 0x54);
-    float offset = (line - bar->Unknown0C * 0.55f) * 0.5f;
+    float offset = (line - bar->Height * 0.55f) * 0.5f;
     for (int i = 0; i < menu->Count; i++) {
         tPauseMenuItem* item = &menu->Items[i];
         if (item->Wraps == 0) {
@@ -2984,15 +2984,15 @@ void cRaceResultsOverlay::func_001AF5F0()
     gResultsColumnPositions[1] = 180.0f;
     gResultsColumnPositions[2] = 360.0f;
     gResultsColumnPositions[3] = 450.0f;
-    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
-    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
-    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
-    func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x10));
+    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x72));
+    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x71));
+    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x73));
+    func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x10));
     unsigned short* heading = reinterpret_cast<unsigned short*>(gResultsHeadings);
-    func_0019A7F8(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x11));
-    func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x12));
-    func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x17));
-    func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x18));
+    func_0019A7F8(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x11));
+    func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x12));
+    func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x17));
+    func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x18));
     cResultsOverlay::NumColumns = 4;
     int* roster = reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x1278);
     cResultsOverlay::NumRows = *roster;
@@ -3030,23 +3030,23 @@ extern "C" int func_001AF8E8(cScreenOverlay* overlay, const int* record, int row
     char* table = reinterpret_cast<char*>(D_0028B270);
     char* labels = table + column * 0x800;
     if (!found) {
-        func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2C));
+        func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2C));
     } else {
-        func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x69));
+        func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x69));
     }
     row++;
     widenText(reinterpret_cast<unsigned short*>(labels + row * 0x80), D_002C50D0);
     row++;
-    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2E));
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2E));
     row++;
     char* values = table + (column + 2) * 0x800;
-    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2F));
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2F));
     row++;
-    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x30));
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x30));
     row++;
-    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x31));
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x31));
     row++;
-    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x2D));
+    func_0019A7F8(reinterpret_cast<unsigned short*>(labels + row * 0x80), func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2D));
     row = first;
     func_0019A8F0(reinterpret_cast<unsigned short*>(values + row * 0x80), "%d", stats[0x70 / 4]);
     row++;
@@ -3255,10 +3255,10 @@ void cRaceResultsOverlay::func_001B0688()
     for (i = 0; i < 8; i++) {
         D_0028B1A0[i] = -1;
     }
-    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x72));
-    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x71));
-    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x73));
-    func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0xD));
+    addPrompt(2, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x72));
+    addPrompt(1, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x71));
+    addPrompt(3, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x73));
+    func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xD));
     func_001AB478(87.0f);
     if (*reinterpret_cast<int*>(roster) == 1) {
         gResultsColumnPositions[0] = 180.0f;
@@ -3412,7 +3412,7 @@ INCLUDE_ASM("ui/overlayman", func_001B0FD0__19cRaceResultsOverlayP13tResultsRide
 void cRaceResultsOverlay::func_001B0FD0(tResultsRider* rider, int align, float x, float y, float width, float height)
 {
     cUnknown19AA08 text;
-    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x32);
+    const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x32);
     cFont* font = D_002852F8.getGame()->MenuFont;
     text.func_0019AF18(font);
     text.func_0019AE30();
@@ -3800,27 +3800,27 @@ void cNextRaceOverlay::setupNextShowoff()
     const char* row = reinterpret_cast<const char*>(
         gGameData.func_00153F58(1, *reinterpret_cast<int*>(roster + 0x274)));
     unsigned short* heading = reinterpret_cast<unsigned short*>(members + 0x44);
-    formatText(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x4F), *reinterpret_cast<const int*>(row + 0x14));
+    formatText(heading, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x4F), *reinterpret_cast<const int*>(row + 0x14));
     int width = D_002852F8.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
     *reinterpret_cast<float*>(members + 0x1D0) = 100.0f;
     Unknown1CC = 1;
     *reinterpret_cast<float*>(members + 0x104) = 320.0f - width * 0.5f;
     const unsigned short* description;
     if (*reinterpret_cast<int*>(roster + 0x278) == 3) {
-        func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x5C));
+        func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x5C));
         if (*reinterpret_cast<int*>(settings + 0x1278) == 1) {
-            description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x54);
+            description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x54);
         } else {
-            description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x53);
+            description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x53);
             *reinterpret_cast<float*>(members + 0x1D0) = 190.0f;
             Unknown1CC = 0;
         }
     } else {
-        func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x5B));
-        description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x58);
+        func_0019A7F8(D_0028F670, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x5B));
+        description = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x58);
     }
     *reinterpret_cast<const unsigned short**>(members + 0x108) = description;
-    const unsigned short* format = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x59);
+    const unsigned short* format = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x59);
     int event = *reinterpret_cast<int*>(settings + 0x14EC);
     const char* goals[3];
     if (event == 0) {
@@ -3910,9 +3910,9 @@ void cNextRaceOverlay::renderFront()
     text.func_0019AC28();
     int mode = D_0027B810[0x9E];
     if (mode == 5 || mode == 3) {
-        const unsigned short* first = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x47);
-        const unsigned short* second = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x48);
-        const unsigned short* third = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x49);
+        const unsigned short* first = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x47);
+        const unsigned short* second = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x48);
+        const unsigned short* third = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x49);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         float x = *reinterpret_cast<float*>(members + 0x1D0) + 60.0f;
         font->func_001A1368(x, 182.0f, first);
@@ -4238,9 +4238,9 @@ void cHiScoreRecordOverlay::onShow(int arg)
     }
     unsigned short* heading = reinterpret_cast<unsigned short*>(gResultsHeadings);
     widenText(heading, D_002C50D0);
-    func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x12));
-    func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x44));
-    func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x15));
+    func_0019A7F8(heading + 0x40, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x12));
+    func_0019A7F8(heading + 0x80, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x44));
+    func_0019A7F8(heading + 0xC0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x15));
     *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x100) = 0;
     NumRows = 5;
     *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x104) = -1;
@@ -4465,7 +4465,7 @@ int cHiScoreRecordOverlay::func_001B4580()
             *reinterpret_cast<float*>(members + 0x44) = gResultsRowPositions[i];
             if (changed) {
                 libc__strcpy_newlib_(typed, record->Name);
-                const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x4D);
+                const unsigned short* title = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x4D);
                 unsigned int length = textLength(title) + libc__strlen(typed) + 1;
                 ASSERT(length < 0x50);
                 formatText(reinterpret_cast<unsigned short*>(members + 0x60), title, typed);
@@ -4483,9 +4483,9 @@ int cHiScoreRecordOverlay::func_001B4580()
         }
     }
     if (reinterpret_cast<tHiScoreView*>(entry->Records)->IsTime) {
-        func_0019A7F8(D_0028F3F0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x14));
+        func_0019A7F8(D_0028F3F0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x14));
     } else {
-        func_0019A7F8(D_0028F3F0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), 0x15));
+        func_0019A7F8(D_0028F3F0, func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x15));
     }
     *reinterpret_cast<int*>(members + 0x48) = 2;
     int length = libc__strlen(typed);
@@ -4545,7 +4545,7 @@ extern "C" void func_001B4A78(cSaveOverlay* overlay)
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     overlay->func_001A9AE0(96.0f, 120.0f, 448.0f, 120.0f);
     tOverlayPicture* picture = func_001A8DF8(&static_cast<cBackdropOverlay&>(*overlay), 0x54);
-    float height = picture->Unknown0C * 0.8f;
+    float height = picture->Height * 0.8f;
     D_00295E90.func_0011ED18(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     overlay->func_001A9CA0(1, 136.0f, 180.0f, 348.0f, height);
@@ -4621,11 +4621,11 @@ extern "C" void func_001B4E90(cSaveOverlay* overlay)
     gShapeRenderer.drawRect(0.0f, 48.0f, 512.0f, 1.0f);
 
     tOverlayPicture* edge = func_001A8DF8(overlay, 0x54);
-    func_001A90B8(overlay, 0x4D, 0xB, 256.0f, 48.0f, edge->Unknown08, 1.0f);
-    func_001A90B8(overlay, 0x4D, 2, 256.0f, 48.0f, edge->Unknown08, 1.0f);
-    func_001A90B8(overlay, 0x4D, 0xD, 384.0f, 49.0f, edge->Unknown08, 1.0f);
-    func_001A90B8(overlay, 0x4D, 4, 385.0f, 49.0f, edge->Unknown08, 1.0f);
-    func_001A90B8(overlay, 0x4D, 0xB, 512.0f - edge->Unknown08, 48.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 0xB, 256.0f, 48.0f, edge->Width, 1.0f);
+    func_001A90B8(overlay, 0x4D, 2, 256.0f, 48.0f, edge->Width, 1.0f);
+    func_001A90B8(overlay, 0x4D, 0xD, 384.0f, 49.0f, edge->Width, 1.0f);
+    func_001A90B8(overlay, 0x4D, 4, 385.0f, 49.0f, edge->Width, 1.0f);
+    func_001A90B8(overlay, 0x4D, 0xB, 512.0f - edge->Width, 48.0f, edge->Width, 1.0f);
 
     tARGB clear(0.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.func_0011ECD8(-1, 1);

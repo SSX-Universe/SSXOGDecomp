@@ -69,7 +69,7 @@ public:
     void Purge();
 
     /* 0x000 */ int mStream;
-    /* 0x004 */ int Unknown004; // another stream, or -1: samples are timed against it
+    /* 0x004 */ int mSyncStream; // another stream, or -1: samples are timed against it; descriptive name
     /* 0x008 */ char Unknown008[0x40];
     /* 0x048 */ char mBasePath[0x40]; // SSX 3's name
     /* 0x088 */ void* mEventData[4]; // each base path's event.dat, mNumEventData of them (descriptive name)

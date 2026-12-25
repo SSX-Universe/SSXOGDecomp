@@ -549,7 +549,7 @@ INCLUDE_ASM("util/menu", isKey__8cMenuSysi);
 #ifdef SKIP_ASM
 bool cMenuSys::isKey(int key)
 {
-    return D_00285290.GetPad(ActivePad)->Unknown28 == key;
+    return D_00285290.GetPad(ActivePad)->Key == key;
 }
 #endif
 
@@ -557,7 +557,7 @@ INCLUDE_ASM("util/menu", func_0018E9E0__8cMenuSysi);
 #ifdef SKIP_ASM
 int cMenuSys::func_0018E9E0(int mask)
 {
-    return D_00285290.GetPad(ActivePad)->Unknown0C & mask;
+    return D_00285290.GetPad(ActivePad)->Buttons & mask;
 }
 #endif
 
@@ -1309,7 +1309,7 @@ void cStringMenuItem::init(const char* caption, char* text, int size)
     Caption = caption;
     Text = text;
     Size = size;
-    Unknown1C = 0;
+    Cursor = 0;
 }
 #endif
 
@@ -1343,16 +1343,16 @@ tMIR cStringMenuItem::input()
 
     switch (getKey()) {
     case kMenuKeyLeft:
-        if (Unknown1C != 0) {
-            Unknown1C--;
+        if (Cursor != 0) {
+            Cursor--;
         }
         break;
     case kMenuKeyRight: {
         int length = libc__strlen(Text);
-        if (Unknown1C < length - 1) {
-            Unknown1C++;
+        if (Cursor < length - 1) {
+            Cursor++;
         } else if (length < Size - 1) {
-            Unknown1C = length;
+            Cursor = length;
             Text[length] = stepChar(0, 1);
             Text[length + 1] = 0;
             Menu->onChange(this);
@@ -1360,32 +1360,32 @@ tMIR cStringMenuItem::input()
         break;
     }
     case 0x63:
-        Text[Unknown1C] = stepChar(Text[Unknown1C], 1);
+        Text[Cursor] = stepChar(Text[Cursor], 1);
         Menu->onChange(this);
         break;
     case kMenuKeySelect:
-        Text[Unknown1C] = stepChar(Text[Unknown1C], -1);
+        Text[Cursor] = stepChar(Text[Cursor], -1);
         Menu->onChange(this);
         break;
     case 0x61: {
         int length = libc__strlen(Text);
         if (length < Size - 1) {
             Text[length + 1] = 0;
-            while (Unknown1C < length--) {
+            while (Cursor < length--) {
                 Text[length + 1] = Text[length];
             }
-            Text[Unknown1C] = stepChar(0, 1);
+            Text[Cursor] = stepChar(0, 1);
             Menu->onChange(this);
         }
         break;
     }
     case 0x41: {
-        int i = Unknown1C;
+        int i = Cursor;
         while ((Text[i] = Text[i + 1]) != 0) {
             i++;
         }
-        if (Unknown1C >= i) {
-            Unknown1C = i - 1;
+        if (Cursor >= i) {
+            Cursor = i - 1;
         }
         Menu->onChange(this);
         break;
@@ -1684,7 +1684,7 @@ cRGBMenuItem::cRGBMenuItem(int id, const char* caption, tRGB* color)
     : cExpandMenuItem(id, &Title), Color(color), Red(color, 0), Green(color, 1), Blue(color, 2),
       Title(caption, color)
 {
-    Unknown5AC = 0;
+    Mirror = 0;
     addItem(&Red, -1);
     addItem(&Green, -1);
     addItem(&Blue, -1);
@@ -1700,8 +1700,8 @@ tMIR cRGBMenuItem::input()
     if (isLocked()) {
         return result;
     }
-    if (Unknown5AC) {
-        *Unknown5AC = *Color;
+    if (Mirror) {
+        *Mirror = *Color;
     }
     return result;
 }
@@ -1731,7 +1731,7 @@ INCLUDE_ASM("util/menu", preRender__5cMenu);
 #ifdef SKIP_ASM
 void cMenu::preRender()
 {
-    Unknown000 = D_00295E90.getDrawLayer();
+    SavedDrawLayer = D_00295E90.getDrawLayer();
     D_00295E90.func_0011ED18(0xC);
     D_00295E90.func_0011ED28(2, 2, 0.08f);
 }
@@ -1741,7 +1741,7 @@ INCLUDE_ASM("util/menu", postRender__5cMenu);
 #ifdef SKIP_ASM
 void cMenu::postRender()
 {
-    D_00295E90.func_0011ED18(Unknown000);
+    D_00295E90.func_0011ED18(SavedDrawLayer);
     D_00295E90.func_0011ED28(1, 2, 0.08f);
 }
 #endif
@@ -1907,14 +1907,14 @@ void cStringMenuItem::render(tRect rect)
     int width = TEXT_WIDTH(Text);
     getFont()->text(rect.X + (rect.W - width) - 10, rect.Y + 1, Text);
 
-    char saved = Text[Unknown1C];
-    Text[Unknown1C] = 0;
+    char saved = Text[Cursor];
+    Text[Cursor] = 0;
     int left = TEXT_WIDTH(Text);
-    Text[Unknown1C] = saved;
-    saved = Text[Unknown1C + 1];
-    Text[Unknown1C + 1] = 0;
+    Text[Cursor] = saved;
+    saved = Text[Cursor + 1];
+    Text[Cursor + 1] = 0;
     int right = left + 2 >? TEXT_WIDTH(Text);
-    Text[Unknown1C + 1] = saved;
+    Text[Cursor + 1] = saved;
     if (focused) {
         gShapeRenderer.drawLine(static_cast<float>(rect.X) + (rect.W - width + left) - 10.0f, rect.Y + 5.0f,
                                  static_cast<float>(rect.X) + (rect.W - width + right) - 10.0f, rect.Y + 5.0f);

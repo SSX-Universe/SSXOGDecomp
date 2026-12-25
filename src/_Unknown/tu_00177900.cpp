@@ -2018,7 +2018,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
     cFE3DBoardObject* board = UnknownB90;
     if (board) {
         if (UnknownBB0) {
-            int held = D_00285290.GetPad(player)->Unknown0C;
+            int held = D_00285290.GetPad(player)->Buttons;
             switch (func_0016F348(player)) {
             case 0x174: {
                 if (held & 0x2000) {

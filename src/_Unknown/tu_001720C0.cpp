@@ -39,7 +39,7 @@ extern cPadCache D_00285290;
 extern int D_002B0BA0[][18];
 class cUnknownTextTable;
 const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
-#define TEXT(id) func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id)
+#define TEXT(id) func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id)
 bool func_00165A30(float x, float length, float rate);
 void func_00165A98(float* value, float* period);
 void func_00165AB0(float value, float period);

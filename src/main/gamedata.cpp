@@ -56,12 +56,12 @@ cGameData gGameData;
 
 static inline const unsigned short* getText(int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id);
+    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
 }
 
 static inline const unsigned short* getTextOf(cApplication* app, int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(app->Unknown50), id);
+    return func_00234E80(static_cast<cUnknownTextTable*>(app->TextTable), id);
 }
 
 #endif
@@ -1831,7 +1831,7 @@ void cGameData::func_00156408()
             break;
         }
     }
-    switch (D_002852F8.Unknown58) {
+    switch (D_002852F8.Language) {
     case 1:
     default:
         func_00158C78(&D_0027C380[1], 0, &Roster.Players[1]);

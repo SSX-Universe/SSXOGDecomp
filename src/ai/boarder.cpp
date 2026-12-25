@@ -575,7 +575,7 @@ void cBoarder::initAlways()
     RaceRanking = 0;
     CheckID = -1;
     HasTrickBoost = 0;
-    DistanceLeft = MinDistanceLeft = TrackPath->Unknown38;
+    DistanceLeft = MinDistanceLeft = TrackPath->BaseDistanceLeft;
     PathPos = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     IntersectPos = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LapDistanceLeft = 0.0f;
@@ -584,7 +584,7 @@ void cBoarder::initAlways()
             cEventPath* path = &gPaths.TrackPaths[i];
             tPathEventNode* event = path->findEvent(13);
             if (event) {
-                LapDistanceLeft = path->Unknown38 - event->ParamStart;
+                LapDistanceLeft = path->BaseDistanceLeft - event->ParamStart;
                 break;
             }
         }
@@ -595,7 +595,7 @@ void cBoarder::initAlways()
     func_001067A8();
     TotalPathDistance = DistanceLeft;
     if (settings.Track == 4) {
-        TotalPathDistance += gPaths.getMainPath()->Unknown38 * 3.0f;
+        TotalPathDistance += gPaths.getMainPath()->BaseDistanceLeft * 3.0f;
     }
     NumCheckpoints = 0;
     BoostPowerBar = entryOf(Entry)->Unknown5C;
@@ -616,7 +616,7 @@ float cBoarder::getDistanceLeft()
     if (LapsLeft == 0) {
         return DistanceLeft;
     }
-    float step = gPaths.getMainPath()->Unknown38;
+    float step = gPaths.getMainPath()->BaseDistanceLeft;
     if (step <= 0.0f) {
         step = 1.0f;
     }
@@ -1002,10 +1002,10 @@ void cBoarder::func_001067A8()
     float distance;
     int count = 0;
     float along = TrackPath->intersectPath(Position, &nearest, &distance, &TrackPathIntersect);
-    DistanceLeft = TrackPath->Unknown38 - along;
+    DistanceLeft = TrackPath->BaseDistanceLeft - along;
     if (LapsLeft > 0) {
         cEventPath* path = gPaths.getMainPath();
-        if (DistanceLeft - MinDistanceLeft > path->Unknown38 * 0.5f) {
+        if (DistanceLeft - MinDistanceLeft > path->BaseDistanceLeft * 0.5f) {
             MinDistanceLeft = DistanceLeft;
         }
     }
@@ -1028,7 +1028,7 @@ void cBoarder::func_001067A8()
             EventMask = 0;
             TrackPathIntersect.Unknown14 = -1;
             along = TrackPath->intersectPath(Position, &nearest, &distance, &TrackPathIntersect);
-            DistanceLeft = TrackPath->Unknown38 - along;
+            DistanceLeft = TrackPath->BaseDistanceLeft - along;
             if (DistanceLeft < MinDistanceLeft) {
                 count += TrackPath->getEventsInRange(MinDistanceLeft, DistanceLeft, &events, &EventMask, count);
                 ASSERT(count < 50);
@@ -1059,7 +1059,7 @@ void cBoarder::checkTrackPathSwitch(int leave)
             continue;
         }
         float along = paths[i]->intersectPath(position, &nearest, &distance);
-        if (paths[i] == TrackPath && fabsf(paths[i]->Unknown38 - DistanceLeft - along) > 1600.0f) {
+        if (paths[i] == TrackPath && fabsf(paths[i]->BaseDistanceLeft - DistanceLeft - along) > 1600.0f) {
             TrackPathIntersect.Unknown14 = -1;
         }
         t4Vector ahead = position - paths[i]->getPathPos(along + 800.0f, 0);
@@ -1465,9 +1465,9 @@ void cBoarder::func_00107408(float first, float second, int third)
     PathHeading = EA::Math::fATan2(IntersectPos.Vector.Y - PathPos.Vector.Y, IntersectPos.Vector.X - PathPos.Vector.X);
     TrackPathIntersect.Unknown14 = -1;
     AIPathIntersect.Unknown14 = -1;
-    DistanceLeft = TrackPath->Unknown38 - TrackPath->intersectPath(PathPos, &nearest, &distance, &TrackPathIntersect);
+    DistanceLeft = TrackPath->BaseDistanceLeft - TrackPath->intersectPath(PathPos, &nearest, &distance, &TrackPathIntersect);
     if (LapsLeft > 0) {
-        float length = gPaths.getMainPath()->Unknown38;
+        float length = gPaths.getMainPath()->BaseDistanceLeft;
         float ahead = DistanceLeft - MinDistanceLeft;
         if (ahead < 0.0f || ahead > length * 0.5f) {
             MinDistanceLeft = DistanceLeft;

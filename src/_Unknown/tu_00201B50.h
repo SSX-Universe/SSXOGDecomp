@@ -44,7 +44,7 @@ struct tBoarderLoadFlags {
 struct tBdrLoadSlot {
     /* 0x00 */ int State; // 0 free, 1 loading, 2 loaded
     /* 0x04 */ cBoarder* Boarder;
-    /* 0x08 */ int Unknown08;
+    /* 0x08 */ int ReplacesTextures;
     /* 0x0C */ tBoarderLoadFlags Flags;
     /* 0x10 */ int CharacterFiles[3]; // indices of the requests, -1 for none
     /* 0x1C */ char* CharacterData[3];
@@ -55,7 +55,7 @@ struct tBdrLoadSlot {
 // Loads the models and textures of a rider (RTTI name). Size 0x8.
 class cBdrLoad {
 public:
-    cBdrLoad() { Unknown00 = 0; }
+    cBdrLoad() { WaitsForDrawing = 0; }
     virtual ~cBdrLoad();
     void func_002010C8(cBoarder* rider, int arg);
     // Adds the file's part with this name to the model, if there are both.
@@ -66,7 +66,7 @@ public:
     void func_00201788(int wait);
     void func_00201790(cBoarder* rider, int arg, tBoarderLoadFlags flags);
 
-    /* 0x00 */ int Unknown00; // whether to wait for the drawing to finish before a rider's models change
+    /* 0x00 */ int WaitsForDrawing; // whether to wait for the drawing to finish before a rider's models change
     /* 0x04 */ // vtable pointer
 };
 
@@ -81,9 +81,9 @@ public:
     int func_00201E68(cBoarder* rider, int arg, tBoarderLoadFlags flags); // starts loading; returns the slot, or -1 when none is free
     void func_002021F8(int index); // uses what was loaded
 
-    /* 0x08 */ cAsyncBigFile* Unknown08; // the character's files
-    /* 0x0C */ cAsyncBigFile* Unknown0C; // where the third of them comes from, or 0
-    /* 0x10 */ cAsyncBigFile* Unknown10; // the board's files
+    /* 0x08 */ cAsyncBigFile* ModelArchive; // the character's files
+    /* 0x0C */ cAsyncBigFile* BoardModelArchive; // where the third of them comes from, or 0
+    /* 0x10 */ cAsyncBigFile* TextureArchive; // the board's files
     /* 0x14 */ tBdrLoadSlot Slots[12];
 };
 
