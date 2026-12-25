@@ -643,12 +643,12 @@ extern "C" void SNDDRV_doublesamples(int count, short* samples)
 
 INCLUDE_ASM("_Unknown/tu_0022B020", SNDDRV_wakethread);
 #ifdef SKIP_ASM
-// 56.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDDRV_wakethread(void)
 {
-    if (sndgs.installed) {
-        func_00264510(snddrvthreadid[0]);
+    if (!sndgs.installed) {
+        return 0;
     }
+    func_00264510(snddrvthreadid[0]);
     return 0;
 }
 #endif

@@ -90,12 +90,12 @@ extern "C" void SPCH_InitEventRuleCallback(int callback)
 
 INCLUDE_ASM("lib/spch/spchinit", SPCH_InitBankTable);
 #ifdef SKIP_ASM
-// 71.1%: same logic, checked against the assembly; register choice and instruction order differ
+// 85.5%: same logic, checked against the assembly; register choice and instruction order differ
 // Tried the ?: and if forms: retail has movn and a sign extension where ours has sltu.
 // Starts the bank table once the library is started. 1 when it could be allocated.
 extern "C" long SPCH_InitBankTable(int count)
 {
-    int result = 0;
+    long result = 0;
 
     if (gSPCH_Initialized == SN114LIB_INIT_MAGIC) {
         if (SPCH_InitBankMem(count)) {

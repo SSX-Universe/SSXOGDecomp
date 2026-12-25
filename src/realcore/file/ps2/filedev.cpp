@@ -122,7 +122,6 @@ extern "C" void FILEDEV_init(int handles, int names)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_open);
 #ifdef SKIP_ASM
-// 80.8%: checked against the assembly; the same logic. Retail shares the store of the handle
 // Opens a file on the disc or the host; the handle's top byte is the device.
 extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
 {
@@ -156,12 +155,12 @@ extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
         return 0;
     }
     *handle = func_00267A70(name, flags);
-    if (*handle < 0) {
-        *handle = 0;
-        return 0;
+    if (*handle >= 0) {
+        *handle |= device << 24;
+        return 1;
     }
-    *handle |= device << 24;
-    return 1;
+    *handle = 0;
+    return 0;
 }
 #endif
 

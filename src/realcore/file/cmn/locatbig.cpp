@@ -17,12 +17,12 @@ int BIG_sizeofheader(const void* data);
 // Retail inlines BIG_typeofheader and BIG_sizeofheader into their callers.
 inline int bigtype(const void* data)
 {
-    int type;
+    int type = 0;
 
     if (getm(data, 2) == 0xC0FB) {
         type = 1;
-    } else {
-        type = getm(data, 4) == 0x42494746 ? 2 : 0;
+    } else if (getm(data, 4) == 0x42494746) {
+        type = 2;
     }
     return type;
 }
@@ -103,8 +103,6 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_count);
 #ifdef SKIP_ASM
-// 91.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-// Tried the type helper with the test reversed and with early returns: no better.
 extern "C" int BIG_count(const void* data)
 {
     const char* header = static_cast<const char*>(data);
@@ -213,7 +211,6 @@ extern "C" char* BIG_locateentry(const void* data, const char* name, int index, 
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_typeofheader);
 #ifdef SKIP_ASM
-// 80.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The header type: 1 for the 16-bit-count format, 2 for "BIGF", or 0.
 extern "C" int BIG_typeofheader(const void* data)
 {
@@ -223,7 +220,6 @@ extern "C" int BIG_typeofheader(const void* data)
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_sizeofheader);
 #ifdef SKIP_ASM
-// 91.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int BIG_sizeofheader(const void* data)
 {
     return bigsize(data);

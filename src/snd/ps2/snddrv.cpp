@@ -466,15 +466,15 @@ extern "C" void SNDDRV_queuelongtransfer(const char* src, int dest, int size, in
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_transferdone);
 #ifdef SKIP_ASM
-// 63.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Whether a transfer has finished.
 extern "C" int SNDDRV_transferdone(int id)
 {
-    if (spustate()->numtransfers > 0) {
-        for (int i = 0; i < 8; i++) {
-            if (spustate()->queue[i].id == id) {
-                return 0;
-            }
+    if (spustate()->numtransfers <= 0) {
+        return 1;
+    }
+    for (int i = 0; i < 8; i++) {
+        if (spustate()->queue[i].id == id) {
+            return 0;
         }
     }
     return 1;
