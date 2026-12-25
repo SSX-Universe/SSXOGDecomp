@@ -95,10 +95,10 @@ public:
     ~cRaceOpening();
     void func_001686A8();
     void setColour(int rider, int course, int mode, int arg);
-    int func_001687F0(int rider, int course, int mode, int arg, const tRaceOpeningRule* rule);
+    int modulePopViewport(int rider, int course, int mode, int arg, const tRaceOpeningRule* rule);
     int func_001688F0(int rider, int course, int mode, int arg, const int* others, int count,
                       const tRaceOpeningRule* rule);
-    void func_001689E0(const tRaceOpeningRule* rule);
+    void moduleFreeBlock(const tRaceOpeningRule* rule);
     void func_00168A18(int slot, int count, const tRaceOpeningRule* rules, int rider, int course, int mode, int arg);
     tRaceRivals* func_00168B80();
     void func_00168B88(tRaceRoster* roster);

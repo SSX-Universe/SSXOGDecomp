@@ -13,7 +13,7 @@ extern "C" {
 int USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args);
 }
 int libc__strlen(const char* text); // the length of a text
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
 
 // This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
 // layout, so it is not included here.)
@@ -92,11 +92,11 @@ void formatText(unsigned short* dest, const unsigned short* format, ...)
 }
 #endif
 
-INCLUDE_ASM("util/bxustr", func_0019A8F0__FPUsPCce);
+INCLUDE_ASM("util/bxustr", USTR_asciisprintf__FPUsPCce);
 #ifdef SKIP_ASM
 // 85.7%: variadic; retail's prologue also stores the float argument registers (tricky_differences.md point 50).
 // sprintf into a 16-bit string, with an ASCII format.
-void func_0019A8F0(unsigned short* dest, const char* format, ...)
+void USTR_asciisprintf(unsigned short* dest, const char* format, ...)
 {
     unsigned short wideFormat[1024];
     unsigned short* out = wideFormat;
@@ -118,7 +118,7 @@ INCLUDE_ASM("util/bxustr", getUnquotedString__Fi);
 // The text of a string id without the double quotes around it (it writes the end into the table's text).
 unsigned short* getUnquotedString(int id)
 {
-    unsigned short* text = const_cast<unsigned short*>(func_00234E80(D_002852F8.TextTable, id));
+    unsigned short* text = const_cast<unsigned short*>(LOCALE_getstr(D_002852F8.TextTable, id));
     if (*text == '"') {
         text++;
     }

@@ -198,7 +198,7 @@ public:
     // Descriptive name: the instance's model.
     static tAnimModel* getModel(int index) { return worldTables().Models[index].Model; }
     virtual void makeBounds(); // makes the bounds
-    virtual void func_00122C10(t4Matrix* out); // slot 28: where its bounds put it
+    virtual void getTransform(t4Matrix* out); // slot 28: where its bounds put it
 
     /* 0x5C */ int FrameCount;
     /* 0x60 */ cUnknown1D7DF0* Frames;

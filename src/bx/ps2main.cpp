@@ -34,9 +34,9 @@ extern int gAbortLine;
 
 void debug_printf(const char* format, ...); // the file's printing function
 void abortHandler(const char* format, ...);
-void func_0018A858(unsigned int colour); // empty here (descriptive: it marks each step with a colour)
+void setBootColour(unsigned int colour); // empty here (descriptive: it marks each step with a colour)
 void func_0018A278(int argc, char** argv);
-void func_0018A648();
+void initLibraries();
 void runApplication(char* path);
 void bxShutdown();
 void bxInit();
@@ -51,7 +51,7 @@ extern "C" {
 void func_001BD2F8(cUnknown295E90* graphics);
 void func_001BD318(cUnknown295E90* graphics);
 void REAL__inittimer(int rate);
-void func_00237608(const char* path); // the file system's current path
+void FILE_setcurrentpath(const char* path); // the file system's current path
 void FILESYS_init(int a, int b, int c);
 void MEM_initadr(void* start, int size); // the heap
 void REAL_exit();
@@ -126,12 +126,12 @@ void reportUsedMemory()
 
 // The abort handlers and the printing functions are variadic, which cannot match yet (docs/notes/
 // tricky_differences.md, point 50).
-INCLUDE_ASM("bx/ps2main", func_0018A3E8__FPCce);
+INCLUDE_ASM("bx/ps2main", abortMessage__FPCce);
 #ifdef SKIP_ASM
 // 92.3%: checked against the assembly; the behaviour is the same; variadic, which cannot match yet
 // (tricky_differences.md, point 50).
 // The abort message handler: prints the message and where it was raised, waits, and stops the program.
-void func_0018A3E8(const char* format, ...)
+void abortMessage(const char* format, ...)
 {
     char message[0x400] = "abortmessage: ";
     if (format) {
@@ -148,10 +148,10 @@ void func_0018A3E8(const char* format, ...)
 }
 #endif
 
-INCLUDE_ASM("bx/ps2main", func_0018A4F8__FPCce);
+INCLUDE_ASM("bx/ps2main", printMessage__FPCce);
 #ifdef SKIP_ASM
 // 74.4%: checked against the assembly; the behaviour is the same; variadic (tricky_differences.md, point 50).
-void func_0018A4F8(const char* format, ...)
+void printMessage(const char* format, ...)
 {
     va_list args;
     va_start(args, format);
@@ -188,16 +188,16 @@ void abortHandler(const char* format, ...)
 }
 #endif
 
-INCLUDE_ASM("bx/ps2main", func_0018A648__Fv);
+INCLUDE_ASM("bx/ps2main", initLibraries__Fv);
 #ifdef SKIP_ASM
 // Sets up the libraries (SSX Tricky's bxInit).
-void func_0018A648()
+void initLibraries()
 {
-    func_0018A858(0x808000);
+    setBootColour(0x808000);
     gAbortHandler = abortHandler;
-    func_0018A858(0x808080);
+    setBootColour(0x808080);
     THREAD_init(0);
-    func_0018A858(0x8000);
+    setBootColour(0x8000);
 
     // The heap starts 0x800 bytes above where malloc's own begins.
     void* mallocHeap = func_00259AC0(0x400);
@@ -213,19 +213,19 @@ void func_0018A648()
     MEM_initadr(reinterpret_cast<void*>(heapStart), heapSize);
     markUnusedMemory(reinterpret_cast<unsigned int*>(heapStart), static_cast<unsigned int*>(mallocHeap),
                   reinterpret_cast<unsigned int*>(heapStart + heapSize));
-    func_0018A858(0x20);
+    setBootColour(0x20);
     REAL__inittimer(0x3C);
-    func_0018A858(0x2000);
+    setBootColour(0x2000);
     gNoDiscFileSystem = 0;
     FILESYS_init(0x30, 0, 0x20);
-    func_00237608("cd:");
-    func_0018A858(0x200000);
+    FILE_setcurrentpath("cd:");
+    setBootColour(0x200000);
     debug_printf("REAL file system initialised\n");
     ASYNCFILE_init(0x10, 0);
-    func_0018A858(0x200020);
+    setBootColour(0x200020);
     gPatchTessellator.Channel = func_00243F08(0);
-    gPatchTessellator.func_0021B5A8();
-    func_0018A858(0x2020);
+    gPatchTessellator.uploadVu0BootProgram();
+    setBootColour(0x2020);
     func_001BD2F8(&D_00295E90);
     debug_printf("Renderer initialised\n");
     SYNCTASK_run(0);
@@ -256,9 +256,9 @@ void bxShutdown()
 }
 #endif
 
-INCLUDE_ASM("bx/ps2main", func_0018A858__FUi);
+INCLUDE_ASM("bx/ps2main", setBootColour__FUi);
 #ifdef SKIP_ASM
-void func_0018A858(unsigned int colour)
+void setBootColour(unsigned int colour)
 {
 }
 #endif
@@ -269,56 +269,56 @@ INCLUDE_ASM("bx/ps2main", bxInit__Fv);
 // SSX Tricky's bxInit).
 void bxInit()
 {
-    func_0018A858(0xFF);
+    setBootColour(0xFF);
     func_00266A80(0);
-    func_0018A858(0x80FF80);
+    setBootColour(0x80FF80);
     func_00249218(0);
-    func_0018A858(0x80FFFF);
+    setBootColour(0x80FFFF);
     debug_printf("Rebooting IOP: IOPRP16.IMG\n");
     while (!func_00268AF8("cdrom0:\\DATA\\MODULES\\IOPRP16.IMG;1")) {
     }
-    func_0018A858(0x80FF80);
+    setBootColour(0x80FF80);
     while (!func_00268AB0()) {
     }
-    func_0018A858(0xFF80FF);
+    setBootColour(0xFF80FF);
     debug_printf("Done rebooting IOP.\n");
     func_00266A80(0);
-    func_0018A858(0xFF00);
+    setBootColour(0xFF00);
     func_00249218(0);
     func_00267A60();
-    func_0018A858(0xFF00FF);
+    setBootColour(0xFF00FF);
     debug_printf("Loading SIO2MAN.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\SIO2MAN.IRX;1", 0, 0) < 0) {
     }
-    func_0018A858(0xFFFF00);
+    setBootColour(0xFFFF00);
     debug_printf("Loading PADMAN.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\PADMAN.IRX;1", 0, 0) < 0) {
     }
-    func_0018A858(0xFF0000);
+    setBootColour(0xFF0000);
     debug_printf("Loading LIBSD.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\LIBSD.IRX;1", 0, 0) < 0) {
     }
-    func_0018A858(0x80);
+    setBootColour(0x80);
     debug_printf("Loading SDRDRV.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\SDRDRV.IRX;1", 0, 0) < 0) {
     }
-    func_0018A858(0x8000);
+    setBootColour(0x8000);
     debug_printf("Loading SNDDRV.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\SNDDRV.IRX;1", 0, 0) < 0) {
     }
-    func_0018A858(0x8080);
+    setBootColour(0x8080);
     debug_printf("Loading MCMAN.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\MCMAN.IRX;1", 0, 0) < 0) {
     }
-    func_0018A858(0x808080);
+    setBootColour(0x808080);
     debug_printf("Loading MCSERV.IRX\n");
     while (func_00268630("cdrom0:\\DATA\\MODULES\\MCSERV.IRX;1", 0, 0) < 0) {
     }
-    func_0018A858(0x1060C0);
+    setBootColour(0x1060C0);
     func_00250FD8();
-    func_0018A858(0x800000);
+    setBootColour(0x800000);
     func_002469C8(0);
-    func_0018A858(0x8020F0);
+    setBootColour(0x8020F0);
 
     tUnknownClock clock;
     func_00249C18(&clock);
@@ -334,10 +334,10 @@ INCLUDE_ASM("bx/ps2main", main);
 #ifdef SKIP_ASM
 int main(int argc, char** argv)
 {
-    func_0018A858(0x2080FF);
+    setBootColour(0x2080FF);
     bxInit();
     func_0018A278(argc, argv);
-    func_0018A648();
+    initLibraries();
     runApplication(argv[0]);
     bxShutdown();
     return 0;

@@ -17,9 +17,9 @@ struct MEMCLASS {
 extern "C" {
 extern MEMCLASS* memclass[16]; // SSX 3's memclass
 extern int mb_default; // the current memory class
-const char* func_0023B468(void* data); // the block's debug name, or 0
+const char* MEM_name(void* data); // the block's debug name, or 0
 int MEM_checksum(const void* data, int size); // a checksum
-int func_0023B4D8(MEMBLOCK* block); // checks the block: 0 bad, 1 good, 2 not checked
+int MEM_checkblock(MEMBLOCK* block); // checks the block: 0 bad, 1 good, 2 not checked
 }
 void debug_printf(const char* format, ...); // this game's printf
 
@@ -101,11 +101,11 @@ void restoreAIRandom(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("bx/bxutil", func_00210AD8__Fv);
+INCLUDE_ASM("bx/bxutil", printMemoryBlocks__Fv);
 #ifdef SKIP_ASM
 // Prints every block of the current memory class, then the totals. Tricky has an empty debug_printf in this
 // place; this game's printf is debug_printf.
-void func_00210AD8()
+void printMemoryBlocks()
 {
     int freeTotal = 0;
     int usedTotal = 0;
@@ -116,7 +116,7 @@ void func_00210AD8()
     for (MEMBLOCK* block = memclass[mb_default & 0xF]->bottomblock; block != 0; block = block->next) {
         void* data = block + 1;
         const char* name = "";
-        const char* blockName = func_0023B468(data);
+        const char* blockName = MEM_name(data);
         if (blockName != 0) {
             name = blockName;
         }
@@ -130,7 +130,7 @@ void func_00210AD8()
             if (block->size != 0 && !(block->type & 0x8000)) {
                 checksum = MEM_checksum(data, block->size);
             }
-            const char* status = kBlockStatusNames[func_0023B4D8(block)];
+            const char* status = kBlockStatusNames[MEM_checkblock(block)];
             int span = block->next != 0 ? (char*)block->next - (char*)block : 0;
             usedTotal += span;
             debug_printf(D_00298638, name, data, block->size, span, block->type, checksum, status);

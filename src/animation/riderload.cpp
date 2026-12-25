@@ -240,8 +240,8 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
         }
     }
     tUnknown1EE3E8* table = &rider->Model;
-    table->tUnknown1EE3E8::func_001EE480();
-    rider->func_00109D20(reinterpret_cast<char*>(rider->DefaultBones));
+    table->tUnknown1EE3E8::linkPoses();
+    rider->setModelMatrixData(reinterpret_cast<char*>(rider->DefaultBones));
     if (Flags.isSet(3)) {
         float size = looks->Unknown48;
         if (Flags.isSet(8) && looks->Unknown2C == 2) {
@@ -462,9 +462,9 @@ void func_001E9510(tUnknown1E8970* object, int flags)
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E9528__14tUnknown1E9478P13cAsyncBigFileT1);
+INCLUDE_ASM("animation/riderload", setFileManagers__14tUnknown1E9478P13cAsyncBigFileT1);
 #ifdef SKIP_ASM
-void tUnknown1E9478::func_001E9528(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr)
+void tUnknown1E9478::setFileManagers(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr)
 {
     Mgr = mgr;
     MoreMgr = moreMgr;
@@ -591,9 +591,9 @@ extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kin
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E9AE8__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", finishLoad__14tUnknown1E8970i);
 #ifdef SKIP_ASM
-void tUnknown1E8970::func_001E9AE8(int index)
+void tUnknown1E8970::finishLoad(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 8);
     ASSERT(Slots[index].State == 2);
@@ -644,10 +644,10 @@ tUnknown1E9CD8::~tUnknown1E9CD8()
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E9D30__FPv);
+INCLUDE_ASM("animation/riderload", riderLoadFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001E9D30(void* block)
+void riderLoadFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

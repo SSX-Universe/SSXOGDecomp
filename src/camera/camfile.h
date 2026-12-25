@@ -37,6 +37,6 @@ void* findRecord(void** file, const char* name, int kind); // the data of a reco
 void* findRecordOfNode(void** file, const char* name, const char* suffix, int kind); // the same with a suffix
 void* getFirstRecord(void** file, int kind); // the data of the kind's first record
 void* getNextRecord(void** file, void* data, int kind); // the data after it
-extern "C" void func_00160A70(void** file, const char* name); // loads a file
+extern "C" void loadCameraFile(void** file, const char* name); // loads a file
 
 #endif /* UNKNOWN_TU_00160688_H */

@@ -153,10 +153,10 @@ void cWorldIntersectType::IntersectSubPatch(const tPatchRecord* patch, float u, 
 }
 #endif
 
-INCLUDE_ASM("intersect/worldboarder", func_0021BDA8__FPv);
+INCLUDE_ASM("intersect/worldboarder", worldBoarderFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_0021BDA8(void* block)
+void worldBoarderFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

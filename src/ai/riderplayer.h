@@ -17,6 +17,6 @@ struct tRiderEntryView {
     int Unknown28;
 };
 
-extern "C" int func_001486C8(void* clips);
+extern "C" int removeCategory6Clips(void* clips);
 
 #endif

@@ -545,21 +545,21 @@ void cBoarderSphereTree::Draw() const
 }
 #endif
 
-INCLUDE_ASM("intersect/riderspheretree", func_0020D688__FRC8t4Vectorf);
+INCLUDE_ASM("intersect/riderspheretree", riderSphereTreeScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
 // This file's out-of-line copy of operator*(const t4Vector&, float) (math/vector.h), as a function of its own (as
 // object/railmannode has it); the calls go to the first copy in the executable (0x1110C0).
-t4Vector func_0020D688(const t4Vector& a, float scale)
+t4Vector riderSphereTreeScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }
 #endif
 
-INCLUDE_ASM("intersect/riderspheretree", func_0020D6B8__FPv);
+INCLUDE_ASM("intersect/riderspheretree", riderSphereTreeFreeBlock__FPv);
 #ifdef SKIP_ASM
 // Frees a block: back to the game's pool it came from, otherwise to REAL. A copy of an inline function of a header
 // (other units end with the same code); nothing in this file calls it.
-void func_0020D6B8(void* block)
+void riderSphereTreeFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

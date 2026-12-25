@@ -135,10 +135,10 @@ bool cWorldSphTree::func_002245C8(const t4Vector& normal, float t)
 }
 #endif
 
-INCLUDE_ASM("intersect/worldsphtree", func_002245D0__FPv);
+INCLUDE_ASM("intersect/worldsphtree", worldSphTreeFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_002245D0(void* block)
+void worldSphTreeFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

@@ -127,12 +127,12 @@ extern "C" {
 void SNDI_memcpy(void* dest, const void* src, int size);
 void* SNDPKTPLAYI_get(int chan, int platchan, int* numframes);
 void SNDPKTPLAYI_freeframes(int chan, int platchan, int frames);
-void* func_00234168(int voice); // the voice's platform data
-int func_00234218(void* data);  // its packet player
-int func_00234198(int voice);   // which of the sound's channels it is
-void func_00231CE0(const void* data, MUTDECODER* decoder);
-void func_00231EF8(MUTDECODER* decoder, int flags);
-void func_00232A10(SFILTERNODE* node);
+void* SNDDRV_getmastervoice(int voice); // the voice's platform data
+int SNDPKTPLAYI_voicetopackethandle(void* data);  // its packet player
+int SNDDRV_getsamplechan(int voice);   // which of the sound's channels it is
+void MUT_initdecoder(const void* data, MUTDECODER* decoder);
+void MUT_decodeframe(MUTDECODER* decoder, int flags);
+void SFILTER_ft16init(SFILTERNODE* node);
 int SFILTER_takeframes(int count, short* buffer, int max, short** dest);
 void SNDI_decodexa(XADECODE* xa);
 }

@@ -9,7 +9,7 @@ struct Unknown233BE8Entry {
 };
 extern char D_002A31B8[];
 
-// The delay line of func_00233CC8.
+// The delay line of MIXI_combfilter.
 struct Unknown233CC8 {
     /* 0x00 */ int writepos;
     /* 0x04 */ int readpos;
@@ -56,21 +56,21 @@ void SNDMEMI_free(void* block);
 int SNDVOICEI_get(void* stream);
 int SNDPLATFORM_setpitch(int voice);
 void SNDPLATFORM_set3dpos(int voice);
-int func_0022BD38(int voice, int arg1);
-void func_0022C2A0(int voice, int arg1);
-void func_0022C368(int voice, int arg1);
-void func_0022C428(int voice, int arg1);
-void func_0022C520(int voice, int arg1);
+int SNDPLATFORM_setfxlevel(int voice, int arg1);
+void SNDPLATFORM_timemult(int voice, int arg1);
+void SNDPLATFORM_setclip(int voice, int arg1);
+void SNDPLATFORM_lowpass(int voice, int arg1);
+void SNDPLATFORM_highpass(int voice, int arg1);
 void MIX_playinit(int voice, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8,
                    int arg9);
 void MIX_play(int voice);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233BE8);
+INCLUDE_ASM("_Unknown/tu_00233BE8", MIX_freereverb);
 #ifdef SKIP_ASM
 // 74.0%: same logic, checked against the assembly; register choice and instruction order differ
-extern "C" void func_00233BE8(void)
+extern "C" void MIX_freereverb(void)
 {
     Unknown233BE8Entry* entry = reinterpret_cast<Unknown233BE8Entry*>(D_002A31B8);
 
@@ -84,11 +84,11 @@ extern "C" void func_00233BE8(void)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233C40);
+INCLUDE_ASM("_Unknown/tu_00233BE8", MIXI_nextprime);
 #ifdef SKIP_ASM
 // 54.1%: same logic, checked against the assembly; register choice and instruction order differ
 // The first prime at or above count * scale.
-extern "C" int func_00233C40(int count, float scale)
+extern "C" int MIXI_nextprime(int count, float scale)
 {
     int n = static_cast<int>(scale * static_cast<float>(count));
 
@@ -110,11 +110,11 @@ extern "C" int func_00233C40(int count, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233CC8);
+INCLUDE_ASM("_Unknown/tu_00233BE8", MIXI_combfilter);
 #ifdef SKIP_ASM
 // 23.7%: same logic, checked against the assembly (retail does count % 4 samples, then four a turn)
 // A comb filter with a low-pass in its feedback, over a delay line read and written downwards.
-extern "C" void func_00233CC8(Unknown233CC8* filter, int count, const int* in, int* out)
+extern "C" void MIXI_combfilter(Unknown233CC8* filter, int count, const int* in, int* out)
 {
     int* write = filter->buffer + filter->writepos;
     int* read = filter->buffer + filter->readpos;
@@ -134,11 +134,11 @@ extern "C" void func_00233CC8(Unknown233CC8* filter, int count, const int* in, i
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233EF8);
+INCLUDE_ASM("_Unknown/tu_00233BE8", MIXI_addbuffer);
 #ifdef SKIP_ASM
 // 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
 // Adds source into dest, 16 words at a time, saturating. The original is assembly (the 128-bit paddsw).
-extern "C" void func_00233EF8(int count, const int* source, int* dest)
+extern "C" void MIXI_addbuffer(int count, const int* source, int* dest)
 {
     do {
         for (int i = 0; i < 16; i++) {
@@ -173,10 +173,10 @@ extern "C" int func_00233F80(void)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233BE8", func_00233F88);
+INCLUDE_ASM("_Unknown/tu_00233BE8", SNDPLATFORM_startvoices);
 #ifdef SKIP_ASM
 // Starts a sound's voices. header: a 16-bit value, the voice count and another byte.
-extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4, int arg5, int arg6,
+extern "C" int SNDPLATFORM_startvoices(int unused, int slot, int flags, int arg3, int arg4, int arg5, int arg6,
                              const unsigned char* header, int arg8, const int* data)
 {
     UnknownSoundVoice* voice = &sndgs.voices[slot];
@@ -194,11 +194,11 @@ extern "C" int func_00233F88(int unused, int slot, int flags, int arg3, int arg4
         }
         SNDPLATFORM_setpitch(voice->ids[0]);
         SNDPLATFORM_set3dpos(voice->ids[0]);
-        func_0022BD38(voice->ids[0], 0);
-        func_0022C2A0(voice->ids[0], arg3);
-        func_0022C368(voice->ids[0], arg4);
-        func_0022C428(voice->ids[0], arg5);
-        func_0022C520(voice->ids[0], arg6);
+        SNDPLATFORM_setfxlevel(voice->ids[0], 0);
+        SNDPLATFORM_timemult(voice->ids[0], arg3);
+        SNDPLATFORM_setclip(voice->ids[0], arg4);
+        SNDPLATFORM_lowpass(voice->ids[0], arg5);
+        SNDPLATFORM_highpass(voice->ids[0], arg6);
         for (i = 0; i < channel->count; i++) {
             MIX_play(voice->ids[i] - sndgs.base);
         }
@@ -215,12 +215,12 @@ extern "C" int func_00234160(void)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234168);
+INCLUDE_ASM("_Unknown/tu_00233BE8", SNDDRV_getmastervoice);
 #ifdef SKIP_ASM
 // 96.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Tried base + voice for the index: worse.
 // The voice that owns a voice (itself when it has no owner).
-extern "C" int func_00234168(int voice)
+extern "C" int SNDDRV_getmastervoice(int voice)
 {
     int index = voice + sndgs.base;
     int master = sndgs.voices[index].master;
@@ -228,12 +228,12 @@ extern "C" int func_00234168(int voice)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234198);
+INCLUDE_ASM("_Unknown/tu_00233BE8", SNDDRV_getsamplechan);
 #ifdef SKIP_ASM
 // 96.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Tried base + voice for the index: worse.
 // Which of its owner's extra channels a voice is (0 if none).
-extern "C" int func_00234198(int voice)
+extern "C" int SNDDRV_getsamplechan(int voice)
 {
     int index = voice + sndgs.base;
     int master = sndgs.voices[index].master;
@@ -258,11 +258,11 @@ extern "C" void func_00234210(void)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233BE8", func_00234218);
+INCLUDE_ASM("_Unknown/tu_00233BE8", SNDPKTPLAYI_voicetopackethandle);
 #ifdef SKIP_ASM
 // 94.7%: same logic, checked against the assembly; register choice and instruction order differ
 // The slot whose stream has this handle, or -1.
-extern "C" int func_00234218(int handle)
+extern "C" int SNDPKTPLAYI_voicetopackethandle(int handle)
 {
     for (int i = 0; i < 8; i++) {
         if (sndpps[i] != 0 && SNDVOICEI_get(*sndpps[i]) == handle) {

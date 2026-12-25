@@ -13,7 +13,7 @@ int ASYNCFILE_getstatus(int handle);
 int ASYNCFILE_cancel(int handle);
 int ASYNCFILE_release(int handle, void** out, int* size);
 
-// A block for asynchronous loads, allocated by func_001F34D8 (unnamed).
+// A block for asynchronous loads, allocated by allocAsyncData (unnamed).
 extern void* gAsyncData;
 
 INCLUDE_ASM("sound/asyncsys", __9cAsyncSysii);
@@ -32,9 +32,9 @@ cAsyncSys::~cAsyncSys()
 }
 #endif
 
-INCLUDE_ASM("sound/asyncsys", func_001F34D8__Fi);
+INCLUDE_ASM("sound/asyncsys", allocAsyncData__Fi);
 #ifdef SKIP_ASM
-void* func_001F34D8(int size)
+void* allocAsyncData(int size)
 {
     return gAsyncData = REAL__MEM_alloc("AsyncData", size, 0x10);
 }
@@ -175,11 +175,11 @@ INCLUDE_ASM("sound/asyncsys", ASYNCSYS_Busy__9cAsyncSys);
 
 INCLUDE_ASM("sound/asyncsys", _$_11cCircBuffer);
 
-INCLUDE_ASM("sound/asyncsys", func_001F43C0__FPv);
+INCLUDE_ASM("sound/asyncsys", asyncSysFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls
 // either copy: the destructors call __builtin_delete and __builtin_vec_delete.
-void func_001F43C0(void* block)
+void asyncSysFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -191,9 +191,9 @@ void func_001F43C0(void* block)
 }
 #endif
 
-INCLUDE_ASM("sound/asyncsys", func_001F4428__FPv);
+INCLUDE_ASM("sound/asyncsys", asyncSysFreeArray__FPv);
 #ifdef SKIP_ASM
-void func_001F4428(void* block)
+void asyncSysFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

@@ -1,19 +1,19 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
-extern "C" int func_0023B9EC(const void* data, int bytes); // a big-endian number
+extern "C" int getm(const void* data, int bytes); // a big-endian number
 #endif
 
-INCLUDE_ASM("realcore/codec/cmn/undxt", func_0023F310);
+INCLUDE_ASM("realcore/codec/cmn/undxt", UNDXT_decode);
 #ifdef SKIP_ASM
 // 41.6%: checked against the assembly; the same logic. Ours compiles the interpolation and the palette look-ups differently
 // Unpacks DXT1 data to 16-bit colours (bit 15 is the opaque bit) and returns the unpacked size. Without dest it
 // only returns the size. The two stored colours are written as they are.
-extern "C" int func_0023F310(const void* source, unsigned short* dest, int unpack)
+extern "C" int UNDXT_decode(const void* source, unsigned short* dest, int unpack)
 {
     const unsigned char* src = static_cast<const unsigned char*>(source);
-    int size = func_0023B9EC(src + 2, 3);
-    int width = func_0023B9EC(src + 6, 2);
+    int size = getm(src + 2, 3);
+    int width = getm(src + 6, 2);
     unsigned short colour[4];
 
     // retail tests the third argument, not dest

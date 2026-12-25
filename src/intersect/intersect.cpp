@@ -18,7 +18,7 @@
 extern tRaceRoster D_0027B810;
 
 float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
-t4Vector func_0021F788(const t4Matrix& m, const t4Vector& v);
+t4Vector intersectTransformVector(const t4Matrix& m, const t4Vector& v);
 #include "intersect/bxtree.h"
 
 // A hit as these tests copy it: this game names the instance by section and index (tIntersectInfo::Inst).
@@ -91,7 +91,7 @@ inline void invertRigid(t4Matrix& m)
     m.Rows[2].Vector.Y = swapped;
     t4Vector position = -m.Rows[3];
     position.Vector.W = 0.0f;
-    position = func_0021F788(m, position);
+    position = intersectTransformVector(m, position);
     position.Vector.W = 1.0f;
     m.Rows[3] = position;
 }
@@ -356,10 +356,10 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F668__FP11cCourseDataP19cWorldIntersectTypeP14tIntersectInfo);
+INCLUDE_ASM("intersect/intersect", testSolidHit__FP11cCourseDataP19cWorldIntersectTypeP14tIntersectInfo);
 #ifdef SKIP_ASM
 // Whether anything solid is hit (Tricky's func_0025C690). The hit names its instance by section and index here.
-bool func_0021F668(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info)
+bool testSolidHit(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info)
 {
     if (terrainIntersect(&gCourseData, test, info, 0) > 0.0f) {
         return true;
@@ -375,9 +375,9 @@ bool func_0021F668(cCourseData* table, cWorldIntersectType* test, tIntersectInfo
 #endif
 
 // The file's tail: its copies of inline functions.
-INCLUDE_ASM("intersect/intersect", func_0021F730__11cCourseDatai);
+INCLUDE_ASM("intersect/intersect", isSectionEmpty__11cCourseDatai);
 #ifdef SKIP_ASM
-bool cCourseData::func_0021F730(int index)
+bool cCourseData::isSectionEmpty(int index)
 {
     ASSERT(Header != 0);
     return Groups[index].Group == 0;
@@ -417,27 +417,27 @@ char* cBxCache::getData()
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F788__FRC8t4MatrixRC8t4Vector);
+INCLUDE_ASM("intersect/intersect", intersectTransformVector__FRC8t4MatrixRC8t4Vector);
 #ifdef SKIP_ASM
 // This file's out-of-line copies of two of the vector operators.
-t4Vector func_0021F788(const t4Matrix& m, const t4Vector& v)
+t4Vector intersectTransformVector(const t4Matrix& m, const t4Vector& v)
 {
     return m * v;
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F7C8__FRC8t4Vectorf);
+INCLUDE_ASM("intersect/intersect", intersectScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
-t4Vector func_0021F7C8(const t4Vector& v, float scale)
+t4Vector intersectScaleVector(const t4Vector& v, float scale)
 {
     return v * scale;
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F7F8__FPv);
+INCLUDE_ASM("intersect/intersect", intersectFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's two copies of the inline that frees a block: to the pool it came from, or to REAL.
-void func_0021F7F8(void* block)
+void intersectFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -449,9 +449,9 @@ void func_0021F7F8(void* block)
 }
 #endif
 
-INCLUDE_ASM("intersect/intersect", func_0021F860__FPv);
+INCLUDE_ASM("intersect/intersect", intersectFreeArray__FPv);
 #ifdef SKIP_ASM
-void func_0021F860(void* block)
+void intersectFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

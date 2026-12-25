@@ -32,9 +32,9 @@ extern int (*gType1EUnpacker)(const void* data, void* dest); // unpacks type 0x1
 
 extern "C" {
 void takeThreadLock(int mutex);
-void func_0023EA60(int mutex);
+void releaseThreadLock(int mutex);
 int createThreadLock(void);
-void func_0023EA58(int mutex);
+void destroyThreadLock(int mutex);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
 int FILESYS_open(const char* name, int mode, int priority, void* userdata);                    // FILESYS_open
@@ -49,17 +49,17 @@ int THREAD_iscurrent(void* thread);
 int SYNCTASK_run(int arg);
 void THREAD_yield(int ms);
 int unpackRefPack__FPCUcPci(const void* data, void* dest, int flag);
-int func_0023F310(const void* data, void* dest, int flag);
-int func_0023F678(const void* data, void* dest, int flag);
-int func_0023F100(const void* data, void* dest);
-unsigned int func_0023B9EC(const void* data, int bytes);
+int UNDXT_decode(const void* data, void* dest, int flag);
+int UNHUFF_decode(const void* data, void* dest, int flag);
+int UNBTREE_decode(const void* data, void* dest);
+unsigned int getm(const void* data, int bytes);
 
-void func_00235630(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req);
+void filequeuerequest(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req);
 void releaserequest(REQUESTSTRUCTtag* req);
-void func_002356E0(REQUESTSTRUCTtag* req);
-void func_00235778(int op, int result, void* data);
+void finishrequest(REQUESTSTRUCTtag* req);
+void loadclosecallback(int op, int result, void* data);
 void loadfileopencallback(int op, int result, void* data);
-void func_002360E8(int op, int result, void* data);
+void loadreadcallback(int op, int result, void* data);
 void loadfilesizecallback(int op, int result, void* data);
 void readfilereadcallback(int op, int result, void* data);
 }
@@ -76,7 +76,7 @@ inline REQUESTSTRUCTtag* queuefetch(REQUESTQUEUE* queue)
         req = queue->head;
         queue->head = req->nextreq;
     }
-    func_0023EA60(mutex);
+    releaseThreadLock(mutex);
     return req;
 }
 inline void newrequestid(REQUESTSTRUCTtag* req)
@@ -103,10 +103,10 @@ inline REQUESTSTRUCTtag* locaterequest(int id)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_00235630);
+INCLUDE_ASM("realcore/file/cmn/hlafile", filequeuerequest);
 #ifdef SKIP_ASM
 // Adds a request to the end of a queue.
-extern "C" void func_00235630(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req)
+extern "C" void filequeuerequest(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req)
 {
     takeThreadLock(mutex);
     if (queue->head == 0) {
@@ -116,7 +116,7 @@ extern "C" void func_00235630(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req)
     }
     queue->tail = req;
     req->nextreq = 0;
-    func_0023EA60(mutex);
+    releaseThreadLock(mutex);
 }
 #endif
 
@@ -130,23 +130,23 @@ extern "C" void releaserequest(REQUESTSTRUCTtag* req)
     }
     req->fop = 0;
     req->id &= 0xFF;
-    func_00235630(&freequeue, req);
+    filequeuerequest(&freequeue, req);
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_002356E0);
+INCLUDE_ASM("realcore/file/cmn/hlafile", finishrequest);
 #ifdef SKIP_ASM
 // 86.8%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Ends a request's file work: a cancelled request is released (unless its owner is releasing it), otherwise its
 // callback is told.
-extern "C" void func_002356E0(REQUESTSTRUCTtag* req)
+extern "C" void finishrequest(REQUESTSTRUCTtag* req)
 {
     req->fop = 0;
     takeThreadLock(mutex);
     int cancelflag = req->cancelflag;
     void (*callback)(int id) = req->callback;
     int releaseflag = req->releaseflag;
-    func_0023EA60(mutex);
+    releaseThreadLock(mutex);
     if (cancelflag != 0) {
         if (releaseflag == 0) {
             releaserequest(req);
@@ -158,15 +158,15 @@ extern "C" void func_002356E0(REQUESTSTRUCTtag* req)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_00235778);
+INCLUDE_ASM("realcore/file/cmn/hlafile", loadclosecallback);
 #ifdef SKIP_ASM
 // The close that ends a load has finished.
-extern "C" void func_00235778(int op, int result, void* data)
+extern "C" void loadclosecallback(int op, int result, void* data)
 {
     REQUESTSTRUCTtag* req = static_cast<REQUESTSTRUCTtag*>(data);
 
     FILESYS_completeop(req->fop);
-    func_002356E0(req);
+    finishrequest(req);
 }
 #endif
 
@@ -180,19 +180,19 @@ extern "C" void loadfileopencallback(int op, int result, void* data)
 
     req->fhandle = handle;
     if (handle == 0) {
-        func_002356E0(req);
+        finishrequest(req);
         return;
     }
     if (req->cancelflag != 0) {
         req->fop = FILESYS_close(handle, 99, req);
         if (req->fop != 0) {
-            FILESYS_callbackop(req->fop, func_00235778);
+            FILESYS_callbackop(req->fop, loadclosecallback);
         }
     } else if (req->loadaddr == 0) {
         req->fop = FILESYS_read(handle, req->foffset, req->destaddr,
                                  req->readsize > 0x8000 ? 0x8000 : req->readsize, 99, req);
         if (req->fop != 0) {
-            FILESYS_callbackop(req->fop, func_002360E8);
+            FILESYS_callbackop(req->fop, loadreadcallback);
         }
     } else {
         req->fop = FILESYS_size(handle, 99, req);
@@ -256,7 +256,7 @@ void ASYNCFILE_restore(void)
             }
         } while (busy);
         REAL__MEM_free(request);
-        func_0023EA58(mutex);
+        destroyThreadLock(mutex);
         request = 0;
     }
 }
@@ -362,7 +362,7 @@ void ASYNCFILE_setcallback(int id, void (*callback)(int id))
         takeThreadLock(mutex);
         int done = req->fop == 0;
         req->callback = callback;
-        func_0023EA60(mutex);
+        releaseThreadLock(mutex);
         if (done) {
             callback(id);
         }
@@ -378,7 +378,7 @@ int ASYNCFILE_getstatus(int handle)
     takeThreadLock(mutex);
     REQUESTSTRUCTtag* req = locaterequest(handle);
     int status = req != 0 ? req->fop == 0 : -1;
-    func_0023EA60(mutex);
+    releaseThreadLock(mutex);
     return status;
 }
 #endif
@@ -400,7 +400,7 @@ int ASYNCFILE_release(int handle, void** address, int* size)
             req->releaseflag = 1;
         }
     }
-    func_0023EA60(mutex);
+    releaseThreadLock(mutex);
     if (req == 0 || cancelflag != 0) {
         return -1;
     }
@@ -449,7 +449,7 @@ int ASYNCFILE_cancel(int handle)
             req->cancelflag = 1;
         }
     }
-    func_0023EA60(mutex);
+    releaseThreadLock(mutex);
     if (req == 0 || cancelflag != 0 || req->cancelflag == 0) {
         return -1;
     }
@@ -462,12 +462,12 @@ int ASYNCFILE_cancel(int handle)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_002360E8);
+INCLUDE_ASM("realcore/file/cmn/hlafile", loadreadcallback);
 #ifdef SKIP_ASM
 // 81.1%: checked against the assembly; the same logic. Ours ends in tail calls of FILESYS_callbackop where retail calls it
 // One block of a load has been read: queues the next block of at most 0x8000 bytes, or closes the file after a
 // short block or a cancel.
-extern "C" void func_002360E8(int op, int result, void* data)
+extern "C" void loadreadcallback(int op, int result, void* data)
 {
     REQUESTSTRUCTtag* req = static_cast<REQUESTSTRUCTtag*>(data);
     int size = FILESYS_completeop(req->fop);
@@ -477,7 +477,7 @@ extern "C" void func_002360E8(int op, int result, void* data)
     if (size < 0x8000 || req->cancelflag != 0) {
         req->fop = FILESYS_close(req->fhandle, 99, req);
         if (req->fop != 0) {
-            FILESYS_callbackop(req->fop, func_00235778);
+            FILESYS_callbackop(req->fop, loadclosecallback);
         }
     } else {
         req->foffset += size;
@@ -485,7 +485,7 @@ extern "C" void func_002360E8(int op, int result, void* data)
         req->fop = FILESYS_read(req->fhandle, req->foffset, req->destaddr,
                                  req->readsize > 0x8000 ? 0x8000 : req->readsize, 99, req);
         if (req->fop != 0) {
-            FILESYS_callbackop(req->fop, func_002360E8);
+            FILESYS_callbackop(req->fop, loadreadcallback);
         }
     }
 }
@@ -503,7 +503,7 @@ extern "C" void loadfilesizecallback(int op, int result, void* data)
     if (req->cancelflag != 0) {
         req->fop = FILESYS_close(req->fhandle, 99, req);
         if (req->fop != 0) {
-            FILESYS_callbackop(req->fop, func_00235778);
+            FILESYS_callbackop(req->fop, loadclosecallback);
         }
     } else {
         int memtype = req->readsize;
@@ -513,7 +513,7 @@ extern "C" void loadfilesizecallback(int op, int result, void* data)
         req->destaddr = buffer;
         req->fop = FILESYS_read(req->fhandle, req->foffset, buffer, 0x8000, 99, req);
         if (req->fop != 0) {
-            FILESYS_callbackop(req->fop, func_002360E8);
+            FILESYS_callbackop(req->fop, loadreadcallback);
         }
     }
 }
@@ -522,7 +522,7 @@ extern "C" void loadfilesizecallback(int op, int result, void* data)
 INCLUDE_ASM("realcore/file/cmn/hlafile", readfilereadcallback);
 #ifdef SKIP_ASM
 // 78.7%: checked against the assembly; the same logic. Ours ends in tail calls of FILESYS_callbackop where retail calls it
-// func_002360E8 for a read from a file that stays open: finishes instead of closing.
+// loadreadcallback for a read from a file that stays open: finishes instead of closing.
 extern "C" void readfilereadcallback(int op, int result, void* data)
 {
     REQUESTSTRUCTtag* req = static_cast<REQUESTSTRUCTtag*>(data);
@@ -531,7 +531,7 @@ extern "C" void readfilereadcallback(int op, int result, void* data)
     req->bytesread += size;
     req->destaddr += size;
     if (size < 0x8000 || req->cancelflag != 0) {
-        func_002356E0(req);
+        finishrequest(req);
     } else {
         req->foffset += size;
         req->readsize -= size;
@@ -557,7 +557,7 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
             result = unpackRefPack__FPCUcPci(data, dest, 1);
             break;
         case 0x18:
-            result = func_0023F310(data, dest, 1);
+            result = UNDXT_decode(data, dest, 1);
             break;
         case 0x1E:
             if (gType1EUnpacker != 0) {
@@ -567,10 +567,10 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
         case 0x30:
         case 0x32:
         case 0x34:
-            result = func_0023F678(data, dest, 1);
+            result = UNHUFF_decode(data, dest, 1);
             break;
         case 0x46:
-            result = func_0023F100(data, dest);
+            result = UNBTREE_decode(data, dest);
             break;
         }
     }
@@ -578,10 +578,10 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_00236440);
+INCLUDE_ASM("realcore/file/cmn/hlafile", FILE_unpack);
 #ifdef SKIP_ASM
 // The same as REAL__unpack_wrapper_.
-extern "C" int func_00236440(const unsigned char* data, void* dest)
+extern "C" int FILE_unpack(const unsigned char* data, void* dest)
 {
     int result = 0;
 
@@ -591,7 +591,7 @@ extern "C" int func_00236440(const unsigned char* data, void* dest)
             result = unpackRefPack__FPCUcPci(data, dest, 1);
             break;
         case 0x18:
-            result = func_0023F310(data, dest, 1);
+            result = UNDXT_decode(data, dest, 1);
             break;
         case 0x1E:
             if (gType1EUnpacker != 0) {
@@ -601,10 +601,10 @@ extern "C" int func_00236440(const unsigned char* data, void* dest)
         case 0x30:
         case 0x32:
         case 0x34:
-            result = func_0023F678(data, dest, 1);
+            result = UNHUFF_decode(data, dest, 1);
             break;
         case 0x46:
-            result = func_0023F100(data, dest);
+            result = UNBTREE_decode(data, dest);
             break;
         }
     }
@@ -632,7 +632,7 @@ extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
         case 0x32:
         case 0x34:
         case 0x46:
-            result = func_0023B9EC(data + 2, 3);
+            result = getm(data + 2, 3);
             break;
         }
     }
@@ -640,11 +640,11 @@ extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/hlafile", func_002365E8);
+INCLUDE_ASM("realcore/file/cmn/hlafile", FILE_unpacksizebytype);
 #ifdef SKIP_ASM
 // 42.4%: checked against the assembly; the same logic. Retail compiles the switch to compares, ours to a jump table; agrees with retail when run (100 trials, 22% covered)
 // The same as REAL__unpacksize_wrapper_.
-extern "C" int func_002365E8(const unsigned char* data)
+extern "C" int FILE_unpacksizebytype(const unsigned char* data)
 {
     int result = 0;
 
@@ -660,7 +660,7 @@ extern "C" int func_002365E8(const unsigned char* data)
         case 0x32:
         case 0x34:
         case 0x46:
-            result = func_0023B9EC(data + 2, 3);
+            result = getm(data + 2, 3);
             break;
         }
     }

@@ -10,7 +10,7 @@ extern const char D_002C5A30[]; // "null"
 
 int libc__strlen(const char* text); // strlen
 extern "C" {
-void func_0023DD38(char* dest, const char* format, va_list args);
+void REAL_vsprintf(char* dest, const char* format, va_list args);
 }
 
 #define ISDIGIT(c) (gCharClasses[static_cast<unsigned char>(c)] & 4)
@@ -25,11 +25,11 @@ enum {
 };
 #endif
 
-INCLUDE_ASM("realcore/std/cmn/vsprintf", func_0023DD38);
+INCLUDE_ASM("realcore/std/cmn/vsprintf", REAL_vsprintf);
 #ifdef SKIP_ASM
 // 63.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ; agrees with retail when run (100 trials, 15% covered)
 // The library's vsprintf. %c takes several characters packed in one word, %f a 16.16 fixed-point number, %b binary.
-extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
+extern "C" void REAL_vsprintf(char* dest, const char* format, va_list args)
 {
     const char* digits = D_002BE720;
     char buffer[0x104];
@@ -285,16 +285,16 @@ extern "C" void func_0023DD38(char* dest, const char* format, va_list args)
 }
 #endif
 
-INCLUDE_ASM("realcore/std/cmn/vsprintf", func_0023E498);
+INCLUDE_ASM("realcore/std/cmn/vsprintf", REAL_sprintf);
 #ifdef SKIP_ASM
 // 68.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The library's sprintf.
-extern "C" void func_0023E498(char* dest, const char* format, ...)
+extern "C" void REAL_sprintf(char* dest, const char* format, ...)
 {
     va_list args;
 
     va_start(args, format);
-    func_0023DD38(dest, format, args);
+    REAL_vsprintf(dest, format, args);
     va_end(args);
 }
 #endif

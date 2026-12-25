@@ -75,7 +75,7 @@ void renderFrontEnd(tFE3DModule* module);
 void func_001689B8(void* loader, int flags);
 int SYNCTASK_run(int mode);
 int MEM_totalunused(void);
-extern "C" void* func_0023BFF0(void* file, const char* name);
+extern "C" void* SHAPE_findentry(void* file, const char* name);
 cBoarder* __8cBoarder(void* memory);
 }
 extern char D_002B0070[];
@@ -193,8 +193,8 @@ INCLUDE_ASM("fe/fe3dmodule", __11tFE3DModule);
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
 tFE3DModule::tFE3DModule()
 {
-    Unknown498.func_001697D0();
-    Unknown4C8.func_001697D0();
+    Unknown498.init();
+    Unknown4C8.init();
     Unknown390 = 100.0f;
     Unknown394 = 0;
     Unknown3A4 = 0;
@@ -239,12 +239,12 @@ INCLUDE_ASM("fe/fe3dmodule", _$_11tFE3DModule);
 tFE3DModule::~tFE3DModule()
 {
     if (UnknownScreen488) {
-        UnknownScreen488->func_00170AA0();
+        UnknownScreen488->deactivate();
         delete UnknownScreen488;
         UnknownScreen488 = 0;
     }
     if (UnknownScreen48C) {
-        UnknownScreen48C->func_00170AA0();
+        UnknownScreen48C->deactivate();
         delete UnknownScreen48C;
         UnknownScreen48C = 0;
     }
@@ -292,10 +292,10 @@ int tFE3DModule::run()
         resetHistory();
         cFE3DScreen* screen = createScreen(0);
         UnknownScreen488 = screen;
-        screen->func_0016DE18();
+        screen->activate();
     }
     D_002852F8.endLoadModule();
-    D_00295E90.func_00168740();
+    D_00295E90.ModuleUploadTextures();
     D_002852F8.func_001839D0(1);
     Unknown8 = D_002852F8.Unknown6DC;
     int first = 1;
@@ -612,7 +612,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     if (black) {
         D_00295E90.SetDrawLayer(0x13);
         D_00295E90.SetBlendMode(3);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     } else if (fading) {
@@ -625,7 +625,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.CurrentView--;
     D_002913B0.setView(*D_00295E90.CurrentView);
     D_00295E90.SetAlphaSort(saved, 0);
-    D_00295E90.func_001689A8();
+    D_00295E90.ModuleDrawFrame();
 }
 #endif
 
@@ -662,9 +662,9 @@ INCLUDE_ASM("fe/fe3dmodule", switchScreen__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::switchScreen()
 {
-    func_00168128();
+    playScreenMusic();
     if (UnknownScreen488) {
-        UnknownScreen488->func_00170AA0();
+        UnknownScreen488->deactivate();
         delete UnknownScreen488;
         UnknownScreen488 = 0;
     }
@@ -706,10 +706,10 @@ extern "C" void drawFrameRate(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00167B88__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", initCamera__11tFE3DModule);
 #ifdef SKIP_ASM
 // 99%: the same code; check_func pairs the callee differently.
-void tFE3DModule::func_00167B88()
+void tFE3DModule::initCamera()
 {
     Unknown498.add(0);
     t3Vector v = matrixToAngles(&Unknown498.Current->Object->Unknown50);
@@ -726,7 +726,7 @@ INCLUDE_ASM("fe/fe3dmodule", loadFrontEnd);
 // and the lists.
 extern "C" void loadFrontEnd(tFE3DModule* module)
 {
-    D_00295E90.func_00168750(0);
+    D_00295E90.ModuleInitTextures(0);
     loadCourse(&gCourseData, -1);
     char* level = reinterpret_cast<char*>(&gCourseData);
     for (int i = 0; i < (*reinterpret_cast<int*>(level) ? *reinterpret_cast<int*>(level + 0xAE4) : 0); i++) {
@@ -756,14 +756,14 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
             }
         }
     }
-    module->func_00167B88();
+    module->initCamera();
     module->Unknown3CC.loadFont("data/fonts/smlfont.sfn", 0);
     module->Unknown434.loadFont("data/fonts/fehemi.sfn", 0);
     module->Unknown400.loadFont("data/fonts/locale.sfn", 0);
     module->Unknown400.ScaleX = 1.25f;
     module->Unknown400.ScaleY = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
-    SHAPE* shape = reinterpret_cast<SHAPE*>(func_0023BFF0(file, "blay"));
+    SHAPE* shape = reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay"));
     module->Unknown468 = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {
@@ -789,9 +789,9 @@ void tFE3DModule::unloadFrontEnd()
     freeCourse(&gCourseData);
     Unknown4C8.remAll();
     Unknown498.remAll();
-    D_00295E90.func_00168730();
+    D_00295E90.ModulePurgeTextures();
     if (UnknownScreen488) {
-        UnknownScreen488->func_00170AA0();
+        UnknownScreen488->deactivate();
         delete UnknownScreen488;
         UnknownScreen488 = 0;
     }
@@ -799,9 +799,9 @@ void tFE3DModule::unloadFrontEnd()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00167F88__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", updateCamera__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00167F88()
+void tFE3DModule::updateCamera()
 {
     if (!Unknown498.Unknown8) {
         Unknown498.updateAnims();
@@ -811,9 +811,9 @@ void tFE3DModule::func_00167F88()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00167FD8__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", updateObjects__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00167FD8()
+void tFE3DModule::updateObjects()
 {
     if (!Unknown4C8.Unknown8) {
         Unknown4C8.updateAnims();
@@ -878,9 +878,9 @@ void func_00168120()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168128__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", playScreenMusic__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168128()
+void tFE3DModule::playScreenMusic()
 {
     Unknown351 = 0;
     Unknown350 = 0;
@@ -1027,7 +1027,7 @@ void tFE3DModule::activateNextScreen()
     UnknownScreen48C = 0;
     ASSERT(Unknown494 < 2);
     Unknown46C = Unknown494;
-    UnknownScreen488->func_0016DE18();
+    UnknownScreen488->activate();
 }
 #endif
 
@@ -1065,7 +1065,7 @@ void tFE3DModule::returnToScreen(int screen)
     }
     resetHistory();
     UnknownScreen488 = createScreen(0);
-    UnknownScreen488->func_0016DE18();
+    UnknownScreen488->activate();
 }
 #endif
 
@@ -1088,7 +1088,7 @@ void tFE3DModule::pushHistory()
     ASSERT(gFE3DHistoryCount < 10);
     cFE3DScreen* screen = UnknownScreen488;
     int player = Unknown46C;
-    int selected = screen->func_0016F2D8(screen->getCursorId(player), player);
+    int selected = screen->getEntryIndex(screen->getCursorId(player), player);
     gFE3DHistory[gFE3DHistoryCount].Selected = selected;
     gFE3DHistory[gFE3DHistoryCount].Screen = UnknownScreen488->UnknownB38;
     gFE3DHistory[gFE3DHistoryCount].Player = player;
@@ -1114,33 +1114,33 @@ void c2DRender::setColour(const tRGB& colour)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168730__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", ModulePurgeTextures__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00168730()
+void cUnknown295E90::ModulePurgeTextures()
 {
     D_002913B0.PurgeTextures();
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168740__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", ModuleUploadTextures__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00168740()
+void cUnknown295E90::ModuleUploadTextures()
 {
     D_002913B0.UploadTextures();
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168750__14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", ModuleInitTextures__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00168750(int value)
+void cUnknown295E90::ModuleInitTextures(int value)
 {
     D_002913B0.InitTextures(value);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168760__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetTexture__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_00168760(cUnknown295E90* graphics, int textureId, int context)
+void moduleSetTexture(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -1150,68 +1150,68 @@ void func_00168760(cUnknown295E90* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168780__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetTextureClamp__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_00168780(cUnknown295E90* graphics, int value)
+void moduleSetTextureClamp(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168790__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetAlphaSort__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_00168790(cUnknown295E90* graphics, int value, int value2)
+void moduleSetAlphaSort(cUnknown295E90* graphics, int value, int value2)
 {
     D_002913B0.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001687A0__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetDrawLayer__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001687A0(cUnknown295E90* graphics, int layer)
+void moduleSetDrawLayer(cUnknown295E90* graphics, int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001687B0__FP14cUnknown295E90iif);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetPixelTest__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
-void func_001687B0(cUnknown295E90* graphics, int value, int value2, float f)
+void moduleSetPixelTest(cUnknown295E90* graphics, int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001687C0__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetDepthMask__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001687C0(cUnknown295E90* graphics, int value)
+void moduleSetDepthMask(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001687D0__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetBlendMode__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_001687D0(cUnknown295E90* graphics, int value)
+void moduleSetBlendMode(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001687E0__FP14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", moduleApplyView__FP14cUnknown295E90);
 #ifdef SKIP_ASM
-void func_001687E0(cUnknown295E90* graphics)
+void moduleApplyView(cUnknown295E90* graphics)
 {
     D_002913B0.ApplyView();
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001687F0);
+INCLUDE_ASM("fe/fe3dmodule", modulePopViewport);
 #ifdef SKIP_ASM
 // 92.9%: checked against the assembly; the prologue's saves and the view pointer's set-up are in another order;
 // two instructions short
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
-extern "C" void func_001687F0(cUnknown295E90* graphics)
+extern "C" void modulePopViewport(cUnknown295E90* graphics)
 {
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
@@ -1239,9 +1239,9 @@ extern "C" void func_001687F0(cUnknown295E90* graphics)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168900__14cUnknown295E90fff);
+INCLUDE_ASM("fe/fe3dmodule", ModuleSetViewportPerspective__14cUnknown295E90fff);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
+void cUnknown295E90::ModuleSetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
@@ -1252,9 +1252,9 @@ void cUnknown295E90::func_00168900(float fov, float zNear, float zFar)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168958__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dmodule", ModuleSetViewportWindow__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00168958(float x, float y, float w, float h)
+void cUnknown295E90::ModuleSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
@@ -1264,9 +1264,9 @@ void cUnknown295E90::func_00168958(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001689A8__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", ModuleDrawFrame__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001689A8()
+void cUnknown295E90::ModuleDrawFrame()
 {
     D_002913B0.DrawFrame();
 }
@@ -1284,10 +1284,10 @@ extern "C" void func_001689B8(void* loader, int flags)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_001689E0__FPv);
+INCLUDE_ASM("fe/fe3dmodule", moduleFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001689E0(void* block)
+void moduleFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

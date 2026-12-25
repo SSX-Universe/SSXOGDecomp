@@ -15,8 +15,8 @@ extern int D_002A3348[3];         // the delay lines of each stage
 extern SNDFXDELAY D_002A31B8[];
 
 extern "C" {
-void func_00233CC8(SNDFXDELAY* delay, int frames, const int* src, int* dest);
-void func_00233EF8(int frames, const int* src, int* dest); // adds
+void MIXI_combfilter(SNDFXDELAY* delay, int frames, const int* src, int* dest);
+void MIXI_addbuffer(int frames, const int* src, int* dest); // adds
 }
 #endif
 
@@ -91,7 +91,7 @@ extern "C" void MIX_create(MIXCONFIG* pmc)
     sndmix.smv = static_cast<SNDMIXVOICE*>(SNDMEMI_allocz(sndmix.mc.numvoices * sizeof(SNDMIXVOICE)));
     memset(sndmix.smv, 0, sndmix.mc.numvoices * sizeof(SNDMIXVOICE));
     MIXI_initunpack16();
-    func_00230130();
+    MIXI_initunpackxa();
     MIXI_initunpackmt();
     MIX_reset();
     for (i = 0; i < sndmix.mc.numoutputs; i++) {
@@ -127,12 +127,12 @@ extern "C" void MIX_destroy(void)
 }
 #endif
 
-INCLUDE_ASM("snd/mix/smixer", func_0022F290);
+INCLUDE_ASM("snd/mix/smixer", MIX_audioslice);
 #ifdef SKIP_ASM
 // 94.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Mixes one slice: every playing voice into the outputs and the effect send, then the effect, then each output to 16
 // bits, clearing its mix buffer for the next slice.
-extern "C" void func_0022F290(int frames, short** output)
+extern "C" void MIX_audioslice(int frames, short** output)
 {
     int voice;
     int i;
@@ -176,7 +176,7 @@ extern "C" void func_0022F290(int frames, short** output)
     }
     for (i = 0; i < sndmix.mc.numoutputs; i++) {
         MIXI_convertmixto16(frames, sndmix.pmixbuf[i], output[i]);
-        func_0022D8C8(sndmix.pmixbuf[i], frames * 4);
+        SNDI_memclear(sndmix.pmixbuf[i], frames * 4);
     }
 }
 #endif
@@ -186,7 +186,7 @@ INCLUDE_ASM("snd/mix/smixer", MIX_reset);
 extern "C" void MIX_reset(void)
 {
     sndmix.outputframeincr = 0x200;
-    sndmix.mix = func_00233820;
+    sndmix.mix = MIXI_mixscaled;
 }
 #endif
 
@@ -197,11 +197,11 @@ extern "C" void MIX_setresamplequality(int quality)
 }
 #endif
 
-INCLUDE_ASM("snd/mix/smixer", func_0022F4F8);
+INCLUDE_ASM("snd/mix/smixer", MIX_audio);
 #ifdef SKIP_ASM
 // 99.1%: same logic, checked against the assembly; register choice and instruction order differ
 // Mixes any number of frames, a slice of 256 at a time.
-extern "C" void func_0022F4F8(short** poutput, int frames)
+extern "C" void MIX_audio(short** poutput, int frames)
 {
     short* output[4];
     int i;
@@ -210,7 +210,7 @@ extern "C" void func_0022F4F8(short** poutput, int frames)
         output[i] = poutput[i];
     }
     while (frames > 0) {
-        func_0022F290(frames > 256 ? 256 : frames, output);
+        MIX_audioslice(frames > 256 ? 256 : frames, output);
         for (i = 0; i < sndmix.mc.numoutputs; i++) {
             output[i] = reinterpret_cast<short*>(reinterpret_cast<int>(output[i]) + sndmix.outputframeincr);
         }
@@ -307,7 +307,7 @@ extern "C" void MIX_stop(int voice)
 
     memset(gains, 0, sizeof(gains));
     SNDMIXVOICE* psmv = &sndmix.smv[voice];
-    func_0022F8C8(voice, 0.0f, gains);
+    MIX_setvol(voice, 0.0f, gains);
     SNDMIXI_volramp(psmv, 0x100);
     do {
         if (psmv->filterhead->restorefn != 0) {
@@ -323,11 +323,11 @@ extern "C" void MIX_stop(int voice)
 }
 #endif
 
-INCLUDE_ASM("snd/mix/smixer", func_0022F8C8);
+INCLUDE_ASM("snd/mix/smixer", MIX_setvol);
 #ifdef SKIP_ASM
 // 82.9%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets the level a voice ramps to, and with it its gain on each output; inaudible gains are made 0.
-extern "C" void func_0022F8C8(int voice, float level, const float* gains)
+extern "C" void MIX_setvol(int voice, float level, const float* gains)
 {
     SNDMIXVOICE* psmv = &sndmix.smv[voice];
 
@@ -344,9 +344,9 @@ extern "C" void func_0022F8C8(int voice, float level, const float* gains)
 }
 #endif
 
-INCLUDE_ASM("snd/mix/smixer", func_0022F970);
+INCLUDE_ASM("snd/mix/smixer", MIXI_calcwetgain);
 #ifdef SKIP_ASM
-extern "C" void func_0022F970(SNDMIXVOICE* psmv)
+extern "C" void MIXI_calcwetgain(SNDMIXVOICE* psmv)
 {
     psmv->fxgain = psmv->level * psmv->fxlevel * 1.5f;
 }
@@ -361,22 +361,22 @@ extern "C" void MIXI_stop(int voice)
 }
 #endif
 
-INCLUDE_ASM("snd/mix/smixer", func_0022F9C8);
+INCLUDE_ASM("snd/mix/smixer", MIXI_clearfx);
 #ifdef SKIP_ASM
 // Clears the effect send.
-extern "C" void func_0022F9C8(void)
+extern "C" void MIXI_clearfx(void)
 {
     D_002A1CC0.idle = 2000;
-    func_0022D8C8(D_002A1CC0.bus[0], sizeof(D_002A1CC0.bus[0]));
+    SNDI_memclear(D_002A1CC0.bus[0], sizeof(D_002A1CC0.bus[0]));
 }
 #endif
 
-INCLUDE_ASM("snd/mix/smixer", func_0022F9E0);
+INCLUDE_ASM("snd/mix/smixer", MIXI_rundelay);
 #ifdef SKIP_ASM
 // 95.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Runs the effect send through the delay lines, in three stages, and adds the result to the outputs; after 2000 slices
 // without input it does nothing.
-extern "C" void func_0022F9E0(int frames)
+extern "C" void MIXI_rundelay(int frames)
 {
     int* src = D_002A1CC0.bus[0];
     int* dest = D_002A1CC0.bus[0];
@@ -418,7 +418,7 @@ extern "C" void func_0022F9E0(int frames)
                 if (delay->outpos < n) {
                     n = delay->outpos;
                 }
-                func_00233CC8(delay, n, src + (frames - left), dest + (frames - left));
+                MIXI_combfilter(delay, n, src + (frames - left), dest + (frames - left));
                 delay->inpos -= n;
                 delay->outpos -= n;
                 left -= n;
@@ -427,21 +427,21 @@ extern "C" void func_0022F9E0(int frames)
     }
     for (i = 0; i < sndmix.mc.numoutputs; i++) {
         if ((i & 1) && D_002A3348[1] != 0) {
-            func_00233EF8(frames, D_002A1CC0.bus[2], sndmix.pmixbuf[i]);
+            MIXI_addbuffer(frames, D_002A1CC0.bus[2], sndmix.pmixbuf[i]);
         } else if (D_002A3348[2] != 0) {
-            func_00233EF8(frames, D_002A1CC0.bus[1], sndmix.pmixbuf[i]);
+            MIXI_addbuffer(frames, D_002A1CC0.bus[1], sndmix.pmixbuf[i]);
         } else {
-            func_00233EF8(frames, D_002A1CC0.bus[0], sndmix.pmixbuf[i]);
+            MIXI_addbuffer(frames, D_002A1CC0.bus[0], sndmix.pmixbuf[i]);
         }
     }
-    func_0022D8C8(D_002A1CC0.bus[0], frames * 4);
+    SNDI_memclear(D_002A1CC0.bus[0], frames * 4);
 }
 #endif
 
-INCLUDE_ASM("snd/mix/smixer", func_0022FCE0);
+INCLUDE_ASM("snd/mix/smixer", MIXI_fxsend);
 #ifdef SKIP_ASM
 // Adds a voice's frames to the effect send.
-extern "C" void func_0022FCE0(SNDMIXVOICE* psmv, int frames, short* src, int offset)
+extern "C" void MIXI_fxsend(SNDMIXVOICE* psmv, int frames, short* src, int offset)
 {
     if (psmv->fxgain != 0.0f) {
         sndmix.mix(frames, src, &D_002A1CC0.bus[0][offset], psmv->fxgain);
@@ -450,15 +450,15 @@ extern "C" void func_0022FCE0(SNDMIXVOICE* psmv, int frames, short* src, int off
 }
 #endif
 
-INCLUDE_ASM("snd/mix/smixer", func_0022FD38);
+INCLUDE_ASM("snd/mix/smixer", MIX_setfxlevel);
 #ifdef SKIP_ASM
 // Sets the level a voice sends to the effect.
-extern "C" void func_0022FD38(int voice, float level)
+extern "C" void MIX_setfxlevel(int voice, float level)
 {
     SNDMIXVOICE* psmv = &sndmix.smv[voice];
 
     psmv->fxlevel = level;
-    func_0022F970(psmv);
+    MIXI_calcwetgain(psmv);
 }
 #endif
 

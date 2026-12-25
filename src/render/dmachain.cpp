@@ -47,11 +47,11 @@ unsigned long* RebaseChainRefs(unsigned long* chain)
 }
 #endif
 
-INCLUDE_ASM("render/dmachain", func_00219068__FPUlii);
+INCLUDE_ASM("render/dmachain", fixupModelChain__FPUlii);
 #ifdef SKIP_ASM
 // The same walk for a model's chain: a REF tag that points at addrA or addrB becomes a call of one of the two VU1
 // microprograms and is counted into the CNT block before it; any other REF tag is rebased onto the chain start.
-unsigned long* func_00219068(unsigned long* chain, int addrA, int addrB)
+unsigned long* fixupModelChain(unsigned long* chain, int addrA, int addrB)
 {
     unsigned int programA = reinterpret_cast<unsigned int>(D_130) >> 3;
     unsigned int programB = reinterpret_cast<unsigned int>(D_1E0) >> 3;

@@ -16,7 +16,7 @@ class tUnknown1EAC20 {
 public:
     int getCount();
     cBoarderSequence* getNode(int index);
-    void func_001EACB0(tUnknown1EAC20* other); // takes the node out of the list
+    void removeNode(tUnknown1EAC20* other); // takes the node out of the list
     void insertBefore(tUnknown1EAC20* other);
     void removeAll();
     void initList();
@@ -58,7 +58,7 @@ public:
     cBoarderSequence* findState(int id);
     cBoarderSequence* getState(int id);
     void changeHeadingOffset(float amount);
-    void func_00148798(int value);
+    void setFlipped(int value);
     void clearHoldFrames();
     void clearHoldFramesOfType(int value);
     void clearAllExpired();

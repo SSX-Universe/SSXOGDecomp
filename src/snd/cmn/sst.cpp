@@ -444,10 +444,10 @@ extern "C" int SNDSTRM_purge(int handle)
     stream->Unknown16 = 0;
     stream->Unknown17 = 0;
     stream->state = 0;
-    func_0022D8C8(&stream->cursf, sizeof(SNDSAMPLEFORMAT));
-    func_0022D8C8(&stream->newsf, sizeof(SNDSAMPLEFORMAT));
-    func_0022D8C8(&stream->cursa, sizeof(SNDSAMPLEATTR));
-    func_0022D8C8(&stream->newsa, sizeof(SNDSAMPLEATTR));
+    SNDI_memclear(&stream->cursf, sizeof(SNDSAMPLEFORMAT));
+    SNDI_memclear(&stream->newsf, sizeof(SNDSAMPLEFORMAT));
+    SNDI_memclear(&stream->cursa, sizeof(SNDSAMPLEATTR));
+    SNDI_memclear(&stream->newsa, sizeof(SNDSAMPLEATTR));
     return 0;
 }
 #endif
@@ -546,10 +546,10 @@ extern "C" int SNDSTRMI_destroyall(void)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/sst", func_00226FF8);
+INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsecountchunk);
 #ifdef SKIP_ASM
 // An "SCCl" chunk: its value goes to the request being parsed.
-extern "C" void func_00226FF8(SNDSTREAMCHANNEL* stream, void* chunk)
+extern "C" void SNDSTRMI_parsecountchunk(SNDSTREAMCHANNEL* stream, void* chunk)
 {
     STREAM_release(stream->streamhandle, chunk);
     stream->Unknown00[stream->Unknown17].Unknown24 = static_cast<int*>(chunk)[2];
@@ -567,10 +567,10 @@ extern "C" void SNDSTRMI_parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/sst", func_00227168);
+INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseendchunk);
 #ifdef SKIP_ASM
 // The end chunk: on to the next request.
-extern "C" void func_00227168(SNDSTREAMCHANNEL* stream, void* chunk)
+extern "C" void SNDSTRMI_parseendchunk(SNDSTREAMCHANNEL* stream, void* chunk)
 {
     STREAM_release(stream->streamhandle, chunk);
     stream->Unknown17++;

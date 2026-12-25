@@ -3,18 +3,18 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern "C" int func_00230908(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+extern "C" int SFILTER_unpackpf(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 #endif
 
-INCLUDE_ASM("snd/mix/suppf", func_00230890);
+INCLUDE_ASM("snd/mix/suppf", SFILTER_unpackpfinit);
 #ifdef SKIP_ASM
-extern "C" void func_00230890(SFILTERNODE* node, UNPACKINITPARAMS* params)
+extern "C" void SFILTER_unpackpfinit(SFILTERNODE* node, UNPACKINITPARAMS* params)
 {
     UNPACKPFSTATE* state = reinterpret_cast<UNPACKPFSTATE*>(node);
 
-    state->sfn.filterfn = func_00230908;
-    state->channel = func_00234218(func_00234168(params->voice));
-    state->platchan = func_00234198(params->voice);
+    state->sfn.filterfn = SFILTER_unpackpf;
+    state->channel = SNDPKTPLAYI_voicetopackethandle(SNDDRV_getmastervoice(params->voice));
+    state->platchan = SNDDRV_getsamplechan(params->voice);
     state->totalframes = -1;
     state->psample = 0;
     state->curframe = 0;
@@ -23,11 +23,11 @@ extern "C" void func_00230890(SFILTERNODE* node, UNPACKINITPARAMS* params)
 }
 #endif
 
-INCLUDE_ASM("snd/mix/suppf", func_00230908);
+INCLUDE_ASM("snd/mix/suppf", SFILTER_unpackpf);
 #ifdef SKIP_ASM
 // 43.7%: same logic, checked against the assembly; register choice and instruction order differ
 // Reads 16-bit PCM from a packet player's packets.
-extern "C" int func_00230908(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_unpackpf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKPFSTATE* state = reinterpret_cast<UNPACKPFSTATE*>(node);
     int packetframes;
@@ -42,7 +42,7 @@ extern "C" int func_00230908(SFILTERNODE* node, int frames, short* temp, short* 
                 reinterpret_cast<const short*>(SNDPKTPLAYI_get(state->channel, state->platchan, &packetframes));
             if (state->psample == 0) {
                 if (state->played != 0) {
-                    func_0022D8C8(out, frames * 4);
+                    SNDI_memclear(out, frames * 4);
                 }
                 break;
             }

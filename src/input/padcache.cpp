@@ -346,10 +346,10 @@ cPadDevice::~cPadDevice()
 #endif
 
 
-INCLUDE_ASM("input/padcache", func_00182978__FPv);
+INCLUDE_ASM("input/padcache", padCacheFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_00182978(void* block)
+void padCacheFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -362,10 +362,10 @@ void func_00182978(void* block)
 #endif
 
 
-INCLUDE_ASM("input/padcache", func_001829E0__FPv);
+INCLUDE_ASM("input/padcache", padCacheFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001829E0(void* block)
+void padCacheFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

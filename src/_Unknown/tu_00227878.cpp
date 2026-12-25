@@ -65,12 +65,12 @@ extern SNDGRAPH* gSndGraphs[8];
 extern "C" {
 char* libc__strcpy_newlib_(char* to, const char* from);
 int SNDI_getb(const void* src, int size); // reads size bytes, the low one first
-int func_0022E9E0(int stream, int holdtime, const char* name, int offset);
-void func_00227878(int index);
-void func_00228378(void);
-int func_00228290(void);
+int SNDSTRM_replacefile(int stream, int holdtime, const char* name, int offset);
+void SNDGRAPH_queuenext(int index);
+void SNDGRAPH_server(void);
+int SNDGRAPH_destroyall(void);
 int SNDSTRM_overhead(int requests, int packets);
-int func_002281C0(int index);
+int SNDGRAPH_destroy(int index);
 }
 
 static inline SNDGRAPH* getgraph(int index)
@@ -110,10 +110,10 @@ static inline int ispieceover(SNDGRAPH* graph)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00227878);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_queuenext);
 #ifdef SKIP_ASM
 // Picks the next node (the jump asked for, else a transition for the key once the repeats are done) and queues it.
-extern "C" void func_00227878(int index)
+extern "C" void SNDGRAPH_queuenext(int index)
 {
     SNDGRAPH* graph = gSndGraphs[index];
     int request;
@@ -160,11 +160,11 @@ extern "C" void func_00227878(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00227B10);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_play);
 #ifdef SKIP_ASM
 // 72.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Creates a graph player in a buffer, which also holds its stream, and queues the start node.
-extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadtime, SNDPLAYOPTS* opts, int requests,
+extern "C" int SNDGRAPH_play(SNDGRAPHHEADER* header, const char* name, int leadtime, SNDPLAYOPTS* opts, int requests,
                              int packets, void* buffer, int size)
 {
     SNDGRAPH* graph;
@@ -223,17 +223,17 @@ extern "C" int func_00227B10(SNDGRAPHHEADER* header, const char* name, int leadt
     }
     gSndGraphs[index] = graph;
     if (numgraphs() == 1) {
-        iSNDserveraddclient(reinterpret_cast<void (*)()>(func_00228378));
-        sndgs.UnknownE0 = reinterpret_cast<void (*)()>(func_00228290);
+        iSNDserveraddclient(reinterpret_cast<void (*)()>(SNDGRAPH_server));
+        sndgs.UnknownE0 = reinterpret_cast<void (*)()>(SNDGRAPH_destroyall);
     }
     return index;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00227DA8);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_gotokey);
 #ifdef SKIP_ASM
 // Jumps to the node the table gives for a key, at once.
-extern "C" int func_00227DA8(int index, int key)
+extern "C" int SNDGRAPH_gotokey(int index, int key)
 {
     SNDGRAPH* graph;
     int node;
@@ -248,7 +248,7 @@ extern "C" int func_00227DA8(int index, int key)
     }
     SNDSYS_entercritical();
     node = graph->jumptable[graph->nodes[graph->current].row * graph->header->numkeys + key];
-    request = func_0022E9E0(graph->stream, 100, graph->name, SNDI_getb(&graph->offsets[node], 4));
+    request = SNDSTRM_replacefile(graph->stream, 100, graph->name, SNDI_getb(&graph->offsets[node], 4));
     graph->request = request;
     if (request >= 0) {
         graph->current = node;
@@ -272,9 +272,9 @@ extern "C" int func_00227DA8(int index, int key)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00227F00);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_overhead);
 #ifdef SKIP_ASM
-extern "C" int func_00227F00(int requests, int packets)
+extern "C" int SNDGRAPH_overhead(int requests, int packets)
 {
     int size = SNDSTRM_overhead(requests, packets) + 0xB0;
 
@@ -282,9 +282,9 @@ extern "C" int func_00227F00(int requests, int packets)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00227F30);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_setleadtime);
 #ifdef SKIP_ASM
-extern "C" int func_00227F30(int index, int leadtime)
+extern "C" int SNDGRAPH_setleadtime(int index, int leadtime)
 {
     SNDGRAPH* graph;
 
@@ -300,10 +300,10 @@ extern "C" int func_00227F30(int index, int leadtime)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00227F80);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_getplayingnode);
 #ifdef SKIP_ASM
 // The node playing and that piece's length in milliseconds.
-extern "C" int func_00227F80(int index, int* out)
+extern "C" int SNDGRAPH_getplayingnode(int index, int* out)
 {
     SNDGRAPH* graph;
     SNDSTREAMSTATUS stream;
@@ -341,9 +341,9 @@ done:
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00228098);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_getstream);
 #ifdef SKIP_ASM
-extern "C" int func_00228098(int index)
+extern "C" int SNDGRAPH_getstream(int index)
 {
     SNDGRAPH* graph;
 
@@ -358,9 +358,9 @@ extern "C" int func_00228098(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_002280E8);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_setkey);
 #ifdef SKIP_ASM
-extern "C" int func_002280E8(int index, int key)
+extern "C" int SNDGRAPH_setkey(int index, int key)
 {
     SNDGRAPH* graph;
 
@@ -376,10 +376,10 @@ extern "C" int func_002280E8(int index, int key)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00228138);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_jump);
 #ifdef SKIP_ASM
 // Asks for a jump.
-extern "C" int func_00228138(int index, int node, int mode)
+extern "C" int SNDGRAPH_jump(int index, int node, int mode)
 {
     SNDGRAPH* graph;
 
@@ -406,10 +406,10 @@ extern "C" int func_00228138(int index, int node, int mode)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_002281C0);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_destroy);
 #ifdef SKIP_ASM
 // 95.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" int func_002281C0(int index)
+extern "C" int SNDGRAPH_destroy(int index)
 {
     SNDGRAPH* graph;
 
@@ -423,56 +423,56 @@ extern "C" int func_002281C0(int index)
     gSndGraphs[index] = 0;
     SNDSTRM_destroy(graph->stream);
     if (numgraphs() == 0) {
-        iSNDserverremoveclient(reinterpret_cast<void (*)()>(func_00228378));
+        iSNDserverremoveclient(reinterpret_cast<void (*)()>(SNDGRAPH_server));
         sndgs.UnknownE0 = 0;
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00228290);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_destroyall);
 #ifdef SKIP_ASM
-extern "C" int func_00228290(void)
+extern "C" int SNDGRAPH_destroyall(void)
 {
     int i;
 
     for (i = 0; i < 8; i++) {
-        func_002281C0(i);
+        SNDGRAPH_destroy(i);
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_002282C8);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_getgraph);
 #ifdef SKIP_ASM
-extern "C" SNDGRAPH* func_002282C8(int index)
+extern "C" SNDGRAPH* SNDGRAPH_getgraph(int index)
 {
     return getgraph(index);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_002282F0);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_ispieceover);
 #ifdef SKIP_ASM
 // 96.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
-extern "C" int func_002282F0(SNDGRAPH* graph)
+extern "C" int SNDGRAPH_ispieceover(SNDGRAPH* graph)
 {
     return ispieceover(graph);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00228340);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_numgraphs);
 #ifdef SKIP_ASM
-extern "C" int func_00228340(void)
+extern "C" int SNDGRAPH_numgraphs(void)
 {
     return numgraphs();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", func_00228378);
+INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_server);
 #ifdef SKIP_ASM
 // 53.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The graphs' server: queues the next piece of each that is running low.
-extern "C" void func_00228378(void)
+extern "C" void SNDGRAPH_server(void)
 {
     int i;
 
@@ -483,7 +483,7 @@ extern "C" void func_00228378(void)
         if (graph != 0 && !graph->ended && ispieceover(graph)) {
             SNDSTRM_status(graph->stream, &status);
             if (status.timebuffered < graph->leadtime) {
-                func_00227878(i);
+                SNDGRAPH_queuenext(i);
             }
         }
     }

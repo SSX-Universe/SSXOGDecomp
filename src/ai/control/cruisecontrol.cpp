@@ -22,72 +22,72 @@ void cSpinControl::func_00102800()
 {
     cBoarderAnim* animation = &Unknown46C0;
     animation->Unknown018 = Unknown464->Unknown0E[12] * 0.6741781f * (1.0f / 255.0f) + 0.5449139f;
-    switch (animation->func_001512F0(0)) {
+    switch (animation->startIdle(0)) {
     case 0x227:
-        Unknown46C0.func_001514E0(0x237, 0, 5);
+        Unknown46C0.startBackwardFast(0x237, 0, 5);
         break;
     case 0x226:
-        Unknown46C0.func_001514E0(0x236, 0, 5);
+        Unknown46C0.startBackwardFast(0x236, 0, 5);
         break;
     case 0x228:
-        Unknown46C0.func_001514E0(0x238, 0, 5);
+        Unknown46C0.startBackwardFast(0x238, 0, 5);
         break;
     case 0x229:
-        Unknown46C0.func_001514E0(0x239, 0, 5);
+        Unknown46C0.startBackwardFast(0x239, 0, 5);
         break;
     case 0x22A:
-        Unknown46C0.func_001514E0(0x23A, 0, 5);
+        Unknown46C0.startBackwardFast(0x23A, 0, 5);
         break;
     case 0x22B:
-        Unknown46C0.func_001514E0(0x23B, 0, 5);
+        Unknown46C0.startBackwardFast(0x23B, 0, 5);
         break;
     case 0x22D:
-        Unknown46C0.func_001514E0(0x23D, 0, 5);
+        Unknown46C0.startBackwardFast(0x23D, 0, 5);
         break;
     case 0x270:
-        Unknown46C0.func_001514E0(0x23D, 0, 5);
+        Unknown46C0.startBackwardFast(0x23D, 0, 5);
         break;
     case 0x272:
-        Unknown46C0.func_001514E0(0x237, 0, 5);
+        Unknown46C0.startBackwardFast(0x237, 0, 5);
         break;
     case 0x273:
-        Unknown46C0.func_001514E0(0x236, 0, 5);
+        Unknown46C0.startBackwardFast(0x236, 0, 5);
         break;
     case 0x274:
-        Unknown46C0.func_001514E0(0x23D, 0, 5);
+        Unknown46C0.startBackwardFast(0x23D, 0, 5);
         break;
     case 0x276:
-        Unknown46C0.func_001514E0(0x237, 0, 5);
+        Unknown46C0.startBackwardFast(0x237, 0, 5);
         break;
     case 0x277:
-        Unknown46C0.func_001514E0(0x236, 0, 5);
+        Unknown46C0.startBackwardFast(0x236, 0, 5);
         break;
     case 0x22F:
-        Unknown46C0.func_001514E0(0x237, 0, 5);
+        Unknown46C0.startBackwardFast(0x237, 0, 5);
         break;
     case 0x22E:
-        Unknown46C0.func_001514E0(0x236, 0, 5);
+        Unknown46C0.startBackwardFast(0x236, 0, 5);
         break;
     case 0x230:
-        Unknown46C0.func_001514E0(0x238, 0, 5);
+        Unknown46C0.startBackwardFast(0x238, 0, 5);
         break;
     case 0x231:
-        Unknown46C0.func_001514E0(0x239, 0, 5);
+        Unknown46C0.startBackwardFast(0x239, 0, 5);
         break;
     case 0x232:
-        Unknown46C0.func_001514E0(0x23A, 0, 5);
+        Unknown46C0.startBackwardFast(0x23A, 0, 5);
         break;
     case 0x233:
-        Unknown46C0.func_001514E0(0x23B, 0, 5);
+        Unknown46C0.startBackwardFast(0x23B, 0, 5);
         break;
     case 0x22C:
     case 0x234:
     case 0x271:
     case 0x275:
-        Unknown46C0.func_001514E0(0x23C, 0, 5);
+        Unknown46C0.startBackwardFast(0x23C, 0, 5);
         break;
     case 0x235:
-        Unknown46C0.func_001514E0(0x23D, 0, 5);
+        Unknown46C0.startBackwardFast(0x23D, 0, 5);
         break;
     }
     Unknown46C0.Unknown018 = 1.0f;
@@ -495,7 +495,7 @@ void cJumpControl::update(const tControlCmd& cmd)
     if (Crouch.X == 0.0f) {
         applyJumpPop(630.8786f);
         setMotionState(MS_Air);
-        func_00111500();
+        releaseJump();
     } else {
         setupLean(0.0f);
     }
@@ -584,7 +584,7 @@ void cLandNormalControl::gainFocus(int previous)
         // The word at 0x170 (boarderstate.h has it as the float Unknown1E0) holds an enum.
         if (*reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) != 0) {
             cRiderAnim* player = Unknown6CF4;
-            player->CurrentAnimID = func_001486C8(&player->List);
+            player->CurrentAnimID = removeCategory6Clips(&player->List);
         }
         unsigned int mask = 0x1FFE;
         *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_7;
@@ -685,7 +685,7 @@ void cPrewindControl::gainFocus(int previous)
     Lean.RateSlide(0.0f, 6.6666665f);
     Brake.clear();
     cRiderAnim* player = Unknown6CF4;
-    player->CurrentAnimID = func_001486C8(&player->List);
+    player->CurrentAnimID = removeCategory6Clips(&player->List);
     *reinterpret_cast<eRiderUnknown170*>(&Unknown1E0) = kRiderUnknown170_0;
     Unknown6CF4->play(0x46, 0, 5);
     cPrewindControlState::Unknown0C = 0;
@@ -728,7 +728,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
                 PrewindFlip.clear();
             }
         }
-        Unknown6CF4->func_001504A8();
+        Unknown6CF4->playPrewind();
         setControlState(0xA);
         return;
     } else {

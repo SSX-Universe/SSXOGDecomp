@@ -4,16 +4,16 @@
 #include "memclass.h"
 extern int gHeapCheckError; // why the last heap check failed
 extern "C" {
-int func_0023BFE8(const void* address, int size, int flags);
-int func_0023B9EC(const void* data, int bytes);
+int MEM_validaddress(const void* address, int size, int flags);
+int getm(const void* data, int bytes);
 }
 #endif
 
-INCLUDE_ASM("mem/memvalid", func_0023B4D8);
+INCLUDE_ASM("mem/memvalid", MEM_checkblock);
 #ifdef SKIP_ASM
 // 85.6%: checked against the assembly; the same logic. Registers and the layout of the returns differ
 // Checks one block header: 0 when it is damaged, 2 for an end block, 1 otherwise.
-extern "C" int func_0023B4D8(MEMBLOCK* block)
+extern "C" int MEM_checkblock(MEMBLOCK* block)
 {
     unsigned int signature = block->signature;
     int result = 0;
@@ -29,7 +29,7 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
             FREEBLOCK* other = free->nextfree;
             int ok = 0;
 
-            if (func_0023BFE8(other, sizeof(FREEBLOCK), 0) &&
+            if (MEM_validaddress(other, sizeof(FREEBLOCK), 0) &&
                 (other->signature == signature || other->signature == 0x4253)) {
                 ok = 1;
             } else {
@@ -40,7 +40,7 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
                 int both = 0;
 
                 other = free->prevfree;
-                if (func_0023BFE8(other, sizeof(FREEBLOCK), 0) &&
+                if (MEM_validaddress(other, sizeof(FREEBLOCK), 0) &&
                     (other->signature == 0x4246 || other->signature == 0x4253)) {
                     both = 1;
                 } else {
@@ -53,7 +53,7 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
         if (!(block->type & 0x200)) {
             return 2;
         }
-        if (func_0023B9EC(reinterpret_cast<char*>(block) + block->size + sizeof(MEMBLOCK), 4) == 0x42454E44) {
+        if (getm(reinterpret_cast<char*>(block) + block->size + sizeof(MEMBLOCK), 4) == 0x42454E44) {
             return 1;
         }
         gHeapCheckError = 3;
@@ -64,11 +64,11 @@ extern "C" int func_0023B4D8(MEMBLOCK* block)
 }
 #endif
 
-INCLUDE_ASM("mem/memvalid", func_0023B638);
+INCLUDE_ASM("mem/memvalid", MEM_validateclass);
 #ifdef SKIP_ASM
 // 80.5%: checked against the assembly; the same logic. The layout of the block checks differs
 // Walks a class's blocks and free list; 0 when something doesn't link up.
-extern "C" int func_0023B638(int classID)
+extern "C" int MEM_validateclass(int classID)
 {
     MEMCLASS* mem = memclass[classID & 0xF];
     if (mem->mutex) {
@@ -79,7 +79,7 @@ extern "C" int func_0023B638(int classID)
 
     do {
         ok = 0;
-        if (func_0023B4D8(block)) {
+        if (MEM_checkblock(block)) {
             int linked = 0;
 
             ok = 1;
@@ -135,22 +135,22 @@ extern "C" int func_0023B638(int classID)
         ok = closed;
     }
     if (mem->mutex) {
-        func_0023EA60(mem->mutex);
+        releaseThreadLock(mem->mutex);
     }
     return ok;
 }
 #endif
 
-INCLUDE_ASM("mem/memvalid", func_0023B858);
+INCLUDE_ASM("mem/memvalid", MEM_validate);
 #ifdef SKIP_ASM
 // Checks every class.
-extern "C" int func_0023B858(void)
+extern "C" int MEM_validate(void)
 {
     int ok = 1;
 
     for (int i = 0; i < 16 && ok; i++) {
         if (memclass[i] != 0) {
-            ok = func_0023B638(i);
+            ok = MEM_validateclass(i);
         }
     }
     return ok;

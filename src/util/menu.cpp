@@ -17,7 +17,7 @@
 int libc__strlen(const char* text); // the length of a text
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
-void func_0023E498(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
+void REAL_sprintf(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
 }
 
 void drawBox(tRect rect, tRGB colour, int);
@@ -1128,7 +1128,7 @@ void cIntMenuItem::render(tRect rect)
 {
     char text[100];
 
-    func_0023E498(text, "%d", *Value);
+    REAL_sprintf(text, "%d", *Value);
     textRender(rect, Caption, 0, text);
 }
 #endif
@@ -1755,7 +1755,7 @@ INCLUDE_ASM("util/menu", drawBox__FG5tRectG4tRGBi);
 void drawBox(tRect rect, tRGB colour, int)
 {
     D_00295E90.SetDrawLayer(0xB);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(colour, 0.5f);
     gShapeRenderer.drawRect(rect);
@@ -1788,7 +1788,7 @@ INCLUDE_ASM("util/menu", renderUpArrow__5cMenuRC5tRect);
 void cMenu::renderUpArrow(const tRect& rect)
 {
     drawBox(rect, kFocusItemBoxColour, 1);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.setColour(kItemTextColour);
     gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + rect.H - 4.0f, rect.X + rect.W * 0.5f, rect.Y + 4.0f);
@@ -1803,7 +1803,7 @@ INCLUDE_ASM("util/menu", renderDownArrow__5cMenuRC5tRect);
 void cMenu::renderDownArrow(const tRect& rect)
 {
     drawBox(rect, kFocusItemBoxColour, 1);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.setColour(kItemTextColour);
     gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + 4.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f);
@@ -1952,12 +1952,12 @@ void cColorMenuItem::render(tRect rect)
     gShapeRenderer.setColour(textColour);
     getFont()->text(rect.X + 10, rect.Y + 1, D_002B4B38[Adjust]);
     char text[16];
-    func_0023E498(text, "%d", static_cast<int>((*Color)[Adjust] * 255.99f));
+    REAL_sprintf(text, "%d", static_cast<int>((*Color)[Adjust] * 255.99f));
     cFont* font = getFont();
     ASSERT(font);
     font->text(valueX - font->textExtent(text, 0, 1.0f), rect.Y + 1, text);
 
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
     tRect bar(barX, rect.Y + rect.H - 13, 0xB6, 11);
     tRGB from = *Color;
@@ -1992,7 +1992,7 @@ void cRGBTitleMenuItem::render(tRect rect)
 {
     textRender(rect, Caption, 0, 0);
     gShapeRenderer.setColour(*Color);
-    D_00295E90.func_0011ECD8(-1, 1);
+    D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.drawRect(tRect(rect.X + rect.W - 0x21, rect.Y + 4, 0x17, 0x17));
 }
@@ -2010,18 +2010,18 @@ INCLUDE_ASM("util/menu", drawRect__9c2DRenderRC5tRect);
 INCLUDE_ASM("util/menu", setColour__9c2DRenderG4tRGBf);
 
 
-INCLUDE_ASM("util/menu", func_00193050__9c2DRenderRC4tRGB);
+INCLUDE_ASM("util/menu", menuSetColourStruct__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
 // A copy of the function that sets the colour from a tRGB; nothing calls it.
-void c2DRender::func_00193050(const tRGB& colour)
+void c2DRender::menuSetColourStruct(const tRGB& colour)
 {
     setColour(colour.R, colour.G, colour.B);
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_00193060__14cUnknown295E90ii);
+INCLUDE_ASM("util/menu", menuSetTexture__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00193060(int textureId, int context)
+void cUnknown295E90::menuSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -2031,25 +2031,25 @@ void cUnknown295E90::func_00193060(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_00193080__14cUnknown295E90i);
+INCLUDE_ASM("util/menu", menuSetDrawLayer__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00193080(int layer)
+void cUnknown295E90::menuSetDrawLayer(int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_00193090__14cUnknown295E90iif);
+INCLUDE_ASM("util/menu", menuSetPixelTest__14cUnknown295E90iif);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00193090(int value, int value2, float f)
+void cUnknown295E90::menuSetPixelTest(int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_001930A0__14cUnknown295E90i);
+INCLUDE_ASM("util/menu", menuSetBlendMode__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001930A0(int value)
+void cUnknown295E90::menuSetBlendMode(int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
@@ -2149,10 +2149,10 @@ INCLUDE_ASM("util/menu", getID__9cMenuItem);
 
 INCLUDE_ASM("util/menu", setID__9cMenuItemi);
 
-INCLUDE_ASM("util/menu", func_00193330__FPv);
+INCLUDE_ASM("util/menu", menuFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete, once more: the block goes back to the pool it lies in.
-void func_00193330(void* block)
+void menuFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -2164,9 +2164,9 @@ void func_00193330(void* block)
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_00193398__9c2DRenderffff);
+INCLUDE_ASM("util/menu", menuSetColourValues__9c2DRenderffff);
 #ifdef SKIP_ASM
-void c2DRender::func_00193398(float a, float r, float g, float b)
+void c2DRender::menuSetColourValues(float a, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = a;
@@ -2176,9 +2176,9 @@ void c2DRender::func_00193398(float a, float r, float g, float b)
 }
 #endif
 
-INCLUDE_ASM("util/menu", func_001933D8__9c2DRenderfff);
+INCLUDE_ASM("util/menu", menuSetColourRgb__9c2DRenderfff);
 #ifdef SKIP_ASM
-void c2DRender::func_001933D8(float r, float g, float b)
+void c2DRender::menuSetColourRgb(float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = 1.0f;

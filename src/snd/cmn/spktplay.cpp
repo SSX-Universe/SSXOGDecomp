@@ -38,7 +38,7 @@ extern SNDPACKETCHAN* sndpps[8];
 extern "C" {
 int func_00233F78(void);                     // the platform's part of a packet player's memory
 int func_00233F80(int channel, void* mem);   // sets it up
-int func_00233F88(int channel, int voice, int rendermode, int timemult, int pad2, int lowpass, int highpass,
+int SNDPLATFORM_startvoices(int channel, int voice, int rendermode, int timemult, int pad2, int lowpass, int highpass,
                   SNDSAMPLEFORMAT* format, unsigned short* azimuth, void** ptsdata); // starts it
 void func_00234160(int channel);             // and takes it down
 int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end);
@@ -158,7 +158,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         iSNDcalcpitch(voice);
         iSNDcalcvol(voice);
         SNDI_calcfxlevel(0, voice);
-        int error = func_00233F88(channel, voice, rendermode, options->timemult, options->pad2,
+        int error = SNDPLATFORM_startvoices(channel, voice, rendermode, options->timemult, options->pad2,
                                   options->lowpasscutoff, options->highpasscutoff, format, attr->azimuth,
                                   attr->ptsdata);
         if (error >= 0) {
@@ -372,9 +372,9 @@ extern "C" int SNDPKTPLAY_framesoutstanding(int chan)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/spktplay", func_0022E820);
+INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_framesoutstanding);
 #ifdef SKIP_ASM
-extern "C" int func_0022E820(int chan)
+extern "C" int SNDPKTPLAYI_framesoutstanding(int chan)
 {
     if (!sndgs.installed) {
         return -10;
@@ -442,10 +442,10 @@ extern "C" SNDSTREAMREQUEST* SNDSTRMI_getrequestptr(int request)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/spktplay", func_0022E9E0);
+INCLUDE_ASM("snd/cmn/spktplay", SNDSTRM_replacefile);
 #ifdef SKIP_ASM
 // Replaces whatever the stream has queued with a file.
-extern "C" int func_0022E9E0(int stream, int holdtime, const char* name, int offset)
+extern "C" int SNDSTRM_replacefile(int stream, int holdtime, const char* name, int offset)
 {
     SNDSTRM_purge(stream);
     return SNDSTRM_queuefile(stream, holdtime, name, offset);

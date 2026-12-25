@@ -13,7 +13,7 @@
 
 #ifdef SKIP_ASM
 // The sort the draw list goes through (not decompiled).
-extern "C" void func_0023BD40(int count, int* keys, int* temp);
+extern "C" void SORT_radix(int count, int* keys, int* temp);
 // memmove
 extern "C" void MEM_move(void* dest, const void* source, int size);
 // The game's printf.
@@ -1451,12 +1451,12 @@ INCLUDE_ASM("render/bxps2tex", SortDrawStates__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
 void cPS2DrawStateMan::SortDrawStates()
 {
-    func_0023BD40(NumSorted, SortKeys, SortTemp);
+    SORT_radix(NumSorted, SortKeys, SortTemp);
     for (int i = 0; i < NumSorted; i++) {
         int index = SortKeys[i] >> 16;
         SortKeys[i] = (index << 16) | (static_cast<unsigned int>(Sorted[index]->SortKey) >> 16);
     }
-    func_0023BD40(NumSorted, SortKeys, SortTemp);
+    SORT_radix(NumSorted, SortKeys, SortTemp);
 }
 #endif
 
@@ -2845,10 +2845,10 @@ int cPS2DrawStateMan::getSortKey()
 }
 #endif
 
-INCLUDE_ASM("render/bxps2tex", func_001D5D30__FPv);
+INCLUDE_ASM("render/bxps2tex", ps2TexFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete, once more.
-void func_001D5D30(void* block)
+void ps2TexFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

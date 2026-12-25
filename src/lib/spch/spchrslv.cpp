@@ -3,19 +3,19 @@
 #ifdef SKIP_ASM
 #include "spch_internal.h"
 
-extern "C" int func_002412A8(VoxDat* bank);
+extern "C" int iSPCH_GetBankNumber(VoxDat* bank);
 #endif
 
-INCLUDE_ASM("lib/spch/spchrslv", func_00243740);
+INCLUDE_ASM("lib/spch/spchrslv", iSPCH_AddEventDat);
 #ifdef SKIP_ASM
 // Adds a bank's event data to the four in use, unless one with the same number is there.
-extern "C" int func_00243740(VoxDat* bank, int key)
+extern "C" int iSPCH_AddEventDat(VoxDat* bank, int key)
 {
     int result = 0;
     int i;
 
     if (bank->Format == 0x403) {
-        int b8 = func_002412A8(bank);
+        int b8 = iSPCH_GetBankNumber(bank);
 
         for (i = 0; i < 4; i++) {
             if (gEventDats[i].bank && gEventDats[i].bank->b8 == b8) {
@@ -35,22 +35,22 @@ extern "C" int func_00243740(VoxDat* bank, int key)
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchrslv", func_00243820);
+INCLUDE_ASM("lib/spch/spchrslv", SPCH_AddEventDB);
 #ifdef SKIP_ASM
-int func_00243820(VoxDat* bank, unsigned int key)
+int SPCH_AddEventDB(VoxDat* bank, unsigned int key)
 {
     int result = 0;
     if (key < 4) {
-        result = func_00243740(bank, key);
+        result = iSPCH_AddEventDat(bank, key);
     }
     return result;
 }
 #endif
 
-INCLUDE_ASM("lib/spch/spchrslv", func_00243850);
+INCLUDE_ASM("lib/spch/spchrslv", SPCH_AddDefaultEventDB);
 #ifdef SKIP_ASM
-int func_00243850(VoxDat* bank)
+int SPCH_AddDefaultEventDB(VoxDat* bank)
 {
-    return func_00243820(bank, 0);
+    return SPCH_AddEventDB(bank, 0);
 }
 #endif

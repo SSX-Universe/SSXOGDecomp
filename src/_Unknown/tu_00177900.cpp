@@ -28,7 +28,7 @@ inline cFE3DWidget::cFE3DWidget(const char* label)
     Unknown18 = 1;
     Unknown1C = 1;
     Unknown20 = 0;
-    func_00177718();
+    init();
 }
 inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFont* valueFont)
     : cFE3DWidget(label)
@@ -97,7 +97,7 @@ extern const char* D_00283C40[]; // the blood types
 extern const char* D_00283C60[]; // the riders' names
 extern "C" int sprintf(char* buffer, const char* format, ...);
 unsigned int BXrand();
-int func_0016AEF0(const int* object);
+int isMemoryCardOverlayLoaded(const int* object);
 // The parts' flags (animation/riderload), passed to the loader by value.
 extern tRiderDef gRiderRecords[];
 extern tRiderCourseDefs gBoardInfo[];
@@ -152,9 +152,9 @@ void hideRanking(cFE3DRiderScreen* screen);
 void showRanking(cFE3DRiderScreen* screen);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00177900__9c2DRenderffff);
+INCLUDE_ASM("_Unknown/tu_00177900", setColourValues__9c2DRenderffff);
 #ifdef SKIP_ASM
-void c2DRender::func_00177900(float a, float r, float g, float b)
+void c2DRender::setColourValues(float a, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = a;
@@ -255,7 +255,7 @@ int cFE3DStartScreen::process()
     cFE3DScreen::process();
     if (UnknownB50) {
         UnknownB50->process();
-        if (func_0016AEF0(reinterpret_cast<const int*>(UnknownB50))) {
+        if (isMemoryCardOverlayLoaded(reinterpret_cast<const int*>(UnknownB50))) {
             UnknownB50->cleanUp();
             delete UnknownB50;
             UnknownB50 = 0;
@@ -270,7 +270,7 @@ int cFE3DStartScreen::process()
         }
         return 0;
     }
-    if (func_001703D0(-1) & 0x880) {
+    if (inputMenu(-1) & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
         sayEntry(UnknownB3C->Unknown46C);
         if (getCursorId(0) == 0x31A) {
@@ -288,7 +288,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", update__16cFE3DStartScreen);
 void cFE3DStartScreen::update()
 {
     if (UnknownB50) {
-        UnknownB50->func_0016AF90();
+        UnknownB50->updateScreen();
     }
 }
 #endif
@@ -400,10 +400,10 @@ void cFE3DTrackSelectScreen::updateCourseMarks()
             shown = 0x18A;
             break;
         }
-        int object = func_0016FF18(func_0016F2D8(kTrackSelectCourses[i].Id, UnknownB50->Unknown46C) + 1, 0xFF);
+        int object = getIconObject(getEntryIndex(kTrackSelectCourses[i].Id, UnknownB50->Unknown46C) + 1, 0xFF);
         if (gGameData.isCourseExcluded(kTrackSelectCourses[i].Course) || kTrackSelectCourses[i].Course == 0xA) {
             dimObject(kTrackSelectCourses[i].Id);
-            func_0016EAB8(kTrackSelectCourses[i].Id);
+            disableObject(kTrackSelectCourses[i].Id);
             hideObject(object);
             hideObject(kTrackSelectCourses[i].Id);
             if (shown >= 0) {
@@ -411,7 +411,7 @@ void cFE3DTrackSelectScreen::updateCourseMarks()
             }
         } else if (!gGameData.isCourseOpen(kTrackSelectCourses[i].Course)) {
             dimObject(kTrackSelectCourses[i].Id);
-            func_0016EA88(kTrackSelectCourses[i].Id);
+            enableObject(kTrackSelectCourses[i].Id);
             showObject(object);
             if (shown >= 0) {
                 showObject(shown);
@@ -419,7 +419,7 @@ void cFE3DTrackSelectScreen::updateCourseMarks()
             }
         } else {
             undimObject(kTrackSelectCourses[i].Id);
-            func_0016EA88(kTrackSelectCourses[i].Id);
+            enableObject(kTrackSelectCourses[i].Id);
             showObject(object);
             showObject(kTrackSelectCourses[i].Id);
             if (shown >= 0) {
@@ -502,10 +502,10 @@ void cFE3DTrackSelectScreen::fillList()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001786E8__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", updateModeItems__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // 82.0%: checked against the assembly; the same calls; the two calls of each case are laid out differently
-void cFE3DTrackSelectScreen::func_001786E8()
+void cFE3DTrackSelectScreen::updateModeItems()
 {
     for (int i = 0; i < 4; i++) {
         switch (gTrackSelectMode) {
@@ -536,9 +536,9 @@ void cFE3DTrackSelectScreen::moveRankObjects()
     if (D_0027B810.Mode == 3 || D_0027B810.Mode == 5) {
         int id = getCursorId(0);
         if (id == 0x18C) {
-            func_0016F5D8(0x1A8, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
-            func_0016F5D8(0x18C, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
-            func_0016F5D8(0x189, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+            offsetObject(0x1A8, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+            offsetObject(0x18C, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
+            offsetObject(0x189, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
         } else {
             moveObject(0x1A8, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
             moveObject(0x18C, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
@@ -589,7 +589,7 @@ void cFE3DTrackSelectScreen::addScreenEntries()
         UnknownB78[j]->Unknown10 = 1;
     }
     fillList();
-    func_001786E8();
+    updateModeItems();
     if (gTrackSelectMode != 2) {
         UnknownB34 = 0;
         UnknownB30 = 1;
@@ -608,7 +608,7 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
     int choice = gGameData.Roster.Unknown28C;
     int changed = 0;
     if (buttons & 0x60003) {
-        gpBXAudio->func_001FB018();
+        gpBXAudio->PlayListMove();
         if (buttons & 0x20001) {
             if (--choice < 0) {
                 choice = 2;
@@ -643,7 +643,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
     int changed = 0;
     if (buttons & 0x60003) {
         ASSERT(UnknownB6C);
-        gpBXAudio->func_001FB018();
+        gpBXAudio->PlayListMove();
         if (buttons & 0x20001) {
             if (--UnknownB68 < 0) {
                 UnknownB68 = UnknownB6C - 1;
@@ -687,7 +687,7 @@ int cFE3DTrackSelectScreen::process()
     if (level == 0) {
         int buttons = getInput(-1);
         inputList(buttons);
-        func_001786E8();
+        updateModeItems();
         if (buttons & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
             gpBXAudio->ClearAndPurge(0);
@@ -755,7 +755,7 @@ int cFE3DTrackSelectScreen::process()
     } else if (level == 1) {
         int buttons = getInput(-1);
         inputChoice(buttons);
-        func_001786E8();
+        updateModeItems();
         if (buttons & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
             gpBXAudio->ClearAndPurge(0);
@@ -792,7 +792,7 @@ int cFE3DTrackSelectScreen::process()
     }
     cFE3DScreen::process();
     int course = 0;
-    int buttons = func_001703D0(-1);
+    int buttons = inputMenu(-1);
     switch (getCursorId(0)) {
     case 0x195:
         course = 0;
@@ -854,7 +854,7 @@ int cFE3DTrackSelectScreen::process()
                     UnknownB54 = 1;
                     return 4;
                 }
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             }
         }
         return 0;
@@ -942,10 +942,10 @@ void cFE3DTrackSelectScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB8__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", getHelpChoice__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// The override of func_00170AB8: which of the screen's choices the cursor is on, -1 for none.
-int cFE3DTrackSelectScreen::func_00170AB8()
+// The override of getHelpChoice: which of the screen's choices the cursor is on, -1 for none.
+int cFE3DTrackSelectScreen::getHelpChoice()
 {
     if (!UnknownB54) {
         if (gTrackSelectMode == 0) {
@@ -978,9 +978,9 @@ int cFE3DTrackSelectScreen::func_00170AB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB0__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", isChoiceLocked__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-int cFE3DTrackSelectScreen::func_00170AB0()
+int cFE3DTrackSelectScreen::isChoiceLocked()
 {
     if (gTrackSelectMode == 2 && (getCursorObject(UnknownB50->Unknown46C)->Flags & 8)) {
         return 1;
@@ -989,9 +989,9 @@ int cFE3DTrackSelectScreen::func_00170AB0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170AA0__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", deactivate__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-void cFE3DTrackSelectScreen::func_00170AA0()
+void cFE3DTrackSelectScreen::deactivate()
 {
 }
 #endif
@@ -1135,9 +1135,9 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     Unknown78->Unknown3C = 35.0f;
     Unknown78->Unknown40 = Unknown64;
     if (!Unknown80) {
-        Unknown78->func_00177718();
+        Unknown78->init();
     } else {
-        Unknown78->func_00177710();
+        Unknown78->purge();
     }
     Unknown24 = c;
     Unknown28 = d + e;
@@ -1180,25 +1180,25 @@ void cFE3DPopup17A710::draw(cFont* font)
     bar = static_cast<cFE3DSliderWidget*>(Unknown68[0]);
     bar->Base = &Unknown44[0];
     bar->Unknown40 = stats[0].Unknown10;
-    bar->func_00177718();
+    bar->init();
     Unknown44[1] = stats[1].Unknown04 + stats[1].Unknown08;
     Unknown54[1] = stats[1].Unknown0C;
     bar = static_cast<cFE3DSliderWidget*>(Unknown68[1]);
     bar->Base = &Unknown44[1];
     bar->Unknown40 = stats[1].Unknown10;
-    bar->func_00177718();
+    bar->init();
     Unknown44[2] = stats[2].Unknown04 + stats[2].Unknown08;
     Unknown54[2] = stats[2].Unknown0C;
     bar = static_cast<cFE3DSliderWidget*>(Unknown68[2]);
     bar->Base = &Unknown44[2];
     bar->Unknown40 = stats[2].Unknown10;
-    bar->func_00177718();
+    bar->init();
     Unknown44[3] = stats[3].Unknown04 + stats[3].Unknown08;
     Unknown54[3] = stats[3].Unknown0C;
     bar = static_cast<cFE3DSliderWidget*>(Unknown68[3]);
     bar->Base = &Unknown44[3];
     bar->Unknown40 = stats[3].Unknown10;
-    bar->func_00177718();
+    bar->init();
     cFE3DPopup::draw(font);
     if (!Unknown80) {
         Unknown64 = gGameData.getPoints(player);
@@ -1269,9 +1269,9 @@ int cFE3DBoardObject::isClipFinished()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017ABA8__16cFE3DBoardObject);
+INCLUDE_ASM("_Unknown/tu_00177900", isRiderModelLoaded__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-int cFE3DBoardObject::func_0017ABA8()
+int cFE3DBoardObject::isRiderModelLoaded()
 {
     return Unknown334->UnknownB3C->Unknown364[Unknown298]->Model.InUse;
 }
@@ -1553,17 +1553,17 @@ extern tBoardCamera D_00283CC0[];
 extern tBoardCamera D_00283D60[];
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
 float angleFromCentre(float angle, float centre);
-void func_0017E980(tRiderModelPose* pose);
+void clearRiderModelPose(tRiderModelPose* pose);
 extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00168BD8__16cFE3DBoardObject);
+INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // 59.90%: checked against the assembly; the behaviour is the same; retail has the identity and rotations in line,
 // with another frame and other registers
 // Draws the board screen's rider and board: a camera of the board's own, the two turns moving on, and both models.
-void cFE3DBoardObject::func_00168BD8()
+void cFE3DBoardObject::draw()
 {
     cFE3DRiderScreen* screen = static_cast<cFE3DRiderScreen*>(Unknown334);
     cBoarder* rider = screen->UnknownB3C->Unknown364[Unknown298];
@@ -1610,7 +1610,7 @@ void cFE3DBoardObject::func_00168BD8()
     float scale = model->Unknown3E30[0].Unknown240.x;
     t4Vector scaled(offset[0] * scale, offset[1] * scale, offset[2] * scale, 1.0f);
     matrix.translate(scaled);
-    model->func_001EF098(&matrix);
+    model->poseBody(&matrix);
     if (!Unknown2C0) {
         if (Unknown2F0) {
             int elapsed = (D_002852F8.Unknown6DC - Unknown2F8) % 120;
@@ -1632,17 +1632,17 @@ void cFE3DBoardObject::func_00168BD8()
         boardMatrix.Rows[j] = t4Vector(j == 0 ? 1.0f : 0.0f, j == 1 ? 1.0f : 0.0f, j == 2 ? 1.0f : 0.0f,
                                        j == 3 ? 1.0f : 0.0f);
     }
-    func_0017E980(&rider->Model.Unknown3E30[1]);
+    clearRiderModelPose(&rider->Model.Unknown3E30[1]);
     t4Vector stand(D_00283E00[Unknown29C].X, 0.0f, D_00283E00[Unknown29C].Y, 0.0f);
     t4Vector place = Unknown320 + stand;
     boardMatrix.translate(place);
     boardMatrix.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), 1.5707964f);
     boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Unknown330);
-    model->func_001EF088(&boardMatrix);
-    model->func_001EF0B0(2);
+    model->poseBoard(&boardMatrix);
+    model->poseMeshes(2);
     func_00131838(&D_00295E90);
     screen->drawRider(rider, Unknown2C0, 0);
-    screen->func_0017E8C0(rider, Unknown2C0);
+    screen->drawPreview(rider, Unknown2C0);
     D_00295E90.mViewStackIdx--;
     D_00295E90.CurrentView--;
     D_002913B0.setView(*D_00295E90.CurrentView);
@@ -1667,7 +1667,7 @@ void cFE3DBoardObject::updateBoardClip()
     if (Unknown2A0 >= 0) {
         tUnknown1E8970* loader = &Unknown334->UnknownB3C->Unknown40;
         if (loader->isSlotLoaded(Unknown2A0)) {
-            Unknown334->UnknownB3C->Unknown40.func_001E9AE8(Unknown2A0);
+            Unknown334->UnknownB3C->Unknown40.finishLoad(Unknown2A0);
             Unknown334->UnknownB3C->Unknown40.freeSlot(Unknown2A0);
             Unknown2A0 = -1;
             playRandomStateClip();
@@ -1761,7 +1761,7 @@ void cFE3DRiderScreen::draw(cFont* font)
         float x = UnknownB8C * 8.8f + -17.0f;
         D_00295E90.SetDrawLayer(0xC);
         D_00295E90.SetBlendMode(3);
-        D_00295E90.func_0011ECD8(-1, 1);
+        D_00295E90.BoarderRenderSetTexture(-1, 1);
         tARGB colour;
         colour.A = 1.0f;
         colour.R = 1.0f;
@@ -1881,9 +1881,9 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     D_00295E90.SetPixelTest(1, 0, 0.08f);
     D_00295E90.SetDepthMask(0);
     tUnknown1EE3E8* mesh = &rider->Model;
-    mesh->func_001EED60(board);
+    mesh->drawParts(board);
     if (!board) {
-        mesh->func_001EEE30();
+        mesh->drawBlended();
     }
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
@@ -1905,7 +1905,7 @@ cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     UnknownBB4 = 0;
     UnknownBB8 = 0;
     UnknownBC8 = 0;
-    UnknownB3C->Unknown40.func_001E9528(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
+    UnknownB3C->Unknown40.setFileManagers(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
     UnknownBD4.Unknown18 = 0;
     UnknownB38 = 5;
     UnknownB90 = 0;
@@ -1965,12 +1965,12 @@ void cFE3DCharCustScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_001709F8__19cFE3DCharCustScreeni);
+INCLUDE_ASM("_Unknown/tu_00177900", onInput__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
 // 80.3%: checked against the assembly; retail shares more of the tails between cases; registers
 // The customising screen's input while the preview is used: turning and zooming the rider, and on the three lists
 // choosing a rider's part.
-int cFE3DCharCustScreen::func_001709F8(int arg)
+int cFE3DCharCustScreen::onInput(int arg)
 {
     if (UnknownBC4) {
         return 0;
@@ -2096,7 +2096,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         break;
     case 0x175:
         if (buttons & 0x880) {
-            if (!func_00170AB0()) {
+            if (!isChoiceLocked()) {
                 sayEntry(UnknownB3C->Unknown46C);
                 gpBXAudio->PlayFrontEndSelect();
                 if (!UnknownBB0) {
@@ -2104,7 +2104,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                 }
                 UnknownBB0 = (UnknownBB0 ^ 1) != 0;
             } else {
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             }
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
@@ -2126,7 +2126,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         } else if (UnknownBB0 == 1) {
             int index = UnknownB90->Outfit;
             if (buttons & 0x18000C) {
-                gpBXAudio->func_001FAFE0();
+                gpBXAudio->PlayValueChange();
             }
             if (buttons & 0x80004) {
                 UnknownBB8 = 0;
@@ -2152,7 +2152,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         break;
     case 0x174:
         if (buttons & 0x880) {
-            if (!func_00170AB0()) {
+            if (!isChoiceLocked()) {
                 gpBXAudio->PlayFrontEndSelect();
                 sayEntry(UnknownB3C->Unknown46C);
                 if (!UnknownBB0) {
@@ -2164,7 +2164,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                 UnknownB90->Unknown2FC = UnknownB90->Unknown2E0;
                 UnknownB90->Unknown2F4 = 1;
             } else {
-                gpBXAudio->func_001FAFA8();
+                gpBXAudio->PlayValueLimit();
             }
         } else if (buttons & 0x120) {
             gpBXAudio->PlayFrontEndSelect();
@@ -2189,7 +2189,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         } else if (UnknownBB0 == 1) {
             int index = UnknownB90->Board;
             if (buttons & 0x18000C) {
-                gpBXAudio->func_001FAFE0();
+                gpBXAudio->PlayValueChange();
             }
             if (buttons & 0x80004) {
                 UnknownBB8 = 0;
@@ -2223,7 +2223,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017D480__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", openItemPopup__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // Descriptive name (an inline of the original, inferred from the order of the loads and stores).
 static inline void placePopup(cFE3DPopup* popup, int x, int y)
@@ -2233,7 +2233,7 @@ static inline void placePopup(cFE3DPopup* popup, int x, int y)
     popup->Unknown28 = y;
 }
 // Opens the popup for the item under the cursor.
-void cFE3DCharCustScreen::func_0017D480()
+void cFE3DCharCustScreen::openItemPopup()
 {
     ASSERT(UnknownBC8 == 0);
     updateRanking();
@@ -2294,7 +2294,7 @@ int cFE3DCharCustScreen::process()
             UnknownBC0 = 0;
         }
         if (!UnknownBC8) {
-            func_0017D480();
+            openItemPopup();
         }
         int player = UnknownB3C->Unknown46C;
         if (UnknownB90) {
@@ -2303,22 +2303,22 @@ int cFE3DCharCustScreen::process()
         if (UnknownBB0) {
             UnknownB34 = 1;
             UnknownB30 = 1;
-            return func_001709F8(0);
+            return onInput(0);
         }
         if (UnknownBC4) {
             int buttons = getInput(player);
             UnknownBC8->input(buttons);
             if (buttons & 0x80004) {
                 if (gGameData.raiseStat(player, UnknownBAC)) {
-                    gpBXAudio->func_001FAFE0();
+                    gpBXAudio->PlayValueChange();
                 } else {
-                    gpBXAudio->func_001FAFA8();
+                    gpBXAudio->PlayValueLimit();
                 }
             } else if (buttons & 0x100008) {
                 if (gGameData.lowerStat(player, UnknownBAC)) {
-                    gpBXAudio->func_001FAFE0();
+                    gpBXAudio->PlayValueChange();
                 } else {
-                    gpBXAudio->func_001FAFA8();
+                    gpBXAudio->PlayValueLimit();
                 }
             } else if (buttons & 0x40002) {
                 if (++UnknownBAC >= 4) {
@@ -2335,7 +2335,7 @@ int cFE3DCharCustScreen::process()
                     UnknownBD0 = 1;
                     gGameData.HasUnsavedChanges = 1;
                 } else {
-                    gpBXAudio->func_001FAFA8();
+                    gpBXAudio->PlayValueLimit();
                 }
             }
             return 0;
@@ -2363,12 +2363,12 @@ int cFE3DCharCustScreen::process()
             Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0 - 0.25f;
         }
         int before = getCursorId(player);
-        func_001703D0(player);
+        inputMenu(player);
         int result = cFE3DScreen::process();
         if (getCursorId(player) != before) {
             delete UnknownBC8;
             UnknownBC8 = 0;
-            func_0017D480();
+            openItemPopup();
         }
         if (result == 4) {
             UnknownB3C->Unknown4F4 = 1;
@@ -2439,7 +2439,7 @@ int cFE3DCharCustScreen::process()
         }
         delete UnknownBC8;
         UnknownBC8 = 0;
-        func_0017D480();
+        openItemPopup();
         UnknownBD0 = 0;
         break;
     }
@@ -2447,9 +2447,9 @@ int cFE3DCharCustScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__19cFE3DCharCustScreenP8cBoarderi);
+INCLUDE_ASM("_Unknown/tu_00177900", drawPreview__19cFE3DCharCustScreenP8cBoarderi);
 #ifdef SKIP_ASM
-void cFE3DCharCustScreen::func_0017E8C0(cBoarder* rider, int shadow)
+void cFE3DCharCustScreen::drawPreview(cBoarder* rider, int shadow)
 {
     drawRider(rider, shadow, 1);
 }
@@ -2477,7 +2477,7 @@ void cFE3DCharCustScreen::update()
                     } else {
                         board->Unknown2C0 = 0;
                     }
-                    board->func_00168BD8();
+                    board->draw();
                     board->Unknown2C0 = 0;
                 } while (i++ < 2);
             }
@@ -2487,7 +2487,7 @@ void cFE3DCharCustScreen::update()
         break;
     case 3:
         if (UnknownBCC) {
-            UnknownBCC->func_0016AF90();
+            UnknownBCC->updateScreen();
         }
         break;
     }
@@ -2578,10 +2578,10 @@ void cFE3DCharCustScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB8__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", getHelpChoice__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // 92.58%: checked against the assembly; the behaviour is the same; the layout of the returns
-int cFE3DCharCustScreen::func_00170AB8()
+int cFE3DCharCustScreen::getHelpChoice()
 {
     if (UnknownBD0 == 3) {
         return 0x63;
@@ -2600,10 +2600,10 @@ int cFE3DCharCustScreen::func_00170AB8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170AB0__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", isChoiceLocked__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // Whether what the screen shows cannot be taken (the start menu, or an item not owned or worn by the other player).
-int cFE3DCharCustScreen::func_00170AB0()
+int cFE3DCharCustScreen::isChoiceLocked()
 {
     if (UnknownBC4) {
         return gGameData.getPoints(UnknownB3C->Unknown46C) != 0;
@@ -2664,9 +2664,9 @@ cFE3DPopup17E728::~cFE3DPopup17E728()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E798__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetTexture__FP14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void func_0017E798(cUnknown295E90* graphics, int textureId, int context)
+void custScreenSetTexture(cUnknown295E90* graphics, int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -2676,49 +2676,49 @@ void func_0017E798(cUnknown295E90* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7B8__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetDrawLayer__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_0017E7B8(cUnknown295E90* graphics, int layer)
+void custScreenSetDrawLayer(cUnknown295E90* graphics, int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7C8__FP14cUnknown295E90iif);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetPixelTest__FP14cUnknown295E90iif);
 #ifdef SKIP_ASM
-void func_0017E7C8(cUnknown295E90* graphics, int value, int value2, float f)
+void custScreenSetPixelTest(cUnknown295E90* graphics, int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7D8__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetDepthMask__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_0017E7D8(cUnknown295E90* graphics, int value)
+void custScreenSetDepthMask(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7E8__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetBlendMode__FP14cUnknown295E90i);
 #ifdef SKIP_ASM
-void func_0017E7E8(cUnknown295E90* graphics, int value)
+void custScreenSetBlendMode(cUnknown295E90* graphics, int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E7F8__FP14cUnknown295E90);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenApplyView__FP14cUnknown295E90);
 #ifdef SKIP_ASM
-void func_0017E7F8(cUnknown295E90* graphics)
+void custScreenApplyView(cUnknown295E90* graphics)
 {
     D_002913B0.ApplyView();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E808__14cUnknown295E90fff);
+INCLUDE_ASM("_Unknown/tu_00177900", CustScreenSetViewportPerspective__14cUnknown295E90fff);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0017E808(float fov, float zNear, float zFar)
+void cUnknown295E90::CustScreenSetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
@@ -2729,35 +2729,35 @@ void cUnknown295E90::func_0017E808(float fov, float zNear, float zFar)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E860__9c2DRenderRC5tARGB);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetColour__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
-void c2DRender::func_0017E860(const tARGB& colour)
+void c2DRender::custScreenSetColour(const tARGB& colour)
 {
-    func_00177900(colour.A, colour.R, colour.G, colour.B);
+    setColourValues(colour.A, colour.R, colour.G, colour.B);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E878__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", flashLeftArrow__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-void cFE3DCharCustScreen::func_0017E878()
+void cFE3DCharCustScreen::flashLeftArrow()
 {
     UnknownBB4 = 0;
     UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E890__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", flashRightArrow__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-void cFE3DCharCustScreen::func_0017E890()
+void cFE3DCharCustScreen::flashRightArrow()
 {
     UnknownBB8 = 0;
     UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_00170AC8__19cFE3DCharCustScreen);
+INCLUDE_ASM("_Unknown/tu_00177900", isSecondPromptEnabled__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-int cFE3DCharCustScreen::func_00170AC8()
+int cFE3DCharCustScreen::isSecondPromptEnabled()
 {
     return UnknownBC4 ^ 1;
 }
@@ -2771,10 +2771,10 @@ int cFE3DRiderScreen::isRankingHidden()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E8C0__16cFE3DRiderScreenP8cBoarderi);
+INCLUDE_ASM("_Unknown/tu_00177900", drawPreview__16cFE3DRiderScreenP8cBoarderi);
 #ifdef SKIP_ASM
 // The rider screen's slot 22, empty.
-void cFE3DRiderScreen::func_0017E8C0(cBoarder* rider, int shadow)
+void cFE3DRiderScreen::drawPreview(cBoarder* rider, int shadow)
 {
 }
 #endif
@@ -2874,18 +2874,18 @@ int cFE3DBoardObject::func_0017E978()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E980__FP15tRiderModelPose);
+INCLUDE_ASM("_Unknown/tu_00177900", clearRiderModelPose__FP15tRiderModelPose);
 #ifdef SKIP_ASM
-void func_0017E980(tRiderModelPose* pose)
+void clearRiderModelPose(tRiderModelPose* pose)
 {
     MEM_fill(&pose->Entries[2], 0, 0x84);
     MEM_fill(pose->Offset, 0, sizeof(pose->Offset));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E9C0__9c2DRenderffff);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetColour__9c2DRenderffff);
 #ifdef SKIP_ASM
-void c2DRender::func_0017E9C0(float a, float r, float g, float b)
+void c2DRender::custScreenSetColour(float a, float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     Colour.A = a;

@@ -24,7 +24,7 @@ tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId ref);
 extern cCourseData gCourseData;
 #include "ai/riderscore.h"
 
-extern "C" int func_0021C970(cCourseData* table, const t4Vector& position, const t4Vector& direction,
+extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
 extern "C" float evLand(cRiderMetrix* scoring, int which, int fakie, int steep);
 // A row of a matrix copied component by component (descriptive name).
@@ -244,7 +244,7 @@ void cBoarder::checkOpponentCollisions()
                 other->recordWipeout();
             }
             gpBXAudio->Punch(this, other);
-            gpBXAudio->func_001F1A90(other);
+            gpBXAudio->SayPunch(other);
             theirs->CollideTick = getTick();
             mine->CollideTick = getTick();
             mine->Unknown0C++;
@@ -300,7 +300,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
     }
     if (165.02005f < hardness) {
         doBump(direction, 0);
-        gpBXAudio->func_001F2550(this, impulse * 0.0012f);
+        gpBXAudio->SayBumped(this, impulse * 0.0012f);
     }
     return 0;
 }
@@ -519,18 +519,18 @@ void cBoarder::addNormalDivergence(const t4Vector& direction)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", func_00110148__8cBoarder);
+INCLUDE_ASM("ai/boardercollide", catchRail__8cBoarder);
 #ifdef SKIP_ASM
 // 95.3%: differing rows checked against the assembly; saved registers numbered differently, the foot vector and the
 // offset swap stack slots, and the last flip test is branched where ours uses xor.
 // Catches a rail ahead: from the angle of the board to it picks the way on, turns the rider round if need be, or
 // drops him onto it as a wipeout.
 // behaviour_diff: the matrix row is read at 0x7730+0x30 in retail and at 0x7760 here, the same address.
-void cBoarder::func_00110148()
+void cBoarder::catchRail()
 {
     tIntersectInfo info;
     t4Vector direction = !Velocity;
-    if (!func_0021C970(&gCourseData, Position, direction, &info)) {
+    if (!findRailCrossing(&gCourseData, Position, direction, &info)) {
         return;
     }
     if (direction * info.Inorm < 0.0f) {

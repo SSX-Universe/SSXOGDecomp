@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_mix.h"
 
-extern "C" int func_002330E0(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
+extern "C" int SFILTER_clip(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 
 // Each value is kept eight times over, for vector instructions.
 struct CLIPSTATE {
@@ -14,11 +14,11 @@ struct CLIPSTATE {
 };
 #endif
 
-INCLUDE_ASM("snd/mix/sfclip", func_002330E0);
+INCLUDE_ASM("snd/mix/sfclip", SFILTER_clip);
 #ifdef SKIP_ASM
 // 74.4%: same logic, checked against the assembly (all four lanes use entry 0, as in retail); register use differs
 // Clamps the samples of the filter below and scales them back up, four at a time.
-extern "C" int func_002330E0(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
+extern "C" int SFILTER_clip(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     CLIPSTATE* state = reinterpret_cast<CLIPSTATE*>(node);
 
@@ -68,18 +68,18 @@ extern "C" int func_002330E0(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("snd/mix/sfclip", func_00233260);
+INCLUDE_ASM("snd/mix/sfclip", SFILTER_clipinit);
 #ifdef SKIP_ASM
-extern "C" void func_00233260(SFILTERNODE* node)
+extern "C" void SFILTER_clipinit(SFILTERNODE* node)
 {
-    node->filterfn = func_002330E0;
+    node->filterfn = SFILTER_clip;
 }
 #endif
 
-INCLUDE_ASM("snd/mix/sfclip", func_00233270);
+INCLUDE_ASM("snd/mix/sfclip", SFILTER_clipsetlevel);
 #ifdef SKIP_ASM
 // 90.4%: same logic, checked against the assembly; register choice and instruction order differ
-extern "C" void func_00233270(SFILTERNODE* node, int level)
+extern "C" void SFILTER_clipsetlevel(SFILTERNODE* node, int level)
 {
     CLIPSTATE* state = reinterpret_cast<CLIPSTATE*>(node);
     int amount = (level * 0x7D00) >> 15;

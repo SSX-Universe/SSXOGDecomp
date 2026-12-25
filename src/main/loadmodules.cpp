@@ -15,9 +15,9 @@ struct tLoadApplication {
     /* 0x4 */ cUnknownTextTable* TextTable;
 };
 
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
 float fCos(float x); // the cosine
-extern "C" SHAPE* func_0023BFF0(void* file, const char* name); // finds a shape in a shape file
+extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
 extern char D_002C58A0[]; // "blay"
 #ifdef SKIP_ASM
 static inline float clampColour(float value, float max)
@@ -68,7 +68,7 @@ INCLUDE_ASM("main/loadmodules", show__11cLoadModule);
 #ifdef SKIP_ASM
 void cLoadModule::show()
 {
-    D_00295E90.func_00168740();
+    D_00295E90.ModuleUploadTextures();
     while (!D_002913B0.IsFrameReady()) {
     }
     ASSERT(gpLoadModule == 0);
@@ -85,7 +85,7 @@ void cLoadModule::hide()
     gpLoadModule = 0;
     while (!D_002913B0.isRenderThreadIdle()) {
     }
-    D_00295E90.func_00168730();
+    D_00295E90.ModulePurgeTextures();
 }
 #endif
 
@@ -121,9 +121,9 @@ cUnknown216900::cUnknown216900()
     tRGB clear(0.0f, 0.0f, 0.0f);
     setTintAlpha(1.0f);
     setClearColour(clear);
-    D_00295E90.func_00168750(0x10);
+    D_00295E90.ModuleInitTextures(0x10);
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
-    SHAPE* shape = func_0023BFF0(file, D_002C58A0);
+    SHAPE* shape = SHAPE_findentry(file, D_002C58A0);
     Texture = D_00295E90.AddTexture(shape, D_002C58A0, 0);
     REAL__MEM_free(file);
     Font.loadFont("data/fonts/locale.sfn", 0x10);
@@ -177,7 +177,7 @@ void cUnknown216900::draw()
         drawTurningPicture(Unknown3C * (EA::Math::kPi / 2.0f));
         if (Fade > 0.0f) {
             D_00295E90.SetDrawLayer(0x13);
-            D_00295E90.func_0011ECD8(-1, 1);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
             const tARGB* colour = &Unknown48;
             if (Unknown44 != 0) {
                 colour = &Unknown58;
@@ -193,7 +193,7 @@ void cUnknown216900::draw()
             drawColour->B = b;
             gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
         }
-        D_00295E90.func_001689A8();
+        D_00295E90.ModuleDrawFrame();
     }
 }
 #endif
@@ -217,7 +217,7 @@ void cUnknown216900::drawTurningPicture(float angle)
     float bottom = 204.0f / 255.0f;
     float left = 94.0f / 255.0f;
     float right = 174.0f / 255.0f;
-    D_00295E90.func_0011ECD8(Texture, 1);
+    D_00295E90.BoarderRenderSetTexture(Texture, 1);
     float w = fCos(angle) * 40.5f;
     float x = 540.0f - w * 0.5f;
     float h = 45.0f;
@@ -254,7 +254,7 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown216FF8);
 #ifdef SKIP_ASM
 void cUnknown216FF8::drawBackground()
 {
-    D_00295E90.func_0011ECD8(Background, 1);
+    D_00295E90.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     D_00295E90.SetTextureClamp(1);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
@@ -312,7 +312,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
         Unknown14C0 = 0.0f;
         Unknown14C4 = 0;
         Text.addText(
-            func_00234E80(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
+            LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
     }
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
@@ -341,7 +341,7 @@ void cUnknown2171B0::draw()
             if (Unknown14C4 < 70) {
                 Text.clearText();
                 Text.addText(
-                    func_00234E80(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
+                    LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
             }
         }
     }
@@ -364,7 +364,7 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown2171B0);
 #ifdef SKIP_ASM
 void cUnknown2171B0::drawBackground()
 {
-    D_00295E90.func_0011ECD8(Background, 1);
+    D_00295E90.BoarderRenderSetTexture(Background, 1);
     D_00295E90.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
@@ -403,7 +403,7 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown217618);
 #ifdef SKIP_ASM
 void cUnknown217618::drawBackground()
 {
-    D_00295E90.func_0011ECD8(Background, 1);
+    D_00295E90.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     D_00295E90.SetTextureClamp(1);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
@@ -412,33 +412,33 @@ void cUnknown217618::drawBackground()
 #endif
 
 // This file's copies of the graphics manager's inline functions.
-INCLUDE_ASM("main/loadmodules", func_00217810__14cUnknown295E90);
+INCLUDE_ASM("main/loadmodules", loadModulesPurgeTextures__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00217810()
+void cUnknown295E90::loadModulesPurgeTextures()
 {
     D_002913B0.PurgeTextures();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00217820__14cUnknown295E90);
+INCLUDE_ASM("main/loadmodules", loadModulesUploadTextures__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00217820()
+void cUnknown295E90::loadModulesUploadTextures()
 {
     D_002913B0.UploadTextures();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00217830__14cUnknown295E90i);
+INCLUDE_ASM("main/loadmodules", loadModulesInitTextures__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00217830(int value)
+void cUnknown295E90::loadModulesInitTextures(int value)
 {
     D_002913B0.InitTextures(value);
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00217840__14cUnknown295E90ii);
+INCLUDE_ASM("main/loadmodules", loadModulesSetTexture__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00217840(int textureId, int context)
+void cUnknown295E90::loadModulesSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -448,26 +448,26 @@ void cUnknown295E90::func_00217840(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00217860__14cUnknown295E90i);
+INCLUDE_ASM("main/loadmodules", loadModulesSetTextureClamp__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00217860(int value)
+void cUnknown295E90::loadModulesSetTextureClamp(int value)
 {
     D_002913B0.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_00217870__14cUnknown295E90i);
+INCLUDE_ASM("main/loadmodules", loadModulesSetDrawLayer__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00217870(int layer)
+void cUnknown295E90::loadModulesSetDrawLayer(int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
 // The copy of the function that sets the view's rectangle (0x1319B0 is the one called).
-INCLUDE_ASM("main/loadmodules", func_00217880__14cUnknown295E90ffff);
+INCLUDE_ASM("main/loadmodules", loadModulesSetViewportWindow__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_00217880(float x, float y, float w, float h)
+void cUnknown295E90::loadModulesSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
@@ -477,18 +477,18 @@ void cUnknown295E90::func_00217880(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_002178D0__14cUnknown295E90);
+INCLUDE_ASM("main/loadmodules", loadModulesDrawFrame__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_002178D0()
+void cUnknown295E90::loadModulesDrawFrame()
 {
     D_002913B0.DrawFrame();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", func_002178E0__FPv);
+INCLUDE_ASM("main/loadmodules", loadModulesFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_002178E0(void* block)
+void loadModulesFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

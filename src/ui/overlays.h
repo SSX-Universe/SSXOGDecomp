@@ -34,7 +34,7 @@ public:
     void drawPanels();
     void drawBackdrop();
     void drawBox(float x, float y, float w, float h); // draws a box
-    void func_001A9CA0(int flags, float x, float y, float width, float height); // a box of pictures
+    void drawBar(int flags, float x, float y, float width, float height); // a box of pictures
     void updateArrow(int index); // moves an arrow
     void setMessage(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
                        const unsigned short* e);
@@ -246,7 +246,7 @@ public:
     virtual void updateOverlay();
     virtual void onShow(int arg);
 
-    void func_001B1F60();
+    void setupNextRace();
     void setupNextShowoff();
 
     // Descriptive names.
@@ -272,7 +272,7 @@ public:
     virtual int getInput(); // the buttons pressed on the last pad that was read
     virtual void drawCardWarning();
 
-    bool func_001B7048();
+    bool isSaving();
     void drawRect(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
     void setTitleText(int arg);
 
@@ -365,7 +365,7 @@ public:
     void setupRaceResults();
     void func_001B0688();
     void func_001B09B8();
-    void func_001B0AA8();
+    void setupMedalMessage();
     virtual void callbackWriteStart();
     virtual int callbackWriteUpdate(int remaining);
     virtual void callbackWriteEnd();

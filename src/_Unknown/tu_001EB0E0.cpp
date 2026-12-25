@@ -47,7 +47,7 @@ struct tUnknown1EBB68 {
     int Unknown18;
 };
 extern "C" {
-void* func_0023C088(void* file, const char* tag);
+void* SHAPE_findentryz(void* file, const char* tag);
 int func_0025BF10(const char* a, const char* b, int length);
 char* scalePositionPackets(char* data, float scale);
 char* scaleColourPackets(char* data, float scale);
@@ -158,7 +158,7 @@ void tUnknown1EB258::loadShapes(void* data)
 {
     tUnknown1EB0E0* self = reinterpret_cast<tUnknown1EB0E0*>(this);
     for (int i = 0; i < self->Count; i++) {
-        void* shape = func_0023C088(data, self->Tags[i]);
+        void* shape = SHAPE_findentryz(data, self->Tags[i]);
         if (shape) {
             char name[0x10];
             *reinterpret_cast<tUnknown1EB2A0Name*>(name) = D_002C54D0[0];
@@ -186,7 +186,7 @@ void tUnknown1EB258::func_001EB3B8(void* data)
     int count = self->Count;
     for (int i = 0; i < count; i++) {
         int texture = reinterpret_cast<tUnknown1EB530*>(this)->getTextureIndex(i);
-        void* shape = func_0023C088(data, self->Tags[i]);
+        void* shape = SHAPE_findentryz(data, self->Tags[i]);
         if (shape && texture >= 0) {
             D_00295E90.SetNewTextureData(static_cast<SHAPE*>(shape), texture);
         }

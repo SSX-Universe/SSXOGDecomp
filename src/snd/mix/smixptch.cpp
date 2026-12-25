@@ -21,10 +21,10 @@ extern "C" void MIX_setpitch(int voice, int pitch)
         psmv->prss = static_cast<SFILTERNODE*>(SNDMEMI_allocz(0x30));
         psmv->prss->priority = 3;
         psmv->prss->restorefn = 0;
-        func_00233790(psmv->prss, globals[0x87], globals[0x2E] >= 50);
+        SFILTER_rsfinit(psmv->prss, globals[0x87], globals[0x2E] >= 50);
         SFILTER_add(&psmv->filterhead, psmv->prss);
     }
-    func_00233800(psmv->prss, pitch);
+    SFILTER_rsfsetpitch(psmv->prss, pitch);
 }
 #endif
 

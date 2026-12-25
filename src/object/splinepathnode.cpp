@@ -319,10 +319,10 @@ cSplineCursor::~cSplineCursor()
 }
 #endif
 
-INCLUDE_ASM("object/splinepathnode", func_001E7F48__FPv);
+INCLUDE_ASM("object/splinepathnode", splinePathNodeFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001E7F48(void* block)
+void splinePathNodeFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -334,10 +334,10 @@ void func_001E7F48(void* block)
 }
 #endif
 
-INCLUDE_ASM("object/splinepathnode", func_001E7FB0__FPv);
+INCLUDE_ASM("object/splinepathnode", splinePathNodeFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
-void func_001E7FB0(void* block)
+void splinePathNodeFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

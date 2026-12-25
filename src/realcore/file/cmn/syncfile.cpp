@@ -20,7 +20,7 @@ extern int mb_default; // the default memory flags
 
 extern "C" {
 int BIG_locateentryz(void* a0, void* a1, void* a2, void* a3);
-unsigned int func_0023B9EC(const void* data, int bytes);
+unsigned int getm(const void* data, int bytes);
 int FILESYS_open(const char* name, int mode, int priority, void* userdata);          // FILESYS_open
 int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata); // read
 int FILESYS_write(int handle, int offset, void* data, int size, int priority, void* userdata); // write
@@ -35,15 +35,15 @@ int FILESYS_completeop(int op);
 int FILESYS_waitop(int op);
 void FILESYS_callbackop(int op, void (*callback)(int, int, void*));
 void* REAL__MEM_alloc(int name, int size, int flags);
-void func_00239EA0(int op, int status, void* userdata);
+void synctransfercallback(int op, int status, void* userdata);
 }
 #endif
 
-INCLUDE_ASM("realcore/file/cmn/syncfile", func_00239EA0);
+INCLUDE_ASM("realcore/file/cmn/syncfile", synctransfercallback);
 #ifdef SKIP_ASM
 // Called when one block of a synchronous transfer finishes: advances past the bytes moved and queues the next
 // block of at most 0x8000 bytes, or ends the transfer (on a failure or a short block).
-extern "C" void func_00239EA0(int op, int status, void* userdata)
+extern "C" void synctransfercallback(int op, int status, void* userdata)
 {
     SYNC_TRANSFER_OP* io = static_cast<SYNC_TRANSFER_OP*>(userdata);
     int size = FILESYS_completeop(op);
@@ -68,7 +68,7 @@ extern "C" void func_00239EA0(int op, int status, void* userdata)
         }
         io->fileop = io->opfunc(io->handle, io->offset, const_cast<void*>(io->buffer), io->requested, io->priority, io);
         if (io->fileop != 0) {
-            FILESYS_callbackop(io->fileop, func_00239EA0);
+            FILESYS_callbackop(io->fileop, synctransfercallback);
             return;
         }
     }
@@ -116,7 +116,7 @@ extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, in
     int op = io.opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
     io.fileop = op;
     if (op != 0) {
-        FILESYS_callbackop(op, func_00239EA0);
+        FILESYS_callbackop(op, synctransfercallback);
         while (io.amount != 0 || io.fileop != 0) {
             FILESYS_waitop(io.fileop);
         }
@@ -146,7 +146,7 @@ extern "C" int FILESYS_writesync(int handle, int offset, void* data, int size, i
     int op = io.opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
     io.fileop = op;
     if (op != 0) {
-        FILESYS_callbackop(op, func_00239EA0);
+        FILESYS_callbackop(op, synctransfercallback);
         while (io.amount != 0 || io.fileop != 0) {
             FILESYS_waitop(io.fileop);
         }

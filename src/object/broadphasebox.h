@@ -37,7 +37,7 @@ class cBroadPhasePair {
 public:
     int isSecond(cBroadPhaseBox* box); // 1 if the box is the second one
     int func_0012F0D8(cBroadPhaseBox* box); // object/railmannode's copy of it
-    int func_00133220(cBroadPhaseBox* box); // object/broadphasebox's
+    int isSecondBox(cBroadPhaseBox* box); // object/broadphasebox's
     int getIndex(cBroadPhaseBox* box) { return Boxes[1] == box; }
     // Descriptive name: the pair's other box. Its users in this game check that the box is one of the pair's first.
     cBroadPhaseBox* getOtherChecked(cBroadPhaseBox* box)
@@ -65,7 +65,7 @@ public:
     // Points the six edges at the instance's bounding box min and max.
     void setBounds(const t3vect* min, const t3vect* max);
     void setBox(t4vect* box); // the first copy in the executable (Tricky: runCommand, in ai/boarder)
-    void func_0012F0C8(t4vect* box); // object/railmannode's copy: setBounds with the array's two corners
+    void setBoundsFromCorners(t4vect* box); // object/railmannode's copy: setBounds with the array's two corners
     void setBounds(const t4vect* min, const t4vect* max); // as setBounds, from two t4vects (a guess)
     void sortPairs(); // sorts its pairs by the sort index of the other box's node
 

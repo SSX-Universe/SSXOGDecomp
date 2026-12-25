@@ -44,7 +44,7 @@ extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(co
 #include "ui/overlaycolours.h"
 
 class cUnknownTextTable;
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
 
 extern tRiderDef gRiderRecords[];
 extern tBoardDef kBoardDefs[];
@@ -56,12 +56,12 @@ cGameData gGameData;
 
 static inline const unsigned short* getText(int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
+    return LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
 }
 
 static inline const unsigned short* getTextOf(cApplication* app, int id)
 {
-    return func_00234E80(static_cast<cUnknownTextTable*>(app->TextTable), id);
+    return LOCALE_getstr(static_cast<cUnknownTextTable*>(app->TextTable), id);
 }
 
 #endif

@@ -265,7 +265,7 @@ void cSnowFallMan::render()
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetBlendMode(GM_BLEND_ADD);
-    D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[19], 1);
+    D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);
     D_00295E90.SetPixelTest(0, 2, 0.08f);
@@ -278,9 +278,9 @@ INCLUDE_ASM("visualfx/snowfall", _GLOBAL_$I$__12cSnowFallMani);
 #include "ui/overlaycolours.h"
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", func_001C27E8__14cUnknown295E90ii);
+INCLUDE_ASM("visualfx/snowfall", snowfallSetTexture__14cUnknown295E90ii);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C27E8(int textureId, int context)
+void cUnknown295E90::snowfallSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
         D_002913B0.SetTexture(-1, context);
@@ -290,25 +290,25 @@ void cUnknown295E90::func_001C27E8(int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", func_001C2808__14cUnknown295E90iif);
+INCLUDE_ASM("visualfx/snowfall", snowfallSetPixelTest__14cUnknown295E90iif);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C2808(int value, int value2, float f)
+void cUnknown295E90::snowfallSetPixelTest(int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", func_001C2818__14cUnknown295E90i);
+INCLUDE_ASM("visualfx/snowfall", snowfallSetDepthMask__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C2818(int value)
+void cUnknown295E90::snowfallSetDepthMask(int value)
 {
     D_002913B0.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", func_001C2828__14cUnknown295E90i);
+INCLUDE_ASM("visualfx/snowfall", snowfallSetBlendMode__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_001C2828(int value)
+void cUnknown295E90::snowfallSetBlendMode(int value)
 {
     D_002913B0.SetBlendMode(value, 1);
 }

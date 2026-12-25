@@ -94,7 +94,7 @@ void cAirMotion::resolve()
         }
     }
     if (inAir) {
-        func_00110148();
+        catchRail();
         checkObjectCollisions();
         SphereTree.setSphMask(0xCF);
         cWorldBoarder test(&SphereTree, false);
@@ -275,14 +275,14 @@ void cAirMotion::readFromReplayFrame(cBxReplayFrame* frame)
 INCLUDE_ASM("ai/motion/airmotion", _GLOBAL_$I$gainFocus__10cAirMotioni);
 
 
-INCLUDE_ASM("ai/motion/airmotion", func_0013F628);
+INCLUDE_ASM("ai/motion/airmotion", changeMixerHeadingOffset);
 #ifdef SKIP_ASM
 // The player's clip mixer is at 0x20.
 struct tPlayerMixerView {
     char Unknown00[0x20];
     cSkelSequenceList Mixer;
 };
-extern "C" void func_0013F628(tPlayerMixerView* player, float value)
+extern "C" void changeMixerHeadingOffset(tPlayerMixerView* player, float value)
 {
     player->Mixer.changeHeadingOffset(value);
 }

@@ -69,7 +69,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.func_0015EEF8(1.5707964f);
             Unknown46C0.setHeadingOffset(1.5707964f);
         }
-        Unknown46C0.func_001514E0(0x257, 0, 5);
+        Unknown46C0.startBackwardFast(0x257, 0, 5);
     } else if (Unknown1DC == kRSM_FS) {
         if (Unknown420 == 2 && Unknown464->Unknown40) {
             if (!Unknown1B4) {
@@ -92,7 +92,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.func_0015EEF8(-1.5707964f);
             Unknown46C0.setHeadingOffset(-1.5707964f);
         }
-        Unknown46C0.func_001514E0(0x256, 0, 5);
+        Unknown46C0.startBackwardFast(0x256, 0, 5);
     } else if (Unknown1DC == kRSM_Fakie) {
         if (Unknown420 == 2) {
             if (Unknown464->Unknown40) {
@@ -113,7 +113,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.func_0015EEF8(3.1415927f);
             Unknown46C0.setHeadingOffset(3.1415927f);
         }
-        Unknown46C0.func_001514E0(0x255, 0, 5);
+        Unknown46C0.startBackwardFast(0x255, 0, 5);
     } else {
         if (Unknown420 == 2 && Unknown464->Unknown40) {
             if (!Unknown1B4) {
@@ -126,7 +126,7 @@ void cRailSlideControl::gainFocus(int previous)
             Unknown46C0.func_0015EEF8(3.1415927f);
             Unknown46C0.setHeadingOffset(0.0f);
         }
-        Unknown46C0.func_001514E0(0x254, 0, 5);
+        Unknown46C0.startBackwardFast(0x254, 0, 5);
     }
     func_00106DC0(this);
 }

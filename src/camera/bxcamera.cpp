@@ -59,7 +59,7 @@ static inline int& raceCount(cGameData& table)
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", func_0015AA48__10tCamTargeti);
+INCLUDE_ASM("camera/bxcamera", followRider__10tCamTargeti);
 #ifdef SKIP_ASM
 // The unit vector, or the vector itself when its length is 0 (SSX Tricky's operator!).
 static inline t3vect operator!(const t3vect& v)
@@ -84,7 +84,7 @@ static inline const t4Vector& riderVelocity(const cBoarder* boarder)
 // fields from him again and shares the sum of the states 5 and 6.
 // Follows the rider (SSX Tricky's func_00173270): his position and speed, and the direction he goes in, smoothed
 // unless restart is set.
-void tCamTarget::func_0015AA48(int restart)
+void tCamTarget::followRider(int restart)
 {
     if (Boarder) {
         if ((Direction.Vector.X == 0.0f && Direction.Vector.Y == 0.0f)
@@ -298,7 +298,7 @@ void cBxCamera::updateTargets()
     }
     HasTargets = 1;
     for (i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        Targets[i].func_0015AA48(Restart);
+        Targets[i].followRider(Restart);
     }
     if (Targets[0].Boarder) {
         Targets[8].Boarder = Targets[0].Boarder;
@@ -396,12 +396,12 @@ void cBxCamera::moveView()
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", func_0015C650__9cBxCameraPCc);
+INCLUDE_ASM("camera/bxcamera", updateShot__9cBxCameraPCc);
 #ifdef SKIP_ASM
 // 81.15%: checked against the assembly; the behaviour is the same; the order of a shot's copy and of the blend
 // differs.
 // Works out where a camera wants the view and moves the view.
-void cBxCamera::func_0015C650(const char* name)
+void cBxCamera::updateShot(const char* name)
 {
     CamCamera camera(name, &gpTrackCameraFile, &gpCommonCameraFile);
     if (!Restart) {
@@ -501,7 +501,7 @@ void cBxCamera::useCamera(const char* name)
     } else {
         StillFrames = 0;
     }
-    func_0015C650(name);
+    updateShot(name);
     finishShot(camera);
 }
 #endif
@@ -1388,9 +1388,9 @@ void cBxCamera::setEyesView(int back)
 
 // The file's own camera's destructor call and the file's static initialiser: compiler-made from the objects at the
 // end of the file.
-INCLUDE_ASM("camera/bxcamera", _GLOBAL_$D$func_0015AA48__10tCamTargeti);
+INCLUDE_ASM("camera/bxcamera", _GLOBAL_$D$followRider__10tCamTargeti);
 
-INCLUDE_ASM("camera/bxcamera", _GLOBAL_$I$func_0015AA48__10tCamTargeti);
+INCLUDE_ASM("camera/bxcamera", _GLOBAL_$I$followRider__10tCamTargeti);
 
 // This file's copy of an inline destructor of a camera class, whose name another address has.
 INCLUDE_ASM("camera/bxcamera", func_0015F240);
@@ -1471,10 +1471,10 @@ extern "C" float func_0015F3B0(const t3Vector* a, const t3Vector* b)
 }
 #endif
 
-INCLUDE_ASM("camera/bxcamera", func_0015F3E0__FPv);
+INCLUDE_ASM("camera/bxcamera", bxCameraFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_0015F3E0(void* block)
+void bxCameraFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

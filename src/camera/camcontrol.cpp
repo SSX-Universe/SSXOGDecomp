@@ -51,8 +51,8 @@ extern char D_0027B810[];
 extern cMenuSys gMenuSystem;
 
 extern "C" {
-void func_00160110(void** file); // frees a loaded file
-void func_00160A70(void** file, const char* name);
+void freeCameraFile(void** file); // frees a loaded file
+void loadCameraFile(void** file, const char* name);
 }
 
 void loadPendingCameraFiles();
@@ -81,8 +81,8 @@ INCLUDE_ASM("camera/camcontrol", _$_11cCamControl);
 #ifdef SKIP_ASM
 cCamControl::~cCamControl()
 {
-    func_00160110(&gpTrackCameraFile);
-    func_00160110(&gpCommonCameraFile);
+    freeCameraFile(&gpTrackCameraFile);
+    freeCameraFile(&gpCommonCameraFile);
 }
 #endif
 
@@ -144,11 +144,11 @@ void loadCameraFiles()
         break;
     }
     if (name) {
-        func_00160A70(&gpTrackCameraFile, name);
+        loadCameraFile(&gpTrackCameraFile, name);
     } else {
-        func_00160A70(&gpTrackCameraFile, "data/camera/commonob.cm2");
+        loadCameraFile(&gpTrackCameraFile, "data/camera/commonob.cm2");
     }
-    func_00160A70(&gpCommonCameraFile, "data/camera/commonob.cm2");
+    loadCameraFile(&gpCommonCameraFile, "data/camera/commonob.cm2");
 }
 #endif
 
@@ -371,25 +371,25 @@ INCLUDE_ASM("camera/camcontrol", _GLOBAL_$D$__11cCamControli);
 
 INCLUDE_ASM("camera/camcontrol", _GLOBAL_$I$__11cCamControli);
 
-INCLUDE_ASM("camera/camcontrol", func_001600B8__Fv);
+INCLUDE_ASM("camera/camcontrol", getReplayCameraRider__Fv);
 #ifdef SKIP_ASM
-int func_001600B8()
+int getReplayCameraRider()
 {
     return gReplayCameraRider;
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_001600C0__Fv);
+INCLUDE_ASM("camera/camcontrol", getReplayCameraData__Fv);
 #ifdef SKIP_ASM
-void* func_001600C0()
+void* getReplayCameraData()
 {
     return &gReplayCamera;
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_001600D0__Fv);
+INCLUDE_ASM("camera/camcontrol", isReplayCameraOn__Fv);
 #ifdef SKIP_ASM
-int func_001600D0()
+int isReplayCameraOn()
 {
     return gReplayCameraOn;
 }
@@ -407,18 +407,18 @@ INCLUDE_ASM("camera/camcontrol", func_001600E0);
 INCLUDE_ASM("camera/camcontrol", func_001600E8);
 // compiled as: _$_14cOfflineObject
 
-INCLUDE_ASM("camera/camcontrol", func_00160110);
+INCLUDE_ASM("camera/camcontrol", freeCameraFile);
 #ifdef SKIP_ASM
-void func_00160110(void** file)
+void freeCameraFile(void** file)
 {
     delete static_cast<char*>(*file);
 }
 #endif
 
-INCLUDE_ASM("camera/camcontrol", func_00160118__FPv);
+INCLUDE_ASM("camera/camcontrol", camControlFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_00160118(void* block)
+void camControlFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

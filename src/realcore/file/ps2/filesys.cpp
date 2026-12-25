@@ -47,7 +47,7 @@ void REAL__MEM_free(void* block);
 int MEM_size(void* block); // an allocated block's size
 int createThreadLock(void);
 int initDiscFileSystem__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
-int func_00238DB8(int handles, int names, int ops);
+int FILESYS_overhead(int handles, int names, int ops);
 int FILESYS_initadr(int handles, int names, int ops, void* buffer);
 }
 
@@ -85,11 +85,11 @@ inline int finishop(int op)
     case -1:
     case -2:
         if (fop->op.sep.type == FOPTYPE_open || fop->op.sep.type == FOPTYPE_addbig) {
-            func_00238BC8(fop->handle);
+            FILESYSI_freehandle(fop->handle);
         }
         break;
     }
-    func_00238B78(fop);
+    FILESYSI_freeop(fop);
     return result;
 }
 
@@ -168,10 +168,10 @@ inline int readfile(int handle, int offset, void* data, int size, int priority, 
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_00237A40);
+INCLUDE_ASM("realcore/file/ps2/filesys", FILEDEV_readexec);
 #ifdef SKIP_ASM
 // The synchronous task: does the host read FILEDEV_readreq queued.
-extern "C" int func_00237A40(void)
+extern "C" int FILEDEV_readexec(void)
 {
     if (gReadRequest.pending != 0) {
         if (hostreadfd != gReadRequest.fd || gHostReadPos != gReadRequest.offset) {
@@ -227,16 +227,16 @@ extern "C" void FILESYS_priorityop(int op, int priority)
             gFileDevice.opqhead = fop;
         }
     }
-    func_0023EA60(gFileDevice.mutex);
+    releaseThreadLock(gFileDevice.mutex);
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_00237C50);
+INCLUDE_ASM("realcore/file/ps2/filesys", bigheadercallback);
 #ifdef SKIP_ASM
 // 94.6%: checked against the assembly; the same logic. Registers and instruction order differ
 // The added big file's header has been read: reads the rest of a header larger than the block, else links the big
 // file in and finishes the addbig operation.
-extern "C" void func_00237C50(int op, int result, void* userdata)
+extern "C" void bigheadercallback(int op, int result, void* userdata)
 {
     FILEBIG_def* big = static_cast<FILEBIG_def*>(userdata);
     FILEOPERATION_def* fop = &gFileDevice.oplist[((OP_def*)&op)->sep.index];
@@ -254,7 +254,7 @@ extern "C" void func_00237C50(int op, int result, void* userdata)
         void* header = REAL__MEM_alloc("bigfile buf", size, mb_default);
         big->header = header;
         int read = readfile(reinterpret_cast<int>(big->handle), 0, header, size, priority, big);
-        setcallback(read, func_00237C50);
+        setcallback(read, bigheadercallback);
     } else {
         big->next = gFileDevice.bigfilelist;
         gFileDevice.bigfilelist = big;
@@ -263,11 +263,11 @@ extern "C" void func_00237C50(int op, int result, void* userdata)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_00237EB8);
+INCLUDE_ASM("realcore/file/ps2/filesys", bigopencallback);
 #ifdef SKIP_ASM
 // 91.9%: checked against the assembly; the same logic. Retail keeps one more register across the inlined read
 // The big file of an addbig has been opened: reads its header.
-extern "C" void func_00237EB8(int op, int result, void* userdata)
+extern "C" void bigopencallback(int op, int result, void* userdata)
 {
     FILEBIG_def* big = static_cast<FILEBIG_def*>(userdata);
     FILEOPERATION_def* fop = &gFileDevice.oplist[((OP_def*)&op)->sep.index];
@@ -280,7 +280,7 @@ extern "C" void func_00237EB8(int op, int result, void* userdata)
         return;
     }
     int read = readfile(reinterpret_cast<int>(handle), 0, big->header, 0x800, priority, big);
-    setcallback(read, func_00237C50);
+    setcallback(read, bigheadercallback);
 }
 #endif
 
@@ -306,7 +306,7 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
     big->fop = fop;
     big->header = REAL__MEM_alloc("bigfile buf", 0x800, mb_default);
     int open = openfile(name, 1, priority, big);
-    setcallback(open, func_00237EB8);
+    setcallback(open, bigopencallback);
     return fop->op.id;
 }
 #endif
@@ -354,7 +354,7 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
     REAL__MEM_free(big->header);
     REAL__MEM_free(big);
     int close = closefile(handle, priority, fop);
-    setcallback(close, func_002397B8);
+    setcallback(close, bigclosecallback);
     return fop->op.id;
 }
 #endif
@@ -432,7 +432,7 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
         gFileDevice.numopsqueued++;
     }
     if (gFileDevice.exec != 0 || gFileDevice.waitlevel != 0) {
-        func_0023EA60(gFileDevice.mutex);
+        releaseThreadLock(gFileDevice.mutex);
         return;
     }
     command = gFileDevice.opqhead;
@@ -443,7 +443,7 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
         command = 0;
     }
     gFileDevice.exec = command;
-    func_0023EA60(gFileDevice.mutex);
+    releaseThreadLock(gFileDevice.mutex);
     if (command == 0) {
         return;
     }
@@ -573,7 +573,7 @@ extern "C" FILEOPERATION_def* reserveop(void)
             break;
         }
     }
-    func_0023EA60(gFileDevice.mutex);
+    releaseThreadLock(gFileDevice.mutex);
     if (i == gFileDevice.maxfileops) {
         for (;;) {
         }
@@ -582,23 +582,23 @@ extern "C" FILEOPERATION_def* reserveop(void)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_00238B78);
+INCLUDE_ASM("realcore/file/ps2/filesys", FILESYSI_freeop);
 #ifdef SKIP_ASM
-extern "C" void func_00238B78(FILEOPERATION_def* op)
+extern "C" void FILESYSI_freeop(FILEOPERATION_def* op)
 {
     takeThreadLock(gFileDevice.mutex);
     MEM_fill(op, 0, sizeof(FILEOPERATION_def));
-    func_0023EA60(gFileDevice.mutex);
+    releaseThreadLock(gFileDevice.mutex);
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_00238BC8);
+INCLUDE_ASM("realcore/file/ps2/filesys", FILESYSI_freehandle);
 #ifdef SKIP_ASM
-extern "C" void func_00238BC8(HANDLE_def* handle)
+extern "C" void FILESYSI_freehandle(HANDLE_def* handle)
 {
     takeThreadLock(gFileDevice.mutex);
     MEM_fill(handle, 0, sizeof(HANDLE_def));
-    func_0023EA60(gFileDevice.mutex);
+    releaseThreadLock(gFileDevice.mutex);
 }
 #endif
 
@@ -607,7 +607,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_init);
 extern "C" int FILESYS_init(int handles, int names, int ops)
 {
     if (gFileDevice.maxfileops == 0) {
-        void* buffer = REAL__MEM_alloc("File Sys", func_00238DB8(handles, names, ops), 0x10);
+        void* buffer = REAL__MEM_alloc("File Sys", FILESYS_overhead(handles, names, ops), 0x10);
         return FILESYS_initadr(handles, names, ops, buffer);
     }
     return 0;
@@ -629,7 +629,7 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
         gFileDevice.maxopen = maxopen;
         gFileDevice.mutex = createThreadLock();
         gFileDevice.oplist = static_cast<FILEOPERATION_def*>(buffer);
-        MEM_fill(gFileDevice.oplist, 0, func_00238DB8(maxopen, maxnames, maxops));
+        MEM_fill(gFileDevice.oplist, 0, FILESYS_overhead(maxopen, maxnames, maxops));
         gFileDevice.handlelist = reinterpret_cast<HANDLE_def*>(&gFileDevice.oplist[gFileDevice.maxfileops]);
         int disc = 0;
         if (gNoDiscFileSystem == 0) {
@@ -645,11 +645,11 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_00238DB8);
+INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_overhead);
 #ifdef SKIP_ASM
 // 54.9%: checked against the assembly; the same logic. The defaults are chosen in another order
 // The bytes the file system needs for its tables.
-extern "C" int func_00238DB8(int handles, int names, int ops)
+extern "C" int FILESYS_overhead(int handles, int names, int ops)
 {
     if (names == 0) {
         names = 1000;
@@ -924,7 +924,7 @@ extern "C" HANDLE_def* reservehandle(void)
             break;
         }
     }
-    func_0023EA60(gFileDevice.mutex);
+    releaseThreadLock(gFileDevice.mutex);
     if (i == gFileDevice.maxopen) {
         for (;;) {
         }
@@ -933,10 +933,10 @@ extern "C" HANDLE_def* reservehandle(void)
 }
 #endif
 
-INCLUDE_ASM("realcore/file/ps2/filesys", func_002397B8);
+INCLUDE_ASM("realcore/file/ps2/filesys", bigclosecallback);
 #ifdef SKIP_ASM
 // The big file's own file has been closed: finishes the delbig operation.
-extern "C" void func_002397B8(int op, int result, void* userdata)
+extern "C" void bigclosecallback(int op, int result, void* userdata)
 {
     finishop(op);
     iFILESYS_ExecCommand(static_cast<FILEOPERATION_def*>(userdata));

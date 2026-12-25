@@ -16,7 +16,7 @@
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
 }
-int func_00223380(cCourseData* world, const char* name); // the first texture of a loaded .ssh
+int addShapeTextures(cCourseData* world, const char* name); // the first texture of a loaded .ssh
 extern cCourseData gCourseData;
 
 // This game's graphics objects, as far as this file calls them (render/unknown295e90.h has the classes; it is not
@@ -72,7 +72,7 @@ public:
     void load(const void* data, int size); // makes it from a file in memory
     void computeBounds(); // widens the box to hold every mesh
     void unload(); // frees it
-    void func_0021A758(const tInstanceRecord* inst, const t4Matrix* matrix);
+    void renderInstance(const tInstanceRecord* inst, const t4Matrix* matrix);
     void drawModel(const tInstanceRecord* inst, const t4Matrix* matrix);
 
     /* 0x00 */ char* Block; // what was allocated
@@ -115,7 +115,7 @@ void cMdrModel::load(const char* name, int hasTextures, const char* textureName)
     char* block = new ("MDR memory 128 align", 0) char[size + 0x7F];
     Block = block;
     File = reinterpret_cast<tMdrModelFile*>(reinterpret_cast<int>(block + 0x7F) & ~0x7F);
-    func_00237148(path, File, 0);
+    FILE_loadinto(path, File, 0);
     int* trailer = fixupModel(File);
     Unknown10 = *trailer++;
     NumMaterials = *trailer++;
@@ -128,7 +128,7 @@ void cMdrModel::load(const char* name, int hasTextures, const char* textureName)
         } else {
             sprintf(path, "%s.ssh", name);
         }
-        int first = func_00223380(&gCourseData, path);
+        int first = addShapeTextures(&gCourseData, path);
         for (int i = 0; i < NumMaterials; i++) {
             Materials[i].Texture += first;
         }
@@ -205,9 +205,9 @@ void cMdrModel::unload()
 }
 #endif
 
-INCLUDE_ASM("render/mdrmodel", func_0021A758__9cMdrModelPC15tInstanceRecordPC8t4Matrix);
+INCLUDE_ASM("render/mdrmodel", renderInstance__9cMdrModelPC15tInstanceRecordPC8t4Matrix);
 #ifdef SKIP_ASM
-void cMdrModel::func_0021A758(const tInstanceRecord* inst, const t4Matrix* matrix)
+void cMdrModel::renderInstance(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
     D_002913B0.SetVu1Program(5, 0);
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
@@ -292,7 +292,7 @@ void fixupMeshChain(tMdrMesh* mesh)
     mesh->ChainEnd = reinterpret_cast<int>(end);
     end[0] = 0x3000000005000001;
     end[1] = 0;
-    unsigned long* last = func_00219068(chain, mesh->Unknown38, mesh->Unknown3C);
+    unsigned long* last = fixupModelChain(chain, mesh->Unknown38, mesh->Unknown3C);
     ASSERT(reinterpret_cast<int>(last) == mesh->ChainEnd);
 }
 #endif

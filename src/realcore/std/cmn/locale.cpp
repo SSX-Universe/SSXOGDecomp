@@ -33,8 +33,8 @@ class cUnknownTextTable;
 extern "C" {
 void* func_002599D8(const void* key, const void* base, int count, int size,
                     int (*compare)(const void*, const void*)); // bsearch
-int func_00234E30(const unsigned short* key, const unsigned short* entry);
-int func_00234E40(unsigned short key, const LOCALE_INDEX* index);
+int LOCALE_compareid(const unsigned short* key, const unsigned short* entry);
+int LOCALE_findindex(unsigned short key, const LOCALE_INDEX* index);
 }
 #endif
 
@@ -72,23 +72,23 @@ extern "C" void LOCALE_setstate(LOCALE_HEADER* header, int state, int value)
 }
 #endif
 
-INCLUDE_ASM("realcore/std/cmn/locale", func_00234E30);
+INCLUDE_ASM("realcore/std/cmn/locale", LOCALE_compareid);
 #ifdef SKIP_ASM
 // bsearch's comparator for the index.
-extern "C" int func_00234E30(const unsigned short* key, const unsigned short* entry)
+extern "C" int LOCALE_compareid(const unsigned short* key, const unsigned short* entry)
 {
     return *key - *entry;
 }
 #endif
 
-INCLUDE_ASM("realcore/std/cmn/locale", func_00234E40);
+INCLUDE_ASM("realcore/std/cmn/locale", LOCALE_findindex);
 #ifdef SKIP_ASM
 // The string number of an id in a file's index, or -1.
-extern "C" int func_00234E40(unsigned short key, const LOCALE_INDEX* index)
+extern "C" int LOCALE_findindex(unsigned short key, const LOCALE_INDEX* index)
 {
     const void* found =
         func_002599D8(&key, index + 1, index->stringcount, 4,
-                      reinterpret_cast<int (*)(const void*, const void*)>(func_00234E30));
+                      reinterpret_cast<int (*)(const void*, const void*)>(LOCALE_compareid));
     if (found) {
         return static_cast<const unsigned short*>(found)[1];
     }
@@ -96,17 +96,17 @@ extern "C" int func_00234E40(unsigned short key, const LOCALE_INDEX* index)
 }
 #endif
 
-INCLUDE_ASM("realcore/std/cmn/locale", func_00234E80__FP17cUnknownTextTablei);
+INCLUDE_ASM("realcore/std/cmn/locale", LOCALE_getstr__FP17cUnknownTextTablei);
 #ifdef SKIP_ASM
 // 92.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // The string of an id in the current language, or 0 when it is out of range.
-const unsigned short* func_00234E80(cUnknownTextTable* table, int id)
+const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id)
 {
     const char* data = reinterpret_cast<const char*>(table);
     const LOCALE_HEADER* header = reinterpret_cast<const LOCALE_HEADER*>(table);
 
     if (header->flags & 1) {
-        id = func_00234E40(id, reinterpret_cast<const LOCALE_INDEX*>(data + header->chunksize));
+        id = LOCALE_findindex(id, reinterpret_cast<const LOCALE_INDEX*>(data + header->chunksize));
     }
     const LOCALE_LANGUAGE* language =
         reinterpret_cast<const LOCALE_LANGUAGE*>(data + header->LanguageOffsets[header->languageid]);

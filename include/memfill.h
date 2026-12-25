@@ -12,7 +12,7 @@ void MEM_clear(void* dest, int count);
 void MEM_bcopy(const void* src, void* dest, int count);
 // Allocates size bytes with the library's default name and flags, and frees them.
 void* MEM_allocsize(int size);
-void func_0023A428(void* block);
+void MEM_gfree(void* block);
 }
 
 #endif /* MEMFILL_H */

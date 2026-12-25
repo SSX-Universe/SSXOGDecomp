@@ -142,11 +142,11 @@ unsigned char* SphereTreeBufCache::AllocBuf(tSphTreeInfo* info)
 }
 #endif
 
-INCLUDE_ASM("intersect/spheretreebufcache", func_0020DC90__FPv);
+INCLUDE_ASM("intersect/spheretreebufcache", sphereBufCacheFreeBlock__FPv);
 #ifdef SKIP_ASM
 // Frees a block: back to the game's pool it came from, otherwise to REAL. A copy of an inline function of a header
 // (other units end with the same code); nothing in this file calls it.
-void func_0020DC90(void* block)
+void sphereBufCacheFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

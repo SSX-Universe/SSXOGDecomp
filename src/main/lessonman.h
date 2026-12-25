@@ -171,7 +171,7 @@ public:
 
     bool func_0012FD90();              // whether the lesson hides something in this state
     void reset();              // starts the lesson again
-    void func_0012FE30();              // stops the cues
+    void stopCues();              // stops the cues
     void setNextState(int state);     // asks for a state
     void changeState(int state);     // changes to it
     void drawOverlay(cScreenOverlay* overlay); // draws the lesson

@@ -462,10 +462,10 @@ void cOverlapMan::sortPairs()
 }
 #endif
 
-INCLUDE_ASM("intersect/overlapman", func_00132C60__FPv);
+INCLUDE_ASM("intersect/overlapman", overlapManFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_00132C60(void* block)
+void overlapManFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -478,10 +478,10 @@ void func_00132C60(void* block)
 #endif
 
 
-INCLUDE_ASM("intersect/overlapman", func_00132CC8__FPv);
+INCLUDE_ASM("intersect/overlapman", overlapManFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the memory header's inline that frees a block.
-void func_00132CC8(void* block)
+void overlapManFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

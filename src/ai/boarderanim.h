@@ -123,17 +123,17 @@ public:
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
     cBoarderSequence* getClipState(int id);
-    int func_001503F8(); // the player's clip code for the current id and the board
+    int getClipCode(); // the player's clip code for the current id and the board
     float getClipProgress();
     int isAtClipStart();
-    int func_00150EE0();
+    int isCurrentAnimTweak();
     int isClipFinished(); // whether the clip has ended
     int isCurrentAnimEventSet(int mark);
     int isCurrentAnimEventJustSet(int mark);
-    void func_00152330();
+    void stopAll();
     void changeHeadingOffset(float value); // passed on to the list
     void clearHoldFrame(int value);
-    void func_00115420(float value);
+    void changeListHeadingOffset(float value);
     void setHeadingOffset(float angle) { HeadingOffset = minradian(angle); } // descriptive name
 
     int isCurrentAnimEvent14JustSet();
@@ -206,24 +206,24 @@ public:
     int play(int id, int offset, int start); // returns the id that now plays, 0x1A6 for none
     virtual void setHandlers(cBoarderSequence* sequence);
     virtual void reset();
-    void func_00150460();
-    void func_001504A8();
-    void func_00150848();
-    void func_00150A10();
-    void func_00150C60();
+    void playRailDismount();
+    void playPrewind();
+    void playPrewindRelease();
+    void playSpin();
+    void playTweak();
     virtual cSequenceUpdate* getTurnUpdate() = 0;
     virtual cSequenceUpdate* getTurnUpdate2() = 0;
 
-    cSequenceUpdate* func_00151930();
-    cSequenceUpdate* func_00151938();
-    cSequenceUpdate* func_00151940();
-    cSequenceUpdate* func_00151948();
-    cSequenceUpdate* func_00151950();
-    cSequenceUpdate* func_00151958();
-    cSequenceUpdate* func_00151960();
-    cSequenceUpdate* func_00151968();
-    cSequenceUpdate* func_00151970();
-    cSequenceUpdate* func_00151978();
+    cSequenceUpdate* getUpdateTakeoff();
+    cSequenceUpdate* getUpdateNone();
+    cSequenceUpdate* getUpdateRail();
+    cSequenceUpdate* getUpdatePrewind();
+    cSequenceUpdate* getUpdateCrouch();
+    cSequenceUpdate* getUpdateGateRock();
+    cSequenceUpdate* getUpdateHoldMark();
+    cSequenceUpdate* getUpdateSwitch();
+    cSequenceUpdate* getUpdateAirAdjust();
+    cSequenceUpdate* getUpdateAirCycle();
 
     /* 0x3D8 */ cStartAnim0 StartAnim0;
     /* 0x3DC */ cStartCruise StartCruise;
@@ -286,16 +286,16 @@ public:
     virtual void setHandlers(cBoarderSequence* sequence);
 
     // Each of these starts one of the hair's sequences.
-    int func_001512F0();
-    int func_00151390();
-    int func_00151438();
-    int func_001514E0();
-    int func_00151588();
-    int func_00151630();
-    int func_001516D8();
-    int func_00151780();
-    int func_00151828();
-    cSequenceUpdate* func_00151928();
+    int startIdle();
+    int startBackwardSlow();
+    int startForwardSlow();
+    int startBackwardFast();
+    int startForwardFast();
+    int startSideNegative();
+    int startSidePositive();
+    int startRising();
+    int startFalling();
+    cSequenceUpdate* getUpdate();
 
     /* 0x3D8 */ int Style; // a row of kCharacterStateAnims (descriptive name)
     /* 0x3DC */ cStartHair Start;

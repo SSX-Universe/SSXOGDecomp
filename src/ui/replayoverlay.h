@@ -96,11 +96,11 @@ public:
     virtual int getInput();
     virtual void onAccept();
     virtual void onCancel();
-    virtual void func_001DC440();
+    virtual void onCursorMove();
 
     void setState(int state);
     void setNextOverlay(int value); // in line in the original
-    void func_001E5998(int port);
+    void onConfirmPad(int port);
     // Descriptive name (an inline of the original, inferred from the xori test).
     bool isUnknown44() const { return Unknown44 == 1; }
     void updateMenu();

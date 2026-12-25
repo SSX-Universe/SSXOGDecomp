@@ -585,7 +585,7 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void func_0013CA88(float input, float rate, float& direction, tBoarderValue& value);
+    void updateAxisInput(float input, float rate, float& direction, tBoarderValue& value);
 };
 
 // 0x7E0 (control state 19). Size 0x10.

@@ -28,7 +28,7 @@ extern int gUntrackedOpened;
 extern int gNumNews;
 extern int D_0027BBFC[];
 extern int D_002AF8C0[4]; // what each medal is worth
-extern "C" void func_0015A890(cWorldCircuit* self, int amount);
+extern "C" void updateBoardAwards(cWorldCircuit* self, int amount);
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal);
 int getShowoffMedal(int value, int track);
 int getRaceMedal(int value);
@@ -304,7 +304,7 @@ void cWorldCircuit::endRace()
                 Slot->Career->Unknown30[Race->Track].B = place;
             }
             Slot->Career->Unknown00 += diff;
-            func_0015A890(this, diff);
+            updateBoardAwards(this, diff);
             const unsigned char* top =
                 reinterpret_cast<const unsigned char*>(&gRiderRecords[Slot->Record->Rider]) + 0x18;
             int left = 0;
@@ -697,10 +697,10 @@ int advanceHeatKeys(cWorldCircuit* self)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", func_0015A890);
+INCLUDE_ASM("main/raceprogress", updateBoardAwards);
 #ifdef SKIP_ASM
 // 93.17%: checked against the assembly; the behaviour is the same; the loads of the outfit steps in the search
-extern "C" void func_0015A890(cWorldCircuit* self, int amount)
+extern "C" void updateBoardAwards(cWorldCircuit* self, int amount)
 {
     for (int i = 0; i < 0x18; i++) {
         tRiderShorts* counts = &self->Slot->Career->Unknown64[i];

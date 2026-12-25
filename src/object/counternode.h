@@ -143,7 +143,7 @@ public:
     virtual void setPosition(const t4Vector& center, const t3Vector& value) {}
     virtual void addScriptData(struct tMakeNodeData* data) {} // slot 26: more script data for the node
     virtual struct tAnimObjectBounds* getBounds() { return 0; } // the bounds of an animated object; 0 here
-    virtual void func_00122C10(t4Matrix* out) {} // slot 28: the node's transform; Tricky's vtable ends before it
+    virtual void getTransform(t4Matrix* out) {} // slot 28: the node's transform; Tricky's vtable ends before it
     void makeThisDead();
     void setActiveNode(tInstanceRecord* inst);
     void clearActiveNode(tInstanceRecord* inst);

@@ -4,8 +4,8 @@
 #include "snd_unpack.h"
 
 extern "C" {
-void func_00230278(SFILTERNODE* node, UNPACKINITPARAMS* params);
-void func_00230600(SFILTERNODE* node, UNPACKINITPARAMS* params);
+void SFILTER_unpackmtfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+void SFILTER_unpackmtpfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
 }
 #endif
 
@@ -14,8 +14,8 @@ INCLUDE_ASM("snd/mix/sinitut", MIXI_initunpackmt);
 // Registers the MicroTalk speech unpackers.
 extern "C" void MIXI_initunpackmt(void)
 {
-    sndmix.unpackinit[9] = func_00230278;
-    sndmix.unpackinit[11] = func_00230600;
+    sndmix.unpackinit[9] = SFILTER_unpackmtfinit;
+    sndmix.unpackinit[11] = SFILTER_unpackmtpfinit;
     sndmix.unpacksize[9] = 0xD6C;
     sndmix.unpacksize[11] = 0xD78;
 }

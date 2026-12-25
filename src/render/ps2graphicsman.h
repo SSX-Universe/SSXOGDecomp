@@ -437,7 +437,7 @@ public:
     t4Vector ProjectToClip(const t4Vector& v);
     void InitFlareQueues(); // makes the buffer of the flare queues
     void SetFlareView(int view);
-    void func_001CB5F0(); // frees it
+    void freeFlareReadBuffer(); // frees it
     void ClearFlareQueues();
     void DrawTransformedStrip(int count, const int* indices); // draws the vertices named
     void ClipPolygonByPlane(int a, int b, int c);           // one triangle, clipped
@@ -459,7 +459,7 @@ public:
     void RestoreFrameLock(); // queues a DMA packet
     void SetDepthMask(int value, int one);
     void SetAlphaSort(int value, int value2);
-    void func_001C6BF8(int count, const tBxVertex* vertices); // draws the transformed vertices
+    void RenderPointStrip(int count, const tBxVertex* vertices); // draws the transformed vertices
     void RenderParticleEmitter(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
     void RenderSnowBoxFlakes(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
     void DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,

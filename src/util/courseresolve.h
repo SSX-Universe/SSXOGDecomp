@@ -47,7 +47,7 @@ public:
     cCourseResolve* func_00185D50(int index);
     void* UploadTextures(int slot);
     int func_00185DC0();
-    void func_00185DC8(int value);
+    void appManSetBlendMode(int value);
     int func_00185C28(const char* name);
     void func_00185B18(int id);
     void func_00185DD0(cCourseResolve* resolve, const char* path);

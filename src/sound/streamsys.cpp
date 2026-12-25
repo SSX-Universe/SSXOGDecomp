@@ -23,12 +23,12 @@ void* FILE_loadbigheader(const char* name, int flags);
 int BIG_locateentry(void* header, const char* name, int index, int* offset, int* size);
 }
 
-INCLUDE_ASM("sound/streamsys", func_002097F0__FPce);
+INCLUDE_ASM("sound/streamsys", streamPrintNothing__FPce);
 #ifdef SKIP_ASM
 // 71.43%: checked against the assembly; the behaviour is the same; retail's variadic prologue also stores the float
 // argument registers, which no compiler build tried emits (docs/notes/tricky_differences.md, point 50)
 // A print that is compiled out.
-void func_002097F0(char* format, ...)
+void streamPrintNothing(char* format, ...)
 {
 }
 #endif
@@ -537,11 +537,11 @@ cStreamInstance* cStreamSys::STREAM_GetInstance(int stream)
 }
 #endif
 
-INCLUDE_ASM("sound/streamsys", func_0020A9F0__FPv);
+INCLUDE_ASM("sound/streamsys", streamSysFreeBlock__FPv);
 #ifdef SKIP_ASM
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls
 // either copy: the destructors call __builtin_delete and __builtin_vec_delete.
-void func_0020A9F0(void* block)
+void streamSysFreeBlock(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);
@@ -553,9 +553,9 @@ void func_0020A9F0(void* block)
 }
 #endif
 
-INCLUDE_ASM("sound/streamsys", func_0020AA58__FPv);
+INCLUDE_ASM("sound/streamsys", streamSysFreeArray__FPv);
 #ifdef SKIP_ASM
-void func_0020AA58(void* block)
+void streamSysFreeArray(void* block)
 {
     if (isInPool(&D_00298590, block)) {
         MemPool_Free(&D_00298590, block);

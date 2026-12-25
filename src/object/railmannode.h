@@ -155,7 +155,7 @@ struct tCollideInfo {
     /* 0x30 */ float Vel;
 };
 
-void func_0012F1F8(t4Vector& a, const t4Vector& b); // a += b for a direction, out of line
+void addDirection(t4Vector& a, const t4Vector& b); // a += b for a direction, out of line
 tquat multiplyQuats(const tquat& a, const tquat& b); // this file's copy of the quaternion product
 
 struct tMakeRollerData;

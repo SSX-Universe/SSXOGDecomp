@@ -4,10 +4,10 @@
 #include "snd_mix.h"
 #endif
 
-INCLUDE_ASM("snd/mix/sfilter", func_0022FF78);
+INCLUDE_ASM("snd/mix/sfilter", MIX_setlowpass);
 #ifdef SKIP_ASM
 // Sets a voice's low-pass cutoff (a fraction: 1 or more means no filter), adding or removing the filter.
-extern "C" void func_0022FF78(int voice, float cutoff)
+extern "C" void MIX_setlowpass(int voice, float cutoff)
 {
     SNDMIXVOICE* psmv = &sndmix.smv[voice];
 
@@ -16,7 +16,7 @@ extern "C" void func_0022FF78(int voice, float cutoff)
             psmv->plps = static_cast<SFILTERNODE*>(SNDMEMI_allocz(0x1C));
             psmv->plps->restorefn = 0;
             psmv->plps->priority = 0;
-            func_00232BE8(psmv->plps);
+            SFILTER_createLPFRC(psmv->plps);
             SFILTER_add(&psmv->filterhead, psmv->plps);
         }
         SFILTER_modifyLPFRC(psmv->plps, cutoff);
