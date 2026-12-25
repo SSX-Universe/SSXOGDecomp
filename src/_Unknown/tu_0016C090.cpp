@@ -39,6 +39,28 @@ void func_00170F50(const char* name);
 void func_00170C30();
 float func_00218328(float angle);
 float func_00218240(float angle);
+#include "_Unknown/tu_0019AA08.h"
+#include "input/padcache.h"
+#include "math/vector.h"
+#include "object/instanceid.h"
+#include "render/ps2graphicsman.h"
+#include "object/objunknown346488.h"
+extern cPadCache D_00285290;
+extern cObjUnknown346488 D_00299CC8;
+extern int D_00280EF8[];
+extern int D_00280F08[];
+extern int D_00280F18[];
+struct tInstanceRecord;
+tInstanceRecord* func_002237F8(cObjUnknown346488* table, tInstanceId id);
+void func_001BD888(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
+                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
+                   const t4Vector* colour2);
+void func_0019A7F8(unsigned short* to, const unsigned short* from);
+unsigned short* func_0019A998(int id);
+void func_00165A98(float* value, float* period);
+void func_00165AB0(float value, float period);
+void func_00165AC0(float delta, float period);
+bool func_00165A30(float x, float length, float rate);
 // In line, so that the constructor's call goes through the vtable.
 static inline void startScreen(cFE3DScreen* screen)
 {
@@ -156,6 +178,12 @@ int cFE3DScreen::func_0016C598(int value)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", _$_11cFE3DScreen);
+#ifdef SKIP_ASM
+cFE3DScreen::~cFE3DScreen()
+{
+    func_0016DD50();
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C668);
 #ifdef SKIP_ASM
@@ -172,6 +200,114 @@ extern "C" void func_0016C668(int value, cFE3DScreen** screen)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016C6F0__11cFE3DScreenP5cFontPCUsT2T2i);
+#ifdef SKIP_ASM
+// 98%: the text buffer is addressed from its start; registers
+// Opens the message box: the message and up to two choices, `first` choosing which of the two places is the first.
+void cFE3DScreen::func_0016C6F0(cFont* font, const unsigned short* message, const unsigned short* choice0,
+                                const unsigned short* choice1, int first)
+{
+    if (!Unknown10) {
+        D_002C5B94 = func_0016EB38(0x358);
+        D_002C5B8C = func_0016EB38(0x359);
+        D_002C5B90 = func_0016EB38(0x35B);
+        D_002C5B88 = func_0016EB38(0x35A);
+    }
+    func_0016EB08(0x35A);
+    func_0016EB08(0x359);
+    func_0016EB08(0x35B);
+    func_0016EB08(0x358);
+    func_0016EB08(0x161);
+    unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
+    func_0019A7F8(text, message);
+    if (choice0) {
+        func_0019A7F8(text + 0x200, choice0);
+    } else {
+        text[0x200] = 0;
+    }
+    if (choice1) {
+        func_0019A7F8(text + 0x240, choice1);
+    } else {
+        text[0x240] = 0;
+    }
+    cUnknown19AA08 box;
+    box.func_0019AE30();
+    box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+    box.func_0019AF40(-101.0f, -48.0f, 227.0f, 53.0f);
+    box.func_0019B0B8(1.0f, 0.8f);
+    box.func_0019AF58(text);
+    box.func_0019B0E0();
+    if (box.func_0019B358() < 4 && box.func_0019B388() < 0xF0) {
+        func_0016EAE0(0x348);
+        func_0016EB08(0x324);
+        if (first) {
+            if (choice0) {
+                func_0016EAE0(0x169);
+                func_0016E100(-1);
+                func_0016F538(-1, t4Vector(0.0f, 103.0f, 15.0f, 0.0f));
+            } else {
+                func_0016EB08(0x169);
+            }
+            if (choice1) {
+                func_0016EAE0(0x161);
+                func_0016E100(-1);
+                func_0016F538(-1, t4Vector(0.0f, 125.0f, 15.0f, 0.0f));
+            } else {
+                func_0016EB08(0x161);
+            }
+        } else {
+            if (choice0) {
+                func_0016EAE0(0x161);
+                func_0016E100(-1);
+                func_0016F538(-1, t4Vector(0.0f, 103.0f, 15.0f, 0.0f));
+            } else {
+                func_0016EB08(0x161);
+            }
+            if (choice1) {
+                func_0016EAE0(0x169);
+                func_0016E100(-1);
+                func_0016F538(-1, t4Vector(0.0f, 125.0f, 15.0f, 0.0f));
+            } else {
+                func_0016EB08(0x169);
+            }
+        }
+    } else {
+        func_0016EB08(0x348);
+        func_0016EAE0(0x324);
+        if (first) {
+            if (choice0) {
+                func_0016EAE0(0x169);
+                func_0016E100(-1);
+                func_0016F538(-1, t4Vector(0.0f, 124.0f, -80.0f, 0.0f));
+            } else {
+                func_0016EB08(0x169);
+            }
+            if (choice1) {
+                func_0016EAE0(0x161);
+                func_0016E100(-1);
+                func_0016F538(-1, t4Vector(0.0f, 146.0f, -80.0f, 0.0f));
+            } else {
+                func_0016EB08(0x161);
+            }
+        } else {
+            if (choice0) {
+                func_0016EAE0(0x161);
+                func_0016E100(-1);
+                func_0016F538(-1, t4Vector(0.0f, 124.0f, -80.0f, 0.0f));
+            } else {
+                func_0016EB08(0x161);
+            }
+            if (choice1) {
+                func_0016EAE0(0x169);
+                func_0016E100(-1);
+                func_0016F538(-1, t4Vector(0.0f, 146.0f, -80.0f, 0.0f));
+            } else {
+                func_0016EB08(0x169);
+            }
+        }
+    }
+    Unknown10 = 1;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CB78__11cFE3DScreen);
 #ifdef SKIP_ASM
@@ -305,10 +441,248 @@ void cFE3DScreen::func_0016CF38()
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016CF98__11cFE3DScreeni);
+#ifdef SKIP_ASM
+// 91.5%: registers, the frame and the order of the box flags
+// Draws the screen's own things over its models: the message box and the notice.
+void cFE3DScreen::func_0016CF98(int arg)
+{
+    float width = D_002913B0.Unknown240;
+    float height = D_002913B0.Unknown244;
+    D_00295E90.func_001319B0(0.0f, 0.0f, width, height);
+    D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 1.0f, 7500.0f);
+    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    matrix->identity();
+    D_002913B0.setView(*matrix);
+    {
+        tRGB white;
+        white.R = 1.0f;
+        white.G = 1.0f;
+        white.B = 1.0f;
+        D_0028AD30.func_00168720(white);
+    }
+    if (Unknown10) {
+        unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
+        D_00295E90.func_0011ED18(0x12);
+        cUnknown19AA08 box;
+        box.func_0019AE30();
+        box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+        box.func_0019AF40(-101.0f, -48.0f, 227.0f, 53.0f);
+        box.func_0019B0B8(1.0f, 0.8f);
+        box.Unknown1420 = 0;
+        box.Unknown1424 = 0;
+        box.func_0019AF58(text);
+        box.Unknown1420 = 1;
+        box.func_0019B0E0();
+        if (box.func_0019B358() >= 4 || box.func_0019B388() >= 0xF0) {
+            box.func_0019AF40(-150.0f, -48.0f, 330.0f, 53.0f);
+            box.func_0019B0E0();
+        }
+        box.func_0019AC28();
+        if (text[0x240]) {
+            box.func_0019AE30();
+            box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            if (func_0016EB38(0x324)) {
+                box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
+            } else {
+                box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
+            }
+            box.func_0019B0B8(1.0f, 1.0f);
+            box.func_0019AF58(text + 0x200);
+            box.Unknown1424 = 1;
+            box.Unknown1420 = 0;
+            box.func_0019AC28();
+            box.func_0019AE30();
+            box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            if (func_0016EB38(0x324)) {
+                box.func_0019AF40(60.0f, 49.0f, 63.0f, 1.0f);
+            } else {
+                box.func_0019AF40(0.0f, 34.0f, 63.0f, 1.0f);
+            }
+            box.func_0019B0B8(1.0f, 1.0f);
+            box.func_0019AF58(text + 0x240);
+            box.Unknown1424 = 1;
+            box.Unknown1420 = 0;
+            box.func_0019AC28();
+        } else {
+            box.func_0019AE30();
+            box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+            if (func_0016EB38(0x324)) {
+                box.func_0019AF40(60.0f, 32.0f, 63.0f, 1.0f);
+            } else {
+                box.func_0019AF40(0.0f, 17.0f, 63.0f, 1.0f);
+            }
+            box.func_0019B0B8(1.0f, 1.0f);
+            box.func_0019AF58(text + 0x200);
+            box.Unknown1424 = 1;
+            box.Unknown1420 = 0;
+            box.func_0019AC28();
+        }
+        D_00295E90.func_0011ED18(0x10);
+        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.Colour.A = 0.3f;
+        D_0028AD30.Colour.R = 0.0f;
+        D_0028AD30.Colour.G = 0.0f;
+        D_0028AD30.Colour.B = 0.0f;
+        D_0028AD30.func_0019F6D8(-256.0f, -224.0f, 512.0f, 448.0f);
+    }
+    func_0016CC80();
+    if (Unknown518) {
+        D_00295E90.func_0011ED18(0x13);
+        cUnknown19AA08 notice;
+        notice.func_0019AE30();
+        notice.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+        notice.func_0019AF40(-137.0f, -35.0f, 295.0f, 70.0f);
+        notice.func_0019B0B8(1.0f, 1.0f);
+        notice.Unknown1420 = 1;
+        notice.Unknown1424 = 0;
+        notice.func_0019AF58(reinterpret_cast<const unsigned short*>(Unknown51C));
+        notice.func_0019B0E0();
+        notice.func_0019AC28();
+    }
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D5D0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D5D0__11cFE3DScreenPCiiiiiiff);
+#ifdef SKIP_ASM
+// 93.9%: register choice and the vector copy
+// Draws one column of a screen's help text. The list has text ids and, below zero, commands (the text's scale, its
+// alignment, and whether the group of items that follows is left out), each group ending in -999, and another -999
+// after the last.
+void cFE3DScreen::func_0016D5D0(const int* list, int x, int y, int width, int height, int dim, float scale,
+                                float lineHeight)
+{
+    if (!list) {
+        return;
+    }
+    cUnknown19AA08 box;
+    int i = 0;
+    int raised = 0;
+    box.func_0019AE30();
+    box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
+    box.func_0019AF40(x, y, width, height);
+    box.func_0019B0B8(scale, lineHeight);
+    if (dim) {
+        tARGB colour;
+        colour.A = 0.3f;
+        colour.R = 1.0f;
+        colour.G = 1.0f;
+        colour.B = 1.0f;
+        box.Unknown1430 = colour;
+    }
+    while (list[i] != -999) {
+        int skip = 0;
+        switch (list[i]) {
+        case -2:
+            i++;
+            if (list[i] != -999) {
+                float size = list[i] * (1.0f / 256.0f);
+                i++;
+                if (list[i] != -999) {
+                    box.func_0019B0B8(size, list[i] * (1.0f / 256.0f));
+                }
+            }
+            break;
+        case -3: {
+            int chosen = func_0016F348(UnknownB3C->Unknown46C);
+            i++;
+            skip = chosen != list[i];
+            break;
+        }
+        case -5:
+            box.Unknown1448 = 20.0f;
+            raised = 1;
+        case -4: {
+            int chosen = func_0016F348(UnknownB3C->Unknown46C);
+            i++;
+            if (chosen != list[i] || !func_00170AB0()) {
+                skip = 1;
+            }
+            break;
+        }
+        case -7:
+            box.Unknown1448 = 20.0f;
+            raised = 1;
+        case -6: {
+            int chosen = func_0016F348(UnknownB3C->Unknown46C);
+            i++;
+            if (chosen != list[i] || func_00170AB0()) {
+                skip = 1;
+            }
+            break;
+        }
+        case -8:
+            box.Unknown1420 = 0;
+            box.Unknown1424 = 1;
+            break;
+        case -9:
+            box.Unknown1424 = 0;
+            box.Unknown1420 = 1;
+            break;
+        case -10:
+            box.Unknown1420 = 0;
+            box.Unknown1424 = 0;
+            break;
+        case -11: {
+            i++;
+            int current = func_00170AB8();
+            skip = list[i] != current;
+            break;
+        }
+        default:
+            box.func_0019AF58(func_0019A998(list[i]));
+            break;
+        }
+        i++;
+        if (skip) {
+            while (list[i++] != -999) {
+            }
+        }
+    }
+    box.func_0019B0E0();
+    if (raised) {
+        box.func_0019AD50();
+    } else {
+        box.func_0019AC28();
+    }
+    box.Unknown1448 = 0.0f;
+}
+#endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D9A8);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D9A8__11cFE3DScreen);
+#ifdef SKIP_ASM
+// 86.5%: retail loads two words where ours loads a doubleword
+// Draws the screen's help: its two lists, and under the menus the button legend.
+void cFE3DScreen::func_0016D9A8()
+{
+    D_00295E90.func_0011ED18(0xC);
+    func_0016D5D0(reinterpret_cast<const int*>(UnknownB28), -139, -61, 191, 97, 0, 1.0f, 0.75f);
+    if (func_0016EB38(0x362)) {
+        D_00295E90.func_0011ED18(0xF);
+        func_0016D5D0(reinterpret_cast<const int*>(UnknownB2C), -211, 170, 344, 40, 0, 0.8f, 0.65f);
+    }
+    if (UnknownB38 && UnknownB38 != 8) {
+        D_00295E90.func_0011ED18(0xF);
+        if (!Unknown10 && !Unknown14) {
+            if (func_00170AB0() || func_00170AD0()) {
+                func_0016D5D0(D_00280EF8, 0, 164, 227, 20, 1, 1.0f, 1.0f);
+            } else {
+                func_0016D5D0(D_00280EF8, 0, 164, 227, 20, 0, 1.0f, 1.0f);
+            }
+            if (func_00170AC8()) {
+                func_0016D5D0(D_00280F08, 0, 181, 227, 20, 0, 1.0f, 1.0f);
+            } else {
+                func_0016D5D0(D_00280F08, 0, 181, 227, 20, 1, 1.0f, 1.0f);
+            }
+            if (static_cast<unsigned int>(UnknownB38 - 6) < 2 || (UnknownB30 == 1 && UnknownB34 == 1)) {
+                func_0016D5D0(D_00280F18, 0, 198, 227, 20, 1, 1.0f, 1.0f);
+            } else {
+                func_0016D5D0(D_00280F18, 0, 198, 227, 20, 0, 1.0f, 1.0f);
+            }
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016DC58__11cFE3DScreen);
 #ifdef SKIP_ASM
@@ -567,7 +941,45 @@ void cFE3DScreen::func_0016E5B0(int id, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E5E0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E5E0__11cFE3DScreeniRC8t4Vector);
+#ifdef SKIP_ASM
+// 95.7%: register choice
+// Draws an instance at a place, unturned and fully lit.
+void cFE3DScreen::func_0016E5E0(int id, const t4Vector& position)
+{
+    tInstanceId ref;
+    ref.Section = id >> 8;
+    ref.Index = id & 0xFF;
+    tInstanceRecord* inst = func_002237F8(&D_00299CC8, ref);
+    float(*rows)[4] = reinterpret_cast<float(*)[4]>(inst);
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (i == j) {
+                rows[i][j] = 1.0f;
+            } else {
+                rows[i][j] = 0.0f;
+            }
+        }
+    }
+    tDrawMatrix matrix;
+    matrix.identity();
+    matrix.M[3][0] = position.Vector.X;
+    matrix.M[3][1] = position.Vector.Y;
+    matrix.M[3][2] = position.Vector.Z;
+    matrix.M[3][3] = position.Vector.W;
+    tLightMats lights;
+    t4Vector ambient(1.0f, 1.0f, 1.0f, 1.0f);
+    t4Vector direction0(1.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector direction1(1.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector colour1(0.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
+    t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
+    func_001BD888(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+    func_001E8420(&D_00299CC8, reinterpret_cast<tInstanceRecord*>(reinterpret_cast<char*>(inst) + 0xC0),
+                  reinterpret_cast<const t4Matrix*>(&matrix), &lights);
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016E7E0__11cFE3DScreenPfT1f);
 #ifdef SKIP_ASM
@@ -1097,6 +1509,85 @@ tFE3DColour& tFE3DColour::func_0016F858(const tFE3DColour& from, const tFE3DColo
 #endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016F8F8__11cFE3DScreen);
+#ifdef SKIP_ASM
+// 95.1%: register choice and two stores of the vector
+// The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
+void cFE3DScreen::func_0016F8F8()
+{
+    func_00165A10(D_002852F8.Unknown6DC / 60.0f);
+    for (int i = 0; i < 2; i++) {
+        if (func_00165A30(0.0f, 4.0f, 0.0f)) {
+            float value;
+            float period;
+            func_00165A98(&value, &period);
+            func_00165AC0(0.0f, 4.0f);
+            float part = (1.0f - func_00218240(func_00165B08(0.0f, 6.2831855f))) * 0.5f;
+            ASSERT(part >= 0.0f && part <= 1.0f);
+            float offset = -func_00165B08(i * 0.5f * 100.0f, (i + 1) * 0.5f * 100.0f);
+            float alpha;
+            if (i == 1) {
+                alpha = func_00165B08(1.0f, 0.0f);
+            } else {
+                alpha = 1.0f;
+            }
+            func_0016F538((i << 24) | 0x1B0, t4Vector(offset, 0.0f, 14.0f, 0.0f));
+            func_0016F770(-1, alpha);
+            func_0016F538((i << 24) | 0x364, t4Vector(offset, 0.0f, 14.0f, 0.0f));
+            func_0016F770(-1, alpha);
+            func_0016F538((i << 24) | 0x1B1, t4Vector(offset, 0.0f, 16.0f, 0.0f));
+            func_0016F770(-1, alpha);
+            func_0016F538((i << 24) | 0x365, t4Vector(offset, 0.0f, 16.0f, 0.0f));
+            func_0016F770(-1, alpha);
+            func_00165AB0(value, period);
+        }
+    }
+    if (func_00165A30(Unknown8, 5.0f, 0.0f)) {
+        float value;
+        float period;
+        func_00165A98(&value, &period);
+        func_00165AC0(Unknown8, 5.0f);
+        float glow = func_00218240(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+        tFE3DColour from;
+        from.set(1.0f, 1.0f, 0.8f, 0.0f);
+        tFE3DColour to;
+        to.set(1.0f, 1.0f, 0.8f, 0.3f);
+        tFE3DColour colour;
+        colour.func_0016F858(from, to, glow);
+        *reinterpret_cast<tFE3DColour*>(D_00280F28) = colour;
+        int id = func_0016F348(UnknownB3C->Unknown46C);
+        float wave;
+        if (UnknownB30) {
+            if (UnknownB34) {
+                wave = 1.0f;
+            } else {
+                wave = -1.0f;
+            }
+        } else {
+            wave = func_00218240(func_00165B08(0.0f, 6.2831855f) * 4.0f);
+        }
+        float pulse = (wave + 1.0f) / 11.0f + 0.9f;
+        func_0016E100(id);
+        func_0016E340(-1, pulse);
+        int other = func_0016EF88(id);
+        if (other >= 0) {
+            if (func_0016DD88(other)) {
+                func_0016E100(other);
+                func_0016E340(-1, pulse);
+            }
+        }
+        int number = func_0016C390(func_0016F2D8(id, UnknownB3C->Unknown46C), UnknownB20);
+        func_0016E100(number);
+        func_0016E340(-1, pulse);
+        int* linked = func_0016F230(id, UnknownB3C->Unknown46C);
+        if (*linked >= 0) {
+            func_0016E100(*linked);
+            func_0016E340(-1, pulse);
+        }
+        UnknownC = pulse;
+        func_00165AB0(value, period);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_0016FD88__11cFE3DScreen);
 #ifdef SKIP_ASM
@@ -1227,7 +1718,46 @@ int cFE3DScreen::func_00170168(int buttons, int held)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0016C090", func_001701F0);
+INCLUDE_ASM("_Unknown/tu_0016C090", func_001701F0__11cFE3DScreeni);
+#ifdef SKIP_ASM
+// 96.6%: register choice
+// Reads the pads for one player, or for all with -1: what was pressed, with a repeat while a direction is held.
+void cFE3DScreen::func_001701F0(int player)
+{
+    int pressed = 0;
+    int held = 0;
+    if (D_00285290.GetPad(0)->Unknown04 && (!UnknownB3C->Unknown470 || D_00285290.GetPad(1)->Unknown04)) {
+        if (player == -1) {
+            for (int i = 0; i < D_00285290.NumPads; i++) {
+                cPadDevice* pad = D_00285290.GetPad(i);
+                held |= pad->Unknown0C;
+                pressed |= pad->Unknown0C & ~pad->Unknown08;
+            }
+        } else {
+            cPadDevice* pad = D_00285290.GetPad(player);
+            pressed = pad->Unknown0C & ~pad->Unknown08;
+            held = pad->Unknown0C;
+        }
+        if (Unknown544) {
+            int slot = player + 1;
+            if (held == Unknown520[0][slot]) {
+                if (D_002852F8.Unknown6DC - Unknown520[1][slot] >= 8) {
+                    Unknown520[1][slot] = D_002852F8.Unknown6DC;
+                    pressed |= held;
+                }
+            } else {
+                Unknown520[0][slot] = held & 0x1E000F;
+                Unknown520[1][slot] = D_002852F8.Unknown6DC + 0x17;
+            }
+        }
+        pressed = func_00170168(pressed, held);
+    }
+    Unknown520[2][player + 1] = pressed;
+    int any = Unknown520[2][0] & 0x130;
+    Unknown520[2][1] |= any;
+    Unknown520[2][2] |= any;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_0016C090", func_001703B8__11cFE3DScreeni);
 #ifdef SKIP_ASM

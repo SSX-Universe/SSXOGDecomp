@@ -104,7 +104,7 @@ struct tFE3DModule {
     /* 0x470 */ int Unknown470;
     /* 0x474 */ char Unknown474[0x8];
     /* 0x47C */ int Unknown47C[2];
-    /* 0x484 */ char Unknown484[0x4];
+    /* 0x484 */ int Unknown484; // whether to draw
     /* 0x488 */ class cFE3DScreen* UnknownScreen488; // the screen being shown
     /* 0x48C */ class cFE3DScreen* UnknownScreen48C; // the next one
     /* 0x490 */ int Unknown490;
@@ -194,13 +194,14 @@ public:
     /* 0x048 */ int Unknown48;
     /* 0x04C */ t4Matrix* Unknown4C; // the matrix it starts from
     /* 0x050 */ tDrawMatrix Unknown50;  // its matrix
-    /* 0x090 */ char Unknown90[0x8];
+    /* 0x090 */ float Unknown90; // added to the posed matrix's place
+    /* 0x094 */ float Unknown94;
     /* 0x098 */ int Unknown98; // flags
     /* 0x09C */ float Unknown9C;
     /* 0x0A0 */ tFE3DColour UnknownA0; // times 128; used when UnknownB0 is set
     /* 0x0B0 */ int UnknownB0;
     /* 0x0B4 */ float UnknownB4; // the time it was last added to a list
-    /* 0x0B8 */ char UnknownB8[0x4];
+    /* 0x0B8 */ float UnknownB8;
     // Set together by func_0016A908 (and by the screens' func_0016E9C0).
     /* 0x0BC */ int UnknownBC;
     /* 0x0C0 */ int UnknownC0;
@@ -222,7 +223,7 @@ public:
     /* 0x108 */ int Unknown108;
     /* 0x10C */ int Unknown10C;
     /* 0x110 */ float Unknown110;
-    /* 0x114 */ char Unknown114[0x4];
+    /* 0x114 */ class cFE3DList* Unknown114; // the list it was added to
     /* 0x118 */ cFE3DObjectUnknown118 Unknown118;
     /* 0x138 */ char Unknown138[0x4];
     /* 0x13C */ int Unknown13C; // flags
@@ -237,7 +238,8 @@ public:
     /* 0x24C */ int Unknown24C;
     /* 0x250 */ tInstanceId Unknown250[10];
     /* 0x278 */ int Unknown278;
-    /* 0x27C */ char Unknown27C[0x8];
+    /* 0x27C */ int Unknown27C;
+    /* 0x280 */ int Unknown280;
 
     cFE3DObject();
     virtual ~cFE3DObject();
@@ -325,6 +327,7 @@ public:
     int func_00168E88(int id, int value);
     void func_00168F68(float a, float b, float c);
     void func_001695F0(int value);
+    t3Vector func_0016A868();
     int func_00169718();
     void func_00169790();
     void func_0016AB98();
@@ -372,11 +375,26 @@ public:
     /* 0x299 */ char Unknown299[0x3];
     /* 0x29C */ int Unknown29C;
     /* 0x2A0 */ int Unknown2A0;
-    /* 0x2A4 */ char Unknown2A4[0x1C];
+    /* 0x2A4 */ char Unknown2A4[0xC];
+    /* 0x2B0 */ t4Vector Unknown2B0;
     /* 0x2C0 */ int Unknown2C0;
-    /* 0x2C4 */ char Unknown2C4[0x4];
+    /* 0x2C4 */ float Unknown2C4;
     /* 0x2C8 */ int Unknown2C8;
-    /* 0x2CC */ char Unknown2CC[0x68];
+    /* 0x2CC */ char Unknown2CC[0x4];
+    /* 0x2D0 */ t4Vector Unknown2D0;
+    /* 0x2E0 */ float Unknown2E0;
+    /* 0x2E4 */ int Unknown2E4;
+    /* 0x2E8 */ int Unknown2E8; // the frame a turn started
+    /* 0x2EC */ float Unknown2EC;
+    /* 0x2F0 */ int Unknown2F0;
+    /* 0x2F4 */ int Unknown2F4;
+    /* 0x2F8 */ int Unknown2F8;
+    /* 0x2FC */ float Unknown2FC;
+    /* 0x300 */ t4Vector Unknown300;
+    /* 0x310 */ float Unknown310;
+    /* 0x314 */ char Unknown314[0xC];
+    /* 0x320 */ t4Vector Unknown320;
+    /* 0x330 */ float Unknown330;
     /* 0x334 */ class cFE3DScreen* Unknown334;
     /* 0x338 */ int Unknown338;
     /* 0x33C */ int Unknown33C;
@@ -400,6 +418,7 @@ public:
     int func_0017ABA8();
     int func_0017AB70();
     void func_0017BE40();
+    void func_0017BD48();
     void func_0017ABC8();
     void func_0017ADA8();
 //@methods cFE3DBoardObject
@@ -597,6 +616,10 @@ public:
     void func_0016E8B0(int id, int value);
     void func_0016E920(int id, int value);
     int func_0016F160();
+    void func_0016D5D0(const int* list, int x, int y, int width, int height, int dim, float scale, float lineHeight);
+    void func_0016D9A8();
+    void func_0016E5E0(int id, const t4Vector& position);
+    void func_001701F0(int player);
 };
 
 // A menu item (vtable 0x2B1028, 6 slots, vtable pointer at 0x24, size 0x28; constructor 0x177810). The
@@ -659,6 +682,7 @@ public:
     void func_001743E0();
     virtual ~cFE3DListWidget();
     virtual void func_00173140(int buttons);
+    virtual void func_00173278(cFont* font, int x, int y, float scale);
 //@methods cFE3DListWidget
 };
 class cFE3DNumberWidget : public cFE3DWidget {
@@ -692,6 +716,7 @@ public:
 
     virtual ~cFE3DSliderWidget();
     virtual void func_00173140(int buttons);
+    virtual void func_00173278(cFont* font, int x, int y, float scale);
     virtual void func_00177720();
     void func_00173B30(const tFE3DColour* a, const tFE3DColour* b, const tFE3DColour* c, const tFE3DColour* d);
     virtual void func_00177718();
@@ -819,8 +844,10 @@ public:
     /* 0xB68 */ int UnknownB68; // the cursor in the list
     /* 0xB6C */ int UnknownB6C; // its length
     /* 0xB70 */ int* UnknownB70; // the list
-    /* 0xB74 */ char UnknownB74[4];
+    /* 0xB74 */ int UnknownB74; // where the list is drawn
     /* 0xB78 */ cFE3DWidget* UnknownB78[4];
+    cFE3DTrackSelectScreen(struct tFE3DModule* module);
+    virtual int func_00170AB8();
     virtual void func_00170AA0();
     virtual void func_00170A90();
     virtual int func_0016DC60();
@@ -846,6 +873,8 @@ public:
     /* 0xBAC */ int UnknownBAC;
 
     cFE3DCharSelScreen(struct tFE3DModule* module);
+    virtual int func_0016DC60();
+    virtual void func_00170A90();
     virtual void func_0016F8F8();
     virtual void func_0016CF38();
     virtual void func_0016CF98(int arg);
@@ -859,12 +888,14 @@ public:
 // "FE3DCharCustScreen" (vtable 0x2B14B8, size 0xC10; constructor 0x17C8E0).
 class cFE3DCharCustScreen : public cFE3DRiderScreen {
 public:
-    /* 0xBA0 */ char UnknownBA0[0xC];
+    /* 0xBA0 */ int UnknownBA0; // the player
+    /* 0xBA4 */ int UnknownBA4;
+    /* 0xBA8 */ int UnknownBA8;
     /* 0xBAC */ int UnknownBAC;
     /* 0xBB0 */ int UnknownBB0;
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
     /* 0xBB8 */ int UnknownBB8;
-    /* 0xBBC */ char UnknownBBC[0x4];
+    /* 0xBBC */ int UnknownBBC;
     /* 0xBC0 */ int UnknownBC0;
     /* 0xBC4 */ int UnknownBC4;
     /* 0xBC8 */ cFE3DPopup* UnknownBC8;
@@ -877,6 +908,10 @@ public:
     virtual void func_00170A90();
     virtual int func_00170AB0();
     virtual void func_0016CF98(int arg);
+    virtual void func_0016CF38();
+    cFE3DCharCustScreen(struct tFE3DModule* module, int player);
+    virtual int func_0016DC60();
+    virtual int func_001709F8(int arg);
     virtual ~cFE3DCharCustScreen();
     void func_0017DEE0(const char* text, int right, int until, float x, float y, float width, float height);
     void func_0017E878();
@@ -913,6 +948,9 @@ public:
     /* 0xC98 */ char UnknownC98[0x8];
 
     cFE3DCharFlipbookScreen(struct tFE3DModule* module, int player);
+    virtual int func_0016DC60();
+    virtual void func_0016CF98(int arg);
+    virtual int func_001709F8(int arg);
     virtual ~cFE3DCharFlipbookScreen();
     virtual void func_00170A90();
     void func_0017EF40();
@@ -1014,6 +1052,8 @@ public:
     /* 0x0EC */ cFE3DNumberWidget UnknownEC;
     cFE3DControllerPopup(class cFE3DScreen* screen, const unsigned short* title);
     virtual void func_001748C0();
+    virtual int func_001746E0(int buttons);
+    virtual void func_001748C8(int arg);
 //@methods cFE3DControllerPopup
     virtual ~cFE3DControllerPopup();
 };
@@ -1030,6 +1070,7 @@ public:
     virtual ~cFE3DGamePopup();
     virtual void func_001748C0();
     virtual void func_001748C8(int arg);
+    virtual int func_001746E0(int buttons);
 //@methods cFE3DGamePopup
 };
 class cFE3DCreditsPopup : public cFE3DPopup {
@@ -1073,12 +1114,6 @@ public:
     void func_00179C30();
 //@methods cFE3DPopup1799E0
 };
-class cFE3DPopup179D30 : public cFE3DPopup {
-public:
-    /* 0x44 */ char Unknown44[0x130];
-    cFE3DPopup179D30(struct tFE3DModule* module, class cFE3DScreen* screen);
-    virtual ~cFE3DPopup179D30();
-};
 class cFE3DPopup17E728 : public cFE3DPopup {
 public:
     /* 0x44 */ int Unknown44;
@@ -1091,13 +1126,16 @@ public:
 };
 class cFE3DPopup17E6A8 : public cFE3DPopup {
 public:
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ cFE3DTextWidget Unknown48;
-    /* 0x80 */ cFE3DTextWidget Unknown80;
-    /* 0xB8 */ cFE3DTextWidget UnknownB8;
-    /* 0xF0 */ cFE3DTextWidget UnknownF0;
+    /* 0x044 */ struct tFE3DModule* Unknown44;
+    /* 0x048 */ cFE3DTextWidget Unknown48;
+    /* 0x080 */ cFE3DTextWidget Unknown80;
+    /* 0x0B8 */ cFE3DTextWidget UnknownB8;
+    /* 0x0F0 */ cFE3DTextWidget UnknownF0;
     /* 0x128 */ cFE3DTextWidget Unknown128;
+    /* 0x160 */ char Unknown160[0x14];
+    cFE3DPopup17E6A8(struct tFE3DModule* module, class cFE3DScreen* screen);
     virtual ~cFE3DPopup17E6A8();
+    void func_0017A0A0();
 //@methods cFE3DPopup17E6A8
 };
 class cFE3DSavePopup : public cFE3DPopup {

@@ -30,6 +30,28 @@ extern int D_00281170[];
 extern int D_002811B0[];
 void func_0016C090(cFont* font, int x, int y, const char* text, int align, float scale);
 void func_0016C210(cFont* font, int x, int y, const unsigned short* text, int align, float scale);
+#include "input/padcache.h"
+#include "render/ps2graphicsman.h"
+#include "util/bxps2memcard.h"
+#include "stdio.h"
+#include "string.h"
+extern cPadCache D_00285290;
+extern int D_002B0BA0[][18];
+class cUnknownTextTable;
+const unsigned short* func_00234E80(cUnknownTextTable* table, int id);
+#define TEXT(id) func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.Unknown50), id)
+bool func_00165A30(float x, float length, float rate);
+void func_00165A98(float* value, float* period);
+void func_00165AB0(float value, float period);
+void func_00165AC0(float delta, float period);
+float func_00165B08(float from, float to);
+extern "C" {
+void func_00173010(void* self, int x, int y, int w, int h, const tARGB& colour);
+void func_00174A60(void* widget, int x, int y, const tARGB& colour, const char* text, int align, float scale);
+void func_00174B40(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
+                   float scale);
+void func_00174C20(void* widget, int x, int y, const unsigned short* text, int align, float scale);
+}
 inline cFE3DWidget::cFE3DWidget(const char* label)
 {
     Unknown0 = label;
@@ -169,8 +191,9 @@ void cFE3DModeScreen::func_00170A90()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001721D8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_0016DC60__15cFE3DModeScreen);
 #ifdef SKIP_ASM
+// 97.3%: register choice
 int cFE3DModeScreen::func_0016DC60()
 {
     cFE3DScreen::func_0016DC60();
@@ -788,7 +811,87 @@ void cFE3DSliderWidget::func_00173B30(const tFE3DColour* a, const tFE3DColour* b
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00173BD8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__17cFE3DSliderWidgetP5cFontiif);
+#ifdef SKIP_ASM
+// 74.7%: the position vectors and how the bar is indexed
+// Draws the slider: its arrows, the value as text where asked for, and the bar with its ends, steps and two fills.
+void cFE3DSliderWidget::func_00173278(cFont* font, int x, int y, float scale)
+{
+    float height = Unknown44 * 30.0f;
+    float width = height * Unknown40 / Unknown3C;
+    cFE3DWidget::func_00173278(font, x, y, scale);
+    char left[2] = "<";
+    char right[2] = ">";
+    int leftWidth = static_cast<int>(font->textExtent(left, 0, 1.0f) * 0.8f);
+    int rightWidth = static_cast<int>(font->textExtent(right, 0, 1.0f) * 0.8f);
+    if (UnknownC) {
+        tARGB colour;
+        colour.A = 1.0f;
+        colour.R = 0.75f;
+        colour.G = 0.75f;
+        colour.B = 1.0f;
+        func_00172E10(font, x, y + 1, colour, left, 0, scale);
+        int after = x + 0xC + static_cast<int>(width) + leftWidth;
+        colour.A = 1.0f;
+        colour.R = 0.75f;
+        colour.G = 0.75f;
+        colour.B = 1.0f;
+        func_00172E10(font, after, y + 1, colour, right, 0, scale);
+    }
+    if (Unknown88) {
+        int after = x + 0x12 + (static_cast<int>(height) + leftWidth) + rightWidth;
+        float value = 0.0f;
+        if (Unknown30) {
+            value = *reinterpret_cast<float*>(Unknown30);
+        }
+        int shown;
+        if (Unknown2C) {
+            shown = static_cast<int>(value + *reinterpret_cast<float*>(Unknown2C));
+        } else {
+            shown = static_cast<int>(value + 0.0f);
+        }
+        char text[0x10];
+        sprintf(text, "%d/%d", shown, static_cast<int>(Unknown40));
+        tARGB colour;
+        colour.A = 1.0f;
+        colour.R = 0.75f;
+        colour.G = 0.75f;
+        colour.B = 1.0f;
+        func_00172E10(font, after, y + 1, colour, text, 0, scale);
+    }
+    x += 6 + leftWidth;
+    const tARGB* colours = reinterpret_cast<const tARGB*>(Unknown48);
+    func_00173010(this, x, y + 1, static_cast<int>(width + 1.0f), 11, colours[0]);
+    for (int i = 1; i < 4; i++) {
+        int before = x - i;
+        int top = static_cast<int>(static_cast<float>(y + 1) + i);
+        int tall = static_cast<int>(11.0f - 2 * i);
+        func_00173010(this, before, top, 1, tall, colours[0]);
+        func_00173010(this, before, top, 1, tall, colours[2]);
+        func_00173010(this, static_cast<int>(static_cast<float>(x + i) + width), top, 1, tall, colours[0]);
+    }
+    int steps = static_cast<int>(width / Unknown44);
+    for (int j = 0; j < steps; j += 2) {
+        func_00173010(this, static_cast<int>(static_cast<float>(x) + j * Unknown44), y + 1, 1, 11, colours[1]);
+    }
+    float filled = 0.0f;
+    if (Unknown30) {
+        filled = height * *reinterpret_cast<float*>(Unknown30) / Unknown3C - 1.0f;
+        if (filled < 0.0f) {
+            filled = 0.0f;
+        }
+        func_00173010(this, x + 1, y + 1, static_cast<int>(filled), 11, colours[2]);
+    }
+    if (Unknown2C) {
+        float set = height * *reinterpret_cast<float*>(Unknown2C) / Unknown3C;
+        if (set < 0.0f) {
+            set = 0.0f;
+        }
+        func_00173010(this, static_cast<int>(static_cast<float>(x + 1) + filled), y + 1, static_cast<int>(set), 11,
+                      colours[3]);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00174100);
 #ifdef SKIP_ASM
@@ -881,7 +984,60 @@ void cFE3DListWidget::func_00173140(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00174440);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_00173278__15cFE3DListWidgetP5cFontiif);
+#ifdef SKIP_ASM
+// 86.2%: register choice and the row offsets
+// Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
+void cFE3DListWidget::func_00173278(cFont* font, int x, int y, float scale)
+{
+    reinterpret_cast<cFE3DScreen*>(static_cast<cFE3DListBase*>(this))->func_00165A10(D_002852F8.Unknown6DC / 60.0f);
+    if (func_00165A30(0.0f, Unknown30 / 3.0f, 0.0f)) {
+        float value;
+        float period;
+        func_00165A98(&value, &period);
+        func_00165AC0(0.0f, Unknown30 / 3.0f);
+        float red = 1.0f;
+        float green = 1.0f;
+        float blue = 1.0f;
+        char line[0x400];
+        int length = 0;
+        int i = 0;
+        do {
+            if (Unknown38[i] == 0 || Unknown38[i] == '\n') {
+                line[length] = 0;
+                float top = y + func_00165B08(Unknown40, static_cast<float>(Unknown30 * -15) + Unknown3C);
+                float alpha = 1.0f;
+                if (Unknown40 * 0.5f < top) {
+                    alpha = 1.0f - (top - Unknown40 * 0.5f) / (Unknown40 - Unknown40 * 0.5f);
+                }
+                if (top < Unknown3C * 0.5f) {
+                    alpha = 1.0f - (top - Unknown3C * 0.5f) / (Unknown3C - Unknown3C * 0.5f);
+                }
+                tARGB colour;
+                colour.A = alpha;
+                colour.R = red;
+                colour.G = green;
+                colour.B = blue;
+                if (Unknown3C < top && top < Unknown40) {
+                    func_00172E10(font, x, static_cast<int>(top), colour, line, 0, scale);
+                }
+                red = 1.0f;
+                green = 1.0f;
+                blue = red;
+                y += 15;
+                length = 0;
+            } else if (Unknown38[i] == '~') {
+                red = 0.25f;
+                green = 1.0f;
+                blue = red;
+            } else {
+                line[length++] = Unknown38[i];
+            }
+        } while (Unknown38[i++]);
+        func_00165AB0(value, period);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001746B0__10cFE3DPopup);
 #ifdef SKIP_ASM
@@ -1352,7 +1508,26 @@ extern "C" void func_00175A78(cFE3DControllerPopup* popup)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00175B30);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__20cFE3DControllerPopupi);
+#ifdef SKIP_ASM
+// 90.3%: the two options are addressed from another base
+// The controller popup's input: a short rumble when a player's vibration is switched on.
+int cFE3DControllerPopup::func_001746E0(int buttons)
+{
+    int first = *Unknown44.Unknown2C;
+    int second = *Unknown7C.Unknown2C;
+    int result = cFE3DPopup::func_001746E0(buttons);
+    D_00285290.GetPad(0)->func_00182890(1);
+    D_00285290.GetPad(1)->func_00182890(1);
+    if (!first && *Unknown44.Unknown2C) {
+        D_00285290.GetPad(0)->func_0017AA58(1, 10);
+    }
+    if (!second && *Unknown7C.Unknown2C) {
+        D_00285290.GetPad(1)->func_0017AA58(1, 10);
+    }
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C0__20cFE3DControllerPopup);
 #ifdef SKIP_ASM
@@ -1362,7 +1537,74 @@ void cFE3DControllerPopup::func_001748C0()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00175C80);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C8__20cFE3DControllerPopupi);
+#ifdef SKIP_ASM
+// 95.2%: register choice and one test
+// Draws the controller layout of the selected player: the pad's title and what each button does.
+void cFE3DControllerPopup::func_001748C8(int arg)
+{
+    cFE3DPopup::func_001748C8(arg);
+    Unknown38 = 0;
+    int selected = func_00173108(UnknownC);
+    if (selected < 0) {
+        return;
+    }
+    int player = 0;
+    if (!UnknownB4.UnknownC) {
+        player = Unknown44.UnknownC ? 0 : 1;
+    }
+    const int* texts = D_002B0BA0[D_0027A598.Unknown0744[player]];
+    if (selected & 1) {
+        tARGB colour;
+        colour.A = 1.0f;
+        colour.R = 0.8f;
+        colour.G = 0.8f;
+        colour.B = 1.0f;
+        func_00174A60(this, 10, -207, colour, "Controller 2P", 2, 1.25f);
+    } else {
+        tARGB colour;
+        colour.A = 1.0f;
+        colour.R = 0.8f;
+        colour.G = 0.8f;
+        colour.B = 1.0f;
+        func_00174A60(this, 10, -207, colour, "Controller 1P", 2, 1.25f);
+    }
+    tARGB colour;
+    colour.A = 1.0f;
+    colour.R = 0.8f;
+    colour.G = 0.8f;
+    colour.B = 1.0f;
+    func_00174B40(this, 10, -186, colour, TEXT(texts[0]), 2, 1.0f);
+    func_00174C20(this, -120, -50, TEXT(texts[1]), 1, 0.8f);
+    func_00174C20(this, -120, 13, TEXT(texts[2]), 1, 0.8f);
+    func_00174C20(this, 11, -123, TEXT(texts[3]), 1, 0.8f);
+    func_00174C20(this, 28, -153, TEXT(texts[4]), 2, 0.8f);
+    func_00174C20(this, 122, -98, TEXT(texts[5]), 0, 0.8f);
+    func_00174C20(this, 122, -29, TEXT(texts[6]), 0, 0.8f);
+    func_00174C20(this, 122, -12, TEXT(texts[7]), 0, 0.8f);
+    func_00174C20(this, 122, 43, TEXT(texts[8]), 0, 0.8f);
+    func_00174C20(this, -60, -94, TEXT(texts[9]), 2, 0.8f);
+    func_00174C20(this, 113, -71, TEXT(texts[9]), 0, 0.8f);
+    func_00174C20(this, -87, 118, TEXT(texts[10]), 1, 0.8f);
+    func_00174C20(this, -139, 80, TEXT(texts[11]), 1, 0.8f);
+    func_00174C20(this, 90, 118, TEXT(texts[12]), 0, 0.8f);
+    if (texts[13] != 0x4AC) {
+        func_00174C20(this, -120, -36, TEXT(texts[13]), 1, 0.8f);
+    }
+    if (texts[14] != 0x4AC) {
+        func_00174C20(this, -120, 27, TEXT(texts[14]), 1, 0.8f);
+    }
+    if (texts[15] != 0x4AC) {
+        func_00174C20(this, -87, 132, TEXT(texts[15]), 1, 0.8f);
+    }
+    if (texts[16] != 0x4AC) {
+        func_00174C20(this, -139, 94, TEXT(texts[16]), 1, 0.8f);
+    }
+    if (texts[17] != 0x4AC) {
+        func_00174C20(this, 122, -112, TEXT(texts[17]), 0, 0.8f);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DGamePopupP11cFE3DScreenPCUs);
 #ifdef SKIP_ASM
@@ -1396,7 +1638,34 @@ cFE3DGamePopup::~cFE3DGamePopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_001765D8);
+INCLUDE_ASM("_Unknown/tu_001720C0", func_001746E0__14cFE3DGamePopupi);
+#ifdef SKIP_ASM
+// 66.9%: the values are reached through pointers kept in other registers
+// The game options popup's input: applies the brightness slider as the screen's colour gain.
+int cFE3DGamePopup::func_001746E0(int buttons)
+{
+    int result = cFE3DPopup::func_001746E0(buttons);
+    unsigned int* gain = reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(&D_002913B0) + 0x22C);
+    tRGB colour;
+    colour.R = gain[0] * (1.0f / 128.0f);
+    colour.G = gain[1] * (1.0f / 128.0f);
+    colour.B = gain[2] * (1.0f / 128.0f);
+    float brightness = *reinterpret_cast<float*>(Unknown194.Unknown2C) + 0.5f;
+    if (brightness < 0.0f) {
+        brightness = 0.0f;
+    } else if (brightness > 2.0f) {
+        brightness = 2.0f;
+    }
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(&D_002913B0) + 0x23C) = brightness;
+    float red = colour.R < 0.0f ? 0.0f : (colour.R > 1.0f ? 1.0f : colour.R);
+    gain[0] = static_cast<unsigned int>(red * 128.0f);
+    float green = colour.G < 0.0f ? 0.0f : (colour.G > 1.0f ? 1.0f : colour.G);
+    gain[1] = static_cast<unsigned int>(green * 128.0f);
+    float blue = colour.B < 0.0f ? 0.0f : (colour.B > 1.0f ? 1.0f : colour.B);
+    gain[2] = static_cast<unsigned int>(blue * 128.0f);
+    return result;
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_001748C0__14cFE3DGamePopup);
 #ifdef SKIP_ASM
@@ -1502,6 +1771,83 @@ void cFE3DCreditsPopup::func_001748C8(int arg)
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00176BD0);
+#ifdef SKIP_ASM
+// Loads the options from the memory card at start-up, without asking.
+extern "C" void func_00176BD0()
+{
+    cPS2MemCard card;
+    int state = 0;
+    int size = 0;
+    char name[0x20];
+    MEM_fill(name, 0, sizeof(name));
+    D_0027A598.func_00156DA8();
+    for (;;) {
+        card.Update();
+        switch (state) {
+        case 0:
+            card.func_00210F40(0);
+            state++;
+            card.func_00210ED8(0);
+            break;
+        case 1:
+            card.CheckDevice();
+            state++;
+            break;
+        case 2:
+            if (!card.IsBusy()) {
+                int available = card.IsAvailable(*reinterpret_cast<int*>(reinterpret_cast<char*>(&card) + 0xC));
+                state++;
+                if (!available) {
+                    state = 1;
+                }
+            }
+            break;
+        case 3:
+            card.GetDir();
+            state++;
+            break;
+        case 4:
+            if (!card.IsBusy()) {
+                if (card.GetNumFiles() > 0) {
+                    card.RequestDeleteSlot(0);
+                    state++;
+                } else {
+                    state = 1;
+                }
+            }
+            break;
+        case 5:
+            if (!card.IsBusy()) {
+                size = card.GetDataSize();
+                state++;
+                card.GetFileSlotName(0, name);
+                card.StartFileSlotRead(0);
+            }
+            break;
+        case 6:
+            if (card.IsReadWaiting() == 1) {
+                MEM_fill(D_0027A598.Unknown195C, 0x1010101, 0x177000);
+                state++;
+                card.ReadData(D_0027A598.Unknown195C, size);
+            }
+            break;
+        case 7:
+            if (card.IsReadWaiting() == 1) {
+                card.SetReadClose();
+                state++;
+            }
+            break;
+        case 8:
+            if (!card.IsBusy()) {
+                card.CleanUp();
+                D_0027A598.func_00156E18();
+                return;
+            }
+            break;
+        }
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00170AC8__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
@@ -2056,6 +2402,17 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __11cFE3DWidgetPCc);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00177870);
+#ifdef SKIP_ASM
+// This unit's copy of cFE3DListBase's destructor, under another name as there is already one.
+extern char D_002B05D0[];
+extern "C" void func_00177870(cFE3DListBase* list, int flags)
+{
+    *reinterpret_cast<char**>(reinterpret_cast<char*>(list) + 4) = D_002B05D0;
+    if (flags & 1) {
+        ::operator delete(list);
+    }
+}
+#endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", func_00177898__FPv);
 #ifdef SKIP_ASM
