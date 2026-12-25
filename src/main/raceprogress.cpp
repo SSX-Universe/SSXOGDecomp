@@ -262,7 +262,7 @@ void cWorldCircuit::restartHeats()
 
 INCLUDE_ASM("main/raceprogress", endRace__13cWorldCircuit);
 #ifdef SKIP_ASM
-// 85.2%: checked against the assembly; the behaviour is the same; registers; 12 bytes shorter (ours shares more of
+// 87.1%: checked against the assembly; the behaviour is the same; registers; 12 bytes shorter (ours shares more of
 // the career accesses)
 // The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
 void cWorldCircuit::endRace()
@@ -570,8 +570,6 @@ int setupEntry(cWorldCircuit* self, int player, int rider)
 
 INCLUDE_ASM("main/raceprogress", setupShowoff__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-// 77.86%: checked against the assembly; the behaviour is the same; the loads of the race, the slot and the options are
-// ordered differently
 void setupShowoff(cWorldCircuit* self)
 {
     tRiderSlot* slot = self->Slot;

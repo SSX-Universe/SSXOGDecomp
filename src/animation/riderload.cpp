@@ -288,7 +288,6 @@ struct tUnknownLoadSlot : tUnknown1E9538Slot {
         }
     }
 };
-// 89.0%: retail stores the slot's fields through a register holding its address, and registers differ.
 // Loads the files of a rider's parts, makes the models from them and frees them again.
 extern "C" void loadRiderNow(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
 {
@@ -539,7 +538,6 @@ int tUnknown1E8970::isSlotLoaded(int index)
 
 INCLUDE_ASM("animation/riderload", queueRiderLoad);
 #ifdef SKIP_ASM
-// 88.0%: registers and the order the loop's constants are set up.
 // Takes a free slot and queues the files of a rider's parts; returns the slot, or -1 when there is none.
 extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
 {

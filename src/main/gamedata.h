@@ -31,8 +31,6 @@ struct tAIUnknownEntry20 {
     /* 0x3 */ unsigned char Unknown3;
 };
 
-// Which of three kinds a board is (descriptive name; the values are only numbered).
-enum tBoardKind { tBoardKind_0, tBoardKind_1, tBoardKind_2 };
 
 // An entry of the roster: 0x84 bytes at 0x27E0.
 class tRosterEntry {

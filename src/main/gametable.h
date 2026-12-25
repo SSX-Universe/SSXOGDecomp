@@ -42,12 +42,52 @@ public:
     /* 0x18 */ float Unknown18;
 };
 
+// The riders, by their place in gRiderRecords (descriptive names, from the records). An enum: retail loads a rider's
+// number ahead of earlier stores to ints (raiseStat and lowerStat of cGameData, tRaceRider's constructor).
+enum tGameRider {
+    kRiderNone = -1,
+    kRiderHiro = 0,
+    kRiderKaori = 1,
+    kRiderJurgen = 2,
+    kRiderMac = 3,
+    kRiderMoby = 4,
+    kRiderZoe = 5,
+    kRiderJP = 6,
+    kRiderElise = 7,
+    kRiderLuther = 8,
+    kRiderAnton = 9,
+    kRiderClaude = 10,
+    kRiderMoses = 11,
+    kRiderGuy = 12,
+    kRiderSpike = 13,
+    kRiderMike = 14,
+    kRiderRon = 15,
+    kRiderTroy = 16,
+    kRiderWilly = 17,
+    kRiderPolly = 18,
+    kRiderMacy = 19,
+    kRiderMolly = 20,
+    kRiderChase = 21,
+    kRiderSaskia = 22,
+    kRiderRuby = 23
+};
+
+// Descriptive names, all of these: retail's loads and stores of the members pass each other, so they are enums of
+// different types (loadRiderModel of cFE3DBoardObject, resetRecord and setupRacePlayer of cGameData). The constants only
+// give the range of the values.
+enum tRiderStance { kStanceRegular, kStanceGoofy };
+// Which of three kinds a board is (descriptive name; the values are only numbered).
+enum tBoardKind { tBoardKind_0, tBoardKind_1, tBoardKind_2 };
+enum tRiderTexture { kRiderTextureNone = -1, kRiderTexture0 };
+enum tRiderModel { kRiderModelNone = -1, kRiderModel0 };
+enum tRiderVoice { kRiderVoiceNone = -1, kRiderVoice0 }; // what the member is isn't known
+
 // A rider's record (0x18 bytes): eight of them in the options, and two copies in each player slot.
 struct tRiderRecord {
-    /* 0x00 */ int Rider;
+    /* 0x00 */ tGameRider Rider;
     /* 0x04 */ unsigned char Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
+    /* 0x08 */ tRiderStance Unknown08;
+    /* 0x0C */ tRiderVoice Unknown0C;
     /* 0x10 */ int Outfit; // descriptive name
     /* 0x14 */ int Board; // descriptive name
 };
@@ -125,13 +165,13 @@ struct tRacePlayer {
     /* 0x04 */ char Name[0x20];
     /* 0x24 */ int RiderRecord; // the rider's place in gRiderRecords; descriptive name
     // What the rider's model is made from (descriptive names).
-    /* 0x28 */ int Goofy;
-    /* 0x2C */ int BoardKind;
-    /* 0x30 */ int BoardTextureId;
-    /* 0x34 */ int SuitTextureId;
-    /* 0x38 */ int BodyModelId;
-    /* 0x3C */ int HeadTextureId;
-    /* 0x40 */ int HeadModelId;
+    /* 0x28 */ tRiderStance Goofy;
+    /* 0x2C */ tBoardKind BoardKind;
+    /* 0x30 */ tRiderTexture BoardTextureId;
+    /* 0x34 */ tRiderTexture SuitTextureId;
+    /* 0x38 */ tRiderModel BodyModelId;
+    /* 0x3C */ tRiderTexture HeadTextureId;
+    /* 0x40 */ tRiderModel HeadModelId;
     /* 0x44 */ int Unknown44;
     /* 0x48 */ float Unknown48;
     /* 0x4C */ int Unknown4C;
@@ -221,7 +261,7 @@ struct tRiderResult {
 
 // The entries of gRiderRecords (0x3C bytes each): the riders.
 struct tRiderDef {
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ tGameRider Unknown00;
     /* 0x04 */ const char* Name; // the rider's name
     /* 0x08 */ int Unknown08;
     /* 0x0C */ int Unknown0C;
@@ -231,11 +271,11 @@ struct tRiderDef {
     /* 0x1C */ unsigned char Unknown1C;
     /* 0x1D */ char Unknown1D[3];
     /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24;
+    /* 0x24 */ tRiderStance Unknown24;
     /* 0x28 */ int Unknown28;
     /* 0x2C */ int Unknown2C;
     /* 0x30 */ int Unknown30;
-    /* 0x34 */ int Unknown34;
+    /* 0x34 */ tRiderVoice Unknown34;
     /* 0x38 */ int Unknown38;
 };
 

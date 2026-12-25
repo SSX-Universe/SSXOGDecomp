@@ -258,7 +258,7 @@ void cFE3DStartScreen::draw(cFont* font)
 
 INCLUDE_ASM("_Unknown/tu_00177900", __22cFE3DTrackSelectScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 88.64%: checked against the assembly; the behaviour is the same; registers, the order of the member stores and
+// 91.6%: checked against the assembly; the behaviour is the same; registers, the order of the member stores and
 // how the modes are counted
 // The track select screen: four text items and the list of this game's modes.
 cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
@@ -835,7 +835,6 @@ void cFE3DTrackSelectScreen::animate()
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__22cFE3DTrackSelectScreenP5cFont);
 #ifdef SKIP_ASM
-// 98.71%: checked against the assembly; the behaviour is the same; two instructions swapped before the notice loop
 // Draws the track screen: the list's items, or the notice for a course that is still locked.
 void cFE3DTrackSelectScreen::draw(cFont* font)
 {
@@ -1426,7 +1425,7 @@ void cFE3DBoardObject::playRandomStateClip()
 
 INCLUDE_ASM("_Unknown/tu_00177900", loadRiderModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 86.04%: checked against the assembly; the same calls and stores; registers
+// 96.2%: checked against the assembly; the same calls and stores; registers
 void cFE3DBoardObject::loadRiderModel()
 {
     Unknown334->UnknownB3C->func_00168030();
@@ -1435,13 +1434,13 @@ void cFE3DBoardObject::loadRiderModel()
     entry->Unknown50 = 8;
     int player = static_cast<signed char>(Unknown298);
     int rider = gGameData.getRiderId(player);
-    entry->Goofy = 0;
-    entry->BoardKind = gBoardInfo[rider].Courses[Board].Unknown00[2];
-    entry->BoardTextureId = gGameData.getSlotBoardTextureId(player, Board);
-    entry->BodyModelId = gGameData.getSlotBodyModelId(player);
-    entry->SuitTextureId = gGameData.getSlotSuitTextureId(player, Outfit);
-    entry->HeadModelId = gGameData.getSlotHeadModelId(player);
-    entry->HeadTextureId = gGameData.getSlotHeadTextureId(player);
+    entry->Goofy = kStanceRegular;
+    entry->BoardKind = static_cast<tBoardKind>(gBoardInfo[rider].Courses[Board].Unknown00[2]);
+    entry->BoardTextureId = static_cast<tRiderTexture>(gGameData.getSlotBoardTextureId(player, Board));
+    entry->BodyModelId = static_cast<tRiderModel>(gGameData.getSlotBodyModelId(player));
+    entry->SuitTextureId = static_cast<tRiderTexture>(gGameData.getSlotSuitTextureId(player, Outfit));
+    entry->HeadModelId = static_cast<tRiderModel>(gGameData.getSlotHeadModelId(player));
+    entry->HeadTextureId = static_cast<tRiderTexture>(gGameData.getSlotHeadTextureId(player));
     rider = gGameData.getRiderId(player);
     entry->Unknown48 = *reinterpret_cast<float*>(&gRiderRecords[rider].Unknown20);
     cBoarder* boarder = Unknown334->UnknownB3C->Unknown364[static_cast<signed char>(Unknown298)];
