@@ -126,7 +126,7 @@ struct SNDGLOBALSTATE {
     /* 0x050 */ SNDSYSSET prevset; // the settings before the last change
     /* 0x080 */ signed char installed;
     /* 0x081 */ signed char mastervol;
-    /* 0x082 */ unsigned char Unknown82; // set while the timer service runs
+    /* 0x082 */ volatile unsigned char Unknown82; // set while the timer service runs
     /* 0x083 */ volatile unsigned char incritical;
     /* 0x084 */ signed char numserverclients100hz;
     /* 0x085 */ signed char numserverclients;
@@ -153,7 +153,7 @@ struct SNDGLOBALSTATE {
     /* 0x110 */ void (*Unknown110)(void);          // and after
     /* 0x114 */ volatile unsigned int servertick;  // counts the timer service's runs
     /* 0x118 */ volatile short currenttimerhz;     // the rate servertick counts at
-    /* 0x11A */ short Unknown11A; // how often the timer service found the library in its critical section
+    /* 0x11A */ volatile short Unknown11A; // how often the timer service found the library in its critical section
 };
 
 extern SNDGLOBALSTATE sndgs; // the library's globals
