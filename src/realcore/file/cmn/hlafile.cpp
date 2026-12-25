@@ -465,7 +465,7 @@ int ASYNCFILE_cancel(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", loadreadcallback);
 #ifdef SKIP_ASM
-// 81.1%: checked against the assembly; the same logic. Ours ends in tail calls of FILESYS_callbackop where retail calls it
+// The dead "req = 0" after FILESYS_callbackop keeps the call from becoming a tail call, as retail has it.
 // One block of a load has been read: queues the next block of at most 0x8000 bytes, or closes the file after a
 // short block or a cancel.
 extern "C" void loadreadcallback(int op, int result, void* data)
@@ -479,6 +479,7 @@ extern "C" void loadreadcallback(int op, int result, void* data)
         req->fop = FILESYS_close(req->fhandle, 99, req);
         if (req->fop != 0) {
             FILESYS_callbackop(req->fop, loadclosecallback);
+            req = 0;
         }
     } else {
         req->foffset += size;
@@ -487,6 +488,7 @@ extern "C" void loadreadcallback(int op, int result, void* data)
                                  req->readsize > 0x8000 ? 0x8000 : req->readsize, 99, req);
         if (req->fop != 0) {
             FILESYS_callbackop(req->fop, loadreadcallback);
+            req = 0;
         }
     }
 }
@@ -494,7 +496,7 @@ extern "C" void loadreadcallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", loadfilesizecallback);
 #ifdef SKIP_ASM
-// 80.0%: checked against the assembly; the same logic. Ours ends in tail calls of FILESYS_callbackop where retail calls it
+// The dead "req = 0" after FILESYS_callbackop keeps the call from becoming a tail call, as retail has it.
 // The file's size is known: allocates the buffer (readsize held the memory type until now) and starts reading.
 extern "C" void loadfilesizecallback(int op, int result, void* data)
 {
@@ -505,6 +507,7 @@ extern "C" void loadfilesizecallback(int op, int result, void* data)
         req->fop = FILESYS_close(req->fhandle, 99, req);
         if (req->fop != 0) {
             FILESYS_callbackop(req->fop, loadclosecallback);
+            req = 0;
         }
     } else {
         int memtype = req->readsize;
@@ -515,6 +518,7 @@ extern "C" void loadfilesizecallback(int op, int result, void* data)
         req->fop = FILESYS_read(req->fhandle, req->foffset, buffer, 0x8000, 99, req);
         if (req->fop != 0) {
             FILESYS_callbackop(req->fop, loadreadcallback);
+            req = 0;
         }
     }
 }
@@ -522,7 +526,7 @@ extern "C" void loadfilesizecallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", readfilereadcallback);
 #ifdef SKIP_ASM
-// 78.7%: checked against the assembly; the same logic. Ours ends in tail calls of FILESYS_callbackop where retail calls it
+// The dead "req = 0" after FILESYS_callbackop keeps the call from becoming a tail call, as retail has it.
 // loadreadcallback for a read from a file that stays open: finishes instead of closing.
 extern "C" void readfilereadcallback(int op, int result, void* data)
 {
@@ -533,6 +537,7 @@ extern "C" void readfilereadcallback(int op, int result, void* data)
     req->destaddr += size;
     if (size < 0x8000 || req->cancelflag != 0) {
         finishrequest(req);
+        req = 0;
     } else {
         req->foffset += size;
         req->readsize -= size;
@@ -540,6 +545,7 @@ extern "C" void readfilereadcallback(int op, int result, void* data)
                                  req->readsize > 0x8000 ? 0x8000 : req->readsize, 99, req);
         if (req->fop != 0) {
             FILESYS_callbackop(req->fop, readfilereadcallback);
+            req = 0;
         }
     }
 }
