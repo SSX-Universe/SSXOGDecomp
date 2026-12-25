@@ -5,6 +5,7 @@
 #define MATH_MATRIX_H
 
 #include "math/vector.h"
+#include "bxassert.h"
 
 // A 4x4 matrix of four rows, 16-byte aligned. Size 0x40. Only what decompiled code uses is declared.
 struct __attribute__((aligned(16))) t4Matrix {
@@ -352,6 +353,7 @@ inline void t4Matrix::setRotation(const t4Vector& axis, float angle)
 {
     float s;
     float c;
+    ASSERT(axis.Vector.W == 0.0f); // inferred: the check of the original that keeps the matrix's address apart
     fSinCos(angle, &s, &c);
     float t = 1.0f - c;
     float tx = t * axis.Vector.X;

@@ -225,6 +225,35 @@ void cSplinePathNode::updateSpeed(t4Vector* direction)
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive names: the course's models and materials.
+static inline tUVScrollModel* courseModel(void* course, int index)
+{
+    return (*reinterpret_cast<tPathModelEntry**>(reinterpret_cast<char*>(course) + 0x18))[index].Model;
+}
+static inline tUVScrollModel* courseModel2(void* course, int index)
+{
+    ASSERT(index >= 0);
+    return (*reinterpret_cast<tPathModelEntry**>(reinterpret_cast<char*>(course) + 0x18))[index].Model;
+}
+static inline tUVScrollModel* instanceModel(void* course, const void* instance)
+{
+    ASSERT(course);
+    return (*reinterpret_cast<tPathModelEntry**>(reinterpret_cast<char*>(course) + 0x18))[*reinterpret_cast<const int*>(reinterpret_cast<const char*>(instance) + 0xCC)].Model;
+}
+static inline tWorldMaterial* courseMaterials(void* course)
+{
+    return *reinterpret_cast<tWorldMaterial**>(reinterpret_cast<char*>(course) + 0x20);
+}
+// Descriptive name: the translation set from a vector, element by element.
+static inline void putPosition(t4Matrix& m, const t4Vector& v)
+{
+    m.Rows[3].Vector.X = v.Vector.X;
+    m.Rows[3].Vector.Y = v.Vector.Y;
+    m.Rows[3].Vector.Z = v.Vector.Z;
+    m.Rows[3].Vector.W = v.Vector.W;
+}
+#endif
 INCLUDE_ASM("object/splinepathnode", render__15cSplinePathNode);
 #ifdef SKIP_ASM
 // 66.22%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
@@ -243,10 +272,8 @@ void cSplinePathNode::render()
     if (ShowsPath) {
         Path.draw(&PathColour);
     }
-    char* course = reinterpret_cast<char*>(&gCourseData);
-    tPathModelEntry* models = *reinterpret_cast<tPathModelEntry**>(course + 0x18);
-    tUVScrollModel* model =
-        models[*reinterpret_cast<const int*>(reinterpret_cast<const char*>(Instance) + 0xCC)].Model;
+    int index = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(Instance) + 0xCC);
+    tUVScrollModel* model = courseModel(&gCourseData, index);
     for (int i = 0; i < NumPoses; i++) {
         t4Vector min = BoxMin + Poses[i].Position;
         t4Vector max = BoxMax + Poses[i].Position;
@@ -261,15 +288,15 @@ void cSplinePathNode::render()
         t4Matrix upright(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                          1.0f);
         transform *= upright;
-        transform.Rows[3] = Poses[i].Position;
         cControllerNode* node = Instance->m_pActiveNode;
+        putPosition(transform, Poses[i].Position);
         if (node && node->isAnimObject()) {
             asAnimObject(*node).drawInstance(&transform, 0);
         } else {
             tLightMats lights;
             clearLightMats(&lights);
             D_002913B0.SetVu1Program(5, 0);
-            D_00295E90.RenderModel(model, *reinterpret_cast<tWorldMaterial**>(course + 0x20),
+            D_00295E90.RenderModel(model, courseMaterials(&gCourseData),
                                      reinterpret_cast<const tInstanceRecord*>(&transform),
                                      reinterpret_cast<const t4Matrix*>(&lights), 0, 0);
             D_002913B0.SetVu1Program(0, 0);
