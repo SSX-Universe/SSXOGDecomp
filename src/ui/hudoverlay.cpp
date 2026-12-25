@@ -647,7 +647,6 @@ void cHUDOverlay::func_001B7190()
 INCLUDE_ASM("ui/hudoverlay", func_001BAAA8__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
 // 92.9%: checked against the assembly; a few values are computed or loaded in another order, and the float registers for width/640 and height/480 are swapped
-// height/480 are swapped
 // The HUD's first layer: one view's shapes. The place, the medal won, the boost meter (its pieces, the rider's
 // labels and the lit bars), the rider's icon, the progress bar with the other riders and the markers, and the
 // score (the tally, the popping numbers and the countdown).
@@ -1009,7 +1008,6 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
 INCLUDE_ASM("ui/hudoverlay", func_001BBE30__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
 // 80.2%: checked against the assembly; the frame is 0x10 larger here, the float registers differ from the start and retail's buffers are laid out differently
-// constants are the unit's own, and retail's buffers are laid out differently
 // The HUD's second layer: one view's texts (time, speed, rider count, laps, score, combo, trick name, score
 // events, the progress bar's captions, the medal to beat) and the replay error.
 void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, float height)
