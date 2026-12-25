@@ -296,10 +296,12 @@ void cUnknown2B6D60::render() { func_001E84F8(&gCourseData); }
 
 INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
 #ifdef SKIP_ASM
+// Descriptive name: a course's name from the application's list. The constructor below needs it as an inline to match.
+template <class T> inline const char* courseName(T& app, int course) { return getModelEntryName(&app.ModelNames, course); }
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    sprintf(path, D_002B6D10, getModelEntryName(&D_002852F8.ModelNames, D_002852F8.getGame()->CourseIndex));
+    sprintf(path, D_002B6D10, courseName(D_002852F8, D_002852F8.getGame()->CourseIndex));
     load(path, 1, 0);
 }
 #endif
