@@ -255,11 +255,12 @@ extern "C" void SFILTER_unpackxalfinit(SFILTERNODE* node, UNPACKINITPARAMS* para
 
 INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxapf);
 #ifdef SKIP_ASM
-// 92.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes XA from a packet player's packets; each starts with its history.
 extern "C" int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXAPSTATE* state = reinterpret_cast<UNPACKXAPSTATE*>(node);
+
+    int n;
 
     state->xa.dest = out;
     if (state->played != 0) {
@@ -268,7 +269,7 @@ extern "C" int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, sh
     }
     while (frames > 0) {
         if (state->buffered != 0) {
-            int n = SFILTER_takeframes(state->buffered, state->buffer, frames, &state->xa.dest);
+            n = SFILTER_takeframes(state->buffered, state->buffer, frames, &state->xa.dest);
 
             frames -= n;
             state->buffered -= n;
@@ -276,7 +277,7 @@ extern "C" int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, sh
             continue;
         }
         if (state->curframe + 27 < state->totalframes) {
-            int n = (state->totalframes - state->curframe) / 28 * 28;
+            n = (state->totalframes - state->curframe) / 28 * 28;
 
             if (frames < n) {
                 n = (frames + 27) / 28 * 28;
@@ -295,11 +296,12 @@ extern "C" int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, sh
             state->decode(&state->xa);
             int end = state->curframe + 28;
             int past = end - state->totalframes;
+            int left = frames - 28;
 
             state->xa.dest -= past;
             state->played += 28 - past;
             state->curframe = end;
-            frames = frames - 28 + past;
+            frames = left + past;
         }
         const short* packet = reinterpret_cast<const short*>(SNDPKTPLAYI_get(state->channel, state->platchan,
                                                                         &state->totalframes));
@@ -319,11 +321,10 @@ extern "C" int SFILTER_unpackxapf(SFILTERNODE* node, int frames, short* temp, sh
     }
     state->xa.dest += frames;
     if (frames < 0) {
-        int past = -frames;
-
-        SNDI_memcpy(&state->buffer[state->buffered], state->xa.dest, past * 2);
-        state->buffered += past;
-        state->played -= past;
+        frames = -frames;
+        SNDI_memcpy(&state->buffer[state->buffered], state->xa.dest, frames * 2);
+        state->buffered += frames;
+        state->played -= frames;
     }
     return state->played;
 }

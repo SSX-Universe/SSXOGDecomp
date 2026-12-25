@@ -108,7 +108,7 @@ extern "C" int MIXI_nextprime(int count, float scale)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", MIXI_combfilter);
 #ifdef SKIP_ASM
-// 88%: registers (retail's sample is in a1, the filter in t1) and two instructions.
+// 98.6%: retail has the sample in a1 and ours in a2, and two pointer adds come in another order.
 // A comb filter with a low-pass in its feedback, over a delay line read and written downwards. Unrolled by hand,
 // as retail: count % 4 samples first, then four a turn.
 extern "C" void MIXI_combfilter(Unknown233CC8* filter, int count, const int* in, int* out)
