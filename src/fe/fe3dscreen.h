@@ -716,6 +716,7 @@ public:
     virtual void draw(cFont* font, int x, int y, float scale);
     cFE3DTextWidget(const char* label, const char* text);
     cFE3DTextWidget(const char* label, const char* text, cFont* valueFont);
+    cFE3DTextWidget(const char* label, const char* text, class cFE3DScreen* screen);
 //@methods cFE3DTextWidget
 };
 class cFE3DToggleWidget : public cFE3DWidget {
@@ -737,7 +738,7 @@ public:
 // select, character customise and flipbook screens. Descriptive name.
 class cFE3DRiderScreen : public cFE3DScreen {
 public:
-    /* 0xB50 */ int UnknownB50;
+    /* 0xB50 */ tBool UnknownB50; // whether the ranking is hidden
     /* 0xB54 */ cFE3DTextWidget UnknownB54;
     /* 0xB8C */ int UnknownB8C;
     /* 0xB90 */ cFE3DBoardObject* UnknownB90;

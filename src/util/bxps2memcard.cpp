@@ -912,20 +912,18 @@ void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
     ASSERT(slot >= 0 && slot < MaxFiles);
     if (State == 3 || isReadingDir()) {
         widenText(text, "");
-    } else if (IsAvailable(Device)) {
-        if (!IsFormatted(Device)) {
-            copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x91));
-        } else if (Files[slot].Broken) {
-            copyText(text, Files[slot].Title);
-        } else if (Files[slot].Disabled) {
-            copyText(text, getUnquotedString(0xB7));
-        } else if (!HasFileName(slot)) {
-            copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
-        } else {
-            copyText(text, Files[slot].Title);
-        }
-    } else {
+    } else if (!IsAvailable(Device)) {
         copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
+    } else if (!IsFormatted(Device)) {
+        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x91));
+    } else if (Files[slot].Broken) {
+        copyText(text, Files[slot].Title);
+    } else if (Files[slot].Disabled) {
+        copyText(text, getUnquotedString(0xB7));
+    } else if (!HasFileName(slot)) {
+        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
+    } else {
+        copyText(text, Files[slot].Title);
     }
     ASSERT(textLength(text) <= 0x20);
     text[0x20] = 0;

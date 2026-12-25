@@ -13,9 +13,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5297 |
-| Code matching | 859,304 of 1,483,352 bytes of `.text` (57.93%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 260,385 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (89.54%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Matching | 5315 |
+| Code matching | 865,440 of 1,483,352 bytes of `.text` (58.34%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 260,713 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (89.66%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,457 of 5,769 (94.59%): 2,241 original names, 3,216 created (`scripts/name_progress.py`) |
 | Named variables | 842 of 999 (84.28%): 295 original names, 547 created (`scripts/name_progress.py`) |
 | Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
@@ -37,7 +37,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/boardercollide` | 16 | 16 | 12 |
 | `ai/boardercontrol` | 14 | 14 | 11 |
 | `ai/boarderground` | 16 | 16 | 12 |
-| `ai/boarderrender` | 95 | 95 | 79 |
+| `ai/boarderrender` | 95 | 95 | 80 |
 | `ai/cmpturn` | 7 | 7 | 5 |
 | `ai/computer` | 41 | 41 | 40 |
 | `object/counternode` | 42 | 42 | 42 |
@@ -48,7 +48,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/broadphasebox` | 11 | 11 | 10 |
 | `ai/player` | 27 | 27 | 26 |
 | `object/rollermodifier` | 11 | 11 | 11 |
-| `ai/ridermetrix` | 42 | 42 | 39 |
+| `ai/ridermetrix` | 42 | 42 | 40 |
 | `ai/control/cruisecontrol` | 34 | 34 | 33 |
 | `ai/control/gatecontrol` | 12 | 12 | 11 |
 | `ai/control/spincontrol` | 16 | 16 | 15 |
@@ -61,11 +61,11 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/staticmotion` | 1 | 1 | 1 |
 | `ai/motion/railslidemotion` | 6 | 6 | 5 |
 | `ai/motion/wipeoutmotion` | 30 | 30 | 29 |
-| `animation/animbank` | 149 | 149 | 138 |
+| `animation/animbank` | 149 | 149 | 139 |
 | `ai/boarderanim` | 136 | 136 | 125 |
-| `main/gamedata` | 98 | 98 | 86 |
+| `main/gamedata` | 98 | 98 | 88 |
 | `main/riderstats` | 14 | 14 | 11 |
-| `main/raceprogress` | 25 | 25 | 19 |
+| `main/raceprogress` | 25 | 25 | 20 |
 | `camera/bxcamera` | 54 | 54 | 40 |
 | `camera/camcontrol` | 25 | 25 | 25 |
 | `_Unknown/tu_00160180` | 2 | 2 | 2 |
@@ -82,13 +82,13 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00164BD0` | 23 | 23 | 22 |
 | `_Unknown/tu_001650F8` | 26 | 26 | 25 |
 | `_Unknown/tu_001659B8` | 1 | 1 | 1 |
-| `fe/fe3dmodule` | 67 | 67 | 58 |
+| `fe/fe3dmodule` | 67 | 67 | 59 |
 | `fe/fe3dobject` | 135 | 135 | 130 |
 | `fe/fe3dmcoverlay` | 42 | 42 | 38 |
 | `fe/fe3dscreen` | 127 | 127 | 115 |
-| `_Unknown/tu_00170B68` | 24 | 24 | 19 |
+| `_Unknown/tu_00170B68` | 24 | 24 | 20 |
 | `_Unknown/tu_001720C0` | 144 | 144 | 134 |
-| `_Unknown/tu_00177900` | 93 | 93 | 77 |
+| `_Unknown/tu_00177900` | 93 | 93 | 78 |
 | `_Unknown/tu_0017EA00` | 30 | 30 | 24 |
 | `fe/fe3dplayerscreen` | 5 | 5 | 5 |
 | `input/input` | 33 | 33 | 33 |
@@ -103,8 +103,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `util/discfilesys` | 16 | 16 | 11 |
 | `util/debugmenu` | 28 | 28 | 27 |
 | `util/menu` | 189 | 189 | 188 |
-| `replay/replayframes` | 7 | 7 | 5 |
-| `replay/replay` | 179 | 179 | 164 |
+| `replay/replayframes` | 7 | 7 | 6 |
+| `replay/replay` | 179 | 179 | 165 |
 | `util/bxustr` | 7 | 7 | 7 |
 | `ui/textblock` | 21 | 21 | 21 |
 | `path/basepath` | 22 | 22 | 22 |
@@ -126,15 +126,15 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/objnodes` | 40 | 40 | 36 |
 | `render/bxshadow` | 8 | 8 | 7 |
 | `visualfx/snowfall` | 19 | 19 | 19 |
-| `render/ps2graphicsman` | 87 | 87 | 64 |
+| `render/ps2graphicsman` | 87 | 87 | 67 |
 | `render/bxps2intc` | 9 | 9 | 9 |
-| `render/bxps2tex` | 45 | 45 | 35 |
+| `render/bxps2tex` | 45 | 45 | 36 |
 | `render/ps2bezierman` | 18 | 18 | 15 |
 | `visualfx/fxloader` | 1 | 1 | 1 |
 | `object/keyframeanim` | 7 | 7 | 6 |
 | `main/memcard` | 107 | 107 | 107 |
 | `render/particle` | 26 | 26 | 25 |
-| `_Unknown/tu_001E0468` | 9 | 9 | 7 |
+| `_Unknown/tu_001E0468` | 9 | 9 | 9 |
 | `render/particleman` | 19 | 19 | 18 |
 | `ui/replayoverlay` | 65 | 65 | 56 |
 | `_Unknown/tu_001E65C0` | 12 | 12 | 12 |
@@ -170,7 +170,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `intersect/treedef` | 4 | 4 | 4 |
 | `bx/blockman` | 8 | 8 | 8 |
 | `bx/bxutil` | 10 | 10 | 10 |
-| `util/bxps2memcard` | 60 | 60 | 55 |
+| `util/bxps2memcard` | 60 | 60 | 56 |
 | `bx/random` | 5 | 5 | 5 |
 | `util/huffread` | 6 | 6 | 6 |
 | `util/huffwrite` | 13 | 13 | 13 |
@@ -359,7 +359,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/boarderrender` | `update__11cCarveSprayP8cBoarder` | 89.0% |
 | `ai/boarderrender` | `update__14cBoardEmittersP8cBoarder` | 90.2% |
 | `ai/boarderrender` | `reset__15cBoardTrailRing` | 92.8% |
-| `ai/boarderrender` | `getLight__15cBoardTrailRingP15cBoarderHandlerRC8t4Vector` | 97.1% |
 | `ai/boarderrender` | `update__15cBoardTrailRingP8cBoarder` | 98.6% |
 | `ai/boarderrender` | `__14cBoarderRenderi` | 96.8% |
 | `ai/boarderrender` | `update__14cBoarderRender` | 79.0% |
@@ -381,7 +380,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/lessonman` | `render__10cLessonMan` | 79.3% |
 | `object/broadphasebox` | `sortPairs__14cBroadPhaseBox` | 98.2% |
 | `ai/player` | `getControlCmd__7cPlayerP14tComputerInput` | 99.9% |
-| `ai/ridermetrix` | `gGenTrickName` | 61.7% |
 | `ai/ridermetrix` | `addHUDfx__12cRiderMetrixiif` | 84.9% |
 | `ai/ridermetrix` | `func_00138540` | 96.0% |
 | `ai/control/cruisecontrol` | `update__12cBumpControlRC11tControlCmd` | 98.7% |
@@ -400,7 +398,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `animation/animbank` | `streamFinishBanks` | 97.2% |
 | `animation/animbank` | `sampleClipFrame` | 68.1% |
 | `animation/animbank` | `setStateClip` | 96.4% |
-| `animation/animbank` | `reset__16cBoarderSequence` | 61.1% |
 | `animation/animbank` | `advanceClipState` | 96.1% |
 | `ai/boarderanim` | `initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 88.3% |
 | `ai/boarderanim` | `update__16cUpdateAirAdjustP16cBoarderSequence` | 97.0% |
@@ -419,8 +416,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/gamedata` | `resetOptions__9cGameData` | 99.2% |
 | `main/gamedata` | `func_00154078` | 81.1% |
 | `main/gamedata` | `func_00154B78` | 90.1% |
-| `main/gamedata` | `raiseStat__9cGameDataii` | 97.1% |
-| `main/gamedata` | `lowerStat__9cGameDataii` | 88.1% |
 | `main/gamedata` | `endRace__9cGameData` | 89.6% |
 | `main/gamedata` | `setupRace__9cGameData` | 99.4% |
 | `main/gamedata` | `resetProgress__9cGameDatai` | 82.4% |
@@ -433,7 +428,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `main/raceprogress` | `recordRaceRewards` | 77.7% |
 | `main/raceprogress` | `setupRace__FP13cWorldCircuit` | 72.1% |
 | `main/raceprogress` | `getHeatKeyRow__FP13cWorldCircuitUi` | 98.3% |
-| `main/raceprogress` | `updateBoardAwards` | 93.2% |
 | `camera/bxcamera` | `followRider__10tCamTargeti` | 84.9% |
 | `camera/bxcamera` | `__9cBxCamera` | 96.0% |
 | `camera/bxcamera` | `setCameraRider` | 93.9% |
@@ -441,7 +435,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `camera/bxcamera` | `moveView__9cBxCamera` | 97.2% |
 | `camera/bxcamera` | `updateShot__9cBxCameraPCc` | 81.1% |
 | `camera/bxcamera` | `blendCameras__9cBxCameraPCcT1f` | 85.1% |
-| `camera/bxcamera` | `startPath__9cBxCameraPCcfi` | 85.3% |
+| `camera/bxcamera` | `startPath__9cBxCameraPCcfi` | 99.9% |
 | `camera/bxcamera` | `updateScript__9cBxCamera` | 96.2% |
 | `camera/bxcamera` | `findRidersBeside` | 85.5% |
 | `camera/bxcamera` | `startScene__9cBxCameraP15tCamDirectorCue` | 77.2% |
@@ -461,7 +455,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `fe/fe3dmodule` | `matrixToAngles__FPC11tDrawMatrix` | 91.4% |
 | `fe/fe3dmodule` | `func_00166510__FPC11tDrawMatrix` | 91.6% |
 | `fe/fe3dmodule` | `renderFrontEnd` | 76.2% |
-| `fe/fe3dmodule` | `drawFrameRate` | 94.7% |
 | `fe/fe3dmodule` | `loadFrontEnd` | 94.3% |
 | `fe/fe3dmodule` | `getNextScreen__11tFE3DModulePiT1` | 96.1% |
 | `fe/fe3dmodule` | `popHistory__11tFE3DModule` | 74.4% |
@@ -489,7 +482,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00170B68` | `blankForMovie__Fv` | 48.3% |
 | `_Unknown/tu_00170B68` | `restoreAfterMovie__Fv` | 26.7% |
 | `_Unknown/tu_00170B68` | `uploadMovieFrame__FPCii` | 90.7% |
-| `_Unknown/tu_00170B68` | `checkCheatCodes` | 72.6% |
 | `_Unknown/tu_00170B68` | `process__18cFE3DCharSelScreen` | 95.9% |
 | `_Unknown/tu_001720C0` | `openOptionPopup__17cFE3DOptionScreen` | 93.1% |
 | `_Unknown/tu_001720C0` | `process__17cFE3DOptionScreen` | 99.5% |
@@ -512,7 +504,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00177900` | `loadRiderModel__16cFE3DBoardObject` | 96.2% |
 | `_Unknown/tu_00177900` | `draw__16cFE3DBoardObject` | 74.1% |
 | `_Unknown/tu_00177900` | `loadChoice__16cFE3DBoardObject` | 82.3% |
-| `_Unknown/tu_00177900` | `__16cFE3DRiderScreenP11tFE3DModule` | 69.1% |
 | `_Unknown/tu_00177900` | `drawRider__16cFE3DRiderScreenP8cBoarderii` | 64.1% |
 | `_Unknown/tu_00177900` | `addScreenEntries__19cFE3DCharCustScreen` | 95.5% |
 | `_Unknown/tu_00177900` | `onInput__19cFE3DCharCustScreeni` | 97.8% |
@@ -538,7 +529,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `util/discfilesys` | `startDiscFileRead__FiPcii` | 93.7% |
 | `util/debugmenu` | `onChange__18cRenderOptionsMenuP9cMenuItem` | 91.0% |
 | `util/menu` | `drawBox__FG5tRectG4tRGBi` | 98.5% |
-| `replay/replayframes` | `init__7cReplay` | 85.7% |
 | `replay/replayframes` | `reset__7cReplay` | 90.3% |
 | `replay/replay` | `stepFrame__7cReplayi` | 99.3% |
 | `replay/replay` | `allocHighlight__7cReplayUii` | 91.9% |
@@ -546,7 +536,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `replay/replay` | `addControlCmd__12cReplayCacheRC11tControlCmd` | 92.6% |
 | `replay/replay` | `overwrite__14cBxReplayFramePCci` | 82.7% |
 | `replay/replay` | `readSkip__14cBxReplayFramei` | 92.7% |
-| `replay/replay` | `getSaveData__7cReplayPPcRi` | 92.8% |
 | `replay/replay` | `writeCameras__7cReplay` | 86.7% |
 | `replay/replay` | `writeFrames__7cReplay` | 82.4% |
 | `replay/replay` | `writeReplaySetup` | 86.6% |
@@ -630,10 +619,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/objnodes` | `init__10tFenceMeshP15tInstanceRecordP8t4VectorT2` | 62.7% |
 | `render/bxshadow` | `CalculateShadowProjection__13cPlayerShadowRC8t3VectorT1T1PC8t4MatrixPC8t4Vector` | 68.9% |
 | `render/ps2graphicsman` | `Init__15cPS2GraphicsMan` | 84.8% |
-| `render/ps2graphicsman` | `EnumerateDisplayModes__15cPS2GraphicsMan` | 89.4% |
 | `render/ps2graphicsman` | `RunDmaKickThread__15cPS2GraphicsMan` | 98.4% |
 | `render/ps2graphicsman` | `FlipDisplayBuffers__15cPS2GraphicsManii` | 88.4% |
-| `render/ps2graphicsman` | `CopyImage__15cPS2GraphicsManiiiiiiii` | 47.4% |
 | `render/ps2graphicsman` | `QueueImageUpload__15cPS2GraphicsManiiiiiiii` | 94.6% |
 | `render/ps2graphicsman` | `DrawFrame__15cPS2GraphicsMan` | 96.8% |
 | `render/ps2graphicsman` | `RestoreFrameLock__15cPS2GraphicsMan` | 76.2% |
@@ -644,7 +631,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/ps2graphicsman` | `RenderLineStrip__15cPS2GraphicsManiPC9tBxVertexi` | 68.0% |
 | `render/ps2graphicsman` | `ClipPolygonByPlane__15cPS2GraphicsManiii` | 93.3% |
 | `render/ps2graphicsman` | `DrawTransformedStrip__15cPS2GraphicsManiPCi` | 68.5% |
-| `render/ps2graphicsman` | `DrawClippedStrip__15cPS2GraphicsManiPCii` | 81.7% |
 | `render/ps2graphicsman` | `DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB` | 73.5% |
 | `render/ps2graphicsman` | `FillRect__15cPS2GraphicsManPCiPCf` | 94.4% |
 | `render/ps2graphicsman` | `QueueFlare__15cPS2GraphicsManP12tLightRecordf` | 83.8% |
@@ -661,14 +647,11 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/bxps2tex` | `SelectDrawState__16cPS2DrawStateMani` | 99.6% |
 | `render/bxps2tex` | `BuildChain__16cPS2DrawStateManRPUl` | 73.7% |
 | `render/bxps2tex` | `SetupDrawState__16cPS2DrawStateManP14tDrawStateNodeiiRPUl` | 93.8% |
-| `render/bxps2tex` | `getSortKey__16cPS2DrawStateMan` | 96.5% |
 | `render/ps2bezierman` | `drawPatchesInView__FP11cCourseData` | 98.7% |
 | `render/ps2bezierman` | `DrawPatches__13cPS2BezierMan` | 98.0% |
 | `render/ps2bezierman` | `drawQueued__13cPS2BezierMan` | 76.0% |
 | `object/keyframeanim` | `evaluate__14cUnknown1D7DF0PC11tAnimRecordf` | 99.3% |
 | `render/particle` | `calcBoundBox__16tParticleEmitterR9tBoundBox` | 99.9% |
-| `_Unknown/tu_001E0468` | `RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter` | 89.9% |
-| `_Unknown/tu_001E0468` | `RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData` | 92.4% |
 | `render/particleman` | `updateSlot__12cParticleManiRC8t4VectorT2` | 99.5% |
 | `ui/replayoverlay` | `__21cReplayControlOverlay` | 98.1% |
 | `ui/replayoverlay` | `updateOverlay__21cReplayControlOverlay` | 99.9% |
@@ -717,8 +700,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/sndplayopts` | `__12cSndPlayOptsii` | 98.7% |
 | `sound/streamsys` | `__10cStreamSysii` | 95.8% |
 | `util/bxps2memcard` | `StartGetInfo__11cPS2MemCardi` | 92.5% |
-| `util/bxps2memcard` | `GetStatus__11cPS2MemCardiPUs` | 95.5% |
-| `util/bxps2memcard` | `GetTitleString__11cPS2MemCardiPUs` | 82.7% |
+| `util/bxps2memcard` | `GetStatus__11cPS2MemCardiPUs` | 95.6% |
 | `util/bxps2memcard` | `Update__11cPS2MemCard` | 99.2% |
 | `util/bxps2memcard` | `asciiToShiftJIS__FUc` | 94.8% |
 | `main/loadmodules` | `__14cUnknown216900` | 76.4% |
@@ -1154,7 +1136,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderrender` | `render__14cBoardEmitters` | 336 | MATCH |
 | `ai/boarderrender` | `__15cBoardTrailRing` | 80 | MATCH |
 | `ai/boarderrender` | `reset__15cBoardTrailRing` | 160 | 92.8% |
-| `ai/boarderrender` | `getLight__15cBoardTrailRingP15cBoarderHandlerRC8t4Vector` | 144 | 97.1% |
+| `ai/boarderrender` | `getLight__15cBoardTrailRingP15cBoarderHandlerRC8t4Vector` | 144 | MATCH |
 | `ai/boarderrender` | `update__15cBoardTrailRingP8cBoarder` | 2992 | 98.6% |
 | `ai/boarderrender` | `render__15cBoardTrailRing` | 344 | MATCH |
 | `ai/boarderrender` | `renderSide__15cBoardTrailRingi` | 1128 | MATCH |
@@ -1676,7 +1658,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `object/rollermodifier` | `_GLOBAL_$I$__10cRigidBody` | 88 | MATCH |
 | `object/rollermodifier` | `__5tquat` | 8 | MATCH |
 | `object/rollermodifier` | `__8t4Vector` | 8 | MATCH |
-| `ai/ridermetrix` | `gGenTrickName` | 488 | 61.7% |
+| `ai/ridermetrix` | `gGenTrickName` | 488 | MATCH |
 | `ai/ridermetrix` | `__12cRiderMetrix` | 104 | MATCH |
 | `ai/ridermetrix` | `getCurTrickPower__12cRiderMetrix` | 40 | MATCH |
 | `ai/ridermetrix` | `getCurTrickPointsWithMult__12cRiderMetrix` | 128 | MATCH |
@@ -1925,7 +1907,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animbank` | `getClipStateProgress__FP16cBoarderSequence` | 112 | MATCH |
 | `animation/animbank` | `writeToReplayFrame__16cBoarderSequenceP14cBxReplayFrame` | 184 | MATCH |
 | `animation/animbank` | `readFromReplayFrame__16cBoarderSequenceP14cBxReplayFrame` | 248 | MATCH |
-| `animation/animbank` | `reset__16cBoarderSequence` | 472 | 61.1% |
+| `animation/animbank` | `reset__16cBoarderSequence` | 472 | MATCH |
 | `animation/animbank` | `release__16cBoarderSequence` | 64 | MATCH |
 | `animation/animbank` | `advanceClipState` | 1168 | 96.1% |
 | `animation/animbank` | `getMinFramesLeft` | 184 | MATCH |
@@ -2194,8 +2176,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/gamedata` | `func_00154B78` | 232 | 90.1% |
 | `main/gamedata` | `getRiderId__9cGameDatai` | 56 | MATCH |
 | `main/gamedata` | `getPoints__9cGameDatai` | 48 | MATCH |
-| `main/gamedata` | `raiseStat__9cGameDataii` | 336 | 97.1% |
-| `main/gamedata` | `lowerStat__9cGameDataii` | 328 | 88.1% |
+| `main/gamedata` | `raiseStat__9cGameDataii` | 336 | MATCH |
+| `main/gamedata` | `lowerStat__9cGameDataii` | 328 | MATCH |
 | `main/gamedata` | `getStats__9cGameDataiP14tAIUnknownStat` | 176 | MATCH |
 | `main/gamedata` | `getStatsWithBoard__9cGameDataiiP14tAIUnknownStat` | 184 | MATCH |
 | `main/gamedata` | `getStatsWithSpecialBoard__9cGameDataiiP14tAIUnknownStat` | 176 | MATCH |
@@ -2291,7 +2273,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/raceprogress` | `randomizeResults__FP13cWorldCircuit` | 264 | MATCH |
 | `main/raceprogress` | `onNextShowoff__FP13cWorldCircuit` | 8 | MATCH |
 | `main/raceprogress` | `advanceHeatKeys__FP13cWorldCircuit` | 480 | MATCH |
-| `main/raceprogress` | `updateBoardAwards` | 352 | 93.2% |
+| `main/raceprogress` | `updateBoardAwards` | 352 | MATCH |
 | `main/raceprogress` | `_GLOBAL_$I$func_00159268__Fi` | 88 | MATCH |
 | `camera/bxcamera` | `followRider__10tCamTargeti` | 3248 | 84.9% |
 | `camera/bxcamera` | `__9cBxCamera` | 536 | 96.0% |
@@ -2315,7 +2297,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `camera/bxcamera` | `blendCameras__9cBxCameraPCcT1f` | 1624 | 85.1% |
 | `camera/bxcamera` | `blendValues__9cBxCameraPCcT1fi` | 1344 | MATCH |
 | `camera/bxcamera` | `blendTimed__9cBxCameraPCcT1fffiii` | 440 | MATCH |
-| `camera/bxcamera` | `startPath__9cBxCameraPCcfi` | 216 | 85.3% |
+| `camera/bxcamera` | `startPath__9cBxCameraPCcfi` | 216 | 99.9% |
 | `camera/bxcamera` | `stopPath__9cBxCamera` | 64 | MATCH |
 | `camera/bxcamera` | `updatePath__9cBxCamera` | 304 | MATCH |
 | `camera/bxcamera` | `startScript__9cBxCameraPCc` | 96 | MATCH |
@@ -2515,7 +2497,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dmodule` | `createScreen__11tFE3DModulei` | 664 | MATCH |
 | `fe/fe3dmodule` | `switchScreen__11tFE3DModule` | 176 | MATCH |
 | `fe/fe3dmodule` | `func_00167990__Fv` | 8 | MATCH |
-| `fe/fe3dmodule` | `drawFrameRate` | 496 | 94.7% |
+| `fe/fe3dmodule` | `drawFrameRate` | 496 | MATCH |
 | `fe/fe3dmodule` | `initCamera__11tFE3DModule` | 88 | MATCH |
 | `fe/fe3dmodule` | `loadFrontEnd` | 792 | 94.3% |
 | `fe/fe3dmodule` | `unloadFrontEnd__11tFE3DModule` | 144 | MATCH |
@@ -2875,7 +2857,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00170B68` | `playMovie__FPCc` | 880 | MATCH |
 | `_Unknown/tu_00170B68` | `func_001712C0__FP15cPS2GraphicsMani` | 8 | MATCH |
 | `_Unknown/tu_00170B68` | `resetCheatProgress__Fv` | 56 | MATCH |
-| `_Unknown/tu_00170B68` | `checkCheatCodes` | 416 | 72.6% |
+| `_Unknown/tu_00170B68` | `checkCheatCodes` | 416 | MATCH |
 | `_Unknown/tu_00170B68` | `toggleCheat__Fi` | 160 | MATCH |
 | `_Unknown/tu_00170B68` | `__18cFE3DCharSelScreenP11tFE3DModule` | 200 | MATCH |
 | `_Unknown/tu_00170B68` | `_$_18cFE3DCharSelScreen` | 128 | MATCH |
@@ -3077,7 +3059,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `_Unknown/tu_00177900` | `updateBoardClip__16cFE3DBoardObject` | 248 | MATCH |
 | `_Unknown/tu_00177900` | `storeChoice__16cFE3DBoardObject` | 80 | MATCH |
 | `_Unknown/tu_00177900` | `loadChoice__16cFE3DBoardObject` | 392 | 82.3% |
-| `_Unknown/tu_00177900` | `__16cFE3DRiderScreenP11tFE3DModule` | 200 | 69.1% |
+| `_Unknown/tu_00177900` | `__16cFE3DRiderScreenP11tFE3DModule` | 200 | MATCH |
 | `_Unknown/tu_00177900` | `addRankingObjects__16cFE3DRiderScreen` | 96 | MATCH |
 | `_Unknown/tu_00177900` | `draw__16cFE3DRiderScreenP5cFont` | 264 | MATCH |
 | `_Unknown/tu_00177900` | `hideRanking__FP16cFE3DRiderScreen` | 96 | MATCH |
@@ -3653,7 +3635,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/menu` | `menuFreeBlock__FPv` | 104 | MATCH |
 | `util/menu` | `menuSetColourValues__9c2DRenderffff` | 64 | MATCH |
 | `util/menu` | `menuSetColourRgb__9c2DRenderfff` | 80 | MATCH |
-| `replay/replayframes` | `init__7cReplay` | 168 | 85.7% |
+| `replay/replayframes` | `init__7cReplay` | 168 | MATCH |
 | `replay/replayframes` | `setSaveFrameSeconds` | 16 | MATCH |
 | `replay/replayframes` | `reset__7cReplay` | 672 | 90.3% |
 | `replay/replayframes` | `allocReplayFrame__7cReplay` | 88 | MATCH |
@@ -3790,7 +3772,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `replay/replay` | `getReplaySaveSize` | 376 | MATCH |
 | `replay/replay` | `initSave__7cReplay` | 240 | MATCH |
 | `replay/replay` | `writeBuffered__7cReplay` | 168 | MATCH |
-| `replay/replay` | `getSaveData__7cReplayPPcRi` | 464 | 92.8% |
+| `replay/replay` | `getSaveData__7cReplayPPcRi` | 464 | MATCH |
 | `replay/replay` | `writeHeaderStart__7cReplay` | 208 | MATCH |
 | `replay/replay` | `writeHeader__7cReplay` | 32 | MATCH |
 | `replay/replay` | `writeCamerasStart__7cReplay` | 56 | MATCH |
@@ -4326,7 +4308,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `Init__15cPS2GraphicsMan` | 1688 | 84.8% |
 | `render/ps2graphicsman` | `Purge__15cPS2GraphicsMan` | 176 | MATCH |
 | `render/ps2graphicsman` | `GetBufferBlocks__Fiiii` | 176 | MATCH |
-| `render/ps2graphicsman` | `EnumerateDisplayModes__15cPS2GraphicsMan` | 280 | 89.4% |
+| `render/ps2graphicsman` | `EnumerateDisplayModes__15cPS2GraphicsMan` | 280 | MATCH |
 | `render/ps2graphicsman` | `SetDisplayMode` | 152 | MATCH |
 | `render/ps2graphicsman` | `SetDitherMatrix__15cPS2GraphicsManPCl` | 984 | MATCH |
 | `render/ps2graphicsman` | `IsZFormatCompatible__15cPS2GraphicsManii` | 96 | MATCH |
@@ -4341,7 +4323,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `RunDmaKickThread__15cPS2GraphicsMan` | 360 | 98.4% |
 | `render/ps2graphicsman` | `FlipDisplayBuffers__15cPS2GraphicsManii` | 2344 | 88.4% |
 | `render/ps2graphicsman` | `CopyFrameBuffer__15cPS2GraphicsManiiiiii` | 208 | MATCH |
-| `render/ps2graphicsman` | `CopyImage__15cPS2GraphicsManiiiiiiii` | 312 | 47.4% |
+| `render/ps2graphicsman` | `CopyImage__15cPS2GraphicsManiiiiiiii` | 312 | MATCH |
 | `render/ps2graphicsman` | `QueueImageUpload__15cPS2GraphicsManiiiiiiii` | 760 | 94.6% |
 | `render/ps2graphicsman` | `UploadImage__15cPS2GraphicsManiiiii` | 152 | MATCH |
 | `render/ps2graphicsman` | `UploadImageRows__15cPS2GraphicsManiiiiiiii` | 496 | MATCH |
@@ -4386,7 +4368,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `RenderLineStrip__15cPS2GraphicsManiPC9tBxVertexi` | 3624 | 68.0% |
 | `render/ps2graphicsman` | `ClipPolygonByPlane__15cPS2GraphicsManiii` | 3656 | 93.3% |
 | `render/ps2graphicsman` | `DrawTransformedStrip__15cPS2GraphicsManiPCi` | 1032 | 68.5% |
-| `render/ps2graphicsman` | `DrawClippedStrip__15cPS2GraphicsManiPCii` | 400 | 81.7% |
+| `render/ps2graphicsman` | `DrawClippedStrip__15cPS2GraphicsManiPCii` | 400 | MATCH |
 | `render/ps2graphicsman` | `DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB` | 1256 | 73.5% |
 | `render/ps2graphicsman` | `FillRect__15cPS2GraphicsManPCiPCf` | 1216 | 94.4% |
 | `render/ps2graphicsman` | `SetVu1Program__15cPS2GraphicsManii` | 416 | MATCH |
@@ -4462,7 +4444,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/bxps2tex` | `WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl` | 4272 | MATCH |
 | `render/bxps2tex` | `isSameDrawState__FPC12tRenderStateT0` | 304 | MATCH |
 | `render/bxps2tex` | `hasTextures__FP13tTexStateNodeii` | 32 | MATCH |
-| `render/bxps2tex` | `getSortKey__16cPS2DrawStateMan` | 328 | 96.5% |
+| `render/bxps2tex` | `getSortKey__16cPS2DrawStateMan` | 328 | MATCH |
 | `render/bxps2tex` | `ps2TexFreeBlock__FPv` | 104 | MATCH |
 | `render/ps2bezierman` | `drawPatchesInView__FP11cCourseData` | 1704 | 98.7% |
 | `render/ps2bezierman` | `__13cPS2BezierMan` | 112 | MATCH |
@@ -4623,8 +4605,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/particle` | `render__11tNodeEffect` | 344 | MATCH |
 | `render/particle` | `writeToReplayFrame__11tNodeEffectP14cBxReplayFrame` | 56 | MATCH |
 | `render/particle` | `readFromReplayFrame__11tNodeEffectP14cBxReplayFrame` | 64 | MATCH |
-| `_Unknown/tu_001E0468` | `RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter` | 304 | 89.9% |
-| `_Unknown/tu_001E0468` | `RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData` | 304 | 92.4% |
+| `_Unknown/tu_001E0468` | `RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter` | 304 | MATCH |
+| `_Unknown/tu_001E0468` | `RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData` | 304 | MATCH |
 | `_Unknown/tu_001E0468` | `func_001E06C8__FP14cUnknown295E90ii` | 32 | MATCH |
 | `_Unknown/tu_001E0468` | `func_001E06E8__FP14cUnknown295E90ii` | 16 | MATCH |
 | `_Unknown/tu_001E0468` | `func_001E06F8__FP14cUnknown295E90iif` | 16 | MATCH |
@@ -5626,10 +5608,10 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/bxps2memcard` | `hasDeviceError__11cPS2MemCardi` | 64 | MATCH |
 | `util/bxps2memcard` | `IsFormatted__11cPS2MemCardi` | 32 | MATCH |
 | `util/bxps2memcard` | `CardChanged__11cPS2MemCardi` | 32 | MATCH |
-| `util/bxps2memcard` | `GetStatus__11cPS2MemCardiPUs` | 392 | 95.5% |
+| `util/bxps2memcard` | `GetStatus__11cPS2MemCardiPUs` | 392 | 95.6% |
 | `util/bxps2memcard` | `countAvailableDevices__11cPS2MemCard` | 88 | MATCH |
 | `util/bxps2memcard` | `GetFileSlotName__11cPS2MemCardiPc` | 48 | MATCH |
-| `util/bxps2memcard` | `GetTitleString__11cPS2MemCardiPUs` | 344 | 82.7% |
+| `util/bxps2memcard` | `GetTitleString__11cPS2MemCardiPUs` | 344 | MATCH |
 | `util/bxps2memcard` | `SetTitleString__11cPS2MemCardPCc` | 64 | MATCH |
 | `util/bxps2memcard` | `HasFileName__11cPS2MemCardi` | 64 | MATCH |
 | `util/bxps2memcard` | `SetBrokenFile__11cPS2MemCardi` | 120 | MATCH |

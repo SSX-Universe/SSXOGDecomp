@@ -626,17 +626,18 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
 
 INCLUDE_ASM("camera/bxcamera", startPath__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 85.3%: checked against the assembly; the behaviour is the same; retail saves one register more; the order of the
-// copies differs.
+// 99.9%: only the destructor's name differs: retail calls this unit's own copy (func_0015F340, compiled as
+// _$_7CamPath).
 // Follows the camera path of the name.
 void cBxCamera::startPath(const char* name, float value, int arg)
 {
     IsOnPath = 1;
     CamPath path(name, &gpTrackCameraFile, &gpCommonCameraFile);
     Path = path;
-    Path.start(Targets);
-    Path.Speed = value;
-    Path.EaseMode = arg;
+    CamPath& current = Path;
+    current.start(Targets);
+    current.Speed = value;
+    current.EaseMode = arg;
 }
 #endif
 

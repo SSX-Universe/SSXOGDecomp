@@ -1669,12 +1669,20 @@ void cFE3DBoardObject::loadChoice()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DRiderScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 69.1%: checked against the assembly; the text widget's members are stored in another order
+// The value's font is the module's, read through the screen after the label's widget is set up.
+inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFE3DScreen* screen)
+    : cFE3DWidget(label)
+{
+    Text = text;
+    ExtentFont = 0;
+    WideText = 0;
+    ValueFont = &screen->UnknownB3C->Unknown400;
+}
 cFE3DRiderScreen::cFE3DRiderScreen(tFE3DModule* module)
     : cFE3DScreen(module),
-      UnknownB54(D_002C4B00, D_002C4A28, &module->Unknown400)
+      UnknownB50(kTrue),
+      UnknownB54(D_002C4B00, D_002C4A28, this)
 {
-    UnknownB50 = 1;
     UnknownB8C = -1;
 }
 #endif
@@ -1717,7 +1725,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", hideRanking__FP16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 void hideRanking(cFE3DRiderScreen* screen)
 {
-    screen->UnknownB50 = 1;
+    screen->UnknownB50 = kTrue;
     for (int i = 0; i < 10; i++) {
         screen->hideObject(D_00283E60[i]);
     }
@@ -1728,7 +1736,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", showRanking__FP16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 void showRanking(cFE3DRiderScreen* screen)
 {
-    screen->UnknownB50 = 0;
+    screen->UnknownB50 = kFalse;
     for (int i = 0; i < 10; i++) {
         screen->showObject(D_00283E60[i]);
     }

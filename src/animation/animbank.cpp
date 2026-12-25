@@ -977,15 +977,13 @@ void cBoarderSequence::reset()
     JointCount = 0;
     Weight = 1.0f;
     FrameRateFactor = 1.0f;
-    for (int i = 0; i < 3; i++) {
-        Frames[i] = FadeSpeed;
-        Weights[i] = FrameRateFactor;
-    }
-    CLEAR_CLIP_EVENTS(Flags);
+    Frames[0] = Frames[1] = Frames[2] = 0.0f;
+    Weights[0] = Weights[1] = Weights[2] = 1.0f;
     GraftingMask = 0xFFFFFFFF;
     IsLooping = 0;
     HoldFrame = 1000;
     Id = 0x1A6;
+    CLEAR_CLIP_EVENTS(Flags); // here, after Id, to match
     HasExpired = 0;
     Unknown28 = 0;
     HasExtras = 0;
@@ -998,8 +996,8 @@ void cBoarderSequence::reset()
     HasExpireRule = 0;
     Update = 0;
     Expire = 0;
-    for (int j = 2; j >= 0; j--) {
-        cUnknownClip*& clip = Anims[2 - j];
+    for (int j = 0; j < 3; j++) {
+        cUnknownClip*& clip = Anims[j];
         if (clip != 0) {
             ASSERT((clip->Unknown08->Children) < 10);
             freeClipTree(clip);
