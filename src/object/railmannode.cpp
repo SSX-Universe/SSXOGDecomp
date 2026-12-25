@@ -1274,7 +1274,6 @@ void cUVScrollNode::func_00186DC8()
 
 INCLUDE_ASM("object/railmannode", func_00128E08__13cUVScrollNodePii);
 #ifdef SKIP_ASM
-// 97%: the loop's copy of the mesh count is in another register ($t0 in retail).
 // Draws the instance with only the listed meshes scrolled (the list is in rising order).
 void cUVScrollNode::func_00128E08(int* meshes, int count)
 {
@@ -1289,7 +1288,7 @@ void cUVScrollNode::func_00128E08(int* meshes, int count)
     t2Vector offsets[128];
     t2Vector zero(0.0f, 0.0f);
     int next = 0;
-    for (int i = 0; i < numMeshes; i++) {
+    for (int i = 0; i < Unknown64; i++) {
         if (next < count && meshes[next] == i) {
             offsets[i] = UVOffset;
             next++;
