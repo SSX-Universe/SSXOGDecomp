@@ -1732,8 +1732,8 @@ INCLUDE_ASM("util/menu", preRender__5cMenu);
 void cMenu::preRender()
 {
     SavedDrawLayer = D_00295E90.getDrawLayer();
-    D_00295E90.func_0011ED18(0xC);
-    D_00295E90.func_0011ED28(2, 2, 0.08f);
+    D_00295E90.SetDrawLayer(0xC);
+    D_00295E90.SetPixelTest(2, 2, 0.08f);
 }
 #endif
 
@@ -1741,8 +1741,8 @@ INCLUDE_ASM("util/menu", postRender__5cMenu);
 #ifdef SKIP_ASM
 void cMenu::postRender()
 {
-    D_00295E90.func_0011ED18(SavedDrawLayer);
-    D_00295E90.func_0011ED28(1, 2, 0.08f);
+    D_00295E90.SetDrawLayer(SavedDrawLayer);
+    D_00295E90.SetPixelTest(1, 2, 0.08f);
 }
 #endif
 
@@ -1753,7 +1753,7 @@ INCLUDE_ASM("util/menu", drawBox__FG5tRectG4tRGBi);
 // Fills the box and draws its edges, lighter at the top and left and darker at the bottom and right.
 void drawBox(tRect rect, tRGB colour, int)
 {
-    D_00295E90.func_0011ED18(0xB);
+    D_00295E90.SetDrawLayer(0xB);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(colour, 0.5f);
@@ -1767,7 +1767,7 @@ void drawBox(tRect rect, tRGB colour, int)
     gShapeRenderer.setColour(dark, 0.5f);
     gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + rect.H - 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
     gShapeRenderer.drawLine(rect.X + rect.W - 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
 }
 #endif
 

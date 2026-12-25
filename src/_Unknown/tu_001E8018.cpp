@@ -52,7 +52,7 @@ INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8018__FP11cCourseData);
 void func_001E8018(cCourseData* course)
 {
     D_002913B0.func_001CB238(5, 0);
-    D_00295E90.func_0011ED28(0, 2, 0.01f);
+    D_00295E90.SetPixelTest(0, 2, 0.01f);
     for (int i = 0; i < 0xA2; i++) {
         tPS2TGroup* group = course->Unknown050.getGroup(i);
         if (!group) {
@@ -105,7 +105,7 @@ void func_001E8018(cCourseData* course)
         }
     }
     D_002913B0.func_001CB238(0, 0);
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
 }
 #endif
 

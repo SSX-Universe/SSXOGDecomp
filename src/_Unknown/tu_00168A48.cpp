@@ -697,9 +697,9 @@ extern "C" void func_00169E50(cFE3DList* list, int lights)
     list->func_00169C98();
     while (list->Current) {
         int layer = D_002913B0.Unknown14;
-        D_00295E90.func_0011ED18(list->Current[3]);
+        D_00295E90.SetDrawLayer(list->Current[3]);
         reinterpret_cast<cFE3DObject*>(*list->Current)->func_001695F0(lights);
-        D_00295E90.func_0011ED18(layer);
+        D_00295E90.SetDrawLayer(layer);
         list->func_00169CB8();
     }
 }

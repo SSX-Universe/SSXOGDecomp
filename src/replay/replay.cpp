@@ -3281,7 +3281,7 @@ bool cReplay::load(char** data)
     for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
          rider++) {
         char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->func_00189B78(rider));
-        (*reinterpret_cast<cBoarderRender**>(boarder + 0x8584))->func_0011DA60();
+        (*reinterpret_cast<cBoarderRender**>(boarder + 0x8584))->updateLights();
     }
     return true;
 }

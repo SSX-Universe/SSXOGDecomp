@@ -590,14 +590,14 @@ extern "C" void func_001665D0(tFE3DModule* module)
     int saved = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0xC);
     D_00295E90.func_0011ED08(2, 0);
     *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 2.0f;
-    D_00295E90.func_0011ED18(8);
+    D_00295E90.SetDrawLayer(8);
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
     func_00169E50(reinterpret_cast<cFE3DList*>(bytes + 0x4C8), &lights);
     module->UnknownScreen488->func_0016CF38();
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
+    D_00295E90.SetDrawLayer(0xC);
     module->UnknownScreen488->func_0016CF98(reinterpret_cast<int>(bytes + 0x434));
     module->UnknownScreen488->func_0016D9A8();
     ASSERT(D_00295E90.View < 3);
@@ -614,7 +614,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
     D_00295E90.Unknown3D4->identity();
     D_002913B0.setView(*D_00295E90.Unknown3D4);
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
     int& state = *reinterpret_cast<int*>(bytes + 0x4EC);
     float& fade = *reinterpret_cast<float*>(bytes + 0x4F0);
     int black = 0;
@@ -672,7 +672,7 @@ extern "C" void func_001665D0(tFE3DModule* module)
         break;
     }
     if (black) {
-        D_00295E90.func_0011ED18(0x13);
+        D_00295E90.SetDrawLayer(0x13);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);

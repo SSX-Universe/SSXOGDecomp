@@ -119,8 +119,8 @@ class cPlayerIndicator {
 public:
     cPlayerIndicator();
     void init();
-    void func_0011C400(cBoarder* boarder);
-    void func_0011C6F0();
+    void update(cBoarder* boarder);
+    void render();
 
     /* 0x000 */ t4Vector Unknown000; // the four corners
     /* 0x010 */ t4Vector Unknown010;
@@ -230,10 +230,10 @@ void cSnowStrips::reset()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001154F0__11cSnowStripsR10tSnowStripfRC8t4VectorT3T3fff);
+INCLUDE_ASM("ai/boarderrender", shapeArch__11cSnowStripsR10tSnowStripfRC8t4VectorT3T3fff);
 #ifdef SKIP_ASM
 // Shapes a strip as an arch of a jittered radius, leaning along the velocity.
-void cSnowStrips::func_001154F0(tSnowStrip& strip, float size, const t4Vector& velocity, const t4Vector& side, const t4Vector& up, float jitter, float alpha, float along)
+void cSnowStrips::shapeArch(tSnowStrip& strip, float size, const t4Vector& velocity, const t4Vector& side, const t4Vector& up, float jitter, float alpha, float along)
 {
     float scale = 1.0f; // the random share of the radius
     for (int i = 0; i < strip.NumPoints - 1; i++) {
@@ -260,10 +260,10 @@ void cSnowStrips::func_001154F0(tSnowStrip& strip, float size, const t4Vector& v
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001157F0__11cSnowStripsR10tSnowStripfRC8t4VectorT3T3T3fff);
+INCLUDE_ASM("ai/boarderrender", shapeFan__11cSnowStripsR10tSnowStripfRC8t4VectorT3T3T3fff);
 #ifdef SKIP_ASM
 // Shapes a strip as a fan, tapering to its two ends.
-void cSnowStrips::func_001157F0(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side,
+void cSnowStrips::shapeFan(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side,
                                           const t4Vector& up, const t4Vector& across, float width,
                                           float alpha, float along)
 {
@@ -322,15 +322,15 @@ void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4
     strip.Position = position + 5.0f * b;
     strip.Velocity = throwVelocity(boarder->Velocity - b * (boarder->Velocity * b), b);
     float size = frand(250.0f, 400.0f);
-    func_001154F0(strip, size, b, up, side, frand(0.0f, 0.3f), surface->StripOpacity * 0.8f, 0.4f);
+    shapeArch(strip, size, b, up, side, frand(0.0f, 0.3f), surface->StripOpacity * 0.8f, 0.4f);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00115FC8__11cSnowStripsP8cBoarderf);
+INCLUDE_ASM("ai/boarderrender", addLanding__11cSnowStripsP8cBoarderf);
 #ifdef SKIP_ASM
 // 97.1%: differing rows checked against the assembly; registers.
 // Throws up a strip from a landing.
-void cSnowStrips::func_00115FC8(cBoarder* boarder, float amount)
+void cSnowStrips::addLanding(cBoarder* boarder, float amount)
 {
     const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
     if (boarder->HitType == tUnknown2E0_2 || surface->StripOpacity < 0.02f) {
@@ -357,7 +357,7 @@ void cSnowStrips::func_00115FC8(cBoarder* boarder, float amount)
     strip.Colour = boarder->Handler->TotalLight;
     strip.Position = boarder->SurfacePos + 3.0f * boarder->GroundNormal;
     strip.Velocity = throwVelocity(flat, boarder->GroundNormal);
-    func_001154F0(strip, speed, boarder->GroundNormal, up, side, bracket(0.2f, ~flat / boarder->Unknown160, 0.8f), surface->StripOpacity * 0.8f, 0.4f);
+    shapeArch(strip, speed, boarder->GroundNormal, up, side, bracket(0.2f, ~flat / boarder->Unknown160, 0.8f), surface->StripOpacity * 0.8f, 0.4f);
 }
 #endif
 
@@ -400,7 +400,7 @@ void cSnowStrips::update(cBoarder* boarder)
                 strip.Colour = boarder->Handler->TotalLight;
                 strip.Position = boarder->SurfacePos;
                 strip.Velocity = flat;
-                func_001157F0(strip, speed, normal, forward, side, across, 80.0f, surface->StripOpacity * 0.4f, 0.4f);
+                shapeFan(strip, speed, normal, forward, side, across, 80.0f, surface->StripOpacity * 0.4f, 0.4f);
                 NextStripTime += (1.0f - speed * (0.6f / kStripMaxSpeed)) * 0.25f + frand(0.0f, 0.08f);
             }
         } else {
@@ -445,19 +445,19 @@ t4Vector cSnowStrips::getPoint(const tSnowStrip* strip, int index, float time)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00116A28__11cSnowStrips);
+INCLUDE_ASM("ai/boarderrender", render__11cSnowStrips);
 #ifdef SKIP_ASM
 // 92.9%: differing rows checked against the assembly; registers, spill slots and the order the constants are loaded
 // in (the three 0.2 are one value apart in the pool).
 // Draws every strip that is still alive and in view, as four bands reaching back along its flight.
-void cSnowStrips::func_00116A28()
+void cSnowStrips::render()
 {
     if (NumStrips != 0) {
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
         D_00295E90.func_0011ECF8(0);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ED38(1);
-        D_00295E90.func_0011ED28(0, 0, 0.08f);
+        D_00295E90.SetPixelTest(0, 0, 0.08f);
         D_00295E90.func_0011ED08(2, 0);
         for (int i = 0; i < NumStrips; i++) {
             tSnowStrip& strip = Strips[(NewestStrip + i) % 5];
@@ -514,7 +514,7 @@ void cSnowStrips::func_00116A28()
             }
         }
         D_00295E90.func_0011ED38(0);
-        D_00295E90.func_0011ED28(0, 2, 0.08f);
+        D_00295E90.SetPixelTest(0, 2, 0.08f);
         D_00295E90.func_0011ED08(0, 0);
         D_00295E90.func_0011ED48(3);
     }
@@ -557,7 +557,7 @@ void cSnowBursts::addTrail(cBoarder* boarder, const t4Vector& position, const t4
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001171D8__11cSnowBurstsP8cBoarderf);
+INCLUDE_ASM("ai/boarderrender", addLanding__11cSnowBurstsP8cBoarderf);
 #ifdef SKIP_ASM
 // 100.0%: not yet analysed
 // Descriptive name: the value kept inside the range.
@@ -567,9 +567,9 @@ static inline int clampInt(int x, int lo, int hi)
 }
 
 // Throws up spray around the board, more of it the faster the rider goes.
-void cSnowBursts::func_001171D8(cBoarder* boarder, float speed)
+void cSnowBursts::addLanding(cBoarder* boarder, float speed)
 {
-    Strips.func_00115FC8(boarder, speed);
+    Strips.addLanding(boarder, speed);
     if (boarder->HitType == tUnknown2E0_2) {
         return;
     }
@@ -618,10 +618,10 @@ void cSnowBursts::addParticle(const tBoarderRenderVector& colour, const t4Vector
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00117788__11cSnowBurstsP8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__11cSnowBurstsP8cBoarder);
 #ifdef SKIP_ASM
 // Ages the snow thrown up, and throws more up while he carves fast.
-void cSnowBursts::func_00117788(cBoarder* boarder)
+void cSnowBursts::update(cBoarder* boarder)
 {
     Strips.update(boarder);
     if (boarder->HitType != tUnknown2E0_2 && fabsf(boarder->Brake.X) > 0.7f &&
@@ -650,15 +650,15 @@ void cSnowBursts::func_00117788(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_00117950__11cSnowBursts);
+INCLUDE_ASM("ai/boarderrender", render__11cSnowBursts);
 #ifdef SKIP_ASM
 // 94.3%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
 // the loop.
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
-void cSnowBursts::func_00117950()
+void cSnowBursts::render()
 {
-    Strips.func_00116A28();
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    Strips.render();
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED48(5);
     D_00295E90.func_0011ED08(2, 0);
@@ -681,7 +681,7 @@ void cSnowBursts::func_00117950()
         D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
                                  reinterpret_cast<const tARGB&>(particle.Unknown20));
     }
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
     D_00295E90.func_0011ED48(3);
@@ -771,13 +771,13 @@ void cSnowPuffs::update(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001180F0__10cSnowPuffs);
+INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 #ifdef SKIP_ASM
 // 93.5%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the first ring's particles.
-void cSnowPuffs::func_001180F0()
+void cSnowPuffs::render()
 {
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED48(5);
     D_00295E90.func_0011ED08(2, 0);
@@ -801,7 +801,7 @@ void cSnowPuffs::func_001180F0()
         D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
                                  reinterpret_cast<const tARGB&>(particle.Unknown48));
     }
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
     D_00295E90.func_0011ED48(3);
@@ -892,13 +892,13 @@ void cPowderPuffs::update(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001189A8__12cPowderPuffs);
+INCLUDE_ASM("ai/boarderrender", render__12cPowderPuffs);
 #ifdef SKIP_ASM
 // 95.3%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the sixth ring's particles.
-void cPowderPuffs::func_001189A8()
+void cPowderPuffs::render()
 {
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED48(5);
     D_00295E90.func_0011ED08(2, 0);
@@ -923,7 +923,7 @@ void cPowderPuffs::func_001189A8()
         D_00295E90.func_0011ED78(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
                                  reinterpret_cast<const tARGB&>(Colour));
     }
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
     D_00295E90.func_0011ED48(3);
@@ -1077,18 +1077,18 @@ void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_001198D8__11cCarveSpray);
+INCLUDE_ASM("ai/boarderrender", render__11cCarveSpray);
 #ifdef SKIP_ASM
 // 98.8%: differing rows checked against the assembly; registers.
 // Draws the trail: a fan from the board to the newest particle, then three bands along the older ones.
-void cCarveSpray::func_001198D8()
+void cCarveSpray::render()
 {
     if (NumPoints != 0) {
         D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
         D_00295E90.func_0011ECF8(0);
         D_00295E90.func_0011ED48(5);
         D_00295E90.func_0011ED38(1);
-        D_00295E90.func_0011ED28(0, 0, 0.08f);
+        D_00295E90.SetPixelTest(0, 0, 0.08f);
         D_00295E90.func_0011ED08(2, 0);
         const tBoardSprayParticle1C20& newest = Points[NewestPoint];
         float fade = (0.9f - newest.Unknown94) * (1.0f / 0.9f); // the share of its life the newest has left
@@ -1161,7 +1161,7 @@ void cCarveSpray::func_001198D8()
             }
         }
         D_00295E90.func_0011ED38(0);
-        D_00295E90.func_0011ED28(0, 2, 0.08f);
+        D_00295E90.SetPixelTest(0, 2, 0.08f);
         D_00295E90.func_0011ED08(0, 0);
         D_00295E90.func_0011ED48(3);
     }
@@ -1422,13 +1422,13 @@ void cBoardEmitters::update(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011AEB0__14cBoardEmitters);
+INCLUDE_ASM("ai/boarderrender", render__14cBoardEmitters);
 #ifdef SKIP_ASM
 // Draws the emitters of the ring.
-void cBoardEmitters::func_0011AEB0()
+void cBoardEmitters::render()
 {
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED08(2, 0);
     for (int i = 0; i < NumEmitters; i++) {
         tBoardSprayParticle4B60& particle = Emitters[(OldestEmitter + i) % 40];
@@ -1438,7 +1438,7 @@ void cBoardEmitters::func_0011AEB0()
             D_00295E90.func_0011ED88(particle.Unknown000);
         }
     }
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
     D_00295E90.func_0011ED48(3);
@@ -1710,18 +1710,18 @@ void cBoardTrailRing::update(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011BD30__15cBoardTrailRing);
+INCLUDE_ASM("ai/boarderrender", render__15cBoardTrailRing);
 #ifdef SKIP_ASM
 // Draws the trail, both sides, once it has two records.
-void cBoardTrailRing::func_0011BD30()
+void cBoardTrailRing::render()
 {
     if (NumRecords < 2) {
         return;
     }
     int layer = D_00295E90.getDrawLayer();
-    D_00295E90.func_0011ED18(2);
+    D_00295E90.SetDrawLayer(2);
         D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown7C) + 0x5C), 1);
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED08(2, 0);
     D_00295E90.func_0011ECF8(1);
@@ -1729,12 +1729,12 @@ void cBoardTrailRing::func_0011BD30()
     renderSide(0);
     D_00295E90.func_0011ED48(8);
     renderSide(1);
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECF8(0);
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 
@@ -1896,11 +1896,11 @@ void cPlayerIndicator::init()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011C400__16cPlayerIndicatorP8cBoarder);
+INCLUDE_ASM("ai/boarderrender", update__16cPlayerIndicatorP8cBoarder);
 #ifdef SKIP_ASM
 // 83.7%: rider members are at SSX Tricky's offsets
 // Puts the indicator above the rider's head and pulses its two middle rows.
-void cPlayerIndicator::func_0011C400(cBoarder* boarder)
+void cPlayerIndicator::update(cBoarder* boarder)
 {
     t4Matrix* bones = boarder->DefaultBones;
     Unknown010 = boneOffset(bones[4]) + t4Vector(0.0f, 0.0f, -HeadOffset, 0.0f);
@@ -1959,15 +1959,15 @@ void cPlayerIndicator::func_0011C400(cBoarder* boarder)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011C6F0__16cPlayerIndicator);
+INCLUDE_ASM("ai/boarderrender", render__16cPlayerIndicator);
 #ifdef SKIP_ASM
 // 91.0%: differing rows checked against the assembly; registers and the order inside the two matrix products (same
 // terms).
 // Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
-void cPlayerIndicator::func_0011C6F0()
+void cPlayerIndicator::render()
 {
     D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[33], 1);
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED08(2, 0);
     D_00295E90.func_0011ED48(3);
@@ -1995,9 +1995,9 @@ void cPlayerIndicator::func_0011C6F0()
     Vertices[5].Position = Unknown020 + side + up;
     Vertices[6].Position = Unknown030 - side + up;
     Vertices[7].Position = Unknown030 + side + up;
-    D_00295E90.func_0011ED68(8, Vertices, 0);
+    D_00295E90.DrawMenuStrip(8, Vertices, 0);
     D_00295E90.func_0011ED48(3);
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
 }
@@ -2010,7 +2010,7 @@ void cBoardSpray::update(cBoarder* boarder)
     Puffs.update(boarder);
     Carve.update(boarder);
     Emitters.update(boarder);
-    Bursts.func_00117788(boarder);
+    Bursts.update(boarder);
     Powder.update(boarder);
     cGame* game = D_002852F8.getGame();
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
@@ -2023,14 +2023,14 @@ INCLUDE_ASM("ai/boarderrender", render__11cBoardSpray);
 #ifdef SKIP_ASM
 void cBoardSpray::render()
 {
-    Puffs.func_001180F0();
-    Carve.func_001198D8();
-    Emitters.func_0011AEB0();
-    Bursts.func_00117950();
-    Powder.func_001189A8();
+    Puffs.render();
+    Carve.render();
+    Emitters.render();
+    Bursts.render();
+    Powder.render();
     cGame* game = D_002852F8.getGame();
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
-        Trail.func_0011BD30();
+        Trail.render();
     }
 }
 #endif
@@ -2060,7 +2060,7 @@ INCLUDE_ASM("ai/boarderrender", addLanding__11cBoardSprayP8cBoarderf);
 #ifdef SKIP_ASM
 void cBoardSpray::addLanding(cBoarder* boarder, float speed)
 {
-    Bursts.func_001171D8(boarder, speed);
+    Bursts.addLanding(boarder, speed);
 }
 #endif
 
@@ -2115,7 +2115,7 @@ static inline t3Vector scaled3(const t3Vector& v, float scale)
 // Updates the rider's lighting and effects, and runs the two particle systems at his feet.
 void cBoarderRender::update()
 {
-    func_0011DA60();
+    updateLights();
     HasShadow = 0;
     if (HasTrickBoost) {
         if (!HasHandParticles) {
@@ -2194,18 +2194,18 @@ void cBoarderRender::update()
         }
     }
     if (getUnknown41C(this) == kDriver_Player) {
-        Indicator->func_0011C400(this);
+        Indicator->update(this);
     }
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011DA60__14cBoarderRender);
+INCLUDE_ASM("ai/boarderrender", updateLights__14cBoarderRender);
 #ifdef SKIP_ASM
 void func_0021D410(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
     tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Takes the light at the rider from the world: an ambient colour and three lights, and their sum in Unknown470.
-void cBoarderRender::func_0011DA60()
+void cBoarderRender::updateLights()
 {
     {
         const t4Matrix& matrix = RiderMatrix;
@@ -2241,14 +2241,14 @@ void cBoarderRender::updateStreamers()
             } else {
                 record.setColour(0.0f, OverlayYellow);
             }
-            func_0011E8A8(record.next());
+            getHandPoints(record.next());
             record.add();
         } else {
             HandStreamer.remove();
         }
     }
     if (ControlState == 16 || ControlState == 19) {
-        func_0011EB00(BoardStreamer.next());
+        getBoardPoints(BoardStreamer.next());
         BoardStreamer.add();
     } else {
         BoardStreamer.remove();
@@ -2256,13 +2256,13 @@ void cBoarderRender::updateStreamers()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011DE20__14cBoarderRender);
+INCLUDE_ASM("ai/boarderrender", updateLOD__14cBoarderRender);
 #ifdef SKIP_ASM
 // 96.9%: differing rows checked against the assembly; registers in the two clamps.
 void fSinCos(float angle, float* sine, float* cosine);
 
 // Picks the rider's two levels of detail from how large he is on the screen.
-void cBoarderRender::func_0011DE20()
+void cBoarderRender::updateLOD()
 {
     t4Vector position = D_00295E90.Unknown3D4->matrix() * Position;
     float distance = position.Vector.Z;
@@ -2292,7 +2292,7 @@ void cBoarderRender::func_0011DE20()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011DF68__15cBoarderHandler);
+INCLUDE_ASM("ai/boarderrender", renderEffects__15cBoarderHandler);
 #ifdef SKIP_ASM
 // 87.6%: checked against the assembly; the behaviour is the same; retail takes the rows of the matrices at 0x75F0
 // and 0x7630 through kept addresses and copies the lighting matrices with
@@ -2303,7 +2303,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
 void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
 
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
-void cBoarderHandler::func_0011DF68()
+void cBoarderHandler::renderEffects()
 {
     if (!Model.Unknown6580 || D_002852F8.getGame()->AI->CurrentAIState == 6 || Opacity == 0.0f) {
         return;
@@ -2322,13 +2322,13 @@ void cBoarderHandler::func_0011DF68()
     tBoarderRenderRecord& board = HandStreamer;
     if (board.isDrawable()) {
         tBoarderRenderMatrix newest;
-        func_0011E8A8(&newest);
+        getHandPoints(&newest);
         func_001E6620(&board, &newest);
     }
     tBoarderRenderRecord& other = BoardStreamer;
     if (other.isDrawable() && !*reinterpret_cast<const int*>(&Entry->Unknown60)) {
         tBoarderRenderMatrix newest;
-        func_0011EB00(&newest);
+        getBoardPoints(&newest);
         func_001E6620(&other, &newest);
     }
     Spray->render();
@@ -2336,7 +2336,7 @@ void cBoarderHandler::func_0011DF68()
         getUnknown41C(this) == 1) {
         cGame* game = D_002852F8.getGame();
         if (game->parseButtons()->Camera->func_0015BD28() != static_cast<cBoarder*>(this)) {
-            Indicator->func_0011C6F0();
+            Indicator->render();
         }
     }
 
@@ -2358,7 +2358,7 @@ void cBoarderHandler::func_0011DF68()
         return;
     }
 
-    func_0011DE20();
+    updateLOD();
     if (*reinterpret_cast<const int*>(&Entry->Unknown60)) {
         *reinterpret_cast<tDrawMatrix*>(&DefaultBones[19]) = *reinterpret_cast<const tDrawMatrix*>(&DefaultBones[1]);
         t4Matrix& body = DefaultBones[19];
@@ -2381,7 +2381,7 @@ void cBoarderHandler::func_0011DF68()
         D_00295E90.func_0011ED08(0, 0);
         Model.func_001EEAB0(ModelLOD);
         Model.func_001EEE30();
-        D_00295E90.func_0011ED28(1, 0, 0.08f);
+        D_00295E90.SetPixelTest(1, 0, 0.08f);
         lights.Matrix1.Rows[3].Vector.W = Opacity * 128.0f;
         D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
         D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
@@ -2390,7 +2390,7 @@ void cBoarderHandler::func_0011DF68()
         Model.func_001EEAB0(ModelLOD);
         Model.func_001EEE30();
         D_00295E90.func_0011ED08(0, 0);
-        D_00295E90.func_0011ED28(0, 2, 0.08f);
+        D_00295E90.SetPixelTest(0, 2, 0.08f);
     } else {
         D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
         D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
@@ -2414,12 +2414,12 @@ void cBoarderHandler::func_0011DF68()
             Shadow->CalculateShadowProjection(middle, reinterpret_cast<const t3Vector&>(Up), light,
                                                   DefaultBones, BoardCorners.Rows);
             int previous = D_00295E90.getDrawLayer();
-            D_00295E90.func_0011ED18(1);
-            D_00295E90.func_0011ECC8(Shadow->mLockTexture);
-            D_00295E90.func_0011ED28(2, 0, 0.08f);
+            D_00295E90.SetDrawLayer(1);
+            D_00295E90.LockFrameToTexture(Shadow->mLockTexture);
+            D_00295E90.SetPixelTest(2, 0, 0.08f);
             D_00295E90.func_0011ED38(1);
             D_00295E90.func_0011ED48(0);
-            D_00295E90.func_0011ECB8(Shadow->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
+            D_00295E90.ShadowClearLockTexture(Shadow->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
             float height = 0.0f;
             if (getUnknown424() == 2) {
                 height = SnowOffset >= 0.0f ? 0.0f : SnowOffset < -5.0f ? -5.0f : SnowOffset;
@@ -2428,10 +2428,10 @@ void cBoarderHandler::func_0011DF68()
             tARGB colour(1.0f, shade, shade, shade);
             tARGB colour2(1.0f, 0.3f, 0.3f, 0.3f);
             func_001EEB08(&Model, Shadow, &colour, &colour2);
-            D_00295E90.func_0011ECA8();
-            D_00295E90.func_0011ED28(0, 2, 0.08f);
+            D_00295E90.RestoreFrameLock();
+            D_00295E90.SetPixelTest(0, 2, 0.08f);
             D_00295E90.func_0011ED38(0);
-            D_00295E90.func_0011ED18(previous);
+            D_00295E90.SetDrawLayer(previous);
         }
         Shadow->AddShadow();
     }
@@ -2440,12 +2440,12 @@ void cBoarderHandler::func_0011DF68()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011E8A8__14cBoarderRenderP20tBoarderRenderMatrix);
+INCLUDE_ASM("ai/boarderrender", getHandPoints__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
 // 84.2%: checked against the assembly; the behaviour is the same; retail keeps each bone's address and reads the
 // row from it, ours folds the offset.
 // Two points 15 units past bones 8 and 12, on the line from the bone before, and bones 6 and 10.
-void cBoarderRender::func_0011E8A8(tBoarderRenderMatrix* out)
+void cBoarderRender::getHandPoints(tBoarderRenderMatrix* out)
 {
     {
         t4Vector end = rowOf(DefaultBones[8], 3);
@@ -2464,9 +2464,9 @@ void cBoarderRender::func_0011E8A8(tBoarderRenderMatrix* out)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EB00__14cBoarderRenderP20tBoarderRenderMatrix);
+INCLUDE_ASM("ai/boarderrender", getBoardPoints__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
-void cBoarderRender::func_0011EB00(tBoarderRenderMatrix* out)
+void cBoarderRender::getBoardPoints(tBoarderRenderMatrix* out)
 {
     out->Row0.t4vect::operator=(BoardCorners.Rows[0]);
     out->Row1.t4vect::operator=(BoardCorners.Rows[1]);
@@ -2507,27 +2507,27 @@ INCLUDE_ASM("ai/boarderrender", _GLOBAL_$I$__11cSnowStrips);
 INCLUDE_ASM("ai/boarderrender", _$_11cBoardSpray);
 
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECA8__14cUnknown295E90);
+INCLUDE_ASM("ai/boarderrender", RestoreFrameLock__14cUnknown295E90);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ECA8()
+void cUnknown295E90::RestoreFrameLock()
 {
     D_002913B0.RestoreFrameLock();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECB8__14cUnknown295E90iRC5tARGB);
+INCLUDE_ASM("ai/boarderrender", ShadowClearLockTexture__14cUnknown295E90iRC5tARGB);
 #ifdef SKIP_ASM
 // 98.8%: the assertion's compare is one instruction apart.
-void cUnknown295E90::func_0011ECB8(int textureId, const tARGB& colour)
+void cUnknown295E90::ShadowClearLockTexture(int textureId, const tARGB& colour)
 {
     ASSERT(textureId < 2000);
     D_002913B0.ShadowClearLockTexture(textureId, colour);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ECC8__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", LockFrameToTexture__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ECC8(int index)
+void cUnknown295E90::LockFrameToTexture(int index)
 {
     ASSERT(index < 2000);
     D_002913B0.LockFrameToTexture(index);
@@ -2562,17 +2562,17 @@ void cUnknown295E90::func_0011ED08(int value, int value2)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED18__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", SetDrawLayer__14cUnknown295E90i);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED18(int layer)
+void cUnknown295E90::SetDrawLayer(int layer)
 {
     D_002913B0.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED28__14cUnknown295E90iif);
+INCLUDE_ASM("ai/boarderrender", SetPixelTest__14cUnknown295E90iif);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED28(int value, int value2, float f)
+void cUnknown295E90::SetPixelTest(int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);
 }
@@ -2602,9 +2602,9 @@ void cUnknown295E90::func_0011ED58(int numVertices, const tBxVertex* vertices, i
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED68__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("ai/boarderrender", DrawMenuStrip__14cUnknown295E90iPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::func_0011ED68(int numVertices, const tBxVertex* vertices, int unknown)
+void cUnknown295E90::DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
     D_002913B0.DrawMenuStrip(numVertices, vertices);
 }
@@ -2627,25 +2627,25 @@ void cUnknown295E90::func_0011ED88(const tParticleEmitter& emitter)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011ED98__15cBoarderHandleri);
+INCLUDE_ASM("ai/boarderrender", getLightDirection__15cBoarderHandleri);
 #ifdef SKIP_ASM
-tBoarderRenderVector* cBoarderHandler::func_0011ED98(int index)
+tBoarderRenderVector* cBoarderHandler::getLightDirection(int index)
 {
     return &LightDirections[index];
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EDA8__15cBoarderHandleri);
+INCLUDE_ASM("ai/boarderrender", getLightColour__15cBoarderHandleri);
 #ifdef SKIP_ASM
-tBoarderRenderVector* cBoarderHandler::func_0011EDA8(int index)
+tBoarderRenderVector* cBoarderHandler::getLightColour(int index)
 {
     return &LightColours[index];
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", func_0011EDB8__15cBoarderHandler);
+INCLUDE_ASM("ai/boarderrender", getAmbient__15cBoarderHandler);
 #ifdef SKIP_ASM
-tBoarderRenderVector* cBoarderHandler::func_0011EDB8()
+tBoarderRenderVector* cBoarderHandler::getAmbient()
 {
     return &Ambient;
 }

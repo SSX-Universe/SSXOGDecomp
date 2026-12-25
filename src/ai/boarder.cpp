@@ -3271,7 +3271,7 @@ INCLUDE_ASM("ai/boarder", render__15cBoarderHandler);
 #ifdef SKIP_ASM
 void cBoarderHandler::render()
 {
-    func_0011DF68();
+    renderEffects();
 }
 #endif
 

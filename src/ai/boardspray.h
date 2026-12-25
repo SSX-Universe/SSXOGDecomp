@@ -48,7 +48,7 @@ public:
     ~cSnowPuffs();
     void reset(); // empties the ring
     void update(cBoarder* boarder);
-    void func_001180F0();
+    void render();
 
     /* 0x0000 */ t4Vector LastPosition; // where the last particle was made
     /* 0x0010 */ tBoardSprayParticle0 Puffs[64];
@@ -73,7 +73,7 @@ public:
     cCarveSpray();
     void reset(); // empties the ring
     void update(cBoarder* boarder);
-    void func_001198D8();
+    void render();
     // Adds a particle of about this colour.
     void addParticle(const tBoarderRenderVector& colour, int arg);
     // Lays out the points and velocities of the next particle.
@@ -111,7 +111,7 @@ public:
     cBoardEmitters();
     void reset(); // empties the ring
     void update(cBoarder* boarder);
-    void func_0011AEB0();
+    void render();
 
     /* 0x0000 */ int NumEmitters;
     /* 0x0004 */ int OldestEmitter;
@@ -169,7 +169,7 @@ public:
     void reset();
     float getLight(cBoarderHandler* handler, const t4Vector& direction);
     void update(cBoarder* boarder);
-    void func_0011BD30();
+    void render();
     void renderSide(int side);
 
     /* 0x0000 */ tAIUnknownTrail Current;
@@ -207,12 +207,12 @@ public:
     cSnowStrips();
     void reset(); // empties it
     void addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    void func_00116A28();
-    void func_00115FC8(cBoarder* boarder, float amount);
+    void render();
+    void addLanding(cBoarder* boarder, float amount);
     // Two shapes of a strip: an arch and a fan.
-    void func_001154F0(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
+    void shapeArch(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
                        float jitter, float alpha, float along);
-    void func_001157F0(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
+    void shapeFan(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
                        const t4Vector& across, float width, float alpha, float along);
     // Where a point of a strip is, a time after the strip's age.
     t4Vector getPoint(const tSnowStrip* strip, int index, float time);
@@ -243,9 +243,9 @@ public:
     cSnowBursts();
     void reset(); // empties it
     void addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    void func_001171D8(cBoarder* boarder, float speed);
-    void func_00117788(cBoarder* boarder);
-    void func_00117950();
+    void addLanding(cBoarder* boarder, float speed);
+    void update(cBoarder* boarder);
+    void render();
     void addParticle(const tBoarderRenderVector& colour, const t4Vector& position, const t4Vector& a,
                        const t4Vector& b, float amount);
 
@@ -277,7 +277,7 @@ public:
     ~cPowderPuffs();
     void reset(); // empties the ring
     void update(cBoarder* boarder);
-    void func_001189A8();
+    void render();
 
     /* 0x0000 */ t4Vector Centre; // where the particles come from
     /* 0x0010 */ t4Vector Forward;

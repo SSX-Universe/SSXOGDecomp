@@ -70,7 +70,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
     tBxVertex vertices[16];
 
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED38(1);
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ED08(2, 0);
@@ -154,7 +154,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
         D_00295E90.func_0011ED58(count, vertices, 0);
     }
 
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ED08(0, 0);
 }

@@ -632,7 +632,7 @@ void cHUDOverlay::renderFront()
     if (D_002852F8.getGame()->LessonMan && !isLessonRiding(D_002852F8.getGame()->LessonMan)) {
         return;
     }
-    D_00295E90.func_0011ED18(5);
+    D_00295E90.SetDrawLayer(5);
     float scaleX = 640.0f / D_002913B0.Unknown240;
     float scaleY = 480.0f / D_002913B0.Unknown244;
     for (int i = 0; i < D_002852F8.getGame()->NumViews; i++) {
@@ -704,7 +704,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
         int last = -1;
         float x = meter.Unknown00 + left;
         float y = meter.Unknown04 + top;
-        D_00295E90.func_0011ED18(6);
+        D_00295E90.SetDrawLayer(6);
         for (int i = 0; i < 14; i++) {
             float scale = meter.Unknown0C;
             int shape;
@@ -721,7 +721,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             func_001A90B8(this, shape, 0x20, x + gHUDMeterParts[i].Unknown0C, y + gHUDMeterParts[i].Unknown10, scale * size,
                           size);
         }
-        D_00295E90.func_0011ED18(4);
+        D_00295E90.SetDrawLayer(4);
         gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
         {
             const tHUDEntry& part = hudEntry(13);
@@ -733,7 +733,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             func_001A90B8(this, 0x25, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
                           part.Unknown10);
         }
-        D_00295E90.func_0011ED18(5);
+        D_00295E90.SetDrawLayer(5);
         {
             const tHUDEntry& part = hudEntry(9);
             func_001A90B8(this, 0x3D, part.Unknown08, x + part.Unknown00, y + part.Unknown04, part.Unknown0C,
@@ -766,7 +766,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
         func_001A90B8(this, shape, icon.Unknown08, x + icon.Unknown00, y + icon.Unknown04, iconScale, iconScale);
         if (0.0f < rider->LandingTime) {
             int frame = static_cast<int>(rider->LandingTime * 14.0f) % 7;
-            D_00295E90.func_0011ED18(7);
+            D_00295E90.SetDrawLayer(7);
             switch (frame) {
             case 6:
             case 5: {
@@ -817,7 +817,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             break;
         }
         const tHUDEntry& bar = hudEntry(6);
-        D_00295E90.func_0011ED18(8);
+        D_00295E90.SetDrawLayer(8);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         if (!side) {
             func_001A90B8(this, 0x27, bar.Unknown08, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown0C,
@@ -843,18 +843,18 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                     }
                     gShapeRenderer.setColour(fade, 1.0f, 1.0f, 1.0f);
                     if (reinterpret_cast<const signed char*>(other->Entry)[0x54] >= 0) {
-                        D_00295E90.func_0011ED18(7);
+                        D_00295E90.SetDrawLayer(7);
                         func_001A90B8(this, side + 0x28, bar.Unknown08, bar.Unknown00,
                                       bar.Unknown04 + offset - 14.0f, bar.Unknown0C, bar.Unknown10);
                     } else {
-                        D_00295E90.func_0011ED18(6);
+                        D_00295E90.SetDrawLayer(6);
                         func_001A90B8(this, side + 0x2B, bar.Unknown08, bar.Unknown00,
                                       bar.Unknown04 + offset - 10.0f, bar.Unknown0C, bar.Unknown10);
                     }
                 }
             }
         }
-        D_00295E90.func_0011ED18(5);
+        D_00295E90.SetDrawLayer(5);
         for (int j = 0; j < NumMarkers; j++) {
             float distance = rider->MarkerDistances[j] / 20000.0f;
             if (distance > -1.0f && distance < 1.0f) {
@@ -904,8 +904,8 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
                 }
             }
         }
-        D_00295E90.func_0011ED18(4);
-        D_00295E90.func_0011ED28(1, 0, 0.08f);
+        D_00295E90.SetDrawLayer(4);
+        D_00295E90.SetPixelTest(1, 0, 0.08f);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         const tHUDEntry& icon = hudEntry(4);
         if (0.0f < icon.Unknown0C) {
@@ -915,7 +915,7 @@ void cHUDOverlay::func_001BAAA8(int index, float top, float left, float width, f
             func_001A90B8(this, 0x25, second.Unknown08, left + second.Unknown00, top + second.Unknown04,
                           second.Unknown0C, second.Unknown10);
         }
-        D_00295E90.func_0011ED28(1, 2, 0.08f);
+        D_00295E90.SetPixelTest(1, 2, 0.08f);
     }
     if (D_002852F8.getGame()->OverlayMan->isGamePaused()) {
         return;
@@ -1021,7 +1021,7 @@ void cHUDOverlay::func_001BBE30(int index, float top, float left, float width, f
     } else {
         alpha = 1.0f;
     }
-    D_00295E90.func_0011ED18(5);
+    D_00295E90.SetDrawLayer(5);
     if (ShownParts & 1) {
         const tHUDEntry& entry = hudEntry(26);
         float fade = alpha;

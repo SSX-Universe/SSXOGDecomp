@@ -506,7 +506,7 @@ void cPS2BezierMan::DrawPatches()
     unsigned long* packet;
     texture = 0xFFFF;
     lightMap = 0xFFFF;
-    D_00295E90.func_0011ED28(1, 0, 0.08f);
+    D_00295E90.SetPixelTest(1, 0, 0.08f);
     func_001D7030();
     D_002913B0.func_001C5148(3, 1);
     D_002913B0.func_001C5148(6, 2);
@@ -566,7 +566,7 @@ void cPS2BezierMan::DrawPatches()
             world->AddDMA(packet, packet + 18, 0);
         }
     }
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_002913B0.func_001C5198(0, 2);
     D_002913B0.func_001CB238(0, 0);
 }
@@ -757,7 +757,7 @@ INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$func_001D5D98__FP11cCourseData);
 
 INCLUDE_ASM("render/ps2bezierman", func_001D7BD8__14cUnknown295E90iif);
 #ifdef SKIP_ASM
-// This file's copy of the inline function that passes func_0011ED28 on to the draw state.
+// This file's copy of the inline function that passes SetPixelTest on to the draw state.
 void cUnknown295E90::func_001D7BD8(int value, int value2, float f)
 {
     D_002913B0.SetPixelTest(value, value2, f, 1);

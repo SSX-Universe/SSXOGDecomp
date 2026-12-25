@@ -146,7 +146,7 @@ void cFE3DMCOverlay::func_0016AF98(int arg)
 {
     int layer = D_002913B0.Unknown14;
     drawManagerState();
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 
@@ -188,7 +188,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016B110);
 extern "C" void func_0016B110(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
                               int right, int dim, int highlight, float scale, float height)
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     cUnknown19AA08 box;
     box.func_0019AE30();
     box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));
@@ -315,14 +315,14 @@ extern "C" void func_0016B800(cFE3DMCOverlay* overlay, unsigned short** titles, 
     }
     for (int i = 0; i < count; i++) {
         if (i == selected) {
-            D_00295E90.func_0011ED18(0xB);
+            D_00295E90.SetDrawLayer(0xB);
             D_00295E90.func_0011ECD8(-1, 1);
             D_00295E90.func_0011ED48(3);
             if (textLength(titles[i])) {
                 func_0016B6D0(-130, static_cast<int>(y - 1.0f), 230, 21);
             }
             D_00295E90.func_0011ED48(0);
-            D_00295E90.func_0011ED18(0xC);
+            D_00295E90.SetDrawLayer(0xC);
             func_0016B110(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 1, 1.0f, 1.0f);
         } else {
             func_0016B110(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 0, 0, 0, 1.0f, 1.0f);
@@ -387,7 +387,7 @@ INCLUDE_ASM("_Unknown/tu_0016AD28", func_0016BBB8);
 // Draws the text given in the box over the screen.
 extern "C" void func_0016BBB8(cFE3DMCOverlay* overlay, const unsigned short* text)
 {
-    D_00295E90.func_0011ED18(0x12);
+    D_00295E90.SetDrawLayer(0x12);
     cUnknown19AA08 box;
     box.func_0019AE30();
     box.func_0019AF18(reinterpret_cast<cFont*>(&overlay->Unknown174->Unknown400));

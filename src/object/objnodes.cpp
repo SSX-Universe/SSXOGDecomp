@@ -207,13 +207,13 @@ void func_001BF350(cGame* game)
         func_00131838(&D_00295E90);
         D_00295E90.func_0011ED48(0);
         int layer = D_00295E90.getDrawLayer();
-        D_00295E90.func_0011ED18(3);
+        D_00295E90.SetDrawLayer(3);
         func_001BF300(game);
-        D_00295E90.func_0011ED18(layer);
+        D_00295E90.SetDrawLayer(layer);
         layer = D_00295E90.getDrawLayer();
-        D_00295E90.func_0011ED18(2);
+        D_00295E90.SetDrawLayer(2);
         (*reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&D_002852F8) + 0x6D8))->DrawPatches();
-        D_00295E90.func_0011ED18(layer);
+        D_00295E90.SetDrawLayer(layer);
         float amount = *reinterpret_cast<float*>(members + 0x108 + game->CurrentView * 0x80);
         if (fade < amount) {
             fade = amount;
@@ -236,9 +236,9 @@ void func_001BF350(cGame* game)
 
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x784)) {
         int layer = D_00295E90.getDrawLayer();
-        D_00295E90.func_0011ED18(0x13);
+        D_00295E90.SetDrawLayer(0x13);
         D_00295E90.func_0011ED38(1);
-        D_00295E90.func_0011ED28(2, 2, 0.08f);
+        D_00295E90.SetPixelTest(2, 2, 0.08f);
         tRGB yellow;
         *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 0.002f;
         yellow.R = 1.0f;
@@ -246,9 +246,9 @@ void func_001BF350(cGame* game)
         yellow.B = 0.0f;
         gShapeRenderer.setColour(yellow);
         (*reinterpret_cast<cFont**>(members + 0x58))->func_001A1260(10.0f, 100.0f, "FPS=%4.2f", *reinterpret_cast<float*>(members + 0x64));
-        D_00295E90.func_0011ED28(1, 2, 0.08f);
+        D_00295E90.SetPixelTest(1, 2, 0.08f);
         D_00295E90.func_0011ED38(0);
-        D_00295E90.func_0011ED18(layer);
+        D_00295E90.SetDrawLayer(layer);
     }
 
     if (gMenuSystem.isActive()) {
@@ -347,15 +347,15 @@ void cUnknown2B6DB0::func_001BFB38()
     tLightMats lights;
     clearLightMats(&lights);
     int layer = D_00295E90.getDrawLayer();
-    D_00295E90.func_0011ED18(0);
+    D_00295E90.SetDrawLayer(0);
     D_00295E90.func_0011ECF8(1);
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
     func_0021A7E8(reinterpret_cast<const tInstanceRecord*>(&matrix), reinterpret_cast<const t4Matrix*>(&lights));
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
     D_00295E90.func_0011ECF8(0);
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 

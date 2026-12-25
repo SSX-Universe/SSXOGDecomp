@@ -351,19 +351,19 @@ extern cUnknown2913B0 D_002913B0;
 class cUnknown295E90 {
 public:
     // bx/appman's copies of inline forwarders and of the view rectangle's setter.
-    void func_00185D58();
-    void func_00185D68();
-    void func_00185D78(int value);
+    void PurgeTextures();
+    void UploadTextures();
+    void InitTextures(int value);
     void func_00185D88(int textureId, int context);
     void func_00185DA8(int layer);
     void func_00185DB8(int value, int value2, float f);
     void func_00185DC8(int value);
     void func_00185DD8(float x, float y, float w, float h);
-    void func_00185E28();
+    void DrawFrame();
     // ai/boarderrender's copies of inline forwarders (the other files call these).
-    void func_0011ECA8();
-    void func_0011ECB8(int textureId, const tARGB& colour);
-    void func_0011ECC8(int index);
+    void RestoreFrameLock();
+    void ShadowClearLockTexture(int textureId, const tARGB& colour);
+    void LockFrameToTexture(int index);
     void func_0011ED08(int value, int value2);
     void func_0011ED38(int value);
     void func_0011ED58(int numVertices, const tBxVertex* vertices, int unknown);
@@ -371,10 +371,10 @@ public:
                        const tARGB& colour);
     void func_0011ED88(const class tParticleEmitter& emitter);
     void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
-    void func_0011ED18(int layer); // Tricky's func_001E9458
-    void func_0011ED28(int value, int value2, float f); // Tricky's func_001E9478
+    void SetDrawLayer(int layer); // Tricky's func_001E9458
+    void SetPixelTest(int value, int value2, float f); // Tricky's func_001E9478
     void func_0011ED48(int value); // Tricky's func_001E9418
-    void func_0011ED68(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's DrawMenuStrip
+    void DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's DrawMenuStrip
     // The 2D renderer's copies of two inline functions: Tricky's RenderLineStrip, and one nothing there calls.
     void func_001A0390(int numVertices, const tBxVertex* vertices, int unknown);
     void func_001A03A0(int count, const tBxVertex* vertices);
@@ -408,9 +408,9 @@ public:
     void func_00189FF8();
     void func_0018A008();
     void func_0018A018(int value);
-    // object/animobject's copy of the inline func_0011ED28.
+    // object/animobject's copy of the inline SetPixelTest.
     void func_0019F5D0(int value, int value2, float f);
-    // render/ps2bezierman's copy of the inline func_0011ED28.
+    // render/ps2bezierman's copy of the inline SetPixelTest.
     void func_001D7BD8(int value, int value2, float f);
     // render/font's copies of the inline functions that pass on SetTexture and func_0011ED48.
     void func_001A2550(int textureId, int context);
@@ -450,7 +450,7 @@ public:
     // _Unknown/tu_001720C0's copies of the view setters.
     void func_00176FA0(float fov, float zNear, float zFar);
     void func_00176FF8(float x, float y, float w, float h);
-    // visualfx/snowfall's copies of SetTexture, func_0011ED28, two more forwarders and the snow box draw.
+    // visualfx/snowfall's copies of SetTexture, SetPixelTest, two more forwarders and the snow box draw.
     void func_001C27E8(int textureId, int context);
     void func_001C2808(int value, int value2, float f);
     void func_001C2818(int value);

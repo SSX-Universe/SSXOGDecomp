@@ -1802,7 +1802,7 @@ void cFE3DRiderScreen::func_0017C140(int arg)
     if (!UnknownB50) {
         UnknownB54.func_00173278(reinterpret_cast<cFont*>(arg), 0x2D, -0x3A, 0.8f);
         float x = UnknownB8C * 8.8f + -17.0f;
-        D_00295E90.func_0011ED18(0xC);
+        D_00295E90.SetDrawLayer(0xC);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
         tARGB colour;
@@ -1899,16 +1899,16 @@ void cFE3DRiderScreen::func_0017C4B8(int model, int shadow, int board)
         if (locked) {
             ambient = 0.0f;
             D_00295E90.func_0011ED48(1);
-            D_00295E90.func_0011ED18(0xC);
+            D_00295E90.SetDrawLayer(0xC);
         } else {
             ambient = 1.0f;
             D_00295E90.func_0011ED48(0);
-            D_00295E90.func_0011ED18(0xD);
+            D_00295E90.SetDrawLayer(0xD);
         }
     } else {
         ambient = 0.3f;
         D_00295E90.func_0011ED48(3);
-        D_00295E90.func_0011ED18(0xD);
+        D_00295E90.SetDrawLayer(0xD);
     }
     float level = brightness * 0.4f;
     tLightMats lights;
@@ -1921,7 +1921,7 @@ void cFE3DRiderScreen::func_0017C4B8(int model, int shadow, int board)
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
     setLightMats(&lights, &ambientColour, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
     D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
-    D_00295E90.func_0011ED28(1, 0, 0.08f);
+    D_00295E90.SetPixelTest(1, 0, 0.08f);
     D_00295E90.func_0011ED38(0);
     tUnknown1EE3E8* mesh = reinterpret_cast<tUnknown1EE3E8*>(reinterpret_cast<char*>(model) + 0x6CC);
     mesh->func_001EED60(board);
@@ -1929,8 +1929,8 @@ void cFE3DRiderScreen::func_0017C4B8(int model, int shadow, int board)
         mesh->func_001EEE30();
     }
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 0, 0.08f);
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetPixelTest(2, 0, 0.08f);
+    D_00295E90.SetDrawLayer(layer);
     clearLightMats(&lights);
     D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
 }
@@ -2581,7 +2581,7 @@ void cFE3DCharCustScreen::func_0016CF98(int arg)
             UnknownBC8->func_001748C8(arg);
         }
         UnknownB3C->func_001686C0(arg);
-        D_00295E90.func_0011ED18(0xE);
+        D_00295E90.SetDrawLayer(0xE);
         switch (func_0016F348(player)) {
         case 0x175:
             if (UnknownBB0) {
@@ -2598,7 +2598,7 @@ void cFE3DCharCustScreen::func_0016CF98(int arg)
             }
             break;
         }
-        D_00295E90.func_0011ED18(0xC);
+        D_00295E90.SetDrawLayer(0xC);
         UnknownBD4.func_00173278(reinterpret_cast<cFont*>(arg), -0x2D, 0x76, 0.8f);
         if (UnknownBD0 == 2) {
             const unsigned short* a = func_0019A998(0x177);

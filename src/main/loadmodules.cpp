@@ -165,9 +165,9 @@ void cUnknown216900::func_00216B18()
         D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
         D_00295E90.Unknown3D4->identity();
         D_002913B0.setView(*D_00295E90.Unknown3D4);
-        D_00295E90.func_0011ED18(4);
+        D_00295E90.SetDrawLayer(4);
         func_00217110();
-        D_00295E90.func_0011ED18(6);
+        D_00295E90.SetDrawLayer(6);
         tARGB* drawColour = &gShapeRenderer.Colour;
         drawColour->A = 1.0f;
         drawColour->R = 1.0f;
@@ -176,7 +176,7 @@ void cUnknown216900::func_00216B18()
         Font.func_001A1260(560.0f, 440.0f, "Loading...");
         func_00216E88(Unknown3C * (EA::Math::kPi / 2.0f));
         if (Fade > 0.0f) {
-            D_00295E90.func_0011ED18(0x13);
+            D_00295E90.SetDrawLayer(0x13);
             D_00295E90.func_0011ECD8(-1, 1);
             const tARGB* colour = &Unknown48;
             if (Unknown44 != 0) {
@@ -221,10 +221,10 @@ void cUnknown216900::func_00216E88(float angle)
     float w = fCos(angle) * 40.5f;
     float x = 540.0f - w * 0.5f;
     float h = 45.0f;
-    D_00295E90.func_0011ED18(6);
+    D_00295E90.SetDrawLayer(6);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.func_0019FB08(x + 2.0f, 429.5f, w, h, top, left, right, bottom);
-    D_00295E90.func_0011ED18(7);
+    D_00295E90.SetDrawLayer(7);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.func_0019FB08(x, 427.5f, w, h, top, left, right, bottom);
 }

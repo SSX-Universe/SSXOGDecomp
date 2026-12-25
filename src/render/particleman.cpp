@@ -316,7 +316,7 @@ void cParticleMan::render()
     if (ActiveSlots) {
         D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
         D_00295E90.func_0011ED08(2, 0);
-        D_00295E90.func_0011ED28(0, 0, 0.08f);
+        D_00295E90.SetPixelTest(0, 0, 0.08f);
         D_00295E90.func_0011ED38(1);
         for (int i = 0; i < 12; i++) {
             if (Slots[i].Active) {
@@ -324,7 +324,7 @@ void cParticleMan::render()
             }
         }
         D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
-        D_00295E90.func_0011ED28(0, 2, 0.08f);
+        D_00295E90.SetPixelTest(0, 2, 0.08f);
         D_00295E90.func_0011ED38(0);
         D_00295E90.func_0011ED08(0, 0);
     }

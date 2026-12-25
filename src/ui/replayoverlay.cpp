@@ -730,7 +730,7 @@ void cReplayControlOverlay::renderBack()
         yellow = tARGB(1.0f, 0.4f, 0.4f, 0.0f);
     }
     if (Moving || Target) {
-        D_00295E90.func_0011ED18(0xA);
+        D_00295E90.SetDrawLayer(0xA);
         if (IsDimmed) {
             D_00295E90.func_0011ECD8(-1, 1);
             gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
@@ -740,15 +740,15 @@ void cReplayControlOverlay::renderBack()
             gShapeRenderer.setColour(0.7f, 0.1f, 0.1f, 0.1f);
             gShapeRenderer.drawRect(PanelLeft, PanelTop, Unknown104, 480.0f - PanelTop);
         }
-        D_00295E90.func_0011ED18(0xB);
+        D_00295E90.SetDrawLayer(0xB);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         func_001A90B8(this, 0x4E, 0, PanelLeft, PanelTop, Unknown104, 480.0f - PanelTop);
-        D_00295E90.func_0011ED18(0xC);
+        D_00295E90.SetDrawLayer(0xC);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(PanelLeft, PanelTop - 12.0f, Unknown104, 24.0f);
     }
-    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.SetDrawLayer(0xD);
     if (Marking) {
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         func_001A90B8(this, 0x52, 0x20, PanelLeft + Unknown104 - 100.0f, PanelTop - 32.0f, 0.5f, 0.5f);
@@ -760,10 +760,10 @@ void cReplayControlOverlay::renderBack()
     if (!Moving && !(Target == PanelSize && FullControls)) {
         gShapeRenderer.setColour(white);
         func_001A90B8(this, 0x74, 0x20, PanelLeft + 45.0f, PanelTop - 43.0f, 1.0f, 1.0f);
-        D_00295E90.func_0011ED18(0xE);
+        D_00295E90.SetDrawLayer(0xE);
         gShapeRenderer.setColour(shadow);
         func_001A90B8(this, 0x60, 0x20, PanelLeft + 46.0f, PanelTop - 43.0f, 1.0f, 1.0f);
-        D_00295E90.func_0011ED18(0xF);
+        D_00295E90.SetDrawLayer(0xF);
         if (Target == PanelSize) {
             gShapeRenderer.setColour(yellow);
             func_001A90B8(this, 0x71, 0x20, PanelLeft + 45.0f, PanelTop - 18.0f, 1.0f, 1.0f);
@@ -776,7 +776,7 @@ void cReplayControlOverlay::renderBack()
             func_001A90B8(this, 0x7A, 0x20, PanelLeft + 45.0f, PanelTop - 52.0f, 1.0f, 1.0f);
         }
     }
-    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.SetDrawLayer(0xD);
     if (FullControls) {
         drawTimeline();
         drawTimelineMarks();
@@ -1160,7 +1160,7 @@ void cReplayControlOverlay::drawShortHelp()
     float pictureX1 = 345.0f;
     float textX2 = 420.0f;
     float pictureX2 = 575.0f;
-    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.SetDrawLayer(0xD);
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(white);
     float shift = MessageFont->MaxCharHeight * 0.5f;
@@ -1188,14 +1188,14 @@ void cReplayControlOverlay::drawShortHelp()
     func_001A90B8(this, 0x6E, 8, pictureX1 - 22.0f, y1 - 6.0f, 1.0f, 1.0f);
     func_001A90B8(this, 0x74, 0x20, pictureX1, y1, 1.0f, 1.0f);
     gShapeRenderer.setColour(shadow);
-    D_00295E90.func_0011ED18(0xE);
+    D_00295E90.SetDrawLayer(0xE);
     func_001A90B8(this, 0x60, 0x20, pictureX1 + 1.0f, y1, 1.0f, 1.0f);
     gShapeRenderer.setColour(white);
-    D_00295E90.func_0011ED18(0xF);
+    D_00295E90.SetDrawLayer(0xF);
     func_001A90B8(this, 0x78, 0x20, pictureX1 - 10.0f, y1, 1.0f, 1.0f);
     func_001A90B8(this, 0x79, 0x20, pictureX1 + 10.0f, y1, 1.0f, 1.0f);
     y1 -= shift;
-    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.SetDrawLayer(0xD);
     MessageFont->func_001A1368(textX0, y0, appText(0xC7));
     MessageFont->func_001A1368(textX0, y1, appText(0xC0));
     MessageFont->func_001A1368(190.0f, y0, appText(0xBF));
@@ -1226,20 +1226,20 @@ void cReplayControlOverlay::drawHelp()
         textColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
         pictureColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
     }
-    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.SetDrawLayer(0xD);
     D_00295E90.func_0011ED48(3);
     float centre = 320.0f;
     gShapeRenderer.setColour(pictureColour);
     float top = PanelTop + 96.0f;
     int i;
     for (i = 0; i < 13; i++) {
-        D_00295E90.func_0011ED18(0xD);
+        D_00295E90.SetDrawLayer(0xD);
         func_001A90B8(this, kReplayHelpPictures[i].Picture2, 0x20, centre + kReplayHelpPictures[i].X + kReplayHelpPictures[i].OffsetX,
                       top + kReplayHelpPictures[i].Y + kReplayHelpPictures[i].OffsetY, 1.0f, 1.0f);
-        D_00295E90.func_0011ED18(0xE);
+        D_00295E90.SetDrawLayer(0xE);
         func_001A90B8(this, kReplayHelpPictures[i].Picture, 0x20, centre + kReplayHelpPictures[i].X, top + kReplayHelpPictures[i].Y, 1.0f, 1.0f);
     }
-    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.SetDrawLayer(0xD);
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
     for (i = 0; i < 18; i++) {
         float offset = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
@@ -1608,7 +1608,7 @@ INCLUDE_ASM("ui/replayoverlay", func_001E5D98__14cReplayOverlay);
 #ifdef SKIP_ASM
 void cReplayOverlay::func_001E5D98()
 {
-    D_00295E90.func_0011ED18(0x12);
+    D_00295E90.SetDrawLayer(0x12);
     const unsigned short* lines[3];
     lines[0] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB6);
     lines[1] = func_00234E80(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA);

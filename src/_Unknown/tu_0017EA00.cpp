@@ -674,7 +674,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
     cUnknown19AA08 count;
     cFE3DScreen::func_0016CF98(arg);
     UnknownB3C->func_001686C0(arg);
-    D_00295E90.func_0011ED18(0xF);
+    D_00295E90.SetDrawLayer(0xF);
     for (int i = 0; i < 13; i++) {
         func_0016EB08(D_00284EA8[i].Object);
         if (D_00284EA8[i].Second != -1) {
@@ -801,7 +801,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
         *reinterpret_cast<float*>(UnknownC98) += 1.0f / 60.0f;
         func_001808C8(this);
     }
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
 }
 #endif
 

@@ -457,19 +457,19 @@ extern "C" void func_001A3308(cOverlayMan* manager)
     D_00295E90.func_0011ED48(0);
     gShapeRenderer.Depth = 0.15f;
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(2, 2, 0.08f);
+    D_00295E90.SetPixelTest(2, 2, 0.08f);
     for (int i = 0; i < 15; i++) {
-        D_00295E90.func_0011ED18(4);
+        D_00295E90.SetDrawLayer(4);
         func_001A3950(manager->Items[i]);
     }
     for (int j = 0; j < 15; j++) {
-        D_00295E90.func_0011ED18(9);
+        D_00295E90.SetDrawLayer(9);
         func_001A3B38(manager->Items[j]);
     }
     PopViewport(&D_00295E90);
-    D_00295E90.func_0011ED28(1, 2, 0.08f);
+    D_00295E90.SetPixelTest(1, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 
@@ -1241,7 +1241,7 @@ INCLUDE_ASM("ui/overlayman", func_001A99C0__16cBackdropOverlay);
 #ifdef SKIP_ASM
 void cBackdropOverlay::func_001A99C0()
 {
-    D_00295E90.func_0011ED18(4);
+    D_00295E90.SetDrawLayer(4);
     D_00295E90.func_0011ED48(3);
     gShapeRenderer.setColour(0.3f, 1.0f, 1.0f, 1.0f);
     for (int i = 0; i < 5; i++) {
@@ -1290,7 +1290,7 @@ void cBackdropOverlay::func_001A9CA0(int flags, float x, float y, float width, f
     }
     if (flags & 2) {
         float scale = height / picture->Height;
-        D_00295E90.func_0011ED18(D_002913B0.Unknown14 + 1);
+        D_00295E90.SetDrawLayer(D_002913B0.Unknown14 + 1);
         func_001A90B8(this, 0x55, 0, x - 9.0f, y, 0.7f, scale);
         func_001A90B8(this, 0x55, 0xB, right + 9.0f, y, 0.7f, scale);
     }
@@ -1344,11 +1344,11 @@ void cBackdropOverlay::func_001AA010()
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECF8(1);
     int layer = D_002913B0.Unknown14;
-    D_00295E90.func_0011ED18(0x12);
+    D_00295E90.SetDrawLayer(0x12);
     float left = 320.0f - UnknownE0 * 0.5f;
     float top = 240.0f - UnknownE4 * 0.5f;
     func_001AA360(this, left, top, UnknownE0, UnknownE4);
-    D_00295E90.func_0011ED18(0x13);
+    D_00295E90.SetDrawLayer(0x13);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 20.0f;
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -1378,7 +1378,7 @@ void cBackdropOverlay::func_001AA010()
         font->func_001A1368(x + 23.0f, y + 2.0f, reinterpret_cast<const unsigned short*>(UnknownD8));
         font->textExtent(reinterpret_cast<const unsigned short*>(UnknownD8), 0, 1.0f);
     }
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 
@@ -1452,7 +1452,7 @@ void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short*
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
         gShapeRenderer.drawRect(x + 14.0f, y - 2.0f, width - 25.0f - 25.0f, bar);
-        D_00295E90.func_0011ED18(layer + 1);
+        D_00295E90.SetDrawLayer(layer + 1);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         func_001A90B8(overlay, arrow, 0x20, x, y + bar * 0.35, 1.0f, 1.0f);
     }
@@ -1473,7 +1473,7 @@ void func_001AA568(cBackdropOverlay* overlay, void* title, const unsigned short*
         font->func_001A1368(x, y, texts[i]);
         y += line;
     }
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 
@@ -1513,7 +1513,7 @@ extern "C" void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* tit
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         gShapeRenderer.drawRect(barX + 14.0f, barY + -2.0f, barWidth, barHeight);
-        D_00295E90.func_0011ED18(layer + 1);
+        D_00295E90.SetDrawLayer(layer + 1);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         func_001A90B8(overlay, picture, 0x20, barX, barY + barHeight * 0.35f, 1.0f, 1.0f);
     }
@@ -1534,7 +1534,7 @@ extern "C" void func_001AA9D8(cScreenOverlay* overlay, const unsigned short* tit
         font->func_001A1368(left, lineY, lines[j]);
         lineY += line;
     }
-    D_00295E90.func_0011ED18(layer);
+    D_00295E90.SetDrawLayer(layer);
 }
 #endif
 
@@ -1683,7 +1683,7 @@ void cResultsOverlay::func_001AB548()
 {
     cBackdropOverlay* backdrop = this;
     func_001A9810();
-    D_00295E90.func_0011ED18(5);
+    D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0);
     func_001A90B8(backdrop, D_0028AD68[D_0027B810[0x9D]], 4, 40.0f, 70.0f, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1693,7 +1693,7 @@ void cResultsOverlay::func_001AB548()
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
     func_001A90B8(backdrop, 0x6C, 0x20, 100.0f, 80.0f, 0.5f, 0.5f);
     cFont* font = D_002852F8.getGame()->MenuFont;
-    D_00295E90.func_0011ED18(6);
+    D_00295E90.SetDrawLayer(6);
     float line = font->MaxCharHeight;
     float spacing = line + 4.0f;
     if (NumPrompts > 0 && Selected >= 0) {
@@ -1720,7 +1720,7 @@ INCLUDE_ASM("ui/overlayman", func_001AB870);
 #ifdef SKIP_ASM
 extern "C" void func_001AB870()
 {
-    D_00295E90.func_0011ED18(5);
+    D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.func_0011ED48(3);
@@ -1925,7 +1925,7 @@ void cPauseMenuOverlay::renderBack()
         func_001A9810();
         return;
     }
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     if (menu->Unknown118) {
         (this->*menu->Unknown118)();
     }
@@ -1934,7 +1934,7 @@ void cPauseMenuOverlay::renderBack()
     float fontHeight = font->MaxCharHeight;
     float x = UnknownC0 + 28.0f;
     float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
-    D_00295E90.func_0011ED18(0xE);
+    D_00295E90.SetDrawLayer(0xE);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     func_001A90B8(this, 0x57, 0x20, x, y + fontHeight * 0.35f, 1.0f, 1.0f);
     font->func_001A1368(UnknownC0 + 45.0f, y, title);
@@ -2293,7 +2293,7 @@ void cPauseMenuOverlay::func_001AD3F0()
     cFont* font = D_002852F8.getGame()->MenuFont;
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECF8(1);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     func_001AA360(this, menu->Unknown08 + 45.0f, menu->Unknown0C, menu->Unknown00 - 90.0f, menu->Unknown04);
     float height = font->MaxCharHeight;
     float line = height + 4.0f;
@@ -2303,7 +2303,7 @@ void cPauseMenuOverlay::func_001AD3F0()
     float chosen = menu->Unknown0C + 2.0f + 30.0f + 30.0f + menu->Selected * line;
     gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
     gShapeRenderer.drawRect(left + 14.0f, chosen - 2.0f - 1.0f, width, height);
-    D_00295E90.func_0011ED18(0xE);
+    D_00295E90.SetDrawLayer(0xE);
     gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
     func_001A90B8(this, 0x65, 0x20, left, chosen + height * 0.3f, 1.0f, 0.7f);
     float x = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
@@ -2337,7 +2337,7 @@ void cPauseMenuOverlay::func_001AD7D0()
 {
     tPauseMenu* menu = &Menus[1];
     cFont* font = D_002852F8.getGame()->MenuFont;
-    D_00295E90.func_0011ED18(0xE);
+    D_00295E90.SetDrawLayer(0xE);
     float line = font->MaxCharHeight + 4.0f;
     int titleWidth = font->textExtent(reinterpret_cast<const unsigned short*>(menu->Unknown10C), 0, 1.0f);
     float x = menu->Unknown08 + menu->Unknown00 * 0.5f - titleWidth * 0.5f;
@@ -2536,7 +2536,7 @@ void cCountdownOverlay::renderBack()
 {
     if (!D_002852F8.getGame()->OverlayMan->isGamePaused()) {
         ASSERT((unsigned int)Number < 10);
-        D_00295E90.func_0011ED18(9);
+        D_00295E90.SetDrawLayer(9);
         if (Number == 0) {
             float alpha = 1.0f;
             if (Progress > 0.5f) {
@@ -2565,7 +2565,7 @@ INCLUDE_ASM("ui/overlayman", renderBack__20cPopAsyncLoadOverlay);
 void cPopAsyncLoadOverlay::renderBack()
 {
     float time = Frames * (1.0f / 120.0f);
-    D_00295E90.func_0011ED18(0x13);
+    D_00295E90.SetDrawLayer(0x13);
     float size = fSin(time * EA::Math::kPi) * 0.5f;
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     func_001A90B8(this, 0x66, 0x20, 542.0f, 452.0f, size, 0.5f);
@@ -2738,9 +2738,9 @@ void cPopFinishOverlay::renderBack()
     if (Unknown2C[view] > 0) {
         return;
     }
-    D_00295E90.func_0011ED28(0, 2, 0.0f);
+    D_00295E90.SetPixelTest(0, 2, 0.0f);
     D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
-    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.SetDrawLayer(0xD);
     if (Unknown3C[view]) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         func_001A9220(this, D_0028ADF0[view], 0x20, Unknown1C, Unknown20);
@@ -2788,7 +2788,7 @@ void cBlackFadeOverlay::renderBack()
         cReplay* replay = game->Replay;
         if (replay) {
             if (isReplayShown(replay) && replay->isCameraTarget(rider)) {
-                D_00295E90.func_0011ED18(9);
+                D_00295E90.SetDrawLayer(9);
                 D_00295E90.func_0011ECD8(-1, 1);
                 D_00295E90.func_0011ED48(GM_BLEND_ALPHA);
                 gShapeRenderer.setColour(*reinterpret_cast<float*>(reinterpret_cast<char*>(rider) + 0x374), 1.0f, 1.0f,
@@ -3370,7 +3370,7 @@ void cRaceResultsOverlay::renderBack()
         if (D_0027B810[0] == 2) {
             func_001AB870();
             if (FIELD(int, 0x2A0) && cResultsOverlay::BlinkOn) {
-                D_00295E90.func_0011ED18(7);
+                D_00295E90.SetDrawLayer(7);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
                 for (int i = 0; i < FIELD(int, 0x2A0); i++) {
                     func_001A90B8(backdrop, 0x23, 0, D_002B6428[(&FIELD(int, 0x288))[i]], 118.0f, 0.5f, 0.5f);
@@ -3380,12 +3380,12 @@ void cRaceResultsOverlay::renderBack()
             func_001A90B8(backdrop, D_002B6418[FIELD(int, 0x1D4)], 8, FIELD(float, 0x284), 117.0f, 0.5f, 0.5f);
         }
     } else if (FIELD(int, 0x27C)) {
-        D_00295E90.func_0011ED18(5);
+        D_00295E90.SetDrawLayer(5);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         D_00295E90.func_0011ECD8(-1, 1);
         D_00295E90.func_0011ED48(3);
         gShapeRenderer.drawRect(100.0f, 260.0f, 540.0f, 3.0f);
-        D_00295E90.func_0011ED18(6);
+        D_00295E90.SetDrawLayer(6);
         float y = 145.0f;
         for (int i = 0; i < 3; i++) {
             if (FIELD(int, 0x1D4) == i && cResultsOverlay::BlinkOn) {
@@ -4094,7 +4094,7 @@ void cUnlockedOverlay::renderBack()
     func_001AB548();
     if (*reinterpret_cast<int*>(Unknown44 + 4)) {
         float y = D_002852F8.getGame()->TitleFont->MaxCharHeight + 85.0f + 3.0f + 6.0f;
-        D_00295E90.func_0011ED18(5);
+        D_00295E90.SetDrawLayer(5);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         D_00295E90.func_0011ECD8(-1, 1);
         D_00295E90.func_0011ED48(3);
@@ -4264,7 +4264,7 @@ void cHiScoreRecordOverlay::renderBack()
     func_001AB548();
     D_00295E90.func_0011ED48(3);
     func_001AA360(this, 110.0f, 300.0f, 430.0f, 100.0f);
-    D_00295E90.func_0011ED18(7);
+    D_00295E90.SetDrawLayer(7);
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x438) == 0) {
         func_001A90B8(this, 0x58, 0, 540.0f, 430.0f, 1.0f, 1.0f);
         func_001A90B8(this, 0x57, 0, 540.0f, 450.0f, 1.0f, 1.0f);
@@ -4547,12 +4547,12 @@ extern "C" void drawSaving(cSaveOverlay* overlay)
 {
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
-    D_00295E90.func_0011ED18(0x10);
+    D_00295E90.SetDrawLayer(0x10);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     overlay->func_001A9AE0(96.0f, 120.0f, 448.0f, 120.0f);
     tOverlayPicture* picture = func_001A8DF8(&static_cast<cBackdropOverlay&>(*overlay), 0x54);
     float height = picture->Height * 0.8f;
-    D_00295E90.func_0011ED18(0x11);
+    D_00295E90.SetDrawLayer(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     overlay->func_001A9CA0(1, 136.0f, 180.0f, 348.0f, height);
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -4586,7 +4586,7 @@ INCLUDE_ASM("ui/overlayman", drawCardWarning__12cSaveOverlay);
 #ifdef SKIP_ASM
 void cSaveOverlay::drawCardWarning()
 {
-    D_00295E90.func_0011ED18(0x13);
+    D_00295E90.SetDrawLayer(0x13);
     cUnknown19AA08 box;
     box.func_0019AF18(D_002852F8.getGame()->MenuFont);
     box.Unknown1420 = 1;
@@ -4617,13 +4617,13 @@ extern "C" void drawSaveScreen(cSaveOverlay* overlay)
     }
     cFont* font = D_002852F8.getGame()->MenuFont;
 
-    D_00295E90.func_0011ED18(0xB);
+    D_00295E90.SetDrawLayer(0xB);
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECF8(1);
     D_00295E90.func_0011ECD8(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.drawRect(0.0f, 0.0f, 383.0f, 48.0f);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(normal);
     gShapeRenderer.drawRect(0.0f, 48.0f, 512.0f, 1.0f);
 
@@ -4640,7 +4640,7 @@ extern "C" void drawSaveScreen(cSaveOverlay* overlay)
     gShapeRenderer.drawLine(385.0f, 0.0f, 385.0f, 43.2f);
     gShapeRenderer.func_0019FF30(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
 
-    D_00295E90.func_0011ED18(0xD);
+    D_00295E90.SetDrawLayer(0xD);
     font->textf(1.3f, 38.399998f, 19.2f, text(overlay->TitleText));
 
     // The results of these are not used.
@@ -4667,18 +4667,18 @@ extern "C" void drawSaveScreen(cSaveOverlay* overlay)
     gShapeRenderer.setColour(normal);
     font->func_001A1578(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);
 
-    D_00295E90.func_0011ED18(0xE);
+    D_00295E90.SetDrawLayer(0xE);
     float y = 168.0f;
     unsigned short title[0x80];
     for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0x10); i++) {
         overlay->getSlotText(i, title);
         if (i == overlay->cMCOverlayManager::Unknown2C) {
             if (textLength(title)) {
-                D_00295E90.func_0011ED18(0xA);
+                D_00295E90.SetDrawLayer(0xA);
                 D_00295E90.func_0011ECD8(-1, 1);
                 gShapeRenderer.setColour(bar);
                 gShapeRenderer.drawRect(217.6f, y - 10.5599995f, 292.4f, 36.0f);
-                D_00295E90.func_0011ED18(0xE);
+                D_00295E90.SetDrawLayer(0xE);
                 gShapeRenderer.setColour(chosen);
             }
         }
@@ -4730,7 +4730,7 @@ INCLUDE_ASM("ui/overlayman", drawQuestion__12cSaveOverlayPCUsT1T1i);
 void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)
 {
-    D_00295E90.func_0011ED18(0x12);
+    D_00295E90.SetDrawLayer(0x12);
     cFont* font = D_002852F8.getGame()->MenuFont;
     float width = font->textExtent(title, 0, 1.0f);
     if (width < 200.0f) {
@@ -4759,7 +4759,7 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
     float boxHeight = (lines + 4.0f) * lineHeight;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     func_001A9AE0(left - 30.0f, top - lineHeight * 1.5f, boxWidth + 60.0f, boxHeight);
-    D_00295E90.func_0011ED18(0x13);
+    D_00295E90.SetDrawLayer(0x13);
     D_00295E90.func_0011ED48(2);
     text.func_0019AA58();
     int yesPicture;
@@ -4805,7 +4805,7 @@ INCLUDE_ASM("ui/overlayman", drawMessage__12cSaveOverlayPCUs);
 // Draws a message in a box in the middle of the screen.
 void cSaveOverlay::drawMessage(const unsigned short* message)
 {
-    D_00295E90.func_0011ED18(0x12);
+    D_00295E90.SetDrawLayer(0x12);
     cFont* font = D_002852F8.getGame()->MenuFont;
     float width = 0.0f;
     if (message) {

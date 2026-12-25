@@ -262,12 +262,12 @@ void cSnowFallMan::render()
     int y = static_cast<int>(EA::Math::fFloor(position.Vector.Y / CellSize + 0.5f));
     int z = static_cast<int>(EA::Math::fFloor(position.Vector.Z / CellSize + 0.5f));
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED48(GM_BLEND_ADD);
     D_00295E90.func_0011ECD8(static_cast<int*>(D_002852F8.getGame()->Unknown7C)[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
 }
 #endif

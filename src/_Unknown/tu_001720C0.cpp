@@ -540,7 +540,7 @@ void cFE3DWidget::func_00172E10(cFont* font, int x, int y, const tARGB& colour, 
                                 float scale)
 {
     ASSERT(font);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     func_0016C090(font, x + 2, y + 2, text, align, scale);
     gShapeRenderer.setColour(colour);
@@ -565,7 +565,7 @@ void cFE3DWidget::func_00172F30(cFont* font, int x, int y, const tARGB& colour, 
                                 int align, float scale)
 {
     ASSERT(font);
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     func_0016C210(font, x + 2, y + 2, text, align, scale);
     gShapeRenderer.setColour(colour);
@@ -578,7 +578,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00173010);
 // Fills a rectangle in the colour given.
 extern "C" void func_00173010(void* self, int x, int y, int w, int h, const tARGB& colour)
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     D_00295E90.func_0011ED48(3);
     D_00295E90.func_0011ECD8(-1, 1);
     gShapeRenderer.setColour(colour);
@@ -664,14 +664,14 @@ void cFE3DWidget::func_00173278(cFont* font, int x, int y, float scale)
     } else {
         colour = tARGB(1.0f, 0.8f, 0.8f, 1.0f);
     }
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     if (Unknown0) {
         func_00172E10(font, x - 5, y, colour, Unknown0, Unknown18, scale);
     } else {
         func_00172F30(font, x - 5, y, colour, reinterpret_cast<const unsigned short*>(Unknown4), Unknown18, scale);
     }
     if (UnknownC && Unknown14) {
-        D_00295E90.func_0011ED18(0xB);
+        D_00295E90.SetDrawLayer(0xB);
         D_00295E90.func_0011ECD8(-1, 1);
         D_00295E90.func_0011ED48(3);
         func_00173148(x - 100, y - 1, 200, 19);
@@ -1167,7 +1167,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00174A60);
 extern "C" void func_00174A60(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
                               float scale)
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
     func_0016C090(font, x + 2, y + 2, text, align, scale);
@@ -1183,7 +1183,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00174B40);
 extern "C" void func_00174B40(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
                               float scale)
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = *reinterpret_cast<cFont**>(reinterpret_cast<char*>(widget) + 0x14);
     func_0016C210(font, x + 2, y + 2, text, align, scale);

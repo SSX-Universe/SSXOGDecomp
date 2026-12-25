@@ -466,7 +466,7 @@ void cFE3DScreen::func_0016CF98(int arg)
     }
     if (Unknown10) {
         unsigned short* text = reinterpret_cast<unsigned short*>(Unknown18);
-        D_00295E90.func_0011ED18(0x12);
+        D_00295E90.SetDrawLayer(0x12);
         cUnknown19AA08 box;
         box.func_0019AE30();
         box.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
@@ -521,7 +521,7 @@ void cFE3DScreen::func_0016CF98(int arg)
             box.Unknown1420 = 0;
             box.func_0019AC28();
         }
-        D_00295E90.func_0011ED18(0x10);
+        D_00295E90.SetDrawLayer(0x10);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.Colour.A = 0.3f;
@@ -532,7 +532,7 @@ void cFE3DScreen::func_0016CF98(int arg)
     }
     func_0016CC80();
     if (Unknown518) {
-        D_00295E90.func_0011ED18(0x13);
+        D_00295E90.SetDrawLayer(0x13);
         cUnknown19AA08 notice;
         notice.func_0019AE30();
         notice.func_0019AF18(reinterpret_cast<cFont*>(&UnknownB3C->Unknown400));
@@ -660,14 +660,14 @@ INCLUDE_ASM("_Unknown/tu_0016C090", func_0016D9A8__11cFE3DScreen);
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::func_0016D9A8()
 {
-    D_00295E90.func_0011ED18(0xC);
+    D_00295E90.SetDrawLayer(0xC);
     func_0016D5D0(reinterpret_cast<const int*>(UnknownB28), -139, -61, 191, 97, 0, 1.0f, 0.75f);
     if (func_0016EB38(0x362)) {
-        D_00295E90.func_0011ED18(0xF);
+        D_00295E90.SetDrawLayer(0xF);
         func_0016D5D0(reinterpret_cast<const int*>(UnknownB2C), -211, 170, 344, 40, 0, 0.8f, 0.65f);
     }
     if (UnknownB38 && UnknownB38 != 8) {
-        D_00295E90.func_0011ED18(0xF);
+        D_00295E90.SetDrawLayer(0xF);
         if (!Unknown10 && !Unknown14) {
             if (func_00170AB0() || func_00170AD0()) {
                 func_0016D5D0(D_00280EF8, 0, 164, 227, 20, 1, 1.0f, 1.0f);

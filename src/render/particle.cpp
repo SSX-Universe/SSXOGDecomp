@@ -97,7 +97,7 @@ public:
 class cUnknown295E90 {
 public:
     void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
-    void func_0011ED28(int value, int value2, float f); // Tricky's func_001E9478
+    void SetPixelTest(int value, int value2, float f); // Tricky's func_001E9478
     void func_0011ED38(int value); // Tricky's func_001E94E8
     void func_0011ED48(int value); // Tricky's func_001E9418: the blend mode
     void func_0011ED88(const tParticleEmitter& emitter); // Tricky's cPS2GraphicsMan::RenderParticleEmitter
@@ -558,12 +558,12 @@ void tNodeEffect::func_001E0298()
         blendMode = 1;
     }
     D_00295E90.func_0011ED38(1);
-    D_00295E90.func_0011ED28(0, 0, 0.08f);
+    D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.func_0011ED48(blendMode);
     D_00295E90.func_0011ECD8(
         reinterpret_cast<tGameParticleTextures*>(D_002852F8.getGame())->getParticleTexture(TextureId), 1);
     D_00295E90.func_0011ED88(Emitter);
-    D_00295E90.func_0011ED28(0, 2, 0.08f);
+    D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.func_0011ED38(0);
 }
 #endif

@@ -247,11 +247,11 @@ public:
     cBoarderRender();
     virtual ~cBoarderRender();
     virtual void update();
-    void func_0011DA60();
+    void updateLights();
     void updateStreamers();
-    void func_0011DE20();
-    void func_0011E8A8(tBoarderRenderMatrix* out);
-    void func_0011EB00(tBoarderRenderMatrix* out);
+    void updateLOD();
+    void getHandPoints(tBoarderRenderMatrix* out);
+    void getBoardPoints(tBoarderRenderMatrix* out);
 
     /* 0x000 */ // cBoarder virtual base pointer
     /* 0x004 */ int HasShadow;
@@ -652,7 +652,7 @@ public:
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     void _setMotionState(int state);
-    void func_0011DF68(); // draws the rider (ai/boarderrender)
+    void renderEffects(); // draws the rider (ai/boarderrender)
     void _setControlState(int state);
     void loseMotionState(int next);
     void gainMotionState(int previous);
@@ -663,9 +663,9 @@ public:
     void func_001364D0();
     void addTrail(const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void addLanding(float speed);
-    tBoarderRenderVector* func_0011ED98(int index);
-    tBoarderRenderVector* func_0011EDA8(int index);
-    tBoarderRenderVector* func_0011EDB8();
+    tBoarderRenderVector* getLightDirection(int index);
+    tBoarderRenderVector* getLightColour(int index);
+    tBoarderRenderVector* getAmbient();
     tBoarderRenderVector* getTotalLight();
     void clearStreamers();
     void render();

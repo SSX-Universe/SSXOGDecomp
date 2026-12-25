@@ -150,8 +150,8 @@ public:
     void func_00184088();
     void func_001840E0(); // loads the text table
     void freeTextTable();
-    void func_001841B8(int language);
-    void func_00184218(int language);
+    void loadLanguage(int language);
+    void setLanguage(int language);
     void func_00185178(); // runs the start-up memory card screen
     void InitOnce();
     void AlsoInitLocale_(int language);

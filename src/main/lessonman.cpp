@@ -468,7 +468,7 @@ void cLessonScript::draw(cScreenOverlay* overlay)
         return;
     }
     {
-        D_00295E90.func_0011ED18(0xE);
+        D_00295E90.SetDrawLayer(0xE);
         D_00295E90.func_0011ED48(3);
         float alpha = 1.0f;
         if (Unknown08 > 0) {
@@ -489,7 +489,7 @@ void cLessonScript::draw(cScreenOverlay* overlay)
         } else {
             func_001A90B8(overlay, 0x7D, 0, 20.0f, 20.0f, 1.0f, 1.0f);
         }
-        D_00295E90.func_0011ED18(0xF);
+        D_00295E90.SetDrawLayer(0xF);
         gLessonAnims.draw(overlay);
     }
 }
@@ -681,7 +681,7 @@ void cLessonMan::render()
         func_00131838(graphics);
         int layer = draw->Unknown14;
         graphics->func_0011ED48(0);
-        graphics->func_0011ED18(3);
+        graphics->SetDrawLayer(3);
         tLightMats lights;
         t4Vector ambient(1.0f, 0.4f, 0.4f, 0.4f);
         t4Vector direction0(0.0f, 0.0f, 0.0f, 0.0f);
@@ -694,7 +694,7 @@ void cLessonMan::render()
         draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
         Rider->Model.func_001EED60(0);
         Rider->Model.func_001EEE30();
-        graphics->func_0011ED18(layer);
+        graphics->SetDrawLayer(layer);
         popMatrix(*graphics);
         PopViewport(graphics);
         draw->func_001CB238(0, 0);
@@ -733,12 +733,12 @@ void cLessonMan::drawOverlay(cScreenOverlay* overlay)
         break;
     }
     if (backdrop()->UnknownCC) {
-        D_00295E90.func_0011ED18(0x11);
+        D_00295E90.SetDrawLayer(0x11);
         D_00295E90.func_0011ED48(3);
         D_00295E90.func_0011ECD8(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-        D_00295E90.func_0011ED18(0x12);
+        D_00295E90.SetDrawLayer(0x12);
         backdrop()->func_001AA010();
     }
 }
@@ -781,7 +781,7 @@ INCLUDE_ASM("main/lessonman", func_00130728__FP10cLessonManP14cScreenOverlay);
 void func_00130728(cLessonMan* man, cScreenOverlay* overlay)
 {
     static_cast<cBackdropOverlay*>(overlay)->func_001A9810();
-    D_00295E90.func_0011ED18(5);
+    D_00295E90.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
     func_001A90B8(overlay, 0x91, 4, 40.0f, 70.0f, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -854,7 +854,7 @@ INCLUDE_ASM("main/lessonman", drawMenu__FP10cLessonMan);
 void drawMenu(cLessonMan* man)
 {
     if (!backdrop()->UnknownCC) {
-        D_00295E90.func_0011ED18(0xF);
+        D_00295E90.SetDrawLayer(0xF);
         float x = 490.0f;
         for (int i = 0; i < 4; i++) {
             if (man->Choices[i]) {
@@ -868,7 +868,7 @@ void drawMenu(cLessonMan* man)
         if (man->NumChoices == 1) {
             height = 65.0f;
         }
-        D_00295E90.func_0011ED18(0x10);
+        D_00295E90.SetDrawLayer(0x10);
         func_001AA9D8(backdrop(), 0, man->Choices, man->NumChoices, man->Selected, 0x58, x, 480.0f - height);
     }
 }
