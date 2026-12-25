@@ -128,36 +128,37 @@ int findIconObject(int number, int bits)
 
 INCLUDE_ASM("fe/fe3dscreen", __11cFE3DScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 67.13%: checked against the assembly; the behaviour is the same; retail counts the two views up where ours counts
-// down, reads the mark before writing it, and the registers
-cFE3DScreen::cFE3DScreen(tFE3DModule* module)
+// Descriptive name: cFE3DObject::gainFocus in line.
+static inline void focusView(cFE3DModelView* view)
 {
-    Unknown8 = 0.0f;
-    UnknownC = 1.0f;
-    Unknown10 = 0;
-    Unknown14 = 0;
-    Unknown518 = 0;
-    Unknown0 = D_002852F8.Unknown6DC / 60.0f;
+    ASSERT(!view->Focused);
+    view->Focused = 1;
+    view->UnknownCallback0.call(view);
+    view->onGainFocus();
+}
+cFE3DScreen::cFE3DScreen(tFE3DModule* module)
+    : cFE3DListBase(D_002852F8.Unknown6DC / 60.0f), Unknown8(0.0f), UnknownC(1.0f), Unknown10(0), Unknown14(0), Unknown518(0), UnknownB48(D_002852F8.Unknown6DC / 60.0f)
+{
     UnknownB3C = module;
     Unknown544 = 1;
     UnknownB28 = 0;
     UnknownB2C = 0;
-    UnknownB30 = 0;
+    UnknownB30 = kFalse;
     UnknownB14[0] = 0;
     UnknownB14[1] = 0;
-    UnknownB48 = D_002852F8.Unknown6DC / 60.0f;
-    for (int i = 0; i < 2; i++) {
-        cFE3DModelView* view = &Unknown550[i];
-        view->Focused = 1;
-        view->UnknownCallback0.call(view);
-        view->onGainFocus();
-        view->Unknown44 = 1;
+    int i;
+    for (i = 0; i < 2; i++) {
+        focusView(&Unknown550[i]);
+        Unknown550[i].Unknown44 = 1;
     }
-    for (int j = 0; j < 3; j++) {
-        Unknown520[0][j] = 0;
-        Unknown520[1][j] = 0;
-        Unknown520[2][j] = 0;
+    // Read ahead of the loop and tested after it: retail has this dead load here.
+    int focused = UnknownB10;
+    for (i = 0; i < 3; i++) {
+        Unknown520[0][i] = 0;
+        Unknown520[1][i] = 0;
+        Unknown520[2][i] = 0;
     }
+    ASSERT(!focused);
     UnknownB10 = 1;
     startScreen(this);
 }

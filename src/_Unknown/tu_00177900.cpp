@@ -548,7 +548,7 @@ void cFE3DTrackSelectScreen::addScreenEntries()
     if (gTrackSelectMode != 2) {
         UnknownB34 = 0;
         UnknownB5C = 1;
-        UnknownB30 = 1;
+        UnknownB30 = kTrue;
     } else {
         inputList(0);
     }
@@ -1898,7 +1898,7 @@ void cFE3DCharCustScreen::addScreenEntries()
         UnknownB34 = 1;
         UnknownBC4 = kTrue;
         UnknownBC0 = 1;
-        UnknownB30 = 1;
+        UnknownB30 = kTrue;
         UnknownBAC = 0;
     } else {
         UnknownBC4 = kFalse;

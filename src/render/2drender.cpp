@@ -16,6 +16,17 @@ static inline void setVertex(tBxVertex& vert, const t4Vector& pos, float r, floa
     vert.Position = pos;
 }
 
+// The vertex macro SSX Tricky's decomp uses: retail's order comes out of it (drawRectOutline).
+#define SET_VERTEX(vertex, u, v, colour, x, y) \
+    (vertex).U = (u); \
+    (vertex).V = (v); \
+    (vertex).Q = 1.0f; \
+    (vertex).R = static_cast<int>((colour).R * 128.0f); \
+    (vertex).G = static_cast<int>((colour).G * 128.0f); \
+    (vertex).B = static_cast<int>((colour).B * 128.0f); \
+    (vertex).A = static_cast<int>((colour).A * 128.0f); \
+    (vertex).Position = t4Vector((x), (y), Depth, 1.0f)
+
 INCLUDE_ASM("render/2drender", __9c2DRender);
 #ifdef SKIP_ASM
 c2DRender::c2DRender()
@@ -69,43 +80,13 @@ INCLUDE_ASM("render/2drender", drawRect__9c2DRenderffffG5tARGBT5T5T5);
 void c2DRender::drawRect(float x, float y, float w, float h, tARGB topLeft, tARGB topRight, tARGB bottomLeft,
                                    tARGB bottomRight)
 {
-    __typeof__(topLeft.R)& red = topLeft.R;
     tBxVertex verts[4];
     float x2 = x + w;
     float y2 = y + h;
-    float z = Depth;
-    verts[0].U = 0.0f;
-    verts[0].V = 0.0f;
-    verts[0].Q = 1.0f;
-    verts[0].R = static_cast<int>(red * 128.0f);
-    verts[0].G = static_cast<int>(topLeft.G * 128.0f);
-    verts[0].B = static_cast<int>(topLeft.B * 128.0f);
-    verts[0].A = static_cast<int>(topLeft.A * 128.0f);
-    verts[0].Position = t4Vector(x, y, z, 1.0f);
-    verts[1].U = 1.0f;
-    verts[1].V = 0.0f;
-    verts[1].Q = 1.0f;
-    verts[1].R = static_cast<int>(topRight.R * 128.0f);
-    verts[1].G = static_cast<int>(topRight.G * 128.0f);
-    verts[1].B = static_cast<int>(topRight.B * 128.0f);
-    verts[1].A = static_cast<int>(topRight.A * 128.0f);
-    verts[1].Position = t4Vector(x2, y, z, 1.0f);
-    verts[2].U = 0.0f;
-    verts[2].V = 1.0f;
-    verts[2].Q = 1.0f;
-    verts[2].R = static_cast<int>(bottomLeft.R * 128.0f);
-    verts[2].G = static_cast<int>(bottomLeft.G * 128.0f);
-    verts[2].B = static_cast<int>(bottomLeft.B * 128.0f);
-    verts[2].A = static_cast<int>(bottomLeft.A * 128.0f);
-    verts[2].Position = t4Vector(x, y2, z, 1.0f);
-    verts[3].U = 1.0f;
-    verts[3].V = 1.0f;
-    verts[3].Q = 1.0f;
-    verts[3].R = static_cast<int>(bottomRight.R * 128.0f);
-    verts[3].G = static_cast<int>(bottomRight.G * 128.0f);
-    verts[3].B = static_cast<int>(bottomRight.B * 128.0f);
-    verts[3].A = static_cast<int>(bottomRight.A * 128.0f);
-    verts[3].Position = t4Vector(x2, y2, z, 1.0f);
+    SET_VERTEX(verts[0], 0.0f, 0.0f, topLeft, x, y);
+    SET_VERTEX(verts[1], 1.0f, 0.0f, topRight, x2, y);
+    SET_VERTEX(verts[2], 0.0f, 1.0f, bottomLeft, x, y2);
+    SET_VERTEX(verts[3], 1.0f, 1.0f, bottomRight, x2, y2);
     D_00295E90.DrawMenuStrip(4, verts, 0);
 }
 #endif
@@ -237,38 +218,16 @@ void c2DRender::drawLine(float x1, float y1, float x2, float y2, const tARGB& st
 
 INCLUDE_ASM("render/2drender", drawRectOutline__9c2DRenderffff);
 #ifdef SKIP_ASM
-// 74.9%: differing rows checked against the assembly; the four colour values are in other registers and so their
-// stores are in another order.
 void c2DRender::drawRectOutline(float x, float y, float w, float h)
 {
     tBxVertex verts[5];
     float x2 = x + w;
     float y2 = y + h;
-    float r = Colour.R;
-    float g = Colour.G;
-    float b = Colour.B;
-    float a = Colour.A;
-    float z = Depth;
-    verts[0].U = 0.0f;
-    verts[0].V = 0.0f;
-    verts[0].Q = 1.0f;
-    setVertex(verts[0], t4Vector(x, y, z, 1.0f), r, g, b, a);
-    verts[1].U = 1.0f;
-    verts[1].V = 0.0f;
-    verts[1].Q = 1.0f;
-    setVertex(verts[1], t4Vector(x2, y, z, 1.0f), r, g, b, a);
-    verts[2].U = 1.0f;
-    verts[2].V = 1.0f;
-    verts[2].Q = 1.0f;
-    setVertex(verts[2], t4Vector(x2, y2, z, 1.0f), r, g, b, a);
-    verts[3].U = 0.0f;
-    verts[3].V = 1.0f;
-    verts[3].Q = 1.0f;
-    setVertex(verts[3], t4Vector(x, y2, z, 1.0f), r, g, b, a);
-    verts[4].U = 0.0f;
-    verts[4].V = 0.0f;
-    verts[4].Q = 1.0f;
-    setVertex(verts[4], t4Vector(x, y, z, 1.0f), r, g, b, a);
+    SET_VERTEX(verts[0], 0.0f, 0.0f, Colour, x, y);
+    SET_VERTEX(verts[1], 1.0f, 0.0f, Colour, x2, y);
+    SET_VERTEX(verts[2], 1.0f, 1.0f, Colour, x2, y2);
+    SET_VERTEX(verts[3], 0.0f, 1.0f, Colour, x, y2);
+    SET_VERTEX(verts[4], 0.0f, 0.0f, Colour, x, y);
     D_00295E90.RenderLineStrip(5, verts, 0);
 }
 #endif

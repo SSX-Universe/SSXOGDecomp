@@ -57,6 +57,8 @@ struct tFE3DColour {
 class cFE3DListBase {
 public:
     /* 0x00 */ float Unknown0; // a screen keeps its start time here
+    cFE3DListBase() {}
+    cFE3DListBase(float time) : Unknown0(time) {}
     virtual ~cFE3DListBase();
 //@methods cFE3DListBase
 };
@@ -450,7 +452,7 @@ public:
     /* 0xB24 */ int UnknownB24; // frames since the last input
     /* 0xB28 */ const int* UnknownB28; // the help column beside the menu
     /* 0xB2C */ const int* UnknownB2C; // the help column under it
-    /* 0xB30 */ int UnknownB30;
+    /* 0xB30 */ tBool UnknownB30;
     /* 0xB34 */ int UnknownB34;
     /* 0xB38 */ int UnknownB38;
     /* 0xB3C */ struct tFE3DModule* UnknownB3C;
@@ -494,12 +496,12 @@ public:
     }
     void holdPulseLow()
     {
-        UnknownB30 = 1;
+        UnknownB30 = kTrue;
         UnknownB34 = 0;
     }
     void holdPulseHigh()
     {
-        UnknownB30 = 1;
+        UnknownB30 = kTrue;
         UnknownB34 = 1;
     }
     int hasFocus();
@@ -571,7 +573,7 @@ public:
     {
         if (UnknownB30) {
             float time = D_002852F8.Unknown6DC / 60.0f;
-            UnknownB30 = 0;
+            UnknownB30 = kFalse;
             Unknown8 = time - Unknown0 - 0.25f;
         }
     }
