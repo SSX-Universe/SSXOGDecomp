@@ -164,7 +164,7 @@ void iSPCH_InitEventQueue(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", iSPCH_FindEventSlot);
 #ifdef SKIP_ASM
-// 90.2%: same logic, checked against the assembly; register choice and instruction order differ
+// 92.9%: same logic, checked against the assembly; register choice and instruction order differ
 int iSPCH_FindEventSlot(unsigned int level, int slot, int flag)
 {
     int result = -1;

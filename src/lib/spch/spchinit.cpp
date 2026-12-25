@@ -91,6 +91,7 @@ extern "C" void func_00242E08(int callback)
 INCLUDE_ASM("lib/spch/spchinit", func_00242E28);
 #ifdef SKIP_ASM
 // 71.1%: same logic, checked against the assembly; register choice and instruction order differ
+// Tried the ?: and if forms: retail has movn and a sign extension where ours has sltu.
 // Starts the bank table once the library is started. 1 when it could be allocated.
 extern "C" long func_00242E28(int count)
 {

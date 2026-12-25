@@ -498,6 +498,7 @@ extern "C" int func_001498D8(int a, cUnknown149138* state, cUnknown148998* list,
 INCLUDE_ASM("ai/boarderanim", func_001499E0);
 #ifdef SKIP_ASM
 // 90.9%: differing rows checked against the assembly; the choice is stored a little earlier, before the table's
+// Tried storing the choice inside the table index: no change.
 // address is complete.
 extern "C" int func_001499E0(int a, cUnknown149138* state, int c, int d, int e, int f, int g)
 {

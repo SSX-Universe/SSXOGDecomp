@@ -362,7 +362,7 @@ void discReadThread()
 
 INCLUDE_ASM("_Unknown/tu_0018B010", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 89.1%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
+// 89.3%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
 // inside. Tried the loop forms, int and long counters and an inline delay function.
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.

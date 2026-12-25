@@ -399,6 +399,8 @@ extern "C" int SNDPLATFORM_setpitch(int key)
 INCLUDE_ASM("_Unknown/tu_0022B020", func_0022BD38);
 #ifdef SKIP_ASM
 // 96.9%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// The sound library was assembled with -G0 (1/127 built with lui/ori): with `as -G0` this is a match. A
+// configure.py setting, not a source change.
 // Puts a voice into the effect or takes it out, and for a software voice sets how much goes in.
 extern "C" int func_0022BD38(int key)
 {

@@ -160,6 +160,7 @@ void cUnknownPool::destroy()
 INCLUDE_ASM("_Unknown/tu_00145CC8", pop__12cUnknownPool);
 #ifdef SKIP_ASM
 // 99.50%: differing rows checked against the assembly; the behaviour is the same; the two loads of the assert are in the other order
+// Tried Items <= Top in the assertion: no change.
 void* cUnknownPool::pop()
 {
     ASSERT(Top >= Items);

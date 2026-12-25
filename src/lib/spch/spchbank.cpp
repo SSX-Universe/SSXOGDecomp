@@ -118,6 +118,7 @@ void iSPCHBank_AddToQueue(VOXBANKHDR* slot, int value)
 INCLUDE_ASM("lib/spch/spchbank", iSPCHBank_GetSampleTimeInQueue);
 #ifdef SKIP_ASM
 // 96.2%: same logic, checked against the assembly; register choice and instruction order differ
+// Tried break for the return in the loop: much worse.
 int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
 {
     int count = slot->count;
