@@ -475,8 +475,6 @@ extern tPS2TexSlot gTexSlotList[64]; // the slot list
 
 INCLUDE_ASM("render/bxps2tex", layOutMemory__10cPS2TexManiiii);
 #ifdef SKIP_ASM
-// 95.3%: differing rows checked against the assembly; the behaviour is the same; register allocation, stack slots, an empty counting
-// loop retail keeps, and a repeated tail in the last switch; agrees with retail when run (278 trials, 80% covered).
 // Descriptive name.
 static inline bool testFlag(int flags, int flag)
 {
@@ -494,19 +492,13 @@ static inline void printBuckets(const tPS2TexBucket* buckets, int count)
                       buckets[i].NumTextures, buckets[i].NumBlocks);
     }
 }
-#endif
 
-#ifdef SKIP_ASM
-// 95%: induction registers and the loads kept from a few dead tests differ (one lw each of 0x20 and 0x24); the
-// first |= 2 of the bucket flags is folded here.
-// behaviour_diff: the folded |= 2 (the flags are zero there, so ours stores 2), retail's empty count-down over the new
-// array of blocks (its constructor does nothing), a reload of Unknown50 in ours and two induction variables more.
 // Divides the GS memory from a, b blocks long, up among the textures, and uploads the locked ones. c is the start of
 // the 32 bit buffers whose high 8 bits hold 8 bit textures and d their size.
 void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
 {
     if (LoadTextures) {
-        ASSERT(NumTextures <= NumLoadTextures);
+        ASSERT(NumTextures == 0);
         NumTextures = NumLoadTextures;
         NumPalettes = NumLoadPalettes;
         MEM_copy(Textures, LoadTextures, NumLoadTextures * sizeof(tPS2TexEntry));
@@ -542,8 +534,9 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     int blockAddress;
     tPS2TexBucket* buckets = new ("Buckets", 0x10) tPS2TexBucket[NumTextures];
     int numBuckets = 0;
-    int used = 0;
     int slotSize = NumPalettes * 4;
+    int used = 0;
+    ASSERT(slotSize > 0);
     if (NumPalettes < 64) {
         NumSlots = NumPalettes;
     } else {
@@ -551,7 +544,6 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         slotSize = NumSlots * 4;
     }
     available = b - slotSize;
-    // The slot list takes the start of the memory, the blocks follow it.
     blockAddress = a + slotSize;
     debug_printf("uploading textures\n");
 
@@ -572,7 +564,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                 } else if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
                     buckets[j].Flags = BUCKET_TARGET;
                 } else if (Textures[i].LockType == GM_TEXTYPE_LOCKED8H) {
-                    ASSERT(Textures[i].TexelFormat == 0x13);
+                    ASSERT(Textures[i].TexelFormat == 0x13 || Textures[i].TexelFormat == 0x1B);
                     buckets[j].Flags |= BUCKET_LOCKED_HIGH8;
                 }
                 if (Textures[i].TexelFormat == 0x13) {
@@ -595,7 +587,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                 } else if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
                     flags = BUCKET_TARGET;
                 } else if (Textures[i].LockType == GM_TEXTYPE_LOCKED8H) {
-                    ASSERT(Textures[i].TexelFormat == 0x13);
+                    ASSERT(Textures[i].TexelFormat == 0x13 || Textures[i].TexelFormat == 0x1B);
                     flags = BUCKET_LOCKED_HIGH8;
                 }
                 if (Textures[i].TexelFormat == 0x13) {
@@ -618,7 +610,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         }
     }
 
-    ASSERT(numBuckets == 0 || buckets[numBuckets - 1].Size <= available);
+    ASSERT(numBuckets <= 0 || buckets[numBuckets - 1].Size <= available);
     debug_printf("RAW BUCKET INFO\n");
     printBuckets(buckets, numBuckets);
 
@@ -687,6 +679,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                 }
             }
         }
+        ASSERT(best >= 0);
         buckets[best].NumBlocks--;
         used -= buckets[best].Size;
     }
@@ -719,15 +712,19 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     NumFixedBlockSizes = numSpecial;
     debug_printf("SLOT BUCKET INFO\n");
     printBuckets(buckets, numBuckets);
-    NumBlocks = 0;
+    for (int k = 0; k < numBuckets; k++) {
+    }
     int i;
     int j;
+    NumBlocks = 0;
+    int memorySize = numBuckets * sizeof(tPS2TexBlockSize);
     for (i = 0; i < numBuckets; i++) {
+        memorySize += buckets[i].NumBlocks * sizeof(tPS2TexBlock);
         NumBlocks += buckets[i].NumBlocks;
     }
 
     // Lays out the block sizes and, behind them, the blocks.
-    ASSERT(static_cast<int>(numBuckets * sizeof(tPS2TexBlockSize) + NumBlocks * sizeof(tPS2TexBlock)) <= 0x2000);
+    ASSERT(memorySize <= 0x2000);
     char* memory = gTexPoolMemory;
     BlockMemory = reinterpret_cast<int>(memory);
     BlockSizes = reinterpret_cast<tPS2TexBlockSize*>(memory);
@@ -890,77 +887,78 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     }
     UpdateLodSettings();
     for (int i = 0; i < NumTextures; i++) {
-        switch (Textures[i].Kind) {
+        tPS2TexEntry* texture = &Textures[i];
+        switch (texture->Kind) {
         case 0:
         case 2:
-            Textures[i].LodLCM = Settings[0].LodLCM;
-            Textures[i].LodL = Settings[0].LodL;
-            Textures[i].LodK = Settings[0].LodK;
+            texture->LodLCM = Settings[0].LodLCM;
+            texture->LodL = Settings[0].LodL;
+            texture->LodK = Settings[0].LodK;
             break;
         case 1:
-            Textures[i].LodLCM = Settings[2].LodLCM;
-            Textures[i].LodL = Settings[2].LodL;
-            Textures[i].LodK = Settings[2].LodK;
+            texture->LodLCM = Settings[2].LodLCM;
+            texture->LodL = Settings[2].LodL;
+            texture->LodK = Settings[2].LodK;
             break;
         case 3:
-            Textures[i].LodLCM = 1;
-            Textures[i].LodK = 0;
+            texture->LodLCM = 1;
+            texture->LodK = 0;
             break;
         }
     }
     if (D_002852F8.Game) {
         if (MipTextureHigh8 >= 0) {
-            tPS2TexEntry* texture = &Textures[MipTextureHigh8];
-            tPS2TexBlock* block = &Blocks[texture->Block];
-            ASSERT(block->Texture == MipTextureHigh8);
-            ASSERT(texture->TexelFormat == 0x1B);
-            int width = texture->Width >> 6;
-            MipAddresses[0] = block->Address | static_cast<long>(width > 0 ? width : 1) << 14;
+            ASSERT(Textures[MipTextureHigh8].Block >= 0);
+            ASSERT(Blocks[Textures[MipTextureHigh8].Block].Texture == MipTextureHigh8);
+            ASSERT(Textures[MipTextureHigh8].TexelFormat == 0x1B);
+            int width = Textures[MipTextureHigh8].Width >> 6;
+            MipAddresses[0] = Blocks[Textures[MipTextureHigh8].Block].Address | static_cast<long>(width > 0 ? width : 1) << 14;
         }
         if (MipTexture8Bit >= 0) {
-            tPS2TexEntry* texture = &Textures[MipTexture8Bit];
-            tPS2TexBlock* block = &Blocks[texture->Block];
-            ASSERT(block->Texture == MipTexture8Bit);
-            ASSERT(texture->TexelFormat == 0x13);
-            int width = texture->Width >> 6;
-            MipAddresses[1] = block->Address | static_cast<long>(width > 0 ? width : 1) << 14;
+            ASSERT(Textures[MipTexture8Bit].Block >= 0);
+            ASSERT(Blocks[Textures[MipTexture8Bit].Block].Texture == MipTexture8Bit);
+            ASSERT(Textures[MipTexture8Bit].TexelFormat == 0x13);
+            int width = Textures[MipTexture8Bit].Width >> 6;
+            MipAddresses[1] = Blocks[Textures[MipTexture8Bit].Block].Address | static_cast<long>(width > 0 ? width : 1) << 14;
         }
         if (MipTexture32Bit >= 0) {
-            tPS2TexEntry* texture = &Textures[MipTexture32Bit];
-            tPS2TexBlock* block = &Blocks[texture->Block];
-            int width = texture->Width >> 6;
-            MipAddresses[2] = block->Address | static_cast<long>(width > 0 ? width : 1) << 14;
+            ASSERT(Textures[MipTexture32Bit].Block >= 0);
+            ASSERT(Blocks[Textures[MipTexture32Bit].Block].Texture == MipTexture32Bit);
+            ASSERT(Textures[MipTexture32Bit].TexelFormat == 0);
+            int width = Textures[MipTexture32Bit].Width >> 6;
+            MipAddresses[2] = Blocks[Textures[MipTexture32Bit].Block].Address | static_cast<long>(width > 0 ? width : 1) << 14;
         }
         for (int i = 0; i < NumTextures; i++) {
-            switch (Textures[i].Kind) {
+            tPS2TexEntry* texture = &Textures[i];
+            switch (texture->Kind) {
             case 0:
             case 2:
-                Textures[i].NumMipLevels = 1;
-                switch (Textures[i].TexelFormat) {
-                case 0x13:
-                    Textures[i].MipKind = GM_TEXTYPE_LOCKED;
-                    break;
+                texture->NumMipLevels = 1;
+                switch (texture->TexelFormat) {
                 case 0x1B:
-                    Textures[i].MipKind = GM_TEXTYPE_DYNAMIC;
+                    texture->MipKind = GM_TEXTYPE_DYNAMIC;
+                    break;
+                case 0x13:
+                    texture->MipKind = GM_TEXTYPE_LOCKED;
                     break;
                 }
                 break;
             case 1:
-                Textures[i].NumMipLevels = 1;
-                switch (Textures[i].TexelFormat) {
+                texture->NumMipLevels = 1;
+                switch (texture->TexelFormat) {
+                case 0x1B:
+                    texture->MipKind = GM_TEXTYPE_DYNAMIC;
+                    break;
                 case 0x13:
-                    Textures[i].MipKind = GM_TEXTYPE_LOCKED;
+                    texture->MipKind = GM_TEXTYPE_LOCKED;
                     break;
                 case 0:
-                    Textures[i].MipKind = GM_TEXTYPE_LOCKED8H;
-                    break;
-                case 0x1B:
-                    Textures[i].MipKind = GM_TEXTYPE_DYNAMIC;
+                    texture->MipKind = GM_TEXTYPE_LOCKED8H;
                     break;
                 }
                 break;
             case 3:
-                Textures[i].NumMipLevels = 0;
+                texture->NumMipLevels = 0;
                 break;
             }
         }

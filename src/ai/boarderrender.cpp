@@ -2091,12 +2091,6 @@ static inline t3Vector scaled3(const t3Vector& v, float scale)
     return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
 }
 
-static inline t4Vector offsetOf(const t4Matrix& m)
-{
-    return t4Vector(m.Rows[3].Vector.X, m.Rows[3].Vector.Y, m.Rows[3].Vector.Z, m.Rows[3].Vector.W);
-}
-static inline t4Vector offsetOf2(const t4Matrix& m) { return m.Rows[3]; }
-static inline const t4Vector& offsetOf3(const t4Matrix& m) { return m.Rows[3]; }
 // Updates the rider's lighting and effects, and runs the two particle systems at his feet.
 void cBoarderRender::update()
 {
@@ -2127,18 +2121,18 @@ void cBoarderRender::update()
 
             t3Vector toe0;
             t3Vector foot0;
-            foot0 = asVector3(offsetOf(DefaultBones[12]));
-            toe0 = asVector3(offsetOf(DefaultBones[11]));
             t3Vector direction0;
+            foot0 = getMatrixPosition(DefaultBones[12]);
+            toe0 = getMatrixPosition(DefaultBones[11]);
             direction0 = normalized(foot0 - toe0);
             settings.Position = t4Vector(foot0 + scaled3(direction0, 3.0679526f), 1.0f);
             HandParticles[0] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
 
             t3Vector toe1;
             t3Vector foot1;
-            foot1 = asVector3(offsetOf(DefaultBones[8]));
-            toe1 = asVector3(offsetOf(DefaultBones[7]));
             t3Vector direction1;
+            foot1 = getMatrixPosition(DefaultBones[8]);
+            toe1 = getMatrixPosition(DefaultBones[7]);
             direction1 = normalized(foot1 - toe1);
             settings.Position = t4Vector(foot1 + scaled3(direction1, 3.0679526f), 1.0f);
             HandParticles[1] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
@@ -2161,21 +2155,27 @@ void cBoarderRender::update()
             }
             t4Vector back0;
             t4Vector front0;
-            front0 = offsetOf(DefaultBones[12]);
-            back0 = offsetOf(DefaultBones[11]);
             t4Vector heading0;
+            front0 = getMatrixPosition(DefaultBones[12]);
+            back0 = getMatrixPosition(DefaultBones[11]);
             heading0 = !(front0 - back0);
-            D_002852F8.getGame()->ParticleMan->updateSlot(
-                HandParticles[0], front0 + 3.0679526f * heading0, Velocity * (1.0f / 60.0f));
+            {
+                t4Vector position = front0 + 3.0679526f * heading0;
+                t4Vector velocity = Velocity * (1.0f / 60.0f);
+                D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[0], position, velocity);
+            }
 
             t4Vector back1;
             t4Vector front1;
-            front1 = offsetOf(DefaultBones[8]);
-            back1 = offsetOf(DefaultBones[7]);
             t4Vector heading1;
+            front1 = getMatrixPosition(DefaultBones[8]);
+            back1 = getMatrixPosition(DefaultBones[7]);
             heading1 = !(front1 - back1);
-            D_002852F8.getGame()->ParticleMan->updateSlot(
-                HandParticles[1], front1 + 3.0679526f * heading1, Velocity * (1.0f / 60.0f));
+            {
+                t4Vector position = front1 + 3.0679526f * heading1;
+                t4Vector velocity = Velocity * (1.0f / 60.0f);
+                D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[1], position, velocity);
+            }
         }
     }
     if (getUnknown41C(this) == kDriver_Player) {
