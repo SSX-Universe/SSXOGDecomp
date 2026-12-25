@@ -272,7 +272,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     for (int i = 0; i < 4; i++) {
         UnknownB78[i] = new ("cFE3DTrackSelectScreen", 0x10)
             cFE3DTextWidget("Init", D_002C4A10);
-        UnknownB78[i]->Unknown18 = 2;
+        UnknownB78[i]->Unknown18 = static_cast<tBool>(2);
     }
     UnknownB54 = 0;
     switch (gGameData.Unknown166C) {
@@ -536,7 +536,7 @@ void cFE3DTrackSelectScreen::addScreenEntries()
     updateCourseMarks();
     setHelpLists(D_002838A0, D_00283AB8);
     for (i = 0; i < 4; i++) {
-        UnknownB78[i]->Unknown10 = 1;
+        UnknownB78[i]->Unknown10 = kTrue;
     }
     fillList();
     updateModeItems();
@@ -1153,7 +1153,7 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
     Unknown334 = screen;
     Unknown29C = 0;
     Unknown290 = 0;
-    Unknown2C8 = static_cast<tBoardShown>(0);
+    Unknown2C8 = kFalse;
     Unknown2A0 = -1;
     loadChoice();
     Unknown340 = 0;
@@ -1840,7 +1840,7 @@ cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     UnknownBC8 = 0;
     UnknownB3C->Unknown40.setFileManagers(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
     UnknownBA0 = player;
-    UnknownBD4.Unknown18 = 0;
+    UnknownBD4.Unknown18 = kFalse;
     UnknownB38 = 5;
     UnknownB90 = 0;
     UnknownBBC = 0;
@@ -1878,7 +1878,7 @@ void cFE3DCharCustScreen::addScreenEntries()
     addRankingObjects();
     ASSERT(!UnknownB90);
     cFE3DBoardObject* board = new ("3DCharObj", 0x10) cFE3DBoardObject(this, static_cast<char>(UnknownB3C->Unknown46C));
-    board->Unknown2C8 = static_cast<tBoardShown>(1);
+    board->Unknown2C8 = kTrue;
     UnknownB90 = board;
     int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
     UnknownBD4.WideLabel = 0;
@@ -2173,7 +2173,7 @@ void cFE3DCharCustScreen::openItemPopup()
     if (UnknownBC4) {
         cFE3DPopup17A710* popup = new ("CharCust", 0x80000010) cFE3DPopup17A710(UnknownB3C, this, 0, 0, 0, -0x28, 0xF);
         UnknownBC8 = popup;
-        popup->Unknown8 = 0;
+        popup->Unknown8 = kFalse;
         showRanking(this);
         return;
     }
@@ -2777,7 +2777,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E960__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::func_0017E960()
 {
-    Unknown2C8 = static_cast<tBoardShown>(1);
+    Unknown2C8 = kTrue;
 }
 #endif
 
@@ -2785,7 +2785,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E970__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::func_0017E970()
 {
-    Unknown2C8 = static_cast<tBoardShown>(0);
+    Unknown2C8 = kFalse;
 }
 #endif
 

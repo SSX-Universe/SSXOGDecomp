@@ -1069,7 +1069,7 @@ void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
     float scroll = NumAdded * 0.25f;
     NumAdded++;
     particle.Unknown90 = scroll - (static_cast<int>(scroll * (1.0f / 64.0f)) * 64.0f + 32.0f);
-    particle.Unknown9C = static_cast<tCarveBreak>(arg);
+    particle.Unknown9C = static_cast<tBool>(arg);
 }
 #endif
 

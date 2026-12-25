@@ -10,9 +10,6 @@
 // Descriptive name: what the overlay is doing. An enum: retail stores it past loads of ints.
 enum tMCState { kMCState0 };
 
-// Descriptive name. An enum: retail loads other members past its store.
-enum tMCCanDelete { kMCCannotDelete, kMCCanDelete };
-
 // Size 0x174. The virtual functions are declared in the order of the retail vtable (0x002B7A00); their names are
 // this game's addresses.
 class cMCOverlayManager {
@@ -140,7 +137,7 @@ public:
     /* 0x00C */ int Unknown0C;
     /* 0x010 */ int mCanSaveTo;
     /* 0x014 */ int mCanLoadFrom;
-    /* 0x018 */ tMCCanDelete mCanDelete;
+    /* 0x018 */ tBool mCanDelete;
     /* 0x01C */ int mCanCancel;
     /* 0x020 */ int Unknown20; // bytes written
     /* 0x024 */ int Unknown24; // bytes read

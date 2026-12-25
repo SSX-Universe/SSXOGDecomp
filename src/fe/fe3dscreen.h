@@ -18,11 +18,6 @@
 #include "render/unknown295e90.h" // tDrawMatrix
 #include "animation/riderload.h" // tPartFlags
 
-// Descriptive names. Enums: retail moves loads and stores of ints past these members.
-enum tPopupHidden { kPopupShown, kPopupHidden };
-enum tToggleValue { kToggle0, kToggle1 };
-// How a popup's constructor clears its other words (as ints, GCC 2.9 schedules the stores otherwise).
-enum tPopupWord { kPopupWord0, kPopupWord15 = 15 };
 class cFont;
 float getTweenValue(); // fe/fe3dmodule
 class cFE3DWidget;
@@ -312,9 +307,6 @@ public:
 //@methods cFE3DModelView
 };
 
-// Descriptive name. An enum: retail stores it past loads of ints.
-enum tBoardShown { kBoardHidden, kBoardShown };
-
 // Descriptive name: which way the board is turning.
 enum tBoardTurn { kBoardTurnBack = -1, kBoardStill, kBoardTurnOn };
 
@@ -334,7 +326,7 @@ public:
     /* 0x2B0 */ t4Vector Unknown2B0;
     /* 0x2C0 */ int Unknown2C0;
     /* 0x2C4 */ float Unknown2C4;
-    /* 0x2C8 */ tBoardShown Unknown2C8;
+    /* 0x2C8 */ tBool Unknown2C8;
     /* 0x2CC */ char Unknown2CC[0x4];
     /* 0x2D0 */ t4Vector Unknown2D0;
     /* 0x2E0 */ float Unknown2E0;
@@ -380,9 +372,6 @@ public:
 //@methods cFE3DBoardObject
 };
 
-// Descriptive name.
-enum tOverlayAsked { kOverlayIdle, kOverlayAsked };
-
 // The memory card screen's overlay ("FEMCOverlay", vtable 0x2B0358; fe/fe3dmcoverlay).
 class cFE3DMCOverlay : public cMCOverlayManager {
 public:
@@ -391,7 +380,7 @@ public:
     /* 0x17C */ class cFont* Unknown17C; // the module's font
     /* 0x180 */ int Unknown180;
     /* 0x184 */ int Unknown184;
-    /* 0x188 */ tOverlayAsked Unknown188;
+    /* 0x188 */ tBool Unknown188;
     /* 0x18C */ int Unknown18C;
     /* 0x190 */ int Unknown190; // what is saved or loaded
     /* 0x194 */ int Unknown194; // a text id
@@ -438,9 +427,6 @@ public:
 //@methods cFE3DMCOverlay
 };
 
-// Descriptive name: whether the screen's first list is yet to be set.
-enum tScreenEntering { kScreenEntered, kScreenEntering };
-
 // The base of the menu screens (vtable 0x2B0528, 20 slots, vtable pointer at 0x4, size 0xB50; constructor
 // 0x16C3D0, which every screen's constructor calls). The argument it keeps at 0xB3C is the front-end
 // module (the object 0x167648 makes screens for). Descriptive name, after the screens' allocation names.
@@ -459,7 +445,7 @@ public:
     /* 0x550 */ cFE3DModelView Unknown550[2];
     /* 0xB10 */ int UnknownB10;
     /* 0xB14 */ int* UnknownB14[2]; // lists of object ids: groups ending in -1
-    /* 0xB1C */ tScreenEntering UnknownB1C;
+    /* 0xB1C */ tBool UnknownB1C;
     /* 0xB20 */ int UnknownB20; // a bit for each of D_00280EC8's entries
     /* 0xB24 */ int UnknownB24; // frames since the last input
     /* 0xB28 */ const int* UnknownB28; // the help column beside the menu
@@ -615,12 +601,12 @@ class cFE3DWidget {
 public:
     /* 0x00 */ const char* Unknown0; // the label
     /* 0x04 */ const unsigned short* WideLabel; // drawn when Label is 0
-    /* 0x08 */ int Unknown8; // whether it can be selected
-    /* 0x0C */ int UnknownC; // whether it is selected
-    /* 0x10 */ int Unknown10;
+    /* 0x08 */ tBool Unknown8; // whether it can be selected
+    /* 0x0C */ tBool UnknownC; // whether it is selected
+    /* 0x10 */ tBool Unknown10;
     /* 0x14 */ cFont* Font; // of the shadowed texts
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
+    /* 0x18 */ tBool Unknown18;
+    /* 0x1C */ tBool Unknown1C;
     /* 0x20 */ cFE3DWidget* Unknown20; // the next item
 
     cFE3DWidget() {}
@@ -734,7 +720,7 @@ public:
 };
 class cFE3DToggleWidget : public cFE3DWidget {
 public:
-    /* 0x28 */ tToggleValue Unknown28; // the value at the start
+    /* 0x28 */ int Unknown28; // the value at the start
     /* 0x2C */ int* Unknown2C;
     /* 0x30 */ const char* OnLabel;
     /* 0x34 */ const char* OffLabel;
@@ -795,9 +781,6 @@ public:
 //@methods cFE3DModeScreen
 };
 
-// Descriptive name.
-enum tOptionSaving { kOptionIdle, kOptionSaving };
-
 // "FE3DOptionScreen" (vtable 0x2B0D08, size 0xB70; constructor 0x172380).
 class cFE3DOptionScreen : public cFE3DScreen {
 public:
@@ -811,7 +794,7 @@ public:
     void showMenuCursor();
     /* 0xB50 */ struct tFE3DModule* UnknownB50;
     /* 0xB54 */ int UnknownB54;
-    /* 0xB58 */ tOptionSaving UnknownB58;
+    /* 0xB58 */ tBool UnknownB58;
     /* 0xB5C */ int UnknownB5C;
     /* 0xB60 */ cFE3DPopup* UnknownB60; // the popup that is open
     /* 0xB64 */ char UnknownB64[0xC];
@@ -999,8 +982,8 @@ public:
 class cFE3DPopup {
 public:
     /* 0x00 */ int Unknown0; // the number of items
-    /* 0x04 */ tPopupHidden Unknown4;
-    /* 0x08 */ int Unknown8;
+    /* 0x04 */ tBool Unknown4;
+    /* 0x08 */ tBool Unknown8;
     /* 0x0C */ cFE3DWidget* UnknownC; // the first item
     /* 0x10 */ class cFE3DScreen* Unknown10; // the screen it is on
     /* 0x14 */ cFont* Font;
@@ -1157,15 +1140,15 @@ public:
 
 inline cFE3DWidget::cFE3DWidget(const char* label)
 {
-    // Font and Title are stored as words: as pointers GCC 2.9 schedules the stores otherwise (lower match).
+    // Font is cleared as a truth value: as a pointer GCC 2.9 schedules the stores otherwise.
     Unknown0 = label;
     WideLabel = 0;
-    Unknown8 = 1;
-    UnknownC = 0;
-    Unknown10 = 1;
-    *reinterpret_cast<int*>(&Font) = 0;
-    Unknown18 = 1;
-    Unknown1C = 1;
+    Unknown8 = kTrue;
+    UnknownC = kFalse;
+    Unknown10 = kTrue;
+    *reinterpret_cast<tBool*>(&Font) = kFalse;
+    Unknown18 = kTrue;
+    Unknown1C = kTrue;
     Unknown20 = 0;
     init();
 }
@@ -1187,19 +1170,19 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFo
 }
 inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
 {
-    *reinterpret_cast<tPopupWord*>(&Unknown0) = kPopupWord0;
-    *reinterpret_cast<int*>(&Unknown4) = 0;
-    Unknown8 = 1;
+    Unknown0 = 0;
+    Unknown4 = kFalse;
+    Unknown8 = kTrue;
     Unknown10 = screen;
     UnknownC = 0;
     Font = 0;
-    *reinterpret_cast<tPopupWord*>(&Unknown1C) = kPopupWord0;
+    Unknown1C = 0;
     Title = title;
-    *reinterpret_cast<tPopupWord*>(&Unknown2C) = kPopupWord15;
-    *reinterpret_cast<float**>(&Unknown20) = 0;
-    *reinterpret_cast<tPopupWord*>(&Unknown24) = kPopupWord0;
-    *reinterpret_cast<tPopupWord*>(&Unknown28) = kPopupWord0;
-    *reinterpret_cast<tPopupWord*>(&BoxWidth) = kPopupWord0;
+    Unknown2C = 15;
+    Unknown20 = 0;
+    Unknown24 = 0;
+    Unknown28 = 0;
+    BoxWidth = 0;
 }
 
 #endif /* FE_FE3DSCREEN_H */

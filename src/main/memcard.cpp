@@ -48,7 +48,7 @@ cMCOverlayManager::cMCOverlayManager()
     Unknown0C = 0;
     mCanSaveTo = 0;
     mCanLoadFrom = 0;
-    mCanDelete = static_cast<tMCCanDelete>(0);
+    mCanDelete = kFalse;
     Unknown28 = 0;
     Unknown20 = 0;
     mCanCancel = 0;
@@ -504,11 +504,11 @@ void cMCOverlayManager::update()
     Unknown0C = 0;
     mCanSaveTo = 0;
     mCanLoadFrom = 0;
-    mCanDelete = static_cast<tMCCanDelete>(0);
+    mCanDelete = kFalse;
     if (Unknown16C->IsBusy() || (Unknown44 != 0x12 && Unknown44 != 0x20 && Unknown44 != 0x19)) {
         Unknown16C->Update();
         if (Unknown44 == 8 || Unknown44 == 0x1A) {
-            mCanDelete = static_cast<tMCCanDelete>(1);
+            mCanDelete = kTrue;
             int usable = 0;
             if (Unknown16C->IsAvailable(Unknown16C->Device) && !Unknown16C->IsFileSlotBroken(Unknown2C)) {
                 if (!Unknown16C->IsFileSlotDisabled(Unknown2C)) {

@@ -16,4 +16,10 @@ typedef unsigned short     uint16_t;
 typedef unsigned int       uint32_t;
 typedef unsigned long long uint64_t;
 
+#ifdef __cplusplus
+// A truth value in a word (descriptive names). It must be an enum: GCC 2.9 gives each enum an alias set of its own, and
+// retail moves loads and stores of ints past members of this kind.
+enum tBool { kFalse, kTrue };
+#endif
+
 #endif

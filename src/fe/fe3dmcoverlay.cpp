@@ -46,7 +46,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
     Unknown184 = 0;
     Unknown180 = 0;
     Unknown190 = mode;
-    Unknown188 = static_cast<tOverlayAsked>(0);
+    Unknown188 = kFalse;
     Unknown4198 = 0;
     Unknown17C = &module->Unknown400;
     Unknown18C = screen->setKeyRepeat(0);
@@ -440,7 +440,7 @@ void cFE3DMCOverlay::callbackReadStart()
         break;
     case 0:
         Unknown4198 = D_0027BEF4[0];
-        Unknown188 = static_cast<tOverlayAsked>(1);
+        Unknown188 = kTrue;
         ReadData(Unknown4198, 0x290);
         break;
     }
@@ -455,7 +455,7 @@ int cFE3DMCOverlay::callbackReadUpdate(int size)
     if (Unknown190 == 0) {
         if (Unknown188) {
             char* header = Unknown4198;
-            Unknown188 = static_cast<tOverlayAsked>(0);
+            Unknown188 = kFalse;
             int checksum = *reinterpret_cast<int*>(header + 0x288);
             *reinterpret_cast<int*>(header + 0x288) = 0;
             int sum = MEM_checksum(header, 0x290);

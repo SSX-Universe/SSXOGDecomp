@@ -2608,7 +2608,7 @@ void cPopFinishOverlay::updateOverlay()
     for (int i = 0; i < 2; i++) {
         if (Unknown34[i] && --Unknown2C[i] == 0) {
             Unknown34[i] = 0;
-            Unknown3C[i] = kPopHidden;
+            Unknown3C[i] = kFalse;
             Unknown44[i] = 0;
             gViewPopText[i][0] = 0;
             switch (gGameData.Roster.Mode) {
@@ -2623,7 +2623,7 @@ if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
                     if (roster->NumPlayers < 2) {
                         int place = getShowoffMedal(score, roster->Track);
                         if (place != 3) {
-                            Unknown3C[i] = kPopShown;
+                            Unknown3C[i] = kTrue;
                             addPopLine(&D_002B63B8[place], i);
                             addPopLines(kPlacePopLines[place], i);
                             addPopLines(D_002B63E8, i);
@@ -2635,14 +2635,14 @@ if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
             case 2:
             case 8: {
                 cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
-                Unknown3C[i] = kPopShown;
+                Unknown3C[i] = kTrue;
                 addPopLines(kPlacePopLines[rider->RaceRanking], i);
                 addPopLines(D_002B63E8, i);
                 formatTime(rider->estimateFinishTime(), gViewPopText[i]);
                 break;
             }
             case 4: {
-                Unknown3C[i] = kPopShown;
+                Unknown3C[i] = kTrue;
                 cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
                 int place = rider->RaceRanking;
                 int event = func_00154078(&gGameData);

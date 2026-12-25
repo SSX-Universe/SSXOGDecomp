@@ -1185,7 +1185,7 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
         }
         p++;
     }
-    UnknownB1C = static_cast<tScreenEntering>(1);
+    UnknownB1C = kTrue;
     selectEntry(*UnknownB14[side], side);
     highlightEntry(*UnknownB14[side], side);
 }
@@ -1624,7 +1624,7 @@ void cFE3DScreen::selectEntry(int id, int list)
     setCursorObject(id, list);
     highlightEntry(getCursorId(list), list);
     if (UnknownB1C && UnknownB38 != 3) {
-        UnknownB1C = static_cast<tScreenEntering>(0);
+        UnknownB1C = kFalse;
         gpBXAudio->SayFrontEndLine(getSpeechList(), 0);
     }
 }

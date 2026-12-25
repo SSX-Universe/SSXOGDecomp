@@ -57,9 +57,6 @@ public:
     /* 0x1C18 */ char Unknown1C18[8];
 };
 
-// Descriptive name: whether the trail starts again at a particle. An enum: retail stores it past loads of ints.
-enum tCarveBreak { kCarveJoined, kCarveBroken };
-
 // One particle of the second ring (unnamed). Size 0xA0.
 struct tBoardSprayParticle1C20 {
     /* 0x00 */ t4Vector Unknown00[4]; // the points across the trail
@@ -68,7 +65,7 @@ struct tBoardSprayParticle1C20 {
     /* 0x90 */ float Unknown90; // where its texture is along the trail
     /* 0x94 */ float Unknown94; // its age
     /* 0x98 */ char Unknown98[4];
-    /* 0x9C */ tCarveBreak Unknown9C;
+    /* 0x9C */ tBool Unknown9C;
 };
 
 class cCarveSpray {

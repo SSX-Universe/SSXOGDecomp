@@ -56,16 +56,15 @@ void drawWhiteShadowedWideText(void* widget, int x, int y, const unsigned short*
 inline cFE3DNumberWidget::cFE3DNumberWidget(const char* label, int* value, int count, const char* const* names)
     : cFE3DWidget(label)
 {
-    // An enum's load and stores: as ints GCC 2.9 schedules them otherwise.
-    *reinterpret_cast<tPopupWord*>(&Unknown28) = *reinterpret_cast<tPopupWord*>(value);
+    Unknown28 = *value;
     Unknown2C = value;
-    *reinterpret_cast<tPopupWord*>(&Unknown30) = static_cast<tPopupWord>(count);
+    Unknown30 = count;
     Names = names;
 }
 inline cFE3DToggleWidget::cFE3DToggleWidget(const char* label, int* value, const char* onLabel, const char* offLabel)
     : cFE3DWidget(label)
 {
-    Unknown28 = *reinterpret_cast<tToggleValue*>(value);
+    Unknown28 = *value;
     Unknown2C = value;
     OnLabel = onLabel;
     OffLabel = offLabel;
@@ -84,15 +83,15 @@ inline cFE3DListWidget::cFE3DListWidget(const char* label, const char* text, flo
 // The popup and item setters, in line (retail has copies of them further down).
 static inline void setSounds(cFE3DWidget* item, int value)
 {
-    item->Unknown1C = value;
+    item->Unknown1C = static_cast<tBool>(value);
 }
 static inline void setFixed(cFE3DWidget* item, int value)
 {
-    item->Unknown10 = value;
+    item->Unknown10 = static_cast<tBool>(value);
 }
 static inline void setStays(cFE3DWidget* item, int value)
 {
-    item->Unknown18 = value;
+    item->Unknown18 = static_cast<tBool>(value);
 }
 static inline void setFont(cFE3DPopup* popup, cFont* font)
 {
@@ -223,7 +222,7 @@ cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
 {
     UnknownB50 = module;
     UnknownB38 = 7;
-    UnknownB58 = static_cast<tOptionSaving>(0);
+    UnknownB58 = kFalse;
     UnknownB60 = 0;
     UnknownB54 = 0;
     UnknownB5C = gGameData.takeSoundOptions();
@@ -359,7 +358,7 @@ int cFE3DOptionScreen::process()
                 break;
             }
             if (!UnknownB60) {
-                UnknownB58 = static_cast<tOptionSaving>(0);
+                UnknownB58 = kFalse;
                 showMenuCursor();
                 releasePulse();
                 showEntries(0);
@@ -398,7 +397,7 @@ int cFE3DOptionScreen::process()
     if (buttons & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
         tFE3DModule* module = UnknownB50;
-        UnknownB58 = static_cast<tOptionSaving>(1);
+        UnknownB58 = kTrue;
         switch (getCursorId(module->Unknown46C)) {
         case 0x100:
         case 0x16C:
@@ -547,7 +546,7 @@ void cFE3DWidget::selectItem(int index)
     cFE3DWidget* item = this;
     do {
         if (item->Unknown8) {
-            item->UnknownC = index == 0;
+            item->UnknownC = static_cast<tBool>(static_cast<int>(index == 0));
             index--;
         }
         item = item->Unknown20;
@@ -1888,7 +1887,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00177050__10cFE3DPopup);
 #ifdef SKIP_ASM
 void cFE3DPopup::func_00177050()
 {
-    Unknown8 = 0;
+    Unknown8 = kFalse;
 }
 #endif
 
@@ -1896,7 +1895,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00177058__10cFE3DPopup);
 #ifdef SKIP_ASM
 void cFE3DPopup::func_00177058()
 {
-    Unknown8 = 1;
+    Unknown8 = kTrue;
 }
 #endif
 
@@ -2176,7 +2175,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", func_00177698__11cFE3DWidgeti);
 #ifdef SKIP_ASM
 void cFE3DWidget::func_00177698(int value)
 {
-    Unknown1C = value;
+    Unknown1C = static_cast<tBool>(value);
 }
 #endif
 
@@ -2208,7 +2207,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", setHighlightStyle__11cFE3DWidgeti);
 #ifdef SKIP_ASM
 void cFE3DWidget::setHighlightStyle(int value)
 {
-    Unknown10 = value;
+    Unknown10 = static_cast<tBool>(value);
 }
 #endif
 
@@ -2232,7 +2231,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", enableSelect__11cFE3DWidget);
 #ifdef SKIP_ASM
 void cFE3DWidget::enableSelect()
 {
-    Unknown8 = 1;
+    Unknown8 = kTrue;
 }
 #endif
 
@@ -2240,7 +2239,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", disableSelect__11cFE3DWidget);
 #ifdef SKIP_ASM
 void cFE3DWidget::disableSelect()
 {
-    Unknown8 = 0;
+    Unknown8 = kFalse;
 }
 #endif
 
@@ -2266,7 +2265,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", setAlign__11cFE3DWidgeti);
 #ifdef SKIP_ASM
 void cFE3DWidget::setAlign(int value)
 {
-    Unknown18 = value;
+    Unknown18 = static_cast<tBool>(value);
 }
 #endif
 
@@ -2308,12 +2307,12 @@ cFE3DWidget::cFE3DWidget(const unsigned short* label)
 {
     Unknown0 = 0;
     WideLabel = label;
-    Unknown8 = 1;
-    UnknownC = 0;
-    Unknown10 = 1;
+    Unknown8 = kTrue;
+    UnknownC = kFalse;
+    Unknown10 = kTrue;
     *reinterpret_cast<int*>(&Font) = 0;
-    Unknown18 = 1;
-    Unknown1C = 1;
+    Unknown18 = kTrue;
+    Unknown1C = kTrue;
     Unknown20 = 0;
     init();
 }
