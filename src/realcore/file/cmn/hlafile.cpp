@@ -81,11 +81,13 @@ inline REQUESTSTRUCTtag* queuefetch(REQUESTQUEUE* queue)
 }
 inline void newrequestid(REQUESTSTRUCTtag* req)
 {
-    requestidcounter += 0x100;
-    if (requestidcounter == 0) {
-        requestidcounter = 0x100;
+    int id = requestidcounter + 0x100;
+    if (id != 0) {
+        requestidcounter = id;
+    } else {
+        requestidcounter = id = 0x100;
     }
-    req->id = (req->id & 0xFF) | requestidcounter;
+    req->id = (req->id & 0xFF) | id;
 }
 inline REQUESTSTRUCTtag* locaterequest(int id)
 {
@@ -266,7 +268,7 @@ void ASYNCFILE_restore(void)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_load__FPCci);
 #ifdef SKIP_ASM
-// 84.6%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 85.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Starts a load of a whole file into a new buffer; returns the request's id, or 0.
 int ASYNCFILE_load(const char* name, int memtype)
 {
@@ -294,7 +296,7 @@ int ASYNCFILE_load(const char* name, int memtype)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_loadat__FPCcPvi);
 #ifdef SKIP_ASM
-// 92.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 96.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
 {
     REQUESTSTRUCTtag* req = queuefetch(&freequeue);
@@ -325,7 +327,7 @@ int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_read__FiiPvi);
 #ifdef SKIP_ASM
-// 86.5%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 89.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads size bytes at offset from a file that is already open, as a request.
 int ASYNCFILE_read(int handle, int offset, void* data, int size)
 {
