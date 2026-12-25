@@ -28,7 +28,6 @@ static inline void setClearColour(tRGB colour)
 }
 extern cPadCache D_00285290;
 extern int D_002C5BA4;
-extern int D_002C48B0;
 extern int D_002C4664;
 extern int D_002C4668;
 extern int D_002C466C;
@@ -406,7 +405,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     UnknownB38 = 4;
     UnknownB90 = 0;
     UnknownBA8 = D_002852F8.Unknown6DC;
-    D_002C48B0 = 0;
+    D_002C4910 = 0;
     UnknownBA4 = new ("CharSel", 0x80000010) cFE3DPopup17A710(UnknownB3C, this, 1, 1, 0, -0x28, 0xF);
 }
 #endif
@@ -429,7 +428,7 @@ void cFE3DCharSelScreen::func_00171688(int player, cFE3DBoardObject* board)
     if (id != UnknownB3C->func_00168268(player)) {
         D_0027A598.func_001540A8(player, id);
         func_0017C308();
-        D_002C48B0 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
+        D_002C4910 = func_0016F2D8(func_0016F348(UnknownB3C->Unknown46C), UnknownB3C->Unknown46C);
         board->func_0017BE90();
         board->func_0017AF68();
     }

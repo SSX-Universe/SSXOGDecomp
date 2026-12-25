@@ -114,7 +114,7 @@ public:
 extern "C" int func_001E9718(void* loader, cBoarder* rider, int flag, tPartFlags flags);
 extern tRiderDef D_0027C380[];
 extern tRiderCourseDefs D_0027C920[];
-extern int D_002C4920;
+extern int D_002C4910;
 extern int D_00283E88[];
 extern int D_00283EC0[];
 // A colour set up at its first use; descriptive name.
@@ -389,7 +389,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
         UnknownB74 = -10;
         func_001783C8(this, 2);
     } else {
-        UnknownB74 = -10 - (UnknownB6C * 12 >> 1);
+        UnknownB74 = -10 - (UnknownB6C * 18 >> 1);
         func_001783C8(this, D_002C4A00);
     }
 }
@@ -1555,7 +1555,7 @@ void cFE3DBoardObject::func_0017AF68()
     boarder->func_00105050(0, reinterpret_cast<tAIUnknownEntry*>(entry));
     Unknown2A0 = func_001E9718(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40, boarder, 1,
                                *reinterpret_cast<tPartFlags*>(&Unknown294));
-    Unknown29C = D_002C4920;
+    Unknown29C = D_002C4910;
 }
 #endif
 
