@@ -3149,7 +3149,7 @@ void cReplay::finishSave()
 
 INCLUDE_ASM("replay/replay", writeReplaySetup);
 #ifdef SKIP_ASM
-// 85.2%: checked against the assembly; register use
+// 86.6%: checked against the assembly; register use
 // Writes everything but the frames and the input of a save to *data, moving it past them.
 extern "C" void writeReplaySetup(cReplay* replay, char** data)
 {
@@ -3166,9 +3166,8 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
     }
     *data = reinterpret_cast<char*>(header + 1);
     header->Version = 0x12300003;
-    ASSERT(replay);
     for (int owner = 0; owner < 4; owner++) {
-        for (int j = 0; j < replay->NumHighlights[owner]; j++) {
+        for (int j = 0; j < (*(replay->NumHighlights + owner)); j++) {
             replay->Highlights[owner][j]->save(data);
         }
     }

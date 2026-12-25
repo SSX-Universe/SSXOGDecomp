@@ -1172,12 +1172,13 @@ int cGameData::raiseStat(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", lowerStat__9cGameDataii);
 #ifdef SKIP_ASM
-// 66.29%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
+// 74.5%: checked against the assembly; the behaviour is the same; registers, and the order of the loads around the
 // two divisions
 int cGameData::lowerStat(int player, int stat)
 {
     int index = findSlot(player);
-    tRiderCareer* career = Slots[index].Career;
+    tRiderCareer* career = (*(Slots + index)).Career;
+    ASSERT(this);
     if (Unknown1A10[index][stat] < Unknown1990[index][stat]) {
         Unknown1970[index]++;
         Unknown1990[index][stat]--;

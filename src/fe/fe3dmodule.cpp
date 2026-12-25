@@ -188,7 +188,7 @@ int tweenInt(int from, int to)
 
 INCLUDE_ASM("fe/fe3dmodule", __11tFE3DModule);
 #ifdef SKIP_ASM
-// 28.7%: checked against the assembly; the same final values; retail builds the camera at 0x374 as a member object
+// 34.3%: checked against the assembly; the same final values; retail builds the camera at 0x374 as a member object
 // (first 1.6 at 0x38C and zeroes, overwritten by the body) before the fonts, so most code is in another order
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
 tFE3DModule::tFE3DModule()
@@ -219,7 +219,8 @@ tFE3DModule::tFE3DModule()
     Unknown4EC = 0;
     Unknown47C[0] = 0;
     Unknown47C[1] = 0;
-    Unknown474[0] = 0;
+    (*(Unknown474 + 0)) = 0;
+    ASSERT(this);
     Unknown474[1] = 0;
     Unknown470 = 0;
     Unknown360 = -1;

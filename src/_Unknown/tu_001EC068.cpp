@@ -512,7 +512,7 @@ void tUnknown1EF6C0::draw(tUnknown1EF560Owner* owner)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", drawUntextured__14tUnknown1EF6C0P19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
-// 45.8%: checked against the assembly; retail holds the two packet words and the draw state's members in saved registers
+// 47.9%: checked against the assembly; retail holds the two packet words and the draw state's members in saved registers
 void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
 {
     tUnknown1EBC68* self = reinterpret_cast<tUnknown1EBC68*>(this);
@@ -526,7 +526,8 @@ void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
             if (entry->Flags & 1) {
                 unsigned long* tail = entry->Unknown10;
                 tail[1] = first;
-                tail[0] = 0;
+                (*(tail + 0)) = 0;
+                ASSERT(this);
                 unsigned long* start = D_002913B0.VifPtr;
                 D_002913B0.VifPtr = start + 4;
                 start[1] = 0;
