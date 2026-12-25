@@ -4406,6 +4406,128 @@ void cSaveOverlay::func_001B4D90()
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B4E90);
+#ifdef SKIP_ASM
+// 76.0%: registers; retail also reads the card's slot number before it and does not use it
+void func_0016C040(cPS2MemCard* card, unsigned short* name);
+// Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
+extern "C" void func_001B4E90(cSaveOverlay* overlay)
+{
+    tARGB normal(1.0f, 1.0f, 1.0f, 1.0f);
+    tARGB faded(0.5f, 1.0f, 1.0f, 1.0f);
+    tARGB chosen(1.0f, 1.0f, 0.8203125f, 0.0f);
+    tARGB bar(0.7f, 40.0f / 256.0f, 75.0f / 256.0f, 200.0f / 256.0f);
+    if (overlay->cMCOverlayManager::Unknown44 != 8) {
+        normal = tARGB(1.0f, 0.4f, 0.4f, 0.4f);
+        chosen = tARGB(0.4f, 1.0f, 0.8203125f, 0.0f);
+        bar = tARGB(0.4f, 40.0f / 256.0f, 75.0f / 256.0f, 200.0f / 256.0f);
+    }
+    cFont* font = D_002852F8.getGame()->MenuFont;
+
+    D_00295E90.func_0011ED18(0xB);
+    D_00295E90.func_0011ED48(3);
+    D_00295E90.func_0011ECF8(1);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.setColour(1.0f, 0.0f, 0.0f, 0.0f);
+    D_0028AD30.func_0019F6D8(0.0f, 0.0f, 383.0f, 48.0f);
+    D_00295E90.func_0011ED18(0xC);
+    D_0028AD30.func_00176E38(normal);
+    D_0028AD30.func_0019F6D8(0.0f, 48.0f, 512.0f, 1.0f);
+
+    tOverlayPicture* edge = func_001A8DF8(overlay, 0x54);
+    func_001A90B8(overlay, 0x4D, 0xB, 256.0f, 48.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 2, 256.0f, 48.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 0xD, 384.0f, 49.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 4, 385.0f, 49.0f, edge->Unknown08, 1.0f);
+    func_001A90B8(overlay, 0x4D, 0xB, 512.0f - edge->Unknown08, 48.0f, edge->Unknown08, 1.0f);
+
+    tARGB clear(0.0f, 1.0f, 1.0f, 1.0f);
+    D_00295E90.func_0011ECD8(-1, 1);
+    D_0028AD30.func_0019FF30(256.0f, 48.0f, 256.0f, 360.0f, normal, clear);
+    D_0028AD30.func_0019FE18(385.0f, 0.0f, 385.0f, 43.2f);
+    D_0028AD30.func_0019FF30(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
+
+    D_00295E90.func_0011ED18(0xD);
+    font->textf(1.3f, 38.4f, 19.2f, text(overlay->Unknown17C));
+
+    // The results of these are not used.
+    switch (overlay->cMCOverlayManager::Unknown16C->func_00211DA0()) {
+    case 1:
+        text(0x98);
+        break;
+    case 2:
+        text(0x7A);
+        break;
+    case 3:
+        text(0x99);
+        break;
+    }
+    unsigned short line[0x40];
+    func_0019A8F0(line, "%s %d", text(0x84), *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0xC) + 1);
+    int width = font->textExtent(line, 0, 1.0f);
+    D_0028AD30.func_00176E38(normal);
+    font->func_001A1368(128.0f - width * 0.5f, 67.2f, line);
+
+    unsigned short name[0x80];
+    func_0016C040(overlay->cMCOverlayManager::Unknown16C, name);
+    int nameWidth = font->textExtent(name, 0, 0.8f);
+    D_0028AD30.func_00176E38(normal);
+    font->func_001A1578(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);
+
+    D_00295E90.func_0011ED18(0xE);
+    float y = 168.0f;
+    unsigned short title[0x80];
+    for (int i = 0; i < *reinterpret_cast<int*>(reinterpret_cast<char*>(overlay->cMCOverlayManager::Unknown16C) + 0x10); i++) {
+        overlay->func_001D9548(i, title);
+        if (i == overlay->cMCOverlayManager::Unknown2C) {
+            if (func_0019A7C0(title)) {
+                D_00295E90.func_0011ED18(0xA);
+                D_00295E90.func_0011ECD8(-1, 1);
+                D_0028AD30.func_00176E38(bar);
+                D_0028AD30.func_0019F6D8(217.6f, y - 10.56f, 292.4f, 36.0f);
+                D_00295E90.func_0011ED18(0xE);
+                D_0028AD30.func_00176E38(chosen);
+            }
+        }
+        // (retail too sets this over the chosen colour)
+        D_0028AD30.func_00176E38(normal);
+        func_0019A8F0(line, "%d", i + 1);
+        font->func_001A1368(230.4f, y, line);
+        font->func_001A1368(288.0f, y, title);
+        y += 36.0f;
+    }
+
+    const unsigned short* first = text(0x7C);
+    const unsigned short* third = text(0x79);
+    const unsigned short* second = text(0x7B);
+    D_00295E90.func_0011ECD8(-1, 1);
+    float step = font->MaxCharHeight + 4.0f;
+    float y1 = step * 2.0f + 340.8f;
+    float y2 = step * 4.0f + 340.8f;
+    float y3 = step * 3.0f + 340.8f;
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown0C ? normal : faded);
+    font->func_001A1368(531.2f, y1, first);
+    y1 += -2.0f;
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown14 ? normal : faded);
+    font->func_001A1368(531.2f, y2, second);
+    y2 += -2.0f;
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown18 ? normal : faded);
+    font->func_001A1368(531.2f, y3, third);
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown0C ? normal : faded);
+    y3 += -2.0f;
+    func_001A90B8(overlay, 0x58, 0, 503.2f, y1, 1.0f, 1.0f);
+    D_0028AD30.func_00176E38(overlay->cMCOverlayManager::Unknown14 ? normal : faded);
+    func_001A90B8(overlay, 0x56, 0, 503.2f, y2, 1.0f, 1.0f);
+    D_0028AD30.func_00176E38(normal);
+    func_001A90B8(overlay, 0x57, 0, 503.2f, y3, 1.0f, 1.0f);
+
+    if (overlay->cMCOverlayManager::Unknown44 != 8) {
+        D_00295E90.func_0011ED48(3);
+        D_00295E90.func_0011ECD8(-1, 1);
+        D_0028AD30.setColour(0.8f, 0.0f, 0.0f, 0.0f);
+        D_0028AD30.func_0019F6D8(0.0f, 0.0f, 640.0f, 480.0f);
+    }
+}
+#endif
 
 INCLUDE_ASM("ui/overlayman", func_001B5750__12cSaveOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
