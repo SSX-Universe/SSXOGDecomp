@@ -605,8 +605,8 @@ void cHUDOverlay::renderBack()
     if (D_002852F8.getGame()->LessonMan && !isLessonRiding(D_002852F8.getGame()->LessonMan)) {
         return;
     }
-    float scaleX = 640.0f / D_002913B0.Unknown240;
-    float scaleY = 480.0f / D_002913B0.Unknown244;
+    float scaleX = 640.0f / D_002913B0.FrameWidth;
+    float scaleY = 480.0f / D_002913B0.FrameHeight;
     for (int i = 0; i < D_002852F8.getGame()->NumViews; i++) {
         selectLayout(i);
         tGameView* view = &D_002852F8.getGame()->Views[i];
@@ -633,8 +633,8 @@ void cHUDOverlay::renderFront()
         return;
     }
     D_00295E90.SetDrawLayer(5);
-    float scaleX = 640.0f / D_002913B0.Unknown240;
-    float scaleY = 480.0f / D_002913B0.Unknown244;
+    float scaleX = 640.0f / D_002913B0.FrameWidth;
+    float scaleY = 480.0f / D_002913B0.FrameHeight;
     for (int i = 0; i < D_002852F8.getGame()->NumViews; i++) {
         selectLayout(i);
         tGameView* view = &D_002852F8.getGame()->Views[i];

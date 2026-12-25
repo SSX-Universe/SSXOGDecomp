@@ -123,19 +123,6 @@ extern int gNumNews; // how many of gNews there are
 extern int gNewRecords[]; // the first word of gNewRecords[0], the rider index (main/gamedata)
 
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
-class tPartFlags {
-public:
-    void func_001E93D8();
-    void func_001E93F0();
-    void func_001E9428();
-    void func_001E9448();
-
-    int Unknown0;
-};
-
-extern "C" int queueRiderLoad(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
-void func_001E9510(tUnknown1E8970* loader, int flags);
-extern "C" void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void debug_printf(const char* format, ...);
 extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai);
 extern "C" int func_00154078(cGameData* table);
@@ -309,7 +296,7 @@ void cAI::resetRace(int load, int restart)
             IsLoading = 1;
             if (!HasNewEntries && !IsRestart) {
                 for (int i = 0; i < settings.Race.Count; i++) {
-                    BoarderLoad.initRiderTextures(reinterpret_cast<char*>(Boarders[i]), 1);
+                    BoarderLoad.initRiderTextures(Boarders[i], 1);
                 }
             }
         } else {

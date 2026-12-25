@@ -543,7 +543,7 @@ void cFont::text(float x, float y, const char* str, float scale)
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
     D_002913B0.VifPtr = out + 2;
-    D_002913B0.Unknown08->AddDMA(start, out, 0);
+    D_002913B0.mDrawStateMan->AddDMA(start, out, 0);
 }
 #endif
 
@@ -613,7 +613,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
     D_002913B0.VifPtr = out + 2;
-    D_002913B0.Unknown08->AddDMA(start, out, 0);
+    D_002913B0.mDrawStateMan->AddDMA(start, out, 0);
 }
 #endif
 

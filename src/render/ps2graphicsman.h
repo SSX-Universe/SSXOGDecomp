@@ -13,6 +13,10 @@
 #include "math/vector2.h"
 #include "shape.h"
 
+struct tARGB;
+class tParticleEmitter;
+struct tSnowBoxData;
+
 class cPS2TexMan;
 class cPS2DrawStateMan;
 class cBezierMan;
@@ -22,22 +26,13 @@ class cPS2GraphicsMan;
 class cFont;
 class cGridMesh;
 struct tBxVertex;
-struct tParticleEmitter;
 struct tCharModel;
 class cBoarderModel;
-struct tSnowBoxData;
-struct tARGB;
 struct tMdfBlendedMatrix;
 class cBoarderModelPart;
 struct tInstanceRecord;
 struct tModelRecord;
 struct tMeshQuadRecord;
-
-// What cPS2GraphicsMan::Unknown640 holds (unnamed): 1 with one view, 0 with two or more.
-enum tUnknown640 {
-    kUnknown640_0 = 0,
-    kUnknown640_1 = 1,
-};
 
 // How the picture is fitted to the TV (SSX 3's, from the PSP names).
 enum GMDisplayFormat {
@@ -73,12 +68,11 @@ struct tMeshQuadRecord {
     /* 0x28 */ tMeshQuadContext** Contexts;
 };
 
-// One display mode (stride 0x94 in Tricky; SSX 3's is 0xA4). The name comes first; GetScreenWidth and
-// GetScreenHeight read the frame size.
+// One display mode (0x94 bytes; SSX 3's is 0xA4). The name comes first.
 struct tDisplayMode {
     /* 0x00 */ char Name[0x80];
-    /* 0x80 */ unsigned int FrameWidth;
-    /* 0x84 */ unsigned int FrameHeight;
+    /* 0x80 */ int FrameWidth;
+    /* 0x84 */ int FrameHeight;
     /* 0x88 */ int FramePSM; // 0 is a 32 bit frame buffer, 1 is 24 bit
     /* 0x8C */ int ZPSM; // 0x31 is a 24 bit z buffer
     /* 0x90 */ int Interlace;
@@ -196,35 +190,6 @@ public:
     /* 0x54 */ tGraphicsNode* Node; // the node in the graphics manager's pool that DeleteGridMesh frees
 };
 
-// The state of one GS draw call that the draw state manager (render/bxps2tex.h) compares and caches (0x1C bytes; the
-// vtable pointer is at 0x18, its one virtual resets the state). Only the offsets are known. Which members are
-// bit-fields shows in the order the compiler stores them against the bool flags (they do not alias, plain bytes do).
-class tPS2DrawState {
-public:
-    void func_001EA138();
-    virtual void func_001C71B0(); // resets every field to its default, 0xFFFF the two at 8 and 0xA
-    /* 0x00 */ unsigned long* ShaderPacket; // the packet that sets the shader up, 0 for none
-    /* 0x04 */ unsigned short AlphaSortKey;
-    /* 0x06 */ int AlphaReference : 16;
-    /* 0x08 */ short Texture0;
-    /* 0x0A */ short Texture1;
-    /* 0x0C */ unsigned char FixAlpha0;
-    /* 0x0D */ unsigned char FixAlpha1;
-    /* 0x0E */ unsigned int AlphaSort : 8;
-    /* 0x0F */ unsigned int DrawLayer : 8;
-    /* 0x10 */ unsigned int Shader : 8; // the shader: which microprogram draws (its stores alias the ints, unlike a byte's)
-    /* 0x11 */ unsigned int DepthMask : 8;
-    /* 0x12 */ unsigned int DepthTest : 8;
-    /* 0x13 */ unsigned int AlphaTest : 8;
-    /* 0x14 */ unsigned char TextureClamp0;
-    /* 0x15 */ unsigned int BlendMode0 : 8;
-    /* 0x16 */ unsigned int TextureClamp1 : 8;
-    /* 0x17 */ unsigned int BlendMode1 : 8;
-};
-
-// The draw state the manager keeps in a stack (Tricky's, 0x1C bytes; SSX 3's is 0x14) is the draw state manager's.
-typedef tPS2DrawState tDrawState;
-
 // The GS DIMX register: a 4x4 dither matrix of 3-bit entries, each followed by a reserved bit (as in SSX 3).
 struct tGS_DIMX {
     unsigned long DM00 : 3;
@@ -275,436 +240,6 @@ struct tLightMats {
     /* 0x40 */ t4Matrix Matrix1;
 };
 
-// A viewport's projection (descriptive names; an enum because its store doesn't alias the graphics manager's ints).
-enum eProjection {
-    PROJECTION_PERSPECTIVE = 0,
-    PROJECTION_ORTHOGRAPHIC = 1
-};
-
-// One entry of the viewport stack (0x34 bytes; the PS2 build of SSX 3 has a larger one).
-struct tViewportEntry {
-    /* 0x00 */ eProjection Projection;
-    /* 0x04 */ float WindowX;
-    /* 0x08 */ float WindowY;
-    /* 0x0C */ float WindowW;
-    /* 0x10 */ float WindowH;
-    /* 0x14 */ float NearZ;
-    /* 0x18 */ float FarZ;
-    /* 0x1C */ float FOV;
-    /* 0x20 */ float ZBias; // SSX 3's name
-    /* 0x24 */ float Left; // the orthographic bounds
-    /* 0x28 */ float Top;
-    /* 0x2C */ float Right;
-    /* 0x30 */ float Bottom;
-};
-
-// The state of a packet buffer (descriptive names; an enum because DrawFrame's store doesn't alias the manager's ints).
-enum eVifBufState {
-    VIFBUF_FREE = 0,
-    VIFBUF_FILLING = 1,
-    VIFBUF_READY = 2,  // queued for the render thread
-    VIFBUF_SENDING = 3 // its DMA is running
-};
-
-// The graphics manager's interface, abstract but for a few functions (slots 1 to 98; the derived class describes them).
-// Tricky's has only 0x14 bytes before the derived class's members, the vtable pointer sits at 0x10.
-class cGraphicsMan {
-public:
-    /* 0x00 */ char Unknown00[0x10];
-    // vtable pointer at 0x10
-    virtual ~cGraphicsMan();
-    virtual void Init() = 0;
-    virtual void Purge() = 0;
-    virtual cBezierMan* func_001EA068() = 0;
-    virtual bool SetDisplayMode(int mode) = 0;
-    virtual int SetDisplayMode(int width, int height, int colourBits, int zBits) = 0;
-    virtual int GetDisplayMode(int width, int height, int colourBits, int zBits) = 0;
-    virtual int GetDisplayMode() = 0;
-    virtual const char* GetDisplayModeName(int mode) = 0;
-    virtual int GetNumDisplayModes() = 0;
-    virtual unsigned int GetScreenWidth() = 0;
-    virtual unsigned int GetScreenHeight() = 0;
-    virtual void SetScreenClearColour(const tRGB& colour) = 0;
-    virtual bool IsRenderReady() { return true; }
-    virtual bool IsRenderIdle() { return true; }
-    virtual void DrawFrame() = 0;
-    virtual void PushViewport() = 0;
-    virtual void PopViewport() = 0;
-    virtual void SetViewportWindow(float x, float y, float w, float h) = 0;
-    virtual void SetViewportWindow(const tViewportWindow& window) = 0;
-    virtual void SetViewportPerspective(float fov, float nearZ, float farZ) = 0;
-    virtual void SetViewportOrthographic(float left, float top, float right, float bottom, float nearZ, float farZ) = 0;
-    virtual void SetViewportZBias(float bias, const t4Vector& pos) = 0;
-    virtual tViewportWindow GetViewportWindow() = 0;
-    virtual float GetViewportFOV() = 0;
-    virtual void GetViewportPerspective(float& fov, float& nearZ, float& farZ) = 0;
-    virtual void PushView() = 0;
-    virtual void PopView() = 0;
-    virtual void SetView(float xAngle, float zAngle, float yAngle, const t4Vector& position) = 0;
-    virtual void SetView(const t4Matrix& view) = 0;
-    virtual const t4Matrix& GetView() = 0;
-    virtual void AppendView(const t4Matrix& view) = 0;
-    virtual void IdentityView() = 0;
-    virtual void TranslateView(const t4Vector& translation) = 0;
-    virtual void RotateView(float angle, const t4Vector& axis) = 0;
-    virtual void SetTVDisplayFormat(GMDisplayFormat format) = 0;
-    virtual void SetTVDisplayFormat(const tTVDisplayFormat& format) = 0;
-    virtual const tTVDisplayFormat& GetTVDisplayFormat() = 0;
-    virtual void func_001E1088(int value) = 0;
-    virtual void func_001E1090() = 0;
-    virtual void func_001E10B0() = 0;
-    virtual int AddTexture(const SHAPE* shape, const char* name, eGMTexLockType lockType) = 0;
-    virtual int AddTexture(const char* data, const char* name, unsigned int width, unsigned int height, unsigned int
-                           mipLevels, int texelFormat, int clutFormat, const char* clut, eGMTexLockType lockType) =
-                           0;
-    virtual void SetNewTextureData(int textureId, const SHAPE* shape) = 0;
-    virtual void SetNewTextureData(int textureId, const char* data, const char* clut) = 0;
-    virtual int AddLockedFrameTexture(int width, int height, int texelFormat) = 0;
-    virtual bool LockFrameToTexture(int textureId) = 0;
-    virtual bool RestoreFrameLock() = 0;
-    virtual void ShadowClearLockTexture(int textureId, const tARGB& colour) = 0;
-    virtual unsigned int GetTextureWidth(int textureId) = 0;
-    virtual unsigned int GetTextureHeight(int textureId) = 0;
-    virtual void func_001E9698() = 0;
-    virtual void func_001E9670() = 0;
-    virtual void func_001E9628() = 0;
-    virtual void func_001E9508(const tDrawStateSettings& settings) = 0;
-    virtual void func_001E94E8(int value) = 0;
-    virtual void func_001E9478(int value, int value2, float f) = 0;
-    virtual void func_001E9458(int value) = 0;
-    virtual int func_001E9448() = 0;
-    virtual void func_001E9418(int value) = 0;
-    virtual void func_001E93E8(int value, int value2) = 0;
-    virtual void SetTexture(int textureId, unsigned int context) = 0;
-    virtual void func_001E9338(int value, int selector) = 0;
-    virtual void func_001E91E8(int mode, int selector) = 0;
-    virtual unsigned char func_001EA008() = 0;
-    virtual unsigned char func_001E9FF8() = 0;
-    virtual void SetLightMats(const tLightMats& mats) = 0;
-    virtual void DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown) = 0;
-    virtual cGridMesh* CreateGridMesh(int width, int height, int flags) = 0;
-    virtual int DeleteGridMesh(cGridMesh* mesh) = 0;
-    virtual void RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown) = 0;
-    virtual void DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
-                            const t2Vector& uv1, const tARGB& colour) = 0;
-    virtual void DrawString3D(cFont& font, float x, float y, const char* text, float scaleX, float scaleY, float
-                              scaleU, float scaleV, const tARGB& colour, float z) = 0;
-    virtual void DrawString3D(cFont& font, float x, float y, const unsigned short* text, float scaleX, float scaleY,
-                              float scaleU, float scaleV, const tARGB& colour, float z) = 0;
-    virtual void RenderParticleEmitter(const tParticleEmitter& emitter) = 0;
-    virtual void RenderSnowBoxFlakes(const tSnowBoxData& data) = 0;
-    virtual void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail) = 0;
-    virtual int GetOutCode(const t4Vector& pos) = 0;
-    virtual t4Vector GetScreenCoord(const t4Vector& pos) = 0;
-    virtual int func_001E1B10(const t4Vector& min, const t4Vector& max) = 0;
-    virtual int ClipBoundBox(const t4Vector& min, const t4Vector& max, const t4Matrix& transform) = 0;
-    virtual int func_001E1E68(const t4Vector& min, const t4Vector& max) = 0;
-    virtual int func_001EA300() { return 0; }
-    virtual int func_001EA2F8() { return 0; }
-    virtual void RenderModel(const tModelRecord* model, const tMaterialBlockRecord* materials,
-                             const t4Matrix& transform, const t4Matrix* texMats, const t4Matrix* animMats,
-                             const t2Vector* uvOffset) = 0;
-    virtual void func_001E2948(const tMeshQuadRecord* mesh, t3Vector* verts, t3Vector* normals, t2Vector* uvs) = 0;
-    virtual void SetShinyBoarder(bool) {}
-    virtual void func_001E9068() = 0;
-    virtual void func_001E9038() = 0;
-    virtual void func_001E9008(tPatchRecord* patch, const unsigned char* lod, const tPatchCacheRef* cache, bool
-                               flag) = 0;
-    virtual void func_001E8FD8(const t4Vector* vector, const t4Matrix* first, const t4Matrix* second, float value,
-                               int index) = 0;
-    virtual void func_001DF478(const tCharModel* model, const t4Matrix* matrices) = 0;
-    virtual void func_001EA2E8(cBoarderModelPart* part, float* weights) {}
-    virtual void func_001DFE30(int unknown, int unknown2, const unsigned long* matrix, const unsigned long* vector,
-                               const unsigned long* vector2) = 0;
-    virtual void func_001DFF88(int flag, int unknown, const cBoarderModel* model, const tARGB& colour) = 0;
-    virtual void func_001EA2E0() {}
-    virtual void* func_001E9FF0() { return 0; }
-    virtual void GenerateBlendedMatrices(const t4Matrix* matrices, int* partOffsets, const tMdfBlendedMatrix* table,
-                                        int count, t4Matrix* out) = 0;
-    virtual void SetLensFXCallBack(void (*callback)(void* data), void* data) = 0;
-
-    static cPS2GraphicsMan* construct(); // makes the PS2 graphics manager
-};
-
-// The PS2 graphics manager (0x1DA0 bytes, tag "PS2GraphicsMan"). Only the members used by decompiled code are
-// declared. Names are SSX 3's (PSP names) for the members and methods that do the same job there; the virtuals are
-// in the order of the retail vtable (the slot is in the comment, the type-info entry not counted).
-class cPS2GraphicsMan : public cGraphicsMan {
-public:
-    virtual void Init();                                       // slot 1
-    virtual void Purge();                                      // slot 2
-    virtual cBezierMan* func_001EA068();                       // slot 3: the patch manager
-    virtual bool SetDisplayMode(int mode);                     // slot 4
-    virtual int SetDisplayMode(int width, int height, int colourBits, int zBits); // slot 5
-    virtual int GetDisplayMode(int width, int height, int colourBits, int zBits); // slot 6
-    virtual int GetDisplayMode();                              // slot 7
-    virtual const char* GetDisplayModeName(int mode);          // slot 8
-    virtual int GetNumDisplayModes();                          // slot 9
-    virtual unsigned int GetScreenWidth();                     // slot 10
-    virtual unsigned int GetScreenHeight();                    // slot 11
-    virtual void SetScreenClearColour(const tRGB& colour);     // slot 12
-    virtual bool IsRenderReady();                              // slot 13
-    virtual bool IsRenderIdle();                               // slot 14
-    virtual void DrawFrame(); // slot 15 (SSX 3's: hands the finished frame to the render thread)
-    virtual void PushViewport();                               // slot 16
-    virtual void PopViewport();                                // slot 17
-    virtual void SetViewportWindow(float x, float y, float w, float h); // slot 18
-    virtual void SetViewportWindow(const tViewportWindow& window); // slot 19
-    virtual void SetViewportPerspective(float fov, float nearZ, float farZ); // slot 20
-    virtual void SetViewportOrthographic(float left, float top, float right, float bottom, float nearZ, float farZ); // slot 21
-    virtual void SetViewportZBias(float bias, const t4Vector& pos); // slot 22
-    virtual tViewportWindow GetViewportWindow();               // slot 23
-    virtual float GetViewportFOV();                            // slot 24
-    virtual void GetViewportPerspective(float& fov, float& nearZ, float& farZ); // slot 25
-    virtual void PushView();                                   // slot 26
-    virtual void PopView();                                    // slot 27
-    virtual void SetView(float xAngle, float zAngle, float yAngle, const t4Vector& position); // slot 28
-    virtual void SetView(const t4Matrix& view);                // slot 29
-    virtual const t4Matrix& GetView();                         // slot 30
-    virtual void AppendView(const t4Matrix& view);             // slot 31
-    virtual void IdentityView();                               // slot 32
-    virtual void TranslateView(const t4Vector& translation);   // slot 33
-    virtual void RotateView(float angle, const t4Vector& axis); // slot 34
-    virtual void SetTVDisplayFormat(GMDisplayFormat format);   // slot 35
-    virtual void SetTVDisplayFormat(const tTVDisplayFormat& format); // slot 36
-    virtual const tTVDisplayFormat& GetTVDisplayFormat();      // slot 37
-    virtual void func_001E1088(int value); // slot 38 (loading screens call it with 0x10)
-    virtual void func_001E1090(); // slot 39 (signature unknown, declared to keep the vtable order)
-    virtual void func_001E10B0(); // slot 40 (signature unknown, declared to keep the vtable order)
-    virtual int AddTexture(const SHAPE* shape, const char* name, eGMTexLockType lockType); // slot 41
-    virtual int AddTexture(const char* data, const char* name, unsigned int width, unsigned int height,
-                           unsigned int mipLevels, int texelFormat, int clutFormat, const char* clut,
-                           eGMTexLockType lockType); // slot 42 (SSX 3's has two more arguments)
-    virtual void SetNewTextureData(int textureId, const SHAPE* shape); // slot 43
-    virtual void SetNewTextureData(int textureId, const char* data, const char* clut); // slot 44
-    virtual int AddLockedFrameTexture(int width, int height, int texelFormat); // slot 45
-    // slot 46 (SSX 3's also takes a bool; the caller at 0x00136AB4 passes none)
-    virtual bool LockFrameToTexture(int textureId);
-    virtual bool RestoreFrameLock();                           // slot 47
-    virtual void ShadowClearLockTexture(int textureId, const tARGB& colour); // slot 48
-    virtual unsigned int GetTextureWidth(int textureId);       // slot 49
-    virtual unsigned int GetTextureHeight(int textureId);      // slot 50
-    virtual void func_001E9698();                              // slot 51: pushes a copy of the draw state
-    virtual void func_001E9670();                              // slot 52: pops the draw state stack
-    virtual void func_001E9628(); // slot 53 (signature unknown, declared to keep the vtable order)
-    virtual void func_001E9508(const tDrawStateSettings& settings); // slot 54
-    virtual void func_001E94E8(int value);                     // slot 55
-    virtual void func_001E9478(int value, int value2, float f); // slot 56
-    virtual void func_001E9458(int value);                     // slot 57
-    virtual int func_001E9448();                               // slot 58
-    virtual void func_001E9418(int value);                     // slot 59
-    virtual void func_001E93E8(int value, int value2);         // slot 60
-    virtual void SetTexture(int textureId, unsigned int context); // slot 61 (SSX 3's: sets one of the two texture ids)
-    virtual void func_001E9338(int value, int selector);       // slot 62
-    virtual void func_001E91E8(int mode, int selector);        // slot 63 (selector is unused)
-    virtual unsigned char func_001EA008();                     // slot 64
-    virtual unsigned char func_001E9FF8();                     // slot 65
-    virtual void SetLightMats(const tLightMats& mats);         // slot 66
-    virtual void DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown); // slot 67
-    virtual cGridMesh* CreateGridMesh(int width, int height, int flags); // slot 68
-    virtual int DeleteGridMesh(cGridMesh* mesh); // slot 69 (PSP name; retail's returns 1)
-    virtual void RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown); // slot 70 (SSX 3's name)
-    virtual void DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
-                            const tARGB& colour); // slot 71
-    virtual void DrawString3D(cFont& font, float x, float y, const char* text, float scaleX, float scaleY, float scaleU,
-                              float scaleV, const tARGB& colour, float z); // slot 72 (argument order is SSX 3's)
-    virtual void DrawString3D(cFont& font, float x, float y, const unsigned short* text, float scaleX, float scaleY,
-                              float scaleU, float scaleV, const tARGB& colour, float z); // slot 73
-    virtual void RenderParticleEmitter(const tParticleEmitter& emitter); // slot 74 (SSX 3's name)
-    virtual void RenderSnowBoxFlakes(const tSnowBoxData& data); // slot 75 (SSX 3's name; the snowfall code calls it)
-    virtual void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail); // slot 76 (SSX 3's name)
-    virtual int GetOutCode(const t4Vector& pos); // slot 77: the clip outcode of a world position (SSX 3's name)
-    virtual t4Vector GetScreenCoord(const t4Vector& pos); // slot 78: pos in screen pixels (SSX 3's name)
-    virtual int func_001E1B10(const t4Vector& min, const t4Vector& max); // slot 79: clips a box under the current matrix
-    virtual int ClipBoundBox(const t4Vector& min, const t4Vector& max, const t4Matrix& transform); // slot 80 (PSP name; 1 = outside the view)
-    virtual int func_001E1E68(const t4Vector& min, const t4Vector& max); // slot 81: clips a box under the guard band matrix
-    // slot 82 is the base class's
-    // slot 83 is the base class's
-    // slot 84 (SSX 3's name, its job without the clipping, the deformation and the reflections): draws the model's meshes.
-    // texMats are the two texture matrices, animMats the meshes' own if they're animated; uvOffset scrolls the UVs.
-    virtual void RenderModel(const tModelRecord* model, const tMaterialBlockRecord* materials,
-                             const t4Matrix& transform, const t4Matrix* texMats, const t4Matrix* animMats,
-                             const t2Vector* uvOffset);
-    virtual void func_001E2948(const tMeshQuadRecord* mesh, t3Vector* verts, t3Vector* normals, t2Vector* uvs); // slot 85: unpacks a mesh quad
-    virtual void SetShinyBoarder(bool shiny);                  // slot 86
-    virtual void func_001E9068(); // slot 87: clears the patch manager's patches
-    virtual void func_001E9038(); // slot 88: draws the patch manager's patches
-    virtual void func_001E9008(tPatchRecord* patch, const unsigned char* lod, const tPatchCacheRef* cache, bool flag); // slot 89: adds a patch to the patch manager
-    virtual void func_001E8FD8(const t4Vector* vector, const t4Matrix* first, const t4Matrix* second, float value, int index); // slot 90: queues an entry with the patch manager
-    virtual void func_001DF478(const tCharModel* model, const t4Matrix* matrices); // slot 91: draws a rider's model (matrices isn't used)
-    // slot 92 is the base class's
-    virtual void func_001DFE30(int unknown, int unknown2, const unsigned long* matrix, const unsigned long* vector,
-                               const unsigned long* vector2); // slot 93: queues a matrix and two vectors for VU1
-    // slot 94: draws a rider's shadow model in one colour (the part 1 only if flag is set; unknown is unused)
-    virtual void func_001DFF88(int flag, int unknown, const cBoarderModel* model, const tARGB& colour);
-    // slot 95 is the base class's
-    virtual void* func_001E9FF0();                             // slot 96
-    // slot 97 (SSX 3's name): blends each entry of table from the bones' matrices, into out or BlendedMats
-    virtual void GenerateBlendedMatrices(const t4Matrix* matrices, int* partOffsets, const tMdfBlendedMatrix* table,
-                                         int count, t4Matrix* out);
-    virtual void SetLensFXCallBack(void (*callback)(void* data), void* data); // slot 98
-    virtual void func_001DEE80(int numMatrices, const unsigned long* const* matrices); // slot 99: sends the light matrices and the matrices to VU1
-    virtual void func_001DF2D8(int numMatrices, const unsigned long* const* matrices); // slot 100: sends the matrices alone
-    virtual void func_001DF120(float scale); // slot 101: divides LightMatrix0 by scale and sends the light matrices
-    void ComputeNetMatrix(); // SSX 3's name
-    void func_001E93B8(int value, int value2);
-    void func_001E88C8(); // sends the draw state manager what changed in the current draw state
-    void SetScreenBrightness(float brightness);
-    void SetDitherMatrix(const long* fields); // the 16 entries, row by row (SSX 3's name; its entries are ints)
-    bool UploadImage(int unknown1, int unknown2, int unknown3, int unknown4, int unknown5); // to the frame buffer (SSX 3's name)
-    void UploadImageRows(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay); // SSX 3's name
-    bool ClipLineSegment(tBxVertex* vertices, t4Vector* points, int* codes); // SSX 3's name
-    int GetBufferBlocks(int width, int height, int psm, int zpsm); // GS memory for the buffers, in blocks
-    bool IsZFormatCompatible(int frameFormat, int zFormat);
-    void AddDMAToWorld(unsigned long* start, unsigned long* end, bool flag); // queues a packet with the current draw state
-    void EnumerateDisplayModes(); // names each display mode "WxHxBPP (size k)"
-    void SetRGBScale(const tRGB& colour);
-    tRGB GetRGBScale();
-    void func_001DEA88();
-    void func_001DEB40(tGraphicsNode* node, int list);
-    void func_001DEBD0(tGraphicsNode* node);
-    void func_001DEC38(int force);
-    // Sets the display up from one mode's values. SSX 3's takes the display size and format and a DTV flag too.
-    bool ApplyDisplayMode(unsigned int frameWidth, unsigned int frameHeight, unsigned int frameFormat, unsigned int zFormat,
-                          short resetMode, short interlace, short fieldMode);
-    int CalcSortZ(const t4Vector& point); // the integer depth sort key of a point (SSX 3's name)
-    t4Vector ProjectToScreen(const t4Vector& v); // SSX 3's names
-    t4Vector ProjectToClip(const t4Vector& v);
-    int projOutCode(const t4Vector& point); // the clip outcode of a point already in clip space
-    void func_001E9F48(int value);
-    void func_001E9F50(int value);
-    void func_001E9F58(int value);
-    int func_001E9FC0();
-    int func_001E9FC8();
-    int func_001E9FD0();
-    void SetMinFlipWait(int wait); // GS interrupts to wait for while KickState is 4
-    void* func_001E9FE0();
-    void OnGSInterrupt();  // counts GS interrupts; state 4 -> 5 after MinFlipWait of them
-    void OnDMAInterrupt(); // state 1 -> 2, 3 -> 4
-    void RunDmaKickThread();
-    void FlipDisplayBuffers(bool enable1, bool waitVsync);
-    void PageFlip(bool flag);
-    static void RenderThreadEntry(void* arg); // the render thread's entry (arg is the manager)
-    void func_001E91A0(unsigned char value, int selector);
-
-    // Out-of-line copies of inline members (no vtable slot).
-    int GS_ID();
-    int GS_Revision();
-    int WaitVSync(); // waits for the next vertical sync, returns the field
-    int GetCurrentField(); // the GS status register's FIELD bit
-    void EnableFilter();
-    void DisableFilter();
-    void SetFilterBrightness(float brightness);
-    float GetFilterBrightness();
-    cPS2TexMan* GetTextureMan();
-    bool IsFrameReady();
-    bool func_001E40F0(); // IsRenderIdle's work
-    float GetScreenBrightness();
-
-    /* 0x14 */ tViewportEntry ViewportStack[4];
-    /* 0xE4 */ int mViewportStackIdx;
-    /* 0xE8 */ char UnknownE8[0x8];
-    /* 0xF0 */ t4Matrix ViewStack[12]; // SSX 3's name
-    /* 0x3F0 */ int mViewStackIdx;
-    /* 0x3F4 */ t4Matrix* CurrentView;
-    /* 0x3F8 */ t4Matrix* BlendedMats; // a 16-byte aligned buffer (tag "blendedmats")
-    /* 0x3FC */ tDrawState DrawStateStack[4]; // descriptive name
-    /* 0x46C */ int mDrawStateDepth;
-    /* 0x470 */ tDrawState* mCurrentDrawState;
-    /* 0x474 */ bool mDrawStateDirty;
-    /* 0x478 */ int mDrawStateDirty2;
-    /* 0x47C */ cPS2TexMan* mTexMan;
-    /* 0x480 */ cPS2DrawStateMan* mDrawStateMan;
-    /* 0x484 */ cBezierMan* mBezierMan; // descriptive name
-    /* 0x488 */ char Unknown488[0x8];
-    // The view state, in SSX 3's order (its descriptive names).
-    /* 0x490 */ t4Matrix ViewMatrix;          // a copy of *CurrentView (ComputeNetMatrix)
-    /* 0x4D0 */ t4Matrix GuardBandProjMatrix;
-    /* 0x510 */ t4Matrix GuardBandMatrix;     // GuardBandProjMatrix * ViewMatrix
-    /* 0x550 */ t4Vector GuardBandScale;
-    /* 0x560 */ t4Vector GuardBandOffset;
-    /* 0x570 */ t4Matrix ProjMatrix;
-    /* 0x5B0 */ t4Matrix CurrentNetMatrix;    // ProjMatrix * ViewMatrix
-    /* 0x5F0 */ t4Vector ScreenScale;         // clip space to GS pixels, scale
-    /* 0x600 */ t4Vector ScreenOffset;        // and offset
-    /* 0x610 */ tWindowRect Scissor;
-    /* 0x618 */ float CurrentFOV; // the perspective projection's (SSX 3's names)
-    /* 0x61C */ float CurrentFarZ;
-    /* 0x620 */ float SortZRange;
-    /* 0x630 */ t4Vector SortZScale; // what CalcSortZ scales (w) and limits (x) its key with
-    /* 0x640 */ tUnknown640 ModelSort; // an enum or another type than int: func_001C72E8 keeps an int over a store to it
-    /* 0x644 */ int EnvMapTexture;
-    /* 0x648 */ int EnvMapTexture2;
-    /* 0x64C */ int NumDisplayModes;
-    /* 0x650 */ int CurrentDisplayMode;
-    /* 0x654 */ tDisplayMode* DisplayModes;
-    /* 0x658 */ int DitherEnable; // set with a 16 bit frame buffer (SSX 3's name)
-    /* 0x660 */ tGS_DIMX DitherMatrix; // SSX 3's name
-    /* 0x668 */ bool FilterEnabled;
-    /* 0x66C */ unsigned int RGBScale[3]; // 128 is 1.0
-    /* 0x678 */ unsigned int ScreenFade; // 128 is black, 0 full brightness
-    /* 0x67C */ float FilterBrightness;  // clamped to 0..2
-    /* 0x680 */ unsigned long* VifPtr; // where the next packet goes
-    /* 0x684 */ unsigned long* VifBuff; // the start of the current packet buffer
-    /* 0x688 */ char* VifBuffMem; // the block the packet buffers are in (SSX 3's name)
-    /* 0x68C */ unsigned int VifBuffBase; // the packet buffers, 0x198F80 bytes each
-    /* 0x690 */ int CurrentVifBuf;
-    /* 0x694 */ unsigned long* ActiveVifHead; // the packet chain's head tag, ended before the DMA kick (descriptive name)
-    /* 0x698 */ unsigned int FrameWidth; // the frame buffer's width in pixels (SSX 3's name)
-    /* 0x69C */ unsigned int FrameHeight;
-    /* 0x6A0 */ unsigned int mFramePSM; // the frame buffer's PSM (SSX 3's name)
-    /* 0x6A4 */ int mZPSM; // the z buffer's PSM (SSX 3's name)
-    /* 0x6A8 */ short Interlace; // these three go to sceGsResetGraph (SSX 3's names)
-    /* 0x6AA */ short FieldMode;
-    /* 0x6AC */ short OutputMode; // 2 is NTSC
-    /* 0x6B0 */ unsigned int FrameBufferWidth; // in 64 pixel units (SSX 3's name)
-    /* 0x6B4 */ int DisplayMagV; // SSX 3's name
-    /* 0x6B8 */ int DisplayMagH; // the display's horizontal magnification, less one (SSX 3's name)
-    /* 0x6BC */ int FrameBufferPages; // the size of the frame buffer in 8 KB pages (SSX 3's name)
-    /* 0x6C0 */ int ZBufferPages; // SSX 3's name
-    /* 0x6C4 */ int FrameCount;
-    /* 0x6C8 */ int FrameBufferBase; // the pages the two buffers start at (SSX 3's names)
-    /* 0x6CC */ int DisplayBufferBase;
-    /* 0x6D0 */ unsigned int FrameBufferPage; // the frame buffer's base (SSX 3's name)
-    /* 0x6D4 */ int DisplayBufferPage;
-    /* 0x6D8 */ volatile int KickState;
-    /* 0x6DC */ volatile eVifBufState VifBufState[2];
-    /* 0x6E4 */ volatile int ActiveVifBuf; // the packet buffer being sent (RunDmaKickThread)
-    /* 0x6E8 */ volatile int ReadyVifBuf; // the packet buffer queued next
-    /* 0x6EC */ unsigned long* volatile ReadyVifChain; // its packet chain start
-    /* 0x6F0 */ int MinFlipWait; // GS interrupts to wait for while KickState is 4
-    /* 0x6F4 */ int FlipWaitCount; // GS interrupts counted so far
-    /* 0x6F8 */ int IntcHandlerId; // the GS interrupt handler
-    /* 0x6FC */ int DmacHandlerId; // the DMA channel 1 handler
-    /* 0x700 */ int SemaId; // signalled from the interrupt handlers
-    /* 0x704 */ int FrameSemaId; // a semaphore guarding the frame hand-over
-    /* 0x708 */ int ThreadId; // the render thread
-    /* 0x70C */ char Unknown70C[0x4];
-    /* 0x710 */ char ThreadStack[0x1000]; // the render thread's stack (SSX 3's name)
-    /* 0x1710 */ int ZBufferPage; // the page the z buffer starts at (SSX 3's name)
-    /* 0x1714 */ int TextureMemory; // four values the texture manager is set up with (func_001E1090)
-    /* 0x1718 */ int TextureMemorySize;
-    /* 0x171C */ int High8Memory;
-    /* 0x1720 */ int High8MemorySize;
-    /* 0x1724 */ unsigned int ScreenClearColour; // 0x00BBGGRR
-    /* 0x1730 */ t4Matrix ScreenMatrix;    // view space to GS coordinates (SSX 3's descriptive names)
-    /* 0x1770 */ t4Matrix ScreenNetMatrix; // ScreenMatrix * view
-    /* 0x17B0 */ t4Vector ScreenMin;
-    /* 0x17C0 */ t4Vector ScreenMax;
-    /* 0x17D0 */ int NetMatrixValid;
-    /* 0x17D4 */ tTVDisplayFormat mTVDisplayFormat;
-    /* 0x17E8 */ char Unknown17E8[0x8];
-    /* 0x17F0 */ t4Matrix LightMatrix0;
-    /* 0x1830 */ t4Matrix LightMatrix1;
-    /* 0x1870 */ tGraphicsNode Nodes[64];
-    /* 0x1D70 */ tGraphicsNode* ListHeads[3];
-    /* 0x1D7C */ int ListCounts[3];
-    /* 0x1D88 */ void (*m_lensFxCallback)(void* data);
-    /* 0x1D8C */ void* m_lensFxCallbackArg;
-    /* 0x1D90 */ int mShinyBoarder;
-    /* 0x1D94 */ char Unknown1D94[0xC];
-};
-
 // A vertex of a line strip (SSX 3's name and layout; size 0x30).
 struct tBxVertex {
     /* 0x00 */ float U;
@@ -717,6 +252,343 @@ struct tBxVertex {
     /* 0x1C */ unsigned int A;
     /* 0x20 */ t4Vector Position;
 };
+
+// The draw state's matrices are copied with eight ld/sd pairs, as a plain structure is, where t4Matrix's own
+// assignment copies its rows with lq/sq. Descriptive name; the animation frames' tFrameMatrix
+// (object/animobject.h) is the same kind of type.
+struct __attribute__((aligned(8))) tDrawMatrix {
+    // For the VU0 operators.
+    const t4Matrix& matrix() const { return *reinterpret_cast<const t4Matrix*>(this); }
+    void set(const t4Matrix& m) { *this = *reinterpret_cast<const tDrawMatrix*>(&m); }
+
+    // Descriptive name: makes it the identity, column by column as t4Matrix's sixteen-element constructor does.
+    void identity()
+    {
+        M[0][0] = 1.0f;
+        M[1][0] = 0.0f;
+        M[2][0] = 0.0f;
+        M[3][0] = 0.0f;
+        M[0][1] = 0.0f;
+        M[1][1] = 1.0f;
+        M[2][1] = 0.0f;
+        M[3][1] = 0.0f;
+        M[0][2] = 0.0f;
+        M[1][2] = 0.0f;
+        M[2][2] = 1.0f;
+        M[3][2] = 0.0f;
+        M[0][3] = 0.0f;
+        M[1][3] = 0.0f;
+        M[2][3] = 0.0f;
+        M[3][3] = 1.0f;
+    }
+
+    float M[4][4];
+};
+
+// The two lighting matrices as the graphics manager keeps them: 8-byte aligned, unlike tLightMats.
+struct tDrawLightMats {
+    tDrawMatrix Matrix[2];
+};
+
+// The pieces the vertex transforms take (descriptive names).
+struct tFloat3 {
+    float X, Y, Z;
+};
+struct tVertexColour {
+    float R, G, B, A;
+};
+struct tVertexUV {
+    float U, V;
+};
+
+// This game's draw state (Tricky's tPS2DrawState is another one): what the graphics manager is asked for and the draw
+// state manager (render/bxps2tex) compares and caches. Size 0x44. The members ending in 1 and 2 are the two GS
+// contexts'.
+struct tRenderState {
+    /* 0x00 */ int AlphaSort;
+    /* 0x04 */ int AlphaSortKey;
+    /* 0x08 */ int DrawLayer;
+    /* 0x0C */ int Shader;
+    /* 0x10 */ int Program;
+    /* 0x14 */ int TextureClamp1;
+    /* 0x18 */ int BlendMode1;
+    /* 0x1C */ int DepthMask1;
+    /* 0x20 */ int DepthTest1;
+    /* 0x24 */ int AlphaTest1;
+    /* 0x28 */ float AlphaReference1;
+    /* 0x2C */ int TextureClamp2;
+    /* 0x30 */ int BlendMode2;
+    /* 0x34 */ int DepthMask2;
+    /* 0x38 */ int DepthTest2;
+    /* 0x3C */ int AlphaTest2;
+    /* 0x40 */ float AlphaReference2;
+};
+
+// One view's matrices, from the graphics manager's ViewMatrix to its ScreenOffset; the draw state manager caches them
+// per draw call (render/bxps2tex). The member names are SSX Tricky's cPS2GraphicsMan's. Size 0x180.
+struct tDeferViewState {
+    /* 0x000 */ tDrawMatrix ViewMatrix;          // a copy of the matrix stack's top (ApplyView)
+    /* 0x040 */ tDrawMatrix GuardBandProjMatrix;
+    /* 0x080 */ tDrawMatrix GuardBandMatrix;     // GuardBandProjMatrix * ViewMatrix
+    /* 0x0C0 */ t4Vector GuardBandScale;
+    /* 0x0D0 */ t4Vector GuardBandOffset;
+    /* 0x0E0 */ tDrawMatrix ProjMatrix;
+    /* 0x120 */ tDrawMatrix CurrentNetMatrix;    // ProjMatrix * ViewMatrix, what points are projected with
+    /* 0x160 */ t4Vector ScreenScale;            // clip space to GS pixels, scale
+    /* 0x170 */ t4Vector ScreenOffset;           // and offset
+};
+
+// A transformed vertex in the graphics manager's array (descriptive names). Size 0x30.
+struct tClipVertex {
+    t4Vector Position; // on the screen; w is 1 / w
+    tVertexColour Colour;
+    float U, V; // divided by w
+    char Unknown28[4];
+    int Code; // the clip outcode
+};
+
+// A rectangle of a view in whole pixels (descriptive names).
+struct tViewRect {
+    int X, Y, W, H;
+};
+
+// An entry of a view's flare queue, as QueueFlare leaves it and SetUpFlares fills it in (descriptive names).
+// Size 0x100.
+struct tFlareLight {
+    struct tLightRecord* Light; // what was queued (render/lightman.h)
+    int X; // on the screen
+    int Y;
+    float Depth;
+    unsigned int Limit; // the z that is in front of it
+    float Intensity;
+    char Unknown18[4];
+    float Colour[3];
+    int BlockX; // the block of the z buffer to read
+    int BlockY;
+    int ReadX; // the light in the block read
+    int ReadY;
+    const unsigned char* Data; // 24 bits a pixel
+    char Unknown3C[4];
+    t4Vector Centre[4]; // a place for each of the three squares, and one unused
+    t4Vector Sizes[4];
+    t4Vector Skews[4];
+};
+
+// A view's sun record (descriptive names; SSX Tricky's counterpart is tLensSun, object/lensfx.h, laid out
+// differently). Size 0x380.
+struct tFlareSun {
+    int Visible;
+    int X; // on the screen
+    int Y;
+    unsigned int Limit;
+    int BlockX; // the block of the z buffer to read
+    int BlockY;
+    int ReadX;
+    int ReadY;
+    const unsigned char* Data;
+    int NumPoints;
+    t2Vector Points[50];
+    struct {
+        float Intensity;
+        float Length;
+    } Rays[51];
+    t4Vector GlareCentre;
+    t4Vector GlareSize;
+    t4Vector GlareSkew;
+};
+
+// The PS2 graphics manager (SSX Tricky's and SSX 3's cPS2GraphicsMan). This game's has no virtual table and no base
+// class: the viewport and matrix stacks and the forwarding that are in Tricky's class are in a second object here
+// (cUnknown295E90, render/unknown295e90.h), which calls this one. There is one, D_002913B0, defined in
+// render/unknown295e90. Names are Tricky's for the members and methods that do the same job there.
+class cPS2GraphicsMan {
+public:
+    // Project vertices into the Vertices array; positions of four or three floats, with or without colours (white
+    // without) and texture coordinates.
+    void TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours);
+    void TransformVertices(int count, const t4Vector* positions, const tVertexColour* colours, const tVertexUV* uvs);
+    void TransformVertices(int count, const t4Vector* positions);
+    void TransformVertices(int count, const tFloat3* positions);
+    void TransformVertices(int count, const tFloat3* positions, int unused, const tVertexUV* uvs);
+    void TransformVertices(int count, const t4Vector* positions, int unused, const tVertexUV* uvs);
+    void Init(); // sets everything up (Tricky's Init)
+    void SetDitherMatrix(const long* fields); // Tricky's SetDitherMatrix
+    void EnumerateDisplayModes(); // makes the list of display modes
+    void FillRect(const int* rect, const float* colour); // fills a rectangle of the frame buffer
+    void ReadFlareDepth(); // reads the z buffer back under the lens flare queues
+    int ApplyDisplayMode(int width, int height, int frameFormat, int zFormat, int one, int interlaced, int zero);
+    int IsZFormatCompatible(int frameFormat, int zFormat);
+    void OnGSInterrupt(); // the vertical blank
+    void OnDMAInterrupt(); // the end of a transfer
+    int RunDmaKickThread(); // the kick thread
+    void FlipDisplayBuffers(int a, int b);
+    int CopyFrameBuffer(int a, int b, int c, int d, int e, int f);
+    void CopyImage(int a, int b, int c, int d, int width, int e, int f, int g); // copies within GS memory
+    int UploadImage(int a, int b, int c, int d, int e);
+    void UploadImageRows(int a, int b, int c, int d, int width, int e, int f, int g);
+    void QueueImageUpload(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay); // queued
+    void SetDefaultDrawState(); // the default draw state
+    void func_001C5350();
+    int ClipBoxToView(const t4Vector& min, const t4Vector& max);
+    int ClipBoxToGuardBand(const t4Vector& min, const t4Vector& max);
+    // Tricky's ClipBoundBox. 1 when the box is out of view of the matrix (render/ps2bezierman).
+    int ClipBoundBox(const t4Vector& min, const t4Vector& max, const tDrawMatrix& matrix);
+    t4Vector ProjectToScreen(const t4Vector& v);
+    t4Vector ProjectToClip(const t4Vector& v);
+    void InitFlareQueues(); // makes the buffer of the flare queues
+    void SetFlareView(int view);
+    void func_001CB5F0(); // frees it
+    void ClearFlareQueues();
+    void DrawTransformedStrip(int count, const int* indices); // draws the vertices named
+    void ClipPolygonByPlane(int a, int b, int c);           // one triangle, clipped
+    bool ClipLineSegment(tBxVertex* vertices, t4Vector* points, int* codes); // Tricky's ClipLineSegment
+    void DrawClippedStrip(int count, const int* indices, int clip);
+    void QueueFlare(struct tLightRecord* light, float depth);
+    void SetUpFlares(); // draws what QueueFlare queued
+    void Purge(); // shuts the drawing down
+    // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
+    int AddTexture(void* pixels, int width, int height, int mipmaps, int bits, const char* name, void* palette,
+                      int one, int type);
+    int AddLockedFrameTexture(int width, int height, int one);
+    int GetTextureWidth(int textureId); // the texture's width
+    int GetTextureHeight(int textureId); // and height
+    // What ai/boarderrender's copies of the inline forwarders call.
+    void LockFrameToTexture(int index);
+    void ShadowClearLockTexture(int textureId, const tARGB& colour); // clears a frame texture to a colour
+    // The same function as ai/boarderrender's forwarder still declares it (its arguments pass straight through).
+    void RestoreFrameLock(); // queues a DMA packet
+    void SetDepthMask(int value, int one);
+    void SetAlphaSort(int value, int value2);
+    void func_001C6BF8(int count, const tBxVertex* vertices); // draws the transformed vertices
+    void RenderParticleEmitter(const tParticleEmitter& emitter); // Tricky's RenderParticleEmitter
+    void RenderSnowBoxFlakes(const tSnowBoxData& data);       // Tricky's RenderSnowBoxFlakes
+    void DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1,
+                       const tARGB& colour);
+    void SetTexture(int textureId, int context);
+    void SetBlendMode(int value, int one);
+    void SetPixelTest(int value, int value2, float f, int one); // where the float sits in the list is a guess
+    void SetDrawLayer(int layer);
+    void RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's RenderLineStrip
+    void DrawMenuStrip(int count, const tBxVertex* vertices); // projects, clips and draws a strip
+    // What main/loadmodules calls; the arguments are what it passes.
+    int IsFrameReady(); // nonzero once the drawing is taken over by the caller
+    int isRenderThreadIdle(); // and once it is given back
+    void DrawFrame();
+    void InitTextures(int value);
+    void UploadTextures();
+    void PurgeTextures();
+    void SetTextureClamp(int value, int one);
+    void SetViewportPerspective(float x, float y, float w, float h, float zNear, float zFar, float fov);
+    void ApplyView();
+    void SetViewportWindow(float x, float y, float w, float h);
+    void SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float right,
+                       float bottom);
+    // Descriptive name (an inline of the original, inferred): the view's matrix; the product is made again when
+    // it is next needed.
+    void setView(const tDrawMatrix& m)
+    {
+        ScreenView = m;
+        NetMatrixValid = 0;
+    }
+
+    bool HasQueuedFlares(); // render/bxps2tex draws one more texture while it is true
+    void SetVu1Program(int value, int value2); // (5, 0) before a world model is drawn and (0, 0) after
+    // Tricky's cPS2GraphicsMan::ComputeNetMatrix, in line in cFont::text.
+    void computeNetMatrix()
+    {
+        if (!NetMatrixValid) {
+            NetMatrixValid = 1;
+            t4Matrix net = ScreenView.matrix() * ScreenMatrix.matrix();
+            ScreenNetMatrix = *reinterpret_cast<tDrawMatrix*>(&net);
+        }
+    }
+
+    /* 0x0000 */ class cPS2TexMan* mTexMan; // the textures (render/bxps2tex)
+    /* 0x0004 */ int TextureSet; // whether a texture is set
+    /* 0x0008 */ class cPS2DrawStateMan* mDrawStateMan; // the draw states (render/bxps2tex)
+    /* 0x000C */ tRenderState State; // the draw state asked for, what setState is given
+    /* 0x0050 */ int Texture1; // the two contexts' textures
+    /* 0x0054 */ int Texture2;
+    /* 0x0058 */ char Unknown58[8];
+    /* 0x0060 */ tDeferViewState ViewState; // what SelectViewState is given
+    /* 0x01E0 */ tWindowRect Scissor;
+    /* 0x01E8 */ float CurrentFOV; // the perspective projection's
+    /* 0x01EC */ float CurrentFarZ;
+    /* 0x01F0 */ float SortZRange;
+    /* 0x01F4 */ char Unknown1F4[0xC];
+    /* 0x0200 */ t4Vector SortZScale;
+    /* 0x0210 */ int NumDisplayModes;
+    /* 0x0214 */ int CurrentDisplayMode;
+    /* 0x0218 */ tDisplayMode* DisplayModes;
+    /* 0x021C */ int DitherEnable; // set with a 16-bit frame buffer
+    /* 0x0220 */ tGS_DIMX DitherMatrix;
+    /* 0x0228 */ int FilterEnabled; // set to 1 by the set-up
+    /* 0x022C */ unsigned int RGBAScale[4]; // the colour of the last filter, 128 for 1.0
+    /* 0x023C */ float FilterBrightness; // the debug menu's "Screen Brightness"
+    /* 0x0240 */ int FrameWidth; // the screen's width and height
+    /* 0x0244 */ int FrameHeight;
+    /* 0x0248 */ int mFramePSM; // the frame buffer's PSM
+    /* 0x024C */ int mZPSM; // the z buffer's PSM
+    /* 0x0250 */ short Interlace; // these three go to sceGsResetGraph
+    /* 0x0252 */ short FieldMode;
+    /* 0x0254 */ short OutputMode; // 2 is NTSC
+    /* 0x0258 */ int FrameBufferWidth; // in 64-pixel units
+    /* 0x025C */ int DisplayMagV;
+    /* 0x0260 */ int DisplayMagH;
+    /* 0x0264 */ int FrameBufferPages;
+    /* 0x0268 */ int ZBufferPages;
+    /* 0x026C */ int FrameCount;
+    /* 0x0270 */ int FrameBufferBase;
+    /* 0x0274 */ int DisplayBufferBase;
+    /* 0x0278 */ int FrameBufferPage;
+    /* 0x027C */ int DisplayBufferPage;
+    /* 0x0280 */ volatile int KickState; // the kick thread's state
+    /* 0x0284 */ volatile int VifBufState[2]; // the two DMA buffers' states
+    /* 0x028C */ volatile int ActiveVifBuf; // the buffer being sent
+    /* 0x0290 */ volatile int ReadyVifBuf; // the buffer queued next
+    /* 0x0294 */ unsigned long* volatile ReadyVifChain; // its packet chain
+    /* 0x0298 */ int MinFlipWait; // vertical blanks to wait for; also set to 1 when a race ends
+    /* 0x029C */ int FlipWaitCount; // vertical blanks since the last flip
+    /* 0x02A0 */ int IntcHandlerId;
+    /* 0x02A4 */ int DmacHandlerId;
+    /* 0x02A8 */ int SemaId;
+    /* 0x02AC */ int FrameSemaId;
+    /* 0x02B0 */ int ThreadId; // the kick thread
+    /* 0x02B4 */ char Unknown2B4[0xC];
+    /* 0x02C0 */ char ThreadStack[0x1000]; // the kick thread's
+    /* 0x12C0 */ int ZBufferPage; // the page the z buffer starts at
+    /* 0x12C4 */ int TextureMemory; // four values the texture manager is set up with
+    /* 0x12C8 */ int TextureMemorySize;
+    /* 0x12CC */ int High8Memory;
+    /* 0x12D0 */ int High8MemorySize;
+    /* 0x12D4 */ int ScreenClearColour; // 0x00BBGGRR
+    /* 0x12D8 */ char Unknown12D8[8];
+    /* 0x12E0 */ tDrawMatrix ScreenView; // the view's matrix, as setView gives it
+    /* 0x1320 */ tDrawMatrix ScreenMatrix; // view space to GS coordinates
+    /* 0x1360 */ float ScreenBounds[8]; // the screen's least and most, four floats each
+    /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
+    /* 0x13C0 */ int NetMatrixValid; // set once the product is made
+    /* 0x13C4 */ int Widescreen; // 1 for 16/9 (the debug menu's "Aspect Ratio")
+    /* 0x13C8 */ char Unknown13C8[8];
+    /* 0x13D0 */ tDrawLightMats LightMats; // the lighting matrices, copied from a tLightMats
+    /* 0x1450 */ tClipVertex* Vertices; // the transformed vertices, 500 of them
+    /* 0x1454 */ int NumVertices;
+    /* 0x1458 */ unsigned long* VifPtr; // where the next packet goes
+    /* 0x145C */ unsigned long* VifBuff; // where the frame's packets start
+    /* 0x1460 */ char* VifBuffMem; // the block the two DMA buffers are cut from
+    /* 0x1464 */ char* VifBuffBase; // the first of the two DMA buffers
+    /* 0x1468 */ int CurrentVifBuf; // the buffer being filled
+    /* 0x146C */ unsigned long* LensVifBuff; // the flare packets' buffer (tag "Lens VifBuff")
+    /* 0x1470 */ float BrightnessScale; // 1 plus the screen brightness
+    /* 0x1474 */ int FlareView; // the view being drawn
+    /* 0x1478 */ tViewRect FlareViewRects[2][2]; // per buffer and view
+    /* 0x14B8 */ int NumFlares[2][2];
+    /* 0x14C8 */ char Unknown14C8[8];
+    /* 0x14D0 */ tFlareLight FlareLights[2][2][10]; // per buffer and view
+    /* 0x3CD0 */ tFlareSun FlareSuns[2][2];
+    /* 0x4AD0 */ char* FlareReadBuffer;
+};
+extern cPS2GraphicsMan D_002913B0;
 
 // Writes GS line primitives into a packet (SSX 3's class and names; size 0x10 here). RenderLineStrip calls its members
 // and retail emits them at the end of the file, so they are inlines defined after it.

@@ -1813,7 +1813,7 @@ void cBXAudio::SayResultsScreen()
             int surface = GetFocusRider()->RaceRanking;
             if (mode == 5) {
                 if (GetFocusRider()->FinishTime > 0.0f) {
-                    switch (getShowoffMedal(gGameData.Unknown1714[0], getCourse(gGameData).getTrack())) {
+                    switch (getShowoffMedal(gGameData.Results[0].Score, getCourse(gGameData).getTrack())) {
                     case 0:
                         surface = 0;
                         break;

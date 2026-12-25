@@ -162,7 +162,7 @@ void func_001D5D98(cCourseData* course)
     int lightMaps = man->mLmapStart;
 
     // The eye's position: the view matrix's translation, turned back.
-    const float* view = reinterpret_cast<const float*>(D_00295E90.Unknown3D4);
+    const float* view = reinterpret_cast<const float*>(D_00295E90.CurrentView);
     t4Vector place(view[12], view[13], view[14], view[15]);
     t4Vector back = -place;
     t4Vector eye;
@@ -484,7 +484,7 @@ void cPS2BezierMan::DrawPatches()
     int i;
     int texture;
     int lightMap;
-    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     mLists[PATCHLIST_4X4].NumPatches = mNum4x4Patches;
     mLists[PATCHLIST_4X4].Patches = m4x4Patches;
@@ -590,7 +590,7 @@ void cPS2BezierMan::drawQueued()
     unsigned long* packet;
     int texture;
     int lightMap;
-    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     if (mNumQueued == 0) {
         return;
     }

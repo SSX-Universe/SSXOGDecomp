@@ -11,6 +11,9 @@
 #include "render/ps2graphicsman.h"
 #include "bx/appman.h"
 #include "render/bxps2tex.h"
+#include "render/unknown295e90.h"
+#include "visualfx/effectsloader.h"
+#include "main/game.h"
 
 // tParticleData and tNodeEffect are object/railmannode.h's (as in Tricky), copied here: that header can't be
 // included in this file yet, because it declares D_00295E90 as Tricky's array of that address, and in this game
@@ -94,40 +97,7 @@ public:
 
 // This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
 // application to a cPS2GraphicsMan. Only what this file calls is declared.
-class cUnknown295E90 {
-public:
-    void func_0011ECD8(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
-    void SetPixelTest(int value, int value2, float f); // Tricky's func_001E9478
-    void SetDepthMask(int value); // Tricky's func_001E94E8
-    void SetBlendMode(int value); // Tricky's func_001E9418: the blend mode
-    void RenderParticleEmitter(const tParticleEmitter& emitter); // Tricky's cPS2GraphicsMan::RenderParticleEmitter
-    int ClipBoxToView(const t4Vector& min, const t4Vector& max); // Tricky's func_001E1B10: clips a box
 
-    /* 0x00 */ char Unknown00[0x10];
-};
-extern cUnknown295E90 D_00295E90;
-
-// The particle textures (bx/appman.h's cEffectsLoader in Tricky, which has 38): this game has 34 and checks the
-// index. (The real name isn't known.)
-struct tParticleTextures {
-    int get(int index) const
-    {
-        ASSERT(static_cast<unsigned int>(index) < 34);
-        return Textures[index];
-    }
-
-    /* 0x00 */ int Textures[34];
-};
-
-// The running game as far as this file uses it: this game keeps the particle textures there, at 0x7C (Tricky's
-// application has them at 0x30). main/game.h's cGame still has Tricky's members around that offset, so this
-// stands in for it. (The real name isn't known.)
-struct tGameParticleTextures {
-    int getParticleTexture(int index) const { return Textures->get(index); } // descriptive name
-
-    /* 0x00 */ char Unknown00[0x7C];
-    /* 0x7C */ tParticleTextures* Textures;
-};
 #endif
 
 INCLUDE_ASM("render/particle", init__16tParticleEmitteriiffRC8t4Vectorf);
@@ -561,7 +531,7 @@ void tNodeEffect::render()
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetBlendMode(blendMode);
     D_00295E90.func_0011ECD8(
-        reinterpret_cast<tGameParticleTextures*>(D_002852F8.getGame())->getParticleTexture(TextureId), 1);
+        D_002852F8.getGame()->EffectsLoader->get(TextureId), 1);
     D_00295E90.RenderParticleEmitter(Emitter);
     D_00295E90.SetPixelTest(0, 2, 0.08f);
     D_00295E90.SetDepthMask(0);

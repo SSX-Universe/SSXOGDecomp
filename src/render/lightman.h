@@ -11,18 +11,17 @@ struct tARGB;
 struct tLightMats; // render/ps2graphicsman.h
 class cLightInst;
 
-// A light of the course data (SSX 3's name). Only the members decompiled code uses are named. Size 0x5C.
+// A light of the course data (SSX 3's name). This game's record is 0x58 bytes: Tricky's without the word at 0x0C.
 struct tLightRecord {
-    /* 0x00 */ char m_eLightType[4];
+    /* 0x00 */ int m_eLightType; // 1 and 2 are the kinds a flare's fade applies to
     /* 0x04 */ unsigned int m_iFlags; // flags; one with any of 0x70 set has a halo, and they pick its size
     /* 0x08 */ float ColourScale; // a factor of the colour; descriptive name
-    /* 0x0C */ char Unknown0C[4];
-    /* 0x10 */ t3Vector Colour;
-    /* 0x1C */ char m_fvDirection[0xC];
-    /* 0x28 */ t3Vector m_fvWorldPos;
-    /* 0x34 */ t3Vector m_fvMin; // SSX Tricky's names for these two
-    /* 0x40 */ t3Vector m_fvMax;
-    /* 0x4C */ char Unknown4C[0x10];
+    /* 0x0C */ t3Vector Colour;
+    /* 0x18 */ t3Vector m_fvDirection;
+    /* 0x24 */ t3Vector m_fvWorldPos;
+    /* 0x30 */ char Unknown30[0x24];
+    /* 0x54 */ short FlareSize; // 1 to 3 give the flare's size (descriptive name)
+    /* 0x56 */ short FlareDepthOffset; // how far toward the camera its depth is tested, in hundreds (descriptive name)
 };
 
 // The light manager's interface (SSX 3 name). The vtable pointer is its only member. The number of virtual functions

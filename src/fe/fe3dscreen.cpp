@@ -449,11 +449,11 @@ INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreeni);
 // Draws the screen's own things over its models: the message box and the notice.
 void cFE3DScreen::draw(int arg)
 {
-    float width = D_002913B0.Unknown240;
-    float height = D_002913B0.Unknown244;
+    float width = D_002913B0.FrameWidth;
+    float height = D_002913B0.FrameHeight;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 1.0f, 7500.0f);
-    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    tDrawMatrix* matrix = D_00295E90.CurrentView;
     matrix->identity();
     D_002913B0.setView(*matrix);
     {
@@ -1962,10 +1962,10 @@ INCLUDE_ASM("fe/fe3dscreen", func_001708B0__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001708B0(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

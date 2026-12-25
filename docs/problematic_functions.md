@@ -18,8 +18,8 @@ the large units, so it is not exhaustive. The notes are the ones in the source.
 - `object/scriptnode`, `func_00122F48__11cScriptNode` (336 bytes), 99.9%. One difference is left in the loop's last step.
 - `camera/bxcamera`, `_$_9cBxCamera` (192 bytes), 99.9%. Retail calls func_0015F340, this file's own copy of ~CamPath.
 - `ai/motion/groundmotion`, `resolve__13cGroundMotion` (3312 bytes), 99.8%. Retail copies the boarder pointer into $a4 before the turn's rate; ours reloads it (4 bytes).
-- `render/ps2graphicsman`, `func_001C4AB0__14cUnknown2913B0iiiiiiii` (496 bytes), 99.8%. The operands of one `or` in the last tag are added in the other order.
-- `render/ps2graphicsman`, `func_001CB4E8__14cUnknown2913B0` (120 bytes), 99.7%. The operands of the second array's address are added in the other order
+- `render/ps2graphicsman`, `UploadImageRows__15cPS2GraphicsManiiiiiiii` (496 bytes), 99.8%. The operands of one `or` in the last tag are added in the other order.
+- `render/ps2graphicsman`, `HasQueuedFlares__15cPS2GraphicsMan` (120 bytes), 99.7%. The operands of the second array's address are added in the other order
 - `ui/hudoverlay`, `func_001B7188__11cHUDOverlay` (2008 bytes), 99.6%. Register order in the first loop's address, the order of the two loads of the 0x144 test, and one score copy
 - `render/bxps2tex`, `func_001D32B8__16cPS2DrawStateMani` (608 bytes), 99.6%. Two loads of the current state come out the other way round
 - `ai/motion/wipeoutmotion`, `func_001435F0__14cWipeOutMotionfP14tIntersectInfo` (2720 bytes), 99.5%. 4 bytes shorter; only where the friction argument of the last impact is loaded differs.
@@ -55,7 +55,7 @@ the large units, so it is not exhaustive. The notes are the ones in the source.
 - `_Unknown/tu_001720C0`, `func_0016DC60__17cFE3DOptionScreen` (1104 bytes), 97.6%. Retail tests the popup's answer with a range check first; some store scheduling.
 - `object/rollermodifier`, `setW__10cRigidBodyRC8t4Vector` (584 bytes), 97.6%. The registers of the matrix inverse's cofactors differ, and two of their scalings are in another order.
 - `ai/motion/wipeoutmotion`, `func_00142BE8__14cWipeOutMotion` (832 bytes), 97.5%. Same size; the inversion's loads and multiplications are ordered differently.
-- `render/ps2graphicsman`, `func_001C59C0__14cUnknown2913B0ffffffffff` (328 bytes), 97.5%. The order of a few instructions.
+- `render/ps2graphicsman`, `SetViewportOrthographic__15cPS2GraphicsManffffffffff` (328 bytes), 97.5%. The order of a few instructions.
 - `ui/overlayman`, `func_001B7188__19cRaceResultsOverlay` (920 bytes), 97.2%. The same calls and stores; registers.
 - `object/railmannode`, `func_00128E08__13cUVScrollNodePii` (456 bytes), 97.1%. The loop's copy of the mesh count is in another register ($t0 in retail).
 - `ui/overlayman`, `func_001B7188__17cPauseMenuOverlay` (608 bytes), 97.0%. 4 bytes shorter

@@ -189,7 +189,7 @@ void cWorldCircuit::init(tRiderSlot* slot)
     cGameData* table = &gGameData;
     Options = table->getOptions();
     Race = &table->Roster;
-    Results = reinterpret_cast<tHeatResults*>(table->Unknown1674);
+    Results = &table->Heat;
 }
 #endif
 

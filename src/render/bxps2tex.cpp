@@ -9,6 +9,7 @@
 #include "main/game.h"
 #include "render/ps2bezierman.h"
 #include "render/dmautil.h"
+#include "visualfx/effectsloader.h"
 
 #ifdef SKIP_ASM
 // The sort the draw list goes through (not decompiled).
@@ -64,61 +65,52 @@ void cPS2TexMan::Init()
 
 INCLUDE_ASM("render/bxps2tex", UpdateLodSettings__10cPS2TexMan);
 #ifdef SKIP_ASM
-// The course's texture filter settings as read here (descriptive names): a number and L for one view, then for more.
-struct tCourseFilter {
-    char Unknown00[0x68];
-    int Unknown68;
-    float Unknown6C;
-    int Unknown70;
-    float Unknown74;
-    int Unknown78;
-};
 
 // TEX1's K is -log2 of the number, shifted by L, with four fraction bits.
 void cPS2TexMan::UpdateLodSettings()
 {
     cGame* game = D_002852F8.Game;
-    tCourseFilter* course;
+    cCourseConf* course;
     float bias;
-    if (game && (course = *reinterpret_cast<tCourseFilter**>(reinterpret_cast<char*>(game) + 0x24)) != 0 &&
-        course->Unknown68) {
+    if (game && (course = game->CourseConf) != 0 &&
+        course->HasMipSettings) {
         if (game->NumViews == 1) {
-            Settings[0].Unknown00 = 0;
-            Settings[0].Unknown04 = course->Unknown70;
-            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[0].Unknown04));
-            Settings[0].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
-            Settings[1].Unknown00 = 0;
-            Settings[1].Unknown04 = course->Unknown70;
-            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[0].Unknown04));
-            Settings[1].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
-            Settings[2].Unknown00 = 0;
-            Settings[2].Unknown04 = course->Unknown70;
-            bias = -(func_00252420(course->Unknown6C) / 0.6931472f * (1 << Settings[2].Unknown04));
-            Settings[2].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[0].LodLCM = 0;
+            Settings[0].LodL = course->MipShift;
+            bias = -(func_00252420(course->MipDistance) / 0.6931472f * (1 << Settings[0].LodL));
+            Settings[0].LodK = EA::Math::floatToInt(bias * 16.0f);
+            Settings[1].LodLCM = 0;
+            Settings[1].LodL = course->MipShift;
+            bias = -(func_00252420(course->MipDistance) / 0.6931472f * (1 << Settings[0].LodL));
+            Settings[1].LodK = EA::Math::floatToInt(bias * 16.0f);
+            Settings[2].LodLCM = 0;
+            Settings[2].LodL = course->MipShift;
+            bias = -(func_00252420(course->MipDistance) / 0.6931472f * (1 << Settings[2].LodL));
+            Settings[2].LodK = EA::Math::floatToInt(bias * 16.0f);
         } else {
-            Settings[0].Unknown00 = 0;
-            Settings[0].Unknown04 = course->Unknown78;
-            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[0].Unknown04));
-            Settings[0].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
-            Settings[1].Unknown00 = 0;
-            Settings[1].Unknown04 = course->Unknown78;
-            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[0].Unknown04));
-            Settings[1].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
-            Settings[2].Unknown00 = 0;
-            Settings[2].Unknown04 = course->Unknown78;
-            bias = -(func_00252420(course->Unknown74) / 0.6931472f * (1 << Settings[2].Unknown04));
-            Settings[2].Unknown08 = EA::Math::floatToInt(bias * 16.0f);
+            Settings[0].LodLCM = 0;
+            Settings[0].LodL = course->SplitMipShift;
+            bias = -(func_00252420(course->SplitMipDistance) / 0.6931472f * (1 << Settings[0].LodL));
+            Settings[0].LodK = EA::Math::floatToInt(bias * 16.0f);
+            Settings[1].LodLCM = 0;
+            Settings[1].LodL = course->SplitMipShift;
+            bias = -(func_00252420(course->SplitMipDistance) / 0.6931472f * (1 << Settings[0].LodL));
+            Settings[1].LodK = EA::Math::floatToInt(bias * 16.0f);
+            Settings[2].LodLCM = 0;
+            Settings[2].LodL = course->SplitMipShift;
+            bias = -(func_00252420(course->SplitMipDistance) / 0.6931472f * (1 << Settings[2].LodL));
+            Settings[2].LodK = EA::Math::floatToInt(bias * 16.0f);
         }
     } else {
-        Settings[0].Unknown00 = 1;
-        Settings[0].Unknown04 = 0;
-        Settings[0].Unknown08 = 0;
-        Settings[1].Unknown00 = 1;
-        Settings[1].Unknown04 = 0;
-        Settings[1].Unknown08 = 0;
-        Settings[2].Unknown00 = 1;
-        Settings[2].Unknown04 = 0;
-        Settings[2].Unknown08 = 0;
+        Settings[0].LodLCM = 1;
+        Settings[0].LodL = 0;
+        Settings[0].LodK = 0;
+        Settings[1].LodLCM = 1;
+        Settings[1].LodL = 0;
+        Settings[1].LodK = 0;
+        Settings[2].LodLCM = 1;
+        Settings[2].LodL = 0;
+        Settings[2].LodK = 0;
     }
 }
 #endif
@@ -168,19 +160,19 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
     eGMTexLockType kind = GM_TEXTYPE_WINDOW;
     if (func_0025BF10(name, "bez", 3) == 0 || func_0025BF10(name, "lmap", 4) == 0) {
         kind = GM_TEXTYPE_LOCKED;
-        lcm = Settings[2].Unknown00;
-        l = Settings[2].Unknown04;
-        k = Settings[2].Unknown08;
+        lcm = Settings[2].LodLCM;
+        l = Settings[2].LodL;
+        k = Settings[2].LodK;
     } else if (func_0025BF10(name, "obj", 3) == 0) {
         kind = GM_TEXTYPE_DYNAMIC;
-        lcm = Settings[0].Unknown00;
-        l = Settings[0].Unknown04;
-        k = Settings[0].Unknown08;
+        lcm = Settings[0].LodLCM;
+        l = Settings[0].LodL;
+        k = Settings[0].LodK;
     } else if (func_0025BF10(name, "plr", 3) == 0) {
         kind = GM_TEXTYPE_LOCKED8H;
-        lcm = Settings[1].Unknown00;
-        l = Settings[1].Unknown04;
-        k = Settings[1].Unknown08;
+        lcm = Settings[1].LodLCM;
+        l = Settings[1].LodL;
+        k = Settings[1].LodK;
     }
     ASSERT(lockType != GM_TEXTYPE_WINDOW);
     if (lockType) {
@@ -898,14 +890,14 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         switch (Textures[i].Kind) {
         case 0:
         case 2:
-            Textures[i].LodLCM = Settings[0].Unknown00;
-            Textures[i].LodL = Settings[0].Unknown04;
-            Textures[i].LodK = Settings[0].Unknown08;
+            Textures[i].LodLCM = Settings[0].LodLCM;
+            Textures[i].LodL = Settings[0].LodL;
+            Textures[i].LodK = Settings[0].LodK;
             break;
         case 1:
-            Textures[i].LodLCM = Settings[2].Unknown00;
-            Textures[i].LodL = Settings[2].Unknown04;
-            Textures[i].LodK = Settings[2].Unknown08;
+            Textures[i].LodLCM = Settings[2].LodLCM;
+            Textures[i].LodL = Settings[2].LodL;
+            Textures[i].LodK = Settings[2].LodK;
             break;
         case 3:
             Textures[i].LodLCM = 1;
@@ -1472,8 +1464,8 @@ INCLUDE_ASM("render/bxps2tex", SelectTexState__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
 void cPS2DrawStateMan::SelectTexState()
 {
-    ASSERT(CurrentTextureA >= -1 && CurrentTextureA < D_002913B0.TexMan->NumTextures);
-    ASSERT(CurrentTextureB >= -1 && CurrentTextureB < D_002913B0.TexMan->NumTextures);
+    ASSERT(CurrentTextureA >= -1 && CurrentTextureA < D_002913B0.mTexMan->NumTextures);
+    ASSERT(CurrentTextureB >= -1 && CurrentTextureB < D_002913B0.mTexMan->NumTextures);
     int key = CurrentTextureA > -1 ? CurrentTextureA : 0;
     int bucket = key % 128;
     tTexStateNode* first = Buckets[bucket];
@@ -1564,13 +1556,13 @@ INCLUDE_ASM("render/bxps2tex", SelectViewState__16cPS2DrawStateManRC15tDeferView
 void cPS2DrawStateMan::SelectViewState(const tDeferViewState& view)
 {
     ASSERT(NumViewStates < 8);
-    ViewStates[NumViewStates].World = view.World;
-    ViewStates[NumViewStates].View = view.View;
-    ViewStates[NumViewStates].WorldView = view.WorldView;
-    ViewStates[NumViewStates].GuardScale = view.GuardScale;
-    ViewStates[NumViewStates].GuardOffset = view.GuardOffset;
-    ViewStates[NumViewStates].ViewProj = view.ViewProj;
-    ViewStates[NumViewStates].WorldClip = view.WorldClip;
+    ViewStates[NumViewStates].ViewMatrix = view.ViewMatrix;
+    ViewStates[NumViewStates].GuardBandProjMatrix = view.GuardBandProjMatrix;
+    ViewStates[NumViewStates].GuardBandMatrix = view.GuardBandMatrix;
+    ViewStates[NumViewStates].GuardBandScale = view.GuardBandScale;
+    ViewStates[NumViewStates].GuardBandOffset = view.GuardBandOffset;
+    ViewStates[NumViewStates].ProjMatrix = view.ProjMatrix;
+    ViewStates[NumViewStates].CurrentNetMatrix = view.CurrentNetMatrix;
     ViewStates[NumViewStates].ScreenScale = view.ScreenScale;
     ViewStates[NumViewStates].ScreenOffset = view.ScreenOffset;
     CurrentStateValid = false;
@@ -1601,8 +1593,8 @@ INCLUDE_ASM("render/bxps2tex", SetTextures__16cPS2DrawStateManii);
 void cPS2DrawStateMan::SetTextures(int textureA, int textureB)
 {
     if (CurrentTextureA != textureA || CurrentTextureB != textureB) {
-        ASSERT(textureA >= -1 && textureA < D_002913B0.TexMan->NumTextures);
-        ASSERT(textureB >= -1 && textureB < D_002913B0.TexMan->NumTextures);
+        ASSERT(textureA >= -1 && textureA < D_002913B0.mTexMan->NumTextures);
+        ASSERT(textureB >= -1 && textureB < D_002913B0.mTexMan->NumTextures);
         CurrentTextureA = textureA;
         CurrentTextureB = textureB;
         CurrentTexStateValid = false;
@@ -1720,7 +1712,7 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
     CurrentUnknown1C = -1;
     tTexStateNode* texState = 0;
     unsigned long* start = chain;
-    cPS2TexMan* texMan = D_002913B0.TexMan;
+    cPS2TexMan* texMan = D_002913B0.mTexMan;
     SetDefaultState(&Current);
     WriteDrawState(chain);
     SortDrawStates();
@@ -1729,12 +1721,12 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
             if (texState != node->TexState) {
                 texState = node->TexState;
                 int idA = texState->TextureA;
-                ASSERT(idA >= -1 && idA < D_002913B0.TexMan->NumTextures);
+                ASSERT(idA >= -1 && idA < D_002913B0.mTexMan->NumTextures);
                 if (idA >= 0) {
                     texMan->EnsureResident(idA, 1, chain);
                 }
                 int idB = texState->TextureB;
-                ASSERT(idB >= -1 && idB < D_002913B0.TexMan->NumTextures);
+                ASSERT(idB >= -1 && idB < D_002913B0.mTexMan->NumTextures);
                 if (idB >= 0) {
                     texMan->EnsureResident(idB, 2, chain);
                 }
@@ -1747,7 +1739,7 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
         }
     }
     if (D_002913B0.HasQueuedFlares()) {
-        texMan->EnsureResident(*reinterpret_cast<int*>(static_cast<char*>(D_002852F8.Game->Unknown7C) + 0x70), 1, chain);
+        texMan->EnsureResident(D_002852F8.Game->EffectsLoader->Textures[28], 1, chain);
     }
     *chain++ = 0x70000000;
     *chain++ = 0;
@@ -2176,8 +2168,6 @@ void cPS2DrawStateMan::WriteTest(int depthTest, int alphaTest, int context, floa
 
 INCLUDE_ASM("render/bxps2tex", WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl);
 #ifdef SKIP_ASM
-// 98.10%: checked against the assembly; the behaviour is the same; the order the call arguments and constants are
-// loaded in
 // The patch shaders' VU1 programs (DMA chains).
 extern char gVu1Shader3Program[], gVu1Shader2Program[], gVu1Shader1Program[], gVu1Shader4Program[];
 extern char gVu1Shader5Program[], D_00276830[], gVu1Shader6Program[], gVu1Shader8Program[];
@@ -2192,7 +2182,6 @@ static inline void addVectors(unsigned long*& packet, const void* vectors, int c
     }
 }
 
-// 98.1%: the right size and no difference in calls, offsets or constants; registers differ.
 // SSX Tricky's source with this game's programs; shader 8 sends no world matrix here.
 // Adds what a patch shader needs to the packet. Stage 0 calls its VU1 program and sends the clip matrix with the
 // shader's constants, stage 1 sends the matrix again for another view, stage 2 only calls the microprogram (8 and 9).
@@ -2239,7 +2228,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[0]) << 32) | 0x30000022;
             q[0] = 0;
@@ -2307,7 +2296,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[1]) << 32) | 0x30000036;
             q[0] = 0;
@@ -2375,7 +2364,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[2]) << 32) | 0x30000052;
             q[0] = 0;
@@ -2443,7 +2432,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[3]) << 32) | 0x30000036;
             q[0] = 0;
@@ -2540,15 +2529,15 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
         case 0: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00276830)) << 32) | 0x50000000;
-            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
+            float x = view.ProjMatrix.M[0][0];
             p[0] = 0;
             p[1] = 0x10000008;
             p[2] = 0;
             p[3] = 0;
             p[4] = 0x6C07000000000000;
             packet = p + 5;
-            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
-            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
+            float y = view.ProjMatrix.M[1][1];
+            addVectors(packet, &view.CurrentNetMatrix, 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2562,13 +2551,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
         case 1: {
             unsigned long* p = packet;
             *p++ = 0x10000008;
-            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
+            float x = view.ProjMatrix.M[0][0];
             p[0] = 0;
             p[1] = 0;
             p[2] = 0x6C07000000000000;
             packet = p + 3;
-            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
-            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
+            float y = view.ProjMatrix.M[1][1];
+            addVectors(packet, &view.CurrentNetMatrix, 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2588,15 +2577,15 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
         case 0: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader6Program)) << 32) | 0x50000000;
-            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
+            float x = view.ProjMatrix.M[0][0];
             p[0] = 0;
             p[1] = 0x10000008;
             p[2] = 0;
             p[3] = 0;
             p[4] = 0x6C07000000000000;
             packet = p + 5;
-            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
-            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
+            float y = view.ProjMatrix.M[1][1];
+            addVectors(packet, &view.CurrentNetMatrix, 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);
@@ -2610,13 +2599,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
         case 1: {
             unsigned long* p = packet;
             *p++ = 0x10000008;
-            float x = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[0].Vector.X;
+            float x = view.ProjMatrix.M[0][0];
             p[0] = 0;
             p[1] = 0;
             p[2] = 0x6C07000000000000;
             packet = p + 3;
-            float y = reinterpret_cast<t4Matrix&>(view.ViewProj).Rows[1].Vector.Y;
-            addVectors(packet, &reinterpret_cast<t4Matrix&>(view.WorldClip), 4);
+            float y = view.ProjMatrix.M[1][1];
+            addVectors(packet, &view.CurrentNetMatrix, 4);
             t4Vector scale = view.ScreenScale;
             scale.Vector.Z *= 0.0625f;
             addVectors(packet, &scale, 1);

@@ -21,10 +21,10 @@ extern cGameData gGameData;
 #include "snd.h"
 #include "string.h"
 extern int gMovieSavedDisplayMode; // the display mode the movie screen replaces
-extern "C" void SetDisplayMode(cUnknown2913B0* graphics, int index);
+extern "C" void SetDisplayMode(cPS2GraphicsMan* graphics, int index);
 static inline void setClearColour(tRGB colour)
 {
-    D_002913B0.Unknown12D4 = static_cast<unsigned int>(colour.B * 255.0f) << 16;
+    D_002913B0.ScreenClearColour = static_cast<unsigned int>(colour.B * 255.0f) << 16;
 }
 extern cPadCache gPadCache;
 extern int gMovieStopped;
@@ -57,9 +57,9 @@ struct tFE3DButtonCode { // descriptive name
     int Buttons[10];
 };
 extern const tFE3DButtonCode D_002B0660[];
-class cUnknown2913B0;
+class cPS2GraphicsMan;
 void resetCheatProgress();
-void func_001712C0(cUnknown2913B0* state, int value);
+void func_001712C0(cPS2GraphicsMan* state, int value);
 void checkMovieSkip();
 void drainMovieStream(void* movie);
 void uploadMovieFrame(const int* size, int address);
@@ -118,7 +118,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", blankForMovie__Fv);
 void blankForMovie()
 {
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
-    D_002913B0.Unknown228 = 0;
+    D_002913B0.FilterEnabled = 0;
     gMovieSavedDisplayMode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
     SetDisplayMode(&D_002913B0, 2);
 }
@@ -131,7 +131,7 @@ INCLUDE_ASM("_Unknown/tu_00170B68", restoreAfterMovie__Fv);
 void restoreAfterMovie()
 {
     setClearColour(tRGB(0.0f, 0.0f, 0.0f));
-    D_002913B0.Unknown228 = 1;
+    D_002913B0.FilterEnabled = 1;
     SetDisplayMode(&D_002913B0, gMovieSavedDisplayMode);
 }
 #endif
@@ -291,9 +291,9 @@ int playMovie(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_001712C0__FP14cUnknown2913B0i);
+INCLUDE_ASM("_Unknown/tu_00170B68", func_001712C0__FP15cPS2GraphicsMani);
 #ifdef SKIP_ASM
-void func_001712C0(cUnknown2913B0* state, int value)
+void func_001712C0(cPS2GraphicsMan* state, int value)
 {
     state->FlipDisplayBuffers(value, 1);
 }

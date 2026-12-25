@@ -165,22 +165,22 @@ static inline float clampColour(float value, float max)
 // Descriptive names: the draw state's tint (128 is 1.0).
 static inline void getTint(tRGB& colour)
 {
-    colour.R = static_cast<float>(D_002913B0.Unknown22C[0]) * (1.0f / 128.0f);
-    colour.G = static_cast<float>(D_002913B0.Unknown22C[1]) * (1.0f / 128.0f);
-    colour.B = static_cast<float>(D_002913B0.Unknown22C[2]) * (1.0f / 128.0f);
+    colour.R = static_cast<float>(D_002913B0.RGBAScale[0]) * (1.0f / 128.0f);
+    colour.G = static_cast<float>(D_002913B0.RGBAScale[1]) * (1.0f / 128.0f);
+    colour.B = static_cast<float>(D_002913B0.RGBAScale[2]) * (1.0f / 128.0f);
 }
 
 // The tint's alpha, which only some callers set. Retail keeps the conversion's call although it knows the result.
 static inline void setTintAlpha(float alpha)
 {
-    D_002913B0.Unknown22C[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
+    D_002913B0.RGBAScale[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
 }
 
 static inline void setTint(const tRGB& colour)
 {
-    D_002913B0.Unknown22C[0] = static_cast<unsigned int>(clampColour(colour.R, 1.0f) * 128.0f);
-    D_002913B0.Unknown22C[1] = static_cast<unsigned int>(clampColour(colour.G, 1.0f) * 128.0f);
-    D_002913B0.Unknown22C[2] = static_cast<unsigned int>(clampColour(colour.B, 1.0f) * 128.0f);
+    D_002913B0.RGBAScale[0] = static_cast<unsigned int>(clampColour(colour.R, 1.0f) * 128.0f);
+    D_002913B0.RGBAScale[1] = static_cast<unsigned int>(clampColour(colour.G, 1.0f) * 128.0f);
+    D_002913B0.RGBAScale[2] = static_cast<unsigned int>(clampColour(colour.B, 1.0f) * 128.0f);
 }
 #endif
 
@@ -390,7 +390,7 @@ void cApplication::Init(const char* name)
     Unknown6F0 = 0;
     Game = 0;
     mb_default = memoryClass;
-    Unknown6D8 = reinterpret_cast<cUnknown6D8*>(new ("Bezier Manager", 0) cPS2BezierMan);
+    Unknown6D8 = new ("Bezier Manager", 0) cPS2BezierMan;
     ModelNames.fill();
     sprintf(BuildDate, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
     gAnimBankMan.createPools();
@@ -418,7 +418,7 @@ void cApplication::Purge()
     gPadCache.purge();
     gAnimBankMan.destroyPools();
     gAnimBankMan.unloadBanks(0);
-    delete reinterpret_cast<cPS2BezierMan*>(Unknown6D8);
+    delete Unknown6D8;
 }
 #endif
 
@@ -629,9 +629,9 @@ void cUnknown184250::run()
     }
     while (!D_002913B0.IsFrameReady()) {
     }
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    tDrawMatrix* matrix = D_00295E90.CurrentView;
     matrix->identity();
     D_002913B0.setView(*matrix);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
@@ -765,12 +765,12 @@ void cUnknown184250::update()
                 getTint(loaded);
                 float brightness = *reinterpret_cast<float*>(&data[0x760]) + 0.5f;
                 tRGB colour = loaded;
-                D_002913B0.Brightness = clampColour(brightness, 2.0f);
+                D_002913B0.FilterBrightness = clampColour(brightness, 2.0f);
                 setTint(colour);
                 if (*reinterpret_cast<int*>(&data[0x738])) {
-                    D_002913B0.Unknown13C4 = 1;
+                    D_002913B0.Widescreen = 1;
                 } else {
-                    D_002913B0.Unknown13C4 = 0;
+                    D_002913B0.Widescreen = 0;
                 }
             }
             setState(7);
@@ -867,9 +867,9 @@ INCLUDE_ASM("bx/appman", draw__14cUnknown184250);
 #ifdef SKIP_ASM
 void cUnknown184250::draw()
 {
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    tDrawMatrix* matrix = D_00295E90.Unknown3D4;
+    tDrawMatrix* matrix = D_00295E90.CurrentView;
     matrix->identity();
     D_002913B0.setView(*matrix);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
@@ -1313,10 +1313,10 @@ INCLUDE_ASM("bx/appman", func_00185DD8__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00185DD8(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

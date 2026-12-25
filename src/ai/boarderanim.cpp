@@ -57,7 +57,7 @@ extern tJointAngles gBlendJointAngles[];
 // A clip as the pose blend reads it: its layers' frames follow the header pointer.
 class tUnknownClipEntries : public cUnknownClip {
 public:
-    /* 0x0C */ cUnknown147658* Entries[1];
+    /* 0x0C */ cUnknownClip* Entries[1];
 };
 
 // The rider's model object (_Unknown/tu_001EC068): its two methods that bracket the posing.
@@ -122,10 +122,10 @@ struct tPoseBlend {
     /* 0x04 */ cBoarderSequence* Previous;
     /* 0x08 */ cBoarderSequence* Next;
     /* 0x0C */ int Count;
-    /* 0x10 */ cUnknown147658* Entries[3];
+    /* 0x10 */ cUnknownClip* Entries[3];
 };
 
-extern "C" void sampleClipFrame(cUnknown147658* state, float time, char** frameOut, char** rootOut, char** extraOut);
+extern "C" void sampleClipFrame(cUnknownClip* state, float time, char** frameOut, char** rootOut, char** extraOut);
 
 static inline t3Vector blendVectors(const t3Vector& a, float aWeight, const t3Vector& b, float bWeight)
 {
@@ -1205,7 +1205,7 @@ INCLUDE_ASM("ai/boarderanim", blendBoarderPose);
 // turns the root by the heading and, for a mirrored state, swaps the pose's sides.
 extern "C" void blendBoarderPose(tPoseBlend* blend)
 {
-    int count = blend->Entries[0]->Unknown08->Unknown0C >> 19 & 0x1F;
+    int count = blend->Entries[0]->Unknown08->JointCount;
     int bytes = count * 6;
     int mirrored = blend->State->IsFlipped;
     blend->State->JointCount = count;
@@ -1243,7 +1243,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
             }
         }
     }
-    if (static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C >> 24 & 0x1F) < 2) {
+    if (static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C24) < 2) {
         float turns = blend->State->HeadingOffset * 2607.5945f + 0.5f;
         float whole = static_cast<float>(static_cast<int>(turns));
         if (turns < whole) {
@@ -1256,7 +1256,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
     matrix.rotate(axis, blend->State->HeadingOffset);
     t3Matrix turn = rotationOf(matrix);
     blend->State->Position = turn * blend->State->Position;
-    if (mirrored == 1 && static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C >> 24 & 0x1F) < 2) {
+    if (mirrored == 1 && static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C24) < 2) {
         tJointAngles* joints = blend->State->Joints;
         tJointAngles* source = gBlendJointAngles;
         joints[0].X = source[0].X;
@@ -1381,7 +1381,7 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
 
 INCLUDE_ASM("ai/boarderanim", setupAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 69.7%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
+// 66.8%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
 // clip count is stored after the loop).
 // Poses the rider's model from the clips being played: each active clip state, layer by layer.
 void cAnimPlayer::setupAnimation()
@@ -1395,7 +1395,7 @@ void cAnimPlayer::setupAnimation()
     cBoarderSequence* state;
     cBoarderSequence* next;
     for (state = List.First.Next; state != List.end(); state = next) {
-        const tUnknownClipHeader* header = state->Anims[0]->Unknown08;
+        const tUnknownClipInfo* header = state->Anims[0]->Unknown08;
         next = state->Next;
         int layers = reinterpret_cast<const unsigned int*>(header)[3] >> 15 & 0xF;
         int clips = state->Count;
@@ -1409,7 +1409,7 @@ void cAnimPlayer::setupAnimation()
                 blend.Next = state->Next;
                 blend.Count = 0;
                 unsigned int part = static_cast<tUnknownClipEntries*>(state->Anims[0])
-                                        ->Entries[layer]->Unknown08->Unknown0C >> 24 & 0x1F;
+                                        ->Entries[layer]->Unknown08->Unknown0C24;
                 ASSERT(part < 0x11);
                 ASSERT(static_cast<int>(part) < 0x11);
                 tUnknown1EE3E8* model = &Rider->Model;

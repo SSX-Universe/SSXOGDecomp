@@ -63,11 +63,6 @@ void setLightMats(tLightMats* mats, const t4Vector* ambient, const t4Vector* dir
 void resetWorld(cAIWorld* world);
 
 // The flags of a rider's parts, passed to the loader by value.
-struct tPartFlags {
-    void func_001E93B8();
-
-    int Unknown0;
-};
 
 // What the lesson reads of the human player (descriptive view): the rider, and his input at 0x8A0 of the handler.
 struct tLessonPlayerView {
@@ -114,24 +109,24 @@ static inline tRacePlayer* lessonDemonstrator(cGameData* table)
 // Descriptive names (inlines of the original, inferred from the two asserted depths): the view and matrix stacks.
 static inline void pushView(cUnknown295E90& graphics)
 {
-    ASSERT(graphics.View < 3);
-    graphics.Views[graphics.View + 1] = graphics.Views[graphics.View];
-    graphics.View++;
+    ASSERT(graphics.mViewportStackIdx < 3);
+    graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
+    graphics.mViewportStackIdx++;
 }
 
 static inline void pushMatrix(cUnknown295E90& graphics)
 {
-    ASSERT(graphics.Unknown3D0 < 12);
-    graphics.Unknown3D4[1] = *graphics.Unknown3D4;
-    graphics.Unknown3D4++;
-    graphics.Unknown3D0++;
+    ASSERT(graphics.mViewStackIdx < 12);
+    graphics.CurrentView[1] = *graphics.CurrentView;
+    graphics.CurrentView++;
+    graphics.mViewStackIdx++;
 }
 
 static inline void popMatrix(cUnknown295E90& graphics)
 {
-    graphics.Unknown3D0--;
-    graphics.Unknown3D4--;
-    D_002913B0.setView(*graphics.Unknown3D4);
+    graphics.mViewStackIdx--;
+    graphics.CurrentView--;
+    D_002913B0.setView(*graphics.CurrentView);
 }
 
 static inline cBackdropOverlay* backdrop()
@@ -140,7 +135,6 @@ static inline cBackdropOverlay* backdrop()
 }
 
 extern "C" {
-void loadRiderNow(tUnknown1E8970* loader, cBoarder* rider, int flag, tPartFlags flags);
 void drawPicture(cScreenOverlay* overlay, int picture, int flags, float x, float y, float width, float height);
 void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
@@ -652,10 +646,10 @@ INCLUDE_ASM("main/lessonman", render__10cLessonMan);
 void cLessonMan::render()
 {
     if (Unknown3C) {
-        cUnknown2913B0* draw = &D_002913B0;
+        cPS2GraphicsMan* draw = &D_002913B0;
         cUnknown295E90* graphics = &D_00295E90;
-        float width = draw->Unknown240;
-        float height = draw->Unknown244;
+        float width = draw->FrameWidth;
+        float height = draw->FrameHeight;
         pushView(*graphics);
         graphics->SetViewportWindow(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
                                 height * 0.3933350443840027f);
@@ -675,7 +669,7 @@ void cLessonMan::render()
         Rider->Model.func_001EF098(reinterpret_cast<int>(&matrix));
         Rider->Model.func_001EF0B0(2);
         func_00131838(graphics);
-        int layer = draw->DrawLayer;
+        int layer = draw->State.DrawLayer;
         graphics->SetBlendMode(0);
         graphics->SetDrawLayer(3);
         tLightMats lights;
@@ -1290,8 +1284,8 @@ INCLUDE_ASM("main/lessonman", PopViewport);
 extern "C" void PopViewport(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
-    graphics->View--;
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->mViewportStackIdx--;
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
@@ -1302,7 +1296,7 @@ extern "C" void PopViewport(cUnknown295E90* graphics)
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = graphics->Views[graphics->View];
+        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -1320,7 +1314,7 @@ INCLUDE_ASM("main/lessonman", func_00131958);
 #ifdef SKIP_ASM
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar)
 {
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
@@ -1333,10 +1327,10 @@ INCLUDE_ASM("main/lessonman", SetViewportWindow__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::SetViewportWindow(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

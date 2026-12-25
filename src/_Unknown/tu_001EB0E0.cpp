@@ -454,7 +454,7 @@ void tUnknown1EBC68::buildPackets(int arg)
 {
     unsigned long second = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000580) >> 3) | 0x14000000) << 32;
     unsigned long first = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
-    void* list = D_002913B0.Unknown08;
+    void* list = D_002913B0.mDrawStateMan;
     for (int i = 0; i < Header->NumEntries; i++) {
         D_002913B0.SetTexture(Entries[i].Unknown04, 1);
         tUnknown1EBB68* entry = &Entries[i];

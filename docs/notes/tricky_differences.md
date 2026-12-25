@@ -118,7 +118,7 @@ these first when a ported function is a near-match.
     `src/object/objunknown346488.h` still has Tricky's names for these members.
 36. **Drawing goes through `D_00295E90`**: `func_001BE110(min, max)` returns 1 when culled and
     `func_001BE6D8(model, materials, inst, &inst->Unknown40, 0, uvOffsets)` draws, bracketed by
-    `D_002913B0.func_001CB238(5, 0)` and `(0, 0)`. `cUnknown295E90` and `cUnknown2913B0` are declared in both
+    `D_002913B0.func_001CB238(5, 0)` and `(0, 0)`. `cUnknown295E90` and `cPS2GraphicsMan` are declared in both
     `util/menu.cpp` and `object/railmannode.cpp` and belong in one header.
 37. **`cBoarder` offsets checked so far** (`src/ai/boarder.h`, `boarderstate.h`): 0xC0 position, 0xD0 velocity,
     0xE0 speed, 0x34C motion state, 0x390 index, 0x3A0 sphere tree, 0x8584 handler, run counts at 0x83D0. The
@@ -176,7 +176,7 @@ these first when a ported function is a near-match.
 53. **The 2D renderer** (`render/2drender`, Tricky's `cUnknown337FE8`) builds each vertex through an inline
     taking the position and colours; Tricky's flat statement order gives the wrong store order.
     **`cFont` draws its own text here** (0x34 bytes, variadic `text`/`textf`, no centred or right-aligned
-    versions, colours scaled by 128). `cUnknown295E90` and `cUnknown2913B0` now have a header,
+    versions, colours scaled by 128). `cUnknown295E90` and `cPS2GraphicsMan` now have a header,
     `src/render/unknown295e90.h`; `util/menu.cpp` and `object/railmannode.cpp` still carry their own
     declarations and should switch to it.
 54. **For adjacent zero stores, the last source statement lands first** (in the delay slot).
@@ -776,7 +776,7 @@ these first when a ported function is a near-match.
      gets a random name at each compile: write `_GLOBAL_$I$*`. 24 functions use it; MATCHING.md marks and counts them.
 207. **A written function whose stub kept its bare name counts as a stub.** `scripts/name_written_stubs.py` finds and
      renames them. Quote the report's status, not a comparison made against another name.
-208. **The graphics manager is `cUnknown2913B0`** (`D_002913B0`). The flip is Tricky's `FlipDisplayBuffers` without the TV
+208. **The graphics manager is `cPS2GraphicsMan`** (`D_002913B0`). The flip is Tricky's `FlipDisplayBuffers` without the TV
      format bars; the structure is Tricky's, the offsets and constants are not.
 
 ## Added from game start-up, the memory card and the camera (2026-12-25)

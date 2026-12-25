@@ -143,7 +143,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayi);
 // register, so its frame is larger
 void cFE3DMCOverlay::draw(int arg)
 {
-    int layer = D_002913B0.DrawLayer;
+    int layer = D_002913B0.State.DrawLayer;
     drawManagerState();
     D_00295E90.SetDrawLayer(layer);
 }

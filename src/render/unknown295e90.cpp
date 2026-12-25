@@ -21,7 +21,7 @@ INCLUDE_ASM("render/unknown295e90", DrawSphere__14cUnknown295E90RC8t4VectorfRC5t
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
 void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {
-    t4Matrix m = Unknown3D4->matrix();
+    t4Matrix m = CurrentView->matrix();
     t4Vector viewCenter = m * center;
     if (viewCenter.z() > 3000.0f) {
         return;
@@ -50,12 +50,12 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
 
     D_00295E90.func_0011ECD8(-1, 1);
     D_00295E90.SetBlendMode(0);
-    ASSERT(D_00295E90.Unknown3D0 < 12);
-    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
-    D_00295E90.Unknown3D0++;
-    D_00295E90.Unknown3D4++;
-    D_00295E90.Unknown3D4->identity();
-    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    ASSERT(D_00295E90.mViewStackIdx < 12);
+    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
+    D_00295E90.mViewStackIdx++;
+    D_00295E90.CurrentView++;
+    D_00295E90.CurrentView->identity();
+    D_002913B0.setView(*D_00295E90.CurrentView);
 
     tBxVertex vertices[17];
     int count = 0;
@@ -84,9 +84,9 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
     D_00295E90.RenderLineStrip(count, vertices, 0);
     D_00295E90.SetBlendMode(0);
 
-    D_00295E90.Unknown3D0--;
-    D_00295E90.Unknown3D4--;
-    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.mViewStackIdx--;
+    D_00295E90.CurrentView--;
+    D_002913B0.setView(*D_00295E90.CurrentView);
 }
 #endif
 
@@ -108,7 +108,7 @@ int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
         projected.x() *= inverseW;
         projected.y() *= inverseW;
         projected.w() = inverseW;
-        const float* high = D_002913B0.Unknown1360;
+        const float* high = D_002913B0.ScreenBounds;
         const float* low = high + 4;
         int outside = 0;
         if (projected.x() < high[0]) {
@@ -163,10 +163,10 @@ void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
         func_0023BD30(shape, buffer, 0x10);
         unpackRefPack(reinterpret_cast<unsigned char*>(shape + 1), buffer + 0x10, 1);
         buffer[0] &= 0x7F;
-        D_002913B0.TexMan->SetNewTextureData(buffer + 0x10, palette, textureId);
+        D_002913B0.mTexMan->SetNewTextureData(buffer + 0x10, palette, textureId);
         REAL__MEM_free(buffer);
     } else {
-        D_002913B0.TexMan->SetNewTextureData(reinterpret_cast<const char*>(reinterpret_cast<char*>(shape + 1)), palette, textureId);
+        D_002913B0.mTexMan->SetNewTextureData(reinterpret_cast<const char*>(shape + 1), palette, textureId);
     }
 }
 #endif
@@ -296,11 +296,11 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
     if (model->Flags & 1) {
         return;
     }
-    const t4Matrix* transform = reinterpret_cast<const t4Matrix*>(inst);
-    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    const t4Matrix* transform = &inst->m_fmTransform;
+    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     D_002913B0.SetBlendMode(3, 1);
     unsigned long*& vifPtr = D_002913B0.VifPtr;
-    t3Vector scale = *reinterpret_cast<const t3Vector*>(&model->Unknown10);
+    t3Vector scale = model->Scale;
     const float* offset = reinterpret_cast<const float*>(offsets);
     const t4Matrix* own = reinterpret_cast<const t4Matrix*>(arg);
     tUVScrollMesh* const* meshes = model->Meshes;
@@ -308,12 +308,12 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         tUVScrollMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
         D_002913B0.SetTexture(material->Texture, 1);
-        int flags = *reinterpret_cast<const int*>(material);
+        int flags = material->Flags;
         if (flags & 1) {
             if (flags & 0x20) {
                 t4Vector position = transform->Rows[3];
                 D_002913B0.SetAlphaSort(
-                    2, vu0CalcSortZ(position, D_002913B0.Unknown180.matrix(), D_002913B0.SortZScale));
+                    2, vu0CalcSortZ(position, D_002913B0.ViewState.CurrentNetMatrix.matrix(), D_002913B0.SortZScale));
             } else if (flags & 0x10) {
                 D_002913B0.SetAlphaSort(1, 0);
             }
@@ -367,8 +367,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         packet[12] = lit[14];
         packet[13] = lit[15];
         vifPtr = packet + 18;
-        packet[14] = static_cast<unsigned long>(*reinterpret_cast<const unsigned int*>(
-                         reinterpret_cast<const char*>(mesh) + 0x30))
+        packet[14] = static_cast<unsigned long>(mesh->Packet)
                          << 32 |
                      0x50000000;
         packet[15] = 0;
@@ -392,20 +391,20 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
     if (model->Flags & 1) {
         return;
     }
-    cPS2DrawStateMan* world = D_002913B0.Unknown08;
+    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     D_002913B0.SetBlendMode(3, 1);
     unsigned long*& vifPtr = D_002913B0.VifPtr;
-    t3Vector scale = *reinterpret_cast<const t3Vector*>(&model->Unknown10);
+    t3Vector scale = model->Scale;
     tUVScrollMesh* const* meshes = model->Meshes;
     for (int i = 0; i < model->NumMeshes; i++, meshes++) {
         const tUVScrollMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
         D_002913B0.SetTexture(material->Texture, 1);
-        int flags = *reinterpret_cast<const int*>(material);
+        int flags = material->Flags;
         if (flags & 1) {
             if (flags & 0x20) {
                 D_002913B0.SetAlphaSort(
-                    2, vu0CalcSortZ(*position, D_002913B0.Unknown180.matrix(), D_002913B0.SortZScale));
+                    2, vu0CalcSortZ(*position, D_002913B0.ViewState.CurrentNetMatrix.matrix(), D_002913B0.SortZScale));
             } else if (flags & 0x10) {
                 D_002913B0.SetAlphaSort(1, 0);
             }
@@ -449,8 +448,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         packet[20] = lit[15];
         vifPtr = packet + 25;
         packet[21] = 0x50000000 |
-                     static_cast<unsigned long>(*reinterpret_cast<const unsigned int*>(
-                         reinterpret_cast<const char*>(mesh) + 0x30))
+                     static_cast<unsigned long>(mesh->Packet)
                          << 32;
         packet[22] = 0;
         world->AddDMA(start, start + 28, 0);
@@ -459,7 +457,7 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", __14cUnknown2913B0);
+INCLUDE_ASM("render/unknown295e90", __15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 // The constructor is the compiler's own, made for the definition below.
 #endif
@@ -467,7 +465,7 @@ INCLUDE_ASM("render/unknown295e90", __14cUnknown2913B0);
 INCLUDE_ASM("render/unknown295e90", _GLOBAL_$I$DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
 // The static initialiser constructs the two graphics objects of these definitions.
-cUnknown2913B0 D_002913B0;
+cPS2GraphicsMan D_002913B0;
 cUnknown295E90 D_00295E90;
 #endif
 

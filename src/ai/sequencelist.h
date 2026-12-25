@@ -63,9 +63,11 @@ public:
     void clearHoldFramesOfType(int value);
     void clearAllExpired();
     void fadeOutAll(int frames);
+    void setOwner(cUnknownRider* rider, cAnimPlayer* player); // descriptive name
 
     cBoarderSequence* head() const { return First.Next; }
     cBoarderSequence* end() { return reinterpret_cast<cBoarderSequence*>(&Last); }
+    cBoarderSequence* rend() { return reinterpret_cast<cBoarderSequence*>(&First); } // the end going backwards
 };
 
 #endif

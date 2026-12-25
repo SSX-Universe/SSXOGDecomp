@@ -518,7 +518,7 @@ void tUnknown1EF6C0::func_001EDBA8(tUnknown1EF560Owner* owner)
     tUnknown1EBC68* self = reinterpret_cast<tUnknown1EBC68*>(this);
     unsigned long first = programCall(D_00001A70);
     unsigned long second = programCall(D_00001C70);
-    void* list = D_002913B0.Unknown08;
+    void* list = D_002913B0.mDrawStateMan;
     D_002913B0.SetTexture(-1, 1);
     for (int i = 0; i < self->Header->NumEntries; i++) {
         tUnknown1EDBA8Entry* entry = &self->Entries[i];
@@ -1016,7 +1016,7 @@ void func_001EEB08(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* co
 {
     model->func_001EE960(model->MatrixData, shadow);
     ASSERT(model->NumOwners >= 2);
-    void* list = D_002913B0.Unknown08;
+    void* list = D_002913B0.mDrawStateMan;
     sendColour(list, colour, 0);
     model->func_001EE798(1);
     sendColour(list, colour2, 0x1000000000000000);

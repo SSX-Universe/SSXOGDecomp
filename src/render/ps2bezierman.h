@@ -6,19 +6,9 @@
 
 #include "common.h"
 #include "math/vector.h"
+#include "intersect/aifwddiff.h" // tPatchRecord
 #include "render/unknown295e90.h" // tDrawMatrix
 
-// A patch of the course, as far as the renderer reads it. Size 0x1C0.
-struct tPatchRecord {
-    /* 0x000 */ float m_fMapScale[4]; // its part of the light map: the start (0, 1) and the size (2)
-    /* 0x010 */ float m_fUV0[4]; // SSX Tricky's name
-    /* 0x020 */ char Unknown020[0x130];
-    /* 0x150 */ float Unknown150[4][4]; // the corners' x, y and z are read
-    /* 0x190 */ t4Vector Unknown190; // the bounding box
-    /* 0x1A0 */ t4Vector Unknown1A0;
-    /* 0x1B0 */ int Unknown1B0; // the material's index
-    /* 0x1B4 */ unsigned short Unknown1B4; // the light map, before mLmapStart is added
-};
 
 // An entry of the queue at 0x40 (QueueProjectiveTexture's arguments).
 struct tQueuedEntry {
@@ -56,7 +46,7 @@ struct tPatchList {
     /* 0xC */ const unsigned int* Programs; // the VU1 addresses its passes start
 };
 
-// The PS2 patch renderer (no virtual functions in this game). The same object is cUnknown6D8 (bx/appman.h).
+// The PS2 patch renderer (no virtual functions in this game). The application keeps it at 0x6D8.
 class cPS2BezierMan {
 public:
     cPS2BezierMan();
@@ -73,10 +63,14 @@ public:
     void DrawPatches();
     void drawQueued(); // draws the patches the queued entries fall on
 
-    /* 0x000 */ char Unknown000[0x20];
+    /* 0x000 */ char Unknown000[0x10];
+    /* 0x010 */ float NearLOD; // descriptive names, from the debug menu's "Bezier Options"
+    /* 0x014 */ float FarLOD;
+    /* 0x018 */ float FarDist;
+    /* 0x01C */ bool WireMode;
     /* 0x020 */ int Unknown20;
     /* 0x024 */ int Unknown24;
-    /* 0x028 */ int Unknown28;
+    /* 0x028 */ bool Tesselate;
     /* 0x02C */ float LightMapSize; // the tesselation
     /* 0x030 */ int mNumQueued;
     /* 0x040 */ tQueuedEntry mQueued[8];

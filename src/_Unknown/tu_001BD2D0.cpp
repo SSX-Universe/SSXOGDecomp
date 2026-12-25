@@ -36,9 +36,9 @@ INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD2F8);
 // Starts a frame on the first view (descriptive account).
 extern "C" void func_001BD2F8(cUnknown295E90* graphics)
 {
-    graphics->Unknown3D0 = 0;
-    graphics->Unknown3D4 = graphics->Unknown0D0;
-    graphics->View = 0;
+    graphics->mViewStackIdx = 0;
+    graphics->CurrentView = graphics->ViewStack;
+    graphics->mViewportStackIdx = 0;
     D_002913B0.Init();
 }
 #endif
@@ -58,14 +58,14 @@ INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP14cUnknown295E90PC8t4Vector
 // Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there.
 void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll)
 {
-    t4Matrix* m = reinterpret_cast<t4Matrix*>(graphics->Unknown3D4);
-    graphics->Unknown3D4->identity();
+    t4Matrix* m = reinterpret_cast<t4Matrix*>(graphics->CurrentView);
+    graphics->CurrentView->identity();
     m->rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), -pitch);
     m->rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), -yaw);
     m->rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), -roll);
     t4Vector offset = -*position;
     offset.w() = -offset.w();
     ASSERT(offset.w() == 1.0f);
-    m->Rows[3] = *reinterpret_cast<t4Matrix*>(graphics->Unknown3D4) * offset;
+    m->Rows[3] = *reinterpret_cast<t4Matrix*>(graphics->CurrentView) * offset;
 }
 #endif

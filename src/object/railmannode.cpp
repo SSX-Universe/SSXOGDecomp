@@ -1794,7 +1794,7 @@ void cFenceNode::setupFence()
     if (GridMesh) {
         Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
         GridMesh->init(Instance, Top, Base);
-        Flexibility *= 1.0f / getWorldModel(Instance)->Unknown10 * 32768.0f;
+        Flexibility *= 1.0f / getWorldModel(Instance)->Scale.Vector.X * 32768.0f;
     }
 }
 #endif
@@ -1969,7 +1969,7 @@ cFlagNode::cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* dat
         PhaseStep = frand(0.5f, 2.0f) * (1.0f / 60.0f);
     }
     StateUnknown44 = frand(0.0f, 1.0f);
-    StateHeight *= 1.0f / getWorldModel(inst)->Unknown10 * 32768.0f;
+    StateHeight *= 1.0f / getWorldModel(inst)->Scale.Vector.X * 32768.0f;
 }
 #endif
 

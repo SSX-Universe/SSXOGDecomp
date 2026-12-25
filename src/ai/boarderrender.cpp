@@ -199,6 +199,7 @@ public:
 };
 
 #include "ui/overlaycolours.h"
+#include "visualfx/effectsloader.h"
 static tRGB VisualAngerColour = tRGB(0.8f, 0.8f, 0.9f); // descriptive name
 
 #endif
@@ -453,7 +454,7 @@ INCLUDE_ASM("ai/boarderrender", render__11cSnowStrips);
 void cSnowStrips::render()
 {
     if (NumStrips != 0) {
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
+        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[3], 1);
         D_00295E90.SetTextureClamp(0);
         D_00295E90.SetBlendMode(3);
         D_00295E90.SetDepthMask(1);
@@ -652,7 +653,7 @@ void cSnowBursts::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__11cSnowBursts);
 #ifdef SKIP_ASM
-// 94.3%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
+// 94.2%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
 // the loop.
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
 void cSnowBursts::render()
@@ -666,7 +667,7 @@ void cSnowBursts::render()
         tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
         ASSERT((unsigned)particle.Unknown44 < 4);
         int texture = particle.Unknown44 + 24;
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[texture], 1);
+        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
         float size;
         if (particle.Unknown40 < 0.2f) {
             particle.Unknown20.Values[0] = particle.Unknown40 * particle.Unknown48 / 0.2f;
@@ -773,7 +774,7 @@ void cSnowPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 #ifdef SKIP_ASM
-// 93.5%: differing rows checked against the assembly; registers and the loop's addresses.
+// 93.4%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the first ring's particles.
 void cSnowPuffs::render()
 {
@@ -788,7 +789,7 @@ void cSnowPuffs::render()
         }
         ASSERT((unsigned)particle.Unknown40 < 4);
         int texture = particle.Unknown40 + 24;
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[texture], 1);
+        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
         float size = maxFloat(particle.Unknown64 / particle.Unknown5C * particle.Unknown00, particle.Unknown60);
         if (particle.Unknown00 < particle.Unknown58) {
             particle.Unknown48.Values[0] = particle.Unknown44 * particle.Unknown00 / particle.Unknown58;
@@ -894,7 +895,7 @@ void cPowderPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__12cPowderPuffs);
 #ifdef SKIP_ASM
-// 95.3%: differing rows checked against the assembly; registers and the loop's addresses.
+// 95.2%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the sixth ring's particles.
 void cPowderPuffs::render()
 {
@@ -909,7 +910,7 @@ void cPowderPuffs::render()
         }
         ASSERT((unsigned)particle.Unknown1C < 4);
         int texture = particle.Unknown1C + 24;
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[texture], 1);
+        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
         float size = maxFloat(particle.Unknown30 / particle.Unknown28 * particle.Unknown00, particle.Unknown2C);
         if (particle.Unknown00 < particle.Unknown24) {
             Colour.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
@@ -1084,7 +1085,7 @@ INCLUDE_ASM("ai/boarderrender", render__11cCarveSpray);
 void cCarveSpray::render()
 {
     if (NumPoints != 0) {
-        D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[3], 1);
+        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[3], 1);
         D_00295E90.SetTextureClamp(0);
         D_00295E90.SetBlendMode(5);
         D_00295E90.SetDepthMask(1);
@@ -1216,14 +1217,10 @@ static inline const tSpraySurfaceView* surfaceRecord(int surface)
     return reinterpret_cast<const tSpraySurfaceView*>(&D_002852F8.getGame()->SnowCache->Unknown000[surface]);
 }
 
-// The particle textures' ids (the game's object at 0x7C; descriptive names).
-struct tParticleTextures {
-    int Textures[0x22];
-};
 static inline int particleTexture(int index)
 {
-    tParticleTextures* textures = static_cast<tParticleTextures*>(D_002852F8.getGame()->Unknown7C);
-    ASSERT(static_cast<unsigned int>(index) < 0x22);
+    cEffectsLoader* textures = D_002852F8.getGame()->EffectsLoader;
+    ASSERT(static_cast<unsigned int>(index) < 34);
     return textures->Textures[index];
 }
 #endif
@@ -1720,7 +1717,7 @@ void cBoardTrailRing::render()
     }
     int layer = D_00295E90.getDrawLayer();
     D_00295E90.SetDrawLayer(2);
-        D_00295E90.func_0011ECD8(*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->Unknown7C) + 0x5C), 1);
+        D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[23], 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetAlphaSort(2, 0);
@@ -1743,7 +1740,7 @@ INCLUDE_ASM("ai/boarderrender", renderSide__15cBoardTrailRingi);
 // Draws one side of the trail as strips; the texture's narrow end is at the fainter edge.
 void cBoardTrailRing::renderSide(int side)
 {
-    const float* view = reinterpret_cast<const float*>(D_00295E90.Unknown3D4);
+    const float* view = reinterpret_cast<const float*>(D_00295E90.CurrentView);
     t4Vector offset = 10.0f * t4Vector(view[2], view[6], view[10], 0.0f);
     int brightness = side ? 0x80 : -0x40;
     int count = 0;
@@ -1966,12 +1963,12 @@ INCLUDE_ASM("ai/boarderrender", render__16cPlayerIndicator);
 // Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
 void cPlayerIndicator::render()
 {
-    D_00295E90.func_0011ECD8(reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[33], 1);
+    D_00295E90.func_0011ECD8(D_002852F8.getGame()->EffectsLoader->Textures[33], 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetAlphaSort(2, 0);
     D_00295E90.SetBlendMode(3);
-    t4Matrix view = D_00295E90.Unknown3D4->matrix();
+    t4Matrix view = D_00295E90.CurrentView->matrix();
     t4Vector seen = Unknown020 * view;
     float size;
     if (seen.Vector.Z <= 0.0f) {
@@ -2138,7 +2135,7 @@ void cBoarderRender::update()
             settings.EndSizeR = 0.0f;
             settings.Damp = 0.9903558f;
             settings.Force = t4Vector(0.0f, 0.0f, -52.315754f, 60.0f) / 60.0f;
-            settings.TextureId = reinterpret_cast<int*>(D_002852F8.getGame()->Unknown7C)[20];
+            settings.TextureId = D_002852F8.getGame()->EffectsLoader->Textures[20];
 
             t3Vector toe0;
             t3Vector foot0;
@@ -2264,11 +2261,11 @@ void fSinCos(float angle, float* sine, float* cosine);
 // Picks the rider's two levels of detail from how large he is on the screen.
 void cBoarderRender::updateLOD()
 {
-    t4Vector position = D_00295E90.Unknown3D4->matrix() * Position;
+    t4Vector position = D_00295E90.CurrentView->matrix() * Position;
     float distance = position.Vector.Z;
     float sine;
     float cosine;
-    fSinCos(D_00295E90.Views[D_00295E90.View].Fov, &sine, &cosine);
+    fSinCos(D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx].Fov, &sine, &cosine);
     distance *= sine / cosine;
     float size = distance * 0.05f / D_002852F8.getGame()->Unknown6C;
     if (size < 26.020023f) {

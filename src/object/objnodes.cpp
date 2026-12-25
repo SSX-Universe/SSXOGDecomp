@@ -205,8 +205,8 @@ void renderGame(cGame* game)
         char* view = members + 0x90 + game->CurrentView * 0x80;
         func_00131958(&D_00295E90, *reinterpret_cast<float*>(view + 0x70), *reinterpret_cast<float*>(view + 0x74),
                       range);
-        *D_00295E90.Unknown3D4 = *reinterpret_cast<tDrawMatrix*>(members + 0xC0 + game->CurrentView * 0x80);
-        D_002913B0.setView(*D_00295E90.Unknown3D4);
+        *D_00295E90.CurrentView = *reinterpret_cast<tDrawMatrix*>(members + 0xC0 + game->CurrentView * 0x80);
+        D_002913B0.setView(*D_00295E90.CurrentView);
         func_00131838(&D_00295E90);
         D_00295E90.SetBlendMode(0);
         int layer = D_00295E90.getDrawLayer();
@@ -227,14 +227,14 @@ void renderGame(cGame* game)
         *reinterpret_cast<cOverlayMan**>(reinterpret_cast<char*>(D_002852F8.getGame()) + 0x30);
     if (overlays->isGamePaused()) {
         fptoui(128.0f);
-        D_002913B0.Unknown22C[3] = 128;
+        D_002913B0.RGBAScale[3] = 128;
     } else {
         float amount = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
         amount = amount < 0.0f ? 0.0f : (amount > 1.0f ? 1.0f : amount);
-        D_002913B0.Unknown22C[3] = fptoui((1.0f - amount) * 128.0f);
+        D_002913B0.RGBAScale[3] = fptoui((1.0f - amount) * 128.0f);
     }
 
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.Unknown240, D_002913B0.Unknown244);
+    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
 
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x784)) {
@@ -277,9 +277,9 @@ void cTerrainObjNode::render()
     float range = 30000.0f;
     if (D_002852F8.getGame() || D_002852F8.getGame()->CourseConf) {
         if (D_002852F8.getGame()->NumViews < 2) {
-            range = D_002852F8.getGame()->CourseConf->Unknown60;
+            range = D_002852F8.getGame()->CourseConf->FarClip;
         } else {
-            range = D_002852F8.getGame()->CourseConf->Unknown64;
+            range = D_002852F8.getGame()->CourseConf->SplitFarClip;
         }
     }
     listGroupsNear(&gCourseData, position, 4);
@@ -616,7 +616,7 @@ INCLUDE_ASM("object/objnodes", setPerspective__14cUnknown295E90fff);
 // A perspective view of the current rectangle.
 void cUnknown295E90::setPerspective(float fov, float zNear, float zFar)
 {
-    tView& view = Views[View];
+    tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
@@ -629,10 +629,10 @@ INCLUDE_ASM("object/objnodes", func_001C08F8__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_001C08F8(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

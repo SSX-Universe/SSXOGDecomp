@@ -86,9 +86,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
 cFE3DLoadScreen::~cFE3DLoadScreen()
 {
     if (gGameData.Unknown073C) {
-        D_002913B0.Unknown13C4 = 1;
+        D_002913B0.Widescreen = 1;
     } else {
-        D_002913B0.Unknown13C4 = 0;
+        D_002913B0.Widescreen = 0;
     }
 }
 #endif
@@ -811,11 +811,11 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", drawLoadingNotice);
 // Draws the loading notice with its turning disc while the pages' pictures are read.
 extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 {
-    ASSERT(D_00295E90.View < 3);
-    D_00295E90.Views[D_00295E90.View + 1] = D_00295E90.Views[D_00295E90.View];
-    float width = D_002913B0.Unknown240;
-    float height = D_002913B0.Unknown244;
-    D_00295E90.View++;
+    ASSERT(D_00295E90.mViewportStackIdx < 3);
+    D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx + 1] = D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
+    float width = D_002913B0.FrameWidth;
+    float height = D_002913B0.FrameHeight;
+    D_00295E90.mViewportStackIdx++;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -875,13 +875,13 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", PopViewport__14cUnknown295E90);
 // 30.5%: checked against the assembly; the same calls; the view is reloaded differently between them
 void cUnknown295E90::PopViewport()
 {
-    View--;
-    SetViewportWindow(Views[View].X, Views[View].Y, Views[View].W, Views[View].H);
-    if (Views[View].IsOrthographic == 0) {
-        func_00131958(Views[View].Fov, Views[View].ZNear, Views[View].ZFar);
+    mViewportStackIdx--;
+    SetViewportWindow(ViewportStack[mViewportStackIdx].X, ViewportStack[mViewportStackIdx].Y, ViewportStack[mViewportStackIdx].W, ViewportStack[mViewportStackIdx].H);
+    if (ViewportStack[mViewportStackIdx].IsOrthographic == 0) {
+        func_00131958(ViewportStack[mViewportStackIdx].Fov, ViewportStack[mViewportStackIdx].ZNear, ViewportStack[mViewportStackIdx].ZFar);
     } else {
-        setOrtho(Views[View].Left, Views[View].Top, Views[View].Right, Views[View].Bottom,
-                 Views[View].ZNear, Views[View].ZFar);
+        setOrtho(ViewportStack[mViewportStackIdx].Left, ViewportStack[mViewportStackIdx].Top, ViewportStack[mViewportStackIdx].Right, ViewportStack[mViewportStackIdx].Bottom,
+                 ViewportStack[mViewportStackIdx].ZNear, ViewportStack[mViewportStackIdx].ZFar);
     }
 }
 #endif
@@ -890,7 +890,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", SetViewportPerspective__14cUnknown295E90fff)
 #ifdef SKIP_ASM
 void cUnknown295E90::SetViewportPerspective(float fov, float zNear, float zFar)
 {
-    tView& view = Views[View];
+    tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
@@ -903,10 +903,10 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", func_00180DA0__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_00180DA0(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

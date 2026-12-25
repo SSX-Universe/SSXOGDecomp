@@ -15,22 +15,8 @@
 class cPS2GraphicsMan;
 class cTransitionMan;
 
-// What the application points to at 0x6D8 (unnamed; this game only): the settings the debug menu's "Bezier
-// Options" change. Only what decompiled code uses is declared.
-class cUnknown6D8 {
-public:
-    /* 0x000 */ char Unknown000[0x10];
-    /* 0x010 */ float NearLOD; // descriptive names, from the debug menu's captions
-    /* 0x014 */ float FarLOD;
-    /* 0x018 */ float FarDist;
-    /* 0x01C */ bool WireMode;
-    /* 0x020 */ int Unknown020;
-    /* 0x024 */ int Unknown024;
-    /* 0x028 */ bool Tesselate;
-    /* 0x02C */ char Unknown02C[0x590];
-    /* 0x5BC */ int Unknown5BC;
-};
 class cGame;
+class cPS2BezierMan; // render/ps2bezierman.h
 class cFE3D;
 class cLoadModule;
 class cFont;
@@ -59,15 +45,6 @@ public:
     /* 0x634 */ int Unknown634; // this game only; cleared with the count
 };
 const char* getModelEntryName(cModelNameList* list, int index);
-
-// The particle textures (unnamed; the application keeps it at 0x30, allocated as "EffectsLoader"). Size 0x98.
-class cEffectsLoader {
-public:
-    cEffectsLoader();
-    ~cEffectsLoader() {}
-
-    /* 0x00 */ int Textures[38];
-};
 
 // The base of the execution managers (the object that runs the game's timer and load threads). Its vtable
 // pointer is at 0 and it has no data. Slots 1-4 are pure virtual.
@@ -204,7 +181,7 @@ public:
     /* 0x010 */ tLanguage Language; // the language
     /* 0x014 */ cModelNameList ModelNames; // the list of the models' names; descriptive name
     /* 0x64C */ cBigFile CourseArchive; // a big file's record
-    /* 0x6D8 */ cUnknown6D8* Unknown6D8; // the patch renderer's settings (this game only)
+    /* 0x6D8 */ cPS2BezierMan* Unknown6D8; // the patch renderer (this game only)
     /* 0x6DC */ int Unknown6DC; // a tick count (sound/bxaudio times the punch sound with it)
     /* 0x6E0 */ float Unknown6E0; // the debug menu's "Game Rate" (this game only)
     union {

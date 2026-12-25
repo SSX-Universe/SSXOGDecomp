@@ -1121,14 +1121,14 @@ INCLUDE_ASM("ui/replayoverlay", beginTimelineView);
 // assembly).
 extern "C" void beginTimelineView()
 {
-    ASSERT(D_00295E90.View < 3);
-    cUnknown295E90::tView* view = &D_00295E90.Views[D_00295E90.View];
+    ASSERT(D_00295E90.mViewportStackIdx < 3);
+    cUnknown295E90::tView* view = &D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
     view[1] = view[0];
-    D_00295E90.View++;
+    D_00295E90.mViewportStackIdx++;
     D_00295E90.setOrtho(0.0f, 0.0f, 512.0f, 448.0f, 0.0f, 1000.0f);
-    D_00295E90.Unknown3D4->identity();
-    D_002913B0.Unknown12E0 = *D_00295E90.Unknown3D4;
-    D_002913B0.Unknown13C0 = 0;
+    D_00295E90.CurrentView->identity();
+    D_002913B0.ScreenView = *D_00295E90.CurrentView;
+    D_002913B0.NetMatrixValid = 0;
 }
 #endif
 
@@ -1381,7 +1381,7 @@ void cReplayOverlay::onShow(int arg)
     writeSetFileType(0);
     Port = reinterpret_cast<int>(
         reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]->getRider());
-    D_002913B0.Unknown298 = 2;
+    D_002913B0.MinFlipWait = 2;
 }
 #endif
 
@@ -1395,7 +1395,7 @@ void cReplayOverlay::onHide(int arg)
         D_002852F8.getGame()->restoreViews();
     }
     setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], reinterpret_cast<cBoarder*>(Port));
-    D_002913B0.Unknown298 = 1;
+    D_002913B0.MinFlipWait = 1;
 }
 #endif
 
@@ -1726,8 +1726,8 @@ extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, 
 // Goes back to the view before the one in use and sets it up again.
 extern "C" void func_001E6090(cUnknown295E90* graphics)
 {
-    graphics->View--;
-    cUnknown295E90::tView& view = graphics->Views[graphics->View];
+    graphics->mViewportStackIdx--;
+    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);

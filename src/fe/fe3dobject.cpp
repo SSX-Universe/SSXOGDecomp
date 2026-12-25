@@ -129,16 +129,16 @@ INCLUDE_ASM("fe/fe3dobject", func_00168C10__Fv);
 // Pushes the matrix, sets up a flat view of the whole screen and makes the matrix the view's.
 void func_00168C10()
 {
-    float width = D_002913B0.Unknown240;
-    float height = D_002913B0.Unknown244;
-    ASSERT(D_00295E90.Unknown3D0 < 12);
-    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
-    D_00295E90.Unknown3D4++;
-    D_00295E90.Unknown3D0++;
+    float width = D_002913B0.FrameWidth;
+    float height = D_002913B0.FrameHeight;
+    ASSERT(D_00295E90.mViewStackIdx < 12);
+    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
+    D_00295E90.CurrentView++;
+    D_00295E90.mViewStackIdx++;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
-    D_00295E90.Unknown3D4->identity();
-    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.CurrentView->identity();
+    D_002913B0.setView(*D_00295E90.CurrentView);
     D_0028AD40[0] = 0.01f;
 }
 #endif
@@ -149,8 +149,8 @@ INCLUDE_ASM("fe/fe3dobject", func_00168E08__Fv);
 void func_00168E08()
 {
     cUnknown295E90& graphics = D_00295E90;
-    graphics.Unknown3D0--;
-    D_002913B0.setView(*--graphics.Unknown3D4);
+    graphics.mViewStackIdx--;
+    D_002913B0.setView(*--graphics.CurrentView);
 }
 #endif
 
@@ -696,7 +696,7 @@ extern "C" void renderObjectList(cFE3DList* list, int lights)
 {
     list->toHead();
     while (list->Current) {
-        int layer = D_002913B0.DrawLayer;
+        int layer = D_002913B0.State.DrawLayer;
         D_00295E90.SetDrawLayer(list->Current[3]);
         reinterpret_cast<cFE3DObject*>(*list->Current)->render(lights);
         D_00295E90.SetDrawLayer(layer);
@@ -911,10 +911,10 @@ INCLUDE_ASM("fe/fe3dobject", func_0016A508__14cUnknown295E90ffff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0016A508(float x, float y, float w, float h)
 {
-    Views[View].X = x;
-    Views[View].Y = y;
-    Views[View].W = w;
-    Views[View].H = h;
+    ViewportStack[mViewportStackIdx].X = x;
+    ViewportStack[mViewportStackIdx].Y = y;
+    ViewportStack[mViewportStackIdx].W = w;
+    ViewportStack[mViewportStackIdx].H = h;
     D_002913B0.SetViewportWindow(x, y, w, h);
 }
 #endif

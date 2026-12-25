@@ -45,6 +45,7 @@ extern cBXAudio* gpBXAudio;
 #include "input/padcache.h"
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h"
+#include "animation/riderload.h"
 extern cPadCache gPadCache;
 extern int D_002837B0[9];  // the objects of the eight courses' modes
 extern int D_002837D8[];
@@ -103,13 +104,6 @@ extern "C" int sprintf(char* buffer, const char* format, ...);
 unsigned int BXrand();
 int func_0016AEF0(const int* object);
 // The parts' flags (animation/riderload), passed to the loader by value.
-class tPartFlags {
-public:
-    void func_001E93B8();
-    void func_001E9480();
-    int Unknown0;
-};
-extern "C" int queueRiderLoad(void* loader, cBoarder* rider, int flag, tPartFlags flags);
 extern tRiderDef gRiderRecords[];
 extern tRiderCourseDefs gBoardInfo[];
 extern int D_002C4910;
@@ -139,16 +133,6 @@ struct tFE3DRider { // only what the board object reads; descriptive name
     int Unknown6C4C;
     char Unknown6C50[0xA4];
     cRiderAnim* Unknown6CF4;
-};
-class tUnknown1E9478 {
-public:
-    void func_001E9528(int first, int second);
-};
-class tUnknown1E8970 {
-public:
-    int isSlotLoaded(int request);
-    void func_001E9AE8(int request);
-    void freeSlot(int index);
 };
 class tRosterEntry;
 class cBoarder { // ai/boarder.h
@@ -1561,7 +1545,7 @@ void cFE3DBoardObject::loadRiderModel()
         releaseRiderModel();
     }
     boarder->setEntry(0, reinterpret_cast<tRosterEntry*>(entry));
-    Unknown2A0 = queueRiderLoad(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40, boarder, 1,
+    Unknown2A0 = queueRiderLoad(reinterpret_cast<tUnknown1E8970*>(reinterpret_cast<char*>(Unknown334->UnknownB3C) + 0x40), boarder, 1,
                                *reinterpret_cast<tPartFlags*>(&Unknown294));
     Unknown29C = D_002C4910;
 }
@@ -1609,10 +1593,10 @@ void cFE3DBoardObject::func_00168BD8()
     if (!*reinterpret_cast<int*>(rider + 0x6C4C)) {
         return;
     }
-    ASSERT(D_00295E90.Unknown3D0 < 12);
-    D_00295E90.Unknown3D4[1] = D_00295E90.Unknown3D4[0];
-    D_00295E90.Unknown3D4++;
-    D_00295E90.Unknown3D0++;
+    ASSERT(D_00295E90.mViewStackIdx < 12);
+    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
+    D_00295E90.CurrentView++;
+    D_00295E90.mViewStackIdx++;
     func_00131958(&D_00295E90, 0.3926991f, 10.0f, 5000.0f);
     const tBoardCamera* cameras = *reinterpret_cast<int*>(reinterpret_cast<char*>(screen) + 0xB38) == 5
                                       ? D_00283D60
@@ -1682,9 +1666,9 @@ void cFE3DBoardObject::func_00168BD8()
     func_00131838(&D_00295E90);
     screen->drawRider(reinterpret_cast<int>(rider), Unknown2C0, 0);
     screen->func_0017E8C0(reinterpret_cast<int>(rider), Unknown2C0);
-    D_00295E90.Unknown3D0--;
-    D_00295E90.Unknown3D4--;
-    D_002913B0.setView(*D_00295E90.Unknown3D4);
+    D_00295E90.mViewStackIdx--;
+    D_00295E90.CurrentView--;
+    D_002913B0.setView(*D_00295E90.CurrentView);
     D_002913B0.SetVu1Program(0, 0);
     func_00131838(&D_00295E90);
 }
@@ -1890,7 +1874,7 @@ void cFE3DRiderScreen::drawRider(int model, int shadow, int board)
     if (!locked && shadow) {
         return;
     }
-    int layer = D_002913B0.DrawLayer;
+    int layer = D_002913B0.State.DrawLayer;
     float ambient;
     if (!shadow) {
         if (locked) {
@@ -2761,7 +2745,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", func_0017E808__14cUnknown295E90fff);
 #ifdef SKIP_ASM
 void cUnknown295E90::func_0017E808(float fov, float zNear, float zFar)
 {
-    tView& view = Views[View];
+    tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;

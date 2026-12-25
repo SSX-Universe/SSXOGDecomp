@@ -18,6 +18,7 @@
 extern cMenuSys gMenuSystem;
 extern char gDebugMenuCaption[]; // the caption of the debug menu's second line
 #include "main/gametable.h"
+#include "render/ps2bezierman.h"
 extern cGameData gGameData;
 
 void bxLogPrint(const char* format, ...); // an empty log function; this file's copy
@@ -26,7 +27,7 @@ void divideScreen(cGame* game);
 extern "C" {
 int sprintf(char* out, const char* format, ...);
 // Not named yet, in units that are not split.
-void SetDisplayMode(cUnknown2913B0* state, int mode); // sets the display mode
+void SetDisplayMode(cPS2GraphicsMan* state, int mode); // sets the display mode
 }
 
 static const tCFMEnumTag StereoModeNames[] = { // descriptive name
@@ -50,7 +51,7 @@ static const tCFMEnumTag PresetNames[] = { // descriptive name
 };
 
 // Descriptive names: inlines of the original, inferred from the assertion and the repeated code.
-static inline const char* getDisplayModeName(cUnknown2913B0* state, int mode)
+static inline const char* getDisplayModeName(cPS2GraphicsMan* state, int mode)
 {
     ASSERT(mode >= 0 && mode < state->NumDisplayModes);
     return state->DisplayModes[mode].Name;
@@ -79,7 +80,7 @@ INCLUDE_ASM("util/debugmenu", onGainFocus__15cResolutionMenuP8cMenuSys);
 void cResolutionMenu::onGainFocus(cMenuSys* menuSys)
 {
     cMenu::onGainFocus(menuSys);
-    int mode = D_002913B0.DisplayMode;
+    int mode = D_002913B0.CurrentDisplayMode;
     for (int i = 0; i < NumItems; i++) {
         if (Items[i]->canHaveFocus() && Items[i]->ID == mode) {
             setFocus(i);
@@ -113,8 +114,8 @@ cRenderOptionsMenu::cRenderOptionsMenu()
     DynamicLOD = D_002852F8.getGame()->DynamicLOD;
     SnowFall = D_002852F8.getGame()->IsSnowing;
     SplitScreen = true;
-    Brightness = D_002913B0.Brightness;
-    if (D_002913B0.Unknown13C4 == 1) {
+    Brightness = D_002913B0.FilterBrightness;
+    if (D_002913B0.Widescreen == 1) {
         AspectRatio = true;
     } else {
         AspectRatio = false;
@@ -140,16 +141,16 @@ INCLUDE_ASM("util/debugmenu", onChange__18cRenderOptionsMenuP9cMenuItem);
 // 90.8%: retail builds the saved colour at sp+0x10 and copies it to sp+0; here it is built in place.
 // Descriptive names: inlines of the original, inferred from the repeated code. The draw state's colour is read
 // before the brightness is set and put back after it.
-static inline tRGB getStateColour(cUnknown2913B0* state)
+static inline tRGB getStateColour(cPS2GraphicsMan* state)
 {
-    return tRGB(state->Unknown22C[0] * (1.0f / 128.0f), state->Unknown22C[1] * (1.0f / 128.0f),
-                state->Unknown22C[2] * (1.0f / 128.0f));
+    return tRGB(state->RGBAScale[0] * (1.0f / 128.0f), state->RGBAScale[1] * (1.0f / 128.0f),
+                state->RGBAScale[2] * (1.0f / 128.0f));
 }
-static inline void setStateColour(cUnknown2913B0* state, tRGB colour)
+static inline void setStateColour(cPS2GraphicsMan* state, tRGB colour)
 {
-    state->Unknown22C[0] = static_cast<unsigned int>(bracket(0.0f, colour.R, 1.0f) * 128.0f);
-    state->Unknown22C[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
-    state->Unknown22C[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
+    state->RGBAScale[0] = static_cast<unsigned int>(bracket(0.0f, colour.R, 1.0f) * 128.0f);
+    state->RGBAScale[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
+    state->RGBAScale[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
 }
 
 void cRenderOptionsMenu::onChange(cMenuItem* item)
@@ -167,16 +168,16 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
         break;
     case 3: {
         tRGB colour = getStateColour(&D_002913B0);
-        D_002913B0.Brightness = bracket(0.0f, Brightness, 2.0f);
+        D_002913B0.FilterBrightness = bracket(0.0f, Brightness, 2.0f);
         D_002852F8.getGame()->setBrightness(Brightness);
         setStateColour(&D_002913B0, colour);
         break;
     }
     case 4:
         if (AspectRatio) {
-            D_002913B0.Unknown13C4 = 1;
+            D_002913B0.Widescreen = 1;
         } else {
-            D_002913B0.Unknown13C4 = 0;
+            D_002913B0.Widescreen = 0;
         }
         break;
     case 5:
