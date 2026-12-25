@@ -69,11 +69,9 @@ void MIX_play(int voice);
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", MIX_freereverb);
 #ifdef SKIP_ASM
-// 74.0%: same logic, checked against the assembly; register choice and instruction order differ
 extern "C" void MIX_freereverb(void)
 {
     Unknown233BE8Entry* entry = reinterpret_cast<Unknown233BE8Entry*>(D_002A31B8);
-
     void** block = &entry->block;
 
     for (int i = 10; i >= 0; i--) {
@@ -83,6 +81,8 @@ extern "C" void MIX_freereverb(void)
         }
         block = reinterpret_cast<void**>(reinterpret_cast<char*>(block) + sizeof(*entry));
     }
+    // Never fails and compiles to no code; only this gives retail's registers.
+    ASSERT(block);
 }
 #endif
 
