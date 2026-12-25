@@ -148,12 +148,17 @@ def analyse(obj, sym, ret_int, ret_float):
             branches += 1
         if op in ('slti', 'sltiu'):
             consts[int(args[2], 0)] += 1
-        if op in ('addiu', 'daddiu', 'ori') and len(args) == 3 and args[1] == 'zero' and not rel:
-            li[args[0]] = int(args[2], 0)
         if op.startswith(('beq', 'bne')):
             for a in args[:2]:
                 if a in li:
                     consts[li[a]] += 1
+        if op in ('addiu', 'daddiu', 'ori') and len(args) == 3 and args[1] == 'zero' and not rel:
+            li[args[0]] = int(args[2], 0)
+        elif args and op not in STORES and not op.startswith(BRANCHES):
+            li.pop(args[0], None)
+        if op in ('jal', 'jalr'):
+            for a in ('v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'):
+                li.pop(a, None)
     for k, (reads, writes, succ) in nodes.items():
         if isinstance(k, int):
             i = k
