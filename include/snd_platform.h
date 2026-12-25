@@ -73,8 +73,8 @@ struct SNDPLATSTATE {
     /* 0x0250 */ char Unknown0250[0x3130];
     /* 0x3380 */ SNDPLATVOICE voice[80];
     /* 0x39C0 */ char Unknown39C0[2];
-    /* 0x39C2 */ short Unknown39C2;
-    /* 0x39C4 */ short Unknown39C4;
+    /* 0x39C2 */ unsigned short Unknown39C2;
+    /* 0x39C4 */ unsigned short Unknown39C4;
     /* 0x39C6 */ char Unknown39C6[0x202];
     /* 0x3BC8 */ void (*Unknown3BC8)(int, int);
     /* 0x3BCC */ int Unknown3BCC;
