@@ -918,3 +918,9 @@ these first when a ported function is a near-match.
 253. **The full matrix copy is inline asm**: all 44 in retail are `lq lq sq lq sq lq sq sq` with two registers. Copies of single
      rows are the compiler's.
 254. **The front end's camera** starts from the identity with Y and Z swapped (`renderFrontEnd`).
+255. **`floatToInt`'s inline asm blocks scheduling.** Where retail mixes the conversion with other instructions, the source is a
+     plain `static_cast<int>` (`getSpinCmd`, `getGridCell`: 58% and 0% to matching).
+256. **Matrix products are assigned straight from the temporary** (`m = a * b;`), not through a helper of ours that takes a result
+     pointer (`playRange`, `turnLightMats`).
+257. **Entry functions pass arguments nobody reads**: `cFE3DScreen::addCommonObjects(int)`, `cPS2MemCard::func_00211DA0(int device)`.
+     Look for a register every caller loads before the call.

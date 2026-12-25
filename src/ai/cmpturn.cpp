@@ -29,27 +29,27 @@ float cComputer::calcTilt(const t4vect& target)
 
 INCLUDE_ASM("ai/cmpturn", calcTurn__9cComputerRC6t4vect);
 #ifdef SKIP_ASM
-// 95.8%: retail has the two dot products in other registers and returns the zero through the shared variable.
 float cComputer::calcTurn(const t4vect& target)
 {
     const t4Vector& v = static_cast<const t4Vector&>(target);
     t4Vector to = !(v - Position);
     to = !(to - Up * (to * Up));
-    float x = to * Forward;
     float y = to * Side;
+    float x = to * Forward;
     float angle = -EA::Math::fATan2(y, x);
     float turn = EA::Math::fAbs(angle) * 6.2897024f;
     if (mAccuracy != 1.0f) {
         turn *= mAccuracy / 1.0123689f;
     }
     if (turn < 0.2f) {
-        return 0.0f;
-    }
-    if (0.9705659f < turn) {
-        turn = 0.9705659f;
-    }
-    if (angle < 0.0f) {
-        turn = -turn;
+        turn = 0.0f;
+    } else {
+        if (0.9705659f < turn) {
+            turn = 0.9705659f;
+        }
+        if (angle < 0.0f) {
+            turn = -turn;
+        }
     }
     return turn;
 }

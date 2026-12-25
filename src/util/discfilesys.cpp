@@ -432,10 +432,16 @@ int checkDiscReadTimeout()
 
 INCLUDE_ASM("util/discfilesys", initDiscFileSystem__FiiP9tDiscFilePFi_v);
 #ifdef SKIP_ASM
-// 67.0%: the stack frame and the order of the parameter records differ (the drive library's structures are guessed).
+// 96.10%: the order in which constants and addresses are loaded for three groups of stores, and their registers
 // Makes the table of the disc's files and starts the reading thread; returns the number of files, or 0.
 int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callback)(int))
 {
+    tThreadParam thread;
+    tSemaParam sema;
+    char clock[0x800];
+    int found = 0;
+    int id;
+    unsigned char* descriptor;
     MEM_fill(&gDisc, 0, sizeof(gDisc));
     MEM_fill(files, 0, maxFiles * sizeof(tDiscFile));
     MEM_fill(gDiscThreadStack, 0xAEAEAEAE, sizeof(gDiscThreadStack));
@@ -443,56 +449,54 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
     if (!func_00249218(0)) {
         return 0;
     }
-    int found = 0;
     func_00249410(0);
     if (func_00249690() == 0x12 || func_00249690() == 0x14) {
         found = 1;
     }
-    if (found) {
-        func_00249410(0);
-        char clock[0x800];
-        func_002489E8(clock);
-        gDisc.Mode.SpindleControl = 1;
-        gDisc.Read.Sector = 0x10;
-        gDisc.Mode.TryCount = 0;
-        gDisc.Mode.DataPattern = 0;
-        unsigned char* descriptor = readDiscSector();
-        gDiscDirectory[0] = '/';
-        gDisc.Files = files;
-        gDiscDirectory[1] = 0;
-        addDiscDirectory(getInt(descriptor + 0x9E),
-                      getUnsigned(descriptor + 0xA6) >> 11, maxFiles);
-        gDisc.Compare = reinterpret_cast<tDiscCompare>(compareHashToDiscFile);
-        func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile),
-                      reinterpret_cast<tDiscCompare>(compareDiscFiles));
-        if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareDiscPaths)) {
-            func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
-        }
-        tSemaParam sema;
-        sema.InitCount = 0;
-        sema.MaxCount = 0x20;
-        gDisc.Semaphore = CreateSema(&sema);
-        tThreadParam thread;
-        thread.Entry = discReadThread;
-        thread.Stack = gDiscThreadStack;
-        thread.StackSize = sizeof(gDiscThreadStack);
-        thread.InitPriority = 0xC;
-        thread.GpReg = D_002C8FF0;
-        thread.Option = 0;
-        int id = CreateThread(&thread);
-        if (id > 0) {
-            StartThread(id, 0);
-            func_00247B40(0xB, gDiscInterruptStack, 0x800);
-            func_002479D0(onDiscInterrupt);
-            gDisc.Buffer = gDiscSectorBuffer;
-            gDisc.Timeout = -1;
-            gDisc.Callback = callback;
-            SYNCTASK_add(checkDiscReadTimeout, 0, 0);
-            return gDisc.NumFiles;
-        }
+    if (!found) {
+        goto failed;
     }
-    func_00248E00();
-    return 0;
+    func_00249410(0);
+    func_002489E8(clock);
+    gDisc.Mode.SpindleControl = 1;
+    gDisc.Read.Sector = 0x10;
+    gDisc.Mode.TryCount = 0;
+    gDisc.Mode.DataPattern = 0;
+    descriptor = readDiscSector();
+    gDiscDirectory[0] = '/';
+    gDisc.Files = files;
+    gDiscDirectory[1] = 0;
+    addDiscDirectory(getInt(descriptor + 0x9E),
+                  getUnsigned(descriptor + 0xA6) >> 11, maxFiles);
+    gDisc.Compare = reinterpret_cast<tDiscCompare>(compareHashToDiscFile);
+    func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile),
+                  reinterpret_cast<tDiscCompare>(compareDiscFiles));
+    if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareDiscPaths)) {
+        func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
+    }
+    sema.InitCount = 0;
+    sema.MaxCount = 0x20;
+    gDisc.Semaphore = CreateSema(&sema);
+    thread.Entry = discReadThread;
+    thread.Stack = gDiscThreadStack;
+    thread.StackSize = sizeof(gDiscThreadStack);
+    thread.InitPriority = 0xC;
+    thread.GpReg = D_002C8FF0;
+    thread.Option = 0;
+    id = CreateThread(&thread);
+    if (id <= 0) {
+    failed:
+        func_00248E00();
+        return 0;
+    }
+    StartThread(id, 0);
+    func_00247B40(0xB, gDiscInterruptStack, 0x800);
+    func_002479D0(onDiscInterrupt);
+    gDisc.Buffer = gDiscSectorBuffer;
+    gDisc.Timeout = -1;
+    gDisc.Callback = callback;
+    SYNCTASK_add(checkDiscReadTimeout, 0, 0);
+    return gDisc.NumFiles;
 }
 #endif
 

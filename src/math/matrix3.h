@@ -165,8 +165,9 @@ struct t3Matrix {
         float a22 = M[0][0] * M[1][1] - M[0][1] * M[1][0];
         float det = M[0][0] * a00 + M[1][0] * a01 + M[2][0] * a02;
         float inv = 1.0f / det;
-        *this = t3Matrix(a00 * inv, a10 * inv, a20 * inv, a01 * inv, a11 * inv, a21 * inv, a02 * inv, a12 * inv,
-                         a22 * inv);
+        t3Matrix r(a00, a10, a20, a01, a11, a21, a02, a12, a22);
+        r *= inv;
+        *this = r;
         return *this;
     }
 

@@ -42,13 +42,13 @@ struct tCourseGrid {
 
 INCLUDE_ASM("_Unknown/tu_0021B428", getGridCell);
 #ifdef SKIP_ASM
-// 0% (same operations): retail converts and divides the two coordinates side by side
 // The cell of the grid that holds a point.
 extern "C" char* getGridCell(tCourseTables* tables, tCourseGrid* grid, int x, int y)
 {
-    float size = static_cast<float>(grid->CellSize);
-    int column = EA::Math::floatToInt((static_cast<float>(x) - tables->Header->MinX) / size / 100.0f);
-    int row = EA::Math::floatToInt((static_cast<float>(y) - tables->Header->MinY) / size / 100.0f);
+    int column = static_cast<int>((static_cast<float>(x) - tables->Header->MinX) / static_cast<float>(grid->CellSize)
+                                  / 100.0f);
+    int row = static_cast<int>((static_cast<float>(y) - tables->Header->MinY) / static_cast<float>(grid->CellSize)
+                               / 100.0f);
     return tables->Cells + (row * grid->Width + column) * 0x30;
 }
 #endif

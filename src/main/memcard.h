@@ -3,6 +3,7 @@
 #ifndef MAIN_MEMCARD_H
 #define MAIN_MEMCARD_H
 
+#include "bxassert.h"
 #include "common.h"
 #include "util/bxps2memcard.h"
 
@@ -85,6 +86,13 @@ public:
     void readClose();
     void readSetFileType(int mode);
     void writeSetSize(int size);
+    // Descriptive name: what writeSetSize does, inlined in the other units.
+    void setSaveSize(int size)
+    {
+        ASSERT(Unknown16C != 0);
+        Unknown16C->SaveDataSize = size;
+        Unknown28 = size + 0x1FB88;
+    }
     void writeClose();
     int canCancel();
     bool isManagerLoaded();

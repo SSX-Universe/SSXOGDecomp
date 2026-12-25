@@ -157,9 +157,6 @@ bool cWorldLine::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* 
 
 INCLUDE_ASM("intersect/worldline", IntersectSubPatch__C10cWorldLinePC12tPatchRecordffR8t4VectorT4Rf);
 #ifdef SKIP_ASM
-// 98%: the same instructions with one register allocated differently. Retail keeps the second derivative's y (dvy)
-// in a saved register ($f21, so it saves $f20-$f27); here it gets a temporary ($f20-$f26 saved), and the float
-// registers of the matrix inversion are numbered differently from there on.
 // Component k of the four rows (SSX 3's helper).
 static inline t4Vector SubPatchColumn(const t4Matrix& rows, int k)
 {

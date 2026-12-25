@@ -1279,12 +1279,11 @@ extern "C" void func_00131838(cUnknown295E90* graphics)
 
 INCLUDE_ASM("main/lessonman", PopViewport);
 #ifdef SKIP_ASM
-// 95.3%: the decrement and the loading of the view's size are in the other order
-// Tried Views[--View]: no change.
 // Goes back to the view before.
 extern "C" void PopViewport(cUnknown295E90* graphics)
 {
     ASSERT(graphics);
+    ASSERT(graphics->mViewportStackIdx > 0);
     graphics->mViewportStackIdx--;
     cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);

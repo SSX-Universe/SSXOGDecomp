@@ -550,6 +550,12 @@ public:
     void readFromReplayFrame(cBxReplayFrame* frame);
     void func_00102800();
     int func_00102158(const tControlCmd& cmd);
+    // Descriptive name.
+    void setSpeeds(float spin, float flip)
+    {
+        SpinSpeed = spin;
+        FlipSpeed = flip;
+    }
 };
 
 // 0x7C0 (control state 17). Size 0x10.

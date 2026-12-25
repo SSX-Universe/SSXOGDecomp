@@ -217,8 +217,8 @@ static inline void setIdentity(t4Matrix& m)
 struct tRiderRing {
     void clear()
     {
-        Unknown1C0 = 0;
         Unknown1C4 = 0;
+        Unknown1C0 = 0;
     }
     char Unknown000[0x1C0];
     int Unknown1C0;
@@ -230,7 +230,8 @@ struct tRiderHandlerClear {
     tRiderRing Unknown020;
     tRiderRing Unknown200;
     char Unknown3E0[0x71C - 0x3E0];
-    int Unknown71C;
+    // A pointer of Handler's own type: only then is Handler read again after the store, as retail does.
+    cBoarderHandler* Unknown71C;
 };
 
 struct tRiderMatrix {
@@ -2134,8 +2135,6 @@ bool cBoarder::func_00109420()
 
 INCLUDE_ASM("ai/boarder", putAt__8cBoarderRC8t4VectorT1iff);
 #ifdef SKIP_ASM
-// 98.3%: differing rows checked against the assembly; the registers and the order of the last stores through the
-// handler differ.
 // Puts the rider at a place, with a velocity, a heading and a height above the ground.
 void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int flag, float heading, float height)
 {

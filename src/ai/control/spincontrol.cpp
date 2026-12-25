@@ -469,8 +469,6 @@ void cSpinControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/spincontrol", loseFocus__12cSpinControli);
 #ifdef SKIP_ASM
-// 98.3%: differing rows checked against the assembly; the two quaternion temporaries are placed and copied in
-// another order (ours uses 0x30 more bytes of stack).
 // Takes the spin and the flip into the rider's rotation, and moves him so that he turns about his middle.
 void cSpinControl::loseFocus(int next)
 {
@@ -482,15 +480,11 @@ void cSpinControl::loseFocus(int next)
     fSinCos(SpinAngle * -0.5f, &sine, &cosine);
     tquat rotation(cosine, 0.0f, 0.0f, sine);
     fSinCos(FlipAngle * -0.5f, &sine, &cosine);
-    tquat flip(cosine, sine, 0.0f, 0.0f);
-    tquat combined = multiplyQuats(rotation, flip);
-    rotation = combined;
-    Rotation = multiplyQuats(Rotation, rotation);
-    ASSERT(this);
+    rotation *= tquat(cosine, sine, 0.0f, 0.0f);
+    Rotation *= rotation;
     updateOrientationImplicit();
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t3Vector middle = root->Unknown473C * root->Unknown472C;
-    t4Vector pivot(0.0f, 0.0f, middle.Vector.Z, 0.0f);
+    t4Vector pivot(0.0f, 0.0f, (root->Unknown473C * root->Unknown472C).Vector.Z, 0.0f);
     Position += Rotation.xform(unrotate(rotation, pivot) - pivot);
     SpinAngle = 0.0f;
     FlipAngle = 0.0f;
@@ -585,9 +579,6 @@ void cUnknown7E0Control::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/spincontrol", update__18cUnknown7E0ControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 97.6%: checked against the assembly; the behaviour is the same; the heading offset is picked in another order,
-// the stick values are read with other registers and branches, and the float registers differ from there on (20
-// bytes long).
 // Holds the rider's pose while the sticks move him, starts a flip or a spin from it and turns him back.
 static inline const tSpinCmdView& viewOf(const tControlCmd& cmd)
 {
@@ -653,8 +644,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
             x = cmd.NaturalAirCmd.Unknown26;
             y = -static_cast<float>(cmd.NaturalAirCmd.Unknown28);
         } else {
-            x = 0.0f;
-            y = 0.0f;
+            goto still;
         }
         if (x != 0.0f || y != 0.0f) {
             float angle = arcTangent(EA::Math::fAbs(y), EA::Math::fAbs(x));
@@ -667,13 +657,12 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
                 y = -y;
             }
             float scale = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
-            float flip = scale * y * 5.25308037f;
             float spin = scale * x * 5.25308037f;
+            float flip = scale * y * 5.25308037f;
             if (IsRidingFakie) {
                 flip = -flip;
             }
-            Handler->SpinSpeed = spin;
-            Handler->FlipSpeed = flip;
+            Handler->setSpeeds(spin, flip);
             Handler->cSpinControl::IsLateSpin = 1;
 
             if (IsRidingFakie) {
@@ -702,9 +691,16 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
             setControlState(0x10);
             return;
         }
+    still:;
     } else if (tUnknown7E0ControlState::Unknown1C != 0.0f) {
         float limit = 0.0261799414f;
-        float step = bracket(-limit, tUnknown7E0ControlState::Unknown1C, limit);
+        float left = tUnknown7E0ControlState::Unknown1C;
+        float step = limit;
+        if (left < -limit) {
+            step = -limit;
+        } else if (left < limit) {
+            step = left;
+        }
         float sine;
         float cosine;
         fSinCos(step * 0.5f, &sine, &cosine);

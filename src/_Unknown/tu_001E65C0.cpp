@@ -60,14 +60,23 @@ void tUnknown1E65C0::func_001E6618()
 
 INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6620__FP20tBoarderRenderRecordP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
-// 57.33%: checked against the assembly; the behaviour is the same; registers, induction variables and layout differ.
+// Descriptive name: a vertex's colour from one with alpha first.
+static inline void setVertexColour(tBxVertex& vertex, const tBoarderRenderVector& colour)
+{
+    vertex.R = static_cast<int>(colour.Values[1] * 128.0f);
+    vertex.G = static_cast<int>(colour.Values[2] * 128.0f);
+    vertex.B = static_cast<int>(colour.Values[3] * 128.0f);
+    vertex.A = static_cast<int>(colour.Values[0] * 128.0f);
+}
 // Draws a rider's trail: two ribbons, each from the newest matrix back through the ring, fading along the way. One
 // side of a ribbon has the record's alpha, the other the table's.
 void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
 {
-    const float* colour = record->Colour.Values; // alpha first
-    float fade[4] = { colour[0], colour[1], colour[2], colour[3] };
+    tBoarderRenderVector fade = record->Colour; // alpha first
     tBxVertex vertices[16];
+    int count;
+    tBxVertex* second = &vertices[1];
+    tBxVertex* first = &vertices[0];
 
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetPixelTest(0, 0, 0.08f);
@@ -78,78 +87,50 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
     // the first ribbon
     {
         const float* alpha = &kTrailFade[7 - record->Count];
-        fade[0] = *alpha;
-        int index = record->NextSlot;
-        vertices[0].R = static_cast<int>(fade[1] * 128.0f);
-        vertices[0].G = static_cast<int>(fade[2] * 128.0f);
-        vertices[0].B = static_cast<int>(fade[3] * 128.0f);
-        vertices[0].A = static_cast<int>(fade[0] * 128.0f);
+        fade.Values[0] = *alpha;
+        int index = record->NextSlot - 1;
+        setVertexColour(*first, fade);
         vertices[0].Position = reinterpret_cast<const t4Vector*>(newest)[0];
-        vertices[1].R = static_cast<int>(colour[1] * 128.0f);
-        vertices[1].G = static_cast<int>(colour[2] * 128.0f);
-        vertices[1].B = static_cast<int>(colour[3] * 128.0f);
-        vertices[1].A = static_cast<int>(colour[0] * 128.0f);
+        setVertexColour(*second, record->Colour);
         vertices[1].Position = reinterpret_cast<const t4Vector*>(newest)[1];
-        int count = 2;
+        count = 2;
         for (int i = 0; i < record->Count; i++) {
-            index--;
             if (index < 0) {
                 index = 6;
             }
-            const t4Vector* rows = reinterpret_cast<const t4Vector*>(&record->Matrices[index]);
-            fade[0] = alpha[i];
-            tBxVertex& outer = vertices[count];
-            outer.R = static_cast<int>(fade[1] * 128.0f);
-            outer.G = static_cast<int>(fade[2] * 128.0f);
-            outer.B = static_cast<int>(fade[3] * 128.0f);
-            outer.A = static_cast<int>(fade[0] * 128.0f);
-            outer.Position = rows[0];
-            tBxVertex& inner = vertices[count + 1];
-            inner.R = static_cast<int>(colour[1] * 128.0f);
-            inner.G = static_cast<int>(colour[2] * 128.0f);
-            inner.B = static_cast<int>(colour[3] * 128.0f);
-            inner.A = static_cast<int>(colour[0] * 128.0f);
-            inner.Position = rows[1];
-            count += 2;
+            fade.Values[0] = alpha[i];
+            tBxVertex& outer = vertices[count++];
+            setVertexColour(outer, fade);
+            outer.Position = reinterpret_cast<const t4Vector*>(&record->Matrices[index])[0];
+            tBxVertex& inner = vertices[count++];
+            setVertexColour(inner, record->Colour);
+            inner.Position = reinterpret_cast<const t4Vector*>(&record->Matrices[index])[1];
+            index--;
         }
         D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
     }
     // the second
     {
         const float* alpha = &kTrailFade[7 - record->Count];
-        fade[0] = *alpha;
-        int index = record->NextSlot;
-        vertices[0].R = static_cast<int>(fade[1] * 128.0f);
-        vertices[0].G = static_cast<int>(fade[2] * 128.0f);
-        vertices[0].B = static_cast<int>(fade[3] * 128.0f);
-        vertices[0].A = static_cast<int>(fade[0] * 128.0f);
+        fade.Values[0] = *alpha;
+        int index = record->NextSlot - 1;
+        setVertexColour(*first, fade);
         vertices[0].Position = reinterpret_cast<const t4Vector*>(newest)[2];
-        vertices[1].R = static_cast<int>(colour[1] * 128.0f);
-        vertices[1].G = static_cast<int>(colour[2] * 128.0f);
-        vertices[1].B = static_cast<int>(colour[3] * 128.0f);
-        vertices[1].A = static_cast<int>(colour[0] * 128.0f);
+        setVertexColour(*second, record->Colour);
         vertices[1].Position = reinterpret_cast<const t4Vector*>(newest)[3];
-        int count = 2;
+        count = 2;
         for (int i = 0; i < record->Count; i++) {
-            index--;
             if (index < 0) {
                 index = 6;
             }
-            const t4Vector* rows = reinterpret_cast<const t4Vector*>(&record->Matrices[index]) + 2;
-            fade[0] = alpha[i];
-            tBxVertex& outer = vertices[count];
-            outer.R = static_cast<int>(fade[1] * 128.0f);
-            outer.G = static_cast<int>(fade[2] * 128.0f);
-            outer.B = static_cast<int>(fade[3] * 128.0f);
-            outer.A = static_cast<int>(fade[0] * 128.0f);
-            outer.Position = rows[0];
-            tBxVertex& inner = vertices[count + 1];
-            inner.R = static_cast<int>(colour[1] * 128.0f);
-            inner.G = static_cast<int>(colour[2] * 128.0f);
-            inner.B = static_cast<int>(colour[3] * 128.0f);
-            inner.A = static_cast<int>(colour[0] * 128.0f);
-            inner.Position = rows[1];
-            count += 2;
+            fade.Values[0] = alpha[i];
+            tBxVertex& outer = vertices[count++];
+            setVertexColour(outer, fade);
+            outer.Position = reinterpret_cast<const t4Vector*>(&record->Matrices[index])[2];
+            tBxVertex& inner = vertices[count++];
+            setVertexColour(inner, record->Colour);
+            inner.Position = reinterpret_cast<const t4Vector*>(&record->Matrices[index])[3];
+            index--;
         }
         D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
     }

@@ -132,15 +132,13 @@ int cParticleMan::addSlot(const tParticleSettings* settings)
 
 INCLUDE_ASM("render/particleman", getSettings__12cParticleMani);
 #ifdef SKIP_ASM
-// 90.0%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
-// before the range test.
 tParticleSettings* cParticleMan::getSettings(int index)
 {
     ASSERT(ActiveSlots);
-    int active = Slots[index].Active;
-    ASSERT(static_cast<unsigned int>(index) < 12);
+    ASSERT(index >= 0 && index < 12);
+    ASSERT(Slots[index].Active == 1);
     // Retail accepts 12 here, although addSlot only allocates indices 0 through 11.
-    if (index < 0 || index > 12 || !active) {
+    if (index < 0 || index > 12 || !Slots[index].Active) {
         return 0;
     }
     return &Slots[index].Settings;
@@ -149,26 +147,19 @@ tParticleSettings* cParticleMan::getSettings(int index)
 
 INCLUDE_ASM("render/particleman", updateSlot__12cParticleMani);
 #ifdef SKIP_ASM
-// 87.2%: checked against the assembly; the behaviour is the same; retail reads the slot through this plus the index
-// times the size, ours through a pointer to the slot.
-static inline bool checkIndex(int index)
-{
-    ASSERT(static_cast<unsigned int>(index) < 12);
-    return true;
-}
 int cParticleMan::updateSlot(int index)
 {
-    int active = ActiveSlots;
-    ASSERT(active);
-    ASSERT(checkIndex(index));
-    tParticleSlot* slot = &Slots[index];
-    if (!active) {
+    ASSERT(ActiveSlots);
+    ASSERT(index >= 0 && index < 12);
+    ASSERT(Slots[index].Active == 1);
+    if (!ActiveSlots) {
         return 0;
     }
-    if (!slot->Active) {
+    if (!Slots[index].Active) {
         return 1;
     }
     if (Slots[index].Count) {
+        ASSERT(Slots[index].Head);
         tDynamicParticle* particle = Slots[index].Head;
         while (particle) {
             tDynamicParticle* next = particle->Next;
@@ -186,12 +177,14 @@ int cParticleMan::updateSlot(int index)
 
 INCLUDE_ASM("render/particleman", updateSlot__12cParticleManiRC8t4VectorT2);
 #ifdef SKIP_ASM
-// 97.3%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
-// before the range test, and two stores of the new particle are in another order; agrees with retail when run (300 trials, 100% covered).
+// 99.5%: checked against the assembly; only the branch around the store to the old head's Prev differs (ours is a
+// likely branch with the store in its slot); run against retail: 199 of 200 trials agree, one differs after an invalid pointer.
 // Moves an emitter to position, moves its particles on a tick, removes those whose time is up and makes new ones.
 int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector& velocity)
 {
-    ASSERT(index < 12);
+    ASSERT(ActiveSlots);
+    ASSERT(index >= 0 && index < 12);
+    ASSERT(Slots[index].Active == 1);
     if (!ActiveSlots || !Slots[index].Active) {
         return 0;
     }
@@ -206,6 +199,7 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
     while (particle) {
         if (particle->Life == 0) {
             if (!particle->Prev) {
+                ASSERT(slot->Head == particle);
                 if (particle->Next) {
                     particle->Next->Prev = 0;
                 }
@@ -256,6 +250,7 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
         particle->Size = startSize;
         particle->Prev = 0;
         particle->Next = slot->Head;
+        ASSERT(particle->Next == slot->Head);
         if (slot->Head) {
             slot->Head->Prev = particle;
         }
@@ -268,12 +263,12 @@ int cParticleMan::updateSlot(int index, const t4Vector& position, const t4Vector
 
 INCLUDE_ASM("render/particleman", renderSlot__12cParticleMani);
 #ifdef SKIP_ASM
-// 96.6%: checked against the assembly; the behaviour is the same; retail computes the slot and reads ActiveSlots
-// before the range test.
 // Draws an emitter: a glow at its position, then its particles.
 int cParticleMan::renderSlot(int index)
 {
-    ASSERT(index < 12);
+    ASSERT(ActiveSlots);
+    ASSERT(index >= 0 && index < 12);
+    ASSERT(Slots[index].Active == 1);
     if (!ActiveSlots || !Slots[index].Active) {
         return 0;
     }

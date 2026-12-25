@@ -278,7 +278,7 @@ void cRollerNode::collide()
             if (speed < StopContactSpeed) {
                 elastic = 0.0f;
             }
-            rigidImpact(elastic, friction, hit.Ipos, hit.Inorm);
+            rigidImpact(hit.Ipos, hit.Inorm, elastic, friction);
             HitFrequency += 1.0f / 60.0f;
             if (Life > 5.0f) {
                 Life = 10.0f;
@@ -295,7 +295,7 @@ void cRollerNode::collide()
             setL((29.0f / 30.0f) * getL());
             setV((29.0f / 30.0f) * getV());
             if (pointVelocity(hit.Ipos) * hit.Inorm < 0.0f) {
-                rigidImpact(ContactElastic, ContactFriction, hit.Ipos, hit.Inorm);
+                rigidImpact(hit.Ipos, hit.Inorm, ContactElastic, ContactFriction);
                 HitFrequency += 1.0f / 60.0f;
             }
         }
@@ -319,7 +319,7 @@ void cRollerNode::collideNode(cControllerNode* node)
             collide.Vel = ~Vel;
             node->bump(&collide, &hit);
         }
-        rigidImpact(0.9f, 0.0f, hit.Direct, hit.Reflect);
+        rigidImpact(hit.Direct, hit.Reflect, 0.9f, 0.0f);
     }
 }
 #endif
@@ -1176,8 +1176,6 @@ void cUVScrollNode::readScrollData()
 
 INCLUDE_ASM("object/railmannode", update__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 98.67%: differing rows checked against the assembly; the behaviour is the same; ours reads the flag at 0x48 once more after the
-// turn-round, and two branches are not the likely form
 // Scrolls the texture for TimeOn seconds and rests for TimeOff. Types 1 and 2 turn round each time; type 1 also
 // speeds up and slows down.
 void cUVScrollNode::update()
@@ -1192,18 +1190,19 @@ void cUVScrollNode::update()
         return;
     }
     StateUnknown18 += 1.0f / 60.0f;
-    if (StateUnknown1C) {
+    int on = StateUnknown1C;
+    if (on) {
         if (TimeOn <= StateUnknown18) {
             StateUnknown18 = 0.0f;
             if (TimeOff > 0.0f) {
                 StateUnknown1C = 0;
             }
+            on = StateUnknown1C;
             if (StateUnknown08 == 1 || StateUnknown08 == 2) {
                 UVScroll = -UVScroll;
             }
-            ASSERT(this);
         }
-        if (StateUnknown1C) {
+        if (on) {
             if (StateUnknown08 == 1) {
                 if (UVScroll.Vector.X < 0.0f) {
                     if (StateUnknown18 < TimeOn * 0.5f) {
@@ -1507,8 +1506,6 @@ void cTexFlip::drawModel()
 
 INCLUDE_ASM("object/railmannode", __12cTexFlipNodeiP15tInstanceRecordP16tMakeTexFlipData);
 #ifdef SKIP_ASM
-// 99.88%: differing rows checked against the assembly; the behaviour is the same; which register holds 0x3F800000 in the random
-// number
 cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlipData* data)
     : cControllerNode(bucket, 0xB, inst)
 {
@@ -1516,6 +1513,7 @@ cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlip
     StateUnknown14 = data->Speed * (1.0f / 60.0f);
     StateUnknown10 = 0;
     if (data->StartId < StateUnknown10) {
+        ASSERT(StateUnknown10);
         StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(frand(StateUnknown10, StateUnknown10 + 7.0f)));
     } else {
         StateUnknown1C = data->StartId;
@@ -2813,14 +2811,13 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData);
 #ifdef SKIP_ASM
-// 98.71%: differing rows checked against the assembly; the behaviour is the same; which register holds 0x3F800000 in the random
-// number
 cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeUVScrollTexFlipData* data)
     : cUVScrollNode(bucket, 0x13, inst, data)
 {
     StateFlipRate = data->FlipSpeed * (1.0f / 60.0f);
     StateFlipTime = 0;
     if (data->StartId < StateFlipTime) {
+        ASSERT(StateFlipTime);
         StateFlipTexture = EA::Math::floatToInt(EA::Math::fCeil(frand(StateFlipTime, StateFlipTime + 7.0f)));
     } else {
         StateFlipTexture = data->StartId;

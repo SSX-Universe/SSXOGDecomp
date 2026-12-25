@@ -146,8 +146,6 @@ void cBoarder::moveBrake(float value)
 
 INCLUDE_ASM("ai/boardercontrol", releaseJump__8cBoarder);
 #ifdef SKIP_ASM
-// 96.00%: checked against the assembly; the behaviour is the same; retail reloads the handler pointer for the last
-// store in another register.
 void cBoarder::releaseJump()
 {
     endRailslide();
@@ -174,13 +172,10 @@ void cBoarder::releaseJump()
     if (IsRidingFakie) {
         side = -side;
     }
-    register cSpinControlState* spin = &reinterpret_cast<cSpinControlState&>(*static_cast<cSpinControl*>(Handler));
-    spin->FlipSpeed = side;
-    spin->SpinSpeed = forward;
+    Handler->setSpeeds(forward, side);
+    Handler->cSpinControl::IsLateSpin = 0;
     PrewindSpin.clear();
     PrewindFlip.clear();
-    cSpinControl* handler = static_cast<cSpinControl*>(Handler);
-    handler->IsLateSpin = 0.0f;
     Unknown6CF4->playPrewindRelease();
     setControlState(0x10);
 }

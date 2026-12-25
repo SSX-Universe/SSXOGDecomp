@@ -182,26 +182,26 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
 
 INCLUDE_ASM("camera/camdata", pushOffGround);
 #ifdef SKIP_ASM
-// 96.58%: checked against the assembly; the behaviour is the same; the stack layout differs.
 // Puts a camera on the ground or wall that is within size of it, size off the surface: above and below as seen towards
 // the target, then to the sides. Whether there is one.
 extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size)
 {
     t4Vector from(*position, 1.0f);
     tIntersectInfo info;
-    t4Vector front = !(t4Vector(target, 1.0f) - from);
+    t4Vector to = t4Vector(target, 1.0f) - from;
+    t4Vector front = !to;
     t4Vector up(0.0f, 0.0f, 1.0f, 0.0f);
     up = !(up - (up * front) * front);
     up *= size;
     cWorldLine line(from + up, from - up, 0.5f, kIntPrecision_Med);
     if (terrainIntersect(&gCourseData, &line, &info, 0) > 0.0f) {
-        *position = xyz(info.Ipos + info.Inorm * size);
+        *position = info.Ipos + info.Inorm * size;
         return 1;
     }
     up = up % front;
     line = cWorldLine(from + up, from - up, 0.5f, kIntPrecision_Med);
     if (terrainIntersect(&gCourseData, &line, &info, 0) > 0.0f) {
-        *position = xyz(info.Ipos + info.Inorm * size);
+        *position = info.Ipos + info.Inorm * size;
         return 1;
     }
     return 0;

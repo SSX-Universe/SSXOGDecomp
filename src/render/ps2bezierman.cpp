@@ -3,6 +3,7 @@
 #include "render/unknown295e90.h"
 #include "render/bxps2tex.h"
 #include "math/eamath.h"
+#include "bxassert.h"
 #include "realmem.h"
 #include "bx/appman.h"
 
@@ -133,27 +134,36 @@ public:
 extern cCourseData gCourseData;
 extern const int D_002B7790[4]; // the tesselation of each level of detail: 4, 4, 6, 8
 
-static inline float patchDistance(const t4Vector& eye, const float* corner)
+// Descriptive name: math/matrix.h's transform, written one component at a time.
+static inline t4Vector transformBack(const t4Matrix& m, const t4Vector& v)
 {
-    float x = eye.x() - corner[0];
-    float y = eye.y() - corner[1];
-    float z = eye.z() - corner[2];
-    return x * x + y * y + z * z;
+    t4Vector result;
+    result.Vector.X = v.Vector.X * m.Rows[0].Vector.X + v.Vector.Y * m.Rows[0].Vector.Y +
+                      v.Vector.Z * m.Rows[0].Vector.Z + v.Vector.W * m.Rows[0].Vector.W;
+    result.Vector.Y = v.Vector.X * m.Rows[1].Vector.X + v.Vector.Y * m.Rows[1].Vector.Y +
+                      v.Vector.Z * m.Rows[1].Vector.Z + v.Vector.W * m.Rows[1].Vector.W;
+    result.Vector.Z = v.Vector.X * m.Rows[2].Vector.X + v.Vector.Y * m.Rows[2].Vector.Y +
+                      v.Vector.Z * m.Rows[2].Vector.Z + v.Vector.W * m.Rows[2].Vector.W;
+    result.Vector.W = v.Vector.X * m.Rows[3].Vector.X + v.Vector.Y * m.Rows[3].Vector.Y +
+                      v.Vector.Z * m.Rows[3].Vector.Z + v.Vector.W * m.Rows[3].Vector.W;
+    return result;
 }
 
-static inline int patchDetail(float squared)
-{
-    float level = 37.0f / 12.0f + squared * (-1.0f / 216000000.0f);
-    if (level < 1.0f) {
-        level = 1.0f;
-    } else if (level > 3.0f) {
-        level = 3.0f;
+// The levels of detail: 1 for the nearest patches to 3 for the farthest.
+#define PATCH_DISTANCE(result, corner) \
+    dx = eye.Vector.X - (corner)[0]; \
+    dy = eye.Vector.Y - (corner)[1]; \
+    dz = eye.Vector.Z - (corner)[2]; \
+    result = dx * dx + dy * dy + dz * dz
+
+#define PATCH_CLAMP(level) \
+    if (level < nearest) { \
+        level = 1.0f; \
+    } else if (level > farthest) { \
+        level = 3.0f; \
     }
-    return static_cast<int>(level);
-}
 
-// 56.51%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of the
-// float arithmetic differ.
+// 98.66%: retail jumps to the node loop's test where ours has a copy of it before the loop; three registers
 // Goes through the groups in view and puts each patch in view on the list of its tesselation: one of the three whole
 // ones, or the mixed one where its four edges differ.
 void drawPatchesInView(cCourseData* course)
@@ -161,16 +171,16 @@ void drawPatchesInView(cCourseData* course)
     cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&D_002852F8) + 0x6D8);
     int lightMaps = man->mLmapStart;
 
+    float nearest = 1.0f;
+    float farthest = 3.0f;
+    float slope = -1.0f / 216000000.0f;
+    float offset = 37.0f / 12.0f;
+
     // The eye's position: the view matrix's translation, turned back.
-    const float* view = reinterpret_cast<const float*>(D_00295E90.CurrentView);
-    t4Vector place(view[12], view[13], view[14], view[15]);
-    t4Vector back = -place;
     t4Vector eye;
-    for (int i = 0; i < 4; i++) {
-        const float* row = view + i * 4;
-        (&eye.x())[i] = back.x() * row[0] + back.y() * row[1] + back.z() * row[2] + back.w() * row[3];
-    }
-    eye.w() = 1.0f;
+    eye = -getMatrixPosition(D_00295E90.CurrentView->matrix());
+    eye = transformBack(D_00295E90.CurrentView->matrix(), eye);
+    eye.Vector.W = 1.0f;
 
     man->func_001D6508();
     man->ClearPatches();
@@ -185,12 +195,17 @@ void drawPatchesInView(cCourseData* course)
         }
         for (int n = 0; n < course->Header->NodesWide * course->Header->NodesWide; n++) {
             tBezierNode* node = &group->Nodes[n];
-            if (!node->NumPatches || !(group->NodesInView & (1 << n))) {
+            if (!node->NumPatches) {
+                continue;
+            }
+            unsigned int bit = 1 << n;
+            if (!(group->NodesInView & bit)) {
                 continue;
             }
             tBezierRef* refs = group->Refs + node->FirstPatch;
-            for (int p = 0; p < node->NumPatches; p++) {
-                tPatchRecord* patch = &group->Patches[refs[p].Index];
+            long count = node->NumPatches;
+            for (long p = 0; p < count; p++) {
+                tPatchRecord* patch = &group->Patches[refs[static_cast<int>(p)].Index];
                 int clip = D_002913B0.ClipBoxToView(patch->Unknown190, patch->Unknown1A0);
                 if (clip == 1) {
                     continue;
@@ -198,38 +213,52 @@ void drawPatchesInView(cCourseData* course)
                 if (clip == 2) {
                     clip = D_002913B0.ClipBoxToGuardBand(patch->Unknown190, patch->Unknown1A0);
                 }
+                ASSERT(static_cast<unsigned int>(man->mNumPatches) < 0x800);
                 tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
                 tBezierMaterial* material = &gCourseData.Materials[patch->Unknown1B0];
-                entry->Flag = clip ? 3 : 0;
+                if (!clip) {
+                    entry->Flag = 0;
+                } else {
+                    entry->Flag = 3;
+                }
+                float dx, dy, dz;
+                float d0, d1, d2, d3;
+                PATCH_DISTANCE(d0, patch->Unknown150[0]);
+                PATCH_DISTANCE(d1, patch->Unknown150[1]);
+                PATCH_DISTANCE(d2, patch->Unknown150[2]);
+                PATCH_DISTANCE(d3, patch->Unknown150[3]);
                 entry->Cache = material->Texture;
                 entry->Patch = patch;
                 entry->Cache2 = patch->Unknown1B4 + lightMaps;
-
-                float d0 = patchDistance(eye, patch->Unknown150[0]);
-                float d1 = patchDistance(eye, patch->Unknown150[1]);
-                float d2 = patchDistance(eye, patch->Unknown150[2]);
-                float d3 = patchDistance(eye, patch->Unknown150[3]);
-                int edge0 = patchDetail(d0 + d1);
-                int edge1 = patchDetail(d2 + d3);
-                int edge2 = patchDetail(d0 + d2);
-                int edge3 = patchDetail(d1 + d3);
+                float level0 = offset + slope * (d0 + d1);
+                float level1 = offset + slope * (d2 + d3);
+                float level2 = offset + slope * (d0 + d2);
+                float level3 = offset + slope * (d1 + d3);
+                PATCH_CLAMP(level0);
+                PATCH_CLAMP(level1);
+                PATCH_CLAMP(level2);
+                PATCH_CLAMP(level3);
+                int edge0 = EA::Math::floatToInt(level0);
+                int edge1 = EA::Math::floatToInt(level1);
+                int edge2 = EA::Math::floatToInt(level2);
+                int edge3 = EA::Math::floatToInt(level3);
                 if (edge0 == edge1 && edge1 == edge2 && edge2 == edge3) {
                     switch (edge3) {
                     case 1:
                         entry->Next = man->m4x4Patches;
-                        man->m4x4Patches = entry;
                         man->mNum4x4Patches++;
                         entry->Type = PATCHLIST_4X4;
+                        man->m4x4Patches = entry;
                         break;
                     case 2:
                         entry->Next = man->m6x6Patches;
-                        man->m6x6Patches = entry;
                         man->mNum6x6Patches++;
                         entry->Type = PATCHLIST_6X6;
+                        man->m6x6Patches = entry;
                         break;
                     case 3:
-                        entry->Type = PATCHLIST_8X8;
                         entry->Next = man->m8x8Patches;
+                        entry->Type = PATCHLIST_8X8;
                         man->m8x8Patches = entry;
                         man->mNum8x8Patches++;
                         break;

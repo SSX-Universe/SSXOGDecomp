@@ -712,8 +712,6 @@ void cSnowPuffs::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__10cSnowPuffsP8cBoarder);
 #ifdef SKIP_ASM
-// 96.7%: differing rows checked against the assembly; retail reads the matrix row (0x75E0) float by float, ours as
-// a quadword.
 // Ages the particles and adds one where the board has moved far enough.
 void cSnowPuffs::update(cBoarder* boarder)
 {
@@ -731,7 +729,8 @@ void cSnowPuffs::update(cBoarder* boarder)
         return;
     }
     int surface = boarder->SurfaceType;
-    t4Vector position = getRow(boarder->BoardMatrix, 3);
+    const t4Matrix& board = boarder->BoardMatrix;
+    t4Vector position(board.Rows[3].Vector.X, board.Rows[3].Vector.Y, board.Rows[3].Vector.Z, board.Rows[3].Vector.W);
     bool isPowder = surface == 3 || surface == 4;
     if (!isPowder && !(EA::Math::fAbs(boarder->Lean.X) > 0.2f)) {
         return;

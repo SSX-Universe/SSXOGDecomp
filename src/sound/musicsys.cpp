@@ -586,8 +586,6 @@ void cMusicSys::updateVolume()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_LoadLoopBank__9cMusicSys);
 #ifdef SKIP_ASM
-// 99.23%: checked against the assembly; the behaviour is the same; the registers that hold the song and the loop's
-// name when the path is built
 
 void cMusicSys::MUSIC_LoadLoopBank()
 {
@@ -598,10 +596,10 @@ void cMusicSys::MUSIC_LoadLoopBank()
             if (stream->mNumBankData == 1 && BANK_Used(bank)) {
                 return;
             }
-            int index = stream->GetRandomBank();
-            ASSERT(mSongInstance);
             char path[0x100];
-            sprintf(path, "%s%s", mBasePath, mSongInstance->mLoopData[index]);
+            int index = stream->GetRandomBank();
+            cMusicStream* song = mSongInstance;
+            sprintf(path, "%s%s", mBasePath, song->mLoopData[index]);
             ASYNCSYS_QueueLoad(path, bank, mLoopBank, sizeof(mLoopBank));
         }
     }

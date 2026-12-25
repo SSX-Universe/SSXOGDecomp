@@ -826,297 +826,414 @@ struct tSpeechAIManager {
     /* 0x24 */ int Unknown24;
 };
 
-// Descriptive name: the announcer's number for a trick's second byte.
-static inline int getTrickEventA(int id)
-{
-    switch (id) {
-    case 0:
-        return -1;
-    case 53:
-        return 0x1E;
-    case 1:
-    case 2:
-        return 0xF;
-    case 3:
-    case 4:
-        return 0x15;
-    case 5:
-    case 6:
-        return 0x10;
-    case 7:
-    case 8:
-        return 0x2C;
-    case 9:
-    case 10:
-        return 0x19;
-    case 11:
-    case 12:
-        return 7;
-    case 13:
-    case 14:
-        return 0x11;
-    case 15:
-    case 16:
-        return 4;
-    case 17:
-    case 18:
-        return 0xA;
-    case 19:
-    case 20:
-        return 0x12;
-    case 21:
-    case 22:
-        return 0x13;
-    case 23:
-    case 24:
-        return 5;
-    case 25:
-    case 26:
-        return 3;
-    case 27:
-    case 28:
-        return 1;
-    case 29:
-    case 30:
-        return 0x16;
-    case 31:
-    case 32:
-        return 0x17;
-    case 33:
-    case 34:
-        return 0xB;
-    case 35:
-    case 36:
-        return 9;
-    case 37:
-    case 38:
-        return 0x68;
-    case 39:
-    case 40:
-        return 0xC;
-    case 41:
-    case 42:
-        return 0x18;
-    case 43:
-    case 44:
-        return 8;
-    case 45:
-    case 46:
-        return 6;
-    case 47:
-    case 48:
-        return 0x14;
-    case 49:
-    case 50:
-        return 0xE;
-    case 51:
-    case 52:
-        return 2;
+// Descriptive name: sets event to the announcer's number for a trick's second byte, or leaves it. Macros, as retail
+// assigns the caller's variable directly: an inline function's result gets a register of its own.
+#define TRICK_EVENT_A(id, event) \
+    switch (id) { \
+    case 0: \
+        break; \
+    case 53: \
+        event = 0x1E; \
+        break; \
+    case 1: \
+    case 2: \
+        event = 0xF; \
+        break; \
+    case 3: \
+    case 4: \
+        event = 0x15; \
+        break; \
+    case 5: \
+    case 6: \
+        event = 0x10; \
+        break; \
+    case 7: \
+    case 8: \
+        event = 0x2C; \
+        break; \
+    case 9: \
+    case 10: \
+        event = 0x19; \
+        break; \
+    case 11: \
+    case 12: \
+        event = 7; \
+        break; \
+    case 13: \
+    case 14: \
+        event = 0x11; \
+        break; \
+    case 15: \
+    case 16: \
+        event = 4; \
+        break; \
+    case 17: \
+    case 18: \
+        event = 0xA; \
+        break; \
+    case 19: \
+    case 20: \
+        event = 0x12; \
+        break; \
+    case 21: \
+    case 22: \
+        event = 0x13; \
+        break; \
+    case 23: \
+    case 24: \
+        event = 5; \
+        break; \
+    case 25: \
+    case 26: \
+        event = 3; \
+        break; \
+    case 27: \
+    case 28: \
+        event = 1; \
+        break; \
+    case 29: \
+    case 30: \
+        event = 0x16; \
+        break; \
+    case 31: \
+    case 32: \
+        event = 0x17; \
+        break; \
+    case 33: \
+    case 34: \
+        event = 0xB; \
+        break; \
+    case 35: \
+    case 36: \
+        event = 9; \
+        break; \
+    case 37: \
+    case 38: \
+        event = 0x68; \
+        break; \
+    case 39: \
+    case 40: \
+        event = 0xC; \
+        break; \
+    case 41: \
+    case 42: \
+        event = 0x18; \
+        break; \
+    case 43: \
+    case 44: \
+        event = 8; \
+        break; \
+    case 45: \
+    case 46: \
+        event = 6; \
+        break; \
+    case 47: \
+    case 48: \
+        event = 0x14; \
+        break; \
+    case 49: \
+    case 50: \
+        event = 0xE; \
+        break; \
+    case 51: \
+    case 52: \
+        event = 2; \
+        break; \
     }
-    return -1;
-}
 
 // Descriptive name: the same for its first byte.
-static inline int getTrickEventB(int id)
-{
-    switch (id) {
-    case 0:
-        return -1;
-    case 1:
-        return 0x67;
-    case 2:
-        return 0x69;
-    case 3:
-        return 0x6A;
-    case 4:
-        return 0x6B;
-    case 5:
-        return 0x6C;
-    case 6:
-        return 0x48;
-    case 7:
-        return 0x44;
-    case 8:
-        return 0x45;
-    case 9:
-        return 0x3A;
-    case 10:
-        return 0x46;
-    case 11:
-        return 0x49;
-    case 12:
-        return 0x24;
-    case 13:
-        return 0x3B;
-    case 14:
-        return 0x25;
-    case 15:
-        return 0x34;
-    case 16:
-        return 0x26;
-    case 17:
-        return 0x28;
-    case 18:
-        return 0x3C;
-    case 19:
-        return 0x2F;
-    case 20:
-        return 0x41;
-    case 21:
-        return 0x35;
-    case 22:
-        return 0x36;
-    case 23:
-        return 0x42;
-    case 24:
-        return 0x40;
-    case 25:
-        return 0x47;
-    case 26:
-        return 0x4E;
-    case 27:
-        return 0x4D;
-    case 28:
-        return 0x4C;
-    case 29:
-        return 0x4B;
-    case 30:
-        return 0x2A;
-    case 31:
-        return 0x27;
-    case 32:
-        return 0x4F;
-    case 33:
-        return 0x37;
-    case 34:
-        return 0x38;
-    case 35:
-        return 0x31;
-    case 36:
-        return 0x2E;
-    case 37:
-        return 0x30;
-    case 38:
-        return 0x3D;
-    case 39:
-        return 0x3F;
-    case 40:
-        return 0x3E;
-    case 41:
-        return 0x4A;
-    case 42:
-        return 0x43;
-    case 43:
-        return 0x29;
-    case 44:
-        return 0x6F;
-    case 45:
-        return 0x70;
-    case 46:
-        return 0x71;
-    case 47:
-        return 0x72;
-    case 48:
-        return 0x73;
-    case 49:
-        return 0x74;
-    case 50:
-        return 0x75;
-    case 51:
-        return 0x76;
-    case 52:
-        return 0x77;
-    case 53:
-        return 0x78;
-    case 54:
-        return 0x79;
-    case 55:
-        return 0x7A;
-    case 56:
-        return 0x7B;
-    case 57:
-        return 0x7C;
-    case 58:
-        return 0x7D;
-    case 59:
-        return 0x7E;
-    case 60:
-        return 0x7F;
-    case 61:
-        return 0x80;
-    case 62:
-        return 0x81;
-    case 63:
-        return 0x82;
-    case 64:
-        return 0x83;
-    case 65:
-        return 0x84;
-    case 66:
-        return 0x85;
-    case 67:
-        return 0x86;
-    case 68:
-        return 0x87;
-    case 69:
-        return 0x88;
-    case 70:
-        return 0x89;
-    case 71:
-        return 0x8A;
-    case 72:
-        return 0x8B;
-    case 73:
-        return 0x8C;
-    case 74:
-        return 0x8D;
-    case 75:
-        return 0x8E;
-    case 76:
-        return 0x8F;
-    case 77:
-        return 0x90;
-    case 78:
-        return 0x91;
-    case 79:
-        return 0x92;
-    case 80:
-        return 0x93;
-    case 81:
-        return 0x94;
-    case 82:
-        return 0x95;
-    case 83:
-        return 0x96;
-    case 84:
-        return 0x97;
-    case 85:
-        return 0x98;
-    case 86:
-        return 0x99;
-    case 87:
-        return 0x9A;
-    case 88:
-        return 0x9B;
-    case 89:
-        return 0x9C;
-    case 90:
-        return 0x9D;
-    case 91:
-        return 0x9E;
-    case 92:
-        return -1;
+#define TRICK_EVENT_B(id, event) \
+    switch (id) { \
+    case 0: \
+        event = -1; \
+        break; \
+    case 1: \
+        event = 0x67; \
+        break; \
+    case 2: \
+        event = 0x69; \
+        break; \
+    case 3: \
+        event = 0x6A; \
+        break; \
+    case 4: \
+        event = 0x6B; \
+        break; \
+    case 5: \
+        event = 0x6C; \
+        break; \
+    case 6: \
+        event = 0x48; \
+        break; \
+    case 7: \
+        event = 0x44; \
+        break; \
+    case 8: \
+        event = 0x45; \
+        break; \
+    case 9: \
+        event = 0x3A; \
+        break; \
+    case 10: \
+        event = 0x46; \
+        break; \
+    case 11: \
+        event = 0x49; \
+        break; \
+    case 12: \
+        event = 0x24; \
+        break; \
+    case 13: \
+        event = 0x3B; \
+        break; \
+    case 14: \
+        event = 0x25; \
+        break; \
+    case 15: \
+        event = 0x34; \
+        break; \
+    case 16: \
+        event = 0x26; \
+        break; \
+    case 17: \
+        event = 0x28; \
+        break; \
+    case 18: \
+        event = 0x3C; \
+        break; \
+    case 19: \
+        event = 0x2F; \
+        break; \
+    case 20: \
+        event = 0x41; \
+        break; \
+    case 21: \
+        event = 0x35; \
+        break; \
+    case 22: \
+        event = 0x36; \
+        break; \
+    case 23: \
+        event = 0x42; \
+        break; \
+    case 24: \
+        event = 0x40; \
+        break; \
+    case 25: \
+        event = 0x47; \
+        break; \
+    case 26: \
+        event = 0x4E; \
+        break; \
+    case 27: \
+        event = 0x4D; \
+        break; \
+    case 28: \
+        event = 0x4C; \
+        break; \
+    case 29: \
+        event = 0x4B; \
+        break; \
+    case 30: \
+        event = 0x2A; \
+        break; \
+    case 31: \
+        event = 0x27; \
+        break; \
+    case 32: \
+        event = 0x4F; \
+        break; \
+    case 33: \
+        event = 0x37; \
+        break; \
+    case 34: \
+        event = 0x38; \
+        break; \
+    case 35: \
+        event = 0x31; \
+        break; \
+    case 36: \
+        event = 0x2E; \
+        break; \
+    case 37: \
+        event = 0x30; \
+        break; \
+    case 38: \
+        event = 0x3D; \
+        break; \
+    case 39: \
+        event = 0x3F; \
+        break; \
+    case 40: \
+        event = 0x3E; \
+        break; \
+    case 41: \
+        event = 0x4A; \
+        break; \
+    case 42: \
+        event = 0x43; \
+        break; \
+    case 43: \
+        event = 0x29; \
+        break; \
+    case 44: \
+        event = 0x6F; \
+        break; \
+    case 45: \
+        event = 0x70; \
+        break; \
+    case 46: \
+        event = 0x71; \
+        break; \
+    case 47: \
+        event = 0x72; \
+        break; \
+    case 48: \
+        event = 0x73; \
+        break; \
+    case 49: \
+        event = 0x74; \
+        break; \
+    case 50: \
+        event = 0x75; \
+        break; \
+    case 51: \
+        event = 0x76; \
+        break; \
+    case 52: \
+        event = 0x77; \
+        break; \
+    case 53: \
+        event = 0x78; \
+        break; \
+    case 54: \
+        event = 0x79; \
+        break; \
+    case 55: \
+        event = 0x7A; \
+        break; \
+    case 56: \
+        event = 0x7B; \
+        break; \
+    case 57: \
+        event = 0x7C; \
+        break; \
+    case 58: \
+        event = 0x7D; \
+        break; \
+    case 59: \
+        event = 0x7E; \
+        break; \
+    case 60: \
+        event = 0x7F; \
+        break; \
+    case 61: \
+        event = 0x80; \
+        break; \
+    case 62: \
+        event = 0x81; \
+        break; \
+    case 63: \
+        event = 0x82; \
+        break; \
+    case 64: \
+        event = 0x83; \
+        break; \
+    case 65: \
+        event = 0x84; \
+        break; \
+    case 66: \
+        event = 0x85; \
+        break; \
+    case 67: \
+        event = 0x86; \
+        break; \
+    case 68: \
+        event = 0x87; \
+        break; \
+    case 69: \
+        event = 0x88; \
+        break; \
+    case 70: \
+        event = 0x89; \
+        break; \
+    case 71: \
+        event = 0x8A; \
+        break; \
+    case 72: \
+        event = 0x8B; \
+        break; \
+    case 73: \
+        event = 0x8C; \
+        break; \
+    case 74: \
+        event = 0x8D; \
+        break; \
+    case 75: \
+        event = 0x8E; \
+        break; \
+    case 76: \
+        event = 0x8F; \
+        break; \
+    case 77: \
+        event = 0x90; \
+        break; \
+    case 78: \
+        event = 0x91; \
+        break; \
+    case 79: \
+        event = 0x92; \
+        break; \
+    case 80: \
+        event = 0x93; \
+        break; \
+    case 81: \
+        event = 0x94; \
+        break; \
+    case 82: \
+        event = 0x95; \
+        break; \
+    case 83: \
+        event = 0x96; \
+        break; \
+    case 84: \
+        event = 0x97; \
+        break; \
+    case 85: \
+        event = 0x98; \
+        break; \
+    case 86: \
+        event = 0x99; \
+        break; \
+    case 87: \
+        event = 0x9A; \
+        break; \
+    case 88: \
+        event = 0x9B; \
+        break; \
+    case 89: \
+        event = 0x9C; \
+        break; \
+    case 90: \
+        event = 0x9D; \
+        break; \
+    case 91: \
+        event = 0x9E; \
+        break; \
+    case 92: \
+        event = -1; \
+        break; \
     }
-    return -1;
-}
+
 
 INCLUDE_ASM("sound/bxspeech", SayTrick__8cBXAudioP12tSpeechTricki);
 #ifdef SKIP_ASM
-// 97.1%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
-// its second read of the game, and builds the first words of the event in another order; agrees with retail when run (600 trials, 52% covered).
+// 99.6%: checked against the assembly; only the two registers of the read of NumTrickNamesSaid are swapped; agrees
+// with retail when run (200 trials, 47% covered).
 void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
 {
     cReplay* replay = getReplay();
+    ASSERT(replay);
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
@@ -1259,8 +1376,8 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
             e3 = 2;
             break;
         }
-        first = getTrickEventA(trick->Unknown00[1]);
-        second = getTrickEventB(trick->Unknown00[0]);
+        TRICK_EVENT_A(trick->Unknown00[1], first)
+        TRICK_EVENT_B(trick->Unknown00[0], second)
         if (trick->Unknown00[0] == 0x5C) {
             second = 0x3D;
         }
@@ -1304,12 +1421,13 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
         Unknown8BB3C = addTrickNameEvent(&e0, &e1, &e2, &e3, &e4, first, second, &e5);
         if (Unknown8BB3C != 0) {
             NumTrickNamesSaid++;
-                    if (trick->Unknown00[2] != 0) {
-                int event = getTrickEventA(trick->Unknown00[2]);
-                if (event == -1) {
-                    second = getTrickEventB(trick->Unknown00[2]);
+            if (trick->Unknown00[2] != 0) {
+                first = -1;
+                TRICK_EVENT_A(trick->Unknown00[2], first)
+                if (first == -1) {
+                    TRICK_EVENT_B(trick->Unknown00[2], second) // retail does not use it
                 }
-                addLateGrabEvent(event);
+                addLateGrabEvent(first);
             }
         }
     }

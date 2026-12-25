@@ -326,7 +326,8 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 93.5%: checked against the assembly; register choice and the loops over the pages
+// 96.7%: checked against the assembly; retail forms the address of gCourseData in the loop over the pages, ours before
+// it, and the registers that follow from that
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
 void cFE3DCharFlipbookScreen::addScreenEntries()
@@ -355,8 +356,11 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
         cFE3DObject* object = findObject(D_00284DC8[j]);
         int index = object->Instance->UnknownCC;
         char* data = reinterpret_cast<char*>(&gCourseData);
+        ASSERT(data);
         char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(data + 0x18) + index * 8);
-        char* material = *reinterpret_cast<char**>(entry + 0x24);
+        char** materials = reinterpret_cast<char**>(entry + 0x24);
+        ASSERT(materials);
+        char* material = materials[0];
         int texture = *reinterpret_cast<int*>(material + 0x24);
         gTrickPageTextureIds[j] = *reinterpret_cast<short*>(*reinterpret_cast<char**>(data + 0x20) + texture * 0xC + 4);
     }
@@ -464,7 +468,6 @@ void cFE3DCharFlipbookScreen::updatePageArrows()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", onInput__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
-// 95.85%: checked against the assembly; retail shares other tails; a few registers
 // The flipbook's input: opening and closing a trick's page, and moving the cursor over the fifty tricks, which are
 // shown five to a row, two rows at a time.
 int cFE3DCharFlipbookScreen::onInput(int arg)
@@ -505,10 +508,12 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             UnknownC8C = 0;
             UnknownC88 = 0;
             int word = trick >= 31;
-            int bit = word ? trick - 30 : trick;
-            if (bits->UnknownC[word] >> bit & 1) {
-                bits->UnknownC[word] &= ~(1 << bit);
-                bits->Unknown4[word] |= 1 << bit;
+            if (word) {
+                trick -= 30;
+            }
+            if (bits->UnknownC[word] >> trick & 1) {
+                bits->UnknownC[word] &= ~(1 << trick);
+                bits->Unknown4[word] |= 1 << trick;
             }
         } else {
             hideObject(0x156);
@@ -574,12 +579,9 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
     }
     if (buttons & 0x20001) {
         if (UnknownBA4 >= 5) {
-            int previous = UnknownBA4 - 5;
+            UnknownBA4 -= 5;
             if (UnknownBA8 > 0) {
-                UnknownBA4 = previous;
                 UnknownBA8--;
-            } else {
-                UnknownBA4 = previous;
             }
             moved++;
             if (UnknownBA4 >= 5) {
@@ -622,11 +624,14 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             gpBXAudio->PlayValueLimit();
         }
     }
+    ASSERT(UnknownBA4 < 50);
     if (before != UnknownBA4) {
         resetObjectMatrix(D_00284DC8[before - UnknownBAC]);
         resetObjectMatrix(D_00284DF0[before - UnknownBAC]);
     }
-    UnknownBAC = UnknownBA4 / 5 * 5 - UnknownBA8 * 5;
+    int row = UnknownBA4 / 5 * 5;
+    int top = UnknownBA8 * 5;
+    UnknownBAC = row - top;
     if (moved) {
         gpBXAudio->PlayFrontEndSelect();
         loadPageTextures();
