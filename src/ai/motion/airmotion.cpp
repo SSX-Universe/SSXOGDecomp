@@ -25,7 +25,7 @@
 #endif
 
 #ifdef SKIP_ASM
-extern "C" float func_001377D0(cRiderMetrix* scoring, int which, bool fakie, bool steep);
+extern "C" float evLand(cRiderMetrix* scoring, int which, bool fakie, bool steep);
 
 // The surface's record (descriptive name); the assert leaves a lone sltiu.
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
@@ -160,7 +160,7 @@ void cAirMotion::resolve()
             }
             Unknown160 = ~Velocity;
             bool steep = GroundNormal.Vector.Z < 0.7f;
-            flagEventBoostPowerUp(func_001377D0(getScoring(), 0, fakie, steep));
+            flagEventBoostPowerUp(evLand(getScoring(), 0, fakie, steep));
             Handler->addLanding(closing);
         } else {
             tAIUnknownWipeOut wipeOut;

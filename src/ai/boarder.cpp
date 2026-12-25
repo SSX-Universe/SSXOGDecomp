@@ -828,7 +828,7 @@ void cBoarder::update()
             Velocity *= TerminalVelocity / Unknown160;
             Unknown160 = TerminalVelocity;
         }
-        getScoring()->func_00136FC0(Unknown160);
+        getScoring()->addSpeed(Unknown160);
 
         PrevEventMask = EventMask;
         EventMask = 0;
@@ -857,7 +857,7 @@ void cBoarder::update()
             resetToPath(101.46069f);
             AirBounceyFactor = 0.0f;
         }
-        getScoring()->func_00137AD8();
+        getScoring()->update();
         if (ControlState != 0x17) {
             updateHairAnim();
         }
@@ -891,7 +891,7 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
         writeBoarderAnimStates(Unknown6CF8, data);
     }
     AirPredictor.writeToReplayFrame(data);
-    getScoring()->func_00138460(data);
+    getScoring()->writeToReplayFrame(data);
     cAirMotion::writeToReplayFrame(data);
     cGroundMotion::writeToReplayFrame(data);
     cRailSlideMotion::writeToReplayFrame(data);
@@ -935,7 +935,7 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
         readBoarderAnimStates(Unknown6CF8, data);
     }
     AirPredictor.func_0010E648(data);
-    getScoring()->func_00138488(data);
+    getScoring()->readFromReplayFrame(data);
     GroundHint.func_0010DDD0();
     cAirMotion::readFromReplayFrame(data);
     cGroundMotion::readFromReplayFrame(data);
@@ -2776,7 +2776,7 @@ void cBoarder::flagEventTrickMultiplier(float value)
 {
     if (getMode() == 3 || getMode() == 5) {
         if (MotionState == MS_Air || MotionState == MS_Railslide) {
-            getScoring()->func_00136EC8(value);
+            getScoring()->evCollectMultiplier(value);
         }
     }
     if (Driver == kDriver_Player) {
@@ -2802,11 +2802,11 @@ void cBoarder::flagEventPathCheckpoint(int amount)
             }
         }
         float value = amount;
-        getScoring()->func_00136DC8(1, value);
+        getScoring()->evCheckpoint(1, value);
         reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 += value;
     } else if (getMode() == 2 || getMode() == 4) {
         int points = getLead();
-        getScoring()->func_00136DC8(0, points);
+        getScoring()->evCheckpoint(0, points);
     }
 }
 #endif
@@ -2874,7 +2874,7 @@ INCLUDE_ASM("ai/boarder", awardKnockdown__8cBoarder);
 void cBoarder::awardKnockdown()
 {
     if (getMode() == 0) {
-        getScoring()->func_00136F98();
+        getScoring()->evFrag();
     }
 }
 #endif

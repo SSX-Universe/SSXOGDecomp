@@ -211,7 +211,7 @@ bool cBoarder::func_00111670(int hold, int trick)
     if (CurGrab != 0x1A) {
         if (reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00150EE0()) {
             if (GrabHoldTicks == 0) {
-                getScoring()->func_001370C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
+                getScoring()->evGrabHold(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
             }
             GrabHoldTicks++;
             gpBXAudio->func_00200A18(this);
@@ -233,7 +233,7 @@ bool cBoarder::func_00111670(int hold, int trick)
             } else {
                 if (!player->func_00150EE0()) {
                     if (playBoarderClip(reinterpret_cast<int>(Unknown6CF4), 0x52, 0, 5) == 0x1A6) {
-                        getScoring()->func_001370C8(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
+                        getScoring()->evGrabHold(reinterpret_cast<cUnknown151980*>(Unknown6CF4)->Unknown08);
                     }
                 }
                 reinterpret_cast<cUnknown151980*>(Unknown6CF4)->func_00111F90(0xF);
