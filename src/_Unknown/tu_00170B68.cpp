@@ -472,7 +472,7 @@ int cFE3DCharSelScreen::func_00171770(int id)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", func_00170A90__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// 93.6%: registers and two reloads
+// 93.6%: checked against the assembly; registers and two reloads
 // Sets the screen up: the board object with the chosen rider, the locked riders hidden and the items of the
 // riders' unlocks shown.
 void cFE3DCharSelScreen::func_00170A90()
@@ -493,7 +493,7 @@ void cFE3DCharSelScreen::func_00170A90()
     UnknownB2C = reinterpret_cast<int>(D_00281020);
     int player = UnknownB3C->Unknown46C;
     D_0027A598.func_001540A8(player, func_00171770(func_0016F348(player)));
-    UnknownB90 = new ("CharSel", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
+    UnknownB90 = new ("3DCharObj", 0x10) cFE3DBoardObject(this, UnknownB3C->Unknown46C);
     func_0017C0E0();
     func_00171688(UnknownB3C->Unknown46C, UnknownB90);
     func_0016E990(0x178, 0xC);

@@ -285,7 +285,7 @@ void cFE3DCharFlipbookScreen::func_0017F0F0()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_00170A90__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 93.5%: register choice and the loops over the pages
+// 93.5%: checked against the assembly; register choice and the loops over the pages (retail also passes 1 to func_0016FF58, which ignores it)
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
 void cFE3DCharFlipbookScreen::func_00170A90()
@@ -663,7 +663,7 @@ void func_00180170()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", func_0016CF98__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
-// 68%: registers, and the two loops over the name are laid out otherwise
+// 68%: checked against the assembly; registers, and the two loops over the name are laid out otherwise
 // Draws the flipbook: the chosen trick's name with its buttons as models, its description, and how many tricks
 // are completed.
 void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
@@ -717,7 +717,7 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
                 float tall = 0.8f;
                 float drop = 0.0f;
                 if (static_cast<unsigned int>(c - '(') < 2) {
-                    tall = 1.44f;
+                    tall = 1.4399999f;
                     drop = -4.0f;
                 }
                 char text[2];
@@ -772,18 +772,18 @@ void cFE3DCharFlipbookScreen::func_0016CF98(int arg)
         func_0016DFF8(0x12A, right - 30, bottom);
         func_0016DFF8(0x129, right - 10, bottom);
         switch (D_00284128[UnknownBA0 * 50 + UnknownBA4].Kind) {
+        case 0:
+            func_0016EAE0(0x13A);
+            break;
+        case 1:
+            func_0016EAE0(0x139);
+            break;
         case 4:
             func_0016EAE0(0x129);
         case 3:
             func_0016EAE0(0x12A);
         case 2:
             func_0016EAE0(0x13B);
-            break;
-        case 1:
-            func_0016EAE0(0x139);
-            break;
-        case 0:
-            func_0016EAE0(0x13A);
             break;
         }
     }

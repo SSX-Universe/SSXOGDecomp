@@ -1998,7 +1998,7 @@ void cFE3DCharCustScreen::func_00170A90()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_001709F8__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
-// 80.3%: retail shares more of the tails between cases; registers
+// 80.3%: checked against the assembly; retail shares more of the tails between cases; registers
 // The customising screen's input while the preview is used: turning and zooming the rider, and on the three lists
 // choosing a rider's part.
 int cFE3DCharCustScreen::func_001709F8(int arg)
@@ -2016,7 +2016,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
         if (UnknownBB0) {
             int held = D_00285290.GetPad(player)->Unknown0C;
             switch (func_0016F348(player)) {
-            case 0x174: {
+            case 0x175: {
                 if (held & 0x2000) {
                     if (UnknownB90->Unknown2E4 != 1) {
                         UnknownB90->Unknown2EC = UnknownB90->Unknown2C4;
@@ -2033,12 +2033,12 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                     UnknownB90->Unknown2E4 = 0;
                 }
                 UnknownB90->Unknown2F0 = 0;
-                UnknownB90->Unknown2E0 = 1.5707964f;
+                UnknownB90->Unknown2E0 = 3.1415927f;
                 UnknownB90->Unknown2B0 = D_002C8040;
                 UnknownB90->Unknown2D0 = D_002C8030;
                 break;
             }
-            case 0x175: {
+            case 0x174: {
                 if (held & 0x2000) {
                     UnknownB90->Unknown2F4 = 0;
                     if (UnknownB90->Unknown2F0 != 1) {
@@ -2057,7 +2057,7 @@ int cFE3DCharCustScreen::func_001709F8(int arg)
                     UnknownB90->Unknown2F0 = 0;
                 }
                 UnknownB90->Unknown2E4 = 0;
-                UnknownB90->Unknown2C4 = 3.1415927f;
+                UnknownB90->Unknown2C4 = 1.5707964f;
                 UnknownB90->Unknown2B0 = D_002C8050;
                 UnknownB90->Unknown2D0 = D_002C8020;
                 break;
@@ -2524,7 +2524,7 @@ void cFE3DCharCustScreen::func_0016CF38()
 
 INCLUDE_ASM("_Unknown/tu_00177900", func_0017DEE0__19cFE3DCharCustScreenPCciiffff);
 #ifdef SKIP_ASM
-// 96.9%: the text and flag registers are swapped, the two constants are loaded later, an alignment nop.
+// 96.9%: checked against the assembly; the text and flag registers are swapped, the two constants are loaded later, an alignment nop.
 // Draws a wrapped text in a box: right aligned if asked, red until the given frame, else pulsing.
 void cFE3DCharCustScreen::func_0017DEE0(const char* text, int right, int until, float x, float y, float width,
                                         float height)
