@@ -162,6 +162,7 @@ extern "C" int FILESYS_closesync(int handle, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_sizesync);
 #ifdef SKIP_ASM
+// An open file's size.
 extern "C" int FILESYS_sizesync(int handle, int priority)
 {
     int result = 0;

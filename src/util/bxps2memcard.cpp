@@ -230,6 +230,7 @@ void cPS2MemCard::Format()
 
 INCLUDE_ASM("util/bxps2memcard", StartFormat__11cPS2MemCard);
 #ifdef SKIP_ASM
+// Asks the library to format the card.
 void cPS2MemCard::StartFormat()
 {
     gLastMcSyncResult = sceMcFormat(Device, 0);
@@ -799,6 +800,7 @@ bool cPS2MemCard::IsAvailable(int device)
 
 INCLUDE_ASM("util/bxps2memcard", hasDeviceError__11cPS2MemCardi);
 #ifdef SKIP_ASM
+// Whether the library's last answer for the card was one that the game can't go on after.
 bool cPS2MemCard::hasDeviceError(int device)
 {
     ASSERT(HasSecondSlot != 0);

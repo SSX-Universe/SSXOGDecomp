@@ -42,6 +42,7 @@ unsigned int iSPCH_EACrandom(void)
 
 INCLUDE_ASM("lib/spch/spchrand", iSPCH_SeedRandom);
 #ifdef SKIP_ASM
+// Starts the generator again from a seed.
 void iSPCH_SeedRandom(unsigned int seed)
 {
     seedX[0] = (seed += 0xF22D0E56);
