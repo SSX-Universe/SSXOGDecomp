@@ -1605,7 +1605,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
     } else {
         LightSide = clamp(LightSide + (isRight ? 1.0f / 30.0f : -1.0f / 30.0f), -1.0f, 1.0f);
     }
-float ramp = TrailFade;
+    float ramp = TrailFade;
     float left = LightSide * (2.0f / 3.0f);
     float right = -LightSide * (2.0f / 3.0f);
     if (boarder->Lean.X > 0.0f) {

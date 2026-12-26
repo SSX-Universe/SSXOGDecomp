@@ -2594,7 +2594,6 @@ void cBoarder::getAirTurn(float* first, float* second)
     }
     {
         cAirPredictor* predictor = &AirPredictor;
-        const t4Vector& velocity = predictor->GuessLandVelocity;
         t4Vector up = !(predictor->GuessLandNormal + t4Vector(0.0f, 0.0f, predictor->GuessLandNormal.Vector.Z * 0.5f, 0.0f));
         tquat rotation;
         tquat other;
@@ -2602,7 +2601,8 @@ void cBoarder::getAirTurn(float* first, float* second)
         rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
         t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
         other = rotation;
-        t4Vector direction = !(velocity - up * (velocity * up));
+        t4Vector direction = !(predictor->GuessLandVelocity - up * (predictor->GuessLandVelocity * up));
+        const t4Vector& velocity = predictor->GuessLandVelocity;
         rotation.prerotateto(forward, direction);
         rotation = multiply(Rotation.invert(), rotation);
         rotation.getAngleAxis(*second, *reinterpret_cast<t4Vector*>(first));
