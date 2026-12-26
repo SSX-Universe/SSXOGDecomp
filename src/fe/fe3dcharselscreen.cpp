@@ -36,7 +36,7 @@ extern int gMovieStopped;
 extern int gCheatUnlockAll;
 extern int gRidersWalk;
 extern int gUnusedRiderFlag;
-extern int gMaxStats;
+extern tBool gMaxStats;
 extern int gCheatBoard;
 extern int gShowTrackTips;
 extern int mb_default;
@@ -386,14 +386,14 @@ void toggleCheat(int which)
         gUnusedRiderFlag ^= 1;
         break;
     case 6:
-        gMaxStats ^= 1;
+        gMaxStats = static_cast<tBool>(gMaxStats ^ 1);
         break;
     case 5:
         gShowTrackTips ^= 1;
         break;
     case 7:
         gCheatBoard ^= 1;
-        gMaxStats ^= 1;
+        gMaxStats = static_cast<tBool>(gMaxStats ^ 1);
         break;
     case 10:
         break;
