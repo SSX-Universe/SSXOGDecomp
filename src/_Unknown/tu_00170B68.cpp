@@ -71,16 +71,16 @@ void* STREAM_create(int a, int b, int c, void* buffer, int size);
 void* STREAM_taphandle(void* movie, int a);
 void STREAM_setfilter(void* movie, int a, int b, int c, int d);
 int STREAM_queuefile(void* movie, const char* name, int a, int b);
-void func_0024A290(void);
-void func_0024A2E0(void* player, void* memory, int size);
-void func_0024A740(void* player, int a, int (*callback)(void*), int b);
+void sceMpegInit(void);
+void sceMpegCreate(void* player, void* memory, int size);
+void sceMpegAddCallback(void* player, int a, int (*callback)(void*), int b);
 int STREAM_gettable(void* movie);
 int STREAM_state(void* movie);
-int func_0024A678(void* player);
-int func_0024A560(void* player, int picture, int a);
+int sceMpegIsEnd(void* player);
+int sceMpegGetPicture(void* player, int picture, int a);
 void STREAM_destroy(void* movie);
-void func_0024A520(void* player);
-int func_0024A528(void* stream, const void* data, int size);
+void sceMpegDelete(void* player);
+int sceMpegAddBs(void* stream, const void* data, int size);
 }
 struct tFE3DSlot { // descriptive name
     int Id;
@@ -215,7 +215,7 @@ extern "C" int feedMovieData(void* stream)
             *code-- = value;
         }
     }
-    func_0024A528(stream, gMovieFeedBuffer, total - 0x10);
+    sceMpegAddBs(stream, gMovieFeedBuffer, total - 0x10);
     unsigned int end;
     EE_READ_COUNT(end);
     return 1;
@@ -237,12 +237,12 @@ int playMovie(const char* name)
     void* sound = STREAM_taphandle(gMovieStream, 2);
     STREAM_setfilter(gMovieStream, 1, 0xFFFF, 0x4353, 2);
     int file = STREAM_queuefile(gMovieStream, name, 0, 0);
-    func_0024A290();
+    sceMpegInit();
     SNDPLAYOPTS header;
     SNDREQUESTSTATUS status;
     int player[0x14];
-    func_0024A2E0(player, memory, 0x152000);
-    func_0024A740(player, 1, feedMovieData, 0);
+    sceMpegCreate(player, memory, 0x152000);
+    sceMpegAddCallback(player, 1, feedMovieData, 0);
     while (STREAM_gettable(gMovieStream) <= 0x63FFF && STREAM_state(gMovieStream) == 1) {
         SYNCTASK_run(0);
     }
@@ -257,11 +257,11 @@ int playMovie(const char* name)
         request = SNDSTRM_queuerequestid(stream, 0, file);
     }
     gMovieStopped = 0;
-    while (!func_0024A678(player) && !gMovieStopped) {
+    while (!sceMpegIsEnd(player) && !gMovieStopped) {
         unsigned short start; // 16 bits: with int the second count goes to another register
         unsigned short end;
         EE_READ_COUNT(start); // timing left from the debug build, here and below; the counts are never used
-        func_0024A560(player, picture, 0x4B0);
+        sceMpegGetPicture(player, picture, 0x4B0);
         EE_READ_COUNT(end);
         uploadMovieFrame(player, picture);
         if (request < 0) {
@@ -285,7 +285,7 @@ int playMovie(const char* name)
     }
     SNDSTRM_destroy(stream);
     STREAM_destroy(gMovieStream);
-    func_0024A520(player);
+    sceMpegDelete(player);
     REAL__MEM_free(soundBuffer);
     REAL__MEM_free(gMovieFeedBuffer);
     REAL__MEM_free(streamBuffer);

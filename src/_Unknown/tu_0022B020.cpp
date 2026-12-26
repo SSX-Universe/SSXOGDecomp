@@ -9,24 +9,24 @@
 extern "C" {
 void SNDI_memcpy(void* dest, const void* src, int size); // copy
 void SNDI_memclear(void* dest, int size);                  // clear
-int func_00246510(int wait, int command, ...);             // sceSdRemote
-void func_002463C8(void);                                  // sceSdRemoteInit
-int func_00246720(int);
-void func_00266A80(int);                                   // sceSifInitRpc
-void func_00268138(void);                                  // sceSifInitIopHeap
-int func_00268630(const char* path, int args, const char* argp); // sceSifLoadModule
-void* func_002681C8(int size);                             // sceSifAllocIopHeap
-void func_00268238(void* mem);                             // sceSifFreeIopHeap
-void func_00266668(void* buffer, int size);                // sceSifSetCmdBuffer
-void func_00266698(int command, void (*handler)(void*, void*), void* data); // sceSifAddCmdHandler
-void func_00266830(int mode, void* packet, int size, void* src, void* dest, int extra); // sceSifSendCmd
-int func_002649A0(SNDSIFDMA* dma, int count);              // sceSifSetDma
-int func_00264980(int id);                                 // sceSifDmaStat
-void func_00264500(void);                                  // SleepThread
-void func_00264510(int thread);                            // iWakeupThread
-int func_002644D0(void);                                   // GetThreadId
-void func_00264470(int thread, int priority);              // ChangeThreadPriority
-void func_00264600(int sema);                              // SignalSema
+int sceSdRemote(int wait, int command, ...);
+void sceSdRemoteInit(void);
+int sceSdRemoteCallbackInit(int);
+void sceSifInitRpc(int);
+void sceSifInitIopHeap(void);
+int sceSifLoadModule(const char* path, int args, const char* argp);
+void* sceSifAllocIopHeap(int size);
+void sceSifFreeIopHeap(void* mem);
+void sceSifSetCmdBuffer(void* buffer, int size);
+void sceSifAddCmdHandler(int command, void (*handler)(void*, void*), void* data);
+void sceSifSendCmd(int mode, void* packet, int size, void* src, void* dest, int extra);
+int sceSifSetDma(SNDSIFDMA* dma, int count);
+int sceSifDmaStat(int id);
+void SleepThread(void);
+void WakeupThread(int thread);
+int GetThreadId(void);
+void ChangeThreadPriority(int thread, int priority);
+void SignalSema(int sema);
 void DeleteSema(int sema);
 int CreateSema(void* param);
 void WaitSema(int sema);
@@ -151,7 +151,7 @@ struct SNDSERVERHOOKS {
 extern "C" void SNDDRV_thread(void)
 {
     for (;;) {
-        func_00264500();
+        SleepThread();
         SNDI_mutexlock();
         if (reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->enter != 0) {
             reinterpret_cast<SNDSERVERHOOKS*>(&sndgs)->enter();
@@ -167,7 +167,7 @@ extern "C" void SNDDRV_thread(void)
                 MIX_audio(SndDrvPs2.mix, 0x100);
             }
             SndDrvPs2.dma.dest = SndDrvPs2.iopbuffer + SndDrvPs2.mixhalf * 0x400;
-            func_002649A0(&SndDrvPs2.dma, 1);
+            sceSifSetDma(&SndDrvPs2.dma, 1);
             if (SndDrvPs2.mixhalf == 0) {
                 SndDrvPs2.mixhalf = 1;
             } else {
@@ -198,39 +198,41 @@ extern "C" int SNDPLATFORM_init(void)
     SndDrvPs2.Unknown39C2 = 0x141;
     SndDrvPs2.Unknown39C4 = 0x8000;
     if (gSndPlatformStarted[0] == 0) {
-        func_00266A80(0);
-        func_00268138();
+        sceSifInitRpc(0);
+        sceSifInitIopHeap();
     }
     if (platsettings()->loadmodules != 0 && gSndPlatformStarted[0] == 0) {
         path[0] = 0;
         append(path, platsettings()->modulepath);
         append(path, "libsd.irx");
-        if (func_00268630(path, 0, 0) < 0 && func_00268630("host0:/usr/local/sce/iop/modules/libsd.irx", 0, 0) < 0) {
+        if (sceSifLoadModule(path, 0, 0) < 0 &&
+            sceSifLoadModule("host0:/usr/local/sce/iop/modules/libsd.irx", 0, 0) < 0) {
             return -1;
         }
         path[0] = 0;
         append(path, platsettings()->modulepath);
         append(path, "sdrdrv.irx");
-        if (func_00268630(path, 0, 0) < 0 && func_00268630("host0:/usr/local/sce/iop/modules/sdrdrv.irx", 0, 0) < 0) {
+        if (sceSifLoadModule(path, 0, 0) < 0 &&
+            sceSifLoadModule("host0:/usr/local/sce/iop/modules/sdrdrv.irx", 0, 0) < 0) {
             return -1;
         }
         path[0] = 0;
         append(path, platsettings()->modulepath);
         append(path, "snddrv.irx");
-        if (func_00268630(path, 0, 0) < 0 && func_00268630("host0:snddrv.irx", 0, 0) < 0) {
+        if (sceSifLoadModule(path, 0, 0) < 0 && sceSifLoadModule("host0:snddrv.irx", 0, 0) < 0) {
             return -1;
         }
     }
     if (gSndPlatformStarted[0] == 0) {
-        func_002463C8();
-        func_00246510(1, 0x8000, 0);
+        sceSdRemoteInit();
+        sceSdRemote(1, 0x8000, 0);
         for (i = 0; i < 2; i++) {
-            func_00246510(1, 0x8010, 0x980 | i, 0x3FFF);
-            func_00246510(1, 0x8010, 0xA80 | i, 0x3FFF);
+            sceSdRemote(1, 0x8010, 0x980 | i, 0x3FFF);
+            sceSdRemote(1, 0x8010, 0xA80 | i, 0x3FFF);
         }
-        *reinterpret_cast<void**>(reinterpret_cast<char*>(platstate()) + 0x30C) = func_002681C8(0x3000);
+        *reinterpret_cast<void**>(reinterpret_cast<char*>(platstate()) + 0x30C) = sceSifAllocIopHeap(0x3000);
         *reinterpret_cast<int*>(reinterpret_cast<char*>(platstate()) + 0x314) = 0;
-        SndDrvPs2.Unknown3BCC = func_00246720(5);
+        SndDrvPs2.Unknown3BCC = sceSdRemoteCallbackInit(5);
     }
 
     sndgs.installed = 1;
@@ -247,7 +249,7 @@ extern "C" int SNDPLATFORM_init(void)
         snddrvthreadid[0] = CreateThread(snddrvthreadparam);
         StartThread(snddrvthreadid[0], 0);
         SNDDRV_queuedownload(D_0029AC80, 0x5000, 0x10, 1);
-        func_00264470(func_002644D0(), 100);
+        ChangeThreadPriority(GetThreadId(), 100);
     }
 
     SNDDRV_initfx(static_cast<signed char>(SndDrvPs2.Unknown3BD1 | 0x40),
@@ -265,7 +267,7 @@ extern "C" int SNDPLATFORM_init(void)
             output.Unknown06 = 0;
             MIX_create(&output);
             D_0029FAB8[0] = 0;
-            SndDrvPs2.iopbuffer = static_cast<char*>(func_002681C8(0x800));
+            SndDrvPs2.iopbuffer = static_cast<char*>(sceSifAllocIopHeap(0x800));
             buffer = reinterpret_cast<char*>(reinterpret_cast<unsigned int>(gSndMixBuffer) & ~0x3F);
             SndDrvPs2.dma.src = reinterpret_cast<void*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
             SndDrvPs2.dma.size = 0x400;
@@ -280,25 +282,25 @@ extern "C" int SNDPLATFORM_init(void)
             gSndMixSifDma.dest = SndDrvPs2.iopbuffer;
             gSndMixSifDma.size = 0x400;
             gSndMixSifDma.attr = 0;
-            id = func_002649A0(&gSndMixSifDma, 1);
+            id = sceSifSetDma(&gSndMixSifDma, 1);
             if (id != 0) {
-                while (func_00264980(id) >= 0) {
+                while (sceSifDmaStat(id) >= 0) {
                 }
             }
             gSndMixSifDma.src = buffer;
             gSndMixSifDma.dest = SndDrvPs2.iopbuffer + 0x400;
             gSndMixSifDma.size = 0x400;
             gSndMixSifDma.attr = 0;
-            id = func_002649A0(&gSndMixSifDma, 1);
+            id = sceSifSetDma(&gSndMixSifDma, 1);
             if (id != 0) {
-                while (func_00264980(id) >= 0) {
+                while (sceSifDmaStat(id) >= 0) {
                 }
             }
-            func_00246510(1, 0x8010, 0xF81, 0x7FFF);
-            func_00246510(1, 0x8010, 0x1081, 0x7FFF);
+            sceSdRemote(1, 0x8010, 0xF81, 0x7FFF);
+            sceSdRemote(1, 0x8010, 0x1081, 0x7FFF);
             if (gSndPlatformStarted[0] == 0) {
-                func_00246510(1, 0x8110, 1, SNDDRV_wakethread);
-                func_00246510(1, 0x80E0, 1, 0x10, SndDrvPs2.iopbuffer, 0x800);
+                sceSdRemote(1, 0x8110, 1, SNDDRV_wakethread);
+                sceSdRemote(1, 0x80E0, 1, 0x10, SndDrvPs2.iopbuffer, 0x800);
             }
             break;
         }
@@ -311,14 +313,14 @@ extern "C" int SNDPLATFORM_init(void)
             EE_SYNC_P();
             EE_READ_STATUS(status);
         } while (status & EE_STATUS_EIE);
-        func_00266668(gSndSifCmdBuffer, 0x10);
-        func_00266698(1, SNDDRV_sifcmdhandler, snddrvcmdbuffer);
+        sceSifSetCmdBuffer(gSndSifCmdBuffer, 0x10);
+        sceSifAddCmdHandler(1, SNDDRV_sifcmdhandler, snddrvcmdbuffer);
         EE_EI();
         gSndStartCmd.psize = 0x18;
         gSndStartCmd.command = 0x601;
         gSndStartCmd.opt = 0;
         gSndStartCmd.reply = snddrvcmdbuffer + 100;
-        func_00266830(0, &gSndStartCmd, 0x18, 0, 0, 0);
+        sceSifSendCmd(0, &gSndStartCmd, 0x18, 0, 0, 0);
         // the address is tested, not the reply at it
         while (snddrvcmdbuffer + 100 == 0) {
             FlushCache(0);
@@ -343,7 +345,7 @@ extern "C" void iSNDserve(void)
         gSndServeCmd[4] = 1;
         SNDI_memcpy(reinterpret_cast<void*>(reinterpret_cast<unsigned int>(snddrvcmdbuffer) | 0x20000000),
                       &SndDrvPs2, 0x190);
-        func_00266830(0, gSndServeCmd, 0x14, snddrvcmdbuffer, reinterpret_cast<void*>(snddrvcmdbuffer[200]), 0x190);
+        sceSifSendCmd(0, gSndServeCmd, 0x14, snddrvcmdbuffer, reinterpret_cast<void*>(snddrvcmdbuffer[200]), 0x190);
     }
     for (i = 0; i < platsettings()->hwvoices; i++) {
         if (SndDrvPs2.hw[i].active != 0) {
@@ -482,14 +484,14 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexunlock);
 #ifdef SKIP_ASM
 extern "C" void SNDI_mutexunlock(void)
 {
-    int thread = func_002644D0();
+    int thread = GetThreadId();
     if (platstate()->mutexowner == thread) {
         if (--platstate()->mutexcount == 0) {
             platstate()->mutexowner = -1;
         }
     }
     if (platstate()->mutexcount <= 0) {
-        func_00264600(platstate()->mutex);
+        SignalSema(platstate()->mutex);
     }
 }
 #endif
@@ -512,7 +514,7 @@ INCLUDE_ASM("_Unknown/tu_0022B020", SNDI_mutexlock);
 #ifdef SKIP_ASM
 extern "C" void SNDI_mutexlock(void)
 {
-    int thread = func_002644D0();
+    int thread = GetThreadId();
     SNDPLATSTATE* state = platstate();
 
     if (state->mutexowner != thread) {
@@ -536,11 +538,11 @@ extern "C" int SNDPLATFORM_restore(void)
     while (sndgs.incritical != 0) {
         SNDSYS_leavecritical();
     }
-    func_00246510(1, 0x8010, 0xF81, 0);
-    func_00246510(1, 0x8010, 0x1081, 0);
+    sceSdRemote(1, 0x8010, 0xF81, 0);
+    sceSdRemote(1, 0x8010, 0x1081, 0);
     MIX_destroy();
     if (SndDrvPs2.iopbuffer != 0) {
-        func_00268238(SndDrvPs2.iopbuffer);
+        sceSifFreeIopHeap(SndDrvPs2.iopbuffer);
         SndDrvPs2.iopbuffer = 0;
     }
     return 0;
@@ -649,7 +651,7 @@ extern "C" int SNDDRV_wakethread(void)
     if (!sndgs.installed) {
         return 0;
     }
-    func_00264510(snddrvthreadid[0]);
+    WakeupThread(snddrvthreadid[0]);
     return 0;
 }
 #endif

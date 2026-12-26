@@ -6,7 +6,7 @@
 
 // The sound library's streams (snd/cmn/sst*.cpp) and what they use: the packet player and REAL's file streams.
 
-#define memcmp func_0025A4C8
+#define memcmp libc__memcmp
 
 struct SNDSAMPLEFORMAT {
     /* 0x0 */ unsigned short samplerate;

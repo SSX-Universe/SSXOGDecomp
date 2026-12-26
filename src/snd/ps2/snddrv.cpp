@@ -56,9 +56,9 @@ extern int sndmix[];   // the software mixer's effect calls
 
 extern "C" {
 void SNDI_memcpy(void* dest, const void* src, int size);
-int func_00246510(int wait, int command, ...); // sceSdRemote
-int func_002649A0(SNDSIFDMA* dma, int count);  // sceSifSetDma
-int func_00264980(int id);                     // sceSifDmaStat
+int sceSdRemote(int wait, int command, ...);
+int sceSifSetDma(SNDSIFDMA* dma, int count);
+int sceSifDmaStat(int id);
 void FlushCache(int mode);
 void MIX_freereverb(void);
 void MIX_initreverb(int rate, const void* params);
@@ -416,12 +416,12 @@ extern "C" void SNDDRV_startnexttransfer(void)
     }
     spustate()->dma.size = transfer->size;
     FlushCache(0);
-    int id = func_002649A0(&spustate()->dma, 1);
+    int id = sceSifSetDma(&spustate()->dma, 1);
     if (id != 0) {
-        while (func_00264980(id) >= 0) {
+        while (sceSifDmaStat(id) >= 0) {
         }
     }
-    func_00246510(0, 0x80D0, 0, 0, spustate()->dma.dest, transfer->dest, transfer->size);
+    sceSdRemote(0, 0x80D0, 0, 0, spustate()->dma.dest, transfer->dest, transfer->size);
 }
 #endif
 
@@ -495,7 +495,7 @@ extern "C" void SNDDRV_kicktransfers(void)
     SNDSPUSTATE* state = spustate();
 
     if (state->busy) {
-        if (func_00246510(1, 0x80F0, 0, 0) == 0) {
+        if (sceSdRemote(1, 0x80F0, 0, 0) == 0) {
             return;
         }
         state->busy = 0;

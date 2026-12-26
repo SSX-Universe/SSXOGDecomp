@@ -19,24 +19,24 @@ void iSignalSema(int semaphore); // iSignalSema
 int DisableIntc(int cause);
 int RemoveIntcHandler(int cause, int id);
 void FlushCache(int operation);
-void func_00265110(int cause);
-void func_00264310(int channel, int id);
+void DisableDmac(int cause);
+void RemoveDmacHandler(int channel, int id);
 void TerminateThread(int thread);
 void DeleteThread(int thread);
 void DeleteSema(int semaphore);
-int func_00264600(int semaphore);
+int SignalSema(int semaphore);
 void BuildFlarePacket(class cPS2GraphicsMan* graphics);
 int WaitSema(int semaphore);
-void func_002456B8(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
+void sceVu0MulMatrix(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
 int sprintf(char* out, const char* format, ...);
-void func_00243A00(short resetMode, short interlace, short outputMode, short fieldMode); // sceGsResetGraph
+void sceGsResetGraph(short resetMode, short interlace, short outputMode, short fieldMode);
 }
 void func_001712C0(cPS2GraphicsMan* graphics, int flag); // flips the pages
-extern "C" int func_00243BB8(int mode, int flag);
+extern "C" int sceGsSyncPath(int mode, int flag);
 void sendGifDma(void* packet, int count, int channel);
 static unsigned long gFinishGifPacket[14] __attribute__((aligned(16)));
 static unsigned long gFlipGifPacket[500] __attribute__((aligned(16))); // the flip's GS packet
-extern "C" short* func_00243B40(); // the readback's two GS packets
+extern "C" short* sceGsGetGParam(); // the readback's two GS packets
 
 // The kernel's semaphore and thread parameters, as far as they are used here.
 struct tSemaParam {
@@ -58,18 +58,18 @@ struct tThreadParam {
     char Unknown24[0xC];
 };
 extern "C" {
-void func_00245358();
-void func_00244A08();
-void func_00244EB8();
-void func_00243B50();
-void func_00243F30(int flag);
+void sceDevVif0Reset();
+void sceDevVu0Reset();
+void sceDevVu1Reset();
+void sceGsResetPath();
+void sceDmaReset(int flag);
 int CreateSema(tSemaParam* param);
 int CreateThread(tThreadParam* param);
 void StartThread(int thread, void* arg);
 void EnableIntc(int cause);
-int func_002642D0(int cause, int (*handler)(int, void*, void*), int next, void* arg); // AddIntcHandler2
-int func_00264300(int channel, int (*handler)(int, void*, void*), int next, void* arg); // AddDmacHandler2
-void func_00265178(int channel); // EnableDmac
+int AddIntcHandler2(int cause, int (*handler)(int, void*, void*), int next, void* arg);
+int AddDmacHandler2(int channel, int (*handler)(int, void*, void*), int next, void* arg);
+void EnableDmac(int channel);
 void SetDisplayMode(class cPS2GraphicsMan* graphics, int index);
 }
 extern int _gp; // the value of $gp
@@ -143,11 +143,11 @@ static inline void setClearColour(cPS2GraphicsMan& graphics, const tRGB& colour)
 // managers and the first display settings.
 void cPS2GraphicsMan::Init()
 {
-    func_00245358();
-    func_00244A08();
-    func_00244EB8();
-    func_00243B50();
-    func_00243F30(1);
+    sceDevVif0Reset();
+    sceDevVu0Reset();
+    sceDevVu1Reset();
+    sceGsResetPath();
+    sceDmaReset(1);
     Vertices = new ("PS2Verts", 0) tClipVertex[500];
     NumVertices = 0;
     NetMatrixValid = 0;
@@ -216,11 +216,11 @@ void cPS2GraphicsMan::Init()
     thread.Option = 0;
     ThreadId = CreateThread(&thread);
     DisableIntc(2);
-    IntcHandlerId = func_002642D0(2, GSInterruptHandler, 0, this);
+    IntcHandlerId = AddIntcHandler2(2, GSInterruptHandler, 0, this);
     EnableIntc(2);
-    func_00265110(1);
-    DmacHandlerId = func_00264300(1, DMAInterruptHandler, 0, this);
-    func_00265178(1);
+    DisableDmac(1);
+    DmacHandlerId = AddDmacHandler2(1, DMAInterruptHandler, 0, this);
+    EnableDmac(1);
     StartThread(ThreadId, this);
 
     EnumerateDisplayModes();
@@ -249,8 +249,8 @@ void cPS2GraphicsMan::Purge()
 {
     DisableIntc(2);
     RemoveIntcHandler(2, IntcHandlerId);
-    func_00265110(1);
-    func_00264310(0, DmacHandlerId);
+    DisableDmac(1);
+    RemoveDmacHandler(0, DmacHandlerId);
     TerminateThread(ThreadId);
     DeleteThread(ThreadId);
     DeleteSema(SemaId);
@@ -316,7 +316,10 @@ void cPS2GraphicsMan::EnumerateDisplayModes()
     NumDisplayModes = 6;
     DisplayModes = modes;
     for (int i = 0; i < NumDisplayModes; i++) {
-        sprintf(modes[i].Name, format, modes[i].FrameWidth, modes[i].FrameHeight, modes[i].FramePSM == 2 ? 0x10 : (modes[i].FramePSM == 1 ? 0x18 : 0x20), static_cast<float>(GetBufferBlocks(modes[i].FrameWidth, modes[i].FrameHeight, modes[i].FramePSM, modes[i].ZPSM) << 8) / 1024.0f);
+        sprintf(modes[i].Name, format, modes[i].FrameWidth, modes[i].FrameHeight,
+                modes[i].FramePSM == 2 ? 0x10 : (modes[i].FramePSM == 1 ? 0x18 : 0x20),
+static_cast<float>(GetBufferBlocks(modes[i].FrameWidth, modes[i].FrameHeight, modes[i].FramePSM,
+                                   modes[i].ZPSM) << 8) / 1024.0f);
     }
 }
 #endif
@@ -493,7 +496,7 @@ int cPS2GraphicsMan::ApplyDisplayMode(int width, int height, int frameFormat, in
     while (!(*GS_CSR & 8)) {
     }
     *GS_CSR;
-    func_00243A00(resetMode, Interlace, OutputMode, FieldMode);
+    sceGsResetGraph(resetMode, Interlace, OutputMode, FieldMode);
     func_001712C0(this, 0);
     mDrawStateMan->SetZBuffer(mZPSM, ZBufferPage);
     return 1;
@@ -617,7 +620,7 @@ int cPS2GraphicsMan::RunDmaKickThread()
             *D1_TADR = reinterpret_cast<int>(LensVifBuff);
             *D1_CHCR = 0x185;
         }
-        func_00264600(FrameSemaId);
+        SignalSema(FrameSemaId);
     }
 }
 #endif
@@ -669,9 +672,10 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     } else {
         fieldScale = 1;
     }
-    short* pal = func_00243B40();
+    short* pal = sceGsGetGParam();
     *GS_DISPLAY1 =
-        static_cast<unsigned long>(*pal ? 0x32291 : 0x19291) | (static_cast<unsigned long>(static_cast<unsigned int>(DisplayMagH)) << 23) |
+        static_cast<unsigned long>(*pal ? 0x32291 :
+                                   0x19291) | (static_cast<unsigned long>(static_cast<unsigned int>(DisplayMagH)) << 23) |
         (static_cast<unsigned long>(static_cast<unsigned int>(DisplayMagV)) << 27) | (2560UL << 32) |
         (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) - 1) * fieldScale) << 44);
     *GS_BGCOLOR = 0;
@@ -715,18 +719,22 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
                                 RGBAScale[3], static_cast<unsigned int>(floatBits(1.0f)));
         *p++ = 8UL << 16;
         *p++ = static_cast<unsigned long>((-(static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x7FF8) |
-               (static_cast<unsigned long>((-(static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FF8) << 16) | (0x8000UL << 32);
+               (static_cast<unsigned long>((-(static_cast<unsigned int>(FrameHeight) >> 1) << 4) +
+                                           0x7FF8) << 16) | (0x8000UL << 32);
         *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) |
             (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
         *p++ = static_cast<unsigned long>(((static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x7FF8) |
-               (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FE8) << 16) | (0x8000UL << 32);
+               (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) +
+                                           0x7FE8) << 16) | (0x8000UL << 32);
         *p++ = static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16;
         *p++ = static_cast<unsigned long>((-(static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x8000) |
-               (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FE8) << 16) | (0x8000UL << 32);
+               (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) +
+                                           0x7FE8) << 16) | (0x8000UL << 32);
         *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) |
             (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
         *p++ = static_cast<unsigned long>(((static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x8000) |
-               (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FF8) << 16) | (0x8000UL << 32);
+               (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) +
+                                           0x7FF8) << 16) | (0x8000UL << 32);
     }
 
     // The draw context: GIF tag, 16 A+D, end of packet
@@ -781,8 +789,10 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     *p++ = static_cast<unsigned long>(((0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) |
         (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 16);
     *p++ = 5;
-    *p++ = static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) |
-        (static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4)) << 16);
+    *p++ = static_cast<unsigned long>(((0x800 +
+                                        (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) |
+        (static_cast<unsigned long>(((0x800 +
+                                      (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4)) << 16);
     *p++ = 5;
     *p++ = 0x500AD;
     *p++ = 0x47;
@@ -1013,8 +1023,8 @@ void cPS2GraphicsMan::DrawFrame()
     ReadyVifBuf = CurrentVifBuf;
     ReadyVifChain = start;
     VifBufState[ReadyVifBuf] = VIFBUF_READY;
-    func_00264600(FrameSemaId);
-    func_00264600(SemaId);
+    SignalSema(FrameSemaId);
+    SignalSema(SemaId);
     CurrentVifBuf = CurrentVifBuf == 0;
     VifPtr = VifBuff = reinterpret_cast<unsigned long*>(VifBuffBase + CurrentVifBuf * 0x198F80);
     SetDefaultDrawState();
@@ -1125,7 +1135,8 @@ void cPS2GraphicsMan::RestoreFrameLock()
                 (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16) |
                 (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
     packet[7] = 0x4C;
-    packet[8] = static_cast<unsigned long>(Scissor.X) | (static_cast<unsigned long>(Scissor.X + (Scissor.W - 1)) << 16) | (static_cast<unsigned long>(Scissor.Y) << 32) | (static_cast<unsigned long>(Scissor.Y + (Scissor.H - 1)) << 48);
+    packet[8] = static_cast<unsigned long>(Scissor.X) | (static_cast<unsigned long>(Scissor.X +
+                                                                                    (Scissor.W - 1)) << 16) | (static_cast<unsigned long>(Scissor.Y) << 32) | (static_cast<unsigned long>(Scissor.Y + (Scissor.H - 1)) << 48);
     packet[9] = 0x40;
     packet[10] = static_cast<unsigned long>(static_cast<unsigned int>((0x800 - (static_cast<unsigned int>(FrameWidth) >> 1)) << 4)) |
                  (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 32);
@@ -1306,7 +1317,7 @@ void cPS2GraphicsMan::func_001C5350() {}
 
 #ifdef SKIP_ASM
 void fSinCos(float angle, float* sine, float* cosine);
-extern "C" float func_00252148(float angle); // tanf
+extern "C" float tanf(float angle);
 
 // Descriptive name: keeps a scissor's side within the screen.
 static inline int clampWindow(int value, int high)
@@ -1374,8 +1385,8 @@ void cPS2GraphicsMan::SetViewportPerspective(float x, float y, float w, float h,
     ScreenBounds[7] = 1.0f / zFar;
     NetMatrixValid = 0;
     float aspect2 = aspect * (w / h);
-    float px = 1.0f / func_00252148(fov);
-    float py = 1.0f / func_00252148(fov) * aspect2;
+    float px = 1.0f / tanf(fov);
+    float py = 1.0f / tanf(fov) * aspect2;
     if (Widescreen == kTrue) {
         px *= 0.75f;
     }
@@ -1467,8 +1478,8 @@ INCLUDE_ASM("render/ps2graphicsman", ApplyView__15cPS2GraphicsMan);
 void cPS2GraphicsMan::ApplyView()
 {
     ViewState.ViewMatrix = *gGraphicsMan.CurrentView;
-    func_002456B8(&ViewState.GuardBandMatrix, &ViewState.GuardBandProjMatrix, &ViewState.ViewMatrix);
-    func_002456B8(&ViewState.CurrentNetMatrix, &ViewState.ProjMatrix, &ViewState.ViewMatrix);
+    sceVu0MulMatrix(&ViewState.GuardBandMatrix, &ViewState.GuardBandProjMatrix, &ViewState.ViewMatrix);
+    sceVu0MulMatrix(&ViewState.CurrentNetMatrix, &ViewState.ProjMatrix, &ViewState.ViewMatrix);
     mDrawStateMan->SelectViewState(ViewState);
     mDrawStateMan->SetScissor(&Scissor);
 }
@@ -1477,7 +1488,8 @@ void cPS2GraphicsMan::ApplyView()
 INCLUDE_ASM("render/ps2graphicsman", SetViewportOrthographic__15cPS2GraphicsManffffffffff);
 #ifdef SKIP_ASM
 // SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
-void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top,
+void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left,
+                                              float top,
                                    float right, float bottom)
 {
     float zMax;
@@ -1801,7 +1813,9 @@ void cPS2GraphicsMan::DrawMenuStrip(int count, const tBxVertex* vertices)
         vertex->Position = ScreenNetMatrix.matrix() * vertices->Position;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour colour;
-        setColour(colour, static_cast<float>(vertices->A) * (1.0f / 128.0f), static_cast<float>(vertices->R) * (1.0f / 128.0f), static_cast<float>(vertices->G) * (1.0f / 128.0f), static_cast<float>(vertices->B) * (1.0f / 128.0f));
+        setColour(colour, static_cast<float>(vertices->A) * (1.0f / 128.0f),
+                  static_cast<float>(vertices->R) * (1.0f / 128.0f),
+static_cast<float>(vertices->G) * (1.0f / 128.0f), static_cast<float>(vertices->B) * (1.0f / 128.0f));
         vertex->Colour = colour;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
@@ -2277,7 +2291,8 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
             const tVertexColour& colour = vertex.Colour; // alpha, red, green and blue in that order
             *VifPtr++ = SCE_GS_SET_RGBAQ(
                 static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f),
-                static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
+                static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f),
+*reinterpret_cast<const int*>(&vertex.Position.w()));
             *VifPtr++ = SCE_GS_SET_ST(
                 *reinterpret_cast<const int*>(&vertex.U),
                 *reinterpret_cast<const int*>(&vertex.V));
@@ -2304,7 +2319,8 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
             const tVertexColour& colour = vertex.Colour; // alpha, red, green and blue in that order
             *VifPtr++ = SCE_GS_SET_RGBAQ(
                 static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f),
-                static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
+                static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f),
+*reinterpret_cast<const int*>(&vertex.Position.w()));
             *VifPtr++ = SCE_GS_SET_XYZ(
                 static_cast<int>(vertex.Position.x()),
                 static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
@@ -2403,7 +2419,8 @@ void cPS2GraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size,
     centre.Vector.X *= inverseW;
     centre.Vector.Y *= inverseW;
     centre.Vector.W = inverseW;
-    t4Vector half(ScreenMatrix.M[0][0] * size.Vector.X * inverseW, ScreenMatrix.M[1][1] * size.Vector.Y * inverseW, 0.0f, 0.0f);
+    t4Vector half(ScreenMatrix.M[0][0] * size.Vector.X * inverseW, ScreenMatrix.M[1][1] * size.Vector.Y * inverseW,
+                  0.0f, 0.0f);
     t4Vector low = centre - half;
     t4Vector high = centre + half;
     if (projOutCode(low, this) & projOutCode(high, this)) {
@@ -3226,7 +3243,7 @@ gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBuff
             while ((*GS_CSR & 0xC000) != 0x4000) {
             }
             *GS_CSR = 2;
-            func_00243BB8(0, 0);
+            sceGsSyncPath(0, 0);
             sendGifDma(gFinishGifPacket, 2, 6);
             while (!(*GS_CSR & 2)) {
             }
@@ -3241,7 +3258,7 @@ gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBuff
             }
             *VIF1_STAT = 0;
             *GS_BUSDIR = 0;
-            func_00243BB8(0, 0);
+            sceGsSyncPath(0, 0);
         }
     }
 }
@@ -3298,9 +3315,11 @@ extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
         *packet++ = 0x1000000000008001UL;
         *packet++ = 0xE;
         *packet++ = static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].X) |
-                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].X + (graphics->FlareViewRects[graphics->CurrentVifBuf][view].W - 1)) << 16 |
+                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].X +
+                                               (graphics->FlareViewRects[graphics->CurrentVifBuf][view].W - 1)) << 16 |
                     static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].Y) << 32 |
-                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].Y + (graphics->FlareViewRects[graphics->CurrentVifBuf][view].H - 1)) << 48;
+                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].Y +
+                                               (graphics->FlareViewRects[graphics->CurrentVifBuf][view].H - 1)) << 48;
         *packet++ = 0x40;
         BuildSunFlarePacket(graphics, &packet, view);
 
@@ -3474,7 +3493,7 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
     while ((*GS_CSR & 0xC000) != 0x4000) {
     }
     *GS_CSR = 2;
-    func_00243BB8(0, 0);
+    sceGsSyncPath(0, 0);
     sendGifDma(gFinishGifPacket, 2, 6);
     while (!(*GS_CSR & 2)) {
     }
@@ -3489,7 +3508,7 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
     }
     *VIF1_STAT = 0;
     *GS_BUSDIR = 0;
-    func_00243BB8(0, 0);
+    sceGsSyncPath(0, 0);
 
     int x1 = sun->ReadX + 8;
     int y1 = sun->ReadY + 8;

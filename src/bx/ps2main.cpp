@@ -58,21 +58,21 @@ void MEM_initadr(void* start, int size); // the heap
 void REAL_exit();
 int SYNCTASK_run(int value);
 void THREAD_init(int value);
-void* func_00243F08(int value); // the registers of a DMA channel
-void func_002469C8(int value);
-void func_00249218(int value);
-void func_00249C18(tUnknownClock* clock);
-void func_00250FD8();
-int func_002645C0(); // the end of the heap's memory
-void func_00266A80(int value);
-void func_00267A60();
-int func_00268630(const char* path, int length, const char* arguments); // loads a module
-int func_00268AB0(); // whether the processor has restarted
-int func_00268AF8(const char* path); // restarts it with an image
-int func_0025E828(const char* format, va_list args);             // the C library's vprintf
-int func_0025E858(char* dest, const char* format, va_list args); // and vsprintf
-void* func_00259AC0(int size); // the C library's malloc
-void func_00259AE8(void* block); // and free
+void* sceDmaGetChan(int value); // the registers of a DMA channel
+void scePadInit(int value);
+void sceCdInit(int value);
+void sceCdReadClock(tUnknownClock* clock);
+void sceMcInit();
+int EndOfHeap(); // the end of the heap's memory
+void sceSifInitRpc(int value);
+void sceFsReset();
+int sceSifLoadModule(const char* path, int length, const char* arguments); // loads a module
+int sceSifSyncIop(); // whether the processor has restarted
+int sceSifRebootIop(const char* path); // restarts it with an image
+int libc__vprintf_(const char* format, va_list args);
+int libc__vsprintf(char* dest, const char* format, va_list args);
+void* libc__malloc(unsigned int size);
+void libc__free(void* block);
 }
 #endif
 
@@ -133,7 +133,7 @@ void abortMessage(const char* format, ...)
     if (format) {
         va_list args;
         va_start(args, format);
-        func_0025E858(message + libc__strlen(message), format, args);
+        libc__vsprintf(message + libc__strlen(message), format, args);
     }
     if (gAbortFile) {
         debug_printf("FILE %s LINE %d\n", gAbortFile, gAbortLine);
@@ -150,7 +150,7 @@ void printMessage(const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_0025E828(format, args);
+    libc__vprintf_(format, args);
 }
 #endif
 
@@ -170,7 +170,7 @@ void abortHandler(const char* format, ...)
     if (format) {
         va_list args;
         va_start(args, format);
-        func_0025E858(message + libc__strlen(message), format, args);
+        libc__vsprintf(message + libc__strlen(message), format, args);
     }
     if (gAbortFile) {
         debug_printf("FILE %s LINE %d\n", gAbortFile, gAbortLine);
@@ -193,10 +193,10 @@ void initLibraries()
     setBootColour(0x8000);
 
     // The heap starts 0x800 bytes above where malloc's own begins.
-    void* mallocHeap = func_00259AC0(0x400);
-    func_00259AE8(mallocHeap);
+    void* mallocHeap = libc__malloc(0x400);
+    libc__free(mallocHeap);
     int heapStart = ((reinterpret_cast<int>(mallocHeap) + 0x3F) & -0x40) + 0x800;
-    int heapSize = func_002645C0() - heapStart;
+    int heapSize = EndOfHeap() - heapStart;
     debug_printf("Memory start/size: %p/%d\n", heapStart, heapSize);
     int heapEnd = heapStart + heapSize;
     for (unsigned int* p = reinterpret_cast<unsigned int*>(heapStart); p < reinterpret_cast<unsigned int*>(heapEnd);
@@ -216,7 +216,7 @@ void initLibraries()
     debug_printf("REAL file system initialised\n");
     ASYNCFILE_init(0x10, 0);
     setBootColour(0x200020);
-    gPatchTessellator.Channel = func_00243F08(0);
+    gPatchTessellator.Channel = sceDmaGetChan(0);
     gPatchTessellator.uploadVu0BootProgram();
     setBootColour(0x2020);
     func_001BD2F8(&gGraphicsMan);
@@ -263,58 +263,58 @@ INCLUDE_ASM("bx/ps2main", bxInit__Fv);
 void bxInit()
 {
     setBootColour(0xFF);
-    func_00266A80(0);
+    sceSifInitRpc(0);
     setBootColour(0x80FF80);
-    func_00249218(0);
+    sceCdInit(0);
     setBootColour(0x80FFFF);
     debug_printf("Rebooting IOP: IOPRP16.IMG\n");
-    while (!func_00268AF8("cdrom0:\\DATA\\MODULES\\IOPRP16.IMG;1")) {
+    while (!sceSifRebootIop("cdrom0:\\DATA\\MODULES\\IOPRP16.IMG;1")) {
     }
     setBootColour(0x80FF80);
-    while (!func_00268AB0()) {
+    while (!sceSifSyncIop()) {
     }
     setBootColour(0xFF80FF);
     debug_printf("Done rebooting IOP.\n");
-    func_00266A80(0);
+    sceSifInitRpc(0);
     setBootColour(0xFF00);
-    func_00249218(0);
-    func_00267A60();
+    sceCdInit(0);
+    sceFsReset();
     setBootColour(0xFF00FF);
     debug_printf("Loading SIO2MAN.IRX\n");
-    while (func_00268630("cdrom0:\\DATA\\MODULES\\SIO2MAN.IRX;1", 0, 0) < 0) {
+    while (sceSifLoadModule("cdrom0:\\DATA\\MODULES\\SIO2MAN.IRX;1", 0, 0) < 0) {
     }
     setBootColour(0xFFFF00);
     debug_printf("Loading PADMAN.IRX\n");
-    while (func_00268630("cdrom0:\\DATA\\MODULES\\PADMAN.IRX;1", 0, 0) < 0) {
+    while (sceSifLoadModule("cdrom0:\\DATA\\MODULES\\PADMAN.IRX;1", 0, 0) < 0) {
     }
     setBootColour(0xFF0000);
     debug_printf("Loading LIBSD.IRX\n");
-    while (func_00268630("cdrom0:\\DATA\\MODULES\\LIBSD.IRX;1", 0, 0) < 0) {
+    while (sceSifLoadModule("cdrom0:\\DATA\\MODULES\\LIBSD.IRX;1", 0, 0) < 0) {
     }
     setBootColour(0x80);
     debug_printf("Loading SDRDRV.IRX\n");
-    while (func_00268630("cdrom0:\\DATA\\MODULES\\SDRDRV.IRX;1", 0, 0) < 0) {
+    while (sceSifLoadModule("cdrom0:\\DATA\\MODULES\\SDRDRV.IRX;1", 0, 0) < 0) {
     }
     setBootColour(0x8000);
     debug_printf("Loading SNDDRV.IRX\n");
-    while (func_00268630("cdrom0:\\DATA\\MODULES\\SNDDRV.IRX;1", 0, 0) < 0) {
+    while (sceSifLoadModule("cdrom0:\\DATA\\MODULES\\SNDDRV.IRX;1", 0, 0) < 0) {
     }
     setBootColour(0x8080);
     debug_printf("Loading MCMAN.IRX\n");
-    while (func_00268630("cdrom0:\\DATA\\MODULES\\MCMAN.IRX;1", 0, 0) < 0) {
+    while (sceSifLoadModule("cdrom0:\\DATA\\MODULES\\MCMAN.IRX;1", 0, 0) < 0) {
     }
     setBootColour(0x808080);
     debug_printf("Loading MCSERV.IRX\n");
-    while (func_00268630("cdrom0:\\DATA\\MODULES\\MCSERV.IRX;1", 0, 0) < 0) {
+    while (sceSifLoadModule("cdrom0:\\DATA\\MODULES\\MCSERV.IRX;1", 0, 0) < 0) {
     }
     setBootColour(0x1060C0);
-    func_00250FD8();
+    sceMcInit();
     setBootColour(0x800000);
-    func_002469C8(0);
+    scePadInit(0);
     setBootColour(0x8020F0);
 
     tUnknownClock clock;
-    func_00249C18(&clock);
+    sceCdReadClock(&clock);
     BXsrand(reinterpret_cast<unsigned int*>(&clock)[0] ^ (reinterpret_cast<unsigned int*>(&clock)[1] << 3));
     debug_printf("Execution time: %02d/%02d/%02d %02d:%02d:%02d\n", (clock.Day & 0xF) + (clock.Day >> 4) * 10,
                   (clock.Month & 0xF) + (clock.Month >> 4) * 10, (clock.Year & 0xF) + (clock.Year >> 4) * 10,
@@ -343,7 +343,7 @@ void debug_printf(const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-    func_0025E828(format, args);
+    libc__vprintf_(format, args);
 }
 #endif
 

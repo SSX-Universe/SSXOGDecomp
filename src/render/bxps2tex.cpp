@@ -19,8 +19,8 @@ extern "C" void MEM_move(void* dest, const void* source, int size);
 // The game's printf.
 void debug_printf(const char* format, ...);
 extern "C" char* libc__strncpy(char* dest, const char* src, int count); // strncpy
-extern "C" float func_00252420(float x); // the natural logarithm
-extern "C" int func_0025BF10(const char* a, const char* b, int length);             // strncmp
+extern "C" float logf(float x); // the natural logarithm
+extern "C" int libc__strncmp(const char* a, const char* b, int length);
 
 // Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
 static inline int sizeLog2(int size)
@@ -77,28 +77,28 @@ void cPS2TexMan::UpdateLodSettings()
         if (game->NumViews == 1) {
             Settings[0].LodLCM = 0;
             Settings[0].LodL = course->MipShift;
-            bias = -(func_00252420(course->MipDistance) / 0.6931472f * (1 << Settings[0].LodL));
+            bias = -(logf(course->MipDistance) / 0.6931472f * (1 << Settings[0].LodL));
             Settings[0].LodK = EA::Math::floatToInt(bias * 16.0f);
             Settings[1].LodLCM = 0;
             Settings[1].LodL = course->MipShift;
-            bias = -(func_00252420(course->MipDistance) / 0.6931472f * (1 << Settings[0].LodL));
+            bias = -(logf(course->MipDistance) / 0.6931472f * (1 << Settings[0].LodL));
             Settings[1].LodK = EA::Math::floatToInt(bias * 16.0f);
             Settings[2].LodLCM = 0;
             Settings[2].LodL = course->MipShift;
-            bias = -(func_00252420(course->MipDistance) / 0.6931472f * (1 << Settings[2].LodL));
+            bias = -(logf(course->MipDistance) / 0.6931472f * (1 << Settings[2].LodL));
             Settings[2].LodK = EA::Math::floatToInt(bias * 16.0f);
         } else {
             Settings[0].LodLCM = 0;
             Settings[0].LodL = course->SplitMipShift;
-            bias = -(func_00252420(course->SplitMipDistance) / 0.6931472f * (1 << Settings[0].LodL));
+            bias = -(logf(course->SplitMipDistance) / 0.6931472f * (1 << Settings[0].LodL));
             Settings[0].LodK = EA::Math::floatToInt(bias * 16.0f);
             Settings[1].LodLCM = 0;
             Settings[1].LodL = course->SplitMipShift;
-            bias = -(func_00252420(course->SplitMipDistance) / 0.6931472f * (1 << Settings[0].LodL));
+            bias = -(logf(course->SplitMipDistance) / 0.6931472f * (1 << Settings[0].LodL));
             Settings[1].LodK = EA::Math::floatToInt(bias * 16.0f);
             Settings[2].LodLCM = 0;
             Settings[2].LodL = course->SplitMipShift;
-            bias = -(func_00252420(course->SplitMipDistance) / 0.6931472f * (1 << Settings[2].LodL));
+            bias = -(logf(course->SplitMipDistance) / 0.6931472f * (1 << Settings[2].LodL));
             Settings[2].LodK = EA::Math::floatToInt(bias * 16.0f);
         }
     } else {
@@ -158,17 +158,17 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
     int k = 0;
     int lcm = 1;
     eGMTexLockType kind = GM_TEXTYPE_WINDOW;
-    if (func_0025BF10(name, "bez", 3) == 0 || func_0025BF10(name, "lmap", 4) == 0) {
+    if (libc__strncmp(name, "bez", 3) == 0 || libc__strncmp(name, "lmap", 4) == 0) {
         kind = GM_TEXTYPE_LOCKED;
         lcm = Settings[2].LodLCM;
         l = Settings[2].LodL;
         k = Settings[2].LodK;
-    } else if (func_0025BF10(name, "obj", 3) == 0) {
+    } else if (libc__strncmp(name, "obj", 3) == 0) {
         kind = GM_TEXTYPE_DYNAMIC;
         lcm = Settings[0].LodLCM;
         l = Settings[0].LodL;
         k = Settings[0].LodK;
-    } else if (func_0025BF10(name, "plr", 3) == 0) {
+    } else if (libc__strncmp(name, "plr", 3) == 0) {
         kind = GM_TEXTYPE_LOCKED8H;
         lcm = Settings[1].LodLCM;
         l = Settings[1].LodL;
@@ -906,21 +906,24 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             ASSERT(Blocks[Textures[MipTextureHigh8].Block].Texture == MipTextureHigh8);
             ASSERT(Textures[MipTextureHigh8].TexelFormat == 0x1B);
             int width = Textures[MipTextureHigh8].Width >> 6;
-            MipAddresses[0] = Blocks[Textures[MipTextureHigh8].Block].Address | static_cast<long>(width > 0 ? width : 1) << 14;
+            MipAddresses[0] = Blocks[Textures[MipTextureHigh8].Block].Address | static_cast<long>(width > 0 ? width :
+                                                                                                  1) << 14;
         }
         if (MipTexture8Bit >= 0) {
             ASSERT(Textures[MipTexture8Bit].Block >= 0);
             ASSERT(Blocks[Textures[MipTexture8Bit].Block].Texture == MipTexture8Bit);
             ASSERT(Textures[MipTexture8Bit].TexelFormat == 0x13);
             int width = Textures[MipTexture8Bit].Width >> 6;
-            MipAddresses[1] = Blocks[Textures[MipTexture8Bit].Block].Address | static_cast<long>(width > 0 ? width : 1) << 14;
+            MipAddresses[1] = Blocks[Textures[MipTexture8Bit].Block].Address | static_cast<long>(width > 0 ? width :
+                                                                                                 1) << 14;
         }
         if (MipTexture32Bit >= 0) {
             ASSERT(Textures[MipTexture32Bit].Block >= 0);
             ASSERT(Blocks[Textures[MipTexture32Bit].Block].Texture == MipTexture32Bit);
             ASSERT(Textures[MipTexture32Bit].TexelFormat == 0);
             int width = Textures[MipTexture32Bit].Width >> 6;
-            MipAddresses[2] = Blocks[Textures[MipTexture32Bit].Block].Address | static_cast<long>(width > 0 ? width : 1) << 14;
+            MipAddresses[2] = Blocks[Textures[MipTexture32Bit].Block].Address | static_cast<long>(width > 0 ? width :
+                                                                                                  1) << 14;
         }
         for (int i = 0; i < NumTextures; i++) {
             tPS2TexEntry* texture = &Textures[i];
@@ -2772,7 +2775,8 @@ bool isSameDrawState(const tRenderState* a, const tRenderState* b)
     if (a->AlphaSort == b->AlphaSort && a->AlphaSortKey == b->AlphaSortKey && a->DrawLayer == b->DrawLayer &&
            a->Shader == b->Shader && a->Program == b->Program && a->TextureClamp1 == b->TextureClamp1 &&
            a->BlendMode1 == b->BlendMode1 && a->DepthMask1 == b->DepthMask1 && a->DepthTest1 == b->DepthTest1 &&
-           a->AlphaTest1 == b->AlphaTest1 && a->AlphaReference1 == b->AlphaReference1 && a->TextureClamp2 == b->TextureClamp2 &&
+           a->AlphaTest1 == b->AlphaTest1 && a->AlphaReference1 == b->AlphaReference1 &&
+a->TextureClamp2 == b->TextureClamp2 &&
            a->BlendMode2 == b->BlendMode2 && a->DepthMask2 == b->DepthMask2 && a->DepthTest2 == b->DepthTest2 &&
            a->AlphaTest2 == b->AlphaTest2 && a->AlphaReference2 == b->AlphaReference2) {
         return true;

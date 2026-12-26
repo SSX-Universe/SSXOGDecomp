@@ -15,7 +15,7 @@ void bxLogPrint(const char* format, ...); // a print (unnamed)
 // SPCH_Init SPCH_Init, SPCH_Deinit SPCH_Deinit; SPCH_AddEventDB takes a loaded event file and the channel.
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
-int func_0025E858(char* dest, const char* format, va_list args); // vsprintf
+int libc__vsprintf(char* dest, const char* format, va_list args);
 void* MEM_bcopy(void* dest, const void* src, int size);
 int SPCH_AddBank(void* header);
 void SPCH_FreeBank(int bank);
@@ -42,7 +42,7 @@ void speechPrint(char* format, ...)
         char text[0x100];
         va_list args;
         va_start(args, format);
-        func_0025E858(text, format, args);
+        libc__vsprintf(text, format, args);
         bxLogPrint(text);
     }
 }
@@ -267,7 +267,8 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
                         otherTime += length;
                         handle = gpSpeechSys->STREAM_Queue(mStream, -1, name, sample->mOffset);
                         gpSpeechSys->MONITOR_Create(
-                            otherTime, static_cast<tMonitorCallback>(&cStreamSys::STREAM_ReleaseHoldCallback), 0, handle,
+                            otherTime, static_cast<tMonitorCallback>(&cStreamSys::STREAM_ReleaseHoldCallback), 0,
+handle,
                             0, 0, 0);
                         return handle;
                     }

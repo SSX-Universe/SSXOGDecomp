@@ -98,7 +98,7 @@ int FILESYS_closesync(int handle, int priority);
 int THREAD_iscurrent(int thread);
 void SYNCTASK_run(int arg);
 void THREAD_yield(int arg);
-void* func_0025A55C(void* dest, const void* src, int size); // memcpy
+void* libc__memcpy(void* dest, const void* src, int size);
 void* memset(void* dest, int value, unsigned int size);
 int libc__strcmp(const char* a, const char* b);
 char* libc__strncpy(char* dest, const char* src, int n); // strncpy
@@ -470,7 +470,7 @@ void restartstream(STREAMHEADERtag* stream, int priority)
                 stream->state = 2;
                 return;
             }
-            func_0025A55C(stream->bufferstart, stream->datatail, partial);
+            libc__memcpy(stream->bufferstart, stream->datatail, partial);
             chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->datatail);
             chunk->type = -1;
             chunk->size = 8;
@@ -490,7 +490,7 @@ void restartstream(STREAMHEADERtag* stream, int priority)
         } else {
             stream->readsize = space;
         }
-        func_0025A55C(stream->dataend, req->memory, stream->readsize);
+        libc__memcpy(stream->dataend, req->memory, stream->readsize);
         req->memory += stream->readsize;
         readcallback(0, 0, stream);
     } else {

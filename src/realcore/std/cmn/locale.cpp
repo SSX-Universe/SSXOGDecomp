@@ -31,7 +31,7 @@ struct LOCALE_INDEX {
 class cTextTable;
 
 extern "C" {
-void* func_002599D8(const void* key, const void* base, int count, int size,
+void* libc__bsearch(const void* key, const void* base, int count, int size,
                     int (*compare)(const void*, const void*)); // bsearch
 int LOCALE_compareid(const unsigned short* key, const unsigned short* entry);
 int LOCALE_findindex(unsigned short key, const LOCALE_INDEX* index);
@@ -87,7 +87,7 @@ INCLUDE_ASM("realcore/std/cmn/locale", LOCALE_findindex);
 extern "C" int LOCALE_findindex(unsigned short key, const LOCALE_INDEX* index)
 {
     const void* found =
-        func_002599D8(&key, index + 1, index->stringcount, 4,
+        libc__bsearch(&key, index + 1, index->stringcount, 4,
                       reinterpret_cast<int (*)(const void*, const void*)>(LOCALE_compareid));
     if (found) {
         return static_cast<const unsigned short*>(found)[1];

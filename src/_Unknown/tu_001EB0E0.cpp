@@ -9,7 +9,7 @@
 extern "C" void* FILE_loadpack(const char* name, int flags);
 extern "C" {
 void* SHAPE_findentryz(void* file, const char* tag);
-int func_0025BF10(const char* a, const char* b, int length);
+int libc__strncmp(const char* a, const char* b, int length);
 char* scalePositionPackets(char* data, float scale);
 char* scaleColourPackets(char* data, float scale);
 char* scaleStripPackets(char* data, float scale);
@@ -51,7 +51,7 @@ static inline float* scaleVertices(float* vertex, int count, float scale)
     return vertex;
 }
 extern "C" {
-void* func_0025A55C(void* dest, const void* src, int size); // memcpy
+void* libc__memcpy(void* dest, const void* src, int size);
 }
 extern "C" char Vu1DrawRigid[]; // the two VU1 programs, by their addresses in micro memory
 extern "C" char Vu1DrawSkinned[];
@@ -139,7 +139,7 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", addName__16cBoarderTexturesPCc);
 int cBoarderTextures::addName(const char* name)
 {
     for (int i = 0; i < NumTextures; i++) {
-        if (func_0025BF10(Names[i], name, 4) == 0) {
+        if (libc__strncmp(Names[i], name, 4) == 0) {
             return i;
         }
     }
@@ -166,7 +166,7 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", findTextureId__16cBoarderTexturesPCc);
 int cBoarderTextures::findTextureId(const char* name)
 {
     for (int i = 0; i < NumTextures; i++) {
-        if (func_0025BF10(Names[i], name, 4) == 0) {
+        if (libc__strncmp(Names[i], name, 4) == 0) {
             return TextureIds[i];
         }
     }
@@ -427,7 +427,7 @@ void cBoarderModelPart::initModel(const tMdfModelHeader* header, const void* dat
     char* buffer = allocate(header->DataSize);
     Buffer = buffer;
     Data = buffer;
-    func_0025A55C(buffer, data, header->DataSize);
+    libc__memcpy(buffer, data, header->DataSize);
     char* base = Data;
     TextureNames = reinterpret_cast<tMdfTextureName*>(base);
     Bones = reinterpret_cast<tModelBone*>(base + header->BoneOffset);

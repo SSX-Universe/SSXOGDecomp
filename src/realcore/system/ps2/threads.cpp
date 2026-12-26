@@ -1,17 +1,6 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
-// Sony's kernel calls that have no name in this game's symbols yet.
-#define ExitDeleteThread func_00264420
-#define ChangeThreadPriority func_00264470
-#define RotateThreadReadyQueue func_00264490
-#define GetThreadId func_002644D0
-#define ReferThreadStatus func_002644E0
-#define SleepThread func_00264500
-#define SignalSema func_00264600
-#define PollSema func_00264630
-#define iWakeupThread func_00265378
-
 #include "realthread.h"
 #include "eekernel.h"
 #include "realmem.h"

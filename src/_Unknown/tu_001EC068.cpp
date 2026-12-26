@@ -27,7 +27,7 @@ static inline unsigned long programCall(const char* program)
 {
     return static_cast<unsigned long>((reinterpret_cast<unsigned int>(program) >> 3) | 0x14000000) << 32;
 }
-extern "C" int func_0025BE30(const char* a, const char* b, int length);
+extern "C" int libc__strncasecmp(const char* a, const char* b, int length);
 // A matrix of the list for the VU0 operators (descriptive name).
 static inline t4Matrix& matrixAt(tDrawMatrix* matrices, int index)
 {
@@ -994,7 +994,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", loadModel__11cMdfArchivePCciP17cBoarderModel
 void cMdfArchive::loadModel(const char* name, int part, cBoarderModelPart* model)
 {
     for (int i = 0; i < Header->mNumModels; i++) {
-        if (ModelHeaders[i].PartId == part && func_0025BE30(ModelHeaders[i].Name, name, 0xF) == 0) {
+        if (ModelHeaders[i].PartId == part && libc__strncasecmp(ModelHeaders[i].Name, name, 0xF) == 0) {
             model->initModel(&ModelHeaders[i], Data + ModelHeaders[i].DataOffset);
             return;
         }

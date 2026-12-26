@@ -16,14 +16,14 @@ extern int gAddedBigFile;           // the big file FILESYNC_setaddbig added
 static char gAddedBigName[64];        // and its name
 
 extern "C" {
-int func_0025BF10(const char* a, const char* b, int count); // strncmp
+int libc__strncmp(const char* a, const char* b, int count);
 int libc__strlen(const char* text);                        // strlen
-char* func_0025B910(const char* text, int ch);              // strchr
+char* libc__strchr(const char* text, int ch);
 char* libc__strcat(char* dest, const char* src);
 char* libc__strcpy_newlib_(char* dest, const char* src);
-int func_00267A70(const char* name, int flags);              // sceOpen
-int func_00267F20(int fd, const void* data, int size);       // sceWrite
-int func_00267BC8(int fd);                                   // sceClose
+int sceOpen(const char* name, int flags);
+int sceWrite(int fd, const void* data, int size);
+int sceClose(int fd);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
 void MEM_copy(void* dest, const void* src, int size);
@@ -58,14 +58,14 @@ extern "C" int FILE_save(const char* path, const void* data, int size)
     char name[0x100];
 
     name[0] = 0;
-    if (func_0025BF10(path, "host0:", 6) != 0) {
+    if (libc__strncmp(path, "host0:", 6) != 0) {
         __builtin_strcpy(name, "host0:");
     }
     libc__strcat(name, path);
-    int fd = func_00267A70(name, 0x603);
+    int fd = sceOpen(name, 0x603);
     if (fd >= 0) {
-        func_00267F20(fd, data, size);
-        func_00267BC8(fd);
+        sceWrite(fd, data, size);
+        sceClose(fd);
     }
     return fd >= 0;
 }
@@ -79,14 +79,14 @@ extern "C" int FILE_savez(const char* path, const void* data, int size)
     char name[0x100];
 
     name[0] = 0;
-    if (func_0025BF10(path, "host0:", 6) != 0) {
+    if (libc__strncmp(path, "host0:", 6) != 0) {
         __builtin_strcpy(name, "host0:");
     }
     libc__strcat(name, path);
-    int fd = func_00267A70(name, 0x603);
+    int fd = sceOpen(name, 0x603);
     if (fd >= 0) {
-        func_00267F20(fd, data, size);
-        func_00267BC8(fd);
+        sceWrite(fd, data, size);
+        sceClose(fd);
     }
     return fd >= 0;
 }
@@ -431,7 +431,7 @@ extern "C" char* FILESYNC_setaddbig(const char* name)
     }
     if (name != 0) {
         libc__strcpy_newlib_(gAddedBigName, name);
-        if (func_0025B910(gAddedBigName, '.') == 0) {
+        if (libc__strchr(gAddedBigName, '.') == 0) {
             libc__strcat(gAddedBigName, D_002C59B0);
         }
         FILESYS_addbigsync(gAddedBigName, mb_default ^ 0x10, 100, &gAddedBigFile);

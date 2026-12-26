@@ -17,7 +17,7 @@
 // DrawString3D, and there are no centred or right-aligned versions and no typed-text classes.
 
 extern "C" {
-int func_0025E858(char* dest, const char* format, va_list args); // vsprintf
+int libc__vsprintf(char* dest, const char* format, va_list args);
 int USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args); // the same for 16-bit text
 // Adds a finished packet to the draw list (Tricky's cPS2GraphicsMan::AddDMAToWorld).
 }
@@ -326,7 +326,7 @@ void cFont::textShadowed(float x, float y, const char* format, ...)
     char buffer[0x800];
     va_list args;
     va_start(args, format);
-    func_0025E858(buffer, format, args);
+    libc__vsprintf(buffer, format, args);
 
     tARGB colour = gShapeRenderer.Colour;
     gShapeRenderer.Colour.R = 0.0f;
@@ -368,7 +368,7 @@ void cFont::textShadowed(float scale, float x, float y, const char* format, ...)
     char buffer[0x800];
     va_list args;
     va_start(args, format);
-    func_0025E858(buffer, format, args);
+    libc__vsprintf(buffer, format, args);
 
     tARGB colour = gShapeRenderer.Colour;
     gShapeRenderer.Colour.R = 0.0f;
@@ -424,7 +424,7 @@ INCLUDE_ASM("render/font", vtextf__5cFontfffPCcPc);
 void cFont::vtextf(float scale, float x, float y, const char* format, va_list args)
 {
     char buffer[0x800];
-    func_0025E858(buffer, format, args);
+    libc__vsprintf(buffer, format, args);
     text(x, y, buffer, scale);
 }
 #endif
