@@ -1,4 +1,5 @@
 #include "common.h"
+#include "asyncfile.h"
 
 #ifdef SKIP_ASM
 // Asynchronous file loads and the unpacker dispatch.
@@ -63,7 +64,6 @@ void loadreadcallback(int op, int result, void* data);
 void loadfilesizecallback(int op, int result, void* data);
 void readfilereadcallback(int op, int result, void* data);
 }
-int ASYNCFILE_cancel(int handle);
 
 // queuefetch, locaterequest and newrequestid are inlined into every user.
 inline REQUESTSTRUCTtag* queuefetch(REQUESTQUEUE* queue)

@@ -10,9 +10,6 @@ extern "C" {
 int REAL__inittimer(int hz);
 void TIMER_restore(void);
 int tmrint(int cause);
-// Save and load the FPU registers (32 doublewords), around the handler's client calls.
-void func_002CF7E0(unsigned long* registers);
-void func_002CF8E8(unsigned long* registers);
 
 // The tick count the timer interrupt advances.
 int TIMER_gettick(void);

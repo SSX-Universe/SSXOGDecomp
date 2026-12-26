@@ -30,7 +30,6 @@ public:
     cReplayCache();
     ~cReplayCache();
     void reset();
-    void func_00192750();
     // Puts the playback cursor on the command that covers the given frame.
     bool moveTo(unsigned int ticks);
     // Records or plays back one frame's command, by what the replay is doing.

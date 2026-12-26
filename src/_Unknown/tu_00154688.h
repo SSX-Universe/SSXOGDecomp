@@ -23,7 +23,6 @@ public:
     virtual void func_001550E0(float* x, int index, float y);
     virtual float func_00154E20(cInput* input);
     virtual void func_00154B18(cInput* input, float arg0, float arg1);
-    void func_001550F0(cFont* font);
 
     /* 0x00 */ cFont* Font; // descriptive name
     /* 0x04 */ int Unknown04;
@@ -44,7 +43,6 @@ public:
     virtual void func_001550E0(float* x, int index, float y);
     virtual float func_00154E20(cInput* input);
     virtual void func_00154B18(cInput* input, float arg0, float arg1);
-    void func_001550C0(int value);
 };
 
 #endif /* UNKNOWN_TU_00154688_H */

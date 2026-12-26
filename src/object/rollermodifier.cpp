@@ -21,7 +21,7 @@ void cRigidBody::setW(const t4Vector& w)
     AngVel = w;
     t3Matrix moi = InvMOI;
     moi.invert();
-    BodyUnknown60 = t4Vector(moi * t3Vector(AngVel.Vector.X, AngVel.Vector.Y, AngVel.Vector.Z), 0.0f);
+    AngMomentum = t4Vector(moi * t3Vector(AngVel.Vector.X, AngVel.Vector.Y, AngVel.Vector.Z), 0.0f);
 }
 #endif
 
@@ -30,14 +30,14 @@ INCLUDE_ASM("object/rollermodifier", updateImplicit__10cRigidBody);
 // The velocities from the momenta: V = P / M and W = InvMOI * L (SSX 3's). A body spins at 7.5 pi a second at most.
 void cRigidBody::updateImplicit()
 {
-    Vel = BodyUnknown50 * InvM;
+    Vel = Momentum * InvM;
     AngVel = t4Vector(
-        InvMOI * t3Vector(BodyUnknown60.Vector.X, BodyUnknown60.Vector.Y, BodyUnknown60.Vector.Z), 0.0f);
+        InvMOI * t3Vector(AngMomentum.Vector.X, AngMomentum.Vector.Y, AngMomentum.Vector.Z), 0.0f);
     float spin = ~AngVel;
     if (spin > 7.5f * 3.14159265f) {
         float scale = 7.5f * 3.14159265f / spin;
         AngVel *= scale;
-        BodyUnknown60 *= scale;
+        AngMomentum *= scale;
     }
 }
 #endif
@@ -50,8 +50,8 @@ void cRigidBody::stepMotion(float dt, const t4Vector& force, const t4Vector& tor
     Pose.P += Vel * dt;
     Pose.Q += Pose.Q.deriv(AngVel) * dt;
     Pose.Q.normalize();
-    BodyUnknown50 += force * dt;
-    BodyUnknown60 += torque * dt;
+    Momentum += force * dt;
+    AngMomentum += torque * dt;
 }
 #endif
 
@@ -96,11 +96,11 @@ INCLUDE_ASM("object/rollermodifier", applyImpulse__10cRigidBodyRC8t4VectorT1);
 // Adds an impulse at pos (relative to the centre of mass) to the momenta and brings the velocities up to date.
 void cRigidBody::applyImpulse(const t4Vector& pos, const t4Vector& impulse)
 {
-    BodyUnknown50 += impulse;
-    BodyUnknown60 += pos % impulse;
-    Vel = BodyUnknown50 * InvM;
+    Momentum += impulse;
+    AngMomentum += pos % impulse;
+    Vel = Momentum * InvM;
     AngVel = t4Vector(
-        InvMOI * t3Vector(BodyUnknown60.Vector.X, BodyUnknown60.Vector.Y, BodyUnknown60.Vector.Z), 0.0f);
+        InvMOI * t3Vector(AngMomentum.Vector.X, AngMomentum.Vector.Y, AngMomentum.Vector.Z), 0.0f);
 }
 #endif
 
@@ -109,7 +109,7 @@ INCLUDE_ASM("object/rollermodifier", writeToReplayFrame__10cRigidBodyP14cBxRepla
 void cRigidBody::writeToReplayFrame(cBxReplayFrame* data)
 {
     StateSize = sizeof(cRigidBodyState);
-    StateMarker = 0xDEADBF17;
+    StateMarker = kStateMarker_RigidBody;
     data->write(reinterpret_cast<char*>(static_cast<cRigidBodyState*>(this)), sizeof(cRigidBodyState));
 }
 #endif

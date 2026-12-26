@@ -13,6 +13,22 @@
 
 struct tRGB;
 
+// Descriptive names (SSX Tricky's): what happens at the end of the path.
+enum tSplinePathEnd {
+    kSplinePathEnd_Done = 0,
+    kSplinePathEnd_Restart = 1, // anything but the other three
+    kSplinePathEnd_TurnBack = 2,
+    kSplinePathEnd_Stop = 3
+};
+
+// Descriptive names (Tricky's): which angles follow the path.
+enum tSplinePathTurn {
+    kSplinePathTurn_Both = 0,
+    kSplinePathTurn_Heading = 1,
+    kSplinePathTurn_Pitch = 2,
+    kSplinePathTurn_None = 3
+};
+
 // Where a copy of the model is on the path (the allocation is called "SplinePathModelPoses"). Size 0x20.
 struct tSplinePathPose {
     /* 0x00 */ t4Vector Position;
@@ -22,29 +38,28 @@ struct tSplinePathPose {
 // What a spline path node writes to the replay. Size 0x3C.
 class cSplinePathNodeState : public cReplayRecordHeader {
 public:
-    // StateSize is 0x3C and StateMarker 0xDEADBF1D when written.
     /* 0x08 */ int NumPoses;
-    /* 0x0C */ int EndMode; // at the path's end: 0 is done, 2 turns back, 3 stops, anything else starts again
-    /* 0x10 */ int TurnMode; // which angles follow the path: 0 both, 1 the heading, 2 the pitch, 3 none
+    /* 0x0C */ int EndMode; // a tSplinePathEnd
+    /* 0x10 */ int TurnMode; // a tSplinePathTurn
     /* 0x14 */ int ShowsPath;
     /* 0x18 */ int IsDone; // set once it is done
     /* 0x1C */ float HeadingOffset; // added to the heading
     /* 0x20 */ float Spacing; // the distance between two copies
     /* 0x24 */ float Speed;
     /* 0x28 */ float Distance;
-    /* 0x2C */ tUnknown1FA108 PathColour;
+    /* 0x2C */ tARGB PathColour;
 };
 
 // What a script gives to start one (unnamed). Tricky's members are 4 bytes further on.
 struct tSplinePathData {
     /* 0x00 */ char Unknown00[0x8];
     /* 0x08 */ tInstanceId Path; // the path's index
-    /* 0x0C */ int EndMode; // goes to PathBlue of the node
-    /* 0x10 */ int TurnMode; // to Unknown38
+    /* 0x0C */ int EndMode; // a tSplinePathEnd
+    /* 0x10 */ int TurnMode; // a tSplinePathTurn
     /* 0x14 */ int NumPoses;
     /* 0x18 */ float Speed; // in metres a second
     /* 0x1C */ float HeadingOffset; // added to the heading
-    /* 0x20 */ int ShowPath; // to Unknown3C
+    /* 0x20 */ int ShowPath;
     /* 0x24 */ float PathAlpha;
     /* 0x28 */ float PathRed;
     /* 0x2C */ float PathGreen;
@@ -58,7 +73,7 @@ public:
     cSplinePathNode(int bucket, cBxReplayFrame* data);
     virtual ~cSplinePathNode();
     virtual void update();
-    virtual void render(); // draws it (Tricky's func_0017DF00)
+    virtual void render(); // draws it
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     void updatePoses(t4Vector* direction);
     void updatePose(int index, t4Vector* direction, float distance);

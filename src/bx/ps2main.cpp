@@ -1,4 +1,5 @@
 #include "common.h"
+#include "asyncfile.h"
 #ifdef SKIP_ASM
 #include "_Unknown/tu_00256188.h"
 #include "bx/appman.h"
@@ -45,12 +46,10 @@ void BXsrand(unsigned int seed);
 void SSXAUDIO_Init();
 void SSXAUDIO_DeInit();
 
-void ASYNCFILE_restore();
-void ASYNCFILE_init(int a, int b);
 extern "C" {
 // Not named yet, in units that are not split.
-void func_001BD2F8(cGraphicsMan* graphics);
-void func_001BD318(cGraphicsMan* graphics);
+void initGraphics(cGraphicsMan* graphics);
+void purgeGraphics(cGraphicsMan* graphics);
 int REAL__inittimer(int rate);
 void FILE_setcurrentpath(const char* path); // the file system's current path
 void FILESYS_init(int a, int b, int c);
@@ -219,7 +218,7 @@ void initLibraries()
     gPatchTessellator.Channel = sceDmaGetChan(0);
     gPatchTessellator.uploadVu0BootProgram();
     setBootColour(0x2020);
-    func_001BD2F8(&gGraphicsMan);
+    initGraphics(&gGraphicsMan);
     debug_printf("Renderer initialised\n");
     SYNCTASK_run(0);
     SSXAUDIO_Init();
@@ -243,7 +242,7 @@ INCLUDE_ASM("bx/ps2main", bxShutdown__Fv);
 void bxShutdown()
 {
     ASYNCFILE_restore();
-    func_001BD318(&gGraphicsMan);
+    purgeGraphics(&gGraphicsMan);
     SSXAUDIO_DeInit();
     REAL_exit();
 }

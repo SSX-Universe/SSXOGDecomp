@@ -11,12 +11,24 @@
 #include "replay/recordheader.h"
 #include "common.h"
 #include "bxassert.h"
+#include "object/keyframeanim.h"
 #include "object/broadphasebox.h"
 #include "bx/appman.h"
 #include "object/railmannode.h"
 #include "render/ps2graphicsman.h"
 #include "render/graphicsman.h"
 #include "object/objunknown346488.h"
+
+// Descriptive names (SSX Tricky's): what an animated object does when its animation ends.
+enum tAnimObjectType {
+    kAnimObject_Once = 0,
+    kAnimObject_Again = 1,
+    kAnimObject_BackAndForth = 2
+};
+
+// Descriptive name: the value of tAnimObjectData::Dir for playing backwards; with any other the animation plays
+// forwards.
+enum { kAnimDir_Backwards = 4 };
 
 // What a script asks for to animate an object, in this game's layout (Tricky's has a 0xC-byte header, ints for
 // the type and the direction, and times in 30ths of a second). Size 0x24.
@@ -51,38 +63,6 @@ struct tAnimTexFlipData : tAnimObjectData {
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
                    const t4Vector& colour2);
-void func_001CE310(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
-
-// This game's animation frame of one mesh: 0x70 bytes and no virtual functions (Tricky's cMeshAnimFrame, 0xD0 bytes
-// with a vtable, is in object/keyframeanim.h). Placeholder name, after its constructor's address.
-// A frame's matrix. Retail copies one with eight ld/sd pairs, so the type is 8-byte aligned, unlike t4Matrix
-// (16-byte aligned, copied with lq/sq). Descriptive name.
-struct __attribute__((aligned(8))) tFrameMatrix {
-    tFrameMatrix() {} // an array of them is made with an empty loop
-    float M[4][4];
-};
-
-struct tAnimFrameChannel;
-struct tAnimFrameSegment;
-
-class cUnknown1D7DF0 {
-public:
-    cUnknown1D7DF0() { init(); }
-    cUnknown1D7DF0(const tAnimRecord* record, float time);
-    ~cUnknown1D7DF0(); // inline in retail: every file that deletes frames has a copy (0x0016A558 is the first)
-    void init(); // clears the segment numbers
-    void evaluate(const tAnimRecord* record, float time); // moves it to a time of the animation
-    void transform(const tFrameMatrix* matrix);
-    tAnimFrameSegment* nextSegment(int& seg, const tAnimFrameChannel* channel, float time);
-    void writeToReplayFrame(cBxReplayFrame* data); // writes it
-    void readFromReplayFrame(cBxReplayFrame* data); // reads it
-
-    /* 0x00 */ int StateSize; // the replay record's header
-    /* 0x04 */ int StateMarker;
-    /* 0x08 */ int Seg[9]; // each present channel's current segment
-    /* 0x2C */ char Unknown2C[0x4];
-    /* 0x30 */ tFrameMatrix FrameMatrix;
-};
 
 // This game's model and mesh records, as far as this unit reads them (descriptive names; the tModelRecord and
 // tModelMesh of object/counternode.h are Tricky's layouts). A model holds pointers to its meshes.
@@ -94,7 +74,7 @@ struct tAnimMesh {
 struct tAnimModel {
     /* 0x00 */ int NumMeshes;
     /* 0x04 */ char Unknown04[0x8];
-    /* 0x0C */ float UnknownC; // the length of its animation
+    /* 0x0C */ float AnimLength;
     /* 0x10 */ char Unknown10[0x14];
     /* 0x24 */ tAnimMesh* Meshes[1];
 };
@@ -102,33 +82,33 @@ struct tAnimModelEntry {
     /* 0x0 */ int Model; // a tAnimModel *, kept as a number (the loads are ordered as those of an int)
     /* 0x4 */ int Unknown4;
 };
-// The world's tables (gCourseData) in this game, as far as this unit reads them (descriptive name;
-// object/objunknown346488.h has Tricky's layout).
-struct tWorldRecordC {
+// The course's tables (gCourseData) as far as this unit reads them: world/coursedata.h's cCourseData, whose header
+// can't be included next to object/railmannode.h (descriptive names).
+struct tAnimGroup {
     /* 0x00 */ char Unknown00[0x24];
-    /* 0x24 */ int Unknown24; // an instance whose record has 0 here is not drawn
+    /* 0x24 */ int InView; // tPS2TGroup::InView: an instance whose record has 0 here is not drawn
 };
-struct tWorldEntryC {
-    /* 0x0 */ tWorldRecordC* Record;
+struct tAnimGroupEntry {
+    /* 0x0 */ tAnimGroup* Record;
     /* 0x4 */ int Unknown4;
 };
 struct tWorldTables {
-    // The record an instance's halfword at 0xC0 picks, none for 0xFFFF.
-    tWorldRecordC* getRecordC(int index)
+    // The terrain group an instance's halfword at 0xC0 picks, none for 0xFFFF.
+    tAnimGroup* getGroup(int index)
     {
         if (index == 0xFFFF) {
             return 0;
         }
-        ASSERT(index >= 0 && index < UnknownAE4);
-        return UnknownC[index].Record;
+        ASSERT(index >= 0 && index < NumGroups);
+        return Groups[index].Record;
     }
 
     /* 0x000 */ char Unknown000[0xC];
-    /* 0x00C */ struct tWorldEntryC* UnknownC; // UnknownAE4 of them; the halfword at an instance's 0xC0 picks one
+    /* 0x00C */ struct tAnimGroupEntry* Groups; // NumGroups of them; the halfword at an instance's 0xC0 picks one
     /* 0x010 */ char Unknown010[0x8];
     /* 0x018 */ tAnimModelEntry* Models; // an instance's 0xCC picks one
     /* 0x01C */ char Unknown01C[0xAC8];
-    /* 0xAE4 */ int UnknownAE4;
+    /* 0xAE4 */ int NumGroups;
 };
 inline tWorldTables& worldTables() { return *reinterpret_cast<tWorldTables*>(&gCourseData); }
 
@@ -187,7 +167,7 @@ public:
     // Whether the instance is in view.
     bool isInView()
     {
-        if (worldTables().getRecordC(*reinterpret_cast<unsigned short*>(&Instance->m_iModel))->Unknown24 == 0) {
+        if (worldTables().getGroup(*reinterpret_cast<unsigned short*>(&Instance->m_iModel))->InView == 0) {
             return false;
         }
         t4Vector min(Instance->m_fvMin, 1.0f);
@@ -203,8 +183,8 @@ public:
     virtual void makeBounds(); // makes the bounds
     virtual void getTransform(t4Matrix* out); // slot 28: where its bounds put it
 
-    /* 0x5C */ int TimerTick;
-    /* 0x60 */ cUnknown1D7DF0* Frames;
+    /* 0x5C */ int NumFrames;
+    /* 0x60 */ cMeshAnimFrame* Frames;
     /* 0x64 */ tAnimObjectBounds* Bounds;
 };
 

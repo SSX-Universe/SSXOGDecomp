@@ -69,9 +69,9 @@ class cRenderView {
 public:
     /* 0x00 */ t4Vector Position;
     /* 0x10 */ t4Matrix Matrix;
-    /* 0x50 */ float Unknown50;
-    /* 0x54 */ float Unknown54;
-    /* 0x58 */ float Unknown58;
+    /* 0x50 */ float HalfFieldOfView; // in radians
+    /* 0x54 */ float NearPlane;
+    /* 0x58 */ float LastPicture; // how much of the last picture stays, from the camera's shot
 };
 
 // The view's matrix as an assignment of a view copies it: in eights.
@@ -94,9 +94,9 @@ struct tGameView {
         Boarder = v.Boarder;
         View.Position = v.View.Position;
         View.Matrix = v.View.Matrix;
-        View.Unknown50 = v.View.Unknown50;
-        View.Unknown54 = v.View.Unknown54;
-        View.Unknown58 = v.View.Unknown58;
+        View.HalfFieldOfView = v.View.HalfFieldOfView;
+        View.NearPlane = v.View.NearPlane;
+        View.LastPicture = v.View.LastPicture;
     }
     tGameView& operator=(const tGameView& v)
     {
@@ -105,9 +105,9 @@ struct tGameView {
         Boarder = v.Boarder;
         View.Position = v.View.Position;
         *reinterpret_cast<tViewMatrix*>(&View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&v.View.Matrix);
-        View.Unknown50 = v.View.Unknown50;
-        View.Unknown54 = v.View.Unknown54;
-        View.Unknown58 = v.View.Unknown58;
+        View.HalfFieldOfView = v.View.HalfFieldOfView;
+        View.NearPlane = v.View.NearPlane;
+        View.LastPicture = v.View.LastPicture;
         return *this;
     }
 };
@@ -120,8 +120,6 @@ class cGameState : public cReplayRecordHeader {
 // Two of its objects (unnamed): "SnowCache" at 0x1C and "WorldConf" at 0x20.
 class cWorldConf {
 public:
-    void func_00257DC0();
-    void func_00259028(); // empty
     // Descriptive name.
     cCourseConf* getConfig(int course)
     {
@@ -164,65 +162,18 @@ public:
     void showLeaderFirst(); // gives the leading rider the first view
     void run(); // runs the race
     void updateGame(); // one frame
-    void restart(); // restarts the race (SSX Tricky's func_00180A10)
+    void restart(); // restarts the race
     bool isPaused(); // true while the nodes must not update (the menu system is active, ...)
-    void func_00180A10();
-    bool func_0017F1F0(int id); // whether the rider with this id is the one to follow
-    void func_00180030(); // makes the cameras
-    void func_001802B8(); // deletes them
-    void func_00180518(); // puts the view swapped by func_00180848 back
-    int func_00180760(); // the view of the leader
-    void func_00180848(); // swaps the leader's view with the first
-    void func_00180C70();
     void inputCheckExact();
-    bool func_0017F078();
-    bool func_0017F0F8();
-    void func_0017F168(int value);
-    void func_0017F1A0(int value);
-    bool func_0017F190();
-    void func_0017F390();
-    void func_001814C0();
-    bool func_001815A0();
-    void func_00181878();
     cBoarder* getRider(int index);
-    cCamControl* func_00181B68();
-    t4Matrix* func_00181B70(int index);
-    t3Vector func_00181B80(const t3Vector& point, int index);
-    t4Matrix* func_00181C08();
-    t4Matrix* func_00181C20(int index);
-    cBxCamera* func_00181C30();
-    cBxCamera* func_00181C48(int index);
-    float func_00181C58();
-    float func_00181C70(int index);
-    void func_00181C80(float value);
-    float func_00181C98();
-    float func_00181CB0();
-    cRenderView* func_00181CC8();
-    cRenderView* func_00181CE0(int index);
-    void func_00181CF0(int value);
-    int func_00181CF8();
-    cBoarder* func_00181D00(int index);
-    cBoarder* func_00181D10();
     // The view being drawn and a view by its index. Inline is an inference: most of retail's uses add the index to the
     // object before the array's offset, which this gives and Views[index] written in place doesn't; the game's own
     // func_00180030 and func_00180518 only match with Views[index].
     tGameView* parseButtons() { return &Views[CurrentView]; }
     tGameView* getView(int index) { return &Views[index]; }
-    void func_00181D60();
     // ai/ai's copies (inline in the original).
     void restoreViews(); // back to the views the race uses
     void useOneView(); // one view
-    int func_00181D70();
-    int func_00181D78();
-    cFont* func_00181D80();
-    cFont* func_00181D90();
-    void func_00181DA0();
-    void func_00181DA8();
-    int func_00181DB8();
-    float func_00181DC0();
-    int func_00181DC8();
-    void func_00181DD0(int value);
-    int func_00181DD8();
 
     // This game's layout, read from Init (SSX Tricky's Init) and the debug menus: it has no vtable pointer,
     // no bool at 0x0C and no video stream manager, and keeps its two fonts here. An Unknown member is named after
@@ -238,7 +189,7 @@ public:
     /* 0x28 */ cOverlapMan* OverlapMan;
     /* 0x2C */ cLessonMan* LessonMan;
     /* 0x30 */ cOverlayMan* OverlayMan;
-    /* 0x34 */ class cUnknownGame34* Unknown34; // the fence and flag meshes (object/railmannode.h)
+    /* 0x34 */ class cFlexPanelMan* FlexPanelMan; // the meshes of the fences and flags (object/railmannode.h)
     /* 0x38 */ cReplay* Replay; // the replay
     /* 0x3C */ int AIPaused; // set while the debug menu's "AI Paused" is on
     /* 0x40 */ int UpdatesSinceAudio;
@@ -250,7 +201,7 @@ public:
     /* 0x60 */ int LastDrawTick;
     /* 0x64 */ float FrameRate;
     /* 0x68 */ bool DynamicLOD; // descriptive name, from the debug menu's caption (this game only)
-    /* 0x6C */ float Unknown6C; // this game only; 1.0 when a race starts
+    /* 0x6C */ float RiderLODScale; // descriptive name: with DynamicLOD on, less while the frame rate is low
     /* 0x70 */ bool IsSnowing; // whether snow falls (the debug menu)
     /* 0x74 */ float SnowDensity;
     /* 0x78 */ char Unknown78[4];

@@ -1,7 +1,8 @@
 #ifndef ANIMATION_ANIMBANK_H
 #define ANIMATION_ANIMBANK_H
 
-// The animation playback classes of animation/animbank and ai/boarderanim (the real names aren't known).
+// The animation playback classes of animation/animbank and ai/boarderanim (the classes are named after SSX Tricky's in
+// the same place, or are descriptive).
 // Only what decompiled code uses is declared; the offsets are this game's.
 
 #pragma interface "animbank.h"
@@ -18,30 +19,92 @@ class cSequenceExpire;
 class cBoarderSequence;
 class cBxReplayFrame;
 
+// Descriptive names: the banks of animations, after their files (kAnimationFiles) and what loads them. FE is for the
+// front
+// end, FL for the finish line, SG for the start gate; the letters in front are the rider's.
+enum tAnimBank {
+    kAnimBank_Common = 0,
+    kAnimBank_BX = 1,
+    kAnimBank_EX = 2,
+    kAnimBank_FR = 3,
+    kAnimBank_GenericFL = 4,
+    kAnimBank_GenericSG = 5,
+    kAnimBank_El2 = 6,
+    kAnimBank_ElFE = 7,
+    kAnimBank_ElFL = 8,
+    kAnimBank_ElSG = 9,
+    kAnimBank_HrFE = 10,
+    kAnimBank_HrFL = 11,
+    kAnimBank_HrSG = 12,
+    kAnimBank_JgFE = 13,
+    kAnimBank_JgFL = 14,
+    kAnimBank_JgSG = 15,
+    kAnimBank_JpFE = 16,
+    kAnimBank_JpFL = 17,
+    kAnimBank_JpSG = 18,
+    kAnimBank_KrFE = 19,
+    kAnimBank_KrFL = 20,
+    kAnimBank_KrSG = 21,
+    kAnimBank_Kr2 = 22,
+    kAnimBank_MbFE = 23,
+    kAnimBank_MbFL = 24,
+    kAnimBank_MbSG = 25,
+    kAnimBank_McFE = 26,
+    kAnimBank_McFL = 27,
+    kAnimBank_McSG = 28,
+    kAnimBank_ZFE = 29,
+    kAnimBank_ZFL = 30,
+    kAnimBank_ZSG = 31,
+    kAnimBank_Z2 = 32,
+    kAnimBank_WarmUp = 33,
+    kNumAnimBanks = 34
+};
+
+// Descriptive names: which set of banks is loaded (cAnimBankMan::State).
+enum tAnimBankSet {
+    kAnimBanks_None = 0,
+    // 1: the assertions say it must not be; nothing sets it
+    kAnimBanks_FrontEnd = 2,
+    kAnimBanks_Race = 3,
+    kAnimBanks_Lesson = 4,
+    kAnimBanks_StartGate = 5,
+    kAnimBanks_Finish = 6,
+    kAnimBanks_Streaming = 0x40 // with one of these, while the files are being read
+};
+
+// Descriptive names.
+enum {
+    kAnimPoolSize = 150, // objects in a pool
+    kNoHoldFrame = 1000, // cSequenceRecord::HoldFrame: the clip plays to its end
+    // Two of a clip's events: between them the clip can't be faded out.
+    kClipEvent_SoloStart = 0,
+    kClipEvent_SoloEnd = 2
+};
+
 // A clip as its bank's file describes it (size 0x2C).
-struct tUnknownClipInfo {
+struct tSequenceFrames {
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int DataOffset; // of its frames in the bank's data; descriptive name
     /* 0x08 */ int FrameSize;  // bytes of a frame
     /* 0x0C */ unsigned int Unknown0C0 : 5;
-    /* 0x0C */ unsigned int Unknown0C5 : 1; // no blending between frames
+    /* 0x0C */ unsigned int HasOffsets : 1; // each frame has a position for each joint too; not blended between frames
     /* 0x0C */ unsigned int Unknown0C6 : 1;
     /* 0x0C */ unsigned int Count : 8;      // frames
     /* 0x0D */ unsigned int Children : 4;   // the clips it blends from, which follow it in the bank
     /* 0x0E */ unsigned int JointCount : 5; // descriptive name
-    /* 0x0F */ unsigned int Unknown0C24 : 5;
+    /* 0x0F */ unsigned int PartId : 5; // the part of the rider it starts with, 0 for all of him
     /* 0x0F */ unsigned int Unknown0C29 : 3;
-    /* 0x10 */ unsigned char Unknown10[15]; // the frame of each of the 15 events
+    /* 0x10 */ unsigned char EventFrames[15]; // the frame of each of the 15 events
     /* 0x1F */ char Unknown1F;
     /* 0x20 */ unsigned char Sounds[12]; // one for each of the flags 3 to 14
 };
 
-// A clip in use: an entry of the pool of 150 (constructor 0x147610).
-class cUnknownClip {
+// A clip in use: an entry of the pool of 150.
+class tSequenceAnim {
 public:
-    cUnknownClip();
-    void setChild(int index, cUnknownClip* child);
-    cUnknownClip* getChild(int index) const
+    tSequenceAnim();
+    void setChild(int index, tSequenceAnim* child);
+    tSequenceAnim* getChild(int index) const
     {
         ASSERT(index < 8);
         return Child[index];
@@ -49,15 +112,15 @@ public:
 
     /* 0x00 */ int Index; // the clip's number in its bank
     /* 0x04 */ int Bank;
-    /* 0x08 */ tUnknownClipInfo* Unknown08;
-    /* 0x0C */ cUnknownClip* Child[8];
-    /* 0x2C */ char Unknown2C[0x84]; // a frame's blended joints
-    /* 0xB0 */ char UnknownB0[0xC];  // a frame's blended position
-    /* 0xBC */ char* UnknownBC;
+    /* 0x08 */ tSequenceFrames* Frames;
+    /* 0x0C */ tSequenceAnim* Child[8];
+    /* 0x2C */ char BlendedJoints[0x84]; // a frame's blended joints
+    /* 0xB0 */ char BlendedPosition[0xC]; // a frame's blended position
+    /* 0xBC */ char* Data; // its frames
 };
 
 // One set of 15 event flags.
-struct tUnknownClipEvents {
+struct tSequenceEventSet {
     unsigned int Bit0 : 1;
     unsigned int Bit1 : 1;
     unsigned int Bit2 : 1;
@@ -76,14 +139,14 @@ struct tUnknownClipEvents {
     unsigned int Bit15 : 17;
 };
 
-struct tUnknownClipFlags;
-extern "C" void clearClipFlags(tUnknownClipFlags* flags);
+struct tSequenceEvents;
+extern "C" void clearClipFlags(tSequenceEvents* flags);
 
 // The two sets (cleared by 0x149258); bits 3 to 14 of the first play the clip's sounds.
-struct tUnknownClipFlags {
-    tUnknownClipFlags() { clearClipFlags(this); }
+struct tSequenceEvents {
+    tSequenceEvents() { clearClipFlags(this); }
 
-    tUnknownClipEvents Set[2];
+    tSequenceEventSet Set[2];
 
     void clear()
     {
@@ -136,7 +199,7 @@ public:
     /* 0x208 */ int HoldFrame;
     /* 0x20C */ tBool IsFlipped;
     /* 0x210 */ int HasExpireRule;
-    /* 0x214 */ tUnknownClipFlags Flags; // the events passed in the last step
+    /* 0x214 */ tSequenceEvents Flags; // the events passed in the last step
     /* 0x21C */ int Variant; // which of a state's variants was picked
 };
 
@@ -215,9 +278,9 @@ public:
     int getId();
     void setCount(int value);
     int getCount();
-    void setAnim(int index, cUnknownClip* clip);
-    cUnknownClip* getAnim(int index);
-    cUnknownClip* getClip(int index);
+    void setAnim(int index, tSequenceAnim* clip);
+    tSequenceAnim* getAnim(int index);
+    tSequenceAnim* getClip(int index);
     cBoarder* getRider();
     cBoarder* getBoarder() const { return reinterpret_cast<cBoarder*>(Rider); } // the rider in a race
     void setRider(cBoarder* rider);
@@ -231,8 +294,8 @@ public:
     const int* words() const { return reinterpret_cast<const int*>(&Flags); } // the flags as two words
 
     /* 0x220 */ cBoarder* Rider;
-    /* 0x224 */ cUnknownClip* Anims[3];
-    /* 0x230 */ tClipCode Unknown230[4]; // the clip code of each layer
+    /* 0x224 */ tSequenceAnim* Anims[3];
+    /* 0x230 */ tClipCode LayerCodes[4]; // what each layer plays
     /* 0x238 */ cSequenceUpdate* Update;
     /* 0x23C */ cSequenceExpire* Expire;
 };
@@ -240,9 +303,9 @@ public:
 extern "C" void blendAngleList(void* out, const void* next, int count, float amount);
 
 // A stack of 150 free objects (vtable pointer at 0x8; the objects themselves at 0xC, in the derived classes).
-class cUnknownPool {
+class cAnimPool {
 public:
-    cUnknownPool()
+    cAnimPool()
     {
         Items = 0;
         Top = 0;
@@ -266,21 +329,21 @@ public:
 };
 
 // The pool of clip states ("SkAnmPool").
-class cUnknown149238 : public cUnknownPool {
+class cSequenceAnimPool : public cAnimPool {
 public:
-    cUnknown149238() { Objects = 0; }
+    cSequenceAnimPool() { Objects = 0; }
     virtual void init();
     virtual void* getItem(int index);
     virtual void purge();
     virtual void reset(void* item);
 
-    /* 0x0C */ cUnknownClip* Objects;
+    /* 0x0C */ tSequenceAnim* Objects;
 };
 
 // The pool of the clips that are played ("BdrSeqPool"; 0x240 bytes each).
-class cUnknown149218 : public cUnknownPool {
+class cBoarderSequencePool : public cAnimPool {
 public:
-    cUnknown149218() { Objects = 0; }
+    cBoarderSequencePool() { Objects = 0; }
     virtual void init();
     virtual void* getItem(int index);
     virtual void purge();
@@ -291,7 +354,7 @@ public:
 
 #include "ai/asyncbigfile.h" // the big file the anim banks are loaded from
 
-struct tUnknownAnimFile {
+struct tAnimFileHeader {
     /* 0x0 */ int Type;
     /* 0x4 */ int ClipOffset;
     /* 0x8 */ int DataOffset;
@@ -299,37 +362,37 @@ struct tUnknownAnimFile {
 };
 
 // One of the 34 anim banks.
-class tUnknownAnimEntry {
+class tAnimBankEntry {
 public:
-    tUnknownAnimEntry()
+    tAnimBankEntry()
     {
         File = 0;
         Clips = 0;
         Data = 0;
         Handle = -1;
     }
-    ~tUnknownAnimEntry();
+    ~tAnimBankEntry();
     char* getClipData(int index);
-    void initClip(int index, cUnknownClip* state);
+    void initClip(int index, tSequenceAnim* state);
     void load(const char* name, int flags);
-    void setFile(tUnknownAnimFile* file);
+    void setFile(tAnimFileHeader* file);
     void unload();
     int finishStreaming(cAsyncBigFile* archive);
     void stream(cAsyncBigFile* archive, const char* name, int priority);
 
-    /* 0x0 */ tUnknownAnimFile* File;
-    /* 0x4 */ tUnknownClipInfo* Clips;
+    /* 0x0 */ tAnimFileHeader* File;
+    /* 0x4 */ tSequenceFrames* Clips;
     /* 0x8 */ char* Data;
     /* 0xC */ int Handle;
 };
 
-// The anim banks and the two pools (the object gAnimBankMan).
-class cUnknown146910 {
+// The animation banks and the two pools (gAnimBankMan).
+class cAnimBankMan {
 public:
-    cUnknown146910();
-    ~cUnknown146910();
-    int loadBank(int index);
-    int streamBank(int index);
+    cAnimBankMan();
+    ~cAnimBankMan();
+    void loadBank(int index);
+    void streamBank(int index);
     void unloadBanks(int unused);
     void func_00146D08();
     void createPools();
@@ -340,19 +403,19 @@ public:
     void streamLessonBanks();
     void loadLessonBanks();
     void loadRaceBanks();
-    class cUnknownClip* createClipNode(int bank, int clip);
+    class tSequenceAnim* createClipNode(int bank, int clip);
     void freeState(void* item);
     void freeClip(void* item);
 
-    /* 0x000 */ tUnknownAnimEntry Entries[34];
-    /* 0x220 */ cUnknown149238 PoolA;
-    /* 0x230 */ cUnknown149218 PoolB;
-    /* 0x240 */ int State;
+    /* 0x000 */ tAnimBankEntry Entries[kNumAnimBanks];
+    /* 0x220 */ cSequenceAnimPool AnimPool;
+    /* 0x230 */ cBoarderSequencePool Sequences;
+    /* 0x240 */ int State; // a tAnimBankSet
     /* 0x244 */ cAsyncBigFile Archive;
-    /* 0x258 */ int Loaded[34];
+    /* 0x258 */ int Loaded[kNumAnimBanks]; // 1 while the bank is asked for and not there yet
 };
 
-extern cUnknown146910 gAnimBankMan;
+extern cAnimBankMan gAnimBankMan;
 extern unsigned short kPlayerClipCodes[][3]; // clip codes (by stance) for each of the player's clips
 extern const char* kAnimationFiles[];
 extern "C" void* FILE_loadpack(const char* name, int flags);

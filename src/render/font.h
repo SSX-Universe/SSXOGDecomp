@@ -125,10 +125,6 @@ class cTextPrinter {
 public:
     cTextPrinter();
     ~cTextPrinter();
-    void func_0019DEF0(int align, const char* text, float scale, float x, float y, int count, int shadow);
-    void func_0019DF90(int align, float scale, float x, float y, const unsigned short* text, int count, int shadow,
-                       int unknown);
-    void func_0019E380(cFont* font);
     // Descriptive name: whether the characters typed play a sound. func_001C0058__16cUnlockedOverlay has it inlined:
     // it writes the member through a kept address of the object, where a direct write uses the stack pointer.
     void setSound(int value) { Unknown04 = value; }
@@ -142,9 +138,6 @@ class cCursorTextPrinter : public cTextPrinter {
 public:
     cCursorTextPrinter();
     ~cCursorTextPrinter();
-    void func_0019E3B8(int align, const char* text, float scale, float x, float y, int count, int shadow, int cursor);
-    void func_0019E460(int align, float scale, float x, float y, const unsigned short* text, int count, int shadow,
-                       int cursor);
 };
 
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string

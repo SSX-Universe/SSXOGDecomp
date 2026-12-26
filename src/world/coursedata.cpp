@@ -30,14 +30,14 @@ extern tRaceRoster gRoster;
 #include "path/pathsys.h"
 #include "render/ps2bezierman.h"
 // The sound boxes of the course (_Unknown/tu_001650F8).
-struct tUnknown165520 {
-    tUnknown165520();
-    ~tUnknown165520();
+struct tSoundBoxGrid {
+    tSoundBoxGrid();
+    ~tSoundBoxGrid();
     void purge();
     /* 0x00 */ char Unknown00[0x70];
 };
 extern "C" {
-void loadBoxGrid(tUnknown165520* self, const char* path);
+void loadBoxGrid(tSoundBoxGrid* self, const char* path);
 int FILE_unpacksize(const char* path);                          // the size of a file in a big file
 int FILE_size(const char* path);                          // the size of a file
 void setupCourseTables(tPS2TGroup* group, int nodes);
@@ -66,7 +66,7 @@ struct tWorldShapeEntry {
 
 // The members of an instance that object/counternode.h does not have yet (it has Tricky's there).
 inline short getScriptSet(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->UnknownF8[4]); }
-inline short getTreeList(const tInstanceRecord* inst) { return inst->UnknownF4; }
+inline short getTreeList(const tInstanceRecord* inst) { return inst->CollisionIndex; }
 
 INCLUDE_ASM("world/coursedata", __15cPatchGroupList);
 #ifdef SKIP_ASM
@@ -260,7 +260,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     loadCourseScripts(table, wfx);
     if (!gApplication.FrontEnd) {
         gPaths.loadPaths(aip);
-        tUnknown165520* boxes = new ("SoundBoxes", 0x80000000) tUnknown165520;
+        tSoundBoxGrid* boxes = new ("SoundBoxes", 0x80000000) tSoundBoxGrid;
         ASSERT(boxes);
         table->SoundBoxes = boxes;
         loadBoxGrid(boxes, wds);

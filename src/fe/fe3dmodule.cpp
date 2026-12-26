@@ -43,6 +43,7 @@ extern "C" int SNDover(int handle);
 extern "C" int SNDautovol(int handle, int volume, int flags);
 extern "C" float fmodf(float x, float y);
 #include "filesys.h"
+#include "animation/animbank.h"
 #include "render/font.h"
 #include "render/ps2graphicsman.h"
 #include "math/vector.h"
@@ -51,12 +52,6 @@ extern "C" float fmodf(float x, float y);
 #include "math/matrix.h"
 #include "bx/appman.h"
 #include "animation/riderload.h"
-class cUnknown146910 {
-public:
-    char Unknown0000[0x100]; // placeholder: the object is not small data
-    int updateStreaming();
-};
-extern cUnknown146910 gAnimBankMan;
 extern c2DRender gShapeRenderer;
 extern cCourseData gCourseData;
 extern int gStartMoviesPlayed;
@@ -74,9 +69,9 @@ int MEM_totalunused(void);
 extern "C" void* SHAPE_findentry(void* file, const char* name);
 cBoarder* __8cBoarder(void* memory);
 }
-t3Vector func_00166510(const tDrawMatrix* matrix);
+t3Vector matrixToAnglesInYZX(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
-extern "C" void func_00131838(cGraphicsMan* graphics);
+extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void PopViewport(cGraphicsMan* manager);
 extern "C" void renderObjectList(cFE3DList* list, tLightMats* lights);
 extern "C" void clipGroups(cCourseData* table, const t4Vector& position, float distance);
@@ -243,8 +238,8 @@ INCLUDE_ASM("fe/fe3dmodule", run__11tFE3DModule);
 int tFE3DModule::run()
 {
     if (gGameData.NextModule & kNext_Start) {
-        gApplication.func_001839D0(1);
-        gApplication.func_001839D0(0);
+        gApplication.setReadsPads(1);
+        gApplication.setReadsPads(0);
     }
     loadFrontEnd(this);
     ASSERT(!(gGameData.NextModule & kNext_Race));
@@ -255,9 +250,9 @@ int tFE3DModule::run()
         gApplication.endLoadModule();
         blankForMovie();
         playMovie("data/video/big_5_7.mpc");
-        gApplication.func_001839D0(1);
+        gApplication.setReadsPads(1);
         playMovie("data/video/ssx_5_7.mpc");
-        gApplication.func_001839D0(0);
+        gApplication.setReadsPads(0);
         restoreAfterMovie();
     }
     gpBXAudio->FrontEndLoad();
@@ -275,7 +270,7 @@ int tFE3DModule::run()
     }
     gApplication.endLoadModule();
     gGraphicsMan.ModuleUploadTextures();
-    gApplication.func_001839D0(1);
+    gApplication.setReadsPads(1);
     LastFrame = gApplication.TimerTick;
     int first = 1;
     while (1) {
@@ -309,7 +304,7 @@ int tFE3DModule::run()
         SYNCTASK_run(0);
         renderFrontEnd(this);
     }
-    gApplication.func_001839D0(0);
+    gApplication.setReadsPads(0);
     return Result;
 }
 
@@ -384,10 +379,10 @@ t3Vector matrixToAngles(const tDrawMatrix* matrix)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00166510__FPC11tDrawMatrix);
+INCLUDE_ASM("fe/fe3dmodule", matrixToAnglesInYZX__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
 // The same, taking the rotation's axes in another order.
-t3Vector func_00166510(const tDrawMatrix* matrix)
+t3Vector matrixToAnglesInYZX(const tDrawMatrix* matrix)
 {
     const float* m = reinterpret_cast<const float*>(matrix);
     t3Vector v;
@@ -448,7 +443,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     float height = gGraphicsMan.getHeight();
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
     lessonManSetViewportPerspective(&gGraphicsMan, module->FieldOfView, 1.0f, 7500.0f);
-    t3Vector angles = func_00166510(&module->CameraNodes.Current->Object->Matrix);
+    t3Vector angles = matrixToAnglesInYZX(&module->CameraNodes.Current->Object->Matrix);
     const t4Matrix& node = reinterpret_cast<const t4Matrix&>(module->CameraNodes.Current->Object->Matrix);
     t3Vector eye(getMatrixPosition(node).Vector.X, getMatrixPosition(node).Vector.Y, getMatrixPosition(node).Vector.Z);
     eye.Vector.X = -50.0f;
@@ -477,7 +472,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
     listGroupsNear(&gCourseData, t4Vector(eye, 1.0f), 5);
     clipGroups(&gCourseData, t4Vector(module->Camera.Position, 1.0f), 30000.0f);
-    func_00131838(&gGraphicsMan);
+    lessonManApplyView(&gGraphicsMan);
     tLightMats lights;
     setLightMats(&lights, t4Vector(1.0f, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                  t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),

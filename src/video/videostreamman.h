@@ -38,7 +38,6 @@ public:
     void Lift(); // frees what Init allocated
     void OpenFile(const char* path, int loop, int framesPerSecond);
     void Stop();
-    void func_001FFA38(); // stops the movie and makes the stream anew
     void Update();
     void UploadShape();
     SHAPE* AllocStreamShape(int width, int height, int format);
@@ -74,18 +73,8 @@ public:
     bool CreateVideoStream(int width, int height);
     // Opens a movie file; returns its slot, or -1 when none of its size is free.
     int OpenFile(const char* path, int width, int height, int loop, int framesPerSecond);
-    // Gives a slot's movie up; stops it when nothing else holds it. Returns the count left (unnamed).
-    int func_00200098(int slot);
-    // The same, but makes the slot's stream anew (unnamed).
-    int func_002000F0(int slot);
-    // func_002000F0 for every slot (unnamed).
-    void func_00200148();
     // The texture of a slot's movie, or -1 when the slot is not in use.
     int GetGsMemoryHandle(int slot);
-    // The material block a slot's movie is drawn with (unnamed; 0 when the slot is not in use).
-    int func_002001C8(int slot);
-    // Whether a slot's movie is over (unnamed).
-    int func_002002E8(int slot);
 
     /* 0x0C */ int NumStreams;
     /* 0x10 */ cVideoStream* Streams[3];

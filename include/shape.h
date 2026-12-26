@@ -56,9 +56,6 @@ inline const SHAPE* nextShape(const SHAPE* shape)
 void* SHAPE_pointer(void* file, int index);
 
 extern "C" {
-int func_002C2B80(const unsigned char* src);
-int func_002C2BB8(const unsigned char* src);
-int func_002C2660(const void* file); // the number of images (hand-written asm)
 // Copies the 4-character name of image index into name and returns name (hand-written asm).
 char* SHAPE_name(void* file, int index, char* name);
 // The long name stored in a block of type 0x70, or 0.

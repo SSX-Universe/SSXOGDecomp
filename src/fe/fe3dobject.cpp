@@ -22,7 +22,7 @@ extern "C" void playNextAnim(cFE3DObject* object);
 static inline char* modelOf(cFE3DObject* object)
 {
     return *reinterpret_cast<char**>(reinterpret_cast<char*>(gCourseData.SphereTrees)
-                                     + object->Instance->UnknownCC * 8);
+                                     + object->Instance->ModelIndex * 8);
 }
 // Descriptive name: gives the object its instance's matrix times the frame's. A macro: as an inline function its
 // parameters get registers of their own, which retail does not have.
@@ -187,7 +187,7 @@ void cFE3DObject::playRange(float start, float end, float speed)
         } else {
             AnimEnd = end;
         }
-        cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, AnimTime);
+        cMeshAnimFrame frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, AnimTime);
         POSE_OBJECT(this, frame);
     }
 }
@@ -401,7 +401,7 @@ void cFE3DObject::render(const tLightMats* source)
                           reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         } else {
             drawRecordInstance(&gCourseData,
-                          reinterpret_cast<tInstanceRecord*>(&Instance->UnknownC0),
+                          reinterpret_cast<tInstanceRecord*>(&Instance->Id),
                           reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         }
     }
@@ -509,7 +509,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
     object->List = this;
     char* model = modelOf(object);
     if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-        cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
+        cMeshAnimFrame frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
         POSE_OBJECT(Current->Object, frame);
     } else {
         ASSERT((reinterpret_cast<int>(object->Instance) & 0xF) == 0);
@@ -709,7 +709,7 @@ void cFE3DList::poseAll()
     while (Current) {
         char* model = modelOf(Current->Object);
         if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-            cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, Current->Object->AnimTime);
+            cMeshAnimFrame frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, Current->Object->AnimTime);
             t4Matrix pose = reinterpret_cast<const t4Matrix&>(frame.FrameMatrix);
             ASSERT((reinterpret_cast<int>(Current->Object->Instance) & 0xF) == 0);
             t4Matrix instance = Current->Object->Instance->m_fmTransform;
@@ -902,9 +902,9 @@ void cGraphicsMan::ObjectSetViewportWindow(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", _$_14cUnknown1D7DF0);
+INCLUDE_ASM("fe/fe3dobject", _$_14cMeshAnimFrame);
 #ifdef SKIP_ASM
-cUnknown1D7DF0::~cUnknown1D7DF0()
+cMeshAnimFrame::~cMeshAnimFrame()
 {
 }
 #endif

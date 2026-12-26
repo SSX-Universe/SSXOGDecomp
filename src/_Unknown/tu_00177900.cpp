@@ -61,7 +61,7 @@ extern t4Vector gPreviewRiderHome;
 extern tRGB gPreviewColour0;
 extern tRGB gPreviewColour1;
 extern tRGB gPreviewColour2;
-extern cUnknown146910 gAnimBankMan;
+extern cAnimBankMan gAnimBankMan;
 void clearLightMats(tLightMats* lights);
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
@@ -1492,10 +1492,10 @@ struct tBoardCamera {
 };
 extern tBoardCamera kCharSelectCameras[];
 extern tBoardCamera kCharCustomCameras[];
-void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
+void setViewFromAngles(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 float angleFromCentre(float angle, float centre);
 void clearRiderModelPose(tBlendedPose* pose);
-extern "C" void func_00131838(cGraphicsMan* graphics);
+extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
@@ -1520,7 +1520,7 @@ void cFE3DBoardObject::draw()
                                       : kCharSelectCameras;
     const tBoardCamera* camera = &cameras[Rider];
     t4Vector vector(camera->X, camera->Y, camera->Z, 1.0f);
-    func_001BD328(&gGraphicsMan, vector, camera->Pitch, camera->Yaw, 0.0f);
+    setViewFromAngles(&gGraphicsMan, vector, camera->Pitch, camera->Yaw, 0.0f);
     if (!IsShadowPass) {
         if (RiderTurn) {
             int elapsed = (gApplication.TimerTick - RiderTurnFrame) % 120;
@@ -1569,12 +1569,12 @@ void cFE3DBoardObject::draw()
     boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), BoardAngleNow);
     model->poseBoard(&boardMatrix);
     model->poseMeshes(2);
-    func_00131838(&gGraphicsMan);
+    lessonManApplyView(&gGraphicsMan);
     static_cast<cFE3DRiderScreen*>(Screen)->drawRider(rider, IsShadowPass, 0);
     static_cast<cFE3DRiderScreen*>(Screen)->drawPreview(rider, IsShadowPass);
     gGraphicsMan.popMatrix();
     gPS2GraphicsMan.SetVu1Program(0, 0);
-    func_00131838(&gGraphicsMan);
+    lessonManApplyView(&gGraphicsMan);
 }
 
 #endif

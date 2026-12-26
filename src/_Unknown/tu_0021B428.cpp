@@ -53,33 +53,33 @@ extern "C" char* getGridCell(tCourseTables* tables, tCourseGrid* grid, int x, in
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", func_0021B4B0);
+INCLUDE_ASM("_Unknown/tu_0021B428", getCourseWord);
 #ifdef SKIP_ASM
-extern "C" int* func_0021B4B0(tCourseTables* tables, int index)
+extern "C" int* getCourseWord(tCourseTables* tables, int index)
 {
     return &tables->Words[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", func_0021B4C0);
+INCLUDE_ASM("_Unknown/tu_0021B428", getCourseWord2);
 #ifdef SKIP_ASM
-extern "C" int* func_0021B4C0(tCourseTables* tables, int index)
+extern "C" int* getCourseWord2(tCourseTables* tables, int index)
 {
     return &tables->Words[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", func_0021B4D0);
+INCLUDE_ASM("_Unknown/tu_0021B428", getCourseWord3);
 #ifdef SKIP_ASM
-extern "C" int* func_0021B4D0(tCourseTables* tables, int index)
+extern "C" int* getCourseWord3(tCourseTables* tables, int index)
 {
     return &tables->Words[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", func_0021B4E0);
+INCLUDE_ASM("_Unknown/tu_0021B428", getCourseWord4);
 #ifdef SKIP_ASM
-extern "C" int* func_0021B4E0(tCourseTables* tables, int index)
+extern "C" int* getCourseWord4(tCourseTables* tables, int index)
 {
     return &tables->Words[index];
 }

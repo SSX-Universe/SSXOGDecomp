@@ -120,7 +120,8 @@ void cGraphicsMan::SetNewTextureData(SHAPE* shape, int textureId)
             palette = reinterpret_cast<const char*>(clut + 1);
         }
     }
-    if (reinterpret_cast<unsigned char*>(shape + 1)[0] == 0x10 && reinterpret_cast<unsigned char*>(shape + 1)[1] == 0xFB) {
+    if (reinterpret_cast<unsigned char*>(shape + 1)[0] == 0x10 &&
+        reinterpret_cast<unsigned char*>(shape + 1)[1] == 0xFB) {
         int size = getm(reinterpret_cast<unsigned char*>(shape + 1) + 2, 3) + 0x10;
         char* buffer = static_cast<char*>(gameAlloc(size, "unpack", 0x10, 0));
         char* data = buffer + 0x10;
@@ -155,7 +156,8 @@ int cGraphicsMan::AddTexture(SHAPE* shape, const char* name, int type)
     default:
         break;
     }
-    return AddTexture(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, 0, 0, type);
+    return AddTexture(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, 0,
+                      0, type);
 }
 #endif
 
@@ -179,7 +181,8 @@ int cGraphicsMan::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int ty
         break;
     }
     ASSERT(this);
-    return AddTexture(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name, const_cast<SHAPE*>(clut + 1),
+    return AddTexture(reinterpret_cast<char*>(shape + 1), shape->width, shape->height, shape->mipmaps, bits, name,
+                      const_cast<SHAPE*>(clut + 1),
                          one, type);
 }
 #endif
@@ -306,7 +309,7 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
             gPS2GraphicsMan.SetAlphaSort(0, 0);
         }
         if (offsets) {
-            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->Unknown34);
+            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->UVWords);
             *words++ = 0x3000000005000001UL;
             *words++ = static_cast<long>(EA::Math::floatToInt(offset[i * 2] * 4096.0f)) |
                        (static_cast<long>(EA::Math::floatToInt(offset[i * 2 + 1] * 4096.0f)) << 32);
@@ -482,8 +485,8 @@ void cGraphicsMan::graphicsRenderLineStrip(int numVertices, const tBxVertex* ver
 }
 #endif
 
-INCLUDE_ASM("render/graphicsman", func_001BF2D0__FRC8t4Vectorf);
+INCLUDE_ASM("render/graphicsman", modelScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
 // This file's copy of operator*(const t4Vector&, float).
-t4Vector func_001BF2D0(const t4Vector& a, float scale) { return a * scale; }
+t4Vector modelScaleVector(const t4Vector& a, float scale) { return a * scale; }
 #endif

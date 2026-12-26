@@ -13,16 +13,77 @@
 #include "ui/overlayman_callees.h"
 
 class cLessonMan;
-class cAsyncBdrLoad;
 class cBoarder;
 class cBoarderHandler;
 class cFont;
 class cScreenOverlay;
 class cAsyncBdrLoad;
 
+// The lesson's states: SSX Tricky's names, whose numbers differ. The manager's member holds an int.
+enum tLessonState {
+    kLessonStateNull = 0,
+    kLessonStateInit = 1,
+    kLessonStateIntro = 2,    // the camera flies in and the rider greets
+    kLessonStateStart = 3,    // until the camera's script is over
+    kLessonStateWait = 4,     // the text and the menu before the lesson
+    kLessonStatePractice = 5, // on the course
+    kLessonStateEnd = 6,      // the menu after it
+    kLessonStateExit = 7
+};
+
+// Descriptive names: what a picture animation does (tLessonAnim::State).
+enum tLessonAnimState {
+    kLessonAnim_Hidden = 0,
+    kLessonAnim_Shown = 1,      // held at its last frame
+    kLessonAnim_Appearing = 2,  // playing forwards, to shown
+    kLessonAnim_Disappearing = 3 // playing backwards, to hidden
+};
+
+// Descriptive names: the lit parts of the controller, by their place in gLessonAnims.
+enum tLessonButton {
+    kLessonButton_Up = 0,
+    kLessonButton_Down = 1,
+    kLessonButton_Left = 2,
+    kLessonButton_Right = 3,
+    kLessonButton_Square = 4,
+    kLessonButton_Triangle = 5,
+    kLessonButton_Circle = 6,
+    kLessonButton_X = 7,
+    kLessonButton_StickUp = 8,
+    kLessonButton_StickDown = 9,
+    kLessonButton_StickLeft = 10,
+    kLessonButton_StickRight = 11,
+    kLessonButton_Select = 12,
+    kLessonButton_Start = 13,
+    kLessonButton_ShoulderRightUpper = 14, // by where they are on the picture (139, 141, 140, 142)
+    kLessonButton_ShoulderLeftUpper = 15,
+    kLessonButton_ShoulderRightLower = 16,
+    kLessonButton_ShoulderLeftLower = 17,
+    kNumLessonButtons = 18,
+    // Two more numbers a script can have (getAnimIndex).
+    kLessonButton_XToo = 19,
+    kLessonButton_SquareToo = 20
+};
+
+// Descriptive names: the commands of a picture script. A word is a command and its argument in the low half.
+enum tLessonCommand {
+    kLessonCmd_Show = 0x100000,              // | tLessonButton: light it
+    kLessonCmd_Hide = 0x200000,              // | tLessonButton
+    kLessonCmd_Wait = 0x300000,              // the next word is how many frames
+    kLessonCmd_End = 0x400000,
+    kLessonCmd_ShowController = 0x500000,    // fade in
+    kLessonCmd_ShowControllerTop = 0x600000, // the same with the picture that has the shoulder buttons
+    kLessonCmd_HideController = 0x700000,    // fade out
+    kLessonCmd_Repeat = 0x800000,            // the next word is how many more times
+    kLessonCmd_EndRepeat = 0x900000
+};
+enum { kLessonCmd_Mask = 0xFFFF0000, kLessonCmd_ArgMask = 0xFFFF };
+
+enum { kLessonFadeFrames = 60, kNumLessonTracks = 32, kNumLessonCues = 12, kMaxLessonChoices = 4 }; // descriptive
+
 // A picture animation of the lesson (descriptive name).
 struct tLessonAnim {
-    void func_0012F290(); // calls reset
+    void init();
     void reset(); // back to the start, stopped
     void update(); // a frame
     void play(); // plays
@@ -32,10 +93,10 @@ struct tLessonAnim {
     /* 0x00 */ int NumFrames;
     /* 0x04 */ float X;
     /* 0x08 */ float Y;
-    /* 0x0C */ int Flags;
+    /* 0x0C */ int Flags; // ePictureFlags
     /* 0x10 */ float Duration;
     /* 0x14 */ int Frame;
-    /* 0x18 */ int State; // 0 stopped at the start, 1 held at the end, 2 playing, 3 playing backwards
+    /* 0x18 */ int State; // a tLessonAnimState
     /* 0x1C */ float Time;
     /* 0x20 */ int Frames[1]; // NumFrames of them: the overlay's picture numbers
 };
@@ -48,23 +109,22 @@ struct tLessonAnimSet {
 
     /* 0x00 */ float X;
     /* 0x04 */ float Y;
-    /* 0x08 */ tLessonAnim* Anims[18];
+    /* 0x08 */ tLessonAnim* Anims[kNumLessonButtons];
 };
 extern tLessonAnimSet gLessonAnims;
 
 // A cue of the lesson: a line of speech and up to four picture scripts that go with it (descriptive names).
 struct tLessonCue {
-    /* 0x00 */ int Speech;
+    /* 0x00 */ int Speech; // cBXAudio::SayLessonLine's number
     /* 0x04 */ int* Scripts[4];
 };
 struct tLessonCueList {
     /* 0x0 */ int Count; // one of them is picked at random
     /* 0x4 */ tLessonCue* Cues;
 };
-extern tLessonCueList kLessonCueLists[12];
+extern tLessonCueList kLessonCueLists[kNumLessonCues];
 
-// One running picture script (descriptive name). A word of a script is a command in its top half and the
-// command's argument in the bottom half.
+// One running picture script (descriptive name). The words of a script are tLessonCommands.
 struct tLessonTrack {
     /* 0x00 */ int Wait;
     /* 0x04 */ int Pc;
@@ -78,7 +138,7 @@ class cLessonScript {
 public:
     cLessonScript();
     ~cLessonScript();
-    void func_0012F620(); // calls reset
+    void init();
     void reset(); // stops every script and animation
     void stopAll(); // the same
     void startScript(int* script); // starts a script
@@ -88,10 +148,10 @@ public:
     void playAnimBackwards(int anim);
     void draw(cScreenOverlay* overlay); // draws
 
-    /* 0x00 */ bool Unknown00; // set while the lesson's background fades in or out
-    /* 0x04 */ bool Unknown04; // which background
-    /* 0x08 */ int Unknown08; // how many frames of the fade are left
-    /* 0x0C */ tLessonTrack Tracks[32];
+    /* 0x00 */ bool IsControllerShown; // or fading in; clear while it fades out
+    /* 0x04 */ bool ShowsTop;          // the picture of the controller's upper part instead
+    /* 0x08 */ int FadeFrames;         // how many frames of the fade are left
+    /* 0x0C */ tLessonTrack Tracks[kNumLessonTracks];
 };
 
 // The cue being said and its scripts (descriptive name).
@@ -115,47 +175,46 @@ public:
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonInitHandler : public cLessonStateHandler { // state 1
+class cLessonInitHandler : public cLessonStateHandler {
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonIntroHandler : public cLessonStateHandler { // state 2
+class cLessonIntroHandler : public cLessonStateHandler {
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 
-    /* 0x4 */ int Unknown04;
+    /* 0x4 */ int Unknown04; // nothing uses it
 };
 
-class cLessonStartHandler : public cLessonStateHandler { // state 3
-public:
-    virtual void OnGainState(cLessonMan& man);
-    virtual void OnUpdate(cLessonMan& man);
-};
-
-class cLessonWaitHandler : public cLessonStateHandler { // state 4
+class cLessonStartHandler : public cLessonStateHandler {
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonPracticeHandler : public cLessonStateHandler { // state 5
+class cLessonWaitHandler : public cLessonStateHandler {
+public:
+    virtual void OnGainState(cLessonMan& man);
+    virtual void OnUpdate(cLessonMan& man);
+};
+
+class cLessonPracticeHandler : public cLessonStateHandler {
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnLoseState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-class cLessonEndHandler : public cLessonStateHandler { // state 6
+class cLessonEndHandler : public cLessonStateHandler {
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
 };
 
-// Leaves the lesson.
-class cLessonExitHandler : public cLessonStateHandler { // state 7
+class cLessonExitHandler : public cLessonStateHandler {
 public:
     virtual void OnGainState(cLessonMan& man);
     virtual void OnUpdate(cLessonMan& man);
@@ -169,7 +228,7 @@ public:
     virtual void update();
     virtual void render(); // draws the rider in his corner of the screen
 
-    bool func_0012FD90();              // whether the lesson hides something in this state
+    bool func_0012FD90(); // true in the states 2, 3, 5, 6 and 7; nothing calls it
     void reset();              // starts the lesson again
     void stopCues();              // stops the cues
     void setNextState(int state);     // asks for a state
@@ -183,11 +242,11 @@ public:
     void setupLessonEndMenu();              // the two choices of the menu
     void setupWaitMenu();              // the one choice
     const unsigned short* getText(int id);
-    void func_00131A00(int value);
-    int getCharacter();               // the rider's character
-    int func_00131A18();
+    void showRider(int show); // nothing calls it
+    int getCharacter(); // the rider's place in gRiderRecords
+    int isOffCourse(); // SSX Tricky's; nothing calls it
 
-    /* 0x00C */ int State;
+    /* 0x00C */ int State; // a tLessonState
     /* 0x010 */ int NextState; // what setNextState asked for; update changes to it
     /* 0x014 */ int PreviousState;
     /* 0x018 */ cLessonInitHandler InitHandler;
@@ -198,23 +257,19 @@ public:
     /* 0x030 */ cLessonEndHandler EndHandler;
     /* 0x034 */ cLessonExitHandler ExitHandler;
     /* 0x038 */ cFont* Font;
-    /* 0x03C */ int Unknown3C; // set while the rider is drawn
-    /* 0x040 */ cBoarder* Rider; // the rider who shows the trick
+    /* 0x03C */ int IsRiderShown; // while he greets and cheers
+    /* 0x040 */ cBoarder* Rider; // the one in the corner of the screen
     /* 0x044 */ cLessonStateHandler* CurrentHandler;
     /* 0x048 */ cLessonStateHandler* PreviousHandler;
     /* 0x04C */ cLessonCues Cues;
-    /* 0x2DC */ int Unknown2DC;   // set once the rider has been asked to show the trick
-    /* 0x2E0 */ float Unknown2E0; // how long ago
+    /* 0x2DC */ int IsFinished; // the finish line was crossed
+    /* 0x2E0 */ float FinishTime; // seconds since
     /* 0x2E4 */ int Selected;     // the menu choice (index into Choices)
     /* 0x2E8 */ int NumChoices;
-    /* 0x2EC */ const unsigned short* Choices[4];
+    /* 0x2EC */ const unsigned short* Choices[kMaxLessonChoices];
 };
 
 void drawController(cLessonMan* man, cScreenOverlay* overlay); // draws the lesson's controller
 
-// Unnamed functions of the game's own code the lesson system calls.
-void func_00174C48();
-void func_00136EA0(cBoarderHandler* object);
-int func_002FD260(const char* text);
 
 #endif /* MAIN_LESSONMAN_H */

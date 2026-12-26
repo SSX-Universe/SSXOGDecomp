@@ -404,7 +404,7 @@ void cLandNormalControl::gainFocus(int previous)
     if (cLandNormalControlState::LandCrouch > 0.25f) {
         if (ExtraAnim != kExtraAnim_None) {
             cRiderAnim* player = RiderAnim;
-            player->CurrentAnimID = removeCategory6Clips(&player->List);
+            player->CurrentAnimID = removeExtraClips(&player->List);
         }
         unsigned int mask = 0x1FFE;
         ExtraAnim = kExtraAnim_Land;
@@ -494,7 +494,7 @@ void cPrewindControl::gainFocus(int previous)
     Lean.RateSlide(0.0f, 6.6666665f);
     Brake.clear();
     cRiderAnim* player = RiderAnim;
-    player->CurrentAnimID = removeCategory6Clips(&player->List);
+    player->CurrentAnimID = removeExtraClips(&player->List);
     ExtraAnim = kExtraAnim_None;
     RiderAnim->play(kAID_J_PWDFWD, 0, 5);
     cPrewindControlState::IsAborted = 0;

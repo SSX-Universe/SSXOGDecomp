@@ -393,9 +393,9 @@ extern "C" void initCourseConfigs(cWorldConf* self)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021BE10", func_0021C648);
+INCLUDE_ASM("_Unknown/tu_0021BE10", purgeCourseConfigs);
 #ifdef SKIP_ASM
-extern "C" void func_0021C648()
+extern "C" void purgeCourseConfigs()
 {
 }
 #endif
@@ -403,7 +403,7 @@ extern "C" void func_0021C648()
 INCLUDE_ASM("_Unknown/tu_0021BE10", findGroundPoint);
 #ifdef SKIP_ASM
 // The height, surface type and normal of the terrain at a point, looked for over the groups' whole height
-// (Tricky's func_00259030).
+//.
 extern "C" int findGroundPoint(cCourseData* table, const t4Vector& position, float* height, int* surface,
                              t4Vector* normal)
 {
@@ -553,7 +553,7 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
 
 INCLUDE_ASM("_Unknown/tu_0021BE10", keepBrightestLights);
 #ifdef SKIP_ASM
-// Keeps the three brightest lights (Tricky's func_0025A028): the value is the sum of the colour's parts.
+// Keeps the three brightest lights: the value is the sum of the colour's parts.
 extern "C" void keepBrightestLights(float* values, tBoarderRenderVector* colours, t4Vector* directions,
                               const t4Vector* direction, const tBoarderRenderVector* colour)
 {

@@ -3,6 +3,10 @@
 Found while matching `util/menu` (2026-12-24). Code ported from Tricky's decomp misses all of this, so check
 these first when a ported function is a near-match.
 
+The points are in the order they were found, so an early one can say "still" of something done since. On 2026-12-27
+the names in them were brought up to date with `config/symbol_addrs.txt`; the placeholders that are left are Tricky's
+own, or names of files and functions that had not been named at the time.
+
 1. **Assertions survive in this build.** The original assert compiled to
    `if (!(cond)) <empty inline function>()`, and the compiler left the test in place: a dead `lw` for a one-field
    test, an unused `slt`/`sltiu` for a compare, the whole branch chain for `a && b && c`, float compares, and
@@ -10,10 +14,10 @@ these first when a ported function is a near-match.
    `ASSERT(cond)` from `include/bxassert.h` (descriptive name). An assert also changes the register allocation
    of nearby code even when it leaves no instruction. This was the cause of most of util/menu's non-matches.
 2. **There is no application pointer.** Tricky reaches systems through `D_00337C58->...` (`cApplication`); here
-   they are global objects addressed directly: the pad cache is `D_00285290`, the language is `D_00285308`
-   (Japanese is `== 1`; Tricky uses 4), the graphics manager is `D_00295E90` with plain non-virtual methods
-   (`func_0011ECD8`, `func_0011ED18`, `func_0011ED28`, `func_0011ED48`) that forward to a second object
-   `D_002913B0` (`func_001C5048`, `func_001C5148`, `func_001C5238`, `func_001C52E8`).
+   they are global objects addressed directly: the pad cache is `gPadCache`, the language is `D_00285308`
+   (Japanese is `== 1`; Tricky uses 4), the graphics manager is `gGraphicsMan` with plain non-virtual methods
+   (`BoarderRenderSetTexture`, `SetDrawLayer`, `SetPixelTest`, `SetBlendMode`) that forward to a second object
+   `gPS2GraphicsMan` (`SetTexture`, `SetBlendMode`, `SetPixelTest`, `SetDrawLayer`).
 3. **Inline functions are emitted per file.** Each file holds its own out-of-line copy of the header inlines it
    uses, at its tail, and calls go to the lowest-address copy. Following Tricky's precedent each copy is a
    separately named member defined in the unit's `.cpp`.
@@ -24,18 +28,18 @@ these first when a ported function is a near-match.
 6. **Layouts shift.** Members move between the games (`cMenu::MenuSys` is at 0x110 here, 0x4 in Tricky;
    `cPadDevice`'s button mask and key are four bytes lower). Check each offset against the assembly.
 7. **Signatures change.** `cFont::text` is `text(int x, int y, const char*)` here (no scale);
-   `cUnknown337FE8::func_0019F868` takes its four `tARGB` by value where Tricky takes references.
-8. **Two `sprintf`s**: `func_0025B630` (float formats, probably libc's) and `func_0023E498` (`%d`).
-   **Two memory pools**, `D_00298590` and `D_0028AC20`, freed with `func_002108C0`; other blocks go to
-   `func_0023A998`. Tricky has one of each.
+   `c2DRender::drawRect` takes its four `tARGB` by value where Tricky takes references.
+8. **Two `sprintf`s**: `sprintf` (float formats, probably libc's) and `REAL_sprintf` (`%d`).
+   **Two memory pools**, `gMemPool` and `gBlockMan`, freed with `MemPool_Free`; other blocks go to
+   `REAL__MEM_free`. Tricky has one of each.
 9. **Float literals are not shared between functions**: the same constant at two `.lit4` addresses is normal.
 10. **Constants differ** (colours, sizes, clamp tests). Read them from the assembly; don't trust Tricky's.
 
 ## Added from object/counternode, bx/bxobjnode and object/railmannode (2026-12-24)
 
-11. **The application is a global object at `D_002852F8`** (0x788 bytes), not reached through a pointer. Splat's
-    much-used `D_002859E4` is its member at +0x6EC, the running game. `D_002852F8` has its size in
-    `config/symbol_addrs.txt`, so listings show `D_002852F8+0x6EC`; C++ that declares `D_002859E4` as its own
+11. **The application is a global object at `gApplication`** (0x788 bytes), not reached through a pointer. Splat's
+    much-used `D_002859E4` is its member at +0x6EC, the running game. `gApplication` has its size in
+    `config/symbol_addrs.txt`, so listings show `gApplication+0x6EC`; C++ that declares `D_002859E4` as its own
     pointer goes through `$gp` and will not match.
 12. **An assertion that leaves no instruction still matters.** `ASSERT(pointer)` on a parameter or member can
     show only as swapped registers, an argument copied through an s-register, or a load hoisted above a branch.
@@ -82,7 +86,7 @@ these first when a ported function is a near-match.
     vector code has): retail stores a vector and loads it back from the same slot for the next copy, and the
     `sq` never sits in a delay slot. Tricky's `Quad = v.Quad` gives neither. `float * t4Vector` is in line here.
 26. **The allocator** (`gameAlloc` in `include/realmem.h`): flag 0x40000000 takes the first pool, either bit of
-    0x0C000000 the second (`func_00210840`), anything else REAL; a null block asserts `flags & 0x20000000`.
+    0x0C000000 the second (`blockManAlloc`), anything else REAL; a null block asserts `flags & 0x20000000`.
     `delete` and `delete[]` are real calls to `__builtin_delete` (0x103778) and `__builtin_vec_delete`
     (0x103710); Tricky's inline `gamedelete.h` is not needed.
 27. **An assertion on a pointer argument** can show only as arguments copied out of `$a0`/`$a1` at entry.
@@ -113,12 +117,12 @@ these first when a ported function is a near-match.
     A wrapper that ends in a call is not inlined, so "assert, then call" is written out at the call site with
     the operands bound to locals first.
 35. **World models are not Tricky's `tModelRecord`.** An instance holds a model index at 0xCC; the model table
-    is at 0x18 of `D_00299CC8` (8-byte entries) and the materials at 0x20 (12-byte entries, texture short at 4,
+    is at 0x18 of `gCourseData` (8-byte entries) and the materials at 0x20 (12-byte entries, texture short at 4,
     flip id short at 6); a model has its mesh count at 0 and mesh pointers from 0x24.
     `src/object/objunknown346488.h` still has Tricky's names for these members.
-36. **Drawing goes through `D_00295E90`**: `func_001BE110(min, max)` returns 1 when culled and
-    `func_001BE6D8(model, materials, inst, &inst->Unknown40, 0, uvOffsets)` draws, bracketed by
-    `D_002913B0.func_001CB238(5, 0)` and `(0, 0)`. `cUnknown295E90` and `cPS2GraphicsMan` are declared in both
+36. **Drawing goes through `gGraphicsMan`**: `ClipBoxToView(min, max)` returns 1 when culled and
+    `RenderModel(model, materials, inst, &inst->Unknown40, 0, uvOffsets)` draws, bracketed by
+    `gPS2GraphicsMan.SetVu1Program(5, 0)` and `(0, 0)`. `cGraphicsMan` and `cPS2GraphicsMan` are declared in both
     `util/menu.cpp` and `object/railmannode.cpp` and belong in one header.
 37. **`cBoarder` offsets checked so far** (`src/ai/boarder.h`, `boarderstate.h`): 0xC0 position, 0xD0 velocity,
     0xE0 speed, 0x34C motion state, 0x390 index, 0x3A0 sphere tree, 0x8584 handler, run counts at 0x83D0. The
@@ -135,9 +139,9 @@ these first when a ported function is a near-match.
 40. **Animation frames** are a 0x70-byte class with no vtable (constructor 0x1D7DF0, update 0x1D7E00, transform
     0x1D84B0, write 0x1D8668, read 0x1D8690; matrix at 0x30). Its matrix type is 8-byte aligned with an empty
     inline constructor: copies are eight `ld`/`sd` pairs, and `new T[n]` leaves an empty countdown loop.
-41. **`cGame::func_00187CE8()`** is tested at the top of every node `update` here (nonzero means skip); Tricky
+41. **`cGame::isPaused()`** is tested at the top of every node `update` here (nonzero means skip); Tricky
     has no such test.
-42. **Virtual `func_00122C68` takes `(start, end, rider)`** here; `src/object/counternode.h` still declares
+42. **Virtual `onCollide` takes `(start, end, rider)`** here; `src/object/counternode.h` still declares
     Tricky's `(rider, start, end)` and two units work around it with casts. To be corrected with all overrides.
 43. **Direct access or inline accessor**: a member of a global read directly gives `%hi(sym+off)`; read through
     an inline function taking the object's pointer it gives a `lui/addiu` base plus offset. Retail's form shows
@@ -151,13 +155,13 @@ these first when a ported function is a near-match.
 
 ## Added from intersect/tree, intersect/treedef, bx/bxutil and cPS2IntC (2026-12-24)
 
-46. **The sphere-tree code's assertion is a real call**, `func_0020DCF8(bool)` (empty, in the unsplit
+46. **The sphere-tree code's assertion is a real call**, `assertTrue(bool)` (empty, in the unsplit
     bxSphereTree unit at 0x20D720-0x20E450), as Tricky's `func_002391C8` is. `ASSERT` from `bxassert.h` is wrong
     in those units.
-47. **`func_00210AD8` is a memory dump, not Tricky's empty `debug_printf`** (paired wrongly by order); this
-    game's printf is `func_0018AC08`. `src/ai/ai.h` and `src/render/bxps2tex.h` still declare `debug_printf`.
+47. **`printMemoryBlocks` (0x210AD8) is a memory dump, not Tricky's empty `debug_printf`** (paired wrongly by order); this
+    game's printf is `debug_printf`. `src/ai/ai.h` and `src/render/bxps2tex.h` still declare `debug_printf`.
 48. **Hand-written assembly stays assembly in the source**: the FPU save/restore functions of `cPS2IntC`
-    (`func_001CF5B0`, `func_001CF740`) and `EE_SYNC`/`EE_EI` use inline asm from `include/eeasm.h`, as Tricky
+    (`saveRegisters`, `restoreRegisters`) and `EE_SYNC`/`EE_EI` use inline asm from `include/eeasm.h`, as Tricky
     and SSX 3 do. That is the only accepted use of inline asm besides the vector copy.
 49. **Reading shapes**: a trailing `b` over one `ld ra` before the epilogue means
     `if (hit) { ...; return true; } return false;`; a pure s-register swap was fixed by writing `run - 1` twice
@@ -175,7 +179,7 @@ these first when a ported function is a near-match.
 53. **The 2D renderer** (`render/2drender`, Tricky's `cUnknown337FE8`) builds each vertex through an inline
     taking the position and colours; Tricky's flat statement order gives the wrong store order.
     **`cFont` draws its own text here** (0x34 bytes, variadic `text`/`textf`, no centred or right-aligned
-    versions, colours scaled by 128). `cUnknown295E90` and `cPS2GraphicsMan` now have a header,
+    versions, colours scaled by 128). `cGraphicsMan` and `cPS2GraphicsMan` now have a header,
     `src/render/unknown295e90.h`; `util/menu.cpp` and `object/railmannode.cpp` still carry their own
     declarations and should switch to it.
 54. **For adjacent zero stores, the last source statement lands first** (in the delay slot).
@@ -185,7 +189,7 @@ these first when a ported function is a near-match.
 55. **`gameAlloc`'s assertion comes before the fill**: `ASSERT(block != 0 || (flags & 0x20000000));
     if (block != 0) { fill }`. If a `new[]` call sets `a0` before `a2` where retail has `a2` first, this was it.
     The pools are `cBlockMan` objects (`src/bx/blockman.h`; `tMemPool` in `include/realmem.h` has its first
-    members). `bx/blockman.cpp` defines the first pool with an asm label for `D_00298590` because `realmem.h`
+    members). `bx/blockman.cpp` defines the first pool with an asm label for `gMemPool` because `realmem.h`
     declares it as a plain struct: to be cleaned up by moving `gameAlloc`/`operator new` to a game header.
 56. **`t3Vector` copies go through plain `float*`**, not the `Vector` members: retail interleaves them with
     neighbouring member copies.
@@ -208,22 +212,22 @@ these first when a ported function is a near-match.
     separate counter per loop, or a pointer stepped inside the body each fixed otherwise identical code. For
     several stores to one struct, try the statement permutations.
 62. **A 4-byte `{ushort section; ushort index}` id passed by value** shows as `lwl/lwr`, `swl/swr`, then `and`
-    with 0xFFFFFFFF, zero-extended (point 216): that is the compiler's by-value pass. `func_002237F8(&D_00299CC8, id)` gives the instance.
+    with 0xFFFFFFFF, zero-extended (point 216): that is the compiler's by-value pass. `findCourseInstance(&gCourseData, id)` gives the instance.
     `tInstanceRecord::UnknownC4/C8` are such ids here, not pointers (`src/object/counternode.h` still says
     pointers).
-63. **Open in `src/object/counternode.h`**: `cControllerNode::func_00122C20` (slot 26) takes one script-data
-    pointer (the crowd box declares its own virtual meanwhile), and slot `func_00122C68` takes
+63. **Open in `src/object/counternode.h`**: `cControllerNode::addScriptData` (slot 26) takes one script-data
+    pointer (the crowd box declares its own virtual meanwhile), and slot `onCollide` takes
     `(start, end, rider)` (point 42).
 64. **`cCrowdBoxNode`** (0x360 bytes, all 17 functions), **`cFenceNode`/`cFlagNode`** (mesh object at 0x34 of
-    the game: `func_001BFE80`, `func_001BFF98`, `func_001C06D0`, `func_001C06F0`) and **`cMeshAnimNode`** (0x780
+    the game: `allocMesh`, `init`, `getColumns`, `render`) and **`cMeshAnimNode`** (0x780
     bytes, 32 meshes) are this game's own classes, written from the assembly.
-65. **`check_func.py` can flag `D_00299CE0` against `D_00299CC8+0x18`**; `D_00299CC8` has `size:0xAE8` in
+65. **`check_func.py` can flag `D_00299CE0` against `gCourseData+0x18`**; `gCourseData` has `size:0xAE8` in
     `config/symbol_addrs.txt` now, so rebuild with `configure.py -c -a` if a listing still shows the bare name.
 
 ## Added from the sound units (musicsys, sndplayopts, soundsys, speechsys, streamsys; 2026-12-24)
 
 66. **Sound code has real assertions**: a virtual call, slot 2 of `cSoundSys`, as
-    `D_002C5778->Unknown_2(cond, "text", "source/sound/newsound/<file>.cpp", line)`. `ASSERT` from `bxassert.h`
+    `SoundSys->Unknown_2(cond, "text", "source/sound/newsound/<file>.cpp", line)`. `ASSERT` from `bxassert.h`
     is not used in these units. The test text gives original names (`FILE_size`, `MAXMPFSIZE`, `mBigHeader`,
     `mHeader`, `MAXSPCHBANKS`, `SNDMAXPATHLEN`, `Channel`).
 67. **A member's type matters for scheduling**: `bool` is four bytes, and under strict aliasing `int` loads can
@@ -247,15 +251,15 @@ these first when a ported function is a near-match.
     the address) in a function with calls means an assert splits the function into blocks. A `lui` of a global
     before the load of another argument means the address was put in a local first. `t4Matrix * t4Vector` is
     alignment-asserted at every use (two in one function show as one `andi` with an odd register).
-73. **Volatile globals and members** (read by the vblank handler): the current load module `D_002C58B4`, the
+73. **Volatile globals and members** (read by the vblank handler): the current load module `gpLoadModule`, the
     loading screens' fade and tip counter. Signs: a dead load not moved into a delay slot, store-then-reload
     pairs, busy-wait loops.
 74. **Vectors are built member by member, last component first** (`W, Z, Y, X`), not with the four-float
     constructor. A loop retail ends with `bnez` counts up over a count copied to a local; `i > 0` gives `bgtz`.
-75. **Float-to-int in the trigonometry functions** (`func_00218128` sincos, `func_00218240` sine,
-    `func_00218328` cosine) is the `cvt.w.s / mfc1 / cvt.s.w` inline-asm block Tricky and SSX 3 use; it is the
+75. **Float-to-int in the trigonometry functions** (`fSinCos` sincos, `fSin` sine,
+    `fCos` cosine) is the `cvt.w.s / mfc1 / cvt.s.w` inline-asm block Tricky and SSX 3 use; it is the
     same accepted case as `EA::Math::floatToInt` (point 13), not a new exception.
-76. **Course data**: spline segment links are references resolved on every use by `func_002238B8(man, &ref)`;
+76. **Course data**: spline segment links are references resolved on every use by `getSplineSegment(man, &ref)`;
     the spline record is the same record as railmannode's `tRailResource` (to be merged). `cMdrModel` (name
     from its allocation string) has no Tricky counterpart. A load module has 4 vtable slots (Tricky 7), and the
     loading screens were written from the assembly.
@@ -268,8 +272,8 @@ these first when a ported function is a near-match.
 
 ## Added from the node-unit consolidation (2026-12-24)
 
-79. **Closed**: points 42 and 63 (`cControllerNode` slot 18 is `func_00122C68(start, end, rider)`, slot 26 is
-    `func_00122C20(tMakeNodeData*)`; all overrides renamed), 45 (0x1243D0-0x124E00 is the start of
+79. **Closed**: points 42 and 63 (`cControllerNode` slot 18 is `onCollide(start, end, rider)`, slot 26 is
+    `addScriptData(tMakeNodeData*)`; all overrides renamed), 45 (0x1243D0-0x124E00 is the start of
     `object/railmannode`; its four functions match), 62 (`tInstanceId` is in `counternode.h`) and 36/53
     (`util/menu.cpp`, `object/railmannode.cpp` and `tu_0019CC48.h` use `src/render/unknown295e90.h`; local
     copies remain in `render/particle.cpp`, `intersect/bxtree.cpp`, `intersect/riderspheretree.cpp`).
@@ -317,17 +321,17 @@ these first when a ported function is a near-match.
 89. **The replay classes are different code here**, not shifted Tricky code. `cBxReplayFrame` is a chain of
     0x400-byte blocks (allocation name "ReplayBlock") with separate write and read cursors
     (`src/bx/bxobjnode.h`). `cReplayCache` is a linked list of chunks ("CmdFrameList"). The second memory pool
-    `D_0028AC20` (flags 0x0C000000) is the replay's and is defined in the replay file. `cReplay`'s layout is in
+    `gBlockMan` (flags 0x0C000000) is the replay's and is defined in the replay file. `cReplay`'s layout is in
     `src/replay/replay.h`; its save members after 0x5D7C are unchecked. The replay is at `game->0x38`.
 90. **Drafts that do not compile yet** are kept under
     `#if 0 // SSX Tricky's source: does not compile against this game's headers yet` (23 in the replay units).
     That is the accepted form for a Tricky draft that references members this game lacks.
 91. **World-instance references in a replay frame are `tInstanceId`s** (index 0xFFFF for none), resolved with
-    `func_002237F8`. Save markers: 0x11111111 frame blocks, 0x11111112 cache, 0x11111113 frame, 0x11111115
+    `findCourseInstance`. Save markers: 0x11111111 frame blocks, 0x11111112 cache, 0x11111113 frame, 0x11111115
     slot; no checksum stage.
 92. **Reading shapes**: which arm of `if (room >= size)` was written first shows in the branch sense; a game
     pointer held in another register than the object went away when the full
-    `D_002852F8.getGame()->Unknown40->...` expression was written at each use instead of a local.
+    `gApplication.getGame()->Unknown40->...` expression was written at each use instead of a local.
 93. **Open**: the split at 0x193940 between `_Unknown/tu_00193428` and `replay/replay` follows Tricky and has no
     evidence here (no delete copy or static initialiser before 0x19A598), so the two may be one file.
     `_$_14cUnknown193A78` at 0x19A6C8 is probably the cache chunk's destructor. `func_001032D0__7cPostAI` is
@@ -339,7 +343,7 @@ these first when a ported function is a near-match.
 
 95. **The game's own code ends at 0x224638** (end of `intersect/worldsphtree`); the sound library starts
     there. The Tricky "pair" at 0x224D18 is a chance match inside the library.
-96. **Course data** (`D_00299CC8`, at least 0xAEC bytes): this game's layout of the class and its records is in
+96. **Course data** (`gCourseData`, at least 0xAEC bytes): this game's layout of the class and its records is in
     `src/world/coursedata.h` (header 0x0, groups table 0xC, tex flips 0x1C, materials 0x20, rails 0x24,
     scripts 0x28, sphere-tree lists 0x2C, forward-difference cache 0x3C, group count 0xAE4). Groups, nodes
     (0x30 bytes), instances (0x110) and patches (0x1C0) are reached by index through 4-byte
@@ -353,13 +357,13 @@ these first when a ported function is a near-match.
 98. **`EA::Math::fAbs` and `__builtin_fabsf` schedule differently** though both give `abs.s`. A loop that
     jumps to its test has an assertion inside the condition (an inline getter with an assert).
     `refs[j].Index` gives retail's pointer-to-member form where a stepped `ref++` does not. A small header
-    function with an assert can stay a real call with a copy per file (`func_0021F730`).
+    function with an assert can stay a real call with a copy per file (`isSectionEmpty`).
 99. **`cWorldIntersectType`**: `IsPatchInt` is not virtual here, `IntersectSubPatch` is slot 9, and the base's
-    inline virtuals have a copy in each shape file's tail (so `cWorldBoarder::func_0021BDA0` is really the
+    inline virtuals have a copy in each shape file's tail (so `cWorldBoarder::IntersectSubPatch` is really the
     base's inline `IntersectSubPatch`, and that class's declared vtable is one slot off; no call uses it).
 100. **`tInstanceRecord`** (`src/object/counternode.h`) still lacks the short at 0xFC (script set) and the short
      at 0xF4 (sphere-tree list index, where the header has `Audio`); `tIntersectInfo::Inst` is a `tInstanceId`.
-     `func_00223350`, `func_00223368` and `func_002238B8` are named with `cAIUnknownRefMan*` as first parameter
+     `getTexFlip`, `getRailResource` and `getSplineSegment` are named with `cCourseRefMan*` as first parameter
      but take the course data object.
 101. **`check_func.py`'s percentage is not proportional to the number of differing rows.** A source file whose
      includes fail outside `SKIP_ASM` breaks the retail-side build too.
@@ -368,20 +372,20 @@ these first when a ported function is a near-match.
 
 102. **Units**: `render/bxps2tex` (0x1CF8B8), `render/ps2bezierman` (0x1D5D98), `visualfx/fxloader` (particle
      texture loader), `object/keyframeanim` (0x1D7DA0), `main/memcard` (0x1D86C8). Two bounds are not proven:
-     `func_001D5D98` may be a file of its own, and `tu_001D7CE8` rests on the change of class alone.
+     `drawPatchesInView` may be a file of its own, and `tu_001D7CE8` rests on the change of class alone.
      Tricky's snowfall and player-shadow code pairs with 0x1C0BB8-0x1C2828, before `cPS2IntC`.
-103. **Correction to point 40**: `func_001D7DF0` is the animation frame's `init()`, not its constructor (it ends
+103. **Correction to point 40**: 0x1D7DF0 is the animation frame's `init()`, not its constructor (it ends
      in a tail call); the class has an inline default constructor that calls it.
 
 ## Added from sound/bxaudio and sound/bxspeech (2026-12-24)
 
-104. **The replay test**: an inline that does `game = D_002852F8.getGame(); replay = game->Unknown40;
+104. **The replay test**: an inline that does `game = gApplication.getGame(); replay = game->Unknown40;
      ASSERT(game != 0); return replay;` puts the replay pointer in `$v1` as retail does, and took many functions
      from about 98% to a match. `if (replay && replay->AutoReplay) return;` matches where the nested `if` turns
      the final call into a tail jump.
 105. **Jump tables**: keep separate case bodies even when they are identical, and write empty and default cases
      out. A member reached through a `static inline` that returns a reference gives retail's two-step address
-     (the settings object `D_0027A598`: a sub-object at 0x1278 with the track at 0x274 and the mode at 0x278).
+     (the settings object `gGameData`: a sub-object at 0x1278 with the track at 0x274 and the mode at 0x278).
 106. **The speech code is a different implementation from Tricky's**; nothing in `sound/bxspeech` was ported.
      The settings object and the placeholder structs for the AI manager at 0x24 and the rider info at 0x394 are
      declared in the sound `.cpp` files and belong in shared headers. Not every near-match in these units has
@@ -394,11 +398,11 @@ these first when a ported function is a near-match.
      the model name list at 0x14, the running game at 0x6EC. This replaces point 59's local view of it. Reach the
      game with `getGame()`, never through the member: that alone took several functions to a match.
 108. **A callee's return type shows in its caller**: an `sltu` that our code has after a call and retail lacks
-     means the callee returns `bool`. The frame counter `D_002C5AA0` is `volatile`.
-109. **Leads, not applied**: `func_00258848` is probably the compiler's float-to-unsigned helper `fptoui`;
+     means the callee returns `bool`. The frame counter `libticks` is `volatile`.
+109. **Leads, not applied**: 0x258848 is probably the compiler's float-to-unsigned helper `fptoui`;
      `_$_14cUnknown18A028` (0x18A028) is probably `cReplay`'s destructor; `cAI`'s race state is at 0x24
      (`src/ai/ai.h` has 0x1C).
-110. **Calling a class's function through a C placeholder** (`func_001FA9F0(audio)`) matches only until the
+110. **Calling a class's function through a C placeholder** (`RestartEvent(audio)`) matches only until the
      function gets its real name. Call it as a member when the class is known.
 
 ## Added from the rider and AI range (0x100000-0x122128; 2026-12-24)
@@ -420,25 +424,25 @@ these first when a ported function is a near-match.
 114. **Particles**: the pool is 500 particles (Tricky 250). **`cSplinePathNode`** is 0xB0 bytes, type 0x18
      (Tricky 0x3EA), replay marker 0xDEADBF1D, with the path index a `ushort` at 0xA of its script data; its box is
      not made into a cube and it has no colours of its own. The classes from 0x1EC068 on share a base of one word
-     followed by the vtable pointer (vtable `D_002BBEC8`, destructor 0x1EF740).
+     followed by the vtable pointer (vtable `_vt$12cMdfPoolUser`, destructor 0x1EF740).
 115. **A forwarder's own code can't show its arguments**, because they pass straight through: take them from a
-     caller. (`func_0011ED08` is `(int, int)`, `func_0011ED78` takes five references; both corrected.)
+     caller. (`SetAlphaSort` is `(int, int)`, `DrawSprite` takes five references; both corrected.)
 
 ## Added from the bezier patches, textures and memory card screens (2026-12-24)
 
-116. **`cPS2BezierMan`** has no virtual functions here; it is the object at `D_002852F8+0x6D8`, which
-     `src/bx/appman.h` still calls `cUnknown6D8`. The `asm("D_28")` labels in `render/ps2bezierman.cpp` are the
+116. **`cPS2BezierMan`** has no virtual functions here; it is the object at `gApplication+0x6D8`, which
+     `src/bx/appman.h` still calls `cPS2BezierMan`. The `asm("D_28")` labels in `render/ps2bezierman.cpp` are the
      VU1 entry points of the four patch programs (Tricky has the same table), not data addresses.
 117. **Textures and draw state** (`render/bxps2tex`): 2000 texture entries of 0x58 bytes with no swizzle flag, 128
-     hash buckets, a 0x44-byte draw state, 8 view states. `D_002913B0` is 0x1460 bytes; its first word is the
+     hash buckets, a 0x44-byte draw state, 8 view states. `gPS2GraphicsMan` is 0x1460 bytes; its first word is the
      `cPS2TexMan*` and 0x8 the `cPS2DrawStateMan*`.
 118. **`cMCOverlayManager`** (`main/memcard`): 26 vtable slots, vtable pointer at 0x170, mostly written from the
      assembly.
 119. **`ASSERT(0)`** in a `default:` stops the compiler merging it with an identical case, and after a call at the
      end of a branch it turns a tail `j` back into retail's `jal`. A pointer that is reloaded, with its stores done
      before a call, has an `ASSERT(pointer)` in front.
-120. **To tidy**: `main/memcard.cpp` reaches `func_0019A998` (as `loadString`) and `func_0023B924` through asm-label
-     aliases. It passes `func_0019A998` one argument, so that function's second `int` (`__Fii`) is in doubt.
+120. **To tidy**: `main/memcard.cpp` reaches `getUnquotedString` (as `loadString`) and `MEM_checksum` through asm-label
+     aliases. It passes `getUnquotedString` one argument, so that function's second `int` (`__Fii`) is in doubt.
 
 ## Added from the broad phase, rigid bodies and rider motion (0x12F290-0x145CC8; 2026-12-25)
 
@@ -467,7 +471,7 @@ these first when a ported function is a near-match.
 127. **Shapes that matched**: `ASSERT(index >= 0)` right after `index = count - 1`; `ASSERT(i < n)` inside a loop
      body; `entries = X; entries[i]` for retail's pointer induction where `entry++` fails; `new (name, flags)
      char[n]` where a direct `REAL__MEM_alloc` call fails.
-128. **`func_001E0468` and `func_001E0598`** are members of the draw state (Tricky's `RenderParticleEmitter` and
+128. **0x1E0468 and 0x1E0598** are members of the draw state (Tricky's `RenderParticleEmitter` and
      `RenderSnowBoxFlakes`). The replay overlay derives from `cMCOverlayManager`; it and the model and loader
      classes of `tu_001EB0E0`/`tu_001EC068` are still partial structs in the `.cpp` files and want a header.
 
@@ -476,9 +480,9 @@ these first when a ported function is a near-match.
 129. **Units**: `_Unknown/tu_001BD2D0`, `render/lightman` (0x1BD888), `render/unknown295e90` (0x1BDB68),
      `object/objnodes` (fence meshes), `render/bxshadow` (`cPlayerShadow`, 0x1C0BB8; the name still has
      Tricky's address), `visualfx/snowfall` (0x1C1BE0), `render/ps2graphicsman` (0x1C2850). The first three may be
-     one file: `cUnknown295E90` has methods on both sides of lightman.
-130. **The graphics manager's** kick state (`D_00295E90`+0x280) and buffer states (0x284) are `volatile`; a view's
-     0x1C is its field of view. `func_001C4DD8` really takes `(int textureId, const tARGB& colour)`; the header and
+     one file: `cGraphicsMan` has methods on both sides of lightman.
+130. **The graphics manager's** kick state (`gGraphicsMan`+0x280) and buffer states (0x284) are `volatile`; a view's
+     0x1C is its field of view. `ShadowClearLockTexture` really takes `(int textureId, const tARGB& colour)`; the header and
      `ai/boarderrender`'s forwarder still say `(int)`. `tu_0018A278`, `tu_0018BFE0` and `tu_00186EC8` call 0x1BD2F8,
      0x1BD318, 0x1C3160 and 0x1CB670 by plain name.
 131. **`visualfx/snowfall` is nearly Tricky's code**, with plain float-to-int casts instead of `floatToInt`. The
@@ -489,9 +493,9 @@ these first when a ported function is a near-match.
 132. **Units**: twenty-eight. Weak boundaries: 0x16C090, 0x170B68, 0x1834F0, and 0x180DF0 (`input/input` may hold a
      separate menu-screen file up to 0x1810A8). 0x185EA0 follows `bx/appman`'s delete copy, so it probably belongs
      to `bx/bxobjnode`'s file.
-133. **Cameras**: the file classes take `(name, file, fallback)` with the files at `D_002C4728` and `D_002C4730`
+133. **Cameras**: the file classes take `(name, file, fallback)` with the files at `gpTrackCameraFile` and `gpCommonCameraFile`
      (Tricky takes the name alone); the camera data's position half is 0x11C bytes (Tricky 0x120), so region
-     members from the radius on are 4 lower. `cOfflineObject`'s lookups are `func_00160AA0` and `func_00160B08`.
+     members from the radius on are 4 lower. `cOfflineObject`'s lookups are `find` and `findOfNode`.
 134. **Input**: 49 button names (Tricky 47), parser arrays of 21, 15 and 15. The pad device has two fewer virtual
      slots than Tricky's.
 135. **`port_tricky_unit.py` can carry Tricky's data definitions outside `SKIP_ASM`**, which shifts the link: keep
@@ -508,20 +512,19 @@ these first when a ported function is a near-match.
 138. **Rider data seen from the overlays**: the rider pointer of a view is at `game + view * 0x80 + 0xA4`, its screen
      fade at rider 0x374. The AI object has a float time at 0x14, its state at 0x24 and an int at 0x438.
 139. **An `asm("...")` alias of a C++ function hides a wrong signature from the checker**: call the member instead.
-     The overlay functions have been converted; the game-data table's have not (point 141). `func_0019A998` takes
+     The overlay functions have been converted; the game-data table's have not (point 141). `getUnquotedString` takes
      one argument.
 
 ## Added from animation banks and game data (0x145CC8-0x15AA48; 2026-12-25)
 
 140. **All of the game's own code is split now** (0x100130-0x224638). Units here: `_Unknown/tu_00145CC8` (animation
-     banks, pools and clip list, object `D_002795B8`), `ai/boarderanim` (the animation player,
-     `cUnknown151980`), `main/gamedata` (0x152380, the table of settings and records at `D_0027A598`),
+     banks, pools and clip list, object `gAnimBankMan`), `ai/boarderanim` (the animation player,
+     `cAnimPlayer`), `main/gamedata` (0x152380, the table of settings and records at `gGameData`),
      `_Unknown/tu_00157290` (its defaults), `main/raceprogress` (race set-up) and `_Unknown/tu_00208778` (sound
      callbacks).
-141. **The game-data table** is `tAIUnknownTable` in `src/main/gametable.h` (this game's layout). The Tricky leftovers in
-     `gamedata.h` are `tTrickyTable`, `tTrickyRoster` and `tTricky320C`, read by a few drafts through `D_0032B390`.
-     Still to convert: the local views in `src/ai/boarder.cpp`, `src/ai/computer.cpp` and `src/bx/appman.cpp`, and the
-     union aliases in `tAIUnknownRoster` that exist only for `src/ai`.
+141. **The game-data table** is `cGameData` in `src/main/gametable.h` (this game's layout). The Tricky leftovers that
+     stood in `main/gamedata.h` are gone, and the file with them (2026-12-27).
+     Still to convert: the local views in `src/ai/boarder.cpp` and `src/ai/computer.cpp`.
 
 ## The rider's layout (2026-12-25; replaces points 112 and 122 where they differ)
 
@@ -530,11 +533,11 @@ these first when a ported function is a near-match.
      0xD0, speed 0xE0, surface 0x210, normal 0x220, motion 0x34C, control 0x350, index 0x390. Rider: sphere tree
      0x3A0, animation players 0x6CF4 and 0x6CF8, event path 0x82F0, AI path 0x82F4, air predictor 0x8300, scoring
      0x8370, counts 0x83D0, handler 0x8584. The types at 0x6CC, 0x6CFC and 0x8370 are still Tricky's.
-143. **The handler** has a control Tricky lacks at 0x7E0 (`cUnknown7E0Control`), so control numbers from 19 up are
+143. **The handler** has a control Tricky lacks at 0x7E0 (`cAirControl`), so control numbers from 19 up are
      Tricky's plus 1. Bases: Prewind 0x710, RailSlide 0x730, Spin 0x750, Sit 0x7C0, Getup 0x7D0, WipeOut 0x820,
      Recover 0x830, Lesson 0x840, ResetWait 0x850, bucket node 0x868.
 144. **The control classes' replay pairs** are at 0x13A2C8 (Prewind), 0x13A800 (GateAnticipate) and 0x13BD80 (Spin);
-     0x140AC8 is `cRailSlideMotion::gainFocus`; `func_002023F0` takes the rider. All corrected on 2026-12-25.
+     0x140AC8 is `cRailSlideMotion::gainFocus`; `CheerFinish` takes the rider. All corrected on 2026-12-25.
 145. **`names_from_diffs.py --apply` traps**: it can give a name another address already has, rename a function's own
      definition along with a Tricky callee of the same placeholder, and spread a data rename into other units. Read
      its dry run first. `port_tricky_unit.py` can write empty Tricky functions outside `SKIP_ASM`, which shifts the
@@ -563,7 +566,7 @@ these first when a ported function is a near-match.
      from bit 4, wipe-out two sticks from bit 1. The controls read a single bit with an arithmetic shift,
      `(*(const int*)cmd >> n) & 1`, not an unsigned bitfield. `tBoarderValue::update` has `ASSERT(Y >= 0.0f)`.
 151. **Still to correct**: the roster entry has a word at 0x28 (which foot is forward) where `gamedata.h` has
-     `Unknown20[2]`; `riderscore.h` needs this game's `cAIUnknown5820`, now declared inside
+     `Unknown20[2]`; `riderscore.h` needs this game's `cRiderMetrix`, now declared inside
      `ai/ridermetrix.cpp`; `src/main/lessonman.h` is Tricky's layout.
 
 ## Added from ai/ai and the rest of the rider (2026-12-25)
@@ -571,9 +574,9 @@ these first when a ported function is a near-match.
 152. **`cAI`** (`src/ai/ai.h`, `aimanager.h`, `aistatehandler.h`: this game's layout) has no lesson-selection state, so
      its states run 1 to 10; the handlers are at 0x2C-0x63 and the race state at 0x24. 0x101388 is
      `writeToReplayFrame` and 0x1013B8 `readFromReplayFrame`. Two "functions" at 0x101174 and 0x101184 were
-     jump-table targets inside `func_00101138`.
-153. **Rider members with their real types**: 0x6CC the model object (`tUnknown1EE3E8`, `_Unknown/tu_001EC068.h`), 0x6CFC a
-     `tUnknown1EB0C0` (`tu_001EAE80.h`), 0x8370 the scoring state (`cAIUnknown5820`, this game's in
+     jump-table targets inside `startModeScripts`.
+153. **Rider members with their real types**: 0x6CC the model object (`cBoarderModel`, `_Unknown/tu_001EC068.h`), 0x6CFC a
+     `cBoarderTextures` (`tu_001EAE80.h`), 0x8370 the scoring state (`cRiderMetrix`, this game's in
      `src/ai/riderscore.h`). The state's rotation is at 0xF4 and the word at 0x170 is an `int`. Vtable slots 0x78 and
      0x88 take no argument.
 154. **`cInput`** has 48 buttons and 15 axes with the vtable pointer at 0x1FC (corrected). The settings' riders are 0x68
@@ -584,10 +587,10 @@ these first when a ported function is a near-match.
 155. **Replay**: a save has a 0x58-byte header; `cReplayCache` is a linked list of blocks of 200 commands and 200 run
      lengths (0x3EC bytes). `D_0027AD04` is the game-data table's `Unknown076C`.
 156. **`gameAlloc`'s fill value tells the source form**: 0xDEADC0DE is `operator new`, 0xDEADC0ED is `new T[]`.
-157. **The animation player**: `cUnknown151980` (`ai/boarderanim`) and `cAIUnknown46C0` (`src/ai/ai.h`) are one
+157. **The animation player**: `cAnimPlayer` (`ai/boarderanim`) and `cBoarderAnim` (`src/ai/ai.h`) are one
      class. Its constructor is `func_00151170`: the clip list at 0x20 (0x3B4 bytes), vtable pointers at 0x3D4, 0x3DC,
-     0x3E0 and 0x3E4, the character's row at 0x3D8. The two declarations are still to be made one. `func_001512F0` and
-     `func_001514E0` take only the player. `func_0015F700`'s second value is left unset by some callers.
+     0x3E0 and 0x3E4, the character's row at 0x3D8. The two declarations are still to be made one. `startIdle` and
+     `startBackwardFast` take only the player. `startReplayCamera`'s second value is left unset by some callers.
 
 ## Added from the rider's motions and controls, second pass (2026-12-25)
 
@@ -599,20 +602,20 @@ these first when a ported function is a near-match.
      `static inline` `value < low ? low : (high < value ? high : value)`; `xori` then `beqz` from storing
      `a != 3 && a != 4` in a `bool` first.
 160. **Members**: ground motion compares the roster's word at 0x28 (which foot is forward) with the rider's
-     `Unknown1B4`; `tAIUnknown24`'s snow damping is at 0x20, not 0x24 as `main/game.h` says. Vtable slot 0x88 is
-     `func_0010DB90()`.
+     `Unknown1B4`; `tSurfData`'s snow damping is at 0x20, not 0x24 as `main/game.h` says. Vtable slot 0x88 is
+     `endHighlight()`.
 
 ## Added from the front end, second pass (2026-12-25)
 
 161. **The player screen is a file of its own**, `_Unknown/tu_00180DF0` (0x180DF0-0x1810B0, `cFE3DPlayerScreen`), split
      from `input/input`: `tu_0017EA00`'s tail inlines end right before it.
-162. **Screens**: the vtable slot `func_00170A90` is each screen's set-up function; `cFE3DListWidget` also derives from
+162. **Screens**: the vtable slot `addScreenEntries` is each screen's set-up function; `cFE3DListWidget` also derives from
      `cFE3DListBase` at 0x28; the front end's zero-filled `new` uses flags 0x80000000 | 0x10.
 163. **An override's placeholder name carries the base function's address**, so renaming a stub by the address in the
      compiled symbol can put it on the wrong stub: go by the stub's own address.
 164. **`cBxCamera` is the camera director** (`src/camera/camera.h`: 0xFA0 bytes, vtable pointer at 0xF9C, 16 kept shots
-     at 0x4CC, three lists of 14 targets at 0xA4C). `func_0015DA00` is its member; its callers need the camera in a
-     local first (`cBxCamera* camera = ...; camera->func_0015DA00(...)`), one expression loses their match.
+     at 0x4CC, three lists of 14 targets at 0xA4C). `startScript` is its member; its callers need the camera in a
+     local first (`cBxCamera* camera = ...; camera->startScript(...)`), one expression loses their match.
 
 ## Added from the HUD, overlays and memory card, second pass (2026-12-25)
 
@@ -627,14 +630,14 @@ these first when a ported function is a near-match.
 
 ## Added from the rider's large functions (2026-12-25)
 
-168. **`tAIUnknown24`** (the surface records) is 0x60 bytes. The look-up is an inline with
-     `ASSERT((unsigned)surface < 0x12)`. `func_001125E8` returns `bool`; `func_00137A48` and `func_001375A0` return
+168. **`tSurfData`** (the surface records) is 0x60 bytes. The look-up is an inline with
+     `ASSERT((unsigned)surface < 0x12)`. `updateGround` returns `bool`; `evWipeout` and `evTakeoff` return
      `float`.
 169. **Vector maths in the motions**: `-v` calls `__ml__` out of line; `invxform` is in line in the same form as `xform`
      (local `unrotate` copies in two units; `math/quat.h` has another form); an inline component dot product, not
      `t3Vector::operator*`, turned a 72% function into a match.
 170. **To tidy**: `func_00107408__8cBoarderffi`'s `int` is doubtful (the reset-wait caller sets none);
-     `func_00142BE8` looks like the function `boarderhandler.h` declares as `func_0010D6F8`; `arcTangent`,
+     `setupMass` looks like the function `boarderhandler.h` declares as `func_0010D6F8`; `arcTangent`,
      `isClipType`, `getSurface` and the rider's "middle" view are repeated in several units and want a shared
      header; the rail slide and spin declare local views of their command bits.
 171. **A register swap between `this` and a pointer** is what is left in several of the largest functions (99%). The
@@ -642,10 +645,10 @@ these first when a ported function is a near-match.
 
 ## Added from the large HUD and overlay functions (2026-12-25)
 
-172. **Drawing on the overlays**: text goes through the variadic `cFont` family (`func_001A1368`, `func_001A1470`,
-     `func_001A1578`; calling them matches), wrapped text through `cUnknown19AA08`. A full-screen view is a copy of
-     the view entry, `View++`, `func_001319B0`, then `setOrtho`, under `ASSERT(View < 3)`. The colour object is
-     `D_0028AD30`; the HUD's layout table is `D_0028F6F0[D_002C512C]`.
+172. **Drawing on the overlays**: text goes through the variadic `cFont` family (`textShadowed`, `textShadowed`,
+     `textShadowed`; calling them matches), wrapped text through `cTextBlock`. A full-screen view is a copy of
+     the view entry, `View++`, `SetViewportWindow`, then `setOrtho`, under `ASSERT(View < 3)`. The colour object is
+     `gShapeRenderer`; the HUD's layout table is `gHUDLayouts[gHUDLayout]`.
 173. **Checked against the assembly** on 2026-12-25: the large functions of `ui/overlayman` and `ui/hudoverlay` under
      85%. Two behaved differently and were corrected. What is left there is registers and store order.
 174. **Count stubs from `MATCHING.md`, not from the `.cpp`**: compiler-generated destructors have no C++ of their own
@@ -658,9 +661,9 @@ these first when a ported function is a near-match.
 176. **Statement order**: adjacent stores often come out rotated, so permuting statements can find a match. Only keep a
      permutation that MATCHes, or that provably does the same thing: in a near-match a better score can hide a
      changed behaviour.
-177. **To correct**: `ai/boarderrender`'s forwarder `func_0011ECB8` should take `(int, const tARGB&)`; a one-argument
-     overload of `func_001C4DD8` exists only for it. Tricky's `ApplyDisplayMode` and `UploadImageRows` pair with
-     `func_001C3630` and `func_001C4AB0`.
+177. **To correct**: `ai/boarderrender`'s forwarder `ShadowClearLockTexture` should take `(int, const tARGB&)`; a one-argument
+     overload of `ShadowClearLockTexture` exists only for it. Tricky's `ApplyDisplayMode` and `UploadImageRows` pair with
+     `ApplyDisplayMode` and `UploadImageRows`.
 
 ## Checking a near-match for behaviour (2026-12-25)
 
@@ -684,12 +687,12 @@ these first when a ported function is a near-match.
 
 ## Added from the graphics manager and cameras (2026-12-25)
 
-183. **`func_001C6BF8` takes `(int count, const tClipVertex*)`**, but its forwarders in `ai/boarderrender` and
+183. **`RenderPointStrip` takes `(int count, const tClipVertex*)`**, but its forwarders in `ai/boarderrender` and
      `_Unknown/tu_001E65C0` declare it without arguments; its C++ is under `#if 0` until they are corrected together.
 184. **Tricky's `ApplyDisplayMode`, `UploadImageRows`, `RunDmaKickThread` and `cLineBuilder`** carry over almost
-     unchanged (`func_001C3630`, `func_001C4AB0`, `func_001C3A88`, `func_001CF1A0`). Reaching an array member straight
+     unchanged (`ApplyDisplayMode`, `UploadImageRows`, `RunDmaKickThread`, 0x1CF1A0). Reaching an array member straight
      from `this`, not through a local pointer, gives retail's addressing.
-185. **Constructors that only build nested arrays** (`func_001BF130`, `func_001BF248`, the pools in `__14cUnknown146910`)
+185. **Constructors that only build nested arrays** (`func_001BF130`, 0x1BF248, the pools in `__14cUnknown146910`)
      need the member classes defined with their empty or inline constructors, not logic.
 
 ## Added from the large menu functions (2026-12-25)
@@ -705,17 +708,17 @@ these first when a ported function is a near-match.
 188. **The rider's bone matrices** are `cBoarder::Unknown4AE0` (0x7630), not the model's. Where Tricky takes the length of
      the velocity, this game often reads the speed member. The surface record's float at 0x54 is Tricky's `Unknown58`,
      and the two after it are 4 lower too.
-189. **Tricky's particle drafts** nearly match once `cPS2GraphicsMan` calls become `D_00295E90.func_0011EDxx` and
-     `func_00250C10` becomes `func_00218128`. There is no `cAIUnknown3E8` in `cBoarderRender` here.
+189. **Tricky's particle drafts** nearly match once `cPS2GraphicsMan` calls become `gGraphicsMan.func_0011EDxx` and
+     `func_00250C10` becomes `fSinCos`. There is no `cVisualAnger` in `cBoarderRender` here.
 
 ## Added from animation and the replay, large functions (2026-12-25)
 
 190. **A very large switch can be generated** by reading the jump table and the case blocks (the 12496-byte
-     `func_0014CD18` matches that way): keep each description as its own symbol and write `&player->member` at each
+     `play` matches that way): keep each description as its own symbol and write `&player->member` at each
      call, not in a local. Cases whose bodies come in another order in retail were written in that order.
 191. **Clearing many bitfields** matches as direct statements; through an inline member function each word is reloaded
      after every store.
-192. **Replay sizes**: `cUnknown193A78` is 0x14 bytes, a player's save has 3 ticks. `func_001FCEB8` (`cBXAudio`) takes
+192. **Replay sizes**: `cHighlight` is 0x14 bytes, a player's save has 3 ticks. `OnAnimStarted` (`cBXAudio`) takes
      an `int`.
 
 ## Added from the lesson manager and the last rider functions (2026-12-25)
@@ -727,18 +730,18 @@ these first when a ported function is a near-match.
      Blend 0x50 (`main/game.h` still has Tricky's offsets).
 195. **A definition for a plain `func_<addr>` stub needs `extern "C"`**: without it the function compiles under a mangled
      name and stays a stub without any error. Compare a unit's stub list with what you wrote.
-196. **`func_001C6BF8`** is `(int count, const tBxVertex*)`; point 183 is corrected. Tricky's `SetViewportPerspective` is
-     `func_001C5358`. Tricky's source is the best lead for drawing code even where nothing was paired.
+196. **`RenderPointStrip`** is `(int count, const tBxVertex*)`; point 183 is corrected. Tricky's `SetViewportPerspective` is
+     `SetViewportPerspective`. Tricky's source is the best lead for drawing code even where nothing was paired.
 
 ## Added from game data, world loading and the replay's objects (2026-12-25)
 
 197. **No `asm` alias of a C++ function is left** (2026-12-25), and none should come back: the bytes can be right while
      the source isn't. `restoreObject` in `replay/replay.cpp` is written with `new (...) cXNode(bucket, data)` and
      matches.
-198. **`cUnknown1956B0`** (replay): 128 frame ticks, the slot count at 0x208, 16 slots, the last pointer at 0x24C.
+198. **`cReplaySaveInfo`** (replay): 128 frame ticks, the slot count at 0x208, 16 slots, the last pointer at 0x24C.
      `tIntersectInfo::Inst` (0x38) is a `tInstanceId`; `_Unknown/tu_00257DC0.h` still says a pointer. The controller
-     node's slot `func_00122C18` takes a matrix to fill. `MEM_copy` stays `void`: declaring it `void*`
-     loses about fifteen matches and three wrappers tail-jump to it; `func_00156E18` is the open case.
+     node's slot `getBounds` takes a matrix to fill. `MEM_copy` stays `void`: declaring it `void*`
+     loses about fifteen matches and three wrappers tail-jump to it; `loadReplayRoster` is the open case.
 
 ## Added from the sweep of small functions and the texture code (2026-12-25)
 
@@ -749,12 +752,12 @@ these first when a ported function is a near-match.
      another address has; and the eleven files that are only the colour initialiser, whose first global nobody knows.
      Their code is retail's.
 201. **`render/bxps2tex`** follows Tricky's source closely (`AddTexture`, the draw state functions). The exception is
-     `func_001D0DF8`, the GS memory layout: no swizzle pass at the end and another switch for the filter settings.
+     `layOutMemory`, the GS memory layout: no swizzle pass at the end and another switch for the filter settings.
 
 ## Added from world code, second pass (2026-12-25)
 
-202. **`main/game.h`'s `tAIUnknown24` and `cAIUnknown2C` are still Tricky's layouts**: this game has 18 surfaces (0x60
-     bytes each) and a 0x7C-byte course record. The settings functions `func_0021AA98` and `func_0021BE10` use local
+202. **`main/game.h`'s `tSurfData` and `cCourseConf` are still Tricky's layouts**: this game has 18 surfaces (0x60
+     bytes each) and a 0x7C-byte course record. The settings functions `init` and `initCourseConfigs` use local
      structs with this game's; they want to be the shared ones.
 203. **A stand-in class for calling a node's virtual needs `char [8]` before its virtuals**: the vtable pointer is at 8.
      One such call read it at 0.
@@ -778,28 +781,28 @@ these first when a ported function is a near-match.
      gets a random name at each compile: write `_GLOBAL_$I$*`. 24 functions use it; MATCHING.md marks and counts them.
 207. **A written function whose stub kept its bare name counts as a stub.** `scripts/name_written_stubs.py` finds and
      renames them. Quote the report's status, not a comparison made against another name.
-208. **The graphics manager is `cPS2GraphicsMan`** (`D_002913B0`). The flip is Tricky's `FlipDisplayBuffers` without the TV
+208. **The graphics manager is `cPS2GraphicsMan`** (`gPS2GraphicsMan`). The flip is Tricky's `FlipDisplayBuffers` without the TV
      format bars; the structure is Tricky's, the offsets and constants are not.
 
 ## Added from game start-up, the memory card and the camera (2026-12-25)
 
-209. **`tCourseGrid` and `tUnknown165520`** (`_Unknown/tu_001650F8.cpp`): the course data has its corner at 0xC, the cell
+209. **`tCourseGrid` and `tSoundBoxGrid`** (`_Unknown/tu_001650F8.cpp`): the course data has its corner at 0xC, the cell
      size at 0x24, width and height at 0x28; the grid keeps width, height, cells, items and end from 0x1C on.
-     `courseWidth()`/`courseHeight()` are inlines that give 0 without a course. `func_00165568` reads both and compares
+     `courseWidth()`/`courseHeight()` are inlines that give 0 without a course. `initBoxGrid` reads both and compares
      the product with 10000 without using it: an assertion.
-210. **Course records**: 11 `cAIUnknown28` of 0x7C bytes and 18 `cAIUnknown24` of 0x60; the options are at table+0x714.
-     `cUnknown18A0E0` is the same list as `cUnknown195440`.
+210. **Course records**: 11 `cWorldConf` of 0x7C bytes and 18 `cSurfPropCache` of 0x60; the options are at table+0x714.
+     The replay files' playlist and the recorder's are one class, `cHighlightPlaylist`.
 211. **Cameras**: a scene actor is 0x2C bytes (Tricky 0x30); the cue switch has no rider-by-character cases; cue types
      run to 32; no audio wait and no state 3 reset; `CamScene`'s and `CamAnimation`'s constructors take two file
-     pointers (`&D_002C4728`, `&D_002C4730`).
+     pointers (`&gpTrackCameraFile`, `&gpCommonCameraFile`).
 
 ## Added from the clipper and the GS memory layout (2026-12-25)
 
-212. **`func_001C7210` is Tricky's `ClipLineSegment`** and matches; `func_001C8688` is `RenderLineStrip`, `func_001C94B0`
+212. **0x1C7210 is Tricky's `ClipLineSegment`** and matches; 0x1C8688 is `RenderLineStrip`, `ClipPolygonByPlane`
      the triangle clipper. The net matrix is built as `t4Matrix net = Unknown12E0.matrix() * ScreenMatrix.matrix();`.
 213. **A flag test as `andi; sltu`** comes from a small inline `bool testFlag(flags, flag)`; `(x & 2) != 0` becomes a shift.
-214. **`func_001D0DF8`** has no join or swizzle pass, 64 slots (Tricky 80) and two debug dumps of the buckets.
-215. **A grey made from one float** (open): `func_00170BB8`, `func_00170C30` and `func_001C2850` store three zeros, load the
+214. **`layOutMemory`** has no join or swizzle pass, 64 slots (Tricky 80) and two debug dumps of the buckets.
+215. **A grey made from one float** (open): `blankForMovie`, `restoreAfterMovie` and `Init` store three zeros, load the
      first back, copy it to three fields and call `fptoui` once. `main/loadmodules`' constructor does the like.
 
 ## Added from the second pass over near-matches (2026-12-25)
@@ -863,13 +866,13 @@ these first when a ported function is a near-match.
      input in every state it doesn't name.
 239. **Data (2026-12-25)**: `scripts/check_data.py` compares every variable the C++ defines with retail's bytes; run it after
      each change to data. About 116,000 of the defined bytes are buffers that are zero in retail too. The credits text
-     (`D_00281410`) is left out on purpose: it is game text, not code.
+     (`gCreditsText`) is left out on purpose: it is game text, not code.
 240. **Function names from Tricky (2026-12-25)**: a name counts as original only where the two games' functions call the same
      things or have like size. 62 that rest on the class and its method list alone (most of `cMCOverlayManager`, parts of
      `cBXAudio`) are marked `tricky descriptive`: probably right, not confirmed.
 241. **Linking the C++**: `scripts/check_link.py` lists names our C++ uses that nothing defines; `scripts/link_cpp.py
      --stub-missing` links an ELF from the C++ into `out/cpp/` (ignored by git, never run so far). Correct declarations matter
-     there: `gNewRecords`, `D_0027BBFC`, `D_0027BC04` and `D_002795B8` aren't small data, and an identity matrix is written out
+     there: `gNewRecords`, `D_0027BBFC`, `D_0027BC04` and `gAnimBankMan` aren't small data, and an identity matrix is written out
      from constants, not copied from a global.
 242. **Comparing by running**: `scripts/compare_run.py --unit <unit>` or `--all` runs every function that doesn't match against
      retail's. Of 476 game functions 401 agree and 72 differ only weakly (mostly after an invalid pointer); 37 are less than
@@ -889,7 +892,7 @@ these first when a ported function is a near-match.
      with `lui`/`ori` instead of loaded from `.lit4`. Tried on all library units on 2026-12-25: 7 functions of the sound library
      rise and none falls, while in REAL 27 fall and none rises.
 247. **Return types and `volatile` found by sweeping**: a wrapper that returns nothing ends in a tail call; `memcpy` returns `void*`;
-     `func_00208800` returns `long`. Three `volatile`s in `snd_mix.h` were not in the original. One exit (`goto done`, `break`)
+     `spchGetTick` returns `long`. Three `volatile`s in `snd_mix.h` were not in the original. One exit (`goto done`, `break`)
      instead of a `return` inside a loop often matches.
 248. **The rider animation has one player per layer**: `cRiderAnim` for the body and `cHairAnim` for the hair (`ai/boarderanim.h`) where
      Tricky's `cBoarderAnim` plays three layers. What a sequence does at its start, on updates and at its end are objects with one
@@ -922,7 +925,7 @@ these first when a ported function is a near-match.
      plain `static_cast<int>` (`getSpinCmd`, `getGridCell`: 58% and 0% to matching).
 256. **Matrix products are assigned straight from the temporary** (`m = a * b;`), not through a helper of ours that takes a result
      pointer (`playRange`, `turnLightMats`).
-257. **Entry functions pass arguments nobody reads**: `cFE3DScreen::addCommonObjects(int)`, `cPS2MemCard::func_00211DA0(int device)`.
+257. **Entry functions pass arguments nobody reads**: `cFE3DScreen::addCommonObjects(int)`, `cPS2MemCard::GetCardType(int device)`.
      Look for a register every caller loads before the call.
 258. **The sound library takes a pointer to the array element first** (`VOICE* v = &sndgs.voices[voice];`), then reads through it, and
      reads hardware state through its inline accessor at each use, not through a local (`snddrv`: seven functions).
@@ -932,7 +935,7 @@ these first when a ported function is a near-match.
      local taken before the other locals are set (`REAL__MEM_alloc`: `int top = flags & 0x10;`).
 261. **`tmrint` saves the FPU registers with inline asm**: all 32 go through `$2` on the way in and `$18` on the way out.
 262. **A compiled-out ASSERT in each case of a switch keeps real branches** where GCC would otherwise use conditional moves
-     (`cUnknown295E90::AddTexture`). An assertion of ours that retail lacks costs a match just as well (`doFinishEvent`,
+     (`cGraphicsMan::AddTexture`). An assertion of ours that retail lacks costs a match just as well (`doFinishEvent`,
      `fadeInClipState`).
 263. **The C libraries reuse one local for several values** (a parameter clamped in place, one `n` for two loops, a counter that
      becomes a distance): merging two of ours into one gave four matches in the sound library. Check the live ranges first:
@@ -987,8 +990,8 @@ these first when a ported function is a near-match.
 282. **SSX Tricky's shape first** for the camera, the rider's pose, the shadow projection, the results and the snow strips: a rider local,
      one counter, the list's kind as an enum, the scratch matrix written through its members (`updateViews`, `endRace`,
      `CalculateShadowProjection`). A matrix row or a vector copied number by number through a `float *` instead of a constructor
-     (`copyRow`, `t4Matrix::preRotate`, `tUnknown1EC448::getNormal`).
-283. **A value chosen into a local with `?:`, then stored**, instead of a store in each arm (`matrixToAngles`, `func_00166510`). The
+     (`copyRow`, `t4Matrix::preRotate`, `cBoarderModelPart::transformHotSpot`).
+283. **A value chosen into a local with `?:`, then stored**, instead of a store in each arm (`matrixToAngles`, `matrixToAnglesInYZX`). The
      opposite in library code: the same store in both arms, which GCC joins again but counts for the registers (`STREAM_cancelrequest`).
 284. **Pointer and enum types decide what may be moved past a store**: enum fields in the draw state (`SetupDrawState`), typed tables
      on one side and untyped ones on the other (`SNDBANKI_playtimbre`), an `unsigned short *` for the output (`UNDXT_decode`).
@@ -996,12 +999,24 @@ these first when a ported function is a near-match.
      `SNDSTRMI_create`), and a loop entered in its middle (`UNHUFF_decode`).
 286. **States of their own type**: the memory card's state is an enum, the running, widescreen, flipped and filter flags are `tBool`, so
      that a store to an `int` beside them doesn't force another read (`cPS2MemCard::Update`, `cUVScrollNode`, `updateTurn`). A value
-     that retail reads again although nothing was stored is `volatile` (`cUnknown216900`'s Unknown44).
+     that retail reads again although nothing was stored is `volatile` (`cLoadScreen`'s Unknown44).
 287. **Assertions whose constant survives**: `ASSERT(State != 1)` leaves its 1 in the early return's delay slot (the animation bank
      loaders); one after each allocation (`loadCourse`), one on the kind inside a texture getter (`cSnowPuffs::render`).
 288. **Setters and accessors of other classes in line**: `setSaveSize`, `setLoadFileType`, the light matrices, `setColumnWidth`, the
      graphics manager's colour and brightness. `t4Matrix::translate` checks that its vector is a point (w is 1).
-289. **References instead of pointers for vectors** (`func_001BD328`, `setLightMats`, `listGroupsNear`), pairs passed by value through the
+289. **References instead of pointers for vectors** (`setViewFromAngles`, `setLightMats`, `listGroupsNear`), pairs passed by value through the
      stack (`copyObjectTexture`), and speech functions that return `iSPCH_AddEvent`'s result (`SayTrick`).
 290. Two of our functions behaved wrongly until they matched: `startLoadBlocks` skipped loading the riders when the start speech was
      absent, and `setupAnimation` had wrong clip offsets. A partial function that passes `compare_run.py` isn't proven.
+291. **What Tricky's headers declared and this game doesn't have** was removed on 2026-12-27: 458 declarations that nothing
+     used, and the headers `main/gamedata.h`, `ai/animbank.h`, `ai/skelsequence.h`, `ui/overlaydefaults.h`, `ui/uidef.h`,
+     `_Unknown/tu_00201B50.h` and `_Unknown/tu_00203E98.h`. A Tricky unit ported later may miss them: check the class against
+     this game first, then declare what it needs. `ai/player.h` still has Tricky's `cPlayer`; the real one is in `ai/player.cpp`.
+292. **Enumerations differ in their values** more often than in their names: the game modes, the animation banks, the
+     lesson's states, the node signals and the sound box kinds were each checked against the code here. Take Tricky's
+     names and never its numbers.
+293. **Enumerators instead of numbers don't change the code; an enum type instead of `int` can** (point 284). Where it did, the
+     member stays an `int` and the enumerators are used with it.
+294. **Oddities of retail, kept and commented**: `cReplay::reset` links 16 of the pool's 64 highlights though each of 4
+     players may hold 16; `cApplication::setLanguage` passes British for French, and `loadLanguage` ignores its argument;
+     the start-up memory card screen cuts the closing quote off in the text table itself, and its "white" is black.

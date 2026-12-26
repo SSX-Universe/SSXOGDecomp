@@ -1,6 +1,7 @@
 // The load screen ("Loading...") and the flipbook screen (trick book, "%2d OF 50 TRICKS COMPLETED"). SSX
 // Tricky's cFE3DStateTrickBook by role.
 #include "common.h"
+#include "asyncfile.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "render/graphicsman.h"
@@ -52,9 +53,6 @@ extern const char* kTrickBookPictures[];
 extern int gFlipbookHelp[];
 extern int gFlipbookEntries[];
 extern char gTricksCompletedText[];
-int ASYNCFILE_load(const char* name, int flags);
-int ASYNCFILE_release(int handle, void** out, int* size);
-int ASYNCFILE_getstatus(int handle);
 bool isInTweenWindow(float x, float length, float rate);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
@@ -242,7 +240,7 @@ static inline tObjectPair objectsOf(cFE3DScreen* screen, int first, int second)
 
 static inline char* modelOfObject(cFE3DObject* object)
 {
-    int index = object->Instance->UnknownCC;
+    int index = object->Instance->ModelIndex;
     return *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x18)
                                      + index * 8);
 }
@@ -251,10 +249,10 @@ static inline tAddressPair modelsOf(const tObjectPair& objects)
 {
     ASSERT(objects.First);
     ASSERT(objects.First->Instance);
-    ASSERT(objects.First->Instance->UnknownCC);
+    ASSERT(objects.First->Instance->ModelIndex);
     ASSERT(objects.Second);
     ASSERT(objects.Second->Instance);
-    ASSERT(objects.Second->Instance->UnknownCC);
+    ASSERT(objects.Second->Instance->ModelIndex);
     tAddressPair pair;
     pair.First.Pointer = modelOfObject(objects.First);
     pair.Second.Pointer = modelOfObject(objects.Second);
@@ -418,7 +416,7 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
     for (int j = 0; j < 10; j++) {
         cFE3DObject* object = findObject(gTrickPageObjects[j]);
         ASSERT(object);
-        int index = object->Instance->UnknownCC;
+        int index = object->Instance->ModelIndex;
         ASSERT(index >= 0);
         tFlipbookModel* model = getInstanceModel(index);
         ASSERT(model);

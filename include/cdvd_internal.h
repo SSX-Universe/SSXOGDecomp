@@ -87,12 +87,7 @@ extern char D_0034EDC0[];       // the path the directory walk is at
 
 extern "C" {
 char* CDVD_readsector(void);
-unsigned int func_002C9190(const char* name);
 void CDVD_scandir(int sector, int sectors);
-int func_002C9420(const void* a, const void* b);
-int func_002C9440(const void* name, const void* entry);
-int func_002C9460(const void* a, const void* b);
-int func_002C9488(const void* a, const void* b);
 void CDVD_readcallback(int reason);
 void CDVD_issueread(void);
 void CDVD_readerthread(void* arg);
@@ -112,16 +107,9 @@ int sceCdRead(unsigned int sector, unsigned int sectors, void* buffer, tCdReadMo
 int sceCdSync(int mode);
 int sceCdGetError(void);
 int sceCdGetToc(unsigned char* toc);
-int func_002E9660(int media);                              // sets the media mode
-int func_002E9C48(void);                                   // the disc's type
-int func_002E9B98(void);
-int func_002E8538(int priority, void* stack, int size);    // starts the callback thread
 void (*func_002E8380(void (*callback)(int reason)))(int);  // sets the callback; returns the old one
 
 void* memcpy(void* dest, const void* src, unsigned int size);
-void func_002FB5C8(void* base, unsigned int count, unsigned int size, tCdCompare compare); // qsort
-void* func_002FA258(const void* key, const void* base, unsigned int count, unsigned int size,
-                    tCdCompare compare); // bsearch
 }
 
 #endif /* CDVD_INTERNAL_H */

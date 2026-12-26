@@ -478,7 +478,6 @@ public:
     virtual int ResolveMaterial(tPS2Material* material); // slot 33
     virtual int ResolveHashTable(tCourseHashTable* hash); // slot 34
 
-    void* func_002522E0(int index);
 
     /* 0x00 */ cCourseRefMan RefMan; // the tables the data is resolved with
     // vtable pointer at 0x10
@@ -494,20 +493,8 @@ public:
 };
 
 class cCourseResolve_PS2;
-// Resolving the DMA data of the models (unnamed). The first returns a status: 4 without data, 6 for more than 4000
-// models.
-int func_00255DF0(cCourseResolve_PS2* resolve, const tPS2CourseData* data);
-int func_00255E48(cCourseResolve_PS2* resolve, int count, tPS2ModelDMA* models);
-int func_00255EB8(cCourseResolve_PS2* resolve, tPS2ModelDMA* model);
-int func_00255F08(cCourseResolve_PS2* resolve, int count, tPS2HierarchyDMA* hierarchies, int flags);
-int func_00255FF0(cCourseResolve_PS2* resolve, tPS2MeshListDMA* list, int flags);
-int func_00256080(cCourseResolve_PS2* resolve, tPS2MeshDMA* mesh, int flags);
-// Unpack a mesh's VIF packets (unnamed; the second is the variant for flag 0x10).
-void func_00240A98(int data, int a, int b, int c);
-void func_00240C78(int data, int a, int b, int c);
 
 // The debug output of the resolver: compiled out in retail, the call keeps its arguments in the frame.
 void ResolveDebugPrint(const char* format, ...);
-void func_00256100(const char* format, ...);
 
 #endif /* MAIN_COURSERESOLVE_PS2_H */

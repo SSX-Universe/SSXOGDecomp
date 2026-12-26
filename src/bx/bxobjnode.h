@@ -28,6 +28,41 @@ enum tBucket {
     kNumBuckets = 14,
 };
 
+// The types of object node: what a script's command asks for and what a replay frame stores. The type's name and the
+// prefix are SSX 3's, the names are the classes' (as in SSX Tricky, whose numbers are the same up to PARTICLE). The
+// ones
+// with 0x100 are the animated objects.
+enum tObjNodeType {
+    ATYPE_ROLLER = 0,
+    ATYPE_DEBOUNCE = 2,
+    ATYPE_DEAD = 5,
+    ATYPE_COUNTER = 6,
+    ATYPE_BOOST = 7,
+    ATYPE_TIMER = 8,
+    ATYPE_RAIL = 9,
+    ATYPE_UVSCROLL = 10,
+    ATYPE_TEXFLIP = 11,
+    ATYPE_FENCE = 12,
+    ATYPE_FLAG = 13,
+    ATYPE_CRACKED = 14,
+    ATYPE_LAPBOOST = 15,
+    ATYPE_RANDOMBOOST = 16,
+    ATYPE_CROWDBOX = 17,
+    ATYPE_ZBOOST = 18,
+    ATYPE_UVSCROLLTEXFLIP = 19,
+    ATYPE_MESHANIM = 20,
+    ATYPE_TRICKTRIGGER = 21,
+    ATYPE_PARTICLE = 22,
+    ATYPE_SCRIPT = 23,
+    ATYPE_SPLINEPATH = 24,
+    ATYPE_EMITTER = 25,
+    ATYPE_BOARDER = 26,
+    ATYPE_ANIMOBJECT = 0x100,
+    ATYPE_ANIMDELTA = 0x101,
+    ATYPE_ANIMCOMBO = 0x102,
+    ATYPE_ANIMTEXFLIP = 0x103,
+};
+
 // The saved form of a replay block's first word (SSX 3's tFramePtrSave).
 struct tFramePtrSave {
     /* 0x0 */ int Type;
@@ -76,9 +111,9 @@ public:
     void purgeBlock(); // frees the blocks
     void takeFrom(cBxReplayFrame* from); // takes over another frame's blocks
     // replay/replay's copies of three inline functions (they end in a call, so they are not inlined).
-    void func_0019A6B8();
-    void func_0019A6C0();
-    void func_0019A6E8();
+    void beginRead();
+    void beginWrite();
+    void dropBlocks();
     // Descriptive names; the four are inline in retail (write and read repeat them).
     // The room left in a block from the cursor on.
     static int blockRoom(tReplayFrameBlock* block, char* cursor) { return 0x3FC - (cursor - block->Data); }
@@ -120,7 +155,7 @@ public:
 // The saved state of a node with a type, written to the replay as one block. Size 0xC.
 class cBxTypeObjNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int ObjNodeType; // bit 8 is a flag (isAnimObject)
+    /* 0x08 */ int ObjNodeType; // a tObjNodeType; bit 8 is a flag (isAnimObject)
 };
 
 // The saved state of a node with a render sort index. Size 0x10.
@@ -168,7 +203,7 @@ public:
     virtual void update() {}
     virtual void render() {}
     virtual void writeToReplayFrame(cBxReplayFrame* data);
-    virtual int shouldRebound() { return ObjNodeType != 0; } // slot 10
+    virtual int shouldRebound() { return ObjNodeType != ATYPE_ROLLER; } // slot 10
     virtual int getInstance() { return 0; }                // slot 11; cControllerNode returns its instance
 
     bool isType(int type) { return ObjNodeType == type; }

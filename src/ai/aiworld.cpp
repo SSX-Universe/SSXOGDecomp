@@ -156,7 +156,7 @@ void resetCourseObjects(cAIWorld* world)
                         flags |= 2;
                         inst->m_iFlags = flags;
                         if (!(flags & 1)) {
-                            reinterpret_cast<tWorldModelEntry*>(gCourseData.Models)[inst->UnknownCC].Model->Flags |= 1;
+                            reinterpret_cast<tWorldModelEntry*>(gCourseData.Models)[inst->ModelIndex].Model->Flags |= 1;
                         }
                         if (inst->m_pActiveNode) {
                             delete inst->m_pActiveNode;

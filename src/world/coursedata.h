@@ -233,7 +233,7 @@ public:
     /* 0xADC */ int UnknownADC;
     /* 0xAE0 */ int FirstLightmap; // the texture number of the first image of the course's light map file
     /* 0xAE4 */ int NumGroups;
-    /* 0xAE8 */ struct tUnknown165520* SoundBoxes;
+    /* 0xAE8 */ struct tSoundBoxGrid* SoundBoxes;
 };
 extern cCourseData gCourseData;
 

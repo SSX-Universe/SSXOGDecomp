@@ -390,10 +390,10 @@ float EA::Math::fATan(float x)
 }
 #endif
 
-INCLUDE_ASM("bx/math3d", func_00218640__FRC5tquatT0);
+INCLUDE_ASM("bx/math3d", math3dMultiplyQuats__FRC5tquatT0);
 #ifdef SKIP_ASM
 // The product a * b, the same code as multiplyQuats (this file's copy of the inline; calls go to that one).
-tquat func_00218640(const tquat& a, const tquat& b)
+tquat math3dMultiplyQuats(const tquat& a, const tquat& b)
 {
     tquat result(a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z,
                  a.W * b.X + a.X * b.W + a.Y * b.Z - a.Z * b.Y,
