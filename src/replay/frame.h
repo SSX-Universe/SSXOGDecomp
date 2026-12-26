@@ -14,7 +14,7 @@ class cReplayFrame : public cBxReplayFrame {
 public:
     cReplayFrame()
     {
-        HoldCount = 0;
+        HoldCount = kFalse;
         FrameType = 0;
     }
     ~cReplayFrame();
@@ -23,7 +23,7 @@ public:
 
     /* 0x28 */ cReplayFrame* Next;
     /* 0x2C */ cReplayFrame* Prev;
-    /* 0x30 */ int HoldCount; // descriptive name
+    /* 0x30 */ tBool HoldCount; // descriptive name; only ever 0 or 1
     /* 0x34 */ int FrameType;
     /* 0x38 */ unsigned int FrameStartTick; // the tick the frame starts at
 

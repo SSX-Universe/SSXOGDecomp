@@ -144,7 +144,7 @@ cReplayFrame* cReplay::allocReplayFrame()
     ASSERT(FreeFrames != 0);
     cReplayFrame* frame = FreeFrames;
     FreeFrames = frame->Next;
-    frame->HoldCount = 0;
+    frame->HoldCount = kFalse;
     frame->Next = 0;
     frame->Prev = 0;
     return frame;

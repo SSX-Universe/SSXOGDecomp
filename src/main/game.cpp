@@ -367,9 +367,7 @@ void cGame::Init()
     CourseIndex = D_002852F8.findCourse(D_0027B810.Track);
     WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
     initCourseConfigs(WorldConf);
-    int course = bracket(0, gGameData.getTrack(), 10);
-    ASSERT((unsigned int)course < 11);
-    CourseConf = &WorldConf->Configs[course];
+    CourseConf = WorldConf->getConfig(bracket(0, gGameData.getTrack(), 10));
     ClearColour = tRGB(CourseConf->ScreenColour[0] / 255.0f, CourseConf->ScreenColour[1] / 255.0f,
                      CourseConf->ScreenColour[2] / 255.0f);
     initWorld(AIWorld);
