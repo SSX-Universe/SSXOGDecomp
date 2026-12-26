@@ -88,7 +88,7 @@ cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor
     }
     char file[0x100];
     sprintf(file, "%s%s", path, mPathData);
-    SoundSys->Unknown_2(FILE_size(file) <= 0x2000, "FILE_size(filename) <= MAXMPFSIZE",
+    SoundSys->SndAssert(FILE_size(file) <= 0x2000, "FILE_size(filename) <= MAXMPFSIZE",
                           "source/sound/newsound/musicsys.cpp", 84);
     FILE_loadat(file, mPathFile, sizeof(mPathFile));
     sprintf(file, "%s%s", path, mMusData);
@@ -100,6 +100,7 @@ cMusicStream::cMusicStream(const char* path, const char* name, cMonitor* monitor
 
 INCLUDE_ASM("sound/musicsys", _$_12cMusicStream);
 #ifdef SKIP_ASM
+// Stops the song and drops its loop bank.
 cMusicStream::~cMusicStream()
 {
     gMusicSys->ASYNCSYS_Cancel(mBank);
@@ -115,6 +116,7 @@ cMusicStream::~cMusicStream()
 
 INCLUDE_ASM("sound/musicsys", Pause__12cMusicStream);
 #ifdef SKIP_ASM
+// Stops playback by setting the pitch to zero.
 void cMusicStream::Pause()
 {
     SNDSTRM_pitchmult(SNDGRAPH_getstream(mHandle), 0);
@@ -123,6 +125,7 @@ void cMusicStream::Pause()
 
 INCLUDE_ASM("sound/musicsys", Resume__12cMusicStream);
 #ifdef SKIP_ASM
+// Restores the normal pitch.
 void cMusicStream::Resume()
 {
     SNDSTRM_pitchmult(SNDGRAPH_getstream(mHandle), 0x1000);
@@ -131,6 +134,7 @@ void cMusicStream::Resume()
 
 INCLUDE_ASM("sound/musicsys", sendEvent__12cMusicStreami);
 #ifdef SKIP_ASM
+// Asks the song's graph (PathFinder) for the section of an event, when the music gets to a place where it can change.
 void cMusicStream::sendEvent(int value)
 {
     SNDGRAPH_jump(mHandle, value, 0);
@@ -139,6 +143,7 @@ void cMusicStream::sendEvent(int value)
 
 INCLUDE_ASM("sound/musicsys", sendUrgentEvent__12cMusicStreami);
 #ifdef SKIP_ASM
+// The same as sendEvent, but at once.
 void cMusicStream::sendUrgentEvent(int value)
 {
     SNDGRAPH_gotokey(mHandle, value);
@@ -147,6 +152,7 @@ void cMusicStream::sendUrgentEvent(int value)
 
 INCLUDE_ASM("sound/musicsys", SetControl__12cMusicStreami);
 #ifdef SKIP_ASM
+// Sets the control value (0 to 99) that the song's graph chooses its sections by.
 void cMusicStream::SetControl(int value)
 {
     SNDGRAPH_setkey(mHandle, value);
@@ -155,6 +161,7 @@ void cMusicStream::SetControl(int value)
 
 INCLUDE_ASM("sound/musicsys", SetLatency__12cMusicStreami);
 #ifdef SKIP_ASM
+// Sets how far ahead the player decides.
 void cMusicStream::SetLatency(int value)
 {
     SNDGRAPH_setleadtime(mHandle, value);
@@ -163,6 +170,7 @@ void cMusicStream::SetLatency(int value)
 
 INCLUDE_ASM("sound/musicsys", updateVolume__12cMusicStream);
 #ifdef SKIP_ASM
+// Applies the volume control and the levels, unless the song is fading out.
 void cMusicStream::updateVolume()
 {
     if (mFadingOut == 0) {
@@ -191,6 +199,7 @@ void cMusicStream::FadeOut(float seconds)
 
 INCLUDE_ASM("sound/musicsys", GetRandomBank__12cMusicStream);
 #ifdef SKIP_ASM
+// One of the song's loop banks.
 int cMusicStream::GetRandomBank()
 {
     return SoundSys->SndRand() % mNumBankData;
@@ -199,6 +208,7 @@ int cMusicStream::GetRandomBank()
 
 INCLUDE_ASM("sound/musicsys", pickPhraseOffset__12cMusicStream);
 #ifdef SKIP_ASM
+// The first patch of one of the loop bank's phrases.
 int cMusicStream::pickPhraseOffset()
 {
     return (SoundSys->SndRand() % mPhrasesPerBank) * mPhraseAlign;
@@ -207,6 +217,7 @@ int cMusicStream::pickPhraseOffset()
 
 INCLUDE_ASM("sound/musicsys", getPlayingNode__12cMusicStream);
 #ifdef SKIP_ASM
+// The section of the graph that plays now.
 int cMusicStream::getPlayingNode()
 {
     int info[4];
@@ -235,6 +246,7 @@ void cMusicStream::GetRequestStatus(SNDREQUESTSTATUS* status)
 
 INCLUDE_ASM("sound/musicsys", GetCurrentTime__12cMusicStream);
 #ifdef SKIP_ASM
+// How far the section is, in milliseconds.
 float cMusicStream::GetCurrentTime()
 {
     SNDREQUESTSTATUS status;
@@ -248,6 +260,7 @@ float cMusicStream::GetCurrentTime()
 
 INCLUDE_ASM("sound/musicsys", GetTimeToEnd__12cMusicStream);
 #ifdef SKIP_ASM
+// How much of the section is left; a bar when it isn't playing.
 float cMusicStream::GetTimeToEnd()
 {
     SNDREQUESTSTATUS status;
@@ -261,6 +274,7 @@ float cMusicStream::GetTimeToEnd()
 
 INCLUDE_ASM("sound/musicsys", GetBeatLength__12cMusicStream);
 #ifdef SKIP_ASM
+// All in milliseconds.
 float cMusicStream::GetBeatLength()
 {
     return 60.0f / mBPM * 1000.0f;
@@ -315,6 +329,7 @@ int cMusicStream::IsLoopBankBusy(cBankManager* banks)
 
 INCLUDE_ASM("sound/musicsys", ApplyDelay__12cMusicStreamP9cMusicSys);
 #ifdef SKIP_ASM
+// Gives the sound being opened the song's echo.
 void cMusicStream::ApplyDelay(cMusicSys* sys)
 {
     sys->mDelay[sys->mInst].mCount = mDelayCount;
@@ -367,6 +382,7 @@ cMusicSys::~cMusicSys()
 
 INCLUDE_ASM("sound/musicsys", SetSectionSongs__9cMusicSysPCc);
 #ifdef SKIP_ASM
+// Lets only the songs play that musicmap.inf lists for the course, or the first song if there are none.
 void cMusicSys::SetSectionSongs(const char* section)
 {
     FileParser file("data/config/musicmap.inf", 0x10);
@@ -449,6 +465,7 @@ void cMusicSys::MUSIC_Resume()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_Stop__9cMusicSys);
 #ifdef SKIP_ASM
+// Stops the song and its beats.
 void cMusicSys::MUSIC_Stop()
 {
     MONITOR_DestroyAll(static_cast<tMonitorCallback>(&cMusicSys::MUSIC_BeatMonitorCallback));
@@ -522,6 +539,7 @@ void cMusicSys::MUSIC_FadeOut(float seconds)
 
 INCLUDE_ASM("sound/musicsys", getNumActiveSongs__9cMusicSys);
 #ifdef SKIP_ASM
+// How many songs may play.
 int cMusicSys::getNumActiveSongs()
 {
     int count = 0;
@@ -536,6 +554,7 @@ int cMusicSys::getNumActiveSongs()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_SelectSong__9cMusicSysi);
 #ifdef SKIP_ASM
+// The count-th of the songs that may play.
 void cMusicSys::MUSIC_SelectSong(int count)
 {
     CurrentSong = -1;
@@ -550,6 +569,7 @@ void cMusicSys::MUSIC_SelectSong(int count)
 
 INCLUDE_ASM("sound/musicsys", MUSIC_PrevSong__9cMusicSys);
 #ifdef SKIP_ASM
+// The song before, of those that may play.
 void cMusicSys::MUSIC_PrevSong()
 {
     do {
@@ -563,6 +583,7 @@ void cMusicSys::MUSIC_PrevSong()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_NextSong__9cMusicSys);
 #ifdef SKIP_ASM
+// The next one.
 void cMusicSys::MUSIC_NextSong()
 {
     do {
@@ -586,6 +607,7 @@ void cMusicSys::updateVolume()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_LoadLoopBank__9cMusicSys);
 #ifdef SKIP_ASM
+// Loads one of the song's loop banks at random; a song with a single one keeps it.
 
 void cMusicSys::MUSIC_LoadLoopBank()
 {
@@ -608,6 +630,7 @@ void cMusicSys::MUSIC_LoadLoopBank()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_StartBeatMonitor__9cMusicSys);
 #ifdef SKIP_ASM
+// Starts the beats that play over the music during a jump, as soon as their bank is there.
 void cMusicSys::MUSIC_StartBeatMonitor()
 {
     cMusicStream* stream = mSongInstance;
@@ -620,6 +643,7 @@ void cMusicSys::MUSIC_StartBeatMonitor()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_StopBeatMonitor__9cMusicSys);
 #ifdef SKIP_ASM
+// Ends the beats.
 void cMusicSys::MUSIC_StopBeatMonitor()
 {
     if (mSongInstance) {
@@ -640,6 +664,7 @@ int cMusicSys::MUSIC_BeatCallback(cMonitorInstance* instance)
 
 INCLUDE_ASM("sound/musicsys", MUSIC_QueueBeat__9cMusicSysP12cMusicStream);
 #ifdef SKIP_ASM
+// Plays a phrase of the loop bank, a beat at a time, from the song's next beat on.
 void cMusicSys::MUSIC_QueueBeat(cMusicStream* stream)
 {
     if (mSongInstance) {
@@ -663,6 +688,7 @@ void cMusicSys::MUSIC_ClearBeatMonitor()
 
 INCLUDE_ASM("sound/musicsys", MUSIC_BeatMonitorCallback__9cMusicSysP16cMonitorInstance);
 #ifdef SKIP_ASM
+// Waits for the loop bank, then starts the beats; gives up if there is none.
 int cMusicSys::MUSIC_BeatMonitorCallback(cMonitorInstance* instance)
 {
     cMusicStream* stream = mSongInstance;
@@ -682,6 +708,7 @@ int cMusicSys::MUSIC_BeatMonitorCallback(cMonitorInstance* instance)
 
 INCLUDE_ASM("sound/musicsys", MUSIC_LoopBankFreeCallback__9cMusicSysP16cMonitorInstance);
 #ifdef SKIP_ASM
+// Waits until the loop bank is silent; one time in four another one is loaded then.
 int cMusicSys::MUSIC_LoopBankFreeCallback(cMonitorInstance* instance)
 {
     if (BANK_InUse(mSongInstance->mBank)) {

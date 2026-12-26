@@ -835,7 +835,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         break;
     case 4:
         ASSERT(!ai.IsLoading);
-        gpBXAudio->SetAudioUpdateState(5);
+        gpBXAudio->SetAudioUpdateState(PRECOUNT_UPDATE);
         if (pressed) {
             gpBXAudio->STREAM_Purge(2);
             gpBXAudio->ClearAndPurge(0);

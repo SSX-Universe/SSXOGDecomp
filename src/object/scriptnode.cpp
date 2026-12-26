@@ -229,7 +229,7 @@ int cScriptNode::runCommand()
         break;
     case 11:
         if (Instance->m_pActiveNode) {
-            gpBXAudio->func_001FEAF8(Instance, command->Args[0].Integer);
+            gpBXAudio->AskInstanceBounds(Instance, command->Args[0].Integer);
         }
         break;
     case kScript_ResetRider:

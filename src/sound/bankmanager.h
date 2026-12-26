@@ -26,7 +26,7 @@ public:
     ~cBankInstance();
     void OnBeginAsyncLoad();
     // What the bank is checked against while it is in use ("bankvalid"); always 0 in this build. (Unnamed.)
-    int func_001F44F8();
+    int GetChecksum();
     // Gives the loaded file to the sound library. A bank whose header can be moved gets a copy of it under
     // memflags and the file is freed; otherwise the file itself is kept. (Unnamed.)
     void AddBank(void* Data, int memflags, int size);
@@ -41,7 +41,7 @@ public:
     /* 0x08 */ int mKeepData; // descriptive name: set when the file's own block is the bank's data, which Unload then leaves alone
     /* 0x0C */ char* mpMainMemData;
     /* 0x10 */ int mMainMemDataSize;
-    /* 0x14 */ int mChecksum; // descriptive name: what func_001F44F8 returned when the bank was loaded
+    /* 0x14 */ int mChecksum; // descriptive name: what GetChecksum returned when the bank was loaded
     /* 0x18 */ char Unknown18[0x4];
 };
 

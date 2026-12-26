@@ -2360,7 +2360,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
             }
             int value = static_cast<int>(gpBXAudio->MasterVolume * 50.0f);
             if (item->Value != value) {
-                gpBXAudio->PlayVolumeTick(2);
+                gpBXAudio->PlayVolumeTick(kVolume_Master);
             }
             item->Value = value;
             return;
@@ -2373,7 +2373,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
             }
             int value = static_cast<int>(gpBXAudio->MusicVolume * 50.0f);
             if (item->Value != value) {
-                gpBXAudio->PlayVolumeTick(5);
+                gpBXAudio->PlayVolumeTick(kVolume_Music);
             }
             item->Value = value;
             return;
@@ -2386,7 +2386,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
             }
             int value = static_cast<int>(gpBXAudio->SpeechVolume * 50.0f);
             if (item->Value != value) {
-                gpBXAudio->PlayVolumeTick(3);
+                gpBXAudio->PlayVolumeTick(kVolume_Speech);
             }
             item->Value = value;
             return;
@@ -2399,7 +2399,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
             }
             int value = static_cast<int>(gpBXAudio->SFXVolume * 50.0f);
             if (item->Value != value) {
-                gpBXAudio->PlayVolumeTick(4);
+                gpBXAudio->PlayVolumeTick(kVolume_SFX);
             }
             item->Value = value;
             return;

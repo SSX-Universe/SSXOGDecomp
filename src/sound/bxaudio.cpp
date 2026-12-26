@@ -25,6 +25,8 @@ void* libc__memcpy(void* dest, const void* src, int size);
 }
 
 #include "main/gametable.h"
+#include "main/lessonman.h"
+#include "_Unknown/tu_001650F8.h"
 
 // SSX Tricky's names; only the values this game's code was seen to share.
 enum tBoardOp {
@@ -50,6 +52,15 @@ enum tBoardOp {
     BOARD_OP_ASSIGN_VOL = 19,
     BOARD_OP_ASSIGN_BEND = 20,
     BOARD_OP_END = 127,
+};
+
+// Descriptive names, after the words of data/config/snow.inf: what BOARD_OP_LOAD loads.
+enum tBoardSource {
+    kBoardSource_Slip = 0,
+    kBoardSource_Dig = 1,
+    kBoardSource_Lean = 2,
+    kBoardSource_Board = 3,
+    kBoardSource_Bend = 4
 };
 
 // SSX Tricky's names; only the values this game's code was seen to share.
@@ -89,36 +100,6 @@ static inline const t4Matrix& checkAligned(const t4Matrix& m)
     return m;
 }
 
-// What a course keeps at 0x8 (main/game.h does not declare it yet).
-struct tAudioGameCourse {
-    /* 0x00 */ char Unknown00[0x8];
-    /* 0x08 */ int Unknown08; // the course
-};
-
-// A sound placed in the world, which PlayEmitterSound plays (unnamed).
-struct tAudioEmitter {
-    /* 0x00 */ char Unknown00[0x38];
-    /* 0x38 */ short Unknown38; // the bank, or from 0x84 on one of the named banks
-    /* 0x3A */ short Unknown3A; // the patch
-    /* 0x3C */ char Unknown3C[0x14];
-    /* 0x50 */ float Unknown50; // how far it is heard, in centimetres
-    /* 0x54 */ char Unknown54;
-    /* 0x55 */ unsigned char Unknown55; // the volume
-    /* 0x56 */ char Unknown56[2];
-    /* 0x58 */ signed char Unknown58; // set when it is placed
-    bool isPlaced() const { return Unknown58 == 1; } // descriptive name
-};
-
-// What the game keeps at 0x2C leads to a rider; only these members are used here.
-struct tAudioUnknownGame2C {
-    /* 0x00 */ char Unknown00[0x40];
-    /* 0x40 */ cBoarder* Unknown40;
-};
-struct tAudioRiderCharacter {
-    /* 0x00 */ char Unknown00[0x24];
-    /* 0x24 */ int Unknown24; // which character the rider is
-};
-
 struct tAudioUnknown2044C8 {
     ~tAudioUnknown2044C8();
 
@@ -126,6 +107,41 @@ struct tAudioUnknown2044C8 {
     /* 0x4 */ char* Unknown04;
 };
 
+
+// Descriptive names: a sound box's bank from the first of these on is one of the course's SWAP banks, by its number in
+// BankNames.
+enum { kNamedBank_Test = 0x80, kNamedBank_First = 0x84 };
+
+// Descriptive names, after what plays them: the sounds of the front end's bank.
+enum tFrontEndBankSound {
+    kFrontEndSound_CharacterMove = 0x11,
+    kFrontEndSound_ValueLimit = 0x12,
+    kFrontEndSound_Move = 0x14,
+    kFrontEndSound_VoiceSample = 0x15,
+    kFrontEndSound_Forward = 0x20, // and back
+    kFrontEndSound_FlipbookOpen = 0x40
+};
+
+// Descriptive names, after what uses them: the curves of kSoundCurves. They turn a speed into a volume or a bend.
+enum tSoundCurveId {
+    kSoundCurve_PlayerLand = 0,
+    kSoundCurve_AILand = 1,
+    kSoundCurve_Collision = 2,
+    kSoundCurve_RiderHit = 3,
+    kSoundCurve_Wind = 4,
+    kSoundCurve_ChatterVolume = 5,
+    kSoundCurve_ChatterBend = 6
+};
+
+// Descriptive name: how long the same rider or object makes no second sound, in hundredths of a second.
+enum { kSoundRepeatDelay = 50 };
+
+// Descriptive names: what mPlayHistory holds besides riders and instances.
+enum tPlayHistoryKey { kPlayHistory_Finish = 0, kPlayHistory_Restart = 1 };
+
+// Descriptive names: the tracks of a course's ambience file (data/config/intromus.inf). After four of the first eight
+// come the next eight while the riders wait, and the last ends it.
+enum { kAmbienceTrack_Waiting = 8, kNumWaitingTracks = 8, kAmbienceTrack_End = 16 };
 
 // Descriptive names: makes a string lower case.
 static inline char toLower(char c)
@@ -168,7 +184,7 @@ static inline cReplay* getReplay()
 }
 
 // The sound code's assertion (slot 2 of cSoundSys, empty in cBXAudio).
-#define BXAUDIO_ASSERT(cond, line) SoundSys->Unknown_2(cond, #cond, "source/sound/newsound/bxaudio.cpp", line)
+#define BXAUDIO_ASSERT(cond, line) SoundSys->SndAssert(cond, #cond, "source/sound/newsound/bxaudio.cpp", line)
 
 #define BXAUDIO_CLAMP(value, low, high) SNDOPTS_FMAX(SNDOPTS_MIN(value, high), low)
 // Descriptive name: value of range, on a volume's scale of 0 to 127.
@@ -177,10 +193,11 @@ static inline cReplay* getReplay()
 
 INCLUDE_ASM("sound/bxaudio", SSXAUDIO_Init__Fv);
 #ifdef SKIP_ASM
+// Makes the sound system.
 void SSXAUDIO_Init()
 {
     if (gpBXAudio == 0) {
-        gpBXAudio = new ("BXAudioSystem", 0x80000040) cBXAudio(7, 4);
+        gpBXAudio = new ("BXAudioSystem", 0x80000040) cBXAudio(SOUND_BANK_COUNT, SOUND_STREAM_COUNT);
     }
 }
 #endif
@@ -197,11 +214,11 @@ void SSXAUDIO_DeInit()
 INCLUDE_ASM("sound/bxaudio", __8cBXAudioii);
 #ifdef SKIP_ASM
 cBXAudio::cBXAudio(int MaxBanks, int numStreams)
-    : cController(MaxBanks, numStreams), mAudioPaused(0), AmbienceMem(0), mPlayHistory(0x50), mAudioUpdateState(0),
+    : cController(MaxBanks, numStreams), mAudioPaused(0), AmbienceMem(0), mPlayHistory(0x50), mAudioUpdateState(DEFAULT_UPDATE),
       mTurboRef(0)
 {
     SetMasterVolume(10.0f / 11.0f);
-    mPreset = 0;
+    mPreset = kSoundPreset_All;
     SetPreset(mPreset);
 }
 #endif
@@ -296,6 +313,7 @@ float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opt
 
 INCLUDE_ASM("sound/bxaudio", SFX_Play2D__8cBXAudioii);
 #ifdef SKIP_ASM
+// Plays a sound that comes from no place, at the sound effects' volume.
 int cBXAudio::SFX_Play2D(int Bank, int Patch)
 {
     SFX_Begin(Bank, Patch);
@@ -333,46 +351,46 @@ void cBXAudio::Update(float time)
     }
     UpdateJumpFade();
     switch (mAudioUpdateState) {
-    case 2:
-        if (STREAM_Requests(2) < 4) {
-            SetAudioUpdateState(3);
+    case MUSIC_UPDATE:
+        if (STREAM_Requests(SOUND_STREAM_AMBIENCE) < 4) {
+            SetAudioUpdateState(PREGAME_UPDATE);
         }
         return;
-    case 3:
-        if (SPCH_GetEventCount(0) < 2) {
+    case PREGAME_UPDATE:
+        if (SPCH_GetEventCount(SPEECH_NARRATOR) < 2) {
             SayRoundIntro();
             SayTrackIntro();
         }
-        if (STREAM_Requests(2) < 2) {
-            int track = (SndRand() & 0x7FFF) * 8 / 0x7FFF + 8;
+        if (STREAM_Requests(SOUND_STREAM_AMBIENCE) < 2) {
+            int track = (SndRand() & 0x7FFF) * kNumWaitingTracks / 0x7FFF + kAmbienceTrack_Waiting;
             if (gGameData.Roster.Track == kVenueUntracked) {
-                track = UnknownA421C++;
-                if (UnknownA421C >= 16) {
-                    UnknownA421C = 0;
+                track = NextAmbienceTrack++;
+                if (NextAmbienceTrack >= 16) {
+                    NextAmbienceTrack = 0;
                 }
             }
-            STREAM_Queue(2, 0, track, 0);
+            STREAM_Queue(SOUND_STREAM_AMBIENCE, 0, track, 0);
         }
         return;
-    case 4:
-        if (SPCH_GetEventCount(0) < 2) {
+    case PRERACE_UPDATE:
+        if (SPCH_GetEventCount(SPEECH_NARRATOR) < 2) {
             SayRoundIntro();
             SayTrackIntro();
         }
-        if (STREAM_Requests(2) < 2) {
-            int track = (SndRand() & 0x7FFF) * 8 / 0x7FFF + 8;
+        if (STREAM_Requests(SOUND_STREAM_AMBIENCE) < 2) {
+            int track = (SndRand() & 0x7FFF) * kNumWaitingTracks / 0x7FFF + kAmbienceTrack_Waiting;
             if (gGameData.Roster.Track == kVenueUntracked) {
-                track = UnknownA421C++;
-                if (UnknownA421C >= 16) {
-                    UnknownA421C = 0;
+                track = NextAmbienceTrack++;
+                if (NextAmbienceTrack >= 16) {
+                    NextAmbienceTrack = 0;
                 }
             }
-            STREAM_Queue(2, 0, track, 0);
+            STREAM_Queue(SOUND_STREAM_AMBIENCE, 0, track, 0);
         }
         return;
-    case 5:
+    case PRECOUNT_UPDATE:
         return;
-    case 6: {
+    case INGAME_UPDATE: {
         int numRiders = gApplication.getGame()->AI->getNumRiders();
         if (numRiders >= 2) {
             int level = 99 - (GetFocusRider()->RaceRanking - 1) * 99 / (numRiders - 1);
@@ -394,19 +412,20 @@ void cBXAudio::Update(float time)
 
 INCLUDE_ASM("sound/bxaudio", FrontEndLoad__8cBXAudio);
 #ifdef SKIP_ASM
+// Starts the menus' sound: their two banks, the narrator and the music.
 void cBXAudio::FrontEndLoad()
 {
     BeatVolume = MusicVolume;
-    UnknownA4224 = -1;
-    SetAudioUpdateState(1);
+    CharacterMoveHandle = -1;
+    SetAudioUpdateState(FE_UPDATE);
     gMusicVolumeScale = 1.0f;
     gSfxVolumeScale = 1.0f;
-    BANK_SyncLoad(0, "|data\\audio\\zbxfe.bnk", 0x10);
-    BANK_SyncLoad(5, "|data\\audio\\charspfe.bnk", 0x10);
+    BANK_SyncLoad(SOUND_BANK_FRONT_END, "|data\\audio\\zbxfe.bnk", 0x10);
+    BANK_SyncLoad(SOUND_BANK_CHARACTER, "|data\\audio\\charspfe.bnk", 0x10);
     SPEECH_Init();
-    SPEECH_CreateChannel(0, 0, "FE", &SpeechVolume, -1);
-    SPEECH_SetSync(0, 0);
-    MUSIC_Play("MENU", 6, &MusicVolume);
+    SPEECH_CreateChannel(SPEECH_NARRATOR, SOUND_STREAM_NARRATOR, "FE", &SpeechVolume, -1);
+    SPEECH_SetSync(SPEECH_NARRATOR, 0);
+    MUSIC_Play("MENU", SOUND_BANK_MUSIC, &MusicVolume);
     sendUrgentEvent(0);
     ResumeAudio();
 }
@@ -424,29 +443,31 @@ INCLUDE_ASM("sound/bxaudio", isNarratorDone__8cBXAudio);
 #ifdef SKIP_ASM
 int cBXAudio::isNarratorDone()
 {
-    return STREAM_Requests(0) == 0;
+    return STREAM_Requests(SOUND_STREAM_NARRATOR) == 0;
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", FrontEndPurge__8cBXAudio);
 #ifdef SKIP_ASM
+// Ends the menus' sound.
 void cBXAudio::FrontEndPurge()
 {
     MUSIC_Stop();
     SPEECH_Deinit();
-    SetAudioUpdateState(0);
+    SetAudioUpdateState(DEFAULT_UPDATE);
     ASYNCSYS_CancelCurrent();
-    BANK_UnLoad(6);
-    BANK_UnLoad(5);
-    BANK_UnLoad(0);
+    BANK_UnLoad(SOUND_BANK_MUSIC);
+    BANK_UnLoad(SOUND_BANK_CHARACTER);
+    BANK_UnLoad(SOUND_BANK_FRONT_END);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", BeginWind__8cBXAudio);
 #ifdef SKIP_ASM
+// Starts the wind, silent; HandleWind sets its volume.
 void cBXAudio::BeginWind()
 {
-    SFX_Begin(1, 0x70);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Wind);
     mWindVolume = 0.0f;
     OPTS_VolControl(&mWindVolume);
     OPTS_Callback(reinterpret_cast<tSndPlayCallback>(&cBXAudio::HandleWind));
@@ -497,17 +518,18 @@ int cBXAudio::Surface(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", SetAudioUpdateState__8cBXAudioi);
 #ifdef SKIP_ASM
+// Entering PREGAME_UPDATE starts the announcer's introduction, PRECOUNT_UPDATE the ambience's last track.
 void cBXAudio::SetAudioUpdateState(int value)
 {
     if (mAudioUpdateState != value) {
         mAudioUpdateState = value;
         switch (value) {
-        case 3:
+        case PREGAME_UPDATE:
             SayEventIntro();
-            SPEECH_Play(0);
+            SPEECH_Play(SPEECH_NARRATOR);
             break;
-        case 5:
-            STREAM_Queue(2, 0, 0x10, 0);
+        case PRECOUNT_UPDATE:
+            STREAM_Queue(SOUND_STREAM_AMBIENCE, 0, kAmbienceTrack_End, 0);
             break;
         }
     }
@@ -516,6 +538,7 @@ void cBXAudio::SetAudioUpdateState(int value)
 
 INCLUDE_ASM("sound/bxaudio", CameraInRange__8cBXAudioRC8t4Vectorf);
 #ifdef SKIP_ASM
+// Whether a view's camera is at most Dist metres from the point.
 int cBXAudio::CameraInRange(const t4Vector& Pos, float Dist)
 {
     float rangeSq = Dist * 100.0f;
@@ -535,6 +558,7 @@ int cBXAudio::CameraInRange(const t4Vector& Pos, float Dist)
 
 INCLUDE_ASM("sound/bxaudio", InCameraView__8cBXAudioRC8t4Vectorf);
 #ifdef SKIP_ASM
+// The same, but only for a camera above the point.
 int cBXAudio::InCameraView(const t4Vector& Pos, float Dist)
 {
     float rangeSq = Dist * 100.0f;
@@ -555,6 +579,7 @@ int cBXAudio::InCameraView(const t4Vector& Pos, float Dist)
 
 INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioP6t4vect);
 #ifdef SKIP_ASM
+// Which of the first two views' cameras is nearer to the point.
 int cBXAudio::GetClosestCamera(t4vect* Pos)
 {
     const t4Vector& pos = *static_cast<t4Vector*>(Pos);
@@ -575,6 +600,7 @@ int cBXAudio::GetClosestCamera(t4vect* Pos)
 
 INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioPC8cBoarder);
 #ifdef SKIP_ASM
+// The view that hears a rider: a player's own, else the nearest.
 int cBXAudio::GetClosestCamera(const cBoarder* rider)
 {
     if (rider->Driver == kDriver_Player) {
@@ -589,10 +615,11 @@ int cBXAudio::GetClosestCamera(const cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", BeginChatter__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// Starts the board's chatter for a player, silent; HandleChatter sets it.
 void cBXAudio::BeginChatter(cBoarder* rider)
 {
     if (rider->Driver == kDriver_Player) {
-        SFX_Begin(1, 0);
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Chatter);
         OPTS_Vol(0);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
@@ -608,10 +635,11 @@ void cBXAudio::BeginChatter(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", BeginGlide__8cBXAudioP8cBoarderi);
 #ifdef SKIP_ASM
+// Starts the sound of the board on a surface: a computer rider's is another one and heard from further off.
 void cBXAudio::BeginGlide(cBoarder* rider, int surface)
 {
     if (rider->Driver == kDriver_Player) {
-        SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_PlayerGlide);
+        SFX_Begin(SOUND_BANK_MAIN, surface * kBoardSoundsPerSurface + kBoardSound_PlayerGlide);
         OPTS_Vol(0);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
@@ -622,7 +650,7 @@ void cBXAudio::BeginGlide(cBoarder* rider, int surface)
         OPTS_Radius(45.0f);
         SFX_End();
     } else {
-        SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_AIGlide);
+        SFX_Begin(SOUND_BANK_MAIN, surface * kBoardSoundsPerSurface + kBoardSound_AIGlide);
         OPTS_Vol(0);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
@@ -637,10 +665,11 @@ void cBXAudio::BeginGlide(cBoarder* rider, int surface)
 
 INCLUDE_ASM("sound/bxaudio", BeginCarve__8cBXAudioP8cBoarderi);
 #ifdef SKIP_ASM
+// Starts the sound of the edges on a surface, for players only.
 void cBXAudio::BeginCarve(cBoarder* rider, int surface)
 {
     if (rider->Driver == kDriver_Player) {
-        SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_Carve);
+        SFX_Begin(SOUND_BANK_MAIN, surface * kBoardSoundsPerSurface + kBoardSound_Carve);
         OPTS_Vol(0);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
@@ -656,6 +685,7 @@ void cBXAudio::BeginCarve(cBoarder* rider, int surface)
 
 INCLUDE_ASM("sound/bxaudio", BeginAllRiderSound__8cBXAudio);
 #ifdef SKIP_ASM
+// Starts every rider's board sounds, and the wind.
 void cBXAudio::BeginAllRiderSound()
 {
     StopAllRiderSounds();
@@ -668,6 +698,7 @@ void cBXAudio::BeginAllRiderSound()
 
 INCLUDE_ASM("sound/bxaudio", BeginRiderSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// Starts a rider's board sounds for the ground he is on.
 void cBXAudio::BeginRiderSound(cBoarder* rider)
 {
     int state = rider->MotionState;
@@ -684,6 +715,7 @@ void cBXAudio::BeginRiderSound(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", StopAllRiderSounds__8cBXAudio);
 #ifdef SKIP_ASM
+// Stops the wind, every board's sounds and the check on the turbo's use.
 void cBXAudio::StopAllRiderSounds()
 {
     BANKMONITOR_DestroyAll(reinterpret_cast<tSndPlayCallback>(&cBXAudio::HandleWind));
@@ -737,30 +769,30 @@ INCLUDE_ASM("sound/bxaudio", InGameInit__8cBXAudio);
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::InGameInit()
 {
-    UnknownA4220 = -1;
+    MenuSoundHandle = -1;
     ClearBankUse();
     for (int i = 0; i < 6; i++) {
         RiderSoundHandles[i] = -1;
     }
     SPEECH_Init();
-    SPEECH_CreateChannel(1, 3, "CHARSPCH", &SpeechVolume, -1);
+    SPEECH_CreateChannel(SPEECH_CHARACTER, SOUND_STREAM_CHARACTER, "CHARSPCH", &SpeechVolume, -1);
     char speaker[0x40];
-    int speakerCourse = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
+    int speakerCourse = gApplication.getGame()->CourseIndex;
     libc__strcpy_newlib_(speaker, getModelEntryName(&gApplication.ModelNames, speakerCourse));
     char* p = speaker;
     while (*p) {
         *p = toUpper(*p);
         p++;
     }
-    SPEECH_CreateChannel(0, 0, speaker, &SpeechVolume, 2);
-    if (gGameData.Roster.Track >= 0 && isBelow(gGameData.Roster.Track, 9)) {
-        SPEECH_LoadConfig(0, "AMATEUR");
+    SPEECH_CreateChannel(SPEECH_NARRATOR, SOUND_STREAM_NARRATOR, speaker, &SpeechVolume, SOUND_STREAM_AMBIENCE);
+    if (gGameData.Roster.Track >= 0 && isBelow(gGameData.Roster.Track, kVenueUntracked)) {
+        SPEECH_LoadConfig(SPEECH_NARRATOR, "AMATEUR");
     }
     LoadBoardPrograms();
 
     int length = 0;
     char course[0x40];
-    int courseNumber = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
+    int courseNumber = gApplication.getGame()->CourseIndex;
     libc__strcpy_newlib_(course, getModelEntryName(&gApplication.ModelNames, courseNumber));
     if (course[0]) {
         char* p = course;
@@ -772,7 +804,7 @@ void cBXAudio::InGameInit()
     }
     SetSectionSongs(course);
     gApplication.getGame()->DebugMenu->SoundMenu.fillSongList();
-    courseNumber = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
+    courseNumber = gApplication.getGame()->CourseIndex;
     libc__strcpy_newlib_(course, getModelEntryName(&gApplication.ModelNames, courseNumber));
     makeLower(course + length);
 
@@ -816,15 +848,15 @@ void cBXAudio::InGameInit()
                     if (stricmp_(name, "MAIN") == 0) {
                         file.AssignString("MAIN", value);
                         sprintf(path, "%s%s", basePath, value);
-                        BANK_SyncLoad(1, path, 0x10);
+                        BANK_SyncLoad(SOUND_BANK_MAIN, path, 0x10);
                     } else if (stricmp_(name, "BANK") == 0) {
                         file.AssignString("BANK", value);
                         sprintf(path, "%s%s", basePath, value);
-                        BANK_SyncLoad(2, path, 0x10);
+                        BANK_SyncLoad(SOUND_BANK_TRACK, path, 0x10);
                     } else if (stricmp_(name, "CROWD") == 0) {
                         file.AssignString("CROWD", value);
                         sprintf(path, "%s%s", basePath, value);
-                        BANK_SyncLoad(3, path, 0x10);
+                        BANK_SyncLoad(SOUND_BANK_CROWD, path, 0x10);
                     } else if (stricmp_(name, "SWAP") == 0) {
                         file.AssignString("SWAP", value);
                         sprintf(path, "%s%s", basePath, value);
@@ -839,34 +871,34 @@ void cBXAudio::InGameInit()
     ResumeAudio();
     UnloadLoadingScreenBank();
     if (gGameData.getMode() == kGameModeLesson) {
-        cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(gApplication.getGame()->LessonMan)->Unknown40;
-        switch (reinterpret_cast<tAudioRiderCharacter*>(rider->Entry)->Unknown24) {
+        cBoarder* rider = gApplication.getGame()->LessonMan->Rider;
+        switch (rider->Entry->RiderRecord) {
         default:
-        case 3:
-        case 5:
-            BANK_SyncLoad(5, "|data\\audio\\Mac_WarmUp.bnk", 0);
+        case kRiderMac:
+        case kRiderZoe:
+            BANK_SyncLoad(SOUND_BANK_CHARACTER, "|data\\audio\\Mac_WarmUp.bnk", 0);
             break;
-        case 4:
-            BANK_SyncLoad(5, "|data\\audio\\Moby_WarmUp.bnk", 0);
+        case kRiderMoby:
+            BANK_SyncLoad(SOUND_BANK_CHARACTER, "|data\\audio\\Moby_WarmUp.bnk", 0);
             break;
-        case 2:
-            BANK_SyncLoad(5, "|data\\audio\\Jurgen_WarmUp.bnk", 0);
+        case kRiderJurgen:
+            BANK_SyncLoad(SOUND_BANK_CHARACTER, "|data\\audio\\Jurgen_WarmUp.bnk", 0);
             break;
-        case 6:
-            BANK_SyncLoad(5, "|data\\audio\\JP_WarmUp.bnk", 0);
+        case kRiderJP:
+            BANK_SyncLoad(SOUND_BANK_CHARACTER, "|data\\audio\\JP_WarmUp.bnk", 0);
             break;
-        case 1:
-            BANK_SyncLoad(5, "|data\\audio\\KaoriWrmUp.bnk", 0);
+        case kRiderKaori:
+            BANK_SyncLoad(SOUND_BANK_CHARACTER, "|data\\audio\\KaoriWrmUp.bnk", 0);
             break;
         }
-        int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
+        int skip = (SndRand() & 0x7FFF) * 21 / 0x7FFF;
         for (int i = 0; i < skip; i++) {
             MUSIC_NextSong();
         }
         StartMusic();
         SetControl(BXrand() % 100);
     } else {
-        int skip = (SndRand() & 0x7FFF) * 0x15 / 0x7FFF;
+        int skip = (SndRand() & 0x7FFF) * 21 / 0x7FFF;
         for (int i = 0; i < skip; i++) {
             MUSIC_NextSong();
         }
@@ -874,7 +906,7 @@ void cBXAudio::InGameInit()
         MUSIC_Pause();
         StartAmbience(0);
     }
-    SetAudioUpdateState(2);
+    SetAudioUpdateState(MUSIC_UPDATE);
 }
 #endif
 
@@ -885,21 +917,21 @@ void cBXAudio::InGamePurge()
 {
     StopAllRiderSounds();
     FreeBoardPrograms();
-    SetAudioUpdateState(0);
+    SetAudioUpdateState(DEFAULT_UPDATE);
     StopAmbience();
     MUSIC_Stop();
-    STREAM_Destroy(2);
+    STREAM_Destroy(SOUND_STREAM_AMBIENCE);
     ASYNCSYS_CancelCurrent();
-    BANK_UnLoad(5);
-    BANK_UnLoad(6);
-    BANK_UnLoad(4);
-    BANK_UnLoad(3);
-    BANK_UnLoad(2);
-    while (BANKMONITOR_GetHandle(UnknownA4220)) {
+    BANK_UnLoad(SOUND_BANK_CHARACTER);
+    BANK_UnLoad(SOUND_BANK_MUSIC);
+    BANK_UnLoad(SOUND_BANK_SWAP);
+    BANK_UnLoad(SOUND_BANK_CROWD);
+    BANK_UnLoad(SOUND_BANK_TRACK);
+    while (BANKMONITOR_GetHandle(MenuSoundHandle)) {
         SYNCTASK_run(0);
         Update(1.0f / 60.0f);
     }
-    BANK_UnLoad(1);
+    BANK_UnLoad(SOUND_BANK_MAIN);
     SPEECH_Deinit();
     ResumeAudio();
 }
@@ -910,17 +942,17 @@ INCLUDE_ASM("sound/bxaudio", RestartEvent__8cBXAudio);
 // Restarts a course's sound.
 void cBXAudio::RestartEvent()
 {
-    SetAudioUpdateState(5);
+    SetAudioUpdateState(PRECOUNT_UPDATE);
     StopAllRiderSounds();
     MONITOR_DestroyAll(static_cast<tMonitorCallback>(&cBankSys::Play2DCallback));
     BANKMONITOR_DestroyAll();
     StopAmbience();
-    gpBXAudio->STREAM_Purge(2);
-    gpBXAudio->ClearAndPurge(0);
-    gpBXAudio->ClearAndPurge(1);
-    gpBXAudio->STREAM_SetBaseVolume(2, 0x7F);
-    gpBXAudio->STREAM_SetBaseVolume(0, 0x7F);
-    gpBXAudio->STREAM_SetBaseVolume(3, 0x7F);
+    gpBXAudio->STREAM_Purge(SOUND_STREAM_AMBIENCE);
+    gpBXAudio->ClearAndPurge(SPEECH_NARRATOR);
+    gpBXAudio->ClearAndPurge(SPEECH_CHARACTER);
+    gpBXAudio->STREAM_SetBaseVolume(SOUND_STREAM_AMBIENCE, 127);
+    gpBXAudio->STREAM_SetBaseVolume(SOUND_STREAM_NARRATOR, 127);
+    gpBXAudio->STREAM_SetBaseVolume(SOUND_STREAM_CHARACTER, 127);
     ResumeAudio();
     if (gGameData.getMode() != kGameModeLesson) {
         MUSIC_Stop();
@@ -932,18 +964,18 @@ void cBXAudio::RestartEvent()
         MUSIC_Pause();
     }
     switch (gGameData.getMode()) {
-    case 4:
-    case 5:
-        SetAudioUpdateState(2);
+    case kGameModeCircuitRace:
+    case kGameModeCircuitShowoff:
+        SetAudioUpdateState(MUSIC_UPDATE);
         StartAmbience(1);
         break;
     }
     if (mTurboRef > 0) {
-        BANKMONITOR_StopHandle(Unknown8BB70);
+        BANKMONITOR_StopHandle(mTurboHandle);
     }
     mTurboRef = 0;
-    PlayHistoryTimeout(1);
-    PlayHistoryAdd(1, 0, mCounter + 3000, 0);
+    PlayHistoryTimeout(kPlayHistory_Restart);
+    PlayHistoryAdd(kPlayHistory_Restart, 0, mCounter + 3000, 0);
 }
 #endif
 
@@ -1049,73 +1081,81 @@ void cBXAudio::DecSFXVolume()
 
 INCLUDE_ASM("sound/bxaudio", PlayFrontEndSelect__8cBXAudio);
 #ifdef SKIP_ASM
+// The menus: a choice.
 void cBXAudio::PlayFrontEndSelect()
 {
-    SFX_Play2D(0, 0x14);
+    SFX_Play2D(SOUND_BANK_FRONT_END, kFrontEndSound_Move);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayFrontEndForward__8cBXAudio);
 #ifdef SKIP_ASM
+// The menus: the next screen.
 void cBXAudio::PlayFrontEndForward()
 {
-    SFX_Play2D(0, 0x20);
+    SFX_Play2D(SOUND_BANK_FRONT_END, kFrontEndSound_Forward);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayFrontEndBack__8cBXAudio);
 #ifdef SKIP_ASM
+// The menus: the screen before, which sounds the same.
 void cBXAudio::PlayFrontEndBack()
 {
-    SFX_Play2D(0, 0x20);
+    SFX_Play2D(SOUND_BANK_FRONT_END, kFrontEndSound_Forward);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayCharacterMove__8cBXAudio);
 #ifdef SKIP_ASM
+// The menus: another rider. Cuts the last one off.
 void cBXAudio::PlayCharacterMove()
 {
-    BANKMONITOR_StopHandle(UnknownA4224);
-    UnknownA4224 = SFX_Play2D(0, 0x11);
+    BANKMONITOR_StopHandle(CharacterMoveHandle);
+    CharacterMoveHandle = SFX_Play2D(SOUND_BANK_FRONT_END, kFrontEndSound_CharacterMove);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayValueLimit__8cBXAudio);
 #ifdef SKIP_ASM
+// The menus: a value that goes no further.
 void cBXAudio::PlayValueLimit()
 {
-    SFX_Play2D(0, 0x12);
+    SFX_Play2D(SOUND_BANK_FRONT_END, kFrontEndSound_ValueLimit);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayValueChange__8cBXAudio);
 #ifdef SKIP_ASM
+// The menus: another value.
 void cBXAudio::PlayValueChange()
 {
-    SFX_Play2D(0, 0x14);
+    SFX_Play2D(SOUND_BANK_FRONT_END, kFrontEndSound_Move);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayListMove__8cBXAudio);
 #ifdef SKIP_ASM
+// The menus: another line of a list.
 void cBXAudio::PlayListMove()
 {
-    SFX_Play2D(0, 0x14);
+    SFX_Play2D(SOUND_BANK_FRONT_END, kFrontEndSound_Move);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", GetCurrSetVolume__8cBXAudioi);
 #ifdef SKIP_ASM
+// The volume that belongs to an item of the sound menu (tVolumeSetting).
 float cBXAudio::GetCurrSetVolume(int which)
 {
     switch (which) {
-    case 2:
+    case kVolume_Master:
         return MasterVolume;
-    case 3:
+    case kVolume_Speech:
         return SpeechVolume;
-    case 4:
+    case kVolume_SFX:
         return SFXVolume;
-    case 5:
+    case kVolume_Music:
         return MusicVolume;
     }
     return 0.0f;
@@ -1124,26 +1164,27 @@ float cBXAudio::GetCurrSetVolume(int which)
 
 INCLUDE_ASM("sound/bxaudio", PlayVolumeSample__8cBXAudioi);
 #ifdef SKIP_ASM
-void cBXAudio::PlayVolumeSample(int value)
+// Lets the player hear the setting that was changed; the music plays anyway.
+void cBXAudio::PlayVolumeSample(int which)
 {
-    switch (value) {
-    case 1:
-    case 2:
-        PlayVolumeSample(3);
-        PlayVolumeSample(4);
-        PlayVolumeSample(5);
+    switch (which) {
+    case kVolume_Preset:
+    case kVolume_Master:
+        PlayVolumeSample(kVolume_Speech);
+        PlayVolumeSample(kVolume_SFX);
+        PlayVolumeSample(kVolume_Music);
         break;
-    case 3:
-        SFX_Begin(0, 0x15);
+    case kVolume_Speech:
+        SFX_Begin(SOUND_BANK_FRONT_END, kFrontEndSound_VoiceSample);
         OPTS_VolControl(&SpeechVolume);
         SFX_End();
         break;
-    case 4:
-        SFX_Begin(0, 0x14);
+    case kVolume_SFX:
+        SFX_Begin(SOUND_BANK_FRONT_END, kFrontEndSound_Move);
         OPTS_VolControl(&SFXVolume);
         SFX_End();
         break;
-    case 5:
+    case kVolume_Music:
         break;
     }
 }
@@ -1155,22 +1196,22 @@ INCLUDE_ASM("sound/bxaudio", PlayVolumeTick__8cBXAudioi);
 void cBXAudio::PlayVolumeTick(int which)
 {
     switch (which) {
-    case 2:
-        SFX_Begin(1, 0x7C);
+    case kVolume_Master:
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Menu);
         SFX_End();
         break;
-    case 3:
-        SFX_Begin(1, 0x7C);
+    case kVolume_Speech:
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Menu);
         OPTS_VolControl(&SpeechVolume);
         SFX_End();
         break;
-    case 4:
-        SFX_Begin(1, 0x7C);
+    case kVolume_SFX:
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Menu);
         OPTS_VolControl(&SFXVolume);
         SFX_End();
         break;
-    case 5:
-        SFX_Begin(1, 0x7C);
+    case kVolume_Music:
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Menu);
         OPTS_VolControl(&MusicVolume);
         SFX_End();
         break;
@@ -1180,12 +1221,13 @@ void cBXAudio::PlayVolumeTick(int which)
 
 INCLUDE_ASM("sound/bxaudio", PlayMenuSelect__8cBXAudio);
 #ifdef SKIP_ASM
+// The pause menu: a choice. Its three sounds are one, bent up here.
 void cBXAudio::PlayMenuSelect()
 {
-    SFX_Begin(1, 0x7C);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Menu);
     OPTS_VolControl(&SFXVolume);
     OPTS_Bend(0x5C);
-    UnknownA4220 = SFX_End();
+    MenuSoundHandle = SFX_End();
 }
 #endif
 
@@ -1193,20 +1235,21 @@ INCLUDE_ASM("sound/bxaudio", PlayMenuMove__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::PlayMenuMove()
 {
-    SFX_Begin(1, 0x7C);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Menu);
     OPTS_VolControl(&SFXVolume);
-    UnknownA4220 = SFX_End();
+    MenuSoundHandle = SFX_End();
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayMenuBack__8cBXAudio);
 #ifdef SKIP_ASM
+// The pause menu: back. The sound is bent down.
 void cBXAudio::PlayMenuBack()
 {
-    SFX_Begin(1, 0x7C);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Menu);
     OPTS_VolControl(&SFXVolume);
     OPTS_Bend(0x18);
-    UnknownA4220 = SFX_End();
+    MenuSoundHandle = SFX_End();
 }
 #endif
 
@@ -1214,9 +1257,9 @@ INCLUDE_ASM("sound/bxaudio", PlayReplayPanelMove__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::PlayReplayPanelMove()
 {
-    SFX_Begin(1, 0x7D);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_ReplayPanelMove);
     OPTS_VolControl(&SFXVolume);
-    UnknownA4220 = SFX_End();
+    MenuSoundHandle = SFX_End();
 }
 #endif
 
@@ -1224,9 +1267,9 @@ INCLUDE_ASM("sound/bxaudio", PlayReplayCameraChange__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::PlayReplayCameraChange()
 {
-    SFX_Begin(1, 0x7F);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_ReplayCameraChange);
     OPTS_VolControl(&SFXVolume);
-    UnknownA4220 = SFX_End();
+    MenuSoundHandle = SFX_End();
 }
 #endif
 
@@ -1235,12 +1278,12 @@ INCLUDE_ASM("sound/bxaudio", LoadLoadingScreenBank__8cBXAudio);
 // Loads the loading screen's bank (bank 4) into the loop bank's buffer, waits for it and plays its first sound.
 void cBXAudio::LoadLoadingScreenBank()
 {
-    ASYNCSYS_QueueLoad("|data\\audio\\loadscreen.bnk", 4, mLoopBank, sizeof(mLoopBank));
-    while (cBankManager::mBank[4].mBankStatus == LOADING) {
+    ASYNCSYS_QueueLoad("|data\\audio\\loadscreen.bnk", SOUND_BANK_LOADING, mLoopBank, sizeof(mLoopBank));
+    while (cBankManager::mBank[SOUND_BANK_LOADING].mBankStatus == LOADING) {
         SYNCTASK_run(0);
         Update(1.0f / 60.0f);
     }
-    SFX_Begin(4, 0);
+    SFX_Begin(SOUND_BANK_LOADING, 0);
     OPTS_VolControl(&MusicVolume);
     SFX_End();
 }
@@ -1248,27 +1291,30 @@ void cBXAudio::LoadLoadingScreenBank()
 
 INCLUDE_ASM("sound/bxaudio", UnloadLoadingScreenBank__8cBXAudio);
 #ifdef SKIP_ASM
+// Drops the loading screen's bank, loaded or not.
 void cBXAudio::UnloadLoadingScreenBank()
 {
-    ASYNCSYS_Cancel(4);
-    BANK_UnLoad(4);
+    ASYNCSYS_Cancel(SOUND_BANK_LOADING);
+    BANK_UnLoad(SOUND_BANK_LOADING);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", StartPreraceAmbience__8cBXAudio);
 #ifdef SKIP_ASM
+// The riders are at the gate.
 void cBXAudio::StartPreraceAmbience()
 {
-    SetAudioUpdateState(4);
+    SetAudioUpdateState(PRERACE_UPDATE);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", EndPreraceAmbience__8cBXAudio);
 #ifdef SKIP_ASM
+// The countdown is about to start: the ambience ends with its last track.
 void cBXAudio::EndPreraceAmbience()
 {
-    STREAM_Queue(2, 1000, 0x10, 0);
-    SetAudioUpdateState(5);
+    STREAM_Queue(SOUND_STREAM_AMBIENCE, 1000, kAmbienceTrack_End, 0);
+    SetAudioUpdateState(PRECOUNT_UPDATE);
 }
 #endif
 
@@ -1278,7 +1324,7 @@ INCLUDE_ASM("sound/bxaudio", StartAmbience__8cBXAudioi);
 void cBXAudio::StartAmbience(int flag)
 {
     char name[0x40];
-    int course = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
+    int course = gApplication.getGame()->CourseIndex;
     libc__strcpy_newlib_(name, getModelEntryName(&gApplication.ModelNames, course));
     makeLower(name);
     FileParser file("data/config/intromus.inf", 0x10);
@@ -1301,33 +1347,34 @@ void cBXAudio::StartAmbience(int flag)
         return;
     }
     BXAUDIO_ASSERT(SongFileFound, 0x7D1);
-    STREAM_Create(2, &MusicVolume, 0x10, 0x20000);
-    STREAM_SetBigFile(2, path);
+    STREAM_Create(SOUND_STREAM_AMBIENCE, &MusicVolume, 0x10, 0x20000);
+    STREAM_SetBigFile(SOUND_STREAM_AMBIENCE, path);
     int track = gGameData.Roster.Track;
-    UnknownA421C = 0;
-    if (track != 9) {
+    NextAmbienceTrack = 0;
+    if (track != kVenueUntracked) {
         if (flag == 0) {
             int first = (SndRand() & 0x7FFF) * 3 / 0x7FFF;
             int second = (SndRand() & 0x7FFF) * (5 - first) / 0x7FFF + first + 1;
-            STREAM_Queue(2, 0x3E8, first, 0);
-            STREAM_Queue(2, 0x3E8, second, 0);
+            STREAM_Queue(SOUND_STREAM_AMBIENCE, 0x3E8, first, 0);
+            STREAM_Queue(SOUND_STREAM_AMBIENCE, 0x3E8, second, 0);
             for (int i = 0; i < 2; i++) {
-                STREAM_Queue(2, 0x3E8, (SndRand() & 0x7FFF) * 4 / 0x7FFF + 4, 0);
+                STREAM_Queue(SOUND_STREAM_AMBIENCE, 0x3E8, (SndRand() & 0x7FFF) * 4 / 0x7FFF + 4, 0);
             }
         } else {
-            STREAM_Queue(2, 0x3E8, (SndRand() & 0x7FFF) * 4 / 0x7FFF + 4, 0);
+            STREAM_Queue(SOUND_STREAM_AMBIENCE, 0x3E8, (SndRand() & 0x7FFF) * 4 / 0x7FFF + 4, 0);
         }
     }
-    SPEECH_SetSync(0, 1);
+    SPEECH_SetSync(SPEECH_NARRATOR, 1);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", StopAmbience__8cBXAudio);
 #ifdef SKIP_ASM
+// Stops the ambience.
 void cBXAudio::StopAmbience()
 {
-    STREAM_Destroy(2);
-    SPEECH_SetSync(0, 0);
+    STREAM_Destroy(SOUND_STREAM_AMBIENCE);
+    SPEECH_SetSync(SPEECH_NARRATOR, 0);
     if (AmbienceMem) {
         REAL__MEM_free(AmbienceMem);
     }
@@ -1337,9 +1384,10 @@ void cBXAudio::StopAmbience()
 
 INCLUDE_ASM("sound/bxaudio", StartMusic__8cBXAudio);
 #ifdef SKIP_ASM
+// Starts the current song.
 void cBXAudio::StartMusic()
 {
-    MUSIC_Play(0, 6, &MusicVolume);
+    MUSIC_Play(0, SOUND_BANK_MUSIC, &MusicVolume);
     sendUrgentEvent(0);
     SetControl(0x50);
 }
@@ -1347,10 +1395,11 @@ void cBXAudio::StartMusic()
 
 INCLUDE_ASM("sound/bxaudio", StartEvent__8cBXAudio);
 #ifdef SKIP_ASM
+// The race starts: the ambience ends, the music, the boards and the announcer begin.
 void cBXAudio::StartEvent()
 {
     mAudioPaused = 0;
-    SetAudioUpdateState(6);
+    SetAudioUpdateState(INGAME_UPDATE);
     StopAllRiderSounds();
     StopAmbience();
     if (gGameData.Roster.Mode == kGameModeLesson) {
@@ -1377,34 +1426,37 @@ void cBXAudio::OnAnimStarted(int event)
 
 INCLUDE_ASM("sound/bxaudio", PlayRiderPatch__8cBXAudioP8cBoarderUc);
 #ifdef SKIP_ASM
-// Plays one of a rider's sounds: below 0x80 a patch of bank 1 at the rider, else (but for 0xFF) a patch of bank 5.
+// Plays a sound of a rider's animation: below 0x80 one of the main bank, at the rider, else (but for 0xFF, none) one of
+// the character's bank.
 void cBXAudio::PlayRiderPatch(cBoarder* rider, unsigned char sound)
 {
     if (static_cast<signed char>(sound) >= 0) {
-        SFX_Begin(1, sound);
+        SFX_Begin(SOUND_BANK_MAIN, sound);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Viewport(GetClosestCamera(rider));
         OPTS_Vanish(45.0f);
         SFX_End();
     } else if (sound < 0xFF) {
-        SFX_Begin(5, sound - 0x80);
+        SFX_Begin(SOUND_BANK_CHARACTER, sound - 0x80);
         OPTS_VolControl(&SpeechVolume);
-        Unknown8BB40 = SFX_End();
+        CharacterSoundHandle = SFX_End();
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FD340__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", StopCharacterSound__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FD340()
+// Cuts the rider's voice off, for a screen that is being left.
+void cBXAudio::StopCharacterSound()
 {
-    BANKMONITOR_StopHandle(Unknown8BB40);
+    BANKMONITOR_StopHandle(CharacterSoundHandle);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PauseAudio__8cBXAudio);
 #ifdef SKIP_ASM
+// Pauses all sound.
 void cBXAudio::PauseAudio()
 {
     if (mAudioPaused == 0) {
@@ -1421,12 +1473,13 @@ INCLUDE_ASM("sound/bxaudio", PlayPauseSound__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::PlayPauseSound()
 {
-    SFX_Play2D(1, 0x7E);
+    SFX_Play2D(SOUND_BANK_MAIN, kRaceSound_Pause);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", ResumeAudio__8cBXAudio);
 #ifdef SKIP_ASM
+// Goes on after PauseAudio.
 void cBXAudio::ResumeAudio()
 {
     if (mAudioPaused) {
@@ -1442,6 +1495,8 @@ void cBXAudio::ResumeAudio()
 
 INCLUDE_ASM("sound/bxaudio", PlayHistoryExists__8cBXAudioi);
 #ifdef SKIP_ASM
+// Whether a sound of this rider or object is too recent for another: its time isn't up and, if it has a handle, it
+// still plays.
 int cBXAudio::PlayHistoryExists(int instance)
 {
     int used = mPlayHistory.Used();
@@ -1459,6 +1514,8 @@ int cBXAudio::PlayHistoryExists(int instance)
 
 INCLUDE_ASM("sound/bxaudio", PlayHistoryUpdate__8cBXAudio);
 #ifdef SKIP_ASM
+// Drops the entries that have ended, stopping the sounds that are to stop then. An entry is four words, but the loop
+// runs once for each word, so it goes round the buffer four times.
 void cBXAudio::PlayHistoryUpdate()
 {
     int count = mPlayHistory.Used();
@@ -1484,6 +1541,7 @@ void cBXAudio::PlayHistoryUpdate()
 
 INCLUDE_ASM("sound/bxaudio", PlayHistoryAdd__8cBXAudioiiii);
 #ifdef SKIP_ASM
+// Remembers a sound until the given time. A full history drops its oldest entry, and its sound.
 void cBXAudio::PlayHistoryAdd(int instance, int handle, int time, int stop)
 {
     if (mPlayHistory.Full()) {
@@ -1501,6 +1559,7 @@ void cBXAudio::PlayHistoryAdd(int instance, int handle, int time, int stop)
 
 INCLUDE_ASM("sound/bxaudio", PlayHistoryTimeout__8cBXAudioi);
 #ifdef SKIP_ASM
+// Forgets the entries of one instance.
 void cBXAudio::PlayHistoryTimeout(int instance)
 {
     int count = mPlayHistory.Used(); // as retail: not divided by the 4 words of an entry
@@ -1525,6 +1584,7 @@ void cBXAudio::PlayHistoryTimeout(int instance)
 
 INCLUDE_ASM("sound/bxaudio", func_001FDF10__8cBXAudioi);
 #ifdef SKIP_ASM
+// Sends the music its event 7, and nothing for any other number. Nothing calls it.
 void cBXAudio::func_001FDF10(int value)
 {
     if (value == 7) {
@@ -1536,6 +1596,7 @@ void cBXAudio::func_001FDF10(int value)
 
 INCLUDE_ASM("sound/bxaudio", func_001FDF58__8cBXAudioi);
 #ifdef SKIP_ASM
+// Sends the music an event from 1 to 7. Nothing calls it.
 void cBXAudio::func_001FDF58(int value)
 {
     value++;
@@ -1552,10 +1613,11 @@ void cBXAudio::func_001FDF58(int value)
 
 INCLUDE_ASM("sound/bxaudio", func_001FDFA0__8cBXAudioi);
 #ifdef SKIP_ASM
+// One of two sounds of the course's bank, 0x50 or 0x51. Nothing calls it.
 void cBXAudio::func_001FDFA0(int value)
 {
     int patch = SNDOPTS_MAX(SNDOPTS_MIN(value + 0x50, 0x51), 0x50);
-    SFX_Begin(2, patch);
+    SFX_Begin(SOUND_BANK_TRACK, patch);
     OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
@@ -1571,31 +1633,32 @@ void cBXAudio::RiderCollision(cBoarder* rider, cBoarder* other)
         return;
     }
     if (!PlayHistoryExists(reinterpret_cast<int>(rider))) {
-        int vol = interpolateSoundCurve(3, static_cast<int>(rider->Speed + other->Speed));
-        SFX_Begin(1, 0x52);
+        int vol = interpolateSoundCurve(kSoundCurve_RiderHit, static_cast<int>(rider->Speed + other->Speed));
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_RiderHit);
         OPTS_Vol(vol);
         OPTS_VolControl(&SFXVolume);
         OPTS_Vanish(45.0f);
         OPTS_Viewport(GetClosestCamera(&rider->Position));
         OPTS_Position(&rider->Position);
         int handle = SFX_End();
-        PlayHistoryAdd(reinterpret_cast<int>(rider), handle, mCounter + 50, 0);
+        PlayHistoryAdd(reinterpret_cast<int>(rider), handle, mCounter + kSoundRepeatDelay, 0);
     }
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", WallCollision__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A rider hits a wall.
 void cBXAudio::WallCollision(cBoarder* rider)
 {
     if (!PlayHistoryExists(reinterpret_cast<int>(rider))) {
-        SFX_Begin(1, 0x51);
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_WallHit);
         OPTS_VolControl(&SFXVolume);
         OPTS_Vanish(45.0f);
         OPTS_Viewport(GetClosestCamera(&rider->Position));
         OPTS_Position(&rider->Position);
         int handle = SFX_End();
-        PlayHistoryAdd(reinterpret_cast<int>(rider), handle, mCounter + 50, 0);
+        PlayHistoryAdd(reinterpret_cast<int>(rider), handle, mCounter + kSoundRepeatDelay, 0);
     }
 }
 #endif
@@ -1621,20 +1684,21 @@ void cBXAudio::WorldSound(tInstanceRecord* inst, int sound)
     const t4Matrix& transform = checkAligned(inst->m_fmTransform);
     t4Vector pos(transform.Rows[3].Vector.X, transform.Rows[3].Vector.Y, transform.Rows[3].Vector.Z,
                  transform.Rows[3].Vector.W);
-    SFX_Begin(2, sound);
+    SFX_Begin(SOUND_BANK_TRACK, sound);
     OPTS_VolControl(&SFXVolume);
     OPTS_Position(&pos);
     OPTS_StaticPos();
     OPTS_Vanish(100.0f);
     OPTS_Viewport(GetClosestCamera(&pos));
     int handle = SFX_End();
-    PlayHistoryAdd(reinterpret_cast<int>(inst), handle, mCounter + 50, 0);
+    PlayHistoryAdd(reinterpret_cast<int>(inst), handle, mCounter + kSoundRepeatDelay, 0);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", func_001FEAF8__8cBXAudioP15tInstanceRecordi);
+INCLUDE_ASM("sound/bxaudio", AskInstanceBounds__8cBXAudioP15tInstanceRecordi);
 #ifdef SKIP_ASM
-void cBXAudio::func_001FEAF8(tInstanceRecord* inst, int sound)
+// Asks for the object's bounds and does nothing with them, or with the sound of the script's command.
+void cBXAudio::AskInstanceBounds(tInstanceRecord* inst, int sound)
 {
     cControllerNode* node = inst->m_pActiveNode;
     if (node) {
@@ -1645,20 +1709,22 @@ void cBXAudio::func_001FEAF8(tInstanceRecord* inst, int sound)
 
 INCLUDE_ASM("sound/bxaudio", CountdownBeep__8cBXAudio);
 #ifdef SKIP_ASM
+// A beep of the countdown.
 void cBXAudio::CountdownBeep()
 {
-    SFX_Play2D(1, 0x4E);
+    SFX_Play2D(SOUND_BANK_MAIN, kRaceSound_CountdownBeep);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", Punch__8cBXAudioP8cBoarderT1);
 #ifdef SKIP_ASM
+// The focused player hits another rider: the blow, at most once in two seconds, and what the victim says.
 void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 {
     if (GetFocusRider() == puncher) {
         int now = gApplication.TimerTick;
         if (now - gLastPunchSoundTick > 120) {
-            SFX_Begin(1, 0x5B);
+            SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Punch);
             OPTS_VolControl(&SFXVolume);
             SFX_End();
             gLastPunchSoundTick = now;
@@ -1683,9 +1749,9 @@ void cBXAudio::CollisionSound(cBoarder* rider, tInstanceRecord* inst)
         return;
     }
     if (!PlayHistoryExists(reinterpret_cast<int>(inst))) {
-        int vol = interpolateSoundCurve(2, static_cast<int>(~rider->Velocity));
+        int vol = interpolateSoundCurve(kSoundCurve_Collision, static_cast<int>(~rider->Velocity));
         vol = SNDOPTS_MAX(SNDOPTS_MIN(vol, 127), 0);
-        SFX_Begin(2, inst->CollisionSound % 1000);
+        SFX_Begin(SOUND_BANK_TRACK, inst->CollisionSound % 1000);
         OPTS_Vol(vol);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
@@ -1713,7 +1779,7 @@ void cBXAudio::PlayLiftSound(cBoarder* rider)
         return;
     }
     int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
-    SFX_Begin(1, Surface(rider) * kBoardSoundsPerSurface + kBoardSound_Lift);
+    SFX_Begin(SOUND_BANK_MAIN, Surface(rider) * kBoardSoundsPerSurface + kBoardSound_Lift);
     OPTS_Vol(vol);
     OPTS_VolControl(&SFXVolume);
     OPTS_Position(&rider->Position);
@@ -1734,7 +1800,7 @@ void cBXAudio::Lift(cBoarder* rider)
         return;
     }
     int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
-    SFX_Begin(1, Surface(rider) * kBoardSoundsPerSurface + kBoardSound_Lift);
+    SFX_Begin(SOUND_BANK_MAIN, Surface(rider) * kBoardSoundsPerSurface + kBoardSound_Lift);
     OPTS_Vol(vol);
     OPTS_VolControl(&SFXVolume);
     OPTS_Position(&rider->Position);
@@ -1745,14 +1811,15 @@ void cBXAudio::Lift(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", Land__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A board lands: louder the harder it does. A computer rider's only near a camera.
 void cBXAudio::Land(cBoarder* rider)
 {
     if (rider->Driver != kDriver_Player && !CameraInRange(rider->Position, 45.0f)) {
         return;
     }
-    int curve = 0;
+    int curve = kSoundCurve_PlayerLand;
     if (rider->Driver != kDriver_Player) {
-        curve = 1;
+        curve = kSoundCurve_AILand;
     }
     int vol = interpolateSoundCurve(curve, static_cast<int>(rider->LastLandSpeed));
     if (vol > 127) {
@@ -1767,7 +1834,7 @@ void cBXAudio::Land(cBoarder* rider)
     } else {
         patch = Surface(rider) * kBoardSoundsPerSurface + kBoardSound_AILand;
     }
-    SFX_Begin(1, patch);
+    SFX_Begin(SOUND_BANK_MAIN, patch);
     OPTS_Vol(vol);
     OPTS_VolControl(&SFXVolume);
     OPTS_Position(&rider->Position);
@@ -1778,10 +1845,11 @@ void cBXAudio::Land(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", PlayFlipWindUp__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A player winds up for a flip.
 void cBXAudio::PlayFlipWindUp(cBoarder* rider)
 {
     if (rider->Driver == kDriver_Player) {
-        SFX_Begin(1, 0x6E);
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_FlipWindUp);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Viewport(GetClosestCamera(rider));
@@ -1792,10 +1860,11 @@ void cBXAudio::PlayFlipWindUp(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", PlaySpinWindUp__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A player winds up for a spin.
 void cBXAudio::PlaySpinWindUp(cBoarder* rider)
 {
     if (rider->Driver == kDriver_Player) {
-        SFX_Begin(1, 0x6F);
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_SpinWindUp);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Viewport(GetClosestCamera(rider));
@@ -1813,6 +1882,7 @@ void cBXAudio::Tweak(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", FadeRiderSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// Fades out what RiderSoundHandles holds for the rider. Nothing in the program sets a handle.
 void cBXAudio::FadeRiderSound(cBoarder* rider)
 {
     int handle = RiderSoundHandles[rider->AIIndex];
@@ -1835,9 +1905,10 @@ void cBXAudio::func_00200AA8(int piece)
 
 INCLUDE_ASM("sound/bxaudio", PlayBoostSectionFull__8cBXAudio);
 #ifdef SKIP_ASM
+// Another section of the boost bar is full.
 void cBXAudio::PlayBoostSectionFull()
 {
-    SFX_Begin(1, 0x69);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_BoostSectionFull);
     OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
@@ -1845,20 +1916,22 @@ void cBXAudio::PlayBoostSectionFull()
 
 INCLUDE_ASM("sound/bxaudio", PlayReset__8cBXAudio);
 #ifdef SKIP_ASM
+// A rider is put back on the course; the voice that speaks is cut off.
 void cBXAudio::PlayReset()
 {
-    SFX_Begin(1, 0x7B);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Reset);
     OPTS_VolControl(&SFXVolume);
     SFX_End();
-    STREAM_Purge(3);
+    STREAM_Purge(SOUND_STREAM_CHARACTER);
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayTrickLandedSound__8cBXAudio);
 #ifdef SKIP_ASM
+// A trick has been landed: a sound of the music's own bank.
 void cBXAudio::PlayTrickLandedSound()
 {
-    SFX_Begin(6, 0x40);
+    SFX_Begin(SOUND_BANK_MUSIC, 0x40);
     OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
@@ -1868,9 +1941,12 @@ INCLUDE_ASM("sound/bxaudio", PlayTrickGoalSound__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::PlayTrickGoalSound()
 {
-    MONITOR_Create(250, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume, 1, 0x5F, 0x7F, 0);
-    MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume, 1, 0x5F, 0x7F, 0);
-    MONITOR_Create(750, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume, 1, 0x5F, 0x7F, 0);
+    MONITOR_Create(250, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume,
+                   SOUND_BANK_MAIN, kRaceSound_TrickGoal, 127, 0);
+    MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume,
+                   SOUND_BANK_MAIN, kRaceSound_TrickGoal, 127, 0);
+    MONITOR_Create(750, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume,
+                   SOUND_BANK_MAIN, kRaceSound_TrickGoal, 127, 0);
 }
 #endif
 
@@ -1878,7 +1954,7 @@ INCLUDE_ASM("sound/bxaudio", PlayFlipbookOpen__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::PlayFlipbookOpen()
 {
-    SFX_Begin(0, 0x40);
+    SFX_Begin(SOUND_BANK_FRONT_END, kFrontEndSound_FlipbookOpen);
     OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
@@ -1886,14 +1962,15 @@ void cBXAudio::PlayFlipbookOpen()
 
 INCLUDE_ASM("sound/bxaudio", StartTurboUseCheck__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// The boost bar is full: its sound and, if no turbo is on, a check in three seconds that it gets used.
 void cBXAudio::StartTurboUseCheck(cBoarder* rider)
 {
     if (ReplayMode() != 0) {
         return;
     }
     if (rider->Driver == kDriver_Player) {
-        MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume, 1, 0x6B, 0x7F,
-                       0);
+        MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume,
+                       SOUND_BANK_MAIN, kRaceSound_MaxPower, 127, 0);
         MONITOR_DestroyAll(reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck));
         if (mTurboRef == 0) {
             MONITOR_Create(3000, reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck), rider, 0, 0, 0, 0);
@@ -1904,6 +1981,7 @@ void cBXAudio::StartTurboUseCheck(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", TurboUseCheck__8cBXAudioP16cMonitorInstance);
 #ifdef SKIP_ASM
+// The check: the announcer reminds the player if the bar is still full.
 int cBXAudio::TurboUseCheck(cMonitorInstance* Inst)
 {
     cBoarder* rider = static_cast<cBoarder*>(Inst->mPtr);
@@ -1924,19 +2002,19 @@ void cBXAudio::TurboOn(cBoarder* rider, int flag)
     }
     if (rider->Driver == kDriver_Player) {
         MONITOR_DestroyAll(reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck));
-        int patch = 0x7A;
+        int patch = kRaceSound_TurboLow;
         if (rider->BoostPowerBar > 0.66599226f) {
-            patch = 0x78;
+            patch = kRaceSound_TurboHigh;
         } else if (rider->BoostPowerBar > 0.33362994f) {
-            patch = 0x79;
+            patch = kRaceSound_TurboMiddle;
         }
         if (mTurboRef == 0) {
-            SFX_Begin(1, patch);
+            SFX_Begin(SOUND_BANK_MAIN, patch);
             OPTS_VolControl(&SFXVolume);
-            Unknown8BB70 = SFX_End();
+            mTurboHandle = SFX_End();
         }
         if (flag) {
-            SFX_Begin(1, patch - 0x30);
+            SFX_Begin(SOUND_BANK_MAIN, patch - kRaceSound_TurboHigh + kRaceSound_TurboPress);
             OPTS_VolControl(&SFXVolume);
             SFX_End();
         }
@@ -1947,6 +2025,7 @@ void cBXAudio::TurboOn(cBoarder* rider, int flag)
 
 INCLUDE_ASM("sound/bxaudio", TurboOff__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A player's turbo ends; the sound stops with the last one.
 void cBXAudio::TurboOff(cBoarder* rider)
 {
     if (ReplayMode() != 0) {
@@ -1956,7 +2035,7 @@ void cBXAudio::TurboOff(cBoarder* rider)
         mTurboRef--;
         BXAUDIO_ASSERT(mTurboRef >= 0, 0xAEA);
         if (mTurboRef == 0) {
-            BANKMONITOR_StopHandle(Unknown8BB70);
+            BANKMONITOR_StopHandle(mTurboHandle);
         }
     }
 }
@@ -1964,11 +2043,12 @@ void cBXAudio::TurboOff(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", TurboDeny__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A player asks for the turbo and has no boost.
 void cBXAudio::TurboDeny(cBoarder* rider)
 {
     if (rider->Driver == kDriver_Player) {
         MONITOR_DestroyAll(reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck));
-        SFX_Begin(1, 0x6C);
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_TurboDeny);
         OPTS_VolControl(&SFXVolume);
         SFX_End();
         SayTurboDeny();
@@ -1978,29 +2058,31 @@ void cBXAudio::TurboDeny(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", PlayFinishSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A player crosses the finish line; not again for two seconds.
 void cBXAudio::PlayFinishSound(cBoarder* rider)
 {
-    if (!PlayHistoryExists(0) && rider->Driver == kDriver_Player) {
-        SFX_Begin(1, 0x6D);
+    if (!PlayHistoryExists(kPlayHistory_Finish) && rider->Driver == kDriver_Player) {
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Finish);
         OPTS_VolControl(&SFXVolume);
         int handle = SFX_End();
-        PlayHistoryAdd(0, handle, mCounter + 200, 0);
+        PlayHistoryAdd(kPlayHistory_Finish, handle, mCounter + 200, 0);
     }
 }
 #endif
 
 INCLUDE_ASM("sound/bxaudio", PlayMultiplierSound__8cBXAudiof);
 #ifdef SKIP_ASM
-void cBXAudio::PlayMultiplierSound(float value)
+// A trick multiplier, by how much.
+void cBXAudio::PlayMultiplierSound(float multiplier)
 {
-    int patch = 0x74;
-    if (value >= 3.0f) {
-        patch = 0x75;
+    int patch = kRaceSound_Multiplier;
+    if (multiplier >= 3.0f) {
+        patch = kRaceSound_Multiplier3;
     }
-    if (value >= 5.0f) {
-        patch = 0x76;
+    if (multiplier >= 5.0f) {
+        patch = kRaceSound_Multiplier5;
     }
-    SFX_Begin(1, patch);
+    SFX_Begin(SOUND_BANK_MAIN, patch);
     OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
@@ -2008,16 +2090,17 @@ void cBXAudio::PlayMultiplierSound(float value)
 
 INCLUDE_ASM("sound/bxaudio", PlayTimeBonusSound__8cBXAudiof);
 #ifdef SKIP_ASM
-void cBXAudio::PlayTimeBonusSound(float value)
+// A time bonus, by how many seconds.
+void cBXAudio::PlayTimeBonusSound(float seconds)
 {
-    int patch = 0x71;
-    if (value >= 5.0f) {
-        patch = 0x72;
+    int patch = kRaceSound_TimeBonus;
+    if (seconds >= 5.0f) {
+        patch = kRaceSound_TimeBonus5;
     }
-    if (value >= 10.0f) {
-        patch = 0x73;
+    if (seconds >= 10.0f) {
+        patch = kRaceSound_TimeBonus10;
     }
-    SFX_Begin(1, patch);
+    SFX_Begin(SOUND_BANK_MAIN, patch);
     OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
@@ -2025,9 +2108,10 @@ void cBXAudio::PlayTimeBonusSound(float value)
 
 INCLUDE_ASM("sound/bxaudio", PlayPointsCount__8cBXAudio);
 #ifdef SKIP_ASM
+// The points of a trick are being counted.
 void cBXAudio::PlayPointsCount()
 {
-    SFX_Begin(1, 0x4D);
+    SFX_Begin(SOUND_BANK_MAIN, kRaceSound_PointsCount);
     OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
@@ -2042,6 +2126,7 @@ void cBXAudio::CheerFinish(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", ClearBankUse__8cBXAudio);
 #ifdef SKIP_ASM
+// None of the SWAP banks is loaded.
 void cBXAudio::ClearBankUse()
 {
     for (int i = 15; i >= 0; i--) {
@@ -2052,6 +2137,7 @@ void cBXAudio::ClearBankUse()
 
 INCLUDE_ASM("sound/bxaudio", FillBankNames__8cBXAudioPc);
 #ifdef SKIP_ASM
+// Copies the names of the SWAP banks, 0x40 bytes each. Nothing calls it.
 void cBXAudio::FillBankNames(char* names)
 {
     int i;
@@ -2064,21 +2150,22 @@ void cBXAudio::FillBankNames(char* names)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", PlayEmitterSound__8cBXAudioP13tAudioEmitter);
+INCLUDE_ASM("sound/bxaudio", PlayEmitterSound__8cBXAudioP9tSoundBox);
 #ifdef SKIP_ASM
-// Plays an emitter's sound, and returns its handle, or -1. Banks from 0x84 are loaded the first time one is wanted.
-int cBXAudio::PlayEmitterSound(tAudioEmitter* emitter)
+// Plays a sound box's sound, and returns its handle, or -1. The banks of the course's SWAP list are loaded the first
+// time one is wanted.
+int cBXAudio::PlayEmitterSound(tSoundBox* emitter)
 {
-    int bank = emitter->Unknown38;
-    if (bank >= 0x80) {
-        int index = bank - 0x84;
-        bank = 4;
+    int bank = emitter->Bank;
+    if (bank >= kNamedBank_Test) {
+        int index = bank - kNamedBank_First;
+        bank = SOUND_BANK_SWAP;
         if (BankLoaded[index] == 0) {
-            switch (cBankManager::mBank[4].mBankStatus) {
+            switch (cBankManager::mBank[SOUND_BANK_SWAP].mBankStatus) {
             case EMPTY:
             case USED:
                 ClearBankUse();
-                BANK_UnLoad(4);
+                BANK_UnLoad(SOUND_BANK_SWAP);
                 break;
             case LOADING:
                 return -1;
@@ -2086,28 +2173,28 @@ int cBXAudio::PlayEmitterSound(tAudioEmitter* emitter)
         }
         switch (BANK_Status(bank)) {
         case USED: {
-            SFX_Begin(bank, emitter->Unknown3A);
-            OPTS_Vol(emitter->Unknown55);
+            SFX_Begin(bank, emitter->Patch);
+            OPTS_Vol(emitter->SoundVolume);
             if (emitter->isPlaced()) {
                 OPTS_Position(emitter);
-                OPTS_Vanish(emitter->Unknown50 / 100.0f);
+                OPTS_Vanish(emitter->VanishDistance / 100.0f);
             }
             OPTS_VolControl(&SFXVolume);
             return SFX_End();
         }
         case EMPTY:
             BankLoaded[index] = 1;
-            ASYNCSYS_QueueLoad(BankNames[index], 4, Unknown8BB78, 0x186A0);
+            ASYNCSYS_QueueLoad(BankNames[index], SOUND_BANK_SWAP, SwapBankMem, sizeof(SwapBankMem));
             return -1;
         case LOADING:
             return -1;
         }
     } else {
-        SFX_Begin(bank, emitter->Unknown3A);
-        OPTS_Vol(emitter->Unknown55);
+        SFX_Begin(bank, emitter->Patch);
+        OPTS_Vol(emitter->SoundVolume);
         if (emitter->isPlaced()) {
             OPTS_Position(emitter);
-            OPTS_Vanish(emitter->Unknown50 / 100.0f);
+            OPTS_Vanish(emitter->VanishDistance / 100.0f);
         }
         OPTS_VolControl(&SFXVolume);
         return SFX_End();
@@ -2118,6 +2205,7 @@ int cBXAudio::PlayEmitterSound(tAudioEmitter* emitter)
 
 INCLUDE_ASM("sound/bxaudio", GetSlipSpeed__FP8cBoarder);
 #ifdef SKIP_ASM
+// For the board programs, without a sign: how fast the board slips sideways.
 int GetSlipSpeed(cBoarder* rider)
 {
     int value = EA::Math::floatToInt(rider->SlipDir * rider->Velocity);
@@ -2127,6 +2215,7 @@ int GetSlipSpeed(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", GetDigForce__FP8cBoarder);
 #ifdef SKIP_ASM
+// For the board programs: how hard the edge digs in.
 int GetDigForce(cBoarder* rider)
 {
     int value = EA::Math::floatToInt(rider->DigForce);
@@ -2136,6 +2225,7 @@ int GetDigForce(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", GetLeanAmount__FP8cBoarder);
 #ifdef SKIP_ASM
+// For the board programs: how far the rider leans, 0 to 127.
 int GetLeanAmount(cBoarder* rider)
 {
     int value = EA::Math::floatToInt(rider->Lean.X * 127.0f);
@@ -2145,6 +2235,7 @@ int GetLeanAmount(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", GetBoardAmount__FP8cBoarder);
 #ifdef SKIP_ASM
+// For the board programs: a quarter of the slip and twice the dig.
 int GetBoardAmount(cBoarder* rider)
 {
     int a = GetSlipSpeed(rider);
@@ -2155,6 +2246,7 @@ int GetBoardAmount(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", GetBendAmount__FP8cBoarder);
 #ifdef SKIP_ASM
+// For the board programs: GetBoardAmount and the slip.
 int GetBendAmount(cBoarder* rider)
 {
     int a = GetBoardAmount(rider);
@@ -2186,70 +2278,70 @@ tBoardProg* CompileBoardProgram(tBoardProg* program, FileParser* file, const cha
     while (!file->IsEOF()) {
         char* name = file->GetName();
         if (stricmp_("LOAD", name) == 0) {
-            program->Code[program->CodePos++] = 0;
+            program->Code[program->CodePos++] = BOARD_OP_LOAD;
             name = file->GetName();
             if (stricmp_("SLIP", name) == 0) {
-                program->Code[program->CodePos++] = 0;
+                program->Code[program->CodePos++] = kBoardSource_Slip;
             } else if (stricmp_("DIG", name) == 0) {
-                program->Code[program->CodePos++] = 1;
+                program->Code[program->CodePos++] = kBoardSource_Dig;
             } else if (stricmp_("LEAN", name) == 0) {
-                program->Code[program->CodePos++] = 2;
+                program->Code[program->CodePos++] = kBoardSource_Lean;
             } else if (stricmp_("BOARD", name) == 0) {
-                program->Code[program->CodePos++] = 3;
+                program->Code[program->CodePos++] = kBoardSource_Board;
             } else if (stricmp_("BEND", name) == 0) {
-                program->Code[program->CodePos++] = 4;
+                program->Code[program->CodePos++] = kBoardSource_Bend;
             }
         } else if (stricmp_("LOADCONST", name) == 0) {
-            program->Code[program->CodePos++] = 1;
+            program->Code[program->CodePos++] = BOARD_OP_LOAD_CONST;
             emitInt(program, file->GetInt());
         } else if (stricmp_("MAP", name) == 0) {
-            program->Code[program->CodePos++] = 2;
+            program->Code[program->CodePos++] = BOARD_OP_MAP;
             emitInt(program, file->GetInt());
         } else if (stricmp_("SQUARE", name) == 0) {
-            program->Code[program->CodePos++] = 3;
+            program->Code[program->CodePos++] = BOARD_OP_SQUARE;
         } else if (stricmp_("SQRT", name) == 0) {
-            program->Code[program->CodePos++] = 4;
+            program->Code[program->CodePos++] = BOARD_OP_SQRT;
         } else if (stricmp_("LOG", name) == 0) {
-            program->Code[program->CodePos++] = 5;
+            program->Code[program->CodePos++] = BOARD_OP_LOG;
         } else if (stricmp_("ADD", name) == 0) {
-            program->Code[program->CodePos++] = 6;
+            program->Code[program->CodePos++] = BOARD_OP_ADD;
             emitInt(program, file->GetInt());
         } else if (stricmp_("SUB", name) == 0) {
-            program->Code[program->CodePos++] = 7;
+            program->Code[program->CodePos++] = BOARD_OP_SUB;
             emitInt(program, file->GetInt());
         } else if (stricmp_("MUL", name) == 0) {
-            program->Code[program->CodePos++] = 8;
+            program->Code[program->CodePos++] = BOARD_OP_MUL;
             emitInt(program, file->GetInt());
         } else if (stricmp_("DIV", name) == 0) {
-            program->Code[program->CodePos++] = 9;
+            program->Code[program->CodePos++] = BOARD_OP_DIV;
             emitInt(program, file->GetInt());
         } else if (stricmp_("NEG", name) == 0) {
-            program->Code[program->CodePos++] = 10;
+            program->Code[program->CodePos++] = BOARD_OP_NEG;
         } else if (stricmp_("ABS", name) == 0) {
-            program->Code[program->CodePos++] = 11;
+            program->Code[program->CodePos++] = BOARD_OP_ABS;
         } else if (stricmp_("BOUND", name) == 0) {
-            program->Code[program->CodePos++] = 12;
+            program->Code[program->CodePos++] = BOARD_OP_BOUND;
             emitInt(program, file->GetInt());
             emitInt(program, file->GetInt());
         } else if (stricmp_("PUSH", name) == 0) {
-            program->Code[program->CodePos++] = 13;
+            program->Code[program->CodePos++] = BOARD_OP_PUSH;
         } else if (stricmp_("POP", name) == 0) {
-            program->Code[program->CodePos++] = 14;
+            program->Code[program->CodePos++] = BOARD_OP_POP;
         } else if (stricmp_("SADD", name) == 0) {
-            program->Code[program->CodePos++] = 15;
+            program->Code[program->CodePos++] = BOARD_OP_SADD;
         } else if (stricmp_("SSUB", name) == 0) {
-            program->Code[program->CodePos++] = 16;
+            program->Code[program->CodePos++] = BOARD_OP_SSUB;
         } else if (stricmp_("SMUL", name) == 0) {
-            program->Code[program->CodePos++] = 17;
+            program->Code[program->CodePos++] = BOARD_OP_SMUL;
         } else if (stricmp_("SDIV", name) == 0) {
-            program->Code[program->CodePos++] = 18;
+            program->Code[program->CodePos++] = BOARD_OP_SDIV;
         } else if (stricmp_("ASSIGNVOL", name) == 0) {
-            program->Code[program->CodePos++] = 19;
+            program->Code[program->CodePos++] = BOARD_OP_ASSIGN_VOL;
         } else if (stricmp_("ASSIGNBEND", name) == 0) {
-            program->Code[program->CodePos++] = 20;
+            program->Code[program->CodePos++] = BOARD_OP_ASSIGN_BEND;
         }
     }
-    program->Code[program->CodePos++] = 0x7F;
+    program->Code[program->CodePos++] = BOARD_OP_END;
     unsigned char* block = new ("BoardProg", 0) unsigned char[program->CodePos];
     libc__memcpy(block, code, program->CodePos);
     program->Code = block;
@@ -2301,19 +2393,19 @@ void RunBoardProgram(tBoardProg* program, cBoarder* rider, int* vol, int* bend)
         switch (nextByte(program)) {
         case BOARD_OP_LOAD:
             switch (nextByte(program)) {
-            case 0:
+            case kBoardSource_Slip:
                 program->Value = GetSlipSpeed(rider);
                 break;
-            case 1:
+            case kBoardSource_Dig:
                 program->Value = GetDigForce(rider);
                 break;
-            case 2:
+            case kBoardSource_Lean:
                 program->Value = GetLeanAmount(rider);
                 break;
-            case 3:
+            case kBoardSource_Board:
                 program->Value = GetBoardAmount(rider);
                 break;
-            case 4:
+            case kBoardSource_Bend:
                 program->Value = GetBendAmount(rider);
                 break;
             }
@@ -2413,7 +2505,7 @@ void cBXAudio::HandleWind(cBankMonitorInstance* Inst, float Time)
 {
     cBoarder* rider = GetFocusRider();
     if (gWindFadesMusic == 0) {
-        int vol = interpolateSoundCurve(4, GetSlipSpeed(rider));
+        int vol = interpolateSoundCurve(kSoundCurve_Wind, GetSlipSpeed(rider));
         vol = SNDOPTS_MAX(SNDOPTS_MIN(vol, 127), 0);
         mWindVolume = vol / 127.0f * SFXVolume;
     }
@@ -2422,6 +2514,7 @@ void cBXAudio::HandleWind(cBankMonitorInstance* Inst, float Time)
 
 INCLUDE_ASM("sound/bxaudio", HandleChatter__8cBXAudioP20cBankMonitorInstancef);
 #ifdef SKIP_ASM
+// The chatter's volume and bend from the slip speed; silent off the ground.
 void cBXAudio::HandleChatter(cBankMonitorInstance* Inst, float Time)
 {
     cBoarder* rider = static_cast<cBoarder*>(Inst->mPtr);
@@ -2429,8 +2522,8 @@ void cBXAudio::HandleChatter(cBankMonitorInstance* Inst, float Time)
     int pitch = 0x40;
     if (rider->MotionState == MS_Ground) {
         int speed = GetSlipSpeed(rider);
-        vol = interpolateSoundCurve(5, speed);
-        pitch = interpolateSoundCurve(6, speed);
+        vol = interpolateSoundCurve(kSoundCurve_ChatterVolume, speed);
+        pitch = interpolateSoundCurve(kSoundCurve_ChatterBend, speed);
     }
     Inst->mBaseVol = vol;
     Inst->SetPitchBend(pitch);
@@ -2448,14 +2541,14 @@ void cBXAudio::HandleGlide(cBankMonitorInstance* Inst, float Time)
     if (state != rider->SoundMotionState) {
         rider->SoundMotionState = state;
         switch (state) {
-        case 1:
+        case MS_Air:
             if (rider->AirPredictor.getTotalAirTime() > 0.5f && GetFocusRider() == rider) {
                 MUSIC_StartBeatMonitor();
             }
             Lift(rider);
             break;
-        case 2:
-        case 3:
+        case MS_Ground:
+        case MS_Railslide:
             if (rider->ControlState != CS_Wipeout) {
                 Land(rider);
             }
@@ -2485,6 +2578,7 @@ void cBXAudio::HandleGlide(cBankMonitorInstance* Inst, float Time)
 
 INCLUDE_ASM("sound/bxaudio", HandleAIGlide__8cBXAudioP20cBankMonitorInstancef);
 #ifdef SKIP_ASM
+// The same for a computer rider, whose landings don't stop the music's beats.
 void cBXAudio::HandleAIGlide(cBankMonitorInstance* Inst, float Time)
 {
     cBoarder* rider = static_cast<cBoarder*>(Inst->mPtr);
@@ -2492,14 +2586,14 @@ void cBXAudio::HandleAIGlide(cBankMonitorInstance* Inst, float Time)
     if (state != rider->SoundMotionState) {
         rider->SoundMotionState = state;
         switch (state) {
-        case 1:
+        case MS_Air:
             if (rider->AirPredictor.getTotalAirTime() > 0.5f && GetFocusRider() == rider) {
                 MUSIC_StartBeatMonitor();
             }
             Lift(rider);
             break;
-        case 2:
-        case 3:
+        case MS_Ground:
+        case MS_Railslide:
             if (rider->ControlState != CS_Wipeout) {
                 Land(rider);
             }
@@ -2526,6 +2620,7 @@ void cBXAudio::HandleAIGlide(cBankMonitorInstance* Inst, float Time)
 
 INCLUDE_ASM("sound/bxaudio", HandleCarve__8cBXAudioP20cBankMonitorInstancef);
 #ifdef SKIP_ASM
+// The carve sound's volume and bend from the surface's program; silent in the air.
 void cBXAudio::HandleCarve(cBankMonitorInstance* Inst, float Time)
 {
     cBoarder* rider = static_cast<cBoarder*>(Inst->mPtr);
@@ -2586,9 +2681,10 @@ void cBXAudio::UpdateJumpFade()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", Unknown_2__8cBXAudioiPCcT2i);
+INCLUDE_ASM("sound/bxaudio", SndAssert__8cBXAudioiPCcT2i);
 #ifdef SKIP_ASM
-void cBXAudio::Unknown_2(int passed, const char* test, const char* file, int line)
+// The build that was sold does nothing with a failed assertion.
+void cBXAudio::SndAssert(int passed, const char* test, const char* file, int line)
 {
 }
 #endif
@@ -2597,8 +2693,8 @@ INCLUDE_ASM("sound/bxaudio", PrevPreset__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::PrevPreset()
 {
-    if (mPreset == 0) {
-        mPreset = 5;
+    if (mPreset == kSoundPreset_All) {
+        mPreset = kSoundPreset_NoSound;
     } else {
         mPreset--;
     }
@@ -2610,8 +2706,8 @@ INCLUDE_ASM("sound/bxaudio", NextPreset__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::NextPreset()
 {
-    if (++mPreset == 6) {
-        mPreset = 0;
+    if (++mPreset == kSoundPreset_Count) {
+        mPreset = kSoundPreset_All;
     }
     SetPreset(mPreset);
 }
@@ -2625,32 +2721,32 @@ void cBXAudio::SetPreset(int mode)
     const float kLevel = 10.0f / 11.0f;
     mPreset = mode;
     switch (mode) {
-    case 0:
+    case kSoundPreset_All:
         SetMusicVolume(kLevel);
         SetSpeechVolume(kLevel);
         SetSFXVolume(kLevel);
         break;
-    case 1:
+    case kSoundPreset_NoSpeech:
         SetMusicVolume(kLevel);
         SetSpeechVolume(0.0f);
         SetSFXVolume(kLevel);
         break;
-    case 2:
+    case kSoundPreset_NoMusic:
         SetMusicVolume(0.0f);
         SetSpeechVolume(kLevel);
         SetSFXVolume(kLevel);
         break;
-    case 3:
+    case kSoundPreset_SFXOnly:
         SetMusicVolume(0.0f);
         SetSpeechVolume(0.0f);
         SetSFXVolume(kLevel);
         break;
-    case 4:
+    case kSoundPreset_MusicOnly:
         SetMusicVolume(kLevel);
         SetSpeechVolume(0.0f);
         SetSFXVolume(0.0f);
         break;
-    case 5:
+    case kSoundPreset_NoSound:
         SetMusicVolume(0.0f);
         SetSpeechVolume(0.0f);
         SetSFXVolume(0.0f);
@@ -2661,6 +2757,7 @@ void cBXAudio::SetPreset(int mode)
 
 INCLUDE_ASM("sound/bxaudio", ReplayMode__8cBXAudio);
 #ifdef SKIP_ASM
+// Whether a replay is playing back.
 int cBXAudio::ReplayMode()
 {
     cReplay* replay = getReplay();
@@ -2678,10 +2775,11 @@ INCLUDE_ASM("sound/bxaudio", _GLOBAL_$I$SSXAUDIO_Init__Fv);
 
 INCLUDE_ASM("sound/bxaudio", allowTrickSpeech__8cBXAudio);
 #ifdef SKIP_ASM
+// The announcer may name a trick again.
 void cBXAudio::allowTrickSpeech()
 {
     NumTrickNamesSaid = 0;
-    Unknown8BB3C = 1;
+    MaySayTrickName = 1;
 }
 #endif
 

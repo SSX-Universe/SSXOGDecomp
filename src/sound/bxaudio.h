@@ -113,7 +113,7 @@ enum tBoardSound {
 
 class cBoarder;
 class FileParser;
-struct tAudioEmitter;
+struct tSoundBox;
 struct tTrickNameDef;
 struct tInstanceRecord;
 
@@ -143,7 +143,7 @@ public:
     void LoadLoadingScreenBank(); // called by the track loading screen (main/loadmodules)
     void UnloadLoadingScreenBank(); // called by the track loading screen (main/loadmodules)
     // Slot 2 of cSoundSys: the sound code's assertion handler, empty in this build.
-    virtual void Unknown_2(int passed, const char* test, const char* file, int line);
+    virtual void SndAssert(int passed, const char* test, const char* file, int line);
     virtual unsigned int SndRand(); // slot 3
     // Slots 6 to 10 (SSX 3's names): cBankMonitor's, cBankSys's, cMusicSys's, cSpeechSys's and cController's.
     virtual float Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opts);
@@ -161,7 +161,7 @@ public:
     void FrontEndPurge(); // stops the music and the speech and unloads banks 6, 5 and 0
     void BeginWind(); // starts the wind sound under mWindVolume (SSX 3's name)
     int Surface(cBoarder* rider); // the surface sound type of the ground the rider is on
-    void SetAudioUpdateState(int value); // sets the update state (SSX 3's SetAudioUpdateState) and does what entering it needs
+    void SetAudioUpdateState(int value); // an eUpdateState (SSX 3's name); does what entering it needs
     // Whether some view's camera is within Dist (in metres) of Pos (Tricky's returns the view).
     int CameraInRange(const t4Vector& Pos, float Dist);
     // The same, with Pos below the camera.
@@ -200,14 +200,14 @@ public:
     void PlayValueChange();
     void PlayListMove();
     float GetCurrSetVolume(int which); // one of the four settings, by the menu's number for it
-    void PlayVolumeSample(int value);
+    void PlayVolumeSample(int which);
     void PlayVolumeTick(int which);
     void StartPreraceAmbience();
     void EndPreraceAmbience();
     void StopAmbience();
     void StartMusic();
     void StartEvent();
-    void func_001FD340();
+    void StopCharacterSound();
     void PauseAudio();
     void PlayPauseSound();
     void ResumeAudio();
@@ -220,7 +220,7 @@ public:
     void func_001FDF58(int value);
     // Sounds of a world instance (WorldSound is SSX 3's name).
     void WorldSound(tInstanceRecord* inst, int sound);
-    void func_001FEAF8(tInstanceRecord* inst, int sound);
+    void AskInstanceBounds(tInstanceRecord* inst, int sound);
     void CountdownBeep();
     // A sound for a rider at a world object (unnamed; object/railmannode calls it).
     void CollisionSound(cBoarder* rider, tInstanceRecord* instance);
@@ -309,7 +309,7 @@ public:
     void SayTrick(const tTrickNameDef* trick, int points); // in sound/bxspeech: announces a trick
     void InGameInit(); // starts a course's sound
     void SayRiderWipeout(cBoarder* rider);
-    int PlayEmitterSound(tAudioEmitter* emitter);
+    int PlayEmitterSound(tSoundBox* emitter);
     void SayRankingChange(cBoarder* rider, int previous, int ranking); // in sound/bxspeech, as the next five
     void SayCheckpoint();
     void SayResultsScreen();
@@ -331,19 +331,19 @@ public:
     /* 0x8B6F4 */ int NumBankNames; // how many names BankNames holds
     /* 0x8B6F8 */ char BankNames[16][0x40];
     /* 0x8BAF8 */ int BankLoaded[16];
-    /* 0x8BB38 */ int NumTrickNamesSaid;
-    /* 0x8BB3C */ int Unknown8BB3C;
-    /* 0x8BB40 */ int Unknown8BB40; // a sound's handle
+    /* 0x8BB38 */ int NumTrickNamesSaid; // since the last allowTrickSpeech; at most one is
+    /* 0x8BB3C */ int MaySayTrickName; // cleared once the speech library has refused a trick's name; descriptive name
+    /* 0x8BB40 */ int CharacterSoundHandle; // the last sound of the character bank; descriptive name
     /* 0x8BB44 */ int RiderSoundHandles[6]; // a handle per rider (-1 for none)
     /* 0x8BB5C */ cCircBuffer mPlayHistory; // 0x50 ints (SSX 3's name for the buffer Tricky has in this place)
     /* 0x8BB6C */ int mAudioUpdateState; // the update state (SSX 3's audio update state)
-    /* 0x8BB70 */ int Unknown8BB70; // the handle of the turbo sound
+    /* 0x8BB70 */ int mTurboHandle; // the turbo's sound (SSX 3's name)
     /* 0x8BB74 */ int mTurboRef; // how many riders use their turbo (the name is in an assertion)
-    /* 0x8BB78 */ char Unknown8BB78[0x186A0]; // where the loading screen's bank is loaded
+    /* 0x8BB78 */ char SwapBankMem[100000]; // where the course's ambience banks are loaded, one at a time; descriptive name
     /* 0xA4218 */ tRailSurface RailSurface; // the surface a rail sounds as (SSX 3's SetRailSurface sets it)
-    /* 0xA421C */ int UnknownA421C;
-    /* 0xA4220 */ int UnknownA4220;
-    /* 0xA4224 */ int UnknownA4224; // a sound's handle
+    /* 0xA421C */ int NextAmbienceTrack; // Untracked plays its sixteen in order; descriptive name
+    /* 0xA4220 */ int MenuSoundHandle; // the pause menu's last sound; descriptive name
+    /* 0xA4224 */ int CharacterMoveHandle; // the front end's last PlayCharacterMove; descriptive name
     // The programs of HandleGlide, HandleAIGlide and HandleCarve, one per surface type.
     /* 0xA4228 */ tBoardProg GlidePrograms[9]; // descriptive name
     /* 0xA44F8 */ tBoardProg AIGlidePrograms[9]; // descriptive name

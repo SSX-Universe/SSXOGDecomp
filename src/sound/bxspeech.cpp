@@ -1269,7 +1269,7 @@ void cBXAudio::SayTrick(const tTrickNameDef* trick, int points)
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
-    if (Unknown8BB3C == 0) {
+    if (MaySayTrickName == 0) {
         return;
     }
     if (gApplication.getGame()->AI->CurrentAIState == AIS_EndRace) {
@@ -1450,8 +1450,8 @@ void cBXAudio::SayTrick(const tTrickNameDef* trick, int points)
                 break;
             }
         }
-        Unknown8BB3C = addTrickNameEvent(&spins, &starts, &flips, &rodeos, &reps, grab, special, &orients);
-        if (Unknown8BB3C != 0) {
+        MaySayTrickName = addTrickNameEvent(&spins, &starts, &flips, &rodeos, &reps, grab, special, &orients);
+        if (MaySayTrickName != 0) {
             NumTrickNamesSaid++;
             if (trick->lateGrab) {
                 grab = -1;
@@ -2222,7 +2222,7 @@ extern "C" int func_001F28D0(int value)
     case 3:
         return 0x20;
     }
-    SoundSys->Unknown_2(0, "0", "source/sound/bxspeech.cpp", 0x4F1);
+    SoundSys->SndAssert(0, "0", "source/sound/bxspeech.cpp", 0x4F1);
     return 0;
 }
 #endif
@@ -2242,7 +2242,7 @@ extern "C" int func_001F2978(int value)
     case 3:
         return 8;
     }
-    SoundSys->Unknown_2(0, "0", "source/sound/bxspeech.cpp", 0x4FF);
+    SoundSys->SndAssert(0, "0", "source/sound/bxspeech.cpp", 0x4FF);
     return 0;
 }
 #endif

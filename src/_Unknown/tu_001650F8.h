@@ -29,7 +29,7 @@ enum tSoundBoxFlag {
     kSoundBox_Active = 2 // it has a cActiveAudio
 };
 
-// Size 0x7C. sound/bxaudio.cpp reads the sound's part as its tAudioEmitter.
+// Size 0x7C. cBXAudio::PlayEmitterSound plays its sound.
 struct tSoundBox {
     /* 0x00 */ tBoxVolume Volume;
     /* 0x34 */ short IsLooped; // 1: the sound goes on until it is faded out
@@ -48,7 +48,8 @@ struct tSoundBox {
     /* 0x5C */ float MinSpeed; // the rider has to be this fast, in a tenth of the unit of his Speed
     /* 0x60 */ char Unknown60[0x1C];
 
-    // Retail works both answers out as values.
+    // Retail works these answers out as values.
+    bool isPlaced() const { return IsPlaced == 1; }
     bool isKind1() const { return Kind == kSoundBox_1; }
     bool isKind2() const { return Kind == kSoundBox_2; }
 };

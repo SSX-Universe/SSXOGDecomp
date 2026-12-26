@@ -702,7 +702,7 @@ float cRiderMetrix::evTakeoff(int isFakie, int railslideMode, int isPipe, int is
 {
     if (isCommentedOn()) {
         gpBXAudio->NumTrickNamesSaid = 0;
-        gpBXAudio->Unknown8BB3C = 1;
+        gpBXAudio->MaySayTrickName = 1;
     }
     float result = 0.0f;
     if (InitTrickRailslideMode != kRSM_None) {
