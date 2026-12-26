@@ -491,15 +491,15 @@ cFE3DList::~cFE3DList()
 
 INCLUDE_ASM("fe/fe3dobject", addNode__9cFE3DListP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 96.20%: the behaviour is the same; the order of the list's stores
 // Adds a node holding a new object for the instance.
 void cFE3DList::addNode(tInstanceRecord* inst, int value)
 {
     Current = new ("objlink", 0x80000010) cFE3DLink;
     Current->Object = new ("3DObj", 0x80000010) cFE3DObject;
-    Current->Next = 0;
     Current->Object->Instance = inst;
+    Current->Next = 0;
     Current->Previous = 0;
+    ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
     Current->Object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(inst);
     Current->Object->Id = value;
     Current->init();
@@ -516,8 +516,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
     if (!Head && !Tail) {
         Tail = Current;
         Head = Current;
-        Current->Next = 0;
-        Current->Previous = 0;
+        Current->Next = Current->Previous = 0;
     } else {
         Tail->Next = Current;
         Current->Next = 0;
