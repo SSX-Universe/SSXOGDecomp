@@ -129,7 +129,7 @@ extern "C" int MEM_validateclass(int classID)
     if (mem->mutex) {
         takeThreadLock(mem->mutex);
     }
-    MEMBLOCK* block = mem->bottomblock;
+    MEMBLOCK* block = static_cast<MEMBLOCK*>(mem->bottomblock);
     do {
         valid = 0;
         if (MEM_checkblock(block) && checklinks(block)) {

@@ -30,8 +30,8 @@ struct FREEBLOCK {
 // A memory class, kept just after its low block's header. Size 0x40.
 struct MEMCLASS {
     /* 0x00 */ char name[8];
-    /* 0x08 */ MEMBLOCK* bottomblock;
-    /* 0x0C */ MEMBLOCK* topblock;
+    /* 0x08 */ void* bottomblock;
+    /* 0x0C */ void* topblock;
     /* 0x10 */ FREEBLOCK freehead; // the free list's head, in address order
     /* 0x28 */ int defaultalign;
     /* 0x2C */ int align;
