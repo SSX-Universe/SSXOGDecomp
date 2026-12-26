@@ -351,7 +351,6 @@ extern "C" void SNDSTRMI_service(void)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_create);
 #ifdef SKIP_ASM
-// 94.5%: the order of the first size sum, and retail jumps over the 'return -10'
 // Creates a stream in a buffer that holds the stream, its requests, the packet player and, unless it reads from a file
 // stream's tap, a file stream of its own. Returns its handle; negative when that fails.
 extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size, int tap,
@@ -371,8 +370,9 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
             buffer = stream + 1;
             size -= sizeof(SNDSTREAMCHANNEL);
             stream->Unknown00 = static_cast<SNDSTREAMREQUEST*>(buffer);
-            buffer = static_cast<char*>(buffer) + requests * sizeof(SNDSTREAMREQUEST);
-            size -= requests * sizeof(SNDSTREAMREQUEST);
+            packetsize = requests * sizeof(SNDSTREAMREQUEST);
+            buffer = static_cast<char*>(buffer) + packetsize;
+            size -= packetsize;
             packetsize = SNDPKTPLAY_overhead(packets);
             packetmem = static_cast<char*>(buffer);
             buffer = static_cast<char*>(buffer) + packetsize;
