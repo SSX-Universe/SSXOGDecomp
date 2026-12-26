@@ -24,7 +24,7 @@ struct tUnknownKey {
 extern cGameData gGameData;
 extern tHeatDef kCourseOrder[6];
 extern tHeatDef kShowoffCourseOrder[6];
-extern int gUntrackedOpened;
+extern tBool gUntrackedOpened;
 extern int gNumNews;
 extern int D_0027BBFC[];
 extern int D_002AF8C0[4]; // what each medal is worth
@@ -46,20 +46,40 @@ extern tRaceRoster D_0027B810;
 
 
 // A piece of news for the results screens (gNews; descriptive names).
+enum tNewsType {
+    kNewsShowoffOpen,
+    kNewsRaceOpen,
+    kNewsCourseOpen,
+    kNewsRiderOpen,
+    kNewsBoardOpen,
+    kNewsOutfitOpen,
+    kNewsBoardAffordable,
+    kNewsLevel,
+    kNewsMedal,
+    kNewsAllTricks,
+    kNewsCount
+};
 struct tNews {
     /* 0x0 */ int Player;
-    /* 0x4 */ int Type;
+    /* 0x4 */ tNewsType Type;
     /* 0x8 */ int Value;
 };
 extern tNews gNews[];
 
-static inline void addNews(int player, int type, int value)
-{
-    int index = gNumNews++;
-    gNews[index].Player = player;
-    gNews[index].Type = type;
-    gNews[index].Value = value;
-}
+// Descriptive name; a macro, for retail reads the count again after a value's call.
+#define ADD_NEWS(player, type, value)                                                                                  \
+    {                                                                                                                  \
+        gNews[gNumNews].Player = player;                                                                               \
+        gNews[gNumNews].Type = type;                                                                                   \
+        gNews[gNumNews].Value = value;                                                                                 \
+        gNumNews++;                                                                                                    \
+    }
+
+// The two words of unlocked courses and riders at the options' start (descriptive names).
+struct tUnlockedBits {
+    int Words[2];
+};
+#define UNLOCKED(circuit) (reinterpret_cast<tUnlockedBits*>((circuit)->Options)->Words)
 
 // The items a gold medal unlocks, in order (descriptive names).
 struct tUnlockList {
@@ -277,7 +297,7 @@ static inline void giveRewards(cWorldCircuit* circuit, int old, int now, int pla
 void cWorldCircuit::endRace()
 {
     gNumNews = 0;
-    gUntrackedOpened = 0;
+    gUntrackedOpened = kFalse;
     if ((Race->Mode != 4 && Race->Mode != 5) || (Race->Mode == 4 && func_00154078(&gGameData) != 3)) {
         giveRewards(this, 0, 0, 3);
     } else {
@@ -364,64 +384,65 @@ int cWorldCircuit::nextRace()
 
 INCLUDE_ASM("main/raceprogress", recordRaceRewards);
 #ifdef SKIP_ASM
-// 77.7%: checked against the assembly; the behaviour is the same; registers, the news entries' addressing and the
-// venue's outfit byte
+// 98.7%: checked against the assembly; the behaviour is the same; only the order of one news entry (course 9) differs
 // Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
 // levels that the money reaches, and the mode's unlocks.
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal)
 {
     ASSERT(after >= before);
     if (medal != 3) {
-        addNews(self->Slot->Index, 8, medal);
+        ADD_NEWS(self->Slot->Index, kNewsMedal, medal);
     }
-    int player;
-    for (player = 0; player < 4; player++) {
-        if (gGameData.hasCareer(player)) {
-            tRiderCareer* career = gGameData.getProgress(player);
-            int count = 0;
+    int i;
+    int j;
+    int n;
+    for (i = 0; i < 4; i++) {
+        if (gGameData.hasCareer(i)) {
+            tRiderCareer* career = gGameData.getProgress(i);
+            j = 0;
             if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 0)) {
                 if (!(career->OpenOutfits & 4)) {
-                    addNews(player, 5, 2);
+                    ADD_NEWS(i, kNewsOutfitOpen, 2);
                 }
-                count = 1;
+                j = 1;
             }
             if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 1)) {
                 if (!(career->OpenOutfits & 8)) {
-                    addNews(player, 5, 3);
+                    ADD_NEWS(i, kNewsOutfitOpen, 3);
                 }
-                count++;
+                j++;
             }
             if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 2)) {
-                count++;
-                if (count == 3 && !career->Unknown2C) {
-                    addNews(player, 9, gGameData.getRiderId(player));
+                j++;
+                if (j == 3 && !career->Unknown2C) {
+                    ADD_NEWS(i, kNewsAllTricks, gGameData.getRiderId(i));
                 }
             }
-            int value = gGameData.countNew(player);
+            int value = gGameData.countNew(i);
             if (value > 0) {
-                addNews(player, 10, value);
+                ADD_NEWS(i, kNewsCount, value);
             }
         }
     }
-    for (player = 0; player < 4; player++) {
-        if (gGameData.hasCareer(player)) {
-            tRiderCareer* career = gGameData.getProgress(player);
-            int count = 0;
+    for (j = 0; j < 4; j++) {
+        if (gGameData.hasCareer(j)) {
+            tRiderCareer* career = gGameData.getProgress(j);
+            n = 0;
             if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 0)) {
                 if (!(career->OpenOutfits & 4)) {
                     career->OpenOutfits |= 4;
                 }
-                count = 1;
+                n = 1;
             }
             if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 1)) {
                 if (!(career->OpenOutfits & 8)) {
                     career->OpenOutfits |= 8;
                 }
-                count++;
+                n++;
             }
             if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 2)) {
-                count++;
-                if (count == 3) {
+                n++;
+                if (n == 3) {
                     career->Unknown2C = 1;
                 }
             }
@@ -431,77 +452,71 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
         return;
     }
     int rider = self->Slot->Record->Rider;
-    int mode = self->Race->Mode;
     int track = self->Race->Track;
-    if (mode == 4) {
+    if (self->Race->Mode == 4) {
         int index;
         findRaceOrder(track, &index);
         if (index < 5) {
-            int next = kCourseOrder[index + 1].Track;
-            int* unlocked = reinterpret_cast<int*>(self->Options);
-            if (!((unlocked[0] >> next) & 1)) {
-                unlocked[0] |= 1 << next;
-                addNews(self->Slot->Index, 2, next);
+            track = kCourseOrder[index + 1].Track;
+            if (!((UNLOCKED(self)[0] >> track) & 1)) {
+                UNLOCKED(self)[0] |= 1 << track;
+                ADD_NEWS(self->Slot->Index, kNewsCourseOpen, track);
             }
-            tRiderCareer* career = self->Slot->Career;
-            if (!career->Unknown30[next].C) {
-                career->Unknown30[next].C = 1;
-                addNews(self->Slot->Index, 1, next);
+            if (!self->Slot->Career->Unknown30[track].C) {
+                self->Slot->Career->Unknown30[track].C = kTrue;
+                ADD_NEWS(self->Slot->Index, kNewsRaceOpen, track);
             }
         }
     } else {
         int index;
         findShowoffOrder(track, &index);
         if (index < 5) {
-            int next = kShowoffCourseOrder[index + 1].Track;
-            int* unlocked = reinterpret_cast<int*>(self->Options);
-            if (!((unlocked[0] >> next) & 1)) {
-                unlocked[0] |= 1 << next;
-                addNews(self->Slot->Index, 2, next);
+            track = kShowoffCourseOrder[index + 1].Track;
+            if (!((UNLOCKED(self)[0] >> track) & 1)) {
+                UNLOCKED(self)[0] |= 1 << track;
+                ADD_NEWS(self->Slot->Index, kNewsCourseOpen, track);
             }
-            tRiderCareer* career = self->Slot->Career;
-            if (!career->Unknown30[next].D) {
-                career->Unknown30[next].D = 1;
-                addNews(self->Slot->Index, 0, next);
+            if (!self->Slot->Career->Unknown30[track].D) {
+                self->Slot->Career->Unknown30[track].D = kTrue;
+                ADD_NEWS(self->Slot->Index, kNewsShowoffOpen, track);
             }
         }
     }
-    tRiderSlot* slot = self->Slot;
-    if (!slot->Career->Unknown30[kCourseOrder[5].Track].B &&
-        !slot->Career->Unknown30[kShowoffCourseOrder[5].Track].A) {
-        int* unlocked = reinterpret_cast<int*>(self->Options);
-        if (!((unlocked[0] >> 9) & 1)) {
-            unlocked[0] |= 0x200;
-            addNews(slot->Index, 2, 9);
-            gUntrackedOpened = 1;
+    int race = kCourseOrder[5].Track;
+    int showoff = kShowoffCourseOrder[5].Track;
+    if (!self->Slot->Career->Unknown30[race].B && !self->Slot->Career->Unknown30[showoff].A) {
+        if (!((UNLOCKED(self)[0] >> 9) & 1)) {
+            UNLOCKED(self)[0] |= 0x200;
+            ADD_NEWS(self->Slot->Index, kNewsCourseOpen, 9);
+            gUntrackedOpened = kTrue;
         }
     }
     if (medal == 0) {
         tUnlockList list = D_002AF8A0;
-        int* unlocked = reinterpret_cast<int*>(self->Options);
         for (int i = 0; i < 8; i++) {
             int item = list.Items[i];
-            if (!((unlocked[1] >> item) & 1)) {
-                unlocked[1] |= 1 << item;
-                addNews(slot->Index, 3, item);
+            if (!((UNLOCKED(self)[1] >> item) & 1)) {
+                UNLOCKED(self)[1] |= 1 << item;
+                ADD_NEWS(self->Slot->Index, kNewsRiderOpen, item);
                 break;
             }
         }
     }
     int k;
     for (k = 0; k < 11; k++) {
-        if (after >= gBoardInfo[rider].Courses[k].Unknown00[3]) {
-            tRiderCareer* career = slot->Career;
+const tRiderCourseDef* def = &gBoardInfo[rider].Courses[k];
+        if (after >= def->Unknown00[3]) {
+            tRiderCareer* career = self->Slot->Career;
             if (!((career->OpenBoards >> k) & 1)) {
                 career->OpenBoards |= 1 << k;
-                addNews(slot->Index, 4, k);
+                ADD_NEWS(self->Slot->Index, kNewsBoardOpen, k);
             }
         }
     }
     for (k = 0; k < 8; k++) {
         const tBoardDef* board = k != 8 ? &kBoardDefs[k] : 0;
         if (before < board->Unknown08 && after >= board->Unknown08) {
-            addNews(slot->Index, 6, k);
+            ADD_NEWS(self->Slot->Index, kNewsBoardAffordable, k);
         }
     }
     int level = -1;
@@ -536,9 +551,12 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
         level = 9;
     }
     if (level >= 0) {
-        addNews(slot->Index, 7, level);
+        ADD_NEWS(self->Slot->Index, kNewsLevel, level);
     }
 }
+
+
+
 #endif
 
 INCLUDE_ASM("main/raceprogress", setupEntry__FP13cWorldCircuitii);
@@ -733,6 +751,6 @@ tUnknownKey gHeatResultKeys[4][6] = { 0 };
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int gUntrackedOpened = 0;
+tBool gUntrackedOpened = kFalse;
 int gNumNews = 0;
 #endif
