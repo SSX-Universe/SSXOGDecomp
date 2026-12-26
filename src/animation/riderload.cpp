@@ -222,7 +222,7 @@ void cAsyncBdrLoad::buildBoarder(tBdrLoadSlot* slot)
 INCLUDE_ASM("animation/riderload", loadRiderNow);
 #ifdef SKIP_ASM
 // A slot of its own for loading at once: what it loads is freed with it.
-struct tUnknownLoadSlot : tBdrLoadSlot {
+struct tOwnLoadSlot : tBdrLoadSlot {
     void clear()
     {
         for (int i = 0; i < NUM_BDR_MODEL_FILES; i++) {
@@ -250,8 +250,8 @@ struct tUnknownLoadSlot : tBdrLoadSlot {
 extern "C" void loadRiderNow(cAsyncBdrLoad* object, cBoarder* boarder, int replacesTextures, tBoarderLoadFlags flags)
 {
     MEM_copy(&object->Flags, &flags, sizeof(flags));
-    tUnknownLoadSlot local;
-    tUnknownLoadSlot* slot = &local;
+    tOwnLoadSlot local;
+    tOwnLoadSlot* slot = &local;
     tRosterEntry* entry = boarder->Entry;
     slot->clear();
     if (flags.isSet(kLoad_BoardModel)) {
@@ -977,7 +977,7 @@ const char* kBoardTextureFiles[116] = {
 #ifdef SKIP_ASM
 // An order of 19 joints. Nothing in the program refers to it; animation/animblend has the same table, so it was a
 // constant of a header the two include.
-extern const int D_002BBD40[22] = { 0, 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 16, 17, 18, 13, 14, 15 };
+extern const int kUnusedJointOrder[22] = { 0, 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 16, 17, 18, 13, 14, 15 };
 
 int kHeadModelParts[36][5][2] = {
     { { 52, 47 }, { 52, 48 }, { 52, 49 }, { 52, 50 }, { 52, 51 } },

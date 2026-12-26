@@ -33,7 +33,7 @@ struct tSequenceNode {
     tSequenceNode* end() { return reinterpret_cast<tSequenceNode*>(Sentinel); }
 };
 extern "C" void blendAngles(short* item, short* target, int level);
-extern void* D_002BBD98[] asm("_vt$13cSkelSequence");
+extern void* kSkelSequenceVtable[] asm("_vt$13cSkelSequence");
 // Three angles (a full turn is 0x10000).
 struct tAngleSet {
     short V[3];
@@ -798,6 +798,6 @@ cSkelSequence::cSkelSequence()
 #endif
 
 #ifdef SKIP_ASM
-// This file's copy of the order of joints in animation/riderload (D_002BBD40). Nothing in the program refers to it.
-extern const int D_002BBDC0[22] = { 0, 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 16, 17, 18, 13, 14, 15 };
+// This file's copy of the order of joints in animation/riderload (kUnusedJointOrder). Nothing in the program refers to it.
+extern const int kUnusedJointOrder2[22] = { 0, 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 16, 17, 18, 13, 14, 15 };
 #endif
