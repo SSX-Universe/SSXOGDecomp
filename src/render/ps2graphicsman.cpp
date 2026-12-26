@@ -719,13 +719,15 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
         *p++ = 8UL << 16;
         *p++ = static_cast<unsigned long>((-(static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x7FF8) |
                (static_cast<unsigned long>((-(static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FF8) << 16) | (0x8000UL << 32);
-        *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) | (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
+        *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) |
+            (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
         *p++ = static_cast<unsigned long>(((static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x7FF8) |
                (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FE8) << 16) | (0x8000UL << 32);
         *p++ = static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16;
         *p++ = static_cast<unsigned long>((-(static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x8000) |
                (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FE8) << 16) | (0x8000UL << 32);
-        *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) | (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
+        *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) |
+            (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
         *p++ = static_cast<unsigned long>(((static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x8000) |
                (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FF8) << 16) | (0x8000UL << 32);
     }
@@ -779,9 +781,11 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     *p++ = 0;
     *p++ = static_cast<unsigned long>(ScreenClearColour | 0x80000000) | (0x3F800000UL << 32);
     *p++ = 1;
-    *p++ = static_cast<unsigned long>(((0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) | (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 16);
+    *p++ = static_cast<unsigned long>(((0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) |
+        (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 16);
     *p++ = 5;
-    *p++ = static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) | (static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4)) << 16);
+    *p++ = static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) |
+        (static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4)) << 16);
     *p++ = 5;
     *p++ = 0x500AD;
     *p++ = 0x47;
@@ -2755,19 +2759,6 @@ static inline unsigned long flareVertex(float x, float y)
     return static_cast<long>(static_cast<int>(x)) | static_cast<long>(static_cast<int>(y)) << 16 | 0x100000000UL;
 }
 
-// The texture coordinates and places of a square's four corners (a strip).
-static inline void writeCorners(unsigned long* q, const float* centre, const float* size, const float* skew,
-                                unsigned long uv0, unsigned long uv1, unsigned long uv2, unsigned long uv3)
-{
-    q[0] = uv0;
-    q[1] = flareVertex(centre[0] - size[0] + skew[0], centre[1] - size[1] + skew[1]);
-    q[2] = uv1;
-    q[3] = flareVertex(centre[0] + size[0] + skew[0], centre[1] + size[1] + skew[1]);
-    q[4] = uv2;
-    q[5] = flareVertex(centre[0] - size[0] - skew[0], centre[1] - size[1] - skew[1]);
-    q[6] = uv3;
-    q[7] = flareVertex(centre[0] + size[0] - skew[0], centre[1] + size[1] - skew[1]);
-}
 extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** packet, int view);
 extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics);
 float fCos(float angle); // cosine
@@ -3456,34 +3447,35 @@ extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", BuildSunFlarePacket);
 #ifdef SKIP_ASM
-// 48.2%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // The sun's flare of one view: reads a 16 by 16 block of the z buffer under it, and adds to the packet the streaks and
 // the glare, as bright as the part of the block that is not hidden.
 extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** packet, int view)
 {
+    cGame* game = D_002852F8.Game;
     const tDisplayMode* mode = &graphics->DisplayModes[graphics->CurrentDisplayMode];
+    ASSERT(game);
     tFlareSun* sun = &graphics->FlareSuns[graphics->ActiveVifBuf][view];
-    const cCourseConf* settings = D_002852F8.Game->CourseConf;
+    const cCourseConf* settings = game->CourseConf;
     if (!sun->Visible) {
         return;
     }
     gFinishGifPacket[0] = 0x1000000000008001UL;
-    gFinishGifPacket[3] = 0x61; // FINISH
-    gFinishGifPacket[5] = 0xE;
     gFinishGifPacket[1] = 0xE;
-    gFinishGifPacket[4] = 0x1000000000008004UL;
     gFinishGifPacket[2] = 0;
-    gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage << 5))
-                    | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 24)
-                    | (static_cast<long>(mode->FrameWidth >> 6) << 16)
-                    | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 56);
-    gFinishGifPacket[8] = sun->BlockX | (static_cast<long>(sun->BlockY) << 16);
-    gFinishGifPacket[13] = 0x53;              // TRXDIR
+    gFinishGifPacket[3] = 0x61; // FINISH
+    gFinishGifPacket[4] = 0x1000000000008004UL;
+    gFinishGifPacket[5] = 0xE;
+    gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage << 5)) |
+        static_cast<unsigned long>(mode->FrameWidth >> 6) << 16 |
+        static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 24 |
+        static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 56;
     gFinishGifPacket[7] = 0x50;               // BITBLTBUF
+    gFinishGifPacket[8] = sun->BlockX | (static_cast<long>(sun->BlockY) << 16);
     gFinishGifPacket[9] = 0x51;               // TRXPOS
     gFinishGifPacket[10] = 0x1000000010UL;    // 16 by 16
     gFinishGifPacket[11] = 0x52;              // TRXREG
     gFinishGifPacket[12] = 1;                 // local to host
+    gFinishGifPacket[13] = 0x53;              // TRXDIR
     FlushCache(0);
     while (*D1_CHCR & 0x100) {
     }
@@ -3511,15 +3503,15 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
     *GS_BUSDIR = 0;
     func_00243BB8(0, 0);
 
-    int x0 = sun->ReadX - 8;
-    int y0 = sun->ReadY - 8;
     int x1 = sun->ReadX + 8;
     int y1 = sun->ReadY + 8;
-    if (y1 > 15) {
-        y1 = 15;
-    }
+    int x0 = sun->ReadX - 8;
+    int y0 = sun->ReadY - 8;
     if (x1 > 15) {
         x1 = 15;
+    }
+    if (y1 > 15) {
+        y1 = 15;
     }
     if (x0 < 0) {
         x0 = 0;
@@ -3537,66 +3529,85 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
     if (width == 16 && height == 16) {
         shown = seen * (1.0f / 256.0f);
     } else {
-        shown = (seen - 128.0f) * (1.0f / 128.0f);
-        if (!(shown > 0.0f)) {
-            shown = 0.0f;
-        }
+        shown = ((seen - 128.0f) * (1.0f / 128.0f) > 0.0f ? (seen - 128.0f) * (1.0f / 128.0f) : 0.0f);
     }
 
-    int left = static_cast<int>(2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameWidth) >> 1));
-    int top = static_cast<int>(2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameHeight) >> 1));
-    float brightness = graphics->BrightnessScale;
-    float scale = settings->RayAlpha * 128.0f * shown * brightness;
-    float glare = settings->SunAlpha;
-    unsigned long colour = static_cast<long>(settings->RayRed) | 0x3F80000000000000UL |
-                           static_cast<long>(settings->RayBlue) << 16 | static_cast<long>(settings->RayGreen) << 8;
-    unsigned long centre = static_cast<long>((left + sun->X) << 4) | static_cast<long>((top + sun->Y) << 4) << 16 |
-                           0x100000000UL;
-    int segments = sun->NumPoints - 1;
-    if (segments > 0) {
-        unsigned long* q = *packet;
-        for (int i = 0; i < segments; i++) {
-            float alpha = sun->Rays[i].Intensity * scale;
-            q[0] = 0x10000006;
-            q[1] = 0;
-            q[2] = 0;
-            q[3] = 0x5000000500000000UL;
-            q[4] = 0x7400000000008001UL;
-            q[5] = 0x5151510;
-            q[6] = 0x14D;
-            q[7] = colour | static_cast<long>(static_cast<int>(alpha)) << 24;
-            q[8] = centre;
-            q[9] = colour | static_cast<long>(static_cast<int>(alpha * sun->Rays[i].Length)) << 24;
-            q[10] = static_cast<long>((left + static_cast<int>(sun->Points[i][0])) << 4) |
-                    static_cast<long>((top + static_cast<int>(sun->Points[i][1])) << 4) << 16 | 0x100000000UL;
-            q[11] = colour | static_cast<long>(static_cast<int>(alpha * sun->Rays[i + 1].Length)) << 24;
-            q[12] = static_cast<long>((left + static_cast<int>(sun->Points[i + 1][0])) << 4) |
-                    static_cast<long>((top + static_cast<int>(sun->Points[i + 1][1])) << 4) << 16 | 0x100000000UL;
-            q[13] = 0;
-            q += 14;
-        }
-        *packet = q;
+    int left = EA::Math::floatToInt(2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameWidth) >> 1));
+    int top = EA::Math::floatToInt(2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameHeight) >> 1));
+    float scale = settings->RayAlpha * 128.0f * shown * graphics->BrightnessScale;
+    int rayRed = settings->RayRed;
+    int rayGreen = settings->RayGreen;
+    int rayBlue = settings->RayBlue;
+    t2Vector* points = sun->Points;
+    int x = left + sun->X;
+    int y = top + sun->Y;
+    for (int i = 0; i < sun->NumPoints - 1; i++) {
+        *(*packet)++ = 0x10000006;
+        *(*packet)++ = 0;
+        *(*packet)++ = 0;
+        *(*packet)++ = 0x5000000500000000UL;
+        *(*packet)++ = 0x7400000000008001UL;
+        *(*packet)++ = 0x5151510;
+        *(*packet)++ = 0x14D;
+        float inner = sun->Rays[i].Length;
+        float outer = sun->Rays[i + 1].Length;
+        float alpha = sun->Rays[i].Intensity * scale;
+        *(*packet)++ = SCE_GS_SET_RGBAQ(
+            rayRed, rayGreen, rayBlue,
+            EA::Math::floatToInt(alpha), floatBits(1.0f));
+        *(*packet)++ = SCE_GS_SET_XYZ(x << 4, y << 4, 1);
+        *(*packet)++ = SCE_GS_SET_RGBAQ(
+            rayRed, rayGreen, rayBlue,
+            EA::Math::floatToInt((alpha) * inner), floatBits(1.0f));
+        *(*packet)++ = SCE_GS_SET_XYZ(
+            (left + EA::Math::floatToInt(points[i][0])) << 4,
+            (top + EA::Math::floatToInt(points[i][1])) << 4, 1);
+        *(*packet)++ = SCE_GS_SET_RGBAQ(
+            rayRed, rayGreen, rayBlue,
+            EA::Math::floatToInt((alpha) * outer), floatBits(1.0f));
+        *(*packet)++ = SCE_GS_SET_XYZ(
+            (left + EA::Math::floatToInt(points[i + 1][0])) << 4,
+            (top + EA::Math::floatToInt(points[i + 1][1])) << 4, 1);
+        *(*packet)++ = 0;
     }
-
-    sun->GlareSize[0] *= shown;
-    int glareAlpha = static_cast<int>(glare * 128.0f * brightness);
-    sun->GlareSize[1] *= shown;
-    sun->GlareSkew[0] *= shown;
-    sun->GlareSkew[1] *= shown;
-
-    unsigned long* q = *packet;
-    q[0] = 0x10000007;
-    q[1] = 0;
-    q[2] = 0;
-    q[3] = 0x5000000600000000UL;
-    q[4] = 0xA400000000008001UL;
-    q[5] = 0x5353535310UL;
-    q[6] = 0x154;
-    q[7] = static_cast<long>(settings->SunRed) | 0x3F80000000000000UL | static_cast<long>(settings->SunBlue) << 16 |
-           static_cast<long>(settings->SunGreen) << 8 | static_cast<long>(glareAlpha) << 24;
-    writeCorners(q + 8, &sun->GlareCentre.Vector.X, &sun->GlareSize.Vector.X, &sun->GlareSkew.Vector.X, 0x800, 0xFF0, 0x7F00800, 0x7F00FF0);
-    *packet = q + 16;
+    t4Vector* centre = &sun->GlareCentre;
+    t4Vector* size = &sun->GlareSize;
+    t4Vector* skew = &sun->GlareSkew;
+    int alpha = EA::Math::floatToInt(settings->SunAlpha * 128.0f * graphics->BrightnessScale);
+    size->Vector.X *= shown;
+    size->Vector.Y *= shown;
+    skew->Vector.X *= shown;
+    skew->Vector.Y *= shown;
+    *(*packet)++ = 0x10000007;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x5000000600000000UL;
+    *(*packet)++ = 0xA400000000008001UL;
+    *(*packet)++ = 0x5353535310UL;
+    *(*packet)++ = 0x154;
+    *(*packet)++ = SCE_GS_SET_RGBAQ(
+        settings->SunRed, settings->SunGreen, settings->SunBlue,
+        alpha, floatBits(1.0f));
+    *(*packet)++ = 0x800;
+    *(*packet)++ = SCE_GS_SET_XYZ(
+        EA::Math::floatToInt(centre->Vector.X - size->Vector.X + skew->Vector.X),
+        EA::Math::floatToInt(centre->Vector.Y - size->Vector.Y + skew->Vector.Y), 1);
+    *(*packet)++ = 0xFF0;
+    *(*packet)++ = SCE_GS_SET_XYZ(
+        EA::Math::floatToInt(centre->Vector.X + size->Vector.X + skew->Vector.X),
+        EA::Math::floatToInt(centre->Vector.Y + size->Vector.Y + skew->Vector.Y), 1);
+    *(*packet)++ = 0x7F00800;
+    *(*packet)++ = SCE_GS_SET_XYZ(
+        EA::Math::floatToInt(centre->Vector.X - size->Vector.X - skew->Vector.X),
+        EA::Math::floatToInt(centre->Vector.Y - size->Vector.Y - skew->Vector.Y), 1);
+    *(*packet)++ = 0x7F00FF0;
+    *(*packet)++ = SCE_GS_SET_XYZ(
+        EA::Math::floatToInt(centre->Vector.X + size->Vector.X - skew->Vector.X),
+        EA::Math::floatToInt(centre->Vector.Y + size->Vector.Y - skew->Vector.Y), 1);
 }
+
+
+
 #endif
 
 
