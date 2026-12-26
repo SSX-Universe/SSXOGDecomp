@@ -2711,15 +2711,14 @@ void cPopFinishOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cBlackFadeOverlay);
 #ifdef SKIP_ASM
-// 99.5%: the game's address is in another register.
 // Outside a replay, and in one only for the rider the camera follows.
 void cBlackFadeOverlay::renderBack()
 {
     cGame* game = D_002852F8.getGame();
     cBoarder* rider = (*(game->Views + game->CurrentView)).Boarder;
     if (rider->FadeAlpha > 0.0f) {
-        cReplay* replay = game->Replay;
-        if (!replay || !replay->isPlayback() || replay->isCameraTarget(rider)) {
+        if (!D_002852F8.getGame()->Replay || !D_002852F8.getGame()->Replay->isPlayback() ||
+            D_002852F8.getGame()->Replay->isCameraTarget(rider)) {
             D_00295E90.SetDrawLayer(9);
             D_00295E90.BoarderRenderSetTexture(-1, 1);
             D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
