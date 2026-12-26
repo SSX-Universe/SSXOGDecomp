@@ -435,7 +435,7 @@ void cBoarder::initAlways()
     float angle = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
     t4Vector position = t4Vector(AIPath->Start, 1.0f) +
                         getStartGateHorizOffset() * direction;
-    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
+    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), angle, 0.0f, 0);
     this->updateSkeleton();
 
     ASSERT(D_002852F8.Game);
@@ -1248,7 +1248,7 @@ void cBoarder::func_00119220(float height, int avoid)
     if (!func_0011F430()) {
         Unknown24 = 0.0f;
     }
-    putAt(Unknown350, direction, 0, heading, height);
+    putAt(Unknown350, direction, heading, height, 0);
     if (Unknown38 >= 0) {
         D_00337C58->Unknown730->func_00181D40(Unknown38)->Unknown10->func_00173A60();
     }
@@ -1270,7 +1270,7 @@ void cBoarder::putAtPath(float height)
     direction.Vector.X *= 833.33331f;
     direction.Vector.Y *= 833.33331f;
     direction.Vector.Z = 0.0f;
-    putAt(PathPos, direction, 0, heading, height);
+    putAt(PathPos, direction, heading, height, 0);
     if (ViewIndex >= 0) {
         restartView(D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera);
     }
@@ -1348,7 +1348,7 @@ void cBoarder::putAtDistance(float first, float second, int third)
     direction.Vector.X *= 833.33331f;
     direction.Vector.Y *= 833.33331f;
     direction.Vector.Z = 0.0f;
-    putAt(PathPos, direction, 0, heading, second);
+    putAt(PathPos, direction, heading, second, 0);
     if (ViewIndex >= 0) {
         restartView(D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera);
     }
@@ -1393,7 +1393,7 @@ void cBoarder::func_0011A098(const t4Matrix& start)
     position += offset;
     t4Vector direction = start * t4Vector(0.0f, 1.0f, 0.0f, 0.0f);
     float angle = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
-    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
+    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), angle, 0.0f, 0);
     if (Unknown38 >= 0) {
         (D_00337C58->Unknown730->Views + Unknown38)->Unknown10->func_00177DB0();
     }
@@ -2129,10 +2129,10 @@ bool cBoarder::func_00109420()
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", putAt__8cBoarderRC8t4VectorT1iff);
+INCLUDE_ASM("ai/boarder", putAt__8cBoarderRC8t4VectorT1ffi);
 #ifdef SKIP_ASM
 // Puts the rider at a place, with a velocity, a heading and a height above the ground.
-void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int flag, float heading, float height)
+void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float heading, float height, int flag)
 {
     Position = position;
     Velocity = velocity;

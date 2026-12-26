@@ -985,7 +985,6 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
 
 INCLUDE_ASM("camera/bxcamera", startScene__9cBxCameraP15tCamDirectorCue);
 #ifdef SKIP_ASM
-// 98.2%: only the call of putAt differs, where the angle is moved into its register one instruction early.
 // Starts the scene a cue names: finds the riders for its actors and gives each its animation and its place.
 void cBxCamera::startScene(tCamDirectorCue* cue)
 {
@@ -1113,7 +1112,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 float angle = scene.getAngle(i);
                 if (scene.isPlaced(i)) {
                     t4Vector still(0.0f, 0.0f, 0.0f, 0.0f);
-                    D_002852F8.getGame()->getRider(rider)->putAt(position, still, 1, angle, 0.0f);
+                    D_002852F8.getGame()->getRider(rider)->putAt(position, still, angle, 0.0f, 1);
                 }
                 t4Vector place = position;
                 Resources[i].start(rider, scene.isPlaced(i), place, angle);
