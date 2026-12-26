@@ -199,9 +199,8 @@ void cFE3DObject::playRange(float start, float end, float speed)
 
 INCLUDE_ASM("fe/fe3dobject", advanceAnim__11cFE3DObjectf);
 #ifdef SKIP_ASM
-// 79.55%: checked against the assembly; the behaviour is the same; retail shares the calls that restart the
-// animation
 // Moves the animation on by `step`, then stops, loops, turns back or starts the next one.
+// 98.5%: in the last-but-one restart the branch to the shared call is inverted
 void cFE3DObject::advanceAnim(float step)
 {
     char* model = modelOf(this);
@@ -212,6 +211,7 @@ void cFE3DObject::advanceAnim(float step)
         int flags = PlayFlags;
         if (flags & 1) {
             playNextAnim(this);
+            return;
         } else if (flags & 2) {
             UnknownB4 = D_002852F8.Unknown6DC;
         } else if (flags & 0x10) {
@@ -222,7 +222,7 @@ void cFE3DObject::advanceAnim(float step)
                     if (NumQueued) {
                         playNextAnim(this);
                     }
-                } while (AnimEnd <= AnimTime);
+                } while (AnimTime >= AnimEnd);
             }
         } else if (flags & 0x20) {
             float time = AnimTime - step;
@@ -236,7 +236,7 @@ void cFE3DObject::advanceAnim(float step)
         } else if (flags & 0x40) {
             if (flags & 4) {
                 AnimTime += step;
-                if (AnimEnd <= AnimTime) {
+                if (AnimTime >= AnimEnd) {
                     if (NumQueued) {
                         AnimTime = AnimStart;
                         playNextAnim(this);
@@ -256,7 +256,7 @@ void cFE3DObject::advanceAnim(float step)
             }
         } else if (flags & 4) {
             AnimTime += step;
-            if (AnimEnd <= AnimTime) {
+            if (AnimTime >= AnimEnd) {
                 if (NumQueued) {
                     AnimTime = AnimStart;
                     playNextAnim(this);
@@ -278,6 +278,8 @@ void cFE3DObject::advanceAnim(float step)
             }
         }
     }
+    int done;
+    done = 1;
 }
 #endif
 
