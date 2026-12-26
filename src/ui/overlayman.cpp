@@ -1339,7 +1339,7 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
 
 INCLUDE_ASM("ui/overlayman", drawDialogue);
 #ifdef SKIP_ASM
-// 91.92%: checked against the assembly; registers; one subtraction of 2 is an addition of -2 in retail
+// 97%: the highlighted line's 0 is not held in a register; the loop's end differs
 // Draws a dialogue in the middle of the screen: its box, the title and the answers, the chosen one with a bar and
 // an arrow.
 void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count, int selected,
@@ -1377,15 +1377,18 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
         float bar = font->MaxCharHeight;
         float y = top + 30.0f + selected * line;
         float x = left + 28.0f;
+        float barWidth = width - 25.0f;
         if (heading) {
             y += 30.0f;
         }
         D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
-        gShapeRenderer.drawRect(x + 14.0f, y + -2.0f, width - 25.0f - 25.0f, bar);
+        gShapeRenderer.drawRect(x + 14.0f, y + -2.0f, barWidth - 25.0f, bar);
+        float one = 1.0f;
+        ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
         D_00295E90.SetDrawLayer(layer + 1);
-        gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(overlay, arrow, x, y + bar * 0.35, 0x20, 1.0f, 1.0f);
+        gShapeRenderer.setColour(one, one, one, one);
+        drawPicture(overlay, arrow, x, y + bar * 0.35, 0x20, one, one);
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 30.0f;
@@ -1410,7 +1413,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
 
 INCLUDE_ASM("ui/overlayman", drawTitledList);
 #ifdef SKIP_ASM
-// 91.72%: checked against the assembly; 4 bytes shorter; float registers differ
+// 97%: the highlighted line's 0 is not held in a register; one pair of argument loads and the loop's end differ
 // Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
 extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
                               int count, int selected, int picture, float x, float y)
@@ -1442,12 +1445,14 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
         if (title) {
             barY += 30.0f;
         }
+        float one = 1.0f;
+        ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
         D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         gShapeRenderer.drawRect(barX + 14.0f, barY + -2.0f, barWidth, barHeight);
         D_00295E90.SetDrawLayer(layer + 1);
-        gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(overlay, picture, barX, barY + barHeight * 0.35f, 0x20, 1.0f, 1.0f);
+        gShapeRenderer.setColour(one, one, one, one);
+        drawPicture(overlay, picture, barX, barY + barHeight * 0.35f, 0x20, one, one);
     }
     float middle = x + width * 0.5f;
     float lineY = y + 30.0f;
