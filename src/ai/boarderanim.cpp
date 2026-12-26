@@ -5197,6 +5197,7 @@ bool cAnimPlayer::isCurrentAnimCategory0()
 
 INCLUDE_ASM("ai/boarderanim", stopAll__11cAnimPlayer);
 #ifdef SKIP_ASM
+// Ends every sequence at once.
 void cAnimPlayer::stopAll()
 {
     List.ring()->removeAll();

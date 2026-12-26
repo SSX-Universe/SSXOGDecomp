@@ -8,14 +8,7 @@
 #include "main/game.h"
 #include "sound/asyncsys.h"
 
-// The rider as these functions use it (src/ai/boarder.h is still SSX Tricky's layout).
-class cBoarder {
-public:
-    void putAt(const t4Vector& position, const t4Vector& arg2, float arg4, float arg5, int arg3);
-
-    /* 0x0000 */ char Unknown0000[0x6CF4];
-    /* 0x6CF4 */ cRiderAnim* RiderAnim; // its animation player
-};
+#include "ai/boarderhandler.h"
 
 #endif
 

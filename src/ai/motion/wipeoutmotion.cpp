@@ -19,6 +19,7 @@
 #include "world/coursedata.h"
 #include "main/game.h"
 #include "bx/appman.h"
+#include "animation/animbank.h"
 
 #ifdef SKIP_ASM
 
@@ -55,14 +56,6 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
     return t4Vector(p - (q.W + q.W) * cross + 2.0f * cross2, 0.0f);
 }
 
-// One entry of the animation banks' table (animation/animbank.h, which doesn't go with ai/asyncbigfile.h).
-class tAnimBankEntry {
-public:
-    char* getClipData(int index);
-
-    char Unknown00[0x10];
-};
-extern tAnimBankEntry gAnimBankMan[];
 
 extern int kLyingSphereMask; // the spheres to test while he lies
 void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
@@ -93,13 +86,6 @@ struct tWipeOutHit {
     float Vel;
 };
 
-// The part of the rider's model object that the body's centre is worked out from (descriptive name).
-struct tRiderRootView {
-    char Unknown0000[0x472C];
-    t3Vector BodyPos;
-    char Unknown4738[4];
-    float BodyScale;
-};
 #endif
 
 #ifdef SKIP_ASM
@@ -623,7 +609,7 @@ void cWipeOutMotion::playGetUpAnim()
         }
     }
     unsigned int clip = RiderAnim->getClipCode();
-    tAnimBankEntry* bank = gAnimBankMan + (clip & 0x3F);
+    tAnimBankEntry* bank = gAnimBankMan.Entries + (clip & 0x3F);
     t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->getClipData((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
     Position += before - after;

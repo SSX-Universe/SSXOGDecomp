@@ -19,6 +19,7 @@
 #include "_Unknown/tu_00257DC0.h"
 #include "object/counternode.h"
 #include "object/rigidbody.h"
+#include "object/railmannode.h"
 #include "intersect/bxtree.h"
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId ref);
 extern cCourseData gCourseData;
@@ -30,10 +31,6 @@ extern "C" float evLand(cRiderMetrix* scoring, int railslideMode, int isFakie, i
 // The tick of the race, from the AI manager (the game asked with its check).
 static inline int getTick() { return gApplication.getGame()->AI->Tick; }
 extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
-class cRollerNode {
-public:
-    void startRolling(cBoarder* rider);
-};
 void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
 static inline float clampTurn(float value, float low, float high)
 {
@@ -350,7 +347,7 @@ void cBoarder::checkObjectCollisions()
                     float impulse =
                         closing / (dot3(asVector3(hit.Reflect), body->InvMOI * asVector3(arm % hit.Reflect) % asVector3(arm)) + body->getInvM() + one / getMass());
                     body->applyImpulse(arm, impulse * hit.Reflect);
-                    reinterpret_cast<cRollerNode*>(node)->startRolling(this);
+                    static_cast<cRollerNode*>(node)->startRolling(this);
                 }
             }
             break;

@@ -131,6 +131,29 @@ struct tWorldTexFlip {
     /* 0x4 */ short Textures[8];
 };
 
+// A mesh of a course model, and the model (this game's cMdrModel file) as far as the world's code reads them
+// (descriptive names).
+struct tCourseModelMesh {
+    /* 0x00 */ t3Vector Min;
+    /* 0x0C */ t3Vector Max;
+    /* 0x18 */ char Unknown18[4];
+    /* 0x1C */ int HasTransform; // whether the mesh has a matrix of its own
+    /* 0x20 */ int Flags;
+};
+struct tCourseModel {
+    /* 0x00 */ int NumMeshes;
+    /* 0x04 */ int Flags; // 1: an instance of it was near a rider (cAIWorld)
+    /* 0x08 */ char Unknown08[4];
+    /* 0x0C */ float AnimLength; // 0 for a model that does not move
+    /* 0x10 */ char Unknown10[0x14];
+    /* 0x24 */ tCourseModelMesh* Meshes[1];
+};
+// An entry of cCourseData::Models.
+struct tCourseModelEntry {
+    /* 0x0 */ tCourseModel* Model;
+    /* 0x4 */ int Unknown4;
+};
+
 // The collision trees of one model (unnamed). Size 0x8.
 struct tSphereTreeList {
     tSphereTreeList()

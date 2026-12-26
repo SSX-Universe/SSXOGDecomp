@@ -61,14 +61,6 @@ static inline float arcTangent(float y, float x)
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 tquat multiplyQuats(const tquat& a, const tquat& b); // the quaternion product, out of line
 
-// The part of the rider's model object that his middle is worked out from (descriptive name).
-struct tRiderRootView {
-    char Unknown0000[0x472C];
-    t3Vector BodyPos;
-    char Unknown4738[4];
-    float BodyScale;
-};
-
 // The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
 static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
 {

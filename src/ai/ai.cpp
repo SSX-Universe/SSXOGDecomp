@@ -10,6 +10,7 @@
 #pragma implementation "aimanager.h"
 #endif
 #include "ai/ai.h"
+#include "animation/animbank.h"
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
 #include "camera/camera.h"
@@ -40,17 +41,6 @@ extern cCourseData gCourseData;
 void restartScript(cCourseData* table, int script);
 void seedAIRandom(unsigned int seed);
 
-// The anim banks and the two pools (the object gAnimBankMan, animation/animbank).
-class cAnimBankMan {
-public:
-    char Unknown0000[0x100]; // placeholder: the object is not small data
-    int unloadBanks(int arg);
-    int updateStreaming();
-    void streamRaceBanks();
-    void loadLessonBanks();
-};
-extern cAnimBankMan gAnimBankMan;
-void loadStartGateBanks(void* self, int arg);
 void streamStartGateBanks(void* self);
 extern "C" void streamFinishBanks(void* self);
 extern "C" int SYNCTASK_run(int arg);

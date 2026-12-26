@@ -32,21 +32,6 @@ struct tCourseHit {
     /* 0x38 */ tInstanceId Inst;
 };
 
-// The course's model (this game's cMdrModel file) as the instance test reads it.
-struct tCourseModelMesh {
-    /* 0x00 */ t3Vector Min;
-    /* 0x0C */ t3Vector Max;
-    /* 0x18 */ char Unknown18[4];
-    /* 0x1C */ int Data; // nonzero when the mesh has a matrix of its own
-    /* 0x20 */ int Flags;
-};
-struct tCourseModel {
-    /* 0x00 */ int NumMeshes;
-    /* 0x04 */ char Unknown04[8];
-    /* 0x0C */ float AnimLength; // zero for a model that does not move
-    /* 0x10 */ char Unknown10[0x14];
-    /* 0x24 */ tCourseModelMesh* Meshes[1];
-};
 struct tMdrModelFile;
 struct tMdrMeshData;
 tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
@@ -285,7 +270,7 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
     for (int i = 0; i < model->NumMeshes; i++) {
         tCourseModelMesh* mesh = meshes[i];
         if (model->AnimLength != 0.0f) {
-            if (mesh->Data) {
+            if (mesh->HasTransform) {
                 cControllerNode* node = inst->m_pActiveNode;
                 if (node && ((*reinterpret_cast<int*>(reinterpret_cast<char*>(node) + 0x14) >> 8) & 1)) {
                     if (node->hasBounds()) {

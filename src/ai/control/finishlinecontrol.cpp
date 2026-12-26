@@ -10,15 +10,14 @@
 #include "ui/overlaytextcolours.h"
 #include "main/gametable.h"
 #include "sound/asyncsys.h"
+#include "camera/camera.h"
 #include "ui/overlays.h"
 #endif
 
 #ifdef SKIP_ASM
 extern cGameData gGameData;
 extern int gReplayCameraRider;
-extern int gReplayCamera[];
-extern "C" int isScriptPlaying(void* camera);
-extern "C" void stopScript(void* camera);
+extern cBxCamera gReplayCamera;
 extern "C" void putAtDistance__8cBoarderffi(cBoarder* rider, float first, float second);
 extern "C" void playFinishHoldClip(cFinishLineControl* control);
 int getShowoffMedal(int value, int track);
@@ -329,11 +328,11 @@ void cResetWaitControl::update(const tControlCmd& cmd)
         cReplay* replay = getReplay();
         if (replay) {
             if (isPlayback(replay) && gReplayCameraRider == AIIndex) {
-                if (isScriptPlaying(gReplayCamera) || gReplayCamera[0xC]) {
-                    stopScript(gReplayCamera);
+                if (isScriptPlaying(&gReplayCamera) || gReplayCamera.IsWaiting) {
+                    stopScript(&gReplayCamera);
                 }
                 if (isScriptPlaying(gApplication.getGame()->Views[0].Camera) ||
-                    reinterpret_cast<int*>(gApplication.getGame()->Views[0].Camera)[0xC]) {
+                    gApplication.getGame()->Views[0].Camera->IsWaiting) {
                     stopScript(gApplication.getGame()->Views[0].Camera);
                 }
             }
