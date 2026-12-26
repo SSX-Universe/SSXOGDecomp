@@ -41,9 +41,15 @@ extern char D_0027B810[];
 
 INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseModels__FP11cCourseData);
 #ifdef SKIP_ASM
-// 90.0%: checked against the assembly; the behaviour is the same; registers, the stack layout and induction
-// variables differ.
+// 99.96%: two of the spilled loop variables are in each other's stack slots.
 // Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
+static inline int nodeBit(tPS2TGroup* group, int n)
+{
+    return group->NodesInView & (1 << n);
+}
+struct __attribute__((aligned(8))) tModelMatrix {
+    long Words[8];
+};
 void drawCourseModels(cCourseData* course)
 {
     D_002913B0.SetVu1Program(5, 0);
@@ -60,7 +66,7 @@ void drawCourseModels(cCourseData* course)
             tPS2INode* node = &group->Nodes[n];
             int mode = *reinterpret_cast<int*>(D_0027B810 + 0x278);
             int count = (mode == 3 || mode == 5) ? node->NumModelsAndGems : node->NumModels;
-            if (!count || !(group->NodesInView & (1 << n))) {
+            if (!count || !nodeBit(group, n)) {
                 continue;
             }
             tGroupRef* refs = group->Refs + node->FirstModel;
@@ -75,15 +81,19 @@ void drawCourseModels(cCourseData* course)
                 if (D_002913B0.ClipBoxToView(min, max) == 1) {
                     continue;
                 }
+                ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
                 const t4Matrix* lights = &inst->LightMats;
                 if (model->Unknown0C != 0.0f) {
-                    ASSERT(model->NumMeshes <= 64);
+                    tUnknown1E8420Mesh** meshes = model->Meshes;
                     tStackMatrix matrices[64];
+                    ASSERT(model->NumMeshes <= 64);
                     int frame = 0;
-                    for (short k = 0; k < model->NumMeshes; k++) {
-                        if (model->Meshes[k]->Unknown1C) {
-                            tMdrMeshData* data = getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++);
-                            static_cast<tDrawMatrix&>(matrices[k]) = *reinterpret_cast<tDrawMatrix*>(data);
+                    for (int k = 0; k < model->NumMeshes; k++) {
+                        if (meshes[k]->Unknown1C) {
+                            tModelMatrix* data = reinterpret_cast<tModelMatrix*>(
+                                getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++));
+                            ASSERT((reinterpret_cast<unsigned int>(data) & 0xF) == 0);
+                            *reinterpret_cast<tModelMatrix*>(&matrices[k]) = *data;
                         } else {
                             matrices[k].identity();
                         }
