@@ -1440,7 +1440,6 @@ cBoardTrailRing::cBoardTrailRing()
 
 INCLUDE_ASM("ai/boarderrender", reset__15cBoardTrailRing);
 #ifdef SKIP_ASM
-// 92.8%: checked against the assembly; the behaviour is the same; the clears are stored in another order.
 void cBoardTrailRing::reset()
 {
     LightSide = 0.0f;
@@ -1449,13 +1448,13 @@ void cBoardTrailRing::reset()
     TrailFade = 0.0f;
     for (int i = 0; i < kMaxRecords; i++) {
         Records[i].Unknown28 = Records[i].Unknown20 = Records[i].Unknown24 = Records[i].LeftAlpha =
-            Records[i].RightAlpha = LightSide;
+            Records[i].RightAlpha = 0.0f;
     }
     HasCurrent = false;
     LastPosition = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LastDirection = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LastWidth = 0.0f;
-    Current.Unknown20 = Current.Unknown24 = Current.LeftAlpha = Current.RightAlpha = Current.Unknown28 = 0.0f;
+    Current.Unknown28 = Current.Unknown20 = Current.Unknown24 = Current.LeftAlpha = Current.RightAlpha = 0.0f;
 }
 #endif
 
@@ -1993,7 +1992,7 @@ void cBoardSpray::update(cBoarder* boarder)
     Emitters.update(boarder);
     Bursts.update(boarder);
     Powder.update(boarder);
-    cGame* game = D_002852F8.getGame();
+    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
         Trail.update(boarder);
     }
@@ -2009,7 +2008,7 @@ void cBoardSpray::render()
     Emitters.render();
     Bursts.render();
     Powder.render();
-    cGame* game = D_002852F8.getGame();
+    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
         Trail.render();
     }
@@ -2209,30 +2208,27 @@ void cBoarderRender::updateLights()
 
 INCLUDE_ASM("ai/boarderrender", updateStreamers__14cBoarderRender);
 #ifdef SKIP_ASM
-// 86.99%: differing rows checked against the assembly; retail keeps the record's address (this + 0x20) in a register
-// for the colour, the matrix and the count.
 // Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
 void cBoarderRender::updateStreamers()
 {
     if (D_002852F8.getGame()->AI->Tick % 3 == 0) {
         if (BoostWarp > 0.0f || SpeedBoostSec > 0.0f) {
-            tBoarderRenderRecord& record = HandStreamer;
             if (SpeedBoostSec > 0.0f) {
-                record.setColour(0.0f, OverlayRed);
+                HandStreamer.setColour(0.0f, OverlayRed);
             } else if (BoostWarp > 0.66599226f) {
-                record.setColour(0.0f, OverlayRed);
+                HandStreamer.setColour(0.0f, OverlayRed);
             } else if (BoostWarp > 0.333629936f) {
-                record.setColour(0.0f, OverlayOrange);
+                HandStreamer.setColour(0.0f, OverlayOrange);
             } else {
-                record.setColour(0.0f, OverlayYellow);
+                HandStreamer.setColour(0.0f, OverlayYellow);
             }
-            ASSERT(D_002852F8.getGame());
-            getHandPoints(record.next());
-            record.add();
+            getHandPoints(HandStreamer.next());
+            HandStreamer.add();
         } else {
             HandStreamer.remove();
         }
     }
+    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
     if (ControlState == 16 || ControlState == 19) {
         getBoardPoints(BoardStreamer.next());
         BoardStreamer.add();
@@ -2299,7 +2295,7 @@ void cBoarderHandler::renderEffects()
     bool paused = D_002852F8.getGame()->isPaused();
     bool countdown = D_002852F8.getGame()->AI->CurrentAIState == 1;
     if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->NumViews == 1) {
-        cGame* game = D_002852F8.getGame();
+        cGame* game = D_002852F8.getGame(); // never read; retail loads it here
         tGameView* view = game->parseButtons();
         if (view->View.Unknown58 < AnimLean.X) {
             view->View.Unknown58 = AnimLean.X;
@@ -2320,7 +2316,7 @@ void cBoarderHandler::renderEffects()
     Spray->render();
     if (D_002852F8.getGame()->NumViews >= 2 && D_002852F8.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
         getUnknown41C(this) == 1) {
-        cGame* game = D_002852F8.getGame();
+        cGame* game = D_002852F8.getGame(); // never read; retail loads it here
         if (game->parseButtons()->Camera->getRider() != static_cast<cBoarder*>(this)) {
             Indicator->render();
         }
@@ -2426,26 +2422,33 @@ void cBoarderHandler::renderEffects()
 }
 #endif
 
+#ifdef SKIP_ASM
+// The matrix's last row, component by component (descriptive name).
+static inline t4Vector offsetOf(const t4Matrix& matrix)
+{
+    const float(*m)[4] = reinterpret_cast<const float(*)[4]>(&matrix);
+    return t4Vector(m[3][0], m[3][1], m[3][2], m[3][3]);
+}
+#endif
+
 INCLUDE_ASM("ai/boarderrender", getHandPoints__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
-// 84.2%: checked against the assembly; the behaviour is the same; retail keeps each bone's address and reads the
-// row from it, ours folds the offset.
 // Two points 15 units past bones 8 and 12, on the line from the bone before, and bones 6 and 10.
 void cBoarderRender::getHandPoints(tBoarderRenderMatrix* out)
 {
     {
-        t4Vector end = rowOf(DefaultBones[8], 3);
-        t4Vector start = rowOf(DefaultBones[7], 3);
+        t4Vector end = offsetOf(DefaultBones[8]);
+        t4Vector start = offsetOf(DefaultBones[7]);
         t4Vector direction = !(end - start);
         out->Row0 = t4Vector(asVector3(end + 15.000990f * direction), 1.0f);
-        out->Row1 = rowOf(DefaultBones[6], 3);
+        out->Row1 = offsetOf(DefaultBones[6]);
     }
     {
-        t4Vector end = rowOf(DefaultBones[12], 3);
-        t4Vector start = rowOf(DefaultBones[11], 3);
+        t4Vector end = offsetOf(DefaultBones[12]);
+        t4Vector start = offsetOf(DefaultBones[11]);
         t4Vector direction = !(end - start);
         out->Row2 = t4Vector(asVector3(end + 15.000990f * direction), 1.0f);
-        out->Row3 = rowOf(DefaultBones[10], 3);
+        out->Row3 = offsetOf(DefaultBones[10]);
     }
 }
 #endif

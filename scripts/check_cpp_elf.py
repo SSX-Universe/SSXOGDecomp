@@ -30,7 +30,7 @@ from link_cpp import (BSS_END, BSS_START, DATA_START, OFFSET_OPS, OUT, RETAIL_GP
                       VUTEXT_START, Image, Mapper, Walk, alignment, compiled_as, input_sections, nm, number_set, raw_pairs,
                       read_pointers, sext)
 
-RETAIL_END = 0x2D8808            # D_2D8807: retail's _end, past the .DVP sections
+RETAIL_END = 0x2D8808            # the symbol `end`, 0x2D8807, and 1: past the .DVP sections
 STACK_BOTTOM = 0x1FE0000         # crt0's InitMainThread(stack = 0x1FE0000, size = 0x20000)
 CTORS, DTORS = 0x277908, 0x277A9C
 
@@ -59,7 +59,7 @@ class Check:
         self.retail_image = Image(os.path.join(ROOT, "out", "SLUS_200.95.elf"))
         self.symbols = nm(elf)
         self.retail = retail_addresses()
-        self.retail["D_2D8807"] = 0x2D8807
+        self.retail["end"] = 0x2D8807
         self.used = self.info["objects"]
         self.chosen = set(self.info["chosen"])
         self.map_path = os.path.join(ROOT, self.info["map"])
@@ -606,7 +606,7 @@ class Check:
         end = vaddr + memsz
         if vaddr != TEXT_START or paddr != vaddr or flags != 7 or (off - vaddr) % align:
             self.bad("program headers", f"vaddr 0x{vaddr:X} paddr 0x{paddr:X} flags {flags} align 0x{align:X}")
-        clear_from, clear_to = s["gTweenTime"], s["D_2D8807"]
+        clear_from, clear_to = s["gTweenTime"], s["end"]
         if clear_from % 16:
             self.bad(".bss", "the clear loop's start is not 16-aligned")
         if not (clear_from == s["__retail_bss"] and vaddr + filesz <= clear_from + 0x80 and clear_to >= end):

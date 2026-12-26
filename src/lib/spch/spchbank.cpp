@@ -3,13 +3,12 @@
 #ifdef SKIP_ASM
 #include "spch_internal.h"
 
-extern "C" void* spchAlloc(const char* name, int size);
+extern "C" void* spchAlloc(const char* name, long size);
 extern const char D_002BE968[];
 #endif
 
 INCLUDE_ASM("lib/spch/spchbank", SPCH_InitBankMem);
 #ifdef SKIP_ASM
-// 91.4%: same logic, checked against the assembly; register choice and instruction order differ
 // Allocates the bank table once. Returns it.
 extern "C" VOXBANKHDR** SPCH_InitBankMem(int count)
 {

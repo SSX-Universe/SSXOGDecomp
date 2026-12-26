@@ -150,8 +150,11 @@ extern cPadCache gPadCache;
 // draw state's colour is read before the brightness is set and put back after it.
 static inline tRGB getStateColour(cPS2GraphicsMan* state)
 {
-    return tRGB(state->RGBAScale[0] * (1.0f / 128.0f), state->RGBAScale[1] * (1.0f / 128.0f),
-                state->RGBAScale[2] * (1.0f / 128.0f));
+    tRGB colour;
+    colour.R = state->RGBAScale[0] * (1.0f / 128.0f);
+    colour.G = state->RGBAScale[1] * (1.0f / 128.0f);
+    colour.B = state->RGBAScale[2] * (1.0f / 128.0f);
+    return colour;
 }
 static inline void setStateColour(cPS2GraphicsMan* state, tRGB colour)
 {
@@ -563,13 +566,15 @@ float cGame::getBrightness()
 
 INCLUDE_ASM("main/game", setBrightness__5cGamef);
 #ifdef SKIP_ASM
-// 90.8%: checked against the assembly; the behaviour is the same; retail builds the saved colour at sp+0x10 and
-// copies it to sp+0 (as in the render options handler).
 // Sets the screen's brightness and remembers it.
+static inline void setFilterBrightness(cPS2GraphicsMan* state, float value)
+{
+    state->FilterBrightness = bracket(0.0f, value, 2.0f);
+}
 void cGame::setBrightness(float brightness)
 {
     tRGB colour = getStateColour(&D_002913B0);
-    D_002913B0.FilterBrightness = bracket(0.0f, brightness + 0.5f, 2.0f);
+    setFilterBrightness(&D_002913B0, brightness + 0.5f);
     setStateColour(&D_002913B0, colour);
     if (brightness != gGameData.getOptions()->Unknown760) {
         gGameData.getOptions()->Unknown760 = brightness;
@@ -894,8 +899,8 @@ void cGame::finishInit()
 
 INCLUDE_ASM("main/game", run__5cGame);
 #ifdef SKIP_ASM
-// 79.3%: checked against the assembly; the behaviour is the same; one register more is saved and the loop keeps the
-// addresses differently.
+// 87%: checked against the assembly; the behaviour is the same; one register more is saved: the wait for the render
+// thread keeps its address
 // Runs the race until it is left.
 void cGame::run()
 {
@@ -911,10 +916,11 @@ void cGame::run()
 
     int frames = 0;
     while (!IsLeaving) {
-        if (gPadCache.GetInputs()) {
+        while (!IsLeaving && gPadCache.GetInputs()) {
             updateGame();
             frames++;
-        } else if (!IsLeaving && frames) {
+        }
+        if (!IsLeaving && frames) {
             if (D_002913B0.IsFrameReady() && !IsLeaving) {
                 renderGame(this);
                 SYNCTASK_run(0);

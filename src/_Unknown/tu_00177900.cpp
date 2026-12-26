@@ -589,8 +589,6 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_00177900", inputList__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
-// 95.8%: checked against the assembly; the behaviour is the same; registers, and retail loads the count in a delay
-// slot
 int cFE3DTrackSelectScreen::inputList(int buttons)
 {
     int changed = 0;
@@ -606,8 +604,9 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
                 UnknownB68 = 0;
             }
         }
-        D_0027B810.Mode = static_cast<tGameMode>(UnknownB70[UnknownB68]);
+        tGameMode mode = static_cast<tGameMode>(UnknownB70[UnknownB68]);
         ASSERT(this);
+        D_0027B810.Mode = mode;
         updateCourseMarks();
         changed = 1;
     }
@@ -1621,7 +1620,6 @@ void cFE3DBoardObject::storeChoice()
 
 INCLUDE_ASM("_Unknown/tu_00177900", loadChoice__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 82.3%: checked against the assembly; the same calls and tests; the third loop is laid out another way
 void cFE3DBoardObject::loadChoice()
 {
     Board = static_cast<tBoardChoice>(gGameData.getBoard(static_cast<signed char>(Unknown298)));
@@ -1653,11 +1651,14 @@ void cFE3DBoardObject::loadChoice()
     if (static_cast<signed char>(Unknown298) == 1) {
         int chosen = Outfit;
         if (gGameData.getRiderId(0) == gGameData.getRiderId(1) && chosen == gGameData.getOutfit(0)) {
-            for (int i = 0; gGameData.hasOutfit(static_cast<signed char>(Unknown298), i); i++) {
-                if (i != gGameData.getOutfit(0)) {
-                    Outfit = i;
-                    break;
+            chosen = 0; // the local is used again: retail keeps the counter in its register
+            while (gGameData.hasOutfit(static_cast<signed char>(Unknown298), chosen)) {
+                if (chosen != gGameData.getOutfit(0)) {
+                    Outfit = chosen;
+                    return;
                 }
+                chosen++;
+                ASSERT(chosen < 4);
             }
         }
     }

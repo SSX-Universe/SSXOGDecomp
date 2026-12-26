@@ -268,7 +268,6 @@ int cBXAudio::PlayPositional(int stream, const char* name, int offset, const t4v
 
 INCLUDE_ASM("sound/bxaudio", Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDPLAYOPTS);
 #ifdef SKIP_ASM
-// 96.0%: checked against the assembly; the behaviour is the same; the order of the vector copy and the constant loads
 // Gives the sound its direction as its view's camera hears it, and returns the square of its distance in metres.
 float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opts)
 {
@@ -276,8 +275,8 @@ float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opt
     if (game == 0) {
         return 1.0f;
     }
-    t4Vector world = game->func_00181D40(instance->mViewport)->View.Matrix * t4Vector(asVector3(static_cast<const t4Vector&>(*instance->mPosition)), 1.0f);
-    t3Vector pos = asVector3(world);
+    t3Vector pos;
+    pos = game->func_00181D40(instance->mViewport)->View.Matrix * t4Vector(asVector3(static_cast<const t4Vector&>(*instance->mPosition)), 1.0f);
     pos.Vector.Z += -100.0f;
     pos.Vector.Y += 25.0f;
     pos *= 0.01f;

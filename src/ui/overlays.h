@@ -387,7 +387,7 @@ public:
     virtual void onShow(int arg);
 
     void setupRaceStandings();
-    void drawRiderName(tResultsRider* rider, int align, float x, float y, float width, float height);
+    void drawRiderName(tResultsRider* rider, float x, float y, float width, float height, int align);
     void func_001AF5F0();
     void setupRaceResults();
     int addStatRows(tResultsRider* record, int row); // descriptive names, these two

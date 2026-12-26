@@ -129,6 +129,7 @@ char* func_0025C0C8(char* dest, const char* src, int count);                    
 
 unsigned char* readDiscSector();
 unsigned int hashDiscPath(const char* path);
+static inline int recordLength(const unsigned char* record) { return static_cast<signed char>(record[0]); }
 void addDiscDirectory(int sector, int sectors, int maxFiles);
 int compareDiscPaths(const char* a, const char* b);
 int compareDiscFiles(const tDiscFile* a, const tDiscFile* b);
@@ -186,27 +187,20 @@ unsigned int hashDiscPath(const char* path)
 
 INCLUDE_ASM("util/discfilesys", addDiscDirectory__Fiii);
 #ifdef SKIP_ASM
-// 77.2%: the stack layout and register use differ; the logic follows retail.
 // Adds a directory's files to the table, its directories' too.
 void addDiscDirectory(int sector, int sectors, int maxFiles)
 {
     tDiscRead* read = &gDisc.Read;
-    int left = sectors - 1;
     int previous = read->Sector;
     read->Sector = sector;
     unsigned char* record = readDiscSector();
-    record += static_cast<signed char>(record[0]); // "." and ".."
-    record += static_cast<signed char>(record[0]);
+    sectors--;
+    record += recordLength(record); // "." and ".."
+    record += recordLength(record);
 
-    while (gDisc.NumFiles < maxFiles) {
-        if (!record[0]) {
-            if (!left) {
-                break;
-            }
-            left--;
-            read->Sector++;
-            record = readDiscSector();
-        }
+    // The next sector is read in the loop's test, where a record of no length ends one: only so does retail's loop come out.
+    while (gDisc.NumFiles < maxFiles && (recordLength(record) ||
+                                         (sectors != 0 && (sectors--, read->Sector++, record = readDiscSector(), 1)))) {
         if (record[0x19] & 2) {
             char name[0x10];
             char path[0x40];
@@ -232,7 +226,7 @@ void addDiscDirectory(int sector, int sectors, int maxFiles)
             file->Hash = hashDiscPath(file->Path);
             gDisc.NumFiles++;
         }
-        record += static_cast<signed char>(record[0]);
+        record += recordLength(record);
     }
     read->Sector = previous;
 }

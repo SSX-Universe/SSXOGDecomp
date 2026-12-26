@@ -443,9 +443,8 @@ void cFE3DScreen::update()
 
 INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreenP5cFont);
 #ifdef SKIP_ASM
-// 91.51%: checked against the assembly; the behaviour is the same; registers, the frame, and the order of the box
-// flags' stores
 // Draws the screen's own things over its models: the message box and the notice.
+// 93.8%: the text boxes addresses are not kept in saved registers and their last stores are ordered differently
 void cFE3DScreen::draw(cFont* font)
 {
     float width = D_002913B0.FrameWidth;
@@ -521,10 +520,7 @@ void cFE3DScreen::draw(cFont* font)
         D_00295E90.SetDrawLayer(0x10);
         D_00295E90.SetBlendMode(3);
         D_00295E90.BoarderRenderSetTexture(-1, 1);
-        gShapeRenderer.Colour.A = 0.3f;
-        gShapeRenderer.Colour.R = 0.0f;
-        gShapeRenderer.Colour.G = 0.0f;
-        gShapeRenderer.Colour.B = 0.0f;
+        gShapeRenderer.setColour(0.3f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     }
     hideNotice();
@@ -652,8 +648,6 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
 
 INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 #ifdef SKIP_ASM
-// 97.20%: checked against the assembly; the behaviour is the same; retail tests the two words at 0x10 and 0x14 with a
-// load each, ours with one ld.
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::drawHelp()
 {
@@ -665,7 +659,7 @@ void cFE3DScreen::drawHelp()
     }
     if (UnknownB38 && UnknownB38 != 8) {
         D_00295E90.SetDrawLayer(0xF);
-        if (!Unknown10 && !Unknown14) {
+        if (!Unknown10) if (!Unknown14) {
             if (isChoiceLocked() || isSelectDisabled()) {
                 drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 1);
             } else {
@@ -918,9 +912,9 @@ void cFE3DScreen::scaleObject(int id, float scale)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", rotateObject__11cFE3DScreenifRC6t4vect);
+INCLUDE_ASM("fe/fe3dscreen", rotateObject__11cFE3DScreeniRC6t4vectf);
 #ifdef SKIP_ASM
-void cFE3DScreen::rotateObject(int id, float angle, const t4vect& axis)
+void cFE3DScreen::rotateObject(int id, const t4vect& axis, float angle)
 {
     cFE3DObject* object = findObject(id);
     t4Matrix& matrix = reinterpret_cast<t4Matrix&>(object->Unknown50);
@@ -1144,8 +1138,6 @@ void cFE3DScreen::hideObjects(int* ids)
 
 INCLUDE_ASM("fe/fe3dscreen", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
-// 91.5%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
-// the second mode
 void cFE3DScreen::setEntries(int* list, int side, int count)
 {
     UnknownB14[side] = list;
@@ -1172,20 +1164,21 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
         }
         i++;
     }
-    int* p = list;
-    while (*p != -1) {
-        p++;
+    while (*list != -1) {
+        list++;
+        int flags = 8;
         int first = 1;
-        while (*p != -1) {
+        while (*list != -1) {
+            ASSERT(flags < 0x10);
             if (first) {
-                addHiddenObject(*p, 9);
+                addHiddenObject(*list, 9);
             } else {
-                addHiddenObject(*p, 0xA);
+                addHiddenObject(*list, 0xA);
             }
             first = 0;
-            p++;
+            list++;
         }
-        p++;
+        list++;
     }
     UnknownB1C = kTrue;
     selectEntry(*UnknownB14[side], side);
@@ -1397,7 +1390,7 @@ void cFE3DScreen::rotateObjectAboutX(int id, float angle)
 {
     tDrawMatrix* m = &findObject(id)->Unknown50;
     t3Vector position(m->M[3][0], m->M[3][1], m->M[3][2]);
-    rotateObject(-1, angle, t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
+    rotateObject(-1, t4Vector(1.0f, 0.0f, 0.0f, 0.0f), angle);
     float c = fCos(angle);
     float s = fSin(angle);
     setObjectTranslation(-1, t4Vector(0.0f, c * position.Vector.Y + s * position.Vector.Z,
@@ -1821,8 +1814,6 @@ void cFE3DScreen::sayEntry(int index)
 
 INCLUDE_ASM("fe/fe3dscreen", navigate__11cFE3DScreeniii);
 #ifdef SKIP_ASM
-// 22.23%: checked against the assembly; the behaviour is the same; the loop and the switch are laid out another
-// way, with the same calls and tests
 void cFE3DScreen::navigate(int buttons, int player, int skip)
 {
     int current = getCursorId(player);
@@ -1830,27 +1821,18 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
     int steps = 0;
     int next = 0;
     for (;;) {
-        switch (buttons) {
-        case 8:
-        case 0x100000:
+        if (buttons == 8 || buttons == 0x100000) {
             next = getCursorObject(player)->UnknownC4;
-            break;
-        case 4:
-        case 0x80000:
+        } else if (buttons == 4 || buttons == 0x80000) {
             next = getCursorObject(player)->UnknownC8;
-            break;
-        case 1:
-        case 0x20000:
+        } else if (buttons == 1 || buttons == 0x20000) {
             next = getCursorObject(player)->UnknownCC;
-            break;
-        case 2:
-        case 0x40000:
+        } else if (buttons == 2 || buttons == 0x40000) {
             next = getCursorObject(player)->UnknownD0;
-            break;
         }
         if (next) {
             if (next == current) {
-                return;
+                break;
             }
             if (!steps) {
                 gpBXAudio->PlayCharacterMove();
@@ -1864,9 +1846,7 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
             }
         }
         if (!(buttons & 0x18000C)) {
-            if (getCursorObject(player)->Flags & 8) {
-                buttons = 4;
-            } else if (getCursorObject(player)->Flags & 0x10) {
+            if ((getCursorObject(player)->Flags & 8) || (getCursorObject(player)->Flags & 0x10)) {
                 buttons = 4;
             }
         }

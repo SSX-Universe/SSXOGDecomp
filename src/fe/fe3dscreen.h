@@ -551,7 +551,7 @@ public:
     void selectEntry(int id, int list);
     void scaleObject(int id, float scale);
     void translateObject(int id, float a, float b, float c);
-    void rotateObject(int id, float angle, const t4vect& axis);
+    void rotateObject(int id, const t4vect& axis, float angle);
     void rotateObjectAboutX(int id, float angle);
     void swingObject(int id, float from, float to);
     void moveObject(int id, const t4Vector& delta);

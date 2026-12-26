@@ -40,7 +40,10 @@ extern "C" int UNBTREE_decode(const unsigned char* src, unsigned char* dest)
     if (src != 0) {
         int type = *gUnbtreeSrc++;
         type = (type << 8) + *gUnbtreeSrc;
-        if (type == 0x47FB) gUnbtreeSrc = src + 5; else gUnbtreeSrc = src + 2;
+        gUnbtreeSrc = src + 2;
+        if (type == 0x47FB) {
+            gUnbtreeSrc = src + 5;
+        }
 
         size = *gUnbtreeSrc++;
         size = (size << 8) + *gUnbtreeSrc++;
@@ -54,12 +57,14 @@ extern "C" int UNBTREE_decode(const unsigned char* src, unsigned char* dest)
         unsigned char escape = *gUnbtreeSrc++;
         gUnbtreeFlags[escape] = 1;
         int count = *gUnbtreeSrc++;
-        for (i = 0; i < count; i++) {
+        i = 0;
+        if (i < count) do {
             node = *gUnbtreeSrc++;
             gUnbtreeFirst[node] = *gUnbtreeSrc++;
             gUnbtreeSecond[node] = *gUnbtreeSrc++;
             gUnbtreeFlags[node] = -1;
-        }
+            i++;
+        } while (i < count);
         while (true) {
             node = *gUnbtreeSrc++;
             int flag = gUnbtreeFlags[node];
@@ -79,9 +84,6 @@ extern "C" int UNBTREE_decode(const unsigned char* src, unsigned char* dest)
     }
     return size;
 }
-
-
-
 #endif
 
 #ifdef SKIP_ASM

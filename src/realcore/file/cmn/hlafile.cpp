@@ -81,13 +81,11 @@ inline REQUESTSTRUCTtag* queuefetch(REQUESTQUEUE* queue)
 }
 inline void newrequestid(REQUESTSTRUCTtag* req)
 {
-    int id = requestidcounter + 0x100;
-    if (id != 0) {
-        requestidcounter = id;
-    } else {
-        requestidcounter = id = 0x100;
+    requestidcounter += 0x100;
+    if (requestidcounter == 0) {
+        requestidcounter = 0x100;
     }
-    req->id = (req->id & 0xFF) | id;
+    req->id = (req->id & 0xFF) | requestidcounter;
 }
 inline REQUESTSTRUCTtag* locaterequest(int id)
 {
@@ -209,7 +207,6 @@ extern "C" void loadfileopencallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_init__Fii);
 #ifdef SKIP_ASM
-// 94.0%: retail copies the thread lock to a second register before the loop
 // Allocates the requests, 256 at most.
 void ASYNCFILE_init(int requests, int memtype)
 {
@@ -221,22 +218,12 @@ void ASYNCFILE_init(int requests, int memtype)
             REAL__MEM_alloc("ASYNCFILE", requests * sizeof(REQUESTSTRUCTtag), memtype));
         freequeue.head = request;
         freequeue.tail = &request[requests - 1];
-        int lock = createThreadLock();
-        i = 0;
-        // A goto loop, and mutex set on both paths of its guard: retail has no loop optimisation here.
-        if (i < requests) {
-            mutex = lock;
-        loop:
+        mutex = createThreadLock();
+        for (i = 0; i < requests; i++) {
             REQUESTSTRUCTtag* req = &request[i];
             req->id = i;
             req->nextreq = &request[i + 1];
             req->fop = 0;
-            i++;
-            if (i < requests) {
-                goto loop;
-            }
-        } else {
-            mutex = lock;
         }
         request[requests - 1].nextreq = 0;
     }
@@ -278,7 +265,6 @@ void ASYNCFILE_restore(void)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_load__FPCci);
 #ifdef SKIP_ASM
-// 85.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Starts a load of a whole file into a new buffer; returns the request's id, or 0.
 int ASYNCFILE_load(const char* name, int memtype)
 {
@@ -306,7 +292,6 @@ int ASYNCFILE_load(const char* name, int memtype)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_loadat__FPCcPvi);
 #ifdef SKIP_ASM
-// 96.7%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
 {
     REQUESTSTRUCTtag* req = queuefetch(&freequeue);
@@ -337,7 +322,6 @@ int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_read__FiiPvi);
 #ifdef SKIP_ASM
-// 89.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Reads size bytes at offset from a file that is already open, as a request.
 int ASYNCFILE_read(int handle, int offset, void* data, int size)
 {

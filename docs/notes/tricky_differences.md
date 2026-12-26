@@ -960,3 +960,27 @@ these first when a ported function is a near-match.
      through a union alias set 0, so every store of a component made our code load pointers and integers again. It gave seventeen
      matches at once. Pictures and other small records are initialised structures (`= { ... }`), as GCC clears and then stores only
      what isn't 0.
+273. **Float and int arguments loaded in another order than retail's**: our own prototype has its parameters in the wrong order (floats
+     and ints go in separate registers, so the call still works). `rotateObject(id, axis, angle)`, `drawRiderName(..., int last)`.
+274. **A constant that retail keeps in a saved register** can be a local with a compiled-out assertion on it, which stops GCC from
+     propagating the constant (`renderFrontForView`, `drawResultsBackground`).
+275. **Two nested ifs instead of one `&&`** when retail loads two neighbouring words separately: GCC merges the `&&` into one `ld`
+     (`drawHelp`). Chained assignments (`a = b = c = 0.0f`) and a local reused as a loop counter also decide store order
+     (`cFE3DObject`'s constructor, `loadChoice`).
+276. **A local that is loaded and never read** (`updateStreamers`), and the reverse: no locals at all, the whole member expression at
+     each use (`beginHighlight`). A count taken by reference before the loop (`stopScene`). `State` stored once after the switch, with
+     each case ending in the same call (`cReplayOverlay::setState`).
+277. **Pad and device flags are `tBool`** (`tPS2PadInput`, `cPS2Device`). Path getters are inlines with a range assertion each
+     (`cPaths::getTrackPath`, `getAIPath`).
+278. **GS and DMA packets written in index order** ([0], [1], ... and then the pointer advanced), with the colour's channels and the
+     programs' addresses in locals first (`drawUntextured`, `drawColouredRider`).
+279. **A value taken into a local before a store or an assertion** gives retail's later load or delay slot
+     (`cFE3DCharSelScreen::process`, `inputList`). An `lw` of a state member with an `li` beside it in front of a loop is a
+     compiled-out assertion. Three assertions in `drawUntextured`'s loop keep GCC from stepping the entry's offset.
+280. **Assertions on a local pointer**, `ASSERT(slot); ASSERT(slot->Frame);` (`cHighlightPlaylist`), or two conditions in one
+     assertion (`loadPaths`); and the reverse, an `ASSERT(this)` or `ASSERT(data)` of ours that retail doesn't have (`setMessage`,
+     `readScrollData`). `textCentredShadowed` takes its format last (point 273 again).
+281. **Counters declared at the top of the function, or one counter for all its loops**, decide spill slots, frame size and registers
+     (`drawCourseModels`, `UpdateRankingPlacement`). A pointer worked out from the index each time instead of advanced
+     (`scaleModel`); a read inside the `while` condition (`addDiscDirectory`); a comparison against a constructed `t3Vector(0, 0, 0)`
+     through an inline (`keepCameraClear`).

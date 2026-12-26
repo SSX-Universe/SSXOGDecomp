@@ -86,8 +86,6 @@ void cReplayEndRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("_Unknown/tu_001037E0", UpdateRankingPlacement);
 #ifdef SKIP_ASM
-// 91.6% (8 bytes long): retail leaves 0x7FFFFFFF inside the score loop where ours takes it out into a saved
-// register; the rest is the same shape.
 // Every sixth tick: ranks the riders by the race's mode, and tells each computer rider whom to race and how far from
 // him to stay.
 extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
@@ -95,10 +93,12 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(&ai) + 0x18) % 6 != 0 || ai.NumberOfRidersAllocated < 2 || ai.NumberOfPlayersAllocated == 0) {
         return;
     }
+    // One loop counter for the whole function: the match depends on it.
+    int i;
     int order[6];
     int keys[6];
     int mode = D_0027B810.Mode;
-    for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
+    for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
         order[i] = i;
         const tScoreView* score = &getScoreState(ai.Boarders[i])->View;
         switch (mode) {
@@ -129,8 +129,8 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     if (leader->RaceRanking) {
         gpBXAudio->PlayFinishSound(leader);
     }
-    for (int place = 0; place < ai.NumberOfRidersAllocated; place++) {
-        ai.Boarders[order[place]]->RaceRanking = place;
+    for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
+        ai.Boarders[order[i]]->RaceRanking = i;
     }
 
     // How far the computer riders may run ahead of and behind a player, by their number.
@@ -142,64 +142,64 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     case 0: {
         int first = order[0];
         int second = order[1];
-        for (int j = 0; j < ai.NumberOfRidersAllocated; j++) {
-            ai.Boarders[j]->LoCheckOffset = -517.343933f;
-            ai.Boarders[j]->HiCheckOffset = 517.343933f;
+        for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
+            ai.Boarders[i]->LoCheckOffset = -517.343933f;
+            ai.Boarders[i]->HiCheckOffset = 517.343933f;
         }
         ai.Boarders[first]->CheckID = second;
-        for (int k = 1; k < ai.NumberOfRidersAllocated; k++) {
-            ai.Boarders[order[k]]->CheckID = order[k - 1];
+        for (i = 1; i < ai.NumberOfRidersAllocated; i++) {
+            ai.Boarders[order[i]]->CheckID = order[i - 1];
         }
         break;
     }
     case 2:
     case 4: {
         int computers[6];
-        int players[6];
+        int players[4];
         int numComputers = 0;
         int numPlayers = 0;
-        for (int m = 0; m < ai.NumberOfRidersAllocated; m++) {
-            if (ai.Boarders[order[m]]->Driver) {
-                players[numPlayers++] = order[m];
+        for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
+            if (!ai.Boarders[order[i]]->Driver) {
+                computers[numComputers++] = order[i];
             } else {
-                computers[numComputers++] = order[m];
+                players[numPlayers++] = order[i];
             }
         }
+        int player = 0;
         int perPlayer = ai.NumberOfRidersAllocated / ai.NumberOfPlayersAllocated;
         float length = gPaths.getMainPath()->BaseDistanceLeft;
         if (length <= 0.0f) {
             length = 1.0f;
         }
-        int player = 0;
-        for (int n = 0; n < ai.NumberOfComputersAllocated; n++) {
-            cBoarder* rider = ai.Boarders[computers[n]];
+        for (i = 0; i < ai.NumberOfComputersAllocated; i++) {
+            cBoarder* rider = ai.Boarders[computers[i]];
             cBoarder* other = ai.Boarders[players[player]];
             rider->CheckID = players[player];
             float left = (length - rider->MinDistanceLeft) / length;
             rider->HiCheckOffset = length;
             rider->LoCheckOffset = -length;
             if (rider->RaceRanking < other->RaceRanking) {
-                float limit = mode == 2 ? behind2[computers[n]] : behind4[computers[n]];
+                float limit = mode == 2 ? behind2[computers[i]] : behind4[computers[i]];
                 if (limit < 0.0f) {
                     limit = length;
                 }
                 rider->HiCheckOffset = limit + left * 206.383484f;
             } else {
-                float limit = mode == 2 ? ahead2[computers[n]] : ahead4[computers[n]];
+                float limit = mode == 2 ? ahead2[computers[i]] : ahead4[computers[i]];
                 if (0.0f < limit) {
                     limit = -length;
                 }
                 rider->LoCheckOffset = limit - left * 206.383484f;
             }
-            if ((n + 1) % perPlayer == 0) {
+            if ((i + 1) % perPlayer == 0) {
                 player++;
             }
         }
         break;
     }
     default:
-        for (int r = 0; r < ai.NumberOfRidersAllocated; r++) {
-            ai.Boarders[r]->CheckID = -1;
+        for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
+            ai.Boarders[i]->CheckID = -1;
         }
         break;
     }

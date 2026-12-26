@@ -518,12 +518,16 @@ extern "C" int SNDDRV_transferspace(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memalloc);
 #ifdef SKIP_ASM
-// keeps a gap inside the sound memory and below the reverb's work area
-inline void clipsegment(int* start, int* length)
+// The block addresses only come out like retail's from the plain address, not from spustate().
+#define SPU (reinterpret_cast<SNDSPUSTATE*>(&SndDrvPs2))
+// Keeps a gap inside the sound memory and below the reverb's work area.
+static inline void clipsegment(int* start, int* length)
 {
     if (*start < spustate()->start) {
-        *length -= spustate()->start - *start;
-        *start = spustate()->start;
+        int d = spustate()->start - *start;
+
+        *start += d;
+        *length -= d;
     }
     if (*start + *length > spustate()->end) {
         *length = spustate()->end - *start;
@@ -533,13 +537,14 @@ inline void clipsegment(int* start, int* length)
     }
 }
 
-// 67.1%: the same searches and clips; retail holds the block table and the lengths in other registers
 extern "C" void* SNDPLATFORM_memalloc(int size)
 {
     int start;
     int length;
     int i = 0;
     int j;
+    SNDSPUBLOCK* segment;
+    SNDSPUBLOCK* previous;
 
     if (spustate()->numblocks >= 128) {
         return 0;
@@ -555,36 +560,39 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
         }
     } else {
         for (i = 0; i < spustate()->numblocks; i++) {
+            segment = &SPU->block[i];
             if (i == 0) {
                 start = spustate()->start;
+                length = segment->addr - start;
             } else {
-                start = spustate()->block[i - 1].addr + spustate()->block[i - 1].size;
+                previous = &SPU->block[i - 1];
+                start = previous->addr + previous->size;
+                length = segment->addr - start;
             }
-            length = spustate()->block[i].addr - start;
             clipsegment(&start, &length);
             if (length >= size) {
                 for (j = spustate()->numblocks; i < j; j--) {
                     spustate()->block[j] = spustate()->block[j - 1];
                 }
-                spustate()->block[i].size = size;
-    spustate()->block[i].addr = start;
-                spustate()->numblocks++;
-                return reinterpret_cast<void*>(start << 6);
+                goto insert;
             }
         }
-        start = spustate()->block[i - 1].addr + spustate()->block[i - 1].size;
+        previous = reinterpret_cast<SNDSPUBLOCK*>(&SPU->end) + i; // the block before number i
+        start = previous->addr + previous->size;
         length = spustate()->end - start;
         clipsegment(&start, &length);
         if (length < size) {
             return 0;
         }
     }
-    spustate()->block[i].size = size;
-    spustate()->block[i].addr = start;
+insert:
+    segment = &SPU->block[i];
+    segment->size = size;
+    segment->addr = start;
     spustate()->numblocks++;
     return reinterpret_cast<void*>(start << 6);
 }
-
+#undef SPU
 #endif
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Compiler | Sony `ee-gcc 2.9-ee-991111` (decomp.me's `ee-gcc2.9-991111`), native Linux, no wine |
-| Changed | one test in the compiler proper, for variadic functions (below; `scripts/varargs_compiler.py`) |
+| Changed | two places in the compiler proper: a test for variadic functions, and a call that disables store motion (below; `scripts/varargs_compiler.py`) |
 | Assembler | the same build's `as` (`tools/cc/ee-991111/ee/bin/as -O2 -mabi=eabi`) |
 | C flags | `-O2 -fno-edge-lcm`, default `-G8` |
 | C++ flags | the same plus `-fno-exceptions -fno-rtti` |
@@ -90,12 +90,46 @@ The two builds' `assign_parms()` are the same code but for one test. Before savi
 option clears only that bit. So **EA's compiler was a build from between July and November 1999**, with 991111's code
 generation but before that change. Nobody has such a build.
 
-`scripts/varargs_compiler.py` (run by `configure.py`) copies our 991111 to `tools/cc/ee-991111-varargs` and takes the bit out
+`scripts/varargs_compiler.py` (run by `configure.py`) copies our 991111 to `tools/cc/ee-991111-patched` and takes the bit out
 of that test, one byte in `cc1plus` and in `cc1`. Measured over all 287 units: 27 functions match that didn't (every variadic
 function there is), none is lost and no other function's score changes. Using 990721 itself loses 487 matches.
 
 **This is not a compiler anyone shipped.** On decomp.me and with the unmodified 991111 these 27 differ by the four stores and
 what follows from them.
+
+## Store motion in EA's libraries (2026-12-26)
+
+Retail's REAL library sinks stores to global variables: `reserveop` keeps the new `opcount` in a register and stores it in both
+arms of the test that follows, and `UNBTREE_decode` stores its source pointer once in the epilogue for two different paths. That
+is the edge-based store motion pass (`-fedge-sm`, on by default, run only with `-fedge-lcm`). The pass is in 991111, but it never
+does anything there. `gcse_main()` ends like this:
+
+    free_reg_set_mem (); free_basic_block_vars (0); end_alias_analysis ();
+    if (!optimize_size && flag_edge_lcm && flag_edge_sm) store_motion ();
+    free_bb_mem (); free_basic_block_vars (0);
+
+The first `free_basic_block_vars (0)` sets the number of basic blocks to 0, so `store_motion()` looks at none. `990721` has no
+store motion and frees the blocks once, at the same place, so this isn't an older behaviour that was lost: the pass was added
+behind a leftover call. `991111-01` has the same order, and the Windows build `991111b` doesn't move stores either. EA's library
+compiler had a working pass, so again a build that nobody has.
+
+`scripts/varargs_compiler.py` blanks out that first call (5 bytes, at 0x813F587 in both `cc1plus` and `cc1`). Measured over all
+5,752 functions with unchanged source:
+
+| | Before | With store motion |
+|---|---|---|
+| `reserveop` | 90.2% | MATCH |
+| `REAL__inittimer` | 84.9% | MATCH |
+| `UNBTREE_decode` | 69.7% | 95.2% |
+| `ASYNCFILE_load` | 85.1% | 93.5% |
+| `ASYNCFILE_read` | 89.4% | 95.9% |
+| `ASYNCFILE_loadat` | 96.7% | 95.7% |
+| `MEM_validateclass` | 96.2% | 89.7% |
+
+No match is lost. The two that fall had source shaped to do without the pass. Only five library units compile differently
+(`memvalid`, `inittmr`, `filesys`, `hlafile`, `unbtree`); every unit of the game itself gives the same assembly, but for the
+random names of static initialisers, because `-fno-edge-lcm` turns the pass off. So one patched compiler serves all units except
+speech, which uses 990721.
 
 ## Not checked
 

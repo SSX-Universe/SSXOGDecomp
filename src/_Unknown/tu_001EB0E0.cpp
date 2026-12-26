@@ -65,9 +65,18 @@ static inline int tagId(unsigned long tag) { return static_cast<int>(tag >> 28) 
 static inline void relocateTag(char* data, const char* start)
 {
     unsigned long tag = *reinterpret_cast<unsigned long*>(data);
-    ASSERT(tagId(tag) == 2);
-    unsigned long address = reinterpret_cast<unsigned long>(start) + static_cast<int>(tag >> 32);
-    *reinterpret_cast<unsigned long*>(data) = address << 32 | (tag & 0xFFFF0000u);
+    int id = tagId(tag);
+    ASSERT(id == 3);
+    unsigned long address = reinterpret_cast<unsigned int>(start + static_cast<int>(tag >> 32));
+    *reinterpret_cast<unsigned long*>(data) = address << 32 | (tag & 0xFFFFFFFFu);
+}
+static inline void relocateLink(unsigned long& tag, char* data, const char* start)
+{
+    tag = *reinterpret_cast<unsigned long*>(data);
+    int id = tagId(tag);
+    ASSERT(id == 3);
+    unsigned long address = reinterpret_cast<unsigned int>(start + static_cast<int>(tag >> 32));
+    *reinterpret_cast<unsigned long*>(data) = address << 32 | (tag & 0xFFFFFFFFu);
 }
 static inline float* scaleVertices(float* vertex, int count, float scale)
 {
@@ -235,16 +244,19 @@ int tUnknown1EB0E0::findTexture(const char* tag)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleColourPackets);
 #ifdef SKIP_ASM
+// 66%: registers and the packet-length arithmetic
 // Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
 // links; returns where the chain ends (descriptive reading).
-// 59.2%: registers, the packet-length arithmetic and the assertions operands
-char* scaleColourPackets(char* data, float scale)
+char* scaleColourPackets(char* start, float scale)
 {
-    char* start = data;
+    char* data = start;
     int done = 0;
+    unsigned long tag;
     do {
-        unsigned long tag = *reinterpret_cast<unsigned long*>(data);
-        ASSERT(tagId(tag) == 1);
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int id = tagId(tag);
+        int qwords = tagQwords(tag);
+        ASSERT(id == 1);
         data += 0x10;
         int count = 0;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
@@ -253,22 +265,27 @@ char* scaleColourPackets(char* data, float scale)
             count += header[0];
             header += 4;
         }
-        data += tagQwords(tag) * 16;
-        unsigned long second = *reinterpret_cast<unsigned long*>(data);
-        ASSERT(tagId(second) == 1);
-        int qwords = tagQwords(second);
+        data += qwords * 16;
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int secondId = tagId(tag);
+        int secondQwords = tagQwords(tag);
+        ASSERT(secondId == 1);
+        int size = secondQwords * 16;
         data += 0x10;
         for (int i = 0; i < count; i++) {
         }
         char* normals = data + packetBytes(count * 4);
         float* vertex = reinterpret_cast<float*>(normals + packetBytes(count * 6) + 0x30);
         scaleVertices(vertex, count, scale);
-        data += qwords * 16;
-        relocateTag(data, start);
+        data += size;
+        relocateLink(tag, data, start);
         data += 0x10;
-        unsigned long end = *reinterpret_cast<unsigned long*>(data);
-        if (tagId(end) == 6) {
-            data += 0x10 + tagQwords(end) * 16;
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int endId = tagId(tag);
+        int endQwords = tagQwords(tag);
+        if (endId == 6) {
+            data += 0x10;
+            data += endQwords * 16;
             done = 1;
         }
     } while (!done);
@@ -278,32 +295,37 @@ char* scaleColourPackets(char* data, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleStripPackets);
 #ifdef SKIP_ASM
+// 95%: two registers in the decode of the tag and in the list loop
 // The same for a chain whose first packet lists strips: each entry gives how many positions to scale and how many
 // to pass over.
-// 66.6%: registers, the packet-length arithmetic and the assertions operands
-char* scaleStripPackets(char* data, float scale)
+char* scaleStripPackets(char* start, float scale)
 {
-    char* start = data;
+    char* data = start;
     int done = 0;
+    unsigned long tag;
     do {
-        unsigned long tag = *reinterpret_cast<unsigned long*>(data);
-        ASSERT(tagId(tag) == 3);
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int id = tagId(tag);
+        int qwords = tagQwords(tag);
+        ASSERT(id == 1);
         data += 0x10;
+        int size = qwords * 16;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
         const int* header = reinterpret_cast<const int*>(data + 0x30);
-        float* vertex = reinterpret_cast<float*>(data + 0x30 + blocks * 16 + 0x30);
+        float* vertex = reinterpret_cast<float*>(reinterpret_cast<char*>(const_cast<int*>(header)) + (blocks * 16 + 0x30));
         for (int i = 0; i < blocks; i++) {
-            int scaled = header[1];
-            int passed = header[2];
-            vertex = scaleVertices(vertex, scaled, scale) + passed * 3;
+            vertex = scaleVertices(vertex, header[1], scale) + header[2] * 3;
             header += 4;
         }
-        data += tagQwords(tag) * 16;
-        relocateTag(data, start);
+        data += size;
+        relocateLink(tag, data, start);
         data += 0x10;
-        unsigned long end = *reinterpret_cast<unsigned long*>(data);
-        if (tagId(end) == 6) {
-            data += 0x10 + tagQwords(end) * 16;
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int endId = tagId(tag);
+        int endQwords = tagQwords(tag);
+        if (endId == 6) {
+            data += 0x10;
+            data += endQwords * 16;
             done = 1;
         }
     } while (!done);
@@ -313,15 +335,18 @@ char* scaleStripPackets(char* data, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scalePositionPackets);
 #ifdef SKIP_ASM
+// 84%: registers, mostly in the counting loop
 // The same for a chain whose second packet holds only positions.
-// 58.6%: registers, the packet-length arithmetic and the assertions operands
-char* scalePositionPackets(char* data, float scale)
+char* scalePositionPackets(char* start, float scale)
 {
-    char* start = data;
+    char* data = start;
     int done = 0;
+    unsigned long tag;
     do {
-        unsigned long tag = *reinterpret_cast<unsigned long*>(data);
-        ASSERT(tagId(tag) == 1);
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int id = tagId(tag);
+        int qwords = tagQwords(tag);
+        ASSERT(id == 1);
         data += 0x10;
         int count = 0;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
@@ -330,18 +355,23 @@ char* scalePositionPackets(char* data, float scale)
             count += header[0];
             header += 4;
         }
-        data += tagQwords(tag) * 16;
-        unsigned long second = *reinterpret_cast<unsigned long*>(data);
-        ASSERT(tagId(second) == 3);
-        int qwords = tagQwords(second);
+        data += qwords * 16;
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int secondId = tagId(tag);
+        int secondQwords = tagQwords(tag);
+        ASSERT(secondId == 3);
+        int size = secondQwords * 16;
         data += 0x10;
         scaleVertices(reinterpret_cast<float*>(data + 0x30), count, scale);
-        data += qwords * 16;
-        relocateTag(data, start);
+        data += size;
+        relocateLink(tag, data, start);
         data += 0x10;
-        unsigned long end = *reinterpret_cast<unsigned long*>(data);
-        if (tagId(end) == 6) {
-            data += 0x10 + tagQwords(end) * 16;
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int endId = tagId(tag);
+        int endQwords = tagQwords(tag);
+        if (endId == 6) {
+            data += 0x10;
+            data += endQwords * 16;
             done = 1;
         }
     } while (!done);
@@ -351,40 +381,37 @@ char* scalePositionPackets(char* data, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleVertexPackets__FPcf);
 #ifdef SKIP_ASM
-// 63.1%: the same steps; retail keeps the tag in one register through the field extraction and counts the vertices down
+// 94%: the start pointer and the loop counter take each other.s registers
 // Scales the vertices of a chain of packets and relocates the chain's links; returns where it ends
 // (descriptive reading).
-char* scaleVertexPackets(char* data, float scale)
+char* scaleVertexPackets(char* start, float scale)
 {
-    char* start = data;
+    char* data = start;
     int done = 0;
+    unsigned long tag;
     do {
-        unsigned long tag = *reinterpret_cast<unsigned long*>(data);
-        int id = static_cast<long>(tag << 4) >> 32 & 7;
-        int qwords = static_cast<int>(tag) & 0xFFFF;
-        ASSERT(scale >= 0);
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int id = tagId(tag);
+        int qwords = tagQwords(tag);
+        ASSERT(id == 1);
         data += 0x10;
+        int size = qwords * 16;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
-        float* vertex = reinterpret_cast<float*>(data + 0x30 + (blocks * 16 + 0x30));
         int* header = reinterpret_cast<int*>(data + 0x30);
+        float* vertex = reinterpret_cast<float*>(reinterpret_cast<char*>(header) + (blocks * 16 + 0x30));
         for (int i = 0; i < blocks; i++) {
-            int n = header[1];
+            vertex = scaleVertices(vertex, header[1], scale);
             header += 4;
-            for (int j = n; j > 0; j--) {
-                vertex[0] *= scale;
-                vertex[1] *= scale;
-                vertex[2] *= scale;
-                vertex += 3;
-            }
         }
-        data += qwords * 16;
-        unsigned long next = *reinterpret_cast<unsigned long*>(data);
-        unsigned long address = reinterpret_cast<unsigned long>(start) + static_cast<int>(next >> 32);
-        *reinterpret_cast<unsigned long*>(data) = address << 32 | (next & 0x00000000FFFF0000);
+        data += size;
+        relocateLink(tag, data, start);
         data += 0x10;
-        unsigned long end = *reinterpret_cast<unsigned long*>(data);
-        if (static_cast<long>(end << 4) >> 32 == 6) {
-            data += 0x10 + (static_cast<int>(end) & 0xFFFF) * 16;
+        tag = *reinterpret_cast<unsigned long*>(data);
+        int endId = tagId(tag);
+        int endQwords = tagQwords(tag);
+        if (endId == 6) {
+            data += 0x10;
+            data += endQwords * 16;
             done = 1;
         }
     } while (!done);
@@ -451,35 +478,38 @@ void tUnknown1EBC68::initModel(const tUnknown1EBC68Header* header, const void* d
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", buildPackets__14tUnknown1EBC68i);
 #ifdef SKIP_ASM
-// 57%: the same packets; retail holds the two packet words and the draw state's members in saved registers
+// 99.6%: retail keeps the graphics manager's address in a1 and the first program in a2, ours the other way round
 void tUnknown1EBC68::buildPackets(int arg)
 {
-    unsigned long second = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000580) >> 3) | 0x14000000) << 32;
-    unsigned long first = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
-    void* list = D_002913B0.mDrawStateMan;
+    ASSERT(D_002913B0.State.Shader == 8);
+    unsigned int first = reinterpret_cast<unsigned int>(D_00000000) >> 3;
+    unsigned int second = reinterpret_cast<unsigned int>(D_00000580) >> 3;
+    unsigned long*& packet = D_002913B0.VifPtr;
+    cPS2DrawStateMan* list = D_002913B0.mDrawStateMan;
     for (int i = 0; i < Header->NumEntries; i++) {
         D_002913B0.SetTexture(Entries[i].Unknown04, 1);
-        tUnknown1EBB68* entry = &Entries[i];
+        tUnknown1EBB68* entry = reinterpret_cast<tUnknown1EBB68*>(i * sizeof(tUnknown1EBB68) + reinterpret_cast<int>(Entries));
+        ASSERT(!(entry->Flags & 0x10));
         if (entry->Flags & 1) {
             unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown10);
-            tail[1] = first;
             tail[0] = 0;
-            unsigned long* start = D_002913B0.VifPtr;
-            D_002913B0.VifPtr = start + 4;
-            start[1] = 0;
+            tail[1] = static_cast<unsigned long>(first | 0x14000000) << 32;
+            unsigned long* start = packet;
             start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
-            static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 0);
+            start[1] = 0;
+            packet = start + 4;
+            list->AddDMA(start, start + 2, 0);
         }
-        entry = &Entries[i];
+        entry = reinterpret_cast<tUnknown1EBB68*>(i * sizeof(tUnknown1EBB68) + reinterpret_cast<int>(Entries));
         if (entry->Flags & 2) {
             unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown18);
-            tail[1] = second;
             tail[0] = 0;
-            unsigned long* start = D_002913B0.VifPtr;
-            D_002913B0.VifPtr = start + 4;
-            start[1] = 0;
+            tail[1] = static_cast<unsigned long>(second | 0x14000000) << 32;
+            unsigned long* start = packet;
             start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
-            static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 0);
+            start[1] = 0;
+            packet = start + 4;
+            list->AddDMA(start, start + 2, 0);
         }
     }
 }
@@ -487,7 +517,6 @@ void tUnknown1EBC68::buildPackets(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleModel__14tUnknown1EBC68PCf);
 #ifdef SKIP_ASM
-// 93.3%: the same steps; retail keeps the vertex loops' pointer and count in other registers
 void tUnknown1EBC68::scaleModel(const float* pscale)
 {
     float scale = *pscale;
@@ -502,7 +531,6 @@ void tUnknown1EBC68::scaleModel(const float* pscale)
     for (int i = 0; i < Header->NumEntries; i++) {
         entries[i].relocateAndScale(reinterpret_cast<int>(Base), scale);
     }
-    float* normal = reinterpret_cast<float*>(Normals);
     for (int j = 0; j < Header->NumPositions; j++) {
         float* position = reinterpret_cast<float*>(Positions + j * 0x20 + 0x14);
         position[0] *= scale;
@@ -510,10 +538,10 @@ void tUnknown1EBC68::scaleModel(const float* pscale)
         position[2] *= scale;
     }
     for (int k = 0; k < Header->NumNormals; k++) {
+        float* normal = reinterpret_cast<float*>(Normals) + k * 4;
         normal[0] *= scale;
         normal[1] *= scale;
         normal[2] *= scale;
-        normal += 4;
     }
 }
 #endif

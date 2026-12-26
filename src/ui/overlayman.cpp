@@ -170,7 +170,6 @@ void formatTime(int time, unsigned short* out)
 
 INCLUDE_ASM("ui/overlayman", drawWrappedText__FPCcffffRC5tARGBi);
 #ifdef SKIP_ASM
-// 91.0%: checked against the assembly; 20 bytes longer, in the loop that looks for the next space
 // Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font (flag 4: the
 // menu font). Flag 1: a text that fits in one line is centred too; flag 2: y is the bottom of the text.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -201,32 +200,30 @@ void drawWrappedText(const char* text, float x, float y, float width, float scal
     float height = 0.0f;
     float lineHeight = font->MaxCharHeight + 4.0f;
     while (true) {
-        while (*current != ' ' && *current != 0) {
-            current++;
-        }
-        int extent;
-        if (*current == 0) {
-            extent = font->textExtent(line, 0, scale);
-        } else {
-            *current = 0;
-            extent = font->textExtent(line, 0, scale);
-            *current = ' ';
-        }
-        float lineWidth = extent;
-        if (width < lineWidth) {
-            ASSERT(*space);
-            height += lineHeight;
-            *end = space;
-            line = space + 1;
-            end++;
-        }
-        space = current;
-        if (*current == 0) {
-            *end = current;
-            if (flags & 2) {
-                y -= height;
+        if (*current == ' ' || *current == 0) {
+            int lineWidth;
+            if (*current == 0) {
+                lineWidth = font->textExtent(line, 0, scale);
+            } else {
+                *current = 0;
+                lineWidth = font->textExtent(line, 0, scale);
+                *current = ' ';
             }
-            break;
+            if (lineWidth > width) {
+                ASSERT(*space);
+                height += lineHeight;
+                *end = space;
+                line = space + 1;
+                end++;
+            }
+            if (*current == 0) {
+                *end = current;
+                if (flags & 2) {
+                    y -= height;
+                }
+                break;
+            }
+            space = current;
         }
         current++;
     }
@@ -577,10 +574,9 @@ static inline void pushScreenView(cUnknown295E90& graphics)
     graphics.mViewportStackIdx++;
     float origin = 0.0f;
     graphics.SetViewportWindow(origin, origin, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
+    ASSERT(origin == 0.0f); // compiled out; it keeps the zero in a register, as retail has it
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
 }
-// 81.0%: checked against the assembly; retail keeps the 0.0f in a saved register and takes the view's address into
-// other registers
 // Draws an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
 // view its requests name.
 extern "C" void renderBackForView(cScreenOverlay* overlay)
@@ -605,7 +601,6 @@ extern "C" void renderBackForView(cScreenOverlay* overlay)
 
 INCLUDE_ASM("ui/overlayman", renderFrontForView);
 #ifdef SKIP_ASM
-// 81.0%: checked against the assembly; as renderBackForView
 // Draws the second layer of an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
 // view its requests name.
 extern "C" void renderFrontForView(cScreenOverlay* overlay)
@@ -1216,28 +1211,33 @@ void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float h
 
 INCLUDE_ASM("ui/overlayman", setMessage__16cBackdropOverlayPCUsT1T1T1T1);
 #ifdef SKIP_ASM
-// 95.0%: still differs in the sum of the answers' widths.
 // Opens the dialogue and measures it.
+// Descriptive: the width of the answers with one more, 40 apart.
+static inline int withAnswer(int total, int width)
+{
+    total += 40;
+    return total + width;
+}
+
 void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned short* line1,
                                      const unsigned short* prompt0, const unsigned short* prompt1,
                                      const unsigned short* prompt2)
 {
-    ASSERT(this);
-    cFont* font = D_002852F8.getGame()->MenuFont;
     UnknownCC = line0;
     UnknownD0 = line1;
     UnknownD4 = prompt0;
     UnknownD8 = prompt2;
     UnknownDC = prompt1;
+    cFont* font = D_002852F8.getGame()->MenuFont;
     int width0 = line0 ? font->textExtent(line0, 0, 1.0f) : 0;
     int width1 = line1 ? font->textExtent(line1, 0, 1.0f) : 0;
     int prompts = prompt0 ? font->textExtent(prompt0, 0, 1.0f) + 40 : 0;
     if (prompt1) {
-        prompts = prompts + 40 + font->textExtent(prompt1, 0, 1.0f);
+        prompts = withAnswer(prompts, font->textExtent(prompt1, 0, 1.0f));
     }
     int total;
     if (prompt2) {
-        total = prompts + 40 + font->textExtent(prompt2, 0, 1.0f);
+        total = withAnswer(prompts, font->textExtent(prompt2, 0, 1.0f));
     } else {
         total = prompts;
     }
@@ -1332,7 +1332,7 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
 
 INCLUDE_ASM("ui/overlayman", drawDialogue);
 #ifdef SKIP_ASM
-// 91.92%: checked against the assembly; registers; one subtraction of 2 is an addition of -2 in retail
+// 98.8%: the highlighted line's 0 is not held in a register; the loop's end differs
 // Draws a dialogue in the middle of the screen: its box, the title and the answers, the chosen one with a bar and
 // an arrow.
 void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count, int selected,
@@ -1370,15 +1370,18 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
         float bar = font->MaxCharHeight;
         float y = top + 30.0f + selected * line;
         float x = left + 28.0f;
+        float barWidth = width - 25.0f;
         if (heading) {
             y += 30.0f;
         }
         D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
-        gShapeRenderer.drawRect(x + 14.0f, y + -2.0f, width - 25.0f - 25.0f, bar);
+        gShapeRenderer.drawRect(x + 14.0f, y + -2.0f, barWidth - 25.0f, bar);
+        float one = 1.0f;
+        ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
         D_00295E90.SetDrawLayer(layer + 1);
-        gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(overlay, arrow, x, y + bar * 0.35, 0x20, 1.0f, 1.0f);
+        gShapeRenderer.setColour(one, one, one, one);
+        drawPicture(overlay, arrow, x, y + bar * 0.35, 0x20, one, one);
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 30.0f;
@@ -1403,7 +1406,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
 
 INCLUDE_ASM("ui/overlayman", drawTitledList);
 #ifdef SKIP_ASM
-// 91.72%: checked against the assembly; 4 bytes shorter; float registers differ
+// 99%: the highlighted line's 0 is not held in a register; one pair of argument loads and the loop's end differ
 // Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
 extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
                               int count, int selected, int picture, float x, float y)
@@ -1435,12 +1438,14 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
         if (title) {
             barY += 30.0f;
         }
+        float one = 1.0f;
+        ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
         D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         gShapeRenderer.drawRect(barX + 14.0f, barY + -2.0f, barWidth, barHeight);
         D_00295E90.SetDrawLayer(layer + 1);
-        gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(overlay, picture, barX, barY + barHeight * 0.35f, 0x20, 1.0f, 1.0f);
+        gShapeRenderer.setColour(one, one, one, one);
+        drawPicture(overlay, picture, barX, barY + barHeight * 0.35f, 0x20, one, one);
     }
     float middle = x + width * 0.5f;
     float lineY = y + 30.0f;
@@ -1600,7 +1605,6 @@ void cResultsOverlay::clear()
 
 INCLUDE_ASM("ui/overlayman", drawResultsBackground__15cResultsOverlay);
 #ifdef SKIP_ASM
-// 91.7%: checked against the assembly; 12 bytes longer; float registers differ
 // Draws what every result screen has: the course's picture, the rule under the heading, and the lines offered with a
 // bar and an arrow on the one chosen.
 void cResultsOverlay::drawResultsBackground()
@@ -1630,11 +1634,13 @@ void cResultsOverlay::drawResultsBackground()
         float left = 615.0f - widest - 20.0f;
         float top = 450.0f - spacing * (NumPrompts - Selected - 1);
         float width = 640.0f - left;
+        float one = 1.0f;
         D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
+        ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
         gShapeRenderer.drawRect(left + 14.0f, top + -2.0f, width, line);
-        gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(this, 0x58, left, top + line * 0.35f, 0x20, 1.0f, 1.0f);
+        gShapeRenderer.setColour(one, one, one, one);
+        drawPicture(this, 0x58, left, top + line * 0.35f, 0x20, one, one);
     }
 }
 #endif
@@ -3329,10 +3335,10 @@ void cRaceResultsOverlay::renderBack()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", drawRiderName__19cRaceResultsOverlayP13tResultsRideriffff);
+INCLUDE_ASM("ui/overlayman", drawRiderName__19cRaceResultsOverlayP13tResultsRiderffffi);
 #ifdef SKIP_ASM
 // Draws a rider's name under a heading, in a box: align 0 left, 1 centred on x, otherwise right.
-void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, int align, float x, float y, float width, float height)
+void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, float x, float y, float width, float height, int align)
 {
     cUnknown19AA08 text;
     const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x32);
@@ -3381,8 +3387,6 @@ void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, int align, float x
 
 INCLUDE_ASM("ui/overlayman", renderFront__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 89.1%: checked against the assembly; the same size; the float arguments of the two calls are loaded in another
-// order
 // Draws the race results: the card's dialogue, or the result screen with the riders' names and the event's title.
 void cRaceResultsOverlay::renderFront()
 {
@@ -3394,14 +3398,14 @@ void cRaceResultsOverlay::renderFront()
         return;
     }
     cResultsOverlay::renderFront();
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = D_002852F8.getGame()->MenuFont;
+    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     if (ShowsRiderNames) {
         if (D_0027B810[0] == 1) {
-            drawRiderName(gResultsRiders, 1, 320.0f, 320.0f, 400.0f, 90.0f);
+            drawRiderName(gResultsRiders, 320.0f, 320.0f, 400.0f, 90.0f, 1);
         } else {
-            drawRiderName(gResultsRiders, 2, 135.0f, 355.0f, 160.0f, 90.0f);
-            drawRiderName(gResultsRiders + 1, 0, 325.0f, 355.0f, 160.0f, 90.0f);
+            drawRiderName(gResultsRiders, 135.0f, 355.0f, 160.0f, 90.0f, 2);
+            drawRiderName(gResultsRiders + 1, 325.0f, 355.0f, 160.0f, 90.0f, 0);
         }
     }
     if (Message[0]) {
@@ -4213,7 +4217,6 @@ void cHiScoreRecordOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", renderFront__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 97.7%: the two float positions are in each other's registers.
 // Draws the letters to choose from, the two buttons' names, the name typed so far under the table and the title.
 void cHiScoreRecordOverlay::renderFront()
 {
@@ -4233,7 +4236,7 @@ void cHiScoreRecordOverlay::renderFront()
                 break;
             }
             if (letter[0] != 'e') {
-                font->textCentredShadowed(letter, x, y, 1.0f);
+                font->textCentredShadowed(x, y, 1.0f, letter);
             } else {
                 char mark[] = "END";
                 tRect rect;
@@ -4245,10 +4248,10 @@ void cHiScoreRecordOverlay::renderFront()
         y += 20.0f;
     }
     if (D_002852F8.getGame()->AI->IsLoading == 0) {
-        float buttonY = 432.0f;
+        y = 432.0f;
         for (int i = 0; i < 2; i++) {
-            menuFont->textShadowed(570.0f, buttonY, D_002C5208[i]);
-            buttonY += 20.0f;
+            menuFont->textShadowed(570.0f, y, D_002C5208[i]);
+            y += 20.0f;
         }
     }
     if (Name[0]) {

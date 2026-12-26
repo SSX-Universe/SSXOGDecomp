@@ -787,7 +787,7 @@ void cReplayControlOverlay::renderBack()
 
 INCLUDE_ASM("ui/replayoverlay", drawStateText__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 97.8%: checked against the assembly; registers, and the settings' rider name is addressed in one step; agrees with retail when run (200 trials, 93% covered).
+// 98.0%: registers of the rider name's position, and retail loads the marked text's font earlier.
 // The panel's texts: the title, the camera's and the rider's names, the message and the prompts.
 void cReplayControlOverlay::drawStateText()
 {
@@ -852,7 +852,9 @@ void cReplayControlOverlay::drawStateText()
         int rider = 0;
         getReplayCamera(&a, &b, &c, &d, &rider);
         ASSERT(rider >= 0 && rider < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Unknown8C);
-        const char* name = reinterpret_cast<const char*>(&gGameData) + rider * 0x68 + 0x1280;
+        const char* data = reinterpret_cast<const char*>(&gGameData);
+        data += rider * 0x68;
+        const char* name = data + 0x1280;
         float right = PanelRight - 36.0f;
         MessageFont->text(right - MessageFont->textExtent(name, 0, 1.0f), y, name);
     }
@@ -1406,7 +1408,6 @@ static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
     return *reinterpret_cast<cBxCamera**>(reinterpret_cast<char*>(game) + index * 0x80 + 0xA0);
 }
-// 97.0%: checked against the assembly; registers, and how the case tails are shared; agrees with retail when run (200 trials, 100% covered).
 // Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
 // the assembly).
 void cReplayOverlay::setState(int state)
@@ -1417,11 +1418,9 @@ void cReplayOverlay::setState(int state)
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 0;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         gpBXAudio->ResumeAudio();
-        state = 1;
-    done:
         startFade();
-        State = state;
-        return;
+        state = 1;
+        break;
     case 1:
         cMCOverlayManager::Unknown04 = 1;
         SetUnknown04(false, false);
@@ -1435,8 +1434,10 @@ void cReplayOverlay::setState(int state)
         } else {
             D_002852F8.getGame()->Replay->startReplay((int)gMenuSystem.getActivePad(), 0);
         }
-        setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
-                      replayViewCamera(D_002852F8.getGame(), Player)->getRider());
+        {
+        cBoarder* rider = replayViewCamera(D_002852F8.getGame(), Player)->getRider();
+        setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], rider);
+        }
         if (!D_002852F8.getGame()->Replay->EndReplay) {
             D_002852F8.getGame()->useOneView();
         }
@@ -1445,20 +1446,23 @@ void cReplayOverlay::setState(int state)
         gpBXAudio->STREAM_Purge(0);
         gpBXAudio->BANKMONITOR_DestroyAll();
         gpBXAudio->StartEvent();
-        goto pause; // retail has the one call for this case and the next
+        gpBXAudio->PauseAudio();
+        startFade();
+        break;
     case 0:
         SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 1;
         ManagerStart();
-        goto done;
+        startFade();
+        break;
     case 2:
         SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 1;
         SelectedLine = 1;
-    pause:
         gpBXAudio->PauseAudio();
-        goto done;
+        startFade();
+        break;
     case 5:
         SetUnknown04(false, true);
         if (!D_002852F8.getGame()->Replay->Loaded) {
@@ -1476,18 +1480,16 @@ void cReplayOverlay::setState(int state)
         } else {
             reinterpret_cast<int*>(D_002852F8.getGame())[0x44 / 4] = 1;
         }
-        goto done;
+        startFade();
+        break;
     case 4:
         setMessage(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
                       LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB4),
                       LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77), 0,
                       LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
-        State = state;
-        return;
-    default:
-        State = state;
-        return;
+        break;
     }
+    State = state;
 }
 #endif
 
@@ -1778,10 +1780,11 @@ void tUnknownView::ReplaySetViewportWindow(float x, float y, float w, float h)
 
 INCLUDE_ASM("ui/replayoverlay", getInput__14cReplayOverlay);
 #ifdef SKIP_ASM
-// 83.6%: checked against the assembly; retail keeps the pad in $a0 where this uses $v1
 int cReplayOverlay::getInput()
 {
-    return reinterpret_cast<tUnknownPad*>(gOverlayInputPad)->takePressed();
+    tUnknownPad* pad = reinterpret_cast<tUnknownPad*>(gOverlayInputPad);
+    ASSERT(pad);
+    return pad->takePressed();
 }
 #endif
 

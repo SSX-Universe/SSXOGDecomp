@@ -75,7 +75,7 @@ static inline float least(float a, float b)
 
 INCLUDE_ASM("ai/motion/groundmotion", getBoostForce__13cGroundMotionPC9tSurfData);
 #ifdef SKIP_ASM
-// 95.0%: retail subtracts the angle wrap in other registers and lays the two minimum tests out the other way.
+// 98.1%: retail keeps the boarder's pointer in a second register from the speed boost on.
 // The push of the rider's boost and of his carving, towards the speed the surface lets him reach.
 float cGroundMotion::getBoostForce(const tSurfData* surface)
 {
@@ -88,12 +88,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
     float boost = 0.0f;
     float angle = Heading - PathHeading;
     float aim = (1.0471976f - EA::Math::fAbs(angle - EA::Math::fFloor(angle * 0.15915494f + 0.5f) * 6.2831855f)) / 0.52359879f;
-    if (aim < 1.0f) {
-        aim = aim;
-    } else {
-        ASSERT(this);
-        aim = 1.0f;
-    }
+    aim = least(aim, 1.0f);
     float drive = BoostWarp;
     if (SpeedBoostSec > 0.0f) {
         float least = aim * 5.5f;
@@ -106,17 +101,12 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
     if (drive > 0.0f) {
         float turn = 0.08823055f - EA::Math::fAbs(Lean.X);
         if (turn > 0.0f) {
-            drive *= turn;
-            boost += drive *
+            boost += drive * turn *
                      (SlipDir.Vector.Z < 0.0f ? 2300.334f : SlipDir.Vector.Z * 1053.4484f + 2300.334f);
         }
     }
     float room = surface->Unknown28 * 27.777777f - Unknown160;
-    if (room < 1111.1111f) {
-        room = room;
-    } else {
-        room = 1111.1111f;
-    }
+    room = least(room, 1111.1111f);
     if (room > 0.0f) {
         float push = 0.0f;
         float carve = Entry->Stats[0] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;

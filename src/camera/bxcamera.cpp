@@ -1130,14 +1130,14 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
 
 INCLUDE_ASM("camera/bxcamera", stopScene__9cBxCamera);
 #ifdef SKIP_ASM
-// 92.8%: checked against the assembly; the behaviour is the same; registers differ.
 // Ends a camera scene: takes its animations off the riders.
 void cBxCamera::stopScene()
 {
     if (HasScene) {
         for (int i = 0; i < 8; i++) {
             if ((*(Resources + i)).IsPlaying) {
-                for (int j = 0; j < raceCount(gGameData); j++) {
+                int& count = raceCount(gGameData);
+                for (int j = 0; j < count; j++) {
                     cBoarder* rider = D_002852F8.getGame()->getRider(j);
                     if (rider->Unknown6CF4) {
                         rider->Unknown6CF4->reset();

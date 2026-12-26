@@ -114,25 +114,25 @@ int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
 
 INCLUDE_ASM("render/unknown295e90", SetNewTextureData__14cUnknown295E90P5SHAPEi);
 #ifdef SKIP_ASM
-// 69.85%: checked against the assembly; the behaviour is the same; the arguments and the address of D_002913B0 land
-// in other saved registers, and retail computes the decompressed data's address before MEM_bcopy.
 void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
 {
-    ASSERT(shape != 0);
     ASSERT(D_002913B0.GetTextureWidth(textureId) == shape->width);
     ASSERT(D_002913B0.GetTextureHeight(textureId) == shape->height);
-    const SHAPE* clut = nextShape(shape);
     const char* palette = 0;
-    if (clut) {
-        palette = reinterpret_cast<const char*>(clut + 1);
+    if (*reinterpret_cast<const int*>(shape) & 0xFFFFFF00) {
+        const SHAPE* clut = reinterpret_cast<const SHAPE*>(reinterpret_cast<const char*>(shape) + shape->next);
+        if (clut) {
+            palette = reinterpret_cast<const char*>(clut + 1);
+        }
     }
     if (reinterpret_cast<unsigned char*>(shape + 1)[0] == 0x10 && reinterpret_cast<unsigned char*>(shape + 1)[1] == 0xFB) {
         int size = getm(reinterpret_cast<unsigned char*>(shape + 1) + 2, 3) + 0x10;
         char* buffer = static_cast<char*>(gameAlloc(size, D_002C52A8, 0x10, 0));
+        char* data = buffer + 0x10;
         MEM_bcopy(shape, buffer, 0x10);
-        unpackRefPack(reinterpret_cast<unsigned char*>(shape + 1), buffer + 0x10, 1);
-        buffer[0] &= 0x7F;
-        D_002913B0.mTexMan->SetNewTextureData(buffer + 0x10, palette, textureId);
+        unpackRefPack(reinterpret_cast<unsigned char*>(shape + 1), data, 1);
+        reinterpret_cast<SHAPE*>(buffer)->type &= 0x7F;
+        D_002913B0.mTexMan->SetNewTextureData(data, palette, textureId);
         REAL__MEM_free(buffer);
     } else {
         D_002913B0.mTexMan->SetNewTextureData(reinterpret_cast<const char*>(shape + 1), palette, textureId);
