@@ -51,7 +51,7 @@ struct __attribute__((aligned(16))) t4Matrix {
                      : "r"(this), "r"(&m)
                      : "memory");
     }
-    // Where retail loads the source pointer again for every row (func_00136E38 in ai/boarderrender), the original
+    // Where retail loads the source pointer again for every row, the original
     // copied the rows one by one: write Rows[i] = m.Rows[i] in the caller there.
     t4Matrix& operator=(const t4Matrix& m)
     {

@@ -41,7 +41,7 @@ public:
 const char* getModelEntryName(cModelNameList* list, int index);
 
 // Descriptive name: the game's language. The names and values are the ones of the debug menu's language list (_Unknown/
-// tu_00186BB0); 0 loads data/lang/american.loc and 1 british.loc (cApplication::AlsoInitLocale_).
+// tu_00186BB0); 0 loads data/lang/american.loc and 1 british.loc.
 enum tLanguage {
     kLanguageAmerican = 0,
     kLanguageBritish = 1,
@@ -71,7 +71,6 @@ public:
     // Descriptive names; retail forms the application's address and then the list's.
     int findCourse(int course) { return ModelNames.findId(course); }
     const char* getCourseName(int index) { return getModelEntryName(&ModelNames, index); }
-    void AlsoInitLocale_(int language);
     cGame* getGame() // descriptive name; inline in this game
     {
         ASSERT(Game != 0);

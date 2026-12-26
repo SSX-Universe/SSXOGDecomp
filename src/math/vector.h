@@ -275,10 +275,8 @@ struct tPose {
 };
 
 // The empty constructors come after tPose on purpose. GCC keeps an inline function's code as it is where it's defined,
-// so tPose() has real calls to these two, while everything below has them in line. Retail shows that order in two
-// places:
-// cRigidBody's constructor (0x1537D0) calls both for Pose but has those of its other vectors in line, and func_0010DAD8
-// calls both for its tPose.
+// so tPose() has real calls to these two, while everything below has them in line. Retail shows that order in cRigidBody's
+// constructor, which calls both for Pose but has those of its other vectors in line.
 inline t4Vector::t4Vector() {}
 inline tquat::tquat() {}
 
@@ -307,8 +305,8 @@ inline t4Vector operator-(const t4Vector& a) { return a * -1.0f; }
 
 // EA's VU0 vector operators, inline asm in the original (the bodies are SSX 3's). Retail writes the result of the
 // compound forms straight back to the left operand and the result of the others to a temporary. SSX 3's have a
-// "memory" clobber; in Tricky GCC moves loads and stores across +, -, *, / and +=, -=, *= (cFE3DWidget's slot 8,
-// func_00236530, cPS2GraphicsMan::DrawSprite, func_00257988, cMeshAnimNode::update), so those have none.
+// "memory" clobber; in this game GCC moves loads and stores across +, -, *, / and +=, -=, *= (as in
+// cPS2GraphicsMan::DrawSprite), so those have none.
 inline t4Vector operator+(const t4Vector& a, const t4Vector& b)
 {
     t4Vector result;

@@ -34,7 +34,7 @@ struct t2Vector {
 
     float& x() { return Vector.X; }
     float& y() { return Vector.Y; }
-    // As t4Vector's in vector.h. In line in cVisualAnger::func_00134830.
+    // As t4Vector's in vector.h.
     float& operator[](int index) { return (&Vector.X)[index]; }
 
     struct {

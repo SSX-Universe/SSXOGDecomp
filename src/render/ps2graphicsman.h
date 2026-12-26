@@ -50,7 +50,7 @@ enum eGMTexLockType {
     GM_TEXTYPE_VRAM = 4,
 };
 
-// What func_001E2948 reads a quad's packed corners through (unnamed).
+// The part of a mesh that its quads are drawn with. Descriptive name.
 struct tMeshQuadContext {
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Material; // its index in the model's material block

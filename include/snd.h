@@ -47,7 +47,7 @@ struct SNDREQUESTSTATUS {
     /* 0xC */ int timebuffered;
 };
 
-// A stream's status, filled by the library's stream status call (unnamed; 0x002D2B08).
+// A stream's status, filled by SNDSTRM_status.
 struct SNDSTREAMSTATUS {
     /* 0x0 */ int outstandingrequests; // zero while there is no current request
     /* 0x4 */ int currentrequest;

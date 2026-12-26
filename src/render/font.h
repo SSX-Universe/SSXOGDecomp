@@ -89,7 +89,7 @@ public:
     // centred on (x, y). The string is last: retail loads it after the floats (renderFront of the record table).
     void textCentredShadowed(float x, float y, float value, const char* format);
     void textCentredShadowed(float x, float y, float value, const unsigned short* format);
-    // Descriptive name. An inline, as retail reads the scale before the call it is multiplied with (func_00154E20).
+    // Descriptive name. An inline, as retail reads the scale before the call it is multiplied with.
     float getScaleX() const { return ScaleX; }
     float getScaleY() const { return ScaleY; } // descriptive name, as are the two below
     void setScale(float x, float y)

@@ -15,8 +15,8 @@ public:
     c2DRender(); // white
     void setColour(const tRGB& colour); // fe/fe3dmodule
     void setColourValues(float a, float r, float g, float b);
-    // Descriptive name: sets the colour from its channels. Retail stores a 0.0f channel from a float register
-    // (func_001D22C8__12cSaveOverlay); a plain assignment of 0.0f stores $zero.
+    // Descriptive name: sets the colour from its channels. Retail stores a 0.0f channel from a float register;
+    // a plain assignment of 0.0f stores $zero.
     // The assertion has the same effect inside loops (renderFront__15cResultsOverlay and others).
     void setColour(float a, float r, float g, float b)
     {
@@ -27,8 +27,7 @@ public:
         Colour.B = b;
         ASSERT(b <= 1.0f); // compiled out; retail keeps constant colours in registers across it
     }
-    // Descriptive name: fades the colour. Retail reads the factor before the alpha it multiplies
-    // (func_001AA630__16cBackdropOverlayiffPCUsfPPCUsiiiiiPb).
+    // Descriptive name: fades the colour. Retail reads the factor before the alpha it multiplies.
     void scaleAlpha(float alpha) { Colour.A *= alpha; }
     void setColour(float alpha, tRGB colour) { setColourValues(alpha, colour.R, colour.G, colour.B); }
     void overlaySetColour(const tARGB& colour); // ui/overlayman's copy of the same forwarder
@@ -36,7 +35,7 @@ public:
     // Copies of the two above and of setColour that other files hold; nothing calls them.
     void menuSetColourValues(float a, float r, float g, float b); // util/menu's
     void menuSetColourRgb(float r, float g, float b); // util/menu's
-    void setColour(float r, float g, float b); // this game's address of func_00182040 (from util/menu's copy of its caller)
+    void setColour(float r, float g, float b); // nothing calls it either
     void menuSetColourStruct(const tRGB& colour); // util/menu's copy of setColour
     void appSetColour(const tRGB& colour); // bx/appman's copy of setColour
     void setColour(const tARGB& colour);

@@ -115,8 +115,8 @@ inline float minradian(float angle)
 }
 
 // Clamps x to [lo, hi] (a global helper in the PSP build). SSX 3's name; its body takes the upper clamp with the g++
-// minimum operator, while Tricky's callers compare and branch. A conditional expression, as in the int overload: with
-// two returns cHUDOverlay::func_001AB908 doesn't match.
+// minimum operator, while the callers compare and branch. A conditional expression, as in the int overload: with two returns
+// cResultsOverlay::updateOverlay doesn't match.
 inline float bracket(float lo, float x, float hi) { return x < lo ? lo : hi < x ? hi : x; }
 
 // The int overload (SSX 3's name and body): a conditional expression with the g++ minimum.

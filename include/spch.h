@@ -13,11 +13,11 @@ int SPCH_Init(int (*sampleRequest)(int), int gameSeed, int sampleDataRate);
 // Adds a loaded bank header to the library and returns its bank handle.
 int SPCH_AddBank(void* header);
 
-// Frees a bank the library was given (unnamed; 0x002BB2B0).
+// Takes a bank out of the library; its memory stays the caller's.
 void SPCH_FreeBank(int bank);
 
-// Takes a speech channel index or sample handle.
-int SPCH_Play(int value);
+// Plays the sentences that are chosen for a channel. Returns the number of phrases.
+int SPCH_Play(int channel);
 
 // Shuts the speech library down.
 void SPCH_Deinit(void);
