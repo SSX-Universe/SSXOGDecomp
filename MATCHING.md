@@ -13,12 +13,12 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 296 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5727 |
-| Code matching | 1,285,920 of 1,483,352 bytes of `.text` (86.69%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5728 |
+| Code matching | 1,286,440 of 1,483,352 bytes of `.text` (86.73%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 287,661 of 290,179 bytes of `.data`, `.rodata` and `.sdata` (99.13%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Vector unit programs | 54,944 of 54,944 bytes of `.vutext` from source (`src/render/vu`); 9 of 9 programs annotated |
-| Named functions | 5,612 of 5,769 (97.28%): 2,331 original names, 3,281 created (`scripts/name_progress.py`) |
-| Named variables | 1,049 of 1,101 (95.28%): 333 original names, 716 created (`scripts/name_progress.py`) |
+| Named functions | 5,617 of 5,769 (97.37%): 2,332 original names, 3,285 created (`scripts/name_progress.py`) |
+| Named variables | 1,051 of 1,103 (95.29%): 333 original names, 718 created (`scripts/name_progress.py`) |
 | Named files | 286 of 296 (96.62%): 205 original names, 81 created (`scripts/name_progress.py`) |
 
 29 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
@@ -64,7 +64,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/wipeoutmotion` | 30 | 30 | 30 |
 | `animation/animbank` | 149 | 149 | 149 |
 | `ai/boarderanim` | 136 | 136 | 136 |
-| `main/gamedata` | 98 | 98 | 97 |
+| `main/gamedata` | 98 | 98 | 98 |
 | `main/riderstats` | 14 | 14 | 13 |
 | `main/raceprogress` | 25 | 25 | 23 |
 | `camera/bxcamera` | 54 | 54 | 54 |
@@ -333,13 +333,12 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/railmannode` | `init__8cTexFlipP15tInstanceRecordi` | 90.8% |
 | `object/railmannode` | `render__13cMeshAnimNode` | 87.6% |
 | `ai/motion/railslidemotion` | `resolve__16cRailSlideMotion` | 99.4% |
-| `main/gamedata` | `initStatPoints__9cGameData` | 87.5% |
 | `main/riderstats` | `__13cRosterFiller` | 79.8% |
 | `main/raceprogress` | `endRace__13cWorldCircuit` | 99.7% |
 | `main/raceprogress` | `recordRaceRewards` | 98.7% |
 | `fe/fe3dobject` | `poseAll__9cFE3DList` | 99.0% |
 | `fe/fe3dscreen` | `animate__11cFE3DScreen` | 97.5% |
-| `bx/appman` | `drawMessageBox__18cMemCardBootScreenPCUsT1T1` | 98.9% |
+| `bx/appman` | `drawMessageBox__18cMemCardBootScreenPCUsT1T1` | 99.2% |
 | `main/game` | `Init__5cGame` | 96.9% |
 | `util/discfilesys` | `startDiscFileRead__FiPcii` | 93.7% |
 | `render/font` | `text__5cFontffPCcf` | 89.9% |
@@ -1830,7 +1829,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/gamedata` | `loadReplayFile__9cGameData` | 80 | MATCH |
 | `main/gamedata` | `init__12tRecordTableii` | 112 | MATCH |
 | `main/gamedata` | `addEntry__FP12tRecordTableiPC12tRecordEntry` | 224 | MATCH |
-| `main/gamedata` | `initStatPoints__9cGameData` | 520 | 87.5% |
+| `main/gamedata` | `initStatPoints__9cGameData` | 520 | MATCH |
 | `main/gamedata` | `resetTrickBooks__9cGameData` | 56 | MATCH |
 | `main/gamedata` | `_GLOBAL_$D$gGameData` | 16 | MATCH |
 | `main/gamedata` | `_GLOBAL_$I$gGameData` | 96 | MATCH |
@@ -2267,8 +2266,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dobject` | `gainFocus__11cFE3DObject` | 96 | MATCH |
 | `fe/fe3dobject` | `hasFocus__11cFE3DObject` | 8 | MATCH |
 | `fe/fe3dobject` | `clearFocus__11cFE3DObject` | 8 | MATCH |
-| `fe/fe3dobject` | `func_0016AB88__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v` | 16 | MATCH |
-| `fe/fe3dobject` | `func_0016AB98__11cFE3DObject` | 56 | MATCH |
+| `fe/fe3dobject` | `setThirdCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v` | 16 | MATCH |
+| `fe/fe3dobject` | `callThirdCallback__11cFE3DObject` | 56 | MATCH |
 | `fe/fe3dobject` | `setLoseFocusCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v` | 16 | MATCH |
 | `fe/fe3dobject` | `callLoseFocusCallback__11cFE3DObject` | 56 | MATCH |
 | `fe/fe3dobject` | `setGainFocusCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v` | 16 | MATCH |
@@ -2293,7 +2292,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dmcoverlay` | `drawSaveScreen__14cFE3DMCOverlay` | 272 | MATCH |
 | `fe/fe3dmcoverlay` | `drawCardWarning__14cFE3DMCOverlay` | 264 | MATCH |
 | `fe/fe3dmcoverlay` | `drawMessage__14cFE3DMCOverlayPCUs` | 208 | MATCH |
-| `fe/fe3dmcoverlay` | `func_001DC3E8__14cFE3DMCOverlay` | 8 | MATCH |
+| `fe/fe3dmcoverlay` | `onCardIdle__14cFE3DMCOverlay` | 8 | MATCH |
 | `fe/fe3dmcoverlay` | `drawQuestion__14cFE3DMCOverlayPCUsT1T1i` | 48 | MATCH |
 | `fe/fe3dmcoverlay` | `closeMessageBox__14cFE3DMCOverlay` | 8 | MATCH |
 | `fe/fe3dmcoverlay` | `callbackLoadStart__14cFE3DMCOverlay` | 32 | MATCH |
@@ -2353,7 +2352,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dscreen` | `getObjectTranslation__11cFE3DScreeniR6t4vect` | 80 | MATCH |
 | `fe/fe3dscreen` | `setObjectPosition2D__11cFE3DScreeniii` | 80 | MATCH |
 | `fe/fe3dscreen` | `setObjectPosition__11cFE3DScreeniiii` | 112 | MATCH |
-| `fe/fe3dscreen` | `func_0016E0B8__11cFE3DScreeniRC6t4vect` | 72 | MATCH |
+| `fe/fe3dscreen` | `placeObject__11cFE3DScreeniRC6t4vect` | 72 | MATCH |
 | `fe/fe3dscreen` | `resetObjectMatrix__11cFE3DScreeni` | 104 | MATCH |
 | `fe/fe3dscreen` | `setObjectIdentity__11cFE3DScreeni` | 104 | MATCH |
 | `fe/fe3dscreen` | `translateObject__11cFE3DScreenifff` | 296 | MATCH |
@@ -2845,7 +2844,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `bx/appman` | `runMemoryCardScreen__12cApplication` | 48 | MATCH |
 | `bx/appman` | `setState__18cMemCardBootScreeni` | 376 | MATCH |
 | `bx/appman` | `drawMessage__18cMemCardBootScreen` | 656 | MATCH |
-| `bx/appman` | `drawMessageBox__18cMemCardBootScreenPCUsT1T1` | 704 | 98.9% |
+| `bx/appman` | `drawMessageBox__18cMemCardBootScreenPCUsT1T1` | 704 | 99.2% |
 | `bx/appman` | `getText__18cMemCardBootScreeni` | 112 | MATCH |
 | `bx/appman` | `copyWords__FPcPCci` | 128 | MATCH |
 | `bx/appman` | `copyBytes__FPcPCci` | 40 | MATCH |
@@ -3808,7 +3807,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/hudoverlay` | `hudGetRaceResultsOverlay` | 8 | MATCH |
 | `ui/hudoverlay` | `hudGetPauseMenuOverlay` | 8 | MATCH |
 | `ui/hudoverlay` | `hudGetReplayOverlay` | 8 | MATCH |
-| `ui/hudoverlay` | `_$_14cUnknown1BD240` | 40 | MATCH |
+| `ui/hudoverlay` | `_$_21cHUDScreenOverlayCopy` | 40 | MATCH |
 | `ui/hudoverlay` | `hudFreeArray` | 104 | MATCH |
 | `render/graphicsinit` | `func_001BD2D0` | 8 | MATCH |
 | `render/graphicsinit` | `func_001BD2D8` | 8 | MATCH |
@@ -4156,7 +4155,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/memcard` | `ManagerStart__17cMCOverlayManager` | 16 | MATCH |
 | `main/memcard` | `drawLoadScreen__17cMCOverlayManager` | 8 | MATCH |
 | `main/memcard` | `closeMessageBox__17cMCOverlayManager` | 8 | MATCH |
-| `main/memcard` | `func_001DC3E8__17cMCOverlayManager` | 8 | MATCH |
+| `main/memcard` | `onCardIdle__17cMCOverlayManager` | 8 | MATCH |
 | `main/memcard` | `onCursorBlocked__17cMCOverlayManager` | 40 | MATCH |
 | `main/memcard` | `onDeviceMove__17cMCOverlayManager` | 40 | MATCH |
 | `main/memcard` | `onCursorMove__17cMCOverlayManager` | 8 | MATCH |
