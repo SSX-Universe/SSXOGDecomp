@@ -1010,7 +1010,6 @@ void cFE3DPopup17E6A8::fillDetails()
 
 INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17A710P11tFE3DModuleP11cFE3DScreeniiiii);
 #ifdef SKIP_ASM
-// 99.4%: one of the base class's zero stores is placed five rows earlier
 // The rider's stats as four bars and the points to spend.
 cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int a, int b, int c, int d, int e)
     : cFE3DPopup(screen, D_002C4A28)

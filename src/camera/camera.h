@@ -99,12 +99,12 @@ struct tCamLookValues {
     /* 0x20 */ float FieldOfView; // the shot's Pitch
     /* 0x24 */ float TurnFrames; // the shot's Unknown48, at least 1
     /* 0x28 */ float LeanDivisor; // divides the angle the camera leans by
-    /* 0x2C */ int LeansWithRider; // whether the camera leans with the rider
-    /* 0x30 */ int LooksAtBone;
+    /* 0x2C */ tCamShotValue LeansWithRider; // whether the camera leans with the rider
+    /* 0x30 */ tCamShotValue LooksAtBone;
     /* 0x34 */ int Bone; // descriptive name: the rider's bone it looks at, or -1 for his root, or -2 for his position
-    /* 0x38 */ int ZoomsWithDistance; // whether FieldOfView depends on the distance
+    /* 0x38 */ tCamShotValue ZoomsWithDistance; // whether FieldOfView depends on the distance
     /* 0x3C */ float ZoomDistance;
-    /* 0x40 */ int LooksBack; // whether it looks the other way
+    /* 0x40 */ tCamShotValue LooksBack; // whether it looks the other way
 };
 
 // The second part of a camera's data, at 0x120 of it (unnamed).
@@ -119,16 +119,16 @@ struct tCamLook {
 
 // Descriptive name: what a camera's position half holds; func_00175450 copies the whole of it.
 struct tCamDataValues {
-    /* 0x000 */ int FollowsTarget; // whether the camera follows a target
+    /* 0x000 */ tCamShotValue FollowsTarget; // whether the camera follows a target
     /* 0x004 */ int Target; // which one
     /* 0x008 */ char Unknown008[8];
-    /* 0x010 */ int IsSmooth; // whether it turns smoothly
+    /* 0x010 */ tCamShotValue IsSmooth; // whether it turns smoothly
     /* 0x014 */ float SmoothFrames; // the part of the way it turns each frame, as a divisor
-    /* 0x018 */ int HasPositionSmoothing;
+    /* 0x018 */ tCamShotValue HasPositionSmoothing;
     /* 0x01C */ tCamShotKind PositionSmoothing; // the shot's 0x3C, when 0x18 is set
-    /* 0x020 */ int Unknown020;
+    /* 0x020 */ tCamShotValue Unknown020;
     /* 0x024 */ float Unknown024; // the shot's 0x44, when 0x20 is set
-    /* 0x028 */ int FollowsBone; // whether it is the place of the bone it follows
+    /* 0x028 */ tCamShotValue FollowsBone; // whether it is the place of the bone it follows
     /* 0x02C */ int Bone; // the bone of the rider; -1 and -2 for other places of him
     /* 0x030 */ int StageArea; // the stage area the position is relative to (func_001777D0's which), 0 for none
     /* 0x034 */ char Unknown034[4]; // 8 in SSX Tricky: every member from here on is 4 lower in this game, and
@@ -142,19 +142,19 @@ struct tCamDataValues {
     /* 0x0B4 */ float ShakeTime; // the seconds left of a shake
     /* 0x0B8 */ char Unknown0BC[8];
     /* 0x0C4 */ float ShakeStrength; // how strong it is
-    /* 0x0C8 */ int StaysBehind; // whether the camera stays behind the position
+    /* 0x0C8 */ tCamShotValue StaysBehind; // whether the camera stays behind the position
     /* 0x0CC */ float Distance; // how far
     /* 0x0D0 */ float BoostDistance; // how much farther, times the rider's Unknown130
-    /* 0x0D4 */ int TurnsWithTarget; // whether it turns with the target's direction
-    /* 0x0D8 */ int TurnsWithBone; // whether it turns with the bone
+    /* 0x0D4 */ tCamShotValue TurnsWithTarget; // whether it turns with the target's direction
+    /* 0x0D8 */ tCamShotValue TurnsWithBone; // whether it turns with the bone
     /* 0x0DC */ float Yaw; // the turn about z
-    /* 0x0E0 */ int MirrorsForGoofy;
+    /* 0x0E0 */ tCamShotValue MirrorsForGoofy;
     /* 0x0E4 */ char Unknown0E4[0x14];
-    /* 0x0F8 */ int TipsWithTarget; // whether it takes the slope of the target's direction
-    /* 0x0FC */ int TipsWithBone; // whether it takes the bone's
+    /* 0x0F8 */ tCamShotValue TipsWithTarget; // whether it takes the slope of the target's direction
+    /* 0x0FC */ tCamShotValue TipsWithBone; // whether it takes the bone's
     /* 0x100 */ float Pitch; // the turn about x
     /* 0x104 */ char Unknown104[4];
-    /* 0x108 */ int LimitsPitch; // whether that one has limits
+    /* 0x108 */ tCamShotValue LimitsPitch; // whether that one has limits
     /* 0x10C */ float MinPitch;
     /* 0x110 */ float MaxPitch;
     /* 0x114 */ float DownhillDivisor; // the divisor of the target's slope when it goes down

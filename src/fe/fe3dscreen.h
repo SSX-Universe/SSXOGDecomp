@@ -992,7 +992,7 @@ public:
     /* 0x14 */ cFont* Font;
     /* 0x18 */ const char* Title; // set, not read by anything written
     /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
+    /* 0x20 */ float Unknown20;
     /* 0x24 */ int Unknown24;
     /* 0x28 */ int Unknown28;
     /* 0x2C */ int Unknown2C;
@@ -1182,7 +1182,7 @@ inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
     Unknown1C = 0;
     Title = title;
     Unknown2C = 15;
-    Unknown20 = 0;
+    Unknown20 = 0.0f;
     Unknown24 = 0;
     Unknown28 = 0;
     BoxWidth = 0;

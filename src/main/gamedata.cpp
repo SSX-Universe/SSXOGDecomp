@@ -462,8 +462,8 @@ void cGameData::applyOptions()
 
 INCLUDE_ASM("main/gamedata", resetOptions__9cGameData);
 #ifdef SKIP_ASM
-// 99.24%: differing rows checked against the assembly; the behaviour is the same; the pointers of the slot loop are set up in another
-// order, and one nop (its strings and tables are the same bytes as retail)
+// 99.2%: every instruction is retail's; the report cannot resolve one string's address (0x2AECB0), which the retail
+// listing leaves raw
 void cGameData::resetOptions()
 {
     MEM_fill(&Unknown0004, 0, 0x1274);
@@ -487,10 +487,10 @@ void cGameData::resetOptions()
     for (int j = 0; j < 4; j++) {
         Slots[j].Index = -1;
         Slots[j].Unknown08 = -1;
-        Slots[j].Name = 0;
         Slots[j].Record = 0;
         Slots[j].Career = 0;
         Slots[j].Unknown04 = 0;
+        Slots[j].Name = 0;
     }
     for (int k = 0; k < 8; k++) {
         resetProgress(k);
