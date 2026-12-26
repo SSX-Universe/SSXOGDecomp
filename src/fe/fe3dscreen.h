@@ -937,6 +937,20 @@ public:
     /* 0xC98 */ float UnknownC98;
     /* 0xC9C */ char UnknownC9C[0x4];
 
+    // Whether a trick has been completed, and whether that is new (descriptive names).
+    int isTrickDone(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return UnknownC80->UnknownC[high] >> bit & 1;
+    }
+    int isTrickNew(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return UnknownC80->Unknown4[high] >> bit & 1;
+    }
+
     cFE3DCharFlipbookScreen(struct tFE3DModule* module, int player);
     virtual int process();
     virtual void draw(cFont* font);

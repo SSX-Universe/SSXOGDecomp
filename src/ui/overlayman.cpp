@@ -2020,12 +2020,10 @@ void cPauseMenuOverlay::pushMenu(int index)
 
 INCLUDE_ASM("ui/overlayman", popMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 93.7%: checked against the assembly; retail makes the stack's address in $v0 and copies it to $s1
 void cPauseMenuOverlay::popMenu()
 {
-    tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
-    ASSERT(stack);
-    tPauseMenu* menu = stack->Items[Depth];
+    ASSERT(Depth >= 0);
+    tPauseMenu* menu = Stack[Depth];
     if (menu->OnClose) {
         (this->*menu->OnClose)(1);
     }
@@ -2036,11 +2034,11 @@ void cPauseMenuOverlay::popMenu()
         }
     } else {
         gpBXAudio->MUSIC_Pause();
-        tPauseMenu* top = stack->Items[Depth];
-        UnknownBC = top->Unknown0C;
-        UnknownC0 = top->Unknown08;
-        UnknownC4 = top->Unknown00;
-        UnknownC8 = top->Unknown04;
+        menu = Stack[Depth];
+        UnknownBC = menu->Unknown0C;
+        UnknownC0 = menu->Unknown08;
+        UnknownC4 = menu->Unknown00;
+        UnknownC8 = menu->Unknown04;
     }
 }
 #endif

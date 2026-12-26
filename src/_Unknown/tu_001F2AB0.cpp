@@ -291,7 +291,6 @@ void cBXAudio::SayTrackIntro()
 
 INCLUDE_ASM("_Unknown/tu_001F2AB0", SayPathRemark__8cBXAudioi);
 #ifdef SKIP_ASM
-// 95.0%: retail keeps the rider in $v0 and loads its entry there.
 void cBXAudio::SayPathRemark(int kind)
 {
     if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
@@ -312,8 +311,8 @@ void cBXAudio::SayPathRemark(int kind)
             cBoarder* rider = GetFocusRider();
             int character = reinterpret_cast<tSpeechRiderInfo*>(rider->Entry)->Unknown4C;
             events |= 2;
-            ASSERT(this);
-            switch (rider->RaceRanking) {
+            const int& ranking = rider->RaceRanking;
+            switch (ranking) {
             case 0:
                 surfaces |= 1;
                 break;

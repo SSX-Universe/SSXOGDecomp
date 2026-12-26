@@ -112,13 +112,12 @@ void tFE3DColour::setRGB(float r, float g, float b)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", blankForMovie__Fv);
 #ifdef SKIP_ASM
-// 95.9%: checked against the assembly; only the order of the last two stores differs
 // Clears to black with the filter off, keeping the display mode the movie replaces.
 void blankForMovie()
 {
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(black);
-    D_002913B0.FilterEnabled = 0;
+    D_002913B0.FilterEnabled = kFalse;
     gMovieSavedDisplayMode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
     SetDisplayMode(&D_002913B0, 2);
 }
@@ -126,13 +125,12 @@ void blankForMovie()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", restoreAfterMovie__Fv);
 #ifdef SKIP_ASM
-// 92.9%: checked against the assembly; only the place of the saved mode's load differs
 // The other way: black, the filter back on and the display mode restored.
 void restoreAfterMovie()
 {
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(black);
-    D_002913B0.FilterEnabled = 1;
+    D_002913B0.FilterEnabled = kTrue;
     SetDisplayMode(&D_002913B0, gMovieSavedDisplayMode);
 }
 #endif

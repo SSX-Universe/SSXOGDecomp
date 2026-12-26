@@ -452,7 +452,6 @@ void cUpdateAirCycle::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__16cUpdateAirAdjustP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 97.0%: differing rows checked against the assembly; the two absolute values are worked out in another order.
 void cUpdateAirAdjust::update(cBoarderSequence* state)
 {
     cUnknownRider* rider = state->Rider;
@@ -462,11 +461,12 @@ void cUpdateAirAdjust::update(cBoarderSequence* state)
     float across;
     if (x == 0.0f && y == 0.0f) {
         weight = 1.0f;
-        across = __builtin_fabsf(y);
+        across = EA::Math::fAbs(y);
     } else {
-        across = __builtin_fabsf(y);
-        ASSERT(this);
-        weight = __builtin_fabsf(x) / (__builtin_fabsf(x) + across);
+        float absX = EA::Math::fAbs(x);
+        float absY = EA::Math::fAbs(y);
+        weight = absX / (absX + absY);
+        across = absY;
     }
     if (rider->IsRidingFakie != 0) {
         x = -x;
@@ -1175,8 +1175,13 @@ void cAnimPlayer::updateAnimation(float delta)
 
 INCLUDE_ASM("ai/boarderanim", expireAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 96.8%: checked against the assembly; the behaviour is the same; the constant 0x1A6 is hoisted out of the loop,
-// which retail does not do.
+// Descriptive name: ends a sequence by its rule; returns the animation that plays then, 0x1A6 for none.
+static inline int expireSequence(cBoarderSequence* state, cSkelSequenceList* list, int current)
+{
+    cSequenceExpire* handler = state->Expire;
+    return handler ? handler->expire(state, list, current) : 0x1A6;
+}
+
 void cAnimPlayer::expireAnimation()
 {
     cSkelSequenceList* list = &List;
@@ -1192,8 +1197,7 @@ void cAnimPlayer::expireAnimation()
         for (int i = 0; i < count; i++) {
             cBoarderSequence* state = found[i];
             if (state->HasExpireRule) {
-                cSequenceExpire* handler = state->Expire;
-                CurrentAnimID = handler ? handler->expire(state, &List, CurrentAnimID) : 0x1A6;
+                CurrentAnimID = expireSequence(state, &List, CurrentAnimID);
             } else {
                 List.ring()->removeNode(state->ring());
             }

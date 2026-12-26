@@ -36,7 +36,8 @@ static inline void setClearColour(tRGB colour)
                                    (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
                                    (static_cast<unsigned int>(colour.B * 255.0f) << 16);
 }
-static inline void setTintAlpha(float alpha)
+// Descriptive name; one of the graphics object's inline functions, which works on the other one.
+static inline void setTintAlpha(cUnknown295E90*, float alpha)
 {
     D_002913B0.RGBAScale[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
 }
@@ -111,16 +112,15 @@ void cLoadModule::onHide()
 
 INCLUDE_ASM("main/loadmodules", __14cUnknown216900);
 #ifdef SKIP_ASM
-// 92.6%: retail makes the graphics object's address before the base constructor, so the saved registers differ.
 // Makes the font and the two fade colours, clears the screen to black and loads the turning picture and the font.
 cUnknown216900::cUnknown216900()
 {
+    Unknown44 = 0;
     Fade = 1.0f;
     Unknown3C = 0.0f;
-    Unknown44 = 0;
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    setTintAlpha(1.0f);
+    setTintAlpha(&D_00295E90, 1.0f);
     tRGB clear(0.0f, 0.0f, 0.0f);
     setClearColour(clear);
     D_00295E90.ModuleInitTextures(0x10);
@@ -145,8 +145,6 @@ cUnknown216900::~cUnknown216900()
 
 INCLUDE_ASM("main/loadmodules", draw__14cUnknown216900);
 #ifdef SKIP_ASM
-// 99.2%: the fade's colour pick has its three registers permuted (retail reads Unknown44 into $v0 first and has
-// the two addresses in $v1 and $a0; here the addresses come first). Five ways of writing the pick give this or worse.
 // One frame, from the vertical-blank handler: moves the fade, then draws the background, the text, the bar and the
 // fade over them if the drawing can be taken over.
 void cUnknown216900::draw()

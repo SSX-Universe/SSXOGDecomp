@@ -241,7 +241,7 @@ void cPS2GraphicsMan::Init()
     long dither[16] = {0, 4, 1, 5, 6, 2, 7, 3, 1, 5, 0, 4, 7, 3, 6, 2};
     SetDitherMatrix(dither);
     setClearColour(*this, tRGB(0.0f, 0.0f, 0.0f));
-    FilterEnabled = 1;
+    FilterEnabled = kTrue;
     FilterBrightness = 1.0f;
     setColourScale(*this, tRGB(1.0f, 1.0f, 1.0f));
     BrightnessScale = 1.0f;

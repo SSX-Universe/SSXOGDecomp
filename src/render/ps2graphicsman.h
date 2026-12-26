@@ -630,7 +630,7 @@ public:
     /* 0x0218 */ tDisplayMode* DisplayModes;
     /* 0x021C */ int DitherEnable; // set with a 16-bit frame buffer
     /* 0x0220 */ tGS_DIMX DitherMatrix;
-    /* 0x0228 */ int FilterEnabled; // set to 1 by the set-up
+    /* 0x0228 */ tBool FilterEnabled; // set to 1 by the set-up
     /* 0x022C */ unsigned int RGBAScale[4]; // the colour of the last filter, 128 for 1.0
     /* 0x023C */ float FilterBrightness; // the debug menu's "Screen Brightness"
     /* 0x0240 */ int FrameWidth; // the screen's width and height
