@@ -748,8 +748,8 @@ void cBoarder::update()
 
 INCLUDE_ASM("ai/boarder", writeToReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 85.4%: differing rows checked against the assembly; retail writes the two animation-player flags straight into
-// the buffer (ours builds them apart and copies) and stores the size and marker in another order.
+// 91.5%: differing rows checked against the assembly; retail stores the size and marker in another order and loads
+// the two animation-player flags in the other order.
 void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 {
     static_cast<cBoarderState&>(*this).StateSize = 0x380;
@@ -1596,18 +1596,24 @@ void cBoarder::func_0011AFA8()
 #endif
 #endif
 
+#ifdef SKIP_ASM
+static inline void setDirection(cRiderAnim* player, int fakie, float angle)
+{
+    player->HeadingOffset = minradian(angle);
+    player->IsFlipped = fakie;
+}
+#endif
+
 INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
-// 92.9%: checked against the assembly; the behaviour is the same; retail loads the player before the floor.
+// 96.5%: retail loads the animation player in the branch delay slot, before the 1.
 void cBoarder::putAtGate(int flag)
 {
     if (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28) {
         cRiderAnim* player = Unknown6CF4;
         ASSERT(player);
         IsRidingFakie = 1;
-        float whole = EA::Math::fFloor(1.0f);
-        player->IsFlipped = 1;
-        player->HeadingOffset = 3.1415927f - whole * 6.2831855f;
+        setDirection(player, IsRidingFakie, 3.1415927f);
     }
     if (flag) {
         Unknown6CF4->play(0, 0, 5);
@@ -2585,23 +2591,27 @@ void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
-// 90.3%: differing rows checked against the assembly; retail keeps this in s4 and the angle's address in s3 (the
-// other way round here) and builds the first temporary vectors with its zeros in other registers and stack slots;
-// the quaternion-to-axes block was not traced term by term.
+// 93.4%: stack frame 0x10 smaller than retail's (registers and slots differ with it); the quaternion-to-axes block
+// was not traced term by term.
 // The turn still needed to come down the way the air predictor expects: its axis (a t4Vector, four floats) and its
 // angle, 0 when there is no landing or the turn is more than the ground's steepness allows.
 void cBoarder::getAirTurn(float* first, float* second)
 {
     ASSERT(MotionState == MS_Air);
     bool usable = AirPredictor.getUnknown40() != 6 && AirPredictor.getUnknown40() != 9 && AirPredictor.getUnknown40() != 10;
-    if (usable) {
+    if (!usable) {
+        *second = 0.0f;
+        return;
+    }
+    {
         cAirPredictor* predictor = &AirPredictor;
         t4Vector up = !(predictor->GuessLandNormal + t4Vector(0.0f, 0.0f, predictor->GuessLandNormal.Vector.Z * 0.5f, 0.0f));
         tquat rotation;
+        tquat other;
         rotation.set(1.0f, 0.0f, 0.0f, 0.0f);
         rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
         t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
-        tquat other = rotation;
+        other = rotation;
         rotation.prerotateto(forward, !(predictor->GuessLandVelocity - up * (predictor->GuessLandVelocity * up)));
         rotation = multiply(Rotation.invert(), rotation);
         rotation.getAngleAxis(*second, *reinterpret_cast<t4Vector*>(first));

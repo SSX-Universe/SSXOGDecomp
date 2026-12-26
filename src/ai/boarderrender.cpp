@@ -1440,7 +1440,6 @@ cBoardTrailRing::cBoardTrailRing()
 
 INCLUDE_ASM("ai/boarderrender", reset__15cBoardTrailRing);
 #ifdef SKIP_ASM
-// 92.8%: checked against the assembly; the behaviour is the same; the clears are stored in another order.
 void cBoardTrailRing::reset()
 {
     LightSide = 0.0f;
@@ -1449,13 +1448,13 @@ void cBoardTrailRing::reset()
     TrailFade = 0.0f;
     for (int i = 0; i < kMaxRecords; i++) {
         Records[i].Unknown28 = Records[i].Unknown20 = Records[i].Unknown24 = Records[i].LeftAlpha =
-            Records[i].RightAlpha = LightSide;
+            Records[i].RightAlpha = 0.0f;
     }
     HasCurrent = false;
     LastPosition = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LastDirection = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LastWidth = 0.0f;
-    Current.Unknown20 = Current.Unknown24 = Current.LeftAlpha = Current.RightAlpha = Current.Unknown28 = 0.0f;
+    Current.Unknown28 = Current.Unknown20 = Current.Unknown24 = Current.LeftAlpha = Current.RightAlpha = 0.0f;
 }
 #endif
 

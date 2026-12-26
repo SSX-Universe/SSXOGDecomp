@@ -49,7 +49,8 @@ static inline int riderCount(cGame* game)
 // The rider the AI manager's view entry (from 0x90) leads to, 0 for none.
 static inline cBoarder* replayViewRider(cGame* game, int player)
 {
-    cBoarder** entry = *reinterpret_cast<cBoarder***>(reinterpret_cast<char*>(game->AI) + 0x90 + player * 4);
+    struct tViews { char Unknown00[0x90]; cBoarder** Entries[4]; };
+    cBoarder** entry = reinterpret_cast<tViews*>(game->AI)->Entries[player];
     return entry ? *entry : 0;
 }
 static inline int replayRiderIndex(cBoarder* rider)
@@ -468,7 +469,6 @@ void cReplay::restoreDeadBucket(cBxReplayFrame* data)
 
 INCLUDE_ASM("replay/replay", stepFrame__7cReplayi);
 #ifdef SKIP_ASM
-// 99.3%: checked against the assembly; two register choices around replayViewRider
 // Plays the replay on by one frame; when asked, first restores the frame the playback starts from.
 void cReplay::stepFrame(int restart)
 {
