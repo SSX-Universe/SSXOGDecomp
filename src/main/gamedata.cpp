@@ -1087,7 +1087,6 @@ tRiderCareer* cGameData::getProgress(int player)
 
 INCLUDE_ASM("main/gamedata", func_00154B78);
 #ifdef SKIP_ASM
-// 90.1%: checked against the assembly; the behaviour is the same; registers only, and retail keeps its two multiplies
 // by 50 in another arrangement
 // The two bit sets of what a rider has done, 30 bits to a word (descriptive names).
 struct tRiderDoneSet {
@@ -1109,11 +1108,13 @@ static inline bool isClear(const int* set, int bit)
     if (word) {
         bit -= 30;
     }
-    return !((set[word] >> bit) & 1);
+    set += word;
+    return !((*set >> bit) & 1);
 }
 
 extern "C" int func_00154B78(const tRiderDoneSet* set, int id)
 {
+    ASSERT(set);
     int group = kRiderTrickIndex[set->Rider];
     for (int i = group * 50; i < (group + 1) * 50; i++) {
         if (D_00284128[i].Unknown4 == id) {
