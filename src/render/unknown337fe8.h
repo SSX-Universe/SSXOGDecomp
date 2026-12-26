@@ -86,6 +86,7 @@ public:
 
     /* 0x00 */ tARGB Colour; // descriptive name
     /* 0x10 */ float Depth; // the depth it draws at; descriptive name
+    void setDepth(float depth) { Depth = depth; } // descriptive name
 };
 
 extern c2DRender gShapeRenderer;

@@ -160,6 +160,9 @@ public:
         D_002913B0.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
     }
     int getDrawLayer() { return D_002913B0.State.DrawLayer; } // descriptive name; Tricky's func_001E9448
+    int getAlphaSort() { return D_002913B0.State.AlphaSort; } // descriptive name
+    float getWidth() { return D_002913B0.FrameWidth; } // descriptive name
+    float getHeight() { return D_002913B0.FrameHeight; } // descriptive name
     // Descriptive names (inlines of the original, inferred from the asserted depths): the view and matrix stacks.
     void pushView()
     {

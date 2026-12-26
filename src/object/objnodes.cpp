@@ -50,8 +50,8 @@ extern c2DRender gShapeRenderer;
 
 class cCourseData;
 extern cCourseData gCourseData; // the course data
-void listGroupsNear(cCourseData* course, const t4Vector* position, int count);
-extern "C" void clipGroups(cCourseData* course, const t4Vector* position, float range);
+void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
+extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
 void drawPatchesInView(cCourseData* course);
 void drawCourseModels(cCourseData* course);
 void func_001E84F8(cCourseData* course);
@@ -279,8 +279,8 @@ void cTerrainObjNode::render()
             range = conf->SplitFarClip;
         }
     }
-    listGroupsNear(&gCourseData, position, 4);
-    clipGroups(&gCourseData, position, range);
+    listGroupsNear(&gCourseData, *position, 4);
+    clipGroups(&gCourseData, *position, range);
     drawPatchesInView(&gCourseData);
 }
 #endif
