@@ -24,7 +24,7 @@ enum eHUDFXID {
     kHFX_CheckpointTime = 11,
     kHFX_TrickMultiplier = 12,
     kHFX_LapsLeft = 13,
-    // 14 is kHFX_Combo there; here a trick with a special grab or with certain flips gives it (addTrick).
+    kHFX_Combo = 14, // a trick from or to a rail, or with more than one grab (addTrick)
 };
 
 class cBoarder;
@@ -132,81 +132,90 @@ public:
     float getCurTrickPower();
     int getCurTrickPointsWithMult();
     int getCurTrickPoints();
-    char* getShownTrickName(int* flag);
+    char* getShownTrickName(int* isRepeat);
     void reset();
     float evReset();
     float evAddPoints(int points);
-    void addTimeBonus(float value);
-    void evCheckpoint(int kind, float value);
+    void addTimeBonus(float seconds);
+    void evCheckpoint(int isShowoff, float timeOrLead);
     void showLapsLeft(int count);
-    void func_00136E80();
+    void evCombo();
     void evCollectMultiplier(float multiplier);
     void evFrag();
-    void addSpeed(float value);
+    void addSpeed(float speed);
     void evSpin(int angle);
     void evFlip(int angle);
-    float evLateSpin(int arg);
-    float evTakeoff(int arg, int a, int b, int c);
-    void func_001377B8();
-    void evGrabHold(int clip);
-    void setGrabPower(int clip);
-    void evReleaseGrab(int clip);
-    float evWipeout(bool value);
+    float evLateSpin(int isFakie);
+    float evTakeoff(int isFakie, int railslideMode, int isPipe, int isLateSpin);
+    void evSpinEnd();
+    void evGrabHold(int anim);
+    void setGrabPower(int anim);
+    void evReleaseGrab(int anim);
+    float evWipeout(bool isDeath);
     void update();
     void resetCurTrick();
-    void addTrick(const tTrickName* trick, bool bonus);
+    void addTrick(const tTrickName* trick, bool isRepeat);
     int roundToHalfTurn(int angle);
     void addGrab(int id);
     int addToHistory(const tTrickName* trick);
     void removeHUDfx(int type);
     void addHUDfx(int type, int value, float duration);
-    int buildTrickName(tTrickName* trick, int a, int b, int c);
+    int buildTrickName(tTrickName* trick, int railslideMode, int isFakie, int isPipe);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
     bool isCommentedOn();
 
     /* 0x000 */ int StateSize;
     /* 0x004 */ int StateMarker;
-    /* 0x008 */ int Unknown08;
+    /* 0x008 */ int Unknown08; // nothing uses it
     /* 0x00C */ int ScoreIsZero; // descriptive name
     /* 0x010 */ int InitTrickIsFakie;
-    /* 0x014 */ int Unknown14;
-    /* 0x018 */ int Unknown18;
+    /* 0x014 */ int InitTrickIsPipe;
+    /* 0x018 */ int InitTrickIsLateSpin;
     /* 0x01C */ int InitTrickRailslideMode;
     /* 0x020 */ float CurTrickPower; // the trick's points, in ten thousands over 0.679
     /* 0x024 */ float Multiplier;
-    /* 0x028 */ float Unknown28;
+    /* 0x028 */ float CurGrabPowerPerTick;
     /* 0x02C */ int Spin;
     /* 0x030 */ int Flip;
     /* 0x034 */ int CurGrabHoldTicks; // descriptive name
     /* 0x038 */ int CurTrickRailTicks; // descriptive name
-    /* 0x03C */ int Unknown3C;
+    /* 0x03C */ int TicksSinceSpin; // counts once a spin has ended (evSpinEnd); nothing reads it. descriptive name
     /* 0x040 */ int CurTrickAirTicks;
     /* 0x044 */ int BestSpin;
     /* 0x048 */ int BestFlip;
     /* 0x04C */ int Grabs[3];
     /* 0x058 */ tTrickName Name;
-    /* 0x060 */ int Unknown60[5];
-    /* 0x074 */ int Unknown74;
-    /* 0x078 */ int Unknown78;
-    /* 0x07C */ int Unknown7C;
-    /* 0x080 */ int Unknown80;
-    /* 0x084 */ int Unknown84;
-    /* 0x088 */ int Unknown88;
-    /* 0x08C */ int Unknown8C;
-    /* 0x090 */ int Unknown90;
-    /* 0x094 */ int Unknown94;
-    /* 0x098 */ int Unknown98;
-    /* 0x09C */ int Unknown9C;
-    /* 0x0A0 */ int UnknownA0;
-    /* 0x0A4 */ int UnknownA4;
-    /* 0x0A8 */ int UnknownA8;
-    /* 0x0AC */ int UnknownAC[4];
-    /* 0x0BC */ float UnknownBC;
-    /* 0x0C0 */ float UnknownC0;
-    /* 0x0C4 */ int UnknownC4;
-    /* 0x0C8 */ int UnknownC8[2];
-    /* 0x0D0 */ int UnknownD0;
+    // The run's totals, from here to Score: laid out as the tRiderResult the results screens read (main/gametable.h). The
+    // names are SSX Tricky's (its tRiderStats).
+    /* 0x060 */ int SpinDegs;
+    /* 0x064 */ int FlipDegs;
+    /* 0x068 */ int NumGrabs;
+    /* 0x06C */ int NumRails;
+    /* 0x070 */ int NumTricksLanded;
+    /* 0x074 */ int NumResets;
+    /* 0x078 */ int NumWipeouts;
+    /* 0x07C */ int AwardPoints; // the points of the icons on the course, and how many of each icon
+    /* 0x080 */ int Awards500;
+    /* 0x084 */ int Awards2000;
+    /* 0x088 */ int Awards5000;
+    /* 0x08C */ int TimeBonuses1; // of one second
+    /* 0x090 */ int TimeBonuses5;
+    /* 0x094 */ int TimeBonuses10;
+    /* 0x098 */ int Multipliers2; // of twice the points
+    /* 0x09C */ int Multipliers3;
+    /* 0x0A0 */ int Multipliers5;
+    /* 0x0A4 */ int NumFrags;
+    /* 0x0A8 */ int NumDeaths;
+    /* 0x0AC */ float AirTime; // seconds
+    /* 0x0B0 */ float GrabTime;
+    /* 0x0B4 */ float RailTime;
+    /* 0x0B8 */ float BiggestAirTime;
+    /* 0x0BC */ float SumSpeedKmh; // divided by SumTick it is the average speed
+    /* 0x0C0 */ float SumTick;
+    /* 0x0C4 */ int BestTrickPoints;
+    /* 0x0C8 */ tTrickName BestTrick; // the trick that scored BestTrickPoints
+    /* 0x0D0 */ int TotalPoints;
     /* 0x0D4 */ tTrickName History[5];
     /* 0x0FC */ int HistoryNext;
     /* 0x100 */ tScoreMessage Messages[10];

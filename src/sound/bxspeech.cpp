@@ -1569,9 +1569,9 @@ extern "C" void SetTrackBits(int* flags, int track)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1698__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayCombo__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1698()
+void cBXAudio::SayCombo()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {

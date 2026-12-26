@@ -98,7 +98,7 @@ public:
 
     // Descriptive name: retail forms the address of the counts before it reads one (cTrickTriggerNode), as a
     // function in line that returns them does.
-    tRiderResult& getRaceStats() { return *reinterpret_cast<tRiderResult*>(RiderMetrix.Unknown60); } // descriptive name
+    tRiderResult& getRaceStats() { return *reinterpret_cast<tRiderResult*>(&RiderMetrix.SpinDegs); } // descriptive name
 
 
     // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member RiderMetrix).

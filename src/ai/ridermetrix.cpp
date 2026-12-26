@@ -14,7 +14,7 @@
 
 extern "C" {
 void gGenTrickName(char* text, const tTrickName* trick);
-float evLand(cRiderMetrix* scoring, int which, int fakie, int steep);
+float evLand(cRiderMetrix* scoring, int railslideMode, int isFakie, int isPipe);
 }
 // The parts of a trick's name, by the fields of tTrickNameDef.
 extern const char* gStrTrickNameTakeoff[];
@@ -59,13 +59,7 @@ struct tTrickNameBits {
     unsigned long toLate : 2;
 };
 
-// The two words of the sound object (gpBXAudio) a rail changes (descriptive names).
-struct tRiderVoiceState {
-    char Unknown00000[0x8BB38];
-    int Unknown8BB38;
-    int Unknown8BB3C;
-};
-extern "C" void func_00138540(cRiderMetrix* scoring, const tTrickName* trick);
+extern "C" void checkTrickGoals(cRiderMetrix* scoring, const tTrickName* trick);
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", gGenTrickName);
@@ -94,6 +88,7 @@ cRiderMetrix::cRiderMetrix()
 
 INCLUDE_ASM("ai/ridermetrix", getCurTrickPower__12cRiderMetrix);
 #ifdef SKIP_ASM
+// What the trick being made is worth, 0 at least; its points are ten thousand times it.
 float cRiderMetrix::getCurTrickPower()
 {
     float points = CurTrickPower * 0.6786545f;
@@ -103,6 +98,7 @@ float cRiderMetrix::getCurTrickPower()
 
 INCLUDE_ASM("ai/ridermetrix", getCurTrickPointsWithMult__12cRiderMetrix);
 #ifdef SKIP_ASM
+// The trick's points with the multiplier, rounded to ten.
 int cRiderMetrix::getCurTrickPointsWithMult()
 {
     ASSERT(Multiplier >= 1.0f);
@@ -117,6 +113,7 @@ int cRiderMetrix::getCurTrickPointsWithMult()
 
 INCLUDE_ASM("ai/ridermetrix", getCurTrickPoints__12cRiderMetrix);
 #ifdef SKIP_ASM
+// The trick's points without the multiplier, rounded to ten.
 int cRiderMetrix::getCurTrickPoints()
 {
     float points = CurTrickPower * 0.6786545f;
@@ -130,13 +127,14 @@ int cRiderMetrix::getCurTrickPoints()
 
 INCLUDE_ASM("ai/ridermetrix", getShownTrickName__12cRiderMetrixPi);
 #ifdef SKIP_ASM
-char* cRiderMetrix::getShownTrickName(int* flag)
+// The name of the trick on show, 0 if there is none, and whether it is a repeat.
+char* cRiderMetrix::getShownTrickName(int* isRepeat)
 {
-    *flag = 0;
+    *isRepeat = 0;
     for (int i = 0; i < 10; i++) {
         int type = Messages[i].Type;
-        *flag = type == kHFX_RepeatTrickName;
-        if (*flag || type == kHFX_TrickName) {
+        *isRepeat = type == kHFX_RepeatTrickName;
+        if (*isRepeat || type == kHFX_TrickName) {
             return Text;
         }
     }
@@ -146,10 +144,11 @@ char* cRiderMetrix::getShownTrickName(int* flag)
 
 INCLUDE_ASM("ai/ridermetrix", reset__12cRiderMetrix);
 #ifdef SKIP_ASM
+// Clears the run's totals, the messages and the recent tricks.
 void cRiderMetrix::reset()
 {
-    MEM_fill(Unknown60, 0, 0x74);
-    UnknownC4 = -1;
+    MEM_fill(&SpinDegs, 0, sizeof(tRiderResult));
+    BestTrickPoints = -1;
     tScoreMessage* message = Messages;
     for (int i = 0; i < 10; i++, message++) {
         message->Type = kHFX_None;
@@ -158,12 +157,13 @@ void cRiderMetrix::reset()
     ScoreIsZero = 0;
     HistoryNext = 0;
     Multiplier = 1.0f;
-    Unknown28 = 1.0f;
+    CurGrabPowerPerTick = 1.0f;
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", evReset__12cRiderMetrix);
 #ifdef SKIP_ASM
+// The rider is put back on the course: he loses the trick. Returns what it does to the boost, as the others do.
 float cRiderMetrix::evReset()
 {
     int score = getCurTrickPointsWithMult();
@@ -171,25 +171,26 @@ float cRiderMetrix::evReset()
         addHUDfx(kHFX_LosePoints, score, 1.5f);
     }
     resetCurTrick();
-    Unknown74++;
+    NumResets++;
     return -0.11108152f;
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", evAddPoints__12cRiderMetrixi);
 #ifdef SKIP_ASM
+// He takes an icon that gives points.
 float cRiderMetrix::evAddPoints(int points)
 {
-    Unknown7C += points;
+    AwardPoints += points;
     addHUDfx(kHFX_AwardPoints, points, 2.5f);
     if (points == 500) {
-        Unknown80++;
+        Awards500++;
     }
     if (points == 2000) {
-        Unknown84++;
+        Awards2000++;
     }
     if (points == 5000) {
-        Unknown88++;
+        Awards5000++;
     }
     return 0.04001183f;
 }
@@ -197,36 +198,39 @@ float cRiderMetrix::evAddPoints(int points)
 
 INCLUDE_ASM("ai/ridermetrix", addTimeBonus__12cRiderMetrixf);
 #ifdef SKIP_ASM
-void cRiderMetrix::addTimeBonus(float value)
+// He takes an icon that gives seconds.
+void cRiderMetrix::addTimeBonus(float seconds)
 {
-    addHUDfx(kHFX_TimeBonus, EA::Math::floatToInt(value), 2.5f);
-    if (EA::Math::floatToInt(value) == 1) {
-        Unknown8C++;
+    addHUDfx(kHFX_TimeBonus, EA::Math::floatToInt(seconds), 2.5f);
+    if (EA::Math::floatToInt(seconds) == 1) {
+        TimeBonuses1++;
     }
-    if (EA::Math::floatToInt(value) == 5) {
-        Unknown90++;
+    if (EA::Math::floatToInt(seconds) == 5) {
+        TimeBonuses5++;
     }
-    if (EA::Math::floatToInt(value) == 10) {
-        Unknown94++;
+    if (EA::Math::floatToInt(seconds) == 10) {
+        TimeBonuses10++;
     }
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", evCheckpoint__12cRiderMetrixif);
 #ifdef SKIP_ASM
-void cRiderMetrix::evCheckpoint(int kind, float value)
+// Shows the seconds a checkpoint gives in showoff, or in a race how far ahead the rider is.
+void cRiderMetrix::evCheckpoint(int isShowoff, float timeOrLead)
 {
     gpBXAudio->SayCheckpoint();
-    if (kind) {
-        addHUDfx(kHFX_CheckpointTime, EA::Math::floatToInt(value), 2.5f);
+    if (isShowoff) {
+        addHUDfx(kHFX_CheckpointTime, EA::Math::floatToInt(timeOrLead), 2.5f);
     } else {
-        addHUDfx(kHFX_CheckpointLead, EA::Math::floatToInt(-value), 5.0f);
+        addHUDfx(kHFX_CheckpointLead, EA::Math::floatToInt(-timeOrLead), 5.0f);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", showLapsLeft__12cRiderMetrixi);
 #ifdef SKIP_ASM
+// Shows how many laps are left when it is at least two.
 void cRiderMetrix::showLapsLeft(int count)
 {
     if (count >= 2) {
@@ -235,30 +239,32 @@ void cRiderMetrix::showLapsLeft(int count)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00136E80__12cRiderMetrix);
+INCLUDE_ASM("ai/ridermetrix", evCombo__12cRiderMetrix);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_00136E80()
+// A combo: a trick from or to a rail, or with more than one grab.
+void cRiderMetrix::evCombo()
 {
     if (isCommentedOn()) {
-        gpBXAudio->func_001F1698();
+        gpBXAudio->SayCombo();
     }
-    addHUDfx(0xE, -1, 1.5f);
+    addHUDfx(kHFX_Combo, -1, 1.5f);
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", evCollectMultiplier__12cRiderMetrixf);
 #ifdef SKIP_ASM
+// He takes an icon that multiplies the trick's points; a lower one than he has does nothing.
 void cRiderMetrix::evCollectMultiplier(float multiplier)
 {
     ASSERT(multiplier >= 1.0f);
     if (EA::Math::floatToInt(multiplier) == 2) {
-        Unknown98++;
+        Multipliers2++;
     }
     if (EA::Math::floatToInt(multiplier) == 3) {
-        Unknown9C++;
+        Multipliers3++;
     }
     if (EA::Math::floatToInt(multiplier) == 5) {
-        UnknownA0++;
+        Multipliers5++;
     }
     if (Multiplier < multiplier) {
         addHUDfx(kHFX_TrickMultiplier, EA::Math::floatToInt(multiplier), -1.0f);
@@ -269,24 +275,27 @@ void cRiderMetrix::evCollectMultiplier(float multiplier)
 
 INCLUDE_ASM("ai/ridermetrix", evFrag__12cRiderMetrix);
 #ifdef SKIP_ASM
+// He has knocked another rider down.
 void cRiderMetrix::evFrag()
 {
-    UnknownA4++;
+    NumFrags++;
     addHUDfx(kHFX_Frag, 0, 1.5f);
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", addSpeed__12cRiderMetrixf);
 #ifdef SKIP_ASM
-void cRiderMetrix::addSpeed(float value)
+// Adds this tick's speed to what the average is made from.
+void cRiderMetrix::addSpeed(float speed)
 {
-    UnknownBC += value * 0.0360000022f;
-    UnknownC0 += 1.0f;
+    SumSpeedKmh += speed * 0.0360000022f;
+    SumTick += 1.0f;
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", evSpin__12cRiderMetrixi);
 #ifdef SKIP_ASM
+// How far he has spun, in degrees: each half turn more scores once.
 void cRiderMetrix::evSpin(int angle)
 {
     Spin = angle;
@@ -300,6 +309,7 @@ void cRiderMetrix::evSpin(int angle)
 
 INCLUDE_ASM("ai/ridermetrix", evFlip__12cRiderMetrixi);
 #ifdef SKIP_ASM
+// How far he has flipped: each full turn more scores once.
 void cRiderMetrix::evFlip(int angle)
 {
     Flip = angle;
@@ -313,8 +323,8 @@ void cRiderMetrix::evFlip(int angle)
 
 INCLUDE_ASM("ai/ridermetrix", evGrabHold__12cRiderMetrixi);
 #ifdef SKIP_ASM
-// A grab starts: its points by how many the trick already has, and the rate they grow at by the clip.
-void cRiderMetrix::evGrabHold(int clip)
+// A grab starts: its points by how many the trick already has, and the rate they grow at by the anim.
+void cRiderMetrix::evGrabHold(int anim)
 {
     int count;
     for (count = 0; count < 3; count++) {
@@ -324,7 +334,7 @@ void cRiderMetrix::evGrabHold(int clip)
     }
     CurGrabHoldTicks = 0;
     CurTrickPower += (count + 1) * 0.04229752f;
-    switch (clip) {
+    switch (anim) {
     case kAID_T_CANADIAN:
     case kAID_T_CHICKENSALAD:
     case kAID_T_CRAIL:
@@ -340,7 +350,7 @@ void cRiderMetrix::evGrabHold(int clip)
     case kAID_TW_METHOD:
     case kAID_TW_MUTE:
     case kAID_TW_STALEFISH:
-        Unknown28 = 2.0f;
+        CurGrabPowerPerTick = 2.0f;
         break;
     case kAID_TW_CANADIAN:
     case kAID_TW_CHICKENSALAD:
@@ -353,49 +363,49 @@ void cRiderMetrix::evGrabHold(int clip)
     case kAID_TW_SPAGHETTI:
     case kAID_TW_STALEMASKY:
     case kAID_TW_SWISSCHEESE:
-        Unknown28 = 4.0f;
+        CurGrabPowerPerTick = 4.0f;
         break;
     case kAID_T_CROSS:
     case kAID_T_EXPERIMENT:
     case kAID_TW_FLYINGSQUIRREL:
     case kAID_TW_STIFFY:
-        Unknown28 = 2.5f;
+        CurGrabPowerPerTick = 2.5f;
         break;
     case kAID_TW_CROSS:
     case kAID_TW_EXPERIMENT:
-        Unknown28 = 5.0f;
+        CurGrabPowerPerTick = 5.0f;
         break;
     case kAID_T_FLYINGSQUIRREL:
     case kAID_T_STIFFY:
-        Unknown28 = 1.25f;
+        CurGrabPowerPerTick = 1.25f;
         break;
     case kAID_T_INDY:
     case kAID_T_METHOD:
     case kAID_T_MUTE:
     case kAID_T_STALEFISH:
-        Unknown28 = 1.0f;
+        CurGrabPowerPerTick = 1.0f;
         break;
     case kAID_T_JAPAN:
     case kAID_T_LEIN:
     case kAID_T_NUCLEAR:
     case kAID_T_ROASTBEEF:
     case kAID_T_SEATBELTAIR:
-        Unknown28 = 1.5f;
+        CurGrabPowerPerTick = 1.5f;
         break;
     case kAID_TW_JAPAN:
     case kAID_TW_LEIN:
     case kAID_TW_NUCLEAR:
     case kAID_TW_ROASTBEEF:
     case kAID_TW_SEATBELTAIR:
-        Unknown28 = 3.0f;
+        CurGrabPowerPerTick = 3.0f;
         break;
     case kAID_T_NOSEGRAB:
     case kAID_T_TAILGRAB:
-        Unknown28 = 1.75f;
+        CurGrabPowerPerTick = 1.75f;
         break;
     case kAID_TW_NOSEGRAB:
     case kAID_TW_TAILGRAB:
-        Unknown28 = 3.5f;
+        CurGrabPowerPerTick = 3.5f;
         break;
     default:
         ASSERT(0);
@@ -406,10 +416,10 @@ void cRiderMetrix::evGrabHold(int clip)
 
 INCLUDE_ASM("ai/ridermetrix", setGrabPower__12cRiderMetrixi);
 #ifdef SKIP_ASM
-// The rate a grab's points grow at, by the clip.
-void cRiderMetrix::setGrabPower(int clip)
+// The rate a grab's points grow at, by the anim.
+void cRiderMetrix::setGrabPower(int anim)
 {
-    switch (clip) {
+    switch (anim) {
     case kAID_T_CANADIAN:
     case kAID_T_CHICKENSALAD:
     case kAID_T_CRAIL:
@@ -425,7 +435,7 @@ void cRiderMetrix::setGrabPower(int clip)
     case kAID_TW_METHOD:
     case kAID_TW_MUTE:
     case kAID_TW_STALEFISH:
-        Unknown28 = 2.0f;
+        CurGrabPowerPerTick = 2.0f;
         break;
     case kAID_TW_CANADIAN:
     case kAID_TW_CHICKENSALAD:
@@ -438,49 +448,49 @@ void cRiderMetrix::setGrabPower(int clip)
     case kAID_TW_SPAGHETTI:
     case kAID_TW_STALEMASKY:
     case kAID_TW_SWISSCHEESE:
-        Unknown28 = 4.0f;
+        CurGrabPowerPerTick = 4.0f;
         break;
     case kAID_T_CROSS:
     case kAID_T_EXPERIMENT:
     case kAID_TW_FLYINGSQUIRREL:
     case kAID_TW_STIFFY:
-        Unknown28 = 2.5f;
+        CurGrabPowerPerTick = 2.5f;
         break;
     case kAID_TW_CROSS:
     case kAID_TW_EXPERIMENT:
-        Unknown28 = 5.0f;
+        CurGrabPowerPerTick = 5.0f;
         break;
     case kAID_T_FLYINGSQUIRREL:
     case kAID_T_STIFFY:
-        Unknown28 = 1.25f;
+        CurGrabPowerPerTick = 1.25f;
         break;
     case kAID_T_INDY:
     case kAID_T_METHOD:
     case kAID_T_MUTE:
     case kAID_T_STALEFISH:
-        Unknown28 = 1.0f;
+        CurGrabPowerPerTick = 1.0f;
         break;
     case kAID_T_JAPAN:
     case kAID_T_LEIN:
     case kAID_T_NUCLEAR:
     case kAID_T_ROASTBEEF:
     case kAID_T_SEATBELTAIR:
-        Unknown28 = 1.5f;
+        CurGrabPowerPerTick = 1.5f;
         break;
     case kAID_TW_JAPAN:
     case kAID_TW_LEIN:
     case kAID_TW_NUCLEAR:
     case kAID_TW_ROASTBEEF:
     case kAID_TW_SEATBELTAIR:
-        Unknown28 = 3.0f;
+        CurGrabPowerPerTick = 3.0f;
         break;
     case kAID_T_NOSEGRAB:
     case kAID_T_TAILGRAB:
-        Unknown28 = 1.75f;
+        CurGrabPowerPerTick = 1.75f;
         break;
     case kAID_TW_NOSEGRAB:
     case kAID_TW_TAILGRAB:
-        Unknown28 = 3.5f;
+        CurGrabPowerPerTick = 3.5f;
         break;
     default:
         ASSERT(0);
@@ -492,171 +502,171 @@ void cRiderMetrix::setGrabPower(int clip)
 INCLUDE_ASM("ai/ridermetrix", evReleaseGrab__12cRiderMetrixi);
 #ifdef SKIP_ASM
 // A grab ends: it goes into the trick, and its time into the run's total.
-void cRiderMetrix::evReleaseGrab(int clip)
+void cRiderMetrix::evReleaseGrab(int anim)
 {
     if (CurGrabHoldTicks >= 0) {
-        int id = 0;
-        switch (clip) {
+        int id = kGrab_None;
+        switch (anim) {
         case kAID_T_CANADIAN:
-            id = 1;
+            id = kGrab_CanadianBacon;
             break;
         case kAID_TW_CANADIAN:
-            id = 2;
+            id = kGrab_CanadianBackBacon;
             break;
         case kAID_T_CHICKENSALAD:
-            id = 3;
+            id = kGrab_ChickenSalad;
             break;
         case kAID_TW_CHICKENSALAD:
-            id = 4;
+            id = kGrab_RubberChickenSalad;
             break;
         case kAID_T_CRAIL:
-            id = 5;
+            id = kGrab_Crail;
             break;
         case kAID_TW_CRAIL:
-            id = 6;
+            id = kGrab_HolyCrail;
             break;
         case kAID_T_CROSS:
-            id = 7;
+            id = kGrab_Cross;
             break;
         case kAID_TW_CROSS:
-            id = 8;
+            id = kGrab_CrossTheRoad;
             break;
         case kAID_T_EXPERIMENT:
-            id = 9;
+            id = kGrab_Experimental;
             break;
         case kAID_TW_EXPERIMENT:
-            id = 10;
+            id = kGrab_UnethicalExperimental;
             break;
         case kAID_T_FLYINGSQUIRREL:
-            id = 11;
+            id = kGrab_FlyingSquirrel;
             break;
         case kAID_TW_FLYINGSQUIRREL:
-            id = 12;
+            id = kGrab_SkinnedFlyingSquirrel;
             break;
         case kAID_T_IGUANA:
-            id = 13;
+            id = kGrab_Iguana;
             break;
         case kAID_TW_IGUANA:
-            id = 14;
+            id = kGrab_IguanaKabob;
             break;
         case kAID_T_INDY:
-            id = 15;
+            id = kGrab_Indy;
             break;
         case kAID_TW_INDY:
-            id = 16;
+            id = kGrab_SinfulIndy;
             break;
         case kAID_T_JAPAN:
-            id = 17;
+            id = kGrab_Japan;
             break;
         case kAID_TW_JAPAN:
-            id = 18;
+            id = kGrab_MadeInJapan;
             break;
         case kAID_T_LEIN:
-            id = 19;
+            id = kGrab_Lein;
             break;
         case kAID_TW_LEIN:
-            id = 20;
+            id = kGrab_MeanLein;
             break;
         case kAID_T_MELANCHOLY:
-            id = 21;
+            id = kGrab_Melancholy;
             break;
         case kAID_TW_MELANCHOLY:
-            id = 22;
+            id = kGrab_GleefulMelancholy;
             break;
         case kAID_T_METHOD:
-            id = 23;
+            id = kGrab_Method;
             break;
         case kAID_TW_METHOD:
-            id = 24;
+            id = kGrab_MethodMadness;
             break;
         case kAID_T_MUTE:
-            id = 25;
+            id = kGrab_Mute;
             break;
         case kAID_TW_MUTE:
-            id = 26;
+            id = kGrab_Mutation;
             break;
         case kAID_T_NOSEGRAB:
-            id = 27;
+            id = kGrab_Nosegrab;
             break;
         case kAID_TW_NOSEGRAB:
-            id = 28;
+            id = kGrab_Nosebleed;
             break;
         case kAID_T_NUCLEAR:
-            id = 29;
+            id = kGrab_Nuclear;
             break;
         case kAID_TW_NUCLEAR:
-            id = 30;
+            id = kGrab_NuclearReactor;
             break;
         case kAID_T_ROASTBEEF:
-            id = 31;
+            id = kGrab_RoastBeef;
             break;
         case kAID_TW_ROASTBEEF:
-            id = 32;
+            id = kGrab_RoastBeefJerky;
             break;
         case kAID_T_ROCKET:
-            id = 33;
+            id = kGrab_Rocket;
             break;
         case kAID_TW_ROCKET:
-            id = 34;
+            id = kGrab_RocketBooster;
             break;
         case kAID_T_SEATBELTAIR:
-            id = 35;
+            id = kGrab_Seatbelt;
             break;
         case kAID_TW_SEATBELTAIR:
-            id = 36;
+            id = kGrab_BuckledSeatbelt;
             break;
         case kAID_T_SKUNK:
-            id = 37;
+            id = kGrab_Skunk;
             break;
         case kAID_TW_SKUNK:
-            id = 38;
+            id = kGrab_FunkySkunk;
             break;
         case kAID_T_SLOBAIR:
-            id = 39;
+            id = kGrab_Slob;
             break;
         case kAID_TW_SLOBAIR:
-            id = 40;
+            id = kGrab_TotalSlob;
             break;
         case kAID_T_SPAGHETTI:
-            id = 41;
+            id = kGrab_Spaghetti;
             break;
         case kAID_TW_SPAGHETTI:
-            id = 42;
+            id = kGrab_MeatballedSpaghetti;
             break;
         case kAID_T_STIFFY:
-            id = 43;
+            id = kGrab_Stiffy;
             break;
         case kAID_TW_STIFFY:
-            id = 44;
+            id = kGrab_IffyStiffy;
             break;
         case kAID_T_STALEFISH:
-            id = 45;
+            id = kGrab_Stalefish;
             break;
         case kAID_TW_STALEFISH:
-            id = 46;
+            id = kGrab_FiletOStalefish;
             break;
         case kAID_T_STALEMASKY:
-            id = 47;
+            id = kGrab_Stalemaskey;
             break;
         case kAID_TW_STALEMASKY:
-            id = 48;
+            id = kGrab_FreshStalemaskey;
             break;
         case kAID_T_SWISSCHEESE:
-            id = 49;
+            id = kGrab_SwissCheese;
             break;
         case kAID_TW_SWISSCHEESE:
-            id = 50;
+            id = kGrab_RipeSwissCheese;
             break;
         case kAID_T_TAILGRAB:
-            id = 51;
+            id = kGrab_Tailgrab;
             break;
         case kAID_TW_TAILGRAB:
-            id = 52;
+            id = kGrab_TailWag;
             break;
         }
         addGrab(id);
-        Unknown60[2]++;
-        *reinterpret_cast<float*>(&UnknownAC[1]) += CurGrabHoldTicks * (1.0f / 60.0f);
+        NumGrabs++;
+        GrabTime += CurGrabHoldTicks * (1.0f / 60.0f);
         CurGrabHoldTicks = -1;
     }
 }
@@ -664,22 +674,23 @@ void cRiderMetrix::evReleaseGrab(int clip)
 
 INCLUDE_ASM("ai/ridermetrix", evLateSpin__12cRiderMetrixi);
 #ifdef SKIP_ASM
-float cRiderMetrix::evLateSpin(int arg)
+// A spin starts in the air after another trick, which is named and closed.
+float cRiderMetrix::evLateSpin(int isFakie)
 {
     tTrickName trick;
-    if (buildTrickName(&trick, 0, arg, 0)) {
+    if (buildTrickName(&trick, 0, isFakie, 0)) {
         addTrick(&trick, addToHistory(&trick) > 0);
     }
     Spin = 0;
     Flip = 0;
     BestSpin = 0;
     BestFlip = 0;
-    Unknown3C = 0;
+    TicksSinceSpin = 0;
     InitTrickRailslideMode = 0;
     CurGrabHoldTicks = -1;
     CurTrickRailTicks = -1;
     MEM_fill(Grabs, 0, sizeof(Grabs));
-    evTakeoff(arg, 0, 0, 1);
+    evTakeoff(isFakie, 0, 0, 1);
     return 0.0f;
 }
 #endif
@@ -687,80 +698,80 @@ float cRiderMetrix::evLateSpin(int arg)
 INCLUDE_ASM("ai/ridermetrix", evTakeoff__12cRiderMetrixiiii);
 #ifdef SKIP_ASM
 // A rail starts or ends: the rail left is named and scored, then the new one noted.
-float cRiderMetrix::evTakeoff(int arg, int a, int b, int c)
+float cRiderMetrix::evTakeoff(int isFakie, int railslideMode, int isPipe, int isLateSpin)
 {
     if (isCommentedOn()) {
-        tRiderVoiceState* voice = reinterpret_cast<tRiderVoiceState*>(gpBXAudio);
-        voice->Unknown8BB38 = 0;
-        voice->Unknown8BB3C = 1;
+        gpBXAudio->NumTrickNamesSaid = 0;
+        gpBXAudio->Unknown8BB3C = 1;
     }
     float result = 0.0f;
     if (InitTrickRailslideMode != kRSM_None) {
         Spin = roundToHalfTurn(Spin);
         int halves = __builtin_abs(Spin / 180);
-        Unknown60[3]++;
-        *reinterpret_cast<float*>(&UnknownAC[2]) += CurTrickRailTicks * (1.0f / 60.0f);
+        NumRails++;
+        RailTime += CurTrickRailTicks * (1.0f / 60.0f);
         tTrickName name;
         MEM_fill(&name, 0, sizeof(name));
-        reinterpret_cast<tTrickNameBits*>(&name)->rail = a;
+        reinterpret_cast<tTrickNameBits*>(&name)->rail = railslideMode;
         reinterpret_cast<tTrickNameBits*>(&name)->railSpin = halves;
         addTrick(&name, false);
-        func_00138540(this, &name);
+        checkTrickGoals(this, &name);
         result = getCurTrickPower();
         int points = getCurTrickPointsWithMult();
         if (points > 0) {
             addHUDfx(kHFX_EarnPoints, points, 2.5f);
-            UnknownD0 += points;
-            if (UnknownC4 < points) {
-                UnknownC4 = points;
-                *reinterpret_cast<tTrickName*>(UnknownC8) = name;
+            TotalPoints += points;
+            if (BestTrickPoints < points) {
+                BestTrickPoints = points;
+                BestTrick = name;
             }
         }
         resetCurTrick();
-        Multiplier = arg ? 1.3f : 1.0f;
+        Multiplier = isFakie ? 1.3f : 1.0f;
     }
     if (CurTrickAirTicks < 0) {
         CurTrickAirTicks = 0;
     }
-    InitTrickIsFakie = arg;
-    Unknown14 = b;
-    InitTrickRailslideMode = a;
-    Unknown18 = c;
+    InitTrickIsFakie = isFakie;
+    InitTrickIsPipe = isPipe;
+    InitTrickRailslideMode = railslideMode;
+    InitTrickIsLateSpin = isLateSpin;
     return result;
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_001377B8__12cRiderMetrix);
+INCLUDE_ASM("ai/ridermetrix", evSpinEnd__12cRiderMetrix);
 #ifdef SKIP_ASM
-void cRiderMetrix::func_001377B8()
+// The spin has come to rest (cSpinControl): starts TicksSinceSpin.
+void cRiderMetrix::evSpinEnd()
 {
-    if (!Unknown3C) {
-        Unknown3C = 1;
+    if (!TicksSinceSpin) {
+        TicksSinceSpin = 1;
     }
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", evLand);
 #ifdef SKIP_ASM
-// A trick is landed (which: it goes on as a rail or manual): it is named and its points counted, less the more
-// often it was done lately; a rider who did not land it (Unknown418 not negative) gets nothing.
-float evLand(cRiderMetrix* scoring, int which, int fakie, int steep)
+// A trick is landed, on the ground or (with a railslideMode) on a rail: it is named and its points counted, less the more
+// often it was done lately; a rider who has finished gets nothing. Returns what it adds to the boost.
+float evLand(cRiderMetrix* scoring, int railslideMode, int isFakie, int isPipe)
 {
     tTrickName trick;
     int repeats = 0;
-    int named = scoring->buildTrickName(&trick, which, fakie, steep);
+    int named = scoring->buildTrickName(&trick, railslideMode, isFakie, isPipe);
     if (named) {
         if (scoring->InitTrickRailslideMode) {
             scoring->CurTrickPower += 0.19987728f;
         }
-        if (which) {
+        if (railslideMode) {
             scoring->CurTrickPower += 0.18031093f;
         }
-        if (scoring->Unknown18 == 0) {
+        if (scoring->InitTrickIsLateSpin == 0) {
             repeats = scoring->addToHistory(&trick);
         }
         scoring->addTrick(&trick, repeats > 0);
-        func_00138540(scoring, &trick);
+        checkTrickGoals(scoring, &trick);
     } else {
         repeats = 0;
     }
@@ -770,8 +781,8 @@ float evLand(cRiderMetrix* scoring, int which, int fakie, int steep)
         return 0.0f;
     }
     float result = scoring->getCurTrickPower() / (repeats + 1);
-    scoring->Unknown60[0] += __builtin_abs(scoring->Spin);
-    scoring->Unknown60[1] += __builtin_abs(scoring->Flip);
+    scoring->SpinDegs += __builtin_abs(scoring->Spin);
+    scoring->FlipDegs += __builtin_abs(scoring->Flip);
     int points = scoring->getCurTrickPointsWithMult() / (repeats + 1);
     if (points > 0) {
         if (repeats > 0) {
@@ -779,28 +790,28 @@ float evLand(cRiderMetrix* scoring, int which, int fakie, int steep)
         } else {
             scoring->addHUDfx(kHFX_EarnPoints, points, 2.5f);
         }
-        scoring->UnknownD0 += points;
-        scoring->Unknown60[4]++;
+        scoring->TotalPoints += points;
+        scoring->NumTricksLanded++;
     }
-    if (named && scoring->UnknownC4 < points) {
-        scoring->UnknownC4 = points;
-        *reinterpret_cast<tTrickName*>(scoring->UnknownC8) = trick;
+    if (named && scoring->BestTrickPoints < points) {
+        scoring->BestTrickPoints = points;
+        scoring->BestTrick = trick;
     }
     float time = scoring->CurTrickAirTicks * (1.0f / 60.0f);
     if (time > 0.0f) {
-        *reinterpret_cast<float*>(&scoring->UnknownAC[0]) += time;
-        if (*reinterpret_cast<float*>(&scoring->UnknownAC[3]) < time) {
-            *reinterpret_cast<float*>(&scoring->UnknownAC[3]) = time;
+        scoring->AirTime += time;
+        if (scoring->BiggestAirTime < time) {
+            scoring->BiggestAirTime = time;
         }
     }
-    if (which) {
+    if (railslideMode) {
         int count = scoring->CurTrickRailTicks;
         scoring->resetCurTrick();
         scoring->CurTrickRailTicks = count + 1;
     } else {
         scoring->resetCurTrick();
     }
-    scoring->InitTrickRailslideMode = which;
+    scoring->InitTrickRailslideMode = railslideMode;
     scoring->Multiplier = 1.0f;
     return result;
 }
@@ -808,13 +819,14 @@ float evLand(cRiderMetrix* scoring, int which, int fakie, int steep)
 
 INCLUDE_ASM("ai/ridermetrix", evWipeout__12cRiderMetrixb);
 #ifdef SKIP_ASM
-float cRiderMetrix::evWipeout(bool value)
+// He falls (isDeath: another rider knocked him down): he loses the trick.
+float cRiderMetrix::evWipeout(bool isDeath)
 {
-    if (value) {
-        UnknownA8++;
+    if (isDeath) {
+        NumDeaths++;
         addHUDfx(kHFX_Death, 0, 1.5f);
     } else {
-        Unknown78++;
+        NumWipeouts++;
     }
     int score = getCurTrickPointsWithMult();
     if (score > 0) {
@@ -834,16 +846,16 @@ void cRiderMetrix::update()
         CurTrickAirTicks++;
     }
     if (CurGrabHoldTicks >= 0) {
-        ASSERT(Unknown28 >= 1.0f);
+        ASSERT(CurGrabPowerPerTick >= 1.0f);
         CurGrabHoldTicks++;
-        CurTrickPower += Unknown28 * 0.000766731042f;
+        CurTrickPower += CurGrabPowerPerTick * 0.000766731042f;
     }
     if (CurTrickRailTicks >= 0) {
         CurTrickRailTicks++;
         CurTrickPower += 0.0021361208f;
     }
-    if (Unknown3C > 0) {
-        Unknown3C++;
+    if (TicksSinceSpin > 0) {
+        TicksSinceSpin++;
     }
     int flag = ScoreIsZero;
     tScoreMessage* message = Messages;
@@ -858,13 +870,14 @@ void cRiderMetrix::update()
         }
     }
     if (flag) {
-        UnknownD0 = 0;
+        TotalPoints = 0;
     }
 }
 #endif
 
 INCLUDE_ASM("ai/ridermetrix", resetCurTrick__12cRiderMetrix);
 #ifdef SKIP_ASM
+// Forgets the trick being made.
 void cRiderMetrix::resetCurTrick()
 {
     Spin = 0;
@@ -872,7 +885,7 @@ void cRiderMetrix::resetCurTrick()
     BestSpin = 0;
     BestFlip = 0;
     CurTrickPower = 0.0f;
-    Unknown3C = 0;
+    TicksSinceSpin = 0;
     InitTrickRailslideMode = 0;
     CurGrabHoldTicks = -1;
     CurTrickRailTicks = -1;
@@ -885,25 +898,26 @@ void cRiderMetrix::resetCurTrick()
 
 INCLUDE_ASM("ai/ridermetrix", addTrick__12cRiderMetrixPC10tTrickNameb);
 #ifdef SKIP_ASM
-void cRiderMetrix::addTrick(const tTrickName* trick, bool bonus)
+// Shows a trick's name and lets the announcer say it.
+void cRiderMetrix::addTrick(const tTrickName* trick, bool isRepeat)
 {
     Name = *trick;
     gGenTrickName(Text, trick);
     if (isCommentedOn()) {
-        if (bonus) {
+        if (isRepeat) {
             gpBXAudio->SayRepeatedTrick();
         } else {
             gpBXAudio->SayTrick(reinterpret_cast<tSpeechTrick*>(const_cast<tTrickName*>(trick)), getCurTrickPointsWithMult());
         }
     }
-    if (bonus) {
+    if (isRepeat) {
         addHUDfx(kHFX_RepeatTrickName, 0, 3.000296f);
     } else {
         addHUDfx(kHFX_TrickName, 0, 3.000296f);
     }
-    if ((trick->Word1 & 0xF00000) == 0x300000 || (trick->Word1 & 0xF0000) == 0x20000 ||
-        (trick->Word1 & 0xF0000) == 0x30000 || (trick->Word1 & 0xC0000000) == 0x40000000) {
-        func_00136E80();
+    if ((trick->Word1 & 0xF00000) == kLand_ToRail << 20 || (trick->Word1 & 0xF0000) == kTakeoff_RailTo << 16 ||
+        (trick->Word1 & 0xF0000) == kTakeoff_RailToSwitch << 16 || (trick->Word1 & 0xC0000000) == 0x40000000) {
+        evCombo();
     }
 }
 #endif
@@ -929,6 +943,7 @@ int cRiderMetrix::roundToHalfTurn(int angle)
 
 INCLUDE_ASM("ai/ridermetrix", addGrab__12cRiderMetrixi);
 #ifdef SKIP_ASM
+// Adds a grab (an eTrickNameGrab) to the trick's, once.
 void cRiderMetrix::addGrab(int id)
 {
     for (int i = 0; i < 3; i++) {
@@ -951,7 +966,7 @@ int cRiderMetrix::addToHistory(const tTrickName* trick)
     for (int i = 0; i < 5; i++) {
         const tTrickName& entry = History[i];
         unsigned int entryWord1 = entry.Word1;
-        if (entry.Word0 == word0 && entryWord1 == word1 && trick->Bytes[2] != 0x35 && trick->Bytes[0] != 0x5C) {
+        if (entry.Word0 == word0 && entryWord1 == word1 && trick->Bytes[2] != kGrab_Combo && trick->Bytes[0] != kSpecial_Unnamed) {
             count++;
         }
     }
@@ -963,6 +978,7 @@ int cRiderMetrix::addToHistory(const tTrickName* trick)
 
 INCLUDE_ASM("ai/ridermetrix", removeHUDfx__12cRiderMetrixi);
 #ifdef SKIP_ASM
+// Takes the messages of a type off the screen.
 void cRiderMetrix::removeHUDfx(int type)
 {
     for (int i = 9; i >= 0; i--) {
@@ -1020,7 +1036,7 @@ void cRiderMetrix::addHUDfx(int type, int value, float duration)
 INCLUDE_ASM("ai/ridermetrix", buildTrickName__12cRiderMetrixP10tTrickNameiii);
 #ifdef SKIP_ASM
 // Names the trick from what was done in the air or on the rail. True when there is something to score.
-int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int steep)
+int cRiderMetrix::buildTrickName(tTrickName* trick, int railslideMode, int isFakie, int isPipe)
 {
     MEM_fill(trick, 0, sizeof(tTrickName));
     tTrickNameDef* name = reinterpret_cast<tTrickNameDef*>(trick);
@@ -1060,15 +1076,15 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int st
     }
     if (InitTrickRailslideMode) {
         if (InitTrickIsFakie) {
-            name->takeoff = 3;
+            name->takeoff = kTakeoff_RailToSwitch;
         } else {
-            name->takeoff = 2;
+            name->takeoff = kTakeoff_RailTo;
         }
     } else if (InitTrickIsFakie) {
-        name->takeoff = 1;
+        name->takeoff = kTakeoff_Switch;
     }
     if (column < 21 && row < 7) {
-        if (Unknown14 && steep) {
+        if (InitTrickIsPipe && isPipe) {
             name->special = gWallSpecial[column][row][0];
         } else {
             name->special = gKickerSpecial[column][row][0];
@@ -1079,9 +1095,9 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int st
     if (!name->special) {
         if (halves > 0) {
             if (Spin > 0) {
-                name->orient = 2;
+                name->orient = kOrient_BS;
             } else {
-                name->orient = 1;
+                name->orient = kOrient_FS;
             }
         }
         if (!flips) {
@@ -1091,27 +1107,27 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int st
         if (flips > 0) {
             if (matched > 0 && matched == flips) {
                 if (Flip > 0) {
-                    name->flip = 4;
+                    name->flip = kFlip_Misty;
                 } else {
-                    name->flip = 3;
+                    name->flip = kFlip_Rodeo;
                 }
             } else if (Flip > 0) {
-                name->flip = 1;
+                name->flip = kFlip_Front;
             } else {
-                name->flip = 2;
+                name->flip = kFlip_Back;
             }
         }
     }
     if (flips > 0 && halves != flips * 3 && halves < 11) {
         name->postSpin = halves;
     }
-    if (which) {
-        name->land = 3;
+    if (railslideMode) {
+        name->land = kLand_ToRail;
     } else if (!name->special && (!matched || name->postSpin)) {
-        if (fakie && !InitTrickIsFakie) {
-            name->land = 2;
+        if (isFakie && !InitTrickIsFakie) {
+            name->land = kLand_ToFakie;
         } else if (!halves && !flips && grabs > 0) {
-            name->land = 1;
+            name->land = kLand_Air;
         }
     }
     if (grabs > 0) {
@@ -1121,13 +1137,13 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int which, int fakie, int st
             if (grabs == 2) {
                 name->lateGrab = Grabs[1];
             } else {
-                name->lateGrab = 0x35;
+                name->lateGrab = kGrab_Combo;
             }
         }
     }
     if (unknown) {
         MEM_fill(trick, 0, sizeof(tTrickName));
-        name->special = 0x5C;
+        name->special = kSpecial_Unnamed;
     }
     return flips > 0 || halves > 0 || grabs > 0;
 }
@@ -1153,22 +1169,23 @@ void cRiderMetrix::readFromReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_001384C8);
+INCLUDE_ASM("ai/ridermetrix", isBasicGrab);
 #ifdef SKIP_ASM
-// Whether the rider's animation allows it (descriptive account).
-extern "C" int func_001384C8(void* object, int clip)
+// Whether a grab is one of the four plain ones (indy, method, mute, stalefish) or its tweaked form. Nothing calls it.
+// Descriptive name.
+extern "C" int isBasicGrab(void* object, int grab)
 {
-    switch (clip) {
-    case 0:
+    switch (grab) {
+    case kGrab_None:
         return 0;
-    case 15:
-    case 16:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 45:
-    case 46:
+    case kGrab_Indy:
+    case kGrab_SinfulIndy:
+    case kGrab_Method:
+    case kGrab_MethodMadness:
+    case kGrab_Mute:
+    case kGrab_Mutation:
+    case kGrab_Stalefish:
+    case kGrab_FiletOStalefish:
         return 1;
     default:
         return 0;
@@ -1176,20 +1193,21 @@ extern "C" int func_001384C8(void* object, int clip)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00138508);
+INCLUDE_ASM("ai/ridermetrix", isAdvancedGrab);
 #ifdef SKIP_ASM
-extern "C" int func_00138508(void* object, int clip)
+// Whether it is any other grab. Nothing calls it. Descriptive name.
+extern "C" int isAdvancedGrab(void* object, int grab)
 {
-    switch (clip) {
-    case 0:
-    case 15:
-    case 16:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 45:
-    case 46:
+    switch (grab) {
+    case kGrab_None:
+    case kGrab_Indy:
+    case kGrab_SinfulIndy:
+    case kGrab_Method:
+    case kGrab_MethodMadness:
+    case kGrab_Mute:
+    case kGrab_Mutation:
+    case kGrab_Stalefish:
+    case kGrab_FiletOStalefish:
         return 0;
     default:
         return 1;
@@ -1197,23 +1215,23 @@ extern "C" int func_00138508(void* object, int clip)
 }
 #endif
 
-INCLUDE_ASM("ai/ridermetrix", func_00138540);
+INCLUDE_ASM("ai/ridermetrix", checkTrickGoals);
 #ifdef SKIP_ASM
 // A track's list of tricks to do; descriptive names.
 // Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
-void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
+void checkTrickGoals(cRiderMetrix* scoring, const tTrickName* trick)
 {
     tTrickName name = *trick;
     tTrickNameBits* bits = reinterpret_cast<tTrickNameBits*>(&name);
-    if ((name.Word1 & 0xF0000) == 0x10000) {
+    if ((name.Word1 & 0xF0000) == kTakeoff_Switch << 16) {
         bits->takeoff = 0;
     }
     bits->toLate = 0;
     bits->orient = 0;
-    if ((name.Word1 & 0xF00000) == 0x200000) {
+    if ((name.Word1 & 0xF00000) == kLand_ToFakie << 20) {
         bits->land = 0;
     }
-    if ((name.Word1 & 0xF00000) == 0x100000) {
+    if ((name.Word1 & 0xF00000) == kLand_Air << 20) {
         bits->land = 0;
     }
     if ((name.Word1 & 0x7000000) == 0x1000000) {

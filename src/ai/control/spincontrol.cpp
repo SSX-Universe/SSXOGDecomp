@@ -344,7 +344,7 @@ void cSpinControl::update(const tControlCmd& cmd)
                 isClipType(RiderAnim->CurrentAnimID, kAnimCategory_SpinCycle)) {
                 RiderAnim->play(kAID_J_AIRT2S, 0, 5);
             }
-            getScoring()->func_001377B8();
+            getScoring()->evSpinEnd();
             AirCycle.clear();
             setControlState(CS_Air);
         }
