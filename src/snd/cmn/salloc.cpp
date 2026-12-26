@@ -176,6 +176,7 @@ extern "C" void SNDVOICEI_free(int voice)
 
 INCLUDE_ASM("snd/cmn/salloc", SNDVOICEI_get);
 #ifdef SKIP_ASM
+// The channel that plays a sound, the low byte of its handle; negative once the sound is over.
 extern "C" int SNDVOICEI_get(int handle)
 {
     int voice;
@@ -194,6 +195,7 @@ extern "C" int SNDVOICEI_get(int handle)
 
 INCLUDE_ASM("snd/cmn/salloc", SNDVOICEI_isreserved);
 #ifdef SKIP_ASM
+// Whether the voice is among the first count that SNDVOICEI_alloc has picked.
 extern "C" int SNDVOICEI_isreserved(int voice, int count)
 {
     return isreserved(voice, count);

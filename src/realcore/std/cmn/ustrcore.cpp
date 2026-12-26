@@ -19,6 +19,7 @@ int USTR_length(const unsigned short* str)
 
 INCLUDE_ASM("realcore/std/cmn/ustrcore", USTR_findchar);
 #ifdef SKIP_ASM
+// The index of the first ch in the string, or -1.
 int USTR_findchar(const unsigned short* str, unsigned short ch)
 {
     int index;
@@ -33,6 +34,7 @@ int USTR_findchar(const unsigned short* str, unsigned short ch)
 
 INCLUDE_ASM("realcore/std/cmn/ustrcore", USTR_find);
 #ifdef SKIP_ASM
+// The index at which sub first occurs in the string, or -1.
 extern "C" int USTR_find(const unsigned short* str, const unsigned short* sub)
 {
     int length = USTR_length(sub);
@@ -56,6 +58,8 @@ extern "C" int USTR_compare(const unsigned short* a, const unsigned short* b)
 
 INCLUDE_ASM("realcore/std/cmn/ustrcore", USTR_ncompare);
 #ifdef SKIP_ASM
+// Compares count characters at most: 0 when they are the same, or else the difference of the first two that
+// aren't.
 extern "C" int USTR_ncompare(const unsigned short* a, const unsigned short* b, int count)
 {
     int i;
@@ -80,6 +84,7 @@ extern "C" void USTR_copy(unsigned short* dest, const unsigned short* src)
 
 INCLUDE_ASM("realcore/std/cmn/ustrcore", USTR_ncopy);
 #ifdef SKIP_ASM
+// Copies count characters at most and ends the string, so dest needs room for one more.
 void USTR_ncopy(unsigned short* dest, const unsigned short* src, int count)
 {
     int i;
@@ -92,6 +97,7 @@ void USTR_ncopy(unsigned short* dest, const unsigned short* src, int count)
 
 INCLUDE_ASM("realcore/std/cmn/ustrcore", USTR_copycstr);
 #ifdef SKIP_ASM
+// Copies a string of bytes, each of which becomes a 16-bit character.
 void USTR_copycstr(unsigned short* dest, const char* src)
 {
     const unsigned char* bytes = reinterpret_cast<const unsigned char*>(src);

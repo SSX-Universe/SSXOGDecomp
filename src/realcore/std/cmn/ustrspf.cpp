@@ -51,6 +51,7 @@ extern "C" void USTR_format2(unsigned short* output, const unsigned short* forma
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", format_uint);
 #ifdef SKIP_ASM
+// Writes the digits of value backwards from end and returns where they start.
 unsigned short* format_uint(unsigned short* end, unsigned int value, unsigned int base,
                               const unsigned short* digits)
 {
@@ -349,6 +350,7 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_sprintf);
 #ifdef SKIP_ASM
+// The sprintf for 16-bit characters.
 void USTR_sprintf(unsigned short* dest, const unsigned short* format, ...)
 {
     va_list args;

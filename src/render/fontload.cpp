@@ -37,6 +37,7 @@ cFont::~cFont()
 
 INCLUDE_ASM("render/fontload", loadFont__5cFontPCci);
 #ifdef SKIP_ASM
+// Loads a font's file, takes what it needs out of it and frees the file again.
 void cFont::loadFont(const char* fileName, int memFlags)
 {
     MemFlags = memFlags;

@@ -74,6 +74,7 @@ int REAL__inittimer(int hz)
 
 INCLUDE_ASM("realcore/system/ps2/inittmr", TIMER_restore);
 #ifdef SKIP_ASM
+// Stops the timer and takes its interrupt handler away.
 void TIMER_restore(void)
 {
     if (hTimerId != 0) {

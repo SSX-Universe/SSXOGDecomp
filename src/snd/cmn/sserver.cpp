@@ -116,6 +116,7 @@ extern "C" void SNDSYS_leavecritical(void)
 
 INCLUDE_ASM("snd/cmn/sserver", SNDSYS_entercritical);
 #ifdef SKIP_ASM
+// Keeps the sound thread out of the library's state until as many calls of SNDSYS_leavecritical.
 extern "C" void SNDSYS_entercritical(void)
 {
     SNDI_mutexlock();

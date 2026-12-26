@@ -205,6 +205,7 @@ INCLUDE_ASM("bx/appman", onVBlankInterrupt__Fi);
     c(save[i]), c(save[i + 1]), c(save[i + 2]), c(save[i + 3]), c(save[i + 4]), c(save[i + 5]), c(save[i + 6]),     \
         c(save[i + 7])
 
+// An interrupt handler has to leave the float registers alone, so they are all saved around the work.
 int onVBlankInterrupt(int cause)
 {
     int save[32];
@@ -244,6 +245,7 @@ int onVBlankInterrupt(int cause)
 
 INCLUDE_ASM("bx/appman", startReadThread__14cPadReadThread);
 #ifdef SKIP_ASM
+// Starts the thread that reads the pads, with the semaphore that wakes it.
 void cPadReadThread::startReadThread()
 {
     Read = 0;
@@ -1040,6 +1042,7 @@ void cMemCardBootScreen::drawMessage()
 
 INCLUDE_ASM("bx/appman", drawMessageBox__18cMemCardBootScreenPCUsT1T1);
 #ifdef SKIP_ASM
+// Draws the memory card screen's message, with the choice of yes and no below it when there is a footer.
 void cMemCardBootScreen::drawMessageBox(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {

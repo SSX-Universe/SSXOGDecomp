@@ -357,6 +357,7 @@ extern "C" void iSNDserve(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_stop);
 #ifdef SKIP_ASM
+// Stops and frees a channel's voices. Returns 0.
 extern "C" int SNDPLATFORM_stop(int key)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -382,6 +383,8 @@ extern "C" int SNDPLATFORM_stop(int key)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_setpitch);
 #ifdef SKIP_ASM
+// Applies a channel's pitch to each of its voices: the sample rate over the output rate (4096 = 1.0 for the SPU,
+// 65536 for the mixer) times finalpitch. Returns 0.
 extern "C" int SNDPLATFORM_setpitch(int key)
 {
     unsigned long pitch;
@@ -438,6 +441,7 @@ extern "C" int SNDPLATFORM_setfxlevel(int key, int bus)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_setvol);
 #ifdef SKIP_ASM
+// Applies a channel's volume and its left and right gains to each of its voices.
 extern "C" void SNDPLATFORM_setvol(int key)
 {
     CHANPUB* chan = &sndgs.chan[key];
@@ -471,6 +475,7 @@ extern "C" void SNDI_mutexfree(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexunlock);
 #ifdef SKIP_ASM
+// Lets go of the mutex once, and frees it after as many calls as SNDI_mutexlock had.
 extern "C" void SNDI_mutexunlock(void)
 {
     int thread = GetThreadId();
@@ -487,6 +492,7 @@ extern "C" void SNDI_mutexunlock(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexalloc);
 #ifdef SKIP_ASM
+// Creates the sound library's mutex, unowned.
 extern "C" void SNDI_mutexalloc(void)
 {
     SemaParam param;
@@ -501,6 +507,7 @@ extern "C" void SNDI_mutexalloc(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexlock);
 #ifdef SKIP_ASM
+// Waits for the mutex. The thread that has it may take it again.
 extern "C" void SNDI_mutexlock(void)
 {
     int thread = GetThreadId();
@@ -518,6 +525,8 @@ extern "C" void SNDI_mutexlock(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_restore);
 #ifdef SKIP_ASM
+// Shuts the driver down: turns the effect off, leaves the critical section, silences the second core's input and
+// frees the mixer and the buffer on the IOP. Returns 0.
 extern "C" int SNDPLATFORM_restore(void)
 {
     if (SndDrvPs2.initfx != 0) {
@@ -572,6 +581,7 @@ extern "C" int SNDPLATFORM_timemult(int key, int value)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_setcliplevel);
 #ifdef SKIP_ASM
+// Sets the clip level of a channel's software mixer voices.
 extern "C" void SNDDRV_setcliplevel(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -606,6 +616,7 @@ extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_highpass);
 #ifdef SKIP_ASM
+// Sets the high-pass cutoff of a channel's software mixer voices.
 extern "C" void SNDPLATFORM_highpass(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
@@ -622,6 +633,7 @@ extern "C" void SNDPLATFORM_highpass(int key, int value)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_doublesamples);
 #ifdef SKIP_ASM
+// Turns a buffer of mono samples into stereo in place, from the end on.
 extern "C" void SNDDRV_doublesamples(int count, short* samples)
 {
     int i;
@@ -647,6 +659,7 @@ extern "C" int SNDDRV_wakethread(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_strcat);
 #ifdef SKIP_ASM
+// strcat without a return value.
 extern "C" void SNDDRV_strcat(unsigned char* dest, const unsigned char* src)
 {
     while (*dest) {
@@ -729,6 +742,8 @@ extern "C" void SNDDRV_initfx(int flags, int type)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_resetfx);
 #ifdef SKIP_ASM
+// Sets an effect bus's flags (the bus number is in the low bits) and applies its settings once the library is
+// running. Returns 0.
 extern "C" int SNDDRV_resetfx(int flags)
 {
     int bus = flags & ~FXFLAG_ALL;
@@ -861,6 +876,7 @@ extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 #ifdef SKIP_ASM
+// Starts a timbre's voices on a channel, on the SPU or in the mixer. Returns 0.
 extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
                                       int pad2, int lowpass, int highpass)
 {
@@ -974,6 +990,7 @@ extern "C" void SNDDRV_startnexttransfer(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuedownload);
 #ifdef SKIP_ASM
+// Queues a transfer to sound memory, rounded up to 64 bytes.
 extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int priority)
 {
     if (size & 0x3F) {
@@ -1144,6 +1161,7 @@ insert:
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 #ifdef SKIP_ASM
+// Frees the block of sound memory that starts at the address. Returns 0, or SNDERR_BADPARAM when none does.
 extern "C" int SNDPLATFORM_memfree(void* data)
 {
 // Retail addresses the members off the symbol itself, which the inline accessor hides.

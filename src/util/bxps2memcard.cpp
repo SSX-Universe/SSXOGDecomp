@@ -165,6 +165,7 @@ void cPS2MemCard::GetDir()
 
 INCLUDE_ASM("util/bxps2memcard", StartGetSaveDir__11cPS2MemCard);
 #ifdef SKIP_ASM
+// Asks the library for the directories of this game's saves.
 void cPS2MemCard::StartGetSaveDir()
 {
     sprintf(FileName, "%s-%s*", "BASLUS-20095", FileTypeName);
@@ -180,6 +181,7 @@ void cPS2MemCard::StartGetSaveDir()
 
 INCLUDE_ASM("util/bxps2memcard", GetNumFiles__11cPS2MemCard);
 #ifdef SKIP_ASM
+// How many saves are on the card.
 int cPS2MemCard::GetNumFiles()
 {
     int count = 0;
@@ -241,6 +243,7 @@ void cPS2MemCard::StartFormat()
 
 INCLUDE_ASM("util/bxps2memcard", DeleteFileSlot__11cPS2MemCardi);
 #ifdef SKIP_ASM
+// Starts to delete a save: its data, icons and directory.
 void cPS2MemCard::DeleteFileSlot(int slot)
 {
     ASSERT(slot >= 0 && slot < MaxFiles);
@@ -289,6 +292,7 @@ void cPS2MemCard::ClearCardChanged()
 
 INCLUDE_ASM("util/bxps2memcard", CreateFileSlot__11cPS2MemCardi);
 #ifdef SKIP_ASM
+// Starts to make a save's directory with its icons; when IsWriteWaiting() says so, WriteData can follow.
 void cPS2MemCard::CreateFileSlot(int slot)
 {
     ASSERT(!IsBusy());
@@ -382,6 +386,8 @@ void cPS2MemCard::SetReadClose()
 // The entry actions of the state machine.
 INCLUDE_ASM("util/bxps2memcard", SetState__11cPS2MemCardi);
 #ifdef SKIP_ASM
+// Starts what the state is for. If the library refuses at once, the next state is kMC_Error, or kMC_NextFile while
+// the saves are looked at.
 void cPS2MemCard::SetState(int state)
 {
     State = static_cast<tMemCardState>(state);
@@ -700,6 +706,8 @@ bool cPS2MemCard::IsBusy()
 
 INCLUDE_ASM("util/bxps2memcard", GetResult__11cPS2MemCardi);
 #ifdef SKIP_ASM
+// What the library last answered for a card, with kMCResult_SystemError for everything the game doesn't tell
+// apart.
 int cPS2MemCard::GetResult(int device)
 {
     ASSERT(HasSecondSlot != 0);
@@ -773,6 +781,7 @@ int cPS2MemCard::GetFreeSpace(int device)
 
 INCLUDE_ASM("util/bxps2memcard", IsAvailable__11cPS2MemCardi);
 #ifdef SKIP_ASM
+// Whether the game can go on after what the library last answered for the card.
 bool cPS2MemCard::IsAvailable(int device)
 {
     if (device == 1 && HasSecondSlot == 0) {
@@ -961,6 +970,7 @@ bool cPS2MemCard::IsFileSlotDisabled(int slot)
 // goes on from the state it was made in.
 INCLUDE_ASM("util/bxps2memcard", Update__11cPS2MemCard);
 #ifdef SKIP_ASM
+// Waits for the library to finish what the state started, then goes to the next one.
 void cPS2MemCard::Update()
 {
     if (!Devices[Device].Formatted) {
@@ -1293,6 +1303,8 @@ void cPS2MemCard::initFileEntry(int slot)
 
 INCLUDE_ASM("util/bxps2memcard", CleanUp__11cPS2MemCard);
 #ifdef SKIP_ASM
+// Waits for a call that is under way, then forgets the files and the card. The loop clears the first card twice:
+// it uses Device, not i.
 void cPS2MemCard::CleanUp()
 {
     if (InfoPending) {

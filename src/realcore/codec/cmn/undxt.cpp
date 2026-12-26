@@ -6,6 +6,8 @@
 
 INCLUDE_ASM("realcore/codec/cmn/undxt", UNDXT_decode);
 #ifdef SKIP_ASM
+// Unpacks blocks of 4 by 4 pixels, two colours and 2 bits a pixel as in DXT1, to 16-bit pixels. Returns the
+// unpacked size; with unpack 0 it does no more than that.
 extern "C" int UNDXT_decode(const void* source, void* dest, int unpack)
 {
     unsigned short* out = static_cast<unsigned short*>(dest);

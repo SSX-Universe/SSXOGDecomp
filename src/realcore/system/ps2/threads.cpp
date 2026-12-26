@@ -48,6 +48,8 @@ extern "C" void wakeSleepers(void)
 
 INCLUDE_ASM("realcore/system/ps2/threads", THREAD_yieldticks);
 #ifdef SKIP_ASM
+// Sleeps for so many ticks: wakeSleepers wakes the thread up. With 0 it only lets the other threads of its
+// priority run. When all 256 places are taken nothing would wake it.
 extern "C" void THREAD_yieldticks(int ticks)
 {
     tSleeper* sleeper = gSleepers;
@@ -169,6 +171,7 @@ extern "C" int THREAD_create(void (*entry)(void* arg), int stackSize, int priori
 
 INCLUDE_ASM("realcore/system/ps2/threads", THREAD_createparam);
 #ifdef SKIP_ASM
+// Allocates a stack (8 KB for a size of 0), then makes a thread and starts it. Returns its id, or 0.
 extern "C" int THREAD_createparam(void (*entry)(void* arg), void* arg, int stackSize, int priority, int arg5,
                                   THREAD* thread)
 {

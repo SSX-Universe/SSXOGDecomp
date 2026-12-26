@@ -100,6 +100,7 @@ extern "C" void MIX_restorereverb(void)
 
 INCLUDE_ASM("snd/mix/sfxrevc", MIXI_nextprime);
 #ifdef SKIP_ASM
+// The first prime number that isn't below scale times count: the length of a delay line.
 extern "C" int MIXI_nextprime(int count, float scale)
 {
     int samples = static_cast<int>(scale * static_cast<float>(count));

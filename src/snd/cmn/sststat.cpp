@@ -6,6 +6,7 @@
 
 INCLUDE_ASM("snd/cmn/sststat", SNDSTRM_status);
 #ifdef SKIP_ASM
+// How many requests a stream has, the first one's handle, and how many milliseconds are buffered.
 extern "C" int SNDSTRM_status(int handle, SNDSTREAMSTATUS* status)
 {
     SNDSTREAMCHANNEL* stream;

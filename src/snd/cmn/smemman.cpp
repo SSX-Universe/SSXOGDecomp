@@ -103,6 +103,7 @@ extern "C" int SNDMEMI_free(void* mem)
 
 INCLUDE_ASM("snd/cmn/smemman", SNDMEMI_init);
 #ifdef SKIP_ASM
+// Sets the library's heap up. It starts with its state; the records of the allocations grow down from its end.
 extern "C" void SNDMEMI_init(void* heap, int size)
 {
     sndgs.mm = static_cast<SNDMEMSTATE*>(heap);
@@ -127,6 +128,7 @@ extern "C" int SNDMEMI_percentused(void)
 
 INCLUDE_ASM("snd/cmn/smemman", SNDMEMI_constrain);
 #ifdef SKIP_ASM
+// Cuts a block off at the end of the heap.
 extern "C" void SNDMEMI_constrain(unsigned int* addr, int* size)
 {
     if (sndgs.mm->endaddr < static_cast<int>(*addr + *size)) {

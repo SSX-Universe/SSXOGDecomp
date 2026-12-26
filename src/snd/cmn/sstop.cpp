@@ -6,6 +6,7 @@
 
 INCLUDE_ASM("snd/cmn/sstop", SNDstop);
 #ifdef SKIP_ASM
+// Stops every channel that the sound plays on.
 extern "C" int SNDstop(int handle)
 {
     int voice;

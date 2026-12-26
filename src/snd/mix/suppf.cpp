@@ -25,6 +25,9 @@ extern "C" void SFILTER_unpackpfinit(SFILTERNODE* node, UNPACKINITPARAMS* params
 
 INCLUDE_ASM("snd/mix/suppf", SFILTER_unpackpf);
 #ifdef SKIP_ASM
+// Reads 16-bit PCM from the packet player. First reports the frames played since the last call, then fills the
+// output a packet at a time. Without a packet the rest is cleared once anything played. Returns the frames
+// produced.
 extern "C" int SFILTER_unpackpf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKPFSTATE* state = reinterpret_cast<UNPACKPFSTATE*>(node);

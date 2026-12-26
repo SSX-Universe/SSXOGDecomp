@@ -122,6 +122,7 @@ void MEMCLASS_freeblocks(int classID)
 
 INCLUDE_ASM("mem/memclass", MEMCLASS_remove);
 #ifdef SKIP_ASM
+// Forgets a class, which must exist for a result of 1. Its memory stays the caller's.
 extern "C" int MEMCLASS_remove(int classID)
 {
     MEMCLASS** slot = &memclass[classID & MEMF_CLASS];

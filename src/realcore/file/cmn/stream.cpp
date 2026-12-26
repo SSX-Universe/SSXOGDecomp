@@ -230,6 +230,8 @@ inline int advancerequest(STREAMHEADERtag* stream)
 
 INCLUDE_ASM("realcore/file/cmn/stream", decbufferusage__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
+// Takes size bytes off the stream's buffer usage. When that drops it below the greedy level, the stream turns
+// greedy again and a running read goes back to the high priority.
 void decbufferusage(STREAMHEADERtag* stream, int size)
 {
     takeThreadLock(stream->mutex);
@@ -325,6 +327,7 @@ int parsechunks(STREAMHEADERtag* stream)
 
 INCLUDE_ASM("realcore/file/cmn/stream", opencallback__FiiPv);
 #ifdef SKIP_ASM
+// The request's file is open: starts to read it.
 void opencallback(int op, int result, void* data)
 {
     STREAMHEADERtag* stream = static_cast<STREAMHEADERtag*>(data);
@@ -386,6 +389,9 @@ void readcallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/stream", startnextrequest__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
+// Moves to the next request; with none left the stream goes idle. A request from memory restarts the stream at
+// offset 0. Any other starts at its offset: at once if its file is already open, and otherwise when it is (the old
+// file is closed first).
 void startnextrequest(STREAMHEADERtag* stream, int priority)
 {
     REQUESTSTRUCTtag* req;
@@ -853,6 +859,8 @@ extern "C" int STREAM_overhead(int requests, int filters, int taps)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setfilter);
 #ifdef SKIP_ASM
+// Sets filter number filternum (from 1) while the stream is idle: chunks whose type has these bits go to the tap.
+// Tap numbers -1 and -2 drop them. The last filter has to take every chunk, with a mask and value of 0.
 extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value, int tapnum)
 {
     STREAMHEADERtag* stream;
@@ -872,6 +880,7 @@ extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value,
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_destroy);
 #ifdef SKIP_ASM
+// Drops the stream's requests, waits for its read to stop, then frees its lock and closes its file.
 extern "C" void STREAM_destroy(int handle)
 {
     STREAMHEADERtag* stream;
@@ -893,6 +902,7 @@ extern "C" void STREAM_destroy(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setpriority);
 #ifdef SKIP_ASM
+// Sets the priorities that the stream reads with: high while it is greedy, or else low.
 extern "C" void STREAM_setpriority(int handle, int low, int high)
 {
     STREAMHEADERtag* stream;
@@ -907,6 +917,8 @@ extern "C" void STREAM_setpriority(int handle, int low, int high)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setgreedylevel);
 #ifdef SKIP_ASM
+// Sets the buffer usage below which the stream reads greedily, and switches the greedy state when the current
+// usage is on the other side of the new level.
 extern "C" void STREAM_setgreedylevel(int handle, int level)
 {
     STREAMHEADERtag* stream;
@@ -924,6 +936,7 @@ extern "C" void STREAM_setgreedylevel(int handle, int level)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setgreedystate);
 #ifdef SKIP_ASM
+// Makes the stream greedy or not; a read that is under way gets the high priority at once.
 extern "C" void STREAM_setgreedystate(int handle, int greedy)
 {
     STREAMHEADERtag* stream;
@@ -1012,6 +1025,7 @@ extern "C" int STREAM_queuemem(int handle, void* data, int size, int endType)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_gettable);
 #ifdef SKIP_ASM
+// How many bytes of the tap's chunks are in the buffer.
 extern "C" int STREAM_gettable(int handle)
 {
     STREAMHEADERtag* stream;
@@ -1038,6 +1052,7 @@ extern "C" int STREAM_state(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_isendofstream);
 #ifdef SKIP_ASM
+// Whether every request has been read and the tap has nothing left.
 extern "C" int STREAM_isendofstream(int handle)
 {
     STREAMHEADERtag* stream;
@@ -1068,6 +1083,7 @@ extern "C" int STREAM_buffersize(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_bufferusage);
 #ifdef SKIP_ASM
+// How many bytes of the buffer are in use.
 extern "C" int STREAM_bufferusage(int handle)
 {
     STREAMHEADERtag* stream;

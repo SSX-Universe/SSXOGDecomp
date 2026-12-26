@@ -460,6 +460,8 @@ extern "C" int SNDSTRM_create(SNDPLAYOPTS* opts, int requests, int packets, void
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRM_destroy);
 #ifdef SKIP_ASM
+// Drops the stream's requests and frees its channel. The file stream goes too, unless the stream was made on a tap
+// of somebody else's. The last one takes the streams' server away.
 extern "C" int SNDSTRM_destroy(int handle)
 {
     SNDSTREAMCHANNEL* stream;

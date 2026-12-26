@@ -163,6 +163,7 @@ extern "C" void* REAL__MEM_alloc(const char* name, int size, int flags)
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_free);
 #ifdef SKIP_ASM
+// Joins the block with a free block before and after it, then puts the result in its class's free list. Returns 1.
 extern "C" int REAL__MEM_free(void* data)
 {
     if (data) {

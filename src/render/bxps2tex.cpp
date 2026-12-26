@@ -276,6 +276,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
 
 INCLUDE_ASM("render/bxps2tex", AddLockedFrameTexture__10cPS2TexManiii);
 #ifdef SKIP_ASM
+// The two formats differ in the bytes of a texel, 2 and 4, and in what the GS calls them.
 int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 {
     ASSERT(LoadTextures);
@@ -366,6 +367,8 @@ void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
 
 INCLUDE_ASM("render/bxps2tex", AddClearPacket__10cPS2TexManiRC5tARGBRPUl);
 #ifdef SKIP_ASM
+// Writes a packet that fills a locked texture with a colour, then sets the scissor back to the texture less a
+// pixel at each side.
 void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned long*& packet)
 {
     ASSERT(textureId < NumTextures);
@@ -976,6 +979,7 @@ void cPS2TexMan::UpdateTextures()
 
 INCLUDE_ASM("render/bxps2tex", beginLoad__10cPS2TexMani);
 #ifdef SKIP_ASM
+// Allocates the list that the textures of a load are collected in.
 void cPS2TexMan::beginLoad(int flags)
 {
     ASSERT(!LoadTextures);
@@ -989,6 +993,7 @@ void cPS2TexMan::beginLoad(int flags)
 
 INCLUDE_ASM("render/bxps2tex", freeTextures__10cPS2TexMan);
 #ifdef SKIP_ASM
+// Frees the textures' memory and forgets the division of the GS memory.
 void cPS2TexMan::freeTextures()
 {
     for (int i = 0; i < NumTextures; i++) {
@@ -1051,6 +1056,8 @@ int cPS2TexMan::EvictBlock(int size, int skip)
 
 INCLUDE_ASM("render/bxps2tex", EvictSlot__10cPS2TexMani);
 #ifdef SKIP_ASM
+// A slot for a texture: a free one, or that of the texture with the lowest priority, which loses it. Never skip,
+// the slot that the other texture of a draw is in.
 int cPS2TexMan::EvictSlot(int skip)
 {
     int best = -1;
@@ -1196,6 +1203,7 @@ static inline unsigned long& scratchpad(int offset)
 
 INCLUDE_ASM("render/bxps2tex", UploadImage__10cPS2TexManii);
 #ifdef SKIP_ASM
+// Sends a texture's pixels to the GS memory at address at once, by a chain in the scratchpad.
 void cPS2TexMan::UploadImage(int textureId, int address)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1256,6 +1264,7 @@ void cPS2TexMan::UploadImage(int textureId, int address)
 
 INCLUDE_ASM("render/bxps2tex", AddUploadPacket__10cPS2TexManiRPUli);
 #ifdef SKIP_ASM
+// Writes a packet that sends a texture's pixels to the GS memory at an address.
 void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int value)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1321,6 +1330,7 @@ void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int valu
 
 INCLUDE_ASM("render/bxps2tex", AddClutUploadPacket__10cPS2TexManiRPUli);
 #ifdef SKIP_ASM
+// Writes a packet that sends a texture's palette, 16 by 16 colours of 32 bits, to the GS memory at an address.
 void cPS2TexMan::AddClutUploadPacket(int textureId, unsigned long*& packet, int value)
 {
     unsigned long* p = packet;
@@ -1435,6 +1445,8 @@ void cPS2DrawStateMan::ClearBuckets()
 
 INCLUDE_ASM("render/bxps2tex", SortDrawStates__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
+// Sorts the draw states by their 32-bit keys, the low 16 bits first and then the high ones. An entry has a state's
+// index above the 16 bits that it is sorted by.
 void cPS2DrawStateMan::SortDrawStates()
 {
     SORT_radix(NumSorted, SortKeys, SortTemp);
@@ -1448,6 +1460,7 @@ void cPS2DrawStateMan::SortDrawStates()
 
 INCLUDE_ASM("render/bxps2tex", SelectTexState__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
+// Finds the node of the current pair of textures, or adds one. The draw states hang below it.
 void cPS2DrawStateMan::SelectTexState()
 {
     ASSERT(CurrentTextureA >= -1 && CurrentTextureA < gPS2GraphicsMan.mTexMan->NumTextures);
@@ -1574,6 +1587,7 @@ void cPS2DrawStateMan::SetScissor(const tWindowRect* window)
 
 INCLUDE_ASM("render/bxps2tex", SetTextures__16cPS2DrawStateManii);
 #ifdef SKIP_ASM
+// The node of the pair is only looked for when something is drawn.
 void cPS2DrawStateMan::SetTextures(int textureA, int textureB)
 {
     if (CurrentTextureA != textureA || CurrentTextureB != textureB) {
@@ -2059,6 +2073,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
 
 INCLUDE_ASM("render/bxps2tex", WriteClamp__16cPS2DrawStateManiiRPUl);
 #ifdef SKIP_ASM
+// Writes a packet with a drawing context's CLAMP register: 1 clamps u and v, everything else repeats them.
 void cPS2DrawStateMan::WriteClamp(int mode, int context, unsigned long*& packet)
 {
     int reg;
@@ -2091,6 +2106,7 @@ void cPS2DrawStateMan::WriteClamp(int mode, int context, unsigned long*& packet)
 
 INCLUDE_ASM("render/bxps2tex", WriteZBuffer__16cPS2DrawStateManiiRPUl);
 #ifdef SKIP_ASM
+// Writes a packet with a drawing context's ZBUF register; mode 1 leaves the depth buffer as it is.
 void cPS2DrawStateMan::WriteZBuffer(int mode, int context, unsigned long*& packet)
 {
     int reg;

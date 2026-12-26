@@ -140,6 +140,7 @@ extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_close);
 #ifdef SKIP_ASM
+// Closes a device's file; the top byte of the handle is the device. Only a host file has to be closed.
 extern "C" int FILEDEV_close(int handle)
 {
     int device = handle >> 24;
@@ -180,6 +181,7 @@ extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_write);
 #ifdef SKIP_ASM
+// Writes to a file on the host (no device is looked at) and finishes the running operation. Returns 0.
 extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
 {
     fd &= 0xFFFFFF;
@@ -192,6 +194,7 @@ extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_getsize);
 #ifdef SKIP_ASM
+// The size of an open file; the top byte of the handle is the device.
 extern "C" int FILEDEV_getsize(int handle)
 {
     int size = 0;

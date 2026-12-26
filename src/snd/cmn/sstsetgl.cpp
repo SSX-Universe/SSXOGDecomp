@@ -6,6 +6,7 @@
 
 INCLUDE_ASM("snd/cmn/sstsetgl", SNDSTRM_setgreedylevel);
 #ifdef SKIP_ASM
+// Sets the greedy level of a stream's file stream.
 extern "C" int SNDSTRM_setgreedylevel(int handle, int level)
 {
     SNDSTREAMCHANNEL* stream;

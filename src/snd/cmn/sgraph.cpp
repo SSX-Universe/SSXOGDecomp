@@ -403,6 +403,7 @@ extern "C" int SNDGRAPH_jump(int index, int node, int mode)
 
 INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_destroy);
 #ifdef SKIP_ASM
+// Destroys a graph and its stream. The last one takes the graphs' server away too.
 extern "C" int SNDGRAPH_destroy(int index)
 {
     SNDGRAPH* graph;
@@ -448,6 +449,7 @@ extern "C" SNDGRAPH* SNDGRAPH_getgraph(int index)
 
 INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_ispieceover);
 #ifdef SKIP_ASM
+// Whether the piece that was started last is over, or everything left of it is already buffered.
 extern "C" int SNDGRAPH_ispieceover(SNDGRAPH* graph)
 {
     SNDREQUESTSTATUS status;

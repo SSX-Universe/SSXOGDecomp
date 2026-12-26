@@ -24,6 +24,8 @@ extern "C" int SNDI_fxrestore(int flags, int value, int type, int param1, int pa
 
 INCLUDE_ASM("snd/cmn/seffect", SNDI_fxbuslevel);
 #ifdef SKIP_ASM
+// Sets the levels of an effect bus that the flags select (all of them without any), and applies them to every
+// channel.
 extern "C" int SNDI_fxbuslevel(int flags, int value)
 {
     int bus = flags & ~FXFLAG_ALL;

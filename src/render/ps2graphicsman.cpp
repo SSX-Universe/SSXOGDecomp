@@ -236,6 +236,7 @@ void cPS2GraphicsMan::Purge()
 
 INCLUDE_ASM("render/ps2graphicsman", GetBufferBlocks__Fiiii);
 #ifdef SKIP_ASM
+// How many blocks of 256 bytes two frame buffers and a depth buffer of this size take.
 int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
 {
     int columns = (width + 0x3F) >> 6;
@@ -277,6 +278,7 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
 
 INCLUDE_ASM("render/ps2graphicsman", EnumerateDisplayModes__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
+// Names each mode "WxHxBPP (size k)".
 void cPS2GraphicsMan::EnumerateDisplayModes()
 {
     __typeof__("%dx%dx%d (%.2fk)")& format = "%dx%dx%d (%.2fk)";
@@ -771,6 +773,8 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
 
 INCLUDE_ASM("render/ps2graphicsman", CopyFrameBuffer__15cPS2GraphicsManiiiiii);
 #ifdef SKIP_ASM
+// Copies one of the buffers to another: 0 is the frame that is being drawn, 1 the one that is shown and 2 the
+// texture memory.
 int cPS2GraphicsMan::CopyFrameBuffer(int a, int b, int c, int d, int e, int f)
 {
     int first = 0;
@@ -1003,6 +1007,7 @@ void cPS2GraphicsMan::DrawFrame()
 
 INCLUDE_ASM("render/ps2graphicsman", LockFrameToTexture__15cPS2GraphicsMani);
 #ifdef SKIP_ASM
+// Points the GS at a texture so later drawing goes into it.
 void cPS2GraphicsMan::LockFrameToTexture(int index)
 {
     unsigned long* start = VifPtr;
@@ -1015,6 +1020,7 @@ void cPS2GraphicsMan::LockFrameToTexture(int index)
 
 INCLUDE_ASM("render/ps2graphicsman", ShadowClearLockTexture__15cPS2GraphicsManiRC5tARGB);
 #ifdef SKIP_ASM
+// Fills a locked texture with a colour.
 void cPS2GraphicsMan::ShadowClearLockTexture(int textureId, const tARGB& colour)
 {
     unsigned long* start = VifPtr;
@@ -1267,6 +1273,7 @@ void cPS2GraphicsMan::SetDrawLayer(int layer)
 
 INCLUDE_ASM("render/ps2graphicsman", SetAlphaSort__15cPS2GraphicsManii);
 #ifdef SKIP_ASM
+// Sets when transparent drawing is done: GM_ALPHASORT_..., and the key for GM_ALPHASORT_KEY.
 void cPS2GraphicsMan::SetAlphaSort(int a, int b)
 {
     if (State.AlphaSort != a || State.AlphaSortKey != b) {
@@ -1441,6 +1448,7 @@ void cPS2GraphicsMan::SetViewportWindow(float x, float y, float w, float h)
 
 INCLUDE_ASM("render/ps2graphicsman", ApplyView__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
+// Takes over the current view's matrix, works the products with the projections out and tells the draw states.
 void cPS2GraphicsMan::ApplyView()
 {
     ViewState.ViewMatrix = *gGraphicsMan.CurrentView;
@@ -2370,6 +2378,8 @@ static inline int projOutCode(const t4Vector& point, const cPS2GraphicsMan* draw
 
 INCLUDE_ASM("render/ps2graphicsman", DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
+// A sprite of size around position that faces the screen: skipped when both corners are outside the same side of
+// the clip bounds, otherwise a GS sprite (ST, RGBAQ and XYZ2, then ST and XYZ2) queued with the draw state.
 void cPS2GraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                    const t2Vector& uv1, const tARGB& colour)
 {
@@ -2624,6 +2634,7 @@ bool cPS2GraphicsMan::HasQueuedFlares()
 
 INCLUDE_ASM("render/ps2graphicsman", SetFlareView__15cPS2GraphicsMani);
 #ifdef SKIP_ASM
+// The flares that are queued from now on belong to this view, and are cut off at its edges.
 void cPS2GraphicsMan::SetFlareView(int view)
 {
     ASSERT(view < 2);

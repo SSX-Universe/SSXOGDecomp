@@ -358,6 +358,7 @@ cBxObjNode* cBucketMan::prev(cBxObjNode* node, const int bucket)
 
 INCLUDE_ASM("bx/bxobjnode", addfirst__10cBucketMani);
 #ifdef SKIP_ASM
+// The first of the nodes that were added since the last update, or 0.
 cBxObjNode* cBucketMan::addfirst(int bucket)
 {
     ASSERT(bucket >= 0 && bucket < NumBuckets);

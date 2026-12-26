@@ -83,6 +83,7 @@ extern "C" void MIX_create(MIXCONFIG* pmc)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_destroy);
 #ifdef SKIP_ASM
+// Frees the voices and the buffers.
 extern "C" void MIX_destroy(void)
 {
     int i;

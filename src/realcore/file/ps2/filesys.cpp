@@ -332,6 +332,7 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_setminpriority);
 #ifdef SKIP_ASM
+// Only operations whose priority number isn't above this one run. Starts one that now can.
 extern "C" void FILESYS_setminpriority(int priority)
 {
     gFileDevice.minpriority = priority;
@@ -573,6 +574,7 @@ extern "C" void FILESYSI_freehandle(HANDLE_def* handle)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_init);
 #ifdef SKIP_ASM
+// Allocates the file system's memory and sets it up. Returns 0 if it was already set up.
 extern "C" int FILESYS_init(int handles, int names, int ops)
 {
     if (gFileDevice.maxfileops == 0) {
@@ -585,6 +587,8 @@ extern "C" int FILESYS_init(int handles, int names, int ops)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_initadr);
 #ifdef SKIP_ASM
+// Sets the file system up in buffer (FILESYS_overhead bytes) for so many open files, file names and operations; 0
+// picks 8, 1000 and 32. Returns 1, or 0 if it was already set up.
 extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
 {
     int maxopen = handles != 0 ? handles : 8;
@@ -616,6 +620,7 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_overhead);
 #ifdef SKIP_ASM
+// The size of the memory that FILESYS_initadr needs for these numbers.
 extern "C" int FILESYS_overhead(int handles, int names, int ops)
 {
     if (handles == 0) {
@@ -633,6 +638,7 @@ extern "C" int FILESYS_overhead(int handles, int names, int ops)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_opstatus);
 #ifdef SKIP_ASM
+// FOPSTATUS_...; an id whose operation has been finished and used again is FOPSTATUS_INVALID.
 extern "C" int FILESYS_opstatus(int op)
 {
     OP_def* id = (OP_def*)&op;
@@ -760,6 +766,7 @@ int FILESYS_close(int handle, int priority, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_read);
 #ifdef SKIP_ASM
+// Queues a read of size bytes at offset, cut short at the end of the file.
 extern "C" int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata)
 {
     FILEOPERATION_def* fop = reserveop();
@@ -784,6 +791,7 @@ extern "C" int FILESYS_read(int handle, int offset, void* data, int size, int pr
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_write);
 #ifdef SKIP_ASM
+// Queues a write of size bytes at offset.
 extern "C" int FILESYS_write(int handle, int offset, void* data, int size, int priority, void* userdata)
 {
     FILEOPERATION_def* fop = reserveop();
@@ -807,6 +815,7 @@ extern "C" int FILESYS_write(int handle, int offset, void* data, int size, int p
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_size);
 #ifdef SKIP_ASM
+// Asks for an open file's size, which is known without reading.
 extern "C" int FILESYS_size(int handle, int priority, void* userdata)
 {
     FILEOPERATION_def* fop = reserveop();
@@ -827,6 +836,7 @@ extern "C" int FILESYS_size(int handle, int priority, void* userdata)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_null);
 #ifdef SKIP_ASM
+// Queues an operation that does nothing; handle isn't used.
 extern "C" int FILESYS_null(int handle, int priority, void* userdata)
 {
     FILEOPERATION_def* fop = reserveop();
@@ -885,6 +895,7 @@ void iFILESYS_CommandCompleteCallback(int success)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILE_perror);
 #ifdef SKIP_ASM
+// Empty in this build.
 extern "C" void iFILE_perror(FILEOPERATION_def* fop)
 {
 }

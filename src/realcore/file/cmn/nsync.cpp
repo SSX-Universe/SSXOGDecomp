@@ -191,6 +191,7 @@ extern "C" int FILE_unpacksize(const char* name)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILE_unpacksizez);
 #ifdef SKIP_ASM
+// A packed file's unpacked size, read from its first 128 bytes; 0 if it doesn't load.
 extern "C" int FILE_unpacksizez(const char* name)
 {
     char header[0x80];

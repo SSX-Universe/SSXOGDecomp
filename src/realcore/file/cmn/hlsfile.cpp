@@ -108,6 +108,7 @@ extern "C" int FILE_size(const char* name)
 
 INCLUDE_ASM("realcore/file/cmn/hlsfile", FILE_sizez);
 #ifdef SKIP_ASM
+// The z forms return 0 where the others abort the program.
 extern "C" int FILE_sizez(const char* name)
 {
     FILEREQUEST req;
@@ -193,6 +194,7 @@ extern "C" int FILE_scatterload(int count, const char** names, void** results, i
 
 INCLUDE_ASM("realcore/file/cmn/hlsfile", FILE_scatterloadz);
 #ifdef SKIP_ASM
+// Loads count files, each into memory of its own.
 extern "C" int FILE_scatterloadz(int count, const char** names, void** results, int flags)
 {
     SCATTERREQUEST req;
@@ -211,6 +213,7 @@ extern "C" int FILE_scatterloadz(int count, const char** names, void** results, 
 
 INCLUDE_ASM("realcore/file/cmn/hlsfile", FILE_loadbigheader);
 #ifdef SKIP_ASM
+// Loads only the header of a BIG archive, with the names and places of its members.
 extern "C" void* FILE_loadbigheader(const char* name, int flags)
 {
     FILEREQUEST req;

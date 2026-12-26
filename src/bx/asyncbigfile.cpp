@@ -124,6 +124,7 @@ void clearAsyncBigFileRequests()
 
 INCLUDE_ASM("bx/asyncbigfile", onArchiveOpened__FiiP13cAsyncBigFile);
 #ifdef SKIP_ASM
+// The file library's callback: the archive is open, so the requests that waited for it can start.
 void onArchiveOpened(int operation, int status, cAsyncBigFile* file)
 {
     // Placed only for the match: retail compares the flag twice where the order of the first stores is decided.

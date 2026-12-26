@@ -9,6 +9,7 @@ extern "C" char Vu1DrawSnowBox[];
 
 INCLUDE_ASM("render/ps2particle", RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter);
 #ifdef SKIP_ASM
+// Descriptive name: copies count quadwords into the packet.
 static inline void copyQuadwords(unsigned long*& dst, const unsigned long* src, int count)
 {
     for (int i = count - 1; i != -1; i--) {

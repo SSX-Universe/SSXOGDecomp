@@ -68,6 +68,7 @@ void appendText(unsigned short* dest, const unsigned short* src)
 
 INCLUDE_ASM("util/bxustr", formatText__FPUsPCUse);
 #ifdef SKIP_ASM
+// The sprintf for 16-bit characters.
 void formatText(unsigned short* dest, const unsigned short* format, ...)
 {
     va_list args;

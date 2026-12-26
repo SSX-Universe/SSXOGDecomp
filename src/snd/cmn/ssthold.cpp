@@ -6,6 +6,7 @@
 
 INCLUDE_ASM("snd/cmn/ssthold", SNDSTRM_modifyhold);
 #ifdef SKIP_ASM
+// Changes the hold time of a request.
 extern "C" int SNDSTRM_modifyhold(int handle, int hold)
 {
     int result = SNDERR_BADPARAM;

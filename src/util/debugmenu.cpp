@@ -70,6 +70,7 @@ cResolutionMenu::cResolutionMenu()
 
 INCLUDE_ASM("util/debugmenu", onGainFocus__15cResolutionMenuP8cMenuSys);
 #ifdef SKIP_ASM
+// Puts the focus on the mode that is in use.
 void cResolutionMenu::onGainFocus(cMenuSys* menuSys)
 {
     cMenu::onGainFocus(menuSys);
@@ -84,6 +85,7 @@ void cResolutionMenu::onGainFocus(cMenuSys* menuSys)
 
 INCLUDE_ASM("util/debugmenu", onCommand__15cResolutionMenuP9cMenuItemi);
 #ifdef SKIP_ASM
+// Changes to the mode, without the pads being read meanwhile, and closes the menu.
 tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
     gApplication.setReadsPads(0);
@@ -338,6 +340,8 @@ void cDebugMenu::onLoseFocus()
 
 INCLUDE_ASM("util/debugmenu", __16cSoundVolumeMenu);
 #ifdef SKIP_ASM
+// Only six of the twelve items are added: the ones for the MC, the characters' speech, the DSP, the bass, the
+// stereo mode and the language are made but never shown.
 cSoundVolumeMenu::cSoundVolumeMenu()
     : MusicVolumeItem(kSoundItem_MusicVolume, &MusicVolume, 0, 11, "Music Volume"), SFXVolumeItem(kSoundItem_SFXVolume, &SFXVolume, 0, 11, "SFX Volume"),
       PAVolumeItem(kSoundItem_PAVolume, &PAVolume, 0, 11, "PA Volume"), MCVolumeItem(3, &MCVolume, 0, 11, "MC Volume"),

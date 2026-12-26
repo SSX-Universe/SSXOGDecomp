@@ -97,6 +97,7 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_count);
 #ifdef SKIP_ASM
+// The number of members in a BIG archive's header; 0 when it isn't one.
 extern "C" int BIG_count(const void* data)
 {
     const char* header = static_cast<const char*>(data);
@@ -132,6 +133,7 @@ extern "C" char* BIG_name(const void* data, int index, char* buffer)
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_pointer);
 #ifdef SKIP_ASM
+// The address of a member by its number, when the whole archive is in memory; or null.
 extern "C" void* BIG_pointer(const void* data, int index)
 {
     int offset;
@@ -145,6 +147,7 @@ extern "C" void* BIG_pointer(const void* data, int index)
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_locate);
 #ifdef SKIP_ASM
+// The address of a member by its name, when the whole archive is in memory; or null.
 extern "C" void* BIG_locate(const void* data, const char* name)
 {
     int offset = 0;
@@ -158,6 +161,7 @@ extern "C" void* BIG_locate(const void* data, const char* name)
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_locateoffset);
 #ifdef SKIP_ASM
+// Where a member starts in the archive, by its name; 0 when it isn't there.
 extern "C" int BIG_locateoffset(const void* data, const char* name)
 {
     int offset = 0;
@@ -197,6 +201,7 @@ extern "C" void BIG_locatemany(const void* data, char* names, void** addresses)
 
 INCLUDE_ASM("realcore/file/cmn/locatbig", BIG_locateentry);
 #ifdef SKIP_ASM
+// The same as BIG_locateentryz.
 extern "C" char* BIG_locateentry(const void* data, const char* name, int index, int* offset, int* size)
 {
     return BIG_locateentryz(data, name, index, offset, size);

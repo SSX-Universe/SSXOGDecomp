@@ -219,6 +219,7 @@ void cPlayerShadow::AddShadow()
 
 INCLUDE_ASM("render/bxshadow", __13cPlayerShadow);
 #ifdef SKIP_ASM
+// With two players the shadows' textures are half as wide and high.
 cPlayerShadow::cPlayerShadow()
 {
     mLockTexture = -1;

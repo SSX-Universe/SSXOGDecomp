@@ -404,6 +404,7 @@ void cPS2BezierMan::InitTables(int tesselation)
 
 INCLUDE_ASM("render/ps2bezierman", FillBasisTable__13cPS2BezierManRPf);
 #ifdef SKIP_ASM
+// Adds (t^3, t^2, t, 1) for 8, 6 and 4 steps of t from 0 to 1: the rows of the patches' three sizes.
 void cPS2BezierMan::FillBasisTable(float*& table)
 {
     float* p = table;
@@ -463,6 +464,7 @@ void cPS2BezierMan::PurgePatchPool()
 
 INCLUDE_ASM("render/ps2bezierman", ClearPatches__13cPS2BezierMan);
 #ifdef SKIP_ASM
+// Empties the lists of patches that are to be drawn.
 void cPS2BezierMan::ClearPatches()
 {
     mNumPatches = 0;
@@ -480,6 +482,7 @@ void cPS2BezierMan::ClearPatches()
 
 INCLUDE_ASM("render/ps2bezierman", QueueProjectiveTexture__13cPS2BezierManPC8t4VectorPC11tDrawMatrixT2if);
 #ifdef SKIP_ASM
+// Adds a texture that is projected onto the patches, eight at most.
 void cPS2BezierMan::QueueProjectiveTexture(const t4Vector* vector, const tDrawMatrix* first, const tDrawMatrix* second,
                                   int index, float value)
 {
@@ -803,6 +806,7 @@ void bezierManFreeBlock(void* block)
 
 INCLUDE_ASM("render/ps2bezierman", bezierManFreeArray__FPv);
 #ifdef SKIP_ASM
+// Frees a block of whichever pool it is in, or of the library's heap.
 void bezierManFreeArray(void* block)
 {
     if (isInPool(&gMemPool, block)) {

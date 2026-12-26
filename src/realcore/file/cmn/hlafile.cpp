@@ -279,6 +279,8 @@ int ASYNCFILE_load(const char* name, int memtype)
 
 INCLUDE_ASM("realcore/file/cmn/hlafile", ASYNCFILE_loadat__FPCcPvi);
 #ifdef SKIP_ASM
+// Starts to load a file to address, maxsize bytes at most (0 for all). Returns the request's id, or 0 when there
+// is no free request or the open can't be queued.
 int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
 {
     REQUESTSTRUCTtag* req = queuefetch(&freequeue);

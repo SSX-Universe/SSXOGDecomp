@@ -63,6 +63,8 @@ static inline int playeroverhead(int packets)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDBANKI_getppatch);
 #ifdef SKIP_ASM
+// A bank's patch, or 0 when it has none with that number. The bank has the offset of each patch from the offset
+// itself.
 extern "C" void* SNDBANKI_getppatch(BANKVER5* header, int patch)
 {
     if (patch >= header->numpatches || header->patch[patch] == 0) {
@@ -317,6 +319,7 @@ extern "C" int SNDPKTPLAY_destroy(int chan)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_stop);
 #ifdef SKIP_ASM
+// Stops the sound and frees the lists of packets.
 extern "C" int SNDPKTPLAY_stop(int chan)
 {
     if (!sndgs.installed) {
@@ -360,6 +363,7 @@ extern "C" int SNDPKTPLAY_submitspace(int chan)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_framesoutstanding);
 #ifdef SKIP_ASM
+// The frames that are still to be played, those the driver has already taken included.
 extern "C" int SNDPKTPLAY_framesoutstanding(int chan)
 {
     if (!sndgs.installed) {
@@ -425,6 +429,7 @@ extern "C" int SNDPKTPLAYI_overhead(int packets)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDSTRMI_getrequestptr);
 #ifdef SKIP_ASM
+// The request with this handle, or 0 when there is none; the stream is the handle's low byte.
 extern "C" SNDSTREAMREQUEST* SNDSTRMI_getrequestptr(int request)
 {
     if (request >= 0) {

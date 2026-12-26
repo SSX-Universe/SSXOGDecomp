@@ -22,6 +22,8 @@ struct RSFSTATE {
 
 INCLUDE_ASM("snd/mix/sfrsf", SFILTER_rsf);
 #ifdef SKIP_ASM
+// Produces frames samples, resampling the source when the step isn't 1.0; temp takes the input. Returns frames, or
+// what the source returned when it had nothing.
 extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
