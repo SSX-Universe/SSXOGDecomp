@@ -4,6 +4,8 @@
 #include "synctask.h"
 #include "realtimer.h"
 
+#define MAXSYSTEMTASKS 16 // descriptive name
+
 // One slot of the synchronous task table. Size 0x10.
 struct SYNCTASK {
     /* 0x0 */ int (*func)(void);
@@ -12,7 +14,7 @@ struct SYNCTASK {
     /* 0xC */ int running; // set during the call, so a task can call SYNCTASK_run
 };
 
-static SYNCTASK systemtasksubs[16]; // the task table (SSX 3's systemtasksubs)
+static SYNCTASK systemtasksubs[MAXSYSTEMTASKS]; // the task table (SSX 3's systemtasksubs)
 extern int reentry;          // how many SYNCTASK_add calls are in progress (reentry)
 extern int lastsystemtask;          // the tick of the last SYNCTASK_run (lastsystemtask)
 #endif
@@ -53,7 +55,7 @@ extern "C" void SYNCTASK_add(int (*func)(void), int interval, int delay)
     // The count goes up and down again in a local: only this gives retail's code.
     int depth = reentry;
     skip = depth;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < MAXSYSTEMTASKS; i++) {
         if (systemtasksubs[i].func == func) {
             slot = i;
         } else if (systemtasksubs[i].func == 0 && slot == -1) {
@@ -81,9 +83,9 @@ extern "C" void SYNCTASK_del(int (*func)(void))
 {
     int i;
 
-    for (i = 0; i < 16 && systemtasksubs[i].func != func; i++) {
+    for (i = 0; i < MAXSYSTEMTASKS && systemtasksubs[i].func != func; i++) {
     }
-    if (i < 16 && systemtasksubs[i].func == func) {
+    if (i < MAXSYSTEMTASKS && systemtasksubs[i].func == func) {
         systemtasksubs[i].func = 0;
     }
 }

@@ -38,7 +38,7 @@ extern "C" void synctransfercallback(int op, int status, void* userdata)
     int size = FILESYS_completeop(op);
 
     io->fileop = 0;
-    if (status == 1) {
+    if (status == FOPSTATUS_DONE) {
         io->offset += size;
         io->buffer = static_cast<volatile char*>(io->buffer) + size;
         io->result += size;
@@ -50,8 +50,8 @@ extern "C" void synctransfercallback(int op, int status, void* userdata)
         if (io->amount <= 0) {
             return;
         }
-        if (io->amount > 0x8000) {
-            io->requested = 0x8000;
+        if (io->amount > FILEBLOCKSIZE) {
+            io->requested = FILEBLOCKSIZE;
         } else {
             io->requested = io->amount;
         }
@@ -74,7 +74,7 @@ extern "C" int FILESYS_opensync(const char* name, int mode, int priority, int* h
 
     if (op != 0) {
         FILESYS_waitop(op);
-        result = FILESYS_opstatus(op) == 1;
+        result = FILESYS_opstatus(op) == FOPSTATUS_DONE;
         *handle = FILESYS_completeop(op);
     } else {
         *handle = 0;
@@ -99,8 +99,8 @@ extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, in
     io.buffer = data;
     __typeof__(io.opfunc) opfunc = FILESYS_read;
     io.opfunc = opfunc;
-    if (io.requested > 0x8000) {
-        io.requested = 0x8000;
+    if (io.requested > FILEBLOCKSIZE) {
+        io.requested = FILEBLOCKSIZE;
     }
     int op = opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
     io.fileop = op;
@@ -129,8 +129,8 @@ extern "C" int FILESYS_writesync(int handle, int offset, void* data, int size, i
     io.buffer = data;
     __typeof__(io.opfunc) opfunc = FILESYS_write;
     io.opfunc = opfunc;
-    if (io.requested > 0x8000) {
-        io.requested = 0x8000;
+    if (io.requested > FILEBLOCKSIZE) {
+        io.requested = FILEBLOCKSIZE;
     }
     int op = opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
     io.fileop = op;
@@ -199,7 +199,7 @@ extern "C" int FILESYS_addbigsync(const char* name, int a1, int priority, int* h
 
     if (op != 0) {
         FILESYS_waitop(op);
-        result = FILESYS_opstatus(op) == 1;
+        result = FILESYS_opstatus(op) == FOPSTATUS_DONE;
         *handle = FILESYS_completeop(op);
     } else {
         *handle = 0;

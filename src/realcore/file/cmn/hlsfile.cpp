@@ -4,6 +4,8 @@
 #include "string.h"
 
 #ifdef SKIP_ASM
+
+#define BIGHEADERREAD 0xA90 // how much of a big file loadbigheaderatom reads first; descriptive name
 extern void* (*gFileLoadFilter)(void* data, const char* name, int flags); // what a loaded file is passed through, if set
 
 extern "C" {
@@ -19,7 +21,7 @@ extern "C" int loadfileatom(int priority, void* data)
     FILEREQUEST* req = static_cast<FILEREQUEST*>(data);
     int handle;
 
-    if (FILESYS_opensync(req->name, 1, priority, &handle)) {
+    if (FILESYS_opensync(req->name, FILEMODE_READ, priority, &handle)) {
         int pri = priority - 1;
         int size = FILESYS_sizesync(handle, pri);
         void* buffer = REAL__MEM_alloc(req->name, size, req->parm);
@@ -52,27 +54,27 @@ extern "C" int loadbigheaderatom(int priority, void* data)
     unsigned int size;
     char* full;
 
-    if (FILESYS_opensync(req->name, 1, priority, &handle)) {
+    if (FILESYS_opensync(req->name, FILEMODE_READ, priority, &handle)) {
         header = static_cast<char*>(REAL__MEM_alloc(req->name, 0xA90, req->parm));
         if (header != 0) {
-            FILESYS_readsync(handle, 0, header, 0xA90, priority - 1);
+            FILESYS_readsync(handle, 0, header, BIGHEADERREAD, priority - 1);
             if (!BIG_typeofheader(header)) {
                 REAL__MEM_free(header);
                 FILESYS_closesync(handle, priority - 1);
                 return 0;
             }
             size = BIG_sizeofheader(header);
-            if (size > 0xA90) {
+            if (size > BIGHEADERREAD) {
                 full = static_cast<char*>(REAL__MEM_alloc(req->name, size, req->parm));
                 if (full == 0) {
                     REAL__MEM_free(header);
                     FILESYS_closesync(handle, priority - 1);
                     return 0;
                 }
-                MEM_copy(full, header, 0xA90);
+                MEM_copy(full, header, BIGHEADERREAD);
                 REAL__MEM_free(header);
                 header = full;
-                FILESYS_readsync(handle, 0xA90, header + 0xA90, size - 0xA90, priority - 1);
+                FILESYS_readsync(handle, BIGHEADERREAD, header + BIGHEADERREAD, size - BIGHEADERREAD, priority - 1);
             }
             FILESYS_closesync(handle, priority - 1);
             return reinterpret_cast<int>(header);

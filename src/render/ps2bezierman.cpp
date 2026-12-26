@@ -59,14 +59,14 @@ static inline void writePatch(unsigned long* packet, int at, const tPatchEntry* 
     packet[at + 4] = 0x1000000000000000;
     packet[at + 5] = 0x5000000200000000;
     packet[at + 6] = 0x1000000000008001;
-    packet[at + 7] = 0xE;
+    packet[at + 7] = GIF_ADDRESS_DATA;
     // The light map's part of the texture, which its coordinates are kept inside.
     int u = EA::Math::floatToInt(entry->Patch->m_fMapScale[0] * 128.0f);
     int v = EA::Math::floatToInt(entry->Patch->m_fMapScale[1] * 128.0f);
     int size = EA::Math::floatToInt(entry->Patch->m_fMapScale[2] * 128.0f);
     packet[at + 8] = 0xA | static_cast<unsigned long>(u) << 4 | static_cast<unsigned long>(u + size - 1) << 14 |
                      static_cast<unsigned long>(v) << 24 | static_cast<unsigned long>(v + size - 1) << 34;
-    packet[at + 9] = 9;
+    packet[at + 9] = SCE_GS_CLAMP_2;
     packet[at + 10] = 0;
     packet[at + 11] = static_cast<unsigned long>(list->Programs[program] | 0x14000000) << 32;
 }
@@ -446,7 +446,7 @@ INCLUDE_ASM("render/ps2bezierman", InitPatchPool__13cPS2BezierMan);
 #ifdef SKIP_ASM
 void cPS2BezierMan::InitPatchPool()
 {
-    mPatchPool = new ("REND PATCH", 0) tPatchEntry[2048];
+    mPatchPool = new ("REND PATCH", 0) tPatchEntry[MAX_PATCHES];
     ClearPatches();
 }
 #endif
@@ -593,7 +593,7 @@ void cPS2BezierMan::drawQueued()
 {
     tPatchEntry* entry = 0;
     tPatchEntry* previous = 0;
-    int hits[8];
+    int hits[MAX_QUEUED_TEXTURES];
     int numHits = 0;
     int i = 0;
     int j = 0;
@@ -613,7 +613,7 @@ void cPS2BezierMan::drawQueued()
     lightMap = 0xFFFF;
     gPS2GraphicsMan.SetTextureClamp(0, 1);
     gPS2GraphicsMan.SetTextureClamp(1, 2);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < PATCHLIST_MIXED; i++) {
         tPatchList* list = &mLists[i];
         if (list->NumPatches) {
             gPS2GraphicsMan.SetVu1Program(list->Command, 0);
@@ -686,7 +686,7 @@ void cPS2BezierMan::drawQueued()
             }
         }
     }
-    tPatchList* list = &mLists[3];
+    tPatchList* list = &mLists[PATCHLIST_MIXED];
     if (list->NumPatches) {
         gPS2GraphicsMan.SetVu1Program(list->Command, 0);
         previous = 0;

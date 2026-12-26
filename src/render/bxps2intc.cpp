@@ -1,5 +1,6 @@
 #include "common.h"
 #include "eekernel.h"
+#include "eeregs.h"
 #include "render/ps2intc.h"
 #ifdef SKIP_ASM
 #include "eeasm.h"
@@ -17,9 +18,9 @@ INCLUDE_ASM("render/bxps2intc", addHandlers__8cPS2IntC);
 // Installs the VIF1 interrupt handler.
 void cPS2IntC::addHandlers()
 {
-    DisableIntc(5);
-    IntcHandlerId = AddIntcHandler(5, vif1IntcHandler, 0);
-    EnableIntc(5);
+    DisableIntc(INTC_VIF1);
+    IntcHandlerId = AddIntcHandler(INTC_VIF1, vif1IntcHandler, 0);
+    EnableIntc(INTC_VIF1);
 }
 #endif
 
@@ -28,8 +29,8 @@ INCLUDE_ASM("render/bxps2intc", removeHandlers__8cPS2IntC);
 // Removes it.
 void cPS2IntC::removeHandlers()
 {
-    DisableIntc(5);
-    RemoveIntcHandler(5, IntcHandlerId);
+    DisableIntc(INTC_VIF1);
+    RemoveIntcHandler(INTC_VIF1, IntcHandlerId);
 }
 #endif
 

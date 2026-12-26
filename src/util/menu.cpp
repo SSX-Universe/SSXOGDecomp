@@ -1066,10 +1066,10 @@ tMIR cIntMenuItem::input()
     }
 
     int dir;
-    if (getButtons(8)) {
+    if (getButtons(PAD_DPAD_LEFT)) {
         dir = -1;
     } else {
-        dir = getButtons(4) != 0;
+        dir = getButtons(PAD_DPAD_RIGHT) != 0;
     }
 
     if (dir == AccelDir) {
@@ -1148,7 +1148,7 @@ tMIR cFloatMenuItem::input()
         return result;
     }
 
-    float dir = getButtons(8) ? -1.0f : getButtons(4) ? 1.0f : 0.0f;
+    float dir = getButtons(PAD_DPAD_LEFT) ? -1.0f : getButtons(PAD_DPAD_RIGHT) ? 1.0f : 0.0f;
 
     if (dir == AccelDir) {
         AccelCount = AccelCount + 1.0f;
@@ -1225,7 +1225,7 @@ tMIR cAngleMenuItem::input()
         return result;
     }
 
-    float dir = getButtons(8) ? -1.0f : getButtons(4) ? 1.0f : 0.0f;
+    float dir = getButtons(PAD_DPAD_LEFT) ? -1.0f : getButtons(PAD_DPAD_RIGHT) ? 1.0f : 0.0f;
 
     if (dir == AccelDir) {
         AccelCount = AccelCount + 1.0f;

@@ -9,6 +9,8 @@
 #include "synctask.h"
 
 #ifdef SKIP_ASM
+
+#define ASYNCPRIORITY 100 // what the opens are queued with; the operations after them get one less. Descriptive name.
 // Asynchronous file loads and the unpacker dispatch.
 
 // An asynchronous load request (names from SSX 3 through SSX Tricky). Size 0x30.
@@ -266,7 +268,7 @@ int ASYNCFILE_load(const char* name, int memtype)
     req->callback = 0;
     req->foffset = 0;
     req->loadaddr = reinterpret_cast<char*>(1);
-    req->fop = FILESYS_open(name, 1, 100, req);
+    req->fop = FILESYS_open(name, FILEMODE_READ, ASYNCPRIORITY, req);
     if (req->fop == 0) {
         return 0;
     }
@@ -296,7 +298,7 @@ int ASYNCFILE_loadat(const char* name, void* address, int maxsize)
         req->readsize = 0x7FFFFFFF;
     }
     req->destaddr = static_cast<char*>(address);
-    req->fop = FILESYS_open(name, 1, 100, req);
+    req->fop = FILESYS_open(name, FILEMODE_READ, ASYNCPRIORITY, req);
     if (req->fop == 0) {
         return 0;
     }
@@ -325,7 +327,7 @@ int ASYNCFILE_read(int handle, int offset, void* data, int size)
     req->foffset = offset;
     req->readsize = size;
     req->destaddr = static_cast<char*>(data);
-    req->fop = FILESYS_read(handle, offset, data, size > 0x8000 ? 0x8000 : size, 100, req);
+    req->fop = FILESYS_read(handle, offset, data, size > FILEBLOCKSIZE ? FILEBLOCKSIZE : size, ASYNCPRIORITY, req);
     if (req->fop == 0) {
         return 0;
     }
@@ -455,7 +457,7 @@ extern "C" void loadreadcallback(int op, int result, void* data)
 
     req->bytesread += size;
     req->destaddr += size;
-    if (size < 0x8000 || req->cancelflag != 0) {
+    if (size < FILEBLOCKSIZE || req->cancelflag != 0) {
         req->fop = FILESYS_close(req->fhandle, 99, req);
         if (req->fop != 0) {
             FILESYS_callbackop(req->fop, loadclosecallback);
@@ -515,7 +517,7 @@ extern "C" void readfilereadcallback(int op, int result, void* data)
 
     req->bytesread += size;
     req->destaddr += size;
-    if (size < 0x8000 || req->cancelflag != 0) {
+    if (size < FILEBLOCKSIZE || req->cancelflag != 0) {
         finishrequest(req);
         req = 0;
     } else {

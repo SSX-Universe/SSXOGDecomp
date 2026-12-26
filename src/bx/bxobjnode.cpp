@@ -65,7 +65,7 @@ INCLUDE_ASM("bx/bxobjnode", __14cBxSortObjNodeii);
 // Dead nodes (type 5) are numbered separately from the others.
 cBxSortObjNode::cBxSortObjNode(const int bucket, const int type) : cBxTypeObjNode(bucket, type)
 {
-    if (type == 5) {
+    if (type == ATYPE_DEAD) {
         SortIndex = nextNoSortIndex();
     } else {
         SortIndex = nextSortIndex();

@@ -18,6 +18,11 @@
 #include "filesys_state.h"
 #include "filesys_internal.h"
 
+// Where to look for a file (type in the two functions that do it). Descriptive names.
+#define LOOKIN_DEVICE 1
+#define LOOKIN_ALLBIGS 2
+#define LOOKIN_ONEBIG 4 // the name says which
+
 extern int gHostReadPos; // and where its read position is
 extern const char* kDiscPrefix; // "cd:"
 extern const char* REAL_filedevice; // "host0:"
@@ -59,8 +64,8 @@ inline int finishop(int op)
             break;
         }
         break;
-    case -1:
-    case -2:
+    case FOPSTATUS_CANCELLED:
+    case FOPSTATUS_FAILED:
         if (fop->op.sep.type == FOPTYPE_open || fop->op.sep.type == FOPTYPE_addbig) {
             FILESYSI_freehandle(fop->handle);
         }
@@ -76,7 +81,7 @@ inline void setcallback(int op, void (*callback)(int, int, void*))
     FILEOPERATION_def* fop = &gFileDevice.oplist[((OP_def*)&op)->sep.index];
 
     fop->callback = callback;
-    if (fop->status != 0) {
+    if (fop->status != FOPSTATUS_PENDING) {
         callback(op, fop->status, fop->userdata);
     }
 }
@@ -92,7 +97,7 @@ inline int openfile(const char* name, int mode, int priority, void* userdata)
     fop->priority = priority;
     fop->handle = reservehandle();
     if (fop->handle == 0) {
-        fop->error = 2;
+        fop->error = FOPERROR_NOHANDLES;
         iFILE_perror(fop);
     }
     libc__strncpy(fop->handle->name, name, 0x40);
@@ -110,7 +115,7 @@ inline int closefile(int handle, int priority, void* userdata)
     fop->handle = reinterpret_cast<HANDLE_def*>(handle);
     while (big != 0) {
         if (big->handle == reinterpret_cast<HANDLE_def*>(handle)) {
-            fop->error = 3;
+            fop->error = FOPERROR_CLOSEBIG;
             iFILE_perror(fop);
             break;
         }
@@ -127,7 +132,7 @@ inline int readfile(int handle, int offset, void* data, int size, int priority, 
     fop->userdata = userdata;
     fop->priority = priority;
     if (handle == 0) {
-        fop->error = 6;
+        fop->error = FOPERROR_NOHANDLE;
         iFILE_perror(fop);
     }
     fop->handle = reinterpret_cast<HANDLE_def*>(handle);
@@ -241,8 +246,8 @@ extern "C" void bigopencallback(int op, int result, void* userdata)
     int priority = gFileDevice.oplist[((OP_def*)&op)->sep.index].priority;
     HANDLE_def* handle = reinterpret_cast<HANDLE_def*>(finishop(op));
 
-    if (result != 1) {
-        big->fop->error = 4;
+    if (result != FOPSTATUS_DONE) {
+        big->fop->error = FOPERROR_BIGNOTFOUND;
         iFILESYS_ExecCommand(big->fop);
         return;
     }
@@ -294,12 +299,12 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
     fop->priority = priority;
     fop->userdata = userdata;
     if (file->bigoffset != 0) {
-        fop->error = 1;
+        fop->error = FOPERROR_BIGFILE;
     }
     for (int i = 0; i < gFileDevice.maxopen; i++, open++) {
         if (open != 0 && open->bigoffset != 0 && open->info.pBig->handle == file) {
-            fop->status = -2;
-            fop->error = 1;
+            fop->status = FOPSTATUS_FAILED;
+            fop->error = FOPERROR_BIGFILE;
             break;
         }
     }
@@ -310,7 +315,7 @@ extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
         prev = big;
     }
     if (big == 0) {
-        fop->error = 1; // the original then unlinks and frees anyway
+        fop->error = FOPERROR_BIGFILE; // the original then unlinks and frees anyway
     }
     if (prev != 0) {
         prev->next = big->next;
@@ -341,16 +346,16 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_setcurrentpath);
 void FILESYS_setcurrentpath(const char* path)
 {
     if (libc__strncmp(path, kDiscPrefix, 3) == 0) {
-        if ((availablefilesystems & 3) == 2) {
+        if ((availablefilesystems & (FILESYSTEM_DISC | FILESYSTEM_HOST)) == FILESYSTEM_HOST) {
             return;
         }
-        currentfilesystem = 1;
+        currentfilesystem = FILESYSTEM_DISC;
         path += 3;
     } else if (libc__strncmp(path, REAL_filedevice, 6) == 0) {
-        if (!(availablefilesystems & 2)) {
+        if (!(availablefilesystems & FILESYSTEM_HOST)) {
             return;
         }
-        currentfilesystem = 2;
+        currentfilesystem = FILESYSTEM_HOST;
         path += 6;
     }
     libc__strcpy_newlib_(currentdirectory, path);
@@ -429,24 +434,24 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
         memberName[0] = 0;
         if (libc__strchr(command->handle->name, '|') != 0) {
             if (static_cast<unsigned char>(command->handle->name[0]) == '|') {
-                type = 2;
+                type = LOOKIN_ALLBIGS;
             } else {
                 int length = libc__strchr(command->handle->name, '|') - command->handle->name;
-                type = 4;
+                type = LOOKIN_ONEBIG;
                 bigName[0] = 0;
                 libc__strncpy(bigName, command->handle->name, length);
                 bigName[length] = 0;
             }
             libc__strcpy_newlib_(memberName, libc__strchr(command->handle->name, '|') + 1);
         } else {
-            type = 1;
-            if (command->value & 1) {
-                type |= 2;
+            type = LOOKIN_DEVICE;
+            if (command->value & FILEMODE_READ) {
+                type |= LOOKIN_ALLBIGS;
                 libc__strcpy_newlib_(memberName, command->handle->name);
             }
         }
         found = 0;
-        if (type & 1) {
+        if (type & LOOKIN_DEVICE) {
             if (FILEDEV_open(command->handle->name, command->value, &command->handle->info.fh) != 0) {
                 found = 1;
                 if (static_cast<int>(command->op.sep.type) == FOPTYPE_exist) {
@@ -456,10 +461,10 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
                 }
             }
         }
-        if (!found && (type & 6)) {
+        if (!found && (type & (LOOKIN_ALLBIGS | LOOKIN_ONEBIG))) {
             big = gFileDevice.bigfilelist;
             while (big != 0 && !found) {
-                if ((type & 4) && libc__strcmp(big->handle->name, bigName) != 0) {
+                if ((type & LOOKIN_ONEBIG) && libc__strcmp(big->handle->name, bigName) != 0) {
                     big = big->next;
                     continue;
                 }
@@ -571,7 +576,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_init);
 extern "C" int FILESYS_init(int handles, int names, int ops)
 {
     if (gFileDevice.maxfileops == 0) {
-        void* buffer = REAL__MEM_alloc("File Sys", FILESYS_overhead(handles, names, ops), 0x10);
+        void* buffer = REAL__MEM_alloc("File Sys", FILESYS_overhead(handles, names, ops), MEMF_FROMTOP);
         return FILESYS_initadr(handles, names, ops, buffer);
     }
     return 0;
@@ -632,7 +637,7 @@ extern "C" int FILESYS_opstatus(int op)
 {
     OP_def* id = (OP_def*)&op;
     if (id->sep.count != gFileDevice.oplist[id->sep.index].op.sep.count) {
-        return -3;
+        return FOPSTATUS_INVALID;
     }
     return gFileDevice.oplist[id->sep.index].status;
 }
@@ -661,7 +666,7 @@ void FILESYS_callbackop(int op, void (*callback)(int, int, void*))
 {
     FILEOPERATION_def* fop = &gFileDevice.oplist[((OP_def*)&op)->sep.index];
     fop->callback = callback;
-    if (fop->status != 0) {
+    if (fop->status != FOPSTATUS_PENDING) {
         callback(op, fop->status, fop->userdata);
     }
 }
@@ -693,15 +698,15 @@ int FILESYS_waitop(int op)
 {
     FILEOPERATION_def* fop = &gFileDevice.oplist[((OP_def*)&op)->sep.index];
     if (!OPVALID(op)) {
-        return -3;
+        return FOPSTATUS_INVALID;
     }
-    if (fop->status == 0) {
+    if (fop->status == FOPSTATUS_PENDING) {
         do {
             SYNCTASK_run(0);
             if (!OPVALID(op)) {
-                return -3;
+                return FOPSTATUS_INVALID;
             }
-        } while (fop->status == 0);
+        } while (fop->status == FOPSTATUS_PENDING);
     }
     return fop->status;
 }
@@ -727,7 +732,7 @@ int FILESYS_exists(const char* name, int priority, void* userdata)
     fop->priority = priority;
     fop->handle = reservehandle();
     if (fop->handle == 0) {
-        fop->error = 2;
+        fop->error = FOPERROR_NOHANDLES;
         iFILE_perror(fop);
     }
     libc__strncpy(fop->handle->name, name, 0x40);
@@ -762,7 +767,7 @@ extern "C" int FILESYS_read(int handle, int offset, void* data, int size, int pr
     fop->userdata = userdata;
     fop->priority = priority;
     if (handle == 0) {
-        fop->error = 6;
+        fop->error = FOPERROR_NOHANDLE;
         iFILE_perror(fop);
     }
     fop->handle = (HANDLE_def*)handle;
@@ -787,7 +792,7 @@ extern "C" int FILESYS_write(int handle, int offset, void* data, int size, int p
     fop->op.sep.type = FOPTYPE_write;
     fop->userdata = userdata;
     if (file == 0) {
-        fop->error = 6;
+        fop->error = FOPERROR_NOHANDLE;
         iFILE_perror(fop);
     }
     fop->handle = file;
@@ -811,7 +816,7 @@ extern "C" int FILESYS_size(int handle, int priority, void* userdata)
     fop->userdata = userdata;
     fop->priority = priority;
     if (file == 0) {
-        fop->error = 6;
+        fop->error = FOPERROR_NOHANDLE;
         iFILE_perror(fop);
     }
     fop->handle = file;
@@ -861,9 +866,9 @@ void iFILESYS_CommandCompleteCallback(int success)
     fop = const_cast<FILEOPERATION_def*>(gFileDevice.exec);
     if (fop != 0) {
         if (fop->cancelled) {
-            fop->status = -1;
+            fop->status = FOPSTATUS_CANCELLED;
         } else {
-            fop->status = success ? 1 : -2;
+            fop->status = success ? FOPSTATUS_DONE : FOPSTATUS_FAILED;
         }
         gFileDevice.exec = 0;
         if (fop->callback != 0) {

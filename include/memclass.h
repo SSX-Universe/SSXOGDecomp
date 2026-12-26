@@ -7,6 +7,19 @@
 #include "realmem.h"
 #include "string.h"
 
+// Descriptive name.
+#define NUMMEMCLASSES 16
+
+// The bits of MEMBLOCK::type beside the flags of the allocation (MEMF_... in realmem.h). Descriptive names.
+#define MEMTYPE_FREE 0x4000    // only in a block: it is in the free list
+#define MEMTYPE_SENTINEL 0x8000 // only in a block: one of the two at the ends of the class's memory
+
+// What a block starts with, two letters in memory. Descriptive names.
+#define MEMSIG_BLOCK 0x424D    // "MB": in use
+#define MEMSIG_FREE 0x4246     // "FB": in the free list
+#define MEMSIG_USED 0x424F     // "OB": just taken out of the free list
+#define MEMSIG_SENTINEL 0x4253 // "SB": an end block, or the free list's head
+
 // The header in front of every block a memory class hands out. Size 0x10.
 struct MEMBLOCK {
     /* 0x0 */ unsigned short signature; // 0x424D ("MB"), 0x424F while its state changes, 0x4253 for the two end blocks

@@ -189,7 +189,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
         int size = width * height * 2;
         int pages = (size + 0xFF) / 256;
-        LoadTextures[NumLoadTextures].TexelFormat = 2;
+        LoadTextures[NumLoadTextures].TexelFormat = SCE_GS_PSMCT16;
         LoadTextures[NumLoadTextures].Kind = kind;
         LoadTextures[NumLoadTextures].LodLCM = lcm;
         LoadTextures[NumLoadTextures].LodL = l;
@@ -214,7 +214,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
         int size = width * height * 4;
         int pages = (size + 0xFF) / 256;
-        LoadTextures[NumLoadTextures].TexelFormat = 0;
+        LoadTextures[NumLoadTextures].TexelFormat = SCE_GS_PSMCT32;
         LoadTextures[NumLoadTextures].Kind = kind;
         LoadTextures[NumLoadTextures].LodLCM = lcm;
         LoadTextures[NumLoadTextures].LodL = l;
@@ -232,7 +232,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         break;
     }
     case 4:
-        if (clutFormat == 1) {
+        if (clutFormat == GM_CLUT_ARGB8888) {
         libc__strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
@@ -289,7 +289,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
             LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
             int size = width * height * 2;
             int pages = (size + 0xFF) / 256;
-            LoadTextures[NumLoadTextures].TexelFormat = 2;
+            LoadTextures[NumLoadTextures].TexelFormat = SCE_GS_PSMCT16;
             LoadTextures[NumLoadTextures].Kind = GM_TEXTYPE_WINDOW;
             LoadTextures[NumLoadTextures].LodLCM = 1;
             LoadTextures[NumLoadTextures].LodL = 0;
@@ -314,7 +314,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
             LoadTextures[NumLoadTextures].HeightLog2 = sizeLog2(height);
             int size = width * height * 4;
             int pages = (size + 0xFF) / 256;
-            LoadTextures[NumLoadTextures].TexelFormat = 0;
+            LoadTextures[NumLoadTextures].TexelFormat = SCE_GS_PSMCT32;
             LoadTextures[NumLoadTextures].Kind = GM_TEXTYPE_WINDOW;
             LoadTextures[NumLoadTextures].LodLCM = 1;
             LoadTextures[NumLoadTextures].LodL = 0;
@@ -351,14 +351,14 @@ void cPS2TexMan::AddFrameTargetPacket(int textureId, unsigned long*& packet)
     p[1] = 0x1300000000000000;
     p[2] = 0x5000000400000000;
     p[3] = 0x1000000000008003;
-    p[4] = 0xE;
+    p[4] = GIF_ADDRESS_DATA;
     p[5] = static_cast<long>(block->Address >> 5) | (static_cast<long>(texture->Width >> 6) << 16) |
            (static_cast<long>(texture->TexelFormat) << 24);
-    p[6] = 0x4C;
+    p[6] = SCE_GS_FRAME_1;
     p[7] = (static_cast<long>(texture->Width - 1) << 16) | (static_cast<long>(texture->Height - 1) << 48);
-    p[8] = 0x40;
+    p[8] = SCE_GS_SCISSOR_1;
     p[9] = (0x800 - (texture->Width >> 1) << 4) | (static_cast<long>(0x800 - (texture->Height >> 1) << 4) << 32);
-    p[10] = 0x18;
+    p[10] = SCE_GS_XYOFFSET_1;
     p[0] = 0;
     packet = p + 11;
 }
@@ -396,10 +396,10 @@ void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned lon
     p[8] = static_cast<unsigned long>(((texture->Width >> 1) + 0x801) << 4) |
            (static_cast<unsigned long>(((texture->Height >> 1) + 0x801) << 4) << 16) | 0x100000000;
     p[9] = 0x1000000000008001;
-    p[10] = 0xE;
+    p[10] = GIF_ADDRESS_DATA;
     p[11] = 1 | (static_cast<unsigned long>(texture->Width - 2) << 16) | (static_cast<unsigned long>(1) << 32) |
             (static_cast<unsigned long>(texture->Height - 2) << 48);
-    p[12] = 0x40;
+    p[12] = SCE_GS_SCISSOR_1;
     packet = p + 13;
 }
 #endif
@@ -420,7 +420,7 @@ void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textu
     case 2:
         bytes = 2;
         break;
-    case 19:
+    case SCE_GS_PSMT8:
         bytes = 1;
         break;
     default:
@@ -438,7 +438,7 @@ void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textu
             Textures[textureId].Block = -1;
         }
     }
-    if (Textures[textureId].TexelFormat == 19) {
+    if (Textures[textureId].TexelFormat == SCE_GS_PSMT8) {
         const char* src = clut;
         char* dst = Textures[textureId].Palette;
         for (int n = 7; n >= 0; n--) {
@@ -523,7 +523,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     }
     int available;
     int blockAddress;
-    tPS2TexBucket* buckets = new ("Buckets", 0x10) tPS2TexBucket[NumTextures];
+    tPS2TexBucket* buckets = new ("Buckets", MEMF_FROMTOP) tPS2TexBucket[NumTextures];
     int numBuckets = 0;
     int slotSize = NumPalettes * 4;
     int used = 0;
@@ -551,18 +551,18 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                 buckets[j].Size = Textures[i].Size;
                 buckets[j].Flags = 0;
                 if (Textures[i].LockType == GM_TEXTYPE_LOCKED) {
-                    buckets[j].Flags = 0x21;
+                    buckets[j].Flags = BUCKET_LOCKED | BUCKET_RIDER;
                 } else if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
                     buckets[j].Flags = BUCKET_TARGET;
                 } else if (Textures[i].LockType == GM_TEXTYPE_LOCKED8H) {
                     ASSERT(Textures[i].TexelFormat == 0x13 || Textures[i].TexelFormat == 0x1B);
                     buckets[j].Flags |= BUCKET_LOCKED_HIGH8;
                 }
-                if (Textures[i].TexelFormat == 0x13) {
+                if (Textures[i].TexelFormat == SCE_GS_PSMT8) {
                     buckets[j].Flags |= BUCKET_8BIT;
                 }
-                if (Textures[i].TexelFormat == 0x1B) {
-                    Textures[i].TexelFormat = 0x13;
+                if (Textures[i].TexelFormat == SCE_GS_PSMT8H) {
+                    Textures[i].TexelFormat = SCE_GS_PSMT8;
                     buckets[j].Flags |= BUCKET_8BIT;
                 }
                 if (Textures[i].Kind == GM_TEXTYPE_LOCKED8H) {
@@ -574,18 +574,18 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             } else {
                 int flags = 0;
                 if (Textures[i].LockType == GM_TEXTYPE_LOCKED) {
-                    flags = 0x21;
+                    flags = BUCKET_LOCKED | BUCKET_RIDER;
                 } else if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
                     flags = BUCKET_TARGET;
                 } else if (Textures[i].LockType == GM_TEXTYPE_LOCKED8H) {
                     ASSERT(Textures[i].TexelFormat == 0x13 || Textures[i].TexelFormat == 0x1B);
                     flags = BUCKET_LOCKED_HIGH8;
                 }
-                if (Textures[i].TexelFormat == 0x13) {
+                if (Textures[i].TexelFormat == SCE_GS_PSMT8) {
                     flags |= BUCKET_8BIT;
                 }
-                if (Textures[i].TexelFormat == 0x1B) {
-                    Textures[i].TexelFormat = 0x13;
+                if (Textures[i].TexelFormat == SCE_GS_PSMT8H) {
+                    Textures[i].TexelFormat = SCE_GS_PSMT8;
                     flags |= BUCKET_8BIT;
                 }
                 if (Textures[i].Kind == GM_TEXTYPE_LOCKED8H) {
@@ -654,7 +654,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         float bestShare = 0.0f;
         int last = numBuckets - (buckets[numBuckets - 1].NumBlocks == 1);
         for (int i = 0; i < last; i++) {
-            if (buckets[i].NumBlocks > 1 && !(buckets[i].Flags & 0x17)) {
+            if (buckets[i].NumBlocks > 1 && !(buckets[i].Flags & BUCKET_FIXED)) {
                 int missing = 0;
                 float share = 0.0f;
                 for (int j = 0; j < numBuckets; j++) {
@@ -691,7 +691,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     // Moves the special buckets to the front.
     int numSpecial = 0;
     for (int i = 0; i < numBuckets; i++) {
-        if (buckets[i].Flags & 0x17) {
+        if (buckets[i].Flags & BUCKET_FIXED) {
             if (i > 0 && numSpecial < i) {
                 tPS2TexBucket bucket = buckets[i];
                 MEM_move(&buckets[1], &buckets[0], i * sizeof(tPS2TexBucket));
@@ -728,14 +728,14 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         BlockSizes[i].Count = buckets[i].NumBlocks;
         BlockSizes[i].Flags = 0;
         if (buckets[i].Flags & BUCKET_IN_HIGH8) {
-            BlockSizes[i].Flags = 2;
+            BlockSizes[i].Flags = BLOCKS_IN_HIGH8;
         }
         if (buckets[i].Flags & BUCKET_LOCKED) {
-            BlockSizes[i].Flags |= 4;
+            BlockSizes[i].Flags |= BLOCKS_LOCKED;
         } else if (buckets[i].Flags & BUCKET_LOCKED_HIGH8) {
-            BlockSizes[i].Flags |= 8;
+            BlockSizes[i].Flags |= BLOCKS_LOCKED_HIGH8;
         } else if (buckets[i].Flags & BUCKET_TARGET) {
-            BlockSizes[i].Flags |= 0x10;
+            BlockSizes[i].Flags |= BLOCKS_TARGET;
         }
         BlockSizes[i].Unknown10 = BlockSizes[i].Unknown0C = BlockSizes[i].First = &Blocks[index];
         tPS2TexBlock* first = BlockSizes[i].First;
@@ -798,14 +798,14 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     // Uploads the locked textures, and as many of the others as fit into the high 8 bits.
     int numLocked = NumLockedTextures;
     for (i = 0; i < NumBlockSizes; i++) {
-        if ((BlockSizes[i].Flags & 0xA) == 0xA) {
+        if ((BlockSizes[i].Flags & (BLOCKS_IN_HIGH8 | BLOCKS_LOCKED_HIGH8)) == (BLOCKS_IN_HIGH8 | BLOCKS_LOCKED_HIGH8)) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
                 for (j = 0; j < NumTextures; j++) {
                     if (Textures[j].Block < 0 && Textures[j].Size == BlockSizes[i].Size &&
                         Textures[j].TexelFormat == 0x13 && Textures[j].LockType == GM_TEXTYPE_LOCKED8H) {
                         block->Texture = j;
                         Textures[j].Block = block->Index;
-                        Textures[j].TexelFormat = 0x1B;
+                        Textures[j].TexelFormat = SCE_GS_PSMT8H;
                         UploadImage(j, block->Address);
                         numLocked--;
                         break;
@@ -815,7 +815,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         }
     }
     for (i = 0; i < NumBlockSizes; i++) {
-        if ((BlockSizes[i].Flags & 0xA) == 2) {
+        if ((BlockSizes[i].Flags & (BLOCKS_IN_HIGH8 | BLOCKS_LOCKED_HIGH8)) == BLOCKS_IN_HIGH8) {
             for (tPS2TexBlock* block = BlockSizes[i].First; block; block = block->Next) {
                 for (j = 0; j < NumTextures; j++) {
                     if (Textures[j].Block < 0 && Textures[j].Size == BlockSizes[i].Size &&
@@ -823,7 +823,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
                         Textures[j].Kind != GM_TEXTYPE_LOCKED8H) {
                         block->Texture = j;
                         Textures[j].Block = block->Index;
-                        Textures[j].TexelFormat = 0x1B;
+                        Textures[j].TexelFormat = SCE_GS_PSMT8H;
                         UploadImage(j, block->Address);
                         break;
                     }
@@ -835,7 +835,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         if (Textures[i].LockType == GM_TEXTYPE_WINDOW) {
             bool found = false;
             for (j = 0; j < NumBlockSizes && !found; j++) {
-                if ((BlockSizes[j].Flags & 0x10) && BlockSizes[j].Size == Textures[i].Size) {
+                if ((BlockSizes[j].Flags & BLOCKS_TARGET) && BlockSizes[j].Size == Textures[i].Size) {
                     for (tPS2TexBlock* block = BlockSizes[j].First; block; block = block->Next) {
                         if (block->Texture < 0) {
                             block->Texture = i;
@@ -851,7 +851,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         if (Textures[i].LockType == GM_TEXTYPE_LOCKED) {
             bool found = false;
             for (j = 0; j < NumBlockSizes && !found; j++) {
-                if ((BlockSizes[j].Flags & 4) && BlockSizes[j].Size == Textures[i].Size) {
+                if ((BlockSizes[j].Flags & BLOCKS_LOCKED) && BlockSizes[j].Size == Textures[i].Size) {
                     for (tPS2TexBlock* block = BlockSizes[j].First; block; block = block->Next) {
                         if (block->Texture < 0) {
                             block->Texture = i;
@@ -929,10 +929,10 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             case 2:
                 texture->NumMipLevels = 1;
                 switch (texture->TexelFormat) {
-                case 0x1B:
+                case SCE_GS_PSMT8H:
                     texture->MipKind = GM_TEXTYPE_DYNAMIC;
                     break;
-                case 0x13:
+                case SCE_GS_PSMT8:
                     texture->MipKind = GM_TEXTYPE_LOCKED;
                     break;
                 }
@@ -940,10 +940,10 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             case 1:
                 texture->NumMipLevels = 1;
                 switch (texture->TexelFormat) {
-                case 0x1B:
+                case SCE_GS_PSMT8H:
                     texture->MipKind = GM_TEXTYPE_DYNAMIC;
                     break;
-                case 0x13:
+                case SCE_GS_PSMT8:
                     texture->MipKind = GM_TEXTYPE_LOCKED;
                     break;
                 case 0:
@@ -1122,8 +1122,8 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
     }
     int palette;
     switch (texture->TexelFormat) {
-    case 0x13:
-    case 0x1B:
+    case SCE_GS_PSMT8:
+    case SCE_GS_PSMT8H:
         if (texture->Slot < 0) {
             texture->Slot = EvictSlot(otherSlot);
             Slots[texture->Slot].Texture = textureId;
@@ -1154,13 +1154,13 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
     unsigned long tex1;
     unsigned long miptbp;
     if (slot == 1) {
-        tex0 = 6;
-        tex1 = 0x14;
-        miptbp = 0x34;
+        tex0 = SCE_GS_TEX0_1;
+        tex1 = SCE_GS_TEX1_1;
+        miptbp = SCE_GS_MIPTBP1_1;
     } else {
-        tex0 = 7;
-        tex1 = 0x15;
-        miptbp = 0x35;
+        tex0 = SCE_GS_TEX0_2;
+        tex1 = SCE_GS_TEX1_2;
+        miptbp = SCE_GS_MIPTBP1_2;
     }
     int width = texture->Width;
     if (width < 64) {
@@ -1208,8 +1208,8 @@ void cPS2TexMan::UploadImage(int textureId, int address)
     case 2:
         bytes = 2;
         break;
-    case 19:
-    case 27:
+    case SCE_GS_PSMT8:
+    case SCE_GS_PSMT8H:
         bytes = 1;
         break;
     default:
@@ -1268,7 +1268,7 @@ void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int valu
     case 2:
         bytes = 2;
         break;
-    case 19:
+    case SCE_GS_PSMT8:
         bytes = 1;
         break;
     default:
@@ -1327,13 +1327,13 @@ void cPS2TexMan::AddClutUploadPacket(int textureId, unsigned long*& packet, int 
     *p++ = 0x10000007;
     p[2] = 0x5000004800000000;
     p[3] = 0x1000000000000004;
-    p[4] = 0xE;
+    p[4] = GIF_ADDRESS_DATA;
     p[5] = (static_cast<unsigned long>(value) << 32) | 0x1000000000000;
-    p[6] = 0x50;
-    p[8] = 0x51;
+    p[6] = SCE_GS_BITBLTBUF;
+    p[8] = SCE_GS_TRXPOS;
     p[9] = 0x1000000010;
-    p[10] = 0x52;
-    p[12] = 0x53;
+    p[10] = SCE_GS_TRXREG;
+    p[12] = SCE_GS_TRXDIR;
     p[13] = 0x800000000000040;
     p[0] = 0;
     p[1] = 0;
@@ -1346,9 +1346,9 @@ void cPS2TexMan::AddClutUploadPacket(int textureId, unsigned long*& packet, int 
     p[17] = 0x10000002;
     p[18] = 0;
     p[19] = 0x1000000000008001;
-    p[20] = 0xE;
+    p[20] = GIF_ADDRESS_DATA;
     p[21] = 0;
-    p[22] = 0x3F;
+    p[22] = SCE_GS_TEXFLUSH;
     packet = p + 23;
 }
 #endif
@@ -1358,9 +1358,9 @@ INCLUDE_ASM("render/bxps2tex", Init__16cPS2DrawStateMan);
 void cPS2DrawStateMan::Init()
 {
     NumTexStates = 0;
-    TexStates = new ("Texture State Pool", 0) tTexStateNode[0x800];
+    TexStates = new ("Texture State Pool", 0) tTexStateNode[MAX_TEX_STATES];
     NumDrawStates = 0;
-    DrawStates = new ("Draw State Pool", 0) tDrawStateNode[0x1000];
+    DrawStates = new ("Draw State Pool", 0) tDrawStateNode[MAX_DRAW_STATES];
     Clear();
 }
 #endif
@@ -1403,13 +1403,13 @@ INCLUDE_ASM("render/bxps2tex", SetDefaultState__16cPS2DrawStateManP12tRenderStat
 #ifdef SKIP_ASM
 void cPS2DrawStateMan::SetDefaultState(tRenderState* state)
 {
-    state->AlphaSort = 0;
+    state->AlphaSort = GM_ALPHASORT_FIRST;
     state->AlphaSortKey = 0;
     state->DrawLayer = 3;
     state->Shader = SHADER_NONE;
     state->Program = VU1PROGRAM_DEFAULT;
-    state->TextureClamp1 = 0;
-    state->BlendMode1 = 0;
+    state->TextureClamp1 = GM_CLAMP_REPEAT;
+    state->BlendMode1 = GM_BLEND_OPAQUE;
     state->DepthMask1 = 0;
     state->DepthTest1 = GM_DEPTHTEST_GEQUAL;
     state->AlphaTest1 = 2;
@@ -1903,15 +1903,15 @@ void cPS2DrawStateMan::WriteScissor(int window, unsigned long*& packet)
     p[1] = 0;
     p[2] = 0x5000000300000000;
     p[3] = 0x1000000000008002;
-    p[4] = 0xE;
+    p[4] = GIF_ADDRESS_DATA;
     p[5] = Windows[window].X | (static_cast<unsigned long>(Windows[window].X + (Windows[window].W - 1)) << 16) |
             (static_cast<unsigned long>(Windows[window].Y) << 32) |
             (static_cast<unsigned long>(Windows[window].Y + (Windows[window].H - 1)) << 48);
-    p[6] = 0x40;
+    p[6] = SCE_GS_SCISSOR_1;
     p[7] = Windows[window].X | (static_cast<unsigned long>(Windows[window].X + (Windows[window].W - 1)) << 16) |
             (static_cast<unsigned long>(Windows[window].Y) << 32) |
             (static_cast<unsigned long>(Windows[window].Y + (Windows[window].H - 1)) << 48);
-    p[8] = 0x41;
+    p[8] = SCE_GS_SCISSOR_2;
     packet = p + 9;
 }
 #endif
@@ -1923,14 +1923,14 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
     int reg;
     switch (context) {
     default:
-        reg = 0x42;
+        reg = SCE_GS_ALPHA_1;
         ASSERT(0);
         break;
     case 1:
-        reg = 0x42;
+        reg = SCE_GS_ALPHA_1;
         break;
     case 2:
-        reg = 0x43;
+        reg = SCE_GS_ALPHA_2;
         break;
     }
     switch (mode) {
@@ -1941,7 +1941,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x2A;
         p[6] = reg;
         packet = p + 7;
@@ -1954,7 +1954,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x44;
         p[6] = reg;
         packet = p + 7;
@@ -1967,7 +1967,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x46;
         p[6] = reg;
         packet = p + 7;
@@ -1980,7 +1980,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x49;
         p[6] = reg;
         packet = p + 7;
@@ -1993,7 +1993,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x48;
         p[6] = reg;
         packet = p + 7;
@@ -2006,7 +2006,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x81;
         p[6] = reg;
         packet = p + 7;
@@ -2019,7 +2019,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x42;
         p[6] = reg;
         packet = p + 7;
@@ -2032,7 +2032,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x89;
         p[6] = reg;
         packet = p + 7;
@@ -2045,7 +2045,7 @@ void cPS2DrawStateMan::WriteAlpha(int mode, int context, unsigned long*& packet)
         p[1] = 0;
         p[2] = 0x5000000200000000;
         p[3] = 0x1000000000008001;
-        p[4] = 0xE;
+        p[4] = GIF_ADDRESS_DATA;
         p[5] = 0x6A;
         p[6] = reg;
         packet = p + 7;
@@ -2080,7 +2080,7 @@ void cPS2DrawStateMan::WriteClamp(int mode, int context, unsigned long*& packet)
     p[1] = 0;
     p[2] = 0x5000000200000000;
     p[3] = 0x1000000000008001;
-    p[4] = 0xE;
+    p[4] = GIF_ADDRESS_DATA;
     packet = p + 5;
     // The GS's CLAMP register: how u and v wrap, then the region's lowest u.
     *packet++ = static_cast<unsigned long>(mode == 1 ? 1 : 0) | (static_cast<unsigned long>(mode == 1 ? 1 : 0) << 2) |
@@ -2096,14 +2096,14 @@ void cPS2DrawStateMan::WriteZBuffer(int mode, int context, unsigned long*& packe
     int reg;
     switch (context) {
     default:
-        reg = 0x4E;
+        reg = SCE_GS_ZBUF_1;
         ASSERT(0);
         break;
     case 1:
-        reg = 0x4E;
+        reg = SCE_GS_ZBUF_1;
         break;
     case 2:
-        reg = 0x4F;
+        reg = SCE_GS_ZBUF_2;
         break;
     }
     unsigned long* p = packet;
@@ -2112,7 +2112,7 @@ void cPS2DrawStateMan::WriteZBuffer(int mode, int context, unsigned long*& packe
     p[1] = 0;
     p[2] = 0x5000000200000000;
     p[3] = 0x1000000000008001;
-    p[4] = 0xE;
+    p[4] = GIF_ADDRESS_DATA;
     unsigned long value = ZBufferPage | (static_cast<unsigned long>(ZBufferFormat - 0x30) << 24);
     packet = p + 6;
     if (mode == 1) {
@@ -2132,27 +2132,27 @@ void cPS2DrawStateMan::WriteTest(int depthTest, int alphaTest, int context, floa
     int reg;
     switch (context) {
     default:
-        reg = 0x47;
+        reg = SCE_GS_TEST_1;
         ASSERT(0);
         break;
     case 1:
-        reg = 0x47;
+        reg = SCE_GS_TEST_1;
         break;
     case 2:
-        reg = 0x48;
+        reg = SCE_GS_TEST_2;
         break;
     }
     int alphaMethod;
     switch (alphaTest) {
     case 1:
-        alphaMethod = 2;
+        alphaMethod = SCE_GS_ALPHA_LESS;
         break;
     case 2:
-        alphaMethod = 6;
+        alphaMethod = SCE_GS_ALPHA_GREATER;
         break;
     case 0:
     default:
-        alphaMethod = 1;
+        alphaMethod = SCE_GS_ALPHA_ALWAYS;
         break;
     }
     unsigned long* p = packet;
@@ -2161,18 +2161,18 @@ void cPS2DrawStateMan::WriteTest(int depthTest, int alphaTest, int context, floa
     p[1] = 0;
     p[2] = 0x5000000200000000;
     p[3] = 0x1000000000008001;
-    p[4] = 0xE;
+    p[4] = GIF_ADDRESS_DATA;
     packet = p + 5;
-    int depthMethod = 1;
+    int depthMethod = SCE_GS_DEPTH_ALWAYS;
     switch (depthTest) {
     case 0:
-        depthMethod = 3;
+        depthMethod = SCE_GS_DEPTH_GREATER;
         break;
     case 1:
-        depthMethod = 2;
+        depthMethod = SCE_GS_DEPTH_GEQUAL;
         break;
     case 2:
-        depthMethod = 1;
+        depthMethod = SCE_GS_DEPTH_ALWAYS;
         break;
     }
     *packet++ = 1 | (static_cast<unsigned long>(alphaMethod) << 1) |
@@ -2198,6 +2198,13 @@ static inline void addVectors(unsigned long*& packet, const void* vectors, int c
     }
 }
 
+// How much of a shader's setup goes to VU1 (descriptive names).
+enum tVu1Setup {
+    kVu1Setup_Program,      // all of it: the program, its constants and the view
+    kVu1Setup_View,         // the program is there already: only the view, and the microprogram
+    kVu1Setup_Microprogram, // only the call of the microprogram
+};
+
 // SSX Tricky's source with this game's programs; shader 8 sends no world matrix here.
 // Adds what a patch shader needs to the packet. Stage 0 calls its VU1 program and sends the clip matrix with the
 // shader's constants, stage 1 sends the matrix again for another view, stage 2 only calls the microprogram (8 and 9).
@@ -2210,7 +2217,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
         break;
     case 3:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader3Program)) << 32) | 0x50000000;
             p[0] = 0;
@@ -2236,7 +2243,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             scale[2] = 128;
             scale[3] = 128;
             p[19] = 0x302E400000008000;
-            p[20] = 0x412;
+            p[20] = GIF_ST_RGBAQ_XYZF;
             p[21] = 0x312E400000008000;
             p[22] = 0x412;
             p[23] = 0x302EC00000008000;
@@ -2251,7 +2258,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = q + 1;
             break;
         }
-        case 1: {
+        case kVu1Setup_View: {
             unsigned long* p = packet;
             *p++ = 0x10000007;
             p[0] = 0;
@@ -2272,13 +2279,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 15;
             break;
         }
-        case 2:
+        case kVu1Setup_Microprogram:
             break;
         }
         break;
     case 2:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader2Program)) << 32) | 0x50000000;
             p[0] = 0;
@@ -2304,7 +2311,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             scale[2] = 128;
             scale[3] = 128;
             p[19] = 0x302E400000008000;
-            p[20] = 0x412;
+            p[20] = GIF_ST_RGBAQ_XYZF;
             p[21] = 0x312E400000008000;
             p[22] = 0x412;
             p[23] = 0x302EC00000008000;
@@ -2319,7 +2326,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = q + 1;
             break;
         }
-        case 1: {
+        case kVu1Setup_View: {
             unsigned long* p = packet;
             *p++ = 0x10000007;
             p[0] = 0;
@@ -2340,13 +2347,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 15;
             break;
         }
-        case 2:
+        case kVu1Setup_Microprogram:
             break;
         }
         break;
     case 1:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader1Program)) << 32) | 0x50000000;
             p[0] = 0;
@@ -2372,7 +2379,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             scale[2] = 128;
             scale[3] = 128;
             p[19] = 0x302E400000008000;
-            p[20] = 0x412;
+            p[20] = GIF_ST_RGBAQ_XYZF;
             p[21] = 0x312E400000008000;
             p[22] = 0x412;
             p[23] = 0x302EC00000008000;
@@ -2387,7 +2394,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = q + 1;
             break;
         }
-        case 1: {
+        case kVu1Setup_View: {
             unsigned long* p = packet;
             *p++ = 0x10000007;
             p[0] = 0;
@@ -2408,13 +2415,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 15;
             break;
         }
-        case 2:
+        case kVu1Setup_Microprogram:
             break;
         }
         break;
     case 4:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader4Program)) << 32) | 0x50000000;
             p[0] = 0;
@@ -2440,7 +2447,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             scale[2] = 128;
             scale[3] = 128;
             p[19] = 0x302E400000008000;
-            p[20] = 0x412;
+            p[20] = GIF_ST_RGBAQ_XYZF;
             p[21] = 0x312E400000008000;
             p[22] = 0x412;
             p[23] = 0x302EC00000008000;
@@ -2455,7 +2462,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = q + 1;
             break;
         }
-        case 1: {
+        case kVu1Setup_View: {
             unsigned long* p = packet;
             *p++ = 0x10000007;
             p[0] = 0;
@@ -2476,13 +2483,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 15;
             break;
         }
-        case 2:
+        case kVu1Setup_Microprogram:
             break;
         }
         break;
     case 5:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader5Program)) << 32) | 0x50000000;
             p[0] = 0;
@@ -2515,7 +2522,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 27;
             break;
         }
-        case 1: {
+        case kVu1Setup_View: {
             unsigned long* p = packet;
             *p++ = 0x10000007;
             p[0] = 0;
@@ -2536,13 +2543,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             packet = p + 15;
             break;
         }
-        case 2:
+        case kVu1Setup_Microprogram:
             break;
         }
         break;
     case 6:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader6Program)) << 32) | 0x50000000;
             float x = view.ProjMatrix.M[0][0];
@@ -2564,7 +2571,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             addVectors(packet, &projection, 1);
             break;
         }
-        case 1: {
+        case kVu1Setup_View: {
             unsigned long* p = packet;
             *p++ = 0x10000008;
             float x = view.ProjMatrix.M[0][0];
@@ -2584,13 +2591,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             addVectors(packet, &projection, 1);
             break;
         }
-        case 2:
+        case kVu1Setup_Microprogram:
             break;
         }
         break;
     case 7:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader7Program)) << 32) | 0x50000000;
             float x = view.ProjMatrix.M[0][0];
@@ -2612,7 +2619,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             addVectors(packet, &projection, 1);
             break;
         }
-        case 1: {
+        case kVu1Setup_View: {
             unsigned long* p = packet;
             *p++ = 0x10000008;
             float x = view.ProjMatrix.M[0][0];
@@ -2632,13 +2639,13 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             addVectors(packet, &projection, 1);
             break;
         }
-        case 2:
+        case kVu1Setup_Microprogram:
             break;
         }
         break;
     case 8:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader8Program)) << 32) | 0x50000000;
             p[0] = 0;
@@ -2677,7 +2684,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             }
             break;
         }
-        case 1: {
+        case kVu1Setup_View: {
             unsigned long* p = packet;
             *p++ = 0x10000007;
             p[0] = 0;
@@ -2704,7 +2711,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             }
             break;
         }
-        case 2:
+        case kVu1Setup_Microprogram:
             if (microprogram) {
                 unsigned long* q = packet;
                 *q++ = (static_cast<unsigned long>(static_cast<unsigned int>(microprogram)) << 32) | 0x50000000;
@@ -2716,7 +2723,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
         break;
     case 9:
         switch (stage) {
-        case 0: {
+        case kVu1Setup_Program: {
             unsigned long* p = packet;
             *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader8Program)) << 32) | 0x50000000;
             p[0] = 0;
@@ -2739,7 +2746,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             }
             break;
         }
-        case 1:
+        case kVu1Setup_View:
             if (microprogram) {
                 unsigned long* q = packet;
                 *q++ = (static_cast<unsigned long>(static_cast<unsigned int>(microprogram)) << 32) | 0x50000000;
@@ -2747,7 +2754,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
                 packet = q + 1;
             }
             break;
-        case 2:
+        case kVu1Setup_Microprogram:
             if (microprogram) {
                 unsigned long* q = packet;
                 *q++ = (static_cast<unsigned long>(static_cast<unsigned int>(microprogram)) << 32) | 0x50000000;

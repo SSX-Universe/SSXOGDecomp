@@ -2,6 +2,13 @@
 #include "huff.h"
 #include "memfill.h"
 
+// The bits of the encoder's options. Descriptive names.
+#define HUFFOPT_CLUE 1       // an unused byte value may stand for a run
+#define HUFFOPT_RUNCLUES 2   // and more of them for runs of a certain length
+#define HUFFOPT_DELTACLUES 4 // and some for a byte's difference from the one before
+#define HUFFOPT_TREE 8       // codes from the tree, not all of 8 bits
+#define HUFFOPT_FORCECLUE 32 // take the rarest byte value if none is unused
+
 // EA Canada's Huffman codec (the encoder half). The same code is in the C&C Generals source release
 // (Compression/EAC/huffencode.cpp); this version takes (source, size, dest, opts) and allocates with
 // the library allocator (memfill.h).
@@ -420,7 +427,7 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
     /* force a clue byte */
 
-    if (opt & 32) {
+    if (opt & HUFFOPT_FORCECLUE) {
         if (!EC->clues) {
             EC->clues = 1;
             EC->clue = i3;
@@ -429,15 +436,15 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
     /* disable & split clue bytes */
 
-    if ((~opt) & 2) {
+    if ((~opt) & HUFFOPT_RUNCLUES) {
         if (EC->clues>1) {
             EC->clues = 1;
         }
-        if ((~opt) & 1) {
+        if ((~opt) & HUFFOPT_CLUE) {
             EC->clues = 0;
         }
     }
-    if ((~opt) & 4) {
+    if ((~opt) & HUFFOPT_DELTACLUES) {
         EC->dclues = 0;
     } else {
         if (EC->dclues > 10) {
@@ -633,7 +640,7 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
     /* force a clue byte */
 
-    if (opt & 32) {
+    if (opt & HUFFOPT_FORCECLUE) {
         ++EC->count[EC->clue];
     }
 
@@ -695,7 +702,7 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
     /* if huffman inhibited make all codes 8 bits */
 
-    if ((~opt) & 8) {
+    if ((~opt) & HUFFOPT_TREE) {
         i1 = 8;
         for (i=0; i<HUFFCODES; ++i) {
             EC->bitsarray[i] = i1;
@@ -949,7 +956,7 @@ int HUFF_packfile(HuffEncodeContext* EC, HUFFMemStruct* infile, HUFFMemStruct* o
     EC->workpattern = 0;
     EC->plen = 0;
 
-    opt = 57;
+    opt = HUFFOPT_CLUE | HUFFOPT_TREE | 16 | HUFFOPT_FORCECLUE;
 
     HUFF_analysis(EC, opt, chainsaw);
 

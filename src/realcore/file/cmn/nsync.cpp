@@ -215,7 +215,7 @@ INCLUDE_ASM("realcore/file/cmn/nsync", FILE_loadinto);
 // Loads a file into the caller's buffer, unpacking it when it is packed; returns the bytes copied.
 extern "C" int FILE_loadinto(const char* name, void* dest, int maxsize)
 {
-    void* block = FILE_loadz(name, 0x10);
+    void* block = FILE_loadz(name, MEMF_FROMTOP);
 
     if (block == 0) {
         return 0;
@@ -223,7 +223,7 @@ extern "C" int FILE_loadinto(const char* name, void* dest, int maxsize)
     int size = MEM_size(block);
     int unpacked = FILE_unpacksizebytype(block);
     if (size > 0 && unpacked > 0) {
-        void* out = REAL__MEM_alloc(name, unpacked, 0x10);
+        void* out = REAL__MEM_alloc(name, unpacked, MEMF_FROMTOP);
         if (out != 0 && !FILE_unpack(block, out)) {
             REAL__MEM_free(out);
             out = 0;
@@ -250,7 +250,7 @@ INCLUDE_ASM("realcore/file/cmn/nsync", func_00237278);
 // The same as FILE_loadinto.
 extern "C" int func_00237278(const char* name, void* dest, int maxsize)
 {
-    void* block = FILE_loadz(name, 0x10);
+    void* block = FILE_loadz(name, MEMF_FROMTOP);
 
     if (block == 0) {
         return 0;
@@ -258,7 +258,7 @@ extern "C" int func_00237278(const char* name, void* dest, int maxsize)
     int size = MEM_size(block);
     int unpacked = FILE_unpacksizebytype(block);
     if (size > 0 && unpacked > 0) {
-        void* out = REAL__MEM_alloc(name, unpacked, 0x10);
+        void* out = REAL__MEM_alloc(name, unpacked, MEMF_FROMTOP);
         if (out != 0 && !FILE_unpack(block, out)) {
             REAL__MEM_free(out);
             out = 0;

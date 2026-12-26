@@ -9,6 +9,10 @@
 #include "intersect/aifwddiff.h" // tPatchRecord
 #include "render/graphicsman.h" // tDrawMatrix
 
+// Descriptive names: how many patches a frame can have, and how many textures QueueProjectiveTexture can keep.
+#define MAX_PATCHES 2048
+#define MAX_QUEUED_TEXTURES 8
+
 // An entry of the queue at 0x40 (QueueProjectiveTexture's arguments).
 struct tQueuedEntry {
     /* 0x00 */ t4Vector Vector;

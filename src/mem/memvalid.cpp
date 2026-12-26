@@ -32,14 +32,14 @@ extern "C" int MEM_checkblock(MEMBLOCK* block)
     int valid = 0;
     FREEBLOCK* free;
 
-    if (block->signature == 0x4253) {
-        if (block->type & 0x8000) {
+    if (block->signature == MEMSIG_SENTINEL) {
+        if (block->type & MEMTYPE_SENTINEL) {
             valid = 2;
         } else {
             gHeapCheckError = 2;
         }
-    } else if (block->signature == 0x4246) {
-        if (block->type & 0x4000) {
+    } else if (block->signature == MEMSIG_FREE) {
+        if (block->type & MEMTYPE_FREE) {
             free = reinterpret_cast<FREEBLOCK*>(block)->nextfree;
             valid = checkfreelink(free);
             if (valid) {
@@ -47,8 +47,8 @@ extern "C" int MEM_checkblock(MEMBLOCK* block)
                 valid = checkfreelink(free);
             }
         }
-    } else if (block->signature == 0x424D) {
-        if (block->type & 0x200) {
+    } else if (block->signature == MEMSIG_BLOCK) {
+        if (block->type & MEMF_ENDMARK) {
             if (getm(reinterpret_cast<char*>(block) + (block->size + sizeof(MEMBLOCK)), 4) == 0x42454E44) {
                 valid = 1;
             } else {
@@ -71,21 +71,21 @@ static inline int checklinks(MEMBLOCK* block)
 {
     int valid = 0;
 
-    if (block->signature == 0x4253) {
-        if (block->type & 0x8000) {
+    if (block->signature == MEMSIG_SENTINEL) {
+        if (block->type & MEMTYPE_SENTINEL) {
             valid = 2;
         } else {
             gHeapCheckError = 2;
         }
-    } else if (block->signature == 0x4246) {
-        if (block->type & 0x4000) {
+    } else if (block->signature == MEMSIG_FREE) {
+        if (block->type & MEMTYPE_FREE) {
             FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(block);
             valid = free->nextfree->prevfree == free && free->prevfree->nextfree == free;
             if (!valid) {
                 gHeapCheckError = 5;
             }
         }
-    } else if (block->signature == 0x424D) {
+    } else if (block->signature == MEMSIG_BLOCK) {
         valid = block->next->prev == block && block->prev->next == block;
         if (!valid) {
             gHeapCheckError = 5;
@@ -104,11 +104,11 @@ static inline int checkfreelist(FREEBLOCK* block)
 
     do {
         block = block->nextfree;
-    } while (block->signature == 0x4246 && (block->type & 0x4000));
-    if (block->signature == 0x4253) {
+    } while (block->signature == MEMSIG_FREE && (block->type & MEMTYPE_FREE));
+    if (block->signature == MEMSIG_SENTINEL) {
         do {
             block = block->prevfree;
-        } while (block->signature == 0x4246 && (block->type & 0x4000));
+        } while (block->signature == MEMSIG_FREE && (block->type & MEMTYPE_FREE));
         valid = block == head;
     }
     if (!valid) {
@@ -120,7 +120,7 @@ static inline int checkfreelist(FREEBLOCK* block)
 // Walks a class's blocks and free list; 0 when something doesn't link up.
 extern "C" int MEM_validateclass(int classID)
 {
-    MEMCLASS* mem = memclass[classID & 0xF];
+    MEMCLASS* mem = memclass[classID & MEMF_CLASS];
     int valid;
 
     if (mem->mutex) {

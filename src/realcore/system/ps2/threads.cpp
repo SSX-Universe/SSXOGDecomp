@@ -7,12 +7,14 @@
 #include "realtimer.h"
 #include "synctask.h"
 
+#define MAXSLEEPERS 256 // descriptive name
+
 // Descriptive name: a sleeping thread (THREAD_yieldticks).
 struct tSleeper {
     /* 0x0 */ int tick; // when to wake it, or 0 for a free slot
     /* 0x4 */ int thread;
 };
-extern tSleeper gSleepers[256];
+extern tSleeper gSleepers[MAXSLEEPERS];
 extern int gMainThreadId;   // the main thread's id
 extern int threadmutex;   // the lock of gSleepers
 extern void* gEndedThreadStack; // the stack of the last thread that ended, until THREAD_freeendedstack frees it
@@ -175,7 +177,7 @@ extern "C" int THREAD_createparam(void (*entry)(void* arg), void* arg, int stack
     if (stackSize == 0) {
         stackSize = 0x2000;
     }
-    void* stack = REAL__MEM_alloc("Thread stack", stackSize, 0x10);
+    void* stack = REAL__MEM_alloc("Thread stack", stackSize, MEMF_FROMTOP);
     param.entry = entry;
     param.gpReg = &_gp;
     param.stack = stack;

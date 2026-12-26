@@ -102,13 +102,13 @@ INCLUDE_ASM("render/particleman", addSlot__12cParticleManPC17tParticleSettings);
 #ifdef SKIP_ASM
 int cParticleMan::addSlot(const tParticleSettings* settings)
 {
-    if (ActiveSlots >= 12) {
+    if (ActiveSlots >= MAX_PARTICLE_SLOTS) {
         return -1;
     }
     ActiveSlots++;
     int index = -1;
     int i;
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < MAX_PARTICLE_SLOTS; i++) {
         if (!Slots[i].Active) {
             index = i;
             break;
@@ -131,7 +131,7 @@ tParticleSettings* cParticleMan::getSettings(int index)
     ASSERT(index >= 0 && index < 12);
     ASSERT(Slots[index].Active == 1);
     // Retail accepts 12 here, although addSlot only allocates indices 0 through 11.
-    if (index < 0 || index > 12 || !Slots[index].Active) {
+    if (index < 0 || index > MAX_PARTICLE_SLOTS || !Slots[index].Active) {
         return 0;
     }
     return &Slots[index].Settings;
@@ -297,7 +297,7 @@ void cParticleMan::render()
         gGraphicsMan.SetAlphaSort(2, 0);
         gGraphicsMan.SetPixelTest(0, 0, 0.08f);
         gGraphicsMan.SetDepthMask(1);
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < MAX_PARTICLE_SLOTS; i++) {
             if (Slots[i].Active) {
                 renderSlot(i);
             }

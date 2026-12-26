@@ -5,6 +5,9 @@
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 
+// Descriptive names.
+#define MAX_PARTICLE_SLOTS 12
+
 // The allocation labelled "dynamic particles" holds 250 linked records of 0x80 bytes.
 // Descriptive names, the members' too, from what updateSlot does with them.
 struct tDynamicParticle {

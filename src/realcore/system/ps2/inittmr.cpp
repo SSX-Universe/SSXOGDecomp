@@ -6,7 +6,20 @@
 #include "realthread.h"
 #include "realtimer.h"
 
-extern void (*tmrsub[8])(void);
+#define MAXTIMERSUBS 8 // descriptive name
+
+// EE timer 1. Its mode register: the clock, and bits to count (CUE), to interrupt when the count is T1_COMP (CMPE), and
+// that say it did (EQUF).
+#define TIMER_BUSCLOCK 0
+#define TIMER_BUSCLOCK16 1  // a 16th of it
+#define TIMER_BUSCLOCK256 2 // a 256th
+#define TIMER_CUE 0x80
+#define TIMER_CMPE 0x100
+#define TIMER_EQUF 0x400
+#define BUSCLOCK 147456000 // Hz
+#define INTC_TIMER1 10
+
+extern void (*tmrsub[MAXTIMERSUBS])(void);
 extern "C" void savefloatregisters(unsigned long* registers); // saves the FPU registers
 extern "C" void loadfloatregs(unsigned long* registers); // restores them
 
@@ -36,22 +49,22 @@ int REAL__inittimer(int hz)
             if (hz < 196) {
                 uSecTime = (0x8CA00 + hz / 2) / hz;
                 TIMERhz = 0x8CA00 / uSecTime;
-                clock = 2;
+                clock = TIMER_BUSCLOCK256;
             } else {
                 uSecTime = (0x8CA000 + hz / 2) / hz;
                 TIMERhz = 0x8CA000 / uSecTime;
-                clock = 1;
+                clock = TIMER_BUSCLOCK16;
             }
         } else {
-            uSecTime = (0x8CA0000 + hz / 2) / hz;
-            TIMERhz = 0x8CA0000 / uSecTime;
-            clock = 0;
+            uSecTime = (BUSCLOCK + hz / 2) / hz;
+            TIMERhz = BUSCLOCK / uSecTime;
+            clock = TIMER_BUSCLOCK;
         }
         T1_COUNT = 0;
         T1_COMP = uSecTime;
-        T1_MODE = clock | 0x180;
+        T1_MODE = clock | TIMER_CMPE | TIMER_CUE;
         AddIntcHandler(10, tmrint, 0);
-        EnableIntc(10);
+        EnableIntc(INTC_TIMER1);
         hTimerId = 1;
         REAL_addexit(TIMER_restore);
     }
@@ -66,7 +79,7 @@ void TIMER_restore(void)
     if (hTimerId != 0) {
         hTimerId = 0;
         T1_MODE = 0;
-        DisableIntc(10);
+        DisableIntc(INTC_TIMER1);
         RemoveIntcHandler(10, reinterpret_cast<int>(tmrint));
     }
 }
@@ -115,10 +128,10 @@ int tmrint(int cause)
     TMR_SAVE_FPR(31, registers[31]);
     T1_COMP = uSecTime + T1_COMP - T1_COUNT;
     T1_COUNT = 0;
-    T1_MODE |= 0x400;
+    T1_MODE |= TIMER_EQUF;
     ticks++;
     libticks++;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < MAXTIMERSUBS; i++) {
         if (tmrsub[i] != 0) {
             tmrsub[i]();
         }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "filesys.h"
+#include "realmem.h"
 #include "render/font.h"
 
 // cFont's constructors, loader and purge (SSX Tricky's _Unknown/tu_0019C788); the rest of the class is render/font,
@@ -39,7 +40,7 @@ INCLUDE_ASM("render/fontload", loadFont__5cFontPCci);
 void cFont::loadFont(const char* fileName, int memFlags)
 {
     MemFlags = memFlags;
-    char* data = static_cast<char*>(REAL__loadfileadr_(fileName, memFlags ? 0 : 0x10));
+    char* data = static_cast<char*>(REAL__loadfileadr_(fileName, memFlags ? 0 : MEMF_FROMTOP));
     linkFont(data, 0, 0);
     delete[] data;
     ScaleY = ScaleX = 1.0f;

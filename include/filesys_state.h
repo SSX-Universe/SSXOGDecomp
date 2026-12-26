@@ -3,6 +3,20 @@
 #ifndef FILESYS_STATE_H
 #define FILESYS_STATE_H
 
+// FILEOPERATION_def::status, and what FILESYS_opstatus and FILESYS_waitop return. Descriptive names.
+#define FOPSTATUS_PENDING 0
+#define FOPSTATUS_DONE 1
+#define FOPSTATUS_CANCELLED -1
+#define FOPSTATUS_FAILED -2
+#define FOPSTATUS_INVALID -3 // only returned: not an operation, or one that has been completed
+
+// FILEOPERATION_def::error. Descriptive names.
+#define FOPERROR_BIGFILE 1      // FILESYS_delbig: not a big file, or a file in it is open
+#define FOPERROR_NOHANDLES 2    // too many open files
+#define FOPERROR_CLOSEBIG 3     // FILESYS_close: a big file's own handle
+#define FOPERROR_BIGNOTFOUND 4  // FILESYS_addbig: the open failed
+#define FOPERROR_NOHANDLE 6     // a null handle
+
 // The file system's own types and internal calls (realcore/file/ps2/filesys.cpp). Names from SSX 3; the layouts are
 // Tricky's.
 

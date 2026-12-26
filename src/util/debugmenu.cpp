@@ -221,8 +221,8 @@ INCLUDE_ASM("util/debugmenu", __16cGameOptionsMenu);
 #ifdef SKIP_ASM
 cGameOptionsMenu::cGameOptionsMenu()
     : Title("Game Options"), Space(10), GameRateItem(-1, &gApplication.GameRate, 0.01f, 1.0f, "Game Rate:"),
-      AIPausedItem(0, &AIPaused, "AI Paused:", "On", "Off"), EndRankItem(1, &EndRank, 1, 6, "End Race: User Rank"),
-      EndGameItem(2, "Force End Game", 0)
+      AIPausedItem(kGameItem_AIPaused, &AIPaused, "AI Paused:", "On", "Off"), EndRankItem(kGameItem_EndRank, &EndRank, 1, 6, "End Race: User Rank"),
+      EndGameItem(kGameItem_EndGame, "Force End Game", 0)
 {
     AIPaused = gApplication.getGame()->isPaused();
     EndRank = 1;
@@ -240,7 +240,7 @@ INCLUDE_ASM("util/debugmenu", onCommand__16cGameOptionsMenuP9cMenuItemi);
 #ifdef SKIP_ASM
 tMIR cGameOptionsMenu::onCommand(cMenuItem* item, int command)
 {
-    if (item->ID == 2) {
+    if (item->ID == kGameItem_EndGame) {
         gApplication.getGame()->AI->finishRace(EndRank - 1);
         return MIR_ExitMenu;
     }
@@ -252,7 +252,7 @@ INCLUDE_ASM("util/debugmenu", onChange__16cGameOptionsMenuP9cMenuItem);
 #ifdef SKIP_ASM
 void cGameOptionsMenu::onChange(cMenuItem* item)
 {
-    if (item->ID == 0) {
+    if (item->ID == kGameItem_AIPaused) {
         gApplication.getGame()->AIPaused = AIPaused;
     }
 }

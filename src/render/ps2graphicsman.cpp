@@ -20,6 +20,9 @@
 #include "render/ps2graphicsman.h"
 #include "stdio.h"
 
+// Descriptive name: the GS has 4 MB, in blocks of 256 bytes.
+#define GS_MEMORY_BLOCKS 0x4000
+
 extern "C" {
 void DisableDmac(int cause);
 void RemoveDmacHandler(int channel, int id);
@@ -77,7 +80,7 @@ static inline int clipBox(const t4Vector& min, const t4Vector& max, const t4Matr
     int vi1;
     int vi2;
     vu0Micro320(min, max, matrix, vi1, vi2);
-    int result = 1;
+    int result = GM_CLIPCODE_OUTSIDE;
     if (vi2 == 0) {
         result = vi1 != 0 ? 2 : 0;
     }
@@ -117,7 +120,7 @@ void cPS2GraphicsMan::Init()
     NetMatrixValid = 0;
     TextureSet = 0;
 
-    char* vif = new ("VifBuff", 0) char[0x198F80 * 2 + 0x40];
+    char* vif = new ("VifBuff", 0) char[VIF_BUFFER_SIZE * 2 + 0x40];
     VifBuffMem = vif;
     CurrentVifBuf = 0;
     char* base = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(vif) + 0x7F) & ~0x7F);
@@ -128,31 +131,31 @@ void cPS2GraphicsMan::Init()
     InitFlareQueues();
 
     *D_STAT = 0xA006;
-    *D1_CHCR = 0x81;
-    *D2_CHCR = 0x81;
+    *D1_CHCR = CHCR_TAG_INTERRUPT | CHCR_FROM_MEMORY;
+    *D2_CHCR = CHCR_TAG_INTERRUPT | CHCR_FROM_MEMORY;
     *GIF_CTRL = 1;
     *VIF1_FBRST = 9;
     *VIF1_ERR = 0;
     for (int i = 0; i < 10000; i++) {
     }
-    unsigned int scratchpad = 0x70000000;
+    unsigned int scratchpad = SCRATCHPAD;
     SPR_REG(scratchpad)[0] = 0;
     SPR_REG(0x70000000)[1] = 0;
-    while (*D1_CHCR & 0x100) {
+    while (*D1_CHCR & DMA_BUSY) {
     }
     *D1_MADR = (scratchpad & 0x0FFFFFFF) | 0x80000000; // the empty tag above, sent from the scratchpad
     *D1_QWC = 1;
-    *D1_CHCR = 0x101;
-    while (*D1_CHCR & 0x100) {
+    *D1_CHCR = DMA_BUSY | CHCR_FROM_MEMORY;
+    while (*D1_CHCR & DMA_BUSY) {
     }
-    while (*D2_CHCR & 0x100) {
+    while (*D2_CHCR & DMA_BUSY) {
     }
-    while (*VIF1_STAT & 0x1F000003) {
+    while (*VIF1_STAT & VIF1_BUSY) {
     }
-    while ((*GS_CSR & 0xC000) != 0x4000) {
+    while ((*GS_CSR & GS_CSR_FIFO) != GS_CSR_FIFO_EMPTY) {
     }
 
-    KickState = 0;
+    KickState = KICK_IDLE;
     VifBufState[0] = VIFBUF_FREE;
     VifBufState[1] = VIFBUF_FREE;
     ActiveVifBuf = -1;
@@ -179,12 +182,12 @@ void cPS2GraphicsMan::Init()
     thread.attr = 0;
     thread.option = 0;
     ThreadId = CreateThread(&thread);
-    DisableIntc(2);
-    IntcHandlerId = AddIntcHandler2(2, GSInterruptHandler, 0, this);
-    EnableIntc(2);
-    DisableDmac(1);
+    DisableIntc(INTC_VBLANK_START);
+    IntcHandlerId = AddIntcHandler2(INTC_VBLANK_START, GSInterruptHandler, 0, this);
+    EnableIntc(INTC_VBLANK_START);
+    DisableDmac(DMAC_VIF1);
     DmacHandlerId = AddDmacHandler2(1, DMAInterruptHandler, 0, this);
-    EnableDmac(1);
+    EnableDmac(DMAC_VIF1);
     StartThread(ThreadId, this);
 
     EnumerateDisplayModes();
@@ -211,9 +214,9 @@ INCLUDE_ASM("render/ps2graphicsman", Purge__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::Purge()
 {
-    DisableIntc(2);
-    RemoveIntcHandler(2, IntcHandlerId);
-    DisableDmac(1);
+    DisableIntc(INTC_VBLANK_START);
+    RemoveIntcHandler(INTC_VBLANK_START, IntcHandlerId);
+    DisableDmac(DMAC_VIF1);
     RemoveDmacHandler(0, DmacHandlerId);
     TerminateThread(ThreadId);
     DeleteThread(ThreadId);
@@ -241,14 +244,14 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
     switch (frameFormat) {
     case 0x00:
     case 0x01:
-    case 0x30:
-    case 0x31:
+    case SCE_GS_PSMZ32:
+    case SCE_GS_PSMZ24:
         frame = columns * ((height + 0x1F) >> 5);
         break;
     case 0x02:
-    case 0x0A:
-    case 0x32:
-    case 0x3A:
+    case SCE_GS_PSMCT16S:
+    case SCE_GS_PSMZ16:
+    case SCE_GS_PSMZ16S:
         frame = columns * ((height + 0x3F) >> 6);
         break;
     default:
@@ -256,12 +259,12 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat)
         break;
     }
     switch (zFormat) {
-    case 0x30:
-    case 0x31:
+    case SCE_GS_PSMZ32:
+    case SCE_GS_PSMZ24:
         depth = columns * ((height + 0x1F) >> 5);
         break;
-    case 0x32:
-    case 0x3A:
+    case SCE_GS_PSMZ16:
+    case SCE_GS_PSMZ16S:
         depth = columns * ((height + 0x3F) >> 6);
         break;
     default:
@@ -281,7 +284,7 @@ void cPS2GraphicsMan::EnumerateDisplayModes()
     DisplayModes = modes;
     for (int i = 0; i < NumDisplayModes; i++) {
         sprintf(modes[i].Name, format, modes[i].FrameWidth, modes[i].FrameHeight,
-                modes[i].FramePSM == 2 ? 0x10 : (modes[i].FramePSM == 1 ? 0x18 : 0x20),
+                modes[i].FramePSM == SCE_GS_PSMCT16 ? 16 : (modes[i].FramePSM == SCE_GS_PSMCT24 ? 24 : 32),
 static_cast<float>(GetBufferBlocks(modes[i].FrameWidth, modes[i].FrameHeight, modes[i].FramePSM,
                                    modes[i].ZPSM) << 8) / 1024.0f);
     }
@@ -353,17 +356,17 @@ int cPS2GraphicsMan::IsZFormatCompatible(int frameFormat, int zFormat)
     switch (frameFormat) {
     case 0x00:
     case 0x01:
-    case 0x0A:
-    case 0x30:
-    case 0x31:
-    case 0x3A:
-        if (zFormat == 0x30 || zFormat == 0x31 || zFormat == 0x3A) {
+    case SCE_GS_PSMCT16S:
+    case SCE_GS_PSMZ32:
+    case SCE_GS_PSMZ24:
+    case SCE_GS_PSMZ16S:
+        if (zFormat == SCE_GS_PSMZ32 || zFormat == SCE_GS_PSMZ24 || zFormat == SCE_GS_PSMZ16S) {
             return 1;
         }
         break;
     case 0x02:
-    case 0x32:
-        if (zFormat == 0x32) {
+    case SCE_GS_PSMZ16:
+        if (zFormat == SCE_GS_PSMZ16) {
             return 1;
         }
         break;
@@ -416,26 +419,26 @@ int cPS2GraphicsMan::ApplyDisplayMode(int width, int height, int frameFormat, in
     switch (mFramePSM) {
     case 0x00: // PSMCT32
     case 0x01: // PSMCT24
-    case 0x30: // PSMZ32
-    case 0x31: // PSMZ24
+    case SCE_GS_PSMZ32: // PSMZ32
+    case SCE_GS_PSMZ24: // PSMZ24
         DitherEnable = 0;
         FrameBufferPages = FrameBufferWidth * (static_cast<unsigned int>(FrameHeight + 0x1F) >> 5);
         break;
     case 0x02: // PSMCT16
-    case 0x0A: // PSMCT16S
-    case 0x32: // PSMZ16
-    case 0x3A: // PSMZ16S
+    case SCE_GS_PSMCT16S: // PSMCT16S
+    case SCE_GS_PSMZ16: // PSMZ16
+    case SCE_GS_PSMZ16S: // PSMZ16S
         DitherEnable = 1;
         FrameBufferPages = FrameBufferWidth * (static_cast<unsigned int>(FrameHeight + 0x3F) >> 6);
         break;
     }
     switch (static_cast<unsigned int>(mZPSM)) {
-    case 0x30:
-    case 0x31:
+    case SCE_GS_PSMZ32:
+    case SCE_GS_PSMZ24:
         ZBufferPages = FrameBufferWidth * (static_cast<unsigned int>(FrameHeight + 0x1F) >> 5);
         break;
-    case 0x32:
-    case 0x3A:
+    case SCE_GS_PSMZ16:
+    case SCE_GS_PSMZ16S:
         ZBufferPages = FrameBufferWidth * (static_cast<unsigned int>(FrameHeight + 0x3F) >> 6);
         break;
     }
@@ -444,10 +447,10 @@ int cPS2GraphicsMan::ApplyDisplayMode(int width, int height, int frameFormat, in
     ZBufferPage = FrameBufferPages * 2;
     // What is left of the GS memory goes to the textures
     TextureMemory = (FrameBufferPages * 2 + ZBufferPages) << 5;
-    TextureMemorySize = 0x4000 - TextureMemory;
+    TextureMemorySize = GS_MEMORY_BLOCKS - TextureMemory;
     High8Memory = 0;
-    if (mFramePSM == 1) {
-        if (mZPSM == 0x31) {
+    if (mFramePSM == SCE_GS_PSMCT24) {
+        if (mZPSM == SCE_GS_PSMZ24) {
             High8MemorySize = FrameBufferPages * 0x60;
         } else {
             High8MemorySize = FrameBufferPages * 0x40;
@@ -456,8 +459,8 @@ int cPS2GraphicsMan::ApplyDisplayMode(int width, int height, int frameFormat, in
         High8MemorySize = 0;
     }
     FlushCache(0);
-    *GS_CSR = 8; // GS_CSR: clear the VSync interrupt flag
-    while (!(*GS_CSR & 8)) {
+    *GS_CSR = GS_CSR_VSINT; // GS_CSR: clear the VSync interrupt flag
+    while (!(*GS_CSR & GS_CSR_VSINT)) {
     }
     *GS_CSR;
     sceGsResetGraph(resetMode, Interlace, OutputMode, FieldMode);
@@ -472,7 +475,7 @@ INCLUDE_ASM("render/ps2graphicsman", GSInterruptHandler__FiPvT1);
 // The start of a vertical blank (interrupt 2); arg is the manager.
 int GSInterruptHandler(int cause, void* arg, void* addr)
 {
-    if (cause != 2) {
+    if (cause != INTC_VBLANK_START) {
         EE_BREAK(0, 0);
     }
     static_cast<cPS2GraphicsMan*>(arg)->OnGSInterrupt();
@@ -487,8 +490,8 @@ INCLUDE_ASM("render/ps2graphicsman", OnGSInterrupt__15cPS2GraphicsMan);
 void cPS2GraphicsMan::OnGSInterrupt()
 {
     FlipWaitCount++;
-    if (KickState == 4 && FlipWaitCount >= MinFlipWait) {
-        KickState = 5;
+    if (KickState == KICK_WAITING_FOR_FLIP && FlipWaitCount >= MinFlipWait) {
+        KickState = KICK_FLIP;
         FlipWaitCount = 0;
         iSignalSema(SemaId);
     }
@@ -500,7 +503,7 @@ INCLUDE_ASM("render/ps2graphicsman", DMAInterruptHandler__FiPvT1);
 // The end of a transfer on DMA channel 1 (VIF1); arg is the manager.
 int DMAInterruptHandler(int channel, void* arg, void* addr)
 {
-    if (channel != 1) {
+    if (channel != DMAC_VIF1) {
         EE_BREAK(0, 0);
     }
     static_cast<cPS2GraphicsMan*>(arg)->OnDMAInterrupt();
@@ -514,13 +517,13 @@ INCLUDE_ASM("render/ps2graphicsman", OnDMAInterrupt__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::OnDMAInterrupt()
 {
-    if (KickState == 1) {
-        KickState = 2;
+    if (KickState == KICK_SENDING_FRAME) {
+        KickState = KICK_FRAME_SENT;
         iSignalSema(SemaId);
         return;
     }
     if (KickState == 3) {
-        KickState = 4;
+        KickState = KICK_WAITING_FOR_FLIP;
     }
 }
 #endif
@@ -561,10 +564,10 @@ int cPS2GraphicsMan::RunDmaKickThread()
     for (;;) {
         WaitSema(SemaId);
         WaitSema(FrameSemaId);
-        if (KickState == 5) {
+        if (KickState == KICK_FLIP) {
             ASSERT(VifBufState[ActiveVifBuf] == VIFBUF_SENDING);
             VifBufState[ActiveVifBuf] = VIFBUF_FREE;
-            KickState = 0;
+            KickState = KICK_IDLE;
             FlipDisplayBuffers(1, 0);
         }
         if (KickState == 0 && VifBufState[ReadyVifBuf] == VIFBUF_READY) {
@@ -572,17 +575,17 @@ int cPS2GraphicsMan::RunDmaKickThread()
             ASSERT(ActiveVifBuf < 0 || VifBufState[ActiveVifBuf] != VIFBUF_READY);
             ActiveVifBuf = ReadyVifBuf;
             VifBufState[ActiveVifBuf] = VIFBUF_SENDING;
-            KickState = 1;
+            KickState = KICK_SENDING_FRAME;
             FlushCache(0);
             *D1_TADR = reinterpret_cast<int>(ReadyVifChain);
-            *D1_CHCR = 0x185;
-        } else if (KickState == 2) {
+            *D1_CHCR = DMA_BUSY | CHCR_TAG_INTERRUPT | CHCR_CHAIN | CHCR_FROM_MEMORY;
+        } else if (KickState == KICK_FRAME_SENT) {
             ReadFlareDepth();
             BuildFlarePacket(this);
-            KickState = 3;
+            KickState = KICK_SENDING_LENS_FX;
             FlushCache(0);
             *D1_TADR = reinterpret_cast<int>(LensVifBuff);
-            *D1_CHCR = 0x185;
+            *D1_CHCR = DMA_BUSY | CHCR_TAG_INTERRUPT | CHCR_CHAIN | CHCR_FROM_MEMORY;
         }
         SignalSema(FrameSemaId);
     }
@@ -603,17 +606,17 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
         DisplayBufferPage = FrameBufferBase;
     }
 
-    while (*D1_CHCR & 0x100) {
+    while (*D1_CHCR & DMA_BUSY) {
     }
-    while (*D2_CHCR & 0x100) {
+    while (*D2_CHCR & DMA_BUSY) {
     }
-    while (*VIF1_STAT & 0x1F000003) {
+    while (*VIF1_STAT & VIF1_BUSY) {
     }
-    while ((*GS_CSR & 0xC000) != 0x4000) { // GS_CSR FIFO not empty
+    while ((*GS_CSR & GS_CSR_FIFO) != GS_CSR_FIFO_EMPTY) { // GS_CSR FIFO not empty
     }
     if (waitVsync) {
-        *GS_CSR = 8; // GS_CSR: clear VSINT
-        while (!(*GS_CSR & 8)) {
+        *GS_CSR = GS_CSR_VSINT; // GS_CSR: clear VSINT
+        while (!(*GS_CSR & GS_CSR_VSINT)) {
         }
         *GS_CSR;
     }
@@ -649,29 +652,29 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     if (FilterEnabled) {
         // Copy the drawn frame into the display buffer: GIF tag, 9 A+D
         p[0] = 0x1000000000000009;
-        p[1] = 0xE;
+        p[1] = GIF_ADDRESS_DATA;
         p[2] = static_cast<unsigned long>(static_cast<unsigned int>(DisplayBufferPage)) |
                (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16) | (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
-        p[3] = 0x4C;
+        p[3] = SCE_GS_FRAME_1;
         p[4] = 0x61;
-        p[5] = 0x14;
+        p[5] = SCE_GS_TEX1_1;
         p[6] = static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferPage << 5)) | (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 14) |
                (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 20) | (10UL << 26) | (9UL << 30);
-        p[7] = 6;
+        p[7] = SCE_GS_TEX0_1;
         p[8] = 0x30002;
-        p[9] = 0x47;
+        p[9] = SCE_GS_TEST_1;
         p[10] = (0x80UL << 32) | 0x44;
-        p[11] = 0x42;
+        p[11] = SCE_GS_ALPHA_1;
         p[12] = 5;
-        p[13] = 8;
+        p[13] = SCE_GS_CLAMP_1;
         p[14] = (static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) - 1) << 16) |
                 (static_cast<unsigned long>(static_cast<unsigned int>(FrameHeight) - 1) << 48);
-        p[15] = 0x40;
+        p[15] = SCE_GS_SCISSOR_1;
         p[16] = (static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) - 1) << 16) |
                 (static_cast<unsigned long>(static_cast<unsigned int>(FrameHeight) - 1) << 48);
-        p[17] = 0x41;
+        p[17] = SCE_GS_SCISSOR_2;
         p[18] = 0;
-        p[19] = 0x3F;
+        p[19] = SCE_GS_TEXFLUSH;
         p[20] = 0xA400000000000001;
         p[21] = 0x5353535310;
         int blend = RGBAScale[3] != 0x80;
@@ -703,49 +706,49 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
 
     // The draw context: GIF tag, 16 A+D, end of packet
     *p++ = 0x1000000000008010;
-    *p++ = 0xE;
+    *p++ = GIF_ADDRESS_DATA;
     *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferPage)) | (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16) |
            (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
-    *p++ = 0x4C;
+    *p++ = SCE_GS_FRAME_1;
     *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferPage)) | (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16) |
            (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
-    *p++ = 0x4D;
+    *p++ = SCE_GS_FRAME_2;
     *p++ = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage)) |
            (static_cast<unsigned long>(static_cast<unsigned int>(mZPSM) - 0x30) << 24);
-    *p++ = 0x4E;
+    *p++ = SCE_GS_ZBUF_1;
     *p++ = static_cast<unsigned long>(static_cast<unsigned int>(ZBufferPage)) |
            (static_cast<unsigned long>(static_cast<unsigned int>(mZPSM) - 0x30) << 24);
-    *p++ = 0x4F;
+    *p++ = SCE_GS_ZBUF_2;
     *p++ = static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameWidth) >> 1)) << 4) |
            (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 32);
-    *p++ = 0x18;
+    *p++ = SCE_GS_XYOFFSET_1;
     *p++ = static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameWidth) >> 1)) << 4) |
            (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 32);
-    *p++ = 0x19;
+    *p++ = SCE_GS_XYOFFSET_2;
     *p++ = 0;
-    *p++ = 0x4A;
+    *p++ = SCE_GS_FBA_1;
     *p++ = 0;
-    *p++ = 0x4B;
+    *p++ = SCE_GS_FBA_2;
     *p++ = 0x80UL << 32;
-    *p++ = 0x3B;
+    *p++ = SCE_GS_TEXA;
     *p++ = 1;
-    *p++ = 0x1A;
+    *p++ = SCE_GS_PRMODECONT;
     *p++ = 1;
-    *p++ = 0x46;
+    *p++ = SCE_GS_COLCLAMP;
     *p++ = static_cast<unsigned int>(DitherEnable);
-    *p++ = 0x45;
+    *p++ = SCE_GS_DTHE;
     *p++ = *reinterpret_cast<unsigned long*>(&DitherMatrix);
-    *p++ = 0x44;
+    *p++ = SCE_GS_DIMX;
     *p++ = 0;
-    *p++ = 0x49;
+    *p++ = SCE_GS_PABE;
     *p++ = 0;
-    *p++ = 0x22;
+    *p++ = SCE_GS_SCANMSK;
     *p++ = 0;
-    *p++ = 0x3F;
+    *p++ = SCE_GS_TEXFLUSH;
     *p++ = 0x1000000000008006;
-    *p++ = 0xE;
+    *p++ = GIF_ADDRESS_DATA;
     *p++ = 0x30000;
-    *p++ = 0x47;
+    *p++ = SCE_GS_TEST_1;
     *p++ = 6;
     *p++ = 0;
     *p++ = static_cast<unsigned long>(ScreenClearColour | 0x80000000) | (0x3F800000UL << 32);
@@ -759,7 +762,7 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
                                       (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4)) << 16);
     *p++ = 5;
     *p++ = 0x500AD;
-    *p++ = 0x47;
+    *p++ = SCE_GS_TEST_1;
     ASSERT((p - start) < 500);
     FlushCache(0);
     sendGifDma(gFlipGifPacket, (reinterpret_cast<unsigned int>(p) - reinterpret_cast<unsigned int>(start)) >> 4, 6);
@@ -821,7 +824,7 @@ void cPS2GraphicsMan::CopyImage(int src, int dst, int w, int h, int width, int p
     packet[10] = static_cast<unsigned long>(w) | (static_cast<unsigned long>(h) << 32);
     packet[11] = 0x52; // TRXREG
     packet[12] = 2;
-    packet[13] = 0x53; // TRXDIR: within GS memory
+    packet[13] = SCE_GS_TRXDIR; // TRXDIR: within GS memory
     packet[14] = 0;
     packet[15] = 0x3F; // TEXFLUSH
     packet[16] = 0;
@@ -847,13 +850,13 @@ void cPS2GraphicsMan::QueueImageUpload(int src, int dbp, int w, int height, int 
         bpr = w * 3;
         break;
     case 2:
-    case 10:
+    case SCE_GS_PSMCT16S:
         bpr = w << 1;
         break;
-    case 0x13:
+    case SCE_GS_PSMT8:
         bpr = w;
         break;
-    case 0x14:
+    case SCE_GS_PSMT4:
         bpr = w >> 1;
         break;
     }
@@ -870,7 +873,7 @@ void cPS2GraphicsMan::QueueImageUpload(int src, int dbp, int w, int height, int 
         *VifPtr++ = 0;
         *VifPtr++ = static_cast<unsigned long>(static_cast<unsigned int>((size >> 4) + 7) | 0x50000000) << 32;
         *VifPtr++ = 0x1000000000000005UL;
-        *VifPtr++ = 0xE;
+        *VifPtr++ = GIF_ADDRESS_DATA;
         *VifPtr++ = (static_cast<unsigned long>(dbp) << 32) | (static_cast<unsigned long>(dbw >> 6) << 48) |
                     (static_cast<unsigned long>(psm) << 56);
         *VifPtr++ = 0x50; // BITBLTBUF
@@ -923,19 +926,19 @@ void cPS2GraphicsMan::UploadImageRows(int src, int dbp, int w, int height, int d
         bpr = w * 3;
         break;
     case 2:
-    case 10:
+    case SCE_GS_PSMCT16S:
         bpr = w << 1;
         break;
-    case 0x13:
+    case SCE_GS_PSMT8:
         bpr = w;
         break;
-    case 0x14:
+    case SCE_GS_PSMT4:
         bpr = w >> 1;
         break;
     }
 
     // Wait for the GIF channel.
-    while (*D2_CHCR & 0x100) {
+    while (*D2_CHCR & DMA_BUSY) {
     }
 
     do {
@@ -947,17 +950,17 @@ void cPS2GraphicsMan::UploadImageRows(int src, int dbp, int w, int height, int d
         packet[0] = 0x10000007;
         packet[1] = 0;
         packet[2] = 0x1000000000000005UL;
-        packet[3] = 0xE;
+        packet[3] = GIF_ADDRESS_DATA;
         packet[4] = (static_cast<unsigned long>(dbp) << 32) | (static_cast<unsigned long>(dbw >> 6) << 48) |
                     (static_cast<unsigned long>(psm) << 56);
-        packet[5] = 0x50; // BITBLTBUF
+        packet[5] = SCE_GS_BITBLTBUF; // BITBLTBUF
         packet[6] = (static_cast<unsigned long>(dsax) << 32) | (static_cast<unsigned long>(dsay) << 48);
-        packet[7] = 0x51; // TRXPOS
-        packet[9] = 0x52; // TRXREG
+        packet[7] = SCE_GS_TRXPOS; // TRXPOS
+        packet[9] = SCE_GS_TRXREG; // TRXREG
         packet[10] = 0;
-        packet[11] = 0x3F; // TEXFLUSH
+        packet[11] = SCE_GS_TEXFLUSH; // TEXFLUSH
         packet[12] = 0;
-        packet[13] = 0x53; // TRXDIR
+        packet[13] = SCE_GS_TRXDIR; // TRXDIR
         packet[8] = w | (static_cast<unsigned long>(rows) << 32);
         height -= rows;
         qwc = (bpr * rows) >> 4;
@@ -990,7 +993,7 @@ void cPS2GraphicsMan::DrawFrame()
     SignalSema(FrameSemaId);
     SignalSema(SemaId);
     CurrentVifBuf = CurrentVifBuf == 0;
-    VifPtr = VifBuff = reinterpret_cast<unsigned long*>(VifBuffBase + CurrentVifBuf * 0x198F80);
+    VifPtr = VifBuff = reinterpret_cast<unsigned long*>(VifBuffBase + CurrentVifBuf * VIF_BUFFER_SIZE);
     SetDefaultDrawState();
     mDrawStateMan->Clear();
     mTexMan->UpdateTextures();
@@ -1298,7 +1301,7 @@ void cPS2GraphicsMan::SetViewportPerspective(float x, float y, float w, float h,
     float zScale;
     float zCentre;
     float zMax;
-    if (mZPSM == 0x31) {
+    if (mZPSM == SCE_GS_PSMZ24) {
         zMax = 16777215.0f;
         zScale = -8388486.0f;
         zCentre = 8388486.0f;
@@ -1457,7 +1460,7 @@ void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h
                                    float orthoWidth, float orthoHeight)
 {
     float zMax;
-    if (mZPSM == 0x31) {
+    if (mZPSM == SCE_GS_PSMZ24) {
         zMax = 16777215.0f;
     } else {
         zMax = 65535.0f;
@@ -1801,11 +1804,11 @@ INCLUDE_ASM("render/ps2graphicsman", ClipLineSegment__15cPS2GraphicsManP9tBxVert
 bool cPS2GraphicsMan::ClipLineSegment(tBxVertex* vertices, t4Vector* points, int* codes)
 {
     int outside = codes[0] | codes[1];
-    if (outside & 0x20) {
+    if (outside & OUT_NEAR) {
         float w0 = points[0].w();
         float plane = ScreenBounds[3];
         float t = (w0 - plane) / (w0 - points[1].w());
-        int k = (codes[0] & 0x20) == 0;
+        int k = (codes[0] & OUT_NEAR) == 0;
         float dx = t * (points[0].x() - points[1].x());
         float dy = t * (points[0].y() - points[1].y());
         float tv = t * points[1].w() / plane;
@@ -1827,21 +1830,21 @@ bool cPS2GraphicsMan::ClipLineSegment(tBxVertex* vertices, t4Vector* points, int
             codes[k] |= 1;
         }
         if (points[k].y() < ScreenBounds[1]) {
-            codes[k] |= 8;
+            codes[k] |= OUT_ABOVE;
         }
         if (points[k].y() > ScreenBounds[5]) {
-            codes[k] |= 4;
+            codes[k] |= OUT_BELOW;
         }
         if (codes[0] & codes[1]) {
             return false;
         }
         outside = codes[0] | codes[1];
     }
-    if (outside & 0x10) {
+    if (outside & OUT_FAR) {
         float w0 = points[0].w();
         float plane = ScreenBounds[7];
         float t = (w0 - plane) / (w0 - points[1].w());
-        int k = (codes[0] & 0x10) == 0;
+        int k = (codes[0] & OUT_FAR) == 0;
         float dx = t * (points[0].x() - points[1].x());
         float dy = t * (points[0].y() - points[1].y());
         float tv = t * points[1].w() / plane;
@@ -1863,19 +1866,19 @@ bool cPS2GraphicsMan::ClipLineSegment(tBxVertex* vertices, t4Vector* points, int
             codes[k] |= 1;
         }
         if (points[k].y() < ScreenBounds[1]) {
-            codes[k] |= 8;
+            codes[k] |= OUT_ABOVE;
         }
         if (points[k].y() > ScreenBounds[5]) {
-            codes[k] |= 4;
+            codes[k] |= OUT_BELOW;
         }
         if (codes[0] & codes[1]) {
             return false;
         }
         outside = codes[0] | codes[1];
     }
-    if (outside & 8) {
+    if (outside & OUT_ABOVE) {
         float t = (points[0].y() - ScreenBounds[1]) / (points[0].y() - points[1].y());
-        int k = (codes[0] & 8) == 0;
+        int k = (codes[0] & OUT_ABOVE) == 0;
         float dx = t * (points[0].x() - points[1].x());
         float dz = t * (points[0].z() - points[1].z());
         float dw = t * (points[0].w() - points[1].w());
@@ -1901,9 +1904,9 @@ bool cPS2GraphicsMan::ClipLineSegment(tBxVertex* vertices, t4Vector* points, int
         }
         outside = codes[0] | codes[1];
     }
-    if (outside & 4) {
+    if (outside & OUT_BELOW) {
         float t = (points[0].y() - ScreenBounds[5]) / (points[0].y() - points[1].y());
-        int k = (codes[0] & 4) == 0;
+        int k = (codes[0] & OUT_BELOW) == 0;
         float dx = t * (points[0].x() - points[1].x());
         float dz = t * (points[0].z() - points[1].z());
         float dw = t * (points[0].w() - points[1].w());
@@ -1929,10 +1932,10 @@ bool cPS2GraphicsMan::ClipLineSegment(tBxVertex* vertices, t4Vector* points, int
         }
         outside = codes[0] | codes[1];
     }
-    if (outside & 2) {
+    if (outside & OUT_LEFT) {
         float plane = ScreenBounds[0];
         float t = (points[0].x() - plane) / (points[0].x() - points[1].x());
-        int k = (codes[0] & 2) == 0;
+        int k = (codes[0] & OUT_LEFT) == 0;
         float dy = t * (points[0].y() - points[1].y());
         float dz = t * (points[0].z() - points[1].z());
         float dw = t * (points[0].w() - points[1].w());
@@ -1948,10 +1951,10 @@ bool cPS2GraphicsMan::ClipLineSegment(tBxVertex* vertices, t4Vector* points, int
         vertices[k].A = static_cast<int>(vertices[0].A + t * (vertices[1].A - vertices[0].A));
         codes[k] = 0;
     }
-    if (outside & 1) {
+    if (outside & OUT_RIGHT) {
         float plane = ScreenBounds[4];
         float t = (points[0].x() - plane) / (points[0].x() - points[1].x());
-        int k = (codes[0] & 1) == 0;
+        int k = (codes[0] & OUT_RIGHT) == 0;
         float dy = t * (points[0].y() - points[1].y());
         float dz = t * (points[0].z() - points[1].z());
         float dw = t * (points[0].w() - points[1].w());
@@ -2006,9 +2009,9 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
         }
         ASSERT(((*mppPacket - DMATag) & 1) == 0);
         *CurrentPrim++ = 0x1400000000000001;
-        *CurrentPrim++ = 0;
+        *CurrentPrim++ = SCE_GS_PRIM;
         *CurrentPrim++ = 0x4A;
-        *CurrentPrim++ = 0;
+        *CurrentPrim++ = SCE_GS_PRIM;
         *CurrentPrim++ = static_cast<unsigned long>(StripLen | 0x8000) | 0x3400000000000000;
         *CurrentPrim++ = 0x521;
     }
@@ -2341,25 +2344,25 @@ static inline int projOutCode(const t4Vector& point, const cPS2GraphicsMan* draw
 {
     int code = 0;
     if (point.Vector.X < draw->ScreenBounds[0]) {
-        code = 2;
+        code = OUT_LEFT;
     }
     if (draw->ScreenBounds[4] < point.Vector.X) {
-        code |= 1;
+        code |= OUT_RIGHT;
     }
     if (point.Vector.Y < draw->ScreenBounds[1]) {
-        code |= 8;
+        code |= OUT_ABOVE;
     }
     if (draw->ScreenBounds[5] < point.Vector.Y) {
-        code |= 4;
+        code |= OUT_BELOW;
     }
     if (point.Vector.W < 0.0f) {
-        code ^= 0x2F;
+        code ^= OUT_LEFT | OUT_RIGHT | OUT_ABOVE | OUT_BELOW | OUT_NEAR;
     } else {
         if (point.Vector.Z > draw->ScreenBounds[2]) {
-            code |= 0x20;
+            code |= OUT_NEAR;
         }
         if (point.Vector.Z < draw->ScreenBounds[6]) {
-            code |= 0x10;
+            code |= OUT_FAR;
         }
     }
     return code;
@@ -2428,13 +2431,13 @@ INCLUDE_ASM("render/ps2graphicsman", FillRect__15cPS2GraphicsManPCiPCf);
 void cPS2GraphicsMan::FillRect(const int* rect, const float* colour)
 {
     FlushCache(0);
-    while (*D1_CHCR & 0x100) {
+    while (*D1_CHCR & DMA_BUSY) {
     }
-    while (*D2_CHCR & 0x100) {
+    while (*D2_CHCR & DMA_BUSY) {
     }
-    while (*VIF1_STAT & 0x1F000003) {
+    while (*VIF1_STAT & VIF1_BUSY) {
     }
-    while ((*GS_CSR & 0xC000) != 0x4000) {
+    while ((*GS_CSR & GS_CSR_FIFO) != GS_CSR_FIFO_EMPTY) {
     }
     unsigned long* first = reinterpret_cast<unsigned long*>(0x70000000);
     tGifWord* firstEnd = reinterpret_cast<tGifWord*>(first);
@@ -2451,7 +2454,7 @@ void cPS2GraphicsMan::FillRect(const int* rect, const float* colour)
     (firstEnd++)->Long = 0x42; // ALPHA_1
     sendGifDma(first, (reinterpret_cast<unsigned int>(firstEnd) - reinterpret_cast<unsigned int>(first)) >> 4, 6);
 
-    unsigned long* packet = reinterpret_cast<unsigned long*>(0x70000000);
+    unsigned long* packet = reinterpret_cast<unsigned long*>(SCRATCHPAD);
     unsigned long* q = packet;
     one.Float = 1.0f;
     *q++ = 0x4400000000008001UL;
@@ -2570,7 +2573,7 @@ void cPS2GraphicsMan::SetVu1Program(int value, int value2)
             mDrawStateMan->setState(State);
         }
         break;
-    case 10:
+    case SCE_GS_PSMCT16S:
         break;
     }
 }
@@ -3188,13 +3191,13 @@ gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBuff
             gFinishGifPacket[13] = 0x53;              // TRXDIR
             gFinishGifPacket[12] = 1;                 // local to host
             FlushCache(0);
-            while (*D1_CHCR & 0x100) {
+            while (*D1_CHCR & DMA_BUSY) {
             }
-            while (*D2_CHCR & 0x100) {
+            while (*D2_CHCR & DMA_BUSY) {
             }
-            while (*VIF1_STAT & 0x1F000003) {
+            while (*VIF1_STAT & VIF1_BUSY) {
             }
-            while ((*GS_CSR & 0xC000) != 0x4000) {
+            while ((*GS_CSR & GS_CSR_FIFO) != GS_CSR_FIFO_EMPTY) {
             }
             *GS_CSR = 2;
             sceGsSyncPath(0, 0);
@@ -3208,7 +3211,7 @@ gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBuff
             *D1_MADR = reinterpret_cast<int>((&entries[i])->Data);
             *D1_QWC = 0x18;             
             *D1_CHCR = 0x100;
-            while (*D1_CHCR & 0x100) {
+            while (*D1_CHCR & DMA_BUSY) {
             }
             *VIF1_STAT = 0;
             *GS_BUSDIR = 0;
@@ -3436,13 +3439,13 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
     gFinishGifPacket[12] = 1;                 // local to host
     gFinishGifPacket[13] = 0x53;              // TRXDIR
     FlushCache(0);
-    while (*D1_CHCR & 0x100) {
+    while (*D1_CHCR & DMA_BUSY) {
     }
-    while (*D2_CHCR & 0x100) {
+    while (*D2_CHCR & DMA_BUSY) {
     }
-    while (*VIF1_STAT & 0x1F000003) {
+    while (*VIF1_STAT & VIF1_BUSY) {
     }
-    while ((*GS_CSR & 0xC000) != 0x4000) {
+    while ((*GS_CSR & GS_CSR_FIFO) != GS_CSR_FIFO_EMPTY) {
     }
     *GS_CSR = 2;
     sceGsSyncPath(0, 0);
@@ -3456,7 +3459,7 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
     *D1_MADR = reinterpret_cast<int>(sun->Data);
     *D1_QWC = 0x30;             
     *D1_CHCR = 0x100;
-    while (*D1_CHCR & 0x100) {
+    while (*D1_CHCR & DMA_BUSY) {
     }
     *VIF1_STAT = 0;
     *GS_BUSDIR = 0;
@@ -3581,9 +3584,9 @@ cLineBuilder::~cLineBuilder()
             }
             ASSERT(((*mppPacket - DMATag) & 1) == 0);
             *CurrentPrim++ = 0x1400000000000001UL;
-            *CurrentPrim++ = 0;
+            *CurrentPrim++ = SCE_GS_PRIM;
             *CurrentPrim++ = 0x4A;
-            *CurrentPrim++ = 0;
+            *CurrentPrim++ = SCE_GS_PRIM;
             *CurrentPrim++ = static_cast<unsigned long>(StripLen | 0x8000) | 0x3400000000000000UL;
             *CurrentPrim++ = 0x521;
         }

@@ -63,10 +63,10 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
     char buf[256];
     int flags = classID;
     if (endmarks) {
-        flags |= 0x200;
+        flags |= MEMF_ENDMARK;
     }
     if (names) {
-        flags |= 0x100;
+        flags |= MEMF_NAME;
     }
     MEMBLOCK* bottom = static_cast<MEMBLOCK*>(memory);
     MEMCLASS* mem = reinterpret_cast<MEMCLASS*>(bottom + 1);
@@ -75,17 +75,17 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
         ((reinterpret_cast<int>(reinterpret_cast<char*>(head) + (infosize + 0x50)) + 0x10 + (alignment - 1)) & -alignment) - 0x10);
     MEMBLOCK* top = reinterpret_cast<MEMBLOCK*>(reinterpret_cast<char*>(bottom) + size - (infosize + 0x30));
     sprintf(buf, "%s LOW", name);
-    MEM_initblock(bottom, buf, sizeof(MEMCLASS), infosize, flags | 0x8000, 0, block);
+    MEM_initblock(bottom, buf, sizeof(MEMCLASS), infosize, flags | MEMTYPE_SENTINEL, 0, block);
     MEM_initblock(block, 0, reinterpret_cast<char*>(top) - reinterpret_cast<char*>(block) - sizeof(MEMBLOCK), infosize,
                   flags, bottom, top);
     sprintf(buf, "%s HIGH", name);
-    MEM_initblock(top, buf, 0, infosize, flags | 0x8010, block, 0);
-    memclass[classID & 0xF] = mem;
+    MEM_initblock(top, buf, 0, infosize, flags | MEMTYPE_SENTINEL | MEMF_FROMTOP, block, 0);
+    memclass[classID & MEMF_CLASS] = mem;
     MEM_fill(mem, 0, sizeof(MEMCLASS));
     libc__strcpy_newlib_(mem->name, name);
     bottom->signature = 0x4253;
     top->signature = 0x4253;
-    mem->freehead.signature = 0x4253;
+    mem->freehead.signature = MEMSIG_SENTINEL;
     mem->freehead.nextfree = &mem->freehead;
     mem->freehead.prevfree = &mem->freehead;
     mem->freehead.size = 0x7FFFFFFF;
@@ -112,7 +112,7 @@ void MEMCLASS_freeblocks(int classID)
 {
     MEMBLOCK* block = static_cast<MEMBLOCK*>(memclass[classID & 0xF]->bottomblock);
     while (block) {
-        if (!(block->type & 0x8000)) {
+        if (!(block->type & MEMTYPE_SENTINEL)) {
             REAL__MEM_free(block + 1);
         }
         block = block->next;
@@ -146,7 +146,7 @@ INCLUDE_ASM("mem/memclass", MEMCLASS_getfree__Fv);
 int MEMCLASS_getfree(void)
 {
     int i;
-    for (i = 3; i < 16 && memclass[i] != 0; i++) {
+    for (i = 3; i < NUMMEMCLASSES && memclass[i] != 0; i++) {
     }
     return i;
 }
@@ -158,12 +158,12 @@ INCLUDE_ASM("mem/memclass", MEM_largestunused__Fv);
 // largest size of all, so it ends the walk.
 inline int MEM_largest(int classID)
 {
-    FREEBLOCK* block = memclass[classID & 0xF]->freehead.nextfree;
+    FREEBLOCK* block = memclass[classID & MEMF_CLASS]->freehead.nextfree;
     FREEBLOCK* found = 0;
     int largest = 0;
     for (;;) {
         if (block->size > largest) {
-            if (block->signature == 0x4253) {
+            if (block->signature == MEMSIG_SENTINEL) {
                 break;
             }
             found = block;
@@ -202,9 +202,9 @@ INCLUDE_ASM("mem/memclass", MEM_totalunused);
 // The total free memory of the default class.
 int MEM_totalunused(void)
 {
-    FREEBLOCK* block = memclass[mb_default & 0xF]->freehead.nextfree;
+    FREEBLOCK* block = memclass[mb_default & MEMF_CLASS]->freehead.nextfree;
     int total;
-    for (total = 0; block->signature != 0x4253; block = block->nextfree) {
+    for (total = 0; block->signature != MEMSIG_SENTINEL; block = block->nextfree) {
         total += block->size;
     }
     return total;

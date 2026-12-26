@@ -4,6 +4,10 @@
 #include "memclass.h"
 
 #ifdef SKIP_ASM
+
+// The format of a big file's header, by its first bytes: an entry has the member's offset and size, 3 bytes each, and
+// then its name. Descriptive name.
+#define BIGTYPE_C0FB 1
 // Members of BIG archives.
 extern int gUnusedEntrySize; // takes the sizes the calls below have no use for
 
@@ -13,7 +17,7 @@ inline int bigtype(const void* data)
     int type = 0;
 
     if (getm(data, 2) == 0xC0FB) {
-        type = 1;
+        type = BIGTYPE_C0FB;
     } else if (getm(data, 4) == 0x42494746) {
         type = 2;
     }
