@@ -38,13 +38,7 @@ public:
     virtual void writeToReplayFrame(cBxReplayFrame* data);
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     // Whether an event of the type lies on the AI path up to this far ahead of the rider.
-    bool func_00153220(int type, float distance);
     void setInput(cInput* input);
-    void func_00152770(cInput* input);
-    void func_00153130();
-    cHighlight* func_00153538(int index);
-    bool func_00153558(int index);
-    cInput* func_00153660();
 
     /* 0x870 */ cInput* Input;
     /* 0x874 */ cUnknown150A70* Vibration; // descriptive name

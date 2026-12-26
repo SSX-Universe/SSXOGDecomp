@@ -224,80 +224,7 @@ public:
 
 class cCourseRefMan {
 public:
-    tAIUnknownRefEntry* func_00254970(int index);
-    void** func_002549A0(int index);
-    tAIUnknownRef0C* func_002549C8(int index);
-    tAIUnknownRef1C0* func_002549F8(int index);
-    cAIUnknownRefItem* func_00254A28(int index);
-    tParticleInstanceRecord* func_00254A50(int index);
-    tAIUnknownRef5C* func_00254A80(int index);
-    tAIUnknownRef5C* func_00254AB0();
-    tAIUnknownRef5C* func_00254AD0();
-    tAIUnknownRef48* func_00254AF0(int index);
-    tSplineRecord* func_00254B20(int index);
-    cSplineSegment* func_00254B50(int index);
-    void* func_00254B78(int index);
-    tCourseHashTable* func_00254BA8();
-    int func_00254BB8();
-    tCourseHashEntry* func_00254BF0();
-    int func_00254C28();
-    tCourseHashEntry* func_00254C60();
-    int func_00254C98();
-    tCourseHashEntry* func_00254CD0();
-    int func_00254D08();
-    tCourseHashEntry* func_00254D40();
-    int func_00254D78();
-    tCourseHashEntry* func_00254DB0();
-    int func_00254DE8();
-    tCourseHashEntry* func_00254E20();
-    int func_00254E58();
-    int func_00254E98();
-    int func_00254F30(unsigned int key);
-    int func_00254FB8(unsigned int key);
-    int func_00255040(unsigned int key);
-    int func_002550C8(unsigned int key);
-    int func_00255150(unsigned int key);
-    int func_002551D8(unsigned int key);
-    int func_00255260(unsigned int key, int* type);
 
-    void func_00255338(cAIUnknownRefHeader* header) { Header = header; }
-    void func_00255340(cAIUnknownRefTable* table) { Table = table; }
-    void* func_00255348(int index) { return Unknown0C[index]; }
-    void** func_00255360() { return Unknown0C; }
-    void func_00255368(void** ptrs) { Unknown0C = ptrs; }
-    void* func_00255370(int index) { return Unknown08[index]; }
-    void** func_00255388() { return Unknown08; }
-    void func_00255390(void** ptrs) { Unknown08 = ptrs; }
-    int func_00255398() { return Header->Unknown38; }
-    int func_002553A8() { return Header->Unknown7C; }
-    int func_002553B8() { return Header->Unknown24; }
-    cSplineSegment* func_002553C8() { return Header->Unknown60; }
-    int func_002553D8() { return Header->Unknown20; }
-    tSplineRecord* func_002553E8() { return Header->Unknown5C; }
-    int func_002553F8() { return Header->Unknown18; }
-    int* func_00255408() { return Header->Unknown64; }
-    int* func_00255418() { return Header->Unknown54; }
-    int func_00255428() { return Header->Unknown14; }
-    tAIUnknownRef48* func_00255438() { return Header->Unknown50; }
-    int func_00255448() { return Header->Unknown1C; }
-    int func_00255458() { return Header->Unknown1C; }
-    tAIUnknownRef5C* func_00255468() { return Header->Unknown58; }
-    int func_00255478() { return Header->Unknown10; }
-    tParticleInstanceRecord* func_00255488() { return Header->Unknown4C; }
-    int func_00255498() { return Header->NumFogVolumes; }
-    int func_002554A8() { return Header->Unknown74; }
-    int func_002554B8() { return Header->Count; }
-    cAIUnknownRefItem* func_002554C8() { return Header->Items; }
-    int func_002554D8() { return Header->Unknown2C; }
-    int func_002554E8() { return Header->Unknown6C; }
-    int func_002554F8() { return Header->Unknown08; }
-    tAIUnknownRef1C0* func_00255508() { return Header->Unknown44; }
-    int func_00255518() { return Header->Unknown04; }
-    tAIUnknownRef0C* func_00255528() { return Header->Unknown40; }
-    void** func_00255538() { return Table->Objects; }
-    tAIUnknownRefEntry* func_00255548() { return Table->Entries; }
-    cAIUnknownRefHeader* func_00255558() { return Header; }
-    cAIUnknownRefTable* func_00255560() { return Table; }
 
     /* 0x00 */ cAIUnknownRefTable* Table;
     /* 0x04 */ cAIUnknownRefHeader* Header;
@@ -306,6 +233,5 @@ public:
 };
 
 // Binary search of a sorted hash table for a key: its index, or -1 (unnamed).
-int func_00254ED8(int low, int high, unsigned int key, tCourseHashEntry* table);
 
 #endif /* AI_AIREFMAN_H */

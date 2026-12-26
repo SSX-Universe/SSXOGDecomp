@@ -15,159 +15,6 @@ struct tAIRiderCount {
     int Unknown8C;
 };
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00102800__12cSpinControl (_Unknown/tu_00102800): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cSpinControl::func_00102800()
-{
-    cBoarderAnim* animation = &Unknown46C0;
-    animation->Unknown018 = Unknown464->Unknown0E[12] * 0.6741781f * (1.0f / 255.0f) + 0.5449139f;
-    switch (animation->startIdle(0)) {
-    case 0x227:
-        Unknown46C0.startBackwardFast(0x237, 0, 5);
-        break;
-    case 0x226:
-        Unknown46C0.startBackwardFast(0x236, 0, 5);
-        break;
-    case 0x228:
-        Unknown46C0.startBackwardFast(0x238, 0, 5);
-        break;
-    case 0x229:
-        Unknown46C0.startBackwardFast(0x239, 0, 5);
-        break;
-    case 0x22A:
-        Unknown46C0.startBackwardFast(0x23A, 0, 5);
-        break;
-    case 0x22B:
-        Unknown46C0.startBackwardFast(0x23B, 0, 5);
-        break;
-    case 0x22D:
-        Unknown46C0.startBackwardFast(0x23D, 0, 5);
-        break;
-    case 0x270:
-        Unknown46C0.startBackwardFast(0x23D, 0, 5);
-        break;
-    case 0x272:
-        Unknown46C0.startBackwardFast(0x237, 0, 5);
-        break;
-    case 0x273:
-        Unknown46C0.startBackwardFast(0x236, 0, 5);
-        break;
-    case 0x274:
-        Unknown46C0.startBackwardFast(0x23D, 0, 5);
-        break;
-    case 0x276:
-        Unknown46C0.startBackwardFast(0x237, 0, 5);
-        break;
-    case 0x277:
-        Unknown46C0.startBackwardFast(0x236, 0, 5);
-        break;
-    case 0x22F:
-        Unknown46C0.startBackwardFast(0x237, 0, 5);
-        break;
-    case 0x22E:
-        Unknown46C0.startBackwardFast(0x236, 0, 5);
-        break;
-    case 0x230:
-        Unknown46C0.startBackwardFast(0x238, 0, 5);
-        break;
-    case 0x231:
-        Unknown46C0.startBackwardFast(0x239, 0, 5);
-        break;
-    case 0x232:
-        Unknown46C0.startBackwardFast(0x23A, 0, 5);
-        break;
-    case 0x233:
-        Unknown46C0.startBackwardFast(0x23B, 0, 5);
-        break;
-    case 0x22C:
-    case 0x234:
-    case 0x271:
-    case 0x275:
-        Unknown46C0.startBackwardFast(0x23C, 0, 5);
-        break;
-    case 0x235:
-        Unknown46C0.startBackwardFast(0x23D, 0, 5);
-        break;
-    }
-    Unknown46C0.Unknown018 = 1.0f;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's loseFocus__12cSpinControli (_Unknown/tu_001029D0): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Takes the spin and the flip into the rider's own rotation, about the bone's height.
-void cSpinControl::loseFocus(int next)
-{
-    if (Unknown1D0 != 0.0f || Unknown1D4 != 0.0f) {
-        float sine;
-        float cosine;
-        func_00250C10(Unknown1D0 * -0.5f, &sine, &cosine);
-        tquat rotation(cosine, 0.0f, 0.0f, sine);
-        func_00250C10(Unknown1D4 * -0.5f, &sine, &cosine);
-        rotation *= tquat(cosine, sine, 0.0f, 0.0f);
-        Unknown170 *= rotation;
-        func_00129008();
-        t4Vector pivot(0.0f, 0.0f, Unknown79C.Unknown24[Unknown79C.Unknown3D3C[0]].getUnknown108().Vector.Z, 0.0f);
-        Unknown140 += Unknown170.xform(rotation.invxform(pivot) - pivot);
-        Unknown1D0 = 0.0f;
-        Unknown1D4 = 0.0f;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's writeToReplayFrame__12cSpinControlP14cBxReplayFrame (_Unknown/tu_001029D0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cSpinControl::writeToReplayFrame(cBxReplayFrame* frame)
-{
-    cSpinControlState& state = *this;
-    state.StateMarker = 0xDEADBF19;
-    state.StateSize = sizeof(cSpinControlState);
-    frame->write(reinterpret_cast<const char*>(&state), sizeof(cSpinControlState));
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__12cSpinControlP14cBxReplayFrame (_Unknown/tu_001029D0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cSpinControl::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    cSpinControlState& state = *this;
-    frame->read(reinterpret_cast<char*>(&state), sizeof(cSpinControlState));
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00102E80__FRC5tquatT0 (_Unknown/tu_001029D0): no function of this game is paired with it
-#ifdef SKIP_ASM
-tquat func_00102E80(const tquat& a, const tquat& b)
-{
-    tquat q(a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z,
-            a.W * b.X + a.X * b.W + a.Y * b.Z - a.Z * b.Y,
-            a.W * b.Y + a.Y * b.W + a.Z * b.X - a.X * b.Z,
-            a.W * b.Z + a.Z * b.W + a.X * b.Y - a.Y * b.X);
-    return q;
-}
-#endif
-
-// A copy of the inline operator (math/vector.h).
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00102F80__FRC8t3Vectorf (_Unknown/tu_001029D0): no function of this game is paired with it
-#ifdef SKIP_ASM
-t3Vector func_00102F80(const t3Vector& v, float scale)
-{
-    return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
-}
-#endif
-#endif
 #endif
 
 INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__14cCruiseControli);
@@ -280,17 +127,6 @@ void cCruiseControl::writeToReplayFrame(cBxReplayFrame* frame)
     state.StateSize = sizeof(cCruiseControlState);
     frame->write(reinterpret_cast<const char*>(&state), sizeof(cCruiseControlState));
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__14cCruiseControlP14cBxReplayFrame (_Unknown/tu_00102FB0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cCruiseControl::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    cCruiseControlState& state = *this;
-    frame->read(reinterpret_cast<char*>(&state), sizeof(cCruiseControlState));
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__14cCruiseControlP14cBxReplayFrame);
@@ -411,17 +247,6 @@ void cBumpControl::writeToReplayFrame(cBxReplayFrame* frame)
     state.StateSize = sizeof(cBumpControlState);
     frame->write(reinterpret_cast<const char*>(&state), sizeof(cBumpControlState));
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__12cBumpControlP14cBxReplayFrame (_Unknown/tu_00102FB0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBumpControl::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    cBumpControlState& state = *this;
-    frame->read(reinterpret_cast<char*>(&state), sizeof(cBumpControlState));
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__12cBumpControlP14cBxReplayFrame);
@@ -656,17 +481,6 @@ void cLandNormalControl::writeToReplayFrame(cBxReplayFrame* frame)
     state.StateSize = sizeof(cLandNormalControlState);
     frame->write(reinterpret_cast<const char*>(&state), sizeof(cLandNormalControlState));
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__18cLandNormalControlP14cBxReplayFrame (_Unknown/tu_00102FB0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cLandNormalControl::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    cLandNormalControlState& state = *this;
-    frame->read(reinterpret_cast<char*>(&state), sizeof(cLandNormalControlState));
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__18cLandNormalControlP14cBxReplayFrame);

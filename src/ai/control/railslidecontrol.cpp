@@ -10,111 +10,6 @@
 void func_00106DC0(cBoarder* rider); // empty (_Unknown/unk_00106DC0)
 
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__17cRailSlideControli (_Unknown/tu_00106DC8): no function of this game is paired with it
-#ifdef SKIP_ASM
-// 85.6% (108 bytes short): our compiler joins the heading and clip tails that retail keeps apart.
-void cRailSlideControl::gainFocus(int previous)
-{
-    cRailSlideControlState::Unknown08 = 0;
-    Unknown0C = 0;
-    Unknown5820.func_00155E00(0);
-    func_00126C78(0.0f);
-    Unknown10 = 0;
-    Unknown1F0.RateSlide(0.0f, 3.3333333f);
-    Unknown46C0.func_0015F050();
-    if (Unknown420 == 2 && Unknown464->Unknown40) {
-        if (Unknown1DC == kRSM_Fakie) {
-            Unknown1DC = kRSM_Riding;
-        } else if (Unknown1DC == kRSM_Riding) {
-            Unknown1DC = kRSM_Fakie;
-        }
-    }
-    if (Unknown1DC == kRSM_BS) {
-        if (Unknown420 == 2 && Unknown464->Unknown40) {
-            if (!Unknown1B4) {
-                func_00107FC8();
-                Unknown46C0.func_0015EEF8(3.1415927f);
-            }
-            func_00128E90(Unknown1A0, -1.5707964f);
-            Unknown46C0.func_0015EEF8(1.5707964f);
-            Unknown46C0.setHeadingOffset(-1.5707964f);
-        } else {
-            if (Unknown420 == 2) {
-                if (Unknown1B4) {
-                    func_00107FC8();
-                    Unknown46C0.func_0015EEF8(3.1415927f);
-                }
-            } else if (Unknown1B4) {
-                func_00107FC8();
-            }
-            func_00128E90(Unknown1A0, 1.5707964f);
-            Unknown46C0.func_0015EEF8(1.5707964f);
-            Unknown46C0.setHeadingOffset(1.5707964f);
-        }
-        Unknown46C0.startBackwardFast(0x257, 0, 5);
-    } else if (Unknown1DC == kRSM_FS) {
-        if (Unknown420 == 2 && Unknown464->Unknown40) {
-            if (!Unknown1B4) {
-                func_00107FC8();
-                Unknown46C0.func_0015EEF8(3.1415927f);
-            }
-            func_00128E90(Unknown1A0, 1.5707964f);
-            Unknown46C0.func_0015EEF8(-1.5707964f);
-            Unknown46C0.setHeadingOffset(1.5707964f);
-        } else {
-            if (Unknown420 == 2) {
-                if (Unknown1B4) {
-                    func_00107FC8();
-                    Unknown46C0.func_0015EEF8(3.1415927f);
-                }
-            } else if (Unknown1B4) {
-                func_00107FC8();
-            }
-            func_00128E90(Unknown1A0, -1.5707964f);
-            Unknown46C0.func_0015EEF8(-1.5707964f);
-            Unknown46C0.setHeadingOffset(-1.5707964f);
-        }
-        Unknown46C0.startBackwardFast(0x256, 0, 5);
-    } else if (Unknown1DC == kRSM_Fakie) {
-        if (Unknown420 == 2) {
-            if (Unknown464->Unknown40) {
-                if (Unknown1B4) {
-                    func_00107FC8();
-                    Unknown46C0.setUnknown014(1);
-                    Unknown46C0.func_0015EEF8(3.1415927f);
-                    Unknown46C0.setHeadingOffset(0.0f);
-                }
-            } else if (!Unknown1B4) {
-                func_00107FC8();
-                Unknown46C0.setUnknown014(0);
-                Unknown46C0.func_0015EEF8(3.1415927f);
-                Unknown46C0.setHeadingOffset(3.1415927f);
-            }
-        } else if (!Unknown1B4) {
-            func_00107FC8();
-            Unknown46C0.func_0015EEF8(3.1415927f);
-            Unknown46C0.setHeadingOffset(3.1415927f);
-        }
-        Unknown46C0.startBackwardFast(0x255, 0, 5);
-    } else {
-        if (Unknown420 == 2 && Unknown464->Unknown40) {
-            if (!Unknown1B4) {
-                func_00107FC8();
-                Unknown46C0.func_0015EEF8(3.1415927f);
-                Unknown46C0.setHeadingOffset(3.1415927f);
-            }
-        } else if (Unknown1B4) {
-            func_00107FC8();
-            Unknown46C0.func_0015EEF8(3.1415927f);
-            Unknown46C0.setHeadingOffset(0.0f);
-        }
-        Unknown46C0.startBackwardFast(0x254, 0, 5);
-    }
-    func_00106DC0(this);
-}
-#endif
-#endif
 #endif
 
 INCLUDE_ASM("ai/control/railslidecontrol", gainFocus__17cRailSlideControli);
@@ -202,17 +97,6 @@ void cRailSlideControl::update(const tControlCmd& cmd)
         resetToPath(101.46069f);
     }
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's loseFocus__17cRailSlideControli (_Unknown/tu_00106DC8): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cRailSlideControl::loseFocus(int next)
-{
-    func_0011D038(false, false);
-    updateTurn();
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/control/railslidecontrol", loseFocus__17cRailSlideControli);
@@ -338,17 +222,6 @@ void cRailSlideControl::writeToReplayFrame(cBxReplayFrame* frame)
     state.StateSize = sizeof(cRailSlideControlState);
     frame->write(reinterpret_cast<const char*>(&state), sizeof(cRailSlideControlState));
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__17cRailSlideControlP14cBxReplayFrame (_Unknown/tu_00107730): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cRailSlideControl::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    cRailSlideControlState& state = *this;
-    frame->read(reinterpret_cast<char*>(&state), sizeof(cRailSlideControlState));
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/control/railslidecontrol", readFromReplayFrame__17cRailSlideControlP14cBxReplayFrame);

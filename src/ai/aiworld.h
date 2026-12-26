@@ -11,9 +11,6 @@
 #include "ai/airefman.h"
 #include "object/objunknown346488.h"
 
-void func_00260060(cCourseRefMan* man, void* object);
-void func_0025FED0(cCourseRefMan* man, void* object);
-void func_00260108(cCourseRefMan* man, void* object);
 
 // A slot of cAIWorld's table: the object, how many updates it has left, and a flag.
 struct tAIWorldEntry {
@@ -43,7 +40,6 @@ public:
     /* 0x36C */ int Slots[0x6C]; // the id of each entry's object (-1 for none)
 };
 
-void func_00149A88(); // clears a 0x600-byte table
 void initWorld(cAIWorld* world); // the same as clear
 // Called with a cAIWorld, which it doesn't use.
 void func_00104210(cAIWorld* world);

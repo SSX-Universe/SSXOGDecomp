@@ -253,16 +253,6 @@ void cAirMotion::writeToReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__10cAirMotionP14cBxReplayFrame (_Unknown/tu_00109308): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cAirMotion::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    frame->read(reinterpret_cast<char*>(static_cast<cAirMotionState*>(this)), sizeof(cAirMotionState));
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/motion/airmotion", readFromReplayFrame__10cAirMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
 void cAirMotion::readFromReplayFrame(cBxReplayFrame* frame)

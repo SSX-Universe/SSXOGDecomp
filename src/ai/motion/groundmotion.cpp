@@ -18,17 +18,6 @@ float func_00250E98(float angle); // the cosine (fCos in SSX 3)
 extern float D_0031D308;
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__13cGroundMotioni (_Unknown/tu_00109858): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGroundMotion::gainFocus(int previous)
-{
-    Unknown1DC = kRSM_None;
-    Unknown08 = 0.0f;
-    D_00343050->func_00218B68(this);
-}
-#endif
-#endif
 #endif
 
 #ifdef SKIP_ASM
@@ -374,16 +363,6 @@ void cGroundMotion::writeToReplayFrame(cBxReplayFrame* frame)
     state->StateMarker = 0xDEADBF09;
     frame->write(reinterpret_cast<const char*>(state), sizeof(cGroundMotionState));
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__13cGroundMotionP14cBxReplayFrame (_Unknown/tu_00109858): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGroundMotion::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    frame->read(reinterpret_cast<char*>(static_cast<cGroundMotionState*>(this)), sizeof(cGroundMotionState));
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/motion/groundmotion", readFromReplayFrame__13cGroundMotionP14cBxReplayFrame);

@@ -311,46 +311,6 @@ cBoarder::~cBoarder()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00116A18__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00116A18(int flag)
-{
-    Unknown79C.func_002070A8();
-    if (flag) {
-        getUnknown46C0().func_0015EE30();
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00116A68__8cBoarderiP12tRosterEntry (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00116A68(int count, tRosterEntry* entry)
-{
-    Unknown460 = count;
-    Unknown420 = entry->Unknown44;
-    Unknown464 = entry;
-    Unknown1B8 = entry->Unknown40;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00116A88__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00116A88(int flag)
-{
-    if (flag) {
-        Unknown79C.func_00123060(0x50910, 0x1388);
-    } else {
-        Unknown79C.func_00123060(0x927C0, 0x4E20);
-    }
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", dropModel__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::dropModel()
@@ -511,46 +471,6 @@ float cBoarder::getDistanceLeft()
         return LapsLeft * step + DistanceLeft;
     }
     return (LapsLeft - 1) * step + DistanceLeft;
-}
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00117170__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00117170()
-{
-    cBoarderAnim* object = &getUnknown46C0();
-    object->Unknown24 = this;
-    object->func_0015EE30();
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00117180__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00117180()
-{
-    getUnknown46C0().func_0015F390(1.0f);
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00117190__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00117190()
-{
-    getUnknown46C0().startReplayCamera();
-}
-#endif
-
-// The matrix's third row (a member of t4Matrix in SSX 3).
-static inline t4Vector getZAxis(const t4Matrix& matrix)
-{
-    t4Vector axis;
-    axis.quad() = matrix.Rows[2].quad();
-    return axis;
 }
 #endif
 
@@ -1009,54 +929,6 @@ void cBoarder::checkAIPathSwitch(int leave)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00118C08__8cBoarderf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Follows the AI path to a distance ahead of the rider, changing to another one when that fits better.
-void cBoarder::func_00118C08(float ahead)
-{
-    cAIPath* paths[6];
-    t4Vector nearest;
-    t4Vector position;
-    float distance;
-    cAIPath* found = 0;
-    float best = 1e37f;
-    float length = Unknown57A4->getLength();
-    if (Unknown344 + ahead <= length) {
-        position = Unknown57A4->getPathPos(Unknown344 + ahead, 0);
-    } else {
-        t4Vector direction = Unknown57A4->getPathHeading(length);
-        t4Vector end = Unknown57A4->getPathPos(length, 0);
-        position = end + direction * (ahead - (length - Unknown344));
-    }
-    int count = D_00337FB8.func_00197F08(position, paths, 6);
-    for (int i = 0; i < count; i++) {
-        float along = paths[i]->func_00197250(position, &nearest, &distance);
-        if (paths[i]->getLength() - 200.0f < along) {
-            continue;
-        }
-        t4Vector onward = position - paths[i]->getPathPos(along + 800.0f, 0);
-        t4Vector away = position - nearest;
-        float total = away * away + onward * onward;
-        if (total < best) {
-            found = paths[i];
-            best = total;
-            if (found == Unknown57A4) {
-                found = 0;
-            }
-        }
-    }
-    if (found) {
-        Unknown57A4 = found;
-        Unknown390.Unknown14 = -1;
-    }
-    Unknown344 = Unknown57A4->func_00197478(position, &Unknown350, &Unknown348, &Unknown390);
-    Unknown360 = Unknown57A4->getPathPos(Unknown344 + 800.0f, 0);
-    Unknown340 = Unknown344;
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", resetToPath__8cBoarderf);
 #ifdef SKIP_ASM
 // Puts the rider back on his path: with no other mode and others in the race, near them.
@@ -1082,161 +954,6 @@ void cBoarder::resetToPath(float time)
     setMotionState(MS_Static);
     setControlState(0x17);
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00119218__FPv (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Nothing calls it.
-void* func_00119218(void* object)
-{
-    return object;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00119220__8cBoarderfi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Descriptive name: another rider near the place this one is put at, and the plane along his way. Size 0x30.
-struct tNearRider {
-    /* 0x00 */ cBoarder* Rider;
-    /* 0x10 */ t4Vector Side; // to the side of his way, in the ground plane
-    /* 0x20 */ float Distance;
-    /* 0x24 */ int IsPassed; // whether the place was moved away from him already
-    /* 0x28 */ float Gap; // how far the place is from his way, to one side or the other
-    /* 0x2C */ int Direction; // to which side the place was moved
-};
-
-// 98.4%, see doc/problematic_functions.md
-// Puts the rider at his place on the AI path, height above the ground and in the path's direction. With avoid, beside
-// the
-// riders within 1,000 units: 200 to the side of each one's way.
-void cBoarder::func_00119220(float height, int avoid)
-{
-    Unknown350 = Unknown57A4->getResetPos(Unknown344);
-    t4Vector direction = Unknown57A4->getPathHeading(Unknown344);
-    float heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
-    if (avoid) {
-        tNearRider riders[6];
-        int count = 0;
-        for (int i = 0; i < gGameData.Roster.NumPlayers; i++) {
-            cBoarder* other = gpApplication->Unknown730->func_001814A8(i);
-            if (other != this && ~(other->Unknown140 - Unknown350) < 1000.0f) {
-                riders[count].Rider = other;
-                riders[count].IsPassed = 0;
-                count++;
-            }
-        }
-        if (count) {
-            for (int i = 0; i < count; i++) {
-                cBoarder* other = riders[i].Rider;
-                t4Vector way = !other->Unknown150;
-                t4Vector across = way % t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
-                t4Vector side = !across;
-                riders[i].Side = side;
-                riders[i].Distance = -(other->Unknown140 * side);
-            }
-            t4Vector offset(0.0f, 0.0f, 0.0f, 0.0f);
-            int isMoved = 0;
-            int last = -1;
-            while (true) {
-                float nearest = 200.0f;
-                int index = -1;
-                for (int i = 0; i < count; i++) {
-                    if (!riders[i].IsPassed) {
-                        float gap = (Unknown350 + offset) * riders[i].Side + riders[i].Distance;
-                        if (EA::Math::fAbs(gap) < 199.0f && EA::Math::fAbs(gap) < nearest) {
-                            riders[i].Gap = gap;
-                            nearest = EA::Math::fAbs(gap);
-                            index = i;
-                        }
-                    }
-                }
-                if (index < 0) {
-                    break;
-                }
-                int away = 1;
-                for (int i = 0; i < count; i++) {
-                    if (riders[i].IsPassed) {
-                        float agreement;
-                        if ((riders[index].Gap >= 0.0f && away > 0) || (riders[index].Gap < 0.0f && away < 0)) {
-                            if (riders[i].Direction > 0) {
-                                agreement = riders[i].Side * riders[index].Side;
-                            } else {
-                                agreement = (-1.0f * riders[i].Side) * riders[index].Side;
-                            }
-                        } else {
-                            if (riders[i].Direction > 0) {
-                                agreement = riders[i].Side * (-1.0f * riders[index].Side);
-                            } else {
-                                agreement = (-1.0f * riders[i].Side) * (-1.0f * riders[index].Side);
-                            }
-                        }
-                        if (agreement <= 0.0f) {
-                            away = -1;
-                        }
-                    }
-                }
-                float amount;
-                if (riders[index].Gap >= 0.0f) {
-                    if (away > 0) {
-                        riders[index].Direction = 1;
-                        amount = 200.0f - riders[index].Gap;
-                    } else {
-                        riders[index].Direction = -1;
-                        amount = -(riders[index].Gap + 200.0f);
-                    }
-                } else {
-                    if (away > 0) {
-                        riders[index].Direction = -1;
-                        amount = -(riders[index].Gap + 200.0f);
-                    } else {
-                        riders[index].Direction = 1;
-                        amount = 200.0f - riders[index].Gap;
-                    }
-                }
-                last = index;
-                isMoved = 1;
-                offset += amount * riders[last].Side;
-                riders[last].IsPassed = 1;
-            }
-            if (isMoved) {
-                bool isBlocked = false;
-                if (~offset > 800.0f) {
-                    isBlocked = true;
-                }
-                t4Vector up(0.0f, 0.0f, height, 0.0f);
-                tIntersectInfo info;
-                cWorldLine line(Unknown350 + up, Unknown350 + up + offset, 0.5f, kIntPrecision_Med);
-                if (func_0025AFF8(&D_00346488, &line, &info, 0) >= 0.0f) {
-                    isBlocked = true;
-                }
-                if (!isBlocked) {
-                    t4Vector way = !riders[last].Rider->Unknown150;
-                    if (way * direction > 0.866f) {
-                        direction = way;
-                        heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
-                    }
-                    Unknown350 += offset;
-                } else {
-                    putAtDistance(Unknown374 + 500.0f, height, 0);
-                }
-            }
-        }
-    }
-    direction.Vector.X *= 833.33331f;
-    direction.Vector.Y *= 833.33331f;
-    direction.Vector.Z = 0.0f;
-    if (!func_0011F430()) {
-        Unknown24 = 0.0f;
-    }
-    putAt(Unknown350, direction, heading, height, 0);
-    if (Unknown38 >= 0) {
-        gpApplication->Unknown730->getView(Unknown38)->Unknown10->func_00173A60();
-    }
-}
-#endif
 #endif
 
 #ifdef SKIP_ASM
@@ -1274,22 +991,6 @@ void cBoarder::startReset(float first, float second)
         setControlState(0x17);
     }
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00119C90__8cBoarderffi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00119C90(float first, float second, int third)
-{
-    if (Unknown418 < 0 && func_00196858(Unknown57A4, Unknown344)) {
-        Unknown5AE0->cResetWaitControlState::Unknown14 = third;
-        Unknown5AE0->cResetWaitControlState::Unknown10 = first;
-        Unknown5AE0->cResetWaitControlState::Unknown0C = second;
-        setMotionState(4);
-        setControlState(0x16);
-    }
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", putAtDistance__8cBoarderffi);
@@ -1336,64 +1037,6 @@ void cBoarder::putAtDistance(float first, float second, int third)
     if (ViewIndex >= 0) {
         restartView(gApplication.getGame()->getView(ViewIndex)->Camera);
     }
-}
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011A020__8cBoarderffi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011A020(float first, float second, int index)
-{
-    float value = gpApplication->Unknown730->func_001814A8(index)->Unknown374 + first;
-    if (value < 0.0f) {
-        value = 0.0f;
-    }
-    putAtDistance(value, second, 1);
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011A098__8cBoarderRC8t4Matrix (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Puts the rider at his place by a start position: 300 units to the side of it, ahead of it or both.
-void cBoarder::func_0011A098(const t4Matrix& start)
-{
-    t4Vector position;
-    position = t4Vector(start.Rows[3]);
-    t4Vector offset(0.0f, 0.0f, 0.0f, 0.0f);
-    if (Unknown460 == 0) {
-        offset = t4Vector(-1.0f, 0.0f, 0.0f, 0.0f);
-    } else if (Unknown460 == 1) {
-        offset = t4Vector(-1.0f, 1.0f, 0.0f, 0.0f);
-    } else if (Unknown460 == 2) {
-        offset = t4Vector(0.0f, 1.0f, 0.0f, 0.0f);
-    } else if (Unknown460 == 3) {
-        offset = t4Vector(1.0f, 1.0f, 0.0f, 0.0f);
-    } else if (Unknown460 == 4) {
-        offset = t4Vector(1.0f, 0.0f, 0.0f, 0.0f);
-    }
-    offset = start * offset * 300.0f;
-    position += offset;
-    t4Vector direction = start * t4Vector(0.0f, 1.0f, 0.0f, 0.0f);
-    float angle = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
-    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), angle, 0.0f, 0);
-    if (Unknown38 >= 0) {
-        (gpApplication->Unknown730->Views + Unknown38)->Unknown10->func_00177DB0();
-    }
-}
-#endif
-
-// Descriptive name: whether an event of a type has begun since the previous mask.
-static inline int isEventNew(int previous, int current, int type)
-{
-    return ((current & ~previous) >> type) & 1;
-}
-
-// Descriptive name: whether an event of a type has ended since the previous mask.
-static inline int isEventOver(int previous, int current, int type)
-{
-    return ((~current & previous) >> type) & 1;
 }
 #endif
 
@@ -1517,71 +1160,6 @@ void cBoarder::waitAtGate(int flag)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011A840__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Descriptive name: turns the rider's sequences to an angle. Inlined in retail: written in place, func_0011A840 drops
-// to
-// 99.8%, because the two stores no longer go through the saved address of the sequences.
-static inline void setDirection(cBoarderAnim* sequences, int fakie, float angle)
-{
-    sequences->Unknown020 = minradian(angle);
-    sequences->Unknown014 = fakie;
-}
-
-// Descriptive name.
-static inline t4Matrix* getMatrices(cBoarderModelPart* bones)
-{
-    return bones ? bones->Unknown04 : 0;
-}
-
-void cBoarder::func_0011A840(int countdown)
-{
-    initAlways();
-    getUnknown46C0().startBackwardFast(0x1FF, 0, 5);
-    getUnknown46C0().func_0015F390(1.0f);
-    t4Matrix matrix;
-    matrix = t4Matrix::Identity;
-    Unknown79C.func_002083D8(&matrix);
-    Unknown79C.func_002083E8(&matrix);
-    t4Matrix* bones = getMatrices(Unknown79C.Unknown3CF8[0]);
-    t4Matrix* base = getMatrices(Unknown79C.Unknown3CF8[1]);
-    t3Matrix rotation = as3Matrix(base[0]);
-    rotation.transpose();
-    Unknown3D0 = rotation * as3Matrix(bones[15]);
-    Unknown3F4 = rotation * as3Matrix(bones[18]);
-    getUnknown46C0().func_0015EE30();
-    Unknown1B4 = Unknown464->Unknown40;
-    setDirection(&getUnknown46C0(), Unknown1B4, Unknown1B4 ? 3.1415927f : 0.0f);
-    if (countdown) {
-        getUnknown46C0().startBackwardFast(0x1FC, 0, 5);
-        Unknown238.clear();
-        Unknown1C0 = getStartGateKneeOffset();
-    } else {
-        getUnknown46C0().startBackwardFast(0, 0, 5);
-        Unknown1C0 = 0.0f;
-    }
-    if (Unknown464->Unknown3C == 2 || Unknown464->Unknown3C == 0xB) {
-        getUnknown46C0().startBackwardFast(0x2F4, 0, 5);
-    } else {
-        getUnknown46C0().startBackwardFast(0x2F0, 0, 5);
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011AFA8__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011AFA8()
-{
-    getUnknown46C0().func_0015EE30();
-    setControlState(1);
-    setMotionState(4);
-}
-#endif
-#endif
-
 #ifdef SKIP_ASM
 static inline void setDirection(cRiderAnim* player, int fakie, float angle)
 {
@@ -1648,72 +1226,6 @@ void cBoarder::putAtLessonGate()
     setControlState(0x16);
     putAtGate(1);
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011B018__8cBoarderf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011B018(float value)
-{
-    float amount = value * (Unknown464->Unknown0E[15] * 0.35966223f * (1.0f / 255.0f) + 0.9787758f);
-    setTrickScore(amount);
-    if (Unknown1C < 0.85f && Unknown1C + amount >= 1.0f) {
-        D_00343050->func_002191C0(this);
-    }
-    Unknown1C += amount;
-    Unknown1C = bracket(0.0f, Unknown1C, 1.0f);
-    if (Unknown1C == 1.0f && 0.0f < value) {
-        float previous = Unknown24;
-        Unknown24 = 20.0f;
-        if (previous <= 0.0f) {
-            Unknown28 = (Unknown28 + 1) % 4;
-        }
-        D_00343050->func_0021DCE0(this);
-        if (previous <= 0.0f) {
-            D_00343050->func_0021C610(this);
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011B1F8__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011B1F8()
-{
-    if (Unknown424 == 1 && Unknown24 > 0.0f && Unknown24 <= 1.0f / 60.0f) {
-        Unknown24 = 1.0f / 60.0f;
-    } else {
-        Unknown24 -= 1.0f / 60.0f;
-        if (Unknown24 < 0.0f) {
-            Unknown24 = 0.0f;
-        }
-    }
-    if (func_0011F430()) {
-        Unknown1C = 1.0f;
-        Unknown24 = 1.0f;
-    } else if (Unknown418 < 0 && Unknown1C != 0.0f) {
-        Unknown1C -= (Unknown464->Unknown0E[13] * -15.210359f * (1.0f / 255.0f) + 15.483508f) * 9.166667e-06f;
-        if (Unknown1C < 0.0f) {
-            Unknown1C = 0.0f;
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's __15cBoarderHandleris (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x3EF)
-{
-    Unknown5AE0 = this;
-    Unknown700.setOwner(this);
-    Unknown700.setBox(Unknown6E0);
-    gpApplication->Unknown730->Unknown30->func_0014FA70(&Unknown700);
-}
-#endif
 #endif
 
 static inline float ClampUnit(float value, float low,
@@ -2420,29 +1932,6 @@ float cBoarder::getMass()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011D830__8cBoarderRC17tAIUnknownWipeOut (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Starts a wipe-out: the unbanked trick points are lost.
-void cBoarder::func_0011D830(const tAIUnknownWipeOut& wipeOut)
-{
-    cRiderMetrix* tricks = &Unknown5820;
-    float value = tricks->func_00155410();
-    if (value > 0.0f && Unknown24 > 0.0f && !func_0011F430()) {
-        Unknown1C = Unknown1C < 0.66599226f ? Unknown1C : 0.66599226f;
-        Unknown24 = 0.0f;
-    }
-    D_00343050->Wipeout(this, value);
-    Unknown5AE0->cWipeoutMotionState::WipeOut = wipeOut;
-    setControlState(0x13);
-    setMotionState(5);
-    beginHighlight();
-    setTrickScore(~wipeOut.Velocity);
-    tricks->Unknown44 = -1;
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", startWipeout__8cBoarderPC11tRiderFrame);
 #ifdef SKIP_ASM
 void cBoarder::startWipeout(const tRiderFrame* frame)
@@ -2517,65 +2006,6 @@ void cBoarder::doFinishEvent()
 static inline t4Vector along(const t4Vector& v, const t4Vector& n) { return v * n * n; }
 
 // Descriptive name: the product in line, where func_00102E80 is the real function.
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011DB00__8cBoarderR8t4VectorRf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// The turn that takes the rider's rotation to the one that stands on Unknown57B0's normal and looks along the
-// velocity, forwards or backwards, whichever is the smaller turn.
-void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
-{
-    bool isTurning = Unknown57B0.Unknown40 != 6 && Unknown57B0.Unknown40 != 10;
-    if (!isTurning) {
-        angle = 0.0f;
-        return;
-    }
-    t4Vector up = !(Unknown57B0.Unknown30 + t4Vector(0.0f, 0.0f, Unknown57B0.Unknown30.Vector.Z * 0.5f, 0.0f));
-    tquat rotation;
-    tquat other;
-    identity(rotation);
-    rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
-    t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
-    other = rotation;
-    t4Vector direction = !(Unknown180 - along(Unknown180, up));
-    t4Vector turn = forward % direction;
-    float sine = ~turn;
-    float between;
-    if (sine > 0.0001f) {
-        turn /= sine;
-        if (sine > 0.99999f) {
-            sine = 0.99999f;
-        }
-        if (forward * direction < 0.0f) {
-            between = 3.1415927f - EA::Math::fASin(sine);
-        } else {
-            between = EA::Math::fASin(sine);
-        }
-        rotation.prerotate(turn, between);
-    } else if (forward * direction < 0.0f) {
-        rotation.prerotate(up, 3.1415927f);
-    }
-    rotation = multiply(Unknown170.invert(), rotation);
-    rotation.getAngleAxis(angle, axis);
-    if (Unknown420 != 2) {
-        float otherAngle;
-        t4Vector otherAxis;
-        if (sine > 0.0001f) {
-            between -= 3.1415927f;
-            other.prerotate(turn, between);
-        } else if (forward * direction > 0.0f) {
-            other.prerotate(up, 3.1415927f);
-        }
-        other = multiply(Unknown170.invert(), other);
-        other.getAngleAxis(otherAngle, otherAxis);
-        if (EA::Math::fAbs(minradian(otherAngle)) < EA::Math::fAbs(minradian(angle))) {
-            angle = otherAngle;
-            axis = otherAxis;
-        }
-    }
-}
-#endif
-#endif
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
@@ -2736,17 +2166,6 @@ void cBoarder::recordWipeout()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011E9A0__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011E9A0()
-{
-    Unknown5820.func_00155D98();
-    func_0011B018(1.0f);
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", awardKnockdown__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::awardKnockdown()
@@ -2791,193 +2210,6 @@ int cBoarder::getRaceTime()
     }
     return value > -1 ? value : 0;
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EA70__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EA70(cBoarder* other)
-{
-    int index = other->Unknown460;
-    tRosterEntry* entry = other->Unknown464;
-    Slots[index].Unknown16++;
-    if (entry->Unknown65 >= 0 && Unknown464->Unknown65 < 0) {
-        Slots[index].Unknown13 += 9;
-        if (Slots[index].Unknown13 >= Slots[index].Unknown12) {
-            Slots[index].Unknown13 = Slots[index].Unknown12;
-        }
-        if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-            SetTextureClamp(other);
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EAF8__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EAF8(cBoarder* other)
-{
-    int index = other->Unknown460;
-    tRosterEntry* entry = other->Unknown464;
-    Slots[index].Unknown18++;
-    if (entry->Unknown65 >= 0) {
-        if (Unknown464->Unknown65 < 0) {
-            Slots[index].Unknown13 += 0xF;
-            if (Slots[index].Unknown13 >= Slots[index].Unknown12) {
-                Slots[index].Unknown13 = Slots[index].Unknown12;
-            }
-            if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-                SetTextureClamp(other);
-            }
-        }
-    } else if (Unknown464->Unknown65 >= 0) {
-        if (other->Unknown118 != 0 && other->Unknown120 == Unknown460) {
-            other->func_0011EF00(1);
-        }
-        other->Slots[Unknown460].Unknown1C += 1;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EBF8__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EBF8(cBoarder* other)
-{
-    int index = other->Unknown460;
-    tRosterEntry* entry = other->Unknown464;
-    Slots[index].Unknown1A++;
-    if (entry->Unknown65 >= 0) {
-        if (Unknown464->Unknown65 < 0) {
-            Slots[index].Unknown13 += 0x1E;
-            if (Slots[index].Unknown13 >= Slots[index].Unknown12) {
-                Slots[index].Unknown13 = Slots[index].Unknown12;
-            }
-            if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-                SetTextureClamp(other);
-            }
-        }
-    } else if (Unknown464->Unknown65 >= 0) {
-        if (other->Unknown118 != 0 && other->Unknown120 == Unknown460) {
-            other->func_0011EF00(2);
-        }
-        other->Slots[Unknown460].Unknown1C += 2;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's SetTextureClamp__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::SetTextureClamp(cBoarder* other)
-{
-    if (Unknown118 == 0) {
-        Unknown118 = 1;
-        Unknown128 = false;
-        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
-        Unknown120 = other->Unknown460;
-    } else if (Unknown120 == other->Unknown460) {
-        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
-        Unknown128 = false;
-    } else {
-        func_0011EF00(0);
-        Unknown118 = 1;
-        Unknown128 = false;
-        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
-        Unknown120 = other->Unknown460;
-    }
-    if (Slots[Unknown120].Unknown10 >= 80.98926f) {
-        Unknown124 = kContactHard;
-        D_00343050->func_002336B8(this, other);
-        Slots[Unknown120].Unknown1C += 3;
-    } else if (Slots[Unknown120].Unknown10 >= 60.0f) {
-        Unknown124 = kContactMedium;
-        Slots[Unknown120].Unknown1C += 2;
-    } else {
-        Unknown124 = kContactLight;
-        Slots[Unknown120].Unknown1C += 1;
-    }
-    if (Slots[Unknown120].Unknown15 == 1) {
-        Unknown124 = kContactLight;
-    }
-    Slots[Unknown120].Unknown10 += 0xF;
-    if (Slots[Unknown120].Unknown10 > Slots[Unknown120].Unknown11) {
-        Slots[Unknown120].Unknown10 = Slots[Unknown120].Unknown11;
-    }
-    Slots[Unknown120].Unknown13 = 0;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EF00__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EF00(int which)
-{
-    if (Unknown118 != 0) {
-        switch (which) {
-        case 0:
-            Unknown128 = true;
-            Slots[Unknown120].Unknown13 -= 0xF;
-            break;
-        case 1:
-            Slots[Unknown120].Unknown13 -= 0x2D;
-            break;
-        case 2: {
-            int value = Slots[Unknown120].Unknown13;
-            int half = value / 2;
-            int lower = value - 0x2D;
-            if (half > 0x2D) {
-                lower = value - half;
-            }
-            Slots[Unknown120].Unknown13 = lower;
-            break;
-        }
-        }
-        if (Slots[Unknown120].Unknown13 < 0) {
-            Slots[Unknown120].Unknown13 = 0;
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EFD8__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EFD8()
-{
-    if (Unknown118 != 0 && Unknown124 == kContactMedium && !Unknown128
-        && Unknown11C + 360.44952f < gpApplication->Unknown730->Unknown1C->Tick) {
-        func_0011EF00(0);
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F050__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011F050(cBoarder* other)
-{
-    int index = other->Unknown460;
-    float first = Slots[index].Unknown16;
-    float second = Slots[index].Unknown18;
-    float third = Slots[index].Unknown1A;
-    float low = Slots[index].Unknown14;
-    float high = Slots[index].Unknown10;
-    float total = first + second + third;
-    if (total != 0.0f) {
-        Slots[index].Unknown10 = low + (first + (second + second) + third * 3.0f) / (total * 3.0f) * (high - low);
-    } else {
-        Slots[index].Unknown10 = low;
-    }
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", getLead__8cBoarder);
@@ -3033,91 +2265,6 @@ bool cBoarder::isRecord()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F3B8__8cBoarderif (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011F3B8(int flag, float value)
-{
-    if (flag) {
-        Unknown2C = gpApplication->Unknown730->Unknown1C->Tick;
-        Unknown34 = value;
-        Unknown30 = -1;
-    } else {
-        Unknown2C = -1;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F3F8__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011F3F8(int flag)
-{
-    if (flag) {
-        Unknown2C = -1;
-        Unknown30 = gpApplication->Unknown730->Unknown1C->Tick;
-    } else {
-        Unknown30 = -1;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F430__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-bool cBoarder::func_0011F430()
-{
-    return Unknown5820.Unknown74.Unknown14 >= 6;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F440__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011F440(int value)
-{
-    if (Unknown5AE4 != value) {
-        Unknown5AE4 = value;
-        if (!value) {
-            Unknown5AF0 = 5;
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F468__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-int cBoarder::func_0011F468()
-{
-    if (Unknown5AF0 > 0) {
-        return Unknown5AF0--;
-    }
-    return 0;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F488__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-bool cBoarder::func_0011F488()
-{
-    if (Unknown1EC > 0) {
-        return true;
-    }
-    if (Unknown1E8 != 4) {
-        return false;
-    }
-    return getUnknown46C0().func_0015FE70(0) >= 0.5f;
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", _GLOBAL_$I$__8cBoarder);
 
 INCLUDE_ASM("ai/boarder", setControlState__8cBoarderi);
@@ -3151,15 +2298,6 @@ void cBoarderHandler::render()
 {
     renderEffects();
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's _$_15cBoarderHandler (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-cBoarderHandler::~cBoarderHandler()
-{
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", _$_15cBoarderHandler);
@@ -3295,26 +2433,6 @@ float cBoarder::mixByte(float from, float to, unsigned char amount)
 {
     return from + amount * (to - from) * (1.0f / 255.0f);
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00122D38__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-int cBoarder::func_00122D38()
-{
-    return Unknown5AEC;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00122D40__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00122D40(int value)
-{
-    Unknown5AEC = value;
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010DB80__8cBoarder);
@@ -3530,17 +2648,6 @@ cBoarderCache::~cBoarderCache()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00123060__13cBoarderModelii (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarderModel::func_00123060(int first, int second)
-{
-    First.func_00203E98(first);
-    Second.func_00203E98(second);
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", func_0010DDD0__14tAIUnknownCell);
 #ifdef SKIP_ASM
 void tAIUnknownCell::func_0010DDD0()
@@ -3626,21 +2733,6 @@ void tBoarderValue::setValue(float value)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_001230F0__FRC5tquatT0 (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-tquat func_001230F0(const tquat& a, const tquat& b)
-{
-    tquat result;
-    result.W = a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z;
-    result.X = a.W * b.X + a.X * b.W + a.Y * b.Z - a.Z * b.Y;
-    result.Y = a.W * b.Y + a.Y * b.W + a.Z * b.X - a.X * b.Z;
-    result.Z = a.W * b.Z + a.Z * b.W + a.X * b.Y - a.Y * b.X;
-    return result;
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", set__5tquatffff);
 #ifdef SKIP_ASM
 tquat& tquat::set(float w, float x, float y, float z)
@@ -3651,27 +2743,6 @@ tquat& tquat::set(float w, float x, float y, float z)
     Z = z;
     return *this;
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_001231D8__FRC8t4Vectorf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Nothing calls it.
-t4Vector func_001231D8(const t4Vector& vector, float scale)
-{
-    return vector * scale;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00123208__FRC6t3vectf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-t3Vector func_00123208(const t3vect& v, float scale)
-{
-    return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", boarderFreeBlock__FPv);
@@ -3687,9 +2758,4 @@ void boarderFreeBlock(void* block)
         REAL__MEM_free(block);
     }
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's __tf13cBoarderState (ai/boarder): no function of this game is paired with it
-
 #endif

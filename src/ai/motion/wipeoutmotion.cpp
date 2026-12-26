@@ -26,35 +26,6 @@ t4Vector func_00128A18(const t4Vector& direction, const t4Vector& other);
 tquat func_00250A48(const tquat& from, const tquat& to, float amount);
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__14cWipeOutMotioni (_Unknown/tu_0010C198): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cWipeOutMotion::gainFocus(int previous)
-{
-    setupBody();
-    Unknown1B4 = Unknown464->Unknown40 && Unknown420 == 2;
-    float heading = Unknown1B4 ? 3.1415927f : 0.0f;
-    Unknown46C0.setHeadingOffset(heading);
-    Unknown46C0.setUnknown014(Unknown1B4);
-    Unknown46C0.func_0015F050();
-    cWipeoutMotionState::Unknown08 = 0.0f;
-    cWipeoutMotionState::Unknown0C = 0.0f;
-    cWipeoutMotionState::Unknown10 = 0.0f;
-    Unknown310 = Unknown290;
-    Unknown290 = 10;
-    Unknown1DC = kRSM_None;
-    playFallAnim();
-    cBoarder* rider = this;
-    rider->Unknown208.RateSlide(0.0f, 2.0f);
-    rider->Unknown1FC.RateSlide(0.0f, 2.0f);
-    rider->Unknown214.RateSlide(0.0f, 2.0f);
-    rider->Unknown268.RateSlide(0.0f, 2.0f);
-    rider->Unknown244.RateSlide(0.0f, 2.0f);
-    rider->Unknown1F0.RateSlide(0.0f, 2.0f);
-    D_00343050->func_00218318(rider);
-}
-#endif
-#endif
 #endif
 
 #ifdef SKIP_ASM
@@ -345,20 +316,6 @@ void cWipeOutMotion::resolve()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's loseFocus__14cWipeOutMotioni (_Unknown/tu_0010C198): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cWipeOutMotion::loseFocus(int next)
-{
-    D_00343050->WipeoutSlideEnd(this);
-    if (next != MS_WipeoutRecover) {
-        D_00343050->func_00218B68(this);
-    }
-    func_0010DB80();
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/motion/wipeoutmotion", loseFocus__14cWipeOutMotioni);
 #ifdef SKIP_ASM
 void cWipeOutMotion::loseFocus(int next)
@@ -535,11 +492,6 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 INCLUDE_ASM("ai/motion/wipeoutmotion", hitRider__14cWipeOutMotionP8cBoarder);
 #ifdef SKIP_ASM
 void cWipeOutMotion::hitRider(cBoarder* other)
-{
-}
-#endif
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cWipeOutMotion::hitRider(cBoarder* rider)
 {
 }
 #endif
@@ -910,22 +862,6 @@ void cRigidBody::addMomentum(const t4Vector& offset)
     addDirection(Pose.P, offset);
 }
 #endif
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cRigidBody::addMomentum(const t4Vector& offset)
-{
-    func_001108D0(Pose.P, offset);
-}
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00110838__15cBroadPhasePairP14cBroadPhaseBox (_Unknown/tu_0010C198): no function of this game is paired with it
-#ifdef SKIP_ASM
-int cBroadPhasePair::func_00110838(cBroadPhaseBox* box)
-{
-    return Boxes[1] == box;
-}
-#endif
-#endif
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", getPairBoxIndex);
 #ifdef SKIP_ASM
@@ -981,10 +917,6 @@ extern "C" void* func_00145C90(void* self)
 }
 #endif
 
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_001108D8__FR8t4VectorRC8t4Vector (_Unknown/tu_0010C198): no function of this game is paired with it
-#endif
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C98);
 #ifdef SKIP_ASM

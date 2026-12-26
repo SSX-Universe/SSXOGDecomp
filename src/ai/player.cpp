@@ -475,27 +475,6 @@ void cPlayer::updateSpeedScale()
     updateTimeWarp(bracket(1.0f, value, 1.1657194f));
 }
 #endif
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// Descriptive name: a value kept inside a range, as in tu_0015F060.cpp and ai/computer.cpp.
-static inline float clamp(float value, float low, float high)
-{
-    return value < low ? low : (value > high ? high : value);
-}
-// Changes the rider's speed by how close the rider of the slot in use is, and in which direction.
-void cPlayer::updateSpeedScale()
-{
-    float scale = 1.0f;
-    if (Unknown100 >= 0) {
-        tOpponentInfo& slot = Slots[Unknown100];
-        float amount = slot.Unknown00 * func_00250E98(slot.Unknown04 - Unknown370 + 3.1415927f);
-        if (amount < Unknown104) {
-            scale += (amount - Unknown104) / Unknown104;
-            scale *= 1.0940528f;
-        }
-    }
-    func_0011CFF0(clamp(scale, 1.0f, 1.1657194f));
-}
-#endif
 
 INCLUDE_ASM("ai/player", isEventAhead__7cPlayerif);
 #ifdef SKIP_ASM
@@ -507,21 +486,6 @@ bool cPlayer::isEventAhead(int type, float ahead)
     int count = Rider()->AIPath->getEventsInRange(Rider()->PrevPathParam, Rider()->PathParam + ahead, &list, &typeMask, 0);
     for (int i = 0; i < count; i++) {
         if (*reinterpret_cast<int*>(list[i]) == type) {
-            return true;
-        }
-    }
-    return false;
-}
-#endif
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-bool cPlayer::isEventAhead(int type, float distance)
-{
-    tPathEventNode** events;
-    int typeMask = 0;
-    int count = Unknown57A4->getEventsInRange(Unknown340, Unknown344 + distance, &events,
-                                                       &typeMask, 0);
-    for (int i = 0; i < count; i++) {
-        if (events[i]->Type == type) {
             return true;
         }
     }

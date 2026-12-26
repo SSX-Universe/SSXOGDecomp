@@ -28,7 +28,6 @@ struct tTrickKeys {
     /* 0x00 */ tTrickNameDef Name;
     /* 0x08 */ char Unknown08[0x14];
 };
-const tTrickKeys* func_00154638(int page, int index);
 
 void gGenTrickName(char* destBuf, const tTrickNameDef* name);
 
