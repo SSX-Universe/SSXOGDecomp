@@ -1,7 +1,7 @@
 #include "common.h"
 #include "asyncfile.h"
 #ifdef SKIP_ASM
-#include "_Unknown/tu_00256188.h"
+#include "render/vu0patch.h"
 #include "bx/appman.h"
 #include "render/graphicsman.h"
 #include "eeasm.h"
@@ -13,7 +13,7 @@
 // The program's start on the PlayStation 2 (SSX Tricky's bx/ps2main): the stack and heap check, the loading of
 // the I/O processor's modules, the set-up of the libraries, and main. The execution manager is not in this file.
 
-struct tUnknownClock { // the disc drive library's clock (sceCdCLOCK)
+struct sceCdCLOCK { // the disc drive library's clock: its name and members' too
     unsigned char Status;
     unsigned char Second;
     unsigned char Minute;
@@ -60,7 +60,7 @@ void THREAD_init(int value);
 void* sceDmaGetChan(int value); // the registers of a DMA channel
 void scePadInit(int value);
 void sceCdInit(int value);
-void sceCdReadClock(tUnknownClock* clock);
+void sceCdReadClock(sceCdCLOCK* clock);
 void sceMcInit();
 int EndOfHeap(); // the end of the heap's memory
 void sceSifInitRpc(int value);
@@ -312,7 +312,7 @@ void bxInit()
     scePadInit(0);
     setBootColour(0x8020F0);
 
-    tUnknownClock clock;
+    sceCdCLOCK clock;
     sceCdReadClock(&clock);
     BXsrand(reinterpret_cast<unsigned int*>(&clock)[0] ^ (reinterpret_cast<unsigned int*>(&clock)[1] << 3));
     debug_printf("Execution time: %02d/%02d/%02d %02d:%02d:%02d\n", (clock.Day & 0xF) + (clock.Day >> 4) * 10,

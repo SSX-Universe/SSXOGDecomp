@@ -16,7 +16,7 @@
 
 // The animation mixer at 0x20 of the player (ai/boarderanim).
 #include "math/quat.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "object/counternode.h"
 #include "object/rigidbody.h"
 #include "object/railmannode.h"

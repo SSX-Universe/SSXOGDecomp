@@ -1,11 +1,11 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
+#include "snd_voice.h"
 #include "snd_internal.h"
 
 extern int gSndOptsDefaultsSet[]; // whether SNDSYS_getopts has set the defaults yet
 extern char* kSndAuthor[]; // the library's author string
-extern "C" void SNDI_buildazimuthgains(void);
 extern "C" void SNDI_fxrestore(int flags, int value, int first, int second, int third);
 
 // Retail has the bodies of SNDSYS_getopts and SNDSYS_setopts inside SNDSYSI_init as well as in the functions
@@ -81,7 +81,7 @@ extern "C" int SNDSYSI_init(void* heap, int size, int)
         getSndGlobals()->srcchancfg3d[1][0] = 0xE000;
         getSndGlobals()->srcchancfg3d[1][1] = 0x2000;
     }
-    SNDI_buildazimuthgains();
+    SNDI_precalcaztospkrvol();
     return 0;
 }
 #endif

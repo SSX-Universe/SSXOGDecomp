@@ -316,7 +316,7 @@ public:
     void SaySuccessfulTrick(cBoarder* rider);
     void SayPostWipeout(cBoarder* rider);
     void SayLessonLine(int line);
-    void SayPathRemark(int kind); // in _Unknown/tu_001F2AB0
+    void SayPathRemark(int kind); // in sound/speechintros
 
     // (cSpeechSys ends at 0x8B6C8; the class is aligned to 16 bytes.)
     /* 0x8B6D0 */ bool mAudioPaused; // set while the audio is paused

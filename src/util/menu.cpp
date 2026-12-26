@@ -35,7 +35,7 @@ extern cPadCache gPadCache;
 // The language is gApplication.Language: Tricky tests the application's Unknown58 against kLanguageJapanese (4) where
 // this game tests 1.
 
-extern const char* const D_002B4B38[3];
+extern const char* const kAdjustNames[3];
 
 // Keeps x between low and high (descriptive name). Tricky's bracket() tests x < low and high < x; this game's
 // code tests low <= x and x <= high.
@@ -1932,7 +1932,7 @@ tRect cColorMenuItem::preRender()
 
     rect.X = rect.Y = 0;
     rect.H = fontHeight(this) + 4;
-    rect.W = MAX(MAX(TEXT_WIDTH(D_002B4B38[0]), TEXT_WIDTH(D_002B4B38[1])), TEXT_WIDTH(D_002B4B38[2]));
+    rect.W = MAX(MAX(TEXT_WIDTH(kAdjustNames[0]), TEXT_WIDTH(kAdjustNames[1])), TEXT_WIDTH(kAdjustNames[2]));
     rect.W = rect.W + TEXT_WIDTH("999") + 0xF2;
     return rect;
 }
@@ -1948,7 +1948,7 @@ void cColorMenuItem::render(tRect rect)
     int valueX = barX - 0x14;
     tRGB textColour = this == Menu->getFocusItem() ? kFocusItemTextColour : kItemTextColour;
     gShapeRenderer.setColour(textColour);
-    getFont()->text(rect.X + 10, rect.Y + 1, D_002B4B38[Adjust]);
+    getFont()->text(rect.X + 10, rect.Y + 1, kAdjustNames[Adjust]);
     char text[16];
     REAL_sprintf(text, "%d", static_cast<int>((*Color)[Adjust] * 255.99f));
     cFont* font = getFont();
@@ -2187,5 +2187,5 @@ void c2DRender::menuSetColourRgb(float r, float g, float b)
 #endif
 
 #ifdef SKIP_ASM
-const char* const D_002B4B38[3] = { "Red", "Green", "Blue" };
+const char* const kAdjustNames[3] = { "Red", "Green", "Blue" };
 #endif

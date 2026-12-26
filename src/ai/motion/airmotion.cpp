@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "ai/boarderhandler.h"
 #include "sound/bxaudio.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "intersect/worldboarder.h"
 #include "intersect/worldline.h"
 #include "math/eamath.h"

@@ -4,12 +4,12 @@
 #include "ai/aiworld.h"
 #include "math/eamath.h"
 #include "math/quat.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
 #include "ai/riderplayer.h"
 #include "ai/riderscore.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "sound/asyncsys.h"
 
 #ifdef SKIP_ASM

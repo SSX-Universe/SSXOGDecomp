@@ -1398,9 +1398,9 @@ void cPS2DrawStateMan::Clear()
     CurrentDrawState = 0;
     SetDefaultState(&Current);
     NumViewStates = 0;
-    CurrentUnknown1C = -1;
+    CurrentViewState = -1;
     NumWindows = 0;
-    CurrentUnknown20 = -1;
+    CurrentWindow = -1;
 }
 #endif
 
@@ -1494,8 +1494,8 @@ void cPS2DrawStateMan::SelectDrawState(int linked)
     tDrawStateNode* last = CurrentDrawState;
     tDrawStateNode* first = CurrentTexState->DrawStates;
     for (tDrawStateNode* node = first; node != 0; node = node->Next) {
-        if (isSameDrawState(&node->State, &Current) && !node->Unknown5C && node->Unknown44 == CurrentUnknown1C &&
-            node->Unknown48 == CurrentUnknown20) {
+        if (isSameDrawState(&node->State, &Current) && !node->IsLinked && node->ViewState == CurrentViewState &&
+            node->Window == CurrentWindow) {
             CurrentDrawState = node;
             CurrentStateValid = kTrue;
             return;
@@ -1506,18 +1506,18 @@ void cPS2DrawStateMan::SelectDrawState(int linked)
     added->Next = first;
     CurrentTexState->DrawStates = added;
     added->State = Current;
-    added->Unknown44 = CurrentUnknown1C;
+    added->ViewState = CurrentViewState;
     added->ChainStart = 0;
-    added->Unknown48 = CurrentUnknown20;
-    added->Unknown5C = static_cast<tBool>(linked);
+    added->Window = CurrentWindow;
+    added->IsLinked = static_cast<tBool>(linked);
     added->ChainEnd = 0;
-    added->Unknown60 = 0;
+    added->Linked = 0;
     CurrentDrawState = added;
     CurrentStateValid = kTrue;
     added->TexState = CurrentTexState;
     if (linked && last) {
-        last->Unknown60 = added;
-        last->Unknown5C = kTrue;
+        last->Linked = added;
+        last->IsLinked = kTrue;
     } else {
         int key = getSortKey();
         added->SortKey = key;
@@ -1555,7 +1555,7 @@ void cPS2DrawStateMan::SelectViewState(const tDeferViewState& view)
     ViewStates[NumViewStates].ScreenScale = view.ScreenScale;
     ViewStates[NumViewStates].ScreenOffset = view.ScreenOffset;
     CurrentStateValid = kFalse;
-    CurrentUnknown1C = NumViewStates;
+    CurrentViewState = NumViewStates;
     NumViewStates++;
 }
 #endif
@@ -1571,7 +1571,7 @@ void cPS2DrawStateMan::SetScissor(const tWindowRect* window)
     Windows[index].Y = window->Y;
     Windows[index].W = window->W;
     Windows[index].H = window->H;
-    CurrentUnknown20 = index;
+    CurrentWindow = index;
     NumWindows++;
     CurrentStateValid = kFalse;
 }
@@ -1697,13 +1697,13 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
     tTexStateNode* texState = 0;
     unsigned long* start = chain;
     cPS2TexMan* texMan = gPS2GraphicsMan.mTexMan;
-    CurrentUnknown1C = -1;
-    CurrentUnknown20 = -1;
+    CurrentViewState = -1;
+    CurrentWindow = -1;
     SetDefaultState(&Current);
     WriteDrawState(chain);
     SortDrawStates();
     for (int i = 0; i < NumSorted; i++) {
-        for (tDrawStateNode* node = Sorted[SortKeys[i] >> 16]; node; node = node->Unknown60) {
+        for (tDrawStateNode* node = Sorted[SortKeys[i] >> 16]; node; node = node->Linked) {
             if (texState != node->TexState) {
                 texState = node->TexState;
                 ASSERT(texState);
@@ -1719,7 +1719,7 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
             ASSERT(node);
             ASSERT(node);
             ASSERT(node);
-            SetupDrawState(node, node->Unknown44, node->Unknown48, chain);
+            SetupDrawState(node, node->ViewState, node->Window, chain);
             unsigned long* begin = node->ChainStart;
             ASSERT(node);
             unsigned long* end = node->ChainEnd;
@@ -1782,8 +1782,8 @@ static inline void openPacket(unsigned long*& packet)
 void cPS2DrawStateMan::SetupDrawState(tDrawStateNode* node, int viewState, int window, unsigned long*& packet)
 {
     bool open = false;
-    if (window != CurrentUnknown20) {
-        CurrentUnknown20 = window;
+    if (window != CurrentWindow) {
+        CurrentWindow = window;
         if (window >= 0) {
             if (!open) {
                 openPacket(packet);
@@ -1795,16 +1795,16 @@ void cPS2DrawStateMan::SetupDrawState(tDrawStateNode* node, int viewState, int w
     if (node->State.Shader) {
         if (Current.Shader != node->State.Shader) {
             Current.Shader = node->State.Shader;
-            CurrentUnknown1C = viewState;
+            CurrentViewState = viewState;
             Current.Program = node->State.Program;
             if (!open) {
                 openPacket(packet);
                 open = true;
             }
             WriteVu1ProgramSetup(Current.Shader, 0, Current.Program, packet);
-        } else if (viewState != CurrentUnknown1C) {
+        } else if (viewState != CurrentViewState) {
             Current.Shader = node->State.Shader;
-            CurrentUnknown1C = viewState;
+            CurrentViewState = viewState;
             Current.Program = node->State.Program;
             if (!open) {
                 openPacket(packet);
@@ -1814,7 +1814,7 @@ void cPS2DrawStateMan::SetupDrawState(tDrawStateNode* node, int viewState, int w
         }
         if (Current.Program != node->State.Program) {
             Current.Shader = node->State.Shader;
-            CurrentUnknown1C = viewState;
+            CurrentViewState = viewState;
             Current.Program = node->State.Program;
             if (!open) {
                 openPacket(packet);
@@ -2208,7 +2208,7 @@ static inline void addVectors(unsigned long*& packet, const void* vectors, int c
 // shader's constants, stage 1 sends the matrix again for another view, stage 2 only calls the microprogram (8 and 9).
 void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprogram, unsigned long*& packet)
 {
-    tDeferViewState& view = ViewStates[CurrentUnknown1C];
+    tDeferViewState& view = ViewStates[CurrentViewState];
     const unsigned long* constants = reinterpret_cast<const unsigned long*>(&view);
     switch (shader) {
     case 0:
@@ -2856,8 +2856,8 @@ int cPS2DrawStateMan::getSortKey()
         texture = CurrentTexState->TextureA;
     }
     int unknown = 0;
-    if (CurrentDrawState->Unknown44 >= 0) {
-        unknown = CurrentDrawState->Unknown44;
+    if (CurrentDrawState->ViewState >= 0) {
+        unknown = CurrentDrawState->ViewState;
     }
     ASSERT(static_cast<unsigned int>(depth) < 0x20);
     ASSERT(static_cast<unsigned int>(mode) < 0x400);

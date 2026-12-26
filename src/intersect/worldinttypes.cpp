@@ -13,7 +13,6 @@
 
 INCLUDE_ASM("intersect/worldinttypes", IsPatchInt__19cWorldIntersectTypePC12tPatchRecordR8t4VectorT2RfP8tIntHint);
 #ifdef SKIP_ASM
-// 98.4%: only the hint's copy of the cell's min/max differs, $f2 and $f3 the other way round from Y on.
 // Descriptive names (the bodies are inlined several times in each other).
 inline float minOf(float a, float b) { return a < b ? a : b; }
 inline float maxOf(float a, float b) { return a > b ? a : b; }
@@ -24,12 +23,27 @@ inline void gGenPatchMinMax(tAIFwdInfo* cell, const t4Vector* v00, const t4Vecto
                             const t4Vector* v11)
 {
     if (cell->mMin.Vector.X == 1.0e10f) {
-        cell->mMin.Vector.X = minOf(minOf(v00->Vector.X, v10->Vector.X), minOf(v01->Vector.X, v11->Vector.X));
-        cell->mMin.Vector.Y = minOf(minOf(v00->Vector.Y, v10->Vector.Y), minOf(v01->Vector.Y, v11->Vector.Y));
-        cell->mMin.Vector.Z = minOf(minOf(v00->Vector.Z, v10->Vector.Z), minOf(v01->Vector.Z, v11->Vector.Z));
-        cell->mMax.Vector.X = maxOf(maxOf(v00->Vector.X, v10->Vector.X), maxOf(v01->Vector.X, v11->Vector.X));
-        cell->mMax.Vector.Y = maxOf(maxOf(v00->Vector.Y, v10->Vector.Y), maxOf(v01->Vector.Y, v11->Vector.Y));
-        cell->mMax.Vector.Z = maxOf(maxOf(v00->Vector.Z, v10->Vector.Z), maxOf(v01->Vector.Z, v11->Vector.Z));
+        // One pair of locals for all six: the first corners keep the same registers throughout.
+        float a;
+        float b;
+        a = v00->Vector.X;
+        b = v10->Vector.X;
+        cell->mMin.Vector.X = minOf(minOf(a, b), minOf(v01->Vector.X, v11->Vector.X));
+        a = v00->Vector.Y;
+        b = v10->Vector.Y;
+        cell->mMin.Vector.Y = minOf(minOf(a, b), minOf(v01->Vector.Y, v11->Vector.Y));
+        a = v00->Vector.Z;
+        b = v10->Vector.Z;
+        cell->mMin.Vector.Z = minOf(minOf(a, b), minOf(v01->Vector.Z, v11->Vector.Z));
+        a = v00->Vector.X;
+        b = v10->Vector.X;
+        cell->mMax.Vector.X = maxOf(maxOf(a, b), maxOf(v01->Vector.X, v11->Vector.X));
+        a = v00->Vector.Y;
+        b = v10->Vector.Y;
+        cell->mMax.Vector.Y = maxOf(maxOf(a, b), maxOf(v01->Vector.Y, v11->Vector.Y));
+        a = v00->Vector.Z;
+        b = v10->Vector.Z;
+        cell->mMax.Vector.Z = maxOf(maxOf(a, b), maxOf(v01->Vector.Z, v11->Vector.Z));
     }
 }
 

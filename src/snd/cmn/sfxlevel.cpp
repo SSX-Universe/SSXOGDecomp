@@ -4,7 +4,6 @@
 #include "snd_voice.h"
 #include "snd_patch.h"
 
-extern "C" int SNDPLATFORM_setfxlevel(int key, int bus);
 #endif
 
 INCLUDE_ASM("snd/cmn/sfxlevel", SNDfxlevel);

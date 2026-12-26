@@ -4,6 +4,29 @@ Functions that don't match yet after a real attempt, as in the SSX 3 decomp's fi
 per function: the unit, the mangled symbol, the best match percentage, what still differs and what was tried.
 See "When a function won't match" in [AGENTS.md](../AGENTS.md).
 
+## Working on the last functions
+
+Two scripts, both outside the build (they don't change the source):
+
+- `scripts/variants.py <unit> <symbol>` prints the instructions that differ, and compiles many forms of the function in
+  one go (15 to 180 a second): every combination of a list of replacements (`--slots`), or a random search (`--search`).
+- `scripts/sched_trace.py <unit> <symbol> [text ...]` prints the order in which the scheduler took a block's
+  instructions, with their priorities. `scripts/rtl_alloc.py` does the same for register allocation.
+
+How to use the trace. In `sched1` a block's instructions go out one by one, those with the highest priority first
+(priority: the longest chain of latencies to the end of the block). At equal priority the instruction that depends on
+the one just issued goes later, then the one with more instructions waiting for it goes first, then the lower number,
+that is the source's order. So:
+
+1. Find the block with a text of the wrong instruction and read which of the two came first and why. Unequal priorities
+   need another dependence: another type (alias sets), a value used by a later instruction, a call or a block boundary moved.
+2. Equal priorities need another source order, or another number of instructions waiting for the value.
+3. Two registers exchanged: `rtl_alloc.py` prints each value's uses and length of life. The higher
+   floor(log2(uses)) * uses / length goes first and takes the first free register. Only forms that change one of those
+   numbers (a use more, an instruction between definition and last use, a block boundary) can exchange them.
+
+Search only the forms that this leaves; `SNDPLATFORM_outputcaps` matched without a search at all.
+
 ## Near-matches, 97% and up (2026-12-25)
 
 What was tried on these with `scripts/permute_func.py`: an assertion at each place, statement swaps and moves,
@@ -33,26 +56,26 @@ the large units, so it is not exhaustive. The notes are the ones in the source.
 - `sound/bxaudio`, `func_00202518__8cBXAudioP13tAudioEmitter` (1552 bytes), 99.1%. The pointer to the named bank's flag and its name are built in another order
 - `sound/bxaudio`, `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` (1424 bytes), 99.0%. No note.
 - `bx/appman`, `func_001855B0__14cUnknown184250PCUsT1T1` (704 bytes), 98.9%. 4 bytes shorter
-- `_Unknown/tu_001720C0`, `func_00173278__11cFE3DWidgetP5cFontiif` (584 bytes), 98.4%. The same code but for the order of a few stores.
+- `fe/fe3doptionscreen`, `func_00173278__11cFE3DWidgetP5cFontiif` (584 bytes), 98.4%. The same code but for the order of a few stores.
 - `object/railmannode`, `update__13cUVScrollNode` (848 bytes), 98.7%. Ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
 - `sound/sndplayopts`, `__12cSndPlayOptsii` (520 bytes), 98.7%. The same instructions with $v0 and $v1 exchanged from the first read of mInst on (and the vtable's
 - `camera/bxcamera`, `func_0015D600__9cBxCameraPCcT1fffiii` (440 bytes), 97.3%. An instruction of the D0C0 call's set-up is still in another place.
 - `ui/replayoverlay`, `func_001E4340` (440 bytes), 98.7%. One instruction longer
 - `ai/control/cruisecontrol`, `update__12cBumpControlRC11tControlCmd` (368 bytes), 98.7%. The two registers of the clip table index are the other way round.
 - `object/railmannode`, `__20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData` (344 bytes), 98.7%. Only the register that holds 0x3F800000 in the random number ($a0 in retail, $a1 in ours).
-- `_Unknown/tu_001720C0`, `func_001746E0__10cFE3DPopupi` (480 bytes), 98.6%. The same code but for a few branch delay slots.
+- `fe/fe3doptionscreen`, `func_001746E0__10cFE3DPopupi` (480 bytes), 98.6%. The same code but for a few branch delay slots.
 - `util/menu`, `drawBox__FG5tRectG4tRGBi` (824 bytes), 98.5%. One instruction sits two places early (the address of the light colour, addiu a1,sp,0x10, before the last
 - `sound/speechsys`, `LoadConfig__15cSpeechInstanceiPCc` (672 bytes), 98.5%. The count of event files is incremented through $v0 where retail uses $v1 (three instructions).
 - `camera/campath`, `func_00162938__7CamPathRC8tCamShotT1T1T1f` (920 bytes), 98.4%. In the copy of the returned shot, the last word of Unknown24 is stored one word earlier in retail's
 - `ui/overlayman`, `func_001AC838__17cPauseMenuOverlayP10tPauseMenu` (336 bytes), 98.4%. The float registers of the two maxima are swapped.
 - `ai/control/spincontrol`, `loseFocus__12cSpinControli` (944 bytes), 98.3%. The two quaternion temporaries are placed and copied in another order.
 - `object/broadphasebox`, `func_00132F70__14cBroadPhaseBox` (688 bytes), 98.2%. Retail keeps the branch of the box-in-pair assert at the top of the sort loop; ours loses it (676 of
-- `_Unknown/tu_00177900`, `func_00178458__22cFE3DTrackSelectScreen` (656 bytes), 98.2%. The same calls and stores; retail counts its loops down.
+- `fe/fe3dtrackselectscreen`, `func_00178458__22cFE3DTrackSelectScreen` (656 bytes), 98.2%. The same calls and stores; retail counts its loops down.
 - `render/bxps2tex`, `func_001D25F8__10cPS2TexManiiRPUl` (920 bytes), 98.1%. The order of the last mipmap register writes
 - `camera/campath`, `func_00162CD0__7CamPathP10tCamTargetPi` (1584 bytes), 98.0%. Register and stack differences.
 - `render/ps2bezierman`, `DrawPatches__13cPS2BezierMan` (1408 bytes), 98.0%. The texture ids are compared in another register before being passed, and the list countdown uses another
 - `ui/replayoverlay`, `__21cReplayControlOverlay` (232 bytes), 97.9%. The zero stores after the text's width are in another order
-- `_Unknown/tu_001720C0`, `func_0016DC60__17cFE3DOptionScreen` (1104 bytes), 97.6%. Retail tests the popup's answer with a range check first; some store scheduling.
+- `fe/fe3doptionscreen`, `func_0016DC60__17cFE3DOptionScreen` (1104 bytes), 97.6%. Retail tests the popup's answer with a range check first; some store scheduling.
 - `object/rollermodifier`, `setW__10cRigidBodyRC8t4Vector` (584 bytes), 97.6%. The registers of the matrix inverse's cofactors differ, and two of their scalings are in another order.
 - `ai/motion/wipeoutmotion`, `func_00142BE8__14cWipeOutMotion` (832 bytes), 97.5%. Same size; the inversion's loads and multiplications are ordered differently.
 - `render/ps2graphicsman`, `SetViewportOrthographic__15cPS2GraphicsManffffffffff` (328 bytes), 97.5%. The order of a few instructions.

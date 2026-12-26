@@ -7,7 +7,6 @@
 #include "common.h"
 
 // The flags the file library allocates with (SSX 3's mb_default).
-extern int D_003BB978;
 
 // A mounted .big archive (SSX 3's cBigFile; Tricky's also keeps the file name). Named by its constructor's address.
 // Size 0x8C.

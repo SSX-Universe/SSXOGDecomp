@@ -118,7 +118,7 @@ enum tRiderModel {
     kHead_JP2 = 14,
     kHead_Elise2 = 15
 };
-// The riders' blood types, after the texts of the rider's details (kBloodTypeNames in _Unknown/tu_00177900).
+// The riders' blood types, after the texts of the rider's details (kBloodTypeNames in fe/fe3dtrackselectscreen).
 enum tBloodType {
     kBloodType_APlus = 0,
     kBloodType_BPlus = 1,
@@ -486,13 +486,13 @@ struct tTableOptions {
     /* 0x738 */ int Widescreen;
     /* 0x73C */ int SplitHorizontal;
     /* 0x740 */ int PadConfigs[4];
-    /* 0x750 */ char Unknown750[8];
-    /* 0x758 */ int Unknown758; // cGameData::Unknown0758: saved settings that have 0 here are not taken
+    /* 0x750 */ int Unknown750[2]; // cGameData::Unknown0754
+    /* 0x758 */ int AutoLoad; // cGameData::AutoLoad: saved settings that have 0 here are not taken
     /* 0x75C */ int HUDDetail; // cGameData::HUDDetail
     /* 0x760 */ float Brightness; // 0.5 for normal
     /* 0x764 */ char Unknown764[0x126C - 0x764];
     /* 0x126C */ int Checksum; // of a saved file, with 0 here
-    /* 0x1270 */ int Unknown1270;
+    /* 0x1270 */ int SaveVersion; // cGameData::SaveVersion
 };
 
 // The part of the table from 0x714 (descriptive name; 0x5C bytes, to the course records).

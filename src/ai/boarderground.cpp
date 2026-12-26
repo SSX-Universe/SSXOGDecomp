@@ -13,9 +13,9 @@
 #include "ui/overlaycolours.h"
 #include "ai/riderscore.h"
 #include "math/eamath.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldline.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 
 t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
@@ -69,7 +69,7 @@ static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vecto
         : "=m"(result)
         : "r"(&m), "o"(v));
 }
-// Three angles, a turn in 0x4000 parts (the same record as _Unknown/tu_001EC068's).
+// Three angles, a turn in 0x4000 parts (the same record as animation/boardermodel's).
 struct tUnknownPoseAngles {
     short X, Y, Z;
 };

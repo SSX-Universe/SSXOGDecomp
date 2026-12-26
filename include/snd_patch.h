@@ -77,6 +77,7 @@ struct TAGGEDPATCH {
 };
 
 extern "C" {
+int SNDI_getb(const void* src, int size); // a signed number of up to 4 bytes, the high one first
 int SNDI_gettag(SNDTAGINFO* info);
 int SND_attrsetdef(SNDSAMPLEATTR* attr);
 int randrange(int range);

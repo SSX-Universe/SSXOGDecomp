@@ -29,7 +29,7 @@ extern tRaceRoster gRoster;
 #include "bx/appman.h"
 #include "path/pathsys.h"
 #include "render/ps2bezierman.h"
-#include "_Unknown/tu_001650F8.h"
+#include "sound/soundbox.h"
 extern "C" {
 int FILE_unpacksize(const char* path);                          // the size of a file in a big file
 int FILE_size(const char* path);                          // the size of a file
@@ -203,10 +203,10 @@ extern "C" void loadCourse(cCourseData* table, int course)
     ASSERT(header);
     ASSERT(table->Header);
     ASSERT(header->Version == 9.71f);
-    table->Models = reinterpret_cast<char*>(header + 1);
-    table->Groups = reinterpret_cast<tWorldGroupEntry*>(table->Models + header->NumModels * 8);
+    table->Models = reinterpret_cast<tWorldModelEntry*>(header + 1);
+    table->Groups = reinterpret_cast<tWorldGroupEntry*>(table->Models + header->NumModels);
     table->TexFlips = reinterpret_cast<tWorldTexFlip*>(table->Groups + header->GroupsWide * header->GroupsHigh);
-    table->Materials = reinterpret_cast<tWorldMaterialEntry*>(table->TexFlips + header->NumTexFlips);
+    table->Materials = reinterpret_cast<tWorldMaterial*>(table->TexFlips + header->NumTexFlips);
     table->Rails = reinterpret_cast<char*>(table->Materials + header->NumMaterials);
 
     table->GroupData = static_cast<char*>(FILE_loadpack(wdf, 0));
@@ -665,7 +665,7 @@ INCLUDE_ASM("world/coursedata", loadCourseTextures__FP11cCourseDataPCc);
 void loadCourseTextures(cCourseData* table, const char* name)
 {
     int first = addShapeTextures(table, name);
-    tWorldMaterialEntry* material = table->Materials;
+    tWorldMaterial* material = table->Materials;
     for (int i = 0; i < table->Header->NumMaterials; i++, material++) {
         if (material->Texture != -1) {
             material->Texture += first;
@@ -699,25 +699,23 @@ void func_00223348(cCourseData* table)
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", getTexFlip__FP13cCourseRefMani);
+INCLUDE_ASM("world/coursedata", getTexFlip__FP11cCourseDatai);
 #ifdef SKIP_ASM
-// The first argument is the course data (see the header).
-tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id)
+// The state of an animated material.
+tTexFlipRecord* getTexFlip(cCourseData* table, int id)
 {
-    cCourseData* table = reinterpret_cast<cCourseData*>(man);
     ASSERT(id != -1);
     return reinterpret_cast<tTexFlipRecord*>(&table->TexFlips[id]);
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", getRailResource__FP13cCourseRefMani);
+INCLUDE_ASM("world/coursedata", getRailResource__FP11cCourseDatai);
 #ifdef SKIP_ASM
 // The record of a rail or spline.
-tRailResource* getRailResource(cCourseRefMan* man, int id)
+tSplineRecord* getRailResource(cCourseData* table, int id)
 {
-    cCourseData* table = reinterpret_cast<cCourseData*>(man);
     ASSERT(id != -1);
-    return reinterpret_cast<tRailResource*>(table->Rails + id * 0x34);
+    return reinterpret_cast<tSplineRecord*>(table->Rails + id * 0x34);
 }
 #endif
 
@@ -880,12 +878,11 @@ cSplineSegment* getSplineSegment(cCourseData* table, const tInstanceId* ref)
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", getSplineSegment__FP13cCourseRefManPi);
+INCLUDE_ASM("world/coursedata", getSplineSegment__FP11cCourseDataPi);
 #ifdef SKIP_ASM
-// A spline segment from its reference. The first argument is the course data (see the header).
-cSplineSegment* getSplineSegment(cCourseRefMan* man, int* ref)
+// A spline segment from its reference.
+cSplineSegment* getSplineSegment(cCourseData* table, int* ref)
 {
-    cCourseData* table = reinterpret_cast<cCourseData*>(man);
     const tInstanceId* id = reinterpret_cast<const tInstanceId*>(ref);
     tPS2TGroup* group = table->getSection(id->Section);
     return reinterpret_cast<cSplineSegment*>(reinterpret_cast<char*>(group->Segments) + id->Index * 0x80);

@@ -20,7 +20,7 @@
 #include "util/menu.h"
 #include "sound/asyncsys.h"
 extern cMenuSys gMenuSystem;
-// The parts of an instance's model that the fence mesh reads (descriptive names; object/railmannode's tUVScrollModel).
+// A texture coordinate and a normal in a mesh's packet, which tFenceMesh reads and writes (descriptive names).
 struct tFenceShort2 {
     tFenceShort2() {}
     tFenceShort2(short x, short y)
@@ -33,34 +33,16 @@ struct tFenceShort2 {
 struct tFenceShort3 {
     short X, Y, Z;
 };
-struct tFenceSourceMesh {
-    char Unknown00[0x24];
-    int Material;
-    int Unknown28;
-    int Unknown2C;
-    char* Data;
-};
-struct tFenceSourceModel {
-    int NumMeshes; // 1 for a fence
-    char Unknown04[0xC];
-    t3Vector Scale;
-    char Unknown1C[8];
-    tFenceSourceMesh* Meshes[1];
-};
-struct tFenceSourceEntry {
-    tFenceSourceModel* Model;
-    int Unknown04;
-};
 extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 extern c2DRender gShapeRenderer;
 
-class cCourseData;
-extern cCourseData gCourseData; // the course data
+#include "render/mdrmodel.h"
+#include "world/coursedata.h"
 void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
 extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
-void drawPatchesInView(cCourseData* course);
-void drawCourseModels(cCourseData* course);
+void renderPatches(cCourseData* course);
+void renderModels(cCourseData* course);
 void drawCourseFlares(cCourseData* course);
 extern "C" int sprintf(char* out, const char* format, ...); // sprintf
 extern "C" void FILE_exists(const char* name);
@@ -69,27 +51,11 @@ void clearLightMats(tLightMats* mats); // render/lightman
 
 extern int kObjNodeDrawBuckets[13]; // the buckets to draw
 
-// The model class of render/mdrmodel (name from its allocation string).
-class cMdrModel {
+// The sky: the course's _sky model around the view. SSX Tricky's name; its allocation is "SkyNode" in both.
+class cSkyBoxObjNode : public cMdrModel, public cBxObjNode {
 public:
-    cMdrModel();
-    ~cMdrModel();
-    void load(const char* name, int hasTextures, const char* textureName);
-    void load(const void* data, int size);
-    void unload();
-    void drawModel(const tInstanceRecord* inst, const t4Matrix* matrix);
-
-    /* 0x00 */ char* Block;
-    /* 0x04 */ char* File;
-    /* 0x08 */ void* Materials;
-    /* 0x0C */ char Unknown0C[0x24];
-};
-
-// The sky: a model with a node of its own (descriptive name, after its allocation, "SkyNode").
-class cSkyObjNode : public cMdrModel, public cBxObjNode {
-public:
-    cSkyObjNode(int bucket);
-    virtual ~cSkyObjNode();
+    cSkyBoxObjNode(int bucket);
+    virtual ~cSkyBoxObjNode();
     virtual void render();
 };
 
@@ -102,8 +68,8 @@ struct tFenceMesh : public cMdrModel {
     void render(const tInstanceRecord* inst, const t4Matrix* matrix);
 
     /* 0x30 */ tBool Used;
-    /* 0x34 */ int Unknown34;
-    /* 0x38 */ int Unknown38;
+    /* 0x34 */ int Material; // of the instance's mesh
+    /* 0x38 */ int Unknown38; // the same mesh's Unknown28
     /* 0x3C */ int Unknown3C;
     /* 0x40 */ t4Vector Normal;
 };
@@ -120,11 +86,12 @@ public:
     /* 0x04 */ tFenceMesh* Meshes;
 };
 
-// Three node classes that add nothing (descriptive names, after their allocations: "LensFlares", "ModelsNode", "TerrainNode").
-class cLensFlareObjNode : public cBxObjNode {
+// Three node classes that add nothing (their vtables are at 0x002B6D60, 0x002B6E00 and 0x002B6E50).
+// The first draws the flares of the course's lights. Its allocation is "LensFlares"; the class's name is descriptive.
+class cLensFlaresObjNode : public cBxObjNode {
 public:
-    cLensFlareObjNode(int bucket);
-    virtual ~cLensFlareObjNode();
+    cLensFlaresObjNode(int bucket);
+    virtual ~cLensFlaresObjNode();
     virtual void render();
 };
 class cModelsObjNode : public cBxObjNode {
@@ -256,7 +223,7 @@ void renderGame(cGame* game)
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
     gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
 
-    if (gApplication.Unknown784) {
+    if (gApplication.ShowsFrameRate) {
         int layer = gGraphicsMan.getDrawLayer();
         gGraphicsMan.SetDrawLayer(0x13);
         gGraphicsMan.SetDepthMask(1);
@@ -316,28 +283,26 @@ void cTerrainObjNode::render()
     }
     listGroupsNear(&gCourseData, *position, 4);
     clipGroups(&gCourseData, *position, range);
-    drawPatchesInView(&gCourseData);
+    renderPatches(&gCourseData);
 }
 #endif
 
 INCLUDE_ASM("object/objnodes", render__14cModelsObjNode);
 #ifdef SKIP_ASM
-// The course's models.
-void cModelsObjNode::render() { drawCourseModels(&gCourseData); }
+void cModelsObjNode::render() { renderModels(&gCourseData); }
 #endif
 
-INCLUDE_ASM("object/objnodes", render__17cLensFlareObjNode);
+INCLUDE_ASM("object/objnodes", render__18cLensFlaresObjNode);
 #ifdef SKIP_ASM
-// The lens flares.
-void cLensFlareObjNode::render() { drawCourseFlares(&gCourseData); }
+void cLensFlaresObjNode::render() { drawCourseFlares(&gCourseData); }
 #endif
 
-INCLUDE_ASM("object/objnodes", __11cSkyObjNodei);
+INCLUDE_ASM("object/objnodes", __14cSkyBoxObjNodei);
 #ifdef SKIP_ASM
 // Descriptive name: a course's name from the application's list. The constructor below needs it as an inline to match.
 template <class T> inline const char* courseName(T& app,
                                                  int course) { return getModelEntryName(&app.ModelNames, course); }
-cSkyObjNode::cSkyObjNode(int bucket) : cBxObjNode(bucket)
+cSkyBoxObjNode::cSkyBoxObjNode(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
     sprintf(path, "|data/models/%s_sky", courseName(gApplication, gApplication.getGame()->CourseIndex));
@@ -345,19 +310,19 @@ cSkyObjNode::cSkyObjNode(int bucket) : cBxObjNode(bucket)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _$_11cSkyObjNode);
+INCLUDE_ASM("object/objnodes", _$_14cSkyBoxObjNode);
 #ifdef SKIP_ASM
-cSkyObjNode::~cSkyObjNode()
+cSkyBoxObjNode::~cSkyBoxObjNode()
 {
     unload();
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", render__11cSkyObjNode);
+INCLUDE_ASM("object/objnodes", render__14cSkyBoxObjNode);
 #ifdef SKIP_ASM
 
 // Draws the model around the current view.
-void cSkyObjNode::render()
+void cSkyBoxObjNode::render()
 {
     t4Matrix matrix;
     matrix.Rows[0].x() = 1.0f;
@@ -477,17 +442,15 @@ INCLUDE_ASM("object/objnodes", init__10tFenceMeshP15tInstanceRecordP8t4VectorT2)
 // normals and n to be the same variables in both parts, and the last loops to count down.
 void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
 {
-    tFenceSourceModel* file = reinterpret_cast<tFenceSourceModel*>(File);
-    // the course's table of models is at 0x299CE0
-    tFenceSourceModel* model = (*reinterpret_cast<tFenceSourceEntry**>(reinterpret_cast<char*>(&gCourseData) + 0x18))
-        [inst->ModelIndex].Model;
+    tMdrModelFile* file = File;
+    tMdrModelFile* model = gCourseData.Models[inst->ModelIndex].Model;
     ASSERT(model->NumMeshes == 1);
-    tFenceSourceMesh* mesh = model->Meshes[0];
+    tMdrMesh* mesh = model->Meshes[0];
     file->Scale = model->Scale;
-    Unknown34 = mesh->Material;
+    Material = mesh->Material;
     Unknown38 = mesh->Unknown28;
-    ASSERT(mesh->Unknown2C == 400);
-    tFenceShort2* uv = reinterpret_cast<tFenceShort2*>(mesh->Data + 0xA0);
+    ASSERT(mesh->ChainSize == 400);
+    tFenceShort2* uv = reinterpret_cast<tFenceShort2*>(*reinterpret_cast<char**>(&mesh->Chain) + 0xA0);
     int n;
     t2Vector uvB[16];
     t2Vector uvA[16];
@@ -497,14 +460,14 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
     uvA[15] = t2Vector(uv[2].X, uv[2].Y);
     t2Vector stepB = (uvB[15] - uvB[0]) * (1.0f / 15.0f);
     t2Vector stepA = (uvA[15] - uvA[0]) * (1.0f / 15.0f);
-    tFenceShort3* normals = reinterpret_cast<tFenceShort3*>(mesh->Data + 0xE0);
+    tFenceShort3* normals = reinterpret_cast<tFenceShort3*>(*reinterpret_cast<char**>(&mesh->Chain) + 0xE0);
     const tFenceShort3* normalA = normals;
     const tFenceShort3* normalB = normals + 1;
     t4Vector first(normals[0].X, normals[0].Y, normals[0].Z, 1.0f);
     t4Vector second(normals[3].X, normals[3].Y, normals[3].Z, 1.0f);
     Normal = !(first + second); // of length 1 over all four parts, w (2) included
 
-    const short* corners = reinterpret_cast<const short*>(mesh->Data + 0x110);
+    const short* corners = reinterpret_cast<const short*>(*reinterpret_cast<char**>(&mesh->Chain) + 0x110);
     top[0] = t4Vector(corners[3], corners[4], corners[5], 1.0f);
     base[0] = t4Vector(corners[0], corners[1], corners[2], 1.0f);
     top[15] = t4Vector(corners[9], corners[10], corners[11], 1.0f);
@@ -523,8 +486,8 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
     // The packet data of the fence's own copy: two strips, of 12 columns and of 5 that share one.
     int c;
     mesh = file->Meshes[0];
-    uv = reinterpret_cast<tFenceShort2*>(mesh->Data + 0xA0);
-    normals = reinterpret_cast<tFenceShort3*>(mesh->Data + 0x160);
+    uv = reinterpret_cast<tFenceShort2*>(*reinterpret_cast<char**>(&mesh->Chain) + 0xA0);
+    normals = reinterpret_cast<tFenceShort3*>(*reinterpret_cast<char**>(&mesh->Chain) + 0x160);
     for (n = 11, c = 0; n >= 0; n--, c++) {
         uv[0] = tFenceShort2(static_cast<short>(uvA[c].Vector.X), static_cast<short>(uvA[c].Vector.Y));
         uv[1] = tFenceShort2(static_cast<short>(uvB[c].Vector.X), static_cast<short>(uvB[c].Vector.Y));
@@ -547,9 +510,9 @@ INCLUDE_ASM("object/objnodes", getColumns__10tFenceMesh);
 // The columns the node fills in, in the first mesh of the file.
 void* tFenceMesh::getColumns()
 {
-    tFenceSourceMesh* mesh = reinterpret_cast<tFenceSourceModel*>(File)->Meshes[0];
-    ASSERT(mesh->Unknown2C == 0x370);
-    return mesh->Data + 0x240;
+    tMdrMesh* mesh = File->Meshes[0];
+    ASSERT(mesh->ChainSize == 0x370);
+    return *reinterpret_cast<char**>(&mesh->Chain) + 0x240;
 }
 #endif
 
@@ -558,10 +521,10 @@ INCLUDE_ASM("object/objnodes", render__10tFenceMeshPC15tInstanceRecordPC8t4Matri
 // Draws the bent mesh in the place of the instance's own, with its material.
 void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
-    tFenceSourceMesh* mesh = reinterpret_cast<tFenceSourceModel*>(File)->Meshes[0];
-    void* materials = Materials;
-    mesh->Material = Unknown34;
-    Materials = *reinterpret_cast<void**>(reinterpret_cast<char*>(&gCourseData) + 0x20);
+    tMdrMesh* mesh = File->Meshes[0];
+    tWorldMaterial* materials = Materials;
+    mesh->Material = Material;
+    Materials = gCourseData.Materials;
     mesh->Unknown28 = Unknown38;
     drawModel(inst, matrix);
     Materials = materials;
@@ -676,16 +639,16 @@ tDrawMatrix* cGraphicsMan::getMatrixStack()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _$_17cLensFlareObjNode);
+INCLUDE_ASM("object/objnodes", _$_18cLensFlaresObjNode);
 #ifdef SKIP_ASM
-cLensFlareObjNode::~cLensFlareObjNode()
+cLensFlaresObjNode::~cLensFlaresObjNode()
 {
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", __17cLensFlareObjNodei);
+INCLUDE_ASM("object/objnodes", __18cLensFlaresObjNodei);
 #ifdef SKIP_ASM
-cLensFlareObjNode::cLensFlareObjNode(int bucket) : cBxObjNode(bucket)
+cLensFlaresObjNode::cLensFlaresObjNode(int bucket) : cBxObjNode(bucket)
 {
 }
 #endif

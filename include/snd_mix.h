@@ -63,7 +63,8 @@ typedef void (*SNDMIXFN)(int frames, const short* src, int* dest, float gain);
 struct SNDMIXSTATE {
     /* 0x000 */ MIXCONFIG mc;
     /* 0x00C */ unsigned short outputframeincr; // bytes of output a slice of 256 frames takes
-    /* 0x00E */ char Unknown00E[6];
+    /* 0x00E */ char Unknown00E[2];
+    /* 0x010 */ void (*fxclear)(void);
     /* 0x014 */ void (*sendfn)(SNDMIXVOICE* voice, int frames, short* src, int offset);
     /* 0x018 */ void (*fxadd)(int frames);
     /* 0x01C */ void (*unpackinit[24])(SFILTERNODE* node, UNPACKINITPARAMS* params);
@@ -85,7 +86,23 @@ struct SNDFXSEND {
     /* 0xC00 */ int idle;
 } __attribute__((aligned(64)));
 
-extern SNDFXSEND D_002A1CC0;
+extern SNDFXSEND sndfx;
+
+// A delay line of the software effect (0x24 bytes).
+struct SNDFXDELAY {
+    /* 0x00 */ int inpos; // frames left before each position wraps
+    /* 0x04 */ int outpos;
+    /* 0x08 */ int size;
+    /* 0x0C */ int* buffer;
+    /* 0x10 */ int feedforward; // 7 bits below the point, as are the rest
+    /* 0x14 */ int feedback;
+    /* 0x18 */ int last;
+    /* 0x1C */ int gain;
+    /* 0x20 */ int lastgain;
+};
+
+extern int sndfxnumdelays[3]; // the delay lines of each of the effect's stages
+extern SNDFXDELAY sndfxdelaylines[11];
 
 extern "C" {
 void SNDI_memclear(void* dest, int size);
@@ -93,7 +110,24 @@ int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames);
 void MIX_reset(void);
 void MIX_playinit(int voice, int samplerep, int playtype, const void* psample, void* ptsdata, int numchan,
                   int totalframes, int sustainstart, int sustainend, int requester);
+void MIX_play(int voice);
 void MIX_stop(int voice);
+void MIX_create(MIXCONFIG* pmc);
+void MIX_destroy(void);
+void MIX_audio(short** poutput, int frames);
+void MIX_setfxlevel(int voice, float level);
+void MIX_setpitch(int voice, int pitch);
+void MIX_settimemult(int voice, int timemult);
+void MIX_setclip(int voice, int level);
+void MIX_sethighpass(int voice, int cutoff);
+void MIX_setlowpass(int voice, float cutoff);
+void MIX_initreverb(int rate, const void* params);
+void MIX_restorereverb(void); // frees the delay lines
+void MIXI_clearfx(void);
+void MIXI_fxsend(SNDMIXVOICE* psmv, int frames, short* src, int offset);
+void MIXI_rundelay(int frames);
+void MIXI_combfilter(SNDFXDELAY* delay, int frames, const int* src, int* dest);
+void MIXI_addbuffer(int frames, const int* src, int* dest);
 void MIX_audioslice(int frames, short** output);
 void MIX_setvol(int voice, float level, const float* gains);
 void MIXI_calcwetgain(SNDMIXVOICE* psmv);
@@ -102,6 +136,7 @@ void SFILTER_remove(SFILTERNODE** head, SFILTERNODE* node);
 void MIXI_initunpack16(void);
 void MIXI_initunpackxa(void);
 void MIXI_initunpackmt(void);
+void MIXI_convertfloatto16(int count, const float* src, short* dest);
 void MIXI_convertmixto16(int frames, const int* src, short* dest);
 void SFILTER_createLPFRC(SFILTERNODE* node);
 void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff);

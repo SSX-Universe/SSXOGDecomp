@@ -1,6 +1,6 @@
 #include "common.h"
 #include "intersect/aifwddiff.h"
-#include "_Unknown/tu_00256188.h"
+#include "render/vu0patch.h"
 #include "realmem.h"
 
 INCLUDE_ASM("intersect/aifwddiff", __8cBxCache);

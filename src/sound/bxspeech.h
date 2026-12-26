@@ -1,4 +1,4 @@
-// The events sound/bxspeech and the file after it (_Unknown/tu_001F2AB0) send to the speech library.
+// The events sound/bxspeech and the file after it (sound/speechintros) send to the speech library.
 #ifndef SOUND_BXSPEECH_H
 #define SOUND_BXSPEECH_H
 

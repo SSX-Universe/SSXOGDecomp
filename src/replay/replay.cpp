@@ -18,7 +18,7 @@
 #include "bx/appman.h"
 #include "main/game.h"
 #include "object/nodereplay.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "ui/overlaytextcolours.h"
 #include <huff.h>
 #include <string.h>
@@ -30,12 +30,8 @@ struct tReplayRefRecord {
     /* 0x8 */ int Valid;
 };
 
-// The base the replay saves pointers against: the word at 0x28 of the course data (object/objunknown346488.h
-// still has Tricky's member there).
-static inline char* replayPointerBase()
-{
-    return *reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x28);
-}
+// The base the replay saves pointers against: they are the scripts'.
+static inline char* replayPointerBase() { return reinterpret_cast<char*>(gCourseData.Scripts); }
 
 extern "C" int getReplaySaveSize(cReplay* replay); // the bytes a save takes
 
@@ -43,12 +39,6 @@ extern "C" int getReplaySaveSize(cReplay* replay); // the bytes a save takes
 static inline int riderCount(cGame* game)
 {
     return *reinterpret_cast<int*>(reinterpret_cast<char*>(game->AI) + 0x80);
-}
-
-// Descriptive name: whether a save was made with the number of riders there are now.
-static inline bool hasSameRiders(const tReplayManSaveHeader* header)
-{
-    return header->Players == riderCount(gApplication.getGame());
 }
 
 // Descriptive name: the frame a highlight starts at.
@@ -3270,13 +3260,19 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
 
 INCLUDE_ASM("replay/replay", load__7cReplayPPc);
 #ifdef SKIP_ASM
-// 99.91%: checked against the assembly; the behaviour is the same; the first load of the game is in another register
 // Loads a saved replay, moving *data past it, and gets ready to play it back. Fails if it was saved with a
 // different number of riders.
 bool cReplay::load(char** data)
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(*data);
-    if (!hasSameRiders(header)) {
+    cGame* game = gApplication.getGame();
+    int saved = header->Players;
+    cAI* ai = game->AI;
+    int now = *reinterpret_cast<int*>(reinterpret_cast<char*>(ai) + 0x80); // riderCount()
+    // The two checks have no effect here; they decide the registers of game, ai and saved.
+    ASSERT(gApplication.Game);
+    ASSERT(header->Players);
+    if (saved != now) {
         return false;
     }
     ASSERT(header->Version == kReplayVersion);

@@ -1,113 +1,671 @@
+#include "bxassert.h"
 #include "common.h"
 
 #ifdef SKIP_ASM
+#include "eeasm.h"
 #include "snd_platform.h"
 #include "snd_patch.h"
+#include "snd_mix.h"
 #include "string.h"
 
-// A block of SPU2 memory and a transfer waiting for it; both count the state's own tables.
-struct SNDSPUBLOCK {
-    unsigned short addr; // in units of 64 bytes, as are the sizes
-    unsigned short size;
-};
-
-struct SNDSPUTRANSFER {
-    int id; // 0 for a free slot
-    const void* src;
-    int dest;
-    unsigned short size;
-    unsigned short priority;
-};
-
-struct SNDSPUSTATE {
-    /* 0x0000 */ char Unknown0000[8];
-    /* 0x0008 */ unsigned char reverbmode;
-    /* 0x0009 */ unsigned char reverbdepth;
-    /* 0x000A */ unsigned char reverbparam;
-    /* 0x000B */ unsigned char reverblevel;
-    /* 0x000C */ char Unknown000C[0x274];
-    /* 0x0280 */ volatile int transferid;
-    /* 0x0284 */ volatile signed char numtransfers;
-    /* 0x0285 */ volatile signed char curtransfer;
-    /* 0x0286 */ volatile unsigned char busy;
-    /* 0x0287 */ char Unknown0287;
-    /* 0x0288 */ volatile SNDSPUTRANSFER queue[8];
-    /* 0x0308 */ SNDSIFDMA dma; // to the IOP's buffer
-    /* 0x0318 */ char Unknown0318[0x68];
-    /* 0x0380 */ char bounce[0x3000]; // for data that is not 16-byte aligned
-    /* 0x3380 */ char Unknown3380[0x640];
-    /* 0x39C0 */ unsigned short numblocks;
-    /* 0x39C2 */ unsigned short start;
-    /* 0x39C4 */ unsigned short end;
-    /* 0x39C6 */ unsigned short reverbstart;
-    /* 0x39C8 */ SNDSPUBLOCK block[128];
-    /* 0x3BC8 */ char Unknown3BC8[0x10];
-    /* 0x3BD8 */ char* iopbuffer;
-};
-
-static inline SNDSPUSTATE* spustate()
-{
-    return reinterpret_cast<SNDSPUSTATE*>(&SndDrvPs2);
-}
-
 extern int sndreverbmemsize[];   // the size of each reverb mode's work area
-extern char D_002A1AC8[];  // the software effect's default parameters
-extern int sndmix[];   // the software mixer's effect calls
+extern char snddrvdefaultfx[];   // the software effect's default parameters
+extern int gSndPlatformStarted[]; // set once the PS2 side has been started
+extern char gSndSilentBlock[];   // a block of silence that repeats
+extern unsigned int gSndServeCmd[];
+extern char gSndMixBuffer[];
+extern int D_0029FAB8[];
+extern char snddrvthreadstack[]; // the server thread's stack
+extern int snddrvthreadid[];     // the server thread
+extern char _gp[];               // the value of $gp
+static int snddrvthreadparam[12]; // the thread's parameters
+static SNDSIFDMA gSndMixSifDma;
+static char gSndSifCmdBuffer[128] __attribute__((aligned(16)));
+static unsigned int snddrvcmdbuffer[204] __attribute__((aligned(16)));
 
+// The PS2 and IOP calls.
 extern "C" {
-void SNDI_memcpy(void* dest, const void* src, int size);
 int sceSdRemote(int wait, int command, ...);
+void sceSdRemoteInit(void);
+int sceSdRemoteCallbackInit(int);
+void sceSifInitRpc(int);
+void sceSifInitIopHeap(void);
+int sceSifLoadModule(const char* path, int args, const char* argp);
+void* sceSifAllocIopHeap(int size);
+void sceSifFreeIopHeap(void* mem);
+void sceSifSetCmdBuffer(void* buffer, int size);
+void sceSifAddCmdHandler(int command, void (*handler)(void*, void*), void* data);
+void sceSifSendCmd(int mode, void* packet, int size, void* src, void* dest, int extra);
 int sceSifSetDma(SNDSIFDMA* dma, int count);
 int sceSifDmaStat(int id);
+void SleepThread(void);
+void WakeupThread(int thread);
+int GetThreadId(void);
+void ChangeThreadPriority(int thread, int priority);
+void SignalSema(int sema);
+void DeleteSema(int sema);
+int CreateSema(void* param);
+void WaitSema(int sema);
+int CreateThread(void* param);
+void StartThread(int thread, void* arg);
 void FlushCache(int mode);
-void MIX_freereverb(void);
-void MIX_initreverb(int rate, const void* params);
-void MIXI_clearfx(void);
-void MIXI_rundelay(void);
-void MIXI_fxsend(void);
-int SNDPLATFORM_setfxlevel(int key, int bus);
-int SNDPLATFORM_timemult(int key, int value);
-void SNDPLATFORM_setclip(int key, int value);
-void SNDPLATFORM_lowpass(int key, int frequency);
-void SNDPLATFORM_highpass(int key, int value);
-void SNDDRV_azimuthgains(int azimuth, signed char* levels);
-void MIX_playinit(int voice, int samplerep, int count, const char* data, void* tsdata, int numchan, int frames,
-                   int loopstart, int loopend, int channel);
-void MIX_play(int voice);
+void SNDI_mixervoicedone(int voice);
+void SNDSYSI_timerservice(int hz);
+void SNDDRV_sifcmdhandler(void* packet, void* data);
+void SNDDRV_thread(void);
+int SNDDRV_wakethread(void);
 void SNDDRV_reverbmode(int type, int depth, int param);
 void SNDDRV_initfx(int flags, int type);
 void SNDDRV_mirrorgains(int angle, signed char* x, signed char* y, int dx, int dy);
 void SNDDRV_startnexttransfer(void);
 int SNDDRV_queuedownload(const void* src, int dest, int size, int priority);
-int SNDDRV_transferdone(int id);
+int SNDDRV_waittransfer(int id);
 void SNDDRV_kicktransfers(void);
 int SNDDRV_transferspace(void);
 }
 
+static inline void append(void* to, const void* from)
+{
+    unsigned char* dest = static_cast<unsigned char*>(to);
+    const unsigned char* src = static_cast<const unsigned char*>(from);
+
+    while (*dest != 0) {
+        dest++;
+    }
+    while (*src != 0) {
+        *dest++ = *src++;
+    }
+    *dest = 0;
+}
+
+// the packet that starts the IOP's side (a SIF command: its size, then its number)
+struct SNDSTARTCMD {
+    unsigned int psize : 8;
+    unsigned int dsize : 24;
+    void* dest;
+    int Unknown08; // the command number goes here, filled in by the send
+    int command;
+    int opt;
+    void* reply; // a pointer: the order of the sends' stores depends on it
+    int Unknown18[2];
+};
+
+extern SNDSTARTCMD gSndStartCmd;
 // Puts a transfer into a free slot and returns its id, 0 when there is none (the library then stays locked).
 static inline int queuetransfer(const void* src, int dest, int size, int priority)
 {
     int i;
 
     SNDSYS_entercritical();
-    if (++spustate()->transferid == 0) {
-        spustate()->transferid = 1;
+    if (++platstate()->transferid == 0) {
+        platstate()->transferid = 1;
     }
     for (i = 0; i < 8; i++) {
-        volatile SNDSPUTRANSFER* entry = &spustate()->queue[i];
+        volatile SNDSPUTRANSFER* entry = &platstate()->queue[i];
 
         if (entry->id == 0) {
-            spustate()->numtransfers++;
+            platstate()->numtransfers++;
             entry->src = src;
-            entry->id = spustate()->transferid;
+            entry->id = platstate()->transferid;
             entry->dest = dest;
             entry->size = size;
             entry->priority = priority;
             SNDSYS_leavecritical();
-            return spustate()->transferid;
+            return platstate()->transferid;
         }
     }
     return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_sifcmdhandler);
+#ifdef SKIP_ASM
+// Commands from the IOP module: its buffer's address, or the state of its voices.
+extern "C" void SNDDRV_sifcmdhandler(void* packet, void* data)
+{
+    int* command = static_cast<int*>(packet);
+
+    switch (command[4]) {
+    case 0:
+        static_cast<int*>(data)[200] = command[5];
+        break;
+    case 1:
+        {
+            int source = command[1] | 0x20000000;
+            SNDI_memcpy(SndDrvPs2.curaddr, reinterpret_cast<void*>(source), sizeof(SndDrvPs2.curaddr));
+        }
+        break;
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_thread);
+#ifdef SKIP_ASM
+// SNDDRV_doublesamples, as retail inlines it here
+inline void doublesamples(int count, short* samples)
+{
+    for (int i = count - 1; i >= 0; i--) {
+        samples[i * 2] = samples[i];
+        samples[i * 2 + 1] = samples[i];
+    }
+}
+
+// The server thread, woken by the SPU2 each time half of the mix buffer has played.
+extern "C" void SNDDRV_thread(void)
+{
+    for (;;) {
+        SleepThread();
+        SNDI_mutexlock();
+        if (sndgs.serverenter != 0) {
+            sndgs.serverenter();
+        }
+        SNDSYSI_timerservice(0xBB);
+        if (SndDrvPs2.iopbuffer != 0) {
+            if (platsettings()->outputrate == 24000) {
+                // half the samples, each then doubled in place from the end
+                MIX_audio(SndDrvPs2.mix, 0x80);
+                doublesamples(0x80, SndDrvPs2.mix[0]);
+                doublesamples(0x80, SndDrvPs2.mix[1]);
+            } else {
+                MIX_audio(SndDrvPs2.mix, 0x100);
+            }
+            SndDrvPs2.dma.dest = SndDrvPs2.iopbuffer + SndDrvPs2.mixhalf * 0x400;
+            sceSifSetDma(&SndDrvPs2.dma, 1);
+            if (SndDrvPs2.mixhalf == 0) {
+                SndDrvPs2.mixhalf = 1;
+            } else {
+                SndDrvPs2.mixhalf = 0;
+            }
+        }
+        if (sndgs.serverleave != 0) {
+            sndgs.serverleave();
+        }
+        SNDI_mutexunlock();
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_init);
+#ifdef SKIP_ASM
+// Loads the IOP modules, sets the SPU2 up, starts the server thread, the software mix and the link with the IOP.
+extern "C" int SNDPLATFORM_init(void)
+{
+    MIXCONFIG output;
+    char path[0x80];
+    int i;
+
+    SndDrvPs2.start = 0x141;
+    SndDrvPs2.end = 0x8000;
+    if (gSndPlatformStarted[0] == 0) {
+        sceSifInitRpc(0);
+        sceSifInitIopHeap();
+    }
+    if (platsettings()->loadmodules != 0 && gSndPlatformStarted[0] == 0) {
+        path[0] = 0;
+        append(path, platsettings()->modulepath);
+        append(path, "libsd.irx");
+        if (sceSifLoadModule(path, 0, 0) < 0 &&
+            sceSifLoadModule("host0:/usr/local/sce/iop/modules/libsd.irx", 0, 0) < 0) {
+            return -1;
+        }
+        path[0] = 0;
+        append(path, platsettings()->modulepath);
+        append(path, "sdrdrv.irx");
+        if (sceSifLoadModule(path, 0, 0) < 0 &&
+            sceSifLoadModule("host0:/usr/local/sce/iop/modules/sdrdrv.irx", 0, 0) < 0) {
+            return -1;
+        }
+        path[0] = 0;
+        append(path, platsettings()->modulepath);
+        append(path, "snddrv.irx");
+        if (sceSifLoadModule(path, 0, 0) < 0 && sceSifLoadModule("host0:snddrv.irx", 0, 0) < 0) {
+            return -1;
+        }
+    }
+    if (gSndPlatformStarted[0] == 0) {
+        sceSdRemoteInit();
+        sceSdRemote(1, 0x8000, 0);
+        for (i = 0; i < 2; i++) {
+            sceSdRemote(1, 0x8010, 0x980 | i, 0x3FFF);
+            sceSdRemote(1, 0x8010, 0xA80 | i, 0x3FFF);
+        }
+        platstate()->transferdma.dest = sceSifAllocIopHeap(0x3000);
+        platstate()->transferdma.attr = 0;
+        SndDrvPs2.callbackid = sceSdRemoteCallbackInit(5);
+    }
+
+    sndgs.installed = 1;
+    SNDSYS_add100hzclient(SNDDRV_kicktransfers);
+    sndgs.installed = 0;
+
+    if (gSndPlatformStarted[0] == 0) {
+        snddrvthreadparam[1] = reinterpret_cast<int>(SNDDRV_thread);
+        snddrvthreadparam[2] = reinterpret_cast<int>(snddrvthreadstack);
+        snddrvthreadparam[3] = 0x2000;
+        snddrvthreadparam[5] = 10;
+        snddrvthreadparam[4] = reinterpret_cast<int>(_gp);
+        snddrvthreadparam[8] = 0;
+        snddrvthreadid[0] = CreateThread(snddrvthreadparam);
+        StartThread(snddrvthreadid[0], 0);
+        SNDDRV_queuedownload(gSndSilentBlock, 0x5000, 0x10, 1);
+        ChangeThreadPriority(GetThreadId(), 100);
+    }
+
+    SNDDRV_initfx(static_cast<signed char>(SndDrvPs2.fxflags[0] | 0x40),
+                  sndgs.fxbus[0].Unknown00);
+
+    for (i = 0; i < platsettings()->numoutputs; i++) {
+        if (platsettings()->outputflags[i] & 4) {
+            char* buffer;
+            int id;
+
+            output.numoutputs = 2;
+            output.numvoices = platsettings()->swvoices;
+            output.Unknown0 = platsettings()->outputrate;
+            output.stopped = SNDI_mixervoicedone;
+            output.Unknown6[0] = 0;
+            MIX_create(&output);
+            D_0029FAB8[0] = 0;
+            SndDrvPs2.iopbuffer = static_cast<char*>(sceSifAllocIopHeap(0x800));
+            buffer = reinterpret_cast<char*>(reinterpret_cast<unsigned int>(gSndMixBuffer) & ~0x3F);
+            SndDrvPs2.dma.src = reinterpret_cast<void*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
+            SndDrvPs2.dma.size = 0x400;
+            SndDrvPs2.dma.attr = 0;
+            SndDrvPs2.mix[1] =
+                reinterpret_cast<short*>(reinterpret_cast<unsigned int>(buffer) | 0x20000000);
+            SndDrvPs2.mix[0] = reinterpret_cast<short*>(
+                (reinterpret_cast<unsigned int>(buffer) | 0x20000000) + 0x200 | 0x20000000);
+            SNDI_memclear(buffer, 0x400);
+            FlushCache(0);
+            gSndMixSifDma.src = buffer;
+            gSndMixSifDma.dest = SndDrvPs2.iopbuffer;
+            gSndMixSifDma.size = 0x400;
+            gSndMixSifDma.attr = 0;
+            id = sceSifSetDma(&gSndMixSifDma, 1);
+            if (id != 0) {
+                while (sceSifDmaStat(id) >= 0) {
+                }
+            }
+            gSndMixSifDma.src = buffer;
+            gSndMixSifDma.dest = SndDrvPs2.iopbuffer + 0x400;
+            gSndMixSifDma.size = 0x400;
+            gSndMixSifDma.attr = 0;
+            id = sceSifSetDma(&gSndMixSifDma, 1);
+            if (id != 0) {
+                while (sceSifDmaStat(id) >= 0) {
+                }
+            }
+            sceSdRemote(1, 0x8010, 0xF81, 0x7FFF);
+            sceSdRemote(1, 0x8010, 0x1081, 0x7FFF);
+            if (gSndPlatformStarted[0] == 0) {
+                sceSdRemote(1, 0x8110, 1, SNDDRV_wakethread);
+                sceSdRemote(1, 0x80E0, 1, 0x10, SndDrvPs2.iopbuffer, 0x800);
+            }
+            break;
+        }
+    }
+
+    if (gSndPlatformStarted[0] == 0) {
+        unsigned int status;
+        do {
+            EE_DI();
+            EE_SYNC_P();
+            EE_READ_STATUS(status);
+        } while (status & EE_STATUS_EIE);
+        sceSifSetCmdBuffer(gSndSifCmdBuffer, 0x10);
+        sceSifAddCmdHandler(1, SNDDRV_sifcmdhandler, snddrvcmdbuffer);
+        EE_EI();
+        gSndStartCmd.psize = 0x18;
+        gSndStartCmd.command = 0x601;
+        gSndStartCmd.opt = 0;
+        gSndStartCmd.reply = snddrvcmdbuffer + 100;
+        sceSifSendCmd(0, &gSndStartCmd, 0x18, 0, 0, 0);
+        // the address is tested, not the reply at it
+        while (snddrvcmdbuffer + 100 == 0) {
+            FlushCache(0);
+        }
+    }
+    gSndPlatformStarted[0] = 1;
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", iSNDserve);
+#ifdef SKIP_ASM
+// Sends the hardware voices' state to the IOP, and frees voices the IOP has not reported as playing.
+extern "C" void iSNDserve(void)
+{
+    int i;
+    int ch;
+
+    if (snddrvcmdbuffer[200] != 0) {
+        reinterpret_cast<unsigned char*>(gSndServeCmd)[0] = 0x14;
+        gSndServeCmd[3] = snddrvcmdbuffer[201]++;
+        gSndServeCmd[4] = 1;
+        SNDI_memcpy(reinterpret_cast<void*>(reinterpret_cast<unsigned int>(snddrvcmdbuffer) | 0x20000000),
+                      &SndDrvPs2, 0x190);
+        sceSifSendCmd(0, gSndServeCmd, 0x14, snddrvcmdbuffer, reinterpret_cast<void*>(snddrvcmdbuffer[200]), 0x190);
+    }
+    for (i = 0; i < platsettings()->hwvoices; i++) {
+        if (SndDrvPs2.hw[i].active != 0) {
+            // (the address is summed this way round in retail)
+            CHANPUB* chan = reinterpret_cast<CHANPUB*>(i * sizeof(CHANPUB) + reinterpret_cast<int>(sndgs.chan));
+
+            if (chan->masterchan == -1 && SndDrvPs2.curaddr[i] == 0 &&
+                chan->timestamp + 5 < sndgs.audiotick) {
+                for (ch = 0; ch < SndDrvPs2.voice[i].numchan; ch++) {
+                    int voice = sndgs.chan[i].voices[ch];
+
+                    SndDrvPs2.hw[voice].active = 0;
+                    SNDVOICEI_free(voice);
+                }
+            }
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_stop);
+#ifdef SKIP_ASM
+extern "C" int SNDPLATFORM_stop(int key)
+{
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
+    CHANPUB* chan = &sndgs.chan[key];
+    int i;
+
+    if (plat->rendermode & 8) {
+        for (i = 0; i < plat->numchan; i++) {
+            int voice = chan->voices[i];
+
+            SndDrvPs2.hw[voice].active = 0;
+            SNDVOICEI_free(voice);
+        }
+    } else {
+        for (i = 0; i < plat->numchan; i++) {
+            MIX_stop(chan->voices[i] - platsettings()->hwvoices);
+            SNDVOICEI_free(chan->voices[i]);
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_setpitch);
+#ifdef SKIP_ASM
+extern "C" int SNDPLATFORM_setpitch(int key)
+{
+    unsigned long pitch;
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
+    CHANPUB* chan = &sndgs.chan[key];
+    int i;
+
+    if (plat->rendermode & 8) {
+        pitch = (static_cast<unsigned long>((chan->samplerate << 12) / 48000) * chan->finalpitch) >> 12;
+
+        if (pitch >= 0x4000) {
+            pitch = 0x3FFF;
+        }
+        for (i = 0; i < plat->numchan; i++) {
+            SndDrvPs2.hw[chan->voices[i]].pitch = pitch;
+        }
+    } else {
+        pitch = (static_cast<unsigned long>(chan->samplerate) << 16) / platsettings()->outputrate;
+        pitch = (pitch * chan->finalpitch) >> 12;
+
+        for (i = 0; i < plat->numchan; i++) {
+            MIX_setpitch(chan->voices[i] - platsettings()->hwvoices, pitch);
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_setfxlevel);
+#ifdef SKIP_ASM
+// Puts a voice into the effect or takes it out, and for a software voice sets how much goes in.
+extern "C" int SNDPLATFORM_setfxlevel(int key, int bus)
+{
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
+    CHANPUB* chan = &sndgs.chan[key];
+    int i;
+
+    if (plat->rendermode & 8) {
+        for (i = 0; i < plat->numchan; i++) {
+            if (chan->fxlevel[0] != 0) {
+                SndDrvPs2.fxvoices |= 1UL << chan->voices[i];
+            } else {
+                SndDrvPs2.fxvoices &= ~(1UL << chan->voices[i]);
+            }
+        }
+    } else {
+        for (i = 0; i < plat->numchan; i++) {
+            MIX_setfxlevel(chan->voices[i] - platsettings()->hwvoices, chan->drylevel[0] * (1.0f / 127.0f));
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_setvol);
+#ifdef SKIP_ASM
+extern "C" void SNDPLATFORM_setvol(int key)
+{
+    CHANPUB* chan = &sndgs.chan[key];
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
+    int i;
+
+    if (plat->rendermode & 8) {
+        for (i = 0; i < plat->numchan; i++) {
+            SndDrvPs2.hw[chan->voices[i]].volleft = SndDrvPs2.voice[chan->voices[i]].left * chan->finalvol / 127;
+            SndDrvPs2.hw[chan->voices[i]].volright = SndDrvPs2.voice[chan->voices[i]].right * chan->finalvol / 127;
+        }
+    } else {
+        for (i = 0; i < plat->numchan; i++) {
+            float levels[2];
+
+            levels[0] = SndDrvPs2.voice[chan->voices[i]].left * (1.0f / 127.0f);
+            levels[1] = SndDrvPs2.voice[chan->voices[i]].right * (1.0f / 127.0f);
+            MIX_setvol(chan->voices[i] - platsettings()->hwvoices, chan->finalvol * (1.0f / 127.0f), levels);
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexfree);
+#ifdef SKIP_ASM
+extern "C" void SNDI_mutexfree(void)
+{
+    DeleteSema(platstate()->mutex);
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexunlock);
+#ifdef SKIP_ASM
+extern "C" void SNDI_mutexunlock(void)
+{
+    int thread = GetThreadId();
+    if (platstate()->mutexowner == thread) {
+        if (--platstate()->mutexcount == 0) {
+            platstate()->mutexowner = -1;
+        }
+    }
+    if (platstate()->mutexcount <= 0) {
+        SignalSema(platstate()->mutex);
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexalloc);
+#ifdef SKIP_ASM
+extern "C" void SNDI_mutexalloc(void)
+{
+    int param[6];
+
+    platstate()->mutexowner = -1;
+    platstate()->mutexcount = 0;
+    param[1] = 20;
+    param[2] = 1;
+    platstate()->mutex = CreateSema(param);
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexlock);
+#ifdef SKIP_ASM
+extern "C" void SNDI_mutexlock(void)
+{
+    int thread = GetThreadId();
+    SNDPLATSTATE* state = platstate();
+
+    if (state->mutexowner != thread) {
+        WaitSema(state->mutex);
+        state->mutexowner = thread;
+    }
+    state->mutexcount++;
+    // Never fails and compiles to no code; only this gives retail's order of the epilogue.
+    ASSERT(state);
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_restore);
+#ifdef SKIP_ASM
+extern "C" int SNDPLATFORM_restore(void)
+{
+    if (SndDrvPs2.initfx != 0) {
+        SndDrvPs2.initfx(0x60, 0);
+    }
+    sndgs.installed = 0;
+    while (sndgs.incritical != 0) {
+        SNDSYS_leavecritical();
+    }
+    sceSdRemote(1, 0x8010, 0xF81, 0);
+    sceSdRemote(1, 0x8010, 0x1081, 0);
+    MIX_destroy();
+    if (SndDrvPs2.iopbuffer != 0) {
+        sceSifFreeIopHeap(SndDrvPs2.iopbuffer);
+        SndDrvPs2.iopbuffer = 0;
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_getvoicerange);
+#ifdef SKIP_ASM
+// The voices a render mode can use.
+extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
+{
+    if (rendermode & 8) {
+        *first = 0;
+        *end = platsettings()->hwvoices;
+    } else if (rendermode & 4) {
+        *first = platsettings()->hwvoices;
+        *end = sndgs.voicestotal;
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_timemult);
+#ifdef SKIP_ASM
+extern "C" int SNDPLATFORM_timemult(int key, int value)
+{
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
+
+    if (plat->rendermode & 4) {
+        CHANPUB* chan = &sndgs.chan[key];
+
+        for (int i = 0; i < plat->numchan; i++) {
+            MIX_settimemult(chan->voices[i] - platsettings()->hwvoices, value);
+        }
+    }
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_setcliplevel);
+#ifdef SKIP_ASM
+extern "C" void SNDDRV_setcliplevel(int key, int value)
+{
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
+
+    if (plat->rendermode & 4) {
+        CHANPUB* chan = &sndgs.chan[key];
+
+        for (int i = 0; i < plat->numchan; i++) {
+            MIX_setclip(chan->voices[i] - platsettings()->hwvoices, value);
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_lowpass);
+#ifdef SKIP_ASM
+// A frequency for the software voice's filter, as a part of the highest one the output rate allows.
+extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
+{
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
+
+    if (plat->rendermode & 4) {
+        float part = frequency * (1.0f / (platsettings()->outputrate * 0.5f));
+        CHANPUB* chan = &sndgs.chan[key];
+
+        for (int i = 0; i < plat->numchan; i++) {
+            MIX_setlowpass(chan->voices[i] - platsettings()->hwvoices, part);
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_highpass);
+#ifdef SKIP_ASM
+extern "C" void SNDPLATFORM_highpass(int key, int value)
+{
+    SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
+
+    if (plat->rendermode & 4) {
+        CHANPUB* chan = &sndgs.chan[key];
+
+        for (int i = 0; i < plat->numchan; i++) {
+            MIX_sethighpass(chan->voices[i] - platsettings()->hwvoices, value);
+        }
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_doublesamples);
+#ifdef SKIP_ASM
+extern "C" void SNDDRV_doublesamples(int count, short* samples)
+{
+    int i;
+
+    for (i = count - 1; i >= 0; i--) {
+        samples[i * 2] = samples[i];
+        samples[i * 2 + 1] = samples[i];
+    }
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_wakethread);
+#ifdef SKIP_ASM
+extern "C" int SNDDRV_wakethread(void)
+{
+    if (!sndgs.installed) {
+        return 0;
+    }
+    WakeupThread(snddrvthreadid[0]);
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_strcat);
+#ifdef SKIP_ASM
+extern "C" void SNDDRV_strcat(unsigned char* dest, const unsigned char* src)
+{
+    while (*dest) {
+        dest++;
+    }
+    while (*src) {
+        *dest++ = *src++;
+    }
+    *dest = 0;
 }
 #endif
 
@@ -137,10 +695,10 @@ extern "C" void SNDDRV_reverbmode(int type, int depth, int param)
     } else if (type == 120) {
         type = 7;
     }
-    spustate()->reverbstart = (0x200000 - sndreverbmemsize[type]) >> 6;
-    spustate()->reverbmode = type;
-    spustate()->reverbdepth = depth;
-    spustate()->reverbparam = param;
+    platstate()->reverbstart = (0x200000 - sndreverbmemsize[type]) >> 6;
+    platstate()->reverbmode = type;
+    platstate()->reverbdepth = depth;
+    platstate()->reverbparam = param;
 }
 #endif
 
@@ -157,37 +715,36 @@ extern "C" void SNDDRV_initfx(int flags, int type)
     }
     if (flags & 0x20) {
         if (type == 0) {
-            sndmix[4] = 0;
-            sndmix[5] = 0;
-            sndmix[6] = 0;
-            MIX_freereverb();
+            sndmix.fxclear = 0;
+            sndmix.sendfn = 0;
+            sndmix.fxadd = 0;
+            MIX_restorereverb();
         } else {
             const void* params;
 
             if (type == 1) {
                 params = reinterpret_cast<const void*>(fx->Unknown08);
             } else {
-                params = D_002A1AC8;
+                params = snddrvdefaultfx;
             }
             MIX_initreverb(platsettings()->outputrate, params);
-            sndmix[4] = reinterpret_cast<int>(MIXI_clearfx);
-            sndmix[5] = reinterpret_cast<int>(MIXI_fxsend);
-            sndmix[6] = reinterpret_cast<int>(MIXI_rundelay);
+            sndmix.fxclear = MIXI_clearfx;
+            sndmix.sendfn = MIXI_fxsend;
+            sndmix.fxadd = MIXI_rundelay;
         }
     }
     SNDSYS_leavecritical();
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_selectfx);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_resetfx);
 #ifdef SKIP_ASM
-extern "C" int SNDDRV_selectfx(int flags)
+extern "C" int SNDDRV_resetfx(int flags)
 {
     int bus = flags & ~0xE0;
 
-    char* fx = spustate()->Unknown3BC8;
-    fx[9 + bus] = flags;
-    SndDrvPs2.Unknown3BC8 = SNDDRV_initfx;
+    platstate()->fxflags[bus] = flags;
+    SndDrvPs2.initfx = SNDDRV_initfx;
     if (sndgs.installed) {
         SNDDRV_initfx(flags, sndgs.fxbus[bus].Unknown00);
     }
@@ -199,7 +756,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_setfxbuslevel);
 #ifdef SKIP_ASM
 extern "C" int SNDDRV_setfxbuslevel(int flags, int level)
 {
-    spustate()->reverblevel = level;
+    platstate()->reverblevel = level;
     return 0;
 }
 #endif
@@ -278,7 +835,7 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
         return;
     }
     if (plat->numchan == 1) {
-        SNDDRV_azimuthgains(chan->azimuth, &plat->left);
+        SNDI_aztospkrvol(chan->azimuth, &plat->left);
         if (plat->rendermode & 0x40) {
             SNDDRV_mirrorgains(chan->azimuth, &plat->right, &plat->left, plat->prevright, plat->prevleft);
             plat->prevright = plat->right;
@@ -289,7 +846,7 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
             if (plat->numchan == 2 && platsettings()->outputchannels == 2) {
                 plat->azimuth[i] = 0;
             }
-            SNDDRV_azimuthgains(sndgs.srcchancfg3d[plat->numchan - 1][i] + plat->azimuth[i],
+            SNDI_aztospkrvol(sndgs.srcchancfg3d[plat->numchan - 1][i] + plat->azimuth[i],
                           &SndDrvPs2.voice[chan->voices[i]].left);
         }
     }
@@ -339,7 +896,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
             }
             SndDrvPs2.keyoncount += 0x200000;
             SndDrvPs2.hw[chan->voices[i]].active = SndDrvPs2.voice[chan->voices[i]].spuaddr | SndDrvPs2.keyoncount;
-            SndDrvPs2.Unknown0190[chan->voices[i]] = SndDrvPs2.voice[chan->voices[i]].spuaddr;
+            SndDrvPs2.curaddr[chan->voices[i]] = SndDrvPs2.voice[chan->voices[i]].spuaddr;
         }
     } else if (SndDrvPs2.iopbuffer == 0) {
         return -9;
@@ -353,7 +910,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         SNDPLATFORM_set3dpos(chan->voices[0]);
         SNDPLATFORM_setfxlevel(chan->voices[0], 0);
         SNDPLATFORM_timemult(chan->voices[0], timemult);
-        SNDPLATFORM_setclip(chan->voices[0], pad2);
+        SNDDRV_setcliplevel(chan->voices[0], pad2);
         SNDPLATFORM_lowpass(chan->voices[0], lowpass);
         SNDPLATFORM_highpass(chan->voices[0], highpass);
         for (i = 0; i < plat->numchan; i++) {
@@ -376,7 +933,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_downloadcomplete);
 #ifdef SKIP_ASM
 extern "C" int SNDPLATFORM_downloadcomplete(int transfer)
 {
-    return SNDDRV_transferdone(transfer);
+    return SNDDRV_waittransfer(transfer);
 }
 #endif
 
@@ -389,39 +946,39 @@ extern "C" void SNDDRV_startnexttransfer(void)
     unsigned short priority = 0;
     int i;
 
-    spustate()->busy = 1;
+    platstate()->busy = 1;
     for (i = 0; i < 8; i++) {
-        volatile SNDSPUTRANSFER* entry = &spustate()->queue[i];
+        volatile SNDSPUTRANSFER* entry = &platstate()->queue[i];
         if (entry->id != 0) {
             if (entry->priority > priority) {
-                spustate()->curtransfer = i;
+                platstate()->curtransfer = i;
                 oldest = entry->id;
                 priority = entry->priority;
             } else if (entry->priority == priority &&
                        static_cast<unsigned int>(entry->id) < oldest) {
-                spustate()->curtransfer = i;
+                platstate()->curtransfer = i;
                 oldest = entry->id;
             }
         }
     }
-    volatile SNDSPUTRANSFER* queue = spustate()->queue;
-    volatile SNDSPUTRANSFER* transfer = &queue[spustate()->curtransfer];
+    volatile SNDSPUTRANSFER* queue = platstate()->queue;
+    volatile SNDSPUTRANSFER* transfer = &queue[platstate()->curtransfer];
     const void* src = transfer->src;
 
     if (reinterpret_cast<int>(src) & 0xF) {
-        SNDI_memcpy(spustate()->bounce, src, transfer->size);
-        spustate()->dma.src = spustate()->bounce;
+        SNDI_memcpy(platstate()->bounce, src, transfer->size);
+        platstate()->transferdma.src = platstate()->bounce;
     } else {
-        spustate()->dma.src = src;
+        platstate()->transferdma.src = src;
     }
-    spustate()->dma.size = transfer->size;
+    platstate()->transferdma.size = transfer->size;
     FlushCache(0);
-    int id = sceSifSetDma(&spustate()->dma, 1);
+    int id = sceSifSetDma(&platstate()->transferdma, 1);
     if (id != 0) {
         while (sceSifDmaStat(id) >= 0) {
         }
     }
-    sceSdRemote(0, 0x80D0, 0, 0, spustate()->dma.dest, transfer->dest, transfer->size);
+    sceSdRemote(0, 0x80D0, 0, 0, platstate()->transferdma.dest, transfer->dest, transfer->size);
 }
 #endif
 
@@ -454,7 +1011,7 @@ extern "C" int SNDDRV_queuelongtransfer(const char* src, int dest, int size, int
         const char* nextsrc = src + piece;
         int nextdest = dest + piece;
 
-        while (8 - spustate()->numtransfers < 5) {
+        while (8 - platstate()->numtransfers < 5) {
         }
         int length = piece;
         if (odd) {
@@ -470,16 +1027,16 @@ extern "C" int SNDDRV_queuelongtransfer(const char* src, int dest, int size, int
 }
 #endif
 
-INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_transferdone);
+INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_waittransfer);
 #ifdef SKIP_ASM
 // Whether a transfer has finished.
-extern "C" int SNDDRV_transferdone(int id)
+extern "C" int SNDDRV_waittransfer(int id)
 {
-    if (spustate()->numtransfers <= 0) {
+    if (platstate()->numtransfers <= 0) {
         return 1;
     }
     for (int i = 0; i < 8; i++) {
-        if (spustate()->queue[i].id == id) {
+        if (platstate()->queue[i].id == id) {
             return 0;
         }
     }
@@ -492,7 +1049,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_kicktransfers);
 // The transfers' 100 Hz client.
 extern "C" void SNDDRV_kicktransfers(void)
 {
-    SNDSPUSTATE* state = spustate();
+    SNDPLATSTATE* state = platstate();
 
     if (state->busy) {
         if (sceSdRemote(1, 0x80F0, 0, 0) == 0) {
@@ -512,28 +1069,28 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_transferspace);
 #ifdef SKIP_ASM
 extern "C" int SNDDRV_transferspace(void)
 {
-    return 8 - spustate()->numtransfers;
+    return 8 - platstate()->numtransfers;
 }
 #endif
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memalloc);
 #ifdef SKIP_ASM
-// The block addresses only come out like retail's from the plain address, not from spustate().
-#define SPU (reinterpret_cast<SNDSPUSTATE*>(&SndDrvPs2))
+// The block addresses only come out like retail's from the plain address, not from platstate().
+#define SPU (&SndDrvPs2)
 // Keeps a gap inside the sound memory and below the reverb's work area.
 static inline void clipsegment(int* start, int* length)
 {
-    if (*start < spustate()->start) {
-        int d = spustate()->start - *start;
+    if (*start < platstate()->start) {
+        int d = platstate()->start - *start;
 
         *start += d;
         *length -= d;
     }
-    if (*start + *length > spustate()->end) {
-        *length = spustate()->end - *start;
+    if (*start + *length > platstate()->end) {
+        *length = platstate()->end - *start;
     }
-    if (*start + *length > spustate()->reverbstart) {
-        *length = spustate()->reverbstart - *start;
+    if (*start + *length > platstate()->reverbstart) {
+        *length = platstate()->reverbstart - *start;
     }
 }
 
@@ -546,23 +1103,23 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
     SNDSPUBLOCK* segment;
     SNDSPUBLOCK* previous;
 
-    if (spustate()->numblocks >= 128) {
+    if (platstate()->numblocks >= 128) {
         return 0;
     }
     size += 63;
     size >>= 6;
-    if (spustate()->numblocks == 0) {
-        start = spustate()->start;
-        length = spustate()->end - start;
+    if (platstate()->numblocks == 0) {
+        start = platstate()->start;
+        length = platstate()->end - start;
         clipsegment(&start, &length);
         if (length < size) {
             return 0;
         }
     } else {
-        for (i = 0; i < spustate()->numblocks; i++) {
+        for (i = 0; i < platstate()->numblocks; i++) {
             segment = &SPU->block[i];
             if (i == 0) {
-                start = spustate()->start;
+                start = platstate()->start;
                 length = segment->addr - start;
             } else {
                 previous = &SPU->block[i - 1];
@@ -571,15 +1128,15 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
             }
             clipsegment(&start, &length);
             if (length >= size) {
-                for (j = spustate()->numblocks; i < j; j--) {
-                    spustate()->block[j] = spustate()->block[j - 1];
+                for (j = platstate()->numblocks; i < j; j--) {
+                    platstate()->block[j] = platstate()->block[j - 1];
                 }
                 goto insert;
             }
         }
         previous = reinterpret_cast<SNDSPUBLOCK*>(&SPU->end) + i; // the block before number i
         start = previous->addr + previous->size;
-        length = spustate()->end - start;
+        length = platstate()->end - start;
         clipsegment(&start, &length);
         if (length < size) {
             return 0;
@@ -589,7 +1146,7 @@ insert:
     segment = &SPU->block[i];
     segment->size = size;
     segment->addr = start;
-    spustate()->numblocks++;
+    platstate()->numblocks++;
     return reinterpret_cast<void*>(start << 6);
 }
 #undef SPU
@@ -600,7 +1157,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 extern "C" int SNDPLATFORM_memfree(void* data)
 {
 // Retail addresses the members off the symbol itself, which the inline accessor hides.
-#define SPU (reinterpret_cast<SNDSPUSTATE*>(&SndDrvPs2))
+#define SPU (&SndDrvPs2)
     int mem = reinterpret_cast<int>(data) >> 6;
     int i;
 
@@ -610,7 +1167,7 @@ extern "C" int SNDPLATFORM_memfree(void* data)
         if (block->addr == mem) {
             SPU->numblocks--;
             for (; i < SPU->numblocks; i++) {
-                spustate()->block[i] = spustate()->block[i + 1];
+                platstate()->block[i] = platstate()->block[i + 1];
             }
             return 0;
         }
@@ -625,7 +1182,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_clipsegment);
 // Keeps a piece of SPU2 memory within the part that may be used.
 extern "C" void SNDDRV_clipsegment(int* addr, int* size)
 {
-    SNDSPUSTATE* state = spustate();
+    SNDPLATSTATE* state = platstate();
 
     if (*addr < state->start) {
         int below = state->start - *addr;
@@ -649,5 +1206,22 @@ int sndreverbmemsize[10] = { 0x10, 0x226C0, 0x21F40, 0x24840, 0x26FE0, 0x2ADE0, 
 
 SNDPLATSTATE SndDrvPs2 __attribute__((aligned(64))) = { 0 };
 
-char D_002A1AC8[24] = { 70, 88, 0, 0, 4, 0, 0, -6, 0, 100, 64, 0, 0, 70, 64, 95, 0, 49, 76, 0, 0, 34, 76, 95 };
+char snddrvdefaultfx[24] = { 70, 88, 0, 0, 4, 0, 0, -6, 0, 100, 64, 0, 0, 70, 64, 95, 0, 49, 76, 0, 0, 34, 76, 95 };
+
+char gSndSilentBlock[16] __attribute__((aligned(64))) = { 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+int gSndPlatformStarted[27] = { 0 };
+
+SNDSTARTCMD gSndStartCmd = { 0 };
+
+unsigned int gSndServeCmd[22] = { 0 };
+
+char gSndMixBuffer[4288] = { 0 };
+
+int D_0029FAB8[2] = { 0 };
+
+// The server thread's stack.
+char snddrvthreadstack[8192] = { 0 };
+
+int snddrvthreadid[2] = { 0 };
 #endif

@@ -1,8 +1,7 @@
-// The course's data (the global gCourseData) and the records it serves. It has the include guard of
-// object/objunknown346488.h, which still has SSX Tricky's layout of the class: a file includes one of the two, this one
-// first. The functions follow Tricky's; member names that Tricky does not have are descriptive.
-#ifndef OBJECT_OBJUNKNOWN346488_H
-#define OBJECT_OBJUNKNOWN346488_H
+// The course's data (the global gCourseData) and the records it serves. The functions follow SSX Tricky's; member names
+// that Tricky does not have are descriptive.
+#ifndef WORLD_COURSEDATA_H
+#define WORLD_COURSEDATA_H
 
 #include "common.h"
 #include "bxassert.h"
@@ -11,11 +10,13 @@
 #include "math/vector.h"
 
 struct bxSphereTree;
-class cCourseRefMan;
 struct cSplineSegment;
 struct tInstanceRecord; // object/counternode.h
+struct tMdrModelFile;   // render/mdrmodel.h
 struct tPolyModelMesh;  // intersect/worldinttypes.h
-struct tRailResource;
+struct tSplineRecord;   // object/spline3d.h
+struct tBoarderRenderVector;
+struct tLightMats; // render/ps2graphicsman.h
 struct tScriptData;
 struct tTexFlipRecord;
 
@@ -49,12 +50,13 @@ struct tPS2INode {
     /* 0x00 */ short NumPatches;
     /* 0x02 */ short NumModels;
     /* 0x04 */ short NumModelsAndGems;
-    /* 0x06 */ short Unknown06;
+    /* 0x06 */ short NumLights; // descriptive name
     /* 0x08 */ int Unknown08;
     /* 0x0C */ short Unknown0C;
     /* 0x0E */ short FirstPatch; // in the group's references
     /* 0x10 */ short FirstModel; // in the group's references
-    /* 0x12 */ char Unknown12[6];
+    /* 0x12 */ short FirstLight; // in the group's references; descriptive name
+    /* 0x14 */ char Unknown14[4];
     /* 0x18 */ t3Vector BBoxMin;
     /* 0x24 */ t3Vector BBoxMax;
 };
@@ -87,6 +89,8 @@ struct tPS2TGroup {
     /* 0x14 */ int Lights;
     /* 0x18 */ cSplineSegment* Unknown18; // 0x80 bytes each; setupCourseTables leaves it out, and nothing calls its reader
     /* 0x1C */ cSplineSegment* Segments;  // the spline segments, 0x80 bytes each
+    tPS2INode* getNode(int index) { return &Nodes[index]; } // descriptive name
+
     /* 0x20 */ int NodesInView;            // a bit for each node
     /* 0x24 */ int InView;
 };
@@ -118,40 +122,23 @@ struct tWorldScripts { // in the file the pointers are offsets
 };
 
 // A material of the course. Size 0xC.
-struct tWorldMaterialEntry {
-    /* 0x0 */ int Unknown0;
+struct tWorldMaterial {
+    /* 0x0 */ int Flags; // 1 sorted by alpha, with 0x20 by depth, 0x10 first
     /* 0x4 */ short Texture; // -1 for none
-    /* 0x6 */ short TexFlip;
-    /* 0x8 */ int Unknown8;
+    /* 0x6 */ short TexFlip; // the id of its texture flip, -1 for none
+    /* 0x8 */ char Unknown8[4];
+};
+
+// An entry of the course's table of models; in the file it is an offset. Size 0x8.
+struct tWorldModelEntry {
+    /* 0x0 */ tMdrModelFile* Model;
+    /* 0x4 */ int Unknown4;
 };
 
 // The textures of an animated material. Size 0x14.
 struct tWorldTexFlip {
     /* 0x0 */ int Count;
     /* 0x4 */ short Textures[8];
-};
-
-// A mesh of a course model, and the model (this game's cMdrModel file) as far as the world's code reads them
-// (descriptive names).
-struct tCourseModelMesh {
-    /* 0x00 */ t3Vector Min;
-    /* 0x0C */ t3Vector Max;
-    /* 0x18 */ char Unknown18[4];
-    /* 0x1C */ int HasTransform; // whether the mesh has a matrix of its own
-    /* 0x20 */ int Flags;
-};
-struct tCourseModel {
-    /* 0x00 */ int NumMeshes;
-    /* 0x04 */ int Flags; // 1: an instance of it was near a rider (cAIWorld)
-    /* 0x08 */ char Unknown08[4];
-    /* 0x0C */ float AnimLength; // 0 for a model that does not move
-    /* 0x10 */ char Unknown10[0x14];
-    /* 0x24 */ tCourseModelMesh* Meshes[1];
-};
-// An entry of cCourseData::Models.
-struct tCourseModelEntry {
-    /* 0x0 */ tCourseModel* Model;
-    /* 0x4 */ int Unknown4;
 };
 
 // The collision trees of one model (unnamed). Size 0x8.
@@ -208,6 +195,8 @@ public:
         ASSERT(Header != 0);
         return Header->NodesWide * Header->NodesWide;
     }
+    // Descriptive name.
+    int getNumGroups() const { return Header ? NumGroups : 0; }
     // A group by its number in the table, or null (inline in every user).
     tPS2TGroup* getGroup(int index)
     {
@@ -250,9 +239,9 @@ public:
     /* 0x00C */ tWorldGroupEntry* Groups;
     /* 0x010 */ int ModelBase;       // where the .wdr file is in ModelBlock: 128-aligned
     /* 0x014 */ char* ModelBlock;
-    /* 0x018 */ char* Models; // the models (object/railmannode)
+    /* 0x018 */ tWorldModelEntry* Models;
     /* 0x01C */ tWorldTexFlip* TexFlips;
-    /* 0x020 */ tWorldMaterialEntry* Materials;
+    /* 0x020 */ tWorldMaterial* Materials;
     /* 0x024 */ char* Rails; // the rails and splines, 0x34 bytes each
     /* 0x028 */ tWorldScripts* Scripts;
     /* 0x02C */ tSphereTreeList* SphereTrees;
@@ -265,13 +254,12 @@ public:
     /* 0xADC */ int UnknownADC; // 0 from the start; nothing reads it, nor the table before it
     /* 0xAE0 */ int FirstLightmap; // the texture number of the first image of the course's light map file
     /* 0xAE4 */ int NumGroups;
-    /* 0xAE8 */ struct tSoundBoxGrid* SoundBoxes; // _Unknown/tu_001650F8.h
+    /* 0xAE8 */ struct tSoundBoxGrid* SoundBoxes; // sound/soundbox.h
 };
 extern cCourseData gCourseData;
 
 // The functions below are plain functions in SSX Tricky's decomp, which this one follows; they take the course data
-// as their first argument. Three of them were named with Tricky's cCourseRefMan as that argument's type before
-// this file was split (getTexFlip, getRailResource, getSplineSegment): it is the same object.
+// as their first argument.
 
 // The script of one kind for an instance, or -1.
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
@@ -292,15 +280,21 @@ void freeCourseScripts(cCourseData* table);
 void loadCourseTextures(cCourseData* table, const char* name);
 void loadLightmaps(cCourseData* table, const char* name);
 void func_00223348(cCourseData* table);
-tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id);
-tRailResource* getRailResource(cCourseRefMan* man, int id);
+tTexFlipRecord* getTexFlip(cCourseData* table, int id);
+tSplineRecord* getRailResource(cCourseData* table, int id);
 // Loads every image of a shape file as a texture; returns the first one's number.
 int addShapeTextures(cCourseData* table, const char* name);
 int loadShapeTextures(cCourseData* table, const char* name); // the same, or -1 without the file
 tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 cSplineSegment* getSplineSegment(cCourseData* table, const tInstanceId* ref);
-cSplineSegment* getSplineSegment(cCourseRefMan* man, int* ref);
+cSplineSegment* getSplineSegment(cCourseData* table, int* ref);
+
+// The lights at a position: the ambient colour, and three colours and directions (intersect/pointqueries).
+void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
+                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
+// Draws an instance with a transform and lights of the caller's (main/gamerender).
+void renderInstance(cCourseData* table, tInstanceRecord* instance, const t4Matrix* transform, tLightMats* lights);
 
 // Widens a range of the grid's columns and rows by the cells beside the point's.
 inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, int& maxY)
@@ -346,4 +340,4 @@ inline int getGroupIndex(cCourseData* table, int x, int y)
 // The group of a cell, or 0 (SSX Tricky's name).
 inline tPS2TGroup* getGroup(cCourseData* table, int x, int y) { return table->findGroup(getGroupIndex(table, x, y)); }
 
-#endif /* OBJECT_OBJUNKNOWN346488_H */
+#endif /* WORLD_COURSEDATA_H */

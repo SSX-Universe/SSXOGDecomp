@@ -16,9 +16,11 @@ struct tHeatDef {
     /* 0x0C */ int Thresholds[3];
 };
 
-struct tUnknownKey {
-    /* 0x0 */ int Unknown0;
-    /* 0x4 */ int Unknown4;
+// One of the 24 riders of a circuit's heats, six to a heat, and what the heats are sorted by: a random number at first,
+// then the place he finished in. Descriptive names.
+struct tHeatKey {
+    /* 0x0 */ int Rider; // his place in gRiderRecords, -1 for the player
+    /* 0x4 */ int Order;
 };
 
 extern cGameData gGameData;
@@ -26,7 +28,7 @@ extern tHeatDef kCourseOrder[6];
 extern tHeatDef kShowoffCourseOrder[6];
 extern tBool gUntrackedOpened;
 extern int gNumNews;
-extern int D_0027BBFC[];
+extern int gHasUnsavedChanges[] asm("D_0027BBFC"); // gGameData.HasUnsavedChanges, by its own address as retail stores it
 extern const int kMedalPoints[4]; // what each medal is worth
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount);
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal);
@@ -92,7 +94,7 @@ extern "C" int isTrickPageComplete(const tTrickBook* set, int id);
 extern tBoardDef kBoardDefs[];
 extern tRiderBoards gBoardInfo[];
 
-extern tUnknownKey gHeatResultKeys[][6];
+extern tHeatKey gHeatResultKeys[][6];
 int advanceHeatKeys(cWorldCircuit* self);
 int setupRace(cWorldCircuit* self);
 void randomizeResults(cWorldCircuit* self);
@@ -166,11 +168,11 @@ int getRaceMedal(int value)
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", compareHeatKeys__FPC11tUnknownKeyT0);
+INCLUDE_ASM("main/raceprogress", compareHeatKeys__FPC8tHeatKeyT0);
 #ifdef SKIP_ASM
-int compareHeatKeys(const tUnknownKey* first, const tUnknownKey* second)
+int compareHeatKeys(const tHeatKey* first, const tHeatKey* second)
 {
-    return first->Unknown4 - second->Unknown4;
+    return first->Order - second->Order;
 }
 #endif
 
@@ -234,19 +236,19 @@ void cWorldCircuit::setup()
     StartBoost = 0.0f;
     if (mode == 4) {
         if (static_cast<unsigned int>(Heat) < 0x18) {
-            tUnknownKey* keys = gHeatResultKeys[0];
-            keys[0].Unknown0 = -1;
-            keys[0].Unknown4 = BXrand();
+            tHeatKey* keys = gHeatResultKeys[0];
+            keys[0].Rider = -1;
+            keys[0].Order = BXrand();
             int rider = 0;
             for (int i = 1; i < 0x18; i++) {
                 if (gRiderRecords[rider].Rider == Slot->Record->Rider) {
                     rider++;
                 }
-                keys[i].Unknown0 = rider;
-                keys[i].Unknown4 = BXrand();
+                keys[i].Rider = rider;
+                keys[i].Order = BXrand();
                 rider++;
             }
-            qsort(gHeatResultKeys, 0x18, sizeof(tUnknownKey),
+            qsort(gHeatResultKeys, 0x18, sizeof(tHeatKey),
                           reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
             Heat = 0x18;
         }
@@ -279,7 +281,7 @@ static inline void giveRewards(cWorldCircuit* circuit, int old, int now, int pla
     if (gNumNews) {
         ASSERT(gNumNews < 0x33);
         ASSERT(gNumNews >= 0);
-        D_0027BBFC[0] = 1;
+        gHasUnsavedChanges[0] = 1;
     }
 }
 
@@ -595,7 +597,7 @@ int setupRace(cWorldCircuit* self)
     int heat = self->Heat - 0x18;
     self->Race->HeatAndCourse = heat + (index << 16);
     for (int i = 0; i < 6; i++) {
-        if (setupEntry(self, i, gHeatResultKeys[0][first + i].Unknown0)) {
+        if (setupEntry(self, i, gHeatResultKeys[0][first + i].Rider)) {
             result = 1;
         }
     }
@@ -665,8 +667,8 @@ int advanceHeatKeys(cWorldCircuit* self)
     heat -= 0x18;
     for (int i = 0; i < 6; i++) {
         int place = row * 6 + self->Results->Places[i];
-        gHeatResultKeys[0][place].Unknown4 = i;
-        if (gHeatResultKeys[0][place].Unknown0 < 0) {
+        gHeatResultKeys[0][place].Order = i;
+        if (gHeatResultKeys[0][place].Rider < 0) {
             if (i == 0) {
                 self->StartBoost = 0.83299613f;
             } else if (i == 1) {
@@ -679,17 +681,17 @@ int advanceHeatKeys(cWorldCircuit* self)
         }
     }
     if (heat == 3) {
-        qsort(gHeatResultKeys, 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
-        qsort(&gHeatResultKeys[2][0], 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        qsort(gHeatResultKeys, 12, sizeof(tHeatKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        qsort(&gHeatResultKeys[2][0], 12, sizeof(tHeatKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
         for (int j = 0; j < 6; j++) {
-            tUnknownKey key = gHeatResultKeys[1][j];
+            tHeatKey key = gHeatResultKeys[1][j];
             gHeatResultKeys[1][j] = gHeatResultKeys[2][j];
             gHeatResultKeys[2][j] = key;
         }
     } else if (heat == 5) {
-        qsort(gHeatResultKeys, 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        qsort(gHeatResultKeys, 12, sizeof(tHeatKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
     } else if (heat == 6) {
-        qsort(gHeatResultKeys, 6, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        qsort(gHeatResultKeys, 6, sizeof(tHeatKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
         result = 0;
     }
     return result;
@@ -738,7 +740,7 @@ tHeatDef kShowoffCourseOrder[6] = {
 
 tNews gNews[50] = { 0 };
 
-tUnknownKey gHeatResultKeys[4][6] = { 0 };
+tHeatKey gHeatResultKeys[4][6] = { 0 };
 #endif
 
 #ifdef SKIP_ASM

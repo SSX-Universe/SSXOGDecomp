@@ -5,31 +5,12 @@
 #endif
 #include "bx/bxobjnode.h"
 #ifdef SKIP_ASM
+#include "ai/ai.h"
+#include "bx/appman.h"
+#include "main/game.h"
 #include "bxassert.h"
 #include "object/counternode.h"
 #include "realmem.h"
-
-// The application object and the running game, as far as this file uses them. In this game the application is
-// a global object (0x002852F8, 0x788 bytes), not something reached through a pointer as in Tricky, so retail
-// reads its members at absolute addresses; the running game is its member at 0x6EC (0x730 in Tricky's
-// cApplication, which is 0x44 bytes longer). These stand in for cApplication and cGame until their headers are
-// brought over and checked. (The real names of the two game structs aren't known.)
-struct tGameUnknown14 {
-    /* 0x00 */ char Unknown00[0x18];
-    /* 0x18 */ unsigned int Unknown18; // what a new node takes as its section id (Tricky: the game's tick)
-    /* 0x1C */ unsigned int ObjNodeSortIndex; // Tricky's names: static members of cBxSortObjNode there
-    /* 0x20 */ unsigned int ObjNodeNoSortIndex;
-};
-struct tGameUnknown {
-    /* 0x00 */ char Unknown00[0x14];
-    /* 0x14 */ tGameUnknown14* Unknown14;
-};
-struct tApplicationView {
-    /* 0x000 */ char Unknown000[0x6EC];
-    /* 0x6EC */ tGameUnknown* Unknown6EC; // the running game
-    /* 0x6F0 */ char Unknown6F0[0x98];
-};
-extern tApplicationView gApplication;
 
 // An animating course object, as far as asAnimObject needs it (Tricky's classes: the state precedes the
 // controller node, and is 0x30 bytes here too).
@@ -98,9 +79,9 @@ cBxSortObjNode::cBxSortObjNode(const int bucket, const int type) : cBxTypeObjNod
     } else {
         SortIndex = nextSortIndex();
     }
-    tGameUnknown* game = gApplication.Unknown6EC;
+    cGame* game = gApplication.Game;
     ASSERT(game);
-    SectionId = game->Unknown14->Unknown18;
+    SectionId = game->AI->Tick;
 }
 #endif
 
@@ -124,9 +105,9 @@ INCLUDE_ASM("bx/bxobjnode", nextSortIndex__14cBxSortObjNode);
 #ifdef SKIP_ASM
 unsigned int cBxSortObjNode::nextSortIndex()
 {
-    tGameUnknown* game = gApplication.Unknown6EC;
+    cGame* game = gApplication.Game;
     ASSERT(game);
-    return game->Unknown14->ObjNodeSortIndex++;
+    return game->AI->SortIndex++;
 }
 #endif
 
@@ -134,9 +115,9 @@ INCLUDE_ASM("bx/bxobjnode", nextNoSortIndex__14cBxSortObjNode);
 #ifdef SKIP_ASM
 unsigned int cBxSortObjNode::nextNoSortIndex()
 {
-    tGameUnknown* game = gApplication.Unknown6EC;
+    cGame* game = gApplication.Game;
     ASSERT(game);
-    return game->Unknown14->ObjNodeNoSortIndex++;
+    return game->AI->NoSortIndex++;
 }
 #endif
 

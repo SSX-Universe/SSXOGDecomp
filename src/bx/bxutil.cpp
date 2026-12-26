@@ -23,8 +23,8 @@ int MEM_checkblock(MEMBLOCK* block); // checks the block: 0 bad, 1 good, 2 not c
 }
 void debug_printf(const char* format, ...); // this game's printf
 
-extern char D_002985D0[]; // a line of "="
-extern char D_00298638[]; // the format of a block's line
+extern char kMemoryMapLine[]; // a line of "="
+extern char kMemoryMapFormat[]; // the format of a block's line
 extern const char* kBlockStatusNames[]; // what the block check found
 
 #endif
@@ -110,8 +110,8 @@ void printMemoryBlocks()
     int freeTotal = 0;
     int usedTotal = 0;
 
-    debug_printf(D_002985D0);
-    debug_printf(D_002985D0);
+    debug_printf(kMemoryMapLine);
+    debug_printf(kMemoryMapLine);
 
     for (MEMBLOCK* block = memclass[mb_default & 0xF]->bottomblock; block != 0; block = block->next) {
         void* data = block + 1;
@@ -123,7 +123,7 @@ void printMemoryBlocks()
 
         if (block->type & 0x4000) {
             freeTotal += block->size;
-            debug_printf(D_00298638, "   SPACE ", data, block->size, (char*)block->next - (char*)block, block->type,
+            debug_printf(kMemoryMapFormat, "   SPACE ", data, block->size, (char*)block->next - (char*)block, block->type,
                           0, "-");
         } else {
             int checksum = 0;
@@ -133,7 +133,7 @@ void printMemoryBlocks()
             const char* status = kBlockStatusNames[MEM_checkblock(block)];
             int span = block->next != 0 ? (char*)block->next - (char*)block : 0;
             usedTotal += span;
-            debug_printf(D_00298638, name, data, block->size, span, block->type, checksum, status);
+            debug_printf(kMemoryMapFormat, name, data, block->size, span, block->type, checksum, status);
         }
         debug_printf("\n");
 
@@ -143,7 +143,7 @@ void printMemoryBlocks()
     }
 
     debug_printf("\nMemory used/free/total: %d/%d/%d\n", usedTotal, freeTotal, usedTotal + freeTotal);
-    debug_printf(D_002985D0);
+    debug_printf(kMemoryMapLine);
 }
 #endif
 
@@ -152,8 +152,8 @@ INCLUDE_ASM("bx/bxutil", _GLOBAL_$I$BXsrand__FUi);
 // The file's data, in retail's order. It is defined down here so that the static initialiser keeps its name.
 cRandom BXrandom;
 cRandom AIrandom;
-char D_002985D0[] = "\n===============================================================================================\n";
-char D_00298638[] = "%-48s %08lx %11ld %11ld %04x %04x %3s";
+char kMemoryMapLine[] = "\n===============================================================================================\n";
+char kMemoryMapFormat[] = "%-48s %08lx %11ld %11ld %04x %04x %3s";
 const char* kBlockStatusNames[] = { "BAD", "ok", "-" };
 #endif
 

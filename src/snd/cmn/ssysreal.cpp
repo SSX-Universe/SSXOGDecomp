@@ -38,9 +38,9 @@ extern "C" int SNDREAL_systemtask(void)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/ssysreal", func_00224D38);
+INCLUDE_ASM("snd/cmn/ssysreal", SNDREAL_abortmsg);
 #ifdef SKIP_ASM
-extern "C" void func_00224D38(void)
+extern "C" void SNDREAL_abortmsg(void)
 {
 }
 #endif
