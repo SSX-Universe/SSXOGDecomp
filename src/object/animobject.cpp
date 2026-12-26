@@ -870,10 +870,10 @@ int cAnimObjectNode::hasBounds()
 INCLUDE_ASM("object/animobject", animObjectDeleteTexFlip);
 #ifdef SKIP_ASM
 // The vtable has to be named by its address here (the compiler's own name for it can't be declared).
-extern int D_002A98B8[] asm("_vt$8cTexFlip");
+extern int texFlipVtable[] asm("_vt$8cTexFlip");
 extern "C" void animObjectDeleteTexFlip(void* self, int flags)
 {
-    *reinterpret_cast<int**>(static_cast<char*>(self) + 0x2C) = D_002A98B8;
+    *reinterpret_cast<int**>(static_cast<char*>(self) + 0x2C) = texFlipVtable;
     if (flags & 1) {
         ::operator delete(self);
     }

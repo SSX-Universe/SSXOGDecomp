@@ -209,14 +209,14 @@ public:
     cTerrainObjNode(int bucket) : cBxObjNode(bucket) {}
     virtual ~cTerrainObjNode();
 };
-class cUnknown2B6D60 : public cBxObjNode { // the lens flares
+class cLensFlareObjNode : public cBxObjNode { // the lens flares
 public:
-    cUnknown2B6D60(int bucket) : cBxObjNode(bucket) {}
-    virtual ~cUnknown2B6D60();
+    cLensFlareObjNode(int bucket) : cBxObjNode(bucket) {}
+    virtual ~cLensFlareObjNode();
 };
-class cUnknown2B6DB0 { // the sky (object/objnodes)
+class cSkyObjNode { // the sky (object/objnodes)
 public:
-    cUnknown2B6DB0(int bucket);
+    cSkyObjNode(int bucket);
     char Unknown00[0x3C];
 };
 class cSnowFallMan : public cBxObjNode { // visualfx/snowfall
@@ -387,9 +387,9 @@ void cGame::Init()
     }
     OverlayMan = new ("OverlayNode", 0) cOverlayMan(12);
     new ("ModelsNode", 0) cModelsObjNode(kBucket_Models);
-    new ("SkyNode", 0) cUnknown2B6DB0(kBucket_Background);
+    new ("SkyNode", 0) cSkyObjNode(kBucket_Background);
     new ("TerrainNode", 0) cTerrainObjNode(0);
-    new ("LensFlares", 0) cUnknown2B6D60(kBucket_Models);
+    new ("LensFlares", 0) cLensFlareObjNode(kBucket_Models);
     FlexPanelMan = new ("FlexPanelMan", 0) cFlexPanelMan(0x28);
     setHUDDetail(getHUDDetail());
     setBrightness(getBrightness());

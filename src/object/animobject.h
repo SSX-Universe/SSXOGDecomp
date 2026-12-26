@@ -32,8 +32,7 @@ enum { kAnimDir_Backwards = 4 };
 
 // What a script asks for to animate an object, in this game's layout (Tricky's has a 0xC-byte header, ints for
 // the type and the direction, and times in 30ths of a second). Size 0x24.
-struct tAnimObjectData {
-    /* 0x00 */ char Unknown00[0x8];
+struct tAnimObjectData : tMakeNodeData {
     /* 0x08 */ short Type;
     /* 0x0A */ short Dir; // 4 plays backwards
     /* 0x0C */ float FromTime; // below zero for the default

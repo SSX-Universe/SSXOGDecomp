@@ -85,11 +85,11 @@ public:
     /* 0x0C */ char Unknown0C[0x24];
 };
 
-// A model with a node of its own (unnamed; vtable 0x002B6DB0). The sky, by the file it loads.
-class cUnknown2B6DB0 : public cMdrModel, public cBxObjNode {
+// The sky: a model with a node of its own (descriptive name, after its allocation, "SkyNode").
+class cSkyObjNode : public cMdrModel, public cBxObjNode {
 public:
-    cUnknown2B6DB0(int bucket);
-    virtual ~cUnknown2B6DB0();
+    cSkyObjNode(int bucket);
+    virtual ~cSkyObjNode();
     virtual void render();
 };
 
@@ -120,11 +120,11 @@ public:
     /* 0x04 */ tFenceMesh* Meshes;
 };
 
-// Three node classes that add nothing (their vtables are at 0x002B6D60, 0x002B6E00 and 0x002B6E50).
-class cUnknown2B6D60 : public cBxObjNode {
+// Three node classes that add nothing (descriptive names, after their allocations: "LensFlares", "ModelsNode", "TerrainNode").
+class cLensFlareObjNode : public cBxObjNode {
 public:
-    cUnknown2B6D60(int bucket);
-    virtual ~cUnknown2B6D60();
+    cLensFlareObjNode(int bucket);
+    virtual ~cLensFlareObjNode();
     virtual void render();
 };
 class cModelsObjNode : public cBxObjNode {
@@ -143,6 +143,7 @@ public:
 
 INCLUDE_ASM("object/objnodes", renderObjectBuckets);
 #ifdef SKIP_ASM
+// Draws the nodes of the view's thirteen buckets.
 extern "C" void renderObjectBuckets(cGame* game)
 {
     for (int i = 0; i < 13; i++) {
@@ -321,20 +322,22 @@ void cTerrainObjNode::render()
 
 INCLUDE_ASM("object/objnodes", render__14cModelsObjNode);
 #ifdef SKIP_ASM
+// The course's models.
 void cModelsObjNode::render() { drawCourseModels(&gCourseData); }
 #endif
 
-INCLUDE_ASM("object/objnodes", render__14cUnknown2B6D60);
+INCLUDE_ASM("object/objnodes", render__17cLensFlareObjNode);
 #ifdef SKIP_ASM
-void cUnknown2B6D60::render() { drawCourseFlares(&gCourseData); }
+// The lens flares.
+void cLensFlareObjNode::render() { drawCourseFlares(&gCourseData); }
 #endif
 
-INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
+INCLUDE_ASM("object/objnodes", __11cSkyObjNodei);
 #ifdef SKIP_ASM
 // Descriptive name: a course's name from the application's list. The constructor below needs it as an inline to match.
 template <class T> inline const char* courseName(T& app,
                                                  int course) { return getModelEntryName(&app.ModelNames, course); }
-cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
+cSkyObjNode::cSkyObjNode(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
     sprintf(path, "|data/models/%s_sky", courseName(gApplication, gApplication.getGame()->CourseIndex));
@@ -342,19 +345,19 @@ cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _$_14cUnknown2B6DB0);
+INCLUDE_ASM("object/objnodes", _$_11cSkyObjNode);
 #ifdef SKIP_ASM
-cUnknown2B6DB0::~cUnknown2B6DB0()
+cSkyObjNode::~cSkyObjNode()
 {
     unload();
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", render__14cUnknown2B6DB0);
+INCLUDE_ASM("object/objnodes", render__11cSkyObjNode);
 #ifdef SKIP_ASM
 
 // Draws the model around the current view.
-void cUnknown2B6DB0::render()
+void cSkyObjNode::render()
 {
     t4Matrix matrix;
     matrix.Rows[0].x() = 1.0f;
@@ -396,6 +399,7 @@ void cUnknown2B6DB0::render()
 
 INCLUDE_ASM("object/objnodes", __13cFlexPanelMani);
 #ifdef SKIP_ASM
+// Makes the pool: every mesh is a copy of data/models/flex16.mdr.
 cFlexPanelMan::cFlexPanelMan(int count)
 {
     Count = count;
@@ -421,6 +425,7 @@ cFlexPanelMan::~cFlexPanelMan()
 
 INCLUDE_ASM("object/objnodes", allocMesh__13cFlexPanelMan);
 #ifdef SKIP_ASM
+// A mesh that is not in use, or 0.
 tFenceMesh* cFlexPanelMan::allocMesh()
 {
     tFenceMesh* mesh = Meshes;
@@ -436,6 +441,7 @@ tFenceMesh* cFlexPanelMan::allocMesh()
 
 INCLUDE_ASM("object/objnodes", freeMesh__13cFlexPanelManP10tFenceMesh);
 #ifdef SKIP_ASM
+// Gives a mesh back to the pool.
 void cFlexPanelMan::freeMesh(tFenceMesh* mesh)
 {
     tFenceMesh* m = Meshes;
@@ -549,6 +555,7 @@ void* tFenceMesh::getColumns()
 
 INCLUDE_ASM("object/objnodes", render__10tFenceMeshPC15tInstanceRecordPC8t4Matrix);
 #ifdef SKIP_ASM
+// Draws the bent mesh in the place of the instance's own, with its material.
 void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
     tFenceSourceMesh* mesh = reinterpret_cast<tFenceSourceModel*>(File)->Meshes[0];
@@ -669,16 +676,16 @@ tDrawMatrix* cGraphicsMan::getMatrixStack()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _$_14cUnknown2B6D60);
+INCLUDE_ASM("object/objnodes", _$_17cLensFlareObjNode);
 #ifdef SKIP_ASM
-cUnknown2B6D60::~cUnknown2B6D60()
+cLensFlareObjNode::~cLensFlareObjNode()
 {
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", __14cUnknown2B6D60i);
+INCLUDE_ASM("object/objnodes", __17cLensFlareObjNodei);
 #ifdef SKIP_ASM
-cUnknown2B6D60::cUnknown2B6D60(int bucket) : cBxObjNode(bucket)
+cLensFlareObjNode::cLensFlareObjNode(int bucket) : cBxObjNode(bucket)
 {
 }
 #endif
