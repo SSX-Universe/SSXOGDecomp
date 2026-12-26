@@ -70,7 +70,6 @@ public:
     /* 0x50 */ float ApexTimeLeft; // descriptive name
     /* 0x54 */ char Unknown54[0xC];
     /* 0x60 */ cBoarder* Rider; // the rider; descriptive name
-    /* 0x64 */ char Unknown64[0xC];
 };
 // descriptive name
 struct tRiderScoreEvent {

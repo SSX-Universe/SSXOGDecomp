@@ -199,17 +199,17 @@ public:
     /* 0x6CF4 */ cRiderAnim* RiderAnim; // checked. the body's player (writeBoarderAnimStates writes it to the replay)
     /* 0x6CF8 */ cHairAnim* HairAnim;  // checked. the hair's; descriptive name
     /* 0x6CFC */ cBoarderTextures Textures; // checked; descriptive name
-    char UnknownPad6D5C[0x75B0 - 0x6D5C]; // nothing read here so far
+    /* 0x6D5C */ char RiderAnimSpace[0x464]; // where initAnimation makes RiderAnim, a cRiderAnimUsual or cRiderAnimAlpine; descriptive name
+    /* 0x71C0 */ char HairAnimSpace[0x3E8]; // and HairAnim, for the three riders who have it; descriptive name
     /* 0x75B0 */ t4Matrix BoardMatrix; // checked (place); descriptive name
     /* 0x75F0 */ t4Matrix RiderMatrix; // unchecked; descriptive name
     /* 0x7630 */ t4Matrix DefaultBones[50]; // checked; descriptive name
     /* 0x82B0 */ tBoardCorners BoardCorners; // unchecked; descriptive name
     /* 0x82F0 */ cEventPath* TrackPath; // checked
     /* 0x82F4 */ cAIPath* AIPath; // checked
-    /* 0x82F8 */ char Unknown57A8[8];
     /* 0x8300 */ cAirPredictor AirPredictor; // checked
     /* 0x8370 */ cRiderMetrix RiderMetrix; // checked; the counts of the run are its part from 0x60 (0x83D0)
-    char UnknownPad8554[0x8584 - 0x8370 - sizeof(cRiderMetrix)];
+    /* 0x8554 */ char Unknown8554[0x30]; // nothing reads or sets it
     /* 0x8584 */ cBoarderHandler* Handler; // checked; descriptive name
     /* 0x8588 */ int BoardSoundsMuted; // unchecked; descriptive name
     /* 0x858C */ int mWipeoutSlideHandle; // unchecked; descriptive name

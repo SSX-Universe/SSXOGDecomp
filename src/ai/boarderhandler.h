@@ -148,14 +148,6 @@ public:
     /* 0x60 */ // int Unknown60; int Unknown64; char Unknown68[8] are left out, which of them is not known
 };
 
-// The part of the rider's model object that his middle is worked out from (descriptive name).
-struct tRiderRootView {
-    char Unknown0000[0x472C];
-    t3Vector BodyPos;
-    char Unknown4738[4];
-    float BodyScale;
-};
-
 struct tBoarderRenderVector {
     tBoarderRenderVector() {}
     tBoarderRenderVector(float x, float y, float z, float w)

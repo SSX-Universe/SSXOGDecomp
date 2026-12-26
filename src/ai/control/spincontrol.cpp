@@ -373,8 +373,8 @@ void cSpinControl::loseFocus(int next)
     rotation *= tquat(cosine, sine, 0.0f, 0.0f);
     Rotation *= rotation;
     updateOrientationImplicit();
-    const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector pivot(0.0f, 0.0f, (root->BodyScale * root->BodyPos).Vector.Z, 0.0f);
+    const tBlendedPose* body = &Model.Poses[kModelPart_Body];
+    t4Vector pivot(0.0f, 0.0f, (body->Scale.Vector.X * body->Position).Vector.Z, 0.0f);
     Position += Rotation.xform(unrotate(rotation, pivot) - pivot);
     SpinAngle = 0.0f;
     FlipAngle = 0.0f;

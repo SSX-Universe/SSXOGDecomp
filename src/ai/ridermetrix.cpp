@@ -34,7 +34,7 @@ extern tTrickName kTrickBooks[];
 extern unsigned char gKickerSpecial[][7][4];
 extern unsigned char gWallSpecial[][7][4];
 // What the list of tricks reads of the rider's roster entry (descriptive name).
-extern float D_002C4308[];
+extern float gWipeoutBoost[];
 
 // tTrickNameDef's fields as one 64-bit word, which the writes here take it for (descriptive name).
 struct tTrickNameBits {
@@ -815,7 +815,8 @@ float evLand(cRiderMetrix* scoring, int railslideMode, int isFakie, int isPipe)
 
 INCLUDE_ASM("ai/ridermetrix", evWipeout__12cRiderMetrixb);
 #ifdef SKIP_ASM
-// He falls (isDeath: another rider knocked him down): he loses the trick.
+// He falls (isDeath: another rider knocked him down): he loses the trick. Returns what it does to his boost, which is
+// nothing.
 float cRiderMetrix::evWipeout(bool isDeath)
 {
     if (isDeath) {
@@ -829,7 +830,7 @@ float cRiderMetrix::evWipeout(bool isDeath)
         addHUDfx(kHFX_LosePoints, score, 1.5f);
     }
     resetCurTrick();
-    return D_002C4308[0];
+    return gWipeoutBoost[0];
 }
 #endif
 
@@ -1822,5 +1823,5 @@ const char* gStrTrickNameGrab[54] = {
 #ifdef SKIP_ASM
 // The unit's small variables.
 const char* gStrTrickNameTolate[2] = {"", "To Late "};
-float D_002C4308[1] = { -0.0f };
+float gWipeoutBoost[1] = { -0.0f };
 #endif
