@@ -329,7 +329,6 @@ void cFE3DOptionScreen::showMenuCursor()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", process__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 99.5%: checked against the assembly; the behaviour is the same; the order of some stores and one branch's sense
 int cFE3DOptionScreen::process()
 {
     cFE3DScreen::process();
@@ -367,13 +366,14 @@ int cFE3DOptionScreen::process()
                 releasePulse();
                 showEntries(0);
                 switch (getCursorId(UnknownB50->Unknown46C)) {
-                case 0x16D: {
-                    UnknownB50->Unknown4EC = 3;
-                    UnknownB50->UnknownScreen488->restartTween();
-                }
                 case 0x100:
                 case 0x16C:
                 case 0x16E:
+                    goto open;
+                case 0x16D:
+                    UnknownB50->Unknown4EC = 3;
+                    UnknownB50->UnknownScreen488->restartTween();
+                open:
                     openOptionPopup();
                     break;
                 }

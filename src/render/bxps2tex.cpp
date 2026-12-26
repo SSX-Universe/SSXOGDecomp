@@ -279,7 +279,6 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
 
 INCLUDE_ASM("render/bxps2tex", AddLockedFrameTexture__10cPS2TexManiii);
 #ifdef SKIP_ASM
-// registers and the order of the branches
 int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 {
     ASSERT(LoadTextures);

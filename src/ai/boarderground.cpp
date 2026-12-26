@@ -280,7 +280,6 @@ void cBoarder::updateLeanOffset()
 
 INCLUDE_ASM("ai/boarderground", updateSkeleton__8cBoarder);
 #ifdef SKIP_ASM
-// 99.9%: checked against the assembly; the two factors of the height are loaded in the other order.
 // Descriptive name: moves a matrix along its own axes; the vector must be a point.
 static inline void translate(t4Matrix& matrix, const t4Vector& v)
 {
@@ -306,7 +305,8 @@ void cBoarder::updateSkeleton()
     if (SpinAngle != 0.0f || FlipAngle != 0.0f) {
         const tRiderModelPose* pose = &Model.Unknown3E30[0];
         const t3Vector* offset = reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(pose) + 0x230);
-        float height = offset->Vector.Z * pose->Unknown240.x;
+        float z = offset->Vector.Z;
+        float height = pose->Unknown240.x * z;
         translate(RiderMatrix, t4Vector(0.0f, 0.0f, height, 1.0f));
         RiderMatrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), SpinAngle);
         RiderMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), FlipAngle);
