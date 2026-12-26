@@ -2574,6 +2574,10 @@ void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
+// Descriptive: the speed a predictor expects at the landing. By reference: retail's order of the code after it is that
+// of a pointer whose address was taken.
+static inline const t4Vector& landVelocity(cAirPredictor* const& predictor) { return predictor->GuessLandVelocity; }
+
 // Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with the other copy.
 static inline tquat& identityRotation(tquat& q)
 {
@@ -2581,7 +2585,6 @@ static inline tquat& identityRotation(tquat& q)
     return q;
 }
 
-// 97.6%: retail keeps the velocity's address in a second saved register and has the first vector's zeros in a register.
 // The turn still needed to come down the way the air predictor expects: its axis (a t4Vector, four floats) and its
 // angle, 0 when there is no landing or the turn is more than the ground's steepness allows.
 void cBoarder::getAirTurn(float* first, float* second)
@@ -2594,6 +2597,7 @@ void cBoarder::getAirTurn(float* first, float* second)
     }
     {
         cAirPredictor* predictor = &AirPredictor;
+        const t4Vector& velocity = landVelocity(predictor);
         t4Vector up = !(predictor->GuessLandNormal + t4Vector(0.0f, 0.0f, predictor->GuessLandNormal.Vector.Z * 0.5f, 0.0f));
         tquat rotation;
         tquat other;
@@ -2601,8 +2605,7 @@ void cBoarder::getAirTurn(float* first, float* second)
         rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
         t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
         other = rotation;
-        t4Vector direction = !(predictor->GuessLandVelocity - up * (predictor->GuessLandVelocity * up));
-        const t4Vector& velocity = predictor->GuessLandVelocity;
+        t4Vector direction = !(velocity - up * (velocity * up));
         rotation.prerotateto(forward, direction);
         rotation = multiply(Rotation.invert(), rotation);
         rotation.getAngleAxis(*second, *reinterpret_cast<t4Vector*>(first));
