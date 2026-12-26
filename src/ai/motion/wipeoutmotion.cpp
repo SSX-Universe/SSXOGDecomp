@@ -4,7 +4,7 @@
 #include "sound/bxaudio.h"
 #include "math/quat.h"
 #include "object/scriptnode.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "object/railmannode.h"
 #include "intersect/worldboarder.h"
 #include "intersect/worldline.h"

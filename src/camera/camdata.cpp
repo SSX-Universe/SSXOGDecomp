@@ -12,7 +12,7 @@
 #include "math/eamath.h"
 #include "math/matrix.h"
 #include "math/matrix3.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "sound/asyncsys.h"
 
 extern int D_002C47F0; // counts the calls of keepCameraClear

@@ -3,6 +3,7 @@
 #pragma implementation "railmannode.h"
 #endif
 #include "object/railmannode.h"
+#include "object/spline3d.h"
 #include "bxassert.h"
 #include "string.h"
 #include <stdio.h>
@@ -31,11 +32,6 @@
 #include "ui/overlaycolours.h"
 
 int bxStringHash(char* name);
-// Draws it
-void renderInstance(cCourseData* table, tInstanceRecord* inst, const t4Matrix* transform, tLightMats* lights);
-// The course's light at a point: an ambient colour, three colours and three directions.
-void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
-                   tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 // render/lightman's setLightMats is declared in object/animobject.h.
 void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
@@ -619,7 +615,7 @@ cRailNode::~cRailNode()
 {
     Instance->m_iFlags &= (INST_START_FLAGS | INST_GROUP_ACTIVE);
     Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> INST_START_SHIFT) | INST_DRAWN_BY_COURSE;
-    tRailResource* rail = getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail);
+    tSplineRecord* rail = getRailResource(&gCourseData, StateRail.Rail);
     rail->Flags = rail->SavedFlags;
 }
 #endif
@@ -680,7 +676,7 @@ INCLUDE_ASM("object/railmannode", enableRail__9cRailNode);
 // Riders can slide on the rail.
 void cRailNode::enableRail()
 {
-    getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags |= 1;
+    getRailResource(&gCourseData, StateRail.Rail)->Flags |= 1;
 }
 #endif
 
@@ -689,7 +685,7 @@ INCLUDE_ASM("object/railmannode", disableRail__9cRailNode);
 // Riders fall through the rail.
 void cRailNode::disableRail()
 {
-    getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail)->Flags &= ~1;
+    getRailResource(&gCourseData, StateRail.Rail)->Flags &= ~1;
 }
 #endif
 
@@ -1438,7 +1434,7 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
                 }
             }
             if (j >= NumMaterials) {
-                Flips[NumMaterials] = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+                Flips[NumMaterials] = getTexFlip(&gCourseData, material->TexFlip);
                 Materials[NumMaterials] = material;
                 NumMaterials++;
             }
@@ -2752,12 +2748,12 @@ void cCrowdBoxNode::renderSingleRow(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         gGraphicsMan.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
@@ -2783,23 +2779,23 @@ void cCrowdBoxNode::renderDoubleRow(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[2];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[3];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         gGraphicsMan.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
@@ -2825,45 +2821,45 @@ void cCrowdBoxNode::renderQuadRow(tCrowdRow* row)
         tUVScrollMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[1];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[2];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[3];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[4];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[5];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         block++;
         mesh = model->Meshes[6];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[0] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[0]];
         mesh = model->Meshes[7];
         material = &getWorldMaterials()[mesh->Material];
-        flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
+        flip = getTexFlip(&gCourseData, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
         gGraphicsMan.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),

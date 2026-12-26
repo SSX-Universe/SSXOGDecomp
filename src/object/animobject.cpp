@@ -17,10 +17,7 @@
 #include "ui/overlaycolours.h"
 
 // The course's light at a point: an ambient colour, three colours and three directions.
-void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
-void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
-                   tBoarderRenderVector* colours, tBoarderRenderVector* directions);
-
+void turnLightMats(tLightMats* lights, const t4Matrix* transform); 
 // Here because the constructors have it in line.
 inline void cAnimObjectNode::createFrames()
 {

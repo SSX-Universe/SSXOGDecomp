@@ -1,6 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
-#include "world/coursedata.h" // first: see its own comment
+#include "world/coursedata.h"
 #include "ui/overlaycolours.h"
 #include "render/lightman.h"
 #include "render/graphicsman.h"

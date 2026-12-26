@@ -8,8 +8,7 @@
 #pragma interface
 
 #include "ai/ai.h"
-#include "ai/airefman.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 
 
 // A slot of cAIWorld's table: the object, how many updates it has left, and a flag.

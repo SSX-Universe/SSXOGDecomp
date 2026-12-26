@@ -16,7 +16,7 @@
 #include "animation/animbank.h"
 #include "math/vector.h"
 #include "math/matrix3.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "realmem.h"
 #include "render/font.h"
 #include "render/graphicsman.h"
@@ -365,9 +365,9 @@ void cGame::Init()
     gMenuSystem.Font = TitleFont;
     gApplication.openCourseArchive(CourseIndex);
     loadCourse(&gCourseData, CourseIndex);
-    int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
-    if (patchSet >= 0) {
-        gApplication.BezierMan->mLmapStart = patchSet;
+    int lightmap = gCourseData.FirstLightmap;
+    if (lightmap >= 0) {
+        gApplication.BezierMan->mLmapStart = lightmap;
         gApplication.BezierMan->HasLightMaps = 1;
         gApplication.BezierMan->Unknown20 = 1;
     } else {

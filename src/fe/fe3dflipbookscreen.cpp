@@ -41,8 +41,7 @@ struct tFE3DTrickName { // descriptive name
     const char* Name;
     int Kind;
 };
-class cCourseData;
-extern cCourseData gCourseData;
+#include "world/coursedata.h"
 extern cBXAudio* gpBXAudio;
 extern tFE3DTrickMark gTrickNameSymbols[13];
 extern tFE3DTrickName gTrickBookNames[];
@@ -241,8 +240,7 @@ static inline tObjectPair objectsOf(cFE3DScreen* screen, int first, int second)
 static inline char* modelOfObject(cFE3DObject* object)
 {
     int index = object->Instance->ModelIndex;
-    return *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x18)
-                                     + index * 8);
+    return *reinterpret_cast<char**>(gCourseData.Models + index * 8);
 }
 
 static inline tAddressPair modelsOf(const tObjectPair& objects)

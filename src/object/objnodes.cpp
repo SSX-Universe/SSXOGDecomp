@@ -473,9 +473,7 @@ INCLUDE_ASM("object/objnodes", init__10tFenceMeshP15tInstanceRecordP8t4VectorT2)
 void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
 {
     tFenceSourceModel* file = reinterpret_cast<tFenceSourceModel*>(File);
-    // the course's table of models is at 0x299CE0
-    tFenceSourceModel* model = (*reinterpret_cast<tFenceSourceEntry**>(reinterpret_cast<char*>(&gCourseData) + 0x18))
-        [inst->ModelIndex].Model;
+    tFenceSourceModel* model = reinterpret_cast<tFenceSourceEntry*>(gCourseData.Models)[inst->ModelIndex].Model;
     ASSERT(model->NumMeshes == 1);
     tFenceSourceMesh* mesh = model->Meshes[0];
     file->Scale = model->Scale;
@@ -555,7 +553,7 @@ void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
     tFenceSourceMesh* mesh = reinterpret_cast<tFenceSourceModel*>(File)->Meshes[0];
     void* materials = Materials;
     mesh->Material = Unknown34;
-    Materials = *reinterpret_cast<void**>(reinterpret_cast<char*>(&gCourseData) + 0x20);
+    Materials = gCourseData.Materials;
     mesh->Unknown28 = Unknown38;
     drawModel(inst, matrix);
     Materials = materials;

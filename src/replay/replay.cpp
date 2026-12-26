@@ -18,7 +18,7 @@
 #include "bx/appman.h"
 #include "main/game.h"
 #include "object/nodereplay.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "ui/overlaytextcolours.h"
 #include <huff.h>
 #include <string.h>
@@ -30,12 +30,8 @@ struct tReplayRefRecord {
     /* 0x8 */ int Valid;
 };
 
-// The base the replay saves pointers against: the word at 0x28 of the course data (object/objunknown346488.h
-// still has Tricky's member there).
-static inline char* replayPointerBase()
-{
-    return *reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x28);
-}
+// The base the replay saves pointers against: they are the scripts'.
+static inline char* replayPointerBase() { return reinterpret_cast<char*>(gCourseData.Scripts); }
 
 extern "C" int getReplaySaveSize(cReplay* replay); // the bytes a save takes
 

@@ -15,7 +15,7 @@
 #include "math/eamath.h"
 #include "intersect/intersect.h"
 #include "intersect/worldline.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 
 t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }

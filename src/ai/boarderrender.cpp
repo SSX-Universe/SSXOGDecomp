@@ -80,7 +80,7 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "render/ps2graphicsman.h"
 #include "render/particleman.h"
 #include "main/game.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "render/bxshadow.h"
 
 // Fills the light matrices from seven vectors (render/lightman).

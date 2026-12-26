@@ -7,7 +7,7 @@
 #include "object/splinepathnode.h"
 #include "common.h"
 #include "object/counternode.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "object/nodereplay.h"
 #include "replay/recordheader.h"
 #include "bxassert.h"
@@ -20,10 +20,8 @@ enum tInstanceScriptEvent {
     kInstanceScript_OnTrigger = 4,
 };
 
-// A pose's pointer is saved relative to its table (descriptive names). In this game the table's address is the
-// word at 0x2C of gCourseData (checked in object/scriptnode); the class in object/objunknown346488.h has Tricky's
-// layout, with SphereTrees at 0x18, so the word is read by its offset here.
-inline int poseTableBase(cCourseData* table) { return *reinterpret_cast<int*>(reinterpret_cast<char*>(table) + 0x2C); }
+// A pose's pointer is saved relative to its table (descriptive names).
+inline int poseTableBase(cCourseData* table) { return reinterpret_cast<int>(table->SphereTrees); }
 inline void makeRelative(tScriptPose& pose)
 {
     pose.SphereTree = reinterpret_cast<void*>(reinterpret_cast<int>(pose.SphereTree) - poseTableBase(&gCourseData));

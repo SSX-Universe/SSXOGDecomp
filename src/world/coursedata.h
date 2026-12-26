@@ -1,10 +1,7 @@
-// This game's layout of the course data object (the global at 0x299CC8) and of the records it serves, written
-// from the assembly of world/coursedata and of the world intersection files. It has the include guard of
-// object/objunknown346488.h, which still has SSX Tricky's layout of the class: a file includes one of the two, this
-// one first. The classes keep Tricky's placeholder names where the code is the same; member names that Tricky does
-// not have are descriptive.
-#ifndef OBJECT_OBJUNKNOWN346488_H
-#define OBJECT_OBJUNKNOWN346488_H
+// The course's data (the global gCourseData) and the records it serves. The functions follow SSX Tricky's; member names
+// that Tricky does not have are descriptive.
+#ifndef WORLD_COURSEDATA_H
+#define WORLD_COURSEDATA_H
 
 #include "common.h"
 #include "bxassert.h"
@@ -13,11 +10,12 @@
 #include "math/vector.h"
 
 struct bxSphereTree;
-class cCourseRefMan;
 struct cSplineSegment;
 struct tInstanceRecord; // object/counternode.h
 struct tPolyModelMesh;  // intersect/worldinttypes.h
-struct tRailResource;
+struct tSplineRecord;   // object/spline3d.h
+struct tBoarderRenderVector;
+struct tLightMats; // render/ps2graphicsman.h
 struct tScriptData;
 struct tTexFlipRecord;
 
@@ -82,6 +80,8 @@ struct tPS2TGroup {
     /* 0x14 */ int Lights;
     /* 0x18 */ cSplineSegment* Unknown18; // 0x80 bytes each
     /* 0x1C */ cSplineSegment* Segments;  // the spline segments, 0x80 bytes each
+    tPS2INode* getNode(int index) { return &Nodes[index]; } // descriptive name
+
     /* 0x20 */ int NodesInView;            // a bit for each node
     /* 0x24 */ int InView;
 };
@@ -177,6 +177,8 @@ public:
         ASSERT(Header != 0);
         return Header->NodesWide * Header->NodesWide;
     }
+    // Descriptive name.
+    int getNumGroups() const { return Header ? NumGroups : 0; }
     // A group by its number in the table, or null (inline in every user).
     tPS2TGroup* getGroup(int index)
     {
@@ -239,8 +241,7 @@ public:
 extern cCourseData gCourseData;
 
 // The functions below are plain functions in SSX Tricky's decomp, which this one follows; they take the course data
-// as their first argument. Three of them were named with Tricky's cCourseRefMan as that argument's type before
-// this file was split (getTexFlip, getRailResource, getSplineSegment): it is the same object.
+// as their first argument.
 
 // The script of one kind for an instance, or -1.
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
@@ -261,15 +262,21 @@ void freeCourseScripts(cCourseData* table);
 void loadCourseTextures(cCourseData* table, const char* name);
 void loadLightmaps(cCourseData* table, const char* name);
 void func_00223348(cCourseData* table);
-tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id);
-tRailResource* getRailResource(cCourseRefMan* man, int id);
+tTexFlipRecord* getTexFlip(cCourseData* table, int id);
+tSplineRecord* getRailResource(cCourseData* table, int id);
 // Loads every image of a shape file as a texture; returns the first one's number.
 int addShapeTextures(cCourseData* table, const char* name);
 int loadShapeTextures(cCourseData* table, const char* name); // the same, or -1 without the file
 tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 cSplineSegment* getSplineSegment(cCourseData* table, const tInstanceId* ref);
-cSplineSegment* getSplineSegment(cCourseRefMan* man, int* ref);
+cSplineSegment* getSplineSegment(cCourseData* table, int* ref);
+
+// The lights at a position: the ambient colour, and three colours and directions (intersect/pointqueries).
+void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
+                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
+// Draws an instance with a transform and lights of the caller's (main/gamerender).
+void renderInstance(cCourseData* table, tInstanceRecord* instance, const t4Matrix* transform, tLightMats* lights);
 
 // Widens a range of the grid's columns and rows by the cells beside the point's.
 inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, int& maxY)
@@ -315,4 +322,4 @@ inline int getGroupIndex(cCourseData* table, int x, int y)
 // The group of a cell, or 0 (SSX Tricky's name).
 inline tPS2TGroup* getGroup(cCourseData* table, int x, int y) { return table->findGroup(getGroupIndex(table, x, y)); }
 
-#endif /* OBJECT_OBJUNKNOWN346488_H */
+#endif /* WORLD_COURSEDATA_H */

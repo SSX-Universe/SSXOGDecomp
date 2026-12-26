@@ -12,7 +12,7 @@
 #include "render/2drender.h"
 #include "bx/appman.h"
 #include "render/ps2graphicsman.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 class cCourseData;
 extern cCourseData gCourseData;
 #include "object/animobject.h"
@@ -21,7 +21,7 @@ extern "C" void playNextAnim(cFE3DObject* object);
 // The model record of the instance the object was made from (descriptive names).
 static inline char* modelOf(cFE3DObject* object)
 {
-    return *reinterpret_cast<char**>(reinterpret_cast<char*>(gCourseData.SphereTrees)
+    return *reinterpret_cast<char**>(gCourseData.Models
                                      + object->Instance->ModelIndex * 8);
 }
 // Descriptive name: gives the object its instance's matrix times the frame's. A macro: as an inline function its

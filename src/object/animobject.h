@@ -17,7 +17,7 @@
 #include "object/railmannode.h"
 #include "render/ps2graphicsman.h"
 #include "render/graphicsman.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 
 // Descriptive names (SSX Tricky's): what an animated object does when its animation ends.
 enum tAnimObjectType {
@@ -82,35 +82,6 @@ struct tAnimModelEntry {
     /* 0x0 */ int Model; // a tAnimModel *, kept as a number (the loads are ordered as those of an int)
     /* 0x4 */ int Unknown4;
 };
-// The course's tables (gCourseData) as far as this unit reads them: world/coursedata.h's cCourseData, whose header
-// can't be included next to object/railmannode.h (descriptive names).
-struct tAnimGroup {
-    /* 0x00 */ char Unknown00[0x24];
-    /* 0x24 */ int InView; // tPS2TGroup::InView: an instance whose record has 0 here is not drawn
-};
-struct tAnimGroupEntry {
-    /* 0x0 */ tAnimGroup* Record;
-    /* 0x4 */ int Unknown4;
-};
-struct tWorldTables {
-    // The terrain group an instance's halfword at 0xC0 picks, none for 0xFFFF.
-    tAnimGroup* getGroup(int index)
-    {
-        if (index == 0xFFFF) {
-            return 0;
-        }
-        ASSERT(index >= 0 && index < NumGroups);
-        return Groups[index].Record;
-    }
-
-    /* 0x000 */ char Unknown000[0xC];
-    /* 0x00C */ struct tAnimGroupEntry* Groups; // NumGroups of them; the halfword at an instance's 0xC0 picks one
-    /* 0x010 */ char Unknown010[0x8];
-    /* 0x018 */ tAnimModelEntry* Models; // an instance's 0xCC picks one
-    /* 0x01C */ char Unknown01C[0xAC8];
-    /* 0xAE4 */ int NumGroups;
-};
-inline tWorldTables& worldTables() { return *reinterpret_cast<tWorldTables*>(&gCourseData); }
 
 // Animating course objects. The state precedes the controller in each replay constructor.
 class cAnimObjectNodeState : public cReplayRecordHeader {
@@ -167,7 +138,7 @@ public:
     // Whether the instance is in view.
     bool isInView()
     {
-        if (worldTables().getGroup(*reinterpret_cast<unsigned short*>(&Instance->m_iModel))->InView == 0) {
+        if (gCourseData.getSection(*reinterpret_cast<unsigned short*>(&Instance->m_iModel))->InView == 0) {
             return false;
         }
         t4Vector min(Instance->m_fvMin, 1.0f);
@@ -178,7 +149,7 @@ public:
     // Descriptive name: the instance's model.
     static tAnimModel* getModel(int index)
     {
-        return reinterpret_cast<tAnimModel*>(worldTables().Models[index].Model);
+        return reinterpret_cast<tAnimModel*>(reinterpret_cast<tAnimModelEntry*>(gCourseData.Models)[index].Model);
     }
     virtual void makeBounds(); // makes the bounds
     virtual void getTransform(t4Matrix* out); // slot 28: where its bounds put it

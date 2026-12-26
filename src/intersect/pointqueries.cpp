@@ -6,6 +6,7 @@
 
 #ifdef SKIP_ASM
 #include "world/coursedata.h"
+#include "object/spline3d.h"
 #include "intersect/intersect.h"
 #include "intersect/worldline.h"
 #include "math/eamath.h"
@@ -28,14 +29,6 @@ struct tBoarderRenderVector {
         Values[3] = d;
     }
     float Values[4];
-};
-
-// A rail's record as the search reads it.
-struct tRailSpline {
-    /* 0x00 */ char Unknown00[0x24];
-    /* 0x24 */ unsigned short Flags; // bit 0: the rail is on
-    /* 0x26 */ char Unknown26[0xA];
-    /* 0x30 */ unsigned short SurfaceType;
 };
 
 // Whether a point is inside a box, seen from above.
@@ -155,8 +148,8 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
                 for (int i = 0; i < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0xA); i++) {
                     int first = *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x16);
                     char* segment = reinterpret_cast<char*>(group->Segments) + getRef(group->Refs, i, first).Index * 0x80;
-                    const tRailSpline* spline = reinterpret_cast<const tRailSpline*>(getRailResource(
-                        reinterpret_cast<cCourseRefMan*>(&gCourseData), *reinterpret_cast<short*>(segment + 0x58)));
+                    const tSplineRecord* spline =
+                        getRailResource(&gCourseData, *reinterpret_cast<short*>(segment + 0x58));
                     if (!(spline->Flags & 1) ||
                         !isNear(*reinterpret_cast<const t3Vector*>(segment + 0x5C),
                                 *reinterpret_cast<const t3Vector*>(segment + 0x68), position, 300.0f)) {

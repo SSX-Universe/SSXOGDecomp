@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #pragma implementation "boarder.h"
 #endif
-#include "world/coursedata.h" // ahead of the headers that bring in object/objunknown346488.h
+#include "world/coursedata.h"
 #include "ai/ai.h"
 #include "ai/boarderanim.h"
 

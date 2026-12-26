@@ -47,7 +47,7 @@ float fSin(float angle);
 #include "math/vector.h"
 #include "object/instanceid.h"
 #include "render/ps2graphicsman.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 extern cPadCache gPadCache;
 extern cCourseData gCourseData;
 extern int gSelectPrompt[];

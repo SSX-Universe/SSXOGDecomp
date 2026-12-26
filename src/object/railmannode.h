@@ -17,14 +17,13 @@
 #include "math/matrix3.h"
 #include "object/counternode.h"
 #include "object/keyframeanim.h"
-#include "ai/airefman.h"
 #include "object/nodereplay.h"
 #include "object/broadphasebox.h"
 #include "intersect/tree.h"
 #include "math/vector2.h"
 #include "object/materialrecord.h"
 #include "object/rigidbody.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "video/videostreamman.h"
 
 // Descriptive names (SSX Tricky's, with this game's numbers).
@@ -140,14 +139,6 @@ struct tRailInfo {
     /* 0x2 */ short IsOn;
 };
 
-// What a rail's id leads to in the game's table of reference-counted objects (the unnamed gCourseData); only the
-// flags are used. Size 0x28.
-struct tRailResource {
-    /* 0x00 */ char Unknown00[0x24];
-    /* 0x24 */ unsigned short Flags; // bit 0: the rail is on
-    /* 0x26 */ unsigned short SavedFlags; // what a rail node puts back when it goes
-};
-tRailResource* getRailResource(cCourseRefMan* man, int id);
 
 
 // The crowd's 16 materials, one per picture of data/textures/crowd.ssh.
@@ -490,14 +481,13 @@ struct tTexFlipRecord {
     /* 0x0 */ int NumTextures;
     /* 0x4 */ unsigned short Textures[1];
 };
-tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id);
 
 // Descriptive names: the course's model of an instance, and the course's materials.
 inline tUVScrollModel* getWorldModel(const tInstanceRecord* inst)
 {
-    return reinterpret_cast<tUVScrollModelEntry*>(gCourseData.SphereTrees)[inst->ModelIndex].Model;
+    return reinterpret_cast<tUVScrollModelEntry*>(gCourseData.Models)[inst->ModelIndex].Model;
 }
-inline tWorldMaterial* getWorldMaterials() { return reinterpret_cast<tWorldMaterial*>(gCourseData.PolyModelMeshes); }
+inline tWorldMaterial* getWorldMaterials() { return reinterpret_cast<tWorldMaterial*>(gCourseData.Materials); }
 
 // A node that scrolls UVs (RTTI: cUVScrollNodeState, cControllerNode). Size 0x64.
 class cUVScrollNode : public cControllerNode, private cUVScrollNodeState {

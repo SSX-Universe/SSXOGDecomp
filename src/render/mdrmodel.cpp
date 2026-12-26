@@ -5,7 +5,7 @@
 #include "realmem.h"
 #include "string.h"
 #include "object/railmannode.h" // tUVScrollModel, tWorldMaterial
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "render/graphicsman.h"
 
 // A model loaded from an .mdr file and drawn as a world model is: the class is named in its allocation

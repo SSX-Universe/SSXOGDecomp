@@ -29,8 +29,6 @@ struct tFE3DHistory { // a screen to go back to; descriptive name
     int Player;
 };
 extern tFE3DHistory gFE3DHistory[];
-class cCourseData;
-extern cCourseData gCourseData;
 extern cGraphicsMan gGraphicsMan;
 extern "C" void freeCourse(cCourseData* table);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
@@ -47,13 +45,12 @@ extern "C" float fmodf(float x, float y);
 #include "render/font.h"
 #include "render/ps2graphicsman.h"
 #include "math/vector.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "ai/asyncbigfile.h"
 #include "math/matrix.h"
 #include "bx/appman.h"
 #include "animation/riderload.h"
 extern c2DRender gShapeRenderer;
-extern cCourseData gCourseData;
 extern int gStartMoviesPlayed;
 void blankForMovie();
 void restoreAfterMovie();
@@ -658,68 +655,20 @@ INCLUDE_ASM("fe/fe3dmodule", loadFrontEnd);
 #ifdef SKIP_ASM
 // Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
 // and the lists.
-// The course data (gCourseData) as far as this unit reads it; world/coursedata.h has the whole class.
-struct tFECourseHeader {
-    char Unknown00[0x42];
-    short NodesWide;
-};
-struct tFENode {
-    char Unknown00[4];
-    short NumModelsAndGems;
-    char Unknown06[0xA];
-    short FirstModel;
-    char Unknown12[0x1E];
-};
-struct tFERef {
-    unsigned short Unknown0;
-    unsigned short Index;
-};
-struct tFEGroup {
-    int Unknown0;
-    tFENode* Nodes;
-    tFERef* Refs;
-    char* Instances;
-    tFENode* getNode(int i) { return &Nodes[i]; }
-};
-struct tFEGroupEntry {
-    tFEGroup* Group;
-    int Unknown4;
-};
-struct tFECourse {
-    tFECourseHeader* Header;
-    char Unknown004[8];
-    tFEGroupEntry* Groups;
-    char Unknown010[0xAD4];
-    int NumGroups;
-    int getNumGroups() { return Header ? NumGroups : 0; }
-    int getNumNodes() { ASSERT(Header != 0); return Header->NodesWide * Header->NodesWide; }
-    tFEGroup* getGroup(int index)
-    {
-        ASSERT(index >= 0 && index < NumGroups);
-        return Groups[index].Group;
-    }
-    tFEGroup* getSection(int section)
-    {
-        if (section == 0xFFFF) {
-            return 0;
-        }
-        return getGroup(section);
-    }
-};
 extern "C" void loadFrontEnd(tFE3DModule* module)
 {
     gGraphicsMan.ModuleInitTextures(0);
     loadCourse(&gCourseData, -1);
-    for (int i = 0; i < reinterpret_cast<tFECourse&>(gCourseData).getNumGroups(); i++) {
-        tFEGroup* group = reinterpret_cast<tFECourse&>(gCourseData).getSection(i);
+    for (int i = 0; i < gCourseData.getNumGroups(); i++) {
+        tPS2TGroup* group = gCourseData.getSection(i);
         if (group) {
-            for (int j = 0; j < reinterpret_cast<tFECourse&>(gCourseData).getNumNodes(); j++) {
-                tFENode* node = group->getNode(j);
+            for (int j = 0; j < gCourseData.getNumNodes(); j++) {
+                tPS2INode* node = group->getNode(j);
                 if (node) {
                     int count = node->NumModelsAndGems;
-                    tFERef* refs = &group->Refs[node->FirstModel];
+                    tGroupRef* refs = &group->Refs[node->FirstModel];
                     for (int k = 0; k < count; k++) {
-                        char* material = group->Instances + refs[k].Index * 0x110;
+                        char* material = reinterpret_cast<char*>(group->Instances) + refs[k].Index * 0x110;
                         int flags = *reinterpret_cast<int*>(material + 0xE8);
                         *reinterpret_cast<int*>(material + 0x100) = 0;
                         flags &= 0xFFFF0000;

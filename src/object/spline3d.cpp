@@ -41,7 +41,7 @@ INCLUDE_ASM("object/spline3d", init__13cSplineCursori);
 void cSplineCursor::init(int index)
 {
     Index = index;
-    SplineFlags = getSpline(&gCourseData.Resolver.RefMan, index)->Flags;
+    SplineFlags = getSpline(&gCourseData, index)->Flags;
     Length = calcLength();
     Segment = getFirstSegment();
 }
@@ -52,10 +52,10 @@ INCLUDE_ASM("object/spline3d", getFirstSegment__13cSplineCursor);
 // The path's first segment.
 cSplineSegment* cSplineCursor::getFirstSegment()
 {
-    cCourseRefMan* man = &gCourseData.Resolver.RefMan;
-    tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(getRailResource(man, Index));
+    cCourseData* course = &gCourseData;
+    tSplineRecord* spline = getRailResource(course, Index);
     ASSERT(spline != 0);
-    return getSplineSegment(man, &spline->Segment);
+    return getSplineSegment(course, &spline->Segment);
 }
 #endif
 
@@ -68,7 +68,7 @@ cSplineSegment* cSplineCursor::findSegmentForward(float distance)
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
             return Segment;
         }
-        Segment = getSegment(&gCourseData.Resolver.RefMan, &Segment->NextSegment);
+        Segment = getSegment(&gCourseData, &Segment->NextSegment);
     } while (!Segment->isLast());
     return Segment;
 }
@@ -83,7 +83,7 @@ cSplineSegment* cSplineCursor::findSegmentBackward(float distance)
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
             return Segment;
         }
-        Segment = getSegment(&gCourseData.Resolver.RefMan, &Segment->PrevSegment);
+        Segment = getSegment(&gCourseData, &Segment->PrevSegment);
     } while (!Segment->isFirst());
     return Segment;
 }
@@ -111,8 +111,8 @@ INCLUDE_ASM("object/spline3d", isVisible__13cSplineCursor);
 // Is any of the path's box in view?
 int cSplineCursor::isVisible()
 {
-    cCourseRefMan* man = &gCourseData.Resolver.RefMan;
-    tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(getRailResource(man, Index));
+    cCourseData* course = &gCourseData;
+    tSplineRecord* spline = getRailResource(course, Index);
     t4Vector min(spline->BoundMin, 1.0f);
     t4Vector max(spline->BoundMax, 1.0f);
     return gGraphicsMan.ClipBoxToView(min, max) != 1;
@@ -125,7 +125,7 @@ INCLUDE_ASM("object/spline3d", draw__13cSplineCursorPC5tARGB);
 void cSplineCursor::draw(const tARGB* colour)
 {
     cSplineSegment* segment = getFirstSegment();
-    int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
+    int numSegments = getSpline(&gCourseData, Index)->NumSegments;
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gGraphicsMan.SetBlendMode(0);
     for (int i = 0; i < numSegments; i++) {
@@ -149,7 +149,7 @@ void cSplineCursor::draw(const tARGB* colour)
             }
             gGraphicsMan.RenderLineStrip(10, vertices, 0);
         }
-        segment = getSegment(&gCourseData.Resolver.RefMan, &segment->NextSegment);
+        segment = getSegment(&gCourseData, &segment->NextSegment);
     }
 }
 #endif
@@ -161,10 +161,10 @@ float cSplineCursor::calcLength()
 {
     cSplineSegment* segment = getFirstSegment();
     float length = 0.0f;
-    int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
+    int numSegments = getSpline(&gCourseData, Index)->NumSegments;
     for (int i = 0; i < numSegments; i++) {
         length += segment->Length;
-        segment = getSegment(&gCourseData.Resolver.RefMan, &segment->NextSegment);
+        segment = getSegment(&gCourseData, &segment->NextSegment);
     }
     return length;
 }
@@ -179,7 +179,7 @@ void cSplineCursor::writeToReplayFrame(cBxReplayFrame* data)
     StateSize = 0xC;
     data->write(reinterpret_cast<const char*>(this), 0xC);
     // The segment is saved as its offset from the course data.
-    int offset = reinterpret_cast<int>(Segment) - reinterpret_cast<int>(gCourseData.Resolver.RefMan.Header);
+    int offset = reinterpret_cast<int>(Segment) - reinterpret_cast<int>(gCourseData.GroupData);
     data->write(reinterpret_cast<const char*>(&offset), sizeof(offset));
 }
 #endif
@@ -193,8 +193,8 @@ void cSplineCursor::readFromReplayFrame(cBxReplayFrame* data)
     data->read(reinterpret_cast<char*>(this), 0xC);
     ASSERT(StateSize == 0xC);
     data->read(reinterpret_cast<char*>(&offset), sizeof(offset));
-    Segment = reinterpret_cast<cSplineSegment*>(reinterpret_cast<int>(gCourseData.Resolver.RefMan.Header) + offset);
-    SplineFlags = getSpline(&gCourseData.Resolver.RefMan, Index)->Flags;
+    Segment = reinterpret_cast<cSplineSegment*>(reinterpret_cast<int>(gCourseData.GroupData) + offset);
+    SplineFlags = getSpline(&gCourseData, Index)->Flags;
     Length = calcLength();
 }
 #endif
