@@ -458,7 +458,7 @@ public:
     /* 0x0C */ int StateUnknown0C; // timer ticks until it expires
     /* 0x10 */ t2Vector UVOffset; // set by signals 5 and 6 (SSX 3's cUVScrollModifier::UV)
     /* 0x18 */ float StateUnknown18; // seconds since it last started or stopped
-    /* 0x1C */ int StateUnknown1C; // whether it is scrolling
+    /* 0x1C */ tBool StateUnknown1C; // whether it is scrolling
 };
 
 // What a script asks for to make a UV scroll node (descriptive name; its values are read through the pointer the

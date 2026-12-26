@@ -610,7 +610,15 @@ void listGroupsNear(cCourseData* obj, const t4Vector* position, int count)
 
 INCLUDE_ASM("world/coursedata", clipGroups);
 #ifdef SKIP_ASM
-// 97.1%: retail tests the node's clip result with xori, ours compares it with the 1 it shifts.
+// Descriptive name: whether a box is out of the view.
+static inline bool isOutOfView(const t4Vector& min, const t4Vector& max)
+{
+    if (D_002913B0.ClipBoxToView(min, max) == 1) {
+        return true;
+    }
+    return false;
+}
+
 // Clips the groups in view and their nodes against the view.
 extern "C" void clipGroups(cCourseData* table)
 {
@@ -634,7 +642,7 @@ extern "C" void clipGroups(cCourseData* table)
             }
             t4Vector nodeMin = t4Vector(node->BBoxMin, 1.0f);
             t4Vector nodeMax = t4Vector(node->BBoxMax, 1.0f);
-            if (D_002913B0.ClipBoxToView(nodeMin, nodeMax) != true) {
+            if (!isOutOfView(nodeMin, nodeMax)) {
                 group->NodesInView |= 1 << n;
             }
         }

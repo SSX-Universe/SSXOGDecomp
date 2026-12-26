@@ -1599,11 +1599,10 @@ static inline void setDirection(cRiderAnim* player, int fakie, float angle)
 
 INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
-// 96.5%: retail loads the animation player in the branch delay slot, before the 1.
 void cBoarder::putAtGate(int flag)
 {
+    cRiderAnim* player = Unknown6CF4;
     if (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28) {
-        cRiderAnim* player = Unknown6CF4;
         ASSERT(player);
         IsRidingFakie = 1;
         setDirection(player, IsRidingFakie, 3.1415927f);
