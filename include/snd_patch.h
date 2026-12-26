@@ -54,7 +54,7 @@ struct SNDIPATCHHEADER {
     /* 0x78 */ int Unknown78[2];
     /* 0x80 */ unsigned short tsdatasize[2];
     /* 0x84 */ int Unknown84;
-    /* 0x88 */ int Unknown88[2]; // platform tags 0x9C and 0x9D
+    /* 0x88 */ int azimuth[2]; // each channel's, added to the sound's own (platform tags 0x9C and 0x9D)
     /* 0x90 */ void* ptimbre;
     /* 0x94 */ char Unknown94[0xC];
 };

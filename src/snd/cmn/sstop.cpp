@@ -6,13 +6,14 @@
 
 INCLUDE_ASM("snd/cmn/sstop", SNDstop);
 #ifdef SKIP_ASM
+// Stops every channel that the sound plays on.
 extern "C" int SNDstop(int handle)
 {
     int voice;
     int key;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     voice = SNDVOICEI_get(handle);

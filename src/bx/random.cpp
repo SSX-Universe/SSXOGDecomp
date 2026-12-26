@@ -64,6 +64,7 @@ unsigned int cRandom::random()
 
 INCLUDE_ASM("bx/random", seed__7cRandomUi);
 #ifdef SKIP_ASM
+// Adds the seed to six fixed numbers: the ones here are the steps from one of them to the next.
 void cRandom::seed(unsigned int seed)
 {
     unsigned long ax = seed;

@@ -3,6 +3,10 @@
 #ifndef BX_BXUTIL_H
 #define BX_BXUTIL_H
 
+// The bits of a float: random mantissa bits with the exponent of 1.0 give a value in [1, 2). Descriptive names.
+#define FLOAT_MANTISSA_MASK 0x7FFFFF
+#define FLOAT_ONE_BITS 0x3F800000
+
 // Pseudo-random number generator: a 192-bit add-with-carry state, as in the SSX 3 decomp's bx/bxutil.h. The
 // game keeps one per stream (BXrandom, AIrandom, GMrandom) so replays and network games can save and restore
 // each one.

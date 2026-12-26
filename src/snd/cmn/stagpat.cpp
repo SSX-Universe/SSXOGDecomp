@@ -25,7 +25,7 @@ again:
     for (i = 0; i < sndgs.voicestotal; i++) {
         CHANPUB* chan = &sndgs.chan[i];
 
-        if (chan->status != 0 && chan->patchkey == gLastPatchKey[0]) {
+        if (chan->status != CHANSTATUS_FREE && chan->patchkey == gLastPatchKey[0]) {
             goto again;
         }
     }
@@ -47,7 +47,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
     int vol = options->vol;
     int bend = options->bend;
     int fxlevel = options->fxlevel0;
-    int progpan = options->Unknown04;
+    int progpan = options->pan;
     int pan = patch->pan;
     int rendermode;
     int i;
@@ -138,7 +138,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         chan->progpitch = options->pitchmult;
         chan->detunepitch = 0;
         iSNDcalcpitch(voice);
-        chan->Unknown40[0] = patch->fxlevel0;
+        chan->builtinfxlevel[0] = patch->fxlevel0;
         chan->progfxlevel[0] = fxlevel;
         SNDI_calcfxlevel(0, voice);
         iSNDcalcvol(voice);
@@ -147,7 +147,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
 
         int azimuth;
         int elevation;
-        if (options->Unknown03 != 0) {
+        if (options->use3dpos != 0) {
             azimuth = options->azimuth;
             elevation = options->elevation;
         } else {
@@ -163,7 +163,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         for (i = 0; i < patch->numchan; i++) {
             SNDVOICEI_free(sndgs.chan[voice].voices[i]);
         }
-        handle = -9;
+        handle = SNDERR_NONEFREE;
     }
     return handle;
 }
@@ -179,7 +179,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
     int handles[12];
     int count = 0;
     CHANPUB* chan = 0;
-    int result = -9;
+    int result = SNDERR_NONEFREE;
     int randomized = 0;
     int detune = 0;
     int i;
@@ -189,7 +189,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
     void* base = bank;
 
     if (patch == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     if (base == 0) {
         base = patch;
@@ -215,7 +215,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
                 goto fail;
             }
             handles[count++] = result;
-            SNDBANKI_userdatacallback(&header, 1);
+            SNDBANKI_userdatacallback(&header, USERDATA_PATCHPLAYED);
         }
     } while (more);
     if (count != 0) {
@@ -261,7 +261,7 @@ extern "C" int SNDBANKI_findfreekey(void)
     for (int i = 0; i < sndgs.voicestotal; i++) {
         CHANPUB* chan = &sndgs.chan[i];
 
-        if (chan->status != 0 && chan->patchkey == gLastPatchKey[0]) {
+        if (chan->status != CHANSTATUS_FREE && chan->patchkey == gLastPatchKey[0]) {
             return SNDBANKI_findfreekey();
         }
     }

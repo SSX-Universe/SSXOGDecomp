@@ -8,6 +8,7 @@
 #include "math/vector.h"
 #include "math/matrix.h"
 #include "render/graphicstypes.h"
+#include "render/gsregs.h"
 #include "render/mdfblendedmatrix.h"
 #include "math/vector2.h"
 #include "shape.h"
@@ -49,7 +50,7 @@ enum eGMTexLockType {
     GM_TEXTYPE_VRAM = 4,
 };
 
-// What func_001E2948 reads a quad's packed corners through (unnamed).
+// The part of a mesh that its quads are drawn with. Descriptive name.
 struct tMeshQuadContext {
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Material; // its index in the model's material block
@@ -225,6 +226,26 @@ enum eGMTextureClamp {
     GM_CLAMP_EDGE = 1,
 };
 
+// The format of a palette's colours.
+enum eGMClutFormat {
+    GM_CLUT_NONE = 0,
+    GM_CLUT_ARGB8888 = 1,
+};
+
+// What ClipBoxToView and the like say of a box.
+enum GMClipCodes {
+    GM_CLIPCODE_INSIDE = 0,
+    GM_CLIPCODE_OUTSIDE = 1,
+    GM_CLIPCODE_CROSSING = 2
+};
+
+// When a call is drawn within its layer (our names).
+enum eGMAlphaSort {
+    GM_ALPHASORT_FIRST = 0,
+    GM_ALPHASORT_SECOND = 1,
+    GM_ALPHASORT_KEY = 2, // after those two, by SetAlphaSort's second value
+};
+
 // The programs that VU1 draws with (Tricky's names).
 enum eVu1Shader {
     SHADER_NONE = 0,
@@ -337,6 +358,29 @@ struct tFlareSun {
     t4Vector GlareCentre;
     t4Vector GlareSize;
     t4Vector GlareSkew;
+};
+
+// Descriptive name: the size of one of the two buffers that a frame's packets are built in.
+#define VIF_BUFFER_SIZE 0x198F80
+
+// What the render thread is doing (our names).
+enum eKickState {
+    KICK_IDLE = 0,
+    KICK_SENDING_FRAME = 1,
+    KICK_FRAME_SENT = 2,
+    KICK_SENDING_LENS_FX = 3,
+    KICK_WAITING_FOR_FLIP = 4, // until enough vertical blanks have passed
+    KICK_FLIP = 5,
+};
+
+// Which side of the view a point is outside of, as bits (our names).
+enum eOutCode {
+    OUT_RIGHT = 1,
+    OUT_LEFT = 2,
+    OUT_BELOW = 4,
+    OUT_ABOVE = 8,
+    OUT_FAR = 0x10,
+    OUT_NEAR = 0x20,
 };
 
 // The state of a packet buffer (SSX Tricky's declaration, whose names are descriptive).

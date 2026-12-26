@@ -7,16 +7,16 @@
 INCLUDE_ASM("snd/cmn/seffect", SNDI_fxrestore);
 #ifdef SKIP_ASM
 // Sets an effect bus up again: the low bits of flags are the bus, bits 5 to 7 say which parts (all when none are set).
-extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int third)
+extern "C" int SNDI_fxrestore(int flags, int value, int type, int param1, int param2)
 {
-    int bus = flags & ~0xE0;
-    if (!(flags & 0xE0)) {
-        flags |= 0xE0;
+    int bus = flags & ~FXFLAG_ALL;
+    if (!(flags & FXFLAG_ALL)) {
+        flags |= FXFLAG_ALL;
     }
     SNDFXBUS* fx = &sndgs.fxbus[bus];
-    fx->Unknown00 = type;
-    fx->Unknown08 = second;
-    fx->Unknown0C = third;
+    fx->type = type;
+    fx->param1 = param1;
+    fx->param2 = param2;
     SNDDRV_resetfx(flags);
     return SNDI_fxbuslevel(flags, type ? value : 0);
 }
@@ -24,20 +24,22 @@ extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int th
 
 INCLUDE_ASM("snd/cmn/seffect", SNDI_fxbuslevel);
 #ifdef SKIP_ASM
+// Sets the levels of an effect bus that the flags select (all of them without any), and applies them to every
+// channel.
 extern "C" int SNDI_fxbuslevel(int flags, int value)
 {
-    int bus = flags & ~0xE0;
+    int bus = flags & ~FXFLAG_ALL;
     int result;
     int i;
 
-    if (!(flags & 0xE0)) {
-        flags |= 0xE0;
+    if (!(flags & FXFLAG_ALL)) {
+        flags |= FXFLAG_ALL;
     }
-    if (flags & 0x40) {
-        sndgs.fxbus[bus].Unknown04 = value;
+    if (flags & FXFLAG_SPU) {
+        sndgs.fxbus[bus].spulevel = value;
     }
-    if (flags & 0x20) {
-        sndgs.fxbus[bus].Unknown05 = value;
+    if (flags & FXFLAG_MAINCPU) {
+        sndgs.fxbus[bus].maincpulevel = value;
     }
     result = SNDDRV_setfxbuslevel(flags, value);
     if (result < 0) {

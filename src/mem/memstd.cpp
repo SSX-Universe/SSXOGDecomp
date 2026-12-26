@@ -8,10 +8,10 @@
 
 INCLUDE_ASM("mem/memstd", MEM_shutdown);
 #ifdef SKIP_ASM
-// At exit: removes every class and frees their memory.
+// At exit: removes every class and frees the default heap. The memory of the other classes is their makers'.
 extern "C" void MEM_shutdown(void)
 {
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < NUMMEMCLASSES; i++) {
         if (memclass[i] != 0) {
             MEMCLASS_remove(i);
         }
@@ -49,7 +49,7 @@ extern "C" const char* MEM_name(void* data)
     const char* name = 0;
 
     if (block->type & 0x100) {
-        name = static_cast<char*>(data) + block->size + memclass[block->type & 0xF]->infosize;
+        name = static_cast<char*>(data) + block->size + memclass[block->type & MEMF_CLASS]->infosize;
     }
     return name;
 }
@@ -67,7 +67,7 @@ INCLUDE_ASM("mem/memstd", MEM_tailsize);
 #ifdef SKIP_ASM
 extern "C" int MEM_tailsize(int type)
 {
-    return memclass[type & 0xF]->infosize;
+    return memclass[type & MEMF_CLASS]->infosize;
 }
 #endif
 

@@ -53,6 +53,7 @@ extern "C" void SFILTER_add(SFILTERNODE** head, SFILTERNODE* node)
 
 INCLUDE_ASM("snd/mix/sfilter", SFILTER_remove);
 #ifdef SKIP_ASM
+// Unlinks a node from the chain.
 extern "C" void SFILTER_remove(SFILTERNODE** head, SFILTERNODE* node)
 {
     SFILTERNODE* previous = *head;

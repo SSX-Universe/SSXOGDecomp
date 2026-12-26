@@ -59,9 +59,53 @@ struct sceMcTblGetDir {
     /* 0x20 */ char EntryName[0x20];
 };
 
-// What Update is doing. SSX Tricky has a name for each of its states, but numbers them otherwise; in retail the member
-// has a type of its own, as stores to the ints beside it do not make Update read it again.
-enum tMemCardState { kMC_Idle = 0, kMC_LastState = 0x2C };
+// What Update is doing. SSX Tricky's names (descriptive there too) by what each state does here: its numbers are others.
+// In retail State has a type of its own, as stores to the ints beside it do not make Update read it again.
+enum tMemCardState {
+    kMC_Idle = 0, // nothing to do
+    kMC_Error = 1, // a call failed: closes the file
+    kMC_CloseAfterError = 2,
+    kMC_GetInfo = 3,
+    kMC_StartGetDir = 4, // lists the saves on the card, 5 to 13
+    kMC_WaitForDir = 5,
+    kMC_CheckFiles = 6, // looks at each save: is it whole?
+    kMC_OpenIconSys = 7,
+    kMC_CloseIconSys = 8,
+    kMC_ReadIconSys = 9,
+    kMC_FindSaveData = 10, // and has it the right size?
+    kMC_FindListIcon = 11,
+    kMC_CloseBadIconSys = 12, // it could not be read
+    kMC_NextFile = 13,
+    kMC_StartFormat = 14, // formats the card
+    kMC_WaitForFormat = 15,
+    kMC_StartDelete = 16, // deletes a save, 41 to 44
+    kMC_StartCreate = 17, // makes a save's folder and its icons, 29 to 37
+    kMC_Write = 18, // writes a save, 18 to 20 and 38
+    kMC_CloseWrite = 19,
+    kMC_WriteDone = 20,
+    kMC_StartRead = 22, // reads a save, 23 to 25, 39 and 40
+    kMC_Read = 23,
+    kMC_CloseRead = 24,
+    kMC_ReadDone = 25,
+    kMC_StartFindSlot = 27, // looks a save up, for its size
+    kMC_WaitForFindSlot = 28,
+    kMC_MakeDir = 29,
+    kMC_CreateIconSys = 30,
+    kMC_WriteIconSys = 31,
+    kMC_CloseNewIconSys = 32,
+    kMC_LoadIcon = 33, // 33 to 36: three times, for the three icons
+    kMC_CreateIcon = 34,
+    kMC_WriteIcon = 35,
+    kMC_CloseIcon = 36,
+    kMC_CreateSaveData = 37,
+    kMC_WriteWaiting = 38, // open, for more data or the end
+    kMC_OpenForRead = 39,
+    kMC_ReadWaiting = 40, // the same for reading
+    kMC_DeleteSaveData = 41,
+    kMC_DeleteIcon = 42,
+    kMC_DeleteIconSys = 43,
+    kMC_DeleteDir = 44,
+};
 
 // Size 0xC80.
 class cPS2MemCard {
@@ -76,8 +120,8 @@ public:
     void GetDir();
     void StartGetSaveDir();
     int GetNumFiles();
-    void RequestDeleteSlot(int slot);
-    void StartDeleteLookup();
+    void RequestSlotInfo(int slot); // looks the save in the slot up on the card, for GetDataSize; descriptive name
+    void StartSlotInfo(); // descriptive name
     void Format();
     void StartFormat();
     void DeleteFileSlot(int slot);
@@ -138,7 +182,7 @@ public:
     /* 0x010 */ int MaxFiles;
     /* 0x014 */ int Unknown14;
     /* 0x018 */ int FileHandle;
-    /* 0x01C */ int DeleteSlot;
+    /* 0x01C */ int DeleteSlot; // the slot that DeleteFileSlot deletes, or that RequestSlotInfo looks up
     /* 0x020 */ int TransferSize;
     /* 0x024 */ int SaveDataSize;
     /* 0x028 */ int BytesWritten; // descriptive names, these three
@@ -166,7 +210,7 @@ public:
     /* 0x148 */ tMemCardDevice Devices[2];
     /* 0x170 */ tMemCardFile Files[16];
     // libmc fills its entries by DMA: on 64-byte boundaries.
-    /* 0x840 */ sceMcTblGetDir SaveEntry __attribute__((aligned(64))); // the entry StartDeleteLookup reads
+    /* 0x840 */ sceMcTblGetDir SaveEntry __attribute__((aligned(64))); // the entry StartSlotInfo reads
     /* 0x880 */ sceMcTblGetDir DirEntries[16];
 };
 

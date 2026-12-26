@@ -57,8 +57,8 @@ extern "C" int SNDSYSI_init(void* heap, int size, int)
     }
     getSndGlobals()->chan = static_cast<CHANPUB*>(SNDMEMI_allocz(getSndGlobals()->voicestotal * sizeof(CHANPUB)));
     getSndGlobals()->banklist = static_cast<BANKLIST*>(SNDMEMI_allocz(getSndGlobals()->sso.set.maxbanks * sizeof(BANKLIST)));
-    if (getSndGlobals()->Unknown90 == 0) {
-        getSndGlobals()->Unknown90 = SNDSYSI_100hzserver;
+    if (getSndGlobals()->server100hz == 0) {
+        getSndGlobals()->server100hz = SNDSYSI_100hzserver;
     }
     SNDI_mutexalloc();
     getSndGlobals()->audiotick = 0;
@@ -91,14 +91,14 @@ INCLUDE_ASM("snd/cmn/ssysinit", SNDSYS_restore);
 extern "C" int SNDSYS_restore()
 {
     if (!getSndGlobals()->installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDI_fxrestore(0, 0, 0, -1, -1);
-    if (getSndGlobals()->UnknownD4) {
-        getSndGlobals()->UnknownD4();
+    if (getSndGlobals()->aemsrestore) {
+        getSndGlobals()->aemsrestore();
     }
-    if (getSndGlobals()->UnknownE0) {
-        getSndGlobals()->UnknownE0();
+    if (getSndGlobals()->aemsstreamrestore) {
+        getSndGlobals()->aemsstreamrestore();
     }
     if (getSndGlobals()->streamrestore) {
         getSndGlobals()->streamrestore();

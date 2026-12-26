@@ -204,8 +204,8 @@ void cFont::downloadTexture(const SHAPE* shape)
     } while (!(shape->height < size));
     TextureHeight = TextureWidth = shape->width < size ? size : shape->width;
 
-    char* pixels = new ("FontTemp", MemFlags ? 0 : 0x10) char[TextureWidth * TextureHeight];
-    char* palette = new ("FontPalTemp", MemFlags ? 0 : 0x10) char[0x400];
+    char* pixels = new ("FontTemp", MemFlags ? 0 : MEMF_FROMTOP) char[TextureWidth * TextureHeight];
+    char* palette = new ("FontPalTemp", MemFlags ? 0 : MEMF_FROMTOP) char[1024];
     MEM_fill(pixels, 0, TextureWidth * TextureHeight);
     MEM_fill(pixels, 0, 0x400); // the palette was probably meant
 
@@ -437,7 +437,7 @@ void cFont::vtextf(float scale, float x, float y, const unsigned short* format, 
 
 INCLUDE_ASM("render/font", text__5cFontffPCcf);
 #ifdef SKIP_ASM
-// 89.9%: differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
+// Differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
 // back and copied, and the order the packet header is built in
 // math/matrix.h's operator* is Tricky's; this game's may be written differently.
 // Draws str at (x, y) as one GS sprite per glyph: each glyph's centre is projected and its size divided by w

@@ -18,7 +18,7 @@ extern "C" int SNDbankadd(int* handle, void* data)
     int state;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     BANKVER5* header = static_cast<BANKVER5*>(data); // after the check, as retail does
     sndgs.bankremove = SNDbankremove;
@@ -26,27 +26,27 @@ extern "C" int SNDbankadd(int* handle, void* data)
     bank = &sndgs.banklist[*handle];
     bank->phdr = header;
     if (header->spusize != 0) {
-        bank->Unknown04 = static_cast<char*>(SNDPLATFORM_memalloc(header->spusize + 0x30));
-        if (bank->Unknown04 == 0) {
+        bank->pspumem = static_cast<char*>(SNDPLATFORM_memalloc(header->spusize + 0x30));
+        if (bank->pspumem == 0) {
             bank->phdr = 0;
-            return -6;
+            return SNDERR_NOMEMORY;
         }
     } else {
-        bank->Unknown04 = 0;
+        bank->pspumem = 0;
     }
     for (i = 0; i < header->spusize; i += 0x3000) {
         size = header->spusize - i;
         if (size > 0x3000) {
             size = 0x3000;
         }
-        transfer = SNDPLATFORM_download(static_cast<char*>(data) + header->hdrsize + i, bank->Unknown04 + i, size);
+        transfer = SNDPLATFORM_download(static_cast<char*>(data) + header->hdrsize + i, bank->pspumem + i, size);
         while (SNDPLATFORM_downloadcomplete(transfer) == 0) {
         }
     }
     state = 0;
     for (i = 0; i < header->numpatches; i++) {
         if (header->patch[i] != 0) {
-            SNDBANKI_asyncresolvepatch(reinterpret_cast<char*>(&header->patch[i]) + header->patch[i], bank->Unknown04, &state);
+            SNDBANKI_asyncresolvepatch(reinterpret_cast<char*>(&header->patch[i]) + header->patch[i], bank->pspumem, &state);
         }
     }
     bank->locked = 0;

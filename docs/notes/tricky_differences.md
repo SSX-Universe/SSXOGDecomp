@@ -1018,3 +1018,9 @@ own, or names of files and functions that had not been named at the time.
 294. **Oddities of retail, kept and commented**: `cReplay::reset` links 16 of the pool's 64 highlights though each of 4
      players may hold 16; `cApplication::setLanguage` passes British for French, and `loadLanguage` ignores its argument;
      the start-up memory card screen cuts the closing quote off in the text table itself, and its "white" is black.
+295. **The speech library (`lib/spch`)** is an older version than Tricky's: 4 channels, 12 parameters, all four high bits of a bank's
+     flags mean cycle bits, and its callbacks are separate globals. The structures otherwise agree, and their names are now Tricky's.
+296. **The memory card's states** have Tricky's names but not its numbers, and the libraries' limits differ too (8 open files by default,
+     500 particles). A number that is the same in both games proves nothing.
+297. **Rotations, for a port**: both `setRotation`s turn the opposite way from the quaternion for the same axis and angle, `(a * b) * v`
+     is `a * (b * v)` for `t3Matrix`, and `transform()` multiplies by the transpose.

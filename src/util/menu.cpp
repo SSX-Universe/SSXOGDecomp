@@ -13,14 +13,8 @@
 #include "bx/appman.h"
 #include "string.h"
 
-// Draws a text at x, y and measures one (unnamed).
-
 void drawBox(tRect rect, tRGB colour, int);
 
-// This game's two memory pools and their free function (Tricky has one pool, D_00345E48), and the free function
-// for blocks outside them.
-
-// This game's pad cache is an object of its own; Tricky reaches it through the application (gpApplication->Pads).
 // The language is gApplication.Language: Tricky tests the application's Unknown58 against kLanguageJapanese (4) where
 // this game tests 1.
 
@@ -200,6 +194,8 @@ void cMenu::checkFocus()
 
 INCLUDE_ASM("util/menu", nextFocus__5cMenu);
 #ifdef SKIP_ASM
+// Moves the focus down to the next item that can have it, past the end to the top; it stays when there is no
+// other.
 void cMenu::nextFocus()
 {
     ASSERT(NumItems);
@@ -221,6 +217,7 @@ void cMenu::nextFocus()
 
 INCLUDE_ASM("util/menu", prevFocus__5cMenu);
 #ifdef SKIP_ASM
+// The same upwards.
 void cMenu::prevFocus()
 {
     ASSERT(NumItems);
@@ -340,6 +337,8 @@ void cMenu::render()
 
 INCLUDE_ASM("util/menu", addItem__5cMenuP9cMenuItemi);
 #ifdef SKIP_ASM
+// Puts an item in front of the one at pos, or at the end when pos is negative. In a menu that is open the focus
+// stays on its item.
 void cMenu::addItem(cMenuItem* p, int pos)
 {
     p->Menu = this;
@@ -360,6 +359,7 @@ void cMenu::addItem(cMenuItem* p, int pos)
 
 INCLUDE_ASM("util/menu", remItem__5cMenui);
 #ifdef SKIP_ASM
+// Takes an item out without deleting it. When it had the focus, the item that is now in its place gets it.
 void cMenu::remItem(int index)
 {
     ASSERT(index >= 0 && index < NumItems);
@@ -391,6 +391,7 @@ void cMenu::remAllItems()
 
 INCLUDE_ASM("util/menu", setFocus__5cMenui);
 #ifdef SKIP_ASM
+// A negative number counts from the end.
 void cMenu::setFocus(int item)
 {
     if (item < 0) {
@@ -577,6 +578,7 @@ void cMenuSys::render()
 
 INCLUDE_ASM("util/menu", pushMenu__8cMenuSysP5cMenu);
 #ifdef SKIP_ASM
+// Opens a menu on top of the current one, which gets the focus back when this one closes.
 void cMenuSys::pushMenu(cMenu* menu)
 {
     if (MenuDepth != 0) {
@@ -1066,10 +1068,10 @@ tMIR cIntMenuItem::input()
     }
 
     int dir;
-    if (getButtons(8)) {
+    if (getButtons(PAD_DPAD_LEFT)) {
         dir = -1;
     } else {
-        dir = getButtons(4) != 0;
+        dir = getButtons(PAD_DPAD_RIGHT) != 0;
     }
 
     if (dir == AccelDir) {
@@ -1148,7 +1150,7 @@ tMIR cFloatMenuItem::input()
         return result;
     }
 
-    float dir = getButtons(8) ? -1.0f : getButtons(4) ? 1.0f : 0.0f;
+    float dir = getButtons(PAD_DPAD_LEFT) ? -1.0f : getButtons(PAD_DPAD_RIGHT) ? 1.0f : 0.0f;
 
     if (dir == AccelDir) {
         AccelCount = AccelCount + 1.0f;
@@ -1225,7 +1227,7 @@ tMIR cAngleMenuItem::input()
         return result;
     }
 
-    float dir = getButtons(8) ? -1.0f : getButtons(4) ? 1.0f : 0.0f;
+    float dir = getButtons(PAD_DPAD_LEFT) ? -1.0f : getButtons(PAD_DPAD_RIGHT) ? 1.0f : 0.0f;
 
     if (dir == AccelDir) {
         AccelCount = AccelCount + 1.0f;
@@ -1830,6 +1832,7 @@ tRect cMenuItem::textPreRender(const char* caption, const char* value, const cha
 
 INCLUDE_ASM("util/menu", textRender__9cMenuItemG5tRectPCcT2T2G4tRGBT5);
 #ifdef SKIP_ASM
+// Draws the item's box with the caption at the left, the value in the middle and the third text at the right.
 void cMenuItem::textRender(tRect rect, const char* caption, const char* value, const char* widest, tRGB boxColour,
                            tRGB textColour)
 {
@@ -1851,6 +1854,7 @@ void cMenuItem::textRender(tRect rect, const char* caption, const char* value, c
 
 INCLUDE_ASM("util/menu", textRender__9cMenuItemG5tRectPCcT2T2);
 #ifdef SKIP_ASM
+// The same in the colours for the item's state: locked, with the focus, or neither.
 void cMenuItem::textRender(tRect rect, const char* caption, const char* value, const char* widest)
 {
     bool focused = this == Menu->getFocusItem();

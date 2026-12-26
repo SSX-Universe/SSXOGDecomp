@@ -118,6 +118,8 @@ void reportUsedMemory()
 
 INCLUDE_ASM("bx/ps2main", abortMessage__FPCce);
 #ifdef SKIP_ASM
+// Prints where the program gave up, waits a moment and stops it with a break. The message itself is only put
+// together: nothing prints it.
 void abortMessage(const char* format, ...)
 {
     char message[0x400] = "abortmessage: ";
@@ -155,6 +157,7 @@ int func_0018A540()
 
 INCLUDE_ASM("bx/ps2main", abortHandler__FPCce);
 #ifdef SKIP_ASM
+// The same for the library's aborts.
 void abortHandler(const char* format, ...)
 {
     char message[0x400] = "REAL abort: ";

@@ -14,13 +14,6 @@
 #include "render/graphicsman.h"
 #include "visualfx/effectsloader.h"
 #include "main/game.h"
-
-
-
-
-// This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
-// application to a cPS2GraphicsMan. Only what this file calls is declared.
-
 #endif
 
 INCLUDE_ASM("render/particle", init__16tParticleEmitteriiffRC8t4Vectorf);
@@ -137,7 +130,7 @@ INCLUDE_ASM("render/particle", setVelocity__16tParticleEmitterRC8t4Vectorf);
 void tParticleEmitter::setVelocity(const t4Vector& velocity, float spread)
 {
     V0 = velocity / Damp;
-    float speed = ~V0; // named for the match (83.8% without it)
+    float speed = ~V0; // named for the match
     t4Vector side = !(velocity.x() != 0.0f ? velocity % t4Vector(0.0f, 1.0f, 0.0f, 0.0f)
                                            : velocity % t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
     Vr0 = side * spread * speed;
@@ -149,6 +142,7 @@ void tParticleEmitter::setVelocity(const t4Vector& velocity, float spread)
 
 INCLUDE_ASM("render/particle", setVelocity__16tParticleEmitterRC8t4VectorT1T1T1);
 #ifdef SKIP_ASM
+// The random numbers are from 1 to 2, so 1.5 times the ranges is taken off: the velocities lie around velocity.
 void tParticleEmitter::setVelocity(const t4Vector& velocity, const t4Vector& range0, const t4Vector& range1,
                                    const t4Vector& range2)
 {

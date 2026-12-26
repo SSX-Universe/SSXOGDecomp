@@ -65,7 +65,7 @@ INCLUDE_ASM("bx/bxobjnode", __14cBxSortObjNodeii);
 // Dead nodes (type 5) are numbered separately from the others.
 cBxSortObjNode::cBxSortObjNode(const int bucket, const int type) : cBxTypeObjNode(bucket, type)
 {
-    if (type == 5) {
+    if (type == ATYPE_DEAD) {
         SortIndex = nextNoSortIndex();
     } else {
         SortIndex = nextSortIndex();
@@ -358,6 +358,7 @@ cBxObjNode* cBucketMan::prev(cBxObjNode* node, const int bucket)
 
 INCLUDE_ASM("bx/bxobjnode", addfirst__10cBucketMani);
 #ifdef SKIP_ASM
+// The first of the nodes that were added since the last update, or 0.
 cBxObjNode* cBucketMan::addfirst(int bucket)
 {
     ASSERT(bucket >= 0 && bucket < NumBuckets);

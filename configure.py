@@ -308,6 +308,7 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
         }
         with open(f"{BUILD_DIR}objdiff.json" if BUILD_DIR else "objdiff.json", "w", encoding="utf-8") as f:
             json.dump(objdiff, f, indent=2)
+    remove_stale_objects(built_objects)
     if objects_only:
         return
 
@@ -358,9 +359,43 @@ def drop_vu_symbols():
         path.write_text("".join(kept), encoding="utf-8")
 
 
+def remove_generated(path: Path, root: Path):
+    """Deletes one generated file and the folders it leaves empty. Only for files inside root, which is asm/ or obj/ of
+    this checkout: anything else, or a path that leads out of them through a link, stops the script."""
+    real, real_root = path.resolve(), root.resolve()
+    allowed = [(ROOT / BUILD_DIR / name) for name in ("asm", "obj")]
+    if root not in allowed or real_root != root or real_root not in real.parents or path.is_symlink():
+        sys.exit(f"refusing to delete {path}: not a generated file of {root}")
+    if path.suffix not in (".s", ".o"):
+        sys.exit(f"refusing to delete {path}: neither assembly nor an object")
+    path.unlink()
+    folder = path.parent
+    while folder != root and not any(folder.iterdir()):
+        folder.rmdir()
+        folder = folder.parent
+
+
+def remove_stale_objects(outputs: Set[Path]):
+    """Deletes the objects of units that are gone or have another name: check_data.py and the reports read whatever is
+    in obj/. Only in the folders this build writes to, so -o leaves the objects of the full link alone."""
+    obj_root = ROOT / BUILD_DIR / "obj"
+    if not obj_root.is_dir():
+        return
+    keep = {ROOT / path for path in outputs}
+    keep |= {path.with_name(path.name + ".s") for path in keep}  # the compiler's assembly, beside its object
+    top = {path.relative_to(obj_root).parts[0] for path in keep if obj_root in path.parents}
+    stale = [path for name in sorted(top) for path in (obj_root / name).rglob("*")
+             if path.is_file() and path.suffix in (".o", ".s") and path not in keep]
+    for path in stale:
+        remove_generated(path, obj_root)
+    if stale:
+        print(f"obj: {len(stale)} files of units that are gone deleted")
+
+
 def run_splat():
     """Run splat without its cache (cached segments keep old symbol names after a rename), then give every asm
-    file whose content didn't change its old timestamp back, so ninja only rebuilds what really changed."""
+    file whose content didn't change its old timestamp back, so ninja only rebuilds what really changed. splat writes
+    every file again but never deletes one, so a file it didn't write is of a symbol or unit that is gone: deleted."""
     asm_root = ROOT / BUILD_DIR / "asm"
     before = {}
     if asm_root.exists():
@@ -371,6 +406,15 @@ def run_splat():
     if cache.exists():
         cache.unlink()
     split.main([YAML_FILE], modes="all", verbose=False)
+    stale = [path for path, (_, _, mtime) in before.items() if path.exists() and path.stat().st_mtime_ns == mtime]
+    if len(stale) > len(before) // 2:  # a rename or two leaves a few: this many means that splat didn't write
+        print(f"asm: {len(stale)} of {len(before)} files not written by splat; none deleted, use configure.py -c")
+    else:
+        for path in stale:
+            remove_generated(path, asm_root)
+            del before[path]
+        if stale:
+            print(f"asm: {len(stale)} files of symbols or units that are gone deleted")
     fix_generated_include_paths()
     fix_vu_acc_registers()
     drop_vu_symbols()

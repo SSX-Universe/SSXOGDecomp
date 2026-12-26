@@ -110,7 +110,7 @@ INCLUDE_ASM("snd/mix/supxaf", SFILTER_unpackxalfloop);
 extern "C" int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     UNPACKXALSTATE* state = reinterpret_cast<UNPACKXALSTATE*>(node);
-    short block[28 + 2];
+    short block[XA_BLOCKFRAMES + 2];
     short* psaved;
     short* pframe;
     int n;
@@ -150,7 +150,7 @@ extern "C" int SFILTER_unpackxalfloop(SFILTERNODE* node, int frames, short* temp
                 state->decode(&state->xa);
                 state->curframe += 28;
                 over = state->curframe - state->loopstart;
-                pframe = &block[28 + 2 - over];
+                pframe = &block[XA_BLOCKFRAMES + 2 - over];
                 for (i = 0; i < over; i++) {
                     state->buffer[state->buffered] = *pframe++;
                     state->buffered++;
@@ -198,7 +198,7 @@ extern "C" int SFILTER_unpackxalf(SFILTERNODE* node, int frames, short* temp, sh
         }
         frames -= state->buffered;
         left = state->loopstart - state->curframe;
-        left -= 28 - 1;
+        left -= XA_BLOCKFRAMES - 1;
         if (frames < left) {
             n = frames;
         } else {
@@ -220,7 +220,7 @@ extern "C" int SFILTER_unpackxalf(SFILTERNODE* node, int frames, short* temp, sh
         state->xa.dest -= i;
         state->buffered = i;
         left = state->loopstart - state->curframe;
-        if (left < 28) {
+        if (left < XA_BLOCKFRAMES) {
             state->loophistory[0] = state->xa.history[0];
             state->loophistory[1] = state->xa.history[1];
             state->sfn.filterfn = SFILTER_unpackxalfloop;
@@ -377,7 +377,7 @@ extern "C" int SFILTER_takeframes(int have, short* pbuf, int want, short** ppdst
 
 INCLUDE_ASM("snd/mix/supxaf", SNDI_decodexa);
 #ifdef SKIP_ASM
-// 12.8%: the original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
+// The original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Decodes whole blocks of 28 samples: a byte choosing the coefficient pair and the
 // shift, then 14 bytes of 4-bit differences.
 extern "C" void SNDI_decodexa(XADECODE* xa)

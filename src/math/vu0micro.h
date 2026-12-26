@@ -12,7 +12,7 @@
 //
 // The matrix goes in by address, as in SSX 3's helpers, so the compiler isn't told that the asm reads its contents.
 // vu0ProjectToScreen and vu0CalcSortZ also take it as an "m" input, which says so. The other two can't: retail reuses
-// the register the address came from, and with the extra input ProjectToClip and func_001E1E68 don't. All four are
+// the register the address came from, and with the extra input ProjectToClip doesn't. All four are
 // volatile, and their callers pass a member or their own reference parameter, never a local that was just written.
 //
 // A microprogram call loads its arguments into fixed vf registers, puts the subroutine's address / 8 in vi27, starts it

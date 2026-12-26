@@ -10,7 +10,7 @@ INCLUDE_ASM("snd/cmn/sbhdrcpy", SNDbankheadercopy);
 extern "C" int SNDbankheadercopy(void* dest, int bank)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     int size = SNDbankheadersize(bank);
     if (size < 0) {

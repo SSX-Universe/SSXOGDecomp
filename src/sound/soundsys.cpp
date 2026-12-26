@@ -24,9 +24,9 @@ cSoundSys::cSoundSys()
     SNDSYSOPTS opts;
     SNDSYS_getopts(&opts);
     opts.vec.Unknown00 = func_00208620;
-    opts.set.outputrate = opts.cap.outputrate;
-    opts.set.Unknown09 = 16;
-    opts.set.Unknown14[0] = 0;
+    opts.set.outputrate = opts.cap.outputratemax;
+    opts.set.voicesmaincpu = 16;
+    opts.set.loadiopmodules = 0;
     SNDSYS_setopts(&opts);
     SNDSYSI_init(this, sizeof(mHeap), 6);
 }

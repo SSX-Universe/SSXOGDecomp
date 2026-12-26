@@ -10,6 +10,17 @@
 // The stream library. This game's is older than SSX Tricky's: 0x40-byte file names (0x64-byte requests, a 0xAC
 // header) and no separate "actual" buffer start.
 
+// STREAMHEADERtag::id while the stream is valid: "STRM". Descriptive name.
+#define STREAMID 0x4D525453
+
+// STREAMCHUNKHDR::type of the stream's own marks. Descriptive names.
+#define STREAMCHUNK_WRAP -1 // the data goes on at the start of the buffer
+#define STREAMCHUNK_FREE -2 // released, or meant for no tap
+
+// The parts of STREAMCHUNKHDR::size while the chunk waits for its tap. Descriptive names.
+#define STREAMCHUNK_SIZE 0xFFFFFF
+#define STREAMCHUNK_TAP 0xFF000000 // the tap's number
+
 // One queued request.
 // The state of a request (descriptive names). An enum: STREAM_kill's code only comes out if a store to it can't touch
 // an int or a pointer.
@@ -74,7 +85,7 @@ struct STREAMHEADERtag {
 };
 
 struct STREAMCHUNKHDR {
-    int type; // -1: the buffer wraps here; -2: free
+    int type; // STREAMCHUNK_WRAP, STREAMCHUNK_FREE or the data's own
     int size; // the tap number in the top byte while the tap has not taken it
 };
 
@@ -103,7 +114,7 @@ inline int validatehandle(int handle, STREAMHEADERtag** stream, TAPSTRUCTtag** t
         return 1;
     }
     s = t->stream;
-    if (s->id != 0x4D525453) {
+    if (s->id != STREAMID) {
         return 1;
     }
     *tap = t;
@@ -219,6 +230,8 @@ inline int advancerequest(STREAMHEADERtag* stream)
 
 INCLUDE_ASM("realcore/file/cmn/stream", decbufferusage__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
+// Takes size bytes off the stream's buffer usage. When that drops it below the greedy level, the stream turns
+// greedy again and a running read goes back to the high priority.
 void decbufferusage(STREAMHEADERtag* stream, int size)
 {
     takeThreadLock(stream->mutex);
@@ -228,7 +241,7 @@ void decbufferusage(STREAMHEADERtag* stream, int size)
     releaseThreadLock(stream->mutex);
     if (oldusage >= stream->greedylevel && usage < stream->greedylevel) {
         stream->greedystate = 1;
-        if (stream->state == 1) {
+        if (stream->state == STREAM_READING) {
             FILESYS_priorityop(stream->fop, stream->priorityhigh);
         }
     }
@@ -270,14 +283,14 @@ int parsechunks(STREAMHEADERtag* stream)
     int tapnum;
     int cancelled;
     while (stream->dataend - stream->datatail >= 8
-           && ((size = (chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->datatail))->size) & 0xFF000000) == 0
+           && ((size = (chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->datatail))->size) & STREAMCHUNK_TAP) == 0
            && stream->datatail + size <= stream->dataend) {
         tapnum = filterchunk(stream, chunk);
         if (tapnum < 0) {
             takeThreadLock(stream->mutex);
             cancelled = req->active == kRequestCancelled;
             if (!cancelled) {
-                chunk->type = -2;
+                chunk->type = STREAMCHUNK_FREE;
                 stream->datatail += size;
             }
             releaseThreadLock(stream->mutex);
@@ -314,6 +327,7 @@ int parsechunks(STREAMHEADERtag* stream)
 
 INCLUDE_ASM("realcore/file/cmn/stream", opencallback__FiiPv);
 #ifdef SKIP_ASM
+// The request's file is open: starts to read it.
 void opencallback(int op, int result, void* data)
 {
     STREAMHEADERtag* stream = static_cast<STREAMHEADERtag*>(data);
@@ -331,7 +345,7 @@ void closecallback(int op, int result, void* data)
 {
     STREAMHEADERtag* stream = static_cast<STREAMHEADERtag*>(data);
     FILESYS_completeop(stream->fop);
-    stream->fop = FILESYS_open(stream->fname, 1, stream->priorityhigh, stream);
+    stream->fop = FILESYS_open(stream->fname, FILEMODE_READ, stream->priorityhigh, stream);
     if (stream->fop != 0) {
         FILESYS_callbackop(stream->fop, opencallback);
     }
@@ -375,6 +389,9 @@ void readcallback(int op, int result, void* data)
 
 INCLUDE_ASM("realcore/file/cmn/stream", startnextrequest__FP15STREAMHEADERtagi);
 #ifdef SKIP_ASM
+// Moves to the next request; with none left the stream goes idle. A request from memory restarts the stream at
+// offset 0. Any other starts at its offset: at once if its file is already open, and otherwise when it is (the old
+// file is closed first).
 void startnextrequest(STREAMHEADERtag* stream, int priority)
 {
     REQUESTSTRUCTtag* req;
@@ -382,7 +399,7 @@ void startnextrequest(STREAMHEADERtag* stream, int priority)
     takeThreadLock(stream->mutex);
     done = advancerequest(stream);
     if (done != 0) {
-        stream->state = 0;
+        stream->state = STREAM_IDLE;
     } else {
         req = stream->curreq;
         req->active = kRequestReading;
@@ -400,7 +417,7 @@ void startnextrequest(STREAMHEADERtag* stream, int priority)
         if (libc__strcmp(req->name, stream->fname) != 0) {
             libc__strcpy_newlib_(stream->fname, req->name);
             if (stream->fhandle == 0) {
-                stream->fop = FILESYS_open(stream->fname, 1, priority, stream);
+                stream->fop = FILESYS_open(stream->fname, FILEMODE_READ, priority, stream);
                 if (stream->fop != 0) {
                     FILESYS_callbackop(stream->fop, opencallback);
                 }
@@ -429,9 +446,9 @@ void restartstream(STREAMHEADERtag* stream, int priority)
     STREAMCHUNKHDR* chunk;
     while (stream->datastart != stream->datatail) {
         chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->datastart);
-        if (chunk->type == -1) {
+        if (chunk->type == STREAMCHUNK_WRAP) {
             stream->datastart = stream->bufferstart;
-        } else if (chunk->type == -2) {
+        } else if (chunk->type == STREAMCHUNK_FREE) {
             stream->datastart += chunk->size;
         } else {
             break;
@@ -447,23 +464,23 @@ void restartstream(STREAMHEADERtag* stream, int priority)
         space = stream->datastart - stream->dataend - 1;
     } else {
         space = stream->bufferend - stream->dataend - 8;
-        if (space < 0x8000) {
+        if (space < FILEBLOCKSIZE) {
             int partial = stream->dataend - stream->datatail;
             if (stream->datastart - stream->bufferstart < partial + 1) {
-                stream->state = 2;
+                stream->state = STREAM_FULL;
                 return;
             }
             libc__memcpy(stream->bufferstart, stream->datatail, partial);
             chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->datatail);
-            chunk->type = -1;
+            chunk->type = STREAMCHUNK_WRAP;
             chunk->size = 8;
             stream->datatail = stream->bufferstart;
             stream->dataend = stream->datatail + partial;
             space = stream->datastart - stream->dataend - 1;
         }
     }
-    if (space < 0x8000) {
-        stream->state = 2;
+    if (space < FILEBLOCKSIZE) {
+        stream->state = STREAM_FULL;
         return;
     }
     req = stream->curreq;
@@ -477,7 +494,7 @@ void restartstream(STREAMHEADERtag* stream, int priority)
         req->memory += stream->readsize;
         readcallback(0, 0, stream);
     } else {
-        stream->readsize = 0x8000;
+        stream->readsize = FILEBLOCKSIZE;
         stream->fop = FILESYS_read(stream->fhandle, stream->foffset, stream->dataend, stream->readsize, priority,
                                    stream);
         if (stream->fop != 0) {
@@ -515,7 +532,7 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
         return 0;
     }
     stream = static_cast<STREAMHEADERtag*>(buffer);
-    stream->id = 0x4D525453;
+    stream->id = STREAMID;
     stream->mutex = createThreadLock();
     stream->requests = requests;
     stream->filters = filters;
@@ -524,7 +541,7 @@ extern "C" int STREAM_create(int requests, int filters, int taps, void* buffer, 
     stream->filter = reinterpret_cast<FILTERSTRUCTtag*>(stream->request + requests);
     stream->tap = reinterpret_cast<TAPSTRUCTtag*>(stream->filter + filters);
     stream->bufferend = static_cast<char*>(buffer) + bufferSize;
-    stream->state = 0;
+    stream->state = STREAM_IDLE;
     stream->prioritylow = 150;
     stream->priorityhigh = 50;
     stream->greedylevel = 0;
@@ -586,11 +603,11 @@ extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, in
     queuerequest(stream, req);
     takeThreadLock(stream->mutex);
     state = stream->state;
-    if (state == 0) {
-        stream->state = 1;
+    if (state == STREAM_IDLE) {
+        stream->state = STREAM_READING;
     }
     releaseThreadLock(stream->mutex);
-    if (state == 0) {
+    if (state == STREAM_IDLE) {
         if (stream->greedystate != 0) {
             startnextrequest(stream, stream->priorityhigh);
         } else {
@@ -644,17 +661,17 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
                 STREAMCHUNKHDR* chunk = reinterpret_cast<STREAMCHUNKHDR*>(reqstart);
                 int mask = tap->tapnum << 24;
                 while (reinterpret_cast<char*>(chunk) != reqend) {
-                    if (chunk->type == -1) {
+                    if (chunk->type == STREAMCHUNK_WRAP) {
                         chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->bufferstart);
                     } else {
-                        int size = chunk->size & 0xFFFFFF;
-                        if ((chunk->size & 0xFF000000) == mask) {
+                        int size = chunk->size & STREAMCHUNK_SIZE;
+                        if ((chunk->size & STREAMCHUNK_TAP) == mask) {
                             takeThreadLock(stream->mutex);
                             tap->gettable -= size;
                             releaseThreadLock(stream->mutex);
                             decbufferusage(stream, size);
                             chunk->size = size;
-                            chunk->type = -2;
+                            chunk->type = STREAMCHUNK_FREE;
                         }
                         chunk = reinterpret_cast<STREAMCHUNKHDR*>(reinterpret_cast<char*>(chunk) + size);
                     }
@@ -703,17 +720,17 @@ extern "C" void STREAM_kill(int handle)
     decbufferusage(stream, stream->bufferusage);
     chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->datastart);
     while (reinterpret_cast<char*>(chunk) != stream->datatail) {
-        if (chunk->type == -1) {
+        if (chunk->type == STREAMCHUNK_WRAP) {
             chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->bufferstart);
         } else {
-            int size = chunk->size & 0xFFFFFF;
-            chunk->type = -2;
+            int size = chunk->size & STREAMCHUNK_SIZE;
+            chunk->type = STREAMCHUNK_FREE;
             chunk->size = size;
             chunk = reinterpret_cast<STREAMCHUNKHDR*>(reinterpret_cast<char*>(chunk) + size);
         }
     }
-    if (stream->state == 2) {
-        stream->state = 0;
+    if (stream->state == STREAM_FULL) {
+        stream->state = STREAM_IDLE;
     }
 }
 #endif
@@ -736,7 +753,7 @@ extern "C" void* STREAM_get(int handle)
         return 0;
     }
     chunk = reinterpret_cast<STREAMCHUNKHDR*>(tap->getptr);
-    size = chunk->size & 0xFFFFFF;
+    size = chunk->size & STREAMCHUNK_SIZE;
     chunk->size = size;
     takeThreadLock(stream->mutex);
     left = tap->gettable - size;
@@ -746,10 +763,10 @@ extern "C" void* STREAM_get(int handle)
         next = reinterpret_cast<STREAMCHUNKHDR*>(reinterpret_cast<char*>(chunk) + size);
         unsigned int tag = tap->tapnum << 24;
         while ((next->size & 0xFF000000) != tag) {
-            if (next->type == -1) {
+            if (next->type == STREAMCHUNK_WRAP) {
                 next = reinterpret_cast<STREAMCHUNKHDR*>(stream->bufferstart);
             } else {
-                size = next->size & 0xFFFFFF;
+                size = next->size & STREAMCHUNK_SIZE;
                 next = reinterpret_cast<STREAMCHUNKHDR*>(reinterpret_cast<char*>(next) + size);
             }
         }
@@ -775,19 +792,19 @@ extern "C" void STREAM_release(int handle, void* chunk)
         || stream->bufferend - 8 < reinterpret_cast<char*>(hdr)) {
         return;
     }
-    if (hdr->type == -2) {
+    if (hdr->type == STREAMCHUNK_FREE) {
         return;
     }
     int size = hdr->size;
-    hdr->type = -2;
+    hdr->type = STREAMCHUNK_FREE;
     decbufferusage(stream, size);
     takeThreadLock(stream->mutex);
     state = stream->state;
-    if (state == 2) {
-        stream->state = 1;
+    if (state == STREAM_FULL) {
+        stream->state = STREAM_READING;
     }
     releaseThreadLock(stream->mutex);
-    if (state == 2) {
+    if (state == STREAM_FULL) {
         if (stream->greedystate != 0) {
             restartstream(stream, stream->priorityhigh);
         } else {
@@ -842,6 +859,8 @@ extern "C" int STREAM_overhead(int requests, int filters, int taps)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setfilter);
 #ifdef SKIP_ASM
+// Sets filter number filternum (from 1) while the stream is idle: chunks whose type has these bits go to the tap.
+// Tap numbers -1 and -2 drop them. The last filter has to take every chunk, with a mask and value of 0.
 extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value, int tapnum)
 {
     STREAMHEADERtag* stream;
@@ -850,7 +869,7 @@ extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value,
         return;
     }
     if (filternum > 0 && filternum <= stream->filters && (filternum != stream->filters || (mask | value) == 0)
-        && (tapnum > 0 || tapnum == -1 || tapnum == -2) && tapnum <= stream->taps && stream->state == 0) {
+        && (tapnum > 0 || tapnum == -1 || tapnum == -2) && tapnum <= stream->taps && stream->state == STREAM_IDLE) {
         FILTERSTRUCTtag* filter = &stream->filter[filternum - 1];
         filter->mask = mask;
         filter->value = value;
@@ -861,13 +880,14 @@ extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value,
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_destroy);
 #ifdef SKIP_ASM
+// Drops the stream's requests, waits for its read to stop, then frees its lock and closes its file.
 extern "C" void STREAM_destroy(int handle)
 {
     STREAMHEADERtag* stream;
     TAPSTRUCTtag* tap;
     if (validatehandle(handle, &stream, &tap) == 0) {
         STREAM_kill(handle);
-        while (stream->state == 1) {
+        while (stream->state == STREAM_READING) {
             if (THREAD_iscurrent(0)) {
                 SYNCTASK_run(0);
             }
@@ -882,6 +902,7 @@ extern "C" void STREAM_destroy(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setpriority);
 #ifdef SKIP_ASM
+// Sets the priorities that the stream reads with: high while it is greedy, or else low.
 extern "C" void STREAM_setpriority(int handle, int low, int high)
 {
     STREAMHEADERtag* stream;
@@ -896,6 +917,8 @@ extern "C" void STREAM_setpriority(int handle, int low, int high)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setgreedylevel);
 #ifdef SKIP_ASM
+// Sets the buffer usage below which the stream reads greedily, and switches the greedy state when the current
+// usage is on the other side of the new level.
 extern "C" void STREAM_setgreedylevel(int handle, int level)
 {
     STREAMHEADERtag* stream;
@@ -913,6 +936,7 @@ extern "C" void STREAM_setgreedylevel(int handle, int level)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_setgreedystate);
 #ifdef SKIP_ASM
+// Makes the stream greedy or not; a read that is under way gets the high priority at once.
 extern "C" void STREAM_setgreedystate(int handle, int greedy)
 {
     STREAMHEADERtag* stream;
@@ -921,7 +945,7 @@ extern "C" void STREAM_setgreedystate(int handle, int greedy)
         return;
     }
     stream->greedystate = greedy;
-    if (greedy != 0 && stream->state == 1) {
+    if (greedy != 0 && stream->state == STREAM_READING) {
         FILESYS_priorityop(stream->fop, stream->priorityhigh);
     }
 }
@@ -988,11 +1012,11 @@ extern "C" int STREAM_queuemem(int handle, void* data, int size, int endType)
     queuerequest(stream, req);
     takeThreadLock(stream->mutex);
     state = stream->state;
-    if (state == 0) {
-        stream->state = 1;
+    if (state == STREAM_IDLE) {
+        stream->state = STREAM_READING;
     }
     releaseThreadLock(stream->mutex);
-    if (state == 0) {
+    if (state == STREAM_IDLE) {
         startnextrequest(stream, 0);
     }
     return req->id;
@@ -1001,6 +1025,7 @@ extern "C" int STREAM_queuemem(int handle, void* data, int size, int endType)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_gettable);
 #ifdef SKIP_ASM
+// How many bytes of the tap's chunks are in the buffer.
 extern "C" int STREAM_gettable(int handle)
 {
     STREAMHEADERtag* stream;
@@ -1027,6 +1052,7 @@ extern "C" int STREAM_state(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_isendofstream);
 #ifdef SKIP_ASM
+// Whether every request has been read and the tap has nothing left.
 extern "C" int STREAM_isendofstream(int handle)
 {
     STREAMHEADERtag* stream;
@@ -1035,7 +1061,7 @@ extern "C" int STREAM_isendofstream(int handle)
         return 0;
     }
     int result = 0;
-    if (stream->state == 0) {
+    if (stream->state == STREAM_IDLE) {
         result = tap->gettable == 0;
     }
     return result;
@@ -1057,6 +1083,7 @@ extern "C" int STREAM_buffersize(int handle)
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_bufferusage);
 #ifdef SKIP_ASM
+// How many bytes of the buffer are in use.
 extern "C" int STREAM_bufferusage(int handle)
 {
     STREAMHEADERtag* stream;

@@ -14,10 +14,10 @@ extern "C" int SNDbankinuse(int bank)
     int i;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     if (SNDBANKI_valid(bank) != 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     for (i = 0; i < sndgs.voicestotal; i++) {
         CHANPUB* chan = &sndgs.chan[i];

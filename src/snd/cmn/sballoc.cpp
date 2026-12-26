@@ -15,6 +15,6 @@ extern "C" int SNDBANKI_alloc(void)
             return i;
         }
     }
-    return -9;
+    return SNDERR_NONEFREE;
 }
 #endif

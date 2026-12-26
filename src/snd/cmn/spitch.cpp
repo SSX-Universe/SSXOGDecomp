@@ -34,7 +34,7 @@ extern "C" int SNDpitchmult(int handle, int pitch)
     int voice;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     voice = setpitch(handle, pitch);

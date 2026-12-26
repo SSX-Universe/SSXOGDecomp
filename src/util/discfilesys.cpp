@@ -1,6 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "eekernel.h"
+#include "ctype.h"
 #include "string.h"
 #include "cdvd_internal.h"
 #include "realtimer.h"
@@ -72,8 +73,6 @@ extern char gDiscDirectory[0x40];           // the directory being listed
 
 extern void (*gDiscTransferCallback)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
 extern tDiscFile* gDiscReadFile;                                         // the file being read
-extern char gCharClasses[]; // the C library's character classes; 2 is a small letter
-
 extern "C" {
 // Not named yet, in units that are not split.
 int sceCdCallback(void (*handler)(int reason));
@@ -464,7 +463,7 @@ int findDiscFileIndex(const char* name, int unused, int* index)
         if (*name == '\\') {
             *dest = '/';
         } else {
-            *dest = ({ int c = *name; gCharClasses[c] & 2 ? c - 'a' + 'A' : c; });
+            *dest = ({ int c = *name; gCharClasses[c] & CTYPE_LOWER ? c - 'a' + 'A' : c; });
         }
     }
     *dest = 0;
@@ -489,7 +488,7 @@ int findDiscFileIndex(const char* name, int unused, int* index)
 
 INCLUDE_ASM("util/discfilesys", startDiscFileRead__FiPcii);
 #ifdef SKIP_ASM
-// 93.66%: retail keeps one value more in a saved register; agrees with retail when run (100 trials, 83% covered)
+// Retail keeps one value more in a saved register; agrees with retail when run (100 trials)
 // Starts reading a file: at most length bytes from offset into dest; returns how many will be read.
 int startDiscFileRead(int index, char* dest, int offset, int length)
 {

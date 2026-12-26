@@ -15,7 +15,7 @@ INCLUDE_ASM("mem/memalloc", REAL__MEM_alloc);
 // block in it and frees what is left over.
 inline void* allocaligned(const char* name, int size, int align, int offset, int flags)
 {
-    MEMCLASS* mem = memclass[flags & 0xF];
+    MEMCLASS* mem = memclass[flags & MEMF_CLASS];
     char* result = 0;
     int retry = 0;
     int minsplit = 0x40; // the smallest left-over worth a free block
@@ -31,7 +31,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
         int alignmask = mem->defaultalign - 1;
         int blockmask;
         if (align == 0) {
-            if (flags & 0x40) {
+            if (flags & MEMF_CLASSALIGN) {
                 blockmask = mem->align - 1;
             } else {
                 blockmask = alignmask;
@@ -48,7 +48,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
         int need = length + header;
         FREEBLOCK* head = &mem->freehead;
         FREEBLOCK* block;
-        if (flags & 0x20) {
+        if (flags & MEMF_LARGEST) {
             int largest = need - 1;
             if (largest < 0) {
                 largest = 0;
@@ -59,7 +59,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
                 FREEBLOCK* walk = head->nextfree;
                 for (;;) {
                     if (largest < walk->size) {
-                        if (walk->signature == 0x4253) {
+                        if (walk->signature == MEMSIG_SENTINEL) {
                             break;
                         }
                         found = walk;
@@ -71,7 +71,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
                 FREEBLOCK* walk = head->prevfree;
                 for (;;) {
                     if (largest < walk->size) {
-                        if (walk->signature == 0x4253) {
+                        if (walk->signature == MEMSIG_SENTINEL) {
                             break;
                         }
                         found = walk;
@@ -83,7 +83,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             block = found;
         } else {
             FREEBLOCK* walk = head;
-            if (!(flags & 0x10)) {
+            if (!(flags & MEMF_FROMTOP)) {
                 do {
                     walk = walk->nextfree;
                 } while (walk->size < need);
@@ -92,7 +92,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
                     walk = walk->prevfree;
                 } while (walk->size < need);
             }
-            block = walk->signature != 0x4253 ? walk : 0;
+            block = walk->signature != MEMSIG_SENTINEL ? walk : 0;
         }
         if (block) {
             FREEBLOCK* prevfree = block->prevfree;
@@ -101,12 +101,12 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             int blocksize = block->size;
             prevfree->nextfree = nextfree;
             nextfree->prevfree = prevfree;
-            block->type &= ~0x4000;
-            block->signature = 0x424F;
+            block->type &= ~MEMTYPE_FREE;
+            block->signature = MEMSIG_USED;
             MEMBLOCK save;
             save.next = block->next;
             save.prev = block->prev;
-            if (flags & 0x10) {
+            if (flags & MEMF_FROMTOP) {
                 result = reinterpret_cast<char*>(
                     ((reinterpret_cast<int>(block) + blocksize - length + offset) & ~blockmask) - offset);
                 rest = reinterpret_cast<MEMBLOCK*>(block);
@@ -119,7 +119,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             block->next = save.next;
             block->prev = save.prev;
             if (blocksize - need > minsplit) {
-                if (flags & 0x10) {
+                if (flags & MEMF_FROMTOP) {
                     rest->next->prev = reinterpret_cast<MEMBLOCK*>(block);
                     block->next = rest->next;
                     block->prev = rest;
@@ -140,7 +140,7 @@ inline void* allocaligned(const char* name, int size, int align, int offset, int
             }
             flags |= mem->flags & 0x700;
             if (!name) {
-                flags &= ~0x100;
+                flags &= ~MEMF_NAME;
             }
             MEM_initblock(reinterpret_cast<MEMBLOCK*>(result) - 1, name, size, mem->infosize, flags, block->prev,
                           block->next);
@@ -163,34 +163,35 @@ extern "C" void* REAL__MEM_alloc(const char* name, int size, int flags)
 
 INCLUDE_ASM("mem/memalloc", REAL__MEM_free);
 #ifdef SKIP_ASM
+// Joins the block with a free block before and after it, then puts the result in its class's free list. Returns 1.
 extern "C" int REAL__MEM_free(void* data)
 {
     if (data) {
-        MEMCLASS* mem = memclass[static_cast<MEMBLOCK*>(data)[-1].type & 0xF];
+        MEMCLASS* mem = memclass[static_cast<MEMBLOCK*>(data)[-1].type & MEMF_CLASS];
         if (mem->mutex) {
             takeThreadLock(mem->mutex);
         }
         MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
         MEMBLOCK* prev = block->prev;
         MEMBLOCK* next = block->next;
-        if (prev->type & 0x4000) {
+        if (prev->type & MEMTYPE_FREE) {
             FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(prev);
             FREEBLOCK* before = free->prevfree;
             FREEBLOCK* after = free->nextfree;
             before->nextfree = after;
             after->prevfree = before;
-            prev->type &= ~0x4000;
-            prev->signature = 0x424F;
+            prev->type &= ~MEMTYPE_FREE;
+            prev->signature = MEMSIG_USED;
             block = prev;
             prev = block->prev;
             block->next = next;
             prev->next = block;
             next->prev = block;
         }
-        if (next->type & 0x4000) {
+        if (next->type & MEMTYPE_FREE) {
             FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(next);
-            next->type &= ~0x4000;
-            next->signature = 0x424F;
+            next->type &= ~MEMTYPE_FREE;
+            next->signature = MEMSIG_USED;
             FREEBLOCK* before = free->prevfree;
             FREEBLOCK* after = free->nextfree;
             before->nextfree = after;

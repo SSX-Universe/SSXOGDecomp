@@ -36,9 +36,9 @@ extern "C" int SNDPLATFORM_packetplay(int chan, int voice, int rendermode, int t
     channel->frames = 0;
     plat->rendermode = rendermode;
     plat->numchan = format->channels;
-    if (!(plat->rendermode & 8) && (plat->rendermode & 4)) {
+    if (!(plat->rendermode & RENDERMODE_SPU) && (plat->rendermode & RENDERMODE_MAINCPU)) {
         for (i = 0; i < plat->numchan; i++) {
-            MIX_playinit(channel->voices[i] - platsettings()->hwvoices, format->samplerep, 0, 0, ptsdata[i],
+            MIX_playinit(channel->voices[i] - platsettings()->voicesspu, format->samplerep, 0, 0, ptsdata[i],
                          plat->numchan, channel->frames, -1, -1, i);
         }
         SNDPLATFORM_setpitch(channel->voices[0]);
@@ -49,7 +49,7 @@ extern "C" int SNDPLATFORM_packetplay(int chan, int voice, int rendermode, int t
         SNDPLATFORM_lowpass(channel->voices[0], lowpass);
         SNDPLATFORM_highpass(channel->voices[0], highpass);
         for (i = 0; i < plat->numchan; i++) {
-            MIX_play(channel->voices[i] - platsettings()->hwvoices);
+            MIX_play(channel->voices[i] - platsettings()->voicesspu);
         }
     }
     return 0;
@@ -69,7 +69,7 @@ INCLUDE_ASM("snd/ps2/snddrv_tail", SNDDRV_getmastervoice);
 // The voice that owns a voice (itself when it has no owner).
 extern "C" int SNDDRV_getmastervoice(int voice)
 {
-    voice += platsettings()->hwvoices;
+    voice += platsettings()->voicesspu;
     CHANPUB* v = &sndgs.chan[voice];
     return v->masterchan == -1 ? voice : v->masterchan;
 }
@@ -80,7 +80,7 @@ INCLUDE_ASM("snd/ps2/snddrv_tail", SNDDRV_getsamplechan);
 // Which of its owner's extra channels a voice is (0 if none).
 extern "C" int SNDDRV_getsamplechan(int voice)
 {
-    voice += platsettings()->hwvoices;
+    voice += platsettings()->voicesspu;
     CHANPUB* v = &sndgs.chan[voice];
     if (v->masterchan == -1) {
         return 0;

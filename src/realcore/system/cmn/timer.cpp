@@ -59,6 +59,7 @@ extern "C" void TIMER_settimeout(int ticks)
 
 INCLUDE_ASM("realcore/system/cmn/timer", TIMER_testtimeout);
 #ifdef SKIP_ASM
+// Whether the time set with TIMER_settimeout is up.
 extern "C" int TIMER_testtimeout(void)
 {
     if (ticks - timertimeout > -1) {

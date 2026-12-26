@@ -9,8 +9,8 @@ typedef int quad __attribute__((mode(TI))); // 128 bits: lq and sq
 
 INCLUDE_ASM("snd/ps2/smemcpy", SNDI_memcpy);
 #ifdef SKIP_ASM
-// 5.4%: the original is hand-written assembly; this C++ does the same, checked against the assembly
-// The original is assembly (lq/sq), with a second entry (func_0022D8A0) for an unaligned destination.
+// The original is hand-written assembly; this C++ does the same, checked against the assembly
+// The original is assembly (lq/sq), with a second entry for an unaligned destination.
 extern "C" void SNDI_memcpy(void* dest, const void* src, int size)
 {
     char* to = static_cast<char*>(dest);
@@ -50,7 +50,7 @@ extern "C" void SNDI_memcpy(void* dest, const void* src, int size)
 
 INCLUDE_ASM("snd/ps2/smemcpy", SNDI_memclear);
 #ifdef SKIP_ASM
-// 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
+// The original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly (sq, and sdr/sdl for the unaligned ends).
 extern "C" void SNDI_memclear(void* dest, int size)
 {

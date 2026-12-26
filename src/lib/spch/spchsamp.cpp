@@ -21,6 +21,8 @@ void iSPCH_InitSampleRequest(SampleRequest* obj)
 
 INCLUDE_ASM("lib/spch/spchsamp", iSPCH_GetSampleSizeData);
 #ifdef SKIP_ASM
+// Reads a sample's place, size and parameters from its bank's header. Its end is where the next sample with data
+// of its own starts. Returns 0 if the bank doesn't have it.
 int iSPCH_GetSampleSizeData(VOXBANKHDR* bank, int index, SampleRequest* out)
 {
     int result = 0;
@@ -30,7 +32,7 @@ int iSPCH_GetSampleSizeData(VOXBANKHDR* bank, int index, SampleRequest* out)
     iSPCH_InitSampleRequest(out);
     if (index < bank->width) {
         unsigned char* rec = bank->rows;
-        int n = bank->flags & 0xF;
+        int n = bank->flags & VOXBANK_NUMPARMS;
         int stride = n + 2;
 
         out->count = n;

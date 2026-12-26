@@ -64,8 +64,7 @@ public:
     void OPTS_DelayTime(int time);
     void OPTS_DelayFeedback(int feedback);
     void OPTS_DelayLevel(int level);
-    // Three setters Tricky's class does not have (unnamed): Unknown03 = 0, Unknown04 = value, Unknown03 = 1. Unknown03
-    // is set for a sound that has a position (OPTS_Position).
+    // Three setters Tricky's class does not have (unnamed): use3dpos = 0, pan = value, use3dpos = 1.
     void func_00207C20();
     void func_00207BF8(signed char value);
     void func_00207BD0();
@@ -138,7 +137,7 @@ inline void cSndPlayOpts::OPTS_Reset()
 inline void cSndPlayOpts::OPTS_Position(const void* pos)
 {
     mPosition[mInst] = pos;
-    mCurrent[mInst].Unknown03 = 1;
+    mCurrent[mInst].use3dpos = 1;
 }
 
 inline void cSndPlayOpts::OPTS_Vol(int vol)
@@ -186,17 +185,17 @@ inline void cSndPlayOpts::OPTS_DelayLevel(int level)
 
 inline void cSndPlayOpts::func_00207C20()
 {
-    mCurrent[mInst].Unknown03 = 0;
+    mCurrent[mInst].use3dpos = 0;
 }
 
 inline void cSndPlayOpts::func_00207BF8(signed char value)
 {
-    mCurrent[mInst].Unknown04 = value;
+    mCurrent[mInst].pan = value;
 }
 
 inline void cSndPlayOpts::func_00207BD0()
 {
-    mCurrent[mInst].Unknown03 = 1;
+    mCurrent[mInst].use3dpos = 1;
 }
 
 inline void cSndPlayOpts::OPTS_Azimuth(unsigned short azimuth)

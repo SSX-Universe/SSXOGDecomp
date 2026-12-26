@@ -205,6 +205,7 @@ INCLUDE_ASM("bx/appman", onVBlankInterrupt__Fi);
     c(save[i]), c(save[i + 1]), c(save[i + 2]), c(save[i + 3]), c(save[i + 4]), c(save[i + 5]), c(save[i + 6]),     \
         c(save[i + 7])
 
+// An interrupt handler has to leave the float registers alone, so they are all saved around the work.
 int onVBlankInterrupt(int cause)
 {
     int save[32];
@@ -244,6 +245,7 @@ int onVBlankInterrupt(int cause)
 
 INCLUDE_ASM("bx/appman", startReadThread__14cPadReadThread);
 #ifdef SKIP_ASM
+// Starts the thread that reads the pads, with the semaphore that wakes it.
 void cPadReadThread::startReadThread()
 {
     Read = 0;
@@ -377,7 +379,7 @@ void cApplication::Init(const char* name)
     setLanguage(kLanguageAmerican);
     gGameData.init();
     runMemoryCardScreen();
-    LoadModule = new ("FirstLoadMan", 0x10) cFirstLoad;
+    LoadModule = new ("FirstLoadMan", MEMF_FROMTOP) cFirstLoad;
     createMdfPools();
     clearAsyncBigFileRequests();
     int memoryClass = mb_default;
@@ -437,7 +439,7 @@ void cApplication::Run()
             FrontEnd = 0;
             reportUsedMemory();
             gAnimBankMan.unloadBanks(0);
-            LoadModule = new ("TrackLoadMan", 0x10) cTrackLoad(getRace().Track);
+            LoadModule = new ("TrackLoadMan", MEMF_FROMTOP) cTrackLoad(getRace().Track);
             if (quit) {
                 return;
             }
@@ -467,7 +469,7 @@ void cApplication::Run()
         if (rider >= 8) {
             rider = BXrand() & 7;
         }
-        LoadModule = new ("FELoadMan", 0x10) cFrontEndLoad(rider);
+        LoadModule = new ("FELoadMan", MEMF_FROMTOP) cFrontEndLoad(rider);
     }
 }
 
@@ -575,7 +577,7 @@ cMemCardBootScreen::cMemCardBootScreen()
     Font.loadFont("data/fonts/locale.sfn", 0);
     Font.ScaleY = 1.0f;
     Font.ScaleX = 1.5f;
-    void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0x10);
+    void* file = REAL__loadfileadr_("data/textures/hud.ssh", MEMF_FROMTOP);
     SHAPE* shape = SHAPE_findentry(file, "blay");
     Texture = gGraphicsMan.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
@@ -1040,6 +1042,7 @@ void cMemCardBootScreen::drawMessage()
 
 INCLUDE_ASM("bx/appman", drawMessageBox__18cMemCardBootScreenPCUsT1T1);
 #ifdef SKIP_ASM
+// Draws the memory card screen's message, with the choice of yes and no below it when there is a footer.
 void cMemCardBootScreen::drawMessageBox(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {

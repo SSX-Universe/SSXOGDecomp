@@ -25,6 +25,8 @@ extern "C" void UNBTREE_write(unsigned char code)
 
 INCLUDE_ASM("realcore/codec/cmn/unbtree", UNBTREE_decode);
 #ifdef SKIP_ASM
+// Unpacks a "btree" file: some byte values stand for a pair of others, which may be pairs too. One value says that
+// the next byte is meant as it is, or, before a 0, that this is the end. Returns the unpacked size.
 extern "C" int UNBTREE_decode(const unsigned char* src, unsigned char* dest)
 {
     signed char flags[256];

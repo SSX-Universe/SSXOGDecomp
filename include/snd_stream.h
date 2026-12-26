@@ -16,9 +16,10 @@ struct SNDSAMPLEFORMAT {
 
 // Sample attributes (0x40 bytes in this game).
 struct SNDSAMPLEATTR {
-    /* 0x00 */ char Unknown00[2];
+    /* 0x00 */ short detune;
     /* 0x02 */ unsigned char priority;
-    /* 0x03 */ char Unknown03[2];
+    /* 0x03 */ signed char vol;
+    /* 0x04 */ signed char pan;
     /* 0x05 */ signed char fxlevel0;
     /* 0x06 */ signed char bendrange;
     /* 0x07 */ unsigned char platformver;
@@ -43,33 +44,38 @@ struct SNDPACKET {
     /* 0x0C */ void* psamples[4];
 };
 
+// SNDSTREAMCHANNEL::state. Descriptive names.
+#define STREAMSTATE_IDLE 0
+#define STREAMSTATE_PLAYING 1
+#define STREAMSTATE_RESTART 2 // the next request has another format: starts again once this one has played
+
 // A queued stream request (0x2C bytes).
 struct SNDSTREAMREQUEST {
     /* 0x00 */ volatile int streamrequestid;  // the file stream's request
     /* 0x04 */ volatile int sndrequesthandle; // the low byte is the stream
-    /* 0x08 */ volatile int Unknown08;        // the first packet submitted, -1 before that
-    /* 0x0C */ volatile int Unknown0C;        // the last one
+    /* 0x08 */ volatile int firstpacket;        // the first packet submitted, -1 before that
+    /* 0x0C */ volatile int lastpacket;         // the last one
     /* 0x10 */ volatile unsigned int avgdatarate; // bytes a second
     /* 0x14 */ volatile unsigned int currentframe;
     /* 0x18 */ volatile unsigned int totalframes;
     /* 0x1C */ volatile unsigned int outstandingframes;
-    /* 0x20 */ volatile int Unknown20;  // the data chunks parsed
-    /* 0x24 */ volatile int Unknown24;  // the value of the request's SCCl chunk
+    /* 0x20 */ volatile int numchunks;  // the data chunks parsed
+    /* 0x24 */ volatile int totalchunks;  // the value of the request's SCCl chunk
     /* 0x28 */ volatile short holdtime; // plays once this many milliseconds are buffered; negative: held
     /* 0x2A */ char Unknown2A[2];
 };
 
 // A stream (0xBC bytes, its requests follow).
 struct SNDSTREAMCHANNEL {
-    /* 0x00 */ SNDSTREAMREQUEST* Unknown00;       // the requests, in the order they play
+    /* 0x00 */ SNDSTREAMREQUEST* prequests;       // the requests, in the order they play
     /* 0x04 */ int streamhandle;                  // the file stream, or its tap
     /* 0x08 */ volatile int shandle;              // the sound, -1 before it starts
     /* 0x0C */ volatile int packetinstancehandle; // the packet player
     /* 0x10 */ volatile int lastsndrequesthandle;
     /* 0x14 */ volatile signed char state;     // 1 playing, 2 waiting to restart with a new format
-    /* 0x15 */ volatile signed char Unknown15; // how many requests there is room for
-    /* 0x16 */ volatile signed char Unknown16; // how many there are
-    /* 0x17 */ volatile signed char Unknown17; // the index of the one being parsed
+    /* 0x15 */ volatile signed char maxrequests; // how many requests there is room for
+    /* 0x16 */ volatile signed char numrequests; // how many there are
+    /* 0x17 */ volatile signed char parsingrequest; // the index of the one being parsed
     /* 0x18 */ volatile signed char fromtap;   // the file stream isn't this one's to destroy
     /* 0x19 */ char Unknown19[3];
     /* 0x1C */ SNDSAMPLEFORMAT cursf;
@@ -109,6 +115,11 @@ void STREAM_setgreedylevel(int handle, int level);
 int STREAM_queuemem(int handle, void* data, int size, int id);
 int STREAM_gettable(int handle);
 int STREAM_state(int handle);
+
+// What STREAM_state returns. Descriptive names.
+#define STREAM_IDLE 0
+#define STREAM_READING 1
+#define STREAM_FULL 2 // waits until enough of the buffer has been released
 int STREAM_buffersize(int handle);
 int memcmp(const void* a, const void* b, int size);
 

@@ -26,6 +26,7 @@ extern "C" VOXBANKHDR** SPCH_InitBankMem(int count)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCH_FindInsertPosition);
 #ifdef SKIP_ASM
+// A free place in the bank table, or -1.
 int iSPCH_FindInsertPosition(void)
 {
     int result = -1;
@@ -43,6 +44,7 @@ int iSPCH_FindInsertPosition(void)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCH_FindBank);
 #ifdef SKIP_ASM
+// The place of the bank with this id, or -1.
 int iSPCH_FindBank(unsigned short id)
 {
     short i;
@@ -60,14 +62,15 @@ int iSPCH_FindBank(unsigned short id)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCH_TestSubBankBounds);
 #ifdef SKIP_ASM
+// Whether a bank has a row with this number.
 int iSPCH_TestSubBankBounds(int index, int value)
 {
     int result = 0;
 
     if (gVoxBanks != 0 && index >= 0) {
-        VOXBANKHDR* slot = gVoxBanks[index];
-        if (slot->limit != 0xFFFF && value >= 0) {
-            result = value < slot->limit;
+        VOXBANKHDR* bank = gVoxBanks[index];
+        if (bank->limit != 0xFFFF && value >= 0) {
+            result = value < bank->limit;
         }
     }
     return result;
@@ -86,26 +89,27 @@ void SPCH_FreeBank(int index)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCHBank_AddToQueue);
 #ifdef SKIP_ASM
-void iSPCHBank_AddToQueue(VOXBANKHDR* slot, int value)
+// Notes that a sample has been played.
+void iSPCHBank_AddToQueue(VOXBANKHDR* bank, int sample)
 {
-    unsigned int count = slot->count;
+    unsigned int count = bank->count;
     int skip = 0;
     unsigned char* data;
     unsigned char* ring;
     unsigned char pos;
 
     if (count != 0) {
-        data = slotData(slot);
-        if (slot->flags & 0xF0) {
-            skip = (slot->width + 7) / 8 + 1;
+        data = bankData(bank);
+        if (bank->flags & VOXBANK_CYCLED) {
+            skip = (bank->width + 7) / 8 + 1;
         }
         ring = data + skip;
         pos = ring[0];
         if (pos < count) {
-            ring[pos + 1] = value;
+            ring[pos + 1] = sample;
         }
         pos++;
-        if (!(pos < (unsigned int)slot->count)) {
+        if (!(pos < (unsigned int)bank->count)) {
             pos = 0;
         }
         ring[0] = pos;
@@ -115,10 +119,11 @@ void iSPCHBank_AddToQueue(VOXBANKHDR* slot, int value)
 
 INCLUDE_ASM("lib/spch/spchbank", iSPCHBank_GetSampleTimeInQueue);
 #ifdef SKIP_ASM
+// How many samples ago this one was played, 1 for the last one, or 0 when the queue doesn't have it.
 // Tried break for the return in the loop: much worse.
-int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
+int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* bank, int sample)
 {
-    int count = slot->count;
+    int count = bank->count;
     int result = 0;
     int skip;
     int idx;
@@ -126,10 +131,10 @@ int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
     unsigned char* ring;
 
     if (count > 0) {
-        data = slotData(slot);
+        data = bankData(bank);
         skip = 0;
-        if (slot->flags & 0xF0) {
-            skip = (slot->width + 7) / 8 + 1;
+        if (bank->flags & VOXBANK_CYCLED) {
+            skip = (bank->width + 7) / 8 + 1;
         }
         ring = data + skip;
         idx = *ring++;
@@ -138,7 +143,7 @@ int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value)
             if (idx < 0) {
                 idx = count - 1;
             }
-            if (ring[idx] == value) {
+            if (ring[idx] == sample) {
                 result = i + 1;
                 goto done;
             }
@@ -154,7 +159,7 @@ INCLUDE_ASM("lib/spch/spchbank", iSPCH_SetCycleBits);
 // Marks this game's share of a cycled bank's samples as usable.
 void iSPCH_SetCycleBits(VOXBANKHDR* bank)
 {
-    unsigned char* data = slotData(bank);
+    unsigned char* data = bankData(bank);
     int n = data[0];
 
     if (n > 0) {
@@ -189,9 +194,9 @@ int SPCH_AddBank(void* header)
         VOXBANKHDR* bank = static_cast<VOXBANKHDR*>(header);
 
         if (bank->count != 0) {
-            unsigned char* data = slotData(bank);
+            unsigned char* data = bankData(bank);
             int skip = 0;
-            if (bank->flags & 0xF0) {
+            if (bank->flags & VOXBANK_CYCLED) {
                 skip = (bank->width + 7) / 8 + 1;
             }
             unsigned char* ring = data + skip;
@@ -207,7 +212,7 @@ int SPCH_AddBank(void* header)
         }
         result = iSPCH_FindInsertPosition();
         if (result >= 0) {
-            if (bank->flags & 0xF0) {
+            if (bank->flags & VOXBANK_CYCLED) {
                 iSPCH_SetCycleBits(bank);
             }
             gVoxBanks[result] = bank;

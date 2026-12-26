@@ -16,7 +16,7 @@ extern "C" int iSNDpatchkey(int voice, int* key)
         for (++*key; *key < sndgs.voicestotal; ++*key) {
             CHANPUB* chan = &sndgs.chan[*key];
 
-            if (chan->patchkey == patchkey && chan->status == 1 && chan->handle >= 0) {
+            if (chan->patchkey == patchkey && chan->status == CHANSTATUS_PLAYING && chan->handle >= 0) {
                 return 1;
             }
         }
