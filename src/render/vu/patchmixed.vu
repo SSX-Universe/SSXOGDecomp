@@ -1,0 +1,2120 @@
+; A listing: not annotated yet.
+
+    .global gVu1Shader4Program
+gVu1Shader4Program:
+    .dma    ret
+    .vif    stcycl, 4, 4
+    .stmask 0x0
+    .vif    stmod, 0
+    .vif    base, 0x39C
+    .vif    offset, 0x32
+    .mpg    0x0
+
+    .entry  PatchMixed_0
+PatchMixed_0:
+    nop                                 bal         vi15, L_02A8
+    nop                                 nop
+    nop                                 bal         vi15, L_0498
+    nop                                 nop
+    nop[e]                              nop
+
+    .entry  PatchMixed_28
+PatchMixed_28:
+    nop                                 bal         vi15, L_02A8
+    nop                                 nop
+    nop                                 bal         vi15, L_0568
+    nop                                 nop
+    nop[e]                              nop
+
+    .entry  PatchMixed_50
+PatchMixed_50:
+    nop                                 bal         vi15, L_02A8
+    nop                                 nop
+    nop[e]                              nop
+
+    .entry  PatchMixed_68
+PatchMixed_68:
+    nop                                 bal         vi15, L_02A8
+    nop                                 nop
+    nop[e]                              nop
+
+    .entry  PatchMixed_80
+PatchMixed_80:
+    nop                                 xtop        vi1
+    nop                                 lq.xyzw     vf1, 1(vi1)
+    nop                                 lq.xyzw     vf2, 2(vi1)
+    nop                                 lq.xyzw     vf3, 3(vi1)
+    nop                                 lq.xyzw     vf4, 4(vi1)
+    nop                                 iaddiu      vi2, vi0, 0x24
+    nop                                 iaddiu      vi3, vi0, 0xB1
+    nop                                 bal         vi15, L_18A8
+    nop                                 iaddiu      vi4, vi0, 0x5D
+    nop                                 ilw.x       vi10, 0(vi1)
+    nop                                 ilw.y       vi11, 0(vi1)
+    nop                                 ilw.z       vi12, 0(vi1)
+    nop                                 ilw.w       vi13, 0(vi1)
+    nop                                 iadd        vi2, vi0, vi10
+    nop                                 iaddiu      vi3, vi0, 0xD5
+    nop                                 bal         vi15, L_19B8
+    nop                                 iaddiu      vi4, vi0, 0x81
+    nop                                 iadd        vi2, vi0, vi11
+    nop                                 iaddiu      vi3, vi0, 0xDD
+    nop                                 bal         vi15, L_19B8
+    nop                                 iaddiu      vi4, vi0, 0x89
+    nop                                 iadd        vi2, vi0, vi12
+    nop                                 iaddiu      vi3, vi0, 0xE5
+    nop                                 bal         vi15, L_19B8
+    nop                                 iaddiu      vi4, vi0, 0x91
+    nop                                 iadd        vi2, vi0, vi13
+    nop                                 iaddiu      vi3, vi0, 0xED
+    nop                                 bal         vi15, L_19B8
+    nop                                 iaddiu      vi4, vi0, 0x99
+    nop                                 bal         vi15, L_0498
+    nop                                 nop
+    nop[e]                              nop
+
+    .entry  PatchMixed_180
+PatchMixed_180:
+    nop                                 xtop        vi1
+    nop                                 lq.xyzw     vf1, 1(vi1)
+    nop                                 lq.xyzw     vf2, 2(vi1)
+    nop                                 lq.xyzw     vf3, 3(vi1)
+    nop                                 lq.xyzw     vf4, 4(vi1)
+    nop                                 iaddiu      vi2, vi0, 0x24
+    nop                                 iaddiu      vi3, vi0, 0xB1
+    nop                                 bal         vi15, L_18A8
+    nop                                 iaddiu      vi4, vi0, 0x5D
+    nop                                 ilw.x       vi10, 0(vi1)
+    nop                                 ilw.y       vi11, 0(vi1)
+    nop                                 ilw.z       vi12, 0(vi1)
+    nop                                 ilw.w       vi13, 0(vi1)
+    nop                                 iadd        vi2, vi0, vi10
+    nop                                 iaddiu      vi3, vi0, 0xD5
+    nop                                 bal         vi15, L_19B8
+    nop                                 iaddiu      vi4, vi0, 0x81
+    nop                                 iadd        vi2, vi0, vi11
+    nop                                 iaddiu      vi3, vi0, 0xDD
+    nop                                 bal         vi15, L_19B8
+    nop                                 iaddiu      vi4, vi0, 0x89
+    nop                                 iadd        vi2, vi0, vi12
+    nop                                 iaddiu      vi3, vi0, 0xE5
+    nop                                 bal         vi15, L_19B8
+    nop                                 iaddiu      vi4, vi0, 0x91
+    nop                                 iadd        vi2, vi0, vi13
+    nop                                 iaddiu      vi3, vi0, 0xED
+    nop                                 bal         vi15, L_19B8
+    nop                                 iaddiu      vi4, vi0, 0x99
+    nop                                 lq.xyzw     vf1, 0(vi0)
+    nop                                 lq.xyzw     vf2, 1(vi0)
+    nop                                 lq.xyzw     vf3, 2(vi0)
+    nop                                 lq.xyzw     vf4, 3(vi0)
+    nop                                 lq.xyzw     vf5, 4(vi0)
+    nop                                 bal         vi15, L_0568
+    nop                                 lq.xyzw     vf6, 5(vi0)
+    nop[e]                              nop
+
+L_02A8:
+    nop                                 isw.x       vi15, 0x384(vi0)
+    nop                                 xtop        vi1
+    nop                                 iaddiu      vi2, vi0, 6
+    nop                                 iaddiu      vi3, vi0, 0xC
+    nop                                 bal         vi15, L_0648
+    nop                                 iaddiu      vi4, vi0, 0xC
+    nop                                 iaddiu      vi2, vi0, 0xC
+    nop                                 iaddiu      vi3, vi0, 0xC
+    nop                                 bal         vi15, L_0758
+    nop                                 iaddiu      vi4, vi0, 6
+    nop                                 bal         vi15, L_0A28
+    nop                                 nop
+    nop                                 lq.xyzw     vf1, 0(vi0)
+    nop                                 lq.xyzw     vf2, 1(vi0)
+    nop                                 lq.xyzw     vf3, 2(vi0)
+    nop                                 lq.xyzw     vf4, 3(vi0)
+    nop                                 lq.xyzw     vf5, 4(vi0)
+    nop                                 lq.xyzw     vf6, 5(vi0)
+    nop                                 lq.xyzw     vf8, 9(vi0)
+    nop                                 lq.xyzw     vf7, 7(vi0)
+    nop                                 iaddiu      vi2, vi0, 0x7FFF
+    nop                                 iaddiu      vi2, vi2, 1
+    nop                                 sq.yzw      vf8, 0x2D4(vi0)
+    nop                                 sq.yzw      vf8, 0x2F0(vi0)
+    nop                                 iaddiu      vi3, vi0, 0x2F0
+    nop                                 isw.x       vi3, 0x139(vi0)
+    nop                                 iaddiu      vi3, vi0, 0x3C
+    nop                                 ior         vi4, vi3, vi2
+    nop                                 isw.x       vi4, 0x170(vi0)
+    nop                                 sq.yzw      vf7, 0x170(vi0)
+    nop                                 ilw.x       vi10, 0(vi1)
+    nop                                 ilw.y       vi11, 0(vi1)
+    nop                                 ilw.z       vi12, 0(vi1)
+    nop                                 ilw.w       vi13, 0(vi1)
+    nop                                 nop
+    nop                                 iadd        vi14, vi10, vi11
+    nop                                 nop
+    nop                                 iadd        vi15, vi12, vi13
+    nop                                 iadd        vi3, vi14, vi15
+    nop                                 iaddiu      vi3, vi3, 0x18
+    nop                                 ior         vi4, vi3, vi2
+    nop                                 isw.x       vi4, 0x231(vi0)
+    nop                                 sq.yzw      vf7, 0x231(vi0)
+    nop                                 iaddiu      vi12, vi0, 0x170
+    nop                                 iaddiu      vi2, vi0, 0xB1
+    nop                                 iaddiu      vi3, vi0, 0xB7
+    nop                                 iaddiu      vi4, vi0, 0xF5
+    nop                                 iaddiu      vi5, vi0, 0xFB
+    nop                                 iaddiu      vi6, vi0, 0x171
+    nop                                 bal         vi15, L_1220
+    nop                                 iaddiu      vi7, vi0, 5
+    nop                                 xgkick      vi12
+    nop                                 bal         vi15, L_1F78
+    nop                                 iaddiu      vi12, vi0, 0x232
+    nop                                 iaddiu      vi12, vi0, 0x231
+    nop                                 xgkick      vi12
+    nop                                 ilw.x       vi15, 0x384(vi0)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_0498:
+    nop                                 isw.x       vi15, 0x384(vi0)
+    nop                                 lq.xyzw     vf7, 8(vi0)
+    nop                                 lq.xyzw     vf8, 0xA(vi0)
+    nop                                 nop
+    nop                                 nop
+    nop                                 sq.yzw      vf7, 0x170(vi0)
+    nop                                 sq.yzw      vf7, 0x231(vi0)
+    nop                                 sq.yzw      vf8, 0x2D4(vi0)
+    nop                                 sq.yzw      vf8, 0x2F0(vi0)
+    nop                                 iaddiu      vi12, vi0, 0x170
+    nop                                 iaddiu      vi2, vi0, 0xB4
+    nop                                 iaddiu      vi3, vi0, 0x171
+    nop                                 iaddiu      vi4, vi0, 0x5D
+    nop                                 bal         vi15, L_1720
+    nop                                 iaddiu      vi5, vi0, 0x63
+    nop                                 xgkick      vi12
+    nop                                 bal         vi15, L_1A48
+    nop                                 iaddiu      vi12, vi0, 0x232
+    nop                                 iaddiu      vi12, vi0, 0x231
+    nop                                 xgkick      vi12
+    nop                                 ilw.x       vi15, 0x384(vi0)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_0568:
+    nop                                 isw.x       vi15, 0x384(vi0)
+    nop                                 lq.xyzw     vf7, 8(vi0)
+    nop                                 lq.xyzw     vf8, 0xA(vi0)
+    nop                                 nop
+    nop                                 nop
+    nop                                 sq.yzw      vf7, 0x170(vi0)
+    nop                                 sq.yzw      vf7, 0x231(vi0)
+    nop                                 sq.yzw      vf8, 0x2D4(vi0)
+    nop                                 sq.yzw      vf8, 0x2F0(vi0)
+    nop                                 iaddiu      vi12, vi0, 0x170
+    nop                                 iaddiu      vi2, vi0, 0xB1
+    nop                                 iaddiu      vi3, vi0, 0xB7
+    nop                                 iaddiu      vi4, vi0, 0x5D
+    nop                                 iaddiu      vi5, vi0, 0x63
+    nop                                 iaddiu      vi6, vi0, 0x171
+    nop                                 bal         vi15, L_1220
+    nop                                 iaddiu      vi7, vi0, 5
+    nop                                 xgkick      vi12
+    nop                                 bal         vi15, L_2350
+    nop                                 iaddiu      vi12, vi0, 0x232
+    nop                                 iaddiu      vi12, vi0, 0x231
+    nop                                 xgkick      vi12
+    nop                                 ilw.x       vi15, 0x384(vi0)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_0648:
+    sub.xyzw    vf18, vf18, vf18        lq.xyzw     vf5, 2(vi1)
+    sub.xyzw    vf14, vf14, vf14        lq.xyzw     vf7, 4(vi1)
+    sub.xyzw    vf15, vf15, vf15        lq.xyzw     vf6, 3(vi1)
+    nop                                 lq.xyzw     vf8, 5(vi1)
+    addw.xyzw   vf18, vf18, vf0w        nop
+    sub.x       vf1, vf7, vf5           nop
+    sub.y       vf2, vf6, vf5           nop
+    sub.x       vf10, vf8, vf6          iaddiu      vi5, vi0, 0xA1
+    sub.y       vf12, vf8, vf7          iaddiu      vi6, vi0, 0xA9
+    mulx.w      vf10, vf0, vf1x         nop
+    muly.w      vf12, vf0, vf2y         nop
+    mulx.w      vf16, vf0, vf5x         lqi.xyzw    vf3, (vi3++)
+    muly.w      vf17, vf0, vf5y         lqi.xyzw    vf4, (vi4++)
+    sub.xyzw    vf11, vf11, vf11        nop
+    sub.xyzw    vf13, vf13, vf13        nop
+    subw.x      vf16, vf6, vf16w        nop
+    subw.y      vf17, vf7, vf17w        nop
+    mulz.w      vf14, vf10, vf3z        nop
+    mulz.x      vf14, vf10, vf3z        nop
+    mulz.w      vf15, vf12, vf4z        nop
+    mulz.y      vf15, vf12, vf4z        nop
+    nop                                 nop
+
+L_06F8:
+    addw.w      vf11, vf16, vf14w       lqi.xyzw    vf3, (vi3++)
+    addw.w      vf13, vf17, vf15w       lqi.xyzw    vf4, (vi4++)
+    subaw.x     acc, vf14, vf14w        iaddi       vi2, vi2, -1
+    madd.x      vf11, vf18, vf16        nop
+    subaw.y     acc, vf15, vf15w        nop
+    madd.y      vf13, vf18, vf17        nop
+    mulz.w      vf14, vf10, vf3z        nop
+    mulz.w      vf15, vf12, vf4z        sqi.xyzw    vf11, (vi5++)
+    mulz.x      vf14, vf10, vf3z        ibgtz       vi2, L_06F8
+    mulz.y      vf15, vf12, vf4z        sqi.xyzw    vf13, (vi6++)
+    nop                                 jr          vi15
+    nop                                 nop
+    .endmpg
+    .mpg
+
+L_0758:
+    nop                                 lqi.xyzw    vf7, (vi2++)
+    sub.xyzw    vf5, vf0, vf0           lq.xyzw     vf12, 6(vi1)
+    sub.xyzw    vf6, vf0, vf0           lq.xyzw     vf13, 7(vi1)
+    nop                                 lq.xyzw     vf14, 8(vi1)
+    nop                                 lq.xyzw     vf15, 9(vi1)
+    mul.w       vf10, vf0, vf0          lq.xyzw     vf16, 0xA(vi1)
+    mul.w       vf11, vf0, vf0          lq.xyzw     vf17, 0xB(vi1)
+    addw.zw     vf5, vf5, vf0w          lq.xyzw     vf18, 0xC(vi1)
+    addw.zw     vf6, vf6, vf0w          lq.xyzw     vf19, 0xD(vi1)
+    sub.xyzw    vf1, vf0, vf0           iaddiu      vi6, vi0, 0xA1
+    nop                                 iaddiu      vi8, vi0, 0x1D
+    nop                                 iaddiu      vi9, vi0, 0xB1
+    nop                                 iaddiu      vi10, vi0, 0xF5
+    nop                                 iaddiu      vi11, vi0, 0x5D
+
+L_07C8:
+    mulax.xyzw  acc, vf12, vf7x         lq.xyzw     vf20, 0xE(vi1)
+    madday.xyzw acc, vf13, vf7y         lq.xyzw     vf21, 0xF(vi1)
+    maddaz.xyzw acc, vf14, vf7z         lq.xyzw     vf22, 0x10(vi1)
+    maddw.xyzw  vf28, vf15, vf7w        iaddiu      vi5, vi0, 0xA9
+    mulax.xyzw  acc, vf16, vf7x         lq.xyzw     vf23, 0x11(vi1)
+    madday.xyzw acc, vf17, vf7y         lq.xyzw     vf24, 0x12(vi1)
+    maddaz.xyzw acc, vf18, vf7z         lq.xyzw     vf25, 0x13(vi1)
+    maddw.xyzw  vf29, vf19, vf7w        lq.xyzw     vf26, 0x14(vi1)
+    mulax.xyzw  acc, vf20, vf7x         lq.xyzw     vf27, 0x15(vi1)
+    madday.xyzw acc, vf21, vf7y         lqi.xyzw    vf2, (vi6++)
+    maddaz.xyzw acc, vf22, vf7z         iadd        vi7, vi0, vi3
+    maddw.xyzw  vf30, vf23, vf7w        lqi.xyzw    vf8, (vi7++)
+    mulax.xyzw  acc, vf24, vf7x         lqi.xyzw    vf3, (vi5++)
+    madday.xyzw acc, vf25, vf7y         isubiu      vi4, vi4, 1
+    maddaz.xyzw acc, vf26, vf7z         lq.xyzw     vf20, 1(vi1)
+    maddw.xyzw  vf31, vf27, vf7w        lqi.xyzw    vf21, (vi8++)
+    mulax.xyz   acc, vf28, vf8x         nop
+    madday.xyz  acc, vf29, vf8y         nop
+    maddaz.xyz  acc, vf30, vf8z         nop
+    maddw.xyz   vf10, vf31, vf8w        nop
+    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf9, (vi7++)
+    maddz.x     vf5, vf2, vf8z          lqi.xyzw    vf4, (vi5++)
+    addaw.y     acc, vf1, vf3w          lqi.xyzw    vf22, (vi8++)
+    maddz.y     vf5, vf3, vf7z          nop
+    add.xy      vf21, vf20, vf21        nop
+    mulax.xyz   acc, vf28, vf9x         nop
+    madday.xyz  acc, vf29, vf9y         sqi.xyzw    vf10, (vi9++)
+    maddaz.xyz  acc, vf30, vf9z         sqi.xyzw    vf5, (vi10++)
+    maddw.xyz   vf11, vf31, vf9w        sqi.xyzw    vf21, (vi11++)
+    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf8, (vi7++)
+    maddz.x     vf6, vf2, vf9z          lqi.xyzw    vf3, (vi5++)
+    addaw.y     acc, vf1, vf4w          lqi.xyzw    vf21, (vi8++)
+    maddz.y     vf6, vf4, vf7z          nop
+    add.xy      vf22, vf20, vf22        nop
+    mulax.xyz   acc, vf28, vf8x         nop
+    madday.xyz  acc, vf29, vf8y         sqi.xyzw    vf11, (vi9++)
+    maddaz.xyz  acc, vf30, vf8z         sqi.xyzw    vf6, (vi10++)
+    maddw.xyz   vf10, vf31, vf8w        sqi.xyzw    vf22, (vi11++)
+    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf9, (vi7++)
+    maddz.x     vf5, vf2, vf8z          lqi.xyzw    vf4, (vi5++)
+    addaw.y     acc, vf1, vf3w          lqi.xyzw    vf22, (vi8++)
+    maddz.y     vf5, vf3, vf7z          nop
+    add.xy      vf21, vf20, vf21        nop
+    mulax.xyz   acc, vf28, vf9x         nop
+    madday.xyz  acc, vf29, vf9y         sqi.xyzw    vf10, (vi9++)
+    maddaz.xyz  acc, vf30, vf9z         sqi.xyzw    vf5, (vi10++)
+    maddw.xyz   vf11, vf31, vf9w        sqi.xyzw    vf21, (vi11++)
+    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf8, (vi7++)
+    maddz.x     vf6, vf2, vf9z          lqi.xyzw    vf3, (vi5++)
+    addaw.y     acc, vf1, vf4w          lqi.xyzw    vf21, (vi8++)
+    maddz.y     vf6, vf4, vf7z          nop
+    add.xy      vf22, vf20, vf22        nop
+    mulax.xyz   acc, vf28, vf8x         nop
+    madday.xyz  acc, vf29, vf8y         sqi.xyzw    vf11, (vi9++)
+    maddaz.xyz  acc, vf30, vf8z         sqi.xyzw    vf6, (vi10++)
+    maddw.xyz   vf10, vf31, vf8w        sqi.xyzw    vf22, (vi11++)
+    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf9, (vi7++)
+    maddz.x     vf5, vf2, vf8z          lqi.xyzw    vf4, (vi5++)
+    addaw.y     acc, vf1, vf3w          lqi.xyzw    vf22, (vi8++)
+    maddz.y     vf5, vf3, vf7z          nop
+    add.xy      vf21, vf20, vf21        nop
+    mulax.xyz   acc, vf28, vf9x         nop
+    madday.xyz  acc, vf29, vf9y         sqi.xyzw    vf10, (vi9++)
+    maddaz.xyz  acc, vf30, vf9z         sqi.xyzw    vf5, (vi10++)
+    maddw.xyz   vf11, vf31, vf9w        sqi.xyzw    vf21, (vi11++)
+    addaw.x     acc, vf1, vf2w          nop
+    maddz.x     vf6, vf2, vf9z          nop
+    addaw.y     acc, vf1, vf4w          nop
+    maddz.y     vf6, vf4, vf7z          nop
+    add.xy      vf22, vf20, vf22        lqi.xyzw    vf7, (vi2++)
+    nop                                 sqi.xyzw    vf11, (vi9++)
+    nop                                 sqi.xyzw    vf6, (vi10++)
+    nop                                 ibgtz       vi4, L_07C8
+    nop                                 sqi.xyzw    vf22, (vi11++)
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_0A28:
+    sub.xyzw    vf22, vf22, vf22        lq.xyzw     vf1, 6(vi1)
+    sub.xyzw    vf23, vf23, vf23        lq.xyzw     vf2, 7(vi1)
+    mulw.xyzw   vf21, vf0, vf0w         lq.xyzw     vf3, 8(vi1)
+    nop                                 lq.xyzw     vf4, 9(vi1)
+    addw.zw     vf22, vf22, vf0w        lq.xyzw     vf5, 0xA(vi1)
+    addw.zw     vf23, vf23, vf0w        lq.xyzw     vf6, 0xB(vi1)
+    nop                                 lq.xyzw     vf7, 0xC(vi1)
+    nop                                 lq.xyzw     vf8, 0xD(vi1)
+    nop                                 lq.xyzw     vf24, 1(vi1)
+    nop                                 lq.xyzw     vf9, 0xE(vi1)
+    nop                                 lq.xyzw     vf10, 0xF(vi1)
+    nop                                 lq.xyzw     vf11, 0x10(vi1)
+    nop                                 lq.xyzw     vf12, 0x11(vi1)
+    nop                                 mr32.xyzw   vf24, vf24
+    mulw.xyzw   vf21, vf0, vf0w         lq.xyzw     vf13, 0x12(vi1)
+    nop                                 lq.xyzw     vf14, 0x13(vi1)
+    nop                                 lq.xyzw     vf15, 0x14(vi1)
+    nop                                 lq.xyzw     vf16, 0x15(vi1)
+    nop                                 mr32.xyzw   vf24, vf24
+    nop                                 ilw.x       vi10, 0(vi1)
+    nop                                 ilw.y       vi11, 0(vi1)
+    nop                                 ilw.z       vi12, 0(vi1)
+    nop                                 ilw.w       vi13, 0(vi1)
+    nop                                 isubiu      vi4, vi10, 8
+    nop                                 isubiu      vi5, vi10, 6
+    nop                                 ibeq        vi4, vi0, L_0B18
+    nop                                 iaddiu      vi2, vi0, 0xB
+    nop                                 ibeq        vi5, vi0, L_0B18
+    nop                                 iaddiu      vi2, vi0, 0x13
+    nop                                 iaddiu      vi2, vi0, 0x19
+
+L_0B18:
+    nop                                 bal         vi14, L_0C10
+    nop                                 iadd        vi3, vi0, vi10
+    nop                                 isubiu      vi4, vi11, 8
+    nop                                 isubiu      vi5, vi11, 6
+    nop                                 ibeq        vi4, vi0, L_0B60
+    nop                                 iaddiu      vi2, vi0, 0xB
+    nop                                 ibeq        vi5, vi0, L_0B60
+    nop                                 iaddiu      vi2, vi0, 0x13
+    nop                                 iaddiu      vi2, vi0, 0x19
+
+L_0B60:
+    nop                                 bal         vi14, L_0D30
+    nop                                 iadd        vi3, vi0, vi11
+    nop                                 isubiu      vi4, vi12, 8
+    nop                                 isubiu      vi5, vi12, 6
+    nop                                 ibeq        vi4, vi0, L_0BA8
+    nop                                 iaddiu      vi2, vi0, 0xB
+    nop                                 ibeq        vi5, vi0, L_0BA8
+    nop                                 iaddiu      vi2, vi0, 0x13
+    nop                                 iaddiu      vi2, vi0, 0x19
+
+L_0BA8:
+    nop                                 bal         vi14, L_0EA0
+    nop                                 iadd        vi3, vi0, vi12
+    nop                                 isubiu      vi4, vi13, 8
+    nop                                 isubiu      vi5, vi13, 6
+    nop                                 ibeq        vi4, vi0, L_0BF0
+    nop                                 iaddiu      vi2, vi0, 0xB
+    nop                                 ibeq        vi5, vi0, L_0BF0
+    nop                                 iaddiu      vi2, vi0, 0x13
+    nop                                 iaddiu      vi2, vi0, 0x19
+
+L_0BF0:
+    nop                                 bal         vi14, L_0FA0
+    nop                                 iadd        vi3, vi0, vi13
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_0C10:
+    addz.x      vf23, vf0, vf24z        lq.xyzw     vf28, 2(vi1)
+    nop                                 lq.xyzw     vf29, 3(vi1)
+    nop                                 lqi.xyzw    vf30, (vi2++)
+    nop                                 iaddiu      vi4, vi0, 0xD5
+    nop                                 iaddiu      vi5, vi0, 0x119
+    sub.xyzw    vf29, vf29, vf28        iaddiu      vi6, vi0, 0x81
+    mulw.xyzw   vf17, vf4, vf0w         nop
+    mulw.xyzw   vf18, vf8, vf0w         nop
+    mulw.xyzw   vf19, vf12, vf0w        nop
+    mulw.xyzw   vf20, vf16, vf0w        nop
+    mulax.xyz   acc, vf17, vf30x        lqi.xyzw    vf31, (vi2++)
+    madday.xyz  acc, vf18, vf30y        nop
+    maddaz.xyz  acc, vf19, vf30z        nop
+    maddw.xyz   vf21, vf20, vf30w       nop
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf30z       nop
+    addaw.y     acc, vf0, vf24w         nop
+    maddz.y     vf23, vf24, vf30z       nop
+
+L_0CA0:
+    mulax.xyz   acc, vf17, vf31x        lqi.xyzw    vf30, (vi2++)
+    madday.xyz  acc, vf18, vf31y        sqi.xyzw    vf21, (vi4++)
+    maddaz.xyz  acc, vf19, vf31z        sqi.xyzw    vf22, (vi5++)
+    maddw.xyz   vf21, vf20, vf31w       sqi.xyzw    vf23, (vi6++)
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf31z       isubiu      vi3, vi3, 2
+    addaw.y     acc, vf0, vf24w         nop
+    maddz.y     vf23, vf24, vf31z       nop
+    mulax.xyz   acc, vf17, vf30x        lqi.xyzw    vf31, (vi2++)
+    madday.xyz  acc, vf18, vf30y        sqi.xyzw    vf21, (vi4++)
+    maddaz.xyz  acc, vf19, vf30z        sqi.xyzw    vf22, (vi5++)
+    maddw.xyz   vf21, vf20, vf30w       sqi.xyzw    vf23, (vi6++)
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf30z       nop
+    addaw.y     acc, vf0, vf24w         ibgtz       vi3, L_0CA0
+    maddz.y     vf23, vf24, vf30z       nop
+    nop                                 jr          vi14
+    nop                                 nop
+
+L_0D30:
+    mulaw.xyzw  acc, vf1, vf0w          lq.xyzw     vf28, 4(vi1)
+    maddaw.xyzw acc, vf2, vf0w          lq.xyzw     vf29, 5(vi1)
+    maddaw.xyzw acc, vf3, vf0w          lqi.xyzw    vf30, (vi2++)
+    maddw.xyzw  vf17, vf4, vf0w         iaddiu      vi4, vi0, 0xDD
+    nop                                 iaddiu      vi5, vi0, 0x121
+    sub.xyzw    vf29, vf29, vf28        iaddiu      vi6, vi0, 0x89
+    mulaw.xyzw  acc, vf5, vf0w          nop
+    maddaw.xyzw acc, vf6, vf0w          nop
+    maddaw.xyzw acc, vf7, vf0w          nop
+    maddw.xyzw  vf18, vf8, vf0w         nop
+    mulaw.xyzw  acc, vf9, vf0w          nop
+    maddaw.xyzw acc, vf10, vf0w         nop
+    maddaw.xyzw acc, vf11, vf0w         nop
+    maddw.xyzw  vf19, vf12, vf0w        nop
+    mulaw.xyzw  acc, vf13, vf0w         nop
+    maddaw.xyzw acc, vf14, vf0w         nop
+    maddaw.xyzw acc, vf15, vf0w         nop
+    maddw.xyzw  vf20, vf16, vf0w        nop
+    mulax.xyz   acc, vf17, vf30x        lqi.xyzw    vf31, (vi2++)
+    madday.xyz  acc, vf18, vf30y        nop
+    maddaz.xyz  acc, vf19, vf30z        nop
+    maddw.xyz   vf21, vf20, vf30w       nop
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf30z       nop
+    addaz.x     acc, vf0, vf24z         nop
+    maddw.x     vf23, vf24, vf0w        nop
+    addaw.y     acc, vf0, vf24w         nop
+    maddz.y     vf23, vf24, vf30z       nop
+    mulax.xyz   acc, vf17, vf31x        lqi.xyzw    vf30, (vi2++)
+    madday.xyz  acc, vf18, vf31y        sqi.xyzw    vf21, (vi4++)
+    maddaz.xyz  acc, vf19, vf31z        sqi.xyzw    vf22, (vi5++)
+    maddw.xyz   vf21, vf20, vf31w       sqi.xyzw    vf23, (vi6++)
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf31z       isubiu      vi3, vi3, 2
+    addaw.y     acc, vf0, vf24w         nop
+    maddz.y     vf23, vf24, vf31z       nop
+    mulax.xyz   acc, vf17, vf30x        lqi.xyzw    vf31, (vi2++)
+    madday.xyz  acc, vf18, vf30y        sqi.xyzw    vf21, (vi4++)
+    maddaz.xyz  acc, vf19, vf30z        sqi.xyzw    vf22, (vi5++)
+    maddw.xyz   vf21, vf20, vf30w       sqi.xyzw    vf23, (vi6++)
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf30z       nop
+    addaw.y     acc, vf0, vf24w         ibgtz       vi3, L_0CA0
+    maddz.y     vf23, vf24, vf30z       nop
+    nop                                 jr          vi14
+    nop                                 nop
+    .endmpg
+    .mpg
+
+L_0EA0:
+    addw.y      vf23, vf0, vf24w        lq.xyzw     vf28, 2(vi1)
+    nop                                 lq.xyzw     vf29, 4(vi1)
+    nop                                 lqi.xyzw    vf30, (vi2++)
+    nop                                 iaddiu      vi4, vi0, 0xE5
+    nop                                 iaddiu      vi5, vi0, 0x129
+    sub.xyzw    vf29, vf29, vf28        iaddiu      vi6, vi0, 0x91
+    mulax.xyz   acc, vf13, vf30x        lqi.xyzw    vf31, (vi2++)
+    madday.xyz  acc, vf14, vf30y        nop
+    maddaz.xyz  acc, vf15, vf30z        nop
+    maddw.xyz   vf21, vf16, vf30w       nop
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf30z       nop
+    addaz.x     acc, vf0, vf24z         nop
+    maddz.x     vf23, vf24, vf30z       nop
+
+L_0F10:
+    mulax.xyz   acc, vf13, vf31x        lqi.xyzw    vf30, (vi2++)
+    madday.xyz  acc, vf14, vf31y        sqi.xyzw    vf21, (vi4++)
+    maddaz.xyz  acc, vf15, vf31z        sqi.xyzw    vf22, (vi5++)
+    maddw.xyz   vf21, vf16, vf31w       sqi.xyzw    vf23, (vi6++)
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf31z       isubiu      vi3, vi3, 2
+    addaz.x     acc, vf0, vf24z         nop
+    maddz.x     vf23, vf24, vf31z       nop
+    mulax.xyz   acc, vf13, vf30x        lqi.xyzw    vf31, (vi2++)
+    madday.xyz  acc, vf14, vf30y        sqi.xyzw    vf21, (vi4++)
+    maddaz.xyz  acc, vf15, vf30z        sqi.xyzw    vf22, (vi5++)
+    maddw.xyz   vf21, vf16, vf30w       sqi.xyzw    vf23, (vi6++)
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf30z       nop
+    addaz.x     acc, vf0, vf24z         ibgtz       vi3, L_0F10
+    maddz.x     vf23, vf24, vf30z       nop
+    nop                                 jr          vi14
+    nop                                 nop
+
+L_0FA0:
+    addaw.y     acc, vf0, vf24w         lq.xyzw     vf28, 3(vi1)
+    maddw.y     vf23, vf24, vf0w        lq.xyzw     vf29, 5(vi1)
+    nop                                 lqi.xyzw    vf30, (vi2++)
+    nop                                 iaddiu      vi4, vi0, 0xED
+    nop                                 iaddiu      vi5, vi0, 0x131
+    sub.xyzw    vf29, vf29, vf28        iaddiu      vi6, vi0, 0x99
+    mulax.xyz   acc, vf1, vf30x         nop
+    madday.xyz  acc, vf2, vf30y         nop
+    maddaz.xyz  acc, vf3, vf30z         nop
+    maddw.xyz   vf17, vf4, vf30w        nop
+    mulax.xyz   acc, vf5, vf30x         nop
+    madday.xyz  acc, vf6, vf30y         nop
+    maddaz.xyz  acc, vf7, vf30z         nop
+    maddw.xyz   vf18, vf8, vf30w        nop
+    mulax.xyz   acc, vf9, vf30x         nop
+    madday.xyz  acc, vf10, vf30y        nop
+    maddaz.xyz  acc, vf11, vf30z        nop
+    maddw.xyz   vf19, vf12, vf30w       nop
+    mulax.xyz   acc, vf13, vf30x        nop
+    madday.xyz  acc, vf14, vf30y        nop
+    maddaz.xyz  acc, vf15, vf30z        nop
+    maddw.xyz   vf20, vf16, vf30w       nop
+    mulaw.xyz   acc, vf17, vf0w         lqi.xyzw    vf31, (vi2++)
+    maddaw.xyz  acc, vf18, vf0w         nop
+    maddaw.xyz  acc, vf19, vf0w         nop
+    maddw.xyz   vf21, vf20, vf0w        nop
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf30z       nop
+    addaz.x     acc, vf0, vf24z         nop
+    maddz.x     vf23, vf24, vf30z       nop
+
+L_1090:
+    mulax.xyz   acc, vf1, vf31x         nop
+    madday.xyz  acc, vf2, vf31y         nop
+    maddaz.xyz  acc, vf3, vf31z         nop
+    maddw.xyz   vf17, vf4, vf31w        nop
+    mulax.xyz   acc, vf5, vf31x         nop
+    madday.xyz  acc, vf6, vf31y         nop
+    maddaz.xyz  acc, vf7, vf31z         nop
+    maddw.xyz   vf18, vf8, vf31w        nop
+    mulax.xyz   acc, vf9, vf31x         nop
+    madday.xyz  acc, vf10, vf31y        nop
+    maddaz.xyz  acc, vf11, vf31z        nop
+    maddw.xyz   vf19, vf12, vf31w       nop
+    mulax.xyz   acc, vf13, vf31x        sqi.xyzw    vf21, (vi4++)
+    madday.xyz  acc, vf14, vf31y        sqi.xyzw    vf22, (vi5++)
+    maddaz.xyz  acc, vf15, vf31z        sqi.xyzw    vf23, (vi6++)
+    maddw.xyz   vf20, vf16, vf31w       nop
+    mulaw.xyz   acc, vf17, vf0w         lqi.xyzw    vf30, (vi2++)
+    maddaw.xyz  acc, vf18, vf0w         nop
+    maddaw.xyz  acc, vf19, vf0w         nop
+    maddw.xyz   vf21, vf20, vf0w        nop
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf31z       nop
+    addaz.x     acc, vf0, vf24z         nop
+    maddz.x     vf23, vf24, vf31z       nop
+    mulax.xyz   acc, vf1, vf30x         nop
+    madday.xyz  acc, vf2, vf30y         nop
+    maddaz.xyz  acc, vf3, vf30z         nop
+    maddw.xyz   vf17, vf4, vf30w        nop
+    mulax.xyz   acc, vf5, vf30x         nop
+    madday.xyz  acc, vf6, vf30y         nop
+    maddaz.xyz  acc, vf7, vf30z         nop
+    maddw.xyz   vf18, vf8, vf30w        nop
+    mulax.xyz   acc, vf9, vf30x         nop
+    madday.xyz  acc, vf10, vf30y        isubiu      vi3, vi3, 2
+    maddaz.xyz  acc, vf11, vf30z        nop
+    maddw.xyz   vf19, vf12, vf30w       nop
+    mulax.xyz   acc, vf13, vf30x        sqi.xyzw    vf21, (vi4++)
+    madday.xyz  acc, vf14, vf30y        sqi.xyzw    vf22, (vi5++)
+    maddaz.xyz  acc, vf15, vf30z        sqi.xyzw    vf23, (vi6++)
+    maddw.xyz   vf20, vf16, vf30w       nop
+    mulaw.xyz   acc, vf17, vf0w         lqi.xyzw    vf31, (vi2++)
+    maddaw.xyz  acc, vf18, vf0w         nop
+    maddaw.xyz  acc, vf19, vf0w         nop
+    maddw.xyz   vf21, vf20, vf0w        nop
+    mulaw.xy    acc, vf28, vf0w         nop
+    maddz.xy    vf22, vf29, vf30z       nop
+    addaz.x     acc, vf0, vf24z         ibgtz       vi3, L_1090
+    maddz.x     vf23, vf24, vf30z       nop
+    nop                                 jr          vi14
+    nop                                 nop
+    .endmpg
+    .mpg
+
+L_1220:
+    nop                                 lqi.xyzw    vf7, (vi2++)
+    nop                                 lqi.xyzw    vf8, (vi3++)
+    nop                                 lqi.xyzw    vf9, (vi4++)
+    nop                                 lqi.xyzw    vf10, (vi5++)
+    mulax.xyzw  acc, vf1, vf7x          lq.xyzw     vf17, 6(vi0)
+    madday.xyzw acc, vf2, vf7y          iaddi       vi9, vi0, -1
+    maddaz.xyzw acc, vf3, vf7z          nop
+    maddw.xyzw  vf11, vf4, vf7w         nop
+    mulax.xyzw  acc, vf1, vf8x          nop
+    madday.xyzw acc, vf2, vf8y          nop
+    maddaz.xyzw acc, vf3, vf8z          nop
+    maddw.xyzw  vf12, vf4, vf8w         div         q, vf0w, vf11w
+    sub.xyzw    vf18, vf18, vf18        nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    addw.xyzw   vf18, vf18, vf0w        nop
+    nop                                 nop
+
+L_12B0:
+    mulq.xyzw   vf13, vf11, q           lqi.xyzw    vf7, (vi2++)
+    mulq.xyzw   vf14, vf9, q            nop
+    clipw.xyz   vf11, vf11w             div         q, vf0w, vf12w
+    mula.xyzw   acc, vf18, vf6          nop
+    madd.xyzw   vf13, vf13, vf5         nop
+    mulax.xyzw  acc, vf1, vf7x          nop
+    madday.xyzw acc, vf2, vf7y          lqi.xyzw    vf9, (vi4++)
+    maddaz.xyzw acc, vf3, vf7z          nop
+    ftoi4.xyz   vf16, vf13              nop
+    maddw.xyzw  vf11, vf4, vf7w         mfir.w      vf16, vi9
+    mulq.xyzw   vf13, vf12, q           lqi.xyzw    vf8, (vi3++)
+    mulq.xyzw   vf15, vf10, q           sqi.xyzw    vf14, (vi6++)
+    clipw.xyz   vf12, vf12w             sqi.xyzw    vf17, (vi6++)
+    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf11w
+    madd.xyzw   vf13, vf13, vf5         sqi.xyzw    vf16, (vi6++)
+    mulax.xyzw  acc, vf1, vf8x          sqi.xyzw    vf15, (vi6++)
+    madday.xyzw acc, vf2, vf8y          lqi.xyzw    vf10, (vi5++)
+    maddaz.xyzw acc, vf3, vf8z          sqi.xyzw    vf17, (vi6++)
+    ftoi4.xyz   vf16, vf13              nop
+    maddw.xyzw  vf12, vf4, vf8w         nop
+    nop                                 isubiu      vi7, vi7, 1
+    nop                                 iaddi       vi8, vi0, 5
+    nop                                 sqi.xyzw    vf16, (vi6++)
+
+L_1368:
+    mulq.xyzw   vf13, vf11, q           lqi.xyzw    vf7, (vi2++)
+    mulq.xyzw   vf14, vf9, q            nop
+    clipw.xyz   vf11, vf11w             div         q, vf0w, vf12w
+    mula.xyzw   acc, vf18, vf6          nop
+    madd.xyzw   vf13, vf13, vf5         nop
+    mulax.xyzw  acc, vf1, vf7x          isubiu      vi8, vi8, 1
+    madday.xyzw acc, vf2, vf7y          lqi.xyzw    vf9, (vi4++)
+    maddaz.xyzw acc, vf3, vf7z          fcand       vi1, 0x3FFFF
+    ftoi4.xyzw  vf16, vf13              ibne        vi1, vi0, L_1440
+    maddw.xyzw  vf11, vf4, vf7w         nop
+
+L_13B8:
+    mulq.xyzw   vf13, vf12, q           lqi.xyzw    vf8, (vi3++)
+    mulq.xyzw   vf15, vf10, q           sqi.xyzw    vf14, (vi6++)
+    clipw.xyz   vf12, vf12w             div         q, vf0w, vf11w
+    mula.xyzw   acc, vf18, vf6          sqi.xyzw    vf17, (vi6++)
+    madd.xyzw   vf13, vf13, vf5         sqi.xyzw    vf16, (vi6++)
+    mulax.xyzw  acc, vf1, vf8x          sqi.xyzw    vf15, (vi6++)
+    madday.xyzw acc, vf2, vf8y          lqi.xyzw    vf10, (vi5++)
+    maddaz.xyzw acc, vf3, vf8z          fcand       vi1, 0x3FFFF
+    ftoi4.xyzw  vf16, vf13              ibne        vi1, vi0, L_15B0
+    maddw.xyzw  vf12, vf4, vf8w         nop
+
+L_1408:
+    nop                                 sqi.xyzw    vf17, (vi6++)
+    nop                                 ibgtz       vi8, L_1368
+    nop                                 sqi.xyzw    vf16, (vi6++)
+    nop                                 ibgtz       vi7, L_12B0
+    nop                                 nop
+    nop                                 jr          vi15
+    nop                                 nop
+    .endmpg
+    .mpg
+
+L_1440:
+    nop                                 mfir.w      vf16, vi9
+    nop                                 fcor        vi1, 0xFEFBEF
+    nop                                 ibne        vi1, vi0, L_13B8
+    nop                                 fcor        vi1, 0xFDF7DF
+    nop                                 ibne        vi1, vi0, L_13B8
+    nop                                 fcor        vi1, 0xFF7DF7
+    nop                                 ibne        vi1, vi0, L_13B8
+    nop                                 fcor        vi1, 0xFFBEFB
+    nop                                 ibne        vi1, vi0, L_13B8
+    nop                                 fcor        vi1, 0xFFDF7D
+    nop                                 ibne        vi1, vi0, L_13B8
+    nop                                 fcor        vi1, 0xFFEFBE
+    nop                                 ibne        vi1, vi0, L_13B8
+    nop                                 nop
+    nop                                 lq.xyzw     vf20, -3(vi2)
+    nop                                 lq.xyzw     vf23, -3(vi4)
+    nop                                 lq.xyzw     vf21, -2(vi3)
+    nop                                 lq.xyzw     vf24, -2(vi5)
+    mulax.xyzw  acc, vf1, vf20x         lq.xyzw     vf22, -2(vi2)
+    madday.xyzw acc, vf2, vf20y         lq.xyzw     vf25, -2(vi4)
+    maddaz.xyzw acc, vf3, vf20z         nop
+    maddw.xyzw  vf29, vf4, vf20w        mfir.x      vf19, vi9
+    mulax.xyzw  acc, vf1, vf21x         mfir.y      vf19, vi15
+    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
+    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
+    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
+    itof0.xyzw  vf26, vf17              nop
+    mulax.xyzw  acc, vf1, vf22x         nop
+    madday.xyzw acc, vf2, vf22y         sq.xyzw     vf29, 0(vi10)
+    maddaz.xyzw acc, vf3, vf22z         sq.xyzw     vf23, 1(vi10)
+    maddw.xyzw  vf31, vf4, vf22w        sq.xyzw     vf26, 2(vi10)
+    nop                                 sq.xyzw     vf30, 3(vi10)
+    nop                                 sq.xyzw     vf24, 4(vi10)
+    nop                                 sq.xyzw     vf26, 5(vi10)
+    nop                                 sq.xyzw     vf31, 6(vi10)
+    nop                                 sq.xyzw     vf25, 7(vi10)
+    nop                                 sq.xyzw     vf26, 8(vi10)
+    nop                                 b           L_30D0
+    nop                                 iaddiu      vi14, vi0, 0x2AF
+    nop                                 div         q, vf0w, vf12w
+    clipw.xyz   vf30, vf30w             nop
+    clipw.xyz   vf31, vf31w             mtir        vi9, vf19x
+    nop                                 mtir        vi15, vf19y
+    nop                                 mtir        vi12, vf19z
+    nop                                 b           L_13B8
+    nop                                 nop
+
+L_15B0:
+    nop                                 mfir.w      vf16, vi9
+    nop                                 fcor        vi1, 0xFEFBEF
+    nop                                 ibne        vi1, vi0, L_1408
+    nop                                 fcor        vi1, 0xFDF7DF
+    nop                                 ibne        vi1, vi0, L_1408
+    nop                                 fcor        vi1, 0xFF7DF7
+    nop                                 ibne        vi1, vi0, L_1408
+    nop                                 fcor        vi1, 0xFFBEFB
+    nop                                 ibne        vi1, vi0, L_1408
+    nop                                 fcor        vi1, 0xFFDF7D
+    nop                                 ibne        vi1, vi0, L_1408
+    nop                                 fcor        vi1, 0xFFEFBE
+    nop                                 ibne        vi1, vi0, L_1408
+    nop                                 nop
+    nop                                 lq.xyzw     vf20, -3(vi3)
+    nop                                 lq.xyzw     vf23, -3(vi5)
+    nop                                 lq.xyzw     vf21, -2(vi2)
+    nop                                 lq.xyzw     vf24, -2(vi4)
+    mulax.xyzw  acc, vf1, vf20x         lq.xyzw     vf22, -2(vi3)
+    madday.xyzw acc, vf2, vf20y         lq.xyzw     vf25, -2(vi5)
+    maddaz.xyzw acc, vf3, vf20z         nop
+    maddw.xyzw  vf29, vf4, vf20w        mfir.x      vf19, vi9
+    mulax.xyzw  acc, vf1, vf21x         mfir.y      vf19, vi15
+    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
+    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
+    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
+    itof0.xyzw  vf26, vf17              nop
+    mulax.xyzw  acc, vf1, vf22x         nop
+    madday.xyzw acc, vf2, vf22y         sq.xyzw     vf29, 0(vi10)
+    maddaz.xyzw acc, vf3, vf22z         sq.xyzw     vf23, 1(vi10)
+    maddw.xyzw  vf31, vf4, vf22w        sq.xyzw     vf26, 2(vi10)
+    nop                                 sq.xyzw     vf30, 3(vi10)
+    nop                                 sq.xyzw     vf24, 4(vi10)
+    nop                                 sq.xyzw     vf26, 5(vi10)
+    nop                                 sq.xyzw     vf31, 6(vi10)
+    nop                                 sq.xyzw     vf25, 7(vi10)
+    nop                                 sq.xyzw     vf26, 8(vi10)
+    nop                                 b           L_30D0
+    nop                                 iaddiu      vi14, vi0, 0x2DD
+    nop                                 div         q, vf0w, vf11w
+    clipw.xyz   vf30, vf30w             nop
+    clipw.xyz   vf31, vf31w             mtir        vi9, vf19x
+    nop                                 mtir        vi15, vf19y
+    nop                                 mtir        vi12, vf19z
+    nop                                 b           L_1408
+    nop                                 nop
+
+L_1720:
+    nop                                 lqi.xy      vf7, (vi4++)
+    nop                                 lq.w        vf7, 0(vi3)
+    nop                                 lqi.xy      vf8, (vi5++)
+    nop                                 lq.w        vf8, 3(vi3)
+    nop                                 lqi.xy      vf9, (vi4++)
+    nop                                 lq.w        vf9, 6(vi3)
+    nop                                 lqi.xy      vf10, (vi5++)
+    nop                                 lq.w        vf10, 9(vi3)
+    nop                                 iadd        vi2, vi2, vi3
+
+L_1768:
+    mulw.xy     vf20, vf7, vf7w         lqi.xy      vf11, (vi4++)
+    mulw.xy     vf21, vf8, vf8w         lq.w        vf11, 0xC(vi3)
+    nop                                 lqi.xy      vf12, (vi5++)
+    nop                                 lq.w        vf12, 0xF(vi3)
+    nop                                 sq.xy       vf20, 0(vi3)
+    nop                                 sq.xy       vf21, 3(vi3)
+    mulw.xy     vf22, vf9, vf9w         lqi.xy      vf13, (vi4++)
+    mulw.xy     vf23, vf10, vf10w       lq.w        vf13, 0x12(vi3)
+    nop                                 lqi.xy      vf14, (vi5++)
+    nop                                 lq.w        vf14, 0x15(vi3)
+    nop                                 sq.xy       vf22, 6(vi3)
+    nop                                 sq.xy       vf23, 9(vi3)
+    mulw.xy     vf20, vf11, vf11w       lqi.xy      vf15, (vi4++)
+    mulw.xy     vf21, vf12, vf12w       lq.w        vf15, 0x18(vi3)
+    nop                                 lqi.xy      vf16, (vi5++)
+    nop                                 lq.w        vf16, 0x1B(vi3)
+    nop                                 sq.xy       vf20, 0xC(vi3)
+    nop                                 sq.xy       vf21, 0xF(vi3)
+    mulw.xy     vf22, vf13, vf13w       lqi.xy      vf11, (vi4++)
+    mulw.xy     vf23, vf14, vf14w       lq.w        vf11, 0x1E(vi3)
+    nop                                 lqi.xy      vf12, (vi5++)
+    nop                                 lq.w        vf12, 0x21(vi3)
+    nop                                 sq.xy       vf22, 0x12(vi3)
+    nop                                 sq.xy       vf23, 0x15(vi3)
+    nop                                 iaddiu      vi3, vi3, 0x24
+    mulw.xy     vf20, vf15, vf15w       lqi.xy      vf7, (vi4++)
+    mulw.xy     vf21, vf16, vf16w       lq.w        vf7, 0(vi3)
+    nop                                 lqi.xy      vf8, (vi5++)
+    nop                                 lq.w        vf8, 3(vi3)
+    nop                                 sq.xy       vf20, -0xC(vi3)
+    nop                                 sq.xy       vf21, -9(vi3)
+    mulw.xy     vf22, vf11, vf11w       lqi.xy      vf9, (vi4++)
+    mulw.xy     vf23, vf12, vf12w       lq.w        vf9, 6(vi3)
+    nop                                 lqi.xy      vf10, (vi5++)
+    nop                                 lq.w        vf10, 9(vi3)
+    nop                                 sq.xy       vf22, -6(vi3)
+    nop                                 ibne        vi3, vi2, L_1768
+    nop                                 sq.xy       vf23, -3(vi3)
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_18A8:
+    nop                                 lqi.xyzw    vf5, (vi3++)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+
+L_18C8:
+    mulax.xyzw  acc, vf1, vf5x          lqi.xyzw    vf6, (vi3++)
+    madday.xyzw acc, vf2, vf5y          nop
+    maddaz.xyzw acc, vf3, vf5z          nop
+    maddw.xyzw  vf13, vf4, vf5w         nop
+    mulax.xyzw  acc, vf1, vf6x          lqi.xyzw    vf7, (vi3++)
+    madday.xyzw acc, vf2, vf6y          nop
+    maddaz.xyzw acc, vf3, vf6z          nop
+    maddw.xyzw  vf14, vf4, vf6w         sqi.xyzw    vf13, (vi4++)
+    mulax.xyzw  acc, vf1, vf7x          lqi.xyzw    vf8, (vi3++)
+    madday.xyzw acc, vf2, vf7y          nop
+    maddaz.xyzw acc, vf3, vf7z          nop
+    maddw.xyzw  vf15, vf4, vf7w         sqi.xyzw    vf14, (vi4++)
+    mulax.xyzw  acc, vf1, vf8x          lqi.xyzw    vf9, (vi3++)
+    madday.xyzw acc, vf2, vf8y          nop
+    maddaz.xyzw acc, vf3, vf8z          nop
+    maddw.xyzw  vf16, vf4, vf8w         sqi.xyzw    vf15, (vi4++)
+    mulax.xyzw  acc, vf1, vf9x          lqi.xyzw    vf10, (vi3++)
+    madday.xyzw acc, vf2, vf9y          nop
+    maddaz.xyzw acc, vf3, vf9z          nop
+    maddw.xyzw  vf17, vf4, vf9w         sqi.xyzw    vf16, (vi4++)
+    mulax.xyzw  acc, vf1, vf10x         lqi.xyzw    vf5, (vi3++)
+    madday.xyzw acc, vf2, vf10y         nop
+    maddaz.xyzw acc, vf3, vf10z         nop
+    maddw.xyzw  vf18, vf4, vf10w        sqi.xyzw    vf17, (vi4++)
+    nop                                 isubiu      vi2, vi2, 6
+    nop                                 nop
+    nop                                 ibgtz       vi2, L_18C8
+    nop                                 sqi.xyzw    vf18, (vi4++)
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_19B8:
+    nop                                 lqi.xyzw    vf5, (vi3++)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+
+L_19D8:
+    mulax.xyzw  acc, vf1, vf5x          lqi.xyzw    vf6, (vi3++)
+    madday.xyzw acc, vf2, vf5y          nop
+    maddaz.xyzw acc, vf3, vf5z          nop
+    maddw.xyzw  vf13, vf4, vf5w         nop
+    mulax.xyzw  acc, vf1, vf6x          lqi.xyzw    vf5, (vi3++)
+    madday.xyzw acc, vf2, vf6y          nop
+    maddaz.xyzw acc, vf3, vf6z          nop
+    maddw.xyzw  vf14, vf4, vf6w         sqi.xyzw    vf13, (vi4++)
+    nop                                 isubiu      vi2, vi2, 2
+    nop                                 nop
+    nop                                 ibgtz       vi2, L_19D8
+    nop                                 sqi.xyzw    vf14, (vi4++)
+    nop                                 jr          vi15
+    nop                                 nop
+    .endmpg
+    .mpg
+
+L_1A48:
+    nop                                 xtop        vi1
+    nop                                 ilw.x       vi8, 0(vi1)
+    nop                                 ilw.y       vi9, 0(vi1)
+    nop                                 ilw.z       vi10, 0(vi1)
+    nop                                 ilw.w       vi11, 0(vi1)
+    nop                                 isubiu      vi13, vi8, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_1AD8
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 6
+    nop                                 iadd        vi3, vi0, vi8
+    nop                                 iaddiu      vi4, vi0, 0x5D
+    nop                                 iaddiu      vi5, vi0, 0x81
+    nop                                 iaddiu      vi6, vi0, 1
+    nop                                 bal         vi14, L_1D00
+    nop                                 iaddiu      vi7, vi0, 1
+    nop                                 b           L_1B10
+    nop                                 nop
+
+L_1AD8:
+    nop                                 iadd        vi2, vi0, vi8
+    nop                                 iaddiu      vi3, vi0, 6
+    nop                                 iaddiu      vi4, vi0, 0x81
+    nop                                 iaddiu      vi5, vi0, 0x5D
+    nop                                 iaddiu      vi6, vi0, 1
+    nop                                 bal         vi14, L_1D00
+    nop                                 iaddiu      vi7, vi0, 1
+
+L_1B10:
+    nop                                 isubiu      vi13, vi9, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_1B78
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 6
+    nop                                 iadd        vi3, vi0, vi9
+    nop                                 iaddiu      vi4, vi0, 0x7B
+    nop                                 iaddiu      vi5, vi0, 0x89
+    nop                                 iaddiu      vi6, vi0, 1
+    nop                                 bal         vi14, L_1D00
+    nop                                 iaddiu      vi7, vi0, 1
+    nop                                 b           L_1BB0
+    nop                                 nop
+
+L_1B78:
+    nop                                 iadd        vi2, vi0, vi9
+    nop                                 iaddiu      vi3, vi0, 6
+    nop                                 iaddiu      vi4, vi0, 0x89
+    nop                                 iaddiu      vi5, vi0, 0x7B
+    nop                                 iaddiu      vi6, vi0, 1
+    nop                                 bal         vi14, L_1D00
+    nop                                 iaddiu      vi7, vi0, 1
+
+L_1BB0:
+    nop                                 isubiu      vi13, vi10, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_1C18
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 6
+    nop                                 iadd        vi3, vi0, vi10
+    nop                                 iaddiu      vi4, vi0, 0x5D
+    nop                                 iaddiu      vi5, vi0, 0x91
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 bal         vi14, L_1D00
+    nop                                 iaddiu      vi7, vi0, 1
+    nop                                 b           L_1C50
+    nop                                 nop
+
+L_1C18:
+    nop                                 iadd        vi2, vi0, vi10
+    nop                                 iaddiu      vi3, vi0, 6
+    nop                                 iaddiu      vi4, vi0, 0x91
+    nop                                 iaddiu      vi5, vi0, 0x5D
+    nop                                 iaddiu      vi6, vi0, 1
+    nop                                 bal         vi14, L_1D00
+    nop                                 iaddiu      vi7, vi0, 6
+
+L_1C50:
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_1CB8
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 6
+    nop                                 iadd        vi3, vi0, vi11
+    nop                                 iaddiu      vi4, vi0, 0x62
+    nop                                 iaddiu      vi5, vi0, 0x99
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 bal         vi14, L_1D00
+    nop                                 iaddiu      vi7, vi0, 1
+    nop                                 b           L_1CF0
+    nop                                 nop
+
+L_1CB8:
+    nop                                 iadd        vi2, vi0, vi11
+    nop                                 iaddiu      vi3, vi0, 6
+    nop                                 iaddiu      vi4, vi0, 0x99
+    nop                                 iaddiu      vi5, vi0, 0x62
+    nop                                 iaddiu      vi6, vi0, 1
+    nop                                 bal         vi14, L_1D00
+    nop                                 iaddiu      vi7, vi0, 6
+
+L_1CF0:
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_1D00:
+    nop                                 lq.xy       vf7, 0(vi4)
+    nop                                 lq.w        vf7, 0(vi12)
+    nop                                 lq.xy       vf8, 0(vi5)
+    nop                                 lq.w        vf8, 3(vi12)
+    nop                                 iadd        vi4, vi4, vi6
+    nop                                 iadd        vi5, vi5, vi7
+    nop                                 lq.xy       vf9, 0(vi4)
+    nop                                 lq.w        vf9, 6(vi12)
+    nop                                 lq.xy       vf10, 0(vi5)
+    nop                                 lq.w        vf10, 9(vi12)
+    nop                                 iadd        vi4, vi4, vi6
+    nop                                 iadd        vi5, vi5, vi7
+    nop                                 isub        vi2, vi2, vi3
+    mulw.xy     vf20, vf7, vf7w         lq.xy       vf11, 0(vi4)
+    mulw.xy     vf21, vf8, vf8w         lq.w        vf11, 0xC(vi12)
+    nop                                 lq.xy       vf12, 0(vi5)
+    nop                                 lq.w        vf12, 0xF(vi12)
+    nop                                 sq.xy       vf20, 0(vi12)
+    nop                                 sq.xy       vf21, 3(vi12)
+    nop                                 iadd        vi4, vi4, vi6
+    nop                                 iadd        vi5, vi5, vi7
+    mulw.xy     vf22, vf9, vf9w         lq.xy       vf13, 0(vi4)
+    mulw.xy     vf23, vf10, vf10w       lq.w        vf13, 0x12(vi12)
+    nop                                 lq.xy       vf14, 0(vi5)
+    nop                                 lq.w        vf14, 0x15(vi12)
+    nop                                 sq.xy       vf22, 6(vi12)
+    nop                                 sq.xy       vf23, 9(vi12)
+    nop                                 iadd        vi4, vi4, vi6
+    nop                                 iadd        vi5, vi5, vi7
+    mulw.xy     vf20, vf11, vf11w       lq.xy       vf7, 0(vi4)
+    mulw.xy     vf21, vf12, vf12w       lq.w        vf7, 0x18(vi12)
+    nop                                 lq.xy       vf8, 0(vi5)
+    nop                                 lq.w        vf8, 0x1B(vi12)
+    nop                                 sq.xy       vf20, 0xC(vi12)
+    nop                                 sq.xy       vf21, 0xF(vi12)
+    nop                                 iadd        vi4, vi4, vi6
+    nop                                 iadd        vi5, vi5, vi7
+    mulw.xy     vf22, vf13, vf13w       lq.xy       vf9, 0(vi4)
+    mulw.xy     vf23, vf14, vf14w       lq.w        vf9, 0x1E(vi12)
+    nop                                 lq.xy       vf10, 0(vi5)
+    nop                                 lq.w        vf10, 0x21(vi12)
+    nop                                 sq.xy       vf22, 0x12(vi12)
+    nop                                 isubiu      vi3, vi3, 4
+    nop                                 sq.xy       vf23, 0x15(vi12)
+    nop                                 ibeq        vi3, vi0, L_1F30
+    nop                                 iaddiu      vi12, vi12, 0x18
+    nop                                 iadd        vi4, vi4, vi6
+    mulw.xy     vf20, vf7, vf7w         lq.xy       vf11, 0(vi4)
+    mulw.xy     vf21, vf8, vf8w         lq.w        vf11, 0xC(vi12)
+    nop                                 nop
+    nop                                 nop
+    nop                                 sq.xy       vf20, 0(vi12)
+    nop                                 sq.xy       vf21, 3(vi12)
+    nop                                 iadd        vi4, vi4, vi6
+    mulw.xy     vf22, vf9, vf9w         lq.xy       vf12, 0(vi4)
+    mulw.xy     vf23, vf10, vf10w       lq.w        vf12, 0xF(vi12)
+    nop                                 nop
+    nop                                 iaddiu      vi12, vi12, 0xC
+    nop                                 sq.xy       vf22, -6(vi12)
+    nop                                 sq.xy       vf23, -3(vi12)
+    nop                                 ibeq        vi2, vi0, L_1F20
+    nop                                 nop
+    mulw.xy     vf20, vf11, vf11w       nop
+    mulw.xy     vf21, vf12, vf12w       nop
+    nop                                 nop
+    nop                                 iaddiu      vi12, vi12, 6
+    nop                                 sq.xy       vf20, -6(vi12)
+    nop                                 sq.xy       vf21, -3(vi12)
+
+L_1F20:
+    nop                                 jr          vi14
+    nop                                 nop
+
+L_1F30:
+    nop                                 ibeq        vi2, vi0, L_1F20
+    nop                                 nop
+    mulw.xy     vf20, vf7, vf7w         nop
+    mulw.xy     vf21, vf9, vf8w         nop
+    nop                                 nop
+    nop                                 iaddiu      vi12, vi12, 6
+    nop                                 sq.xy       vf20, -6(vi12)
+    nop                                 jr          vi14
+    nop                                 sq.xy       vf21, -3(vi12)
+
+L_1F78:
+    nop                                 isw.y       vi15, 0x384(vi0)
+    nop                                 xtop        vi1
+    nop                                 ilw.x       vi11, 0(vi1)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_2020
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 0xB1
+    nop                                 iaddiu      vi3, vi0, 0xD5
+    nop                                 iaddiu      vi4, vi0, 0xF5
+    nop                                 iaddiu      vi5, vi0, 0x119
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 iadd        vi7, vi0, vi11
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+    nop                                 b           L_2068
+    nop                                 nop
+
+L_2020:
+    nop                                 iaddiu      vi2, vi0, 0xD5
+    nop                                 iaddiu      vi3, vi0, 0xB1
+    nop                                 iaddiu      vi4, vi0, 0x119
+    nop                                 iaddiu      vi5, vi0, 0xF5
+    nop                                 iadd        vi6, vi0, vi11
+    nop                                 iaddiu      vi7, vi0, 6
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+
+L_2068:
+    nop                                 xtop        vi1
+    nop                                 ilw.y       vi11, 0(vi1)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_2108
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 0xCF
+    nop                                 iaddiu      vi3, vi0, 0xDD
+    nop                                 iaddiu      vi4, vi0, 0x113
+    nop                                 iaddiu      vi5, vi0, 0x121
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 iadd        vi7, vi0, vi11
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+    nop                                 b           L_2150
+    nop                                 nop
+
+L_2108:
+    nop                                 iaddiu      vi2, vi0, 0xDD
+    nop                                 iaddiu      vi3, vi0, 0xCF
+    nop                                 iaddiu      vi4, vi0, 0x121
+    nop                                 iaddiu      vi5, vi0, 0x113
+    nop                                 iadd        vi6, vi0, vi11
+    nop                                 iaddiu      vi7, vi0, 6
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+
+L_2150:
+    nop                                 xtop        vi1
+    nop                                 ilw.z       vi11, 0(vi1)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_21F0
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 0xB1
+    nop                                 iaddiu      vi3, vi0, 0xE5
+    nop                                 iaddiu      vi4, vi0, 0xF5
+    nop                                 iaddiu      vi5, vi0, 0x129
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 iadd        vi7, vi0, vi11
+    nop                                 iaddiu      vi8, vi0, 6
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+    nop                                 b           L_2238
+    nop                                 nop
+
+L_21F0:
+    nop                                 iaddiu      vi2, vi0, 0xE5
+    nop                                 iaddiu      vi3, vi0, 0xB1
+    nop                                 iaddiu      vi4, vi0, 0x129
+    nop                                 iaddiu      vi5, vi0, 0xF5
+    nop                                 iadd        vi6, vi0, vi11
+    nop                                 iaddiu      vi7, vi0, 6
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 6
+
+L_2238:
+    nop                                 xtop        vi1
+    nop                                 ilw.w       vi11, 0(vi1)
+    .endmpg
+    .mpg
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_22D8
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 0xB6
+    nop                                 iaddiu      vi3, vi0, 0xED
+    nop                                 iaddiu      vi4, vi0, 0xFA
+    nop                                 iaddiu      vi5, vi0, 0x131
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 iadd        vi7, vi0, vi11
+    nop                                 iaddiu      vi8, vi0, 6
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+    nop                                 b           L_2320
+    nop                                 nop
+
+L_22D8:
+    nop                                 iaddiu      vi2, vi0, 0xED
+    nop                                 iaddiu      vi3, vi0, 0xB6
+    nop                                 iaddiu      vi4, vi0, 0x131
+    nop                                 iaddiu      vi5, vi0, 0xFA
+    nop                                 iadd        vi6, vi0, vi11
+    nop                                 iaddiu      vi7, vi0, 6
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 6
+
+L_2320:
+    nop                                 ilw.y       vi15, 0x384(vi0)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_2350:
+    nop                                 isw.y       vi15, 0x384(vi0)
+    nop                                 xtop        vi1
+    nop                                 ilw.x       vi11, 0(vi1)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_23F8
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 0xB1
+    nop                                 iaddiu      vi3, vi0, 0xD5
+    nop                                 iaddiu      vi4, vi0, 0x5D
+    nop                                 iaddiu      vi5, vi0, 0x81
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 iadd        vi7, vi0, vi11
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+    nop                                 b           L_2440
+    nop                                 nop
+
+L_23F8:
+    nop                                 iaddiu      vi2, vi0, 0xD5
+    nop                                 iaddiu      vi3, vi0, 0xB1
+    nop                                 iaddiu      vi4, vi0, 0x81
+    nop                                 iaddiu      vi5, vi0, 0x5D
+    nop                                 iadd        vi6, vi0, vi11
+    nop                                 iaddiu      vi7, vi0, 6
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+
+L_2440:
+    nop                                 xtop        vi1
+    nop                                 ilw.y       vi11, 0(vi1)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_24E0
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 0xCF
+    nop                                 iaddiu      vi3, vi0, 0xDD
+    nop                                 iaddiu      vi4, vi0, 0x7B
+    nop                                 iaddiu      vi5, vi0, 0x89
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 iadd        vi7, vi0, vi11
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+    nop                                 b           L_2528
+    nop                                 nop
+
+L_24E0:
+    nop                                 iaddiu      vi2, vi0, 0xDD
+    nop                                 iaddiu      vi3, vi0, 0xCF
+    nop                                 iaddiu      vi4, vi0, 0x89
+    nop                                 iaddiu      vi5, vi0, 0x7B
+    nop                                 iadd        vi6, vi0, vi11
+    nop                                 iaddiu      vi7, vi0, 6
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+
+L_2528:
+    nop                                 xtop        vi1
+    nop                                 ilw.z       vi11, 0(vi1)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_25C8
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 0xB1
+    nop                                 iaddiu      vi3, vi0, 0xE5
+    nop                                 iaddiu      vi4, vi0, 0x5D
+    nop                                 iaddiu      vi5, vi0, 0x91
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 iadd        vi7, vi0, vi11
+    nop                                 iaddiu      vi8, vi0, 6
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+    nop                                 b           L_2610
+    nop                                 nop
+
+L_25C8:
+    nop                                 iaddiu      vi2, vi0, 0xE5
+    nop                                 iaddiu      vi3, vi0, 0xB1
+    nop                                 iaddiu      vi4, vi0, 0x91
+    nop                                 iaddiu      vi5, vi0, 0x5D
+    nop                                 iadd        vi6, vi0, vi11
+    nop                                 iaddiu      vi7, vi0, 6
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 6
+
+L_2610:
+    nop                                 xtop        vi1
+    nop                                 ilw.w       vi11, 0(vi1)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 isubiu      vi13, vi11, 6
+    nop                                 nop
+    nop                                 ibgez       vi13, L_26B0
+    nop                                 nop
+    nop                                 iaddiu      vi2, vi0, 0xB6
+    nop                                 iaddiu      vi3, vi0, 0xED
+    nop                                 iaddiu      vi4, vi0, 0x62
+    nop                                 iaddiu      vi5, vi0, 0x99
+    nop                                 iaddiu      vi6, vi0, 6
+    nop                                 iadd        vi7, vi0, vi11
+    nop                                 iaddiu      vi8, vi0, 6
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 1
+    nop                                 b           L_26F8
+    nop                                 nop
+
+L_26B0:
+    nop                                 iaddiu      vi2, vi0, 0xED
+    nop                                 iaddiu      vi3, vi0, 0xB6
+    nop                                 iaddiu      vi4, vi0, 0x99
+    nop                                 iaddiu      vi5, vi0, 0x62
+    nop                                 iadd        vi6, vi0, vi11
+    nop                                 iaddiu      vi7, vi0, 6
+    nop                                 iaddiu      vi8, vi0, 1
+    nop                                 bal         vi15, L_2728
+    nop                                 iaddiu      vi10, vi0, 6
+
+L_26F8:
+    nop                                 ilw.y       vi15, 0x384(vi0)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 jr          vi15
+    nop                                 nop
+    .endmpg
+    .mpg
+
+L_2728:
+    nop                                 lq.xyzw     vf8, 0(vi2)
+    nop                                 lq.xyzw     vf9, 0(vi3)
+    nop                                 lq.xyzw     vf10, 0(vi4)
+    nop                                 lq.xyzw     vf11, 0(vi5)
+    mulax.xyzw  acc, vf1, vf8x          lq.xyzw     vf7, 6(vi0)
+    madday.xyzw acc, vf2, vf8y          nop
+    maddaz.xyzw acc, vf3, vf8z          nop
+    maddw.xyzw  vf12, vf4, vf8w         nop
+    mulax.xyzw  acc, vf1, vf9x          nop
+    madday.xyzw acc, vf2, vf9y          nop
+    maddaz.xyzw acc, vf3, vf9z          nop
+    maddw.xyzw  vf13, vf4, vf9w         div         q, vf0w, vf12w
+    sub.xyzw    vf18, vf0, vf0          iaddi       vi9, vi0, -1
+    nop                                 isub        vi6, vi6, vi7
+    nop                                 iadd        vi2, vi2, vi8
+    nop                                 iadd        vi3, vi3, vi10
+    addw.xyzw   vf18, vf18, vf0w        iadd        vi4, vi4, vi8
+    nop                                 iadd        vi5, vi5, vi10
+    mulq.xyzw   vf14, vf12, q           lq.xyzw     vf8, 0(vi2)
+    mulq.xyzw   vf15, vf10, q           lq.xyzw     vf10, 0(vi4)
+    clipw.xyz   vf12, vf12w             nop
+    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf13w
+    madd.xyzw   vf14, vf14, vf5         iadd        vi2, vi2, vi8
+    mulax.xyzw  acc, vf1, vf8x          iadd        vi4, vi4, vi8
+    madday.xyzw acc, vf2, vf8y          nop
+    maddaz.xyzw acc, vf3, vf8z          nop
+    ftoi4.xyz   vf14, vf14              nop
+    maddw.xyzw  vf12, vf4, vf8w         mfir.w      vf14, vi9
+    mulq.xyzw   vf16, vf13, q           lq.xyzw     vf9, 0(vi3)
+    mulq.xyzw   vf17, vf11, q           lq.xyzw     vf11, 0(vi5)
+    clipw.xyz   vf13, vf13w             sqi.xyzw    vf15, (vi12++)
+    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf12w
+    madd.xyzw   vf16, vf16, vf5         sqi.xyzw    vf7, (vi12++)
+    mulax.xyzw  acc, vf1, vf9x          sqi.xyzw    vf14, (vi12++)
+    madday.xyzw acc, vf2, vf9y          isubiu      vi7, vi7, 1
+    maddaz.xyzw acc, vf3, vf9z          iadd        vi3, vi3, vi10
+    ftoi4.xyz   vf16, vf16              iadd        vi5, vi5, vi10
+    maddw.xyzw  vf13, vf4, vf9w         mfir.w      vf16, vi9
+    nop                                 nop
+    nop                                 sqi.xyzw    vf17, (vi12++)
+    nop                                 sqi.xyzw    vf7, (vi12++)
+    nop                                 sqi.xyzw    vf16, (vi12++)
+
+L_2878:
+    mulq.xyzw   vf14, vf12, q           lq.xyzw     vf8, 0(vi2)
+    mulq.xyzw   vf15, vf10, q           lq.xyzw     vf10, 0(vi4)
+    clipw.xyz   vf12, vf12w             nop
+    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf13w
+    madd.xyzw   vf14, vf14, vf5         iadd        vi2, vi2, vi8
+    mulax.xyzw  acc, vf1, vf8x          iadd        vi4, vi4, vi8
+    madday.xyzw acc, vf2, vf8y          isubiu      vi7, vi7, 1
+    maddaz.xyzw acc, vf3, vf8z          fcand       vi1, 0x3FFFF
+    ftoi4.xyzw  vf14, vf14              ibne        vi1, vi0, L_2A60
+    maddw.xyzw  vf12, vf4, vf8w         nop
+
+L_28C8:
+    mulq.xyzw   vf16, vf13, q           lq.xyzw     vf9, 0(vi3)
+    mulq.xyzw   vf17, vf11, q           lq.xyzw     vf11, 0(vi5)
+    clipw.xyz   vf13, vf13w             sqi.xyzw    vf15, (vi12++)
+    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf12w
+    madd.xyzw   vf16, vf16, vf5         sqi.xyzw    vf7, (vi12++)
+    mulax.xyzw  acc, vf1, vf9x          sqi.xyzw    vf14, (vi12++)
+    madday.xyzw acc, vf2, vf9y          iadd        vi3, vi3, vi10
+    maddaz.xyzw acc, vf3, vf9z          iadd        vi5, vi5, vi10
+    ftoi4.xyzw  vf16, vf16              fcand       vi1, 0x3FFFF
+    maddw.xyzw  vf13, vf4, vf9w         ibne        vi1, vi0, L_2C10
+    nop                                 sqi.xyzw    vf17, (vi12++)
+
+L_2920:
+    nop                                 sqi.xyzw    vf7, (vi12++)
+    nop                                 ibgtz       vi7, L_2878
+    nop                                 sqi.xyzw    vf16, (vi12++)
+    nop                                 ibeq        vi6, vi0, L_2A50
+    nop                                 nop
+    mulq.xyzw   vf14, vf12, q           lq.xyzw     vf8, 0(vi2)
+    mulq.xyzw   vf15, vf10, q           lq.xyzw     vf10, 0(vi4)
+    clipw.xyz   vf12, vf12w             nop
+    mula.xyzw   acc, vf18, vf6          nop
+    madd.xyzw   vf14, vf14, vf5         nop
+    mulax.xyzw  acc, vf1, vf8x          nop
+    madday.xyzw acc, vf2, vf8y          nop
+    maddaz.xyzw acc, vf3, vf8z          fcand       vi1, 0x3FFFF
+    ftoi4.xyzw  vf14, vf14              ibne        vi1, vi0, L_2DC0
+    maddw.xyzw  vf12, vf4, vf8w         nop
+
+L_2998:
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 div         q, vf0w, vf12w
+    nop                                 sqi.xyzw    vf15, (vi12++)
+    nop                                 sqi.xyzw    vf7, (vi12++)
+    nop                                 sqi.xyzw    vf14, (vi12++)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    mulq.xyzw   vf14, vf12, q           nop
+    mulq.xyzw   vf15, vf10, q           nop
+    clipw.xyz   vf12, vf12w             nop
+    mula.xyzw   acc, vf18, vf6          nop
+    madd.xyzw   vf14, vf14, vf5         nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 fcand       vi1, 0x3FFFF
+    ftoi4.xyzw  vf14, vf14              ibne        vi1, vi0, L_2F50
+    nop                                 nop
+
+L_2A38:
+    nop                                 sqi.xyzw    vf15, (vi12++)
+    nop                                 sqi.xyzw    vf7, (vi12++)
+    nop                                 sqi.xyzw    vf14, (vi12++)
+
+L_2A50:
+    nop                                 jr          vi15
+    nop                                 nop
+
+L_2A60:
+    nop                                 mfir.w      vf14, vi9
+    nop                                 fcor        vi1, 0xFEFBEF
+    nop                                 ibne        vi1, vi0, L_28C8
+    nop                                 fcor        vi1, 0xFDF7DF
+    nop                                 ibne        vi1, vi0, L_28C8
+    nop                                 fcor        vi1, 0xFF7DF7
+    nop                                 ibne        vi1, vi0, L_28C8
+    nop                                 fcor        vi1, 0xFFBEFB
+    nop                                 ibne        vi1, vi0, L_28C8
+    nop                                 fcor        vi1, 0xFFDF7D
+    nop                                 ibne        vi1, vi0, L_28C8
+    nop                                 fcor        vi1, 0xFFEFBE
+    nop                                 ibne        vi1, vi0, L_28C8
+    nop                                 nop
+    nop                                 isub        vi13, vi2, vi8
+    nop                                 isub        vi13, vi13, vi8
+    nop                                 isub        vi14, vi4, vi8
+    nop                                 isub        vi14, vi14, vi8
+    nop                                 lq.xyzw     vf22, 0(vi13)
+    nop                                 lq.xyzw     vf25, 0(vi14)
+    nop                                 isub        vi13, vi13, vi8
+    nop                                 isub        vi14, vi14, vi8
+    mulax.xyzw  acc, vf1, vf22x         lq.xyzw     vf20, 0(vi13)
+    madday.xyzw acc, vf2, vf22y         lq.xyzw     vf23, 0(vi14)
+    maddaz.xyzw acc, vf3, vf22z         isub        vi13, vi3, vi10
+    maddw.xyzw  vf31, vf4, vf22w        isub        vi13, vi13, vi10
+    mulax.xyzw  acc, vf1, vf20x         isub        vi14, vi5, vi10
+    madday.xyzw acc, vf2, vf20y         isub        vi14, vi14, vi10
+    maddaz.xyzw acc, vf3, vf20z         lq.xyzw     vf21, 0(vi13)
+    maddw.xyzw  vf29, vf4, vf20w        lq.xyzw     vf24, 0(vi14)
+    itof0.xyzw  vf26, vf7               mfir.y      vf19, vi10
+    nop                                 mfir.w      vf19, vi15
+    mulax.xyzw  acc, vf1, vf21x         mfir.x      vf19, vi9
+    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
+    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
+    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
+    nop                                 sq.xyzw     vf29, 0(vi10)
+    nop                                 sq.xyzw     vf23, 1(vi10)
+    nop                                 sq.xyzw     vf26, 2(vi10)
+    nop                                 sq.xyzw     vf30, 3(vi10)
+    nop                                 sq.xyzw     vf24, 4(vi10)
+    nop                                 sq.xyzw     vf26, 5(vi10)
+    nop                                 sq.xyzw     vf31, 6(vi10)
+    nop                                 sq.xyzw     vf25, 7(vi10)
+    nop                                 sq.xyzw     vf26, 8(vi10)
+    nop                                 b           L_30D0
+    nop                                 iaddiu      vi14, vi0, 0x57B
+    nop                                 div         q, vf0w, vf13w
+    clipw.xyz   vf30, vf30w             mtir        vi9, vf19x
+    clipw.xyz   vf31, vf31w             mtir        vi10, vf19y
+    nop                                 mtir        vi12, vf19z
+    nop                                 mtir        vi15, vf19w
+    nop                                 b           L_28C8
+    nop                                 nop
+
+L_2C10:
+    nop                                 mfir.w      vf16, vi9
+    nop                                 fcor        vi1, 0xFEFBEF
+    nop                                 ibne        vi1, vi0, L_2920
+    nop                                 fcor        vi1, 0xFDF7DF
+    nop                                 ibne        vi1, vi0, L_2920
+    nop                                 fcor        vi1, 0xFF7DF7
+    nop                                 ibne        vi1, vi0, L_2920
+    nop                                 fcor        vi1, 0xFFBEFB
+    nop                                 ibne        vi1, vi0, L_2920
+    nop                                 fcor        vi1, 0xFFDF7D
+    nop                                 ibne        vi1, vi0, L_2920
+    nop                                 fcor        vi1, 0xFFEFBE
+    nop                                 ibne        vi1, vi0, L_2920
+    nop                                 nop
+    nop                                 isub        vi13, vi3, vi10
+    nop                                 isub        vi13, vi13, vi10
+    nop                                 isub        vi14, vi5, vi10
+    nop                                 isub        vi14, vi14, vi10
+    nop                                 lq.xyzw     vf22, 0(vi13)
+    nop                                 lq.xyzw     vf25, 0(vi14)
+    nop                                 isub        vi13, vi13, vi10
+    nop                                 isub        vi14, vi14, vi10
+    mulax.xyzw  acc, vf1, vf22x         lq.xyzw     vf20, 0(vi13)
+    madday.xyzw acc, vf2, vf22y         lq.xyzw     vf23, 0(vi14)
+    maddaz.xyzw acc, vf3, vf22z         isub        vi13, vi2, vi8
+    maddw.xyzw  vf31, vf4, vf22w        isub        vi13, vi13, vi8
+    mulax.xyzw  acc, vf1, vf20x         isub        vi14, vi4, vi8
+    madday.xyzw acc, vf2, vf20y         isub        vi14, vi14, vi8
+    maddaz.xyzw acc, vf3, vf20z         lq.xyzw     vf21, 0(vi13)
+    maddw.xyzw  vf29, vf4, vf20w        lq.xyzw     vf24, 0(vi14)
+    itof0.xyzw  vf26, vf7               mfir.y      vf19, vi10
+    nop                                 mfir.w      vf19, vi15
+    mulax.xyzw  acc, vf1, vf21x         mfir.x      vf19, vi9
+    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
+    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
+    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
+    nop                                 sq.xyzw     vf29, 0(vi10)
+    nop                                 sq.xyzw     vf23, 1(vi10)
+    nop                                 sq.xyzw     vf26, 2(vi10)
+    nop                                 sq.xyzw     vf30, 3(vi10)
+    nop                                 sq.xyzw     vf24, 4(vi10)
+    nop                                 sq.xyzw     vf26, 5(vi10)
+    nop                                 sq.xyzw     vf31, 6(vi10)
+    nop                                 sq.xyzw     vf25, 7(vi10)
+    nop                                 sq.xyzw     vf26, 8(vi10)
+    nop                                 b           L_30D0
+    nop                                 iaddiu      vi14, vi0, 0x5B1
+    nop                                 div         q, vf0w, vf12w
+    clipw.xyz   vf30, vf30w             mtir        vi9, vf19x
+    clipw.xyz   vf31, vf31w             mtir        vi10, vf19y
+    nop                                 mtir        vi12, vf19z
+    nop                                 mtir        vi15, vf19w
+    nop                                 b           L_2920
+    nop                                 nop
+
+L_2DC0:
+    nop                                 mfir.w      vf14, vi9
+    nop                                 fcor        vi1, 0xFEFBEF
+    nop                                 ibne        vi1, vi0, L_2998
+    nop                                 fcor        vi1, 0xFDF7DF
+    nop                                 ibne        vi1, vi0, L_2998
+    nop                                 fcor        vi1, 0xFF7DF7
+    nop                                 ibne        vi1, vi0, L_2998
+    nop                                 fcor        vi1, 0xFFBEFB
+    nop                                 ibne        vi1, vi0, L_2998
+    nop                                 fcor        vi1, 0xFFDF7D
+    nop                                 ibne        vi1, vi0, L_2998
+    nop                                 fcor        vi1, 0xFFEFBE
+    nop                                 ibne        vi1, vi0, L_2998
+    nop                                 nop
+    nop                                 isub        vi13, vi2, vi8
+    nop                                 isub        vi14, vi4, vi8
+    nop                                 lq.xyzw     vf22, 0(vi13)
+    nop                                 lq.xyzw     vf25, 0(vi14)
+    nop                                 isub        vi13, vi13, vi8
+    nop                                 isub        vi14, vi14, vi8
+    mulax.xyzw  acc, vf1, vf22x         lq.xyzw     vf20, 0(vi13)
+    madday.xyzw acc, vf2, vf22y         lq.xyzw     vf23, 0(vi14)
+    maddaz.xyzw acc, vf3, vf22z         isub        vi13, vi3, vi10
+    maddw.xyzw  vf31, vf4, vf22w        isub        vi13, vi13, vi10
+    mulax.xyzw  acc, vf1, vf20x         isub        vi14, vi5, vi10
+    madday.xyzw acc, vf2, vf20y         isub        vi14, vi14, vi10
+    maddaz.xyzw acc, vf3, vf20z         lq.xyzw     vf21, 0(vi13)
+    maddw.xyzw  vf29, vf4, vf20w        lq.xyzw     vf24, 0(vi14)
+    itof0.xyzw  vf26, vf7               mfir.y      vf19, vi10
+    nop                                 mfir.w      vf19, vi15
+    mulax.xyzw  acc, vf1, vf21x         mfir.x      vf19, vi9
+    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
+    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
+    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
+    nop                                 sq.xyzw     vf29, 0(vi10)
+    nop                                 sq.xyzw     vf23, 1(vi10)
+    nop                                 sq.xyzw     vf26, 2(vi10)
+    nop                                 sq.xyzw     vf30, 3(vi10)
+    nop                                 sq.xyzw     vf24, 4(vi10)
+    nop                                 sq.xyzw     vf26, 5(vi10)
+    nop                                 sq.xyzw     vf31, 6(vi10)
+    nop                                 sq.xyzw     vf25, 7(vi10)
+    nop                                 sq.xyzw     vf26, 8(vi10)
+    nop                                 b           L_30D0
+    nop                                 iaddiu      vi14, vi0, 0x5E5
+    .endmpg
+    .mpg
+    clipw.xyz   vf30, vf30w             mtir        vi9, vf19x
+    clipw.xyz   vf31, vf31w             mtir        vi10, vf19y
+    nop                                 mtir        vi12, vf19z
+    nop                                 b           L_2998
+    nop                                 mtir        vi15, vf19w
+
+L_2F50:
+    nop                                 mfir.w      vf14, vi9
+    nop                                 fcor        vi1, 0xFEFBEF
+    nop                                 ibne        vi1, vi0, L_2A38
+    nop                                 fcor        vi1, 0xFDF7DF
+    nop                                 ibne        vi1, vi0, L_2A38
+    nop                                 fcor        vi1, 0xFF7DF7
+    nop                                 ibne        vi1, vi0, L_2A38
+    nop                                 fcor        vi1, 0xFFBEFB
+    nop                                 ibne        vi1, vi0, L_2A38
+    nop                                 fcor        vi1, 0xFFDF7D
+    nop                                 ibne        vi1, vi0, L_2A38
+    nop                                 fcor        vi1, 0xFFEFBE
+    nop                                 ibne        vi1, vi0, L_2A38
+    nop                                 nop
+    nop                                 lq.xyzw     vf22, 0(vi2)
+    nop                                 lq.xyzw     vf25, 0(vi4)
+    nop                                 isub        vi13, vi2, vi8
+    nop                                 isub        vi14, vi4, vi8
+    mulax.xyzw  acc, vf1, vf22x         lq.xyzw     vf21, 0(vi13)
+    madday.xyzw acc, vf2, vf22y         lq.xyzw     vf24, 0(vi14)
+    maddaz.xyzw acc, vf3, vf22z         isub        vi13, vi3, vi10
+    maddw.xyzw  vf31, vf4, vf22w        isub        vi13, vi13, vi10
+    mulax.xyzw  acc, vf1, vf21x         isub        vi14, vi5, vi10
+    madday.xyzw acc, vf2, vf21y         isub        vi14, vi14, vi10
+    maddaz.xyzw acc, vf3, vf21z         lq.xyzw     vf20, 0(vi13)
+    maddw.xyzw  vf30, vf4, vf21w        lq.xyzw     vf23, 0(vi14)
+    itof0.xyzw  vf26, vf7               mfir.y      vf19, vi10
+    nop                                 mfir.w      vf19, vi15
+    mulax.xyzw  acc, vf1, vf20x         mfir.x      vf19, vi9
+    madday.xyzw acc, vf2, vf20y         mfir.z      vf19, vi12
+    maddaz.xyzw acc, vf3, vf20z         iaddiu      vi10, vi0, 0x13A
+    maddw.xyzw  vf29, vf4, vf20w        iaddiu      vi15, vi0, 9
+    nop                                 sq.xyzw     vf30, 3(vi10)
+    nop                                 sq.xyzw     vf24, 4(vi10)
+    nop                                 sq.xyzw     vf26, 5(vi10)
+    nop                                 sq.xyzw     vf29, 0(vi10)
+    nop                                 sq.xyzw     vf23, 1(vi10)
+    nop                                 sq.xyzw     vf26, 2(vi10)
+    nop                                 sq.xyzw     vf31, 6(vi10)
+    nop                                 sq.xyzw     vf25, 7(vi10)
+    nop                                 sq.xyzw     vf26, 8(vi10)
+    nop                                 b           L_30D0
+    nop                                 iaddiu      vi14, vi0, 0x615
+    clipw.xyz   vf30, vf30w             mtir        vi9, vf19x
+    clipw.xyz   vf31, vf31w             mtir        vi10, vf19y
+    nop                                 mtir        vi12, vf19z
+    nop                                 b           L_2A38
+    nop                                 mtir        vi15, vf19w
+    .endmpg
+    .mpg
+
+L_30D0:
+    nop                                 iaddiu      vi12, vi0, 0x13A
+    nop                                 iaddi       vi11, vi12, 6
+    nop                                 lq.xyzw     vf20, 0(vi11)
+    nop                                 lq.xyzw     vf21, 0(vi12)
+    nop                                 iadd        vi13, vi0, vi15
+    nop                                 iaddiu      vi10, vi0, 0x155
+    clipw.xyz   vf20, vf20w             nop
+
+L_3108:
+    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
+    nop                                 lq.xyzw     vf24, 1(vi11)
+    nop                                 lq.xyzw     vf28, 2(vi12)
+    nop                                 lq.xyzw     vf29, 2(vi11)
+    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
+    addw.z      vf23, vf20, vf20w       fcor        vi1, 0xFFF7DF
+    addw.z      vf25, vf21, vf21w       ibne        vi1, vi0, L_31E8
+    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x820
+    addz.w      vf27, vf22, vf22z       ibeq        vi1, vi0, L_31C8
+    nop                                 fcand       vi1, 0x800
+    nop                                 ibne        vi1, vi0, L_3188
+    nop                                 nop
+    nop                                 div         q, vf23z, vf27w
+    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
+    mulaw.xyzw  acc, vf20, vf0w         b           L_31A0
+    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
+
+L_3188:
+    sub.xyzw    vf29, vf29, vf28        div         q, vf25z, vf27w
+    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
+    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
+
+L_31A0:
+    msubq.xyzw  vf21, vf22, q           waitq
+    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
+    msubq.xy    vf26, vf24, q           nop
+    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
+    msubq.xyzw  vf28, vf29, q           nop
+
+L_31C8:
+    nop                                 iaddiu      vi10, vi10, 3
+    nop                                 sqi.xyzw    vf21, (vi9++)
+    nop                                 sqi.xyzw    vf26, (vi9++)
+    nop                                 sqi.xyzw    vf28, (vi9++)
+
+L_31E8:
+    nop                                 lq.xyzw     vf20, 0(vi12)
+    nop                                 lq.xyzw     vf21, 3(vi12)
+    nop                                 iaddi       vi13, vi13, -3
+    nop                                 iaddiu      vi11, vi12, 0
+    nop                                 ibne        vi13, vi0, L_3108
+    nop                                 iaddiu      vi12, vi12, 3
+    nop                                 iaddi       vi11, vi10, -3
+    nop                                 iaddiu      vi12, vi0, 0x155
+    nop                                 lq.xyzw     vf20, 0(vi11)
+    nop                                 lq.xyzw     vf21, 0(vi12)
+    nop                                 isubiu      vi13, vi10, 0x155
+    nop                                 iaddiu      vi10, vi0, 0x13A
+    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
+
+L_3250:
+    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
+    nop                                 lq.xyzw     vf24, 1(vi11)
+    nop                                 lq.xyzw     vf28, 2(vi12)
+    nop                                 lq.xyzw     vf29, 2(vi11)
+    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
+    addw.x      vf23, vf20, vf20w       fcor        vi1, 0xFFFF7D
+    addw.x      vf25, vf21, vf21w       ibne        vi1, vi0, L_3330
+    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x82
+    addx.w      vf27, vf22, vf22x       ibeq        vi1, vi0, L_3310
+    nop                                 fcand       vi1, 0x80
+    nop                                 ibne        vi1, vi0, L_32D0
+    nop                                 nop
+    nop                                 div         q, vf23x, vf27w
+    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
+    mulaw.xyzw  acc, vf20, vf0w         b           L_32E8
+    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
+
+L_32D0:
+    sub.xyzw    vf29, vf29, vf28        div         q, vf25x, vf27w
+    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
+    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
+
+L_32E8:
+    msubq.xyzw  vf21, vf22, q           waitq
+    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
+    msubq.xy    vf26, vf24, q           nop
+    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
+    msubq.xyzw  vf28, vf29, q           nop
+
+L_3310:
+    nop                                 iaddiu      vi10, vi10, 3
+    nop                                 sqi.xyzw    vf21, (vi9++)
+    nop                                 sqi.xyzw    vf26, (vi9++)
+    nop                                 sqi.xyzw    vf28, (vi9++)
+
+L_3330:
+    nop                                 lq.xyzw     vf20, 0(vi12)
+    nop                                 lq.xyzw     vf21, 3(vi12)
+    nop                                 iaddi       vi13, vi13, -3
+    nop                                 iaddiu      vi11, vi12, 0
+    nop                                 ibne        vi13, vi0, L_3250
+    nop                                 iaddiu      vi12, vi12, 3
+    nop                                 iaddi       vi11, vi10, -3
+    nop                                 iaddiu      vi12, vi0, 0x13A
+    nop                                 lq.xyzw     vf20, 0(vi11)
+    nop                                 lq.xyzw     vf21, 0(vi12)
+    nop                                 isubiu      vi13, vi10, 0x13A
+    nop                                 iaddiu      vi10, vi0, 0x155
+    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
+
+L_3398:
+    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
+    nop                                 lq.xyzw     vf24, 1(vi11)
+    nop                                 lq.xyzw     vf28, 2(vi12)
+    nop                                 lq.xyzw     vf29, 2(vi11)
+    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
+    subw.x      vf23, vf20, vf20w       fcor        vi1, 0xFFFFBE
+    subw.x      vf25, vf21, vf21w       ibne        vi1, vi0, L_3478
+    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x41
+    subx.w      vf27, vf22, vf22x       ibeq        vi1, vi0, L_3458
+    nop                                 fcand       vi1, 0x40
+    nop                                 ibne        vi1, vi0, L_3418
+    nop                                 nop
+    nop                                 div         q, vf23x, vf27w
+    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
+    mulaw.xyzw  acc, vf20, vf0w         b           L_3430
+    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
+
+L_3418:
+    sub.xyzw    vf29, vf29, vf28        div         q, vf25x, vf27w
+    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
+    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
+
+L_3430:
+    maddq.xyzw  vf21, vf22, q           waitq
+    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
+    maddq.xy    vf26, vf24, q           nop
+    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
+    maddq.xyzw  vf28, vf29, q           nop
+
+L_3458:
+    nop                                 iaddiu      vi10, vi10, 3
+    nop                                 sqi.xyzw    vf21, (vi9++)
+    nop                                 sqi.xyzw    vf26, (vi9++)
+    nop                                 sqi.xyzw    vf28, (vi9++)
+
+L_3478:
+    nop                                 lq.xyzw     vf20, 0(vi12)
+    nop                                 lq.xyzw     vf21, 3(vi12)
+    nop                                 iaddi       vi13, vi13, -3
+    nop                                 iaddiu      vi11, vi12, 0
+    nop                                 ibne        vi13, vi0, L_3398
+    nop                                 iaddiu      vi12, vi12, 3
+    nop                                 iaddi       vi11, vi10, -3
+    nop                                 iaddiu      vi12, vi0, 0x155
+    nop                                 lq.xyzw     vf20, 0(vi11)
+    nop                                 lq.xyzw     vf21, 0(vi12)
+    nop                                 isubiu      vi13, vi10, 0x155
+    nop                                 iaddiu      vi10, vi0, 0x13A
+    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
+
+L_34E0:
+    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
+    nop                                 lq.xyzw     vf24, 1(vi11)
+    nop                                 lq.xyzw     vf28, 2(vi12)
+    nop                                 lq.xyzw     vf29, 2(vi11)
+    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
+    subw.y      vf23, vf20, vf20w       fcor        vi1, 0xFFFEFB
+    subw.y      vf25, vf21, vf21w       ibne        vi1, vi0, L_35C0
+    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x104
+    suby.w      vf27, vf22, vf22y       ibeq        vi1, vi0, L_35A0
+    nop                                 fcand       vi1, 0x100
+    nop                                 ibne        vi1, vi0, L_3560
+    nop                                 nop
+    nop                                 div         q, vf23y, vf27w
+    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
+    mulaw.xyzw  acc, vf20, vf0w         b           L_3578
+    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
+
+L_3560:
+    sub.xyzw    vf29, vf29, vf28        div         q, vf25y, vf27w
+    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
+    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
+
+L_3578:
+    maddq.xyzw  vf21, vf22, q           waitq
+    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
+    maddq.xy    vf26, vf24, q           nop
+    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
+    maddq.xyzw  vf28, vf29, q           nop
+
+L_35A0:
+    nop                                 iaddiu      vi10, vi10, 3
+    nop                                 sqi.xyzw    vf21, (vi9++)
+    nop                                 sqi.xyzw    vf26, (vi9++)
+    nop                                 sqi.xyzw    vf28, (vi9++)
+
+L_35C0:
+    nop                                 lq.xyzw     vf20, 0(vi12)
+    nop                                 lq.xyzw     vf21, 3(vi12)
+    nop                                 iaddi       vi13, vi13, -3
+    nop                                 iaddiu      vi11, vi12, 0
+    nop                                 ibne        vi13, vi0, L_34E0
+    nop                                 iaddiu      vi12, vi12, 3
+    nop                                 iaddi       vi11, vi10, -3
+    nop                                 iaddiu      vi12, vi0, 0x13A
+    nop                                 lq.xyzw     vf20, 0(vi11)
+    nop                                 lq.xyzw     vf21, 0(vi12)
+    nop                                 isubiu      vi13, vi10, 0x13A
+    nop                                 iaddiu      vi10, vi0, 0x155
+    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
+
+L_3628:
+    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
+    nop                                 lq.xyzw     vf24, 1(vi11)
+    nop                                 lq.xyzw     vf28, 2(vi12)
+    nop                                 lq.xyzw     vf29, 2(vi11)
+    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
+    addw.y      vf23, vf20, vf20w       fcor        vi1, 0xFFFDF7
+    addw.y      vf25, vf21, vf21w       ibne        vi1, vi0, L_3708
+    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x208
+    addy.w      vf27, vf22, vf22y       ibeq        vi1, vi0, L_36E8
+    nop                                 fcand       vi1, 0x200
+    nop                                 ibne        vi1, vi0, L_36A8
+    nop                                 nop
+    nop                                 div         q, vf23y, vf27w
+    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
+    mulaw.xyzw  acc, vf20, vf0w         b           L_36C0
+    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
+
+L_36A8:
+    sub.xyzw    vf29, vf29, vf28        div         q, vf25y, vf27w
+    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
+    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
+
+L_36C0:
+    msubq.xyzw  vf21, vf22, q           waitq
+    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
+    msubq.xy    vf26, vf24, q           nop
+    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
+    msubq.xyzw  vf28, vf29, q           nop
+
+L_36E8:
+    nop                                 iaddiu      vi10, vi10, 3
+    nop                                 sqi.xyzw    vf21, (vi9++)
+    nop                                 sqi.xyzw    vf26, (vi9++)
+    nop                                 sqi.xyzw    vf28, (vi9++)
+
+L_3708:
+    nop                                 lq.xyzw     vf20, 0(vi12)
+    nop                                 lq.xyzw     vf21, 3(vi12)
+    nop                                 iaddi       vi13, vi13, -3
+    nop                                 iaddiu      vi11, vi12, 0
+    nop                                 ibne        vi13, vi0, L_3628
+    nop                                 iaddiu      vi12, vi12, 3
+    nop                                 iaddi       vi11, vi10, -3
+    nop                                 iaddiu      vi12, vi0, 0x155
+    nop                                 lq.xyzw     vf20, 0(vi11)
+    nop                                 lq.xyzw     vf21, 0(vi12)
+    nop                                 isubiu      vi13, vi10, 0x155
+    nop                                 iaddiu      vi10, vi0, 0x13A
+    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
+
+L_3770:
+    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
+    nop                                 lq.xyzw     vf24, 1(vi11)
+    nop                                 lq.xyzw     vf28, 2(vi12)
+    nop                                 lq.xyzw     vf29, 2(vi11)
+    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
+    subw.z      vf23, vf20, vf20w       fcor        vi1, 0xFFFBEF
+    subw.z      vf25, vf21, vf21w       ibne        vi1, vi0, L_3850
+    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x410
+    subz.w      vf27, vf22, vf22z       ibeq        vi1, vi0, L_3830
+    nop                                 fcand       vi1, 0x400
+    nop                                 ibne        vi1, vi0, L_37F0
+    nop                                 nop
+    nop                                 div         q, vf23z, vf27w
+    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
+    mulaw.xyzw  acc, vf20, vf0w         b           L_3808
+    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
+
+L_37F0:
+    sub.xyzw    vf29, vf29, vf28        div         q, vf25z, vf27w
+    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
+    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
+
+L_3808:
+    maddq.xyzw  vf21, vf22, q           waitq
+    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
+    maddq.xy    vf26, vf24, q           nop
+    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
+    maddq.xyzw  vf28, vf29, q           nop
+
+L_3830:
+    nop                                 iaddiu      vi10, vi10, 3
+    nop                                 sqi.xyzw    vf21, (vi9++)
+    nop                                 sqi.xyzw    vf26, (vi9++)
+    nop                                 sqi.xyzw    vf28, (vi9++)
+
+L_3850:
+    nop                                 lq.xyzw     vf20, 0(vi12)
+    nop                                 lq.xyzw     vf21, 3(vi12)
+    nop                                 iaddi       vi13, vi13, -3
+    nop                                 iaddiu      vi11, vi12, 0
+    nop                                 ibne        vi13, vi0, L_3770
+    nop                                 iaddiu      vi12, vi12, 3
+    .endmpg
+    .mpg
+    nop                                 ilw.x       vi9, 0x139(vi0)
+    nop                                 isubiu      vi11, vi10, 0x13A
+    nop                                 ibeq        vi11, vi0, L_39D8
+    nop                                 nop
+    nop                                 isubiu      vi13, vi9, 0x2D4
+    nop                                 nop
+    nop                                 ibeq        vi13, vi0, L_38D8
+    nop                                 nop
+    nop                                 iaddiu      vi13, vi0, 0x2D4
+    nop                                 b           L_38E8
+    nop                                 isw.x       vi13, 0x139(vi0)
+
+L_38D8:
+    nop                                 iaddiu      vi13, vi0, 0x2F0
+    nop                                 isw.x       vi13, 0x139(vi0)
+
+L_38E8:
+    nop                                 iaddiu      vi11, vi0, 0x13A
+    nop                                 iaddiu      vi9, vi13, 1
+    nop                                 lq.xyzw     vf20, 0(vi11)
+    nop                                 lq.xyzw     vf21, 1(vi11)
+    nop                                 lq.xyzw     vf28, 2(vi11)
+    nop                                 lq.xyzw     vf22, 3(vi11)
+    nop                                 div         q, vf0w, vf20w
+    nop                                 nop
+    ftoi0.xyzw  vf29, vf28              nop
+    mulq.xyzw   vf23, vf20, q           waitq
+    mulq.xyzw   vf24, vf21, q           iaddiu      vi12, vi0, 0
+
+L_3940:
+    mula.xyzw   acc, vf18, vf6          lq.xyzw     vf21, 4(vi11)
+    madd.xyzw   vf25, vf23, vf5         div         q, vf0w, vf22w
+    nop                                 lq.xyzw     vf28, 5(vi11)
+    nop                                 move.xyzw   vf20, vf22
+    nop                                 iaddiu      vi11, vi11, 3
+    nop                                 lq.xyzw     vf22, 3(vi11)
+    ftoi4.xyzw  vf26, vf25              iaddiu      vi12, vi12, 1
+    nop                                 sqi.xyzw    vf24, (vi9++)
+    ftoi0.xyzw  vf29, vf28              sqi.xyzw    vf29, (vi9++)
+    mulq.xyzw   vf23, vf20, q           ibne        vi11, vi10, L_3940
+    mulq.xyzw   vf24, vf21, q           sqi.xyzw    vf26, (vi9++)
+    nop                                 iaddiu      vi11, vi0, 0x7FFF
+    nop                                 iaddiu      vi11, vi11, 1
+    nop                                 ior         vi11, vi12, vi11
+    nop                                 isw.x       vi11, 0(vi13)
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 xgkick      vi13
+
+L_39D8:
+    nop                                 jr          vi14
+    nop                                 nop
+    .endmpg
+    .enddma

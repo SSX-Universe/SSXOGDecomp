@@ -9,8 +9,8 @@
 // they are three files here.
 
 // The VU0 microprogram chains.
-extern char D_00277090[];
-extern char D_002777A0[];
+extern char gVu0Program[];
+extern char gVu0PatchSteps[];
 
 INCLUDE_ASM("render/vu0patch", uploadVu0BootProgram__17cPatchTessellator);
 #ifdef SKIP_ASM
@@ -18,7 +18,7 @@ void cPatchTessellator::uploadVu0BootProgram()
 {
     while (*reinterpret_cast<volatile unsigned int*>(0x10008000) & 0x100) {
     }
-    *reinterpret_cast<volatile unsigned int*>(0x10008030) = reinterpret_cast<unsigned int>(D_00277090);
+    *reinterpret_cast<volatile unsigned int*>(0x10008030) = reinterpret_cast<unsigned int>(gVu0Program);
     *reinterpret_cast<volatile unsigned int*>(0x10008020) = 0;
     *reinterpret_cast<volatile unsigned int*>(0x10008000) = 0x104;
     while (*reinterpret_cast<volatile unsigned int*>(0x10008000) & 0x100) {
@@ -33,7 +33,7 @@ void cPatchTessellator::uploadVu0GameProgram()
 {
     while (*reinterpret_cast<volatile unsigned int*>(0x10008000) & 0x100) {
     }
-    *reinterpret_cast<volatile unsigned int*>(0x10008030) = reinterpret_cast<unsigned int>(D_002777A0);
+    *reinterpret_cast<volatile unsigned int*>(0x10008030) = reinterpret_cast<unsigned int>(gVu0PatchSteps);
     *reinterpret_cast<volatile unsigned int*>(0x10008020) = 0;
     *reinterpret_cast<volatile unsigned int*>(0x10008000) = 0x104;
     while (*reinterpret_cast<volatile unsigned int*>(0x10008000) & 0x100) {

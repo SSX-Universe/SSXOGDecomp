@@ -358,8 +358,8 @@ segments:
       # --- Sony's SDK and the C runtime: not decompiled
       - [0x144a00, asm]
 
-      # --- .vutext (VU microprograms; raw bytes)
-      - [0x16b260, textbin, vutext]
+      # --- .vutext (VU microprograms: src/render/vu/vutext.vu, assembled by scripts/vuasm.py)
+      - [0x16b260, vu, vutext]
 
       # --- .data
       - [0x178900, data]

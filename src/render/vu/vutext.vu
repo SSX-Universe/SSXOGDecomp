@@ -1,0 +1,20 @@
+; The vector unit programs of the section .vutext, in retail's order. scripts/vuasm.py says how to read them.
+
+    .include "patch8x8.vu"
+    .include "patch6x6.vu"
+    .include "patch4x4.vu"
+    .include "patchmixed.vu"
+    .include "model.vu"
+    .include "modeltest.vu"
+    .include "character.vu"
+    .include "particle.vu"
+    .include "snow.vu"
+    .include "vu0.vu"
+
+    ; A lone tag, which nothing refers to.
+    .dma    end
+    .enddma
+
+    .include "vu0patchsteps.vu"
+
+    .space  0x90

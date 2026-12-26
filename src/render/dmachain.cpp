@@ -2,8 +2,8 @@
 #include "render/dmachain.h"
 
 // VU1 microprogram entry points.
-extern char D_130[];
-extern char D_1E0[];
+extern char Model_130[];
+extern char Model_1E0[];
 
 INCLUDE_ASM("render/dmachain", RebaseChainRefs__FPUl);
 #ifdef SKIP_ASM
@@ -53,8 +53,8 @@ INCLUDE_ASM("render/dmachain", fixupModelChain__FPUlii);
 // microprograms and is counted into the CNT block before it; any other REF tag is rebased onto the chain start.
 unsigned long* fixupModelChain(unsigned long* chain, int addrA, int addrB)
 {
-    unsigned int programA = reinterpret_cast<unsigned int>(D_130) >> 3;
-    unsigned int programB = reinterpret_cast<unsigned int>(D_1E0) >> 3;
+    unsigned int programA = reinterpret_cast<unsigned int>(Model_130) >> 3;
+    unsigned int programB = reinterpret_cast<unsigned int>(Model_1E0) >> 3;
     unsigned long* hdr = 0;
     unsigned long* tagPtr = chain;
     int done = 0;

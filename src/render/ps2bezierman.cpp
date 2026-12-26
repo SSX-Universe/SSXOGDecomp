@@ -10,14 +10,14 @@
 #ifdef SKIP_ASM
 // Descriptive names: the entry points of the four patch microprograms, by their byte address in VU1 memory. Each
 // program has its own labels: retail loads the address again for every table, where it is the same.
-extern int Patch4x4_0[] asm("D_0"), Patch4x4_28[] asm("D_28"), Patch4x4_50[] asm("D_50");
-extern int Patch4x4_68[] asm("D_68"), Patch4x4_80[] asm("D_80"), Patch4x4_E0[] asm("D_E0");
-extern int Patch6x6_0[] asm("D_0"), Patch6x6_28[] asm("D_28"), Patch6x6_50[] asm("D_50");
-extern int Patch6x6_68[] asm("D_68"), Patch6x6_80[] asm("D_80"), Patch6x6_E0[] asm("D_E0");
-extern int Patch8x8_0[] asm("D_0"), Patch8x8_28[] asm("D_28"), Patch8x8_50[] asm("D_50");
-extern int Patch8x8_68[] asm("D_68"), Patch8x8_80[] asm("D_80"), Patch8x8_E0[] asm("D_E0");
-extern int PatchMixed_0[] asm("D_0"), PatchMixed_28[] asm("D_28"), PatchMixed_50[] asm("D_50");
-extern int PatchMixed_68[] asm("D_68"), PatchMixed_80[] asm("D_80"), PatchMixed_180[] asm("D_180");
+extern int Patch4x4_0[], Patch4x4_28[], Patch4x4_50[];
+extern int Patch4x4_68[], Patch4x4_80[], Patch4x4_E0[];
+extern int Patch6x6_0[], Patch6x6_28[], Patch6x6_50[];
+extern int Patch6x6_68[], Patch6x6_80[], Patch6x6_E0[];
+extern int Patch8x8_0[], Patch8x8_28[], Patch8x8_50[];
+extern int Patch8x8_68[], Patch8x8_80[], Patch8x8_E0[];
+extern int PatchMixed_0[], PatchMixed_28[], PatchMixed_50[];
+extern int PatchMixed_68[], PatchMixed_80[], PatchMixed_180[];
 #define VU1_ADDRESS(label) (reinterpret_cast<unsigned int>(label) >> 3)
 // The entry points as MSCAL takes them, one table for each list.
 static unsigned int kPatch4x4Programs[6] = {

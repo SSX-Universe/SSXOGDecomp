@@ -1,0 +1,123 @@
+; A listing: not annotated yet.
+
+    .global gVu1Shader7Program
+gVu1Shader7Program:
+    .dma    ret
+    .vif    stcycl, 4, 4
+    .stmask 0x0
+    .vif    stmod, 0
+    .vif    base, 7
+    .vif    offset, 9
+    .mpg    0x0
+
+    .entry  Snow_0
+Snow_0:
+    nop                                 xtop        vi15
+    nop                                 lq.xyzw     vf5, 2(vi15)
+    nop                                 lq.xyzw     vf1, 0(vi0)
+    nop                                 lq.xyzw     vf2, 1(vi0)
+    nop                                 lq.xyzw     vf3, 2(vi0)
+    nop                                 lq.xyzw     vf4, 3(vi0)
+    mulax.xyzw  acc, vf1, vf5x          lq.xyzw     vf6, 3(vi15)
+    madday.xyzw acc, vf2, vf5y          lq.xyzw     vf13, 7(vi15)
+    maddaz.xyzw acc, vf3, vf5z          lq.xyzw     vf14, 8(vi15)
+    maddw.xyzw  vf23, vf4, vf5w         lq.xyzw     vf11, 5(vi0)
+    mulax.xyzw  acc, vf1, vf6x          lq.xyzw     vf5, 4(vi15)
+    madday.xyzw acc, vf2, vf6y          lq.xyzw     vf12, 4(vi0)
+    maddaz.xyzw acc, vf3, vf6z          lq.xyzw     vf27, 1(vi15)
+    maddw.xyzw  vf24, vf4, vf6w         lq.yz       vf28, 0(vi15)
+    mulax.xyzw  acc, vf1, vf5x          lq.xyzw     vf6, 5(vi15)
+    madday.xyzw acc, vf2, vf5y          lq.xyzw     vf29, 6(vi15)
+    maddaz.xyzw acc, vf3, vf5z          lq.xy       vf30, 6(vi0)
+    maddw.xyzw  vf25, vf4, vf5w         lq.xyzw     vf27, 1(vi15)
+    mulax.xyzw  acc, vf1, vf6x          iaddiu      vi10, vi0, 0x19
+    madday.xyzw acc, vf2, vf6y          iaddiu      vi11, vi0, 0x209
+    maddaz.xyzw acc, vf3, vf6z          iaddiu      vi12, vi10, 1
+    maddw.xyzw  vf26, vf4, vf6w         iaddiu      vi13, vi0, 0
+    sub.zw      vf30, vf30, vf30        iaddiu      vi14, vi0, 0x63
+    ftoi0.xyzw  vf29, vf29              ilw.x       vi9, 0(vi15)
+    nop                                 rinit       r, vf27x
+    mulaw.xyzw  acc, vf23, vf0w         rnext.x     vf27, r
+    maddax.xyzw acc, vf24, vf27x        rinit       r, vf27z
+    nop                                 rnext.z     vf27, r
+    maddaz.xyzw acc, vf25, vf27z        rinit       r, vf27w
+    nop                                 rnext.w     vf27, r
+    maddw.xyzw  vf20, vf26, vf27w       rinit       r, vf27y
+    mulaw.y     acc, vf28, vf0w         rnext.y     vf27, r
+    maddz.y     vf21, vf27, vf28z       nop
+    nop                                 nop
+    clipw.xyz   vf20, vf20w             div         q, vf0w, vf20w
+    nop                                 nop
+    muly.xyzw   vf21, vf30, vf21y       nop
+    nop                                 mr32.z      vf13, vf0
+    nop                                 mr32.z      vf14, vf0
+    nop                                 fcand       vi1, 0x3F
+    sub.xyzw    vf8, vf20, vf21         nop
+    add.xyzw    vf9, vf20, vf21         nop
+
+L_0150:
+    mulaw.xyzw  acc, vf23, vf0w         rnext.x     vf27, r
+    maddax.xyzw acc, vf24, vf27x        rinit       r, vf27z
+    mulq.xyzw   vf8, vf8, q             rnext.z     vf27, r
+    mulq.xyzw   vf9, vf9, q             rinit       r, vf27w
+    maddaz.xyzw acc, vf25, vf27z        rnext.w     vf27, r
+    maddw.xyzw  vf20, vf26, vf27w       rinit       r, vf27y
+    mulaw.xyzw  acc, vf11, vf0w         rnext.y     vf27, r
+    madd.xyzw   vf8, vf8, vf12          nop
+    mulaw.xyzw  acc, vf11, vf0w         ibne        vi1, vi0, L_0298
+    madd.xyzw   vf9, vf9, vf12          div         q, vf0w, vf20w
+    mulaw.y     acc, vf28, vf0w         iaddiu      vi12, vi12, 5
+    ftoi4.xyzw  vf8, vf8                iaddiu      vi13, vi13, 1
+    maddz.y     vf21, vf27, vf28z       sq.xyzw     vf29, -4(vi12)
+    ftoi4.xyzw  vf9, vf9                sq.xyzw     vf13, -5(vi12)
+    clipw.xyz   vf20, vf20w             sq.xyzw     vf14, -2(vi12)
+    nop                                 sq.xyzw     vf8, -3(vi12)
+    muly.xyzw   vf21, vf30, vf21y       ibne        vi13, vi14, L_0228
+    nop                                 sq.xyzw     vf9, -1(vi12)
+    nop                                 iaddiu      vi3, vi13, 0x4000
+    nop                                 iaddiu      vi3, vi3, 0x4000
+    nop                                 isw.x       vi3, 0(vi10)
+    nop                                 xgkick      vi10
+    nop                                 iadd        vi1, vi0, vi10
+    nop                                 iadd        vi10, vi0, vi11
+    nop                                 iadd        vi11, vi0, vi1
+    nop                                 iaddiu      vi13, vi0, 0
+    nop                                 iaddiu      vi12, vi10, 1
+
+L_0228:
+    nop                                 isubiu      vi9, vi9, 1
+    nop                                 fcand       vi1, 0x3F
+    sub.xyzw    vf8, vf20, vf21         ibgtz       vi9, L_0150
+    add.xyzw    vf9, vf20, vf21         rinit       r, vf27x
+    nop                                 ibeq        vi13, vi0, L_0270
+    nop                                 iaddiu      vi3, vi13, 0x4000
+    nop                                 iaddiu      vi3, vi3, 0x4000
+    nop                                 isw.x       vi3, 0(vi10)
+    nop                                 xgkick      vi10
+
+L_0270:
+    nop                                 nop
+    nop[e]                              nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+
+L_0298:
+    mulaw.y     acc, vf28, vf0w         nop
+    maddz.y     vf21, vf27, vf28z       nop
+    clipw.xyz   vf20, vf20w             nop
+    nop                                 nop
+    muly.xyzw   vf21, vf30, vf21y       ibeq        vi0, vi0, L_0228
+    nop                                 nop
+    .endmpg
+    .vif    nop, 2
+    .vif    stcycl, 4, 4
+    .unpack v4_32, 0x19
+    .giftag nloop=0, eop=1, prim=0x56, flg=packed, regs=st rgbaq xyz2 st xyz2
+    .endunpack
+    .vif    nop, 2
+    .vif    stcycl, 4, 4
+    .unpack v4_32, 0x209
+    .giftag nloop=0, eop=1, prim=0x56, flg=packed, regs=st rgbaq xyz2 st xyz2
+    .endunpack
+    .enddma

@@ -1,0 +1,192 @@
+; A listing: not annotated yet.
+
+    .global gVu1Shader6Program
+gVu1Shader6Program:
+    .dma    ret
+    .vif    stcycl, 4, 4
+    .stmask 0x0
+    .vif    stmod, 0
+    .vif    base, 7
+    .vif    offset, 0x14
+    .mpg    0x0
+
+    .entry  Particle_0
+Particle_0:
+    nop                                 xtop        vi15
+    nop                                 lq.xyzw     vf5, 5(vi15)
+    nop                                 lq.xyzw     vf1, 0(vi0)
+    nop                                 lq.xyzw     vf2, 1(vi0)
+    nop                                 lq.xyzw     vf3, 2(vi0)
+    nop                                 lq.xyzw     vf4, 3(vi0)
+    mulax.xyzw  acc, vf1, vf5x          lq.xyzw     vf6, 0xA(vi15)
+    madday.xyzw acc, vf2, vf5y          lq.xy       vf7, 0x12(vi15)
+    maddaz.xyzw acc, vf3, vf5z          iaddiu      vi10, vi0, 0x2F
+    maddw.xyzw  vf23, vf4, vf5w         iaddiu      vi11, vi0, 0x215
+    mulax.xyzw  acc, vf1, vf6x          lq.xyzw     vf5, 0xB(vi15)
+    madday.xyzw acc, vf2, vf6y          mr32.z      vf7, vf0
+    maddaz.xyzw acc, vf3, vf6z          iaddiu      vi12, vi10, 1
+    maddw.xyzw  vf24, vf4, vf6w         iaddiu      vi13, vi0, 0
+    mulax.xyzw  acc, vf1, vf5x          lq.xyzw     vf6, 0xC(vi15)
+    madday.xyzw acc, vf2, vf5y          sq.xyz      vf7, 0x12(vi15)
+    maddaz.xyzw acc, vf3, vf5z          iaddiu      vi14, vi0, 0x61
+    maddw.xyzw  vf25, vf4, vf5w         lq.xyzw     vf20, 2(vi15)
+    mulax.xyzw  acc, vf1, vf6x          lq.xyzw     vf5, 0xD(vi15)
+    madday.xyzw acc, vf2, vf6y          lq.xy       vf7, 0x13(vi15)
+    maddaz.xyzw acc, vf3, vf6z          lq.xyz      vf21, 3(vi15)
+    maddw.xyzw  vf26, vf4, vf6w         lq.xyzw     vf22, 4(vi15)
+    mulax.xyzw  acc, vf1, vf5x          lq.xyzw     vf6, 6(vi15)
+    madday.xyzw acc, vf2, vf5y          mr32.z      vf7, vf0
+    maddaz.xyzw acc, vf3, vf5z          lq.zw       vf19, 0(vi15)
+    maddw.xyzw  vf27, vf4, vf5w         ilw.x       vi9, 0(vi15)
+    mulax.xyzw  acc, vf1, vf6x          lq.xyzw     vf5, 7(vi15)
+    madday.xyzw acc, vf2, vf6y          sq.xyz      vf7, 0x13(vi15)
+    maddaz.xyzw acc, vf3, vf6z          iaddiu      vi7, vi0, 0x20
+    maddw.xyzw  vf28, vf4, vf6w         nop
+    mulax.xyzw  acc, vf1, vf5x          lq.xyzw     vf6, 8(vi15)
+    madday.xyzw acc, vf2, vf5y          nop
+    maddaz.xyzw acc, vf3, vf5z          nop
+    maddw.xyzw  vf29, vf4, vf5w         nop
+    mulax.xyzw  acc, vf1, vf6x          lq.xyzw     vf5, 9(vi15)
+    madday.xyzw acc, vf2, vf6y          nop
+    maddaz.xyzw acc, vf3, vf6z          nop
+    maddw.xyzw  vf30, vf4, vf6w         nop
+    sub.xyzw    vf12, vf12, vf12        nop
+    sub.x       vf13, vf13, vf13        nop
+    mulax.xyzw  acc, vf1, vf5x          nop
+    madday.xyzw acc, vf2, vf5y          nop
+    maddaz.xyzw acc, vf3, vf5z          nop
+    maddw.xyzw  vf31, vf4, vf5w         loi         -0.73
+    addi.x      vf12, vf12, i           loi         0.113
+    addi.y      vf12, vf12, i           rinit       r, vf20z
+    mulaw.xyzw  acc, vf24, vf0w         rnext.z     vf20, r
+    maddax.xyzw acc, vf27, vf13x        rinit       r, vf20w
+    maddaz.xyzw acc, vf25, vf20z        rnext.w     vf20, r
+    maddw.xyzw  vf18, vf26, vf20w       rinit       r, vf21x
+    mulaw.xyzw  acc, vf28, vf0w         rnext.x     vf21, r
+
+L_0198:
+    nop                                 rinit       r, vf21y
+    maddax.xyzw acc, vf29, vf21x        rnext.y     vf21, r
+    madday.xyzw acc, vf30, vf21y        rinit       r, vf21z
+    nop                                 rnext.z     vf21, r
+    maddz.xyzw  vf17, vf31, vf21z       lq.xyzw     vf1, 0xE(vi15)
+    nop                                 lq.xyzw     vf2, 0xF(vi15)
+    nop                                 lq.xyzw     vf4, 0x11(vi15)
+    nop                                 lq.xyzw     vf3, 0x10(vi15)
+    mulaw.xyzw  acc, vf1, vf0w          rinit       r, vf22x
+    nop                                 lq.xyzw     vf1, 1(vi15)
+    sub.xyzw    vf17, vf23, vf17        rnext.x     vf22, r
+    maddax.xyzw acc, vf2, vf22x         rinit       r, vf22y
+    nop                                 lq.xyzw     vf2, 6(vi0)
+    maddaz.xyzw acc, vf4, vf19z         rnext.y     vf22, r
+    maddy.xyzw  vf16, vf3, vf22y        rinit       r, vf22z
+    addaz.x     acc, vf0, vf1z          rnext.z     vf22, r
+    maddz.x     vf15, vf1, vf22z        rinit       r, vf22w
+    sub.zw      vf14, vf0, vf0          move.w      vf15, vf0
+    addaw.y     acc, vf0, vf1w          rnext.w     vf22, r
+    maddw.y     vf15, vf1, vf22w        ilw.y       vi8, 0(vi15)
+    mulx.xy     vf14, vf2, vf15x        move.z      vf15, vf19
+    nop                                 loi         2.7
+    minii.z     vf6, vf15, i            move.xyz    vf10, vf16
+    mulz.xyzw   vf5, vf23, vf15z        nop
+    mul.w       vf10, vf16, vf15        nop
+    nop                                 nop
+    mul.z       vf11, vf6, vf6          nop
+    add.xyzw    vf5, vf5, vf18          nop
+    maxx.xyzw   vf10, vf10, vf0x        nop
+    mulax.z     acc, vf6, vf12x         nop
+    maddy.z     vf6, vf11, vf12y        nop
+    subx.w      vf15, vf15, vf20x       loi         255.0
+    minii.xyzw  vf10, vf10, i           nop
+    mulaw.xyzw  acc, vf5, vf0w          nop
+    maddz.xyzw  vf5, vf17, vf6z         nop
+    suby.z      vf2, vf15, vf15y        nop
+    ftoi0.xyzw  vf7, vf10               nop
+    suby.z      vf15, vf15, vf20y       nop
+    clipw.xyz   vf5, vf5w               div         q, vf0w, vf5w
+
+L_02D0:
+    mul.w       vf10, vf16, vf15        fmand       vi3, vi7
+    sub.xyzw    vf8, vf5, vf14          move.xyz    vf10, vf16
+    add.xyzw    vf9, vf5, vf14          fmand       vi5, vi7
+    mulz.xyzw   vf5, vf23, vf15z        loi         2.7
+    minii.z     vf6, vf15, i            fcand       vi1, 0x3F
+    maxx.xyzw   vf10, vf10, vf0x        lq.xyzw     vf1, 5(vi0)
+    mulq.xyzw   vf8, vf8, q             lq.xyzw     vf2, 4(vi0)
+    mulq.xyzw   vf9, vf9, q             isubiu      vi8, vi8, 1
+    mul.z       vf11, vf6, vf6          loi         255.0
+    add.xyzw    vf5, vf5, vf18          nop
+    mulaw.xyzw  acc, vf1, vf0w          ibeq        vi3, vi0, L_0490
+    madd.xyzw   vf8, vf8, vf2           lq.xyzw     vf3, 0x12(vi15)
+    mulaw.xyzw  acc, vf1, vf0w          ibne        vi1, vi0, L_0490
+    madd.xyzw   vf9, vf9, vf2           lq.xyzw     vf4, 0x13(vi15)
+    mulax.z     acc, vf6, vf12x         iaddiu      vi12, vi12, 5
+    ftoi4.xyzw  vf8, vf8                iaddiu      vi13, vi13, 1
+    maddy.z     vf6, vf11, vf12y        sq.xyzw     vf7, -4(vi12)
+    ftoi4.xyzw  vf9, vf9                sq.xyzw     vf3, -5(vi12)
+    subx.w      vf15, vf15, vf20x       sq.xyzw     vf4, -2(vi12)
+    minii.xyzw  vf10, vf10, i           sq.xyzw     vf8, -3(vi12)
+    mulaw.xyzw  acc, vf5, vf0w          ibne        vi13, vi14, L_03C8
+    maddz.xyzw  vf5, vf17, vf6z         sq.xyzw     vf9, -1(vi12)
+    nop                                 iaddiu      vi3, vi13, 0x4000
+    nop                                 iaddiu      vi3, vi3, 0x4000
+    nop                                 isw.x       vi3, 0(vi10)
+    nop                                 xgkick      vi10
+    nop                                 iadd        vi1, vi0, vi10
+    nop                                 iadd        vi10, vi0, vi11
+    nop                                 iadd        vi11, vi0, vi1
+    nop                                 iaddiu      vi13, vi0, 0
+    nop                                 iaddiu      vi12, vi10, 1
+
+L_03C8:
+    suby.z      vf2, vf15, vf15y        ibeq        vi5, vi7, L_03E8
+    ftoi0.xyzw  vf7, vf10               nop
+    suby.z      vf15, vf15, vf20y       ibgtz       vi8, L_02D0
+    clipw.xyz   vf5, vf5w               div         q, vf0w, vf5w
+
+L_03E8:
+    subw.z      vf19, vf19, vf19w       rinit       r, vf20z
+    nop                                 rnext.z     vf20, r
+    addw.x      vf13, vf13, vf0w        rinit       r, vf20w
+    nop                                 rnext.w     vf20, r
+    nop                                 fmand       vi3, vi7
+    mulaw.xyzw  acc, vf24, vf0w         isubiu      vi9, vi9, 1
+    maddax.xyzw acc, vf27, vf13x        ibeq        vi3, vi7, L_0438
+    maddaz.xyzw acc, vf25, vf20z        rinit       r, vf21x
+    maddw.xyzw  vf18, vf26, vf20w       ibgtz       vi9, L_0198
+    mulaw.xyzw  acc, vf28, vf0w         rnext.x     vf21, r
+
+L_0438:
+    nop                                 ibeq        vi13, vi0, L_0468
+    nop                                 nop
+    nop                                 iaddiu      vi3, vi13, 0x4000
+    nop                                 iaddiu      vi3, vi3, 0x4000
+    nop                                 isw.x       vi3, 0(vi10)
+    nop                                 xgkick      vi10
+
+L_0468:
+    nop                                 nop
+    nop[e]                              nop
+    nop                                 nop
+    nop                                 nop
+    nop                                 nop
+
+L_0490:
+    mulax.z     acc, vf6, vf12x         nop
+    maddy.z     vf6, vf11, vf12y        nop
+    subx.w      vf15, vf15, vf20x       nop
+    minii.xyzw  vf10, vf10, i           nop
+    mulaw.xyzw  acc, vf5, vf0w          ibeq        vi0, vi0, L_03C8
+    maddz.xyzw  vf5, vf17, vf6z         nop
+    .endmpg
+    .vif    nop, 4
+    .vif    stcycl, 4, 4
+    .unpack v4_32, 0x2F
+    .giftag nloop=0, eop=1, prim=0x56, flg=packed, regs=st rgbaq xyz2 st xyz2
+    .endunpack
+    .vif    nop, 2
+    .vif    stcycl, 4, 4
+    .unpack v4_32, 0x215
+    .giftag nloop=0, eop=1, prim=0x56, flg=packed, regs=st rgbaq xyz2 st xyz2
+    .endunpack
+    .enddma

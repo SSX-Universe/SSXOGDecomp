@@ -416,6 +416,10 @@ class Check:
         """A name the link set to 0 may only be one that data refers to (slots of virtual tables no code uses)."""
         with open(os.path.join(ROOT, "config", "link_cpp_syms.txt")) as f:
             scripted = set(re.findall(r"^\s*([\w$.]+)\s*=", f.read(), re.M))
+        # a vector unit program's first entry is at 0 of its micro memory: an absolute symbol that is really defined
+        for path, (_, syms, _) in self.objects.items():
+            if "vutext" in path:
+                scripted |= {s[0] for s in syms if s[4] == 0xFFF1}
         for path, (secs, syms, relocs) in self.objects.items():
             for index, rel in relocs.items():
                 if secs[index]["name"].startswith(".text"):
