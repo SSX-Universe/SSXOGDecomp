@@ -128,6 +128,7 @@ short getSpeechLanguageId();
 
 INCLUDE_ASM("sound/bxspeech", addFrontEndLineEvent);
 #ifdef SKIP_ASM
+// A line for the front end: the event with its three values.
 int addFrontEndLineEvent(int* lists, int* lines, int* languages)
 {
     tSpeechEvent event;
@@ -786,7 +787,7 @@ int addWarmUpEvent(int line, int* languages)
 
 INCLUDE_ASM("sound/bxspeech", func_001F0918);
 #ifdef SKIP_ASM
-// The six events of the circuit's speech (failure, hints, intro, lesson, pass and time-up in the settings, all left
+// This and the next five: the six events of the circuit's speech (failure, hints, intro, lesson, pass and time-up in the settings, all left
 // out): it isn't on the disc, so which is which isn't known. Nothing calls them.
 int func_001F0918(int* p0)
 {

@@ -3,6 +3,7 @@
 #include "camera/camera.h"
 #include "ai/ai.h"
 #include "ai/aiworld.h"
+#include "ai/player.h"
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "ui/overlayman.h"
@@ -46,47 +47,11 @@
 #include "render/bxps2tex.h"
 #include "util/surfprop.h"
 
-// The classes of the two camera objects, as far as their destructors go (their vtable pointers follow their data).
-class cGameCamera {
-public:
-    char Unknown000[0xF9C];
-    virtual ~cGameCamera();
-};
-class cGameCamControl {
-public:
-    char Unknown0[0x8];
-    virtual ~cGameCamControl();
-};
 
 extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int kPausedUpdateBuckets[3];
 extern int kMergeBuckets[1];
 
-// A player, as far as this file reads him: ai/player.h still has SSX Tricky's layout.
-struct tGamePlayer {
-    /* 0x000 */ cBoarder* Boarder;
-    /* 0x004 */ char Unknown004[0x89C];
-    /* 0x8A0 */ cInput* Input;
-};
-// The audio object, as far as its virtual table goes (the pointer is at 0x32000).
-class cGameAudio {
-public:
-    char Unknown0[0x32000];
-    virtual void unknownSlot1();
-    virtual void unknownSlot2();
-    virtual void unknownSlot3();
-    virtual void unknownSlot4();
-    virtual void unknownSlot5();
-    virtual void unknownSlot6();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual void update(float seconds);
-};
-// The camera and the object that drives the cameras, as far as this file makes them.
-struct tUnknownCamera {
-    char Unknown000[0xFA0];
-};
 
 // The colour the screen is cleared to, packed (SSX Tricky's SetScreenClearColour).
 static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
@@ -100,38 +65,12 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
 {
     cBoarder* rider = ai->Boarders[0];
     if (view < ai->NumberOfPlayersAllocated) {
-        tGamePlayer* player = reinterpret_cast<tGamePlayer*>(ai->Players[view]);
-        rider = player ? player->Boarder : 0;
+        rider = ai->Players[view];
     } else if (view < ai->NumberOfRidersAllocated) {
         rider = ai->Boarders[ai->NumberOfRidersAllocated - view - 1];
     }
     return rider;
 }
-
-// The classes of the objects the game deletes, as far as their destructors go.
-class cGameNode {
-public:
-    char Unknown0[0x8];
-    virtual ~cGameNode();
-};
-class cGameAI {
-public:
-    char Unknown0[0x8];
-    virtual void unknownSlot0();
-    virtual void unknownSlot1();
-    virtual void unknownSlot2();
-    virtual void unknownSlot3();
-    virtual void unknownSlot4();
-    virtual void unknownSlot5();
-    virtual void unknownSlot6();
-    virtual void unknownSlot7();
-    virtual void unknownSlot8();
-    virtual void unknownSlot9();
-    virtual void unknownSlot10();
-    virtual void unknownSlot11();
-    virtual void unknownSlot12();
-    virtual void purge();
-};
 
 // Three more empty classes of the file whose deleting destructors are at its tail (unnamed).
 class cGameReplayBlocks {
@@ -169,7 +108,6 @@ class cModelsObjNode : public cBxObjNode { // the models
 public:
     cModelsObjNode(int bucket) : cBxObjNode(bucket) {}
     virtual ~cModelsObjNode();
-    char Unknown0C[0];
 };
 class cTerrainObjNode : public cBxObjNode { // the terrain
 public:
@@ -184,14 +122,14 @@ public:
 class cSkyBoxObjNode { // the sky (object/objnodes)
 public:
     cSkyBoxObjNode(int bucket);
-    char Unknown00[0x3C];
+    char Data[0x3C];
 };
 class cSnowFallMan : public cBxObjNode { // visualfx/snowfall
 public:
     cSnowFallMan(int bucket);
     void setDensity(float density);
-    void setRange(float first, float second);
-    char Unknown0C[0x4D0 - 0xC];
+    void setRange(float smallest, float largest);
+    char Data[0x4D0 - 0xC]; // its members are declared there
 };
 
 inline cAI::cAI(int bucket) : cBxObjNode(bucket)
@@ -200,10 +138,10 @@ inline cAI::cAI(int bucket) : cBxObjNode(bucket)
 
 // The two settings objects, as far as their sizes go (main/game.h has SSX Tricky's).
 struct tNewSnowCache {
-    char Unknown0[0x6C0];
+    char Data[sizeof(cSurfPropCache)];
 };
 struct tNewWorldConf {
-    char Unknown0[0x554];
+    char Data[sizeof(cWorldConf)];
 };
 
 
@@ -313,8 +251,8 @@ void cGame::Init()
     cSnowFallMan* snow = new ("SnowFallMan", 0) cSnowFallMan(kBucket_Effects);
     SnowDensity = frand(0.0f, 1.0f) * 0.15f + 0.05f;
     snow->setDensity(SnowDensity);
-    float slow = frand(0.0f, 1.0f) + 5.0f;
-    snow->setRange(slow, 7.0f - frand(0.0f, 1.0f));
+    float smallest = frand(0.0f, 1.0f) + 5.0f;
+    snow->setRange(smallest, 7.0f - frand(0.0f, 1.0f));
     TitleFont = new ("HudFont", 0) cFont;
     TitleFont->loadFont("data/fonts/hemi.sfn", 0);
     MenuFont = new ("LocaleFont", 0) cFont;
@@ -368,7 +306,7 @@ cGame::~cGame()
         Replay->purge();
     }
     delete reinterpret_cast<cGameReplay*>(Replay);
-    delete reinterpret_cast<cGameNode*>(OverlayMan);
+    delete OverlayMan;
     gMenuSystem.Font = 0;
     TitleFont->purge();
     delete TitleFont;
@@ -378,10 +316,10 @@ cGame::~cGame()
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(&gPS2GraphicsMan, black);
     shutdownWorld(AIWorld);
-    delete reinterpret_cast<cGameNode*>(AIWorld);
-    delete reinterpret_cast<cGameNode*>(PreAI);
-    reinterpret_cast<cGameAI*>(AI)->purge();
-    delete reinterpret_cast<cGameNode*>(AI);
+    delete AIWorld;
+    delete PreAI;
+    AI->shutdown();
+    delete AI;
     deleteViews();
     SnowCache->purge();
     delete SnowCache;
@@ -389,9 +327,9 @@ cGame::~cGame()
     purgeCourseConfigs(reinterpret_cast<cCourseConf*>(WorldConf));
     delete WorldConf;
     WorldConf = 0;
-    delete reinterpret_cast<cGameNode*>(PostAI);
-    delete reinterpret_cast<cGameNode*>(LessonMan);
-    delete reinterpret_cast<cGameNode*>(ParticleMan);
+    delete PostAI;
+    delete LessonMan;
+    delete ParticleMan;
     ParticleMan = 0;
     gBucketMan.purge();
     static_cast<cBlockMan&>(gMemPool).purge();
@@ -618,8 +556,7 @@ void cGame::createViews()
         Views[i].Camera = new ("Camera", kZeroFill) cBxCamera;
         addPlayerCamera(CamControl, Views[i].Camera);
         if (i < AI->NumberOfPlayersAllocated) {
-            tGamePlayer* player = reinterpret_cast<tGamePlayer*>(AI->Players[i]);
-            Views[i].Boarder = player ? player->Boarder : 0;
+            Views[i].Boarder = AI->Players[i];
         } else if (i < AI->NumberOfRidersAllocated) {
             Views[i].Boarder = AI->Boarders[AI->NumberOfRidersAllocated - i - 1];
         } else {
@@ -638,9 +575,9 @@ INCLUDE_ASM("main/game", deleteViews__5cGame);
 void cGame::deleteViews()
 {
     for (int i = 0; i < NumViews; i++) {
-        delete reinterpret_cast<cGameCamera*>(getView(i)->Camera);
+        delete getView(i)->Camera;
     }
-    delete reinterpret_cast<cGameCamControl*>(CamControl);
+    delete CamControl;
 }
 #endif
 
@@ -832,7 +769,7 @@ void cGame::run()
         if (!IsLeaving) {
             renderGame(this);
             SYNCTASK_run(0);
-            reinterpret_cast<cGameAudio*>(gpBXAudio)->update(frames / 60.0f);
+            gpBXAudio->Update(frames / 60.0f);
         }
     }
     for (int idle = 0; !idle; idle = gPS2GraphicsMan.isRenderThreadIdle()) {
@@ -905,7 +842,7 @@ void cGame::updateGame()
         bool found = false;
         if (!Replay || !Replay->Loaded) {
             for (int i = 0; i < AI->NumberOfPlayersAllocated; i++) {
-                if (!reinterpret_cast<tGamePlayer*>(AI->Players[i])->Input->Pad->Connected) {
+                if (!AI->Players[i]->Input->Pad->Connected) {
                     found = true;
                 }
             }

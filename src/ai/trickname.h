@@ -51,12 +51,6 @@ struct tTrickNameDef {
     unsigned int toLate : 2;
 };
 
-// A trick of the lessons (an entry of the table of tTrickKeys). Size 0x1C.
-struct tTrickKeys {
-    /* 0x00 */ tTrickNameDef Name;
-    /* 0x08 */ char Unknown08[0x14];
-};
-
 extern "C" void gGenTrickName(char* destBuf, const tTrickNameDef* name);
 
 #endif /* AI_TRICKNAME_H */

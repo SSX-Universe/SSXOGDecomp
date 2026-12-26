@@ -9,7 +9,7 @@
 // One texture of a flip. Size 0x4.
 struct tTextureFlipEntry {
     /* 0x0 */ unsigned short Texture;
-    /* 0x2 */ short Unknown2;
+    /* 0x2 */ short Unknown2; // nothing reads it
 };
 
 // The textures of an animated material (SSX 3's tTextureFlipRecord); the table follows the count.
@@ -21,7 +21,7 @@ struct tTextureFlipRecord {
 // A material. Size 0x48.
 struct tMaterialRecord {
     /* 0x00 */ short Texture;
-    /* 0x02 */ short Unknown02[3];
+    /* 0x02 */ short Unknown02[3]; // nothing reads these, or the next
     /* 0x08 */ char Unknown08[0x38];
     /* 0x40 */ int Flags;
     union { // SSX 3's tTextureFlipID

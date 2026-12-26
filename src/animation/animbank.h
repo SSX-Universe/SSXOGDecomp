@@ -83,19 +83,19 @@ enum {
 
 // A clip as its bank's file describes it (size 0x2C).
 struct tSequenceFrames {
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ int Unknown00; // nothing reads it
     /* 0x04 */ int DataOffset; // of its frames in the bank's data; descriptive name
     /* 0x08 */ int FrameSize;  // bytes of a frame
-    /* 0x0C */ unsigned int Unknown0C0 : 5;
+    /* 0x0C */ unsigned int Unknown0C0 : 5; // nothing reads it
     /* 0x0C */ unsigned int HasOffsets : 1; // each frame has a position for each joint too; not blended between frames
-    /* 0x0C */ unsigned int Unknown0C6 : 1;
+    /* 0x0C */ unsigned int Unknown0C6 : 1; // nothing reads it
     /* 0x0C */ unsigned int Count : 8;      // frames
     /* 0x0D */ unsigned int Children : 4;   // its clips for the parts of the model, which follow it in the bank
     /* 0x0E */ unsigned int JointCount : 5; // descriptive name
     /* 0x0F */ unsigned int PartId : 5; // the part of the model that it moves, a tModelPartId
-    /* 0x0F */ unsigned int Unknown0C29 : 3;
+    /* 0x0F */ unsigned int Unknown0C29 : 3; // nothing reads it
     /* 0x10 */ unsigned char EventFrames[15]; // the frame of each of the 15 events
-    /* 0x1F */ char Unknown1F;
+    /* 0x1F */ char Unknown1F; // nothing reads it
     /* 0x20 */ unsigned char Sounds[12]; // one for each of the flags 3 to 14
 };
 
@@ -196,7 +196,7 @@ public:
     /* 0x1E8 */ float Frames[3];
     /* 0x1F4 */ float Weights[3];
     /* 0x200 */ int HasUpdateRule;
-    /* 0x204 */ int Unknown204;
+    /* 0x204 */ int Unknown204; // cleared by reset; only the two accessors that nothing calls use it
     /* 0x208 */ int HoldFrame;
     /* 0x20C */ tBool IsFlipped;
     /* 0x210 */ int HasExpireRule; // Expire says what follows when it has ended; without, it is only taken out
@@ -259,7 +259,7 @@ public:
     void setHoldFrame(int value);
     void clearHoldFrame();
     bool hasHoldFrame();
-    void func_00148DD8(int value);
+    void func_00148DD8(int value); // sets Unknown204; nothing calls it or the next, which reads it
     int func_00148DE0();
     int isFlipped();
     void setFlipped(int value);
@@ -392,7 +392,7 @@ public:
     void loadBank(int index);
     void streamBank(int index);
     void unloadBanks(int unused);
-    void func_00146D08();
+    void func_00146D08(); // empty; called once the pools are made
     void createPools();
     void destroyPools();
     int updateStreaming();

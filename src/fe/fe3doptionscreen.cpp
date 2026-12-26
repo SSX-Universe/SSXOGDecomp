@@ -206,6 +206,8 @@ void cFE3DModeScreen::deactivate()
 
 INCLUDE_ASM("fe/fe3doptionscreen", __17cFE3DOptionScreenP11tFE3DModule);
 #ifdef SKIP_ASM
+// Without a popup. The sound options are taken over from the audio system first, and whether there is something to
+// save is kept.
 cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
@@ -481,10 +483,11 @@ void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const char* t
 
 INCLUDE_ASM("fe/fe3doptionscreen", drawText__11cFE3DWidgetP5cFontfiiRC5tARGBPCci);
 #ifdef SKIP_ASM
+// Draws the text with a black shadow two pixels down and to the right.
 void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const tARGB& colour, const char* text, int align)
 {
     ASSERT(font);
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     drawTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
@@ -494,6 +497,7 @@ void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const tARGB& 
 
 INCLUDE_ASM("fe/fe3doptionscreen", drawWideText__11cFE3DWidgetP5cFontfiiPCUsi);
 #ifdef SKIP_ASM
+// The same in white.
 void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const unsigned short* text, int align)
 {
     tARGB colour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -503,11 +507,12 @@ void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const uns
 
 INCLUDE_ASM("fe/fe3doptionscreen", drawWideText__11cFE3DWidgetP5cFontfiiRC5tARGBPCUsi);
 #ifdef SKIP_ASM
+// The same with 16-bit text.
 void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const tARGB& colour,
     const unsigned short* text, int align)
 {
     ASSERT(font);
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     drawWideTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
@@ -520,7 +525,7 @@ INCLUDE_ASM("fe/fe3doptionscreen", drawColourRect);
 // Fills a rectangle in the colour given.
 extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tARGB& colour)
 {
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(colour);
@@ -550,6 +555,7 @@ next:
 
 INCLUDE_ASM("fe/fe3doptionscreen", getSelectedIndex__FP11cFE3DWidget);
 #ifdef SKIP_ASM
+// The place of the selected item among those that can be selected, or -1.
 int getSelectedIndex(cFE3DWidget* item)
 {
     if (item) {
@@ -609,14 +615,14 @@ void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
     } else {
         colour = tARGB(1.0f, 0.8f, 0.8f, 1.0f);
     }
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     if (Label) {
         drawText(font, scale, x - 5, y, colour, Label, Align);
     } else {
         drawWideText(font, scale, x - 5, y, colour, WideLabel, Align);
     }
     if (Selected && Font) {
-        gGraphicsMan.SetDrawLayer(0xB);
+        gGraphicsMan.SetDrawLayer(kFELayer_Entries);
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         drawSelectionBar(x - 100, y - 1, 200, 19);
@@ -688,6 +694,7 @@ void cFE3DTextWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("fe/fe3doptionscreen", __17cFE3DSliderWidgetPCcPfiii);
 #ifdef SKIP_ASM
+// A bar for a number from 0 to 1. a and b are 0 at every call.
 cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int b, int c)
     : cFE3DWidget(label)
 {
@@ -746,6 +753,7 @@ void cFE3DSliderWidget::input(int buttons)
 
 INCLUDE_ASM("fe/fe3doptionscreen", setColours__17cFE3DSliderWidgetPC11tFE3DColourT1T1T1);
 #ifdef SKIP_ASM
+// The colours of the bar; those not given stay as they are.
 void cFE3DSliderWidget::setColours(const tFE3DColour* a, const tFE3DColour* b, const tFE3DColour* c,
                                       const tFE3DColour* d)
 {
@@ -888,6 +896,7 @@ void cFE3DNumberWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("fe/fe3doptionscreen", countLines__15cFE3DListWidget);
 #ifdef SKIP_ASM
+// Counts the line breaks of the text.
 void cFE3DListWidget::countLines()
 {
     NumLines = 0;
@@ -990,7 +999,7 @@ int cFE3DPopup::input(int buttons)
             Selected = 0;
         }
     }
-    if (Unknown4) {
+    if (HasTwoAnswers) {
         if (buttons & (PAD_TRIANGLE | PAD_SELECT)) {
             gpBXAudio->PlayFrontEndSelect();
             if (FirstItem) {
@@ -1039,14 +1048,14 @@ void cFE3DPopup::update()
 
 INCLUDE_ASM("fe/fe3doptionscreen", draw__10cFE3DPopupP5cFont);
 #ifdef SKIP_ASM
-// Draws the items one under the other, or frees them once Unknown4 is set.
+// Draws the items one under the other, or takes them away (purge, which does nothing for them) when HasTwoAnswers is set.
 void cFE3DPopup::draw(cFont* font)
 {
     ASSERT(gGraphicsMan.mViewportStackIdx < 3);
     cGraphicsMan::tView* view = &gGraphicsMan.ViewportStack[gGraphicsMan.mViewportStackIdx];
     view[1] = view[0];
     gGraphicsMan.mViewportStackIdx++;
-    if (Unknown4) {
+    if (HasTwoAnswers) {
         for (cFE3DWidget* item = FirstItem; item; item = item->Next) {
             item->purge();
         }
@@ -1081,7 +1090,7 @@ INCLUDE_ASM("fe/fe3doptionscreen", drawShadowedText);
 extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
                               float scale)
 {
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = static_cast<cFE3DWidget*>(widget)->Font;
     drawTextAligned(font, scale, x + 2, y + 2, text, align);
@@ -1096,7 +1105,7 @@ INCLUDE_ASM("fe/fe3doptionscreen", drawShadowedWideText);
 extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
                               float scale)
 {
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = static_cast<cFE3DWidget*>(widget)->Font;
     drawWideTextAligned(font, scale, x + 2, y + 2, text, align);
@@ -1142,6 +1151,7 @@ void cFE3DPopup::addItem(cFE3DWidget* item)
 
 INCLUDE_ASM("fe/fe3doptionscreen", __15cFE3DAudioPopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
+// The sound options. The items change the audio system's own numbers.
 cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
       Speaker("Speaker", gGameData.getIsMono(), "Mono", "Stereo"),
@@ -1219,6 +1229,7 @@ void cFE3DAudioPopup::draw(cFont* font)
 
 INCLUDE_ASM("fe/fe3doptionscreen", __14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCcPi);
 #ifdef SKIP_ASM
+// Three items without values: they are choices of what to do with the memory card.
 cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const char* title, int* loaded)
     : cFE3DPopup(screen, title),
       SaveGame("Save Game/Options", ""),
@@ -1514,6 +1525,7 @@ void cFE3DControllerPopup::draw(cFont* font)
 
 INCLUDE_ASM("fe/fe3doptionscreen", __14cFE3DGamePopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
+// The game's options. The split screen's item is made but not added, so the menu doesn't show it.
 cFE3DGamePopup::cFE3DGamePopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
       SpeedUnits("Speed Units", gGameData.getIsMetric(), "KM/H", "MPH"),
@@ -1575,6 +1587,7 @@ void cFE3DGamePopup::draw(cFont* font)
 
 INCLUDE_ASM("fe/fe3doptionscreen", __17cFE3DCreditsPopupP11cFE3DScreenPCcff);
 #ifdef SKIP_ASM
+// Swaps the page of the options for that of the credits and takes the menu and the help away.
 cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const char* title, float a, float b)
     : cFE3DPopup(screen, title), Credits("Credits", gCreditsText, a, b)
 {
@@ -1590,6 +1603,7 @@ cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const char* title, flo
 
 INCLUDE_ASM("fe/fe3doptionscreen", _$_17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
+// Puts the page of the options back and brings the screen in anew.
 cFE3DCreditsPopup::~cFE3DCreditsPopup()
 {
     Screen->hideObject(kMenuObject_CreditsPart0);
@@ -1627,6 +1641,7 @@ void cFE3DCreditsPopup::open()
 
 INCLUDE_ASM("fe/fe3doptionscreen", input__17cFE3DCreditsPopupi);
 #ifdef SKIP_ASM
+// Back closes the credits; X and START do nothing.
 int cFE3DCreditsPopup::input(int buttons)
 {
     if (buttons & (PAD_TRIANGLE | PAD_SELECT)) {
@@ -1681,7 +1696,7 @@ extern "C" void autoLoadReplay()
             break;
         case 2:
             if (!card.IsBusy()) {
-                int available = card.IsAvailable(*reinterpret_cast<int*>(reinterpret_cast<char*>(&card) + 0xC));
+                int available = card.IsAvailable(card.getDevice());
                 state++;
                 if (!available) {
                     state = 1;
@@ -1818,6 +1833,7 @@ extern "C" void modeScreenPopViewport(cGraphicsMan* graphics)
 
 INCLUDE_ASM("fe/fe3doptionscreen", ModeScreenSetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
+// Sets a perspective view in the viewport on top of the stack: this file's copy of the inline.
 void cGraphicsMan::ModeScreenSetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];
@@ -2268,6 +2284,7 @@ cFE3DWidget::~cFE3DWidget()
 
 INCLUDE_ASM("fe/fe3doptionscreen", __11cFE3DWidgetPCUs);
 #ifdef SKIP_ASM
+// An item with a 16-bit label, which can be selected.
 cFE3DWidget::cFE3DWidget(const unsigned short* label)
 {
     Label = 0;
@@ -2291,6 +2308,7 @@ INCLUDE_ASM("fe/fe3doptionscreen", __11cFE3DWidgetPCc);
 INCLUDE_ASM("fe/fe3doptionscreen", destroyListBase);
 #ifdef SKIP_ASM
 // This unit's copy of cFE3DListBase's destructor, under another name as there is already one.
+// The vtable has to be named by its address, as the compiler's own name for it can't be declared.
 extern char cFE3DListBaseVtable[] asm("_vt$13cFE3DListBase");
 extern "C" void destroyListBase(cFE3DListBase* list, int flags)
 {
@@ -2303,6 +2321,7 @@ extern "C" void destroyListBase(cFE3DListBase* list, int flags)
 
 INCLUDE_ASM("fe/fe3doptionscreen", modeScreenFreeBlock__FPv);
 #ifdef SKIP_ASM
+// Gives a block back to the pool it came from, or to the heap.
 void modeScreenFreeBlock(void* block)
 {
     if (isInPool(&gMemPool, block)) {

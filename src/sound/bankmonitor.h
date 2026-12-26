@@ -90,7 +90,7 @@ public:
     };
     /* 0x50 */ int mRestartOffset; // descriptive name; the offset the stream was queued with, by SetStream
     /* 0x54 */ int mFading;
-    /* 0x58 */ char Unknown58[0x4];
+    /* 0x58 */ char Unknown58[0x4]; // nothing uses it
     /* 0x5C */ float mLastDist;
     /* 0x60 */ float* mVolControl;
     /* 0x64 */ int mBaseVol;

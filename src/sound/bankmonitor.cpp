@@ -152,6 +152,7 @@ void cBankMonitorInstance::SetLastDistance(cBankMonitor* Monitor)
 
 INCLUDE_ASM("sound/bankmonitor", PosUpdate__20cBankMonitorInstanceii);
 #ifdef SKIP_ASM
+// Moves the sound around the listener.
 void cBankMonitorInstance::PosUpdate(int Azimuth, int Elevation)
 {
     switch (mMonitorType) {
@@ -386,6 +387,8 @@ int cBankMonitor::FindFreeInstance(int SkipCount)
 
 INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_Create__12cBankMonitorii12eMonitorType);
 #ifdef SKIP_ASM
+// Takes a free entry for a sound that was started, with the options set before; without a free one a bank's sound is
+// stopped.
 cBankMonitorInstance* cBankMonitor::BANKMONITOR_Create(int Handle, int Vol, eMonitorType Type)
 {
     cBankMonitorInstance* instance = 0;
@@ -513,6 +516,7 @@ void cBankMonitor::BANKMONITOR_StopHandle(int Handle)
 
 INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_Active__12cBankMonitor);
 #ifdef SKIP_ASM
+// How many entries in use are active.
 int cBankMonitor::BANKMONITOR_Active()
 {
     int count = 0;
@@ -528,6 +532,7 @@ int cBankMonitor::BANKMONITOR_Active()
 
 INCLUDE_ASM("sound/bankmonitor", BANKMONITOR_Used__12cBankMonitor);
 #ifdef SKIP_ASM
+// How many entries are in use.
 int cBankMonitor::BANKMONITOR_Used()
 {
     int count = 0;

@@ -122,7 +122,7 @@ struct tPackedModels {
         int DataOffset; // resolved to a pointer
         char* Data;
     };
-    /* 0x4 */ int Unknown4;
+    /* 0x4 */ int Unknown4; // nothing reads it
     /* 0x8 */ int Count;
 };
 // What the file gives a rail (descriptive name). Size 8.
@@ -132,12 +132,12 @@ struct tRailScript {
 };
 // The course's .ssf file (descriptive name).
 struct tCourseScripts {
-    /* 0x00 */ char Unknown00[4];
+    /* 0x00 */ char Unknown00[4]; // nothing reads it
     /* 0x04 */ union {
         unsigned short Version; // 0x1500
         char Cookie[4];         // SSX 3's name for the same field of its files
     };
-    /* 0x08 */ char Unknown08[8];
+    /* 0x08 */ char Unknown08[8]; // nothing reads it
     /* 0x10 */ union {
         int IndicesOffset; // resolved to a pointer
         int (*Indices)[7];
@@ -162,7 +162,7 @@ struct tCourseScripts {
         int NamedScriptsOffset; // resolved to a pointer
         tNamedScript* NamedScripts;
     };
-    /* 0x34 */ int Unknown34;
+    /* 0x34 */ int Unknown34; // nothing reads it
     /* 0x38 */ union {
         int InstanceScriptsOffset; // resolved to a pointer
         tInstanceScripts* InstanceScripts;
@@ -235,7 +235,7 @@ public:
     /* 0xE0 */ tScriptData* Script; // from the script table
     /* 0xE4 */ tInstanceRecord* Instance; // the instance the script runs on, 0 for none
     /* 0xE8 */ tScriptRider* Rider;
-    /* 0xEC */ int Unknown0EC;
+    /* 0xEC */ int Unknown0EC; // nothing uses it
 };
 
 struct tInstanceRecord;

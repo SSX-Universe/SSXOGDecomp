@@ -39,8 +39,8 @@ struct tFE3DModule {
     /* 0x350 */ char Unknown350; // these two are only cleared
     /* 0x351 */ char Unknown351;
     /* 0x354 */ int MusicEvent; // a tFEMusicEvent, -1 before the first
-    /* 0x358 */ int Unknown358;
-    /* 0x35C */ char Unknown35C[0x4];
+    /* 0x358 */ int Unknown358; // only cleared
+    /* 0x35C */ char Unknown35C[0x4]; // nothing uses these four bytes, or those at 0x4B8, 0x4C0 and 0x4E8
     /* 0x360 */ int EventSound; // a sound handle, -1 for none
     /* 0x364 */ cBoarder* Riders[2]; // the two players' riders
     /* 0x36C */ float FieldOfView; // the camera's field of view
@@ -62,7 +62,7 @@ struct tFE3DModule {
     /* 0x494 */ int NextPlayer; // the player that the next screen is for
     /* 0x498 */ cFE3DList CameraNodes; // the camera's nodes
     /* 0x4B8 */ char Unknown4B8[0x4];
-    /* 0x4BC */ int Unknown4BC;
+    /* 0x4BC */ int Unknown4BC; // only cleared
     /* 0x4C0 */ char Unknown4C0[0x4];
     /* 0x4C4 */ char* Unknown4C4; // freed with the front end; nothing sets it
     /* 0x4C8 */ cFE3DList Objects; // the screen's objects

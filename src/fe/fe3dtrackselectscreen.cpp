@@ -123,6 +123,7 @@ cFE3DStartScreen::~cFE3DStartScreen()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", addScreenEntries__16cFE3DStartScreen);
 #ifdef SKIP_ASM
+// The common objects without the pictures of the buttons, and those of the start screen.
 void cFE3DStartScreen::addScreenEntries()
 {
     addCommonObjects(1);
@@ -185,6 +186,7 @@ void cFE3DStartScreen::animate()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", process__16cFE3DStartScreen);
 #ifdef SKIP_ASM
+// x
 int cFE3DStartScreen::process()
 {
     cFE3DScreen::process();
@@ -241,6 +243,8 @@ void cFE3DStartScreen::draw(cFont* font)
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", __22cFE3DTrackSelectScreenP11tFE3DModule);
 #ifdef SKIP_ASM
+// Makes the four items and takes the list of modes that the kind of event has; the cursor starts at the mode that is
+// set. Without a list the courses come first.
 cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
@@ -498,6 +502,7 @@ void cFE3DTrackSelectScreen::placePipedream()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", addScreenEntries__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
+// The objects of the screen, most of them hidden until they are needed.
 void cFE3DTrackSelectScreen::addScreenEntries()
 {
     addScreenObjects(1, 0xFF);
@@ -1079,6 +1084,7 @@ cFE3DStatsPopup::cFE3DStatsPopup(tFE3DModule* module, cFE3DScreen* screen, int a
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_15cFE3DStatsPopup);
 #ifdef SKIP_ASM
+// Deletes the sliders.
 cFE3DStatsPopup::~cFE3DStatsPopup()
 {
     for (int i = 0; i < 4; i++) {
@@ -1421,6 +1427,8 @@ void cFE3DBoardObject::playRandomStateClip()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", loadRiderModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
+// Fills the roster's first entry with the rider, the outfit and the board chosen and queues the model's parts; only
+// the textures when the model is kept.
 void cFE3DBoardObject::loadRiderModel()
 {
     Screen->Module->stopCharacterSound();
@@ -1692,7 +1700,7 @@ void cFE3DRiderScreen::draw(cFont* font)
     if (!RankingHidden) {
         RankingItem.draw(font, 0x2D, -0x3A, 0.8f);
         float x = RankColumn * 8.8f + -17.0f;
-        gGraphicsMan.SetDrawLayer(0xC);
+        gGraphicsMan.SetDrawLayer(kFELayer_Text);
         gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         tARGB colour;
@@ -1791,7 +1799,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int lockedPass, int board)
         if (locked) {
             ambient = 0.0f;
             gGraphicsMan.SetBlendMode(1);
-            gGraphicsMan.SetDrawLayer(0xC);
+            gGraphicsMan.SetDrawLayer(kFELayer_Text);
         } else {
             ambient = 1.0f;
             gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
@@ -1827,6 +1835,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int lockedPass, int board)
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
+// Points the module's rider loader at its archives.
 cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module), Player(player), IsChoosing(kFalse), RightArrowUntil(0), LeftArrowUntil(0),
 IsSpendingPoints(kFalse),
@@ -1855,6 +1864,8 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", addScreenEntries__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
+// The objects of the screen, which differ by the player, and the rider with his board. A rider with points to spend
+// starts with the points.
 void cFE3DCharCustScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1D);
@@ -2375,6 +2386,7 @@ void cFE3DCharCustScreen::drawBoard(cBoarder* rider, int lockedPass)
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", drawModels__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
+// Draws the rider twice: the second pass is for what is locked.
 void cFE3DCharCustScreen::drawModels()
 {
     cFE3DScreen::drawModels();
@@ -2472,7 +2484,7 @@ void cFE3DCharCustScreen::draw(cFont* font)
             }
             break;
         }
-        gGraphicsMan.SetDrawLayer(0xC);
+        gGraphicsMan.SetDrawLayer(kFELayer_Text);
         BoardName.draw(font, -0x2D, 0x76, 0.8f);
         if (State == kCharCustom_SaveQuestion) {
             const unsigned short* a = getUnquotedString(kFEHelp_SaveOptions);
@@ -2496,6 +2508,7 @@ void cFE3DCharCustScreen::draw(cFont* font)
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", getHelpChoice__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
+// What the help is about: the stat, the outfit or the board; -1 for none, 0x63 while saving.
 int cFE3DCharCustScreen::getHelpChoice()
 {
     if (State == kCharCustom_Saving) {
@@ -2647,6 +2660,7 @@ void custScreenApplyView(cGraphicsMan* graphics)
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", CustScreenSetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
+// Sets a perspective view in the viewport on top of the stack: this file's copy of the inline.
 void cGraphicsMan::CustScreenSetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];

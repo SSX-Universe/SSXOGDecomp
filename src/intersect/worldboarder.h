@@ -11,7 +11,7 @@ struct tBoarderSphere {
 
     /* 0x00 */ t4Vector Center;
     /* 0x10 */ float Radius;
-    /* 0x14 */ int Unknown14[3];
+    /* 0x14 */ int Unknown14[3]; // nothing uses them
 };
 
 // The collision spheres of a boarder (SSX 3's cRiderSphereTree under Tricky's rename; the class has no RTTI, so the
@@ -46,7 +46,7 @@ public:
     /* 0x20 */ float boundRad;
     /* 0x24 */ unsigned int sphMask; // a bit for each active sphere
     /* 0x28 */ int Count;
-    /* 0x2C */ int Unknown2C;
+    /* 0x2C */ int Unknown2C; // nothing uses it
     /* 0x30 */ tBoarderSphere Spheres[18];
 };
 

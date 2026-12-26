@@ -52,6 +52,7 @@ cStreamInstance::cStreamInstance(int handle)
 
 INCLUDE_ASM("sound/streamsys", _$_15cStreamInstance);
 #ifdef SKIP_ASM
+// Ends the stream and frees its buffer and the header of its archive.
 cStreamInstance::~cStreamInstance()
 {
     if (mBuffer) {
@@ -305,6 +306,7 @@ cStreamSys::cStreamSys(int MaxBanks, int numStreams)
 
 INCLUDE_ASM("sound/streamsys", _$_10cStreamSys);
 #ifdef SKIP_ASM
+// Deletes the streams.
 cStreamSys::~cStreamSys()
 {
     for (int i = 0; i < mNumStreams; i++) {
@@ -545,6 +547,7 @@ void streamSysFreeBlock(void* block)
 
 INCLUDE_ASM("sound/streamsys", streamSysFreeArray__FPv);
 #ifdef SKIP_ASM
+// Gives a block back to the pool it came from, or to the heap.
 void streamSysFreeArray(void* block)
 {
     if (isInPool(&gMemPool, block)) {

@@ -67,12 +67,8 @@ static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vecto
         : "=m"(result)
         : "r"(&m), "o"(v));
 }
-// Three angles, a turn in 0x4000 parts (the same record as animation/boardermodel's).
-struct tUnknownPoseAngles {
-    short X, Y, Z;
-};
 // Descriptive name: the angles in radians.
-static inline t3Vector anglesOf(const tUnknownPoseAngles* pose)
+static inline t3Vector anglesOf(const tJointAngles* pose)
 {
     return t3Vector(pose->X * (6.2831855f / 16384.0f), pose->Y * (6.2831855f / 16384.0f),
                     pose->Z * (6.2831855f / 16384.0f));
@@ -389,15 +385,13 @@ void cBoarder::updateSkeleton()
 
 INCLUDE_ASM("ai/boarderground", poseBoard__8cBoarderR8t4Matrixf);
 #ifdef SKIP_ASM
-// Turns a matrix by the root joint of the rider's model (its angles and place), and on the ground leans it to the
+// Turns a matrix by the root joint of the board's pose (its angles and place), and on the ground leans it to the
 // ground's normal and lifts it by the board's chatter.
 void cBoarder::poseBoard(t4Matrix& matrix, float)
 {
-    const char* model = reinterpret_cast<const char*>(this);
     t4Matrix rotation;
-    setFrameMatrix(rotation,
-                   *reinterpret_cast<const float*>(model + 0x498C) * *reinterpret_cast<const t3Vector*>(model + 0x497C),
-                   anglesOf(reinterpret_cast<const tUnknownPoseAngles*>(model + 0x4754)));
+    setFrameMatrix(rotation, Model.Poses[kModelPart_Board].Scale.Vector.X * Model.Poses[kModelPart_Board].Position,
+                   anglesOf(&Model.Poses[kModelPart_Board].Joints[0]));
     matrix *= rotation;
     float zero = 0.0f; // retail has it ready before the test of the state
     if (MotionState == MS_Ground) {

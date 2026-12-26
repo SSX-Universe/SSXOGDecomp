@@ -1170,6 +1170,7 @@ extern "C" void modulePopViewport(cGraphicsMan* graphics)
 
 INCLUDE_ASM("fe/fe3dmodule", ModuleSetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
+// Sets a perspective view in the viewport on top of the stack: this file's copy of the inline.
 void cGraphicsMan::ModuleSetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];

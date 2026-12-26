@@ -101,7 +101,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", isMemoryCardOverlayLoaded__FPCi);
 #ifdef SKIP_ASM
 int isMemoryCardOverlayLoaded(const int* object)
 {
-    return object[0x184 / 4];
+    return reinterpret_cast<const cFE3DMCOverlay*>(object)->IsLoaded;
 }
 #endif
 
@@ -357,8 +357,7 @@ void cFE3DMCOverlay::drawCardWarning()
     cTextBlock box;
     box.init();
     box.setFont(&Module->LocaleFont);
-    box.TextColour = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
-                            1.0f, 1.0f);
+    box.TextColour = tARGB(mFlash, 1.0f, 1.0f, 1.0f);
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(-180.0f, 115.0f, 360.0f, 25.0f);

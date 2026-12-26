@@ -77,6 +77,7 @@ cFE3DLoadScreen::~cFE3DLoadScreen()
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", addScreenEntries__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
+// The common objects without the backdrops, the pictures of the buttons and the audio option.
 void cFE3DLoadScreen::addScreenEntries()
 {
     addCommonObjects(0);
@@ -116,6 +117,7 @@ void cFE3DLoadScreen::drawModels()
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", draw__15cFE3DLoadScreenP5cFont);
 #ifdef SKIP_ASM
+// Covers the screen with black once it has faded out.
 void cFE3DLoadScreen::draw(cFont* font)
 {
     cFE3DScreen::draw(font);
@@ -150,6 +152,7 @@ void flipbookSetBlendMode(cGraphicsMan* graphics, int value)
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
+// Opens the rider's trick book at its first trick and counts the tricks done, new or seen.
 cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module)
 {
@@ -179,6 +182,7 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", _$_23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
+// Gives up the pictures, or the loading of them if it is still going on.
 cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 {
     if (IsFileLoading) {
@@ -274,6 +278,7 @@ extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", loadPageTextures__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
+// Puts the pictures of the ten tricks shown in the page's textures.
 void cFE3DCharFlipbookScreen::loadPageTextures()
 {
     if (!IsFileLoading) {
@@ -315,6 +320,7 @@ void cFE3DCharFlipbookScreen::greyUntriedTricks()
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", updateTrickMarks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
+// Shows the mark beside each of the ten tricks that is new.
 void cFE3DCharFlipbookScreen::updateTrickMarks()
 {
     for (int i = 0; i < 10; i++) {
@@ -863,7 +869,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
         LoadSeconds += 1.0f / 60.0f;
         drawLoadingNotice(this);
     }
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
 }
 #endif
 
@@ -934,6 +940,7 @@ void playerScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", PopViewport__12cGraphicsMan);
 #ifdef SKIP_ASM
+// Goes back to the viewport below on the stack and sets it again: this file's copy of the inline.
 void cGraphicsMan::PopViewport()
 {
     ASSERT(this);
@@ -966,6 +973,7 @@ void cGraphicsMan::PopViewport()
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", SetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
+// Sets a perspective view in the viewport on top of the stack: this file's copy of the inline.
 void cGraphicsMan::SetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];

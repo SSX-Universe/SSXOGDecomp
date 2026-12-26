@@ -25,6 +25,9 @@ void cCruiseControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__14cCruiseControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// A frame on the snow: boost, lean, crouch and brake, punches and the look back. Holding jump goes over to the
+// wind-up, unless the brake is on; a slow rider who crouches without turning pushes himself off; the reset button
+// puts him back on the path.
 void cCruiseControl::update(const tControlCmd& cmd)
 {
     int anim = RiderAnim->CurrentAnimID;

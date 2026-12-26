@@ -9,6 +9,8 @@
 #ifdef SKIP_ASM
 #include "bx/appman.h"
 #include "main/game.h"
+#include "ai/ai.h"
+#include "ai/player.h"
 #include "math/eamath.h"
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h"
@@ -30,24 +32,6 @@ static inline t4Vector getRowPosition(const t4Matrix& m)
     return t4Vector(m.Rows[3].x(), m.Rows[3].y(), m.Rows[3].z(), m.Rows[3].w());
 }
 
-// A rider as updateSpeed reads it (descriptive names; src/ai/boarder.h is still Tricky's layout).
-struct tPathBoarder {
-    char Unknown00[0x9C];
-    int RaceRanking;
-    char UnknownA0[0x20];
-    t4Vector Position;
-};
-struct tPathRider {
-    tPathBoarder* Boarder;
-};
-// The AI manager as updateSpeed reads it (descriptive names).
-struct tPathRiders {
-    int getNumPlayers() const { return NumPlayers; }
-    char Unknown00[0x80];
-    int NumPlayers;
-    char Unknown84[0xC];
-    tPathRider* Riders[1];
-};
 #endif
 
 INCLUDE_ASM("object/splinepathnode", __15cSplinePathNodeiP15tInstanceRecordPC15tSplinePathData);
@@ -88,6 +72,7 @@ cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplin
 
 INCLUDE_ASM("object/splinepathnode", __15cSplinePathNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads one back from a replay: its state, its instance, the poses and the path.
 cSplinePathNode::cSplinePathNode(int bucket, cBxReplayFrame* data)
     : cBxSortObjNode(bucket, data)
 {
@@ -117,6 +102,7 @@ cSplinePathNode::~cSplinePathNode()
 
 INCLUDE_ASM("object/splinepathnode", update__15cSplinePathNode);
 #ifdef SKIP_ASM
+// Moves the models on along the path; at the end they stop, turn back or begin again, by EndMode.
 void cSplinePathNode::update()
 {
     if (gApplication.getGame()->isPaused()) {
@@ -209,16 +195,16 @@ INCLUDE_ASM("object/splinepathnode", updateSpeed__15cSplinePathNodeP8t4Vector);
 void cSplinePathNode::updateSpeed(t4Vector* direction)
 {
     ASSERT(NumPoses == 1);
-    tPathRider* last = reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[0];
-    for (int i = 1; i < reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->getNumPlayers(); i++) {
+    cPlayer* last = gApplication.getGame()->AI->Players[0];
+    for (int i = 1; i < gApplication.getGame()->AI->getNumPlayers(); i++) {
         ASSERT(last);
-        if (reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[i]->Boarder->RaceRanking <
-            last->Boarder->RaceRanking) {
+        if (gApplication.getGame()->AI->Players[i]->RaceRanking <
+            last->RaceRanking) {
             ASSERT(i >= 0);
-            last = reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[i];
+            last = gApplication.getGame()->AI->Players[i];
         }
     }
-    Speed = (Poses[0].Position * *direction - (last->Boarder->Position * *direction + 6000.0f)) / -10.0f;
+    Speed = (Poses[0].Position * *direction - (last->Position * *direction + 6000.0f)) / -10.0f;
 }
 #endif
 
@@ -261,7 +247,7 @@ void cSplinePathNode::render()
     if (ShowsPath) {
         Path.draw(&PathColour);
     }
-    int index = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(Instance) + 0xCC);
+    int index = Instance->ModelIndex;
     tMdrModelFile* model = courseModel(&gCourseData, index);
     for (int i = 0; i < NumPoses; i++) {
         t4Vector min = BoxMin + Poses[i].Position;

@@ -15,7 +15,7 @@
 struct tPatchRecord {
     /* 0x000 */ float m_fMapScale[4]; // its part of the light map: the start (0, 1) and the size (2)
     /* 0x010 */ float m_fUV0[4]; // SSX Tricky's name
-    /* 0x020 */ char Unknown020[0x30];
+    /* 0x020 */ char Unknown020[0x30]; // nothing reads it
     /* 0x050 */ t4Matrix m_fBm0;
     /* 0x090 */ t4Matrix m_fBm1;
     /* 0x0D0 */ t4Matrix m_fBm2;

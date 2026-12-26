@@ -18,7 +18,7 @@
 class cTextTable;
 // What the save holds: its last two words mark and check it.
 struct tMemCardSettingsBlock {
-    char Unknown0000[0x126C];
+    char Settings[0x126C];
     int Checksum;
     int Magic;
 };
@@ -247,6 +247,7 @@ void cMCOverlayManager::drawFormatProgress()
 
 INCLUDE_ASM("main/memcard", drawFormatFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Says that the card was pulled out, or that it could not be formatted.
 void cMCOverlayManager::drawFormatFailed()
 {
     if (mpMemCard->GetResult(mpMemCard->Device) == kMCResult_SystemError) {
@@ -272,6 +273,7 @@ void cMCOverlayManager::drawSaving()
 
 INCLUDE_ASM("main/memcard", drawSaveFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Says that the card was pulled out, or that the save failed.
 void cMCOverlayManager::drawSaveFailed()
 {
     if (mpMemCard->GetResult(mpMemCard->Device) == kMCResult_SystemError) {
@@ -305,6 +307,7 @@ void cMCOverlayManager::drawLoading()
 
 INCLUDE_ASM("main/memcard", drawLoadFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Says that the card was pulled out, or that the load failed.
 void cMCOverlayManager::drawLoadFailed()
 {
     if (mpMemCard->GetResult(mpMemCard->Device) == kMCResult_SystemError) {
@@ -1089,6 +1092,7 @@ void cMCOverlayManager::UpdateSaveFailed()
 
 INCLUDE_ASM("main/memcard", UpdateSaveTooBig__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// START or X goes on to the saving.
 void cMCOverlayManager::UpdateSaveTooBig()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1312,6 +1316,7 @@ void cMCOverlayManager::UpdateSaveClosing()
 
 INCLUDE_ASM("main/memcard", UpdateLoadFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// START or X goes back to reading the card.
 void cMCOverlayManager::UpdateLoadFailed()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1340,6 +1345,7 @@ void cMCOverlayManager::UpdateLoadDoneWait()
 
 INCLUDE_ASM("main/memcard", UpdateLoadDone__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// START or X closes the overlay.
 void cMCOverlayManager::UpdateLoadDone()
 {
     int buttons = getInput();
@@ -1505,6 +1511,8 @@ void cMCOverlayManager::UpdateLoadClosing()
 
 INCLUDE_ASM("main/memcard", UpdateDeleteConfirm__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// X deletes the file, the triangle goes back to the state before; an error of the card shows that the file could not
+// be deleted.
 void cMCOverlayManager::UpdateDeleteConfirm()
 {
     if (mpMemCard->GetResult(mpMemCard->Device) != 0) {
@@ -1557,6 +1565,7 @@ void cMCOverlayManager::UpdateDeleteProgress()
 
 INCLUDE_ASM("main/memcard", UpdateDeleteFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// START or X goes back to reading the card.
 void cMCOverlayManager::UpdateDeleteFailed()
 {
     if (!mpMemCard->IsBusy()) {

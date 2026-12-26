@@ -7,7 +7,7 @@ struct tSequenceNode {
     void resetNode(tSequenceNode* node);
     void removeNode(tSequenceNode* node);
     void removeAll();
-    void func_001EAAE0();
+    void func_001EAAE0(); // this and the next are empty, and nothing calls them
     void func_001EAAE8();
     void insertBefore(tSequenceNode* node);
     void initList();
@@ -19,12 +19,12 @@ struct tSequenceNode {
     tSequenceNode* getNext();
     void unlink();
     void linkBefore(tSequenceNode* node);
-    char Unknown00[0x28];
+    char Skipped00[0x28]; // the members of cBoarderSequence (animation/animbank.h), here and below
     int IsPlaying;
-    int Unknown2C;
+    int Skipped2C;
     tSequenceNode* Next; // 0x30
     tSequenceNode* Prev; // 0x34
-    char Unknown38[0x19C];
+    char Skipped38[0x19C];
     char Sentinel[0x38]; // 0x1D4
     tSequenceNode* end() { return reinterpret_cast<tSequenceNode*>(Sentinel); }
 };

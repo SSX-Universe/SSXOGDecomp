@@ -537,8 +537,8 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", playGetUpAnim__14cWipeOutMotion);
 void cWipeOutMotion::playGetUpAnim()
 {
     const float limit = 0.70710677f;
-    const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector pivot(root->BodyScale * root->BodyPos, 0.0f);
+    const tBlendedPose* body = &Model.Poses[kModelPart_Body];
+    t4Vector pivot(body->Scale.Vector.X * body->Position, 0.0f);
     t4Vector before = Rotation.xform(pivot);
     t4Vector ahead = !(IntersectPos - Position);
     float aheadUp = Up * ahead;
@@ -706,8 +706,8 @@ bool cWipeOutMotion::findGround()
 {
     tIntersectInfo info;
     t4Vector reach = 400.0f * GroundNormal;
-    const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector offset = Rotation.xform(t4Vector(root->BodyScale * root->BodyPos, 0.0f));
+    const tBlendedPose* body = &Model.Poses[kModelPart_Body];
+    t4Vector offset = Rotation.xform(t4Vector(body->Scale.Vector.X * body->Position, 0.0f));
     t4Vector centre = Position + offset - offset * GroundNormal * GroundNormal;
     cWorldLine line(centre - reach, centre + reach, 0.5f, kIntPrecision_Med);
     if (terrainIntersect(&gCourseData, &line, &info, 0) < 0.0f) {

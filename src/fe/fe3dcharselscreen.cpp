@@ -93,7 +93,7 @@ void blankForMovie()
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(black);
     gPS2GraphicsMan.FilterEnabled = kFalse;
-    gMovieSavedDisplayMode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gPS2GraphicsMan) + 0x214);
+    gMovieSavedDisplayMode = gPS2GraphicsMan.CurrentDisplayMode;
     SetDisplayMode(&gPS2GraphicsMan, 2);
 }
 #endif
@@ -112,13 +112,14 @@ void restoreAfterMovie()
 
 INCLUDE_ASM("fe/fe3dcharselscreen", checkMovieSkip__Fv);
 #ifdef SKIP_ASM
+// Stops the movie when either pad presses a button other than the d-pad.
 void checkMovieSkip()
 {
     while (gPadCache.GetInputs()) {
-        if (gPadCache.GetPad(0)->Buttons & 0xFFF0) {
+        if (gPadCache.GetPad(0)->Buttons & ~(PAD_DPAD_UP | PAD_DPAD_DOWN | PAD_DPAD_RIGHT | PAD_DPAD_LEFT) & 0xFFFF) {
             gMovieStopped = 1;
         }
-        if (gPadCache.GetPad(1)->Buttons & 0xFFF0) {
+        if (gPadCache.GetPad(1)->Buttons & ~(PAD_DPAD_UP | PAD_DPAD_DOWN | PAD_DPAD_RIGHT | PAD_DPAD_LEFT) & 0xFFFF) {
             gMovieStopped = 1;
         }
     }
@@ -127,6 +128,7 @@ void checkMovieSkip()
 
 INCLUDE_ASM("fe/fe3dcharselscreen", drainMovieStream__FPv);
 #ifdef SKIP_ASM
+// Throws away what the stream has ready: the sound, when it is not being played.
 void drainMovieStream(void* movie)
 {
     int stream = reinterpret_cast<int>(movie);
@@ -142,6 +144,7 @@ void drainMovieStream(void* movie)
 
 INCLUDE_ASM("fe/fe3dcharselscreen", uploadMovieFrame__FPCii);
 #ifdef SKIP_ASM
+// Sends a decoded picture to the graphics memory in columns of 16 pixels, at most 640 by 480.
 void uploadMovieFrame(const int* size, int address)
 {
     int columns = size[0] >> 4;
@@ -300,13 +303,14 @@ INCLUDE_ASM("fe/fe3dcharselscreen", checkCheatCodes);
 // completed, 11 for none. Returns whether they are held.
 extern "C" int checkCheatCodes(int* code)
 {
-    *code = 11;
+    *code = kCheat_None;
     cPadDevice* pad = gPadCache.GetPad(0);
     if (pad && pad->Connected) {
         int buttons = pad->Buttons;
         int pressed = buttons & ~pad->LastButtons;
         if ((buttons & PAD_SHOULDERS) == PAD_SHOULDERS) {
-            if (pressed & 0x87F) {
+            if (pressed & (PAD_DPAD_UP | PAD_DPAD_DOWN | PAD_DPAD_RIGHT | PAD_DPAD_LEFT | PAD_SQUARE | PAD_TRIANGLE | PAD_CIRCLE |
+                           PAD_X)) {
                 int button = 8;
                 if (pressed & PAD_SQUARE) {
                     button = 0;
@@ -350,32 +354,33 @@ extern "C" int checkCheatCodes(int* code)
 
 INCLUDE_ASM("fe/fe3dcharselscreen", toggleCheat__Fi);
 #ifdef SKIP_ASM
+// Turns a cheat on, or off again. The codes 1, 2, 8 and 9 can be entered as well, but do nothing.
 void toggleCheat(int which)
 {
-    if (which == 11) {
+    if (which == kCheat_None) {
         return;
     }
     switch (which) {
-    case 0:
+    case kCheat_UnlockAll:
         gCheatUnlockAll ^= 1;
         break;
-    case 3:
+    case kCheat_RidersWalk:
         gRidersWalk ^= 1;
         break;
-    case 4:
+    case kCheat_UnusedFlag:
         gUnusedRiderFlag ^= 1;
         break;
-    case 6:
+    case kCheat_MaxStats:
         gMaxStats = static_cast<tBool>(gMaxStats ^ 1);
         break;
-    case 5:
+    case kCheat_ShowTips:
         gShowTrackTips ^= 1;
         break;
-    case 7:
+    case kCheat_Board:
         gCheatBoard ^= 1;
         gMaxStats = static_cast<tBool>(gMaxStats ^ 1);
         break;
-    case 10:
+    case kCheat_10:
         break;
     }
 }
@@ -383,6 +388,7 @@ void toggleCheat(int which)
 
 INCLUDE_ASM("fe/fe3dcharselscreen", __18cFE3DCharSelScreenP11tFE3DModule);
 #ifdef SKIP_ASM
+// Points the module's rider loader at its archives and makes the popup with the rider's stats.
 cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     : cFE3DRiderScreen(module)
 {
@@ -408,6 +414,7 @@ cFE3DCharSelScreen::~cFE3DCharSelScreen()
 
 INCLUDE_ASM("fe/fe3dcharselscreen", setPlayerRider__18cFE3DCharSelScreeniP16cFE3DBoardObject);
 #ifdef SKIP_ASM
+// Gives the player the rider under the cursor, if that isn't his already, and starts to load the model.
 void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
 {
     int id = getRiderForObject(getCursorId(player));
@@ -424,6 +431,7 @@ void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
 
 INCLUDE_ASM("fe/fe3dcharselscreen", getRiderForObject__18cFE3DCharSelScreeni);
 #ifdef SKIP_ASM
+// The rider an entry of the menu stands for, a tGameRider; -1 for any other object.
 int cFE3DCharSelScreen::getRiderForObject(int id)
 {
     unsigned int result = 0xFFFFFFFF;
@@ -649,6 +657,7 @@ int cFE3DCharSelScreen::isChoiceLocked()
 
 INCLUDE_ASM("fe/fe3dcharselscreen", animate__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
+// Pulses the marks of the complete trick books: their opacity, and the size of the chosen rider's.
 void cFE3DCharSelScreen::animate()
 {
     cFE3DScreen::animate();

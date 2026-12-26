@@ -153,7 +153,7 @@ void renderGame(cGame* game)
     }
 
     float fade = 0.0f;
-    gGraphicsMan.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
     gPS2GraphicsMan.ClearFlareQueues();
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
@@ -163,7 +163,7 @@ void renderGame(cGame* game)
         setMatrix(&gGraphicsMan, *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix));
         gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
         lessonManApplyView(&gGraphicsMan);
-        gGraphicsMan.SetBlendMode(0);
+        gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
         int layer = gGraphicsMan.getDrawLayer();
         gGraphicsMan.SetDrawLayer(3);
         renderObjectBuckets(game);
@@ -193,11 +193,11 @@ void renderGame(cGame* game)
         int layer = gGraphicsMan.getDrawLayer();
         gGraphicsMan.SetDrawLayer(0x13);
         gGraphicsMan.SetDepthMask(1);
-        gGraphicsMan.SetPixelTest(2, 2, 0.08f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_ALWAYS, GM_ALPHATEST_GREATER, 0.08f);
         gShapeRenderer.setDepth(0.002f);
         gShapeRenderer.setColour(tRGB(1.0f, 1.0f, 0.0f));
         game->TitleFont->textShadowed(10.0f, 100.0f, "FPS=%4.2f", game->FrameRate);
-        gGraphicsMan.SetPixelTest(1, 2, 0.08f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GEQUAL, GM_ALPHATEST_GREATER, 0.08f);
         gGraphicsMan.SetDepthMask(0);
         gGraphicsMan.SetDrawLayer(layer);
     }
@@ -319,13 +319,13 @@ void cSkyBoxObjNode::render()
     clearLightMats(&lights);
     int layer = gGraphicsMan.getDrawLayer();
     gGraphicsMan.SetDrawLayer(0);
-    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_ALWAYS, GM_ALPHATEST_NONE, 0.08f);
     drawModel(reinterpret_cast<const tInstanceRecord*>(&matrix), reinterpret_cast<const t4Matrix*>(&lights));
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
-    gGraphicsMan.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
     gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
@@ -601,6 +601,7 @@ void cGraphicsMan::SetViewportWindow(const tRect& rect)
 
 INCLUDE_ASM("object/objnodes", getMatrixStack__12cGraphicsMan);
 #ifdef SKIP_ASM
+// Nothing calls it, and 0x40 is inside the viewport stack in this game: the matrices are at 0xD0.
 tDrawMatrix* cGraphicsMan::getMatrixStack()
 {
     return reinterpret_cast<tDrawMatrix*>(reinterpret_cast<char*>(this) + 0x40);

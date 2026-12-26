@@ -20,14 +20,15 @@ class cControllerNode;
 struct tScriptRider;
 struct tCollideInfo;
 
-// A rider the script follows (unnamed; the game's rider list holds them). The index is at 0x390 in this game
+// A rider the script follows: a cBoarder, as far as the nodes need him (unnamed; the game's rider list holds them).
+// The index is at 0x390 in this game
 // (object/scriptnode writes it to the replay from there); Tricky has it at 0x460.
 struct tScriptRider {
-    /* 0x000 */ char Unknown000[0xE0];
+    /* 0x000 */ char Skipped000[0xE0];
     /* 0x0E0 */ float Speed; // what a script's speed test reads
-    /* 0x0E4 */ char Unknown0E4[0x1A0];
+    /* 0x0E4 */ char Skipped0E4[0x1A0];
     /* 0x284 */ int WantsReset; // cBoarder::IsResetFree: kScript_ResetRider sets it
-    /* 0x288 */ char Unknown288[0x108];
+    /* 0x288 */ char Skipped288[0x108];
     /* 0x390 */ int Index; // written to the replay in place of the pointer
 };
 // The pose a script starts from or ends at (unnamed, 0x40 bytes); one pointer in it is made relative when saved.
@@ -37,7 +38,6 @@ struct tScriptPose {
     /* 0x10 */ t4Vector Direct; // a hit's direction
     /* 0x20 */ t4Vector Reflect; // and where it goes on to
     /* 0x30 */ void* SphereTree; // of what was hit; in a tCollideInfo the speed is here
-    /* 0x34 */ char Unknown34[0xC];
 };
 
 // Descriptive names (SSX Tricky's): what tMakeDeadData asks for.
@@ -71,7 +71,7 @@ struct tMeshQuadRecord;
 struct tModelMesh {
     /* 0x00 */ int Parent; // the parent mesh, -1 for none
     /* 0x04 */ tMeshQuadRecord* Data; // 0 for none
-    /* 0x08 */ char Unknown08[8];
+    /* 0x08 */ char Unknown08[8]; // nothing reads it
     /* 0x10 */ struct tAnimRecord* Anim; // its animation, 0 for none
     /* 0x14 */ const t4Matrix* Matrix; // its place when it has no animation, 0 for none
 };
@@ -174,12 +174,12 @@ public:
     virtual int hasBounds() { return 0; }
     // Slot 11 of cBxTypeObjNode. It returns the instance; the base declares an int.
     virtual int getInstance() { return reinterpret_cast<int>(Instance); }
-    virtual void func_00122C70() {}
+    virtual void func_00122C70() {} // empty in every class; no known caller
     // A rider hit it. Tricky has the rider first.
     virtual void onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider) {}
     // Something rolled into it.
     virtual void bump(const tCollideInfo* collide, const tCollideInfo* hit) { wakeUp(); }
-    virtual void func_00122C38() {}
+    virtual void func_00122C38() {} // the same
     virtual void makeBounds() {}
     virtual void expire(const bool runscript);
     virtual void loseFocus();

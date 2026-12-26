@@ -299,6 +299,7 @@ int cMusicStream::GetCurrentBeat()
 
 INCLUDE_ASM("sound/musicsys", IsLoopBankBusy__12cMusicStreamP12cBankManager);
 #ifdef SKIP_ASM
+// Whether the bank with the loops is still needed: during a change of music, or while one of its sounds plays.
 int cMusicStream::IsLoopBankBusy(cBankManager* banks)
 {
     if (!mTransitioning) {
@@ -773,6 +774,7 @@ void musicSysFreeBlock(void* block)
 
 INCLUDE_ASM("sound/musicsys", musicSysFreeArray__FPv);
 #ifdef SKIP_ASM
+// Gives a block back to the pool it came from, or to the heap.
 void musicSysFreeArray(void* block)
 {
     if (isInPool(&gMemPool, block)) {

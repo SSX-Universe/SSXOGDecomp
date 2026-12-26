@@ -28,7 +28,7 @@ void renderModels(cCourseData* course)
     int n;
     int j;
     gPS2GraphicsMan.SetVu1Program(5, 0);
-    gGraphicsMan.SetPixelTest(0, 2, 0.01f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.01f);
     for (i = 0; i < 0xA2; i++) {
         tPS2TGroup* group = course->GroupsInView.getGroup(i);
         if (!group) {
@@ -86,7 +86,7 @@ void renderModels(cCourseData* course)
         }
     }
     gPS2GraphicsMan.SetVu1Program(0, 0);
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
 }
 #endif
 

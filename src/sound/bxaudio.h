@@ -216,8 +216,8 @@ public:
     void PlayHistoryUpdate();
     void PlayHistoryAdd(int instance, int handle, int time, int stop);
     void PlayHistoryTimeout(int instance);
-    void func_001FDF10(int value);
-    void func_001FDF58(int value);
+    void func_001FDF10(int value); // sends the music its event 7 for 7; nothing calls it
+    void func_001FDF58(int value); // sends the music an event from 1 to 7; nothing calls it
     // Sounds of a world instance (WorldSound is SSX 3's name).
     void WorldSound(tInstanceRecord* inst, int sound);
     void AskInstanceBounds(tInstanceRecord* inst, int sound);
@@ -266,7 +266,7 @@ public:
     void PlayMenuBack();
     void PlayReplayPanelMove();
     void PlayReplayCameraChange();
-    void func_001FDFA0(int value);
+    void func_001FDFA0(int value); // nothing calls it
     void PlayRiderPatch(cBoarder* rider, unsigned char sound);
     void RiderCollision(cBoarder* rider, cBoarder* other);
     void WallCollision(cBoarder* rider);

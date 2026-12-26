@@ -63,7 +63,7 @@ INCLUDE_ASM("world/coursetables", setupCourseTables);
 extern "C" void setupCourseTables(tPS2TGroup* group, int nodes)
 {
     int offset = sizeof(tGroupHeader);
-    group->Nodes = reinterpret_cast<tPS2INode*>(reinterpret_cast<char*>(group->Header) + 0x30);
+    group->Nodes = reinterpret_cast<tPS2INode*>(group->Header + 1);
     group->Refs = reinterpret_cast<tGroupRef*>(reinterpret_cast<char*>(group->Nodes) + nodes * offset);
     offset = nodes * 0x30 + group->Header->NumRefs * 4;
     offset = (offset + 0x3F) & ~0xF;

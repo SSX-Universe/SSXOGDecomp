@@ -278,9 +278,9 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
 INCLUDE_ASM("ai/boardercollide", checkObjectCollisions__8cBoarder);
 #ifdef SKIP_ASM
 // Descriptive name: how fast a point of the body moves (SSX Tricky's cRollerNode::pointVelocity).
-static inline t4Vector pointVelocity(const cRigidBody* body, const t4Vector& point)
+static inline t4Vector pointVelocity(const cRigidBody& body, const t4Vector& point)
 {
-    return body->Vel + body->AngVel % (point - body->Pose.P);
+    return body.Vel + body.AngVel % (point - body.Pose.P);
 }
 // Descriptive name: the dot product, in line (t3Vector's own operator is a call here).
 static inline float dot3(const t3Vector& a, const t3Vector& c)
@@ -323,9 +323,9 @@ void cBoarder::checkObjectCollisions()
         case ATYPE_ROLLER: {
             t4Vector normal;
             t4Vector point;
-            if (reinterpret_cast<bxSphereTree*>(reinterpret_cast<char*>(node) + 0x150)
-                    ->IsRiderTreeCollision(&SphereTree, normal, point)) {
-                cRigidBody* body = reinterpret_cast<cRigidBody*>(reinterpret_cast<char*>(node) + 0x30);
+            cRollerNode* roller = static_cast<cRollerNode*>(node);
+            if (roller->SphTree.IsRiderTreeCollision(&SphereTree, normal, point)) {
+                cRigidBody& body = *roller;
                 tCollideInfo hit;
                 hit.Pos = point;
                 hit.Direct = !Velocity;
@@ -337,12 +337,12 @@ void cBoarder::checkObjectCollisions()
                 }
                 if (hit.Vel < 0.0f) {
                     float closing = hit.Vel * 1.3f;
-                    t4Vector arm = point - body->Pose.P;
+                    t4Vector arm = point - body.Pose.P;
                     float one = 1.0f;
                     float impulse =
-                        closing / (dot3(asVector3(hit.Reflect), body->InvMOI * asVector3(arm % hit.Reflect) % asVector3(arm)) + body->getInvM() + one / getMass());
-                    body->applyImpulse(arm, impulse * hit.Reflect);
-                    static_cast<cRollerNode*>(node)->startRolling(this);
+                        closing / (dot3(asVector3(hit.Reflect), body.InvMOI * asVector3(arm % hit.Reflect) % asVector3(arm)) + body.getInvM() + one / getMass());
+                    body.applyImpulse(arm, impulse * hit.Reflect);
+                    roller->startRolling(this);
                 }
             }
             break;

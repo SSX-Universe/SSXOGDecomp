@@ -4,8 +4,8 @@
 
 // A record of the table at 0x2B3CF8 (0x2C bytes); the table ends with a record whose first word is -1.
 struct tUnknown2B3CF8 {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04[10];
+    /* 0x00 */ int NumValues; // 3 in all of them; descriptive names, from what the records hold
+    /* 0x04 */ int Values[10]; // 0, 1 and 2
 };
 extern const tUnknown2B3CF8 D_002B3CF8[];
 
@@ -15,7 +15,7 @@ public:
     cUnknown2C4E98()
     {
         Count = 0;
-        for (const tUnknown2B3CF8* record = D_002B3CF8; record->Unknown00 != -1; record++) {
+        for (const tUnknown2B3CF8* record = D_002B3CF8; record->NumValues != -1; record++) {
             Count++;
         }
     }

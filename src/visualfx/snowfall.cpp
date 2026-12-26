@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "ai/ai.h"
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
 #include "bx/bxutil.h"
@@ -12,17 +13,16 @@
 // A box of snow, sent to VU1 as it is (SSX 3 has another layout under this name). Size 0x90.
 struct tSnowBoxData {
     /* 0x00 */ int Count;
-    /* 0x04 */ float RangeBase;
+    /* 0x04 */ float RangeBase; // a flake's size is this and RangeScale times a random number from 1 to 2
     /* 0x08 */ float RangeScale;
-    /* 0x0C */ char Unknown0C[4];
     /* 0x10 */ t4Vector Seed;
     /* 0x20 */ t4Vector Origin;
     /* 0x30 */ t4Vector AxisX;
     /* 0x40 */ t4Vector AxisY;
     /* 0x50 */ t4Vector AxisZ;
     /* 0x60 */ t4Vector Color;
-    /* 0x70 */ t4Vector Unknown70;
-    /* 0x80 */ t4Vector Unknown80;
+    /* 0x70 */ t4Vector Uv0; // the corners of the texture (render/vu/snow.vu)
+    /* 0x80 */ t4Vector Uv1;
 };
 
 class cSnowFallMan : public cBxObjNode {
@@ -34,7 +34,7 @@ public:
     void setAlpha(float alpha);
     void setDensity(float density);
     void setCellSize(float size);
-    void setRange(float first, float second);
+    void setRange(float smallest, float largest);
     void setVelocity(const t4Vector& velocity);
     void wrapOffset();
     void drawBox(const t4Vector& corner, tSnowBoxData* cell);
@@ -46,13 +46,14 @@ public:
     /* 0x4B0 */ float Alpha;
     /* 0x4B4 */ float Density;
     /* 0x4B8 */ float CellSize;
-    /* 0x4BC */ float RangeFirst; // descriptive name
-    /* 0x4C0 */ float RangeSecond; // descriptive name
+    /* 0x4BC */ float MinFlakeSize; // descriptive name
+    /* 0x4C0 */ float MaxFlakeSize; // descriptive name
 };
 #endif
 
 INCLUDE_ASM("visualfx/snowfall", __12cSnowFallMani);
 #ifdef SKIP_ASM
+// Snow that falls at three metres a second, in eight boxes that are repeated around the view.
 cSnowFallMan::cSnowFallMan(int bucket) : cBxObjNode(bucket)
 {
     Offset = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
@@ -60,22 +61,23 @@ cSnowFallMan::cSnowFallMan(int bucket) : cBxObjNode(bucket)
     Density = 0.5f;
     Alpha = 0.1875f;
     CellSize = 350.0f;
-    RangeFirst = 2.0f;
-    RangeSecond = 3.0f;
+    MinFlakeSize = 2.0f;
+    MaxFlakeSize = 3.0f;
     initCells();
 }
 #endif
 
 INCLUDE_ASM("visualfx/snowfall", initCells__12cSnowFallMan);
 #ifdef SKIP_ASM
+// Sets up the eight boxes, each with random seeds.
 void cSnowFallMan::initCells()
 {
     int count = static_cast<int>(Density * (CellSize * CellSize * CellSize / 1000000.0f));
     tSnowBoxData* cell = &Cells[0][0][0];
     for (int i = 0; i < 8; i++, cell++) {
         cell->Count = count;
-        cell->RangeBase = RangeFirst + RangeFirst - RangeSecond;
-        cell->RangeScale = RangeSecond - RangeFirst;
+        cell->RangeBase = MinFlakeSize + MinFlakeSize - MaxFlakeSize;
+        cell->RangeScale = MaxFlakeSize - MinFlakeSize;
         cell->Seed.Vector.X = frand(1.0f, 2.0f);
         cell->Seed.Vector.Z = frand(1.0f, 2.0f);
         cell->Seed.Vector.W = frand(1.0f, 2.0f);
@@ -84,8 +86,8 @@ void cSnowFallMan::initCells()
         cell->AxisY = t4Vector(0.0f, CellSize, 0.0f, 0.0f);
         cell->AxisZ = t4Vector(0.0f, 0.0f, CellSize, 0.0f);
         cell->Color = t4Vector(128.0f, 128.0f, 128.0f, Alpha * 128.0f);
-        cell->Unknown70 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
-        cell->Unknown80 = t4Vector(1.0f, 1.0f, 0.0f, 0.0f);
+        cell->Uv0 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
+        cell->Uv1 = t4Vector(1.0f, 1.0f, 0.0f, 0.0f);
     }
 }
 #endif
@@ -100,6 +102,7 @@ void cSnowFallMan::setAlpha(float alpha)
 
 INCLUDE_ASM("visualfx/snowfall", setDensity__12cSnowFallManf);
 #ifdef SKIP_ASM
+// How many flakes there are to a cubic metre.
 void cSnowFallMan::setDensity(float density)
 {
     Density = density;
@@ -113,6 +116,7 @@ void cSnowFallMan::setDensity(float density)
 
 INCLUDE_ASM("visualfx/snowfall", setCellSize__12cSnowFallManf);
 #ifdef SKIP_ASM
+// The side of a box, in centimetres.
 void cSnowFallMan::setCellSize(float size)
 {
     CellSize = size;
@@ -128,14 +132,15 @@ void cSnowFallMan::setCellSize(float size)
 
 INCLUDE_ASM("visualfx/snowfall", setRange__12cSnowFallManff);
 #ifdef SKIP_ASM
-void cSnowFallMan::setRange(float first, float second)
+// The sizes of the smallest and the largest flake.
+void cSnowFallMan::setRange(float smallest, float largest)
 {
-    RangeFirst = first;
-    RangeSecond = second;
+    MinFlakeSize = smallest;
+    MaxFlakeSize = largest;
     tSnowBoxData* cell = &Cells[0][0][0];
     for (int i = 0; i < 8; i++, cell++) {
-        cell->RangeBase = RangeFirst + RangeFirst - RangeSecond;
-        cell->RangeScale = RangeSecond - RangeFirst;
+        cell->RangeBase = MinFlakeSize + MinFlakeSize - MaxFlakeSize;
+        cell->RangeScale = MaxFlakeSize - MinFlakeSize;
     }
 }
 #endif
@@ -150,6 +155,7 @@ void cSnowFallMan::setVelocity(const t4Vector& velocity)
 
 INCLUDE_ASM("visualfx/snowfall", wrapOffset__12cSnowFallMan);
 #ifdef SKIP_ASM
+// Keeps the offset within the two boxes that lie side by side in each direction.
 void cSnowFallMan::wrapOffset()
 {
     float span = CellSize + CellSize;
@@ -253,7 +259,7 @@ void cSnowFallMan::render()
         return;
     }
     tGameView* view = &gApplication.getGame()->Views[gApplication.getGame()->CurrentView];
-    float density = *reinterpret_cast<float*>(reinterpret_cast<char*>(view->Boarder) + 0x18);
+    float density = view->Boarder->SnowDensity;
     if (density != Density) {
         setDensity(density);
     }
@@ -263,12 +269,12 @@ void cSnowFallMan::render()
     int y = static_cast<int>(EA::Math::fFloor(position.Vector.Y / CellSize + 0.5f));
     int z = static_cast<int>(EA::Math::fFloor(position.Vector.Z / CellSize + 0.5f));
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetBlendMode(GM_BLEND_ADD);
     gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
 }
 #endif

@@ -96,7 +96,7 @@ public:
     // Not a constructor: retail calls it in the middle of the constructors' bodies.
     cFE3DList* init();
     ~cFE3DList();
-    int func_00169738();
+    int func_00169738(); // always 0; nothing calls it
     void toHead();
     void toTail();
     int isAtTail();
@@ -196,7 +196,7 @@ public:
     /* 0x0B8 */ float AnimSpeed; // set, but updateAnims moves all by the same step
     // Set together by setNeighbours (and by the screens' addLinkedObject).
     /* 0x0BC */ int HasNeighbours;
-    /* 0x0C0 */ int UnknownC0;
+    /* 0x0C0 */ int UnknownC0; // nothing uses it
     /* 0x0C4 */ int Left;
     /* 0x0C8 */ int Right;
     /* 0x0CC */ int Up;
@@ -217,7 +217,7 @@ public:
     /* 0x110 */ float Unknown110;
     /* 0x114 */ cFE3DList* List; // the list it was added to
     /* 0x118 */ cFE3DList Children; // the nodes added by addInstance
-    /* 0x138 */ char Unknown138[0x4];
+    /* 0x138 */ char Unknown138[0x4]; // nothing uses it, here and at 0x148
     /* 0x13C */ int SelectFlags; // 1 while a cursor is on it (descriptive name)
     /* 0x140 */ int PlayFlags; // of tPlayFlags (descriptive name)
     /* 0x144 */ float AnimTime; // descriptive name
@@ -243,7 +243,7 @@ public:
     virtual void onDraw();
     virtual void draw();
     virtual void reset();
-    virtual void func_0016A968();
+    virtual void func_0016A968(); // empty in every class
     void setAnimTime(float value);
     float getAnimEnd();
     float getAnimStart();
@@ -286,12 +286,12 @@ public:
     void show();
     int getFlags();
     void clearFlags();
-    void func_0016A8E8(int value, int value2, float time);
+    void func_0016A8E8(int value, int value2, float time); // sets Unknown108 to Unknown110
     void setScale(float scale);
     void enableDraw();
     void disableDraw();
     int isDrawEnabled();
-    void func_0016A970();
+    void func_0016A970(); // these three set, clear and get Unknown40; nothing calls them
     void func_0016A980();
     int func_0016A988();
     void setBoundsMin(const t4vect& value);
@@ -371,7 +371,7 @@ public:
     /* 0x2B0 */ t4Vector RiderPlace; // where the rider should be
     /* 0x2C0 */ int IsLockedPass; // draw's second pass, which shows only what is locked, see-through
     /* 0x2C4 */ float RiderAngle; // the turn it should have
-    /* 0x2C8 */ tBool Unknown2C8;
+    /* 0x2C8 */ tBool Unknown2C8; // set by the custom screen, never read
     /* 0x2D0 */ t4Vector BoardPlace; // the same for the board
     /* 0x2E0 */ float BoardAngle;
     /* 0x2E4 */ int RiderTurn; // which way the player turns it, 0 for not
@@ -398,7 +398,7 @@ public:
     void setBoard(int value);
     int getOutfit();
     int getBoard();
-    void func_0017E960();
+    void func_0017E960(); // these three set, clear and get Unknown2C8
     void func_0017E970();
     int func_0017E978();
     void loadChoice();
@@ -676,9 +676,8 @@ public:
     /* 0xB34 */ int IsPulseHeldHigh;
     /* 0xB38 */ int ScreenId; // a tFEScreenId
     /* 0xB3C */ struct tFE3DModule* Module;
-    /* 0xB40 */ char UnknownB40[0x8];
+    /* 0xB40 */ char UnknownB40[0x8]; // nothing uses it
     /* 0xB48 */ float TweenStart;
-    /* 0xB4C */ char UnknownB4C[0x4];
 
     cFE3DScreen() {}
     cFE3DScreen(struct tFE3DModule* module);
@@ -690,7 +689,7 @@ public:
     virtual int process();
     virtual void drawModels(); // the scene; descriptive name
     virtual void draw(cFont* font); // what is drawn over it: the texts and boxes
-    virtual void func_0016DC58();
+    virtual void func_0016DC58(); // empty, and no screen has its own
     virtual void deactivate();
     virtual void activate();
     virtual void animate();
@@ -702,7 +701,7 @@ public:
     virtual int input(int arg);
     virtual int getEntryIndex(int id, int list);
     virtual void setCursorObject(int id, int list);
-    void func_0016FD88();
+    void func_0016FD88(); // nothing calls it
     void remAllObjects();
     cFE3DObject* getCurrentObject();
     class cFE3DObject* getCursorObject(int index);
@@ -869,7 +868,7 @@ public:
 class cFE3DListWidget : public cFE3DWidget, public cFE3DListBase {
 public:
     /* 0x30 */ int NumLines; // the number of line breaks in the text
-    /* 0x34 */ int Unknown34;
+    /* 0x34 */ int Unknown34; // nothing uses it
     /* 0x38 */ const char* Text; // the text shown
     /* 0x3C */ float Top;
     /* 0x40 */ float Bottom;
@@ -901,7 +900,7 @@ public:
     /* 0x28 */ float InitialValue;
     /* 0x2C */ float* Value;
     /* 0x30 */ float* Base; // drawn under Value, 0 for none
-    /* 0x34 */ int Unknown34;
+    /* 0x34 */ int Unknown34; // the constructor's second and third number, always 0; nothing reads them
     /* 0x38 */ int Unknown38;
     /* 0x3C */ float FullScale;
     /* 0x40 */ float Maximum;
@@ -1066,7 +1065,7 @@ public:
     /* 0xBA0 */ int State;
     /* 0xBA4 */ cFE3DPopup* StatsPopup;
     /* 0xBA8 */ int StartFrame;
-    /* 0xBAC */ int UnknownBAC;
+    /* 0xBAC */ int UnknownBAC; // nothing uses it
 
     cFE3DCharSelScreen(struct tFE3DModule* module);
     virtual int process();
@@ -1136,7 +1135,6 @@ public:
     /* 0xC90 */ int FileHandle; // a file being read
     /* 0xC94 */ int IsFileLoading; // nonzero while it is
     /* 0xC98 */ float LoadSeconds;
-    /* 0xC9C */ char UnknownC9C[0x4];
 
     // Whether a trick has been done and not looked at yet, and whether it was looked at since (descriptive names).
     int isTrickNew(int trick) const
@@ -1200,14 +1198,14 @@ public:
 class cFE3DPopup {
 public:
     /* 0x00 */ int NumItems; // the number of items
-    /* 0x04 */ tBool Unknown4;
+    /* 0x04 */ tBool HasTwoAnswers; // confirming and cancelling give different answers; nothing sets it (descriptive name)
     /* 0x08 */ tBool ItemsTakeInput;
     /* 0x0C */ cFE3DWidget* FirstItem; // the first item
     /* 0x10 */ class cFE3DScreen* Screen; // the screen it is on
     /* 0x14 */ cFont* Font;
     /* 0x18 */ const char* Title; // set, not read by anything written
     /* 0x1C */ int Selected;
-    /* 0x20 */ float Unknown20;
+    /* 0x20 */ float Unknown20; // set to 0, never read
     /* 0x24 */ int ItemX;
     /* 0x28 */ int ItemY;
     /* 0x2C */ int ItemSpacing;
@@ -1389,7 +1387,7 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFo
 inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
 {
     NumItems = 0;
-    Unknown4 = kFalse;
+    HasTwoAnswers = kFalse;
     ItemsTakeInput = kTrue;
     Screen = screen;
     FirstItem = 0;

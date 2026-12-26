@@ -868,6 +868,7 @@ void cFE3DModelView::draw()
 
 INCLUDE_ASM("fe/fe3dobject", onDraw__14cFE3DModelView);
 #ifdef SKIP_ASM
+// Draws its objects.
 void cFE3DModelView::onDraw()
 {
     for (int i = 0; i < 16; i++) {

@@ -63,7 +63,7 @@ class cRaceHandler : public cAIStateHandler {
 public:
     virtual void OnGainState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
-    void UpdateRankingPlacement(cAI& ai) asm("UpdateRankingPlacement"); // ai/aistate
+    void UpdateRankingPlacement(cAI& ai) asm("UpdateRankingPlacement"); // ai/aistate defines it as a plain function
 };
 
 // The step the end of a race is at (descriptive names; cEndRaceHandler::OnUpdate goes through them).

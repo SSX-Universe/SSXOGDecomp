@@ -13,12 +13,6 @@
 #include "shape.h"
 #include "ustr.h"
 
-// The application object as far as this file reads it (bx/appman.h has Tricky's layout).
-struct tLoadApplication {
-    /* 0x0 */ char Unknown0[4];
-    /* 0x4 */ cTextTable* TextTable;
-};
-
 #ifdef SKIP_ASM
 static inline float clampColour(float value, float max)
 {
@@ -266,9 +260,9 @@ void cFirstLoad::drawBackground()
 {
     gGraphicsMan.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
-    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    gGraphicsMan.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
 }
 #endif
 
@@ -323,7 +317,7 @@ cTrackLoad::cTrackLoad(int track)
         TipSeconds = 0.0f;
         Tip = 0;
         Text.addText(
-            LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&gApplication)->TextTable, kLoadTips[Tip]));
+            LOCALE_getstr(gApplication.TextTable, kLoadTips[Tip]));
     }
     FadeOutColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     FadeInColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
@@ -354,7 +348,7 @@ void cTrackLoad::draw()
             if (Tip < kNumLoadTips) {
                 Text.clearText();
                 Text.addText(
-                    LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&gApplication)->TextTable, kLoadTips[Tip]));
+                    LOCALE_getstr(gApplication.TextTable, kLoadTips[Tip]));
             }
         }
     }
@@ -380,10 +374,10 @@ INCLUDE_ASM("main/loadmodules", drawBackground__10cTrackLoad);
 void cTrackLoad::drawBackground()
 {
     gGraphicsMan.BoarderRenderSetTexture(Background, 1);
-    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    gGraphicsMan.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
     Text.draw();
 }
 #endif
@@ -424,9 +418,9 @@ void cFrontEndLoad::drawBackground()
 {
     gGraphicsMan.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
-    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    gGraphicsMan.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
 }
 #endif
 

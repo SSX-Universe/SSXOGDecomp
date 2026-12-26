@@ -204,9 +204,8 @@ public:
     /* 0x040 */ float mFlashStep; // and how it changes in an update
     /* 0x044 */ tMCOverlayManagerState mState;
     /* 0x048 */ char mSlotNames[4][0x20]; // descriptive name; only ever cleared (clearSlotName)
-    /* 0x0C8 */ char Unknown0C8[0x20];
+    /* 0x0C8 */ char Unknown0C8[0x20]; // nothing uses it: as long as a fifth name
     /* 0x0E8 */ unsigned short mActiveTitleString[0x21]; // the title of the save in hand
-    /* 0x12A */ char Unknown12A[2];
     /* 0x12C */ tMCOverlayManagerState mStateStack[0x10]; // the state stack
     /* 0x16C */ cPS2MemCard* mpMemCard;
 };

@@ -855,6 +855,7 @@ int cExpireIntoGate2Base::expire(cBoarderSequence* state, cSkelSequenceList* lis
 
 INCLUDE_ASM("ai/boarderanim", expire__22cExpireIntoCruiseResetP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// The clip is taken out of the list and the rider goes back to his riding, with no lean, brake or crouch left.
 int cExpireIntoCruiseReset::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
@@ -4462,6 +4463,7 @@ int cHairAnim::startIdle()
 
 INCLUDE_ASM("ai/boarderanim", startBackwardSlow__9cHairAnim);
 #ifdef SKIP_ASM
+// Starts the clip that the hair style has for "backward slow".
 int cHairAnim::startBackwardSlow()
 {
     cBoarderSequence* state = newSequence();
@@ -4476,6 +4478,7 @@ int cHairAnim::startBackwardSlow()
 
 INCLUDE_ASM("ai/boarderanim", startForwardSlow__9cHairAnim);
 #ifdef SKIP_ASM
+// Starts the clip that the hair style has for "forward slow".
 int cHairAnim::startForwardSlow()
 {
     cBoarderSequence* state = newSequence();
@@ -4490,6 +4493,7 @@ int cHairAnim::startForwardSlow()
 
 INCLUDE_ASM("ai/boarderanim", startBackwardFast__9cHairAnim);
 #ifdef SKIP_ASM
+// Starts the clip that the hair style has for "backward fast".
 int cHairAnim::startBackwardFast()
 {
     cBoarderSequence* state = newSequence();
@@ -4504,6 +4508,7 @@ int cHairAnim::startBackwardFast()
 
 INCLUDE_ASM("ai/boarderanim", startForwardFast__9cHairAnim);
 #ifdef SKIP_ASM
+// Starts the clip that the hair style has for "forward fast".
 int cHairAnim::startForwardFast()
 {
     cBoarderSequence* state = newSequence();
@@ -4518,6 +4523,7 @@ int cHairAnim::startForwardFast()
 
 INCLUDE_ASM("ai/boarderanim", startSideNegative__9cHairAnim);
 #ifdef SKIP_ASM
+// Starts the clip that the hair style has for the one side.
 int cHairAnim::startSideNegative()
 {
     cBoarderSequence* state = newSequence();
@@ -4532,6 +4538,7 @@ int cHairAnim::startSideNegative()
 
 INCLUDE_ASM("ai/boarderanim", startSidePositive__9cHairAnim);
 #ifdef SKIP_ASM
+// Starts the clip that the hair style has for the other side.
 int cHairAnim::startSidePositive()
 {
     cBoarderSequence* state = newSequence();
@@ -4546,6 +4553,7 @@ int cHairAnim::startSidePositive()
 
 INCLUDE_ASM("ai/boarderanim", startRising__9cHairAnim);
 #ifdef SKIP_ASM
+// Starts the clip that the hair style has for rising.
 int cHairAnim::startRising()
 {
     cBoarderSequence* state = newSequence();
@@ -4560,6 +4568,7 @@ int cHairAnim::startRising()
 
 INCLUDE_ASM("ai/boarderanim", startFalling__9cHairAnim);
 #ifdef SKIP_ASM
+// Starts the clip that the hair style has for falling.
 int cHairAnim::startFalling()
 {
     cBoarderSequence* state = newSequence();

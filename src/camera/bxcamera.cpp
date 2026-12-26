@@ -278,9 +278,7 @@ void cBxCamera::updateTargets()
     }
     if (Targets[0].Boarder) {
         Targets[8].Boarder = Targets[0].Boarder;
-        struct tMotionView { char Unknown00[0x10]; t3Vector Position; t3Vector getPosition() const { return Position; } };
-        struct tPositionView { char Unknown00[0x8300]; tMotionView Motion; };
-        Targets[8].Position = reinterpret_cast<tPositionView*>(Targets[0].Boarder)->Motion.getPosition();
+        Targets[8].Position = Targets[0].Boarder->AirPredictor.getGuessLandPosition();
     }
     if (StillFrames < 2) {
         for (i = 0; i < kNumCamTargets; i++) {
@@ -891,16 +889,10 @@ static inline float dotInline(const t3vect& a, const t3vect& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
-// Where a rider is: the last row of the matrix at 0x75F0 of it, which retail reads through a pointer to floats.
-struct tRiderPlacement {
-    const t4Matrix& getMatrix() const { return Matrix; }
-
-    char Unknown0[0x75F0];
-    t4Matrix Matrix;
-};
+// Where a rider is: the last row of RiderMatrix, which retail reads through a pointer to floats.
 static inline t4Vector riderPlace(const cBoarder* rider)
 {
-    const t4Matrix& matrix = reinterpret_cast<const tRiderPlacement*>(rider)->getMatrix();
+    const t4Matrix& matrix = rider->RiderMatrix;
     const float* f = reinterpret_cast<const float*>(&matrix);
     return t4Vector(f[12], f[13], f[14], f[15]);
 }

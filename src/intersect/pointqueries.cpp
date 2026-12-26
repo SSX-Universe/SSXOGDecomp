@@ -6,6 +6,7 @@
 
 #ifdef SKIP_ASM
 #include "world/coursedata.h"
+#include "render/lightman.h"
 #include "object/spline3d.h"
 #include "intersect/intersect.h"
 #include "intersect/worldline.h"
@@ -142,19 +143,16 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
                 if (node->isEmpty() || !isNear(node->BBoxMin, node->BBoxMax, position, 300.0f)) {
                     continue;
                 }
-                for (int i = 0; i < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0xA); i++) {
-                    int first = *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x16);
-                    char* segment = reinterpret_cast<char*>(group->Segments) + getRef(group->Refs, i, first).Index * 0x80;
-                    const tSplineRecord* spline =
-                        getRailResource(&gCourseData, *reinterpret_cast<short*>(segment + 0x58));
-                    if (!(spline->Flags & 1) ||
-                        !isNear(*reinterpret_cast<const t3Vector*>(segment + 0x5C),
-                                *reinterpret_cast<const t3Vector*>(segment + 0x68), position, 300.0f)) {
+                for (int i = 0; i < node->NumSplines; i++) {
+                    int first = node->FirstSpline;
+                    cSplineSegment* segment = &group->Segments[getRef(group->Refs, i, first).Index];
+                    const tSplineRecord* spline = getRailResource(&gCourseData, segment->SplineIndex);
+                    if (!(spline->Flags & 1) || !isNear(segment->BoundMin, segment->BoundMax, position, 300.0f)) {
                         continue;
                     }
                     float lowT = 0.0f;
                     ASSERT((reinterpret_cast<unsigned int>(segment) & 0xF) == 0);
-                    const t4Matrix& curve = *reinterpret_cast<const t4Matrix*>(segment);
+                    const t4Matrix& curve = segment->Curve;
                     t4Vector low = splineEval(curve, lowT);
                     float lowValue = low * direction - along;
                     for (int k = 0; k < 8; k++) {
@@ -237,21 +235,6 @@ extern "C" void keepBrightestLights(float* values, tBoarderRenderVector* colours
 
 INCLUDE_ASM("intersect/pointqueries", getCourseLight__FP11cCourseDataPC6t4vectP20tBoarderRenderVectorT2T2);
 #ifdef SKIP_ASM
-// A light of the course, as this function reads it (descriptive names; SSX Tricky's tAIUnknownRef5C).
-struct tCourseLight {
-    /* 0x00 */ int Type; // 0: from a direction, 1: a spot, 2: from a point, 3: ambient
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ float Unknown08;
-    /* 0x0C */ t3Vector Colour;
-    /* 0x18 */ t3Vector Direction;
-    /* 0x24 */ t3Vector Position;
-    /* 0x30 */ char Unknown30[0x18];
-    /* 0x48 */ float Cone; // the cosine of a spot's edge
-    /* 0x4C */ int Falloff; // 0: none, 1 to 3: by the distance, its square or its cube
-    /* 0x50 */ float Sharpness; // of a spot
-    /* 0x54 */ char Unknown54[0x4];
-};
-
 static inline t4Vector asVector(const t3Vector& v, float w)
 {
     t4Vector r;
@@ -345,16 +328,16 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
     }
     const tPS2INode* node = table->getINodeInGroup(group, x - middle.Vector.X,
                                                  y - middle.Vector.Y);
-    const tGroupRef* refs = group->Refs + *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x14);
-    for (int j = 0; j < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x8); j++) {
-        tPS2TGroup* lightGroup = table->getSection(refs[j].Unknown0);
+    const tGroupRef* refs = group->Refs + node->FirstLightCrossing;
+    for (int j = 0; j < node->NumLightsCrossing; j++) {
+        tPS2TGroup* lightGroup = table->getSection(refs[j].Section);
         if (!lightGroup) {
             continue;
         }
-        const tCourseLight* light = &reinterpret_cast<const tCourseLight*>(lightGroup->Lights)[refs[j].Index];
-        switch (light->Type) {
+        const tLightRecord* light = &reinterpret_cast<const tLightRecord*>(lightGroup->Lights)[refs[j].Index];
+        switch (light->m_eLightType) {
         case 2: {
-            t4Vector direction = t4Vector(light->Position, 1.0f) - point;
+            t4Vector direction = t4Vector(light->m_fvWorldPos, 1.0f) - point;
             float distance = ~direction;
             direction /= distance;
             float intensity = lightFalloff(light->Falloff, distance);
@@ -365,22 +348,22 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
             break;
         }
         case 3:
-            ASSERT(light->Falloff != 0 || light->Unknown08 == 0.0f);
+            ASSERT(light->Falloff != 0 || light->ColourScale == 0.0f);
             ambient->Values[1] += light->Colour.Vector.X;
             ambient->Values[2] += light->Colour.Vector.Y;
             ambient->Values[3] += light->Colour.Vector.Z;
             break;
         case 0: {
             tBoarderRenderVector colour(0.0f, light->Colour.Vector.X, light->Colour.Vector.Y, light->Colour.Vector.Z);
-            t4Vector direction = -t4Vector(light->Direction, 0.0f);
+            t4Vector direction = -t4Vector(light->m_fvDirection, 0.0f);
             keepBrightestLights(values, colours, lightDirections, &direction, &colour);
             break;
         }
         case 1: {
-            t4Vector direction = t4Vector(light->Position, 1.0f) - point;
+            t4Vector direction = t4Vector(light->m_fvWorldPos, 1.0f) - point;
             float distance = ~direction;
             direction /= distance;
-            float cosine = -dot(direction, light->Direction);
+            float cosine = -dot(direction, light->m_fvDirection);
             if (light->Cone < cosine) {
                 float intensity = lightFalloff(light->Falloff, distance);
                 intensity *= cosine / (light->Sharpness + (1.0f - light->Sharpness) * cosine);

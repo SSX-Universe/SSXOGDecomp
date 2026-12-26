@@ -36,16 +36,6 @@ static inline int getMode() { return gRoster.Mode; }
 #include "ui/overlaytextcolours.h"
 #include "render/graphicsman.h"
 
-// The items of the rider's model object, only what is used here: they take the rider's index.
-struct tRiderModelPartBase {
-    int Unknown0;
-    virtual void func_1();
-    virtual void func_2(int index);
-};
-struct tRiderModelPart : public tRiderModelPartBase {
-    char Unknown8[0xC];
-};
-
 // The replay, through an inline that asserts the game after the load.
 static inline cReplay* getRiderReplay()
 {
@@ -161,12 +151,12 @@ void cBoarder::dropModel()
 
 INCLUDE_ASM("ai/boarder", setEntry__8cBoarderiP12tRosterEntry);
 #ifdef SKIP_ASM
-// Descriptive name (an inline of the original: the loop works from the model's address): gives the model's parts the
-// rider's place.
+// Descriptive name (an inline of the original: the loop works from the model's address): has each version of the
+// model take its memory from the rider's own pool.
 static inline void setPartsIndex(cBoarderModel* model, int index)
 {
     for (int i = 0; i < model->NumModels; i++) {
-        reinterpret_cast<tRiderModelPart*>(model->Models)[i].func_2(index);
+        model->Models[i].setPool(index);
     }
 }
 void cBoarder::setEntry(int index, tRosterEntry* entry)
@@ -319,16 +309,16 @@ extern "C" void initAnimation(cBoarder* rider)
     }
     ASSERT(!rider->HairAnim);
     if (rider->BoardKind == kBoard_Alpine) {
-        rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimAlpine;
+        rider->RiderAnim = new (rider->RiderAnimSpace) cRiderAnimAlpine;
     } else {
-        rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimUsual;
+        rider->RiderAnim = new (rider->RiderAnimSpace) cRiderAnimUsual;
     }
     rider->RiderAnim->setRider(rider);
 
     int head = rider->Entry->HeadModelId;
     if (head == kHead_Elise || head == kHead_Kaori || head == kHead_Zoe || head == kHead_Elise2 || head == kHead_Kaori2 ||
         head == kHead_Zoe2) {
-        cHairAnim* hair = new (reinterpret_cast<char*>(rider) + 0x71C0) cHairAnim(rider->Entry->HeadModelId);
+        cHairAnim* hair = new (rider->HairAnimSpace) cHairAnim(rider->Entry->HeadModelId);
         cSkelSequenceList* list = &hair->List;
         list->Rider = rider;
         list->Player = hair;
@@ -1783,7 +1773,7 @@ INCLUDE_ASM("ai/boarder", startWipeout__8cBoarderPC12tCollideInfo);
 // Makes the rider fall, and keeps the hit that did it.
 void cBoarder::startWipeout(const tCollideInfo* frame)
 {
-    tCollideInfo* kept = reinterpret_cast<tCollideInfo*>(reinterpret_cast<char*>(Handler) + 0x510);
+    tCollideInfo* kept = &Handler->cWipeOutMotion::WipeOut;
     kept->Pos.copyQuad(frame->Pos);
     kept->Direct.copyQuad(frame->Direct);
     kept->Reflect.copyQuad(frame->Reflect);

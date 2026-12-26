@@ -230,6 +230,7 @@ void bankManagerFreeBlock(void* block)
 
 INCLUDE_ASM("sound/bankmanager", bankManagerFreeArray__FPv);
 #ifdef SKIP_ASM
+// Gives a block back to the pool it came from, or to the heap.
 void bankManagerFreeArray(void* block)
 {
     if (isInPool(&gMemPool, block)) {

@@ -125,7 +125,7 @@ public:
     /* 0x010 */ t4Vector LowerPoint;
     /* 0x020 */ t4Vector MiddlePoint;
     /* 0x030 */ t4Vector TopPoint;
-    /* 0x040 */ t4Vector Unknown040[8];
+    /* 0x040 */ t4Vector Unknown040[8]; // set to 0, 0, 0, 1 by the constructor; nothing reads them
     /* 0x0C0 */ tBxVertex Vertices[8];
     /* 0x240 */ float Height;
     /* 0x244 */ float HeadOffset;
@@ -395,11 +395,11 @@ void cSnowStrips::render()
 {
     if (NumStrips != 0) {
         gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[3], 1);
-        gGraphicsMan.SetTextureClamp(0);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         gGraphicsMan.SetDepthMask(1);
-        gGraphicsMan.SetPixelTest(0, 0, 0.08f);
-        gGraphicsMan.SetAlphaSort(2, 0);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
+        gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
         for (int i = 0; i < NumStrips; i++) {
             tSnowStrip& strip = Strips[(NewestStrip + i) % 5];
             if (strip.Age > strip.Life) {
@@ -456,9 +456,9 @@ void cSnowStrips::render()
             }
         }
         gGraphicsMan.SetDepthMask(0);
-        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
-        gGraphicsMan.SetAlphaSort(0, 0);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
+        gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     }
 }
 #endif
@@ -607,10 +607,10 @@ INCLUDE_ASM("ai/boarderrender", render__11cSnowBursts);
 void cSnowBursts::render()
 {
     Strips.render();
-    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetBlendMode(5);
-    gGraphicsMan.SetAlphaSort(2, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ADD);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
     for (int i = 0; i < NumBursts; i++) {
         tSnowBurst& particle = Bursts[(OldestBurst + i) % 30];
         gGraphicsMan.BoarderRenderSetTexture(getPuffTexture(gApplication.getGame()->EffectsLoader,
@@ -629,10 +629,10 @@ void cSnowBursts::render()
         gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.TexCorners[0], particle.TexCorners[1],
                                  reinterpret_cast<const tARGB&>(particle.Colour));
     }
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
-    gGraphicsMan.SetAlphaSort(0, 0);
-    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
 }
 #endif
 
@@ -723,10 +723,10 @@ INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 // Draws the puffs, rising off the snow as they grow.
 void cSnowPuffs::render()
 {
-    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetBlendMode(5);
-    gGraphicsMan.SetAlphaSort(2, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ADD);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
     for (int i = 0; i < NumPuffs; i++) {
         tSnowPuff& particle = Puffs[(OldestPuff + i) % 64];
         if (particle.Age > particle.Life) {
@@ -746,10 +746,10 @@ void cSnowPuffs::render()
         gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.TexCorners[0], particle.TexCorners[1],
                                  reinterpret_cast<const tARGB&>(particle.Colour));
     }
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
-    gGraphicsMan.SetAlphaSort(0, 0);
-    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
 }
 #endif
 
@@ -843,10 +843,10 @@ INCLUDE_ASM("ai/boarderrender", render__12cPowderPuffs);
 // Draws the puffs around the rider, left behind as they age.
 void cPowderPuffs::render()
 {
-    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetBlendMode(5);
-    gGraphicsMan.SetAlphaSort(2, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ADD);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
     for (int i = 0; i < NumPuffs; i++) {
         tPowderPuff& particle = Puffs[(OldestPuff + i) % 64];
         if (particle.Age > particle.Life) {
@@ -867,10 +867,10 @@ void cPowderPuffs::render()
         gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.TexCorners[0], particle.TexCorners[1],
                                  reinterpret_cast<const tARGB&>(Colour));
     }
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
-    gGraphicsMan.SetAlphaSort(0, 0);
-    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
 }
 #endif
 
@@ -1036,11 +1036,11 @@ void cCarveSpray::render()
 {
     if (NumPoints != 0) {
         gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[3], 1);
-        gGraphicsMan.SetTextureClamp(0);
-        gGraphicsMan.SetBlendMode(5);
+        gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ADD);
         gGraphicsMan.SetDepthMask(1);
-        gGraphicsMan.SetPixelTest(0, 0, 0.08f);
-        gGraphicsMan.SetAlphaSort(2, 0);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
+        gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
         const tCarvePoint& newest = Points[NewestPoint];
         float fade = (0.9f - newest.Age) * (1.0f / 0.9f); // the share of its life the newest has left
         // the newest particle's colour as the GS takes it
@@ -1112,9 +1112,9 @@ void cCarveSpray::render()
             }
         }
         gGraphicsMan.SetDepthMask(0);
-        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
-        gGraphicsMan.SetAlphaSort(0, 0);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
+        gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     }
 }
 #endif
@@ -1383,8 +1383,8 @@ INCLUDE_ASM("ai/boarderrender", render__14cBoardEmitters);
 void cBoardEmitters::render()
 {
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
-    gGraphicsMan.SetAlphaSort(2, 0);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
     for (int i = 0; i < NumEmitters; i++) {
         tBoardEmitter& particle = Emitters[(OldestEmitter + i) % 40];
         if (*reinterpret_cast<const int*>(&particle.Emitter)) {
@@ -1393,10 +1393,10 @@ void cBoardEmitters::render()
             gGraphicsMan.RenderParticleEmitter(particle.Emitter);
         }
     }
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
-    gGraphicsMan.SetAlphaSort(0, 0);
-    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
 }
 #endif
 
@@ -1677,19 +1677,19 @@ void cBoardTrailRing::render()
     int layer = gGraphicsMan.getDrawLayer();
     gGraphicsMan.SetDrawLayer(2);
         gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[23], 1);
-    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetAlphaSort(2, 0);
-    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     gGraphicsMan.SetBlendMode(4);
     renderSide(0);
     gGraphicsMan.SetBlendMode(8);
     renderSide(1);
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
-    gGraphicsMan.SetAlphaSort(0, 0);
-    gGraphicsMan.SetBlendMode(3);
-    gGraphicsMan.SetTextureClamp(0);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
     gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
@@ -1921,10 +1921,10 @@ INCLUDE_ASM("ai/boarderrender", render__16cPlayerIndicator);
 void cPlayerIndicator::render()
 {
     gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[33], 1);
-    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetAlphaSort(2, 0);
-    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     t4Matrix view = gGraphicsMan.CurrentView->matrix();
     t4Vector seen = MiddlePoint * view;
     float size;
@@ -1950,10 +1950,10 @@ void cPlayerIndicator::render()
     Vertices[6].Position = TopPoint - side + up;
     Vertices[7].Position = TopPoint + side + up;
     gGraphicsMan.DrawMenuStrip(8, Vertices, 0);
-    gGraphicsMan.SetBlendMode(3);
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
-    gGraphicsMan.SetAlphaSort(0, 0);
+    gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
 }
 #endif
 
@@ -2023,6 +2023,7 @@ void cBoardSpray::addLanding(cBoarder* boarder, float speed)
 
 INCLUDE_ASM("ai/boarderrender", __14cBoarderRenderi);
 #ifdef SKIP_ASM
+// Makes what is drawn with a rider: the snow from the board, his shadow and the mark over him.
 cBoarderRender::cBoarderRender()
 {
     BoardStreamer.setColour(0.0f, VisualAngerColour);
@@ -2346,21 +2347,21 @@ reinterpret_cast<const t4Vector&>(LightColours[1]),
 reinterpret_cast<const t4Vector&>(LightColours[2]));
     if (Opacity < 0.95f) {
         gGraphicsMan.SetBlendMode(1);
-        gGraphicsMan.SetAlphaSort(0, 0);
+        gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
         Model.drawLevel(ModelLOD);
         Model.drawBlended();
-        gGraphicsMan.SetPixelTest(1, 0, 0.08f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GEQUAL, GM_ALPHATEST_NONE, 0.08f);
         lights.Matrix1.Rows[3].Vector.W = Opacity * 128.0f;
         useLights(&gPS2GraphicsMan, &lights);
-        gGraphicsMan.SetBlendMode(3);
-        gGraphicsMan.SetAlphaSort(2, 0);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+        gGraphicsMan.SetAlphaSort(GM_ALPHASORT_KEY, 0);
         Model.drawLevel(ModelLOD);
         Model.drawBlended();
-        gGraphicsMan.SetAlphaSort(0, 0);
-        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+        gGraphicsMan.SetAlphaSort(GM_ALPHASORT_FIRST, 0);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     } else {
         useLights(&gPS2GraphicsMan, &lights);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         Model.drawLevel(ModelLOD);
         Model.drawBlended();
     }
@@ -2384,9 +2385,9 @@ reinterpret_cast<const t4Vector&>(LightColours[2]));
             int previous = gGraphicsMan.getDrawLayer();
             gGraphicsMan.SetDrawLayer(1);
             gGraphicsMan.LockFrameToTexture(Shadow->mLockTexture);
-            gGraphicsMan.SetPixelTest(2, 0, 0.08f);
+            gGraphicsMan.SetPixelTest(GM_DEPTHTEST_ALWAYS, GM_ALPHATEST_NONE, 0.08f);
             gGraphicsMan.SetDepthMask(1);
-            gGraphicsMan.SetBlendMode(0);
+            gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
             gGraphicsMan.ShadowClearLockTexture(Shadow->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
             float height = 0.0f;
             if (getMotion() == MS_Ground) {
@@ -2397,13 +2398,13 @@ reinterpret_cast<const t4Vector&>(LightColours[2]));
             tARGB colour2(1.0f, 0.3f, 0.3f, 0.3f);
             drawColouredRider(&Model, Shadow, &colour, &colour2);
             gGraphicsMan.RestoreFrameLock();
-            gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+            gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
             gGraphicsMan.SetDepthMask(0);
             gGraphicsMan.SetDrawLayer(previous);
         }
         Shadow->AddShadow();
     }
-    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif

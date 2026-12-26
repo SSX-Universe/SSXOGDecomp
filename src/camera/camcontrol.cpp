@@ -7,6 +7,7 @@
 #include "camera/camera.h"
 #include "camera/camcontrol.h"
 #include "main/game.h"
+#include "ai/ai.h"
 #include "main/gametable.h"
 #include "ui/overlayman.h"
 #include "util/menu.h"
@@ -15,14 +16,10 @@
 #include "camera/bxcamera.h"
 #include "camera/camfile.h"
 
-// The AI manager's rider count, as the camera uses it.
-struct tCamRidersView {
-    /* 0x00 */ char Unknown00[0x8C];
-    /* 0x8C */ int Count;
-};
+// Descriptive name: how many riders there are.
 static inline int riderCount()
 {
-    return reinterpret_cast<tCamRidersView*>(gApplication.getGame()->AI)->Count;
+    return gApplication.getGame()->AI->getNumRiders();
 }
 
 // A name for each camera mode, ended by kNumCamModes.

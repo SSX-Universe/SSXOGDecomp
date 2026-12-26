@@ -35,7 +35,7 @@ struct tFenceMesh : public cMdrModel {
     /* 0x30 */ tBool Used;
     /* 0x34 */ int Material; // of the instance's mesh
     /* 0x38 */ int Unknown38; // the same mesh's Unknown28
-    /* 0x3C */ int Unknown3C;
+    /* 0x3C */ int Unknown3C; // nothing uses it
     /* 0x40 */ t4Vector Normal; // the mesh's: a hit's direction is dotted with it
 };
 

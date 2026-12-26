@@ -47,6 +47,7 @@ void cPathSys::loadPaths(const char* fileName)
 
 INCLUDE_ASM("path/pathsys", purgePaths__8cPathSys);
 #ifdef SKIP_ASM
+// Frees the paths.
 void cPathSys::purgePaths()
 {
     delete[] TrackPaths;

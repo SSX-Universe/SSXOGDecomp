@@ -647,8 +647,8 @@ bool cComputer::checkForReset()
         }
     }
     switch (ControlState) {
-    case 20:
-    case 21:
+    case CS_Wipeout:
+    case CS_WipeoutRecover:
         stuck = (stuck || isFarBehind()) && !isFarAhead();
         break;
     default:

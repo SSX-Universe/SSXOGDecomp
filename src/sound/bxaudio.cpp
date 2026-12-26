@@ -93,8 +93,8 @@ static inline const t4Matrix& checkAligned(const t4Matrix& m)
 struct tAudioUnknown2044C8 {
     ~tAudioUnknown2044C8();
 
-    /* 0x0 */ int Unknown00;
-    /* 0x4 */ char* Unknown04;
+    /* 0x0 */ int Unknown00; // its destructor, all there is of it, leaves this alone
+    /* 0x4 */ char* Data; // descriptive name
 };
 
 // Descriptive names: a sound box's bank from the first of these on is one of the course's SWAP banks, by its number in
@@ -313,6 +313,8 @@ int cBXAudio::SFX_Play2D(int Bank, int Patch)
 
 INCLUDE_ASM("sound/bxaudio", GetFocusRider__8cBXAudio);
 #ifdef SKIP_ASM
+// The rider the sound is about: in a playback the one the camera follows, else the first that a view follows, else
+// the first of all.
 cBoarder* cBXAudio::GetFocusRider()
 {
     for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
@@ -476,30 +478,30 @@ int cBXAudio::Surface(cBoarder* rider)
         surface = rider->SurfaceType;
     }
     switch (surface) {
-    case 0:
-    case 3:
+    case eST_Reset:
+    case eST_Snow_Powder:
         return SOUND_SURFACE_POWDER;
-    case -1:
-    case 1:
+    case eST_Undefined:
+    case eST_Snow_Packed:
     case 7:
     case 8:
     case 18:
         return SOUND_SURFACE_PACK;
-    case 2:
+    case eST_Snow_Loose:
         return SOUND_SURFACE_LOOSE;
-    case 5:
+    case eST_Ice_Surface:
     case 6:
         return SOUND_SURFACE_ICE;
-    case 9:
-    case 10:
+    case eST_Rock_Surface:
+    case eST_Rock_WipeOut:
     case 11:
         return SOUND_SURFACE_ROCK;
-    case 12:
+    case eST_Wood_Surface:
         return SOUND_SURFACE_WOOD;
-    case 13:
+    case eST_Metal_Surface:
         return SOUND_SURFACE_METAL;
-    case 14:
-        return 8;
+    case eST_Glass_Surface:
+        return SOUND_SURFACE_GLASS;
     }
     return SOUND_SURFACE_PACK;
 }
@@ -1664,6 +1666,7 @@ void cBXAudio::SayRiderWipeout(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", WorldSound__8cBXAudioP15tInstanceRecordi);
 #ifdef SKIP_ASM
+// Plays a sound of the track's bank where the instance stands, unless it has played it lately.
 void cBXAudio::WorldSound(tInstanceRecord* inst, int sound)
 {
     if (PlayHistoryExists(reinterpret_cast<int>(inst))) {
@@ -1928,6 +1931,7 @@ void cBXAudio::PlayTrickLandedSound()
 
 INCLUDE_ASM("sound/bxaudio", PlayTrickGoalSound__8cBXAudio);
 #ifdef SKIP_ASM
+// Plays the sound three times, a quarter of a second apart.
 void cBXAudio::PlayTrickGoalSound()
 {
     MONITOR_Create(250, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume,
@@ -2681,6 +2685,7 @@ void cBXAudio::SndAssert(int passed, const char* test, const char* file, int lin
 
 INCLUDE_ASM("sound/bxaudio", PrevPreset__8cBXAudio);
 #ifdef SKIP_ASM
+// The preset before this one; before the first comes silence.
 void cBXAudio::PrevPreset()
 {
     if (mPreset == kSoundPreset_All) {
@@ -2890,7 +2895,7 @@ INCLUDE_ASM("sound/bxaudio", _$_19tAudioUnknown2044C8);
 // Frees what the object at 0x4 holds: a destructor of a class this file's headers don't have.
 tAudioUnknown2044C8::~tAudioUnknown2044C8()
 {
-    delete[] Unknown04;
+    delete[] Data;
 }
 #endif
 

@@ -93,6 +93,7 @@ void cPatchGroupList::addGroup(tPS2TGroup* group)
 
 INCLUDE_ASM("world/coursedata", __11cCourseData);
 #ifdef SKIP_ASM
+// Without a course.
 cCourseData::cCourseData()
 {
     Header = 0;
@@ -986,6 +987,7 @@ void courseDataFreeBlock(void* block)
 
 INCLUDE_ASM("world/coursedata", courseDataFreeArray__FPv);
 #ifdef SKIP_ASM
+// Gives a block back to the pool it came from, or to the heap.
 void courseDataFreeArray(void* block)
 {
     if (isInPool(&gMemPool, block)) {
