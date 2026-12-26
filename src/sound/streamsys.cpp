@@ -231,9 +231,9 @@ void cStreamInstance::Resume()
 INCLUDE_ASM("sound/streamsys", Queue__15cStreamInstanceiPCci);
 #ifdef SKIP_ASM
 // Queues a file, or the named entry of the opened sound file.
-int cStreamInstance::Queue(int priority, const char* name, int offset)
+int cStreamInstance::Queue(int hold, const char* name, int offset)
 {
-    if (priority) {
+    if (hold) {
         mQueuedTimeout = -10000;
     } else {
         mQueuedTimeout = 0;
@@ -241,18 +241,18 @@ int cStreamInstance::Queue(int priority, const char* name, int offset)
     if (mBigHeader) {
         int entryOffset;
         BIG_locateentry(mBigHeader, name, 0, &entryOffset, 0);
-        return SNDSTRM_queuefile(mHandle, priority, mFileName, offset + entryOffset);
+        return SNDSTRM_queuefile(mHandle, hold, mFileName, offset + entryOffset);
     }
-    return SNDSTRM_queuefile(mHandle, priority, name, offset);
+    return SNDSTRM_queuefile(mHandle, hold, name, offset);
 }
 #endif
 
 INCLUDE_ASM("sound/streamsys", Queue__15cStreamInstanceiii);
 #ifdef SKIP_ASM
 // Queues an entry of the opened sound file by number.
-int cStreamInstance::Queue(int priority, int index, int offset)
+int cStreamInstance::Queue(int hold, int index, int offset)
 {
-    if (priority) {
+    if (hold) {
         mQueuedTimeout = -10000;
     } else {
         mQueuedTimeout = 0;
@@ -261,7 +261,7 @@ int cStreamInstance::Queue(int priority, int index, int offset)
     if (mBigHeader) {
         int entryOffset;
         BIG_locateentry(mBigHeader, 0, index, &entryOffset, 0);
-        request = SNDSTRM_queuefile(mHandle, priority, mFileName, offset + entryOffset);
+        request = SNDSTRM_queuefile(mHandle, hold, mFileName, offset + entryOffset);
     } else {
         request = 0;
     }
@@ -405,10 +405,10 @@ void cStreamSys::STREAM_Resume()
 
 INCLUDE_ASM("sound/streamsys", STREAM_Queue__10cStreamSysiiPCci);
 #ifdef SKIP_ASM
-int cStreamSys::STREAM_Queue(int stream, int priority, const char* name, int offset)
+int cStreamSys::STREAM_Queue(int stream, int hold, const char* name, int offset)
 {
     if (mStreamInstance[stream]) {
-        return mStreamInstance[stream]->Queue(priority, name, offset);
+        return mStreamInstance[stream]->Queue(hold, name, offset);
     }
     return 0;
 }
@@ -416,10 +416,10 @@ int cStreamSys::STREAM_Queue(int stream, int priority, const char* name, int off
 
 INCLUDE_ASM("sound/streamsys", STREAM_Queue__10cStreamSysiiii);
 #ifdef SKIP_ASM
-int cStreamSys::STREAM_Queue(int stream, int priority, int index, int offset)
+int cStreamSys::STREAM_Queue(int stream, int hold, int index, int offset)
 {
     if (mStreamInstance[stream]) {
-        return mStreamInstance[stream]->Queue(priority, index, offset);
+        return mStreamInstance[stream]->Queue(hold, index, offset);
     }
     return 0;
 }

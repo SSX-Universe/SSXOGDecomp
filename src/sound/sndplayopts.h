@@ -64,13 +64,14 @@ public:
     void OPTS_DelayTime(int time);
     void OPTS_DelayFeedback(int feedback);
     void OPTS_DelayLevel(int level);
-    // Three setters Tricky's class does not have (unnamed): Unknown03 = 0, Unknown04 = value, Unknown03 = 1.
+    // Three setters Tricky's class does not have (unnamed): Unknown03 = 0, Unknown04 = value, Unknown03 = 1. Unknown03
+    // is set for a sound that has a position (OPTS_Position).
     void func_00207C20();
     void func_00207BF8(signed char value);
     void func_00207BD0();
     void OPTS_Azimuth(unsigned short azimuth);
     void OPTS_Elevation(short elevation);
-    void OPTS_Position(const void* pos); // also sets Unknown03 of the level's options
+    void OPTS_Position(const void* pos);
     void OPTS_Vanish(float vanish); // descriptive name (the setter of what OPTS_GetVanish reads)
     void OPTS_Radius(float radius);
     void OPTS_StaticPos();
@@ -94,7 +95,7 @@ public:
     /* 0x32120 */ cDelayOpts mDelay[4]; // ends at 0x32160
 };
 
-// The sound library's call that fills in its default play options (unnamed here; Tricky's SNDplaysetdef by its use).
+// The sound library's call that fills in its default play options.
 extern "C" int SNDplaysetdef(SNDPLAYOPTS* opts);
 
 inline void cSndPlayOpts::OPTS_LibDefault()

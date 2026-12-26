@@ -19,8 +19,6 @@
 #include "spch_internal.h"
 #include "stdio.h"
 
-// The sound library (unnamed here). By their use SNDmastervol is Tricky's SNDmastervol and SNDpitchbend its
-// SNDpitchbend.
 
 #include "main/gametable.h"
 #include "main/lessonman.h"
@@ -1411,7 +1409,7 @@ void cBXAudio::StartEvent()
 
 INCLUDE_ASM("sound/bxaudio", OnAnimStarted__8cBXAudioi);
 #ifdef SKIP_ASM
-void cBXAudio::OnAnimStarted(int event)
+void cBXAudio::OnAnimStarted(int category)
 {
 }
 #endif
@@ -2491,7 +2489,8 @@ void RunBoardProgram(tBoardProg* program, cBoarder* rider, int* vol, int* bend)
 
 INCLUDE_ASM("sound/bxaudio", HandleWind__8cBXAudioP20cBankMonitorInstancef);
 #ifdef SKIP_ASM
-// Sets the wind's volume from how fast the focused rider goes.
+// Sets the wind's volume from how fast the focused rider slips sideways, not from his speed. While he is on a long jump
+// UpdateJumpFade sets it.
 void cBXAudio::HandleWind(cBankMonitorInstance* Inst, float Time)
 {
     cBoarder* rider = GetFocusRider();
@@ -2897,7 +2896,7 @@ tAudioUnknown2044C8::~tAudioUnknown2044C8()
 
 INCLUDE_ASM("sound/bxaudio", SetPitchBend__20cBankMonitorInstancei);
 #ifdef SKIP_ASM
-// Bends the sound's pitch (Tricky's func_0021E7E0, without the critical section).
+// Bends the sound's pitch.
 void cBankMonitorInstance::SetPitchBend(int bend)
 {
     SNDpitchbend(mHandle, bend);
