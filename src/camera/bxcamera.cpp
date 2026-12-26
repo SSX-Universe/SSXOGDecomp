@@ -323,26 +323,25 @@ float angleFromCentre(float angle, float centre)
 
 INCLUDE_ASM("camera/bxcamera", moveView__9cBxCamera);
 #ifdef SKIP_ASM
-// 97.2%: checked against the assembly; the behaviour is the same; registers and the order of some loads and
-// stores differ.
 // Moves the view (Unknown42C) towards where the camera wants it (Unknown484), or puts it there, and keeps the views
 // of the last 16 frames.
 void cBxCamera::moveView()
 {
+    int i;
     t3Vector target = WantedShot.Position;
     Shot.Unknown34 = CAMSHOTVALUE_0;
     if (!Restart && !WantedShot.Restart) {
         if (WantedShot.HasPositionSmoothing && WantedShot.PositionSmoothing > 0) {
-            for (int i = 0; i < WantedShot.PositionSmoothing; i++) {
+            for (i = 0; i < WantedShot.PositionSmoothing; i++) {
                 target += Unknown4CC[i].Position;
             }
             target *= 1.0f / (WantedShot.PositionSmoothing + 1);
         }
+        float divisor = 1.0f;
         float frames = WantedShot.TurnFrames;
         if (frames < 50.0f && WipeoutAmount > 0.0f) {
             frames = WipeoutAmount * 20.0f + 10.0f;
         }
-        float divisor = 1.0f;
         if (WantedShot.Unknown40 && WantedShot.Unknown44 != 0.0f) {
             divisor = WantedShot.Unknown44;
         }
@@ -372,7 +371,7 @@ void cBxCamera::moveView()
         if (WantedShot.HasTargetDirection && WipeoutAmount > 0.0f) {
             pushOffGround(&Shot.Position, WantedShot.TargetDirection, 50.0f);
         }
-        for (int i = 0; i < 16; i++) {
+        for (i = 0; i < 16; i++) {
             Unknown4CC[i] = WantedShot;
         }
         SinceLanding = 500.0f;
@@ -381,7 +380,7 @@ void cBxCamera::moveView()
         Restart = 0;
     }
     RestartTwice = 0;
-    for (int i = 14; i >= 0; i--) {
+    for (i = 14; i >= 0; i--) {
         Unknown4CC[i + 1] = Unknown4CC[i];
     }
     Unknown4CC[0] = WantedShot;

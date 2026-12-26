@@ -89,22 +89,13 @@ extern const char D_002B70C0[];
 extern const char D_002B73B0[];
 
 
-// Descriptive names: a transformed vertex as the GS takes it. The colour's four words are alpha, red, green and
-// blue in that order (tVertexColour names them one out).
-static inline unsigned long packColour(const tVertexColour& colour)
-{
-    return static_cast<unsigned long>(EA::Math::floatToInt(colour.G * 128.0f))
-           | (static_cast<unsigned long>(EA::Math::floatToInt(colour.B * 128.0f)) << 8)
-           | (static_cast<unsigned long>(EA::Math::floatToInt(colour.A * 128.0f)) << 16)
-           | (static_cast<unsigned long>(EA::Math::floatToInt(colour.R * 128.0f)) << 24);
-}
-
-static inline unsigned long packPosition(const tClipVertex& vertex)
-{
-    return static_cast<unsigned long>(EA::Math::floatToInt(vertex.Position.x()))
-           | (static_cast<unsigned long>(EA::Math::floatToInt(vertex.Position.y())) << 16)
-           | (static_cast<unsigned long>(EA::Math::floatToInt(vertex.Position.z() * vertex.Position.w())) << 32);
-}
+// The GS registers' words (sceGs's names, as SSX Tricky's render/gsregs.h has them) and two VIF codes in one doubleword.
+#define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
+    ((unsigned long)(r) | ((unsigned long)(g) << 8) | ((unsigned long)(b) << 16) | ((unsigned long)(a) << 24) | \
+     ((unsigned long)(q) << 32))
+#define SCE_GS_SET_ST(s, t) ((unsigned long)(s) | ((unsigned long)(t) << 32))
+#define SCE_GS_SET_XYZ(x, y, z) ((unsigned long)(x) | ((unsigned long)(y) << 16) | ((unsigned long)(z) << 32))
+#define VIF_CODES(first, second) (((unsigned long)(unsigned int)(second) << 32) | (first))
 
 // A vertex as the strip program takes it (descriptive names). Size 0x30.
 struct tStripVertex {
@@ -1742,8 +1733,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
 
 INCLUDE_ASM("render/ps2graphicsman", RenderPointStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-// 78.15%: checked against the assembly; the same size and the same stores; the packet words' parts are worked out in
-// another order and in other registers.
+// 98.60%: retail loads the game before the address of the draw state
 void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
@@ -1769,32 +1759,24 @@ void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
         *VifPtr++ = (n * 3 + 4) | 0x10000000;
         *VifPtr++ = 0;
         *VifPtr++ = 0;
-        *VifPtr++ = static_cast<unsigned long>(((n * 3 + 2) << 16) | 0x6C008000) << 32;
+        *VifPtr++ = VIF_CODES(0, ((n * 3 + 2) << 16) | 0x6C008000);
         *VifPtr++ = static_cast<unsigned long>(n | 0x8000) | (0xC0B9UL << 46);
         *VifPtr++ = 0x412;
         *VifPtr++ = static_cast<long>(n) * 3;
         *VifPtr++ = 0;
-        tStripVertex* out = reinterpret_cast<tStripVertex*>(VifPtr);
-        for (int i = 0; i < n; i++) {
-            const float* texture = reinterpret_cast<const float*>(&vertices[offset++]);
-            const int* colour = reinterpret_cast<const int*>(texture + 4);
-            out->Position[0] = texture[0];
-            out->Colour[0] = colour[0];
-            out->Position[1] = texture[1];
-            out->Colour[1] = colour[1];
-            out->Position[2] = texture[2];
-            out->Colour[2] = colour[2];
-            out->Position[3] = texture[3];
-            out->Colour[3] = colour[3];
-            reinterpret_cast<t4vect*>(out->UV)->copyQuad(*reinterpret_cast<const t4vect*>(texture + 8));
-            out++;
+        tBxVertex* dest = reinterpret_cast<tBxVertex*>(VifPtr);
+        int left = n;
+        while (left--) {
+            *dest++ = vertices[offset];
+            offset++;
         }
-        unsigned long* end = VifPtr + n * 6;
-        end[0] = 0;
-        end[1] = static_cast<unsigned long>(program | 0x14000000) << 32;
-        VifPtr = end + 4;
+        VifPtr = reinterpret_cast<unsigned long*>(reinterpret_cast<tBxVertex*>(VifPtr) + n);
+        *VifPtr++ = 0;
+        *VifPtr++ = VIF_CODES(0, program | 0x14000000);
+        unsigned long* end = VifPtr;
+        VifPtr += 2;
         ASSERT((VifPtr - VifBuff) <= 0x331F0);
-        mDrawStateMan->AddDMA(start, end + 2, 0);
+        mDrawStateMan->AddDMA(start, end, 0);
         continued = 1;
     }
 }
@@ -2291,9 +2273,6 @@ void cPS2GraphicsMan::ClipPolygonByPlane(int a, int b, int c)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawTransformedStrip__15cPS2GraphicsManiPCi);
 #ifdef SKIP_ASM
-// 68.47%: checked against the assembly; the same stores; the registers and the order of the packet pointer's steps
-// differ.
-// Sends the named transformed vertices to the GS as a strip through VU1's XGKICK path, textured or not.
 void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
 {
     unsigned long* start = VifPtr;
@@ -2302,21 +2281,19 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
         *VifPtr++ = (qwords + 4) | 0x10000000;
         *VifPtr++ = 0;
         *VifPtr++ = 0;
-        *VifPtr++ = static_cast<unsigned long>((qwords + 3) | 0x50000000) << 32;
+        *VifPtr++ = VIF_CODES(0, (qwords + 3) | 0x50000000);
         *VifPtr++ = (0x14000000UL << 32) | 1;
         *VifPtr++ = 0;
         *VifPtr++ = 0x5C;
         *VifPtr++ = 0;
         *VifPtr++ = static_cast<unsigned long>(count | 0x8000) | (0xD000UL << 46);
         *VifPtr++ = 0x521;
-        const tClipVertex* vertices = Vertices;
         for (int i = 0; i < count; i++) {
-            const tClipVertex& vertex = vertices[indices[i]];
-            *VifPtr++ = packColour(vertex.Colour)
-                        | (static_cast<unsigned long>(*reinterpret_cast<const int*>(&vertex.Position.w())) << 32);
-            *VifPtr++ = *reinterpret_cast<const int*>(&vertex.U)
-                        | (static_cast<unsigned long>(*reinterpret_cast<const int*>(&vertex.V)) << 32);
-            *VifPtr++ = packPosition(vertex);
+            const tClipVertex& vertex = Vertices[indices[i]];
+            const tVertexColour& colour = vertex.Colour; // alpha, red, green and blue in that order
+            *VifPtr++ = SCE_GS_SET_RGBAQ(static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f), static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
+            *VifPtr++ = SCE_GS_SET_ST(*reinterpret_cast<const int*>(&vertex.U), *reinterpret_cast<const int*>(&vertex.V));
+            *VifPtr++ = SCE_GS_SET_XYZ(static_cast<int>(vertex.Position.x()), static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
         }
         if (count & 1) {
             *VifPtr++ = 0;
@@ -2325,19 +2302,18 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
         *VifPtr++ = (count + 4) | 0x10000000;
         *VifPtr++ = 0;
         *VifPtr++ = 0;
-        *VifPtr++ = static_cast<unsigned long>((count + 3) | 0x50000000) << 32;
+        *VifPtr++ = VIF_CODES(0, (count + 3) | 0x50000000);
         *VifPtr++ = (0x14000000UL << 32) | 1;
         *VifPtr++ = 0;
         *VifPtr++ = 0x4C;
         *VifPtr++ = 0;
         *VifPtr++ = static_cast<unsigned long>(count | 0x8000) | (0x9000UL << 46);
         *VifPtr++ = 0x51;
-        const tClipVertex* vertices = Vertices;
         for (int i = 0; i < count; i++) {
-            const tClipVertex& vertex = vertices[indices[i]];
-            *VifPtr++ = packColour(vertex.Colour)
-                        | (static_cast<unsigned long>(*reinterpret_cast<const int*>(&vertex.Position.w())) << 32);
-            *VifPtr++ = packPosition(vertex);
+            const tClipVertex& vertex = Vertices[indices[i]];
+            const tVertexColour& colour = vertex.Colour; // alpha, red, green and blue in that order
+            *VifPtr++ = SCE_GS_SET_RGBAQ(static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f), static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
+            *VifPtr++ = SCE_GS_SET_XYZ(static_cast<int>(vertex.Position.x()), static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
         }
     }
     unsigned long* end = VifPtr;
