@@ -713,7 +713,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", process__23cFE3DCharFlipbookScreen);
 // they have been read; then the input.
 int cFE3DCharFlipbookScreen::process()
 {
-    setTweenClock(gApplication.Unknown6DC / 60.0f);
+    setTweenClock(gApplication.TimerTick / 60.0f);
     if (isInTweenWindow(0.0f, 5.0f, 0.0f)) {
         float value;
         float period;

@@ -17,7 +17,6 @@ class cCourseData;
 extern cCourseData gCourseData;
 #include "object/animobject.h"
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
-extern float D_0028AD40[];
 extern "C" void playNextAnim(cFE3DObject* object);
 // The model record of the instance the object was made from (descriptive names).
 static inline char* modelOf(cFE3DObject* object)
@@ -54,11 +53,11 @@ cFE3DObject::cFE3DObject()
     : BoundsMax(0.0f, 0.0f, 0.0f, 0.0f), BoundsMin(0.0f, 0.0f, 0.0f, 0.0f)
 {
     Colour.set(1.0f, 1.0f, 1.0f, 1.0f);
-    GainFocusCallback.Unknown0 = 0;
+    GainFocusCallback.Target = 0;
     GainFocusCallback.Func = 0;
-    LoseFocusCallback.Unknown0 = 0;
+    LoseFocusCallback.Target = 0;
     LoseFocusCallback.Func = 0;
-    UnknownCallback10.Unknown0 = 0;
+    UnknownCallback10.Target = 0;
     UnknownCallback10.Func = 0;
     Children.init();
     UnknownD8 = 0;
@@ -72,25 +71,25 @@ cFE3DObject::cFE3DObject()
     Right = 0;
     Left = 0;
     SelectFlags = 0;
-    Flags = 1;
+    Flags = kObject_Shown;
     HasColour = 0;
     NumQueued = 0;
     Alpha = 1.0f;
-    UnknownB8 = 1.0f;
-    UnknownF8 = 1.0f;
-    UnknownF4 = 1.0f;
-    UnknownF0 = 1.0f;
+    AnimSpeed = 1.0f;
+    ScaleZ = 1.0f;
+    ScaleY = 1.0f;
+    ScaleX = 1.0f;
     AnimTime = 1.0f;
-    UnknownB4 = gApplication.Unknown6DC;
+    AnimFrame = gApplication.TimerTick;
     PlayFlags = 0;
-    Unknown280 = 0;
+    StartedQueued = 0;
     UnknownEC = 0;
     Unknown108 = 0;
-    Unknown24C = 0;
-    Unknown278 = 0;
-    Unknown27C = 1;
-    Unknown110 = Unknown90 = Unknown94 = 0.0f;
-    Unknown248 = 10;
+    NumSwapInstances = 0;
+    SwapIndex = 0;
+    AcceptsAnims = 1;
+    Unknown110 = OffsetX = OffsetY = 0.0f;
+    MaxSwapInstances = 10;
     reset();
 }
 #endif
@@ -117,7 +116,7 @@ void pushScreenView()
     gGraphicsMan.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
     gGraphicsMan.CurrentView->identity();
     gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
-    D_0028AD40[0] = 0.01f;
+    gShapeRenderer.Depth = 0.01f;
 }
 #endif
 
@@ -176,10 +175,10 @@ void cFE3DObject::playRange(float start, float end, float speed)
 {
     char* model = modelOf(this);
     if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-        UnknownB8 = speed;
+        AnimSpeed = speed;
         AnimStart = start;
         AnimTime = start;
-        UnknownB4 = 0.0f;
+        AnimFrame = 0.0f;
         if (end == -1.0f) {
             AnimEnd = *reinterpret_cast<float*>(model + 0xC) - 0.01f;
         } else {
@@ -202,12 +201,12 @@ void cFE3DObject::advanceAnim(float step)
             playNextAnim(this);
         }
         int flags = PlayFlags;
-        if (flags & 1) {
+        if (flags & kPlay_Stopped) {
             playNextAnim(this);
             return;
-        } else if (flags & 2) {
-            UnknownB4 = gApplication.Unknown6DC;
-        } else if (flags & 0x10) {
+        } else if (flags & kPlay_Paused) {
+            AnimFrame = gApplication.TimerTick;
+        } else if (flags & kPlay_LoopForward) {
             AnimTime += step;
             if (AnimEnd <= AnimTime) {
                 do {
@@ -217,7 +216,7 @@ void cFE3DObject::advanceAnim(float step)
                     }
                 } while (AnimTime >= AnimEnd);
             }
-        } else if (flags & 0x20) {
+        } else if (flags & kPlay_LoopBackward) {
             float time = AnimTime - step;
             AnimTime = time;
             if (time < AnimStart) {
@@ -226,8 +225,8 @@ void cFE3DObject::advanceAnim(float step)
                     playNextAnim(this);
                 }
             }
-        } else if (flags & 0x40) {
-            if (flags & 4) {
+        } else if (flags & kPlay_PingPong) {
+            if (flags & kPlay_Forward) {
                 AnimTime += step;
                 if (AnimTime >= AnimEnd) {
                     if (NumQueued) {
@@ -235,7 +234,7 @@ void cFE3DObject::advanceAnim(float step)
                         playNextAnim(this);
                     } else {
                         AnimTime = AnimEnd;
-                        PlayFlags = 0x48;
+                        PlayFlags = kPlay_PingPong | kPlay_Backward;
                     }
                 }
             } else {
@@ -249,7 +248,7 @@ void cFE3DObject::advanceAnim(float step)
                     }
                 }
             }
-        } else if (flags & 4) {
+        } else if (flags & kPlay_Forward) {
             AnimTime += step;
             if (AnimTime >= AnimEnd) {
                 if (NumQueued) {
@@ -257,10 +256,10 @@ void cFE3DObject::advanceAnim(float step)
                     playNextAnim(this);
                 } else {
                     AnimTime = AnimEnd;
-                    PlayFlags = 1;
+                    PlayFlags = kPlay_Stopped;
                 }
             }
-        } else if (flags & 8) {
+        } else if (flags & kPlay_Backward) {
             AnimTime -= step;
             if (AnimTime <= AnimStart) {
                 if (NumQueued) {
@@ -268,7 +267,7 @@ void cFE3DObject::advanceAnim(float step)
                     playNextAnim(this);
                 } else {
                     AnimTime = AnimStart;
-                    PlayFlags = 1;
+                    PlayFlags = kPlay_Stopped;
                 }
             }
         }
@@ -280,51 +279,51 @@ void cFE3DObject::advanceAnim(float step)
 
 INCLUDE_ASM("fe/fe3dobject", queueAnim__11cFE3DObjectiii);
 #ifdef SKIP_ASM
-// Starts an animation of the object's model, or queues it behind the one playing (20 at most).
-int cFE3DObject::queueAnim(int id, int frames, int type)
+// Starts an animation of the object's model, or queues it behind the one playing (20 at most). type is a tQueueAnim.
+int cFE3DObject::queueAnim(int id, int speed, int type)
 {
-    if (!Unknown27C
+    if (!AcceptsAnims
         || *reinterpret_cast<float*>(modelOf(this) + 0xC) == 0.0f) {
         return 0;
     }
     int flags;
     switch (type) {
-    case 0:
-        flags = 1;
+    case kQueueAnim_Stopped:
+        flags = kPlay_Stopped;
         break;
-    case 2:
-        flags = 8;
+    case kQueueAnim_Backward:
+        flags = kPlay_Backward;
         break;
-    case 3:
-        flags = 0x14;
+    case kQueueAnim_LoopForward:
+        flags = kPlay_LoopForward | kPlay_Forward;
         break;
-    case 4:
-        flags = 0x28;
+    case kQueueAnim_LoopBackward:
+        flags = kPlay_LoopBackward | kPlay_Backward;
         break;
-    case 5:
-        flags = 0x44;
+    case kQueueAnim_PingPongForward:
+        flags = kPlay_PingPong | kPlay_Forward;
         break;
-    case 6:
-        flags = 0x48;
+    case kQueueAnim_PingPongBackward:
+        flags = kPlay_PingPong | kPlay_Backward;
         break;
-    default:
-        flags = 4;
+    default: // kQueueAnim_Forward
+        flags = kPlay_Forward;
         break;
     }
     if (!PlayFlags) {
         Instance = findInstance(id);
-        playRange(0.0f, -1.0f, frames);
+        playRange(0.0f, -1.0f, speed);
         PlayFlags = flags;
-        UnknownB4 = gApplication.Unknown6DC;
+        AnimFrame = gApplication.TimerTick;
         return 1;
     } else {
         if (++NumQueued >= 0x15) {
             NumQueued = 0x14;
             return 0;
         }
-        Unknown154Entries[NumQueued - 1].Unknown0 = id;
-        Unknown154Entries[NumQueued - 1].Unknown8 = frames;
-        Unknown154Entries[NumQueued - 1].Unknown4 = flags;
+        AnimQueue[NumQueued - 1].Id = id;
+        AnimQueue[NumQueued - 1].Speed = speed;
+        AnimQueue[NumQueued - 1].PlayFlags = flags;
         return 1;
     }
 }
@@ -336,7 +335,7 @@ void cFE3DObject::clearAnimQueue()
 {
     int value = -1;
     for (int i = 19; i >= 0; i--) {
-        Unknown154Entries[i].Unknown0 = value;
+        AnimQueue[i].Id = value;
     }
     NumQueued = 0;
 }
@@ -348,24 +347,24 @@ INCLUDE_ASM("fe/fe3dobject", playNextAnim);
 extern "C" void playNextAnim(cFE3DObject* object)
 {
     if (object->NumQueued) {
-        object->Instance = object->findInstance(object->Unknown154Entries[0].Unknown0);
-        object->playRange(0.0f, -1.0f, object->Unknown154Entries[0].Unknown8);
-        int flags = object->Unknown154Entries[0].Unknown4;
+        object->Instance = object->findInstance(object->AnimQueue[0].Id);
+        object->playRange(0.0f, -1.0f, object->AnimQueue[0].Speed);
+        int flags = object->AnimQueue[0].PlayFlags;
         object->PlayFlags = flags;
-        if (flags & 4) {
+        if (flags & kPlay_Forward) {
             object->AnimTime = 1.0f;
-        } else if (flags & 8) {
+        } else if (flags & kPlay_Backward) {
             object->AnimTime = object->AnimEnd;
         }
-        object->Unknown280 = 1;
+        object->StartedQueued = 1;
         for (int i = 0; i < object->NumQueued; i++) {
-            object->Unknown154Entries[i] = object->Unknown154Entries[i + 1];
+            object->AnimQueue[i] = object->AnimQueue[i + 1];
         }
         if (--object->NumQueued != 0) {
             return;
         }
     }
-    object->Unknown27C = 1;
+    object->AcceptsAnims = 1;
 }
 #endif
 
@@ -374,7 +373,7 @@ INCLUDE_ASM("fe/fe3dobject", render__11cFE3DObjectPC10tLightMats);
 // Draws the object under the lights given, its own colour in place of the ambient one when it has one.
 void cFE3DObject::render(const tLightMats* source)
 {
-    if (Flags & 1) {
+    if (Flags & kObject_Shown) {
         tLightMats lights;
         lights.Matrix0 = source->Matrix0;
         lights.Matrix1 = source->Matrix1;
@@ -389,12 +388,12 @@ void cFE3DObject::render(const tLightMats* source)
             lights.Matrix1.Rows[3].Vector.W = alpha;
         }
         lights.Matrix1.Rows[3].Vector.W *= Alpha;
-        if (Flags & 8) {
+        if (Flags & kObject_Dimmed) {
             lights.Matrix1.Rows[3].Vector.W *= 0.35f;
         }
-        if (Unknown24C) {
+        if (NumSwapInstances) {
             nextSwapInstance();
-            drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Unknown250[Unknown278]),
+            drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&SwapInstances[SwapIndex]),
                           reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         } else {
             drawRecordInstance(&gCourseData,
@@ -409,7 +408,7 @@ INCLUDE_ASM("fe/fe3dobject", isAnimFinished__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isAnimFinished()
 {
-    if (PlayFlags & 1) {
+    if (PlayFlags & kPlay_Stopped) {
         if (NumQueued == 0) {
             return 1;
         }
@@ -430,10 +429,10 @@ INCLUDE_ASM("fe/fe3dobject", addSwapInstance__11cFE3DObjecti);
 #ifdef SKIP_ASM
 int cFE3DObject::addSwapInstance(int id)
 {
-    if (Unknown24C < Unknown248) {
-        Unknown250[Unknown24C].Section = id >> 8;
-        Unknown250[Unknown24C].Index = id & 0xFF;
-        Unknown24C++;
+    if (NumSwapInstances < MaxSwapInstances) {
+        SwapInstances[NumSwapInstances].Section = id >> 8;
+        SwapInstances[NumSwapInstances].Index = id & 0xFF;
+        NumSwapInstances++;
         return 1;
     }
     return 0;
@@ -444,9 +443,9 @@ INCLUDE_ASM("fe/fe3dobject", nextSwapInstance__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::nextSwapInstance()
 {
-    if (Unknown24C) {
-        if (++Unknown278 >= Unknown24C) {
-            Unknown278 = 0;
+    if (NumSwapInstances) {
+        if (++SwapIndex >= NumSwapInstances) {
+            SwapIndex = 0;
         }
     }
 }
@@ -501,7 +500,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
     Current->Object->Id = value;
     Current->init();
     cFE3DObject* object = Current->Object;
-    object->Unknown114 = this;
+    object->List = this;
     char* model = modelOf(object);
     if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
         cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
@@ -679,11 +678,11 @@ INCLUDE_ASM("fe/fe3dobject", updateAnims__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::updateAnims()
 {
-    float time = gApplication.Unknown6DC;
+    float time = gApplication.TimerTick;
     toHead();
     while (Current) {
         Current->Object->advanceAnim(0.1f);
-        Current->Object->UnknownB4 = time;
+        Current->Object->AnimFrame = time;
         toNext();
     }
 }
@@ -706,8 +705,8 @@ void cFE3DList::poseAll()
             t4Matrix result = instance * pose;
             Current->Object->Matrix = reinterpret_cast<const tDrawMatrix&>(result);
             cFE3DObject* object = Current->Object;
-            object->Matrix.M[3][2] += object->Unknown90;
-            object->Matrix.M[3][1] += object->Unknown94;
+            object->Matrix.M[3][2] += object->OffsetX;
+            object->Matrix.M[3][1] += object->OffsetY;
         }
         toNext();
     }
@@ -962,7 +961,7 @@ INCLUDE_ASM("fe/fe3dobject", isAnimating__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isAnimating()
 {
-    return (PlayFlags & 1) ^ 1;
+    return (PlayFlags & kPlay_Stopped) ^ 1;
 }
 #endif
 
@@ -970,7 +969,7 @@ INCLUDE_ASM("fe/fe3dobject", loopBackward__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::loopBackward()
 {
-    PlayFlags = 0x28;
+    PlayFlags = kPlay_LoopBackward | kPlay_Backward;
 }
 #endif
 
@@ -978,7 +977,7 @@ INCLUDE_ASM("fe/fe3dobject", loopForward__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::loopForward()
 {
-    PlayFlags = 0x14;
+    PlayFlags = kPlay_LoopForward | kPlay_Forward;
 }
 #endif
 
@@ -986,7 +985,7 @@ INCLUDE_ASM("fe/fe3dobject", playBackward__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::playBackward()
 {
-    PlayFlags = 8;
+    PlayFlags = kPlay_Backward;
 }
 #endif
 
@@ -994,7 +993,7 @@ INCLUDE_ASM("fe/fe3dobject", playForward__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::playForward()
 {
-    PlayFlags = 4;
+    PlayFlags = kPlay_Forward;
 }
 #endif
 
@@ -1002,7 +1001,7 @@ INCLUDE_ASM("fe/fe3dobject", pauseAnim__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::pauseAnim()
 {
-    PlayFlags = 2;
+    PlayFlags = kPlay_Paused;
 }
 #endif
 
@@ -1010,7 +1009,7 @@ INCLUDE_ASM("fe/fe3dobject", stopAnim__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::stopAnim()
 {
-    PlayFlags = 1;
+    PlayFlags = kPlay_Stopped;
 }
 #endif
 
@@ -1018,7 +1017,7 @@ INCLUDE_ASM("fe/fe3dobject", isPingPong__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isPingPong()
 {
-    return PlayFlags & 0x40;
+    return PlayFlags & kPlay_PingPong;
 }
 #endif
 
@@ -1026,7 +1025,7 @@ INCLUDE_ASM("fe/fe3dobject", isLoopingBackward__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isLoopingBackward()
 {
-    return PlayFlags & 0x20;
+    return PlayFlags & kPlay_LoopBackward;
 }
 #endif
 
@@ -1034,7 +1033,7 @@ INCLUDE_ASM("fe/fe3dobject", isLoopingForward__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isLoopingForward()
 {
-    return PlayFlags & 0x10;
+    return PlayFlags & kPlay_LoopForward;
 }
 #endif
 
@@ -1042,7 +1041,7 @@ INCLUDE_ASM("fe/fe3dobject", isPlayingBackward__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isPlayingBackward()
 {
-    return PlayFlags & 8;
+    return PlayFlags & kPlay_Backward;
 }
 #endif
 
@@ -1050,7 +1049,7 @@ INCLUDE_ASM("fe/fe3dobject", isPlayingForward__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isPlayingForward()
 {
-    return PlayFlags & 4;
+    return PlayFlags & kPlay_Forward;
 }
 #endif
 
@@ -1058,7 +1057,7 @@ INCLUDE_ASM("fe/fe3dobject", isAnimPaused__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isAnimPaused()
 {
-    return PlayFlags & 2;
+    return PlayFlags & kPlay_Paused;
 }
 #endif
 
@@ -1066,7 +1065,7 @@ INCLUDE_ASM("fe/fe3dobject", isAnimStopped__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isAnimStopped()
 {
-    return PlayFlags & 1;
+    return PlayFlags & kPlay_Stopped;
 }
 #endif
 
@@ -1074,7 +1073,7 @@ INCLUDE_ASM("fe/fe3dobject", getPingPongBackwardFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getPingPongBackwardFlags()
 {
-    return 0x48;
+    return kPlay_PingPong | kPlay_Backward;
 }
 #endif
 
@@ -1082,7 +1081,7 @@ INCLUDE_ASM("fe/fe3dobject", getPingPongForwardFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getPingPongForwardFlags()
 {
-    return 0x44;
+    return kPlay_PingPong | kPlay_Forward;
 }
 #endif
 
@@ -1090,7 +1089,7 @@ INCLUDE_ASM("fe/fe3dobject", getLoopBackwardFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getLoopBackwardFlags()
 {
-    return 0x28;
+    return kPlay_LoopBackward | kPlay_Backward;
 }
 #endif
 
@@ -1098,7 +1097,7 @@ INCLUDE_ASM("fe/fe3dobject", getLoopForwardFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getLoopForwardFlags()
 {
-    return 0x14;
+    return kPlay_LoopForward | kPlay_Forward;
 }
 #endif
 
@@ -1106,7 +1105,7 @@ INCLUDE_ASM("fe/fe3dobject", getPlayBackwardFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getPlayBackwardFlags()
 {
-    return 8;
+    return kPlay_Backward;
 }
 #endif
 
@@ -1114,7 +1113,7 @@ INCLUDE_ASM("fe/fe3dobject", getPlayForwardFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getPlayForwardFlags()
 {
-    return 4;
+    return kPlay_Forward;
 }
 #endif
 
@@ -1122,7 +1121,7 @@ INCLUDE_ASM("fe/fe3dobject", getPauseFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getPauseFlags()
 {
-    return 2;
+    return kPlay_Paused;
 }
 #endif
 
@@ -1130,7 +1129,7 @@ INCLUDE_ASM("fe/fe3dobject", getStopFlags__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::getStopFlags()
 {
-    return 1;
+    return kPlay_Stopped;
 }
 #endif
 
@@ -1188,7 +1187,7 @@ INCLUDE_ASM("fe/fe3dobject", isDisabled__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isDisabled()
 {
-    return Flags & 0x10;
+    return Flags & kObject_Disabled;
 }
 #endif
 
@@ -1196,7 +1195,7 @@ INCLUDE_ASM("fe/fe3dobject", enable__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::enable()
 {
-    Flags &= ~0x10;
+    Flags &= ~kObject_Disabled;
 }
 #endif
 
@@ -1204,7 +1203,7 @@ INCLUDE_ASM("fe/fe3dobject", disable__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::disable()
 {
-    Flags |= 0x10;
+    Flags |= kObject_Disabled;
 }
 #endif
 
@@ -1212,7 +1211,7 @@ INCLUDE_ASM("fe/fe3dobject", isDimmed__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isDimmed()
 {
-    return Flags & 8;
+    return Flags & kObject_Dimmed;
 }
 #endif
 
@@ -1220,7 +1219,7 @@ INCLUDE_ASM("fe/fe3dobject", undim__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::undim()
 {
-    Flags &= ~8;
+    Flags &= ~kObject_Dimmed;
 }
 #endif
 
@@ -1228,7 +1227,7 @@ INCLUDE_ASM("fe/fe3dobject", dim__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::dim()
 {
-    Flags |= 8;
+    Flags |= kObject_Dimmed;
 }
 #endif
 
@@ -1236,7 +1235,7 @@ INCLUDE_ASM("fe/fe3dobject", isShown__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isShown()
 {
-    return Flags & 1;
+    return Flags & kObject_Shown;
 }
 #endif
 
@@ -1244,7 +1243,7 @@ INCLUDE_ASM("fe/fe3dobject", hide__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::hide()
 {
-    Flags &= ~1;
+    Flags &= ~kObject_Shown;
 }
 #endif
 
@@ -1252,7 +1251,7 @@ INCLUDE_ASM("fe/fe3dobject", show__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::show()
 {
-    Flags |= 1;
+    Flags |= kObject_Shown;
 }
 #endif
 
@@ -1296,9 +1295,9 @@ INCLUDE_ASM("fe/fe3dobject", setScale__11cFE3DObjectf);
 #ifdef SKIP_ASM
 void cFE3DObject::setScale(float scale)
 {
-    UnknownF8 = scale;
-    UnknownF4 = scale;
-    UnknownF0 = scale;
+    ScaleZ = scale;
+    ScaleY = scale;
+    ScaleX = scale;
 }
 #endif
 
@@ -1481,7 +1480,7 @@ void cFE3DObject::gainFocus()
 {
     ASSERT(!Focused);
     Focused = 1;
-    if (GainFocusCallback.Unknown0 && GainFocusCallback.Func) {
+    if (GainFocusCallback.Target && GainFocusCallback.Func) {
         GainFocusCallback.Func(this, &GainFocusCallback);
     }
     onGainFocus();
@@ -1506,9 +1505,9 @@ void cFE3DObject::clearFocus()
 
 INCLUDE_ASM("fe/fe3dobject", func_0016AB88__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AB88(int value, tCallbackFunc func)
+void cFE3DObject::func_0016AB88(int target, tCallbackFunc func)
 {
-    UnknownCallback10.Unknown0 = value;
+    UnknownCallback10.Target = target;
     UnknownCallback10.Func = func;
 }
 #endif
@@ -1518,7 +1517,7 @@ INCLUDE_ASM("fe/fe3dobject", func_0016AB98__11cFE3DObject);
 void cFE3DObject::func_0016AB98()
 {
     tCallback* callback = &UnknownCallback10;
-    if (callback->Unknown0 && callback->Func) {
+    if (callback->Target && callback->Func) {
         callback->Func(this, callback);
     }
 }
@@ -1526,9 +1525,9 @@ void cFE3DObject::func_0016AB98()
 
 INCLUDE_ASM("fe/fe3dobject", setLoseFocusCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
 #ifdef SKIP_ASM
-void cFE3DObject::setLoseFocusCallback(int value, tCallbackFunc func)
+void cFE3DObject::setLoseFocusCallback(int target, tCallbackFunc func)
 {
-    LoseFocusCallback.Unknown0 = value;
+    LoseFocusCallback.Target = target;
     LoseFocusCallback.Func = func;
 }
 #endif
@@ -1538,7 +1537,7 @@ INCLUDE_ASM("fe/fe3dobject", callLoseFocusCallback__11cFE3DObject);
 void cFE3DObject::callLoseFocusCallback()
 {
     tCallback* callback = &LoseFocusCallback;
-    if (callback->Unknown0 && callback->Func) {
+    if (callback->Target && callback->Func) {
         callback->Func(this, callback);
     }
 }
@@ -1546,9 +1545,9 @@ void cFE3DObject::callLoseFocusCallback()
 
 INCLUDE_ASM("fe/fe3dobject", setGainFocusCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
 #ifdef SKIP_ASM
-void cFE3DObject::setGainFocusCallback(int value, tCallbackFunc func)
+void cFE3DObject::setGainFocusCallback(int target, tCallbackFunc func)
 {
-    GainFocusCallback.Unknown0 = value;
+    GainFocusCallback.Target = target;
     GainFocusCallback.Func = func;
 }
 #endif
@@ -1557,7 +1556,7 @@ INCLUDE_ASM("fe/fe3dobject", callGainFocusCallback__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::callGainFocusCallback()
 {
-    if (GainFocusCallback.Unknown0 && GainFocusCallback.Func) {
+    if (GainFocusCallback.Target && GainFocusCallback.Func) {
         GainFocusCallback.Func(this, &GainFocusCallback);
     }
 }

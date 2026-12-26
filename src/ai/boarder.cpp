@@ -355,7 +355,7 @@ INCLUDE_ASM("ai/boarder", dropModel__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::dropModel()
 {
-    while (!gApplication.Unknown6F4 && !gPS2GraphicsMan.isRenderThreadIdle()) {
+    while (!gApplication.LoadModule && !gPS2GraphicsMan.isRenderThreadIdle()) {
     }
     Model.reset();
     if (RiderAnim) {

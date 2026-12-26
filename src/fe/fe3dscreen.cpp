@@ -15,6 +15,7 @@ extern int gEntryIcons[];
 extern float gPulseColour[];
 float getTweenValue();
 #include "main/memcard.h"
+#include "main/textids.h"
 #include "bx/appman.h"
 #include "sound/bxaudio.h"
 extern cBXAudio* gpBXAudio;
@@ -75,13 +76,13 @@ INCLUDE_ASM("fe/fe3dscreen", drawTextAligned__FP5cFontfiiPCci);
 void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align)
 {
     switch (align) {
-    case 0:
+    case kTextAlign_Left:
         font->textf(scale, x, y, text);
         break;
-    case 1:
+    case kTextAlign_Right:
         font->textf(scale, x - static_cast<int>(font->textExtent(text, 0, 1.0f) * scale), y, text);
         break;
-    case 2:
+    case kTextAlign_Centre:
         font->textf(scale, x - static_cast<int>(font->textExtent(text, 0, 1.0f) * scale) / 2, y, text);
         break;
     }
@@ -93,13 +94,13 @@ INCLUDE_ASM("fe/fe3dscreen", drawWideTextAligned__FP5cFontfiiPCUsi);
 void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align)
 {
     switch (align) {
-    case 0:
+    case kTextAlign_Left:
         font->textf(scale, x, y, text);
         break;
-    case 1:
+    case kTextAlign_Right:
         font->textf(scale, x - static_cast<int>(font->textExtent(text, 0, 1.0f) * scale), y, text);
         break;
-    case 2:
+    case kTextAlign_Centre:
         font->textf(scale, x - static_cast<int>(font->textExtent(text, 0, 1.0f) * scale) / 2, y, text);
         break;
     }
@@ -137,8 +138,8 @@ static inline void focusView(cFE3DModelView* view)
     view->onGainFocus();
 }
 cFE3DScreen::cFE3DScreen(tFE3DModule* module)
-    : cFE3DListBase(gApplication.Unknown6DC / 60.0f), PulseStart(0.0f), PulseScale(1.0f), IsMessageBoxOpen(0),
-        IsHelpHidden(0), IsNoticeShown(0), TweenStart(gApplication.Unknown6DC / 60.0f)
+    : cFE3DListBase(gApplication.TimerTick / 60.0f), PulseStart(0.0f), PulseScale(1.0f), IsMessageBoxOpen(0),
+        IsHelpHidden(0), IsNoticeShown(0), TweenStart(gApplication.TimerTick / 60.0f)
 {
     Module = module;
     RepeatsKeys = 1;
@@ -210,16 +211,16 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
                                 const unsigned short* choice1, int first)
 {
     if (!IsMessageBoxOpen) {
-        gWasTriangleShown = isObjectShown(0x358);
-        gWasXShown = isObjectShown(0x359);
-        gWasSquareShown = isObjectShown(0x35B);
-        gWasCircleShown = isObjectShown(0x35A);
+        gWasTriangleShown = isObjectShown(kMenuObject_ButtonTriangle);
+        gWasXShown = isObjectShown(kMenuObject_ButtonX);
+        gWasSquareShown = isObjectShown(kMenuObject_ButtonSquare);
+        gWasCircleShown = isObjectShown(kMenuObject_ButtonCircle);
     }
-    hideObject(0x35A);
-    hideObject(0x359);
-    hideObject(0x35B);
-    hideObject(0x358);
-    hideObject(0x161);
+    hideObject(kMenuObject_ButtonCircle);
+    hideObject(kMenuObject_ButtonX);
+    hideObject(kMenuObject_ButtonSquare);
+    hideObject(kMenuObject_ButtonTriangle);
+    hideObject(kMenuObject_MessageTriangle);
     copyText(MessageText, message);
     if (choice0) {
         copyText(MessageText + 0x200, choice0);
@@ -239,71 +240,71 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
     box.addText(MessageText);
     box.wrapText();
     if (box.getNumLines() < 4 && box.getWidth() < 0xF0) {
-        showObject(0x348);
-        hideObject(0x324);
+        showObject(kMenuObject_MessageBox);
+        hideObject(kMenuObject_WideMessageBox);
         if (first) {
             if (choice0) {
-                showObject(0x169);
+                showObject(kMenuObject_MessageX);
                 resetObjectMatrix(-1);
                 moveObject(-1, t4Vector(0.0f, 103.0f, 15.0f, 0.0f));
             } else {
-                hideObject(0x169);
+                hideObject(kMenuObject_MessageX);
             }
             if (choice1) {
-                showObject(0x161);
+                showObject(kMenuObject_MessageTriangle);
                 resetObjectMatrix(-1);
                 moveObject(-1, t4Vector(0.0f, 125.0f, 15.0f, 0.0f));
             } else {
-                hideObject(0x161);
+                hideObject(kMenuObject_MessageTriangle);
             }
         } else {
             if (choice0) {
-                showObject(0x161);
+                showObject(kMenuObject_MessageTriangle);
                 resetObjectMatrix(-1);
                 moveObject(-1, t4Vector(0.0f, 103.0f, 15.0f, 0.0f));
             } else {
-                hideObject(0x161);
+                hideObject(kMenuObject_MessageTriangle);
             }
             if (choice1) {
-                showObject(0x169);
+                showObject(kMenuObject_MessageX);
                 resetObjectMatrix(-1);
                 moveObject(-1, t4Vector(0.0f, 125.0f, 15.0f, 0.0f));
             } else {
-                hideObject(0x169);
+                hideObject(kMenuObject_MessageX);
             }
         }
     } else {
-        hideObject(0x348);
-        showObject(0x324);
+        hideObject(kMenuObject_MessageBox);
+        showObject(kMenuObject_WideMessageBox);
         if (first) {
             if (choice0) {
-                showObject(0x169);
+                showObject(kMenuObject_MessageX);
                 resetObjectMatrix(-1);
                 moveObject(-1, t4Vector(0.0f, 124.0f, -80.0f, 0.0f));
             } else {
-                hideObject(0x169);
+                hideObject(kMenuObject_MessageX);
             }
             if (choice1) {
-                showObject(0x161);
+                showObject(kMenuObject_MessageTriangle);
                 resetObjectMatrix(-1);
                 moveObject(-1, t4Vector(0.0f, 146.0f, -80.0f, 0.0f));
             } else {
-                hideObject(0x161);
+                hideObject(kMenuObject_MessageTriangle);
             }
         } else {
             if (choice0) {
-                showObject(0x161);
+                showObject(kMenuObject_MessageTriangle);
                 resetObjectMatrix(-1);
                 moveObject(-1, t4Vector(0.0f, 124.0f, -80.0f, 0.0f));
             } else {
-                hideObject(0x161);
+                hideObject(kMenuObject_MessageTriangle);
             }
             if (choice1) {
-                showObject(0x169);
+                showObject(kMenuObject_MessageX);
                 resetObjectMatrix(-1);
                 moveObject(-1, t4Vector(0.0f, 146.0f, -80.0f, 0.0f));
             } else {
-                hideObject(0x169);
+                hideObject(kMenuObject_MessageX);
             }
         }
     }
@@ -316,22 +317,22 @@ INCLUDE_ASM("fe/fe3dscreen", closeMessageBox__11cFE3DScreen);
 void cFE3DScreen::closeMessageBox()
 {
     if (IsMessageBoxOpen) {
-        hideObject(0x348);
-        hideObject(0x324);
+        hideObject(kMenuObject_MessageBox);
+        hideObject(kMenuObject_WideMessageBox);
         hideObject(0x168);
-        hideObject(0x169);
-        hideObject(0x161);
+        hideObject(kMenuObject_MessageX);
+        hideObject(kMenuObject_MessageTriangle);
         if (gWasCircleShown) {
-            showObject(0x35A);
+            showObject(kMenuObject_ButtonCircle);
         }
         if (gWasXShown) {
-            showObject(0x359);
+            showObject(kMenuObject_ButtonX);
         }
         if (gWasSquareShown) {
-            showObject(0x35B);
+            showObject(kMenuObject_ButtonSquare);
         }
         if (gWasTriangleShown) {
-            showObject(0x358);
+            showObject(kMenuObject_ButtonTriangle);
         }
         IsMessageBoxOpen = 0;
     }
@@ -340,11 +341,11 @@ void cFE3DScreen::closeMessageBox()
 
 INCLUDE_ASM("fe/fe3dscreen", showNotice__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::showNotice(int a, int value)
+void cFE3DScreen::showNotice(int unused, int text)
 {
     if (!IsNoticeShown) {
-        showObject(0x2000348);
-        NoticeText = reinterpret_cast<const unsigned short*>(value);
+        showObject(kMenuObject_NoticeBox);
+        NoticeText = reinterpret_cast<const unsigned short*>(text);
     }
     IsNoticeShown = 1;
 }
@@ -355,7 +356,7 @@ INCLUDE_ASM("fe/fe3dscreen", hideNotice__11cFE3DScreen);
 void cFE3DScreen::hideNotice()
 {
     if (IsNoticeShown) {
-        hideObject(0x2000348);
+        hideObject(kMenuObject_NoticeBox);
     }
     IsNoticeShown = 0;
 }
@@ -478,7 +479,7 @@ void cFE3DScreen::draw(cFont* font)
         if (MessageText[0x240]) {
             box.init();
             box.setFont(&Module->LocaleFont);
-            if (isObjectShown(0x324)) {
+            if (isObjectShown(kMenuObject_WideMessageBox)) {
                 box.setRect(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
                 box.setRect(0.0f, 17.0f, 63.0f, 1.0f);
@@ -490,7 +491,7 @@ void cFE3DScreen::draw(cFont* font)
             box.drawCentred();
             box.init();
             box.setFont(&Module->LocaleFont);
-            if (isObjectShown(0x324)) {
+            if (isObjectShown(kMenuObject_WideMessageBox)) {
                 box.setRect(60.0f, 49.0f, 63.0f, 1.0f);
             } else {
                 box.setRect(0.0f, 34.0f, 63.0f, 1.0f);
@@ -503,7 +504,7 @@ void cFE3DScreen::draw(cFont* font)
         } else {
             box.init();
             box.setFont(&Module->LocaleFont);
-            if (isObjectShown(0x324)) {
+            if (isObjectShown(kMenuObject_WideMessageBox)) {
                 box.setRect(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
                 box.setRect(0.0f, 17.0f, 63.0f, 1.0f);
@@ -515,7 +516,7 @@ void cFE3DScreen::draw(cFont* font)
             box.drawCentred();
         }
         gGraphicsMan.SetDrawLayer(0x10);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.3f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
@@ -546,7 +547,7 @@ static inline int isOtherHelpChoice(const int* id, cFE3DScreen* screen)
 }
 
 // Draws one column of a screen's help text. The list has text ids and, below zero, commands (the text's scale, its
-// alignment, and whether the group of items that follows is left out), each group ending in -999, and another -999
+// alignment, and whether the group of items that follows is left out), each group ending in kHelp_End, and another
 // after the last.
 void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int height, float scale,
     float lineHeight, int dim)
@@ -571,29 +572,29 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
         c.B = 1.0f;
         box.TextColour = colour;
     }
-    while (list[i] != -999) {
+    while (list[i] != kHelp_End) {
         skip = 0;
         switch (list[i]) {
-        case -2:
+        case kHelp_Scale:
             i++;
-            if (list[i] != -999) {
+            if (list[i] != kHelp_End) {
                 scale = list[i] * (1.0f / 256.0f);
                 i++;
-                if (list[i] != -999) {
+                if (list[i] != kHelp_End) {
                     box.setScale(scale, list[i] * (1.0f / 256.0f));
                 }
             }
             break;
-        case -3: {
+        case kHelp_IfEntry: {
             int chosen = getCursorId(Module->Player);
             i++;
             skip = chosen != list[i];
             break;
         }
-        case -5:
+        case kHelp_IfLockedIndented:
             box.ShiftX = 20.0f;
             raised = 1;
-        case -4: {
+        case kHelp_IfLocked: {
             int chosen = getCursorId(Module->Player);
             i++;
             if (chosen != list[i] || !isChoiceLocked()) {
@@ -601,10 +602,10 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             }
             break;
         }
-        case -7:
+        case kHelp_IfOpenIndented:
             box.ShiftX = 20.0f;
             raised = 1;
-        case -6: {
+        case kHelp_IfOpen: {
             int chosen = getCursorId(Module->Player);
             i++;
             if (chosen != list[i] || isChoiceLocked()) {
@@ -612,19 +613,19 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             }
             break;
         }
-        case -8:
+        case kHelp_AlignRight:
             box.Centred = 0;
             box.RightAligned = 1;
             break;
-        case -9:
+        case kHelp_Centre:
             box.RightAligned = 0;
             box.Centred = 1;
             break;
-        case -10:
+        case kHelp_AlignLeft:
             box.Centred = 0;
             box.RightAligned = 0;
             break;
-        case -11: {
+        case kHelp_IfAnswer: {
             i++;
             skip = isOtherHelpChoice(&list[i], this);
             break;
@@ -635,7 +636,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
         }
         i++;
         if (skip) {
-            while (list[i++] != -999) {
+            while (list[i++] != kHelp_End) {
             }
         }
     }
@@ -656,11 +657,11 @@ void cFE3DScreen::drawHelp()
 {
     gGraphicsMan.SetDrawLayer(0xC);
     drawHelpColumn(HelpBeside, -139, -61, 191, 97, 1.0f, 0.75f, 0);
-    if (isObjectShown(0x362)) {
+    if (isObjectShown(kMenuObject_HelpPart0)) {
         gGraphicsMan.SetDrawLayer(0xF);
         drawHelpColumn(HelpUnder, -211, 170, 344, 40, 0.8f, 0.65f, 0);
     }
-    if (ScreenId && ScreenId != 8) {
+    if (ScreenId && ScreenId != kFEScreen_Load) {
         gGraphicsMan.SetDrawLayer(0xF);
         if (!IsMessageBoxOpen) if (!IsHelpHidden) {
             if (isChoiceLocked() || isSelectDisabled()) {
@@ -673,7 +674,7 @@ void cFE3DScreen::drawHelp()
             } else {
                 drawHelpColumn(gPreviousPrompt, 0, 181, 227, 20, 1.0f, 1.0f, 1);
             }
-            if (static_cast<unsigned int>(ScreenId - 6) < 2 || (IsPulseHeld == 1 && IsPulseHeldHigh == 1)) {
+            if (static_cast<unsigned int>(ScreenId - kFEScreen_Flipbook) < 2 || (IsPulseHeld == 1 && IsPulseHeldHigh == 1)) {
                 drawHelpColumn(gOptionsPrompt, 0, 198, 227, 20, 1.0f, 1.0f, 1);
             } else {
                 drawHelpColumn(gOptionsPrompt, 0, 198, 227, 20, 1.0f, 1.0f, 0);
@@ -770,7 +771,7 @@ INCLUDE_ASM("fe/fe3dscreen", activate__11cFE3DScreen);
 void cFE3DScreen::activate()
 {
     cFE3DScreen* screen = Module->CurrentScreen;
-    Module->FadeState = 0;
+    Module->FadeState = kFEFade_In;
     screen->TweenStart = getTweenValue();
     Module->Objects.remAll();
     addScreenEntries();
@@ -996,52 +997,52 @@ void cFE3DScreen::rotatePoint(float* x, float* y, float angle)
 
 INCLUDE_ASM("fe/fe3dscreen", addObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::addObject(int id, int value)
+void cFE3DScreen::addObject(int id, int layer)
 {
     Module->Objects.add(id);
-    findObjectNode(id)->Layer = value;
+    findObjectNode(id)->Layer = layer;
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", addPlayingObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::addPlayingObject(int id, int value)
+void cFE3DScreen::addPlayingObject(int id, int layer)
 {
-    addObject(id, value);
-    findObject(id)->PlayFlags = 4;
+    addObject(id, layer);
+    findObject(id)->PlayFlags = kPlay_Forward;
     findObject(id)->playRange(1.0f, -1.0f, 4.0f);
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", addLoopingObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::addLoopingObject(int id, int value)
+void cFE3DScreen::addLoopingObject(int id, int layer)
 {
-    addObject(id, value);
-    findObject(id)->PlayFlags = 0x14;
+    addObject(id, layer);
+    findObject(id)->PlayFlags = kPlay_LoopForward | kPlay_Forward;
     findObject(id)->playRange(1.0f, -1.0f, 4.0f);
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", addHiddenObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::addHiddenObject(int id, int value)
+void cFE3DScreen::addHiddenObject(int id, int layer)
 {
-    addObject(id, value);
+    addObject(id, layer);
     hideObject(-1);
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", addLinkedObject__11cFE3DScreeniiiiiiiiiii);
 #ifdef SKIP_ASM
-void cFE3DScreen::addLinkedObject(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
+void cFE3DScreen::addLinkedObject(int id, int left, int right, int up, int down, int e, int f, int g, int h, int i, int j)
 {
     addObject(id, 0xB);
     cFE3DObject* node = getCurrentObject();
-    node->Left = a;
-    node->Right = b;
-    node->Up = c;
-    node->Down = d;
+    node->Left = left;
+    node->Right = right;
+    node->Up = up;
+    node->Down = down;
     node->UnknownDC = e;
     node->UnknownE0 = f;
     node->UnknownE4 = g;
@@ -1056,7 +1057,7 @@ INCLUDE_ASM("fe/fe3dscreen", enableObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::enableObject(int id)
 {
-    findObject(id)->Flags &= ~0x10;
+    findObject(id)->Flags &= ~kObject_Disabled;
 }
 #endif
 
@@ -1064,7 +1065,7 @@ INCLUDE_ASM("fe/fe3dscreen", disableObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::disableObject(int id)
 {
-    findObject(id)->Flags |= 0x10;
+    findObject(id)->Flags |= kObject_Disabled;
 }
 #endif
 
@@ -1072,7 +1073,7 @@ INCLUDE_ASM("fe/fe3dscreen", showObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::showObject(int id)
 {
-    findObject(id)->Flags |= 1;
+    findObject(id)->Flags |= kObject_Shown;
 }
 #endif
 
@@ -1080,7 +1081,7 @@ INCLUDE_ASM("fe/fe3dscreen", hideObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::hideObject(int id)
 {
-    findObject(id)->Flags &= ~1;
+    findObject(id)->Flags &= ~kObject_Shown;
 }
 #endif
 
@@ -1089,7 +1090,7 @@ INCLUDE_ASM("fe/fe3dscreen", isObjectShown__11cFE3DScreeni);
 int cFE3DScreen::isObjectShown(int id)
 {
     if (findObject(id)) {
-        return findObject(id)->Flags & 1;
+        return findObject(id)->Flags & kObject_Shown;
     }
     return 0;
 }
@@ -1099,7 +1100,7 @@ INCLUDE_ASM("fe/fe3dscreen", undimObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::undimObject(int id)
 {
-    findObject(id)->Flags &= ~8;
+    findObject(id)->Flags &= ~kObject_Dimmed;
 }
 #endif
 
@@ -1107,7 +1108,7 @@ INCLUDE_ASM("fe/fe3dscreen", dimObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::dimObject(int id)
 {
-    findObject(id)->Flags |= 8;
+    findObject(id)->Flags |= kObject_Dimmed;
 }
 #endif
 
@@ -1183,13 +1184,13 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
 
 INCLUDE_ASM("fe/fe3dscreen", highlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::highlightEntry(int value, int list)
+void cFE3DScreen::highlightEntry(int id, int list)
 {
     if (EntryLists[list]) {
-        int flag = findObject(value)->Flags & 8;
-        for (int* entry = getEntryObjects(value, list); *entry != -1; entry++) {
+        int isDimmed = findObject(id)->Flags & kObject_Dimmed;
+        for (int* entry = getEntryObjects(id, list); *entry != -1; entry++) {
             showObject(*entry);
-            if (flag) {
+            if (isDimmed) {
                 dimObject(*entry);
             } else {
                 undimObject(*entry);
@@ -1205,41 +1206,41 @@ int getPairedObject(int id)
 {
     int result = -1;
     switch (id) {
-    case 0x195:
-        result = 0x194;
+    case kMenuObject_Course_Snowdream:
+        result = kMenuObject_Locked_Snowdream;
         break;
-    case 0x193:
-        result = 0x192;
+    case kMenuObject_Course_ElysiumAlps:
+        result = kMenuObject_Locked_ElysiumAlps;
         break;
-    case 0x190:
-        result = 0x18F;
+    case kMenuObject_Course_Mesablanca:
+        result = kMenuObject_Locked_Mesablanca;
         break;
-    case 0x18D:
-        result = 0x188;
+    case kMenuObject_Course_MerquryCity:
+        result = kMenuObject_Locked_MerquryCity;
         break;
-    case 0x191:
-        result = 0x186;
+    case kMenuObject_Course_TokyoMegaplex:
+        result = kMenuObject_Locked_TokyoMegaplex;
         break;
-    case 0x18B:
-        result = 0x18A;
+    case kMenuObject_Course_Untracked:
+        result = kMenuObject_Locked_Untracked;
         break;
-    case 0x18C:
-        result = 0x189;
+    case kMenuObject_Course_Pipedream:
+        result = kMenuObject_Locked_Pipedream;
         break;
-    case 0x18E:
-        result = 0x187;
+    case kMenuObject_Course_AlohaIceJam:
+        result = kMenuObject_Locked_AlohaIceJam;
         break;
-    case 0x179:
-        result = 0x178;
+    case kMenuObject_Rider_Jurgen:
+        result = kMenuObject_Locked_Jurgen;
         break;
-    case 0x17B:
-        result = 0x176;
+    case kMenuObject_Rider_JP:
+        result = kMenuObject_Locked_JP;
         break;
-    case 0x17D:
-        result = 0x177;
+    case kMenuObject_Rider_Zoe:
+        result = kMenuObject_Locked_Zoe;
         break;
-    case 0x17C:
-        result = 0x131;
+    case kMenuObject_Rider_Hiro:
+        result = kMenuObject_Locked_Hiro;
         break;
     }
     return result;
@@ -1248,19 +1249,19 @@ int getPairedObject(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", unhighlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::unhighlightEntry(int value, int list)
+void cFE3DScreen::unhighlightEntry(int id, int list)
 {
-    resetObjectMatrix(value);
-    int other = getPairedObject(value);
+    resetObjectMatrix(id);
+    int other = getPairedObject(id);
     if (other >= 0) {
         resetObjectMatrix(other);
     }
-    int icon = findIconObject(getEntryIndex(value, list), EntryIcons);
+    int icon = findIconObject(getEntryIndex(id, list), EntryIcons);
     if (icon >= 0) {
         resetObjectMatrix(icon);
     }
     if (EntryLists[list]) {
-        for (int* entry = getEntryObjects(value, list); *entry != -1; entry++) {
+        for (int* entry = getEntryObjects(id, list); *entry != -1; entry++) {
             hideObject(*entry);
         }
     }
@@ -1289,20 +1290,20 @@ INCLUDE_ASM("fe/fe3dscreen", getSpeechList__11cFE3DScreen);
 int cFE3DScreen::getSpeechList()
 {
     switch (ScreenId) {
-    case 0:
-        return 1;
-    case 2:
-        return 2;
-    case 9:
-        return 8;
-    case 4:
-        return 0x10;
-    case 5:
-        return 0x40;
-    case 3:
-        return 0x400;
-    case 7:
-        return 4;
+    case kFEScreen_Start:
+        return kFESpeech_Start;
+    case kFEScreen_Mode:
+        return kFESpeech_Mode;
+    case kFEScreen_Player:
+        return kFESpeech_Player;
+    case kFEScreen_CharSelect:
+        return kFESpeech_CharSelect;
+    case kFEScreen_CharCustom:
+        return kFESpeech_CharCustom;
+    case kFEScreen_TrackSelect:
+        return kFESpeech_TrackSelect;
+    case kFEScreen_Options:
+        return kFESpeech_Options;
     }
     return 0;
 }
@@ -1354,14 +1355,14 @@ int cFE3DScreen::getEntry(int index, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getEntryIndex__11cFE3DScreenii);
 #ifdef SKIP_ASM
-int cFE3DScreen::getEntryIndex(int value, int list)
+int cFE3DScreen::getEntryIndex(int id, int list)
 {
     int* entry = EntryLists[list];
     if (!entry) {
         entry = EntryLists[0];
     }
     int i;
-    for (i = 0; *entry != value && *entry != -1; i++) {
+    for (i = 0; *entry != id && *entry != -1; i++) {
         while (*entry != -1) {
             entry++;
         }
@@ -1514,7 +1515,7 @@ INCLUDE_ASM("fe/fe3dscreen", animate__11cFE3DScreen);
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
 void cFE3DScreen::animate()
 {
-    setTweenClock(gApplication.Unknown6DC / 60.0f);
+    setTweenClock(gApplication.TimerTick / 60.0f);
     float wave;
     for (int i = 0; i < 2; i++) {
         if (isInTweenWindow(0.0f, 4.0f, 0.0f)) {
@@ -1532,13 +1533,13 @@ void cFE3DScreen::animate()
             } else {
                 alpha = 1.0f;
             }
-            moveObject((i << 24) | 0x1B0, t4Vector(offset, 0.0f, 14.0f, 0.0f));
+            moveObject((i << 24) | kMenuObject_Backdrop0, t4Vector(offset, 0.0f, 14.0f, 0.0f));
             setObjectAlpha(-1, alpha);
-            moveObject((i << 24) | 0x364, t4Vector(offset, 0.0f, 14.0f, 0.0f));
+            moveObject((i << 24) | kMenuObject_Backdrop1, t4Vector(offset, 0.0f, 14.0f, 0.0f));
             setObjectAlpha(-1, alpha);
-            moveObject((i << 24) | 0x1B1, t4Vector(offset, 0.0f, 16.0f, 0.0f));
+            moveObject((i << 24) | kMenuObject_Backdrop2, t4Vector(offset, 0.0f, 16.0f, 0.0f));
             setObjectAlpha(-1, alpha);
-            moveObject((i << 24) | 0x365, t4Vector(offset, 0.0f, 16.0f, 0.0f));
+            moveObject((i << 24) | kMenuObject_Backdrop3, t4Vector(offset, 0.0f, 16.0f, 0.0f));
             setObjectAlpha(-1, alpha);
             restoreTweenTime(value, period);
         }
@@ -1614,7 +1615,7 @@ void cFE3DScreen::selectEntry(int id, int list)
 {
     setCursorObject(id, list);
     highlightEntry(getCursorId(list), list);
-    if (SaysScreenName && ScreenId != 3) {
+    if (SaysScreenName && ScreenId != kFEScreen_TrackSelect) {
         SaysScreenName = kFalse;
         gpBXAudio->SayFrontEndLine(getSpeechList(), 0);
     }
@@ -1626,7 +1627,7 @@ INCLUDE_ASM("fe/fe3dscreen", setCursorObject__11cFE3DScreenii);
 void cFE3DScreen::setCursorObject(int id, int list)
 {
     Module->Objects.setCursor(id, list);
-    PulseStart = gApplication.Unknown6DC / 60.0f - StartTime;
+    PulseStart = gApplication.TimerTick / 60.0f - StartTime;
     PulseScale = 1.0f;
 }
 #endif
@@ -1649,47 +1650,47 @@ INCLUDE_ASM("fe/fe3dscreen", addCommonObjects__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::addCommonObjects(int type)
 {
-    addHiddenObject(0x2000348, 0x12);
+    addHiddenObject(kMenuObject_NoticeBox, 0x12);
     for (int i = 0; i < 2; i++) {
-        addObject((i << 24) | 0x1B0, i);
-        addObject((i << 24) | 0x364, i);
-        addObject((i << 24) | 0x1B1, i);
-        addObject((i << 24) | 0x365, i);
+        addObject((i << 24) | kMenuObject_Backdrop0, i);
+        addObject((i << 24) | kMenuObject_Backdrop1, i);
+        addObject((i << 24) | kMenuObject_Backdrop2, i);
+        addObject((i << 24) | kMenuObject_Backdrop3, i);
     }
-    addObject(0x358, 0xF);
-    addObject(0x35B, 0xF);
-    addObject(0x359, 0xF);
-    addHiddenObject(0x35A, 0xF);
+    addObject(kMenuObject_ButtonTriangle, 0xF);
+    addObject(kMenuObject_ButtonSquare, 0xF);
+    addObject(kMenuObject_ButtonX, 0xF);
+    addHiddenObject(kMenuObject_ButtonCircle, 0xF);
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", addScreenObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
-void cFE3DScreen::addScreenObjects(int a, int b)
+void cFE3DScreen::addScreenObjects(int hasMenu, int icons)
 {
-    EntryIcons = b;
-    addCommonObjects(a);
-    addObject(0x362, 0xE);
-    addObject(0x363, 0xE);
-    if (a == 1) {
-        addObject(0x319, 8);
-        addObject(0x318, 8);
-        if (b) {
+    EntryIcons = icons;
+    addCommonObjects(hasMenu);
+    addObject(kMenuObject_HelpPart0, 0xE);
+    addObject(kMenuObject_HelpPart1, 0xE);
+    if (hasMenu == 1) {
+        addObject(kMenuObject_MenuPart0, 8);
+        addObject(kMenuObject_MenuPart1, 8);
+        if (icons) {
             int* entry = gEntryIcons;
             do {
-                if (b & 1) {
+                if (icons & 1) {
                     addObject(*entry, 0xA);
                 }
-                b >>= 1;
+                icons >>= 1;
                 entry++;
-            } while (b);
+            } while (icons);
         }
     }
-    addHiddenObject(0x348, 0x11);
-    addHiddenObject(0x324, 0x11);
+    addHiddenObject(kMenuObject_MessageBox, 0x11);
+    addHiddenObject(kMenuObject_WideMessageBox, 0x11);
     addHiddenObject(0x168, 0x12);
-    addHiddenObject(0x169, 0x12);
-    addHiddenObject(0x161, 0x12);
+    addHiddenObject(kMenuObject_MessageX, 0x12);
+    addHiddenObject(kMenuObject_MessageTriangle, 0x12);
 }
 #endif
 
@@ -1708,13 +1709,16 @@ int cFE3DScreen::countBits(int bits)
 
 INCLUDE_ASM("fe/fe3dscreen", filterButtons__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Leaves out the directions when two or more are held, and the same for the other buttons.
+#define MENU_BUTTONS (PAD_SQUARE | PAD_TRIANGLE | PAD_CIRCLE | PAD_START | PAD_SELECT | PAD_X)
+
 int cFE3DScreen::filterButtons(int buttons, int held)
 {
-    if (countBits(held & 0x1E000F) >= 2) {
-        buttons &= 0xFFE1FFF0;
+    if (countBits(held & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)) >= 2) {
+        buttons &= ~static_cast<unsigned int>(PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT);
     }
-    if (countBits(held & 0x9F0) >= 2) {
-        buttons &= 0xFFFFF60F;
+    if (countBits(held & MENU_BUTTONS) >= 2) {
+        buttons &= ~static_cast<unsigned int>(MENU_BUTTONS);
     }
     return buttons;
 }
@@ -1743,19 +1747,19 @@ void cFE3DScreen::readInput(int player)
         if (RepeatsKeys) {
             int slot = player + 1;
             if (held == KeyStates[0][slot]) {
-                if (gApplication.Unknown6DC - KeyStates[1][slot] >= 8) {
-                    KeyStates[1][slot] = gApplication.Unknown6DC;
+                if (gApplication.TimerTick - KeyStates[1][slot] >= 8) {
+                    KeyStates[1][slot] = gApplication.TimerTick;
                     pressed |= held;
                 }
             } else {
-                KeyStates[0][slot] = held & 0x1E000F;
-                KeyStates[1][slot] = gApplication.Unknown6DC + 0x17;
+                KeyStates[0][slot] = held & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT);
+                KeyStates[1][slot] = gApplication.TimerTick + 0x17;
             }
         }
         pressed = filterButtons(pressed, held);
     }
     KeyStates[2][player + 1] = pressed;
-    int any = KeyStates[2][0] & 0x130;
+    int any = KeyStates[2][0] & (PAD_SQUARE | PAD_TRIANGLE | PAD_SELECT);
     KeyStates[2][1] |= any;
     KeyStates[2][2] |= any;
 }
@@ -1779,7 +1783,7 @@ int cFE3DScreen::inputMenu(int player)
     }
     IdleFrames++;
     if (!ScreenId) {
-        checkIdleTimeout(0x708);
+        checkIdleTimeout(30 * 60);
     }
     if (!Module->Objects.IsEmpty) {
         if (player == -1) {
@@ -1818,13 +1822,13 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
     int steps = 0;
     int next = 0;
     for (;;) {
-        if (buttons == 8 || buttons == 0x100000) {
+        if (buttons == PAD_DPAD_LEFT || buttons == PAD_LJOY_LEFT) {
             next = getCursorObject(player)->Left;
-        } else if (buttons == 4 || buttons == 0x80000) {
+        } else if (buttons == PAD_DPAD_RIGHT || buttons == PAD_LJOY_RIGHT) {
             next = getCursorObject(player)->Right;
-        } else if (buttons == 1 || buttons == 0x20000) {
+        } else if (buttons == PAD_DPAD_UP || buttons == PAD_LJOY_UP) {
             next = getCursorObject(player)->Up;
-        } else if (buttons == 2 || buttons == 0x40000) {
+        } else if (buttons == PAD_DPAD_DOWN || buttons == PAD_LJOY_DOWN) {
             next = getCursorObject(player)->Down;
         }
         if (next) {
@@ -1842,17 +1846,17 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
                 return;
             }
         }
-        if (!(buttons & 0x18000C)) {
-            if ((getCursorObject(player)->Flags & 8) || (getCursorObject(player)->Flags & 0x10)) {
-                buttons = 4;
+        if (!(buttons & (PAD_LEFT | PAD_RIGHT))) {
+            if ((getCursorObject(player)->Flags & kObject_Dimmed) || (getCursorObject(player)->Flags & kObject_Disabled)) {
+                buttons = PAD_DPAD_RIGHT;
             }
         }
         steps++;
-        if (!(getCursorObject(player)->Flags & 0x10)) {
+        if (!(getCursorObject(player)->Flags & kObject_Disabled)) {
             if (!skip) {
                 return;
             }
-            if (!(getCursorObject(player)->Flags & 8)) {
+            if (!(getCursorObject(player)->Flags & kObject_Dimmed)) {
                 return;
             }
         }
@@ -1864,7 +1868,7 @@ INCLUDE_ASM("fe/fe3dscreen", changeScreen__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::changeScreen(int screen, int value)
 {
-    if (screen == 7) {
+    if (screen == kFEScreen_Options) {
         value = 0;
     }
     if (value < 0) {
@@ -2143,11 +2147,11 @@ extern "C" void screenFreeBlock(void* block)
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 int gEntryIcons[11] = { 260, 429, 428, 427, 426, 425, 424, 423, 423, 423, 423 };
 
-int gSelectPrompt[4] = { -8, 285, -999, -999 };
+int gSelectPrompt[4] = { kHelp_AlignRight, kFEPrompt_Select, kHelp_End, kHelp_End };
 
-int gPreviousPrompt[4] = { -8, 286, -999, -999 };
+int gPreviousPrompt[4] = { kHelp_AlignRight, kFEPrompt_Previous, kHelp_End, kHelp_End };
 
-int gOptionsPrompt[4] = { -8, 287, -999, -999 };
+int gOptionsPrompt[4] = { kHelp_AlignRight, kFEPrompt_Options, kHelp_End, kHelp_End };
 
 float gPulseColour[4] = { 0 };
 #endif

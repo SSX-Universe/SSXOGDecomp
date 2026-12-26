@@ -77,7 +77,7 @@ inline cFE3DListWidget::cFE3DListWidget(const char* label, const char* text, flo
     : cFE3DWidget(label)
 {
     cFE3DListBase* list = this;
-    list->StartTime = gApplication.Unknown6DC / 60.0f;
+    list->StartTime = gApplication.TimerTick / 60.0f;
     Text = text;
     NumLines = 0;
     Top = a;
@@ -927,7 +927,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DListWidgetP5cFontiif);
 // Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
 void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
 {
-    reinterpret_cast<cFE3DScreen*>(static_cast<cFE3DListBase*>(this))->setTweenClock(gApplication.Unknown6DC / 60.0f);
+    reinterpret_cast<cFE3DScreen*>(static_cast<cFE3DListBase*>(this))->setTweenClock(gApplication.TimerTick / 60.0f);
     if (isInTweenWindow(0.0f, NumLines / 3.0f, 0.0f)) {
         float value;
         float period;

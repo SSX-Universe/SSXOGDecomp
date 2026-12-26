@@ -165,7 +165,7 @@ void renderGame(cGame* game)
     if (game->FrameRate < 0.0f) {
         game->FrameRate = 30.0f;
     }
-    int now = gApplication.Unknown6DC;
+    int now = gApplication.TimerTick;
     int ticks = now - game->LastDrawTick;
     game->LastDrawTick = now;
     if (ticks > 0) {
@@ -217,7 +217,7 @@ void renderGame(cGame* game)
         gGraphicsMan.SetDrawLayer(layer);
         layer = gGraphicsMan.getDrawLayer();
         gGraphicsMan.SetDrawLayer(2);
-        gApplication.Unknown6D8->DrawPatches();
+        gApplication.BezierMan->DrawPatches();
         gGraphicsMan.SetDrawLayer(layer);
         float amount = game->Views[game->CurrentView].View.Unknown58;
         if (fade < amount) {

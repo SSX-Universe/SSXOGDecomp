@@ -2246,7 +2246,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = gApplication.Unknown6D8;
+            cPS2BezierMan* bezier = gApplication.BezierMan;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[0]) << 32) | 0x30000022;
             q[0] = 0;
@@ -2314,7 +2314,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = gApplication.Unknown6D8;
+            cPS2BezierMan* bezier = gApplication.BezierMan;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[1]) << 32) | 0x30000036;
             q[0] = 0;
@@ -2382,7 +2382,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = gApplication.Unknown6D8;
+            cPS2BezierMan* bezier = gApplication.BezierMan;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[2]) << 32) | 0x30000052;
             q[0] = 0;
@@ -2450,7 +2450,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = gApplication.Unknown6D8;
+            cPS2BezierMan* bezier = gApplication.BezierMan;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[3]) << 32) | 0x30000036;
             q[0] = 0;

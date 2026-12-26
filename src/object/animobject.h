@@ -203,7 +203,7 @@ public:
     virtual void makeBounds(); // makes the bounds
     virtual void getTransform(t4Matrix* out); // slot 28: where its bounds put it
 
-    /* 0x5C */ int FrameCount;
+    /* 0x5C */ int TimerTick;
     /* 0x60 */ cUnknown1D7DF0* Frames;
     /* 0x64 */ tAnimObjectBounds* Bounds;
 };

@@ -407,11 +407,11 @@ void cGame::Init()
     loadCourse(&gCourseData, CourseIndex);
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
     if (patchSet >= 0) {
-        gApplication.Unknown6D8->mLmapStart = patchSet;
-        gApplication.Unknown6D8->Unknown24 = 1;
-        gApplication.Unknown6D8->Unknown20 = 1;
+        gApplication.BezierMan->mLmapStart = patchSet;
+        gApplication.BezierMan->Unknown24 = 1;
+        gApplication.BezierMan->Unknown20 = 1;
     } else {
-        gApplication.Unknown6D8->Unknown24 = 0;
+        gApplication.BezierMan->Unknown24 = 0;
     }
     char name[0x40];
     int i = 0;
@@ -890,7 +890,7 @@ void cGame::run()
     gGraphicsMan.ModuleUploadTextures();
     setClearColour(&gPS2GraphicsMan, ClearColour);
     divideScreen(this);
-    LastDrawTick = gApplication.Unknown6DC;
+    LastDrawTick = gApplication.TimerTick;
     gApplication.func_001839D0(1);
 
     while (!IsLeaving) {

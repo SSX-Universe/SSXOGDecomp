@@ -114,6 +114,36 @@ public:
 //@methods cFE3DList
 };
 
+// Descriptive names, all below: cFE3DObject::Flags.
+enum tObjectFlags {
+    kObject_Shown = 0x1,
+    // 2 and 4: nothing tests them
+    kObject_Dimmed = 0x8, // drawn at a third, as what is locked is
+    kObject_Disabled = 0x10 // the cursor passes over it
+};
+
+// cFE3DObject::PlayFlags: how its animation plays. The looping kinds have their direction too.
+enum tPlayFlags {
+    kPlay_Stopped = 0x1,
+    kPlay_Paused = 0x2,
+    kPlay_Forward = 0x4,
+    kPlay_Backward = 0x8,
+    kPlay_LoopForward = 0x10,
+    kPlay_LoopBackward = 0x20,
+    kPlay_PingPong = 0x40
+};
+
+// The same as queueAnim takes it.
+enum tQueueAnim {
+    kQueueAnim_Stopped = 0,
+    kQueueAnim_Forward = 1,
+    kQueueAnim_Backward = 2,
+    kQueueAnim_LoopForward = 3,
+    kQueueAnim_LoopBackward = 4,
+    kQueueAnim_PingPongForward = 5,
+    kQueueAnim_PingPongBackward = 6
+};
+
 // A 3D thing a screen shows (vtable 0x2B02F0, 10 slots, vtable pointer at 0x284, size 0x290; constructor
 // func_00168A98). Descriptive name.
 class cFE3DObject {
@@ -122,11 +152,11 @@ public:
     struct tCallback;
     typedef void (*tCallbackFunc)(cFE3DObject* object, tCallback* callback);
     struct tCallback {
-        int Unknown0;
+        int Target; // what it is for, the screen itself for the objects of a screen
         tCallbackFunc Func;
         void call(cFE3DObject* object) // descriptive name
         {
-            if (Unknown0 && Func) {
+            if (Target && Func) {
                 Func(object, this);
             }
         }
@@ -143,14 +173,14 @@ public:
     /* 0x048 */ int Id; // descriptive name
     /* 0x04C */ tInstanceRecord* Instance; // the world instance it was made from (its matrix is where it starts)
     /* 0x050 */ tDrawMatrix Matrix;  // its matrix
-    /* 0x090 */ float Unknown90; // added to the posed matrix's place
-    /* 0x094 */ float Unknown94;
-    /* 0x098 */ int Flags; // flags (descriptive name)
+    /* 0x090 */ float OffsetX; // added to the posed matrix's place
+    /* 0x094 */ float OffsetY;
+    /* 0x098 */ int Flags; // of tObjectFlags (descriptive name)
     /* 0x09C */ float Alpha; // descriptive name
     /* 0x0A0 */ tFE3DColour Colour; // times 128; used when HasColour is set
     /* 0x0B0 */ int HasColour;
-    /* 0x0B4 */ float UnknownB4; // the time it was last added to a list
-    /* 0x0B8 */ float UnknownB8;
+    /* 0x0B4 */ float AnimFrame; // the frame it was last moved on in
+    /* 0x0B8 */ float AnimSpeed; // set, but updateAnims moves all by the same step
     // Set together by setNeighbours (and by the screens' addLinkedObject).
     /* 0x0BC */ int HasNeighbours;
     /* 0x0C0 */ int UnknownC0;
@@ -165,30 +195,30 @@ public:
     /* 0x0E4 */ int UnknownE4;
     /* 0x0E8 */ int UnknownE8;
     /* 0x0EC */ int UnknownEC;
-    /* 0x0F0 */ float UnknownF0; // scale
-    /* 0x0F4 */ float UnknownF4;
-    /* 0x0F8 */ float UnknownF8;
+    /* 0x0F0 */ float ScaleX;
+    /* 0x0F4 */ float ScaleY;
+    /* 0x0F8 */ float ScaleZ;
     /* 0x0FC */ char UnknownFC[0xC];
     /* 0x108 */ int Unknown108;
     /* 0x10C */ int Unknown10C;
     /* 0x110 */ float Unknown110;
-    /* 0x114 */ cFE3DList* Unknown114; // the list it was added to
+    /* 0x114 */ cFE3DList* List; // the list it was added to
     /* 0x118 */ cFE3DList Children; // the nodes added by addInstance
     /* 0x138 */ char Unknown138[0x4];
-    /* 0x13C */ int SelectFlags; // flags (descriptive name)
-    /* 0x140 */ int PlayFlags; // flags (descriptive name)
+    /* 0x13C */ int SelectFlags; // 1 while a cursor is on it (descriptive name)
+    /* 0x140 */ int PlayFlags; // of tPlayFlags (descriptive name)
     /* 0x144 */ float AnimTime; // descriptive name
     /* 0x148 */ char Unknown148[0x4];
     /* 0x14C */ float AnimStart; // descriptive name
     /* 0x150 */ float AnimEnd; // descriptive name
     /* 0x154 */ int NumQueued; // descriptive name
-    /* 0x158 */ struct tEntry { int Unknown0; int Unknown4; int Unknown8; } Unknown154Entries[20];
-    /* 0x248 */ int Unknown248;
-    /* 0x24C */ int Unknown24C;
-    /* 0x250 */ tInstanceId Unknown250[10];
-    /* 0x278 */ int Unknown278;
-    /* 0x27C */ int Unknown27C;
-    /* 0x280 */ int Unknown280;
+    /* 0x158 */ struct tEntry { int Id; int PlayFlags; int Speed; } AnimQueue[20];
+    /* 0x248 */ int MaxSwapInstances;
+    /* 0x24C */ int NumSwapInstances;
+    /* 0x250 */ tInstanceId SwapInstances[10]; // drawn by turns, one a frame, in place of its own
+    /* 0x278 */ int SwapIndex;
+    /* 0x27C */ int AcceptsAnims; // always
+    /* 0x280 */ int StartedQueued;
 
     cFE3DObject();
     virtual ~cFE3DObject();
@@ -280,7 +310,7 @@ public:
     void func_0016AB98();
     void callLoseFocusCallback();
     void callGainFocusCallback();
-    int queueAnim(int id, int frames, int type);
+    int queueAnim(int id, int speed, int type);
 //@methods cFE3DObject
 };
 
@@ -514,6 +544,20 @@ enum tHelpCommand {
 // The track screen's lists (gTrackSelectMode).
 enum tTrackSelectMode { kTrackSelect_Modes = 0, kTrackSelect_Difficulties = 1, kTrackSelect_Courses = 2 };
 
+// Which of the narrator's lists of lines cBXAudio::SayFrontEndLine speaks from: one for each screen (getSpeechList).
+enum tFESpeech {
+    kFESpeech_Start = 0x1,
+    kFESpeech_Mode = 0x2,
+    kFESpeech_Options = 0x4,
+    kFESpeech_Player = 0x8,
+    kFESpeech_CharSelect = 0x10,
+    // 0x20 and 0x80: nothing asks for them
+    kFESpeech_CharCustom = 0x40,
+    kFESpeech_DifficultyLines = 0x100, // sayDifficultyLine
+    kFESpeech_ModeLines = 0x200,       // sayModeLine
+    kFESpeech_TrackSelect = 0x400
+};
+
 // The narrator's lines for the list of modes (sayModeLine). sayDifficultyLine's are 0 for the heading, then one more
 // than the tDifficulty.
 enum tModeLine {
@@ -646,7 +690,7 @@ public:
     virtual void onLoseFocus();
     virtual int onInput(int arg);
     virtual int input(int arg);
-    virtual int getEntryIndex(int value, int list);
+    virtual int getEntryIndex(int id, int list);
     virtual void setCursorObject(int id, int list);
     void func_0016FD88();
     void remAllObjects();
@@ -674,7 +718,7 @@ public:
     void clearFocus();
     float getPulseScale();
     void setHelpHidden(int value);
-    void addScreenObjects(int a, int b);
+    void addScreenObjects(int hasMenu, int icons); // icons: a bit for each of gEntryIcons
     void navigate(int buttons, int player, int c);
     void checkIdleTimeout(int frames);
     void setTweenClock(float now);
@@ -685,7 +729,7 @@ public:
     void hideNotice();
     int hasObject(int id);
     cFE3DLink* findObjectNode(int id);
-    void addHiddenObject(int id, int value);
+    void addHiddenObject(int id, int layer);
     void enableObject(int id);
     void disableObject(int id);
     void showObject(int id);
@@ -702,7 +746,7 @@ public:
     void restartTween() { TweenStart = getTweenValue(); }
     void loseFocus();
     void gainFocus();
-    void addObject(int id, int value);
+    void addObject(int id, int layer);
     void setEntries(int* list, int a, int b);
     void sayEntry(int character);
     int getIconObject(int number, int bits);
@@ -711,8 +755,8 @@ public:
     void showEntries(int list);
     void showIcons();
     void hideIcons();
-    void showNotice(int a, int value);
-    void addLinkedObject(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
+    void showNotice(int unused, int text);
+    void addLinkedObject(int id, int left, int right, int up, int down, int e, int f, int g, int h, int i, int j);
     void addCommonObjects(int type); // type is not read
     void selectEntry(int id, int list);
     void scaleObject(int id, float scale);
@@ -738,7 +782,7 @@ public:
     void releasePulse()
     {
         if (IsPulseHeld) {
-            float time = gApplication.Unknown6DC / 60.0f;
+            float time = gApplication.TimerTick / 60.0f;
             IsPulseHeld = kFalse;
             PulseStart = time - StartTime - 0.25f;
         }
@@ -750,11 +794,11 @@ public:
     unsigned short* getUnquotedText(int id);
     void rotatePoint(float* x, float* y, float angle);
     void changeCursor(int id, int list);
-    void unhighlightEntry(int value, int list);
-    void highlightEntry(int value, int list);
+    void unhighlightEntry(int id, int list);
+    void highlightEntry(int id, int list);
     int filterButtons(int buttons, int held);
-    void addPlayingObject(int id, int value);
-    void addLoopingObject(int id, int value);
+    void addPlayingObject(int id, int layer);
+    void addLoopingObject(int id, int layer);
     int getSpeechList();
     void drawHelpColumn(const int* list, int x, int y, int width, int height, float scale, float lineHeight,
         int dim);

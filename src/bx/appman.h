@@ -135,66 +135,33 @@ public:
     int findCourse(int course) { return ModelNames.findId(course); }
     const char* getCourseName(int index) { return getModelEntryName(&ModelNames, index); }
     void AlsoInitLocale_(int language);
-    void func_0017B848(int index);
-    void func_0017B8A8();
-    void func_0017B938();
-    void func_0017C2E0();
-    int func_0017C360(int index);
-    int func_0017C380(int value);
-    const char* func_0017C3A8(int index);
-    char* func_0017C2A0();
-    int showRanking();
-    void func_0017C2B0();
-    int func_0017C2C0();
-    void func_0017C2C8();
-    int func_0017C2D8();
-    cFont* func_0017C2E8();
-    cFont* func_0017C2F0();
-    int func_0017C2F8();
-    void* func_0017C300();
-    bool updateRanking();
-    bool func_0017C318();
-    cTransitionMan* func_0017C328();
-    void* func_0017C330();
-    cPS2GraphicsMan* func_0017C338();
-    cFE3D* func_0017C340();
-    cGame* func_0017C348();
     cGame* getGame() // descriptive name; inline in this game
     {
         ASSERT(Game != 0);
         return Game;
     }
-    void func_0017C350(cGame* value);
-    void func_0017C358(cFE3D* value);
-    int func_0017C3A0();
-    void func_0017C118();
-    float func_0017B970();
-    void func_0017B980(float value);
     void InitLocale();
     void closeCourseArchive(); // closes the big file (main/game)
 
     // This game's layout (the object is global, gApplication, 0x788 bytes). It has none of cAppMan's members and no
     // vtable pointer: the language is at 0x10 (util/menu reads it as D_00285308), the model name list at 0x14, the
-    // big file's record at 0x64C and the running game at 0x6EC. The members keep SSX Tricky's names where they
-    // have a counterpart there.
-    /* 0x000 */ int Unknown000; // the vertical blank's interrupt handler
+    // big file's record at 0x64C and the running game at 0x6EC. TimerTick, GameRate and FracTick are
+    // SSX Tricky's names; the others are descriptive.
+    /* 0x000 */ int VBlankHandler; // the vertical blank's interrupt handler
     /* 0x004 */ void* TextTable; // the text table (a cTextTable)
     /* 0x008 */ int TextTableSize;
-    /* 0x00C */ const char* Unknown00C; // what Init is given
+    /* 0x00C */ const char* Name; // what Init is given
     /* 0x010 */ tLanguage Language; // the language
     /* 0x014 */ cModelNameList ModelNames; // the list of the models' names; descriptive name
     /* 0x64C */ cBigFile CourseArchive; // a big file's record
-    /* 0x6D8 */ cPS2BezierMan* Unknown6D8; // the patch renderer (this game only)
-    /* 0x6DC */ int Unknown6DC; // a tick count (sound/bxaudio times the punch sound with it)
-    /* 0x6E0 */ float Unknown6E0; // the debug menu's "Game Rate" (this game only)
-    union {
-        /* 0x6E4 */ cPictureMan* Unknown728; // SSX Tricky's
-        /* 0x6E4 */ float Unknown6E4; // this game: the loading screen's frames owed
-    };
-    /* 0x6E8 */ int Unknown6E8; // nonzero: the vertical blank reads the pads (SSX Tricky's Unknown72C is here)
+    /* 0x6D8 */ cPS2BezierMan* BezierMan; // the patch renderer (this game only)
+    /* 0x6DC */ int TimerTick; // the vertical blanks since the game started, 60 a second
+    /* 0x6E0 */ float GameRate; // updates a vertical blank; the debug menu's "Game Rate"
+    /* 0x6E4 */ float FracTick; // the part of an update left over
+    /* 0x6E8 */ int ReadsPads; // the vertical blank lets the pads be read
     /* 0x6EC */ cGame* Game; // the running game
-    /* 0x6F0 */ struct tFE3DModule* Unknown6F0; // the front end
-    /* 0x6F4 */ cLoadModule* Unknown6F4; // the loading screen
+    /* 0x6F0 */ struct tFE3DModule* FrontEnd; // the front end
+    /* 0x6F4 */ cLoadModule* LoadModule; // the loading screen
     /* 0x6F8 */ int Unknown6F8;
     /* 0x6FC */ char BuildDate[0x80]; // the build's name and date
     /* 0x77C */ int Unknown77C;

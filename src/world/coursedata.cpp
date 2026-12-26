@@ -179,7 +179,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
         sprintf(lightSsh, "|data/models/%sl.ssh", gApplication.getCourseName(course));
     }
     int cacheSize = 0x28;
-    if (gApplication.Unknown6F0) {
+    if (gApplication.FrontEnd) {
         cacheSize = 1;
     } else {
         switch (gRoster.Track) {
@@ -255,14 +255,14 @@ extern "C" void loadCourse(cCourseData* table, int course)
         loadTableShapes(table, lightSsh);
     }
     loadCourseScripts(table, wfx);
-    if (!gApplication.Unknown6F0) {
+    if (!gApplication.FrontEnd) {
         gPaths.loadPaths(aip);
         tUnknown165520* boxes = new ("SoundBoxes", 0x80000000) tUnknown165520;
         ASSERT(boxes);
         table->SoundBoxes = boxes;
         loadBoxGrid(boxes, wds);
     }
-    reinterpret_cast<cPS2BezierMan*>(gApplication.Unknown6D8)->InitTables(*reinterpret_cast<short*>(reinterpret_cast<char*>(table->Header) + 0x44));
+    reinterpret_cast<cPS2BezierMan*>(gApplication.BezierMan)->InitTables(*reinterpret_cast<short*>(reinterpret_cast<char*>(table->Header) + 0x44));
 }
 #endif
 
@@ -272,8 +272,8 @@ INCLUDE_ASM("world/coursedata", freeCourse);
 // 97.7%: the end of the loop that clears Unknown2DC
 extern "C" void freeCourse(cCourseData* table)
 {
-    reinterpret_cast<cPS2BezierMan*>(gApplication.Unknown6D8)->PurgeTables();
-    if (!gApplication.Unknown6F0) {
+    reinterpret_cast<cPS2BezierMan*>(gApplication.BezierMan)->PurgeTables();
+    if (!gApplication.FrontEnd) {
         gPaths.purgePaths();
         table->SoundBoxes->purge();
         delete table->SoundBoxes;

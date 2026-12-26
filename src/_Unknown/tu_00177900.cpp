@@ -918,7 +918,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", isChoiceLocked__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 int cFE3DTrackSelectScreen::isChoiceLocked()
 {
-    if (gTrackSelectMode == kTrackSelect_Courses && (getCursorObject(OwnModule->Player)->Flags & 8)) {
+    if (gTrackSelectMode == kTrackSelect_Courses && (getCursorObject(OwnModule->Player)->Flags & kObject_Dimmed)) {
         return 1;
     }
     return 0;
@@ -1517,7 +1517,7 @@ void cFE3DBoardObject::draw()
     func_001BD328(&gGraphicsMan, vector, camera->Pitch, camera->Yaw, 0.0f);
     if (!IsShadowPass) {
         if (RiderTurn) {
-            int elapsed = (gApplication.Unknown6DC - RiderTurnFrame) % 120;
+            int elapsed = (gApplication.TimerTick - RiderTurnFrame) % 120;
             RiderAngle = RiderTurnStart + RiderTurn * elapsed * 2 * 3.1415927f / 120.0f;
         }
         if (differs(RiderPlaceNow, RiderPlace)) {
@@ -1542,7 +1542,7 @@ void cFE3DBoardObject::draw()
     t4Matrix boardMatrix;
     if (!IsShadowPass) {
         if (BoardTurn) {
-            int elapsed = (gApplication.Unknown6DC - BoardTurnFrame) % 120;
+            int elapsed = (gApplication.TimerTick - BoardTurnFrame) % 120;
             BoardAngle = BoardTurnStart + BoardTurn * elapsed * 2 * 3.1415927f / 120.0f;
         }
         if (differs(BoardPlaceNow, BoardPlace)) {
@@ -1593,9 +1593,9 @@ void cFE3DBoardObject::updateBoardClip()
             playRandomStateClip();
             float from = RiderAngle;
             BoardTurnStart = BoardAngle;
-            RiderTurnFrame = gApplication.Unknown6DC;
+            RiderTurnFrame = gApplication.TimerTick;
             RiderTurnStart = from;
-            BoardTurnFrame = gApplication.Unknown6DC;
+            BoardTurnFrame = gApplication.TimerTick;
         }
     }
 }
@@ -1698,7 +1698,7 @@ void cFE3DRiderScreen::draw(cFont* font)
         RankingItem.draw(font, 0x2D, -0x3A, 0.8f);
         float x = RankColumn * 8.8f + -17.0f;
         gGraphicsMan.SetDrawLayer(0xC);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         tARGB colour;
         colour.A = 1.0f;
@@ -1798,12 +1798,12 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
             gGraphicsMan.SetDrawLayer(0xC);
         } else {
             ambient = 1.0f;
-            gGraphicsMan.SetBlendMode(0);
+            gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
             gGraphicsMan.SetDrawLayer(0xD);
         }
     } else {
         ambient = 0.3f;
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         gGraphicsMan.SetDrawLayer(0xD);
     }
     float level = brightness * 0.4f;
@@ -1813,7 +1813,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
                  t4Vector(0.0f, brightness, brightness, brightness), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
                  t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
     gPS2GraphicsMan.SetLightMats(lights);
-    gGraphicsMan.SetPixelTest(1, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GEQUAL, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDepthMask(0);
     tUnknown1EE3E8* mesh = &rider->Model;
     mesh->drawParts(board);
@@ -1821,7 +1821,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
         mesh->drawBlended();
     }
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_ALWAYS, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDrawLayer(layer);
     clearLightMats(&lights);
     gPS2GraphicsMan.SetLightMats(lights);
@@ -1910,7 +1910,7 @@ static inline void turnRider(cFE3DBoardObject* board, int way)
 {
     if (board->RiderTurn != way) {
         board->RiderTurnStart = board->RiderAngle;
-        board->RiderTurnFrame = gApplication.Unknown6DC;
+        board->RiderTurnFrame = gApplication.TimerTick;
         board->RiderTurn = way;
     }
 }
@@ -1919,7 +1919,7 @@ static inline void turnBoard(cFE3DBoardObject* board, tBoardTurn way)
     board->BoardKeepsTurning = kFalse;
     if (board->BoardTurn != way) {
         board->BoardTurnStart = board->BoardAngle;
-        board->BoardTurnFrame = gApplication.Unknown6DC;
+        board->BoardTurnFrame = gApplication.TimerTick;
         board->BoardTurn = way;
     }
 }
@@ -2059,11 +2059,11 @@ int cFE3DCharCustScreen::onInput(int arg)
                     if (buttons & PAD_RIGHT) {
                         LeftArrowUntil = 0;
                         index++;
-                        RightArrowUntil = gApplication.Unknown6DC + 0x18;
+                        RightArrowUntil = gApplication.TimerTick + 0x18;
                     } else if (buttons & PAD_LEFT) {
                         RightArrowUntil = 0;
                         index--;
-                        LeftArrowUntil = gApplication.Unknown6DC + 0x18;
+                        LeftArrowUntil = gApplication.TimerTick + 0x18;
                     }
                     if (index >= 4) {
                         index = 0;
@@ -2088,7 +2088,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                         }
                         IsChoosing = IsChoosing != 1 ? kTrue : kFalse;
                         cFE3DBoardObject* board = Board;
-                        board->BoardTurnFrame = gApplication.Unknown6DC;
+                        board->BoardTurnFrame = gApplication.TimerTick;
                         board->BoardTurnStart = board->BoardAngle;
                         board->BoardKeepsTurning = kTrue;
                         board->BoardTurn = kBoardTurnOn;
@@ -2121,11 +2121,11 @@ int cFE3DCharCustScreen::onInput(int arg)
                     if (buttons & PAD_RIGHT) {
                         LeftArrowUntil = 0;
                         index++;
-                        RightArrowUntil = gApplication.Unknown6DC + 0x18;
+                        RightArrowUntil = gApplication.TimerTick + 0x18;
                     } else if (buttons & PAD_LEFT) {
                         RightArrowUntil = 0;
                         index--;
-                        LeftArrowUntil = gApplication.Unknown6DC + 0x18;
+                        LeftArrowUntil = gApplication.TimerTick + 0x18;
                     }
                     if (index >= 11) {
                         index = 0;
@@ -2432,10 +2432,10 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, fl
         box.Centred = 0;
         box.RightAligned = 1;
     }
-    if (gApplication.Unknown6DC < until) {
+    if (gApplication.TimerTick < until) {
         box.TextColour = tARGB(1.0f, 1.0f, 0.0f, 0.0f);
     } else {
-        float pulse = fCos((gApplication.Unknown6DC % 180) / 60.0f * 3.14159274f);
+        float pulse = fCos((gApplication.TimerTick % 180) / 60.0f * 3.14159274f);
         box.TextColour = tARGB(EA::Math::fAbs(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
     }
     box.draw();
@@ -2673,7 +2673,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", flashLeftArrow__19cFE3DCharCustScreen);
 void cFE3DCharCustScreen::flashLeftArrow()
 {
     RightArrowUntil = 0;
-    LeftArrowUntil = gApplication.Unknown6DC + 0x18;
+    LeftArrowUntil = gApplication.TimerTick + 0x18;
 }
 #endif
 
@@ -2682,7 +2682,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", flashRightArrow__19cFE3DCharCustScreen);
 void cFE3DCharCustScreen::flashRightArrow()
 {
     LeftArrowUntil = 0;
-    RightArrowUntil = gApplication.Unknown6DC + 0x18;
+    RightArrowUntil = gApplication.TimerTick + 0x18;
 }
 #endif
 

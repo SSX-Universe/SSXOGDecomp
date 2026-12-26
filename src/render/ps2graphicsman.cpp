@@ -419,7 +419,7 @@ int cPS2GraphicsMan::ApplyDisplayMode(int width, int height, int frameFormat, in
     }
     mFramePSM = frameFormat;
     mZPSM = zFormat;
-    FrameCount = 0;
+    TimerTick = 0;
     FrameWidth = width;
     FrameHeight = height;
     gScreenHeight = height;
@@ -627,8 +627,8 @@ INCLUDE_ASM("render/ps2graphicsman", FlipDisplayBuffers__15cPS2GraphicsManii);
 // SSX Tricky's FlipDisplayBuffers, without its TV format bars.
 void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
 {
-    FrameCount++;
-    if (!FilterEnabled && (FrameCount & 1)) {
+    TimerTick++;
+    if (!FilterEnabled && (TimerTick & 1)) {
         FrameBufferPage = FrameBufferBase;
         DisplayBufferPage = DisplayBufferBase;
     } else {

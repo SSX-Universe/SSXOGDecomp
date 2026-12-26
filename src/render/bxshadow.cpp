@@ -216,7 +216,7 @@ INCLUDE_ASM("render/bxshadow", AddShadow__13cPlayerShadow);
 #ifdef SKIP_ASM
 void cPlayerShadow::AddShadow()
 {
-    cPS2BezierMan* patches = reinterpret_cast<cPS2BezierMan*>(gApplication.Unknown6D8);
+    cPS2BezierMan* patches = reinterpret_cast<cPS2BezierMan*>(gApplication.BezierMan);
     t4Vector position(mProjPos, 1.0f);
     patches->QueueProjectiveTexture(&position, reinterpret_cast<const tDrawMatrix*>(&mCProjMat),
                         reinterpret_cast<const tDrawMatrix*>(&mUVProjMat), mLockTexture, 1.0f);

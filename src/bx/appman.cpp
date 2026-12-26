@@ -64,7 +64,7 @@ extern int D_002C4DB0, D_002C4DB4, D_002C4DB8, D_002C4DBC, D_002C4DC0, D_002C4DC
 // The object at 0x002795B8 (unnamed).
 class cUnknown146910 {
 public:
-    char Unknown000[0x10]; // the size isn't known
+    char VBlankHandler[0x10]; // the size isn't known
     void unloadBanks(int value);
     void createPools();
     void destroyPools();
@@ -313,17 +313,17 @@ INCLUDE_ASM("bx/appman", OnVBlankEnd__12cApplication);
 #ifdef SKIP_ASM
 void cApplication::OnVBlankEnd()
 {
-    float current = Unknown6E4;
-    float rate = Unknown6E0;
+    float current = FracTick;
+    float rate = GameRate;
     int before = static_cast<int>(current);
-    Unknown6DC++;
+    TimerTick++;
     float next = current + rate;
     int frames = static_cast<int>(next) - before;
-    Unknown6E4 = next;
+    FracTick = next;
     if (frames) {
         ASSERT(frames < 2);
-        Unknown6E4 -= frames;
-        D_002C80C0.signalRead(Unknown6E8 != 0);
+        FracTick -= frames;
+        D_002C80C0.signalRead(ReadsPads != 0);
     }
 }
 #endif
@@ -332,7 +332,7 @@ INCLUDE_ASM("bx/appman", func_001839D0__12cApplicationi);
 #ifdef SKIP_ASM
 void cApplication::func_001839D0(int value)
 {
-    Unknown6E8 = value;
+    ReadsPads = value;
     if (!value) {
         while (gPadCache.GetInputs()) {
         }
@@ -357,23 +357,23 @@ INCLUDE_ASM("bx/appman", Init__12cApplicationPCc);
 void cApplication::Init(const char* name)
 {
     debug_printf("cApplication::Init(%s)\n", name);
-    Unknown00C = name;
+    Name = name;
     loadTextTable();
     gPadCache.init();
     D_002C80C0.startReadThread();
-    Unknown6F4 = 0;
-    Unknown6E8 = 0;
-    Unknown6DC = 0;
-    Unknown6E4 = 0.0f;
-    Unknown6E0 = 1.0f;
+    LoadModule = 0;
+    ReadsPads = 0;
+    TimerTick = 0;
+    FracTick = 0.0f;
+    GameRate = 1.0f;
     DisableIntc(3);
-    Unknown000 = AddIntcHandler(3, onVBlankInterrupt, 0);
+    VBlankHandler = AddIntcHandler(3, onVBlankInterrupt, 0);
     EnableIntc(3);
     Unknown6F8 = 0;
     setLanguage(0);
     gGameData.init();
     runMemoryCardScreen();
-    Unknown6F4 = new ("FirstLoadMan", 0x10) cUnknown216FF8;
+    LoadModule = new ("FirstLoadMan", 0x10) cUnknown216FF8;
     func_001EAED8();
     clearAsyncBigFileRequests();
     int memoryClass = mb_default;
@@ -384,10 +384,10 @@ void cApplication::Init(const char* name)
     FILESYS_addbigsync("data/char/anm.big", 0, 100, &D_002C4DB0);
     FILESYS_addbigsync("data/char/texps2.big", 0, 100, &D_002C4DB8);
     FILESYS_addbigsync("data/audio/music.big", 0, 100, &D_002C4DC0);
-    Unknown6F0 = 0;
+    FrontEnd = 0;
     Game = 0;
     mb_default = memoryClass;
-    Unknown6D8 = new ("Bezier Manager", 0) cPS2BezierMan;
+    BezierMan = new ("Bezier Manager", 0) cPS2BezierMan;
     ModelNames.fill();
     sprintf(BuildDate, "ALPHA CDROM %s %s", "Aug 30 2000", "11:11:36");
     gAnimBankMan.createPools();
@@ -409,13 +409,13 @@ void cApplication::Purge()
     FILESYS_delbigsync(D_002C4DC0, 100);
     FILESYS_delbigsync(D_002C4DBC, 100);
     DisableIntc(3);
-    RemoveIntcHandler(3, Unknown000);
+    RemoveIntcHandler(3, VBlankHandler);
     D_002C80C0.terminate();
     freeTextTable();
     gPadCache.purge();
     gAnimBankMan.destroyPools();
     gAnimBankMan.unloadBanks(0);
-    delete Unknown6D8;
+    delete BezierMan;
 }
 #endif
 
@@ -427,13 +427,13 @@ void cApplication::Run()
     while (1) {
         if (gGameData.NextModule & 0x1B) {
             gAnimBankMan.streamFrontEndBanks();
-            Unknown6F0 = new ("Front End", 0x80000000) tFE3DModule;
-            int quit = Unknown6F0->run();
-            delete Unknown6F0;
-            Unknown6F0 = 0;
+            FrontEnd = new ("Front End", 0x80000000) tFE3DModule;
+            int quit = FrontEnd->run();
+            delete FrontEnd;
+            FrontEnd = 0;
             reportUsedMemory();
             gAnimBankMan.unloadBanks(0);
-            Unknown6F4 = new ("TrackLoadMan", 0x10) cUnknown2171B0(getRace().Track);
+            LoadModule = new ("TrackLoadMan", 0x10) cUnknown2171B0(getRace().Track);
             if (quit) {
                 return;
             }
@@ -463,7 +463,7 @@ void cApplication::Run()
         if (rider >= 8) {
             rider = BXrand() & 7;
         }
-        Unknown6F4 = new ("FELoadMan", 0x10) cUnknown217618(rider);
+        LoadModule = new ("FELoadMan", 0x10) cUnknown217618(rider);
     }
 }
 
@@ -473,11 +473,11 @@ INCLUDE_ASM("bx/appman", endLoadModule__12cApplication);
 #ifdef SKIP_ASM
 void cApplication::endLoadModule()
 {
-    if (Unknown6F4) {
-        Unknown6F4->hide();
-        delete Unknown6F4;
+    if (LoadModule) {
+        LoadModule->hide();
+        delete LoadModule;
     }
-    Unknown6F4 = 0;
+    LoadModule = 0;
 }
 #endif
 

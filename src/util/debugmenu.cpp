@@ -180,12 +180,12 @@ cBezierOptionsMenu::cBezierOptionsMenu()
       FarLODItem(3, &FarLOD, 0.0f, 1000.0f, "Far LOD"), FarDistItem(4, &FarDist, 100.0f, 500000.0f, "Far Dist"),
       TesselateItem(5, &Tesselate, "Tesselate", "On", "Off")
 {
-    WireMode = gApplication.Unknown6D8->WireMode;
+    WireMode = gApplication.BezierMan->WireMode;
     LightMaps = false;
-    NearLOD = gApplication.Unknown6D8->NearLOD;
-    FarLOD = gApplication.Unknown6D8->FarLOD;
-    FarDist = gApplication.Unknown6D8->FarDist;
-    Tesselate = gApplication.Unknown6D8->Tesselate;
+    NearLOD = gApplication.BezierMan->NearLOD;
+    FarLOD = gApplication.BezierMan->FarLOD;
+    FarDist = gApplication.BezierMan->FarDist;
+    Tesselate = gApplication.BezierMan->Tesselate;
     addItem(&Title, -1);
     addItem(&Space, -1);
     addItem(&WireModeItem, -1);
@@ -203,22 +203,22 @@ void cBezierOptionsMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
     case 0:
-        gApplication.Unknown6D8->WireMode = WireMode;
+        gApplication.BezierMan->WireMode = WireMode;
         break;
     case 1:
         LightMaps = false;
         break;
     case 2:
-        gApplication.Unknown6D8->NearLOD = NearLOD;
+        gApplication.BezierMan->NearLOD = NearLOD;
         break;
     case 3:
-        gApplication.Unknown6D8->FarLOD = FarLOD;
+        gApplication.BezierMan->FarLOD = FarLOD;
         break;
     case 4:
-        gApplication.Unknown6D8->FarDist = FarDist;
+        gApplication.BezierMan->FarDist = FarDist;
         break;
     case 5:
-        gApplication.Unknown6D8->Tesselate = Tesselate;
+        gApplication.BezierMan->Tesselate = Tesselate;
         break;
     }
 }
@@ -227,7 +227,7 @@ void cBezierOptionsMenu::onChange(cMenuItem* item)
 INCLUDE_ASM("util/debugmenu", __16cGameOptionsMenu);
 #ifdef SKIP_ASM
 cGameOptionsMenu::cGameOptionsMenu()
-    : Title("Game Options"), Space(10), GameRateItem(-1, &gApplication.Unknown6E0, 0.01f, 1.0f, "Game Rate:"),
+    : Title("Game Options"), Space(10), GameRateItem(-1, &gApplication.GameRate, 0.01f, 1.0f, "Game Rate:"),
       AIPausedItem(0, &AIPaused, "AI Paused:", "On", "Off"), EndRankItem(1, &EndRank, 1, 6, "End Race: User Rank"),
       EndGameItem(2, "Force End Game", 0)
 {

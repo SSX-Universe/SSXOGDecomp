@@ -202,6 +202,9 @@ enum tTextId {
     kSTRSelect = 0x11D,
     kSTRPrevious = 0x11E,
     kSTROptions = 0x11F,
+    kFEPrompt_Select = 0x11D, // descriptive names, these three
+    kFEPrompt_Previous = 0x11E,
+    kFEPrompt_Options = 0x11F,
     kFEHelp_LineBreak = 0x12F, // descriptive name
     kFEHelp_Mac = 0x133, // descriptive name
     kFEHelp_Moby = 0x134, // descriptive name

@@ -138,7 +138,7 @@ class cReplaySaveInfo {
 public:
     void clear(); // zeroes it
 
-    /* 0x00 */ int FrameCount;
+    /* 0x00 */ int TimerTick;
     /* 0x04 */ unsigned int Length; // the replay's Unknown30
     /* 0x008 */ unsigned int FrameTicks[128]; // the tick each frame starts at
     /* 0x208 */ int SlotCount;

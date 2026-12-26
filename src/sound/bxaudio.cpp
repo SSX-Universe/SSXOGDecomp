@@ -1656,7 +1656,7 @@ INCLUDE_ASM("sound/bxaudio", Punch__8cBXAudioP8cBoarderT1);
 void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 {
     if (GetFocusRider() == puncher) {
-        int now = gApplication.Unknown6DC;
+        int now = gApplication.TimerTick;
         if (now - gLastPunchSoundTick > 120) {
             SFX_Begin(1, 0x5B);
             OPTS_VolControl(&SFXVolume);

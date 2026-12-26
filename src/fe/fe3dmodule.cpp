@@ -276,7 +276,7 @@ int tFE3DModule::run()
     gApplication.endLoadModule();
     gGraphicsMan.ModuleUploadTextures();
     gApplication.func_001839D0(1);
-    LastFrame = gApplication.Unknown6DC;
+    LastFrame = gApplication.TimerTick;
     int first = 1;
     while (1) {
         gAnimBankMan.updateStreaming();
@@ -432,8 +432,8 @@ static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
 extern "C" void renderFrontEnd(tFE3DModule* module)
 {
-    int frames = gApplication.Unknown6DC - module->LastFrame;
-    module->LastFrame = gApplication.Unknown6DC;
+    int frames = gApplication.TimerTick - module->LastFrame;
+    module->LastFrame = gApplication.TimerTick;
     float& rate = module->FrameRate;
     if (frames > 0) {
         rate = rate * 0.95f + 60.0f / frames * 0.05f;
@@ -512,7 +512,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
             debug_printf("Load Next Screen called\n");
             module->FadeState = kFEFade_Restart;
             module->switchScreen();
-            module->LastFrame = gApplication.Unknown6DC;
+            module->LastFrame = gApplication.TimerTick;
         }
         module->Fade = bracket(0.0f, module->Fade, 1.0f);
         if (module->FadesToWhite) {
