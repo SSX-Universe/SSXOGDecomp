@@ -4,8 +4,8 @@
 #include "realmem.h"
 #include "render/graphicsman.h"
 #include "render/bxps2tex.h"
-#include "_Unknown/tu_001EAE80.h"
-#include "_Unknown/tu_001EC068.h"
+#include "animation/mdfmembank.h"
+#include "animation/boardermodel.h"
 extern "C" void* FILE_loadpack(const char* name, int flags);
 extern "C" {
 void* SHAPE_findentryz(void* file, const char* tag);
@@ -57,7 +57,7 @@ extern "C" char Vu1DrawRigid[]; // the two VU1 programs, by their addresses in m
 extern "C" char Vu1DrawSkinned[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", createTextures__16cBoarderTextures);
+INCLUDE_ASM("animation/boardertextures", createTextures__16cBoarderTextures);
 #ifdef SKIP_ASM
 // Enters the seven names of a rider's textures and makes room for each, a texture of 128 x 128 without a picture.
 void cBoarderTextures::createTextures()
@@ -79,7 +79,7 @@ void cBoarderTextures::createTextures()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", loadTextureFile__16cBoarderTexturesPCc);
+INCLUDE_ASM("animation/boardertextures", loadTextureFile__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
 // Loads a file and hands it to the reader above.
 void cBoarderTextures::loadTextureFile(const char* name)
@@ -90,7 +90,7 @@ void cBoarderTextures::loadTextureFile(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", loadTextures__16cBoarderTexturesPv);
+INCLUDE_ASM("animation/boardertextures", loadTextures__16cBoarderTexturesPv);
 #ifdef SKIP_ASM
 // Adds the textures of a shape file that have one of the names.
 void cBoarderTextures::loadTextures(void* shapes)
@@ -106,7 +106,7 @@ void cBoarderTextures::loadTextures(void* shapes)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", updateTextureFile__16cBoarderTexturesPCc);
+INCLUDE_ASM("animation/boardertextures", updateTextureFile__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
 // Loads a shape file and replaces the pictures of the textures that it has.
 void cBoarderTextures::updateTextureFile(const char* name)
@@ -117,7 +117,7 @@ void cBoarderTextures::updateTextureFile(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", updateTextures__16cBoarderTexturesPv);
+INCLUDE_ASM("animation/boardertextures", updateTextures__16cBoarderTexturesPv);
 #ifdef SKIP_ASM
 // Replaces the pictures of the textures that a shape file has.
 void cBoarderTextures::updateTextures(void* shapes)
@@ -133,7 +133,7 @@ void cBoarderTextures::updateTextures(void* shapes)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", addName__16cBoarderTexturesPCc);
+INCLUDE_ASM("animation/boardertextures", addName__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
 // The index of a name; a new one is added.
 int cBoarderTextures::addName(const char* name)
@@ -150,7 +150,7 @@ int cBoarderTextures::addName(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", getTextureId__16cBoarderTexturesi);
+INCLUDE_ASM("animation/boardertextures", getTextureId__16cBoarderTexturesi);
 #ifdef SKIP_ASM
 // The id of the texture at an index.
 int cBoarderTextures::getTextureId(int index)
@@ -160,7 +160,7 @@ int cBoarderTextures::getTextureId(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", findTextureId__16cBoarderTexturesPCc);
+INCLUDE_ASM("animation/boardertextures", findTextureId__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
 // The id of the texture with a name, -1 when there is none.
 int cBoarderTextures::findTextureId(const char* name)
@@ -180,7 +180,7 @@ static inline int packetLength(int bytes, int quads)
     return bytes % 16 ? quads * 16 + 0x40 : quads * 16 + 0x30;
 }
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleColourPackets);
+INCLUDE_ASM("animation/boardertextures", scaleColourPackets);
 #ifdef SKIP_ASM
 // Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
 // links; returns where the chain ends (descriptive reading).
@@ -233,7 +233,7 @@ char* scaleColourPackets(char* start, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleStripPackets);
+INCLUDE_ASM("animation/boardertextures", scaleStripPackets);
 #ifdef SKIP_ASM
 // The same for a chain whose first packet lists strips: each entry gives how many positions to scale and how many
 // to pass over.
@@ -283,7 +283,7 @@ char* scaleStripPackets(char* start, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", scalePositionPackets);
+INCLUDE_ASM("animation/boardertextures", scalePositionPackets);
 #ifdef SKIP_ASM
 // The same for a chain whose second packet holds only positions.
 char* scalePositionPackets(char* start, float scale)
@@ -330,7 +330,7 @@ char* scalePositionPackets(char* start, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleVertexPackets__FPcf);
+INCLUDE_ASM("animation/boardertextures", scaleVertexPackets__FPcf);
 #ifdef SKIP_ASM
 // Scales the vertices of a chain of packets and relocates the chain's links; returns where it ends
 // (descriptive reading).
@@ -376,7 +376,7 @@ char* scaleVertexPackets(char* start, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", relocateAndScale__12tMdfMaterialif);
+INCLUDE_ASM("animation/boardertextures", relocateAndScale__12tMdfMaterialif);
 #ifdef SKIP_ASM
 // Makes the offsets of the packets pointers and scales their vertices.
 void tMdfMaterial::relocateAndScale(int base, float scale)
@@ -407,7 +407,7 @@ void tMdfMaterial::relocateAndScale(int base, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", allocate__12cMdfPoolUseri);
+INCLUDE_ASM("animation/boardertextures", allocate__12cMdfPoolUseri);
 #ifdef SKIP_ASM
 // Takes memory from the object's pool.
 char* cMdfPoolUser::allocate(int size)
@@ -416,7 +416,7 @@ char* cMdfPoolUser::allocate(int size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", initModel__17cBoarderModelPartPC15tMdfModelHeaderPCv);
+INCLUDE_ASM("animation/boardertextures", initModel__17cBoarderModelPartPC15tMdfModelHeaderPCv);
 #ifdef SKIP_ASM
 // Copies a model from its file to the pool.
 void cBoarderModelPart::initModel(const tMdfModelHeader* header, const void* data)
@@ -436,7 +436,7 @@ void cBoarderModelPart::initModel(const tMdfModelHeader* header, const void* dat
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", buildPackets__17cBoarderModelPartP10tCharModel);
+INCLUDE_ASM("animation/boardertextures", buildPackets__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
 // Draws the part: the call of the VU1 program is written at the end of each chain of packets.
 void cBoarderModelPart::buildPackets(tCharModel* model)
@@ -478,7 +478,7 @@ void cBoarderModelPart::buildPackets(tCharModel* model)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleModel__17cBoarderModelPartPCf);
+INCLUDE_ASM("animation/boardertextures", scaleModel__17cBoarderModelPartPCf);
 #ifdef SKIP_ASM
 // Scales the vertices, bones and hot spots. A negative scale makes the board 0.8 of its size and is taken as positive
 // for the other parts.

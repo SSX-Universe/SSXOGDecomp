@@ -352,7 +352,7 @@ own, or names of files and functions that had not been named at the time.
     Tricky one is to be replaced. `tInstanceId` is in `src/object/instanceid.h`.
 97. **Tricky's tu_0025EC60, tu_0025EDF0, tu_00260B18, tu_00260FE0 and tu_00261030 are one file here**
     (`world/coursedata`; its static initialiser is named after its first function). `intersect/aifwddiff`,
-    `_Unknown/tu_0021BE10` and `intersect/intersect` are probably one file too (the cache classes' accessors
+    `intersect/pointqueries` and `intersect/intersect` are probably one file too (the cache classes' accessors
     are in the tail at 0x21F750, and nothing ends a file before 0x21F8C8); the cut is still Tricky's.
 98. **`EA::Math::fAbs` and `__builtin_fabsf` schedule differently** though both give `abs.s`. A loop that
     jumps to its test has an assertion inside the condition (an inline getter with an assert).
@@ -418,7 +418,7 @@ own, or names of files and functions that had not been named at the time.
 
 ## Added from particles, the replay overlay and spline nodes (0x1E0468-0x1EF838; 2026-12-24)
 
-113. **Units**: eleven, from `render/ps2particle` to `_Unknown/tu_001EC068` (`config/ssx_us.yaml`). The cuts at
+113. **Units**: eleven, from `render/ps2particle` to `animation/boardermodel` (`config/ssx_us.yaml`). The cuts at
      0x1EAE80, 0x1EB0E0 and 0x1EC068 rest on class grouping and Tricky's order alone, so 0x1E9D98-0x1EF838 may be
      fewer files; 0x1E65C0/0x1E6B68 rests on a tail of inline accessors.
 114. **Particles**: the pool is 500 particles (Tricky 250). **`cSplinePathNode`** is 0xB0 bytes, type 0x18
@@ -477,7 +477,7 @@ own, or names of files and functions that had not been named at the time.
 
 ## Added from lights, shadows, snow and the graphics manager (0x1BD2D0-0x1CF490; 2026-12-25)
 
-129. **Units**: `_Unknown/tu_001BD2D0`, `render/lightman` (0x1BD888), `render/unknown295e90` (0x1BDB68),
+129. **Units**: `render/graphicsinit`, `render/lightman` (0x1BD888), `render/unknown295e90` (0x1BDB68),
      `object/objnodes` (fence meshes), `render/bxshadow` (`cPlayerShadow`, 0x1C0BB8; the name still has
      Tricky's address), `visualfx/snowfall` (0x1C1BE0), `render/ps2graphicsman` (0x1C2850). The first three may be
      one file: `cGraphicsMan` has methods on both sides of lightman.
@@ -575,7 +575,7 @@ own, or names of files and functions that had not been named at the time.
      its states run 1 to 10; the handlers are at 0x2C-0x63 and the race state at 0x24. 0x101388 is
      `writeToReplayFrame` and 0x1013B8 `readFromReplayFrame`. Two "functions" at 0x101174 and 0x101184 were
      jump-table targets inside `startModeScripts`.
-153. **Rider members with their real types**: 0x6CC the model object (`cBoarderModel`, `_Unknown/tu_001EC068.h`), 0x6CFC a
+153. **Rider members with their real types**: 0x6CC the model object (`cBoarderModel`, `animation/boardermodel.h`), 0x6CFC a
      `cBoarderTextures` (`tu_001EAE80.h`), 0x8370 the scoring state (`cRiderMetrix`, this game's in
      `src/ai/riderscore.h`). The state's rotation is at 0xF4 and the word at 0x170 is an `int`. Vtable slots 0x78 and
      0x88 take no argument.

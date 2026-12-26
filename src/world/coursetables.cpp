@@ -40,7 +40,7 @@ struct tCourseGrid {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", getGridCell);
+INCLUDE_ASM("world/coursetables", getGridCell);
 #ifdef SKIP_ASM
 // The cell of the grid that holds a point.
 extern "C" char* getGridCell(tCourseTables* tables, tCourseGrid* grid, int x, int y)
@@ -53,7 +53,7 @@ extern "C" char* getGridCell(tCourseTables* tables, tCourseGrid* grid, int x, in
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", getCourseWord);
+INCLUDE_ASM("world/coursetables", getCourseWord);
 #ifdef SKIP_ASM
 extern "C" int* getCourseWord(tCourseTables* tables, int index)
 {
@@ -61,7 +61,7 @@ extern "C" int* getCourseWord(tCourseTables* tables, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", getCourseWord2);
+INCLUDE_ASM("world/coursetables", getCourseWord2);
 #ifdef SKIP_ASM
 extern "C" int* getCourseWord2(tCourseTables* tables, int index)
 {
@@ -69,7 +69,7 @@ extern "C" int* getCourseWord2(tCourseTables* tables, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", getCourseWord3);
+INCLUDE_ASM("world/coursetables", getCourseWord3);
 #ifdef SKIP_ASM
 extern "C" int* getCourseWord3(tCourseTables* tables, int index)
 {
@@ -77,7 +77,7 @@ extern "C" int* getCourseWord3(tCourseTables* tables, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", getCourseWord4);
+INCLUDE_ASM("world/coursetables", getCourseWord4);
 #ifdef SKIP_ASM
 extern "C" int* getCourseWord4(tCourseTables* tables, int index)
 {
@@ -85,7 +85,7 @@ extern "C" int* getCourseWord4(tCourseTables* tables, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0021B428", setupCourseTables);
+INCLUDE_ASM("world/coursetables", setupCourseTables);
 #ifdef SKIP_ASM
 // Finds the tables that follow the header; a table with nothing in it is left null.
 extern "C" void setupCourseTables(tCourseTables* tables, int cells)

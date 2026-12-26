@@ -6,32 +6,32 @@
 #include "render/graphicsman.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD2D0);
+INCLUDE_ASM("render/graphicsinit", func_001BD2D0);
 #ifdef SKIP_ASM
 extern "C" void func_001BD2D0() {}
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD2D8);
+INCLUDE_ASM("render/graphicsinit", func_001BD2D8);
 #ifdef SKIP_ASM
 extern "C" void func_001BD2D8() {}
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD2E0);
+INCLUDE_ASM("render/graphicsinit", func_001BD2E0);
 #ifdef SKIP_ASM
 extern "C" void func_001BD2E0() {}
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD2E8);
+INCLUDE_ASM("render/graphicsinit", func_001BD2E8);
 #ifdef SKIP_ASM
 extern "C" void func_001BD2E8() {}
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD2F0);
+INCLUDE_ASM("render/graphicsinit", func_001BD2F0);
 #ifdef SKIP_ASM
 extern "C" void func_001BD2F0() {}
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", initGraphics);
+INCLUDE_ASM("render/graphicsinit", initGraphics);
 #ifdef SKIP_ASM
 // Starts a frame on the first view (descriptive account).
 extern "C" void initGraphics(cGraphicsMan* graphics)
@@ -43,7 +43,7 @@ extern "C" void initGraphics(cGraphicsMan* graphics)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", purgeGraphics);
+INCLUDE_ASM("render/graphicsinit", purgeGraphics);
 #ifdef SKIP_ASM
 extern "C" void purgeGraphics(cGraphicsMan* graphics)
 {
@@ -51,7 +51,7 @@ extern "C" void purgeGraphics(cGraphicsMan* graphics)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", setViewFromAngles__FP12cGraphicsManRC8t4Vectorfff);
+INCLUDE_ASM("render/graphicsinit", setViewFromAngles__FP12cGraphicsManRC8t4Vectorfff);
 #ifdef SKIP_ASM
 // Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there. It starts
 // not from the identity but from the matrix that exchanges y and z (the world's z is up, the view's y).

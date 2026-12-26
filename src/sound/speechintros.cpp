@@ -6,7 +6,7 @@
 #include "sound/bxaudio.h"
 #include "sound/bxspeech.h"
 
-// A file of its own between sound/bxspeech and sound/asyncsys (the name isn't known): bxspeech's static
+// Descriptive file name. A file of its own between sound/bxspeech and sound/asyncsys: bxspeech's static
 // initialiser and tail inline end at 0x1F2AB0, and this file's static initialiser is at 0x1F3258. It has seven
 // more event functions for the speech library and four members of cBXAudio that send them.
 
@@ -42,7 +42,7 @@ static inline cReplay* getReplay()
     return replay;
 }
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", addRoundIntroEvent);
+INCLUDE_ASM("sound/speechintros", addRoundIntroEvent);
 #ifdef SKIP_ASM
 void addRoundIntroEvent(int* p0, int* p1, int* p2)
 {
@@ -55,7 +55,7 @@ void addRoundIntroEvent(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", addTrackIntroEvent);
+INCLUDE_ASM("sound/speechintros", addTrackIntroEvent);
 #ifdef SKIP_ASM
 void addTrackIntroEvent(int* p0)
 {
@@ -66,7 +66,7 @@ void addTrackIntroEvent(int* p0)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", addEventIntroEvent);
+INCLUDE_ASM("sound/speechintros", addEventIntroEvent);
 #ifdef SKIP_ASM
 void addEventIntroEvent(int* p0, int* p1, int* p2)
 {
@@ -79,7 +79,7 @@ void addEventIntroEvent(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2BD0);
+INCLUDE_ASM("sound/speechintros", func_001F2BD0);
 #ifdef SKIP_ASM
 void func_001F2BD0(int* p0, int* p1, int* p2, int* p3)
 {
@@ -93,7 +93,7 @@ void func_001F2BD0(int* p0, int* p1, int* p2, int* p3)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2C40);
+INCLUDE_ASM("sound/speechintros", func_001F2C40);
 #ifdef SKIP_ASM
 void func_001F2C40(int* p0, int* p1, int* p2)
 {
@@ -106,7 +106,7 @@ void func_001F2C40(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", func_001F2CA8);
+INCLUDE_ASM("sound/speechintros", func_001F2CA8);
 #ifdef SKIP_ASM
 void func_001F2CA8(int* p0, int* p1)
 {
@@ -118,7 +118,7 @@ void func_001F2CA8(int* p0, int* p1)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", addPathRemarkEvent);
+INCLUDE_ASM("sound/speechintros", addPathRemarkEvent);
 #ifdef SKIP_ASM
 void addPathRemarkEvent(int* p0, int* p1, int p2, int* p3, int* p4)
 {
@@ -133,7 +133,7 @@ void addPathRemarkEvent(int* p0, int* p1, int p2, int* p3, int* p4)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", getTrackSpeechBit__Fi);
+INCLUDE_ASM("sound/speechintros", getTrackSpeechBit__Fi);
 #ifdef SKIP_ASM
 // The speech library's bit for a track.
 int getTrackSpeechBit(int value)
@@ -160,7 +160,7 @@ int getTrackSpeechBit(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", SayEventIntro__8cBXAudio);
+INCLUDE_ASM("sound/speechintros", SayEventIntro__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::SayEventIntro()
 {
@@ -228,7 +228,7 @@ void cBXAudio::SayEventIntro()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", SayRoundIntro__8cBXAudio);
+INCLUDE_ASM("sound/speechintros", SayRoundIntro__8cBXAudio);
 #ifdef SKIP_ASM
 // Descriptive name. An inline: retail forms the object's address and then the part's.
 static inline tRaceRoster& getCourse(cGameData& data)
@@ -272,7 +272,7 @@ void cBXAudio::SayRoundIntro()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", SayTrackIntro__8cBXAudio);
+INCLUDE_ASM("sound/speechintros", SayTrackIntro__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::SayTrackIntro()
 {
@@ -289,7 +289,7 @@ void cBXAudio::SayTrackIntro()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", SayPathRemark__8cBXAudioi);
+INCLUDE_ASM("sound/speechintros", SayPathRemark__8cBXAudioi);
 #ifdef SKIP_ASM
 void cBXAudio::SayPathRemark(int kind)
 {
@@ -341,7 +341,7 @@ void cBXAudio::SayPathRemark(int kind)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001F2AB0", _GLOBAL_$I$addRoundIntroEvent);
+INCLUDE_ASM("sound/speechintros", _GLOBAL_$I$addRoundIntroEvent);
 #ifdef SKIP_ASM
 // Emitted for the statics of ui/overlaycolours.h (as sound/bxaudio's is: splat leaves the address of the third
 // as raw numbers in retail's listing, which the checker can't pair with OverlayYellow).

@@ -1,14 +1,14 @@
 // The model of a rider: its parts at each distance, their poses and their files. SSX Tricky's classes (its
 // animation/boardermodel, ai/boardermodel and render/charmodel) in this game's layout; where Tricky's own names are
 // descriptive, so are these. Descriptive file name (the real one isn't known).
-#ifndef UNKNOWN_TU_001EC068_H
-#define UNKNOWN_TU_001EC068_H
+#ifndef ANIMATION_BOARDERMODEL_H
+#define ANIMATION_BOARDERMODEL_H
 
 #include "math/matrix.h"
 #include "math/vector.h"
 #include "animation/animblend.h"
 
-class cBoarderTextures; // _Unknown/tu_001EAE80.h
+class cBoarderTextures; // animation/mdfmembank.h
 struct tDrawMatrix; // render/graphicsman.h
 struct cBoarderModel;
 struct tCharModel;
@@ -96,7 +96,7 @@ struct tHotSpot {
 };
 
 // The base of the classes here, whose vtable pointer follows its one word: what allocates from one of the pools of
-// _Unknown/tu_001EAE80.
+// animation/mdfmembank.
 struct cMdfPoolUser {
     cMdfPoolUser() { Pool = 0; }
     virtual ~cMdfPoolUser();
@@ -268,4 +268,4 @@ struct cBoarderModel : cMdfPoolUser {
     /* 0x661C */ t3vect Scale;
 };
 
-#endif /* UNKNOWN_TU_001EC068_H */
+#endif /* ANIMATION_BOARDERMODEL_H */

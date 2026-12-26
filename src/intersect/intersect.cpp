@@ -10,8 +10,8 @@
 #include "object/counternode.h"
 #include "realmem.h"
 
-// The second part of the world intersection file that starts at 0x21BE10 (_Unknown/tu_0021BE10; SSX Tricky's
-// _Unknown/tu_00257DC0). cBxCache and cAIFwdDiffCache (intersect/aifwddiff, 0x21DB38-0x21E000) sit in the middle of
+// The second part of the world intersection file that starts at 0x21BE10 (intersect/pointqueries; SSX Tricky's
+// intersect/intersect). cBxCache and cAIFwdDiffCache (intersect/aifwddiff, 0x21DB38-0x21E000) sit in the middle of
 // it and have no tail of their own: their inline accessors are in the tail here, so the three units are probably
 // one file in this game.
 

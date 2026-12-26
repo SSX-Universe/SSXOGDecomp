@@ -7,9 +7,9 @@
 #include "render/graphicsman.h"
 #include "render/bxps2tex.h"
 #include "string.h"
-#include "_Unknown/tu_001EC068.h"
+#include "animation/boardermodel.h"
 #include "math/eamath.h"
-#include "_Unknown/tu_001EAE80.h"
+#include "animation/mdfmembank.h"
 
 // The methods that the list of a part's sequences and its nodes share (ai/sequencelist.h).
 struct tSequenceNode {
@@ -90,7 +90,7 @@ inline tBlendedPose::tBlendedPose()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", addTextureNames__17cBoarderModelPartP16cBoarderTextures);
+INCLUDE_ASM("animation/boardermodel", addTextureNames__17cBoarderModelPartP16cBoarderTextures);
 #ifdef SKIP_ASM
 // Adds the names of the part's textures to the rider's list.
 void cBoarderModelPart::addTextureNames(cBoarderTextures* textures)
@@ -101,7 +101,7 @@ void cBoarderModelPart::addTextureNames(cBoarderTextures* textures)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__17cBoarderModelPartP16cBoarderTextures);
+INCLUDE_ASM("animation/boardermodel", resolveTextures__17cBoarderModelPartP16cBoarderTextures);
 #ifdef SKIP_ASM
 // Puts the textures' ids in the materials in place of the numbers of their names.
 void cBoarderModelPart::resolveTextures(cBoarderTextures* textures)
@@ -117,7 +117,7 @@ void cBoarderModelPart::resolveTextures(cBoarderTextures* textures)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseChildBones);
+INCLUDE_ASM("animation/boardermodel", poseChildBones);
 #ifdef SKIP_ASM
 // Poses the bones below one, each from its parent's matrix.
 extern "C" void poseChildBones(cBoarderModelPart* item, int parent, const tDrawMatrix* parentMatrix)
@@ -134,7 +134,7 @@ extern "C" void poseChildBones(cBoarderModelPart* item, int parent, const tDrawM
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", transformHotSpot__17cBoarderModelPartiPC8t4Matrix);
+INCLUDE_ASM("animation/boardermodel", transformHotSpot__17cBoarderModelPartiPC8t4Matrix);
 #ifdef SKIP_ASM
 // The vector is filled through a float pointer: only so is each component stored as it is read.
 t4Vector cBoarderModelPart::transformHotSpot(int index, const t4Matrix* matrices)
@@ -150,7 +150,7 @@ t4Vector cBoarderModelPart::transformHotSpot(int index, const t4Matrix* matrices
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseRiderBones);
+INCLUDE_ASM("animation/boardermodel", poseRiderBones);
 #ifdef SKIP_ASM
 // Poses the body: the hips, back, head and arms from their parents, and the two legs so that the feet reach two
 // points.
@@ -171,7 +171,7 @@ extern "C" void poseRiderBones(cBoarderModelPart* item, const t4Matrix* matrix, 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", solveTwoBoneIK);
+INCLUDE_ASM("animation/boardermodel", solveTwoBoneIK);
 #ifdef SKIP_ASM
 // Descriptive name.
 static inline float clamp(float value, float min, float max)
@@ -240,7 +240,7 @@ extern "C" void solveTwoBoneIK(cBoarderModelPart* item, int first, int middle, i
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseBones__17cBoarderModelPartP10tCharModel);
+INCLUDE_ASM("animation/boardermodel", poseBones__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
 // Poses all of an item's bones; each parent's matrix comes from the owner's item that has the parent.
 void cBoarderModelPart::poseBones(tCharModel* model)
@@ -262,7 +262,7 @@ void cBoarderModelPart::poseBones(tCharModel* model)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", draw__17cBoarderModelPartP10tCharModel);
+INCLUDE_ASM("animation/boardermodel", draw__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
 // Draws the part, unless it needs other parts' matrices (see drawBlendedModel).
 void cBoarderModelPart::draw(tCharModel* model)
@@ -273,7 +273,7 @@ void cBoarderModelPart::draw(tCharModel* model)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawUntextured__17cBoarderModelPartP10tCharModel);
+INCLUDE_ASM("animation/boardermodel", drawUntextured__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
 // Draws the materials made for the shadow with the two programs that use no texture. The compiled-out assertions
 // settle the
@@ -321,7 +321,7 @@ void cBoarderModelPart::drawUntextured(tCharModel* model)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawBlendedModel__17cBoarderModelPartP10tCharModelP13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", drawBlendedModel__17cBoarderModelPartP10tCharModelP13cBoarderModel);
 #ifdef SKIP_ASM
 // Sends an item's matrices, with the blended ones after them, to the rider's model, and draws the item.
 void cBoarderModelPart::drawBlendedModel(tCharModel* model, cBoarderModel* rider)
@@ -341,7 +341,7 @@ void cBoarderModelPart::drawBlendedModel(tCharModel* model, cBoarderModel* rider
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", _$_10tCharModel);
+INCLUDE_ASM("animation/boardermodel", _$_10tCharModel);
 #ifdef SKIP_ASM
 // The parts' memory belongs to the pool.
 tCharModel::~tCharModel()
@@ -350,7 +350,7 @@ tCharModel::~tCharModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setMeshPose__10tCharModeliPC12tBlendedPose);
+INCLUDE_ASM("animation/boardermodel", setMeshPose__10tCharModeliPC12tBlendedPose);
 #ifdef SKIP_ASM
 // Gives a part its pose.
 void tCharModel::setMeshPose(int index, const tBlendedPose* pose)
@@ -361,7 +361,7 @@ void tCharModel::setMeshPose(int index, const tBlendedPose* pose)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setMatrixBuffers__10tCharModelPc);
+INCLUDE_ASM("animation/boardermodel", setMatrixBuffers__10tCharModelPc);
 #ifdef SKIP_ASM
 // Gives each part its piece of the data.
 void tCharModel::setMatrixBuffers(char* data)
@@ -373,7 +373,7 @@ void tCharModel::setMatrixBuffers(char* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", allocParts__10tCharModeli);
+INCLUDE_ASM("animation/boardermodel", allocParts__10tCharModeli);
 #ifdef SKIP_ASM
 // Descriptive name: a pool, checked on its way into a call.
 static inline int checkedPool(int pool)
@@ -397,7 +397,7 @@ void tCharModel::allocParts(int count)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", findPart__10tCharModeli);
+INCLUDE_ASM("animation/boardermodel", findPart__10tCharModeli);
 #ifdef SKIP_ASM
 // The part with an id, 0 if the model has none; from the parts' headers.
 cBoarderModelPart* tCharModel::findPart(int id)
@@ -411,7 +411,7 @@ cBoarderModelPart* tCharModel::findPart(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawMesh__10tCharModeli);
+INCLUDE_ASM("animation/boardermodel", drawMesh__10tCharModeli);
 #ifdef SKIP_ASM
 // Draws a part.
 void tCharModel::drawMesh(int index)
@@ -422,7 +422,7 @@ void tCharModel::drawMesh(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawMeshes__10tCharModel);
+INCLUDE_ASM("animation/boardermodel", drawMeshes__10tCharModel);
 #ifdef SKIP_ASM
 // Draws all parts.
 void tCharModel::drawMeshes()
@@ -433,7 +433,7 @@ void tCharModel::drawMeshes()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawMeshUntextured__10tCharModeli);
+INCLUDE_ASM("animation/boardermodel", drawMeshUntextured__10tCharModeli);
 #ifdef SKIP_ASM
 // Draws a part of the shadow's model.
 void tCharModel::drawMeshUntextured(int index)
@@ -444,7 +444,7 @@ void tCharModel::drawMeshUntextured(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawBlended__10tCharModelP13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", drawBlended__10tCharModelP13cBoarderModel);
 #ifdef SKIP_ASM
 // Draws the parts that need other parts' matrices.
 void tCharModel::drawBlended(cBoarderModel* rider)
@@ -455,7 +455,7 @@ void tCharModel::drawBlended(cBoarderModel* rider)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", scaleMeshes__10tCharModelPCf);
+INCLUDE_ASM("animation/boardermodel", scaleMeshes__10tCharModelPCf);
 #ifdef SKIP_ASM
 // Scales all parts.
 void tCharModel::scaleMeshes(const float* scale)
@@ -466,7 +466,7 @@ void tCharModel::scaleMeshes(const float* scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", addTextureNames__10tCharModelP16cBoarderTextures);
+INCLUDE_ASM("animation/boardermodel", addTextureNames__10tCharModelP16cBoarderTextures);
 #ifdef SKIP_ASM
 // Adds the names of all parts' textures to the rider's list.
 void tCharModel::addTextureNames(cBoarderTextures* textures)
@@ -477,7 +477,7 @@ void tCharModel::addTextureNames(cBoarderTextures* textures)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__10tCharModelP16cBoarderTextures);
+INCLUDE_ASM("animation/boardermodel", resolveTextures__10tCharModelP16cBoarderTextures);
 #ifdef SKIP_ASM
 // Finds the texture ids of all parts.
 void tCharModel::resolveTextures(cBoarderTextures* textures)
@@ -488,7 +488,7 @@ void tCharModel::resolveTextures(cBoarderTextures* textures)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseAttachedMesh__10tCharModeliPC8t4Matrix);
+INCLUDE_ASM("animation/boardermodel", poseAttachedMesh__10tCharModeliPC8t4Matrix);
 #ifdef SKIP_ASM
 // Poses a part whose bones all hang on one matrix.
 void tCharModel::poseAttachedMesh(int index, const t4Matrix* matrix)
@@ -497,7 +497,7 @@ void tCharModel::poseAttachedMesh(int index, const t4Matrix* matrix)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", transformHotSpot__10tCharModeliiPC8t4Matrix);
+INCLUDE_ASM("animation/boardermodel", transformHotSpot__10tCharModeliiPC8t4Matrix);
 #ifdef SKIP_ASM
 // The position of a hot spot of a part.
 t4Vector tCharModel::transformHotSpot(int index, int hotSpot, const t4Matrix* matrices)
@@ -506,7 +506,7 @@ t4Vector tCharModel::transformHotSpot(int index, int hotSpot, const t4Matrix* ma
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseRider__10tCharModelPC8t4MatrixPC8t4VectorT2);
+INCLUDE_ASM("animation/boardermodel", poseRider__10tCharModelPC8t4MatrixPC8t4VectorT2);
 #ifdef SKIP_ASM
 // Poses the body with the feet at two points; the body is the first part.
 void tCharModel::poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
@@ -515,7 +515,7 @@ void tCharModel::poseRider(const t4Matrix* matrix, const t4Vector* first, const 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseMesh__10tCharModeli);
+INCLUDE_ASM("animation/boardermodel", poseMesh__10tCharModeli);
 #ifdef SKIP_ASM
 // Poses a part from the parts that it hangs on.
 void tCharModel::poseMesh(int index)
@@ -526,7 +526,7 @@ void tCharModel::poseMesh(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", _$_13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", _$_13cBoarderModel);
 #ifdef SKIP_ASM
 // Empties the pool.
 cBoarderModel::~cBoarderModel()
@@ -535,7 +535,7 @@ cBoarderModel::~cBoarderModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", reset__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", reset__13cBoarderModel);
 #ifdef SKIP_ASM
 // Empties it and resets its pool.
 void cBoarderModel::reset()
@@ -550,7 +550,7 @@ void cBoarderModel::reset()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", addSequence__13cBoarderModeliP13cSkelSequence);
+INCLUDE_ASM("animation/boardermodel", addSequence__13cBoarderModeliP13cSkelSequence);
 #ifdef SKIP_ASM
 // Puts a sequence in a part's list. Nothing calls it.
 void cBoarderModel::addSequence(int part, cSkelSequence* sequence)
@@ -559,7 +559,7 @@ void cBoarderModel::addSequence(int part, cSkelSequence* sequence)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", initSequences__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", initSequences__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Empties a part's list. Nothing calls it.
 void cBoarderModel::initSequences(int part)
@@ -568,7 +568,7 @@ void cBoarderModel::initSequences(int part)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", linkPoses__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", linkPoses__13cBoarderModel);
 #ifdef SKIP_ASM
 // Gives the first five parts of every version their poses.
 void cBoarderModel::linkPoses()
@@ -581,7 +581,7 @@ void cBoarderModel::linkPoses()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", resetPoses__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", resetPoses__13cBoarderModel);
 #ifdef SKIP_ASM
 // Starts a new blend of every part.
 void cBoarderModel::resetPoses()
@@ -592,7 +592,7 @@ void cBoarderModel::resetPoses()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", applyPoseBlends__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", applyPoseBlends__13cBoarderModel);
 #ifdef SKIP_ASM
 // Ends the blend of every part.
 void cBoarderModel::applyPoseBlends()
@@ -603,7 +603,7 @@ void cBoarderModel::applyPoseBlends()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", allocModels__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", allocModels__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Makes count models in the pool.
 void cBoarderModel::allocModels(int count)
@@ -620,7 +620,7 @@ void cBoarderModel::allocModels(int count)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getModel__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", getModel__13cBoarderModeli);
 #ifdef SKIP_ASM
 // One of the versions, the most detailed first.
 tCharModel* cBoarderModel::getModel(int index)
@@ -630,7 +630,7 @@ tCharModel* cBoarderModel::getModel(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setMatrixData__13cBoarderModelPc);
+INCLUDE_ASM("animation/boardermodel", setMatrixData__13cBoarderModelPc);
 #ifdef SKIP_ASM
 // Sets where the bones' matrices are, and shares them out in every version.
 void cBoarderModel::setMatrixData(char* data)
@@ -642,7 +642,7 @@ void cBoarderModel::setMatrixData(char* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", copyMatrix__13cBoarderModelPvii);
+INCLUDE_ASM("animation/boardermodel", copyMatrix__13cBoarderModelPvii);
 #ifdef SKIP_ASM
 // Copies one of the bones' matrices, for a part that needs those of others.
 void cBoarderModel::copyMatrix(void* dest, int unused, int index)
@@ -651,7 +651,7 @@ void cBoarderModel::copyMatrix(void* dest, int unused, int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawPart__13cBoarderModelii);
+INCLUDE_ASM("animation/boardermodel", drawPart__13cBoarderModelii);
 #ifdef SKIP_ASM
 // Draws a part of a version, if the version has it.
 void cBoarderModel::drawPart(int index, int slot)
@@ -666,7 +666,7 @@ void cBoarderModel::drawPart(int index, int slot)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawPartUntextured__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", drawPartUntextured__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Empties the slot the current owner keeps for it.
 void cBoarderModel::drawPartUntextured(int slot)
@@ -681,7 +681,7 @@ void cBoarderModel::drawPartUntextured(int slot)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", sendMatrices__13cBoarderModelPc);
+INCLUDE_ASM("animation/boardermodel", sendMatrices__13cBoarderModelPc);
 #ifdef SKIP_ASM
 // Sends the lights and the bones' matrices to VU1 (what the program does with them: src/render/vu/character.vu).
 #define NET (reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&gPS2GraphicsMan) + 0x13D0))
@@ -732,7 +732,7 @@ void cBoarderModel::sendMatrices(char* data)
 #undef NET
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__13cBoarderModelPCcPv);
+INCLUDE_ASM("animation/boardermodel", sendShadowMatrices__13cBoarderModelPCcPv);
 #ifdef SKIP_ASM
 // The same for the shadow: the projection of the player's shadow and the bones' matrices.
 void cBoarderModel::sendShadowMatrices(const char* data, void* object)
@@ -767,7 +767,7 @@ void cBoarderModel::sendShadowMatrices(const char* data, void* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawLevel__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", drawLevel__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Draws a version of the model, or the last one when there are not so many.
 void cBoarderModel::drawLevel(int index)
@@ -781,7 +781,7 @@ void cBoarderModel::drawLevel(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawColouredRider__FP13cBoarderModelP13cPlayerShadowPC5tARGBT2);
+INCLUDE_ASM("animation/boardermodel", drawColouredRider__FP13cBoarderModelP13cPlayerShadowPC5tARGBT2);
 #ifdef SKIP_ASM
 // The bits of a float (SSX Tricky's floatBits), and a packet that writes one colour (0 to 1 a channel, stored A, R, G,
 // B) as the GS's RGBAQ with Q 1. A macro: as an inline function it was too big for GCC to inline.
@@ -833,7 +833,7 @@ void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB*
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawParts__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", drawParts__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Draws the board, or everything else, of the most detailed version: a menu lights the two apart.
 void cBoarderModel::drawParts(int flag)
@@ -854,7 +854,7 @@ void cBoarderModel::drawParts(int flag)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawBlended__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", drawBlended__13cBoarderModel);
 #ifdef SKIP_ASM
 // Draws the parts of the most detailed version that need other parts' matrices.
 void cBoarderModel::drawBlended()
@@ -863,7 +863,7 @@ void cBoarderModel::drawBlended()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setScale__13cBoarderModelPCf);
+INCLUDE_ASM("animation/boardermodel", setScale__13cBoarderModelPCf);
 #ifdef SKIP_ASM
 // Scales the models and the poses, which take a negative scale as a positive one (see cBoarderModelPart::scaleModel).
 void cBoarderModel::setScale(const float* scale)
@@ -894,7 +894,7 @@ void cBoarderModel::setScale(const float* scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", addTextureNames__13cBoarderModelP16cBoarderTextures);
+INCLUDE_ASM("animation/boardermodel", addTextureNames__13cBoarderModelP16cBoarderTextures);
 #ifdef SKIP_ASM
 // Adds the names of all versions' textures to the rider's list.
 void cBoarderModel::addTextureNames(cBoarderTextures* textures)
@@ -905,7 +905,7 @@ void cBoarderModel::addTextureNames(cBoarderTextures* textures)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__13cBoarderModelP16cBoarderTextures);
+INCLUDE_ASM("animation/boardermodel", resolveTextures__13cBoarderModelP16cBoarderTextures);
 #ifdef SKIP_ASM
 // Finds the texture ids of all versions.
 void cBoarderModel::resolveTextures(cBoarderTextures* textures)
@@ -916,7 +916,7 @@ void cBoarderModel::resolveTextures(cBoarderTextures* textures)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", transformHotSpot__13cBoarderModeliiPC8t4Matrix);
+INCLUDE_ASM("animation/boardermodel", transformHotSpot__13cBoarderModeliiPC8t4Matrix);
 #ifdef SKIP_ASM
 // The position of a hot spot of a part of the most detailed version.
 t4Vector cBoarderModel::transformHotSpot(int item, int index, const t4Matrix* matrices)
@@ -925,7 +925,7 @@ t4Vector cBoarderModel::transformHotSpot(int item, int index, const t4Matrix* ma
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseBoard__13cBoarderModelPC8t4Matrix);
+INCLUDE_ASM("animation/boardermodel", poseBoard__13cBoarderModelPC8t4Matrix);
 #ifdef SKIP_ASM
 // Poses the board: its bones hang on the board's matrix.
 void cBoarderModel::poseBoard(const t4Matrix* matrix)
@@ -934,7 +934,7 @@ void cBoarderModel::poseBoard(const t4Matrix* matrix)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseBody__13cBoarderModelPC8t4Matrix);
+INCLUDE_ASM("animation/boardermodel", poseBody__13cBoarderModelPC8t4Matrix);
 #ifdef SKIP_ASM
 // Poses the body: its bones hang on the rider's matrix.
 void cBoarderModel::poseBody(const t4Matrix* matrix)
@@ -943,7 +943,7 @@ void cBoarderModel::poseBody(const t4Matrix* matrix)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseRider__13cBoarderModelPC8t4MatrixPC8t4VectorT2);
+INCLUDE_ASM("animation/boardermodel", poseRider__13cBoarderModelPC8t4MatrixPC8t4VectorT2);
 #ifdef SKIP_ASM
 // Poses the body with the feet at two points.
 void cBoarderModel::poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
@@ -952,7 +952,7 @@ void cBoarderModel::poseRider(const t4Matrix* matrix, const t4Vector* first, con
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseMeshes__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", poseMeshes__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Poses the parts from this one on, which hang on others.
 void cBoarderModel::poseMeshes(int i)
@@ -964,7 +964,7 @@ void cBoarderModel::poseMeshes(int i)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", loadFile__11cMdfArchivePCc);
+INCLUDE_ASM("animation/boardermodel", loadFile__11cMdfArchivePCc);
 #ifdef SKIP_ASM
 // Loads a model file. Nothing calls it.
 void cMdfArchive::loadFile(const char* name)
@@ -974,7 +974,7 @@ void cMdfArchive::loadFile(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", linkArchive__11cMdfArchivePc);
+INCLUDE_ASM("animation/boardermodel", linkArchive__11cMdfArchivePc);
 #ifdef SKIP_ASM
 // Finds the headers and the data in a loaded file.
 void cMdfArchive::linkArchive(char* data)
@@ -988,7 +988,7 @@ void cMdfArchive::linkArchive(char* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", loadModel__11cMdfArchivePCciP17cBoarderModelPart);
+INCLUDE_ASM("animation/boardermodel", loadModel__11cMdfArchivePCciP17cBoarderModelPart);
 #ifdef SKIP_ASM
 // Loads the model with this name and part from the file.
 void cMdfArchive::loadModel(const char* name, int part, cBoarderModelPart* model)
@@ -1002,7 +1002,7 @@ void cMdfArchive::loadModel(const char* name, int part, cBoarderModelPart* model
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getMatrixData__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", getMatrixData__13cBoarderModel);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 char* cBoarderModel::getMatrixData()
@@ -1011,7 +1011,7 @@ char* cBoarderModel::getMatrixData()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumModels__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", getNumModels__13cBoarderModel);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 int cBoarderModel::getNumModels()
@@ -1020,7 +1020,7 @@ int cBoarderModel::getNumModels()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setNumParts__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", setNumParts__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 void cBoarderModel::setNumParts(int value)
@@ -1029,7 +1029,7 @@ void cBoarderModel::setNumParts(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumParts__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", getNumParts__13cBoarderModel);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 int cBoarderModel::getNumParts()
@@ -1038,7 +1038,7 @@ int cBoarderModel::getNumParts()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumMeshes__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", getNumMeshes__13cBoarderModel);
 #ifdef SKIP_ASM
 // How many parts the most detailed version has. Nothing calls it.
 int cBoarderModel::getNumMeshes()
@@ -1047,7 +1047,7 @@ int cBoarderModel::getNumMeshes()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getPartMesh__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", getPartMesh__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Where a part is among those of a version, -1 for none. Nothing calls it.
 int cBoarderModel::getPartMesh(int index)
@@ -1057,7 +1057,7 @@ int cBoarderModel::getPartMesh(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getMeshPart__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", getMeshPart__13cBoarderModeli);
 #ifdef SKIP_ASM
 // The id of the part at a place. Nothing calls it.
 int cBoarderModel::getMeshPart(int index)
@@ -1067,7 +1067,7 @@ int cBoarderModel::getMeshPart(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", mapMeshToPart__13cBoarderModelii);
+INCLUDE_ASM("animation/boardermodel", mapMeshToPart__13cBoarderModelii);
 #ifdef SKIP_ASM
 // Notes which part is where. The out-of-line copy of an inline.
 void cBoarderModel::mapMeshToPart(int a, int b)
@@ -1079,7 +1079,7 @@ void cBoarderModel::mapMeshToPart(int a, int b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", clearInUse__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", clearInUse__13cBoarderModel);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 void cBoarderModel::clearInUse()
@@ -1088,7 +1088,7 @@ void cBoarderModel::clearInUse()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setInUse__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", setInUse__13cBoarderModel);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 void cBoarderModel::setInUse()
@@ -1098,7 +1098,7 @@ void cBoarderModel::setInUse()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", isInUse__13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", isInUse__13cBoarderModel);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 int cBoarderModel::isInUse()
@@ -1107,7 +1107,7 @@ int cBoarderModel::isInUse()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getPose__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", getPose__13cBoarderModeli);
 #ifdef SKIP_ASM
 // A part's pose. Nothing calls it.
 tBlendedPose* cBoarderModel::getPose(int index)
@@ -1116,7 +1116,7 @@ tBlendedPose* cBoarderModel::getPose(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setPool__13cBoarderModeli);
+INCLUDE_ASM("animation/boardermodel", setPool__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Keeps the pool and tells every version.
 void cBoarderModel::setPool(int pool)
@@ -1128,7 +1128,7 @@ void cBoarderModel::setPool(int pool)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", __13cBoarderModel);
+INCLUDE_ASM("animation/boardermodel", __13cBoarderModel);
 #ifdef SKIP_ASM
 // The out-of-line copy of the constructor that ai/boarder's rider has in line.
 cBoarderModel::cBoarderModel()
@@ -1144,7 +1144,7 @@ cBoarderModel::cBoarderModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getPart__10tCharModeli);
+INCLUDE_ASM("animation/boardermodel", getPart__10tCharModeli);
 #ifdef SKIP_ASM
 // The part with an id. Nothing calls it.
 cBoarderModelPart* tCharModel::getPart(int id)
@@ -1154,7 +1154,7 @@ cBoarderModelPart* tCharModel::getPart(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumParts__10tCharModel);
+INCLUDE_ASM("animation/boardermodel", getNumParts__10tCharModel);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 int tCharModel::getNumParts()
@@ -1163,7 +1163,7 @@ int tCharModel::getNumParts()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getPartAt__10tCharModeli);
+INCLUDE_ASM("animation/boardermodel", getPartAt__10tCharModeli);
 #ifdef SKIP_ASM
 // The part at a place. Nothing calls it.
 cBoarderModelPart* tCharModel::getPartAt(int index)
@@ -1173,7 +1173,7 @@ cBoarderModelPart* tCharModel::getPartAt(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setPool__10tCharModeli);
+INCLUDE_ASM("animation/boardermodel", setPool__10tCharModeli);
 #ifdef SKIP_ASM
 // Keeps the pool and tells each part.
 void tCharModel::setPool(int pool)
@@ -1185,7 +1185,7 @@ void tCharModel::setPool(int pool)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setPartIndices__10tCharModelPi);
+INCLUDE_ASM("animation/boardermodel", setPartIndices__10tCharModelPi);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 void tCharModel::setPartIndices(int* indices)
@@ -1194,7 +1194,7 @@ void tCharModel::setPartIndices(int* indices)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", __10tCharModel);
+INCLUDE_ASM("animation/boardermodel", __10tCharModel);
 #ifdef SKIP_ASM
 // The out-of-line copy of the constructor.
 tCharModel::tCharModel()
@@ -1204,7 +1204,7 @@ tCharModel::tCharModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumMatrices__17cBoarderModelPart);
+INCLUDE_ASM("animation/boardermodel", getNumMatrices__17cBoarderModelPart);
 #ifdef SKIP_ASM
 // How many matrices the part draws with: its bones' and those of other parts. Nothing calls it.
 int cBoarderModelPart::getNumMatrices()
@@ -1213,7 +1213,7 @@ int cBoarderModelPart::getNumMatrices()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumBones__17cBoarderModelPart);
+INCLUDE_ASM("animation/boardermodel", getNumBones__17cBoarderModelPart);
 #ifdef SKIP_ASM
 // Accessor; nothing calls it.
 int cBoarderModelPart::getNumBones()
@@ -1222,7 +1222,7 @@ int cBoarderModelPart::getNumBones()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF690__10tCharModelPi);
+INCLUDE_ASM("animation/boardermodel", func_001EF690__10tCharModelPi);
 #ifdef SKIP_ASM
 // The same as setPartIndices. Nothing calls it.
 void tCharModel::func_001EF690(int* indices)
@@ -1231,7 +1231,7 @@ void tCharModel::func_001EF690(int* indices)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF698__10tCharModel);
+INCLUDE_ASM("animation/boardermodel", func_001EF698__10tCharModel);
 #ifdef SKIP_ASM
 // Sets the word at 0xC to 1. Nothing calls it: perhaps it belongs to another class (a part's flag for blending is at
 // the same offset).
@@ -1241,7 +1241,7 @@ void tCharModel::func_001EF698()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF6A8__10tCharModel);
+INCLUDE_ASM("animation/boardermodel", func_001EF6A8__10tCharModel);
 #ifdef SKIP_ASM
 // The word at 0xC. Nothing calls it, see above.
 int tCharModel::func_001EF6A8()
@@ -1250,7 +1250,7 @@ int tCharModel::func_001EF6A8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setPose__17cBoarderModelPartPC12tBlendedPose);
+INCLUDE_ASM("animation/boardermodel", setPose__17cBoarderModelPartPC12tBlendedPose);
 #ifdef SKIP_ASM
 // Sets the pose that poseBones takes.
 void cBoarderModelPart::setPose(const tBlendedPose* pose)
@@ -1259,7 +1259,7 @@ void cBoarderModelPart::setPose(const tBlendedPose* pose)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getPartCount__10tCharModel);
+INCLUDE_ASM("animation/boardermodel", getPartCount__10tCharModel);
 #ifdef SKIP_ASM
 // The same as getNumParts. Nothing calls it.
 int tCharModel::getPartCount()
@@ -1268,7 +1268,7 @@ int tCharModel::getPartCount()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", _$_17cBoarderModelPart);
+INCLUDE_ASM("animation/boardermodel", _$_17cBoarderModelPart);
 #ifdef SKIP_ASM
 // Frees the model's data.
 cBoarderModelPart::~cBoarderModelPart()
@@ -1277,7 +1277,7 @@ cBoarderModelPart::~cBoarderModelPart()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", __17cBoarderModelPart);
+INCLUDE_ASM("animation/boardermodel", __17cBoarderModelPart);
 #ifdef SKIP_ASM
 // The out-of-line copy of the constructor.
 cBoarderModelPart::cBoarderModelPart()
@@ -1288,7 +1288,7 @@ cBoarderModelPart::cBoarderModelPart()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setPool__12cMdfPoolUseri);
+INCLUDE_ASM("animation/boardermodel", setPool__12cMdfPoolUseri);
 #ifdef SKIP_ASM
 // Sets the pool that the object takes its memory from.
 void cMdfPoolUser::setPool(int pool)
@@ -1297,7 +1297,7 @@ void cMdfPoolUser::setPool(int pool)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", _$_12cMdfPoolUser);
+INCLUDE_ASM("animation/boardermodel", _$_12cMdfPoolUser);
 #ifdef SKIP_ASM
 // Nothing to do.
 cMdfPoolUser::~cMdfPoolUser()
@@ -1305,7 +1305,7 @@ cMdfPoolUser::~cMdfPoolUser()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", riderModelFreeBlock__FPv);
+INCLUDE_ASM("animation/boardermodel", riderModelFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void riderModelFreeBlock(void* block)
@@ -1320,7 +1320,7 @@ void riderModelFreeBlock(void* block)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", riderModelFreeArray__FPv);
+INCLUDE_ASM("animation/boardermodel", riderModelFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
 void riderModelFreeArray(void* block)

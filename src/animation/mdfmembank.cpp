@@ -11,10 +11,10 @@ extern int gPoolUsed[6]; // what is used of it
 static char* gBlockPools[6]; // the blocks
 static char* gBlockPoolNext[6]; // where the next one goes
 }
-#include "_Unknown/tu_001EAE80.h"
+#include "animation/mdfmembank.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", resetMdfPool__Fi);
+INCLUDE_ASM("animation/mdfmembank", resetMdfPool__Fi);
 #ifdef SKIP_ASM
 // Empties a pool.
 void resetMdfPool(int pool)
@@ -25,7 +25,7 @@ void resetMdfPool(int pool)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", createMdfPools__Fv);
+INCLUDE_ASM("animation/mdfmembank", createMdfPools__Fv);
 #ifdef SKIP_ASM
 // Takes the memory of the six pools.
 void createMdfPools()
@@ -37,7 +37,7 @@ void createMdfPools()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", freeMdfPools__Fv);
+INCLUDE_ASM("animation/mdfmembank", freeMdfPools__Fv);
 #ifdef SKIP_ASM
 // Gives it back.
 void freeMdfPools()
@@ -49,7 +49,7 @@ void freeMdfPools()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", allocFromMdfPool__FUii);
+INCLUDE_ASM("animation/mdfmembank", allocFromMdfPool__FUii);
 #ifdef SKIP_ASM
 // Takes a block from a pool.
 char* allocFromMdfPool(unsigned int pool, int size)
@@ -64,7 +64,7 @@ char* allocFromMdfPool(unsigned int pool, int size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", __16cBoarderTextures);
+INCLUDE_ASM("animation/mdfmembank", __16cBoarderTextures);
 #ifdef SKIP_ASM
 // A new table is empty.
 cBoarderTextures::cBoarderTextures()
@@ -73,7 +73,7 @@ cBoarderTextures::cBoarderTextures()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", _$_16cBoarderTextures);
+INCLUDE_ASM("animation/mdfmembank", _$_16cBoarderTextures);
 #ifdef SKIP_ASM
 // Empties the table; the textures stay with the graphics manager.
 cBoarderTextures::~cBoarderTextures()
@@ -82,7 +82,7 @@ cBoarderTextures::~cBoarderTextures()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", reset__16cBoarderTextures);
+INCLUDE_ASM("animation/mdfmembank", reset__16cBoarderTextures);
 #ifdef SKIP_ASM
 // Empties the table.
 void cBoarderTextures::reset()

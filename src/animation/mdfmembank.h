@@ -1,6 +1,6 @@
-// The rider models' memory and the table of a rider's textures. Descriptive file name (the real one isn't known).
-#ifndef UNKNOWN_TU_001EAE80_H
-#define UNKNOWN_TU_001EAE80_H
+// The rider models' memory and the table of a rider's textures. Descriptive file name (SSX Tricky's decomp has cMdfMemBank's file under it).
+#ifndef ANIMATION_MDFMEMBANK_H
+#define ANIMATION_MDFMEMBANK_H
 
 // Six pools ("MdfPool") that hand out 128-byte aligned blocks and are only emptied whole; each rider's model uses the
 // one with the rider's number (descriptive names).
@@ -33,4 +33,4 @@ public:
     /* 0x38 */ int TextureIds[kMaxTextures]; // -1 when there is none
 };
 
-#endif /* UNKNOWN_TU_001EAE80_H */
+#endif /* ANIMATION_MDFMEMBANK_H */

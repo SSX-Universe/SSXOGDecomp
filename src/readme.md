@@ -12,6 +12,12 @@ some of the names ("real" where a later game's decomp has the file under that na
 | `camera/camempty1`, `camera/camempty4` | 0x160180, 0x160D40 | descriptive, Tricky's names: files without code (a static initialiser only), behind `camera/camcontrol` and between `camera/camdirector` and `camera/camdata` in both games |
 | `sound/activeaudio`, `sound/soundbox` | 0x164BD0-0x1659B8 | descriptive: after the allocations "ActiveAudio" and "SoundBoxes". They are linked between the camera's and the front end's files, so the folder is a guess |
 | `fe/fe3dcharselscreen`, `fe/fe3doptionscreen`, `fe/fe3dtrackselectscreen`, `fe/fe3dflipbookscreen` | 0x170B68-0x180DF0 | descriptive: after the main one of the screens in each, as `fe/fe3dplayerscreen` |
+| `animation/mdfmembank`, `animation/boardertextures`, `animation/boardermodel` | 0x1EAE80-0x1EF838 | descriptive, the first and last as in Tricky, where the textures' class is in `animation/boardermodel` too: the cuts rest on the change of class alone, so the three may be one file |
+| `render/graphicsinit` | 0x1BD2D0-0x1BD888 | descriptive: it starts and closes `gGraphicsMan` and makes a view from three angles |
+| `sound/speechintros` | 0x1F2AB0-0x1F32B0 | descriptive: the announcer's introductions of an event, a round and a track. A file of its own: it has a static initialiser |
+| `world/coursetables` | 0x21B428-0x21B5A8 | descriptive: it finds the tables that follow a course file's header |
+| `intersect/worldconf` | 0x21BE10-0x21C650 | descriptive, Tricky's name: the settings of the courses |
+| `intersect/pointqueries` | 0x21C650-0x21DB38 | descriptive: the ground, a rail and the lights at a point. In Tricky these are in `intersect/intersect`, here `intersect/aifwddiff` stands between the two |
 | `render/ps2particle` | 0x1E0468-0x1E07A0 | descriptive: the two functions of `cPS2GraphicsMan` that send particles to VU1 |
 | `render/boardtrail` | 0x1E65C0-0x1E6B68 | descriptive: it draws the trail of a rider's board; SSX 3 has a `render/boardtrail.h` |
 | `main/gamerender` | 0x1E8018-0x1E8970 | real: SSX 3 and Tricky have the drawing of the course's models, of one instance and of the lights' halos in it, in this order and in front of the riders' loader |
