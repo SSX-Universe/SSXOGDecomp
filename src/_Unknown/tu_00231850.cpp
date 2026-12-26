@@ -199,14 +199,22 @@ extern "C" void MUT_initdecoder(const void* data, MUTDECODER* decoder)
 
 INCLUDE_ASM("_Unknown/tu_00231850", MUT_decodeframe);
 #ifdef SKIP_ASM
-// 94.4%: checked against the assembly; the frame is 16 bytes larger and the saved addresses are in other slots
+// Filters count subframes of the decoded frame with the present coefficients.
+static inline void synth(UTALKSTATE* state, int count, float* out)
+{
+    float lpc[12];
+
+    MUT_reftolpc(state->coeff, lpc);
+    lpcsynthesis(count, lpc, state->output, out);
+}
+
+// 99.9%: in the getbits of the pitch offset the shift register and the bit count swap registers (a1, a2)
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
 {
     UTALKSTATE* state = reinterpret_cast<UTALKSTATE*>(decoder);
     float sample[118];
     float delta[12];
-    float lpc[12];
     int i;
     int j;
 
@@ -241,31 +249,28 @@ extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
             interpolate(sample + 6 - imaging);
             sgain *= 0.5;
         }
+        int base = i * 108;
         for (j = 0; j < 108; j++) {
-            (&state->data[i * 108])[j] = hgain * state->history[offset + j] + sgain * sample[5 + j];
+            state->data[base + j] = hgain * state->history[offset + j] + sgain * sample[5 + j];
         }
     }
     SNDI_memcpy(state->history, &state->data[108], sizeof(state->history));
     for (j = 0; j < 12; j++) {
         state->coeff[j] += delta[j];
     }
-    MUT_reftolpc(state->coeff, lpc);
-    lpcsynthesis(1, lpc, state->output, &state->data[0]);
+    synth(state, 1, &state->data[0]);
     for (j = 0; j < 12; j++) {
         state->coeff[j] += delta[j];
     }
-    MUT_reftolpc(state->coeff, lpc);
-    lpcsynthesis(1, lpc, state->output, &state->data[12]);
+    synth(state, 1, &state->data[12]);
     for (j = 0; j < 12; j++) {
         state->coeff[j] += delta[j];
     }
-    MUT_reftolpc(state->coeff, lpc);
-    lpcsynthesis(1, lpc, state->output, &state->data[24]);
+    synth(state, 1, &state->data[24]);
     for (j = 0; j < 12; j++) {
         state->coeff[j] += delta[j];
     }
-    MUT_reftolpc(state->coeff, lpc);
-    lpcsynthesis(33, lpc, state->output, &state->data[36]);
+    synth(state, 33, &state->data[36]);
 }
 #endif
 

@@ -1179,18 +1179,18 @@ void cPS2GraphicsMan::SetDefaultDrawState()
     State.AlphaSort = 0;
     State.AlphaSortKey = 0;
     State.DrawLayer = 3;
-    State.Shader = 0;
-    State.Program = 0;
+    State.Shader = SHADER_NONE;
+    State.Program = VU1PROGRAM_DEFAULT;
     State.TextureClamp1 = 0;
     State.BlendMode1 = 0;
     State.DepthMask1 = 0;
     State.TextureClamp2 = 0;
     State.BlendMode2 = 0;
     State.DepthMask2 = 0;
-    State.DepthTest1 = 1;
+    State.DepthTest1 = GM_DEPTHTEST_GEQUAL;
     State.AlphaTest1 = 2;
     State.AlphaReference1 = 0.1f;
-    State.DepthTest2 = 1;
+    State.DepthTest2 = GM_DEPTHTEST_GEQUAL;
     State.AlphaTest2 = 2;
     State.AlphaReference2 = 0.1f;
     mDrawStateMan->setState(State);
@@ -1269,7 +1269,7 @@ void cPS2GraphicsMan::SetPixelTest(int value, int value2, float f, int context)
     switch (context) {
     case 1:
         if (State.DepthTest1 != value || State.AlphaTest1 != value2 || State.AlphaReference1 != f) {
-            State.DepthTest1 = value;
+            State.DepthTest1 = static_cast<eGMDepthTest>(value);
             State.AlphaTest1 = value2;
             State.AlphaReference1 = f;
             mDrawStateMan->setState(State);
@@ -1277,7 +1277,7 @@ void cPS2GraphicsMan::SetPixelTest(int value, int value2, float f, int context)
         break;
     case 2:
         if (State.DepthTest2 != value || State.AlphaTest2 != value2 || State.AlphaReference2 != f) {
-            State.DepthTest2 = value;
+            State.DepthTest2 = static_cast<eGMDepthTest>(value);
             State.AlphaTest2 = value2;
             State.AlphaReference2 = f;
             mDrawStateMan->setState(State);
@@ -2569,78 +2569,78 @@ void cPS2GraphicsMan::SetVu1Program(int value, int value2)
 {
     switch (value) {
     case 3:
-        if (State.Shader != 3) {
-            State.Shader = 3;
-            State.Program = 0;
+        if (State.Shader != SHADER_PATCH_4X4) {
+            State.Shader = SHADER_PATCH_4X4;
+            State.Program = VU1PROGRAM_DEFAULT;
             mDrawStateMan->setState(State);
         }
         break;
     case 2:
-        if (State.Shader != 2) {
-            State.Shader = 2;
-            State.Program = 0;
+        if (State.Shader != SHADER_PATCH_6X6) {
+            State.Shader = SHADER_PATCH_6X6;
+            State.Program = VU1PROGRAM_DEFAULT;
             mDrawStateMan->setState(State);
         }
         break;
     case 1:
-        if (State.Shader != 1) {
-            State.Shader = 1;
-            State.Program = 0;
+        if (State.Shader != SHADER_PATCH_8X8) {
+            State.Shader = SHADER_PATCH_8X8;
+            State.Program = VU1PROGRAM_DEFAULT;
             mDrawStateMan->setState(State);
         }
         break;
     case 4:
-        if (State.Shader != 4) {
-            State.Shader = 4;
-            State.Program = 0;
+        if (State.Shader != SHADER_PATCH_MIXED) {
+            State.Shader = SHADER_PATCH_MIXED;
+            State.Program = VU1PROGRAM_DEFAULT;
             mDrawStateMan->setState(State);
         }
         break;
     case 5:
-        if (State.Shader != 5) {
-            State.Shader = 5;
-            State.Program = 0;
+        if (State.Shader != SHADER_MODEL) {
+            State.Shader = SHADER_MODEL;
+            State.Program = VU1PROGRAM_DEFAULT;
             mDrawStateMan->setState(State);
         }
         break;
     case 6:
-        if (State.Shader != 6) {
-            State.Shader = 6;
-            State.Program = 0;
+        if (State.Shader != SHADER_PARTICLES) {
+            State.Shader = SHADER_PARTICLES;
+            State.Program = VU1PROGRAM_DEFAULT;
             mDrawStateMan->setState(State);
         }
         break;
     case 7:
-        if (State.Shader != 7) {
-            State.Shader = 7;
-            State.Program = 0;
+        if (State.Shader != SHADER_SNOW) {
+            State.Shader = SHADER_SNOW;
+            State.Program = VU1PROGRAM_DEFAULT;
             mDrawStateMan->setState(State);
         }
         break;
     case 8:
-        if (State.Shader != 8) {
-            State.Shader = 8;
-            State.Program = value2;
+        if (State.Shader != SHADER_CHARACTER) {
+            State.Shader = SHADER_CHARACTER;
+            State.Program = static_cast<eVu1Program>(value2);
             mDrawStateMan->setState(State);
         } else if (State.Program != value2) {
-            State.Program = value2;
+            State.Program = static_cast<eVu1Program>(value2);
             mDrawStateMan->setState(State);
         }
         break;
     case 9:
-        if (State.Shader != 9) {
-            State.Shader = 9;
-            State.Program = value2;
+        if (State.Shader != SHADER_CHARACTER_SHADOW) {
+            State.Shader = SHADER_CHARACTER_SHADOW;
+            State.Program = static_cast<eVu1Program>(value2);
             mDrawStateMan->setState(State);
         } else if (State.Program != value2) {
-            State.Program = value2;
+            State.Program = static_cast<eVu1Program>(value2);
             mDrawStateMan->setState(State);
         }
         break;
     case 0:
-        if (State.Shader != 0) {
-            State.Shader = 0;
-            State.Program = 0;
+        if (State.Shader != SHADER_NONE) {
+            State.Shader = SHADER_NONE;
+            State.Program = VU1PROGRAM_DEFAULT;
             mDrawStateMan->setState(State);
         }
         break;

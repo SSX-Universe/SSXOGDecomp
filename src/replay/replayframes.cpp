@@ -50,7 +50,6 @@ extern "C" void setSaveFrameSeconds(cReplay* replay, int count)
 
 INCLUDE_ASM("replay/replayframes", reset__7cReplay);
 #ifdef SKIP_ASM
-// 98.81%: only the loop test of the slots comes one store later than retail's.
 // Clears the recording and gets ready for a new race (SSX 3's reset).
 void cReplay::reset()
 {
@@ -102,12 +101,8 @@ void cReplay::reset()
         for (int j = 0; j < NumHighlights[i]; j++) {
             cHighlight* slot = Highlights[i][j];
             slot->purge();
-            slot->Unknown10 = -1;
-            slot->Unknown04 = 0;
-            slot->NextFree = 0;
+            slot->reset();
             Highlights[i][j] = 0;
-            slot->Frame = 0;
-            slot->Unknown08 = 0.0f;
         }
         NumHighlights[i] = 0;
     }

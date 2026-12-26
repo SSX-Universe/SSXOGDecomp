@@ -108,7 +108,6 @@ extern "C" int MIXI_nextprime(int count, float scale)
 
 INCLUDE_ASM("_Unknown/tu_00233BE8", MIXI_combfilter);
 #ifdef SKIP_ASM
-// 98.6%: retail has the sample in a1 and ours in a2, and two pointer adds come in another order.
 // A comb filter with a low-pass in its feedback, over a delay line read and written downwards. Unrolled by hand,
 // as retail: count % 4 samples first, then four a turn.
 extern "C" void MIXI_combfilter(Unknown233CC8* filter, int count, const int* in, int* out)
@@ -117,7 +116,6 @@ extern "C" void MIXI_combfilter(Unknown233CC8* filter, int count, const int* in,
     int* read = filter->buffer + filter->readpos;
     int state;
     int i;
-    int sample;
     int delayed;
     int rem = count & 3;
 
@@ -132,34 +130,34 @@ extern "C" void MIXI_combfilter(Unknown233CC8* filter, int count, const int* in,
             *write = filter->lowpass;
         }
         count -= rem;
-        out += rem;
         in += rem;
+        out += rem;
     }
     state = filter->lowpass;
     for (i = 0; i < count; i += 4) {
         read -= 4;
         write -= 4;
-        sample = in[0];
-        delayed = ((sample * filter->feedin) >> 7) + read[3];
-        rem = ((delayed * filter->feedback) >> 7) + sample;
+        int sample0 = in[0];
+        delayed = ((sample0 * filter->feedin) >> 7) + read[3];
+        rem = ((delayed * filter->feedback) >> 7) + sample0;
         out[0] = delayed;
         state = (filter->lowpassB * rem + state * filter->lowpassA) >> 7;
         write[3] = state;
-        sample = in[1];
-        delayed = ((sample * filter->feedin) >> 7) + read[2];
-        rem = ((delayed * filter->feedback) >> 7) + sample;
+        int sample1 = in[1];
+        delayed = ((sample1 * filter->feedin) >> 7) + read[2];
+        rem = ((delayed * filter->feedback) >> 7) + sample1;
         out[1] = delayed;
         state = (filter->lowpassB * rem + state * filter->lowpassA) >> 7;
         write[2] = state;
-        sample = in[2];
-        delayed = ((sample * filter->feedin) >> 7) + read[1];
-        rem = ((delayed * filter->feedback) >> 7) + sample;
+        int sample2 = in[2];
+        delayed = ((sample2 * filter->feedin) >> 7) + read[1];
+        rem = ((delayed * filter->feedback) >> 7) + sample2;
         out[2] = delayed;
         state = (filter->lowpassB * rem + state * filter->lowpassA) >> 7;
         write[1] = state;
-        sample = in[3];
-        delayed = ((sample * filter->feedin) >> 7) + read[0];
-        rem = ((delayed * filter->feedback) >> 7) + sample;
+        int sample3 = in[3];
+        delayed = ((sample3 * filter->feedin) >> 7) + read[0];
+        rem = ((delayed * filter->feedback) >> 7) + sample3;
         out[3] = delayed;
         state = (filter->lowpassB * rem + state * filter->lowpassA) >> 7;
         write[0] = state;

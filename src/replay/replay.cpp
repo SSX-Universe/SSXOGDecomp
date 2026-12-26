@@ -46,6 +46,19 @@ static inline int riderCount(cGame* game)
     return *reinterpret_cast<int*>(reinterpret_cast<char*>(game->AI) + 0x80);
 }
 
+// Descriptive name: whether a save was made with the number of riders there are now.
+static inline bool hasSameRiders(const tReplayManSaveHeader* header)
+{
+    return header->Players == riderCount(D_002852F8.getGame());
+}
+
+// Descriptive name: the frame a highlight starts at.
+static inline cReplayFrame* highlightFrame(cHighlight* slot)
+{
+    ASSERT(slot);
+    return slot->Frame;
+}
+
 // The rider the AI manager's view entry (from 0x90) leads to, 0 for none.
 static inline cBoarder* replayViewRider(cGame* game, int player)
 {
@@ -1217,7 +1230,6 @@ void cReplay::fillSaveInfo(cReplaySaveInfo* info)
 
 INCLUDE_ASM("replay/replay", allocHighlight__7cReplayUii);
 #ifdef SKIP_ASM
-// 91.9%: checked against the assembly; register use
 // Takes a free slot for the player and puts it in tick order; 0 when the player holds sixteen already.
 cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
 {
@@ -1225,16 +1237,17 @@ cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
     if (NumHighlights[player] >= 16) {
         return 0;
     }
+    ASSERT(FreeHighlights);
     for (int i = 0; i < NumHighlights[player]; i++) {
-        if (Highlights[player][i]->Frame->FrameStartTick >= tick) {
+        ASSERT(Highlights[player][i]->Frame);
+        if (highlightFrame(Highlights[player][i])->FrameStartTick >= tick) {
             cHighlight* slot = FreeHighlights;
-            ASSERT(slot);
             slot->Unknown10 = player;
             slot->Unknown04 = 0;
             FreeHighlights = slot->NextFree;
-            slot->Unknown08 = 0.0f;
             slot->Frame = 0;
             slot->NextFree = 0;
+            slot->Unknown08 = 0.0f;
             for (int j = NumHighlights[player] - 1; j >= i; j--) {
                 Highlights[player][j + 1] = Highlights[player][j];
             }
@@ -1615,18 +1628,18 @@ bool cReplayCache::addControlCmd(const tControlCmd& cmd)
         }
         if (Current->Counts[index] < 0xFF) {
             Current->Counts[index]++;
-            return true;
+        } else {
+            appendControlCmd(this, cmd);
         }
-        appendControlCmd(this, cmd);
-        return true;
-    }    ASSERT(First == 0);
-    tReplayCmdBlock* block = newContinuationCmdBlock(this, cmd);
-    ASSERT(Current);
-    if (!block) {
-        return false;
+    } else {
+        ASSERT(First == 0);
+        tReplayCmdBlock* block = newContinuationCmdBlock(this, cmd);
+        if (!block) {
+            return false;
+        }
+        Current = block;
+        RecordCursor = 1;
     }
-    Current = block;
-    RecordCursor = 1;
     return true;
 }
 #endif
@@ -3186,13 +3199,13 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
 
 INCLUDE_ASM("replay/replay", load__7cReplayPPc);
 #ifdef SKIP_ASM
-// 99.9%: the game's address is in another register.
+// 99.91%: checked against the assembly; the behaviour is the same; the first load of the game is in another register
 // Loads a saved replay, moving *data past it, and gets ready to play it back. Fails if it was saved with a
 // different number of riders.
 bool cReplay::load(char** data)
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(*data);
-    if (header->Players != riderCount(D_002852F8.getGame())) {
+    if (!hasSameRiders(header)) {
         return false;
     }
     ASSERT(header->Version == 0x12300003);
@@ -3230,12 +3243,7 @@ bool cReplay::load(char** data)
         while (NumHighlights[owner] < header->SlotCounts[owner]) {
             Highlights[owner][NumHighlights[owner]] = FreeHighlights;
             FreeHighlights = FreeHighlights->NextFree;
-            cHighlight* slot = Highlights[owner][NumHighlights[owner]];
-            slot->Unknown10 = -1;
-            slot->Unknown04 = 0;
-            slot->NextFree = 0;
-            slot->Unknown08 = 0.0f;
-            slot->Frame = 0;
+            Highlights[owner][NumHighlights[owner]]->reset();
             Highlights[owner][NumHighlights[owner]]->load(data);
             NumHighlights[owner]++;
         }

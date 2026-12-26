@@ -369,22 +369,18 @@ t3Vector wrapEulerAngles(float* angles)
 
 INCLUDE_ASM("fe/fe3dmodule", matrixToAngles__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
-// 91.4%: checked against the assembly; the order of two loads and where the middle angle is stored
 // The matrix's rotation as three angles.
 t3Vector matrixToAngles(const tDrawMatrix* matrix)
 {
     const float* m = reinterpret_cast<const float*>(matrix);
-    float angles[3];
     t3Vector v;
     v.Vector.Z = arcTangent2(m[1], -m[0]);
     float c = fCos(v.Vector.Z);
     float y = arcTangent2(c * m[2], m[0]);
-    if (c < 0.0f) {
-        v.Vector.Y = y + 3.1415927f;
-    } else {
-        v.Vector.Y = y + 0.0f;
-    }
+    float middle = c < 0.0f ? y + 3.1415927f : y + 0.0f;
+    v.Vector.Y = middle;
     v.Vector.X = arcTangent2(m[6], -m[10]);
+    float angles[3];
     angles[0] = v.Vector.X;
     angles[1] = v.Vector.Y;
     angles[2] = v.Vector.Z;
@@ -394,7 +390,6 @@ t3Vector matrixToAngles(const tDrawMatrix* matrix)
 
 INCLUDE_ASM("fe/fe3dmodule", func_00166510__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
-// 91.6%: checked against the assembly; where the middle angle is stored before the last call
 // The same, taking the rotation's axes in another order.
 t3Vector func_00166510(const tDrawMatrix* matrix)
 {
@@ -403,11 +398,8 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
     v.Vector.Z = arcTangent2(m[4], m[0]);
     float c = fCos(v.Vector.Z);
     float y = arcTangent2(-c * m[8], m[0]);
-    if (c < 0.0f) {
-        v.Vector.Y = y + 3.1415927f;
-    } else {
-        v.Vector.Y = y + 0.0f;
-    }
+    float middle = c < 0.0f ? y + 3.1415927f : y + 0.0f;
+    v.Vector.Y = middle;
     v.Vector.X = arcTangent2(m[9], m[10]);
     float angles[3];
     angles[0] = v.Vector.X;
