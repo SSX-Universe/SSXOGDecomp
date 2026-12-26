@@ -298,7 +298,6 @@ void cHUDOverlay::onHide(int arg)
 
 INCLUDE_ASM("ui/hudoverlay", findTrackMarkers__11cHUDOverlay);
 #ifdef SKIP_ASM
-// 99.2%: retail forms gPaths's address again where ours keeps it.
 void cHUDOverlay::findTrackMarkers()
 {
     NumMarkers = 0;

@@ -148,7 +148,6 @@ void cRailSlideControl::updateTurn()
 
 INCLUDE_ASM("ai/control/railslidecontrol", turnOnRail);
 #ifdef SKIP_ASM
-// 99.6%: retail holds the new step in v1 at the join of each switch, ours in v0.
 // Turns the rider a quarter round on the rail, to one side or the other.
 void turnOnRail(cRailSlideControl* control, bool side)
 {

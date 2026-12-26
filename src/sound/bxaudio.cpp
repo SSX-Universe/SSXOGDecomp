@@ -1674,8 +1674,6 @@ void cBXAudio::SayRiderWipeout(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", WorldSound__8cBXAudioP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 95.66%: checked against the assembly; the behaviour is the same; the registers and order of the position's four
-// loads
 void cBXAudio::WorldSound(tInstanceRecord* inst, int sound)
 {
     if (PlayHistoryExists(reinterpret_cast<int>(inst))) {

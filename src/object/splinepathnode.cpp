@@ -89,7 +89,6 @@ cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplin
 
 INCLUDE_ASM("object/splinepathnode", __15cSplinePathNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95.45%: checked against the assembly; the behaviour is the same; the order of a vector copy differs.
 cSplinePathNode::cSplinePathNode(int bucket, cBxReplayFrame* data)
     : cBxSortObjNode(bucket, data)
 {
@@ -119,7 +118,6 @@ cSplinePathNode::~cSplinePathNode()
 
 INCLUDE_ASM("object/splinepathnode", update__15cSplinePathNode);
 #ifdef SKIP_ASM
-// 94.23%: checked against the assembly; the behaviour is the same; the order of three stores of zero differs.
 void cSplinePathNode::update()
 {
     if (gApplication.getGame()->isPaused()) {

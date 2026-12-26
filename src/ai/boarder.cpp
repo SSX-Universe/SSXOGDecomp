@@ -105,9 +105,6 @@ extern "C" void startNearbyEmitters(cBoarder* rider);
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
-// 98.6%: differing rows checked against the assembly; retail steps the two pointers of the model's loop (the pose's
-// member at 0x24C from 0x3E30, the skeleton from 8) in other registers and spills `this`'s member addresses to
-// other stack slots.
 inline tPartSequences::tPartSequences()
 {
     reinterpret_cast<tSequenceNode*>(this)->initList();

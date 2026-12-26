@@ -25,7 +25,6 @@ void cCruiseControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__14cCruiseControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 99.7%: two registers are swapped where the three values are cleared.
 void cCruiseControl::update(const tControlCmd& cmd)
 {
     int anim = RiderAnim->CurrentAnimID;

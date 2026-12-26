@@ -685,7 +685,6 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", process__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 99.3%: register choice
 // The flipbook's frame: the pulse of the chosen trick, the blinking of the arrows, and the pages' pictures once
 // they have been read; then the input.
 int cFE3DCharFlipbookScreen::process()

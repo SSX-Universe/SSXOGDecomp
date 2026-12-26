@@ -533,7 +533,6 @@ void cSnowBursts::addLanding(cBoarder* boarder, float speed)
 INCLUDE_ASM("ai/boarderrender", addParticle__11cSnowBurstsRC20tBoarderRenderVectorRC8t4VectorT2T2f);
 #ifdef SKIP_ASM
 // Adds one particle of the light's colour, half greyed, moving along b over the surface with the normal a.
-// Partial, 97.7% (doc/problematic_functions.md).
 void cSnowBursts::addParticle(const tBoarderRenderVector& colour, const t4Vector& position,
                                          const t4Vector& a, const t4Vector& b, float amount)
 {
@@ -2024,8 +2023,6 @@ void cBoardSpray::addLanding(cBoarder* boarder, float speed)
 
 INCLUDE_ASM("ai/boarderrender", __14cBoarderRenderi);
 #ifdef SKIP_ASM
-// 96.8%: differing rows checked against the assembly; retail keeps `this` and the in-charge flag in the other saved
-// registers and reaches the member at 0x3C8 from the second record.
 cBoarderRender::cBoarderRender()
 {
     BoardStreamer.setColour(0.0f, VisualAngerColour);

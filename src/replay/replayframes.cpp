@@ -12,7 +12,6 @@ extern "C" void resetReplayCache(cReplayCache* cache);
 
 INCLUDE_ASM("replay/replayframes", init__7cReplay);
 #ifdef SKIP_ASM
-// 85.7%: checked against the assembly; register use and how the four tables are addressed
 // Gets the replay ready for its first use (SSX 3's init).
 void cReplay::init()
 {

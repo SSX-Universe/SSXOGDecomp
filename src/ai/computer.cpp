@@ -86,7 +86,6 @@ static inline float getJumpTime(int fixed, const tRosterEntry* entry)
 
 INCLUDE_ASM("ai/computer", __9cComputerii);
 #ifdef SKIP_ASM
-// 88.6%: not analysed; the members the constructor sets up still partly have SSX Tricky's types.
 cComputer::cComputer(const int bucket) : cBoarderHandler(bucket)
 {
     Init();
@@ -128,7 +127,7 @@ void cComputer::initAlways()
 
 INCLUDE_ASM("ai/computer", getSkill__9cComputer);
 #ifdef SKIP_ASM
-// 89.5%: not analysed. How well he rides: nothing in semi-pro, else by his accuracy.
+// How well he rides: nothing in semi-pro, else by his accuracy.
 float cComputer::getSkill()
 {
     if (gRoster.Difficulty == kDifficulty_SemiPro) {
@@ -228,7 +227,7 @@ void cComputer::getGateCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", getPrewindCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// 73.3%: not analysed. Holds the jump until the path says to let go, with the spin and flip he has chosen.
+// Holds the jump until he is past it on the path, with the spin and flip he has chosen.
 void cComputer::getPrewindCmd(tControlCmd* cmd)
 {
     tPathEventNode** events;
@@ -260,7 +259,7 @@ void cComputer::getJumpCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", getCruiseCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// 87.2%: not analysed.
+// Asks to be put back when it is time, shoves a rider beside him, and steers by the logic he is in.
 void cComputer::getCruiseCmd(tControlCmd* cmd)
 {
     cmd->CruiseCmd.Reset = checkForReset();
@@ -698,7 +697,7 @@ void cComputer::setupPrewindState(int wantsSpin, int wantsFlip)
 
 INCLUDE_ASM("ai/computer", setupCrouch__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// 62.7%: not analysed.
+// Crouches for speed: all the way when he is slow, else as far as his accuracy lets him.
 void cComputer::setupCrouch(tControlCmd* cmd)
 {
     float scale;
@@ -716,7 +715,7 @@ void cComputer::setupCrouch(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", setupRecklessCrouch__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// 65.6%: not analysed.
+// The same as setupCrouch, with the boost.
 void cComputer::setupRecklessCrouch(tControlCmd* cmd)
 {
     float scale;
@@ -735,7 +734,6 @@ void cComputer::setupRecklessCrouch(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", setupWarp__9cComputer);
 #ifdef SKIP_ASM
-// 83.4%: not analysed.
 // How fast his time runs (cBoarder::TimeWarp): faster when he is too far behind the rider he is matched with, slower
 // when he is too far ahead.
 float cComputer::setupWarp()
@@ -883,7 +881,6 @@ INCLUDE_ASM("ai/computer", setCruiseLogic__9cComputeri);
 
 INCLUDE_ASM("ai/computer", _$_9cComputer);
 #ifdef SKIP_ASM
-// 83.5%: not analysed.
 cComputer::~cComputer()
 {
 }

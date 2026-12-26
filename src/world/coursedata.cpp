@@ -40,7 +40,6 @@ int* fixupModel(tMdrModelFile* file);
 extern "C" int sprintf(char* out, const char* format, ...);
 void bxLogPrint(const char* format, ...); // an empty log function
 extern cPathSys gPaths;
-// 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void loadCourseScripts(cCourseData* table, const char* name);
 extern cPS2GraphicsMan gPS2GraphicsMan;
 
@@ -264,7 +263,6 @@ extern "C" void loadCourse(cCourseData* table, int course)
 INCLUDE_ASM("world/coursedata", freeCourse);
 #ifdef SKIP_ASM
 // Frees the course.
-// 97.7%: the end of the loop that clears Unknown2DC
 extern "C" void freeCourse(cCourseData* table)
 {
     reinterpret_cast<cPS2BezierMan*>(gApplication.BezierMan)->PurgeTables();

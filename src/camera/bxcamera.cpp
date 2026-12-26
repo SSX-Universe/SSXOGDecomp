@@ -152,7 +152,6 @@ void tCamTarget::followRider(int restart)
 
 INCLUDE_ASM("camera/bxcamera", __9cBxCamera);
 #ifdef SKIP_ASM
-// 95.99%: checked against the assembly; the behaviour is the same; the order of some stores of zero differs.
 cBxCamera::cBxCamera()
 {
     gHoldFrames = 0;
@@ -277,7 +276,6 @@ cBoarder* cBxCamera::getRider()
 
 INCLUDE_ASM("camera/bxcamera", updateTargets__9cBxCamera);
 #ifdef SKIP_ASM
-// 96.8%: the boarder is in another register, and one address is formed before the first load.
 // Keeps the targets of the last frame and brings them up to date.
 void cBxCamera::updateTargets()
 {
@@ -1168,8 +1166,6 @@ static inline tCamRegionData* getRecord(const CamRegion& region) { return region
 static inline bool hasFinished(const cBoarder* boarder) { return boarder->FinishTime >= 0; }
 static inline bool isLive(const cReplay* replay) { return replay->State != 3 && !replay->isEndOfPlayback(); }
 
-// 98.6%: IsScripted is loaded two instructions later than in retail; the region's destructor is called by another name
-// (func_0015F240 is this unit's own copy of it).
 // A frame of the camera: starts the scripts of the regions the riders are in, moves the view and, when nothing else
 // runs, picks the camera of the rider's mode.
 void cBxCamera::update()
@@ -1382,8 +1378,6 @@ int cBxCamera::getMode()
 
 INCLUDE_ASM("camera/bxcamera", _$_9cBxCamera);
 #ifdef SKIP_ASM
-// 99.90%: checked against the assembly; the behaviour is the same; one call goes to a placeholder name in retail
-// (CamPath's destructor).
 cBxCamera::~cBxCamera()
 {
 }

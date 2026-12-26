@@ -2197,8 +2197,6 @@ static inline void setPauseOptionQ(tPauseMenuItem& item, int type, const unsigne
     item.Value = 0;
     item.Wraps = static_cast<tBool>(counted);
 }
-// 72.0%: checked against the assembly; 16 bytes shorter; retail keeps the lines' addresses and values in other
-// registers
 // Makes the options menu.
 void cPauseMenuOverlay::setupOptionsMenu()
 {

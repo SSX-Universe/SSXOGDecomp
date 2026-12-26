@@ -1283,9 +1283,6 @@ void cUVScrollNode::update()
 
 INCLUDE_ASM("object/railmannode", render__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 77.8%: differing rows checked against the assembly; the behaviour is the same; the order of the box's corners
-// against the model
-// lookup, and register allocation
 // Draws the instance with its scrolled UVs. Out of view it writes the offsets into the model's packets instead.
 void cUVScrollNode::render()
 {
@@ -1920,9 +1917,6 @@ void cFenceNode::setForce(float force)
 
 INCLUDE_ASM("object/railmannode", render__10cFenceNode);
 #ifdef SKIP_ASM
-// 94.76%: differing rows checked against the assembly; the behaviour is the same; the store of the point's z to the
-// stack comes too
-// early in each copy
 // Draws the mesh when it is in view: twelve columns along the points and then five more from the twelfth on, each
 // point moved by its offset (the offsets are taken from the last one back). Only a type 1 fence moves its base.
 void cFenceNode::render()
@@ -2098,9 +2092,6 @@ void cFlagNode::update()
 
 INCLUDE_ASM("object/railmannode", render__9cFlagNode);
 #ifdef SKIP_ASM
-// 96.00%: differing rows checked against the assembly; the behaviour is the same; the store of the point's z to the
-// stack comes too
-// early in each copy
 // Draws the mesh when it is in view, as cFenceNode does, with a sine wave along the flag that grows towards its
 // free end.
 void cFlagNode::render()

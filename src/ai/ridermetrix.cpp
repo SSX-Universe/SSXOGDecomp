@@ -993,7 +993,6 @@ void cRiderMetrix::removeHUDfx(int type)
 
 INCLUDE_ASM("ai/ridermetrix", addHUDfx__12cRiderMetrixiif);
 #ifdef SKIP_ASM
-// last searches.
 // Adds a message, in the place of one of its kind or of an old one.
 void cRiderMetrix::addHUDfx(int type, int value, float duration)
 {

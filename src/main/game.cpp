@@ -597,9 +597,6 @@ static inline t3vect unit(const t3vect& v)
     return v;
 }
 
-// 77.60%: checked against the assembly; the behaviour is the same; registers, the frame's layout (retail reaches the
-// matrices through saved registers, ours from sp) and one extra copy of the product; agrees with retail when run (295
-// trials, 100% covered).
 // The views' matrices from their cameras' shots.
 void cGame::updateViews()
 {

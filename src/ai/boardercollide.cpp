@@ -47,8 +47,6 @@ static inline float lerpByte(float low, float high, unsigned char value)
 {
     return low + value * (high - low) * 0.003921569f;
 }
-// 97.4%: checked against the assembly; the behaviour is the same; retail keeps two of the punch's constants in
-// saved registers through the second loop (16 bytes short).
 // The rider against the others: the bodies are pushed apart and knock each other about, and a punch thrown at a
 // rider within reach lands.
 void cBoarder::checkOpponentCollisions()
