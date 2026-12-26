@@ -340,7 +340,6 @@ static inline void setOffset(t4Matrix& matrix, const t4Vector& offset)
     matrix.Rows[3].Vector.Z = offset.Vector.Z;
     matrix.Rows[3].Vector.W = offset.Vector.W;
 }
-// BoardMatrix matrix through other registers; behaviour_diff lists only those.
 // Builds the rider's matrix from his rotation and place, with the spin and flip about the model's middle, keeps the
 // BoardMatrix's copy of it, poses the model and finds the BoardMatrix's four corners (descriptive reading).
 void cBoarder::updateSkeleton()

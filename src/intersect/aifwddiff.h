@@ -22,10 +22,11 @@ struct tPatchRecord {
     /* 0x0D0 */ t4Matrix m_fBm2;
     /* 0x110 */ t4Matrix m_fBm3;
     /* 0x150 */ float Unknown150[4][4]; // the corners' x, y and z are read
-    /* 0x190 */ t4Vector Unknown190; // the bounding box
-    /* 0x1A0 */ t4Vector Unknown1A0;
+    /* 0x190 */ t4Vector m_fvMin; // the bounding box; SSX Tricky's names
+    /* 0x1A0 */ t4Vector m_fvMax;
     /* 0x1B0 */ int Unknown1B0; // the material's index
     /* 0x1B4 */ unsigned short Unknown1B4; // the light map, before mLmapStart is added
+    /* 0x1B8 */ int m_eSurfaceType; // SSX Tricky's name
 };
 
 // One cell of the AI's forward-difference cache (SSX 3 name and layout). Size 0x40.

@@ -9,6 +9,7 @@
 #include "common.h"
 #include "bxassert.h"
 #include "intersect/aifwddiff.h"
+#include "math/eamath.h"
 #include "math/vector.h"
 
 struct bxSphereTree;
@@ -250,5 +251,49 @@ tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 cSplineSegment* getSplineSegment(cCourseData* table, const tInstanceId* ref);
 cSplineSegment* getSplineSegment(cCourseRefMan* man, int* ref);
+
+// Widens a range of the grid's columns and rows by the cells beside the point's.
+inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, int& maxY)
+{
+    tWorldHeader* header = gCourseData.Header;
+    ASSERT(header);
+    int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize);
+    int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize);
+    if (column - 2 < minX) {
+        minX = column - 2;
+    }
+    if (maxX < column) {
+        maxX = column;
+    }
+    if (row - 2 < minY) {
+        minY = row - 2;
+    }
+    if (maxY < row) {
+        maxY = row;
+    }
+    if (minX < 0) {
+        minX = 0;
+    }
+    if (header->GroupsWide - 1 < maxX) {
+        maxX = header->GroupsWide - 1;
+    }
+    if (minY < 0) {
+        minY = 0;
+    }
+    if (header->GroupsHigh - 1 < maxY) {
+        maxY = header->GroupsHigh - 1;
+    }
+}
+
+// The number of a cell's group (SSX Tricky's name).
+inline int getGroupIndex(cCourseData* table, int x, int y)
+{
+    tWorldHeader* header = table->Header;
+    ASSERT(header);
+    return y * header->GroupsWide + x;
+}
+
+// The group of a cell, or 0 (SSX Tricky's name).
+inline tPS2TGroup* getGroup(cCourseData* table, int x, int y) { return table->findGroup(getGroupIndex(table, x, y)); }
 
 #endif /* OBJECT_OBJUNKNOWN346488_H */

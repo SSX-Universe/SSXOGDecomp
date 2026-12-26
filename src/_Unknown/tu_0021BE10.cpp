@@ -22,18 +22,16 @@ extern "C" void keepBrightestLights(float* values, struct tBoarderRenderVector* 
 float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
 
 struct tBoarderRenderVector {
+    tBoarderRenderVector() {}
+    tBoarderRenderVector(float a, float b, float c, float d)
+    {
+        Values[0] = a;
+        Values[1] = b;
+        Values[2] = c;
+        Values[3] = d;
+    }
     float Values[4];
 };
-
-static inline tBoarderRenderVector makeColour(float a, float b, float c, float d)
-{
-    tBoarderRenderVector colour;
-    colour.Values[0] = a;
-    colour.Values[1] = b;
-    colour.Values[2] = c;
-    colour.Values[3] = d;
-    return colour;
-}
 
 // A rail's record as the search reads it.
 struct tRailSpline {
@@ -42,22 +40,6 @@ struct tRailSpline {
     /* 0x26 */ char Unknown26[0xA];
     /* 0x30 */ unsigned short SurfaceType;
 };
-
-// Widens a range of the grid's columns and rows by the cells beside the point's.
-inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, int& maxY)
-{
-    tWorldHeader* header = gCourseData.Header;
-    int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
-    int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
-    minX = minX <? column - 1;
-    maxX = maxX >? column + 1;
-    minY = minY <? row - 1;
-    maxY = maxY >? row + 1;
-    minX = minX >? 0;
-    minY = minY >? 0;
-    maxX = maxX <? header->GroupsWide - 1;
-    maxY = maxY <? header->GroupsHigh - 1;
-}
 
 // Whether a point is inside a box, seen from above.
 inline bool isInside(const t3Vector& boxMin, const t3Vector& boxMax, t3Vector p)
@@ -422,27 +404,27 @@ INCLUDE_ASM("_Unknown/tu_0021BE10", findGroundPoint);
 #ifdef SKIP_ASM
 // The height, surface type and normal of the terrain at a point, looked for over the groups' whole height
 // (Tricky's func_00259030).
-// 75.5%: registers, the cell range's set-up and the vector copies
 extern "C" int findGroundPoint(cCourseData* table, const t4Vector& position, float* height, int* surface,
                              t4Vector* normal)
 {
     t4Vector start = position;
     t4Vector end = position;
     int minX = 0x7FFFFFFF;
-    int minY = 0x7FFFFFFF;
     int maxX = 0;
+    int minY = 0x7FFFFFFF;
     int maxY = 0;
     addToCellRange(position.Vector.X, position.Vector.Y, minX, minY, maxX, maxY);
     for (int x = minX; x <= maxX; x++) {
         for (int y = minY; y <= maxY; y++) {
-            tPS2TGroup* group = table->findGroup(y * table->Header->GroupsWide + x);
-            if (group && isInside(group->Header->BBoxMin, group->Header->BBoxMax, t3Vector(position.Vector.X, position.Vector.Y, position.Vector.Z))) {
-                if (group->Header->BBoxMin.Vector.Z < start.Vector.Z) {
-                    start.Vector.Z = group->Header->BBoxMin.Vector.Z;
-                }
-                if (end.Vector.Z < group->Header->BBoxMax.Vector.Z) {
-                    end.Vector.Z = group->Header->BBoxMax.Vector.Z;
-                }
+            tPS2TGroup* group = getGroup(table, x, y);
+            if (!group || !isInside(group->Header->BBoxMin, group->Header->BBoxMax, t3Vector(position.Vector.X, position.Vector.Y, position.Vector.Z))) {
+                continue;
+            }
+            if (start.Vector.Z > group->Header->BBoxMin.Vector.Z) {
+                start.Vector.Z = group->Header->BBoxMin.Vector.Z;
+            }
+            if (end.Vector.Z < group->Header->BBoxMax.Vector.Z) {
+                end.Vector.Z = group->Header->BBoxMax.Vector.Z;
             }
         }
     }
@@ -452,8 +434,9 @@ extern "C" int findGroundPoint(cCourseData* table, const t4Vector& position, flo
     tIntersectInfo info;
     cWorldLine line(start, end, (position.Vector.Z - start.Vector.Z) / (end.Vector.Z - start.Vector.Z),
                     static_cast<tIntPrecision>(0));
+    float hit = terrainIntersect(table, &line, &info, 0);
     int found = 0;
-    if (terrainIntersect(table, &line, &info, 0) >= 0.0f) {
+    if (hit >= 0.0f) {
         *height = info.Ipos.Vector.Z;
         *surface = info.HitType == 0 ? info.Stype : 1;
         if (normal) {
@@ -467,13 +450,28 @@ extern "C" int findGroundPoint(cCourseData* table, const t4Vector& position, flo
 
 INCLUDE_ASM("_Unknown/tu_0021BE10", findRailCrossing);
 #ifdef SKIP_ASM
+// The point at w on a cubic (SSX 3's name).
+static inline t4Vector splineEval(const t4Matrix& m, float w)
+{
+    ASSERT((reinterpret_cast<unsigned int>(&m) & 0xF) == 0);
+    t4Vector v;
+    float* p = v.elements();
+    p[3] = 1.0f;
+    p[2] = w;
+    p[1] = w * p[2];
+    p[0] = w * p[1];
+    return m * v;
+}
+static inline tGroupRef& getRef(tGroupRef* refs, int first, int j)
+{
+    refs += j;
+    return refs[first];
+}
 // The point of a rail within 300 of a position where the rail crosses the plane through it across a direction:
 // the point, the rail's direction and its surface type (in Tricky's func_00259330's place; this game's search).
-// 80.1%: registers, spills and the vector temporaries
 extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info)
 {
-    float along = position * direction;
     int found = 0;
     float nearest = 0.0f;
     int minX = 0x7FFFFFFF;
@@ -481,9 +479,10 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
     int maxX = 0;
     int maxY = 0;
     addToCellRange(position.Vector.X, position.Vector.Y, minX, minY, maxX, maxY);
+    float along = position * direction;
     for (int x = minX; x <= maxX; x++) {
         for (int y = minY; y <= maxY; y++) {
-            tPS2TGroup* group = table->findGroup(y * table->Header->GroupsWide + x);
+            tPS2TGroup* group = getGroup(table, x, y);
             if (!group || !isNear(group->Header->BBoxMin, group->Header->BBoxMax, position, 300.0f)) {
                 continue;
             }
@@ -494,7 +493,7 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
                 }
                 for (int i = 0; i < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0xA); i++) {
                     int first = *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x16);
-                    char* segment = reinterpret_cast<char*>(group->Segments) + group->Refs[first + i].Index * 0x80;
+                    char* segment = reinterpret_cast<char*>(group->Segments) + getRef(group->Refs, i, first).Index * 0x80;
                     const tRailSpline* spline = reinterpret_cast<const tRailSpline*>(getRailResource(
                         reinterpret_cast<cCourseRefMan*>(&gCourseData), *reinterpret_cast<short*>(segment + 0x58)));
                     if (!(spline->Flags & 1) ||
@@ -502,19 +501,19 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
                                 *reinterpret_cast<const t3Vector*>(segment + 0x68), position, 300.0f)) {
                         continue;
                     }
+                    float lowT = 0.0f;
                     ASSERT((reinterpret_cast<unsigned int>(segment) & 0xF) == 0);
                     const t4Matrix& curve = *reinterpret_cast<const t4Matrix*>(segment);
-                    t4Vector low = curve * t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
+                    t4Vector low = splineEval(curve, lowT);
                     float lowValue = low * direction - along;
-                    float lowT = 0.0f;
                     for (int k = 0; k < 8; k++) {
                         float highT = lowT + 0.125f;
-                        t4Vector high = curve * t4Vector(highT * (highT * highT), highT * highT, highT, 1.0f);
+                        t4Vector high = splineEval(curve, highT);
                         float highValue = high * direction - along;
                         if ((lowValue < 0.1f && 0.0f < highValue) || (highValue < 0.1f && 0.0f < lowValue)) {
                             for (int r = 2; r >= 0; r--) {
                                 float midT = (highT + lowT) * 0.5f;
-                                t4Vector mid = curve * t4Vector(midT * (midT * midT), midT * midT, midT, 1.0f);
+                                t4Vector mid = splineEval(curve, midT);
                                 float midValue = mid * direction - along;
                                 if ((midValue < 0.1f && 0.0f < highValue) || (highValue < 0.1f && 0.0f < midValue)) {
                                     lowValue = midValue;
@@ -615,6 +614,7 @@ static inline t4Vector asVector(const t3Vector& v, float w)
 // How much of a light arrives at a distance.
 static inline float lightFalloff(int kind, float distance)
 {
+    ASSERT(kind >= 0);
     switch (kind) {
     case 1:
         if (distance < 100.0f) {
@@ -632,53 +632,58 @@ static inline float lightFalloff(int kind, float distance)
         }
         break;
     }
+    ASSERT(kind == 0);
     return 1.0f;
 }
 
+static inline float dot(const t4Vector& a, const t3Vector& b)
+{
+    return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
+}
 // The course's light at a point: the ambient colour, and the colours and directions of the three brightest of the
 // node's lights (SSX Tricky's func_0025A160; this game has no tinting lights and a cheaper spot falloff).
-// 73.90%: registers and the vector temporaries
+// 94.7%: retail keeps the address of the vector at sp+0x20 in s2 and the node on the stack
 void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions)
 {
-    *ambient = makeColour(1.0f, 0.0f, 0.0f, 0.0f);
+    *ambient = tBoarderRenderVector(1.0f, 0.0f, 0.0f, 0.0f);
     t4Vector* lightDirections = reinterpret_cast<t4Vector*>(directions);
     float values[3];
     for (int i = 0; i < 3; i++) {
-        colours[i] = makeColour(0.0f, 0.0f, 0.0f, 0.0f);
+        colours[i] = tBoarderRenderVector(0.0f, 0.0f, 0.0f, 0.0f);
         lightDirections[i] = t4Vector(1.0f, 0.0f, 0.0f, 0.0f);
         values[i] = 0.0f;
     }
     const t4Vector& point = *static_cast<const t4Vector*>(position);
-    tWorldHeader* header = table->Header;
-    int column = EA::Math::floatToInt((point.Vector.X - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
-    int row = EA::Math::floatToInt((point.Vector.Y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
-    tPS2TGroup* group = table->getSection(row * header->GroupsWide + column);
+    float x = point.Vector.X;
+    float y = point.Vector.Y;
+    int column = EA::Math::floatToInt((x - table->Header->OriginX + table->Header->GroupSize) / table->Header->GroupSize) - 1;
+    int row = EA::Math::floatToInt((y - table->Header->OriginY + table->Header->GroupSize) / table->Header->GroupSize) - 1;
+    int index = getGroupIndex(table, column, row);
+    ASSERT(index >= 0 && index < table->NumGroups);
+    tPS2TGroup* group = table->getSection(index);
     if (!group) {
         return;
     }
-    t4Vector centre(column * header->GroupSize + header->GroupSize / 2 + header->OriginX,
-                    row * header->GroupSize + header->GroupSize / 2 + header->OriginY, 0.0f, 1.0f);
-    t3Vector middle;
-    middle.Vector.X = centre.Vector.X;
-    middle.Vector.Y = centre.Vector.Y;
-    middle.Vector.Z = centre.Vector.Z;
-    const tPS2INode* node = table->getINodeInGroup(group, point.Vector.X - middle.Vector.X,
-                                                 point.Vector.Y - middle.Vector.Y);
+    t3Vector middle = asVector3(t4Vector(column * table->Header->GroupSize + table->Header->GroupSize / 2 + table->Header->OriginX,
+                    row * table->Header->GroupSize + table->Header->GroupSize / 2 + table->Header->OriginY, 0.0f, 1.0f));
+    const tPS2INode* node = table->getINodeInGroup(group, x - middle.Vector.X,
+                                                 y - middle.Vector.Y);
+    ASSERT(node);
     const tGroupRef* refs = group->Refs + *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x14);
-    for (int j = 0; j < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x8); j++, refs++) {
-        tPS2TGroup* lightGroup = table->getSection(refs->Unknown0);
+    for (int j = 0; j < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x8); j++) {
+        tPS2TGroup* lightGroup = table->getSection(refs[j].Unknown0);
         if (!lightGroup) {
             continue;
         }
-        const tCourseLight* light = &reinterpret_cast<const tCourseLight*>(lightGroup->Unknown14)[refs->Index];
+        const tCourseLight* light = &reinterpret_cast<const tCourseLight*>(lightGroup->Unknown14)[refs[j].Index];
         switch (light->Type) {
         case 2: {
-            t4Vector direction = asVector(light->Position, 1.0f) - point;
+            t4Vector direction = t4Vector(light->Position, 1.0f) - point;
             float distance = ~direction;
             direction /= distance;
             float intensity = lightFalloff(light->Falloff, distance);
-            tBoarderRenderVector colour = makeColour(0.0f, light->Colour.Vector.X * intensity,
+            tBoarderRenderVector colour(0.0f, light->Colour.Vector.X * intensity,
                                                      light->Colour.Vector.Y * intensity,
                                                      light->Colour.Vector.Z * intensity);
             keepBrightestLights(values, colours, lightDirections, &direction, &colour);
@@ -691,29 +696,29 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
             ambient->Values[3] += light->Colour.Vector.Z;
             break;
         case 0: {
-            tBoarderRenderVector colour =
-                makeColour(0.0f, light->Colour.Vector.X, light->Colour.Vector.Y, light->Colour.Vector.Z);
-            t4Vector direction = -asVector(light->Direction, 0.0f);
+            tBoarderRenderVector colour(0.0f, light->Colour.Vector.X, light->Colour.Vector.Y, light->Colour.Vector.Z);
+            t4Vector direction = -t4Vector(light->Direction, 0.0f);
             keepBrightestLights(values, colours, lightDirections, &direction, &colour);
             break;
         }
         case 1: {
-            t4Vector direction = asVector(light->Position, 1.0f) - point;
+            t4Vector direction = t4Vector(light->Position, 1.0f) - point;
             float distance = ~direction;
             direction /= distance;
-            float cosine = -(direction.Vector.X * light->Direction.Vector.X +
-                             direction.Vector.Y * light->Direction.Vector.Y +
-                             direction.Vector.Z * light->Direction.Vector.Z);
+            float cosine = -dot(direction, light->Direction);
             if (light->Cone < cosine) {
                 float intensity = lightFalloff(light->Falloff, distance);
                 intensity *= cosine / (light->Sharpness + (1.0f - light->Sharpness) * cosine);
-                tBoarderRenderVector colour = makeColour(0.0f, intensity * light->Colour.Vector.X,
+                tBoarderRenderVector colour(0.0f, intensity * light->Colour.Vector.X,
                                                          intensity * light->Colour.Vector.Y,
                                                          intensity * light->Colour.Vector.Z);
                 keepBrightestLights(values, colours, lightDirections, &direction, &colour);
             }
             break;
         }
+        default:
+            ASSERT(0);
+            break;
         }
     }
 }
