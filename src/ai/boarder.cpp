@@ -264,18 +264,18 @@ void* func_00260CB8(cCourseRefMan* man, int group, int node, int patch);
 
 #ifdef SKIP_ASM
 // The unit's constant colours (nothing decompiled draws with them); the static initialiser at 0x10B248 fills them.
-// 64.1%: the order and registers of the stores; the same values go to the same places.
+// They are defined from the last address to the first: the initialiser's order shows it.
+tRGB D_002C5F80 = tRGB(1.0f, 0.0758f, 0.002f);
+tRGB D_002C5F70 = tRGB(1.0f, 0.4746f, 0.0f);
+tRGB D_002C5F60 = tRGB(1.0f, 0.9645f, 0.0f);
+tARGB D_002C5F50 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
+tARGB D_002C5F40 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
 tARGB D_002C5F00[4] = {
     tARGB(0.8f, 0.61960787f, 0.0f, 0.0f),
     tARGB(0.8f, 0.61960787f, 0.61960787f, 0.0f),
     tARGB(0.8f, 0.0f, 0.61960787f, 0.0f),
     tARGB(0.8f, 0.61960787f, 0.0f, 0.61960787f),
 };
-tARGB D_002C5F40(1.0f, 1.0f, 1.0f, 1.0f);
-tARGB D_002C5F50(1.0f, 1.0f, 1.0f, 1.0f);
-tRGB D_002C5F60(1.0f, 0.9645f, 0.0f);
-tRGB D_002C5F70(1.0f, 0.4746f, 0.0f);
-tRGB D_002C5F80(1.0f, 0.0758f, 0.002f);
 #endif
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
@@ -3124,7 +3124,7 @@ bool cBoarder::func_0011F488()
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", _GLOBAL_$I$D_002C5F00);
+INCLUDE_ASM("ai/boarder", _GLOBAL_$I$D_002C5F80);
 
 INCLUDE_ASM("ai/boarder", setControlState__8cBoarderi);
 #ifdef SKIP_ASM
