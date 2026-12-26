@@ -1,5 +1,5 @@
 // This game's box of wrapped text, written from the assembly (0x19AA08-0x19B5E0). SSX Tricky's version (its
-// ui/textblock, with its members in another order and a different draw function.
+// ui/textblock) has its members in another order and a different draw function.
 #ifndef UI_TEXTBLOCK_H
 #define UI_TEXTBLOCK_H
 
