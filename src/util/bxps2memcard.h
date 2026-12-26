@@ -87,7 +87,7 @@ enum tMemCardState {
     kMC_Read = 23,
     kMC_CloseRead = 24,
     kMC_ReadDone = 25,
-    kMC_StartFindSlot = 27, // looks for a save
+    kMC_StartFindSlot = 27, // looks a save up, for its size
     kMC_WaitForFindSlot = 28,
     kMC_MakeDir = 29,
     kMC_CreateIconSys = 30,
@@ -120,8 +120,8 @@ public:
     void GetDir();
     void StartGetSaveDir();
     int GetNumFiles();
-    void RequestDeleteSlot(int slot);
-    void StartDeleteLookup();
+    void RequestSlotInfo(int slot); // looks the save in the slot up on the card, for GetDataSize; descriptive name
+    void StartSlotInfo(); // descriptive name
     void Format();
     void StartFormat();
     void DeleteFileSlot(int slot);
@@ -182,7 +182,7 @@ public:
     /* 0x010 */ int MaxFiles;
     /* 0x014 */ int Unknown14;
     /* 0x018 */ int FileHandle;
-    /* 0x01C */ int DeleteSlot;
+    /* 0x01C */ int DeleteSlot; // the slot that DeleteFileSlot deletes, or that RequestSlotInfo looks up
     /* 0x020 */ int TransferSize;
     /* 0x024 */ int SaveDataSize;
     /* 0x028 */ int BytesWritten; // descriptive names, these three
@@ -210,7 +210,7 @@ public:
     /* 0x148 */ tMemCardDevice Devices[2];
     /* 0x170 */ tMemCardFile Files[16];
     // libmc fills its entries by DMA: on 64-byte boundaries.
-    /* 0x840 */ sceMcTblGetDir SaveEntry __attribute__((aligned(64))); // the entry StartDeleteLookup reads
+    /* 0x840 */ sceMcTblGetDir SaveEntry __attribute__((aligned(64))); // the entry StartSlotInfo reads
     /* 0x880 */ sceMcTblGetDir DirEntries[16];
 };
 

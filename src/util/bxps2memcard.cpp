@@ -192,9 +192,9 @@ int cPS2MemCard::GetNumFiles()
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", RequestDeleteSlot__11cPS2MemCardi);
+INCLUDE_ASM("util/bxps2memcard", RequestSlotInfo__11cPS2MemCardi);
 #ifdef SKIP_ASM
-void cPS2MemCard::RequestDeleteSlot(int slot)
+void cPS2MemCard::RequestSlotInfo(int slot)
 {
     ASSERT(slot >= 0 && slot < MaxFiles);
     DeleteSlot = slot;
@@ -203,9 +203,9 @@ void cPS2MemCard::RequestDeleteSlot(int slot)
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", StartDeleteLookup__11cPS2MemCard);
+INCLUDE_ASM("util/bxps2memcard", StartSlotInfo__11cPS2MemCard);
 #ifdef SKIP_ASM
-void cPS2MemCard::StartDeleteLookup()
+void cPS2MemCard::StartSlotInfo()
 {
     sprintf(FilePath, "%s/%s", Files[DeleteSlot].Name, Files[DeleteSlot].Name);
     gLastMcSyncResult = sceMcGetDir(Device, 0, FilePath, 0, 1, &SaveEntry);
@@ -1114,7 +1114,7 @@ void cPS2MemCard::Update()
         break;
     case kMC_StartFindSlot:
         if (!GetResult(Device)) {
-            StartDeleteLookup();
+            StartSlotInfo();
             return;
         }
         break;
