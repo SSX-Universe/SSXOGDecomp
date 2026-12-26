@@ -856,8 +856,6 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
-// 94.9%: checked against the assembly; the behaviour is the same; the masks are loaded and the pointer copied in
-// another order
 // Steps the number to the one before or after it that its table allows.
 void cFE3DNumberWidget::input(int buttons)
 {
@@ -865,17 +863,15 @@ void cFE3DNumberWidget::input(int buttons)
         if (Unknown1C && (buttons & 0x18000C)) {
             gpBXAudio->PlayValueChange();
         }
-        int* value = Unknown2C;
-        ASSERT(this);
         const char* const* allowed = Names;
         do {
-            if ((buttons & 0x100008) && --*value < 0) {
-                *value = Unknown30 - 1;
+            if ((buttons & 0x100008) && --*Unknown2C < 0) {
+                *Unknown2C = Unknown30 - 1;
             }
-            if ((buttons & 0x80004) && ++*value >= Unknown30) {
-                *value = 0;
+            if ((buttons & 0x80004) && ++*Unknown2C >= Unknown30) {
+                *Unknown2C = 0;
             }
-        } while (!allowed[*value]);
+        } while (!allowed[*Unknown2C]);
     }
 }
 #endif
