@@ -85,8 +85,8 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "render/bxshadow.h"
 
 // Fills the light matrices from seven vectors (render/lightman).
-void setLightMats(tLightMats* mats, const t4Vector* a, const t4Vector* b, const t4Vector* c, const t4Vector* d,
-                   const t4Vector* e, const t4Vector* f, const t4Vector* g);
+void setLightMats(tLightMats* mats, const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& d,
+                   const t4Vector& e, const t4Vector& f, const t4Vector& g);
 
 // Descriptive helper: a vector against the matrix's rows, one component each (in line in func_00133C20).
 inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
@@ -2372,10 +2372,10 @@ void cBoarderHandler::renderEffects()
     }
     Model.poseMeshes(2);
     tLightMats lights;
-    setLightMats(&lights, reinterpret_cast<const t4Vector*>(&Ambient),
-                  reinterpret_cast<const t4Vector*>(&LightDirections[0]), reinterpret_cast<const t4Vector*>(&LightColours[0]),
-                  reinterpret_cast<const t4Vector*>(&LightDirections[1]), reinterpret_cast<const t4Vector*>(&LightColours[1]),
-                  reinterpret_cast<const t4Vector*>(&LightDirections[2]), reinterpret_cast<const t4Vector*>(&LightColours[2]));
+    setLightMats(&lights, reinterpret_cast<const t4Vector&>(Ambient),
+                  reinterpret_cast<const t4Vector&>(LightDirections[0]), reinterpret_cast<const t4Vector&>(LightColours[0]),
+                  reinterpret_cast<const t4Vector&>(LightDirections[1]), reinterpret_cast<const t4Vector&>(LightColours[1]),
+                  reinterpret_cast<const t4Vector&>(LightDirections[2]), reinterpret_cast<const t4Vector&>(LightColours[2]));
     if (Opacity < 0.95f) {
         D_00295E90.SetBlendMode(1);
         D_00295E90.SetAlphaSort(0, 0);

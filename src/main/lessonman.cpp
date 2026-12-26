@@ -57,9 +57,9 @@ extern const int D_002AA148[3];
 
 const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 int getUnquotedString(int id);
-void setLightMats(tLightMats* mats, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
-                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
-                   const t4Vector* colour2);
+void setLightMats(tLightMats* mats, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
+                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
+                   const t4Vector& colour2);
 void resetWorld(cAIWorld* world);
 
 // The flags of a rider's parts, passed to the loader by value.
@@ -679,7 +679,7 @@ void cLessonMan::render()
         t4Vector colour1(0.0f, 1.0f, 1.0f, 1.0f);
         t4Vector direction2(0.0f, 0.0f, 0.0f, 0.0f);
         t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-        setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+        setLightMats(&lights, ambient, direction0, colour0, direction1, colour1, direction2, colour2);
         draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
         Rider->Model.drawParts(0);
         Rider->Model.drawBlended();

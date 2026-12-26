@@ -399,8 +399,8 @@ void cRollerNode::render()
         getCourseLight(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
                       reinterpret_cast<tBoarderRenderVector*>(colours),
                       reinterpret_cast<tBoarderRenderVector*>(directions));
-        setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
-                      &colours[2]);
+        setLightMats(&lights, ambient, directions[0], colours[0], directions[1], colours[1], directions[2],
+                      colours[2]);
         turnLightMats(&lights, &matrix);
         // This game passes the instance from its model on (0xC0).
         drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Instance->m_iModel), &matrix, &lights);
@@ -3087,8 +3087,8 @@ void cMeshAnimNode::render()
         getCourseLight(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
                       reinterpret_cast<tBoarderRenderVector*>(colours),
                       reinterpret_cast<tBoarderRenderVector*>(directions));
-        setLightMats(&lights, &ambient, &directions[0], &colours[0], &directions[1], &colours[1], &directions[2],
-                      &colours[2]);
+        setLightMats(&lights, ambient, directions[0], colours[0], directions[1], colours[1], directions[2],
+                      colours[2]);
         turnLightMats(&lights, &inst->m_fmTransform);
         D_002913B0.SetVu1Program(5, 0);
         unsigned int flags = model->Flags;

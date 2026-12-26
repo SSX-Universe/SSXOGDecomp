@@ -48,9 +48,9 @@ struct tAnimTexFlipData : tAnimObjectData {
 
 // render/lightman's functions for a model's lights. Column i of the first matrix is light i's direction, and the last
 // row of the second, which has their colours, is the ambient colour.
-void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
-                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
-                   const t4Vector* colour2);
+void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
+                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
+                   const t4Vector& colour2);
 void func_001CE310(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 
 // This game's animation frame of one mesh: 0x70 bytes and no virtual functions (Tricky's cMeshAnimFrame, 0xD0 bytes

@@ -82,9 +82,9 @@ extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void PopViewport(cUnknown295E90* manager);
 extern "C" void renderObjectList(cFE3DList* list, tLightMats* lights);
 extern "C" void clipGroups(cCourseData* table, const t4Vector* position, float distance);
-void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
-                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
-                   const t4Vector* colour2);
+void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
+                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
+                   const t4Vector& colour2);
 extern "C" unsigned int fptoui(float value);
 // cFont::text(int, int, const char*, ...) under its symbol: a call with a double as the fourth argument would pick the
 // overload that takes a scale.
@@ -472,7 +472,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     t4Vector colour1(0.0f, 0.0f, 0.0f, 0.0f);
     t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-    setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+    setLightMats(&lights, ambient, direction0, colour0, direction1, colour1, direction2, colour2);
     int saved = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0xC);
     D_00295E90.SetAlphaSort(2, 0);
     *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 2.0f;
@@ -552,7 +552,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
         {
             tLightMats after;
             t4Vector light(fade, 1.0f, 1.0f, 1.0f);
-            setLightMats(&after, &light, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+            setLightMats(&after, light, direction0, colour0, direction1, colour1, direction2, colour2);
         }
         module->Unknown4F4 = 0;
         break;

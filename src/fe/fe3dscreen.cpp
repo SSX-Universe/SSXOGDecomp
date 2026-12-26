@@ -54,9 +54,9 @@ extern int D_00280F08[];
 extern int D_00280F18[];
 struct tInstanceRecord;
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
-void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
-                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
-                   const t4Vector* colour2);
+void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
+                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
+                   const t4Vector& colour2);
 void copyText(unsigned short* to, const unsigned short* from);
 unsigned short* getUnquotedString(int id);
 void getTweenTime(float* value, float* period);
@@ -948,7 +948,6 @@ void cFE3DScreen::renderObject(int id, const tLightMats* lights)
 
 INCLUDE_ASM("fe/fe3dscreen", renderInstanceAt__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
-// 95.68%: checked against the assembly; the behaviour is the same; registers and the rows' loop
 // Draws an instance at a place, unturned and fully lit.
 void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
 {
@@ -959,11 +958,8 @@ void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
     float(*rows)[4] = reinterpret_cast<float(*)[4]>(inst);
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            if (i == j) {
-                rows[i][j] = 1.0f;
-            } else {
-                rows[i][j] = 0.0f;
-            }
+            float& element = (&rows[0][0])[i * 4 + j];
+            element = i == j ? 1.0f : 0.0f;
         }
     }
     tDrawMatrix matrix;
@@ -973,17 +969,13 @@ void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
     matrix.M[3][2] = position.Vector.Z;
     matrix.M[3][3] = position.Vector.W;
     tLightMats lights;
-    t4Vector ambient(1.0f, 1.0f, 1.0f, 1.0f);
-    t4Vector direction0(1.0f, 0.0f, 0.0f, 1.0f);
-    t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
-    t4Vector direction1(1.0f, 0.0f, 0.0f, 1.0f);
-    t4Vector colour1(0.0f, 0.0f, 0.0f, 0.0f);
-    t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
-    t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-    setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+    setLightMats(&lights, t4Vector(1.0f, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
+                 t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+                 t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
     drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&inst->UnknownC0),
                   reinterpret_cast<const t4Matrix*>(&matrix), &lights);
 }
+
 #endif
 
 INCLUDE_ASM("fe/fe3dscreen", rotatePoint__11cFE3DScreenPfT1f);

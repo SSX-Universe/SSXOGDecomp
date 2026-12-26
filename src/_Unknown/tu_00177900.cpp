@@ -64,9 +64,9 @@ extern tRGB D_002C8070;
 extern tRGB D_002C8080;
 extern cUnknown146910 gAnimBankMan;
 void clearLightMats(tLightMats* lights);
-void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
-                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
-                   const t4Vector* colour2);
+void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
+                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
+                   const t4Vector& colour2);
 extern int D_00283778[];
 extern int D_00283790[];
 extern int D_002837A0[];
@@ -1821,7 +1821,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     t4Vector colour1(0.0f, brightness, brightness, brightness);
     t4Vector direction2(0.0f, 0.0f, 0.0f, 0.0f);
     t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-    setLightMats(&lights, &ambientColour, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+    setLightMats(&lights, ambientColour, direction0, colour0, direction1, colour1, direction2, colour2);
     D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
     D_00295E90.SetPixelTest(1, 0, 0.08f);
     D_00295E90.SetDepthMask(0);
