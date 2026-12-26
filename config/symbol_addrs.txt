@@ -5757,6 +5757,7 @@ gReplayCamera = 0x0027FEA0; // tricky descriptive
 gPlayerCameras = 0x00280E40; // tricky descriptive
 gFE3DHistory = 0x00280E50; // descriptive
 kSoundPresetNames = 0x002813D8; // descriptive
+gCreditsText = 0x00281410; // size:0x2356
 kTrackSelectCourses = 0x00283860; // descriptive
 D_00283E00 = 0x00283E00; // size:0x60
 kRiderTrickTextBase = 0x00284DA8; // descriptive

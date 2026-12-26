@@ -46,22 +46,22 @@ number 0x0027A414           # kPlayerClipCodes: pairs of 16-bit values
 number 0x0027C530           # gRiderRecords: byte fields of the riders' records
 number 0x0027C5F4           # gRiderRecords: byte fields of the riders' records
 number 0x0027E11C           # kBoardDefs: 16-bit fields of a record
-number 0x00281D64           # D_00281410: the end of a string
-number 0x0028225C           # D_00281410: the end of a string
-number 0x002822F8           # D_00281410: the end of a string
-number 0x0028247C           # D_00281410: the end of a string
-number 0x002825D4           # D_00281410: the end of a string
-number 0x002827F0           # D_00281410: the end of a string
-number 0x00282808           # D_00281410: the end of a string
-number 0x0028298C           # D_00281410: the end of a string
-number 0x002829A4           # D_00281410: the end of a string
-number 0x00282A5C           # D_00281410: the end of a string
-number 0x00282AB0           # D_00281410: the end of a string
-number 0x00282DAC           # D_00281410: the end of a string
-number 0x00282EEC           # D_00281410: the end of a string
-number 0x00282FA8           # D_00281410: the end of a string
-number 0x00283604           # D_00281410: the end of a string
-number 0x00283678           # D_00281410: the end of a string
+number 0x00281D64           # gCreditsText: the end of a string
+number 0x0028225C           # gCreditsText: the end of a string
+number 0x002822F8           # gCreditsText: the end of a string
+number 0x0028247C           # gCreditsText: the end of a string
+number 0x002825D4           # gCreditsText: the end of a string
+number 0x002827F0           # gCreditsText: the end of a string
+number 0x00282808           # gCreditsText: the end of a string
+number 0x0028298C           # gCreditsText: the end of a string
+number 0x002829A4           # gCreditsText: the end of a string
+number 0x00282A5C           # gCreditsText: the end of a string
+number 0x00282AB0           # gCreditsText: the end of a string
+number 0x00282DAC           # gCreditsText: the end of a string
+number 0x00282EEC           # gCreditsText: the end of a string
+number 0x00282FA8           # gCreditsText: the end of a string
+number 0x00283604           # gCreditsText: the end of a string
+number 0x00283678           # gCreditsText: the end of a string
 number 0x002851A4           # kPadButtonNames: a button mask
 number 0x002984E8           # kSoundCurves: 16-bit curve points
 number 0x00298508           # kSoundCurves: 16-bit curve points
