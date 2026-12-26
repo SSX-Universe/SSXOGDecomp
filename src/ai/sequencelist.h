@@ -9,7 +9,7 @@
 
 class cBoarderSequence;
 class cAnimPlayer;
-class cUnknownRider;
+class cAnimatedRider;
 
 // The methods a sequence and its list share as nodes of a ring (the unsplit code at 0x1EAxxx). No members of its own.
 class tSequenceNode {
@@ -47,7 +47,7 @@ public:
 
     /* 0x000 */ cSkelSequence First;
     /* 0x1D4 */ cSkelSequence Last;
-    /* 0x3A8 */ cUnknownRider* Rider; // descriptive name
+    /* 0x3A8 */ cAnimatedRider* Rider; // descriptive name
     /* 0x3AC */ cAnimPlayer* Player;  // descriptive name
 };
 
@@ -63,7 +63,7 @@ public:
     void clearHoldFramesOfType(int value);
     void clearAllExpired();
     void fadeOutAll(int frames);
-    void setOwner(cUnknownRider* rider, cAnimPlayer* player); // descriptive name
+    void setOwner(cAnimatedRider* rider, cAnimPlayer* player); // descriptive name
 
     cBoarderSequence* head() const { return First.Next; }
     cBoarderSequence* end() { return reinterpret_cast<cBoarderSequence*>(&Last); }

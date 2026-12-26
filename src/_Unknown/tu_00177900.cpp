@@ -61,7 +61,7 @@ extern t4Vector gPreviewRiderHome;
 extern tRGB gPreviewColour0;
 extern tRGB gPreviewColour1;
 extern tRGB gPreviewColour2;
-extern cUnknown146910 gAnimBankMan;
+extern cAnimBankMan gAnimBankMan;
 void clearLightMats(tLightMats* lights);
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,

@@ -87,13 +87,13 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
 }
 
 // One entry of the animation banks' table (animation/animbank.h, which doesn't go with ai/asyncbigfile.h).
-class tUnknownAnimEntry {
+class tAnimBankEntry {
 public:
     char* getClipData(int index);
 
     char Unknown00[0x10];
 };
-extern tUnknownAnimEntry gAnimBankMan[];
+extern tAnimBankEntry gAnimBankMan[];
 
 extern int kLyingSphereMask; // the spheres to test while he lies
 void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
@@ -672,7 +672,7 @@ void cWipeOutMotion::playGetUpAnim()
         }
     }
     unsigned int clip = RiderAnim->getClipCode();
-    tUnknownAnimEntry* bank = gAnimBankMan + (clip & 0x3F);
+    tAnimBankEntry* bank = gAnimBankMan + (clip & 0x3F);
     t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->getClipData((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
     Position += before - after;

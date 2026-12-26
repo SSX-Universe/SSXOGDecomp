@@ -43,6 +43,7 @@ extern "C" int SNDover(int handle);
 extern "C" int SNDautovol(int handle, int volume, int flags);
 extern "C" float fmodf(float x, float y);
 #include "filesys.h"
+#include "animation/animbank.h"
 #include "render/font.h"
 #include "render/ps2graphicsman.h"
 #include "math/vector.h"
@@ -51,12 +52,6 @@ extern "C" float fmodf(float x, float y);
 #include "math/matrix.h"
 #include "bx/appman.h"
 #include "animation/riderload.h"
-class cUnknown146910 {
-public:
-    char Unknown0000[0x100]; // placeholder: the object is not small data
-    int updateStreaming();
-};
-extern cUnknown146910 gAnimBankMan;
 extern c2DRender gShapeRenderer;
 extern cCourseData gCourseData;
 extern int gStartMoviesPlayed;

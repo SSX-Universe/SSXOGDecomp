@@ -13,6 +13,7 @@
 #include "render/ps2bezierman.h"
 #include "object/broadphasebox.h"
 #include "main/lessonman.h"
+#include "animation/animbank.h"
 #include "math/vector.h"
 #include "math/matrix3.h"
 #include "object/objunknown346488.h"
@@ -69,11 +70,6 @@ public:
     virtual ~cUnknownCamControlBase();
 };
 
-class cUnknown146910 { // animation/animbank
-public:
-    void unloadBanks(int unused);
-    void loadRaceBanks();
-};
 class cFlexPanelMan { // object/objnodes
 public:
     cFlexPanelMan(int count);
@@ -86,7 +82,6 @@ extern "C" void stopScript(cBxCamera* camera);
 void holdPicture();
 }
 extern tRaceRoster gRoster;
-extern char gAnimBankMan[];
 extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int kPausedUpdateBuckets[3];
 extern int D_002C4E40[1];
@@ -482,7 +477,7 @@ cGame::~cGame()
     delete FlexPanelMan;
     purge__9cBlockMan(&gBlockMan);
     gPS2GraphicsMan.MinFlipWait = 1;
-    reinterpret_cast<cUnknown146910*>(gAnimBankMan)->unloadBanks(1);
+    gAnimBankMan.unloadBanks(1);
 }
 #endif
 
@@ -872,7 +867,7 @@ void cGame::finishInit()
             OverlayMan->setActivePad(gGameData.ReplayPad);
             OverlayMan->showOverlay(9, -1);
             OverlayMan->getReplayOverlay()->setState(1);
-            reinterpret_cast<cUnknown146910*>(gAnimBankMan)->loadRaceBanks();
+            gAnimBankMan.loadRaceBanks();
         }
     }
 }

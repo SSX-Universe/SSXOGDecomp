@@ -107,7 +107,7 @@ public:
     virtual void reset();
 
     // Descriptive name: gives the player to its rider and empties it.
-    void setRider(cUnknownRider* rider)
+    void setRider(cAnimatedRider* rider)
     {
         cSkelSequenceList* list = &List;
         list->Rider = rider;
@@ -194,7 +194,7 @@ public:
     /* 0x010 */ float FrameRateFactor;
     /* 0x014 */ unsigned int GraftingMask; // the joints a new sequence plays on, -1 for all
     /* 0x018 */ float HeadingOffset;
-    /* 0x01C */ cUnknownRider* Rider; // the cBoarder
+    /* 0x01C */ cAnimatedRider* Rider; // the cBoarder
     /* 0x020 */ cSkelSequenceList List;
     // The vtable pointer is at 0x3D4.
 };

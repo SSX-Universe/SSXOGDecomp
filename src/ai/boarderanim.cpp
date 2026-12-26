@@ -43,7 +43,7 @@ static inline void setBlendWeight(cBoarderSequence* state, int layer, float weig
 // Puts a layer's clip the given part of the way through.
 static inline void setClipPosition(cBoarderSequence* state, int layer, float part)
 {
-    float frame = part * static_cast<float>(static_cast<int>(state->Anims[layer]->Unknown08->Count) - 1);
+    float frame = part * static_cast<float>(static_cast<int>(state->Anims[layer]->Frames->Count) - 1);
     state->Frames[layer] = frame < 0.0f ? 0.0f : frame;
 }
 
@@ -87,7 +87,7 @@ struct tRiderValue {
 };
 
 // The members of the rider (cBoarder) that the animation code reads, named as ai/boarderstate.h names them.
-class cUnknownRider {
+class cAnimatedRider {
 public:
     /* 0x0000 */ char Unknown0000[0x144];
     /* 0x0144 */ int IsRidingFakie;
@@ -119,20 +119,20 @@ public:
 
 
 // What updateBoarderPose hands the pose blend: a state and its layers' clips.
-static inline int getPart(cUnknownClip* clip)
+static inline int getPart(tSequenceAnim* clip)
 {
-    ASSERT(clip->Unknown08->Unknown0C24 < 0x11);
-    return clip->Unknown08->Unknown0C24;
+    ASSERT(clip->Frames->PartId < 0x11);
+    return clip->Frames->PartId;
 }
 struct tPoseBlend {
     /* 0x00 */ cSkelSequence* State; // a cBoarderSequence
     /* 0x04 */ cBoarderSequence* Previous;
     /* 0x08 */ cBoarderSequence* Next;
     /* 0x0C */ int Count;
-    /* 0x10 */ cUnknownClip* Entries[3];
+    /* 0x10 */ tSequenceAnim* Entries[3];
 
     cBoarderSequence* sequence() const { return static_cast<cBoarderSequence*>(State); }
-    void add(cUnknownClip* clip)
+    void add(tSequenceAnim* clip)
     {
         ASSERT(Count < 3);
         Entries[Count] = clip;
@@ -140,7 +140,7 @@ struct tPoseBlend {
     }
 };
 
-extern "C" void sampleClipFrame(cUnknownClip* state, float time, char** frameOut, char** rootOut, char** extraOut);
+extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** frameOut, char** rootOut, char** extraOut);
 
 #endif
 
@@ -169,24 +169,24 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
     int frame = 0;
     switch (start) {
     case 1:
-        frame = state->Anims[0]->Unknown08->Unknown10[3];
+        frame = state->Anims[0]->Frames->EventFrames[3];
         break;
     case 2:
-        frame = state->Anims[0]->Unknown08->Unknown10[4];
+        frame = state->Anims[0]->Frames->EventFrames[4];
         break;
     case 3:
-        frame = state->Anims[0]->Unknown08->Unknown10[5];
+        frame = state->Anims[0]->Frames->EventFrames[5];
         break;
     case 4:
-        frame = state->Anims[0]->Unknown08->Unknown10[6];
+        frame = state->Anims[0]->Frames->EventFrames[6];
         break;
     case 5:
         break;
     case 6:
-        frame = static_cast<int>(state->Anims[0]->Unknown08->Count) - 1;
+        frame = static_cast<int>(state->Anims[0]->Frames->Count) - 1;
         break;
     case 7:
-        frame = state->Anims[0]->Unknown08->Unknown10[1];
+        frame = state->Anims[0]->Frames->EventFrames[1];
         break;
     }
     frame += offset;
@@ -200,25 +200,25 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
     ASSERT(player);
     switch (desc->Flags >> 4 & 7) {
     case 1:
-        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[3];
+        state->HoldFrame = state->Anims[0]->Frames->EventFrames[3];
         break;
     case 2:
-        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[4];
+        state->HoldFrame = state->Anims[0]->Frames->EventFrames[4];
         break;
     case 3:
-        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[5];
+        state->HoldFrame = state->Anims[0]->Frames->EventFrames[5];
         break;
     case 4:
-        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[6];
+        state->HoldFrame = state->Anims[0]->Frames->EventFrames[6];
         break;
     case 5:
         state->HoldFrame = 0;
         break;
     case 6:
-        state->HoldFrame = static_cast<int>(state->Anims[0]->Unknown08->Count) - 1;
+        state->HoldFrame = static_cast<int>(state->Anims[0]->Frames->Count) - 1;
         break;
     case 7:
-        state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[1];
+        state->HoldFrame = state->Anims[0]->Frames->EventFrames[1];
         break;
     }
     return id;
@@ -422,7 +422,7 @@ void cUpdateAirCycle::update(cBoarderSequence* state)
 {
     float amount = state->Rider->AirCycle.X;
     setStateClip(state, 0, 0x42);
-    float frame = static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1) * amount;
+    float frame = static_cast<float>(static_cast<int>(state->Anims[0]->Frames->Count) - 1) * amount;
     if (frame < 0.0f) {
         state->Frames[0] = 0.0f;
     } else {
@@ -437,7 +437,7 @@ INCLUDE_ASM("ai/boarderanim", update__16cUpdateAirAdjustP16cBoarderSequence);
 #ifdef SKIP_ASM
 void cUpdateAirAdjust::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cAnimatedRider* rider = state->Rider;
     float x = rider->BoostPulse.X;
     float y = rider->BoostPulseHold.X;
     float weight;
@@ -464,13 +464,13 @@ void cUpdateAirAdjust::update(cBoarderSequence* state)
     } else {
         setStateClip(state, 1, 0x1C);
     }
-    float frame = __builtin_fabsf(x) * static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
+    float frame = __builtin_fabsf(x) * static_cast<float>(static_cast<int>(state->Anims[0]->Frames->Count) - 1);
     if (frame < 0.0f) {
         state->Frames[0] = 0.0f;
     } else {
         state->Frames[0] = frame;
     }
-    frame = across * static_cast<float>(static_cast<int>(state->Anims[1]->Unknown08->Count) - 1);
+    frame = across * static_cast<float>(static_cast<int>(state->Anims[1]->Frames->Count) - 1);
     if (frame < 0.0f) {
         state->Frames[1] = 0.0f;
     } else {
@@ -493,7 +493,7 @@ void cUpdateSwitch::update(cBoarderSequence* state)
     advanceClipState(state, 1.0f);
     setStateClip(state, 1, 0x8B);
     state->Weights[1] = amount;
-    int count = state->Anims[1]->Unknown08->Count;
+    int count = state->Anims[1]->Frames->Count;
     float progress = getClipStateProgress(state);
     float frame = static_cast<float>(count - 1) * progress;
     if (frame < 0.0f) {
@@ -509,7 +509,7 @@ INCLUDE_ASM("ai/boarderanim", update__11cUpdateTurnP16cBoarderSequence);
 #ifdef SKIP_ASM
 void cUpdateTurn::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cAnimatedRider* rider = state->Rider;
     float x = rider->Lean.X;
     float y = rider->Brake.X;
     float across = EA::Math::fAbs(x);
@@ -581,7 +581,7 @@ INCLUDE_ASM("ai/boarderanim", update__17cUpdateTurnBoard2P16cBoarderSequence);
 #ifdef SKIP_ASM
 void cUpdateTurnBoard2::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cAnimatedRider* rider = state->Rider;
     float x = rider->Lean.X;
     float y = rider->Brake.X;
     float across = EA::Math::fAbs(x);
@@ -677,7 +677,7 @@ INCLUDE_ASM("ai/boarderanim", update__15cUpdateHoldMarkP16cBoarderSequence);
 void cUpdateHoldMark::update(cBoarderSequence* state)
 {
     advanceClipState(state, 1.0f);
-    if (state->Anims[0]->Unknown08->Unknown10[1] < state->Frames[0]) {
+    if (state->Anims[0]->Frames->EventFrames[1] < state->Frames[0]) {
         state->FrameRateFactor = 1.0f;
     }
 }
@@ -688,7 +688,7 @@ INCLUDE_ASM("ai/boarderanim", update__15cUpdateGateRockP16cBoarderSequence);
 void cUpdateGateRock::update(cBoarderSequence* state)
 {
     float frame = (1.0f - state->Rider->GateRock.X) *
-                  static_cast<float>(state->Anims[0]->Unknown08->Unknown10[1] - 1);
+                  static_cast<float>(state->Anims[0]->Frames->EventFrames[1] - 1);
     if (frame < 0.0f) {
         state->Frames[0] = 0.0f;
     } else {
@@ -702,7 +702,7 @@ INCLUDE_ASM("ai/boarderanim", update__13cUpdateCrouchP16cBoarderSequence);
 void cUpdateCrouch::update(cBoarderSequence* state)
 {
     float frame = state->Rider->Crouch.X *
-                  static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
+                  static_cast<float>(static_cast<int>(state->Anims[0]->Frames->Count) - 1);
     if (frame < 0.0f) {
         state->Frames[0] = 0.0f;
     } else {
@@ -724,7 +724,7 @@ INCLUDE_ASM("ai/boarderanim", update__14cUpdatePrewindP16cBoarderSequence);
 // Blends up to three of the clips for eight directions by the rider's stick.
 void cUpdatePrewind::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cAnimatedRider* rider = state->Rider;
     float x = rider->PrewindSpin.X;
     int surface = rider->RailslideMode;
     float blend = rider->Crouch.X;
@@ -792,7 +792,7 @@ INCLUDE_ASM("ai/boarderanim", update__11cUpdateRailP16cBoarderSequence);
 #ifdef SKIP_ASM
 void cUpdateRail::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cAnimatedRider* rider = state->Rider;
     int stance = rider->BoardKind;
     int surface = rider->RailslideMode;
     if (stance == 2 && surface == stance) {
@@ -840,7 +840,7 @@ INCLUDE_ASM("ai/boarderanim", update__14cUpdateTakeoffP16cBoarderSequence);
 void cUpdateTakeoff::update(cBoarderSequence* state)
 {
     float frame = (1.0f - state->Rider->Crouch.X) *
-                  static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
+                  static_cast<float>(static_cast<int>(state->Anims[0]->Frames->Count) - 1);
     if (frame < 0.0f) {
         state->Frames[0] = 0.0f;
     } else {
@@ -890,7 +890,7 @@ INCLUDE_ASM("ai/boarderanim", expire__22cExpireIntoCruiseResetP16cBoarderSequenc
 int cExpireIntoCruiseReset::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    cUnknownRider* rider = state->Rider;
+    cAnimatedRider* rider = state->Rider;
     rider->Lean.clear();
     rider->Brake.clear();
     rider->Crouch.clear();
@@ -972,7 +972,7 @@ INCLUDE_ASM("ai/boarderanim", expire__11cExpireUberP16cBoarderSequenceP17cSkelSe
 #ifdef SKIP_ASM
 int cExpireUber::expire(cBoarderSequence* state, cSkelSequenceList* list, int kind)
 {
-    cUnknownRider* rider = state->Rider;
+    cAnimatedRider* rider = state->Rider;
     list->ring()->removeNode(state->ring());
     rider->Anim->FrameRateFactor = state->FrameRateFactor;
     switch (kind) {
@@ -1060,7 +1060,7 @@ INCLUDE_ASM("ai/boarderanim", expire__24cExpireIntoCruiseByBoardP16cBoarderSeque
 #ifdef SKIP_ASM
 int cExpireIntoCruiseByBoard::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    cUnknownRider* rider = state->Rider;
+    cAnimatedRider* rider = state->Rider;
     list->ring()->removeNode(state->ring());
     if (rider->BoardKind == 2) {
         return rider->Anim->play(0x37, 0, 5);
@@ -1126,7 +1126,7 @@ INCLUDE_ASM("ai/boarderanim", newSequence__11cAnimPlayer);
 #ifdef SKIP_ASM
 cBoarderSequence* cAnimPlayer::newSequence()
 {
-    cUnknown146910* banks = &gAnimBankMan;
+    cAnimBankMan* banks = &gAnimBankMan;
     cBoarderSequence* state = static_cast<cBoarderSequence*>(banks->PoolB.allocStateNode());
     state->Rider = Rider;
     return state;
@@ -1195,7 +1195,7 @@ INCLUDE_ASM("ai/boarderanim", blendBoarderPose);
 // turns the root by the heading and, for a mirrored state, swaps the pose's sides.
 extern "C" void blendBoarderPose(tPoseBlend* blend)
 {
-    const int count = blend->Entries[0]->Unknown08->JointCount;
+    const int count = blend->Entries[0]->Frames->JointCount;
     int mirrored = blend->sequence()->IsFlipped;
     int bytes = count * 6;
     blend->sequence()->JointCount = count;
@@ -1234,14 +1234,14 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
             }
         }
     }
-    if (static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C24) < 2) {
+    if (static_cast<int>(blend->Entries[0]->Frames->PartId) < 2) {
         float whole = EA::Math::fFloor(blend->sequence()->HeadingOffset * 2607.5945f + 0.5f);
         gBlendJointAngles[0].Z += static_cast<int>(whole) & 0x3FFF;
     }
     t4Matrix matrix(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     matrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), blend->sequence()->HeadingOffset);
     blend->sequence()->Position = as3Matrix(matrix) * blend->sequence()->Position;
-    if (mirrored == 1 && static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C24) < 2) {
+    if (mirrored == 1 && static_cast<int>(blend->Entries[0]->Frames->PartId) < 2) {
         tJointAngles* source = gBlendJointAngles;
         tJointAngles* to = blend->sequence()->Joints;
         to->X = source[0].X;
@@ -1343,7 +1343,7 @@ void cAnimPlayer::setupAnimation()
     cBoarderSequence* next;
     Rider->Model.resetPoses();
     for (; state != List.end(); state = next) {
-        const tUnknownClipInfo* header = state->Anims[0]->Unknown08;
+        const tSequenceFrames* header = state->Anims[0]->Frames;
         next = state->Next;
         int layers = reinterpret_cast<const unsigned int*>(header)[3] >> 15 & 0xF;
         int clips = state->Count;
@@ -4047,7 +4047,7 @@ void cRiderAnim::playPrewind()
         { 0x4C, 0x4C, 0x4C, 0xA9, 0xAD },
         { 0x4E, 0xA3, 0xA3, 0xA9, 0xAD },
     };
-    cUnknownRider* rider = Rider;
+    cAnimatedRider* rider = Rider;
     int surface = rider->RailslideMode;
     float along = rider->PrewindFlip.X;
     float across = rider->PrewindSpin.X;
@@ -4337,7 +4337,7 @@ INCLUDE_ASM("ai/boarderanim", isClipFinished__11cAnimPlayer);
 int cAnimPlayer::isClipFinished()
 {
     cBoarderSequence* state = List.findState(CurrentAnimID);
-    return state->Frames[0] >= static_cast<float>(static_cast<int>(state->Anims[0]->Unknown08->Count) - 1);
+    return state->Frames[0] >= static_cast<float>(static_cast<int>(state->Anims[0]->Frames->Count) - 1);
 }
 #endif
 

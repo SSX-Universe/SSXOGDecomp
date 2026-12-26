@@ -30,19 +30,13 @@
 #include "main/game.h"
 #include "main/gametable.h"
 #include "main/lessonman.h"
+#include "animation/animbank.h"
 #include "ui/overlaycolours.h"
 #include "ui/overlaytextcolours.h"
 #include "main/textids.h"
 
 // The unit of the lesson manager (descriptive file name; the real one isn't known).
 
-class cUnknown146910 {
-public:
-    void streamLessonBanks();
-
-    char Unknown00[0x20]; // larger than small data
-};
-extern cUnknown146910 gAnimBankMan;
 extern cMenuSys gMenuSystem;
 extern cPathSys gPaths;
 extern cGameData gGameData;

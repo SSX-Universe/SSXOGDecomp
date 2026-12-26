@@ -572,16 +572,16 @@ extern "C" void initAnimation(cBoarder* rider)
     } else {
         rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimUsual;
     }
-    rider->RiderAnim->setRider(reinterpret_cast<cUnknownRider*>(rider));
+    rider->RiderAnim->setRider(reinterpret_cast<cAnimatedRider*>(rider));
 
     int kind = rider->Entry->HeadModelId;
     if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
         cHairAnim* hair = new (reinterpret_cast<char*>(rider) + 0x71C0) cHairAnim(rider->Entry->HeadModelId);
         cSkelSequenceList* list = &hair->List;
-        list->Rider = reinterpret_cast<cUnknownRider*>(rider);
+        list->Rider = reinterpret_cast<cAnimatedRider*>(rider);
         list->Player = hair;
         rider->HairAnim = hair;
-        hair->Rider = reinterpret_cast<cUnknownRider*>(rider);
+        hair->Rider = reinterpret_cast<cAnimatedRider*>(rider);
         hair->reset();
     }
 }

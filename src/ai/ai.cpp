@@ -80,7 +80,7 @@ void restartScript(cCourseData* table, int script);
 void seedAIRandom(unsigned int seed);
 
 // The anim banks and the two pools (the object gAnimBankMan, animation/animbank).
-class cUnknown146910 {
+class cAnimBankMan {
 public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
     int unloadBanks(int arg);
@@ -88,7 +88,7 @@ public:
     void streamRaceBanks();
     void loadLessonBanks();
 };
-extern cUnknown146910 gAnimBankMan;
+extern cAnimBankMan gAnimBankMan;
 void loadStartGateBanks(void* self, int arg);
 void streamStartGateBanks(void* self);
 extern "C" void streamFinishBanks(void* self);

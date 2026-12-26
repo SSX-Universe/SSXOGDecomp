@@ -19,6 +19,7 @@
 #include "ui/textblock.h"
 #include "util/bxps2memcard.h"
 #include "filesys.h"
+#include "animation/animbank.h"
 
 extern "C" {
 void FILESYS_addbigsync(const char* path, int flags, int priority, int* handle);
@@ -61,17 +62,6 @@ char* copyWords(char* dest, const char* source, int size);
 void copyBytes(char* dest, const char* source, int size);
 extern int D_002C4DB0, D_002C4DB4, D_002C4DB8, D_002C4DBC, D_002C4DC0, D_002C4DC4; // the big files' handles
 
-// The object at 0x002795B8 (unnamed).
-class cUnknown146910 {
-public:
-    char VBlankHandler[0x10]; // the size isn't known
-    void unloadBanks(int value);
-    void createPools();
-    void destroyPools();
-    void func_00146D08();
-    void streamFrontEndBanks();
-};
-extern cUnknown146910 gAnimBankMan;
 
 // A rider of the race as Run reads it (a view of gametable.h's tRosterEntry).
 struct tUnknownRiderSetting {
