@@ -246,7 +246,7 @@ struct __attribute__((aligned(8))) tMatrixBy8 {
 // An instance's sphere tree and collision mesh for one of its model's meshes (SSX Tricky's names).
 static inline bxSphereTree* getMeshTree(cCourseData* table, const tInstanceRecord* inst, int mesh)
 {
-    int index = inst->UnknownF4;
+    int index = inst->CollisionIndex;
     ASSERT(index >= 0);
     return &table->SphereTrees[index].Trees[mesh];
 }
@@ -270,7 +270,7 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
     if (method != 3 && method != 1 && method != 2) {
         return -1.0f;
     }
-    tCourseModel* model = *reinterpret_cast<tCourseModel**>(table->Models + inst->UnknownCC * 8);
+    tCourseModel* model = *reinterpret_cast<tCourseModel**>(table->Models + inst->ModelIndex * 8);
     ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
     const t4Matrix* root = &inst->m_fmTransform;
     float ideal = test->GetIdealParam();
@@ -347,7 +347,7 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
                     info->HitType = kHITTYPE_MODEL;
                     info->Stype = -1;
                 }
-                reinterpret_cast<tCourseHit*>(info)->Inst = inst->UnknownC0;
+                reinterpret_cast<tCourseHit*>(info)->Inst = inst->Id;
                 info->SphTree = tree;
                 ASSERT(inst);
                 if (ideal < 0.0f) {

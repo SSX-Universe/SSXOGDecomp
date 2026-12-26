@@ -1,5 +1,6 @@
 // Descriptive file name (the real one isn't known; it is the SSX Tricky decomp's name for the same code).
 #include "common.h"
+#include "asyncfile.h"
 #ifdef SKIP_ASM
 #pragma implementation "asyncbigfile.h"
 #endif

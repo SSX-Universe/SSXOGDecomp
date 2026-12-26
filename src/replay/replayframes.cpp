@@ -42,6 +42,7 @@ void cReplay::init()
 
 INCLUDE_ASM("replay/replayframes", setSaveFrameSeconds);
 #ifdef SKIP_ASM
+// More riders make a frame larger, so fewer are saved.
 extern "C" void setSaveFrameSeconds(cReplay* replay, int count)
 {
     replay->SaveFrameTicks = count * 200;
@@ -87,7 +88,7 @@ void cReplay::reset()
     WriteCacheSave = 0;
     WriteSaveSize = 0;
     WriteRemaining = 0;
-    Unknown5D94 = 0;
+    WritePadSize = 0;
     int i;
     for (i = 0; i < 4; i++) {
         cReplayCache*& cache = Caches[i];
@@ -125,6 +126,7 @@ void cReplay::reset()
     }
     FreeHighlights = HighlightPool;
     FreeHighlights->NextFree = 0;
+    // Only 16 of the pool's 64 are ever used, though each player may hold 16.
     for (i = 1; i < 16; i++) {
         HighlightPool[i].NextFree = FreeHighlights;
         FreeHighlights = &HighlightPool[i];
@@ -153,7 +155,7 @@ cReplayFrame* cReplay::allocReplayFrame()
 
 INCLUDE_ASM("replay/replayframes", findFrameToFree__7cReplayP12cReplayFrame);
 #ifdef SKIP_ASM
-// The next frame after the given one, or after the first, with Unknown10 clear, if two such frames follow.
+// The next frame after the given one, or after the first, that no highlight needs, if two such frames follow.
 cReplayFrame* cReplay::findFrameToFree(cReplayFrame* frame)
 {
     if (!frame) {

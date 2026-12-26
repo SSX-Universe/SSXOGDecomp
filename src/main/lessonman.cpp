@@ -26,35 +26,29 @@
 #include "ai/riderplayer.h"
 #include "ai/ai.h"
 #include "ai/boarder.h"
+#include "ai/player.h"
 #include "main/game.h"
 #include "main/gametable.h"
 #include "main/lessonman.h"
+#include "animation/animbank.h"
 #include "ui/overlaycolours.h"
 #include "ui/overlaytextcolours.h"
 #include "main/textids.h"
 
 // The unit of the lesson manager (descriptive file name; the real one isn't known).
 
-class cUnknown146910 {
-public:
-    void streamLessonBanks();
-
-    char Unknown00[0x20]; // larger than small data
-};
-extern cUnknown146910 gAnimBankMan;
 extern cMenuSys gMenuSystem;
 extern cPathSys gPaths;
 extern cGameData gGameData;
-extern int D_0027BC08[];
-// The clips the rider picks from, for each of four characters (descriptive account).
-extern int D_002C4118[2];
-extern int D_002C4120[2];
-extern int D_002C4128[2];
-extern int D_002C4130[2];
-extern const int D_002AA118[3];
-extern const int D_002AA128[3];
-extern const int D_002AA138[3];
-extern const int D_002AA148[3];
+// Descriptive names, for each of the four riders that greet in a lesson: the clips of the start and of the finish.
+extern int gMacIntroClips[2];
+extern int gMobyIntroClips[2];
+extern int gJPIntroClips[2];
+extern int gJurgenIntroClips[2];
+extern const int kMacFinishClips[3];
+extern const int kMobyFinishClips[3];
+extern const int kJPFinishClips[3];
+extern const int kJurgenFinishClips[3];
 
 const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 int getUnquotedString(int id);
@@ -63,32 +57,10 @@ void setLightMats(tLightMats* mats, const t4Vector& ambient, const t4Vector& dir
                    const t4Vector& colour2);
 void resetWorld(cAIWorld* world);
 
-// The flags of a rider's parts, passed to the loader by value.
-
-// What the lesson reads of the human player (descriptive view): the rider, and his input at 0x8A0 of the handler.
-struct tLessonPlayerView {
-    /* 0x000 */ cBoarder* Rider;
-    /* 0x004 */ char Unknown004[0x89C];
-    /* 0x8A0 */ cInput* Input;
-};
-
-// The rider's roster entry, as far as used here: which character he is.
-struct tLessonRosterView {
-    /* 0x00 */ char Unknown00[0x24];
-    /* 0x24 */ int Character;
-};
-
-// The pose of the rider's model that the close-up is framed on (descriptive view).
-struct tLessonModelView {
-    /* 0x0000 */ char Unknown0000[0x472C];
-    /* 0x472C */ t3Vector Offset;
-    /* 0x4738 */ int Unknown4738;
-    /* 0x473C */ float Scale;
-};
-
+// Descriptive names, all these inlines.
 static inline int characterOf(cBoarder* rider)
 {
-    return reinterpret_cast<tLessonRosterView*>(rider->Entry)->Character;
+    return rider->Entry->RiderRecord;
 }
 
 static inline cAnimPlayer* playerOf(cBoarder* rider)
@@ -96,12 +68,12 @@ static inline cAnimPlayer* playerOf(cBoarder* rider)
     return rider->RiderAnim;
 }
 
-static inline tLessonPlayerView* humanPlayer()
+static inline cPlayer* humanPlayer()
 {
-    return reinterpret_cast<tLessonPlayerView*>(gApplication.getGame()->AI->Players[0]);
+    return gApplication.getGame()->AI->Players[0];
 }
 
-// The second rider of the race being set up: the one who shows the tricks (descriptive account).
+// The second rider of the race being set up: the one in the corner of the screen.
 static inline tRosterEntry* lessonDemonstrator(cGameData* table)
 {
     return &table->Roster.Players[1];
@@ -117,10 +89,10 @@ void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int fla
 void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
                    int selected, int picture, float x, float y);
 void PopViewport(cGraphicsMan* graphics);
-extern "C" void func_00131838(cGraphicsMan* graphics);
+extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 }
-void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
+void setViewFromAngles(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 
 void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay);
 void drawIntro(cLessonMan* man, cScreenOverlay* overlay);
@@ -131,9 +103,10 @@ void drawMenu(cLessonMan* man);
 
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F290__11tLessonAnim);
+INCLUDE_ASM("main/lessonman", init__11tLessonAnim);
 #ifdef SKIP_ASM
-void tLessonAnim::func_0012F290()
+// Puts the animation back to its start (the constructor's part, by its place).
+void tLessonAnim::init()
 {
     reset();
 }
@@ -141,41 +114,43 @@ void tLessonAnim::func_0012F290()
 
 INCLUDE_ASM("main/lessonman", reset__11tLessonAnim);
 #ifdef SKIP_ASM
+// Puts the animation back to its start: hidden, at the first frame.
 void tLessonAnim::reset()
 {
     Time = 0.0f;
     Frame = 0;
-    State = 0;
+    State = kLessonAnim_Hidden;
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", update__11tLessonAnim);
 #ifdef SKIP_ASM
+// Steps the animation by a frame of the game and picks the picture for the time.
 void tLessonAnim::update()
 {
     switch (State) {
-    case 0:
+    case kLessonAnim_Hidden:
         Time = 0.0f;
         Frame = 0;
         break;
-    case 1:
+    case kLessonAnim_Shown:
         Frame = NumFrames - 1;
         Time = Duration;
         break;
-    case 2:
+    case kLessonAnim_Appearing:
         Time += 1.0f / 60.0f;
         if (Time >= Duration) {
             Time = Duration;
-            State = 1;
+            State = kLessonAnim_Shown;
         }
         Frame = static_cast<int>(EA::Math::fFloor(Time / Duration * (NumFrames - 1)));
         ASSERT(Frame >= 0 && Frame < NumFrames);
         break;
-    case 3:
+    case kLessonAnim_Disappearing:
         Time -= 1.0f / 60.0f;
         if (Time <= 0.0f) {
             Time = 0.0f;
-            State = 0;
+            State = kLessonAnim_Hidden;
         }
         Frame = static_cast<int>(EA::Math::fFloor(Time / Duration * (NumFrames - 1)));
         ASSERT(Frame >= 0 && Frame < NumFrames);
@@ -186,29 +161,32 @@ void tLessonAnim::update()
 
 INCLUDE_ASM("main/lessonman", play__11tLessonAnim);
 #ifdef SKIP_ASM
+// Makes the picture appear, unless it is shown already.
 void tLessonAnim::play()
 {
-    if (State != 1) {
-        State = 2;
+    if (State != kLessonAnim_Shown) {
+        State = kLessonAnim_Appearing;
     }
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", playBackwards__11tLessonAnim);
 #ifdef SKIP_ASM
+// Makes the picture disappear, unless it is hidden already.
 void tLessonAnim::playBackwards()
 {
-    if (State != 0) {
-        State = 3;
+    if (State != kLessonAnim_Hidden) {
+        State = kLessonAnim_Disappearing;
     }
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", draw__11tLessonAnimP14cScreenOverlayff);
 #ifdef SKIP_ASM
+// Draws the animation's picture for its frame, unless it is hidden.
 void tLessonAnim::draw(cScreenOverlay* overlay, float x, float y)
 {
-    if (State != 0) {
+    if (State != kLessonAnim_Hidden) {
         drawPicture(overlay, Frames[Frame], x + X, y + Y, Flags, 1.0f, 1.0f);
     }
 }
@@ -216,9 +194,10 @@ void tLessonAnim::draw(cScreenOverlay* overlay, float x, float y)
 
 INCLUDE_ASM("main/lessonman", draw__14tLessonAnimSetP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Draws every lit part of the controller.
 void tLessonAnimSet::draw(cScreenOverlay* overlay)
 {
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < kNumLessonButtons; i++) {
         Anims[i]->draw(overlay, X, Y);
     }
 }
@@ -226,11 +205,12 @@ void tLessonAnimSet::draw(cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", playCue__11cLessonCuesi);
 #ifdef SKIP_ASM
+// Starts a cue, unless it is the one being said: picks one of its lines at random, says it and starts its scripts.
 void cLessonCues::playCue(int cue)
 {
     if (Current != cue) {
         Current = cue;
-        if (static_cast<unsigned int>(cue) < 12) {
+        if (static_cast<unsigned int>(cue) < kNumLessonCues) {
             tLessonCueList& list = kLessonCueLists[cue];
             tLessonCue& entry = list.Cues[BXrand() % list.Count];
             gpBXAudio->SayLessonLine(entry.Speech);
@@ -247,15 +227,17 @@ void cLessonCues::playCue(int cue)
 
 INCLUDE_ASM("main/lessonman", __13cLessonScript);
 #ifdef SKIP_ASM
+// Starts with no script running.
 cLessonScript::cLessonScript()
 {
-    func_0012F620();
+    init();
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_0012F620__13cLessonScript);
+INCLUDE_ASM("main/lessonman", init__13cLessonScript);
 #ifdef SKIP_ASM
-void cLessonScript::func_0012F620()
+// Puts everything back to the start.
+void cLessonScript::init()
 {
     reset();
 }
@@ -263,13 +245,14 @@ void cLessonScript::func_0012F620()
 
 INCLUDE_ASM("main/lessonman", reset__13cLessonScript);
 #ifdef SKIP_ASM
+// Stops every script and hides the controller at once.
 void cLessonScript::reset()
 {
-    Unknown00 = false;
-    Unknown04 = false;
-    Unknown08 = 0;
+    IsControllerShown = false;
+    ShowsTop = false;
+    FadeFrames = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < kNumLessonButtons; i++) {
         gLessonAnims.Anims[i]->reset();
     }
 }
@@ -277,13 +260,14 @@ void cLessonScript::reset()
 
 INCLUDE_ASM("main/lessonman", stopAll__13cLessonScript);
 #ifdef SKIP_ASM
+// The same as reset, written out again.
 void cLessonScript::stopAll()
 {
-    Unknown00 = false;
-    Unknown04 = false;
-    Unknown08 = 0;
+    IsControllerShown = false;
+    ShowsTop = false;
+    FadeFrames = 0;
     MEM_fill(Tracks, 0, sizeof(Tracks));
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < kNumLessonButtons; i++) {
         gLessonAnims.Anims[i]->reset();
     }
 }
@@ -291,9 +275,10 @@ void cLessonScript::stopAll()
 
 INCLUDE_ASM("main/lessonman", startScript__13cLessonScriptPi);
 #ifdef SKIP_ASM
+// Runs a script in the first free track; without one it is left out.
 void cLessonScript::startScript(int* script)
 {
-    for (int i = 0; i < 32; i++) {
+    for (int i = 0; i < kNumLessonTracks; i++) {
         if (!Tracks[i].Script) {
             Tracks[i].Script = script;
             Tracks[i].Wait = 0;
@@ -308,13 +293,14 @@ void cLessonScript::startScript(int* script)
 
 INCLUDE_ASM("main/lessonman", update__13cLessonScript);
 #ifdef SKIP_ASM
+// Steps the animations, then runs each script's commands up to its next wait.
 void cLessonScript::update()
 {
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < kNumLessonButtons; i++) {
         gLessonAnims.Anims[i]->update();
     }
     tLessonTrack* track_ = Tracks;
-    for (int i = 0; i < 32; i++, track_++) {
+    for (int i = 0; i < kNumLessonTracks; i++, track_++) {
         tLessonTrack& track = *track_;
         while (track.Script != 0) {
             ASSERT(track.Pc < 0x40);
@@ -323,54 +309,54 @@ void cLessonScript::update()
                 break;
             }
             int command = track.Script[track.Pc];
-            switch (command & 0xFFFF0000) {
+            switch (command & kLessonCmd_Mask) {
             default:
                 track.Script = 0;
                 break;
-            case 0x100000:
+            case kLessonCmd_Show:
                 track.Pc++;
-                playAnim(command & 0xFFFF);
+                playAnim(command & kLessonCmd_ArgMask);
                 break;
-            case 0x200000:
+            case kLessonCmd_Hide:
                 track.Pc++;
-                playAnimBackwards(command & 0xFFFF);
+                playAnimBackwards(command & kLessonCmd_ArgMask);
                 break;
-            case 0x300000:
+            case kLessonCmd_Wait:
                 track.Pc++;
                 track.Wait = track.Script[track.Pc++];
                 break;
-            case 0x400000:
+            case kLessonCmd_End:
                 ASSERT(track.LoopPc == 0);
                 ASSERT(track.LoopCount == 0);
                 track.Script = 0;
                 break;
-            case 0x500000:
+            case kLessonCmd_ShowController:
                 track.Pc++;
-                Unknown04 = 0;
-                if (!Unknown00) {
-                    Unknown00 = 1;
-                    Unknown08 = 60 - Unknown08;
-                    track.Wait = Unknown08;
+                ShowsTop = false;
+                if (!IsControllerShown) {
+                    IsControllerShown = true;
+                    FadeFrames = kLessonFadeFrames - FadeFrames;
+                    track.Wait = FadeFrames;
                 }
                 break;
-            case 0x600000:
+            case kLessonCmd_ShowControllerTop:
                 track.Pc++;
-                Unknown04 = 1;
-                if (!Unknown00) {
-                    Unknown00 = 1;
-                    Unknown08 = 60 - Unknown08;
-                    track.Wait = Unknown08;
+                ShowsTop = true;
+                if (!IsControllerShown) {
+                    IsControllerShown = true;
+                    FadeFrames = kLessonFadeFrames - FadeFrames;
+                    track.Wait = FadeFrames;
                 }
                 break;
-            case 0x700000:
+            case kLessonCmd_HideController:
                 track.Pc++;
-                if (Unknown00 != 0) {
-                    Unknown00 = 0;
-                    Unknown08 = 60 - Unknown08;
-                    track.Wait = Unknown08;
+                if (IsControllerShown != 0) {
+                    IsControllerShown = false;
+                    FadeFrames = kLessonFadeFrames - FadeFrames;
+                    track.Wait = FadeFrames;
                 }
                 break;
-            case 0x800000:
+            case kLessonCmd_Repeat:
                 ASSERT(track.LoopPc == 0);
                 ASSERT(track.LoopCount == 0);
                 track.Pc++;
@@ -378,7 +364,7 @@ void cLessonScript::update()
                 ASSERT(static_cast<unsigned int>(track.LoopCount) < 0x32);
                 track.LoopPc = track.Pc;
                 break;
-            case 0x900000:
+            case kLessonCmd_EndRepeat:
                 ASSERT(track.LoopPc != 0);
                 if (track.LoopCount > 0) {
                     track.Pc = track.LoopPc;
@@ -397,20 +383,22 @@ void cLessonScript::update()
 
 INCLUDE_ASM("main/lessonman", getAnimIndex__13cLessonScripti);
 #ifdef SKIP_ASM
+// The animation of a script's argument: two numbers stand for buttons that have a number already.
 int cLessonScript::getAnimIndex(int anim)
 {
-    if (anim == 0x13) {
-        anim = 7;
-    } else if (anim == 0x14) {
-        anim = 4;
+    if (anim == kLessonButton_XToo) {
+        anim = kLessonButton_X;
+    } else if (anim == kLessonButton_SquareToo) {
+        anim = kLessonButton_Square;
     }
-    ASSERT(static_cast<unsigned int>(anim) < 0x12);
+    ASSERT(static_cast<unsigned int>(anim) < kNumLessonButtons);
     return anim;
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", playAnim__13cLessonScripti);
 #ifdef SKIP_ASM
+// Lights the button of a script's argument.
 void cLessonScript::playAnim(int anim)
 {
     int index = getAnimIndex(anim);
@@ -420,6 +408,7 @@ void cLessonScript::playAnim(int anim)
 
 INCLUDE_ASM("main/lessonman", playAnimBackwards__13cLessonScripti);
 #ifdef SKIP_ASM
+// Puts out the button of a script's argument.
 void cLessonScript::playAnimBackwards(int anim)
 {
     int index = getAnimIndex(anim);
@@ -429,19 +418,20 @@ void cLessonScript::playAnimBackwards(int anim)
 
 INCLUDE_ASM("main/lessonman", draw__13cLessonScriptP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Draws the controller, faded while it comes or goes, with its lit buttons.
 void cLessonScript::draw(cScreenOverlay* overlay)
 {
-    if (!Unknown00 && Unknown08 <= 0) {
+    if (!IsControllerShown && FadeFrames <= 0) {
         return;
     }
     {
         gGraphicsMan.SetDrawLayer(0xE);
         gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         float alpha = 1.0f;
-        if (Unknown08 > 0) {
-            Unknown08--;
-            alpha = Unknown08 / 60.0f;
-            if (Unknown00) {
+        if (FadeFrames > 0) {
+            FadeFrames--;
+            alpha = FadeFrames / float(kLessonFadeFrames);
+            if (IsControllerShown) {
                 alpha = 1.0f - alpha;
             }
             if (1.0f < alpha) {
@@ -451,7 +441,7 @@ void cLessonScript::draw(cScreenOverlay* overlay)
             }
         }
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        if (Unknown04) {
+        if (ShowsTop) {
             drawPicture(overlay, PICTURE_LESSON_CONTROLLER_TOP, 20.0f, 20.0f, 0, 1.0f, 1.0f);
         } else {
             drawPicture(overlay, PICTURE_LESSON_CONTROLLER, 20.0f, 20.0f, 0, 1.0f, 1.0f);
@@ -464,14 +454,15 @@ void cLessonScript::draw(cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", __10cLessonManP13cAsyncBdrLoadi);
 #ifdef SKIP_ASM
+// Makes the lesson, and the rider who is drawn in the corner of the screen: the race's second.
 cLessonMan::cLessonMan(cAsyncBdrLoad* loader, int bucket) : cBxObjNode(bucket)
 {
     reset();
     Font = gApplication.getGame()->MenuFont;
     cBoarder* rider = new ("HudBdr", 0) cBoarder;
-    Unknown3C = 0;
+    IsRiderShown = 0;
     Rider = rider;
-    rider->setEntry(1, reinterpret_cast<tRosterEntry*>(lessonDemonstrator(&gGameData)));
+    rider->setEntry(1, lessonDemonstrator(&gGameData));
     tBoarderLoadFlags flags;
     flags.setForFrontEnd();
     loadRiderNow(loader, Rider, 0, flags);
@@ -480,6 +471,7 @@ cLessonMan::cLessonMan(cAsyncBdrLoad* loader, int bucket) : cBxObjNode(bucket)
 
 INCLUDE_ASM("main/lessonman", _$_10cLessonMan);
 #ifdef SKIP_ASM
+// Frees the rider and his model.
 cLessonMan::~cLessonMan()
 {
     Rider->dropModel();
@@ -489,14 +481,15 @@ cLessonMan::~cLessonMan()
 
 INCLUDE_ASM("main/lessonman", func_0012FD90__10cLessonMan);
 #ifdef SKIP_ASM
+// Whether the lesson is in one of the states 2, 3, 5, 6 and 7: all but the first and the menu before it.
 bool cLessonMan::func_0012FD90()
 {
     switch (State) {
-    case 2:
-    case 3:
-    case 5:
-    case 6:
-    case 7:
+    case kLessonStateIntro:
+    case kLessonStateStart:
+    case kLessonStatePractice:
+    case kLessonStateEnd:
+    case kLessonStateExit:
         return true;
     }
     return false;
@@ -505,28 +498,30 @@ bool cLessonMan::func_0012FD90()
 
 INCLUDE_ASM("main/lessonman", reset__10cLessonMan);
 #ifdef SKIP_ASM
+// Puts the lesson back to its first state.
 void cLessonMan::reset()
 {
-    PreviousState = 0;
+    PreviousState = kLessonStateNull;
     PreviousHandler = 0;
-    State = 0;
-    NextState = 0;
+    State = kLessonStateNull;
+    NextState = kLessonStateNull;
     CurrentHandler = 0;
-    Cues.Script.func_0012F620();
+    Cues.Script.init();
     Cues.Current = -1;
-    Unknown2DC = 0;
+    IsFinished = 0;
     Selected = 0;
     NumChoices = 0;
     MEM_fill(Choices, 0, sizeof(Choices));
-    setNextState(1);
+    setNextState(kLessonStateInit);
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", stopCues__10cLessonMan);
 #ifdef SKIP_ASM
+// Stops the cues and forgets that the finish line was crossed.
 void cLessonMan::stopCues()
 {
-    Unknown2DC = 0;
+    IsFinished = 0;
     Cues.Script.reset();
     Cues.Current = -1;
 }
@@ -534,6 +529,7 @@ void cLessonMan::stopCues()
 
 INCLUDE_ASM("main/lessonman", update__10cLessonMan);
 #ifdef SKIP_ASM
+// Changes to the state asked for, then runs the state's handler; nothing while the game is paused or a menu is open.
 void cLessonMan::update()
 {
     if (gApplication.getGame()->OverlayMan->getPauseMenuOverlay()->Flags) {
@@ -544,7 +540,7 @@ void cLessonMan::update()
     }
     if (NextState) {
         changeState(NextState);
-        NextState = 0;
+        NextState = kLessonStateNull;
     }
     if (PreviousState != State) {
         if (PreviousHandler) {
@@ -560,9 +556,10 @@ void cLessonMan::update()
 
 INCLUDE_ASM("main/lessonman", setNextState__10cLessonMani);
 #ifdef SKIP_ASM
+// Asks for a state at the next update; leaving takes the lesson's overlay away at once.
 void cLessonMan::setNextState(int state)
 {
-    if (state == 7) {
+    if (state == kLessonStateExit) {
         gApplication.getGame()->OverlayMan->hideOverlay(kOverlayLesson, -1);
     }
     NextState = state;
@@ -571,6 +568,7 @@ void cLessonMan::setNextState(int state)
 
 INCLUDE_ASM("main/lessonman", changeState__10cLessonMani);
 #ifdef SKIP_ASM
+// Goes to a state now, with its handler. The number must be one of tLessonState's.
 void cLessonMan::changeState(int state)
 {
     if (state == State) {
@@ -579,37 +577,37 @@ void cLessonMan::changeState(int state)
     PreviousState = State;
     PreviousHandler = CurrentHandler;
     switch (state) {
-    case 1:
-        State = 1;
+    case kLessonStateInit:
+        State = kLessonStateInit;
         CurrentHandler = &InitHandler;
         break;
-    case 2:
-        State = 2;
+    case kLessonStateIntro:
+        State = kLessonStateIntro;
         CurrentHandler = &IntroHandler;
         break;
-    case 3:
-        State = 3;
+    case kLessonStateStart:
+        State = kLessonStateStart;
         CurrentHandler = &StartHandler;
         break;
-    case 4:
-        State = 4;
+    case kLessonStateWait:
+        State = kLessonStateWait;
         CurrentHandler = &WaitHandler;
         break;
-    case 5:
-        State = 5;
+    case kLessonStatePractice:
+        State = kLessonStatePractice;
         CurrentHandler = &PracticeHandler;
         break;
-    case 6:
-        State = 6;
+    case kLessonStateEnd:
+        State = kLessonStateEnd;
         CurrentHandler = &EndHandler;
         break;
-    case 7:
-        State = 7;
+    case kLessonStateExit:
+        State = kLessonStateExit;
         CurrentHandler = &ExitHandler;
         break;
     default:
         CurrentHandler = 0;
-        State = 0;
+        State = kLessonStateNull;
         break;
     }
     ASSERT(CurrentHandler);
@@ -618,9 +616,10 @@ void cLessonMan::changeState(int state)
 
 INCLUDE_ASM("main/lessonman", render__10cLessonMan);
 #ifdef SKIP_ASM
+// Draws the rider in a small view in the corner of the screen, with a light of his own.
 void cLessonMan::render()
 {
-    if (Unknown3C) {
+    if (IsRiderShown) {
         float width = gPS2GraphicsMan.FrameWidth;
         float height = gPS2GraphicsMan.FrameHeight;
         gGraphicsMan.pushView();
@@ -629,11 +628,11 @@ void cLessonMan::render()
         lessonManSetViewportPerspective(&gGraphicsMan, 0.37021636962890625f, 10.0f, 100000.0f);
         gGraphicsMan.pushMatrix();
         t4Vector vector(73.99202728271484f, 8.805580139160156f, 121.15090942382812f, 1.0f);
-        func_001BD328(&gGraphicsMan, vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
+        setViewFromAngles(&gGraphicsMan, vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
         t4Matrix matrix;
         reinterpret_cast<tDrawMatrix*>(&matrix)->identity();
-        tLessonModelView* view = reinterpret_cast<tLessonModelView*>(Rider);
-        t3Vector offset = view->Scale * view->Offset;
+        tBlendedPose* pose = Rider->Model.Poses;
+        t3Vector offset = pose->Scale.Vector.X * pose->Position;
         vector.Vector.X = offset.Vector.X;
         vector.Vector.Y = offset.Vector.Y;
         vector.Vector.Z = offset.Vector.Z;
@@ -641,7 +640,7 @@ void cLessonMan::render()
         matrix.translate(vector);
         Rider->Model.poseBody(&matrix);
         Rider->Model.poseMeshes(2);
-        func_00131838(&gGraphicsMan);
+        lessonManApplyView(&gGraphicsMan);
         int layer = gGraphicsMan.getDrawLayer();
         gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
         gGraphicsMan.SetDrawLayer(3);
@@ -659,7 +658,7 @@ void cLessonMan::render()
         gGraphicsMan.popMatrix();
         PopViewport(&gGraphicsMan);
         gPS2GraphicsMan.SetVu1Program(0, 0);
-        func_00131838(&gGraphicsMan);
+        lessonManApplyView(&gGraphicsMan);
     }
 }
 
@@ -667,6 +666,7 @@ void cLessonMan::render()
 
 INCLUDE_ASM("main/lessonman", drawOverlay__10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Draws the lesson's part of its overlay for the state, and a question of the overlay on top.
 void cLessonMan::drawOverlay(cScreenOverlay* overlay)
 {
     if (gApplication.getGame()->OverlayMan->getPauseMenuOverlay()->Flags) {
@@ -676,22 +676,22 @@ void cLessonMan::drawOverlay(cScreenOverlay* overlay)
         return;
     }
     switch (State) {
-    case 2:
+    case kLessonStateIntro:
         drawIntro(this, overlay);
         break;
-    case 3:
+    case kLessonStateStart:
         drawStart(this, overlay);
         break;
-    case 4:
+    case kLessonStateWait:
         drawWait(this, overlay);
         break;
-    case 5:
+    case kLessonStatePractice:
         Cues.draw(overlay);
         break;
-    case 6:
+    case kLessonStateEnd:
         drawEnd(this, overlay);
         break;
-    case 7:
+    case kLessonStateExit:
         break;
     }
     if (backdrop()->MessageLines[0]) {
@@ -708,6 +708,7 @@ void cLessonMan::drawOverlay(cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", drawController__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Draws the controller while the player is on the course.
 void drawController(cLessonMan* man, cScreenOverlay* overlay)
 {
     if (gApplication.getGame()->OverlayMan->getPauseMenuOverlay()->Flags) {
@@ -717,15 +718,15 @@ void drawController(cLessonMan* man, cScreenOverlay* overlay)
         return;
     }
     switch (man->State) {
-    case 2:
-    case 3:
-    case 4:
+    case kLessonStateIntro:
+    case kLessonStateStart:
+    case kLessonStateWait:
         break;
-    case 5:
+    case kLessonStatePractice:
         man->Cues.draw(overlay);
         break;
-    case 6:
-    case 7:
+    case kLessonStateEnd:
+    case kLessonStateExit:
         break;
     }
 }
@@ -733,6 +734,7 @@ void drawController(cLessonMan* man, cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", drawLessonResults);
 #ifdef SKIP_ASM
+// Empty.
 extern "C" void drawLessonResults()
 {
 }
@@ -740,6 +742,7 @@ extern "C" void drawLessonResults()
 
 INCLUDE_ASM("main/lessonman", drawLessonBackdrop__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Draws the backdrop of the lesson's texts: the title, a line and the disc.
 void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay)
 {
     static_cast<cBackdropOverlay*>(overlay)->drawBackdrop();
@@ -757,6 +760,7 @@ void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", drawIntro__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Empty: the intro has no text.
 void drawIntro(cLessonMan* man, cScreenOverlay* overlay)
 {
 }
@@ -764,6 +768,7 @@ void drawIntro(cLessonMan* man, cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", drawStart__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Empty.
 void drawStart(cLessonMan* man, cScreenOverlay* overlay)
 {
 }
@@ -771,6 +776,7 @@ void drawStart(cLessonMan* man, cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", drawWait__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Draws the text before the lesson and its menu.
 void drawWait(cLessonMan* man, cScreenOverlay* overlay)
 {
     drawLessonBackdrop(man, overlay);
@@ -792,6 +798,7 @@ void drawWait(cLessonMan* man, cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", drawEnd__FP10cLessonManP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Draws the text after the lesson and its menu.
 void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
 {
     drawLessonBackdrop(man, overlay);
@@ -813,12 +820,13 @@ void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", drawMenu__FP10cLessonMan);
 #ifdef SKIP_ASM
+// Draws the menu's choices, as far left as the longest needs, unless a question is open.
 void drawMenu(cLessonMan* man)
 {
     if (!backdrop()->MessageLines[0]) {
         gGraphicsMan.SetDrawLayer(0xF);
         float x = 490.0f;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < kMaxLessonChoices; i++) {
             if (man->Choices[i]) {
                 float left = 640.0f - (man->Font->textExtent(man->Choices[i], 0, 1.0f) + 65.0f);
                 if (left < x) {
@@ -831,35 +839,36 @@ void drawMenu(cLessonMan* man)
             height = 65.0f;
         }
         gGraphicsMan.SetDrawLayer(0x10);
-        drawTitledList(backdrop(), 0, man->Choices, man->NumChoices, man->Selected, 0x58, x, 480.0f - height);
+        drawTitledList(backdrop(), 0, man->Choices, man->NumChoices, man->Selected, PICTURE_X, x, 480.0f - height);
     }
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", updateMenu__10cLessonMan);
 #ifdef SKIP_ASM
+// Moves the choice by the buttons just pressed and returns them; 0 while a question is open, whose yes leaves.
 int cLessonMan::updateMenu()
 {
     if (backdrop()->MessageLines[0]) {
         int answer = backdrop()->getMessageAnswer(-1);
-        if (answer == 0) {
+        if (answer == ANSWER_NONE) {
             return 0;
         }
-        if (answer == 2) {
+        if (answer == ANSWER_CANCEL) {
             return 0;
         }
-        gApplication.getGame()->LessonMan->setNextState(7);
+        gApplication.getGame()->LessonMan->setNextState(kLessonStateExit);
         return 0;
     }
     cPadDevice* pad = humanPlayer()->Input->Pad;
     int pressed = pad->Buttons & ~pad->LastButtons;
     pad->LastButtons |= pad->Buttons & pressed;
-    if (pressed & 1) {
+    if (pressed & PAD_DPAD_UP) {
         if (Selected > 0) {
             backdrop()->playMoveSound();
             Selected--;
         }
-    } else if (pressed & 2) {
+    } else if (pressed & PAD_DPAD_DOWN) {
         if (Selected < NumChoices - 1) {
             backdrop()->playMoveSound();
             Selected++;
@@ -871,11 +880,12 @@ int cLessonMan::updateMenu()
 
 INCLUDE_ASM("main/lessonman", clearWorld__10cLessonMan);
 #ifdef SKIP_ASM
+// Clears the course's objects and effects and puts the rider and the camera back.
 void cLessonMan::clearWorld()
 {
-    gBucketMan.purgeBucket(3);
-    gBucketMan.purgeBucket(0xD);
-    gBucketMan.purgeBucket(4);
+    gBucketMan.purgeBucket(kBucket_Objects);
+    gBucketMan.purgeBucket(kBucket_Dead);
+    gBucketMan.purgeBucket(kBucket_Emitters);
     resetWorld(gApplication.getGame()->AIWorld);
     gApplication.getGame()->LessonMan->resetPlayer();
     restartView(gApplication.getGame()->Views[0].Camera);
@@ -884,21 +894,23 @@ void cLessonMan::clearWorld()
 
 INCLUDE_ASM("main/lessonman", resetPlayer__10cLessonMan);
 #ifdef SKIP_ASM
+// Puts the player back on the start of his path.
 void cLessonMan::resetPlayer()
 {
-    tLessonPlayerView* player = humanPlayer();
+    cPlayer* player = humanPlayer();
     cPathSys* paths = &gPaths;
     cEventPath* first = paths->getMainPath();
     ASSERT(first);
     cAIPath* second = paths->getStartPath(0);
-    player->Rider->setPaths(first, second);
-    player->Rider->initAlways();
-    player->Rider->putAtLessonGate();
+    player->setPaths(first, second);
+    player->initAlways();
+    player->putAtLessonGate();
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", playCue__10cLessonMani);
 #ifdef SKIP_ASM
+// Starts a cue by the number a path event gives, which counts from 1.
 void cLessonMan::playCue(int cue)
 {
     Cues.playCue(cue - 1);
@@ -907,40 +919,44 @@ void cLessonMan::playCue(int cue)
 
 INCLUDE_ASM("main/lessonman", onFinishLine__10cLessonMan);
 #ifdef SKIP_ASM
+// Notes that the rider crossed the finish line.
 void cLessonMan::onFinishLine()
 {
-    if (!Unknown2DC) {
-        Unknown2E0 = 0.0f;
-        Unknown2DC = 1;
+    if (!IsFinished) {
+        FinishTime = 0.0f;
+        IsFinished = 1;
     }
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", setupLessonEndMenu__10cLessonMan);
 #ifdef SKIP_ASM
+// Sets the two choices for the end of the lesson: go on, or do it again.
 void cLessonMan::setupLessonEndMenu()
 {
     Selected = 0;
     NumChoices = 2;
     MEM_fill(Choices, 0, sizeof(Choices));
-    Choices[0] = getText(0x70);
-    Choices[1] = getText(0x72);
+    Choices[0] = getText(kOvOptionContinue);
+    Choices[1] = getText(kOvOptionRestart);
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", setupWaitMenu__10cLessonMan);
 #ifdef SKIP_ASM
+// Sets the one choice for the menu before the lesson.
 void cLessonMan::setupWaitMenu()
 {
     Selected = 0;
     NumChoices = 1;
     MEM_fill(Choices, 0, sizeof(Choices));
-    Choices[0] = getText(0x70);
+    Choices[0] = getText(kOvOptionContinue);
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", OnGainState__18cLessonInitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Empty.
 void cLessonInitHandler::OnGainState(cLessonMan& man)
 {
 }
@@ -948,6 +964,7 @@ void cLessonInitHandler::OnGainState(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnGainState__19cLessonIntroHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Starts the camera's flight and the greeting of the rider; Kaori has none and isn't shown.
 void cLessonIntroHandler::OnGainState(cLessonMan& man)
 {
     cBxCamera* camera = gApplication.getGame()->Views[0].Camera;
@@ -955,23 +972,23 @@ void cLessonIntroHandler::OnGainState(cLessonMan& man)
     man.stopCues();
     int clip;
     switch (characterOf(man.Rider)) {
-    case 3:
+    case kRiderMac:
     default:
-        clip = D_002C4118[BXrand() & 1];
+        clip = gMacIntroClips[BXrand() & 1];
         break;
-    case 4:
-        clip = D_002C4120[BXrand() & 1];
+    case kRiderMoby:
+        clip = gMobyIntroClips[BXrand() & 1];
         break;
-    case 6:
-        clip = D_002C4128[BXrand() & 1];
+    case kRiderJP:
+        clip = gJPIntroClips[BXrand() & 1];
         break;
-    case 2:
-        clip = D_002C4130[BXrand() & 1];
+    case kRiderJurgen:
+        clip = gJurgenIntroClips[BXrand() & 1];
         break;
     }
     man.Rider->RiderAnim->play(clip, 0, 5);
-    if (characterOf(man.Rider) != 1) {
-        man.Unknown3C = 1;
+    if (characterOf(man.Rider) != kRiderKaori) {
+        man.IsRiderShown = 1;
     }
     gApplication.getGame()->OverlayMan->showOverlay(kOverlayLesson, -1);
 }
@@ -979,19 +996,21 @@ void cLessonIntroHandler::OnGainState(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnUpdate__19cLessonIntroHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Plays the greeting, then goes on.
 void cLessonIntroHandler::OnUpdate(cLessonMan& man)
 {
     man.Rider->RiderAnim->updateAnimation(1.0f);
     man.Rider->RiderAnim->expireAnimation();
     if (playerOf(man.Rider)->isClipFinished()) {
-        man.Unknown3C = 0;
-        man.setNextState(3);
+        man.IsRiderShown = 0;
+        man.setNextState(kLessonStateStart);
     }
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", OnGainState__19cLessonStartHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Clears the cues.
 void cLessonStartHandler::OnGainState(cLessonMan& man)
 {
     man.Cues.Script.reset();
@@ -1001,16 +1020,18 @@ void cLessonStartHandler::OnGainState(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnUpdate__19cLessonStartHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Waits for the end of the camera's flight.
 void cLessonStartHandler::OnUpdate(cLessonMan& man)
 {
     if (!isScriptPlaying(gApplication.getGame()->Views[0].Camera)) {
-        man.setNextState(4);
+        man.setNextState(kLessonStateWait);
     }
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", OnGainState__18cLessonWaitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Opens the menu.
 void cLessonWaitHandler::OnGainState(cLessonMan& man)
 {
     man.setupWaitMenu();
@@ -1019,12 +1040,13 @@ void cLessonWaitHandler::OnGainState(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnUpdate__18cLessonWaitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// X starts the lesson.
 void cLessonWaitHandler::OnUpdate(cLessonMan& man)
 {
-    if (man.updateMenu() & 0x800) {
+    if (man.updateMenu() & PAD_X) {
         if (man.Selected == 0) {
             backdrop()->playConfirmSound();
-            man.setNextState(5);
+            man.setNextState(kLessonStatePractice);
         }
     }
 }
@@ -1032,6 +1054,7 @@ void cLessonWaitHandler::OnUpdate(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnGainState__22cLessonPracticeHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Swaps the text for the controller and starts the countdown.
 void cLessonPracticeHandler::OnGainState(cLessonMan& man)
 {
     gApplication.getGame()->OverlayMan->hideOverlay(kOverlayLesson, -1);
@@ -1042,42 +1065,43 @@ void cLessonPracticeHandler::OnGainState(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnUpdate__22cLessonPracticeHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Runs the cues; from the finish line on the rider in the corner cheers, and the lesson ends after 8 seconds.
 void cLessonPracticeHandler::OnUpdate(cLessonMan& man)
 {
     man.Cues.update();
-    if (man.Unknown2DC) {
-        if (man.Unknown2E0 == 0.0f) {
+    if (man.IsFinished) {
+        if (man.FinishTime == 0.0f) {
             int clip;
             switch (characterOf(man.Rider)) {
-            case 3:
+            case kRiderMac:
             default:
-                clip = D_002AA118[BXrand() % 3];
+                clip = kMacFinishClips[BXrand() % 3];
                 break;
-            case 4:
-                clip = D_002AA128[BXrand() % 3];
+            case kRiderMoby:
+                clip = kMobyFinishClips[BXrand() % 3];
                 break;
-            case 6:
-                clip = D_002AA138[BXrand() % 3];
+            case kRiderJP:
+                clip = kJPFinishClips[BXrand() % 3];
                 break;
-            case 2:
-                clip = D_002AA148[BXrand() % 3];
+            case kRiderJurgen:
+                clip = kJurgenFinishClips[BXrand() % 3];
                 break;
             }
             man.Rider->RiderAnim->play(clip, 0, 5);
-            if (characterOf(man.Rider) != 1) {
-                man.Unknown3C = 1;
+            if (characterOf(man.Rider) != kRiderKaori) {
+                man.IsRiderShown = 1;
             }
         } else if (playerOf(man.Rider)->isClipFinished()) {
-            man.Unknown3C = 0;
+            man.IsRiderShown = 0;
         } else {
             man.Rider->RiderAnim->updateAnimation(1.0f);
             man.Rider->RiderAnim->expireAnimation();
         }
-        man.Unknown2E0 += 1.0f / 60.0f;
-        if (man.Unknown2E0 >= 8.0f) {
+        man.FinishTime += 1.0f / 60.0f;
+        if (man.FinishTime >= 8.0f) {
             if (playerOf(man.Rider)->isClipFinished()) {
-                man.Unknown3C = 0;
-                man.setNextState(6);
+                man.IsRiderShown = 0;
+                man.setNextState(kLessonStateEnd);
             }
         }
     }
@@ -1086,6 +1110,7 @@ void cLessonPracticeHandler::OnUpdate(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnLoseState__22cLessonPracticeHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Empty.
 void cLessonPracticeHandler::OnLoseState(cLessonMan& man)
 {
 }
@@ -1093,6 +1118,7 @@ void cLessonPracticeHandler::OnLoseState(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnGainState__17cLessonEndHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Swaps the controller for the text, starts the camera of the end and opens the menu.
 void cLessonEndHandler::OnGainState(cLessonMan& man)
 {
     gApplication.getGame()->OverlayMan->showOverlay(kOverlayLesson, -1);
@@ -1100,26 +1126,27 @@ void cLessonEndHandler::OnGainState(cLessonMan& man)
     cBxCamera* camera = gApplication.getGame()->Views[0].Camera;
     camera->startScript("RaceEnd");
     gApplication.getGame()->AI->endLesson();
-    tLessonPlayerView* player = humanPlayer();
+    cPlayer* player = humanPlayer();
     player->Input->Pad->Key = 0;
-    player->Rider->doFinishEvent();
+    player->doFinishEvent();
     man.setupLessonEndMenu();
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", OnUpdate__17cLessonEndHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// X does the lesson again, or leaves for the track screen.
 void cLessonEndHandler::OnUpdate(cLessonMan& man)
 {
-    if (man.updateMenu() & 0x800) {
+    if (man.updateMenu() & PAD_X) {
         if (man.Selected == 1) {
             backdrop()->playConfirmSound();
             man.clearWorld();
             gApplication.getGame()->AI->setAIState(AIS_RestartLesson);
         } else if (man.Selected == 0) {
-            D_0027BC08[0] = 0x10;
+            gGameData.NextModule = kNext_TrackSelect;
             backdrop()->playConfirmSound();
-            gApplication.getGame()->LessonMan->setNextState(7);
+            gApplication.getGame()->LessonMan->setNextState(kLessonStateExit);
         }
     }
 }
@@ -1127,6 +1154,7 @@ void cLessonEndHandler::OnUpdate(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnGainState__18cLessonExitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Empty.
 void cLessonExitHandler::OnGainState(cLessonMan& man)
 {
 }
@@ -1134,6 +1162,7 @@ void cLessonExitHandler::OnGainState(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnUpdate__18cLessonExitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Leaves the race and takes the lesson's overlays away.
 void cLessonExitHandler::OnUpdate(cLessonMan& man)
 {
     gApplication.getGame()->IsLeaving = true;
@@ -1144,14 +1173,16 @@ void cLessonExitHandler::OnUpdate(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnGainState__21cRestartLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Starts the lesson again from its intro.
 void cRestartLessonHandler::OnGainState(cAI& ai)
 {
-    gApplication.getGame()->LessonMan->setNextState(2);
+    gApplication.getGame()->LessonMan->setNextState(kLessonStateIntro);
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", OnGainState__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Starts loading the lesson's animation banks.
 void cLoadLessonHandler::OnGainState(cAI& ai)
 {
     gAnimBankMan.streamLessonBanks();
@@ -1161,12 +1192,13 @@ void cLoadLessonHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", OnUpdate__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// When all is loaded, puts the player at the start and begins the lesson.
 void cLoadLessonHandler::OnUpdate(cAI& ai)
 {
     ai.updateModelLoad(0);
     if (ai.IsLoading == 0) {
         gApplication.getGame()->LessonMan->resetPlayer();
-        gApplication.getGame()->LessonMan->setNextState(2);
+        gApplication.getGame()->LessonMan->setNextState(kLessonStateIntro);
         ai.forceAIState(AIS_PreLesson);
     }
 }
@@ -1174,6 +1206,7 @@ void cLoadLessonHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", OnGainState__17cPreLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Empty.
 void cPreLessonHandler::OnGainState(cAI& ai)
 {
 }
@@ -1181,6 +1214,7 @@ void cPreLessonHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", OnUpdate__17cPreLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Empty: the lesson's manager starts the countdown itself.
 void cPreLessonHandler::OnUpdate(cAI& ai)
 {
 }
@@ -1188,6 +1222,7 @@ void cPreLessonHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", OnGainState__17cEndLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Lets go of the player's buttons.
 void cEndLessonHandler::OnGainState(cAI& ai)
 {
     humanPlayer()->Input->Pad->Key = 0;
@@ -1196,6 +1231,7 @@ void cEndLessonHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", OnUpdate__17cEndLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Counts the time.
 void cEndLessonHandler::OnUpdate(cAI& ai)
 {
     ai.EventTimer += 1.0f / 60.0f;
@@ -1204,17 +1240,19 @@ void cEndLessonHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", getText__10cLessonMani);
 #ifdef SKIP_ASM
+// The text with a number (a tTextId), in the game's language.
 const unsigned short* cLessonMan::getText(int id)
 {
     return reinterpret_cast<const unsigned short*>(getUnquotedString(id));
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", _GLOBAL_$I$func_0012F290__11tLessonAnim);
+INCLUDE_ASM("main/lessonman", _GLOBAL_$I$init__11tLessonAnim);
 
-INCLUDE_ASM("main/lessonman", func_001317F8);
+INCLUDE_ASM("main/lessonman", lessonManSetTexture);
 #ifdef SKIP_ASM
-extern "C" void func_001317F8(cGraphicsMan* graphics, int textureId, int context)
+// This file's copies of the graphics manager's inlines, up to lessonManApplyView; only the last is called.
+extern "C" void lessonManSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
         gPS2GraphicsMan.SetTexture(-1, context);
@@ -1224,25 +1262,28 @@ extern "C" void func_001317F8(cGraphicsMan* graphics, int textureId, int context
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131818);
+INCLUDE_ASM("main/lessonman", lessonManSetDrawLayer);
 #ifdef SKIP_ASM
-extern "C" void func_00131818(cGraphicsMan* graphics, int layer)
+// This file's copy of SetDrawLayer.
+extern "C" void lessonManSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
     gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131828);
+INCLUDE_ASM("main/lessonman", lessonManSetBlendMode);
 #ifdef SKIP_ASM
-extern "C" void func_00131828(cGraphicsMan* graphics, int value)
+// This file's copy of SetBlendMode.
+extern "C" void lessonManSetBlendMode(cGraphicsMan* graphics, int value)
 {
     gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131838);
+INCLUDE_ASM("main/lessonman", lessonManApplyView);
 #ifdef SKIP_ASM
-extern "C" void func_00131838(cGraphicsMan* graphics)
+// This file's copy of ApplyView: sends the view's matrix to the draw state.
+extern "C" void lessonManApplyView(cGraphicsMan* graphics)
 {
     gPS2GraphicsMan.ApplyView();
 }
@@ -1283,6 +1324,7 @@ extern "C" void PopViewport(cGraphicsMan* graphics)
 
 INCLUDE_ASM("main/lessonman", lessonManSetViewportPerspective);
 #ifdef SKIP_ASM
+// This file's copy of the setter of the view's perspective.
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar)
 {
     cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
@@ -1296,6 +1338,7 @@ extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fo
 
 INCLUDE_ASM("main/lessonman", SetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
+// Sets the rectangle of the view in use.
 void cGraphicsMan::SetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
@@ -1306,32 +1349,36 @@ void cGraphicsMan::SetViewportWindow(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131A00__10cLessonMani);
+INCLUDE_ASM("main/lessonman", showRider__10cLessonMani);
 #ifdef SKIP_ASM
-void cLessonMan::func_00131A00(int value)
+// Shows or hides the rider in the corner.
+void cLessonMan::showRider(int show)
 {
-    Unknown3C = value;
+    IsRiderShown = show;
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", getCharacter__10cLessonMan);
 #ifdef SKIP_ASM
+// Which rider is in the corner, a tGameRider.
 int cLessonMan::getCharacter()
 {
     return characterOf(Rider);
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131A18__10cLessonMan);
+INCLUDE_ASM("main/lessonman", isOffCourse__10cLessonMan);
 #ifdef SKIP_ASM
-int cLessonMan::func_00131A18()
+// Whether the player is not on the course.
+int cLessonMan::isOffCourse()
 {
-    return State != 5;
+    return State != kLessonStatePractice;
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", OnUpdate__18cLessonInitHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// Empty.
 void cLessonInitHandler::OnUpdate(cLessonMan& man)
 {
 }
@@ -1339,6 +1386,7 @@ void cLessonInitHandler::OnUpdate(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", OnLoseState__19cLessonStateHandlerR10cLessonMan);
 #ifdef SKIP_ASM
+// The default for the handlers without one: empty.
 void cLessonStateHandler::OnLoseState(cLessonMan& man)
 {
 }
@@ -1346,6 +1394,7 @@ void cLessonStateHandler::OnLoseState(cLessonMan& man)
 
 INCLUDE_ASM("main/lessonman", draw__11cLessonCuesP14cScreenOverlay);
 #ifdef SKIP_ASM
+// Draws the controller.
 void cLessonCues::draw(cScreenOverlay* overlay)
 {
     Script.draw(overlay);
@@ -1354,6 +1403,7 @@ void cLessonCues::draw(cScreenOverlay* overlay)
 
 INCLUDE_ASM("main/lessonman", update__11cLessonCues);
 #ifdef SKIP_ASM
+// Runs the cue's scripts.
 void cLessonCues::update()
 {
     Script.update();
@@ -1362,6 +1412,7 @@ void cLessonCues::update()
 
 INCLUDE_ASM("main/lessonman", _$_11cLessonCues);
 #ifdef SKIP_ASM
+// Empty.
 cLessonCues::~cLessonCues()
 {
 }
@@ -1369,6 +1420,7 @@ cLessonCues::~cLessonCues()
 
 INCLUDE_ASM("main/lessonman", _$_13cLessonScript);
 #ifdef SKIP_ASM
+// Empty.
 cLessonScript::~cLessonScript()
 {
 }
@@ -1376,24 +1428,27 @@ cLessonScript::~cLessonScript()
 
 INCLUDE_ASM("main/lessonman", playBackwards__14tLessonAnimSeti);
 #ifdef SKIP_ASM
+// Puts out one part of the controller.
 void tLessonAnimSet::playBackwards(int index)
 {
-    ASSERT(static_cast<unsigned int>(index) < 0x12 && Anims[index]);
+    ASSERT(static_cast<unsigned int>(index) < kNumLessonButtons && Anims[index]);
     Anims[index]->playBackwards();
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", play__14tLessonAnimSeti);
 #ifdef SKIP_ASM
+// Lights one part of the controller.
 void tLessonAnimSet::play(int index)
 {
-    ASSERT(static_cast<unsigned int>(index) < 0x12 && Anims[index]);
+    ASSERT(static_cast<unsigned int>(index) < kNumLessonButtons && Anims[index]);
     Anims[index]->play();
 }
 #endif
 
 INCLUDE_ASM("main/lessonman", OnUpdate__21cRestartLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Empty.
 void cRestartLessonHandler::OnUpdate(cAI& ai)
 {
 }
@@ -1401,6 +1456,7 @@ void cRestartLessonHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", OnLoseState__21cRestartLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Empty.
 void cRestartLessonHandler::OnLoseState(cAI& ai)
 {
 }
@@ -1408,6 +1464,7 @@ void cRestartLessonHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", OnLoseState__17cPreLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Empty.
 void cPreLessonHandler::OnLoseState(cAI& ai)
 {
 }
@@ -1415,6 +1472,7 @@ void cPreLessonHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", OnLoseState__18cLoadLessonHandlerR3cAI);
 #ifdef SKIP_ASM
+// Empty.
 void cLoadLessonHandler::OnLoseState(cAI& ai)
 {
 }
@@ -1422,6 +1480,7 @@ void cLoadLessonHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("main/lessonman", func_00131B60);
 #ifdef SKIP_ASM
+// Empty.
 extern "C" void func_00131B60()
 {
 }
@@ -1455,201 +1514,443 @@ struct tLessonAnimData {
     float Time;
     int Frames[8];
 };
-// The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tLessonAnimData D_00277BE8 = { 1, 38.0f, 37.0f, 0, 0.0f, 0, 0, 0.0f, { 136, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277C28 = { 1, 38.0f, 68.0f, 0, 0.0f, 0, 0, 0.0f, { 138, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277C68 = { 1, 22.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 135, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277CA8 = { 1, 51.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 137, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277CE8 = { 1, 179.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 127, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277D28 = { 1, 196.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 128, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277D68 = { 1, 216.0f, 54.0f, 0, 0.0f, 0, 0, 0.0f, { 129, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277DA8 = { 1, 196.0f, 75.0f, 0, 0.0f, 0, 0, 0.0f, { 130, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277DE8 = { 1, 192.0f, 12.0f, 0, 0.0f, 0, 0, 0.0f, { 139, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277E28 = { 1, 37.0f, 12.0f, 0, 0.0f, 0, 0, 0.0f, { 141, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277E68 = { 1, 194.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 140, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277EA8 = { 1, 38.0f, 31.0f, 0, 0.0f, 0, 0, 0.0f, { 142, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277EE8 = { 1, 71.0f, 68.0f, 0, 0.0f, 0, 0, 0.0f, { 132, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277F28 = { 1, 71.0f, 8e+01f, 0, 0.0f, 0, 0, 0.0f, { 134, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277F68 = { 1, 55.0f, 79.0f, 0, 0.0f, 0, 0, 0.0f, { 131, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277FA8 = { 1, 75.0f, 79.0f, 0, 0.0f, 0, 0, 0.0f, { 133, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00277FE8 = { 1, 95.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 143, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimData D_00278028 = { 1, 144.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 144, 0, 0, 0, 0, 0, 0, 0 } };
-
-tLessonAnimSet gLessonAnims = { 2e+01f, 2e+01f,
-                               { reinterpret_cast<tLessonAnim*>(&D_00277BE8),
-                                reinterpret_cast<tLessonAnim*>(&D_00277C28),
-reinterpret_cast<tLessonAnim*>(&D_00277C68), reinterpret_cast<tLessonAnim*>(&D_00277CA8),
-reinterpret_cast<tLessonAnim*>(&D_00277CE8), reinterpret_cast<tLessonAnim*>(&D_00277D28),
-reinterpret_cast<tLessonAnim*>(&D_00277D68), reinterpret_cast<tLessonAnim*>(&D_00277DA8),
-reinterpret_cast<tLessonAnim*>(&D_00277EE8), reinterpret_cast<tLessonAnim*>(&D_00277F28),
-reinterpret_cast<tLessonAnim*>(&D_00277F68), reinterpret_cast<tLessonAnim*>(&D_00277FA8),
-reinterpret_cast<tLessonAnim*>(&D_00277FE8), reinterpret_cast<tLessonAnim*>(&D_00278028),
-reinterpret_cast<tLessonAnim*>(&D_00277DE8), reinterpret_cast<tLessonAnim*>(&D_00277E28),
-reinterpret_cast<tLessonAnim*>(&D_00277E68), reinterpret_cast<tLessonAnim*>(&D_00277EA8) } };
-
-int D_002AA698[18] = {
-    0x500000, 0x800000, 5, 0x10000A, 0x300000, 0x12, 0x20000A, 0x300000, 0, 0x10000B, 0x300000, 0x12, 0x20000B,
-    0x300000, 0, 0x900000, 0x700000, 0x400000,
+// The lit parts of the controller: where each one is drawn, from the corner of the controller's picture.
+tLessonAnimData gLessonAnimUp = {
+    1, 38.0f, 37.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_DPAD_UP },
+};
+tLessonAnimData gLessonAnimDown = {
+    1, 38.0f, 68.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_DPAD_DOWN },
+};
+tLessonAnimData gLessonAnimLeft = {
+    1, 22.0f, 54.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_DPAD_LEFT },
+};
+tLessonAnimData gLessonAnimRight = {
+    1, 51.0f, 54.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_DPAD_RIGHT },
+};
+tLessonAnimData gLessonAnimSquare = {
+    1, 179.0f, 54.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_SQUARE },
+};
+tLessonAnimData gLessonAnimTriangle = {
+    1, 196.0f, 31.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_TRIANGLE },
+};
+tLessonAnimData gLessonAnimCircle = {
+    1, 216.0f, 54.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_CIRCLE },
+};
+tLessonAnimData gLessonAnimX = {
+    1, 196.0f, 75.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_X },
+};
+tLessonAnimData gLessonAnimShoulderRightUpper = {
+    1, 192.0f, 12.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { 139 },
+};
+tLessonAnimData gLessonAnimShoulderLeftUpper = {
+    1, 37.0f, 12.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { 141 },
+};
+tLessonAnimData gLessonAnimShoulderRightLower = {
+    1, 194.0f, 31.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { 140 },
+};
+tLessonAnimData gLessonAnimShoulderLeftLower = {
+    1, 38.0f, 31.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { 142 },
+};
+tLessonAnimData gLessonAnimStickUp = {
+    1, 71.0f, 68.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_STICK_UP },
+};
+tLessonAnimData gLessonAnimStickDown = {
+    1, 71.0f, 80.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_STICK_DOWN },
+};
+tLessonAnimData gLessonAnimStickLeft = {
+    1, 55.0f, 79.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_STICK_LEFT },
+};
+tLessonAnimData gLessonAnimStickRight = {
+    1, 75.0f, 79.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_STICK_RIGHT },
+};
+tLessonAnimData gLessonAnimSelect = {
+    1, 95.0f, 51.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_SELECT },
+};
+tLessonAnimData gLessonAnimStart = {
+    1, 144.0f, 51.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_START },
+};
+tLessonAnimSet gLessonAnims = {
+    20.0f,
+    20.0f,
+    {
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimUp),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimDown),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimLeft),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimRight),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimSquare),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimTriangle),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimCircle),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimX),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimStickUp),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimStickDown),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimStickLeft),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimStickRight),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimSelect),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimStart),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimShoulderRightUpper),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimShoulderLeftUpper),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimShoulderRightLower),
+        reinterpret_cast<tLessonAnim*>(&gLessonAnimShoulderLeftLower),
+    }
 };
 
-int D_002AA6E0[12] = {
-    0x500000, 0x800000, 5, 0x100008, 0x300000, 0x1E, 0x200008, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+// The picture scripts of the lines. The buttons light up and go out as the rider should press them.
+int gLessonScriptStickLeftRight[18] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Repeat, 5,
+        kLessonCmd_Show | kLessonButton_StickLeft,
+        kLessonCmd_Wait, 18,
+        kLessonCmd_Hide | kLessonButton_StickLeft,
+        kLessonCmd_Wait, 0,
+        kLessonCmd_Show | kLessonButton_StickRight,
+        kLessonCmd_Wait, 18,
+        kLessonCmd_Hide | kLessonButton_StickRight,
+        kLessonCmd_Wait, 0,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA710[14] = {
-    0x500000, 0x800000, 2, 0x100002, 0x100003, 0x300000, 0x1E, 0x200002, 0x200003, 0x300000, 0x1E, 0x900000,
-    0x700000, 0x400000,
+int gLessonScriptStickUp[12] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Repeat, 5,
+        kLessonCmd_Show | kLessonButton_StickUp,
+        kLessonCmd_Wait, 30,
+        kLessonCmd_Hide | kLessonButton_StickUp,
+        kLessonCmd_Wait, 30,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA748[12] = {
-    0x500000, 0x800000, 3, 0x100013, 0x300000, 0x1E, 0x200013, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+int gLessonScriptLeftAndRight[14] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Repeat, 2,
+        kLessonCmd_Show | kLessonButton_Left,
+        kLessonCmd_Show | kLessonButton_Right,
+        kLessonCmd_Wait, 30,
+        kLessonCmd_Hide | kLessonButton_Left,
+        kLessonCmd_Hide | kLessonButton_Right,
+        kLessonCmd_Wait, 30,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA778[12] = {
-    0x500000, 0x800000, 3, 0x100013, 0x300000, 0x78, 0x200013, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+int gLessonScriptTapX[12] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Repeat, 3,
+        kLessonCmd_Show | kLessonButton_XToo,
+        kLessonCmd_Wait, 30,
+        kLessonCmd_Hide | kLessonButton_XToo,
+        kLessonCmd_Wait, 30,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA7A8[18] = {
-    0x600000, 0x800000, 5, 0x10000E, 0x10000F, 0x100010, 0x100011, 0x300000, 0x1E, 0x20000E, 0x20000F, 0x200010,
-    0x200011, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+int gLessonScriptHoldX[12] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Repeat, 3,
+        kLessonCmd_Show | kLessonButton_XToo,
+        kLessonCmd_Wait, 120,
+        kLessonCmd_Hide | kLessonButton_XToo,
+        kLessonCmd_Wait, 30,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA7F0[25] = {
-    0x600000, 0x10000E, 0x300000, 0x78, 0x20000E, 0x300000, 0x1E, 0x100010, 0x10000F, 0x300000, 0x78, 0x200010,
-    0x20000F, 0x300000, 0x1E, 0x10000E, 0x100011, 0x300000, 0x78, 0x20000E, 0x200011, 0x300000, 0x1E, 0x700000,
-    0x400000,
+int gLessonScriptShoulders[18] = {
+    kLessonCmd_ShowControllerTop,
+    kLessonCmd_Repeat, 5,
+        kLessonCmd_Show | kLessonButton_ShoulderRightUpper,
+        kLessonCmd_Show | kLessonButton_ShoulderLeftUpper,
+        kLessonCmd_Show | kLessonButton_ShoulderRightLower,
+        kLessonCmd_Show | kLessonButton_ShoulderLeftLower,
+        kLessonCmd_Wait, 30,
+        kLessonCmd_Hide | kLessonButton_ShoulderRightUpper,
+        kLessonCmd_Hide | kLessonButton_ShoulderLeftUpper,
+        kLessonCmd_Hide | kLessonButton_ShoulderRightLower,
+        kLessonCmd_Hide | kLessonButton_ShoulderLeftLower,
+        kLessonCmd_Wait, 30,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA858[41] = {
-    0x600000, 0x10000E, 0x300000, 0x3C, 0x20000E, 0x300000, 0x1E, 0x100010, 0x10000F, 0x300000, 0x3C, 0x200010,
-    0x20000F, 0x300000, 0x1E, 0x10000E, 0x100011, 0x300000, 0x3C, 0x20000E, 0x200011, 0x300000, 0x1E, 0x10000E,
-    0x100010, 0x300000, 0x3C, 0x20000E, 0x200010, 0x300000, 0x1E, 0x10000F, 0x100011, 0x300000, 0x3C, 0x20000F,
-    0x200011, 0x300000, 0x1E, 0x700000, 0x400000,
+int gLessonScriptShoulderPairs3[25] = {
+    kLessonCmd_ShowControllerTop,
+    kLessonCmd_Show | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_ShoulderRightLower,
+    kLessonCmd_Show | kLessonButton_ShoulderLeftUpper,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_ShoulderRightLower,
+    kLessonCmd_Hide | kLessonButton_ShoulderLeftUpper,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Show | kLessonButton_ShoulderLeftLower,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Hide | kLessonButton_ShoulderLeftLower,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA900[23] = {
-    0x500000, 0x100013, 0x100002, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200002, 0x300000, 0x1E, 0x100013,
-    0x100003, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200003, 0x300000, 0x1E, 0x700000, 0x400000,
+int gLessonScriptShoulderPairs5[41] = {
+    kLessonCmd_ShowControllerTop,
+    kLessonCmd_Show | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Wait, 60,
+    kLessonCmd_Hide | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_ShoulderRightLower,
+    kLessonCmd_Show | kLessonButton_ShoulderLeftUpper,
+    kLessonCmd_Wait, 60,
+    kLessonCmd_Hide | kLessonButton_ShoulderRightLower,
+    kLessonCmd_Hide | kLessonButton_ShoulderLeftUpper,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Show | kLessonButton_ShoulderLeftLower,
+    kLessonCmd_Wait, 60,
+    kLessonCmd_Hide | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Hide | kLessonButton_ShoulderLeftLower,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Show | kLessonButton_ShoulderRightLower,
+    kLessonCmd_Wait, 60,
+    kLessonCmd_Hide | kLessonButton_ShoulderRightUpper,
+    kLessonCmd_Hide | kLessonButton_ShoulderRightLower,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_ShoulderLeftUpper,
+    kLessonCmd_Show | kLessonButton_ShoulderLeftLower,
+    kLessonCmd_Wait, 60,
+    kLessonCmd_Hide | kLessonButton_ShoulderLeftUpper,
+    kLessonCmd_Hide | kLessonButton_ShoulderLeftLower,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA960[23] = {
-    0x500000, 0x100013, 0x300000, 0x78, 0x200013, 0x100002, 0x300000, 0x78, 0x200002, 0x300000, 0x1E, 0x100013,
-    0x300000, 0x78, 0x200013, 0x100003, 0x300000, 0x78, 0x200003, 0x300000, 0x1E, 0x700000, 0x400000,
+int gLessonScriptXWithLeftRight[23] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Show | kLessonButton_XToo,
+    kLessonCmd_Show | kLessonButton_Left,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_XToo,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_Left,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_XToo,
+    kLessonCmd_Show | kLessonButton_Right,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_XToo,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_Right,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA9C0[12] = {
-    0x500000, 0x800000, 5, 0x100014, 0x300000, 0x1E, 0x200014, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+int gLessonScriptXThenLeftRight[23] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Show | kLessonButton_XToo,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_XToo,
+    kLessonCmd_Show | kLessonButton_Left,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_Left,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_XToo,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_XToo,
+    kLessonCmd_Show | kLessonButton_Right,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_Right,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AA9F0[23] = {
-    0x500000, 0x100013, 0x100000, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200000, 0x300000, 0x1E, 0x100013,
-    0x100001, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200001, 0x300000, 0x1E, 0x700000, 0x400000,
+int gLessonScriptTapSquare[12] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Repeat, 5,
+        kLessonCmd_Show | kLessonButton_SquareToo,
+        kLessonCmd_Wait, 30,
+        kLessonCmd_Hide | kLessonButton_SquareToo,
+        kLessonCmd_Wait, 30,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AAA50[18] = {
-    0x500000, 0x800000, 2, 0x100013, 0x100000, 0x100002, 0x300000, 0x78, 0x200013, 0x300000, 0x3C, 0x200000,
-    0x200002, 0x300000, 0x1E, 0x900000, 0x700000, 0x400000,
+int gLessonScriptXWithUpDown[23] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Show | kLessonButton_XToo,
+    kLessonCmd_Show | kLessonButton_Up,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_XToo,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_Up,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_XToo,
+    kLessonCmd_Show | kLessonButton_Down,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_XToo,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_Down,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AAA98[16] = {
-    0x500000, 0x800000, 2, 0x100013, 0x100001, 0x300000, 0x78, 0x200013, 0x300000, 0x78, 0x200001, 0x300000, 0x1E,
-    0x900000, 0x700000, 0x400000,
+int gLessonScriptXWithUpLeft[18] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Repeat, 2,
+        kLessonCmd_Show | kLessonButton_XToo,
+        kLessonCmd_Show | kLessonButton_Up,
+        kLessonCmd_Show | kLessonButton_Left,
+        kLessonCmd_Wait, 120,
+        kLessonCmd_Hide | kLessonButton_XToo,
+        kLessonCmd_Wait, 60,
+        kLessonCmd_Hide | kLessonButton_Up,
+        kLessonCmd_Hide | kLessonButton_Left,
+        kLessonCmd_Wait, 30,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002AAAD8[27] = {
-    0x500000, 0x100013, 0x100000, 0x300000, 0x78, 0x200013, 0x200000, 0x100002, 0x300000, 0x78, 0x200002, 0x300000,
-    0x1E, 0x100013, 0x100001, 0x300000, 0x78, 0x200013, 0x200001, 0x100003, 0x300000, 0x78, 0x200003, 0x300000,
-    0x1E, 0x700000, 0x400000,
+int gLessonScriptXWithDown[16] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Repeat, 2,
+        kLessonCmd_Show | kLessonButton_XToo,
+        kLessonCmd_Show | kLessonButton_Down,
+        kLessonCmd_Wait, 120,
+        kLessonCmd_Hide | kLessonButton_XToo,
+        kLessonCmd_Wait, 120,
+        kLessonCmd_Hide | kLessonButton_Down,
+        kLessonCmd_Wait, 30,
+    kLessonCmd_EndRepeat,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-int D_002C4140[1] = { 0x400000 };
-
-tLessonCue D_002AA308[3] = {
-    { 4, { D_002AA698, 0, 0, 0 } }, { 5, { D_002AA698, 0, 0, 0 } }, { 6, { D_002AA698, 0, 0, 0 } },
+int gLessonScriptXWithUpDownThenTurn[27] = {
+    kLessonCmd_ShowController,
+    kLessonCmd_Show | kLessonButton_XToo,
+    kLessonCmd_Show | kLessonButton_Up,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_XToo,
+    kLessonCmd_Hide | kLessonButton_Up,
+    kLessonCmd_Show | kLessonButton_Left,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_Left,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_Show | kLessonButton_XToo,
+    kLessonCmd_Show | kLessonButton_Down,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_XToo,
+    kLessonCmd_Hide | kLessonButton_Down,
+    kLessonCmd_Show | kLessonButton_Right,
+    kLessonCmd_Wait, 120,
+    kLessonCmd_Hide | kLessonButton_Right,
+    kLessonCmd_Wait, 30,
+    kLessonCmd_HideController,
+    kLessonCmd_End,
 };
 
-tLessonCue D_002AA348[5] = {
-    { 7, { D_002AA6E0, 0, 0, 0 } }, { 8, { D_002AA6E0, 0, 0, 0 } }, { 9, { D_002C4140, 0, 0, 0 } },
-    { 10, { D_002C4140, 0, 0, 0 } }, { 11, { D_002C4140, 0, 0, 0 } },
+int gLessonScriptNone[1] = {
+    kLessonCmd_End,
 };
 
-tLessonCue D_002AA3B0[5] = {
-    { 12, { D_002C4140, 0, 0, 0 } }, { 13, { D_002AA710, 0, 0, 0 } }, { 14, { D_002AA748, 0, 0, 0 } },
-    { 15, { D_002AA748, 0, 0, 0 } }, { 16, { D_002C4140, 0, 0, 0 } },
+// The lines of each cue: the speech and the picture script that goes with it.
+tLessonCue gLessonCue1Lines[3] = {
+    { 4, { gLessonScriptStickLeftRight, 0, 0, 0 } }, { 5, { gLessonScriptStickLeftRight, 0, 0, 0 } },
+{ 6, { gLessonScriptStickLeftRight, 0, 0, 0 } },
 };
 
-tLessonCue D_002AA418[1] = { { 17, { D_002AA710, 0, 0, 0 } } };
-
-tLessonCue D_002AA430[3] = {
-    { 18, { D_002AA748, 0, 0, 0 } }, { 19, { D_002AA778, 0, 0, 0 } }, { 20, { D_002AA778, 0, 0, 0 } },
+tLessonCue gLessonCue2Lines[5] = {
+    { 7, { gLessonScriptStickUp, 0, 0, 0 } }, { 8, { gLessonScriptStickUp, 0, 0, 0 } },
+{ 9, { gLessonScriptNone, 0, 0, 0 } },
+    { 10, { gLessonScriptNone, 0, 0, 0 } }, { 11, { gLessonScriptNone, 0, 0, 0 } },
 };
 
-tLessonCue D_002AA470[3] = {
-    { 21, { D_002AA7A8, 0, 0, 0 } }, { 22, { D_002AA7F0, 0, 0, 0 } }, { 23, { D_002AA858, 0, 0, 0 } },
+tLessonCue gLessonCue3Lines[5] = {
+    { 12, { gLessonScriptNone, 0, 0, 0 } }, { 13, { gLessonScriptLeftAndRight, 0, 0, 0 } },
+{ 14, { gLessonScriptTapX, 0, 0, 0 } },
+    { 15, { gLessonScriptTapX, 0, 0, 0 } }, { 16, { gLessonScriptNone, 0, 0, 0 } },
 };
 
-tLessonCue D_002AA4B0[7] = {
-    { 24, { D_002C4140, 0, 0, 0 } }, { 25, { D_002AA900, 0, 0, 0 } }, { 26, { D_002C4140, 0, 0, 0 } },
-    { 27, { D_002C4140, 0, 0, 0 } }, { 28, { D_002AA960, 0, 0, 0 } }, { 29, { D_002C4140, 0, 0, 0 } },
-    { 30, { D_002C4140, 0, 0, 0 } },
+tLessonCue gLessonCue4Lines[1] = { { 17, { gLessonScriptLeftAndRight, 0, 0, 0 } } };
+
+tLessonCue gLessonCue5Lines[3] = {
+    { 18, { gLessonScriptTapX, 0, 0, 0 } }, { 19, { gLessonScriptHoldX, 0, 0, 0 } },
+{ 20, { gLessonScriptHoldX, 0, 0, 0 } },
 };
 
-tLessonCue D_002AA540[4] = {
-    { 31, { D_002C4140, 0, 0, 0 } }, { 32, { D_002AA9C0, 0, 0, 0 } }, { 33, { D_002AA7A8, 0, 0, 0 } },
-    { 34, { D_002C4140, 0, 0, 0 } },
+tLessonCue gLessonCue6Lines[3] = {
+    { 21, { gLessonScriptShoulders, 0, 0, 0 } }, { 22, { gLessonScriptShoulderPairs3, 0, 0, 0 } },
+{ 23, { gLessonScriptShoulderPairs5, 0, 0, 0 } },
 };
 
-tLessonCue D_002AA590[4] = {
-    { 35, { D_002C4140, 0, 0, 0 } }, { 36, { D_002AAAD8, 0, 0, 0 } }, { 37, { D_002C4140, 0, 0, 0 } },
-    { 38, { D_002AA9F0, 0, 0, 0 } },
+tLessonCue gLessonCue7Lines[7] = {
+    { 24, { gLessonScriptNone, 0, 0, 0 } }, { 25, { gLessonScriptXWithLeftRight, 0, 0, 0 } },
+{ 26, { gLessonScriptNone, 0, 0, 0 } },
+    { 27, { gLessonScriptNone, 0, 0, 0 } }, { 28, { gLessonScriptXThenLeftRight, 0, 0, 0 } },
+{ 29, { gLessonScriptNone, 0, 0, 0 } },
+    { 30, { gLessonScriptNone, 0, 0, 0 } },
 };
 
-tLessonCue D_002AA5E0[2] = { { 39, { D_002AAA50, 0, 0, 0 } }, { 40, { D_002C4140, 0, 0, 0 } } };
-
-tLessonCue D_002AA608[2] = { { 41, { D_002AAA98, 0, 0, 0 } }, { 42, { D_002AA9F0, 0, 0, 0 } } };
-
-tLessonCue D_002AA630[5] = {
-    { 43, { D_002AAA50, 0, 0, 0 } }, { 44, { D_002AA7A8, 0, 0, 0 } }, { 45, { D_002C4140, 0, 0, 0 } },
-    { 46, { D_002C4140, 0, 0, 0 } }, { 47, { D_002C4140, 0, 0, 0 } },
+tLessonCue gLessonCue8Lines[4] = {
+    { 31, { gLessonScriptNone, 0, 0, 0 } }, { 32, { gLessonScriptTapSquare, 0, 0, 0 } },
+{ 33, { gLessonScriptShoulders, 0, 0, 0 } },
+    { 34, { gLessonScriptNone, 0, 0, 0 } },
 };
 
-// The lines and picture scripts of each cue.
-tLessonCueList kLessonCueLists[12] = {
-    { 3, D_002AA308 }, { 5, D_002AA348 }, { 5, D_002AA3B0 }, { 1, D_002AA418 }, { 3, D_002AA430 },
-    { 3, D_002AA470 }, { 7, D_002AA4B0 }, { 4, D_002AA540 }, { 4, D_002AA590 }, { 2, D_002AA5E0 },
-    { 2, D_002AA608 }, { 5, D_002AA630 },
+tLessonCue gLessonCue9Lines[4] = {
+    { 35, { gLessonScriptNone, 0, 0, 0 } }, { 36, { gLessonScriptXWithUpDownThenTurn, 0, 0, 0 } },
+{ 37, { gLessonScriptNone, 0, 0, 0 } },
+    { 38, { gLessonScriptXWithUpDown, 0, 0, 0 } },
+};
+
+tLessonCue gLessonCue10Lines[2] = { { 39, { gLessonScriptXWithUpLeft, 0, 0, 0 } },
+                                   { 40, { gLessonScriptNone, 0, 0, 0 } } };
+
+tLessonCue gLessonCue11Lines[2] = { { 41, { gLessonScriptXWithDown, 0, 0, 0 } },
+                                   { 42, { gLessonScriptXWithUpDown, 0, 0, 0 } } };
+
+tLessonCue gLessonCue12Lines[5] = {
+    { 43, { gLessonScriptXWithUpLeft, 0, 0, 0 } }, { 44, { gLessonScriptShoulders, 0, 0, 0 } },
+{ 45, { gLessonScriptNone, 0, 0, 0 } },
+    { 46, { gLessonScriptNone, 0, 0, 0 } }, { 47, { gLessonScriptNone, 0, 0, 0 } },
+};
+
+// The cues by their number, less one, in the path events.
+tLessonCueList kLessonCueLists[kNumLessonCues] = {
+    { 3, gLessonCue1Lines }, { 5, gLessonCue2Lines }, { 5, gLessonCue3Lines }, { 1, gLessonCue4Lines },
+{ 3, gLessonCue5Lines },
+    { 3, gLessonCue6Lines }, { 7, gLessonCue7Lines }, { 4, gLessonCue8Lines }, { 4, gLessonCue9Lines },
+{ 2, gLessonCue10Lines },
+    { 2, gLessonCue11Lines }, { 5, gLessonCue12Lines },
 };
 #endif
 
 #ifdef SKIP_ASM
-// The unit's small variables.
-int D_002C4118[2] = {0x193, 0x195};
-int D_002C4120[2] = {0x1A0, 0x1A1};
-int D_002C4128[2] = {0x196, 0x197};
-int D_002C4130[2] = {0x19B, 0x19C};
+// The clips he picks from at the start (animation ids without a known name).
+int gMacIntroClips[2] = { 403, 405 };
+int gMobyIntroClips[2] = { 416, 417 };
+int gJPIntroClips[2] = { 406, 407 };
+int gJurgenIntroClips[2] = { 411, 412 };
 #endif
 
 #ifdef SKIP_ASM
-// The clips the practice lessons pick from.
-const int D_002AA118[3] = { 402, 401, 404 };
-const int D_002AA128[3] = { 418, 419, 420 };
-const int D_002AA138[3] = { 408, 409, 410 };
-const int D_002AA148[3] = { 413, 414, 415 };
+// The clips the rider in the corner picks from at the finish (animation ids without a known name).
+const int kMacFinishClips[3] = { 402, 401, 404 };
+const int kMobyFinishClips[3] = { 418, 419, 420 };
+const int kJPFinishClips[3] = { 408, 409, 410 };
+const int kJurgenFinishClips[3] = { 413, 414, 415 };
 #endif

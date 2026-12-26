@@ -323,12 +323,13 @@ struct tRaceRoster {
     /* 0x280 */ int AIRandomSeed; // SSX Tricky's name
     // The heat in the low half, the course's place in the circuit in the high one (SSX Tricky's name)
     /* 0x284 */ int HeatAndCourse;
-    /* 0x288 */ char Unknown288[4];
+    /* 0x288 */ int CheckSum; // of all this, with 0 here, in a saved replay
     /* 0x28C */ int Difficulty; // a tDifficulty (SSX Tricky's name)
 };
 
 // A rider's statistics of a race (0x74 bytes): cRiderMetrix keeps them from its 0x60 on. Descriptive names,
-// from the text that the result screens show beside each.
+// from the text that the result screens show beside each; those from 0x1C to 0x40 and 0x64 are SSX Tricky's, from the
+// members of cRiderMetrix (ai/ridermetrix.cpp counts them).
 struct tRiderResult {
     /* 0x00 */ int SpinDegrees; // shown divided by 180
     /* 0x04 */ int FlipDegrees; // shown divided by 360
@@ -337,7 +338,16 @@ struct tRiderResult {
     /* 0x10 */ int TricksLanded;
     /* 0x14 */ int Resets;
     /* 0x18 */ int Wipeouts;
-    /* 0x1C */ char Unknown1C[0x28];
+    /* 0x1C */ int AwardPoints; // the points of the icons on the course, and how many of each icon
+    /* 0x20 */ int Awards500;
+    /* 0x24 */ int Awards2000;
+    /* 0x28 */ int Awards5000;
+    /* 0x2C */ int TimeBonuses1; // of one second
+    /* 0x30 */ int TimeBonuses5;
+    /* 0x34 */ int TimeBonuses10;
+    /* 0x38 */ int Multipliers2; // of twice the points
+    /* 0x3C */ int Multipliers3;
+    /* 0x40 */ int Multipliers5;
     /* 0x44 */ int Hits; // riders knocked down (evFrag), and times knocked down
     /* 0x48 */ int Falls;
     /* 0x4C */ float AirTime; // times in seconds
@@ -346,7 +356,7 @@ struct tRiderResult {
     /* 0x58 */ float LongestAir;
     /* 0x5C */ float SpeedSum; // divided by SpeedCount: the average speed shown
     /* 0x60 */ float SpeedCount;
-    /* 0x64 */ char Unknown64[4];
+    /* 0x64 */ int BestTrickPoints; // what the trick below scored
     /* 0x68 */ char TrickName[8]; // a tTrickNameDef: what gGenTrickName spells
     /* 0x70 */ int Score;
 };
@@ -375,7 +385,8 @@ struct tRiderDef {
 };
 extern tRiderDef gRiderRecords[];
 
-// Descriptive names: the ranks, by their texts (0x1A4 to 0x1C0), and the points of the circuit's medals that each needs.
+// Descriptive names: the ranks, by their texts (0x1A4 to 0x1C0), and the points of the circuit's medals that each
+// needs.
 enum tRank {
     kRank_Master = 0,
     kRank_Superstar = 1,
@@ -452,12 +463,17 @@ extern tVenueRecord gVenueRecords[];
 
 // Some of the options, offsets from the table's 0x4: retail reaches these from that address.
 struct tTableOptions {
-    /* 0x000 */ char Unknown000[0x73C];
+    /* 0x000 */ char Unknown000[0x738];
+    /* 0x738 */ int Widescreen;
     /* 0x73C */ int SplitHorizontal;
     /* 0x740 */ int PadConfigs[4];
-    /* 0x750 */ char Unknown750[0xC];
+    /* 0x750 */ char Unknown750[8];
+    /* 0x758 */ int Unknown758; // cGameData::Unknown0758: saved settings that have 0 here are not taken
     /* 0x75C */ int HUDDetail; // cGameData::HUDDetail
-    /* 0x760 */ float Brightness;
+    /* 0x760 */ float Brightness; // 0.5 for normal
+    /* 0x764 */ char Unknown764[0x126C - 0x764];
+    /* 0x126C */ int Checksum; // of a saved file, with 0 here
+    /* 0x1270 */ int Unknown1270;
 };
 
 // The part of the table from 0x714 (descriptive name; 0x5C bytes, to the course records).

@@ -18,8 +18,6 @@ char* readReplayNodeData(cBxReplayFrame* frame, cBxReplayFrame* frame2);
 // Writes a pointed-to value of a node to the replay.
 void writeReplayEmitterData(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);
 void writeReplayNodeData(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);
-// Saves what an entry of the game's reference table (the node at 0xE4 of a script node) holds.
-void func_00192F78(cBxReplayFrame* frame, cBxObjNode* node, tInstanceRecord* item, cBxReplayFrame* data);
 void writeReplayInstance(cBxReplayFrame* frame, tInstanceRecord* item, cBxReplayFrame* frame2);
 
 #endif /* OBJECT_NODEREPLAY_H */

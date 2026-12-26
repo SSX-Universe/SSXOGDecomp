@@ -586,7 +586,7 @@ INCLUDE_ASM("animation/animblend", writeToReplayFrame__13cSkelSequenceP14cBxRepl
 // Writes the sequence's first members to a replay, with a marker and their size.
 void cSkelSequence::writeToReplayFrame(cBxReplayFrame* data)
 {
-    StateMarker = 0xDEADBF19;
+    StateMarker = kStateMarker_SkelSequence;
     StateSize = 0x30;
     data->write(reinterpret_cast<char*>(this), 0x30);
 }

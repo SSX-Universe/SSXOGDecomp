@@ -1,38 +1,12 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "object/keyframeanim.h"
 #include "object/animobject.h"
 #include "bx/bxobjnode.h"
 #include "bxassert.h"
 #include "math/matrix.h"
 #include "realmem.h"
 #include "string.h"
-
-// One cubic segment of a channel (as Tricky's tAnimFrameSegment). Size 0x20.
-struct tAnimFrameSegment {
-    /* 0x00 */ float Coefficients[4];
-    /* 0x10 */ float Start;
-    /* 0x14 */ float End;
-    /* 0x18 */ char Unknown18[0x8];
-
-    bool checkTime(float time) const { return time >= Start && time < End; }
-    float getValue(float time) const
-    {
-        return ((Coefficients[0] * time + Coefficients[1]) * time + Coefficients[2]) * time + Coefficients[3];
-    }
-};
-
-// One channel: its segments. Size 0x8.
-struct tAnimFrameChannel {
-    /* 0x0 */ int NumSegments;
-    /* 0x4 */ tAnimFrameSegment* Segments;
-};
-
-// This game's animation record as far as the frame reads it (not Tricky's tAnimRecord).
-struct tAnimFrameRecord {
-    /* 0x00 */ char Unknown00[0x40];
-    /* 0x40 */ unsigned short ChannelMask; // scale 6-8, angles 3-5, position 0-2
-    /* 0x44 */ tAnimFrameChannel* Channels;
-};
 
 static inline void setIdentity(t4Matrix& m)
 {
@@ -55,18 +29,20 @@ static inline void setIdentity(t4Matrix& m)
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", __14cUnknown1D7DF0PC11tAnimRecordf);
+INCLUDE_ASM("object/keyframeanim", __14cMeshAnimFramePC11tAnimRecordf);
 #ifdef SKIP_ASM
-cUnknown1D7DF0::cUnknown1D7DF0(const tAnimRecord* record, float time)
+// A frame at a time of an animation.
+cMeshAnimFrame::cMeshAnimFrame(const tAnimRecord* record, float time)
 {
     init();
     evaluate(record, time);
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", init__14cUnknown1D7DF0);
+INCLUDE_ASM("object/keyframeanim", init__14cMeshAnimFrame);
 #ifdef SKIP_ASM
-void cUnknown1D7DF0::init()
+// Each channel starts at its first segment.
+void cMeshAnimFrame::init()
 {
     MEM_fill(Seg, 0, sizeof(Seg));
 }
@@ -74,7 +50,8 @@ void cUnknown1D7DF0::init()
 
 #ifdef SKIP_ASM
 // Descriptive names: whether a record has a channel, and a row set from a vector element by element.
-static inline int hasChannel(const tAnimFrameRecord* record, short bit) { return static_cast<short>(record->ChannelMask) & bit; }
+static inline int hasChannel(const tAnimRecord* record,
+                             short bit) { return static_cast<short>(record->ChannelMask) & bit; }
 static inline void putPosition(t4Matrix& m, const t4Vector& v)
 {
     m.Rows[3].Vector.X = v.Vector.X;
@@ -90,13 +67,12 @@ static inline void putRow(t4vect& row, const t4vect& v)
     row.Vector.W = v.Vector.W;
 }
 #endif
-INCLUDE_ASM("object/keyframeanim", evaluate__14cUnknown1D7DF0PC11tAnimRecordf);
+INCLUDE_ASM("object/keyframeanim", evaluate__14cMeshAnimFramePC11tAnimRecordf);
 #ifdef SKIP_ASM
 // Evaluates the animation at time into the frame matrix: scale, then turns about z, y and x, then position.
-void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
+void cMeshAnimFrame::evaluate(const tAnimRecord* record, float time)
 {
     ASSERT(time >= 0.5f);
-    const tAnimFrameRecord* record = reinterpret_cast<const tAnimFrameRecord*>(animRecord);
     const tAnimFrameChannel* channel = record->Channels;
     unsigned short bit = 1;
     int* seg = Seg;
@@ -142,19 +118,20 @@ void cUnknown1D7DF0::evaluate(const tAnimRecord* animRecord, float time)
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", transform__14cUnknown1D7DF0PC12tFrameMatrix);
+INCLUDE_ASM("object/keyframeanim", transform__14cMeshAnimFramePC12tFrameMatrix);
 #ifdef SKIP_ASM
-void cUnknown1D7DF0::transform(const tFrameMatrix* transform)
+// Puts another transform, such as the parent mesh's, in front of the frame's.
+void cMeshAnimFrame::transform(const tFrameMatrix* transform)
 {
     t4Matrix result = *reinterpret_cast<const t4Matrix*>(transform) * reinterpret_cast<t4Matrix&>(FrameMatrix);
     FrameMatrix = *reinterpret_cast<const tFrameMatrix*>(&result);
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", nextSegment__14cUnknown1D7DF0RiPC17tAnimFrameChannelf);
+INCLUDE_ASM("object/keyframeanim", nextSegment__14cMeshAnimFrameRiPC17tAnimFrameChannelf);
 #ifdef SKIP_ASM
 // Steps seg to the segment holding time (the next one, else a search from the start); returns it.
-tAnimFrameSegment* cUnknown1D7DF0::nextSegment(int& seg, const tAnimFrameChannel* channel, float time)
+tAnimFrameSegment* cMeshAnimFrame::nextSegment(int& seg, const tAnimFrameChannel* channel, float time)
 {
     tAnimFrameSegment* segment;
     seg++;
@@ -174,19 +151,21 @@ tAnimFrameSegment* cUnknown1D7DF0::nextSegment(int& seg, const tAnimFrameChannel
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", writeToReplayFrame__14cUnknown1D7DF0P14cBxReplayFrame);
+INCLUDE_ASM("object/keyframeanim", writeToReplayFrame__14cMeshAnimFrameP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cUnknown1D7DF0::writeToReplayFrame(cBxReplayFrame* data)
+// Saves the header and the segment numbers.
+void cMeshAnimFrame::writeToReplayFrame(cBxReplayFrame* data)
 {
-    StateMarker = 0xDEADBEF2;
+    StateMarker = kStateMarker_AnimFrame;
     StateSize = 0x2C;
     data->write(reinterpret_cast<const char*>(this), 0x2C);
 }
 #endif
 
-INCLUDE_ASM("object/keyframeanim", readFromReplayFrame__14cUnknown1D7DF0P14cBxReplayFrame);
+INCLUDE_ASM("object/keyframeanim", readFromReplayFrame__14cMeshAnimFrameP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cUnknown1D7DF0::readFromReplayFrame(cBxReplayFrame* data)
+// Reads them back.
+void cMeshAnimFrame::readFromReplayFrame(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x2C);
     ASSERT(StateSize == 0x2C);

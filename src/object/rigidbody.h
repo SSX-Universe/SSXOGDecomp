@@ -15,14 +15,13 @@ class cBxReplayFrame;
 
 // A rigid body's saved state (RTTI name). Size 0x90. Pose is SSX 3's name; Vel and AngVel are
 // descriptive names for SSX 3's V and W.
-// The header's size is 0x90 and its marker 0xDEADBF17 when written.
 class cRigidBodyState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float InvM;       // PSP name
     /* 0x0C */ t3Matrix InvMOI; // PSP name
     /* 0x30 */ tPose Pose;
-    /* 0x50 */ t4Vector BodyUnknown50; // the velocity times the mass
-    /* 0x60 */ t4Vector BodyUnknown60; // the angular velocity times the inertia
+    /* 0x50 */ t4Vector Momentum; // the velocity times the mass
+    /* 0x60 */ t4Vector AngMomentum; // the angular velocity times the inertia
     /* 0x70 */ t4Vector Vel;
     /* 0x80 */ t4Vector AngVel;
 };
@@ -48,30 +47,30 @@ public:
     void setM(float m) { InvM = 1.0f / m; }
     float getInvM() const { return InvM; }
     float getM() const { return InvM == 0.0f ? -1.0f : 1.0f / InvM; }
-    float getKineticEnergy() const { return Vel * BodyUnknown50 + AngVel * BodyUnknown60; }
+    float getKineticEnergy() const { return Vel * Momentum + AngVel * AngMomentum; }
     void setInvMOI(const t3Matrix& m) { InvMOI = m; }
     void setP(const t4Vector& p)
     {
-        BodyUnknown50 = p;
+        Momentum = p;
         Vel = p * InvM;
     }
     // This game's form (cRollerNode::update): the momentum's x, y and z go through a t3Vector.
     void setL(const t4Vector& l)
     {
-        BodyUnknown60 = l;
+        AngMomentum = l;
         AngVel = t4Vector(
-            InvMOI * t3Vector(BodyUnknown60.Vector.X, BodyUnknown60.Vector.Y, BodyUnknown60.Vector.Z), 0.0f);
+            InvMOI * t3Vector(AngMomentum.Vector.X, AngMomentum.Vector.Y, AngMomentum.Vector.Z), 0.0f);
     }
     void setV(const t4Vector& v)
     {
-        BodyUnknown50 = v / InvM;
+        Momentum = v / InvM;
         Vel = v;
     }
     // SSX 3's inline functions.
     // getInvMOI, getP and getW: descriptive names, after setInvMOI, setP and setW.
     const t3Matrix& getInvMOI() const { return InvMOI; }
-    const t4Vector& getP() const { return BodyUnknown50; }
-    const t4Vector& getL() const { return BodyUnknown60; }
+    const t4Vector& getP() const { return Momentum; }
+    const t4Vector& getL() const { return AngMomentum; }
     const t4Vector& getV() const { return Vel; }
     const t4Vector& getW() const { return AngVel; }
     // Descriptive name: the velocity of the body's point at p.

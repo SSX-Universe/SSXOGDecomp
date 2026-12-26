@@ -10,7 +10,6 @@ extern "C" {
 #endif
 
 int stricmp_(const char* a, const char* b);
-char* func_002FD7F0(const char* haystack, const char* needle); // strstr
 char* libc__strstr(const char* haystack, const char* needle);
 int libc__strcmp(const char* a, const char* b);
 char* libc__strcat(char* dest, const char* src);

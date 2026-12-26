@@ -60,8 +60,6 @@ public:
     cPatchGroupList();
     ~cPatchGroupList();
     void clear(); // empties it
-    tPS2TGroup* func_0025ECB8(int index);
-    void func_0025ECC8(tPS2TGroup* group); // adds one
 
     /* 0x000 */ tPS2TGroup* Groups[0xA2];
     /* 0x288 */ int Count;
@@ -76,15 +74,6 @@ public:
     cCourseData();
     ~cCourseData();
 
-    // The node of the grid the point is in, or 0; x and y are set to its cell, counted over the whole course.
-    tPS2INode* func_00260B18(const t4Vector& position, int* x, int* y);
-    tPS2INode* func_00260BA8(int x, int y);
-    tSphereTreeList* func_00260CA0(const tInstanceRecord* inst);
-    // The group's node at x and y, which are relative to the group's centre and kept inside the group.
-    tPS2INode* func_00260D08(const tPS2TGroup* group, float x, float y);
-    void func_0025C750(const tPatchRecord* patch, tAIFwdDiff** diff); // looks the patch up in FwdDiffCache
-    void func_00260F90(); // empties the list at 0x3C
-    void func_00260F98(tPS2TGroup* group); // adds to it
 
     // The resolver (its tables are in RefMan).
     /* 0x00 */ cCourseResolve Resolver;

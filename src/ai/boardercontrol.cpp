@@ -328,7 +328,7 @@ void cBoarder::playPunchAnim(int left, int right)
     }
     if (state != kExtraAnim_None) {
         cRiderAnim* player = RiderAnim;
-        player->CurrentAnimID = removeCategory6Clips(&player->List);
+        player->CurrentAnimID = removeExtraClips(&player->List);
         ExtraAnim = kExtraAnim_None;
     }
     RiderAnim->GraftingMask = 0x1FFE;

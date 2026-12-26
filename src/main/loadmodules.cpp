@@ -41,19 +41,19 @@ static inline void setTintAlpha(cGraphicsMan*, float alpha)
     gPS2GraphicsMan.RGBAScale[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
 }
 #endif
-// (unnamed) Asked whether the game was finished: the rider screen then shows data/textures/congrats.ssh.
 #include "main/gametable.h"
 extern cGameData gGameData;
 
 // The pictures of the track screen.
-extern const char* const D_002BDB10[9];
+extern const char* const kTrackLoadPictures[kNumTrackPictures];
 
 // The riders' pictures and the string ids of the track screen's 70 tips.
-extern const char* const D_002BD938[8];
-extern int D_002BDB38[70];
+extern const char* const kRiderLoadPictures[8];
+extern int kLoadTips[kNumLoadTips];
 
 INCLUDE_ASM("main/loadmodules", __11cLoadModule);
 #ifdef SKIP_ASM
+// Empty.
 cLoadModule::cLoadModule()
 {
 }
@@ -61,6 +61,7 @@ cLoadModule::cLoadModule()
 
 INCLUDE_ASM("main/loadmodules", _$_11cLoadModule);
 #ifdef SKIP_ASM
+// Empty.
 cLoadModule::~cLoadModule()
 {
 }
@@ -68,6 +69,7 @@ cLoadModule::~cLoadModule()
 
 INCLUDE_ASM("main/loadmodules", show__11cLoadModule);
 #ifdef SKIP_ASM
+// From now on the vertical blank's thread draws the screen.
 void cLoadModule::show()
 {
     gGraphicsMan.ModuleUploadTextures();
@@ -80,6 +82,7 @@ void cLoadModule::show()
 
 INCLUDE_ASM("main/loadmodules", hide__11cLoadModule);
 #ifdef SKIP_ASM
+// Lets the screen end in its own way, then stops drawing it and frees its textures.
 void cLoadModule::hide()
 {
     onHide();
@@ -93,6 +96,7 @@ void cLoadModule::hide()
 
 INCLUDE_ASM("main/loadmodules", drawCurrentModule__11cLoadModule);
 #ifdef SKIP_ASM
+// Called by the thread: draws the screen that is shown, if there is one.
 void cLoadModule::drawCurrentModule()
 {
     cLoadModule* module = gpLoadModule;
@@ -104,21 +108,22 @@ void cLoadModule::drawCurrentModule()
 
 INCLUDE_ASM("main/loadmodules", onHide__11cLoadModule);
 #ifdef SKIP_ASM
+// Nothing to wait for.
 void cLoadModule::onHide()
 {
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", __14cUnknown216900);
+INCLUDE_ASM("main/loadmodules", __11cLoadScreen);
 #ifdef SKIP_ASM
 // Makes the font and the two fade colours, clears the screen to black and loads the turning picture and the font.
-cUnknown216900::cUnknown216900()
+cLoadScreen::cLoadScreen()
 {
-    Unknown44 = 0;
+    FadingIn = 0;
     Fade = 1.0f;
-    Unknown3C = 0.0f;
-    Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    Seconds = 0.0f;
+    FadeOutColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    FadeInColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     setTintAlpha(&gGraphicsMan, 1.0f);
     tRGB clear(0.0f, 0.0f, 0.0f);
     setClearColour(clear);
@@ -134,22 +139,23 @@ cUnknown216900::cUnknown216900()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", _$_14cUnknown216900);
+INCLUDE_ASM("main/loadmodules", _$_11cLoadScreen);
 #ifdef SKIP_ASM
-cUnknown216900::~cUnknown216900()
+// Frees the font.
+cLoadScreen::~cLoadScreen()
 {
     Font.purge();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", draw__14cUnknown216900);
+INCLUDE_ASM("main/loadmodules", draw__11cLoadScreen);
 #ifdef SKIP_ASM
 // One frame, from the vertical-blank handler: moves the fade, then draws the background, the text, the bar and the
 // fade over them if the drawing can be taken over.
-void cUnknown216900::draw()
+void cLoadScreen::draw()
 {
-    Unknown3C += 1.0f / 60.0f;
-    if (Unknown44 != 0) {
+    Seconds += 1.0f / 60.0f;
+    if (FadingIn != 0) {
         Fade += 8.0f / 60.0f;
         if (Fade > 1.0f) {
             Fade = 1.0f;
@@ -174,13 +180,13 @@ void cUnknown216900::draw()
         drawColour->G = 1.0f;
         drawColour->B = 1.0f;
         Font.textShadowed(560.0f, 440.0f, "Loading...");
-        drawTurningPicture(Unknown3C * (EA::Math::kPi / 2.0f));
+        drawTurningPicture(Seconds * (EA::Math::kPi / 2.0f));
         if (Fade > 0.0f) {
-            gGraphicsMan.SetDrawLayer(0x13);
+            gGraphicsMan.SetDrawLayer(19);
             gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-            const tARGB* colour = &Unknown48;
-            if (Unknown44 != 0) {
-                colour = &Unknown58;
+            const tARGB* colour = &FadeOutColour;
+            if (FadingIn != 0) {
+                colour = &FadeInColour;
             }
             float alpha = Fade;
             float r = colour->R;
@@ -198,20 +204,21 @@ void cUnknown216900::draw()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", onHide__14cUnknown216900);
+INCLUDE_ASM("main/loadmodules", onHide__11cLoadScreen);
 #ifdef SKIP_ASM
-void cUnknown216900::onHide()
+// Waits until the colour covers the screen.
+void cLoadScreen::onHide()
 {
-    Unknown44 = 1;
+    FadingIn = 1;
     while (Fade != 1.0f) {
     }
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", drawTurningPicture__14cUnknown216900f);
+INCLUDE_ASM("main/loadmodules", drawTurningPicture__11cLoadScreenf);
 #ifdef SKIP_ASM
 // Draws the picture that turns, as wide as the angle's cosine, over its shadow.
-void cUnknown216900::drawTurningPicture(float angle)
+void cLoadScreen::drawTurningPicture(float angle)
 {
     float top = 113.0f / 255.0f;
     float bottom = 204.0f / 255.0f;
@@ -230,29 +237,32 @@ void cUnknown216900::drawTurningPicture(float angle)
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", __14cUnknown216FF8);
+INCLUDE_ASM("main/loadmodules", __10cFirstLoad);
 #ifdef SKIP_ASM
-cUnknown216FF8::cUnknown216FF8()
+// Loads the picture and shows the screen.
+cFirstLoad::cFirstLoad()
 {
     void* file = REAL__loadfileadr_("data/textures/load.ssh", 0);
     Background = gGraphicsMan.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
-    Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    FadeOutColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    FadeInColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     show();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", _$_14cUnknown216FF8);
+INCLUDE_ASM("main/loadmodules", _$_10cFirstLoad);
 #ifdef SKIP_ASM
-cUnknown216FF8::~cUnknown216FF8()
+// Empty; the base class has its own.
+cFirstLoad::~cFirstLoad()
 {
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown216FF8);
+INCLUDE_ASM("main/loadmodules", drawBackground__10cFirstLoad);
 #ifdef SKIP_ASM
-void cUnknown216FF8::drawBackground()
+// Draws the picture over the whole screen.
+void cFirstLoad::drawBackground()
 {
     gGraphicsMan.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
@@ -262,107 +272,112 @@ void cUnknown216FF8::drawBackground()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", __14cUnknown2171B0i);
+INCLUDE_ASM("main/loadmodules", __10cTrackLoadi);
 #ifdef SKIP_ASM
-cUnknown2171B0::cUnknown2171B0(int track)
+// Loads the track's picture and shows the screen, with a tip on it.
+cTrackLoad::cTrackLoad(int track)
 {
     gpBXAudio->LoadLoadingScreenBank();
     Track = track;
     switch (track) {
-    case 0:
+    case kVenueSnowdream:
     default:
-        Picture = 0;
+        Picture = kTrackPicture_Snowdream;
         break;
-    case 5:
-        Picture = 1;
+    case kVenueElysiumAlps:
+        Picture = kTrackPicture_Elysium;
         break;
-    case 4:
-        Picture = 2;
+    case kVenueTokyoMegaplex:
+        Picture = kTrackPicture_Megaplex;
         break;
-    case 1:
-        Picture = 3;
+    case kVenueMesablanca:
+        Picture = kTrackPicture_Mesablanca;
         break;
-    case 6:
-        Picture = 4;
+    case kVenueAlohaIceJam:
+        Picture = kTrackPicture_AlohaIceJam;
         break;
-    case 8:
-        Picture = 5;
+    case kVenueMerquryCity:
+        Picture = kTrackPicture_Merqury;
         break;
-    case 3:
-        Picture = 6;
+    case kVenuePipedream:
+        Picture = kTrackPicture_Pipedream;
         break;
-    case 9:
-        Picture = 7;
+    case kVenueUntracked:
+        Picture = kTrackPicture_Untracked;
         break;
-    case 10:
-        Picture = 8;
+    case kVenueWarmUp:
+        Picture = kTrackPicture_WarmUp;
         break;
     }
-    ASSERT(static_cast<unsigned int>(Picture) < 9);
-    void* file = REAL__loadfileadr_(D_002BDB10[Picture], 0);
+    ASSERT(static_cast<unsigned int>(Picture) < kNumTrackPictures);
+    void* file = REAL__loadfileadr_(kTrackLoadPictures[Picture], 0);
     Background = gGraphicsMan.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Text.setFont(&Font);
     Text.setRect(200.0f, 192.0f, 340.0f, 248.0f);
-    Text.setUnknown1420(0, 0, 1);
+    Text.setStyle(0, 0, 1);
     Text.setScale(1.25f, 1.25f);
     if (gShowTrackTips == 0) {
         Text.addText(gGameData.getNextTip());
     } else {
-        Unknown14C0 = 0.0f;
-        Unknown14C4 = 0;
+        TipSeconds = 0.0f;
+        Tip = 0;
         Text.addText(
-            LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&gApplication)->TextTable, D_002BDB38[Unknown14C4]));
+            LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&gApplication)->TextTable, kLoadTips[Tip]));
     }
-    Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    FadeOutColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    FadeInColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     show();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", _$_14cUnknown2171B0);
+INCLUDE_ASM("main/loadmodules", _$_10cTrackLoad);
 #ifdef SKIP_ASM
-cUnknown2171B0::~cUnknown2171B0()
+// Unloads the sounds.
+cTrackLoad::~cTrackLoad()
 {
     gpBXAudio->UnloadLoadingScreenBank();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", draw__14cUnknown2171B0);
+INCLUDE_ASM("main/loadmodules", draw__10cTrackLoad);
 #ifdef SKIP_ASM
-void cUnknown2171B0::draw()
+// The next tip after four seconds, if all are shown in turn.
+void cTrackLoad::draw()
 {
-    cUnknown216900::draw();
+    cLoadScreen::draw();
     if (gShowTrackTips != 0) {
-        Unknown14C0 += 1.0f / 60.0f;
-        if (Unknown14C0 > 4.0f) {
-            Unknown14C0 = 0.0f;
-            Unknown14C4++;
-            if (Unknown14C4 < 70) {
+        TipSeconds += 1.0f / 60.0f;
+        if (TipSeconds > 4.0f) {
+            TipSeconds = 0.0f;
+            Tip++;
+            if (Tip < kNumLoadTips) {
                 Text.clearText();
                 Text.addText(
-                    LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&gApplication)->TextTable, D_002BDB38[Unknown14C4]));
+                    LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&gApplication)->TextTable, kLoadTips[Tip]));
             }
         }
     }
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", onHide__14cUnknown2171B0);
+INCLUDE_ASM("main/loadmodules", onHide__10cTrackLoad);
 #ifdef SKIP_ASM
-void cUnknown2171B0::onHide()
+// With all tips in turn, waits for the last of them.
+void cTrackLoad::onHide()
 {
     if (gShowTrackTips != 0) {
-        while (Unknown14C4 < 70) {
+        while (Tip < kNumLoadTips) {
         }
     }
-    cUnknown216900::onHide();
+    cLoadScreen::onHide();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown2171B0);
+INCLUDE_ASM("main/loadmodules", drawBackground__10cTrackLoad);
 #ifdef SKIP_ASM
-void cUnknown2171B0::drawBackground()
+// Draws the picture and the tip.
+void cTrackLoad::drawBackground()
 {
     gGraphicsMan.BoarderRenderSetTexture(Background, 1);
     gGraphicsMan.SetTextureClamp(1);
@@ -373,35 +388,39 @@ void cUnknown2171B0::drawBackground()
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", __14cUnknown217618i);
+INCLUDE_ASM("main/loadmodules", __13cFrontEndLoadi);
 #ifdef SKIP_ASM
-cUnknown217618::cUnknown217618(int rider)
+// Loads the rider's picture, or congratulations if the first player has points to give to his rider, and shows the
+// screen.
+cFrontEndLoad::cFrontEndLoad(int rider)
 {
     ASSERT(static_cast<unsigned int>(rider) < 8);
     void* file;
     if (gGameData.getPoints(0)) {
         file = REAL__loadfileadr_("data/textures/congrats.ssh", 0);
     } else {
-        file = REAL__loadfileadr_(D_002BD938[rider], 0);
+        file = REAL__loadfileadr_(kRiderLoadPictures[rider], 0);
     }
     Background = gGraphicsMan.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
-    Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    Unknown58 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
+    FadeOutColour = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
+    FadeInColour = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
     show();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", _$_14cUnknown217618);
+INCLUDE_ASM("main/loadmodules", _$_13cFrontEndLoad);
 #ifdef SKIP_ASM
-cUnknown217618::~cUnknown217618()
+// Empty; the base class has its own.
+cFrontEndLoad::~cFrontEndLoad()
 {
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown217618);
+INCLUDE_ASM("main/loadmodules", drawBackground__13cFrontEndLoad);
 #ifdef SKIP_ASM
-void cUnknown217618::drawBackground()
+// Draws the picture over the whole screen.
+void cFrontEndLoad::drawBackground()
 {
     gGraphicsMan.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
@@ -414,6 +433,7 @@ void cUnknown217618::drawBackground()
 // This file's copies of the graphics manager's inline functions.
 INCLUDE_ASM("main/loadmodules", loadModulesPurgeTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
+// As the comment above says.
 void cGraphicsMan::loadModulesPurgeTextures()
 {
     gPS2GraphicsMan.PurgeTextures();
@@ -422,6 +442,7 @@ void cGraphicsMan::loadModulesPurgeTextures()
 
 INCLUDE_ASM("main/loadmodules", loadModulesUploadTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::loadModulesUploadTextures()
 {
     gPS2GraphicsMan.UploadTextures();
@@ -430,6 +451,7 @@ void cGraphicsMan::loadModulesUploadTextures()
 
 INCLUDE_ASM("main/loadmodules", loadModulesInitTextures__12cGraphicsMani);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::loadModulesInitTextures(int value)
 {
     gPS2GraphicsMan.InitTextures(value);
@@ -438,6 +460,7 @@ void cGraphicsMan::loadModulesInitTextures(int value)
 
 INCLUDE_ASM("main/loadmodules", loadModulesSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::loadModulesSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
@@ -450,6 +473,7 @@ void cGraphicsMan::loadModulesSetTexture(int textureId, int context)
 
 INCLUDE_ASM("main/loadmodules", loadModulesSetTextureClamp__12cGraphicsMani);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::loadModulesSetTextureClamp(int value)
 {
     gPS2GraphicsMan.SetTextureClamp(value, 1);
@@ -458,6 +482,7 @@ void cGraphicsMan::loadModulesSetTextureClamp(int value)
 
 INCLUDE_ASM("main/loadmodules", loadModulesSetDrawLayer__12cGraphicsMani);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::loadModulesSetDrawLayer(int layer)
 {
     gPS2GraphicsMan.SetDrawLayer(layer);
@@ -467,6 +492,7 @@ void cGraphicsMan::loadModulesSetDrawLayer(int layer)
 // The copy of the function that sets the view's rectangle (0x1319B0 is the one called).
 INCLUDE_ASM("main/loadmodules", loadModulesSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::loadModulesSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
@@ -479,6 +505,7 @@ void cGraphicsMan::loadModulesSetViewportWindow(float x, float y, float w, float
 
 INCLUDE_ASM("main/loadmodules", loadModulesDrawFrame__12cGraphicsMan);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::loadModulesDrawFrame()
 {
     gPS2GraphicsMan.DrawFrame();
@@ -502,7 +529,7 @@ void loadModulesFreeBlock(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_002BDB38[70] = {
+int kLoadTips[kNumLoadTips] = {
     491, 507, 514, 502, 511, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534,
     517, 509, 508, 506, 504, 535, 488, 543, 501, 503, 536, 538, 539, 540, 541, 542, 544, 512, 515, 505, 510, 513,
     516, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 492, 493, 494, 495, 496, 497,
@@ -518,7 +545,7 @@ cLoadModule* volatile gpLoadModule = 0;
 
 #ifdef SKIP_ASM
 // The riders' textures.
-const char* const D_002BD938[8] = {
+const char* const kRiderLoadPictures[8] = {
     "data/textures/hiro.ssh",
     "data/textures/kaori.ssh",
     "data/textures/jurgen.ssh",
@@ -529,7 +556,7 @@ const char* const D_002BD938[8] = {
     "data/textures/elise.ssh",
 };
 // The courses' pictures.
-const char* const D_002BDB10[9] = {
+const char* const kTrackLoadPictures[kNumTrackPictures] = {
     "data/textures/snow.ssh",
     "data/textures/elys.ssh",
     "data/textures/mega.ssh",

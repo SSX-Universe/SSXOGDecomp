@@ -994,7 +994,7 @@ void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
     setLightMats(&lights, t4Vector(1.0f, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                  t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
                  t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
-    drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&inst->UnknownC0),
+    drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&inst->Id),
                   reinterpret_cast<const t4Matrix*>(&matrix), &lights);
 }
 

@@ -14,25 +14,25 @@ void SetDepthMask(cPS2GraphicsMan*, int value, int one);
 class tUVScrollModel;
 class tWorldMaterial;
 // The model of an instance as these two draws read it (descriptive names).
-struct tUnknown1E8420Mesh {
+struct tCourseModelMesh {
     char Unknown00[0x1C];
-    int Unknown1C; // whether it has its own transform
+    int HasTransform; // whether it has its own transform
 };
-struct tUnknown1E8420Model {
+struct tCourseModel {
     int NumMeshes;
     int Flags;
     char Unknown08[4];
-    float Unknown0C;
+    float AnimLength; // 0 for a model that does not move
     char Unknown10[0x14];
-    tUnknown1E8420Mesh* Meshes[1];
+    tCourseModelMesh* Meshes[1];
 };
-struct tUnknown1E8420Entry {
-    tUnknown1E8420Model* Model;
+struct tCourseModelEntry {
+    tCourseModel* Model;
     int Unknown04;
 };
-static inline tUnknown1E8420Entry* courseModels(cCourseData* course)
+static inline tCourseModelEntry* courseModels(cCourseData* course)
 {
-    return *reinterpret_cast<tUnknown1E8420Entry**>(&course->Models);
+    return *reinterpret_cast<tCourseModelEntry**>(&course->Models);
 }
 struct tMdrModelFile;
 struct tMdrMeshData;
@@ -77,7 +77,7 @@ void drawCourseModels(cCourseData* course)
             tGroupRef* refs = group->Refs + node->FirstModel;
             for (j = 0; j < count; j++) {
                 tInstanceRecord* inst = &group->Instances[refs[j].Index];
-                tUnknown1E8420Model* model = courseModels(course)[inst->UnknownCC].Model;
+                tCourseModel* model = courseModels(course)[inst->ModelIndex].Model;
                 if ((inst->m_iFlags & 3) != 3) {
                     continue;
                 }
@@ -88,13 +88,13 @@ void drawCourseModels(cCourseData* course)
                 }
                 ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
                 const t4Matrix* lights = &inst->LightMats;
-                if (model->Unknown0C != 0.0f) {
-                    tUnknown1E8420Mesh** meshes = model->Meshes;
+                if (model->AnimLength != 0.0f) {
+                    tCourseModelMesh** meshes = model->Meshes;
                     tStackMatrix matrices[64];
                     ASSERT(model->NumMeshes <= 64);
                     int frame = 0;
                     for (int k = 0; k < model->NumMeshes; k++) {
-                        if (meshes[k]->Unknown1C) {
+                        if (meshes[k]->HasTransform) {
                             tModelMatrix* data = reinterpret_cast<tModelMatrix*>(
                                 getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++));
                             ASSERT((reinterpret_cast<unsigned int>(data) & 0xF) == 0);
@@ -121,15 +121,15 @@ void drawCourseModels(cCourseData* course)
 
 INCLUDE_ASM("_Unknown/tu_001E8018", drawRecordInstance__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
-// against xori and beqz).
 // Draws the model of the instance the record names, unless it is hidden.
 void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
     tInstanceRecord* instance = findCourseInstance(course, *reinterpret_cast<tInstanceId*>(record));
-    tUnknown1E8420Model* model = courseModels(course)[instance->UnknownCC].Model;
+    tCourseModel* model = courseModels(course)[instance->ModelIndex].Model;
     if ((model->Flags & 1) == 0) {
         gPS2GraphicsMan.SetVu1Program(5, 0);
-        gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model), reinterpret_cast<tWorldMaterial*>(gCourseData.Materials),
+        gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model),
+                                 reinterpret_cast<tWorldMaterial*>(gCourseData.Materials),
                                  reinterpret_cast<const tInstanceRecord*>(matrix),
                                  reinterpret_cast<const t4Matrix*>(lights), 0, 0);
         gPS2GraphicsMan.SetVu1Program(0, 0);
@@ -137,10 +137,10 @@ void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Ma
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8__FP11cCourseData);
+INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseFlares__FP11cCourseData);
 #ifdef SKIP_ASM
 // Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
-void func_001E84F8(cCourseData* course)
+void drawCourseFlares(cCourseData* course)
 {
     cGame* game = gApplication.Game;
     if (game) {
@@ -188,9 +188,9 @@ void func_001E84F8(cCourseData* course)
 
 INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$drawCourseModels__FP11cCourseData);
 
-INCLUDE_ASM("_Unknown/tu_001E8018", func_001E8960__FP12cGraphicsManiif);
+INCLUDE_ASM("_Unknown/tu_001E8018", flareSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
-void func_001E8960(cGraphicsMan*, int value, int value2, float f)
+void flareSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 {
     gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }

@@ -2239,7 +2239,7 @@ void cBoarderRender::updateLOD()
     float cosine;
     fSinCos(gGraphicsMan.ViewportStack[gGraphicsMan.mViewportStackIdx].Fov, &sine, &cosine);
     distance *= sine / cosine;
-    float size = distance * 0.05f / gApplication.getGame()->Unknown6C;
+    float size = distance * 0.05f / gApplication.getGame()->RiderLODScale;
     if (size < 26.020023f) {
         ModelLOD = 0;
         SecondLOD = 0;
@@ -2273,7 +2273,7 @@ static inline void useLights(cPS2GraphicsMan* graphics, const tLightMats* mats)
 static inline bool isRunning(const cReplay* replay) { return replay->State && replay->State < 10; }
 
 // Draws a trail's ribbon with its newest matrix (_Unknown/tu_001E65C0).
-void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
+void drawRiderTrail(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
 // Draws the rider's model into the shadow's texture (_Unknown/tu_001EC068).
 void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
 
@@ -2292,22 +2292,22 @@ void cBoarderHandler::renderEffects()
         // &game->Views[game->CurrentView], added up in retail's order.
         tGameView* view = reinterpret_cast<tGameView*>(game->CurrentView * sizeof(tGameView) +
                                                        reinterpret_cast<unsigned int>(game) + 0x90);
-        if (view->View.Unknown58 < BoostPulse.X) {
+        if (view->View.LastPicture < BoostPulse.X) {
             ASSERT(view);
-            view->View.Unknown58 = BoostPulse.X;
+            view->View.LastPicture = BoostPulse.X;
         }
     }
     tBoarderRenderRecord& board = HandStreamer;
     if (board.isDrawable()) {
         tBoarderRenderMatrix newest;
         getHandPoints(&newest);
-        func_001E6620(&board, &newest);
+        drawRiderTrail(&board, &newest);
     }
     tBoarderRenderRecord& other = BoardStreamer;
     if (other.isDrawable() && !*reinterpret_cast<const int*>(&Entry->WalksWithoutBoard)) {
         tBoarderRenderMatrix newest;
         getBoardPoints(&newest);
-        func_001E6620(&other, &newest);
+        drawRiderTrail(&other, &newest);
     }
     Spray->render();
     if (gApplication.getGame()->NumViews >= 2 && gApplication.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
