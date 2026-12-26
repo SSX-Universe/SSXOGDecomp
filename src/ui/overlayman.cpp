@@ -586,10 +586,9 @@ static inline void pushScreenView(cUnknown295E90& graphics)
     graphics.mViewportStackIdx++;
     float origin = 0.0f;
     graphics.SetViewportWindow(origin, origin, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
+    ASSERT(origin == 0.0f); // compiled out; it keeps the zero in a register, as retail has it
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
 }
-// 81.0%: checked against the assembly; retail keeps the 0.0f in a saved register and takes the view's address into
-// other registers
 // Draws an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
 // view its requests name.
 extern "C" void renderBackForView(cScreenOverlay* overlay)
@@ -614,7 +613,6 @@ extern "C" void renderBackForView(cScreenOverlay* overlay)
 
 INCLUDE_ASM("ui/overlayman", renderFrontForView);
 #ifdef SKIP_ASM
-// 81.0%: checked against the assembly; as renderBackForView
 // Draws the second layer of an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
 // view its requests name.
 extern "C" void renderFrontForView(cScreenOverlay* overlay)
