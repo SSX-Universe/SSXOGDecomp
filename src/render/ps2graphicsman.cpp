@@ -89,6 +89,17 @@ extern const char D_002B70C0[];
 extern const char D_002B73B0[];
 
 
+// The bits of a float (SSX Tricky's floatBits).
+static inline int floatBits(float value)
+{
+    union {
+        float Float;
+        int Int;
+    } bits;
+    bits.Float = value;
+    return bits.Int;
+}
+
 // The GS registers' words (sceGs's names, as SSX Tricky's render/gsregs.h has them) and two VIF codes in one doubleword.
 #define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
     ((unsigned long)(r) | ((unsigned long)(g) << 8) | ((unsigned long)(b) << 16) | ((unsigned long)(a) << 24) | \
@@ -2009,22 +2020,10 @@ inline cLineBuilder::cLineBuilder(unsigned long*& packet)
 // RGBAQ, ST and XYZ for one vertex (pos.W is Q).
 inline void cLineBuilder::AddVertex(const tBxVertex& vertex, const t4Vector& pos)
 {
-    union {
-        float f;
-        int i;
-    } q, us, ut;
-    q.f = pos.Vector.W;
-    unsigned long* packet = *mppPacket;
-    *mppPacket = packet + 3;
-    packet[0] = vertex.R | static_cast<unsigned long>(vertex.G) << 8 |
-                      static_cast<unsigned long>(vertex.B) << 16 | static_cast<unsigned long>(vertex.A) << 24 |
-                      static_cast<unsigned long>(q.i) << 32;
-    us.f = vertex.U * pos.Vector.W;
-    ut.f = vertex.V * pos.Vector.W;
-    packet[1] = static_cast<unsigned long>(us.i) | (static_cast<unsigned long>(ut.i) << 32);
-    packet[2] = static_cast<int>(pos.Vector.X) |
-                      static_cast<unsigned long>(static_cast<int>(pos.Vector.Y)) << 16 |
-                      static_cast<unsigned long>(static_cast<int>(pos.Vector.Z * pos.Vector.W)) << 32;
+    ASSERT(CurrentPrim != 0);
+    *(*mppPacket)++ = SCE_GS_SET_RGBAQ(vertex.R, vertex.G, vertex.B, vertex.A, floatBits(pos.Vector.W));
+    *(*mppPacket)++ = SCE_GS_SET_ST(floatBits(vertex.U * pos.Vector.W), floatBits(vertex.V * pos.Vector.W));
+    *(*mppPacket)++ = SCE_GS_SET_XYZ(static_cast<int>(pos.Vector.X), static_cast<int>(pos.Vector.Y), static_cast<int>(pos.Vector.Z * pos.Vector.W));
     StripLen++;
 }
 
@@ -2087,7 +2086,7 @@ void cPS2GraphicsMan::RenderLineStrip(int numVertices, const tBxVertex* vertices
                 points[1] = point;
                 ends[1] = *vertices;
                 codes[1] = code;
-                ClipLineSegment(ends, points, codes);
+                ASSERT(ClipLineSegment(ends, points, codes));
                 builder.BeginStrip(ends[0], points[0]);
                 builder.AddVertex(*vertices, point);
             } else {
@@ -2103,7 +2102,7 @@ void cPS2GraphicsMan::RenderLineStrip(int numVertices, const tBxVertex* vertices
             points[1] = point;
             ends[1] = *vertices;
             codes[1] = code;
-            ClipLineSegment(ends, points, codes);
+            ASSERT(ClipLineSegment(ends, points, codes));
             builder.AddVertex(ends[1], points[1]);
         } else if ((previousCode & code) == 0) {
             tBxVertex ends[2];
@@ -2367,17 +2366,6 @@ void cPS2GraphicsMan::DrawClippedStrip(int count, const int* indices, int clip)
 #endif
 
 #ifdef SKIP_ASM
-// The bits of a float (SSX Tricky's floatBits).
-static inline int floatBits(float value)
-{
-    union {
-        float Float;
-        int Int;
-    } bits;
-    bits.Float = value;
-    return bits.Int;
-}
-
 // Which sides of the clip bounds (their least, then their most) a projected point is outside of (SSX Tricky's
 // projOutCode).
 static inline int projOutCode(const t4Vector& point, const cPS2GraphicsMan* draw)
@@ -2411,47 +2399,40 @@ static inline int projOutCode(const t4Vector& point, const cPS2GraphicsMan* draw
 
 INCLUDE_ASM("render/ps2graphicsman", DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-// 73.50%: checked against the assembly; the behaviour is the same; the packet words are built and stored in another
-// order, and the matrix product is not copied through a second temporary as retail does.
 void cPS2GraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                    const t2Vector& uv1, const tARGB& colour)
 {
     computeNetMatrix();
     t4Vector centre = ScreenNetMatrix.matrix() * position;
-    float width = size.Vector.X;
-    float height = size.Vector.Y;
     float inverseW = 1.0f / centre.Vector.W;
     centre.Vector.X *= inverseW;
     centre.Vector.Y *= inverseW;
     centre.Vector.W = inverseW;
-    t4Vector half(ScreenMatrix.M[0][0] * width * inverseW, ScreenMatrix.M[1][1] * height * inverseW, 0.0f, 0.0f);
+    t4Vector half(ScreenMatrix.M[0][0] * size.Vector.X * inverseW, ScreenMatrix.M[1][1] * size.Vector.Y * inverseW, 0.0f, 0.0f);
     t4Vector low = centre - half;
     t4Vector high = centre + half;
     if (projOutCode(low, this) & projOutCode(high, this)) {
         return;
     }
     unsigned long* start = VifPtr;
-    start[0] = 0x10000005;
-    start[1] = 0;
-    start[2] = 0;
-    start[3] = 0x5000000400000000;
-    start[4] = 0x6400000000008001;
-    start[5] = 0x525120;
-    start[6] = 0x56;
-    start[7] = reinterpret_cast<const int*>(&uv0)[0] |
-                static_cast<long>(reinterpret_cast<const int*>(&uv0)[1]) << 32;
-    start[8] = static_cast<long>(static_cast<int>(colour.R * 128.0f)) |
-                static_cast<long>(static_cast<int>(colour.G * 128.0f)) << 8 |
-                static_cast<long>(static_cast<int>(colour.B * 128.0f)) << 16 |
-                static_cast<long>(static_cast<int>(colour.A * 128.0f)) << 24 | static_cast<long>(floatBits(1.0f)) << 32;
-    start[9] = static_cast<int>(low.Vector.X) | static_cast<long>(static_cast<int>(low.Vector.Y)) << 16 |
-                static_cast<long>(static_cast<int>(low.Vector.Z * low.Vector.W)) << 32;
-    start[10] = reinterpret_cast<const int*>(&uv1)[0] |
-                static_cast<long>(reinterpret_cast<const int*>(&uv1)[1]) << 32;
-    start[11] = static_cast<int>(high.Vector.X) | static_cast<long>(static_cast<int>(high.Vector.Y)) << 16 |
-                static_cast<long>(static_cast<int>(high.Vector.Z * high.Vector.W)) << 32;
-    unsigned long* end = start + 12;
-    VifPtr = end + 2;
+    *VifPtr++ = 0x10000005;
+    *VifPtr++ = 0;
+    *VifPtr++ = 0;
+    *VifPtr++ = VIF_CODES(0, 0x50000004);
+    *VifPtr++ = 0x6400000000008001;
+    *VifPtr++ = 0x525120;
+    *VifPtr++ = 0x56;
+    *VifPtr++ = SCE_GS_SET_ST(floatBits(uv0.Vector.X), floatBits(uv0.Vector.Y));
+    *VifPtr++ = SCE_GS_SET_RGBAQ(static_cast<int>(colour.R * 128.0f), static_cast<int>(colour.G * 128.0f),
+                                 static_cast<int>(colour.B * 128.0f), static_cast<int>(colour.A * 128.0f),
+                                 floatBits(1.0f));
+    *VifPtr++ = SCE_GS_SET_XYZ(static_cast<int>(low.Vector.X), static_cast<int>(low.Vector.Y),
+                               static_cast<int>(low.Vector.Z * low.Vector.W));
+    *VifPtr++ = SCE_GS_SET_ST(floatBits(uv1.Vector.X), floatBits(uv1.Vector.Y));
+    *VifPtr++ = SCE_GS_SET_XYZ(static_cast<int>(high.Vector.X), static_cast<int>(high.Vector.Y),
+                               static_cast<int>(high.Vector.Z * high.Vector.W));
+    unsigned long* end = VifPtr;
+    VifPtr += 2;
     mDrawStateMan->AddDMA(start, end, 0);
     ASSERT((VifPtr - VifBuff) <= 0x331F0);
 }
