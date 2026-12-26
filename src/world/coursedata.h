@@ -46,26 +46,28 @@ struct tWorldHeader {
 // A node of a group's grid (Tricky's tPS2INode; this game's layout). Size 0x30.
 struct tPS2INode {
     // Nothing in it (Tricky's inline).
-    bool isEmpty() const { return NumPatches == 0 && NumModelsAndGems == 0 && Unknown08 == 0; }
+    bool isEmpty() const { return NumPatches == 0 && NumModelsAndGems == 0 && NumLightsCrossing == 0 && NumSplines == 0; }
 
     /* 0x00 */ short NumPatches;
     /* 0x02 */ short NumModels;
     /* 0x04 */ short NumModelsAndGems;
     /* 0x06 */ short NumLights; // descriptive name
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ short Unknown0C;
+    /* 0x08 */ short NumLightsCrossing; // the lights that reach into it, those of other groups too (SSX Tricky's name)
+    /* 0x0A */ short NumSplines; // pieces of splines
+    /* 0x0C */ short Unknown0C; // nothing reads it; in this place Tricky counts the particle models
     /* 0x0E */ short FirstPatch; // in the group's references
     /* 0x10 */ short FirstModel; // in the group's references
     /* 0x12 */ short FirstLight; // in the group's references; descriptive name
-    /* 0x14 */ char Unknown14[4];
+    /* 0x14 */ short FirstLightCrossing; // in the group's references; descriptive name
+    /* 0x16 */ short FirstSpline; // in the group's references; descriptive name
     /* 0x18 */ t3Vector BBoxMin;
     /* 0x24 */ t3Vector BBoxMax;
 };
 
-// What a node lists (descriptive name): the index of a patch or of an instance of the group. Size 0x4.
+// What a node lists (descriptive name): a patch, an instance, a light or a piece of a spline. Size 0x4.
 struct tGroupRef {
-    /* 0x0 */ unsigned short Unknown0;
-    /* 0x2 */ unsigned short Index;
+    /* 0x0 */ unsigned short Section; // the group it is in; read for the lights, which can be another group's
+    /* 0x2 */ unsigned short Index; // its place there
 };
 
 // The header of a group's data (descriptive name).
