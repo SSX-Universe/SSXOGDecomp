@@ -42,6 +42,7 @@ struct tFE3DTrickName { // descriptive name
     int Kind;
 };
 #include "world/coursedata.h"
+#include "render/mdrmodel.h"
 extern cBXAudio* gpBXAudio;
 extern tFE3DTrickMark gTrickNameSymbols[13];
 extern tFE3DTrickName gTrickBookNames[];
@@ -240,7 +241,7 @@ static inline tObjectPair objectsOf(cFE3DScreen* screen, int first, int second)
 static inline char* modelOfObject(cFE3DObject* object)
 {
     int index = object->Instance->ModelIndex;
-    return *reinterpret_cast<char**>(gCourseData.Models + index * 8);
+    return reinterpret_cast<char*>(gCourseData.Models[index].Model);
 }
 
 static inline tAddressPair modelsOf(const tObjectPair& objects)
@@ -352,40 +353,20 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", addScreenEntries__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// Descriptive names: a model of the course, its materials, and the parts of the course the flipbook reads.
-struct tFlipbookModel {
-    /* 0x00 */ char Unknown00[0x24];
-    /* 0x24 */ char* Meshes[1];
-};
-struct tFlipbookModelEntry {
-    /* 0x0 */ tFlipbookModel* Model;
-    /* 0x4 */ int Unknown4;
-};
-struct tFlipbookMaterial {
-    /* 0x0 */ int Flags;
-    /* 0x4 */ short Texture;
-    /* 0x6 */ short TexFlip;
-    /* 0x8 */ int Unknown8;
-};
-struct tFlipbookCourse {
-    /* 0x00 */ char Unknown00[0x18];
-    /* 0x18 */ tFlipbookModelEntry* Models;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ tFlipbookMaterial* Materials;
-};
-static inline tFlipbookModel* getInstanceModel(int index)
+// Descriptive names.
+static inline tMdrModelFile* getInstanceModel(int index)
 {
-    return reinterpret_cast<tFlipbookCourse&>(gCourseData).Models[index].Model;
+    return gCourseData.Models[index].Model;
 }
-static inline char* getMesh(tFlipbookModel* model, int i)
+static inline tMdrMesh* getMesh(tMdrModelFile* model, int i)
 {
-    char** meshes = model->Meshes;
+    tMdrMesh** meshes = model->Meshes;
     ASSERT(meshes);
     return meshes[i];
 }
-static inline tFlipbookMaterial* getWorldMaterial(int i)
+static inline tWorldMaterial* getWorldMaterial(int i)
 {
-    return &reinterpret_cast<tFlipbookCourse&>(gCourseData).Materials[i];
+    return &gCourseData.Materials[i];
 }
 
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
@@ -416,10 +397,10 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
         ASSERT(object);
         int index = object->Instance->ModelIndex;
         ASSERT(index >= 0);
-        tFlipbookModel* model = getInstanceModel(index);
+        tMdrModelFile* model = getInstanceModel(index);
         ASSERT(model);
-        char* mesh = getMesh(model, 0);
-        gTrickPageTextureIds[j] = getWorldMaterial(*reinterpret_cast<int*>(mesh + 0x24))->Texture;
+        tMdrMesh* mesh = getMesh(model, 0);
+        gTrickPageTextureIds[j] = getWorldMaterial(mesh->Material)->Texture;
     }
     for (int k = 0; k < 50; k++) {
         PageOfTrick[k] = k % 10;

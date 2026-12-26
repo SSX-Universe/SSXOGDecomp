@@ -20,7 +20,7 @@
 #include "util/menu.h"
 #include "sound/asyncsys.h"
 extern cMenuSys gMenuSystem;
-// The parts of an instance's model that the fence mesh reads (descriptive names; object/railmannode's tUVScrollModel).
+// A texture coordinate and a normal in a mesh's packet, which tFenceMesh reads and writes (descriptive names).
 struct tFenceShort2 {
     tFenceShort2() {}
     tFenceShort2(short x, short y)
@@ -33,30 +33,12 @@ struct tFenceShort2 {
 struct tFenceShort3 {
     short X, Y, Z;
 };
-struct tFenceSourceMesh {
-    char Unknown00[0x24];
-    int Material;
-    int Unknown28;
-    int Unknown2C;
-    char* Data;
-};
-struct tFenceSourceModel {
-    int NumMeshes; // 1 for a fence
-    char Unknown04[0xC];
-    t3Vector Scale;
-    char Unknown1C[8];
-    tFenceSourceMesh* Meshes[1];
-};
-struct tFenceSourceEntry {
-    tFenceSourceModel* Model;
-    int Unknown04;
-};
 extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 extern c2DRender gShapeRenderer;
 
-class cCourseData;
-extern cCourseData gCourseData; // the course data
+#include "render/mdrmodel.h"
+#include "world/coursedata.h"
 void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
 extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
 void renderPatches(cCourseData* course);
@@ -68,22 +50,6 @@ extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
 void clearLightMats(tLightMats* mats); // render/lightman
 
 extern int kObjNodeDrawBuckets[13]; // the buckets to draw
-
-// The model class of render/mdrmodel (name from its allocation string).
-class cMdrModel {
-public:
-    cMdrModel();
-    ~cMdrModel();
-    void load(const char* name, int hasTextures, const char* textureName);
-    void load(const void* data, int size);
-    void unload();
-    void drawModel(const tInstanceRecord* inst, const t4Matrix* matrix);
-
-    /* 0x00 */ char* Block;
-    /* 0x04 */ char* File;
-    /* 0x08 */ void* Materials;
-    /* 0x0C */ char Unknown0C[0x24];
-};
 
 // The sky: the course's _sky model around the view. SSX Tricky's name; its allocation is "SkyNode" in both.
 class cSkyBoxObjNode : public cMdrModel, public cBxObjNode {
@@ -102,8 +68,8 @@ struct tFenceMesh : public cMdrModel {
     void render(const tInstanceRecord* inst, const t4Matrix* matrix);
 
     /* 0x30 */ tBool Used;
-    /* 0x34 */ int Unknown34;
-    /* 0x38 */ int Unknown38;
+    /* 0x34 */ int Material; // of the instance's mesh
+    /* 0x38 */ int Unknown38; // the same mesh's Unknown28
     /* 0x3C */ int Unknown3C;
     /* 0x40 */ t4Vector Normal;
 };
@@ -472,15 +438,15 @@ INCLUDE_ASM("object/objnodes", init__10tFenceMeshP15tInstanceRecordP8t4VectorT2)
 // normals and n to be the same variables in both parts, and the last loops to count down.
 void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
 {
-    tFenceSourceModel* file = reinterpret_cast<tFenceSourceModel*>(File);
-    tFenceSourceModel* model = reinterpret_cast<tFenceSourceEntry*>(gCourseData.Models)[inst->ModelIndex].Model;
+    tMdrModelFile* file = File;
+    tMdrModelFile* model = gCourseData.Models[inst->ModelIndex].Model;
     ASSERT(model->NumMeshes == 1);
-    tFenceSourceMesh* mesh = model->Meshes[0];
+    tMdrMesh* mesh = model->Meshes[0];
     file->Scale = model->Scale;
-    Unknown34 = mesh->Material;
+    Material = mesh->Material;
     Unknown38 = mesh->Unknown28;
-    ASSERT(mesh->Unknown2C == 400);
-    tFenceShort2* uv = reinterpret_cast<tFenceShort2*>(mesh->Data + 0xA0);
+    ASSERT(mesh->ChainSize == 400);
+    tFenceShort2* uv = reinterpret_cast<tFenceShort2*>(*reinterpret_cast<char**>(&mesh->Chain) + 0xA0);
     int n;
     t2Vector uvB[16];
     t2Vector uvA[16];
@@ -490,14 +456,14 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
     uvA[15] = t2Vector(uv[2].X, uv[2].Y);
     t2Vector stepB = (uvB[15] - uvB[0]) * (1.0f / 15.0f);
     t2Vector stepA = (uvA[15] - uvA[0]) * (1.0f / 15.0f);
-    tFenceShort3* normals = reinterpret_cast<tFenceShort3*>(mesh->Data + 0xE0);
+    tFenceShort3* normals = reinterpret_cast<tFenceShort3*>(*reinterpret_cast<char**>(&mesh->Chain) + 0xE0);
     const tFenceShort3* normalA = normals;
     const tFenceShort3* normalB = normals + 1;
     t4Vector first(normals[0].X, normals[0].Y, normals[0].Z, 1.0f);
     t4Vector second(normals[3].X, normals[3].Y, normals[3].Z, 1.0f);
     Normal = !(first + second); // of length 1 over all four parts, w (2) included
 
-    const short* corners = reinterpret_cast<const short*>(mesh->Data + 0x110);
+    const short* corners = reinterpret_cast<const short*>(*reinterpret_cast<char**>(&mesh->Chain) + 0x110);
     top[0] = t4Vector(corners[3], corners[4], corners[5], 1.0f);
     base[0] = t4Vector(corners[0], corners[1], corners[2], 1.0f);
     top[15] = t4Vector(corners[9], corners[10], corners[11], 1.0f);
@@ -516,8 +482,8 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
     // The packet data of the fence's own copy: two strips, of 12 columns and of 5 that share one.
     int c;
     mesh = file->Meshes[0];
-    uv = reinterpret_cast<tFenceShort2*>(mesh->Data + 0xA0);
-    normals = reinterpret_cast<tFenceShort3*>(mesh->Data + 0x160);
+    uv = reinterpret_cast<tFenceShort2*>(*reinterpret_cast<char**>(&mesh->Chain) + 0xA0);
+    normals = reinterpret_cast<tFenceShort3*>(*reinterpret_cast<char**>(&mesh->Chain) + 0x160);
     for (n = 11, c = 0; n >= 0; n--, c++) {
         uv[0] = tFenceShort2(static_cast<short>(uvA[c].Vector.X), static_cast<short>(uvA[c].Vector.Y));
         uv[1] = tFenceShort2(static_cast<short>(uvB[c].Vector.X), static_cast<short>(uvB[c].Vector.Y));
@@ -540,9 +506,9 @@ INCLUDE_ASM("object/objnodes", getColumns__10tFenceMesh);
 // The columns the node fills in, in the first mesh of the file.
 void* tFenceMesh::getColumns()
 {
-    tFenceSourceMesh* mesh = reinterpret_cast<tFenceSourceModel*>(File)->Meshes[0];
-    ASSERT(mesh->Unknown2C == 0x370);
-    return mesh->Data + 0x240;
+    tMdrMesh* mesh = File->Meshes[0];
+    ASSERT(mesh->ChainSize == 0x370);
+    return *reinterpret_cast<char**>(&mesh->Chain) + 0x240;
 }
 #endif
 
@@ -550,9 +516,9 @@ INCLUDE_ASM("object/objnodes", render__10tFenceMeshPC15tInstanceRecordPC8t4Matri
 #ifdef SKIP_ASM
 void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
-    tFenceSourceMesh* mesh = reinterpret_cast<tFenceSourceModel*>(File)->Meshes[0];
-    void* materials = Materials;
-    mesh->Material = Unknown34;
+    tMdrMesh* mesh = File->Meshes[0];
+    tWorldMaterial* materials = Materials;
+    mesh->Material = Material;
     Materials = gCourseData.Materials;
     mesh->Unknown28 = Unknown38;
     drawModel(inst, matrix);

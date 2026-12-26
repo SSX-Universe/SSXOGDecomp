@@ -12,6 +12,7 @@
 struct bxSphereTree;
 struct cSplineSegment;
 struct tInstanceRecord; // object/counternode.h
+struct tMdrModelFile;   // render/mdrmodel.h
 struct tPolyModelMesh;  // intersect/worldinttypes.h
 struct tSplineRecord;   // object/spline3d.h
 struct tBoarderRenderVector;
@@ -112,11 +113,17 @@ struct tWorldScripts { // in the file the pointers are offsets
 };
 
 // A material of the course. Size 0xC.
-struct tWorldMaterialEntry {
-    /* 0x0 */ int Unknown0;
+struct tWorldMaterial {
+    /* 0x0 */ int Flags; // 1 sorted by alpha, with 0x20 by depth, 0x10 first
     /* 0x4 */ short Texture; // -1 for none
-    /* 0x6 */ short TexFlip;
-    /* 0x8 */ int Unknown8;
+    /* 0x6 */ short TexFlip; // the id of its texture flip, -1 for none
+    /* 0x8 */ char Unknown8[4];
+};
+
+// An entry of the course's table of models; in the file it is an offset. Size 0x8.
+struct tWorldModelEntry {
+    /* 0x0 */ tMdrModelFile* Model;
+    /* 0x4 */ int Unknown4;
 };
 
 // The textures of an animated material. Size 0x14.
@@ -221,9 +228,9 @@ public:
     /* 0x00C */ tWorldGroupEntry* Groups;
     /* 0x010 */ int ModelBase;       // where the .wdr file is in ModelBlock: 128-aligned
     /* 0x014 */ char* ModelBlock;
-    /* 0x018 */ char* Models; // the models (object/railmannode)
+    /* 0x018 */ tWorldModelEntry* Models;
     /* 0x01C */ tWorldTexFlip* TexFlips;
-    /* 0x020 */ tWorldMaterialEntry* Materials;
+    /* 0x020 */ tWorldMaterial* Materials;
     /* 0x024 */ char* Rails; // the rails and splines, 0x34 bytes each
     /* 0x028 */ tWorldScripts* Scripts;
     /* 0x02C */ tSphereTreeList* SphereTrees;

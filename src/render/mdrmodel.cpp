@@ -4,7 +4,8 @@
 #include "filesys.h"
 #include "realmem.h"
 #include "string.h"
-#include "object/railmannode.h" // tUVScrollModel, tWorldMaterial
+#include "render/mdrmodel.h"
+#include "object/railmannode.h"
 #include "world/coursedata.h"
 #include "render/graphicsman.h"
 
@@ -16,74 +17,6 @@
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
 }
-int addShapeTextures(cCourseData* world, const char* name); // the first texture of a loaded .ssh
-extern cCourseData gCourseData;
-
-// This game's graphics objects, as far as this file calls them (render/graphicsman.h has the classes; it is not
-// used here because object/railmannode.h, which has the model's types, comes with declarations of its own).
-
-
-// The types below are this file's view of an .mdr file (descriptive names). object/railmannode.h's tUVScrollModel
-// and tUVScrollMesh are the same two structures as the nodes read them.
-
-// One entry of a mesh's list. Size 0x8.
-struct tMdrMeshEntry {
-    /* 0x0 */ int Count; // of 0x20-byte records
-    /* 0x4 */ int Data; // an offset in the file, then an address
-};
-
-// What a mesh's Unknown1C leads to.
-struct tMdrMeshData {
-    /* 0x00 */ char Unknown00[0x42];
-    /* 0x42 */ short NumEntries;
-    /* 0x44 */ int Entries; // an offset in the file, then the address of the tMdrMeshEntry list
-};
-
-struct tMdrMesh {
-    /* 0x00 */ float Min[3]; // the mesh's box
-    /* 0x0C */ float Max[3];
-    /* 0x18 */ char Unknown18[4];
-    /* 0x1C */ int Data; // an offset in the file (0xDEADBEEF for none), then the address of a tMdrMeshData or 0
-    /* 0x20 */ char Unknown20[0x10];
-    /* 0x30 */ unsigned long* Chain; // the mesh's DMA chain, on a 128-byte boundary after the mesh
-    /* 0x34 */ int ChainEnd; // the chain's size, then the address of the tag added after it
-    /* 0x38 */ int Unknown38; // the two addresses in the chain that stand for the VU1 microprograms
-    /* 0x3C */ int Unknown3C;
-};
-
-struct tMdrModelFile {
-    /* 0x00 */ int NumMeshes;
-    /* 0x04 */ char Unknown04[4];
-    /* 0x08 */ int Trailer; // the offset of what follows the meshes: a word, the material count and the materials
-    /* 0x0C */ char Unknown0C[0x18];
-    /* 0x24 */ tMdrMesh* Meshes[1]; // NumMeshes of them; offsets in the file, then addresses
-};
-
-int* fixupModel(tMdrModelFile* file);
-int fixupMesh(tMdrMesh* mesh);
-void fixupMeshChain(tMdrMesh* mesh);
-int fixupMeshData(tMdrMeshData* data);
-
-// Size 0x30.
-class cMdrModel {
-public:
-    cMdrModel();
-    void load(const char* name, int hasTextures, const char* textureName); // loads <name>.mdr
-    void load(const void* data, int size); // makes it from a file in memory
-    void computeBounds(); // widens the box to hold every mesh
-    void unload(); // frees it
-    void renderInstance(const tInstanceRecord* inst, const t4Matrix* matrix);
-    void drawModel(const tInstanceRecord* inst, const t4Matrix* matrix);
-
-    /* 0x00 */ char* Block; // what was allocated
-    /* 0x04 */ tMdrModelFile* File; // the file, on a 128-byte boundary in the block
-    /* 0x08 */ tWorldMaterial* Materials;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10; // the word before the material count
-    /* 0x14 */ int NumMaterials;
-    /* 0x18 */ float Min[3];
-    /* 0x24 */ float Max[3];
-};
 
 INCLUDE_ASM("render/mdrmodel", __9cMdrModel);
 #ifdef SKIP_ASM
@@ -168,23 +101,23 @@ void cMdrModel::computeBounds()
     tMdrMesh** meshes = File->Meshes;
     for (int i = 0; i < numMeshes; i++, meshes++) {
         tMdrMesh* mesh = *meshes;
-        if (mesh->Min[0] < Min[0]) {
-            Min[0] = mesh->Min[0];
+        if (mesh->Min.Vector.X < Min[0]) {
+            Min[0] = mesh->Min.Vector.X;
         }
-        if (mesh->Min[1] < Min[1]) {
-            Min[1] = mesh->Min[1];
+        if (mesh->Min.Vector.Y < Min[1]) {
+            Min[1] = mesh->Min.Vector.Y;
         }
-        if (mesh->Min[2] < Min[2]) {
-            Min[2] = mesh->Min[2];
+        if (mesh->Min.Vector.Z < Min[2]) {
+            Min[2] = mesh->Min.Vector.Z;
         }
-        if (mesh->Max[0] > Max[0]) {
-            Max[0] = mesh->Max[0];
+        if (mesh->Max.Vector.X > Max[0]) {
+            Max[0] = mesh->Max.Vector.X;
         }
-        if (mesh->Max[1] > Max[1]) {
-            Max[1] = mesh->Max[1];
+        if (mesh->Max.Vector.Y > Max[1]) {
+            Max[1] = mesh->Max.Vector.Y;
         }
-        if (mesh->Max[2] > Max[2]) {
-            Max[2] = mesh->Max[2];
+        if (mesh->Max.Vector.Z > Max[2]) {
+            Max[2] = mesh->Max.Vector.Z;
         }
     }
 }
@@ -209,7 +142,7 @@ void cMdrModel::renderInstance(const tInstanceRecord* inst, const t4Matrix* matr
 {
     gPS2GraphicsMan.SetVu1Program(5, 0);
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
-    gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
+    gGraphicsMan.RenderModel(File, Materials, inst, matrix, 0, 0);
     gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
@@ -219,7 +152,7 @@ INCLUDE_ASM("render/mdrmodel", drawModel__9cMdrModelPC15tInstanceRecordPC8t4Matr
 void cMdrModel::drawModel(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
     gPS2GraphicsMan.SetVu1Program(5, 0);
-    gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
+    gGraphicsMan.RenderModel(File, Materials, inst, matrix, 0, 0);
     gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
@@ -286,11 +219,11 @@ void fixupMeshChain(tMdrMesh* mesh)
     unsigned long* chain = reinterpret_cast<unsigned long*>(
         reinterpret_cast<unsigned long>(reinterpret_cast<char*>(mesh) + 0xBF) & 0xFFFFFF80);
     unsigned long* end = reinterpret_cast<unsigned long*>(reinterpret_cast<char*>(chain) + mesh->ChainEnd);
-    mesh->Chain = chain;
+    *reinterpret_cast<unsigned long**>(&mesh->Chain) = chain;
     mesh->ChainEnd = reinterpret_cast<int>(end);
     end[0] = 0x3000000005000001;
     end[1] = 0;
-    unsigned long* last = fixupModelChain(chain, mesh->Unknown38, mesh->Unknown3C);
+    unsigned long* last = fixupModelChain(chain, mesh->Program0, mesh->Program1);
     ASSERT(reinterpret_cast<int>(last) == mesh->ChainEnd);
 }
 #endif

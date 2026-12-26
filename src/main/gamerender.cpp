@@ -1,6 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "world/coursedata.h"
+#include "render/mdrmodel.h"
 #include "ui/overlaycolours.h"
 #include "render/lightman.h"
 #include "render/graphicsman.h"
@@ -8,32 +9,6 @@
 #include "main/game.h"
 #include "main/gametable.h"
 #include "object/counternode.h"
-class tUVScrollModel;
-class tWorldMaterial;
-// The model of an instance as these two draws read it (descriptive names).
-struct tCourseModelMesh {
-    char Unknown00[0x1C];
-    int HasTransform; // whether it has its own transform
-};
-struct tCourseModel {
-    int NumMeshes;
-    int Flags;
-    char Unknown08[4];
-    float AnimLength; // 0 for a model that does not move
-    char Unknown10[0x14];
-    tCourseModelMesh* Meshes[1];
-};
-struct tCourseModelEntry {
-    tCourseModel* Model;
-    int Unknown04;
-};
-static inline tCourseModelEntry* courseModels(cCourseData* course)
-{
-    return *reinterpret_cast<tCourseModelEntry**>(&course->Models);
-}
-struct tMdrModelFile;
-struct tMdrMeshData;
-tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
 extern tRaceRoster gRoster;
 #endif
 
@@ -74,7 +49,7 @@ void renderModels(cCourseData* course)
             tGroupRef* refs = group->Refs + node->FirstModel;
             for (j = 0; j < count; j++) {
                 tInstanceRecord* inst = &group->Instances[refs[j].Index];
-                tCourseModel* model = courseModels(course)[inst->ModelIndex].Model;
+                tMdrModelFile* model = course->Models[inst->ModelIndex].Model;
                 if ((inst->m_iFlags & 3) != 3) {
                     continue;
                 }
@@ -86,26 +61,26 @@ void renderModels(cCourseData* course)
                 ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
                 const t4Matrix* lights = &inst->LightMats;
                 if (model->AnimLength != 0.0f) {
-                    tCourseModelMesh** meshes = model->Meshes;
+                    tMdrMesh** meshes = model->Meshes;
                     tStackMatrix matrices[64];
                     ASSERT(model->NumMeshes <= 64);
                     int frame = 0;
                     for (int k = 0; k < model->NumMeshes; k++) {
-                        if (meshes[k]->HasTransform) {
+                        if (meshes[k]->Data) {
                             tModelMatrix* data = reinterpret_cast<tModelMatrix*>(
-                                getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++));
+                                getMeshData(model, frame++));
                             ASSERT((reinterpret_cast<unsigned int>(data) & 0xF) == 0);
                             *reinterpret_cast<tModelMatrix*>(&matrices[k]) = *data;
                         } else {
                             matrices[k].identity();
                         }
                     }
-                    gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model),
-                                             reinterpret_cast<tWorldMaterial*>(gCourseData.Materials), inst, lights,
+                    gGraphicsMan.RenderModel(model,
+                                             gCourseData.Materials, inst, lights,
                                              reinterpret_cast<int>(matrices), 0);
                 } else {
-                    gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model),
-                                             reinterpret_cast<tWorldMaterial*>(gCourseData.Materials), inst, lights, 0,
+                    gGraphicsMan.RenderModel(model,
+                                             gCourseData.Materials, inst, lights, 0,
                                              0);
                 }
             }
@@ -122,11 +97,11 @@ INCLUDE_ASM("main/gamerender", renderInstance__FP11cCourseDataP15tInstanceRecord
 void renderInstance(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
     tInstanceRecord* instance = findCourseInstance(course, *reinterpret_cast<tInstanceId*>(record));
-    tCourseModel* model = courseModels(course)[instance->ModelIndex].Model;
+    tMdrModelFile* model = course->Models[instance->ModelIndex].Model;
     if ((model->Flags & 1) == 0) {
         gPS2GraphicsMan.SetVu1Program(5, 0);
-        gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model),
-                                 reinterpret_cast<tWorldMaterial*>(gCourseData.Materials),
+        gGraphicsMan.RenderModel(model,
+                                 gCourseData.Materials,
                                  reinterpret_cast<const tInstanceRecord*>(matrix),
                                  reinterpret_cast<const t4Matrix*>(lights), 0, 0);
         gPS2GraphicsMan.SetVu1Program(0, 0);

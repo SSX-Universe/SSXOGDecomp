@@ -64,24 +64,6 @@ void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& d
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
                    const t4Vector& colour2);
 
-// This game's model and mesh records, as far as this unit reads them (descriptive names; the tModelRecord and
-// tModelMesh of object/counternode.h are Tricky's layouts). A model holds pointers to its meshes.
-struct tAnimMesh {
-    /* 0x00 */ int Parent; // the parent mesh, -1 for none
-    /* 0x04 */ char Unknown04[0x18];
-    /* 0x1C */ const tAnimRecord* Anim; // its animation, 0 for none
-};
-struct tAnimModel {
-    /* 0x00 */ int NumMeshes;
-    /* 0x04 */ char Unknown04[0x8];
-    /* 0x0C */ float AnimLength;
-    /* 0x10 */ char Unknown10[0x14];
-    /* 0x24 */ tAnimMesh* Meshes[1];
-};
-struct tAnimModelEntry {
-    /* 0x0 */ int Model; // a tAnimModel *, kept as a number (the loads are ordered as those of an int)
-    /* 0x4 */ int Unknown4;
-};
 
 // Animating course objects. The state precedes the controller in each replay constructor.
 class cAnimObjectNodeState : public cReplayRecordHeader {
@@ -146,10 +128,10 @@ public:
         return gGraphicsMan.ClipBoxToView(min, max) != 1;
     }
     void createFrames(); // makes the frames of the meshes that have an animation
-    // Descriptive name: the instance's model.
-    static tAnimModel* getModel(int index)
+    // Descriptive name: the instance's model. Retail orders the load as one of an int.
+    static tMdrModelFile* getModel(int index)
     {
-        return reinterpret_cast<tAnimModel*>(reinterpret_cast<tAnimModelEntry*>(gCourseData.Models)[index].Model);
+        return reinterpret_cast<tMdrModelFile*>(*reinterpret_cast<int*>(&gCourseData.Models[index]));
     }
     virtual void makeBounds(); // makes the bounds
     virtual void getTransform(t4Matrix* out); // slot 28: where its bounds put it

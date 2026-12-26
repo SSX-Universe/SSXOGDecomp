@@ -1204,7 +1204,7 @@ void cUVScrollNode::readScrollData()
 {
     tMakeUVScrollData* data = ScrollData;
     UVScroll.Vector.X = data->ScrollU;
-    tUVScrollModel* model = getWorldModel(Instance);
+    tMdrModelFile* model = getWorldModel(Instance);
     UVScroll.Vector.Y = data->ScrollV;
     TimeOn = data->TimeOn;
     TimeOff = data->TimeOff;
@@ -1293,16 +1293,16 @@ void cUVScrollNode::render()
     for (int i = 0; i < NumContexts; i++) {
         offsets[i] = UVOffset;
     }
-    tUVScrollModel* model = getWorldModel(inst);
+    tMdrModelFile* model = getWorldModel(inst);
     cGraphicsMan* graphics = &gGraphicsMan;
     t4Vector min(inst->m_fvMin, 1.0f);
     t4Vector max(inst->m_fvMax, 1.0f);
     if (graphics->ClipBoxToView(min, max) == 1) {
         for (int i = 0; i < model->NumMeshes; i++) {
-            tUVScrollPacketWord* word = model->Meshes[0]->UVWords;
-            word->Value = 0x3000000005000001;
+            long* word = reinterpret_cast<long*>(model->Meshes[0]->ChainEnd);
+            *word = 0x3000000005000001;
             word++;
-            word->Value = static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.X * 4096.0f))
+            *word = static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.X * 4096.0f))
                           | (static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.Y * 4096.0f)) << 32);
         }
     } else {
@@ -1341,7 +1341,7 @@ void cUVScrollNode::renderMeshes(int* meshes, int count)
     }
     gPS2GraphicsMan.SetVu1Program(5, 0);
     cGraphicsMan* graphics = &gGraphicsMan;
-    tUVScrollModel* model = getWorldModel(Instance);
+    tMdrModelFile* model = getWorldModel(Instance);
     tWorldMaterial* materials = getWorldMaterials();
     ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
     graphics->RenderModel(model, materials, Instance, &Instance->LightMats, 0, offsets);
@@ -1421,9 +1421,9 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 {
     ASSERT(this);
     Instance = inst;
-    tUVScrollModel* model = getWorldModel(inst);
+    tMdrModelFile* model = getWorldModel(inst);
     NumMaterials = 0;
-    tUVScrollMesh** mesh = model->Meshes;
+    tMdrMesh** mesh = model->Meshes;
     for (int i = 0; i < model->NumMeshes && NumMaterials < 4; i++, mesh++) {
         tWorldMaterial* material = &getWorldMaterials()[(*mesh)->Material];
         if (material->TexFlip != -1) {
@@ -1455,7 +1455,7 @@ void cTexFlip::findFlipMeshes(int* meshes, int* count)
     for (i = 0; i < 9; i++) {
         meshes[i] = -1;
     }
-    tUVScrollModel* model = getWorldModel(Instance);
+    tMdrModelFile* model = getWorldModel(Instance);
     int found = 0;
     __typeof__(&model->Meshes[0]) mesh = &model->Meshes[0];
     for (i = 0; i < model->NumMeshes; i++, mesh++) {
@@ -1542,7 +1542,7 @@ void cTexFlip::drawModel()
 {
     gPS2GraphicsMan.SetVu1Program(5, 0);
     cGraphicsMan* graphics = &gGraphicsMan;
-    tUVScrollModel* model = getWorldModel(Instance);
+    tMdrModelFile* model = getWorldModel(Instance);
     tWorldMaterial* materials = getWorldMaterials();
     ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
     graphics->RenderModel(model, materials, Instance, &Instance->LightMats, 0, 0);
@@ -2726,7 +2726,7 @@ void cCrowdBoxNode::render()
 
 #ifdef SKIP_ASM
 // Descriptive name: the model a block shows now, that of the instance its kind names for the frame.
-static inline tUVScrollModel* getCrowdModel(const tCrowdRow* row, const tCrowdBlock* block)
+static inline tMdrModelFile* getCrowdModel(const tCrowdRow* row, const tCrowdBlock* block)
 {
     return getWorldModel(findCourseInstance(&gCourseData, row->Kinds[block->Kind]->Frames[block->Frame]));
 }
@@ -2741,11 +2741,11 @@ void cCrowdBoxNode::renderSingleRow(tCrowdRow* row)
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i++, block++) {
         setCrowdPosition(Transforms[0], block->Position);
-        tUVScrollModel* model = getCrowdModel(row, block);
+        tMdrModelFile* model = getCrowdModel(row, block);
         ASSERT(model->NumMeshes == 2);
         tWorldMaterial* material;
         tTexFlipRecord* flip;
-        tUVScrollMesh* mesh;
+        tMdrMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
         flip = getTexFlip(&gCourseData, material->TexFlip);
@@ -2772,11 +2772,11 @@ void cCrowdBoxNode::renderDoubleRow(tCrowdRow* row)
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i += 2, block++) {
         setCrowdPosition(Transforms[0], block->Position);
-        tUVScrollModel* model = getCrowdModel(row, block);
+        tMdrModelFile* model = getCrowdModel(row, block);
         ASSERT(model->NumMeshes == 4);
         tWorldMaterial* material;
         tTexFlipRecord* flip;
-        tUVScrollMesh* mesh;
+        tMdrMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
         flip = getTexFlip(&gCourseData, material->TexFlip);
@@ -2814,11 +2814,11 @@ void cCrowdBoxNode::renderQuadRow(tCrowdRow* row)
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i += 4, block++) {
         setCrowdPosition(Transforms[0], block->Position);
-        tUVScrollModel* model = getCrowdModel(row, block);
+        tMdrModelFile* model = getCrowdModel(row, block);
         ASSERT(model->NumMeshes == 8);
         tWorldMaterial* material;
         tTexFlipRecord* flip;
-        tUVScrollMesh* mesh;
+        tMdrMesh* mesh;
         mesh = model->Meshes[0];
         material = &getWorldMaterials()[mesh->Material];
         flip = getTexFlip(&gCourseData, material->TexFlip);
@@ -3060,11 +3060,11 @@ void cMeshAnimNode::init()
         Axis[i] = t4Vector(frand(-1.0f, 1.0f), frand(-1.0f, 1.0f), frand(-1.0f, 1.0f), 0.0f);
         Axis[i] = !Axis[i];
     }
-    tUVScrollModel* model = getWorldModel(Instance);
-    tUVScrollMesh** meshes = model->Meshes;
+    tMdrModelFile* model = getWorldModel(Instance);
+    tMdrMesh** meshes = model->Meshes;
     ASSERT(model->NumMeshes <= 32);
     for (int j = 0; j < model->NumMeshes; j++, meshes++) {
-        const tUVScrollMesh* mesh = *meshes;
+        const tMdrMesh* mesh = *meshes;
         Center[j] = t4Vector(mesh->Max + mesh->Min, 0.0f) * 0.5f;
         Pos[j] = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         float vx = frand(0.0f, Disperse.Vector.X) * (1.0f / 60.0f);
@@ -3107,7 +3107,7 @@ void cMeshAnimNode::update()
             rotateQuat(Qrot[i], Axis[i], Angle[i]);
             Qrot[i].normalize();
         }
-        tUVScrollModel* model = getWorldModel(Instance);
+        tMdrModelFile* model = getWorldModel(Instance);
         for (int j = 0; j < model->NumMeshes; j++) {
             Pos[j] += Vel[j];
             Vel[j] += t4Vector(0.0f, 0.0f, Drag * (-980.0f * (1.0f / 60.0f)), 0.0f);
@@ -3157,7 +3157,7 @@ void cMeshAnimNode::render()
     WasInView = 1;
     const t4Matrix* matrix = &inst->m_fmTransform;
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
-    tUVScrollModel* model = getWorldModel(inst);
+    tMdrModelFile* model = getWorldModel(inst);
     t4Matrix rotations[4];
     for (int i = 0; i < 4; i++) {
         Qrot[i].matrix(rotations[i]);

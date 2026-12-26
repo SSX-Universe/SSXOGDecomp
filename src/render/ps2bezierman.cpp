@@ -203,7 +203,7 @@ void renderPatches(cCourseData* course)
                 }
                 ASSERT(static_cast<unsigned int>(man->mNumPatches) < 0x800);
                 tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
-                tWorldMaterialEntry* material = &gCourseData.Materials[patch->Material];
+                tWorldMaterial* material = &gCourseData.Materials[patch->Material];
                 if (!clip) {
                     entry->Flag = 0;
                 } else {

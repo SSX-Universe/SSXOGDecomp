@@ -10,6 +10,8 @@
 #pragma interface
 
 #include "intersect/intersect.h"
+#include "render/mdrmodel.h"
+#include "world/coursedata.h"
 #include "replay/recordheader.h"
 #include "math/vector2.h"
 #include "render/particle.h"
@@ -434,48 +436,6 @@ struct tMakeUVScrollData {
     /* 0x1C */ float Life;
 };
 
-// This game's world models are not SSX Tricky's tModelRecord. The four types below are what the nodes of this file
-// read of them (descriptive names): an instance holds its model's index at 0xCC, the course's table of models is at
-// 0x18 of gCourseData (which the copied header calls SphereTrees) and its materials are at 0x20 (PolyModelMeshes
-// there).
-// A doubleword of a mesh's packet (descriptive name).
-struct tUVScrollPacketWord {
-    /* 0x0 */ long Value;
-};
-
-struct tUVScrollMesh {
-    /* 0x00 */ t3Vector Min; // its box
-    /* 0x0C */ t3Vector Max;
-    /* 0x18 */ char Unknown18[0xC];
-    /* 0x24 */ int Material; // its index in the course's materials
-    /* 0x28 */ char Unknown28[8];
-    /* 0x30 */ unsigned int Packet; // the address of its DMA packet (descriptive name)
-    /* 0x34 */ tUVScrollPacketWord* UVWords; // the two doublewords of its packet that hold the UV offset
-};
-
-struct tUVScrollModel {
-    /* 0x00 */ int NumMeshes;
-    /* 0x04 */ int Flags; // cMeshAnimNode draws it with bit 0 off
-    /* 0x08 */ char Unknown08[8];
-    /* 0x10 */ t3Vector Scale; // the scale of the model's points (the fence and the flag divide by X)
-    /* 0x1C */ char Unknown1C[8];
-    /* 0x24 */ tUVScrollMesh* Meshes[1]; // NumMeshes of them
-};
-
-// Size 0x8.
-struct tUVScrollModelEntry {
-    /* 0x0 */ tUVScrollModel* Model;
-    /* 0x4 */ int Unknown4;
-};
-
-// A material of the course. Size 0xC.
-struct tWorldMaterial {
-    /* 0x0 */ int Flags; // 1 sorted by alpha, with 0x20 by depth, 0x10 first
-    /* 0x4 */ short Texture;
-    /* 0x6 */ short TexFlip; // the id of its texture flip, -1 for none
-    /* 0x8 */ char Unknown8[4];
-};
-
 // The textures a material flips through (what getTexFlip gives for a flip's id).
 struct tTexFlipRecord {
     /* 0x0 */ int NumTextures;
@@ -483,11 +443,11 @@ struct tTexFlipRecord {
 };
 
 // Descriptive names: the course's model of an instance, and the course's materials.
-inline tUVScrollModel* getWorldModel(const tInstanceRecord* inst)
+inline tMdrModelFile* getWorldModel(const tInstanceRecord* inst)
 {
-    return reinterpret_cast<tUVScrollModelEntry*>(gCourseData.Models)[inst->ModelIndex].Model;
+    return gCourseData.Models[inst->ModelIndex].Model;
 }
-inline tWorldMaterial* getWorldMaterials() { return reinterpret_cast<tWorldMaterial*>(gCourseData.Materials); }
+inline tWorldMaterial* getWorldMaterials() { return gCourseData.Materials; }
 
 // A node that scrolls UVs (RTTI: cUVScrollNodeState, cControllerNode). Size 0x64.
 class cUVScrollNode : public cControllerNode, private cUVScrollNodeState {

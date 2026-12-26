@@ -211,10 +211,10 @@ extern "C" void loadCourse(cCourseData* table, int course)
     ASSERT(header);
     ASSERT(table->Header);
     ASSERT(*reinterpret_cast<float*>(header->Unknown00) == 9.71f);
-    table->Models = reinterpret_cast<char*>(header) + 0x48;
-    table->Groups = reinterpret_cast<tWorldGroupEntry*>(table->Models + header->NumModels * 8);
+    table->Models = reinterpret_cast<tWorldModelEntry*>(reinterpret_cast<char*>(header) + 0x48);
+    table->Groups = reinterpret_cast<tWorldGroupEntry*>(table->Models + header->NumModels);
     table->TexFlips = reinterpret_cast<tWorldTexFlip*>(table->Groups + header->GroupsWide * header->GroupsHigh);
-    table->Materials = reinterpret_cast<tWorldMaterialEntry*>(table->TexFlips + header->NumTexFlips);
+    table->Materials = reinterpret_cast<tWorldMaterial*>(table->TexFlips + header->NumTexFlips);
     table->Rails = reinterpret_cast<char*>(table->Materials + header->NumMaterials);
 
     table->GroupData = static_cast<char*>(FILE_loadpack(wdf, 0));
@@ -673,7 +673,7 @@ INCLUDE_ASM("world/coursedata", loadCourseTextures__FP11cCourseDataPCc);
 void loadCourseTextures(cCourseData* table, const char* name)
 {
     int first = addShapeTextures(table, name);
-    tWorldMaterialEntry* material = table->Materials;
+    tWorldMaterial* material = table->Materials;
     for (int i = 0; i < table->Header->NumMaterials; i++, material++) {
         if (material->Texture != -1) {
             material->Texture += first;

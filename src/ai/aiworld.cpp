@@ -4,6 +4,7 @@
 #pragma implementation "aiworld.h"
 #endif
 #include "world/coursedata.h"
+#include "render/mdrmodel.h"
 #include "ai/aiworld.h"
 #include "bx/appman.h"
 #include "math/eamath.h"
@@ -13,18 +14,6 @@
 #include "ai/ai.h"
 #endif
 #include "intersect/aifwddiff.h"
-
-// Descriptive name: a model of the course.
-struct tWorldModelView {
-    /* 0x0 */ int Unknown0;
-    /* 0x4 */ int Flags;
-};
-
-// Descriptive name: an entry of the course's table of models (object/railmannode).
-struct tWorldModelEntry {
-    /* 0x0 */ tWorldModelView* Model;
-    /* 0x4 */ int Unknown4;
-};
 
 void startGroupInstances(cCourseData* table, tPS2TGroup* group);
 void deactivateGroup(cCourseData* table, tPS2TGroup* group);
@@ -156,7 +145,7 @@ void resetCourseObjects(cAIWorld* world)
                         flags |= 2;
                         inst->m_iFlags = flags;
                         if (!(flags & 1)) {
-                            reinterpret_cast<tWorldModelEntry*>(gCourseData.Models)[inst->ModelIndex].Model->Flags |= 1;
+                            gCourseData.Models[inst->ModelIndex].Model->Flags |= 1;
                         }
                         if (inst->m_pActiveNode) {
                             delete inst->m_pActiveNode;

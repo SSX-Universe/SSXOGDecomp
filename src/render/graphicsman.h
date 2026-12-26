@@ -15,8 +15,8 @@
 struct tARGB;
 class tParticleEmitter;
 struct tInstanceRecord; // object/counternode.h
-struct tUVScrollModel;  // object/railmannode.h: a world model
-struct tWorldMaterial;  // object/railmannode.h
+struct tMdrModelFile;   // render/mdrmodel.h: a model
+struct tWorldMaterial;  // world/coursedata.h
 struct tSnowBoxData;    // visualfx/snowfall
 struct tRect;           // main/game.h
 
@@ -75,10 +75,10 @@ public:
     // Draws a circle around the point, facing the view.
     void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail);
     // Draws a world model.
-    void RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+    void RenderModel(tMdrModelFile* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                        const t4Matrix* matrix, int arg, const t2Vector* offsets);
     // Draws a world model with a rotation and an offset for each mesh.
-    void RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
+    void RenderModel(tMdrModelFile* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
                        t4Matrix** rotations, t4Vector* offsets);
     // util/menu's copies of the four inline functions at the top; nothing calls them.
     void menuSetTexture(int textureId, int context);
