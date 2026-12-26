@@ -271,4 +271,7 @@ extern "C" void* FILE_loadbigheaderz(const char* name, int flags)
 // The unit's small variables.
 int sync_priority = 100;
 void* (*gFileLoadFilter)(void* data, const char* name, int flags) = 0;
+// Nothing in the program refers to these.
+int D_002C5B10 = 0;
+int D_002C5B14 = 0;
 #endif

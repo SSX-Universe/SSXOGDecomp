@@ -350,8 +350,14 @@ void debug_printf(const char* format, ...)
 // The unit's small variables.
 extern "C" int returnZero(void);
 const char* gAbortFile = 0;
+// Nothing in the program refers to this.
+int D_002C4E60 = 0;
 int gAbortLine = 0;
+// Nothing in the program refers to this.
+int D_002C4E68 = 0;
 void (*gAbortHandler)(const char* format, ...) = reinterpret_cast<void (*)(const char*, ...)>(returnZero);
+// Nothing in the program refers to this.
+int D_002C5AD0 = 0;
 unsigned int* gPreHeapEnd;
 unsigned int* gPreHeapStart;
 unsigned int* gPostHeapStart;

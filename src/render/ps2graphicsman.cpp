@@ -3734,6 +3734,14 @@ cPS2IntC gPS2IntC = { 0 };
 // The unit's small variables.
 int gScreenWidth = 0;
 int gScreenHeight = 0;
+// Nothing in the program refers to these.
+int D_002C5A80 = 0;
+int D_002C5A84 = 2;
+int D_002C5A88 = 16;
+int D_002C5A8C = 1;
+int D_002C5A90 = 1;
+int D_002C5A94 = 10;
+int D_002C5A98 = 0;
 // The sun rays' angles.
 extern const float D_002B73C8[37] = {
     0.0f, 0.261799008f, 0.453785986f, 0.541051984f, 0.698131979f, 0.959931016f,

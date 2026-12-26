@@ -283,6 +283,9 @@ static short kMinusEighthTurns[8] SMALL_QUAD = EIGHT(-0x2000);
 static short kQuarterTurns[8] SMALL_QUAD = EIGHT(0x4000);
 static short kMinusQuarterTurns[8] SMALL_QUAD = EIGHT(-0x4000);
 static short kThreeEighthTurns[8] SMALL_QUAD = EIGHT(0x6000);
+
+// Only the first of eight set. Nothing in the program refers to it.
+short D_002C5420[8] SMALL_QUAD = { -1, 0, 0, 0, 0, 0, 0, 0 };
 #define QUAD(row) (*reinterpret_cast<tQuadWord*>(row))
 
 // blendAngles's blend on eight sets of angles at once, the targets coming in three registers. It is not quite that

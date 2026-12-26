@@ -1152,6 +1152,9 @@ void gameFreeBlock(void* block)
 int kUpdateBuckets[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
 
 int kPausedUpdateBuckets[3] = { 8, 10, 12 };
+
+// Nothing in the program refers to these.
+const char* D_00285AC0[3] = { "back_00", "back_01", "jchair" };
 #endif
 
 #ifdef SKIP_ASM

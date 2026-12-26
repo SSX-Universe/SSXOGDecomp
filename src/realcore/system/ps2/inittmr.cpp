@@ -247,5 +247,13 @@ int hTimerId = 0;
 unsigned short uSecTime = 0;
 volatile int ticks = 0;
 volatile int libticks = 0;
+// Nothing in the program refers to these.
+int D_002C5AA4 = 0;
+int D_002C5AA8 = 0;
+int D_002C5AAC = 0;
+int D_002C5AB0 = 0;
 int TIMERhz = 0;
+// Nothing in the program refers to these.
+int D_002C5AB8 = 0;
+int D_002C5ABC = 0;
 #endif

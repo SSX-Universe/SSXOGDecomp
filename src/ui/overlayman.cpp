@@ -5159,6 +5159,9 @@ const unsigned short* D_002C5208[2] = { 0 };
 const unsigned short* gHiScoreTitles[2] = { 0 };
 
 int D_0028AD68[12] = { 68, 69, 72, 73, 75, 70, 74, 72, 71, 72, 72, 0 };
+
+// Nothing in the program refers to these grades.
+const char* D_0028AD48[7] = { "A", "B", "C", "D", "E", "F", "G" };
 #endif
 
 #ifdef SKIP_ASM
