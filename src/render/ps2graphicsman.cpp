@@ -1165,29 +1165,26 @@ void cPS2GraphicsMan::PurgeTextures()
 
 INCLUDE_ASM("render/ps2graphicsman", RestoreFrameLock__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 76.2%: checked against the assembly; the same stores; constants and window fields are loaded in another order.
 // Queues a packet that draws into the whole frame: the frame buffer, the window as the scissor and the screen's
 // centre as the offset.
 void cPS2GraphicsMan::RestoreFrameLock()
 {
-    __typeof__(Scissor.X) left = Scissor.X;
     unsigned long* packet = VifPtr;
-    packet[2] = 0x1300000000000000UL;
     packet[0] = 0x10000005;
+    packet[1] = 0;
+    packet[2] = 0x1300000000000000UL;
     packet[3] = 0x5000000400000000UL;
     packet[4] = 0x1000000000008003UL;
+    packet[5] = 0xE;
     packet[6] = static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferPage)) |
                 (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16) |
                 (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
-    packet[1] = 0;
-    packet[7] = 0x4C; // FRAME_1
-    packet[5] = 0xE;
-    packet[8] = static_cast<unsigned long>(left) | (static_cast<unsigned long>(left + Scissor.W - 1) << 16) | (static_cast<unsigned long>(Scissor.Y) << 32) | (static_cast<unsigned long>(Scissor.Y + Scissor.H - 1) << 48);
-    packet[9] = 0x40; // SCISSOR_1
-    packet[10] = static_cast<unsigned long>(static_cast<unsigned int>(
-                     (0x800 - (static_cast<unsigned int>(FrameWidth) >> 1)) << 4)) |
+    packet[7] = 0x4C;
+    packet[8] = static_cast<unsigned long>(Scissor.X) | (static_cast<unsigned long>(Scissor.X + (Scissor.W - 1)) << 16) | (static_cast<unsigned long>(Scissor.Y) << 32) | (static_cast<unsigned long>(Scissor.Y + (Scissor.H - 1)) << 48);
+    packet[9] = 0x40;
+    packet[10] = static_cast<unsigned long>(static_cast<unsigned int>((0x800 - (static_cast<unsigned int>(FrameWidth) >> 1)) << 4)) |
                  (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 32);
-    packet[11] = 0x18; // XYOFFSET_1
+    packet[11] = 0x18;
     VifPtr = packet + 14;
     mDrawStateMan->AddDMA(packet, packet + 12, 1);
 }

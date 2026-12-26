@@ -1407,7 +1407,6 @@ static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
     return *reinterpret_cast<cBxCamera**>(reinterpret_cast<char*>(game) + index * 0x80 + 0xA0);
 }
-// 97.0%: checked against the assembly; registers, and how the case tails are shared; agrees with retail when run (200 trials, 100% covered).
 // Goes to another state: leaving the replay's screens, playing it again, or asking whether to quit (checked against
 // the assembly).
 void cReplayOverlay::setState(int state)
@@ -1418,11 +1417,9 @@ void cReplayOverlay::setState(int state)
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 0;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         gpBXAudio->ResumeAudio();
-        state = 1;
-    done:
         startFade();
-        State = state;
-        return;
+        state = 1;
+        break;
     case 1:
         cMCOverlayManager::Unknown04 = 1;
         SetUnknown04(false, false);
@@ -1436,8 +1433,10 @@ void cReplayOverlay::setState(int state)
         } else {
             D_002852F8.getGame()->Replay->startReplay((int)gMenuSystem.getActivePad(), 0);
         }
-        setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4],
-                      replayViewCamera(D_002852F8.getGame(), Player)->getRider());
+        {
+        cBoarder* rider = replayViewCamera(D_002852F8.getGame(), Player)->getRider();
+        setCameraRider(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4], rider);
+        }
         if (!D_002852F8.getGame()->Replay->EndReplay) {
             D_002852F8.getGame()->useOneView();
         }
@@ -1446,20 +1445,23 @@ void cReplayOverlay::setState(int state)
         gpBXAudio->STREAM_Purge(0);
         gpBXAudio->BANKMONITOR_DestroyAll();
         gpBXAudio->StartEvent();
-        goto pause; // retail has the one call for this case and the next
+        gpBXAudio->PauseAudio();
+        startFade();
+        break;
     case 0:
         SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 1;
         ManagerStart();
-        goto done;
+        startFade();
+        break;
     case 2:
         SetUnknown04(false, true);
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         static_cast<cReplayControlOverlay*>(D_002852F8.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 1;
         SelectedLine = 1;
-    pause:
         gpBXAudio->PauseAudio();
-        goto done;
+        startFade();
+        break;
     case 5:
         SetUnknown04(false, true);
         if (!D_002852F8.getGame()->Replay->Loaded) {
@@ -1477,18 +1479,16 @@ void cReplayOverlay::setState(int state)
         } else {
             reinterpret_cast<int*>(D_002852F8.getGame())[0x44 / 4] = 1;
         }
-        goto done;
+        startFade();
+        break;
     case 4:
         setMessage(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xBA),
                       LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB4),
                       LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77), 0,
                       LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
-        State = state;
-        return;
-    default:
-        State = state;
-        return;
+        break;
     }
+    State = state;
 }
 #endif
 

@@ -173,7 +173,6 @@ void formatTime(int time, unsigned short* out)
 
 INCLUDE_ASM("ui/overlayman", drawWrappedText__FPCcffffRC5tARGBi);
 #ifdef SKIP_ASM
-// 91.0%: checked against the assembly; 20 bytes longer, in the loop that looks for the next space
 // Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font (flag 4: the
 // menu font). Flag 1: a text that fits in one line is centred too; flag 2: y is the bottom of the text.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -204,32 +203,30 @@ void drawWrappedText(const char* text, float x, float y, float width, float scal
     float height = 0.0f;
     float lineHeight = font->MaxCharHeight + 4.0f;
     while (true) {
-        while (*current != ' ' && *current != 0) {
-            current++;
-        }
-        int extent;
-        if (*current == 0) {
-            extent = font->textExtent(line, 0, scale);
-        } else {
-            *current = 0;
-            extent = font->textExtent(line, 0, scale);
-            *current = ' ';
-        }
-        float lineWidth = extent;
-        if (width < lineWidth) {
-            ASSERT(*space);
-            height += lineHeight;
-            *end = space;
-            line = space + 1;
-            end++;
-        }
-        space = current;
-        if (*current == 0) {
-            *end = current;
-            if (flags & 2) {
-                y -= height;
+        if (*current == ' ' || *current == 0) {
+            int lineWidth;
+            if (*current == 0) {
+                lineWidth = font->textExtent(line, 0, scale);
+            } else {
+                *current = 0;
+                lineWidth = font->textExtent(line, 0, scale);
+                *current = ' ';
             }
-            break;
+            if (lineWidth > width) {
+                ASSERT(*space);
+                height += lineHeight;
+                *end = space;
+                line = space + 1;
+                end++;
+            }
+            if (*current == 0) {
+                *end = current;
+                if (flags & 2) {
+                    y -= height;
+                }
+                break;
+            }
+            space = current;
         }
         current++;
     }

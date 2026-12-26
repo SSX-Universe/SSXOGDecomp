@@ -50,7 +50,7 @@ extern "C" void setSaveFrameSeconds(cReplay* replay, int count)
 
 INCLUDE_ASM("replay/replayframes", reset__7cReplay);
 #ifdef SKIP_ASM
-// 90.3%: checked against the assembly; register use and how the four tables are addressed
+// 98.81%: only the loop test of the slots comes one store later than retail's.
 // Clears the recording and gets ready for a new race (SSX 3's reset).
 void cReplay::reset()
 {
@@ -89,12 +89,15 @@ void cReplay::reset()
     WriteSaveSize = 0;
     WriteRemaining = 0;
     Unknown5D94 = 0;
-    for (int i = 0; i < 4; i++) {
-        if (Caches[i]) {
-            resetReplayCache(Caches[i]);
+    int i;
+    for (i = 0; i < 4; i++) {
+        cReplayCache*& cache = Caches[i];
+        if (cache) {
+            resetReplayCache(cache);
         }
-        if (HighlightRecorders[i]) {
-            HighlightRecorders[i]->reset();
+        cHighlightRecorder*& recorder = HighlightRecorders[i];
+        if (recorder) {
+            recorder->reset();
         }
         for (int j = 0; j < NumHighlights[i]; j++) {
             cHighlight* slot = Highlights[i][j];
@@ -103,32 +106,33 @@ void cReplay::reset()
             slot->Unknown04 = 0;
             slot->NextFree = 0;
             Highlights[i][j] = 0;
-            slot->Unknown08 = 0.0f;
             slot->Frame = 0;
+            slot->Unknown08 = 0.0f;
         }
         NumHighlights[i] = 0;
     }
-    for (cReplayFrame* frame = FirstFrame; frame; frame = frame->Next) {
+    cReplayFrame* frame;
+    for (frame = FirstFrame; frame; frame = frame->Next) {
         frame->clearFrame();
         frame->purge();
     }
     FirstFrame = 0;
     FreeFrames = 0;
-    cReplayFrame* free = Frames;
-    for (int n = 0; n < 128; n++, free++) {
-        free->Prev = 0;
-        free->Next = FreeFrames;
-        FreeFrames = free;
+    frame = Frames;
+    for (i = 0; i < 128; i++, frame++) {
+        frame->Prev = 0;
+        frame->Next = FreeFrames;
+        FreeFrames = frame;
     }
-    for (int player = 0; player < 4; player++) {
-        CameraTracks[player].reset();
-        CameraTracks[player].seek(0);
+    for (i = 0; i < 4; i++) {
+        CameraTracks[i].reset();
+        CameraTracks[i].seek(0);
     }
     FreeHighlights = HighlightPool;
-    HighlightPool[0].NextFree = 0;
-    for (int k = 1; k < 16; k++) {
-        HighlightPool[k].NextFree = FreeHighlights;
-        FreeHighlights = &HighlightPool[k];
+    FreeHighlights->NextFree = 0;
+    for (i = 1; i < 16; i++) {
+        HighlightPool[i].NextFree = FreeHighlights;
+        FreeHighlights = &HighlightPool[i];
     }
 }
 #endif

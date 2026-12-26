@@ -49,7 +49,8 @@ static inline int riderCount(cGame* game)
 // The rider the AI manager's view entry (from 0x90) leads to, 0 for none.
 static inline cBoarder* replayViewRider(cGame* game, int player)
 {
-    cBoarder** entry = *reinterpret_cast<cBoarder***>(reinterpret_cast<char*>(game->AI) + 0x90 + player * 4);
+    struct tViews { char Unknown00[0x90]; cBoarder** Entries[4]; };
+    cBoarder** entry = reinterpret_cast<tViews*>(game->AI)->Entries[player];
     return entry ? *entry : 0;
 }
 static inline int replayRiderIndex(cBoarder* rider)
@@ -468,7 +469,6 @@ void cReplay::restoreDeadBucket(cBxReplayFrame* data)
 
 INCLUDE_ASM("replay/replay", stepFrame__7cReplayi);
 #ifdef SKIP_ASM
-// 99.3%: checked against the assembly; two register choices around replayViewRider
 // Plays the replay on by one frame; when asked, first restores the frame the playback starts from.
 void cReplay::stepFrame(int restart)
 {
@@ -1314,7 +1314,6 @@ int cReplay::canAddHighlight()
 
 INCLUDE_ASM("replay/replay", beginHighlight__7cReplay);
 #ifdef SKIP_ASM
-// 85.3%: the player's index and the slot's address are kept in other registers.
 // Starts keeping a slot for the player being watched, from the current tick; whether it did.
 int cReplay::beginHighlight()
 {
@@ -1324,23 +1323,18 @@ int cReplay::beginHighlight()
     if (PlaybackTick == EndRecordTick) {
         return 0;
     }
-    int player = Player;
-    ASSERT(static_cast<unsigned int>(player) < 4);
+    ASSERT(static_cast<unsigned int>(Player) < 4);
     int i;
-    for (i = 0; i < NumHighlights[player]; i++) {
-        cHighlight* slot = Highlights[player][i];
-        ASSERT(slot);
-        ASSERT(slot->Frame);
-        int ticks = PlaybackTick - slot->Frame->FrameStartTick;
-        if (ticks >= 0 && slot->Unknown04 + 11 >= ticks) {
+    for (i = 0; i < NumHighlights[Player]; i++) {
+        int ticks = PlaybackTick - Highlights[Player][i]->Frame->FrameStartTick;
+        if (ticks >= 0 && ticks <= Highlights[Player][i]->Unknown04 + 11) {
             break;
         }
     }
-    ASSERT(this);
-    if (i < NumHighlights[player]) {
+    if (i < NumHighlights[Player]) {
         RecordingStartTick = PlaybackTick;
-        RecordingHighlight = Highlights[player][i];
-        RecordingHighlight->Unknown04 = PlaybackTick - RecordingHighlight->Frame->FrameStartTick;
+        RecordingHighlight = Highlights[Player][i];
+        RecordingHighlight->Unknown04 = PlaybackTick - Highlights[Player][i]->Frame->FrameStartTick;
         return 1;
     }
     cHighlight* slot = allocHighlight(PlaybackTick, Player);
@@ -2888,16 +2882,21 @@ void cReplay::writeCamerasStart()
 }
 #endif
 
+#ifdef SKIP_ASM
+static inline void setSource(char*& source, int& bytes, char* data, int size)
+{
+    source = data;
+    bytes = size;
+}
+#endif
+
 INCLUDE_ASM("replay/replay", writeCameras__7cReplay);
 #ifdef SKIP_ASM
 // Saves the next player's camera record.
-// 86.7%: checked against the assembly; the two stores of the queued data and the index are ordered differently
 void cReplay::writeCameras()
 {
     if (WriteIndex < WriteIndexMax) {
-        WriteSrcSize = sizeof(cCameraTrack);
-        WriteSrc = reinterpret_cast<char*>(&CameraTracks[WriteIndex]);
-        WriteIndex++;
+        setSource(WriteSrc, WriteSrcSize, reinterpret_cast<char*>(&CameraTracks[WriteIndex++]), sizeof(cCameraTrack));
     } else {
         WriteSrc = 0;
         WriteSrcSize = 0;
@@ -2923,7 +2922,7 @@ void cReplay::writeFramesStart()
 
 INCLUDE_ASM("replay/replay", writeFrames__7cReplay);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the loads and stores of the header come in another order
+// 95.94%: retail loads HoldCount before the block and the tick
 // Gives the writer the next piece of the frames: a block of the current frame, or the next frame's header.
 void cReplay::writeFrames()
 {
@@ -2934,26 +2933,24 @@ void cReplay::writeFrames()
         WriteBlockData = reinterpret_cast<char*>(block->Next);
         return;
     }
-    cReplayFrame* frame = WriteFrame;
-    if (frame) {
+    if (WriteFrame) {
         tReplayFrameSave* save = reinterpret_cast<tReplayFrameSave*>(WriteTmp);
         save->Marker = 0x11111113;
-        save->Tick = frame->FrameStartTick;
+        save->Tick = WriteFrame->FrameStartTick;
         save->Data.Marker = 0x11111111;
-        save->HoldCount = frame->HoldCount;
+        save->HoldCount = WriteFrame->HoldCount;
+        save->Data.Size = WriteFrame->Size;
         int count = 0;
-        tReplayFrameBlock* block = frame->Block;
-        save->Data.Size = frame->Size;
-        while (block) {
-            block = block->Next;
+        for (tReplayFrameBlock* block = WriteFrame->Block; block; block = block->Next) {
             count++;
         }
         save->Data.Count = count;
-        save->Data.Offset = frame->WriteData - 4 - reinterpret_cast<char*>(frame->WriteBlock);
+        int end = reinterpret_cast<int>(WriteFrame->WriteData) - 4;
+        save->Data.Offset = end - reinterpret_cast<int>(WriteFrame->WriteBlock);
         WriteSrc = reinterpret_cast<char*>(save);
         WriteSrcSize = sizeof(tReplayFrameSave);
-        WriteBlockData = reinterpret_cast<char*>(frame->Block);
-        WriteFrame = frame->Next;
+        WriteBlockData = reinterpret_cast<char*>(WriteFrame->Block);
+        WriteFrame = WriteFrame->Next;
         if (WriteFrame && WriteFrame == SaveFrame) {
             WriteFrame = WriteFrame->Next;
         }

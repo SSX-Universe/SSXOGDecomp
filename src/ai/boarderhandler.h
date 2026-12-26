@@ -217,7 +217,13 @@ struct tBoarderRenderRecord {
         NextSlot = 0;
     }
     void func_001F08D0(tBoarderRenderMatrix* newest); // draws it
-    void setColour(float alpha, const tRGB& colour) { Colour.set(alpha, colour); } // descriptive name
+    void setColour(float alpha, const tRGB& colour)
+    {
+        Colour.Values[0] = alpha;
+        Colour.Values[1] = colour.R;
+        Colour.Values[2] = colour.G;
+        Colour.Values[3] = colour.B;
+    } // descriptive name
     bool isDrawable() const { return Count >= 2; } // descriptive name
     tBoarderRenderMatrix* next() { return &Matrices[NextSlot]; }
     void add()

@@ -278,10 +278,9 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddLockedFrameTexture__10cPS2TexManiii);
-// 92.8%: the format switch is laid out in another order, and the first member stores use other registers
 #ifdef SKIP_ASM
-// 92.8%: checked against the assembly; the behaviour is the same; register allocation and the order of the branches'
-// loads
+// 94.1%: checked against the assembly; the behaviour is the same; the format switch is laid out in another order,
+// registers and the order of the branches
 int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 {
     switch (texelFormat) {
@@ -336,9 +335,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
             break;
         }
     }
-    ASSERT(texelFormat >= 0);
-    int id = NumLoadTextures;
-    NumLoadTextures = id + 1;
+    int id = NumLoadTextures++;
     NumLockedTextures++;
     return id;
 }

@@ -967,3 +967,8 @@ these first when a ported function is a near-match.
 275. **Two nested ifs instead of one `&&`** when retail loads two neighbouring words separately: GCC merges the `&&` into one `ld`
      (`drawHelp`). Chained assignments (`a = b = c = 0.0f`) and a local reused as a loop counter also decide store order
      (`cFE3DObject`'s constructor, `loadChoice`).
+276. **A local that is loaded and never read** (`updateStreamers`), and the reverse: no locals at all, the whole member expression at
+     each use (`beginHighlight`). A count taken by reference before the loop (`stopScene`). `State` stored once after the switch, with
+     each case ending in the same call (`cReplayOverlay::setState`).
+277. **Pad and device flags are `tBool`** (`tPS2PadInput`, `cPS2Device`). Path getters are inlines with a range assertion each
+     (`cPaths::getTrackPath`, `getAIPath`).
