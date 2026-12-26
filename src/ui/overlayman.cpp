@@ -1956,7 +1956,6 @@ void cPauseMenuOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", measureMenu__17cPauseMenuOverlayP10tPauseMenu);
 #ifdef SKIP_ASM
-// 98.50%: the float registers of the two maxima are swapped.
 void cPauseMenuOverlay::measureMenu(tPauseMenu* menu)
 {
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -1972,10 +1971,10 @@ void cPauseMenuOverlay::measureMenu(tPauseMenu* menu)
         }
     }
     float line = font->MaxCharHeight + 4.0f;
-    float width = values + labels + 90.0f;
+    menu->Unknown10 = values;
+    float width = labels + values + 90.0f;
     float height = menu->Count * line + 90.0f;
     menu->Unknown00 = width;
-    menu->Unknown10 = values;
     menu->Unknown04 = height;
     menu->Unknown08 = 320.0f - width * 0.5f;
     menu->Unknown0C = 240.0f - height * 0.5f;

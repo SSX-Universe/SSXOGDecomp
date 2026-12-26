@@ -435,11 +435,9 @@ void cUnknown146910::func_00146D08()
 
 INCLUDE_ASM("animation/animbank", streamFrontEndBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 95.7%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
-// early return and the epilogue are laid out differently
 int cUnknown146910::streamFrontEndBanks()
 {
-    ASSERT(this);
+    ASSERT(State != 1);
     if (State == 2) {
         return 1;
     }
@@ -460,11 +458,10 @@ int cUnknown146910::streamFrontEndBanks()
 
 INCLUDE_ASM("animation/animbank", streamRaceBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 97.4%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
 // early return and the epilogue are laid out differently
 int cUnknown146910::streamRaceBanks()
 {
-    ASSERT(this);
+    ASSERT(State != 1);
     if (State == 3) {
         return 1;
     }
@@ -485,11 +482,9 @@ int cUnknown146910::streamRaceBanks()
 
 INCLUDE_ASM("animation/animbank", streamLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 95.9%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
-// early return and the epilogue are laid out differently
 int cUnknown146910::streamLessonBanks()
 {
-    ASSERT(this);
+    ASSERT(State != 1);
     if (State == 4) {
         return 1;
     }
@@ -511,26 +506,25 @@ int cUnknown146910::streamLessonBanks()
 
 INCLUDE_ASM("animation/animbank", loadLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 90.3%: differing rows checked against the assembly; the behaviour is the same; the order of the prologue, and retail jumps to the
 // last call instead of calling it
 int cUnknown146910::loadLessonBanks()
 {
-    ASSERT(this);
-    if (State != 4) {
-        unloadBanks(0);
-        State = 4;
-        Archive.openAsync("data/char/anm.big", 0x10);
-        loadBank(0);
-        loadBank(4);
-        loadBank(6);
-        loadBank(22);
-        loadBank(32);
-        loadBank(1);
-        loadBank(2);
-        loadBank(3);
-        return loadBank(33);
+    ASSERT(State != 1);
+    if (State == 4) {
+        return 1;
     }
-    return 1;
+    unloadBanks(0);
+    State = 4;
+    Archive.openAsync("data/char/anm.big", 0x10);
+    loadBank(0);
+    loadBank(4);
+    loadBank(6);
+    loadBank(22);
+    loadBank(32);
+    loadBank(1);
+    loadBank(2);
+    loadBank(3);
+    loadBank(33);
 }
 #endif
 
@@ -641,11 +635,10 @@ void streamStartGateBanks(void* self)
 
 INCLUDE_ASM("animation/animbank", streamFinishBanks);
 #ifdef SKIP_ASM
-// 97.2%: differing rows checked against the assembly; the behaviour is the same; the state constant and the roster are in other
-// registers
 extern "C" void streamFinishBanks(cUnknown146910* anims)
 {
     ASSERT(anims);
+    ASSERT(anims->State != 1);
     if (anims->State == 6) {
         return;
     }
