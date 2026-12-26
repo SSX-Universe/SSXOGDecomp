@@ -638,24 +638,24 @@ void cPS2BezierMan::DrawPatches()
 
 INCLUDE_ASM("render/ps2bezierman", drawQueued__13cPS2BezierMan);
 #ifdef SKIP_ASM
-// 99.98%: the loop counter and the pointer to the mixed list have each other's place on the stack
 // Draws the patches that the queued entries' boxes fall on, a second pass for each entry over the patch, and takes them
 // off their lists.
 void cPS2BezierMan::drawQueued()
 {
-    tPatchEntry* entry;
-    tPatchEntry* previous;
+    tPatchEntry* entry = 0;
+    tPatchEntry* previous = 0;
     int hits[8];
-    int numHits;
-    int i;
-    int j;
-    unsigned long* end;
-    unsigned long* packet;
-    unsigned long* p;
-    unsigned short texture;
-    unsigned short lightMap;
+    int numHits = 0;
+    int i = 0;
+    int j = 0;
+    unsigned long* end = 0;
+    unsigned long* packet = 0;
+    unsigned long* p = 0;
+    unsigned short texture = 0;
+    unsigned short lightMap = 0;
     cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     unsigned long*& vifPtr = D_002913B0.VifPtr;
+    ASSERT(this); // with the values the locals start with, this gives two of them retail's places on the stack
     if (mNumQueued == 0) {
         return;
     }
