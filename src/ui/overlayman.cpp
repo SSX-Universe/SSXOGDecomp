@@ -1220,28 +1220,33 @@ void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float h
 
 INCLUDE_ASM("ui/overlayman", setMessage__16cBackdropOverlayPCUsT1T1T1T1);
 #ifdef SKIP_ASM
-// 95.0%: still differs in the sum of the answers' widths.
 // Opens the dialogue and measures it.
+// Descriptive: the width of the answers with one more, 40 apart.
+static inline int withAnswer(int total, int width)
+{
+    total += 40;
+    return total + width;
+}
+
 void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned short* line1,
                                      const unsigned short* prompt0, const unsigned short* prompt1,
                                      const unsigned short* prompt2)
 {
-    ASSERT(this);
-    cFont* font = D_002852F8.getGame()->MenuFont;
     UnknownCC = line0;
     UnknownD0 = line1;
     UnknownD4 = prompt0;
     UnknownD8 = prompt2;
     UnknownDC = prompt1;
+    cFont* font = D_002852F8.getGame()->MenuFont;
     int width0 = line0 ? font->textExtent(line0, 0, 1.0f) : 0;
     int width1 = line1 ? font->textExtent(line1, 0, 1.0f) : 0;
     int prompts = prompt0 ? font->textExtent(prompt0, 0, 1.0f) + 40 : 0;
     if (prompt1) {
-        prompts = prompts + 40 + font->textExtent(prompt1, 0, 1.0f);
+        prompts = withAnswer(prompts, font->textExtent(prompt1, 0, 1.0f));
     }
     int total;
     if (prompt2) {
-        total = prompts + 40 + font->textExtent(prompt2, 0, 1.0f);
+        total = withAnswer(prompts, font->textExtent(prompt2, 0, 1.0f));
     } else {
         total = prompts;
     }
