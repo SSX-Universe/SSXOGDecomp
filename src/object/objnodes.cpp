@@ -76,6 +76,7 @@ public:
 
 INCLUDE_ASM("object/objnodes", renderObjectBuckets);
 #ifdef SKIP_ASM
+// Draws the nodes of the view's thirteen buckets.
 extern "C" void renderObjectBuckets(cGame* game)
 {
     for (int i = 0; i < 13; i++) {
@@ -259,6 +260,7 @@ void cModelsObjNode::render() { renderModels(&gCourseData); }
 
 INCLUDE_ASM("object/objnodes", render__18cLensFlaresObjNode);
 #ifdef SKIP_ASM
+// The lens flares.
 void cLensFlaresObjNode::render() { drawCourseFlares(&gCourseData); }
 #endif
 
@@ -329,6 +331,7 @@ void cSkyBoxObjNode::render()
 
 INCLUDE_ASM("object/objnodes", __13cFlexPanelMani);
 #ifdef SKIP_ASM
+// Makes the pool: every mesh is a copy of data/models/flex16.mdr.
 cFlexPanelMan::cFlexPanelMan(int count)
 {
     Count = count;
@@ -354,6 +357,7 @@ cFlexPanelMan::~cFlexPanelMan()
 
 INCLUDE_ASM("object/objnodes", allocMesh__13cFlexPanelMan);
 #ifdef SKIP_ASM
+// A mesh that is not in use, or 0.
 tFenceMesh* cFlexPanelMan::allocMesh()
 {
     tFenceMesh* mesh = Meshes;
@@ -369,6 +373,7 @@ tFenceMesh* cFlexPanelMan::allocMesh()
 
 INCLUDE_ASM("object/objnodes", freeMesh__13cFlexPanelManP10tFenceMesh);
 #ifdef SKIP_ASM
+// Gives a mesh back to the pool.
 void cFlexPanelMan::freeMesh(tFenceMesh* mesh)
 {
     tFenceMesh* m = Meshes;
@@ -480,6 +485,7 @@ tFenceColumn* tFenceMesh::getColumns()
 
 INCLUDE_ASM("object/objnodes", render__10tFenceMeshPC15tInstanceRecordPC8t4Matrix);
 #ifdef SKIP_ASM
+// Draws the bent mesh in the place of the instance's own, with its material.
 void tFenceMesh::render(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
     tMdrMesh* mesh = File->Meshes[0];

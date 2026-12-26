@@ -32,7 +32,6 @@ extern int gCheatCharacterA;
 extern int gCheatCharacterB;
 extern int gFillEquipment; // set until the tables are filled
 extern tBoardDef* gBoardsByName[8];
-extern tBoardDef* gBoardsByThreshold[8];
 int compareByName(tBoardDef** first, tBoardDef** second);
 int compareByPoints(tBoardDef** first, tBoardDef** second);
 
@@ -1352,14 +1351,15 @@ int cGameData::getSuitTextureId(int rider, int board, int value)
 
 INCLUDE_ASM("main/riderstats", getBodyModelId__9cGameDataiii);
 #ifdef SKIP_ASM
-int cGameData::getBodyModelId(int rider, int board, int value)
+// The body's model for a rider: a special board has its own suit, otherwise the outfit decides.
+int cGameData::getBodyModelId(int rider, int board, int outfit)
 {
     const tRiderEquipment* equip;
     if (board != kSpecialBoardNone) {
         equip = &gSpecialBoardEquipment[rider][board];
     } else {
-        ASSERT(value < 4);
-        equip = &gOutfitEquipment[rider][value];
+        ASSERT(outfit < 4);
+        equip = &gOutfitEquipment[rider][outfit];
     }
     return equip->BodyModel;
 }
@@ -1367,14 +1367,15 @@ int cGameData::getBodyModelId(int rider, int board, int value)
 
 INCLUDE_ASM("main/riderstats", getHeadTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
-int cGameData::getHeadTextureId(int rider, int board, int value)
+// The head's texture, chosen the same way.
+int cGameData::getHeadTextureId(int rider, int board, int outfit)
 {
     const tRiderEquipment* equip;
     if (board != kSpecialBoardNone) {
         equip = &gSpecialBoardEquipment[rider][board];
     } else {
-        ASSERT(value < 4);
-        equip = &gOutfitEquipment[rider][value];
+        ASSERT(outfit < 4);
+        equip = &gOutfitEquipment[rider][outfit];
     }
     return equip->HeadTexture;
 }
@@ -1382,14 +1383,15 @@ int cGameData::getHeadTextureId(int rider, int board, int value)
 
 INCLUDE_ASM("main/riderstats", getHeadModelId__9cGameDataiii);
 #ifdef SKIP_ASM
-int cGameData::getHeadModelId(int rider, int board, int value)
+// The head's model, chosen the same way.
+int cGameData::getHeadModelId(int rider, int board, int outfit)
 {
     const tRiderEquipment* equip;
     if (board != kSpecialBoardNone) {
         equip = &gSpecialBoardEquipment[rider][board];
     } else {
-        ASSERT(value < 4);
-        equip = &gOutfitEquipment[rider][value];
+        ASSERT(outfit < 4);
+        equip = &gOutfitEquipment[rider][outfit];
     }
     return equip->HeadModel;
 }

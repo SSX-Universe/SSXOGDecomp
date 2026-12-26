@@ -13,10 +13,14 @@
 // An entry of the two lists of six heats.
 struct tHeatDef {
     /* 0x00 */ int Track;
-    /* 0x04 */ int Unknown04;
+    /* 0x04 */ int Unknown04; // both 0, 5, 10 and so on to 25; nothing reads them
     /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Thresholds[3];
+    /* 0x0C */ int Thresholds[3]; // for gold, silver and bronze: a score, or a place
 };
+
+// Descriptive names. cWorldCircuit::Heat counts from kNumCircuitRiders once the heats are drawn: seven heats, the last
+// one the final.
+enum { kNumCircuitRiders = 24, kEndOfHeats = kNumCircuitRiders + 7 };
 
 // One of the 24 riders of a circuit's heats, six to a heat, and what the heats are sorted by: a random number at first,
 // then the place he finished in. Descriptive names.
@@ -33,13 +37,6 @@ extern const int kMedalPoints[4]; // what each medal is worth
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount);
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal);
 
-// Descriptive name: the outfit a heat count earns.
-struct tOutfitStep {
-    /* 0x0 */ unsigned short Outfit;
-    /* 0x4 */ int Unknown04;
-    /* 0x8 */ int Threshold;
-};
-extern tOutfitStep* gBoardsByThreshold[8];
 
 // Descriptive name; a macro, for retail reads the count again after a value's call.
 #define ADD_NEWS(player, type, value)                                                                                  \
@@ -77,6 +74,7 @@ int setupEntry(cWorldCircuit* self, int player, int rider);
 
 INCLUDE_ASM("main/raceprogress", func_00159268__Fi);
 #ifdef SKIP_ASM
+// Nothing calls it.
 int func_00159268(int level)
 {
     if (level < 2) return 4;
@@ -87,6 +85,7 @@ int func_00159268(int level)
 
 INCLUDE_ASM("main/raceprogress", findRaceOrder__FiPi);
 #ifdef SKIP_ASM
+// A course's place in the circuit of races; the last one for a course that isn't in it.
 tHeatDef* findRaceOrder(int track, int* index)
 {
     for (*index = 0; *index < 6; (*index)++) {
@@ -100,6 +99,7 @@ tHeatDef* findRaceOrder(int track, int* index)
 
 INCLUDE_ASM("main/raceprogress", findShowoffOrder__FiPi);
 #ifdef SKIP_ASM
+// The same in the circuit of showoffs.
 tHeatDef* findShowoffOrder(int track, int* index)
 {
     for (*index = 0; *index < 6; (*index)++) {
@@ -113,6 +113,7 @@ tHeatDef* findShowoffOrder(int track, int* index)
 
 INCLUDE_ASM("main/raceprogress", getShowoffMedal__Fii);
 #ifdef SKIP_ASM
+// The medal for a score on a course, 0 for gold to kMedalNone.
 int getShowoffMedal(int value, int track)
 {
     int index;
@@ -128,6 +129,7 @@ int getShowoffMedal(int value, int track)
 
 INCLUDE_ASM("main/raceprogress", getRaceMedal__Fi);
 #ifdef SKIP_ASM
+// The medal for a place, from 0.
 int getRaceMedal(int value)
 {
     int result = 3;
@@ -140,6 +142,7 @@ int getRaceMedal(int value)
 
 INCLUDE_ASM("main/raceprogress", compareHeatKeys__FPC8tHeatKeyT0);
 #ifdef SKIP_ASM
+// For qsort: the order of the riders in the draw, or of their places.
 int compareHeatKeys(const tHeatKey* first, const tHeatKey* second)
 {
     return first->Order - second->Order;
@@ -162,6 +165,7 @@ cWorldCircuit::~cWorldCircuit()
 
 INCLUDE_ASM("main/raceprogress", init__13cWorldCircuitP11tPlayerSlot);
 #ifdef SKIP_ASM
+// Starts a player's circuit.
 void cWorldCircuit::init(tPlayerSlot* slot)
 {
     Heat = 0;
@@ -175,14 +179,15 @@ void cWorldCircuit::init(tPlayerSlot* slot)
 
 INCLUDE_ASM("main/raceprogress", isLastCourse__13cWorldCircuit);
 #ifdef SKIP_ASM
+// Whether the circuit has no course after this one.
 int cWorldCircuit::isLastCourse()
 {
     int index;
-    if (Race->Mode == 4) {
+    if (Race->Mode == kGameModeCircuitRace) {
         findRaceOrder(Race->Track, &index);
         return index == 5;
     }
-    if (Race->Mode == 5) {
+    if (Race->Mode == kGameModeCircuitShowoff) {
         findShowoffOrder(Race->Track, &index);
         return index == 5;
     }
@@ -192,6 +197,7 @@ int cWorldCircuit::isLastCourse()
 
 INCLUDE_ASM("main/raceprogress", hasOpenedUntracked__13cWorldCircuit);
 #ifdef SKIP_ASM
+// Whether the last race opened Untracked, the hidden course.
 int cWorldCircuit::hasOpenedUntracked()
 {
     return gUntrackedOpened;
@@ -200,17 +206,19 @@ int cWorldCircuit::hasOpenedUntracked()
 
 INCLUDE_ASM("main/raceprogress", setup__13cWorldCircuit);
 #ifdef SKIP_ASM
+// Sets up the next heat that the player is in. At the start the 24 riders are drawn into four heats; the heats he
+// isn't in get a result by chance.
 void cWorldCircuit::setup()
 {
-    const tGameMode& mode = Race->Mode; // held by reference: retail loads the 4 before the store below
+    const tGameMode& mode = Race->Mode; // held by reference: retail loads the enumerator before the store below
     StartBoost = 0.0f;
-    if (mode == 4) {
-        if (static_cast<unsigned int>(Heat) < 0x18) {
+    if (mode == kGameModeCircuitRace) {
+        if (static_cast<unsigned int>(Heat) < kNumCircuitRiders) {
             tHeatKey* keys = gHeatResultKeys[0];
             keys[0].Rider = -1;
             keys[0].Order = BXrand();
             int rider = 0;
-            for (int i = 1; i < 0x18; i++) {
+            for (int i = 1; i < kNumCircuitRiders; i++) {
                 if (gRiderRecords[rider].Rider == Slot->Record->Rider) {
                     rider++;
                 }
@@ -218,9 +226,9 @@ void cWorldCircuit::setup()
                 keys[i].Order = BXrand();
                 rider++;
             }
-            qsort(gHeatResultKeys, 0x18, sizeof(tHeatKey),
+            qsort(gHeatResultKeys, kNumCircuitRiders, sizeof(tHeatKey),
                           reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
-            Heat = 0x18;
+            Heat = kNumCircuitRiders;
         }
         while (!setupRace(this)) {
             randomizeResults(this);
@@ -236,6 +244,7 @@ void cWorldCircuit::setup()
 
 INCLUDE_ASM("main/raceprogress", restartHeats__13cWorldCircuit);
 #ifdef SKIP_ASM
+// The next setup draws the heats anew.
 void cWorldCircuit::restartHeats()
 {
     Heat = 0;
@@ -323,24 +332,26 @@ void cWorldCircuit::endRace()
 
 INCLUDE_ASM("main/raceprogress", nextRace__13cWorldCircuit);
 #ifdef SKIP_ASM
+// After a race: sets the next heat of the player up and returns kNext_Race, or, when he is out or it was the final,
+// kNext_CharCustom.
 int cWorldCircuit::nextRace()
 {
-    if (Race->Mode == 4) {
+    if (Race->Mode == kGameModeCircuitRace) {
         advanceHeatKeys(this);
-        if (++Heat, static_cast<unsigned int>(Heat) < 0x1F) {
+        if (++Heat, static_cast<unsigned int>(Heat) < kEndOfHeats) {
             do {
                 if (setupRace(this)) {
-                    return 4;
+                    return kNext_Race;
                 }
                 randomizeResults(this);
                 advanceHeatKeys(this);
-            } while (++Heat, static_cast<unsigned int>(Heat) < 0x1F);
+            } while (++Heat, static_cast<unsigned int>(Heat) < kEndOfHeats);
         }
     } else {
         onNextShowoff(this);
     }
     Heat = 0;
-    return 8;
+    return kNext_CharCustom;
 }
 #endif
 
@@ -541,6 +552,7 @@ int setupEntry(cWorldCircuit* self, int player, int rider)
 
 INCLUDE_ASM("main/raceprogress", setupShowoff__FP13cWorldCircuit);
 #ifdef SKIP_ASM
+// A showoff has only the player.
 void setupShowoff(cWorldCircuit* self)
 {
     tPlayerSlot* slot = self->Slot;
@@ -575,11 +587,12 @@ int setupRace(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", getHeatKeyRow__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
+// Which six riders a heat has: the first four heats, then the two halves again, then the final.
 unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat)
 {
-    ASSERT(heat >= 0x18);
+    ASSERT(heat >= kNumCircuitRiders);
     do {
-        heat -= 0x18;
+        heat -= kNumCircuitRiders;
     } while (0);
     ASSERT(heat < 4); // retail makes this comparison twice
     unsigned int result = heat;
@@ -595,6 +608,7 @@ unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat)
 
 INCLUDE_ASM("main/raceprogress", randomizeResults__FP13cWorldCircuit);
 #ifdef SKIP_ASM
+// A result by chance for a heat without the player: times of 30000 give or take 4500, sorted.
 void randomizeResults(cWorldCircuit* self)
 {
     int order[8];
@@ -616,6 +630,7 @@ void randomizeResults(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", onNextShowoff__FP13cWorldCircuit);
 #ifdef SKIP_ASM
+// Empty: a showoff has one round.
 void onNextShowoff(cWorldCircuit* self)
 {
 }
@@ -626,13 +641,13 @@ INCLUDE_ASM("main/raceprogress", advanceHeatKeys__FP13cWorldCircuit);
 // Puts the heat's finishing order into its keys and sorts them for the next one; returns 0 after the last heat.
 int advanceHeatKeys(cWorldCircuit* self)
 {
-    ASSERT(self->Race->Mode == 4);
-    ASSERT(static_cast<unsigned int>(self->Heat) >= 0x18);
+    ASSERT(self->Race->Mode == kGameModeCircuitRace);
+    ASSERT(static_cast<unsigned int>(self->Heat) >= kNumCircuitRiders);
     int heat = self->Heat;
     int result = 1;
     ASSERT(self->Race->NumPlayers == 6);
     int row = getHeatKeyRow(self, heat);
-    heat -= 0x18;
+    heat -= kNumCircuitRiders;
     for (int i = 0; i < 6; i++) {
         int place = row * 6 + self->Results->Places[i];
         gHeatResultKeys[0][place].Order = i;
@@ -668,22 +683,24 @@ int advanceHeatKeys(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", updateBoardAwards);
 #ifdef SKIP_ASM
+// The player's rivals keep up with him: each gets the points he won, and one of the last sixteen may get a special
+// board that the points reach.
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount)
 {
-    for (int i = 0; i < 0x18; i++) {
+    for (int i = 0; i < kNumCircuitRiders; i++) {
         tRivalProgress* counts = &self->Slot->Career->Rivals[i];
-        unsigned short outfit = self->Slot->Career->Rivals[i].SpecialBoard;
+        unsigned short board = self->Slot->Career->Rivals[i].SpecialBoard;
         counts->PointsWon += amount;
-        if (outfit == 8 && i >= 8) {
-            if (counts->PointsWon >= gBoardsByThreshold[0]->Threshold) {
+        if (board == kSpecialBoardNone && i >= 8) {
+            if (counts->PointsWon >= gBoardsByThreshold[0]->PointsToOpen) {
                 int n;
                 for (n = 1; n < 8; n++) {
-                    if (counts->PointsWon < gBoardsByThreshold[n]->Threshold) {
+                    if (counts->PointsWon < gBoardsByThreshold[n]->PointsToOpen) {
                         break;
                     }
                 }
                 if (n == 8 || BXrand() % static_cast<unsigned int>(n) != 0) {
-                    counts->SpecialBoard = gBoardsByThreshold[n - 1]->Outfit;
+                    counts->SpecialBoard = gBoardsByThreshold[n - 1]->Index;
                 }
             }
         }
@@ -696,14 +713,21 @@ INCLUDE_ASM("main/raceprogress", _GLOBAL_$I$func_00159268__Fi);
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 tHeatDef kCourseOrder[6] = {
-    { 0, 0, 0, { 1, 2, 3 } }, { 5, 5, 5, { 1, 2, 3 } }, { 8, 10, 10, { 1, 2, 3 } }, { 1, 15, 15, { 1, 2, 3 } },
-    { 4, 20, 20, { 1, 2, 3 } }, { 6, 25, 25, { 1, 2, 3 } },
+    { kVenueSnowdream, 0, 0, { 1, 2, 3 } },
+    { kVenueElysiumAlps, 5, 5, { 1, 2, 3 } },
+    { kVenueMerquryCity, 10, 10, { 1, 2, 3 } },
+    { kVenueMesablanca, 15, 15, { 1, 2, 3 } },
+    { kVenueTokyoMegaplex, 20, 20, { 1, 2, 3 } },
+    { kVenueAlohaIceJam, 25, 25, { 1, 2, 3 } },
 };
 
 tHeatDef kShowoffCourseOrder[6] = {
-    { 0, 0, 0, { 100000, 50000, 10000 } }, { 5, 5, 5, { 150000, 100000, 50000 } },
-    { 8, 10, 10, { 90000, 60000, 40000 } }, { 1, 15, 15, { 90000, 60000, 30000 } },
-    { 4, 20, 20, { 120000, 80000, 50000 } }, { 3, 25, 25, { 150000, 100000, 75000 } },
+    { kVenueSnowdream, 0, 0, { 100000, 50000, 10000 } },
+    { kVenueElysiumAlps, 5, 5, { 150000, 100000, 50000 } },
+    { kVenueMerquryCity, 10, 10, { 90000, 60000, 40000 } },
+    { kVenueMesablanca, 15, 15, { 90000, 60000, 30000 } },
+    { kVenueTokyoMegaplex, 20, 20, { 120000, 80000, 50000 } },
+    { kVenuePipedream, 25, 25, { 150000, 100000, 75000 } },
 };
 
 tNews gNews[50] = { 0 };

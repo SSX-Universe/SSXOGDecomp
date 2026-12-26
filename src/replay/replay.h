@@ -302,25 +302,25 @@ public:
     /* 0x0C */ cReplayFrame* PlaybackFrame;
     /* 0x10 */ cReplayFrame* NextToFree; // where the search for a frame to free goes on
     /* 0x14 */ cReplayFrame* SaveFrame;
-    /* 0x18 */ int State; // 9 StartAutoReplay, 10 PreRace, 11 StartRace, 13 ReplayEnd (SSX 3 tReplayState)
+    /* 0x18 */ int State; // a tReplayState
     // Whether a recording is being played back (SSX 3: not recording and before the pre-race state).
-    bool isPlayback() const { return State != 0 && State < 10; }
+    bool isPlayback() const { return State != kGameRecording && State < kPreRace; }
     bool isEndOfPlayback() const { return isPlayback() && PlaybackTick == EndRecordTick; } // SSX 3's
     // SSX 3's; the local bool is there too.
     bool isPlaybackInput() const
     {
-        bool input = State == 3;
+        bool input = State == kPlaybackInput;
         return input;
     }
     // Descriptive names, from SSX 3's states kInstantPlayback (2) and kPlaybackStart (7).
     bool isInstantPlayback() const
     {
-        bool instant = State == 2;
+        bool instant = State == kInstantPlayback;
         return instant;
     }
     bool isPlaybackStart() const
     {
-        bool start = State == 7;
+        bool start = State == kPlaybackStart;
         return start;
     }
     /* 0x1C */ int Player;

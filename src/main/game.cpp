@@ -354,7 +354,7 @@ void cGame::Init()
     } else {
         LessonMan = 0;
     }
-    OverlayMan = new ("OverlayNode", 0) cOverlayMan(12);
+    OverlayMan = new ("OverlayNode", 0) cOverlayMan(kBucket_Overlays);
     new ("ModelsNode", 0) cModelsObjNode(kBucket_Models);
     new ("SkyNode", 0) cSkyBoxObjNode(kBucket_Background);
     new ("TerrainNode", 0) cTerrainObjNode(0);
@@ -810,8 +810,8 @@ void cGame::finishInit()
             gpBXAudio->StartEvent();
             gpBXAudio->PauseAudio();
             OverlayMan->setActivePad(gGameData.ReplayPad);
-            OverlayMan->showOverlay(9, -1);
-            OverlayMan->getReplayOverlay()->setState(1);
+            OverlayMan->showOverlay(kOverlayReplay, -1);
+            OverlayMan->getReplayOverlay()->setState(kReplayScreen_Watch);
             gAnimBankMan.loadRaceBanks();
         }
     }
@@ -896,7 +896,7 @@ void cGame::updateBuckets()
         for (int i = 0; i < 1; i++) {
             gBucketMan.mergeBucket(kMergeBuckets[i]);
         }
-        gBucketMan.updateBucket(12);
+        gBucketMan.updateBucket(kBucket_Overlays);
     }
 }
 #endif
@@ -923,7 +923,7 @@ void cGame::updateGame()
             }
         }
         int pad = 0;
-        if (found || (gPadCache.findKey(&pad) == 0xD && AI->isPadInUse(pad))) {
+        if (found || (gPadCache.findKey(&pad) == '\r' && AI->isPadInUse(pad))) {
             if (gApplication.getGame()->OverlayMan->getReplayOverlay()->Flags) {
                 gApplication.getGame()->OverlayMan->getReplayOverlay()->onConfirmPad(pad);
             } else {
@@ -932,12 +932,12 @@ void cGame::updateGame()
                 if (gMenuSystem.MenuDepth) {
                     gMenuSystem.activate(1);
                 } else {
-                    OverlayMan->showOverlay(6, -1);
+                    OverlayMan->showOverlay(kOverlayPauseMenu, -1);
                 }
             }
         }
     }
-    gBucketMan.updateBucket(9);
+    gBucketMan.updateBucket(kBucket_Cameras);
     updateViews();
     UpdatesSinceAudio++;
 }
@@ -1102,9 +1102,15 @@ void gameFreeBlock(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int kUpdateBuckets[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
+int kUpdateBuckets[11] = {
+    kBucket_Background, kBucket_Models, kBucket_Effects, kBucket_Objects,
+    kBucket_PreAI, kBucket_Lesson, kBucket_AI, kBucket_Riders,
+    kBucket_Emitters, 10, kBucket_PostAI,
+};
 
-int kPausedUpdateBuckets[3] = { 8, 10, 12 };
+int kPausedUpdateBuckets[3] = {
+    kBucket_Riders, 10, kBucket_Overlays,
+};
 
 // Nothing in the program refers to these.
 const char* kUnusedGameNames[3] = { "back_00", "back_01", "jchair" };

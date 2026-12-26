@@ -26,6 +26,7 @@
 #include "ai/riderplayer.h"
 #include "ai/ai.h"
 #include "ai/boarder.h"
+#include "ai/ridersequenceinfo.h"
 #include "ai/player.h"
 #include "main/game.h"
 #include "main/gametable.h"
@@ -1524,16 +1525,16 @@ tLessonAnimData gLessonAnimX = {
     1, 196.0f, 75.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_X },
 };
 tLessonAnimData gLessonAnimShoulderRightUpper = {
-    1, 192.0f, 12.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { 139 },
+    1, 192.0f, 12.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_SHOULDER_RIGHT_UPPER },
 };
 tLessonAnimData gLessonAnimShoulderLeftUpper = {
-    1, 37.0f, 12.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { 141 },
+    1, 37.0f, 12.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_SHOULDER_LEFT_UPPER },
 };
 tLessonAnimData gLessonAnimShoulderRightLower = {
-    1, 194.0f, 31.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { 140 },
+    1, 194.0f, 31.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_SHOULDER_RIGHT_LOWER },
 };
 tLessonAnimData gLessonAnimShoulderLeftLower = {
-    1, 38.0f, 31.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { 142 },
+    1, 38.0f, 31.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_SHOULDER_LEFT_LOWER },
 };
 tLessonAnimData gLessonAnimStickUp = {
     1, 71.0f, 68.0f, 0, 0.0f, 0, kLessonAnim_Hidden, 0.0f, { PICTURE_LESSON_STICK_UP },
@@ -1925,16 +1926,16 @@ tLessonCueList kLessonCueLists[kNumLessonCues] = {
 
 #ifdef SKIP_ASM
 // The clips he picks from at the start (animation ids without a known name).
-int gMacIntroClips[2] = { 403, 405 };
-int gMobyIntroClips[2] = { 416, 417 };
-int gJPIntroClips[2] = { 406, 407 };
-int gJurgenIntroClips[2] = { 411, 412 };
+int gMacIntroClips[2] = { kAID_MacLessonIntro1, kAID_MacLessonIntro2 };
+int gMobyIntroClips[2] = { kAID_MobyLessonIntro1, kAID_MobyLessonIntro2 };
+int gJPIntroClips[2] = { kAID_JPLessonIntro1, kAID_JPLessonIntro2 };
+int gJurgenIntroClips[2] = { kAID_JurgenLessonIntro1, kAID_JurgenLessonIntro2 };
 #endif
 
 #ifdef SKIP_ASM
 // The clips the rider in the corner picks from at the finish (animation ids without a known name).
-const int kMacFinishClips[3] = { 402, 401, 404 };
-const int kMobyFinishClips[3] = { 418, 419, 420 };
-const int kJPFinishClips[3] = { 408, 409, 410 };
-const int kJurgenFinishClips[3] = { 413, 414, 415 };
+const int kMacFinishClips[3] = { kAID_MacLessonFinish1, kAID_MacLessonFinish2, kAID_MacLessonFinish3 };
+const int kMobyFinishClips[3] = { kAID_MobyLessonFinish1, kAID_MobyLessonFinish2, kAID_MobyLessonFinish3 };
+const int kJPFinishClips[3] = { kAID_JPLessonFinish1, kAID_JPLessonFinish2, kAID_JPLessonFinish3 };
+const int kJurgenFinishClips[3] = { kAID_JurgenLessonFinish1, kAID_JurgenLessonFinish2, kAID_JurgenLessonFinish3 };
 #endif

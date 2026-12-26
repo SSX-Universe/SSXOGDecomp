@@ -366,14 +366,14 @@ void toggleCheat(int which)
         gUnusedRiderFlag ^= 1;
         break;
     case 6:
-        gMaxStats ^= 1;
+        gMaxStats = static_cast<tBool>(gMaxStats ^ 1);
         break;
     case 5:
         gShowTrackTips ^= 1;
         break;
     case 7:
         gCheatBoard ^= 1;
-        gMaxStats ^= 1;
+        gMaxStats = static_cast<tBool>(gMaxStats ^ 1);
         break;
     case 10:
         break;

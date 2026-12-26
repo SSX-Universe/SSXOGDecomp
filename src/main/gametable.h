@@ -700,8 +700,9 @@ extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBo
 extern int gCheatUnlockAll; // a flag that unlocks everything
 extern int gRidersWalk;
 extern int gUnusedRiderFlag;
-extern int gMaxStats;
+extern tBool gMaxStats;
 extern int gCheatBoard;
+extern tBoardDef* gBoardsByThreshold[8]; // the special boards, from the cheapest
 extern "C" int isTrickPageComplete(const tTrickBook* set, int id);
 
 #endif /* MAIN_GAMETABLE_H */

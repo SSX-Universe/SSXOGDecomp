@@ -1,6 +1,6 @@
 // The in-race display (SSX Tricky's cHUDOverlay). Member names follow the SSX Tricky decomp
 // (GlitcherOG/SSXTrickyDecomp, src/ui/hudoverlay.h); offsets are this game's. Only the members decompiled code uses
-// are declared. Size 0x598, vtable D_002B6C10.
+// are declared. Size 0x598, vtable 0x002B6C10.
 #ifndef UI_HUDOVERLAY_H
 #define UI_HUDOVERLAY_H
 

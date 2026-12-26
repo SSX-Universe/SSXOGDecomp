@@ -209,10 +209,10 @@ public:
     /* 0x0C */ int CommandOffset;
     /* 0x10 */ float Delay;
     /* 0x14 */ int ScriptId; // descriptive name; the script's number (this game only; Tricky has padding here)
-    /* 0x20 */ tScriptPose Start; // set if Flag0D0 is
+    /* 0x20 */ tScriptPose Start; // if HasStart is set
     /* 0x60 */ tScriptPose End;
-    /* 0xA0 */ int Flag0D0;
-    /* 0xA4 */ int Flag0D4;
+    /* 0xA0 */ int HasStart;
+    /* 0xA4 */ int HasEnd;
 };
 
 // A node that plays a camera/object script (RTTI name; the RTTI also lists cScriptNodeState before the sort node, but

@@ -65,6 +65,7 @@ extern "C" void text__5cFontiiPCce(cFont* font, int x, int y, const char* format
 
 INCLUDE_ASM("fe/fe3dmodule", setTweenClock__11cFE3DScreenf);
 #ifdef SKIP_ASM
+// Sets the screens' clock to this one's age, with a period of two weeks: longer than any screen is up.
 void cFE3DScreen::setTweenClock(float now)
 {
     setTweenTime(now - StartTime, 1209600.0f);
@@ -73,6 +74,7 @@ void cFE3DScreen::setTweenClock(float now)
 
 INCLUDE_ASM("fe/fe3dmodule", setTweenTime__Fff);
 #ifdef SKIP_ASM
+// The time that the functions below work with, and the time that a change from one value to the other takes.
 void setTweenTime(float value, float period)
 {
     gTweenTime = value;
@@ -82,6 +84,7 @@ void setTweenTime(float value, float period)
 
 INCLUDE_ASM("fe/fe3dmodule", isInTweenWindow__Ffff);
 #ifdef SKIP_ASM
+// Whether the time is in the window that starts at x and is length * rate long; a rate of 0 is a window with no end.
 bool isInTweenWindow(float x, float length, float rate)
 {
     if (rate == 0.0f) {
@@ -115,6 +118,7 @@ void restoreTweenTime(float value, float period)
 
 INCLUDE_ASM("fe/fe3dmodule", shiftTweenTime__Fff);
 #ifdef SKIP_ASM
+// Moves the time back by delta and wraps it into the period.
 void shiftTweenTime(float delta, float period)
 {
     gTweenTime -= delta;
@@ -134,6 +138,7 @@ float getTweenValue()
 
 INCLUDE_ASM("fe/fe3dmodule", tweenFloat__Fff);
 #ifdef SKIP_ASM
+// The value at the time now, from one to the other in a period.
 float tweenFloat(float from, float to)
 {
     return (to - from) * gTweenTime / gTweenPeriod + from;
@@ -142,6 +147,7 @@ float tweenFloat(float from, float to)
 
 INCLUDE_ASM("fe/fe3dmodule", tweenInt__Fii);
 #ifdef SKIP_ASM
+// The same for a whole number.
 
 int tweenInt(int from, int to)
 {
@@ -214,6 +220,8 @@ tFE3DModule::~tFE3DModule()
 
 INCLUDE_ASM("fe/fe3dmodule", run__11tFE3DModule);
 #ifdef SKIP_ASM
+// The front end's loop: loads it, plays the two films the first time, picks the screen to start with, then takes the
+// pads' input and draws until a screen asks to leave. Returns Result.
 int tFE3DModule::run()
 {
     if (gGameData.NextModule & kNext_Start) {
@@ -446,7 +454,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     tDrawMatrix* matrix = gGraphicsMan.CurrentView;
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
     gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
-    *reinterpret_cast<t3Vector*>(module->CameraNodes.Current->Object->UnknownFC) = angles;
+    *reinterpret_cast<t3Vector*>(module->CameraNodes.Current->Object->ViewAngles) = angles;
     gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
     listGroupsNear(&gCourseData, t4Vector(eye, 1.0f), 5);
     clipGroups(&gCourseData, t4Vector(module->Camera.Position, 1.0f), 30000.0f);
@@ -458,14 +466,14 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     int saved = gGraphicsMan.getAlphaSort();
     gGraphicsMan.SetAlphaSort(2, 0);
     gShapeRenderer.setDepth(2.0f);
-    gGraphicsMan.SetDrawLayer(8);
+    gGraphicsMan.SetDrawLayer(kFELayer_Scene);
     gGraphicsMan.SetDepthMask(1);
     gGraphicsMan.SetPixelTest(GM_DEPTHTEST_ALWAYS, GM_ALPHATEST_NONE, 0.08f);
     renderObjectList(&module->Objects, &lights);
     module->CurrentScreen->update();
     gGraphicsMan.SetDepthMask(1);
     gGraphicsMan.SetPixelTest(GM_DEPTHTEST_ALWAYS, GM_ALPHATEST_NONE, 0.08f);
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     module->CurrentScreen->draw(&module->MenuFont);
     module->CurrentScreen->drawHelp();
     gGraphicsMan.pushView();
@@ -489,7 +497,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
         }
         module->Fade = bracket(0.0f, module->Fade, 1.0f);
         if (module->FadesToWhite) {
-            gGraphicsMan.SetDrawLayer(0x13);
+            gGraphicsMan.SetDrawLayer(kFELayer_Fade);
             gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
             gGraphicsMan.BoarderRenderSetTexture(-1, 1);
             gShapeRenderer.setColour(1.0f - module->Fade, 1.0f, 1.0f, 1.0f);
@@ -513,7 +521,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
         }
         module->Fade = bracket(0.0f, module->Fade, 1.0f);
         if (module->FadesToWhite) {
-            gGraphicsMan.SetDrawLayer(0x13);
+            gGraphicsMan.SetDrawLayer(kFELayer_Fade);
             gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
             gGraphicsMan.BoarderRenderSetTexture(-1, 1);
             gShapeRenderer.setColour(1.0f - module->Fade, 1.0f, 1.0f, 1.0f);
@@ -578,6 +586,7 @@ cFE3DScreen* tFE3DModule::createScreen(int screen)
 
 INCLUDE_ASM("fe/fe3dmodule", switchScreen__11tFE3DModule);
 #ifdef SKIP_ASM
+// The fade out has ended: the next screen takes over. On the way back the cursor returns to the entry it was on.
 void tFE3DModule::switchScreen()
 {
     playScreenMusic();
@@ -597,6 +606,7 @@ void tFE3DModule::switchScreen()
 
 INCLUDE_ASM("fe/fe3dmodule", func_00167990__Fv);
 #ifdef SKIP_ASM
+// Empty; nothing calls it.
 void func_00167990()
 {
 }
@@ -622,6 +632,7 @@ extern "C" void drawFrameRate(tFE3DModule* module)
 
 INCLUDE_ASM("fe/fe3dmodule", initCamera__11tFE3DModule);
 #ifdef SKIP_ASM
+// Loads the node that the camera is on (instance 0) and takes the view's angles from its matrix.
 void tFE3DModule::initCamera()
 {
     CameraNodes.add(0);
@@ -687,6 +698,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
 
 INCLUDE_ASM("fe/fe3dmodule", unloadFrontEnd__11tFE3DModule);
 #ifdef SKIP_ASM
+// Frees the course, the lists, the textures and the screen.
 void tFE3DModule::unloadFrontEnd()
 {
     freeCourse(&gCourseData);
@@ -704,6 +716,7 @@ void tFE3DModule::unloadFrontEnd()
 
 INCLUDE_ASM("fe/fe3dmodule", updateCamera__11tFE3DModule);
 #ifdef SKIP_ASM
+// Plays the camera node's animation and goes back to the first node, which the view follows.
 void tFE3DModule::updateCamera()
 {
     if (!CameraNodes.IsEmpty) {
@@ -716,6 +729,7 @@ void tFE3DModule::updateCamera()
 
 INCLUDE_ASM("fe/fe3dmodule", updateObjects__11tFE3DModule);
 #ifdef SKIP_ASM
+// Plays the animations of the screen's objects.
 void tFE3DModule::updateObjects()
 {
     if (!Objects.IsEmpty) {
@@ -752,6 +766,7 @@ void tFE3DModule::stopCharacterSound()
 
 INCLUDE_ASM("fe/fe3dmodule", updateAudio__11tFE3DModule);
 #ifdef SKIP_ASM
+// Moves the sound on by a frame.
 void tFE3DModule::updateAudio()
 {
     gpBXAudio->Update(1.0f / 60.0f);
@@ -777,6 +792,7 @@ void tFE3DModule::playEventSound(int event)
 
 INCLUDE_ASM("fe/fe3dmodule", func_00168120__Fv);
 #ifdef SKIP_ASM
+// Empty; nothing calls it.
 void func_00168120()
 {
 }
@@ -784,6 +800,7 @@ void func_00168120()
 
 INCLUDE_ASM("fe/fe3dmodule", playScreenMusic__11tFE3DModule);
 #ifdef SKIP_ASM
+// Tells the music which screen comes next.
 void tFE3DModule::playScreenMusic()
 {
     Unknown351 = 0;
@@ -791,22 +808,22 @@ void tFE3DModule::playScreenMusic()
     if (NextScreen) {
         switch (NextScreen->ScreenId) {
         case kFEScreen_Start:
-            MusicEvent = 0;
+            MusicEvent = kFEMusic_Start;
             break;
         case kFEScreen_Mode:
-            MusicEvent = 1;
+            MusicEvent = kFEMusic_Mode;
             break;
         case kFEScreen_TrackSelect:
-            MusicEvent = 2;
+            MusicEvent = kFEMusic_TrackSelect;
             break;
         case kFEScreen_CharSelect:
-            MusicEvent = 3;
+            MusicEvent = kFEMusic_CharSelect;
             break;
         case kFEScreen_Options:
-            MusicEvent = 4;
+            MusicEvent = kFEMusic_Options;
             break;
         default:
-            MusicEvent = 5;
+            MusicEvent = kFEMusic_Other;
             break;
         }
         gpBXAudio->MUSIC_Event(MusicEvent);
@@ -816,6 +833,7 @@ void tFE3DModule::playScreenMusic()
 
 INCLUDE_ASM("fe/fe3dmodule", func_001681A8__11tFE3DModule);
 #ifdef SKIP_ASM
+// Empty: run calls it for each step of input.
 void tFE3DModule::func_001681A8()
 {
 }
@@ -823,6 +841,7 @@ void tFE3DModule::func_001681A8()
 
 INCLUDE_ASM("fe/fe3dmodule", checkSecondPlayerJoin__11tFE3DModule);
 #ifdef SKIP_ASM
+// In a single event the second pad can join with X or START.
 void tFE3DModule::checkSecondPlayerJoin()
 {
     if (gGameData.isSingleEvent() && !HasSecondPlayer && gPadCache.NumPads >= 2) {
@@ -847,6 +866,7 @@ int tFE3DModule::getRiderId(int player)
 
 INCLUDE_ASM("fe/fe3dmodule", requestExit__11tFE3DModule);
 #ifdef SKIP_ASM
+// The front end is left at the next step.
 void tFE3DModule::requestExit()
 {
     IsExitRequested = 1;
@@ -855,6 +875,7 @@ void tFE3DModule::requestExit()
 
 INCLUDE_ASM("fe/fe3dmodule", goBack__11tFE3DModule);
 #ifdef SKIP_ASM
+// To the screen before; undoes what the player chose on this one's way in.
 void tFE3DModule::goBack()
 {
     switch (CurrentScreen->ScreenId) {
@@ -875,6 +896,7 @@ void tFE3DModule::goBack()
 
 INCLUDE_ASM("fe/fe3dmodule", goForward__11tFE3DModule);
 #ifdef SKIP_ASM
+// To the next screen, which process has set; this one is kept in the history.
 void tFE3DModule::goForward()
 {
     pushHistory();
@@ -922,6 +944,7 @@ void tFE3DModule::getNextScreen(int* screen, int* value)
 
 INCLUDE_ASM("fe/fe3dmodule", activateNextScreen__11tFE3DModule);
 #ifdef SKIP_ASM
+// Makes the next screen the current one, for the player it is for.
 void tFE3DModule::activateNextScreen()
 {
     CurrentScreen = NextScreen;
@@ -934,15 +957,17 @@ void tFE3DModule::activateNextScreen()
 
 INCLUDE_ASM("fe/fe3dmodule", setNextScreen__11tFE3DModuleii);
 #ifdef SKIP_ASM
-void tFE3DModule::setNextScreen(int screen, int unknown494)
+// Makes the screen to change to, and says which player it is for.
+void tFE3DModule::setNextScreen(int screen, int player)
 {
     NextScreen = createScreen(screen);
-    NextPlayer = unknown494;
+    NextPlayer = player;
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dmodule", resetHistory__11tFE3DModule);
 #ifdef SKIP_ASM
+// Forgets the screens before and starts with one player.
 void tFE3DModule::resetHistory()
 {
     gGameData.clearSlot(0);
@@ -954,6 +979,7 @@ void tFE3DModule::resetHistory()
 
 INCLUDE_ASM("fe/fe3dmodule", returnToScreen__11tFE3DModulei);
 #ifdef SKIP_ASM
+// Goes straight to a screen that is in the history, after a race. Without it, to the start.
 void tFE3DModule::returnToScreen(int screen)
 {
     for (int i = 0; i < gFE3DHistoryCount; i++) {
@@ -972,6 +998,7 @@ void tFE3DModule::returnToScreen(int screen)
 
 INCLUDE_ASM("fe/fe3dmodule", popHistory__11tFE3DModule);
 #ifdef SKIP_ASM
+// Makes the screen before this one the next one.
 void tFE3DModule::popHistory()
 {
     ASSERT(gFE3DHistoryCount);
@@ -984,6 +1011,7 @@ void tFE3DModule::popHistory()
 
 INCLUDE_ASM("fe/fe3dmodule", pushHistory__11tFE3DModule);
 #ifdef SKIP_ASM
+// Keeps the screen, its player and the entry the cursor is on.
 void tFE3DModule::pushHistory()
 {
     ASSERT(gFE3DHistoryCount < 10);
@@ -1000,6 +1028,7 @@ void tFE3DModule::pushHistory()
 
 INCLUDE_ASM("fe/fe3dmodule", func_001686C0__11tFE3DModuleP5cFont);
 #ifdef SKIP_ASM
+// Empty: three of the screens' draw functions call it.
 void tFE3DModule::func_001686C0(cFont* font)
 {
 }
@@ -1009,6 +1038,7 @@ INCLUDE_ASM("fe/fe3dmodule", _GLOBAL_$I$setTweenClock__11cFE3DScreenf);
 
 INCLUDE_ASM("fe/fe3dmodule", setColour__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
+// From here on the copies of the small functions of the two graphics managers.
 void c2DRender::setColour(const tRGB& colour)
 {
     setColour(colour.R, colour.G, colour.B);

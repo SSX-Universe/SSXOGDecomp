@@ -1044,7 +1044,6 @@ void cMemCardBootScreen::drawMessage()
 
 INCLUDE_ASM("bx/appman", drawMessageBox__18cMemCardBootScreenPCUsT1T1);
 #ifdef SKIP_ASM
-// 98.95%: checked against the assembly; the behaviour is the same; 4 bytes shorter
 void cMemCardBootScreen::drawMessageBox(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {
@@ -1058,6 +1057,7 @@ void cMemCardBootScreen::drawMessageBox(const unsigned short* title, const unsig
         Box.addText(message);
     }
     Box.getNumLines();
+    ASSERT(y < 0.0f);
     gGraphicsMan.SetBlendMode(3);
     tRGB white;
     white.R = 1.0f;
@@ -1068,8 +1068,11 @@ void cMemCardBootScreen::drawMessageBox(const unsigned short* title, const unsig
     if (footer) {
         float lineHeight = Font.MaxCharHeight * 1.8f;
         float x = 320.0f;
-        x -= Font.textExtent(footer, 0, 1.0f) * 0.5f;
-        y += (Box.getNumLines() + 1) * static_cast<float>(Font.MaxCharHeight);
+        float height = Font.textExtent(footer, 0, 1.0f) * 0.5f; // one local for both products
+        x -= height;
+        int lines = Box.getNumLines() + 1;
+        height = Font.MaxCharHeight;
+        y += lines * height;
         white.R = 1.0f;
         white.G = 1.0f;
         white.B = 1.0f;
