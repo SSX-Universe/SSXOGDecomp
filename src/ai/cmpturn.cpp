@@ -55,43 +55,38 @@ float cComputer::calcTurn(const t4vect& target)
 }
 #endif
 
+#ifdef SKIP_ASM
+static inline float scaleByAccuracy(float accuracy, float value)
+{
+    if (accuracy != 1.0f) {
+        return accuracy / 1.4103198f * value;
+    }
+    return value;
+}
+#endif
+
 INCLUDE_ASM("ai/cmpturn", followPathCruise__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 93% (24 bytes short): the branch over the two boost tests is laid out differently and registers follow
 // Steers along the path at the speed its marker asks for, then picks who to go after.
-// behaviour_diff: retail reads the speed again and the charge from the rider's address (ours from the state at
-// 0x10, offset 0xC: the same member); same behaviour.
 void cComputer::followPathCruise(tComputerInput* input)
 {
     input->Sit.Unknown8 = static_cast<int>(calcTurn(IntersectPos) * 31.0f);
     int marked;
     if (checkForSpeedZone(&mDesiredSpeed, &marked)) {
-        float speed = mDesiredSpeed;
-        if (speed + 138.88889f < Unknown160) {
+        if (mDesiredSpeed + 138.88889f < Unknown160) {
             if (marked) {
                 input->Tuck.Unknown20 = kFullStick;
             }
-        } else {
-            float limit = speed - 138.88889f;
-            if (mAccuracy != 1.0f) {
-                limit *= mAccuracy / 1.4103198f;
-            }
-            if (Unknown160 < limit) {
-                if (marked) {
-                    setupRecklessCrouch(input);
-                } else {
-                    setupCrouch(input);
-                }
+        } else if (Unknown160 < scaleByAccuracy(mAccuracy, mDesiredSpeed - 138.88889f)) {
+            if (marked) {
+                setupRecklessCrouch(input);
+            } else {
+                setupCrouch(input);
             }
         }
     } else {
-        float weight = mAccuracy;
-        float charge = cBoarder::BoostPowerBar;
-        if (weight != 1.0f) {
-            if (1.0f <= charge * (weight / 1.4103198f)) {
-                input->Tuck.Unknown4 = 1;
-            }
-        } else if (1.0f <= charge) {
+        float level = BoostPowerBar;
+        if (mAccuracy != 1.0f ? level * (mAccuracy / 1.4103198f) >= 1.0f : level >= 1.0f) {
             input->Tuck.Unknown4 = 1;
         }
         setupCrouch(input);

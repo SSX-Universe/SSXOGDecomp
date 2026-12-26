@@ -2423,26 +2423,33 @@ void cBoarderHandler::renderEffects()
 }
 #endif
 
+#ifdef SKIP_ASM
+// The matrix's last row, component by component (descriptive name).
+static inline t4Vector offsetOf(const t4Matrix& matrix)
+{
+    const float(*m)[4] = reinterpret_cast<const float(*)[4]>(&matrix);
+    return t4Vector(m[3][0], m[3][1], m[3][2], m[3][3]);
+}
+#endif
+
 INCLUDE_ASM("ai/boarderrender", getHandPoints__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
-// 84.2%: checked against the assembly; the behaviour is the same; retail keeps each bone's address and reads the
-// row from it, ours folds the offset.
 // Two points 15 units past bones 8 and 12, on the line from the bone before, and bones 6 and 10.
 void cBoarderRender::getHandPoints(tBoarderRenderMatrix* out)
 {
     {
-        t4Vector end = rowOf(DefaultBones[8], 3);
-        t4Vector start = rowOf(DefaultBones[7], 3);
+        t4Vector end = offsetOf(DefaultBones[8]);
+        t4Vector start = offsetOf(DefaultBones[7]);
         t4Vector direction = !(end - start);
         out->Row0 = t4Vector(asVector3(end + 15.000990f * direction), 1.0f);
-        out->Row1 = rowOf(DefaultBones[6], 3);
+        out->Row1 = offsetOf(DefaultBones[6]);
     }
     {
-        t4Vector end = rowOf(DefaultBones[12], 3);
-        t4Vector start = rowOf(DefaultBones[11], 3);
+        t4Vector end = offsetOf(DefaultBones[12]);
+        t4Vector start = offsetOf(DefaultBones[11]);
         t4Vector direction = !(end - start);
         out->Row2 = t4Vector(asVector3(end + 15.000990f * direction), 1.0f);
-        out->Row3 = rowOf(DefaultBones[10], 3);
+        out->Row3 = offsetOf(DefaultBones[10]);
     }
 }
 #endif

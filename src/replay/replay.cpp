@@ -2923,7 +2923,7 @@ void cReplay::writeFramesStart()
 
 INCLUDE_ASM("replay/replay", writeFrames__7cReplay);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the loads and stores of the header come in another order
+// 95.94%: retail loads HoldCount before the block and the tick
 // Gives the writer the next piece of the frames: a block of the current frame, or the next frame's header.
 void cReplay::writeFrames()
 {
@@ -2934,26 +2934,24 @@ void cReplay::writeFrames()
         WriteBlockData = reinterpret_cast<char*>(block->Next);
         return;
     }
-    cReplayFrame* frame = WriteFrame;
-    if (frame) {
+    if (WriteFrame) {
         tReplayFrameSave* save = reinterpret_cast<tReplayFrameSave*>(WriteTmp);
         save->Marker = 0x11111113;
-        save->Tick = frame->FrameStartTick;
+        save->Tick = WriteFrame->FrameStartTick;
         save->Data.Marker = 0x11111111;
-        save->HoldCount = frame->HoldCount;
+        save->HoldCount = WriteFrame->HoldCount;
+        save->Data.Size = WriteFrame->Size;
         int count = 0;
-        tReplayFrameBlock* block = frame->Block;
-        save->Data.Size = frame->Size;
-        while (block) {
-            block = block->Next;
+        for (tReplayFrameBlock* block = WriteFrame->Block; block; block = block->Next) {
             count++;
         }
         save->Data.Count = count;
-        save->Data.Offset = frame->WriteData - 4 - reinterpret_cast<char*>(frame->WriteBlock);
+        int end = reinterpret_cast<int>(WriteFrame->WriteData) - 4;
+        save->Data.Offset = end - reinterpret_cast<int>(WriteFrame->WriteBlock);
         WriteSrc = reinterpret_cast<char*>(save);
         WriteSrcSize = sizeof(tReplayFrameSave);
-        WriteBlockData = reinterpret_cast<char*>(frame->Block);
-        WriteFrame = frame->Next;
+        WriteBlockData = reinterpret_cast<char*>(WriteFrame->Block);
+        WriteFrame = WriteFrame->Next;
         if (WriteFrame && WriteFrame == SaveFrame) {
             WriteFrame = WriteFrame->Next;
         }
