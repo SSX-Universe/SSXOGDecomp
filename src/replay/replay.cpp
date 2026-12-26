@@ -3,6 +3,7 @@
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "ai/ai.h"
+#include "ai/player.h"
 #include "sound/bxaudio.h"
 #include "bx/bxobjnode.h"
 #include "replay/replay.h"
@@ -40,10 +41,10 @@ static inline char* replayPointerBase() { return reinterpret_cast<char*>(gCourse
 
 extern "C" int getReplaySaveSize(cReplay* replay); // the bytes a save takes
 
-// Descriptive name: the number of players (the AI manager's word at 0x80).
+// Descriptive name: the number of players.
 static inline int playerCount(cGame* game)
 {
-    return *reinterpret_cast<int*>(reinterpret_cast<char*>(game->AI) + 0x80);
+    return game->AI->NumberOfPlayersAllocated;
 }
 
 // Descriptive name: the frame a highlight starts at.
@@ -53,16 +54,14 @@ static inline cReplayFrame* highlightFrame(cHighlight* slot)
     return slot->Frame;
 }
 
-// The rider the AI manager's view entry (from 0x90) leads to, 0 for none.
+// A player's rider, 0 for none.
 static inline cBoarder* replayViewRider(cGame* game, int player)
 {
-    struct tViews { char Unknown00[0x90]; cBoarder** Entries[4]; };
-    cBoarder** entry = reinterpret_cast<tViews*>(game->AI)->Entries[player];
-    return entry ? *entry : 0;
+    return game->AI->Players[player];
 }
 static inline int replayRiderIndex(cBoarder* rider)
 {
-    return *reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x390);
+    return rider->AIIndex;
 }
 
 class cBxCamera;
@@ -3323,10 +3322,9 @@ bool cReplay::load(char** data)
     State = kPlaybackLoad;
     Playlist = 0;
     Cmd = static_cast<tReplayCommand>(1);
-    for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->AI) + 0x8C);
-         rider++) {
-        char* boarder = reinterpret_cast<char*>(gApplication.getGame()->getRider(rider));
-        (*reinterpret_cast<cBoarderRender**>(boarder + 0x8584))->updateLights();
+    for (int rider = 0; rider < gApplication.getGame()->AI->NumberOfRidersAllocated; rider++) {
+        cBoarder* boarder = gApplication.getGame()->getRider(rider);
+        boarder->Handler->updateLights();
     }
     return true;
 }

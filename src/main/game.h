@@ -207,7 +207,6 @@ public:
     /* 0x7C */ cEffectsLoader* EffectsLoader; // the particle and effect textures (visualfx/effectsloader.h)
     /* 0x80 */ cParticleMan* ParticleMan;
     /* 0x84 */ cCamControl* CamControl; // descriptive name
-    /* 0x88 */ char Unknown88[8];
     /* 0x90 */ tGameView Views[4];
     /* 0x290 */ int CurrentView;
     /* 0x294 */ int UsualNumViews;

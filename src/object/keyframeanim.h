@@ -64,7 +64,6 @@ public:
     /* 0x00 */ int StateSize; // the replay record's header
     /* 0x04 */ int StateMarker;
     /* 0x08 */ int Seg[9]; // each present channel's current segment
-    /* 0x2C */ char Unknown2C[0x4];
     /* 0x30 */ tFrameMatrix FrameMatrix;
 };
 

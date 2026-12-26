@@ -14,7 +14,6 @@ struct tSnowBoxData {
     /* 0x00 */ int Count;
     /* 0x04 */ float RangeBase;
     /* 0x08 */ float RangeScale;
-    /* 0x0C */ char Unknown0C[4];
     /* 0x10 */ t4Vector Seed;
     /* 0x20 */ t4Vector Origin;
     /* 0x30 */ t4Vector AxisX;

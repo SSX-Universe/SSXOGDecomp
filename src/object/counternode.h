@@ -37,7 +37,6 @@ struct tScriptPose {
     /* 0x10 */ t4Vector Direct; // a hit's direction
     /* 0x20 */ t4Vector Reflect; // and where it goes on to
     /* 0x30 */ void* SphereTree; // of what was hit; in a tCollideInfo the speed is here
-    /* 0x34 */ char Unknown34[0xC];
 };
 
 // Descriptive names (SSX Tricky's): what tMakeDeadData asks for.

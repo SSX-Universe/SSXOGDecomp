@@ -678,7 +678,6 @@ public:
     /* 0xB3C */ struct tFE3DModule* Module;
     /* 0xB40 */ char UnknownB40[0x8];
     /* 0xB48 */ float TweenStart;
-    /* 0xB4C */ char UnknownB4C[0x4];
 
     cFE3DScreen() {}
     cFE3DScreen(struct tFE3DModule* module);
@@ -1136,7 +1135,6 @@ public:
     /* 0xC90 */ int FileHandle; // a file being read
     /* 0xC94 */ int IsFileLoading; // nonzero while it is
     /* 0xC98 */ float LoadSeconds;
-    /* 0xC9C */ char UnknownC9C[0x4];
 
     // Whether a trick has been done and not looked at yet, and whether it was looked at since (descriptive names).
     int isTrickNew(int trick) const
