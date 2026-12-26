@@ -495,22 +495,23 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
 
 INCLUDE_ASM("util/discfilesys", findDiscFileIndex__FPCciPi);
 #ifdef SKIP_ASM
-// 98.1%: checked against the assembly; the behaviour is the same; $v0 and $v1 exchanged at the first test
 // Looks a file up by name; index is its place in the table, counted from 1.
 int findDiscFileIndex(const char* name, int unused, int* index)
 {
     char path[0x40];
-    const char* src = name;
-    if (*src++ != '/') {
-        src = name;
+    const char* start = name;
+    if (*start != '/') {
+        name = start;
+    } else {
+        name++;
     }
     path[0] = '/';
     char* dest = path + 1;
-    for (; *src; src++, dest++) {
-        if (*src == '\\') {
+    for (; *name; name++, dest++) {
+        if (*name == '\\') {
             *dest = '/';
         } else {
-            *dest = ({ int c = *src; gCharClasses[c] & 2 ? c - 'a' + 'A' : c; });
+            *dest = ({ int c = *name; gCharClasses[c] & 2 ? c - 'a' + 'A' : c; });
         }
     }
     *dest = 0;

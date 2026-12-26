@@ -148,7 +148,7 @@ class Function:
         if self.cls:
             at = head.index(self.key) + len(self.key) - 1
             ret = head[:head.index(self.key)]
-            text += "struct V_ : %s {\n" % self.cls
+            text += "struct V_ : %s {\n    V_();\n" % self.cls
             for i in range(len(forms)):
                 text += "    %s v%d_%s;\n" % (ret or "void", i, head[at:head.index("{")].strip())
             text += "};\n"
@@ -167,6 +167,8 @@ class Function:
                 if bad:
                     return ([(forms[i][0], (FAILED, "error")) for i in bad]
                             + self.batch([f for i, f in enumerate(forms) if i not in bad]))
+                if re.search(r"%s:\d+: (?!warning)" % re.escape(os.path.basename(self.src)), run.stderr):
+                    raise ValueError("the unit doesn't compile here:\n" + run.stderr[-1500:])
                 half = len(forms) // 2
                 return self.batch(forms[:half]) + self.batch(forms[half:])
             code = {re.match(r"v\d+_", s)[0]: c for s, c in disassemble(obj).items() if re.match(r"v\d+_", s)}
