@@ -1607,7 +1607,6 @@ void cResultsOverlay::clear()
 
 INCLUDE_ASM("ui/overlayman", drawResultsBackground__15cResultsOverlay);
 #ifdef SKIP_ASM
-// 91.7%: checked against the assembly; 12 bytes longer; float registers differ
 // Draws what every result screen has: the course's picture, the rule under the heading, and the lines offered with a
 // bar and an arrow on the one chosen.
 void cResultsOverlay::drawResultsBackground()
@@ -1637,11 +1636,13 @@ void cResultsOverlay::drawResultsBackground()
         float left = 615.0f - widest - 20.0f;
         float top = 450.0f - spacing * (NumPrompts - Selected - 1);
         float width = 640.0f - left;
+        float one = 1.0f;
         D_00295E90.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
+        ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
         gShapeRenderer.drawRect(left + 14.0f, top + -2.0f, width, line);
-        gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        drawPicture(this, 0x58, left, top + line * 0.35f, 0x20, 1.0f, 1.0f);
+        gShapeRenderer.setColour(one, one, one, one);
+        drawPicture(this, 0x58, left, top + line * 0.35f, 0x20, one, one);
     }
 }
 #endif
