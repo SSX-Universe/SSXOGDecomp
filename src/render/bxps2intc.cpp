@@ -5,8 +5,7 @@
 #ifdef SKIP_ASM
 #include "eeasm.h"
 
-#define VIF1_STAT (*reinterpret_cast<int*>(0x10003C00))
-#define VIF1_FBRST (*reinterpret_cast<volatile int*>(0x10003C10))
+#define VIF1_STATUS (*reinterpret_cast<int*>(0x10003C00)) // read once: not the volatile VIF1_STAT of eeregs.h
 
 // One register of the save and the restore below, through $2.
 #define SAVE_FPR(n, offset) "mfc1 $2, $f" #n "\nnop\nsd $2, " #offset "(%0)\n"
@@ -180,8 +179,8 @@ int vif1IntcHandler(int cause)
     unsigned long fpRegisters[32];
     saveRegisters(fpRegisters);
     cPS2IntC* intc = &gPS2IntC;
-    if (VIF1_STAT & 0x400) {
-        VIF1_FBRST = 8;
+    if (VIF1_STATUS & 0x400) {
+        *VIF1_FBRST = 8;
     }
     intc->Counters[0].Count++;
     restoreRegisters(fpRegisters);
