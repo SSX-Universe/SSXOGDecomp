@@ -513,15 +513,13 @@ void cPS2BezierMan::QueueProjectiveTexture(const t4Vector* vector, const tDrawMa
 #endif
 
 INCLUDE_ASM("render/ps2bezierman", DrawPatches__13cPS2BezierMan);
-// 98.0%: checked against the assembly; the behaviour is the same; the texture ids are compared in other registers
-// and a few loads differ.
 #ifdef SKIP_ASM
 // Draws the four lists, the mixed one with each patch's levels of detail.
 void cPS2BezierMan::DrawPatches()
 {
     int i;
-    int texture;
-    int lightMap;
+    unsigned short texture;
+    unsigned short lightMap;
     cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     mLists[PATCHLIST_4X4].NumPatches = mNum4x4Patches;
@@ -556,14 +554,12 @@ void cPS2BezierMan::DrawPatches()
             D_002913B0.SetVu1Program(list->Command, 0);
             for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {
                 program = entry->Flag + 1;
-                int cache = entry->Cache;
-                if (cache != texture) {
-                    D_002913B0.SetTexture(cache, 1);
+                if (entry->Cache != texture) {
+                    D_002913B0.SetTexture(entry->Cache, 1);
                     texture = entry->Cache;
                 }
-                int cache2 = entry->Cache2;
-                if (cache2 != lightMap) {
-                    D_002913B0.SetTexture(cache2, 2);
+                if (entry->Cache2 != lightMap) {
+                    D_002913B0.SetTexture(entry->Cache2, 2);
                     lightMap = entry->Cache2;
                 }
                 packet = vifPtr;
@@ -582,14 +578,12 @@ void cPS2BezierMan::DrawPatches()
         D_002913B0.SetVu1Program(list->Command, 0);
         for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {
             program = entry->Flag + 1;
-            int cache = entry->Cache;
-            if (cache != texture) {
-                D_002913B0.SetTexture(cache, 1);
+            if (entry->Cache != texture) {
+                D_002913B0.SetTexture(entry->Cache, 1);
                 texture = entry->Cache;
             }
-            int cache2 = entry->Cache2;
-            if (cache2 != lightMap) {
-                D_002913B0.SetTexture(cache2, 2);
+            if (entry->Cache2 != lightMap) {
+                D_002913B0.SetTexture(entry->Cache2, 2);
                 lightMap = entry->Cache2;
             }
             packet = vifPtr;
@@ -611,9 +605,8 @@ void cPS2BezierMan::DrawPatches()
 #endif
 
 INCLUDE_ASM("render/ps2bezierman", drawQueued__13cPS2BezierMan);
-// 76.0%: checked against the assembly; the same packets and calls. The packet stores of the inlined patch writer
-// are scheduled in another order, and register choices differ
 #ifdef SKIP_ASM
+// 82.8%: retail counts the packet pointer up word by word, which keeps the constants inside the loop
 // Draws the patches that the queued entries' boxes fall on, a second pass for each entry over the patch, and takes them
 // off their lists.
 void cPS2BezierMan::drawQueued()
@@ -626,13 +619,13 @@ void cPS2BezierMan::drawQueued()
     int program;
     unsigned long* end;
     unsigned long* packet;
-    int texture;
-    int lightMap;
+    unsigned short texture;
+    unsigned short lightMap;
     cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
+    unsigned long*& vifPtr = D_002913B0.VifPtr;
     if (mNumQueued == 0) {
         return;
     }
-    unsigned long*& vifPtr = D_002913B0.VifPtr;
     texture = 0xFFFF;
     D_002913B0.SetBlendMode(3, 1);
     lightMap = 0xFFFF;
@@ -653,14 +646,12 @@ void cPS2BezierMan::drawQueued()
                 }
                 if (numHits > 0) {
                     program = entry->Flag + 1;
-                    int cache = entry->Cache;
-                    if (cache != texture) {
-                        D_002913B0.SetTexture(cache, 1);
+                    if (entry->Cache != texture) {
+                        D_002913B0.SetTexture(entry->Cache, 1);
                         texture = entry->Cache;
                     }
-                    int cache2 = entry->Cache2;
-                    if (cache2 != lightMap) {
-                        D_002913B0.SetTexture(cache2, 2);
+                    if (entry->Cache2 != lightMap) {
+                        D_002913B0.SetTexture(entry->Cache2, 2);
                         lightMap = entry->Cache2;
                     }
                     packet = vifPtr;
@@ -725,14 +716,12 @@ void cPS2BezierMan::drawQueued()
             }
             if (numHits > 0) {
                 program = entry->Flag + 1;
-                int cache = entry->Cache;
-                if (cache != texture) {
-                    D_002913B0.SetTexture(cache, 1);
+                if (entry->Cache != texture) {
+                    D_002913B0.SetTexture(entry->Cache, 1);
                     texture = entry->Cache;
                 }
-                int cache2 = entry->Cache2;
-                if (cache2 != lightMap) {
-                    D_002913B0.SetTexture(cache2, 2);
+                if (entry->Cache2 != lightMap) {
+                    D_002913B0.SetTexture(entry->Cache2, 2);
                     lightMap = entry->Cache2;
                 }
                 packet = vifPtr;
