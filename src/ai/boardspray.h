@@ -9,6 +9,7 @@
 #include "math/vector.h"
 #include "math/vector2.h"
 #include "render/bxps2tex.h"
+#include "render/graphicstypes.h"
 #include "render/particle.h"
 
 // SSX Tricky's names; only the values this game's code was seen to share.
@@ -102,7 +103,7 @@ struct tBoardSprayParticle4B60 {
 
     /* 0x000 */ tParticleEmitter Unknown000; // drawn while it has particles
     /* 0x140 */ int Unknown140;              // the texture
-    /* 0x144 */ int Unknown144;              // for func_001E9418
+    /* 0x144 */ eGMBlendMode Unknown144;     // how it is blended
     /* 0x148 */ char Unknown148[8];
 };
 

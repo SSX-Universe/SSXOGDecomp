@@ -13,9 +13,7 @@
 
 INCLUDE_ASM("intersect/worldinttypes", IsPatchInt__19cWorldIntersectTypePC12tPatchRecordR8t4VectorT2RfP8tIntHint);
 #ifdef SKIP_ASM
-// 98%: the search over the cells is the same. In the hint's part retail shares one call of IsTriInt between the two
-// triangles (the two calls end the same way and were merged; here they stay apart), and its copy of the cell's
-// min/max uses $f2 and $f3 the other way round. An assertion on the looked-up differences makes it worse (95%).
+// 98.4%: only the hint's copy of the cell's min/max differs, $f2 and $f3 the other way round from Y on.
 // Descriptive names (the bodies are inlined several times in each other).
 inline float minOf(float a, float b) { return a < b ? a : b; }
 inline float maxOf(float a, float b) { return a > b ? a : b; }
@@ -101,20 +99,22 @@ bool cWorldIntersectType::IsPatchInt(const tPatchRecord* patch, t4Vector& point,
         const t4Vector* v01 = v00 + step;
         const t4Vector* v11 = v10 + step;
         gGenPatchMinMax(cachedCell, v00, v10, v01, v11);
-        bool hit;
         if (hint->mFirstTri) {
             gGenPatchNormal0(cachedCell, *v11, *v10, *v01);
-            hit = IsTriInt(*v11, *v10, *v01, cachedCell->mNorm0, point, normal, t);
+            if (IsTriInt(*v11, *v10, *v01, cachedCell->mNorm0, point, normal, t)) {
+                if (Precision == kIntPrecision_High) {
+                    IntersectSubPatch(patch, hint->mU * uvScale + uvOffset, hint->mV * uvScale + uvOffset, point, normal, t);
+                }
+                return true;
+            }
         } else {
             gGenPatchNormal1(cachedCell, *v01, *v10, *v00);
-            hit = IsTriInt(*v01, *v10, *v00, cachedCell->mNorm1, point, normal, t);
-        }
-        if (hit) {
-            if (Precision == kIntPrecision_High) {
-                IntersectSubPatch(patch, hint->mU * uvScale + uvOffset, hint->mV * uvScale + uvOffset, point, normal,
-                                  t);
+            if (IsTriInt(*v01, *v10, *v00, cachedCell->mNorm1, point, normal, t)) {
+                if (Precision == kIntPrecision_High) {
+                    IntersectSubPatch(patch, hint->mU * uvScale + uvOffset, hint->mV * uvScale + uvOffset, point, normal, t);
+                }
+                return true;
             }
-            return true;
         }
         hint->Clear();
     }

@@ -40,9 +40,9 @@ static inline t4Vector throwVelocity(const t4Vector& flat, const t4Vector& norma
 static inline void greyOut(tBoarderRenderVector& colour, float amount)
 {
     float average = (colour.Values[1] + colour.Values[2] + colour.Values[3]) * (1.0f / 3.0f);
-    colour.Values[1] += (average - colour.Values[1]) * amount;
-    colour.Values[2] += (average - colour.Values[2]) * amount;
-    colour.Values[3] += (average - colour.Values[3]) * amount;
+    colour.Values[1] += amount * (average - colour.Values[1]);
+    colour.Values[2] += amount * (average - colour.Values[2]);
+    colour.Values[3] += amount * (average - colour.Values[3]);
 }
 
 // Descriptive name: keeps every channel of the colour inside the range.
@@ -1210,13 +1210,13 @@ struct tSpraySurfaceView {
     /* 0x44 */ float Grey;
     /* 0x48 */ float Lighten;
     /* 0x4C */ float Opacity;
-    /* 0x50 */ int Blend;
+    /* 0x50 */ eGMBlendMode Blend;
 };
 
-static inline const tSpraySurfaceView* surfaceRecord(int surface)
+static inline const tSpraySurfaceView* surfaceRecord(const cSurfPropCache* table, int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return reinterpret_cast<const tSpraySurfaceView*>(&gApplication.getGame()->SnowCache->SurfData[surface]);
+    return reinterpret_cast<const tSpraySurfaceView*>(&table->SurfData[surface]);
 }
 
 static inline int particleTexture(int index)
@@ -1229,8 +1229,34 @@ static inline int particleTexture(int index)
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoardEmittersP8cBoarder);
 #ifdef SKIP_ASM
-// 91.4%: differing rows checked against the assembly; the matrix's rows are read off the rider and not through a
-// pointer to it, and the float registers differ.
+// Descriptive names, all of the below. A matrix whose rows are read, held by reference.
+struct tMatrixRows {
+    tMatrixRows(const t4Matrix& matrix) : Matrix(matrix) {}
+
+    const t4Matrix& Matrix;
+};
+
+static inline void copyRow(t4Vector& v, const t4Matrix& matrix, int row)
+{
+    const float(*m)[4] = reinterpret_cast<const float(*)[4]>(&matrix);
+    v.Vector.X = m[row][0];
+    v.Vector.Y = m[row][1];
+    v.Vector.Z = m[row][2];
+    v.Vector.W = m[row][3];
+}
+
+// Takes the next emitter of the ring, the oldest one when all are in use, and returns its index.
+static inline int nextEmitter(int& numEmitters, int& oldestEmitter)
+{
+    if (numEmitters == kMaxEmitters) {
+        oldestEmitter = (oldestEmitter + 1) % kMaxEmitters;
+        numEmitters--;
+    }
+    int index = (oldestEmitter + numEmitters) % kMaxEmitters;
+    numEmitters++;
+    return index;
+}
+
 // Steps the emitters, then throws a new one behind the board: powder on snow, a trail in the air, chips on a rail, and
 // sparks on the hard surfaces.
 void cBoardEmitters::update(cBoarder* boarder)
@@ -1239,13 +1265,13 @@ void cBoardEmitters::update(cBoarder* boarder)
         Emitters[(OldestEmitter + i) % kMaxEmitters].Unknown000.step(1.0f / 60.0f);
     }
 
-    const t4Matrix* matrix = &boarder->BoardMatrix; // the board's frame
-    t4Vector forward = rowOf(*matrix, 1);
-    t4Vector up = rowOf(*matrix, 2);
-    t4Vector side = rowOf(*matrix, 0);
+    tMatrixRows frame(boarder->BoardMatrix); // the board's
+    t4Vector forward = rowOf(frame.Matrix, 1);
+    t4Vector up = rowOf(frame.Matrix, 2);
+    t4Vector side = rowOf(frame.Matrix, 0);
     t4Vector throwing(0.0f, 0.0f, 0.0f, 0.0f); // the emitter's velocity
     float rate = 0.0f; // particles a second
-    int blend = GM_BLEND_ADD;
+    eGMBlendMode blend = GM_BLEND_ADD;
     float upSpeed = 400.0f;   // the spread of the velocities along the board's up,
     int texture = 0;
     float forwardSpeed = 50.0f; // along its heading
@@ -1267,7 +1293,8 @@ void cBoardEmitters::update(cBoarder* boarder)
         }
         IsInAir = 0;
         throwing += up * (lean * 1.1f * boarder->Speed);
-        rate += lean * lean * 149.0f * rate;
+        float leaningRate = lean * lean * 149.0f * rate + rate; // more, the further the rider leans
+        rate = leaningRate;
         float across = throwing * up; // how much of it goes along the board's up
         if (fabsf(across) < 450.0f) {
             upSpeed = 300.0f;
@@ -1279,20 +1306,21 @@ void cBoardEmitters::update(cBoarder* boarder)
                 throwing += ((450.0f - across) * 0.5f) * up;
             }
         }
-        sideSpeed = throwing * side;
+        float along = throwing * side; // and how much goes across it
+        throwing -= (along * 0.5f) * side;
+        sideSpeed = along;
         forwardSpeed = 0.0f;
-        throwing -= (sideSpeed * 0.5f) * side;
-        const tSpraySurfaceView* surface = surfaceRecord(boarder->SurfaceType);
-        blend = surface->Blend;
+        const tSpraySurfaceView* surface = surfaceRecord(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
+        rate *= surface->Rate;
         minSize = surface->Size * 0.8f;
         maxSize = surface->Size * 1.2f;
-        rate *= surface->Rate;
-        texture = surface->Texture;
         minLife = surface->MinLife;
         maxLife = surface->MaxLife;
+        texture = surface->Texture;
         opacity = surface->Opacity;
         grey = surface->Grey;
         lighten = surface->Lighten;
+        blend = surface->Blend;
     } else if (boarder->MotionState == MS_Air) {
         if (IsInAir == 0) {
             AirRate = 70.0f;
@@ -1302,14 +1330,14 @@ void cBoardEmitters::update(cBoarder* boarder)
         IsInAir = 1;
         float share = boarder->Speed / 277.77777f;
         rate = AirRate * (share > 1.0f ? 1.0f : share);
-        throwing = boarder->Velocity;
         texture = 13;
+        throwing = boarder->Velocity;
     } else if (boarder->MotionState == MS_Railslide) {
-        IsInAir = 0;
         rate = 30.0f;
         if (boarder->SurfaceType == 13) {
             rate = 0.0f;
         }
+        IsInAir = 0;
         texture = 13;
         throwing = boarder->Velocity;
     } else {
@@ -1318,14 +1346,10 @@ void cBoardEmitters::update(cBoarder* boarder)
 
     int count = static_cast<int>(rate * (1.0f / 60.0f) + frand(0.0f, 1.0f));
     if (count != 0) {
-        if (NumEmitters == kMaxEmitters) {
-            OldestEmitter = (OldestEmitter + 1) % kMaxEmitters;
-            NumEmitters--;
-        }
-        int index = (OldestEmitter + NumEmitters++) % kMaxEmitters;
+        int index = nextEmitter(NumEmitters, OldestEmitter);
         t4Vector position;
         if (boarder->MotionState != MS_Ground) {
-            position = rowOf(*matrix, 3);
+            copyRow(position, tMatrixRows(boarder->BoardMatrix).Matrix, 3);
         } else {
             position = boarder->SurfacePos;
         }
@@ -1386,14 +1410,10 @@ void cBoardEmitters::update(cBoarder* boarder)
         }
         int count = static_cast<int>(sparkRate * (1.0f / 60.0f) + frand(0.0f, 1.0f));
         if (count != 0) {
-            if (NumEmitters == kMaxEmitters) {
-                NumEmitters--;
-                OldestEmitter = (OldestEmitter + 1) % 40;
-            }
-            int index = (OldestEmitter + NumEmitters++) % kMaxEmitters;
+            int index = nextEmitter(NumEmitters, OldestEmitter);
             float spread = widening * (boarder->Speed < 1666.6666f ? boarder->Speed : 1666.6666f);
-            float upSpread = minFloat(spread * 0.35f, 1111.1111f);
-                Emitters[index].Unknown000.init(count, 7, 0.025f, 0.007f, t4Vector(0.0f, 0.0f, -2000.0f, 0.0f), 12.0f);
+            float upSpread = spread * 0.35f < 1111.1111f ? spread * 0.35f : 1111.1111f;
+            Emitters[index].Unknown000.init(count, 7, 0.025f, 0.007f, t4Vector(0.0f, 0.0f, -2000.0f, 0.0f), 12.0f);
             Emitters[index].Unknown000.randomize();
             Emitters[index].Unknown000.setSize(0.75f, 1.25f);
             Emitters[index].Unknown000.setLife(0.1f, sparkLife);
@@ -1410,8 +1430,8 @@ void cBoardEmitters::update(cBoarder* boarder)
                                                  t4Vector(200.0f, 90.0f, 90.0f, 0.0f),
                               t4Vector(0.0f, 50.0f, 0.0f, 0.0f), t4Vector(0.0f, 0.0f, 50.0f, 0.0f), sparkLife);
             Emitters[index].Unknown000.setTime(0.03f);
-            Emitters[index].Unknown144 = GM_BLEND_ADD;
             Emitters[index].Unknown140 = particleTexture(0);
+            Emitters[index].Unknown144 = GM_BLEND_ADD;
         }
         LastSparkPosition = position;
     } else {
