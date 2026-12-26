@@ -21,7 +21,7 @@ extern "C" void startNearbyEmitters(cBoarder* rider)
     cGame* game = gApplication.getGame();
     tSoundBoxGrid* world = gCourseSoundBoxes[0];
     t3Vector position;
-    position = game->parseButtons()->View.Position;
+    position = game->getCurrentView()->View.Position;
     tSoundBoxCell* list = reinterpret_cast<tSoundBoxCell*>(
         findBoxCell(world, reinterpret_cast<const float*>(&rider->StartPos)));
     if (list && list->Count) {

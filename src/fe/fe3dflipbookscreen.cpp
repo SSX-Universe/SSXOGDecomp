@@ -667,7 +667,6 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
 
 INCLUDE_ASM("fe/fe3dflipbookscreen", process__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 99.3%: register choice
 // The flipbook's frame: the pulse of the chosen trick, the blinking of the arrows, and the pages' pictures once
 // they have been read; then the input.
 int cFE3DCharFlipbookScreen::process()
@@ -944,20 +943,20 @@ void cGraphicsMan::PopViewport()
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = ViewportStack[mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif

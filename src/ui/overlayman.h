@@ -20,8 +20,8 @@ class cRaceResultsOverlay;
 class cPopFinishOverlay;
 extern cPadDevice* gOverlayInputPad; // the pad of the overlay that read the input last
 
-// The base of the overlays. Size 0x1C: the data, then a vtable pointer at 0x18. Flags has a bit per kind of request
-// (show sets the bit of its argument and hide clears it; -1 is every bit).
+// The base of the overlays. Size 0x1C: the data, then a vtable pointer at 0x18. Flags has a bit for each view that the
+// overlay is up in (show sets the bit of its argument and hide clears it; -1 is every bit: over the whole screen).
 class cScreenOverlay {
 public:
     cScreenOverlay() { Flags = 0; }

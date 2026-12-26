@@ -99,14 +99,15 @@ void cBoarder::leaveGround()
 
 INCLUDE_ASM("ai/boarderground", applyJumpPop__8cBoarderf);
 #ifdef SKIP_ASM
-// Makes the rider jump, by how long the crouch lasted (SSX 3's cRider::applyJumpPop).
+// Makes the rider jump, by how much of the crouch he has let go of (SSX 3's cRider::applyJumpPop). At the top of a
+// steep wall it sends him up along the wall as well.
 // behaviour_diff: the two extra loads are the roster entry read again after the speed is stored; same behaviour.
 void cBoarder::applyJumpPop(float minimum)
 {
     float strength = Entry->Stats[kAbility_JumpPop] * 0.78700274f * 0.003921569f +
                      0.09851468f;
-    float held = LaunchAmount - Crouch.X;
-    float pop = held < 0.0f ? 0.0f : held;
+    float released = LaunchAmount - Crouch.X;
+    float pop = released < 0.0f ? 0.0f : released;
     pop *= pop * strength;
     if (Speed < 993.4801f) {
         pop *= Speed * 0.88093346f + 24.678448f;
@@ -148,7 +149,7 @@ void cBoarder::applyJumpPop(float minimum)
 
 INCLUDE_ASM("ai/boarderground", getDownHill__FRC8t4VectorT0);
 #ifdef SKIP_ASM
-// v turned at right angles to the up axis, or the fallback when v points along it.
+// The steepest way down along a surface whose normal is v, or the fallback when it is level.
 t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback)
 {
     t4Vector axis = v % t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
@@ -168,9 +169,9 @@ bool cBoarder::updateGround()
 {
     tIntersectInfo info;
     t4Vector start = Position + (Entry->Scale * LeanOffset.X) * DigDir;
-    t4Vector above = start + -100.0f * GroundNormal;
-    t4Vector below = start + 200.0f * GroundNormal;
-    cWorldLine line(above, below, 0.5f, kIntPrecision_High);
+    t4Vector lower = start + -100.0f * GroundNormal;
+    t4Vector upper = start + 200.0f * GroundNormal;
+    cWorldLine line(lower, upper, 0.5f, kIntPrecision_High);
     if (terrainIntersect(&gCourseData, &line, &info, &GroundHint) < 0.0f) {
         GroundNormal = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
         SlipDir = !(Forward - (Forward * GroundNormal) * GroundNormal);
@@ -247,7 +248,8 @@ void cBoarder::updateOrientationImplicit()
 
 INCLUDE_ASM("ai/boarderground", updateLeanOffset__8cBoarder);
 #ifdef SKIP_ASM
-// Lets the lean's value follow the turn, and leans the up vector towards the ground's normal (descriptive reading).
+// Works out his lean's angle, moves the board out to the side by the lean when he is fast enough, and lets
+// DampGroundNormal follow the ground's normal.
 void cBoarder::updateLeanOffset()
 {
     LeanAngle = Lean.X * 1.0173614f;
@@ -447,8 +449,9 @@ void cBoarder::predictFlight(float time, t4Vector& position, t4Vector& velocity)
 
 INCLUDE_ASM("ai/boarderground", checkLanding__8cBoarderRC8t4VectorRfT2);
 #ifdef SKIP_ASM
-// Whether the rider lands on his feet; gives how far the board is off the snow's direction and off its way up.
-bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
+// Whether the rider lands on his feet; gives the angle between the board and the way he moves, and how far the board is
+// pitched against the ground.
+bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& lean)
 {
     cRiderAnim* player = RiderAnim;
     if (isClipType(player->CurrentAnimID, kAnimCategory_Tweak) ||
@@ -468,8 +471,8 @@ bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
     t4Vector direction = Velocity * (1.0f / Speed);
     direction = !(direction - (direction * Up) * Up);
     angle = EA::Math::fACos(bracket(-0.9999999f, Forward * direction, 0.9999999f));
-    turn = -EA::Math::fATan2(Forward * normal, Up * normal);
-    float landing = turn;
+    lean = -EA::Math::fATan2(Forward * normal, Up * normal);
+    float landing = lean;
     float off = EA::Math::fAbs(angle);
     if (off > 1.5707964f) {
         landing = -landing;
@@ -478,7 +481,7 @@ bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
     float leeway = Entry->Stats[kAbility_Landing] * -1.0374061f * 0.003921569f + 2.0408039f;
     landing *= leeway;
     if (landing <= 1.9204873f && landing >= -2.2838976f) {
-        if (control != 0x10) {
+        if (control != CS_Spin) {
             return true;
         }
         if (EA::Math::fAbs(off) <= leeway * 70.036057f * 0.017453292f) {

@@ -1039,7 +1039,7 @@ void cFE3DPopup::update()
 
 INCLUDE_ASM("fe/fe3doptionscreen", draw__10cFE3DPopupP5cFont);
 #ifdef SKIP_ASM
-// Draws the items one under the other.
+// Draws the items one under the other, or frees them once Unknown4 is set.
 void cFE3DPopup::draw(cFont* font)
 {
     ASSERT(gGraphicsMan.mViewportStackIdx < 3);
@@ -1798,20 +1798,20 @@ extern "C" void modeScreenPopViewport(cGraphicsMan* graphics)
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif

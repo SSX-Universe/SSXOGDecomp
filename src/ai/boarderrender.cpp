@@ -178,7 +178,7 @@ void cSnowStrips::reset()
 
 INCLUDE_ASM("ai/boarderrender", shapeArch__11cSnowStripsR10tSnowStripfRC8t4VectorT3T3fff);
 #ifdef SKIP_ASM
-// Shapes a strip as an arch of a jittered radius, leaning along the velocity.
+// Shapes a strip as a ring of a jittered radius, leaning along the normal.
 void cSnowStrips::shapeArch(tSnowStrip& strip, float size, const t4Vector& velocity, const t4Vector& side,
                             const t4Vector& up, float jitter, float alpha, float along)
 {
@@ -391,7 +391,7 @@ t4Vector cSnowStrips::getPoint(const tSnowStrip* strip, int index, float time)
 
 INCLUDE_ASM("ai/boarderrender", render__11cSnowStrips);
 #ifdef SKIP_ASM
-// Draws every strip that is still alive and in view, as four bands reaching back along its flight.
+// Draws every strip that is still alive and in view, as four bands from where it left the snow out to its edge.
 void cSnowStrips::render()
 {
     if (NumStrips != 0) {
@@ -422,7 +422,7 @@ void cSnowStrips::render()
                 previous[k] = getPoint(&strip, k, 0.0f);
             }
             for (int band = 1; band < 5; band++) {
-                float time = band * 0.25f; // how far back the band's far edge is
+                float time = band * 0.25f; // how far out the band's far edge is
                 float v = 1.0f - time;
                 int count = 0;
                 tBxVertex vertices[50];
@@ -509,7 +509,7 @@ static inline int clampInt(int x, int lo, int hi)
     return x < lo ? lo : (x > hi ? hi : x);
 }
 
-// Throws up spray around the board, more of it the faster the rider goes.
+// Throws up snow around the board at a landing. speed is the one into the ground, below zero: more snow the lower.
 void cSnowBursts::addLanding(cBoarder* boarder, float speed)
 {
     Strips.addLanding(boarder, speed);
@@ -533,8 +533,8 @@ void cSnowBursts::addLanding(cBoarder* boarder, float speed)
 
 INCLUDE_ASM("ai/boarderrender", addParticle__11cSnowBurstsRC20tBoarderRenderVectorRC8t4VectorT2T2f);
 #ifdef SKIP_ASM
-// Adds one particle of the light's colour, half greyed, moving along b over the surface with the normal a.
-// Partial, 97.7% (doc/problematic_functions.md).
+// Adds one particle of the light's colour, half greyed, a little ahead along the velocity b, on the surface with the
+// normal a.
 void cSnowBursts::addParticle(const tBoarderRenderVector& colour, const t4Vector& position,
                                          const t4Vector& a, const t4Vector& b, float amount)
 {
@@ -721,7 +721,7 @@ void cSnowPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 #ifdef SKIP_ASM
-// Draws the first ring's particles.
+// Draws the puffs, rising off the snow as they grow.
 void cSnowPuffs::render()
 {
     gGraphicsMan.SetPixelTest(0, 0, 0.08f);
@@ -841,7 +841,7 @@ void cPowderPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__12cPowderPuffs);
 #ifdef SKIP_ASM
-// Draws the sixth ring's particles.
+// Draws the puffs around the rider, left behind as they age.
 void cPowderPuffs::render()
 {
     gGraphicsMan.SetPixelTest(0, 0, 0.08f);
@@ -899,8 +899,7 @@ void cCarveSpray::reset()
 INCLUDE_ASM("ai/boarderrender", update__11cCarveSprayP8cBoarder);
 #ifdef SKIP_ASM
 // Descriptive names: the rider's handler as a new wave reads it. Retail loads it after the wave's members are stored,
-// so
-// GCC couldn't tell the two apart; a union member gives that.
+// so GCC couldn't tell the two apart; a union member gives that.
 union tHandlerWord {
     cBoarderHandler* Handler;
     int Word;
@@ -1008,7 +1007,7 @@ void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, 
 INCLUDE_ASM("ai/boarderrender", addParticle__11cCarveSprayRC20tBoarderRenderVectori);
 #ifdef SKIP_ASM
 // Adds a particle of about this colour at the start of the trail.
-void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
+void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int isEnd)
 {
     Jitter += frand(-0.13333334f, 0.13333334f);
     if (Jitter > 0.3f) {
@@ -1027,7 +1026,7 @@ void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
     float scroll = NumAdded * 0.25f;
     NumAdded++;
     particle.TexU = scroll - (static_cast<int>(scroll * (1.0f / 64.0f)) * 64.0f + 32.0f);
-    particle.IsEnd = static_cast<tBool>(arg);
+    particle.IsEnd = static_cast<tBool>(isEnd);
 }
 #endif
 
@@ -1193,8 +1192,8 @@ static inline int nextEmitter(int& numEmitters, int& oldestEmitter)
     return index;
 }
 
-// Steps the emitters, then throws a new one behind the board: powder on snow, a trail in the air, chips on a rail, and
-// sparks on the hard surfaces.
+// Steps the emitters, then throws a new one behind the board: what the surface throws on the ground, and
+// flakes in the air and on a rail. Metal gives sparks.
 void cBoardEmitters::update(cBoarder* boarder)
 {
     for (int i = 0; i < NumEmitters; i++) {
@@ -1319,7 +1318,7 @@ void cBoardEmitters::update(cBoarder* boarder)
             boarder->Handler->HandGlow.RateSlide(0.0f, 0.0f);
         }
         boarder->Handler->HandGlow.update();
-        float glow = boarder->Handler->HandGlow.X; // how brightly the sparks glow
+        float glow = boarder->Handler->HandGlow.X; // how brightly the hands glow
         GlowLight = tBoarderRenderVector(0.0f, glow, glow, glow);
     } else {
         boarder->Handler->HandGlow.clear();
@@ -1337,7 +1336,7 @@ void cBoardEmitters::update(cBoarder* boarder)
         IsSparking = 1;
         float sparkRate = 50.0f;
         float sparkLife = 0.25f;
-        float widening = 2.0f; // how much the sparks' boarder->Speed counts
+        float widening = 2.0f; // how much his speed spreads the sparks
         if (frand(0.0f, 1.0f) < 1.0f / 60.0f) {
             GlowLight = tBoarderRenderVector(0.0f, 0.8f, 0.6f, 0.2f);
             sparkRate = 1050.0f;
@@ -1919,7 +1918,7 @@ void cPlayerIndicator::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__16cPlayerIndicator);
 #ifdef SKIP_ASM
-// Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
+// Draws the indicator: a strip through the four points, wider the farther he is, up to a limit.
 void cPlayerIndicator::render()
 {
     gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[33], 1);
@@ -2025,8 +2024,6 @@ void cBoardSpray::addLanding(cBoarder* boarder, float speed)
 
 INCLUDE_ASM("ai/boarderrender", __14cBoarderRenderi);
 #ifdef SKIP_ASM
-// 96.8%: differing rows checked against the assembly; retail keeps `this` and the in-charge flag in the other saved
-// registers and reaches the member at 0x3C8 from the second record.
 cBoarderRender::cBoarderRender()
 {
     BoardStreamer.setColour(0.0f, VisualAngerColour);
@@ -2069,7 +2066,8 @@ static inline t3Vector scaled3(const t3Vector& v, float scale)
     return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
 }
 
-// Updates the rider's lighting and effects, and runs the two particle systems at his feet.
+// Updates the rider's lighting and effects, and runs the two particle systems at his hands while he has a trick
+// boost.
 void cBoarderRender::update()
 {
     updateLights();
@@ -2097,23 +2095,23 @@ void cBoarderRender::update()
             settings.EndSizeR = 0.0f;
             settings.TextureId = gApplication.getGame()->EffectsLoader->Textures[20];
 
-            t3Vector toe0;
-            t3Vector foot0;
+            t3Vector wrist0;
+            t3Vector hand0;
             t3Vector direction0;
-            foot0 = getMatrixPosition(DefaultBones[12]);
-            toe0 = getMatrixPosition(DefaultBones[11]);
-            direction0 = normalized(foot0 - toe0);
-            settings.Position = t4Vector(foot0 + scaled3(direction0, 3.0679526f), 1.0f);
+            hand0 = getMatrixPosition(DefaultBones[12]);
+            wrist0 = getMatrixPosition(DefaultBones[11]);
+            direction0 = normalized(hand0 - wrist0);
+            settings.Position = t4Vector(hand0 + scaled3(direction0, 3.0679526f), 1.0f);
             HandParticles[0] = gApplication.getGame()->ParticleMan->addSlot(&settings);
             ASSERT(HandParticles[0] >= 0);
 
-            t3Vector toe1;
-            t3Vector foot1;
+            t3Vector wrist1;
+            t3Vector hand1;
             t3Vector direction1;
-            foot1 = getMatrixPosition(DefaultBones[8]);
-            toe1 = getMatrixPosition(DefaultBones[7]);
-            direction1 = normalized(foot1 - toe1);
-            settings.Position = t4Vector(foot1 + scaled3(direction1, 3.0679526f), 1.0f);
+            hand1 = getMatrixPosition(DefaultBones[8]);
+            wrist1 = getMatrixPosition(DefaultBones[7]);
+            direction1 = normalized(hand1 - wrist1);
+            settings.Position = t4Vector(hand1 + scaled3(direction1, 3.0679526f), 1.0f);
             HandParticles[1] = gApplication.getGame()->ParticleMan->addSlot(&settings);
         }
     } else if (HasHandParticles) {
@@ -2170,7 +2168,7 @@ void cBoarderRender::update()
 INCLUDE_ASM("ai/boarderrender", updateLights__14cBoarderRender);
 #ifdef SKIP_ASM
 
-// Takes the light at the rider from the world: an ambient colour and three lights, and their sum in Unknown470.
+// Takes the light at the rider from the world: an ambient colour and three lights, and their sum in TotalLight.
 void cBoarderRender::updateLights()
 {
     {
@@ -2191,7 +2189,8 @@ void cBoarderRender::updateLights()
 
 INCLUDE_ASM("ai/boarderrender", updateStreamers__14cBoarderRender);
 #ifdef SKIP_ASM
-// Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
+// Records the trails: the hands' every third tick while he boosts, in the boost's colour, and the board's while he is
+// in the air.
 void cBoarderRender::updateStreamers()
 {
     if (gApplication.getGame()->AI->Tick % 3 == 0) {
@@ -2289,23 +2288,23 @@ void cBoarderHandler::renderEffects()
             view->View.LastPicture = BoostPulse.X;
         }
     }
-    tBoarderRenderRecord& board = HandStreamer;
-    if (board.isDrawable()) {
+    tBoarderRenderRecord& hands = HandStreamer;
+    if (hands.isDrawable()) {
         tBoarderRenderMatrix newest;
         getHandPoints(&newest);
-        drawRiderTrail(&board, &newest);
+        drawRiderTrail(&hands, &newest);
     }
-    tBoarderRenderRecord& other = BoardStreamer;
-    if (other.isDrawable() && !*reinterpret_cast<const int*>(&Entry->WalksWithoutBoard)) {
+    tBoarderRenderRecord& board = BoardStreamer;
+    if (board.isDrawable() && !*reinterpret_cast<const int*>(&Entry->WalksWithoutBoard)) {
         tBoarderRenderMatrix newest;
         getBoardPoints(&newest);
-        drawRiderTrail(&other, &newest);
+        drawRiderTrail(&board, &newest);
     }
     Spray->render();
     if (gApplication.getGame()->NumViews >= 2 && gApplication.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
         getDriverOf(this) == 1) {
         cGame* game = gApplication.getGame(); // never read; retail loads it here
-        if (game->parseButtons()->Camera->getRider() != static_cast<cBoarder*>(this)) {
+        if (game->getCurrentView()->Camera->getRider() != static_cast<cBoarder*>(this)) {
             Indicator->render();
         }
     }
@@ -2423,7 +2422,7 @@ static inline t4Vector offsetOf(const t4Matrix& matrix)
 
 INCLUDE_ASM("ai/boarderrender", getHandPoints__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
-// Two points 15 units past bones 8 and 12, on the line from the bone before, and bones 6 and 10.
+// For each arm, a point 15 units past the hand (bones 8 and 12) on the line from the bone before, and bone 6 or 10.
 void cBoarderRender::getHandPoints(tBoarderRenderMatrix* out)
 {
     {

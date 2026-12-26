@@ -218,12 +218,12 @@ struct tNewPlaylist {
 struct tNewReplay {
     struct tFrame {
         char Block[0x30]; // a cBxReplayFrame
-        int HoldCount;
+        int IsInserted;
         char Unknown34[8];
         tFrame()
         {
             reinterpret_cast<cBxReplayFrame*>(Block)->clear();
-            HoldCount = 0;
+            IsInserted = 0;
         }
     };
 
@@ -296,7 +296,7 @@ void cGame::Init()
     SideBySide = 0;
     createViews();
     if (Replay) {
-        setSaveFrameSeconds(Replay, AI->NumberOfRidersAllocated);
+        setSaveFrameTicks(Replay, AI->NumberOfRidersAllocated);
     }
     cEffectsLoader* loader = new ("EffectsLoader", 0) cEffectsLoader;
     EffectsLoader = loader;
@@ -558,9 +558,6 @@ static inline t3vect unit(const t3vect& v)
     return v;
 }
 
-// 77.60%: checked against the assembly; the behaviour is the same; registers, the frame's layout (retail reaches the
-// matrices through saved registers, ours from sp) and one extra copy of the product; agrees with retail when run (295
-// trials, 100% covered).
 // The views' matrices from their cameras' shots.
 void cGame::updateViews()
 {

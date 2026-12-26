@@ -24,8 +24,6 @@
 
 class cBoarder;
 
-// The words of the rider's roster entry that pick his buttons (descriptive name).
-
 // Descriptive name: the control and the command of one frame, for whoever asks the rider for them.
 struct tPadRecord {
     int Control; // eControlState
@@ -330,10 +328,7 @@ void cPlayer::getControlCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/player", setInput__7cPlayerP6cInput);
 #ifdef SKIP_ASM
-// 99.4% (12 bytes long): the parser's destructor is this file's copy func_00135A38 in retail; the empty inline one of
-// input/input.h comes out as a call by its own name.
 // Sets up the player's pad from a button map file, and the rumble with it.
-// behaviour_diff: the one call that differs is the parser's destructor, described above (same code, other name).
 void cPlayer::setInput(cInput* input)
 {
     // Every combination of the shoulder buttons, in the order of the button map's grabs.
@@ -559,7 +554,7 @@ INCLUDE_ASM("ai/player", setTrickScore__7cPlayerf);
 void cPlayer::setTrickScore(float value)
 {
     if (Snapshots) {
-        cHighlight* slot = Snapshots->HeldFrame;
+        cHighlight* slot = Snapshots->HeldHighlight;
         if (slot) {
             slot->Score = value;
         }

@@ -1,6 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
-// Descriptive file name (the real one isn't known).
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's. Descriptive file name (the real one isn't known).
 #ifndef AI_AIMANAGER_H
 #define AI_AIMANAGER_H
 
@@ -39,10 +38,10 @@ public:
     void forceAIState(tAIState state);
     void endLesson();
     int isPadInUse(int pad);
-    int hasCountdown(); // whether this race has no countdown
+    int hasCountdown(); // whether this race starts with a countdown
     void resetAllEffects();
     void updateModelLoad(int arg);
-    void updateReverseView(); // reads the players' pads for the replay
+    void updateReverseView(); // the players' camera buttons: the next camera, or the view behind
     int isLessonMode(); // whether the mode is kGameModeLesson
     int nextNoSortIndex();
     int nextSortIndex();

@@ -88,7 +88,6 @@ cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplin
 
 INCLUDE_ASM("object/splinepathnode", __15cSplinePathNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95.45%: checked against the assembly; the behaviour is the same; the order of a vector copy differs.
 cSplinePathNode::cSplinePathNode(int bucket, cBxReplayFrame* data)
     : cBxSortObjNode(bucket, data)
 {
@@ -118,7 +117,6 @@ cSplinePathNode::~cSplinePathNode()
 
 INCLUDE_ASM("object/splinepathnode", update__15cSplinePathNode);
 #ifdef SKIP_ASM
-// 94.23%: checked against the assembly; the behaviour is the same; the order of three stores of zero differs.
 void cSplinePathNode::update()
 {
     if (gApplication.getGame()->isPaused()) {
@@ -250,8 +248,8 @@ static inline void putPosition(t4Matrix& m, const t4Vector& v)
 #endif
 INCLUDE_ASM("object/splinepathnode", render__15cSplinePathNode);
 #ifdef SKIP_ASM
-// Draws the instance's model at each position that is in view. A node that isn't a script's (flag 0x80) is also
-// moved here to where the path is, when the path's box is in view.
+// Draws the instance's model at each position that is in view. An instance that isn't solid is put at its place on the
+// path here, when the path's box is in view; update does it for a solid one.
 void cSplinePathNode::render()
 {
     if (!(Instance->m_iFlags & INST_SOLID) && Path.isVisible()) {

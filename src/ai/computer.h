@@ -1,6 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
-// Descriptive file name (the real one isn't known).
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's. Descriptive file name (the real one isn't known).
 #ifndef AI_COMPUTER_H
 #define AI_COMPUTER_H
 
@@ -61,11 +60,11 @@ public:
     float calcTilt(const t4vect& target);
     int checkForRail();
     bool checkForTargets(int* value); // whether a rider is near enough to attack (value 1) or to avoid (0)
-    bool checkForJumpEvent(float* angle, int* passed, int* left, int* right);
-    bool checkForSpeedZone(float* angle, int* passed);
+    bool checkForJumpEvent(float* speed, int* passed, int* wantsSpin, int* wantsFlip);
+    bool checkForSpeedZone(float* speed, int* passed);
     bool checkForPunching(int* value);
     bool checkForAttack(int index);
-    void setupPrewindState(int left, int right);
+    void setupPrewindState(int wantsSpin, int wantsFlip);
     int isFarBehind();
     int isFarAhead();
     bool checkForReset();
@@ -78,7 +77,7 @@ public:
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     void setCruiseLogic(int index);
 
-    /* 0x8A0 */ CruiseLogic CurrentHandler;
+    /* 0x8D0 */ CruiseLogic CurrentHandler;
 };
 
 extern cComputer::CruiseLogic _9cComputer$mCruiseLogic[];

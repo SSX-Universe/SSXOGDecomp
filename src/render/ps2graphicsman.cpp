@@ -1450,10 +1450,11 @@ void cPS2GraphicsMan::ApplyView()
 
 INCLUDE_ASM("render/ps2graphicsman", SetViewportOrthographic__15cPS2GraphicsManffffffffff);
 #ifdef SKIP_ASM
-// SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
+// SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds. The view shows
+// orthoWidth by orthoHeight from left and top on.
 void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left,
                                               float top,
-                                   float right, float bottom)
+                                   float orthoWidth, float orthoHeight)
 {
     float zMax;
     if (mZPSM == 0x31) {
@@ -1461,8 +1462,8 @@ void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h
     } else {
         zMax = 65535.0f;
     }
-    float sx = w / right * 16.0f;
-    float sy = h / bottom * 16.0f;
+    float sx = w / orthoWidth * 16.0f;
+    float sy = h / orthoHeight * 16.0f;
     float zz = -zMax / (zFar - zNear);
     int height = FrameHeight;
     int width = FrameWidth;

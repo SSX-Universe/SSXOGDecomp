@@ -1,7 +1,7 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
-// Descriptive file name. The handlers aren't in ai/ai.h because that's an interface header (#pragma interface): the unit
-// that implements it emits the vtable of every class in it, and retail has none for cAIStateHandler itself.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's. Descriptive file name. The handlers aren't in ai/ai.h
+// because that's an interface header (#pragma interface): the unit that implements it emits the vtable of every class
+// in it, and retail has none for cAIStateHandler itself.
 #ifndef AI_AISTATEHANDLER_H
 #define AI_AISTATEHANDLER_H
 

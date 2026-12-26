@@ -1,5 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 // Descriptive file name: small types of the graphics manager that other headers need too.
 #ifndef RENDER_GRAPHICSTYPES_H
 #define RENDER_GRAPHICSTYPES_H

@@ -1,5 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef RENDER_PS2GRAPHICSMAN_H
 #define RENDER_PS2GRAPHICSMAN_H
 
@@ -431,8 +431,8 @@ public:
     void SetViewportPerspective(float x, float y, float w, float h, float zNear, float zFar, float fov);
     void ApplyView();
     void SetViewportWindow(float x, float y, float w, float h);
-    void SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float right,
-                       float bottom);
+    void SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float orthoWidth,
+                       float orthoHeight);
     // Descriptive name (an inline of the original, inferred): the view's matrix; the product is made again when
     // it is next needed.
     void setView(const tDrawMatrix& m)

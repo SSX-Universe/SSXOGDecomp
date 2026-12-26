@@ -221,8 +221,8 @@ void cReplayControlOverlay::updateOverlay()
             Target--;
         }
     }
-    int frameStep = held & PAD_LSHIFT;
-    if (frameStep) {
+    int shifted = held & PAD_LSHIFT;
+    if (shifted) {
         if (pressed & PAD_LSHIFT2) {
             gpBXAudio->ClearAndPurge(0);
             gApplication.getGame()->Replay->setPlaylist(0);
@@ -252,7 +252,7 @@ void cReplayControlOverlay::updateOverlay()
     }
     if (held & PAD_RJOY_UP) {
         if (getReplayCameraMode() == kReplayCamera_Manual) {
-            if (frameStep) {
+            if (shifted) {
                 moveReplayCamera(kReplayMove_ZoomIn, 1.0f);
             } else {
                 moveReplayCamera(kReplayMove_PitchLess, 1.0f);
@@ -260,7 +260,7 @@ void cReplayControlOverlay::updateOverlay()
         }
     } else if (held & PAD_RJOY_DOWN) {
         if (getReplayCameraMode() == kReplayCamera_Manual) {
-            if (frameStep) {
+            if (shifted) {
                 moveReplayCamera(kReplayMove_ZoomOut, 1.0f);
             } else {
                 moveReplayCamera(kReplayMove_PitchMore, 1.0f);
@@ -268,7 +268,7 @@ void cReplayControlOverlay::updateOverlay()
         }
     } else if (held & PAD_RJOY_LEFT) {
         if (getReplayCameraMode() == kReplayCamera_Manual) {
-            if (frameStep) {
+            if (shifted) {
                 moveReplayCamera(kReplayMove_Closer, 1.0f);
             } else {
                 moveReplayCamera(kReplayMove_YawLess, 1.0f);
@@ -276,7 +276,7 @@ void cReplayControlOverlay::updateOverlay()
         }
     } else if (held & PAD_RJOY_RIGHT) {
         if (getReplayCameraMode() == kReplayCamera_Manual) {
-            if (frameStep) {
+            if (shifted) {
                 moveReplayCamera(kReplayMove_Farther, 1.0f);
             } else {
                 moveReplayCamera(kReplayMove_YawMore, 1.0f);
@@ -950,7 +950,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         }
     }
     gShapeRenderer.setColour(grey);
-    for (i = 0; i < SaveInfo.TimerTick; i++) {
+    for (i = 0; i < SaveInfo.NumFrames; i++) {
         int tick = SaveInfo.FrameTicks[i];
         if (first + ViewTicks < tick) {
             break;
@@ -1285,7 +1285,7 @@ cReplayOverlay::cReplayOverlay()
     State = kReplayScreen_Leave;
     NextOverlay = -1;
     Player = -1;
-    Port = 0;
+    KeptRider = 0;
 }
 #endif
 
@@ -1336,7 +1336,7 @@ void cReplayOverlay::onShow(int arg)
     NextOverlay = -1;
     setSaveSize(kReplaySaveSize);
     writeSetFileType(kMCFileType_Replay);
-    Port = gApplication.getGame()->Views[0].Camera->getRider();
+    KeptRider = gApplication.getGame()->Views[0].Camera->getRider();
     gPS2GraphicsMan.setMinFlipWait(2);
 }
 #endif
@@ -1346,12 +1346,12 @@ INCLUDE_ASM("ui/replayoverlay", onHide__14cReplayOverlayi);
 // Puts the views and the first camera back.
 void cReplayOverlay::onHide(int arg)
 {
-    ASSERT(Port);
+    ASSERT(KeptRider);
     ManagerLoseState();
     if (!gApplication.getGame()->Replay->EndReplay) {
         gApplication.getGame()->restoreViews();
     }
-    setCameraRider(gApplication.getGame()->Views[0].Camera, Port);
+    setCameraRider(gApplication.getGame()->Views[0].Camera, KeptRider);
     gPS2GraphicsMan.MinFlipWait = 1;
 }
 #endif
@@ -1706,20 +1706,20 @@ extern "C" void replayPopViewport(cGraphicsMan* graphics)
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif

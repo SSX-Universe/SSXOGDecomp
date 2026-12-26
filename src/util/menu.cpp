@@ -1319,7 +1319,6 @@ inline char stepChar(char c, int step)
     return c;
 }
 
-// 96.2%, see doc/problematic_functions.md
 // Left and right move the cursor (right also adds a character at the end); four other keys step the character
 // under it, insert one and delete one.
 tMIR cStringMenuItem::input()
@@ -1913,7 +1912,6 @@ void cStringMenuItem::render(tRect rect)
 
 INCLUDE_ASM("util/menu", preRender__14cColorMenuItem);
 #ifdef SKIP_ASM
-// 99.8%, see doc/problematic_functions.md
 tRect cColorMenuItem::preRender()
 {
     tRect rect;

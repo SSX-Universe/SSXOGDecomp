@@ -1,5 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef OBJECT_RAILMANNODE_H
 #define OBJECT_RAILMANNODE_H
 
@@ -80,7 +80,7 @@ public:
     /* 0x18 */ float ContactElastic;   // PSP name
     /* 0x1C */ float ContactFriction;  // PSP name
     /* 0x20 */ float StopContactSpeed; // PSP name
-    /* 0x24 */ float Life;             // PSP name; seconds since it started to roll, it stops at 10
+    /* 0x24 */ float Life;             // PSP name; seconds since it started to roll; it stops at 10, or when it hits the terrain after 5
     /* 0x28 */ float HitFrequency;     // PSP name; goes up with each hit, and dies away
     /* 0x30 */ t4Vector StateUnknown30; // always 0, and nothing reads it
     /* 0x40 */ t3Matrix InvBodyMOI; // PSP name
@@ -201,8 +201,8 @@ public:
 class cBoostNodeState : public cReplayRecordHeader {
 public:
     /* 0x10 */ t4Vector Boost; // the direction it pushes
-    /* 0x20 */ float MaxSpeed; // negative for type 2
-    /* 0x24 */ float Drag; // below 0 the node drags instead of boosting
+    /* 0x20 */ float MaxSpeed; // along Boost; a faster rider isn't pushed
+    /* 0x24 */ float Drag; // the share of the missing speed that is made up in a second
     /* 0x28 */ int BoostTime; // timer ticks
     /* 0x2C */ int Time; // the ticks left of it
     /* 0x30 */ int Type; // a tBoostType
@@ -242,7 +242,7 @@ public:
     /* 0x20 */ float StateMaxSpeed; // SSX 3's MaxSpeed and Drag (cBoostNode)
     /* 0x24 */ float StateDrag;
     /* 0x28 */ short LapsLeft[6]; // for each rider; -1 once the last lap's boost is over
-    /* 0x34 */ short IsBoosted[6]; // whether each rider was pulled to the middle
+    /* 0x34 */ short IsBoosted[6]; // whether each rider is in the boost, which first moves him in towards the middle
 };
 
 // What a script asks for to make a lap boost node (descriptive name).
@@ -566,7 +566,7 @@ struct tMakeCrackedData : tMakeNodeData {
     /* 0x0C */ float Strength;
 };
 
-// A node that moves pieces of the world. RTTI lists cCrackedNodeState before cControllerNode, but as in
+// An instance that breaks after enough hits. RTTI lists cCrackedNodeState before cControllerNode, but as in
 // cCounterNode the controller node comes first in the layout.
 class cCrackedNode : public cControllerNode, private cCrackedNodeState {
 public:

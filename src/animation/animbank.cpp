@@ -1007,9 +1007,6 @@ void cBoarderSequence::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", reset__16cBoarderSequence);
 #ifdef SKIP_ASM
-// 63.79%: differing rows checked against the assembly; the behaviour is the same; the two first loops are not unrolled
-// as retail's
-// are, so the registers differ throughout
 void cBoarderSequence::reset()
 {
     FadeSpeed = 0.0f;

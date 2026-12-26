@@ -55,7 +55,8 @@ static inline float least(const float& a, const float& b)
 
 INCLUDE_ASM("ai/motion/groundmotion", getBoostForce__13cGroundMotionPC9tSurfData);
 #ifdef SKIP_ASM
-// The push of the rider's boost and of his carving, towards the speed the surface lets him reach.
+// The push of the rider's boost, while he hardly leans, and the one that brings any rider who heads along the path up
+// to the surface's AutoBoostSpeed.
 float cGroundMotion::getBoostForce(const tSurfData* surface)
 {
     if (Brake.X > 0.0f || ControlState == CS_LandHard || ControlState == CS_LandNormal) {
@@ -76,9 +77,9 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
         }
     }
     if (drive > 0.0f) {
-        float turn = 0.08823055f - EA::Math::fAbs(Lean.X);
-        if (turn > 0.0f) {
-            boost += drive * turn *
+        float straight = 0.08823055f - EA::Math::fAbs(Lean.X);
+        if (straight > 0.0f) {
+            boost += drive * straight *
                      (SlipDir.Vector.Z < 0.0f ? 2300.334f : SlipDir.Vector.Z * 1053.4484f + 2300.334f);
         }
     }
@@ -86,13 +87,13 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
     room = least(room, 1111.1111f);
     if (room > 0.0f) {
         float push = 0.0f;
-        float carve = Entry->Stats[kAbility_Acceleration] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;
+        float ability = Entry->Stats[kAbility_Acceleration] * 0.27690744f * (1.0f / 255.0f) + 0.7380923f;
         float board = push;
         if (0.0f <= aim) {
-            board = aim * carve * room + push;
+            board = aim * ability * room + push;
         }
         if (RiderAnim->CurrentAnimID == kAID_J_2GO) {
-            push += carve * 0.2f * room;
+            push += ability * 0.2f * room;
         }
         boost += push < board ? board : push;
     }

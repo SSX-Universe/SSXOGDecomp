@@ -11,7 +11,6 @@
 
 INCLUDE_ASM("replay/replayframes", init__7cReplay);
 #ifdef SKIP_ASM
-// 85.7%: checked against the assembly; register use and how the four tables are addressed
 // Gets the replay ready for its first use (SSX 3's init).
 void cReplay::init()
 {
@@ -39,12 +38,12 @@ void cReplay::init()
 }
 #endif
 
-INCLUDE_ASM("replay/replayframes", setSaveFrameSeconds);
+INCLUDE_ASM("replay/replayframes", setSaveFrameTicks);
 #ifdef SKIP_ASM
 // More riders make a frame larger, so fewer are saved.
-extern "C" void setSaveFrameSeconds(cReplay* replay, int count)
+extern "C" void setSaveFrameTicks(cReplay* replay, int riders)
 {
-    replay->SaveFrameTicks = count * 200;
+    replay->SaveFrameTicks = riders * 200;
 }
 #endif
 
@@ -145,7 +144,7 @@ cReplayFrame* cReplay::allocReplayFrame()
     ASSERT(FreeFrames != 0);
     cReplayFrame* frame = FreeFrames;
     FreeFrames = frame->Next;
-    frame->HoldCount = kFalse;
+    frame->IsInserted = kFalse;
     frame->Next = 0;
     frame->Prev = 0;
     return frame;
@@ -165,7 +164,7 @@ cReplayFrame* cReplay::findFrameToFree(cReplayFrame* frame)
         if (!frame) {
             return 0;
         }
-        if (!frame->HoldCount) {
+        if (!frame->IsInserted) {
             break;
         }
         frame = frame->Next;
@@ -174,10 +173,10 @@ cReplayFrame* cReplay::findFrameToFree(cReplayFrame* frame)
     if (!next) {
         return 0;
     }
-    if (next->HoldCount) {
+    if (next->IsInserted) {
         do {
             next = next->Next;
-        } while (next && next->HoldCount);
+        } while (next && next->IsInserted);
         if (!next) {
             frame = 0;
         }
@@ -197,7 +196,7 @@ void cReplay::freeOneReplayFrame()
     }
     NextToFree = frame->Next;
     cReplayFrame* next = frame->Next;
-    while (next->HoldCount) {
+    while (next->IsInserted) {
         next = next->Next;
         ASSERT(next); // compiled out; it changes which register holds the frame
     }

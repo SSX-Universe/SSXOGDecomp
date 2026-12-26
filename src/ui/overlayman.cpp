@@ -543,8 +543,8 @@ static inline void pushScreenView(cGraphicsMan& graphics)
     ASSERT(origin == 0.0f); // compiled out; it keeps the zero in a register, as retail has it
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
 }
-// Draws an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
-// view its requests name.
+// Draws an overlay's first layer: over the whole screen, after the last view, when it is up in all views (-1);
+// otherwise in this view, if it is up in it.
 extern "C" void renderBackForView(cScreenOverlay* overlay)
 {
     int flags = overlay->Flags;
@@ -567,8 +567,7 @@ extern "C" void renderBackForView(cScreenOverlay* overlay)
 
 INCLUDE_ASM("ui/overlayman", renderFrontForView);
 #ifdef SKIP_ASM
-// Draws the second layer of an overlay: over the whole screen, after the last view, when all of its requests are set; otherwise in the
-// view its requests name.
+// Draws an overlay's second layer, by the same rule.
 extern "C" void renderFrontForView(cScreenOverlay* overlay)
 {
     int flags = overlay->Flags;
@@ -1309,7 +1308,6 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
 
 INCLUDE_ASM("ui/overlayman", drawDialogue);
 #ifdef SKIP_ASM
-// 99.5%: the longest width is converted to float in another register
 // Draws a dialogue in the middle of the screen: its box, the title and the answers, the chosen one with a bar and
 // an arrow.
 void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count, int selected,
@@ -1334,8 +1332,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
             widest = width;
         }
     }
-    float width = widest;
-    width += 90.0f;
+    float width = widest + 90.0f;
     overlay->BoxHeight = height;
     overlay->BoxWidth = width;
     float top = 240.0f - height * 0.5f;
@@ -1363,10 +1360,10 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 30.0f;
-    float middle = left + width * 0.5f;
+    width = left + width * 0.5f; // from here on the middle
     if (heading) {
         int titleWidth = font->textExtent(heading, 0, 1.2f);
-        font->textShadowed(1.2f, middle - titleWidth * 0.5f, y - 4.0f, heading);
+        font->textShadowed(1.2f, width - titleWidth * 0.5f, y - 4.0f, heading);
         y += 30.0f;
     }
     float x = left + 45.0f;
@@ -1490,7 +1487,7 @@ void cBackdropOverlay::animateBackdrop()
 
 INCLUDE_ASM("ui/overlayman", animateBackdropPanel);
 #ifdef SKIP_ASM
-// Fades one of the backdrop's five pictures in and out; a new one is placed inside the dialogue when it has faded or
+// Turns up one of the backdrop's five snow flakes and lets it go by its size; a new one is placed inside the dialogue when it has faded or
 // left it (retail tests the lower edge with x).
 void animateBackdropPanel(cBackdropOverlay* overlay, int index)
 {
@@ -1550,21 +1547,21 @@ cResultsOverlay::cResultsOverlay()
     gHiScoreColumnTitles[0] = text(kOvHeatQuarters);
     gHiScoreColumnTitles[1] = text(kOvHeatSemis);
     gHiScoreColumnTitles[2] = text(kOvHeatFinal);
-    setColumns(125.0f);
+    setRows(125.0f);
     BlinkOn = 0;
     BlinkTicks = 0;
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", setColumns__15cResultsOverlayf);
+INCLUDE_ASM("ui/overlayman", setRows__15cResultsOverlayf);
 #ifdef SKIP_ASM
-// Lays out the 17 row positions: the first from x, each next one a step further.
-void cResultsOverlay::setColumns(float x)
+// Lays out the rows from y down: the headings' line, then the places of 17 rows.
+void cResultsOverlay::setRows(float y)
 {
     float width = gApplication.getGame()->MenuFont->MaxCharHeight;
     float height = gApplication.getGame()->TitleFont->MaxCharHeight;
-    gResultsHeadingY = x;
-    gResultsRowPositions[0] = x + width + 4.0f;
+    gResultsHeadingY = y;
+    gResultsRowPositions[0] = y + width + 4.0f;
     float step = height + 2.0f;
     for (int i = 1; i <= 16; i++) {
         gResultsRowPositions[i] = gResultsRowPositions[i - 1] + step;
@@ -1586,7 +1583,7 @@ void cResultsOverlay::clear()
 INCLUDE_ASM("ui/overlayman", drawResultsBackground__15cResultsOverlay);
 #ifdef SKIP_ASM
 // Draws what every result screen has: the course's picture, the rule under the heading, and the lines offered with a
-// bar and an arrow on the one chosen.
+// bar and the X button on the one chosen.
 void cResultsOverlay::drawResultsBackground()
 {
     drawBackdrop();
@@ -1828,7 +1825,8 @@ void cPauseMenuOverlay::onShow(int arg)
 INCLUDE_ASM("ui/overlayman", renderBack__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
 
-// Draws the pause screen: the progress overlay, the memory card's dialogue, or the menu on top with its title.
+// Draws the message if there is one. Otherwise the moving backdrop, and over it the whole backdrop while a save
+// runs, or the menu on top with the line that says that triangle goes back.
 void cPauseMenuOverlay::renderBack()
 {
     tPauseMenu* menu = Stack[Depth];
@@ -2148,8 +2146,6 @@ static inline void setPauseOptionQ(tPauseMenuItem& item, int type, const unsigne
     item.Value = 0;
     item.Wraps = static_cast<tBool>(counted);
 }
-// 72.0%: checked against the assembly; 16 bytes shorter; retail keeps the lines' addresses and values in other
-// registers
 // Makes the options menu.
 void cPauseMenuOverlay::setupOptionsMenu()
 {
@@ -2209,7 +2205,7 @@ void cPauseMenuOverlay::setupOptionsMenu()
 
 INCLUDE_ASM("ui/overlayman", drawOptionsMenuBack__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// Draws the second menu's frame: its box, the bar and arrow behind the y line, and the sliders.
+// Draws the second menu's frame: its box, the bar and arrows of the line chosen, and the sliders.
 void cPauseMenuOverlay::drawOptionsMenuBack()
 {
     tPauseMenu* menu = &Menus[kPausePage_Options];
@@ -2425,7 +2421,8 @@ void cPauseMenuOverlay::updateOptionsMenu()
 
 INCLUDE_ASM("ui/overlayman", onShow__17cCountdownOverlayi);
 #ifdef SKIP_ASM
-// Shows the number for the seconds left; the race's timer counts up to 0 at the start.
+// Shows the first number. The race's timer runs from -300 to 0 by 2 a frame, so that each of the five numbers stays
+// for half a second.
 void cCountdownOverlay::onShow(int arg)
 {
     GoFrames = 90;
@@ -2462,7 +2459,7 @@ void cCountdownOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderBack__17cCountdownOverlay);
 #ifdef SKIP_ASM
-// The number, which grows during its second, or GO!, which fades in its second half.
+// The number, which shrinks from twice its size to its size, or GO!, which grows and fades out in its second half.
 void cCountdownOverlay::renderBack()
 {
     if (!gApplication.getGame()->OverlayMan->isGamePaused()) {
@@ -2683,7 +2680,7 @@ void cPopFinishOverlay::renderBack()
     } else {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         cGame* game = gApplication.getGame();
-        cBoarder* rider = game->parseButtons()->Boarder;
+        cBoarder* rider = game->getCurrentView()->Boarder;
         if (rider->FinishTime <= 0) {
             drawPicture(this, PICTURE_NOT_FINISHED, X, Y, PICTURE_CENTRED, ScaleX, ScaleY);
         } else {
@@ -2815,7 +2812,7 @@ void cRaceResultsOverlay::setupRaceStandings()
     tRaceRoster* roster = gGameData.getRoster();
     tRaceResults* results = gGameData.getResults();
 
-    setColumns(125.0f);
+    setRows(125.0f);
     setColumnX(0, 110.0f);
     setColumnWidth(0, 70.0f);
     setColumnWidth(1, 180.0f);
@@ -2914,7 +2911,7 @@ INCLUDE_ASM("ui/overlayman", setupKnockdownResults__19cRaceResultsOverlay);
 void cRaceResultsOverlay::setupKnockdownResults()
 {
     tRaceRoster* roster = gGameData.getRoster();
-    setColumns(125.0f);
+    setRows(125.0f);
     setColumnX(0, 110.0f);
     setColumnAlign(1, kResultsAlignCentre);
     setColumnWidth(0, 70.0f);
@@ -3005,7 +3002,7 @@ int cRaceResultsOverlay::addShowoffStats(tResultsRider* record, int row)
 INCLUDE_ASM("ui/overlayman", setupShowoffResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 struct tTrickName;
-// Sets up the race results: the prompts, the riders' table, the winners' highlight and the column positions.
+// Sets up a showoff's results: the prompts, a column of statistics for each rider, the winners and the medal.
 void cRaceResultsOverlay::setupShowoffResults()
 {
     int i;
@@ -3051,12 +3048,12 @@ void cRaceResultsOverlay::setupShowoffResults()
         if (roster->Mode == kGameModeCircuitShowoff) {
             setupMedalMessage();
         }
-        setColumns(95.0f);
+        setRows(95.0f);
         setColumnX(0, 160.0f);
         widenText(gResultsCells[2][0], roster->Players[0].Name);
         ASSERT(this);
     } else {
-        setColumns(130.0f);
+        setRows(130.0f);
         setColumnX(0, 60.0f);
         widenText(gResultsCells[0][0], roster->Players[0].Name);
         widenText(gResultsCells[7][0], roster->Players[1].Name);
@@ -3213,7 +3210,7 @@ void cRaceResultsOverlay::setupFreerideResults()
     ADD_PROMPT(RESULTS_REPLAY, text(kOvOptionReplay));
     ADD_PROMPT(RESULTS_QUIT, text(kOvOptionQuit));
     copyText(gResultsTitle, text(kOvFreerideResults));
-    setColumns(87.0f);
+    setRows(87.0f);
     if (roster->NumPlayers == 1) {
         setColumnX(0, 180.0f);
         cResultsOverlay::NumColumns = 3;
@@ -3260,7 +3257,7 @@ INCLUDE_ASM("ui/overlayman", setupLessonResults__19cRaceResultsOverlay);
 // Sets the screen up with its two offered lines alone.
 void cRaceResultsOverlay::setupLessonResults()
 {
-    cResultsOverlay::setColumns(125.0f);
+    cResultsOverlay::setRows(125.0f);
     setColumnX(0, 110.0f);
     setColumnX(1, 400.0f);
     copyText(gResultsTitle, text(kOvLessonResults));
@@ -3300,7 +3297,8 @@ void cRaceResultsOverlay::setupMedalMessage()
 
 INCLUDE_ASM("ui/overlayman", renderBack__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// Draws the race results' pictures: the medals or the three choices, or the dialogue over them.
+// Draws the message, the backdrop of a save, or the results' background with their pictures: the winner's mark or the
+// medal beside a showoff's names, or the three medals of a circuit's final, the one won blinking.
 void cRaceResultsOverlay::renderBack()
 {
     if (MessageLines[0]) {
@@ -3405,7 +3403,7 @@ void cRaceResultsOverlay::drawBestTrick(tResultsRider* rider, float x, float y, 
 
 INCLUDE_ASM("ui/overlayman", renderFront__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// Draws the race results: the card's dialogue, or the result screen with the riders' names and the event's title.
+// Draws the memory card's dialogue, or the results' texts: the table, the best tricks and the medal's message.
 void cRaceResultsOverlay::renderFront()
 {
     if (MessageLines[0]) {
@@ -3552,7 +3550,7 @@ INCLUDE_ASM("ui/overlayman", onShow__20cViewHiScoresOverlayi);
 void cViewHiScoresOverlay::onShow(int arg)
 {
     clear();
-    setColumns(125.0f);
+    setRows(125.0f);
     setColumnX(0, 110.0f);
     setColumnWidth(0, 30.0f);
     setColumnAlign(1, kResultsAlignLeft);
@@ -3674,7 +3672,7 @@ INCLUDE_ASM("ui/overlayman", onShow__16cNextRaceOverlayi);
 void cNextRaceOverlay::onShow(int arg)
 {
     clear();
-    setColumns(155.0f);
+    setRows(155.0f);
     setColumnX(0, 110.0f);
     setColumnWidth(0, 180.0f);
     setColumnAlign(0, kResultsAlignLeft);
@@ -3817,7 +3815,7 @@ void cNextRaceOverlay::setupNextShowoff()
 
 INCLUDE_ASM("ui/overlayman", renderBack__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// The three multipliers of a showoff in their colours (white, yellow, red), or the three medals beside the goals.
+// The three multipliers of a showoff (2, 3 and 5) in their colours (yellow, orange, red), or the three medals beside the goals.
 void cNextRaceOverlay::renderBack()
 {
     drawResultsBackground();
@@ -3843,7 +3841,8 @@ void cNextRaceOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", renderFront__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// Draws the next race screen: the rider's name, the event's description, the goals by the mode and the riders.
+// Draws the next race's texts: the table, the best score so far, the event's description, what the three multipliers
+// are and the points that each medal needs.
 void cNextRaceOverlay::renderFront()
 {
     cResultsOverlay::renderFront();
@@ -4028,7 +4027,7 @@ void cUnlockedOverlay::onShow(int arg)
     } else {
         setColumnX(0, 180.0f);
     }
-    setColumns(145.0f);
+    setRows(145.0f);
     setColumnAlign(0, kResultsAlignLeft);
     setColumnWidth(0, 280.0f);
     setColumnWidth(1, 280.0f);
@@ -4057,7 +4056,8 @@ void cUnlockedOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", renderFront__16cUnlockedOverlay);
 #ifdef SKIP_ASM
-// Draws the unlocked screen's texts: the title, what was unlocked and, if there is room, the three lines of help.
+// Draws the unlocked screen's texts: the title, what was unlocked and, when the course Untracked was opened, the three
+// lines about it.
 void cUnlockedOverlay::renderFront()
 {
     cResultsOverlay::renderFront();
@@ -4159,7 +4159,7 @@ void cHiScoreRecordOverlay::onShow(int arg)
 {
     int done;
     clear();
-    setColumns(125.0f);
+    setRows(125.0f);
     setColumnX(0, 110.0f);
     setColumnAlign(1, kResultsAlignLeft);
     setColumnWidth(0, 30.0f);
@@ -4385,7 +4385,6 @@ void cHiScoreRecordOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 97.3%: the order the addresses of gGameData (setPlayerName) and gApplication (the title) are made in
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
 int cHiScoreRecordOverlay::showNextRecordTable()
@@ -4394,7 +4393,10 @@ int cHiScoreRecordOverlay::showNextRecordTable()
     tNewRecord* entry = &gNewRecords[table];
     tRecordEntry* records = entry->Records->Entries;
     if (table > 0) {
-        const char* stored = gGameData.setPlayerName(Player, Name);
+        char* name = Name;
+        int player = Player;
+        ASSERT(this);
+        const char* stored = gGameData.setPlayerName(player, name);
         libc__strcpy_newlib_(Name, stored);
         tNewRecord* last = &gNewRecords[Table];
         libc__strcpy_newlib_(last[-1].New->Name, stored);
@@ -4418,7 +4420,8 @@ int cHiScoreRecordOverlay::showNextRecordTable()
             RecordY = gResultsRowPositions[i];
             if (changed) {
                 libc__strcpy_newlib_(Name, record->Name);
-                const unsigned short* title = text(kHSNameEntryMessage);
+                cApplication& app = gApplication;
+                const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(app.TextTable), kHSNameEntryMessage);
                 unsigned int length = textLength(title) + libc__strlen(Name) + 1;
                 ASSERT(length < 0x50);
                 formatText(Prompt, title, typed);
@@ -4884,20 +4887,20 @@ extern "C" void overlayPopViewport(cGraphicsMan* graphics)
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif
@@ -5158,7 +5161,7 @@ const unsigned short* gHiScoreColumnTitles[4] = { 0 };
 
 char gNameEntryCharacters[48] = { 0 };
 
-tResultsRider gResultsRiders[4] = { kResultsColourYellow };
+tResultsRider gResultsRiders[4] = { 0 };
 
 tResultsAlign gResultsColumnAlign[8] = { kResultsAlignLeft };
 

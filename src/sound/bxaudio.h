@@ -47,7 +47,7 @@ enum tRaceBankSound {
     kRaceSound_BoostSectionFull = 0x69,
     kRaceSound_MaxPower = 0x6B, // the boost bar is full
     kRaceSound_TurboDeny = 0x6C,
-    kRaceSound_Finish = 0x6D,
+    kRaceSound_TookLead = 0x6D,
     kRaceSound_FlipWindUp = 0x6E,
     kRaceSound_SpinWindUp = 0x6F,
     kRaceSound_Wind = 0x70,
@@ -284,7 +284,7 @@ public:
     void PlayFlipbookOpen();
     void TurboOn(cBoarder* rider, int flag);
     void TurboDeny(cBoarder* rider);
-    void PlayFinishSound(cBoarder* rider);
+    void PlayTookLeadSound(cBoarder* rider);
     void PlayMultiplierSound(float value);
     void PlayTimeBonusSound(float value);
     void PlayPointsCount();

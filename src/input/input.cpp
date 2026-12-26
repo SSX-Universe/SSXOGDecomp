@@ -375,7 +375,7 @@ int cPadConfigParser::getBoolOthers(int index)
 
 INCLUDE_ASM("input/input", addBoolGrab__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
-// Adds the buttons of a grab: one row of kTrickInputs.
+// Adds the buttons of the next of the fifteen grabs.
 void cPadConfigParser::addBoolGrab(const char* buttons, const char* others)
 {
     ASSERT(NumBoolGrabs < 15);

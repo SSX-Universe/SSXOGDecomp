@@ -10,8 +10,8 @@ enum tNewsType {
     kNewsRiderOpen,
     kNewsBoardOpen,
     kNewsOutfitOpen,
-    kNewsBoardAffordable, // no text: the screen skips this one and the next two
-    kNewsLevel,
+    kNewsBoardAffordable, // the rank points reach a special board; no text: the screen skips this and the next two
+    kNewsLevel,           // a new rank: its Value is a tRank
     kNewsMedal,
     kNewsAllTricks,        // a trick book is complete
     kNewsTrickBookEntries, // its Value is how many new entries

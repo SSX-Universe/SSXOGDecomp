@@ -37,9 +37,6 @@ extern float gUnusedFadeValue;
 
 // The C library's string functions under the names retail's symbols have.
 
-// The riders a scene is about: the followed one, the other player and the ones placed before and after.
-extern "C" void findRidersBeside(int* first, int* second, int* before, int* after);
-// Keeps the position within the distance of the aim (tu_00160D98).
 static inline t3Vector divided(const t3Vector& v, float by)
 {
     return t3Vector(v.Vector.X / by, v.Vector.Y / by, v.Vector.Z / by);
@@ -145,7 +142,6 @@ void tCamTarget::followRider(int restart)
 
 INCLUDE_ASM("camera/bxcamera", __9cBxCamera);
 #ifdef SKIP_ASM
-// 95.99%: checked against the assembly; the behaviour is the same; the order of some stores of zero differs.
 cBxCamera::cBxCamera()
 {
     gHoldFrames = 0;
@@ -270,7 +266,6 @@ cBoarder* cBxCamera::getRider()
 
 INCLUDE_ASM("camera/bxcamera", updateTargets__9cBxCamera);
 #ifdef SKIP_ASM
-// 96.8%: the boarder is in another register, and one address is formed before the first load.
 // Keeps the targets of the last frame and brings them up to date.
 void cBxCamera::updateTargets()
 {
@@ -912,12 +907,12 @@ static inline t4Vector riderPlace(const cBoarder* rider)
 }
 
 // Finds the riders of the two players and, seen from the first one, the nearest rider on either side of him.
-extern "C" void findRidersBeside(int* first, int* second, int* before, int* after)
+extern "C" void findRidersBeside(int* first, int* second, int* toLeft, int* toRight)
 {
     *first = -1;
     *second = -1;
-    *before = -1;
-    *after = -1;
+    *toLeft = -1;
+    *toRight = -1;
     for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
         if (gApplication.getGame()->getRider(i)->ViewIndex == 0) {
             *first = i;
@@ -953,10 +948,10 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
             }
         }
         if (left != -1) {
-            *before = left;
+            *toLeft = left;
         }
         if (right != -1) {
-            *after = right;
+            *toRight = right;
         }
     }
 }
@@ -973,9 +968,9 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
 
     int first = -1;
     int second = -1;
-    int before = -1;
-    int after = -1;
-    findRidersBeside(&first, &second, &before, &after);
+    int toLeft = -1;
+    int toRight = -1;
+    findRidersBeside(&first, &second, &toLeft, &toRight);
 
     int i;
     int others[8];
@@ -993,10 +988,10 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 used[me] = 1;
             } else if (who == kCamActor_Secondary && second != -1) {
                 used[second] = 1;
-            } else if (who == kCamActor_LeftOfPrimary && before != -1) {
-                used[before] = 1;
-            } else if (who == kCamActor_RightOfPrimary && after != -1) {
-                used[after] = 1;
+            } else if (who == kCamActor_LeftOfPrimary && toLeft != -1) {
+                used[toLeft] = 1;
+            } else if (who == kCamActor_RightOfPrimary && toRight != -1) {
+                used[toRight] = 1;
             }
         }
     }
@@ -1026,13 +1021,13 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 }
                 break;
             case kCamActor_LeftOfPrimary:
-                found = before;
+                found = toLeft;
                 if (found != -1) {
                     rider = found;
                 }
                 break;
             case kCamActor_RightOfPrimary:
-                found = after;
+                found = toRight;
                 if (found != -1) {
                     rider = found;
                 }
@@ -1154,8 +1149,6 @@ static inline tCamRegionData* getRecord(const CamRegion& region) { return region
 static inline bool hasFinished(const cBoarder* boarder) { return boarder->FinishTime >= 0; }
 static inline bool isLive(const cReplay* replay) { return replay->State != 3 && !replay->isEndOfPlayback(); }
 
-// 98.6%: IsScripted is loaded two instructions later than in retail; the region's destructor is called by another name
-// (func_0015F240 is this unit's own copy of it).
 // A frame of the camera: starts the scripts of the regions the riders are in, moves the view and, when nothing else
 // runs, picks the camera of the rider's mode.
 void cBxCamera::update()
@@ -1368,8 +1361,6 @@ int cBxCamera::getMode()
 
 INCLUDE_ASM("camera/bxcamera", _$_9cBxCamera);
 #ifdef SKIP_ASM
-// 99.90%: checked against the assembly; the behaviour is the same; one call goes to a placeholder name in retail
-// (CamPath's destructor).
 cBxCamera::~cBxCamera()
 {
 }

@@ -1503,7 +1503,6 @@ void cMCOverlayManager::UpdateLoadClosing()
 #endif
 
 INCLUDE_ASM("main/memcard", UpdateDeleteConfirm__17cMCOverlayManager);
-// 97%: in the first pop retail stores the new depth one instruction later
 #ifdef SKIP_ASM
 void cMCOverlayManager::UpdateDeleteConfirm()
 {

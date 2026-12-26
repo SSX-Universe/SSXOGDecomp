@@ -59,8 +59,8 @@ extern "C" void MIX_initreverb(int rate, const void* params)
             sndfxdelaylines[line].lastgain = 128 - sndfxdelaylines[line].gain;
             sndfxdelaylines[line].gain = sndfxdelaylines[line].gain * (config->gain + 100) / 350;
             sndfxdelaylines[line].lastgain = sndfxdelaylines[line].lastgain * (config->gain + 100) / 350;
-            sndfxdelaylines[line].feedforward = (entry->feedback << 7) / 127;
-            sndfxdelaylines[line].feedback = -sndfxdelaylines[line].feedforward;
+            sndfxdelaylines[line].feedback = (entry->feedback << 7) / 127;
+            sndfxdelaylines[line].feedforward = -sndfxdelaylines[line].feedback;
 
             samples = static_cast<int>(static_cast<float>(SNDI_getb(entry->time, 2)) / 1000.0f * static_cast<float>(rate));
             samples = mixPrime(samples);
@@ -134,8 +134,8 @@ extern "C" void MIXI_combfilter(SNDFXDELAY* filter, int count, const int* in, in
         for (i = 0; i < rem; i++) {
             read--;
             write--;
-            delayed = ((in[i] * filter->feedback) >> 7) + *read;
-            *write = ((delayed * filter->feedforward) >> 7) + in[i];
+            delayed = ((in[i] * filter->feedforward) >> 7) + *read;
+            *write = ((delayed * filter->feedback) >> 7) + in[i];
             out[i] = delayed;
             filter->last = (filter->lastgain * *write + filter->last * filter->gain) >> 7;
             *write = filter->last;
@@ -149,26 +149,26 @@ extern "C" void MIXI_combfilter(SNDFXDELAY* filter, int count, const int* in, in
         read -= 4;
         write -= 4;
         int sample0 = in[0];
-        delayed = ((sample0 * filter->feedback) >> 7) + read[3];
-        rem = ((delayed * filter->feedforward) >> 7) + sample0;
+        delayed = ((sample0 * filter->feedforward) >> 7) + read[3];
+        rem = ((delayed * filter->feedback) >> 7) + sample0;
         out[0] = delayed;
         state = (filter->lastgain * rem + state * filter->gain) >> 7;
         write[3] = state;
         int sample1 = in[1];
-        delayed = ((sample1 * filter->feedback) >> 7) + read[2];
-        rem = ((delayed * filter->feedforward) >> 7) + sample1;
+        delayed = ((sample1 * filter->feedforward) >> 7) + read[2];
+        rem = ((delayed * filter->feedback) >> 7) + sample1;
         out[1] = delayed;
         state = (filter->lastgain * rem + state * filter->gain) >> 7;
         write[2] = state;
         int sample2 = in[2];
-        delayed = ((sample2 * filter->feedback) >> 7) + read[1];
-        rem = ((delayed * filter->feedforward) >> 7) + sample2;
+        delayed = ((sample2 * filter->feedforward) >> 7) + read[1];
+        rem = ((delayed * filter->feedback) >> 7) + sample2;
         out[2] = delayed;
         state = (filter->lastgain * rem + state * filter->gain) >> 7;
         write[1] = state;
         int sample3 = in[3];
-        delayed = ((sample3 * filter->feedback) >> 7) + read[0];
-        rem = ((delayed * filter->feedforward) >> 7) + sample3;
+        delayed = ((sample3 * filter->feedforward) >> 7) + read[0];
+        rem = ((delayed * filter->feedback) >> 7) + sample3;
         out[3] = delayed;
         state = (filter->lastgain * rem + state * filter->gain) >> 7;
         write[0] = state;

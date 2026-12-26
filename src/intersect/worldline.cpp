@@ -93,8 +93,6 @@ bool cWorldLine::IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* hit
 
 INCLUDE_ASM("intersect/worldline", IsBoxInt__C10cWorldLineRC8t3VectorT1P8t4VectorT3Pf);
 #ifdef SKIP_ASM
-// 98%: retail sets the guard of the static table one instruction later (after the first normal is built); the rest
-// is the same. Tried: the table const and not const.
 // Slab test of the segment against the box, on one axis after another (SSX 3 names).
 bool cWorldLine::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                           float* param) const

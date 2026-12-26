@@ -31,7 +31,7 @@ struct tSnowPuff {
     /* 0x00 */ float Age; // its age
     /* 0x04 */ t2Vector TexCorners[2]; // the texture corners
     /* 0x20 */ t4Vector Position; // where it started
-    /* 0x30 */ t4Vector Direction; // its velocity
+    /* 0x30 */ t4Vector Direction; // the rider's up: it rises along it as it grows
     /* 0x40 */ int Texture; // the texture, from 24 on
     /* 0x44 */ float MaxAlpha; // the most opaque it gets
     /* 0x48 */ tBoarderRenderVector Colour; // the colour, alpha first
@@ -72,8 +72,8 @@ public:
     void reset(); // empties the ring
     void update(cBoarder* boarder);
     void render();
-    // Adds a particle of about this colour.
-    void addParticle(const tBoarderRenderVector& colour, int arg);
+    // Adds a particle of about this colour; isEnd: the first of a new trail.
+    void addParticle(const tBoarderRenderVector& colour, int isEnd);
     // Lays out the points and velocities of the next particle.
     void placeNewest(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
                        const t4Vector& velocity, float width, float alpha);
@@ -131,7 +131,7 @@ struct tBoardTrailRecord {
     /* 0x28 */ float Fade; // fades the record in and out
     /* 0x2C */ float RightAlpha;
     /* 0x30 */ float LeftAlpha;
-    /* 0x34 */ tTrailSurface SurfaceType; // the rider's Unknown290
+    /* 0x34 */ tTrailSurface SurfaceType; // what he rode on
     /* 0x38 */ bool IsEnd; // the strip stops here
     /* 0x3C */ float Width; // of the texture
 };
@@ -177,7 +177,7 @@ public:
     /* 0x1980 */ float LastWidth; // the trail's width then
 };
 
-// A strip of 25 points along each of the board's edges, five of them (unnamed). Size 0x3C0.
+// A strip of up to 25 points of snow that the board throws up. Size 0x3C0.
 struct tSnowStrip {
     tSnowStrip() {}
 
@@ -192,7 +192,7 @@ struct tSnowStrip {
     /* 0x3BC */ float Life; // the age it ends at
 };
 
-// The object at 0x970 of the fifth part, named after its place in the effects object. Size 0x12E0.
+// The strips, a part of cSnowBursts. Size 0x12E0.
 class cSnowStrips {
 public:
     cSnowStrips();
@@ -200,7 +200,7 @@ public:
     void addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void render();
     void addLanding(cBoarder* boarder, float amount);
-    // Two shapes of a strip: an arch and a fan.
+    // Two shapes of a strip: a ring and a fan.
     void shapeArch(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
                        float jitter, float alpha, float along);
     void shapeFan(tSnowStrip& strip, float size, const t4Vector& lean, const t4Vector& side, const t4Vector& up,
@@ -220,7 +220,7 @@ public:
 // One cloud of thrown snow. Size 0x50.
 struct tSnowBurst {
     /* 0x00 */ t4Vector Position; // where it started
-    /* 0x10 */ t4Vector Direction; // its velocity
+    /* 0x10 */ t4Vector Direction; // the snow's normal: it rises along it as it grows
     /* 0x20 */ tBoarderRenderVector Colour; // the colour, alpha first
     /* 0x30 */ t2Vector TexCorners[2]; // the texture corners
     /* 0x40 */ float Age;       // its age

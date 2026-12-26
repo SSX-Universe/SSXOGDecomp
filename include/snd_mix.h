@@ -94,8 +94,8 @@ struct SNDFXDELAY {
     /* 0x04 */ int outpos;
     /* 0x08 */ int size;
     /* 0x0C */ int* buffer;
-    /* 0x10 */ int feedforward; // 7 bits below the point, as are the rest
-    /* 0x14 */ int feedback;
+    /* 0x10 */ int feedback; // 7 bits below the point, as are the rest
+    /* 0x14 */ int feedforward;
     /* 0x18 */ int last;
     /* 0x1C */ int gain;
     /* 0x20 */ int lastgain;

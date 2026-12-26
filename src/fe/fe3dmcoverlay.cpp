@@ -213,7 +213,6 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 #ifdef SKIP_ASM
-// 98.3%: retail has the dead load of the card's device in a1, ours in v0.
 // Draws the screen's title when the card asks for it, and the card's status.
 extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {

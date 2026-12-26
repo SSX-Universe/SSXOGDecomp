@@ -13,9 +13,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 296 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5728 |
-| Code matching | 1,286,440 of 1,483,352 bytes of `.text` (86.73%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 287,661 of 290,179 bytes of `.data`, `.rodata` and `.sdata` (99.13%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Matching | 5731 |
+| Code matching | 1,290,888 of 1,483,352 bytes of `.text` (87.03%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 287,709 of 290,179 bytes of `.data`, `.rodata` and `.sdata` (99.15%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Vector unit programs | 54,944 of 54,944 bytes of `.vutext` from source (`src/render/vu`); 9 of 9 programs annotated |
 | Named functions | 5,617 of 5,769 (97.37%): 2,332 original names, 3,285 created (`scripts/name_progress.py`) |
 | Named variables | 1,051 of 1,103 (95.29%): 333 original names, 718 created (`scripts/name_progress.py`) |
@@ -66,7 +66,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/boarderanim` | 136 | 136 | 136 |
 | `main/gamedata` | 98 | 98 | 98 |
 | `main/riderstats` | 14 | 14 | 13 |
-| `main/raceprogress` | 25 | 25 | 23 |
+| `main/raceprogress` | 25 | 25 | 24 |
 | `camera/bxcamera` | 54 | 54 | 54 |
 | `camera/camcontrol` | 25 | 25 | 25 |
 | `camera/camempty1` | 2 | 2 | 2 |
@@ -119,7 +119,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/2drender` | 12 | 12 | 12 |
 | `render/fontload` | 5 | 5 | 5 |
 | `render/font` | 31 | 31 | 29 |
-| `ui/overlayman` | 198 | 198 | 192 |
+| `ui/overlayman` | 198 | 198 | 194 |
 | `ui/hudoverlay` | 31 | 31 | 31 |
 | `render/graphicsinit` | 8 | 8 | 8 |
 | `render/lightman` | 3 | 3 | 3 |
@@ -335,7 +335,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/railslidemotion` | `resolve__16cRailSlideMotion` | 99.4% |
 | `main/riderstats` | `__13cRosterFiller` | 79.8% |
 | `main/raceprogress` | `endRace__13cWorldCircuit` | 99.7% |
-| `main/raceprogress` | `recordRaceRewards` | 98.7% |
 | `fe/fe3dobject` | `poseAll__9cFE3DList` | 99.0% |
 | `fe/fe3dscreen` | `animate__11cFE3DScreen` | 97.5% |
 | `bx/appman` | `drawMessageBox__18cMemCardBootScreenPCUsT1T1` | 99.2% |
@@ -343,10 +342,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `util/discfilesys` | `startDiscFileRead__FiPcii` | 93.7% |
 | `render/font` | `text__5cFontffPCcf` | 89.9% |
 | `render/font` | `text__5cFontffPCUsf` | 89.9% |
-| `ui/overlayman` | `drawDialogue` | 99.5% |
 | `ui/overlayman` | `drawTitledList` | 99.5% |
 | `ui/overlayman` | `onShow__16cUnlockedOverlayi` | 95.5% |
-| `ui/overlayman` | `showNextRecordTable__21cHiScoreRecordOverlay` | 97.3% |
 | `ui/overlayman` | `drawSaving__12cSaveOverlay` | 99.4% |
 | `ui/overlayman` | `drawQuestion__12cSaveOverlayPCUsT1T1i` | 90.7% |
 | `render/ps2graphicsman` | `DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex` | 98.9% |
@@ -1862,7 +1859,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/raceprogress` | `restartHeats__13cWorldCircuit` | 8 | MATCH |
 | `main/raceprogress` | `endRace__13cWorldCircuit` | 848 | 99.7% |
 | `main/raceprogress` | `nextRace__13cWorldCircuit` | 160 | MATCH |
-| `main/raceprogress` | `recordRaceRewards` | 2488 | 98.7% |
+| `main/raceprogress` | `recordRaceRewards` | 2488 | MATCH |
 | `main/raceprogress` | `setupEntry__FP13cWorldCircuitii` | 208 | MATCH |
 | `main/raceprogress` | `setupShowoff__FP13cWorldCircuit` | 56 | MATCH |
 | `main/raceprogress` | `setupRace__FP13cWorldCircuit` | 216 | MATCH |
@@ -3233,7 +3230,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/menu` | `menuSetColourValues__9c2DRenderffff` | 64 | MATCH |
 | `util/menu` | `menuSetColourRgb__9c2DRenderfff` | 80 | MATCH |
 | `replay/replayframes` | `init__7cReplay` | 168 | MATCH |
-| `replay/replayframes` | `setSaveFrameSeconds` | 16 | MATCH |
+| `replay/replayframes` | `setSaveFrameTicks` | 16 | MATCH |
 | `replay/replayframes` | `reset__7cReplay` | 672 | MATCH |
 | `replay/replayframes` | `allocReplayFrame__7cReplay` | 88 | MATCH |
 | `replay/replayframes` | `findFrameToFree__7cReplayP12cReplayFrame` | 96 | MATCH |
@@ -3624,14 +3621,14 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `setMessage__16cBackdropOverlayPCUsT1T1T1T1` | 496 | MATCH |
 | `ui/overlayman` | `drawPromptMessage__16cBackdropOverlay` | 848 | MATCH |
 | `ui/overlayman` | `drawPictureBox` | 520 | MATCH |
-| `ui/overlayman` | `drawDialogue` | 1136 | 99.5% |
+| `ui/overlayman` | `drawDialogue` | 1136 | MATCH |
 | `ui/overlayman` | `drawTitledList` | 928 | 99.5% |
 | `ui/overlayman` | `getMessageAnswer__16cBackdropOverlayi` | 168 | MATCH |
 | `ui/overlayman` | `animateBackdrop__16cBackdropOverlay` | 176 | MATCH |
 | `ui/overlayman` | `animateBackdropPanel` | 608 | MATCH |
 | `ui/overlayman` | `updateBackdropLine__16cBackdropOverlayi` | 448 | MATCH |
 | `ui/overlayman` | `__15cResultsOverlayi` | 392 | MATCH |
-| `ui/overlayman` | `setColumns__15cResultsOverlayf` | 128 | MATCH |
+| `ui/overlayman` | `setRows__15cResultsOverlayf` | 128 | MATCH |
 | `ui/overlayman` | `clear__15cResultsOverlay` | 80 | MATCH |
 | `ui/overlayman` | `drawResultsBackground__15cResultsOverlay` | 808 | MATCH |
 | `ui/overlayman` | `drawColumnDivider` | 152 | MATCH |
@@ -3699,7 +3696,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `renderBack__21cHiScoreRecordOverlay` | 616 | MATCH |
 | `ui/overlayman` | `renderFront__21cHiScoreRecordOverlay` | 776 | MATCH |
 | `ui/overlayman` | `updateOverlay__21cHiScoreRecordOverlay` | 1048 | MATCH |
-| `ui/overlayman` | `showNextRecordTable__21cHiScoreRecordOverlay` | 824 | 97.3% |
+| `ui/overlayman` | `showNextRecordTable__21cHiScoreRecordOverlay` | 824 | MATCH |
 | `ui/overlayman` | `renderBack__14cLessonOverlay` | 24 | MATCH |
 | `ui/overlayman` | `renderBack__24cLessonControllerOverlay` | 24 | MATCH |
 | `ui/overlayman` | `__12cSaveOverlayi` | 232 | MATCH |
@@ -4794,7 +4791,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `TurboOn__8cBXAudioP8cBoarderi` | 1096 | MATCH |
 | `sound/bxaudio` | `TurboOff__8cBXAudioP8cBoarder` | 184 | MATCH |
 | `sound/bxaudio` | `TurboDeny__8cBXAudioP8cBoarder` | 560 | MATCH |
-| `sound/bxaudio` | `PlayFinishSound__8cBXAudioP8cBoarder` | 584 | MATCH |
+| `sound/bxaudio` | `PlayTookLeadSound__8cBXAudioP8cBoarder` | 584 | MATCH |
 | `sound/bxaudio` | `PlayMultiplierSound__8cBXAudiof` | 544 | MATCH |
 | `sound/bxaudio` | `PlayTimeBonusSound__8cBXAudiof` | 544 | MATCH |
 | `sound/bxaudio` | `PlayPointsCount__8cBXAudio` | 496 | MATCH |

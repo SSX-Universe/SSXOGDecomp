@@ -1,5 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef AI_BOARDERSTATE_H
 #define AI_BOARDERSTATE_H
 
@@ -162,15 +162,15 @@ class cBoarderState : public cReplayRecordHeader {
 public:
     cBoarderState();
 
-    /* 0x018 */ float SnowDensity; // checked. the time the rider was reset; descriptive name
+    /* 0x018 */ float SnowDensity; // checked. how thick the snow falls round him: the course's, eased to 0 in a tunnel; descriptive name
     /* 0x01C */ float BoostPowerBar; // checked
     /* 0x020 */ int NumCheckpoints; // checked; descriptive name
     /* 0x024 */ int ViewIndex; // checked. a player's view (cBXAudio::GetClosestCamera); -1 from the constructor
     /* 0x028 */ int Unknown3C; // checked (0 from the constructor)
     /* 0x02C */ tOpponentInfo Slots[6]; // checked
     /* 0x08C */ int CheckID; // checked
-    /* 0x090 */ float LoCheckOffset; // checked. cComputer compares how far another rider is ahead with it
-    /* 0x094 */ float HiCheckOffset; // checked. the same, the upper one of the two
+    /* 0x090 */ float LoCheckOffset; // checked. the least he may be ahead of the rider CheckID (below 0: how far behind)
+    /* 0x094 */ float HiCheckOffset; // checked. the most he may be ahead of him
     /* 0x098 */ int PrevRanking; // checked. the RaceRanking the audio was last told
     /* 0x09C */ int RaceRanking; // checked
     /* 0x0A0 */ int LapsLeft; // checked; descriptive name
@@ -182,7 +182,7 @@ public:
     /* 0x0C0 */ t4Vector Position; // checked. the position; descriptive name
     /* 0x0D0 */ t4Vector Velocity; // checked. the velocity
     /* 0x0E0 */ float Speed; // checked; descriptive name
-    /* 0x0E4 */ float DigForce; // checked (GetDigForce, the audio)
+    /* 0x0E4 */ float DigForce; // checked (GetDigForce, the audio): holds getSlipForce's result, not getDigForce's
     /* 0x0E8 */ float ForwardDistance; // checked; descriptive name
     /* 0x0EC */ float WalkTurn; // checked; descriptive name
     /* 0x0F0 */ int GridCell; // checked; descriptive name

@@ -107,7 +107,7 @@ static inline float clampColour(float value, float max)
     }
     return value;
 }
-// Descriptive name: how much of the picture is dark.
+// Descriptive name: how much of the last picture stays: the alpha that the new one is drawn over it with.
 static inline void setFade(cPS2GraphicsMan* graphics, float fade)
 {
     graphics->RGBAScale[3] = static_cast<unsigned int>((1.0f - clampColour(fade, 1.0f)) * 128.0f);
@@ -233,7 +233,8 @@ static inline cGame* gameOf(cApplication* app)
     return app->Game;
 }
 
-// Updates the course data for the current view. As in retail, a game skips the test of the course's settings.
+// Finds the course's groups that the current view can see and draws their patches. As in retail, a game skips the test
+// of the course's settings.
 void cTerrainObjNode::render()
 {
     cApplication& app = gApplication;

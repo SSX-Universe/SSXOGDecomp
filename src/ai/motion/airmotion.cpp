@@ -141,22 +141,22 @@ void cAirMotion::resolve()
         Handler->setLandCrouch(closing);
         // The factor is 0xBA3CBE63, one step from -0.00072 (-1 over 50 km/h in cm/s), which gives 0xBA3CBE62.
         rumble(closing * -0.00072000007f);
-        float first;
-        float second;
-        if (checkLanding(GroundNormal, first, second)) {
+        float headingOff;
+        float lean;
+        if (checkLanding(GroundNormal, headingOff, lean)) {
             LastLandSpeed = -closing;
             bool fakie = IsRidingFakie != Entry->Goofy;
-            if (EA::Math::fAbs(first) > 1.57079637f) {
+            if (EA::Math::fAbs(headingOff) > 1.57079637f) {
                 fakie = !fakie;
             }
-            playLandAnim(first, second, closing);
-            second = bracket(0.261799395f, EA::Math::fAbs(second), 0.87266463f);
-            if (second > 0.261799395f) {
-                Velocity *= second * -0.245418459f + 1.06425035f;
+            playLandAnim(headingOff, lean, closing);
+            lean = bracket(0.261799395f, EA::Math::fAbs(lean), 0.87266463f);
+            if (lean > 0.261799395f) {
+                Velocity *= lean * -0.245418459f + 1.06425035f;
             }
-            first = bracket(0.436332315f, EA::Math::fAbs(first), 1.39626336f);
-            if (first > 0.436332315f) {
-                Velocity *= first * -0.260324538f + 1.11358798f;
+            headingOff = bracket(0.436332315f, EA::Math::fAbs(headingOff), 1.39626336f);
+            if (headingOff > 0.436332315f) {
+                Velocity *= headingOff * -0.260324538f + 1.11358798f;
             }
             Speed = ~Velocity;
             bool steep = GroundNormal.Vector.Z < 0.7f;

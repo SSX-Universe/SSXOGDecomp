@@ -1,5 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef REPLAY_REPLAY_H
 #define REPLAY_REPLAY_H
 
@@ -113,7 +113,7 @@ struct tCameraCut {
     /* 0x14 */ int Mode; // the camera (getReplayCameraMode)
     /* 0x18 */ unsigned int Tick;
 };
-// One of the four camera records the replay keeps from 0x5C, one per player (unnamed): the camera settings chosen
+// One of the four camera records the replay keeps from 0x50, one per player (unnamed): the camera settings chosen
 // during the recording, in tick order. Size 0xE24.
 class cCameraTrack {
 public:
@@ -143,9 +143,6 @@ struct tWriteCheckSum {
     /* 0x0 */ int Size;
     /* 0x4 */ int CheckSum;
 };
-// The replay: SSX 3's cReplay, in an older layout. Its state is the same enumeration (9 StartAutoReplay,
-// 10 PreRace, 11 StartRace, 13 ReplayEnd), and its code sits with the replay strings ("Frame Block",
-// "ReplayCache", "WriteBlock"). It is the object at game+0x40.
 // The header saveBucket writes before a bucket's nodes: how many there are, and a word of flags (SSX 3's tNumObj).
 struct tNumObj {
     void clear()
@@ -171,18 +168,20 @@ struct tReplayManSaveHeader {
     /* 0x34 */ int Player;
     /* 0x38 */ char Unknown38[0x20];
 };
-// What fillSaveInfo fills in about the replay (unnamed). Size 0x78.
+// What fillSaveInfo fills in about the replay. Size 0x250.
 class cReplaySaveInfo {
 public:
     void clear(); // zeroes it
 
-    /* 0x00 */ int TimerTick;
+    /* 0x00 */ int NumFrames; // descriptive name
     /* 0x04 */ unsigned int Length; // the replay's EndRecordTick
-    /* 0x008 */ unsigned int FrameTicks[128]; // the tick each frame starts at
+    /* 0x008 */ unsigned int FrameTicks[128]; // the tick each frame starts at; 0 for the frames of highlights
     /* 0x208 */ int SlotCount;
     /* 0x20C */ cHighlight* Slots[16];
     /* 0x24C */ cCameraTrack* CameraTrack;
 };
+// The replay: SSX 3's cReplay, in an older layout. Its state is the same enumeration, and its code sits with the replay
+// strings ("Frame Block", "ReplayCache", "WriteBlock"). cGame has it at 0x38.
 class cReplay {
 public:
     cReplay(int players, int count, int minutes);
@@ -249,7 +248,8 @@ public:
     // Deletes the cache (SSX 3's removeCache).
     void removeCache(cReplayCache* cache);
     void endHighlight();
-    cReplayFrame* saveFrame(int unknown, int ticks, int arg); // three arguments in this game
+    // insert: in tick order, not at the end; always: even once the replay has failed.
+    cReplayFrame* saveFrame(int insert, int ticks, int always);
     void startReplay(int unused, cHighlightPlaylist* list);
     void holdForPlayback(); // descriptive name; as the replay's overlay opens
     // Adds the block to the running count and checksum of what is saved, and makes it the next to write.

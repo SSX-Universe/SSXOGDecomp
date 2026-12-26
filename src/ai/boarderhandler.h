@@ -1,6 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
-// Descriptive file name (the real one isn't known).
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's. Descriptive file name (the real one isn't known).
 #ifndef AI_BOARDERHANDLER_H
 #define AI_BOARDERHANDLER_H
 // No #pragma interface here: in retail the units that include this header keep the name strings of its classes (for
@@ -40,7 +39,7 @@ public:
 
 class cRailSlideMotionState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float RailLeanAngle; // how far the rider leans on the rail, in degrees or radians (SSX 3's RailLeanAngle)
+    /* 0x08 */ float RailLeanAngle; // how far beside the rail, in cm, he leans 15 degrees; SSX 3's name
     /* 0x0C */ float RailTime; // the time on the rail in seconds (SSX 3's RailTime)
 };
 
@@ -67,8 +66,8 @@ public:
 
 class cCruiseControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float LookBehindSec; // the seconds since he last looked behind
-    /* 0x0C */ int IsJumpHeld; // this game: set while a flag of the command holds (checked: cruise update)
+    /* 0x08 */ float LookBehindSec; // the seconds without an extra animation, after which he may look behind
+    /* 0x0C */ int IsJumpHeld; // this game: set from a press of the jump button until it is let go (checked: cruise update)
     /* 0x10 */ // this game: the state is 0x10 bytes; SSX Tricky's int Unknown10 is left out
 };
 
@@ -83,7 +82,9 @@ class cResetWaitControlState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float WaitSec; // the seconds waited
     /* 0x0C */ float ResetHeight;
-    /* 0x10 */ float ResetAhead; // this game: the state is 0x14 bytes (checked: the bucket node is at 0x868)
+    // How far from the end of the course he is put, or below 0 for where he is. This game: the state is 0x14 bytes
+    // (checked: the bucket node is at 0x868). Descriptive name.
+    /* 0x10 */ float ResetDistanceLeft;
     /* 0x14 */ // SSX Tricky's int Unknown14 is left out
 };
 
@@ -136,7 +137,7 @@ public:
     /* 0x24 */ float MinFlipSpeed;
     /* 0x28 */ float LeastFlipSpeed;
     /* 0x2C */ float SpinSpeed; // how fast he turns, in radians a second
-    /* 0x30 */ float FlipSpeed; // how fast he flips; its handler offset
+    /* 0x30 */ float FlipSpeed; // how fast he flips, in radians a second
     /* 0x34 */ float LandTurnAngle; // the angle about LandTurnAxis (cBoarder::getAirTurn)
     /* 0x40 */ t4Vector LandTurnAxis;
     /* 0x50 */ int IsLateSpin; // checked: update reads it as an int
@@ -340,6 +341,7 @@ public:
     bool findGround();
     float getSnowForce(const tSurfData* surface, float depth, float depthSpeed); // the snow's push
     void isPastFinishLine(float time, tIntersectInfo* info); // moves the body, and the rider with it
+
     /* 0x70 */ cRigidBody Body; // the body that tumbles; descriptive name
 };
 
@@ -413,7 +415,7 @@ public:
     int isReactionDone();
 };
 
-// 0x810 (control state 22). Size 0x20.
+// 0x850 (control state 23). Size 0x20.
 class cResetWaitControl : virtual public cBoarder, public cResetWaitControlState {
 public:
     void gainFocus(int previous);
@@ -430,7 +432,7 @@ public:
     void update(const tControlCmd& cmd);
 };
 
-// 0x800 (control state 21). Size 0x10.
+// 0x840 (control state 22). Size 0x10.
 class cLessonWaitControl : virtual public cBoarder, private cLessonWaitControlState {
 public:
     void gainFocus(int previous);
@@ -489,7 +491,7 @@ public:
     void readFromReplayFrame(cBxReplayFrame* frame);
 };
 
-// 0x710 (control state 14). Size 0x10.
+// 0x710 (control state 14). Size 0x20.
 class cPrewindControl : virtual public cBoarder, private cPrewindControlState {
 public:
     // Descriptive names, after the member: the state is a private base in retail, and the riders' code reads it.
@@ -509,7 +511,7 @@ public:
     void slidePrewind(float target, int flip, tBoarderValue* value, float rate);
 };
 
-// 0x720 (control state 15). Size 0x20.
+// 0x730 (control state 15). Size 0x20.
 class cRailSlideControl;
 extern "C" void turnOnRail(cRailSlideControl* control, bool side); // turns him a quarter round
 
@@ -524,7 +526,7 @@ public:
     void updateTurn();
 };
 
-// 0x740 (control state 16). Size 0x80.
+// 0x750 (control state 16). Size 0x70.
 class cSpinControl : virtual public cBoarder, public cSpinControlState {
 public:
     void gainFocus(int previous);
@@ -598,8 +600,7 @@ public:
 // replay functions: cBoarderRender 0x0, cAirMotion 0x480, cGroundMotion 0x4B0,
 // cRailSlideMotion 0x4C0, cStaticMotion 0x4E0, cWipeOutMotion 0x4F0, cWipeOutRecoverMotion 0x5F0, cVoidControl 0x600,
 // then the controls 0x610, 0x630, 0x650, 0x660, 0x670, 0x690, 0x6A0, 0x6C0, 0x6D0, 0x6E0, 0x6F0, 0x700, 0x710, 0x730,
-// 0x750, 0x7C0, 0x7D0, 0x7E0, 0x820, 0x830, 0x840 and 0x850. The offsets in the classes' comments below are SSX
-// Tricky's from 0x720 on. Unchecked: what is inside each class (the control and motion units).
+// 0x750, 0x7C0, 0x7D0, 0x7E0, 0x820, 0x830, 0x840 and 0x850.
 class cBoarderHandler : virtual public cBoarder,
                         public cBoarderRender,
                         public cAirMotion,

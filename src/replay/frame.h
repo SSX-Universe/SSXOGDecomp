@@ -1,5 +1,5 @@
-// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
-// this game uses is Tricky's and unchecked.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef REPLAY_FRAME_H
 #define REPLAY_FRAME_H
 
@@ -22,7 +22,7 @@ class cReplayFrame : public cBxReplayFrame {
 public:
     cReplayFrame()
     {
-        HoldCount = kFalse;
+        IsInserted = kFalse;
         FrameType = 0;
     }
     ~cReplayFrame();
@@ -31,7 +31,7 @@ public:
 
     /* 0x28 */ cReplayFrame* Next;
     /* 0x2C */ cReplayFrame* Prev;
-    /* 0x30 */ tBool HoldCount; // descriptive name; only ever 0 or 1
+    /* 0x30 */ tBool IsInserted; // saved out of turn: a highlight starts from it, or the race comes back to it; descriptive name
     /* 0x34 */ int FrameType;
     /* 0x38 */ unsigned int FrameStartTick; // the tick the frame starts at
 
@@ -48,7 +48,7 @@ public:
 struct tReplayFrameSave {
     /* 0x00 */ int Marker; // kReplayMark_Frame
     /* 0x04 */ unsigned int Tick; // the frame starts at
-    /* 0x08 */ int HoldCount; // the frame's
+    /* 0x08 */ int IsInserted; // the frame's
     /* 0x0C */ tReplayBlocksSave Data;
 };
 
@@ -99,8 +99,8 @@ public:
     /* 0x10 */ int Player; // the owning player
 };
 
-// What the replay keeps for each of up to four players (unnamed; the replay holds them at 0x3920): the frame
-// being marked, four more frames, and a frame it holds a count on.
+// What the replay keeps for each of up to four players (cReplay::HighlightRecorders): the highlight that is being
+// marked while he rides, and the best three so far.
 class cHighlightRecorder {
 public:
     cHighlightRecorder(int player);
@@ -125,7 +125,7 @@ public:
     // This game's layout (0x18 bytes; the names are this game's offsets).
     /* 0x00 */ int Current; // 0 idle, 1 a snapshot is asked for, 2 being marked, 3 to be closed
     /* 0x04 */ int Player; // the player; descriptive name
-    /* 0x08 */ cHighlight* HeldFrame; // the slot being marked
+    /* 0x08 */ cHighlight* HeldHighlight; // the one being marked
     /* 0x0C */ cHighlight* Highlights[3]; // the kept snapshots
 };
 

@@ -280,7 +280,6 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_delbig);
 #ifdef SKIP_ASM
-// 99.3%: checked against the assembly; the same logic. Registers and instruction order differ
 // Queues the removal of an added big file and the close of its own file. Fails with error 1 while one of its
 // members is open.
 extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
