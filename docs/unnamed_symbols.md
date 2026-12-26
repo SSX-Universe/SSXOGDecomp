@@ -24,8 +24,8 @@ being named by another pass: only their functions are listed, as they stood.
     `func_00240368`; `func_00224D38`.
 - **Copies of inline functions that have a name elsewhere.** The name belongs to another address, so the copy keeps
   its own; a comment `compiled as:` above each says what it is: the destructors in `camera/`, `func_001E9CB0`
-  (`~cBdrLoad`), `func_00223B18` (`~SphereTreeBufCache`), `func_0018AFA8` (`operator delete`), `func_00145C40` to
-  `func_00145CB0` (vector and quaternion inlines), `func_0013CBD8`, `func_0013F630`.
+  (`~cBdrLoad`), `func_00223B18` (`~SphereTreeBufCache`), `func_0018AFA8` (`operator delete`), `func_00145C58`,
+  `func_00145C90` (empty constructors).
 - **Static initialisers of files with nothing else in them** (`_GLOBAL_$I$` and the file's first global, which is
   unknown): `func_00160D40`, `func_001659B8`, `func_0019CA90`, `func_0019CAE8`, `func_0019CB40`, `func_0019CB98`,
   `func_0019CBF0`, `func_0021A270`, `func_0021A2C8`, `func_0021A320`; `func_00160180` is the empty function before
