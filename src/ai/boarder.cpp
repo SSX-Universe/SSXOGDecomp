@@ -61,11 +61,6 @@ static inline cReplay* getRiderReplay()
     return replay;
 }
 
-// What the rider passes to its handler for the rail (startWipeout), kept at the handler's 0x510.
-struct tRiderFrame {
-    t4vect Rows[3];
-    float Unknown30;
-};
 
 // Descriptive name: the sixteen elements written column by column.
 static inline void setIdentity(t4Matrix& m)
@@ -1779,15 +1774,15 @@ float cBoarder::getMass()
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", startWipeout__8cBoarderPC11tRiderFrame);
+INCLUDE_ASM("ai/boarder", startWipeout__8cBoarderPC12tCollideInfo);
 #ifdef SKIP_ASM
-void cBoarder::startWipeout(const tRiderFrame* frame)
+void cBoarder::startWipeout(const tCollideInfo* frame)
 {
-    tRiderFrame* kept = reinterpret_cast<tRiderFrame*>(reinterpret_cast<char*>(Handler) + 0x510);
-    kept->Rows[0].copyQuad(frame->Rows[0]);
-    kept->Rows[1].copyQuad(frame->Rows[1]);
-    kept->Rows[2].copyQuad(frame->Rows[2]);
-    kept->Unknown30 = frame->Unknown30;
+    tCollideInfo* kept = reinterpret_cast<tCollideInfo*>(reinterpret_cast<char*>(Handler) + 0x510);
+    kept->Pos.copyQuad(frame->Pos);
+    kept->Direct.copyQuad(frame->Direct);
+    kept->Reflect.copyQuad(frame->Reflect);
+    kept->Vel = frame->Vel;
     setControlState(CS_Wipeout);
     setMotionState(MS_Wipeout);
     gpBXAudio->SayRiderWipeout(this);

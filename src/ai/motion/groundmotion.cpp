@@ -301,13 +301,13 @@ void cGroundMotion::resolve()
     }
     bool safe = SurfaceType != 6 && SurfaceType != eST_Rock_Surface && SurfaceType != eST_Rock_WipeOut;
     if (!safe) {
-        tAIUnknownWipeOut wipeOut;
-        wipeOut.Unknown00 = Position;
-        wipeOut.Unknown10 = !Velocity;
-        wipeOut.Velocity = GroundNormal;
-        wipeOut.Unknown30 = GroundNormal * Velocity;
+        tCollideInfo wipeOut;
+        wipeOut.Pos = Position;
+        wipeOut.Direct = !Velocity;
+        wipeOut.Reflect = GroundNormal;
+        wipeOut.Vel = GroundNormal * Velocity;
         rumbleOnHit(Position, Velocity, GroundNormal);
-        startWipeout(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+        startWipeout(&wipeOut);
         flagEventBoostPowerUp(getScoring()->evWipeout(false));
         return;
     }

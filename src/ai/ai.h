@@ -18,7 +18,6 @@ class cPlayerShadow;
 struct tARGB;
 class cPS2GraphicsMan;
 union tControlCmd;
-struct tAIUnknownWipeOut;
 
 // The AI manager and its state handlers. Only what decompiled code uses is declared; the members and layouts
 // are Tricky's (older than SSX 3's: states 1-11, the node header of a cBxObjNode in front).
@@ -77,26 +76,12 @@ class cBoarderHandler;
 
 #include "main/game.h"
 
-// Unnamed functions of the game's own code the AI calls.
-void func_0013BAD8(const char* name);
 void resetHandlerEffects(cBoarderHandler* object);
 
 // Unnamed globals the AI code reads.
 class cBXAudio;
 extern cBXAudio* gpBXAudio; // the sound system object
 void debug_printf(const char* format, ...); // the game's own printf
-// A record of the table at 0x332F28 (0x1C bytes).
-class tAIUnknownRecord {
-public:
-    /* 0x00 */ int Unknown00; // the id cModelNameList finds the model by
-    /* 0x04 */ const char* Unknown04; // the name the venue screen shows
-    /* 0x08 */ char Unknown08[4];
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ const char* Unknown10; // a string read by setTitleString
-    /* 0x14 */ const char* Unknown14; // the model's file name
-    /* 0x18 */ char Unknown18[4];
-};
-
 // The state block the replay saves (a base of cAI), 0x0C into the cAI: 0x20 bytes, marker 0xDEADBEF1.
 class cAIState : public cReplayRecordHeader {
 public:

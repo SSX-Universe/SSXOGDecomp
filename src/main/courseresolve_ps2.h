@@ -22,7 +22,7 @@ union tPatchRef {
 };
 union tInstanceRef {
     int Index;
-    cAIUnknownRefItem* Pointer;
+    tInstanceRecord* Pointer;
 };
 union tParticleInstanceRef {
     int Index;
@@ -184,7 +184,7 @@ struct tResolveFile {
     /* 0x44 */ int PatchOffset;
     /* 0x48 */ union {
         int InstanceOffset; // resolved to a pointer
-        cAIUnknownRefItem* Instances;
+        tInstanceRecord* Instances;
     };
     /* 0x4C */ union {
         int ParticleInstanceOffset; // resolved to a pointer
@@ -453,7 +453,7 @@ public:
     virtual int ResolveTGroup(tPS2TGroup* group); // slot 8
     virtual int ResolveINode(int base, tPS2INode* node); // slot 9
     virtual int ResolveDataHeader(tResolveFile* file); // slot 10
-    virtual int ResolveInstances(int count, cAIUnknownRefItem* instances); // slot 11
+    virtual int ResolveInstances(int count, tInstanceRecord* instances); // slot 11
     virtual int ResolveModelPointers(int count, int* pointers, int offset); // slot 12
     virtual int ResolveModels(int count, tPS2ModelDMA* models); // slot 13
     virtual int ResolveModel(tPS2ModelDMA* model); // slot 14

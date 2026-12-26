@@ -10,6 +10,7 @@
 
 #include "ai/ai.h"
 #include "ai/boardercmd.h"
+#include "_Unknown/tu_00257DC0.h"
 #include "render/ps2graphicsman.h"
 #include "math/quat.h"
 #include "object/rigidbody.h"
@@ -45,14 +46,6 @@ public:
     /* 0x0C */ float RailTime; // the time on the rail in seconds (SSX 3's RailTime)
 };
 
-// How a wipe-out starts (unnamed).
-// It is SSX 3's tCollideInfo (position, direction, reflection and speed of a hit).
-struct tAIUnknownWipeOut {
-    /* 0x00 */ t4Vector Unknown00;
-    /* 0x10 */ t4Vector Unknown10;
-    /* 0x20 */ t4Vector Velocity;
-    /* 0x30 */ float Unknown30;
-};
 
 class cWipeoutMotionState : public cReplayRecordHeader {
 public:
@@ -61,7 +54,7 @@ public:
     /* 0x10 */ float OnGroundSec;
     /* 0x14 */ float InputFlip;
     /* 0x18 */ float InputRoll;
-    /* 0x20 */ tAIUnknownWipeOut WipeOut;
+    /* 0x20 */ tCollideInfo WipeOut; // the hit that made him fall
 };
 
 class cWipeOutRecoverMotionState : public cReplayRecordHeader {

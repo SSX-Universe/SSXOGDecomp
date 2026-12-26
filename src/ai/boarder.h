@@ -58,12 +58,12 @@ public:
     void doBump(const t4Vector& normal, int flag);
     void checkObjectCollisions();
     void turnFromCollision(const struct tIntersectInfo& info);
-    void doObjectCollision(struct tInstanceRecord* inst, const struct tRiderFrame& hit,
+    void doObjectCollision(struct tInstanceRecord* inst, const struct tCollideInfo& hit,
                            const struct tIntersectInfo& info,
                        float depth);
     void catchRail();
     int checkTerrainCollision();
-    void reactToCollision(const struct tRiderFrame& hit, const t4Vector& normal, float speed);
+    void reactToCollision(const struct tCollideInfo& hit, const t4Vector& normal, float speed);
     void updateCollideInfo();
     void moveFromCollision(const t4Vector& offset);
     void setupLean(float turn);
@@ -90,7 +90,7 @@ public:
     void updateLeanOffset();
     void endRailslide();
     void predictFlight(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
-    void startWipeout(const struct tRiderFrame* frame);
+    void startWipeout(const struct tCollideInfo* frame);
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and
     // 0x118830:
     // written in place, they drop to 83.9% and 97.6%.

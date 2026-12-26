@@ -9,13 +9,21 @@
 
 // Tricky's versions of SSX 3's intersect/intersect.cpp: intersection tests against the whole course.
 
-class cAIUnknownRefItem;
+struct tInstanceRecord;
 class cCourseData;
 class cWorldIntersectType;
 struct bxSphereTree;
 struct tBoarderRenderVector;
 struct tInstanceRecord;
 struct tIntHint;
+
+// A collision, or the reason for a fall. SSX 3's name; the member names too.
+struct tCollideInfo {
+    /* 0x00 */ t4Vector Pos;
+    /* 0x10 */ t4Vector Direct; // the way it was moving
+    /* 0x20 */ t4Vector Reflect; // the normal of what was hit; between two riders, the direction to the other one
+    /* 0x30 */ float Vel; // the speed: all of it or the part along the normal, which can be negative
+};
 
 // What a test hit. SSX Tricky's names (ANIMATED is descriptive there).
 enum eHitType {

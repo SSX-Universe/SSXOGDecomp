@@ -11,61 +11,8 @@
 // The inline accessors of cCourseRefMan have out-of-line copies in main/courseresolve_common.
 #pragma interface
 
-// An entry of the table at 0x50 of cAIUnknownRefTable (unnamed, 0x54 bytes).
-struct tAIUnknownRefEntry {
-    /* 0x00 */ char Unknown00[0x54];
-};
-
-// The game's table of reference-counted objects (unnamed; the global gCourseData): its first member leads to a
-// block whose pointer at 0x4C is the array objects are looked up in by id.
-class cAIUnknownRefTable {
-public:
-    /* 0x00 */ char Unknown00[4];
-    /* 0x04 */ float Unknown04; // the origin of a grid of cells the riders are placed in (rider function 0x11D438)
-    /* 0x08 */ float Unknown08;
-    /* 0x0C */ float Unknown0C; // the lowest place of the course: riders 10000 below it are put back
-    /* 0x10 */ char Unknown10[0x18];
-    /* 0x28 */ float Unknown28; // the size of a cell
-    /* 0x2C */ int Unknown2C; // the cells across
-    /* 0x30 */ int Unknown30; // the cells down
-    /* 0x34 */ int Count;
-    /* 0x38 */ char Unknown38[0xC];
-    /* 0x44 */ int INodeWide; // this name and the next are the course resolver's debug strings
-    /* 0x48 */ int NumINodes;
-    /* 0x4C */ void** Objects;
-    /* 0x50 */ tAIUnknownRefEntry* Entries;
-};
-// An entry of the table the header at 0x4 points to: 0x100 bytes (unnamed).
-class cAIUnknownRefItem {
-public:
-    /* 0x00 */ char Unknown00[0xC0];
-    /* 0xC0 */ union {
-        int ModelIndex; // resolved to a pointer
-        void* Model;
-    };
-    /* 0xC4 */ union {
-        int UnknownC4; // the index of another item or -1, resolved to a pointer or 0
-        cAIUnknownRefItem* UnknownC4Item;
-    };
-    /* 0xC8 */ union {
-        int UnknownC8; // the same
-        cAIUnknownRefItem* UnknownC8Item;
-    };
-    /* 0xCC */ char UnknownCC[0x18];
-    /* 0xE4 */ cBxObjNode* UnknownE4;
-    /* 0xE8 */ int UnknownE8;
-    /* 0xEC */ char UnknownEC[4];
-    /* 0xF0 */ union {
-        int MaterialBlockIndex; // resolved to a pointer
-        void* MaterialBlock;
-    };
-    /* 0xF4 */ int UnknownF4;
-    /* 0xF8 */ char UnknownF8[8];
-};
-
 // The tables of a header (unnamed): patches, particle instances, materials, lights, splines and spline segments, by
 // the course resolver's debug strings.
-struct tAIUnknownRef0C { char Unknown00[0xC]; };
 struct tAIUnknownRef1C0 {
     /* 0x000 */ char Unknown000[0x1AC];
     /* 0x1AC */ int Unknown1AC; // the kind of each entry of Unknown1B0, three bits each
@@ -185,53 +132,12 @@ struct tCourseHashTable {
     };
 };
 
-class cAIUnknownRefHeader {
-public:
-    /* 0x00 */ char Unknown00[4];
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Count;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24;
-    /* 0x28 */ int Unknown28;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int NumFogVolumes;
-    /* 0x34 */ char Unknown34[4];
-    /* 0x38 */ int Unknown38;
-    /* 0x3C */ char Unknown3C[4];
-    /* 0x40 */ tAIUnknownRef0C* Unknown40;
-    /* 0x44 */ tAIUnknownRef1C0* Unknown44;
-    /* 0x48 */ cAIUnknownRefItem* Items;
-    /* 0x4C */ tParticleInstanceRecord* Unknown4C;
-    /* 0x50 */ tAIUnknownRef48* Unknown50;
-    /* 0x54 */ int* Unknown54;
-    /* 0x58 */ tAIUnknownRef5C* Unknown58;
-    /* 0x5C */ tSplineRecord* Unknown5C;
-    /* 0x60 */ cSplineSegment* Unknown60;
-    /* 0x64 */ int* Unknown64;
-    /* 0x68 */ void** Unknown68;
-    /* 0x6C */ int Unknown6C;
-    /* 0x70 */ void** Unknown70;
-    /* 0x74 */ int Unknown74;
-    /* 0x78 */ void** Unknown78;
-    /* 0x7C */ int Unknown7C;
-    /* 0x80 */ tCourseHashTable* HashBlock;
-};
-
 class cCourseRefMan {
 public:
-
-
-    /* 0x00 */ cAIUnknownRefTable* Table;
-    /* 0x04 */ cAIUnknownRefHeader* Header;
+    /* 0x00 */ void* Table; // the texture groups
+    /* 0x04 */ void* Header; // the rest of the course
     /* 0x08 */ void** Unknown08; // filled by func_00254E58 from the entries of the header at 0x54
     /* 0x0C */ void** Unknown0C; // filled by func_00254E98 from the entries of the header at 0x64
 };
-
-// Binary search of a sorted hash table for a key: its index, or -1 (unnamed).
 
 #endif /* AI_AIREFMAN_H */

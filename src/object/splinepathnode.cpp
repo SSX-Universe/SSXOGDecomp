@@ -312,7 +312,7 @@ void cSplinePathNode::writeToReplayFrame(cBxReplayFrame* data)
     state->StateSize = sizeof(cSplinePathNodeState);
     state->StateMarker = 0xDEADBF1D;
     data->write(reinterpret_cast<const char*>(state), sizeof(cSplinePathNodeState));
-    writeReplayInstance(data, reinterpret_cast<cAIUnknownRefItem*>(Instance), data);
+    writeReplayInstance(data, Instance, data);
     data->write(reinterpret_cast<const char*>(Poses), NumPoses * sizeof(tSplinePathPose));
     Path.writeToReplayFrame(data);
 }

@@ -155,10 +155,10 @@ void cWipeOutMotion::resolve()
         Speed = ~Velocity;
         if (!findGround() || GroundNormal.Vector.Z < 0.3f || !isSafeSurface(SurfaceType)) {
             RiderAnim->play(kAID_F_FALLINGCYCLE, 0, 5);
-            WipeOut.Unknown00 = Position;
-            WipeOut.Unknown10 = GroundNormal;
-            WipeOut.Velocity = GroundNormal;
-            WipeOut.Unknown30 = Speed;
+            WipeOut.Pos = Position;
+            WipeOut.Direct = GroundNormal;
+            WipeOut.Reflect = GroundNormal;
+            WipeOut.Vel = Speed;
             setupBody();
         }
         t4Vector side = GroundNormal % Forward;
@@ -356,10 +356,10 @@ void cWipeOutMotion::setupBody()
     Body.Pose = pose;
     Body.setV(Velocity);
     Body.setW(t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
-    WipeOut.Velocity *= -1.0f;
-    LastImpactNormal = WipeOut.Velocity;
-    if (Body.pointVelocity(WipeOut.Unknown00) * WipeOut.Velocity < 0.0f) {
-        Body.rigidImpact(WipeOut.Unknown00, WipeOut.Velocity, 0.15f, 0.0f);
+    WipeOut.Reflect *= -1.0f;
+    LastImpactNormal = WipeOut.Reflect;
+    if (Body.pointVelocity(WipeOut.Pos) * WipeOut.Reflect < 0.0f) {
+        Body.rigidImpact(WipeOut.Pos, WipeOut.Reflect, 0.15f, 0.0f);
     }
 }
 #endif
@@ -421,7 +421,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
             *reinterpret_cast<tWipeOutContact*>(result) = info;
         }
         t4Vector normal = info.Inorm;
-        world.setUnknown2E0(normal);
+        world.ignoreNormal(normal);
         depth = terrainIntersect(&gCourseData, &world, reinterpret_cast<tIntersectInfo*>(&info), 0);
         if (depth > 0.0f) {
             float along = info.Inorm * normal;
@@ -447,7 +447,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
             }
         }
     }
-    world.setUnknown2F0(1);
+    world.testFrontOnly(1);
     depth = staticObjectIntersect(&gCourseData, &world, reinterpret_cast<tIntersectInfo*>(&info));
     if (depth > 0.0f) {
         info.Inorm = !(info.Inorm - info.Inorm * GroundNormal * GroundNormal);

@@ -124,13 +124,13 @@ void cAirMotion::resolve()
                     Velocity -= info.Inorm * closing;
                     Speed = ~Velocity;
                 } else {
-                    tAIUnknownWipeOut wipeOut;
-                    wipeOut.Unknown00 = info.Ipos;
-                    wipeOut.Unknown10 = !Velocity;
-                    wipeOut.Velocity = info.Inorm;
-                    wipeOut.Unknown30 = closing;
+                    tCollideInfo wipeOut;
+                    wipeOut.Pos = info.Ipos;
+                    wipeOut.Direct = !Velocity;
+                    wipeOut.Reflect = info.Inorm;
+                    wipeOut.Vel = closing;
                     rumbleOnHit(info.Ipos, Velocity, info.Inorm);
-                    startWipeout(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+                    startWipeout(&wipeOut);
                     flagEventBoostPowerUp(getScoring()->evWipeout(false));
                 }
             }
@@ -163,13 +163,13 @@ void cAirMotion::resolve()
             flagEventBoostPowerUp(evLand(getScoring(), 0, fakie, steep));
             Handler->addLanding(closing);
         } else {
-            tAIUnknownWipeOut wipeOut;
-            wipeOut.Unknown00 = info.Ipos;
-            wipeOut.Unknown10 = !Velocity;
-            wipeOut.Velocity = info.Inorm;
-            wipeOut.Unknown30 = closing;
+            tCollideInfo wipeOut;
+            wipeOut.Pos = info.Ipos;
+            wipeOut.Direct = !Velocity;
+            wipeOut.Reflect = info.Inorm;
+            wipeOut.Vel = closing;
             rumbleOnHit(info.Ipos, Velocity, info.Inorm);
-            startWipeout(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+            startWipeout(&wipeOut);
             flagEventBoostPowerUp(getScoring()->evWipeout(false));
         }
     }

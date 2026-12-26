@@ -72,12 +72,13 @@ public:
     virtual ~cWorldBoarder();
     void setFrontOnly(int value);
     void setIgnoredNormal(const t4Vector& vector);
-    void setUnknown2E0(const t4Vector& vector)
+    // The same two in line; descriptive names.
+    void ignoreNormal(const t4Vector& vector)
     {
         HasIgnoredNormal = 1;
         IgnoredNormal = vector;
     }
-    void setUnknown2F0(int value) { FrontOnly = value; }
+    void testFrontOnly(int value) { FrontOnly = value; }
 
     /* 0x50 */ cBoarderSphereTree* st;
     /* 0x54 */ cBoarderSphereTree* origSt;
