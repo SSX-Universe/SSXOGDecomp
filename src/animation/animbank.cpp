@@ -17,6 +17,7 @@ cAnimBankMan gAnimBankMan;
 #include "math/vector.h"
 #include "sound/bxaudio.h"
 #include "ai/ai.h"
+#include "ai/ridersequenceinfo.h"
 #include "ai/boarder.h"
 
 extern cBXAudio* gpBXAudio; // the sound system object
@@ -75,13 +76,14 @@ extern "C" void collectClipEvents(tSequenceEvents* flags, tSequenceAnim* clip, f
 
 INCLUDE_ASM("animation/animbank", create__9cAnimPool);
 #ifdef SKIP_ASM
+// Makes the objects and the stack that says which are free: all of them.
 void cAnimPool::create()
 {
     ASSERT(Items == 0);
     init();
-    Items = new ("MemPool", 0) void*[150];
-    Top = Items + 149;
-    for (int i = 0; i < 150; i++) {
+    Items = new ("MemPool", 0) void*[kAnimPoolSize];
+    Top = Items + (kAnimPoolSize - 1);
+    for (int i = 0; i < kAnimPoolSize; i++) {
         Items[i] = getItem(i);
     }
 }
@@ -89,6 +91,7 @@ void cAnimPool::create()
 
 INCLUDE_ASM("animation/animbank", destroy__9cAnimPool);
 #ifdef SKIP_ASM
+// Frees both.
 void cAnimPool::destroy()
 {
     purge();
@@ -102,6 +105,7 @@ void cAnimPool::destroy()
 
 INCLUDE_ASM("animation/animbank", pop__9cAnimPool);
 #ifdef SKIP_ASM
+// Takes a free object, as good as new.
 void* cAnimPool::pop()
 {
     ASSERT(Items);
@@ -115,6 +119,7 @@ void* cAnimPool::pop()
 
 INCLUDE_ASM("animation/animbank", push__9cAnimPoolPv);
 #ifdef SKIP_ASM
+// Gives an object back.
 void cAnimPool::push(void* item)
 {
     if (item != 0) {
@@ -125,6 +130,7 @@ void cAnimPool::push(void* item)
 
 INCLUDE_ASM("animation/animbank", allocClipNode__9cAnimPool);
 #ifdef SKIP_ASM
+// The same as pop; for the pool of clips.
 void* cAnimPool::allocClipNode()
 {
     return pop();
@@ -133,6 +139,7 @@ void* cAnimPool::allocClipNode()
 
 INCLUDE_ASM("animation/animbank", freeClipNode__9cAnimPoolPv);
 #ifdef SKIP_ASM
+// The same as push; for the pool of clips.
 void cAnimPool::freeClipNode(void* item)
 {
     push(item);
@@ -141,15 +148,17 @@ void cAnimPool::freeClipNode(void* item)
 
 INCLUDE_ASM("animation/animbank", init__17cSequenceAnimPool);
 #ifdef SKIP_ASM
+// Makes the pool's 150 clips.
 void cSequenceAnimPool::init()
 {
     ASSERT(Objects == 0);
-    Objects = new ("SkAnmPool", 0) tSequenceAnim[150];
+    Objects = new ("SkAnmPool", 0) tSequenceAnim[kAnimPoolSize];
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", purge__17cSequenceAnimPool);
 #ifdef SKIP_ASM
+// Frees them.
 void cSequenceAnimPool::purge()
 {
     if (Objects != 0) {
@@ -161,15 +170,17 @@ void cSequenceAnimPool::purge()
 
 INCLUDE_ASM("animation/animbank", getItem__17cSequenceAnimPooli);
 #ifdef SKIP_ASM
+// One of them.
 void* cSequenceAnimPool::getItem(int index)
 {
-    ASSERT(index < 150);
+    ASSERT(index < kAnimPoolSize);
     return &Objects[index];
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", reset__17cSequenceAnimPoolPv);
 #ifdef SKIP_ASM
+// Clears one.
 void cSequenceAnimPool::reset(void* item)
 {
     MEM_fill(item, 0, sizeof(tSequenceAnim));
@@ -178,6 +189,7 @@ void cSequenceAnimPool::reset(void* item)
 
 INCLUDE_ASM("animation/animbank", allocStateNode__9cAnimPool);
 #ifdef SKIP_ASM
+// The same as pop; for the pool of sequences.
 void* cAnimPool::allocStateNode()
 {
     return pop();
@@ -186,6 +198,7 @@ void* cAnimPool::allocStateNode()
 
 INCLUDE_ASM("animation/animbank", freeStateNode__9cAnimPoolPv);
 #ifdef SKIP_ASM
+// The same as push; for the pool of sequences.
 void cAnimPool::freeStateNode(void* item)
 {
     push(item);
@@ -198,12 +211,13 @@ INCLUDE_ASM("animation/animbank", init__20cBoarderSequencePool);
 void cBoarderSequencePool::init()
 {
     ASSERT(!Objects);
-    Objects = new ("BdrSeqPool", 0) cBoarderSequence[150];
+    Objects = new ("BdrSeqPool", 0) cBoarderSequence[kAnimPoolSize];
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", purge__20cBoarderSequencePool);
 #ifdef SKIP_ASM
+// Frees the sequences.
 void cBoarderSequencePool::purge()
 {
     if (Objects != 0) {
@@ -215,15 +229,17 @@ void cBoarderSequencePool::purge()
 
 INCLUDE_ASM("animation/animbank", getItem__20cBoarderSequencePooli);
 #ifdef SKIP_ASM
+// One of them.
 void* cBoarderSequencePool::getItem(int index)
 {
-    ASSERT(index < 150);
+    ASSERT(index < kAnimPoolSize);
     return Objects + index;
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", reset__20cBoarderSequencePoolPv);
 #ifdef SKIP_ASM
+// Clears one.
 void cBoarderSequencePool::reset(void* item)
 {
     static_cast<cBoarderSequence*>(item)->reset();
@@ -232,6 +248,7 @@ void cBoarderSequencePool::reset(void* item)
 
 INCLUDE_ASM("animation/animbank", getClipData__14tAnimBankEntryi);
 #ifdef SKIP_ASM
+// The data of the clip after the given one: that of its first child.
 char* tAnimBankEntry::getClipData(int index)
 {
     return Data + Clips[index + 1].DataOffset;
@@ -240,6 +257,7 @@ char* tAnimBankEntry::getClipData(int index)
 
 INCLUDE_ASM("animation/animbank", initClip__14tAnimBankEntryiP13tSequenceAnim);
 #ifdef SKIP_ASM
+// Points a clip in use at its frames in the bank.
 void tAnimBankEntry::initClip(int index, tSequenceAnim* state)
 {
     tSequenceFrames* clip = &Clips[index];
@@ -255,6 +273,7 @@ void tAnimBankEntry::initClip(int index, tSequenceAnim* state)
 
 INCLUDE_ASM("animation/animbank", load__14tAnimBankEntryPCci);
 #ifdef SKIP_ASM
+// Loads the bank's file, if it isn't loaded.
 void tAnimBankEntry::load(const char* name, int flags)
 {
     if (File == 0) {
@@ -265,6 +284,7 @@ void tAnimBankEntry::load(const char* name, int flags)
 
 INCLUDE_ASM("animation/animbank", setFile__14tAnimBankEntryP15tAnimFileHeader);
 #ifdef SKIP_ASM
+// Finds the parts of the bank's file.
 void tAnimBankEntry::setFile(tAnimFileHeader* file)
 {
     ASSERT(File == 0);
@@ -277,6 +297,7 @@ void tAnimBankEntry::setFile(tAnimFileHeader* file)
 
 INCLUDE_ASM("animation/animbank", unload__14tAnimBankEntry);
 #ifdef SKIP_ASM
+// Frees the bank's file.
 void tAnimBankEntry::unload()
 {
     if (File != 0) {
@@ -291,6 +312,7 @@ void tAnimBankEntry::unload()
 
 INCLUDE_ASM("animation/animbank", finishStreaming__14tAnimBankEntryP13cAsyncBigFile);
 #ifdef SKIP_ASM
+// Takes the bank's file if it has been read; whether the bank is there.
 int tAnimBankEntry::finishStreaming(cAsyncBigFile* archive)
 {
     if (File != 0) {
@@ -309,6 +331,7 @@ int tAnimBankEntry::finishStreaming(cAsyncBigFile* archive)
 
 INCLUDE_ASM("animation/animbank", stream__14tAnimBankEntryP13cAsyncBigFilePCci);
 #ifdef SKIP_ASM
+// Asks for the bank's file.
 void tAnimBankEntry::stream(cAsyncBigFile* archive, const char* name, int priority)
 {
     ASSERT(Handle < 0);
@@ -318,7 +341,8 @@ void tAnimBankEntry::stream(cAsyncBigFile* archive, const char* name, int priori
 
 INCLUDE_ASM("animation/animbank", __12cAnimBankMan);
 #ifdef SKIP_ASM
-cAnimBankMan::cAnimBankMan() : State(0)
+// No bank is loaded.
+cAnimBankMan::cAnimBankMan() : State(kAnimBanks_None)
 {
     MEM_fill(Loaded, 0, sizeof(Loaded));
 }
@@ -326,18 +350,19 @@ cAnimBankMan::cAnimBankMan() : State(0)
 
 INCLUDE_ASM("animation/animbank", createClipNode__12cAnimBankManii);
 #ifdef SKIP_ASM
+// Makes a clip of a bank ready to play, with the clips it blends from.
 tSequenceAnim* cAnimBankMan::createClipNode(int bank, int clip)
 {
-    ASSERT(static_cast<unsigned int>(bank) < 34);
+    ASSERT(static_cast<unsigned int>(bank) < kNumAnimBanks);
     ASSERT(clip >= 0 && clip < (Entries + bank)->File->ClipCount);
     int i = 0;
-    tSequenceAnim* state = static_cast<tSequenceAnim*>(PoolA.allocClipNode());
+    tSequenceAnim* state = static_cast<tSequenceAnim*>(AnimPool.allocClipNode());
     (bank + Entries)->initClip(clip, state);
     state->Index = clip;
     state->Bank = bank;
     short children = state->Frames->Children;
     for (; i < children; i++) {
-        tSequenceAnim* child = static_cast<tSequenceAnim*>(PoolA.allocClipNode());
+        tSequenceAnim* child = static_cast<tSequenceAnim*>(AnimPool.allocClipNode());
         (bank + Entries)->initClip(clip + i + 1, child);
         child->Index = clip + i + 1;
         child->Bank = bank;
@@ -349,7 +374,8 @@ tSequenceAnim* cAnimBankMan::createClipNode(int bank, int clip)
 
 INCLUDE_ASM("animation/animbank", loadBank__12cAnimBankMani);
 #ifdef SKIP_ASM
-int cAnimBankMan::loadBank(int index)
+// Loads a bank and waits for it.
+void cAnimBankMan::loadBank(int index)
 {
     Entries[index].load(kAnimationFiles[index], 0);
 }
@@ -357,7 +383,8 @@ int cAnimBankMan::loadBank(int index)
 
 INCLUDE_ASM("animation/animbank", streamBank__12cAnimBankMani);
 #ifdef SKIP_ASM
-int cAnimBankMan::streamBank(int index)
+// Asks for a bank, unless it is there or was asked for already.
+void cAnimBankMan::streamBank(int index)
 {
     if (Loaded[index] == 0 && (index + Entries)->File == 0) {
         (index + Entries)->stream(&Archive, kAnimationFiles[index], 0x10);
@@ -368,13 +395,14 @@ int cAnimBankMan::streamBank(int index)
 
 INCLUDE_ASM("animation/animbank", unloadBanks__12cAnimBankMani);
 #ifdef SKIP_ASM
+// Frees every bank and closes the archive.
 void cAnimBankMan::unloadBanks(int unused)
 {
-    for (int i = 0; i < 34; i++) {
+    for (int i = 0; i < kNumAnimBanks; i++) {
         Entries[i].unload();
         Loaded[i] = 0;
     }
-    State = 0;
+    State = kAnimBanks_None;
     cAsyncBigFile* archive = &Archive;
     if (archive->IsOpen != 0) {
         archive->cAsyncBigFile::close();
@@ -384,29 +412,32 @@ void cAnimBankMan::unloadBanks(int unused)
 
 INCLUDE_ASM("animation/animbank", createPools__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Makes the two pools.
 void cAnimBankMan::createPools()
 {
-    PoolA.create();
-    PoolB.create();
+    AnimPool.create();
+    Sequences.create();
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", destroyPools__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Frees them.
 void cAnimBankMan::destroyPools()
 {
-    PoolA.destroy();
-    PoolB.destroy();
+    AnimPool.destroy();
+    Sequences.destroy();
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", updateStreaming__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Takes the banks that have been read; whether all are there. The archive is closed after the last one.
 int cAnimBankMan::updateStreaming()
 {
     int done = 1;
-    if (State & 0x40) {
-        for (int i = 0; i < 34; i++) {
+    if (State & kAnimBanks_Streaming) {
+        for (int i = 0; i < kNumAnimBanks; i++) {
             if (Loaded[i] != 0) {
                 if (Entries[i].finishStreaming(&Archive)) {
                     Loaded[i] = 0;
@@ -417,7 +448,7 @@ int cAnimBankMan::updateStreaming()
         }
         if (done) {
             Archive.close();
-            State &= ~0x40;
+            State &= ~kAnimBanks_Streaming;
         }
     }
     return done;
@@ -426,6 +457,7 @@ int cAnimBankMan::updateStreaming()
 
 INCLUDE_ASM("animation/animbank", func_00146D08__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Empty; bx/appman calls it after making the pools.
 void cAnimBankMan::func_00146D08()
 {
 }
@@ -433,139 +465,145 @@ void cAnimBankMan::func_00146D08()
 
 INCLUDE_ASM("animation/animbank", streamFrontEndBanks__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Asks for the riders' animations in the menus.
 void cAnimBankMan::streamFrontEndBanks()
 {
     ASSERT(State != 1);
-    if (State == 2) {
+    if (State == kAnimBanks_FrontEnd) {
         return;
     }
     gAnimBankMan.unloadBanks(0);
-    State = 2;
+    State = kAnimBanks_FrontEnd;
     Archive.openAsync("data/char/anm.big", 0x10);
-    State |= 0x40;
-    streamBank(7);
-    streamBank(10);
-    streamBank(13);
-    streamBank(16);
-    streamBank(19);
-    streamBank(23);
-    streamBank(26);
-    streamBank(29);
+    State |= kAnimBanks_Streaming;
+    streamBank(kAnimBank_ElFE);
+    streamBank(kAnimBank_HrFE);
+    streamBank(kAnimBank_JgFE);
+    streamBank(kAnimBank_JpFE);
+    streamBank(kAnimBank_KrFE);
+    streamBank(kAnimBank_MbFE);
+    streamBank(kAnimBank_McFE);
+    streamBank(kAnimBank_ZFE);
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", streamRaceBanks__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Asks for the animations of a race.
 void cAnimBankMan::streamRaceBanks()
 {
     ASSERT(State != 1);
-    if (State == 3) {
+    if (State == kAnimBanks_Race) {
         return;
     }
     unloadBanks(0);
-    State = 3;
+    State = kAnimBanks_Race;
     Archive.openAsync("data/char/anm.big", 0x10);
-    State |= 0x40;
-    streamBank(0);
-    streamBank(4);
-    streamBank(6);
-    streamBank(22);
-    streamBank(32);
-    streamBank(1);
-    streamBank(2);
-    streamBank(3);
+    State |= kAnimBanks_Streaming;
+    streamBank(kAnimBank_Common);
+    streamBank(kAnimBank_GenericFL);
+    streamBank(kAnimBank_El2);
+    streamBank(kAnimBank_Kr2);
+    streamBank(kAnimBank_Z2);
+    streamBank(kAnimBank_BX);
+    streamBank(kAnimBank_EX);
+    streamBank(kAnimBank_FR);
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", streamLessonBanks__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Asks for the animations of a lesson: a race's, and those of warming up.
 void cAnimBankMan::streamLessonBanks()
 {
     ASSERT(State != 1);
-    if (State == 4) {
+    if (State == kAnimBanks_Lesson) {
         return;
     }
     unloadBanks(0);
-    State = 4;
+    State = kAnimBanks_Lesson;
     Archive.openAsync("data/char/anm.big", 0x10);
-    State |= 0x40;
-    streamBank(0);
-    streamBank(4);
-    streamBank(6);
-    streamBank(22);
-    streamBank(32);
-    streamBank(1);
-    streamBank(2);
-    streamBank(3);
-    streamBank(33);
+    State |= kAnimBanks_Streaming;
+    streamBank(kAnimBank_Common);
+    streamBank(kAnimBank_GenericFL);
+    streamBank(kAnimBank_El2);
+    streamBank(kAnimBank_Kr2);
+    streamBank(kAnimBank_Z2);
+    streamBank(kAnimBank_BX);
+    streamBank(kAnimBank_EX);
+    streamBank(kAnimBank_FR);
+    streamBank(kAnimBank_WarmUp);
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", loadLessonBanks__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Loads the same banks and waits for them.
 void cAnimBankMan::loadLessonBanks()
 {
     ASSERT(State != 1);
-    if (State == 4) {
+    if (State == kAnimBanks_Lesson) {
         return;
     }
     unloadBanks(0);
-    State = 4;
+    State = kAnimBanks_Lesson;
     Archive.openAsync("data/char/anm.big", 0x10);
-    loadBank(0);
-    loadBank(4);
-    loadBank(6);
-    loadBank(22);
-    loadBank(32);
-    loadBank(1);
-    loadBank(2);
-    loadBank(3);
-    loadBank(33);
+    loadBank(kAnimBank_Common);
+    loadBank(kAnimBank_GenericFL);
+    loadBank(kAnimBank_El2);
+    loadBank(kAnimBank_Kr2);
+    loadBank(kAnimBank_Z2);
+    loadBank(kAnimBank_BX);
+    loadBank(kAnimBank_EX);
+    loadBank(kAnimBank_FR);
+    loadBank(kAnimBank_WarmUp);
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", loadRaceBanks__12cAnimBankMan);
 #ifdef SKIP_ASM
+// Loads the animations of a race and waits for them.
 void cAnimBankMan::loadRaceBanks()
 {
-    if (State == 3) {
+    if (State == kAnimBanks_Race) {
         return;
     }
     unloadBanks(0);
-    State = 3;
-    loadBank(0);
-    loadBank(4);
-    loadBank(6);
-    loadBank(22);
-    loadBank(32);
-    loadBank(1);
-    loadBank(2);
-    loadBank(3);
+    State = kAnimBanks_Race;
+    loadBank(kAnimBank_Common);
+    loadBank(kAnimBank_GenericFL);
+    loadBank(kAnimBank_El2);
+    loadBank(kAnimBank_Kr2);
+    loadBank(kAnimBank_Z2);
+    loadBank(kAnimBank_BX);
+    loadBank(kAnimBank_EX);
+    loadBank(kAnimBank_FR);
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", loadStartGateBanks__FPvi);
 #ifdef SKIP_ASM
+// The animations of the start gate, for the riders of the race: loads them (full), or only asks for them.
 void loadStartGateBanks(void* self, int full)
 {
     cAnimBankMan* anims = static_cast<cAnimBankMan*>(self);
     ASSERT(anims->State != 1);
-    if (anims->State == 5) {
+    if (anims->State == kAnimBanks_StartGate) {
         return;
     }
     anims->unloadBanks(0);
-    anims->State = 5;
+    anims->State = kAnimBanks_StartGate;
     anims->Archive.openAsync("data/char/anm.big", 0x10);
     if (!full) {
-        anims->State |= 0x40;
-        anims->streamBank(0);
+        anims->State |= kAnimBanks_Streaming;
+        anims->streamBank(kAnimBank_Common);
     } else {
-        anims->loadBank(0);
+        anims->loadBank(kAnimBank_Common);
     }
     if (full) {
-        anims->loadBank(5);
+        anims->loadBank(kAnimBank_GenericSG);
     } else {
-        anims->streamBank(5);
+        anims->streamBank(kAnimBank_GenericSG);
     }
     int mask = 0;
     tRaceRoster* roster = gGameData.getRoster();
@@ -580,39 +618,39 @@ void loadStartGateBanks(void* self, int full)
         mask |= 1 << character;
         if (full) {
             if (character == 0) {
-                anims->loadBank(12);
+                anims->loadBank(kAnimBank_HrSG);
             } else if (character == 1) {
-                anims->loadBank(21);
+                anims->loadBank(kAnimBank_KrSG);
             } else if (character == 2) {
-                anims->loadBank(15);
+                anims->loadBank(kAnimBank_JgSG);
             } else if (character == 3) {
-                anims->loadBank(28);
+                anims->loadBank(kAnimBank_McSG);
             } else if (character == 4) {
-                anims->loadBank(25);
+                anims->loadBank(kAnimBank_MbSG);
             } else if (character == 5) {
-                anims->loadBank(31);
+                anims->loadBank(kAnimBank_ZSG);
             } else if (character == 6) {
-                anims->loadBank(18);
+                anims->loadBank(kAnimBank_JpSG);
             } else if (character == 7) {
-                anims->loadBank(9);
+                anims->loadBank(kAnimBank_ElSG);
             }
         } else {
             if (character == 0) {
-                anims->streamBank(12);
+                anims->streamBank(kAnimBank_HrSG);
             } else if (character == 1) {
-                anims->streamBank(21);
+                anims->streamBank(kAnimBank_KrSG);
             } else if (character == 2) {
-                anims->streamBank(15);
+                anims->streamBank(kAnimBank_JgSG);
             } else if (character == 3) {
-                anims->streamBank(28);
+                anims->streamBank(kAnimBank_McSG);
             } else if (character == 4) {
-                anims->streamBank(25);
+                anims->streamBank(kAnimBank_MbSG);
             } else if (character == 5) {
-                anims->streamBank(31);
+                anims->streamBank(kAnimBank_ZSG);
             } else if (character == 6) {
-                anims->streamBank(18);
+                anims->streamBank(kAnimBank_JpSG);
             } else if (character == 7) {
-                anims->streamBank(9);
+                anims->streamBank(kAnimBank_ElSG);
             }
         }
     }
@@ -621,6 +659,7 @@ void loadStartGateBanks(void* self, int full)
 
 INCLUDE_ASM("animation/animbank", streamStartGateBanks__FPv);
 #ifdef SKIP_ASM
+// Asks for the animations of the start gate.
 void streamStartGateBanks(void* self)
 {
     loadStartGateBanks(self, 0);
@@ -629,16 +668,17 @@ void streamStartGateBanks(void* self)
 
 INCLUDE_ASM("animation/animbank", streamFinishBanks);
 #ifdef SKIP_ASM
+// Asks for the animations of the finish line, for the riders of the race.
 extern "C" void streamFinishBanks(cAnimBankMan* anims)
 {
     ASSERT(anims->State != 1);
-    if (anims->State == 6) {
+    if (anims->State == kAnimBanks_Finish) {
         return;
     }
     anims->unloadBanks(0);
-    anims->State = 6;
+    anims->State = kAnimBanks_Finish;
     anims->Archive.openAsync("data/char/anm.big", 0x10);
-    anims->State |= 0x40;
+    anims->State |= kAnimBanks_Streaming;
     int mask = 0;
     tRaceRoster* roster = gGameData.getRoster();
     for (int i = 0; i < roster->NumPlayers; i++) {
@@ -651,21 +691,21 @@ extern "C" void streamFinishBanks(cAnimBankMan* anims)
         }
         mask |= 1 << character;
         if (character == 0) {
-            anims->streamBank(11);
+            anims->streamBank(kAnimBank_HrFL);
         } else if (character == 1) {
-            anims->streamBank(20);
+            anims->streamBank(kAnimBank_KrFL);
         } else if (character == 2) {
-            anims->streamBank(14);
+            anims->streamBank(kAnimBank_JgFL);
         } else if (character == 3) {
-            anims->streamBank(27);
+            anims->streamBank(kAnimBank_McFL);
         } else if (character == 4) {
-            anims->streamBank(24);
+            anims->streamBank(kAnimBank_MbFL);
         } else if (character == 5) {
-            anims->streamBank(30);
+            anims->streamBank(kAnimBank_ZFL);
         } else if (character == 6) {
-            anims->streamBank(17);
+            anims->streamBank(kAnimBank_JpFL);
         } else if (character == 7) {
-            anims->streamBank(8);
+            anims->streamBank(kAnimBank_ElFL);
         }
     }
 }
@@ -673,6 +713,7 @@ extern "C" void streamFinishBanks(cAnimBankMan* anims)
 
 INCLUDE_ASM("animation/animbank", __13tSequenceAnim);
 #ifdef SKIP_ASM
+// A clip without frames.
 tSequenceAnim::tSequenceAnim()
 {
     Data = 0;
@@ -685,6 +726,7 @@ tSequenceAnim::tSequenceAnim()
 
 INCLUDE_ASM("animation/animbank", setChild__13tSequenceAnimiP13tSequenceAnim);
 #ifdef SKIP_ASM
+// Sets one of the clips it blends from.
 void tSequenceAnim::setChild(int index, tSequenceAnim* child)
 {
     ASSERT(index < 8);
@@ -772,6 +814,7 @@ extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 
 INCLUDE_ASM("animation/animbank", fadeOut__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Fades the sequence out in a number of frames (30 a second), with the clip held at its end.
 void cBoarderSequence::fadeOut(int frames)
 {
     float speed = FrameRateFactor;
@@ -789,11 +832,12 @@ void cBoarderSequence::fadeOut(int frames)
 
 INCLUDE_ASM("animation/animbank", fadeInClipState);
 #ifdef SKIP_ASM
+// Fades a sequence in; at the latest it is there when one of its clips ends.
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 {
     if (state->HasUpdateRule == 0) {
         tSequenceFrames* clip = state->Anims[0]->Frames;
-        if (clip->EventFrames[0] != 0 && clip->EventFrames[2] != 0) {
+        if (clip->EventFrames[kClipEvent_SoloStart] != 0 && clip->EventFrames[kClipEvent_SoloEnd] != 0) {
             for (int i = 0; i < state->Count; i++) {
                 int left = static_cast<int>(
                     static_cast<float>(static_cast<int>(state->Anims[i]->Frames->Count) - 1)
@@ -809,6 +853,7 @@ extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 
 INCLUDE_ASM("animation/animbank", getClipStateFramesLeft);
 #ifdef SKIP_ASM
+// How many frames there are to fade the sequence out: at most 3, or -1 while it can't be.
 static inline int frameCount(const tSequenceFrames* clip) { return clip->Count; }
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
 {
@@ -820,8 +865,8 @@ extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
     for (int i = 0; i < state->Count; i++) {
         tSequenceFrames* clip = state->Anims[i]->Frames;
         int frame = static_cast<int>(state->Frames[i]);
-        int start = clip->EventFrames[0];
-        int end = clip->EventFrames[2];
+        int start = clip->EventFrames[kClipEvent_SoloStart];
+        int end = clip->EventFrames[kClipEvent_SoloEnd];
         left = left < frameCount(clip) - frame ? left : frameCount(clip) - frame;
         if (start == 0) {
             if (end == 0) {
@@ -838,6 +883,7 @@ extern "C" int getClipStateFramesLeft(cBoarderSequence* state)
 
 INCLUDE_ASM("animation/animbank", getFadeOutFrames);
 #ifdef SKIP_ASM
+// The same, but the sequence can't be faded out before its solo part either.
 extern "C" int getFadeOutFrames(cBoarderSequence* state)
 {
     if (state->HasUpdateRule != 0) {
@@ -848,8 +894,8 @@ extern "C" int getFadeOutFrames(cBoarderSequence* state)
     for (int i = 0; i < state->Count; i++) {
         tSequenceFrames* clip = state->Anims[i]->Frames;
         int frame = static_cast<int>(state->Frames[i]);
-        int start = clip->EventFrames[0];
-        int end = clip->EventFrames[2];
+        int start = clip->EventFrames[kClipEvent_SoloStart];
+        int end = clip->EventFrames[kClipEvent_SoloEnd];
         left = left < frameCount(clip) - frame ? left : frameCount(clip) - frame;
         if (start == 0) {
             if (end == 0) {
@@ -866,6 +912,7 @@ extern "C" int getFadeOutFrames(cBoarderSequence* state)
 
 INCLUDE_ASM("animation/animbank", holdLastFrame__16cBoarderSequence);
 #ifdef SKIP_ASM
+// The sequence stops at its clip's last frame.
 void cBoarderSequence::holdLastFrame()
 {
     HoldFrame = static_cast<int>(Anims[0]->Frames->Count) - 1;
@@ -874,6 +921,7 @@ void cBoarderSequence::holdLastFrame()
 
 INCLUDE_ASM("animation/animbank", getClipStateProgress__FP16cBoarderSequence);
 #ifdef SKIP_ASM
+// How much of the clip has been played, 0 to 1.
 float getClipStateProgress(cBoarderSequence* state)
 {
     float frame = state->Frames[0];
@@ -890,6 +938,7 @@ float getClipStateProgress(cBoarderSequence* state)
 
 INCLUDE_ASM("animation/animbank", writeToReplayFrame__16cBoarderSequenceP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the sequence, and the number and bank of each of its clips.
 void cBoarderSequence::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cSkelSequence::writeToReplayFrame(frame);
@@ -906,6 +955,7 @@ void cBoarderSequence::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", readFromReplayFrame__16cBoarderSequenceP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads them back, and makes the clips again.
 void cBoarderSequence::readFromReplayFrame(cBxReplayFrame* frame)
 {
     for (int i = 0; i < Count; i++) {
@@ -976,8 +1026,8 @@ void cBoarderSequence::reset()
     Weights[0] = Weights[1] = Weights[2] = 1.0f;
     GraftingMask = 0xFFFFFFFF;
     IsLooping = 0;
-    HoldFrame = 1000;
-    Id = 0x1A6;
+    HoldFrame = kNoHoldFrame;
+    Id = kAID_None;
     CLEAR_CLIP_EVENTS(Flags); // here, after Id, to match
     HasExpired = 0;
     IsPlaying = 0;
@@ -1005,6 +1055,7 @@ void cBoarderSequence::reset()
 
 INCLUDE_ASM("animation/animbank", release__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Gives the sequence back to its pool.
 void cBoarderSequence::release()
 {
     reset();
@@ -1014,6 +1065,7 @@ void cBoarderSequence::release()
 
 INCLUDE_ASM("animation/animbank", advanceClipState);
 #ifdef SKIP_ASM
+// Plays the clips on, and starts the sounds of the events passed. A clip that repeats starts again at its end.
 extern "C" void advanceClipState(cBoarderSequence* state, float weight)
 {
     if (state->IsLooping != 0) {
@@ -1102,12 +1154,13 @@ extern "C" void advanceClipState(cBoarderSequence* state, float weight)
 
 INCLUDE_ASM("animation/animbank", getMinFramesLeft);
 #ifdef SKIP_ASM
+// How many frames there are to fade out all sequences, by the one that has the fewest left.
 extern "C" int getMinFramesLeft(cSkelSequenceList* self)
 {
     int frames = 1000;
     for (cBoarderSequence* state = self->First.Next; state != self->end(); state = state->Next) {
         ASSERT(state->IsPlaying);
-        if (state->HasUpdateRule == 0 && state->Category != 6) {
+        if (state->HasUpdateRule == 0 && state->Category != kAnimCategory_Extra) {
             frames = getClipStateFramesLeft(state) <= frames ? getClipStateFramesLeft(state) : frames;
         }
         if (frames < 0) {
@@ -1120,6 +1173,7 @@ extern "C" int getMinFramesLeft(cSkelSequenceList* self)
 
 INCLUDE_ASM("animation/animbank", fadeOutAll__17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// Fades every sequence out.
 void cSkelSequenceList::fadeOutAll(int frames)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
@@ -1129,15 +1183,16 @@ void cSkelSequenceList::fadeOutAll(int frames)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", removeCategory6Clips);
+INCLUDE_ASM("animation/animbank", removeExtraClips);
 #ifdef SKIP_ASM
-extern "C" int removeCategory6Clips(cSkelSequenceList* self)
+// Takes out the sequences that lie on top of others; returns the last other one's id.
+extern "C" int removeExtraClips(cSkelSequenceList* self)
 {
-    int clip = 0x1A6;
+    int clip = kAID_None;
     for (cBoarderSequence* state = self->First.Next; state != self->end();) {
         cBoarderSequence* current = state;
         ASSERT(current->IsPlaying);
-        if (current->Category == 6) {
+        if (current->Category == kAnimCategory_Extra) {
             state = state->Next;
             self->ring()->removeNode(current->ring());
         } else {
@@ -1151,6 +1206,7 @@ extern "C" int removeCategory6Clips(cSkelSequenceList* self)
 
 INCLUDE_ASM("animation/animbank", changeHeadingOffset__17cSkelSequenceListf);
 #ifdef SKIP_ASM
+// Turns every sequence.
 void cSkelSequenceList::changeHeadingOffset(float amount)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
@@ -1162,6 +1218,7 @@ void cSkelSequenceList::changeHeadingOffset(float amount)
 
 INCLUDE_ASM("animation/animbank", setFlipped__17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// Mirrors every sequence, or not.
 void cSkelSequenceList::setFlipped(int value)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
@@ -1173,6 +1230,7 @@ void cSkelSequenceList::setFlipped(int value)
 
 INCLUDE_ASM("animation/animbank", writeClipStates);
 #ifdef SKIP_ASM
+// Saves how many sequences there are, and each of them.
 extern "C" void writeClipStates(cSkelSequenceList* self, cBxReplayFrame* frame)
 {
     int count = self->getCount();
@@ -1185,6 +1243,7 @@ extern "C" void writeClipStates(cSkelSequenceList* self, cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", readClipStates);
 #ifdef SKIP_ASM
+// Reads them back.
 extern "C" void readClipStates(cSkelSequenceList* self, cBxReplayFrame* frame)
 {
     int count;
@@ -1203,6 +1262,7 @@ extern "C" void readClipStates(cSkelSequenceList* self, cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", crossFadeClipState);
 #ifdef SKIP_ASM
+// Puts a sequence in the list: the others fade out while it fades in, or it is there at once.
 extern "C" void crossFadeClipState(cSkelSequenceList* self, cBoarderSequence* state, int frames)
 {
     tSequenceNode* list = self->ring();
@@ -1218,6 +1278,7 @@ extern "C" void crossFadeClipState(cSkelSequenceList* self, cBoarderSequence* st
 
 INCLUDE_ASM("animation/animbank", findState__17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// The sequence with an id, or 0.
 cBoarderSequence* cSkelSequenceList::findState(int id)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
@@ -1232,6 +1293,7 @@ cBoarderSequence* cSkelSequenceList::findState(int id)
 
 INCLUDE_ASM("animation/animbank", getState__17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// The same once more.
 cBoarderSequence* cSkelSequenceList::getState(int id)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
@@ -1246,6 +1308,7 @@ cBoarderSequence* cSkelSequenceList::getState(int id)
 
 INCLUDE_ASM("animation/animbank", newSequence__17cSkelSequenceList);
 #ifdef SKIP_ASM
+// A sequence from the player's pool.
 cBoarderSequence* cSkelSequenceList::newSequence()
 {
     return Player->newSequence();
@@ -1254,23 +1317,25 @@ cBoarderSequence* cSkelSequenceList::newSequence()
 
 INCLUDE_ASM("animation/animbank", clearHoldFrames__17cSkelSequenceList);
 #ifdef SKIP_ASM
+// Every sequence plays to its end.
 void cSkelSequenceList::clearHoldFrames()
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
         ASSERT(state->IsPlaying != 0);
-        state->HoldFrame = 1000;
+        state->HoldFrame = kNoHoldFrame;
     }
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", clearHoldFramesOfType__17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// Those of one category do.
 void cSkelSequenceList::clearHoldFramesOfType(int value)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
         ASSERT(state->IsPlaying != 0);
         if (state->Category == value) {
-            state->HoldFrame = 1000;
+            state->HoldFrame = kNoHoldFrame;
         }
     }
 }
@@ -1278,6 +1343,7 @@ void cSkelSequenceList::clearHoldFramesOfType(int value)
 
 INCLUDE_ASM("animation/animbank", clearAllExpired__17cSkelSequenceList);
 #ifdef SKIP_ASM
+// No sequence has an expire rule any more.
 void cSkelSequenceList::clearAllExpired()
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
@@ -1289,6 +1355,7 @@ void cSkelSequenceList::clearAllExpired()
 
 INCLUDE_ASM("animation/animbank", _$_12cAnimBankMan);
 #ifdef SKIP_ASM
+// Empty; the members have theirs.
 cAnimBankMan::~cAnimBankMan()
 {
 }
@@ -1300,6 +1367,7 @@ INCLUDE_ASM("animation/animbank", _GLOBAL_$I$gAnimBankMan);
 
 INCLUDE_ASM("animation/animbank", setOwner__17cSkelSequenceListP14cAnimatedRiderP11cAnimPlayer);
 #ifdef SKIP_ASM
+// Says whose sequences they are.
 void cSkelSequenceList::setOwner(cAnimatedRider* rider, cAnimPlayer* player)
 {
     Rider = rider;
@@ -1333,18 +1401,20 @@ extern "C" void* constructSkelSequenceList(char* self)
 
 INCLUDE_ASM("animation/animbank", getNextClip);
 #ifdef SKIP_ASM
+// What the sequence's rule says comes after it, or kAID_None without a rule.
 extern "C" int getNextClip(cBoarderSequence* self, cSkelSequenceList* list, int clip)
 {
     cSequenceExpire* handler = self->Expire;
     if (handler) {
         return handler->expire(self, list, clip);
     }
-    return 0x1A6;
+    return kAID_None;
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", runUpdateHandler);
 #ifdef SKIP_ASM
+// Lets the sequence's rule set its clips' weights and frames, if it has one.
 extern "C" void runUpdateHandler(cBoarderSequence* self)
 {
     cSequenceUpdate* handler = self->Update;
@@ -1356,6 +1426,7 @@ extern "C" void runUpdateHandler(cBoarderSequence* self)
 
 INCLUDE_ASM("animation/animbank", setEndHandler__16cBoarderSequenceP15cSequenceExpire);
 #ifdef SKIP_ASM
+// Sets the rule for what comes after the sequence.
 void cBoarderSequence::setEndHandler(cSequenceExpire* handler)
 {
     Expire = handler;
@@ -1364,6 +1435,7 @@ void cBoarderSequence::setEndHandler(cSequenceExpire* handler)
 
 INCLUDE_ASM("animation/animbank", setUpdateHandler__16cBoarderSequenceP15cSequenceUpdate);
 #ifdef SKIP_ASM
+// Sets the rule that updates the sequence.
 void cBoarderSequence::setUpdateHandler(cSequenceUpdate* handler)
 {
     Update = handler;
@@ -1372,6 +1444,7 @@ void cBoarderSequence::setUpdateHandler(cSequenceUpdate* handler)
 
 INCLUDE_ASM("animation/animbank", isAtClipEnd__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether the first clip is at its last frame.
 bool cBoarderSequence::isAtClipEnd()
 {
     return Frames[0] >= static_cast<float>(static_cast<int>(Anims[0]->Frames->Count) - 1);
@@ -1380,6 +1453,7 @@ bool cBoarderSequence::isAtClipEnd()
 
 INCLUDE_ASM("animation/animbank", isAtClipStart__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether the first clip is at its first frame.
 bool cBoarderSequence::isAtClipStart()
 {
     return Frames[0] == 0.0f;
@@ -1388,6 +1462,7 @@ bool cBoarderSequence::isAtClipStart()
 
 INCLUDE_ASM("animation/animbank", setHoldFrame__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Sets the frame where the sequence stops.
 void cBoarderSequence::setHoldFrame(int value)
 {
     HoldFrame = value;
@@ -1396,22 +1471,25 @@ void cBoarderSequence::setHoldFrame(int value)
 
 INCLUDE_ASM("animation/animbank", clearHoldFrame__16cBoarderSequence);
 #ifdef SKIP_ASM
+// The sequence plays to its end.
 void cBoarderSequence::clearHoldFrame()
 {
-    HoldFrame = 1000;
+    HoldFrame = kNoHoldFrame;
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", hasHoldFrame__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether the sequence stops at a frame.
 bool cBoarderSequence::hasHoldFrame()
 {
-    return HoldFrame < 1000;
+    return HoldFrame < kNoHoldFrame;
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", func_00148DD8__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::func_00148DD8(int value)
 {
     Unknown204 = value;
@@ -1420,6 +1498,7 @@ void cBoarderSequence::func_00148DD8(int value)
 
 INCLUDE_ASM("animation/animbank", func_00148DE0__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 int cBoarderSequence::func_00148DE0()
 {
     return Unknown204;
@@ -1428,6 +1507,7 @@ int cBoarderSequence::func_00148DE0()
 
 INCLUDE_ASM("animation/animbank", isFlipped__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 int cBoarderSequence::isFlipped()
 {
     return IsFlipped;
@@ -1436,6 +1516,7 @@ int cBoarderSequence::isFlipped()
 
 INCLUDE_ASM("animation/animbank", setFlipped__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setFlipped(int value)
 {
     IsFlipped = static_cast<tBool>(value);
@@ -1444,6 +1525,7 @@ void cBoarderSequence::setFlipped(int value)
 
 INCLUDE_ASM("animation/animbank", clearExpired__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::clearExpired()
 {
     HasExpireRule = 0;
@@ -1452,6 +1534,7 @@ void cBoarderSequence::clearExpired()
 
 INCLUDE_ASM("animation/animbank", setExpired__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setExpired()
 {
     HasExpireRule = 1;
@@ -1460,6 +1543,7 @@ void cBoarderSequence::setExpired()
 
 INCLUDE_ASM("animation/animbank", getExpired__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 int cBoarderSequence::getExpired()
 {
     return HasExpireRule;
@@ -1468,6 +1552,7 @@ int cBoarderSequence::getExpired()
 
 INCLUDE_ASM("animation/animbank", isEvent14JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 14 was passed in the last step.
 int cBoarderSequence::isEvent14JustSet()
 {
     return words()[0] >> 14 & 1;
@@ -1476,6 +1561,7 @@ int cBoarderSequence::isEvent14JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent14Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 14 has been passed.
 int cBoarderSequence::isEvent14Set()
 {
     return words()[1] >> 14 & 1;
@@ -1484,6 +1570,7 @@ int cBoarderSequence::isEvent14Set()
 
 INCLUDE_ASM("animation/animbank", isEvent13JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 13 was passed in the last step.
 int cBoarderSequence::isEvent13JustSet()
 {
     return words()[0] >> 13 & 1;
@@ -1492,6 +1579,7 @@ int cBoarderSequence::isEvent13JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent13Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 13 has been passed.
 int cBoarderSequence::isEvent13Set()
 {
     return words()[1] >> 13 & 1;
@@ -1500,6 +1588,7 @@ int cBoarderSequence::isEvent13Set()
 
 INCLUDE_ASM("animation/animbank", isEvent12JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 12 was passed in the last step.
 int cBoarderSequence::isEvent12JustSet()
 {
     return words()[0] >> 12 & 1;
@@ -1508,6 +1597,7 @@ int cBoarderSequence::isEvent12JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent12Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 12 has been passed.
 int cBoarderSequence::isEvent12Set()
 {
     return words()[1] >> 12 & 1;
@@ -1516,6 +1606,7 @@ int cBoarderSequence::isEvent12Set()
 
 INCLUDE_ASM("animation/animbank", isEvent11JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 11 was passed in the last step.
 int cBoarderSequence::isEvent11JustSet()
 {
     return words()[0] >> 11 & 1;
@@ -1524,6 +1615,7 @@ int cBoarderSequence::isEvent11JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent11Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 11 has been passed.
 int cBoarderSequence::isEvent11Set()
 {
     return words()[1] >> 11 & 1;
@@ -1532,6 +1624,7 @@ int cBoarderSequence::isEvent11Set()
 
 INCLUDE_ASM("animation/animbank", isEvent10JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 10 was passed in the last step.
 int cBoarderSequence::isEvent10JustSet()
 {
     return words()[0] >> 10 & 1;
@@ -1540,6 +1633,7 @@ int cBoarderSequence::isEvent10JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent10Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 10 has been passed.
 int cBoarderSequence::isEvent10Set()
 {
     return words()[1] >> 10 & 1;
@@ -1548,6 +1642,7 @@ int cBoarderSequence::isEvent10Set()
 
 INCLUDE_ASM("animation/animbank", isEvent9JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 9 was passed in the last step.
 int cBoarderSequence::isEvent9JustSet()
 {
     return words()[0] >> 9 & 1;
@@ -1556,6 +1651,7 @@ int cBoarderSequence::isEvent9JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent9Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 9 has been passed.
 int cBoarderSequence::isEvent9Set()
 {
     return words()[1] >> 9 & 1;
@@ -1564,6 +1660,7 @@ int cBoarderSequence::isEvent9Set()
 
 INCLUDE_ASM("animation/animbank", isEvent8JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 8 was passed in the last step.
 int cBoarderSequence::isEvent8JustSet()
 {
     return words()[0] >> 8 & 1;
@@ -1572,6 +1669,7 @@ int cBoarderSequence::isEvent8JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent8Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 8 has been passed.
 int cBoarderSequence::isEvent8Set()
 {
     return words()[1] >> 8 & 1;
@@ -1580,6 +1678,7 @@ int cBoarderSequence::isEvent8Set()
 
 INCLUDE_ASM("animation/animbank", isEvent7JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 7 was passed in the last step.
 int cBoarderSequence::isEvent7JustSet()
 {
     return (words()[0] & 0x80) != 0;
@@ -1588,6 +1687,7 @@ int cBoarderSequence::isEvent7JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent7Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 7 has been passed.
 int cBoarderSequence::isEvent7Set()
 {
     return (words()[1] & 0x80) != 0;
@@ -1596,6 +1696,7 @@ int cBoarderSequence::isEvent7Set()
 
 INCLUDE_ASM("animation/animbank", isEvent6JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 6 was passed in the last step.
 int cBoarderSequence::isEvent6JustSet()
 {
     return words()[0] >> 6 & 1;
@@ -1604,6 +1705,7 @@ int cBoarderSequence::isEvent6JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent6Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 6 has been passed.
 int cBoarderSequence::isEvent6Set()
 {
     return words()[1] >> 6 & 1;
@@ -1612,6 +1714,7 @@ int cBoarderSequence::isEvent6Set()
 
 INCLUDE_ASM("animation/animbank", isEvent5JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 5 was passed in the last step.
 int cBoarderSequence::isEvent5JustSet()
 {
     return words()[0] >> 5 & 1;
@@ -1620,6 +1723,7 @@ int cBoarderSequence::isEvent5JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent5Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 5 has been passed.
 int cBoarderSequence::isEvent5Set()
 {
     return words()[1] >> 5 & 1;
@@ -1628,6 +1732,7 @@ int cBoarderSequence::isEvent5Set()
 
 INCLUDE_ASM("animation/animbank", isEvent4JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 4 was passed in the last step.
 int cBoarderSequence::isEvent4JustSet()
 {
     return words()[0] >> 4 & 1;
@@ -1636,6 +1741,7 @@ int cBoarderSequence::isEvent4JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent4Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 4 has been passed.
 int cBoarderSequence::isEvent4Set()
 {
     return words()[1] >> 4 & 1;
@@ -1644,6 +1750,7 @@ int cBoarderSequence::isEvent4Set()
 
 INCLUDE_ASM("animation/animbank", isEvent3JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 3 was passed in the last step.
 int cBoarderSequence::isEvent3JustSet()
 {
     return words()[0] >> 3 & 1;
@@ -1652,6 +1759,7 @@ int cBoarderSequence::isEvent3JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent3Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 3 has been passed.
 int cBoarderSequence::isEvent3Set()
 {
     return words()[1] >> 3 & 1;
@@ -1660,6 +1768,7 @@ int cBoarderSequence::isEvent3Set()
 
 INCLUDE_ASM("animation/animbank", isEvent2JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 2 was passed in the last step.
 int cBoarderSequence::isEvent2JustSet()
 {
     return words()[0] >> 2 & 1;
@@ -1668,6 +1777,7 @@ int cBoarderSequence::isEvent2JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent2Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 2 has been passed.
 int cBoarderSequence::isEvent2Set()
 {
     return words()[1] >> 2 & 1;
@@ -1676,6 +1786,7 @@ int cBoarderSequence::isEvent2Set()
 
 INCLUDE_ASM("animation/animbank", isEvent1JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 1 was passed in the last step.
 int cBoarderSequence::isEvent1JustSet()
 {
     return words()[0] >> 1 & 1;
@@ -1684,6 +1795,7 @@ int cBoarderSequence::isEvent1JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent1Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 1 has been passed.
 int cBoarderSequence::isEvent1Set()
 {
     return words()[1] >> 1 & 1;
@@ -1692,6 +1804,7 @@ int cBoarderSequence::isEvent1Set()
 
 INCLUDE_ASM("animation/animbank", isEvent0JustSet__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 0 was passed in the last step.
 int cBoarderSequence::isEvent0JustSet()
 {
     return words()[0] & 1;
@@ -1700,6 +1813,7 @@ int cBoarderSequence::isEvent0JustSet()
 
 INCLUDE_ASM("animation/animbank", isEvent0Set__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Whether event 0 has been passed.
 int cBoarderSequence::isEvent0Set()
 {
     return words()[1] & 1;
@@ -1708,6 +1822,7 @@ int cBoarderSequence::isEvent0Set()
 
 INCLUDE_ASM("animation/animbank", setHasUpdateRule__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setHasUpdateRule(int value)
 {
     HasUpdateRule = value;
@@ -1716,6 +1831,7 @@ void cBoarderSequence::setHasUpdateRule(int value)
 
 INCLUDE_ASM("animation/animbank", hasUpdateRule__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 int cBoarderSequence::hasUpdateRule()
 {
     return HasUpdateRule;
@@ -1724,6 +1840,7 @@ int cBoarderSequence::hasUpdateRule()
 
 INCLUDE_ASM("animation/animbank", setWeight__16cBoarderSequenceif);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setWeight(int index, float value)
 {
     Weights[index] = value;
@@ -1732,6 +1849,7 @@ void cBoarderSequence::setWeight(int index, float value)
 
 INCLUDE_ASM("animation/animbank", getWeight__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 float cBoarderSequence::getWeight(int index)
 {
     return Weights[index];
@@ -1740,6 +1858,7 @@ float cBoarderSequence::getWeight(int index)
 
 INCLUDE_ASM("animation/animbank", setFrame__16cBoarderSequenceif);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setFrame(int index, float value)
 {
     Frames[index] = value < 0.0f ? 0.0f : value;
@@ -1748,6 +1867,7 @@ void cBoarderSequence::setFrame(int index, float value)
 
 INCLUDE_ASM("animation/animbank", getFrame__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 float cBoarderSequence::getFrame(int index)
 {
     return Frames[index];
@@ -1756,6 +1876,7 @@ float cBoarderSequence::getFrame(int index)
 
 INCLUDE_ASM("animation/animbank", setCategory__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setCategory(int value)
 {
     Category = value;
@@ -1764,6 +1885,7 @@ void cBoarderSequence::setCategory(int value)
 
 INCLUDE_ASM("animation/animbank", getCategory__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 int cBoarderSequence::getCategory()
 {
     return Category;
@@ -1772,6 +1894,7 @@ int cBoarderSequence::getCategory()
 
 INCLUDE_ASM("animation/animbank", setId__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setId(int value)
 {
     Id = value;
@@ -1780,6 +1903,7 @@ void cBoarderSequence::setId(int value)
 
 INCLUDE_ASM("animation/animbank", getId__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 int cBoarderSequence::getId()
 {
     return Id;
@@ -1788,6 +1912,7 @@ int cBoarderSequence::getId()
 
 INCLUDE_ASM("animation/animbank", setCount__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setCount(int value)
 {
     Count = value;
@@ -1796,6 +1921,7 @@ void cBoarderSequence::setCount(int value)
 
 INCLUDE_ASM("animation/animbank", getCount__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 int cBoarderSequence::getCount()
 {
     return Count;
@@ -1804,6 +1930,7 @@ int cBoarderSequence::getCount()
 
 INCLUDE_ASM("animation/animbank", setAnim__16cBoarderSequenceiP13tSequenceAnim);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setAnim(int index, tSequenceAnim* clip)
 {
     ASSERT(index < 3);
@@ -1813,6 +1940,7 @@ void cBoarderSequence::setAnim(int index, tSequenceAnim* clip)
 
 INCLUDE_ASM("animation/animbank", getAnim__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 tSequenceAnim* cBoarderSequence::getAnim(int index)
 {
     return Anims[index];
@@ -1821,6 +1949,7 @@ tSequenceAnim* cBoarderSequence::getAnim(int index)
 
 INCLUDE_ASM("animation/animbank", getClip__16cBoarderSequencei);
 #ifdef SKIP_ASM
+// Accessor.
 tSequenceAnim* cBoarderSequence::getClip(int index)
 {
     return Anims[index];
@@ -1829,6 +1958,7 @@ tSequenceAnim* cBoarderSequence::getClip(int index)
 
 INCLUDE_ASM("animation/animbank", init__16cBoarderSequence);
 #ifdef SKIP_ASM
+// What the constructor does after its members.
 void cBoarderSequence::init()
 {
     MEM_fill(Anims, 0, sizeof(Anims));
@@ -1839,6 +1969,7 @@ void cBoarderSequence::init()
 
 INCLUDE_ASM("animation/animbank", getRider__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Accessor.
 cAnimatedRider* cBoarderSequence::getRider()
 {
     return Rider;
@@ -1847,6 +1978,7 @@ cAnimatedRider* cBoarderSequence::getRider()
 
 INCLUDE_ASM("animation/animbank", setRider__16cBoarderSequenceP14cAnimatedRider);
 #ifdef SKIP_ASM
+// Accessor.
 void cBoarderSequence::setRider(cAnimatedRider* rider)
 {
     Rider = rider;
@@ -1857,22 +1989,25 @@ INCLUDE_ASM("animation/animbank", __16cBoarderSequence); // in line in animation
 
 INCLUDE_ASM("animation/animbank", freeState__12cAnimBankManPv);
 #ifdef SKIP_ASM
+// Gives a sequence back to its pool.
 void cAnimBankMan::freeState(void* item)
 {
-    PoolB.freeStateNode(item);
+    Sequences.freeStateNode(item);
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", freeClip__12cAnimBankManPv);
 #ifdef SKIP_ASM
+// Gives a clip back to its pool.
 void cAnimBankMan::freeClip(void* item)
 {
-    PoolA.freeClipNode(item);
+    AnimPool.freeClipNode(item);
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", _$_14tAnimBankEntry);
 #ifdef SKIP_ASM
+// Frees the bank's file.
 tAnimBankEntry::~tAnimBankEntry()
 {
     unload();
@@ -1885,6 +2020,7 @@ INCLUDE_ASM("animation/animbank", __17cSequenceAnimPool);
 
 INCLUDE_ASM("animation/animbank", clearClipFlags);
 #ifdef SKIP_ASM
+// No event has been passed.
 extern "C" void clearClipFlags(tSequenceEvents* flags)
 {
     flags->clear();
@@ -1924,7 +2060,7 @@ void animBankFreeArray(void* block)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 // The animation files.
-const char* kAnimationFiles[34] = {
+const char* kAnimationFiles[kNumAnimBanks] = {
     "|data/char/animations/cmanim.adf", "|data/char/animations/bxanim.adf", "|data/char/animations/exanim.adf",
     "|data/char/animations/franim.adf", "|data/char/animations/genflanim.adf",
     "|data/char/animations/gensganim.adf", "|data/char/animations/el2anim.adf",

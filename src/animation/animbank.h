@@ -1,7 +1,8 @@
 #ifndef ANIMATION_ANIMBANK_H
 #define ANIMATION_ANIMBANK_H
 
-// The animation playback classes of animation/animbank and ai/boarderanim (the classes are named after SSX Tricky's in the same place, or are descriptive).
+// The animation playback classes of animation/animbank and ai/boarderanim (the classes are named after SSX Tricky's in
+// the same place, or are descriptive).
 // Only what decompiled code uses is declared; the offsets are this game's.
 
 #pragma interface "animbank.h"
@@ -18,6 +19,68 @@ class cSequenceUpdate;
 class cSequenceExpire;
 class cBoarderSequence;
 class cBxReplayFrame;
+
+// Descriptive names: the banks of animations, after their files (kAnimationFiles) and what loads them. FE is for the
+// front
+// end, FL for the finish line, SG for the start gate; the letters in front are the rider's.
+enum tAnimBank {
+    kAnimBank_Common = 0,
+    kAnimBank_BX = 1,
+    kAnimBank_EX = 2,
+    kAnimBank_FR = 3,
+    kAnimBank_GenericFL = 4,
+    kAnimBank_GenericSG = 5,
+    kAnimBank_El2 = 6,
+    kAnimBank_ElFE = 7,
+    kAnimBank_ElFL = 8,
+    kAnimBank_ElSG = 9,
+    kAnimBank_HrFE = 10,
+    kAnimBank_HrFL = 11,
+    kAnimBank_HrSG = 12,
+    kAnimBank_JgFE = 13,
+    kAnimBank_JgFL = 14,
+    kAnimBank_JgSG = 15,
+    kAnimBank_JpFE = 16,
+    kAnimBank_JpFL = 17,
+    kAnimBank_JpSG = 18,
+    kAnimBank_KrFE = 19,
+    kAnimBank_KrFL = 20,
+    kAnimBank_KrSG = 21,
+    kAnimBank_Kr2 = 22,
+    kAnimBank_MbFE = 23,
+    kAnimBank_MbFL = 24,
+    kAnimBank_MbSG = 25,
+    kAnimBank_McFE = 26,
+    kAnimBank_McFL = 27,
+    kAnimBank_McSG = 28,
+    kAnimBank_ZFE = 29,
+    kAnimBank_ZFL = 30,
+    kAnimBank_ZSG = 31,
+    kAnimBank_Z2 = 32,
+    kAnimBank_WarmUp = 33,
+    kNumAnimBanks = 34
+};
+
+// Descriptive names: which set of banks is loaded (cAnimBankMan::State).
+enum tAnimBankSet {
+    kAnimBanks_None = 0,
+    // 1: the assertions say it must not be; nothing sets it
+    kAnimBanks_FrontEnd = 2,
+    kAnimBanks_Race = 3,
+    kAnimBanks_Lesson = 4,
+    kAnimBanks_StartGate = 5,
+    kAnimBanks_Finish = 6,
+    kAnimBanks_Streaming = 0x40 // with one of these, while the files are being read
+};
+
+// Descriptive names.
+enum {
+    kAnimPoolSize = 150, // objects in a pool
+    kNoHoldFrame = 1000, // cSequenceRecord::HoldFrame: the clip plays to its end
+    // Two of a clip's events: between them the clip can't be faded out.
+    kClipEvent_SoloStart = 0,
+    kClipEvent_SoloEnd = 2
+};
 
 // A clip as its bank's file describes it (size 0x2C).
 struct tSequenceFrames {
@@ -329,8 +392,8 @@ class cAnimBankMan {
 public:
     cAnimBankMan();
     ~cAnimBankMan();
-    int loadBank(int index);
-    int streamBank(int index);
+    void loadBank(int index);
+    void streamBank(int index);
     void unloadBanks(int unused);
     void func_00146D08();
     void createPools();
@@ -345,12 +408,12 @@ public:
     void freeState(void* item);
     void freeClip(void* item);
 
-    /* 0x000 */ tAnimBankEntry Entries[34];
-    /* 0x220 */ cSequenceAnimPool PoolA;
-    /* 0x230 */ cBoarderSequencePool PoolB;
-    /* 0x240 */ int State;
+    /* 0x000 */ tAnimBankEntry Entries[kNumAnimBanks];
+    /* 0x220 */ cSequenceAnimPool AnimPool;
+    /* 0x230 */ cBoarderSequencePool Sequences;
+    /* 0x240 */ int State; // a tAnimBankSet
     /* 0x244 */ cAsyncBigFile Archive;
-    /* 0x258 */ int Loaded[34];
+    /* 0x258 */ int Loaded[kNumAnimBanks]; // 1 while the bank is asked for and not there yet
 };
 
 extern cAnimBankMan gAnimBankMan;

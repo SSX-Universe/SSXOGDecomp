@@ -1127,7 +1127,7 @@ INCLUDE_ASM("ai/boarderanim", newSequence__11cAnimPlayer);
 cBoarderSequence* cAnimPlayer::newSequence()
 {
     cAnimBankMan* banks = &gAnimBankMan;
-    cBoarderSequence* state = static_cast<cBoarderSequence*>(banks->PoolB.allocStateNode());
+    cBoarderSequence* state = static_cast<cBoarderSequence*>(banks->Sequences.allocStateNode());
     state->Rider = Rider;
     return state;
 }
