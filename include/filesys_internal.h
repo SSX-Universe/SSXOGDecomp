@@ -104,9 +104,6 @@ void BIG_locatemany(const void* data, char* names, void** addresses);
 int BIG_count(const void* data);
 char* BIG_name(const void* data, int index, char* buffer);
 
-int CDVD_findfile(const char* name, unsigned int mode, int* index);
-int CDVD_getentry(int index, char* name, int* first);
-int CDVD_readstep(int fd, void* data, int offset, int size);
 
 int sceOpen(const char* name, int flags, ...);
 int sceLseek(int fd, int offset, int whence);

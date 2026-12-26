@@ -68,7 +68,6 @@ public:
     void loadLanguage(int language);
     void setLanguage(int language);
     void runMemoryCardScreen(); // runs the start-up memory card screen
-    void InitOnce();
     // Descriptive names; retail forms the application's address and then the list's.
     int findCourse(int course) { return ModelNames.findId(course); }
     const char* getCourseName(int index) { return getModelEntryName(&ModelNames, index); }
@@ -78,7 +77,6 @@ public:
         ASSERT(Game != 0);
         return Game;
     }
-    void InitLocale();
     void closeCourseArchive(); // closes the big file (main/game)
 
     // 0x788 bytes. TimerTick, GameRate and FracTick are SSX Tricky's names; the others are descriptive.

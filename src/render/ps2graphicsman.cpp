@@ -2018,12 +2018,6 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
     *mppPacket += 6;
     AddVertex(vertex, pos);
 }
-// 67.49%: checked against the assembly; the same words go to the same places; retail keeps all seven copies of the
-// vertex writer (ours merges the tails of three), copies the net matrix through a second one and the positions with
-// lq/sq.
-// behaviour_diff: retail keeps all seven copies of the vertex writer (21 conversions to int), ours merges the tails of
-// three of them, which accounts for the store offsets, cursor steps and shifts listed; retail also copies the net
-// matrix through a second one. The same words go to the same places.
 // Draws a line strip through the vertices' positions, clipped to the bounds ScreenMin to ScreenMax: a segment inside
 // continues the open strip, one entering or leaving is clipped, and one crossing the bounds with both ends outside is
 // drawn as a strip of its own. The last argument is unused.

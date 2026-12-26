@@ -244,8 +244,6 @@ int onVBlankInterrupt(int cause)
 
 INCLUDE_ASM("bx/appman", startReadThread__14cPadReadThread);
 #ifdef SKIP_ASM
-// 95.06%: checked against the assembly; the behaviour is the same; the ThreadParam stores are scheduled in another
-// order
 void cPadReadThread::startReadThread()
 {
     Read = 0;
@@ -360,7 +358,6 @@ void cApplication::openCourseArchive(int index)
 
 INCLUDE_ASM("bx/appman", Init__12cApplicationPCc);
 #ifdef SKIP_ASM
-// 98.3%: one delay slot at the Bezier Manager's fill (the rest are names of data)
 void cApplication::Init(const char* name)
 {
     debug_printf("cApplication::Init(%s)\n", name);
@@ -404,7 +401,6 @@ void cApplication::Init(const char* name)
 
 INCLUDE_ASM("bx/appman", Purge__12cApplication);
 #ifdef SKIP_ASM
-// 98.0%: only names of data and string addresses differ in the listing, or one delay slot
 void cApplication::Purge()
 {
     debug_printf("cApplication::Purge\n");

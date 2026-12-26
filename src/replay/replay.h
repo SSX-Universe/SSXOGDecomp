@@ -186,7 +186,6 @@ class cReplay {
 public:
     cReplay(int players, int count, int minutes);
     void init();
-    void frameSync();
     void purge();
     cReplayFrame* allocReplayFrame();
     void saveFrame(cReplayFrame* frame, int unused, int ticks);
@@ -217,8 +216,6 @@ public:
     void writeSnapShots();
     void writePadStart();
     void writePad();
-    void writeCheckSumStart();
-    void writeCheckSum();
     ~cReplay();
     void reset();
     void freeSaveBuffers();

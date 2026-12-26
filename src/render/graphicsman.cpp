@@ -16,8 +16,6 @@
 
 INCLUDE_ASM("render/graphicsman", DrawSphere__12cGraphicsManRC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
-// 99.1%: checked against the assembly; the behaviour is the same; the static table's guard is stored one instruction
-// earlier.
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
 void cGraphicsMan::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {

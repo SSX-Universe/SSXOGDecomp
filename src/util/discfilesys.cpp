@@ -312,7 +312,6 @@ void discReadThread()
 
 INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 99.2%: checked against the assembly; the behaviour is the same; one register at the end differs
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
 int recoverDiscRead()
@@ -380,7 +379,6 @@ int checkDiscReadTimeout()
 
 INCLUDE_ASM("util/discfilesys", initDiscFileSystem__FiiP9tDiscFilePFi_v);
 #ifdef SKIP_ASM
-// 96.10%: the order in which constants and addresses are loaded for three groups of stores, and their registers
 // Makes the table of the disc's files and starts the reading thread; returns the number of files, or 0.
 int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callback)(int))
 {

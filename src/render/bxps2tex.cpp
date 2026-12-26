@@ -1195,7 +1195,6 @@ static inline unsigned long& scratchpad(int offset)
 }
 
 INCLUDE_ASM("render/bxps2tex", UploadImage__10cPS2TexManii);
-// 85.6%: registers; the row block count is worked out before the assertion's division here
 #ifdef SKIP_ASM
 void cPS2TexMan::UploadImage(int textureId, int address)
 {
@@ -1256,7 +1255,6 @@ void cPS2TexMan::UploadImage(int textureId, int address)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddUploadPacket__10cPS2TexManiRPUli);
-// 64.1%: SSX Tricky's draft, not yet worked on
 #ifdef SKIP_ASM
 void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int value)
 {

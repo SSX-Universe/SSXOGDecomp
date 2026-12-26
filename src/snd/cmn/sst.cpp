@@ -556,7 +556,6 @@ extern "C" void SNDSTRMI_parsecount(SNDSTREAMCHANNEL* stream, void* chunk)
 
 INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsedata);
 #ifdef SKIP_ASM
-// 97.4%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Submits a data chunk to the packet player. The chunk has its length in frames, each channel's offset, then the
 // samples.
 extern "C" void SNDSTRMI_parsedata(SNDSTREAMCHANNEL* stream, void* chunk)

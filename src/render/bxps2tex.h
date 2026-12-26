@@ -125,13 +125,6 @@ public:
     void UploadImage(int textureId, int address);
     void AddUploadPacket(int textureId, unsigned long*& packet, int value);
     void AddClutUploadPacket(int textureId, unsigned long*& packet, int value);
-    // The texture swizzle (SSX 3's names), in _Unknown/tu_001FB4E0.
-    int Swizzle4Block(unsigned char* src, unsigned char* dst);
-    int Swizzle8Block(unsigned char* src, unsigned char* dst);
-    int Swizzle4Tile(int width, int height, unsigned char* src, unsigned char* dst);
-    int Swizzle8Tile(int width, int height, unsigned char* src, unsigned char* dst);
-    int Swizzle4(int width, int height, unsigned char* src, unsigned char* dst);
-    int Swizzle8(int width, int height, char* buffer, char* data);
 
     // Adds a texture (SSX 3's takes the arguments in another order). Returns its id.
     int AddTexture(const char* data, unsigned int width, unsigned int height, unsigned int mipLevels, int texelFormat,

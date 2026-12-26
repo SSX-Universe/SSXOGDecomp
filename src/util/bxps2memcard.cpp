@@ -884,9 +884,7 @@ void cPS2MemCard::GetFileSlotName(int slot, char* name)
 
 INCLUDE_ASM("util/bxps2memcard", GetTitleString__11cPS2MemCardiPUs);
 #ifdef SKIP_ASM
-// 82.7%: checked against the assembly; the behaviour is the same; retail has the broken slot's copy on the
-// fall-through path and one shared fetch of text 0x7E; here the branch is the other way round and the text is
-// fetched in two places (behaviour_diff counts that second call).
+// The title to show for a save slot: the save's own, or a message about the card or the slot.
 void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
 {
     unsigned short text[0x40];
