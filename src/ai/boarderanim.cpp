@@ -58,6 +58,12 @@ extern tJointAngles gBlendJointAngles[];
 // A clip as the pose blend reads it: its layers' frames follow the header pointer.
 class tUnknownClipEntries : public cUnknownClip {
 public:
+    cUnknownClip* getEntry(int layer) const
+    {
+        ASSERT(layer < 8);
+        return Entries[layer];
+    }
+
     /* 0x0C */ cUnknownClip* Entries[1];
 };
 
@@ -1366,8 +1372,8 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
 
 INCLUDE_ASM("ai/boarderanim", setupAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 72.1%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
-// clip count is stored after the loop).
+// 88.6%: checked against the assembly; the behaviour is the same; registers, the order of the blend's stores and
+// the clip loop's counters.
 // Poses the rider's model from the clips being played: each active clip state, layer by layer.
 void cAnimPlayer::setupAnimation()
 {
@@ -1379,23 +1385,23 @@ void cAnimPlayer::setupAnimation()
     Rider->Model.resetPoses();
     cBoarderSequence* state;
     cBoarderSequence* next;
-    for (state = List.First.Next; state != List.end(); state = next) {
+    for (state = list->First.Next; state != List.end(); state = next) {
         const tUnknownClipInfo* header = state->Anims[0]->Unknown08;
         next = state->Next;
         int layers = reinterpret_cast<const unsigned int*>(header)[3] >> 15 & 0xF;
         int clips = state->Count;
-        if (0.0f < state->Weight && layers != 0) {
+        if (0.0f < state->Weight) {
             for (int layer = 0; layer < layers; layer++) {
-                ASSERT(layer < 8);
-                state->HasExtras = 0;
                 tPoseBlend blend;
-                blend.State = state;
                 blend.Previous = state->Previous;
+                blend.State = state;
                 blend.Next = state->Next;
+                state->HasExtras = 0;
                 blend.Count = 0;
-    ASSERT(this);
+                ASSERT(layer < 8);
+                ASSERT(this);
                 unsigned int part = static_cast<tUnknownClipEntries*>(state->Anims[0])
-                                        ->Entries[layer]->Unknown08->Unknown0C24;
+                                        ->getEntry(layer)->Unknown08->Unknown0C24;
                 ASSERT(part < 0x11);
                 ASSERT(static_cast<int>(part) < 0x11);
                 tUnknown1EE3E8* model = &Rider->Model;
@@ -1403,10 +1409,10 @@ void cAnimPlayer::setupAnimation()
                 if (index >= 0) {
                     void* joint = &model->Joints[index];
                     for (int i = 0; i < clips; i++) {
-                        ASSERT(i < 3);
-                        blend.Entries[i] =
-                            static_cast<tUnknownClipEntries*>(state->Anims[i])->Entries[layer];
-                        blend.Count = i + 1;
+                        ASSERT(blend.Count < 3);
+                        blend.Entries[blend.Count] =
+                            static_cast<tUnknownClipEntries*>(state->Anims[i])->getEntry(layer);
+                        blend.Count++;
                     }
                     blendBoarderPose(&blend);
                     addAnimToPose(joint, state);
