@@ -2767,89 +2767,120 @@ float fSin(float angle); // sine
 
 INCLUDE_ASM("render/ps2graphicsman", SetUpFlares__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 43.0%: checked against the assembly; the behaviour is the same; registers, spills and the order of the vector
-// arithmetic differ.
+// The vector turned by the matrix's rows, into out by way of a local (descriptive name).
+static inline void transformTo(t4Vector& out, const t4Matrix& m, const t4Vector& v)
+{
+    t4Vector result;
+    result.Vector.X = v.Vector.X * m.Rows[0].Vector.X + v.Vector.Y * m.Rows[0].Vector.Y +
+                      v.Vector.Z * m.Rows[0].Vector.Z + v.Vector.W * m.Rows[0].Vector.W;
+    result.Vector.Y = v.Vector.X * m.Rows[1].Vector.X + v.Vector.Y * m.Rows[1].Vector.Y +
+                      v.Vector.Z * m.Rows[1].Vector.Z + v.Vector.W * m.Rows[1].Vector.W;
+    result.Vector.Z = v.Vector.X * m.Rows[2].Vector.X + v.Vector.Y * m.Rows[2].Vector.Y +
+                      v.Vector.Z * m.Rows[2].Vector.Z + v.Vector.W * m.Rows[2].Vector.W;
+    result.Vector.W = v.Vector.X * m.Rows[3].Vector.X + v.Vector.Y * m.Rows[3].Vector.Y +
+                      v.Vector.Z * m.Rows[3].Vector.Z + v.Vector.W * m.Rows[3].Vector.W;
+    out = result;
+}
+
+static inline int lightType(const tFlareLight* light) { return light->Light->m_eLightType; } // descriptive name
+
+// (descriptive name)
+static inline t3Vector scaled(const t3vect& v, float scale)
+{
+    return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
+}
+
+// x kept between the two limits (descriptive name).
+static inline int clampTo(int x, int lowest, int highest)
+{
+    return x < lowest ? lowest : (highest < x ? highest : x);
+}
+
 // Sets up the view's flares for this frame: the sun's record, and for each queued light its place and depth on the
 // screen, the block of the z buffer to read, three squares (the middle and two that grow toward the screen's centre),
 // its colour and its fade.
 void cPS2GraphicsMan::SetUpFlares()
 {
-    const cCourseConf* settings = D_002852F8.Game->CourseConf;
+    cGame* game = D_002852F8.Game;
+    ASSERT(game);
+    const cCourseConf* settings = game->CourseConf;
     if (settings->SunEnabled) {
         SetUpSunFlare(this);
     }
-    if (!NumFlares[CurrentVifBuf][FlareView]) {
+    if (NumFlares[CurrentVifBuf][FlareView] == 0) {
         return;
     }
 
-    float view[4][4];
-    memcpy(view, D_00295E90.CurrentView, sizeof(view));
-    // The view's three axes: its columns.
-    t4Vector right(view[0][0], view[1][0], view[2][0], 0.0f);
-    t4Vector up(view[0][1], view[1][1], view[2][1], 0.0f);
-    t4Vector facing(view[0][2], view[1][2], view[2][2], 0.0f);
+    t4Matrix view = *reinterpret_cast<const t4Matrix*>(D_00295E90.CurrentView);
+    t3Vector facing;
+    {
+        t4Vector turned;
+        t4Vector unit(0.0f, 0.0f, 1.0f, 0.0f);
+        transformTo(turned, view, unit);
+        facing = asVector3(turned);
+    }
 
     for (int i = 0; i < NumFlares[CurrentVifBuf][FlareView]; i++) {
         tFlareLight* light = &FlareLights[CurrentVifBuf][FlareView][i];
-        const float* place = &light->Light->m_fvWorldPos.Vector.X;
-        t4Vector position(place[0], place[1], place[2], 1.0f);
-        t4Vector onScreen = ProjectToScreen(position);
-        int x = static_cast<int>(onScreen.x() -
-                                 (2048.0f - static_cast<float>(static_cast<unsigned int>(FrameWidth) >> 1)));
-        int y = static_cast<int>(onScreen.y() -
-                                 (2048.0f - static_cast<float>(static_cast<unsigned int>(FrameHeight) >> 1)));
+        int x, y, z;
+        {
+            t4Vector place;
+            t4Vector onScreen;
+            place = t4Vector(light->Light->m_fvWorldPos, 1.0f);
+            onScreen = ProjectToScreen(place);
+            x = EA::Math::floatToInt(onScreen.Vector.X -
+                                         (2048.0f - static_cast<float>(static_cast<unsigned int>(FrameWidth) >> 1)));
+            y = EA::Math::floatToInt(onScreen.Vector.Y -
+                                         (2048.0f - static_cast<float>(static_cast<unsigned int>(FrameHeight) >> 1)));
 
-        // The depth it is tested at: a little toward the camera, more the higher it is.
-        float toward = 50.0f;
-        short level = light->Light->FlareDepthOffset;
-        if (level > 0) {
-            toward = level * 100.0f + 50.0f;
-        }
-        t4Vector nearer(position.x() - facing.x() * toward, position.y() - facing.y() * toward,
-                        position.z() - facing.z() * toward, 1.0f);
-        int z = static_cast<int>(ProjectToScreen(nearer).z());
-        if (z < 0) {
-            z = 0;
-        } else if (z > 0xFFFFFF) {
-            z = 0xFFFFFF;
+            // The depth it is tested at: a little toward the camera, more the higher it is.
+            if (light->Light->FlareDepthOffset > 0) {
+                place = t4Vector(light->Light->m_fvWorldPos -
+                                     facing * (light->Light->FlareDepthOffset * 100.0f + 50.0f),
+                                 1.0f);
+                onScreen = ProjectToScreen(place);
+            } else {
+                place = t4Vector(light->Light->m_fvWorldPos - facing * 50.0f, 1.0f);
+                onScreen = ProjectToScreen(place);
+            }
+            z = clampTo(EA::Math::floatToInt(onScreen.Vector.Z), 0, 0xFFFFFF);
         }
 
-        const tViewRect* rect = &FlareViewRects[CurrentVifBuf][FlareView];
-        int left = rect->X;
-        int top = rect->Y;
-        int width = rect->W;
-        int height = rect->H;
-        if (x < left) {
-            x = left;
-        } else if (x > left + width - 1) {
-            x = left + width - 1;
-        }
-        if (y < top) {
-            y = top;
-        } else if (y > top + height - 1) {
-            y = top + height - 1;
-        }
+        int left = FlareViewRects[CurrentVifBuf][FlareView].X;
+        int top = FlareViewRects[CurrentVifBuf][FlareView].Y;
+        int width = FlareViewRects[CurrentVifBuf][FlareView].W;
+        int height = FlareViewRects[CurrentVifBuf][FlareView].H;
+        x = clampTo(x, left, left + width - 1);
+        y = clampTo(y, top, top + height - 1);
         // The 16 by 8 block round it, kept inside the view, and where in the block it is.
         int blockX = x - 8;
-        int blockY = y - 4;
         int readX = 8;
         int readY = 4;
+        int blockY = y - 4;
         if (blockX < left) {
-            readX = 8 - (left - blockX);
-            blockX = left;
-        } else if (x + 8 > static_cast<int>(static_cast<float>(left + width))) {
-            int over = blockX - (left + width - 16);
+            int over = left - blockX;
+            readX -= over;
+            blockX += over;
+        } else if (x + 8 > EA::Math::floatToInt(left + width)) {
+            int last = left + width - 16;
+            int over = blockX - last;
+            readX += over;
             blockX -= over;
-            readX = over + 8;
         }
         if (blockY < top) {
-            readY = 4 - (top - blockY);
-            blockY = top;
-        } else if (y + 4 > static_cast<int>(static_cast<float>(top + height))) {
-            int over = blockY - (top + height - 8);
+            int over = top - blockY;
+            readY -= over;
+            blockY += over;
+        } else if (blockY + 8 > EA::Math::floatToInt(top + height)) {
+            int last = top + height - 8;
+            int over = blockY - last;
+            readY += over;
             blockY -= over;
-            readY = over + 4;
         }
+        ASSERT(blockX >= 0 && blockX + 16 <= EA::Math::floatToInt(left + width));
+        ASSERT(blockY >= 0 && blockY + 8 <= EA::Math::floatToInt(top + height));
+        ASSERT(readX >= 0 && readX < 16);
+        ASSERT(readY >= 0 && readY < 8);
         light->Limit = z;
         light->BlockX = blockX;
         light->BlockY = blockY;
@@ -2858,9 +2889,8 @@ void cPS2GraphicsMan::SetUpFlares()
         light->X = x;
         light->Y = y;
 
-        short kind = light->Light->FlareSize;
         float scale = 0.0f;
-        switch (kind) {
+        switch (light->Light->FlareSize) {
         case 1:
             scale = 100.739632f;
             break;
@@ -2872,83 +2902,72 @@ void cPS2GraphicsMan::SetUpFlares()
             break;
         }
 
+        t4Vector unitX(1.0f, 0.0f, 0.0f, 0.0f);
+        t4Vector unitY(0.0f, 1.0f, 0.0f, 0.0f);
+        t3Vector right;
+        t3Vector up;
+        t3Vector across;
+        t3Vector along;
+        t3Vector position;
+        position = light->Light->m_fvWorldPos;
+        right = transform(view, unitX);
+        up = transform(view, unitY);
+
         // The first square, of the light's own size.
-        place = &light->Light->m_fvWorldPos.Vector.X;
-        t4Vector middle(place[0], place[1], place[2], 1.0f);
-        t4Vector centre = ProjectToScreen(middle);
-        t4Vector beside(middle.x() + right.x() * scale, middle.y() + right.y() * scale,
-                        middle.z() + right.z() * scale, 1.0f);
-        t4Vector besideOnScreen = ProjectToScreen(beside);
-        t4Vector above(middle.x() + up.x() * scale, middle.y() + up.y() * scale, middle.z() + up.z() * scale, 1.0f);
-        t4Vector aboveOnScreen = ProjectToScreen(above);
+        across = right * scale;
+        along = up * scale;
+        t4Vector centre = ProjectToScreen(t4Vector(position, 1.0f));
+        t4Vector beside = ProjectToScreen(t4Vector(position + across, 1.0f));
+        t4Vector above = ProjectToScreen(t4Vector(position + along, 1.0f));
         light->Centre[0] = centre * 16.0f;
-        light->Sizes[0] = (besideOnScreen - centre) * 16.0f;
-        light->Skews[0] = (aboveOnScreen - centre) * 16.0f;
+        light->Sizes[0] = (beside - centre) * 16.0f;
+        light->Skews[0] = (above - centre) * 16.0f;
 
         // The second: larger the nearer the light is to the middle of the screen.
-        float fromX = (static_cast<float>(x) + x) / static_cast<unsigned int>(FrameWidth) - 1.0f;
-        float fromY = (static_cast<float>(y) + y) / static_cast<unsigned int>(FrameHeight) - 1.0f;
+        float fromX = x * 2.0f / static_cast<unsigned int>(FrameWidth) - 1.0f;
+        float fromY = y * 2.0f / static_cast<unsigned int>(FrameHeight) - 1.0f;
         float glow = (1.41421998f - EA::Math::fSqrt(fromX * fromX + fromY * fromY)) * 0.707103550f;
         glow = glow * glow;
         glow = glow * glow;
-        float spread = glow * 1.00958133f;
-        float length = scale * (settings->HaloSize + spread);
-        centre = ProjectToScreen(middle);
-        t4Vector beside2(middle.x() + right.x() * length, middle.y() + right.y() * length,
-                         middle.z() + right.z() * length, 1.0f);
-        besideOnScreen = ProjectToScreen(beside2);
-        t4Vector above2(middle.x() + up.x() * length, middle.y() + up.y() * length, middle.z() + up.z() * length, 1.0f);
-        aboveOnScreen = ProjectToScreen(above2);
-        light->Centre[1] = centre * 16.0f;
-        light->Sizes[1] = (besideOnScreen - centre) * 16.0f;
-        light->Skews[1] = (aboveOnScreen - centre) * 16.0f;
+        across = right * (scale * (settings->HaloSize + glow * 1.00958133f));
+        along = up * (scale * (settings->HaloSize + glow * 1.00958133f));
+        {
+            t4Vector centre2 = ProjectToScreen(t4Vector(position, 1.0f));
+            t4Vector beside2 = ProjectToScreen(t4Vector(position + across, 1.0f));
+            t4Vector above2 = ProjectToScreen(t4Vector(position + along, 1.0f));
+            light->Centre[1] = centre2 * 16.0f;
+            light->Sizes[1] = (beside2 - centre2) * 16.0f;
+            light->Skews[1] = (above2 - centre2) * 16.0f;
 
-        // The third: turned by where the light is across the screen.
-        float angle = -(fromX * 3.1415927f * 0.5f);
-        float cosine = fCos(angle);
-        float sine = fSin(angle);
-        angle += 1.5707964f;
-        float cosine2 = fCos(angle);
-        float sine2 = fSin(angle);
-        float reach = scale * (settings->TurnedHaloSize + glow * 1.25225449f);
-        t4Vector beside3(middle.x() + (right.x() * cosine + up.x() * sine) * reach,
-                         middle.y() + (right.y() * cosine + up.y() * sine) * reach,
-                         middle.z() + (right.z() * cosine + up.z() * sine) * reach, 1.0f);
-        t4Vector above3(middle.x() + (right.x() * cosine2 + up.x() * sine2) * reach,
-                        middle.y() + (right.y() * cosine2 + up.y() * sine2) * reach,
-                        middle.z() + (right.z() * cosine2 + up.z() * sine2) * reach, 1.0f);
-        centre = ProjectToScreen(middle);
-        besideOnScreen = ProjectToScreen(beside3);
-        aboveOnScreen = ProjectToScreen(above3);
-        light->Centre[2] = centre * 16.0f;
-        light->Sizes[2] = (besideOnScreen - centre) * 16.0f;
-        light->Skews[2] = (aboveOnScreen - centre) * 16.0f;
+            // The third: turned by where the light is across the screen.
+            float angle = -(fromX * 3.1415927f * 0.5f);
+            unitX = t4Vector(fCos(angle), fSin(angle), 0.0f, 0.0f);
+            angle += 1.5707964f;
+            unitY = t4Vector(fCos(angle), fSin(angle), 0.0f, 0.0f);
+            across = transform(view, unitX) * (scale * (settings->TurnedHaloSize + glow * 1.25225449f));
+            along = transform(view, unitY) * (scale * (settings->TurnedHaloSize + glow * 1.25225449f));
+            centre2 = ProjectToScreen(t4Vector(position, 1.0f));
+            beside2 = ProjectToScreen(t4Vector(position + across, 1.0f));
+            above2 = ProjectToScreen(t4Vector(position + along, 1.0f));
+            light->Centre[2] = centre2 * 16.0f;
+            light->Sizes[2] = (beside2 - centre2) * 16.0f;
+            light->Skews[2] = (above2 - centre2) * 16.0f;
+        }
 
         // Its colour: the light's colour, to unit length.
-        const t3vect* velocity = &light->Light->Colour;
-        float speed = EA::Math::fSqrt(*velocity * *velocity);
-        t3vect direction;
-        if (speed == 0.0f) {
-            direction = *velocity;
-        } else {
-            direction = *velocity / speed;
-        }
-        light->Colour.Vector.X = direction.Vector.X * 128.0f;
-        light->Colour.Vector.Y = direction.Vector.Y * 128.0f;
-        light->Colour.Vector.Z = direction.Vector.Z * 128.0f;
+        const t3vect* colour = &light->Light->Colour;
+        float length = EA::Math::fSqrt(*colour * *colour);
+        light->Colour = scaled(length != 0.0f ? *colour / length : *colour, 128.0f);
 
         // It fades out over the far half of the range.
         float half = settings->HaloDistance * 0.5f;
-        float fade = 1.0f;
-        if (half < light->Depth) {
-            fade = (half - (light->Depth - half)) / half;
-        }
-        int type = light->Light->m_eLightType;
-        if (type == 1 || type == 2) {
+        float fade = half < light->Depth ? (half - (light->Depth - half)) / half : 1.0f;
+        if (lightType(light) == 1 || lightType(light) == 2) {
             light->Intensity = fade;
         }
     }
 }
+
 #endif
 
 
