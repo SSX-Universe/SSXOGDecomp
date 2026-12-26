@@ -18,7 +18,7 @@
 class cTextTable;
 // What the save holds: its last two words mark and check it.
 struct tMemCardSettingsBlock {
-    char Unknown0000[0x126C];
+    char Settings[0x126C];
     int Checksum;
     int Magic;
 };

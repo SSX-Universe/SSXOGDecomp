@@ -680,7 +680,7 @@ void cBoarderModel::drawPartUntextured(int slot)
 INCLUDE_ASM("animation/boardermodel", sendMatrices__13cBoarderModelPc);
 #ifdef SKIP_ASM
 // Sends the lights and the bones' matrices to VU1 (what the program does with them: src/render/vu/character.vu).
-#define NET (reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&gPS2GraphicsMan) + 0x13D0))
+#define NET (reinterpret_cast<const unsigned long*>(&gPS2GraphicsMan.LightMats))
 void cBoarderModel::sendMatrices(char* data)
 {
     int done;

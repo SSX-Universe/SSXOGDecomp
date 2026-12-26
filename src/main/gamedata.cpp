@@ -31,11 +31,6 @@ struct tTip {
     /* 0x8 */ int Order; // the sort key, then whether the tip has been shown
 };
 
-struct tAudioVolumes {
-    /* 0x00000 */ char Unknown00000[0x8B6D8];
-    /* 0x8B6D8 */ float Volume[4];
-};
-
 extern tTip gTips[70];
 tRecordEntry* addEntry(struct tRecordTable* part, int value, const struct tRecordEntry* source);
 extern int D_002C4680;
@@ -299,21 +294,21 @@ INCLUDE_ASM("main/gamedata", takeSoundOptions__9cGameData);
 // Copies the volumes from the audio into the settings; returns whether there is something to save.
 int cGameData::takeSoundOptions()
 {
-    tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(gpBXAudio);
-    if (audio->Volume[0] != MasterVolume) {
-        MasterVolume = audio->Volume[0];
+    cBXAudio* audio = gpBXAudio;
+    if (audio->MasterVolume != MasterVolume) {
+        MasterVolume = audio->MasterVolume;
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[1] != MusicVolume) {
-        MusicVolume = audio->Volume[1];
+    if (audio->MusicVolume != MusicVolume) {
+        MusicVolume = audio->MusicVolume;
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[2] != SpeechVolume) {
-        SpeechVolume = audio->Volume[2];
+    if (audio->SpeechVolume != SpeechVolume) {
+        SpeechVolume = audio->SpeechVolume;
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[3] != SFXVolume) {
-        SFXVolume = audio->Volume[3];
+    if (audio->SFXVolume != SFXVolume) {
+        SFXVolume = audio->SFXVolume;
         HasUnsavedChanges = 1;
     }
     return HasUnsavedChanges;

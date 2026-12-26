@@ -6,6 +6,7 @@
 
 #ifdef SKIP_ASM
 #include "world/coursedata.h"
+#include "render/lightman.h"
 #include "object/spline3d.h"
 #include "intersect/intersect.h"
 #include "intersect/worldline.h"
@@ -234,22 +235,6 @@ extern "C" void keepBrightestLights(float* values, tBoarderRenderVector* colours
 
 INCLUDE_ASM("intersect/pointqueries", getCourseLight__FP11cCourseDataPC6t4vectP20tBoarderRenderVectorT2T2);
 #ifdef SKIP_ASM
-// A light of the course, as this function reads it (descriptive names): the record that render/lightman.h has as
-// tLightRecord, with the members the flares don't need.
-struct tCourseLight {
-    /* 0x00 */ int Type; // 0: from a direction, 1: a spot, 2: from a point, 3: ambient
-    /* 0x04 */ int Flags; // not read here: whether it has a halo, and its size
-    /* 0x08 */ float ColourScale; // not read here
-    /* 0x0C */ t3Vector Colour;
-    /* 0x18 */ t3Vector Direction;
-    /* 0x24 */ t3Vector Position;
-    /* 0x30 */ char Unknown30[0x18];
-    /* 0x48 */ float Cone; // the cosine of a spot's edge
-    /* 0x4C */ int Falloff; // 0: none, 1 to 3: by the distance, its square or its cube
-    /* 0x50 */ float Sharpness; // of a spot
-    /* 0x54 */ char Unknown54[0x4];
-};
-
 static inline t4Vector asVector(const t3Vector& v, float w)
 {
     t4Vector r;
@@ -349,10 +334,10 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
         if (!lightGroup) {
             continue;
         }
-        const tCourseLight* light = &reinterpret_cast<const tCourseLight*>(lightGroup->Lights)[refs[j].Index];
-        switch (light->Type) {
+        const tLightRecord* light = &reinterpret_cast<const tLightRecord*>(lightGroup->Lights)[refs[j].Index];
+        switch (light->m_eLightType) {
         case 2: {
-            t4Vector direction = t4Vector(light->Position, 1.0f) - point;
+            t4Vector direction = t4Vector(light->m_fvWorldPos, 1.0f) - point;
             float distance = ~direction;
             direction /= distance;
             float intensity = lightFalloff(light->Falloff, distance);
@@ -370,15 +355,15 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
             break;
         case 0: {
             tBoarderRenderVector colour(0.0f, light->Colour.Vector.X, light->Colour.Vector.Y, light->Colour.Vector.Z);
-            t4Vector direction = -t4Vector(light->Direction, 0.0f);
+            t4Vector direction = -t4Vector(light->m_fvDirection, 0.0f);
             keepBrightestLights(values, colours, lightDirections, &direction, &colour);
             break;
         }
         case 1: {
-            t4Vector direction = t4Vector(light->Position, 1.0f) - point;
+            t4Vector direction = t4Vector(light->m_fvWorldPos, 1.0f) - point;
             float distance = ~direction;
             direction /= distance;
-            float cosine = -dot(direction, light->Direction);
+            float cosine = -dot(direction, light->m_fvDirection);
             if (light->Cone < cosine) {
                 float intensity = lightFalloff(light->Falloff, distance);
                 intensity *= cosine / (light->Sharpness + (1.0f - light->Sharpness) * cosine);

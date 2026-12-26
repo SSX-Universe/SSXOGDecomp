@@ -3262,7 +3262,7 @@ bool cReplay::load(char** data)
     cGame* game = gApplication.getGame();
     int saved = header->Players;
     cAI* ai = game->AI;
-    int now = *reinterpret_cast<int*>(reinterpret_cast<char*>(ai) + 0x80); // playerCount()
+    int now = ai->NumberOfPlayersAllocated;
     // The two checks have no effect here; they decide the registers of game, ai and saved.
     ASSERT(gApplication.Game);
     ASSERT(header->Players);

@@ -3,6 +3,8 @@
 #include "render/graphicsman.h"
 #include "bxassert.h"
 #include "camera/camera.h"
+#include "ai/ai.h"
+#include "ai/player.h"
 #include "input/padcache.h"
 #include "bx/appman.h"
 #include "main/game.h"
@@ -38,7 +40,7 @@ struct cReplayScreenInlines {
     int getReplayOverlay();
 
     /* 0x00 */ int Flags;
-    /* 0x04 */ char Unknown04[0x10];
+    /* 0x04 */ char Skipped04[0x10];
     /* 0x14 */ int SavedFlags;
 };
 // This unit's copy of cBackdropOverlay's inline destructor (the table it stores is 0x002B6168, that class's). A unit
@@ -48,7 +50,7 @@ public:
     virtual ~cReplayBackdropCopy();
 };
 struct tReplayScreenCopy {
-    char Unknown00[0x18];
+    char Members[0x18];
     virtual ~tReplayScreenCopy();
 };
 class cTextTable;
@@ -77,15 +79,6 @@ extern tHelpText kReplayHelpTexts[18];
 extern "C" {
 extern "C" void beginTimelineView(cReplayControlOverlay* overlay);
 }
-// Descriptive name: the pad of a player (cPlayer's input at 0x8A0 starts with it).
-// Views of the AI manager's players (ai/aimanager.h's cAI, which can't be included here) and of the replay.
-struct tAIPlayersView {
-    char Unknown00[0x80];
-    int NumPlayers;
-    char Unknown84[8];
-    int NumRiders;
-    const void* Players[4];
-};
 // Descriptive name: the buttons just pressed (an inline of the original, inferred); the key is used up.
 static inline int takePressed(cPadDevice* pad)
 {
@@ -104,10 +97,6 @@ static inline void setViewIfLive(cReplay* replay, int view) // descriptive name 
 static inline const unsigned short* appText(int id)
 {
     return LOCALE_getstr(gApplication.TextTable, id);
-}
-static inline cPadDevice* padOf(const void* player)
-{
-    return **reinterpret_cast<cPadDevice** const*>(reinterpret_cast<const char*>(player) + 0x8A0);
 }
 #endif
 
@@ -414,7 +403,7 @@ void cReplayControlOverlay::updateOverlay()
             }
             gApplication.getGame()->Replay->updateCameraCut(gApplication.getGame()->Replay->PlaybackTick);
         } else if (pressed & (PAD_DPAD_RIGHT | PAD_DPAD_LEFT)) {
-            if (reinterpret_cast<tAIPlayersView*>(gApplication.getGame()->AI)->NumRiders >= 2) {
+            if (gApplication.getGame()->AI->getNumRiders() >= 2) {
                 playMoveSound();
                 gApplication.getGame()->Replay->applyCamera();
                 if (pressed & PAD_DPAD_RIGHT) {
@@ -552,8 +541,8 @@ void cReplayControlOverlay::onShow(int arg)
 {
     Player = 0;
     FullControls = gGameData.AdvancedReplay == 1;
-    for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(gApplication.getGame()->AI)->NumPlayers; i++) {
-        if (padOf(reinterpret_cast<tAIPlayersView*>(gApplication.getGame()->AI)->Players[i]) == gOverlayInputPad) {
+    for (int i = 0; i < gApplication.getGame()->AI->getNumPlayers(); i++) {
+        if (gApplication.getGame()->AI->Players[i]->Input->Pad == gOverlayInputPad) {
             Player = i;
             break;
         }
@@ -655,7 +644,7 @@ void cReplayControlOverlay::renderBack()
         return;
     }
     gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
-    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     gGraphicsMan.SetDepthMask(0);
     tARGB shadow(0.35f, 1.0f, 1.0f, 1.0f);
     tARGB white(1.0f, 1.0f, 1.0f, 1.0f);
@@ -797,7 +786,7 @@ void cReplayControlOverlay::drawStateText()
         float fieldOfView;
         int rider = 0;
         getReplayCamera(&yaw, &pitch, &distance, &fieldOfView, &rider);
-        ASSERT(rider >= 0 && rider < reinterpret_cast<tAIPlayersView*>(gApplication.getGame()->AI)->NumRiders);
+        ASSERT(rider >= 0 && rider < gApplication.getGame()->AI->getNumRiders());
         const char* name = gGameData.getRoster()->Players[rider].Name;
         x = PanelRight - 36.0f;
         MessageFont->text(x - MessageFont->textExtent(name, 0, 1.0f), y, name);
@@ -872,7 +861,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         marked = tARGB(0.5f, 0.4f, 0.0f, 0.0f);
     }
     gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
-    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     if (ViewStart + ViewTicks < now) {
         ScrollOffset = 1 - ScrollTicks;
         ViewStart = now - (ViewTicks - ScrollTicks);
@@ -1323,8 +1312,8 @@ INCLUDE_ASM("ui/replayoverlay", onShow__14cReplayOverlayi);
 void cReplayOverlay::onShow(int arg)
 {
     Player = 0;
-    for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(gApplication.getGame()->AI)->NumPlayers; i++) {
-        if (padOf(reinterpret_cast<tAIPlayersView*>(gApplication.getGame()->AI)->Players[i]) == gOverlayInputPad) {
+    for (int i = 0; i < gApplication.getGame()->AI->getNumPlayers(); i++) {
+        if (gApplication.getGame()->AI->Players[i]->Input->Pad == gOverlayInputPad) {
             Player = i;
             break;
         }

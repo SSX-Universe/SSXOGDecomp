@@ -24,15 +24,6 @@ static inline int isNot(const t3Vector& a, const t3Vector& b)
 }
 extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distance);
 
-// The parts of the rider that the camera reads (descriptive names; this game's layout).
-static inline const t4Vector& boarderRoot(const cBoarder* boarder)
-{
-    return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(boarder) + 0x75E0);
-}
-static inline const t4Matrix& boarderBone(const cBoarder* boarder, int bone)
-{
-    return reinterpret_cast<const t4Matrix*>(reinterpret_cast<const char*>(boarder) + 0x7630)[bone];
-}
 
 // Component i of a vector.
 static inline float getComponent(const t3Vector& v, int i)

@@ -1696,7 +1696,7 @@ extern "C" void autoLoadReplay()
             break;
         case 2:
             if (!card.IsBusy()) {
-                int available = card.IsAvailable(*reinterpret_cast<int*>(reinterpret_cast<char*>(&card) + 0xC));
+                int available = card.IsAvailable(card.getDevice());
                 state++;
                 if (!available) {
                     state = 1;
@@ -2308,6 +2308,7 @@ INCLUDE_ASM("fe/fe3doptionscreen", __11cFE3DWidgetPCc);
 INCLUDE_ASM("fe/fe3doptionscreen", destroyListBase);
 #ifdef SKIP_ASM
 // This unit's copy of cFE3DListBase's destructor, under another name as there is already one.
+// The vtable has to be named by its address, as the compiler's own name for it can't be declared.
 extern char cFE3DListBaseVtable[] asm("_vt$13cFE3DListBase");
 extern "C" void destroyListBase(cFE3DListBase* list, int flags)
 {

@@ -357,8 +357,7 @@ void cFE3DMCOverlay::drawCardWarning()
     cTextBlock box;
     box.init();
     box.setFont(&Module->LocaleFont);
-    box.TextColour = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
-                            1.0f, 1.0f);
+    box.TextColour = tARGB(mFlash, 1.0f, 1.0f, 1.0f);
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(-180.0f, 115.0f, 360.0f, 25.0f);

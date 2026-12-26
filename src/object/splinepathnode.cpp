@@ -247,7 +247,7 @@ void cSplinePathNode::render()
     if (ShowsPath) {
         Path.draw(&PathColour);
     }
-    int index = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(Instance) + 0xCC);
+    int index = Instance->ModelIndex;
     tMdrModelFile* model = courseModel(&gCourseData, index);
     for (int i = 0; i < NumPoses; i++) {
         t4Vector min = BoxMin + Poses[i].Position;

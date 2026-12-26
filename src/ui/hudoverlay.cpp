@@ -1495,7 +1495,7 @@ INCLUDE_ASM("ui/hudoverlay", _$_21cHUDScreenOverlayCopy);
 // This file's copy of cScreenOverlay's inline destructor (the table it stores is 0x002B6228, that class's). A unit
 // cannot give a destructor a second name, so the copy has a class of its own here, as ui/replayoverlay's does.
 struct cHUDScreenOverlayCopy {
-    char Unknown00[0x18];
+    char Members[0x18];
     virtual ~cHUDScreenOverlayCopy();
 };
 cHUDScreenOverlayCopy::~cHUDScreenOverlayCopy()

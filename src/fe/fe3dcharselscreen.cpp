@@ -93,7 +93,7 @@ void blankForMovie()
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(black);
     gPS2GraphicsMan.FilterEnabled = kFalse;
-    gMovieSavedDisplayMode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gPS2GraphicsMan) + 0x214);
+    gMovieSavedDisplayMode = gPS2GraphicsMan.CurrentDisplayMode;
     SetDisplayMode(&gPS2GraphicsMan, 2);
 }
 #endif

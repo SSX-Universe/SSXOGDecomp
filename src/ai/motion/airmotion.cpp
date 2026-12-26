@@ -268,14 +268,9 @@ INCLUDE_ASM("ai/motion/airmotion", _GLOBAL_$I$gainFocus__10cAirMotioni);
 
 INCLUDE_ASM("ai/motion/airmotion", changeMixerHeadingOffset);
 #ifdef SKIP_ASM
-// The player's clip mixer is at 0x20.
-struct tPlayerMixerView {
-    char Unknown00[0x20];
-    cSkelSequenceList Mixer;
-};
-extern "C" void changeMixerHeadingOffset(tPlayerMixerView* player, float value)
+extern "C" void changeMixerHeadingOffset(cAnimPlayer* player, float value)
 {
-    player->Mixer.changeHeadingOffset(value);
+    player->List.changeHeadingOffset(value);
 }
 #endif
 
