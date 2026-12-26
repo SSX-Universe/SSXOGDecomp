@@ -695,7 +695,6 @@ void cFE3DTextWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DSliderWidgetPCcPfiii);
 #ifdef SKIP_ASM
-// 98.59%: checked against the assembly; the behaviour is the same; the registers of the last three arguments
 cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int b, int c)
     : cFE3DWidget(label)
 {
@@ -710,11 +709,11 @@ cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int
     Unknown48[0].set(1.0f, 37.0f / 255.0f, 66.0f / 255.0f, 145.0f / 255.0f);
     Unknown48[1].set(1.0f, 90.0f / 255.0f, 118.0f / 255.0f, 206.0f / 255.0f);
     Unknown48[2].set(0.66f, 122.0f / 255.0f, 148.0f / 255.0f, 196.0f / 255.0f);
-    Unknown48[3].set(0.66f, 176.0f / 255.0f, 210.0f / 255.0f, 1.0f);
     Value = value;
     Unknown34 = a;
-    Unknown88 = c;
     Unknown38 = b;
+    Unknown48[3].set(0.66f, 176.0f / 255.0f, 210.0f / 255.0f, 1.0f);
+    Unknown88 = c;
     Base = 0;
 }
 #endif
@@ -856,8 +855,6 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
-// 94.9%: checked against the assembly; the behaviour is the same; the masks are loaded and the pointer copied in
-// another order
 // Steps the number to the one before or after it that its table allows.
 void cFE3DNumberWidget::input(int buttons)
 {
@@ -865,17 +862,16 @@ void cFE3DNumberWidget::input(int buttons)
         if (Unknown1C && (buttons & 0x18000C)) {
             gpBXAudio->PlayValueChange();
         }
-        int* value = Unknown2C;
         ASSERT(this);
         const char* const* allowed = Names;
         do {
-            if ((buttons & 0x100008) && --*value < 0) {
-                *value = Unknown30 - 1;
+            if ((buttons & 0x100008) && --*Unknown2C < 0) {
+                *Unknown2C = Unknown30 - 1;
             }
-            if ((buttons & 0x80004) && ++*value >= Unknown30) {
-                *value = 0;
+            if ((buttons & 0x80004) && ++*Unknown2C >= Unknown30) {
+                *Unknown2C = 0;
             }
-        } while (!allowed[*value]);
+        } while (!allowed[*Unknown2C]);
     }
 }
 #endif

@@ -377,7 +377,6 @@ const unsigned short* cGameData::getNextTip()
 
 INCLUDE_ASM("main/gamedata", clearAllNew__9cGameData);
 #ifdef SKIP_ASM
-// 98.30%: checked against the assembly; the behaviour is the same; register choice in the first loop only
 void cGameData::clearAllNew()
 {
     Circuit.restartHeats();
@@ -385,10 +384,13 @@ void cGameData::clearAllNew()
     if (Roster.Mode == 4 || Roster.Mode == 5) {
         int i = 0;
         do {
-            if (Slots[i].Index >= 0 && Slots[i].Career->Unknown00 > 0) {
-                Unknown1670 = 8;
-                initStatPoints();
-                break;
+            if (Slots[i].Index >= 0) {
+                ASSERT(Slots[i].Career);
+                if (Slots[i].Career->Unknown00 > 0) {
+                    Unknown1670 = 8;
+                    initStatPoints();
+                    break;
+                }
             }
         } while (++i < 4);
     }

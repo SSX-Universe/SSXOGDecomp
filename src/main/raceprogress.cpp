@@ -597,11 +597,13 @@ int setupRace(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", getHeatKeyRow__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
-// 98.3%: the subtracted heat and its copy are in each other's registers
 unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat)
 {
     ASSERT(heat >= 0x18);
-    heat -= 0x18;
+    do {
+        heat -= 0x18;
+    } while (0);
+    ASSERT(heat < 4); // retail makes this comparison twice
     unsigned int result = heat;
     if (heat >= 4) {
         result -= 6;

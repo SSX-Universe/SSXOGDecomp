@@ -1487,8 +1487,6 @@ void cPS2GraphicsMan::ApplyView()
 
 INCLUDE_ASM("render/ps2graphicsman", SetViewportOrthographic__15cPS2GraphicsManffffffffff);
 #ifdef SKIP_ASM
-// 97.46%: checked against the assembly; the behaviour is the same; registers and the order of the two divisions and
-// their products differ.
 // SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
 void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top,
                                    float right, float bottom)
@@ -1525,9 +1523,9 @@ void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h
     ScreenMatrix.M[3][3] = 1.0f;
     ScreenBounds[0] = x * 16.0f + offX;
     ScreenBounds[1] = y * 16.0f + offY;
+    ScreenBounds[4] = (x + w) * 16.0f + offX;
     ScreenBounds[2] = zz * zNear + zOffset;
     ScreenBounds[3] = 1.0f;
-    ScreenBounds[4] = (x + w) * 16.0f + offX;
     ScreenBounds[5] = (y + h) * 16.0f + offY;
     ScreenBounds[6] = zz * zFar + zOffset;
     ScreenBounds[7] = 1.0f;
