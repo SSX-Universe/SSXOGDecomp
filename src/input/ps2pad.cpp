@@ -9,7 +9,7 @@
 #include "string.h"
 
 extern int kPadButtonMasks[16];          // the pad's bit for each of cPadDevice's button bits, -1 for none
-extern unsigned char D_002C4D88[6]; // the order of the motor bytes
+extern unsigned char kPadMotorOrder[6]; // the order of the motor bytes
 
 // The pad library (unnamed here; the comments give the names SSX Tricky's calls suggest).
 extern "C" {
@@ -30,13 +30,13 @@ int scePadEnterPressMode(int port, int slot);
 
 INCLUDE_ASM("input/ps2pad", __10cPS2Deviceiiii);
 #ifdef SKIP_ASM
-cPS2Device::cPS2Device(int port, int slot, int a, int b)
+cPS2Device::cPS2Device(int port, int slot, int wantAnalog, int lockMode)
 {
     ASSERT((reinterpret_cast<int>(PadDMABuf) & 0x3F) == 0);
     Port = port;
     Slot = slot;
-    WantAnalog = a;
-    LockMode = b;
+    WantAnalog = wantAnalog;
+    LockMode = lockMode;
     Connected = 0;
     Reconnecting = 0;
     MotorsOn = 1;
@@ -70,7 +70,7 @@ INCLUDE_ASM("input/ps2pad", GetInputBufferSize__10cPS2Device);
 #ifdef SKIP_ASM
 int cPS2Device::GetInputBufferSize()
 {
-    return 0x2C;
+    return sizeof(tPS2PadInput);
 }
 #endif
 
@@ -147,7 +147,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         if (scePadInfoPressMode(Port, Slot) == 1) {
             State = kPadSetup_SetPressure;
         } else {
-            State = 10;
+            State = kPadSetup_Ready;
         }
         break;
     case kPadSetup_SetPressure:
@@ -178,7 +178,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         }
         break;
     case kPadSetup_SetMotors:
-        if (scePadSetActAlign(Port, Slot, D_002C4D88) == 1) {
+        if (scePadSetActAlign(Port, Slot, kPadMotorOrder) == 1) {
             ReadsSinceRequest = 0;
             State = kPadSetup_WaitMotors;
         }
@@ -302,39 +302,39 @@ void cPS2Device::ConvertToBxFormat(void* buffer)
             LeftStickY = (input->LeftY - 127.5f) / 127.5f;
             RightStickX = (input->RightX - 127.5f) / 127.5f;
             RightStickY = (input->RightY - 127.5f) / 127.5f;
-            DirectionX = (Buttons & 8) ? -1.0f : (Buttons & 4) ? 1.0f : 0.0f;
-            DirectionY = (Buttons & 1) ? -1.0f : (Buttons & 2) ? 1.0f : 0.0f;
+            DirectionX = (Buttons & PAD_DPAD_LEFT) ? -1.0f : (Buttons & PAD_DPAD_RIGHT) ? 1.0f : 0.0f;
+            DirectionY = (Buttons & PAD_DPAD_UP) ? -1.0f : (Buttons & PAD_DPAD_DOWN) ? 1.0f : 0.0f;
             if (LeftStickX < -0.5f) {
-                Buttons |= 0x100000;
+                Buttons |= PAD_LJOY_LEFT;
             }
             if (LeftStickX > 0.5f) {
-                Buttons |= 0x80000;
+                Buttons |= PAD_LJOY_RIGHT;
             }
             if (LeftStickY < -0.5f) {
-                Buttons |= 0x20000;
+                Buttons |= PAD_LJOY_UP;
             }
             if (LeftStickY > 0.5f) {
-                Buttons |= 0x40000;
+                Buttons |= PAD_LJOY_DOWN;
             }
             if (RightStickX < -0.5f) {
-                Buttons |= 0x1000000;
+                Buttons |= PAD_RJOY_LEFT;
             }
             if (RightStickX > 0.5f) {
-                Buttons |= 0x800000;
+                Buttons |= PAD_RJOY_RIGHT;
             }
             if (RightStickY < -0.5f) {
-                Buttons |= 0x200000;
+                Buttons |= PAD_RJOY_UP;
             }
             if (RightStickY > 0.5f) {
-                Buttons |= 0x400000;
+                Buttons |= PAD_RJOY_DOWN;
             }
         } else {
             LeftStickX = 0.0f;
             LeftStickY = 0.0f;
             RightStickX = 0.0f;
             RightStickY = 0.0f;
-            DirectionX = (Buttons & 8) ? -1.0f : (Buttons & 4) ? 1.0f : 0.0f;
-            DirectionY = (Buttons & 1) ? -1.0f : (Buttons & 2) ? 1.0f : 0.0f;
+            DirectionX = (Buttons & PAD_DPAD_LEFT) ? -1.0f : (Buttons & PAD_DPAD_RIGHT) ? 1.0f : 0.0f;
+            DirectionY = (Buttons & PAD_DPAD_UP) ? -1.0f : (Buttons & PAD_DPAD_DOWN) ? 1.0f : 0.0f;
         }
         updateKey();
     }
@@ -343,6 +343,7 @@ void cPS2Device::ConvertToBxFormat(void* buffer)
 
 INCLUDE_ASM("input/ps2pad", setSmallMotor__10cPS2Deviceii);
 #ifdef SKIP_ASM
+// Runs the small motor for some frames, or for ever (-1).
 void cPS2Device::setSmallMotor(int on, int frames)
 {
     if (MotorsOn) {
@@ -355,6 +356,7 @@ void cPS2Device::setSmallMotor(int on, int frames)
 
 INCLUDE_ASM("input/ps2pad", setLargeMotor__10cPS2Deviceif);
 #ifdef SKIP_ASM
+// Runs the large motor for some frames, or for ever (-1), at a strength from 0 to 1.
 void cPS2Device::setLargeMotor(int frames, float strength)
 {
     if (MotorsOn) {
@@ -368,6 +370,7 @@ void cPS2Device::setLargeMotor(int frames, float strength)
 
 INCLUDE_ASM("input/ps2pad", setMotorsOn__10cPS2Devicei);
 #ifdef SKIP_ASM
+// Allows the motors to run or not; stops them when that changes.
 void cPS2Device::setMotorsOn(int on)
 {
     if (MotorsOn != on) {
@@ -381,6 +384,7 @@ void cPS2Device::setMotorsOn(int on)
 
 INCLUDE_ASM("input/ps2pad", hasPressure__10cPS2Devicei);
 #ifdef SKIP_ASM
+// Whether the pad says how hard this button is pressed: every one but start and select.
 int cPS2Device::hasPressure(int button)
 {
     int ok = 0;
@@ -393,6 +397,7 @@ int cPS2Device::hasPressure(int button)
 
 INCLUDE_ASM("input/ps2pad", getPressure__10cPS2Devicei);
 #ifdef SKIP_ASM
+// How hard a button is pressed, from 0 to 1.
 float cPS2Device::getPressure(int button)
 {
     ASSERT(hasPressure(button));
@@ -409,5 +414,5 @@ int kPadButtonMasks[16] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-unsigned char D_002C4D88[6] = {0, 1, 0xFF, 0xFF, 0xFF, 0xFF};
+unsigned char kPadMotorOrder[6] = {0, 1, 0xFF, 0xFF, 0xFF, 0xFF};
 #endif

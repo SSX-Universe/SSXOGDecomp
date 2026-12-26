@@ -6577,6 +6577,7 @@ gCharSelCursor = 0x002C4910; // descriptive
 kControllerLayoutNames = 0x002C4990; // descriptive
 gTrackSelectMode = 0x002C4A00; // descriptive
 gPlayerScreenIcons = 0x002C4CF8; // size:0x4 descriptive
+kPadMotorOrder = 0x002C4D88; //type:func tricky descriptive
 gAnimBigFile = 0x002C4DB0; // size:0x4 descriptive
 gModelBigFile = 0x002C4DB4; // size:0x4 descriptive
 gTextureBigFile = 0x002C4DB8; // size:0x4 descriptive

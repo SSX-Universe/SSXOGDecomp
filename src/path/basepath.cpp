@@ -216,6 +216,8 @@ float cPath::getProximity(const t4vect& position) const
 
 INCLUDE_ASM("path/basepath", getEventsInRange__5cPathffPPP14tPathEventNodePii);
 #ifdef SKIP_ASM
+// Puts the events that touch the range l to h into gEventsInRange, from index on, and returns how many it added; list
+// is set to the start of the array. The types of those that start or end inside the range are set in typeMask.
 int cPath::getEventsInRange(float l, float h, tPathEventNode*** list, int* typeMask, int index)
 {
     if (h < l) {
@@ -239,6 +241,7 @@ int cPath::getEventsInRange(float l, float h, tPathEventNode*** list, int* typeM
 
 INCLUDE_ASM("path/basepath", getPathPos__C5cPathfPb);
 #ifdef SKIP_ASM
+// The position at a distance along the path. Past the end it is the end, and onPath is cleared.
 t4Vector cPath::getPathPos(float distance, bool* onPath) const
 {
     t4Vector pos(Start, 1.0f);
@@ -277,6 +280,7 @@ float cPath::getLength() const
 
 INCLUDE_ASM("path/basepath", isForkInPath__5cPathff);
 #ifdef SKIP_ASM
+// Whether a fork touches the range l to h.
 bool cPath::isForkInPath(float l, float h)
 {
     for (int i = 0; i < NumEvents; i++) {
@@ -292,6 +296,7 @@ bool cPath::isForkInPath(float l, float h)
 
 INCLUDE_ASM("path/basepath", isPathInBox__C5cPathRC8t3VectorT1);
 #ifdef SKIP_ASM
+// Whether the path's bounds and the box overlap, seen from above.
 bool cPath::isPathInBox(const t3Vector& boxMin, const t3Vector& boxMax) const
 {
     if (boxMax.Vector.X < MinBound.Vector.X) {
@@ -342,6 +347,7 @@ bool cEventPath::isForkInPath(float l, float h)
 
 INCLUDE_ASM("path/basepath", initPath__10cEventPathPc);
 #ifdef SKIP_ASM
+// The data has the distance left at the path's start in front of the path; returns the bytes used.
 int cEventPath::initPath(char* data)
 {
     char* start = data;
@@ -355,6 +361,7 @@ int cEventPath::initPath(char* data)
 
 INCLUDE_ASM("path/basepath", initPath__7cAIPathPc);
 #ifdef SKIP_ASM
+// The data has the attributes in front of the path; returns the bytes used.
 int cAIPath::initPath(char* data)
 {
     char* start = data;
@@ -394,6 +401,7 @@ t4Vector cAIPath::getResetPos(float& dist) const
 
 INCLUDE_ASM("path/basepath", canResetAt__7cAIPathf);
 #ifdef SKIP_ASM
+// Whether a fallen rider may be put back at dist: not in a reset zone whose argument is 0x45.
 bool cAIPath::canResetAt(float dist)
 {
     for (int i = 0; i < NumEvents; i++) {
