@@ -76,7 +76,6 @@ being named by another pass: only their functions are listed, as they stood.
 | `cPS2BezierMan.Unknown20`, `Unknown24` | 0x24: whether the course has the patch set for the light map |
 | Memory card at start-up, states 4 and 9 | never set |
 | `cPS2MemCard.Unknown0C8`, `Unknown12A` | no meaning found |
-| `D_0028AD48` | grades, not used |
 | `D_00280FE0`, `D_002C4680` | no meaning found |
 | `D_002B3CF8`, `D_002C4E98` (`tUnknown2B3CF8`, `cUnknown2C4E98`) | a table of 0x2C-byte records that ends at -1, and the object that counts them; nothing reads the count |
 
