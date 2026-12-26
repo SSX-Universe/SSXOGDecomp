@@ -285,16 +285,12 @@ extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsig
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawFileSelectionBar);
 #ifdef SKIP_ASM
-// 88.84%: checked against the assembly; the behaviour is the same; registers, and which constants stay in saved
-// registers
 // Draws the bar behind the chosen line: one pixel rows that get more opaque downwards.
 extern "C" void drawFileSelectionBar(int x, int y, int width, int height)
 {
     for (int i = 0; i <= height; i++) {
-        gShapeRenderer.Colour.A = i / static_cast<float>(height) * 0.35f + 0.35f;
-        gShapeRenderer.Colour.R = 40.0f / 255.0f;
-        gShapeRenderer.Colour.G = 75.0f / 255.0f;
-        gShapeRenderer.Colour.B = 200.0f / 255.0f;
+        gShapeRenderer.setColour(i / static_cast<float>(height) * 0.35f + 0.35f, 40.0f / 255.0f, 75.0f / 255.0f,
+                                 200.0f / 255.0f);
         gShapeRenderer.drawRect(x, y + i, width, 1.0f);
     }
 }

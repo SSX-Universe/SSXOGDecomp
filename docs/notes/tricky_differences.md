@@ -960,3 +960,10 @@ these first when a ported function is a near-match.
      through a union alias set 0, so every store of a component made our code load pointers and integers again. It gave seventeen
      matches at once. Pictures and other small records are initialised structures (`= { ... }`), as GCC clears and then stores only
      what isn't 0.
+273. **Float and int arguments loaded in another order than retail's**: our own prototype has its parameters in the wrong order (floats
+     and ints go in separate registers, so the call still works). `rotateObject(id, axis, angle)`, `drawRiderName(..., int last)`.
+274. **A constant that retail keeps in a saved register** can be a local with a compiled-out assertion on it, which stops GCC from
+     propagating the constant (`renderFrontForView`, `drawResultsBackground`).
+275. **Two nested ifs instead of one `&&`** when retail loads two neighbouring words separately: GCC merges the `&&` into one `ld`
+     (`drawHelp`). Chained assignments (`a = b = c = 0.0f`) and a local reused as a loop counter also decide store order
+     (`cFE3DObject`'s constructor, `loadChoice`).

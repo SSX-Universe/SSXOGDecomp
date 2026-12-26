@@ -199,9 +199,8 @@ void cFE3DObject::playRange(float start, float end, float speed)
 
 INCLUDE_ASM("fe/fe3dobject", advanceAnim__11cFE3DObjectf);
 #ifdef SKIP_ASM
-// 79.55%: checked against the assembly; the behaviour is the same; retail shares the calls that restart the
-// animation
 // Moves the animation on by `step`, then stops, loops, turns back or starts the next one.
+// 98.5%: in the last-but-one restart the branch to the shared call is inverted
 void cFE3DObject::advanceAnim(float step)
 {
     char* model = modelOf(this);
@@ -212,6 +211,7 @@ void cFE3DObject::advanceAnim(float step)
         int flags = PlayFlags;
         if (flags & 1) {
             playNextAnim(this);
+            return;
         } else if (flags & 2) {
             UnknownB4 = D_002852F8.Unknown6DC;
         } else if (flags & 0x10) {
@@ -222,7 +222,7 @@ void cFE3DObject::advanceAnim(float step)
                     if (NumQueued) {
                         playNextAnim(this);
                     }
-                } while (AnimEnd <= AnimTime);
+                } while (AnimTime >= AnimEnd);
             }
         } else if (flags & 0x20) {
             float time = AnimTime - step;
@@ -236,7 +236,7 @@ void cFE3DObject::advanceAnim(float step)
         } else if (flags & 0x40) {
             if (flags & 4) {
                 AnimTime += step;
-                if (AnimEnd <= AnimTime) {
+                if (AnimTime >= AnimEnd) {
                     if (NumQueued) {
                         AnimTime = AnimStart;
                         playNextAnim(this);
@@ -256,7 +256,7 @@ void cFE3DObject::advanceAnim(float step)
             }
         } else if (flags & 4) {
             AnimTime += step;
-            if (AnimEnd <= AnimTime) {
+            if (AnimTime >= AnimEnd) {
                 if (NumQueued) {
                     AnimTime = AnimStart;
                     playNextAnim(this);
@@ -278,6 +278,8 @@ void cFE3DObject::advanceAnim(float step)
             }
         }
     }
+    int done;
+    done = 1;
 }
 #endif
 
@@ -694,21 +696,23 @@ void cFE3DList::updateAnims()
 
 INCLUDE_ASM("fe/fe3dobject", poseAll__9cFE3DList);
 #ifdef SKIP_ASM
-// 72.18%: the behaviour is the same; the frame's place on the stack and registers
 // Poses every object of the list at its animation's time.
+// 99%: the matrix copies use other registers
 void cFE3DList::poseAll()
 {
     toHead();
     while (Current) {
-        cFE3DObject* object = Current->Object;
-        char* model = modelOf(object);
+        char* model = modelOf(Current->Object);
         if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-            cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
-            POSE_OBJECT(Current->Object, frame);
-            object = Current->Object;
-            float y = object->Unknown50.M[3][1] + object->Unknown94;
+            cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, Current->Object->AnimTime);
+            t4Matrix pose = reinterpret_cast<const t4Matrix&>(frame.FrameMatrix);
+            ASSERT((reinterpret_cast<int>(Current->Object->Instance) & 0xF) == 0);
+            t4Matrix instance = Current->Object->Instance->m_fmTransform;
+            t4Matrix result = instance * pose;
+            Current->Object->Unknown50 = reinterpret_cast<const tDrawMatrix&>(result);
+            cFE3DObject* object = Current->Object;
             object->Unknown50.M[3][2] += object->Unknown90;
-            object->Unknown50.M[3][1] = y;
+            object->Unknown50.M[3][1] += object->Unknown94;
         }
         toNext();
     }
