@@ -624,7 +624,12 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_00177900", process__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 99.5%: retail stores the mode and the course through gGameData and keeps the 6 in a register
+// Descriptive name.
+static inline void setRosterMode(cGameData* data, int mode)
+{
+    data->Roster.Mode = static_cast<__typeof__(data->Roster.Mode)>(mode);
+}
+
 int cFE3DTrackSelectScreen::process()
 {
     hideObject(0x183);
@@ -775,14 +780,15 @@ int cFE3DTrackSelectScreen::process()
                     gpBXAudio->PlayFrontEndSelect();
                     sayEntry(UnknownB50->Unknown46C);
                     if (course == 0xA) {
-                                                gGameData.getRoster()->Mode = kGameMode6;
+                        setRosterMode(&gGameData, kGameMode6);
                     }
-                    gGameData.getRoster()->Track = static_cast<tVenue>(course);
+                    gGameData.Roster.Track = static_cast<tVenue>(course);
                     if (gGameData.getRoster()->Mode == 1) {
                         gGameData.getRoster()->NumPlayers = UnknownB50->Unknown470 ? 2 : 1;
                     } else {
                         gGameData.getRoster()->NumPlayers = gGameData.getSettings()->NumPlayers;
                     }
+                    ASSERT(this);
                     gGameData.setupRoster();
                     gpBXAudio->fadeOutMusic();
                     gpBXAudio->func_001FD340();
@@ -806,8 +812,8 @@ int cFE3DTrackSelectScreen::process()
         UnknownB50->Unknown4EC = 3;
         UnknownB50->UnknownScreen488->restartTween();
         unhighlightEntry(getCursorId(0), 0);
-        holdPulseLow();
         UnknownB5C = 1;
+        holdPulseLow();
         if (gGameData.getRoster()->Mode != 2) {
             setTrackSelectMode(this, 0);
         } else {
@@ -1170,7 +1176,7 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
     Unknown310 = 1.5707964f;
     Unknown2C0 = 0;
     Unknown2F0 = static_cast<tBoardTurn>(0);
-    Unknown2F4 = 0;
+    Unknown2F4 = kFalse;
     Unknown2D0 = D_002C8030;
     Unknown320 = Unknown2D0;
     Unknown2E0 = 3.1415927f;
@@ -1896,8 +1902,6 @@ void cFE3DCharCustScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00177900", onInput__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
-// 97.8%: the operands of two additions for the board's name; delay slots at the first tests; the order around the two turns
-// of UnknownBB0
 // Gives a text widget its label (an inline here; the descriptive name is setLabel's, which is the same).
 static inline void setText(cFE3DTextWidget* widget, const char* label)
 {
@@ -1915,7 +1919,7 @@ static inline void turnPitch(cFE3DBoardObject* board, int way)
 }
 static inline void turnYaw(cFE3DBoardObject* board, tBoardTurn way)
 {
-    board->Unknown2F4 = 0;
+    board->Unknown2F4 = kFalse;
     if (board->Unknown2F0 != way) {
         board->Unknown2FC = board->Unknown2E0;
         board->Unknown2F8 = D_002852F8.Unknown6DC;
@@ -1926,233 +1930,224 @@ static inline void turnYaw(cFE3DBoardObject* board, tBoardTurn way)
 // choosing a rider's part.
 int cFE3DCharCustScreen::onInput(int arg)
 {
-    if (UnknownBC4) {
-        return 0;
-    }
-    if (UnknownBBC) {
-        return 0;
-    }
-    int player = UnknownB3C->Unknown46C;
-    int buttons = getInput(player);
-    cFE3DBoardObject* board = UnknownB90;
-    if (board) {
-        if (UnknownBB0) {
-            int held = gPadCache.GetPad(player)->Buttons;
-            switch (getCursorId(player)) {
-            case 0x175:
-                if (held & 0x2000) {
-                    turnPitch(UnknownB90, 1);
-                } else if (held & 0x1000) {
-                    turnPitch(UnknownB90, -1);
-                } else {
+    if (!UnknownBC4 && !UnknownBBC) {
+        int player = UnknownB3C->Unknown46C;
+        int buttons = getInput(player);
+        cFE3DBoardObject* board = UnknownB90;
+        if (board) {
+            if (UnknownBB0) {
+                int held = gPadCache.GetPad(player)->Buttons;
+                switch (getCursorId(player)) {
+                case 0x175:
+                    if (held & 0x2000) {
+                        turnPitch(UnknownB90, 1);
+                    } else if (held & 0x1000) {
+                        turnPitch(UnknownB90, -1);
+                    } else {
+                        UnknownB90->Unknown2E4 = 0;
+                    }
+                    UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
+                    UnknownB90->Unknown2E0 = 3.1415927f;
+                    UnknownB90->Unknown2B0 = D_002C8040;
+                    UnknownB90->Unknown2D0 = D_002C8030;
+                    break;
+                case 0x174:
+                    if (held & 0x2000) {
+                        turnYaw(UnknownB90, static_cast<tBoardTurn>(1));
+                    } else if (held & 0x1000) {
+                        turnYaw(UnknownB90, static_cast<tBoardTurn>(-1));
+                    } else if (!UnknownB90->Unknown2F4) {
+                        UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
+                    }
                     UnknownB90->Unknown2E4 = 0;
+                    UnknownB90->Unknown2C4 = 1.5707964f;
+                    UnknownB90->Unknown2B0 = D_002C8050;
+                    UnknownB90->Unknown2D0 = D_002C8020;
+                    break;
+                default:
+                    UnknownB90->Unknown2C4 = 1.5707964f;
+                    UnknownB90->Unknown2E0 = 3.1415927f;
+                    UnknownB90->Unknown2E4 = 0;
+                    UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
+                    UnknownB90->Unknown2B0 = D_002C8050;
+                    UnknownB90->Unknown2D0 = D_002C8030;
+                    break;
                 }
-                UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
+            } else {
+                UnknownB90->Unknown2C4 = 1.5707964f;
                 UnknownB90->Unknown2E0 = 3.1415927f;
-                UnknownB90->Unknown2B0 = D_002C8040;
+                UnknownB90->Unknown2E4 = 0;
+                UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
+                UnknownB90->Unknown2F4 = kFalse;
+                UnknownB90->Unknown2B0 = D_002C8050;
                 UnknownB90->Unknown2D0 = D_002C8030;
+            }
+        }
+        if (buttons) {
+            if (!UnknownBB0) {
+                if (buttons & 0x880) {
+                    sayEntry(UnknownB3C->Unknown46C);
+                } else if (buttons & 0x120) {
+                    gpBXAudio->PlayFrontEndSelect();
+                    UnknownB3C->func_00168030();
+                    return 3;
+                } else if (buttons & 0x10) {
+                    gpBXAudio->PlayFrontEndSelect();
+                    UnknownB3C->func_00168030();
+                    changeScreen(7, -1);
+                    UnknownB3C->Unknown4F4 = 1;
+                    return 4;
+                }
+            }
+            switch (getCursorId(player)) {
+            case 0x173:
+                if (buttons & 0x880) {
+                    gpBXAudio->PlayFrontEndSelect();
+                    UnknownB3C->func_00168030();
+                    UnknownB90->storeChoice();
+                    int screen;
+                    int value;
+                    UnknownB3C->getNextScreen(&screen, &value);
+                    changeScreen(screen, value);
+                    if (screen == 3) {
+                        gGameData.saveRecords();
+                        gGameData.applyOptions();
+                    }
+                    UnknownB3C->Unknown4F4 = 1;
+                    return 4;
+                }
+                break;
+            case 0x172:
+                if (buttons & 0x880) {
+                    sayEntry(UnknownB3C->Unknown46C);
+                    changeScreen(6, 0);
+                    UnknownB3C->Unknown4F4 = 1;
+                    return 4;
+                }
+                break;
+            case 0x175:
+                if (buttons & 0x880) {
+                    if (!isChoiceLocked()) {
+                        sayEntry(UnknownB3C->Unknown46C);
+                        gpBXAudio->PlayFrontEndSelect();
+                        if (!UnknownBB0) {
+                            UnknownBA4 = UnknownB90->Outfit;
+                        }
+                        UnknownBB0 = static_cast<tBool>(static_cast<int>((UnknownBB0 ^ 1) != 0));
+                    } else {
+                        gpBXAudio->PlayValueLimit();
+                    }
+                } else if (buttons & 0x120) {
+                    gpBXAudio->PlayFrontEndSelect();
+                    if (!gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownBA4)) {
+                        for (UnknownBA4 = 0; UnknownBA4 < 4; UnknownBA4++) {
+                            if (gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownBA4)) {
+                                break;
+                            }
+                        }
+                    }
+                    if (UnknownBA4 >= 4) {
+                        UnknownBA4 = 0;
+                    }
+                    UnknownB90->Outfit = UnknownBA4;
+                    UnknownB90->storeChoice();
+                    UnknownB90->Unknown340 = 1;
+                    UnknownB90->loadRiderModel();
+                    UnknownBB0 = kFalse;
+                } else if (UnknownBB0 == 1) {
+                    int index = UnknownB90->Outfit;
+                    if (buttons & 0x18000C) {
+                        gpBXAudio->PlayValueChange();
+                    }
+                    if (buttons & 0x80004) {
+                        UnknownBB8 = 0;
+                        index++;
+                        UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
+                    } else if (buttons & 0x100008) {
+                        UnknownBB4 = 0;
+                        index--;
+                        UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
+                    }
+                    if (index >= 4) {
+                        index = 0;
+                    } else if (index < 0) {
+                        index = 3;
+                    }
+                    if (UnknownB90->Outfit != index && UnknownB90) {
+                        UnknownB90->Outfit = index;
+                        UnknownB90->storeChoice();
+                        UnknownB90->Unknown340 = 1;
+                        UnknownB90->loadRiderModel();
+                    }
+                }
                 break;
             case 0x174:
-                if (held & 0x2000) {
-                    turnYaw(UnknownB90, static_cast<tBoardTurn>(1));
-                } else if (held & 0x1000) {
-                    turnYaw(UnknownB90, static_cast<tBoardTurn>(-1));
-                } else if (!UnknownB90->Unknown2F4) {
-                    UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
-                }
-                UnknownB90->Unknown2E4 = 0;
-                UnknownB90->Unknown2C4 = 1.5707964f;
-                UnknownB90->Unknown2B0 = D_002C8050;
-                UnknownB90->Unknown2D0 = D_002C8020;
-                break;
-            default:
-                UnknownB90->Unknown2C4 = 1.5707964f;
-                UnknownB90->Unknown2E0 = 3.1415927f;
-                UnknownB90->Unknown2E4 = 0;
-                UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
-                UnknownB90->Unknown2B0 = D_002C8050;
-                UnknownB90->Unknown2D0 = D_002C8030;
-                break;
-            }
-        } else {
-            UnknownB90->Unknown2C4 = 1.5707964f;
-            UnknownB90->Unknown2E0 = 3.1415927f;
-            UnknownB90->Unknown2E4 = 0;
-            UnknownB90->Unknown2F0 = static_cast<tBoardTurn>(0);
-            UnknownB90->Unknown2F4 = 0;
-            UnknownB90->Unknown2B0 = D_002C8050;
-            UnknownB90->Unknown2D0 = D_002C8030;
-        }
-    }
-    if (!buttons) {
-        return 0;
-    }
-    if (!UnknownBB0) {
-        if (buttons & 0x880) {
-            sayEntry(UnknownB3C->Unknown46C);
-        } else if (buttons & 0x120) {
-            gpBXAudio->PlayFrontEndSelect();
-            UnknownB3C->func_00168030();
-            return 3;
-        } else if (buttons & 0x10) {
-            gpBXAudio->PlayFrontEndSelect();
-            UnknownB3C->func_00168030();
-            changeScreen(7, -1);
-            UnknownB3C->Unknown4F4 = 1;
-            return 4;
-        }
-    }
-    switch (getCursorId(player)) {
-    case 0x173:
-        if (buttons & 0x880) {
-            gpBXAudio->PlayFrontEndSelect();
-            UnknownB3C->func_00168030();
-            UnknownB90->storeChoice();
-            int screen;
-            int value;
-            UnknownB3C->getNextScreen(&screen, &value);
-            changeScreen(screen, value);
-            if (screen == 3) {
-                gGameData.saveRecords();
-                gGameData.applyOptions();
-            }
-            UnknownB3C->Unknown4F4 = 1;
-            return 4;
-        }
-        break;
-    case 0x172:
-        if (buttons & 0x880) {
-            sayEntry(UnknownB3C->Unknown46C);
-            changeScreen(6, 0);
-            UnknownB3C->Unknown4F4 = 1;
-            return 4;
-        }
-        break;
-    case 0x175:
-        if (buttons & 0x880) {
-            if (!isChoiceLocked()) {
-                sayEntry(UnknownB3C->Unknown46C);
-                gpBXAudio->PlayFrontEndSelect();
-                if (!UnknownBB0) {
-                    UnknownBA4 = UnknownB90->Outfit;
-                }
-                UnknownBB0 = static_cast<tBool>(static_cast<int>((UnknownBB0 ^ 1) != 0));
-            } else {
-                gpBXAudio->PlayValueLimit();
-            }
-        } else if (buttons & 0x120) {
-            gpBXAudio->PlayFrontEndSelect();
-            if (!gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownBA4)) {
-                for (UnknownBA4 = 0; UnknownBA4 < 4; UnknownBA4++) {
-                    if (gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownBA4)) {
-                        break;
+                if (buttons & 0x880) {
+                    if (!isChoiceLocked()) {
+                        gpBXAudio->PlayFrontEndSelect();
+                        sayEntry(UnknownB3C->Unknown46C);
+                        if (!UnknownBB0) {
+                            UnknownBA8 = UnknownB90->Board;
+                        }
+                        UnknownBB0 = UnknownBB0 != 1 ? kTrue : kFalse;
+                        cFE3DBoardObject* board = UnknownB90;
+                        board->Unknown2F8 = D_002852F8.Unknown6DC;
+                        board->Unknown2FC = board->Unknown2E0;
+                        board->Unknown2F4 = kTrue;
+                        board->Unknown2F0 = static_cast<tBoardTurn>(1);
+                    } else {
+                        gpBXAudio->PlayValueLimit();
                     }
-                }
-            }
-            if (UnknownBA4 >= 4) {
-                UnknownBA4 = 0;
-            }
-            UnknownB90->Outfit = UnknownBA4;
-            UnknownB90->storeChoice();
-            UnknownB90->Unknown340 = 1;
-            UnknownB90->loadRiderModel();
-            UnknownBB0 = kFalse;
-        } else if (UnknownBB0 == 1) {
-            int index = UnknownB90->Outfit;
-            if (buttons & 0x18000C) {
-                gpBXAudio->PlayValueChange();
-            }
-            if (buttons & 0x80004) {
-                UnknownBB8 = 0;
-                index++;
-                UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
-            } else if (buttons & 0x100008) {
-                UnknownBB4 = 0;
-                index--;
-                UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
-            }
-            if (index >= 4) {
-                index = 0;
-            } else if (index < 0) {
-                index = 3;
-            }
-            if (UnknownB90->Outfit != index && UnknownB90) {
-                UnknownB90->Outfit = index;
-                UnknownB90->storeChoice();
-                UnknownB90->Unknown340 = 1;
-                UnknownB90->loadRiderModel();
-            }
-        }
-        break;
-    case 0x174:
-        if (buttons & 0x880) {
-            if (!isChoiceLocked()) {
-                gpBXAudio->PlayFrontEndSelect();
-                sayEntry(UnknownB3C->Unknown46C);
-                if (!UnknownBB0) {
-                    UnknownBA8 = UnknownB90->Board;
-                }
-                int now = D_002852F8.Unknown6DC;
-                UnknownBB0 = static_cast<tBool>(UnknownBB0 ^ 1);
-                cFE3DBoardObject* board = UnknownB90;
-                board->Unknown2F8 = now;
-                board->Unknown2FC = board->Unknown2E0;
-                board->Unknown2F4 = 1;
-                board->Unknown2F0 = static_cast<tBoardTurn>(1);
-            } else {
-                gpBXAudio->PlayValueLimit();
-            }
-        } else if (buttons & 0x120) {
-            gpBXAudio->PlayFrontEndSelect();
-            if (!gGameData.hasBoard(UnknownB3C->Unknown46C, UnknownBA8)) {
-                for (UnknownBA8 = 0; UnknownBA8 < 11; UnknownBA8++) {
-                    if (gGameData.hasBoard(UnknownB3C->Unknown46C, UnknownBA8)) {
-                        break;
+                } else if (buttons & 0x120) {
+                    gpBXAudio->PlayFrontEndSelect();
+                    if (!gGameData.hasBoard(UnknownB3C->Unknown46C, UnknownBA8)) {
+                        for (UnknownBA8 = 0; UnknownBA8 < 11; UnknownBA8++) {
+                            if (gGameData.hasBoard(UnknownB3C->Unknown46C, UnknownBA8)) {
+                                break;
+                            }
+                        }
                     }
-                }
-            }
-            if (UnknownBA8 >= 11) {
-                UnknownBA8 = 0;
-            }
-            UnknownB90->Board = static_cast<tBoardChoice>(UnknownBA8);
-            UnknownB90->storeChoice();
-            UnknownB90->loadRiderModel();
-            int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
-            UnknownBB0 = kFalse;
-            setText(&UnknownBD4,
-                    reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Board].Unknown00[0]));
-        } else if (UnknownBB0 == 1) {
-            int index = UnknownB90->Board;
-            if (buttons & 0x18000C) {
-                gpBXAudio->PlayValueChange();
-            }
-            if (buttons & 0x80004) {
-                UnknownBB8 = 0;
-                index++;
-                UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
-            } else if (buttons & 0x100008) {
-                UnknownBB4 = 0;
-                index--;
-                UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
-            }
-            if (index >= 11) {
-                index = 0;
-            } else if (index < 0) {
-                index = 10;
-            }
-            if (UnknownB90) {
-                if (UnknownB90->Board != index) {
-                    UnknownB90->Board = static_cast<tBoardChoice>(index);
+                    if (UnknownBA8 >= 11) {
+                        UnknownBA8 = 0;
+                    }
+                    UnknownB90->Board = static_cast<tBoardChoice>(UnknownBA8);
+                    UnknownB90->storeChoice();
                     UnknownB90->loadRiderModel();
+                    int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
+                    UnknownBB0 = kFalse;
+                    setText(&UnknownBD4, reinterpret_cast<const char*>(courseOf(rider, UnknownB90->Board).Unknown00[0]));
+                } else if (UnknownBB0 == 1) {
+                    int index = UnknownB90->Board;
+                    if (buttons & 0x18000C) {
+                        gpBXAudio->PlayValueChange();
+                    }
+                    if (buttons & 0x80004) {
+                        UnknownBB8 = 0;
+                        index++;
+                        UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
+                    } else if (buttons & 0x100008) {
+                        UnknownBB4 = 0;
+                        index--;
+                        UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
+                    }
+                    if (index >= 11) {
+                        index = 0;
+                    } else if (index < 0) {
+                        index = 10;
+                    }
+                    if (UnknownB90) {
+                        if (UnknownB90->Board != index) {
+                            UnknownB90->Board = static_cast<tBoardChoice>(index);
+                            UnknownB90->loadRiderModel();
+                        }
+                        UnknownB90->storeChoice();
+                        int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
+                        setText(&UnknownBD4, reinterpret_cast<const char*>(courseOf(rider, UnknownB90->Board).Unknown00[0]));
+                    }
                 }
-                UnknownB90->storeChoice();
-                int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
-                UnknownBD4.WideLabel = 0;
-                UnknownBD4.Unknown0 =
-                    reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Board].Unknown00[0]);
+                break;
             }
         }
-        break;
     }
     return 0;
 }

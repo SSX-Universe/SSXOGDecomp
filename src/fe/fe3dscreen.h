@@ -336,7 +336,7 @@ public:
     /* 0x2E8 */ int Unknown2E8; // the frame a turn started
     /* 0x2EC */ float Unknown2EC;
     /* 0x2F0 */ tBoardTurn Unknown2F0;
-    /* 0x2F4 */ int Unknown2F4;
+    /* 0x2F4 */ tBool Unknown2F4;
     /* 0x2F8 */ int Unknown2F8;
     /* 0x2FC */ float Unknown2FC;
     /* 0x300 */ t4Vector Unknown300;
