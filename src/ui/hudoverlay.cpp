@@ -50,14 +50,14 @@ static inline int slideTo(int current, int target, int rate)
     return target;
 }
 // Descriptive names (inlines of the original, inferred from the xori tests): the screen of a save overlay that
-// hides the display, and whether the lesson is in its riding state (what setNextState calls 5).
+// hides the display, and whether the lesson is in its riding state.
 static inline bool isHidingScreen(const cSaveOverlay* overlay)
 {
     return overlay->SaveState == SAVE_RUNNING;
 }
 static inline bool isLessonRiding(const cLessonMan* man)
 {
-    return man->State == 5;
+    return man->State == kLessonStatePractice;
 }
 void formatTime(int time, unsigned short* out); // ui/overlayman
 void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
@@ -1329,7 +1329,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         }
     }
     if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->ReplayError &&
-        gApplication.getGame()->Replay->State == 0 && gApplication.getGame()->Replay->ShowError > 0) {
+        gApplication.getGame()->Replay->State == kGameRecording && gApplication.getGame()->Replay->ShowError > 0) {
         cFont* menuFont = gApplication.getGame()->MenuFont;
         float textWidth = menuFont->textExtent(
             LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull), 0, 1.0f);
@@ -1504,7 +1504,7 @@ extern "C" int hudGetReplayOverlay(cScreenOverlay* overlay)
 
 INCLUDE_ASM("ui/hudoverlay", _$_21cHUDScreenOverlayCopy);
 #ifdef SKIP_ASM
-// This file's copy of cScreenOverlay's inline destructor (the table it stores is D_002B6228, that class's). A unit
+// This file's copy of cScreenOverlay's inline destructor (the table it stores is 0x002B6228, that class's). A unit
 // cannot give a destructor a second name, so the copy has a class of its own here, as ui/replayoverlay's does.
 struct cHUDScreenOverlayCopy {
     char Unknown00[0x18];

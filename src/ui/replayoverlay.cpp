@@ -37,7 +37,7 @@ struct cReplayScreenInlines {
     /* 0x04 */ char Unknown04[0x10];
     /* 0x14 */ int SavedFlags;
 };
-// This unit's copy of cBackdropOverlay's inline destructor (the table it stores is D_002B6168, that class's). A unit
+// This unit's copy of cBackdropOverlay's inline destructor (the table it stores is 0x002B6168, that class's). A unit
 // cannot give a destructor a second name, so the copy has a class of its own here.
 class cReplayBackdropCopy : public cScreenOverlay {
 public:

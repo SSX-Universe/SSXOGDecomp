@@ -294,6 +294,7 @@ void cModelsObjNode::render() { renderModels(&gCourseData); }
 
 INCLUDE_ASM("object/objnodes", render__18cLensFlaresObjNode);
 #ifdef SKIP_ASM
+// The lens flares.
 void cLensFlaresObjNode::render() { drawCourseFlares(&gCourseData); }
 #endif
 

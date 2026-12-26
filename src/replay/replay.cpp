@@ -486,8 +486,8 @@ void cReplay::stepFrame(int restart)
             }
         }
         restoreFrame(PlaybackFrame);
-        gApplication.getGame()->OverlayMan->hideOverlay(7, -1);
-        gApplication.getGame()->OverlayMan->hideOverlay(4, -1);
+        gApplication.getGame()->OverlayMan->hideOverlay(kOverlayPopFinish, -1);
+        gApplication.getGame()->OverlayMan->hideOverlay(kOverlayCountdown, -1);
         gApplication.getGame()->AI->resetAllEffects();
         if (AutoReplay && Playlist) {
             int player = AutoPlaylist.getCurrent()->Player;
