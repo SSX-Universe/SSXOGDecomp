@@ -190,7 +190,11 @@ inline void freerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* req)
         req->nextreq->prevreq = req->prevreq;
     }
     if (req == stream->curreq) {
-        stream->curreq = req->nextreq ? req->nextreq : req->prevreq;
+        if (req->nextreq) {
+            stream->curreq = req->nextreq;
+        } else {
+            stream->curreq = req->prevreq;
+        }
     }
     req->active = kRequestFree;
     req->nextreq = stream->freereq;
@@ -616,7 +620,6 @@ extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, in
 
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_cancelrequest);
 #ifdef SKIP_ASM
-// 99.3%: the stream pointer and the next tap number swap registers (s3, s4)
 // Cancels a request. One that is only queued is freed; otherwise it is marked cancelled and the chunks it has
 // already put in the buffer are dropped from every tap.
 extern "C" void STREAM_cancelrequest(int handle, int request)
