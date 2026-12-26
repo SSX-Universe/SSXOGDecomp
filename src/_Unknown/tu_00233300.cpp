@@ -22,49 +22,6 @@ struct RSFSTATE {
 
 INCLUDE_ASM("_Unknown/tu_00233300", SFILTER_rsf);
 #ifdef SKIP_ASM
-inline void rsflinear(RSFSTATE* state, int frames, short* psrc, short* pdst)
-{
-    int i;
-    unsigned int pos0;
-    unsigned int pos1;
-    unsigned int pos2;
-    unsigned int pos3;
-    unsigned int frac0;
-    unsigned int frac1;
-    unsigned int frac2;
-    unsigned int frac3;
-    int index0;
-    int delta0;
-    int delta1;
-    int delta2;
-    int delta3;
-
-    for (i = 0; i < frames; i += 4) {
-        pos0 = state->position;
-        pos1 = state->position + state->step;
-        pos2 = state->position + state->step2;
-        pos3 = state->position + state->step3;
-        frac0 = pos0 & 0xFFFF;
-        frac1 = pos1 & 0xFFFF;
-        frac2 = pos2 & 0xFFFF;
-        frac3 = pos3 & 0xFFFF;
-        index0 = pos0 >> 16;
-        pos1 >>= 16;
-        pos2 >>= 16;
-        pos3 >>= 16;
-        delta0 = psrc[index0 + 1] - psrc[index0];
-        delta1 = psrc[pos1 + 1] - psrc[pos1];
-        delta2 = psrc[pos2 + 1] - psrc[pos2];
-        delta3 = psrc[pos3 + 1] - psrc[pos3];
-        pdst[i] = psrc[index0] + (delta0 * frac0 >> 16);
-        pdst[i + 1] = psrc[pos1] + (delta1 * frac1 >> 16);
-        pdst[i + 2] = psrc[pos2] + (delta2 * frac2 >> 16);
-        pdst[i + 3] = psrc[pos3] + (delta3 * frac3 >> 16);
-        state->position += state->step4;
-    }
-}
-
-// 98.3%: register choice: retail keeps the loop counter in t7, ours in a3
 extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
@@ -123,7 +80,29 @@ extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* ou
     } else {
         state->primed = 1;
     }
-    rsflinear(state, frames, psample, out);
+    for (i = 0; i < frames; i += 4) {
+        unsigned int pos0 = state->position;
+        unsigned int pos1 = state->position + state->step;
+        unsigned int pos2 = state->position + state->step2;
+        unsigned int pos3 = state->position + state->step3;
+        unsigned int frac0 = pos0 & 0xFFFF;
+        unsigned int frac1 = pos1 & 0xFFFF;
+        unsigned int frac2 = pos2 & 0xFFFF;
+        unsigned int frac3 = pos3 & 0xFFFF;
+        int index0 = pos0 >> 16;
+        pos1 >>= 16;
+        pos2 >>= 16;
+        pos3 >>= 16;
+        int delta0 = psample[index0 + 1] - psample[index0];
+        int delta1 = psample[pos1 + 1] - psample[pos1];
+        int delta2 = psample[pos2 + 1] - psample[pos2];
+        int delta3 = psample[pos3 + 1] - psample[pos3];
+        out[i] = psample[index0] + (delta0 * frac0 >> 16);
+        out[i + 1] = psample[pos1] + (delta1 * frac1 >> 16);
+        out[i + 2] = psample[pos2] + (delta2 * frac2 >> 16);
+        out[i + 3] = psample[pos3] + (delta3 * frac3 >> 16);
+        state->position += state->step4;
+    }
     for (i = 0; i < state->taps; i++) {
         state->history[i] = psample[(state->position >> 16) + i - state->back];
     }
