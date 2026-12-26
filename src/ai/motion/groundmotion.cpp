@@ -66,8 +66,8 @@ float cGroundMotion::getSnowForce(const tSurfData* surface, float depth, float d
 
 #ifdef SKIP_ASM
 // Descriptive name: the smaller of the two, taken to be a min helper of the original. With the comparison written in
-// getBoostForce it matches less (99.2% as an if, 96.5% as a conditional, against 99.9%).
-static inline float least(float a, float b)
+// getBoostForce it matches less, and so does one that takes values.
+static inline float least(const float& a, const float& b)
 {
     return !(a < b) ? b : a;
 }
@@ -75,7 +75,6 @@ static inline float least(float a, float b)
 
 INCLUDE_ASM("ai/motion/groundmotion", getBoostForce__13cGroundMotionPC9tSurfData);
 #ifdef SKIP_ASM
-// 98.1%: retail keeps the boarder's pointer in a second register from the speed boost on.
 // The push of the rider's boost and of his carving, towards the speed the surface lets him reach.
 float cGroundMotion::getBoostForce(const tSurfData* surface)
 {
@@ -94,8 +93,6 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
         float least = aim * 5.5f;
         if (drive < least) {
             drive = least;
-        } else {
-            drive = drive;
         }
     }
     if (drive > 0.0f) {

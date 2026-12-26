@@ -960,7 +960,6 @@ void tFE3DModule::goForward()
 
 INCLUDE_ASM("fe/fe3dmodule", getNextScreen__11tFE3DModulePiT1);
 #ifdef SKIP_ASM
-// 96.1%: checked against the assembly; retail loads D_0027BC04 through lui and shares the last store otherwise
 // Which screen comes after this one, and for which player.
 void tFE3DModule::getNextScreen(int* screen, int* value)
 {
@@ -970,11 +969,7 @@ void tFE3DModule::getNextScreen(int* screen, int* value)
         *screen = 2;
         break;
     case 2:
-        if (D_0027BC04[0] != 1 && gPadCache.GetPad(1)->Connected) {
-            *screen = 9;
-        } else {
-            *screen = 4;
-        }
+        *screen = D_0027BC04[0] != 1 && gPadCache.GetPad(1)->Connected ? 9 : 4;
         break;
     case 9:
         *screen = 4;
@@ -988,6 +983,7 @@ void tFE3DModule::getNextScreen(int* screen, int* value)
             *screen = 4;
             *value = 1;
         } else {
+            ASSERT(Unknown46C != 3);
             *screen = 3;
             *value = 0;
         }

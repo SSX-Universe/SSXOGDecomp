@@ -143,7 +143,7 @@ void cBoarderSphereTree::Update()
     Spheres[17].Center = middle + direction * -45.0f;
     ASSERT(Spheres[17].Center.w() == 1.0f);
     for (int i = 0; i < Count; i++) {
-        ASSERT(Spheres[i].Center.elements()[3] == 1.0f);
+        ASSERT(Spheres[i].Center.Vector.W == 1.0f);
     }
 }
 #endif

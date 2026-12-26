@@ -305,8 +305,6 @@ void cSpinControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/spincontrol", update__12cSpinControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 99.4%: differing rows checked against the assembly; float registers in floatToInt and in the decay of the four
-// ends, whose last two stores are swapped (4 bytes long).
 // Spins and flips the rider by the sticks, and brings him round to land when they are let go.
 void cSpinControl::update(const tControlCmd& cmd)
 {
@@ -324,11 +322,11 @@ void cSpinControl::update(const tControlCmd& cmd)
     SpinAngle += SpinSpeed * time;
     FlipAngle += FlipSpeed * time;
     if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-        getScoring()->evSpin(EA::Math::floatToInt(-SpinAngle * 57.2957764f));
+        getScoring()->evSpin(static_cast<int>(-SpinAngle * 57.2957764f));
     } else {
-        getScoring()->evSpin(EA::Math::floatToInt(SpinAngle * 57.2957764f));
+        getScoring()->evSpin(static_cast<int>(SpinAngle * 57.2957764f));
     }
-    getScoring()->evFlip(EA::Math::floatToInt(FlipAngle * 57.2957764f));
+    getScoring()->evFlip(static_cast<int>(FlipAngle * 57.2957764f));
 
     const tSpinCmdView& stick = reinterpret_cast<const tSpinCmdView&>(cmd);
     float spin = stick.getSpin();
@@ -423,10 +421,10 @@ void cSpinControl::update(const tControlCmd& cmd)
     }
 
     float decay = Entry->Stats[kAbility_Spin] * 0.00201433897f * (1.0f / 255.0f) + 0.99301171f;
-    cSpinControlState::MinSpinSpeed *= decay;
-    cSpinControlState::MaxSpinSpeed *= decay;
     cSpinControlState::MinFlipSpeed *= decay;
     cSpinControlState::MaxFlipSpeed *= decay;
+    cSpinControlState::MinSpinSpeed *= decay;
+    cSpinControlState::MaxSpinSpeed *= decay;
     keepTurning(cSpinControlState::MinSpinSpeed, cSpinControlState::MaxSpinSpeed, cSpinControlState::LeastSpinSpeed);
     keepTurning(cSpinControlState::MinFlipSpeed, cSpinControlState::MaxFlipSpeed, LeastFlipSpeed);
     SpinSpeed = bracket(cSpinControlState::MinSpinSpeed, SpinSpeed, cSpinControlState::MaxSpinSpeed);

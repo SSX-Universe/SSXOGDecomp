@@ -214,20 +214,31 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 #ifdef SKIP_ASM
-// 85.9%: checked against the assembly; the same store; retail reads the second object's index and the two slots twice.
-// Gives one object the texture of another's model.
 // Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack; the empty
-// constructors are there for that: without them the compiler keeps a pair in one register.
+// constructors are there for that: without them the compiler keeps a pair in one register. That an address is a union
+// with an int is seen in the loads retail makes again after each store.
 struct tObjectPair {
     tObjectPair() {}
     cFE3DObject* First;
     cFE3DObject* Second;
 };
+union tModelAddress {
+    int Value;
+    char* Pointer;
+};
 struct tAddressPair {
     tAddressPair() {}
-    char* First;
-    char* Second;
+    tModelAddress First;
+    tModelAddress Second;
 };
+
+static inline tObjectPair objectsOf(cFE3DScreen* screen, int first, int second)
+{
+    tObjectPair pair;
+    pair.First = screen->findObject(first);
+    pair.Second = screen->findObject(second);
+    return pair;
+}
 
 static inline char* modelOfObject(cFE3DObject* object)
 {
@@ -236,48 +247,49 @@ static inline char* modelOfObject(cFE3DObject* object)
                                      + index * 8);
 }
 
-static inline tObjectPair objectsOf(cFE3DScreen* screen, int from, int to)
-{
-    tObjectPair pair;
-    pair.First = screen->findObject(from);
-    pair.Second = screen->findObject(to);
-    return pair;
-}
-
 static inline tAddressPair modelsOf(const tObjectPair& objects)
 {
+    ASSERT(objects.First);
     ASSERT(objects.First->Instance);
+    ASSERT(objects.First->Instance->UnknownCC);
+    ASSERT(objects.Second);
+    ASSERT(objects.Second->Instance);
+    ASSERT(objects.Second->Instance->UnknownCC);
     tAddressPair pair;
-    pair.First = modelOfObject(objects.First);
-    pair.Second = modelOfObject(objects.Second);
+    pair.First.Pointer = modelOfObject(objects.First);
+    pair.Second.Pointer = modelOfObject(objects.Second);
     return pair;
 }
 
 static inline tAddressPair materialSlotsOf(const tAddressPair& models)
 {
     tAddressPair pair;
-    pair.First = models.First + 0x24;
-    pair.Second = models.Second + 0x24;
+    pair.First.Pointer = models.First.Pointer + 0x24;
+    pair.Second.Pointer = models.Second.Pointer + 0x24;
     return pair;
 }
 
 static inline tAddressPair materialsOf(const tAddressPair& slots)
 {
-    ASSERT(slots.First);
-    ASSERT(slots.Second);
+    // Retail reads both for the assertions and then again for use.
+    const volatile int& first = slots.First.Value;
+    const volatile int& second = slots.Second.Value;
+    ASSERT(first);
+    ASSERT(second);
     tAddressPair pair;
-    pair.First = *reinterpret_cast<char**>(slots.First);
-    pair.Second = *reinterpret_cast<char**>(slots.Second);
+    pair.First.Pointer = *reinterpret_cast<char**>(slots.First.Pointer);
+    pair.Second.Pointer = *reinterpret_cast<char**>(slots.Second.Pointer);
     return pair;
 }
 
+// Gives one object the texture of another's model.
 extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 {
     tObjectPair objects = objectsOf(screen, from, to);
     tAddressPair models = modelsOf(objects);
     tAddressPair slots = materialSlotsOf(models);
     tAddressPair materials = materialsOf(slots);
-    *reinterpret_cast<int*>(materials.Second + 0x24) = *reinterpret_cast<int*>(materials.First + 0x24);
+    *reinterpret_cast<int*>(materials.Second.Pointer + 0x24) = *reinterpret_cast<int*>(materials.First.Pointer + 0x24);
 }
 #endif
 

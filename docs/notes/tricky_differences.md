@@ -994,3 +994,14 @@ these first when a ported function is a near-match.
      on one side and untyped ones on the other (`SNDBANKI_playtimbre`), an `unsigned short *` for the output (`UNDXT_decode`).
 285. **Unrolled steps with a local of their own each** (`MIXI_combfilter`), or one local holding several values in turn (`REAL_vsprintf`,
      `SNDSTRMI_create`), and a loop entered in its middle (`UNHUFF_decode`).
+286. **States of their own type**: the memory card's state is an enum, the running, widescreen, flipped and filter flags are `tBool`, so
+     that a store to an `int` beside them doesn't force another read (`cPS2MemCard::Update`, `cUVScrollNode`, `updateTurn`). A value
+     that retail reads again although nothing was stored is `volatile` (`cUnknown216900`'s Unknown44).
+287. **Assertions whose constant survives**: `ASSERT(State != 1)` leaves its 1 in the early return's delay slot (the animation bank
+     loaders); one after each allocation (`loadCourse`), one on the kind inside a texture getter (`cSnowPuffs::render`).
+288. **Setters and accessors of other classes in line**: `setSaveSize`, `setLoadFileType`, the light matrices, `setColumnWidth`, the
+     graphics manager's colour and brightness. `t4Matrix::translate` checks that its vector is a point (w is 1).
+289. **References instead of pointers for vectors** (`func_001BD328`, `setLightMats`, `listGroupsNear`), pairs passed by value through the
+     stack (`copyObjectTexture`), and speech functions that return `iSPCH_AddEvent`'s result (`SayTrick`).
+290. Two of our functions behaved wrongly until they matched: `startLoadBlocks` skipped loading the riders when the start speech was
+     absent, and `setupAnimation` had wrong clip offsets. A partial function that passes `compare_run.py` isn't proven.

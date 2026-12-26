@@ -196,32 +196,28 @@ void cAI::init()
 
 INCLUDE_ASM("ai/ai", InitPlayers__3cAI);
 #ifdef SKIP_ASM
-// 96.1%: checked against the assembly; the order in which the member addresses are kept on the stack, and one load of the player count
 void cAI::InitPlayers()
 {
     NumberOfPlayersAllocated = NumberOfComputersAllocated = NumberOfExtraPlayers = NumberOfRidersAllocated = 0;
     for (int i = 0; i < 4; i++) {
         Inputs[i] = new ("Controller", 0) cInput;
     }
-    int i = 0;
-    if (i < raceSettings(gGameData).Race.Count) {
-        do {
-            tRaceRider* rider = &D_0027B810.Riders[i];
-            if (rider->Pad < 0) {
-                ASSERT(rider->Pad < 4);
-                ASSERT(NumberOfComputersAllocated < 6);
-                Computers[NumberOfComputersAllocated] = new ("Computer", 0x80000000) cComputer(kBucket_Riders);
-                Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
-                Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
-            } else {
-                setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
-                Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
-                Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
-                Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
-                Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
-            }
-            i++;
-        } while (i < raceSettings(gGameData).Race.Count);
+    tRaceSettings* race = &raceSettings(gGameData).Race;
+    for (int i = 0; i < race->Count; i++) {
+        tRaceRider* rider = &race->Riders[i];
+        ASSERT(rider->Pad < 4);
+        if (rider->Pad < 0) {
+            ASSERT(NumberOfComputersAllocated < 6);
+            Computers[NumberOfComputersAllocated] = new ("Computer", 0x80000000) cComputer(kBucket_Riders);
+            Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
+        } else {
+            setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
+            Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
+            Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
+            Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
+        }
     }
     ASSERT(NumberOfRidersAllocated);
     AsyncFile1.open("data/char/texps2.big", 0x10);

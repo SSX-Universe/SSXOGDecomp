@@ -3458,7 +3458,6 @@ void cCameraTrack::seek(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", advance__12cCameraTrackUi);
 #ifdef SKIP_ASM
-// 90.7%: checked against the assembly; registers, and one unused constant in a delay slot
 // Moves to the next entry once its tick is reached.
 int cCameraTrack::advance(unsigned int tick)
 {
@@ -3466,6 +3465,7 @@ int cCameraTrack::advance(unsigned int tick)
         if (Count <= 0 || Current + 1 >= Count) {
             return 0;
         }
+        ASSERT(Current != -1);
         if (!(tick < Entries[Current + 1].Tick)) {
             Current++;
             return 1;

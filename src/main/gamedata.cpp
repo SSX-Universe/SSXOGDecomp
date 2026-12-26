@@ -109,8 +109,6 @@ void cGameData::init()
 
 INCLUDE_ASM("main/gamedata", shuffleTips__9cGameData);
 #ifdef SKIP_ASM
-// 98.70%: differing rows checked against the assembly; the behaviour is the same; retail keeps one more saved register (frame 0x90,
-// ours 0x80), so the constants sit in other registers
 void cGameData::shuffleTips()
 {
     gTips[0].Text = getTextOf(&D_002852F8, 0x1EB);
@@ -323,10 +321,12 @@ void cGameData::shuffleTips()
     gTips[69].Text = getTextOf(&D_002852F8, 0x1F4);
     gTips[69].Mask = 0x44;
     gTips[69].Order = BXrand();
+    int* order = &gTips[69].Order;
     func_0025A770(gTips, 70, sizeof(tTip),
                   reinterpret_cast<int (*)(const void*, const void*)>(compareTips));
     for (int i = 69; i >= 0; i--) {
-        gTips[i].Order = 0;
+        *order = 0;
+        order -= 3;
     }
 }
 #endif
@@ -377,7 +377,6 @@ const unsigned short* cGameData::getNextTip()
 
 INCLUDE_ASM("main/gamedata", clearAllNew__9cGameData);
 #ifdef SKIP_ASM
-// 98.30%: checked against the assembly; the behaviour is the same; register choice in the first loop only
 void cGameData::clearAllNew()
 {
     Circuit.restartHeats();
@@ -385,10 +384,13 @@ void cGameData::clearAllNew()
     if (Roster.Mode == 4 || Roster.Mode == 5) {
         int i = 0;
         do {
-            if (Slots[i].Index >= 0 && Slots[i].Career->Unknown00 > 0) {
-                Unknown1670 = 8;
-                initStatPoints();
-                break;
+            if (Slots[i].Index >= 0) {
+                ASSERT(Slots[i].Career);
+                if (Slots[i].Career->Unknown00 > 0) {
+                    Unknown1670 = 8;
+                    initStatPoints();
+                    break;
+                }
             }
         } while (++i < 4);
     }

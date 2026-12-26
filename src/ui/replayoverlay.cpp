@@ -787,7 +787,6 @@ void cReplayControlOverlay::renderBack()
 
 INCLUDE_ASM("ui/replayoverlay", drawStateText__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 98.0%: registers of the rider name's position, and retail loads the marked text's font earlier.
 // The panel's texts: the title, the camera's and the rider's names, the message and the prompts.
 void cReplayControlOverlay::drawStateText()
 {
@@ -852,15 +851,15 @@ void cReplayControlOverlay::drawStateText()
         int rider = 0;
         getReplayCamera(&a, &b, &c, &d, &rider);
         ASSERT(rider >= 0 && rider < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Unknown8C);
-        const char* data = reinterpret_cast<const char*>(&gGameData);
-        data += rider * 0x68;
-        const char* name = data + 0x1280;
-        float right = PanelRight - 36.0f;
-        MessageFont->text(right - MessageFont->textExtent(name, 0, 1.0f), y, name);
+        const char* name = gGameData.getRoster()->Players[rider].Name;
+        x = PanelRight - 36.0f;
+        MessageFont->text(x - MessageFont->textExtent(name, 0, 1.0f), y, name);
     }
     if (Marking) {
+        const char* text = D_002C5390;
         gShapeRenderer.setColour(1.0f, 1.0f, 0.0f, 0.0f);
-        D_002852F8.getGame()->TitleFont->textShadowed(PanelLeft + Unknown104 - 80.0f, PanelTop - 38.0f, D_002C5390);
+        cGame* game = D_002852F8.getGame();
+        game->TitleFont->textShadowed(PanelLeft + Unknown104 - 80.0f, PanelTop - 38.0f, text);
     }
     if (MessageAlpha > 0.0f) {
         gShapeRenderer.setColour(MessageAlpha, 1.0f, 0.0f, 0.0f);
@@ -897,7 +896,12 @@ void cReplayControlOverlay::drawStateText()
 
 INCLUDE_ASM("ui/replayoverlay", drawTimelineMarks__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 98.6%: checked against the assembly; registers and order around the colours' first stores and the marked part
+// Descriptive name: raises a value to a lower limit.
+static inline void raiseTo(int& value, int limit)
+{
+    value = limit < value ? value : limit;
+}
+
 // The panel's close view of the recording: the kept slots, the marked part, the camera cuts, the frames and where the
 // replay is.
 void cReplayControlOverlay::drawTimelineMarks()
@@ -970,9 +974,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         int from = MarkStartTick;
         int to = first + ViewTicks;
         int tick = D_002852F8.getGame()->Replay->PlaybackTick;
-        if (first > from) {
-            from = first;
-        }
+        raiseTo(from, first);
         if (tick < to) {
             to = tick;
         }
@@ -1041,7 +1043,6 @@ void cReplayControlOverlay::showMessage(int value)
 
 INCLUDE_ASM("ui/replayoverlay", drawTimeline__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 99.3%: checked against the assembly; the delay slot of the first drawLine
 // The panel's view of the whole recording: the camera cuts, the kept slots, the marked part and where the replay is.
 void cReplayControlOverlay::drawTimeline()
 {
@@ -1080,8 +1081,7 @@ void cReplayControlOverlay::drawTimeline()
             }
             float x = left + tick / total * 409.6f;
             gShapeRenderer.drawLine(x, y - 6.0f, x, y);
-            x += 1.0f;
-            gShapeRenderer.drawLine(x, y - 6.0f, x, y);
+            gShapeRenderer.drawLine(x + 1.0f, y - 6.0f, x + 1.0f, y);
         }
     }
     gShapeRenderer.setColour(green);

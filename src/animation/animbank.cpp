@@ -1006,8 +1006,6 @@ void cBoarderSequence::release()
 
 INCLUDE_ASM("animation/animbank", advanceClipState);
 #ifdef SKIP_ASM
-// 96.06%: differing rows checked against the assembly; the behaviour is the same; retail keeps 30.0f in a saved register over the
-// loop
 extern "C" void advanceClipState(cBoarderSequence* state, float weight)
 {
     if (state->IsLooping != 0) {
@@ -1022,7 +1020,8 @@ extern "C" void advanceClipState(cBoarderSequence* state, float weight)
     }
     CLEAR_CLIP_EVENTS(state->Flags);
     for (int i = 0; i < state->Count; i++) {
-        float step = weight * state->FrameRateFactor * 30.0f / 60.0f;
+        float rate = 30.0f;
+        float step = weight * state->FrameRateFactor * rate / 60.0f;
         float next = state->Frames[i] + step;
         if (i == 0) {
             collectClipEvents(&state->Flags, state->Anims[0], state->Frames[0], next);
@@ -1083,10 +1082,10 @@ extern "C" void advanceClipState(cBoarderSequence* state, float weight)
                 state->Frames[i] = static_cast<float>(state->HoldFrame);
             }
             if (state->Frames[i] < 0.0f) {
+                state->Frames[i] = 0.0f;
                 if (state->IsLooping == 0) {
                     state->HasExpired = 1;
                 }
-                state->Frames[i] = 0.0f;
             }
         }
     }

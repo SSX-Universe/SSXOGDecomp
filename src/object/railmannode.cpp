@@ -1124,8 +1124,6 @@ void cZBoostNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/railmannode", __13cUVScrollNodeiiP15tInstanceRecordP17tMakeUVScrollData);
 #ifdef SKIP_ASM
-// 97.6%: differing rows checked against the assembly; the behaviour is the same; the stores to 0x44, 0x48 and 0x60 and two loads
-// from the data come in another order
 cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* inst, tMakeUVScrollData* data)
     : cControllerNode(bucket, type, inst)
 {
@@ -1134,11 +1132,11 @@ cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* 
     UVOffset.Vector.X = 0;
     UVOffset.Vector.Y = 0;
     TimeOn = data->TimeOn;
-    StateUnknown1C = 1;
+    StateUnknown1C = kTrue;
     TimeOff = data->TimeOff;
     StateUnknown18 = 0;
-    StateUnknown08 = data->Type;
     NumContexts = 0;
+    StateUnknown08 = data->Type;
     readScrollData();
     Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
 }
@@ -1192,7 +1190,7 @@ void cUVScrollNode::update()
         if (TimeOn <= StateUnknown18) {
             StateUnknown18 = 0.0f;
             if (TimeOff > 0.0f) {
-                StateUnknown1C = 0;
+                StateUnknown1C = kFalse;
             }
             on = StateUnknown1C;
             if (StateUnknown08 == 1 || StateUnknown08 == 2) {
@@ -1232,7 +1230,7 @@ void cUVScrollNode::update()
     } else if (TimeOff <= StateUnknown18) {
         StateUnknown18 = 0.0f;
         if (TimeOn > 0.0f) {
-            StateUnknown1C = 1;
+            StateUnknown1C = kTrue;
         }
     }
 }

@@ -733,8 +733,6 @@ void cBXAudio::LoadBoardPrograms()
 
 INCLUDE_ASM("sound/bxaudio", InGameInit__8cBXAudio);
 #ifdef SKIP_ASM
-// 99.40%: checked against the assembly; the behaviour is the same; a delay slot in the lower-casing loops and the
-// order of the two counts in the skip loops
 // Starts a course's sound: its speech channels, its banks and its music.
 void cBXAudio::InGameInit()
 {
@@ -763,8 +761,13 @@ void cBXAudio::InGameInit()
     char course[0x40];
     int courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
     libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.ModelNames, courseNumber));
-    for (char* p = course; *p; length++, p++) {
-        *p = toUpper(*p);
+    if (course[0]) {
+        char* p = course;
+        do {
+            *p = toUpper(*p);
+            length++;
+            p++;
+        } while (*p);
     }
     SetSectionSongs(course);
     D_002852F8.getGame()->DebugMenu->SoundMenu.fillSongList();
