@@ -503,7 +503,6 @@ void tUnknown1EBC68::buildPackets(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleModel__14tUnknown1EBC68PCf);
 #ifdef SKIP_ASM
-// 93.3%: the same steps; retail keeps the vertex loops' pointer and count in other registers
 void tUnknown1EBC68::scaleModel(const float* pscale)
 {
     float scale = *pscale;
@@ -518,7 +517,6 @@ void tUnknown1EBC68::scaleModel(const float* pscale)
     for (int i = 0; i < Header->NumEntries; i++) {
         entries[i].relocateAndScale(reinterpret_cast<int>(Base), scale);
     }
-    float* normal = reinterpret_cast<float*>(Normals);
     for (int j = 0; j < Header->NumPositions; j++) {
         float* position = reinterpret_cast<float*>(Positions + j * 0x20 + 0x14);
         position[0] *= scale;
@@ -526,10 +524,10 @@ void tUnknown1EBC68::scaleModel(const float* pscale)
         position[2] *= scale;
     }
     for (int k = 0; k < Header->NumNormals; k++) {
+        float* normal = reinterpret_cast<float*>(Normals) + k * 4;
         normal[0] *= scale;
         normal[1] *= scale;
         normal[2] *= scale;
-        normal += 4;
     }
 }
 #endif
