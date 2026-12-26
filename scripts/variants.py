@@ -17,7 +17,7 @@ From Python (run in scripts/ or with it on the path):
     f = Function("util/discfilesys", "findDiscFileIndex__FPCciPi")   # f.body is the function's block in the source
     f.costs({"name": f.edit([(old, new)]), ...})                     # {name: (differing, too many)}; (9999, why) if it fails
     f.show(text)                                                     # the rows that differ
-    f.evolve(mutate, seconds)                                        # mutate(text, random) returns another text or None
+    f.evolve(mutate, seconds)                                        # mutate(function's text, random) returns another or None
 40 forms go into one source file as members of a derived class, with what the unit defines before the function; only
 the functions of the unit that later ones could inline are kept. A form whose helpers (what stands before the function
 in its block) differ is compiled apart from the others."""
@@ -142,6 +142,14 @@ class Function:
     def batch(self, forms):
         if not forms:
             return []
+        if re.match(r"__\d|_\$_", self.symbol):    # a constructor or destructor can't have another name
+            out = []
+            for name, body in forms:
+                try:
+                    out.append((name, self.cost(self.code(body))))
+                except ValueError as e:
+                    out.append((name, (FAILED, str(e)[-300:])))
+            return out
         parts = [self.split(b) for _, b in forms]
         text, ranges = self.before + parts[0][0], []
         head = parts[0][1]
@@ -156,7 +164,7 @@ class Function:
             at = text.count("\n") + 1
             text += function.replace(self.key, ("V_::" if self.cls else "") + "v%d_(" % i, 1)
             ranges.append((at, text.count("\n") + 1))
-        run, obj, d = self.run(text + "#endif\n")
+        run, obj, d = self.run(text + "#endif\n", ["-fno-access-control"])  # private members of the base
         try:
             if run.returncode:
                 if len(forms) == 1:
@@ -217,7 +225,8 @@ class Function:
             for _ in range(population * 4):
                 text = r.choice(kept)[1]
                 for _ in range(r.choice((1, 1, 1, 2, 2, 3, 4) if stale < 4 else (2, 3, 4, 6, 8))):
-                    text = mutate(text, r) or text
+                    before, function = self.split(text)
+                    text = before + (mutate(function, r) or function)
                 if text not in seen:
                     seen.add(text)
                     forms[len(forms)] = text
