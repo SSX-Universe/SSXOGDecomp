@@ -53,7 +53,7 @@ struct t3Matrix {
         M[2][1] = 0.0f;
         M[2][2] = 1.0f;
     }
-    // The product in the order (a * b) * v = b * (a * v). In this game it is a copy multiplied in place.
+    // The product: (a * b) * v = a * (b * v), as t4Matrix's. In this game it is a copy multiplied in place.
     inline t3Matrix operator*(const t3Matrix& o) const;
     // Multiplies in place: *this = *this * o (SSX 3's name and body, like the four below).
     t3Matrix& operator*=(const t3Matrix& o)
@@ -79,7 +79,7 @@ struct t3Matrix {
         r.Vector.Z = M[0][2] * v.Vector.X + M[1][2] * v.Vector.Y + M[2][2] * v.Vector.Z;
         return r;
     }
-    // Rotation by angle radians about axis.
+    // Rotation by angle radians about axis, clockwise as t4Matrix's: the other way than tquat's.
     void setRotation(const t3Vector& axis, float angle)
     {
         float s;

@@ -116,8 +116,8 @@ struct __attribute__((aligned(16))) t4Matrix {
         return result;
     }
 
-    // Puts other in front, in place: this matrix becomes other * this (not this * other). SSX 3's has no noreorder
-    // block, and Tricky gives no reason to add one: of its in-place products only one is followed by a jump.
+    // The same product in place: this matrix becomes this * other, so other acts on a vector first. SSX 3's has no
+    // noreorder block, and Tricky gives no reason to add one: of its in-place products only one is followed by a jump.
     void operator*=(const t4Matrix& other)
     {
         asm volatile("lqc2 $vf4, 0x0(%0)\n"
@@ -176,10 +176,12 @@ struct __attribute__((aligned(16))) t4Matrix {
                      : "memory");
     }
 
-    // SSX 3's rotations. In line in func_00202B00 (setRotation, rotate) and func_00205E98 (setRotation, preRotate).
+    // SSX 3's rotations, angles in radians. With right-handed axes they turn a vector clockwise, seen with the axis
+    // pointing at the viewer: the other way than tquat's rotation by the same axis and angle (tquat::rotate, then
+    // tquat::matrix).
     void setRotation(const t4Vector& axis, float angle);
-    void rotate(const t4Vector& axis, float angle);
-    void preRotate(const t4Vector& axis, float angle); // keeps the translation
+    void rotate(const t4Vector& axis, float angle);    // turns before this matrix acts: this * rotation
+    void preRotate(const t4Vector& axis, float angle); // turns after it, about its own position: the translation stays
 
     // The translation, by value (SSX 3's; in line in cPS2GraphicsMan::RenderModel).
     t4Vector getOffset() const
@@ -334,7 +336,8 @@ inline t4Vector operator*(const t4Matrix& m, const t4Vector& v)
     return result;
 }
 
-// SSX 3's (from its bxshadow.cpp): v times the matrix's columns, worked out one number at a time.
+// SSX 3's (from its bxshadow.cpp): each number is the dot product of v with a row, so this is m's transpose times v, where
+// operator* is m times v. For a rotation that is the way back.
 inline t4Vector transform(const t4Matrix& m, const t4Vector& v)
 {
     t4Vector result;
