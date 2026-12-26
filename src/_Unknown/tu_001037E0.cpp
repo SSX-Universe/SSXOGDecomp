@@ -155,14 +155,14 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     case 2:
     case 4: {
         int computers[6];
-        int players[6];
+        int players[4];
         int numComputers = 0;
         int numPlayers = 0;
         for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
-            if (ai.Boarders[order[i]]->Driver) {
-                players[numPlayers++] = order[i];
-            } else {
+            if (!ai.Boarders[order[i]]->Driver) {
                 computers[numComputers++] = order[i];
+            } else {
+                players[numPlayers++] = order[i];
             }
         }
         int player = 0;
