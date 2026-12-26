@@ -40,16 +40,25 @@ struct tScriptPose {
     /* 0x34 */ char Unknown34[0xC];
 };
 
+// Descriptive names (SSX Tricky's): what tMakeDeadData asks for.
+enum tMakeDeadType {
+    kMakeDead_Remove = 0, // ends its node, and the instance is as it started
+    kMakeDead_Expire = 1,
+    kMakeDead_Dead = 2, // out of use for good (cDeadNode)
+    kMakeDead_DeadAndStopped = 3
+};
+
 // What a script asks for to take an instance out of the world or put it back (SSX 3 name). Tricky has the
 // type at 0xC.
 struct tMakeDeadData {
     /* 0x00 */ char Unknown00[0x8];
-    /* 0x08 */ int Type;
+    /* 0x08 */ int Type; // a tMakeDeadType
 };
 
 struct tMeshQuadRecord;
 
 #include "object/instanceid.h"
+#include "object/nodesignals.h"
 
 // One mesh of a model. Size 0x18. Tricky's layout, not checked here.
 struct tModelMesh {
@@ -75,6 +84,23 @@ struct tModelRecord {
     /* 0x18 */ t3Vector Scale; // the scale of the packed vertices
 };
 
+// Descriptive names (SSX Tricky's): bits of tInstanceRecord::m_iFlags. The low half is the state while the course is
+// played, the high half the one it starts with.
+enum tInstanceFlags {
+    INST_DRAWN_BY_COURSE = 0x2, // drawn with the other models of its group
+    INST_DRAWN_BY_NODE = 0x4,   // drawn by the node that drives it
+    INST_CAN_BE_HIT = 0x20,
+    INST_HIT_BY_NODE = 0x40,   // set in place of it when the node looks for the hits
+    INST_SOLID = 0x80,         // it pushes back a rider who hits it
+    INST_COLLISION = 0xF0,     // all the bits about hits
+    INST_GROUP_ACTIVE = 0x100, // its group is near a rider
+    INST_FIRST_FENCE = 0x200,  // the wave of a hit fence doesn't go past it
+    INST_LAST_FENCE = 0x400,
+    INST_STOPPED = 0x800,          // its emitters give nothing, and its spline path ends
+    INST_START_SHIFT = 16,         // moves the high half to the low one
+    INST_START_FLAGS = 0xFFFF0000, // the high half
+};
+
 // A world instance, as far as the controller nodes use it (the SSX 3 decomp's tInstanceRecord). Checked here:
 // m_iFlags at 0xE8 and m_pActiveNode at 0x100 (Tricky has the node at 0xE4). Everything else is Tricky's
 // layout up to 0xE4 and unknown after the flags.
@@ -95,7 +121,7 @@ struct tInstanceRecord {
     /* 0xCC */ int UnknownCC;
     /* 0xD0 */ t3Vector m_fvMin; // the bounding box
     /* 0xDC */ t3Vector m_fvMax;
-    /* 0xE8 */ int m_iFlags;
+    /* 0xE8 */ int m_iFlags; // tInstanceFlags
     // 0xEC to 0xF7 are SSX Tricky's members, not checked in this game.
     /* 0xEC */ struct tInstanceScripts* Scripts; // descriptive name
     union {

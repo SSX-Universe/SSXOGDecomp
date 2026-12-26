@@ -162,7 +162,7 @@ struct tMakeRollerData;
 // cBoostNode, cUVScrollTexFlipNode from cUVScrollNode). Only what decompiled code uses is declared.
 
 // A roller node's saved state. Size 0x90.
-class cRollerNodeState : public cReplayRecordHeader { // size 0x90, marker 0xDEADBF05 when written
+class cRollerNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float StateUnknown08;
     /* 0x0C */ float Mass;             // PSP name
@@ -262,7 +262,7 @@ struct tRailNodeRail {
     /* 0x2 */ unsigned short Rail; // its id
 };
 
-class cRailNodeState : public cReplayRecordHeader { // size 0x14, marker 0xDEADBF13 when written
+class cRailNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ tRailNodeRail StateRail;
     /* 0x0C */ int StateTime; // timer ticks until it expires
@@ -292,7 +292,7 @@ public:
 };
 
 // A boost node's saved state. Size 0x40.
-class cBoostNodeState : public cReplayRecordHeader { // size 0x40, marker 0xDEADBEFA when written
+class cBoostNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ char StateUnknown08[8];
     /* 0x10 */ t4Vector Boost; // the direction it pushes
@@ -333,7 +333,7 @@ public:
     /* 0x70 */ cBroadPhaseBox OverlapBox;
 };
 
-class cLapBoostNodeState : public cReplayRecordHeader { // size 0x40, marker 0xDEADBF0D when written
+class cLapBoostNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ char StateUnknown08[8];
     /* 0x10 */ t4Vector StateUnknown10;
@@ -414,7 +414,7 @@ struct tMakeTubeEndBoostData : tMakeBoostData {
 
 // SSX Tricky's tube-end boost node class (cTubeEndBoostNode) is not in this game: retail has neither its table nor its functions.
 
-class cZBoostNodeState : public cReplayRecordHeader { // size 0x40, marker 0xDEADBF26 when written
+class cZBoostNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ char StateUnknown08[8];
     /* 0x10 */ t4Vector StateUnknown10;
@@ -449,7 +449,7 @@ public:
 };
 
 // A UV scroll node's saved state. Size 0x20 (SSX Tricky's has one more member).
-class cUVScrollNodeState : public cReplayRecordHeader { // size 0x20, marker 0xDEADBF23 when written
+class cUVScrollNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ int StateUnknown08; // the type, from the script data
     /* 0x0C */ int StateUnknown0C; // timer ticks until it expires
@@ -569,7 +569,7 @@ public:
     /* 0x2C */ virtual ~cTexFlip();
 };
 
-class cTexFlipNodeState : public cReplayRecordHeader { // size 0x20, marker 0xDEADBF1E when written
+class cTexFlipNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ int StateUnknown0C; // timer ticks until it expires
     /* 0x0C */ float StateUnknown10; // goes up by the rate; a new texture each time it passes 1
@@ -604,7 +604,7 @@ public:
 
 // A UV scroll and texture flip node's saved state. Size 0x18. It comes first in the layout; the UV scroll node
 // that follows at 0x18 carries the vtable pointer.
-class cUVScrollTexFlipNodeState : public cReplayRecordHeader { // size 0x18, marker 0xDEADBF24 when written
+class cUVScrollTexFlipNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float StateFlipTime; // as cTexFlipNodeState's
     /* 0x0C */ float StateFlipRate; // the rate
@@ -635,7 +635,7 @@ public:
 };
 
 // A fence node's saved state. Size 0x1C.
-class cFenceNodeState : public cReplayRecordHeader { // size 0x1C, marker 0xDEADBF03 when written
+class cFenceNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float Force;
     /* 0x0C */ float ForceMax;
@@ -721,7 +721,7 @@ public:
 };
 
 // A flag node's saved state. Size 0x14.
-class cFlagNodeState : public cReplayRecordHeader { // size 0x14, marker 0xDEADBF04 when written
+class cFlagNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float StateHeight; // the wave's height
     /* 0x0C */ float StateUnknown44; // the phase: goes up by Unknown3C every update and wraps at 1
@@ -859,7 +859,7 @@ inline void setCrowdPosition(tCrowdMatrix& m, const t4Vector& position)
     m.M[3][3] = position.Vector.W;
 }
 
-class cCrowdBoxNodeState : public cReplayRecordHeader { // size 0x24, marker 0xDEADBF00 when written
+class cCrowdBoxNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ int StateNumSingles; // how many kinds of each type it was given
     /* 0x0C */ int StateNumDoubles;
@@ -905,7 +905,7 @@ public:
     /* 0x350 */ int DrawCount; // the detail is worked out every sixteenth draw
 };
 
-class cMeshAnimNodeState : public cReplayRecordHeader { // size 0xC, marker 0xDEADBF10 when written
+class cMeshAnimNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ int StateLife; // ticks left (SSX 3's Life, in seconds there)
 };
@@ -953,7 +953,7 @@ public:
     /* 0x77C */ int WasInView; // set once it has been in view; always drawn from then on
 };
 
-class cTrickTriggerNodeState : public cReplayRecordHeader { // size 0x20, marker 0xDEADBF20 when written
+class cTrickTriggerNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ int StateUnknown08;
     /* 0x0C */ int StateUnknown0C;
@@ -1054,7 +1054,7 @@ public:
 // SSX Tricky's camera node class (cCameraNode) is not in this game: retail has neither its table nor its functions.
 
 // A collide emitter node's saved state. Size 0x40.
-class cCollideEmitterNodeState : public cReplayRecordHeader { // size 0x40, marker 0xDEADBF28 when written
+class cCollideEmitterNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ char StateUnknown08[8];
     /* 0x10 */ t4Vector StateUnknown10;

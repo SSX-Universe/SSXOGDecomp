@@ -58,7 +58,7 @@ static inline const t4Matrix& checkAligned(const t4Matrix& m)
 // cRollerModifier constructor).
 cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* rider, const tCollideInfo* collide,
                          const tScriptPose* end, tMakeRollerData* data)
-    : cControllerNode(bucket, 0, inst)
+    : cControllerNode(bucket, ATYPE_ROLLER, inst)
 {
     int hasVelocity = 0;
     Life = 0.0f;
@@ -88,8 +88,8 @@ cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* ride
                  - t4Vector(SphTree.GetRadius(), SphTree.GetRadius(), SphTree.GetRadius(), 0.0f);
     Unknown2A0.MaxPoint = SphTree.transCenter
                  + t4Vector(SphTree.GetRadius(), SphTree.GetRadius(), SphTree.GetRadius(), 0.0f);
-    Instance->m_iFlags = (Instance->m_iFlags & 0xFFFFFFDF) | 0x40;
-    Instance->m_iFlags = (Instance->m_iFlags & 0xFFFFFFFD) | 0x4;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_CAN_BE_HIT) | INST_HIT_BY_NODE;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_COURSE) | INST_DRAWN_BY_NODE;
     if (hasVelocity) {
         t4Vector velocity(data->VelocityX, data->VelocityY, data->VelocityZ, 0.0f);
         launch(velocity);
@@ -155,8 +155,8 @@ INCLUDE_ASM("object/railmannode", _$_11cRollerNode);
 cRollerNode::~cRollerNode()
 {
     gApplication.getGame()->getBroadPhase()->removeBox(&OverlapBox);
-    Instance->m_iFlags &= 0xFFFF0100;
-    Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> 16) | 2;
+    Instance->m_iFlags &= (INST_START_FLAGS | INST_GROUP_ACTIVE);
+    Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> INST_START_SHIFT) | INST_DRAWN_BY_COURSE;
 }
 #endif
 
@@ -386,7 +386,7 @@ INCLUDE_ASM("object/railmannode", render__11cRollerNode);
 #ifdef SKIP_ASM
 void cRollerNode::render()
 {
-    if (Instance->m_iFlags & 4) {
+    if (Instance->m_iFlags & INST_DRAWN_BY_NODE) {
         if (gGraphicsMan.ClipBoxToView(Unknown2A0.MinPoint, Unknown2A0.MaxPoint) == 1) {
             return;
         }
@@ -415,7 +415,7 @@ void cRollerNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cRollerNodeState* state = this;
     state->StateSize = sizeof(cRollerNodeState);
-    state->StateMarker = 0xDEADBF05;
+    state->StateMarker = kStateMarker_RollerNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cRollerNodeState));
     cRigidBody::writeToReplayFrame(data);
 }
@@ -424,7 +424,7 @@ void cRollerNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __13cDebounceNodeiP15tInstanceRecordPC17tMakeDebounceData);
 #ifdef SKIP_ASM
 cDebounceNode::cDebounceNode(const int bucket, tInstanceRecord* inst, const tMakeDebounceData* data)
-    : cControllerNode(bucket, 2, inst)
+    : cControllerNode(bucket, ATYPE_DEBOUNCE, inst)
 {
     Life = EA::Math::floatToInt(data->Time * 60.0f);
 }
@@ -484,7 +484,7 @@ void cDebounceNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __10cTimerNodeiP15tInstanceRecordP14tMakeTimerData);
 #ifdef SKIP_ASM
 cTimerNode::cTimerNode(const int bucket, tInstanceRecord* inst, tMakeTimerData* data)
-    : cControllerNode(bucket, 8, inst)
+    : cControllerNode(bucket, ATYPE_TIMER, inst)
 {
     StateUnknown08 = EA::Math::floatToInt(data->Life * 60.0f);
     StateUnknown0C = EA::Math::floatToInt(data->Time * 60.0f);
@@ -548,7 +548,7 @@ INCLUDE_ASM("object/railmannode", signal__10cTimerNodeif);
 #ifdef SKIP_ASM
 void cTimerNode::signal(int signal, float arg)
 {
-    if (signal == 1) {
+    if (signal == kTimerSignal_SetTime) {
         StateUnknown0C = EA::Math::floatToInt(arg * 60.0f);
     } else {
         cControllerNode::signal(signal, arg);
@@ -563,14 +563,14 @@ void cTimerNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cTimerNodeState* state = this;
     state->StateSize = sizeof(cTimerNodeState);
-    state->StateMarker = 0xDEADBF22;
+    state->StateMarker = kStateMarker_TimerNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cTimerNodeState));
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", __9cRailNodeiP15tInstanceRecordP13tMakeRailData);
 #ifdef SKIP_ASM
-cRailNode::cRailNode(const int bucket, tInstanceRecord* inst, tMakeRailData* data) : cControllerNode(bucket, 9, inst)
+cRailNode::cRailNode(const int bucket, tInstanceRecord* inst, tMakeRailData* data) : cControllerNode(bucket, ATYPE_RAIL, inst)
 {
     StateRail = data->Rail;
     StateTime = EA::Math::floatToInt(data->Time * 60.0f);
@@ -596,8 +596,8 @@ INCLUDE_ASM("object/railmannode", _$_9cRailNode);
 // Shows the instance again and puts the rail's flags back.
 cRailNode::~cRailNode()
 {
-    Instance->m_iFlags &= 0xFFFF0100;
-    Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> 16) | 2;
+    Instance->m_iFlags &= (INST_START_FLAGS | INST_GROUP_ACTIVE);
+    Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> INST_START_SHIFT) | INST_DRAWN_BY_COURSE;
     tRailResource* rail = getRailResource(&gCourseData.Resolver.RefMan, StateRail.Rail);
     rail->Flags = rail->SavedFlags;
 }
@@ -641,9 +641,9 @@ INCLUDE_ASM("object/railmannode", signal__9cRailNodeif);
 #ifdef SKIP_ASM
 void cRailNode::signal(int signal, float arg)
 {
-    if (signal == 0) {
+    if (signal == kRailSignal_Off) {
         disableRail();
-    } else if (signal == 1) {
+    } else if (signal == kRailSignal_On) {
         enableRail();
     } else {
         cControllerNode::signal(signal, arg);
@@ -674,7 +674,7 @@ void cRailNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cRailNodeState* state = this;
     state->StateSize = sizeof(cRailNodeState);
-    state->StateMarker = 0xDEADBF13;
+    state->StateMarker = kStateMarker_RailNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cRailNodeState));
 }
 #endif
@@ -741,7 +741,7 @@ void cBoostNode::update()
         cBroadPhasePair* pair = OverlapBox.Pairs;
         while (pair) {
             cBxSortObjNode* owner = pair->getOtherChecked(&OverlapBox)->Owner;
-            if (owner->ObjNodeType == 0x1A) {
+            if (owner->ObjNodeType == ATYPE_BOARDER) {
                 cBoarder* rider = static_cast<cBoarderHandler*>(owner);
                 tCollideInfo collide;
                 cWorldBoarder shape(&rider->SphereTree, true);
@@ -779,7 +779,7 @@ INCLUDE_ASM("object/railmannode", signal__10cBoostNodeif);
 // Signal 1 restarts the boost timer.
 void cBoostNode::signal(int signal, float arg)
 {
-    if (signal == 1) {
+    if (signal == kBoostSignal_Restart) {
         Time = BoostTime;
     } else {
         cControllerNode::signal(signal, arg);
@@ -794,7 +794,7 @@ void cBoostNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cBoostNodeState* state = this;
     state->StateSize = sizeof(cBoostNodeState);
-    state->StateMarker = 0xDEADBEFA;
+    state->StateMarker = kStateMarker_BoostNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cBoostNodeState));
 }
 #endif
@@ -802,7 +802,7 @@ void cBoostNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __13cLapBoostNodeiP15tInstanceRecordP17tMakeLapBoostData);
 #ifdef SKIP_ASM
 cLapBoostNode::cLapBoostNode(const int bucket, tInstanceRecord* inst, tMakeLapBoostData* data)
-    : cControllerNode(bucket, 15, inst)
+    : cControllerNode(bucket, ATYPE_LAPBOOST, inst)
 {
     StateUnknown10 = t4Vector(data->X, data->Y, data->Z, 0.0f);
     StateMaxSpeed = data->MaxSpeed * 100.0f;
@@ -849,7 +849,7 @@ void cLapBoostNode::update()
     }
     for (cBroadPhasePair* pair = OverlapBox.Pairs; pair; pair = pair->Next[pair->isSecond(&OverlapBox)]) {
         cBxSortObjNode* owner = pair->getOtherChecked(&OverlapBox)->Owner;
-        if (owner->ObjNodeType != 0x1A) {
+        if (owner->ObjNodeType != ATYPE_BOARDER) {
             continue;
         }
         cBoarder* rider = static_cast<cBoarderHandler*>(owner);
@@ -925,7 +925,7 @@ void cLapBoostNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cLapBoostNodeState* state = this;
     state->StateSize = sizeof(cLapBoostNodeState);
-    state->StateMarker = 0xDEADBF0D;
+    state->StateMarker = kStateMarker_LapBoostNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cLapBoostNodeState));
 }
 #endif
@@ -933,7 +933,7 @@ void cLapBoostNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __16cRandomBoostNodeiP15tInstanceRecordP20tMakeRandomBoostData);
 #ifdef SKIP_ASM
 cRandomBoostNode::cRandomBoostNode(const int bucket, tInstanceRecord* inst, tMakeRandomBoostData* data)
-    : cBoostNode(bucket, 0x10, inst, data)
+    : cBoostNode(bucket, ATYPE_RANDOMBOOST, inst, data)
 {
     StateUnknown10 = t4Vector(data->X, data->Y, data->Z, 0.0f);
     MEM_fill(StateUnknown80, 0, 6);
@@ -1014,14 +1014,14 @@ void cRandomBoostNode::writeToReplayFrame(cBxReplayFrame* data)
     cBoostNode::writeToReplayFrame(data);
     cRandomBoostNodeState* state = this;
     state->StateSize = sizeof(cRandomBoostNodeState);
-    state->StateMarker = 0xDEADBF16;
+    state->StateMarker = kStateMarker_RandomBoostNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cRandomBoostNodeState));
 }
 #endif
 
 INCLUDE_ASM("object/railmannode", __11cZBoostNodeiP15tInstanceRecordP15tMakeZBoostData);
 #ifdef SKIP_ASM
-cZBoostNode::cZBoostNode(const int bucket, tInstanceRecord* inst, tMakeZBoostData* data) : cControllerNode(bucket, 0x12, inst)
+cZBoostNode::cZBoostNode(const int bucket, tInstanceRecord* inst, tMakeZBoostData* data) : cControllerNode(bucket, ATYPE_ZBOOST, inst)
 {
     StateUnknown10 = t4Vector(data->BoostX, data->BoostY, data->BoostZ, 0.0f);
     StateMaxSpeed = data->MaxSpeed * 100.0f;
@@ -1066,7 +1066,7 @@ void cZBoostNode::update()
         ASSERT(&OverlapBox == pair->Boxes[0] || &OverlapBox == pair->Boxes[1]);
         int other = !pair->isSecond(&OverlapBox);
         cBxSortObjNode* owner = pair->Boxes[other]->Owner;
-        if (owner->ObjNodeType == 0x1A) {
+        if (owner->ObjNodeType == ATYPE_BOARDER) {
             cBoarder* rider = static_cast<cBoarderHandler*>(owner);
             tCollideInfo collide;
             cWorldBoarder shape(&rider->SphereTree, true);
@@ -1116,7 +1116,7 @@ void cZBoostNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cZBoostNodeState* state = this;
     state->StateSize = sizeof(cZBoostNodeState);
-    state->StateMarker = 0xDEADBF27;
+    state->StateMarker = kStateMarker_ZBoostNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cZBoostNodeState));
 }
 #endif
@@ -1137,7 +1137,7 @@ cUVScrollNode::cUVScrollNode(const int bucket, const int type, tInstanceRecord* 
     NumContexts = 0;
     StateUnknown08 = data->Type;
     readScrollData();
-    Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_COURSE) | INST_DRAWN_BY_NODE;
 }
 #endif
 
@@ -1309,32 +1309,32 @@ INCLUDE_ASM("object/railmannode", signal__13cUVScrollNodeif);
 // range are ignored.
 void cUVScrollNode::signal(int signal, float arg)
 {
-    if (signal == 1 || signal == 2) {
+    if (signal == kUVScrollSignal_SetSpeedU || signal == kUVScrollSignal_SetSpeedV) {
         if (arg >= -1.0f && arg <= 1.0f) {
-            if (signal == 1) {
+            if (signal == kUVScrollSignal_SetSpeedU) {
                 UVScroll.Vector.X = arg;
             } else {
                 UVScroll.Vector.Y = arg;
             }
         }
-    } else if (signal == 3 || signal == 4) {
+    } else if (signal == kUVScrollSignal_SetTimeOn || signal == kUVScrollSignal_SetTimeOff) {
         if (arg >= 0.0f && arg <= 60.0f) {
-            if (signal == 3) {
+            if (signal == kUVScrollSignal_SetTimeOn) {
                 TimeOn = arg;
             } else {
                 TimeOff = arg;
             }
         }
-    } else if (signal == 5 || signal == 6) {
+    } else if (signal == kUVScrollSignal_SetU || signal == kUVScrollSignal_SetV) {
         if (arg >= -4.0f && arg <= 4.0f) {
-            if (signal == 5) {
+            if (signal == kUVScrollSignal_SetU) {
                 UVOffset.Vector.X = arg;
             } else {
                 UVOffset.Vector.Y = arg;
             }
         }
     }
-    if (signal < 1 || signal > 6) {
+    if (signal < kUVScrollSignal_SetSpeedU || signal > kUVScrollSignal_SetV) {
         cControllerNode::signal(signal, arg);
     }
 }
@@ -1347,7 +1347,7 @@ void cUVScrollNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cUVScrollNodeState* state = this;
     state->StateSize = sizeof(cUVScrollNodeState);
-    state->StateMarker = 0xDEADBF23;
+    state->StateMarker = kStateMarker_UVScrollNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cUVScrollNodeState));
     writeReplayNodeData(data, reinterpret_cast<char*>(ScrollData), data);
 }
@@ -1502,7 +1502,7 @@ void cTexFlip::drawModel()
 INCLUDE_ASM("object/railmannode", __12cTexFlipNodeiP15tInstanceRecordP16tMakeTexFlipData);
 #ifdef SKIP_ASM
 cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlipData* data)
-    : cControllerNode(bucket, 0xB, inst)
+    : cControllerNode(bucket, ATYPE_TEXFLIP, inst)
 {
     StateUnknown0C = EA::Math::floatToInt(data->Life * 60.0f);
     StateUnknown14 = data->Speed * (1.0f / 60.0f);
@@ -1520,7 +1520,7 @@ cTexFlipNode::cTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeTexFlip
     }
     ASSERT(StateUnknown1C >= 0 && StateUnknown1C < 8);
     TexFlip.init(Instance, StateUnknown1C);
-    Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_COURSE) | INST_DRAWN_BY_NODE;
 }
 #endif
 
@@ -1587,14 +1587,14 @@ INCLUDE_ASM("object/railmannode", signal__12cTexFlipNodeif);
 // Signal 1 sets the rate, 2 the texture, 3 shows the next one.
 void cTexFlipNode::signal(int signal, float arg)
 {
-    if (signal == 1) {
+    if (signal == kTexFlipSignal_SetSpeed) {
         StateUnknown14 = arg;
-    } else if (signal == 2) {
+    } else if (signal == kTexFlipSignal_SetTexture) {
         if (arg >= 0.0f && arg <= 7.0f) {
             StateUnknown1C = EA::Math::floatToInt(EA::Math::fCeil(arg));
             TexFlip.setTexIndex(StateUnknown1C);
         }
-    } else if (signal == 3) {
+    } else if (signal == kTexFlipSignal_NextTexture) {
         StateUnknown1C++;
         if (StateUnknown1C >= TexFlip.getNumTextures()) {
             StateUnknown1C = 1;
@@ -1613,7 +1613,7 @@ void cTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cTexFlipNodeState* state = this;
     state->StateSize = sizeof(cTexFlipNodeState);
-    state->StateMarker = 0xDEADBF1E;
+    state->StateMarker = kStateMarker_TexFlipNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cTexFlipNodeState));
 }
 #endif
@@ -1623,7 +1623,7 @@ INCLUDE_ASM("object/railmannode", __10cFenceNodeiP15tInstanceRecordP14tMakeFence
 // A hit makes it: the force is the hit's speed along the mesh's normal (or the hit's own normal without a mesh), and
 // both neighbours are set off at once.
 cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* data, const tCollideInfo* collide)
-    : cControllerNode(bucket, 0xC, inst)
+    : cControllerNode(bucket, ATYPE_FENCE, inst)
 {
     FenceData = data;
     setupFence();
@@ -1648,7 +1648,7 @@ cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* 
 INCLUDE_ASM("object/railmannode", __10cFenceNodeiP15tInstanceRecordP14tMakeFenceDatabf);
 #ifdef SKIP_ASM
 cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* data, bool next, float force)
-    : cControllerNode(bucket, 0xC, inst)
+    : cControllerNode(bucket, ATYPE_FENCE, inst)
 {
     FenceData = data;
     setupFence();
@@ -1696,7 +1696,7 @@ void cFenceNode::makeNeighbour(tInstanceRecord* pInst, bool bNext)
         }
         cControllerNode* node = pInst->m_pActiveNode;
         if (node) {
-            if (isNodeType(node, 0xC) && EA::Math::fAbs(force) >= 0.25f) {
+            if (isNodeType(node, ATYPE_FENCE) && EA::Math::fAbs(force) >= 0.25f) {
                 if (bNext) {
                     if (NextInstance && NextInstance->m_pActiveNode) {
                         static_cast<cFenceNode*>(NextInstance->m_pActiveNode)->neighbourCollide(bNext, force);
@@ -1776,16 +1776,16 @@ void cFenceNode::setupFence()
     ForceStep = 0.0f;
     PrevInstance = 0;
     GridMesh = 0;
-    if (!(Instance->m_iFlags & 0x400)) {
+    if (!(Instance->m_iFlags & INST_LAST_FENCE)) {
         NextInstance = findCourseInstance(&gCourseData, Instance->UnknownC8);
     }
-    if (!(Instance->m_iFlags & 0x200)) {
+    if (!(Instance->m_iFlags & INST_FIRST_FENCE)) {
         PrevInstance = findCourseInstance(&gCourseData, Instance->UnknownC4);
     }
-    Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_NODE) | INST_DRAWN_BY_COURSE;
     GridMesh = gApplication.getGame()->Unknown34->allocMesh();
     if (GridMesh) {
-        Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+        Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_COURSE) | INST_DRAWN_BY_NODE;
         GridMesh->init(Instance, Top, Base);
         Flexibility *= 1.0f / getWorldModel(Instance)->Scale.Vector.X * 32768.0f;
     }
@@ -1942,7 +1942,7 @@ void cFenceNode::writeToReplayFrame(cBxReplayFrame* data)
     writeReplayNodeData(data, reinterpret_cast<char*>(FenceData), data);
     cFenceNodeState* state = this;
     state->StateSize = sizeof(cFenceNodeState);
-    state->StateMarker = 0xDEADBF03;
+    state->StateMarker = kStateMarker_FenceNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cFenceNodeState));
 }
 #endif
@@ -1951,7 +1951,7 @@ INCLUDE_ASM("object/railmannode", __9cFlagNodeiP15tInstanceRecordP13tMakeFlagDat
 #ifdef SKIP_ASM
 // A height or a rate of -1 in the script data is a random one; the wave starts at a random phase, and the height
 // is scaled to the model's units.
-cFlagNode::cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data) : cControllerNode(bucket, 0xD, inst)
+cFlagNode::cFlagNode(const int bucket, tInstanceRecord* inst, tMakeFlagData* data) : cControllerNode(bucket, ATYPE_FLAG, inst)
 {
     FlagData = data;
     setupFlag();
@@ -1999,10 +1999,10 @@ void cFlagNode::setupFlag()
     StateUnknown08 = EA::Math::floatToInt(FlagData->Time * 60.0f);
     StateUnknown44 = 0.0f;
     GridMesh = 0;
-    Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_NODE) | INST_DRAWN_BY_COURSE;
     GridMesh = gApplication.getGame()->Unknown34->allocMesh();
     if (GridMesh) {
-        Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+        Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_COURSE) | INST_DRAWN_BY_NODE;
         GridMesh->init(Instance, Top, Base);
     }
 }
@@ -2105,7 +2105,7 @@ void cFlagNode::writeToReplayFrame(cBxReplayFrame* data)
     writeReplayNodeData(data, reinterpret_cast<char*>(FlagData), data);
     cFlagNodeState* state = this;
     state->StateSize = sizeof(cFlagNodeState);
-    state->StateMarker = 0xDEADBF04;
+    state->StateMarker = kStateMarker_FlagNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cFlagNodeState));
 }
 #endif
@@ -2113,15 +2113,15 @@ void cFlagNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __12cCrackedNodeiP15tInstanceRecordP16tMakeCrackedDataPC12tCollideInfo);
 #ifdef SKIP_ASM
 cCrackedNode::cCrackedNode(const int bucket, tInstanceRecord* inst, tMakeCrackedData* data, const tCollideInfo* collide)
-    : cControllerNode(bucket, 14, inst)
+    : cControllerNode(bucket, ATYPE_CRACKED, inst)
 {
     ASSERT(collide != 0);
     StateUnknown08 = EA::Math::floatToInt(data->Time * 60.0f);
     StateUnknown10 = data->Strength;
     StateUnknown0C = HIT_DELAY_TICKS;
     applyHit(collide);
-    Instance->m_iFlags &= ~2u;
-    Instance->m_iFlags |= 4;
+    Instance->m_iFlags &= ~INST_DRAWN_BY_COURSE;
+    Instance->m_iFlags |= INST_DRAWN_BY_NODE;
     TexFlip.init(Instance, -1);
 }
 #endif
@@ -2169,9 +2169,9 @@ void cCrackedNode::expire(const bool runscript)
         return;
     }
     if (StateUnknown08 >= 0) {
-        Instance->m_iFlags &= 0xFFFF0100;
-        Instance->m_iFlags |= Instance->m_iFlags >> 16;
-        Instance->m_iFlags |= 2;
+        Instance->m_iFlags &= (INST_START_FLAGS | INST_GROUP_ACTIVE);
+        Instance->m_iFlags |= Instance->m_iFlags >> INST_START_SHIFT;
+        Instance->m_iFlags |= INST_DRAWN_BY_COURSE;
         delete this;
     }
 }
@@ -2182,9 +2182,9 @@ INCLUDE_ASM("object/railmannode", loseFocus__12cCrackedNode);
 void cCrackedNode::loseFocus()
 {
     if (StateUnknown08 >= 0) {
-        Instance->m_iFlags &= 0xFFFF0000;
-        Instance->m_iFlags |= Instance->m_iFlags >> 16;
-        Instance->m_iFlags |= 2;
+        Instance->m_iFlags &= INST_START_FLAGS;
+        Instance->m_iFlags |= Instance->m_iFlags >> INST_START_SHIFT;
+        Instance->m_iFlags |= INST_DRAWN_BY_COURSE;
         delete this;
     }
 }
@@ -2202,9 +2202,9 @@ INCLUDE_ASM("object/railmannode", signal__12cCrackedNodeif);
 #ifdef SKIP_ASM
 void cCrackedNode::signal(int signal, float arg)
 {
-    if (signal == 1) {
+    if (signal == kCrackedSignal_SetLife) {
         StateUnknown08 = EA::Math::floatToInt(arg * 60.0f);
-    } else if (signal == 2) {
+    } else if (signal == kCrackedSignal_SetStrength) {
         StateUnknown10 = arg;
     }
 }
@@ -2239,7 +2239,7 @@ void cCrackedNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cCrackedNodeState* state = this;
     state->StateSize = 0x14;
-    state->StateMarker = 0xDEADBEFF;
+    state->StateMarker = kStateMarker_CrackedNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cCrackedNodeState));
 }
 #endif
@@ -2247,12 +2247,12 @@ void cCrackedNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __13cCrowdBoxNodeiP15tInstanceRecordP17tMakeCrowdBoxData);
 #ifdef SKIP_ASM
 cCrowdBoxNode::cCrowdBoxNode(const int bucket, tInstanceRecord* inst, tMakeCrowdBoxData* data)
-    : cControllerNode(bucket, 0x11, inst)
+    : cControllerNode(bucket, ATYPE_CROWDBOX, inst)
 {
     StateActive = 0;
     StateDepth = data->Depth * 100.0f;
     initState();
-    Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_COURSE) | INST_DRAWN_BY_NODE;
 }
 #endif
 
@@ -2585,7 +2585,7 @@ INCLUDE_ASM("object/railmannode", signal__13cCrowdBoxNodeif);
 #ifdef SKIP_ASM
 void cCrowdBoxNode::signal(int signal, float arg)
 {
-    if (signal == 1) {
+    if (signal == kCrowdBoxSignal_Start) {
         layOut();
     } else {
         cControllerNode::signal(signal, arg);
@@ -2790,7 +2790,7 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cCrowdBoxNodeState* state = this;
     state->StateSize = sizeof(cCrowdBoxNodeState);
-    state->StateMarker = 0xDEADBF00;
+    state->StateMarker = kStateMarker_CrowdBoxNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cCrowdBoxNodeState));
     for (int i = 0; i < StateNumSingles; i++) {
         writeReplayEmitterData(data, reinterpret_cast<char*>(Singles[i]), data);
@@ -2807,7 +2807,7 @@ void cCrowdBoxNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData);
 #ifdef SKIP_ASM
 cUVScrollTexFlipNode::cUVScrollTexFlipNode(const int bucket, tInstanceRecord* inst, tMakeUVScrollTexFlipData* data)
-    : cUVScrollNode(bucket, 0x13, inst, data)
+    : cUVScrollNode(bucket, ATYPE_UVSCROLLTEXFLIP, inst, data)
 {
     StateFlipRate = data->FlipSpeed * (1.0f / 60.0f);
     StateFlipTime = 0;
@@ -2879,14 +2879,14 @@ INCLUDE_ASM("object/railmannode", signal__20cUVScrollTexFlipNodeif);
 // Signals 0x15 to 0x17 are the texture flip node's 1 to 3.
 void cUVScrollTexFlipNode::signal(int signal, float arg)
 {
-    if (signal == 0x15) {
+    if (signal == kUVScrollTexFlipSignal_SetSpeed) {
         StateFlipRate = arg;
-    } else if (signal == 0x16) {
+    } else if (signal == kUVScrollTexFlipSignal_SetTexture) {
         if (arg >= 0.0f && arg <= 7.0f) {
             StateFlipTexture = EA::Math::floatToInt(EA::Math::fCeil(arg));
             TexFlip.setTexIndex(StateFlipTexture);
         }
-    } else if (signal == 0x17) {
+    } else if (signal == kUVScrollTexFlipSignal_NextTexture) {
         StateFlipTexture++;
         if (StateFlipTexture >= TexFlip.getNumTextures()) {
             StateFlipTexture = 1;
@@ -2905,7 +2905,7 @@ void cUVScrollTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
     cUVScrollNode::writeToReplayFrame(data);
     cUVScrollTexFlipNodeState* state = this;
     state->StateSize = sizeof(cUVScrollTexFlipNodeState);
-    state->StateMarker = 0xDEADBF24;
+    state->StateMarker = kStateMarker_UVScrollTexFlipNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cUVScrollTexFlipNodeState));
 }
 #endif
@@ -2915,7 +2915,7 @@ INCLUDE_ASM("object/railmannode", __13cMeshAnimNodeiP15tInstanceRecordP17tMakeMe
 // The pieces fly off with the script's velocity, or with the hit's when the script gives none.
 cMeshAnimNode::cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshAnimData* data,
                              const tCollideInfo* collide)
-    : cControllerNode(bucket, 0x14, inst)
+    : cControllerNode(bucket, ATYPE_MESHANIM, inst)
 {
     Type = data->Type;
     StateLife = EA::Math::floatToInt(data->Life * 60.0f);
@@ -2932,7 +2932,7 @@ cMeshAnimNode::cMeshAnimNode(const int bucket, tInstanceRecord* inst, tMakeMeshA
     } else {
         InitVel = t4Vector(data->VelX, data->VelY, data->VelZ, 0.0f);
     }
-    Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_COURSE) | INST_DRAWN_BY_NODE;
     ASSERT(StateLife != 0);
     init();
 }
@@ -3105,7 +3105,7 @@ void cMeshAnimNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cMeshAnimNodeState* state = this;
     state->StateSize = sizeof(cMeshAnimNodeState);
-    state->StateMarker = 0xDEADBF10;
+    state->StateMarker = kStateMarker_MeshAnimNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cMeshAnimNodeState));
 }
 #endif
@@ -3114,7 +3114,7 @@ INCLUDE_ASM("object/railmannode", __17cTrickTriggerNodeiP15tInstanceRecordP21tMa
 #ifdef SKIP_ASM
 cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tMakeTrickTriggerData* data,
                                      cBoarder* rider)
-    : cControllerNode(bucket, 0x15, inst)
+    : cControllerNode(bucket, ATYPE_TRICKTRIGGER, inst)
 {
     ASSERT(rider != 0);
     StateUnknown08 = data->Unknown0C;
@@ -3159,7 +3159,7 @@ void cTrickTriggerNode::update()
         cBroadPhasePair* pair = OverlapBox.Pairs;
         while (pair) {
             cBxSortObjNode* owner = pair->getOtherChecked(&OverlapBox)->Owner;
-            if (owner->ObjNodeType == 0x1A) {
+            if (owner->ObjNodeType == ATYPE_BOARDER) {
                 cBoarder* rider = static_cast<cBoarderHandler*>(owner);
                 if (rider == Rider) {
                     if (rider->MotionState == MS_Air) {
@@ -3193,7 +3193,7 @@ void cTrickTriggerNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cTrickTriggerNodeState* state = this;
     state->StateSize = sizeof(cTrickTriggerNodeState);
-    state->StateMarker = 0xDEADBF21;
+    state->StateMarker = kStateMarker_TrickTriggerNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cTrickTriggerNodeState));
 }
 #endif
@@ -3201,7 +3201,7 @@ void cTrickTriggerNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __12cEmitterNodeiP15tInstanceRecordP17tMakeParticleData);
 #ifdef SKIP_ASM
 cEmitterNode::cEmitterNode(const int bucket, tInstanceRecord* inst, tMakeParticleData* data)
-    : cBxTypeObjNode(bucket, 0x19)
+    : cBxTypeObjNode(bucket, ATYPE_EMITTER)
 {
     Instance = inst;
     ParticleData = data;
@@ -3230,7 +3230,7 @@ INCLUDE_ASM("object/railmannode", update__12cEmitterNode);
 #ifdef SKIP_ASM
 void cEmitterNode::update()
 {
-    if ((Instance->m_iFlags & 0x900) != 0x100) {
+    if ((Instance->m_iFlags & (INST_STOPPED | INST_GROUP_ACTIVE)) != INST_GROUP_ACTIVE) {
         delete this;
         return;
     }
@@ -3267,7 +3267,7 @@ void cEmitterNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/railmannode", __13cParticleNodeiP15tInstanceRecordP17tMakeParticleData);
 #ifdef SKIP_ASM
 cParticleNode::cParticleNode(const int bucket, tInstanceRecord* inst, tMakeParticleData* data)
-    : cControllerNode(bucket, 0x16, inst)
+    : cControllerNode(bucket, ATYPE_PARTICLE, inst)
 {
     ParticleData = data;
     Effect.init(inst->m_fmTransform, data);
@@ -3312,7 +3312,7 @@ INCLUDE_ASM("object/railmannode", signal__13cParticleNodeif);
 #ifdef SKIP_ASM
 void cParticleNode::signal(int signal, float arg)
 {
-    if (signal == 1) {
+    if (signal == kParticleSignal_SetTime) {
         if (Effect.Duration < 0.0f) {
             Effect.setTime(arg);
         }

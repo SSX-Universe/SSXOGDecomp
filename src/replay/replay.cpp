@@ -362,82 +362,82 @@ INCLUDE_ASM("replay/replay", restoreObject__7cReplayP14cBxReplayFramei);
 void cReplay::restoreObject(cBxReplayFrame* data, int bucket)
 {
     switch (data->peekObjNodeType()) {
-    case 0x2:
+    case ATYPE_DEBOUNCE:
         new ("Debounce", 0x40000000) cDebounceNode(bucket, data);
         break;
-    case 0x0:
+    case ATYPE_ROLLER:
         new ("Roller", 0x40000000) cRollerNode(bucket, data);
         break;
-    case 0x100:
+    case ATYPE_ANIMOBJECT:
         new ("AnimObject", 0x40000000) cAnimObjectNode(bucket, data);
         break;
-    case 0x101:
+    case ATYPE_ANIMDELTA:
         new ("AnimDelta", 0x40000000) cAnimDeltaNode(bucket, data);
         break;
-    case 0x102:
+    case ATYPE_ANIMCOMBO:
         new ("AnimCombo", 0x40000000) cAnimComboNode(bucket, data);
         break;
-    case 0x6:
+    case ATYPE_COUNTER:
         new ("Counter", 0x40000000) cCounterNode(bucket, data);
         break;
-    case 0x17:
+    case ATYPE_SCRIPT:
         new ("Script", 0x40000000) cScriptNode(bucket, data);
         break;
-    case 0x18:
+    case ATYPE_SPLINEPATH:
         new ("Splinepath", 0x40000000) cSplinePathNode(bucket, data);
         break;
-    case 0x7:
+    case ATYPE_BOOST:
         new ("Boost", 0x40000000) cBoostNode(bucket, data);
         break;
-    case 0x19:
+    case ATYPE_EMITTER:
         new ("Emitter", 0x40000000) cEmitterNode(bucket, data);
         break;
-    case 0x8:
+    case ATYPE_TIMER:
         new ("Timer", 0x40000000) cTimerNode(bucket, data);
         break;
-    case 0x9:
+    case ATYPE_RAIL:
         new ("Rail", 0x40000000) cRailNode(bucket, data);
         break;
-    case 0xA:
+    case ATYPE_UVSCROLL:
         new ("UVScroll", 0x40000000) cUVScrollNode(bucket, data);
         break;
-    case 0xB:
+    case ATYPE_TEXFLIP:
         new ("TexFlip", 0x40000000) cTexFlipNode(bucket, data);
         break;
-    case 0x13:
+    case ATYPE_UVSCROLLTEXFLIP:
         new ("UVScrollTexFlip", 0x40000000) cUVScrollTexFlipNode(bucket, data);
         break;
-    case 0xC:
+    case ATYPE_FENCE:
         new ("Fence", 0x40000000) cFenceNode(bucket, data);
         break;
-    case 0xD:
+    case ATYPE_FLAG:
         new ("Flag", 0x40000000) cFlagNode(bucket, data);
         break;
-    case 0xE:
+    case ATYPE_CRACKED:
         new ("Cracked", 0x40000000) cCrackedNode(bucket, data);
         break;
-    case 0xF:
+    case ATYPE_LAPBOOST:
         new ("LapBoost", 0x40000000) cLapBoostNode(bucket, data);
         break;
-    case 0x10:
+    case ATYPE_RANDOMBOOST:
         new ("RandomBoost", 0x40000000) cRandomBoostNode(bucket, data);
         break;
-    case 0x11:
+    case ATYPE_CROWDBOX:
         new ("CrowdBox", 0x40000000) cCrowdBoxNode(bucket, data);
         break;
-    case 0x12:
+    case ATYPE_ZBOOST:
         new ("ZBoost", 0x40000000) cZBoostNode(bucket, data);
         break;
-    case 0x103:
+    case ATYPE_ANIMTEXFLIP:
         new ("AnimTexFlip", 0x40000000) cAnimTexFlipNode(bucket, data);
         break;
-    case 0x14:
+    case ATYPE_MESHANIM:
         new ("MeshAnim", 0x40000000) cMeshAnimNode(bucket, data);
         break;
-    case 0x15:
+    case ATYPE_TRICKTRIGGER:
         new ("TrickTrigger", 0x40000000) cTrickTriggerNode(bucket, data);
         break;
-    case 0x16:
+    case ATYPE_PARTICLE:
         new ("Particle", 0x40000000) cParticleNode(bucket, data);
         break;
     }

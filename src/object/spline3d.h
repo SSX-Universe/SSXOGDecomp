@@ -56,7 +56,7 @@ public:
     void readFromReplayFrame(cBxReplayFrame* data);
 
     /* 0x00 */ int StateSize; // 0xC when written
-    /* 0x04 */ int StateMarker; // 0xDEADBF1B when written
+    /* 0x04 */ int StateMarker; // a tStateMarker, when written
     /* 0x08 */ int Index;
     /* 0x0C */ cSplineSegment* Segment; // the one last used
     /* 0x10 */ int Unknown10; // the spline's flags when the position was set

@@ -895,7 +895,7 @@ void cBoarderSequence::writeToReplayFrame(cBxReplayFrame* frame)
     cSkelSequence::writeToReplayFrame(frame);
     cSequenceRecord* record = static_cast<cSequenceRecord*>(this);
     record->Size = sizeof(cSequenceRecord);
-    record->Marker = 0xDEADBEF7;
+    record->Marker = kStateMarker_BoarderSequence;
     frame->write(reinterpret_cast<const char*>(record), sizeof(cSequenceRecord));
     for (int i = 0; i < Count; i++) {
         frame->write(reinterpret_cast<const char*>(Anims[i]), 4);

@@ -18,6 +18,16 @@
 #include "render/graphicsman.h"
 #include "object/objunknown346488.h"
 
+// Descriptive names (SSX Tricky's): what an animated object does when its animation ends.
+enum tAnimObjectType {
+    kAnimObject_Once = 0,
+    kAnimObject_Again = 1,
+    kAnimObject_BackAndForth = 2
+};
+
+// Descriptive name: the value of tAnimObjectData::Dir for playing backwards; with any other the animation plays forwards.
+enum { kAnimDir_Backwards = 4 };
+
 // What a script asks for to animate an object, in this game's layout (Tricky's has a 0xC-byte header, ints for
 // the type and the direction, and times in 30ths of a second). Size 0x24.
 struct tAnimObjectData {

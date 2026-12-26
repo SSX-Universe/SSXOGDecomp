@@ -22,7 +22,6 @@ struct tSplinePathPose {
 // What a spline path node writes to the replay. Size 0x3C.
 class cSplinePathNodeState : public cReplayRecordHeader {
 public:
-    // StateSize is 0x3C and StateMarker 0xDEADBF1D when written.
     /* 0x08 */ int NumPoses;
     /* 0x0C */ int EndMode; // at the path's end: 0 is done, 2 turns back, 3 stops, anything else starts again
     /* 0x10 */ int TurnMode; // which angles follow the path: 0 both, 1 the heading, 2 the pitch, 3 none

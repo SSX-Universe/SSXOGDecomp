@@ -33,11 +33,56 @@ inline void makeAbsolute(tScriptPose& pose)
     pose.Unknown30 = reinterpret_cast<void*>(poseTableBase(&gCourseData) + reinterpret_cast<int>(pose.Unknown30));
 }
 
+// Descriptive names (SSX Tricky's; its numbers are one higher from 1 on): what a script's command does (runCommand).
+enum tScriptCommandType {
+    kScript_MakeNode = 0,
+    kScript_MakeEffect = 1,
+    kScript_Signal = 2,
+    kScript_Wait = 3,
+    kScript_Check = 4,
+    kScript_AddPoints = 5,
+    kScript_RunScriptOnOther = 6,
+    kScript_PlaySound = 7,
+    kScript_SignalUnchecked = 8, // the same as kScript_Signal, but the script must have an instance
+    kScript_Expire = 9,
+    kScript_LoseFocus = 10,
+    // 11: a sound of the instance's node; cBXAudio's function only asks the node for its bounds
+    kScript_ResetRider = 12,
+    kScript_TrickMultiplier = 13,
+    kScript_BoostPowerUp = 14,
+    kScript_TimeBonus = 15,
+    kScript_SpeedBoost = 16,
+    kScript_TrickBoost = 17
+};
+
+// Descriptive names (Tricky's): what kScript_Check asks; the script ends if it isn't so.
+enum tScriptCheck { kScriptCheck_Speed = 0, kScriptCheck_Random = 1 };
+
+// Descriptive names (Tricky's): how kScript_Check compares a speed or a random number with the command's limit.
+enum tScriptLimit { kScriptLimit_AtMost = 0, kScriptLimit_AtLeast = 1 };
+
+// Descriptive names: the effects of kScript_MakeEffect.
+enum tScriptEffect {
+    kScriptEffect_Emitter = 0,
+    kScriptEffect_SplinePath = 1,
+    kScriptEffect_CrowdBox = 2 // one more kind of spectator for the instance's crowd
+};
+
+// Descriptive names: what runCommand returns.
+enum tScriptResult { kScriptResult_End = -1, kScriptResult_Wait = 0, kScriptResult_GoOn = 1 };
+
+// Descriptive names (Tricky's): how an object of the course is tested for hits (tInstanceScripts::Method).
+enum tIntersectMethod {
+    kIntersect_Meshes = 1,
+    kIntersect_Boxes = 2, // the boxes around its meshes
+    kIntersect_SphereTrees = 3
+};
+
 // A script of the script table (unnamed): a run of commands, each starting with its type and its size.
 struct tScriptCommand {
     // This game's header: the size is the halfword at 2 (cScriptNode::runCommands steps by it). Tricky has two
     // ints. The header is 8 bytes in both.
-    /* 0x00 */ short Type;
+    /* 0x00 */ short Type; // a tScriptCommandType
     /* 0x02 */ unsigned short Size;
 };
 // Descriptive name: a command with numbers after its type and size. Which of them it reads, and as what, depends on
@@ -68,7 +113,7 @@ struct tInstanceScripts {
     /* 0x04 */ float Elasticity; // how much of a hit's speed it gives back
     /* 0x08 */ int Flags; // the instance's flags; the high half is what it starts with (descriptive name)
     /* 0x0C */ int SurfaceType; // -1 for none
-    /* 0x10 */ short Method; // how it is intersected, as in SSX 3: 1 meshes, 2 boxes, 3 sphere trees
+    /* 0x10 */ short Method; // a tIntersectMethod
     /* 0x12 */ short ModelIndex; // an index into cCourseData's SphereTrees or PolyModelMeshes
     /* 0x14 */ short Index;
 };
@@ -150,7 +195,7 @@ public:
     {
         makeRelative(End);
         StateSize = sizeof(cScriptNodeState);
-        StateMarker = 0xDEADBF01;
+        StateMarker = kStateMarker_ScriptNode;
         data->write(reinterpret_cast<const char*>(this), sizeof(cScriptNodeState));
         makeAbsolute(End);
     }
@@ -161,7 +206,6 @@ public:
         makeAbsolute(End);
     }
 
-    // StateSize is 0xB0 and StateMarker 0xDEADBF01 when written.
     /* 0x08 */ int CommandIndex;
     /* 0x0C */ int CommandOffset;
     /* 0x10 */ float Delay;

@@ -109,7 +109,7 @@ INCLUDE_ASM("object/rollermodifier", writeToReplayFrame__10cRigidBodyP14cBxRepla
 void cRigidBody::writeToReplayFrame(cBxReplayFrame* data)
 {
     StateSize = sizeof(cRigidBodyState);
-    StateMarker = 0xDEADBF17;
+    StateMarker = kStateMarker_RigidBody;
     data->write(reinterpret_cast<char*>(static_cast<cRigidBodyState*>(this)), sizeof(cRigidBodyState));
 }
 #endif

@@ -58,7 +58,7 @@ struct tPathRiders {
 INCLUDE_ASM("object/splinepathnode", __15cSplinePathNodeiP15tInstanceRecordPC15tSplinePathData);
 #ifdef SKIP_ASM
 cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplinePathData* data)
-    : cBxSortObjNode(bucket, 0x18)
+    : cBxSortObjNode(bucket, ATYPE_SPLINEPATH)
 {
     Instance = inst;
     NumPoses = data->NumPoses;
@@ -83,10 +83,10 @@ cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplin
                 - getRowPosition(checkAligned(Instance->m_fmTransform));
     BoxMax.w() = 1.0f;
     BoxMin.w() = 1.0f;
-    if (NumPoses == 1 && Instance->m_pActiveNode && (Instance->m_iFlags & 0x80)) {
+    if (NumPoses == 1 && Instance->m_pActiveNode && (Instance->m_iFlags & INST_SOLID)) {
         Instance->m_pActiveNode->makeBounds();
     }
-    Instance->m_iFlags &= ~6u;
+    Instance->m_iFlags &= ~(INST_DRAWN_BY_COURSE | INST_DRAWN_BY_NODE);
 }
 #endif
 
@@ -132,7 +132,7 @@ void cSplinePathNode::update()
     }
     tInstanceRecord* inst = Instance;
     t4Vector direction(0.0f, 0.0f, 0.0f, 0.0f);
-    if (inst->m_iFlags & 0x80) {
+    if (inst->m_iFlags & INST_SOLID) {
         updatePoses(&direction);
     }
     Distance += Speed;
@@ -152,10 +152,10 @@ void cSplinePathNode::update()
         } else {
             Distance -= Path.getLength();
         }
-    } else if ((Instance->m_iFlags & 0x80) && EndMode == 3) {
+    } else if ((Instance->m_iFlags & INST_SOLID) && EndMode == 3) {
         updateSpeed(&direction);
     }
-    if (NumPoses == 1 && Instance->m_pActiveNode && (Instance->m_iFlags & 0x80)) {
+    if (NumPoses == 1 && Instance->m_pActiveNode && (Instance->m_iFlags & INST_SOLID)) {
         Instance->m_pActiveNode->setPosition(Poses[0].Position, Poses[0].Rotation);
     }
     if (!Instance->m_pActiveNode) {
@@ -260,7 +260,7 @@ INCLUDE_ASM("object/splinepathnode", render__15cSplinePathNode);
 // moved here to where the path is, when the path's box is in view.
 void cSplinePathNode::render()
 {
-    if (!(Instance->m_iFlags & 0x80) && Path.isVisible()) {
+    if (!(Instance->m_iFlags & INST_SOLID) && Path.isVisible()) {
         t4Vector direction;
         updatePoses(&direction);
         if (EndMode == 3) {
@@ -310,7 +310,7 @@ void cSplinePathNode::writeToReplayFrame(cBxReplayFrame* data)
     cBxSortObjNode::writeToReplayFrame(data);
     cSplinePathNodeState* state = this;
     state->StateSize = sizeof(cSplinePathNodeState);
-    state->StateMarker = 0xDEADBF1D;
+    state->StateMarker = kStateMarker_SplinePathNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cSplinePathNodeState));
     writeReplayInstance(data, reinterpret_cast<cAIUnknownRefItem*>(Instance), data);
     data->write(reinterpret_cast<const char*>(Poses), NumPoses * sizeof(tSplinePathPose));

@@ -58,9 +58,9 @@ INCLUDE_ASM("object/counternode", loseFocus__15cControllerNode);
 void cControllerNode::loseFocus()
 {
     ASSERT(Instance);
-    Instance->m_iFlags &= 0xFFFF0000;
-    Instance->m_iFlags |= Instance->m_iFlags >> 16;
-    Instance->m_iFlags |= 2;
+    Instance->m_iFlags &= INST_START_FLAGS;
+    Instance->m_iFlags |= Instance->m_iFlags >> INST_START_SHIFT;
+    Instance->m_iFlags |= INST_DRAWN_BY_COURSE;
     delete this;
 }
 #endif
@@ -75,9 +75,9 @@ void cControllerNode::expire(const bool runscript)
     if (runscript && runExpireScript()) {
         return;
     }
-    Instance->m_iFlags &= 0xFFFF0100;
-    Instance->m_iFlags |= Instance->m_iFlags >> 16;
-    Instance->m_iFlags |= 2;
+    Instance->m_iFlags &= (INST_START_FLAGS | INST_GROUP_ACTIVE);
+    Instance->m_iFlags |= Instance->m_iFlags >> INST_START_SHIFT;
+    Instance->m_iFlags |= INST_DRAWN_BY_COURSE;
     delete this;
 }
 #endif
@@ -100,10 +100,10 @@ INCLUDE_ASM("object/counternode", signal__15cControllerNodeif);
 void cControllerNode::signal(int signal, float arg)
 {
     ASSERT(Instance);
-    if (signal == 7) {
-        Instance->m_iFlags &= ~0x800u;
-    } else if (signal == 8) {
-        Instance->m_iFlags |= 0x800;
+    if (signal == kNodeSignal_Start) {
+        Instance->m_iFlags &= ~INST_STOPPED;
+    } else if (signal == kNodeSignal_Stop) {
+        Instance->m_iFlags |= INST_STOPPED;
     }
 }
 #endif
@@ -157,33 +157,33 @@ void makeDead(tInstanceRecord* inst, const tMakeDeadData* data)
     ASSERT(inst);
     ASSERT(data);
     switch (data->Type) {
-    case 0:
+    case kMakeDead_Remove:
         if (inst->m_pActiveNode != 0) {
-            if (inst->m_pActiveNode->ObjNodeType == 5) {
+            if (inst->m_pActiveNode->ObjNodeType == ATYPE_DEAD) {
                 break;
             }
             delete inst->m_pActiveNode;
         }
-        inst->m_iFlags &= 0xFFFF0100;
-        inst->m_iFlags = inst->m_iFlags | (inst->m_iFlags >> 16) | 2;
+        inst->m_iFlags &= (INST_START_FLAGS | INST_GROUP_ACTIVE);
+        inst->m_iFlags = inst->m_iFlags | (inst->m_iFlags >> INST_START_SHIFT) | INST_DRAWN_BY_COURSE;
         break;
-    case 1:
+    case kMakeDead_Expire:
         if (inst->m_pActiveNode != 0) {
             inst->m_pActiveNode->expire(true);
         }
         break;
-    case 2:
+    case kMakeDead_Dead:
         if (inst->m_pActiveNode != 0) {
-            if (inst->m_pActiveNode->ObjNodeType == 5) {
+            if (inst->m_pActiveNode->ObjNodeType == ATYPE_DEAD) {
                 break;
             }
             delete inst->m_pActiveNode;
         }
         new ("DeadNode", 0x40000000) cDeadNode(inst, 0);
         break;
-    case 3:
+    case kMakeDead_DeadAndStopped:
         if (inst->m_pActiveNode != 0) {
-            if (inst->m_pActiveNode->ObjNodeType == 5) {
+            if (inst->m_pActiveNode->ObjNodeType == ATYPE_DEAD) {
                 break;
             }
             delete inst->m_pActiveNode;
@@ -205,15 +205,15 @@ void cControllerNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/counternode", __9cDeadNodeP15tInstanceRecordi);
 #ifdef SKIP_ASM
-cDeadNode::cDeadNode(tInstanceRecord* inst, int flag) : cControllerNode(kBucket_Dead, 5, inst)
+cDeadNode::cDeadNode(tInstanceRecord* inst, int flag) : cControllerNode(kBucket_Dead, ATYPE_DEAD, inst)
 {
     ASSERT(inst);
     ASSERT(Instance->m_pActiveNode == this);
-    Instance->m_iFlags &= ~0xF0u;
-    Instance->m_iFlags &= ~2u;
-    Instance->m_iFlags |= 4;
+    Instance->m_iFlags &= ~INST_COLLISION;
+    Instance->m_iFlags &= ~INST_DRAWN_BY_COURSE;
+    Instance->m_iFlags |= INST_DRAWN_BY_NODE;
     if (flag) {
-        Instance->m_iFlags |= 0x800;
+        Instance->m_iFlags |= INST_STOPPED;
     }
 }
 #endif
@@ -223,9 +223,9 @@ INCLUDE_ASM("object/counternode", _$_9cDeadNode);
 cDeadNode::~cDeadNode()
 {
     ASSERT(Instance);
-    Instance->m_iFlags &= ~0xF0u;
-    Instance->m_iFlags &= ~2u;
-    Instance->m_iFlags |= 4;
+    Instance->m_iFlags &= ~INST_COLLISION;
+    Instance->m_iFlags &= ~INST_DRAWN_BY_COURSE;
+    Instance->m_iFlags |= INST_DRAWN_BY_NODE;
 }
 #endif
 
@@ -234,7 +234,7 @@ INCLUDE_ASM("object/counternode", __12cCounterNodeiP15tInstanceRecordP16tMakeCou
 // The timeout comes in seconds. Retail converts it through $f4 (EA::Math::floatToInt), as at every other
 // float-to-int conversion of a time by 60 in the object nodes.
 cCounterNode::cCounterNode(const int bucket, tInstanceRecord* inst, tMakeCounterData* data)
-    : cControllerNode(bucket, 6, inst)
+    : cControllerNode(bucket, ATYPE_COUNTER, inst)
 {
     Count = static_cast<short>(data->StartCount);
     StateUnknown0C = EA::Math::floatToInt(data->Timeout * 60.0f);
@@ -272,9 +272,9 @@ INCLUDE_ASM("object/counternode", loseFocus__12cCounterNode);
 void cCounterNode::loseFocus()
 {
     if (StateUnknown0C >= 0) {
-        Instance->m_iFlags &= 0xFFFF0000;
-        Instance->m_iFlags |= Instance->m_iFlags >> 16;
-        Instance->m_iFlags |= 2;
+        Instance->m_iFlags &= INST_START_FLAGS;
+        Instance->m_iFlags |= Instance->m_iFlags >> INST_START_SHIFT;
+        Instance->m_iFlags |= INST_DRAWN_BY_COURSE;
         delete this;
     }
 }
@@ -287,9 +287,9 @@ void cCounterNode::expire(const bool runscript)
     if (runscript && runExpireScript()) {
         return;
     }
-    Instance->m_iFlags &= 0xFFFF0100;
-    Instance->m_iFlags |= Instance->m_iFlags >> 16;
-    Instance->m_iFlags |= 2;
+    Instance->m_iFlags &= (INST_START_FLAGS | INST_GROUP_ACTIVE);
+    Instance->m_iFlags |= Instance->m_iFlags >> INST_START_SHIFT;
+    Instance->m_iFlags |= INST_DRAWN_BY_COURSE;
     delete this;
 }
 #endif
@@ -311,12 +311,12 @@ void cCounterNode::signal(int signal, float arg)
     } else if (arg == 4.0f) {
         bit = 0x8;
     }
-    if (signal == 1) {
+    if (signal == kCounterSignal_CountOnce) {
         if (!(Counted & bit)) {
             Counted |= bit;
             decrement = true;
         }
-    } else if (signal == 2) {
+    } else if (signal == kCounterSignal_CountInOrder) {
         if (!(Counted & bit)) {
             if (arg == 1.0f) {
                 Counted |= 1;
@@ -326,7 +326,7 @@ void cCounterNode::signal(int signal, float arg)
                 decrement = true;
             }
         }
-    } else if (signal == 3) {
+    } else if (signal == kCounterSignal_Count) {
         decrement = true;
     } else {
         cControllerNode::signal(signal, arg);
@@ -344,7 +344,7 @@ void cCounterNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cCounterNodeState* state = this;
     state->StateSize = 0x10;
-    state->StateMarker = 0xDEADBEFE;
+    state->StateMarker = kStateMarker_CounterNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cCounterNodeState));
 }
 #endif

@@ -178,7 +178,7 @@ INCLUDE_ASM("object/keyframeanim", writeToReplayFrame__14cUnknown1D7DF0P14cBxRep
 #ifdef SKIP_ASM
 void cUnknown1D7DF0::writeToReplayFrame(cBxReplayFrame* data)
 {
-    StateMarker = 0xDEADBEF2;
+    StateMarker = kStateMarker_AnimFrame;
     StateSize = 0x2C;
     data->write(reinterpret_cast<const char*>(this), 0x2C);
 }

@@ -72,10 +72,10 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
     } else {
         AnimSpeed = data->Speed * (1.0f / 60.0f) * 30.0f;
     }
-    if (data->Dir == 4) {
+    if (data->Dir == kAnimDir_Backwards) {
         AnimSpeed = -AnimSpeed;
     }
-    Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
+    Instance->m_iFlags = (Instance->m_iFlags & ~INST_DRAWN_BY_COURSE) | INST_DRAWN_BY_NODE;
     ASSERT(this);
     createFrames();
     if (flag) {
@@ -176,28 +176,28 @@ void cAnimObjectNode::update()
             CurrTime += AnimSpeed;
             if (AnimSpeed >= 0.0f) {
                 if (CurrTime >= ToTime) {
-                    if (AnimType == 2) {
+                    if (AnimType == kAnimObject_BackAndForth) {
                         AnimSpeed = -AnimSpeed;
                         CurrTime = ToTime - (CurrTime - ToTime);
-                    } else if (AnimType == 1) {
+                    } else if (AnimType == kAnimObject_Again) {
                         CurrTime = FromTime + (CurrTime - ToTime);
                     } else {
                         CurrTime = ToTime;
                     }
-                    if (AnimType == 0) {
+                    if (AnimType == kAnimObject_Once) {
                         AnimComplete = 1;
                     }
                 }
             } else if (CurrTime <= FromTime) {
-                if (AnimType == 2) {
+                if (AnimType == kAnimObject_BackAndForth) {
                     AnimSpeed = -AnimSpeed;
                     CurrTime = FromTime + (FromTime - CurrTime);
-                } else if (AnimType == 1) {
+                } else if (AnimType == kAnimObject_Again) {
                     CurrTime = ToTime - (FromTime - CurrTime);
                 } else {
                     CurrTime = FromTime;
                 }
-                if (AnimType == 0) {
+                if (AnimType == kAnimObject_Once) {
                     AnimComplete = 1;
                 }
             }
@@ -217,8 +217,8 @@ INCLUDE_ASM("object/animobject", loseFocus__15cAnimObjectNode);
 #ifdef SKIP_ASM
 void cAnimObjectNode::loseFocus()
 {
-    int flags = Instance->m_iFlags & 0xFFFF0000;
-    Instance->m_iFlags = flags | (flags >> 16) | 2;
+    int flags = Instance->m_iFlags & INST_START_FLAGS;
+    Instance->m_iFlags = flags | (flags >> INST_START_SHIFT) | INST_DRAWN_BY_COURSE;
     delete this;
 }
 #endif
@@ -247,7 +247,7 @@ INCLUDE_ASM("object/animobject", render__15cAnimObjectNode);
 #ifdef SKIP_ASM
 void cAnimObjectNode::render()
 {
-    if (Instance->m_iFlags & 4) {
+    if (Instance->m_iFlags & INST_DRAWN_BY_NODE) {
         drawInstance(alignedMatrix(&Instance->m_fmTransform), 1);
     }
 }
@@ -355,9 +355,9 @@ INCLUDE_ASM("object/animobject", signal__15cAnimObjectNodeif);
 #ifdef SKIP_ASM
 void cAnimObjectNode::signal(int signal, float arg)
 {
-    if (signal == 1) {
+    if (signal == kAnimSignal_Delay) {
         Delay = EA::Math::floatToInt(arg * 60.0f);
-    } else if (signal == 4) {
+    } else if (signal == kAnimSignal_SetTime) {
         if (arg >= FromTime && arg <= ToTime) {
             CurrTime = arg;
         }
@@ -386,7 +386,7 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
     cControllerNode::writeToReplayFrame(data);
     cAnimObjectNodeState* state = this;
     state->StateSize = sizeof(cAnimObjectNodeState);
-    state->StateMarker = 0xDEADBEF3;
+    state->StateMarker = kStateMarker_AnimObjectNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cAnimObjectNodeState));
     int hasBounds = Bounds != 0;
     data->write(reinterpret_cast<const char*>(&hasBounds), sizeof(hasBounds));
@@ -445,7 +445,7 @@ void cAnimObjectNode::makeBounds()
     Bounds->Box.setOwner(this);
     Bounds->Box.setBounds(&Bounds->Min, &Bounds->Max);
     gApplication.getGame()->getBroadPhase()->addBox(&Bounds->Box);
-    Instance->m_iFlags &= ~0x60u;
+    Instance->m_iFlags &= ~(INST_CAN_BE_HIT | INST_HIT_BY_NODE);
 }
 #endif
 
@@ -471,7 +471,7 @@ tAnimObjectBounds* cAnimObjectNode::getBounds()
 INCLUDE_ASM("object/animobject", __14cAnimDeltaNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
 cAnimDeltaNode::cAnimDeltaNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
-    : cAnimObjectNode(bucket, 0x101, instance, data, start, 1)
+    : cAnimObjectNode(bucket, ATYPE_ANIMDELTA, instance, data, start, 1)
 {
     Delta = 0.0f;
     AnimActive = 0;
@@ -522,7 +522,7 @@ INCLUDE_ASM("object/animobject", signal__14cAnimDeltaNodeif);
 #ifdef SKIP_ASM
 void cAnimDeltaNode::signal(int signal, float arg)
 {
-    if (signal == 2) {
+    if (signal == kAnimSignal_Advance) {
         Delta += arg;
     } else {
         cAnimObjectNode::signal(signal, arg);
@@ -542,7 +542,7 @@ void cAnimDeltaNode::writeToReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("object/animobject", __14cAnimComboNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
 cAnimComboNode::cAnimComboNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
-    : cAnimObjectNode(bucket, 0x102, instance, data, start, 0)
+    : cAnimObjectNode(bucket, ATYPE_ANIMCOMBO, instance, data, start, 0)
 {
     tAnimModel* model = getModel(instance->UnknownCC);
     tAnimComboData* combo = static_cast<tAnimComboData*>(data);
@@ -614,7 +614,7 @@ INCLUDE_ASM("object/animobject", signal__14cAnimComboNodeif);
 #ifdef SKIP_ASM
 void cAnimComboNode::signal(int signal, float arg)
 {
-    if (signal == 3) {
+    if (signal == kAnimSignal_Combo) {
         if (!AnimActive2 && !AnimComplete2) {
             if (TimerTick > 0) {
                 int frame = 0;
@@ -644,8 +644,8 @@ void cAnimComboNode::loseFocus()
     if (AnimComplete2) {
         goIdle();
     } else {
-        int flags = Instance->m_iFlags & 0xFFFF0000;
-        Instance->m_iFlags = flags | (flags >> 16) | 2;
+        int flags = Instance->m_iFlags & INST_START_FLAGS;
+        Instance->m_iFlags = flags | (flags >> INST_START_SHIFT) | INST_DRAWN_BY_COURSE;
         delete this;
     }
 }
@@ -658,7 +658,7 @@ void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
     cAnimObjectNode::writeToReplayFrame(data);
     cAnimComboNodeState* state = this;
     state->StateSize = sizeof(cAnimComboNodeState);
-    state->StateMarker = 0xDEADBEF4;
+    state->StateMarker = kStateMarker_AnimComboNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cAnimComboNodeState));
     data->write(reinterpret_cast<const char*>(ComboXform), TimerTick * sizeof(t4Matrix));
 }
@@ -694,7 +694,7 @@ void cAnimComboNode::cacheFrame()
 INCLUDE_ASM("object/animobject", __16cAnimTexFlipNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
 cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
-    : cAnimObjectNode(bucket, 0x103, instance, data, start, 1)
+    : cAnimObjectNode(bucket, ATYPE_ANIMTEXFLIP, instance, data, start, 1)
 {
     tAnimTexFlipData* flipData = static_cast<tAnimTexFlipData*>(data);
     float step = flipData->FlipSpeed * (1.0f / 60.0f);
@@ -756,7 +756,7 @@ INCLUDE_ASM("object/animobject", render__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
 void cAnimTexFlipNode::render()
 {
-    if (Instance->m_iFlags & 4) {
+    if (Instance->m_iFlags & INST_DRAWN_BY_NODE) {
         drawInstance(alignedMatrix(&Instance->m_fmTransform), 1);
     }
 }
@@ -781,7 +781,7 @@ void cAnimTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
     cAnimObjectNode::writeToReplayFrame(data);
     cAnimTexFlipNodeState* state = this;
     state->StateSize = sizeof(cAnimTexFlipNodeState);
-    state->StateMarker = 0xDEADBEF5;
+    state->StateMarker = kStateMarker_AnimTexFlipNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cAnimTexFlipNodeState));
 }
 #endif
