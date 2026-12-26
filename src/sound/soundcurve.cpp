@@ -9,7 +9,8 @@ extern tSoundCurve kSoundCurves[];
 
 INCLUDE_ASM("sound/soundcurve", interpolateSoundCurve__Fii);
 #ifdef SKIP_ASM
-// The curve's output for an input, interpolated between its points and held at the ends.
+// The curve's output for an input, interpolated between its points and held beyond the ends. An input of exactly the last
+// point's gives 0, a slip of the original.
 int interpolateSoundCurve(int curve, int input)
 {
     tSoundCurve* points = &kSoundCurves[curve];

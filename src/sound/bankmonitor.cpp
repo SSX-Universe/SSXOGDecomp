@@ -7,9 +7,7 @@
 #include "sound/bankmonitor.h"
 #include "sound/streamsys.h"
 
-// The sound library (unnamed here). By their use against Tricky's code: SNDover is SNDover, SND3dpos
-// SND3dpos, SNDpitchmult SNDpitchmult, SNDstop SNDstop, SNDvol SNDvol, SNDautovol SNDautovol and
-// SNDBANK_play SNDBANK_play.
+// The sound library.
 extern "C" {
 int SNDover(int handle);
 int SND3dpos(int handle, int azimuth, int elevation);
