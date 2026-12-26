@@ -150,7 +150,24 @@ public:
 
 extern float gResultsRowPositions[]; // the columns' places
 extern float gResultsColumnPositions[];
-extern int gResultsColumnAlign[];
+// Which side a column's text keeps to (names from SSX Tricky).
+enum tResultsAlign {
+    kResultsAlignLeft = 0,
+    kResultsAlignCentre = 1,
+    kResultsAlignRight = 2
+};
+
+// The colour of a row or a column (names from SSX Tricky).
+enum tResultsColour {
+    kResultsColourNone = -1,
+    kResultsColourYellow = 0,
+    kResultsColourOrange = 1
+};
+
+extern tResultsAlign gResultsColumnAlign[];
+extern unsigned short gResultsCells[8][16][0x40]; // the table's texts, by column and row
+extern unsigned short gResultsHeadings[8][0x40]; // the columns' headings
+extern unsigned short gResultsTitle[];
 
 // A line the result screens offer. Size 8.
 struct tResultsPrompt {
@@ -176,7 +193,7 @@ public:
     void setRowHeight(int index, float delta) { gResultsRowPositions[index + 1] = gResultsRowPositions[index] + delta; }
     void setColumnX(int index, float value) { gResultsColumnPositions[index] = value; }
     void setColumnWidth(int index, float delta) { gResultsColumnPositions[index + 1] = gResultsColumnPositions[index] + delta; }
-    void setColumnAlign(int index, int align) { gResultsColumnAlign[index] = align; }
+    void setColumnAlign(int index, tResultsAlign align) { gResultsColumnAlign[index] = align; }
 
     void setColumns(float x);
     void drawResultsBackground();
@@ -373,6 +390,8 @@ public:
     void drawRiderName(tResultsRider* rider, int align, float x, float y, float width, float height);
     void func_001AF5F0();
     void setupRaceResults();
+    int addStatRows(tResultsRider* record, int row); // descriptive names, these two
+    int addResultRows(tResultsRider* rider, int row);
     void func_001B0688();
     void func_001B09B8();
     void setupMedalMessage();

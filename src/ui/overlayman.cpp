@@ -34,9 +34,7 @@ extern cGameData gGameData;
 extern cPadCache gPadCache;
 extern cBXAudio* gpBXAudio;
 extern float D_002C5218;
-extern unsigned short gResultsHeadings[];
-extern unsigned short gResultsCells[][16][0x40]; // [column][row], eight columns: gResultsColumn1 is the second
-extern int gResultsText[];
+extern tBool gResultsText[];
 extern c2DRender gShapeRenderer;
 
 extern "C" {
@@ -70,14 +68,13 @@ struct tOverlayPicture {
 };
 extern tOverlayPicture gOverlayPictures[];
 extern unsigned short gViewPopText[][16]; // a line of text for each view
-extern unsigned short gResultsTitle[];
 extern const unsigned short* D_002C521C;
 extern const unsigned short* D_002C5220;
 extern const unsigned short* D_002C5224;
 extern const unsigned short* D_002C5228;
 extern const unsigned short* D_002C522C;
-extern int gResultsColumnColours[];
-extern int gResultsRowColours[];
+extern tResultsColour gResultsColumnColours[];
+extern tResultsColour gResultsRowColours[];
 extern int D_0027B810[];
 extern const unsigned short* gPauseOptionTexts[];
 extern const unsigned short* gHiScoreTitles[];
@@ -553,12 +550,10 @@ INCLUDE_ASM("ui/overlayman", renderBackForView);
 extern "C" void PopViewport(cUnknown295E90* manager); // goes back to the view before
 extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float width, float height);
 void formatText(unsigned short* dest, const unsigned short* format, ...);
-extern unsigned short gResultsTitle[];
-extern int gResultsColumnColours[];
-extern int gResultsRowColours[];
+extern tResultsColour gResultsColumnColours[];
+extern tResultsColour gResultsRowColours[];
 extern const unsigned short* gHiScoreTitles[];
 extern char gNameEntryCharacters[];
-extern "C" int addResultRows(cRaceResultsOverlay* overlay, tResultsRider* rider, int column);
 // A table's five records and whether its scores are times, and one table with a record to name (descriptive names).
 struct tNewRecord {
     /* 0x0 */ int Index;
@@ -568,16 +563,12 @@ struct tNewRecord {
 };
 extern tNewRecord gNewRecords[];
 extern tRiderDef gRiderRecords[];
-extern unsigned short gResultsScoreHeading[];
 int textLength(const unsigned short* text);
 extern const char D_002C51A0[], D_002C51A8[], D_002C51B0[], D_002C51B8[], D_002C51C0[], D_002C51C8[], D_002C51D0[],
     D_002C51D8[], D_002C51E0[], D_002C51E8[], D_002C51F0[];
 extern int D_0028AD68[];
 const unsigned short* getUnquotedString(int id);
 extern int D_0027BC0C[];
-extern unsigned short gResultsColumn1[];
-extern unsigned short gResultsColumn2[];
-extern unsigned short gResultsColumn3[];
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
 static inline void pushScreenView(cUnknown295E90& graphics)
 {
@@ -1689,9 +1680,8 @@ void cResultsOverlay::renderFront()
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     menu->textf(1.2f, 110.0f, 85.0f, gResultsTitle);
 
-    unsigned short* headings = gResultsHeadings;
     for (int i = 0; i < NumColumns; i++) {
-        const unsigned short* heading = headings + i * 0x40;
+        const unsigned short* heading = gResultsHeadings[i];
         if (heading) {
             float x;
             switch (gResultsColumnAlign[i]) {
@@ -1708,7 +1698,7 @@ void cResultsOverlay::renderFront()
                 x = gResultsColumnPositions[i];
                 break;
             }
-            int colour = gResultsColumnColours[i];
+            tResultsColour colour = gResultsColumnColours[i];
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             if (colour == 0) {
                 gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
@@ -1723,7 +1713,7 @@ void cResultsOverlay::renderFront()
         for (int column = 0; column < NumColumns; column++) {
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             if (gResultsRowColours[row] != -1 || gResultsColumnColours[column] != -1) {
-                int colour = gResultsColumnColours[column];
+                tResultsColour colour = gResultsColumnColours[column];
                 if (colour < gResultsRowColours[row]) {
                     colour = gResultsRowColours[row];
                 }
@@ -1861,7 +1851,7 @@ void cPauseMenuOverlay::renderBack()
     if (menu->Unknown118) {
         (this->*menu->Unknown118)();
     }
-    const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1C8);
+    const unsigned short* title = text(0x1C8);
     cFont* font = D_002852F8.getGame()->MenuFont;
     float fontHeight = font->MaxCharHeight;
     float x = UnknownC0 + 28.0f;
@@ -2162,15 +2152,15 @@ void cPauseMenuOverlay::setupOptionsMenu()
 {
     tPauseMenu* menu = &Menus[1];
     cFont* font = D_002852F8.getGame()->MenuFont;
-    const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1C9);
-    const unsigned short* first = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CA);
+    const unsigned short* title = text(0x1C9);
+    const unsigned short* first = text(0x1CA);
     const unsigned short* labels[6];
-    labels[0] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CB);
-    labels[1] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CD);
-    labels[2] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CE);
-    labels[3] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1CF);
-    labels[4] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1D0);
-    labels[5] = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x1D1);
+    labels[0] = text(0x1CB);
+    labels[1] = text(0x1CD);
+    labels[2] = text(0x1CE);
+    labels[3] = text(0x1CF);
+    labels[4] = text(0x1D0);
+    labels[5] = text(0x1D1);
     menu->Unknown10C = title;
     int count = 0;
     setPauseOption(menu->Items[count], 6, first, 249.0f, 50, 0);
@@ -2770,10 +2760,10 @@ void cRaceResultsOverlay::onShow(int arg)
     MedalX = 320.0f;
     MessageX = 320.0f;
     for (i = 0; i < 16; i++) {
-        gResultsRowColours[i] = -1;
+        gResultsRowColours[i] = kResultsColourNone;
     }
     for (i = 0; i < 8; i++) {
-        gResultsColumnColours[i] = -1;
+        gResultsColumnColours[i] = kResultsColourNone;
     }
     switch (gGameData.getRoster()->Mode) {
     case 2:
@@ -2803,29 +2793,26 @@ void cRaceResultsOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", setupRaceStandings__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 86.6%: checked against the assembly; retail keeps the roster's address and the order's in registers of their own
 // Sets up a race's final standings: the headings, the prompts for the game's mode and a line per rider.
 void cRaceResultsOverlay::setupRaceStandings()
 {
-    
-    tRaceRoster* roster = &gGameData.Roster;
-    const int* order = gGameData.Heat.Places; // the riders, first to last
+    tRaceRoster* roster = gGameData.getRoster();
+    tRaceResults* results = gGameData.getResults();
 
     setColumns(125.0f);
-    gResultsColumnPositions[0] = 110.0f;
-    gResultsColumnPositions[4] = 570.0f;
-    gResultsColumnPositions[1] = 180.0f;
-    gResultsColumnPositions[2] = 360.0f;
-    gResultsColumnPositions[3] = 480.0f;
-    setColumnAlign(0, 0);
-    setColumnAlign(3, 2);
-    setColumnAlign(1, 1);
-    setColumnAlign(2, 1);
-    unsigned short* headings = gResultsHeadings;
-    copyText(headings, text(0x11));
-    copyText(headings + 0x40, text(0x12));
-    copyText(headings + 0x80, text(0x44));
-    copyText(headings + 0xC0, text(0x14));
+    setColumnX(0, 110.0f);
+    setColumnWidth(0, 70.0f);
+    setColumnWidth(1, 180.0f);
+    setColumnWidth(2, 120.0f);
+    setColumnWidth(3, 90.0f);
+    setColumnAlign(0, kResultsAlignLeft);
+    setColumnAlign(1, kResultsAlignCentre);
+    setColumnAlign(2, kResultsAlignCentre);
+    setColumnAlign(3, kResultsAlignRight);
+    copyText(gResultsHeadings[0], text(0x11));
+    copyText(gResultsHeadings[1], text(0x12));
+    copyText(gResultsHeadings[2], text(0x44));
+    copyText(gResultsHeadings[3], text(0x14));
     cResultsOverlay::NumColumns = 4;
     cResultsOverlay::NumRows = roster->NumPlayers;
     MessageY = 345.0f;
@@ -2840,6 +2827,7 @@ void cRaceResultsOverlay::setupRaceStandings()
         copyText(gResultsTitle, text(0xF));
     } else {
         int event = func_00154078(&gGameData);
+        ASSERT(event >= 0);
         copyText(gResultsTitle, gRaceResultsTitles[event]);
         if (HasOpenedUntracked || event == 3) {
             ADD_PROMPT(0, text(0x70));
@@ -2859,12 +2847,17 @@ void cRaceResultsOverlay::setupRaceStandings()
             // Whether none of the better half is a player.
             int beaten = 1;
             for (int i = 0; i < roster->NumPlayers / 2; i++) {
-                if (roster->Players[order[i]].Rider >= 0) {
+                if (roster->Players[results->Places[i]].Rider >= 0) {
                     beaten = 0;
                     break;
                 }
             }
-            const unsigned short* better = event == 1 ? text(0x6D) : text(0x6E);
+            const unsigned short* better;
+            if (event == 1) {
+                better = text(0x6D); ASSERT(better);
+            } else {
+                better = text(0x6E);
+            }
             const unsigned short* worse = text(0x28);
             unsigned short* message = Message;
             ASSERT(textLength(better) < 0x50);
@@ -2882,16 +2875,15 @@ void cRaceResultsOverlay::setupRaceStandings()
         }
     }
 
-    unsigned short* table = gResultsCells[0][0];
     for (int i = 0; i < roster->NumPlayers; i++) {
-        int rider = order[i];
-        USTR_asciisprintf(table + i * 0x40, "%d", i + 1);
-        widenText(table + 0x400 + i * 0x40, (&roster->Players[rider])->Name);
-        widenText(table + 0x800 + i * 0x40,
-                      gRiderRecords[(&roster->Players[rider])->RiderRecord].Name);
-        formatTime(gGameData.Heat.Times[rider], gResultsColumn3 + i * 0x40);
-        int player = (&roster->Players[rider])->Rider;
-        gResultsRowColours[i] = player == -1 ? -1 : 0;
+        int rider = results->Places[i];
+        USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
+        widenText(gResultsCells[1][i], roster->Players[rider].Name);
+        widenText(gResultsCells[2][i],
+                      (gRiderRecords + roster->Players[rider].RiderRecord)->Name);
+        formatTime(results->Times[rider], gResultsCells[3][i]);
+        int player = roster->Players[rider].Rider;
+        gResultsRowColours[i] = player == -1 ? kResultsColourNone : kResultsColourYellow;
         if (ShowsRaceMedal && player >= 0) {
             Medal = static_cast<tMedal>(getRaceMedal(i));
             setupMedalMessage();
@@ -2902,81 +2894,79 @@ void cRaceResultsOverlay::setupRaceStandings()
 
 INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 74.0%: checked against the assembly; the offered lines and the riders' loop take other registers
 // Sets the result screen up: the columns, the lines offered, the headings and each rider's cells.
 void cRaceResultsOverlay::func_001AF5F0()
 {
+    tRaceRoster* roster = gGameData.getRoster();
     setColumns(125.0f);
-    gResultsColumnPositions[0] = 110.0f;
-    gResultsColumnAlign[0] = 0;
-    gResultsColumnAlign[3] = 2;
-    gResultsColumnAlign[1] = 1;
-    gResultsColumnAlign[2] = 1;
-    gResultsColumnPositions[4] = 540.0f;
-    gResultsColumnPositions[1] = 180.0f;
-    gResultsColumnPositions[2] = 360.0f;
-    gResultsColumnPositions[3] = 450.0f;
-    ADD_PROMPT(2, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x72));
-    ADD_PROMPT(1, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x71));
-    ADD_PROMPT(3, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x73));
-    copyText(gResultsTitle, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x10));
-    unsigned short* heading = gResultsHeadings;
-    copyText(heading, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x11));
-    copyText(heading + 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x12));
-    copyText(heading + 0x80, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x17));
-    copyText(heading + 0xC0, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x18));
+    setColumnX(0, 110.0f);
+    setColumnAlign(1, kResultsAlignCentre);
+    setColumnWidth(0, 70.0f);
+    setColumnWidth(1, 180.0f);
+    setColumnAlign(2, kResultsAlignCentre);
+    setColumnWidth(2, 90.0f);
+    setColumnAlign(0, kResultsAlignLeft);
+    setColumnWidth(3, 90.0f);
+    setColumnAlign(3, kResultsAlignRight);
+    ADD_PROMPT(2, text(0x72));
+    ADD_PROMPT(1, text(0x71));
+    ADD_PROMPT(3, text(0x73));
+    copyText(gResultsTitle, text(0x10));
+    copyText(gResultsHeadings[0], text(0x11));
+    copyText(gResultsHeadings[1], text(0x12));
+    copyText(gResultsHeadings[2], text(0x17));
+    copyText(gResultsHeadings[3], text(0x18));
     cResultsOverlay::NumColumns = 4;
-    tRaceRoster* roster = &gGameData.Roster;
     cResultsOverlay::NumRows = roster->NumPlayers;
+    tRaceResults* results = gGameData.getResults();
     for (int i = 0; i < roster->NumPlayers; i++) {
-        int place = D_0027BC0C[i];
-        const tRiderResult* result = &gGameData.Results[place];
+        int place = results->Places[i];
+        const tRiderResult* result = &results->Records[place];
         USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
-        widenText(gResultsColumn1 + i * 0x40, roster->Players[place].Name);
-        USTR_asciisprintf(gResultsColumn2 + i * 0x40, "%d", result->Unknown44);
-        USTR_asciisprintf(gResultsColumn3 + i * 0x40, "%d", result->Unknown48);
+        widenText(gResultsCells[1][i], roster->Players[place].Name);
+        USTR_asciisprintf(gResultsCells[2][i], "%d", result->Unknown44);
+        USTR_asciisprintf(gResultsCells[3][i], "%d", result->Unknown48);
         signed char pad = roster->Players[place].Rider;
-        gResultsRowColours[i] = pad != -1 ? 0 : -1;
+        gResultsRowColours[i] = pad != -1 ? kResultsColourYellow : kResultsColourNone;
     }
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", addStatRows);
+INCLUDE_ASM("ui/overlayman", addStatRows__19cRaceResultsOverlayP13tResultsRideri);
 #ifdef SKIP_ASM
-// 91.7%: retail works out the quotients and the time before the address of their cell, and keeps gNewRecords in a
-// register through the search
 // Writes a rider's statistics into two columns of the table, from the row given; gives the next free row. The first
 // heading says whether the rider is among those of gNewRecords.
-extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record, int row)
+int cRaceResultsOverlay::addStatRows(tResultsRider* record, int row)
 {
     int first = row;
     int column = record->Column;
     cGameData* table = &gGameData;
-    const tRiderResult* stats = &table->Results[record->Index];
+    const tRiderResult* stats = &table->getResults()->Records[record->Index];
     bool found = false;
-    for (int i = 0; gNewRecords[i].Index >= 0; i++) {
-        if (gNewRecords[i].Index == record->Index) {
+    const tNewRecord* records = gNewRecords;
+    for (int i = 0; records[i].Index >= 0; i++) {
+        if (records[i].Index == record->Index) {
             found = true;
             break;
         }
     }
     if (!found) {
-        copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2C));
+        copyText(gResultsCells[column][row], text(0x2C));
     } else {
-        copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x69));
+        copyText(gResultsCells[column][row], text(0x69));
     }
     row++;
     widenText(gResultsCells[column][row], "");
     row++;
-    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2E));
+    copyText(gResultsCells[column][row], text(0x2E));
     row++;
-    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2F));
+    copyText(gResultsCells[column][row], text(0x2F));
     row++;
-    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x30));
+    copyText(gResultsCells[column][row], text(0x30));
     row++;
-    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x31));
+    copyText(gResultsCells[column][row], text(0x31));
     row++;
-    copyText(gResultsCells[column][row], LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x2D));
+    copyText(gResultsCells[column][row], text(0x2D));
     row = first;
     column += 2;
     USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Score);
@@ -2991,31 +2981,30 @@ extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record,
     row++;
     USTR_asciisprintf(gResultsCells[column][row], "%d", stats->Unknown0C);
     row++;
-    formatTime(static_cast<int>(stats->Unknown58 * 100.0f), gResultsCells[column][row]);
+    formatTime(EA::Math::floatToInt(stats->Unknown58 * 100.0f), gResultsCells[column][row]);
     return row + 1;
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", setupRaceResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 75.2%: checked against the assembly; merges the branches differently; registers
+// 84.5%: checked against the assembly; merges the branches differently; registers
 struct tTrickName;
 extern "C" void gGenTrickName(char* text, const tTrickName* trick);
-extern "C" int addStatRows(cScreenOverlay* overlay, const tResultsRider* record, int row);
 // Sets up the race results: the prompts, the riders' table, the winners' highlight and the column positions.
 void cRaceResultsOverlay::setupRaceResults()
 {
-    tRaceRoster* roster = &gGameData.Roster;
-    tRiderResult* results = gGameData.Results;
+    tRaceRoster* roster = gGameData.getRoster();
+    tRaceResults* results = gGameData.getResults();
 
     ShowsRiderNames = 1;
     MessageY = 400.0f;
     MessageX = 325.0f;
     for (int i = 15; i >= 0; i--) {
-        gResultsRowColours[i] = -1;
+        gResultsRowColours[i] = kResultsColourNone;
     }
     for (int i = 7; i >= 0; i--) {
-        gResultsColumnColours[i] = -1;
+        gResultsColumnColours[i] = kResultsColourNone;
     }
 
     if (HasOpenedUntracked) {
@@ -3036,23 +3025,23 @@ void cRaceResultsOverlay::setupRaceResults()
 
     for (int i = 0; i < roster->NumPlayers; i++) {
         gGenTrickName(gResultsRiders[i].TrickName,
-                      reinterpret_cast<const tTrickName*>(results[i].TrickName));
+                      reinterpret_cast<const tTrickName*>(results->Records[i].TrickName));
     }
     cResultsOverlay::NumColumns = roster->NumPlayers * 4;
     copyText(gResultsTitle, text(0xC));
 
     if (roster->NumPlayers == 1) {
-        Medal = static_cast<tMedal>(getShowoffMedal(results[0].Score,
+        Medal = static_cast<tMedal>(getShowoffMedal(results->Records[0].Score,
                                           roster->Track));
         if (roster->Mode == 5) {
             setupMedalMessage();
         }
         setColumns(95.0f);
-        gResultsColumnPositions[0] = 160.0f;
-        widenText(gResultsColumn2, roster->Players[0].Name);
+        setColumnX(0, 160.0f);
+        widenText(gResultsCells[2][0], roster->Players[0].Name);
     } else {
         setColumns(130.0f);
-        gResultsColumnPositions[0] = 60.0f;
+        setColumnX(0, 60.0f);
         widenText(gResultsCells[0][0], roster->Players[0].Name);
         widenText(gResultsCells[7][0], roster->Players[1].Name);
 
@@ -3061,7 +3050,7 @@ void cRaceResultsOverlay::setupRaceResults()
         int& count = NumWinners;
         int best = -1;
         for (int i = 0; i < roster->NumPlayers; i++) {
-            const int* score = &results[i].Score;
+            const int* score = &results->Records[i].Score;
             if (best < *score) {
                 winners[0] = i;
                 count = 1;
@@ -3076,9 +3065,9 @@ void cRaceResultsOverlay::setupRaceResults()
         } else {
             for (int i = 0; i < count; i++) {
                 if (winners[i] == 0) {
-                    gResultsColumnColours[3] = 0;
+                    gResultsColumnColours[3] = kResultsColourYellow;
                 } else if (winners[i] == 1) {
-                    gResultsColumnColours[6] = 0;
+                    gResultsColumnColours[6] = kResultsColourYellow;
                 }
             }
         }
@@ -3087,11 +3076,10 @@ void cRaceResultsOverlay::setupRaceResults()
     gResultsRiders[1].Column = 4;
     gResultsRiders[0].Column = 1;
     cResultsOverlay::NumRows = 2;
-    gResultsRowColours[0] = 0;
-    gResultsRowColours[2] = 1;
+    gResultsRowColours[0] = kResultsColourYellow;
+    gResultsRowColours[2] = kResultsColourOrange;
     for (int i = 0; i < roster->NumPlayers; i++) {
-        int rows = addStatRows(static_cast<cBackdropOverlay*>(this),
-                                 &gResultsRiders[i], 2);
+        int rows = addStatRows(&gResultsRiders[i], 2);
         if (cResultsOverlay::NumRows < rows) {
             cResultsOverlay::NumRows = rows;
         }
@@ -3105,33 +3093,33 @@ void cRaceResultsOverlay::setupRaceResults()
     setColumnWidth(5, 10.0f);
     setColumnWidth(6, 90.0f);
     setColumnWidth(7, 10.0f);
-    setColumnAlign(7, 2);
-    setColumnAlign(0, 0);
-    setColumnAlign(1, 2);
-    setColumnAlign(2, 1);
-    setColumnAlign(3, 0);
-    setColumnAlign(4, 2);
-    setColumnAlign(5, 1);
-    setColumnAlign(6, 0);
-    gResultsText[6] = 1;
-    gResultsText[1] = 1;
-    gResultsText[3] = 1;
-    gResultsText[4] = 1;
+    setColumnAlign(7, kResultsAlignRight);
+    setColumnAlign(0, kResultsAlignLeft);
+    setColumnAlign(1, kResultsAlignRight);
+    setColumnAlign(2, kResultsAlignCentre);
+    setColumnAlign(3, kResultsAlignLeft);
+    setColumnAlign(4, kResultsAlignRight);
+    setColumnAlign(5, kResultsAlignCentre);
+    setColumnAlign(6, kResultsAlignLeft);
+    gResultsText[6] = kTrue;
+    gResultsText[1] = kTrue;
+    gResultsText[3] = kTrue;
+    gResultsText[4] = kTrue;
 
     if (Medal != 3) {
-        int width = D_002852F8.getGame()->MenuFont->textExtent(gResultsColumn2, 0, 1.0f);
+        int width = D_002852F8.getGame()->MenuFont->textExtent(gResultsCells[2][0], 0, 1.0f);
         MedalX = (gResultsColumnPositions[3] + gResultsColumnPositions[2]) * 0.5f - width / 2 - 5.0f;
     }
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", addResultRows);
+INCLUDE_ASM("ui/overlayman", addResultRows__19cRaceResultsOverlayP13tResultsRideri);
 #ifdef SKIP_ASM
 // 64.5%: retail keeps the numbers of the lines on the stack, not their offsets, and works out each time before its cell
 // Writes a rider's result as eleven lines, labels in one column and values in the next, and returns the line after.
-extern "C" int addResultRows(cRaceResultsOverlay* overlay, tResultsRider* rider, int row)
+int cRaceResultsOverlay::addResultRows(tResultsRider* rider, int row)
 {
-    const tRiderResult* result = &gGameData.Results[rider->Index];
+    const tRiderResult* result = &gGameData.getResults()->Records[rider->Index];
     int column = rider->Column;
 
     copyText(gResultsCells[column][row], text(0x2C));
@@ -3172,36 +3160,36 @@ extern "C" int addResultRows(cRaceResultsOverlay* overlay, tResultsRider* rider,
     formatTime(static_cast<int>(result->Unknown54 * 100.0f),
                   gResultsCells[column][row8]);
     widenText(gResultsCells[column][row9], "");
-    formatTime(gGameData.Heat.Times[rider->Index], gResultsCells[column][row10]);
+    formatTime(gGameData.getResults()->Times[rider->Index], gResultsCells[column][row10]);
     return row + 11;
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 80.4%: checked against the assembly; the column places are stored in another order
+// 91.7%: checked against the assembly; the column places are stored in another order
 // Sets the results up: the lines offered, the riders' columns and the table's places.
 void cRaceResultsOverlay::func_001B0688()
 {
-    tRaceRoster* roster = &gGameData.Roster;
+    tRaceRoster* roster = gGameData.getRoster();
     int i;
     for (i = 0; i < cResultsOverlay::NumRows; i++) {
-        gResultsRowColours[i] = -1;
+        gResultsRowColours[i] = kResultsColourNone;
     }
     for (i = 0; i < 8; i++) {
-        gResultsColumnColours[i] = -1;
+        gResultsColumnColours[i] = kResultsColourNone;
     }
-    ADD_PROMPT(2, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x72));
-    ADD_PROMPT(1, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x71));
-    ADD_PROMPT(3, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x73));
-    copyText(gResultsTitle, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xD));
+    ADD_PROMPT(2, text(0x72));
+    ADD_PROMPT(1, text(0x71));
+    ADD_PROMPT(3, text(0x73));
+    copyText(gResultsTitle, text(0xD));
     setColumns(87.0f);
     if (roster->NumPlayers == 1) {
-        gResultsColumnPositions[0] = 180.0f;
+        setColumnX(0, 180.0f);
         cResultsOverlay::NumColumns = 3;
         widenText(gResultsCells[0][0], roster->Players[0].Name);
     } else {
-        gResultsColumnPositions[0] = 40.0f;
+        setColumnX(0, 40.0f);
         cResultsOverlay::NumColumns = 7;
         widenText(gResultsCells[0][0], roster->Players[0].Name);
         widenText(gResultsCells[4][0], roster->Players[1].Name);
@@ -3210,14 +3198,14 @@ void cRaceResultsOverlay::func_001B0688()
     gResultsRiders[1].Column = 5;
     cResultsOverlay::NumRows = 2;
     for (i = 0; i < roster->NumPlayers; i++) {
-        int rows = addResultRows(this, &gResultsRiders[i], 2);
+        int rows = addResultRows(&gResultsRiders[i], 2);
         if (cResultsOverlay::NumRows < rows) {
             cResultsOverlay::NumRows = rows;
         }
     }
-    gResultsRowColours[0] = 0;
-    setColumnAlign(6, 2);
-    setColumnAlign(0, 0);
+    gResultsRowColours[0] = kResultsColourYellow;
+    setColumnAlign(6, kResultsAlignRight);
+    setColumnAlign(0, kResultsAlignLeft);
     setColumnWidth(0, 0.0f);
     setColumnWidth(1, 160.0f);
     setColumnWidth(2, 90.0f);
@@ -3225,15 +3213,15 @@ void cRaceResultsOverlay::func_001B0688()
     setColumnWidth(4, 0.0f);
     setColumnWidth(5, 160.0f);
     setColumnWidth(6, 90.0f);
-    setColumnAlign(1, 0);
-    setColumnAlign(2, 2);
-    setColumnAlign(3, 1);
-    setColumnAlign(4, 0);
-    setColumnAlign(5, 0);
-    gResultsText[1] = 1;
-    gResultsText[6] = 1;
-    gResultsText[2] = 1;
-    gResultsText[5] = 1;
+    setColumnAlign(1, kResultsAlignLeft);
+    setColumnAlign(2, kResultsAlignRight);
+    setColumnAlign(3, kResultsAlignCentre);
+    setColumnAlign(4, kResultsAlignLeft);
+    setColumnAlign(5, kResultsAlignLeft);
+    gResultsText[1] = kTrue;
+    gResultsText[6] = kTrue;
+    gResultsText[2] = kTrue;
+    gResultsText[5] = kTrue;
 }
 #endif
 
@@ -3243,8 +3231,8 @@ INCLUDE_ASM("ui/overlayman", func_001B09B8__19cRaceResultsOverlay);
 void cRaceResultsOverlay::func_001B09B8()
 {
     cResultsOverlay::setColumns(125.0f);
-    gResultsColumnPositions[0] = 110.0f;
-    gResultsColumnPositions[1] = 400.0f;
+    setColumnX(0, 110.0f);
+    setColumnX(1, 400.0f);
     copyText(gResultsTitle, text(0xE));
     cResultsOverlay::NumColumns = 1;
     cResultsOverlay::NumRows = 0;
@@ -3529,73 +3517,69 @@ void cRaceResultsOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__20cViewHiScoresOverlayi);
 #ifdef SKIP_ASM
-// 83.7%: checked against the assembly; registers
 // Sets the screen up: the column headings and the five best of the course that was raced.
 void cViewHiScoresOverlay::onShow(int arg)
 {
     clear();
     setColumns(125.0f);
-    gResultsColumnAlign[3] = 2;
-    gResultsColumnPositions[0] = 110.0f;
-    gResultsColumnAlign[0] = 0;
-    gResultsColumnPositions[4] = 530.0f;
-    gResultsColumnPositions[1] = 140.0f;
-    gResultsColumnPositions[2] = 320.0f;
-    gResultsColumnPositions[3] = 440.0f;
-    gResultsColumnAlign[2] = 1;
-    gResultsColumnAlign[1] = 0;
+    setColumnX(0, 110.0f);
+    setColumnWidth(0, 30.0f);
+    setColumnAlign(1, kResultsAlignLeft);
+    setColumnWidth(1, 180.0f);
+    setColumnWidth(2, 120.0f);
+    setColumnAlign(0, kResultsAlignLeft);
+    setColumnAlign(2, kResultsAlignCentre);
+    setColumnAlign(3, kResultsAlignRight);
+    setColumnWidth(3, 90.0f);
     Selected = 0;
     NumPrompts = 0;
     ADD_PROMPT(0, text(0x1C8));
     for (int i = 0; i < 16; i++) {
-        gResultsRowColours[i] = -1;
+        gResultsRowColours[i] = kResultsColourNone;
     }
     for (int i = 0; i < 8; i++) {
-        gResultsColumnColours[i] = -1;
+        gResultsColumnColours[i] = kResultsColourNone;
     }
-    unsigned short* heading = gResultsHeadings;
-    widenText(heading, "");
-    copyText(heading + 0x40, text(0x12));
-    copyText(heading + 0x80, text(0x44));
+    widenText(gResultsHeadings[0], "");
+    copyText(gResultsHeadings[1], text(0x12));
+    copyText(gResultsHeadings[2], text(0x44));
     const tCoursePart* part = 0;
-    int mode = gGameData.Roster.Mode;
-    NumRows = 5;
     NumColumns = 4;
-    switch (mode) {
-    int which;
+    NumRows = 5;
+    switch (gGameData.Roster.Mode) {
     case 3:
     case 5:
         formatText(gResultsTitle, gHiScoreTitles[1], 5);
-        which = 1;
-        goto found;
+        part = gGameData.getRecords(1, gGameData.Roster.Track);
+        break;
     case 2:
     case 4:
     case 8:
         formatText(gResultsTitle, gHiScoreTitles[0], 5);
-        which = 0;
-    found:
-        part = gGameData.getRecords(which, gGameData.Roster.Track);
+        part = gGameData.getRecords(0, gGameData.Roster.Track);
         break;
+    default:
+        ASSERT(0);
     }
     if (part->Unknown7C) {
-        copyText(gResultsScoreHeading, text(0x14));
+        copyText(gResultsHeadings[3], text(0x14));
     } else {
-        copyText(gResultsScoreHeading, text(0x15));
+        copyText(gResultsHeadings[3], text(0x15));
     }
     for (int i = 0; i < 8; i++) {
-        gResultsColumnColours[i] = -1;
+        gResultsColumnColours[i] = kResultsColourNone;
     }
     for (int i = 0; i < 5; i++) {
         const tCourseEntry* entry = &part->Entries[i];
-        gResultsRowColours[i] = -1;
+        gResultsRowColours[i] = kResultsColourNone;
         USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
-        widenText(gResultsColumn1 + i * 0x40, entry->Name);
-        widenText(gResultsColumn2 + i * 0x40,
-                      gRiderRecords[entry->Unknown10].Name);
+        widenText(gResultsCells[1][i], entry->Name);
+        widenText(gResultsCells[2][i],
+                      (gRiderRecords + entry->Unknown10)->Name);
         if (part->Unknown7C) {
-            formatTime(entry->Value, gResultsColumn3 + i * 0x40);
+            formatTime(entry->Value, gResultsCells[3][i]);
         } else {
-            USTR_asciisprintf(gResultsColumn3 + i * 0x40, "%d", entry->Value);
+            USTR_asciisprintf(gResultsCells[3][i], "%d", entry->Value);
         }
     }
 }
@@ -3653,24 +3637,23 @@ cNextRaceOverlay::cNextRaceOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__16cNextRaceOverlayi);
 #ifdef SKIP_ASM
-// 90.5%: checked against the assembly; the order of the first stores and when the text table is loaded
 void cNextRaceOverlay::onShow(int arg)
 {
     clear();
     setColumns(155.0f);
-    gResultsColumnPositions[0] = 110.0f;
-    gResultsColumnPositions[1] = 290.0f;
-    gResultsColumnAlign[0] = 0;
+    setColumnX(0, 110.0f);
+    setColumnWidth(0, 180.0f);
+    setColumnAlign(0, kResultsAlignLeft);
     Selected = 0;
     NumPrompts = 0;
     cResultsOverlay::NumColumns = 1;
     Prompts[0].Text = text(0x70);
     Prompts[0].Type = 0;
     for (int i = 0; i < 16; i++) {
-        gResultsRowColours[i] = -1;
+        gResultsRowColours[i] = kResultsColourNone;
     }
     for (int j = 0; j < 8; j++) {
-        gResultsColumnColours[j] = -1;
+        gResultsColumnColours[j] = kResultsColourNone;
     }
     ShowsMedals = 0;
     switch (gGameData.getMode()) {
@@ -3721,49 +3704,49 @@ void cNextRaceOverlay::setupNextRace()
         copyText(gResultsTitle, gNextRaceTitles[event]);
         Description = text(D_002B6440[event]);
     }
-    copyText(gResultsHeadings, text(0x51));
+    copyText(gResultsHeadings[0], text(0x51));
     cResultsOverlay::NumRows = settings.Count;
     for (int i = 0; i < settings.Count; i++) {
         widenText(gResultsCells[0][i], settings.Riders[i].Name);
-        gResultsRowColours[i] = settings.Riders[i].Rider == -1 ? -1 : 0;
+        gResultsRowColours[i] = settings.Riders[i].Rider == -1 ? kResultsColourNone : kResultsColourYellow;
     }
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", setupNextShowoff__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// 86.4%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
+// 90.8%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
 // Sets the screen up: the heading, the event's description and its three goals.
 void cNextRaceOverlay::setupNextShowoff()
 {
-    gResultsColumnPositions[0] = 110.0f;
-    gResultsColumnPositions[1] = 410.0f;
+    setColumnX(0, 110.0f);
+    setColumnWidth(0, 300.0f);
     NumColumns = 1;
     NumRows = 0;
-    tRaceRoster* roster = &gGameData.Roster;
+    tRaceRoster* roster = gGameData.getRoster();
     const tCoursePart* row = gGameData.getRecords(1, roster->Track);
     unsigned short* heading = Heading;
-    formatText(heading, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x4F), row->Entries[0].Value);
+    formatText(heading, text(0x4F), row->Entries[0].Value);
     int width = D_002852F8.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
     IconX = 100.0f;
     ShowsMedals = 1;
     HeadingX = 320.0f - width * 0.5f;
     const unsigned short* description;
     if (roster->Mode == 3) {
-        copyText(gResultsTitle, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x5C));
+        copyText(gResultsTitle, text(0x5C));
         if (roster->NumPlayers == 1) {
-            description = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x54);
+            description = text(0x54);
         } else {
-            description = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x53);
+            description = text(0x53);
             IconX = 190.0f;
             ShowsMedals = 0;
         }
     } else {
-        copyText(gResultsTitle, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x5B));
-        description = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x58);
+        copyText(gResultsTitle, text(0x5B));
+        description = text(0x58);
     }
     Description = description;
-    const unsigned short* format = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x59);
+    const unsigned short* format = text(0x59);
     int event = roster->Track;
     const char* goals[3];
     if (event == 0) {
@@ -3933,12 +3916,12 @@ void cUnlockedOverlay::onShow(int arg)
     Prompts[0].Text = text(0x70);
     Prompts[0].Type = 0;
     for (int i = 15; i >= 0; i--) {
-        gResultsRowColours[i] = -1;
+        gResultsRowColours[i] = kResultsColourNone;
     }
     char** names = Names;
     char** details = const_cast<char**>(Details);
     for (int i = 7; i >= 0; i--) {
-        gResultsColumnColours[i] = -1;
+        gResultsColumnColours[i] = kResultsColourNone;
     }
     widenText(gResultsTitle, "");
     HasOpenedUntracked = gGameData.hasOpenedUntracked();
@@ -4012,17 +3995,17 @@ void cUnlockedOverlay::onShow(int arg)
 
     if (columns > 1) {
         TwoColumns = 1;
-        gResultsColumnPositions[0] = 60.0f;
+        setColumnX(0, 60.0f);
     } else {
-        gResultsColumnPositions[0] = 180.0f;
+        setColumnX(0, 180.0f);
     }
     setColumns(145.0f);
-    setColumnAlign(0, 0);
+    setColumnAlign(0, kResultsAlignLeft);
     setColumnWidth(0, 280.0f);
     setColumnWidth(1, 280.0f);
-    setColumnAlign(1, 0);
-    gResultsText[1] = 1;
-    gResultsText[0] = 1;
+    setColumnAlign(1, kResultsAlignLeft);
+    gResultsText[1] = kTrue;
+    gResultsText[0] = kTrue;
 }
 #endif
 
@@ -4141,32 +4124,31 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__21cHiScoreRecordOverlayi);
 #ifdef SKIP_ASM
-// 81.3%: the same behaviour; the column places and alignments are stored in another order.
 // Sets the screen up: the columns, the colours of the cells, the title by the event and the three headings.
 void cHiScoreRecordOverlay::onShow(int arg)
 {
     int done;
     clear();
     setColumns(125.0f);
-    setColumnAlign(4, 2);
-    gResultsColumnPositions[0] = 110.0f;
-    setColumnAlign(0, 0);
-    gResultsColumnPositions[4] = 545.0f;
-    gResultsColumnPositions[1] = 140.0f;
-    gResultsColumnPositions[2] = 335.0f;
-    gResultsColumnPositions[3] = 455.0f;
-    setColumnAlign(3, 1);
+    setColumnX(0, 110.0f);
+    setColumnAlign(1, kResultsAlignLeft);
+    setColumnWidth(0, 30.0f);
+    setColumnWidth(1, 195.0f);
+    setColumnWidth(2, 120.0f);
+    setColumnAlign(0, kResultsAlignLeft);
+    setColumnAlign(2, kResultsAlignCentre);
+    setColumnAlign(3, kResultsAlignCentre);
+    setColumnAlign(4, kResultsAlignRight);
+    setColumnWidth(3, 90.0f);
     NumColumns = 4;
-    setColumnAlign(1, 0);
-    setColumnAlign(2, 1);
     Selected = 0;
     NumPrompts = 0;
     ReplaceName = 0;
     for (int i = 0; i < 16; i++) {
-        gResultsRowColours[i] = -1;
+        gResultsRowColours[i] = kResultsColourNone;
     }
     for (int j = 0; j < 8; j++) {
-        gResultsColumnColours[j] = -1;
+        gResultsColumnColours[j] = kResultsColourNone;
     }
     MEM_fill(Name, 0, 0xB);
     switch (gGameData.Roster.Mode) {
@@ -4182,11 +4164,10 @@ void cHiScoreRecordOverlay::onShow(int arg)
     default:
         ASSERT(0);
     }
-    unsigned short* heading = gResultsHeadings;
-    widenText(heading, "");
-    copyText(heading + 0x40, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x12));
-    copyText(heading + 0x80, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x44));
-    copyText(heading + 0xC0, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x15));
+    widenText(gResultsHeadings[0], "");
+    copyText(gResultsHeadings[1], text(0x12));
+    copyText(gResultsHeadings[2], text(0x44));
+    copyText(gResultsHeadings[3], text(0x15));
     Table = 0;
     NumRows = 5;
     Player = -1;
@@ -4375,7 +4356,7 @@ void cHiScoreRecordOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 79.7%: 20 bytes shorter; the addresses of the loop are kept in other registers
+// 84.7%: 20 bytes shorter; the addresses of the loop are kept in other registers
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -4405,31 +4386,31 @@ int cHiScoreRecordOverlay::showNextRecordTable()
         tCourseEntry* record = &records[i];
         USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         if (record == entry->New) {
-            gResultsRowColours[i] = 0;
+            gResultsRowColours[i] = kResultsColourYellow;
             RecordY = gResultsRowPositions[i];
             if (changed) {
                 libc__strcpy_newlib_(typed, record->Name);
-                const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x4D);
+                const unsigned short* title = text(0x4D);
                 unsigned int length = textLength(title) + libc__strlen(typed) + 1;
                 ASSERT(length < 0x50);
                 formatText(Prompt, title, typed);
             }
         } else {
-            gResultsRowColours[i] = -1;
-            widenText(gResultsColumn1 + i * 0x40, record->Name);
+            gResultsRowColours[i] = kResultsColourNone;
+            widenText(gResultsCells[1][i], record->Name);
         }
-        widenText(gResultsColumn2 + i * 0x40,
-                      gRiderRecords[record->Unknown10].Name);
+        widenText(gResultsCells[2][i],
+                      (gRiderRecords + record->Unknown10)->Name);
         if (entry->Records->Unknown7C) {
-            formatTime(record->Value, gResultsColumn3 + i * 0x40);
+            formatTime(record->Value, gResultsCells[3][i]);
         } else {
-            USTR_asciisprintf(gResultsColumn3 + i * 0x40, "%d", record->Value);
+            USTR_asciisprintf(gResultsCells[3][i], "%d", record->Value);
         }
     }
     if (entry->Records->Unknown7C) {
-        copyText(gResultsScoreHeading, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x14));
+        copyText(gResultsHeadings[3], text(0x14));
     } else {
-        copyText(gResultsScoreHeading, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x15));
+        copyText(gResultsHeadings[3], text(0x15));
     }
     CursorRow = 2;
     int length = libc__strlen(typed);
@@ -5009,7 +4990,7 @@ INCLUDE_ASM("ui/overlayman", getRaceResultsOverlay__19cRaceResultsOverlay);
 
 INCLUDE_ASM("ui/overlayman", _$_19cRaceResultsOverlay);
 
-INCLUDE_ASM("ui/overlayman", setColumnAlign__15cResultsOverlayii);
+INCLUDE_ASM("ui/overlayman", setColumnAlign__15cResultsOverlayi13tResultsAlign);
 
 INCLUDE_ASM("ui/overlayman", setColumnWidth__15cResultsOverlayif);
 
@@ -5132,31 +5113,23 @@ const unsigned short* gHiScoreColumnTitles[4] = { 0 };
 
 char gNameEntryCharacters[48] = { 0 };
 
-tResultsRider gResultsRiders[4] = { 0 };
+tResultsRider gResultsRiders[4] = { kResultsColourYellow };
 
-int gResultsColumnAlign[8] = { 0 };
+tResultsAlign gResultsColumnAlign[8] = { kResultsAlignLeft };
 
-int gResultsText[8] = { 0 };
+tBool gResultsText[8] = { kFalse };
 
-int gResultsColumnColours[8] = { 0 };
+tResultsColour gResultsColumnColours[8] = { kResultsColourYellow };
 
-int gResultsRowColours[16] = { 0 };
+tResultsColour gResultsRowColours[16] = { kResultsColourYellow };
 
 float gResultsRowPositions[18] = { 0 };
 
 float gResultsColumnPositions[10] = { 0 };
 
-unsigned short gResultsCells[1][16][0x40] = { 0 };
+unsigned short gResultsCells[8][16][0x40] = { 0 };
 
-unsigned short gResultsColumn1[1024] = { 0 };
-
-unsigned short gResultsColumn2[1024] = { 0 };
-
-unsigned short gResultsColumn3[5120] = { 0 };
-
-unsigned short gResultsHeadings[192] = { 0 };
-
-unsigned short gResultsScoreHeading[320] = { 0 };
+unsigned short gResultsHeadings[8][0x40] = { 0 };
 
 unsigned short gResultsTitle[64] = { 0 };
 
