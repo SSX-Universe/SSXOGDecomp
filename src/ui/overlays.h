@@ -140,7 +140,7 @@ public:
     /* 0x24 */ float Unknown24;
     /* 0x28 */ float Unknown28;
     /* 0x2C */ int Unknown2C[2]; // per view
-    /* 0x34 */ int Unknown34[2];
+    /* 0x34 */ tBool Unknown34[2];
     /* 0x3C */ tBool Unknown3C[2]; // per view: show the lines
     /* 0x44 */ int Unknown44[2]; // per view: the number of lines, the end mark among them
 

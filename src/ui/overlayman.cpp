@@ -2563,26 +2563,24 @@ void cPopFinishOverlay::addPopLine(const tPopLine* line, int view)
 
 INCLUDE_ASM("ui/overlayman", onShow__17cPopFinishOverlayi);
 #ifdef SKIP_ASM
-// 78.8%: checked against the assembly; the same stores; registers and the order the constants are loaded differ
 void cPopFinishOverlay::onShow(int arg)
 {
     if (arg < 0) {
         arg = 0;
     }
-    ASSERT(arg < 2);
-    Unknown2C[arg] = 8;
-    Unknown34[arg] = 1;
+    int view = arg;
+    ASSERT(view < 2);
+    Unknown2C[view] = 8;
+    Unknown34[view] = kTrue;
     Unknown1C = 320.0f;
     Unknown20 = 240.0f;
     Unknown24 = 1.8f;
-    ASSERT(arg >= 0);
     Unknown28 = 1.8f;
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 #ifdef SKIP_ASM
-// 98.3%: the register of the rider's counts
 extern tPopLine D_002B63B8[]; // the medals' lines
 extern tPopLine D_002B63E8[];
 extern const tPopLine* kPlacePopLines[];
@@ -2595,7 +2593,7 @@ void cPopFinishOverlay::updateOverlay()
     }
     for (int i = 0; i < 2; i++) {
         if (Unknown34[i] && --Unknown2C[i] == 0) {
-            Unknown34[i] = 0;
+            Unknown34[i] = kFalse;
             Unknown3C[i] = kFalse;
             Unknown44[i] = 0;
             gViewPopText[i][0] = 0;
@@ -2604,8 +2602,8 @@ void cPopFinishOverlay::updateOverlay()
             case 5: {
                 cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
                 tAIUnknown5894& run = rider->getUnknown83D0();
-if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
-                    int score = rider->getUnknown83D0().Unknown70;
+                int score = run.Unknown70;
+                if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
                     USTR_asciisprintf(gViewPopText[i], "%d", score);
                     tRaceRoster* roster = gGameData.getRoster();
                     if (roster->NumPlayers < 2) {
