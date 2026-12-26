@@ -631,8 +631,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarder` | `_$_13cAirPredictor` | 32 | MATCH |
 | `ai/boarder` | `getTurnUpdate2__15cRiderAnimUsual` | 8 | MATCH |
 | `ai/boarder` | `getTurnUpdate__15cRiderAnimUsual` | 8 | MATCH |
-| `ai/boarder` | `getTurnUpdate2__16cRiderAnimBoard2` | 8 | MATCH |
-| `ai/boarder` | `getTurnUpdate__16cRiderAnimBoard2` | 8 | MATCH |
+| `ai/boarder` | `getTurnUpdate2__16cRiderAnimAlpine` | 8 | MATCH |
+| `ai/boarder` | `getTurnUpdate__16cRiderAnimAlpine` | 8 | MATCH |
 | `ai/boarder` | `__10cRiderAnim` | 672 | MATCH |
 | `ai/boarder` | `reset__11cAnimPlayer` | 80 | MATCH |
 | `ai/boarder` | `setValue__13tBoarderValuef` | 16 | MATCH |
@@ -1517,7 +1517,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animbank` | `newSequence__17cSkelSequenceList` | 32 | MATCH |
 | `animation/animbank` | `clearHoldFrames__17cSkelSequenceList` | 56 | MATCH |
 | `animation/animbank` | `clearHoldFramesOfType__17cSkelSequenceListi` | 56 | MATCH |
-| `animation/animbank` | `clearAllExpired__17cSkelSequenceList` | 48 | MATCH |
+| `animation/animbank` | `clearAllExpireRules__17cSkelSequenceList` | 48 | MATCH |
 | `animation/animbank` | `_$_12cAnimBankMan` | 144 | MATCH |
 | `animation/animbank` | `_GLOBAL_$D$gAnimBankMan` | 16 | MATCH |
 | `animation/animbank` | `_GLOBAL_$I$gAnimBankMan` | 96 | MATCH |
@@ -1536,9 +1536,9 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animbank` | `func_00148DE0__16cBoarderSequence` | 8 | MATCH |
 | `animation/animbank` | `isFlipped__16cBoarderSequence` | 8 | MATCH |
 | `animation/animbank` | `setFlipped__16cBoarderSequencei` | 8 | MATCH |
-| `animation/animbank` | `clearExpired__16cBoarderSequence` | 8 | MATCH |
-| `animation/animbank` | `setExpired__16cBoarderSequence` | 16 | MATCH |
-| `animation/animbank` | `getExpired__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `clearExpireRule__16cBoarderSequence` | 8 | MATCH |
+| `animation/animbank` | `setExpireRule__16cBoarderSequence` | 16 | MATCH |
+| `animation/animbank` | `hasExpireRule__16cBoarderSequence` | 8 | MATCH |
 | `animation/animbank` | `isEvent14JustSet__16cBoarderSequence` | 16 | MATCH |
 | `animation/animbank` | `isEvent14Set__16cBoarderSequence` | 16 | MATCH |
 | `animation/animbank` | `isEvent13JustSet__16cBoarderSequence` | 16 | MATCH |
@@ -1612,8 +1612,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderanim` | `update__16cUpdateAirAdjustP16cBoarderSequence` | 432 | MATCH |
 | `ai/boarderanim` | `update__13cUpdateSwitchP16cBoarderSequence` | 208 | MATCH |
 | `ai/boarderanim` | `update__11cUpdateTurnP16cBoarderSequence` | 1016 | MATCH |
-| `ai/boarderanim` | `update__17cUpdateTurnBoard2P16cBoarderSequence` | 1256 | MATCH |
-| `ai/boarderanim` | `update__17cUpdateNoneBoard2P16cBoarderSequence` | 8 | MATCH |
+| `ai/boarderanim` | `update__17cUpdateTurnAlpineP16cBoarderSequence` | 1256 | MATCH |
+| `ai/boarderanim` | `update__17cUpdateNoneAlpineP16cBoarderSequence` | 8 | MATCH |
 | `ai/boarderanim` | `update__15cUpdateHoldMarkP16cBoarderSequence` | 104 | MATCH |
 | `ai/boarderanim` | `update__15cUpdateGateRockP16cBoarderSequence` | 88 | MATCH |
 | `ai/boarderanim` | `update__13cUpdateCrouchP16cBoarderSequence` | 88 | MATCH |
@@ -1649,7 +1649,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderanim` | `playRailDismount__10cRiderAnim` | 72 | MATCH |
 | `ai/boarderanim` | `playPrewind__10cRiderAnim` | 928 | MATCH |
 | `ai/boarderanim` | `playPrewindRelease__10cRiderAnim` | 456 | MATCH |
-| `ai/boarderanim` | `playSpin__10cRiderAnim` | 592 | MATCH |
+| `ai/boarderanim` | `playSpinExit__10cRiderAnim` | 592 | MATCH |
 | `ai/boarderanim` | `playTweak__10cRiderAnim` | 456 | MATCH |
 | `ai/boarderanim` | `reset__10cRiderAnim` | 80 | MATCH |
 | `ai/boarderanim` | `getClipProgress__11cAnimPlayer` | 40 | MATCH |
@@ -4389,10 +4389,10 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/boardertextures` | `addName__16cBoarderTexturesPCc` | 200 | MATCH |
 | `animation/boardertextures` | `getTextureId__16cBoarderTexturesi` | 24 | MATCH |
 | `animation/boardertextures` | `findTextureId__16cBoarderTexturesPCc` | 144 | MATCH |
-| `animation/boardertextures` | `scaleColourPackets` | 488 | MATCH |
-| `animation/boardertextures` | `scaleStripPackets` | 320 | MATCH |
-| `animation/boardertextures` | `scalePositionPackets` | 328 | MATCH |
-| `animation/boardertextures` | `scaleVertexPackets__FPcf` | 288 | MATCH |
+| `animation/boardertextures` | `scaleRigidPackets` | 488 | MATCH |
+| `animation/boardertextures` | `scaleSkinnedPackets` | 320 | MATCH |
+| `animation/boardertextures` | `scaleRigidShadowPackets` | 328 | MATCH |
+| `animation/boardertextures` | `scaleSkinnedShadowPackets__FPcf` | 288 | MATCH |
 | `animation/boardertextures` | `relocateAndScale__12tMdfMaterialif` | 224 | MATCH |
 | `animation/boardertextures` | `allocate__12cMdfPoolUseri` | 32 | MATCH |
 | `animation/boardertextures` | `initModel__17cBoarderModelPartPC15tMdfModelHeaderPCv` | 288 | MATCH |

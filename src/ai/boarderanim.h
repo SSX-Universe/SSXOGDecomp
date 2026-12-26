@@ -79,8 +79,8 @@ SEQUENCE_UPDATE(cUpdateRail);
 SEQUENCE_UPDATE(cUpdateNone);
 SEQUENCE_UPDATE(cUpdateTakeoff);
 SEQUENCE_UPDATE(cUpdateTurn);       // of the usual boards
-SEQUENCE_UPDATE(cUpdateTurnBoard2); // of board kind 2
-SEQUENCE_UPDATE(cUpdateNoneBoard2);
+SEQUENCE_UPDATE(cUpdateTurnAlpine); // of the alpine board
+SEQUENCE_UPDATE(cUpdateNoneAlpine);
 
 SEQUENCE_EXPIRE(cExpireIntoFakieCruise);
 SEQUENCE_EXPIRE(cExpireIntoGateBreathe);
@@ -209,7 +209,7 @@ public:
     void playRailDismount();
     void playPrewind();
     void playPrewindRelease();
-    void playSpin();
+    void playSpinExit();
     void playTweak();
     virtual cSequenceUpdate* getTurnUpdate() = 0;
     virtual cSequenceUpdate* getTurnUpdate2() = 0;
@@ -269,14 +269,14 @@ public:
     /* 0x45C */ cUpdateTurn UpdateTurn;
 };
 
-// The body's player of board kind 2 (table at 0x2A86D8).
-class cRiderAnimBoard2 : public cRiderAnim {
+// The body's player of the alpine board (table at 0x2A86D8).
+class cRiderAnimAlpine : public cRiderAnim {
 public:
     virtual cSequenceUpdate* getTurnUpdate();
     virtual cSequenceUpdate* getTurnUpdate2();
 
-    /* 0x45C */ cUpdateTurnBoard2 UpdateTurn;
-    /* 0x460 */ cUpdateNoneBoard2 UpdateTurn2;
+    /* 0x45C */ cUpdateTurnAlpine UpdateTurn;
+    /* 0x460 */ cUpdateNoneAlpine UpdateTurn2;
 };
 
 // The hair's player.

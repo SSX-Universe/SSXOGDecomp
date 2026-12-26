@@ -43,7 +43,7 @@ extern const int kStartRandom2By3Clips[][3];
 extern const int kStartRandom3By2Clips[][2];
 extern const int kStartRandomOf5Clips[];
 extern const int kTurnClips[3][4];
-extern const int kTurnBoard2Clips[][6];
+extern const int kTurnAlpineClips[][6];
 extern const int kRailClips[6][5];
 extern const int kPrewindClips[10][5];
 float fCos(float angle); // the cosine
@@ -62,7 +62,7 @@ static inline void setClipPosition(cBoarderSequence* state, int layer, float par
 
 extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip);
-extern "C" void advanceClipState(cBoarderSequence* state, float weight);
+extern "C" void advanceClipState(cBoarderSequence* state, float timeWarp);
 extern "C" void writeClipStates(void* states, cBxReplayFrame* frame);
 extern "C" void readClipStates(void* states, cBxReplayFrame* frame);
 unsigned int _AIrand(); // a random number
@@ -98,7 +98,8 @@ struct tPoseBlend {
     }
 };
 
-extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** frameOut, char** rootOut, char** extraOut);
+extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** positionOut, char** anglesOut,
+                                char** offsetsOut);
 
 #endif
 
@@ -206,7 +207,7 @@ int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list
         list->ring()->removeAll();
         break;
     case kSequence_Fades >> kSequence_FadeShift:
-        list->clearAllExpired();
+        list->clearAllExpireRules();
         frames = getClipStateFramesLeft(state);
         ASSERT(frames);
         state->Weight = 0.0f;
@@ -216,7 +217,7 @@ int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list
             state->release();
             return kAID_None;
         }
-        list->clearAllExpired();
+        list->clearAllExpireRules();
         frames = getClipStateFramesLeft(state);
         if (frames < 0) {
             list->ring()->removeAll();
@@ -552,10 +553,11 @@ void cUpdateTurn::update(cBoarderSequence* state)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", update__17cUpdateTurnBoard2P16cBoarderSequence);
+INCLUDE_ASM("ai/boarderanim", update__17cUpdateTurnAlpineP16cBoarderSequence);
 #ifdef SKIP_ASM
-// The same for board kind 2, which has six clips for each style.
-void cUpdateTurnBoard2::update(cBoarderSequence* state)
+// The same for the alpine board. The crouch is in two halves with a clip between the upright and the crouched one,
+// so it has six clips for each style.
+void cUpdateTurnAlpine::update(cBoarderSequence* state)
 {
     cBoarder* rider = state->Rider;
     float x = rider->Lean.X;
@@ -599,22 +601,22 @@ void cUpdateTurnBoard2::update(cBoarderSequence* state)
             state->Weights[0] = 1.0f - amount;
             state->Weights[1] = amount;
             if (0.0f < x) {
-                setStateClip(state, 0, kTurnBoard2Clips[choice][1]);
-                setStateClip(state, 1, kTurnBoard2Clips[choice][5]);
+                setStateClip(state, 0, kTurnAlpineClips[choice][1]);
+                setStateClip(state, 1, kTurnAlpineClips[choice][5]);
             } else {
-                setStateClip(state, 0, kTurnBoard2Clips[choice][0]);
-                setStateClip(state, 1, kTurnBoard2Clips[choice][4]);
+                setStateClip(state, 0, kTurnAlpineClips[choice][0]);
+                setStateClip(state, 1, kTurnAlpineClips[choice][4]);
             }
         } else {
             float amount = blend + blend;
             state->Weights[0] = 2.0f - amount;
             state->Weights[1] = amount - 1.0f;
             if (0.0f < x) {
-                setStateClip(state, 0, kTurnBoard2Clips[choice][5]);
-                setStateClip(state, 1, kTurnBoard2Clips[choice][3]);
+                setStateClip(state, 0, kTurnAlpineClips[choice][5]);
+                setStateClip(state, 1, kTurnAlpineClips[choice][3]);
             } else {
-                setStateClip(state, 0, kTurnBoard2Clips[choice][4]);
-                setStateClip(state, 1, kTurnBoard2Clips[choice][2]);
+                setStateClip(state, 0, kTurnAlpineClips[choice][4]);
+                setStateClip(state, 1, kTurnAlpineClips[choice][2]);
             }
         }
         state->Count = 2;
@@ -626,9 +628,9 @@ void cUpdateTurnBoard2::update(cBoarderSequence* state)
         state->Weights[1] = along;
         state->Count = 2;
         if (0.0f < x) {
-            setStateClip(state, 0, kTurnBoard2Clips[choice][1]);
+            setStateClip(state, 0, kTurnAlpineClips[choice][1]);
         } else {
-            setStateClip(state, 0, kTurnBoard2Clips[choice][0]);
+            setStateClip(state, 0, kTurnAlpineClips[choice][0]);
         }
         if (0.0f < y) {
             setStateClip(state, 1, 0x64);
@@ -641,9 +643,9 @@ void cUpdateTurnBoard2::update(cBoarderSequence* state)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", update__17cUpdateNoneBoard2P16cBoarderSequence);
+INCLUDE_ASM("ai/boarderanim", update__17cUpdateNoneAlpineP16cBoarderSequence);
 #ifdef SKIP_ASM
-void cUpdateNoneBoard2::update(cBoarderSequence* state)
+void cUpdateNoneAlpine::update(cBoarderSequence* state)
 {
 }
 #endif
@@ -700,7 +702,7 @@ void cUpdateCrouch::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__14cUpdatePrewindP16cBoarderSequence);
 #ifdef SKIP_ASM
-// Blends up to three of the clips for eight directions by the rider's stick.
+// Blends the clips of the two directions, of eight, that the rider's stick is between.
 void cUpdatePrewind::update(cBoarderSequence* state)
 {
     cBoarder* rider = state->Rider;
@@ -773,9 +775,9 @@ INCLUDE_ASM("ai/boarderanim", update__11cUpdateRailP16cBoarderSequence);
 void cUpdateRail::update(cBoarderSequence* state)
 {
     cBoarder* rider = state->Rider;
-    int stance = rider->BoardKind;
+    int board = rider->BoardKind;
     int surface = rider->RailslideMode;
-    if (stance == kBoard_Alpine && surface == stance) {
+    if (board == kBoard_Alpine && surface == board) { // that is kRSM_Fakie: both are 2
         state->Weights[0] = 1.0f;
         setStateClip(state, 0, 0x95);
         state->Count = 1;
@@ -952,12 +954,12 @@ int cExpireIntoAir::expire(cBoarderSequence* state, cSkelSequenceList* list, int
 INCLUDE_ASM("ai/boarderanim", expire__11cExpireUberP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
 // After a tweak its grab again, from the event 1 of its clip on.
-int cExpireUber::expire(cBoarderSequence* state, cSkelSequenceList* list, int kind)
+int cExpireUber::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     cBoarder* rider = state->Rider;
     list->ring()->removeNode(state->ring());
     rider->RiderAnim->FrameRateFactor = state->FrameRateFactor;
-    switch (kind) {
+    switch (id) {
     case kAID_TW_CANADIAN:
         return rider->RiderAnim->play(kAID_T_CANADIAN, 0, kClipPoint_Event1);
     case kAID_TW_CHICKENSALAD:
@@ -1073,12 +1075,12 @@ int cExpireIntoFallingCycle::expire(cBoarderSequence* state, cSkelSequenceList* 
 
 INCLUDE_ASM("ai/boarderanim", expire__10cExpireNopP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-// Takes the sequence out; nothing follows it.
-int cExpireNop::expire(cBoarderSequence* state, cSkelSequenceList* list, int sound)
+// Takes the sequence out; nothing follows it. Another one that is the player's current one stays that.
+int cExpireNop::expire(cBoarderSequence* state, cSkelSequenceList* list, int current)
 {
     int result = kAID_None;
-    if (sound != state->Id) {
-        result = sound;
+    if (current != state->Id) {
+        result = current;
     }
     list->ring()->removeNode(state->ring());
     return result;
@@ -1124,7 +1126,7 @@ cBoarderSequence* cAnimPlayer::newSequence()
 INCLUDE_ASM("ai/boarderanim", updateAnimation__11cAnimPlayerf);
 #ifdef SKIP_ASM
 // A frame: moves every sequence on, by its update object or by the time, and poses the model.
-void cAnimPlayer::updateAnimation(float delta)
+void cAnimPlayer::updateAnimation(float timeWarp)
 {
     cSkelSequenceList* list = &List;
     if (list->getCount()) {
@@ -1136,7 +1138,7 @@ void cAnimPlayer::updateAnimation(float delta)
                     handler->update(state);
                 }
             } else {
-                advanceClipState(state, delta);
+                advanceClipState(state, timeWarp);
             }
             reinterpret_cast<cSkelSequence*>(state)->cSkelSequence::advanceBlend();
         }
@@ -1188,21 +1190,21 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
     int mirrored = blend->sequence()->IsFlipped;
     int bytes = count * 6;
     blend->sequence()->JointCount = count;
-    char* frame;
-    char* root;
+    char* position;
+    char* angles;
     char* extra;
-    sampleClipFrame(blend->Entries[0], blend->sequence()->Frames[0], &frame, &root, &extra);
-    blend->sequence()->Position = *reinterpret_cast<t3Vector*>(frame);
+    sampleClipFrame(blend->Entries[0], blend->sequence()->Frames[0], &position, &angles, &extra);
+    blend->sequence()->Position = *reinterpret_cast<t3Vector*>(position);
     if (extra) {
         MEM_copy(blend->sequence()->Extras, extra, count * sizeof(t3Vector));
         blend->sequence()->HasExtras = 1;
     }
-    MEM_copy(gBlendJointAngles, root, bytes);
+    MEM_copy(gBlendJointAngles, angles, bytes);
     float total = blend->sequence()->Weights[0];
     for (int i = 1; i < blend->Count; i++) {
         float weight = blend->sequence()->Weights[i];
         if (weight != 0.0f) {
-            sampleClipFrame(blend->Entries[i], blend->sequence()->Frames[i], &frame, &root, &extra);
+            sampleClipFrame(blend->Entries[i], blend->sequence()->Frames[i], &position, &angles, &extra);
             float sum = weight + total;
             float inverse = 1.0f / sum;
             float kept = total * inverse;
@@ -1215,8 +1217,8 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
                 }
                 blend->sequence()->HasExtras = 1;
             }
-            blendAngleList(gBlendJointAngles, root, count, added);
-            blend->sequence()->Position = added * *reinterpret_cast<t3Vector*>(frame) +
+            blendAngleList(gBlendJointAngles, angles, count, added);
+            blend->sequence()->Position = added * *reinterpret_cast<t3Vector*>(position) +
                                           kept * blend->sequence()->Position;
             if (weight == 1.0f) {
                 break;
@@ -1320,7 +1322,8 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
 
 INCLUDE_ASM("ai/boarderanim", setupAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// Poses the rider's model from the clips being played: each active clip state, layer by layer.
+// Poses the rider's model from the sequences that play. A clip has a child clip for each part of the model that it
+// moves; the parts are done one by one, each from that child of the sequence's clips.
 void cAnimPlayer::setupAnimation()
 {
     cSkelSequenceList* list = &List;
@@ -1334,23 +1337,23 @@ void cAnimPlayer::setupAnimation()
     for (; state != List.end(); state = next) {
         const tSequenceFrames* header = state->Anims[0]->Frames;
         next = state->Next;
-        int layers = reinterpret_cast<const unsigned int*>(header)[3] >> 15 & 0xF;
+        int parts = reinterpret_cast<const unsigned int*>(header)[3] >> 15 & 0xF; // Children
         int clips = state->Count;
         if (0.0f < state->Weight) {
-            for (int layer = 0; layer < layers; layer++) {
+            for (int child = 0; child < parts; child++) {
                 tPoseBlend blend;
                 state->HasExtras = 0;
                 blend.Previous = state->Previous;
                 blend.State = state;
                 blend.Next = state->Next;
                 blend.Count = 0;
-                int part = getPart(state->Anims[0]->getChild(layer));
+                int part = getPart(state->Anims[0]->getChild(child));
                 cBoarderModel* model = &Rider->Model;
                 int index = findPartMesh(Rider, part);
                 if (index >= 0) {
                     tBlendedPose* joint = &model->Poses[index];
                     for (int i = 0; i < clips; i++) {
-                        blend.add(state->Anims[i]->getChild(layer));
+                        blend.add(state->Anims[i]->getChild(child));
                     }
                     blendBoarderPose(&blend);
                     addAnimToPose(joint, state);
@@ -1371,7 +1374,8 @@ void cAnimPlayer::setupAnimation()
 
 INCLUDE_ASM("ai/boarderanim", play__10cRiderAnimiii);
 #ifdef SKIP_ASM
-// Starts a clip on a player: one of the handlers per clip id, with that clip's description, then the voice's event.
+// Starts a sequence: its rules, then the start that belongs to its id, with its row of gRiderSequenceInfo. offset is
+// in frames, from the clip point start.
 int cRiderAnim::play(int id, int offset, int start)
 {
     int result = kAID_None;
@@ -3084,7 +3088,7 @@ int cRiderAnim::play(int id, int offset, int start)
 
 INCLUDE_ASM("ai/boarderanim", setHandlers__10cRiderAnimP16cBoarderSequence);
 #ifdef SKIP_ASM
-// Gives a playing state its two handlers (objects inside the player), by its clip id.
+// Gives a sequence its two rules (objects inside the player), by its id.
 void cRiderAnim::setHandlers(cBoarderSequence* state)
 {
     switch (state->Id) {
@@ -4149,10 +4153,10 @@ void cRiderAnim::playPrewindRelease()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", playSpin__10cRiderAnim);
+INCLUDE_ASM("ai/boarderanim", playSpinExit__10cRiderAnim);
 #ifdef SKIP_ASM
 // Out of the spin or flip that plays.
-void cRiderAnim::playSpin()
+void cRiderAnim::playSpinExit()
 {
     int id = CurrentAnimID;
     if (id == kAID_A_INTOFLIPFWD) {
@@ -5222,13 +5226,12 @@ tRiderSequenceInfo gHairSequenceDefault =
 #endif
 
 #ifdef SKIP_ASM
-// Animation numbers, one row for each choice.
-// The clips a choice picks from.
+// The clips that a choice picks from (rows of kPlayerClipCodes, as in the tables below), one row for each choice.
 extern const int kStartRandomOf3Clips[3] = { 85, 86, 87 };
 extern const int kStartRandom2By3Clips[2][3] = { { 117, 115, 114 }, { 118, 116, 114 } };
 extern const int kStartRandom3By2Clips[3][2] = { { 108, 111 }, { 109, 112 }, { 110, 113 } };
 extern const int kStartRandomOf5Clips[5] = { 121, 122, 123, 124, 125 };
-extern const int kTurnBoard2Clips[3][6] = {
+extern const int kTurnAlpineClips[3][6] = {
     { 128, 127, 130, 129, 97, 98 },
     { 132, 131, 134, 133, 97, 98 },
     { 136, 135, 138, 137, 97, 98 },
@@ -5236,7 +5239,8 @@ extern const int kTurnBoard2Clips[3][6] = {
 #endif
 
 #ifdef SKIP_ASM
-// Animation numbers by surface.
+// The upright and the crouched clip without a direction, then a clip for each of eight directions, from the stick to
+// backside round by the flip backwards (cUpdatePrewind). A column for each value of RailslideMode.
 extern const int kPrewindClips[10][5] = {
     { 128, 128, 128, 143, 140 },
     { 105, 105, 105, 143, 140 },
@@ -5252,7 +5256,7 @@ extern const int kPrewindClips[10][5] = {
 #endif
 
 #ifdef SKIP_ASM
-// Animation numbers by surface.
+// The upright and the crouched clip for leaning to one side, to the other and not at all, by RailslideMode.
 extern const int kRailClips[6][5] = {
     { 127, 146, 146, 145, 142 },
     { 129, 154, 154, 153, 151 },

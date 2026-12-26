@@ -37,7 +37,8 @@ extern char kSkelSequenceListVtable[] asm("_vt$17cSkelSequenceList");
 
 INCLUDE_ASM("animation/animbank", collectClipEvents);
 #ifdef SKIP_ASM
-// Marks the events of the clip's header (frame numbers at 0x10) that fall in the step just taken.
+// Marks the events of the clip's header that lie before the end of the step just taken (Set[1]) and, of those, the
+// ones that the step passed (Set[0]).
 #define CLIP_EVENT(n)                                                                                              \
     if (static_cast<float>(clip->Frames->EventFrames[n]) < high) {                                                \
         flags->Set[1].Bit##n = 1;                                                                                  \
@@ -344,13 +345,13 @@ INCLUDE_ASM("animation/animbank", __12cAnimBankMan);
 // No bank is loaded.
 cAnimBankMan::cAnimBankMan() : State(kAnimBanks_None)
 {
-    MEM_fill(Loaded, 0, sizeof(Loaded));
+    MEM_fill(Pending, 0, sizeof(Pending));
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", createClipNode__12cAnimBankManii);
 #ifdef SKIP_ASM
-// Makes a clip of a bank ready to play, with the clips it blends from.
+// Makes a clip of a bank ready to play, with its clips for the parts of the model.
 tSequenceAnim* cAnimBankMan::createClipNode(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < kNumAnimBanks);
@@ -386,9 +387,9 @@ INCLUDE_ASM("animation/animbank", streamBank__12cAnimBankMani);
 // Asks for a bank, unless it is there or was asked for already.
 void cAnimBankMan::streamBank(int index)
 {
-    if (Loaded[index] == 0 && (index + Entries)->File == 0) {
+    if (Pending[index] == 0 && (index + Entries)->File == 0) {
         (index + Entries)->stream(&Archive, kAnimationFiles[index], 0x10);
-        Loaded[index] = 1;
+        Pending[index] = 1;
     }
 }
 #endif
@@ -400,7 +401,7 @@ void cAnimBankMan::unloadBanks(int unused)
 {
     for (int i = 0; i < kNumAnimBanks; i++) {
         Entries[i].unload();
-        Loaded[i] = 0;
+        Pending[i] = 0;
     }
     State = kAnimBanks_None;
     cAsyncBigFile* archive = &Archive;
@@ -438,9 +439,9 @@ int cAnimBankMan::updateStreaming()
     int done = 1;
     if (State & kAnimBanks_Streaming) {
         for (int i = 0; i < kNumAnimBanks; i++) {
-            if (Loaded[i] != 0) {
+            if (Pending[i] != 0) {
                 if (Entries[i].finishStreaming(&Archive)) {
-                    Loaded[i] = 0;
+                    Pending[i] = 0;
                 } else {
                     done = 0;
                 }
@@ -726,7 +727,7 @@ tSequenceAnim::tSequenceAnim()
 
 INCLUDE_ASM("animation/animbank", setChild__13tSequenceAnimiP13tSequenceAnim);
 #ifdef SKIP_ASM
-// Sets one of the clips it blends from.
+// Sets one of its clips for the parts of the model.
 void tSequenceAnim::setChild(int index, tSequenceAnim* child)
 {
     ASSERT(index < 8);
@@ -744,41 +745,44 @@ static inline void copyVector(t3Vector* to, const t3Vector* from)
     to->Vector.Z = from->Vector.Z;
 }
 
-extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** frameOut, char** rootOut, char** extraOut)
+// Finds a clip's pose at a time: the root's position, the joints' angles and, if it has them, the joints' offsets. It
+// is blended from the frames before and after, but not in a clip with offsets.
+extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** positionOut, char** anglesOut,
+                                char** offsetsOut)
 {
     ASSERT(state);
     ASSERT(state->Data);
-    ASSERT(frameOut && rootOut && extraOut);
+    ASSERT(positionOut && anglesOut && offsetsOut);
     int frame = static_cast<int>(time);
     char* data = state->Data;
-    *frameOut = data + state->Frames->FrameSize * frame;
-    char* root = *frameOut + 0xC;
+    *positionOut = data + state->Frames->FrameSize * frame;
+    char* root = *positionOut + 0xC;
     if (state->Frames->HasOffsets) {
-        *extraOut = root;
+        *offsetsOut = root;
         root += (state->Frames->JointCount) * 12;
     } else {
-        *extraOut = 0;
+        *offsetsOut = 0;
     }
-    *rootOut = root;
+    *anglesOut = root;
     if (time != static_cast<float>(frame) && !state->Frames->HasOffsets) {
         int count = state->Frames->JointCount;
         char* next = data + state->Frames->FrameSize * (frame + 1);
         float t = time - static_cast<float>(frame);
         MEM_copy(state->BlendedJoints, root, count * 6);
         blendAngleList(state->BlendedJoints, next + 0xC, state->Frames->JointCount, t);
-        t3Vector* from = reinterpret_cast<t3Vector*>(*frameOut);
+        t3Vector* from = reinterpret_cast<t3Vector*>(*positionOut);
         t3Vector* to = reinterpret_cast<t3Vector*>(next);
         t3Vector position = (*to - *from) * t + *from;
         copyVector(reinterpret_cast<t3Vector*>(state->BlendedPosition), &position);
-        *rootOut = state->BlendedJoints;
-        *frameOut = state->BlendedPosition;
+        *anglesOut = state->BlendedJoints;
+        *positionOut = state->BlendedPosition;
     }
 }
 #endif
 
 INCLUDE_ASM("animation/animbank", freeClipTree);
 #ifdef SKIP_ASM
-// Frees a clip state and, first, the states its clip blends from.
+// Frees a clip and, first, its clips for the parts of the model.
 extern "C" void freeClipTree(tSequenceAnim* self)
 {
     if (self->Frames) {
@@ -794,7 +798,7 @@ extern "C" void freeClipTree(tSequenceAnim* self)
 
 INCLUDE_ASM("animation/animbank", setStateClip);
 #ifdef SKIP_ASM
-// Gives a layer another of the player's clips, for the rider's stance.
+// Gives a layer another of the player's clips, the one for the rider's board.
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 {
     char name[16]; // not used: retail's stack frame has room for it
@@ -832,7 +836,7 @@ void cBoarderSequence::fadeOut(int frames)
 
 INCLUDE_ASM("animation/animbank", fadeInClipState);
 #ifdef SKIP_ASM
-// Fades a sequence in; at the latest it is there when one of its clips ends.
+// Fades a sequence in; one with a solo part is there at the latest when one of its clips ends.
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames)
 {
     if (state->HasUpdateRule == 0) {
@@ -1063,7 +1067,7 @@ void cBoarderSequence::release()
 INCLUDE_ASM("animation/animbank", advanceClipState);
 #ifdef SKIP_ASM
 // Plays the clips on, and starts the sounds of the events passed. A clip that repeats starts again at its end.
-extern "C" void advanceClipState(cBoarderSequence* state, float weight)
+extern "C" void advanceClipState(cBoarderSequence* state, float timeWarp)
 {
     if (state->IsLooping != 0) {
         bool done = static_cast<float>(static_cast<int>(state->Anims[0]->Frames->Count) - 1)
@@ -1078,7 +1082,7 @@ extern "C" void advanceClipState(cBoarderSequence* state, float weight)
     CLEAR_CLIP_EVENTS(state->Flags);
     for (int i = 0; i < state->Count; i++) {
         float rate = 30.0f;
-        float step = weight * state->FrameRateFactor * rate / 60.0f;
+        float step = timeWarp * state->FrameRateFactor * rate / 60.0f;
         float next = state->Frames[i] + step;
         if (i == 0) {
             collectClipEvents(&state->Flags, state->Anims[0], state->Frames[0], next);
@@ -1338,10 +1342,10 @@ void cSkelSequenceList::clearHoldFramesOfType(int value)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", clearAllExpired__17cSkelSequenceList);
+INCLUDE_ASM("animation/animbank", clearAllExpireRules__17cSkelSequenceList);
 #ifdef SKIP_ASM
 // No sequence has an expire rule any more.
-void cSkelSequenceList::clearAllExpired()
+void cSkelSequenceList::clearAllExpireRules()
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
         ASSERT(state->IsPlaying != 0);
@@ -1399,11 +1403,11 @@ extern "C" void* constructSkelSequenceList(char* self)
 INCLUDE_ASM("animation/animbank", getNextClip);
 #ifdef SKIP_ASM
 // What the sequence's rule says comes after it, or kAID_None without a rule.
-extern "C" int getNextClip(cBoarderSequence* self, cSkelSequenceList* list, int clip)
+extern "C" int getNextClip(cBoarderSequence* self, cSkelSequenceList* list, int id)
 {
     cSequenceExpire* handler = self->Expire;
     if (handler) {
-        return handler->expire(self, list, clip);
+        return handler->expire(self, list, id);
     }
     return kAID_None;
 }
@@ -1520,28 +1524,28 @@ void cBoarderSequence::setFlipped(int value)
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", clearExpired__16cBoarderSequence);
+INCLUDE_ASM("animation/animbank", clearExpireRule__16cBoarderSequence);
 #ifdef SKIP_ASM
 // Accessor.
-void cBoarderSequence::clearExpired()
+void cBoarderSequence::clearExpireRule()
 {
     HasExpireRule = 0;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setExpired__16cBoarderSequence);
+INCLUDE_ASM("animation/animbank", setExpireRule__16cBoarderSequence);
 #ifdef SKIP_ASM
 // Accessor.
-void cBoarderSequence::setExpired()
+void cBoarderSequence::setExpireRule()
 {
     HasExpireRule = 1;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", getExpired__16cBoarderSequence);
+INCLUDE_ASM("animation/animbank", hasExpireRule__16cBoarderSequence);
 #ifdef SKIP_ASM
 // Accessor.
-int cBoarderSequence::getExpired()
+int cBoarderSequence::hasExpireRule()
 {
     return HasExpireRule;
 }

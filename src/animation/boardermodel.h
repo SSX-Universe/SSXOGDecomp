@@ -219,7 +219,8 @@ struct cBoarderModel : cMdfPoolUser {
     void initSequences(int part);
     void allocModels(int count);
     t4Vector transformHotSpot(int mesh, int index, const t4Matrix* matrices);
-    // Scales every version of the model. A negative scale makes the board 0.8 of its size and leaves the rest alone.
+    // Scales every version of the model. A negative scale makes the board 0.8 of its size and is taken as positive for
+    // the rest.
     void setScale(const float* scale);
     void drawParts(int flag); // of the most detailed version: only the board, or all but the board
     tCharModel* getModel(int index);

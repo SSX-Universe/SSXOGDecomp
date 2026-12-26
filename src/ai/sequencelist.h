@@ -61,7 +61,7 @@ public:
     void setFlipped(int value);
     void clearHoldFrames();
     void clearHoldFramesOfType(int value);
-    void clearAllExpired();
+    void clearAllExpireRules();
     void fadeOutAll(int frames);
     void setOwner(cBoarder* rider, cAnimPlayer* player); // descriptive name
 

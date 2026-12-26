@@ -90,9 +90,9 @@ struct tSequenceFrames {
     /* 0x0C */ unsigned int HasOffsets : 1; // each frame has a position for each joint too; not blended between frames
     /* 0x0C */ unsigned int Unknown0C6 : 1;
     /* 0x0C */ unsigned int Count : 8;      // frames
-    /* 0x0D */ unsigned int Children : 4;   // the clips it blends from, which follow it in the bank
+    /* 0x0D */ unsigned int Children : 4;   // its clips for the parts of the model, which follow it in the bank
     /* 0x0E */ unsigned int JointCount : 5; // descriptive name
-    /* 0x0F */ unsigned int PartId : 5; // the part of the rider it starts with, 0 for all of him
+    /* 0x0F */ unsigned int PartId : 5; // the part of the model that it moves, a tModelPartId
     /* 0x0F */ unsigned int Unknown0C29 : 3;
     /* 0x10 */ unsigned char EventFrames[15]; // the frame of each of the 15 events
     /* 0x1F */ char Unknown1F;
@@ -142,7 +142,8 @@ struct tSequenceEventSet {
 struct tSequenceEvents;
 extern "C" void clearClipFlags(tSequenceEvents* flags);
 
-// The two sets (cleared by 0x149258); bits 3 to 14 of the first play the clip's sounds.
+// The two sets: the events passed in the last step, and all those before the clip's place now (descriptive reading).
+// Bits 3 to 14 of the first play the clip's sounds.
 struct tSequenceEvents {
     tSequenceEvents() { clearClipFlags(this); }
 
@@ -189,7 +190,7 @@ class cSequenceRecord {
 public:
     /* 0x1D4 */ int Size;   // of the record; descriptive name
     /* 0x1D8 */ int Marker; // descriptive name
-    /* 0x1DC */ int Id; // the clip's id
+    /* 0x1DC */ int Id; // a tAIAnimID
     /* 0x1E0 */ int Category;
     /* 0x1E4 */ int Count;
     /* 0x1E8 */ float Frames[3];
@@ -198,8 +199,8 @@ public:
     /* 0x204 */ int Unknown204;
     /* 0x208 */ int HoldFrame;
     /* 0x20C */ tBool IsFlipped;
-    /* 0x210 */ int HasExpireRule;
-    /* 0x214 */ tSequenceEvents Flags; // the events passed in the last step
+    /* 0x210 */ int HasExpireRule; // Expire says what follows when it has ended; without, it is only taken out
+    /* 0x214 */ tSequenceEvents Flags;
     /* 0x21C */ int Variant; // which of a state's variants was picked
 };
 
@@ -213,8 +214,7 @@ struct tClipCode {
     unsigned short Value;
 };
 
-// A clip being played (constructor 0x149138, vtable pointer at 0x1D0). The members up to 0x1D0 are those of the
-// unsplit base classes (cSkelSequence, tSequenceNode).
+// A sequence being played: up to three clips at once, blended (constructor 0x149138, vtable pointer at 0x1D0).
 class cBoarderSequence : public cSkelSequence, public cSequenceRecord {
 public:
     cBoarderSequence() { init(); }
@@ -263,9 +263,9 @@ public:
     int func_00148DE0();
     int isFlipped();
     void setFlipped(int value);
-    void clearExpired();
-    void setExpired();
-    int getExpired();
+    void clearExpireRule();
+    void setExpireRule();
+    int hasExpireRule();
     void setHasUpdateRule(int value);
     int hasUpdateRule();
     void setWeight(int index, float value);
@@ -328,7 +328,7 @@ public:
     virtual void reset(void* item) = 0;
 };
 
-// The pool of clip states ("SkAnmPool").
+// The pool of the clips in use ("SkAnmPool").
 class cSequenceAnimPool : public cAnimPool {
 public:
     cSequenceAnimPool() { Objects = 0; }
@@ -340,7 +340,7 @@ public:
     /* 0x0C */ tSequenceAnim* Objects;
 };
 
-// The pool of the clips that are played ("BdrSeqPool"; 0x240 bytes each).
+// The pool of the sequences that are played ("BdrSeqPool"; 0x240 bytes each).
 class cBoarderSequencePool : public cAnimPool {
 public:
     cBoarderSequencePool() { Objects = 0; }
@@ -412,15 +412,15 @@ public:
     /* 0x230 */ cBoarderSequencePool Sequences;
     /* 0x240 */ int State; // a tAnimBankSet
     /* 0x244 */ cAsyncBigFile Archive;
-    /* 0x258 */ int Loaded[kNumAnimBanks]; // 1 while the bank is asked for and not there yet
+    /* 0x258 */ int Pending[kNumAnimBanks]; // 1 while the bank is asked for and not there yet
 };
 
 extern cAnimBankMan gAnimBankMan;
-extern unsigned short kPlayerClipCodes[][3]; // clip codes (by stance) for each of the player's clips
+extern unsigned short kPlayerClipCodes[][3]; // each clip's codes (tClipCode), by the kind of the rider's board
 extern const char* kAnimationFiles[];
 extern "C" void* FILE_loadpack(const char* name, int flags);
 
-void loadStartGateBanks(void* self, int unknown);
+void loadStartGateBanks(void* self, int full);
 float getClipStateProgress(cBoarderSequence* state);
 
 #endif /* ANIMATION_ANIMBANK_H */
