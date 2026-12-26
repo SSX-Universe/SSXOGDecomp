@@ -610,26 +610,23 @@ void listGroupsNear(cCourseData* obj, const t4Vector* position, int count)
 
 INCLUDE_ASM("world/coursedata", clipGroups);
 #ifdef SKIP_ASM
-// 83.2%: checked against the assembly; the behaviour is the same; registers and the vectors' copies.
+// 97.1%: retail tests the node's clip result with xori, ours compares it with the 1 it shifts.
 // Clips the groups in view and their nodes against the view.
 extern "C" void clipGroups(cCourseData* table)
 {
-    int i = 0;
-    while (i < 0xA2) {
-        tPS2TGroup* group = table->Unknown050.getGroup(i);
-        if (!group) {
-            break;
-        }
+    tPS2TGroup* group;
+    for (int i = 0; i < 0xA2 && (group = table->Unknown050.getGroup(i)) != 0; i++) {
         tGroupHeader* header = group->Header;
-        t4Vector min = t4Vector(header->BBoxMin, 1.0f);
-        if (D_002913B0.ClipBoxToView(min, (t4Vector(header->BBoxMax, 1.0f))) == 1) {
+        t4Vector min;
+        t4Vector max;
+        min = t4Vector(header->BBoxMin, 1.0f);
+        max = t4Vector(header->BBoxMax, 1.0f);
+        if (D_002913B0.ClipBoxToView(min, max) == 1) {
             group->InView = 0;
-            i++;
             continue;
         }
         group->InView = 1;
         group->NodesInView = 0;
-        i++;
         for (int n = 0; n < gCourseData.getNumNodes(); n++) {
             tPS2INode* node = &group->Nodes[n];
             if (node->isEmpty()) {

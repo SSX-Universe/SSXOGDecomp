@@ -977,3 +977,6 @@ these first when a ported function is a near-match.
 279. **A value taken into a local before a store or an assertion** gives retail's later load or delay slot
      (`cFE3DCharSelScreen::process`, `inputList`). An `lw` of a state member with an `li` beside it in front of a loop is a
      compiled-out assertion. Three assertions in `drawUntextured`'s loop keep GCC from stepping the entry's offset.
+280. **Assertions on a local pointer**, `ASSERT(slot); ASSERT(slot->Frame);` (`cHighlightPlaylist`), or two conditions in one
+     assertion (`loadPaths`); and the reverse, an `ASSERT(this)` or `ASSERT(data)` of ours that retail doesn't have (`setMessage`,
+     `readScrollData`). `textCentredShadowed` takes its format last (point 273 again).

@@ -788,7 +788,7 @@ void cReplayControlOverlay::renderBack()
 
 INCLUDE_ASM("ui/replayoverlay", drawStateText__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 97.8%: checked against the assembly; registers, and the settings' rider name is addressed in one step; agrees with retail when run (200 trials, 93% covered).
+// 98.0%: registers of the rider name's position, and retail loads the marked text's font earlier.
 // The panel's texts: the title, the camera's and the rider's names, the message and the prompts.
 void cReplayControlOverlay::drawStateText()
 {
@@ -853,7 +853,9 @@ void cReplayControlOverlay::drawStateText()
         int rider = 0;
         getReplayCamera(&a, &b, &c, &d, &rider);
         ASSERT(rider >= 0 && rider < reinterpret_cast<tAIPlayersView*>(D_002852F8.getGame()->AI)->Unknown8C);
-        const char* name = reinterpret_cast<const char*>(&gGameData) + rider * 0x68 + 0x1280;
+        const char* data = reinterpret_cast<const char*>(&gGameData);
+        data += rider * 0x68;
+        const char* name = data + 0x1280;
         float right = PanelRight - 36.0f;
         MessageFont->text(right - MessageFont->textExtent(name, 0, 1.0f), y, name);
     }
@@ -1779,10 +1781,11 @@ void tUnknownView::ReplaySetViewportWindow(float x, float y, float w, float h)
 
 INCLUDE_ASM("ui/replayoverlay", getInput__14cReplayOverlay);
 #ifdef SKIP_ASM
-// 83.6%: checked against the assembly; retail keeps the pad in $a0 where this uses $v1
 int cReplayOverlay::getInput()
 {
-    return reinterpret_cast<tUnknownPad*>(gOverlayInputPad)->takePressed();
+    tUnknownPad* pad = reinterpret_cast<tUnknownPad*>(gOverlayInputPad);
+    ASSERT(pad);
+    return pad->takePressed();
 }
 #endif
 
