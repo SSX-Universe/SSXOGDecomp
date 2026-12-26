@@ -28,6 +28,10 @@ extern int D_002C47F0; // counts the calls of keepCameraClear
 float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
 bool testSolidHit(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
 extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size);
+static inline int isNot(const t3Vector& a, const t3Vector& b)
+{
+    return a.Vector.X != b.Vector.X || a.Vector.Y != b.Vector.Y || a.Vector.Z != b.Vector.Z;
+}
 extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distance);
 
 // The parts of the rider that the camera reads (descriptive names; this game's layout).
@@ -210,7 +214,6 @@ extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size)
 
 INCLUDE_ASM("camera/camdata", keepCameraClear);
 #ifdef SKIP_ASM
-// 92.1%: checked against the assembly; the behaviour is the same; registers and the stack layout differ; agrees with retail when run (300 trials, 95% covered).
 // Keeps a camera out of the course on its way from the target, distance away. Whether something was in the way.
 extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distance)
 {
@@ -219,16 +222,16 @@ extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distan
     t3Vector& centre = target;
     tIntersectInfo info;
     D_002C47F0++;
-    if (centre.Vector.X != 0.0f || centre.Vector.Y != 0.0f || centre.Vector.Z != 0.0f) {
+    if (isNot(centre, t3Vector(0.0f, 0.0f, 0.0f))) {
         cWorldLine line(t4Vector(centre, 1.0f), t4Vector(centre, 1.0f) + t4Vector(0.0f, 0.0f, 150.0f, 0.0f), 0.0f,
                         kIntPrecision_High);
         if (terrainIntersect(&gCourseData, &line, &info, 0) > 0.0f && info.Inorm.z() > 0.0f) {
-            centre = xyz(info.Ipos + 20.0f * info.Inorm);
+            centre = info.Ipos + 20.0f * info.Inorm;
         }
         line = cWorldLine(t4Vector(centre, 1.0f), from, 0.0f, kIntPrecision_High);
         if (testSolidHit(&gCourseData, &line, &info)) {
             t4Vector pastHit = from - info.Ipos;
-            *position -= xyz((pastHit * info.Inorm) * info.Inorm);
+            *position -= asVector3((pastHit * info.Inorm) * info.Inorm);
             from = t4Vector(*position, 1.0f);
             line = cWorldLine(t4Vector(centre, 1.0f), from, 0.0f, kIntPrecision_High);
             if (testSolidHit(&gCourseData, &line, &info)) {
@@ -236,9 +239,9 @@ extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distan
                 from = t4Vector(*position, 1.0f);
             }
             if (distance > 500.0f) {
-                *position += xyz(info.Inorm * 60.0f);
+                *position += asVector3(info.Inorm * 60.0f);
             } else {
-                *position += xyz(info.Inorm * 40.0f);
+                *position += asVector3(info.Inorm * 40.0f);
             }
             moved = 1;
             from = t4Vector(*position, 1.0f);
