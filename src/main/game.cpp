@@ -168,7 +168,7 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
 
 extern "C" {
 // Deleting destructors in units that are not split.
-void func_0021B420__14cSurfPropCache(cSurfPropCache* object);
+void purge__14cSurfPropCache(cSurfPropCache* object);
 void func_0021C648(cCourseConf* object);
 void freeCourse(void* object);
 void purge__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
@@ -463,7 +463,7 @@ cGame::~cGame()
     reinterpret_cast<cUnknownAIBase*>(AI)->purge();
     delete reinterpret_cast<cUnknownWorldBase*>(AI);
     deleteViews();
-    func_0021B420__14cSurfPropCache(SnowCache);
+    purge__14cSurfPropCache(SnowCache);
     delete SnowCache;
     CourseConf = 0;
     func_0021C648(reinterpret_cast<cCourseConf*>(WorldConf));

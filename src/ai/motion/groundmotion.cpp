@@ -38,7 +38,7 @@ float fCos(float angle);
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return &table->Unknown000[surface];
+    return &table->SurfData[surface];
 }
 #endif
 
@@ -102,7 +102,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
                      (SlipDir.Vector.Z < 0.0f ? 2300.334f : SlipDir.Vector.Z * 1053.4484f + 2300.334f);
         }
     }
-    float room = surface->Unknown28 * 27.777777f - Speed;
+    float room = surface->AutoBoostSpeed * 27.777777f - Speed;
     room = least(room, 1111.1111f);
     if (room > 0.0f) {
         float push = 0.0f;
@@ -138,10 +138,10 @@ float cGroundMotion::getSlipForce(const tSurfData* surface, float slipSpeed, flo
         brake *= scale;
     }
     float braking = (BoostWarp + 1.0f) * 1.7513076f * Brake.X * Brake.X * brake;
-    float a = grip * surface->Unknown04 * slow;
-    float c = grip * surface->Unknown0C * fast;
+    float a = grip * surface->SlipFriction * slow;
+    float c = grip * surface->SlipFrictionSpeed2 * fast;
     float crouch = (1.0f - Crouch.X) * 0.10572864f;
-    float b = grip * surface->Unknown08;
+    float b = grip * surface->SlipFrictionSpeed;
     float powder = 1.0f;
     if (SurfaceType == 3 || SurfaceType == 4) {
         powder = 0.5f - SnowOffset / PowderDepth3G;

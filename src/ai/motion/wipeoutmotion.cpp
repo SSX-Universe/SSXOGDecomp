@@ -71,7 +71,7 @@ static inline float dot3(const t3Vector& a, const t3Vector& b)
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return &table->Unknown000[surface];
+    return &table->SurfData[surface];
 }
 tquat slerp(const tquat& from, const tquat& to, float amount);
 
@@ -155,7 +155,7 @@ void cWipeOutMotion::gainFocus(int previous)
     cWipeoutMotionState::InAirSec = 0.0f;
     cWipeoutMotionState::WipeoutSec = 0.0f;
     cWipeoutMotionState::OnGroundSec = 0.0f;
-    SurfaceType = 0xA;
+    SurfaceType = eST_Rock_WipeOut;
     RailslideMode = kRSM_None;
     playFallAnim();
 }
@@ -238,7 +238,7 @@ void cWipeOutMotion::resolve()
             if (info.HitType == static_cast<tUnknown2E0>(0) || info.HitType == static_cast<tUnknown2E0>(2)) {
                 SurfaceType = info.Stype;
             } else {
-                SurfaceType = 0xA;
+                SurfaceType = eST_Rock_WipeOut;
             }
             if ((cWipeoutMotionState::OnGroundSec == 0.0f && animation == kAID_CC_CRUNCHCYCLE) || animation == kAID_F_FALLINGCYCLE ||
                 animation == kAID_CT_CRUNCH2STRETCH) {

@@ -465,7 +465,7 @@ void cHUDOverlay::updateOverlay()
             rider->WipeoutFrames = (rider->WipeoutFrames + 1) % 54;
             rider->WipeoutBlink = 0;
             rider->IsFakie = 0;
-            if (state == 0x14 || boarder->SurfaceType == 0) {
+            if (state == 0x14 || boarder->SurfaceType == eST_Reset) {
                 if (rider->WipeoutFrames >= 0x13) {
                     rider->WipeoutBlink = 1;
                 }

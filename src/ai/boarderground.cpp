@@ -31,10 +31,10 @@ struct tUnitEntry {
 };
 t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
-// Descriptive name: whether a rail or a wall isn't what the rider touched.
+// Descriptive name: whether a rider can land on the surface.
 static inline bool isLandable(int surface)
 {
-    return surface != 6 && surface != 9 && surface != 10;
+    return surface != 6 && surface != eST_Rock_Surface && surface != eST_Rock_WipeOut;
 }
 float fSin(float angle); // the sine
 float fCos(float angle); // the cosine
@@ -469,7 +469,7 @@ bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
     if (!isLandable(SurfaceType)) {
         return false;
     }
-    if (SurfaceType == 0) {
+    if (SurfaceType == eST_Reset) {
         return false;
     }
     int control = ControlState;

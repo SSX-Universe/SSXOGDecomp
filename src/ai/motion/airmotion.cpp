@@ -31,7 +31,7 @@ extern "C" float evLand(cRiderMetrix* scoring, int which, bool fakie, bool steep
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return &table->Unknown000[surface];
+    return &table->SurfData[surface];
 }
 #endif
 
@@ -63,7 +63,7 @@ void cAirMotion::resolve()
     Speed = ~Velocity;
     AirPredictor.updateTimes();
     int surface = AirPredictor.getUnknown40();
-    if (surface != -1) {
+    if (surface != eST_Undefined) {
         ASSERT(static_cast<unsigned int>(surface) < 0x12);
         if (SurfaceType != surface) {
             SurfaceType = surface;

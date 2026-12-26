@@ -68,7 +68,7 @@ void cBoarder::setupLean(float turn)
         turn *= scale;
     }
     float rate = bracket(0.1f, EA::Math::fAbs(turn - Lean.X) * 7.0173593f, 8.018349f);
-    if (static_cast<unsigned int>(SurfaceType - 3) < 2) {
+    if (static_cast<unsigned int>(SurfaceType - eST_Snow_Powder) < 2) {
         rate *= 0.5999726f;
     }
     Lean.RateSlide(turn, rate);

@@ -238,7 +238,7 @@ struct tRiderMatrix {
 static inline const tSurfData* surfaceOf(const cSurfPropCache* table, int surface)
 {
     ASSERT((unsigned)surface < 0x12);
-    return &table->Unknown000[surface];
+    return &table->SurfData[surface];
 }
 
 extern "C" void restartView(cBxCamera* camera);
@@ -455,7 +455,7 @@ void cBoarder::initAlways()
     GridCell = -1;
     PrevGridCell = -1;
     cGame* game = gApplication.getGame();
-    const tSurfData* surface = &game->SnowCache->Unknown000[1];
+    const tSurfData* surface = &game->SnowCache->SurfData[1];
     ASSERT(game);
     PowderDepth1G = surface->PowderDepth1G;
     ASSERT(game);

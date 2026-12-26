@@ -8,6 +8,7 @@
 // an interface header too).
 #pragma interface
 
+#include "intersect/surfpropcache.h"
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
 #include "math/matrix.h"
@@ -115,44 +116,8 @@ struct tGameView {
 class cGameState : public cReplayRecordHeader {
 };
 
-// One surface's settings, as init fills them (the table the game keeps at 0x1C). Size 0x60.
-struct tSurfData {
-    /* 0x00 */ float Gravity; // the gravity (SSX 3's Gravity)
-    /* 0x04 */ float Unknown04; // the three terms of the friction, by speed
-    /* 0x08 */ float Unknown08;
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Dig; // how well an edge digs in (SSX 3's Dig)
-    /* 0x14 */ float AirHeight; // degrees
-    /* 0x18 */ float PowderDepth1G; // how high over the snow the rider is in the air (SSX 3's AirHeight)
-    /* 0x1C */ float PowderDepth3G;
-    /* 0x20 */ float PowderDamping; // the snow's damping (SSX 3's PowderDamping)
-    /* 0x24 */ float RideHeight;
-    /* 0x28 */ float Unknown28; // km/h (SSX 3's AutoBoostSpeed)
-    /* 0x2C */ float AutoBoostFactor; // SSX 3's AutoBoostFactor
-    /* 0x30 */ float Unknown30; // the spray: rate, size, shortest and longest life
-    /* 0x34 */ float Unknown34;
-    /* 0x38 */ float Unknown38;
-    /* 0x3C */ float Unknown3C;
-    /* 0x40 */ int Unknown40; // the spray's texture index
-    /* 0x44 */ float Unknown44; // the spray's grey, lightening and opacity
-    /* 0x48 */ float Unknown48;
-    /* 0x4C */ float Unknown4C;
-    /* 0x50 */ int Unknown50; // the spray's blend mode
-    /* 0x54 */ float StripOpacity;
-    /* 0x58 */ float StripTilt;
-    /* 0x5C */ float StripPush;
-};
-
 // The running game. In SSX Tricky it is cGameState at 0 and cGameModule at 8 (RTTI); this game's has no vtable.
 // Two of its objects (unnamed): "SnowCache" at 0x1C and "WorldConf" at 0x20.
-class cSurfPropCache {
-public:
-    void init();
-    void func_0021B420(); // empty
-
-    /* 0x000 */ tSurfData Unknown000[18]; // one for each surface type (descriptive)
-};
-
 class cWorldConf {
 public:
     void func_00257DC0();

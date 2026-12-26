@@ -224,7 +224,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
                Brake.X == 0.0f) {
         RiderAnim->play(kAID_J_2GO, 0, 5);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -340,7 +340,7 @@ void cChangeFakieControl::update(const tControlCmd& cmd)
     }
     setupLean(cmd.CruiseCmd.getCruiseTurn());
     moveCrouch(cmd.CruiseCmd.getCruiseCrouch());
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -383,7 +383,7 @@ void cBumpControl::update(const tControlCmd& cmd)
     } else {
         setControlState(CS_Cruise);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -472,7 +472,7 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
     } else if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO) {
         setControlState(CS_Cruise);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -500,7 +500,7 @@ void cJumpControl::update(const tControlCmd& cmd)
     } else {
         setupLean(0.0f);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -560,7 +560,7 @@ void cLandHardControl::update(const tControlCmd& cmd)
         setupLean(cmd.CruiseCmd.getCruiseTurn());
     }
     setupCrouchBrake(0.0f, cmd.CruiseCmd.getCruiseBrake());
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -640,7 +640,7 @@ void cLandNormalControl::update(const tControlCmd& cmd)
         float crouch = cmd.CruiseCmd.getCruiseCrouch();
         Crouch.RateSlide(crouch < cLandNormalControlState::LandCrouch ? cLandNormalControlState::LandCrouch : crouch, 8.333333f);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -743,7 +743,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
         slidePrewind(cmd.PrewindCmd.getPrewindSpin(), 0, &PrewindSpin, 2.000505f);
         slidePrewind(cmd.PrewindCmd.getPrewindFlip(), IsRidingFakie ^ 1, &PrewindFlip, 2.000505f);
     }
-    if (cmd.PrewindCmd.Reset || !SurfaceType) {
+    if (cmd.PrewindCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.PrewindCmd.Reset;
         resetToPath(101.46069f);
     }

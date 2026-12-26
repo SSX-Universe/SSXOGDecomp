@@ -50,7 +50,7 @@ static inline void greyOut(tBoarderRenderVector& colour, float amount)
 static inline const tSurfData* surfaceAt(const cSurfPropCache* table, int surface)
 {
     ASSERT((unsigned)surface < 0x12);
-    return &table->Unknown000[surface];
+    return &table->SurfData[surface];
 }
 
 static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
@@ -1208,7 +1208,7 @@ struct tSpraySurfaceView {
 static inline const tSpraySurfaceView* surfaceRecord(int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return reinterpret_cast<const tSpraySurfaceView*>(&gApplication.getGame()->SnowCache->Unknown000[surface]);
+    return reinterpret_cast<const tSpraySurfaceView*>(&gApplication.getGame()->SnowCache->SurfData[surface]);
 }
 
 static inline int particleTexture(int index)

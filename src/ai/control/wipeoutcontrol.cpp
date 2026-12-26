@@ -23,7 +23,7 @@ void cWipeOutControl::update(const tControlCmd& cmd)
     cWipeOutMotion& motion = *Handler;
     motion.cWipeoutMotionState::InputFlip = first;
     motion.cWipeoutMotionState::InputRoll = second;
-    if (cmd.WipeoutCmd.Reset || !SurfaceType) {
+    if (cmd.WipeoutCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.WipeoutCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -49,7 +49,7 @@ void cWipeOutRecoverControl::update(const tControlCmd& cmd)
         setControlState(CS_FakieCruise);
         setMotionState(MS_Ground);
     }
-    if (cmd.WipeoutCmd.Reset || !SurfaceType) {
+    if (cmd.WipeoutCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.WipeoutCmd.Reset;
         resetToPath(101.46069f);
     }

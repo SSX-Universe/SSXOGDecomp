@@ -1,4 +1,5 @@
 #include "common.h"
+#include "intersect/surfpropcache.h"
 #include "world/coursedata.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldinttypes.h"
@@ -144,7 +145,7 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
                 tGroupRef* refs = &group->Refs[node->FirstPatch];
                 for (int j = 0; j < node->NumPatches; j++) {
                     const tPatchRecord* patch = &group->Patches[refs[j].Index];
-                    if (patch->m_eSurfaceType != 0x11 && test->IsInBox(patch->m_fvMin, patch->m_fvMax)) {
+                    if (patch->m_eSurfaceType != eST_NoCollision && test->IsInBox(patch->m_fvMin, patch->m_fvMax)) {
                         if (test->IsPatchInt(patch, point, normal, t, hint)) {
                             ASSERT(t >= 0.0f);
                             if (hint) {
