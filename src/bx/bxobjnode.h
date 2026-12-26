@@ -29,7 +29,8 @@ enum tBucket {
 };
 
 // The types of object node: what a script's command asks for and what a replay frame stores. The type's name and the
-// prefix are SSX 3's, the names are the classes' (as in SSX Tricky, whose numbers are the same up to PARTICLE). The ones
+// prefix are SSX 3's, the names are the classes' (as in SSX Tricky, whose numbers are the same up to PARTICLE). The
+// ones
 // with 0x100 are the animated objects.
 enum tObjNodeType {
     ATYPE_ROLLER = 0,

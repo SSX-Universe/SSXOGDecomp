@@ -26,17 +26,17 @@ struct tScriptRider {
     /* 0x000 */ char Unknown000[0xE0];
     /* 0x0E0 */ float Speed; // what a script's speed test reads
     /* 0x0E4 */ char Unknown0E4[0x1A0];
-    /* 0x284 */ int Unknown284; // set by script command 12
+    /* 0x284 */ int WantsReset; // cBoarder::IsResetFree: kScript_ResetRider sets it
     /* 0x288 */ char Unknown288[0x108];
     /* 0x390 */ int Index; // written to the replay in place of the pointer
 };
 // The pose a script starts from or ends at (unnamed, 0x40 bytes); one pointer in it is made relative when saved.
 // It is SSX 3's tCollideInfo (position, direction, reflection and speed of a hit). Tricky's layout, not checked here.
 struct tScriptPose {
-    /* 0x00 */ t4Vector Unknown00; // where a collide emitter starts
-    /* 0x10 */ t4Vector Unknown10;
-    /* 0x20 */ t4Vector Unknown20; // its direction
-    /* 0x30 */ void* Unknown30;
+    /* 0x00 */ t4Vector Pos;
+    /* 0x10 */ t4Vector Direct; // a hit's direction
+    /* 0x20 */ t4Vector Reflect; // and where it goes on to
+    /* 0x30 */ void* SphereTree; // of what was hit; in a tCollideInfo the speed is here
     /* 0x34 */ char Unknown34[0xC];
 };
 
@@ -65,8 +65,8 @@ struct tModelMesh {
     /* 0x00 */ int Parent; // the parent mesh, -1 for none
     /* 0x04 */ tMeshQuadRecord* Data; // 0 for none
     /* 0x08 */ char Unknown08[8];
-    /* 0x10 */ struct tAnimRecord* Unknown10; // its animation, 0 for none
-    /* 0x14 */ const t4Matrix* Unknown14; // its place when it has no animation, 0 for none
+    /* 0x10 */ struct tAnimRecord* Anim; // its animation, 0 for none
+    /* 0x14 */ const t4Matrix* Matrix; // its place when it has no animation, 0 for none
 };
 
 // A model, as far as the controller nodes use it (the SSX 3 decomp's tModelRecord has a resource ID, then the
@@ -112,13 +112,13 @@ struct tInstanceRecord {
     union {
         /* 0xC0 */ int m_iModel;
         /* 0xC0 */ tModelRecord* m_Model;
-        /* 0xC0 */ tInstanceId UnknownC0; // this game: what getSphereTreeInfo finds the collision trees with
+        /* 0xC0 */ tInstanceId Id; // this game: what getSphereTreeInfo finds the collision trees with
     };
     // The neighbours of a fence, as ids (Tricky has pointers here).
-    /* 0xC4 */ tInstanceId UnknownC4; // the previous one
-    /* 0xC8 */ tInstanceId UnknownC8; // the next one
+    /* 0xC4 */ tInstanceId PrevInstance; // descriptive name
+    /* 0xC8 */ tInstanceId NextInstance; // descriptive name
     // The box is at 0xD0 here (SSX Tricky: 0xCC): object/railmannode's constructors pass it from there.
-    /* 0xCC */ int UnknownCC;
+    /* 0xCC */ int ModelIndex; // in the course's table of models; descriptive name
     /* 0xD0 */ t3Vector m_fvMin; // the bounding box
     /* 0xDC */ t3Vector m_fvMax;
     /* 0xE8 */ int m_iFlags; // tInstanceFlags
@@ -128,8 +128,9 @@ struct tInstanceRecord {
         /* 0xF0 */ int m_iMaterialBlock; // the block's number until the course is resolved
         /* 0xF0 */ tMaterialBlockRecord* m_MaterialBlock;
     };
-    /* 0xF4 */ short UnknownF4; // the index of its collision trees (cCourseData::getSphereTreeInfo)
-    /* 0xF6 */ short UnknownF6; // the instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::CollisionSound)
+    /* 0xF4 */ short CollisionIndex; // the index of its collision trees (cCourseData::getSphereTreeInfo)
+    // The instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::CollisionSound)
+    /* 0xF6 */ short CollisionSound;
     /* 0xF8 */ char UnknownF8[8];
     /* 0x100 */ cControllerNode* m_pActiveNode; // the node driving the instance
 
@@ -197,7 +198,7 @@ public:
     // StateSize is 0x10 and StateMarker 0xDEADBEFE when written.
     /* 0x08 */ short Count;
     /* 0x0A */ short Counted; // a bit for each signal argument 1-4 that was counted
-    /* 0x0C */ int StateUnknown0C; // remaining timeout in ticks
+    /* 0x0C */ int Timeout; // ticks until it expires
 };
 
 // Tricky has both members 4 bytes further on.

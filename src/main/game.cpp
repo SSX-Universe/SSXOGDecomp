@@ -74,10 +74,10 @@ public:
     void unloadBanks(int unused);
     void loadRaceBanks();
 };
-class cUnknownGame34 { // the fence meshes (object/objnodes)
+class cFlexPanelMan { // object/objnodes
 public:
-    cUnknownGame34(int count);
-    ~cUnknownGame34();
+    cFlexPanelMan(int count);
+    ~cFlexPanelMan();
     char Unknown0[8];
 };
 extern "C" {
@@ -430,7 +430,7 @@ void cGame::Init()
     new ("SkyNode", 0) cUnknown2B6DB0(kBucket_Background);
     new ("TerrainNode", 0) cTerrainObjNode(0);
     new ("LensFlares", 0) cUnknown2B6D60(kBucket_Models);
-    Unknown34 = new ("FlexPanelMan", 0) cUnknownGame34(0x28);
+    FlexPanelMan = new ("FlexPanelMan", 0) cFlexPanelMan(0x28);
     setHUDDetail(getHUDDetail());
     setBrightness(getBrightness());
     setSplitMode(getSplitMode());
@@ -479,7 +479,7 @@ cGame::~cGame()
     delete EffectsLoader;
     EffectsLoader = 0;
     freeCourse(&gCourseData);
-    delete Unknown34;
+    delete FlexPanelMan;
     purge__9cBlockMan(&gBlockMan);
     gPS2GraphicsMan.MinFlipWait = 1;
     reinterpret_cast<cUnknown146910*>(gAnimBankMan)->unloadBanks(1);

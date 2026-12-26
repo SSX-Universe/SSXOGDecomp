@@ -38,7 +38,7 @@ cAnimObjectNode& asAnimObject(cControllerNode& node);
 void clearLightMats(tLightMats* lights);
 struct tPathBoarder {
     char Unknown00[0x9C];
-    int Unknown9C;
+    int RaceRanking;
     char UnknownA0[0x20];
     t4Vector Position;
 };
@@ -57,6 +57,7 @@ struct tPathRiders {
 
 INCLUDE_ASM("object/splinepathnode", __15cSplinePathNodeiP15tInstanceRecordPC15tSplinePathData);
 #ifdef SKIP_ASM
+// Starts an instance, or copies of it with the same distance between them, along a spline path.
 cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplinePathData* data)
     : cBxSortObjNode(bucket, ATYPE_SPLINEPATH)
 {
@@ -72,7 +73,7 @@ cSplinePathNode::cSplinePathNode(int bucket, tInstanceRecord* inst, const tSplin
     Speed = data->Speed * 100.0f / 60.0f;
     Spacing = Path.getLength() / NumPoses;
     Distance = 0.0f;
-    PathColour = tUnknown1FA108(data->PathAlpha, data->PathRed, data->PathGreen, data->PathBlue);
+    PathColour = tARGB(data->PathAlpha, data->PathRed, data->PathGreen, data->PathBlue);
     for (int i = 0; i < NumPoses; i++) {
         Poses[i].Position = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
         Poses[i].Rotation = t3Vector(0.0f, 0.0f, 0.0f);
@@ -113,6 +114,7 @@ cSplinePathNode::cSplinePathNode(int bucket, cBxReplayFrame* data)
 
 INCLUDE_ASM("object/splinepathnode", _$_15cSplinePathNode);
 #ifdef SKIP_ASM
+// Frees the poses.
 cSplinePathNode::~cSplinePathNode()
 {
     delete[] Poses;
@@ -138,21 +140,21 @@ void cSplinePathNode::update()
     Distance += Speed;
     if (Distance < 0.0f) {
         Distance = 0.0f;
-        if (EndMode == 2) {
+        if (EndMode == kSplinePathEnd_TurnBack) {
             Speed = -Speed;
         }
     }
     if (Distance >= Path.getLength()) {
-        if (EndMode == 0) {
+        if (EndMode == kSplinePathEnd_Done) {
             IsDone = 1;
-        } else if (EndMode == 3) {
+        } else if (EndMode == kSplinePathEnd_Stop) {
             Speed = 0.0f;
-        } else if (EndMode == 2) {
+        } else if (EndMode == kSplinePathEnd_TurnBack) {
             Speed = -Speed;
         } else {
             Distance -= Path.getLength();
         }
-    } else if ((Instance->m_iFlags & INST_SOLID) && EndMode == 3) {
+    } else if ((Instance->m_iFlags & INST_SOLID) && EndMode == kSplinePathEnd_Stop) {
         updateSpeed(&direction);
     }
     if (NumPoses == 1 && Instance->m_pActiveNode && (Instance->m_iFlags & INST_SOLID)) {
@@ -166,6 +168,7 @@ void cSplinePathNode::update()
 
 INCLUDE_ASM("object/splinepathnode", updatePoses__15cSplinePathNodeP8t4Vector);
 #ifdef SKIP_ASM
+// Puts each copy at its place on the path.
 void cSplinePathNode::updatePoses(t4Vector* direction)
 {
     float distance = Distance;
@@ -182,6 +185,7 @@ void cSplinePathNode::updatePoses(t4Vector* direction)
 
 INCLUDE_ASM("object/splinepathnode", updatePose__15cSplinePathNodeiP8t4Vectorf);
 #ifdef SKIP_ASM
+// Puts one copy at a distance along the path, turned the way TurnMode says.
 void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
 {
     float level = 0.0f;
@@ -189,13 +193,13 @@ void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
 
     Path.getPos(&Poses[index].Position, direction, distance);
     float heading = HeadingOffset + EA::Math::kPi / 2.0f;
-    if (EndMode == 2 && Speed < 0.0f) {
+    if (EndMode == kSplinePathEnd_TurnBack && Speed < 0.0f) {
         heading += EA::Math::kPi;
     }
-    if (TurnMode != 2 && TurnMode != 3) {
+    if (TurnMode != kSplinePathTurn_Pitch && TurnMode != kSplinePathTurn_None) {
         heading -= EA::Math::fATan2(direction->Vector.Y, direction->Vector.X);
     }
-    if (TurnMode != 1 && TurnMode != 3) {
+    if (TurnMode != kSplinePathTurn_Heading && TurnMode != kSplinePathTurn_None) {
         if (Speed < 0.0f) {
             pitch += direction->Vector.Z;
         } else {
@@ -208,6 +212,7 @@ void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
 
 INCLUDE_ASM("object/splinepathnode", updateSpeed__15cSplinePathNodeP8t4Vector);
 #ifdef SKIP_ASM
+// Sets the speed so that it stays some 60 metres in front of the player who leads the race.
 
 void cSplinePathNode::updateSpeed(t4Vector* direction)
 {
@@ -215,8 +220,8 @@ void cSplinePathNode::updateSpeed(t4Vector* direction)
     tPathRider* last = reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[0];
     for (int i = 1; i < reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->getNumPlayers(); i++) {
         ASSERT(last);
-        if (reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[i]->Boarder->Unknown9C <
-            last->Boarder->Unknown9C) {
+        if (reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[i]->Boarder->RaceRanking <
+            last->Boarder->RaceRanking) {
             ASSERT(i >= 0);
             last = reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[i];
         }
@@ -239,7 +244,8 @@ static inline tUVScrollModel* courseModel2(void* course, int index)
 static inline tUVScrollModel* instanceModel(void* course, const void* instance)
 {
     ASSERT(course);
-    return (*reinterpret_cast<tPathModelEntry**>(reinterpret_cast<char*>(course) + 0x18))[*reinterpret_cast<const int*>(reinterpret_cast<const char*>(instance) + 0xCC)].Model;
+    return (*reinterpret_cast<tPathModelEntry**>(reinterpret_cast<char*>(course) +
+                                                 0x18))[*reinterpret_cast<const int*>(reinterpret_cast<const char*>(instance) + 0xCC)].Model;
 }
 static inline tWorldMaterial* courseMaterials(void* course)
 {
@@ -263,7 +269,7 @@ void cSplinePathNode::render()
     if (!(Instance->m_iFlags & INST_SOLID) && Path.isVisible()) {
         t4Vector direction;
         updatePoses(&direction);
-        if (EndMode == 3) {
+        if (EndMode == kSplinePathEnd_Stop) {
             updateSpeed(&direction);
         }
     }
@@ -305,6 +311,7 @@ void cSplinePathNode::render()
 
 INCLUDE_ASM("object/splinepathnode", writeToReplayFrame__15cSplinePathNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the state.
 void cSplinePathNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBxSortObjNode::writeToReplayFrame(data);
@@ -322,14 +329,16 @@ INCLUDE_ASM("object/splinepathnode", _GLOBAL_$I$__15cSplinePathNodeiP15tInstance
 
 INCLUDE_ASM("object/splinepathnode", setColour__15cSplinePathNodeRC4tRGB);
 #ifdef SKIP_ASM
+// The path's colour, for when it is drawn.
 void cSplinePathNode::setColour(const tRGB& colour)
 {
-    PathColour = tUnknown1FA108(1.0f, colour.R, colour.G, colour.B);
+    PathColour = tARGB(1.0f, colour.R, colour.G, colour.B);
 }
 #endif
 
 INCLUDE_ASM("object/splinepathnode", setSpeed__15cSplinePathNodef);
 #ifdef SKIP_ASM
+// The speed, from units a second.
 void cSplinePathNode::setSpeed(float speed)
 {
     Speed = speed / 60.0f;
@@ -338,6 +347,7 @@ void cSplinePathNode::setSpeed(float speed)
 
 INCLUDE_ASM("object/splinepathnode", _$_13cSplineCursor);
 #ifdef SKIP_ASM
+// Empty.
 cSplineCursor::~cSplineCursor()
 {
 }

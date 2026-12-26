@@ -134,7 +134,7 @@ struct tRiderRootView {
 #endif
 
 #ifdef SKIP_ASM
-t4Vector& func_0012F278(t4Vector& a, const t4Vector& b);
+t4Vector& railmanNodeAddVector(t4Vector& a, const t4Vector& b);
 #endif
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", gainFocus__14cWipeOutMotioni);
@@ -991,7 +991,7 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C98);
 extern "C" void func_00145C98(t4Vector& a, const t4Vector& b)
 {
     ASSERT(b.w() == 0.0f);
-    func_0012F278(a, b);
+    railmanNodeAddVector(a, b);
 }
 #endif
 

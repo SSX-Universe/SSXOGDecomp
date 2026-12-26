@@ -77,7 +77,7 @@ void drawCourseModels(cCourseData* course)
             tGroupRef* refs = group->Refs + node->FirstModel;
             for (j = 0; j < count; j++) {
                 tInstanceRecord* inst = &group->Instances[refs[j].Index];
-                tUnknown1E8420Model* model = courseModels(course)[inst->UnknownCC].Model;
+                tUnknown1E8420Model* model = courseModels(course)[inst->ModelIndex].Model;
                 if ((inst->m_iFlags & 3) != 3) {
                     continue;
                 }
@@ -126,7 +126,7 @@ INCLUDE_ASM("_Unknown/tu_001E8018", drawRecordInstance__FP11cCourseDataP15tInsta
 void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
     tInstanceRecord* instance = findCourseInstance(course, *reinterpret_cast<tInstanceId*>(record));
-    tUnknown1E8420Model* model = courseModels(course)[instance->UnknownCC].Model;
+    tUnknown1E8420Model* model = courseModels(course)[instance->ModelIndex].Model;
     if ((model->Flags & 1) == 0) {
         gPS2GraphicsMan.SetVu1Program(5, 0);
         gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model), reinterpret_cast<tWorldMaterial*>(gCourseData.Materials),

@@ -4,7 +4,8 @@
 #ifndef REPLAY_RECORDHEADER_H
 #define REPLAY_RECORDHEADER_H
 
-// Descriptive names (SSX Tricky's; its numbers differ from 0xDEADBF18 on): what cReplayRecordHeader::StateMarker holds, a
+// Descriptive names (SSX Tricky's; its numbers differ from 0xDEADBF18 on): what cReplayRecordHeader::StateMarker
+// holds, a
 // number for each class of states. The numbers missing here (02, 0E, 18 and 1C at the end) are used nowhere.
 enum tStateMarker {
     kStateMarker_AirMotion = 0xDEADBEF0,

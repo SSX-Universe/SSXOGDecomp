@@ -66,7 +66,7 @@ struct tWorldShapeEntry {
 
 // The members of an instance that object/counternode.h does not have yet (it has Tricky's there).
 inline short getScriptSet(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->UnknownF8[4]); }
-inline short getTreeList(const tInstanceRecord* inst) { return inst->UnknownF4; }
+inline short getTreeList(const tInstanceRecord* inst) { return inst->CollisionIndex; }
 
 INCLUDE_ASM("world/coursedata", __15cPatchGroupList);
 #ifdef SKIP_ASM

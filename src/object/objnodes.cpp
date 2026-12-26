@@ -106,14 +106,14 @@ struct tFenceMesh : public cMdrModel {
     /* 0x34 */ int Unknown34;
     /* 0x38 */ int Unknown38;
     /* 0x3C */ int Unknown3C;
-    /* 0x40 */ t4Vector Unknown40;
+    /* 0x40 */ t4Vector Normal;
 };
 
-// The object at 0x34 of the game that owns the meshes (unnamed).
-class cUnknownGame34 {
+// The pool of those meshes (cGame::FlexPanelMan).
+class cFlexPanelMan {
 public:
-    cUnknownGame34(int count);
-    ~cUnknownGame34();
+    cFlexPanelMan(int count);
+    ~cFlexPanelMan();
     tFenceMesh* allocMesh();
     void freeMesh(tFenceMesh* mesh);
 
@@ -380,9 +380,9 @@ void cUnknown2B6DB0::render()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", __14cUnknownGame34i);
+INCLUDE_ASM("object/objnodes", __13cFlexPanelMani);
 #ifdef SKIP_ASM
-cUnknownGame34::cUnknownGame34(int count)
+cFlexPanelMan::cFlexPanelMan(int count)
 {
     Count = count;
     FILE_exists("data/models/flex16.mdr");
@@ -397,17 +397,17 @@ cUnknownGame34::cUnknownGame34(int count)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _$_14cUnknownGame34);
+INCLUDE_ASM("object/objnodes", _$_13cFlexPanelMan);
 #ifdef SKIP_ASM
-cUnknownGame34::~cUnknownGame34()
+cFlexPanelMan::~cFlexPanelMan()
 {
     delete[] Meshes;
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", allocMesh__14cUnknownGame34);
+INCLUDE_ASM("object/objnodes", allocMesh__13cFlexPanelMan);
 #ifdef SKIP_ASM
-tFenceMesh* cUnknownGame34::allocMesh()
+tFenceMesh* cFlexPanelMan::allocMesh()
 {
     tFenceMesh* mesh = Meshes;
     for (int i = 0; i < Count; i++, mesh++) {
@@ -420,9 +420,9 @@ tFenceMesh* cUnknownGame34::allocMesh()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", freeMesh__14cUnknownGame34P10tFenceMesh);
+INCLUDE_ASM("object/objnodes", freeMesh__13cFlexPanelManP10tFenceMesh);
 #ifdef SKIP_ASM
-void cUnknownGame34::freeMesh(tFenceMesh* mesh)
+void cFlexPanelMan::freeMesh(tFenceMesh* mesh)
 {
     tFenceMesh* m = Meshes;
     for (int i = 0; i < Count; i++, m++) {
@@ -460,7 +460,7 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
     tFenceSourceModel* file = reinterpret_cast<tFenceSourceModel*>(File);
     // the course's table of models is at 0x299CE0
     tFenceSourceModel* model = (*reinterpret_cast<tFenceSourceEntry**>(reinterpret_cast<char*>(&gCourseData) + 0x18))
-        [inst->UnknownCC].Model;
+        [inst->ModelIndex].Model;
     ASSERT(model->NumMeshes == 1);
     tFenceSourceMesh* mesh = model->Meshes[0];
     file->Scale = model->Scale;
@@ -482,7 +482,7 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
     const tFenceShort3* normalB = normals + 1;
     t4Vector first(normals[0].X, normals[0].Y, normals[0].Z, 1.0f);
     t4Vector second(normals[3].X, normals[3].Y, normals[3].Z, 1.0f);
-    Unknown40 = !(first + second); // of length 1 over all four parts, w (2) included
+    Normal = !(first + second); // of length 1 over all four parts, w (2) included
 
     const short* corners = reinterpret_cast<const short*>(mesh->Data + 0x110);
     top[0] = t4Vector(corners[3], corners[4], corners[5], 1.0f);

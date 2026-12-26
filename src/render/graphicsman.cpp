@@ -306,7 +306,7 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
             gPS2GraphicsMan.SetAlphaSort(0, 0);
         }
         if (offsets) {
-            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->Unknown34);
+            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->UVWords);
             *words++ = 0x3000000005000001UL;
             *words++ = static_cast<long>(EA::Math::floatToInt(offset[i * 2] * 4096.0f)) |
                        (static_cast<long>(EA::Math::floatToInt(offset[i * 2 + 1] * 4096.0f)) << 32);

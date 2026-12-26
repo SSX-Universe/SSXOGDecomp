@@ -26,6 +26,7 @@ void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRef
 
 INCLUDE_ASM("object/counternode", __15cControllerNodeiiP15tInstanceRecord);
 #ifdef SKIP_ASM
+// Takes over the instance, which must have no node yet.
 cControllerNode::cControllerNode(const int bucket, const int type, tInstanceRecord* inst)
     : cBxSortObjNode(bucket, type)
 {
@@ -38,6 +39,7 @@ cControllerNode::cControllerNode(const int bucket, const int type, tInstanceReco
 
 INCLUDE_ASM("object/counternode", __15cControllerNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// The node as a replay frame has it.
 cControllerNode::cControllerNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNode(bucket, data)
 {
     Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, this, data));
@@ -46,6 +48,7 @@ cControllerNode::cControllerNode(const int bucket, cBxReplayFrame* data) : cBxSo
 
 INCLUDE_ASM("object/counternode", _$_15cControllerNode);
 #ifdef SKIP_ASM
+// Lets go of the instance.
 cControllerNode::~cControllerNode()
 {
     clearActiveNode(Instance);
@@ -54,7 +57,7 @@ cControllerNode::~cControllerNode()
 
 INCLUDE_ASM("object/counternode", loseFocus__15cControllerNode);
 #ifdef SKIP_ASM
-// Clears the low half of the instance flags, ORs the high half into it, sets bit 1 and deletes this node.
+// No rider is near: the instance is as it started again, and the node goes.
 void cControllerNode::loseFocus()
 {
     ASSERT(Instance);
@@ -84,6 +87,7 @@ void cControllerNode::expire(const bool runscript)
 
 INCLUDE_ASM("object/counternode", runExpireScript__15cControllerNode);
 #ifdef SKIP_ASM
+// Runs the instance's script for the end of its node; whether it has one.
 bool cControllerNode::runExpireScript()
 {
     int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnExpire);
@@ -97,6 +101,7 @@ bool cControllerNode::runExpireScript()
 
 INCLUDE_ASM("object/counternode", signal__15cControllerNodeif);
 #ifdef SKIP_ASM
+// A script's signal: the instance's emitters and spline path stop or go on.
 void cControllerNode::signal(int signal, float arg)
 {
     ASSERT(Instance);
@@ -132,9 +137,11 @@ void cControllerNode::clearActiveNode(tInstanceRecord* inst)
 
 INCLUDE_ASM("object/counternode", intersectInstance__15cControllerNodePvT1);
 #ifdef SKIP_ASM
+// Tests something that moves against the instance.
 float cControllerNode::intersectInstance(void* input, void* output)
 {
-    return instanceIntersect(&gCourseData, static_cast<cWorldIntersectType*>(input), static_cast<tIntersectInfo*>(output),
+    return instanceIntersect(&gCourseData, static_cast<cWorldIntersectType*>(input),
+                             static_cast<tIntersectInfo*>(output),
                          Instance);
 }
 #endif
@@ -152,6 +159,7 @@ void cControllerNode::makeThisDead()
 
 INCLUDE_ASM("object/counternode", makeDead__FP15tInstanceRecordPC13tMakeDeadData);
 #ifdef SKIP_ASM
+// A script takes an instance out of use, in one of the ways of tMakeDeadType.
 void makeDead(tInstanceRecord* inst, const tMakeDeadData* data)
 {
     ASSERT(inst);
@@ -196,6 +204,7 @@ void makeDead(tInstanceRecord* inst, const tMakeDeadData* data)
 
 INCLUDE_ASM("object/counternode", writeToReplayFrame__15cControllerNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the state.
 void cControllerNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBxSortObjNode::writeToReplayFrame(data);
@@ -205,6 +214,7 @@ void cControllerNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/counternode", __9cDeadNodeP15tInstanceRecordi);
 #ifdef SKIP_ASM
+// Takes the instance out of use: it can't be hit and the course doesn't draw it.
 cDeadNode::cDeadNode(tInstanceRecord* inst, int flag) : cControllerNode(kBucket_Dead, ATYPE_DEAD, inst)
 {
     ASSERT(inst);
@@ -220,6 +230,7 @@ cDeadNode::cDeadNode(tInstanceRecord* inst, int flag) : cControllerNode(kBucket_
 
 INCLUDE_ASM("object/counternode", _$_9cDeadNode);
 #ifdef SKIP_ASM
+// The instance stays out of use when the node goes.
 cDeadNode::~cDeadNode()
 {
     ASSERT(Instance);
@@ -237,13 +248,14 @@ cCounterNode::cCounterNode(const int bucket, tInstanceRecord* inst, tMakeCounter
     : cControllerNode(bucket, ATYPE_COUNTER, inst)
 {
     Count = static_cast<short>(data->StartCount);
-    StateUnknown0C = EA::Math::floatToInt(data->Timeout * 60.0f);
+    Timeout = EA::Math::floatToInt(data->Timeout * 60.0f);
     Counted = 0;
 }
 #endif
 
 INCLUDE_ASM("object/counternode", __12cCounterNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// The node as a replay frame has it.
 cCounterNode::cCounterNode(const int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cCounterNodeState*>(this)), sizeof(cCounterNodeState));
@@ -253,6 +265,7 @@ cCounterNode::cCounterNode(const int bucket, cBxReplayFrame* data) : cController
 
 INCLUDE_ASM("object/counternode", update__12cCounterNode);
 #ifdef SKIP_ASM
+// Expires when the time is up.
 void cCounterNode::update()
 {
     if (Count <= 0) {
@@ -261,7 +274,7 @@ void cCounterNode::update()
             startScript(script, Instance);
         }
         expire(false);
-    } else if (StateUnknown0C > 0 && --StateUnknown0C == 0) {
+    } else if (Timeout > 0 && --Timeout == 0) {
         expire(true);
     }
 }
@@ -269,9 +282,10 @@ void cCounterNode::update()
 
 INCLUDE_ASM("object/counternode", loseFocus__12cCounterNode);
 #ifdef SKIP_ASM
+// A counter with a time is dropped when no rider is near, and the instance is as it started.
 void cCounterNode::loseFocus()
 {
-    if (StateUnknown0C >= 0) {
+    if (Timeout >= 0) {
         Instance->m_iFlags &= INST_START_FLAGS;
         Instance->m_iFlags |= Instance->m_iFlags >> INST_START_SHIFT;
         Instance->m_iFlags |= INST_DRAWN_BY_COURSE;
@@ -282,6 +296,7 @@ void cCounterNode::loseFocus()
 
 INCLUDE_ASM("object/counternode", expire__12cCounterNodeb);
 #ifdef SKIP_ASM
+// The end of the count: runs the instance's script, or else puts the instance back as it started.
 void cCounterNode::expire(const bool runscript)
 {
     if (runscript && runExpireScript()) {
@@ -339,6 +354,7 @@ void cCounterNode::signal(int signal, float arg)
 
 INCLUDE_ASM("object/counternode", writeToReplayFrame__12cCounterNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the state.
 void cCounterNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);

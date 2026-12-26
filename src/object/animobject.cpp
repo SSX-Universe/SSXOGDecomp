@@ -25,16 +25,16 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
 inline void cAnimObjectNode::createFrames()
 {
     ASSERT(Instance);
-    tAnimModel* model = getModel(Instance->UnknownCC);
-    TimerTick = 0;
+    tAnimModel* model = getModel(Instance->ModelIndex);
+    NumFrames = 0;
     tAnimMesh** mesh = model->Meshes;
     for (int i = 0; i < model->NumMeshes; i++, mesh++) {
         if ((*mesh)->Anim) {
-            TimerTick++;
+            NumFrames++;
         }
     }
-    if (TimerTick) {
-        Frames = new ("AnimFrames", 0x50000000) cUnknown1D7DF0[TimerTick];
+    if (NumFrames) {
+        Frames = new ("AnimFrames", 0x50000000) cMeshAnimFrame[NumFrames];
     } else {
         Frames = 0;
     }
@@ -52,15 +52,16 @@ static inline t4Matrix* alignedMatrix(t4Matrix* matrix)
 
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 #ifdef SKIP_ASM
+// Starts one for an instance, from the script's data.
 cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance, tAnimObjectData* data, int start,
                                  int flag)
     : cControllerNode(bucket, type, instance)
 {
-    tAnimModel* model = getModel(instance->UnknownCC);
+    tAnimModel* model = getModel(instance->ModelIndex);
     Bounds = 0;
     AnimType = data->Type;
     FromTime = data->FromTime < 0.0f ? 1.0f : data->FromTime;
-    ToTime = data->ToTime < 0.0f ? model->UnknownC : data->ToTime;
+    ToTime = data->ToTime < 0.0f ? model->AnimLength : data->ToTime;
     ScriptInterval = EA::Math::floatToInt(data->ScriptInterval * 60.0f);
     float time = FromTime;
     if (data->RandomStart) {
@@ -94,6 +95,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
 
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// The node as a replay frame has it.
 cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimObjectNodeState*>(this)), sizeof(cAnimObjectNodeState));
@@ -107,8 +109,8 @@ cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cController
         data->read(reinterpret_cast<char*>(&Bounds->Rotation), sizeof(t3Vector));
     }
     createFrames();
-    if (TimerTick) {
-        for (int i = 0; i < TimerTick; i++) {
+    if (NumFrames) {
+        for (int i = 0; i < NumFrames; i++) {
             Frames[i].readFromReplayFrame(data);
         }
     }
@@ -118,6 +120,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cController
 
 INCLUDE_ASM("object/animobject", _$_15cAnimObjectNode);
 #ifdef SKIP_ASM
+// Frees the frames, and takes its box out of the broad phase.
 cAnimObjectNode::~cAnimObjectNode()
 {
     if (Bounds) {
@@ -132,7 +135,7 @@ cAnimObjectNode::~cAnimObjectNode()
 
 INCLUDE_ASM("object/animobject", onCollide__15cAnimObjectNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
-// Runs the instance's script, unless it ran less than Unknown18 ticks ago. This game hands the script the rider
+// Runs the instance's script, unless it ran less than ScriptInterval ticks ago. This game hands the script the rider
 // alone where Tricky hands it all three.
 void cAnimObjectNode::onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
@@ -159,6 +162,7 @@ void cAnimObjectNode::updateBounds()
 
 INCLUDE_ASM("object/animobject", update__15cAnimObjectNode);
 #ifdef SKIP_ASM
+// Moves the animation on and, at its end, does what AnimType says.
 void cAnimObjectNode::update()
 {
     if (gApplication.getGame()->isPaused()) {
@@ -215,6 +219,7 @@ void cAnimObjectNode::update()
 
 INCLUDE_ASM("object/animobject", loseFocus__15cAnimObjectNode);
 #ifdef SKIP_ASM
+// No rider is near: the instance is as it started, and the node goes.
 void cAnimObjectNode::loseFocus()
 {
     int flags = Instance->m_iFlags & INST_START_FLAGS;
@@ -230,7 +235,7 @@ void cAnimObjectNode::cacheFrame()
 {
     if (Frames) {
         int frame = 0;
-        tAnimModel* model = getModel(Instance->UnknownCC);
+        tAnimModel* model = getModel(Instance->ModelIndex);
         tAnimMesh** mesh = model->Meshes;
         for (int i = 0; i < model->NumMeshes; i++, mesh++) {
             if ((*mesh)->Anim) {
@@ -238,13 +243,14 @@ void cAnimObjectNode::cacheFrame()
                 frame++;
             }
         }
-        ASSERT(frame == TimerTick);
+        ASSERT(frame == NumFrames);
     }
 }
 #endif
 
 INCLUDE_ASM("object/animobject", render__15cAnimObjectNode);
 #ifdef SKIP_ASM
+// Draws the instance, unless the course does.
 void cAnimObjectNode::render()
 {
     if (Instance->m_iFlags & INST_DRAWN_BY_NODE) {
@@ -285,7 +291,7 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
     if (flag && !isInView()) {
         return;
     }
-    tAnimModel* model = getModel(Instance->UnknownCC);
+    tAnimModel* model = getModel(Instance->ModelIndex);
     tAnimMesh** meshes = model->Meshes;
     t4Matrix matrices[64];
     ASSERT(model->NumMeshes <= 64);
@@ -353,6 +359,7 @@ void cAnimObjectNode::getTransform(t4Matrix* out)
 
 INCLUDE_ASM("object/animobject", signal__15cAnimObjectNodeif);
 #ifdef SKIP_ASM
+// A script's signal: a delay or a time for the animation, or one for every node.
 void cAnimObjectNode::signal(int signal, float arg)
 {
     if (signal == kAnimSignal_Delay) {
@@ -369,18 +376,20 @@ void cAnimObjectNode::signal(int signal, float arg)
 
 INCLUDE_ASM("object/animobject", getFrameMatrix__15cAnimObjectNodei);
 #ifdef SKIP_ASM
+// A mesh's matrix, or 0 if the instance has no frames.
 tFrameMatrix* cAnimObjectNode::getFrameMatrix(int index)
 {
     if (!Frames) {
         return 0;
     }
-    ASSERT(index < TimerTick);
+    ASSERT(index < NumFrames);
     return &Frames[index].FrameMatrix;
 }
 #endif
 
 INCLUDE_ASM("object/animobject", writeToReplayFrame__15cAnimObjectNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the state.
 void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cControllerNode::writeToReplayFrame(data);
@@ -394,8 +403,8 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
         data->write(reinterpret_cast<const char*>(&Bounds->Center), sizeof(t4Vector));
         data->write(reinterpret_cast<const char*>(&Bounds->Rotation), sizeof(t3Vector));
     }
-    if (TimerTick > 0) {
-        for (int i = 0; i < TimerTick; i++) {
+    if (NumFrames > 0) {
+        for (int i = 0; i < NumFrames; i++) {
             Frames[i].writeToReplayFrame(data);
         }
     }
@@ -451,6 +460,7 @@ void cAnimObjectNode::makeBounds()
 
 INCLUDE_ASM("object/animobject", setBoundsPose__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
+// Moves the box that riders hit.
 void cAnimObjectNode::setBoundsPose(const t4Vector& center, const t3Vector& value)
 {
     if (Bounds) {
@@ -462,6 +472,7 @@ void cAnimObjectNode::setBoundsPose(const t4Vector& center, const t3Vector& valu
 
 INCLUDE_ASM("object/animobject", getBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
+// The box that riders hit, or 0.
 tAnimObjectBounds* cAnimObjectNode::getBounds()
 {
     return Bounds;
@@ -470,6 +481,7 @@ tAnimObjectBounds* cAnimObjectNode::getBounds()
 
 INCLUDE_ASM("object/animobject", __14cAnimDeltaNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
+// Starts one for an instance, from the script's data.
 cAnimDeltaNode::cAnimDeltaNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, ATYPE_ANIMDELTA, instance, data, start, 1)
 {
@@ -480,6 +492,7 @@ cAnimDeltaNode::cAnimDeltaNode(int bucket, tInstanceRecord* instance, tAnimObjec
 
 INCLUDE_ASM("object/animobject", __14cAnimDeltaNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// The node as a replay frame has it.
 cAnimDeltaNode::cAnimDeltaNode(int bucket, cBxReplayFrame* data) : cAnimObjectNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(&Delta), sizeof(Delta));
@@ -488,6 +501,7 @@ cAnimDeltaNode::cAnimDeltaNode(int bucket, cBxReplayFrame* data) : cAnimObjectNo
 
 INCLUDE_ASM("object/animobject", update__14cAnimDeltaNode);
 #ifdef SKIP_ASM
+// Plays the frames that the signals gave it, then waits for more.
 void cAnimDeltaNode::update()
 {
     if (gApplication.getGame()->isPaused()) {
@@ -520,6 +534,7 @@ void cAnimDeltaNode::update()
 
 INCLUDE_ASM("object/animobject", signal__14cAnimDeltaNodeif);
 #ifdef SKIP_ASM
+// A script's signal: some more frames to play, or one for every animated node.
 void cAnimDeltaNode::signal(int signal, float arg)
 {
     if (signal == kAnimSignal_Advance) {
@@ -532,6 +547,7 @@ void cAnimDeltaNode::signal(int signal, float arg)
 
 INCLUDE_ASM("object/animobject", writeToReplayFrame__14cAnimDeltaNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the state.
 void cAnimDeltaNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cAnimObjectNode::writeToReplayFrame(data);
@@ -541,17 +557,18 @@ void cAnimDeltaNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/animobject", __14cAnimComboNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
+// Starts one for an instance, from the script's data.
 cAnimComboNode::cAnimComboNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, ATYPE_ANIMCOMBO, instance, data, start, 0)
 {
-    tAnimModel* model = getModel(instance->UnknownCC);
+    tAnimModel* model = getModel(instance->ModelIndex);
     tAnimComboData* combo = static_cast<tAnimComboData*>(data);
     FromTime2 = combo->StartTime < 0.0f ? data->ToTime : combo->StartTime;
-    ToTime2 = combo->EndTime < 0.0f ? model->UnknownC : combo->EndTime;
+    ToTime2 = combo->EndTime < 0.0f ? model->AnimLength : combo->EndTime;
     AnimSpeed2 = combo->ComboSpeed * (1.0f / 60.0f) * 30.0f;
     Stop = combo->StopAtEnd != 0;
     StopInPlace = combo->StopAtEnd < 0;
-    ComboXform = new ("ComboXform", 0x40000000) tFrameMatrix[TimerTick];
+    ComboXform = new ("ComboXform", 0x40000000) tFrameMatrix[NumFrames];
     AnimActive2 = 0;
     AnimComplete2 = 0;
     CurrTime2 = 0.0f;
@@ -561,17 +578,19 @@ cAnimComboNode::cAnimComboNode(int bucket, tInstanceRecord* instance, tAnimObjec
 
 INCLUDE_ASM("object/animobject", __14cAnimComboNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// The node as a replay frame has it.
 cAnimComboNode::cAnimComboNode(int bucket, cBxReplayFrame* data) : cAnimObjectNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimComboNodeState*>(this)), sizeof(cAnimComboNodeState));
     ASSERT(cAnimComboNodeState::StateSize == sizeof(cAnimComboNodeState));
-    ComboXform = new ("ComboXform", 0x40000000) tFrameMatrix[TimerTick];
-    data->read(reinterpret_cast<char*>(ComboXform), TimerTick * sizeof(t4Matrix));
+    ComboXform = new ("ComboXform", 0x40000000) tFrameMatrix[NumFrames];
+    data->read(reinterpret_cast<char*>(ComboXform), NumFrames * sizeof(t4Matrix));
 }
 #endif
 
 INCLUDE_ASM("object/animobject", _$_14cAnimComboNode);
 #ifdef SKIP_ASM
+// Frees the matrices of the second animation.
 cAnimComboNode::~cAnimComboNode()
 {
     if (ComboXform) {
@@ -582,6 +601,7 @@ cAnimComboNode::~cAnimComboNode()
 
 INCLUDE_ASM("object/animobject", update__14cAnimComboNode);
 #ifdef SKIP_ASM
+// Plays the first animation until the signal, then the second to its end.
 void cAnimComboNode::update()
 {
     if (gApplication.getGame()->isPaused()) {
@@ -612,14 +632,15 @@ void cAnimComboNode::update()
 
 INCLUDE_ASM("object/animobject", signal__14cAnimComboNodeif);
 #ifdef SKIP_ASM
+// A script's signal: goes over to the second animation, or one for every animated node.
 void cAnimComboNode::signal(int signal, float arg)
 {
     if (signal == kAnimSignal_Combo) {
         if (!AnimActive2 && !AnimComplete2) {
-            if (TimerTick > 0) {
+            if (NumFrames > 0) {
                 int frame = 0;
                 ASSERT(this);
-                tAnimModel* model = getModel(Instance->UnknownCC);
+                tAnimModel* model = getModel(Instance->ModelIndex);
                 tAnimMesh** mesh = model->Meshes;
                 for (int i = 0; i < model->NumMeshes; i++, mesh++) {
                     if ((*mesh)->Anim) {
@@ -639,6 +660,7 @@ void cAnimComboNode::signal(int signal, float arg)
 
 INCLUDE_ASM("object/animobject", loseFocus__14cAnimComboNode);
 #ifdef SKIP_ASM
+// No rider is near: a node whose second animation is over stays, as it can't be started again.
 void cAnimComboNode::loseFocus()
 {
     if (AnimComplete2) {
@@ -653,6 +675,7 @@ void cAnimComboNode::loseFocus()
 
 INCLUDE_ASM("object/animobject", writeToReplayFrame__14cAnimComboNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the state.
 void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cAnimObjectNode::writeToReplayFrame(data);
@@ -660,7 +683,7 @@ void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
     state->StateSize = sizeof(cAnimComboNodeState);
     state->StateMarker = kStateMarker_AnimComboNode;
     data->write(reinterpret_cast<const char*>(state), sizeof(cAnimComboNodeState));
-    data->write(reinterpret_cast<const char*>(ComboXform), TimerTick * sizeof(t4Matrix));
+    data->write(reinterpret_cast<const char*>(ComboXform), NumFrames * sizeof(t4Matrix));
 }
 #endif
 
@@ -675,7 +698,7 @@ void cAnimComboNode::cacheFrame()
     }
     if (AnimActive2 || (StopInPlace && AnimComplete2)) {
         int frame = 0;
-        tAnimModel* model = getModel(Instance->UnknownCC);
+        tAnimModel* model = getModel(Instance->ModelIndex);
         tAnimMesh** mesh = model->Meshes;
         for (int i = 0; i < model->NumMeshes; i++, mesh++) {
             if ((*mesh)->Anim) {
@@ -684,7 +707,7 @@ void cAnimComboNode::cacheFrame()
                 frame++;
             }
         }
-        ASSERT(frame == TimerTick);
+        ASSERT(frame == NumFrames);
     } else {
         cAnimObjectNode::cacheFrame();
     }
@@ -693,6 +716,7 @@ void cAnimComboNode::cacheFrame()
 
 INCLUDE_ASM("object/animobject", __16cAnimTexFlipNodeiP15tInstanceRecordP15tAnimObjectDatai);
 #ifdef SKIP_ASM
+// Starts one for an instance, from the script's data.
 cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, ATYPE_ANIMTEXFLIP, instance, data, start, 1)
 {
@@ -720,6 +744,7 @@ cAnimTexFlipNode::cAnimTexFlipNode(int bucket, tInstanceRecord* instance, tAnimO
 
 INCLUDE_ASM("object/animobject", __16cAnimTexFlipNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// The node as a replay frame has it.
 cAnimTexFlipNode::cAnimTexFlipNode(int bucket, cBxReplayFrame* data) : cAnimObjectNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimTexFlipNodeState*>(this)), sizeof(cAnimTexFlipNodeState));
@@ -730,6 +755,7 @@ cAnimTexFlipNode::cAnimTexFlipNode(int bucket, cBxReplayFrame* data) : cAnimObje
 
 INCLUDE_ASM("object/animobject", update__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
+// Changes the texture when it is time, and moves the animation on.
 void cAnimTexFlipNode::update()
 {
     if (FlipStep > 0.0f) {
@@ -754,6 +780,7 @@ void cAnimTexFlipNode::update()
 
 INCLUDE_ASM("object/animobject", render__16cAnimTexFlipNode);
 #ifdef SKIP_ASM
+// Draws the instance, unless the course does.
 void cAnimTexFlipNode::render()
 {
     if (Instance->m_iFlags & INST_DRAWN_BY_NODE) {
@@ -776,6 +803,7 @@ void cAnimTexFlipNode::drawInstance(const t4Matrix* transform, int flag)
 
 INCLUDE_ASM("object/animobject", writeToReplayFrame__16cAnimTexFlipNodeP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the state.
 void cAnimTexFlipNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cAnimObjectNode::writeToReplayFrame(data);
@@ -795,10 +823,10 @@ INCLUDE_ASM("object/animobject", isInView__15cAnimObjectNode);
 INCLUDE_ASM("object/animobject", createFrames__15cAnimObjectNode);
 
 // This file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).
-INCLUDE_ASM("object/animobject", func_0019F4E8);
+INCLUDE_ASM("object/animobject", animObjectDeleteFrame);
 #ifdef SKIP_ASM
 // Written as a plain function: the class has another name at another address.
-extern "C" void func_0019F4E8(void* self, int flags)
+extern "C" void animObjectDeleteFrame(void* self, int flags)
 {
     if (flags & 1) {
         ::operator delete(self);
@@ -808,18 +836,21 @@ extern "C" void func_0019F4E8(void* self, int flags)
 
 INCLUDE_ASM("object/animobject", _$_16cAnimTexFlipNode);
 #ifdef SKIP_ASM
+// Empty; the base classes have theirs.
 cAnimTexFlipNode::~cAnimTexFlipNode()
 {}
 #endif
 
 INCLUDE_ASM("object/animobject", _$_14cAnimDeltaNode);
 #ifdef SKIP_ASM
+// Empty; the base classes have theirs.
 cAnimDeltaNode::~cAnimDeltaNode()
 {}
 #endif
 
 INCLUDE_ASM("object/animobject", setPosition__15cAnimObjectNodeRC8t4VectorRC8t3Vector);
 #ifdef SKIP_ASM
+// The same as setBoundsPose.
 void cAnimObjectNode::setPosition(const t4Vector& center, const t3Vector& value)
 {
     setBoundsPose(center, value);
@@ -828,6 +859,7 @@ void cAnimObjectNode::setPosition(const t4Vector& center, const t3Vector& value)
 
 INCLUDE_ASM("object/animobject", hasBounds__15cAnimObjectNode);
 #ifdef SKIP_ASM
+// Whether riders can hit its box.
 int cAnimObjectNode::hasBounds()
 {
     return Bounds != 0;
@@ -835,11 +867,11 @@ int cAnimObjectNode::hasBounds()
 #endif
 
 // This file's copy of cTexFlip's inline destructor (calls go to _$_8cTexFlip).
-INCLUDE_ASM("object/animobject", func_0019F5A8);
+INCLUDE_ASM("object/animobject", animObjectDeleteTexFlip);
 #ifdef SKIP_ASM
 // The vtable has to be named by its address here (the compiler's own name for it can't be declared).
 extern int D_002A98B8[] asm("_vt$8cTexFlip");
-extern "C" void func_0019F5A8(void* self, int flags)
+extern "C" void animObjectDeleteTexFlip(void* self, int flags)
 {
     *reinterpret_cast<int**>(static_cast<char*>(self) + 0x2C) = D_002A98B8;
     if (flags & 1) {

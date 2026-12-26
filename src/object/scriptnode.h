@@ -26,11 +26,11 @@ enum tInstanceScriptEvent {
 inline int poseTableBase(cCourseData* table) { return *reinterpret_cast<int*>(reinterpret_cast<char*>(table) + 0x2C); }
 inline void makeRelative(tScriptPose& pose)
 {
-    pose.Unknown30 = reinterpret_cast<void*>(reinterpret_cast<int>(pose.Unknown30) - poseTableBase(&gCourseData));
+    pose.SphereTree = reinterpret_cast<void*>(reinterpret_cast<int>(pose.SphereTree) - poseTableBase(&gCourseData));
 }
 inline void makeAbsolute(tScriptPose& pose)
 {
-    pose.Unknown30 = reinterpret_cast<void*>(poseTableBase(&gCourseData) + reinterpret_cast<int>(pose.Unknown30));
+    pose.SphereTree = reinterpret_cast<void*>(poseTableBase(&gCourseData) + reinterpret_cast<int>(pose.SphereTree));
 }
 
 // Descriptive names (SSX Tricky's; its numbers are one higher from 1 on): what a script's command does (runCommand).
@@ -209,7 +209,7 @@ public:
     /* 0x08 */ int CommandIndex;
     /* 0x0C */ int CommandOffset;
     /* 0x10 */ float Delay;
-    /* 0x14 */ int Unknown44; // the script's number (this game only; Tricky has padding here)
+    /* 0x14 */ int ScriptId; // descriptive name; the script's number (this game only; Tricky has padding here)
     /* 0x20 */ tScriptPose Start; // set if Flag0D0 is
     /* 0x60 */ tScriptPose End;
     /* 0xA0 */ int Flag0D0;

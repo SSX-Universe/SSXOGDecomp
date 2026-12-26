@@ -4,7 +4,8 @@
 #ifndef OBJECT_RAILMANNODE_H
 #define OBJECT_RAILMANNODE_H
 
-// The classes stand in the order of retail's type-info functions (0x149218-0x14AA10, written last class first), and the type
+// The classes stand in the order of retail's type-info functions (0x149218-0x14AA10, written last class first), and
+// the type
 // info is written at the end of object/railmannode (#pragma implementation there).
 #pragma interface
 
@@ -25,8 +26,16 @@
 #include "object/objunknown346488.h"
 #include "video/videostreamman.h"
 
-// SSX Tricky's names; only the values this game's code was seen to share.
-enum  {
+// Descriptive names (SSX Tricky's, with this game's numbers).
+enum tBoostType { kBoost_Stays = 0, kBoost_Timed = 1 };
+enum tUVScrollType {
+    kUVScroll_Smooth = 1,      // back and forth, speeding up and slowing down
+    kUVScroll_BackAndForth = 2 // it turns round each time; any other type goes on the same way
+};
+enum tFenceType { kFence_BothRows = 1 }; // any other type bends only the upper edge
+enum tFlagType { kFlag_FromFirst = 0 };  // the wave runs from the first point, with any other type from the last
+enum tCrowdType { kCrowd_Double = 1, kCrowd_Single = 2 }; // people side by side; any other type is four
+enum {
     FENCE_WAVE_TICKS = 4,
     GRID_COLUMNS = 8,
     HIT_DELAY_TICKS = 30,
@@ -164,21 +173,19 @@ struct tMakeRollerData;
 // A roller node's saved state. Size 0x90.
 class cRollerNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float StateUnknown08;
+    /* 0x08 */ float KineticEnergy; // smoothed
     /* 0x0C */ float Mass;             // PSP name
     /* 0x10 */ float Elast;            // PSP name
     /* 0x14 */ float ViscousDrag;      // PSP name
     /* 0x18 */ float ContactElastic;   // PSP name
     /* 0x1C */ float ContactFriction;  // PSP name
     /* 0x20 */ float StopContactSpeed; // PSP name
-    /* 0x24 */ float Life;             // PSP name
-    /* 0x28 */ float HitFrequency;     // PSP name
-    /* 0x30 */ t4Vector StateUnknown30;
+    /* 0x24 */ float Life;             // PSP name; seconds since it started to roll, it stops at 10
+    /* 0x28 */ float HitFrequency;     // PSP name; goes up with each hit, and dies away
+    /* 0x30 */ t4Vector StateUnknown30; // always 0, and nothing reads it
     /* 0x40 */ t3Matrix InvBodyMOI; // PSP name
-    /* 0x64 */ char StateUnknown64[0xC];
-    /* 0x70 */ t4Vector StateUnknown70; // the instance's origin from the body's centre
-    /* 0x80 */ int StateUnknown80; // a flag
-    /* 0x84 */ char StateUnknown84[0xC];
+    /* 0x70 */ t4Vector COMOffset; // the centre of mass, from the instance's origin
+    /* 0x80 */ int IsIdle; // it lies still
 };
 
 // What a roller starts with (SSX 3's tAddRollerData has the mass and the elasticity). Size 0x24 or more.
@@ -186,7 +193,7 @@ struct tMakeRollerData {
     /* 0x00 */ char Unknown00[8];
     /* 0x08 */ float Mass;
     /* 0x0C */ float Elast;
-    /* 0x10 */ int Unknown14;
+    /* 0x10 */ int Unknown10; // nothing reads it; in this place SSX 3 has the friction
     /* 0x14 */ float VelocityX; // with no velocity the hit sets it off
     /* 0x18 */ float VelocityY;
     /* 0x1C */ float VelocityZ;
@@ -225,15 +232,15 @@ public:
 
     /* 0x150 */ bxSphereTree SphTree;
     // The box round the tree. One object: the constructors take its address once, at their start.
-    /* 0x2A0 */ tBoundBox Unknown2A0;
+    /* 0x2A0 */ tBoundBox BoundBox;
     /* 0x2C0 */ cBroadPhaseBox OverlapBox;
 };
 
 // A timer node's saved state. Size 0x10.
 class cTimerNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int StateUnknown08;
-    /* 0x0C */ int StateUnknown0C;
+    /* 0x08 */ int Life; // ticks until it expires
+    /* 0x0C */ int Time; // ticks until the script runs
 };
 
 // What a script asks for to make a timer node (descriptive name).
@@ -258,7 +265,7 @@ public:
 // A rail node's saved state. Size 0x14.
 // The rail a rail node switches, as the script data has it (descriptive name). Copied whole, unaligned. Size 0x4.
 struct tRailNodeRail {
-    /* 0x0 */ short Unknown0;
+    /* 0x0 */ short Unknown0; // nothing reads it
     /* 0x2 */ unsigned short Rail; // its id
 };
 
@@ -266,7 +273,7 @@ class cRailNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ tRailNodeRail StateRail;
     /* 0x0C */ int StateTime; // timer ticks until it expires
-    /* 0x10 */ int StateUnknown10; // not used
+    /* 0x10 */ int StateUnknown10; // nothing uses it
 };
 
 // What a script asks for to make a rail node (descriptive name).
@@ -294,14 +301,12 @@ public:
 // A boost node's saved state. Size 0x40.
 class cBoostNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ char StateUnknown08[8];
     /* 0x10 */ t4Vector Boost; // the direction it pushes
     /* 0x20 */ float MaxSpeed; // negative for type 2
     /* 0x24 */ float Drag; // below 0 the node drags instead of boosting
     /* 0x28 */ int BoostTime; // timer ticks
-    /* 0x2C */ int Time;
-    /* 0x30 */ int Type;
-    /* 0x34 */ char StateUnknown34[0xC];
+    /* 0x2C */ int Time; // the ticks left of it
+    /* 0x30 */ int Type; // a tBoostType
 };
 
 // What a script asks for to make a boost node (SSX 3's tMakeBoostData with the type a short at 0xC).
@@ -335,12 +340,11 @@ public:
 
 class cLapBoostNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ char StateUnknown08[8];
-    /* 0x10 */ t4Vector StateUnknown10;
+    /* 0x10 */ t4Vector Boost; // the direction it pushes
     /* 0x20 */ float StateMaxSpeed; // SSX 3's MaxSpeed and Drag (cBoostNode)
     /* 0x24 */ float StateDrag;
-    /* 0x28 */ short StateUnknown28[6]; // Unknown114 of each rider when the node was made
-    /* 0x34 */ short StateUnknown34[6]; // one for each rider
+    /* 0x28 */ short LapsLeft[6]; // for each rider; -1 once the last lap's boost is over
+    /* 0x34 */ short IsBoosted[6]; // whether each rider was pulled to the middle
 };
 
 // What a script asks for to make a lap boost node (descriptive name).
@@ -368,11 +372,9 @@ public:
 // A random boost node's saved state. Size 0x90.
 class cRandomBoostNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ char StateUnknown08[8];
-    /* 0x10 */ t4Vector StateUnknown10;
-    /* 0x20 */ t4Vector StateUnknown20[6]; // a float at the start of each, for each rider
-    /* 0x80 */ char StateUnknown80[6];
-    /* 0x86 */ char StateUnknown86[0xA];
+    /* 0x10 */ t4Vector OtherBoost; // the push lies between this one and Boost
+    /* 0x20 */ t4Vector Directions[6]; // the one picked for each rider; 1e10 while he is outside
+    /* 0x80 */ char IsTouching[6]; // whether each rider is in the node
 };
 
 // What a script asks for to make a random boost node (a boost node's data and a vector; descriptive name).
@@ -393,37 +395,15 @@ public:
     virtual void applyBoost(cBoarder* rider);
 };
 
-// Written to the replay after the node's own state: 0x18 bytes of an unnamed global.
-extern int D_0031D338[6];
-
-// A tube-end boost node's saved state. Size 0xC0.
-class cTubeEndBoostNodeState : public cReplayRecordHeader {
-public:
-    /* 0x08 */ char StateUnknown08[8];
-    /* 0x10 */ t4Vector StateUnknown10[3];
-    /* 0x40 */ t4Vector StateUnknown40[6]; // a float at the start of each, for each rider
-    /* 0xA0 */ float StateUnknownA0[3];
-    /* 0xAC */ char StateUnknownAC[6];
-    /* 0xB2 */ char StateUnknownB2[0xE];
-};
-
-// What a script asks for to make a tube-end boost node (descriptive name).
-struct tMakeTubeEndBoostData : tMakeBoostData {
-    /* 0x24 */ float EndBoosts[12];
-};
-
-// SSX Tricky's tube-end boost node class (cTubeEndBoostNode) is not in this game: retail has neither its table nor its functions.
-
+// A Z boost node's saved state. Size 0x40.
 class cZBoostNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ char StateUnknown08[8];
-    /* 0x10 */ t4Vector StateUnknown10;
+    /* 0x10 */ t4Vector Boost; // the direction it pushes
     /* 0x20 */ float StateMaxSpeed; // SSX 3's MaxSpeed and Drag (cBoostNode)
     /* 0x24 */ float StateDrag;
-    /* 0x28 */ char StateUnknown28[4];
-    /* 0x2C */ float StateUnknown2C; // the height it lifts the riders to
-    /* 0x30 */ char StateUnknown34[6]; // whether each rider is being lifted
-    /* 0x36 */ char StateUnknown36[0xA];
+    /* 0x28 */ char StateUnknown28[4]; // nothing uses it
+    /* 0x2C */ float Height; // where it lifts the riders to
+    /* 0x30 */ char IsLifted[6]; // whether each rider is being lifted
 };
 
 // What a script asks for to make a Z boost node (descriptive name; Tricky only).
@@ -451,11 +431,11 @@ public:
 // A UV scroll node's saved state. Size 0x20 (SSX Tricky's has one more member).
 class cUVScrollNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int StateUnknown08; // the type, from the script data
-    /* 0x0C */ int StateUnknown0C; // timer ticks until it expires
-    /* 0x10 */ t2Vector UVOffset; // set by signals 5 and 6 (SSX 3's cUVScrollModifier::UV)
-    /* 0x18 */ float StateUnknown18; // seconds since it last started or stopped
-    /* 0x1C */ tBool StateUnknown1C; // whether it is scrolling
+    /* 0x08 */ int Type; // a tUVScrollType
+    /* 0x0C */ int Life; // ticks until it expires
+    /* 0x10 */ t2Vector UVOffset; // how far it has scrolled
+    /* 0x18 */ float Time; // seconds since it last started or stopped
+    /* 0x1C */ tBool On; // whether it is scrolling
 };
 
 // What a script asks for to make a UV scroll node (descriptive name; its values are read through the pointer the
@@ -486,7 +466,7 @@ struct tUVScrollMesh {
     /* 0x24 */ int Material; // its index in the course's materials
     /* 0x28 */ char Unknown28[8];
     /* 0x30 */ unsigned int Packet; // the address of its DMA packet (descriptive name)
-    /* 0x34 */ tUVScrollPacketWord* Unknown34; // the two doublewords of its packet that hold the UV offset
+    /* 0x34 */ tUVScrollPacketWord* UVWords; // the two doublewords of its packet that hold the UV offset
 };
 
 struct tUVScrollModel {
@@ -522,7 +502,7 @@ tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id);
 // Descriptive names: the course's model of an instance, and the course's materials.
 inline tUVScrollModel* getWorldModel(const tInstanceRecord* inst)
 {
-    return reinterpret_cast<tUVScrollModelEntry*>(gCourseData.SphereTrees)[inst->UnknownCC].Model;
+    return reinterpret_cast<tUVScrollModelEntry*>(gCourseData.SphereTrees)[inst->ModelIndex].Model;
 }
 inline tWorldMaterial* getWorldMaterials() { return reinterpret_cast<tWorldMaterial*>(gCourseData.PolyModelMeshes); }
 
@@ -571,12 +551,12 @@ public:
 
 class cTexFlipNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int StateUnknown0C; // timer ticks until it expires
-    /* 0x0C */ float StateUnknown10; // goes up by the rate; a new texture each time it passes 1
-    /* 0x10 */ float StateUnknown14; // the rate
-    /* 0x14 */ int StateUnknown1C; // the texture
-    /* 0x18 */ int StateUnknown20; // set to go backwards; the constructor leaves it as it is
-    /* 0x1C */ int StateUnknown28; // set to pick textures at random
+    /* 0x08 */ int Life; // ticks until it expires
+    /* 0x0C */ float Time; // the next texture comes at 1
+    /* 0x10 */ float Speed; // textures a tick
+    /* 0x14 */ int TexIndex;
+    /* 0x18 */ int Dir; // 0 for forwards; the constructor leaves it as it is
+    /* 0x1C */ int IsRandom; // each texture is picked at random
 };
 
 // What a script asks for to make a texture flip node (descriptive name).
@@ -630,8 +610,8 @@ public:
     void writeToReplayFrame(cBxReplayFrame* data);
 
     /* 0x7C */ cTexFlip TexFlip;
-    /* 0xAC */ int Unknown308; // how many meshes flip
-    /* 0xB0 */ int Unknown30C[9]; // which ones
+    /* 0xAC */ int NumFlipMeshes; // how many meshes flip
+    /* 0xB0 */ int FlipMeshes[9]; // which ones
 };
 
 // A fence node's saved state. Size 0x1C.
@@ -669,7 +649,7 @@ struct tFenceColumn {
     /* 0x6 */ short Top[3];
 };
 
-// What a fence or a flag draws in this game (unnamed; made and freed by the object at 0x34 of the game).
+// What a fence or a flag draws in this game (descriptive name). The game keeps a pool of them.
 struct tFenceMesh {
     // Takes the instance's mesh apart: sixteen points along each of its two edges.
     void init(tInstanceRecord* inst, t4Vector* top, t4Vector* base);
@@ -677,11 +657,11 @@ struct tFenceMesh {
     void render(const tInstanceRecord* inst, const t4Matrix* matrix); // draws it
 
     /* 0x00 */ char Unknown00[0x40];
-    /* 0x40 */ t4Vector Unknown40; // a hit's direction is dotted with it: the mesh's normal
+    /* 0x40 */ t4Vector Normal; // the mesh's: a hit's direction is dotted with it
 };
 
-// The object at 0x34 of the game that owns those meshes (unnamed; cGame::Unknown3C in src/main/game.h, a void pointer there).
-class cUnknownGame34 {
+// The pool of those meshes (cGame::FlexPanelMan; the class is named after the allocation "FlexPanelMan").
+class cFlexPanelMan {
 public:
     tFenceMesh* allocMesh(); // makes one, or gives 0
     void freeMesh(tFenceMesh* mesh); // frees one
@@ -724,8 +704,8 @@ public:
 class cFlagNodeState : public cReplayRecordHeader {
 public:
     /* 0x08 */ float StateHeight; // the wave's height
-    /* 0x0C */ float StateUnknown44; // the phase: goes up by Unknown3C every update and wraps at 1
-    /* 0x10 */ int StateUnknown08; // timer ticks until it expires
+    /* 0x0C */ float Phase; // of the wave: goes up by PhaseStep every update and wraps at 1
+    /* 0x10 */ int Life; // ticks until it expires
 };
 
 // What a script asks for to make a flag (SSX 3 naming style, as tMakeFenceData).
@@ -759,9 +739,9 @@ public:
 // A cracked node's saved state, written to the replay as one block. Size 0x14.
 class cCrackedNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int StateUnknown08;
-    /* 0x0C */ int StateUnknown0C;
-    /* 0x10 */ float StateUnknown10;
+    /* 0x08 */ int Life; // ticks until it expires
+    /* 0x0C */ int HitDelay; // ticks until the next hit counts
+    /* 0x10 */ float Strength; // it breaks at 0
 };
 
 // What a script asks for to make a cracked node (descriptive name).
@@ -865,7 +845,7 @@ public:
     /* 0x0C */ int StateNumDoubles;
     /* 0x10 */ int StateNumQuads;
     /* 0x14 */ int StateActive; // set by signal 1
-    /* 0x18 */ int StateUnknown18; // not used
+    /* 0x18 */ int StateUnknown18; // nothing uses it
     /* 0x1C */ int StateDetail; // 0 (near) to 5: which type each row is drawn with
     /* 0x20 */ float StateDepth;
 };
@@ -955,17 +935,17 @@ public:
 
 class cTrickTriggerNodeState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int StateUnknown08;
-    /* 0x0C */ int StateUnknown0C;
-    /* 0x10 */ int StateUnknown10;
-    /* 0x14 */ int StateUnknown14; // the rider's index
-    /* 0x18 */ int StateUnknown18;
-    /* 0x1C */ int StateUnknown1C;
+    /* 0x08 */ int StateUnknown08; // from the script's data; nothing reads it
+    /* 0x0C */ int PointsNeeded;
+    /* 0x10 */ int StartPoints; // what the rider had when the node was made
+    /* 0x14 */ int RiderIndex;
+    /* 0x18 */ int StateUnknown18; // nothing uses it
+    /* 0x1C */ int Life; // ticks until it expires
 };
 
 // What a script asks for to make a trick trigger node (descriptive name).
 struct tMakeTrickTriggerData : tMakeNodeData {
-    /* 0x08 */ short Unknown0C;
+    /* 0x08 */ short Unknown08; // only copied into the node
     /* 0x0C */ int PointsNeeded;
     /* 0x10 */ float Time; // seconds
 };
@@ -1011,63 +991,5 @@ public:
     /* 0x2C */ tMakeParticleData* ParticleData;
     /* 0x30 */ tNodeEffect Effect;
 };
-
-// How a camera node plays an animation (descriptive name). Times are in frames; below zero for the animation's end.
-struct tCameraNodeData {
-    /* 0x00 */ float Start;
-    /* 0x04 */ float End;
-    /* 0x08 */ float Speed;
-    /* 0x0C */ int Reverse; // 1 to play from the end
-    union {
-        /* 0x10 */ int Animation; // its index
-        /* 0x10 */ char* Name; // its name, for the constructor without script data
-    };
-};
-
-// What a script asks for to make a camera node (descriptive name).
-struct tMakeCameraHeader {
-    /* 0x00 */ char CommandType[8];
-};
-struct tMakeCameraData : tMakeCameraHeader, tCameraNodeData {
-};
-
-// Descriptive name: the animation a camera node plays, as the course data keeps it.
-struct tCameraAnimation {
-    /* 0x00 */ char Unknown00[0x50];
-    /* 0x50 */ float Length; // frames
-    /* 0x54 */ tAnimRecord* Record;
-};
-
-// A camera node's state (RTTI name). Size 0xAC.
-class cCameraNodeState : public cReplayRecordHeader {
-public:
-    ~cCameraNodeState();
-
-    /* 0x08 */ float Start; // seconds
-    /* 0x0C */ float End;
-    /* 0x10 */ float Speed; // seconds a tick
-    /* 0x14 */ float Time;
-    /* 0x18 */ int Finished;
-    /* 0x1C */ cCamAnimFrame Frame;
-};
-
-// SSX Tricky's camera node class (cCameraNode) is not in this game: retail has neither its table nor its functions.
-
-// A collide emitter node's saved state. Size 0x40.
-class cCollideEmitterNodeState : public cReplayRecordHeader {
-public:
-    /* 0x08 */ char StateUnknown08[8];
-    /* 0x10 */ t4Vector StateUnknown10;
-    /* 0x20 */ t4Vector StateUnknown20;
-    /* 0x30 */ int StateUnknown30;
-    /* 0x34 */ char StateUnknown34[0xC];
-};
-
-// SSX Tricky's collide emitter node class (cCollideEmitterNode) is not in this game: retail has neither its table nor its functions.
-
-// SSX Tricky's movie node class (cMovieNode) is not in this game: retail has neither its table nor its functions.
-
-// SSX Tricky's rail manager node class (cRailManNode) is not in this game: retail has neither its table nor its functions.
-
 
 #endif /* OBJECT_RAILMANNODE_H */

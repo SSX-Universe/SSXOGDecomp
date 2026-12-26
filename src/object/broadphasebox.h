@@ -36,7 +36,7 @@ struct tBroadPhaseEdge {
 class cBroadPhasePair {
 public:
     int isSecond(cBroadPhaseBox* box); // 1 if the box is the second one
-    int func_0012F0D8(cBroadPhaseBox* box); // object/railmannode's copy of it
+    int railmanNodeIsSecond(cBroadPhaseBox* box); // object/railmannode's copy of it
     int isSecondBox(cBroadPhaseBox* box); // object/broadphasebox's
     int getIndex(cBroadPhaseBox* box) { return Boxes[1] == box; }
     // Descriptive name: the pair's other box. Its users in this game check that the box is one of the pair's first.

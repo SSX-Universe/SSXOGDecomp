@@ -1673,7 +1673,7 @@ INCLUDE_ASM("sound/bxaudio", CollisionSound__8cBXAudioP8cBoarderP15tInstanceReco
 // A rider hits an instance that has a collision sound.
 void cBXAudio::CollisionSound(cBoarder* rider, tInstanceRecord* inst)
 {
-    if (inst->UnknownF6 < 0) {
+    if (inst->CollisionSound < 0) {
         return;
     }
     if (GetFocusRider() == rider) {
@@ -1685,19 +1685,19 @@ void cBXAudio::CollisionSound(cBoarder* rider, tInstanceRecord* inst)
     if (!PlayHistoryExists(reinterpret_cast<int>(inst))) {
         int vol = interpolateSoundCurve(2, static_cast<int>(~rider->Velocity));
         vol = SNDOPTS_MAX(SNDOPTS_MIN(vol, 127), 0);
-        SFX_Begin(2, inst->UnknownF6 % 1000);
+        SFX_Begin(2, inst->CollisionSound % 1000);
         OPTS_Vol(vol);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Viewport(GetClosestCamera(rider));
         OPTS_StaticPos();
         OPTS_Vanish(45.0f);
-        if (inst->UnknownF6 >= 2000) {
+        if (inst->CollisionSound >= 2000) {
             OPTS_Radius(45.0f);
         }
         int handle = SFX_End();
         // A sound numbered from 1000 is kept for ten more seconds and stopped then.
-        bool isShort = inst->UnknownF6 < 1000;
+        bool isShort = inst->CollisionSound < 1000;
         int counter = mCounter;
         PlayHistoryAdd(reinterpret_cast<int>(inst), handle, !isShort ? counter + 1050 : counter + 50, !isShort);
     }

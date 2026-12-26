@@ -154,7 +154,7 @@ void func_00104210(cAIWorld* world)
                         flags |= 2;
                         inst->m_iFlags = flags;
                         if (!(flags & 1)) {
-                            reinterpret_cast<tWorldModelEntry*>(gCourseData.Unknown018)[inst->UnknownCC].Model->Flags |= 1;
+                            reinterpret_cast<tWorldModelEntry*>(gCourseData.Unknown018)[inst->ModelIndex].Model->Flags |= 1;
                         }
                         if (inst->m_pActiveNode) {
                             delete inst->m_pActiveNode;

@@ -37,10 +37,11 @@ void cSplineSegment::getPos(float distance, t4vect* position, t4vect* direction)
 
 INCLUDE_ASM("object/spline3d", init__13cSplineCursori);
 #ifdef SKIP_ASM
+// Goes to the start of a path.
 void cSplineCursor::init(int index)
 {
     Index = index;
-    Unknown10 = getSpline(&gCourseData.Resolver.RefMan, index)->Unknown24;
+    SplineFlags = getSpline(&gCourseData.Resolver.RefMan, index)->Unknown24;
     Length = calcLength();
     Segment = getFirstSegment();
 }
@@ -48,6 +49,7 @@ void cSplineCursor::init(int index)
 
 INCLUDE_ASM("object/spline3d", getFirstSegment__13cSplineCursor);
 #ifdef SKIP_ASM
+// The path's first segment.
 cSplineSegment* cSplineCursor::getFirstSegment()
 {
     cCourseRefMan* man = &gCourseData.Resolver.RefMan;
@@ -117,10 +119,10 @@ int cSplineCursor::isVisible()
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", draw__13cSplineCursorPC14tUnknown1FA108);
+INCLUDE_ASM("object/spline3d", draw__13cSplineCursorPC5tARGB);
 #ifdef SKIP_ASM
 // Draws each segment in view as a strip of ten points.
-void cSplineCursor::draw(const tUnknown1FA108* colour)
+void cSplineCursor::draw(const tARGB* colour)
 {
     cSplineSegment* segment = getFirstSegment();
     int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
@@ -139,10 +141,10 @@ void cSplineCursor::draw(const tUnknown1FA108* colour)
                 vertices[j].U = 0.0f;
                 vertices[j].V = 0.0f;
                 vertices[j].Q = 1.0f;
-                vertices[j].R = static_cast<int>(colour->Unknown04 * 128.0f);
-                vertices[j].G = static_cast<int>(colour->Unknown08 * 128.0f);
-                vertices[j].B = static_cast<int>(colour->Unknown0C * 128.0f);
-                vertices[j].A = static_cast<int>(colour->Unknown00 * 128.0f);
+                vertices[j].R = static_cast<int>(colour->R * 128.0f);
+                vertices[j].G = static_cast<int>(colour->G * 128.0f);
+                vertices[j].B = static_cast<int>(colour->B * 128.0f);
+                vertices[j].A = static_cast<int>(colour->A * 128.0f);
                 vertices[j].Position = position;
             }
             gGraphicsMan.RenderLineStrip(10, vertices, 0);
@@ -170,6 +172,7 @@ float cSplineCursor::calcLength()
 
 INCLUDE_ASM("object/spline3d", writeToReplayFrame__13cSplineCursorP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the path's number and the segment it is in.
 void cSplineCursor::writeToReplayFrame(cBxReplayFrame* data)
 {
     StateMarker = kStateMarker_SplineCursor;
@@ -183,6 +186,7 @@ void cSplineCursor::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/spline3d", readFromReplayFrame__13cSplineCursorP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads them back; the rest comes from the course.
 void cSplineCursor::readFromReplayFrame(cBxReplayFrame* data)
 {
     int offset;
@@ -190,7 +194,7 @@ void cSplineCursor::readFromReplayFrame(cBxReplayFrame* data)
     ASSERT(StateSize == 0xC);
     data->read(reinterpret_cast<char*>(&offset), sizeof(offset));
     Segment = reinterpret_cast<cSplineSegment*>(reinterpret_cast<int>(gCourseData.Resolver.RefMan.Header) + offset);
-    Unknown10 = getSpline(&gCourseData.Resolver.RefMan, Index)->Unknown24;
+    SplineFlags = getSpline(&gCourseData.Resolver.RefMan, Index)->Unknown24;
     Length = calcLength();
 }
 #endif
@@ -209,6 +213,7 @@ int cSplineSegment::isVisible() const
 // This file's copies of three of the graphics manager's inline functions.
 INCLUDE_ASM("object/spline3d", spline3dSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
+// This file's copy of the inline function that sets the texture.
 void cGraphicsMan::spline3dSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
@@ -221,6 +226,7 @@ void cGraphicsMan::spline3dSetTexture(int textureId, int context)
 
 INCLUDE_ASM("object/spline3d", spline3dSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
+// This file's copy of the inline function that sets the blend mode.
 void cGraphicsMan::spline3dSetBlendMode(int value)
 {
     gPS2GraphicsMan.SetBlendMode(value, 1);
@@ -229,6 +235,7 @@ void cGraphicsMan::spline3dSetBlendMode(int value)
 
 INCLUDE_ASM("object/spline3d", spline3dRenderLineStrip__12cGraphicsManiPC9tBxVertexi);
 #ifdef SKIP_ASM
+// This file's copy of the inline function that draws a strip of lines.
 void cGraphicsMan::spline3dRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
     gPS2GraphicsMan.RenderLineStrip(numVertices, vertices, unknown);

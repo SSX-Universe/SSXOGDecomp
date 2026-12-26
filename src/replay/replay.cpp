@@ -2178,7 +2178,7 @@ void writeReplayInstance(cBxReplayFrame* unused, cAIUnknownRefItem* item, cBxRep
     tInstanceRecord* instance = reinterpret_cast<tInstanceRecord*>(item);
     tInstanceId id;
     if (instance != 0) {
-        id = instance->UnknownC0;
+        id = instance->Id;
     } else {
         id.Index = 0xFFFF;
     }
@@ -2194,7 +2194,7 @@ void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRef
     tInstanceRecord* instance = reinterpret_cast<tInstanceRecord*>(item);
     tReplayRefRecord record;
     if (instance != 0) {
-        record.Id = instance->UnknownC0;
+        record.Id = instance->Id;
         record.Flags = instance->m_iFlags;
         record.Valid = instance->m_pActiveNode == node;
     } else {
