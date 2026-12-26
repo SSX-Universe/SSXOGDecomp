@@ -376,7 +376,6 @@ int cWorldCircuit::nextRace()
 
 INCLUDE_ASM("main/raceprogress", recordRaceRewards);
 #ifdef SKIP_ASM
-// 98.7%: checked against the assembly; the behaviour is the same; only the order of one news entry (course 9) differs
 // Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
 // levels that the money reaches, and the mode's unlocks.
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal)
@@ -457,6 +456,7 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
             if (!self->Slot->Career->Courses[track].IsRaceOpen) {
                 self->Slot->Career->Courses[track].IsRaceOpen = kTrue;
                 ADD_NEWS(self->Slot->Index, kNewsRaceOpen, track);
+            ASSERT(track >= 0);
             }
         }
     } else {
@@ -477,9 +477,10 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
     int race = kCourseOrder[5].Track;
     int showoff = kShowoffCourseOrder[5].Track;
     if (!self->Slot->Career->Courses[race].RaceMedal && !self->Slot->Career->Courses[showoff].ShowoffMedal) {
-        if (!((UNLOCKED(self)[0] >> 9) & 1)) {
-            UNLOCKED(self)[0] |= 0x200;
-            ADD_NEWS(self->Slot->Index, kNewsCourseOpen, 9);
+        int course = 9;
+        if (!((UNLOCKED(self)[0] >> course) & 1)) {
+            UNLOCKED(self)[0] |= 1 << course;
+            ADD_NEWS(self->Slot->Index, kNewsCourseOpen, course);
             gUntrackedOpened = kTrue;
         }
     }
