@@ -2683,7 +2683,7 @@ INCLUDE_ASM("sound/bxaudio", SetRailSurface__8cBXAudioi);
 #ifdef SKIP_ASM
 void cBXAudio::SetRailSurface(int value)
 {
-    RailSurface = value;
+    RailSurface = static_cast<tRailSurface>(value);
 }
 #endif
 
