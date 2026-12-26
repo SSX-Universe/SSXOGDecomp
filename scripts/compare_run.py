@@ -236,6 +236,7 @@ class Obj:
                 self.anchors[key] = at
 
         # data our object defines under a name retail has too: exact, so it overrides the pairing above
+        used = {i[2][1] for i in a if i[2]}
         named = {}
         for n, (k, off) in self.local.items():
             sec = {'d': '.data', 'g': '.sdata', 's': '.sbss', 'b': '.bss'}.get(k)
@@ -247,9 +248,10 @@ class Obj:
                 if n in SYM or re.match(r'D_[0-9A-F]{8}$', n):
                     start = SECBASE[sec] + off
                     end = SECBASE[sec] + next((o for o, _ in syms[i + 1:] if o > off), off + 0x800)
-                    # a D_ name says its address outright; any other name can be one file's static that shares its
-                    # name with another's, so it only fills in where the pairing of instructions found nothing
-                    exact = n.startswith('D_')
+                    # a D_ name says its address outright, and so does a name that retail's function refers to too; any
+                    # other name can be one file's static that shares its name with another's, so it only fills in
+                    # where the pairing of instructions found nothing
+                    exact = n.startswith('D_') or n in used
                     if exact:
                         for key in [k for k in self.anchors if start <= k < end]:
                             del self.anchors[key]
