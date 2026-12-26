@@ -50,7 +50,6 @@ extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(co
 int compareByName(tUnknownNamed** first, tUnknownNamed** second);
 int func_001572B8(tUnknownNamed** first, tUnknownNamed** second);
 extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
-bool isShowoffMode();
 
 // The riders' definitions (tRiderDef) as these two read them.
 struct tRiderDefView {
@@ -65,7 +64,7 @@ struct tRiderDefView {
     /* 0x24 */ tRiderStance Unknown24;
     /* 0x28 */ tBoardKind Unknown28;
     /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
+    /* 0x30 */ tTrickInputs Unknown30;
     /* 0x34 */ int Unknown34;
     /* 0x38 */ unsigned char Unknown38;
     /* 0x39 */ unsigned char Pad39[3];
@@ -87,17 +86,17 @@ struct tRacePlayerView {
     /* 0x38 */ tRiderModel BodyModelId;
     /* 0x3C */ tRiderTexture HeadTextureId;
     /* 0x40 */ tRiderModel HeadModelId;
-    /* 0x44 */ int Unknown44;
+    /* 0x44 */ tTrickInputs Unknown44;
     /* 0x48 */ float Unknown48;
     /* 0x4C */ unsigned char Unknown4C;
-    /* 0x50 */ int Board;
+    /* 0x50 */ tSpecialBoard Board;
     /* 0x54 */ signed char Index;
     /* 0x55 */ signed char Unknown55;
     /* 0x56 */ signed char Unknown56;
-    /* 0x58 */ int Unknown58;
-    /* 0x5C */ int Unknown5C;
-    /* 0x60 */ int Unknown60;
-    /* 0x64 */ int Unknown64;
+    /* 0x58 */ tControllerSetup Unknown58;
+    /* 0x5C */ float Unknown5C;
+    /* 0x60 */ tBool Unknown60;
+    /* 0x64 */ tBool Unknown64;
 };
 #endif
 
@@ -1190,9 +1189,9 @@ cUnknown1572D0::~cUnknown1572D0()
 }
 #endif
 
-INCLUDE_ASM("main/riderstats", isShowoffMode__Fv);
+INCLUDE_ASM("main/riderstats", isShowoffMode__9cGameData);
 #ifdef SKIP_ASM
-bool isShowoffMode()
+bool cGameData::isShowoffMode()
 {
     return gGameData.Roster.Mode == 4 || gGameData.Roster.Mode == 5;
 }
@@ -1200,15 +1199,15 @@ bool isShowoffMode()
 
 INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP10tRiderSlotP11tRacePlayer);
 #ifdef SKIP_ASM
-// 88.8%: registers and the loops' induction variables
 void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
 {
+    ASSERT(slot);
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
     tRiderRecord* record = slot->Record;
     tRiderCareer* career = slot->Career;
+    const tRiderDefView* def = &reinterpret_cast<const tRiderDefView*>(gRiderRecords)[record->Rider];
     int course = record->Board;
     ASSERT(course < 11);
-    const tRiderDefView* def = &reinterpret_cast<const tRiderDefView*>(gRiderRecords)[record->Rider];
     const tRiderCourseDef* courseDef = &gBoardInfo[record->Rider].Courses[course];
     const tBoardDef* board = career->SpecialBoard != 8 ? &kBoardDefs[career->SpecialBoard] : 0;
     libc__strcpy_newlib_(player->Name, slot->Name);
@@ -1221,14 +1220,14 @@ void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
     player->Unknown1E = record->Unknown04;
     player->Unknown28 = record->Unknown08;
     player->Board = career->SpecialBoard;
-    player->Unknown5C = 0;
     player->Index = slot->Index;
-    player->Unknown56 = -1;
-    player->Unknown55 = -1;
-    player->Unknown58 = slot->Unknown04;
+    player->Unknown58 = static_cast<tControllerSetup>(slot->Unknown04);
     player->Unknown2C = static_cast<tBoardKind>(courseDef->Unknown00[2]);
-    player->Unknown60 = D_002C4668;
-    player->Unknown64 = D_002C466C;
+    player->Unknown55 = -1;
+    player->Unknown56 = -1;
+    player->Unknown5C = 0.0f;
+    player->Unknown60 = static_cast<tBool>(D_002C4668);
+    player->Unknown64 = static_cast<tBool>(D_002C466C);
     int equip = 8;
     if (isShowoffMode()) {
         equip = career->SpecialBoard;
@@ -1240,7 +1239,7 @@ void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
     player->BoardTextureId = static_cast<tRiderTexture>(getBoardTextureId(def->Rider, equip, record->Board));
     if (D_002C4678 || D_002C467C) {
         int first = D_002C4678;
-        if (D_002C467C && slot->Index == 1) {
+        if (first && D_002C467C && slot->Index == 1) {
             first = 0;
         }
         if (first) {
@@ -1276,14 +1275,15 @@ void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
         }
         for (int j = 0; j < kStatAverages[i].Count; j++) {
             int k = kStatAverages[i].Offsets[j];
+            float stat = def->Stats[k];
             int value;
             if (D_002C4670) {
                 value = def->Best[i];
             } else {
-                value = EA::Math::floatToInt(
-                    (def->Stats[k] + extra * (100.0f - def->Stats[k])) * 0.75f + bonus);
+                value = EA::Math::floatToInt(bonus + (stat + extra * (100.0f - stat)) * 0.75f);
             }
             player->Stats[k] = value;
+    ASSERT(j >= 0);
         }
     }
     for (int s = 0; s < 0x10; s++) {
@@ -1295,9 +1295,9 @@ void cGameData::setupRacePlayer(tRiderSlot* slot, tRacePlayer* entry)
 
 INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP9tRiderDefPCcP11tRacePlayer);
 #ifdef SKIP_ASM
-// 91.4%: registers, and retail shares the end of the two equipment branches another way
 void cGameData::setupRacePlayer(tRiderDef* riderDef, const char* name, tRacePlayer* entry)
 {
+    ASSERT(riderDef);
     tRacePlayerView* player = reinterpret_cast<tRacePlayerView*>(entry);
     const tRiderDefView* def = reinterpret_cast<const tRiderDefView*>(riderDef);
     libc__strcpy_newlib_(player->Name, def->Name);
@@ -1310,14 +1310,18 @@ void cGameData::setupRacePlayer(tRiderDef* riderDef, const char* name, tRacePlay
     player->Unknown44 = def->Unknown30;
     player->Unknown48 = def->Unknown20;
     player->Unknown4C = def->Unknown38;
-    player->Board = name ? *reinterpret_cast<const unsigned short*>(name) : 8;
-    player->Unknown5C = 0;
-    player->Unknown60 = 0;
-    player->Unknown64 = 0;
-    player->Unknown56 = -1;
-    player->Unknown58 = -1;
+    if (name) {
+        player->Board = static_cast<tSpecialBoard>(*reinterpret_cast<const unsigned short*>(name));
+    } else {
+        player->Board = kSpecialBoardNone;
+    }
+    player->Unknown5C = 0.0f;
+    player->Unknown60 = kFalse;
+    player->Unknown64 = kFalse;
     player->Index = -1;
     player->Unknown55 = -1;
+    player->Unknown56 = -1;
+    player->Unknown58 = kControllerSetupNone;
     if (isShowoffMode() && player->Board != 8) {
         const tUnknownEquip* equip = &D_002C6788[def->Rider][player->Board];
         player->SuitTextureId = static_cast<tRiderTexture>(equip->Unknown0);
@@ -1354,14 +1358,15 @@ void cGameData::setupRacePlayer(tRiderDef* riderDef, const char* name, tRacePlay
             }
             for (int j = 0; j < kStatAverages[i].Count; j++) {
                 int k = kStatAverages[i].Offsets[j];
+                float stat = def->Stats[k];
                 int value;
                 if (D_002C4670) {
                     value = def->Best[i];
                 } else {
-                    value = EA::Math::floatToInt(
-                        (def->Stats[k] + extra * (100.0f - def->Stats[k])) * 0.9f + bonus);
+                    value = EA::Math::floatToInt(bonus + (stat + extra * (100.0f - stat)) * 0.9f);
                 }
                 player->Stats[k] = value;
+                ASSERT(j >= 0);
             }
         }
     }

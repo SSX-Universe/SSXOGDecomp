@@ -57,12 +57,12 @@ extern cPS2GraphicsMan D_002913B0;
 // A script of the .wfx file.
 struct tWorldScriptEntry {
     /* 0x0 */ int Kind;
-    /* 0x4 */ int Data;
+    /* 0x4 */ union { int Data; char* Commands; };
 };
 
 // A model's shapes in the .wfx file.
 struct tWorldShapeEntry {
-    /* 0x0 */ int Data;
+    /* 0x0 */ union { int DataOffset; char* Data; };
     /* 0x4 */ int Size;
     /* 0x8 */ int Count;
 };
@@ -307,8 +307,8 @@ extern "C" void freeCourse(cCourseData* table)
 
 INCLUDE_ASM("world/coursedata", loadCourseScripts);
 #ifdef SKIP_ASM
-// 81.4%: checked against the assembly; the behaviour is the same; retail reloads the course data's pointer more
-// often; registers.
+inline tWorldShapeEntry* getTreeList(const tWorldScripts* scripts, int index) { return &scripts->TreeLists[index]; }
+inline tWorldShapeEntry* getMeshList(const tWorldScripts* scripts, int index) { return &scripts->MeshLists[index]; }
 // Loads the collision shapes of the course's models (the .wfx file): sphere trees and polygon meshes.
 extern "C" void loadCourseScripts(cCourseData* table, const char* name)
 {
@@ -327,81 +327,82 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
     if (!table->Scripts) {
         return;
     }
-    table->Scripts->Sets = reinterpret_cast<tScriptSet*>(
-        reinterpret_cast<char*>(table->Scripts) + reinterpret_cast<int>(table->Scripts->Sets));
-    table->Scripts->TreeLists = reinterpret_cast<tWorldShapeEntry*>(
-        reinterpret_cast<char*>(table->Scripts) + reinterpret_cast<int>(table->Scripts->TreeLists));
-    table->Scripts->MeshLists = reinterpret_cast<tWorldShapeEntry*>(
-        reinterpret_cast<char*>(table->Scripts) + reinterpret_cast<int>(table->Scripts->MeshLists));
-    table->Scripts->Scripts = reinterpret_cast<tScriptData*>(
-        reinterpret_cast<char*>(table->Scripts) + reinterpret_cast<int>(table->Scripts->Scripts));
-    char* base = reinterpret_cast<char*>(reinterpret_cast<tWorldScriptEntry*>(table->Scripts->Scripts) +
-                                         table->Scripts->NumScripts);
+    table->Scripts->SetsOffset = reinterpret_cast<int>(table->Scripts) + table->Scripts->SetsOffset;
+    table->Scripts->TreeListsOffset = reinterpret_cast<int>(table->Scripts) + table->Scripts->TreeListsOffset;
+    table->Scripts->MeshListsOffset = reinterpret_cast<int>(table->Scripts) + table->Scripts->MeshListsOffset;
+    table->Scripts->ScriptsOffset = reinterpret_cast<int>(table->Scripts) + table->Scripts->ScriptsOffset;
+    int commands = reinterpret_cast<int>(reinterpret_cast<tWorldScriptEntry*>(table->Scripts->Scripts) + table->Scripts->NumScripts);
     for (int s = 0; s < table->Scripts->NumScripts; s++) {
-        reinterpret_cast<tWorldScriptEntry*>(table->Scripts->Scripts)[s].Data += reinterpret_cast<int>(base);
+        tWorldScriptEntry* script = &reinterpret_cast<tWorldScriptEntry*>(table->Scripts->Scripts)[s];
+        script->Data = commands + script->Data;
     }
     int count = table->Scripts->NumTreeLists;
     if (count > 0) {
         table->SphereTrees = new (D_002BE100, 0) tSphereTreeList[count];
         SphereTreeBufCache cache;
+        int i;
         cache.initCache(0xA, 4, 2, 5);
         int treeId = 0;
         int total = 0;
-        for (int i = 0; i < table->Scripts->NumTreeLists; i++) {
-            total += table->Scripts->TreeLists[i].Count;
+        for (i = 0; i < table->Scripts->NumTreeLists; i++) {
+            total += getTreeList(table->Scripts, i)->Count;
         }
         table->AllSphereTrees = new (D_002BE100, 0) bxSphereTree[total];
         int used = 0;
-        for (int i = 0; i < table->Scripts->NumTreeLists; i++) {
-            tWorldShapeEntry* entry = &table->Scripts->TreeLists[i];
+        for (i = 0; i < table->Scripts->NumTreeLists; i++) {
+            tWorldShapeEntry* entry = getTreeList(table->Scripts, i);
             tSphereTreeList* list = &table->SphereTrees[i];
             list->Trees = &table->AllSphereTrees[used];
             list->Count = entry->Count;
-            used += entry->Count;
-            entry->Data += reinterpret_cast<int>(table->Scripts);
+            used += list->Count;
+            entry->DataOffset = reinterpret_cast<int>(table->Scripts) + entry->DataOffset;
             unsigned char* data = reinterpret_cast<unsigned char*>(entry->Data);
             for (int j = 0; j < list->Count; j++) {
-                data += list->Trees[j].Load(data, treeId);
-                treeId++;
+                data += list->Trees[j].Load(data, treeId++);
             }
-            ASSERT(reinterpret_cast<int>(data) - entry->Data == entry->Size);
+            ASSERT(reinterpret_cast<int>(data) - entry->DataOffset == entry->Size);
         }
+        ASSERT(used == total);
     }
 
     int meshCount = table->Scripts->NumMeshLists;
     if (meshCount > 0) {
         table->PolyModelMeshes = new (D_002BE110, 0) tPolyModelMeshList[meshCount];
+        int i;
         int total = 0;
-        for (int i = 0; i < table->Scripts->NumMeshLists; i++) {
-            total += table->Scripts->MeshLists[i].Count;
+        for (i = 0; i < table->Scripts->NumMeshLists; i++) {
+            total += getMeshList(table->Scripts, i)->Count;
         }
         table->AllPolyModelMeshes = new (D_002BE110, 0) tPolyModelMesh[total];
         int used = 0;
-        for (int i = 0; i < table->Scripts->NumMeshLists; i++) {
-            tWorldShapeEntry* entry = &table->Scripts->MeshLists[i];
+        for (i = 0; i < table->Scripts->NumMeshLists; i++) {
+            tWorldShapeEntry* entry = getMeshList(table->Scripts, i);
             tPolyModelMeshList* list = &table->PolyModelMeshes[i];
             list->Meshes = &table->AllPolyModelMeshes[used];
             list->Count = entry->Count;
-            used += entry->Count;
-            entry->Data += reinterpret_cast<int>(table->Scripts);
-            int* data = reinterpret_cast<int*>(entry->Data);
+            used += list->Count;
+            entry->DataOffset = reinterpret_cast<int>(table->Scripts) + entry->DataOffset;
+            char* data = entry->Data;
             for (int j = 0; j < list->Count; j++) {
                 tPolyModelMesh* mesh = &list->Meshes[j];
-                int faces = data[0];
-                int vertices = data[1];
-                int extra = data[2];
-                mesh->NumFaces = faces;
-                data += 3;
+                int* head = reinterpret_cast<int*>(data);
+                int numFaces = head[0];
+                int numVertices = head[1];
+                int padding = head[2];
+                data += 3 * sizeof(int);
+                mesh->NumFaces = numFaces;
                 mesh->Face = reinterpret_cast<int(*)[3]>(data);
-                mesh->NumVertices = vertices;
-                char* next = reinterpret_cast<char*>(data) + faces * 12 + extra;
-                mesh->Vertex = reinterpret_cast<t4Vector*>(next);
-                next += vertices * 16;
-                mesh->Normal = reinterpret_cast<t4Vector*>(next);
-                data = reinterpret_cast<int*>(next + faces * 16);
+                mesh->NumVertices = numVertices;
+                data += numFaces * sizeof(int[3]);
+                data += padding;
+                mesh->Vertex = reinterpret_cast<t4Vector*>(data);
+                data += numVertices * sizeof(t4Vector);
+                mesh->Normal = reinterpret_cast<t4Vector*>(data);
+                data += numFaces * sizeof(t4Vector);
             }
-            ASSERT(reinterpret_cast<int>(data) - entry->Data == entry->Size);
+            ASSERT(reinterpret_cast<int>(data) - entry->DataOffset == entry->Size);
         }
+        ASSERT(used == total);
     }
 }
 #endif

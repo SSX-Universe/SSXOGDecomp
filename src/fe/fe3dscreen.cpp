@@ -1725,21 +1725,21 @@ int cFE3DScreen::filterButtons(int buttons, int held)
 
 INCLUDE_ASM("fe/fe3dscreen", readInput__11cFE3DScreeni);
 #ifdef SKIP_ASM
-// 96.57%: checked against the assembly; the behaviour is the same; register choice
 // Reads the pads for one player, or for all with -1: what was pressed, with a repeat while a direction is held.
 void cFE3DScreen::readInput(int player)
 {
     int pressed = 0;
     int held = 0;
+    cPadDevice* pad;
     if (gPadCache.GetPad(0)->Connected && (!UnknownB3C->Unknown470 || gPadCache.GetPad(1)->Connected)) {
         if (player == -1) {
             for (int i = 0; i < gPadCache.NumPads; i++) {
-                cPadDevice* pad = gPadCache.GetPad(i);
-                held |= pad->Buttons;
+                pad = gPadCache.GetPad(i);
                 pressed |= pad->Buttons & ~pad->LastButtons;
+                held |= pad->Buttons;
             }
         } else {
-            cPadDevice* pad = gPadCache.GetPad(player);
+            pad = gPadCache.GetPad(player);
             pressed = pad->Buttons & ~pad->LastButtons;
             held = pad->Buttons;
         }

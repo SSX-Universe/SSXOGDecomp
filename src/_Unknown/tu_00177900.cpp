@@ -258,7 +258,6 @@ void cFE3DStartScreen::draw(cFont* font)
 
 INCLUDE_ASM("_Unknown/tu_00177900", __22cFE3DTrackSelectScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 97.2%: the item's text is stored two instructions later in retail, and the list's address is loaded after the -1
 cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
@@ -285,15 +284,14 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
         UnknownB70 = 0;
         break;
     }
+    int* list = UnknownB70;
+    ASSERT(list);
     UnknownB6C = 0;
     UnknownB68 = -1;
-    int* list = UnknownB70;
-    int* p = list;
-    for (i = 0; *p != -1; i++) {
-        if (*p == D_0027B810.Mode) {
+    for (i = 0; list[i] != -1; i++) {
+        if (list[i] == D_0027B810.Mode) {
             UnknownB68 = i;
         }
-        p++;
         UnknownB6C++;
     }
     if (UnknownB68 < 0 && UnknownB6C) {

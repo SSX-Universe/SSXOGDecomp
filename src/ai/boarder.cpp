@@ -130,13 +130,6 @@ struct tRiderSettingsView {
 };
 static inline tRiderRace& riderRace(tBoarderTable& table) { return reinterpret_cast<tRiderSettingsView&>(table).Race; }
 
-// A row of a matrix copied component by component (descriptive name).
-static inline t4Vector axisOf(const t4Matrix& matrix, int row)
-{
-    return t4Vector(matrix.Rows[row].Vector.X, matrix.Rows[row].Vector.Y, matrix.Rows[row].Vector.Z,
-                    matrix.Rows[row].Vector.W);
-}
-
 // Unnamed functions this file calls; the anim player ones take the player alone.
 
 // The replay, through an inline that asserts the game after the load.
@@ -2375,8 +2368,6 @@ void cBoarder::updateGridCell()
 
 INCLUDE_ASM("ai/boarder", updateHairAnim__8cBoarder);
 #ifdef SKIP_ASM
-// 95.7%: differing rows checked against the assembly; retail keeps the matrix's address in v1 and copies the rows
-// from it; here each row's address is formed separately.
 void cBoarder::updateHairAnim()
 {
     if (!Unknown6CF8 || ControlState == 1) {
@@ -2390,7 +2381,7 @@ void cBoarder::updateHairAnim()
         Unknown6CF8->startIdle();
         return;
     }
-    float forward = Velocity * axisOf(RiderMatrix, 1);
+    float forward = Velocity * copyYAxis(RiderMatrix);
     if (speed < 833.3333f) {
         if (forward < 0.0f) {
             Unknown6CF8->startBackwardSlow();
@@ -2399,8 +2390,8 @@ void cBoarder::updateHairAnim()
         }
         return;
     }
-    float side = Velocity * axisOf(RiderMatrix, 0);
-    float up = Velocity * axisOf(RiderMatrix, 2);
+    float side = Velocity * copyXAxis(RiderMatrix);
+    float up = Velocity * copyZAxis(RiderMatrix);
     float sideSize = fabsf(side);
     float upSize = fabsf(up);
     if (sideSize < upSize && upSize > 416.66666f) {

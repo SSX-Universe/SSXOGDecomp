@@ -212,12 +212,12 @@ void drawPatchesInView(cCourseData* course)
             long count = node->NumPatches;
             for (long p = 0; p < count; p++) {
                 tPatchRecord* patch = &group->Patches[refs[static_cast<int>(p)].Index];
-                int clip = D_002913B0.ClipBoxToView(patch->Unknown190, patch->Unknown1A0);
+                int clip = D_002913B0.ClipBoxToView(patch->m_fvMin, patch->m_fvMax);
                 if (clip == 1) {
                     continue;
                 }
                 if (clip == 2) {
-                    clip = D_002913B0.ClipBoxToGuardBand(patch->Unknown190, patch->Unknown1A0);
+                    clip = D_002913B0.ClipBoxToGuardBand(patch->m_fvMin, patch->m_fvMax);
                 }
                 ASSERT(static_cast<unsigned int>(man->mNumPatches) < 0x800);
                 tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
@@ -646,7 +646,7 @@ void cPS2BezierMan::drawQueued()
             for (entry = list->Patches; entry; entry = entry->Next) {
                 numHits = 0;
                 for (j = 0; j < mNumQueued; j++) {
-                    if (D_002913B0.ClipBoundBox(entry->Patch->Unknown190, entry->Patch->Unknown1A0,
+                    if (D_002913B0.ClipBoundBox(entry->Patch->m_fvMin, entry->Patch->m_fvMax,
                                                  mQueued[j].First) != 1) {
                         hits[numHits++] = j;
                     }
@@ -718,7 +718,7 @@ void cPS2BezierMan::drawQueued()
         for (entry = list->Patches; entry; entry = entry->Next) {
             numHits = 0;
             for (j = 0; j < mNumQueued; j++) {
-                if (D_002913B0.ClipBoundBox(entry->Patch->Unknown190, entry->Patch->Unknown1A0,
+                if (D_002913B0.ClipBoundBox(entry->Patch->m_fvMin, entry->Patch->m_fvMax,
                                              mQueued[j].First) != 1) {
                     hits[numHits++] = j;
                 }

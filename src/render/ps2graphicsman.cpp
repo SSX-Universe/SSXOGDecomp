@@ -88,44 +88,6 @@ extern char D_5D8[] asm("D_5D8"); // the VU1 program that draws a strip
 extern const char D_002B70C0[];
 extern const char D_002B73B0[];
 
-// Descriptive names: a colour channel held to 0..1, and the colour the GS registers take (128 is 1.0).
-static inline float clampUnit(float value)
-{
-    return value < 0.0f ? 0.0f : (1.0f < value ? 1.0f : value);
-}
-
-// ee-gcc converts inline; retail calls libgcc's routine for these (constant) ones.
-extern "C" unsigned int fptoui(float value);
-
-// Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
-static inline int screenOutCode(const cPS2GraphicsMan& graphics, const t4Vector& p)
-{
-    int outside = 0;
-    if (p.x() < graphics.ScreenBounds[0]) {
-        outside = 2;
-    }
-    if (graphics.ScreenBounds[4] < p.x()) {
-        outside |= 1;
-    }
-    if (p.y() < graphics.ScreenBounds[1]) {
-        outside |= 8;
-    }
-    if (graphics.ScreenBounds[5] < p.y()) {
-        outside |= 4;
-    }
-    if (p.w() < 0.0f) {
-        outside ^= 0x2F;
-    } else {
-        if (p.z() > graphics.ScreenBounds[2]) {
-            outside |= 0x20;
-        }
-        if (p.z() < graphics.ScreenBounds[6]) {
-            outside |= 0x10;
-        }
-    }
-    return outside;
-}
-
 
 // Descriptive names: a transformed vertex as the GS takes it. The colour's four words are alpha, red, green and
 // blue in that order (tVertexColour names them one out).
@@ -633,8 +595,6 @@ int RenderThreadEntry(void* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", RunDmaKickThread__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 98.44%: checked against the assembly; the behaviour is the same; the constants 2 and 0x185 are in each other's
-// registers.
 // SSX Tricky's RunDmaKickThread.
 int cPS2GraphicsMan::RunDmaKickThread()
 {
@@ -642,14 +602,14 @@ int cPS2GraphicsMan::RunDmaKickThread()
         WaitSema(SemaId);
         WaitSema(FrameSemaId);
         if (KickState == 5) {
-            ASSERT(VifBufState[ActiveVifBuf]);
+            ASSERT(VifBufState[ActiveVifBuf] == 3);
             VifBufState[ActiveVifBuf] = 0;
             KickState = 0;
             FlipDisplayBuffers(1, 0);
         }
         if (KickState == 0 && VifBufState[ReadyVifBuf] == 2) {
             ASSERT(ActiveVifBuf != ReadyVifBuf);
-            ASSERT(ActiveVifBuf < 0 || VifBufState[ActiveVifBuf] == 0);
+            ASSERT(ActiveVifBuf < 0 || VifBufState[ActiveVifBuf] != 2);
             ActiveVifBuf = ReadyVifBuf;
             VifBufState[ActiveVifBuf] = 3;
             KickState = 1;
@@ -1634,7 +1594,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, co
         vertex->Colour = *colours;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
-        vertex->Code = screenOutCode(*this, vertex->Position);
+        vertex->Code = screenOutCode(vertex->Position);
         positions++;
         vertex++;
         colours++;
@@ -1659,7 +1619,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, co
         vertex->Position.y() *= vertex->Position.w();
         vertex->U = uvs->U * vertex->Position.w();
         vertex->V = uvs->V * vertex->Position.w();
-        vertex->Code = screenOutCode(*this, vertex->Position);
+        vertex->Code = screenOutCode(vertex->Position);
         positions++;
         vertex++;
         colours++;
@@ -1687,7 +1647,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions)
         vertex->Colour = white;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
-        vertex->Code = screenOutCode(*this, vertex->Position);
+        vertex->Code = screenOutCode(vertex->Position);
         positions++;
         vertex++;
     }
@@ -1719,7 +1679,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions)
         vertex->Colour = white;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
-        vertex->Code = screenOutCode(*this, vertex->Position);
+        vertex->Code = screenOutCode(vertex->Position);
         positions++;
         vertex++;
     }
@@ -1747,7 +1707,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const tFloat3* positions, int
         vertex->Position.y() *= vertex->Position.w();
         vertex->U = uvs->U * vertex->Position.w();
         vertex->V = uvs->V * vertex->Position.w();
-        vertex->Code = screenOutCode(*this, vertex->Position);
+        vertex->Code = screenOutCode(vertex->Position);
         positions++;
         vertex++;
         uvs++;
@@ -1776,7 +1736,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
         vertex->Position.y() *= vertex->Position.w();
         vertex->U = uvs->U * vertex->Position.w();
         vertex->V = uvs->V * vertex->Position.w();
-        vertex->Code = screenOutCode(*this, vertex->Position);
+        vertex->Code = screenOutCode(vertex->Position);
         positions++;
         vertex++;
         uvs++;
@@ -1872,7 +1832,7 @@ void cPS2GraphicsMan::DrawMenuStrip(int count, const tBxVertex* vertices)
         vertex->Position.y() *= vertex->Position.w();
         vertex->U = vertices->U * vertex->Position.w();
         vertex->V = vertices->V * vertex->Position.w();
-        vertex->Code = screenOutCode(*this, vertex->Position);
+        vertex->Code = screenOutCode(vertex->Position);
         indices[i] = i;
         vertices++;
         vertex++;
@@ -2135,7 +2095,7 @@ void cPS2GraphicsMan::RenderLineStrip(int numVertices, const tBxVertex* vertices
         point.w() = 1.0f / point.w();
         point.x() *= point.w();
         point.y() *= point.w();
-        int code = screenOutCode(*this, point);
+        int code = screenOutCode(point);
         if (code == 0) {
             if (previousCode == 0) {
                 builder.AddVertex(*vertices, point);

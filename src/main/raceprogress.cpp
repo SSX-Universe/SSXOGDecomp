@@ -262,24 +262,30 @@ void cWorldCircuit::restartHeats()
 
 INCLUDE_ASM("main/raceprogress", endRace__13cWorldCircuit);
 #ifdef SKIP_ASM
-// 87.1%: checked against the assembly; the behaviour is the same; registers; 12 bytes shorter (ours shares more of
-// the career accesses)
+// Descriptive name: gives the rewards and notes whether there were any.
+static inline void giveRewards(cWorldCircuit* circuit, int old, int now, int place)
+{
+    recordRaceRewards(circuit, old, now, place);
+    if (gNumNews) {
+        ASSERT(gNumNews < 0x33);
+        ASSERT(gNumNews >= 0);
+        D_0027BBFC[0] = 1;
+    }
+}
+
 // The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
 void cWorldCircuit::endRace()
 {
     gNumNews = 0;
     gUntrackedOpened = 0;
-    int old;
-    int now;
-    int place;
-    int mode = Race->Mode;
-    if ((mode == 4 || mode == 5) && (mode != 4 || func_00154078(&gGameData) == 3)) {
-        place = 3;
+    if ((Race->Mode != 4 && Race->Mode != 5) || (Race->Mode == 4 && func_00154078(&gGameData) != 3)) {
+        giveRewards(this, 0, 0, 3);
+    } else {
         int best;
+        int place = 3;
         if (Race->Mode == 5) {
-            int track = Race->Track;
-            best = Slot->Career->Unknown30[track].A;
-            place = getShowoffMedal(reinterpret_cast<int*>(Results)[0x28], track);
+            best = Slot->Career->Unknown30[Race->Track].A;
+            place = getShowoffMedal(reinterpret_cast<int*>(Results)[0x28], Race->Track);
         } else {
             best = Slot->Career->Unknown30[Race->Track].B;
             for (int i = 0; i < Race->NumPlayers; i++) {
@@ -289,10 +295,8 @@ void cWorldCircuit::endRace()
                 }
             }
         }
-        int before = D_002AF8C0[best];
-        int after = D_002AF8C0[place];
-        old = Slot->Career->Unknown04 + Slot->Career->Unknown08;
-        int diff = after - before;
+        int diff = D_002AF8C0[place] - D_002AF8C0[best];
+        int old = Slot->Career->Unknown04 + Slot->Career->Unknown08;
         if (place < best) {
             if (Race->Mode == 5) {
                 Slot->Career->Unknown08 += diff;
@@ -303,11 +307,9 @@ void cWorldCircuit::endRace()
             }
             Slot->Career->Unknown00 += diff;
             updateBoardAwards(this, diff);
-            const unsigned char* top =
-                reinterpret_cast<const unsigned char*>(&gRiderRecords[Slot->Record->Rider]) + 0x18;
             int left = 0;
             for (int j = 0; j < 4; j++) {
-                left += top[j] - Slot->Career->Unknown0C[j];
+                left += gRiderRecords[Slot->Record->Rider].Unknown18[j] - Slot->Career->Unknown0C[j];
             }
             if (left < Slot->Career->Unknown00) {
                 Slot->Career->Unknown00 = left;
@@ -332,16 +334,7 @@ void cWorldCircuit::endRace()
                 }
             }
         }
-        now = Slot->Career->Unknown04 + Slot->Career->Unknown08;
-    } else {
-        old = 0;
-        now = 0;
-        place = 3;
-    }
-    recordRaceRewards(this, old, now, place);
-    if (gNumNews) {
-        ASSERT(gNumNews < 0x33);
-        D_0027BBFC[0] = 1;
+        giveRewards(this, old, Slot->Career->Unknown04 + Slot->Career->Unknown08, place);
     }
 }
 #endif

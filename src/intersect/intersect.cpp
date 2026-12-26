@@ -31,14 +31,6 @@ struct tCourseHit {
     /* 0x38 */ tInstanceId Inst;
 };
 
-// The end of a patch record (from 0x190).
-struct tPatchBounds {
-    /* 0x00 */ t4Vector Min;
-    /* 0x10 */ t4Vector Max;
-    /* 0x20 */ char Unknown20[8];
-    /* 0x28 */ int SurfaceType;
-};
-
 // The course's model (this game's cMdrModel file) as the instance test reads it.
 struct tCourseModelMesh {
     /* 0x00 */ t3Vector Min;
@@ -99,64 +91,62 @@ inline void invertRigid(t4Matrix& m)
     m.Rows[3].Vector.W = position.Vector.W;
 }
 
-// An instance's surface type, or -1 (the short at 0xFE).
-inline short getSurfaceType(const tInstanceRecord* inst) { return *reinterpret_cast<const short*>(&inst->UnknownF8[6]); }
-
-// Widens a range of the grid's columns and rows by the cells beside the point's.
-inline void addToCellRange(float x, float y, int& minX, int& minY, int& maxX, int& maxY)
+// An instance's surface type, or -1: the upper half of the word at 0xFC. A bit field: retail tests it with nor.
+struct tInstanceSurface {
+    int Unknown00 : 16;
+    int Type : 16;
+};
+inline int getSurfaceType(const tInstanceRecord* inst)
 {
-    tWorldHeader* header = gCourseData.Header;
-    int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
-    int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
-    minX = minX <? column - 1;
-    maxX = maxX >? column + 1;
-    minY = minY <? row - 1;
-    maxY = maxY >? row + 1;
-    minX = minX >? 0;
-    minY = minY >? 0;
-    maxX = maxX <? header->GroupsWide - 1;
-    maxY = maxY <? header->GroupsHigh - 1;
+    return reinterpret_cast<const tInstanceSurface*>(&inst->UnknownF8[4])->Type;
 }
+
+// Descriptive name: entry j of the references that start at first.
+inline tGroupRef& getRef(tGroupRef* refs, int first, int j)
+{
+    refs += j;
+    return refs[first];
+}
+
 #endif
 
 INCLUDE_ASM("intersect/intersect", terrainIntersect__FP11cCourseDataP19cWorldIntersectTypeP14tIntersectInfoP8tIntHint);
 #ifdef SKIP_ASM
 // The nearest hit on the terrain and on the instances with a surface type (Tricky's func_0025AFF8).
-// 85.5%: registers; retail reads the surface type and the references again
 float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint)
 {
     float best = 1.0e20f;
     float ideal = test->GetIdealParam();
     tCourseHit hit;
     int minX = 0x7FFFFFFF;
-    int minY = 0x7FFFFFFF;
     int maxX = 0;
+    int minY = 0x7FFFFFFF;
     int maxY = 0;
-    t4Vector point(test->boxCenter.Vector.X, test->boxCenter.Vector.Y, test->boxCenter.Vector.Z, 1.0f);
+    const t4Vector& center = test->boxCenter;
+    t4Vector point(center.Vector.X, center.Vector.Y, center.Vector.Z, 1.0f);
     t4Vector normal;
     float t;
     addToCellRange(point.Vector.X, point.Vector.Y, minX, minY, maxX, maxY);
     for (int x = minX; x <= maxX; x++) {
         for (int y = minY; y <= maxY; y++) {
-            tPS2TGroup* group = table->findGroup(y * table->Header->GroupsWide + x);
+            tPS2TGroup* group = getGroup(table, x, y);
             if (!group || !test->IsInBox(group->Header->BBoxMin, group->Header->BBoxMax)) {
                 continue;
             }
             tPS2INode* node = group->Nodes;
             for (int i = 0; i < gCourseData.getNumNodes(); i++, node++) {
-                int numModels = D_0027B810.Mode == 3 || D_0027B810.Mode == 5 ? node->NumModelsAndGems : node->NumModels;
+                int numModels = D_0027B810.getMode() == 3 || D_0027B810.getMode() == 5 ? node->NumModelsAndGems : node->NumModels;
                 if ((!node->NumPatches && !numModels) || !test->IsInBox(node->BBoxMin, node->BBoxMax)) {
                     continue;
                 }
                 tGroupRef* refs = &group->Refs[node->FirstPatch];
                 for (int j = 0; j < node->NumPatches; j++) {
                     const tPatchRecord* patch = &group->Patches[refs[j].Index];
-                    const tPatchBounds* bounds = reinterpret_cast<const tPatchBounds*>(&patch->Unknown150[0x40]);
-                    if (bounds->SurfaceType != 0x11 && test->IsInBox(bounds->Min, bounds->Max)) {
+                    if (patch->m_eSurfaceType != 0x11 && test->IsInBox(patch->m_fvMin, patch->m_fvMax)) {
                         if (test->IsPatchInt(patch, point, normal, t, hint)) {
                             ASSERT(t >= 0.0f);
                             if (hint) {
-                                int index = y * table->Header->GroupsWide + x;
+                                int index = getGroupIndex(table, x, y);
                                 ASSERT(index >= 0 && index < table->NumGroups);
                                 hint->Unknown08 = index;
                                 hint->Unknown0A = i;
@@ -167,7 +157,7 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
                                 info->Ipos = point;
                                 info->Inorm = normal;
                                 reinterpret_cast<tCourseHit*>(info)->Inst.Section = 0xFFFF;
-                                info->Stype = bounds->SurfaceType;
+                                info->Stype = patch->m_eSurfaceType;
                                 reinterpret_cast<tCourseHit*>(info)->Inst.Index = 0xFFFF;
                                 info->SphTree = 0;
                                 info->HitType = tUnknown2E0_0;
@@ -180,8 +170,8 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
                     }
                 }
                 for (int j = 0; j < numModels; j++) {
-                    tInstanceRecord* inst = &group->Instances[group->Refs[node->FirstModel + j].Index];
-                    if (getSurfaceType(inst) != -1 && (inst->m_iFlags & 0x20) &&
+                    tInstanceRecord* inst = &group->Instances[getRef(group->Refs, node->FirstModel, j).Index];
+                    if (~getSurfaceType(inst) != 0 && (inst->m_iFlags & 0x20) &&
                         test->IsInBox(inst->m_fvMin, inst->m_fvMax)) {
                         float t2 = instanceIntersect(table, test, reinterpret_cast<tIntersectInfo*>(&hit), inst);
                         if (t2 >= 0.0f && EA::Math::fAbs(t2 - ideal) < EA::Math::fAbs(best - ideal) &&
@@ -204,18 +194,17 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
 INCLUDE_ASM("intersect/intersect", staticObjectIntersect__FP11cCourseDataP19cWorldIntersectTypeP14tIntersectInfo);
 #ifdef SKIP_ASM
 // The first hit on an instance without a surface type, or -1 (Tricky's func_0025B878).
-// 79.8%: registers and the references' addressing
 float staticObjectIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info)
 {
     int numNodes = gCourseData.getNumNodes();
     int minX = 0x7FFFFFFF;
-    int minY = 0x7FFFFFFF;
     int maxX = 0;
+    int minY = 0x7FFFFFFF;
     int maxY = 0;
     addToCellRange(test->boxCenter.Vector.X, test->boxCenter.Vector.Y, minX, minY, maxX, maxY);
     for (int x = minX; x <= maxX; x++) {
         for (int y = minY; y <= maxY; y++) {
-            tPS2TGroup* group = table->findGroup(y * table->Header->GroupsWide + x);
+            tPS2TGroup* group = getGroup(table, x, y);
             if (!group || !test->IsInBox(group->Header->BBoxMin, group->Header->BBoxMax)) {
                 continue;
             }
@@ -226,8 +215,8 @@ float staticObjectIntersect(cCourseData* table, cWorldIntersectType* test, tInte
                 }
                 int numModels = D_0027B810.Mode == 3 || D_0027B810.Mode == 5 ? node->NumModelsAndGems : node->NumModels;
                 for (int j = 0; j < numModels; j++) {
-                    tInstanceRecord* inst = &group->Instances[group->Refs[node->FirstModel + j].Index];
-                    if ((inst->m_iFlags & 0x20) && getSurfaceType(inst) == -1 &&
+                    tInstanceRecord* inst = &group->Instances[getRef(group->Refs, node->FirstModel, j).Index];
+                    if ((inst->m_iFlags & 0x20) && ~getSurfaceType(inst) == 0 &&
                         test->IsInBox(inst->m_fvMin, inst->m_fvMax)) {
                         float t = instanceIntersect(table, test, info, inst);
                         if (t >= 0.0f) {
@@ -249,23 +238,35 @@ struct __attribute__((aligned(8))) tMatrixBy8 {
     float M[4][4];
 };
 
-// Stores a product in the world matrix (descriptive name).
-static inline void setWorld(tMatrixBy8& world, const t4Matrix& product)
+// An instance's sphere tree and collision mesh for one of its model's meshes (SSX Tricky's names).
+static inline bxSphereTree* getMeshTree(cCourseData* table, const tInstanceRecord* inst, int mesh)
 {
-    t4Matrix copy = product;
-    world = *reinterpret_cast<const tMatrixBy8*>(&copy);
+    int index = inst->UnknownF4;
+    ASSERT(index >= 0);
+    return &table->SphereTrees[index].Trees[mesh];
+}
+static inline const tPolyModelMesh* getMeshPolyModel(cCourseData* table, const tInstanceRecord* inst, int mesh)
+{
+    int index = *reinterpret_cast<const short*>(reinterpret_cast<const char*>(inst) + 0xF2);
+    ASSERT(index >= 0);
+    return &table->PolyModelMeshes[index].Meshes[mesh];
+}
+// A matrix from a file, checked to be aligned (descriptive name).
+static inline t4Matrix* checkMatrix(t4Matrix* m)
+{
+    ASSERT((reinterpret_cast<unsigned int>(m) & 0xF) == 0);
+    return m;
 }
 
 // The nearest hit on one instance's model, mesh by mesh (Tricky's func_0025BF48). The model is this game's.
-// 88.50%: which stack slots the matrix products share, and with them the registers
 float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst)
 {
     int method = *reinterpret_cast<const short*>(&inst->m_iMaterialBlock);
     if (method != 3 && method != 1 && method != 2) {
         return -1.0f;
     }
-    ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
     tCourseModel* model = *reinterpret_cast<tCourseModel**>(table->Unknown018 + inst->UnknownCC * 8);
+    ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
     const t4Matrix* root = &inst->m_fmTransform;
     float ideal = test->GetIdealParam();
     float best = 1.0e20f;
@@ -283,28 +284,29 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
     for (int i = 0; i < model->NumMeshes; i++) {
         tCourseModelMesh* mesh = meshes[i];
         if (model->Unknown0C != 0.0f) {
-            t4Matrix inverse;
             if (mesh->Data) {
                 cControllerNode* node = inst->m_pActiveNode;
                 if (node && ((*reinterpret_cast<int*>(reinterpret_cast<char*>(node) + 0x14) >> 8) & 1)) {
                     if (node->hasBounds()) {
-                        static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(inverse);
+                        t4Matrix own;
+                        static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(own);
                         t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
-                        world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(inverse * *anim));
+                        ASSERT(anim);
+                        world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(own * *anim));
                     } else {
                         t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
+                        ASSERT(anim);
                         world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                     }
                 } else {
-                    t4Matrix* anim = reinterpret_cast<t4Matrix*>(
-                        getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++));
-                    ASSERT((reinterpret_cast<unsigned int>(anim) & 0xF) == 0);
+                    t4Matrix* anim = checkMatrix(reinterpret_cast<t4Matrix*>(getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++)));
+                    ASSERT(anim);
                     world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                 }
             } else {
                 world = *reinterpret_cast<const tMatrixBy8*>(root);
             }
-            inverse = *reinterpret_cast<const t4Matrix*>(&world);
+            t4Matrix inverse = *reinterpret_cast<const t4Matrix*>(&world);
             invertRigid(inverse);
             if (i != 0) {
                 test->UnTransform();
@@ -318,12 +320,10 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
         if (method == 2) {
             hit = test->IsBoxInt(mesh->Min, mesh->Max, &point, &normal, &t);
         } else if (method == 3) {
-            tree = &table->SphereTrees[inst->UnknownF4].Trees[i];
+            tree = getMeshTree(table, inst, i);
             hit = test->IsSphTreeInt(tree, &point, &normal, &t);
         } else {
-            const tPolyModelMesh* polyMesh =
-                &table->PolyModelMeshes[*reinterpret_cast<const short*>(reinterpret_cast<const char*>(inst) + 0xF2)]
-                     .Meshes[i];
+            const tPolyModelMesh* polyMesh = getMeshPolyModel(table, inst, i);
             hit = test->IsMeshInt(polyMesh, mesh->Flags & 1, &point, &normal, &t);
         }
         if (hit) {
@@ -331,11 +331,11 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
             if (EA::Math::fAbs(t - ideal) < EA::Math::fAbs(best - ideal)) {
                 info->Ipos = *reinterpret_cast<const t4Matrix*>(&world) * point;
                 info->Inorm = *reinterpret_cast<const t4Matrix*>(&world) * normal;
-                if (getSurfaceType(inst) != -1) {
-                    if (model->Unknown0C == 0.0f) {
-                        info->HitType = tUnknown2E0_0;
-                    } else {
+                if (~getSurfaceType(inst) != 0) {
+                    if (model->Unknown0C != 0.0f) {
                         info->HitType = tUnknown2E0_2;
+                    } else {
+                        info->HitType = tUnknown2E0_0;
                     }
                     info->Stype = getSurfaceType(inst);
                 } else {
@@ -344,6 +344,7 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
                 }
                 reinterpret_cast<tCourseHit*>(info)->Inst = inst->UnknownC0;
                 info->SphTree = tree;
+                ASSERT(inst);
                 if (ideal < 0.0f) {
                     test->UnTransform();
                     return t;

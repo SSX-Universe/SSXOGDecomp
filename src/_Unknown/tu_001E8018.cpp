@@ -134,80 +134,50 @@ void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Ma
 
 INCLUDE_ASM("_Unknown/tu_001E8018", func_001E84F8__FP11cCourseData);
 #ifdef SKIP_ASM
-// 79.0%: checked against the assembly; the behaviour is the same; registers and the induction variables of the loop
-// differ.
 // Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
 void func_001E84F8(cCourseData* course)
 {
-    cGame* game = D_002852F8.getGame();
-    if (!game) {
-        return;
-    }
-    char* view = *reinterpret_cast<char**>(reinterpret_cast<char*>(game) + 0x24);
-    D_002913B0.SetFlareView(*reinterpret_cast<int*>(reinterpret_cast<char*>(game) + 0x290));
-    for (int i = 0; i < 0xA2; i++) {
-        tPS2TGroup* group = course->Unknown050.getGroup(i);
-        if (!group) {
-            break;
-        }
-        if (!group->InView) {
-            continue;
-        }
-        for (short n = 0; n < course->getNumNodes(); n++) {
-            tPS2INode* node = &group->Nodes[n];
-            int count = node->Unknown06;
-            if (!count || !(group->NodesInView & (1 << n))) {
-                continue;
+    cGame* game = D_002852F8.Game;
+    if (game) {
+        char* view = *reinterpret_cast<char**>(reinterpret_cast<char*>(game) + 0x24);
+        D_002913B0.SetFlareView(*reinterpret_cast<int*>(reinterpret_cast<char*>(game) + 0x290));
+        for (int i = 0; i < 0xA2; i++) {
+            tPS2TGroup* group = course->Unknown050.getGroup(i);
+            if (!group) {
+                break;
             }
-            tGroupRef* refs = group->Refs + *reinterpret_cast<short*>(node->Unknown12);
-            for (int j = 0; j < count; j++) {
-                tLightRecord* item =
-                    &reinterpret_cast<tLightRecord*>(group->Unknown14)[refs[j].Index];
-                t4Vector position(item->m_fvWorldPos, 1.0f);
-                D_002913B0.computeNetMatrix();
-                t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * position;
-                float inverseW = 1.0f / projected.w();
-                projected.x() *= inverseW;
-                projected.y() *= inverseW;
-                projected.w() = inverseW;
-                const float* high = D_002913B0.ScreenBounds;
-                const float* low = high + 4;
-                int outside = 0;
-                if (projected.x() < high[0]) {
-                    outside = 2;
-                }
-                if (low[0] < projected.x()) {
-                    outside |= 1;
-                }
-                if (projected.y() < high[1]) {
-                    outside |= 8;
-                }
-                if (low[1] < projected.y()) {
-                    outside |= 4;
-                }
-                if (projected.w() < 0.0f) {
-                    outside ^= 0x2F;
-                } else {
-                    if (high[2] < projected.z()) {
-                        outside |= 0x20;
+            if (group->InView) {
+                for (int n = 0; n < course->getNumNodes(); n++) {
+                    tPS2INode* node = &group->Nodes[n];
+                    int count = node->Unknown06;
+                    if (count == 0) {
+                        continue;
                     }
-                    if (projected.z() < low[2]) {
-                        outside |= 0x10;
+                    int mask = 1 << n;
+                    if (!(group->NodesInView & mask)) {
+                        continue;
                     }
-                }
-                if (outside) {
-                    continue;
-                }
-                t4Vector point(item->m_fvWorldPos, 1.0f);
-                position = D_002913B0.ProjectToClip(point);
-                float depth = position.w();
-                if (0.0f < depth && depth < *reinterpret_cast<float*>(view + 0x5C)) {
-                    D_002913B0.QueueFlare(item, depth);
+                    tGroupRef* refs = group->Refs + *reinterpret_cast<short*>(node->Unknown12);
+                    for (int j = 0; j < count; j++) {
+                        tLightRecord* item = &reinterpret_cast<tLightRecord*>(group->Unknown14)[refs[j].Index];
+                        ASSERT(item->FlareSize >= 0);
+                        {
+                            t4Vector position(item->m_fvWorldPos, 1.0f);
+                            if (D_002913B0.pointOutCode(position)) {
+                                continue;
+                            }
+                        }
+                        t4Vector position = D_002913B0.ProjectToClip(t4Vector(item->m_fvWorldPos, 1.0f));
+                        float depth = position.w();
+                        if (0.0f < depth && depth < *reinterpret_cast<float*>(view + 0x5C)) {
+                            D_002913B0.QueueFlare(item, depth);
+                        }
+                    }
                 }
             }
         }
+        D_002913B0.SetUpFlares();
     }
-    D_002913B0.SetUpFlares();
 }
 #endif
 
