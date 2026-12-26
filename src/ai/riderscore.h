@@ -1,7 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
-// Descriptive file name (the real one isn't known).
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's. Descriptive file name (the real one isn't known).
 #ifndef AI_RIDERSCORE_H
 #define AI_RIDERSCORE_H
 
@@ -33,7 +31,7 @@ class cBxReplayFrame;
 // The rider's crowd and score members. They have a header of their own because ai/ai.h is an interface header: the
 // destructors of these two are emitted by the unit that uses them, ai/boarder, after its constructor.
 
-// The prediction of a rider's landing, at 0x57B0 of the rider (its size isn't known, 0x70 bytes reach the next one).
+// The prediction of a rider's landing, at 0x8300 of the rider. Size 0x70.
 // SSX 3's name: the members and the calls are the same, but Tricky does its startLaunchIntoAir and simStep in one
 // function, startLaunchIntoAir. Base from the size and marker in its first 8 bytes and its replay functions; retail has no
 // type info for this class.
@@ -123,8 +121,7 @@ struct tScoreMessage {
     float Time;
 };
 
-// The rider's scoring state as this game has it (the class the rider keeps at 0x8370; src/ai/riderscore.h is SSX
-// Tricky's). 0x1A0 of it is written to the replay. Member names are descriptive.
+// The rider's scoring state as this game has it (the class the rider keeps at 0x8370). 0x1A0 of it is written to the replay. Member names are descriptive.
 class cRiderMetrix {
 public:
     cRiderMetrix();
