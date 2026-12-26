@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "animation/animbank.h"
 #include "ai/boarderanim.h"
-#include "ai/boarderstate.h"
+#include "ai/ai.h"
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include "bxassert.h"
@@ -15,11 +15,23 @@
 extern cBXAudio* gpBXAudio; // the sound system object
 #include "ui/overlaycolours.h"
 
-// Per character: the animation of each of the states.
-struct tUnknownStartRow {
-    /* 0x00 */ int Unknown00[9];
+// The hair's clips, by what the hair does (descriptive names, after the functions that start them).
+enum eHairClip {
+    kHairClip_BackwardSlow = 0,
+    kHairClip_BackwardFast = 1,
+    kHairClip_ForwardSlow = 2,
+    kHairClip_ForwardFast = 3,
+    kHairClip_SideNegative = 4,
+    kHairClip_SidePositive = 5,
+    kHairClip_Falling = 6,
+    kHairClip_Rising = 7,
+    kHairClip_Idle = 8,
+    kNumHairClips = 9
 };
-extern tUnknownStartRow kCharacterStateAnims[];
+struct tHairClips {
+    /* 0x00 */ int Clips[kNumHairClips];
+};
+extern tHairClips kHairClips[];
 extern tRiderSequenceInfo gHairSequenceDefault; // what a hair sequence's description starts as
 
 extern "C" void crossFadeClipState(cSkelSequenceList* list, cBoarderSequence* state, int frames);
@@ -57,67 +69,12 @@ unsigned int _AIrand(); // a random number
 
 static tJointAngles gBlendJointAngles[22];
 
-// The rider's model object (_Unknown/tu_001EC068): its two methods that bracket the posing.
-class cBoarderModel {
-public:
-    void resetPoses();
-    void applyPoseBlends();
-
-    int findJoint(int part) const
-    {
-        ASSERT(part < 0x11);
-        return reinterpret_cast<const int*>(this + 1)[part];
-    }
-
-    /* 0x0000 */ char Unknown0000[0x3E30];
-    /* 0x3E30 */ tBlendedPose Poses[17];
-    /* 0x6580 */ char Unknown6580[0x65CC - 0x6580];
-};
-
-// One of the rider's values that eases towards a target (ai/boarderstate.h's tBoarderValue).
-struct tRiderValue {
-    /* 0x0 */ float X;
-    /* 0x4 */ float Y; // the rate
-    /* 0x8 */ float Z; // the target
-    void clear()
-    {
-        Z = 0.0f;
-        X = 0.0f;
-        Y = 0.0f;
-    }
-};
-
-// The members of the rider (cBoarder) that the animation code reads, named as ai/boarderstate.h names them.
-class cUnknownRider {
-public:
-    /* 0x0000 */ char Unknown0000[0x144];
-    /* 0x0144 */ int IsRidingFakie;
-    /* 0x0148 */ char Unknown0148[0x16C - 0x148];
-    /* 0x016C */ int RailslideMode;
-    /* 0x0170 */ char Unknown0170[0x180 - 0x170];
-    /* 0x0180 */ tRiderValue AirCycle;
-    /* 0x018C */ tRiderValue Brake;
-    /* 0x0198 */ tRiderValue Crouch;
-    /* 0x01A4 */ tRiderValue Lean;
-    /* 0x01B0 */ tRiderValue PrewindSpin;
-    /* 0x01BC */ tRiderValue PrewindFlip;
-    /* 0x01C8 */ tRiderValue GateRock;
-    /* 0x01D4 */ char Unknown01D4[0x1E0 - 0x1D4];
-    /* 0x01E0 */ tRiderValue AirTurn;
-    /* 0x01EC */ tRiderValue AirTilt;
-    /* 0x01F8 */ char Unknown01F8[0x344 - 0x1F8];
-    /* 0x0344 */ int BoardKind;
-    /* 0x0348 */ char Unknown0348[0x6CC - 0x348];
-    /* 0x06CC */ cBoarderModel Model;
-    /* 0x6C98 */ int JointMap[(0x6CF4 - 0x6C98) / 4]; // descriptive name
-    /* 0x6CF4 */ cRiderAnim* Anim;
-    int findJoint(int part) const
-    {
-        ASSERT(part < 0x11);
-        return JointMap[part];
-    }
-};
-
+// The mesh of the rider's model that a clip's part poses, -1 for none: cBoarderModel::getPartMesh in line.
+static inline int findPartMesh(const cBoarder* rider, int part)
+{
+    ASSERT(part < 0x11);
+    return rider->Model.PartMeshes[part];
+}
 
 // What updateBoarderPose hands the pose blend: a state and its layers' clips.
 static inline int getPart(cUnknownClip* clip)
@@ -163,7 +120,7 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
     if (desc->Flags & 8) {
         state->IsLooping = 1;
     }
-    cAnimPlayer* player = state->Rider->Anim;
+    cAnimPlayer* player = state->Rider->RiderAnim;
     state->IsFlipped = player->IsFlipped;
     state->HeadingOffset = player->HeadingOffset;
     state->GraftingMask = player->GraftingMask;
@@ -438,7 +395,7 @@ INCLUDE_ASM("ai/boarderanim", update__16cUpdateAirAdjustP16cBoarderSequence);
 #ifdef SKIP_ASM
 void cUpdateAirAdjust::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cBoarder* rider = state->Rider;
     float x = rider->AirTurn.X;
     float y = rider->AirTilt.X;
     float weight;
@@ -510,7 +467,7 @@ INCLUDE_ASM("ai/boarderanim", update__11cUpdateTurnP16cBoarderSequence);
 #ifdef SKIP_ASM
 void cUpdateTurn::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cBoarder* rider = state->Rider;
     float x = rider->Lean.X;
     float y = rider->Brake.X;
     float across = EA::Math::fAbs(x);
@@ -582,7 +539,7 @@ INCLUDE_ASM("ai/boarderanim", update__17cUpdateTurnBoard2P16cBoarderSequence);
 #ifdef SKIP_ASM
 void cUpdateTurnBoard2::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cBoarder* rider = state->Rider;
     float x = rider->Lean.X;
     float y = rider->Brake.X;
     float across = EA::Math::fAbs(x);
@@ -725,7 +682,7 @@ INCLUDE_ASM("ai/boarderanim", update__14cUpdatePrewindP16cBoarderSequence);
 // Blends up to three of the clips for eight directions by the rider's stick.
 void cUpdatePrewind::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cBoarder* rider = state->Rider;
     float x = rider->PrewindSpin.X;
     int surface = rider->RailslideMode;
     float blend = rider->Crouch.X;
@@ -793,7 +750,7 @@ INCLUDE_ASM("ai/boarderanim", update__11cUpdateRailP16cBoarderSequence);
 #ifdef SKIP_ASM
 void cUpdateRail::update(cBoarderSequence* state)
 {
-    cUnknownRider* rider = state->Rider;
+    cBoarder* rider = state->Rider;
     int stance = rider->BoardKind;
     int surface = rider->RailslideMode;
     if (stance == kBoard_Alpine && surface == stance) {
@@ -855,7 +812,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto37P16cBoarderSequenceP17cSkel
 int cExpireInto37::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->Anim->play(0x37, 0, 5);
+    return state->Rider->RiderAnim->play(0x37, 0, 5);
 }
 #endif
 
@@ -864,7 +821,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto10P16cBoarderSequenceP17cSkel
 int cExpireInto10::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->Anim->play(0x10, 0, 5);
+    return state->Rider->RiderAnim->play(0x10, 0, 5);
 }
 #endif
 
@@ -873,7 +830,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto05P16cBoarderSequenceP17cSkel
 int cExpireInto05::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->Anim->play(0x5, 0, 5);
+    return state->Rider->RiderAnim->play(0x5, 0, 5);
 }
 #endif
 
@@ -882,7 +839,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto02P16cBoarderSequenceP17cSkel
 int cExpireInto02::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->Anim->play(0x2, 0, 5);
+    return state->Rider->RiderAnim->play(0x2, 0, 5);
 }
 #endif
 
@@ -891,11 +848,11 @@ INCLUDE_ASM("ai/boarderanim", expire__22cExpireIntoCruiseResetP16cBoarderSequenc
 int cExpireIntoCruiseReset::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    cUnknownRider* rider = state->Rider;
+    cBoarder* rider = state->Rider;
     rider->Lean.clear();
     rider->Brake.clear();
     rider->Crouch.clear();
-    return rider->Anim->play(0x34, 0, 5);
+    return rider->RiderAnim->play(0x34, 0, 5);
 }
 #endif
 
@@ -904,14 +861,14 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto50P16cBoarderSequenceP17cSkel
 int cExpireInto50::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->Anim->play(0x50, 0, 5);
+    return state->Rider->RiderAnim->play(0x50, 0, 5);
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", expire__20cExpireIntoSpinCycleP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
 // Descriptive name: plays the animation that follows one. In line: written in place, GCC merges the equal calls.
-static inline int startNext(cBoarderSequence* state, int clip) { return state->Rider->Anim->play(clip, 0, 5); }
+static inline int startNext(cBoarderSequence* state, int clip) { return state->Rider->RiderAnim->play(clip, 0, 5); }
 
 int cExpireIntoSpinCycle::expire(cBoarderSequence* state, cSkelSequenceList* list, int current)
 {
@@ -963,7 +920,7 @@ INCLUDE_ASM("ai/boarderanim", expire__14cExpireIntoAirP16cBoarderSequenceP17cSke
 int cExpireIntoAir::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    int result = state->Rider->Anim->play(0x52, 0, 5);
+    int result = state->Rider->RiderAnim->play(0x52, 0, 5);
     ASSERT(result != 0x1A6);
     return result;
 }
@@ -973,64 +930,64 @@ INCLUDE_ASM("ai/boarderanim", expire__11cExpireUberP16cBoarderSequenceP17cSkelSe
 #ifdef SKIP_ASM
 int cExpireUber::expire(cBoarderSequence* state, cSkelSequenceList* list, int kind)
 {
-    cUnknownRider* rider = state->Rider;
+    cBoarder* rider = state->Rider;
     list->ring()->removeNode(state->ring());
-    rider->Anim->FrameRateFactor = state->FrameRateFactor;
+    rider->RiderAnim->FrameRateFactor = state->FrameRateFactor;
     switch (kind) {
     case 0xD2:
-        return rider->Anim->play(0xB8, 0, 7);
+        return rider->RiderAnim->play(0xB8, 0, 7);
     case 0xD3:
-        return rider->Anim->play(0xB9, 0, 7);
+        return rider->RiderAnim->play(0xB9, 0, 7);
     case 0xD4:
-        return rider->Anim->play(0xBA, 0, 7);
+        return rider->RiderAnim->play(0xBA, 0, 7);
     case 0xD5:
-        return rider->Anim->play(0xBB, 0, 7);
+        return rider->RiderAnim->play(0xBB, 0, 7);
     case 0xEB:
-        return rider->Anim->play(0xD1, 0, 7);
+        return rider->RiderAnim->play(0xD1, 0, 7);
     case 0xD6:
-        return rider->Anim->play(0xBC, 0, 7);
+        return rider->RiderAnim->play(0xBC, 0, 7);
     case 0xD7:
-        return rider->Anim->play(0xBD, 0, 7);
+        return rider->RiderAnim->play(0xBD, 0, 7);
     case 0xD8:
-        return rider->Anim->play(0xBE, 0, 7);
+        return rider->RiderAnim->play(0xBE, 0, 7);
     case 0xD9:
-        return rider->Anim->play(0xBF, 0, 7);
+        return rider->RiderAnim->play(0xBF, 0, 7);
     case 0xDA:
-        return rider->Anim->play(0xC0, 0, 7);
+        return rider->RiderAnim->play(0xC0, 0, 7);
     case 0xDB:
-        return rider->Anim->play(0xC1, 0, 7);
+        return rider->RiderAnim->play(0xC1, 0, 7);
     case 0xDC:
-        return rider->Anim->play(0xC2, 0, 7);
+        return rider->RiderAnim->play(0xC2, 0, 7);
     case 0xDD:
-        return rider->Anim->play(0xC3, 0, 7);
+        return rider->RiderAnim->play(0xC3, 0, 7);
     case 0xDE:
-        return rider->Anim->play(0xC4, 0, 7);
+        return rider->RiderAnim->play(0xC4, 0, 7);
     case 0xDF:
-        return rider->Anim->play(0xC5, 0, 7);
+        return rider->RiderAnim->play(0xC5, 0, 7);
     case 0xE0:
-        return rider->Anim->play(0xC6, 0, 7);
+        return rider->RiderAnim->play(0xC6, 0, 7);
     case 0xE1:
-        return rider->Anim->play(0xC7, 0, 7);
+        return rider->RiderAnim->play(0xC7, 0, 7);
     case 0xE2:
-        return rider->Anim->play(0xC8, 0, 7);
+        return rider->RiderAnim->play(0xC8, 0, 7);
     case 0xE3:
-        return rider->Anim->play(0xC9, 0, 7);
+        return rider->RiderAnim->play(0xC9, 0, 7);
     case 0xE4:
-        return rider->Anim->play(0xCA, 0, 7);
+        return rider->RiderAnim->play(0xCA, 0, 7);
     case 0xE5:
-        return rider->Anim->play(0xCB, 0, 7);
+        return rider->RiderAnim->play(0xCB, 0, 7);
     case 0xE8:
-        return rider->Anim->play(0xCE, 0, 7);
+        return rider->RiderAnim->play(0xCE, 0, 7);
     case 0xE6:
-        return rider->Anim->play(0xCC, 0, 7);
+        return rider->RiderAnim->play(0xCC, 0, 7);
     case 0xE7:
-        return rider->Anim->play(0xCD, 0, 7);
+        return rider->RiderAnim->play(0xCD, 0, 7);
     case 0xE9:
-        return rider->Anim->play(0xCF, 0, 7);
+        return rider->RiderAnim->play(0xCF, 0, 7);
     case 0xEA:
-        return rider->Anim->play(0xD0, 0, 7);
+        return rider->RiderAnim->play(0xD0, 0, 7);
     default:
-        rider->Anim->FrameRateFactor = 1.0f;
+        rider->RiderAnim->FrameRateFactor = 1.0f;
         return 0x1A6;
     }
 }
@@ -1061,12 +1018,12 @@ INCLUDE_ASM("ai/boarderanim", expire__24cExpireIntoCruiseByBoardP16cBoarderSeque
 #ifdef SKIP_ASM
 int cExpireIntoCruiseByBoard::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
-    cUnknownRider* rider = state->Rider;
+    cBoarder* rider = state->Rider;
     list->ring()->removeNode(state->ring());
     if (rider->BoardKind == kBoard_Alpine) {
-        return rider->Anim->play(0x37, 0, 5);
+        return rider->RiderAnim->play(0x37, 0, 5);
     }
-    return rider->Anim->play(0x34, 0, 5);
+    return rider->RiderAnim->play(0x34, 0, 5);
 }
 #endif
 
@@ -1075,7 +1032,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto7CP16cBoarderSequenceP17cSkel
 int cExpireInto7C::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->Anim->play(0x7C, 0, 5);
+    return state->Rider->RiderAnim->play(0x7C, 0, 5);
 }
 #endif
 
@@ -1084,7 +1041,7 @@ INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto7BP16cBoarderSequenceP17cSkel
 int cExpireInto7B::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->Anim->play(0x7B, 0, 5);
+    return state->Rider->RiderAnim->play(0x7B, 0, 5);
 }
 #endif
 
@@ -1358,7 +1315,7 @@ void cAnimPlayer::setupAnimation()
                 blend.Count = 0;
                 int part = getPart(state->Anims[0]->getChild(layer));
                 cBoarderModel* model = &Rider->Model;
-                int index = Rider->findJoint(part);
+                int index = findPartMesh(Rider, part);
                 if (index >= 0) {
                     tBlendedPose* joint = &model->Poses[index];
                     for (int i = 0; i < clips; i++) {
@@ -4048,7 +4005,7 @@ void cRiderAnim::playPrewind()
         { 0x4C, 0x4C, 0x4C, 0xA9, 0xAD },
         { 0x4E, 0xA3, 0xA3, 0xA9, 0xAD },
     };
-    cUnknownRider* rider = Rider;
+    cBoarder* rider = Rider;
     int surface = rider->RailslideMode;
     float along = rider->PrewindFlip.X;
     float across = rider->PrewindSpin.X;
@@ -4416,7 +4373,7 @@ int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
 
 INCLUDE_ASM("ai/boarderanim", __9cHairAnimi);
 #ifdef SKIP_ASM
-// The hair's player: the character's row of kCharacterStateAnims.
+// The hair's player: its style's row of kHairClips.
 cHairAnim::cHairAnim(int character)
 {
     switch (character) {
@@ -4457,7 +4414,7 @@ int cHairAnim::startIdle()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[8]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_Idle]);
     return Start.start(state, &List, 0, 0, 0, &def);
 }
 #endif
@@ -4471,7 +4428,7 @@ int cHairAnim::startBackwardSlow()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[0]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_BackwardSlow]);
     return Start.start(state, &List, 1, 0, 0, &def);
 }
 #endif
@@ -4485,7 +4442,7 @@ int cHairAnim::startForwardSlow()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[2]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_ForwardSlow]);
     return Start.start(state, &List, 4, 0, 0, &def);
 }
 #endif
@@ -4499,7 +4456,7 @@ int cHairAnim::startBackwardFast()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[1]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_BackwardFast]);
     return Start.start(state, &List, 1, 0, 0, &def);
 }
 #endif
@@ -4513,7 +4470,7 @@ int cHairAnim::startForwardFast()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[3]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_ForwardFast]);
     return Start.start(state, &List, 4, 0, 0, &def);
 }
 #endif
@@ -4527,7 +4484,7 @@ int cHairAnim::startSideNegative()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[4]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_SideNegative]);
     return Start.start(state, &List, 6, 0, 0, &def);
 }
 #endif
@@ -4541,7 +4498,7 @@ int cHairAnim::startSidePositive()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[5]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_SidePositive]);
     return Start.start(state, &List, 7, 0, 0, &def);
 }
 #endif
@@ -4555,7 +4512,7 @@ int cHairAnim::startRising()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[7]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_Rising]);
     return Start.start(state, &List, 3, 0, 0, &def);
 }
 #endif
@@ -4569,7 +4526,7 @@ int cHairAnim::startFalling()
     setHandlers(state);
     tRiderSequenceInfo def;
     MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
-    def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[6]);
+    def.Anim = static_cast<tAIAnimClipID>(kHairClips[Style].Clips[kHairClip_Falling]);
     return Start.start(state, &List, 8, 0, 0, &def);
 }
 #endif
@@ -5199,7 +5156,7 @@ void cAnimPlayer::stopAll()
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tUnknownStartRow kCharacterStateAnims[3] = {
+tHairClips kHairClips[3] = {
     { { 343, 344, 346, 347, 348, 349, 350, 345, 342 } }, { { 352, 353, 355, 356, 357, 358, 359, 354, 351 } },
     { { 361, 362, 364, 365, 366, 367, 368, 363, 360 } },
 };

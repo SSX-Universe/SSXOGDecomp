@@ -13,7 +13,6 @@
 #include "memfill.h"
 
 class cBoarder;
-class cUnknownRider;
 class cSequenceUpdate;
 class cSequenceExpire;
 class cBoarderSequence;
@@ -219,9 +218,9 @@ public:
     void setAnim(int index, cUnknownClip* clip);
     cUnknownClip* getAnim(int index);
     cUnknownClip* getClip(int index);
-    cUnknownRider* getRider();
+    cBoarder* getRider();
     cBoarder* getBoarder() const { return reinterpret_cast<cBoarder*>(Rider); } // the rider in a race
-    void setRider(cUnknownRider* rider);
+    void setRider(cBoarder* rider);
     void setEndHandler(cSequenceExpire* handler);
     void setUpdateHandler(cSequenceUpdate* handler);
     bool isAtClipStart();
@@ -231,7 +230,7 @@ public:
     void fadeOut(int frames);
     const int* words() const { return reinterpret_cast<const int*>(&Flags); } // the flags as two words
 
-    /* 0x220 */ cUnknownRider* Rider;
+    /* 0x220 */ cBoarder* Rider;
     /* 0x224 */ cUnknownClip* Anims[3];
     /* 0x230 */ tClipCode Unknown230[4]; // the clip code of each layer
     /* 0x238 */ cSequenceUpdate* Update;

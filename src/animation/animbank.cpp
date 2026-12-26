@@ -1298,9 +1298,9 @@ INCLUDE_ASM("animation/animbank", _GLOBAL_$D$gAnimBankMan);
 
 INCLUDE_ASM("animation/animbank", _GLOBAL_$I$gAnimBankMan);
 
-INCLUDE_ASM("animation/animbank", setOwner__17cSkelSequenceListP13cUnknownRiderP11cAnimPlayer);
+INCLUDE_ASM("animation/animbank", setOwner__17cSkelSequenceListP8cBoarderP11cAnimPlayer);
 #ifdef SKIP_ASM
-void cSkelSequenceList::setOwner(cUnknownRider* rider, cAnimPlayer* player)
+void cSkelSequenceList::setOwner(cBoarder* rider, cAnimPlayer* player)
 {
     Rider = rider;
     Player = player;
@@ -1839,15 +1839,15 @@ void cBoarderSequence::init()
 
 INCLUDE_ASM("animation/animbank", getRider__16cBoarderSequence);
 #ifdef SKIP_ASM
-cUnknownRider* cBoarderSequence::getRider()
+cBoarder* cBoarderSequence::getRider()
 {
     return Rider;
 }
 #endif
 
-INCLUDE_ASM("animation/animbank", setRider__16cBoarderSequenceP13cUnknownRider);
+INCLUDE_ASM("animation/animbank", setRider__16cBoarderSequenceP8cBoarder);
 #ifdef SKIP_ASM
-void cBoarderSequence::setRider(cUnknownRider* rider)
+void cBoarderSequence::setRider(cBoarder* rider)
 {
     Rider = rider;
 }
