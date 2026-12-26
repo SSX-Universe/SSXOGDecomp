@@ -1898,12 +1898,12 @@ void cBxReplayFrame::copyFrom(cBxReplayFrame* from, int size)
 
 INCLUDE_ASM("replay/replay", overwrite__14cBxReplayFramePCci);
 #ifdef SKIP_ASM
-// 82.7%: checked against the assembly; layout of the branches and registers
 // Writes over what the frame holds from the write cursor on; no blocks are added.
 void cBxReplayFrame::overwrite(const char* data, int size)
 {
     int room = writeRoom();
     if (room == 0) {
+        ASSERT(WriteBlock->Next);
         WriteBlock = WriteBlock->Next;
         WriteData = WriteBlock->Data;
         room = 0x3FC;
@@ -1917,15 +1917,16 @@ void cBxReplayFrame::overwrite(const char* data, int size)
         data += room;
         WriteData += room;
         while (size >= 0x3FC) {
+            ASSERT(WriteBlock->Next);
             WriteBlock = WriteBlock->Next;
             WriteData = WriteBlock->Data;
-            ASSERT(data);
             MEM_copy(WriteData, data, 0x3FC);
             size -= 0x3FC;
             data += 0x3FC;
             WriteData += 0x3FC;
         }
         if (size > 0) {
+            ASSERT(WriteBlock->Next);
             WriteBlock = WriteBlock->Next;
             WriteData = WriteBlock->Data;
             MEM_copy(WriteData, data, size);
@@ -2027,7 +2028,6 @@ void cBxReplayFrame::peekReplayData(char* data, int size)
 
 INCLUDE_ASM("replay/replay", readSkip__14cBxReplayFramei);
 #ifdef SKIP_ASM
-// 92.7%: checked against the assembly; register use and layout
 // Moves the read cursor on by size bytes.
 void cBxReplayFrame::readSkip(int size)
 {
@@ -2040,6 +2040,7 @@ void cBxReplayFrame::readSkip(int size)
         size -= room;
         nextReadBlock();
         while (size >= 0x3FC) {
+            ASSERT(ReadBlock);
             size -= 0x3FC;
             nextReadBlock();
         }
@@ -3160,30 +3161,27 @@ void cReplay::finishSave()
 
 INCLUDE_ASM("replay/replay", writeReplaySetup);
 #ifdef SKIP_ASM
-// 86.6%: checked against the assembly; register use
 // Writes everything but the frames and the input of a save to *data, moving it past them.
 extern "C" void writeReplaySetup(cReplay* replay, char** data)
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(*data);
     header->SaveSize = getReplaySaveSize(replay);
     header->NumSaveFrames = replay->countFrames();
-    header->ReplayError = replay->ReplayError;
     header->SaveFrameTicks = replay->SaveFrameTicks;
+    header->ReplayError = replay->ReplayError;
     header->RecordTick = replay->RecordTick;
     header->EndRecordTick = replay->EndRecordTick;
     header->Players = riderCount(D_002852F8.getGame());
-    for (int i = 0; i < 4; i++) {
-        header->SlotCounts[i] = replay->NumHighlights[i];
-    }
+    header->SlotCounts = replay->NumHighlights; // GCC 2.9 copies whole arrays, as retail does here
     *data = reinterpret_cast<char*>(header + 1);
     header->Version = 0x12300003;
     for (int owner = 0; owner < 4; owner++) {
-        for (int j = 0; j < (*(replay->NumHighlights + owner)); j++) {
+        for (int j = 0; j < replay->NumHighlights[owner]; j++) {
             replay->Highlights[owner][j]->save(data);
         }
     }
     for (int record = 0; record < 4; record++) {
-        if (replay->HighlightRecorders[record]) {
+        if ((*(replay->HighlightRecorders + record))) {
             replay->HighlightRecorders[record]->save(data);
         }
     }
@@ -3191,7 +3189,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
     int sum = 0;
     const unsigned char* bytes = reinterpret_cast<const unsigned char*>(header);
     for (unsigned int k = 0; k < static_cast<unsigned int>(header->SaveSize); k++) {
-        sum += bytes[k];
+        sum += *bytes++;
     }
     header->Unknown00 = sum;
 }
