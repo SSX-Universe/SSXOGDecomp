@@ -769,11 +769,10 @@ void cFE3DSliderWidget::setColours(const tFE3DColour* a, const tFE3DColour* b, c
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DSliderWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 75.60%: checked against the assembly; the behaviour is the same; where the colours and texts are on the stack,
-// the registers, and how the bar's rows are indexed
 // Draws the slider: its arrows, the value as text where asked for, and the bar with its ends, steps and two fills.
 void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
 {
+    float tall = 11.0f;
     float height = Unknown44 * 30.0f;
     float width = height * Unknown40 / Unknown3C;
     cFE3DWidget::draw(font, x, y, scale);
@@ -782,21 +781,16 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
     int leftWidth = static_cast<int>(font->textExtent(left, 0, 1.0f) * 0.8f);
     int rightWidth = static_cast<int>(font->textExtent(right, 0, 1.0f) * 0.8f);
     if (UnknownC) {
-        tARGB colour;
-        colour.A = 1.0f;
-        colour.R = 0.75f;
-        colour.G = 0.75f;
-        colour.B = 1.0f;
-        drawText(font, scale, x, y + 1, colour, left, 0);
-        int after = x + 0xC + static_cast<int>(width) + leftWidth;
-        colour.A = 1.0f;
-        colour.R = 0.75f;
-        colour.G = 0.75f;
-        colour.B = 1.0f;
-        drawText(font, scale, after, y + 1, colour, right, 0);
+        int span = static_cast<int>(width) + leftWidth;
+        int start = x + 0xC;
+        int after = start + span;
+        drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0);
+        drawText(font, scale, after, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
     }
     if (Unknown88) {
-        int after = x + 0x12 + (static_cast<int>(height) + leftWidth) + rightWidth;
+        int span = static_cast<int>(height) + leftWidth;
+        int start = x + 0x12;
+        int after = start + span + rightWidth;
         float value = 0.0f;
         if (Base) {
             value = *Base;
@@ -809,43 +803,39 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
         }
         char text[0x10];
         sprintf(text, "%d/%d", shown, static_cast<int>(Unknown40));
-        tARGB colour;
-        colour.A = 1.0f;
-        colour.R = 0.75f;
-        colour.G = 0.75f;
-        colour.B = 1.0f;
-        drawText(font, scale, after, y + 1, colour, text, 0);
+        drawText(font, scale, after, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), text, 0);
     }
     x += 6 + leftWidth;
-    const tARGB* colours = reinterpret_cast<const tARGB*>(Unknown48);
-    drawColourRect(this, x, y + 1, static_cast<int>(width + 1.0f), 11, colours[0]);
-    for (int i = 1; i < 4; i++) {
+    drawColourRect(this, x, y + 1, static_cast<int>(width + 1.0f), static_cast<int>(tall), reinterpret_cast<const tARGB*>(Unknown48)[0]);
+    int i;
+    for (i = 1; i < 4; i++) {
         int before = x - i;
-        int top = static_cast<int>(static_cast<float>(y + 1) + i);
-        int tall = static_cast<int>(11.0f - 2 * i);
-        drawColourRect(this, before, top, 1, tall, colours[0]);
-        drawColourRect(this, before, top, 1, tall, colours[2]);
-        drawColourRect(this, static_cast<int>(static_cast<float>(x + i) + width), top, 1, tall, colours[0]);
-    }
-    int steps = static_cast<int>(width / Unknown44);
-    for (int j = 0; j < steps; j += 2) {
-        drawColourRect(this, static_cast<int>(static_cast<float>(x) + j * Unknown44), y + 1, 1, 11, colours[1]);
+        float f = i;
+        int top = static_cast<int>(static_cast<float>(y + 1) + f);
+        int high = static_cast<int>(tall - f * 2.0f);
+        drawColourRect(this, before, top, 1, high, reinterpret_cast<const tARGB*>(Unknown48)[0]);
+        drawColourRect(this, before, top, 1, high, reinterpret_cast<const tARGB*>(Unknown48)[2]);
+        drawColourRect(this, static_cast<int>(static_cast<float>(x + i) + width), top, 1, high, reinterpret_cast<const tARGB*>(Unknown48)[0]);
     }
     float filled = 0.0f;
+    int steps = static_cast<int>(width / Unknown44);
+    for (i = 0; i < steps; i += 2) {
+        drawColourRect(this, static_cast<int>(static_cast<float>(x) + i * Unknown44), y + 1, 1, static_cast<int>(tall), reinterpret_cast<const tARGB*>(Unknown48)[1]);
+    }
     if (Base) {
         filled = height * *Base / Unknown3C - 1.0f;
         if (filled < 0.0f) {
             filled = 0.0f;
         }
-        drawColourRect(this, x + 1, y + 1, static_cast<int>(filled), 11, colours[2]);
+        drawColourRect(this, x + 1, y + 1, static_cast<int>(filled), static_cast<int>(tall), reinterpret_cast<const tARGB*>(Unknown48)[2]);
     }
     if (Value) {
         float set = height * *Value / Unknown3C;
         if (set < 0.0f) {
             set = 0.0f;
         }
-        drawColourRect(this, static_cast<int>(static_cast<float>(x + 1) + filled), y + 1, static_cast<int>(set), 11,
-                      colours[3]);
+        drawColourRect(this, static_cast<int>(static_cast<float>(x + 1) + filled), y + 1, static_cast<int>(set), static_cast<int>(tall),
+                       reinterpret_cast<const tARGB*>(Unknown48)[3]);
     }
 }
 #endif
@@ -918,8 +908,6 @@ void cFE3DListWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DListWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 89.60%: checked against the assembly; the behaviour is the same; registers, the frame and how the line's time is
-// multiplied
 // Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
 void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
 {
@@ -929,16 +917,16 @@ void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
         float period;
         getTweenTime(&value, &period);
         shiftTweenTime(0.0f, Unknown30 / 3.0f);
+        int i = 0;
         float red = 1.0f;
         float green = 1.0f;
         float blue = 1.0f;
         char line[0x400];
         int length = 0;
-        int i = 0;
         do {
             if (Unknown38[i] == 0 || Unknown38[i] == '\n') {
                 line[length] = 0;
-                float top = y + tweenFloat(Unknown40, static_cast<float>(Unknown30 * -15) + Unknown3C);
+                float top = y + tweenFloat(Unknown40, static_cast<float>(-(Unknown30 * 15)) + Unknown3C);
                 float alpha = 1.0f;
                 if (Unknown40 * 0.5f < top) {
                     alpha = 1.0f - (top - Unknown40 * 0.5f) / (Unknown40 - Unknown40 * 0.5f);
@@ -962,7 +950,7 @@ void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
             } else if (Unknown38[i] == '~') {
                 red = 0.25f;
                 green = 1.0f;
-                blue = red;
+                blue = 0.25f;
             } else {
                 line[length++] = Unknown38[i];
             }
