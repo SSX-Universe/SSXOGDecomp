@@ -108,13 +108,6 @@ static inline int floatBits(float value)
 #define SCE_GS_SET_XYZ(x, y, z) ((unsigned long)(x) | ((unsigned long)(y) << 16) | ((unsigned long)(z) << 32))
 #define VIF_CODES(first, second) (((unsigned long)(unsigned int)(second) << 32) | (first))
 
-// A vertex as the strip program takes it (descriptive names). Size 0x30.
-struct tStripVertex {
-    float Position[4];
-    int Colour[4];
-    float UV[4];
-};
-
 // Descriptive name: clips the box through the matrix on VU0: 1 when it is outside, else 2 or 0 by the micro code's
 // other result.
 static inline int clipBox(const t4Vector& min, const t4Vector& max, const t4Matrix& matrix)
@@ -2023,7 +2016,9 @@ inline void cLineBuilder::AddVertex(const tBxVertex& vertex, const t4Vector& pos
     ASSERT(CurrentPrim != 0);
     *(*mppPacket)++ = SCE_GS_SET_RGBAQ(vertex.R, vertex.G, vertex.B, vertex.A, floatBits(pos.Vector.W));
     *(*mppPacket)++ = SCE_GS_SET_ST(floatBits(vertex.U * pos.Vector.W), floatBits(vertex.V * pos.Vector.W));
-    *(*mppPacket)++ = SCE_GS_SET_XYZ(static_cast<int>(pos.Vector.X), static_cast<int>(pos.Vector.Y), static_cast<int>(pos.Vector.Z * pos.Vector.W));
+    *(*mppPacket)++ = SCE_GS_SET_XYZ(
+        static_cast<int>(pos.Vector.X),
+        static_cast<int>(pos.Vector.Y), static_cast<int>(pos.Vector.Z * pos.Vector.W));
     StripLen++;
 }
 
@@ -2290,9 +2285,15 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
         for (int i = 0; i < count; i++) {
             const tClipVertex& vertex = Vertices[indices[i]];
             const tVertexColour& colour = vertex.Colour; // alpha, red, green and blue in that order
-            *VifPtr++ = SCE_GS_SET_RGBAQ(static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f), static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
-            *VifPtr++ = SCE_GS_SET_ST(*reinterpret_cast<const int*>(&vertex.U), *reinterpret_cast<const int*>(&vertex.V));
-            *VifPtr++ = SCE_GS_SET_XYZ(static_cast<int>(vertex.Position.x()), static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
+            *VifPtr++ = SCE_GS_SET_RGBAQ(
+                static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f),
+                static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
+            *VifPtr++ = SCE_GS_SET_ST(
+                *reinterpret_cast<const int*>(&vertex.U),
+                *reinterpret_cast<const int*>(&vertex.V));
+            *VifPtr++ = SCE_GS_SET_XYZ(
+                static_cast<int>(vertex.Position.x()),
+                static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
         }
         if (count & 1) {
             *VifPtr++ = 0;
@@ -2311,8 +2312,12 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
         for (int i = 0; i < count; i++) {
             const tClipVertex& vertex = Vertices[indices[i]];
             const tVertexColour& colour = vertex.Colour; // alpha, red, green and blue in that order
-            *VifPtr++ = SCE_GS_SET_RGBAQ(static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f), static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
-            *VifPtr++ = SCE_GS_SET_XYZ(static_cast<int>(vertex.Position.x()), static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
+            *VifPtr++ = SCE_GS_SET_RGBAQ(
+                static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f),
+                static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
+            *VifPtr++ = SCE_GS_SET_XYZ(
+                static_cast<int>(vertex.Position.x()),
+                static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
         }
     }
     unsigned long* end = VifPtr;
@@ -2734,10 +2739,9 @@ static inline int countSeen(const unsigned char* data, int x0, int y0, int width
 {
     int seen = 0;
     for (int j = 0; j < height; j++) {
-        const unsigned char* p = data + (x0 + (y0 + j) * 16) * 3;
         for (int i = 0; i < width; i++) {
+            const unsigned char* p = data + (x0 + i + (y0 + j) * 16) * 3;
             unsigned int z = p[0] | p[1] << 8 | p[2] << 16;
-            p += 3;
             if (z <= limit) {
                 seen++;
             }
@@ -2938,9 +2942,9 @@ void cPS2GraphicsMan::SetUpFlares()
         } else {
             direction = *velocity / speed;
         }
-        light->Colour[0] = direction.Vector.X * 128.0f;
-        light->Colour[1] = direction.Vector.Y * 128.0f;
-        light->Colour[2] = direction.Vector.Z * 128.0f;
+        light->Colour.Vector.X = direction.Vector.X * 128.0f;
+        light->Colour.Vector.Y = direction.Vector.Y * 128.0f;
+        light->Colour.Vector.Z = direction.Vector.Z * 128.0f;
 
         // It fades out over the far half of the range.
         float half = settings->HaloDistance * 0.5f;
@@ -3267,72 +3271,72 @@ gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBuff
 
 INCLUDE_ASM("render/ps2graphicsman", BuildFlarePacket);
 #ifdef SKIP_ASM
-// 16.8%: checked against the assembly; the behaviour is the same; the packet pointer, registers and the order of the
-// stores differ.
 // Builds the packet that draws the flares of each view from what ReadFlareDepth and BuildSunFlarePacket read of the z buffer:
 // for each light of the view's queue three squares, the more faded the more of it is hidden.
 extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
 {
-    unsigned long* q = graphics->LensVifBuff;
-    const cCourseConf* settings = D_002852F8.Game ? D_002852F8.Game->CourseConf : 0;
+    unsigned long* packet = graphics->LensVifBuff;
+    const cCourseConf* settings;
+    if (!D_002852F8.Game || !(settings = D_002852F8.Game->CourseConf)) {
+        *packet++ = 0x70000000;
+        *packet++ = 0;
+        return;
+    }
     int any = 0;
-    if (settings) {
-        for (int i = 0; i < 2 && !any; i++) {
-            if (graphics->NumFlares[graphics->ActiveVifBuf][i]) {
-                any = 1;
-            } else if (settings->SunEnabled &&
-                       graphics->FlareSuns[graphics->ActiveVifBuf][i].Visible) {
-                any = 1;
-            }
+    for (int i = 0; i < 2; i++) {
+        if (graphics->NumFlares[graphics->ActiveVifBuf][i] ||
+            (settings->SunEnabled && graphics->FlareSuns[graphics->ActiveVifBuf][i].Visible)) {
+                    any = 1;
+            break;
         }
     }
     if (!any) {
-        q[0] = 0x70000000;
-        q[1] = 0;
+        *packet++ = 0x70000000;
+        *packet++ = 0;
         return;
     }
 
-    q[0] = 0x10000005;
-    q[1] = 0;
-    q[2] = 0;
-    q[3] = 0x5000000400000000UL;
-    q[4] = 0x1000000000008003UL;
-    q[5] = 0xE;
-    q[6] = 0x30000;
-    q[7] = 0x47; // TEST_1
-    q[8] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage)) |
-           static_cast<unsigned long>(static_cast<unsigned int>(graphics->mZPSM - 0x30)) << 24 |
-           0x100000000UL;
-    q[9] = 0x4E; // ZBUF_1
-    q[10] = 0x48;
-    q[11] = 0x42; // ALPHA_1
-    q += 12;
-
+    *packet++ = 0x10000005;
+    *packet++ = 0;
+    *packet++ = 0;
+    *packet++ = 0x5000000400000000UL;
+    *packet++ = 0x1000000000008003UL;
+    *packet++ = 0xE;
+    *packet++ = 0x30000;
+    *packet++ = 0x47;
+    *packet++ = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage)) |
+                static_cast<unsigned long>(static_cast<unsigned int>(graphics->mZPSM - 0x30)) << 24 |
+                0x100000000UL;
+    *packet++ = 0x4E;
+    *packet++ = 0x48;
+    *packet++ = 0x42;
     for (int view = 0; view < 2; view++) {
-        const tViewRect* rect = &graphics->FlareViewRects[graphics->CurrentVifBuf][view];
-        int x = rect->X;
-        int y = rect->Y;
-        int w = rect->W;
-        int h = rect->H;
-        q[0] = 0x10000003;
-        q[1] = 0;
-        q[2] = 0x1000000000000000UL;
-        q[3] = 0x5000000200000000UL;
-        q[4] = 0x1000000000008001UL;
-        q[5] = 0xE;
-        q[6] = static_cast<long>(x) | static_cast<long>(x - 1 + w) << 16 | static_cast<long>(y) << 32 |
-               static_cast<long>(y - 1 + h) << 48;
-        q[7] = 0x40; // SCISSOR_1
-        q += 8;
-        BuildSunFlarePacket(graphics, &q, view);
+        ASSERT(settings);
+        *packet++ = 0x10000003;
+        *packet++ = 0;
+        *packet++ = 0x1000000000000000UL;
+        *packet++ = 0x5000000200000000UL;
+        *packet++ = 0x1000000000008001UL;
+        *packet++ = 0xE;
+        *packet++ = static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].X) |
+                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].X + (graphics->FlareViewRects[graphics->CurrentVifBuf][view].W - 1)) << 16 |
+                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].Y) << 32 |
+                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].Y + (graphics->FlareViewRects[graphics->CurrentVifBuf][view].H - 1)) << 48;
+        *packet++ = 0x40;
+        BuildSunFlarePacket(graphics, &packet, view);
 
         int count = graphics->NumFlares[graphics->ActiveVifBuf][view];
+        if (count == 0) {
+            continue;
+        }
+        tFlareLight* flares = graphics->FlareLights[graphics->ActiveVifBuf][view];
         for (int i = 0; i < count; i++) {
-            tFlareLight* flare = &graphics->FlareLights[graphics->ActiveVifBuf][view][i];
-            int x0 = flare->ReadX - 4;
-            int x1 = flare->ReadX + 4;
-            int y0 = flare->ReadY - 4;
-            int y1 = flare->ReadY + 4;
+            int x1 = flares[i].ReadX;
+            int y1 = flares[i].ReadY;
+            int x0 = x1 - 4;
+            int y0 = y1 - 4;
+            x1 += 4;
+            y1 += 4;
             if (x1 > 15) {
                 x1 = 15;
             }
@@ -3347,58 +3351,106 @@ extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
             }
             int width = x1 - x0 + 1;
             int height = y1 - y0 + 1;
-            int seen = countSeen(flare->Data, x0, y0, width, height, flare->Limit);
+            int seen = countSeen(flares[i].Data, x0, y0, width, height, flares[i].Limit);
             if (!seen) {
                 continue;
             }
             float shown;
             if (width == 8 && height == 8) {
-                shown = seen * (1.0f / 64.0f) * flare->Intensity;
+                shown = seen * (1.0f / 64.0f) * flares[i].Intensity;
             } else {
                 float part = (seen - 32.0f) * (1.0f / 32.0f);
-                shown = part > 0.0f ? part * flare->Intensity : flare->Intensity * 0.0f;
+                shown = (part > 0.0f ? part : 0.0f) * flares[i].Intensity;
             }
             float brightness = graphics->BrightnessScale;
-            unsigned long colour =
-                static_cast<long>(static_cast<int>(flare->Colour[0])) | 0x3F80000000000000UL |
-                static_cast<long>(static_cast<int>(flare->Colour[2])) << 16 |
-                static_cast<long>(static_cast<int>(flare->Colour[1])) << 8;
-
-            float alpha = shown * 128.0f * settings->HaloAlphas[0] * brightness;
-            q[0] = 0x10000013;
-            q[1] = 0;
-            q[2] = 0;
-            q[3] = 0x5000001200000000UL;
-            q[4] = 0xA400000000008001UL;
-            q[5] = 0x5353535310UL;
-            q[6] = 0x154;
-            q[7] = colour | static_cast<long>(static_cast<int>(alpha)) << 24;
-            writeCorners(q + 8, &flare->Centre[0].Vector.X, &flare->Sizes[0].Vector.X, &flare->Skews[0].Vector.X, 0, 0x7F0, 0x7F00000, 0x7F007F0);
-
-            alpha = shown * 128.0f * settings->HaloAlphas[1] * brightness;
-            q[16] = 0xA400000000008001UL;
-            q[17] = 0x5353535310UL;
-            q[18] = 0x154;
-            q[19] = colour | static_cast<long>(static_cast<int>(alpha)) << 24;
-            writeCorners(q + 20, &flare->Centre[1].Vector.X, &flare->Sizes[1].Vector.X, &flare->Skews[1].Vector.X, 0x800, 0xFF0, 0x7F00800, 0x7F00FF0);
-
+            int alpha;
+            alpha = EA::Math::floatToInt(shown * 128.0f * settings->HaloAlphas[0] * brightness);
+            t4Vector* centre = flares[i].Centre;
+            t4Vector* size = flares[i].Sizes;
+            t4Vector* skew = flares[i].Skews;
+            *packet++ = 0x10000013;
+            *packet++ = 0;
+            *packet++ = 0;
+            *packet++ = 0x5000001200000000UL;
+            *packet++ = 0xA400000000008001UL;
+            *packet++ = 0x5353535310UL;
+            *packet++ = 0x154;
+            *packet++ = SCE_GS_SET_RGBAQ(
+                EA::Math::floatToInt(flares[i].Colour.Vector.X), EA::Math::floatToInt(flares[i].Colour.Vector.Y),
+                EA::Math::floatToInt(flares[i].Colour.Vector.Z), alpha, floatBits(1.0f));
+            *packet++ = 0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[0].Vector.X - size[0].Vector.X + skew[0].Vector.X),
+                EA::Math::floatToInt(centre[0].Vector.Y - size[0].Vector.Y + skew[0].Vector.Y), 1);
+            *packet++ = 0x7F0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[0].Vector.X + size[0].Vector.X + skew[0].Vector.X),
+                EA::Math::floatToInt(centre[0].Vector.Y + size[0].Vector.Y + skew[0].Vector.Y), 1);
+            *packet++ = 0x7F00000;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[0].Vector.X - size[0].Vector.X - skew[0].Vector.X),
+                EA::Math::floatToInt(centre[0].Vector.Y - size[0].Vector.Y - skew[0].Vector.Y), 1);
+            *packet++ = 0x7F007F0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[0].Vector.X + size[0].Vector.X - skew[0].Vector.X),
+                EA::Math::floatToInt(centre[0].Vector.Y + size[0].Vector.Y - skew[0].Vector.Y), 1);
+            alpha = EA::Math::floatToInt(shown * 128.0f * settings->HaloAlphas[1] * brightness);
+            *packet++ = 0xA400000000008001UL;
+            *packet++ = 0x5353535310UL;
+            *packet++ = 0x154;
+            *packet++ = SCE_GS_SET_RGBAQ(
+                static_cast<int>(flares[i].Colour.Vector.X), static_cast<int>(flares[i].Colour.Vector.Y),
+                static_cast<int>(flares[i].Colour.Vector.Z), alpha, floatBits(1.0f));
+            *packet++ = 0x800;
+            *packet++ = SCE_GS_SET_XYZ(
+                static_cast<int>(centre[1].Vector.X - size[1].Vector.X + skew[1].Vector.X),
+                static_cast<int>(centre[1].Vector.Y - size[1].Vector.Y + skew[1].Vector.Y), 1);
+            *packet++ = 0xFF0;
+            *packet++ = SCE_GS_SET_XYZ(
+                static_cast<int>(centre[1].Vector.X + size[1].Vector.X + skew[1].Vector.X),
+                static_cast<int>(centre[1].Vector.Y + size[1].Vector.Y + skew[1].Vector.Y), 1);
+            *packet++ = 0x7F00800;
+            *packet++ = SCE_GS_SET_XYZ(
+                static_cast<int>(centre[1].Vector.X - size[1].Vector.X - skew[1].Vector.X),
+                static_cast<int>(centre[1].Vector.Y - size[1].Vector.Y - skew[1].Vector.Y), 1);
+            *packet++ = 0x7F00FF0;
+            *packet++ = SCE_GS_SET_XYZ(
+                static_cast<int>(centre[1].Vector.X + size[1].Vector.X - skew[1].Vector.X),
+                static_cast<int>(centre[1].Vector.Y + size[1].Vector.Y - skew[1].Vector.Y), 1);
+            alpha = static_cast<int>(settings->HaloAlphas[2] * 128.0f * brightness);
             // The third square shrinks with what is hidden instead of fading.
-            alpha = settings->HaloAlphas[2] * 128.0f * brightness;
-            flare->Sizes[2][0] *= shown;
-            flare->Sizes[2][1] *= shown;
-            flare->Skews[2][0] *= shown;
-            flare->Skews[2][1] *= shown;
-            q[28] = 0xA400000000008001UL;
-            q[29] = 0x5353535310UL;
-            q[30] = 0x154;
-            q[31] = colour | static_cast<long>(static_cast<int>(alpha)) << 24;
-            writeCorners(q + 32, &flare->Centre[2].Vector.X, &flare->Sizes[2].Vector.X, &flare->Skews[2].Vector.X, 0x8000000, 0x80007F0, 0xFF00000, 0xFF007F0);
-            q += 40;
+            size[2].Vector.X *= shown;
+            size[2].Vector.Y *= shown;
+            skew[2].Vector.X *= shown;
+            skew[2].Vector.Y *= shown;
+            *packet++ = 0xA400000000008001UL;
+            *packet++ = 0x5353535310UL;
+            *packet++ = 0x154;
+            *packet++ = SCE_GS_SET_RGBAQ(
+                EA::Math::floatToInt(flares[i].Colour.Vector.X), EA::Math::floatToInt(flares[i].Colour.Vector.Y),
+                EA::Math::floatToInt(flares[i].Colour.Vector.Z), alpha, floatBits(1.0f));
+            *packet++ = 0x8000000;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[2].Vector.X - size[2].Vector.X + skew[2].Vector.X),
+                EA::Math::floatToInt(centre[2].Vector.Y - size[2].Vector.Y + skew[2].Vector.Y), 1);
+            *packet++ = 0x80007F0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[2].Vector.X + size[2].Vector.X + skew[2].Vector.X),
+                EA::Math::floatToInt(centre[2].Vector.Y + size[2].Vector.Y + skew[2].Vector.Y), 1);
+            *packet++ = 0xFF00000;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[2].Vector.X - size[2].Vector.X - skew[2].Vector.X),
+                EA::Math::floatToInt(centre[2].Vector.Y - size[2].Vector.Y - skew[2].Vector.Y), 1);
+            *packet++ = 0xFF007F0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[2].Vector.X + size[2].Vector.X - skew[2].Vector.X),
+                EA::Math::floatToInt(centre[2].Vector.Y + size[2].Vector.Y - skew[2].Vector.Y), 1);
         }
     }
-    q[0] = 0x70000000;
-    q[1] = 0;
+    *packet++ = 0x70000000;
+    *packet++ = 0;
 }
+
 #endif
 
 

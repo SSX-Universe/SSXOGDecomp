@@ -397,7 +397,7 @@ struct tFlareLight {
     unsigned int Limit; // the z that is in front of it
     float Intensity;
     char Unknown18[4];
-    float Colour[3];
+    t3Vector Colour;
     int BlockX; // the block of the z buffer to read
     int BlockY;
     int ReadX; // the light in the block read
