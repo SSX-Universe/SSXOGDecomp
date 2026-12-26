@@ -27,12 +27,11 @@ union tControlCmd;
 #include "util/menu.h"
 #include "main/gametable.h"
 #include "ui/overlayman.h"
-#include "_Unknown/tu_001FECC8.h"
+#include "visualfx/transitionman.h"
 #include "ai/boarderstate.h"
 #include "ai/trickname.h"
 #include "ai/aistatehandler.h"
 #include "ai/riderscore.h"
-#include "_Unknown/tu_00168720.h"
 #include "intersect/worldboarder.h"
 
 class cAI;

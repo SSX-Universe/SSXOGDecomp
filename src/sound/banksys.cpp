@@ -32,6 +32,8 @@ cBankSys::~cBankSys()
 
 INCLUDE_ASM("sound/banksys", Play2DCallback__8cBankSysP16cMonitorInstance);
 #ifdef SKIP_ASM
+// Monitor callback: plays patch mData2 of bank mData1 at volume mData3, under the volume control mPtr. The delayed
+// sounds and the echoes use it.
 int cBankSys::Play2DCallback(cMonitorInstance* Inst)
 {
     gBankSys->SFX_Begin(Inst->mData1, Inst->mData2);
@@ -44,6 +46,8 @@ int cBankSys::Play2DCallback(cMonitorInstance* Inst)
 
 INCLUDE_ASM("sound/banksys", SFX_End__8cBankSys);
 #ifdef SKIP_ASM
+// Plays the sound that SFX_Begin opened, gives it a monitor instance and posts its echoes. A sound with a place
+// starts silent: the monitor sets its volume. Returns the handle, or -1.
 int cBankSys::SFX_End()
 {
     int baseVol = OPTS_GetVol();
@@ -89,6 +93,7 @@ int cBankSys::SFX_End()
 
 INCLUDE_ASM("sound/banksys", SFX_Play2DVol__8cBankSysiii);
 #ifdef SKIP_ASM
+// Plays a sound at a volume.
 int cBankSys::SFX_Play2DVol(int Bank, int Patch, int Vol)
 {
     SFX_Begin(Bank, Patch);
@@ -99,6 +104,7 @@ int cBankSys::SFX_Play2DVol(int Bank, int Patch, int Vol)
 
 INCLUDE_ASM("sound/banksys", SFX_Play2D__8cBankSysii);
 #ifdef SKIP_ASM
+// Plays a sound with the options as they stand.
 int cBankSys::SFX_Play2D(int Bank, int Patch)
 {
     OPTS_Open();

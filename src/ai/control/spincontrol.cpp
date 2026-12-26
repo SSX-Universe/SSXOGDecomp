@@ -61,14 +61,6 @@ static inline float arcTangent(float y, float x)
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 tquat multiplyQuats(const tquat& a, const tquat& b); // the quaternion product, out of line
 
-// The part of the rider's model object that his middle is worked out from (descriptive name).
-struct tRiderRootView {
-    char Unknown0000[0x472C];
-    t3Vector BodyPos;
-    char Unknown4738[4];
-    float BodyScale;
-};
-
 // The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
 static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
 {
@@ -85,6 +77,7 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
 
 INCLUDE_ASM("ai/control/spincontrol", update__18cNaturalAirControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Off an edge without a jump: comes to rest from the lean and the prewind, then the player can steer in the air.
 void cNaturalAirControl::update(const tControlCmd& cmd)
 {
     int animation = RiderAnim->CurrentAnimID;
@@ -132,6 +125,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/spincontrol", writeToReplayFrame__18cNaturalAirControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cNaturalAirControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cNaturalAirControlState& state = *this;
@@ -143,6 +137,7 @@ void cNaturalAirControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/spincontrol", readFromReplayFrame__18cNaturalAirControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cNaturalAirControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cNaturalAirControlState*>(this)), sizeof(cNaturalAirControlState));
@@ -152,6 +147,8 @@ void cNaturalAirControl::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/spincontrol", gainFocus__12cSpinControli);
 #ifdef SKIP_ASM
+// The speeds between which the player can change the spin and the flip: faster after a trick with boost, slower in
+// fakie.
 void cSpinControl::gainFocus(int previous)
 {
     ASSERT(SpinAngle == 0.0f);
@@ -342,7 +339,7 @@ void cSpinControl::update(const tControlCmd& cmd)
             }
             if (isClipType(RiderAnim->CurrentAnimID, kAnimCategory_SpinChange) ||
                 isClipType(RiderAnim->CurrentAnimID, kAnimCategory_SpinCycle)) {
-                RiderAnim->play(kAID_J_AIRT2S, 0, 5);
+                RiderAnim->play(kAID_J_AIRT2S, 0, kClipPoint_Start);
             }
             getScoring()->evSpinEnd();
             AirCycle.clear();
@@ -387,6 +384,7 @@ void cSpinControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/spincontrol", writeToReplayFrame__12cSpinControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cSpinControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cSpinControlState& state = *this;
@@ -398,6 +396,7 @@ void cSpinControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/spincontrol", readFromReplayFrame__12cSpinControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cSpinControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cSpinControlState*>(this)), sizeof(cSpinControlState));
@@ -407,6 +406,7 @@ void cSpinControl::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/spincontrol", gainFocus__11cAirControli);
 #ifdef SKIP_ASM
+// Works out how he has to turn to land well.
 void cAirControl::gainFocus(int previous)
 {
     cAirControlState::TurnDirection = 0.0f;
@@ -443,7 +443,7 @@ void cAirControl::update(const tControlCmd& cmd)
         rotateOrientation(Up, 3.1415927f);
         RiderAnim->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
         RiderAnim->IsFlipped = IsRidingFakie ? kTrue : kFalse;
-        RiderAnim->play(kAID_A_FAKIETOAIR, 0, 5);
+        RiderAnim->play(kAID_A_FAKIETOAIR, 0, kClipPoint_Start);
     } else {
         playLandBobble();
         if (0.0f < Velocity.Vector.Z) {
@@ -464,13 +464,13 @@ void cAirControl::update(const tControlCmd& cmd)
         playPunchAnim(cmd.AirCmd.getShoveLeft(), cmd.AirCmd.getShoveRight());
         if (cAirControlState::IsWaitingForStick) {
             if (moving) {
-                RiderAnim->play(kAID_AA_BWD, 0, 5);
+                RiderAnim->play(kAID_AA_BWD, 0, kClipPoint_Start);
                 cAirControlState::IsWaitingForStick = 0;
             } else {
                 free = false;
             }
         } else if (!cAirControlState::IsAdjusting) {
-            RiderAnim->play(kAID_AA_BWD, 0, 5);
+            RiderAnim->play(kAID_AA_BWD, 0, kClipPoint_Start);
         }
         float x;
         float y;
@@ -509,21 +509,21 @@ void cAirControl::update(const tControlCmd& cmd)
                 angle = arcTangent(y, x);
             }
             if (2.3561945f < angle || angle < -2.3561945f) {
-                RiderAnim->play(kAID_A_INTOSPINFS, 0, 5);
+                RiderAnim->play(kAID_A_INTOSPINFS, 0, kClipPoint_Start);
             } else if (1.57079637f < angle && angle < 3.1415927f) {
-                RiderAnim->play(kAID_A_INTOMISTYFS, 0, 5);
+                RiderAnim->play(kAID_A_INTOMISTYFS, 0, kClipPoint_Start);
             } else if (0.785398185f < angle && angle < 2.3561945f) {
-                RiderAnim->play(kAID_A_INTOFLIPFWD, 0, 5);
+                RiderAnim->play(kAID_A_INTOFLIPFWD, 0, kClipPoint_Start);
             } else if (0.0f < angle && angle < 1.57079637f) {
-                RiderAnim->play(kAID_A_INTOMISTYBS, 0, 5);
+                RiderAnim->play(kAID_A_INTOMISTYBS, 0, kClipPoint_Start);
             } else if (-0.785398185f < angle && angle < 0.785398185f) {
-                RiderAnim->play(kAID_A_INTOSPINBS, 0, 5);
+                RiderAnim->play(kAID_A_INTOSPINBS, 0, kClipPoint_Start);
             } else if (-1.57079637f < angle && angle < 0.0f) {
-                RiderAnim->play(kAID_A_INTORODEOBS, 0, 5);
+                RiderAnim->play(kAID_A_INTORODEOBS, 0, kClipPoint_Start);
             } else if (-2.3561945f < angle && angle < -0.785398185f) {
-                RiderAnim->play(kAID_A_INTOFLIPBWD, 0, 5);
+                RiderAnim->play(kAID_A_INTOFLIPBWD, 0, kClipPoint_Start);
             } else if (-3.1415927f < angle && angle < -1.57079637f) {
-                RiderAnim->play(kAID_A_INTORODEOFS, 0, 5);
+                RiderAnim->play(kAID_A_INTORODEOFS, 0, kClipPoint_Start);
             }
             flagEventBoostPowerUp(getScoring()->evLateSpin(IsRidingFakie));
             setControlState(CS_Spin);
@@ -594,6 +594,7 @@ extern "C" void turnBoardBySticks(cAirControl* control, const tControlCmd& cmd, 
 
 INCLUDE_ASM("ai/control/spincontrol", updateAxisInput__11cAirControlffRfR13tBoarderValue);
 #ifdef SKIP_ASM
+// Moves one axis with the stick: on in the direction it began, and back to the middle first for the other one.
 void cAirControl::updateAxisInput(float input, float rate, float& direction, tBoarderValue& value)
 {
     float current = direction;
@@ -617,6 +618,7 @@ void cAirControl::updateAxisInput(float input, float rate, float& direction, tBo
 
 INCLUDE_ASM("ai/control/spincontrol", writeToReplayFrame__11cAirControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cAirControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cAirControlState& state = *this;
@@ -628,6 +630,7 @@ void cAirControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/spincontrol", readFromReplayFrame__11cAirControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cAirControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cAirControlState*>(this)), sizeof(cAirControlState));

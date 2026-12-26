@@ -65,6 +65,7 @@ void SphereTreeBufCache::initCache(int numBuffers, int depth, int numBigBuffers,
 
 INCLUDE_ASM("intersect/spheretreebufcache", purgeCache__18SphereTreeBufCache);
 #ifdef SKIP_ASM
+// Frees the buffers and the lists of the trees in them.
 void SphereTreeBufCache::purgeCache()
 {
     if (_18SphereTreeBufCache$buffers) {

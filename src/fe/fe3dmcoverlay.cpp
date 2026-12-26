@@ -31,7 +31,7 @@ void drawFileSelectionBar(int x, int y, int width, int height);
 int textLength(const unsigned short* text);
 extern float gPulseColour[];
 extern "C" int MEM_checksum(const void* data, int size);
-extern char* D_0027BEF4[];
+extern char* gReplaySaveBuffer[] asm("D_0027BEF4"); // gGameData.ReplayBuffer, by its own address as retail loads it
 static inline bool stateIs(int state, int value) { return state == value; }
 void getCardStatus(cPS2MemCard* card, unsigned short* out);
 #endif
@@ -429,7 +429,7 @@ void cFE3DMCOverlay::callbackReadStart()
         ReadData(Settings, kSettingsSaveSize);
         break;
     case kMCFileType_Replay:
-        Destination = D_0027BEF4[0];
+        Destination = gReplaySaveBuffer[0];
         ReadsHeader = kTrue;
         ReadData(Destination, 0x290);
         break;

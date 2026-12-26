@@ -13,9 +13,9 @@
 #include "ui/overlaycolours.h"
 #include "ai/riderscore.h"
 #include "math/eamath.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldline.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 
 t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
@@ -69,7 +69,7 @@ static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vecto
         : "=m"(result)
         : "r"(&m), "o"(v));
 }
-// Three angles, a turn in 0x4000 parts (the same record as _Unknown/tu_001EC068's).
+// Three angles, a turn in 0x4000 parts (the same record as animation/boardermodel's).
 struct tUnknownPoseAngles {
     short X, Y, Z;
 };
@@ -84,6 +84,7 @@ static inline t3Vector anglesOf(const tUnknownPoseAngles* pose)
 
 INCLUDE_ASM("ai/boarderground", leaveGround__8cBoarder);
 #ifdef SKIP_ASM
+// Into the air: with what the prewind has if he was about to jump, or else just off the edge.
 void cBoarder::leaveGround()
 {
     setMotionState(MS_Air);
@@ -180,7 +181,7 @@ bool cBoarder::updateGround()
         HitType = static_cast<eHitType>(3);
         return false;
     }
-    ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
+    ASSERT(static_cast<unsigned int>(info.Stype) < eST_Num);
     if (SurfaceType != info.Stype) {
         SurfaceType = info.Stype;
         SurfaceChanged = 0x80000001;
@@ -453,7 +454,7 @@ bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
     cRiderAnim* player = RiderAnim;
     if (isClipType(player->CurrentAnimID, kAnimCategory_Tweak) ||
         isClipType(player->CurrentAnimID, kAnimCategory_Grab)) {
-        if (!player->isCurrentAnimEventSet(1)) {
+        if (!player->isCurrentAnimEventSet(kClipPoint_Event3)) {
             return false;
         }
     }

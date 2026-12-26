@@ -8,7 +8,7 @@
 // an interface header too).
 #pragma interface
 
-#include "intersect/surfpropcache.h"
+#include "util/surfprop.h"
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
 #include "math/matrix.h"

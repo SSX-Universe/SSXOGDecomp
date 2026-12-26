@@ -98,8 +98,27 @@ enum tTrickInputs { kTrickInputs0 }; // the table of kTrickInputs a rider's tric
 // The options screen's "Controller 1P" and "Controller 2P".
 enum tControllerSetup { kControllerSetupNone = -1, kControllerSetup0 };
 enum tRiderTexture { kRiderTextureNone = -1, kRiderTexture0 };
-enum tRiderModel { kRiderModelNone = -1, kRiderModel0 };
-// The riders' blood types, after the texts of the rider's details (kBloodTypeNames in _Unknown/tu_00177900).
+enum tRiderModel {
+    kRiderModelNone = -1,
+    // The heads (HeadModelId; descriptive names): each rider has two.
+    kHead_Hiro = 0,
+    kHead_Kaori = 1,
+    kHead_Jurgen = 2,
+    kHead_Mac = 3,
+    kHead_Moby = 4,
+    kHead_Zoe = 5,
+    kHead_JP = 6,
+    kHead_Elise = 7,
+    kHead_Hiro2 = 8,
+    kHead_Kaori2 = 9,
+    kHead_Jurgen2 = 10,
+    kHead_Mac2 = 11,
+    kHead_Moby2 = 12,
+    kHead_Zoe2 = 13,
+    kHead_JP2 = 14,
+    kHead_Elise2 = 15
+};
+// The riders' blood types, after the texts of the rider's details (kBloodTypeNames in fe/fe3dtrackselectscreen).
 enum tBloodType {
     kBloodType_APlus = 0,
     kBloodType_BPlus = 1,
@@ -467,13 +486,13 @@ struct tTableOptions {
     /* 0x738 */ int Widescreen;
     /* 0x73C */ int SplitHorizontal;
     /* 0x740 */ int PadConfigs[4];
-    /* 0x750 */ char Unknown750[8];
-    /* 0x758 */ int Unknown758; // cGameData::Unknown0758: saved settings that have 0 here are not taken
+    /* 0x750 */ int Unknown750[2]; // cGameData::Unknown0754
+    /* 0x758 */ int AutoLoad; // cGameData::AutoLoad: saved settings that have 0 here are not taken
     /* 0x75C */ int HUDDetail; // cGameData::HUDDetail
     /* 0x760 */ float Brightness; // 0.5 for normal
     /* 0x764 */ char Unknown764[0x126C - 0x764];
     /* 0x126C */ int Checksum; // of a saved file, with 0 here
-    /* 0x1270 */ int Unknown1270;
+    /* 0x1270 */ int SaveVersion; // cGameData::SaveVersion
 };
 
 // The part of the table from 0x714 (descriptive name; 0x5C bytes, to the course records).

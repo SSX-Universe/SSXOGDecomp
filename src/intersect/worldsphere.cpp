@@ -39,6 +39,7 @@ cWorldSphere::cWorldSphere(const t4Vector& center, float radius)
 
 INCLUDE_ASM("intersect/worldsphere", Transform__12cWorldSphereRC8t4Matrix);
 #ifdef SKIP_ASM
+// Moves the test into another space, an instance's own.
 void cWorldSphere::Transform(const t4Matrix& matrix)
 {
     cen = matrix * origCen;
@@ -48,6 +49,7 @@ void cWorldSphere::Transform(const t4Matrix& matrix)
 
 INCLUDE_ASM("intersect/worldsphere", UnTransform__12cWorldSphere);
 #ifdef SKIP_ASM
+// Goes back to the space of the course.
 void cWorldSphere::UnTransform()
 {
     cen = origCen;
@@ -57,6 +59,8 @@ void cWorldSphere::UnTransform()
 
 INCLUDE_ASM("intersect/worldsphere", IsTriInt__C12cWorldSphereRC8t4VectorT1T1T1R8t4VectorT5Rf);
 #ifdef SKIP_ASM
+// Tests the sphere against a triangle: its centre has to be over the triangle and closer to the plane than the
+// radius. param is how deep it is.
 bool cWorldSphere::IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2,
                             const t4Vector& normal, t4Vector& point, t4Vector& hitNormal, float& param) const
 {
@@ -75,6 +79,7 @@ bool cWorldSphere::IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vect
 
 INCLUDE_ASM("intersect/worldsphere", Is2SidedTriInt__C12cWorldSphereRC8t4VectorT1T1T1R8t4VectorT5Rf);
 #ifdef SKIP_ASM
+// The same, with the normal turned to the side of the sphere's centre.
 bool cWorldSphere::Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2,
                                   const t4Vector& normal, t4Vector& point, t4Vector& hitNormal, float& param) const
 {
@@ -99,6 +104,7 @@ bool cWorldSphere::Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const 
 
 INCLUDE_ASM("intersect/worldsphere", IsSphTreeInt__C12cWorldSphereP12bxSphereTreeP8t4VectorT2Pf);
 #ifdef SKIP_ASM
+// Tests the sphere against a tree of spheres.
 bool cWorldSphere::IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* hitNormal, float* param) const
 {
     t4Vector offset;
@@ -113,6 +119,7 @@ bool cWorldSphere::IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* h
 
 INCLUDE_ASM("intersect/worldsphere", IsBoxInt__C12cWorldSphereRC8t3VectorT1P8t4VectorT3Pf);
 #ifdef SKIP_ASM
+// Tests the sphere against a box.
 bool cWorldSphere::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                             float* param) const
 {
@@ -122,6 +129,8 @@ bool cWorldSphere::IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector
 
 INCLUDE_ASM("intersect/worldsphere", GetIdealParam__C12cWorldSphere);
 #ifdef SKIP_ASM
+// The depth of the hit to look for: the sphere's size, so that the deepest hit is the closest to it. A test of low
+// precision takes the first hit.
 float cWorldSphere::GetIdealParam() const
 {
     if (Precision != 0) {
@@ -133,16 +142,16 @@ float cWorldSphere::GetIdealParam() const
 
 // This file's copies of two inline virtual functions of cWorldIntersectType, as functions of their own (as
 // intersect/worldboarder has the first): the empty slot 9 and slot 4, which returns false.
-INCLUDE_ASM("intersect/worldsphere", func_002240F0__12cWorldSphere);
+INCLUDE_ASM("intersect/worldsphere", copyOfIntersectSubPatch__12cWorldSphere);
 #ifdef SKIP_ASM
-void cWorldSphere::func_002240F0()
+void cWorldSphere::copyOfIntersectSubPatch()
 {
 }
 #endif
 
-INCLUDE_ASM("intersect/worldsphere", func_002240F8__12cWorldSphereRC8t4Vectorf);
+INCLUDE_ASM("intersect/worldsphere", copyOfIsIgnored__12cWorldSphereRC8t4Vectorf);
 #ifdef SKIP_ASM
-bool cWorldSphere::func_002240F8(const t4Vector& normal, float t)
+bool cWorldSphere::copyOfIsIgnored(const t4Vector& normal, float t)
 {
     return false;
 }

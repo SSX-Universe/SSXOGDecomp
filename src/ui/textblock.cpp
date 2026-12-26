@@ -205,7 +205,8 @@ int cTextBlock::addText(const unsigned short* text)
 
 INCLUDE_ASM("ui/textblock", addText__10cTextBlockPCc);
 #ifdef SKIP_ASM
-// Sets the text from a string of bytes; the copy has no room for the terminator.
+// Adds a string of bytes. A bug of retail's: the copy has room for the characters only, and widenText writes the 0 that
+// ends it behind the block.
 int cTextBlock::addText(const char* text)
 {
     int length = libc__strlen(text);

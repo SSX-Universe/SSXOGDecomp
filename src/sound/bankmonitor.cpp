@@ -396,7 +396,7 @@ int cBankMonitor::FindFreeInstance(int SkipCount)
             return i;
         }
     }
-    SoundSys->Unknown_2(0, "0", "source/sound/newsound/bankmonitor.cpp", 553);
+    SoundSys->SndAssert(0, "0", "source/sound/newsound/bankmonitor.cpp", 553);
     return -1;
 }
 #endif
@@ -634,4 +634,11 @@ void bankMonitorFreeBlock(void* block)
 #ifdef SKIP_ASM
 // The unit's small variables.
 float gSfxVolumeScale = 1.0f;
+#endif
+
+INCLUDE_ASM("sound/bankmonitor", printCompiledOut__FPce);
+#ifdef SKIP_ASM
+void printCompiledOut(char* format, ...)
+{
+}
 #endif

@@ -21,7 +21,7 @@
 #include "render/2drender.h"
 #include "render/ps2graphicsman.h"
 #include "ui/textblock.h"
-#include "_Unknown/tu_001EC068.h"
+#include "animation/boardermodel.h"
 #include "path/pathsys.h"
 #include "ai/riderplayer.h"
 #include "ai/ai.h"

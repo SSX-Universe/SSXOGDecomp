@@ -34,7 +34,7 @@ int cModelNameList::fill()
     for (int i = 0; i < 11; i++) {
         libc__strcpy_newlib_(Entries[NumEntries].Name, gVenueRecords[i].ShortName);
         sprintf(Entries[NumEntries].Path, "data/models/%s.big", gVenueRecords[i].ModelFile);
-        Entries[NumEntries].Unknown80 = gVenueRecords[i].Id;
+        Entries[NumEntries].Venue = gVenueRecords[i].Id;
         NumEntries++;
     }
     return 1;
@@ -90,7 +90,7 @@ INCLUDE_ASM("util/modelnamelist", findId__14cModelNameListi);
 int cModelNameList::findId(int value)
 {
     for (int i = 0; i < NumEntries; i++) {
-        if (Entries[i].Unknown80 == value) {
+        if (Entries[i].Venue == value) {
             return i;
         }
     }
@@ -103,7 +103,7 @@ INCLUDE_ASM("util/modelnamelist", getEntryId__14cModelNameListi);
 // The id of an entry, at most 11.
 int cModelNameList::getEntryId(int index)
 {
-    int id = Entries[index].Unknown80;
+    int id = Entries[index].Venue;
     if (id >= 12) {
         id = 11;
     }

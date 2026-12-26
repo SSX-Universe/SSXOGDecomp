@@ -2,22 +2,6 @@
 
 #ifdef SKIP_ASM
 #include "snd_mix.h"
-
-// A delay line of the software effect (0x24 bytes).
-struct SNDFXDELAY {
-    /* 0x00 */ int inpos; // frames left before each position wraps
-    /* 0x04 */ int outpos;
-    /* 0x08 */ int size;
-    /* 0x0C */ char Unknown0C[0x18];
-};
-
-extern int D_002A3348[3];         // the delay lines of each stage
-extern SNDFXDELAY D_002A31B8[];
-
-extern "C" {
-void MIXI_combfilter(SNDFXDELAY* delay, int frames, const int* src, int* dest);
-void MIXI_addbuffer(int frames, const int* src, int* dest); // adds
-}
 #endif
 
 INCLUDE_ASM("snd/mix/smixer", SNDMIXI_volramp);
@@ -362,8 +346,8 @@ INCLUDE_ASM("snd/mix/smixer", MIXI_clearfx);
 // Clears the effect send.
 extern "C" void MIXI_clearfx(void)
 {
-    D_002A1CC0.idle = 2000;
-    SNDI_memclear(D_002A1CC0.bus[0], sizeof(D_002A1CC0.bus[0]));
+    sndfx.idle = 2000;
+    SNDI_memclear(sndfx.bus[0], sizeof(sndfx.bus[0]));
 }
 #endif
 
@@ -379,30 +363,30 @@ extern "C" void MIXI_rundelay(int frames)
     int i;
     int line;
 
-    D_002A1CC0.idle++;
-    src = D_002A1CC0.bus[0];
-    dest = D_002A1CC0.bus[0];
+    sndfx.idle++;
+    src = sndfx.bus[0];
+    dest = sndfx.bus[0];
     line = 0;
-    if (D_002A1CC0.idle >= 2000) {
+    if (sndfx.idle >= 2000) {
         return;
     }
     for (stage = 0; stage < 3; stage++) {
-        for (i = 0; i < D_002A3348[stage]; line++, i++) {
+        for (i = 0; i < sndfxnumdelays[stage]; line++, i++) {
             if (stage == 1) {
                 if (i == 0) {
-                    dest = D_002A1CC0.bus[1];
+                    dest = sndfx.bus[1];
                 } else if (i == 1) {
-                    src = D_002A1CC0.bus[1];
+                    src = sndfx.bus[1];
                 }
             } else if (stage == 2) {
                 if (i == 0) {
-                    src = D_002A1CC0.bus[0];
-                    dest = D_002A1CC0.bus[2];
+                    src = sndfx.bus[0];
+                    dest = sndfx.bus[2];
                 } else if (i == 1) {
-                    src = D_002A1CC0.bus[2];
+                    src = sndfx.bus[2];
                 }
             }
-            SNDFXDELAY* delay = &D_002A31B8[line];
+            SNDFXDELAY* delay = &sndfxdelaylines[line];
             int left = frames;
 
             while (left > 0) {
@@ -425,15 +409,15 @@ extern "C" void MIXI_rundelay(int frames)
         }
     }
     for (i = 0; i < sndmix.mc.numoutputs; i++) {
-        if ((i & 1) && D_002A3348[1] != 0) {
-            MIXI_addbuffer(frames, D_002A1CC0.bus[2], sndmix.pmixbuf[i]);
-        } else if (D_002A3348[2] != 0) {
-            MIXI_addbuffer(frames, D_002A1CC0.bus[1], sndmix.pmixbuf[i]);
+        if ((i & 1) && sndfxnumdelays[1] != 0) {
+            MIXI_addbuffer(frames, sndfx.bus[2], sndmix.pmixbuf[i]);
+        } else if (sndfxnumdelays[2] != 0) {
+            MIXI_addbuffer(frames, sndfx.bus[1], sndmix.pmixbuf[i]);
         } else {
-            MIXI_addbuffer(frames, D_002A1CC0.bus[0], sndmix.pmixbuf[i]);
+            MIXI_addbuffer(frames, sndfx.bus[0], sndmix.pmixbuf[i]);
         }
     }
-    SNDI_memclear(D_002A1CC0.bus[0], frames * 4);
+    SNDI_memclear(sndfx.bus[0], frames * 4);
 }
 #endif
 
@@ -443,8 +427,8 @@ INCLUDE_ASM("snd/mix/smixer", MIXI_fxsend);
 extern "C" void MIXI_fxsend(SNDMIXVOICE* psmv, int frames, short* src, int offset)
 {
     if (psmv->fxgain != 0.0f) {
-        sndmix.mix(frames, src, &D_002A1CC0.bus[0][offset], psmv->fxgain);
-        D_002A1CC0.idle = 0;
+        sndmix.mix(frames, src, &sndfx.bus[0][offset], psmv->fxgain);
+        sndfx.idle = 0;
     }
 }
 #endif
@@ -463,9 +447,9 @@ extern "C" void MIX_setfxlevel(int voice, float level)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_002A3348[3] = { 0 };
+int sndfxnumdelays[3] = { 0 };
 
 SNDMIXSTATE sndmix = { 0 };
 
-SNDFXSEND D_002A1CC0 = { 0 };
+SNDFXSEND sndfx = { 0 };
 #endif

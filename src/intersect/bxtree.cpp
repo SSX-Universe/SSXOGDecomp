@@ -11,8 +11,6 @@
 #include "render/ps2graphicsman.h"
 #include "render/graphicsman.h"
 
-// This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
-// application to a cPS2GraphicsMan. Only what this file calls is declared.
 #endif
 
 INCLUDE_ASM("intersect/bxtree", assertTrue__Fb);
@@ -87,18 +85,20 @@ int bxSphereTree::Load(unsigned char* data, int treeID)
 
 INCLUDE_ASM("intersect/bxtree", IsRiderTreeCollision__12bxSphereTreePC18cBoarderSphereTreeR8t4VectorT2);
 #ifdef SKIP_ASM
-bool bxSphereTree::IsRiderTreeCollision(const cBoarderSphereTree* rider, t4Vector& hitPos, t4Vector& hitNorm)
+// Whether a boarder touches the tree: his bounding sphere has to, and then one of his collision spheres. overlap gets
+// the way out of the tree, as long as the spheres overlap, and ipos the point of contact.
+bool bxSphereTree::IsRiderTreeCollision(const cBoarderSphereTree* rider, t4Vector& overlap, t4Vector& ipos)
 {
     decompressTree();
     ASSERT(treeInfo->bitTree != 0);
-    if (!isSphereCollision(rider->boundCen, rider->boundRad, transCenter, 0, 0, hitPos, hitNorm)) {
+    if (!isSphereCollision(rider->boundCen, rider->boundRad, transCenter, 0, 0, overlap, ipos)) {
         return false;
     }
     if (rider->Count == 0) {
         return true;
     }
     for (int i = 0; i < rider->Count; i++) {
-        if (isSphereCollision(rider->Spheres[i].Center, rider->Spheres[i].Radius, transCenter, 0, 0, hitPos, hitNorm)) {
+        if (isSphereCollision(rider->Spheres[i].Center, rider->Spheres[i].Radius, transCenter, 0, 0, overlap, ipos)) {
             return true;
         }
     }
@@ -110,16 +110,16 @@ INCLUDE_ASM("intersect/bxtree", Is2SidedTriCollision__12bxSphereTreeRC8t4VectorT
 #ifdef SKIP_ASM
 // IsTriCollision against the side of the triangle the tree's centre is on.
 bool bxSphereTree::Is2SidedTriCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c,
-                                        const t4Vector& normal, t4Vector& hitPos, t4Vector& hitNorm)
+                                        const t4Vector& normal, t4Vector& overlap, t4Vector& ipos)
 {
     float dist = normal * (transCenter - a);
     if (GetRadius() < EA::Math::fAbs(dist)) {
         return false;
     }
     if (dist < 0.0f) {
-        return IsTriCollision(a, b, c, -normal, hitPos, hitNorm);
+        return IsTriCollision(a, b, c, -normal, overlap, ipos);
     }
-    return IsTriCollision(a, b, c, normal, hitPos, hitNorm);
+    return IsTriCollision(a, b, c, normal, overlap, ipos);
 }
 #endif
 

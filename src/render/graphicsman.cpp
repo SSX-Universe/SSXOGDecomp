@@ -204,7 +204,7 @@ int cGraphicsMan::AddLockedFrameTexture(int width, int height, int one)
 }
 #endif
 
-INCLUDE_ASM("render/graphicsman", RenderModel__12cGraphicsManP14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
+INCLUDE_ASM("render/graphicsman", RenderModel__12cGraphicsManP13tMdrModelFileP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
 #ifdef SKIP_ASM
 // Adds a matrix to the packet at *at (descriptive name).
 static inline void addMatrix(unsigned long** at, const tDrawMatrix& matrix)
@@ -278,7 +278,7 @@ static inline t4Matrix scaleRows(const t4Matrix& m, const t4Vector& scale)
 // Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
 // mesh's packet, and queues the packet behind the mesh's net matrix and the lighting matrices. The names in the
 // symbol are guesses: matrix is the lighting matrices and arg the address of a matrix for each mesh (or 0).
-void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+void cGraphicsMan::RenderModel(tMdrModelFile* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                                    const t4Matrix* matrix, int arg, const t2Vector* offsets)
 {
     if (model->Flags & 1) {
@@ -286,7 +286,7 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
     }
     tDrawMatrix rows;
     ASSERT(gPS2GraphicsMan.State.Shader == 5);
-    tUVScrollMesh** meshes; // declared here: its place on the stack is before world's
+    tMdrMesh** meshes; // declared here: its place on the stack is before world's
     cPS2DrawStateMan* world = gPS2GraphicsMan.mDrawStateMan;
     gPS2GraphicsMan.SetBlendMode(3, 1);
     unsigned long** vifPtr = &gPS2GraphicsMan.VifPtr;
@@ -295,7 +295,7 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
     const t4Matrix* own = reinterpret_cast<const t4Matrix*>(arg);
     meshes = model->Meshes;
     for (int i = 0; i < model->NumMeshes; meshes++, i++) {
-        tUVScrollMesh* mesh = *meshes;
+        tMdrMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
         gPS2GraphicsMan.SetTexture(material->Texture, 1);
         int flags = material->Flags;
@@ -309,7 +309,7 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
             gPS2GraphicsMan.SetAlphaSort(0, 0);
         }
         if (offsets) {
-            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->UVWords);
+            unsigned long* words = reinterpret_cast<unsigned long*>(mesh->ChainEnd);
             *words++ = 0x3000000005000001UL;
             *words++ = static_cast<long>(EA::Math::floatToInt(offset[i * 2] * 4096.0f)) |
                        (static_cast<long>(EA::Math::floatToInt(offset[i * 2 + 1] * 4096.0f)) << 32);
@@ -355,7 +355,7 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
         *(*vifPtr)++ = lit[13];
         *(*vifPtr)++ = lit[14];
         *(*vifPtr)++ = lit[15];
-        *(*vifPtr)++ = static_cast<unsigned long>(mesh->Packet) << 32 | 0x50000000;
+        *(*vifPtr)++ = static_cast<unsigned long>(mesh->Chain) << 32 | 0x50000000;
         *(*vifPtr)++ = 0;
         unsigned long* packet = *vifPtr;
         *vifPtr = packet + 2;
@@ -366,11 +366,11 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
 
 #endif
 
-INCLUDE_ASM("render/graphicsman", RenderModel__12cGraphicsManP14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
+INCLUDE_ASM("render/graphicsman", RenderModel__12cGraphicsManP13tMdrModelFileP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
 #ifdef SKIP_ASM
 // Tricky's RenderModel for a model whose meshes each have a rotation and an offset of their own: each is scaled by
 // the model's scale and queued for the world's microprogram with the two lighting matrices.
-void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position,
+void cGraphicsMan::RenderModel(tMdrModelFile* model, tWorldMaterial* materials, const t4Vector* position,
                                    tLightMats* lights, t4Matrix** rotations, t4Vector* offsets)
 {
     ASSERT(rotations);
@@ -379,14 +379,14 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
     }
     tDrawMatrix rows;
     ASSERT(gPS2GraphicsMan.State.Shader == 5);
-    tUVScrollMesh** meshes; // declared here: its place on the stack is before world's
+    tMdrMesh** meshes; // declared here: its place on the stack is before world's
     cPS2DrawStateMan* world = gPS2GraphicsMan.mDrawStateMan;
     gPS2GraphicsMan.SetBlendMode(3, 1);
     unsigned long** vifPtr = &gPS2GraphicsMan.VifPtr;
     t3Vector scale = model->Scale;
     meshes = model->Meshes;
     for (int i = 0; i < model->NumMeshes; meshes++, i++) {
-        tUVScrollMesh* mesh = *meshes;
+        tMdrMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
         gPS2GraphicsMan.SetTexture(material->Texture, 1);
         int flags = material->Flags;
@@ -434,7 +434,7 @@ void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials,
         *(*vifPtr)++ = lit[13];
         *(*vifPtr)++ = lit[14];
         *(*vifPtr)++ = lit[15];
-        *(*vifPtr)++ = static_cast<unsigned long>(mesh->Packet) << 32 | 0x50000000;
+        *(*vifPtr)++ = static_cast<unsigned long>(mesh->Chain) << 32 | 0x50000000;
         *(*vifPtr)++ = 0;
         unsigned long* packet = *vifPtr;
         *vifPtr = packet + 2;

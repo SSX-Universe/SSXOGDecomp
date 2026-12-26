@@ -5,17 +5,6 @@
 #include "camera/camera.h"
 #include "sound/asyncsys.h"
 
-// The two halves of a camera's record as this game lays them out (descriptive names): each half keeps a pointer
-// to its own start.
-struct tCamDataView {
-    /* 0x000 */ char Unknown000[0x118];
-    /* 0x118 */ tCamDataView* Values;
-    /* 0x11C */ char Look[0x44];
-};
-struct tCamLookView {
-    /* 0x00 */ char Unknown00[0x44];
-    /* 0x44 */ tCamLookView* Values;
-};
 #endif
 
 // SSX Tricky's CamCamera (the camera of a name). Descriptive file name (the real one isn't known).
@@ -23,27 +12,29 @@ INCLUDE_ASM("camera/camcamera", __9CamCameraPCcPPvT2);
 #ifdef SKIP_ASM
 CamCamera::CamCamera(const char* name, void** file, void** fallback)
 {
-    Data = static_cast<tCamDataPair*>(find(name, file, fallback, 0));
+    Data = static_cast<tCamDataPair*>(find(name, file, fallback, kCamRecord_Camera));
 }
 #endif
 
 INCLUDE_ASM("camera/camcamera", getPosition__9CamCamera);
 #ifdef SKIP_ASM
+// The half that says where the camera is.
 tCamData* CamCamera::getPosition()
 {
-    tCamDataView* data = reinterpret_cast<tCamDataView*>(Data);
-    data->Values = data;
-    return reinterpret_cast<tCamData*>(data);
+    tCamDataPair* data = Data;
+    data->Values = &data->OwnValues;
+    return data;
 }
 #endif
 
 INCLUDE_ASM("camera/camcamera", getLook__9CamCamera);
 #ifdef SKIP_ASM
+// The half that says where the camera looks.
 tCamLook* CamCamera::getLook()
 {
-    tCamLookView* look = reinterpret_cast<tCamLookView*>(reinterpret_cast<tCamDataView*>(Data)->Look);
-    look->Values = look;
-    return reinterpret_cast<tCamLook*>(look);
+    tCamLook* look = &Data->Look;
+    look->Values = &look->OwnValues;
+    return look;
 }
 #endif
 

@@ -57,6 +57,7 @@ cSoundSys::cSoundSys()
 
 INCLUDE_ASM("sound/soundsys", _$_9cSoundSys);
 #ifdef SKIP_ASM
+// Shuts the sound library down.
 cSoundSys::~cSoundSys()
 {
     SNDSYS_restore();

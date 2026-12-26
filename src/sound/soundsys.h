@@ -51,7 +51,7 @@ public:
     virtual ~cSoundSys();
     // The assertion handler: sound/musicsys calls it with the test's result, its text
     // ("FILE_size(filename) <= MAXMPFSIZE"), the source file and the line. (Unnamed.)
-    virtual void Unknown_2(int passed, const char* test, const char* file, int line) = 0;
+    virtual void SndAssert(int passed, const char* test, const char* file, int line) = 0;
     virtual unsigned int SndRand() = 0;
 
     /* 0x00000 */ char mHeap[0x32000]; // the sound library's heap (descriptive name)

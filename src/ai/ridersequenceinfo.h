@@ -25,10 +25,10 @@ enum tAIAnimCategoryID {
 
 // The riders' animation sequences, by id: rows of gRiderSequenceInfo and what cRiderAnim::play is given. The scenes' names
 // are the disc's (data/camera/aninames.cam lists these numbers); the others are SSX Tricky's, whose clips stand in the same
-// order. 68 is the cheer after a landing with much boost; it and 237-276 and 401-420 have no known names.
+// order. Descriptive names: GateLaunch, Cheer, Finish and Lesson.
 enum tAIAnimID {
     // The start.
-    kAID_G_GATESTART = 0, kAID_G_GATE2BASE = 2, kAID_SG_FREERIDEGU = 3,
+    kAID_G_GATESTART = 0, kAID_GateLaunch = 1, kAID_G_GATE2BASE = 2, kAID_SG_FREERIDEGU = 3,
     // The start gate scenes (aninames.cam).
     kAID_StartGateIntoReady = 4, kAID_StartGateReadyCycle = 5, kAID_StartGateArmsCrossed = 6,
     kAID_StartGateCrouching = 7, kAID_StartGateEasyRock = 8, kAID_StartGateHandsBehindBack = 9,
@@ -53,7 +53,7 @@ enum tAIAnimID {
     kAID_R_BOBBLESM = 60, kAID_R_BOBBLEM = 61, kAID_R_BOBBLEL = 62,
     // Landing, on top of the other sequence.
     kAID_L_ARMS = 63, kAID_L_TS = 64, kAID_L_HS = 65, kAID_R_HEADCHECKTS = 66, kAID_R_HEADCHECKHS = 67,
-    kAID_A_LANDBOBBLE = 69,
+    kAID_Cheer = 68, kAID_A_LANDBOBBLE = 69,
     // Jumps.
     kAID_J_PWDFWD = 70, kAID_J_TAKEOFF = 71, kAID_J_TAKEOFFFLIPBWD = 72, kAID_J_TAKEOFFFLIPFWD = 73,
     kAID_J_TAKEOFFMISTYBS = 74, kAID_J_TAKEOFFMISTYFS = 75, kAID_J_TAKEOFFRODEOBS = 76, kAID_J_TAKEOFFRODEOFS = 77,
@@ -104,8 +104,18 @@ enum tAIAnimID {
     kAID_TW_SKUNK = 227, kAID_TW_SLOBAIR = 228, kAID_TW_SPAGHETTI = 229, kAID_TW_STALEFISH = 230,
     kAID_TW_STALEMASKY = 231, kAID_TW_STIFFY = 232, kAID_TW_SWISSCHEESE = 233, kAID_TW_TAILGRAB = 234,
     kAID_TW_EXPERIMENT = 235,
-    // The finish; 237 to 276, the scenes at the finish, have no names.
+    // The finish: a pose for each of kFinishClips (ai/control/finishlinecontrol), the way into it and the part he repeats.
     kAID_R_CRUISE2FINISH = 236,
+    kAID_Finish0To = 237, kAID_Finish0Hold = 238, kAID_Finish1To = 239, kAID_Finish1Hold = 240,
+    kAID_Finish2To = 241, kAID_Finish2Hold = 242, kAID_Finish3To = 243, kAID_Finish3Hold = 244,
+    kAID_Finish4To = 245, kAID_Finish4Hold = 246, kAID_Finish5To = 247, kAID_Finish5Hold = 248,
+    kAID_Finish6To = 249, kAID_Finish6Hold = 250, kAID_Finish7To = 251, kAID_Finish7Hold = 252,
+    kAID_Finish8To = 253, kAID_Finish8Hold = 254, kAID_Finish9To = 255, kAID_Finish9Hold = 256,
+    kAID_Finish10To = 257, kAID_Finish10Hold = 258, kAID_Finish11To = 259, kAID_Finish11Hold = 260,
+    kAID_Finish12To = 261, kAID_Finish12Hold = 262, kAID_Finish13To = 263, kAID_Finish13Hold = 264,
+    kAID_Finish14To = 265, kAID_Finish14Hold = 266, kAID_Finish15To = 267, kAID_Finish15Hold = 268,
+    kAID_Finish16To = 269, kAID_Finish16Hold = 270, kAID_Finish17To = 271, kAID_Finish17Hold = 272,
+    kAID_Finish18To = 273, kAID_Finish18Hold = 274, kAID_Finish19To = 275, kAID_Finish19Hold = 276,
     // The riders' own scenes (aninames.cam): Fe in the menus, Sg at the start gate, Flc and Fld at the finish.
     kAID_EliseFeBeautiful = 277, kAID_EliseFeLoveMe = 278, kAID_EliseFePerfect = 279,
     kAID_EliseFeBeautifulSway = 280, kAID_EliseFeLoveMeSway = 281, kAID_EliseFePerfectSway = 282,
@@ -142,8 +152,55 @@ enum tAIAnimID {
     kAID_ZoeFeGirlsKickButtSway = 388, kAID_ZoeFePickMeSway = 389, kAID_ZoeFeYouRockSway = 390,
     kAID_ZoeBigFinish = 391, kAID_ZoeFlcLookWho = 392, kAID_ZoeFlcOhYeahBaby = 393, kAID_ZoeFlcWooHoo = 394,
     kAID_ZoeFldOhNo = 395, kAID_ZoeFldTotallySucks = 396, kAID_ZoeFldWontHappen = 397, kAID_ZoeSgOkClass = 398,
-    kAID_ZoeSgCompetition = 399, kAID_ZoeSgLetsGetIt = 400, kAID_None = 422,
+    kAID_ZoeSgCompetition = 399, kAID_ZoeSgLetsGetIt = 400,
+    // The lessons (main/lessonman).
+    kAID_MacLessonFinish2 = 401, kAID_MacLessonFinish1 = 402, kAID_MacLessonIntro1 = 403,
+    kAID_MacLessonFinish3 = 404, kAID_MacLessonIntro2 = 405,
+    kAID_JPLessonIntro1 = 406, kAID_JPLessonIntro2 = 407, kAID_JPLessonFinish1 = 408,
+    kAID_JPLessonFinish2 = 409, kAID_JPLessonFinish3 = 410,
+    kAID_JurgenLessonIntro1 = 411, kAID_JurgenLessonIntro2 = 412, kAID_JurgenLessonFinish1 = 413,
+    kAID_JurgenLessonFinish2 = 414, kAID_JurgenLessonFinish3 = 415,
+    kAID_MobyLessonIntro1 = 416, kAID_MobyLessonIntro2 = 417, kAID_MobyLessonFinish1 = 418,
+    kAID_MobyLessonFinish2 = 419, kAID_MobyLessonFinish3 = 420,
+    kAID_None = 422,
 };
+
+// Where in its clip a sequence starts (cRiderAnim::play's last argument) or stops (three bits of Flags; 0 there is no
+// stop). Descriptive names; the events are tSequenceFrames::EventFrames.
+enum tClipPoint {
+    kClipPoint_None = 0,
+    kClipPoint_Event3 = 1,
+    kClipPoint_Event4 = 2,
+    kClipPoint_Event5 = 3,
+    kClipPoint_Event6 = 4,
+    kClipPoint_Start = 5,
+    kClipPoint_End = 6,
+    kClipPoint_Event1 = 7
+};
+
+// tRiderSequenceInfo::Flags (descriptive names). Without a fade the sequence replaces the others at once.
+enum tSequenceFlags {
+    kSequence_HasUpdateRule = 0x1, // its cSequenceUpdate moves it, not the time
+    kSequence_Loops = 0x8,
+    kSequence_HoldShift = 4, // the tClipPoint it stops at
+    kSequence_HoldMask = 7,
+    kSequence_HoldsEnd = kClipPoint_End << kSequence_HoldShift,
+    kSequence_HoldsEvent1 = kClipPoint_Event1 << kSequence_HoldShift,
+    kSequence_FadeShift = 7,
+    kSequence_FadeMask = 3,
+    kSequence_FadesIfFree = 1 << kSequence_FadeShift, // is not played while another one can't be faded out
+    kSequence_Fades = 2 << kSequence_FadeShift
+};
+
+// The joints that a sequence on top of another moves (cAnimPlayer::GraftingMask); descriptive names, by the sequences that
+// they are for.
+enum tJointMask {
+    kJoints_HeadCheck = 0x238, // 3, 4 (the head), 5 and 9
+    kJoints_LandBobble = 0x1DC0, // the arms without 5 and 9, where they start
+    kJoints_Arms = 0x1FE0,
+    kJoints_UpperBody = 0x1FFE
+};
+#define ALL_JOINTS 0xFFFFFFFF
 
 // A row of kPlayerClipCodes. An enum: retail loads it across stores of ints (descriptive name).
 enum tAIAnimClipID { kAnimClip_None = -1 };
@@ -153,10 +210,10 @@ enum tAIAnimClipID { kAnimClip_None = -1 };
 struct tRiderSequenceInfo {
     /* 0x0 */ tAIAnimClipID Anim; // a row of kPlayerClipCodes (descriptive name)
     /* 0x4 */ tAIAnimCategoryID AnimCategory;
-    /* 0x8 */ unsigned int Flags; // descriptive name
+    /* 0x8 */ unsigned int Flags; // of tSequenceFlags (descriptive name)
 };
-// A record from its three numbers.
-#define RIDER_SEQUENCE(clip, category, flags) \
+// A record from its three numbers; the id only says which row it is.
+#define RIDER_SEQUENCE(id, clip, category, flags) \
     { static_cast<tAIAnimClipID>(clip), static_cast<tAIAnimCategoryID>(category), flags }
 extern const tRiderSequenceInfo gRiderSequenceInfo[];
 

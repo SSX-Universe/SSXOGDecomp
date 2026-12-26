@@ -6,19 +6,15 @@
 #include "render/ps2bezierman.h"
 #include "render/graphicsman.h"
 #include "render/bxshadow.h"
+#include "main/gametable.h"
 
 // The bones and the corners of the board that the shadow has to cover.
-extern const int D_002B6EA0[6];
+extern const int kShadowBones[6];
 extern const int kShadowBoardCorners[4];
 
 #define FLOAT_MAX 3.40282347e+38f
 
-// The settings object; only its first word, the rider count, is read here.
-struct tShadowSettings {
-    int Unknown000;
-    char Unknown004[0x278];
-};
-extern tShadowSettings gRoster;
+extern tRaceRoster gRoster;
 
 // The operators below are SSX 3's (t3vect's in the PSP build); retail has them in line here.
 static inline t3Vector operator-(const t3Vector& v) { return t3Vector(-v.Vector.X, -v.Vector.Y, -v.Vector.Z); }
@@ -96,7 +92,7 @@ void cPlayerShadow::CalculateShadowProjection(const t3Vector& pos, const t3Vecto
     t4Vector p;
     int i;
     for (i = 0; i < 6; i++) {
-        p = transform(mProjMat, getMatrixPosition(skelMatrices[D_002B6EA0[i]]));
+        p = transform(mProjMat, getMatrixPosition(skelMatrices[kShadowBones[i]]));
         if (p.x() < minX) {
             minX = p.x();
         }
@@ -228,7 +224,7 @@ INCLUDE_ASM("render/bxshadow", __13cPlayerShadow);
 cPlayerShadow::cPlayerShadow()
 {
     mLockTexture = -1;
-    if (gRoster.Unknown000 == 1) {
+    if (gRoster.NumPlayers == 1) {
         mShadowTexWidth = 0x100;
         mShadowTexHeight = 0x100;
     } else {
@@ -302,5 +298,5 @@ float shadowDotProduct(const t3Vector& a, const t3Vector& b)
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 const int kShadowBoardCorners[4] = { 0, 1, 2, 3 };
 
-const int D_002B6EA0[6] = { 4, 8, 12, 15, 18, 0 };
+const int kShadowBones[6] = { 4, 8, 12, 15, 18, 0 };
 #endif

@@ -30,10 +30,6 @@ static inline t4Vector getRowPosition(const t4Matrix& m)
 }
 
 // A rider as updateSpeed reads it (descriptive names; src/ai/boarder.h is still Tricky's layout).
-struct tPathModelEntry { // the course's table of models
-    tUVScrollModel* Model;
-    int Unknown04;
-};
 cAnimObjectNode& asAnimObject(cControllerNode& node);
 void clearLightMats(tLightMats* lights);
 struct tPathBoarder {
@@ -232,25 +228,18 @@ void cSplinePathNode::updateSpeed(t4Vector* direction)
 
 #ifdef SKIP_ASM
 // Descriptive names: the course's models and materials.
-static inline tUVScrollModel* courseModel(void* course, int index)
-{
-    return (*reinterpret_cast<tPathModelEntry**>(reinterpret_cast<char*>(course) + 0x18))[index].Model;
-}
-static inline tUVScrollModel* courseModel2(void* course, int index)
+static inline tMdrModelFile* courseModel(cCourseData* course, int index) { return course->Models[index].Model; }
+static inline tMdrModelFile* courseModel2(cCourseData* course, int index)
 {
     ASSERT(index >= 0);
-    return (*reinterpret_cast<tPathModelEntry**>(reinterpret_cast<char*>(course) + 0x18))[index].Model;
+    return course->Models[index].Model;
 }
-static inline tUVScrollModel* instanceModel(void* course, const void* instance)
+static inline tMdrModelFile* instanceModel(cCourseData* course, const tInstanceRecord* instance)
 {
     ASSERT(course);
-    return (*reinterpret_cast<tPathModelEntry**>(reinterpret_cast<char*>(course) +
-                                                 0x18))[*reinterpret_cast<const int*>(reinterpret_cast<const char*>(instance) + 0xCC)].Model;
+    return course->Models[instance->ModelIndex].Model;
 }
-static inline tWorldMaterial* courseMaterials(void* course)
-{
-    return *reinterpret_cast<tWorldMaterial**>(reinterpret_cast<char*>(course) + 0x20);
-}
+static inline tWorldMaterial* courseMaterials(cCourseData* course) { return course->Materials; }
 // Descriptive name: the translation set from a vector, element by element.
 static inline void putPosition(t4Matrix& m, const t4Vector& v)
 {
@@ -277,7 +266,7 @@ void cSplinePathNode::render()
         Path.draw(&PathColour);
     }
     int index = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(Instance) + 0xCC);
-    tUVScrollModel* model = courseModel(&gCourseData, index);
+    tMdrModelFile* model = courseModel(&gCourseData, index);
     for (int i = 0; i < NumPoses; i++) {
         t4Vector min = BoxMin + Poses[i].Position;
         t4Vector max = BoxMax + Poses[i].Position;

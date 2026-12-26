@@ -42,9 +42,9 @@ public:
     void appSetColour(const tRGB& colour); // bx/appman's copy of setColour
     void setColour(const tARGB& colour);
     // ui/textblock's copies of setColour and setColourValues.
-    void custScreenSetColour(const tARGB& colour); // _Unknown/tu_00177900's copy of setColour
+    void custScreenSetColour(const tARGB& colour); // fe/fe3dtrackselectscreen's copy of setColour
     void ScreenSetColour(const tRGB& colour); // fe/fe3dscreen's copy of setColour
-    void custScreenSetColour(float a, float r, float g, float b); // _Unknown/tu_00177900's copy of setColourValues
+    void custScreenSetColour(float a, float r, float g, float b); // fe/fe3dtrackselectscreen's copy of setColourValues
     void textBlockSetColour(const tARGB& colour);
     void textBlockSetColourValues(float a, float r, float g, float b);
     void drawLine(float x1, float y1, float x2, float y2); // a line

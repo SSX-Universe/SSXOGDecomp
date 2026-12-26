@@ -15,6 +15,7 @@
 
 INCLUDE_ASM("ai/cmpturn", calcTilt__9cComputerRC6t4vect);
 #ifdef SKIP_ASM
+// How far to tilt to land along a direction. A weak computer rider tilts too little.
 float cComputer::calcTilt(const t4vect& target)
 {
     const t4Vector& v = static_cast<const t4Vector&>(target);
@@ -29,6 +30,7 @@ float cComputer::calcTilt(const t4vect& target)
 
 INCLUDE_ASM("ai/cmpturn", calcTurn__9cComputerRC6t4vect);
 #ifdef SKIP_ASM
+// The stick that turns him to a place, -0.97 to 0.97 and nothing for little. A weak computer rider turns too little.
 float cComputer::calcTurn(const t4vect& target)
 {
     const t4Vector& v = static_cast<const t4Vector&>(target);

@@ -8,14 +8,7 @@
 #include "main/game.h"
 #include "sound/asyncsys.h"
 
-// The rider as these functions use it (src/ai/boarder.h is still SSX Tricky's layout).
-class cBoarder {
-public:
-    void putAt(const t4Vector& position, const t4Vector& arg2, float arg4, float arg5, int arg3);
-
-    /* 0x0000 */ char Unknown0000[0x6CF4];
-    /* 0x6CF4 */ cRiderAnim* RiderAnim; // its animation player
-};
+#include "ai/boarderhandler.h"
 
 #endif
 
@@ -24,7 +17,7 @@ INCLUDE_ASM("camera/camanimation", __12CamAnimationPCcPPvT2);
 #ifdef SKIP_ASM
 CamAnimation::CamAnimation(const char* name, void** file, void** fallback)
 {
-    Animations = static_cast<tCamAnimationList*>(find(name, file, fallback, 1));
+    Animations = static_cast<tCamAnimationList*>(find(name, file, fallback, kCamRecord_Anim));
 }
 #endif
 
@@ -32,17 +25,18 @@ INCLUDE_ASM("camera/camanimation", __12CamAnimationPCcT1PPvT3);
 #ifdef SKIP_ASM
 CamAnimation::CamAnimation(const char* name, const char* suffix, void** file, void** fallback)
 {
-    Animations = static_cast<tCamAnimationList*>(findOfNode(name, suffix, file, fallback, 1));
+    Animations = static_cast<tCamAnimationList*>(findOfNode(name, suffix, file, fallback, kCamRecord_Anim));
 }
 #endif
 
 INCLUDE_ASM("camera/camanimation", start__12CamAnimationibRC8t4Vectorf);
 #ifdef SKIP_ASM
-void CamAnimation::start(int rider, bool flag, const t4Vector& position, float value)
+// Starts the first animation of the list on a rider, and keeps his place for the actors that are held at one.
+void CamAnimation::start(int rider, bool isPlaced, const t4Vector& position, float angle)
 {
-    IsPlaced = static_cast<tBool>(static_cast<int>(flag));
+    IsPlaced = static_cast<tBool>(static_cast<int>(isPlaced));
     Position = position;
-    Angle = value;
+    Angle = angle;
     Index = 0;
     Rider = rider;
     cBoarder* boarder = gApplication.getGame()->getRider(rider);
@@ -50,7 +44,7 @@ void CamAnimation::start(int rider, bool flag, const t4Vector& position, float v
     if (animation) {
         if (boarder->RiderAnim) {
             IsPlaying = kTrue;
-            boarder->RiderAnim->play(animation, 0, 5);
+            boarder->RiderAnim->play(animation, 0, kClipPoint_Start);
         }
     } else {
         IsPlaying = kFalse;
@@ -60,6 +54,8 @@ void CamAnimation::start(int rider, bool flag, const t4Vector& position, float v
 
 INCLUDE_ASM("camera/camanimation", update__12CamAnimation);
 #ifdef SKIP_ASM
+// A frame: holds the rider at his place, and starts the next animation when one ends, from the first again after the
+// last.
 void CamAnimation::update()
 {
     cBoarder* boarder = gApplication.getGame()->getRider(Rider);
@@ -73,7 +69,7 @@ void CamAnimation::update()
             if (!Animations->Ids[Index]) {
                 Index = 0;
             }
-            boarder->RiderAnim->play(Animations->Ids[Index], 0, 5);
+            boarder->RiderAnim->play(Animations->Ids[Index], 0, kClipPoint_Start);
         }
     }
 }
@@ -81,6 +77,7 @@ void CamAnimation::update()
 
 INCLUDE_ASM("camera/camanimation", isDone__12CamAnimation);
 #ifdef SKIP_ASM
+// Whether the rider's animation has ended.
 bool CamAnimation::isDone()
 {
     cBoarder* boarder = gApplication.getGame()->getRider(Rider);

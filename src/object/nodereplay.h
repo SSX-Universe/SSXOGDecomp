@@ -6,7 +6,6 @@
 
 #include "common.h"
 #include "bx/bxobjnode.h"
-#include "ai/airefman.h"
 
 // The replay helpers the controller nodes share (unnamed, defined in replay/replay.cpp). Each takes the frame
 // twice. One declaration of each, here: scriptnode.h and railmannode.h both include this header.

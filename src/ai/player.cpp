@@ -62,6 +62,7 @@ float fCos(float angle); // the cosine
 
 INCLUDE_ASM("ai/player", __7cPlayerii);
 #ifdef SKIP_ASM
+// Takes a place in the replay for its cache and its highlights.
 cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 {
     if (gApplication.getGame()->Replay) {
@@ -77,6 +78,7 @@ cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 
 INCLUDE_ASM("ai/player", _$_7cPlayer);
 #ifdef SKIP_ASM
+// Gives its places in the replay back.
 cPlayer::~cPlayer()
 {
     if (ReplayCache) {
@@ -458,6 +460,7 @@ bool cPlayer::isEventAhead(int type, float ahead)
 
 INCLUDE_ASM("ai/player", rumbleOnHit__7cPlayerRC8t4VectorT1T1);
 #ifdef SKIP_ASM
+// Shakes the pad too, but not in a replay.
 void cPlayer::rumbleOnHit(const t4Vector& position, const t4Vector& a, const t4Vector& b)
 {
     Rider()->cBoarder::rumbleOnHit(position, a, b);
@@ -470,6 +473,7 @@ void cPlayer::rumbleOnHit(const t4Vector& position, const t4Vector& a, const t4V
 
 INCLUDE_ASM("ai/player", rumble__7cPlayerf);
 #ifdef SKIP_ASM
+// Shakes the pad, but not in a replay.
 void cPlayer::rumble(float amount)
 {
     cReplay* replay = getReplay();
@@ -481,6 +485,7 @@ void cPlayer::rumble(float amount)
 
 INCLUDE_ASM("ai/player", update__7cPlayer);
 #ifdef SKIP_ASM
+// The rider, and then the pad.
 void cPlayer::update()
 {
     Rider()->cBoarder::update();
@@ -493,6 +498,7 @@ void cPlayer::update()
 
 INCLUDE_ASM("ai/player", writeToReplayFrame__7cPlayerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cPlayer::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBoarderHandler::writeToReplayFrame(data);
@@ -505,6 +511,7 @@ void cPlayer::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/player", readFromReplayFrame__7cPlayerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cPlayer::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderHandler::readFromReplayFrame(data);
@@ -517,6 +524,7 @@ INCLUDE_ASM("ai/player", _GLOBAL_$I$__7cPlayerii);
 
 INCLUDE_ASM("ai/player", getHighlight__7cPlayeri);
 #ifdef SKIP_ASM
+// One of the player's highlights.
 cHighlight* cPlayer::getHighlight(int index)
 {
     if (Snapshots) {
@@ -528,6 +536,7 @@ cHighlight* cPlayer::getHighlight(int index)
 
 INCLUDE_ASM("ai/player", hasHighlight__7cPlayeri);
 #ifdef SKIP_ASM
+// Whether a highlight has been kept there.
 bool cPlayer::hasHighlight(int index)
 {
     if (Snapshots) {
@@ -540,6 +549,7 @@ bool cPlayer::hasHighlight(int index)
 
 INCLUDE_ASM("ai/player", clearHighlights__7cPlayer);
 #ifdef SKIP_ASM
+// Forgets the highlights.
 void cPlayer::clearHighlights()
 {
     if (Snapshots) {
@@ -550,6 +560,7 @@ void cPlayer::clearHighlights()
 
 INCLUDE_ASM("ai/player", endHighlight__7cPlayer);
 #ifdef SKIP_ASM
+// The highlight that is being kept ends here.
 void cPlayer::endHighlight()
 {
     if (Snapshots) {
@@ -560,6 +571,7 @@ void cPlayer::endHighlight()
 
 INCLUDE_ASM("ai/player", setTrickScore__7cPlayerf);
 #ifdef SKIP_ASM
+// Gives the highlight that is being kept the score of its trick.
 void cPlayer::setTrickScore(float value)
 {
     if (Snapshots) {
@@ -573,6 +585,7 @@ void cPlayer::setTrickScore(float value)
 
 INCLUDE_ASM("ai/player", beginHighlight__7cPlayer);
 #ifdef SKIP_ASM
+// A highlight may start here.
 void cPlayer::beginHighlight()
 {
     if (Snapshots) {
@@ -591,6 +604,7 @@ cInput* cPlayer::getInput()
 
 INCLUDE_ASM("ai/player", func_00135A08__Fv);
 #ifdef SKIP_ASM
+// This function and the five after it are the file's copies of cBoarderCache's empty virtual functions.
 int func_00135A08()
 {
     return 0;

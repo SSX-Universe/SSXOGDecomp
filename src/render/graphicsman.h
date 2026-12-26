@@ -15,8 +15,8 @@
 struct tARGB;
 class tParticleEmitter;
 struct tInstanceRecord; // object/counternode.h
-struct tUVScrollModel;  // object/railmannode.h: a world model
-struct tWorldMaterial;  // object/railmannode.h
+struct tMdrModelFile;   // render/mdrmodel.h: a model
+struct tWorldMaterial;  // world/coursedata.h
 struct tSnowBoxData;    // visualfx/snowfall
 struct tRect;           // main/game.h
 
@@ -75,10 +75,10 @@ public:
     // Draws a circle around the point, facing the view.
     void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail);
     // Draws a world model.
-    void RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+    void RenderModel(tMdrModelFile* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                        const t4Matrix* matrix, int arg, const t2Vector* offsets);
     // Draws a world model with a rotation and an offset for each mesh.
-    void RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
+    void RenderModel(tMdrModelFile* model, tWorldMaterial* materials, const t4Vector* position, tLightMats* lights,
                        t4Matrix** rotations, t4Vector* offsets);
     // util/menu's copies of the four inline functions at the top; nothing calls them.
     void menuSetTexture(int textureId, int context);
@@ -120,7 +120,7 @@ public:
     void spline3dSetBlendMode(int value);
     void spline3dRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
     void SetTexture(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
-    // fe/fe3dmodule's and tu_0017EA00's copies of the view setters.
+    // fe/fe3dmodule's and fe/fe3dflipbookscreen's copies of the view setters.
     void ScreenSetViewportWindow(float x, float y, float w, float h);
     void ObjectSetViewportWindow(float x, float y, float w, float h);
     void CustScreenSetViewportPerspective(float fov, float zNear, float zFar);
@@ -128,7 +128,7 @@ public:
     void ModuleSetViewportWindow(float x, float y, float w, float h);
     void SetViewportPerspective(float fov, float zNear, float zFar);
     void PlayerScreenSetViewportWindow(float x, float y, float w, float h);
-    // _Unknown/tu_001720C0's copies of the view setters.
+    // fe/fe3doptionscreen's copies of the view setters.
     void ModeScreenSetViewportPerspective(float fov, float zNear, float zFar);
     void ModeScreenSetViewportWindow(float x, float y, float w, float h);
     // visualfx/snowfall's copies of SetTexture, SetPixelTest, two more forwarders and the snow box draw.

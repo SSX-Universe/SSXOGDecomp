@@ -2,7 +2,7 @@
 #include "ai/ai.h"
 #include "bx/bxobjnode.h"
 #include "bxassert.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldline.h"
 #include "world/coursedata.h"
 #include "ai/riderscore.h"
@@ -15,6 +15,7 @@
 
 INCLUDE_ASM("ai/airpredictor", __13cAirPredictor);
 #ifdef SKIP_ASM
+// Without a rider yet.
 cAirPredictor::cAirPredictor()
 {
     Rider = 0;
@@ -140,6 +141,7 @@ void cAirPredictor::land()
 
 INCLUDE_ASM("ai/airpredictor", writeToReplayFrame__13cAirPredictorP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cAirPredictor::writeToReplayFrame(cBxReplayFrame* frame)
 {
     StateSize = 0x60;
@@ -150,6 +152,7 @@ void cAirPredictor::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/airpredictor", readFromReplayFrame__13cAirPredictorP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cAirPredictor::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(this), 0x60);

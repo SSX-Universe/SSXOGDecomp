@@ -12,17 +12,16 @@
 #include "render/2drender.h"
 #include "bx/appman.h"
 #include "render/ps2graphicsman.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 class cCourseData;
 extern cCourseData gCourseData;
 #include "object/animobject.h"
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 extern "C" void playNextAnim(cFE3DObject* object);
 // The model record of the instance the object was made from (descriptive names).
-static inline char* modelOf(cFE3DObject* object)
+static inline tMdrModelFile* modelOf(cFE3DObject* object)
 {
-    return *reinterpret_cast<char**>(reinterpret_cast<char*>(gCourseData.SphereTrees)
-                                     + object->Instance->ModelIndex * 8);
+    return gCourseData.Models[object->Instance->ModelIndex].Model;
 }
 // Descriptive name: gives the object its instance's matrix times the frame's. A macro: as an inline function its
 // parameters get registers of their own, which retail does not have.
@@ -176,18 +175,18 @@ INCLUDE_ASM("fe/fe3dobject", playRange__11cFE3DObjectfff);
 // Poses the model for a part of its animation: from `start` to `end` (the whole for -1).
 void cFE3DObject::playRange(float start, float end, float speed)
 {
-    char* model = modelOf(this);
-    if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
+    tMdrModelFile* model = modelOf(this);
+    if (model->AnimLength != 0.0f) {
         AnimSpeed = speed;
         AnimStart = start;
         AnimTime = start;
         AnimFrame = 0.0f;
         if (end == -1.0f) {
-            AnimEnd = *reinterpret_cast<float*>(model + 0xC) - 0.01f;
+            AnimEnd = model->AnimLength - 0.01f;
         } else {
             AnimEnd = end;
         }
-        cMeshAnimFrame frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, AnimTime);
+        cMeshAnimFrame frame(model->Meshes[0]->getAnim(), AnimTime);
         POSE_OBJECT(this, frame);
     }
 }
@@ -198,8 +197,8 @@ INCLUDE_ASM("fe/fe3dobject", advanceAnim__11cFE3DObjectf);
 // Moves the animation on by `step`, then stops, loops, turns back or starts the next one.
 void cFE3DObject::advanceAnim(float step)
 {
-    char* model = modelOf(this);
-    if (*reinterpret_cast<float*>(model + 0xC) > 0.0f) {
+    tMdrModelFile* model = modelOf(this);
+    if (model->AnimLength > 0.0f) {
         if (!PlayFlags) {
             playNextAnim(this);
         }
@@ -286,7 +285,7 @@ INCLUDE_ASM("fe/fe3dobject", queueAnim__11cFE3DObjectiii);
 int cFE3DObject::queueAnim(int id, int speed, int type)
 {
     if (!AcceptsAnims
-        || *reinterpret_cast<float*>(modelOf(this) + 0xC) == 0.0f) {
+        || modelOf(this)->AnimLength == 0.0f) {
         return 0;
     }
     int flags;
@@ -397,10 +396,10 @@ void cFE3DObject::render(const tLightMats* source)
         }
         if (NumSwapInstances) {
             nextSwapInstance();
-            drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&SwapInstances[SwapIndex]),
+            renderInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&SwapInstances[SwapIndex]),
                           reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         } else {
-            drawRecordInstance(&gCourseData,
+            renderInstance(&gCourseData,
                           reinterpret_cast<tInstanceRecord*>(&Instance->Id),
                           reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         }
@@ -507,9 +506,9 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
     Current->init();
     cFE3DObject* object = Current->Object;
     object->List = this;
-    char* model = modelOf(object);
-    if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-        cMeshAnimFrame frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
+    tMdrModelFile* model = modelOf(object);
+    if (model->AnimLength != 0.0f) {
+        cMeshAnimFrame frame(model->Meshes[0]->getAnim(), object->AnimTime);
         POSE_OBJECT(Current->Object, frame);
     } else {
         ASSERT((reinterpret_cast<int>(object->Instance) & 0xF) == 0);
@@ -707,9 +706,9 @@ void cFE3DList::poseAll()
 {
     toHead();
     while (Current) {
-        char* model = modelOf(Current->Object);
-        if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-            cMeshAnimFrame frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, Current->Object->AnimTime);
+        tMdrModelFile* model = modelOf(Current->Object);
+        if (model->AnimLength != 0.0f) {
+            cMeshAnimFrame frame(model->Meshes[0]->getAnim(), Current->Object->AnimTime);
             t4Matrix pose = reinterpret_cast<const t4Matrix&>(frame.FrameMatrix);
             ASSERT((reinterpret_cast<int>(Current->Object->Instance) & 0xF) == 0);
             t4Matrix instance = Current->Object->Instance->m_fmTransform;

@@ -154,8 +154,8 @@ struct SNDGLOBALSTATE {
     /* 0x0F0 */ SNDFXBUS fxbus[1];
     /* 0x100 */ SNDMEMSTATE* mm;
     /* 0x104 */ unsigned short srcchancfg3d[2][2]; // azimuths of a sound's channels, by channel count - 1
-    /* 0x10C */ void (*Unknown10C)(int);           // called by the server thread before the timer service
-    /* 0x110 */ void (*Unknown110)(void);          // and after
+    /* 0x10C */ void (*serverenter)(void);         // the server thread calls it before the timer service
+    /* 0x110 */ void (*serverleave)(void);         // and after
     /* 0x114 */ volatile unsigned int servertick;  // counts the timer service's runs
     /* 0x118 */ volatile short currenttimerhz;     // the rate servertick counts at
     /* 0x11A */ volatile short Unknown11A; // how often the timer service found the library in its critical section

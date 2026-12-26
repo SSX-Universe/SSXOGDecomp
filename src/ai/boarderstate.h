@@ -4,7 +4,7 @@
 #ifndef AI_BOARDERSTATE_H
 #define AI_BOARDERSTATE_H
 
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "replay/recordheader.h"
 #include "math/eamath.h"
 #include "math/matrix3.h"
@@ -40,7 +40,7 @@ public:
     /* 0x00 */ float XYDist; // checked. the distance to the other rider in the ground plane
     /* 0x04 */ float Theta; // checked. the direction to him
     /* 0x08 */ int CollideTick;   // checked
-    /* 0x0C */ int Unknown0C;   // checked
+    /* 0x0C */ int NumHits; // checked. how often the two have hit each other or he has punched him; descriptive name
 };
 
 // Each of these rider values starts with equal X and Z and a zero Y.
@@ -156,7 +156,7 @@ enum eExtraAnim {
 // THIS GAME's layout: 0x390 bytes, at 0x10 of the rider (the rider's own members start at 0x3A0); 0x380 of them are
 // what the replay writes (cBoarderHandler's writeToReplayFrame). The comments give the offset IN THE RIDER, which is
 // what retail's code shows; the member names are SSX Tricky's (its offsets). "checked": a retail function of this game
-// reads or writes the member there (mostly the reset initAlways, the state constructor func_0010DCC0 and pairs of
+// reads or writes the member there (mostly the reset initAlways, the state constructor and pairs of
 // identical code with Tricky). "unchecked": the place follows from the neighbours only. SSX Tricky's members that have
 // no room here (0x118-0x128, 0x2D0's neighbours, the matrix at 0x3D0) are left out.
 class cBoarderState : public cReplayRecordHeader {
@@ -207,6 +207,13 @@ public:
     /* 0x16C */ eRailslideMode RailslideMode; // checked
     /* 0x170 */ eExtraAnim ExtraAnim; // checked
     /* 0x174 */ int CurGrab; // checked; descriptive name
+    // Descriptive names (updateTweak).
+    enum {
+        kTweak_None = 0,
+        kTweak_On = 1,
+        kTweak_TooEarly = 2, // asked for before the hand was on the board: not in this grab any more
+        kTweak_NotRising = 3 // put down in the air: no grab before he goes up
+    };
     /* 0x178 */ int TweakState; // checked; descriptive name
     /* 0x17C */ int GrabHoldTicks; // checked
     // The twelve values: their places are checked (the constructor); which is which follows SSX Tricky's order, checked

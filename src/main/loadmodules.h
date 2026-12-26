@@ -14,7 +14,6 @@
 #include "shape.h"
 #include "render/bxps2tex.h"
 #include "render/font.h"
-#include "_Unknown/tu_001F8C98.h"
 
 class cBXAudio;
 class cPS2GraphicsMan;

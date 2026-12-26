@@ -18,6 +18,7 @@ extern void* gAsyncData;
 
 INCLUDE_ASM("sound/asyncsys", __9cAsyncSysi);
 #ifdef SKIP_ASM
+// Room for four loads to wait.
 cAsyncSys::cAsyncSys(int MaxBanks)
     : cBankSys(MaxBanks), mBusy(0), mFileIndex(0), mBankID(4), mFilenameIndex(4), mBufferPtr(4),
       mBufferSize(4)
@@ -34,6 +35,7 @@ cAsyncSys::~cAsyncSys()
 
 INCLUDE_ASM("sound/asyncsys", allocAsyncData__Fi);
 #ifdef SKIP_ASM
+// Gets the block for asynchronous loads. Nothing calls it.
 void* allocAsyncData(int size)
 {
     return gAsyncData = REAL__MEM_alloc("AsyncData", size, 0x10);
@@ -55,22 +57,23 @@ void cAsyncSys::ASYNCSYS_StartLoad()
 
 INCLUDE_ASM("sound/asyncsys", ASYNCSYS_QueueLoad__9cAsyncSysPciPvi);
 #ifdef SKIP_ASM
+// Queues the load of a bank into the given memory, unless the bank is already being loaded.
 void cAsyncSys::ASYNCSYS_QueueLoad(char* pFilename, int bankID, void* buffer, int size)
 {
     if (cBankManager::mBank[bankID].mBankStatus == LOADING) {
         return;
     }
-    SoundSys->Unknown_2(
+    SoundSys->SndAssert(
         mBankID.Used() == mFilenameIndex.Used() && mBankID.Used() == mBufferPtr.Used() &&
             mBankID.Used() == mBufferSize.Used(),
         "mBankID.Used() == mFilenameIndex.Used() && mBankID.Used() == mBufferPtr.Used() && mBankID.Used() == "
         "mBufferSize.Used()",
         "source/sound/newsound/asyncsys.cpp", 60);
-    SoundSys->Unknown_2(!mBankID.Full(), "!mBankID.Full()", "source/sound/newsound/asyncsys.cpp", 61);
-    SoundSys->Unknown_2(!mFilenameIndex.Full(), "!mFilenameIndex.Full()", "source/sound/newsound/asyncsys.cpp",
+    SoundSys->SndAssert(!mBankID.Full(), "!mBankID.Full()", "source/sound/newsound/asyncsys.cpp", 61);
+    SoundSys->SndAssert(!mFilenameIndex.Full(), "!mFilenameIndex.Full()", "source/sound/newsound/asyncsys.cpp",
                           62);
-    SoundSys->Unknown_2(!mBufferPtr.Full(), "!mBufferPtr.Full()", "source/sound/newsound/asyncsys.cpp", 63);
-    SoundSys->Unknown_2(!mBufferSize.Full(), "!mBufferSize.Full()", "source/sound/newsound/asyncsys.cpp", 64);
+    SoundSys->SndAssert(!mBufferPtr.Full(), "!mBufferPtr.Full()", "source/sound/newsound/asyncsys.cpp", 63);
+    SoundSys->SndAssert(!mBufferSize.Full(), "!mBufferSize.Full()", "source/sound/newsound/asyncsys.cpp", 64);
     BANK_UnLoad(bankID);
     ASYNCSYS_OnBeginAsyncLoad(bankID);
     mBankID.Push(bankID);
@@ -146,8 +149,8 @@ void cAsyncSys::ASYNCSYS_Update()
             void* Address = 0;
             int Size = 0;
             ASYNCFILE_release(mHandle, &Address, &Size);
-            SoundSys->Unknown_2(Address && Size, "Address && Size", "source/sound/newsound/asyncsys.cpp", 158);
-            SoundSys->Unknown_2(Size <= mBufferSize.Peek(), "Size <= mBufferSize.Peek()",
+            SoundSys->SndAssert(Address && Size, "Address && Size", "source/sound/newsound/asyncsys.cpp", 158);
+            SoundSys->SndAssert(Size <= mBufferSize.Peek(), "Size <= mBufferSize.Peek()",
                                   "source/sound/newsound/asyncsys.cpp", 159);
             if (Address && Size) {
                 ASYNCSYS_OnEndAsyncLoad(mBankID.Pop(), Address, Size);

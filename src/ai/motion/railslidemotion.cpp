@@ -4,17 +4,16 @@
 #include "ai/aiworld.h"
 #include "math/eamath.h"
 #include "math/quat.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
 #include "ai/riderplayer.h"
 #include "ai/riderscore.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "sound/asyncsys.h"
 
 #ifdef SKIP_ASM
 
-tquat func_00250A48(const tquat& from, const tquat& to, float amount);
 tquat slerp(const tquat& from, const tquat& to, float amount);
 extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
@@ -24,6 +23,7 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
 
 INCLUDE_ASM("ai/motion/railslidemotion", gainFocus__16cRailSlideMotioni);
 #ifdef SKIP_ASM
+// How far he may lean before he falls: more when he slides across the rail.
 void cRailSlideMotion::gainFocus(int previous)
 {
     bool isShort = RailslideMode != kRSM_FS && RailslideMode != kRSM_BS;
@@ -159,6 +159,7 @@ void cRailSlideMotion::resolve()
 
 INCLUDE_ASM("ai/motion/railslidemotion", writeToReplayFrame__16cRailSlideMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cRailSlideMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cRailSlideMotionState* state = this;
@@ -170,6 +171,7 @@ void cRailSlideMotion::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/motion/railslidemotion", readFromReplayFrame__16cRailSlideMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cRailSlideMotion::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cRailSlideMotionState*>(this)), sizeof(cRailSlideMotionState));
@@ -182,6 +184,7 @@ INCLUDE_ASM("ai/motion/railslidemotion", _GLOBAL_$I$gainFocus__16cRailSlideMotio
 
 INCLUDE_ASM("ai/motion/railslidemotion", func_00141760__5tquatffff);
 #ifdef SKIP_ASM
+// The file's copy of the quaternion's setComponents.
 tquat& tquat::func_00141760(float w, float x, float y, float z)
 {
     W = w;

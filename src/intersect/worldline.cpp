@@ -30,6 +30,7 @@ cWorldLine::cWorldLine(const t4Vector& start, const t4Vector& end, float ideal, 
 
 INCLUDE_ASM("intersect/worldline", Transform__10cWorldLineRC8t4Matrix);
 #ifdef SKIP_ASM
+// Moves the test into another space, an instance's own.
 void cWorldLine::Transform(const t4Matrix& matrix)
 {
     p0 = matrix * origP0;
@@ -40,6 +41,7 @@ void cWorldLine::Transform(const t4Matrix& matrix)
 
 INCLUDE_ASM("intersect/worldline", UnTransform__10cWorldLine);
 #ifdef SKIP_ASM
+// Goes back to the space of the course.
 void cWorldLine::UnTransform()
 {
     p0 = origP0;
@@ -50,6 +52,7 @@ void cWorldLine::UnTransform()
 
 INCLUDE_ASM("intersect/worldline", IsTriInt__C10cWorldLineRC8t4VectorT1T1T1R8t4VectorT5Rf);
 #ifdef SKIP_ASM
+// Where the segment goes through a triangle, from either side. param is how far along the segment, 0 to 1.
 bool cWorldLine::IsTriInt(const t4Vector& v0, const t4Vector& v1, const t4Vector& v2,
                           const t4Vector& normal, t4Vector& point, t4Vector& hitNormal, float& param) const
 {
@@ -69,6 +72,7 @@ bool cWorldLine::IsTriInt(const t4Vector& v0, const t4Vector& v1, const t4Vector
 
 INCLUDE_ASM("intersect/worldline", Is2SidedTriInt__C10cWorldLineRC8t4VectorT1T1T1R8t4VectorT5Rf);
 #ifdef SKIP_ASM
+// The same, with the normal turned to point the way the segment goes.
 bool cWorldLine::Is2SidedTriInt(const t4Vector& v0, const t4Vector& v1, const t4Vector& v2,
                                 const t4Vector& normal, t4Vector& point, t4Vector& hitNormal, float& param) const
 {
@@ -81,6 +85,7 @@ bool cWorldLine::Is2SidedTriInt(const t4Vector& v0, const t4Vector& v1, const t4
 
 INCLUDE_ASM("intersect/worldline", IsSphTreeInt__C10cWorldLineP12bxSphereTreeP8t4VectorT2Pf);
 #ifdef SKIP_ASM
+// A line never hits a tree of spheres.
 bool cWorldLine::IsSphTreeInt(bxSphereTree* tree, t4Vector* point, t4Vector* hitNormal, float* param) const
 {
     return false;
@@ -273,6 +278,7 @@ void cWorldLine::IntersectSubPatch(const tPatchRecord* patch, float u, float v, 
 // The file's tail: its copies of three inline functions.
 INCLUDE_ASM("intersect/worldline", GetIdealParam__C10cWorldLine);
 #ifdef SKIP_ASM
+// The place on the segment that the hit should be closest to: 0 for the start, 1 for the end; negative for any hit.
 float cWorldLine::GetIdealParam() const
 {
     return idealParam;
@@ -281,7 +287,7 @@ float cWorldLine::GetIdealParam() const
 
 INCLUDE_ASM("intersect/worldline", IsIgnored__19cWorldIntersectTypeRC8t4Vectorf);
 #ifdef SKIP_ASM
-// cWorldIntersectType's slot 4 (Tricky's func_0025D7A8, not inline there). The first copy in the executable is in
+// cWorldIntersectType's slot 4. The first copy in the executable is in
 // this file; cWorldLine, cWorldSphere and cWorldSphTree have it in their vtables.
 bool cWorldIntersectType::IsIgnored(const t4Vector& normal, float t)
 {

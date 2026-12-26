@@ -56,26 +56,26 @@ the large units, so it is not exhaustive. The notes are the ones in the source.
 - `sound/bxaudio`, `func_00202518__8cBXAudioP13tAudioEmitter` (1552 bytes), 99.1%. The pointer to the named bank's flag and its name are built in another order
 - `sound/bxaudio`, `func_00203310__FP15tAudioUnknown50P8cBoarderPiT2` (1424 bytes), 99.0%. No note.
 - `bx/appman`, `func_001855B0__14cUnknown184250PCUsT1T1` (704 bytes), 98.9%. 4 bytes shorter
-- `_Unknown/tu_001720C0`, `func_00173278__11cFE3DWidgetP5cFontiif` (584 bytes), 98.4%. The same code but for the order of a few stores.
+- `fe/fe3doptionscreen`, `func_00173278__11cFE3DWidgetP5cFontiif` (584 bytes), 98.4%. The same code but for the order of a few stores.
 - `object/railmannode`, `update__13cUVScrollNode` (848 bytes), 98.7%. Ours reads the flag at 0x48 once more after the turn-round, and two branches are not the likely form.
 - `sound/sndplayopts`, `__12cSndPlayOptsii` (520 bytes), 98.7%. The same instructions with $v0 and $v1 exchanged from the first read of mInst on (and the vtable's
 - `camera/bxcamera`, `func_0015D600__9cBxCameraPCcT1fffiii` (440 bytes), 97.3%. An instruction of the D0C0 call's set-up is still in another place.
 - `ui/replayoverlay`, `func_001E4340` (440 bytes), 98.7%. One instruction longer
 - `ai/control/cruisecontrol`, `update__12cBumpControlRC11tControlCmd` (368 bytes), 98.7%. The two registers of the clip table index are the other way round.
 - `object/railmannode`, `__20cUVScrollTexFlipNodeiP15tInstanceRecordP24tMakeUVScrollTexFlipData` (344 bytes), 98.7%. Only the register that holds 0x3F800000 in the random number ($a0 in retail, $a1 in ours).
-- `_Unknown/tu_001720C0`, `func_001746E0__10cFE3DPopupi` (480 bytes), 98.6%. The same code but for a few branch delay slots.
+- `fe/fe3doptionscreen`, `func_001746E0__10cFE3DPopupi` (480 bytes), 98.6%. The same code but for a few branch delay slots.
 - `util/menu`, `drawBox__FG5tRectG4tRGBi` (824 bytes), 98.5%. One instruction sits two places early (the address of the light colour, addiu a1,sp,0x10, before the last
 - `sound/speechsys`, `LoadConfig__15cSpeechInstanceiPCc` (672 bytes), 98.5%. The count of event files is incremented through $v0 where retail uses $v1 (three instructions).
 - `camera/campath`, `func_00162938__7CamPathRC8tCamShotT1T1T1f` (920 bytes), 98.4%. In the copy of the returned shot, the last word of Unknown24 is stored one word earlier in retail's
 - `ui/overlayman`, `func_001AC838__17cPauseMenuOverlayP10tPauseMenu` (336 bytes), 98.4%. The float registers of the two maxima are swapped.
 - `ai/control/spincontrol`, `loseFocus__12cSpinControli` (944 bytes), 98.3%. The two quaternion temporaries are placed and copied in another order.
 - `object/broadphasebox`, `func_00132F70__14cBroadPhaseBox` (688 bytes), 98.2%. Retail keeps the branch of the box-in-pair assert at the top of the sort loop; ours loses it (676 of
-- `_Unknown/tu_00177900`, `func_00178458__22cFE3DTrackSelectScreen` (656 bytes), 98.2%. The same calls and stores; retail counts its loops down.
+- `fe/fe3dtrackselectscreen`, `func_00178458__22cFE3DTrackSelectScreen` (656 bytes), 98.2%. The same calls and stores; retail counts its loops down.
 - `render/bxps2tex`, `func_001D25F8__10cPS2TexManiiRPUl` (920 bytes), 98.1%. The order of the last mipmap register writes
 - `camera/campath`, `func_00162CD0__7CamPathP10tCamTargetPi` (1584 bytes), 98.0%. Register and stack differences.
 - `render/ps2bezierman`, `DrawPatches__13cPS2BezierMan` (1408 bytes), 98.0%. The texture ids are compared in another register before being passed, and the list countdown uses another
 - `ui/replayoverlay`, `__21cReplayControlOverlay` (232 bytes), 97.9%. The zero stores after the text's width are in another order
-- `_Unknown/tu_001720C0`, `func_0016DC60__17cFE3DOptionScreen` (1104 bytes), 97.6%. Retail tests the popup's answer with a range check first; some store scheduling.
+- `fe/fe3doptionscreen`, `func_0016DC60__17cFE3DOptionScreen` (1104 bytes), 97.6%. Retail tests the popup's answer with a range check first; some store scheduling.
 - `object/rollermodifier`, `setW__10cRigidBodyRC8t4Vector` (584 bytes), 97.6%. The registers of the matrix inverse's cofactors differ, and two of their scalings are in another order.
 - `ai/motion/wipeoutmotion`, `func_00142BE8__14cWipeOutMotion` (832 bytes), 97.5%. Same size; the inversion's loads and multiplications are ordered differently.
 - `render/ps2graphicsman`, `SetViewportOrthographic__15cPS2GraphicsManffffffffff` (328 bytes), 97.5%. The order of a few instructions.
