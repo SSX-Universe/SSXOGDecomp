@@ -382,7 +382,6 @@ int iSPCH_ShortRuleStatus(VoxSentence* r, int kind)
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_SentenceGetChoices);
 #ifdef SKIP_ASM
-// 90.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Lists the candidate samples of every phrase of a sentence; 1 when each phrase has some, -1 for a missing bank.
 extern "C" int iSPCH_SentenceGetChoices(SentencePickInfo* q, VoxSentence* sentence, int* values, int settings,
                                         int missed, int mode)
@@ -409,11 +408,12 @@ extern "C" int iSPCH_SentenceGetChoices(SentencePickInfo* q, VoxSentence* senten
                 break;
             }
             int count = iSPCH_ChooseSamples(q, pick, phrase, values);
-            if (count == 0) {
+            if (count != 0) {
+                pick->count = count;
+            } else {
                 result = 0;
                 break;
             }
-            pick->count = count;
         }
     }
     return result;
