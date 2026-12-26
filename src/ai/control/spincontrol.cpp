@@ -64,9 +64,9 @@ tquat multiplyQuats(const tquat& a, const tquat& b); // the quaternion product, 
 // The part of the rider's model object that his middle is worked out from (descriptive name).
 struct tRiderRootView {
     char Unknown0000[0x472C];
-    t3Vector Unknown472C;
+    t3Vector BodyPos;
     char Unknown4738[4];
-    float Unknown473C;
+    float BodyScale;
 };
 
 // The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
@@ -81,91 +81,6 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's update__17cGate2BaseControlRC11tControlCmd (_Unknown/tu_00105DC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGate2BaseControl::update(const tControlCmd& cmd)
-{
-    func_0011D038(cmd.CruiseCmd.Unknown3, cmd.CruiseCmd.Unknown4);
-    func_00126948(cmd.CruiseCmd.getUnknown5());
-    func_00127918(cmd.CruiseCmd.getUnknown23(), cmd.CruiseCmd.getUnknown25());
-    if (cmd.CruiseCmd.Reset || !Unknown290) {
-        Unknown304 = !cmd.CruiseCmd.Reset;
-        func_00118F10(101.46069f);
-    } else if (getUnknown46C0().startIdle(0) != 0x1FD) {
-        func_0011F610(MS_Ground);
-        func_0011F608(3);
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__22cGateAnticipateControli (_Unknown/tu_00105DC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGateAnticipateControl::gainFocus(int previous)
-{
-    HeldAtExtremeSec = 0.0f;
-    CurThrustMin = 0.0f;
-    CurThrustMax = 0.0f;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's update__22cGateAnticipateControlRC11tControlCmd (_Unknown/tu_00105DC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Rocks back and forth in the gate with the stick, and keeps the last two ends (SSX 3's cGateControl::doGateRock).
-void cGateAnticipateControl::update(const tControlCmd& cmd)
-{
-    float previous = Unknown238.X;
-    float highest = getUnknown46C0().func_0015FDE0(1, 0);
-    float target;
-    if (cmd.GateCmd.getUnknown0() > 0.0f) {
-        target = highest;
-    } else if (cmd.GateCmd.getUnknown0() < 0.0f) {
-        target = 0.0f;
-    } else {
-        target = highest * 0.5f;
-    }
-    Unknown1C0 = func_0011E9D8();
-    cBoarder* rider = this;
-    float rate = (rider->Unknown464->Unknown0E[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
-    float difference = EA::Math::fAbs(target - rider->Unknown238.X);
-    rider->Unknown238.RateSlide(target, rate * (difference < 0.2146618f ? 0.2146618f : difference));
-    rider->Unknown238.update();
-    float current = rider->Unknown238.X;
-    if (previous == current) {
-        HeldAtExtremeSec += 1.0f / 60.0f;
-    } else {
-        HeldAtExtremeSec = 0.0f;
-        if (previous < current) {
-            CurThrustMax = current;
-        } else {
-            CurThrustMin = current;
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's loseFocus__22cGateAnticipateControli (_Unknown/tu_00105DC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGateAnticipateControl::loseFocus(int next)
-{
-    cBoarder* rider = this;
-    rider->Unknown1C8 = 555.55554f;
-    if (rider->Unknown238.Z < 0.5f && HeldAtExtremeSec < 1.0f / 150.0f) {
-        rider->Unknown1C8 = (CurThrustMax - CurThrustMin) * 2024.8037f * (1.0f - rider->Unknown238.X) /
-            (HeldAtExtremeSec + 1.0f);
-        if (rider->Unknown1C8 < 555.55554f) {
-            rider->Unknown1C8 = 555.55554f;
-        }
-    }
-}
-#endif
-#endif
 #endif
 
 INCLUDE_ASM("ai/control/spincontrol", update__18cNaturalAirControlRC11tControlCmd);
@@ -183,7 +98,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
         if (cmd.NaturalAirCmd.getCruiseTurn() != 0.0f || Crouch.X < 0.5f || flag) {
             if (animation != kAID_A_FALLRECOVER) {
                 AirCycle.set(1.0f - Crouch.X);
-                if (AirPredictor.getUnknown44() > 0.35f) {
+                if (AirPredictor.getTotalAirTime() > 0.35f) {
                     RiderAnim->playRailDismount();
                 }
                 setControlState(CS_Air);
@@ -291,11 +206,11 @@ INCLUDE_ASM("ai/control/spincontrol", update__12cSpinControlRC11tControlCmd);
 void cSpinControl::update(const tControlCmd& cmd)
 {
     float time = TimeWarp * (1.0f / 60.0f);
-    if (0.0f < AirPredictor.getUnknown08() && cSpinControlState::LandTurnAngle != 0.0f) {
+    if (0.0f < AirPredictor.getAirTimeLeft() && cSpinControlState::LandTurnAngle != 0.0f) {
         float sine;
         float cosine;
         fSinCos(cSpinControlState::LandTurnAngle *
-                          (time / (AirPredictor.getUnknown08() + AirPredictor.getUnknown4C())) * 0.5f,
+                          (time / (AirPredictor.getAirTimeLeft() + AirPredictor.getCurAirTime())) * 0.5f,
                       &sine, &cosine);
         tquat turn(cosine, sine * LandTurnAxis.Vector.X, sine * LandTurnAxis.Vector.Y, sine * LandTurnAxis.Vector.Z);
         Rotation *= turn;
@@ -429,7 +344,7 @@ void cSpinControl::update(const tControlCmd& cmd)
                 isClipType(RiderAnim->CurrentAnimID, kAnimCategory_SpinCycle)) {
                 RiderAnim->play(kAID_J_AIRT2S, 0, 5);
             }
-            getScoring()->func_001377B8();
+            getScoring()->evSpinEnd();
             AirCycle.clear();
             setControlState(CS_Air);
         }
@@ -463,7 +378,7 @@ void cSpinControl::loseFocus(int next)
     Rotation *= rotation;
     updateOrientationImplicit();
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector pivot(0.0f, 0.0f, (root->Unknown473C * root->Unknown472C).Vector.Z, 0.0f);
+    t4Vector pivot(0.0f, 0.0f, (root->BodyScale * root->BodyPos).Vector.Z, 0.0f);
     Position += Rotation.xform(unrotate(rotation, pivot) - pivot);
     SpinAngle = 0.0f;
     FlipAngle = 0.0f;
@@ -481,57 +396,6 @@ void cSpinControl::writeToReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__22cGateAnticipateControlP14cBxReplayFrame (_Unknown/tu_00105DC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGateAnticipateControl::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    cGateAnticipateControlState& state = *this;
-    frame->read(reinterpret_cast<char*>(&state), sizeof(cGateAnticipateControlState));
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__18cGateLaunchControli (_Unknown/tu_00105DC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGateLaunchControl::gainFocus(int previous)
-{
-    Unknown238.RateSlide(1.0f, (Unknown464->Unknown0E[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f * 0.2146618f);
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's update__18cGateLaunchControlRC11tControlCmd (_Unknown/tu_00105DC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-// 98.8%, see doc/problematic_functions.md
-void cGateLaunchControl::update(const tControlCmd& cmd)
-{
-    Unknown238.update();
-    cBoarder* rider = this;
-    if (~Unknown150 == 0.0f) {
-        if (rider->getUnknown46C0().func_0015FDE0(2, 0) <= rider->Unknown238.X) {
-            cBoarder* mover = this;
-            mover->Unknown150 = mover->Unknown180 *
-                ((mover->Unknown464->Unknown0E[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * mover->Unknown1C8);
-            func_0011F610(MS_Ground);
-        }
-        rider = this;
-    }
-    if (rider->Unknown238.X == 1.0f) {
-        if (rider->Unknown424 != MS_Ground) {
-            rider->setMotionState(MS_Ground);
-            rider = this;
-        }
-        rider->getUnknown46C0().startBackwardFast(0x1FD, 0, 5);
-        func_0011F608(7);
-    }
-    Unknown1C0 = func_0011E9D8();
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/control/spincontrol", readFromReplayFrame__12cSpinControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
 void cSpinControl::readFromReplayFrame(cBxReplayFrame* frame)
@@ -545,14 +409,14 @@ INCLUDE_ASM("ai/control/spincontrol", gainFocus__11cAirControli);
 #ifdef SKIP_ASM
 void cAirControl::gainFocus(int previous)
 {
-    cAirControlState::Unknown08 = 0.0f;
-    cAirControlState::Unknown10 = 1;
-    cAirControlState::Unknown0C = 0.0f;
-    cAirControlState::Unknown14 = 0.0f;
-    cAirControlState::Unknown18 = cAirControlState::Unknown08 < Velocity * Forward || Up.Vector.Z < cAirControlState::Unknown08;
-    BoostPulse.clear();
-    BoostPulseHold.clear();
-    getAirTurn(&this->cAirControlState::Unknown20, &this->cAirControlState::Unknown1C);
+    cAirControlState::TurnDirection = 0.0f;
+    cAirControlState::IsWaitingForStick = 1;
+    cAirControlState::TiltDirection = 0.0f;
+    cAirControlState::IsAdjusting = 0.0f;
+    cAirControlState::IsTiltReversed = cAirControlState::TurnDirection < Velocity * Forward || Up.Vector.Z < cAirControlState::TurnDirection;
+    AirTurn.clear();
+    AirTilt.clear();
+    getAirTurn(&this->cAirControlState::LandTurnAxisX, &this->cAirControlState::LandTurnLeft);
 }
 #endif
 
@@ -573,8 +437,8 @@ void cAirControl::update(const tControlCmd& cmd)
         if (animation == kAID_AA_BWD) {
             playLandBobble();
         }
-    } else if (Velocity * Forward < 0.0f && !cAirControlState::Unknown14 && BoardKind != kBoard_Alpine) {
-        cAirControlState::Unknown18 ^= 1;
+    } else if (Velocity * Forward < 0.0f && !cAirControlState::IsAdjusting && BoardKind != kBoard_Alpine) {
+        cAirControlState::IsTiltReversed ^= 1;
         IsRidingFakie ^= 1;
         rotateOrientation(Up, 3.1415927f);
         RiderAnim->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
@@ -585,9 +449,9 @@ void cAirControl::update(const tControlCmd& cmd)
         if (0.0f < Velocity.Vector.Z) {
             AirCycle.RateSlide(0.0f, 2.16666675f);
         } else {
-            float left = AirPredictor.getUnknown08() - 0.25f;
+            float left = AirPredictor.getAirTimeLeft() - 0.25f;
             if (0.0f < left) {
-                AirCycle.RateSlide(1.0f - left / (left + EA::Math::fAbs(AirPredictor.getUnknown50())), 3.33333325f);
+                AirCycle.RateSlide(1.0f - left / (left + EA::Math::fAbs(AirPredictor.getApexTimeLeft())), 3.33333325f);
             } else {
                 AirCycle.RateSlide(1.0f, 3.33333325f);
             }
@@ -598,14 +462,14 @@ void cAirControl::update(const tControlCmd& cmd)
     bool free = !updateTweak(cmd.AirCmd.getTweak(), cmd.AirCmd.GrabID);
     if (free) {
         playPunchAnim(cmd.AirCmd.getShoveLeft(), cmd.AirCmd.getShoveRight());
-        if (cAirControlState::Unknown10) {
+        if (cAirControlState::IsWaitingForStick) {
             if (moving) {
                 RiderAnim->play(kAID_AA_BWD, 0, 5);
-                cAirControlState::Unknown10 = 0;
+                cAirControlState::IsWaitingForStick = 0;
             } else {
                 free = false;
             }
-        } else if (!cAirControlState::Unknown14) {
+        } else if (!cAirControlState::IsAdjusting) {
             RiderAnim->play(kAID_AA_BWD, 0, 5);
         }
         float x;
@@ -666,9 +530,9 @@ void cAirControl::update(const tControlCmd& cmd)
             return;
         }
     still:;
-    } else if (cAirControlState::Unknown1C != 0.0f) {
+    } else if (cAirControlState::LandTurnLeft != 0.0f) {
         float limit = 0.0261799414f;
-        float left = cAirControlState::Unknown1C;
+        float left = cAirControlState::LandTurnLeft;
         float step = limit;
         if (left < -limit) {
             step = -limit;
@@ -678,15 +542,15 @@ void cAirControl::update(const tControlCmd& cmd)
         float sine;
         float cosine;
         fSinCos(step * 0.5f, &sine, &cosine);
-        tquat turn(cosine, sine * cAirControlState::Unknown20, sine * cAirControlState::Unknown24,
-                   sine * cAirControlState::Unknown28);
+        tquat turn(cosine, sine * cAirControlState::LandTurnAxisX, sine * cAirControlState::LandTurnAxisY,
+                   sine * cAirControlState::LandTurnAxisZ);
         Rotation *= turn;
         updateOrientationImplicit();
-        cAirControlState::Unknown1C -= step;
+        cAirControlState::LandTurnLeft -= step;
         AirCycle.clear();
     }
-    cAirControlState::Unknown14 = free;
-    if (!moving && AirPredictor.getUnknown08() < 0.25f) {
+    cAirControlState::IsAdjusting = free;
+    if (!moving && AirPredictor.getAirTimeLeft() < 0.25f) {
         free = false;
     }
     turnBoardBySticks(this, cmd, free);
@@ -702,28 +566,28 @@ INCLUDE_ASM("ai/control/spincontrol", turnBoardBySticks);
 extern "C" void turnBoardBySticks(cAirControl* control, const tControlCmd& cmd, int active)
 {
     float rate = (control->Entry->Stats[kAbility_AirAdjust] * 0.654503107f * (1.0f / 255.0f) + 0.54741764f) * 1.50271153f;
-    float first = control->BoostPulse.X;
-    float second = control->BoostPulseHold.X;
-    control->BoostPulse.update();
-    control->BoostPulseHold.update();
+    float first = control->AirTurn.X;
+    float second = control->AirTilt.X;
+    control->AirTurn.update();
+    control->AirTilt.update();
     if (active) {
         float b = cmd.AirCmd.getAirTilt();
         float a = cmd.AirCmd.getAirTurn();
-        if (control->cAirControlState::Unknown18) {
+        if (control->cAirControlState::IsTiltReversed) {
             b = -b;
         }
-        control->updateAxisInput(b, rate, control->cAirControlState::Unknown0C, control->BoostPulseHold);
-        control->updateAxisInput(a, rate, control->cAirControlState::Unknown08, control->BoostPulse);
-        if (second != control->BoostPulseHold.X) {
-            control->rotateOrientation(control->Side, (second - control->BoostPulseHold.X) * 1.74532926f);
+        control->updateAxisInput(b, rate, control->cAirControlState::TiltDirection, control->AirTilt);
+        control->updateAxisInput(a, rate, control->cAirControlState::TurnDirection, control->AirTurn);
+        if (second != control->AirTilt.X) {
+            control->rotateOrientation(control->Side, (second - control->AirTilt.X) * 1.74532926f);
         }
-        if (first != control->BoostPulse.X) {
-            control->rotateOrientation(control->Up, (first - control->BoostPulse.X) * 1.74532926f);
-            control->rotateOrientation(control->Forward, (first - control->BoostPulse.X) * -0.34906584f);
+        if (first != control->AirTurn.X) {
+            control->rotateOrientation(control->Up, (first - control->AirTurn.X) * 1.74532926f);
+            control->rotateOrientation(control->Forward, (first - control->AirTurn.X) * -0.34906584f);
         }
     } else {
-        control->BoostPulse.RateSlide(0.0f, rate);
-        control->BoostPulseHold.RateSlide(0.0f, rate);
+        control->AirTurn.RateSlide(0.0f, rate);
+        control->AirTilt.RateSlide(0.0f, rate);
     }
 }
 #endif
@@ -774,64 +638,10 @@ void cAirControl::readFromReplayFrame(cBxReplayFrame* frame)
 INCLUDE_ASM("ai/control/spincontrol", _GLOBAL_$I$update__18cNaturalAirControlRC11tControlCmd);
 
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's update__18cSitAndWaitControlRC11tControlCmd (_Unknown/tu_00105BC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cSitAndWaitControl::update(const tControlCmd& cmd)
-{
-    cGame* game = gpApplication->Unknown730;
-    if (game->Unknown1C->CurrentAIState == 4) {
-        if (Unknown38 >= 0) {
-            (game->Views + Unknown38)->Unknown10->func_00175DE0("RaceStarted2", 0);
-        }
-        getUnknown46C0().startBackwardFast(0x1FE, 0, 5);
-        func_0011F610(MS_WipeoutRecover);
-        func_0011F608(0x12);
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's update__20cGetupFromSitControlRC11tControlCmd (_Unknown/tu_00105BC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGetupFromSitControl::update(const tControlCmd& cmd)
-{
-    int id = getUnknown46C0().startIdle(0);
-    if (id == 0x1FF || id == 0x221 || getUnknown46C0().func_0015FF40(0)) {
-        if (id != 0x221) {
-            getUnknown46C0().startBackwardFast(0x221, 0, 5);
-        }
-        func_0011F608(3);
-        func_0011F610(MS_Ground);
-        cBoarder* rider = this;
-        rider->Unknown150 += rider->Unknown180 * 416.66666f;
-    } else {
-        Unknown150 = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
-    }
-    cBoarder* rider = this;
-    rider->Unknown208.clear();
-    rider->Unknown1FC.clear();
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__17cGate2BaseControli (_Unknown/tu_00105BC0): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cGate2BaseControl::gainFocus(int previous)
-{
-    if (Unknown38 >= 0) {
-        (gpApplication->Unknown730->Views + Unknown38)->Unknown10->func_00175DE0("RaceStarted", 0);
-    }
-}
-#endif
-#endif
-
-INCLUDE_ASM("ai/control/spincontrol", func_0013CBD8);
+INCLUDE_ASM("ai/control/spincontrol", spinControlMultiply);
 #ifdef SKIP_ASM
 // The quaternion product, out of line (a header inline's copy).
-extern "C" tquat func_0013CBD8(const tquat& a, const tquat& b)
+extern "C" tquat spinControlMultiply(const tquat& a, const tquat& b)
 {
     return multiply(a, b);
 }

@@ -9,7 +9,7 @@
 
 // Tricky's versions of SSX 3's intersect/intersect.cpp: intersection tests against the whole course.
 
-class cAIUnknownRefItem;
+struct tInstanceRecord;
 class cCourseData;
 class cWorldIntersectType;
 struct bxSphereTree;
@@ -17,13 +17,25 @@ struct tBoarderRenderVector;
 struct tInstanceRecord;
 struct tIntHint;
 
-// Kinds of what was hit (unnamed): of the terrain or an instance with a surface type (0), an instance without one (1),
-// an animated mesh (2), nothing (3).
-enum tUnknown2E0 { tUnknown2E0_0, tUnknown2E0_1, tUnknown2E0_2, tUnknown2E0_3 };
+// A collision, or the reason for a fall. SSX 3's name; the member names too.
+struct tCollideInfo {
+    /* 0x00 */ t4Vector Pos;
+    /* 0x10 */ t4Vector Direct; // the way it was moving
+    /* 0x20 */ t4Vector Reflect; // the normal of what was hit; between two riders, the direction to the other one
+    /* 0x30 */ float Vel; // the speed: all of it or the part along the normal, which can be negative
+};
+
+// What a test hit. SSX Tricky's names (ANIMATED is descriptive there).
+enum eHitType {
+    kHITTYPE_TERRAIN = 0, // the terrain, or an instance with a surface type
+    kHITTYPE_MODEL = 1, // an instance without a surface type
+    kHITTYPE_ANIMATED = 2, // an animated mesh
+    kHITTYPE_NONE = 3
+};
 
 // What an intersection hit (SSX 3 name; Tricky's is smaller). Size 0x40.
 struct tIntersectInfo {
-    /* 0x00 */ tUnknown2E0 HitType;
+    /* 0x00 */ eHitType HitType;
     /* 0x10 */ t4Vector Ipos;
     /* 0x20 */ t4Vector Inorm;
     /* 0x30 */ bxSphereTree* SphTree;

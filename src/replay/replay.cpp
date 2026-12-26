@@ -863,7 +863,7 @@ void cReplay::update()
         gBucketMan.purgeBucket(0xD);
         gBucketMan.purgeBucket(4);
         gApplication.getGame()->AIWorld->clear();
-        func_00104210(gApplication.getGame()->AIWorld);
+        resetCourseObjects(gApplication.getGame()->AIWorld);
         initCameras();
         State = 12;
         break;
@@ -2118,7 +2118,7 @@ bool cBxReplayFrame::loadBlock(char** data, const char* header)
 INCLUDE_ASM("replay/replay", readReplayInstance__FP14cBxReplayFrameT0);
 #ifdef SKIP_ASM
 // Reads the id of a world instance and gives the instance, or 0 for none.
-cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* data)
+tInstanceRecord* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* data)
 {
     tInstanceId id;
     tInstanceRecord* instance = 0;
@@ -2126,14 +2126,14 @@ cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxReplayFrame* da
     if (id.Index != 0xFFFF) {
         instance = findCourseInstance(&gCourseData, id);
     }
-    return reinterpret_cast<cAIUnknownRefItem*>(instance);
+    return instance;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", readReplayInstance__FP14cBxReplayFrameP10cBxObjNodeT0);
 #ifdef SKIP_ASM
 // The same for an instance saved with its node: the node drives the instance again if it did when saved.
-cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data)
+tInstanceRecord* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data)
 {
     tReplayRefRecord record;
     tInstanceRecord* instance = 0;
@@ -2146,7 +2146,7 @@ cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, 
             instance->m_iFlags = (instance->m_iFlags & 0xFFFF0000) | record.Flags;
         }
     }
-    return reinterpret_cast<cAIUnknownRefItem*>(instance);
+    return instance;
 }
 #endif
 
@@ -2170,10 +2170,10 @@ char* readReplayNodeData(cBxReplayFrame* unused, cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", writeReplayInstance__FP14cBxReplayFrameP17cAIUnknownRefItemT0);
+INCLUDE_ASM("replay/replay", writeReplayInstance__FP14cBxReplayFrameP15tInstanceRecordT0);
 #ifdef SKIP_ASM
 // Writes the id of a world instance (an index of 0xFFFF for none).
-void writeReplayInstance(cBxReplayFrame* unused, cAIUnknownRefItem* item, cBxReplayFrame* data)
+void writeReplayInstance(cBxReplayFrame* unused, tInstanceRecord* item, cBxReplayFrame* data)
 {
     tInstanceRecord* instance = reinterpret_cast<tInstanceRecord*>(item);
     tInstanceId id;
@@ -2186,10 +2186,10 @@ void writeReplayInstance(cBxReplayFrame* unused, cAIUnknownRefItem* item, cBxRep
 }
 #endif
 
-INCLUDE_ASM("replay/replay", writeReplayInstance__FP14cBxReplayFrameP10cBxObjNodeP17cAIUnknownRefItemT0);
+INCLUDE_ASM("replay/replay", writeReplayInstance__FP14cBxReplayFrameP10cBxObjNodeP15tInstanceRecordT0);
 #ifdef SKIP_ASM
 // The same with the instance's flags and whether the node drives it.
-void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRefItem* item, cBxReplayFrame* data)
+void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, tInstanceRecord* item, cBxReplayFrame* data)
 {
     tInstanceRecord* instance = reinterpret_cast<tInstanceRecord*>(item);
     tReplayRefRecord record;

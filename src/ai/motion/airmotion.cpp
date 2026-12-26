@@ -62,7 +62,7 @@ void cAirMotion::resolve()
     predictFlight(TimeWarp * (1.0f / 60.0f), Position, Velocity);
     Speed = ~Velocity;
     AirPredictor.updateTimes();
-    int surface = AirPredictor.getUnknown40();
+    int surface = AirPredictor.getGuessLandSurface();
     if (surface != eST_Undefined) {
         ASSERT(static_cast<unsigned int>(surface) < 0x12);
         if (SurfaceType != surface) {
@@ -78,7 +78,7 @@ void cAirMotion::resolve()
     t4Vector start = Position + -100.0f * Up;
     t4Vector end = Position + 200.0f * Up;
     cWorldLine line(start, end, 0.5f, kIntPrecision_Med);
-    float depth = terrainIntersect(&gCourseData, &line, &info, reinterpret_cast<tIntHint*>(&GroundHint));
+    float depth = terrainIntersect(&gCourseData, &line, &info, &GroundHint);
     if (depth >= 0.0f) {
         GroundNormal = info.Inorm;
         closing = GroundNormal * Velocity;
@@ -124,13 +124,13 @@ void cAirMotion::resolve()
                     Velocity -= info.Inorm * closing;
                     Speed = ~Velocity;
                 } else {
-                    tAIUnknownWipeOut wipeOut;
-                    wipeOut.Unknown00 = info.Ipos;
-                    wipeOut.Unknown10 = !Velocity;
-                    wipeOut.Velocity = info.Inorm;
-                    wipeOut.Unknown30 = closing;
+                    tCollideInfo wipeOut;
+                    wipeOut.Pos = info.Ipos;
+                    wipeOut.Direct = !Velocity;
+                    wipeOut.Reflect = info.Inorm;
+                    wipeOut.Vel = closing;
                     rumbleOnHit(info.Ipos, Velocity, info.Inorm);
-                    startWipeout(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+                    startWipeout(&wipeOut);
                     flagEventBoostPowerUp(getScoring()->evWipeout(false));
                 }
             }
@@ -163,13 +163,13 @@ void cAirMotion::resolve()
             flagEventBoostPowerUp(evLand(getScoring(), 0, fakie, steep));
             Handler->addLanding(closing);
         } else {
-            tAIUnknownWipeOut wipeOut;
-            wipeOut.Unknown00 = info.Ipos;
-            wipeOut.Unknown10 = !Velocity;
-            wipeOut.Velocity = info.Inorm;
-            wipeOut.Unknown30 = closing;
+            tCollideInfo wipeOut;
+            wipeOut.Pos = info.Ipos;
+            wipeOut.Direct = !Velocity;
+            wipeOut.Reflect = info.Inorm;
+            wipeOut.Vel = closing;
             rumbleOnHit(info.Ipos, Velocity, info.Inorm);
-            startWipeout(reinterpret_cast<const tRiderFrame*>(&wipeOut));
+            startWipeout(&wipeOut);
             flagEventBoostPowerUp(getScoring()->evWipeout(false));
         }
     }
@@ -187,7 +187,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
     bool backwards = 1.5707964f < EA::Math::fAbs(turn);
     bool leaning = lean < -0.7853982f;
     bool hard = fall < -2777.1052f;
-    setMotionState(2);
+    setMotionState(MS_Ground);
     cRiderAnim* player = RiderAnim;
     if (isClipType(player->CurrentAnimID, kAnimCategory_Grab)) {
         Crouch.set(1.0f);
@@ -253,16 +253,6 @@ void cAirMotion::writeToReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__10cAirMotionP14cBxReplayFrame (_Unknown/tu_00109308): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cAirMotion::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    frame->read(reinterpret_cast<char*>(static_cast<cAirMotionState*>(this)), sizeof(cAirMotionState));
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/motion/airmotion", readFromReplayFrame__10cAirMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
 void cAirMotion::readFromReplayFrame(cBxReplayFrame* frame)
@@ -288,10 +278,10 @@ extern "C" void changeMixerHeadingOffset(tPlayerMixerView* player, float value)
 }
 #endif
 
-INCLUDE_ASM("ai/motion/airmotion", func_0013F630);
+INCLUDE_ASM("ai/motion/airmotion", airMotionScaleVector);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line.
-extern "C" t4Vector func_0013F630(const t4Vector& a, float scale)
+extern "C" t4Vector airMotionScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }

@@ -281,7 +281,7 @@ bool cPath::isForkInPath(float l, float h)
 {
     for (int i = 0; i < NumEvents; i++) {
         if (!(h < Events[i].ParamStart) && !(Events[i].ParamEnd < l)) {
-            if (Events[i].Type == tPathEventType_19) {
+            if (Events[i].Type == PE_Fork) {
                 return true;
             }
         }
@@ -370,7 +370,7 @@ int cAIPath::initPath(char* data)
 
 INCLUDE_ASM("path/basepath", getResetPos__C7cAIPathRf);
 #ifdef SKIP_ASM
-// Where a rider who falls at dist is put back: past a type 14 stretch that covers dist, or to the end of a reset
+// Where a rider who falls at dist is put back: past a jump that covers dist, or to the end of a reset
 // zone around it that its argument names.
 t4Vector cAIPath::getResetPos(float& dist) const
 {
@@ -378,9 +378,9 @@ t4Vector cAIPath::getResetPos(float& dist) const
         if (dist < Events[i].ParamStart || Events[i].ParamEnd < dist) {
             continue;
         }
-        if (Events[i].Type == tPathEventType_14) {
+        if (Events[i].Type == PE_Jump) {
             dist = Events[i].ParamEnd < dist ? dist : Events[i].ParamEnd;
-        } else if (Events[i].Type == tPathEventType_15) {
+        } else if (Events[i].Type == PE_ResetZone) {
             if (Events[i].Arg == 0) {
                 dist = Events[i].ParamEnd < dist ? dist : Events[i].ParamEnd;
             } else {
@@ -400,7 +400,7 @@ bool cAIPath::canResetAt(float dist)
         if (dist < Events[i].ParamStart || Events[i].ParamEnd < dist) {
             continue;
         }
-        if (Events[i].Type == tPathEventType_15 && Events[i].Arg == 0x45) {
+        if (Events[i].Type == PE_ResetZone && Events[i].Arg == 0x45) {
             return false;
         }
     }

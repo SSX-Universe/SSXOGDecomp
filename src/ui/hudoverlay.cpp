@@ -317,7 +317,7 @@ void cHUDOverlay::findTrackMarkers()
         tPathEventNode* event = path->Events;
         for (int j = 0; j < path->NumEvents; j++, event++) {
             switch (event->Type) {
-            case tPathEventType_Checkpoint:
+            case PE_Checkpoint:
                 if (gGameData.getRoster()->Track == kVenueTokyoMegaplex) {
                     float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
                     for (int lap = 0; lap < 3; lap++) {
@@ -337,7 +337,7 @@ void cHUDOverlay::findTrackMarkers()
                     }
                 }
                 break;
-            case tPathEventType_Lap:
+            case PE_Lap:
                 if (gGameData.getRoster()->Track == kVenueTokyoMegaplex) {
                     float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
                     for (int lap = 1; lap < 3; lap++) {
@@ -569,7 +569,7 @@ void cHUDOverlay::updateOverlay()
                 gGameData.getRoster()->Mode == kGameModeCircuitShowoff) {
                 // Not getRaceStats(): retail adds 0x60 to the scoring's own address here.
                 const tRiderResult& stats =
-                    reinterpret_cast<const tRiderResult&>(boarder->getScoring()->Unknown60);
+                    reinterpret_cast<const tRiderResult&>(boarder->getScoring()->SpinDegs);
                 if (rider->MedalBounceTime > 0.0f) {
                     rider->MedalBounceTime += 1.0f / 120.0f;
                     if (rider->MedalBounceTime > 1.0f) {

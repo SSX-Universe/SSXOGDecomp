@@ -23,7 +23,7 @@ public:
     virtual void OnLoseState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
 
-    void chooseScriptSet(cAI& ai); // picks Unknown08
+    void chooseScriptSet(cAI& ai); // picks ScriptSet
     int usesStartSpeech();
     void startRaceLoaded(cAI& ai);
     void startPreLoad(cAI& ai);
@@ -34,7 +34,7 @@ public:
     void skipToInBlocks(cAI& ai);
 
     /* 0x4 */ int State;     // the step of the sequence
-    /* 0x8 */ int Unknown08; // which of the table's sets of camera animations
+    /* 0x8 */ int ScriptSet; // which of the table's sets of camera animations
 };
 
 class cStartRaceHandler : public cAIStateHandler {

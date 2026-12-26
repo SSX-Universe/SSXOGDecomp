@@ -60,7 +60,7 @@ INCLUDE_ASM("ai/aiworld", resetWorld__FP8cAIWorld);
 void resetWorld(cAIWorld* world)
 {
     world->clear();
-    func_00104210(world);
+    resetCourseObjects(world);
 }
 #endif
 
@@ -133,9 +133,11 @@ void cAIWorld::update()
 }
 #endif
 
-INCLUDE_ASM("ai/aiworld", func_00104210__FP8cAIWorld);
+INCLUDE_ASM("ai/aiworld", resetCourseObjects__FP8cAIWorld);
 #ifdef SKIP_ASM
-void func_00104210(cAIWorld* world)
+// Puts the course's objects back as they were loaded: their first flags again, and no nodes that move them. No rider
+// is in a cell of the grid any more.
+void resetCourseObjects(cAIWorld* world)
 {
     for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
         getRider(i)->PrevGridCell = -1;
@@ -154,7 +156,7 @@ void func_00104210(cAIWorld* world)
                         flags |= 2;
                         inst->m_iFlags = flags;
                         if (!(flags & 1)) {
-                            reinterpret_cast<tWorldModelEntry*>(gCourseData.Unknown018)[inst->UnknownCC].Model->Flags |= 1;
+                            reinterpret_cast<tWorldModelEntry*>(gCourseData.Models)[inst->UnknownCC].Model->Flags |= 1;
                         }
                         if (inst->m_pActiveNode) {
                             delete inst->m_pActiveNode;
@@ -295,7 +297,7 @@ INCLUDE_ASM("ai/aiworld", readFromReplayFrame__8cAIWorldP14cBxReplayFrame);
 void cAIWorld::readFromReplayFrame(cBxReplayFrame* data)
 {
     dropAll();
-    func_00104210(this);
+    resetCourseObjects(this);
     data->read(reinterpret_cast<char*>(Slots), sizeof(Slots));
     int* slot = Slots;
     tAIWorldEntry* entry = Entries;

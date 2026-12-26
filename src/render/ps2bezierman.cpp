@@ -253,7 +253,7 @@ void drawPatchesInView(cCourseData* course)
                 }
                 ASSERT(static_cast<unsigned int>(man->mNumPatches) < 0x800);
                 tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
-                tBezierMaterial* material = &gCourseData.Materials[patch->Unknown1B0];
+                tBezierMaterial* material = &gCourseData.Materials[patch->Material];
                 if (!clip) {
                     entry->Flag = 0;
                 } else {
@@ -261,13 +261,13 @@ void drawPatchesInView(cCourseData* course)
                 }
                 float dx, dy, dz;
                 float d0, d1, d2, d3;
-                PATCH_DISTANCE(d0, patch->Unknown150[0]);
-                PATCH_DISTANCE(d1, patch->Unknown150[1]);
-                PATCH_DISTANCE(d2, patch->Unknown150[2]);
-                PATCH_DISTANCE(d3, patch->Unknown150[3]);
+                PATCH_DISTANCE(d0, patch->Corners[0]);
+                PATCH_DISTANCE(d1, patch->Corners[1]);
+                PATCH_DISTANCE(d2, patch->Corners[2]);
+                PATCH_DISTANCE(d3, patch->Corners[3]);
                 entry->Cache = material->Texture;
                 entry->Patch = patch;
-                entry->Cache2 = patch->Unknown1B4 + lightMaps;
+                entry->Cache2 = patch->Lightmap + lightMaps;
                 float level0 = offset + slope * (d0 + d1);
                 float level1 = offset + slope * (d2 + d3);
                 float level2 = offset + slope * (d0 + d2);
