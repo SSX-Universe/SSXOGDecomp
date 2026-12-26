@@ -20,6 +20,8 @@
 #include "sound/bxaudio.h"
 #include "render/font.h"
 #include "replay/replay.h"
+#include "main/textids.h"
+#include "ui/overlaypictures.h"
 
 extern cBXAudio* gpBXAudio;
 
@@ -673,8 +675,8 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
     float scaleY, scaleX;
     scaleX = width / 640.0f;
     scaleY = height / 480.0f;
-    gGraphicsMan.SetBlendMode(3);
-    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+    gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     if (ShownParts & 0x200) {
         const tHUDEntry& entry = hudEntry(1);
         const tHUDEntry& suffix = hudEntry(2);
@@ -683,8 +685,9 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         int place = boarder->RaceRanking + 1;
         if (boarder->RaceRanking == 0) {
-            drawPicture(this, 1, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown08, scale, scale);
-            drawPicture(this, 0x10, left + suffix.Unknown00, top + suffix.Unknown04, suffix.Unknown08,
+            drawPicture(this, PICTURE_DIGIT_1, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown08, scale,
+                        scale);
+            drawPicture(this, PICTURE_ST, left + suffix.Unknown00, top + suffix.Unknown04, suffix.Unknown08,
                 suffix.Unknown0C, suffix.Unknown0C);
         } else {
             // only first place bounces
@@ -730,40 +733,44 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                 gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
             }
             float size = rider->Pieces[i].Unknown0;
-            drawPicture(this, shape, x + gHUDMeterParts[i].Unknown0C, y + gHUDMeterParts[i].Unknown10, 0x20,
+            drawPicture(this, shape, x + gHUDMeterParts[i].Unknown0C, y + gHUDMeterParts[i].Unknown10, PICTURE_CENTRED,
                 scale * size, size);
         }
         gGraphicsMan.SetDrawLayer(4);
         gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
         {
             const tHUDEntry& part = hudEntry(13);
-            drawPicture(this, 0x25, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+            drawPicture(this, PICTURE_LONG_LINE, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
                 part.Unknown10);
         }
         {
             const tHUDEntry& part = hudEntry(14);
-            drawPicture(this, 0x25, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+            drawPicture(this, PICTURE_LONG_LINE, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
                 part.Unknown10);
         }
         gGraphicsMan.SetDrawLayer(5);
         {
             const tHUDEntry& part = hudEntry(9);
-            drawPicture(this, 0x3D, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+            drawPicture(this, PICTURE_METER_SECTION_LOW, x + part.Unknown00, y + part.Unknown04, part.Unknown08,
+                        part.Unknown0C,
                 part.Unknown10);
         }
         {
             const tHUDEntry& part = hudEntry(10);
-            drawPicture(this, 0x3C, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+            drawPicture(this, PICTURE_METER_SECTION_MEDIUM, x + part.Unknown00, y + part.Unknown04, part.Unknown08,
+                        part.Unknown0C,
                 part.Unknown10);
         }
         {
             const tHUDEntry& part = hudEntry(11);
-            drawPicture(this, 0x3B, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+            drawPicture(this, PICTURE_METER_SECTION_HIGH, x + part.Unknown00, y + part.Unknown04, part.Unknown08,
+                        part.Unknown0C,
                 part.Unknown10);
         }
         const tHUDEntry& icon = hudEntry(12);
         float iconScale = icon.Unknown0C * rider->PointsScale;
-        drawPicture(this, 0x36, x + icon.Unknown00, y + icon.Unknown04, icon.Unknown08, iconScale, iconScale);
+        drawPicture(this, PICTURE_METER_TOP, x + icon.Unknown00, y + icon.Unknown04, icon.Unknown08, iconScale,
+                    iconScale);
         int shape = 0x3A;
         if (last != -1) {
             shape = 0x39;
@@ -783,27 +790,32 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
             case 6:
             case 5: {
                 const tHUDEntry& part = hudEntry(19);
-                drawPicture(this, 0x35, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+                drawPicture(this, PICTURE_SPARK_3, x + part.Unknown00, y + part.Unknown04, part.Unknown08,
+                            part.Unknown0C,
                     part.Unknown10);
             }
             case 4: {
                 const tHUDEntry& part = hudEntry(18);
-                drawPicture(this, 0x34, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+                drawPicture(this, PICTURE_SPARK_2, x + part.Unknown00, y + part.Unknown04, part.Unknown08,
+                            part.Unknown0C,
                     part.Unknown10);
             }
             case 3: {
                 const tHUDEntry& part = hudEntry(17);
-                drawPicture(this, 0x33, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+                drawPicture(this, PICTURE_SPARK_1, x + part.Unknown00, y + part.Unknown04, part.Unknown08,
+                            part.Unknown0C,
                     part.Unknown10);
             }
             case 2: {
                 const tHUDEntry& part = hudEntry(16);
-                drawPicture(this, 0x33, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+                drawPicture(this, PICTURE_SPARK_1, x + part.Unknown00, y + part.Unknown04, part.Unknown08,
+                            part.Unknown0C,
                     part.Unknown10);
             }
             case 1: {
                 const tHUDEntry& part = hudEntry(15);
-                drawPicture(this, 0x32, x + part.Unknown00, y + part.Unknown04, part.Unknown08, part.Unknown0C,
+                drawPicture(this, PICTURE_SPARK_0, x + part.Unknown00, y + part.Unknown04, part.Unknown08,
+                            part.Unknown0C,
                     part.Unknown10);
             }
             case 0:
@@ -814,7 +826,8 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
     if ((ShownParts & 0x80) && rider->IsFakie) {
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         const tHUDEntry& entry = hudEntry(7);
-        drawPicture(this, 0x43, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown08, entry.Unknown0C,
+        drawPicture(this, PICTURE_FAKIE, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown08,
+                    entry.Unknown0C,
             entry.Unknown10);
     }
     if (ShownParts & 0x100) {
@@ -825,10 +838,12 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
         gGraphicsMan.SetDrawLayer(8);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         if (!side) {
-            drawPicture(this, 0x27, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown08, bar.Unknown0C,
+            drawPicture(this, PICTURE_OWN_MARKER_LEFT, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown08,
+                        bar.Unknown0C,
                 bar.Unknown10);
         } else {
-            drawPicture(this, 0x2A, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown08, bar.Unknown0C,
+            drawPicture(this, PICTURE_OWN_MARKER_RIGHT, bar.Unknown00, bar.Unknown04 - 14.0f, bar.Unknown08,
+                        bar.Unknown0C,
                 bar.Unknown10);
         }
         for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
@@ -895,11 +910,13 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                 }
                 switch (gHUDLayout) {
                 case 0:
-                    drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 8, bar.Unknown0C, bar.Unknown10);
+                    drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, PICTURE_FROM_RIGHT, bar.Unknown0C,
+                                bar.Unknown10);
                     drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 0, bar.Unknown0C, bar.Unknown10);
                     break;
                 case 1:
-                    drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 8, bar.Unknown0C, bar.Unknown10);
+                    drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, PICTURE_FROM_RIGHT, bar.Unknown0C,
+                                bar.Unknown10);
                     break;
                 case 2:
                     drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 0, bar.Unknown0C, bar.Unknown10);
@@ -911,17 +928,18 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
             }
         }
         gGraphicsMan.SetDrawLayer(4);
-        gGraphicsMan.SetPixelTest(1, 0, 0.08f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GEQUAL, GM_ALPHATEST_NONE, 0.08f);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         const tHUDEntry& icon = hudEntry(4);
         if (0.0f < icon.Unknown0C) {
-            drawPicture(this, 0x25, left + icon.Unknown00, top + icon.Unknown04, icon.Unknown08, icon.Unknown0C,
+            drawPicture(this, PICTURE_LONG_LINE, left + icon.Unknown00, top + icon.Unknown04, icon.Unknown08,
+                        icon.Unknown0C,
                 icon.Unknown10);
             const tHUDEntry& second = hudEntry(5);
-            drawPicture(this, 0x25, left + second.Unknown00, top + second.Unknown04, second.Unknown08,
+            drawPicture(this, PICTURE_LONG_LINE, left + second.Unknown00, top + second.Unknown04, second.Unknown08,
                 second.Unknown0C, second.Unknown10);
         }
-        gGraphicsMan.SetPixelTest(1, 2, 0.08f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GEQUAL, GM_ALPHATEST_GREATER, 0.08f);
     }
     if (gApplication.getGame()->OverlayMan->isGamePaused()) {
         return;
@@ -964,7 +982,7 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                     const tHUDEntry& target = hudEntry(35);
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
                     float scale = target.Unknown0C + time * 0.75f;
-                    drawPicture(this, 0x24, left + target.Unknown00, top + target.Unknown04, target.Unknown08,
+                    drawPicture(this, 36, left + target.Unknown00, top + target.Unknown04, target.Unknown08,
                         scale, scale);
                 }
             }
@@ -981,7 +999,7 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                 float y = top + entry.Unknown04;
                 if (time < 1.0f) {
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
-                    drawPicture(this, 0xD, x, y, entry.Unknown08, scaleX, scaleY);
+                    drawPicture(this, PICTURE_CHECKPOINT_TIME, x, y, entry.Unknown08, scaleX, scaleY);
                 }
             } else if (events[i].Type == 10) {
                 float time = events[i].Time / events[i].Duration * 2.0f;
@@ -989,7 +1007,7 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                 float y = top + entry.Unknown04;
                 if (time < 1.0f) {
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
-                    drawPicture(this, 0xC, x, y, entry.Unknown08, scaleX, scaleY);
+                    drawPicture(this, PICTURE_CHECKPOINT_LEAD, x, y, entry.Unknown08, scaleX, scaleY);
                 }
             }
         }
@@ -1110,7 +1128,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
     if (ShownParts & 8) {
         const tHUDEntry& entry = hudEntry(23);
         char score[32];
-        sprintf(score, "%d", boarder->getUnknown83D0().Unknown70);
+        sprintf(score, "%d", boarder->getRaceStats().Score);
         float x = left + entry.Unknown00;
         if (entry.Unknown08 & 8) {
             x -= font->textExtent("SCORE", 0, entry.Unknown0C);
@@ -1336,12 +1354,12 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
     cReplay* replay = gApplication.getGame()->Replay;
     if (replay && replay->ReplayError && replay->State == 0 && replay->ShowError > 0) {
         int textWidth = gApplication.getGame()->MenuFont->textExtent(
-            LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0xDB), 0, 1.0f);
+            LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull), 0, 1.0f);
         float x = left + width * 0.5f - textWidth * 0.5f;
         float y = top + height - 30.0f;
         gShapeRenderer.setColour(alpha, 1.0f, 198.0f / 255.0f, 0.0f);
         gApplication.getGame()->MenuFont->textShadowed(
-            x, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0xDB));
+            x, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull));
     }
 }
 #endif

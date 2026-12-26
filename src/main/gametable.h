@@ -147,7 +147,7 @@ struct tRiderSlot {
 struct tCourseEntry {
     /* 0x00 */ char Name[0xC];
     /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
+    /* 0x10 */ int Rider; // the rider, in gRiderRecords; descriptive name
     /* 0x14 */ int Value;
 };
 
@@ -157,7 +157,7 @@ struct tCoursePart {
 
     /* 0x00 */ tCourseEntry Entries[5];
     /* 0x78 */ int Unknown78; // whether the lower value is the better one
-    /* 0x7C */ int Unknown7C;
+    /* 0x7C */ int IsTime; // whether the values are times; descriptive name
 };
 
 struct tCourseRecords {
@@ -244,24 +244,25 @@ struct tRaceRoster {
     /* 0x28C */ int Unknown28C;
 };
 
-// A rider's statistics of a race (0x74 bytes; names by offset).
+// A rider's statistics of a race (0x74 bytes): cRiderMetrix keeps them from its 0x60 on. Descriptive names,
+// from the text that the result screens show beside each.
 struct tRiderResult {
-    /* 0x00 */ int Unknown00; // shown divided by 180
-    /* 0x04 */ int Unknown04; // shown divided by 360
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ int Unknown18;
+    /* 0x00 */ int SpinDegrees; // shown divided by 180
+    /* 0x04 */ int FlipDegrees; // shown divided by 360
+    /* 0x08 */ int NumGrabs;
+    /* 0x0C */ int NumRails;
+    /* 0x10 */ int TricksLanded;
+    /* 0x14 */ int Resets;
+    /* 0x18 */ int Wipeouts;
     /* 0x1C */ char Unknown1C[0x28];
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ int Unknown48;
-    /* 0x4C */ float Unknown4C; // times in seconds
-    /* 0x50 */ float Unknown50;
-    /* 0x54 */ float Unknown54;
-    /* 0x58 */ float Unknown58;
-    /* 0x5C */ float Unknown5C; // divided by Unknown60: the speed shown in km/h
-    /* 0x60 */ float Unknown60;
+    /* 0x44 */ int Hits; // riders knocked down (evFrag), and times knocked down
+    /* 0x48 */ int Falls;
+    /* 0x4C */ float AirTime; // times in seconds
+    /* 0x50 */ float GrabTime;
+    /* 0x54 */ float RailTime;
+    /* 0x58 */ float LongestAir;
+    /* 0x5C */ float SpeedSum; // divided by SpeedCount: the average speed shown
+    /* 0x60 */ float SpeedCount;
     /* 0x64 */ char Unknown64[4];
     /* 0x68 */ char TrickName[8]; // a tTrickNameDef: what gGenTrickName spells
     /* 0x70 */ int Score;
@@ -505,6 +506,11 @@ public:
     /* 0x1A10 */ int Unknown1A10[4][4];
 };
 
+// Descriptive names: the rounds of the circuit. An int: getCircuitRound gives them.
+enum tCircuitRound { kRoundTimeTrial = 0, kRoundQuarterFinal = 1, kRoundSemiFinal = 2, kRoundFinal = 3 };
 extern "C" int getCircuitRound(cGameData* table); // main/gamedata
+
+// The time of a rider who didn't finish; descriptive name.
+enum { kDidNotFinishTime = 50000 };
 
 #endif /* MAIN_GAMETABLE_H */

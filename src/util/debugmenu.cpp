@@ -311,7 +311,7 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
         return MIR_PopMenu;
     case 2:
         gMenuSystem.activate(0);
-        gApplication.getGame()->OverlayMan->showOverlay(9, -1);
+        gApplication.getGame()->OverlayMan->showOverlay(kOverlayReplay, -1);
         gApplication.getGame()->OverlayMan->getReplayOverlay()->setState(1);
         return MIR_Null;
     }
@@ -338,7 +338,7 @@ void cDebugMenu::onLoseFocus()
         gpBXAudio->ResumeAudio();
     }
     if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->Loaded) {
-        gApplication.getGame()->OverlayMan->showOverlay(9, -1);
+        gApplication.getGame()->OverlayMan->showOverlay(kOverlayReplay, -1);
     }
 }
 #endif

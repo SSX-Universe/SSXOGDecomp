@@ -94,7 +94,7 @@ public:
 
     // Descriptive name: retail forms the address of the counts before it reads one (cTrickTriggerNode), as a
     // function in line that returns them does.
-    tAIUnknown5894& getUnknown83D0() { return *reinterpret_cast<tAIUnknown5894*>(RiderMetrix.Unknown60); }
+    tRiderResult& getRaceStats() { return *reinterpret_cast<tRiderResult*>(RiderMetrix.Unknown60); } // descriptive name
 
     cBoarderAnim& getUnknown46C0() { return *reinterpret_cast<cBoarderAnim*>(UnknownPad46C0); }
 

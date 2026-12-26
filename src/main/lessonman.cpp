@@ -31,6 +31,7 @@
 #include "main/lessonman.h"
 #include "ui/overlaycolours.h"
 #include "ui/overlaytextcolours.h"
+#include "main/textids.h"
 
 // The unit of the lesson manager (descriptive file name; the real one isn't known).
 
@@ -435,7 +436,7 @@ void cLessonScript::draw(cScreenOverlay* overlay)
     }
     {
         gGraphicsMan.SetDrawLayer(0xE);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         float alpha = 1.0f;
         if (Unknown08 > 0) {
             Unknown08--;
@@ -451,9 +452,9 @@ void cLessonScript::draw(cScreenOverlay* overlay)
         }
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         if (Unknown04) {
-            drawPicture(overlay, 0x7E, 20.0f, 20.0f, 0, 1.0f, 1.0f);
+            drawPicture(overlay, PICTURE_LESSON_CONTROLLER_TOP, 20.0f, 20.0f, 0, 1.0f, 1.0f);
         } else {
-            drawPicture(overlay, 0x7D, 20.0f, 20.0f, 0, 1.0f, 1.0f);
+            drawPicture(overlay, PICTURE_LESSON_CONTROLLER, 20.0f, 20.0f, 0, 1.0f, 1.0f);
         }
         gGraphicsMan.SetDrawLayer(0xF);
         gLessonAnims.draw(overlay);
@@ -562,7 +563,7 @@ INCLUDE_ASM("main/lessonman", setNextState__10cLessonMani);
 void cLessonMan::setNextState(int state)
 {
     if (state == 7) {
-        gApplication.getGame()->OverlayMan->hideOverlay(0xA, -1);
+        gApplication.getGame()->OverlayMan->hideOverlay(kOverlayLesson, -1);
     }
     NextState = state;
 }
@@ -642,7 +643,7 @@ void cLessonMan::render()
         Rider->Model.poseMeshes(2);
         func_00131838(&gGraphicsMan);
         int layer = gGraphicsMan.getDrawLayer();
-        gGraphicsMan.SetBlendMode(0);
+        gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
         gGraphicsMan.SetDrawLayer(3);
         float level = 0.4f;
         float brightness = 1.0f;
@@ -693,9 +694,9 @@ void cLessonMan::drawOverlay(cScreenOverlay* overlay)
     case 7:
         break;
     }
-    if (backdrop()->UnknownCC) {
+    if (backdrop()->MessageLines[0]) {
         gGraphicsMan.SetDrawLayer(0x11);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.1f, 0.1f, 0.1f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
@@ -744,13 +745,13 @@ void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay)
     static_cast<cBackdropOverlay*>(overlay)->drawBackdrop();
     gGraphicsMan.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-    drawPicture(overlay, 0x91, 40.0f, 70.0f, 4, 1.0f, 1.0f);
+    drawPicture(overlay, PICTURE_LESSON_TITLE, 40.0f, 70.0f, PICTURE_FROM_BOTTOM, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
-    drawPicture(overlay, 0x6C, 100.0f, 80.0f, 0x20, 0.5f, 0.5f);
+    drawPicture(overlay, PICTURE_DISC, 100.0f, 80.0f, PICTURE_CENTRED, 0.5f, 0.5f);
 }
 #endif
 
@@ -782,7 +783,7 @@ void drawWait(cLessonMan* man, cScreenOverlay* overlay)
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x6B));
+    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kLessonIntro));
     box.wrapText();
     box.draw();
     drawMenu(man);
@@ -803,7 +804,7 @@ void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x6C));
+    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kLessonDone));
     box.wrapText();
     box.draw();
     drawMenu(man);
@@ -814,7 +815,7 @@ INCLUDE_ASM("main/lessonman", drawMenu__FP10cLessonMan);
 #ifdef SKIP_ASM
 void drawMenu(cLessonMan* man)
 {
-    if (!backdrop()->UnknownCC) {
+    if (!backdrop()->MessageLines[0]) {
         gGraphicsMan.SetDrawLayer(0xF);
         float x = 490.0f;
         for (int i = 0; i < 4; i++) {
@@ -839,7 +840,7 @@ INCLUDE_ASM("main/lessonman", updateMenu__10cLessonMan);
 #ifdef SKIP_ASM
 int cLessonMan::updateMenu()
 {
-    if (backdrop()->UnknownCC) {
+    if (backdrop()->MessageLines[0]) {
         int answer = backdrop()->getMessageAnswer(-1);
         if (answer == 0) {
             return 0;
@@ -972,7 +973,7 @@ void cLessonIntroHandler::OnGainState(cLessonMan& man)
     if (characterOf(man.Rider) != 1) {
         man.Unknown3C = 1;
     }
-    gApplication.getGame()->OverlayMan->showOverlay(0xA, -1);
+    gApplication.getGame()->OverlayMan->showOverlay(kOverlayLesson, -1);
 }
 #endif
 
@@ -1033,8 +1034,8 @@ INCLUDE_ASM("main/lessonman", OnGainState__22cLessonPracticeHandlerR10cLessonMan
 #ifdef SKIP_ASM
 void cLessonPracticeHandler::OnGainState(cLessonMan& man)
 {
-    gApplication.getGame()->OverlayMan->hideOverlay(0xA, -1);
-    gApplication.getGame()->OverlayMan->showOverlay(0xE, -1);
+    gApplication.getGame()->OverlayMan->hideOverlay(kOverlayLesson, -1);
+    gApplication.getGame()->OverlayMan->showOverlay(kOverlayLessonController, -1);
     gApplication.getGame()->AI->setAIState(AIS_Countdown);
 }
 #endif
@@ -1094,8 +1095,8 @@ INCLUDE_ASM("main/lessonman", OnGainState__17cLessonEndHandlerR10cLessonMan);
 #ifdef SKIP_ASM
 void cLessonEndHandler::OnGainState(cLessonMan& man)
 {
-    gApplication.getGame()->OverlayMan->showOverlay(0xA, -1);
-    gApplication.getGame()->OverlayMan->hideOverlay(0xE, -1);
+    gApplication.getGame()->OverlayMan->showOverlay(kOverlayLesson, -1);
+    gApplication.getGame()->OverlayMan->hideOverlay(kOverlayLessonController, -1);
     cBxCamera* camera = gApplication.getGame()->Views[0].Camera;
     camera->startScript("RaceEnd");
     gApplication.getGame()->AI->endLesson();
@@ -1136,8 +1137,8 @@ INCLUDE_ASM("main/lessonman", OnUpdate__18cLessonExitHandlerR10cLessonMan);
 void cLessonExitHandler::OnUpdate(cLessonMan& man)
 {
     gApplication.getGame()->IsLeaving = true;
-    gApplication.getGame()->OverlayMan->hideOverlay(0xA, -1);
-    gApplication.getGame()->OverlayMan->hideOverlay(0xE, -1);
+    gApplication.getGame()->OverlayMan->hideOverlay(kOverlayLesson, -1);
+    gApplication.getGame()->OverlayMan->hideOverlay(kOverlayLessonController, -1);
 }
 #endif
 

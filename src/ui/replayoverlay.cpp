@@ -1411,7 +1411,7 @@ void cReplayOverlay::setState(int state)
 {
         switch (state) {
     case 3:
-        SetUnknown04(false, false);
+        setBlocking(false, false);
         static_cast<cReplayControlOverlay*>(gApplication.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 0;
         static_cast<cReplayControlOverlay*>(gApplication.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         gpBXAudio->ResumeAudio();
@@ -1420,7 +1420,7 @@ void cReplayOverlay::setState(int state)
         break;
     case 1:
         cMCOverlayManager::Unknown04 = 1;
-        SetUnknown04(false, false);
+        setBlocking(false, false);
         startReplayCamera(1);
         stopScript(reinterpret_cast<cBxCamera**>(gApplication.getGame())[0xA0 / 4]);
         if (gApplication.getGame()->Replay->Loaded) {
@@ -1447,13 +1447,13 @@ void cReplayOverlay::setState(int state)
         startFade();
         break;
     case 0:
-        SetUnknown04(false, true);
+        setBlocking(false, true);
         static_cast<cReplayControlOverlay*>(gApplication.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 1;
         ManagerStart();
         startFade();
         break;
     case 2:
-        SetUnknown04(false, true);
+        setBlocking(false, true);
         static_cast<cReplayControlOverlay*>(gApplication.getGame()->OverlayMan->getReplayControlOverlay())->IsHidden = 0;
         static_cast<cReplayControlOverlay*>(gApplication.getGame()->OverlayMan->getReplayControlOverlay())->IsDimmed = 1;
         SelectedLine = 1;
@@ -1461,7 +1461,7 @@ void cReplayOverlay::setState(int state)
         startFade();
         break;
     case 5:
-        SetUnknown04(false, true);
+        setBlocking(false, true);
         if (!gApplication.getGame()->Replay->Loaded) {
             gApplication.getGame()->Replay->stopReplay();
         }

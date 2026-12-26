@@ -1643,7 +1643,7 @@ extern tNewRecord gNewRecords[5];
         int slot = findSlot(rider);                                 \
         libc__strcpy_newlib_((entry).Name, getPlayerName(rider));   \
         (entry).Unknown0C = (stat);                                 \
-        (entry).Unknown10 = Slots[slot].Record->Rider;              \
+        (entry).Rider = Slots[slot].Record->Rider;              \
         tCourseEntry* added = addEntry(table, value, &(entry));     \
         if (added) {                                                \
             gNewRecords[count].Index = (rider);                     \
@@ -2086,12 +2086,12 @@ INCLUDE_ASM("main/gamedata", resetPart__11tCoursePartii);
 void tCoursePart::resetPart(int lowest, int unknown)
 {
     Unknown78 = lowest;
-    Unknown7C = unknown;
+    IsTime = unknown;
     for (int i = 0; i < 5; i++) {
         Entries[i].Name[0] = 0;
         Entries[i].Value = 0;
         Entries[i].Unknown0C = 8;
-        Entries[i].Unknown10 = BXrand() & 7;
+        Entries[i].Rider = BXrand() & 7;
     }
 }
 #endif

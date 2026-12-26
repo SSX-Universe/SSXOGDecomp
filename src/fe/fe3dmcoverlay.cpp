@@ -15,6 +15,7 @@ extern cGameData gGameData;
 #include "ui/textblock.h"
 #include "render/2drender.h"
 #include "bx/appman.h"
+#include "main/textids.h"
 class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 extern c2DRender gShapeRenderer;
@@ -170,9 +171,9 @@ void cFE3DMCOverlay::drawLoadScreen()
     if (!mCanLoadFrom) {
         flags |= 8;
     }
-    const unsigned short* a = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7B);
-    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0xB3);
-    const unsigned short* d = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x79);
+    const unsigned short* a = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVDelete);
+    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVLoad);
+    const unsigned short* d = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVCancel);
     drawButtonLegend(this, flags, a, b, 0, d);
 }
 #endif
@@ -211,11 +212,11 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 // Draws the screen's title when the card asks for it, and the card's status.
 extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
-    gGraphicsMan.SetBlendMode(0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
     const unsigned short* title = 0;
     ASSERT(overlay->Unknown16C->Device >= 0);
     if (overlay->Unknown16C->GetCardType(overlay->Unknown16C->Device) == 2) {
-        title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7A);
+        title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVMemDevice);
     }
     if (title) {
         drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
@@ -298,11 +299,11 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
         if (i == selected) {
             gGraphicsMan.SetDrawLayer(0xB);
             gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-            gGraphicsMan.SetBlendMode(3);
+            gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
             if (textLength(titles[i])) {
                 drawFileSelectionBar(-130, static_cast<int>(y - 1.0f), 230, 21);
             }
-            gGraphicsMan.SetBlendMode(0);
+            gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
             gGraphicsMan.SetDrawLayer(0xC);
             drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 1.0f, 1.0f, 0, 0, 1);
         } else {
@@ -337,9 +338,9 @@ void cFE3DMCOverlay::drawSaveScreen()
         flags |= 8;
     }
     cTextTable* table = static_cast<cTextTable*>(gApplication.TextTable);
-    const unsigned short* a = LOCALE_getstr(table, 0x7B);
-    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7C);
-    const unsigned short* c = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x79);
+    const unsigned short* a = LOCALE_getstr(table, kOVDelete);
+    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVSave);
+    const unsigned short* c = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVCancel);
     drawButtonLegend(this, flags, a, b, 0, c);
 }
 #endif
@@ -360,7 +361,7 @@ void cFE3DMCOverlay::drawCardWarning()
     box.Centred = 1;
     box.RightAligned = 0;
     box.setScale(0.95f, 0.75f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0xAC));
+    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVDontRemoveCard));
     box.drawCentred();
 }
 #endif

@@ -222,9 +222,9 @@ void cRiderMetrix::evCheckpoint(int kind, float value)
 {
     gpBXAudio->SayCheckpoint();
     if (kind) {
-        addHUDfx(0xB, EA::Math::floatToInt(value), 2.5f);
+        addHUDfx(kHFX_CheckpointTime, EA::Math::floatToInt(value), 2.5f);
     } else {
-        addHUDfx(0xA, EA::Math::floatToInt(-value), 5.0f);
+        addHUDfx(kHFX_CheckpointLead, EA::Math::floatToInt(-value), 5.0f);
     }
 }
 #endif
@@ -265,7 +265,7 @@ void cRiderMetrix::evCollectMultiplier(float multiplier)
         UnknownA0++;
     }
     if (Multiplier < multiplier) {
-        addHUDfx(0xC, EA::Math::floatToInt(multiplier), -1.0f);
+        addHUDfx(kHFX_TrickMultiplier, EA::Math::floatToInt(multiplier), -1.0f);
         Multiplier = multiplier;
     }
 }
@@ -276,7 +276,7 @@ INCLUDE_ASM("ai/ridermetrix", evFrag__12cRiderMetrix);
 void cRiderMetrix::evFrag()
 {
     UnknownA4++;
-    addHUDfx(4, 0, 1.5f);
+    addHUDfx(kHFX_Frag, 0, 1.5f);
 }
 #endif
 
@@ -779,9 +779,9 @@ float evLand(cRiderMetrix* scoring, int which, int fakie, int steep)
     int points = scoring->getCurTrickPointsWithMult() / (repeats + 1);
     if (points > 0) {
         if (repeats > 0) {
-            scoring->addHUDfx(3, points, 2.5f);
+            scoring->addHUDfx(kHFX_EarnRepeatPoints, points, 2.5f);
         } else {
-            scoring->addHUDfx(2, points, 2.5f);
+            scoring->addHUDfx(kHFX_EarnPoints, points, 2.5f);
         }
         scoring->UnknownD0 += points;
         scoring->Unknown60[4]++;
@@ -816,7 +816,7 @@ float cRiderMetrix::evWipeout(bool value)
 {
     if (value) {
         UnknownA8++;
-        addHUDfx(5, 0, 1.5f);
+        addHUDfx(kHFX_Death, 0, 1.5f);
     } else {
         Unknown78++;
     }
@@ -856,7 +856,7 @@ void cRiderMetrix::update()
             if (message->Duration > 0.0f) {
                 message->Time += 0.016666668f;
                 if (message->Duration <= message->Time) {
-                    message->Type = 0;
+                    message->Type = kHFX_None;
                 }
             }
         }
@@ -883,7 +883,7 @@ void cRiderMetrix::resetCurTrick()
     CurTrickAirTicks = -1;
     Multiplier = 1.0f;
     MEM_fill(Grabs, 0, sizeof(Grabs));
-    removeHUDfx(0xC);
+    removeHUDfx(kHFX_TrickMultiplier);
 }
 #endif
 
@@ -988,7 +988,7 @@ void cRiderMetrix::addHUDfx(int type, int value, float duration)
     if (type == kHFX_TrickName || type == kHFX_RepeatTrickName) {
         for (int i = 0; i < 10; i++) {
             ASSERT(i >= 0);
-            if ((*(Messages + i)).Type == 7) {
+            if ((*(Messages + i)).Type == kHFX_TrickName) {
                 slot = i;
                 break;
             }

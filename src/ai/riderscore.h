@@ -14,12 +14,17 @@ enum eHUDFXID {
     kHFX_LosePoints = 1,
     kHFX_EarnPoints = 2,
     kHFX_EarnRepeatPoints = 3,
+    kHFX_Frag = 4,
+    kHFX_Death = 5,
     kHFX_AwardPoints = 6,
     kHFX_TrickName = 7,
     kHFX_RepeatTrickName = 8,
     kHFX_TimeBonus = 9,
+    kHFX_CheckpointLead = 10,
+    kHFX_CheckpointTime = 11,
     kHFX_TrickMultiplier = 12,
     kHFX_LapsLeft = 13,
+    // 14 is kHFX_Combo there; here a trick with a special grab or with certain flips gives it (addTrick).
 };
 
 class cBoarder;
@@ -90,44 +95,6 @@ struct tRiderScoreEvent {
     /* 0x08 */ float Duration; // descriptive names: the HUD shakes by Time / Duration
     /* 0x0C */ float Time;
     /* 0x10 */ int BasePoints; // points; they pick the colour the HUD draws a landed score in
-};
-
-// The counts of a rider's run (unnamed): the part at 0x74 of cRiderMetrix, cleared in one go.
-struct tAIUnknown5894 {
-    /* 0x00 */ int Unknown00; // the total of Angle30
-    /* 0x04 */ int Unknown04; // the total of Angle34
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int AwardPoints;
-    /* 0x24 */ int Awards500;
-    /* 0x28 */ int Awards2000;
-    /* 0x2C */ int Awards5000;
-    /* 0x30 */ int Unknown30;
-    /* 0x34 */ int Unknown34;
-    /* 0x38 */ int Unknown38;
-    /* 0x3C */ int Unknown3C;
-    /* 0x40 */ int Unknown40;
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ int Unknown48;
-    /* 0x4C */ int Unknown4C;
-    /* 0x50 */ float Unknown50; // seconds
-    /* 0x54 */ float Unknown54;
-    /* 0x58 */ float Unknown58;
-    /* 0x5C */ float Unknown5C; // the longest of the times added to Unknown50
-    /* 0x60 */ float Unknown60;
-    /* 0x64 */ float Unknown64;
-    /* 0x68 */ float Unknown68;
-    /* 0x6C */ float Unknown6C;
-    /* 0x70 */ int Unknown70;
-    /* 0x74 */ tTrickNameDef Unknown74; // the trick Unknown70 was scored by
-    /* 0x7C */ int Unknown7C;
-    /* 0x80 */ int Unknown80;
-    /* 0x84 */ int Unknown84[6]; // tricks by the level of their points (func_0019E7A0)
-    /* 0x9C */ char Unknown9C[0x20];
 };
 
 // The name of a trick as the tables give it (descriptive name; 8 bytes, 4-byte aligned).

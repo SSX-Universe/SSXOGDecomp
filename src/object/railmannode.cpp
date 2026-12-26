@@ -3123,7 +3123,7 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tM
     Rider = rider;
     StateUnknown14 = rider->AIIndex;
     OverlapBox.setOwner(this);
-    StateUnknown10 = rider->getUnknown83D0().Unknown70;
+    StateUnknown10 = rider->getRaceStats().Score;
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
     gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
@@ -3165,7 +3165,7 @@ void cTrickTriggerNode::update()
                     if (rider->MotionState == MS_Air) {
                         return;
                     }
-                    if (rider->getUnknown83D0().Unknown70 - StateUnknown10 >= StateUnknown0C) {
+                    if (rider->getRaceStats().Score - StateUnknown10 >= StateUnknown0C) {
                         int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnTrigger);
                         if (script != -1) {
                             new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, Instance, 0, 0, 0);

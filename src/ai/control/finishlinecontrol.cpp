@@ -117,7 +117,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
             tRaceRoster& race = getRace(gGameData);
             int mode = race.Mode;
             if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
-                if (getShowoffMedal(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getUnknown83D0()) + 0x70),
+                if (getShowoffMedal(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getRaceStats()) + 0x70),
                                   race.Track) == 3) {
                     func_0013D3C0(*this, Entry->Unknown44);
                 } else {
@@ -306,7 +306,7 @@ void cResetWaitControl::loseFocus(int next)
     rider->Unknown370 = 1.0f;
     rider->Unknown374 = 0.0f;
     if (rider->Unknown24 >= 0) {
-        gApplication.getGame()->OverlayMan->hideOverlay(0xC, rider->Unknown24);
+        gApplication.getGame()->OverlayMan->hideOverlay(kOverlayBlackFade, rider->Unknown24);
     }
 }
 #endif
@@ -328,7 +328,7 @@ void cResetWaitControl::update(const tControlCmd& cmd)
     Opacity = bracket(0.0f, (0.5f - cResetWaitControlState::WaitSec) * 2.0f, 1.0f);
     if (cResetWaitControlState::WaitSec > 0.2f) {
         if (ViewIndex >= 0) {
-            gApplication.getGame()->OverlayMan->showOverlay(0xC, ViewIndex);
+            gApplication.getGame()->OverlayMan->showOverlay(kOverlayBlackFade, ViewIndex);
         }
         FadeAlpha = bracket(0.0f, 1.0f - (0.5f - cResetWaitControlState::WaitSec) / 0.3f, 1.0f);
     }

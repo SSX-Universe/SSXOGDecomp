@@ -8,21 +8,40 @@
 
 #include "ui/overlayman.h"
 #include "main/memcard.h"
+#include "ui/overlaypictures.h"
 
 class cSaveOverlay;
 struct tARGB;
 
-// A picture that fades, and an arrow that moves (descriptive names). Size 0x14.
+// The backdrop's snow flakes, which turn up and go, and its lines, which move left (descriptive names).
 struct tBackdropPanel {
-    /* 0x00 */ float Unknown00[3];
-    /* 0x0C */ float Unknown0C;
+    /* 0x00 */ float X;
+    /* 0x04 */ float Y;
+    /* 0x08 */ float Size;
+    /* 0x0C */ float TimeLeft;
     /* 0x10 */ float Life;
 };
-struct tBackdropArrow {
-    /* 0x00 */ float Unknown00;
-    /* 0x04 */ float Unknown04;
-    /* 0x08 */ float Unknown08[3];
+struct tBackdropLine {
+    /* 0x00 */ float Speed;
+    /* 0x04 */ float X; // its left end before the box cuts it off
+    /* 0x08 */ float Y;
+    /* 0x0C */ float Left; // what is drawn
+    /* 0x10 */ float Right;
 };
+
+// Descriptive names: the parts drawBar draws.
+enum tBarParts { BOX_FILLING = 0x1, BOX_FRAME = 0x2 };
+
+// Descriptive names: which answer of the message the pad gave, and its button.
+enum tMessageAnswer {
+    ANSWER_NONE = 0,
+    ANSWER_ACCEPT = 1, // X
+    ANSWER_CANCEL = 2, // triangle or select
+    ANSWER_REFUSE = 3  // circle
+};
+
+// Descriptive names: how far cSaveOverlay::SaveState is.
+enum tSaveState { SAVE_NONE = 0, SAVE_ASKED = 1, SAVE_RUNNING = 2 };
 
 // The base of the overlays that slide pictures and texts in. Size 0xEC, vtable D_002B6168.
 class cBackdropOverlay : public cScreenOverlay {
@@ -34,27 +53,26 @@ public:
     void drawPanels();
     void drawBackdrop();
     void drawBox(float x, float y, float w, float h); // draws a box
-    void drawBar(int flags, float x, float y, float width, float height); // a box of pictures
-    void updateArrow(int index); // moves an arrow
-    void setMessage(const unsigned short* a, const unsigned short* b, const unsigned short* c, const unsigned short* d,
-                       const unsigned short* e);
+    void drawBar(int parts, float x, float y, float width, float height); // parts: tBarParts
+    void updateBackdropLine(int index); // moves a line; descriptive name
+    void setMessage(const unsigned short* line0, const unsigned short* line1, const unsigned short* accept,
+                    const unsigned short* refuse, const unsigned short* cancel);
     void animateBackdrop();
-    int getMessageAnswer(int pad);
+    int getMessageAnswer(int pad); // a tMessageAnswer
 
     /* 0x1C */ tBackdropPanel Panels[5];
-    /* 0x80 */ tBackdropArrow Arrows[3];
-    /* 0xBC */ float UnknownBC; // the dialogue's place and size (descriptive: from the pause menu's)
-    /* 0xC0 */ float UnknownC0;
-    /* 0xC4 */ float UnknownC4;
-    /* 0xC8 */ float UnknownC8;
-    /* 0xCC */ const unsigned short* UnknownCC;
-    /* 0xD0 */ const unsigned short* UnknownD0;
-    /* 0xD4 */ const unsigned short* UnknownD4; // set for each of the dialogue's answers
-    /* 0xD8 */ const unsigned short* UnknownD8;
-    /* 0xDC */ const unsigned short* UnknownDC;
-    /* 0xE0 */ float UnknownE0; // the dialogue's width
-    /* 0xE4 */ float UnknownE4; // and height
-    /* 0xE8 */ float UnknownE8; // the space left of the answers, on each side
+    /* 0x80 */ tBackdropLine Lines[3];
+    /* 0xBC */ float BoxTop; // the box that the backdrop is drawn in (descriptive names)
+    /* 0xC0 */ float BoxLeft;
+    /* 0xC4 */ float BoxWidth;
+    /* 0xC8 */ float BoxHeight;
+    /* 0xCC */ const unsigned short* MessageLines[2]; // the message; no first line: none is shown (descriptive names)
+    /* 0xD4 */ const unsigned short* AcceptText; // its answers, or none
+    /* 0xD8 */ const unsigned short* CancelText;
+    /* 0xDC */ const unsigned short* RefuseText;
+    /* 0xE0 */ float MessageWidth;
+    /* 0xE4 */ float MessageHeight;
+    /* 0xE8 */ float AnswersMargin; // the space left of the answers, on each side
 };
 
 // The lesson's two overlays. Size 0xEC.
@@ -107,19 +125,14 @@ public:
     /* 0x1C */ int Frames; // descriptive name
 };
 
-// Descriptive names: the text of a finishing message, and whether a view shows its messages. Enums: retail loads the
-// counts of cPopFinishOverlay ahead of stores of these.
-enum tPopLineType {
-    kPopLineEnd = -1, kPopLine0, kPopLine1, kPopLine2, kPopLine3, kPopLine4, kPopLine5, kPopLine6, kPopLine7,
-    kPopLine8, kPopLine9, kPopLine10, kPopLine11, kPopLine12, kPopLine13, kPopLine14, kPopLine15, kPopLine16,
-    kPopLine17, kPopLine18, kPopLine19
-};
-// A line of a view's finishing messages (descriptive name); a type of -1 ends a list. Size 0x10.
+// Enums of their own: retail loads the counts of cPopFinishOverlay ahead of stores of these.
+typedef tOverlayPictureId tPopLineType;
+// A picture of a view's finishing message (descriptive names); PICTURE_LIST_END ends a list. Size 0x10.
 struct tPopLine {
     tPopLineType Type;
-    float Unknown04;
-    float Unknown08;
-    float Unknown0C;
+    float OffsetY;
+    float ScaleX;
+    float ScaleY;
 };
 extern tPopLine gPopLines[2][6];
 
@@ -135,14 +148,14 @@ public:
     virtual void onShow(int arg);
     virtual bool isPerView() { return true; }
 
-    /* 0x1C */ float Unknown1C;
-    /* 0x20 */ float Unknown20;
-    /* 0x24 */ float Unknown24;
-    /* 0x28 */ float Unknown28;
-    /* 0x2C */ int Unknown2C[2]; // per view
-    /* 0x34 */ tBool Unknown34[2];
-    /* 0x3C */ tBool Unknown3C[2]; // per view: show the lines
-    /* 0x44 */ int Unknown44[2]; // per view: the number of lines, the end mark among them
+    /* 0x1C */ float X; // where the message is drawn, and its size (descriptive names)
+    /* 0x20 */ float Y;
+    /* 0x24 */ float ScaleX;
+    /* 0x28 */ float ScaleY;
+    /* 0x2C */ int Delay[2]; // per view: frames until its message is made; descriptive name
+    /* 0x34 */ tBool IsWaiting[2]; // descriptive name
+    /* 0x3C */ tBool ShowsLines[2]; // whether it has lines (gPopLines); descriptive name
+    /* 0x44 */ int NumLines[2]; // the end mark among them; descriptive name
 
     void addPopLines(const tPopLine* lines, int view);
     void addPopLine(const tPopLine* line, int view);
@@ -169,9 +182,19 @@ extern unsigned short gResultsCells[8][16][0x40]; // the table's texts, by colum
 extern unsigned short gResultsHeadings[8][0x40]; // the columns' headings
 extern unsigned short gResultsTitle[];
 
+// Descriptive names: what the lines under the results do.
+enum tResultsOption {
+    RESULTS_CONTINUE = 0,
+    RESULTS_REPLAY = 1,
+    RESULTS_RESTART = 2, // the same race
+    RESULTS_QUIT = 3,
+    RESULTS_HI_SCORES = 4,
+    RESULTS_RESTART_ROUND = 5 // the circuit's round
+};
+
 // A line the result screens offer. Size 8.
 struct tResultsPrompt {
-    /* 0x00 */ int Type;
+    /* 0x00 */ int Type; // tResultsOption
     /* 0x04 */ const unsigned short* Text;
 
     void set(int type, const unsigned short* text) // descriptive name (an inline of the original, inferred)
@@ -300,36 +323,58 @@ public:
     void drawRect(const tARGB& colour, float x, float y, float w, float h); // draws a rectangle
     void setTitleText(int arg);
 
-    /* 0x178 */ int SaveState; // the screen shown; descriptive name
+    /* 0x178 */ int SaveState; // tSaveState; descriptive name
     /* 0x17C */ int TitleText; // descriptive name
 };
 
+// Descriptive names: the pause menu's lines.
+enum tPauseItem {
+    PAUSE_CONTINUE = 1,
+    PAUSE_RESTART = 3,
+    PAUSE_QUIT = 4,
+    PAUSE_OPTIONS = 5,
+    PAUSE_BRIGHTNESS = 6,
+    PAUSE_HUD_DETAIL = 7,
+    PAUSE_SPLIT_SCREEN = 8, // no menu has it
+    PAUSE_SONG = 9,
+    PAUSE_MASTER_VOLUME = 10,
+    PAUSE_MUSIC_VOLUME = 11,
+    PAUSE_SPEECH_VOLUME = 12,
+    PAUSE_SFX_VOLUME = 15
+};
+
+// Descriptive names: cPauseMenuOverlay's menus.
+enum tPausePage { kPausePage_Main = 0, kPausePage_Options = 1 };
+
+// Descriptive names: cGame's getHUDDetail.
+enum tHUDDetail { HUD_DETAIL_HIGH = 0, HUD_DETAIL_MEDIUM = 1, HUD_DETAIL_LOW = 2 };
+
 // A line of a menu. Size 0x18.
 struct tPauseMenuItem {
-    /* 0x00 */ int Type;
-    /* 0x04 */ float Unknown04; // the width of what follows the label
+    /* 0x00 */ int Type; // tPauseItem
+    /* 0x04 */ float ValueWidth; // the width of what follows the label; descriptive name
     /* 0x08 */ int Value;
     /* 0x0C */ int Max;   // how many values there are
     /* 0x10 */ tBool Wraps; // whether the value goes round
-    /* 0x14 */ const unsigned short* Unknown14; // the label
+    /* 0x14 */ const unsigned short* Label; // descriptive name
 };
 
 class cPauseMenuOverlay;
 
 // One menu of the pause screen. Size 0x138.
 struct tPauseMenu {
-    /* 0x00 */ float Unknown00;
-    /* 0x04 */ float Unknown04;
-    /* 0x08 */ float Unknown08;
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10; // where the values are drawn
+    /* 0x00 */ float Width; // the box (descriptive names)
+    /* 0x04 */ float Height;
+    /* 0x08 */ float X;
+    /* 0x0C */ float Y;
+    /* 0x10 */ float ValuesWidth; // the widest value
     /* 0x14 */ int Selected;
     /* 0x18 */ int Count;
     /* 0x1C */ tPauseMenuItem Items[10];
-    /* 0x10C */ const unsigned short* Unknown10C; // the title
-    /* 0x110 */ void (cPauseMenuOverlay::*Unknown110)(); // reads the input
-    /* 0x118 */ void (cPauseMenuOverlay::*Unknown118)(); // draws
-    /* 0x120 */ void (cPauseMenuOverlay::*OnSelect)();
+    /* 0x10C */ const unsigned short* Title; // descriptive name
+    /* 0x110 */ void (cPauseMenuOverlay::*Update)(); // reads the input; descriptive names, these three
+    /* 0x118 */ void (cPauseMenuOverlay::*DrawBack)();
+    /* 0x120 */ void (cPauseMenuOverlay::*DrawFront)();
     /* 0x128 */ void (cPauseMenuOverlay::*OnOpen)();
     /* 0x130 */ void (cPauseMenuOverlay::*OnClose)(int);
 };
@@ -347,12 +392,12 @@ public:
     void measureMenu(tPauseMenu* menu); // sizes the menu's box
     void pushMenu(int index);
     void popMenu(); // closes the top menu
-    void setupMainMenu(); // makes the first menu
-    void updateMainMenu(); // the first menu's input
+    void setupMainMenu();
+    void updateMainMenu(); // its input
     void setupOptionsMenu();
-    void drawOptionsMenuBack(); // the second menu's input
-    void drawOptionsMenu(); // draws the second menu
-    void updateOptionsMenu(); // the options page
+    void drawOptionsMenuBack(); // draws what is behind it: the selection and the bars
+    void drawOptionsMenu();
+    void updateOptionsMenu(); // its input
     void drawMainMenu();
     // Overrides of the memory card dialogue.
     virtual void callbackWriteStart();
@@ -363,7 +408,7 @@ public:
     /* 0x180 */ tPauseMenu Menus[2];
     /* 0x3F0 */ tPauseMenu* Stack[2];
     /* 0x3F8 */ int Depth;
-    /* 0x3FC */ bool Unknown3FC;
+    /* 0x3FC */ bool IsQuitting; // what the message asks: to quit, or to restart; descriptive name
 };
 
 // A rider's line of the race results (descriptive names).
@@ -387,11 +432,11 @@ public:
     virtual void onShow(int arg);
 
     void setupRaceStandings();
-    void drawRiderName(tResultsRider* rider, float x, float y, float width, float height, int align);
+    void drawBestTrick(tResultsRider* rider, float x, float y, float width, float height, int align);
     void setupKnockdownResults();
-    void setupRaceResults();
-    int addStatRows(tResultsRider* record, int row); // descriptive names, these two
-    int addResultRows(tResultsRider* rider, int row);
+    void setupShowoffResults();
+    int addShowoffStats(tResultsRider* record, int row); // descriptive names, these two
+    int addFreerideStats(tResultsRider* rider, int row);
     void setupFreerideResults();
     void setupLessonResults();
     void setupMedalMessage();
@@ -405,11 +450,11 @@ public:
     /* 0x1C8 */ int SavedNumPrompts; // NumPrompts, given back when the pads may answer
     /* 0x1CC */ float MessageY;
     /* 0x1D0 */ float MessageX;
-    /* 0x1D4 */ tMedal Medal; // 3: none
+    /* 0x1D4 */ tMedal Medal;
     /* 0x1D8 */ unsigned short Message[0x50];
     /* 0x278 */ char Unknown278[4];
     /* 0x27C */ int ShowsRaceMedal;
-    /* 0x280 */ int ShowsRiderNames;
+    /* 0x280 */ int ShowsBestTricks;
     /* 0x284 */ float MedalX;
     /* 0x288 */ int Winners[6]; // the riders with the best score
     /* 0x2A0 */ int NumWinners;

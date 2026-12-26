@@ -454,7 +454,7 @@ void cAI::rankRiders(int arg)
     for (i = 0; i < NumberOfRidersAllocated; i++) {
         cBoarder* boarder = Boarders[i];
         int score = 50000;
-        tRaceCounts& counts = *reinterpret_cast<tRaceCounts*>(&boarder->getUnknown83D0());
+        tRaceCounts& counts = *reinterpret_cast<tRaceCounts*>(&boarder->getRaceStats());
         if (!(boarder->FinishTime < 0 && riderSettings(boarder)->Pad >= 0)) {
             score = boarder->estimateFinishTime();
         } else {
