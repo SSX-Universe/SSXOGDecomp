@@ -464,8 +464,6 @@ void cGameData::applyOptions()
 
 INCLUDE_ASM("main/gamedata", resetOptions__9cGameData);
 #ifdef SKIP_ASM
-// 99.2%: every instruction is retail's; the report cannot resolve one string's address (0x2AECB0), which the retail
-// listing leaves raw
 void cGameData::resetOptions()
 {
     MEM_fill(&Unknown0004, 0, 0x1274);

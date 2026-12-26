@@ -1,0 +1,23 @@
+// Addresses whose %hi register retail spills, so that splat cannot pair the halves by itself.
+// resetOptions__9cGameData: the string at 0x002AECB0
+rom:0x54094 reloc:MIPS_HI16 symbol:D_002AECB0
+rom:0x54490 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x544B0 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x544E0 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x544FC reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54520 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x5453C reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54578 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54594 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x545BC reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x545D8 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54B10 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54B2C reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54B50 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54B6C reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54B94 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54BB0 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54BD8 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54BF4 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54C20 reloc:MIPS_LO16 symbol:D_002AECB0
+rom:0x54C3C reloc:MIPS_LO16 symbol:D_002AECB0

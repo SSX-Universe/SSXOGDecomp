@@ -37,10 +37,10 @@ int func_00208620()
 }
 #endif
 
-INCLUDE_ASM("sound/soundsys", __9cSoundSysii);
+INCLUDE_ASM("sound/soundsys", __9cSoundSys);
 #ifdef SKIP_ASM
 // Starts the sound library on the object's own heap.
-cSoundSys::cSoundSys(int MaxBanks, int numStreams)
+cSoundSys::cSoundSys()
 {
     SoundSys = this;
     SNDSYS_vectortoreal();

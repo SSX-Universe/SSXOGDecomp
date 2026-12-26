@@ -185,11 +185,11 @@ void cComputer::attackTargetCruise(tControlCmd* input)
 
 INCLUDE_ASM("ai/cmpturn", avoidTargetCruise__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// 97% (12 bytes long): the side picked for the turned point compiles with one more branch
 // Keeps clear of the rider it has picked: steers past him, or falls in behind.
 void cComputer::avoidTargetCruise(tControlCmd* input)
 {
     int index = mTargetID;
+    ASSERT(index >= 0);
     cBoarder* target = gApplication.getGame()->getRider(index);
     float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
@@ -206,15 +206,10 @@ void cComputer::avoidTargetCruise(tControlCmd* input)
             turn = calcTurn(IntersectPos);
             setupCrouch(input);
         } else {
-            float away;
-            if (0.0f < angle) {
-                away = angle - limit;
-            } else {
-                away = limit - angle;
-            }
+            limit = angle > 0.0f ? angle - limit : limit - angle;
             float sine;
             float cosine;
-            fSinCos(away, &sine, &cosine);
+            fSinCos(limit, &sine, &cosine);
             float x = IntersectPos.Vector.X - Position.Vector.X;
             float y = IntersectPos.Vector.Y - Position.Vector.Y;
             t4Vector point;

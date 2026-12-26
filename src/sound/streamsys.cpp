@@ -297,10 +297,8 @@ int cStreamInstance::Requests()
 
 INCLUDE_ASM("sound/streamsys", __10cStreamSysii);
 #ifdef SKIP_ASM
-// 95.80%: checked against the assembly; the behaviour is the same; retail copies numStreams before the base
-// constructor's call, here after it
 cStreamSys::cStreamSys(int MaxBanks, int numStreams)
-    : cAsyncSys(MaxBanks, numStreams)
+    : cAsyncSys(MaxBanks)
 {
     mNumStreams = numStreams;
     mStreamInstance = new ("StreamArray", 0) cStreamInstance*[numStreams];

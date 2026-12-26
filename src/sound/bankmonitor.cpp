@@ -371,10 +371,10 @@ void cBankMonitorInstance::Fade(float Duration, int Level)
 }
 #endif
 
-INCLUDE_ASM("sound/bankmonitor", __12cBankMonitorii);
+INCLUDE_ASM("sound/bankmonitor", __12cBankMonitor);
 #ifdef SKIP_ASM
-cBankMonitor::cBankMonitor(int MaxBanks, int numStreams)
-    : cMonitor(MaxBanks, numStreams), mReEntry(0), mDopplerEnable(true), mPositionalEnable(true)
+cBankMonitor::cBankMonitor()
+    : cMonitor(), mReEntry(0), mDopplerEnable(true), mPositionalEnable(true)
 {
 }
 #endif

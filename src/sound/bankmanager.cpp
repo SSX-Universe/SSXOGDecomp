@@ -122,10 +122,10 @@ void cBankInstance::Unload()
 }
 #endif
 
-INCLUDE_ASM("sound/bankmanager", __12cBankManagerii);
+INCLUDE_ASM("sound/bankmanager", __12cBankManageri);
 #ifdef SKIP_ASM
-cBankManager::cBankManager(int MaxBanks, int numStreams)
-    : cBankMonitor(MaxBanks, numStreams)
+cBankManager::cBankManager(int MaxBanks)
+    : cBankMonitor()
 {
     mMaxBanks = MaxBanks;
     mBank = new ("BankInstances", 0) cBankInstance[MaxBanks];

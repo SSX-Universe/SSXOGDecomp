@@ -1510,19 +1510,21 @@ tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, 
 
 INCLUDE_ASM("fe/fe3dscreen", animate__11cFE3DScreen);
 #ifdef SKIP_ASM
-// 95.06%: checked against the assembly; the behaviour is the same; register choice and two stores of the vector
+// 97.50%: agrees with retail when run; the registers of the pointers to the two colours differ.
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
 void cFE3DScreen::animate()
 {
     setTweenClock(gApplication.Unknown6DC / 60.0f);
+    float wave;
     for (int i = 0; i < 2; i++) {
         if (isInTweenWindow(0.0f, 4.0f, 0.0f)) {
             float value;
             float period;
             getTweenTime(&value, &period);
             shiftTweenTime(0.0f, 4.0f);
-            float part = (1.0f - fSin(tweenFloat(0.0f, 6.2831855f))) * 0.5f;
-            ASSERT(part >= 0.0f && part <= 1.0f);
+            wave = 1.0f - fSin(tweenFloat(0.0f, 6.2831855f));
+            wave *= 0.5f;
+            ASSERT(!(wave < 0.0f) && !(wave > 1.0f));
             float offset = -tweenFloat(i * 0.5f * 100.0f, (i + 1) * 0.5f * 100.0f);
             float alpha;
             if (i == 1) {
@@ -1546,16 +1548,16 @@ void cFE3DScreen::animate()
         float period;
         getTweenTime(&value, &period);
         shiftTweenTime(PulseStart, 5.0f);
-        float glow = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
-        tFE3DColour from;
-        from.set(1.0f, 1.0f, 0.8f, 0.0f);
-        tFE3DColour to;
-        to.set(1.0f, 1.0f, 0.8f, 0.7529412f);
+        tFE3DColour& cursorColour = *reinterpret_cast<tFE3DColour*>(gPulseColour);
+        wave = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         tFE3DColour colour;
-        colour.blend(from, to, glow);
-        *reinterpret_cast<tFE3DColour*>(gPulseColour) = colour;
+        tFE3DColour from;
+        tFE3DColour to;
+        from.set(1.0f, 1.0f, 0.8f, 0.0f);
+        to.set(1.0f, 1.0f, 0.8f, 0.7529412f);
+        colour.blend(from, to, wave);
+        cursorColour = colour;
         int id = getCursorId(Module->Player);
-        float wave;
         if (IsPulseHeld) {
             if (IsPulseHeldHigh) {
                 wave = 1.0f;
@@ -1565,25 +1567,25 @@ void cFE3DScreen::animate()
         } else {
             wave = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         }
-        float pulse = (wave + 1.0f) / 11.0f + 1.01f;
+        wave = (wave + 1.0f) / 11.0f + 1.01f;
         resetObjectMatrix(id);
-        scaleObject(-1, pulse);
+        scaleObject(-1, wave);
         int other = getPairedObject(id);
         if (other >= 0) {
             if (findObject(other)) {
                 resetObjectMatrix(other);
-                scaleObject(-1, pulse);
+                scaleObject(-1, wave);
             }
         }
         int number = findIconObject(getEntryIndex(id, Module->Player), EntryIcons);
         resetObjectMatrix(number);
-        scaleObject(-1, pulse);
+        scaleObject(-1, wave);
         int* linked = getEntryObjects(id, Module->Player);
         if (*linked >= 0) {
             resetObjectMatrix(*linked);
-            scaleObject(-1, pulse);
+            scaleObject(-1, wave);
         }
-        PulseScale = pulse;
+        PulseScale = wave;
         restoreTweenTime(value, period);
     }
 }

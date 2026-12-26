@@ -717,6 +717,7 @@ extern "C" void stopScript(cBxCamera* camera)
 
 INCLUDE_ASM("camera/bxcamera", updateScript__9cBxCamera);
 #ifdef SKIP_ASM
+// 99.9%: the calls of the destructor go to this unit's own copy of it (func_0015F248); every instruction is retail's.
 // One step of a camera script (descriptive names).
 struct tCamDirectorCue {
     char Name[16]; // of a camera, a script or a scene
@@ -738,8 +739,6 @@ public:
     tCamDirectorData* Data;
 };
 
-// 99.1%: the calls of the destructor go to this unit's own copy of it (func_0015F248); `moved = true` is made two
-// instructions later than in retail.
 // Moves the camera's script on by a frame and does what its cues say. A script that has ended goes back to the one
 // that called it.
 void cBxCamera::updateScript()
@@ -885,8 +884,8 @@ void cBxCamera::updateScript()
         if (!(director.Data->Cues[index].End < now)) {
             break;
         }
+        moved = true;
         if (index < director.Data->Count - 1) {
-            moved = true;
             index++;
         } else {
             for (;;) {

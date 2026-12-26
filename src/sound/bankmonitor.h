@@ -109,7 +109,7 @@ public:
 // them), which runs from 0x329B0 to 0x351C0.
 class cBankMonitor : public cMonitor {
 public:
-    cBankMonitor(int MaxBanks, int numStreams);
+    cBankMonitor();
     ~cBankMonitor();
 
     // Slots 5 and 6 of this game's vtables, both pure here (0x002BC8C0). cController overrides the first and

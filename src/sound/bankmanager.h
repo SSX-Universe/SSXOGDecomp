@@ -49,7 +49,7 @@ public:
 // (Tricky has cAsyncSys below it): the loader calls the bank functions directly, so none of them is virtual.
 class cBankManager : public cBankMonitor {
 public:
-    cBankManager(int MaxBanks, int numStreams);
+    cBankManager(int MaxBanks);
     ~cBankManager();
     void ASYNCSYS_OnBeginAsyncLoad(int userHandle);
     void BANK_Add(int Bank, void* Data, int memflags, int size); // (unnamed; nothing calls it)

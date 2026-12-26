@@ -79,7 +79,7 @@ public:
 // which it reaches through virtual callbacks) and loads into a buffer the caller gives.
 class cAsyncSys : public cBankSys {
 public:
-    cAsyncSys(int MaxBanks, int numStreams);
+    cAsyncSys(int MaxBanks);
     ~cAsyncSys();
     void ASYNCSYS_StartLoad();
     // Queues a bank's file to be loaded into the buffer. Tricky's function with this role takes the handle,

@@ -16,10 +16,10 @@ int ASYNCFILE_release(int handle, void** out, int* size);
 // A block for asynchronous loads, allocated by allocAsyncData (unnamed).
 extern void* gAsyncData;
 
-INCLUDE_ASM("sound/asyncsys", __9cAsyncSysii);
+INCLUDE_ASM("sound/asyncsys", __9cAsyncSysi);
 #ifdef SKIP_ASM
-cAsyncSys::cAsyncSys(int MaxBanks, int numStreams)
-    : cBankSys(MaxBanks, numStreams), mBusy(0), mFileIndex(0), mBankID(4), mFilenameIndex(4), mBufferPtr(4),
+cAsyncSys::cAsyncSys(int MaxBanks)
+    : cBankSys(MaxBanks), mBusy(0), mFileIndex(0), mBankID(4), mFilenameIndex(4), mBufferPtr(4),
       mBufferSize(4)
 {
 }
