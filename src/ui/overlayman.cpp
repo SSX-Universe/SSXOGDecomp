@@ -2043,7 +2043,6 @@ void cPauseMenuOverlay::popMenu()
 
 INCLUDE_ASM("ui/overlayman", setupMainMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 96.3%: checked against the assembly; registers
 void cPauseMenuOverlay::setupMainMenu()
 {
     int mode = D_0027B810[0x9E];
@@ -2055,7 +2054,8 @@ void cPauseMenuOverlay::setupMainMenu()
     tPauseMenu* menu = &Menus[0];
     menu->Unknown10C = title;
     int count = 0;
-    setPauseItem(menu->Items[count++], 1, resume);
+    setPauseItem(menu->Items[count], 1, resume);
+    count++;
     if (!(mode == 4 || mode == 5)) {
         setPauseItem(menu->Items[count++], 3, restart);
     }
