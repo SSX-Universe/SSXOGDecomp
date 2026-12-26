@@ -66,10 +66,9 @@ being named by another pass: only their functions are listed, as they stood.
 |---|---|
 | `func_00155A30`, `func_00155A68`; `tRiderRecord.Unknown04` | read and write a number of a player's record |
 | `func_00159268` | 4 for a level below 2, 5 for 2 and 3, 6 above |
-| `tRiderDef.Unknown1C`, `tRosterEntry.Unknown1E`, `Unknown55`, `Unknown56`, `Unknown64`; `tRiderResult.Unknown1C`, `Unknown64` | set or copied; no meaning found |
+| `tRiderDef.Unknown1C`, `tRosterEntry.Unknown1E`, `Unknown55`, `Unknown56`, `Unknown64` | set or copied; no meaning found |
 | `cGameData.Unknown0720`, `Unknown0728`, `Unknown0754` | no meaning found |
 | `cGameData.Unknown0758` | saved settings that have 0 here are not taken |
-| `func_00104210` (`cAIWorld`) | forgets each rider's last grid cell and track; the replay calls it at the start of a race |
 | `cReplay.Unknown3C` | only ever cleared |
 | `tReplayManSaveHeader.Unknown38` | no meaning found |
 | `tHelpPicture.Unknown18` | 0 in every picture |
@@ -116,7 +115,6 @@ being named by another pass: only their functions are listed, as they stood.
 | `func_001FD340` | stops the sound whose handle is at `cBXAudio` + 0x8BB40 |
 | `func_001FDF10`, `func_001FDF58`, `func_001FDFA0` | nothing calls them; the last plays patch 0x50 or 0x51 of bank 2 |
 | `func_001EFB68` to `func_001F0AD0`, `func_001F2BD0`, `func_001F2C40`, `func_001F2CA8` | send speech events that nothing sends; the event's number is in each, its sentence isn't known |
-| `func_001F1698` | sends a trick-name event with every part 0 |
 | `func_001F28D0`, `func_001F2978` | a value to the speech library's bit |
 | `func_001EF960`, `func_001F2A78` | empty |
 | `func_001F1AF8`, `func_001F2108`, `func_001F2118`, `func_001F2128` | the game's replay (copies of one inline) |
@@ -127,15 +125,9 @@ being named by another pass: only their functions are listed, as they stood.
 |---|---|
 | `func_00109420` (`cBoarder`) | whether the rider's entry has -1 at 0x55 |
 | `func_0010DD80` to `func_0010DDA0` (`cBoarderCache`) | five defaults: one returns 0, four are empty |
-| `func_0010DDD0` | the patch a grid cell's reference names |
 | `func_0011EDE8` to `func_0011EE10`, `func_00122090` to `func_001220B8`, `func_00135A08` to `func_00135A30` | the same six functions in three files: two return 0, four are empty |
 | `func_0011EE18` | sets x and z to a number and y to 0 |
-| `func_00136E80`, `func_001377B8` (`cRiderMetrix`) | sends the empty trick name if the rider is commented on; sets `Unknown3C` once |
-| `func_001384C8`, `func_00138508`, `func_00138540` | two lists of animation clips; ticks a trick off in the track's list |
-| `func_0013D320`, `func_0013D3C0`, `func_0013D468` | the rider says one of its lines, picked at random |
 | `func_00141760` | sets a quaternion's four parts |
-| `func_00162448` | writes three floats of its data, 0x2C bytes apart |
-| `func_0015F380`; `func_0015F3B0`, `func_00163390`, `func_00163DA0` | copies of a vector's division and of the dot product |
 | `func_00182948` (`cPadDevice`) | reads the first word |
 | `func_002240F0`, `func_002240F8`, `func_002245C0`, `func_002245C8` | defaults of the world's shapes: empty, or false |
 | `func_00223748` | looks something up in a group, by an instance id |

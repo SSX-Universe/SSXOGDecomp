@@ -991,7 +991,7 @@ own, or names of files and functions that had not been named at the time.
      one counter, the list's kind as an enum, the scratch matrix written through its members (`updateViews`, `endRace`,
      `CalculateShadowProjection`). A matrix row or a vector copied number by number through a `float *` instead of a constructor
      (`copyRow`, `t4Matrix::preRotate`, `cBoarderModelPart::transformHotSpot`).
-283. **A value chosen into a local with `?:`, then stored**, instead of a store in each arm (`matrixToAngles`, `func_00166510`). The
+283. **A value chosen into a local with `?:`, then stored**, instead of a store in each arm (`matrixToAngles`, `matrixToAnglesInYZX`). The
      opposite in library code: the same store in both arms, which GCC joins again but counts for the registers (`STREAM_cancelrequest`).
 284. **Pointer and enum types decide what may be moved past a store**: enum fields in the draw state (`SetupDrawState`), typed tables
      on one side and untyped ones on the other (`SNDBANKI_playtimbre`), an `unsigned short *` for the output (`UNDXT_decode`).
@@ -1004,7 +1004,7 @@ own, or names of files and functions that had not been named at the time.
      loaders); one after each allocation (`loadCourse`), one on the kind inside a texture getter (`cSnowPuffs::render`).
 288. **Setters and accessors of other classes in line**: `setSaveSize`, `setLoadFileType`, the light matrices, `setColumnWidth`, the
      graphics manager's colour and brightness. `t4Matrix::translate` checks that its vector is a point (w is 1).
-289. **References instead of pointers for vectors** (`func_001BD328`, `setLightMats`, `listGroupsNear`), pairs passed by value through the
+289. **References instead of pointers for vectors** (`setViewFromAngles`, `setLightMats`, `listGroupsNear`), pairs passed by value through the
      stack (`copyObjectTexture`), and speech functions that return `iSPCH_AddEvent`'s result (`SayTrick`).
 290. Two of our functions behaved wrongly until they matched: `startLoadBlocks` skipped loading the riders when the start speech was
      absent, and `setupAnimation` had wrong clip offsets. A partial function that passes `compare_run.py` isn't proven.

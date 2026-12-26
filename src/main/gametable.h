@@ -328,7 +328,8 @@ struct tRaceRoster {
 };
 
 // A rider's statistics of a race (0x74 bytes): cRiderMetrix keeps them from its 0x60 on. Descriptive names,
-// from the text that the result screens show beside each.
+// from the text that the result screens show beside each; those from 0x1C to 0x40 and 0x64 are SSX Tricky's, from the
+// members of cRiderMetrix (ai/ridermetrix.cpp counts them).
 struct tRiderResult {
     /* 0x00 */ int SpinDegrees; // shown divided by 180
     /* 0x04 */ int FlipDegrees; // shown divided by 360
@@ -337,7 +338,16 @@ struct tRiderResult {
     /* 0x10 */ int TricksLanded;
     /* 0x14 */ int Resets;
     /* 0x18 */ int Wipeouts;
-    /* 0x1C */ char Unknown1C[0x28];
+    /* 0x1C */ int AwardPoints; // the points of the icons on the course, and how many of each icon
+    /* 0x20 */ int Awards500;
+    /* 0x24 */ int Awards2000;
+    /* 0x28 */ int Awards5000;
+    /* 0x2C */ int TimeBonuses1; // of one second
+    /* 0x30 */ int TimeBonuses5;
+    /* 0x34 */ int TimeBonuses10;
+    /* 0x38 */ int Multipliers2; // of twice the points
+    /* 0x3C */ int Multipliers3;
+    /* 0x40 */ int Multipliers5;
     /* 0x44 */ int Hits; // riders knocked down (evFrag), and times knocked down
     /* 0x48 */ int Falls;
     /* 0x4C */ float AirTime; // times in seconds
@@ -346,7 +356,7 @@ struct tRiderResult {
     /* 0x58 */ float LongestAir;
     /* 0x5C */ float SpeedSum; // divided by SpeedCount: the average speed shown
     /* 0x60 */ float SpeedCount;
-    /* 0x64 */ char Unknown64[4];
+    /* 0x64 */ int BestTrickPoints; // what the trick below scored
     /* 0x68 */ char TrickName[8]; // a tTrickNameDef: what gGenTrickName spells
     /* 0x70 */ int Score;
 };
