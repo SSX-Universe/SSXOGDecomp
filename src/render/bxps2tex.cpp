@@ -1419,18 +1419,18 @@ void cPS2DrawStateMan::SetDefaultState(tRenderState* state)
     state->AlphaSort = 0;
     state->AlphaSortKey = 0;
     state->DrawLayer = 3;
-    state->Shader = 0;
-    state->Program = 0;
+    state->Shader = SHADER_NONE;
+    state->Program = VU1PROGRAM_DEFAULT;
     state->TextureClamp1 = 0;
     state->BlendMode1 = 0;
     state->DepthMask1 = 0;
-    state->DepthTest1 = 1;
+    state->DepthTest1 = GM_DEPTHTEST_GEQUAL;
     state->AlphaTest1 = 2;
     state->AlphaReference1 = 0.1f;
     state->TextureClamp2 = 0;
     state->BlendMode2 = 0;
     state->DepthMask2 = 0;
-    state->DepthTest2 = 1;
+    state->DepthTest2 = GM_DEPTHTEST_GEQUAL;
     state->AlphaTest2 = 2;
     state->AlphaReference2 = 0.1f;
 }
@@ -1773,24 +1773,17 @@ void cPS2DrawStateMan::WriteDrawState(unsigned long*& packet)
 
 INCLUDE_ASM("render/bxps2tex", SetupDrawState__16cPS2DrawStateManP14tDrawStateNodeiiRPUl);
 #ifdef SKIP_ASM
-// 93.84%: checked against the assembly; the behaviour is the same; store order, and retail jumps to the last WriteTest
-// instead of calling it
-// Descriptive name: opens the packet the register writes go into, once.
-static inline void openPacket(unsigned long*& packet, bool& open)
+// Descriptive name: opens the packet the register writes go into.
+static inline void openPacket(unsigned long*& packet)
 {
-    if (!open) {
-        unsigned long* p = packet;
-        *p++ = 0x10000001;
-        p[2] = 0x1000000000000000;
-        packet = p + 3;
-        p[0] = 0;
-        p[1] = 0;
-        open = true;
-    }
+    unsigned long* p = packet;
+    *p++ = 0x10000001;
+    p[0] = 0;
+    p[1] = 0;
+    p[2] = 0x1000000000000000;
+    packet = p + 3;
 }
 
-// 93.8%: the same tests, stores and calls; retail loads some members again in another order and its last call is a
-// tail jump.
 // Applies what differs between the draw state and the one last applied.
 void cPS2DrawStateMan::SetupDrawState(tDrawStateNode* node, int viewState, int window, unsigned long*& packet)
 {
@@ -1798,70 +1791,103 @@ void cPS2DrawStateMan::SetupDrawState(tDrawStateNode* node, int viewState, int w
     if (window != CurrentUnknown20) {
         CurrentUnknown20 = window;
         if (window >= 0) {
-            openPacket(packet, open);
+            if (!open) {
+                openPacket(packet);
+                open = true;
+            }
             WriteScissor(window, packet);
         }
     }
     if (node->State.Shader) {
         if (Current.Shader != node->State.Shader) {
-            Current.Program = node->State.Program;
             Current.Shader = node->State.Shader;
             CurrentUnknown1C = viewState;
-            openPacket(packet, open);
+            Current.Program = node->State.Program;
+            if (!open) {
+                openPacket(packet);
+                open = true;
+            }
             WriteVu1ProgramSetup(Current.Shader, 0, Current.Program, packet);
         } else if (viewState != CurrentUnknown1C) {
-            Current.Program = node->State.Program;
             Current.Shader = node->State.Shader;
             CurrentUnknown1C = viewState;
-            openPacket(packet, open);
+            Current.Program = node->State.Program;
+            if (!open) {
+                openPacket(packet);
+                open = true;
+            }
             WriteVu1ProgramSetup(Current.Shader, 1, Current.Program, packet);
         }
         if (Current.Program != node->State.Program) {
-            CurrentUnknown1C = viewState;
             Current.Shader = node->State.Shader;
+            CurrentUnknown1C = viewState;
             Current.Program = node->State.Program;
-            openPacket(packet, open);
+            if (!open) {
+                openPacket(packet);
+                open = true;
+            }
             WriteVu1ProgramSetup(Current.Shader, 2, Current.Program, packet);
         }
     }
     if (Current.TextureClamp1 != node->State.TextureClamp1) {
         Current.TextureClamp1 = node->State.TextureClamp1;
-        openPacket(packet, open);
+        if (!open) {
+            openPacket(packet);
+            open = true;
+        }
         WriteClamp(Current.TextureClamp1, 1, packet);
     }
     if (Current.BlendMode1 != node->State.BlendMode1) {
         Current.BlendMode1 = node->State.BlendMode1;
-        openPacket(packet, open);
+        if (!open) {
+            openPacket(packet);
+            open = true;
+        }
         WriteAlpha(Current.BlendMode1, 1, packet);
     }
     if (Current.DepthMask1 != node->State.DepthMask1) {
         Current.DepthMask1 = node->State.DepthMask1;
-        openPacket(packet, open);
+        if (!open) {
+            openPacket(packet);
+            open = true;
+        }
         WriteZBuffer(Current.DepthMask1, 1, packet);
     }
-    int depthTest = node->State.DepthTest1;
+    eGMDepthTest depthTest = node->State.DepthTest1;
     int alphaTest = node->State.AlphaTest1;
     float reference = node->State.AlphaReference1;
     if (Current.DepthTest1 != depthTest || Current.AlphaTest1 != alphaTest || Current.AlphaReference1 != reference) {
         Current.DepthTest1 = depthTest;
         Current.AlphaTest1 = alphaTest;
         Current.AlphaReference1 = reference;
-        openPacket(packet, open);
+        if (!open) {
+            openPacket(packet);
+            open = true;
+        }
         WriteTest(Current.DepthTest1, Current.AlphaTest1, 1, Current.AlphaReference1, packet);
     }
     if (Current.TextureClamp2 != node->State.TextureClamp2) {
         Current.TextureClamp2 = node->State.TextureClamp2;
-        openPacket(packet, open);
+        if (!open) {
+            openPacket(packet);
+            open = true;
+        }
         WriteClamp(Current.TextureClamp2, 2, packet);
     }
     if (Current.BlendMode2 != node->State.BlendMode2) {
         Current.BlendMode2 = node->State.BlendMode2;
-        openPacket(packet, open);
+        if (!open) {
+            openPacket(packet);
+            open = true;
+        }
         WriteAlpha(Current.BlendMode2, 2, packet);
     }
     if (Current.DepthMask2 != node->State.DepthMask2) {
         Current.DepthMask2 = node->State.DepthMask2;
-        openPacket(packet, open);
+        if (!open) {
+            openPacket(packet);
+            open = true;
+        }
         WriteZBuffer(Current.DepthMask2, 2, packet);
     }
     if (Current.DepthTest2 != node->State.DepthTest2 || Current.AlphaTest2 != node->State.AlphaTest2 ||
@@ -1869,7 +1895,10 @@ void cPS2DrawStateMan::SetupDrawState(tDrawStateNode* node, int viewState, int w
         Current.DepthTest2 = node->State.DepthTest2;
         Current.AlphaTest2 = node->State.AlphaTest2;
         Current.AlphaReference2 = node->State.AlphaReference2;
-        openPacket(packet, open);
+        if (!open) {
+            openPacket(packet);
+            open = true;
+        }
         WriteTest(Current.DepthTest2, Current.AlphaTest2, 2, Current.AlphaReference2, packet);
     }
 }

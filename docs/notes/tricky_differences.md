@@ -984,3 +984,13 @@ these first when a ported function is a near-match.
      (`drawCourseModels`, `UpdateRankingPlacement`). A pointer worked out from the index each time instead of advanced
      (`scaleModel`); a read inside the `while` condition (`addDiscDirectory`); a comparison against a constructed `t3Vector(0, 0, 0)`
      through an inline (`keepCameraClear`).
+282. **SSX Tricky's shape first** for the camera, the rider's pose, the shadow projection, the results and the snow strips: a rider local,
+     one counter, the list's kind as an enum, the scratch matrix written through its members (`updateViews`, `endRace`,
+     `CalculateShadowProjection`). A matrix row or a vector copied number by number through a `float *` instead of a constructor
+     (`copyRow`, `t4Matrix::preRotate`, `tUnknown1EC448::getNormal`).
+283. **A value chosen into a local with `?:`, then stored**, instead of a store in each arm (`matrixToAngles`, `func_00166510`). The
+     opposite in library code: the same store in both arms, which GCC joins again but counts for the registers (`STREAM_cancelrequest`).
+284. **Pointer and enum types decide what may be moved past a store**: enum fields in the draw state (`SetupDrawState`), typed tables
+     on one side and untyped ones on the other (`SNDBANKI_playtimbre`), an `unsigned short *` for the output (`UNDXT_decode`).
+285. **Unrolled steps with a local of their own each** (`MIXI_combfilter`), or one local holding several values in turn (`REAL_vsprintf`,
+     `SNDSTRMI_create`), and a loop entered in its middle (`UNHUFF_decode`).

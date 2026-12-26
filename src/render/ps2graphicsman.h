@@ -301,6 +301,41 @@ struct tVertexUV {
     float U, V;
 };
 
+// What the draw state's members say (Tricky's names, descriptive there too).
+enum eGMDepthTest {
+    GM_DEPTHTEST_GREATER = 0, // nearer than what is there
+    GM_DEPTHTEST_GEQUAL = 1,
+    GM_DEPTHTEST_ALWAYS = 2,
+};
+enum eGMAlphaTest {
+    GM_ALPHATEST_NONE = 0,
+    GM_ALPHATEST_LESS = 1,
+    GM_ALPHATEST_GREATER = 2,
+};
+enum eGMTextureClamp {
+    GM_CLAMP_REPEAT = 0,
+    GM_CLAMP_EDGE = 1,
+};
+
+// The programs that VU1 draws with (Tricky's names).
+enum eVu1Shader {
+    SHADER_NONE = 0,
+    SHADER_PATCH_8X8 = 1,
+    SHADER_PATCH_6X6 = 2,
+    SHADER_PATCH_4X4 = 3,
+    SHADER_PATCH_MIXED = 4,
+    SHADER_MODEL = 5,
+    SHADER_PARTICLES = 6,
+    SHADER_SNOW = 7,
+    SHADER_CHARACTER = 8,
+    SHADER_CHARACTER_SHADOW = 9,
+};
+
+// Which variant of the shader's program, what SetupDrawState compares (descriptive name).
+enum eVu1Program {
+    VU1PROGRAM_DEFAULT = 0,
+};
+
 // This game's draw state (Tricky's tPS2DrawState is another one): what the graphics manager is asked for and the draw
 // state manager (render/bxps2tex) compares and caches. Size 0x44. The members ending in 1 and 2 are the two GS
 // contexts'.
@@ -308,18 +343,18 @@ struct tRenderState {
     /* 0x00 */ int AlphaSort;
     /* 0x04 */ int AlphaSortKey;
     /* 0x08 */ int DrawLayer;
-    /* 0x0C */ int Shader;
-    /* 0x10 */ int Program;
+    /* 0x0C */ eVu1Shader Shader;
+    /* 0x10 */ eVu1Program Program;
     /* 0x14 */ int TextureClamp1;
     /* 0x18 */ int BlendMode1;
     /* 0x1C */ int DepthMask1;
-    /* 0x20 */ int DepthTest1;
+    /* 0x20 */ eGMDepthTest DepthTest1;
     /* 0x24 */ int AlphaTest1;
     /* 0x28 */ float AlphaReference1;
     /* 0x2C */ int TextureClamp2;
     /* 0x30 */ int BlendMode2;
     /* 0x34 */ int DepthMask2;
-    /* 0x38 */ int DepthTest2;
+    /* 0x38 */ eGMDepthTest DepthTest2;
     /* 0x3C */ int AlphaTest2;
     /* 0x40 */ float AlphaReference2;
 };

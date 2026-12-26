@@ -79,6 +79,14 @@ public:
     void purge(); // gives its frame back to the replay
     void setDuration();
     int getSaveSize();
+    void reset() // descriptive name; inline in this game
+    {
+        Unknown10 = -1;
+        Unknown04 = 0;
+        Unknown08 = 0.0f;
+        Frame = 0;
+        NextFree = 0;
+    }
 
     // This game's layout (0x14 bytes; the names are this game's offsets). Tricky's type and second float are
     // not here.
