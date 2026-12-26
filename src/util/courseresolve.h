@@ -41,16 +41,8 @@ public:
         }
     }
     ~cCourseResolvers();
-    void func_001859C0();
-    void func_00185A28();
-    void func_00185A78(int index);
-    cCourseResolve* func_00185D50(int index);
     void* UploadTextures(int slot);
-    int func_00185DC0();
     void appManSetBlendMode(int value);
-    int func_00185C28(const char* name);
-    void func_00185B18(int id);
-    void func_00185DD0(cCourseResolve* resolve, const char* path);
 
     /* 0x00 */ int NumCourses;
     /* 0x04 */ cCourseResolve Resolvers[10];

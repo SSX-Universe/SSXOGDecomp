@@ -77,13 +77,7 @@ class cBoarderHandler;
 
 #include "main/game.h"
 
-// Unnamed functions of the game's own code the AI calls.
-void func_0013BAD8(const char* name);
-void func_00180350(cGame* game);
-void func_00181D50(cGame* game);
 void resetHandlerEffects(cBoarderHandler* object);
-cBxCamera* func_00181470(int id);
-void func_00180B58(cGame* game);
 
 // Unnamed globals the AI code reads.
 class cBXAudio;
@@ -103,7 +97,6 @@ public:
     /* 0x18 */ char Unknown18[4];
 };
 extern tAIUnknownRecord D_00332F28[];
-void func_0016C228(cWorldCircuit* out, int count, tRosterEntry* entries);
 
 // The state block the replay saves (a base of cAI), 0x0C into the cAI: 0x20 bytes, marker 0xDEADBEF1.
 class cAIState : public cReplayRecordHeader {

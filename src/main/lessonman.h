@@ -212,9 +212,5 @@ public:
 
 void drawController(cLessonMan* man, cScreenOverlay* overlay); // draws the lesson's controller
 
-// Unnamed functions of the game's own code the lesson system calls.
-void func_00174C48();
-void func_00136EA0(cBoarderHandler* object);
-int func_002FD260(const char* text);
 
 #endif /* MAIN_LESSONMAN_H */

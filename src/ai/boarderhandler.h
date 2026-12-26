@@ -28,8 +28,6 @@ class cVisualAnger;
 // control classes have cRider: the pointer to the shared rider comes after the class's own state. The offsets in the
 // comments are the ones in the class; the handler's offset of each is in its type-info record at 0x3677D8.
 
-tquat func_001230F0(const tquat& a, const tquat& b); // the product a * b, as func_00102E80
-t3Vector func_00123208(const t3vect& v, float scale);
 
 // The saved states. Each derives from cReplayRecordHeader (their type info).
 class cAirMotionState : public cReplayRecordHeader {
@@ -216,7 +214,6 @@ struct tBoarderRenderRecord {
         Count = 0;
         NextSlot = 0;
     }
-    void func_001F08D0(tBoarderRenderMatrix* newest); // draws it
     void setColour(float alpha, const tRGB& colour)
     {
         Colour.Values[0] = alpha;
@@ -285,7 +282,6 @@ inline t4Vector scaled(const t4Vector& v, float scale) { return scale * v; }
 // Handler offset 0x480 (motion state 1). Size 0x30.
 class cAirMotion : virtual public cBoarder, private cAirMotionState {
 public:
-    void func_00109308(float turn, float lean, float fall);
     void playLandAnim(float turn, float lean, float fall);
     void gainFocus(int previous);
     void loseFocus(int next);
@@ -335,8 +331,6 @@ public:
     void resolve();
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    t4Vector func_0010D6F8(); // gives the body the rider's mass, and returns the centre of it
-    void func_0010DAD8(); // gives the body the rider's place and motion
     void setupBody(); // this game's functions of the class (ai/motion/wipeoutmotion)
     void playFallAnim();
     void hitRider(cBoarder* rider);
@@ -348,15 +342,7 @@ public:
     void hitRoller(cRollerNode* roller);
     bool findGround();
     float getSnowForce(const tSurfData* surface, float depth, float depthSpeed); // the snow's push
-    void func_0010EBC8(cBoarder* rider); // does nothing
-    void func_0010EBD0(cControllerNode* node);
-    void func_0010ED68(cRollerNode* roller);
-    void func_0010F178();
-    void func_0010F9A0(); // starts the animation for the way he falls
     void isPastFinishLine(float time, tIntersectInfo* info); // moves the body, and the rider with it
-    void func_0010E190(float time, tIntersectInfo* result); // moves the body out of what it hits
-    float func_0010FC88(const tSurfData* surface, float depth, float depthSpeed);
-    bool func_0010FD58(); // looks for the ground under the body
     /* 0x64 */ char Unknown64[0xC];
     /* 0x70 */ cRigidBody Body; // the body that tumbles; descriptive name
 };
@@ -402,9 +388,6 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void func_001033D0();
-    void func_00103660();
-    void func_00103B88();
     void lookBehind();
 };
 
@@ -524,7 +507,6 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void func_001055F0();
     void slidePrewind(float target, int flip, tBoarderValue* value, float rate); // SSX Tricky's func_00105A60
 };
 
@@ -540,9 +522,6 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void func_00107628();
-    void func_00107730(int arg);
-    void func_00107FC8();
     void updateTurn();
 };
 
@@ -554,8 +533,6 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void func_00102800();
-    int func_00102158(const tControlCmd& cmd);
     // Descriptive name.
     void setSpeeds(float spin, float flip)
     {
@@ -672,7 +649,6 @@ public:
     void gainControlState(int previous);
     void resolveMotion();
     void updateControl(const tControlCmd& cmd);
-    void func_001364D0();
     void addTrail(const t4Vector& position, const t4Vector& a, const t4Vector& b);
     void addLanding(float speed);
     tBoarderRenderVector* getLightDirection(int index);

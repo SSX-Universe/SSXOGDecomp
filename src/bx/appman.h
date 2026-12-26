@@ -83,10 +83,6 @@ public:
     int Run(int argc, char** argv);
     void RunModule();
     static cAppMan* getAppMan();
-    void func_0017C6B8(cLoadModule* module);
-    void func_0017C998();
-    void func_0017C908();
-    void func_0017CB40();
 
     /* 0x00 */ cGameModule* ActiveModule; // SSX 3 name: the module that is running
     /* 0x04 */ cLoadModule* Module; // the loading screen
@@ -175,8 +171,5 @@ extern cApplication* gpApplication; // descriptive name
 // to its game pointer, D_002859E4), where SSX Tricky's goes through the pointer above.
 extern cApplication gApplication; // descriptive name
 
-// Record `index` (0x1C bytes each, from base + 8) of the application's member at 0x728 (unnamed); a
-// negative index gives a fixed default record.
-void* func_001F9E50(void* base, int index);
 
 #endif /* BX_APPMAN_H */

@@ -31,24 +31,10 @@ struct tIntersectInfo {
     /* 0x38 */ tInstanceRecord* Inst;
 };
 
-// The height, surface type and normal of the terrain at a point, which is looked for over the groups' whole height.
-int func_00259030(cCourseData* table, const t4Vector& position, float* height, int* surface, t4Vector* normal);
-// The nearest point on a rail of the inodes within 300 of a point: its position, direction and surface type. The third
-// argument isn't read.
-bool func_00259330(cCourseData* table, const t4Vector& position, const t4Vector& direction, tIntersectInfo* info);
 // The nearest hit on the terrain and on the instances with a surface type, or -1. hint is filled with the terrain
 // patch that was hit.
 float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
 // The first hit on an instance without a surface type, or -1.
 float staticObjectIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
-// The nearest hit on one instance, or -1.
-float func_0025BF48(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
-// Whether anything solid is hit.
-bool func_0025C690(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
-// Keeps the three brightest lights: values, colours and directions are in rising order of brightness.
-void func_0025A028(float* values, tBoarderRenderVector* colours, t4Vector* directions, const t4Vector* direction,
-                   const tBoarderRenderVector* colour);
-// Puts a light's brightness in place of the lowest of four if it is higher: the index of it, or -1.
-int func_0025AF70(float* values, const tBoarderRenderVector* colour);
 
 #endif /* UNKNOWN_TU_00257DC0_H */

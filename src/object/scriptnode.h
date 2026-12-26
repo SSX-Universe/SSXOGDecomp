@@ -139,17 +139,8 @@ struct tCourseScripts {
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int index);
 tScriptData* getWScriptScript(cCourseData* table, int script);
 
-// What the script table (gCourseData) hands out for a script (unnamed; 0x0025FEB8 and 0x00260E68).
-tScriptData* func_00260E68(cCourseData* table, int script);
 
-// The index of the script with this name in the script table, or -1 (unnamed).
-int func_00260DD8(cCourseData* table, const char* name);
-// Deletes the script nodes that play this script (unnamed).
-void func_0013BBC0(int script);
 
-void func_0013BD40(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
-void func_0013BAD8(const char* name);
-void func_0013BB88(const char* name);
 void startScript(int script, void* unknown);
 
 // A script node's saved state (RTTI name), written to the replay as one piece. Size 0xB0.
@@ -194,13 +185,11 @@ public:
     cScriptNode(const int bucket, cBxReplayFrame* data);
     virtual ~cScriptNode();
     virtual void update();
-    void func_0013BA30(tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
     void writeToReplayFrame(cBxReplayFrame* data);
     void runCommands();
     int runCommand();
     void makeNode(tScriptArgCommand* command);
     void makeEffect(tScriptArgCommand* command);
-    void func_0013D0B8(struct tMakeCameraData* data);
     tScriptRider* getRider();
 
     /* 0xE0 */ tScriptData* Script; // from the script table

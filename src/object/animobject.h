@@ -51,7 +51,6 @@ struct tAnimTexFlipData : tAnimObjectData {
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
                    const t4Vector& colour2);
-void func_001CE310(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 
 // This game's animation frame of one mesh: 0x70 bytes and no virtual functions (Tricky's cMeshAnimFrame, 0xD0 bytes
 // with a vtable, is in object/keyframeanim.h). Placeholder name, after its constructor's address.

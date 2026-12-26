@@ -139,13 +139,10 @@ struct tRailResource {
 };
 tRailResource* getRailResource(cCourseRefMan* man, int id);
 
-void func_00149198();
-void func_001458E0(); // loads the crowd's pictures and gives every crowd instance a random one
 
 // The crowd's 16 materials, one per picture of data/textures/crowd.ssh.
 extern tMaterialRecord D_0031D4B8[16];
 extern int D_0031D370;
-void func_00145AE8();
 
 // What hits a node (SSX 3's, with the PSP names).
 struct tCollideInfo {
@@ -1045,9 +1042,6 @@ struct tCameraAnimation {
 class cCameraNodeState : public cReplayRecordHeader {
 public:
     ~cCameraNodeState();
-    void func_00149338(float& focalLength) const;
-    void func_00149348(t3Vector& angles) const;
-    void func_00149380(t4Vector& position) const;
 
     /* 0x08 */ float Start; // seconds
     /* 0x0C */ float End;
@@ -1075,6 +1069,5 @@ public:
 
 // SSX Tricky's rail manager node class (cRailManNode) is not in this game: retail has neither its table nor its functions.
 
-bool func_00148900(cBoarder* rider);
 
 #endif /* OBJECT_RAILMANNODE_H */

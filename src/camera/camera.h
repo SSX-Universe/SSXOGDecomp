@@ -20,9 +20,6 @@ struct tCamDirectorCue;
 class cOfflineObject {
 public:
     virtual ~cOfflineObject() {}
-    // The record with this name and kind of the first camera file that has it; the second adds a suffix to the name.
-    void* func_0016E518(const char* name, int kind);
-    void* func_0016E588(const char* name, const char* suffix, int kind);
     // This game (camera/camfile): the two files to search are arguments.
     void* find(const char* name, void** file, void** fallback, int kind);
     void* findOfNode(const char* name, const char* suffix, void** file, void** fallback, int kind);
@@ -78,8 +75,6 @@ struct tCamShot {
 struct tCamTarget {
     tCamTarget() : Boarder(0), Direction(0.0f, 0.0f, 0.0f) {}
 
-    void func_001731F8();
-    void func_00173270(int restart);
     void followRider(int restart); // this game's func_00173270
 
     /* 0x00 */ cBoarder* Boarder;
@@ -111,7 +106,6 @@ struct tCamLookValues {
 struct tCamLook {
     void aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5);
     void setAngles(float x, float y, float z, float value); // SSX Tricky's func_001730C0
-    void func_001730D8();
 
     /* 0x00 */ tCamLookValues OwnValues;
     /* 0x44 */ tCamLookValues* Values;
@@ -163,10 +157,7 @@ struct tCamDataValues {
 
 // The first part of a camera's data (unnamed): it reaches its values through the pointer.
 struct tCamData {
-    void func_0016E8F0(float first, float second);
-    void func_001703A0(float x, float y, float z);
     void getInput();
-    int func_0016E900(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3);
     int placeShot(tCamShot* shot, tCamTarget* targets, int arg2); // this game's func_0016E900
 
     /* 0x000 */ tCamDataValues OwnValues;
@@ -186,8 +177,6 @@ public:
     CamCamera(const char* name, void** file, void** fallback); // this game (camera/camcamera)
     tCamData* getPosition(); // this game's func_0016DDA8
     tCamLook* getLook(); // this game's func_0016DDB8
-    tCamData* func_0016DDA8();
-    tCamLook* func_0016DDB8();
     void findObjectNode();
 
     /* 0x4 */ tCamDataPair* Data;

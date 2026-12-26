@@ -50,8 +50,6 @@ class cValueTimeline {
 public:
     cValueTimeline();
     ~cValueTimeline();
-    bool func_001F0E80(); // steps it; true once its count has reached the end
-    float func_001F0F48(); // its value
 
     /* 0x00 */ int Id; // -1 when free
     /* 0x04 */ int Start; // the step it starts in
@@ -68,12 +66,6 @@ class cValueSequence {
 public:
     cValueSequence();
     ~cValueSequence();
-    void func_001F11C0(int a, int b, int c, int d, int e, int f);
-    void func_001F12D0(); // update
-    void func_001F1258(); // removes every record
-    void func_001F13B0(); // goes to the next step once every record of this one is over
-    int func_001F1448(int id); // the word at 0x14 of the record with that id, 0 if there is none
-    float func_001F1488(int id); // the value of the record with that id, 0 if there is none
 
     /* 0x000 */ int Step;
     /* 0x004 */ int NumActive; // the records of this step that are not over
@@ -106,7 +98,6 @@ struct tSpinnerSlot {
     }
 };
 
-int func_001F9D28(void* application); // whether the textures are loaded
 
 // A picture a loading screen takes from the picture archive.
 struct tLoadPicture {
@@ -124,9 +115,6 @@ struct tLoadPicture {
 };
 
 int textLength(const unsigned short* text); // the length of a text
-void func_002459B0(int mode, char* file);  // the picture of a game mode
-void func_00245A48(int track, char* file); // the picture of a track
-void func_00245B68(int rider, char* file); // the picture of a rider
 
 // The kinds of prize, by number (descriptive names; 4 is a board). An enum: func_0016C420 orders its stores to the kind
 // freely against those to the ints beside it.
@@ -152,9 +140,6 @@ struct tAIUnknown335400 {
 extern int D_003353F8;
 extern tAIUnknown335400 D_00335400[];
 
-void func_0014EED0(void* record, float x, float y, int flags, float scaleX, float scaleY); // draws a picture record
-void func_001FC178(void* record, float x, float y, float width, float height, int flags);
-void func_001FC728(void* record, float x, float y, float width, float height, int flags, float a, float b);
 float func_00250E98(float angle); // a sine or cosine, as func_00250D60 is
 extern int D_0032CA50;
 

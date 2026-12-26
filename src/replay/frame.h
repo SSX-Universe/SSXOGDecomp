@@ -67,11 +67,7 @@ class cHighlight {
 public:
     cHighlight() {}
     ~cHighlight();
-    void func_001956C8();
-    void func_00193A78();
     void func_0019A6C0();
-    float func_00193AA0(int which);
-    void func_00193AD0();
     void setDuration(int frames);
     void save(char** data);
     bool load(char** data);
@@ -105,16 +101,8 @@ public:
     ~cHighlightRecorder();
     void clear();
     void freeHighlights();
-    void func_001932E8();
-    void func_00193370(int value);
-    void func_00193448();
-    int func_001935D8(cHighlight* slot);
-    void func_001937D0();
-    int func_001934F0(int which);
     void save(char** data);
     bool load(char** data);
-    int func_00193250(int which);
-    int func_001932A8(int type);
     // Forgets a frame.
     void forgetHighlight(cHighlight* slot);
 

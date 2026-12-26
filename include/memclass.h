@@ -60,43 +60,18 @@ int MEM_checkblock(MEMBLOCK* block);
 int MEM_validateclass(int classID);
 // Writes a block's header, end mark and name; returns the length of it all.
 int MEM_initblock(MEMBLOCK* block, const char* name, int size, int infosize, int type, MEMBLOCK* prev, MEMBLOCK* next);
-// The bytes the class of flags adds after a block's data, its name included.
-int func_002CC9A0(const char* name, int flags);
 // Changes the size of a block in place, as far as the free memory after it allows. Returns data.
 void* _MEM_resize(void* data, int size);
-// The name stored after a block's data, or 0.
-const char* func_002CD9B8(void* data);
 
-// Allocate a named block: with an alignment and an offset, and with neither.
-void* func_002CCF50(const char* name, int size, int align, int offset, int flags);
-void* func_002CCF98(const char* name, int size, int flags);
 
-void func_002CD250(void); // clears the class table
-int func_002CD278(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
-                  int endmarks, int arg9, int names, int lock, int (*arg12)(void));
 int MEMCLASS_remove(int classID);
-void func_002CD570(int classID);
-int func_002CD5D8(void);
-int func_002CD620(void);
-int func_002CD6B0(int classID);
 int MEM_totalunused(void);
 
 // Setting up and removing the classes (tu_002CD798.cpp).
 void* libc__malloc(unsigned int size);
-int func_002CD798(void* memory, int size);
-int func_002CD820(int size);
-int func_002CD890(void);
-void func_002CD8B0(void);
 
-// Heap checks (memvalid.cpp).
-int func_00252248(MEMBLOCK* block);
-int func_002CDCC8(MEMBLOCK* block);
-int func_002CDDC0(MEMBLOCK* block);
-int func_002CDE70(FREEBLOCK* block);
-int func_002CDF08(int classID);
 }
 
-int func_002CDFD8(void);
 
 // The bytes a block of the class of flags takes after its data: the class's extra, and the name when the class
 // keeps names. MEM_blockinfosize is its out of line form; retail has it inlined in the allocator.

@@ -49,12 +49,6 @@ class tRaceLoadList {
 public:
     tRaceLoadList();
     ~tRaceLoadList();
-    void func_00169688();
-    void func_00169698(tRaceRoster* roster);
-    int* func_00169948(int* count);
-    void func_001699A0(int mode);
-    int* func_00169B60(int* count);
-    const char* func_00169BB8();
     void remAll(cBoarder* rider, int animation);
 
     /* 0x000 */ tRaceModeId Mode;
@@ -93,18 +87,9 @@ class cRaceOpening {
 public:
     cRaceOpening();
     ~cRaceOpening();
-    void func_001686A8();
     void setColour(int rider, int course, int mode, int arg);
     int modulePopViewport(int rider, int course, int mode, int arg, const tRaceOpeningRule* rule);
-    int func_001688F0(int rider, int course, int mode, int arg, const int* others, int count,
-                      const tRaceOpeningRule* rule);
     void moduleFreeBlock(const tRaceOpeningRule* rule);
-    void func_00168A18(int slot, int count, const tRaceOpeningRule* rules, int rider, int course, int mode, int arg);
-    tRaceRivals* func_00168B80();
-    void func_00168B88(tRaceRoster* roster);
-    void func_001691F0(int slot, int count, const tRaceOpeningRule* rules, int rider, int course, int mode, int arg,
-                       const int* others, int otherCount);
-    void func_00169378(tRaceRoster* roster, int variant);
 
     /* 0x00 */ tRaceRivals Others;
     /* 0x14 */ tRaceRecord Records[15];

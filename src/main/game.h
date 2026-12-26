@@ -120,8 +120,6 @@ class cGameState : public cReplayRecordHeader {
 // Two of its objects (unnamed): "SnowCache" at 0x1C and "WorldConf" at 0x20.
 class cWorldConf {
 public:
-    void func_00257DC0();
-    void func_00259028(); // empty
     // Descriptive name.
     cCourseConf* getConfig(int course)
     {
@@ -166,63 +164,16 @@ public:
     void updateGame(); // one frame
     void restart(); // restarts the race (SSX Tricky's func_00180A10)
     bool isPaused(); // true while the nodes must not update (the menu system is active, ...)
-    void func_00180A10();
-    bool func_0017F1F0(int id); // whether the rider with this id is the one to follow
-    void func_00180030(); // makes the cameras
-    void func_001802B8(); // deletes them
-    void func_00180518(); // puts the view swapped by func_00180848 back
-    int func_00180760(); // the view of the leader
-    void func_00180848(); // swaps the leader's view with the first
-    void func_00180C70();
     void inputCheckExact();
-    bool func_0017F078();
-    bool func_0017F0F8();
-    void func_0017F168(int value);
-    void func_0017F1A0(int value);
-    bool func_0017F190();
-    void func_0017F390();
-    void func_001814C0();
-    bool func_001815A0();
-    void func_00181878();
     cBoarder* getRider(int index);
-    cCamControl* func_00181B68();
-    t4Matrix* func_00181B70(int index);
-    t3Vector func_00181B80(const t3Vector& point, int index);
-    t4Matrix* func_00181C08();
-    t4Matrix* func_00181C20(int index);
-    cBxCamera* func_00181C30();
-    cBxCamera* func_00181C48(int index);
-    float func_00181C58();
-    float func_00181C70(int index);
-    void func_00181C80(float value);
-    float func_00181C98();
-    float func_00181CB0();
-    cRenderView* func_00181CC8();
-    cRenderView* func_00181CE0(int index);
-    void func_00181CF0(int value);
-    int func_00181CF8();
-    cBoarder* func_00181D00(int index);
-    cBoarder* func_00181D10();
     // The view being drawn and a view by its index. Inline is an inference: most of retail's uses add the index to the
     // object before the array's offset, which this gives and Views[index] written in place doesn't; the game's own
     // func_00180030 and func_00180518 only match with Views[index].
     tGameView* parseButtons() { return &Views[CurrentView]; }
     tGameView* getView(int index) { return &Views[index]; }
-    void func_00181D60();
     // ai/ai's copies (inline in the original).
     void restoreViews(); // back to the views the race uses
     void useOneView(); // one view
-    int func_00181D70();
-    int func_00181D78();
-    cFont* func_00181D80();
-    cFont* func_00181D90();
-    void func_00181DA0();
-    void func_00181DA8();
-    int func_00181DB8();
-    float func_00181DC0();
-    int func_00181DC8();
-    void func_00181DD0(int value);
-    int func_00181DD8();
 
     // This game's layout, read from Init (SSX Tricky's Init) and the debug menus: it has no vtable pointer,
     // no bool at 0x0C and no video stream manager, and keeps its two fonts here. An Unknown member is named after

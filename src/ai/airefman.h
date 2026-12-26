@@ -224,41 +224,6 @@ public:
 
 class cCourseRefMan {
 public:
-    tAIUnknownRefEntry* func_00254970(int index);
-    void** func_002549A0(int index);
-    tAIUnknownRef0C* func_002549C8(int index);
-    tAIUnknownRef1C0* func_002549F8(int index);
-    cAIUnknownRefItem* func_00254A28(int index);
-    tParticleInstanceRecord* func_00254A50(int index);
-    tAIUnknownRef5C* func_00254A80(int index);
-    tAIUnknownRef5C* func_00254AB0();
-    tAIUnknownRef5C* func_00254AD0();
-    tAIUnknownRef48* func_00254AF0(int index);
-    tSplineRecord* func_00254B20(int index);
-    cSplineSegment* func_00254B50(int index);
-    void* func_00254B78(int index);
-    tCourseHashTable* func_00254BA8();
-    int func_00254BB8();
-    tCourseHashEntry* func_00254BF0();
-    int func_00254C28();
-    tCourseHashEntry* func_00254C60();
-    int func_00254C98();
-    tCourseHashEntry* func_00254CD0();
-    int func_00254D08();
-    tCourseHashEntry* func_00254D40();
-    int func_00254D78();
-    tCourseHashEntry* func_00254DB0();
-    int func_00254DE8();
-    tCourseHashEntry* func_00254E20();
-    int func_00254E58();
-    int func_00254E98();
-    int func_00254F30(unsigned int key);
-    int func_00254FB8(unsigned int key);
-    int func_00255040(unsigned int key);
-    int func_002550C8(unsigned int key);
-    int func_00255150(unsigned int key);
-    int func_002551D8(unsigned int key);
-    int func_00255260(unsigned int key, int* type);
 
     void func_00255338(cAIUnknownRefHeader* header) { Header = header; }
     void func_00255340(cAIUnknownRefTable* table) { Table = table; }
@@ -305,7 +270,5 @@ public:
     /* 0x0C */ void** Unknown0C; // filled by func_00254E98 from the entries of the header at 0x64
 };
 
-// Binary search of a sorted hash table for a key: its index, or -1 (unnamed).
-int func_00254ED8(int low, int high, unsigned int key, tCourseHashEntry* table);
 
 #endif /* AI_AIREFMAN_H */

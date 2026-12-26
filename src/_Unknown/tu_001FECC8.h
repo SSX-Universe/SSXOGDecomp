@@ -18,12 +18,6 @@ struct tTransitionValue {
 class cTransitionMan {
 public:
     cTransitionMan();
-    void func_001FECE8(); // the step of a frame
-    void func_001FF000(); // draws the fade
-    void func_001FF4C8(float value); // starts the way back to the player's picture, which takes this long
-    void func_001FF590();
-    void func_001FF608();
-    void func_001FF6A0(); // stops a fade
 
     /* 0x00 */ int Active;
     /* 0x04 */ int Type;  // 0 squeezes the picture, 1 restores it, 2 is a fade, 4 none
@@ -44,7 +38,5 @@ public:
     /* 0x78 */ int Unknown78; // for the graphics manager's slot 59
 };
 
-// Squeezes the picture; it takes this long.
-void func_001FF2B0(cTransitionMan* obj, float value);
 
 #endif /* UNKNOWN_TU_001FECC8_H */

@@ -18,8 +18,6 @@ struct tSphTreeInfo;
 
 bool gIsPointInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point, float epsilon);
 
-// Run-length encodes len bytes of in into out; returns the encoded size.
-int func_00239960(unsigned char* out, unsigned char* in, int len, int minRun);
 // Unpacks a run-length encoded tree into dest; returns the unpacked size.
 int sphTreeUnRLE(unsigned char* dest, unsigned char* src);
 

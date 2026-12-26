@@ -39,20 +39,15 @@ int FILESYS_readsync(int handle, int offset, void* data, int size, int priority)
 int FILESYS_writesync(int handle, int offset, void* data, int size, int priority);
 int FILESYS_closesync(int handle, int priority);
 int FILESYS_sizesync(int handle, int priority);
-int func_002C8EF8(int arg0, int arg1, int arg2);
 int FILESYS_addbigsync(const char* name, int arg1, int arg2, int* handle);
 int FILESYS_delbigsync(int handle, int priority);
 int FILESYS_existssync(const char* name, int priority);
-int func_002C9070(int arg0, int arg1);
-// Does nothing and returns 0; the two calls above pass it their arguments.
-int func_002CEBB0(...);
 
 int FILESYS_init(int handles, int names, int ops);
 // Finds a file without queueing an operation and stores its size in length. Returns 1 if it was found.
 int FILESYS_bypassqueuefileinfo(const char* fileName, int flags, int* length);
 // Sets the priority limit of the operations that may start.
 void FILESYS_setminpriority(int priority);
-void func_002CBC78(void* (*allocate)(const char* name, int size, int flags), int (*release)(void* block));
 void FILESYS_setcurrentpath(const char* path);
 void FILESYS_getcurrentpath(char* dest);
 // Finishes the running operation with this success flag and starts the next.
@@ -102,17 +97,13 @@ void BIG_locatemany(const void* data, char* names, void** addresses);
 int BIG_count(const void* data);
 char* BIG_name(const void* data, int index, char* buffer);
 
-void func_002CC328(const char* path);
-void func_002CC348(char* dest);
 int CDVD_findfile(const char* name, unsigned int mode, int* index);
 int CDVD_getentry(int index, char* name, int* first);
 int CDVD_readstep(int fd, void* data, int offset, int size);
 
-char* func_002FCE78(const char* text, int ch); // strchr
 int sceOpen(const char* name, int flags, ...);
 int sceLseek(int fd, int offset, int whence);
 int sceClose(int fd);
-int func_0030AE30(int fd, void* data, int size); // sceRead
 int sceWrite(int fd, const void* data, int size);
 }
 

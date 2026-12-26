@@ -79,7 +79,6 @@ public:
     /* 0x84 */ cBxSortObjNode* Owner;
 };
 
-void func_001507E8(void* object, t4vect* first, t4vect* second);
 
 // The pairs, allocated as one block.
 class tOverlapPool {

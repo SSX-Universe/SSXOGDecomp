@@ -131,7 +131,6 @@ public:
     float getAxis(int index);
     void setButtons(int index, unsigned int buttons, int others);
     void setAxis(int index, int inputs, int inverted);
-    unsigned int func_0017A368(int index);
     cPadDevice* getPad();
     void clearKey();
     int getKey();

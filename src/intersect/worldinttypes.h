@@ -106,9 +106,6 @@ public:
         }
         return inside;
     }
-    // The same test as IsInBox, instruction for instruction (nothing in the split asm refers to it).
-    bool func_0025D700(const t4Vector& bMin, const t4Vector& bMax) const;
-    const t4Vector* func_0025D5B8() const;
     // Tests the faces of a mesh (SSX 3 name) and keeps the hit closest to the ideal parameter.
     bool IsMeshInt(const tPolyModelMesh* mesh, bool is2Sided, t4Vector* point, t4Vector* hitNormal, float* param);
 

@@ -20,19 +20,10 @@ class cBXAudio;
 
 // Speech of the results and selection screens (_Unknown/tu_002307F0).
 
-int func_0016BB58(int value); // at most 3
-int func_0016BAA8(int score, int course); // 0 to 2: gold, silver or bronze for a score; 3: none
 tVenue drawSlotList(int index); // entries of three tables, -1 when out of range
-tVenue func_0016B9C8(int index);
-tVenue func_0016B9F0(int index);
 
-int func_0017F158(cGame* game);
-void func_001FC728(void* record, float x, float y, float width, float height, int flags, float u, float v);
-float func_001A82E8(cScreenOverlay* overlay, int value, int flags, float x, float y, float scale, float drop);
-void func_001A6D38(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
 class cFont;
 class t4Vector;
-float func_00250D60(float angle); // a sine or cosine (range reduction by 1/pi)
 
 const unsigned short* func_002C5160(cTextTable* table, int id); // the text of a string id
 unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
@@ -42,8 +33,5 @@ inline const unsigned short* appText(int id)
     return func_002C5160(static_cast<cTextTable*>(gpApplication->TextTable), id);
 }
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string
-// These two return nothing: only then does cHUDOverlay::func_001A4F70 match, and nobody uses a result.
-void func_0017CE38(unsigned short* out, const unsigned short* format, ...); // vsprintf into a 16-bit buffer
-void func_0017CE70(unsigned short* out, const char* format, ...); // the same with a plain-char format
 
 #endif /* UI_OVERLAYMAN_CALLEES_H */

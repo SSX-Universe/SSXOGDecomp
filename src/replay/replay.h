@@ -154,7 +154,6 @@ public:
     cReplayFrame* allocReplayFrame();
     void saveFrame(cReplayFrame* frame, int unused, int ticks);
     void update();
-    void func_00191778(int all);
     void processInput();
     cHighlightRecorder* addSnapShot(int player);
     void fillSaveInfo(cReplaySaveInfo* info);
@@ -190,10 +189,8 @@ public:
     cReplayFrame* getFrame(int index);
     int getFrameIndex(cReplayFrame* frame);
     int getNumFrames();
-    int func_00191038(cReplayFrame* frame);
     int countFrames();
     int getLastFrameIndex();
-    cReplayFrame* func_00191820();
     void cancelSnapShots();
     void stopReplay();
     void applyCamera();
@@ -206,7 +203,6 @@ public:
     cReplayFrame* findFrameToFree(cReplayFrame* frame);
     void freeOneReplayFrame();
     bool load(char** data);
-    void func_00191728(cReplayFrame* frame);
     cHighlight* allocHighlight(unsigned int tick, int player);
     void freeHighlight(int player, cHighlight* slot);
     void removeSnapShot(cHighlightRecorder* player);
