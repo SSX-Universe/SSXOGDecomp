@@ -648,8 +648,6 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
 
 INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 #ifdef SKIP_ASM
-// 97.20%: checked against the assembly; the behaviour is the same; retail tests the two words at 0x10 and 0x14 with a
-// load each, ours with one ld.
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::drawHelp()
 {
@@ -661,7 +659,7 @@ void cFE3DScreen::drawHelp()
     }
     if (UnknownB38 && UnknownB38 != 8) {
         D_00295E90.SetDrawLayer(0xF);
-        if (!Unknown10 && !Unknown14) {
+        if (!Unknown10) if (!Unknown14) {
             if (isChoiceLocked() || isSelectDisabled()) {
                 drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 1);
             } else {
