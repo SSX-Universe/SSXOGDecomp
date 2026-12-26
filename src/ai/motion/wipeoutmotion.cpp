@@ -201,12 +201,12 @@ void cWipeOutMotion::resolve()
         }
         bool grounded = findGround();
         HitType = info.HitType;
-        if (info.HitType != static_cast<tUnknown2E0>(3)) {
+        if (info.HitType != static_cast<eHitType>(3)) {
             if (!grounded || info.Inorm.Vector.Z > GroundNormal.Vector.Z) {
                 GroundNormal = info.Inorm;
             }
             ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
-            if (info.HitType == static_cast<tUnknown2E0>(0) || info.HitType == static_cast<tUnknown2E0>(2)) {
+            if (info.HitType == static_cast<eHitType>(0) || info.HitType == static_cast<eHitType>(2)) {
                 SurfaceType = info.Stype;
             } else {
                 SurfaceType = eST_Rock_WipeOut;
@@ -257,7 +257,7 @@ void cWipeOutMotion::resolve()
             } else if (!grounded) {
                 cWipeoutMotionState::OnGroundSec = 0.0f;
             } else {
-                HitType = static_cast<tUnknown2E0>(0);
+                HitType = static_cast<eHitType>(0);
                 cWipeoutMotionState::OnGroundSec += time;
             }
             cWipeoutMotionState::InAirSec += time;
@@ -397,7 +397,7 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", resolveBody__14cWipeOutMotionfP14tInterse
 void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 {
     SphereTree.setSphMask(kLyingSphereMask);
-    result->HitType = static_cast<tUnknown2E0>(3);
+    result->HitType = static_cast<eHitType>(3);
     tWipeOutContact info;
     cWorldBoarder world(&SphereTree, false);
     float depth = terrainIntersect(&gCourseData, &world, reinterpret_cast<tIntersectInfo*>(&info), 0);
@@ -731,7 +731,7 @@ bool cWipeOutMotion::findGround()
         GroundNormal = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
         SlipDir = !(Up - Up * GroundNormal * GroundNormal);
         DownHill = Up;
-        HitType = static_cast<tUnknown2E0>(3);
+        HitType = static_cast<eHitType>(3);
         return false;
     } else {
         ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);

@@ -21,7 +21,6 @@ class cControllerNode;
 class cRollerNode;
 class cPlayerShadow;
 class cPlayerIndicator;
-class cVisualAnger;
 
 // The rider's motion and control classes (all RTTI names, from the type-info functions at 0x120998-0x1239D0).
 // cBoarderHandler derives from every one of them, and each has the rider as a virtual base, as SSX 3's motion and

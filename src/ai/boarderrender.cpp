@@ -121,10 +121,10 @@ public:
     void update(cBoarder* boarder);
     void render();
 
-    /* 0x000 */ t4Vector Unknown000; // the four corners
-    /* 0x010 */ t4Vector Unknown010;
-    /* 0x020 */ t4Vector Unknown020;
-    /* 0x030 */ t4Vector Unknown030;
+    /* 0x000 */ t4Vector BottomPoint; // the four corners
+    /* 0x010 */ t4Vector LowerPoint;
+    /* 0x020 */ t4Vector MiddlePoint;
+    /* 0x030 */ t4Vector TopPoint;
     /* 0x040 */ t4Vector Unknown040[8];
     /* 0x0C0 */ tBxVertex Vertices[8];
     /* 0x240 */ float Height;
@@ -135,67 +135,11 @@ public:
     /* 0x254 */ tBoarderValue Pulse;
 };
 
-struct tAIUnknown3E8Entry {
-    tAIUnknown3E8Entry() {}
-
-    /* 0x00 */ float Unknown00; // from the count below: up to 1 at 60, up to 2 at 81, over 2 above
-    /* 0x04 */ char Unknown04[0xC];
-    /* 0x10 */ t4Vector Position; // above the rider's head
-    /* 0x20 */ t2Vector Size;
-    /* 0x28 */ t2Vector Unknown28; // the texture coordinates of the corners
-    /* 0x30 */ t2Vector Unknown30;
-    /* 0x38 */ tARGB Colour;
-    /* 0x48 */ int IsShown;
-    /* 0x4C */ int Unknown4C; // the attack last made on the player
-    /* 0x50 */ int Unknown50; // whether the pulse for an attack runs
-    /* 0x54 */ float Unknown54;
-    /* 0x58 */ signed char Unknown58; // the count of the last frame
-    /* 0x5C */ int Unknown5C; // whether the pulse for a higher count runs
-    /* 0x60 */ float Unknown60;
-    /* 0x64 */ int Unknown64; // whether the value below goes up
-    /* 0x68 */ float Unknown68; // goes between 0 and 1
-    /* 0x6C */ int Unknown6C;
-    /* 0x70 */ int Unknown70;
-    /* 0x74 */ char Unknown74[0xC];
-};
-
 // Descriptive name: a colour part of the way between two others.
 static inline t4Vector blend(const t4Vector& a, const t4Vector& b, float amount)
 {
     return a + amount * (b - a);
 }
-
-// The object at 0x3E8 of cBoarderRender (unnamed; its allocation is called "VisualAnger").
-class cVisualAnger {
-public:
-    cVisualAnger();
-    void func_001343D0(cBoarder* boarder);
-    void func_00134830();
-
-    // Descriptive name: the colour of an attack's row.
-    void getAttackColour(int attack, t4Vector& colour) const
-    {
-        switch (attack) {
-        case 2:
-            colour = Unknown030;
-            break;
-        case 1:
-            colour = Unknown010;
-            break;
-        case 0:
-        default:
-            colour = Unknown000;
-            break;
-        }
-    }
-    /* 0x000 */ t4Vector Unknown000; // four colours, alpha first
-    /* 0x010 */ t4Vector Unknown010;
-    /* 0x020 */ t4Vector Unknown020;
-    /* 0x030 */ t4Vector Unknown030;
-    /* 0x040 */ int Unknown040;
-    /* 0x044 */ char Unknown044[0xC];
-    /* 0x050 */ tAIUnknown3E8Entry Unknown050[2];
-};
 
 #include "ui/overlaycolours.h"
 #include "visualfx/effectsloader.h"
@@ -253,11 +197,11 @@ void cSnowStrips::shapeArch(tSnowStrip& strip, float size, const t4Vector& veloc
         float radius = (1.0f - jitter * wave) * scale * size;
         strip.Offsets[i] = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         strip.Velocities[i] = radius * (offset + along * velocity);
-        strip.Unknown340[i] = alpha * scale;
+        strip.Alphas[i] = alpha * scale;
     }
     strip.Offsets[strip.NumPoints - 1] = strip.Offsets[0];
     strip.Velocities[strip.NumPoints - 1] = strip.Velocities[0];
-    strip.Unknown340[strip.NumPoints - 1] = strip.Unknown340[0];
+    strip.Alphas[strip.NumPoints - 1] = strip.Alphas[0];
 }
 #endif
 
@@ -287,7 +231,7 @@ void cSnowStrips::shapeFan(tSnowStrip& strip, float size, const t4Vector& lean, 
         float radius = scale * size * taper;
         strip.Offsets[i] = across * width * place;
         strip.Velocities[i] = radius * (offset + along * lean);
-        strip.Unknown340[i] = alpha * scale * taper;
+        strip.Alphas[i] = alpha * scale * taper;
     }
 }
 #endif
@@ -299,7 +243,7 @@ void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4
                                           const t4Vector& b)
 {
     const tSurfData* surface = surfaceAt(gApplication.getGame()->SnowCache, boarder->SurfaceType);
-    if (boarder->HitType == tUnknown2E0_2 || surface->StripOpacity < 0.02f || b.Vector.Z < 0.3f) {
+    if (boarder->HitType == kHITTYPE_ANIMATED || surface->StripOpacity < 0.02f || b.Vector.Z < 0.3f) {
         return;
     }
     float distance = ~(position - LastPosition);
@@ -333,7 +277,7 @@ INCLUDE_ASM("ai/boarderrender", addLanding__11cSnowStripsP8cBoarderf);
 void cSnowStrips::addLanding(cBoarder* boarder, float amount)
 {
     const tSurfData* surface = surfaceAt(gApplication.getGame()->SnowCache, boarder->SurfaceType);
-    if (boarder->HitType == tUnknown2E0_2 || surface->StripOpacity < 0.02f) {
+    if (boarder->HitType == kHITTYPE_ANIMATED || surface->StripOpacity < 0.02f) {
         return;
     }
     float speed = amount * -0.28114587f;
@@ -370,7 +314,7 @@ void cSnowStrips::update(cBoarder* boarder)
 {
     RecentTrail *= 0.6666666f;
     float lean = EA::Math::fAbs(boarder->Brake.X); // named: the match needs it
-    if (boarder->HitType != tUnknown2E0_2 && lean > 0.7f && boarder->MotionState == MS_Ground) {
+    if (boarder->HitType != kHITTYPE_ANIMATED && lean > 0.7f && boarder->MotionState == MS_Ground) {
         const tSurfData* surface = surfaceAt(gApplication.getGame()->SnowCache, boarder->SurfaceType);
         if (NextStripTime <= 0.0f || surface->StripOpacity < 0.02f) {
             float speed = boarder->Speed * 0.5396713f;
@@ -482,7 +426,7 @@ void cSnowStrips::render()
                 tBxVertex vertices[50];
                 for (int k = 0; k < strip.NumPoints; k++) {
                     int alpha = static_cast<int>((strip.Life - strip.Age) *
-                                                 (strip.Unknown340[k] * 128.0f / kStripLife));
+                                                 (strip.Alphas[k] * 128.0f / kStripLife));
                     float along = k * 0.25f; // the point's place across the texture
                     t4Vector point = getPoint(&strip, k, time);
                     int nearAlpha = band == 1 ? 0 : alpha;
@@ -544,7 +488,7 @@ void cSnowBursts::addTrail(cBoarder* boarder, const t4Vector& position, const t4
                                          const t4Vector& b)
 {
     Strips.addTrail(boarder, position, a, b);
-    if (boarder->HitType != tUnknown2E0_2) {
+    if (boarder->HitType != kHITTYPE_ANIMATED) {
         if (RecentBursts < 0.7f) {
             addParticle(boarder->Handler->TotalLight, position, b, a, 0.1f);
         }
@@ -565,7 +509,7 @@ static inline int clampInt(int x, int lo, int hi)
 void cSnowBursts::addLanding(cBoarder* boarder, float speed)
 {
     Strips.addLanding(boarder, speed);
-    if (boarder->HitType == tUnknown2E0_2) {
+    if (boarder->HitType == kHITTYPE_ANIMATED) {
         return;
     }
     const tBoarderRenderVector& light = boarder->Handler->TotalLight;
@@ -594,21 +538,21 @@ void cSnowBursts::addParticle(const tBoarderRenderVector& colour, const t4Vector
         OldestBurst = (OldestBurst + 1) % kMaxBursts;
         NumBursts = 29;
     }
-    tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + NumBursts) % kMaxBursts];
+    tSnowBurst& particle = Bursts[(OldestBurst + NumBursts) % kMaxBursts];
     NumBursts++;
     int flipX = BXrand() & 1;
     int flipY = BXrand() & 1;
-    particle.Unknown40 = 0.0f;
-    particle.Unknown00 = position + (b - (b * a) * a) * frand(0.1f, 0.2f);
-    particle.Unknown10 = a;
-    particle.Unknown30[0] = t2Vector(flipX, flipY);
-    particle.Unknown30[1] = t2Vector(flipX == 0 ? 1.0f : 0.0f, flipY == 0 ? 1.0f : 0.0f);
-    particle.Unknown44 = BXrand() & 3;
-    particle.Unknown48 = amount;
-    particle.Unknown20 = colour;
-    greyOut(particle.Unknown20, 0.5f);
-    particle.Unknown20.Values[0] = 0.0f;
-    clampColour(particle.Unknown20, 0.0f, 1.0f);
+    particle.Age = 0.0f;
+    particle.Position = position + (b - (b * a) * a) * frand(0.1f, 0.2f);
+    particle.Direction = a;
+    particle.TexCorners[0] = t2Vector(flipX, flipY);
+    particle.TexCorners[1] = t2Vector(flipX == 0 ? 1.0f : 0.0f, flipY == 0 ? 1.0f : 0.0f);
+    particle.Texture = BXrand() & 3;
+    particle.MaxAlpha = amount;
+    particle.Colour = colour;
+    greyOut(particle.Colour, 0.5f);
+    particle.Colour.Values[0] = 0.0f;
+    clampColour(particle.Colour, 0.0f, 1.0f);
     RecentBursts += 1.0f;
 }
 #endif
@@ -619,7 +563,7 @@ INCLUDE_ASM("ai/boarderrender", update__11cSnowBurstsP8cBoarder);
 void cSnowBursts::update(cBoarder* boarder)
 {
     Strips.update(boarder);
-    if (boarder->HitType != tUnknown2E0_2 && fabsf(boarder->Brake.X) > 0.7f &&
+    if (boarder->HitType != kHITTYPE_ANIMATED && fabsf(boarder->Brake.X) > 0.7f &&
         boarder->MotionState == MS_Ground && boarder->Speed > 277.77777f) {
         Strength = minFloat(Strength + 0.05f, 1.0f);
     }
@@ -634,9 +578,9 @@ void cSnowBursts::update(cBoarder* boarder)
     RecentBursts *= 0.6666666f;
     for (int i = NumBursts - 1; i >= 0; i--) {
         int index = OldestBurst + i;
-        tBoardSprayParticle99B0& particle = Bursts[index % 30];
-        particle.Unknown40 += 1.0f / 60.0f;
-        if (particle.Unknown40 > 2.0f) {
+        tSnowBurst& particle = Bursts[index % 30];
+        particle.Age += 1.0f / 60.0f;
+        if (particle.Age > 2.0f) {
             NumBursts -= i + 1;
             OldestBurst = (index + 1) % 30;
             break;
@@ -665,22 +609,22 @@ void cSnowBursts::render()
     gGraphicsMan.SetBlendMode(5);
     gGraphicsMan.SetAlphaSort(2, 0);
     for (int i = 0; i < NumBursts; i++) {
-        tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
+        tSnowBurst& particle = Bursts[(OldestBurst + i) % 30];
         gGraphicsMan.BoarderRenderSetTexture(getPuffTexture(gApplication.getGame()->EffectsLoader,
-                                                            particle.Unknown44), 1);
+                                                            particle.Texture), 1);
         float size;
-        if (particle.Unknown40 < 0.2f) {
-            particle.Unknown20.Values[0] = particle.Unknown40 * particle.Unknown48 / 0.2f;
-            size = particle.Unknown40 * 120.0f / 0.2f;
+        if (particle.Age < 0.2f) {
+            particle.Colour.Values[0] = particle.Age * particle.MaxAlpha / 0.2f;
+            size = particle.Age * 120.0f / 0.2f;
         } else {
-            float left = (2.0f - particle.Unknown40) * (1.0f / 1.8f); // the share of its life left after fading in
-            size = (particle.Unknown40 - 0.2f) * 130.0f / 1.8f + 120.0f;
-            particle.Unknown20.Values[0] = left * (left * 0.4f + 0.6f) * particle.Unknown48;
+            float left = (2.0f - particle.Age) * (1.0f / 1.8f); // the share of its life left after fading in
+            size = (particle.Age - 0.2f) * 130.0f / 1.8f + 120.0f;
+            particle.Colour.Values[0] = left * (left * 0.4f + 0.6f) * particle.MaxAlpha;
         }
         // where the particle is drawn
-        t4Vector position = particle.Unknown00 + (size * 0.9f) * particle.Unknown10;
-        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
-                                 reinterpret_cast<const tARGB&>(particle.Unknown20));
+        t4Vector position = particle.Position + (size * 0.9f) * particle.Direction;
+        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.TexCorners[0], particle.TexCorners[1],
+                                 reinterpret_cast<const tARGB&>(particle.Colour));
     }
     gGraphicsMan.SetPixelTest(0, 2, 0.08f);
     gGraphicsMan.SetDepthMask(0);
@@ -720,15 +664,15 @@ void cSnowPuffs::update(cBoarder* boarder)
 {
     for (int i = NumPuffs - 1; i >= 0; i--) {
         int index = OldestPuff + i;
-        tBoardSprayParticle0& particle = Puffs[index % kMaxPuffs];
-        particle.Unknown00 += 1.0f / 60.0f;
-        if (particle.Unknown00 > 2.0f) {
+        tSnowPuff& particle = Puffs[index % kMaxPuffs];
+        particle.Age += 1.0f / 60.0f;
+        if (particle.Age > 2.0f) {
             NumPuffs -= i + 1;
             OldestPuff = (index + 1) % kMaxPuffs;
             break;
         }
     }
-    if (boarder->HitType == tUnknown2E0_2 || boarder->MotionState != MS_Ground) {
+    if (boarder->HitType == kHITTYPE_ANIMATED || boarder->MotionState != MS_Ground) {
         return;
     }
     int surface = boarder->SurfaceType;
@@ -743,7 +687,7 @@ void cSnowPuffs::update(cBoarder* boarder)
             OldestPuff = (OldestPuff + 1) % kMaxPuffs;
             NumPuffs = 63;
         }
-        tBoardSprayParticle0& particle = Puffs[(OldestPuff + NumPuffs) % kMaxPuffs];
+        tSnowPuff& particle = Puffs[(OldestPuff + NumPuffs) % kMaxPuffs];
         NumPuffs++;
         float amount = EA::Math::fAbs(boarder->Lean.X);
         if (isPowder) {
@@ -751,21 +695,21 @@ void cSnowPuffs::update(cBoarder* boarder)
         }
         int flipX = BXrand() & 1;
         int flipY = BXrand() & 1;
-        particle.Unknown00 = 0.0f;
-        particle.Unknown20 = position;
-        particle.Unknown30 = boarder->Up;
-        particle.Unknown04[0] = t2Vector(flipX, flipY);
-        particle.Unknown04[1] = t2Vector(flipX == 0 ? 1.0f : 0.0f, flipY == 0 ? 1.0f : 0.0f);
-        particle.Unknown40 = BXrand() & 3;
-        particle.Unknown44 = amount * 0.2f;
-        particle.Unknown48 = boarder->Handler->TotalLight;
-        greyOut(particle.Unknown48, 0.5f);
-        particle.Unknown48.Values[0] = 0.0f;
-        clampColour(particle.Unknown48, 0.0f, 1.0f);
-        particle.Unknown58 = isPowder ? 0.0f : 0.2f;
-        particle.Unknown5C = 2.0f;
-        particle.Unknown60 = 80.0f;
-        particle.Unknown64 = 400.0f;
+        particle.Age = 0.0f;
+        particle.Position = position;
+        particle.Direction = boarder->Up;
+        particle.TexCorners[0] = t2Vector(flipX, flipY);
+        particle.TexCorners[1] = t2Vector(flipX == 0 ? 1.0f : 0.0f, flipY == 0 ? 1.0f : 0.0f);
+        particle.Texture = BXrand() & 3;
+        particle.MaxAlpha = amount * 0.2f;
+        particle.Colour = boarder->Handler->TotalLight;
+        greyOut(particle.Colour, 0.5f);
+        particle.Colour.Values[0] = 0.0f;
+        clampColour(particle.Colour, 0.0f, 1.0f);
+        particle.FadeInTime = isPowder ? 0.0f : 0.2f;
+        particle.Life = 2.0f;
+        particle.MinSize = 80.0f;
+        particle.EndSize = 400.0f;
         LastPosition = position;
     }
 }
@@ -781,23 +725,23 @@ void cSnowPuffs::render()
     gGraphicsMan.SetBlendMode(5);
     gGraphicsMan.SetAlphaSort(2, 0);
     for (int i = 0; i < NumPuffs; i++) {
-        tBoardSprayParticle0& particle = Puffs[(OldestPuff + i) % 64];
-        if (particle.Unknown00 > particle.Unknown5C) {
+        tSnowPuff& particle = Puffs[(OldestPuff + i) % 64];
+        if (particle.Age > particle.Life) {
             continue;
         }
         gGraphicsMan.BoarderRenderSetTexture(getPuffTexture(gApplication.getGame()->EffectsLoader,
-                                                            particle.Unknown40), 1);
-        float size = maxFloat(particle.Unknown64 / particle.Unknown5C * particle.Unknown00, particle.Unknown60);
-        if (particle.Unknown00 < particle.Unknown58) {
-            particle.Unknown48.Values[0] = particle.Unknown44 * particle.Unknown00 / particle.Unknown58;
+                                                            particle.Texture), 1);
+        float size = maxFloat(particle.EndSize / particle.Life * particle.Age, particle.MinSize);
+        if (particle.Age < particle.FadeInTime) {
+            particle.Colour.Values[0] = particle.MaxAlpha * particle.Age / particle.FadeInTime;
         } else {
-            particle.Unknown48.Values[0] = (particle.Unknown5C - particle.Unknown00) * particle.Unknown44 /
-                                           (particle.Unknown5C - particle.Unknown58);
+            particle.Colour.Values[0] = (particle.Life - particle.Age) * particle.MaxAlpha /
+                                           (particle.Life - particle.FadeInTime);
         }
         // where the particle is drawn
-        t4Vector position = particle.Unknown20 + (size * 0.5f) * particle.Unknown30;
-        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
-                                 reinterpret_cast<const tARGB&>(particle.Unknown48));
+        t4Vector position = particle.Position + (size * 0.5f) * particle.Direction;
+        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.TexCorners[0], particle.TexCorners[1],
+                                 reinterpret_cast<const tARGB&>(particle.Colour));
     }
     gGraphicsMan.SetPixelTest(0, 2, 0.08f);
     gGraphicsMan.SetDepthMask(0);
@@ -837,9 +781,9 @@ void cPowderPuffs::update(cBoarder* boarder)
 {
     for (int i = NumPuffs - 1; i >= 0; i--) {
         int index = OldestPuff + i;
-        tBoardSprayParticleB600& particle = Puffs[index % kMaxPuffs];
-        particle.Unknown00 += 1.0f / 60.0f;
-        if (particle.Unknown00 > 1.0f) {
+        tPowderPuff& particle = Puffs[index % kMaxPuffs];
+        particle.Age += 1.0f / 60.0f;
+        if (particle.Age > 1.0f) {
             NumPuffs -= i + 1;
             OldestPuff = (index + 1) % kMaxPuffs;
             break;
@@ -857,7 +801,7 @@ void cPowderPuffs::update(cBoarder* boarder)
     Forward = !(boarder->Velocity - (boarder->Velocity * boarder->GroundNormal) * boarder->GroundNormal);
     Side = Forward % boarder->GroundNormal;
     Up = boarder->GroundNormal;
-    if (boarder->HitType == tUnknown2E0_2 || boarder->MotionState != MS_Ground ||
+    if (boarder->HitType == kHITTYPE_ANIMATED || boarder->MotionState != MS_Ground ||
         (boarder->SurfaceType != eST_Snow_Powder && boarder->SurfaceType != eST_Snow_DeepPowder)) {
         return;
     }
@@ -870,23 +814,23 @@ void cPowderPuffs::update(cBoarder* boarder)
             OldestPuff = (OldestPuff + 1) % kMaxPuffs;
             NumPuffs = 63;
         }
-        tBoardSprayParticleB600* puff = &Puffs[(OldestPuff + NumPuffs) % kMaxPuffs];
+        tPowderPuff* puff = &Puffs[(OldestPuff + NumPuffs) % kMaxPuffs];
         NumPuffs = NumPuffs + 1;
-        tBoardSprayParticleB600& particle = *puff;
+        tPowderPuff& particle = *puff;
         int flipX = BXrand() & 1;
         int flipY = BXrand() & 1;
-        particle.Unknown00 = 0.0f;
-        particle.Unknown14 = frand(-44.168846f, 44.168846f);
-        particle.Unknown18 = frand(-44.168846f, 44.168846f);
-        particle.Unknown04[0] = t2Vector(flipX, flipY);
-        particle.Unknown04[1] = t2Vector(flipX == 0 ? 1.0f : 0.0f, flipY == 0 ? 1.0f : 0.0f);
-        particle.Unknown1C = BXrand() & 3;
-        particle.Unknown20 = 0.1699688f;
-        particle.Unknown24 = 0.0f;
-        particle.Unknown28 = frand(0.8f, 1.2f) * 0.44652596f * (boarder->Speed / 972.222168f > 1.0f ? 1.0f :
+        particle.Age = 0.0f;
+        particle.Along = frand(-44.168846f, 44.168846f);
+        particle.Across = frand(-44.168846f, 44.168846f);
+        particle.TexCorners[0] = t2Vector(flipX, flipY);
+        particle.TexCorners[1] = t2Vector(flipX == 0 ? 1.0f : 0.0f, flipY == 0 ? 1.0f : 0.0f);
+        particle.Texture = BXrand() & 3;
+        particle.MaxAlpha = 0.1699688f;
+        particle.FadeInTime = 0.0f;
+        particle.Life = frand(0.8f, 1.2f) * 0.44652596f * (boarder->Speed / 972.222168f > 1.0f ? 1.0f :
                                                                 boarder->Speed / 972.222168f);
-        particle.Unknown2C = frand(0.8f, 1.2f) * 18.493296f;
-        particle.Unknown30 = frand(0.8f, 1.2f) * 113.950874f;
+        particle.MinSize = frand(0.8f, 1.2f) * 18.493296f;
+        particle.EndSize = frand(0.8f, 1.2f) * 113.950874f;
     }
 }
 #endif
@@ -901,23 +845,23 @@ void cPowderPuffs::render()
     gGraphicsMan.SetBlendMode(5);
     gGraphicsMan.SetAlphaSort(2, 0);
     for (int i = 0; i < NumPuffs; i++) {
-        tBoardSprayParticleB600& particle = Puffs[(OldestPuff + i) % 64];
-        if (particle.Unknown00 > particle.Unknown28) {
+        tPowderPuff& particle = Puffs[(OldestPuff + i) % 64];
+        if (particle.Age > particle.Life) {
             continue;
         }
         gGraphicsMan.BoarderRenderSetTexture(getPuffTexture(gApplication.getGame()->EffectsLoader,
-                                                            particle.Unknown1C), 1);
-        float size = maxFloat(particle.Unknown30 / particle.Unknown28 * particle.Unknown00, particle.Unknown2C);
-        if (particle.Unknown00 < particle.Unknown24) {
-            Colour.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
+                                                            particle.Texture), 1);
+        float size = maxFloat(particle.EndSize / particle.Life * particle.Age, particle.MinSize);
+        if (particle.Age < particle.FadeInTime) {
+            Colour.Values[0] = particle.MaxAlpha * particle.Age / particle.FadeInTime;
         } else {
-            Colour.Values[0] = (particle.Unknown28 - particle.Unknown00) * particle.Unknown20 /
-                                    (particle.Unknown28 - particle.Unknown24);
+            Colour.Values[0] = (particle.Life - particle.Age) * particle.MaxAlpha /
+                                    (particle.Life - particle.FadeInTime);
         }
         // where the particle is drawn
-        t4Vector position = Centre + (particle.Unknown14 - particle.Unknown00 * 200.0f) * Forward +
-                            particle.Unknown18 * Side + (size * 0.5f) * Up;
-        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
+        t4Vector position = Centre + (particle.Along - particle.Age * 200.0f) * Forward +
+                            particle.Across * Side + (size * 0.5f) * Up;
+        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.TexCorners[0], particle.TexCorners[1],
                                  reinterpret_cast<const tARGB&>(Colour));
     }
     gGraphicsMan.SetPixelTest(0, 2, 0.08f);
@@ -969,18 +913,18 @@ static inline t4Vector flipped(const t4Vector& v, int flip)
 void cCarveSpray::update(cBoarder* boarder)
 {
     for (int i = 0; i < NumPoints; i++) {
-        tBoardSprayParticle1C20& particle = Points[(NewestPoint + i) % kMaxPoints];
-        particle.Unknown94 += 1.0f / 60.0f;
-        if (particle.Unknown94 > 0.9f) {
+        tCarvePoint& particle = Points[(NewestPoint + i) % kMaxPoints];
+        particle.Age += 1.0f / 60.0f;
+        if (particle.Age > 0.9f) {
             NumPoints = i;
             break;
         }
         for (int j = 0; j < 4; j++) {
             float share = j * 0.25f;
             t4Vector acceleration =
-                -3.5f * particle.Unknown40[j] + t4Vector(0.0f, 0.0f, share * -2800.0f * share, 0.0f);
-            particle.Unknown00[j] += particle.Unknown40[j] * (1.0f / 60.0f);
-            particle.Unknown40[j] += acceleration * (1.0f / 60.0f);
+                -3.5f * particle.Velocities[j] + t4Vector(0.0f, 0.0f, share * -2800.0f * share, 0.0f);
+            particle.Positions[j] += particle.Velocities[j] * (1.0f / 60.0f);
+            particle.Velocities[j] += acceleration * (1.0f / 60.0f);
         }
     }
     float lean = boarder->Lean.X;
@@ -1005,7 +949,7 @@ void cCarveSpray::update(cBoarder* boarder)
         } else {
             Width = push * (1.0f / 30.0f) + Width * (29.0f / 30.0f);
             Direction = !(edge * (1.0f / 6.0f) + (5.0f / 6.0f) * Direction);
-            if (boarder->MotionState != MS_Ground || boarder->HitType == tUnknown2E0_2) {
+            if (boarder->MotionState != MS_Ground || boarder->HitType == kHITTYPE_ANIMATED) {
                 amount = 0.0f;
             }
             Alpha = amount * (1.0f / 3.0f) + Alpha * 0.6666666f;
@@ -1021,7 +965,7 @@ void cCarveSpray::update(cBoarder* boarder)
                 placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity, Width, 0.0f);
             }
         }
-    } else if (boarder->MotionState == MS_Ground && EA::Math::fAbs(lean) > 0.3f && boarder->HitType != tUnknown2E0_2) {
+    } else if (boarder->MotionState == MS_Ground && EA::Math::fAbs(lean) > 0.3f && boarder->HitType != kHITTYPE_ANIMATED) {
         Width = 0.0f;
         NumAdded = 0;
         Direction = edge;
@@ -1041,15 +985,15 @@ INCLUDE_ASM("ai/boarderrender", placeNewest__11cCarveSprayRC8t4VectorT1T1T1ff);
 void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
                                           const t4Vector& velocity, float width, float alpha)
 {
-    tBoardSprayParticle1C20& particle = Points[NewestPoint];
+    tCarvePoint& particle = Points[NewestPoint];
     float size = width * (Jitter + 1.0f);
-    particle.Unknown80.Values[0] = alpha * (Jitter * 1.2f + 1.0f);
-    particle.Unknown94 = 0.0f;
-    clampColour(particle.Unknown80, 0.0f, 1.0f);
+    particle.Colour.Values[0] = alpha * (Jitter * 1.2f + 1.0f);
+    particle.Age = 0.0f;
+    clampColour(particle.Colour, 0.0f, 1.0f);
     float scale = 100.0f / ~velocity;
     for (int i = 0; i < 4; i++) {
-        particle.Unknown40[i] = i * 0.25f * size * direction;
-        particle.Unknown00[i] = position - 50.0f * across + particle.Unknown40[i] * scale;
+        particle.Velocities[i] = i * 0.25f * size * direction;
+        particle.Positions[i] = position - 50.0f * across + particle.Velocities[i] * scale;
     }
     FrontPosition = position + 50.0f * across;
 }
@@ -1071,13 +1015,13 @@ void cCarveSpray::addParticle(const tBoarderRenderVector& colour, int arg)
         NumPoints++;
     }
     NewestPoint = (NewestPoint + 74) % kMaxPoints;
-    tBoardSprayParticle1C20& particle = Points[NewestPoint];
-    particle.Unknown80 = colour;
-    greyOut(particle.Unknown80, 0.8f);
+    tCarvePoint& particle = Points[NewestPoint];
+    particle.Colour = colour;
+    greyOut(particle.Colour, 0.8f);
     float scroll = NumAdded * 0.25f;
     NumAdded++;
-    particle.Unknown90 = scroll - (static_cast<int>(scroll * (1.0f / 64.0f)) * 64.0f + 32.0f);
-    particle.Unknown9C = static_cast<tBool>(arg);
+    particle.TexU = scroll - (static_cast<int>(scroll * (1.0f / 64.0f)) * 64.0f + 32.0f);
+    particle.IsEnd = static_cast<tBool>(arg);
 }
 #endif
 
@@ -1093,17 +1037,17 @@ void cCarveSpray::render()
         gGraphicsMan.SetDepthMask(1);
         gGraphicsMan.SetPixelTest(0, 0, 0.08f);
         gGraphicsMan.SetAlphaSort(2, 0);
-        const tBoardSprayParticle1C20& newest = Points[NewestPoint];
-        float fade = (0.9f - newest.Unknown94) * (1.0f / 0.9f); // the share of its life the newest has left
+        const tCarvePoint& newest = Points[NewestPoint];
+        float fade = (0.9f - newest.Age) * (1.0f / 0.9f); // the share of its life the newest has left
         // the newest particle's colour as the GS takes it
-        int red = static_cast<int>(newest.Unknown80.Values[1] * 128.0f);
-        int green = static_cast<int>(newest.Unknown80.Values[2] * 128.0f);
-        int blue = static_cast<int>(newest.Unknown80.Values[3] * 128.0f);
-        int alpha = static_cast<int>(newest.Unknown80.Values[0] * fade * 128.0f);
+        int red = static_cast<int>(newest.Colour.Values[1] * 128.0f);
+        int green = static_cast<int>(newest.Colour.Values[2] * 128.0f);
+        int blue = static_cast<int>(newest.Colour.Values[3] * 128.0f);
+        int alpha = static_cast<int>(newest.Colour.Values[0] * fade * 128.0f);
         int count = 0;
         tBxVertex fan[8];
         for (int i = 0; i < 4; i++) {
-            fan[count].U = newest.Unknown90 + 1.0f;
+            fan[count].U = newest.TexU + 1.0f;
             fan[count].V = 0.5f;
             fan[count].Q = 1.0f;
             fan[count].R = red;
@@ -1112,14 +1056,14 @@ void cCarveSpray::render()
             fan[count].A = 0;
             fan[count].Position = FrontPosition;
             count++;
-            fan[count].U = newest.Unknown90;
+            fan[count].U = newest.TexU;
             fan[count].V = 0.98f - i * 0.32f;
             fan[count].Q = 1.0f;
             fan[count].R = red;
             fan[count].G = green;
             fan[count].B = blue;
             fan[count].A = alpha;
-            fan[count].Position = newest.Unknown00[i];
+            fan[count].Position = newest.Positions[i];
             count++;
         }
         gGraphicsMan.boarderrenderRenderStrip(count, fan, 0);
@@ -1127,32 +1071,32 @@ void cCarveSpray::render()
         for (int band = 1; band < 4; band++) {
             int count = 0;
             for (int i = 0; i < NumPoints - 1; i++) {
-                const tBoardSprayParticle1C20* particle = &Points[(NewestPoint + i) % 75];
-                float left = (0.9f - particle->Unknown94) * (1.0f / 0.9f); // the share of its life left
+                const tCarvePoint* particle = &Points[(NewestPoint + i) % 75];
+                float left = (0.9f - particle->Age) * (1.0f / 0.9f); // the share of its life left
                 // its colour as the GS takes it
-                int red = static_cast<int>(particle->Unknown80.Values[1] * 128.0f);
-                int green = static_cast<int>(particle->Unknown80.Values[2] * 128.0f);
-                int blue = static_cast<int>(particle->Unknown80.Values[3] * 128.0f);
-                int alpha = static_cast<int>(particle->Unknown80.Values[0] * left * 128.0f);
-                vertices[count].U = particle->Unknown90;
+                int red = static_cast<int>(particle->Colour.Values[1] * 128.0f);
+                int green = static_cast<int>(particle->Colour.Values[2] * 128.0f);
+                int blue = static_cast<int>(particle->Colour.Values[3] * 128.0f);
+                int alpha = static_cast<int>(particle->Colour.Values[0] * left * 128.0f);
+                vertices[count].U = particle->TexU;
                 vertices[count].V = 0.98f - (band - 1) * 0.32f;
                 vertices[count].Q = 1.0f;
                 vertices[count].R = red;
                 vertices[count].G = green;
                 vertices[count].B = blue;
                 vertices[count].A = alpha;
-                vertices[count].Position = particle->Unknown00[band - 1];
+                vertices[count].Position = particle->Positions[band - 1];
                 count++;
-                vertices[count].U = particle->Unknown90;
+                vertices[count].U = particle->TexU;
                 vertices[count].V = 0.98f - band * 0.32f;
                 vertices[count].Q = 1.0f;
                 vertices[count].R = red;
                 vertices[count].G = green;
                 vertices[count].B = blue;
                 vertices[count].A = alpha;
-                vertices[count].Position = particle->Unknown00[band];
+                vertices[count].Position = particle->Positions[band];
                 count++;
-                if (particle->Unknown9C) {
+                if (particle->IsEnd) {
                     if (count >= 3) {
                         gGraphicsMan.boarderrenderRenderStrip(count, vertices, 0);
                     }
@@ -1262,7 +1206,7 @@ static inline int nextEmitter(int& numEmitters, int& oldestEmitter)
 void cBoardEmitters::update(cBoarder* boarder)
 {
     for (int i = 0; i < NumEmitters; i++) {
-        Emitters[(OldestEmitter + i) % kMaxEmitters].Unknown000.step(1.0f / 60.0f);
+        Emitters[(OldestEmitter + i) % kMaxEmitters].Emitter.step(1.0f / 60.0f);
     }
 
     tMatrixRows frame(boarder->BoardMatrix); // the board's
@@ -1284,7 +1228,7 @@ void cBoardEmitters::update(cBoarder* boarder)
     float grey = 0.7f;  // how far the colour goes to grey
     float lighten = 0.2f; // and how much is added to it
 
-    if (boarder->MotionState == MS_Ground && boarder->HitType != tUnknown2E0_2) {
+    if (boarder->MotionState == MS_Ground && boarder->HitType != kHITTYPE_ANIMATED) {
         throwing = boarder->Velocity;
         rate = boarder->Speed * 0.006f;
         float lean = boarder->Lean.X; // which way and how far the board is leaning
@@ -1362,18 +1306,18 @@ void cBoardEmitters::update(cBoarder* boarder)
         t4Vector start(colour.Values[1] * 128.0f, colour.Values[2] * 128.0f, colour.Values[3] * 128.0f,
                        opacity * 128.0f);
         t4Vector end(colour.Values[1] * 128.0f, colour.Values[2] * 128.0f, colour.Values[3] * 128.0f, 0.0f);
-        Emitters[index].Unknown000.init(count, 1, 0.025f, 0.005f, t4Vector(0.0f, 0.0f, -100.0f, 0.0f), 5.0f);
-        Emitters[index].Unknown000.randomize();
-        Emitters[index].Unknown000.setSize(minSize, maxSize);
-        Emitters[index].Unknown000.setLife(minLife, maxLife);
-        Emitters[index].Unknown000.setPlane(position, up * 15.0f, side * 90.0f);
-        Emitters[index].Unknown000.setVelocity(throwing, upSpeed * up, forwardSpeed * forward, sideSpeed * side);
-        Emitters[index].Unknown000.stopMotion();
-        Emitters[index].Unknown000.setColour(start, end, t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+        Emitters[index].Emitter.init(count, 1, 0.025f, 0.005f, t4Vector(0.0f, 0.0f, -100.0f, 0.0f), 5.0f);
+        Emitters[index].Emitter.randomize();
+        Emitters[index].Emitter.setSize(minSize, maxSize);
+        Emitters[index].Emitter.setLife(minLife, maxLife);
+        Emitters[index].Emitter.setPlane(position, up * 15.0f, side * 90.0f);
+        Emitters[index].Emitter.setVelocity(throwing, upSpeed * up, forwardSpeed * forward, sideSpeed * side);
+        Emitters[index].Emitter.stopMotion();
+        Emitters[index].Emitter.setColour(start, end, t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
                                              t4Vector(0.0f, 0.0f, 0.0f, 0.0f), maxLife);
-        Emitters[index].Unknown000.setTime(0.0f);
-        Emitters[index].Unknown140 = particleTexture(texture);
-        Emitters[index].Unknown144 = blend;
+        Emitters[index].Emitter.setTime(0.0f);
+        Emitters[index].Texture = particleTexture(texture);
+        Emitters[index].Blend = blend;
     }
 
     if (boarder->HasTrickBoost) {
@@ -1413,25 +1357,25 @@ void cBoardEmitters::update(cBoarder* boarder)
             int index = nextEmitter(NumEmitters, OldestEmitter);
             float spread = widening * (boarder->Speed < 1666.6666f ? boarder->Speed : 1666.6666f);
             float upSpread = spread * 0.35f < 1111.1111f ? spread * 0.35f : 1111.1111f;
-            Emitters[index].Unknown000.init(count, 7, 0.025f, 0.007f, t4Vector(0.0f, 0.0f, -2000.0f, 0.0f), 12.0f);
-            Emitters[index].Unknown000.randomize();
-            Emitters[index].Unknown000.setSize(0.75f, 1.25f);
-            Emitters[index].Unknown000.setLife(0.1f, sparkLife);
+            Emitters[index].Emitter.init(count, 7, 0.025f, 0.007f, t4Vector(0.0f, 0.0f, -2000.0f, 0.0f), 12.0f);
+            Emitters[index].Emitter.randomize();
+            Emitters[index].Emitter.setSize(0.75f, 1.25f);
+            Emitters[index].Emitter.setLife(0.1f, sparkLife);
             if (boarder->MotionState == MS_Railslide) {
-                Emitters[index].Unknown000.setLine(position, LastSparkPosition);
+                Emitters[index].Emitter.setLine(position, LastSparkPosition);
             } else {
-                Emitters[index].Unknown000.setPlane(position, up * 15.0f, side * 90.0f);
+                Emitters[index].Emitter.setPlane(position, up * 15.0f, side * 90.0f);
             }
-            Emitters[index].Unknown000.setVelocity((spread * 0.05f) * boarder->Up + (spread * -0.1f) * boarder->Forward,
+            Emitters[index].Emitter.setVelocity((spread * 0.05f) * boarder->Up + (spread * -0.1f) * boarder->Forward,
                                 upSpread * boarder->Side, (spread * 0.2f) * boarder->Forward,
                                 (spread * 0.2f) * boarder->Up);
-            Emitters[index].Unknown000.stopMotion();
-            Emitters[index].Unknown000.setColour(t4Vector(200.0f, 90.0f, 0.0f, 80.0f),
+            Emitters[index].Emitter.stopMotion();
+            Emitters[index].Emitter.setColour(t4Vector(200.0f, 90.0f, 0.0f, 80.0f),
                                                  t4Vector(200.0f, 90.0f, 90.0f, 0.0f),
                               t4Vector(0.0f, 50.0f, 0.0f, 0.0f), t4Vector(0.0f, 0.0f, 50.0f, 0.0f), sparkLife);
-            Emitters[index].Unknown000.setTime(0.03f);
-            Emitters[index].Unknown140 = particleTexture(0);
-            Emitters[index].Unknown144 = GM_BLEND_ADD;
+            Emitters[index].Emitter.setTime(0.03f);
+            Emitters[index].Texture = particleTexture(0);
+            Emitters[index].Blend = GM_BLEND_ADD;
         }
         LastSparkPosition = position;
     } else {
@@ -1452,11 +1396,11 @@ void cBoardEmitters::render()
     gGraphicsMan.SetPixelTest(0, 0, 0.08f);
     gGraphicsMan.SetAlphaSort(2, 0);
     for (int i = 0; i < NumEmitters; i++) {
-        tBoardSprayParticle4B60& particle = Emitters[(OldestEmitter + i) % 40];
-        if (*reinterpret_cast<const int*>(&particle.Unknown000)) {
-            gGraphicsMan.BoarderRenderSetTexture(particle.Unknown140, 1);
-            gGraphicsMan.SetBlendMode(particle.Unknown144);
-            gGraphicsMan.RenderParticleEmitter(particle.Unknown000);
+        tBoardEmitter& particle = Emitters[(OldestEmitter + i) % 40];
+        if (*reinterpret_cast<const int*>(&particle.Emitter)) {
+            gGraphicsMan.BoarderRenderSetTexture(particle.Texture, 1);
+            gGraphicsMan.SetBlendMode(particle.Blend);
+            gGraphicsMan.RenderParticleEmitter(particle.Emitter);
         }
     }
     gGraphicsMan.SetPixelTest(0, 2, 0.08f);
@@ -1483,14 +1427,14 @@ void cBoardTrailRing::reset()
     NextRecord = 0;
     TrailFade = 0.0f;
     for (int i = 0; i < kMaxRecords; i++) {
-        Records[i].Unknown28 = Records[i].Unknown20 = Records[i].Unknown24 = Records[i].LeftAlpha =
-            Records[i].RightAlpha = 0.0f;
+        Records[i].Fade = Records[i].RightLight = Records[i].LeftLight = Records[i].RightAlpha =
+            Records[i].LeftAlpha = 0.0f;
     }
     HasCurrent = false;
     LastPosition = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LastDirection = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LastWidth = 0.0f;
-    Current.Unknown28 = Current.Unknown20 = Current.Unknown24 = Current.LeftAlpha = Current.RightAlpha = 0.0f;
+    Current.Fade = Current.RightLight = Current.LeftLight = Current.RightAlpha = Current.LeftAlpha = 0.0f;
 }
 #endif
 
@@ -1590,9 +1534,9 @@ void cBoardTrailRing::update(cBoarder* boarder)
                     index += kMaxRecords;
                 }
                 ASSERT(static_cast<unsigned int>(index) < 100);
-                Records[index].Unknown28 *= fade;
-                Records[index].LeftAlpha = Records[index].Unknown20 * Records[index].Unknown28;
-                Records[index].RightAlpha = Records[index].Unknown24 * Records[index].Unknown28;
+                Records[index].Fade *= fade;
+                Records[index].RightAlpha = Records[index].RightLight * Records[index].Fade;
+                Records[index].LeftAlpha = Records[index].LeftLight * Records[index].Fade;
                 fade += 0.3f;
                 if (fade >= 1.0f) {
                     break;
@@ -1603,8 +1547,8 @@ void cBoardTrailRing::update(cBoarder* boarder)
         ASSERT(static_cast<unsigned int>(NextRecord) < 100);
         TrailFade = 0.0f;
         HasCurrent = false;
-        Records[NextRecord].Unknown28 = Records[NextRecord].Unknown20 = Records[NextRecord].Unknown24 =
-            Records[NextRecord].LeftAlpha = Records[NextRecord].RightAlpha = TrailFade;
+        Records[NextRecord].Fade = Records[NextRecord].RightLight = Records[NextRecord].LeftLight =
+            Records[NextRecord].RightAlpha = Records[NextRecord].LeftAlpha = TrailFade;
         return;
     }
 
@@ -1630,19 +1574,19 @@ void cBoardTrailRing::update(cBoarder* boarder)
     t4Vector other = leftFront - leftBack;
     float acrossWidth = across * side;
     float otherWidth = other * side;
-    bool isRight = getLight(boarder->Handler, side) < getLight(boarder->Handler, -side);
+    bool isLeft = getLight(boarder->Handler, side) < getLight(boarder->Handler, -side);
     if (TrailFade == 0.0f) {
-        LightSide = isRight ? 1.0f : -1.0f;
+        LightSide = isLeft ? 1.0f : -1.0f;
     } else {
-        LightSide = clamp(LightSide + (isRight ? 1.0f / 30.0f : -1.0f / 30.0f), -1.0f, 1.0f);
+        LightSide = clamp(LightSide + (isLeft ? 1.0f / 30.0f : -1.0f / 30.0f), -1.0f, 1.0f);
     }
     float ramp = TrailFade;
-    float left = LightSide * (2.0f / 3.0f);
-    float right = -LightSide * (2.0f / 3.0f);
+    float right = LightSide * (2.0f / 3.0f);
+    float left = -LightSide * (2.0f / 3.0f);
     if (boarder->Lean.X > 0.0f) {
-        left *= boarder->Lean.X * 0.5f + 1.0f;
+        right *= boarder->Lean.X * 0.5f + 1.0f;
     } else {
-        right *= 1.0f - boarder->Lean.X * 0.5f;
+        left *= 1.0f - boarder->Lean.X * 0.5f;
     }
 
     float tilt = boarder->Lean.X;
@@ -1670,10 +1614,10 @@ void cBoardTrailRing::update(cBoarder* boarder)
         LastDirection = move;
         LastWidth = width;
         ASSERT(static_cast<unsigned int>(NextRecord) < 100);
-        Records[NextRecord].Left = centre + offset;
-        Records[NextRecord].Right = centre - offset;
+        Records[NextRecord].Right = centre + offset;
+        Records[NextRecord].Left = centre - offset;
         Records[NextRecord].Width = width * textureScale;
-        Records[NextRecord].Unknown34 = static_cast<tAIUnknownSurface>(boarder->SurfaceType);
+        Records[NextRecord].SurfaceType = static_cast<tTrailSurface>(boarder->SurfaceType);
         Records[NextRecord].IsEnd = TrailFade == 0.0f;
         NextRecord = (NextRecord + 1) % kMaxRecords;
         TrailFade += 0.3f;
@@ -1681,11 +1625,11 @@ void cBoardTrailRing::update(cBoarder* boarder)
             TrailFade = 1.0f;
         }
         float fade = TrailFade;
-        Records[NextRecord].RightAlpha = right * fade;
         Records[NextRecord].LeftAlpha = left * fade;
-        Records[NextRecord].Unknown28 = fade;
-        Records[NextRecord].Unknown24 = right;
-        Records[NextRecord].Unknown20 = left;
+        Records[NextRecord].RightAlpha = right * fade;
+        Records[NextRecord].Fade = fade;
+        Records[NextRecord].LeftLight = left;
+        Records[NextRecord].RightLight = right;
         if (NumRecords < kMaxRecords) {
             NumRecords++;
         }
@@ -1707,24 +1651,24 @@ void cBoardTrailRing::update(cBoarder* boarder)
     }
     t4Vector offset = half(length, edge);
     t4Vector centre = above(boarder);
-    Current.Left = centre + offset;
-    Current.Right = centre - offset;
+    Current.Right = centre + offset;
+    Current.Left = centre - offset;
     Current.Width = length * textureScale;
-    Current.LeftAlpha = left * TrailFade;
     Current.RightAlpha = right * TrailFade;
+    Current.LeftAlpha = left * TrailFade;
     if (NumRecords >= 2) {
         int index = NextRecord - 1;
         if (index < 0) {
             index += kMaxRecords;
         }
-        tAIUnknownTrail& last = Records[index];
-        t4Vector step = Current.Left - last.Left;
-        if (step * boarder->Velocity < 0.0f) {
-            Current.Left = last.Left;
-        }
-        step = Current.Right - last.Right;
+        tBoardTrailRecord& last = Records[index];
+        t4Vector step = Current.Right - last.Right;
         if (step * boarder->Velocity < 0.0f) {
             Current.Right = last.Right;
+        }
+        step = Current.Left - last.Left;
+        if (step * boarder->Velocity < 0.0f) {
+            Current.Left = last.Left;
         }
     }
     HasCurrent = true;
@@ -1766,44 +1710,34 @@ void cBoardTrailRing::renderSide(int side)
 {
     const float* view = reinterpret_cast<const float*>(gGraphicsMan.CurrentView);
     t4Vector offset = 10.0f * t4Vector(view[2], view[6], view[10], 0.0f);
-    int brightness = side ? 0x80 : -0x40;
+    int bleftness = side ? 0x80 : -0x40;
     int count = 0;
     int odd = 0;
     tBxVertex vertices[202];
-    int wide = -1; // which edge has the wide end, 0 right and 1 left
+    int wide = -1; // which edge has the wide end, 0 left and 1 right
     tBxVertex* last[2];
     last[0] = 0;
     last[1] = 0;
     if (HasCurrent) {
-        int left = static_cast<int>(Current.LeftAlpha * brightness);
-        int right = static_cast<int>(Current.RightAlpha * brightness);
-        if (left < 0) {
-            left = 0;
-        }
+        int right = static_cast<int>(Current.RightAlpha * bleftness);
+        int left = static_cast<int>(Current.LeftAlpha * bleftness);
         if (right < 0) {
             right = 0;
         }
-        float leftU;
+        if (left < 0) {
+            left = 0;
+        }
         float rightU;
-        if (right < left) {
-            leftU = 0.0f;
-            rightU = Current.Width;
+        float leftU;
+        if (left < right) {
+            rightU = 0.0f;
+            leftU = Current.Width;
             wide = 0;
         } else {
-            leftU = Current.Width;
-            rightU = 0.0f;
+            rightU = Current.Width;
+            leftU = 0.0f;
             wide = 1;
         }
-        vertices[count].Position = Current.Left - offset;
-        vertices[count].R = 0x80;
-        vertices[count].G = 0x80;
-        vertices[count].A = left;
-        vertices[count].B = 0x80;
-        vertices[count].Q = 1.0f;
-        vertices[count].U = leftU;
-        vertices[count].V = 0.0f;
-        last[0] = &vertices[count];
-        count++;
         vertices[count].Position = Current.Right - offset;
         vertices[count].R = 0x80;
         vertices[count].G = 0x80;
@@ -1811,6 +1745,16 @@ void cBoardTrailRing::renderSide(int side)
         vertices[count].B = 0x80;
         vertices[count].Q = 1.0f;
         vertices[count].U = rightU;
+        vertices[count].V = 0.0f;
+        last[0] = &vertices[count];
+        count++;
+        vertices[count].Position = Current.Left - offset;
+        vertices[count].R = 0x80;
+        vertices[count].G = 0x80;
+        vertices[count].A = left;
+        vertices[count].B = 0x80;
+        vertices[count].Q = 1.0f;
+        vertices[count].U = leftU;
         vertices[count].V = 0.0f;
         last[1] = &vertices[count];
         count++;
@@ -1821,35 +1765,35 @@ void cBoardTrailRing::renderSide(int side)
         if (index < 0) {
             index += kMaxRecords;
         }
-        int left = static_cast<int>(Records[index].LeftAlpha * brightness);
-        int right = static_cast<int>(Records[index].RightAlpha * brightness);
-        if (left < 0) {
-            left = 0;
-        }
+        int right = static_cast<int>(Records[index].RightAlpha * bleftness);
+        int left = static_cast<int>(Records[index].LeftAlpha * bleftness);
         if (right < 0) {
             right = 0;
         }
-        float leftU;
+        if (left < 0) {
+            left = 0;
+        }
         float rightU;
-        if (right < left) {
-            leftU = 0.0f;
-            rightU = Records[index].Width;
+        float leftU;
+        if (left < right) {
+            rightU = 0.0f;
+            leftU = Records[index].Width;
             if (wide != 0) {
                 if (wide != -1) {
-                    right = 0;
                     left = 0;
+                    right = 0;
                     last[0]->A = 0;
                     last[1]->A = 0;
                 }
                 wide = 0;
             }
         } else {
-            leftU = Records[index].Width;
-            rightU = 0.0f;
+            rightU = Records[index].Width;
+            leftU = 0.0f;
             if (wide != 1) {
                 if (wide != -1) {
-                    right = 0;
                     left = 0;
+                    right = 0;
                     last[0]->A = 0;
                     last[1]->A = 0;
                 }
@@ -1857,16 +1801,6 @@ void cBoardTrailRing::renderSide(int side)
             }
         }
         ASSERT(count + 2 < 203);
-        vertices[count].Position = Records[index].Left - offset;
-        vertices[count].R = 0x80;
-        vertices[count].G = 0x80;
-        vertices[count].A = left;
-        vertices[count].B = 0x80;
-        vertices[count].Q = 1.0f;
-        vertices[count].U = leftU;
-        vertices[count].V = odd ? 1.0f : 0.0f;
-        last[0] = &vertices[count];
-        count++;
         vertices[count].Position = Records[index].Right - offset;
         vertices[count].R = 0x80;
         vertices[count].G = 0x80;
@@ -1874,6 +1808,16 @@ void cBoardTrailRing::renderSide(int side)
         vertices[count].B = 0x80;
         vertices[count].Q = 1.0f;
         vertices[count].U = rightU;
+        vertices[count].V = odd ? 1.0f : 0.0f;
+        last[0] = &vertices[count];
+        count++;
+        vertices[count].Position = Records[index].Left - offset;
+        vertices[count].R = 0x80;
+        vertices[count].G = 0x80;
+        vertices[count].A = left;
+        vertices[count].B = 0x80;
+        vertices[count].Q = 1.0f;
+        vertices[count].U = leftU;
         vertices[count].V = odd ? 1.0f : 0.0f;
         last[1] = &vertices[count];
         count++;
@@ -1923,10 +1867,10 @@ INCLUDE_ASM("ai/boarderrender", update__16cPlayerIndicatorP8cBoarder);
 void cPlayerIndicator::update(cBoarder* boarder)
 {
     t4Matrix* bones = boarder->DefaultBones;
-    Unknown010 = boneOffset(bones[4]) + t4Vector(0.0f, 0.0f, -HeadOffset, 0.0f);
-    Unknown000 = Unknown010 + t4Vector(0.0f, 0.0f, -FadeHeight, 0.0f);
-    Unknown020 = Unknown010 + t4Vector(0.0f, 0.0f, Height * 0.5f, 0.0f);
-    Unknown030 = Unknown010 + t4Vector(0.0f, 0.0f, Height, 0.0f);
+    LowerPoint = boneOffset(bones[4]) + t4Vector(0.0f, 0.0f, -HeadOffset, 0.0f);
+    BottomPoint = LowerPoint + t4Vector(0.0f, 0.0f, -FadeHeight, 0.0f);
+    MiddlePoint = LowerPoint + t4Vector(0.0f, 0.0f, Height * 0.5f, 0.0f);
+    TopPoint = LowerPoint + t4Vector(0.0f, 0.0f, Height, 0.0f);
 
     // The four rows of the texture. Written in place, the top one costs the match (89.9%).
     float top = 0.0f;
@@ -1990,7 +1934,7 @@ void cPlayerIndicator::render()
     gGraphicsMan.SetAlphaSort(2, 0);
     gGraphicsMan.SetBlendMode(3);
     t4Matrix view = gGraphicsMan.CurrentView->matrix();
-    t4Vector seen = Unknown020 * view;
+    t4Vector seen = MiddlePoint * view;
     float size;
     if (seen.Vector.Z <= 0.0f) {
         size = 76.48759f;
@@ -2005,14 +1949,14 @@ void cPlayerIndicator::render()
     t4Vector above(0.0f, 0.0f, 1.0f, 0.0f);
     t4Vector up = above * view * ScreenOffset;
     up.Vector.W = 0.0f;
-    Vertices[0].Position = Unknown000 - side + up;
-    Vertices[1].Position = Unknown000 + side + up;
-    Vertices[2].Position = Unknown010 - side + up;
-    Vertices[3].Position = Unknown010 + side + up;
-    Vertices[4].Position = Unknown020 - side + up;
-    Vertices[5].Position = Unknown020 + side + up;
-    Vertices[6].Position = Unknown030 - side + up;
-    Vertices[7].Position = Unknown030 + side + up;
+    Vertices[0].Position = BottomPoint - side + up;
+    Vertices[1].Position = BottomPoint + side + up;
+    Vertices[2].Position = LowerPoint - side + up;
+    Vertices[3].Position = LowerPoint + side + up;
+    Vertices[4].Position = MiddlePoint - side + up;
+    Vertices[5].Position = MiddlePoint + side + up;
+    Vertices[6].Position = TopPoint - side + up;
+    Vertices[7].Position = TopPoint + side + up;
     gGraphicsMan.DrawMenuStrip(8, Vertices, 0);
     gGraphicsMan.SetBlendMode(3);
     gGraphicsMan.SetPixelTest(0, 2, 0.08f);

@@ -177,7 +177,7 @@ bool cBoarder::updateGround()
         SlipDir = !(Forward - (Forward * GroundNormal) * GroundNormal);
         DigDir = GroundNormal % SlipDir;
         DownHill = Forward;
-        HitType = static_cast<tUnknown2E0>(3);
+        HitType = static_cast<eHitType>(3);
         return false;
     }
     ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
@@ -193,7 +193,7 @@ bool cBoarder::updateGround()
     DigDir = GroundNormal % SlipDir;
     SnowOffset = (start - info.Ipos) * GroundNormal;
     DownHill = getDownHill(GroundNormal, Forward);
-    HitType = static_cast<tUnknown2E0>(info.HitType);
+    HitType = static_cast<eHitType>(info.HitType);
     return true;
 }
 #endif

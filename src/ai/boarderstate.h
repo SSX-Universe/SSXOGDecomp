@@ -231,7 +231,7 @@ public:
     /* 0x230 */ t4Vector DownHill; // unchecked
     /* 0x240 */ t4Vector DampGroundNormal; // unchecked
     /* 0x250 */ t4Vector SurfacePos; // checked. a copy of the position at the reset
-    /* 0x260 */ tUnknown2E0 HitType; // checked; descriptive name
+    /* 0x260 */ eHitType HitType; // checked; descriptive name
     /* 0x264 */ float NormalDivergence; // checked
     /* 0x268 */ char Unknown2E8[8];
     /* 0x270 */ t4Vector LastImpactNormal; // checked

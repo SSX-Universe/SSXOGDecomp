@@ -25,21 +25,21 @@ enum  {
 class cBoarder;
 class cBoarderHandler;
 
-// The parts of the rider's effects object below. Unnamed; each is called after its offset in the object.
-// One particle of the first ring (unnamed). Size 0x70.
-struct tBoardSprayParticle0 {
-    /* 0x00 */ float Unknown00; // its age
-    /* 0x04 */ t2Vector Unknown04[2]; // the texture corners
+// The parts of the rider's effects object below; the names are SSX Tricky's descriptive ones, whose members do the same.
+// A puff of snow behind the board. Size 0x70.
+struct tSnowPuff {
+    /* 0x00 */ float Age; // its age
+    /* 0x04 */ t2Vector TexCorners[2]; // the texture corners
     /* 0x14 */ char Unknown14[0xC];
-    /* 0x20 */ t4Vector Unknown20; // where it started
-    /* 0x30 */ t4Vector Unknown30; // its velocity
-    /* 0x40 */ int Unknown40; // the texture, from 24 on
-    /* 0x44 */ float Unknown44; // the most opaque it gets
-    /* 0x48 */ tBoarderRenderVector Unknown48; // the colour, alpha first
-    /* 0x58 */ float Unknown58; // the age it has faded in at
-    /* 0x5C */ float Unknown5C; // the age it ends at
-    /* 0x60 */ float Unknown60; // its smallest size
-    /* 0x64 */ float Unknown64; // its size at the end
+    /* 0x20 */ t4Vector Position; // where it started
+    /* 0x30 */ t4Vector Direction; // its velocity
+    /* 0x40 */ int Texture; // the texture, from 24 on
+    /* 0x44 */ float MaxAlpha; // the most opaque it gets
+    /* 0x48 */ tBoarderRenderVector Colour; // the colour, alpha first
+    /* 0x58 */ float FadeInTime; // the age it has faded in at
+    /* 0x5C */ float Life; // the age it ends at
+    /* 0x60 */ float MinSize; // its smallest size
+    /* 0x64 */ float EndSize; // its size at the end
     /* 0x68 */ char Unknown68[8];
 };
 
@@ -52,21 +52,21 @@ public:
     void render();
 
     /* 0x0000 */ t4Vector LastPosition; // where the last particle was made
-    /* 0x0010 */ tBoardSprayParticle0 Puffs[64];
+    /* 0x0010 */ tSnowPuff Puffs[64];
     /* 0x1C10 */ int NumPuffs; // the particles in use
     /* 0x1C14 */ int OldestPuff; // the oldest one
     /* 0x1C18 */ char Unknown1C18[8];
 };
 
-// One particle of the second ring (unnamed). Size 0xA0.
-struct tBoardSprayParticle1C20 {
-    /* 0x00 */ t4Vector Unknown00[4]; // the points across the trail
-    /* 0x40 */ t4Vector Unknown40[4]; // their velocities
-    /* 0x80 */ tBoarderRenderVector Unknown80; // the colour, alpha first
-    /* 0x90 */ float Unknown90; // where its texture is along the trail
-    /* 0x94 */ float Unknown94; // its age
+// One place along the wave of snow a carving board throws up. Size 0xA0.
+struct tCarvePoint {
+    /* 0x00 */ t4Vector Positions[4]; // the points across the trail
+    /* 0x40 */ t4Vector Velocities[4]; // their velocities
+    /* 0x80 */ tBoarderRenderVector Colour; // the colour, alpha first
+    /* 0x90 */ float TexU; // where its texture is along the trail
+    /* 0x94 */ float Age; // its age
     /* 0x98 */ char Unknown98[4];
-    /* 0x9C */ tBool Unknown9C;
+    /* 0x9C */ tBool IsEnd;
 };
 
 class cCarveSpray {
@@ -94,16 +94,16 @@ public:
     /* 0x0050 */ int NumPoints;
     /* 0x0054 */ int NewestPoint;
     /* 0x0058 */ char Unknown0058[8];
-    /* 0x0060 */ tBoardSprayParticle1C20 Points[75];
+    /* 0x0060 */ tCarvePoint Points[75];
 };
 
-// One particle of the third ring (unnamed). Size 0x150.
-struct tBoardSprayParticle4B60 {
-    tBoardSprayParticle4B60() {}
+// One throw of particles. Size 0x150.
+struct tBoardEmitter {
+    tBoardEmitter() {}
 
-    /* 0x000 */ tParticleEmitter Unknown000; // drawn while it has particles
-    /* 0x140 */ int Unknown140;              // the texture
-    /* 0x144 */ eGMBlendMode Unknown144;     // how it is blended
+    /* 0x000 */ tParticleEmitter Emitter; // drawn while it has particles
+    /* 0x140 */ int Texture;              // the texture
+    /* 0x144 */ eGMBlendMode Blend;     // how it is blended
     /* 0x148 */ char Unknown148[8];
 };
 
@@ -122,24 +122,24 @@ public:
     /* 0x0020 */ int IsSparking;      // set while sparks are being thrown
     /* 0x0024 */ tBoarderRenderVector GlowLight; // the colour, alpha first
     /* 0x0034 */ char Unknown0034[0xC];
-    /* 0x0040 */ tBoardSprayParticle4B60 Emitters[40];
+    /* 0x0040 */ tBoardEmitter Emitters[40];
 };
 
-// A record of the trail (unnamed): the two edges of the board. Size 0x40.
 // The rider's surface type; retail's stores of it don't alias the ints beside it, so it is an enum.
-enum tAIUnknownSurface { tAIUnknownSurface_0, tAIUnknownSurface_19 = 19 };
+enum tTrailSurface { kTrailSurface0, kTrailSurface19 = 19 }; // descriptive name
 
-struct tAIUnknownTrail {
-    tAIUnknownTrail() {}
+// A record of the trail: the two edges of the board. Size 0x40.
+struct tBoardTrailRecord {
+    tBoardTrailRecord() {}
 
-    /* 0x00 */ t4Vector Left;
-    /* 0x10 */ t4Vector Right;
-    /* 0x20 */ float Unknown20; // the left edge's share of the light
-    /* 0x24 */ float Unknown24; // the right edge's
-    /* 0x28 */ float Unknown28; // fades the record in and out
-    /* 0x2C */ float LeftAlpha;
-    /* 0x30 */ float RightAlpha;
-    /* 0x34 */ tAIUnknownSurface Unknown34; // the rider's Unknown290
+    /* 0x00 */ t4Vector Right;
+    /* 0x10 */ t4Vector Left;
+    /* 0x20 */ float RightLight; // the right edge's share of the light
+    /* 0x24 */ float LeftLight; // the left edge's
+    /* 0x28 */ float Fade; // fades the record in and out
+    /* 0x2C */ float RightAlpha;
+    /* 0x30 */ float LeftAlpha;
+    /* 0x34 */ tTrailSurface SurfaceType; // the rider's Unknown290
     /* 0x38 */ bool IsEnd; // the strip stops here
     /* 0x3C */ float Width; // of the texture
 };
@@ -157,12 +157,12 @@ public:
                     index += 100;
                 }
                 ASSERT(static_cast<unsigned int>(index) < 100);
-                Records[index].Unknown28 -= 0.1f;
-                if (Records[index].Unknown28 < 0.0f) {
-                    Records[index].Unknown28 = 0.0f;
+                Records[index].Fade -= 0.1f;
+                if (Records[index].Fade < 0.0f) {
+                    Records[index].Fade = 0.0f;
                 }
-                Records[index].LeftAlpha = Records[index].Unknown20 * Records[index].Unknown28;
-                Records[index].RightAlpha = Records[index].Unknown24 * Records[index].Unknown28;
+                Records[index].RightAlpha = Records[index].RightLight * Records[index].Fade;
+                Records[index].LeftAlpha = Records[index].LeftLight * Records[index].Fade;
             }
         }
     }
@@ -173,12 +173,12 @@ public:
     void render();
     void renderSide(int side);
 
-    /* 0x0000 */ tAIUnknownTrail Current;
-    /* 0x0040 */ tAIUnknownTrail Records[100];
+    /* 0x0000 */ tBoardTrailRecord Current;
+    /* 0x0040 */ tBoardTrailRecord Records[100];
     /* 0x1940 */ int NextRecord; // the next record to write
     /* 0x1944 */ int NumRecords; // the number of records in use
     /* 0x1948 */ float TrailFade; // goes up to 1 while the trail is made
-    /* 0x194C */ float LightSide; // the side the light is on, from -1 to 1
+    /* 0x194C */ float LightSide; // the side the light is on, from -1 (right) to 1 (left)
     /* 0x1950 */ bool HasCurrent; // whether the current record is drawn
     /* 0x1954 */ char Unknown1954[0xC];
     /* 0x1960 */ t4Vector LastPosition; // where the last record was made
@@ -195,7 +195,7 @@ struct tSnowStrip {
     /* 0x190 */ t4Vector Velocities[25]; // their velocities
     /* 0x320 */ t4Vector Position;
     /* 0x330 */ t4Vector Velocity; // the velocity of the whole strip
-    /* 0x340 */ float Unknown340[25]; // the alpha of each point
+    /* 0x340 */ float Alphas[25]; // the alpha of each point
     /* 0x3A4 */ tBoarderRenderVector Colour; // the colour, alpha first
     /* 0x3B4 */ int NumPoints; // the points in use
     /* 0x3B8 */ float Age; // the strip's age
@@ -227,15 +227,15 @@ public:
     /* 0x0020 */ tSnowStrip Strips[5];
 };
 
-// One particle of the fifth ring (unnamed). Size 0x50.
-struct tBoardSprayParticle99B0 {
-    /* 0x00 */ t4Vector Unknown00; // where it started
-    /* 0x10 */ t4Vector Unknown10; // its velocity
-    /* 0x20 */ tBoarderRenderVector Unknown20; // the colour, alpha first
-    /* 0x30 */ t2Vector Unknown30[2]; // the texture corners
-    /* 0x40 */ float Unknown40;       // its age
-    /* 0x44 */ int Unknown44;         // the texture, from 24 on
-    /* 0x48 */ float Unknown48;       // the most opaque it gets
+// One cloud of thrown snow. Size 0x50.
+struct tSnowBurst {
+    /* 0x00 */ t4Vector Position; // where it started
+    /* 0x10 */ t4Vector Direction; // its velocity
+    /* 0x20 */ tBoarderRenderVector Colour; // the colour, alpha first
+    /* 0x30 */ t2Vector TexCorners[2]; // the texture corners
+    /* 0x40 */ float Age;       // its age
+    /* 0x44 */ int Texture;         // the texture, from 24 on
+    /* 0x48 */ float MaxAlpha;       // the most opaque it gets
     /* 0x4C */ char Unknown4C[4];
 };
 
@@ -250,7 +250,7 @@ public:
     void addParticle(const tBoarderRenderVector& colour, const t4Vector& position, const t4Vector& a,
                        const t4Vector& b, float amount);
 
-    /* 0x0000 */ tBoardSprayParticle99B0 Bursts[30];
+    /* 0x0000 */ tSnowBurst Bursts[30];
     /* 0x0960 */ int NumBursts;
     /* 0x0964 */ int OldestBurst;
     /* 0x0968 */ float RecentBursts;
@@ -258,18 +258,18 @@ public:
     /* 0x0970 */ cSnowStrips Strips;
 };
 
-// One particle of the sixth ring (unnamed). Size 0x34.
-struct tBoardSprayParticleB600 {
-    /* 0x00 */ float Unknown00; // its age
-    /* 0x04 */ t2Vector Unknown04[2]; // the texture corners
-    /* 0x14 */ float Unknown14; // how far along Unknown10 of the ring it starts
-    /* 0x18 */ float Unknown18; // and along Unknown20
-    /* 0x1C */ int Unknown1C; // the texture, from 24 on
-    /* 0x20 */ float Unknown20; // the most opaque it gets
-    /* 0x24 */ float Unknown24; // the age it has faded in at
-    /* 0x28 */ float Unknown28; // the age it ends at
-    /* 0x2C */ float Unknown2C; // its smallest size
-    /* 0x30 */ float Unknown30; // its size at the end
+// A puff of powder around the board. It moves with the board, so it has no position of its own. Size 0x34.
+struct tPowderPuff {
+    /* 0x00 */ float Age; // its age
+    /* 0x04 */ t2Vector TexCorners[2]; // the texture corners
+    /* 0x14 */ float Along; // how far along Forward of the ring it starts
+    /* 0x18 */ float Across; // and along Side
+    /* 0x1C */ int Texture; // the texture, from 24 on
+    /* 0x20 */ float MaxAlpha; // the most opaque it gets
+    /* 0x24 */ float FadeInTime; // the age it has faded in at
+    /* 0x28 */ float Life; // the age it ends at
+    /* 0x2C */ float MinSize; // its smallest size
+    /* 0x30 */ float EndSize; // its size at the end
 };
 
 class cPowderPuffs {
@@ -285,7 +285,7 @@ public:
     /* 0x0020 */ t4Vector Side;
     /* 0x0030 */ t4Vector Up;
     /* 0x0040 */ tBoarderRenderVector Colour; // the colour, alpha first
-    /* 0x0050 */ tBoardSprayParticleB600 Puffs[64];
+    /* 0x0050 */ tPowderPuff Puffs[64];
     /* 0x0D50 */ int NumPuffs; // the particles in use
     /* 0x0D54 */ int OldestPuff; // the oldest one
     /* 0x0D58 */ char Unknown0D58[8];

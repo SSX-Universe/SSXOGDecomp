@@ -24,7 +24,7 @@ t4Vector intersectTransformVector(const t4Matrix& m, const t4Vector& v);
 
 // A hit as these tests copy it: this game names the instance by section and index (tIntersectInfo::Inst).
 struct tCourseHit {
-    /* 0x00 */ tUnknown2E0 HitType;
+    /* 0x00 */ eHitType HitType;
     /* 0x10 */ t4Vector Ipos;
     /* 0x20 */ t4Vector Inorm;
     /* 0x30 */ bxSphereTree* SphTree;
@@ -163,7 +163,7 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
                                 info->Stype = patch->m_eSurfaceType;
                                 reinterpret_cast<tCourseHit*>(info)->Inst.Index = 0xFFFF;
                                 info->SphTree = 0;
-                                info->HitType = tUnknown2E0_0;
+                                info->HitType = kHITTYPE_TERRAIN;
                                 if (ideal < 0.0f) {
                                     return t;
                                 }
@@ -338,13 +338,13 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
                 info->Inorm = *reinterpret_cast<const t4Matrix*>(&world) * normal;
                 if (~getSurfaceType(inst) != 0) {
                     if (model->Unknown0C != 0.0f) {
-                        info->HitType = tUnknown2E0_2;
+                        info->HitType = kHITTYPE_ANIMATED;
                     } else {
-                        info->HitType = tUnknown2E0_0;
+                        info->HitType = kHITTYPE_TERRAIN;
                     }
                     info->Stype = getSurfaceType(inst);
                 } else {
-                    info->HitType = tUnknown2E0_1;
+                    info->HitType = kHITTYPE_MODEL;
                     info->Stype = -1;
                 }
                 reinterpret_cast<tCourseHit*>(info)->Inst = inst->UnknownC0;
