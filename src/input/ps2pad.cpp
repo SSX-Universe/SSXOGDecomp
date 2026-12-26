@@ -1,5 +1,4 @@
-// cPS2Device (9-slot vtable 0x2B3358), the PS2 pad: SSX Tricky's _Unknown/tu_0017AD10. A member of cPadDevice
-// that SSX Tricky's source has at offset n is at n - 4 here.
+// cPS2Device (9-slot vtable 0x2B3358), the PS2 pad.
 #include "common.h"
 
 #ifdef SKIP_ASM
@@ -11,7 +10,7 @@
 extern int kPadButtonMasks[16];          // the pad's bit for each of cPadDevice's button bits, -1 for none
 extern unsigned char gMotorAlign[6]; // the order of the motor bytes
 
-// The pad library (unnamed here; the comments give the names SSX Tricky's calls suggest).
+// The pad library.
 extern "C" {
 int scePadPortOpen(int port, int slot, void* buffer);
 int scePadPortClose(int port, int slot);
@@ -42,7 +41,7 @@ cPS2Device::cPS2Device(int port, int slot, int wantAnalog, int lockMode)
     MotorsOn = 1;
     MotorsChanged = 1;
     HasPressure = kFalse;
-    IsDualShock2 = kFalse;
+    IsAnalog = kFalse;
     MotorsReady = 0;
     State = kPadSetup_Closed;
     ReadsSinceRequest = 0;
@@ -98,7 +97,7 @@ void cPS2Device::PadReadImpl(void* buffer)
     case kPadSetup_FindMode:
         if (state == 6) {
             HasPressure = kFalse;
-            IsDualShock2 = kFalse;
+            IsAnalog = kFalse;
             MotorsReady = 0;
             int id = scePadInfoMode(Port, Slot, 1, 0);
             if (id != 0) {
@@ -112,7 +111,7 @@ void cPS2Device::PadReadImpl(void* buffer)
                     State = kPadSetup_SetMode;
                     break;
                 case 7:
-                    IsDualShock2 = kTrue;
+                    IsAnalog = kTrue;
                     State = kPadSetup_SetMode;
                     break;
                 }
@@ -120,7 +119,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         }
         break;
     case kPadSetup_SetMode:
-        if (IsDualShock2 != WantAnalog && (LockMode || !Reconnecting)) {
+        if (IsAnalog != WantAnalog && (LockMode || !Reconnecting)) {
             int lock = 2;
             if (LockMode) {
                 lock = 3;
@@ -132,7 +131,7 @@ void cPS2Device::PadReadImpl(void* buffer)
             if (scePadSetMainMode(Port, Slot, mode, lock) == 1) {
                 State = kPadSetup_WaitMode;
             }
-        } else if (IsDualShock2) {
+        } else if (IsAnalog) {
             State = kPadSetup_CheckPressure;
         } else {
             State = kPadSetup_CheckMotors;
@@ -216,7 +215,7 @@ void cPS2Device::PadReadImpl(void* buffer)
             input->RightY = data[5];
             input->LeftX = data[6];
             input->LeftY = data[7];
-            input->HasSticks = IsDualShock2;
+            input->HasSticks = IsAnalog;
             if (HasPressure) {
                 input->Pressures[0] = data[10];
                 input->Pressures[1] = data[11];
@@ -384,7 +383,8 @@ void cPS2Device::setMotorsOn(int on)
 
 INCLUDE_ASM("input/ps2pad", hasPressure__10cPS2Devicei);
 #ifdef SKIP_ASM
-// Whether the pad says how hard this button is pressed: every one but start and select.
+// Whether the pad says how hard this button (the number of its bit in ePadButton) is pressed: every one but start,
+// select and the presses of the two sticks.
 int cPS2Device::hasPressure(int button)
 {
     int ok = 0;

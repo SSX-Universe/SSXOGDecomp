@@ -1,6 +1,6 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24) and changed to this
-// game's code: no null check in the lookups, the record table is at the start of the header, and there is no
-// kind argument to the "data after" lookup. Descriptive file name (the real one isn't known).
+// game's code: no null check in the lookups, and the record table is at the start of the header. Descriptive file name
+// (the real one isn't known).
 #ifndef UNKNOWN_TU_00160688_H
 #define UNKNOWN_TU_00160688_H
 
