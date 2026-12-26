@@ -84,7 +84,7 @@ extern int gScreenHeight;
 int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
 extern tDisplayMode modes[];
-extern char Model_5D8[]; // the VU1 program that draws a strip
+extern char Vu1DrawPointStrip[]; // the VU1 program that draws a strip
 
 
 // The bits of a float (SSX Tricky's floatBits).
@@ -1735,7 +1735,7 @@ INCLUDE_ASM("render/ps2graphicsman", RenderPointStrip__15cPS2GraphicsManiPC9tBxV
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 {
-    unsigned int program = reinterpret_cast<unsigned int>(Model_5D8) >> 3;
+    unsigned int program = reinterpret_cast<unsigned int>(Vu1DrawPointStrip) >> 3;
     D_002913B0.SetVu1Program(5, 0);
     if (!TextureSet) {
         ASSERT(D_002852F8.getGame());
