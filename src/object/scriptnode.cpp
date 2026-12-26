@@ -27,18 +27,18 @@ cScriptNode::cScriptNode(const int bucket, const int script, void* unknown, tScr
 {
     Instance = static_cast<tInstanceRecord*>(unknown);
     Rider = rider;
-    Flag0D0 = 0;
-    Flag0D4 = 0;
+    HasStart = 0;
+    HasEnd = 0;
     ScriptId = script;
     if (start) {
         MEM_copy(&Start, start, sizeof(tScriptPose));
-        Flag0D0 = 1;
+        HasStart = 1;
     } else {
         MEM_fill(&Start, 0, sizeof(tScriptPose));
     }
     if (end) {
         MEM_copy(&End, end, sizeof(tScriptPose));
-        Flag0D4 = 1;
+        HasEnd = 1;
     } else {
         MEM_fill(&End, 0, sizeof(tScriptPose));
     }
@@ -190,6 +190,7 @@ int cScriptNode::runCommand()
                         return kScriptResult_End;
                     }
                 } else if (command->Args[1].Integer == kScriptLimit_AtLeast) {
+                    // In km/h; the upper limit above isn't converted, as in retail.
                     if (Rider->Speed < command->Args[2].Real * 27.777777f) {
                         return kScriptResult_End;
                     }
@@ -218,8 +219,8 @@ int cScriptNode::runCommand()
         id.Index = command->Args[1].Integer;
         tInstanceRecord* other = findCourseInstance(&gCourseData, id);
         if (other) {
-            const tScriptPose* start = Flag0D0 ? &Start : 0;
-            const tScriptPose* end = Flag0D4 ? &End : 0;
+            const tScriptPose* start = HasStart ? &Start : 0;
+            const tScriptPose* end = HasEnd ? &End : 0;
             new ("Script", 0x40000000) cScriptNode(kBucket_Objects, command->Args[2].Integer, other, Rider, start, end);
         }
         break;
@@ -282,7 +283,7 @@ void cScriptNode::makeNode(tScriptArgCommand* command)
         }
         delete Instance->m_pActiveNode;
     }
-    const tCollideInfo* start = Flag0D0 ? reinterpret_cast<const tCollideInfo*>(&Start) : 0;
+    const tCollideInfo* start = HasStart ? reinterpret_cast<const tCollideInfo*>(&Start) : 0;
     const tCollideInfo* collide = reinterpret_cast<const tCollideInfo*>(&Start);
     switch (command->Args[0].Integer) {
     case ATYPE_ROLLER:

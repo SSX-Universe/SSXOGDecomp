@@ -188,6 +188,7 @@ int cFE3DScreen::setKeyRepeat(int value)
 
 INCLUDE_ASM("fe/fe3dscreen", _$_11cFE3DScreen);
 #ifdef SKIP_ASM
+// Takes its objects with it.
 cFE3DScreen::~cFE3DScreen()
 {
     remAllObjects();
@@ -359,6 +360,7 @@ void cFE3DScreen::showNotice(int unused, int text)
 
 INCLUDE_ASM("fe/fe3dscreen", hideNotice__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Puts the notice away.
 void cFE3DScreen::hideNotice()
 {
     if (IsNoticeShown) {
@@ -384,6 +386,7 @@ void cFE3DScreen::showIcons()
 
 INCLUDE_ASM("fe/fe3dscreen", hideIcons__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Hides the pictures of all entries that the screen has.
 void cFE3DScreen::hideIcons()
 {
     for (int i = 0; i < 11; i++) {
@@ -435,6 +438,7 @@ void cFE3DScreen::showEntries(int list)
 
 INCLUDE_ASM("fe/fe3dscreen", addViewObject__11cFE3DScreeniP11cFE3DObject);
 #ifdef SKIP_ASM
+// Gives an object of its own (a rider, a board) to one of the two model views.
 void cFE3DScreen::addViewObject(int index, cFE3DObject* object)
 {
     ASSERT(index < 2);
@@ -444,6 +448,7 @@ void cFE3DScreen::addViewObject(int index, cFE3DObject* object)
 
 INCLUDE_ASM("fe/fe3dscreen", update__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Draws the two model views.
 void cFE3DScreen::update()
 {
     for (int i = 0; i < 2; i++) {
@@ -469,7 +474,7 @@ void cFE3DScreen::draw(cFont* font)
         gShapeRenderer.setColour(white);
     }
     if (IsMessageBoxOpen) {
-        gGraphicsMan.SetDrawLayer(0x12);
+        gGraphicsMan.SetDrawLayer(kFELayer_MessageText);
         cTextBlock box;
         box.init();
         box.setFont(&Module->LocaleFont);
@@ -524,15 +529,16 @@ void cFE3DScreen::draw(cFont* font)
             box.setLineFlags(0, 1);
             box.drawCentred();
         }
-        gGraphicsMan.SetDrawLayer(0x10);
+        gGraphicsMan.SetDrawLayer(kFELayer_MessageShade);
         gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.3f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     }
+    // hideNotice clears IsNoticeShown, so the text of a notice is never drawn.
     hideNotice();
     if (IsNoticeShown) {
-        gGraphicsMan.SetDrawLayer(0x13);
+        gGraphicsMan.SetDrawLayer(kFELayer_Fade);
         cTextBlock notice;
         notice.init();
         notice.setFont(&Module->LocaleFont);
@@ -664,14 +670,14 @@ INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::drawHelp()
 {
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     drawHelpColumn(HelpBeside, -139, -61, 191, 97, 1.0f, 0.75f, 0);
     if (isObjectShown(kMenuObject_HelpPart0)) {
-        gGraphicsMan.SetDrawLayer(0xF);
+        gGraphicsMan.SetDrawLayer(kFELayer_Help);
         drawHelpColumn(HelpUnder, -211, 170, 344, 40, 0.8f, 0.65f, 0);
     }
     if (ScreenId && ScreenId != kFEScreen_Load) {
-        gGraphicsMan.SetDrawLayer(0xF);
+        gGraphicsMan.SetDrawLayer(kFELayer_Help);
         if (!IsMessageBoxOpen) if (!IsHelpHidden) {
             if (isChoiceLocked() || isSelectDisabled()) {
                 drawHelpColumn(gSelectPrompt, 0, 164, 227, 20, 1.0f, 1.0f, 1);
@@ -695,6 +701,7 @@ void cFE3DScreen::drawHelp()
 
 INCLUDE_ASM("fe/fe3dscreen", func_0016DC58__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Empty: nothing overrides it.
 void cFE3DScreen::func_0016DC58()
 {
 }
@@ -764,6 +771,7 @@ cFE3DLink* cFE3DScreen::findObjectNode(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", getCurrentObject__11cFE3DScreen);
 #ifdef SKIP_ASM
+// The object that was looked for or added last.
 cFE3DObject* cFE3DScreen::getCurrentObject()
 {
     return Module->Objects.Current->Object;
@@ -823,6 +831,7 @@ void cFE3DScreen::getObjectPosition2D(int id, int* x, int* y)
 
 INCLUDE_ASM("fe/fe3dscreen", getObjectPosition__11cFE3DScreeniPiT2T2);
 #ifdef SKIP_ASM
+// In the menus' terms: x is the world's z, y its y and z its x.
 void cFE3DScreen::getObjectPosition(int id, int* x, int* y, int* z)
 {
     cFE3DObject* object = findObject(id);
@@ -834,6 +843,7 @@ void cFE3DScreen::getObjectPosition(int id, int* x, int* y, int* z)
 
 INCLUDE_ASM("fe/fe3dscreen", getObjectTranslation__11cFE3DScreeniR6t4vect);
 #ifdef SKIP_ASM
+// Where it is in the world.
 void cFE3DScreen::getObjectTranslation(int id, t4vect& out)
 {
     tDrawMatrix& m = findObject(id)->Matrix;
@@ -843,6 +853,7 @@ void cFE3DScreen::getObjectTranslation(int id, t4vect& out)
 
 INCLUDE_ASM("fe/fe3dscreen", setObjectPosition2D__11cFE3DScreeniii);
 #ifdef SKIP_ASM
+// x and y as in getObjectPosition.
 void cFE3DScreen::setObjectPosition2D(int id, int x, int y)
 {
     cFE3DObject* object = findObject(id);
@@ -862,9 +873,10 @@ void cFE3DScreen::setObjectPosition(int id, int x, int y, int z)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_0016E0B8__11cFE3DScreeniRC6t4vect);
+INCLUDE_ASM("fe/fe3dscreen", placeObject__11cFE3DScreeniRC6t4vect);
 #ifdef SKIP_ASM
-void cFE3DScreen::func_0016E0B8(int id, const t4vect& v)
+// The same as setObjectTranslation.
+void cFE3DScreen::placeObject(int id, const t4vect& v)
 {
     tDrawMatrix& m = findObject(id)->Matrix;
     m.M[3][0] = v.x();
@@ -962,6 +974,7 @@ void cFE3DScreen::rotateObject(int id, const t4vect& axis, float angle)
 
 INCLUDE_ASM("fe/fe3dscreen", renderObject__11cFE3DScreeniPC10tLightMats);
 #ifdef SKIP_ASM
+// Draws one object at once, with these lights.
 void cFE3DScreen::renderObject(int id, const tLightMats* lights)
 {
     findObject(id)->render(lights);
@@ -1048,6 +1061,7 @@ void cFE3DScreen::addLoopingObject(int id, int layer)
 
 INCLUDE_ASM("fe/fe3dscreen", addHiddenObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// The same, but it is not shown yet.
 void cFE3DScreen::addHiddenObject(int id, int layer)
 {
     addObject(id, layer);
@@ -1060,7 +1074,7 @@ INCLUDE_ASM("fe/fe3dscreen", addLinkedObject__11cFE3DScreeniiiiiiiiiii);
 // Adds an entry of a menu, with its neighbours for the cursor.
 void cFE3DScreen::addLinkedObject(int id, int left, int right, int up, int down, int e, int f, int g, int h, int i, int j)
 {
-    addObject(id, 0xB);
+    addObject(id, kFELayer_Entries);
     cFE3DObject* node = getCurrentObject();
     node->Left = left;
     node->Right = right;
@@ -1137,6 +1151,7 @@ void cFE3DScreen::dimObject(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", showObjects__11cFE3DScreenPi);
 #ifdef SKIP_ASM
+// Shows the objects of a list that ends with -1.
 void cFE3DScreen::showObjects(int* ids)
 {
     while (*ids != -1) {
@@ -1194,7 +1209,7 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
             if (first) {
                 addHiddenObject(*list, 9);
             } else {
-                addHiddenObject(*list, 0xA);
+                addHiddenObject(*list, kFELayer_Icons);
             }
             first = 0;
             list++;
@@ -1636,6 +1651,7 @@ void cFE3DScreen::animate()
 
 INCLUDE_ASM("fe/fe3dscreen", func_0016FD88__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Empty; nothing calls it.
 void cFE3DScreen::func_0016FD88()
 {
 }
@@ -1668,6 +1684,7 @@ void cFE3DScreen::selectEntry(int id, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", setCursorObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Moves a player's cursor, and starts the pulse of the entry again.
 void cFE3DScreen::setCursorObject(int id, int list)
 {
     Module->Objects.setCursor(id, list);
@@ -1696,17 +1713,17 @@ INCLUDE_ASM("fe/fe3dscreen", addCommonObjects__11cFE3DScreeni);
 // Adds what every screen has: the notice, the moving backdrop and the legend's buttons.
 void cFE3DScreen::addCommonObjects(int type)
 {
-    addHiddenObject(kMenuObject_NoticeBox, 0x12);
+    addHiddenObject(kMenuObject_NoticeBox, kFELayer_MessageText);
     for (int i = 0; i < 2; i++) {
         addObject((i << 24) | kMenuObject_Backdrop0, i);
         addObject((i << 24) | kMenuObject_Backdrop1, i);
         addObject((i << 24) | kMenuObject_Backdrop2, i);
         addObject((i << 24) | kMenuObject_Backdrop3, i);
     }
-    addObject(kMenuObject_ButtonTriangle, 0xF);
-    addObject(kMenuObject_ButtonSquare, 0xF);
-    addObject(kMenuObject_ButtonX, 0xF);
-    addHiddenObject(kMenuObject_ButtonCircle, 0xF);
+    addObject(kMenuObject_ButtonTriangle, kFELayer_Help);
+    addObject(kMenuObject_ButtonSquare, kFELayer_Help);
+    addObject(kMenuObject_ButtonX, kFELayer_Help);
+    addHiddenObject(kMenuObject_ButtonCircle, kFELayer_Help);
 }
 #endif
 
@@ -1717,27 +1734,27 @@ void cFE3DScreen::addScreenObjects(int hasMenu, int icons)
 {
     EntryIcons = icons;
     addCommonObjects(hasMenu);
-    addObject(kMenuObject_HelpPart0, 0xE);
-    addObject(kMenuObject_HelpPart1, 0xE);
+    addObject(kMenuObject_HelpPart0, kFELayer_HelpPanel);
+    addObject(kMenuObject_HelpPart1, kFELayer_HelpPanel);
     if (hasMenu == 1) {
-        addObject(kMenuObject_MenuPart0, 8);
-        addObject(kMenuObject_MenuPart1, 8);
+        addObject(kMenuObject_MenuPart0, kFELayer_Scene);
+        addObject(kMenuObject_MenuPart1, kFELayer_Scene);
         if (icons) {
             int* entry = gEntryIcons;
             do {
                 if (icons & 1) {
-                    addObject(*entry, 0xA);
+                    addObject(*entry, kFELayer_Icons);
                 }
                 icons >>= 1;
                 entry++;
             } while (icons);
         }
     }
-    addHiddenObject(kMenuObject_MessageBox, 0x11);
-    addHiddenObject(kMenuObject_WideMessageBox, 0x11);
-    addHiddenObject(0x168, 0x12);
-    addHiddenObject(kMenuObject_MessageX, 0x12);
-    addHiddenObject(kMenuObject_MessageTriangle, 0x12);
+    addHiddenObject(kMenuObject_MessageBox, kFELayer_MessageBox);
+    addHiddenObject(kMenuObject_WideMessageBox, kFELayer_MessageBox);
+    addHiddenObject(0x168, kFELayer_MessageText);
+    addHiddenObject(kMenuObject_MessageX, kFELayer_MessageText);
+    addHiddenObject(kMenuObject_MessageTriangle, kFELayer_MessageText);
 }
 #endif
 
@@ -1951,6 +1968,7 @@ unsigned short* cFE3DScreen::getUnquotedText(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", resetPulseColour__Fv);
 #ifdef SKIP_ASM
+// Back to the light yellow that the entry under the cursor pulses in.
 void resetPulseColour()
 {
     gPulseColour[0] = 1.0f;
@@ -2045,6 +2063,7 @@ INCLUDE_ASM("fe/fe3dscreen", restartTween__11cFE3DScreen);
 
 INCLUDE_ASM("fe/fe3dscreen", input__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Hands the buttons to onInput while the screen has the focus.
 int cFE3DScreen::input(int arg)
 {
     if (Focused) {
@@ -2114,6 +2133,7 @@ void cFE3DScreen::clearFocus()
 
 INCLUDE_ASM("fe/fe3dscreen", addScreenEntries__11cFE3DScreen);
 #ifdef SKIP_ASM
+// A screen adds its own objects here; without one of its own, the menu and the first eight pictures.
 void cFE3DScreen::addScreenEntries()
 {
     addScreenObjects(1, 0xFF);
@@ -2129,6 +2149,7 @@ void cFE3DScreen::deactivate()
 
 INCLUDE_ASM("fe/fe3dscreen", getPulseScale__11cFE3DScreen);
 #ifdef SKIP_ASM
+// How large the entry under the cursor is drawn now.
 float cFE3DScreen::getPulseScale()
 {
     return PulseScale;
@@ -2137,6 +2158,7 @@ float cFE3DScreen::getPulseScale()
 
 INCLUDE_ASM("fe/fe3dscreen", isChoiceLocked__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Whether the entry can't be chosen yet; each screen answers for itself.
 int cFE3DScreen::isChoiceLocked()
 {
     return 0;
@@ -2145,6 +2167,7 @@ int cFE3DScreen::isChoiceLocked()
 
 INCLUDE_ASM("fe/fe3dscreen", getHelpChoice__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Which text of the help column to light up, -1 for all.
 int cFE3DScreen::getHelpChoice()
 {
     return -1;
@@ -2161,6 +2184,7 @@ void cFE3DScreen::setHelpHidden(int value)
 
 INCLUDE_ASM("fe/fe3dscreen", isSecondPromptEnabled__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Whether the legend shows the way back as possible.
 int cFE3DScreen::isSecondPromptEnabled()
 {
     return 1;
@@ -2169,6 +2193,7 @@ int cFE3DScreen::isSecondPromptEnabled()
 
 INCLUDE_ASM("fe/fe3dscreen", isSelectDisabled__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Whether the legend shows X as not possible.
 int cFE3DScreen::isSelectDisabled()
 {
     return 0;

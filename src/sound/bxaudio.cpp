@@ -137,7 +137,7 @@ enum tSoundCurveId {
 enum { kSoundRepeatDelay = 50 };
 
 // Descriptive names: what mPlayHistory holds besides riders and instances.
-enum tPlayHistoryKey { kPlayHistory_Finish = 0, kPlayHistory_Restart = 1 };
+enum tPlayHistoryKey { kPlayHistory_TookLead = 0, kPlayHistory_Restart = 1 };
 
 // Descriptive names: the tracks of a course's ambience file (data/config/intromus.inf). After four of the first eight
 // come the next eight while the riders wait, and the last ends it.
@@ -1320,7 +1320,8 @@ void cBXAudio::EndPreraceAmbience()
 
 INCLUDE_ASM("sound/bxaudio", StartAmbience__8cBXAudioi);
 #ifdef SKIP_ASM
-// Starts the music: the song's bank named for the course, a stream for it and the first tracks.
+// Starts the ambience before the race: a stream with the course's file (data/config/intromus.inf) and its first tracks.
+// With flag, only one track; Untracked queues its own in Update.
 void cBXAudio::StartAmbience(int flag)
 {
     char name[0x40];
@@ -1674,8 +1675,6 @@ void cBXAudio::SayRiderWipeout(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", WorldSound__8cBXAudioP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 95.66%: checked against the assembly; the behaviour is the same; the registers and order of the position's four
-// loads
 void cBXAudio::WorldSound(tInstanceRecord* inst, int sound)
 {
     if (PlayHistoryExists(reinterpret_cast<int>(inst))) {
@@ -1772,7 +1771,8 @@ void cBXAudio::CollisionSound(cBoarder* rider, tInstanceRecord* inst)
 
 INCLUDE_ASM("sound/bxaudio", PlayLiftSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-// The surface's sound for the player's landing (unnamed), louder the harder the board digs in.
+// The surface's sound for a player's board that leaves the ground, louder the faster it slips sideways: Lift's second
+// half. Nothing calls it.
 void cBXAudio::PlayLiftSound(cBoarder* rider)
 {
     if (rider->Driver != kDriver_Player) {
@@ -2056,16 +2056,16 @@ void cBXAudio::TurboDeny(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", PlayFinishSound__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxaudio", PlayTookLeadSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-// A player crosses the finish line; not again for two seconds.
-void cBXAudio::PlayFinishSound(cBoarder* rider)
+// A player takes the lead (the ranking calls it when the first place changes); not again for two seconds.
+void cBXAudio::PlayTookLeadSound(cBoarder* rider)
 {
-    if (!PlayHistoryExists(kPlayHistory_Finish) && rider->Driver == kDriver_Player) {
-        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_Finish);
+    if (!PlayHistoryExists(kPlayHistory_TookLead) && rider->Driver == kDriver_Player) {
+        SFX_Begin(SOUND_BANK_MAIN, kRaceSound_TookLead);
         OPTS_VolControl(&SFXVolume);
         int handle = SFX_End();
-        PlayHistoryAdd(kPlayHistory_Finish, handle, mCounter + 200, 0);
+        PlayHistoryAdd(kPlayHistory_TookLead, handle, mCounter + 200, 0);
     }
 }
 #endif

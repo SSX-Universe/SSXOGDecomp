@@ -247,14 +247,14 @@ void cAI::resetRace(int load, int restart)
                 }
             }
         } else {
-            int mirrored = 0;
+            int speaks = 0;
             if (!isLessonMode() && !gGameData.ReplayBuffer) {
                 PreRaceHandler.chooseScriptSet(*this);
-                mirrored = PreRaceHandler.usesStartSpeech();
+                speaks = PreRaceHandler.usesStartSpeech();
             }
             for (int i = 0; i < settings.NumPlayers; i++) {
                 tBoarderLoadFlags flags;
-                if (mirrored && Boarders[i]->Entry->Rider >= 0) {
+                if (speaks && Boarders[i]->Entry->Rider >= 0) {
                     flags.setForStartSpeech();
                 } else {
                     flags.setForRace();
@@ -622,7 +622,7 @@ void cAI::resetAllEffects()
 INCLUDE_ASM("ai/ai", updateModelLoad__3cAIi);
 #ifdef SKIP_ASM
 // Goes on loading the riders' models, one after the other.
-void cAI::updateModelLoad(int arg)
+void cAI::updateModelLoad(int speaks)
 {
     if (!IsLoading) {
         return;
@@ -632,7 +632,7 @@ void cAI::updateModelLoad(int arg)
     if (LoadingRider == -2) {
         LoadingRider = 0;
         tBoarderLoadFlags flags;
-        if (arg && Boarders[0]->Entry->Rider >= 0) {
+        if (speaks && Boarders[0]->Entry->Rider >= 0) {
             flags.setForStartSpeech();
         } else {
             flags.setForRace();
@@ -649,7 +649,7 @@ void cAI::updateModelLoad(int arg)
             loader->freeSlot(LoadingSlot);
             if (++LoadingRider < NumberOfRidersAllocated) {
                 tBoarderLoadFlags flags;
-                if (arg && Boarders[LoadingRider]->Entry->Rider >= 0) {
+                if (speaks && Boarders[LoadingRider]->Entry->Rider >= 0) {
                     flags.setForStartSpeech();
                 } else {
                     flags.setForRace();
@@ -766,11 +766,11 @@ INCLUDE_ASM("ai/ai", OnUpdate__15cPreRaceHandlerR3cAI);
 // Loads the riders and goes from scene to scene as the camera's scripts end or a player skips them.
 void cPreRaceHandler::OnUpdate(cAI& ai)
 {
-    int mirrored = 0;
+    int speaks = 0;
     if (static_cast<unsigned int>(State) < 2) {
-        mirrored = usesStartSpeech() != 0;
+        speaks = usesStartSpeech() != 0;
     }
-    ai.updateModelLoad(mirrored);
+    ai.updateModelLoad(speaks);
     int done = isScriptPlaying(gameCamera()) ^ 1;
     int i = 0;
     int pressed = 0;
@@ -947,9 +947,9 @@ INCLUDE_ASM("ai/ai", startPreBlocks__15cPreRaceHandlerR3cAI);
 // The fifth scene: the riders are in the gate.
 void cPreRaceHandler::startPreBlocks(cAI& ai)
 {
-    int skip = ai.hasCountdown();
+    int countdown = ai.hasCountdown();
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
-        ai.Boarders[i]->putAtGate(skip);
+        ai.Boarders[i]->putAtGate(countdown);
     }
     State = kPreRace_PreBlocks;
     {
@@ -977,9 +977,9 @@ INCLUDE_ASM("ai/ai", skipToInBlocks__15cPreRaceHandlerR3cAI);
 // Puts the riders in the gate and goes to the last scene, for a restart.
 void cPreRaceHandler::skipToInBlocks(cAI& ai)
 {
-    int skip = ai.hasCountdown();
+    int countdown = ai.hasCountdown();
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
-        ai.Boarders[i]->putAtGate(skip);
+        ai.Boarders[i]->putAtGate(countdown);
     }
     State = kPreRace_InBlocks;
     {
@@ -1027,8 +1027,8 @@ INCLUDE_ASM("ai/ai", OnGainState__17cCountdownHandlerR3cAI);
 // Starts the countdown of the modes that have one: the clock runs from -300 by 2 a frame.
 void cCountdownHandler::OnGainState(cAI& ai)
 {
-    int skip = ai.hasCountdown();
-    if (skip) {
+    int countdown = ai.hasCountdown();
+    if (countdown) {
         restartScript(&gCourseData, kCourseScript_Countdown);
         ai.startModeScripts();
         if (!ai.isLessonMode()) {
@@ -1037,7 +1037,7 @@ void cCountdownHandler::OnGainState(cAI& ai)
         }
     }
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
-        ai.Boarders[i]->waitAtGate(skip);
+        ai.Boarders[i]->waitAtGate(countdown);
     }
 }
 #endif
@@ -1425,7 +1425,7 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
             overlays->hideOverlay(kOverlayRaceResults, -1);
             overlays->showOverlay(kOverlayReplay, -1);
             overlays->getReplayOverlay()->NextOverlay = 1;
-            overlays->getReplayOverlay()->setState(1);
+            overlays->getReplayOverlay()->setState(kReplayScreen_Watch);
             stopScript(gameCamera());
             Step = kEndRace_Results;
         }

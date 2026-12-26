@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef INPUT_PADCACHE_H
 #define INPUT_PADCACHE_H
 
@@ -141,7 +140,7 @@ struct tPS2PadInput {
 // The PS2 pad (size 0x1C0). Declared for the pad cache's constructor and the slots decompiled so far.
 class cPS2Device : public cPadDevice {
 public:
-    cPS2Device(int port, int slot, int a, int b);
+    cPS2Device(int port, int slot, int wantAnalog, int lockMode);
     virtual ~cPS2Device();
     virtual int hasPressure(int button);
     virtual float getPressure(int button);

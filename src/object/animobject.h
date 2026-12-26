@@ -32,8 +32,7 @@ enum { kAnimDir_Backwards = 4 };
 
 // What a script asks for to animate an object, in this game's layout (Tricky's has a 0xC-byte header, ints for
 // the type and the direction, and times in 30ths of a second). Size 0x24.
-struct tAnimObjectData {
-    /* 0x00 */ char Unknown00[0x8];
+struct tAnimObjectData : tMakeNodeData {
     /* 0x08 */ short Type;
     /* 0x0A */ short Dir; // 4 plays backwards
     /* 0x0C */ float FromTime; // below zero for the default
@@ -72,7 +71,7 @@ public:
     /* 0x0C */ int AnimActive;
     /* 0x10 */ int AnimComplete;
     /* 0x14 */ int Delay; // ticks
-    /* 0x18 */ int ScriptInterval; // ticks between two runs of the instance's script, below zero for no limit
+    /* 0x18 */ int ScriptInterval; // ticks between two runs of the instance's script, below zero: the script runs at most once
     /* 0x1C */ int ScriptDelay; // ticks left of them
     /* 0x20 */ float AnimSpeed;
     /* 0x24 */ float CurrTime;
@@ -102,7 +101,7 @@ public:
     virtual void onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider);
     void updateBounds();
     // Counts down the ticks until the instance's script may run again. Descriptive name: Tricky has it out of
-    // line (func_00199030); this game has no copy.
+    // line; this game has no copy.
     void tickScriptDelay()
     {
         if (ScriptInterval >= 0 && ScriptDelay > 0) {

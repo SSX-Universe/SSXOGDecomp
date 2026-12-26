@@ -31,8 +31,8 @@ class cBxReplayFrame;
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
 extern "C" void freeClipTree(tSequenceAnim* self);
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
-extern int D_002BBD98[] asm("_vt$13cSkelSequence"), D_002AC230[] asm("_vt$16cBoarderSequence");
-extern char D_002AC220[] asm("_vt$17cSkelSequenceList");
+extern int kSkelSequenceVtable[] asm("_vt$13cSkelSequence"), kBoarderSequenceVtable[] asm("_vt$16cBoarderSequence");
+extern char kSkelSequenceListVtable[] asm("_vt$17cSkelSequenceList");
 #endif
 
 INCLUDE_ASM("animation/animbank", collectClipEvents);
@@ -1012,9 +1012,6 @@ void cBoarderSequence::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", reset__16cBoarderSequence);
 #ifdef SKIP_ASM
-// 63.79%: differing rows checked against the assembly; the behaviour is the same; the two first loops are not unrolled
-// as retail's
-// are, so the registers differ throughout
 void cBoarderSequence::reset()
 {
     FadeSpeed = 0.0f;
@@ -1381,12 +1378,12 @@ INCLUDE_ASM("animation/animbank", constructSkelSequenceList);
 // riders' constructor needs).
 extern "C" void* constructSkelSequenceList(char* self)
 {
-    *reinterpret_cast<int**>(self + 0x1D0) = D_002BBD98;
+    *reinterpret_cast<int**>(self + 0x1D0) = kSkelSequenceVtable;
     for (int i = 0x15; i != -1; i--) {
     }
     reinterpret_cast<cSkelSequence*>(self)->cSkelSequence::reset();
     char* second = self + 0x1D4;
-    *reinterpret_cast<int**>(second + 0x1D0) = D_002BBD98;
+    *reinterpret_cast<int**>(second + 0x1D0) = kSkelSequenceVtable;
     for (int j = 0x15; j != -1; j--) {
     }
     reinterpret_cast<cSkelSequence*>(second)->cSkelSequence::reset();
@@ -1394,7 +1391,7 @@ extern "C" void* constructSkelSequenceList(char* self)
     int* state = reinterpret_cast<int*>(self);
     state[0x3A8 / 4] = 0;
     state[0x3AC / 4] = 0;
-    state[0x3B0 / 4] = reinterpret_cast<int>(D_002AC220);
+    state[0x3B0 / 4] = reinterpret_cast<int>(kSkelSequenceListVtable);
     return self;
 }
 #endif

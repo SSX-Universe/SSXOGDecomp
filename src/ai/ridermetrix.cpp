@@ -698,7 +698,8 @@ float cRiderMetrix::evLateSpin(int isFakie)
 
 INCLUDE_ASM("ai/ridermetrix", evTakeoff__12cRiderMetrixiiii);
 #ifdef SKIP_ASM
-// A rail starts or ends: the rail left is named and scored, then the new one noted.
+// He takes off, from the ground or a rail (railslideMode). After a slide, that is named and scored first. Then notes
+// how the new trick begins.
 float cRiderMetrix::evTakeoff(int isFakie, int railslideMode, int isPipe, int isLateSpin)
 {
     if (isCommentedOn()) {
@@ -992,7 +993,6 @@ void cRiderMetrix::removeHUDfx(int type)
 
 INCLUDE_ASM("ai/ridermetrix", addHUDfx__12cRiderMetrixiif);
 #ifdef SKIP_ASM
-// last searches.
 // Adds a message, in the place of one of its kind or of an old one.
 void cRiderMetrix::addHUDfx(int type, int value, float duration)
 {
@@ -1220,8 +1220,8 @@ extern "C" int isAdvancedGrab(void* object, int grab)
 
 INCLUDE_ASM("ai/ridermetrix", checkTrickGoals);
 #ifdef SKIP_ASM
-// A track's list of tricks to do; descriptive names.
-// Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
+// Ticks the trick off in the player's trick book, leaving out the parts that the book's tricks don't have. Descriptive
+// name.
 void checkTrickGoals(cRiderMetrix* scoring, const tTrickName* trick)
 {
     tTrickName name = *trick;
@@ -1281,7 +1281,7 @@ void checkTrickGoals(cRiderMetrix* scoring, const tTrickName* trick)
 
 INCLUDE_ASM("ai/ridermetrix", isCommentedOn__12cRiderMetrix);
 #ifdef SKIP_ASM
-// Whether the rider is the one followed and not in a replayed part.
+// Whether the rider is the one the game follows (isFocusRider) and hasn't finished.
 bool cRiderMetrix::isCommentedOn()
 {
     ASSERT(Rider);

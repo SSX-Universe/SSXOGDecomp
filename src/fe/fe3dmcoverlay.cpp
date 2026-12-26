@@ -31,6 +31,9 @@ void drawFileSelectionBar(int x, int y, int width, int height);
 int textLength(const unsigned short* text);
 extern float gPulseColour[];
 extern "C" int MEM_checksum(const void* data, int size);
+// Descriptive names. A replay's file: the race's roster as its header, then blocks of up to 0x4000 bytes, each with
+// a checksum and its size in front.
+enum { kReplayHeaderSize = 0x290, kReplayHeaderChecksum = 0x288, kReplayBlockSize = 0x4000 };
 extern char* gReplaySaveBuffer[] asm("D_0027BEF4"); // gGameData.ReplayBuffer, by its own address as retail loads it
 static inline bool stateIs(int state, int value) { return state == value; }
 void getCardStatus(cPS2MemCard* card, unsigned short* out);
@@ -38,6 +41,7 @@ void getCardStatus(cPS2MemCard* card, unsigned short* out);
 
 INCLUDE_ASM("fe/fe3dmcoverlay", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 #ifdef SKIP_ASM
+// mode: a kMCFileType_...; saving: 1 to save, 0 to load. Held keys stop repeating while it is up.
 cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mode, int saving)
 {
     Module = module;
@@ -89,6 +93,7 @@ cFE3DMCOverlay::~cFE3DMCOverlay()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", getInput__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// Either player's buttons.
 int cFE3DMCOverlay::getInput()
 {
     return Screen->getInput(-1);
@@ -105,6 +110,7 @@ int isMemoryCardOverlayLoaded(const int* object)
 
 INCLUDE_ASM("fe/fe3dmcoverlay", UpdateLoadDone__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// Only the settings get the message that they were loaded; after a replay the front end just goes on.
 void cFE3DMCOverlay::UpdateLoadDone()
 {
     if (FileType == kMCFileType_Settings) {
@@ -115,6 +121,7 @@ void cFE3DMCOverlay::UpdateLoadDone()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", process__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// Moves the dialogue on, and notes when it is closed or a replay has been loaded.
 void cFE3DMCOverlay::process()
 {
     ASSERT(mFileCursor < 0 || mFileCursor < mpMemCard->MaxFiles);
@@ -136,6 +143,7 @@ void cFE3DMCOverlay::updateScreen()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayP5cFont);
 #ifdef SKIP_ASM
+// Draws the dialogue; the draw functions of its states change the layer.
 void cFE3DMCOverlay::draw(cFont* font)
 {
     int layer = gGraphicsMan.getDrawLayer();
@@ -184,7 +192,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawMenuLine);
 extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
                               float scale, float height, int right, int dim, int highlight)
 {
-    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(kFELayer_Text);
     cTextBlock box;
     box.init();
     box.setFont(&overlay->Module->LocaleFont);
@@ -208,7 +216,6 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 #ifdef SKIP_ASM
-// 98.3%: retail has the dead load of the card's device in a1, ours in v0.
 // Draws the screen's title when the card asks for it, and the card's status.
 extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
@@ -297,14 +304,14 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
     float y = count == 1 ? -10.0f : -40.0f;
     for (int i = 0; i < count; i++) {
         if (i == selected) {
-            gGraphicsMan.SetDrawLayer(0xB);
+            gGraphicsMan.SetDrawLayer(kFELayer_Entries);
             gGraphicsMan.BoarderRenderSetTexture(-1, 1);
             gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
             if (textLength(titles[i])) {
                 drawFileSelectionBar(-130, static_cast<int>(y - 1.0f), 230, 21);
             }
             gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
-            gGraphicsMan.SetDrawLayer(0xC);
+            gGraphicsMan.SetDrawLayer(kFELayer_Text);
             drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 1.0f, 1.0f, 0, 0, 1);
         } else {
             drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
@@ -371,7 +378,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawMessage__14cFE3DMCOverlayPCUs);
 // Draws the text given in the box over the screen.
 void cFE3DMCOverlay::drawMessage(const unsigned short* text)
 {
-    gGraphicsMan.SetDrawLayer(0x12);
+    gGraphicsMan.SetDrawLayer(kFELayer_MessageText);
     cTextBlock box;
     box.init();
     box.setFont(&Module->LocaleFont);
@@ -384,15 +391,16 @@ void cFE3DMCOverlay::drawMessage(const unsigned short* text)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", func_001DC3E8__14cFE3DMCOverlay);
+INCLUDE_ASM("fe/fe3dmcoverlay", onCardIdle__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-void cFE3DMCOverlay::func_001DC3E8()
+void cFE3DMCOverlay::onCardIdle()
 {
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
+// Questions and messages are the screen's message box: the text, its two choices, and which of them is on X.
 void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
 {
     Screen->openMessageBox(&Module->LocaleFont, a, b, c, d);
@@ -409,6 +417,7 @@ void cFE3DMCOverlay::closeMessageBox()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackLoadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// A replay needs its buffer.
 void cFE3DMCOverlay::callbackLoadStart()
 {
     if (FileType != kMCFileType_Replay) {
@@ -421,6 +430,7 @@ void cFE3DMCOverlay::callbackLoadStart()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// Reads all of the settings, or a replay's header.
 void cFE3DMCOverlay::callbackReadStart()
 {
     switch (FileType) {
@@ -431,7 +441,7 @@ void cFE3DMCOverlay::callbackReadStart()
     case kMCFileType_Replay:
         Destination = gReplaySaveBuffer[0];
         ReadsHeader = kTrue;
-        ReadData(Destination, 0x290);
+        ReadData(Destination, kReplayHeaderSize);
         break;
     }
 }
@@ -439,30 +449,32 @@ void cFE3DMCOverlay::callbackReadStart()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
+// A part of a replay has been read: checks it, puts it behind the ones before it and reads the next. size: what is
+// left. Returns 0 when the checksum is wrong. The settings come in one part.
 int cFE3DMCOverlay::callbackReadUpdate(int size)
 {
     if (FileType == kMCFileType_Replay) {
         if (ReadsHeader) {
             char* header = Destination;
             ReadsHeader = kFalse;
-            int checksum = *reinterpret_cast<int*>(header + 0x288);
-            *reinterpret_cast<int*>(header + 0x288) = 0;
-            int sum = MEM_checksum(header, 0x290);
-            Destination += 0x290; // whether or not the header checks out
+            int checksum = *reinterpret_cast<int*>(header + kReplayHeaderChecksum);
+            *reinterpret_cast<int*>(header + kReplayHeaderChecksum) = 0;
+            int sum = MEM_checksum(header, kReplayHeaderSize);
+            Destination += kReplayHeaderSize; // whether or not the header checks out
             if (sum != checksum) {
                 return 0;
             }
         } else {
             int checksum = BlockChecksum;
             BlockChecksum = 0;
-            if (MEM_checksum(&BlockChecksum, 0x4000) != checksum) {
+            if (MEM_checksum(&BlockChecksum, kReplayBlockSize) != checksum) {
                 return 0;
             }
             MEM_copy(Destination, Block, BlockSize);
             Destination += BlockSize;
         }
         if (size > 0) {
-            ReadData(reinterpret_cast<char*>(&BlockChecksum), size < 0x4001 ? size : 0x4000);
+            ReadData(reinterpret_cast<char*>(&BlockChecksum), size < kReplayBlockSize + 1 ? size : kReplayBlockSize);
             return 1;
         }
     } else {
@@ -475,6 +487,7 @@ int cFE3DMCOverlay::callbackReadUpdate(int size)
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadEnd__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// All has been read: checks the settings and puts them to use, or sets the race up from the replay's header.
 int cFE3DMCOverlay::callbackReadEnd()
 {
     switch (FileType) {
@@ -500,6 +513,7 @@ int cFE3DMCOverlay::callbackReadEnd()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// Gives the replay's buffer back.
 void cFE3DMCOverlay::callbackReadFailed()
 {
     if (FileType != kMCFileType_Replay) {
@@ -512,6 +526,7 @@ void cFE3DMCOverlay::callbackReadFailed()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// Only the settings are saved here; a replay is saved from the race.
 void cFE3DMCOverlay::callbackWriteStart()
 {
     switch (FileType) {
@@ -544,6 +559,7 @@ void cFE3DMCOverlay::callbackWriteFailed()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteEnd__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
+// Applies the options that were saved.
 void cFE3DMCOverlay::callbackWriteEnd()
 {
     switch (FileType) {

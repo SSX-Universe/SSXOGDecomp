@@ -47,8 +47,6 @@ static inline float lerpByte(float low, float high, unsigned char value)
 {
     return low + value * (high - low) * 0.003921569f;
 }
-// 97.4%: checked against the assembly; the behaviour is the same; retail keeps two of the punch's constants in
-// saved registers through the second loop (16 bytes short).
 // The rider against the others: the bodies are pushed apart and knock each other about, and a punch thrown at a
 // rider within reach lands.
 void cBoarder::checkOpponentCollisions()
@@ -260,16 +258,16 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
             if (side < 0.0f) {
                 if (isSlow) {
                     if (BoardKind == kBoard_Alpine) {
-                        float height = kBumpSpins[_AIrand() % 5];
-                        Handler->setSpin(height, 0.0f);
+                        float spin = kBumpSpins[_AIrand() % 5];
+                        Handler->setSpin(spin, 0.0f);
                     }
                     RiderAnim->play(kAID_B_TS2, 0, kClipPoint_Start);
                 } else {
                     RiderAnim->play(kAID_B_TS, 0, kClipPoint_Start);
                 }
             } else if (isSlow) {
-                float height = kBumpSpins[_AIrand() % 5];
-                Handler->setSpin(height, 0.0f);
+                float spin = kBumpSpins[_AIrand() % 5];
+                Handler->setSpin(spin, 0.0f);
                 RiderAnim->play(kAID_B_HS2, 0, kClipPoint_Start);
             } else {
                 RiderAnim->play(kAID_B_HS, 0, kClipPoint_Start);
@@ -625,7 +623,8 @@ int cBoarder::checkTerrainCollision()
 
 INCLUDE_ASM("ai/boardercollide", reactToCollision__8cBoarderRC12tCollideInfoRC8t4Vectorf);
 #ifdef SKIP_ASM
-// A blow against a surface: counts it, and by how hard it is knocks the rider off or turns him along it.
+// A blow against a surface: counts it when he is slow in the air, and by how hard it is makes the rider fall or
+// stumble.
 void cBoarder::reactToCollision(const tCollideInfo& hit, const t4Vector& normal, float speed)
 {
     float facing = Up * normal;

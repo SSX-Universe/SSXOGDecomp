@@ -33,6 +33,7 @@ extern tRaceRoster gRoster;
 
 INCLUDE_ASM("main/memcard", __17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Idle, with no save and no names of slots.
 cMCOverlayManager::cMCOverlayManager()
 {
     mSave = 0;
@@ -62,6 +63,7 @@ cMCOverlayManager::cMCOverlayManager()
 
 INCLUDE_ASM("main/memcard", _$_17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Empty: ManagerLoseState frees the access to the cards.
 cMCOverlayManager::~cMCOverlayManager()
 {
 }
@@ -69,6 +71,7 @@ cMCOverlayManager::~cMCOverlayManager()
 
 INCLUDE_ASM("main/memcard", writeSetFileType__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// Starts a save of this kind: a kMCFileType_...
 void cMCOverlayManager::writeSetFileType(int mode)
 {
     ASSERT(mpMemCard != 0);
@@ -80,6 +83,7 @@ void cMCOverlayManager::writeSetFileType(int mode)
 
 INCLUDE_ASM("main/memcard", setTitleString__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// The save's title, for the card's file and the dialogue: a replay has its slot and the course.
 void cMCOverlayManager::setTitleString(int slot)
 {
     ASSERT(mpMemCard != 0);
@@ -98,6 +102,8 @@ void cMCOverlayManager::setTitleString(int slot)
 
 INCLUDE_ASM("main/memcard", drawCheckCards__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// The draw functions from here to drawNoFreeBlocks show the message or the question of a state. A question has the
+// text, its two choices, and whether the first of them is on X.
 void cMCOverlayManager::drawCheckCards()
 {
     unsigned short text[0x100];
@@ -158,6 +164,7 @@ void cMCOverlayManager::drawDeleteDone()
 
 INCLUDE_ASM("main/memcard", drawDeleteFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Pulled out, or any other reason; the same in the other three that failed.
 void cMCOverlayManager::drawDeleteFailed()
 {
     if (mpMemCard->GetResult(mpMemCard->Device) == kMCResult_SystemError) {
@@ -224,6 +231,7 @@ void cMCOverlayManager::drawReadingCard()
 
 INCLUDE_ASM("main/memcard", drawFormatConfirm__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// The first choice is on triangle here, so that X, pressed in haste, formats nothing.
 void cMCOverlayManager::drawFormatConfirm()
 {
     unsigned short text[0x100];
@@ -325,6 +333,7 @@ void cMCOverlayManager::drawLoadDone()
 
 INCLUDE_ASM("main/memcard", drawSaveTooBig__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// How much room the save needs.
 void cMCOverlayManager::drawSaveTooBig()
 {
     unsigned short text[0x100];
@@ -355,6 +364,8 @@ void cMCOverlayManager::clearSlotName(int index)
 
 INCLUDE_ASM("main/memcard", getSlotText__17cMCOverlayManageriPUs);
 #ifdef SKIP_ASM
+// What the list shows for a slot: nothing before the card has been read, and when loading "empty" for a slot that
+// can't be loaded.
 void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
 {
     if (static_cast<unsigned int>(mState - kMCOverlay_CheckCardsWait) < 2 || mState == kMCOverlay_ReadingCard) {
@@ -365,7 +376,7 @@ void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
         mpMemCard->GetTitleString(slot, title);
     } else {
         if (mpMemCard->IsFileSlotDisabled(slot)) {
-            copyText(title, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7E));
+            copyText(title, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVEmpty));
         } else {
             mpMemCard->GetTitleString(slot, title);
         }
@@ -376,6 +387,7 @@ void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
 
 INCLUDE_ASM("main/memcard", SetState__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// Enters a state and starts what it needs the card for.
 void cMCOverlayManager::SetState(int state)
 {
     switch (state) {
@@ -462,6 +474,7 @@ void cMCOverlayManager::SetState(int state)
 
 INCLUDE_ASM("main/memcard", ManagerGainState__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// The dialogue opens: makes the access to the cards.
 void cMCOverlayManager::ManagerGainState()
 {
     ASSERT(mpMemCard == 0);
@@ -474,6 +487,7 @@ void cMCOverlayManager::ManagerGainState()
 
 INCLUDE_ASM("main/memcard", ManagerLoseState__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// The dialogue is gone.
 void cMCOverlayManager::ManagerLoseState()
 {
     delete mpMemCard;
@@ -483,10 +497,12 @@ void cMCOverlayManager::ManagerLoseState()
 
 INCLUDE_ASM("main/memcard", update__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// One frame: the warning's flashing, what can be done with the chosen slot, the card's work, and the state's own
+// update.
 void cMCOverlayManager::update()
 {
     if (mState == kMCOverlay_Done) {
-        func_001DC3E8();
+        onCardIdle();
         closeMessageBox();
         return;
     }
@@ -636,7 +652,7 @@ void cMCOverlayManager::update()
     case kMCOverlay_SaveClosing:
     case kMCOverlay_Load:
     case kMCOverlay_LoadClosing:
-        func_001DC3E8();
+        onCardIdle();
         closeMessageBox();
         break;
     case kMCOverlay_DeviceWait:
@@ -665,7 +681,7 @@ void cMCOverlayManager::update()
     case kMCOverlay_DeleteFailed:
     case kMCOverlay_LoadDone:
     case kMCOverlay_LoadFailed:
-        func_001DC3E8();
+        onCardIdle();
         break;
     default:
         ASSERT(0);
@@ -675,6 +691,7 @@ void cMCOverlayManager::update()
 
 INCLUDE_ASM("main/memcard", drawFileScreen__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// The list of the slots.
 void cMCOverlayManager::drawFileScreen()
 {
     if (mSave != 0) {
@@ -805,6 +822,7 @@ void cMCOverlayManager::drawManagerState()
 
 INCLUDE_ASM("main/memcard", UpdateCheckCardsWait__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Leaves its message up for half a second before the card is looked at.
 void cMCOverlayManager::UpdateCheckCardsWait()
 {
     if (mDisplayWaitTicks-- <= 0) {
@@ -847,6 +865,7 @@ void cMCOverlayManager::UpdateCheckCards()
 
 INCLUDE_ASM("main/memcard", UpdateNoCardsError__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// X looks again, triangle leaves; a card put in is noticed too.
 void cMCOverlayManager::UpdateNoCardsError()
 {
     if (!mpMemCard->IsBusy()) {
@@ -866,6 +885,7 @@ void cMCOverlayManager::UpdateNoCardsError()
 
 INCLUDE_ASM("main/memcard", CheckForCard__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// Goes on when a card is there, in this slot or the other one. choice: whether a formatted card is read again.
 void cMCOverlayManager::CheckForCard(int choice)
 {
     if (!mpMemCard->IsAvailable(mpMemCard->Device)) {
@@ -906,6 +926,7 @@ void cMCOverlayManager::CheckForCard(int choice)
 
 INCLUDE_ASM("main/memcard", UpdateCardInvalid__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// As UpdateNoCardsError, for a card that isn't a PlayStation 2 one.
 void cMCOverlayManager::UpdateCardInvalid()
 {
     if (!mpMemCard->IsBusy()) {
@@ -946,6 +967,7 @@ void cMCOverlayManager::UpdateCardInvalid()
 
 INCLUDE_ASM("main/memcard", UpdateDeviceWait__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// After the message about the change of slot.
 void cMCOverlayManager::UpdateDeviceWait()
 {
     if (mDisplayWaitTicks-- <= 0) {
@@ -999,6 +1021,7 @@ void cMCOverlayManager::UpdateReadingCard()
 
 INCLUDE_ASM("main/memcard", UpdateFormatConfirm__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Triangle formats the card, X goes back.
 void cMCOverlayManager::UpdateFormatConfirm()
 {
     if (mpMemCard->GetResult(mpMemCard->Device) != 0 && mpMemCard->GetResult(mpMemCard->Device) != kMCResult_NoFormat) {
@@ -1020,6 +1043,7 @@ void cMCOverlayManager::UpdateFormatConfirm()
 
 INCLUDE_ASM("main/memcard", UpdateFormatProgress__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// The save goes on once the card is formatted.
 void cMCOverlayManager::UpdateFormatProgress()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1034,6 +1058,7 @@ void cMCOverlayManager::UpdateFormatProgress()
 
 INCLUDE_ASM("main/memcard", UpdateFormatFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// START or X closes the message.
 void cMCOverlayManager::UpdateFormatFailed()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1051,6 +1076,7 @@ void cMCOverlayManager::UpdateFormatFailed()
 
 INCLUDE_ASM("main/memcard", UpdateSaveFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// START or X closes the message; the card is read again.
 void cMCOverlayManager::UpdateSaveFailed()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1085,6 +1111,7 @@ void cMCOverlayManager::UpdateSaveTooBig()
 
 INCLUDE_ASM("main/memcard", UpdateNoFreeBlocks__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// X tries again, triangle leaves.
 void cMCOverlayManager::UpdateNoFreeBlocks()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1104,6 +1131,7 @@ void cMCOverlayManager::UpdateNoFreeBlocks()
 
 INCLUDE_ASM("main/memcard", UpdateSaveDone__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// START or X closes the message, and the dialogue with it.
 void cMCOverlayManager::UpdateSaveDone()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1121,6 +1149,7 @@ void cMCOverlayManager::UpdateSaveDone()
 
 INCLUDE_ASM("main/memcard", UpdateCreateFile__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Waits until the file is there with its icons, then writes the data.
 void cMCOverlayManager::UpdateCreateFile()
 {
     mProgress = static_cast<float>(mpMemCard->BytesWritten) / static_cast<float>(mSize);
@@ -1138,6 +1167,7 @@ void cMCOverlayManager::UpdateCreateFile()
 
 INCLUDE_ASM("main/memcard", UpdateSaveProgress__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Writes the next part whenever the card has taken the last one; after the last it closes the file.
 void cMCOverlayManager::UpdateSaveProgress()
 {
     mProgress = static_cast<float>(mpMemCard->BytesWritten) / static_cast<float>(mSize);
@@ -1272,6 +1302,7 @@ void cMCOverlayManager::UpdateSave()
 
 INCLUDE_ASM("main/memcard", UpdateSaveClosing__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Waits until the file is closed.
 void cMCOverlayManager::UpdateSaveClosing()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1303,6 +1334,7 @@ void cMCOverlayManager::UpdateLoadFailed()
 
 INCLUDE_ASM("main/memcard", UpdateLoadDoneWait__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Leaves the message about loading up for a moment.
 void cMCOverlayManager::UpdateLoadDoneWait()
 {
     if (mDisplayWaitTicks-- <= 0) {
@@ -1328,6 +1360,7 @@ void cMCOverlayManager::UpdateLoadDone()
 
 INCLUDE_ASM("main/memcard", UpdateLoadStart__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Waits until the file is open.
 void cMCOverlayManager::UpdateLoadStart()
 {
     if (mpMemCard->IsReadWaiting() == true) {
@@ -1346,6 +1379,7 @@ void cMCOverlayManager::UpdateLoadStart()
 
 INCLUDE_ASM("main/memcard", UpdateLoadProgress__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Hands on each part that has been read and asks for the next; after the last it closes the file.
 void cMCOverlayManager::UpdateLoadProgress()
 {
     mProgress = static_cast<float>(mpMemCard->GetDataSize()) / static_cast<float>(mSize);
@@ -1461,6 +1495,7 @@ void cMCOverlayManager::UpdateLoad()
 
 INCLUDE_ASM("main/memcard", UpdateLoadClosing__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Waits until the file is closed.
 void cMCOverlayManager::UpdateLoadClosing()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1474,7 +1509,6 @@ void cMCOverlayManager::UpdateLoadClosing()
 #endif
 
 INCLUDE_ASM("main/memcard", UpdateDeleteConfirm__17cMCOverlayManager);
-// 97%: in the first pop retail stores the new depth one instruction later
 #ifdef SKIP_ASM
 void cMCOverlayManager::UpdateDeleteConfirm()
 {
@@ -1502,6 +1536,7 @@ void cMCOverlayManager::UpdateDeleteConfirm()
 
 INCLUDE_ASM("main/memcard", UpdateDeleteStartWait__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Leaves its message up for half a second first.
 void cMCOverlayManager::UpdateDeleteStartWait()
 {
     if (mDisplayWaitTicks-- <= 0) {
@@ -1512,6 +1547,7 @@ void cMCOverlayManager::UpdateDeleteStartWait()
 
 INCLUDE_ASM("main/memcard", UpdateDeleteProgress__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Waits until the file is deleted.
 void cMCOverlayManager::UpdateDeleteProgress()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1543,6 +1579,7 @@ void cMCOverlayManager::UpdateDeleteFailed()
 
 INCLUDE_ASM("main/memcard", UpdateDeleteDone__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// START or X closes the message; the card is read again.
 void cMCOverlayManager::UpdateDeleteDone()
 {
     if (!mpMemCard->IsBusy()) {
@@ -1560,6 +1597,7 @@ void cMCOverlayManager::UpdateDeleteDone()
 
 INCLUDE_ASM("main/memcard", UpdateOverwriteConfirm__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// X writes over the save, triangle goes back.
 void cMCOverlayManager::UpdateOverwriteConfirm()
 {
     if (mpMemCard->GetResult(mpMemCard->Device) != 0) {
@@ -1581,6 +1619,7 @@ void cMCOverlayManager::UpdateOverwriteConfirm()
 
 INCLUDE_ASM("main/memcard", WriteData__17cMCOverlayManagerPci);
 #ifdef SKIP_ASM
+// Gives the card a part of the save.
 void cMCOverlayManager::WriteData(char* data, int size)
 {
     mSavedSize += size;
@@ -1590,6 +1629,7 @@ void cMCOverlayManager::WriteData(char* data, int size)
 
 INCLUDE_ASM("main/memcard", WriteFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Gives the save up.
 void cMCOverlayManager::WriteFailed()
 {
     mpMemCard->SetWriteFailed();
@@ -1600,6 +1640,7 @@ void cMCOverlayManager::WriteFailed()
 
 INCLUDE_ASM("main/memcard", ReadData__17cMCOverlayManagerPci);
 #ifdef SKIP_ASM
+// Asks the card for a part of the save.
 void cMCOverlayManager::ReadData(char* data, int size)
 {
     mLoadedSize += size;
@@ -1609,6 +1650,7 @@ void cMCOverlayManager::ReadData(char* data, int size)
 
 INCLUDE_ASM("main/memcard", ReadFailed__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Gives the loading up.
 void cMCOverlayManager::ReadFailed()
 {
     mpMemCard->SetReadFailed();
@@ -1619,6 +1661,7 @@ void cMCOverlayManager::ReadFailed()
 
 INCLUDE_ASM("main/memcard", SettingsWriteStart__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Writes all of the settings, the table from OpenCourses on, with a checksum.
 void cMCOverlayManager::SettingsWriteStart()
 {
     gGameData.takeSoundOptions();
@@ -1635,6 +1678,7 @@ INCLUDE_ASM("main/memcard", _GLOBAL_$I$__17cMCOverlayManager);
 
 INCLUDE_ASM("main/memcard", popState__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Goes back to the state before a question.
 void cMCOverlayManager::popState()
 {
     mStackDepth--;
@@ -1644,6 +1688,7 @@ void cMCOverlayManager::popState()
 
 INCLUDE_ASM("main/memcard", pushState__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Keeps the state to go back to after a question.
 void cMCOverlayManager::pushState()
 {
     ASSERT(mStackDepth < 15);
@@ -1661,6 +1706,7 @@ void cMCOverlayManager::cleanUp()
 
 INCLUDE_ASM("main/memcard", readSetSize__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// How long the save to load is, without its icons.
 void cMCOverlayManager::readSetSize(int size)
 {
     ASSERT(mpMemCard != 0);
@@ -1679,6 +1725,7 @@ void cMCOverlayManager::readClose()
 
 INCLUDE_ASM("main/memcard", readSetFileType__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// Starts loading a save of this kind: a kMCFileType_...
 void cMCOverlayManager::readSetFileType(int mode)
 {
     ASSERT(mpMemCard != 0);
@@ -1690,6 +1737,7 @@ void cMCOverlayManager::readSetFileType(int mode)
 
 INCLUDE_ASM("main/memcard", writeSetSize__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// How long the save to write is, without its icons.
 void cMCOverlayManager::writeSetSize(int size)
 {
     ASSERT(mpMemCard != 0);
@@ -1732,6 +1780,7 @@ bool cMCOverlayManager::isManagerDone()
 
 INCLUDE_ASM("main/memcard", ManagerStart__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// Starts by looking for the cards.
 void cMCOverlayManager::ManagerStart()
 {
     mSaved = 0;
@@ -1741,6 +1790,7 @@ void cMCOverlayManager::ManagerStart()
 
 INCLUDE_ASM("main/memcard", drawLoadScreen__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// From here on what an overlay can do in its own way; empty here but for the sounds of the cursor.
 void cMCOverlayManager::drawLoadScreen()
 {
 }
@@ -1753,15 +1803,17 @@ void cMCOverlayManager::closeMessageBox()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC3E8__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", onCardIdle__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001DC3E8()
+// Called for as long as the card isn't being used; empty here and in all the overlays.
+void cMCOverlayManager::onCardIdle()
 {
 }
 #endif
 
 INCLUDE_ASM("main/memcard", onCursorBlocked__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// The cursor can't go further.
 void cMCOverlayManager::onCursorBlocked()
 {
     onAccept();
@@ -1806,6 +1858,7 @@ void cMCOverlayManager::drawCardWarning()
 
 INCLUDE_ASM("main/memcard", getInput__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// The buttons just pressed: none without an overlay.
 int cMCOverlayManager::getInput()
 {
     return 0;
@@ -1843,6 +1896,7 @@ void cMCOverlayManager::callbackReadFailed()
 
 INCLUDE_ASM("main/memcard", callbackReadEnd__17cMCOverlayManager);
 #ifdef SKIP_ASM
+// All has been read. Returns 0 when it is no good.
 int cMCOverlayManager::callbackReadEnd()
 {
     return 0;
@@ -1851,6 +1905,7 @@ int cMCOverlayManager::callbackReadEnd()
 
 INCLUDE_ASM("main/memcard", callbackReadUpdate__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// A part has been read; remaining: what is left. Returns 0 to give up.
 int cMCOverlayManager::callbackReadUpdate(int remaining)
 {
     return 0;
@@ -1887,6 +1942,7 @@ void cMCOverlayManager::callbackWriteEnd()
 
 INCLUDE_ASM("main/memcard", callbackWriteUpdate__17cMCOverlayManageri);
 #ifdef SKIP_ASM
+// The card is ready for the next part; remaining: what is left. Returns 0 to give up.
 int cMCOverlayManager::callbackWriteUpdate(int remaining)
 {
     return 0;

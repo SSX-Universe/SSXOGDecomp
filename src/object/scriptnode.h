@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef OBJECT_SCRIPTNODE_H
 #define OBJECT_SCRIPTNODE_H
 
@@ -209,10 +208,10 @@ public:
     /* 0x0C */ int CommandOffset;
     /* 0x10 */ float Delay;
     /* 0x14 */ int ScriptId; // descriptive name; the script's number (this game only; Tricky has padding here)
-    /* 0x20 */ tScriptPose Start; // set if Flag0D0 is
+    /* 0x20 */ tScriptPose Start; // if HasStart is set
     /* 0x60 */ tScriptPose End;
-    /* 0xA0 */ int Flag0D0;
-    /* 0xA4 */ int Flag0D4;
+    /* 0xA0 */ int HasStart;
+    /* 0xA4 */ int HasEnd;
 };
 
 // A node that plays a camera/object script (RTTI name; the RTTI also lists cScriptNodeState before the sort node, but

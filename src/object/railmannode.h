@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef OBJECT_RAILMANNODE_H
 #define OBJECT_RAILMANNODE_H
 
@@ -102,10 +101,6 @@ struct tParticleData {
 };
 
 // The words every script's node data starts with (descriptive name). 8 bytes in this game (0xC in SSX Tricky), so
-// every tMake...Data below is 4 bytes lower than Tricky's; checked only where a constructor matches.
-struct tMakeNodeData {
-    /* 0x00 */ char CommandType[8]; // descriptive name
-};
 
 // What a script asks for to make a particle or emitter node (descriptive name).
 struct tMakeParticleData : tMakeNodeData, tParticleData {
@@ -143,7 +138,6 @@ struct tRailInfo {
 
 
 
-// The crowd's 16 materials, one per picture of data/textures/crowd.ssh.
 
 // What hits a node (SSX 3's, with the PSP names).
 
@@ -166,7 +160,7 @@ public:
     /* 0x18 */ float ContactElastic;   // PSP name
     /* 0x1C */ float ContactFriction;  // PSP name
     /* 0x20 */ float StopContactSpeed; // PSP name
-    /* 0x24 */ float Life;             // PSP name; seconds since it started to roll, it stops at 10
+    /* 0x24 */ float Life;             // PSP name; seconds since it started to roll; it stops at 10, or when it hits the terrain after 5
     /* 0x28 */ float HitFrequency;     // PSP name; goes up with each hit, and dies away
     /* 0x30 */ t4Vector StateUnknown30; // always 0, and nothing reads it
     /* 0x40 */ t3Matrix InvBodyMOI; // PSP name
@@ -175,8 +169,7 @@ public:
 };
 
 // What a roller starts with (SSX 3's tAddRollerData has the mass and the elasticity). Size 0x24 or more.
-struct tMakeRollerData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeRollerData : tMakeNodeData {
     /* 0x08 */ float Mass;
     /* 0x0C */ float Elast;
     /* 0x10 */ int Unknown10; // nothing reads it; in this place SSX 3 has the friction
@@ -288,16 +281,15 @@ public:
 class cBoostNodeState : public cReplayRecordHeader {
 public:
     /* 0x10 */ t4Vector Boost; // the direction it pushes
-    /* 0x20 */ float MaxSpeed; // negative for type 2
-    /* 0x24 */ float Drag; // below 0 the node drags instead of boosting
+    /* 0x20 */ float MaxSpeed; // along Boost; a faster rider isn't pushed
+    /* 0x24 */ float Drag; // the share of the missing speed that is made up in a second
     /* 0x28 */ int BoostTime; // timer ticks
     /* 0x2C */ int Time; // the ticks left of it
     /* 0x30 */ int Type; // a tBoostType
 };
 
 // What a script asks for to make a boost node (SSX 3's tMakeBoostData with the type a short at 0xC).
-struct tMakeBoostData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeBoostData : tMakeNodeData {
     /* 0x08 */ short Type;
     /* 0x0C */ float BoostTime;
     /* 0x10 */ float Drag;
@@ -330,7 +322,7 @@ public:
     /* 0x20 */ float StateMaxSpeed; // SSX 3's MaxSpeed and Drag (cBoostNode)
     /* 0x24 */ float StateDrag;
     /* 0x28 */ short LapsLeft[6]; // for each rider; -1 once the last lap's boost is over
-    /* 0x34 */ short IsBoosted[6]; // whether each rider was pulled to the middle
+    /* 0x34 */ short IsBoosted[6]; // whether each rider is in the boost, which first moves him in towards the middle
 };
 
 // What a script asks for to make a lap boost node (descriptive name).
@@ -393,8 +385,7 @@ public:
 };
 
 // What a script asks for to make a Z boost node (descriptive name; Tricky only).
-struct tMakeZBoostData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeZBoostData : tMakeNodeData {
     /* 0x08 */ float Drag;
     /* 0x0C */ float MaxSpeed;
     /* 0x10 */ float BoostX;
@@ -426,8 +417,7 @@ public:
 
 // What a script asks for to make a UV scroll node (descriptive name; its values are read through the pointer the
 // node keeps at 0x4C).
-struct tMakeUVScrollData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeUVScrollData : tMakeNodeData {
     /* 0x08 */ int Type;
     /* 0x0C */ float ScrollU;
     /* 0x10 */ float ScrollV;
@@ -503,8 +493,7 @@ public:
 };
 
 // What a script asks for to make a texture flip node (descriptive name).
-struct tMakeTexFlipData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeTexFlipData : tMakeNodeData {
     /* 0x08 */ int StartId; // below zero for a random start; -2 for random textures
     /* 0x0C */ int Dir;
     /* 0x10 */ float Speed; // textures a second
@@ -693,7 +682,7 @@ struct tMakeCrackedData : tMakeNodeData {
     /* 0x0C */ float Strength;
 };
 
-// A node that moves pieces of the world. RTTI lists cCrackedNodeState before cControllerNode, but as in
+// An instance that breaks after enough hits. RTTI lists cCrackedNodeState before cControllerNode, but as in
 // cCounterNode the controller node comes first in the layout.
 class cCrackedNode : public cControllerNode, private cCrackedNodeState {
 public:
@@ -713,8 +702,7 @@ public:
 };
 
 // What a script asks for to make a debounce node (SSX 3's tMakeDebounceData; only the time is used so far).
-struct tMakeDebounceData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeDebounceData : tMakeNodeData {
     /* 0x08 */ float Time;
 };
 
@@ -833,8 +821,7 @@ public:
     /* 0x08 */ int StateLife; // ticks left (SSX 3's Life, in seconds there)
 };
 // What a script asks for to throw an instance's meshes about (SSX 3 names).
-struct tMakeMeshAnimData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeMeshAnimData : tMakeNodeData {
     /* 0x08 */ int Type;
     /* 0x0C */ float Drag;
     /* 0x10 */ float Life; // seconds

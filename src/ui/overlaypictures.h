@@ -136,7 +136,10 @@ enum tOverlayPictureId {
     PICTURE_LESSON_DPAD_UP = 136,
     PICTURE_LESSON_DPAD_RIGHT = 137,
     PICTURE_LESSON_DPAD_DOWN = 138,
-    // 139 to 142: the shoulder buttons: right upper, right lower, left upper and left lower
+    PICTURE_LESSON_SHOULDER_RIGHT_UPPER = 139,
+    PICTURE_LESSON_SHOULDER_RIGHT_LOWER = 140,
+    PICTURE_LESSON_SHOULDER_LEFT_UPPER = 141,
+    PICTURE_LESSON_SHOULDER_LEFT_LOWER = 142,
     PICTURE_LESSON_SELECT = 143,
     PICTURE_LESSON_START = 144,
     PICTURE_LESSON_TITLE = 145, // where the results have the course's name

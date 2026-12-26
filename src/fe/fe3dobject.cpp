@@ -48,6 +48,7 @@ void c2DRender::setColour(float r, float g, float b)
 
 INCLUDE_ASM("fe/fe3dobject", __11cFE3DObject);
 #ifdef SKIP_ASM
+// Shown, white, at its own size, with no animation and no callbacks.
 cFE3DObject::cFE3DObject()
     : BoundsMax(0.0f, 0.0f, 0.0f, 0.0f), BoundsMin(0.0f, 0.0f, 0.0f, 0.0f)
 {
@@ -56,8 +57,8 @@ cFE3DObject::cFE3DObject()
     GainFocusCallback.Func = 0;
     LoseFocusCallback.Target = 0;
     LoseFocusCallback.Func = 0;
-    UnknownCallback10.Target = 0;
-    UnknownCallback10.Func = 0;
+    ThirdCallback.Target = 0;
+    ThirdCallback.Func = 0;
     Children.init();
     UnknownD8 = 0;
     UnknownD4 = 0;
@@ -130,6 +131,7 @@ void popScreenView()
 
 INCLUDE_ASM("fe/fe3dobject", reset__11cFE3DObject);
 #ifdef SKIP_ASM
+// Without the focus and not drawn.
 void cFE3DObject::reset()
 {
     Focused = 0;
@@ -423,6 +425,7 @@ int cFE3DObject::isAnimFinished()
 
 INCLUDE_ASM("fe/fe3dobject", func_00169738__9cFE3DList);
 #ifdef SKIP_ASM
+// Always 0; nothing calls it.
 int cFE3DList::func_00169738()
 {
     return 0;
@@ -446,6 +449,7 @@ int cFE3DObject::addSwapInstance(int id)
 
 INCLUDE_ASM("fe/fe3dobject", nextSwapInstance__11cFE3DObject);
 #ifdef SKIP_ASM
+// The next of the instances that are drawn by turns.
 void cFE3DObject::nextSwapInstance()
 {
     if (NumSwapInstances) {
@@ -458,6 +462,7 @@ void cFE3DObject::nextSwapInstance()
 
 INCLUDE_ASM("fe/fe3dobject", init__9cFE3DLink);
 #ifdef SKIP_ASM
+// Empty: the node has nothing to set up.
 void cFE3DLink::init()
 {
 }
@@ -472,6 +477,7 @@ void cFE3DLink::purge()
 
 INCLUDE_ASM("fe/fe3dobject", init__9cFE3DList);
 #ifdef SKIP_ASM
+// Empties the list without freeing anything.
 cFE3DList* cFE3DList::init()
 {
     Tail = 0;
@@ -781,6 +787,7 @@ void cFE3DModelView::remAllEntries()
 
 INCLUDE_ASM("fe/fe3dobject", update__14cFE3DModelView);
 #ifdef SKIP_ASM
+// Updates its entries.
 void cFE3DModelView::update()
 {
     for (int i = 0; i < 16; i++) {
@@ -809,6 +816,7 @@ cFE3DObject* cFE3DModelView::getFocusedEntry()
 
 INCLUDE_ASM("fe/fe3dobject", getFocusedIndex__14cFE3DModelView);
 #ifdef SKIP_ASM
+// The number of the entry with the focus, -1 for none.
 int cFE3DModelView::getFocusedIndex()
 {
     for (int i = 0; i < 16; i++) {
@@ -839,6 +847,7 @@ int cFE3DModelView::inputEntries(int buttons)
 
 INCLUDE_ASM("fe/fe3dobject", input__14cFE3DModelViewi);
 #ifdef SKIP_ASM
+// Gives the buttons to its entries while it has the focus itself.
 int cFE3DModelView::input(int buttons)
 {
     if (Focused) {
@@ -850,6 +859,7 @@ int cFE3DModelView::input(int buttons)
 
 INCLUDE_ASM("fe/fe3dobject", draw__14cFE3DModelView);
 #ifdef SKIP_ASM
+// Draws its entries twice: once through the vtable, once by name, which is the same function here.
 void cFE3DModelView::draw()
 {
     if (DrawEnabled) {
@@ -874,6 +884,7 @@ void cFE3DModelView::onDraw()
 
 INCLUDE_ASM("fe/fe3dobject", reset__14cFE3DModelView);
 #ifdef SKIP_ASM
+// Without the focus, not drawn and with no entries.
 void cFE3DModelView::reset()
 {
     cFE3DObject::reset();
@@ -910,6 +921,7 @@ cMeshAnimFrame::~cMeshAnimFrame()
 
 INCLUDE_ASM("fe/fe3dobject", func_0016A578__14cFE3DModelView);
 #ifdef SKIP_ASM
+// Empty: the last slot of the vtable.
 void cFE3DModelView::func_0016A578()
 {
 }
@@ -973,6 +985,7 @@ float cFE3DObject::getAnimTime()
 
 INCLUDE_ASM("fe/fe3dobject", isAnimating__11cFE3DObject);
 #ifdef SKIP_ASM
+// Whether it is not stopped; it may be paused.
 int cFE3DObject::isAnimating()
 {
     return (PlayFlags & kPlay_Stopped) ^ 1;
@@ -1141,6 +1154,7 @@ int cFE3DObject::getPauseFlags()
 
 INCLUDE_ASM("fe/fe3dobject", getStopFlags__11cFE3DObject);
 #ifdef SKIP_ASM
+// What PlayFlags is when stopped; the ones above are for the other ways to play.
 int cFE3DObject::getStopFlags()
 {
     return kPlay_Stopped;
@@ -1181,6 +1195,7 @@ void cFE3DObject::clearColour()
 
 INCLUDE_ASM("fe/fe3dobject", setColour__11cFE3DObjectRC11tFE3DColour);
 #ifdef SKIP_ASM
+// Its own colour, in place of the one of the instance; 1 is 128 for the hardware.
 void cFE3DObject::setColour(const tFE3DColour& colour)
 {
     Colour = colour;
@@ -1298,6 +1313,7 @@ t3Vector cFE3DObject::getPosition()
 
 INCLUDE_ASM("fe/fe3dobject", func_0016A8E8__11cFE3DObjectiif);
 #ifdef SKIP_ASM
+// Nothing calls it, and nothing reads what it sets.
 void cFE3DObject::func_0016A8E8(int value, int value2, float time)
 {
     Unknown108 = value;
@@ -1318,6 +1334,7 @@ void cFE3DObject::setScale(float scale)
 
 INCLUDE_ASM("fe/fe3dobject", setNeighbours__11cFE3DObjectiiiiiiiiii);
 #ifdef SKIP_ASM
+// Where the cursor goes from here: left, right, up and down. The other six are kept, but not used.
 void cFE3DObject::setNeighbours(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
     HasNeighbours = 1;
@@ -1361,6 +1378,7 @@ int cFE3DObject::isDrawEnabled()
 
 INCLUDE_ASM("fe/fe3dobject", func_0016A968__11cFE3DObject);
 #ifdef SKIP_ASM
+// Empty: the last slot of the vtable.
 void cFE3DObject::func_0016A968()
 {
 }
@@ -1368,6 +1386,7 @@ void cFE3DObject::func_0016A968()
 
 INCLUDE_ASM("fe/fe3dobject", func_0016A970__11cFE3DObject);
 #ifdef SKIP_ASM
+// These three belong to a flag that nothing uses.
 void cFE3DObject::func_0016A970()
 {
     Unknown40 = 1;
@@ -1431,6 +1450,7 @@ void cFE3DObject::getBoundsMax(t4vect& value)
 
 INCLUDE_ASM("fe/fe3dobject", getBoundsSize__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
+// The size of the box around it.
 void cFE3DObject::getBoundsSize(t4vect& out)
 {
     out = BoundsMax - BoundsMin;
@@ -1439,6 +1459,7 @@ void cFE3DObject::getBoundsSize(t4vect& out)
 
 INCLUDE_ASM("fe/fe3dobject", getBoundsCentre__11cFE3DObjectR6t4vect);
 #ifdef SKIP_ASM
+// The middle of the box around it.
 void cFE3DObject::getBoundsCentre(t4vect& out)
 {
     out = (BoundsMax + BoundsMin) / 2.0f;
@@ -1447,6 +1468,7 @@ void cFE3DObject::getBoundsCentre(t4vect& out)
 
 INCLUDE_ASM("fe/fe3dobject", input__11cFE3DObjecti);
 #ifdef SKIP_ASM
+// Hands the buttons to onInput while it has the focus.
 int cFE3DObject::input(int buttons)
 {
     if (Focused) {
@@ -1520,20 +1542,21 @@ void cFE3DObject::clearFocus()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", func_0016AB88__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
+INCLUDE_ASM("fe/fe3dobject", setThirdCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AB88(int target, tCallbackFunc func)
+// The third callback, which nothing uses.
+void cFE3DObject::setThirdCallback(int target, tCallbackFunc func)
 {
-    UnknownCallback10.Target = target;
-    UnknownCallback10.Func = func;
+    ThirdCallback.Target = target;
+    ThirdCallback.Func = func;
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", func_0016AB98__11cFE3DObject);
+INCLUDE_ASM("fe/fe3dobject", callThirdCallback__11cFE3DObject);
 #ifdef SKIP_ASM
-void cFE3DObject::func_0016AB98()
+void cFE3DObject::callThirdCallback()
 {
-    tCallback* callback = &UnknownCallback10;
+    tCallback* callback = &ThirdCallback;
     if (callback->Target && callback->Func) {
         callback->Func(this, callback);
     }
@@ -1542,6 +1565,7 @@ void cFE3DObject::func_0016AB98()
 
 INCLUDE_ASM("fe/fe3dobject", setLoseFocusCallback__11cFE3DObjectiPFP11cFE3DObjectPQ211cFE3DObject9tCallback_v);
 #ifdef SKIP_ASM
+// What to call when the object loses the focus: func(object, callback), with target in the callback.
 void cFE3DObject::setLoseFocusCallback(int target, tCallbackFunc func)
 {
     LoseFocusCallback.Target = target;

@@ -1,6 +1,6 @@
 // The in-race display (SSX Tricky's cHUDOverlay). Member names follow the SSX Tricky decomp
 // (GlitcherOG/SSXTrickyDecomp, src/ui/hudoverlay.h); offsets are this game's. Only the members decompiled code uses
-// are declared. Size 0x598, vtable D_002B6C10.
+// are declared. Size 0x598, vtable 0x002B6C10.
 #ifndef UI_HUDOVERLAY_H
 #define UI_HUDOVERLAY_H
 
@@ -162,8 +162,8 @@ public:
     void findTrackMarkers();
     bool hasMarkerNear(float position, int type); // whether a marker of this type is within 500 units
     void chooseShownParts();
-    void drawPictures(int view, float x, float y, float width, float height);
-    void drawText(int view, float x, float y, float width, float height);
+    void drawPictures(int view, float top, float left, float width, float height);
+    void drawText(int view, float top, float left, float width, float height);
     void selectLayout(int index); // picks the layout for one of the views
     float getBounceOffset(float time, float scale); // a bounce that dies out
 
@@ -176,7 +176,7 @@ public:
     /* 0x0FC */ unsigned int HighDetailParts; // descriptive names
     /* 0x100 */ unsigned int LowDetailParts;
     /* 0x104 */ tHUDRider Riders[4];
-    /* 0x594 */ float LastTime; // the race time when the display was made; descriptive name
+    /* 0x594 */ float LastTime; // the race time at the last update, for the count of the last ten seconds; descriptive name
 };
 
 #endif /* UI_HUDOVERLAY_H */

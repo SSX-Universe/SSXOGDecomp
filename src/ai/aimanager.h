@@ -1,7 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
-// Descriptive file name (the real one isn't known).
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's. Descriptive file name (the real one isn't known).
 #ifndef AI_AIMANAGER_H
 #define AI_AIMANAGER_H
 
@@ -40,10 +38,10 @@ public:
     void forceAIState(tAIState state);
     void endLesson();
     int isPadInUse(int pad);
-    int hasCountdown(); // whether this race has no countdown
+    int hasCountdown(); // whether this race starts with a countdown
     void resetAllEffects();
     void updateModelLoad(int arg);
-    void updateReverseView(); // reads the players' pads for the replay
+    void updateReverseView(); // the players' camera buttons: the next camera, or the view behind
     int isLessonMode(); // whether the mode is kGameModeLesson
     int nextNoSortIndex();
     int nextSortIndex();

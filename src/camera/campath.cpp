@@ -93,8 +93,7 @@ t3Vector CamPath::getPosition(const tCamShot& before, const tCamShot& from, cons
 
 INCLUDE_ASM("camera/campath", getShot__7CamPathRC8tCamShotT1T1T1f);
 #ifdef SKIP_ASM
-// 98.4%: in the copy of the returned shot, the last word of TargetDirection is stored one word earlier in retail's
-// sequence than here (registers differ after it). The shot between two cameras of the path: position, angles, fov.
+// The shot between two cameras of the path: position, angles, fov.
 tCamShot CamPath::getShot(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
                                 float amount)
 {

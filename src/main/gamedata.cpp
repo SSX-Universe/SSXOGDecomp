@@ -82,6 +82,7 @@ int compareTips(const tTip* first, const tTip* second)
 
 INCLUDE_ASM("main/gamedata", __9cGameData);
 #ifdef SKIP_ASM
+// Empty: init sets the table up.
 cGameData::cGameData()
 {
 }
@@ -375,206 +376,206 @@ void cGameData::resetOptions()
         Courses[c].Race.init(0, 1);
         Courses[c].Showoff.init(1, 0);
     }
-    Courses[0].Race.Entries[0].Value = 12000;
-    Courses[0].Showoff.Entries[0].Value = 100000;
-    strcpy(Courses[0].Race.Entries[0].Name, "KAHN");
-    strcpy(Courses[0].Showoff.Entries[0].Name, "KAHN");
-    Courses[0].Race.Entries[1].Value = 13000;
-    Courses[0].Showoff.Entries[1].Value = 70000;
-    strcpy(Courses[0].Race.Entries[1].Name, "JUANCHO");
-    strcpy(Courses[0].Showoff.Entries[1].Name, "JUANCHO");
-    Courses[0].Race.Entries[2].Value = 15000;
-    Courses[0].Showoff.Entries[2].Value = 50000;
-    strcpy(Courses[0].Race.Entries[2].Name, "TRIANIM");
-    strcpy(Courses[0].Showoff.Entries[2].Name, "TRIANIM");
-    Courses[0].Race.Entries[3].Value = 19000;
-    Courses[0].Showoff.Entries[3].Value = 30000;
-    strcpy(Courses[0].Race.Entries[3].Name, "I Z M");
-    strcpy(Courses[0].Showoff.Entries[3].Name, "I Z M");
-    Courses[0].Race.Entries[4].Value = 21000;
-    Courses[0].Showoff.Entries[4].Value = 10000;
-    strcpy(Courses[0].Race.Entries[4].Name, "POUTINE");
-    strcpy(Courses[0].Showoff.Entries[4].Name, "POUTINE");
-    Courses[1].Race.Entries[0].Value = 20000;
-    Courses[1].Showoff.Entries[0].Value = 120000;
-    strcpy(Courses[1].Race.Entries[0].Name, "HAMMER");
-    strcpy(Courses[1].Showoff.Entries[0].Name, "HAMMER");
-    Courses[1].Race.Entries[1].Value = 21500;
-    Courses[1].Showoff.Entries[1].Value = 80000;
-    strcpy(Courses[1].Race.Entries[1].Name, "JUNGLEMAN");
-    strcpy(Courses[1].Showoff.Entries[1].Name, "JUNGLEMAN");
-    Courses[1].Race.Entries[2].Value = 23000;
-    Courses[1].Showoff.Entries[2].Value = 60000;
-    strcpy(Courses[1].Race.Entries[2].Name, "ASH");
-    strcpy(Courses[1].Showoff.Entries[2].Name, "ASH");
-    Courses[1].Race.Entries[3].Value = 25000;
-    Courses[1].Showoff.Entries[3].Value = 30000;
-    strcpy(Courses[1].Race.Entries[3].Name, "YAKIMO");
-    strcpy(Courses[1].Showoff.Entries[3].Name, "YAKIMO");
-    Courses[1].Race.Entries[4].Value = 27000;
-    Courses[1].Showoff.Entries[4].Value = 15000;
-    strcpy(Courses[1].Race.Entries[4].Name, "T-REV");
-    strcpy(Courses[1].Showoff.Entries[4].Name, "T-REV");
-    Courses[2].Race.Entries[0].Value = 18000;
-    Courses[2].Showoff.Entries[0].Value = 200000;
-    strcpy(Courses[2].Race.Entries[0].Name, "MAXNAMLEN");
-    strcpy(Courses[2].Showoff.Entries[0].Name, "MAXNAMLEN");
-    Courses[2].Race.Entries[1].Value = 19000;
-    Courses[2].Showoff.Entries[1].Value = 190000;
-    strcpy(Courses[2].Race.Entries[1].Name, "MAXNAMLEN");
-    strcpy(Courses[2].Showoff.Entries[1].Name, "MAXNAMLEN");
-    Courses[2].Race.Entries[2].Value = 20000;
-    Courses[2].Showoff.Entries[2].Value = 180000;
-    strcpy(Courses[2].Race.Entries[2].Name, "MAXNAMLEN");
-    strcpy(Courses[2].Showoff.Entries[2].Name, "MAXNAMLEN");
-    Courses[2].Race.Entries[3].Value = 21000;
-    Courses[2].Showoff.Entries[3].Value = 170000;
-    strcpy(Courses[2].Race.Entries[3].Name, "MAXNAMLEN");
-    strcpy(Courses[2].Showoff.Entries[3].Name, "MAXNAMLEN");
-    Courses[2].Race.Entries[4].Value = 22000;
-    Courses[2].Showoff.Entries[4].Value = 160000;
-    strcpy(Courses[2].Race.Entries[4].Name, "MAXNAMLEN");
-    strcpy(Courses[2].Showoff.Entries[4].Name, "MAXNAMLEN");
-    Courses[3].Race.Entries[0].Value = 7500;
-    Courses[3].Showoff.Entries[0].Value = 200000;
-    strcpy(Courses[3].Race.Entries[0].Name, "PIPEDRAGN");
-    strcpy(Courses[3].Showoff.Entries[0].Name, "PIPEDRAGN");
-    Courses[3].Race.Entries[1].Value = 9000;
-    Courses[3].Showoff.Entries[1].Value = 166000;
-    strcpy(Courses[3].Race.Entries[1].Name, "SPINATACK");
-    strcpy(Courses[3].Showoff.Entries[1].Name, "SPINATACK");
-    Courses[3].Race.Entries[2].Value = 10000;
-    Courses[3].Showoff.Entries[2].Value = 111000;
-    strcpy(Courses[3].Race.Entries[2].Name, "TAZ");
-    strcpy(Courses[3].Showoff.Entries[2].Name, "TAZ");
-    Courses[3].Race.Entries[3].Value = 11000;
-    Courses[3].Showoff.Entries[3].Value = 99000;
-    strcpy(Courses[3].Race.Entries[3].Name, "J J F");
-    strcpy(Courses[3].Showoff.Entries[3].Name, "J J F");
-    Courses[3].Race.Entries[4].Value = 12000;
-    Courses[3].Showoff.Entries[4].Value = 55000;
-    strcpy(Courses[3].Race.Entries[4].Name, "MIXMASTER");
-    strcpy(Courses[3].Showoff.Entries[4].Name, "MIXMASTER");
-    Courses[4].Race.Entries[0].Value = 20000;
-    Courses[4].Showoff.Entries[0].Value = 200000;
-    strcpy(Courses[4].Race.Entries[0].Name, "COWBOY");
-    strcpy(Courses[4].Showoff.Entries[0].Name, "COWBOY");
-    Courses[4].Race.Entries[1].Value = 21500;
-    Courses[4].Showoff.Entries[1].Value = 150000;
-    strcpy(Courses[4].Race.Entries[1].Name, "AGENT 84");
-    strcpy(Courses[4].Showoff.Entries[1].Name, "AGENT 84");
-    Courses[4].Race.Entries[2].Value = 23000;
-    Courses[4].Showoff.Entries[2].Value = 130000;
-    strcpy(Courses[4].Race.Entries[2].Name, "THE WORM");
-    strcpy(Courses[4].Showoff.Entries[2].Name, "THE WORM");
-    Courses[4].Race.Entries[3].Value = 25500;
-    Courses[4].Showoff.Entries[3].Value = 90000;
-    strcpy(Courses[4].Race.Entries[3].Name, "ACIDBURN");
-    strcpy(Courses[4].Showoff.Entries[3].Name, "ACIDBURN");
-    Courses[4].Race.Entries[4].Value = 27500;
-    Courses[4].Showoff.Entries[4].Value = 60000;
-    strcpy(Courses[4].Race.Entries[4].Name, "LOVE");
-    strcpy(Courses[4].Showoff.Entries[4].Name, "LOVE");
-    Courses[5].Race.Entries[0].Value = 26000;
-    Courses[5].Showoff.Entries[0].Value = 100000;
-    strcpy(Courses[5].Race.Entries[0].Name, "CAPTAIN");
-    strcpy(Courses[5].Showoff.Entries[0].Name, "CAPTAIN");
-    Courses[5].Race.Entries[1].Value = 28000;
-    Courses[5].Showoff.Entries[1].Value = 75000;
-    strcpy(Courses[5].Race.Entries[1].Name, "TAZ");
-    strcpy(Courses[5].Showoff.Entries[1].Name, "TAZ");
-    Courses[5].Race.Entries[2].Value = 30000;
-    Courses[5].Showoff.Entries[2].Value = 50000;
-    strcpy(Courses[5].Race.Entries[2].Name, "PRETTYBOY");
-    strcpy(Courses[5].Showoff.Entries[2].Name, "PRETTYBOY");
-    Courses[5].Race.Entries[3].Value = 33000;
-    Courses[5].Showoff.Entries[3].Value = 30000;
-    strcpy(Courses[5].Race.Entries[3].Name, "JUANCHO");
-    strcpy(Courses[5].Showoff.Entries[3].Name, "JUANCHO");
-    Courses[5].Race.Entries[4].Value = 36000;
-    Courses[5].Showoff.Entries[4].Value = 10000;
-    strcpy(Courses[5].Race.Entries[4].Name, "AIONIC");
-    strcpy(Courses[5].Showoff.Entries[4].Name, "AIONIC");
-    Courses[6].Race.Entries[0].Value = 12000;
-    Courses[6].Showoff.Entries[0].Value = 200000;
-    strcpy(Courses[6].Race.Entries[0].Name, "SCARFACE");
-    strcpy(Courses[6].Showoff.Entries[0].Name, "SCARFACE");
-    Courses[6].Race.Entries[1].Value = 16000;
-    Courses[6].Showoff.Entries[1].Value = 160000;
-    strcpy(Courses[6].Race.Entries[1].Name, "RACERX");
-    strcpy(Courses[6].Showoff.Entries[1].Name, "RACERX");
-    Courses[6].Race.Entries[2].Value = 20000;
-    Courses[6].Showoff.Entries[2].Value = 120000;
-    strcpy(Courses[6].Race.Entries[2].Name, "J MONTOYA");
-    strcpy(Courses[6].Showoff.Entries[2].Name, "J MONTOYA");
-    Courses[6].Race.Entries[3].Value = 25000;
-    Courses[6].Showoff.Entries[3].Value = 80000;
-    strcpy(Courses[6].Race.Entries[3].Name, "SLINKY");
-    strcpy(Courses[6].Showoff.Entries[3].Name, "SLINKY");
-    Courses[6].Race.Entries[4].Value = 28000;
-    Courses[6].Showoff.Entries[4].Value = 40000;
-    strcpy(Courses[6].Race.Entries[4].Name, "SPUD");
-    strcpy(Courses[6].Showoff.Entries[4].Name, "SPUD");
-    Courses[7].Race.Entries[0].Value = 18000;
-    Courses[7].Showoff.Entries[0].Value = 200000;
-    strcpy(Courses[7].Race.Entries[0].Name, "MAXNAMLEN");
-    strcpy(Courses[7].Showoff.Entries[0].Name, "MAXNAMLEN");
-    Courses[7].Race.Entries[1].Value = 19000;
-    Courses[7].Showoff.Entries[1].Value = 190000;
-    strcpy(Courses[7].Race.Entries[1].Name, "MAXNAMLEN");
-    strcpy(Courses[7].Showoff.Entries[1].Name, "MAXNAMLEN");
-    Courses[7].Race.Entries[2].Value = 20000;
-    Courses[7].Showoff.Entries[2].Value = 180000;
-    strcpy(Courses[7].Race.Entries[2].Name, "MAXNAMLEN");
-    strcpy(Courses[7].Showoff.Entries[2].Name, "MAXNAMLEN");
-    Courses[7].Race.Entries[3].Value = 21000;
-    Courses[7].Showoff.Entries[3].Value = 170000;
-    strcpy(Courses[7].Race.Entries[3].Name, "MAXNAMLEN");
-    strcpy(Courses[7].Showoff.Entries[3].Name, "MAXNAMLEN");
-    Courses[7].Race.Entries[4].Value = 22000;
-    Courses[7].Showoff.Entries[4].Value = 160000;
-    strcpy(Courses[7].Race.Entries[4].Name, "MAXNAMLEN");
-    strcpy(Courses[7].Showoff.Entries[4].Name, "MAXNAMLEN");
-    Courses[8].Race.Entries[0].Value = 18000;
-    Courses[8].Showoff.Entries[0].Value = 200000;
-    strcpy(Courses[8].Race.Entries[0].Name, "QUANTUM");
-    strcpy(Courses[8].Showoff.Entries[0].Name, "QUANTUM");
-    Courses[8].Race.Entries[1].Value = 20000;
-    Courses[8].Showoff.Entries[1].Value = 150000;
-    strcpy(Courses[8].Race.Entries[1].Name, "NIMBUS");
-    strcpy(Courses[8].Showoff.Entries[1].Name, "NIMBUS");
-    Courses[8].Race.Entries[2].Value = 22000;
-    Courses[8].Showoff.Entries[2].Value = 120000;
-    strcpy(Courses[8].Race.Entries[2].Name, "WHATEVER");
-    strcpy(Courses[8].Showoff.Entries[2].Name, "WHATEVER");
-    Courses[8].Race.Entries[3].Value = 24000;
-    Courses[8].Showoff.Entries[3].Value = 75000;
-    strcpy(Courses[8].Race.Entries[3].Name, "EASE2");
-    strcpy(Courses[8].Showoff.Entries[3].Name, "EASE2");
-    Courses[8].Race.Entries[4].Value = 30000;
-    Courses[8].Showoff.Entries[4].Value = 50000;
-    strcpy(Courses[8].Race.Entries[4].Name, "WHARLGOUL");
-    strcpy(Courses[8].Showoff.Entries[4].Name, "WHARLGOUL");
-    Courses[9].Race.Entries[0].Value = 30000;
-    Courses[9].Showoff.Entries[0].Value = 200000;
-    strcpy(Courses[9].Race.Entries[0].Name, "PRETTYBOY");
-    strcpy(Courses[9].Showoff.Entries[0].Name, "PRETTYBOY");
-    Courses[9].Race.Entries[1].Value = 39000;
-    Courses[9].Showoff.Entries[1].Value = 160000;
-    strcpy(Courses[9].Race.Entries[1].Name, "JESTER");
-    strcpy(Courses[9].Showoff.Entries[1].Name, "JESTER");
-    Courses[9].Race.Entries[2].Value = 43000;
-    Courses[9].Showoff.Entries[2].Value = 140000;
-    strcpy(Courses[9].Race.Entries[2].Name, "SILVERSRF");
-    strcpy(Courses[9].Showoff.Entries[2].Name, "SILVERSRF");
-    Courses[9].Race.Entries[3].Value = 44000;
-    Courses[9].Showoff.Entries[3].Value = 120000;
-    strcpy(Courses[9].Race.Entries[3].Name, "SICKBOY");
-    strcpy(Courses[9].Showoff.Entries[3].Name, "SICKBOY");
-    Courses[9].Race.Entries[4].Value = 45500;
-    Courses[9].Showoff.Entries[4].Value = 100000;
-    strcpy(Courses[9].Race.Entries[4].Name, "NEOPOLITN");
-    strcpy(Courses[9].Showoff.Entries[4].Name, "NEOPOLITN");
+    Courses[kVenueSnowdream].Race.Entries[0].Value = 12000;
+    Courses[kVenueSnowdream].Showoff.Entries[0].Value = 100000;
+    strcpy(Courses[kVenueSnowdream].Race.Entries[0].Name, "KAHN");
+    strcpy(Courses[kVenueSnowdream].Showoff.Entries[0].Name, "KAHN");
+    Courses[kVenueSnowdream].Race.Entries[1].Value = 13000;
+    Courses[kVenueSnowdream].Showoff.Entries[1].Value = 70000;
+    strcpy(Courses[kVenueSnowdream].Race.Entries[1].Name, "JUANCHO");
+    strcpy(Courses[kVenueSnowdream].Showoff.Entries[1].Name, "JUANCHO");
+    Courses[kVenueSnowdream].Race.Entries[2].Value = 15000;
+    Courses[kVenueSnowdream].Showoff.Entries[2].Value = 50000;
+    strcpy(Courses[kVenueSnowdream].Race.Entries[2].Name, "TRIANIM");
+    strcpy(Courses[kVenueSnowdream].Showoff.Entries[2].Name, "TRIANIM");
+    Courses[kVenueSnowdream].Race.Entries[3].Value = 19000;
+    Courses[kVenueSnowdream].Showoff.Entries[3].Value = 30000;
+    strcpy(Courses[kVenueSnowdream].Race.Entries[3].Name, "I Z M");
+    strcpy(Courses[kVenueSnowdream].Showoff.Entries[3].Name, "I Z M");
+    Courses[kVenueSnowdream].Race.Entries[4].Value = 21000;
+    Courses[kVenueSnowdream].Showoff.Entries[4].Value = 10000;
+    strcpy(Courses[kVenueSnowdream].Race.Entries[4].Name, "POUTINE");
+    strcpy(Courses[kVenueSnowdream].Showoff.Entries[4].Name, "POUTINE");
+    Courses[kVenueMesablanca].Race.Entries[0].Value = 20000;
+    Courses[kVenueMesablanca].Showoff.Entries[0].Value = 120000;
+    strcpy(Courses[kVenueMesablanca].Race.Entries[0].Name, "HAMMER");
+    strcpy(Courses[kVenueMesablanca].Showoff.Entries[0].Name, "HAMMER");
+    Courses[kVenueMesablanca].Race.Entries[1].Value = 21500;
+    Courses[kVenueMesablanca].Showoff.Entries[1].Value = 80000;
+    strcpy(Courses[kVenueMesablanca].Race.Entries[1].Name, "JUNGLEMAN");
+    strcpy(Courses[kVenueMesablanca].Showoff.Entries[1].Name, "JUNGLEMAN");
+    Courses[kVenueMesablanca].Race.Entries[2].Value = 23000;
+    Courses[kVenueMesablanca].Showoff.Entries[2].Value = 60000;
+    strcpy(Courses[kVenueMesablanca].Race.Entries[2].Name, "ASH");
+    strcpy(Courses[kVenueMesablanca].Showoff.Entries[2].Name, "ASH");
+    Courses[kVenueMesablanca].Race.Entries[3].Value = 25000;
+    Courses[kVenueMesablanca].Showoff.Entries[3].Value = 30000;
+    strcpy(Courses[kVenueMesablanca].Race.Entries[3].Name, "YAKIMO");
+    strcpy(Courses[kVenueMesablanca].Showoff.Entries[3].Name, "YAKIMO");
+    Courses[kVenueMesablanca].Race.Entries[4].Value = 27000;
+    Courses[kVenueMesablanca].Showoff.Entries[4].Value = 15000;
+    strcpy(Courses[kVenueMesablanca].Race.Entries[4].Name, "T-REV");
+    strcpy(Courses[kVenueMesablanca].Showoff.Entries[4].Name, "T-REV");
+    Courses[kVenueRamstein].Race.Entries[0].Value = 18000;
+    Courses[kVenueRamstein].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[kVenueRamstein].Race.Entries[0].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueRamstein].Showoff.Entries[0].Name, "MAXNAMLEN");
+    Courses[kVenueRamstein].Race.Entries[1].Value = 19000;
+    Courses[kVenueRamstein].Showoff.Entries[1].Value = 190000;
+    strcpy(Courses[kVenueRamstein].Race.Entries[1].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueRamstein].Showoff.Entries[1].Name, "MAXNAMLEN");
+    Courses[kVenueRamstein].Race.Entries[2].Value = 20000;
+    Courses[kVenueRamstein].Showoff.Entries[2].Value = 180000;
+    strcpy(Courses[kVenueRamstein].Race.Entries[2].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueRamstein].Showoff.Entries[2].Name, "MAXNAMLEN");
+    Courses[kVenueRamstein].Race.Entries[3].Value = 21000;
+    Courses[kVenueRamstein].Showoff.Entries[3].Value = 170000;
+    strcpy(Courses[kVenueRamstein].Race.Entries[3].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueRamstein].Showoff.Entries[3].Name, "MAXNAMLEN");
+    Courses[kVenueRamstein].Race.Entries[4].Value = 22000;
+    Courses[kVenueRamstein].Showoff.Entries[4].Value = 160000;
+    strcpy(Courses[kVenueRamstein].Race.Entries[4].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueRamstein].Showoff.Entries[4].Name, "MAXNAMLEN");
+    Courses[kVenuePipedream].Race.Entries[0].Value = 7500;
+    Courses[kVenuePipedream].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[kVenuePipedream].Race.Entries[0].Name, "PIPEDRAGN");
+    strcpy(Courses[kVenuePipedream].Showoff.Entries[0].Name, "PIPEDRAGN");
+    Courses[kVenuePipedream].Race.Entries[1].Value = 9000;
+    Courses[kVenuePipedream].Showoff.Entries[1].Value = 166000;
+    strcpy(Courses[kVenuePipedream].Race.Entries[1].Name, "SPINATACK");
+    strcpy(Courses[kVenuePipedream].Showoff.Entries[1].Name, "SPINATACK");
+    Courses[kVenuePipedream].Race.Entries[2].Value = 10000;
+    Courses[kVenuePipedream].Showoff.Entries[2].Value = 111000;
+    strcpy(Courses[kVenuePipedream].Race.Entries[2].Name, "TAZ");
+    strcpy(Courses[kVenuePipedream].Showoff.Entries[2].Name, "TAZ");
+    Courses[kVenuePipedream].Race.Entries[3].Value = 11000;
+    Courses[kVenuePipedream].Showoff.Entries[3].Value = 99000;
+    strcpy(Courses[kVenuePipedream].Race.Entries[3].Name, "J J F");
+    strcpy(Courses[kVenuePipedream].Showoff.Entries[3].Name, "J J F");
+    Courses[kVenuePipedream].Race.Entries[4].Value = 12000;
+    Courses[kVenuePipedream].Showoff.Entries[4].Value = 55000;
+    strcpy(Courses[kVenuePipedream].Race.Entries[4].Name, "MIXMASTER");
+    strcpy(Courses[kVenuePipedream].Showoff.Entries[4].Name, "MIXMASTER");
+    Courses[kVenueTokyoMegaplex].Race.Entries[0].Value = 20000;
+    Courses[kVenueTokyoMegaplex].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[kVenueTokyoMegaplex].Race.Entries[0].Name, "COWBOY");
+    strcpy(Courses[kVenueTokyoMegaplex].Showoff.Entries[0].Name, "COWBOY");
+    Courses[kVenueTokyoMegaplex].Race.Entries[1].Value = 21500;
+    Courses[kVenueTokyoMegaplex].Showoff.Entries[1].Value = 150000;
+    strcpy(Courses[kVenueTokyoMegaplex].Race.Entries[1].Name, "AGENT 84");
+    strcpy(Courses[kVenueTokyoMegaplex].Showoff.Entries[1].Name, "AGENT 84");
+    Courses[kVenueTokyoMegaplex].Race.Entries[2].Value = 23000;
+    Courses[kVenueTokyoMegaplex].Showoff.Entries[2].Value = 130000;
+    strcpy(Courses[kVenueTokyoMegaplex].Race.Entries[2].Name, "THE WORM");
+    strcpy(Courses[kVenueTokyoMegaplex].Showoff.Entries[2].Name, "THE WORM");
+    Courses[kVenueTokyoMegaplex].Race.Entries[3].Value = 25500;
+    Courses[kVenueTokyoMegaplex].Showoff.Entries[3].Value = 90000;
+    strcpy(Courses[kVenueTokyoMegaplex].Race.Entries[3].Name, "ACIDBURN");
+    strcpy(Courses[kVenueTokyoMegaplex].Showoff.Entries[3].Name, "ACIDBURN");
+    Courses[kVenueTokyoMegaplex].Race.Entries[4].Value = 27500;
+    Courses[kVenueTokyoMegaplex].Showoff.Entries[4].Value = 60000;
+    strcpy(Courses[kVenueTokyoMegaplex].Race.Entries[4].Name, "LOVE");
+    strcpy(Courses[kVenueTokyoMegaplex].Showoff.Entries[4].Name, "LOVE");
+    Courses[kVenueElysiumAlps].Race.Entries[0].Value = 26000;
+    Courses[kVenueElysiumAlps].Showoff.Entries[0].Value = 100000;
+    strcpy(Courses[kVenueElysiumAlps].Race.Entries[0].Name, "CAPTAIN");
+    strcpy(Courses[kVenueElysiumAlps].Showoff.Entries[0].Name, "CAPTAIN");
+    Courses[kVenueElysiumAlps].Race.Entries[1].Value = 28000;
+    Courses[kVenueElysiumAlps].Showoff.Entries[1].Value = 75000;
+    strcpy(Courses[kVenueElysiumAlps].Race.Entries[1].Name, "TAZ");
+    strcpy(Courses[kVenueElysiumAlps].Showoff.Entries[1].Name, "TAZ");
+    Courses[kVenueElysiumAlps].Race.Entries[2].Value = 30000;
+    Courses[kVenueElysiumAlps].Showoff.Entries[2].Value = 50000;
+    strcpy(Courses[kVenueElysiumAlps].Race.Entries[2].Name, "PRETTYBOY");
+    strcpy(Courses[kVenueElysiumAlps].Showoff.Entries[2].Name, "PRETTYBOY");
+    Courses[kVenueElysiumAlps].Race.Entries[3].Value = 33000;
+    Courses[kVenueElysiumAlps].Showoff.Entries[3].Value = 30000;
+    strcpy(Courses[kVenueElysiumAlps].Race.Entries[3].Name, "JUANCHO");
+    strcpy(Courses[kVenueElysiumAlps].Showoff.Entries[3].Name, "JUANCHO");
+    Courses[kVenueElysiumAlps].Race.Entries[4].Value = 36000;
+    Courses[kVenueElysiumAlps].Showoff.Entries[4].Value = 10000;
+    strcpy(Courses[kVenueElysiumAlps].Race.Entries[4].Name, "AIONIC");
+    strcpy(Courses[kVenueElysiumAlps].Showoff.Entries[4].Name, "AIONIC");
+    Courses[kVenueAlohaIceJam].Race.Entries[0].Value = 12000;
+    Courses[kVenueAlohaIceJam].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[kVenueAlohaIceJam].Race.Entries[0].Name, "SCARFACE");
+    strcpy(Courses[kVenueAlohaIceJam].Showoff.Entries[0].Name, "SCARFACE");
+    Courses[kVenueAlohaIceJam].Race.Entries[1].Value = 16000;
+    Courses[kVenueAlohaIceJam].Showoff.Entries[1].Value = 160000;
+    strcpy(Courses[kVenueAlohaIceJam].Race.Entries[1].Name, "RACERX");
+    strcpy(Courses[kVenueAlohaIceJam].Showoff.Entries[1].Name, "RACERX");
+    Courses[kVenueAlohaIceJam].Race.Entries[2].Value = 20000;
+    Courses[kVenueAlohaIceJam].Showoff.Entries[2].Value = 120000;
+    strcpy(Courses[kVenueAlohaIceJam].Race.Entries[2].Name, "J MONTOYA");
+    strcpy(Courses[kVenueAlohaIceJam].Showoff.Entries[2].Name, "J MONTOYA");
+    Courses[kVenueAlohaIceJam].Race.Entries[3].Value = 25000;
+    Courses[kVenueAlohaIceJam].Showoff.Entries[3].Value = 80000;
+    strcpy(Courses[kVenueAlohaIceJam].Race.Entries[3].Name, "SLINKY");
+    strcpy(Courses[kVenueAlohaIceJam].Showoff.Entries[3].Name, "SLINKY");
+    Courses[kVenueAlohaIceJam].Race.Entries[4].Value = 28000;
+    Courses[kVenueAlohaIceJam].Showoff.Entries[4].Value = 40000;
+    strcpy(Courses[kVenueAlohaIceJam].Race.Entries[4].Name, "SPUD");
+    strcpy(Courses[kVenueAlohaIceJam].Showoff.Entries[4].Name, "SPUD");
+    Courses[kVenueBigAirDome].Race.Entries[0].Value = 18000;
+    Courses[kVenueBigAirDome].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[kVenueBigAirDome].Race.Entries[0].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueBigAirDome].Showoff.Entries[0].Name, "MAXNAMLEN");
+    Courses[kVenueBigAirDome].Race.Entries[1].Value = 19000;
+    Courses[kVenueBigAirDome].Showoff.Entries[1].Value = 190000;
+    strcpy(Courses[kVenueBigAirDome].Race.Entries[1].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueBigAirDome].Showoff.Entries[1].Name, "MAXNAMLEN");
+    Courses[kVenueBigAirDome].Race.Entries[2].Value = 20000;
+    Courses[kVenueBigAirDome].Showoff.Entries[2].Value = 180000;
+    strcpy(Courses[kVenueBigAirDome].Race.Entries[2].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueBigAirDome].Showoff.Entries[2].Name, "MAXNAMLEN");
+    Courses[kVenueBigAirDome].Race.Entries[3].Value = 21000;
+    Courses[kVenueBigAirDome].Showoff.Entries[3].Value = 170000;
+    strcpy(Courses[kVenueBigAirDome].Race.Entries[3].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueBigAirDome].Showoff.Entries[3].Name, "MAXNAMLEN");
+    Courses[kVenueBigAirDome].Race.Entries[4].Value = 22000;
+    Courses[kVenueBigAirDome].Showoff.Entries[4].Value = 160000;
+    strcpy(Courses[kVenueBigAirDome].Race.Entries[4].Name, "MAXNAMLEN");
+    strcpy(Courses[kVenueBigAirDome].Showoff.Entries[4].Name, "MAXNAMLEN");
+    Courses[kVenueMerquryCity].Race.Entries[0].Value = 18000;
+    Courses[kVenueMerquryCity].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[kVenueMerquryCity].Race.Entries[0].Name, "QUANTUM");
+    strcpy(Courses[kVenueMerquryCity].Showoff.Entries[0].Name, "QUANTUM");
+    Courses[kVenueMerquryCity].Race.Entries[1].Value = 20000;
+    Courses[kVenueMerquryCity].Showoff.Entries[1].Value = 150000;
+    strcpy(Courses[kVenueMerquryCity].Race.Entries[1].Name, "NIMBUS");
+    strcpy(Courses[kVenueMerquryCity].Showoff.Entries[1].Name, "NIMBUS");
+    Courses[kVenueMerquryCity].Race.Entries[2].Value = 22000;
+    Courses[kVenueMerquryCity].Showoff.Entries[2].Value = 120000;
+    strcpy(Courses[kVenueMerquryCity].Race.Entries[2].Name, "WHATEVER");
+    strcpy(Courses[kVenueMerquryCity].Showoff.Entries[2].Name, "WHATEVER");
+    Courses[kVenueMerquryCity].Race.Entries[3].Value = 24000;
+    Courses[kVenueMerquryCity].Showoff.Entries[3].Value = 75000;
+    strcpy(Courses[kVenueMerquryCity].Race.Entries[3].Name, "EASE2");
+    strcpy(Courses[kVenueMerquryCity].Showoff.Entries[3].Name, "EASE2");
+    Courses[kVenueMerquryCity].Race.Entries[4].Value = 30000;
+    Courses[kVenueMerquryCity].Showoff.Entries[4].Value = 50000;
+    strcpy(Courses[kVenueMerquryCity].Race.Entries[4].Name, "WHARLGOUL");
+    strcpy(Courses[kVenueMerquryCity].Showoff.Entries[4].Name, "WHARLGOUL");
+    Courses[kVenueUntracked].Race.Entries[0].Value = 30000;
+    Courses[kVenueUntracked].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[kVenueUntracked].Race.Entries[0].Name, "PRETTYBOY");
+    strcpy(Courses[kVenueUntracked].Showoff.Entries[0].Name, "PRETTYBOY");
+    Courses[kVenueUntracked].Race.Entries[1].Value = 39000;
+    Courses[kVenueUntracked].Showoff.Entries[1].Value = 160000;
+    strcpy(Courses[kVenueUntracked].Race.Entries[1].Name, "JESTER");
+    strcpy(Courses[kVenueUntracked].Showoff.Entries[1].Name, "JESTER");
+    Courses[kVenueUntracked].Race.Entries[2].Value = 43000;
+    Courses[kVenueUntracked].Showoff.Entries[2].Value = 140000;
+    strcpy(Courses[kVenueUntracked].Race.Entries[2].Name, "SILVERSRF");
+    strcpy(Courses[kVenueUntracked].Showoff.Entries[2].Name, "SILVERSRF");
+    Courses[kVenueUntracked].Race.Entries[3].Value = 44000;
+    Courses[kVenueUntracked].Showoff.Entries[3].Value = 120000;
+    strcpy(Courses[kVenueUntracked].Race.Entries[3].Name, "SICKBOY");
+    strcpy(Courses[kVenueUntracked].Showoff.Entries[3].Name, "SICKBOY");
+    Courses[kVenueUntracked].Race.Entries[4].Value = 45500;
+    Courses[kVenueUntracked].Showoff.Entries[4].Value = 100000;
+    strcpy(Courses[kVenueUntracked].Race.Entries[4].Name, "NEOPOLITN");
+    strcpy(Courses[kVenueUntracked].Showoff.Entries[4].Name, "NEOPOLITN");
     OpenCourses = 1 << kVenueSnowdream | 1 << kVenueElysiumAlps | 1 << kVenueWarmUp;
     OpenRiders = 1 << kRiderKaori | 1 << kRiderMac | 1 << kRiderMoby | 1 << kRiderElise;
     ReplayBuffer = 0;
@@ -1087,23 +1088,23 @@ void cGameData::getStats(int player, tRiderStat* stat)
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
     tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
-    tBoardInfo* course = &gBoardInfo[record->Rider].Boards[record->Board];
-    fillStats(&Slots[index], def, course, stat);
+    tBoardInfo* own = &gBoardInfo[record->Rider].Boards[record->Board];
+    fillStats(&Slots[index], def, own, stat);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getStatsWithBoard__9cGameDataiiP10tRiderStat);
 #ifdef SKIP_ASM
 // The four stats of a player's rider, had they another of the rider's boards.
-void cGameData::getStatsWithBoard(int player, int course, tRiderStat* stat)
+void cGameData::getStatsWithBoard(int player, int ownBoard, tRiderStat* stat)
 {
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
     tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
-    __typeof__(&gBoardInfo[record->Rider].Boards[course]) courseInfo = &gBoardInfo[record->Rider].Boards[course];
-    fillStats(&Slots[index], def, courseInfo, stat);
+    __typeof__(&gBoardInfo[record->Rider].Boards[ownBoard]) own = &gBoardInfo[record->Rider].Boards[ownBoard];
+    fillStats(&Slots[index], def, own, stat);
 }
 #endif
 
@@ -1115,9 +1116,9 @@ void cGameData::getStatsWithSpecialBoard(int player, int board, tRiderStat* stat
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
-    tBoardInfo* course = &gBoardInfo[record->Rider].Boards[record->Board];
+    tBoardInfo* own = &gBoardInfo[record->Rider].Boards[record->Board];
     tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
-    fillStats(&Slots[index], def, course, stat);
+    fillStats(&Slots[index], def, own, stat);
 }
 #endif
 
@@ -1267,8 +1268,7 @@ int cGameData::getSlotBoardTextureId(int player)
 
 INCLUDE_ASM("main/gamedata", getSlotBoardTextureId__9cGameDataii);
 #ifdef SKIP_ASM
-// The board texture of a player's rider; the next two functions are the same for another board and another special
-// board, and the four groups after them for the suit, the body, the head's texture and the head.
+// The same for another of the rider's boards.
 int cGameData::getSlotBoardTextureId(int player, int value)
 {
     int index = findSlot(player);
@@ -1279,6 +1279,7 @@ int cGameData::getSlotBoardTextureId(int player, int value)
 
 INCLUDE_ASM("main/gamedata", getSlotBoardTextureIdWithSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// The texture of the player's board if he had this special board.
 int cGameData::getSlotBoardTextureIdWithSpecialBoard(int player, int board)
 {
     int index = findSlot(player);
@@ -1289,6 +1290,8 @@ int cGameData::getSlotBoardTextureIdWithSpecialBoard(int player, int board)
 
 INCLUDE_ASM("main/gamedata", getSlotSuitTextureId__9cGameDatai);
 #ifdef SKIP_ASM
+// The files for a player's rider come in three kinds from here on: as he is, in another outfit, and with another
+// special board, which has a suit of its own.
 int cGameData::getSlotSuitTextureId(int player)
 {
     int index = findSlot(player);
@@ -1299,16 +1302,18 @@ int cGameData::getSlotSuitTextureId(int player)
 
 INCLUDE_ASM("main/gamedata", getSlotSuitTextureId__9cGameDataii);
 #ifdef SKIP_ASM
-int cGameData::getSlotSuitTextureId(int player, int value)
+// The same in another outfit.
+int cGameData::getSlotSuitTextureId(int player, int outfit)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
-    return getSuitTextureId(Slots[index].Record->Rider, Slots[index].Career->SpecialBoard, value);
+    return getSuitTextureId(Slots[index].Record->Rider, Slots[index].Career->SpecialBoard, outfit);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getSlotSuitTextureIdWithSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// The same with another special board.
 int cGameData::getSlotSuitTextureIdWithSpecialBoard(int player, int board)
 {
     int index = findSlot(player);
@@ -1319,6 +1324,7 @@ int cGameData::getSlotSuitTextureIdWithSpecialBoard(int player, int board)
 
 INCLUDE_ASM("main/gamedata", getSlotBodyModelId__9cGameDatai);
 #ifdef SKIP_ASM
+// The model of the body, as he is.
 int cGameData::getSlotBodyModelId(int player)
 {
     int index = findSlot(player);
@@ -1329,16 +1335,18 @@ int cGameData::getSlotBodyModelId(int player)
 
 INCLUDE_ASM("main/gamedata", getSlotBodyModelId__9cGameDataii);
 #ifdef SKIP_ASM
-int cGameData::getSlotBodyModelId(int player, int value)
+// The same in another outfit.
+int cGameData::getSlotBodyModelId(int player, int outfit)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
-    return getBodyModelId(Slots[index].Record->Rider, Slots[index].Career->SpecialBoard, value);
+    return getBodyModelId(Slots[index].Record->Rider, Slots[index].Career->SpecialBoard, outfit);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getSlotBodyModelIdWithSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// The same with another special board.
 int cGameData::getSlotBodyModelIdWithSpecialBoard(int player, int board)
 {
     int index = findSlot(player);
@@ -1349,6 +1357,7 @@ int cGameData::getSlotBodyModelIdWithSpecialBoard(int player, int board)
 
 INCLUDE_ASM("main/gamedata", getSlotHeadTextureId__9cGameDatai);
 #ifdef SKIP_ASM
+// The texture of the head, as he is.
 int cGameData::getSlotHeadTextureId(int player)
 {
     int index = findSlot(player);
@@ -1359,16 +1368,18 @@ int cGameData::getSlotHeadTextureId(int player)
 
 INCLUDE_ASM("main/gamedata", getSlotHeadTextureId__9cGameDataii);
 #ifdef SKIP_ASM
-int cGameData::getSlotHeadTextureId(int player, int value)
+// The same in another outfit.
+int cGameData::getSlotHeadTextureId(int player, int outfit)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
-    return getHeadTextureId(Slots[index].Record->Rider, Slots[index].Career->SpecialBoard, value);
+    return getHeadTextureId(Slots[index].Record->Rider, Slots[index].Career->SpecialBoard, outfit);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getSlotHeadTextureIdWithSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// The same with another special board.
 int cGameData::getSlotHeadTextureIdWithSpecialBoard(int player, int board)
 {
     int index = findSlot(player);
@@ -1379,6 +1390,7 @@ int cGameData::getSlotHeadTextureIdWithSpecialBoard(int player, int board)
 
 INCLUDE_ASM("main/gamedata", getSlotHeadModelId__9cGameDatai);
 #ifdef SKIP_ASM
+// The model of the head, as he is.
 int cGameData::getSlotHeadModelId(int player)
 {
     int index = findSlot(player);
@@ -1389,16 +1401,18 @@ int cGameData::getSlotHeadModelId(int player)
 
 INCLUDE_ASM("main/gamedata", getSlotHeadModelId__9cGameDataii);
 #ifdef SKIP_ASM
-int cGameData::getSlotHeadModelId(int player, int value)
+// The same in another outfit.
+int cGameData::getSlotHeadModelId(int player, int outfit)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
-    return getHeadModelId(Slots[index].Record->Rider, Slots[index].Career->SpecialBoard, value);
+    return getHeadModelId(Slots[index].Record->Rider, Slots[index].Career->SpecialBoard, outfit);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getSlotHeadModelIdWithSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// The same with another special board.
 int cGameData::getSlotHeadModelIdWithSpecialBoard(int player, int board)
 {
     int index = findSlot(player);
@@ -1409,6 +1423,7 @@ int cGameData::getSlotHeadModelIdWithSpecialBoard(int player, int board)
 
 INCLUDE_ASM("main/gamedata", func_00155A30__9cGameDatai);
 #ifdef SKIP_ASM
+// A byte of the rider's record that is 0 for all riders. Nothing calls this or the next.
 int cGameData::func_00155A30(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1440,11 +1455,11 @@ int cGameData::getOutfit(int player)
 
 INCLUDE_ASM("main/gamedata", setOutfit__9cGameDataii);
 #ifdef SKIP_ASM
-void cGameData::setOutfit(int player, int value)
+void cGameData::setOutfit(int player, int outfit)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    record->Outfit = value;
+    record->Outfit = outfit;
 }
 #endif
 
@@ -1461,11 +1476,11 @@ int cGameData::getBoard(int player)
 
 INCLUDE_ASM("main/gamedata", setBoard__9cGameDataii);
 #ifdef SKIP_ASM
-void cGameData::setBoard(int player, int value)
+void cGameData::setBoard(int player, int board)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    record->Board = value;
+    record->Board = board;
 }
 #endif
 
@@ -1482,11 +1497,11 @@ int cGameData::getBloodType(int player)
 
 INCLUDE_ASM("main/gamedata", setBloodType__9cGameDataii);
 #ifdef SKIP_ASM
-void cGameData::setBloodType(int player, int value)
+void cGameData::setBloodType(int player, int bloodType)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    record->BloodType = static_cast<tBloodType>(value);
+    record->BloodType = static_cast<tBloodType>(bloodType);
 }
 #endif
 
@@ -1503,11 +1518,11 @@ int cGameData::getStance(int player)
 
 INCLUDE_ASM("main/gamedata", setStance__9cGameDataii);
 #ifdef SKIP_ASM
-void cGameData::setStance(int player, int value)
+void cGameData::setStance(int player, int stance)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    record->Stance = static_cast<tRiderStance>(value);
+    record->Stance = static_cast<tRiderStance>(stance);
 }
 #endif
 
@@ -1524,11 +1539,11 @@ int cGameData::getSpecialBoard(int player)
 
 INCLUDE_ASM("main/gamedata", setSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
-void cGameData::setSpecialBoard(int player, int value)
+void cGameData::setSpecialBoard(int player, int board)
 {
     tRiderProgress* career = Slots[findSlot(player)].Career;
     ASSERT(career != 0);
-    career->SpecialBoard = static_cast<tSpecialBoard>(value);
+    career->SpecialBoard = static_cast<tSpecialBoard>(board);
 }
 #endif
 
@@ -1637,22 +1652,22 @@ void cGameData::clearNew(int player)
 
 INCLUDE_ASM("main/gamedata", fillStats__9cGameDataP11tPlayerSlotP9tBoardDefP10tBoardInfoP10tRiderStat);
 #ifdef SKIP_ASM
-// Fills the four stats from the points given, the board's bonus and the special board's.
-void cGameData::fillStats(tPlayerSlot* slot, tBoardDef* board, tBoardInfo* course,
+// Fills the four stats from the points given, the bonus of the rider's own board and the special board's.
+void cGameData::fillStats(tPlayerSlot* slot, tBoardDef* specialBoard, tBoardInfo* board,
                                     tRiderStat* stat)
 {
     int index = findSlot(slot->Index);
     for (int i = 0; i < 4; i++) {
-        int fromCourse = static_cast<int>(course->Bonuses[i] * 0.0600000024f);
-        int fromBoard = 0;
-        if (board != 0) {
-            fromBoard = static_cast<int>(board->Bonuses[i] * 0.0400000028f);
+        int fromBoard = static_cast<int>(board->Bonuses[i] * 0.0600000024f);
+        int fromSpecial = 0;
+        if (specialBoard != 0) {
+            fromSpecial = static_cast<int>(specialBoard->Bonuses[i] * 0.0400000028f);
         }
         stat[i].Min = MinStats[index][i];
         stat[i].Current = slot->Career->Stats[i];
-        stat[i].SpecialBoardBonus = fromBoard;
-        stat[i].BoardBonus = fromCourse;
-        stat[i].Total = MaxStats[index][i] + fromCourse + fromBoard;
+        stat[i].SpecialBoardBonus = fromSpecial;
+        stat[i].BoardBonus = fromBoard;
+        stat[i].Total = MaxStats[index][i] + fromBoard + fromSpecial;
         if (gMaxStats) {
             stat[i].Current = MaxStats[index][i];
         }
@@ -1929,8 +1944,8 @@ void cGameData::resetProgress(int rider)
         career->Courses[i].RaceMedal = kMedalNone;
         career->Courses[i].ShowoffMedal = kMedalNone;
     }
-    career->Courses[0].IsRaceOpen = kTrue;
-    career->Courses[0].IsShowoffOpen = kTrue;
+    career->Courses[kVenueSnowdream].IsRaceOpen = kTrue;
+    career->Courses[kVenueSnowdream].IsShowoffOpen = kTrue;
     career->SpecialBoard = kSpecialBoardNone;
     career->RacePoints = 0;
     career->ShowoffPoints = 0;

@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef MAIN_GAME_H
 #define MAIN_GAME_H
 
@@ -169,7 +168,7 @@ public:
     // The view being drawn and a view by its index. Inline is an inference: most of retail's uses add the index to the
     // object before the array's offset, which this gives and Views[index] written in place doesn't; the game's own
     // func_00180030 and func_00180518 only match with Views[index].
-    tGameView* parseButtons() { return &Views[CurrentView]; }
+    tGameView* getCurrentView() { return &Views[CurrentView]; } // descriptive name
     tGameView* getView(int index) { return &Views[index]; }
     // ai/ai's copies (inline in the original).
     void restoreViews(); // back to the views the race uses
@@ -196,7 +195,7 @@ public:
     /* 0x44 */ bool IsLeaving; // set to leave the race
     /* 0x48 */ tRGB ClearColour; // the colour the screen is cleared to
     /* 0x54 */ int LeaderView; // the view showLeaderFirst swapped with the first
-    /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/title.sfn and menu.sfn (in the application in
+    /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/hemi.sfn and locale.sfn (in the application in
     /* 0x5C */ cFont* MenuFont;  // SSX Tricky)
     /* 0x60 */ int LastDrawTick;
     /* 0x64 */ float FrameRate;

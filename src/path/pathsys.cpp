@@ -72,6 +72,7 @@ cEventPath* cPathSys::getMainPath()
 
 INCLUDE_ASM("path/pathsys", getStartPath__8cPathSysi);
 #ifdef SKIP_ASM
+// The path a rider follows from one of the eight places at the start gate.
 cAIPath* cPathSys::getStartPath(int index)
 {
     ASSERT(index < 8);
@@ -81,6 +82,8 @@ cAIPath* cPathSys::getStartPath(int index)
 
 INCLUDE_ASM("path/pathsys", getNearestAIPaths__8cPathSysRC6t4vectPP7cAIPathi);
 #ifdef SKIP_ASM
+// The paths nearest to a position, at most maxPaths: first those whose bounds hold it, then the others by their
+// distance. Returns how many.
 int cPathSys::getNearestAIPaths(const t4vect& position, cAIPath** paths, int maxPaths)
 {
     ASSERT(paths);
@@ -119,6 +122,7 @@ int cPathSys::getNearestAIPaths(const t4vect& position, cAIPath** paths, int max
 
 INCLUDE_ASM("path/pathsys", getNearestTrackPaths__8cPathSysRC6t4vectPP10cEventPathi);
 #ifdef SKIP_ASM
+// As getNearestAIPaths, for the event paths.
 int cPathSys::getNearestTrackPaths(const t4vect& position, cEventPath** paths, int maxPaths)
 {
     ASSERT(paths);
@@ -157,6 +161,8 @@ int cPathSys::getNearestTrackPaths(const t4vect& position, cEventPath** paths, i
 
 INCLUDE_ASM("path/pathsys", findTrackPathAt__8cPathSysP6t4vectf);
 #ifdef SKIP_ASM
+// The first event path that has a point at a distance from the end of the course, with that point; 0 if none has. A
+// distance longer than the course is cut to its length.
 cEventPath* cPathSys::findTrackPathAt(t4vect* position, float distance)
 {
     ASSERT(distance >= 0.0f);
@@ -193,6 +199,7 @@ cEventPath* cPathSys::findTrackPathWithEvent(int type, int arg)
 
 INCLUDE_ASM("path/pathsys", getTrackPathIndex__8cPathSysP10cEventPath);
 #ifdef SKIP_ASM
+// An event path's index, or -1.
 int cPathSys::getTrackPathIndex(cEventPath* path)
 {
     for (int i = 0; i < NumTrackPaths; i++) {
@@ -206,6 +213,7 @@ int cPathSys::getTrackPathIndex(cEventPath* path)
 
 INCLUDE_ASM("path/pathsys", getTrackPathIndex__8cPathSysP7cAIPath);
 #ifdef SKIP_ASM
+// A riders' path's index, or -1.
 int cPathSys::getTrackPathIndex(cAIPath* path)
 {
     for (int i = 0; i < NumAIPaths; i++) {

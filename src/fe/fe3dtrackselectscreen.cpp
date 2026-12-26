@@ -1435,7 +1435,6 @@ void cFE3DBoardObject::playRandomStateClip()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", loadRiderModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; the same calls and stores; registers
 void cFE3DBoardObject::loadRiderModel()
 {
     Screen->Module->stopCharacterSound();
@@ -1872,7 +1871,6 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", addScreenEntries__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// 95.5%: checked against the assembly; the same calls and stores; the order of some and the registers
 void cFE3DCharCustScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1D);

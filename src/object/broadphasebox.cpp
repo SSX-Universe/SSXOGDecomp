@@ -24,6 +24,7 @@ public:
 
 INCLUDE_ASM("object/broadphasebox", __14cBroadPhaseBox);
 #ifdef SKIP_ASM
+// A box without bounds: setBounds has to follow. Each axis has two ends, the lower and the upper one.
 cBroadPhaseBox::cBroadPhaseBox()
 {
     LastPair = 0;
@@ -67,6 +68,7 @@ void cBroadPhaseBox::addPair(cBroadPhasePair* pair)
 
 INCLUDE_ASM("object/broadphasebox", removePair__14cBroadPhaseBoxP15cBroadPhasePair);
 #ifdef SKIP_ASM
+// Takes a pair out of this box's list. A pair is in the lists of both its boxes, so it has two links each way.
 void cBroadPhaseBox::removePair(cBroadPhasePair* pair)
 {
     ASSERT(this == pair->Boxes[0] || this == pair->Boxes[1]);
@@ -88,6 +90,7 @@ void cBroadPhaseBox::removePair(cBroadPhasePair* pair)
 
 INCLUDE_ASM("object/broadphasebox", setBounds__14cBroadPhaseBoxPC6t4vectT1);
 #ifdef SKIP_ASM
+// The box's ends point at its owner's bounds, so they move with it.
 void cBroadPhaseBox::setBounds(const t4vect* min, const t4vect* max)
 {
     Lower[0].Coord = &min->Vector.X;
@@ -102,6 +105,7 @@ void cBroadPhaseBox::setBounds(const t4vect* min, const t4vect* max)
 
 INCLUDE_ASM("object/broadphasebox", setBounds__14cBroadPhaseBoxPC6t3vectT1);
 #ifdef SKIP_ASM
+// The same for bounds of three parts.
 void cBroadPhaseBox::setBounds(const t3vect* min, const t3vect* max)
 {
     Lower[0].Coord = &min->Vector.X;
@@ -115,6 +119,8 @@ void cBroadPhaseBox::setBounds(const t3vect* min, const t3vect* max)
 
 INCLUDE_ASM("object/broadphasebox", sortPairs__14cBroadPhaseBox);
 #ifdef SKIP_ASM
+// Sorts the pairs by the sort index of the other box's owner, lowest first: an insertion sort from the end of the
+// list.
 void cBroadPhaseBox::sortPairs()
 {
     if (LastPair) {
@@ -172,6 +178,7 @@ int cBroadPhasePair::isSecondBox(cBroadPhaseBox* box)
 
 INCLUDE_ASM("object/broadphasebox", __10cPadRumbleP10cPadDevice);
 #ifdef SKIP_ASM
+// Shakes a player's pad.
 cPadRumble::cPadRumble(cPadDevice* pad)
 {
     Pad = pad;
@@ -181,7 +188,8 @@ cPadRumble::cPadRumble(cPadDevice* pad)
 
 INCLUDE_ASM("object/broadphasebox", addHit__10cPadRumbleRC8t4VectorT1);
 #ifdef SKIP_ASM
-// A hit against a surface: the faster it is, the longer the small motor runs.
+// A hit against a surface: a hard one runs the small motor for 0.1 seconds (the limits leave nothing else), and the
+// large motor's level goes up to the hit's.
 void cPadRumble::addHit(const t4Vector& velocity, const t4Vector& normal)
 {
     float level = bracket(0.0f, velocity * normal * -1.3888888f, 2.0f);
@@ -196,6 +204,8 @@ void cPadRumble::addHit(const t4Vector& velocity, const t4Vector& normal)
 
 INCLUDE_ASM("object/broadphasebox", addAmount__10cPadRumblef);
 #ifdef SKIP_ASM
+// A knock. One over half runs the small motor for 0.1 seconds (the limits leave nothing else); the large one is given
+// 0.8 more than the knock, 2 at most. The small motor is still in a replay.
 void cPadRumble::addAmount(float amount)
 {
     if (amount > 0.5f && !(gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback())) {
@@ -207,6 +217,7 @@ void cPadRumble::addAmount(float amount)
 
 INCLUDE_ASM("object/broadphasebox", update__10cPadRumble);
 #ifdef SKIP_ASM
+// Runs the large motor for the next two frames, at a strength that dies away.
 void cPadRumble::update()
 {
     if (Level > 0.0f && !(gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback())) {

@@ -1,4 +1,4 @@
-// The player screen ("FE3DPlayerScreen", vtable D_002B2E08). Its own file: the load screen's tail inlines end
+// The player screen ("FE3DPlayerScreen", vtable _vt$17cFE3DPlayerScreen). Its own file: the load screen's tail inlines end
 // just before it, and the vtable's inline empty virtual (0x1810A8) ends it.
 #include "common.h"
 #ifdef SKIP_ASM
@@ -19,6 +19,7 @@ extern int gPlayerScreenHelpUnder[];
 
 INCLUDE_ASM("fe/fe3dplayerscreen", __17cFE3DPlayerScreenP11tFE3DModule);
 #ifdef SKIP_ASM
+// One or two players. It starts with one.
 cFE3DPlayerScreen::cFE3DPlayerScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
@@ -37,10 +38,11 @@ cFE3DPlayerScreen::~cFE3DPlayerScreen()
 
 INCLUDE_ASM("fe/fe3dplayerscreen", addScreenEntries__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
+// The two entries with their pictures, and the help.
 void cFE3DPlayerScreen::addScreenEntries()
 {
     addScreenObjects(1, gPlayerScreenIcons);
-    addObject(0x12B, 8);
+    addObject(kMenuObject_PlayerBackdrop, kFELayer_Scene);
     setEntries(gPlayerScreenEntries, 0, -1);
     setHelpLists(gPlayerScreenHelpBeside, gPlayerScreenHelpUnder);
 }
@@ -48,6 +50,7 @@ void cFE3DPlayerScreen::addScreenEntries()
 
 INCLUDE_ASM("fe/fe3dplayerscreen", process__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
+// Without a second pad there is no entry for two players. X goes on, triangle back, square to the options.
 int cFE3DPlayerScreen::process()
 {
     int buttons = cFE3DScreen::process();

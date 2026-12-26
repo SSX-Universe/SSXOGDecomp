@@ -44,7 +44,7 @@ extern "C" void func_0019AA50()
 
 INCLUDE_ASM("ui/textblock", draw__10cTextBlock);
 #ifdef SKIP_ASM
-// Draws the lines from FirstLine on through the font itself, each over a black copy if Unknown1428 is set.
+// Draws the lines from FirstLine on through the font itself, each over a black copy if HasShadow is set.
 void cTextBlock::draw()
 {
     float y = Y;
@@ -101,7 +101,7 @@ void cTextBlock::drawCentred()
 
 INCLUDE_ASM("ui/textblock", drawVCentred__10cTextBlock);
 #ifdef SKIP_ASM
-// Draws the text Unknown1448 to the right, in the middle of its box from top to bottom.
+// Draws the text ShiftX to the right, in the middle of its box from top to bottom.
 void cTextBlock::drawVCentred()
 {
     if (getNumLines()) {
@@ -126,6 +126,7 @@ void cTextBlock::drawVCentred()
 
 INCLUDE_ASM("ui/textblock", init__10cTextBlock);
 #ifdef SKIP_ASM
+// Empties it and gives the settings their defaults.
 void cTextBlock::init()
 {
     SplitText[0] = 0;
@@ -175,6 +176,7 @@ void cTextBlock::setFont(cFont* font)
 
 INCLUDE_ASM("ui/textblock", setRect__10cTextBlockffff);
 #ifdef SKIP_ASM
+// The box that the text is wrapped to.
 void cTextBlock::setRect(float x, float y, float w, float h)
 {
     X = x;
@@ -295,6 +297,7 @@ int cTextBlock::wrapText()
 
 INCLUDE_ASM("ui/textblock", getNumLines__10cTextBlock);
 #ifdef SKIP_ASM
+// How many lines the text was split into, 128 at most.
 int cTextBlock::getNumLines()
 {
     int i;
