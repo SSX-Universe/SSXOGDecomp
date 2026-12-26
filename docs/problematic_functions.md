@@ -4,6 +4,29 @@ Functions that don't match yet after a real attempt, as in the SSX 3 decomp's fi
 per function: the unit, the mangled symbol, the best match percentage, what still differs and what was tried.
 See "When a function won't match" in [AGENTS.md](../AGENTS.md).
 
+## Working on the last functions
+
+Two scripts, both outside the build (they don't change the source):
+
+- `scripts/variants.py <unit> <symbol>` prints the instructions that differ, and compiles many forms of the function in
+  one go (15 to 180 a second): every combination of a list of replacements (`--slots`), or a random search (`--search`).
+- `scripts/sched_trace.py <unit> <symbol> [text ...]` prints the order in which the scheduler took a block's
+  instructions, with their priorities. `scripts/rtl_alloc.py` does the same for register allocation.
+
+How to use the trace. In `sched1` a block's instructions go out one by one, those with the highest priority first
+(priority: the longest chain of latencies to the end of the block). At equal priority the instruction that depends on
+the one just issued goes later, then the one with more instructions waiting for it goes first, then the lower number,
+that is the source's order. So:
+
+1. Find the block with a text of the wrong instruction and read which of the two came first and why. Unequal priorities
+   need another dependence: another type (alias sets), a value used by a later instruction, a call or a block boundary moved.
+2. Equal priorities need another source order, or another number of instructions waiting for the value.
+3. Two registers exchanged: `rtl_alloc.py` prints each value's uses and length of life. The higher
+   floor(log2(uses)) * uses / length goes first and takes the first free register. Only forms that change one of those
+   numbers (a use more, an instruction between definition and last use, a block boundary) can exchange them.
+
+Search only the forms that this leaves; `SNDPLATFORM_outputcaps` matched without a search at all.
+
 ## Near-matches, 97% and up (2026-12-25)
 
 What was tried on these with `scripts/permute_func.py`: an assertion at each place, statement swaps and moves,
