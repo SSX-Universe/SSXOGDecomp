@@ -7,24 +7,24 @@
 
 INCLUDE_ASM("lib/spch/spchrslv", iSPCH_AddEventDat);
 #ifdef SKIP_ASM
-// Adds a bank's event data to the four in use, unless one with the same number is there.
-extern "C" int iSPCH_AddEventDat(VoxDat* bank, int key)
+// Adds a file of events for a channel, unless four are there already or one with the same datId is.
+extern "C" int iSPCH_AddEventDat(VoxDat* dat, int channel)
 {
     int result = 0;
     int i;
 
-    if (bank->Format == 0x403) {
-        int b8 = iSPCH_GetBankNumber(bank);
+    if (dat->Format == VOXDAT_FORMAT) {
+        int datId = iSPCH_GetBankNumber(dat);
 
-        for (i = 0; i < 4; i++) {
-            if (gEventDats[i].bank && gEventDats[i].bank->b8 == b8) {
+        for (i = 0; i < SPCH_MAXEVENTDATS; i++) {
+            if (gEventDats[i].bank && gEventDats[i].bank->datId == datId) {
                 return result;
             }
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPCH_MAXEVENTDATS; i++) {
             if (gEventDats[i].bank == 0) {
-                gEventDats[i].bank = bank;
-                gEventDats[i].value = key;
+                gEventDats[i].bank = dat;
+                gEventDats[i].channel = channel;
                 result = 1;
                 break;
             }
@@ -36,11 +36,11 @@ extern "C" int iSPCH_AddEventDat(VoxDat* bank, int key)
 
 INCLUDE_ASM("lib/spch/spchrslv", SPCH_AddEventDB);
 #ifdef SKIP_ASM
-int SPCH_AddEventDB(VoxDat* bank, unsigned int key)
+int SPCH_AddEventDB(VoxDat* dat, unsigned int channel)
 {
     int result = 0;
-    if (key < 4) {
-        result = iSPCH_AddEventDat(bank, key);
+    if (channel < SPCH_MAXCHANNELS) {
+        result = iSPCH_AddEventDat(dat, channel);
     }
     return result;
 }
@@ -48,8 +48,8 @@ int SPCH_AddEventDB(VoxDat* bank, unsigned int key)
 
 INCLUDE_ASM("lib/spch/spchrslv", SPCH_AddDefaultEventDB);
 #ifdef SKIP_ASM
-int SPCH_AddDefaultEventDB(VoxDat* bank)
+int SPCH_AddDefaultEventDB(VoxDat* dat)
 {
-    return SPCH_AddEventDB(bank, 0);
+    return SPCH_AddEventDB(dat, 0);
 }
 #endif

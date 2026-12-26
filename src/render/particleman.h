@@ -8,7 +8,7 @@
 // Descriptive names.
 #define MAX_PARTICLE_SLOTS 12
 
-// The allocation labelled "dynamic particles" holds 250 linked records of 0x80 bytes.
+// The allocation labelled "dynamic particles" holds 500 linked records of 0x80 bytes.
 // Descriptive names, the members' too, from what updateSlot does with them.
 struct tDynamicParticle {
     /* 0x00 */ tDynamicParticle* Prev;
@@ -64,7 +64,7 @@ public:
     int freeParticle(tDynamicParticle* particle);
     int addSlot(const tParticleSettings* settings);
     tParticleSettings* getSettings(int index);
-    int updateSlot(int index);
+    int removeSlot(int index);
     int updateSlot(int index, const t4Vector& position, const t4Vector& velocity);
     int renderSlot(int index);
     virtual void update(); // slot 1 of retail's table (0x00392D30)

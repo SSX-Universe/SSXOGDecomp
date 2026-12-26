@@ -2116,10 +2116,10 @@ void cBoarderRender::update()
     } else if (HasHandParticles) {
         HasHandParticles = 0;
         debug_printf("deleting 0 = %d\n", HandParticles[0]);
-        gApplication.getGame()->ParticleMan->updateSlot(HandParticles[0]);
+        gApplication.getGame()->ParticleMan->removeSlot(HandParticles[0]);
         HandParticles[0] = -1;
         debug_printf("deleting 1 = %d\n", HandParticles[1]);
-        gApplication.getGame()->ParticleMan->updateSlot(HandParticles[1]);
+        gApplication.getGame()->ParticleMan->removeSlot(HandParticles[1]);
         HandParticles[1] = -1;
     }
     if (!gApplication.getGame()->isPaused()) {

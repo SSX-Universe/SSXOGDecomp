@@ -10,6 +10,7 @@ extern unsigned int seedX[6];
 
 INCLUDE_ASM("lib/spch/spchrand", iSPCH_EACrandom);
 #ifdef SKIP_ASM
+// EA Canada's random number generator: a 192-bit number that is added to itself.
 unsigned int iSPCH_EACrandom(void)
 {
     unsigned int x = seedX[5] + seedX[4];
@@ -54,6 +55,7 @@ void iSPCH_SeedRandom(unsigned int seed)
 
 INCLUDE_ASM("lib/spch/spchrand", iSPCH_FindRecentRand);
 #ifdef SKIP_ASM
+// How many numbers with this tag ago v came up, or -1 when it isn't among the last n of them (32 at most).
 int iSPCH_FindRecentRand(unsigned short v, int n, unsigned short t)
 {
     int pos;
@@ -122,6 +124,8 @@ void iSPCH_InitRandom(unsigned int seed)
 
 INCLUDE_ASM("lib/spch/spchrand", iSPCH_Rand);
 #ifdef SKIP_ASM
+// A random number below range. It tries to find one that hasn't come up lately with the same tag, but then returns
+// the number it tried last instead of the best one.
 int iSPCH_Rand(int range, int tag)
 {
     int lim = range / 2;
