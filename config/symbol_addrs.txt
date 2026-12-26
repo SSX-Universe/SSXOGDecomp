@@ -6641,4 +6641,5 @@ snddrvcmdbuffer = 0x002D0090; // size:0x1A0 tricky descriptive
 gAddedBigName = 0x002D03C0; // descriptive
 gReadRequest = 0x002D0400; // tricky
 systemtasksubs = 0x002D0418; // tricky
+end = 0x002D8807; // the linker's name for the end of the program
 D_20000200 = 0x20000200; // ignore:true

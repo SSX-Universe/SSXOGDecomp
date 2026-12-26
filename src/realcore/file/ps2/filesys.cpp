@@ -544,7 +544,6 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
 
 INCLUDE_ASM("realcore/file/ps2/filesys", reserveop);
 #ifdef SKIP_ASM
-// 90.2%: checked against the assembly; the same logic. Registers and instruction order differ
 // Reserves a free operation slot and gives it a new count. Hangs when there is none.
 extern "C" FILEOPERATION_def* reserveop(void)
 {

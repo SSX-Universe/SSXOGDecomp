@@ -27,7 +27,6 @@ extern unsigned short uSecTime; // timer 1's compare step (uSecTime)
 
 INCLUDE_ASM("realcore/system/ps2/inittmr", REAL__inittimer);
 #ifdef SKIP_ASM
-// 84.9%: checked against the assembly; registers differ
 // Starts timer 1 interrupting hz times a second (0 means 100) and returns the rate it got.
 int REAL__inittimer(int hz)
 {

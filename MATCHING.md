@@ -13,9 +13,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 287 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5464 |
-| Code matching | 1,029,624 of 1,483,352 bytes of `.text` (69.41%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 265,761 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (91.39%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Matching | 5479 |
+| Code matching | 1,035,184 of 1,483,352 bytes of `.text` (69.79%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 265,785 of 290,792 bytes of `.data`, `.rodata` and `.sdata` (91.40%), without the 17,032 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Named functions | 5,458 of 5,769 (94.61%): 2,241 original names, 3,217 created (`scripts/name_progress.py`) |
 | Named variables | 840 of 1,001 (83.92%): 295 original names, 545 created (`scripts/name_progress.py`) |
 | Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
@@ -235,7 +235,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00228D18` | 17 | 17 | 15 |
 | `snd/cmn/srandom` | 6 | 6 | 5 |
 | `_Unknown/tu_0022B020` | 21 | 21 | 21 |
-| `snd/ps2/snddrv` | 19 | 19 | 18 |
+| `snd/ps2/snddrv` | 19 | 19 | 19 |
 | `snd/ps2/smemcpy` | 0 | 0 | 0 |
 | `snd/cmn/ssysserv` | 1 | 1 | 1 |
 | `_Unknown/tu_0022DA10` | 3 | 3 | 3 |
@@ -270,20 +270,20 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/std/cmn/ustrcore` | 8 | 8 | 8 |
 | `realcore/std/cmn/ustrspf` | 7 | 7 | 6 |
 | `realcore/std/cmn/locale` | 5 | 5 | 5 |
-| `realcore/system/ps2/inittmr` | 5 | 5 | 4 |
-| `realcore/file/cmn/hlafile` | 21 | 21 | 17 |
+| `realcore/system/ps2/inittmr` | 5 | 5 | 5 |
+| `realcore/file/cmn/hlafile` | 21 | 21 | 21 |
 | `realcore/file/cmn/hlsfile` | 13 | 13 | 13 |
 | `realcore/file/cmn/nsync` | 25 | 25 | 25 |
 | `realcore/file/ps2/filedev` | 9 | 9 | 9 |
-| `realcore/file/ps2/filesys` | 35 | 35 | 34 |
+| `realcore/file/ps2/filesys` | 35 | 35 | 35 |
 | `realcore/file/cmn/locatbig` | 10 | 10 | 10 |
 | `realcore/file/cmn/syncfile` | 12 | 12 | 12 |
 | `mem/galloc` | 1 | 1 | 1 |
 | `mem/memalloc` | 3 | 3 | 3 |
-| `mem/memclass` | 10 | 10 | 9 |
-| `mem/meminit` | 3 | 3 | 2 |
+| `mem/memclass` | 10 | 10 | 10 |
+| `mem/meminit` | 3 | 3 | 3 |
 | `mem/memstd` | 6 | 6 | 6 |
-| `mem/memvalid` | 3 | 3 | 1 |
+| `mem/memvalid` | 3 | 3 | 3 |
 | `realcore/system/cmn/blkfill` | 4 | 4 | 4 |
 | `realcore/system/cmn/crc` | 0 | 0 | 0 |
 | `realcore/system/cmn/getm` | 0 | 0 | 0 |
@@ -303,15 +303,15 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `realcore/system/ps2/threads` | 23 | 23 | 23 |
 | `realcore/system/ps2/addtimer` | 2 | 2 | 2 |
 | `realcore/system/cmn/timer` | 7 | 7 | 7 |
-| `realcore/codec/cmn/unbtree` | 2 | 2 | 1 |
+| `realcore/codec/cmn/unbtree` | 2 | 2 | 2 |
 | `realcore/codec/cmn/undxt` | 1 | 1 | 0 |
 | `realcore/codec/cmn/unhuff` | 2 | 2 | 1 |
 | `realcore/system/cmn/callback` | 1 | 1 | 1 |
 | `lib/spch/spchevnt` | 26 | 26 | 26 |
-| `lib/spch/spchpick` | 29 | 29 | 27 |
+| `lib/spch/spchpick` | 29 | 29 | 29 |
 | `lib/spch/spchrule` | 5 | 5 | 5 |
 | `lib/spch/spchinit` | 10 | 10 | 10 |
-| `lib/spch/spchbank` | 9 | 9 | 8 |
+| `lib/spch/spchbank` | 9 | 9 | 9 |
 | `lib/spch/spchrand` | 6 | 6 | 6 |
 | `lib/spch/spchrslv` | 3 | 3 | 3 |
 | `lib/spch/spchsamp` | 2 | 2 | 2 |
@@ -582,32 +582,17 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `_Unknown/tu_00228D18` | `SNDBANKI_playtimbre` | 97.2% |
 | `_Unknown/tu_00228D18` | `SNDI_buildazimuthgains` | 96.5% |
 | `snd/cmn/srandom` | `SNDPLATFORM_outputcaps` | 99.2% |
-| `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 67.1% |
 | `snd/mix/smixer` | `MIXI_rundelay` | 95.4% |
 | `snd/mix/supmutf` | `SFILTER_unpackmtf` | 96.9% |
 | `_Unknown/tu_00231850` | `MUT_decodeframe` | 94.4% |
 | `_Unknown/tu_00233300` | `SFILTER_rsf` | 98.3% |
 | `_Unknown/tu_00233BE8` | `MIXI_combfilter` | 98.6% |
 | `realcore/std/cmn/ustrspf` | `output_number` | 98.1% |
-| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 84.9% |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_init__Fii` | 94.0% |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_load__FPCci` | 85.1% |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_loadat__FPCcPvi` | 96.7% |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_read__FiiPvi` | 89.4% |
-| `realcore/file/ps2/filesys` | `reserveop` | 90.2% |
-| `mem/memclass` | `MEMCLASS_create__FiPCcPviiiiiiiiPFv_i` | 83.3% |
-| `mem/meminit` | `MEM_initall` | 93.0% |
-| `mem/memvalid` | `MEM_checkblock` | 93.3% |
-| `mem/memvalid` | `MEM_validateclass` | 96.2% |
 | `realcore/file/cmn/stream` | `STREAM_create` | 99.9% |
 | `realcore/file/cmn/stream` | `STREAM_cancelrequest` | 99.3% |
 | `realcore/std/cmn/vsprintf` | `REAL_vsprintf` | 72.4% |
-| `realcore/codec/cmn/unbtree` | `UNBTREE_decode` | 69.7% |
 | `realcore/codec/cmn/undxt` | `UNDXT_decode` | 94.8% |
 | `realcore/codec/cmn/unhuff` | `UNHUFF_decode` | 95.6% |
-| `lib/spch/spchpick` | `iSPCH_SentenceGetChoices` | 90.3% |
-| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 93.0% |
-| `lib/spch/spchbank` | `SPCH_InitBankMem` | 91.4% |
 
 ## Hand-written assembly
 
@@ -5921,7 +5906,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/ps2/snddrv` | `SNDDRV_transferdone` | 80 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_kicktransfers` | 136 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_transferspace` | 32 | MATCH |
-| `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 504 | 67.1% |
+| `snd/ps2/snddrv` | `SNDPLATFORM_memalloc` | 504 | MATCH |
 | `snd/ps2/snddrv` | `SNDPLATFORM_memfree` | 160 | MATCH |
 | `snd/ps2/snddrv` | `SNDDRV_clipsegment` | 120 | MATCH |
 | `snd/ps2/smemcpy` | `SNDI_memcpy` | 248 | assembly |
@@ -6063,7 +6048,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/std/cmn/locale` | `LOCALE_compareid` | 16 | MATCH |
 | `realcore/std/cmn/locale` | `LOCALE_findindex` | 64 | MATCH |
 | `realcore/std/cmn/locale` | `LOCALE_getstr__FP17cUnknownTextTablei` | 136 | MATCH |
-| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 280 | 84.9% |
+| `realcore/system/ps2/inittmr` | `REAL__inittimer` | 280 | MATCH |
 | `realcore/system/ps2/inittmr` | `TIMER_restore` | 80 | MATCH |
 | `realcore/system/ps2/inittmr` | `tmrint` | 816 | MATCH |
 | `realcore/system/ps2/inittmr` | `savefloatregisters` | 392 | MATCH |
@@ -6073,11 +6058,11 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/file/cmn/hlafile` | `finishrequest` | 152 | MATCH |
 | `realcore/file/cmn/hlafile` | `loadclosecallback` | 48 | MATCH |
 | `realcore/file/cmn/hlafile` | `loadfileopencallback` | 264 | MATCH |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_init__Fii` | 224 | 94.0% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_init__Fii` | 224 | MATCH |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_restore__Fv` | 224 | MATCH |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_load__FPCci` | 232 | 85.1% |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_loadat__FPCcPvi` | 256 | 96.7% |
-| `realcore/file/cmn/hlafile` | `ASYNCFILE_read__FiiPvi` | 272 | 89.4% |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_load__FPCci` | 232 | MATCH |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_loadat__FPCcPvi` | 256 | MATCH |
+| `realcore/file/cmn/hlafile` | `ASYNCFILE_read__FiiPvi` | 272 | MATCH |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_setcallback__FiPFi_v` | 192 | MATCH |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_getstatus__Fi` | 136 | MATCH |
 | `realcore/file/cmn/hlafile` | `ASYNCFILE_release__FiPPvPi` | 320 | MATCH |
@@ -6146,7 +6131,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/file/ps2/filesys` | `FILESYS_setcurrentpath` | 200 | MATCH |
 | `realcore/file/ps2/filesys` | `FILESYS_getcurrentpath` | 16 | MATCH |
 | `realcore/file/ps2/filesys` | `iFILESYS_ExecCommand` | 1112 | MATCH |
-| `realcore/file/ps2/filesys` | `reserveop` | 320 | 90.2% |
+| `realcore/file/ps2/filesys` | `reserveop` | 320 | MATCH |
 | `realcore/file/ps2/filesys` | `FILESYSI_freeop` | 80 | MATCH |
 | `realcore/file/ps2/filesys` | `FILESYSI_freehandle` | 80 | MATCH |
 | `realcore/file/ps2/filesys` | `FILESYS_init` | 136 | MATCH |
@@ -6200,14 +6185,14 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `mem/memclass` | `MEM_blockinfosize` | 96 | MATCH |
 | `mem/memclass` | `MEM_initblock` | 216 | MATCH |
 | `mem/memclass` | `MEMCLASS_reset` | 48 | MATCH |
-| `mem/memclass` | `MEMCLASS_create__FiPCcPviiiiiiiiPFv_i` | 656 | 83.3% |
+| `mem/memclass` | `MEMCLASS_create__FiPCcPviiiiiiiiPFv_i` | 656 | MATCH |
 | `mem/memclass` | `MEMCLASS_freeblocks__Fi` | 104 | MATCH |
 | `mem/memclass` | `MEMCLASS_remove` | 112 | MATCH |
 | `mem/memclass` | `MEMCLASS_getfree__Fv` | 64 | MATCH |
 | `mem/memclass` | `MEM_largestunused__Fv` | 128 | MATCH |
 | `mem/memclass` | `MEMCLASS_largestunused__Fi` | 128 | MATCH |
 | `mem/memclass` | `MEM_totalunused` | 88 | MATCH |
-| `mem/meminit` | `MEM_initall` | 216 | 93.0% |
+| `mem/meminit` | `MEM_initall` | 216 | MATCH |
 | `mem/meminit` | `MEM_initadr` | 136 | MATCH |
 | `mem/meminit` | `MEM_initsize` | 192 | MATCH |
 | `mem/memstd` | `MEM_shutdown` | 112 | MATCH |
@@ -6216,8 +6201,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `mem/memstd` | `MEM_name` | 72 | MATCH |
 | `mem/memstd` | `MEM_blocktype` | 8 | MATCH |
 | `mem/memstd` | `MEM_tailsize` | 32 | MATCH |
-| `mem/memvalid` | `MEM_checkblock` | 352 | 93.3% |
-| `mem/memvalid` | `MEM_validateclass` | 544 | 96.2% |
+| `mem/memvalid` | `MEM_checkblock` | 352 | MATCH |
+| `mem/memvalid` | `MEM_validateclass` | 544 | MATCH |
 | `mem/memvalid` | `MEM_validate` | 112 | MATCH |
 | `realcore/system/cmn/blkfill` | `MEM_fillbyte` | 40 | MATCH |
 | `realcore/system/cmn/blkfill` | `MEM_fillshort` | 24 | MATCH |
@@ -6313,7 +6298,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/system/cmn/timer` | `TIMER_testtimeout` | 24 | MATCH |
 | `realcore/system/cmn/timer` | `TIMER_waittimeout` | 56 | MATCH |
 | `realcore/codec/cmn/unbtree` | `UNBTREE_write` | 112 | MATCH |
-| `realcore/codec/cmn/unbtree` | `UNBTREE_decode` | 528 | 69.7% |
+| `realcore/codec/cmn/unbtree` | `UNBTREE_decode` | 528 | MATCH |
 | `realcore/codec/cmn/undxt` | `UNDXT_decode` | 840 | 94.8% |
 | `realcore/codec/cmn/unhuff` | `UNHUFF_size` | 32 | MATCH |
 | `realcore/codec/cmn/unhuff` | `UNHUFF_decode` | 3312 | 95.6% |
@@ -6358,7 +6343,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `lib/spch/spchpick` | `iSPCH_OrderSentences` | 368 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_RepeatEvent` | 72 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_ShortRuleStatus` | 72 | MATCH |
-| `lib/spch/spchpick` | `iSPCH_SentenceGetChoices` | 320 | 90.3% |
+| `lib/spch/spchpick` | `iSPCH_SentenceGetChoices` | 320 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_RandomizeSentencePicks` | 208 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_IterateChoice` | 136 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_ChooseSentenceIteratively` | 192 | MATCH |
@@ -6370,7 +6355,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `lib/spch/spchpick` | `iSPCH_SaveChosenSentence` | 264 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_OneChosen` | 40 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_PlayChosen` | 312 | MATCH |
-| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 760 | 93.0% |
+| `lib/spch/spchpick` | `iSPCH_ChooseSentence` | 760 | MATCH |
 | `lib/spch/spchpick` | `iSPCH_ChooseSingleSentence` | 176 | MATCH |
 | `lib/spch/spchpick` | `SPCH_SetPreLoadTicks` | 8 | MATCH |
 | `lib/spch/spchrule` | `iSPCH_SentenceUsesParm` | 176 | MATCH |
@@ -6388,7 +6373,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `lib/spch/spchinit` | `SPCH_Init` | 120 | MATCH |
 | `lib/spch/spchinit` | `SPCH_ResetBankTable` | 16 | MATCH |
 | `lib/spch/spchinit` | `SPCH_FreeBankTable` | 48 | MATCH |
-| `lib/spch/spchbank` | `SPCH_InitBankMem` | 96 | 91.4% |
+| `lib/spch/spchbank` | `SPCH_InitBankMem` | 96 | MATCH |
 | `lib/spch/spchbank` | `iSPCH_FindInsertPosition` | 96 | MATCH |
 | `lib/spch/spchbank` | `iSPCH_FindBank` | 104 | MATCH |
 | `lib/spch/spchbank` | `iSPCH_TestSubBankBounds` | 64 | MATCH |

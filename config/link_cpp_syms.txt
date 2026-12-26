@@ -11,7 +11,7 @@ D_00001A70 = 0x1A70;
 D_00001C70 = 0x1C70;
 
 /* mem/meminit's "end of the program": retail's distance past the end of .bss. */
-D_002D8807 = main_BSS_END + 0x8FB;
+end = main_BSS_END + 0x8FB;
 
 /* The global pointer, 0x7FF0 past the start of the small data (.lit4). */
 _gp = main_LIT4_START + 0x7FF0;

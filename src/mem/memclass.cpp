@@ -57,7 +57,6 @@ extern "C" int MEMCLASS_reset(void)
 
 INCLUDE_ASM("mem/memclass", MEMCLASS_create__FiPCcPviiiiiiiiPFv_i);
 #ifdef SKIP_ASM
-// 83.3%: the same logic; retail spills alignment too and keeps &mem->freehead in a saved register
 // Lays out a class over the memory: a low block holding the class, one free block and a high end block. Returns the
 // free block's size.
 int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
@@ -73,8 +72,9 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
     }
     MEMBLOCK* bottom = static_cast<MEMBLOCK*>(memory);
     MEMCLASS* mem = reinterpret_cast<MEMCLASS*>(bottom + 1);
+    FREEBLOCK* head = &mem->freehead;
     MEMBLOCK* block = reinterpret_cast<MEMBLOCK*>(
-        ((reinterpret_cast<int>(&mem->freehead) + (infosize + 0x50) + (alignment - 1) + 0x10) & -alignment) - 0x10);
+        ((reinterpret_cast<int>(reinterpret_cast<char*>(head) + (infosize + 0x50)) + 0x10 + (alignment - 1)) & -alignment) - 0x10);
     MEMBLOCK* top = reinterpret_cast<MEMBLOCK*>(reinterpret_cast<char*>(bottom) + size - (infosize + 0x30));
     sprintf(buf, D_002C5A10, name);
     MEM_initblock(bottom, buf, sizeof(MEMCLASS), infosize, flags | 0x8000, 0, block);
@@ -85,10 +85,8 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
     memclass[classID & 0xF] = mem;
     MEM_fill(mem, 0, sizeof(MEMCLASS));
     libc__strcpy_newlib_(mem->name, name);
-    mem->bottomblock = bottom;
-    mem->topblock = top;
-    mem->bottomblock->signature = 0x4253;
-    mem->topblock->signature = 0x4253;
+    bottom->signature = 0x4253;
+    top->signature = 0x4253;
     mem->freehead.signature = 0x4253;
     mem->freehead.nextfree = &mem->freehead;
     mem->freehead.prevfree = &mem->freehead;
@@ -98,6 +96,8 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
     mem->infosize = infosize;
     mem->flags = flags;
     mem->Unknown3C = arg12;
+    mem->bottomblock = bottom;
+    mem->topblock = top;
     mem->mutex = 0;
     FREE_add(mem, block);
     if (lock) {
@@ -112,7 +112,7 @@ INCLUDE_ASM("mem/memclass", MEMCLASS_freeblocks__Fi);
 // Frees every block of a class but its end blocks.
 void MEMCLASS_freeblocks(int classID)
 {
-    MEMBLOCK* block = memclass[classID & 0xF]->bottomblock;
+    MEMBLOCK* block = static_cast<MEMBLOCK*>(memclass[classID & 0xF]->bottomblock);
     while (block) {
         if (!(block->type & 0x8000)) {
             REAL__MEM_free(block + 1);
