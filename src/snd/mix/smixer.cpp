@@ -369,22 +369,25 @@ extern "C" void MIXI_clearfx(void)
 
 INCLUDE_ASM("snd/mix/smixer", MIXI_rundelay);
 #ifdef SKIP_ASM
-// 95.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Runs the effect send through the delay lines, in three stages, and adds the result to the outputs; after 2000 slices
 // without input it does nothing.
 extern "C" void MIXI_rundelay(int frames)
 {
-    int* src = D_002A1CC0.bus[0];
-    int* dest = D_002A1CC0.bus[0];
+    int* src;
+    int* dest;
     int stage;
     int i;
-    int line = 0;
+    int line;
 
-    if (++D_002A1CC0.idle >= 2000) {
+    D_002A1CC0.idle++;
+    src = D_002A1CC0.bus[0];
+    dest = D_002A1CC0.bus[0];
+    line = 0;
+    if (D_002A1CC0.idle >= 2000) {
         return;
     }
     for (stage = 0; stage < 3; stage++) {
-        for (i = 0; i < D_002A3348[stage]; i++, line++) {
+        for (i = 0; i < D_002A3348[stage]; line++, i++) {
             if (stage == 1) {
                 if (i == 0) {
                     dest = D_002A1CC0.bus[1];
