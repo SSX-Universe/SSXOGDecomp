@@ -2142,3 +2142,11 @@ int D_00280F18[4] = { -8, 287, -999, -999 };
 
 float D_00280F28[4] = { 0 };
 #endif
+
+#ifdef SKIP_ASM
+// The unit's uninitialised data.
+int D_002C5B88;
+int D_002C5B8C;
+int D_002C5B90;
+int D_002C5B94;
+#endif

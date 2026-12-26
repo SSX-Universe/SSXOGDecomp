@@ -18,6 +18,7 @@
 #include "object/counternode.h"
 #include "ui/overlayman.h"
 #include "util/menu.h"
+#include "sound/asyncsys.h"
 extern "C" unsigned int fptoui(float value);
 extern cMenuSys gMenuSystem;
 // The parts of an instance's model that the fence mesh reads (descriptive names; object/railmannode's tUVScrollModel).
@@ -68,9 +69,6 @@ extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
 void clearLightMats(tLightMats* mats); // render/lightman
 
 extern int kObjNodeDrawBuckets[13]; // the buckets to draw
-extern const char D_002B6D10[];
-extern const char D_002B6D28[];
-extern const char D_002B6D40[];
 
 // The model class of render/mdrmodel (name from its allocation string).
 class cMdrModel {
@@ -270,21 +268,37 @@ void renderGame(cGame* game)
 
 INCLUDE_ASM("object/objnodes", render__15cTerrainObjNode);
 #ifdef SKIP_ASM
-// 78.2%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 once as a
-// base, computes the view position between the game test and its branch, and branches on the 0x298 test the other
-// way. Retail tests the game OR the course settings (game non-null skips the second test), as written here.
-// Updates the course data for the current view.
+// Three small helpers, in line in retail; the names are descriptive.
+static inline const t4Vector* currentViewPosition(cGame* game)
+{
+    return &game->Views[game->CurrentView].View.Position;
+}
+
+static inline cGame* checkedGame(cGame* game, const t4Vector* position)
+{
+    ASSERT(position);
+    return game;
+}
+
+static inline cGame* gameOf(cApplication* app)
+{
+    ASSERT(app);
+    return app->Game;
+}
+
+// Updates the course data for the current view. As in retail, a game skips the test of the course's settings.
 void cTerrainObjNode::render()
 {
-    __typeof__(D_002852F8.getGame()->CourseConf) conf = D_002852F8.getGame()->CourseConf;
-    const t4Vector* position = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView].View.Position;
+    cApplication& app = D_002852F8;
+    cGame* game = app.Game;
+    ASSERT(&D_002852F8);
+    const t4Vector* position = currentViewPosition(game);
     float range = 30000.0f;
-    if (D_002852F8.getGame() || conf) {
-        if (D_002852F8.getGame()->NumViews < 2) {
-            range = conf->FarClip;
-        } else {
-            range = conf->SplitFarClip;
-        }
+    if (game || checkedGame(game, position)->CourseConf) {
+        cGame* now = gameOf(&D_002852F8);
+        __typeof__(now->CourseConf) conf = now->CourseConf;
+        ASSERT(conf);
+        range = now->NumViews >= 2 ? conf->SplitFarClip : conf->FarClip;
     }
     listGroupsNear(&gCourseData, *position, 4);
     clipGroups(&gCourseData, *position, range);
@@ -309,7 +323,7 @@ template <class T> inline const char* courseName(T& app, int course) { return ge
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    sprintf(path, D_002B6D10, courseName(D_002852F8, D_002852F8.getGame()->CourseIndex));
+    sprintf(path, "|data/models/%s_sky", courseName(D_002852F8, D_002852F8.getGame()->CourseIndex));
     load(path, 1, 0);
 }
 #endif
@@ -371,11 +385,11 @@ INCLUDE_ASM("object/objnodes", __14cUnknownGame34i);
 cUnknownGame34::cUnknownGame34(int count)
 {
     Count = count;
-    FILE_exists(D_002B6D28);
+    FILE_exists("data/models/flex16.mdr");
     ASSERT(count >= 0);
-    void* data = FILE_loadpack(D_002B6D28, 0x10);
+    void* data = FILE_loadpack("data/models/flex16.mdr", 0x10);
     int size = MEM_size(data); // the file's size
-    Meshes = new (D_002B6D40, 0) tFenceMesh[count];
+    Meshes = new ("FlexPanels", 0) tFenceMesh[count];
     for (int i = 0; i < count; i++) {
         Meshes[i].load(data, size);
     }

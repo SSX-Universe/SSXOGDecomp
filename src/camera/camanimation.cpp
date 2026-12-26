@@ -6,6 +6,7 @@
 #include "bx/appman.h"
 #include "camera/camera.h"
 #include "main/game.h"
+#include "sound/asyncsys.h"
 
 // The rider as these functions use it (src/ai/boarder.h is still SSX Tricky's layout).
 class cBoarder {

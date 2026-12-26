@@ -3,6 +3,7 @@
 #include "ui/overlaycolours.h"
 #include "realmem.h"
 #include "camera/camera.h"
+#include "sound/asyncsys.h"
 
 // The two halves of a camera's record as this game lays them out (descriptive names): each half keeps a pointer
 // to its own start.

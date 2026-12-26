@@ -7,6 +7,7 @@
 #include "string.h"
 #include "math/eamath.h"
 #include "math/vector.h"
+#include "sound/asyncsys.h"
 
 // A volume of space (unnamed): a box, a ball or an upright cylinder, by Type.
 struct cUnknownVolume {

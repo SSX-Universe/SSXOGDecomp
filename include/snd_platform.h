@@ -93,6 +93,7 @@ struct SNDPLATSTATE {
     /* 0x3BF8 */ volatile int mutex;
     /* 0x3BFC */ volatile int mutexowner;
     /* 0x3C00 */ volatile int mutexcount;
+    /* 0x3C04 */ char Unknown3C04[0x7C]; // zeros nothing reads, up to the next object
 };
 
 extern SNDPLATSTATE SndDrvPs2;

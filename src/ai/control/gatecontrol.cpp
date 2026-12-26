@@ -8,6 +8,7 @@
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
 #include "ai/riderplayer.h"
+#include "sound/asyncsys.h"
 
 // The AI manager's race state is at 0x24 here; src/ai/aimanager.h has it at 0x1C.
 struct tAIManagerView {

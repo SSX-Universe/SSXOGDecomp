@@ -3,10 +3,7 @@
 #ifdef SKIP_ASM
 #include <stdarg.h>
 
-extern const char D_002BE720[]; // "0123456789abcdef"
-extern const char D_002BE738[]; // "0123456789ABCDEF"
 extern const char gCharClasses[]; // the character class table: bit 2 marks a digit
-extern const char D_002C5A30[]; // "null"
 
 int libc__strlen(const char* text); // strlen
 extern "C" {
@@ -31,7 +28,7 @@ INCLUDE_ASM("realcore/std/cmn/vsprintf", REAL_vsprintf);
 extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list args)
 {
     const unsigned char* format = reinterpret_cast<const unsigned char*>(string_format);
-    const char* digits = D_002BE720;
+    const char* digits = "0123456789abcdef";
     unsigned char buffer[0x104];
     const unsigned char* text;
     unsigned char c;
@@ -198,7 +195,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list arg
         case 's':
             text = va_arg(args, const unsigned char*);
             if (text == 0) {
-                text = reinterpret_cast<const unsigned char*>(D_002C5A30);
+                text = reinterpret_cast<const unsigned char*>("null");
             }
             if (precision >= 0) {
                 for (length = 0; length < precision && text[length] != 0; length++) {
@@ -215,7 +212,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list arg
             base = 10;
             goto plain;
         case 'X':
-            digits = D_002BE738;
+            digits = "0123456789ABCDEF";
         case 'x':
             value = va_arg(args, unsigned int);
             base = 16;
@@ -235,7 +232,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list arg
                     *const_cast<unsigned char*>(--text) = digits[value % base];
                     value /= base;
                 } while (value != 0);
-                digits = D_002BE720;
+                digits = "0123456789abcdef";
                 if ((flags & PRINT_ALTERNATE) && base == 8 && *text != '0') {
                     *const_cast<unsigned char*>(--text) = '0';
                 }

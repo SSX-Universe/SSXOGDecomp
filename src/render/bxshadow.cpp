@@ -301,4 +301,6 @@ float shadowDotProduct(const t3Vector& a, const t3Vector& b)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 const int kShadowBoardCorners[4] = { 0, 1, 2, 3 };
+
+const int D_002B6EA0[6] = { 4, 8, 12, 15, 18, 0 };
 #endif

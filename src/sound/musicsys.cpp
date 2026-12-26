@@ -776,3 +776,8 @@ void musicSysFreeArray(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's uninitialised data.
+cMusicSys* gMusicSys;
+#endif

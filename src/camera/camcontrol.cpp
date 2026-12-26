@@ -9,6 +9,7 @@
 #include "ui/overlayman.h"
 #include "util/menu.h"
 #include "ui/overlaytextcolours.h"
+#include "sound/asyncsys.h"
 
 // The camera control node (RTTI name in SSX Tricky).
 class cCamControl : public cBxObjNode {
@@ -444,6 +445,8 @@ cBxCamera gReplayCamera; // the replay camera
 cBxCamera* gPlayerCameras[4] = { 0 };
 
 void* gpTrackCameraFile = 0;
+// Nothing in the program refers to this.
+int D_002C472C = 0;
 
 void* gpCommonCameraFile = 0;
 

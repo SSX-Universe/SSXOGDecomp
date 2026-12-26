@@ -225,4 +225,6 @@ extern "C" int BIG_sizeofheader(const void* data)
 
 #ifdef SKIP_ASM
 int gUnusedEntrySize = 0;
+// Nothing in the program refers to this.
+int D_002C5A04 = 0;
 #endif

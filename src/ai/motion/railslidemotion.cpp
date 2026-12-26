@@ -10,6 +10,7 @@
 #include "ai/riderplayer.h"
 #include "ai/riderscore.h"
 #include "_Unknown/tu_00257DC0.h"
+#include "sound/asyncsys.h"
 
 #ifdef SKIP_ASM
 

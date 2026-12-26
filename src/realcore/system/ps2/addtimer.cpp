@@ -42,4 +42,7 @@ extern "C" void TIMER_removetask(void (*func)(void))
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 void (*tmrsub[8])(void) = { 0 };
+
+// Nothing in the program refers to this.
+int D_002A4770[8] = { 0 };
 #endif

@@ -104,7 +104,7 @@ public:
     /* 0x4004 */ int SemaId;
     /* 0x4008 */ volatile int Read;
 };
-extern cUnknown1837F0 D_002C80C0;
+static cUnknown1837F0 D_002C80C0;
 
 // The memory card screen shown at start-up, on the stack of runMemoryCardScreen. Size 0x33C0.
 class cUnknown184250 {

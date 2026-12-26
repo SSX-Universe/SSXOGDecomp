@@ -34,8 +34,8 @@ void func_00243A00(short resetMode, short interlace, short outputMode, short fie
 void func_001712C0(cPS2GraphicsMan* graphics, int flag); // flips the pages
 extern "C" int func_00243BB8(int mode, int flag);
 void sendGifDma(void* packet, int count, int channel);
-extern unsigned long gFinishGifPacket[];
-extern unsigned long gFlipGifPacket[]; // the flip's GS packet
+static unsigned long gFinishGifPacket[14] __attribute__((aligned(16)));
+static unsigned long gFlipGifPacket[500] __attribute__((aligned(16))); // the flip's GS packet
 extern "C" short* func_00243B40(); // the readback's two GS packets
 
 // The kernel's semaphore and thread parameters, as far as they are used here.
@@ -85,8 +85,6 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
 extern tDisplayMode modes[];
 extern char D_5D8[] asm("D_5D8"); // the VU1 program that draws a strip
-extern const char D_002B70C0[];
-extern const char D_002B73B0[];
 
 
 // The bits of a float (SSX Tricky's floatBits).
@@ -314,7 +312,7 @@ INCLUDE_ASM("render/ps2graphicsman", EnumerateDisplayModes__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::EnumerateDisplayModes()
 {
-    __typeof__(D_002B70C0)& format = D_002B70C0;
+    __typeof__("%dx%dx%d (%.2fk)")& format = "%dx%dx%d (%.2fk)";
     NumDisplayModes = 6;
     DisplayModes = modes;
     for (int i = 0; i < NumDisplayModes; i++) {
@@ -2613,7 +2611,7 @@ INCLUDE_ASM("render/ps2graphicsman", InitFlareQueues__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::InitFlareQueues()
 {
-    char* buffer = new (D_002B73B0, 0) char[0x4800];
+    char* buffer = new ("Lens Zbuff Samples", 0) char[0x4800];
     FlareReadBuffer = buffer;
     char* p = buffer;
     for (int i = 0; i < 2; i++) {
@@ -3729,6 +3727,14 @@ cPS2IntC gPS2IntC = { 0 };
 // The unit's small variables.
 int gScreenWidth = 0;
 int gScreenHeight = 0;
+// Nothing in the program refers to these.
+int D_002C5A80 = 0;
+int D_002C5A84 = 2;
+int D_002C5A88 = 16;
+int D_002C5A8C = 1;
+int D_002C5A90 = 1;
+int D_002C5A94 = 10;
+int D_002C5A98 = 0;
 // The sun rays' angles.
 extern const float D_002B73C8[37] = {
     0.0f, 0.261799008f, 0.453785986f, 0.541051984f, 0.698131979f, 0.959931016f,

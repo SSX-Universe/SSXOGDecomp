@@ -462,8 +462,10 @@ void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textu
 }
 #endif
 
-extern char gTexPoolMemory[0x2000];      // room for the block sizes and the blocks
-extern tPS2TexSlot gTexSlotList[64]; // the slot list
+#ifdef SKIP_ASM
+static char gTexPoolMemory[0x2000]; // room for the block sizes and the blocks
+static tPS2TexSlot gTexSlotList[64]; // the slot list
+#endif
 
 INCLUDE_ASM("render/bxps2tex", layOutMemory__10cPS2TexManiiii);
 #ifdef SKIP_ASM

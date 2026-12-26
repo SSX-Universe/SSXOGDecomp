@@ -5,6 +5,7 @@
 #include "camera/camregion.h"
 #include "ui/overlaycolours.h"
 #include "math/matrix3.h"
+#include "sound/asyncsys.h"
 
 float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
 int func_001777D0(int which, t4Vector* position, float* angle);

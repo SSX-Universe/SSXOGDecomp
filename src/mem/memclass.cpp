@@ -5,8 +5,6 @@
 #include "realthread.h"
 
 extern int mb_default; // the default memory flags
-extern const char D_002C5A10[]; // "%s LOW"
-extern const char D_002C5A18[]; // "%s HIGH"
 extern "C" int sprintf(char* dest, const char* format, ...); // sprintf
 #endif
 
@@ -76,11 +74,11 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
     MEMBLOCK* block = reinterpret_cast<MEMBLOCK*>(
         ((reinterpret_cast<int>(reinterpret_cast<char*>(head) + (infosize + 0x50)) + 0x10 + (alignment - 1)) & -alignment) - 0x10);
     MEMBLOCK* top = reinterpret_cast<MEMBLOCK*>(reinterpret_cast<char*>(bottom) + size - (infosize + 0x30));
-    sprintf(buf, D_002C5A10, name);
+    sprintf(buf, "%s LOW", name);
     MEM_initblock(bottom, buf, sizeof(MEMCLASS), infosize, flags | 0x8000, 0, block);
     MEM_initblock(block, 0, reinterpret_cast<char*>(top) - reinterpret_cast<char*>(block) - sizeof(MEMBLOCK), infosize,
                   flags, bottom, top);
-    sprintf(buf, D_002C5A18, name);
+    sprintf(buf, "%s HIGH", name);
     MEM_initblock(top, buf, 0, infosize, flags | 0x8010, block, 0);
     memclass[classID & 0xF] = mem;
     MEM_fill(mem, 0, sizeof(MEMCLASS));

@@ -1150,6 +1150,9 @@ void gameFreeBlock(void* block)
 int kUpdateBuckets[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
 
 int kPausedUpdateBuckets[3] = { 8, 10, 12 };
+
+// Nothing in the program refers to these.
+const char* D_00285AC0[3] = { "back_00", "back_01", "jchair" };
 #endif
 
 #ifdef SKIP_ASM
@@ -1169,5 +1172,14 @@ extern const tBlockPoolDesc D_002B37C0[12] = {
     { 1, 4096 },
     { 1, 8192 },
     { 1, 16384 },
+};
+#endif
+
+#ifdef SKIP_ASM
+const tBlockPoolDesc D_002B3820[4] = {
+    { 8, 32 },
+    { 256, 1008 },
+    { 568, 1024 },
+    { 3, 24576 },
 };
 #endif

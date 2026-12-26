@@ -12,7 +12,7 @@ struct SYNCTASK {
     /* 0xC */ int running; // set during the call, so a task can call SYNCTASK_run
 };
 
-extern SYNCTASK systemtasksubs[16]; // the task table (SSX 3's systemtasksubs)
+static SYNCTASK systemtasksubs[16]; // the task table (SSX 3's systemtasksubs)
 extern int reentry;          // how many SYNCTASK_add calls are in progress (reentry)
 extern int lastsystemtask;          // the tick of the last SYNCTASK_run (lastsystemtask)
 #endif

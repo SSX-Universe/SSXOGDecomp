@@ -953,6 +953,14 @@ int opcount = 0;
 int currentfilesystem = 0;
 
 int availablefilesystems = 0;
+// Nothing in the program refers to these.
+int D_002C5A5C = 0;
+int D_002C5A60 = 0;
+int D_002C5A64 = 0;
+int D_002C5A68 = 0;
+int D_002C5A6C = 0;
+int D_002C5A70 = 0;
+int D_002C5A74 = 0;
 
 char currentdirectory[64] = { 0 };
 
@@ -962,6 +970,9 @@ FILE_FILEDEVICE gFileDevice = { 0 };
 #ifdef SKIP_ASM
 // The unit's small variables.
 int gHostReadPos = 0;
+// Nothing in the program refers to these.
+int D_002C59D4 = 0;
+int D_002C59D8 = 0;
 const char* kDiscPrefix = "cd:";
 const char* REAL_filedevice = "host0:";
 int gNoDiscFileSystem = 1;

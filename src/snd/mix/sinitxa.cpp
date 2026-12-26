@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern float gXaSampleTable[13][16]; // a 4-bit sample at each shift
+extern float gXaSampleTable[16][16]; // a 4-bit sample at each shift (0 to 12)
 
 extern "C" {
 void SFILTER_unpackxafinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
@@ -46,5 +46,9 @@ extern "C" void SNDI_initxatable(void)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-float gXaSampleTable[13][16] = { 0 };
+// The XA filters' coefficient pairs as floats: the first of each pair, then the second (SSX 3's name). Nothing in the
+// program refers to it; the decoder has its own kXaPredictors.
+float xafilterf[8] = { 0.0f, 0.9375f, 1.796875f, 1.53125f, 0.0f, 0.0f, -0.8125f, -0.859375f };
+
+float gXaSampleTable[16][16] = { 0 };
 #endif
