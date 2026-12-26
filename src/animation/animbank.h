@@ -135,7 +135,7 @@ public:
     /* 0x200 */ int HasUpdateRule;
     /* 0x204 */ int Unknown204;
     /* 0x208 */ int HoldFrame;
-    /* 0x20C */ int IsFlipped;
+    /* 0x20C */ tBool IsFlipped;
     /* 0x210 */ int HasExpireRule;
     /* 0x214 */ tUnknownClipFlags Flags; // the events passed in the last step
     /* 0x21C */ int Variant; // which of a state's variants was picked

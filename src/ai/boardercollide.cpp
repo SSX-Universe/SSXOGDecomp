@@ -631,7 +631,7 @@ void cBoarder::catchRail()
                 if (BoardKind == 2) {
                     Unknown6CF4->changeHeadingOffset(-3.1415927f);
                 } else {
-                    Unknown6CF4->IsFlipped = IsRidingFakie != 0;
+                    Unknown6CF4->IsFlipped = IsRidingFakie ? kTrue : kFalse;
                 }
             }
             RailslideMode = static_cast<eRailslideMode>(type);

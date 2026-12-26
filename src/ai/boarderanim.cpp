@@ -163,7 +163,6 @@ static inline t3Matrix rotationOf(const t4Matrix& m)
 
 INCLUDE_ASM("ai/boarderanim", initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-// 88.3%: differing rows checked against the assembly; register use differs.
 int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                                  const tRiderSequenceInfo* desc)
 {
@@ -207,13 +206,15 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
         frame = state->Anims[0]->Unknown08->Unknown10[1];
         break;
     }
-    float first = static_cast<float>(frame + offset);
+    frame += offset;
+    float first = frame;
     if (first < 0.0f) {
         state->Frames[0] = 0.0f;
     } else {
         state->Frames[0] = first;
     }
     state->FrameRateFactor = player->FrameRateFactor;
+    ASSERT(player);
     switch (desc->Flags >> 4 & 7) {
     case 1:
         state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[3];
@@ -4356,7 +4357,7 @@ void cRiderAnim::reset()
     CurrentAnimID = 0x1A6;
     FrameRateFactor = 1.0f;
     GraftingMask = 0xFFFFFFFF;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
 #endif
@@ -5244,7 +5245,7 @@ void cAnimPlayer::stopAll()
     CurrentAnimID = 0x1A6;
     FrameRateFactor = 1.0f;
     GraftingMask = 0xFFFFFFFF;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
 #endif

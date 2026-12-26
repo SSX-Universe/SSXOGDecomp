@@ -604,7 +604,7 @@ void cUnknown7E0Control::update(const tControlCmd& cmd)
         IsRidingFakie ^= 1;
         rotateOrientation(Up, 3.1415927f);
         Unknown6CF4->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
-        Unknown6CF4->IsFlipped = IsRidingFakie != 0;
+        Unknown6CF4->IsFlipped = IsRidingFakie ? kTrue : kFalse;
         Unknown6CF4->play(0x54, 0, 5);
     } else {
         func_00111E20();

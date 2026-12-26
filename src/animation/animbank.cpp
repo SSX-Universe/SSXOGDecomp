@@ -981,7 +981,7 @@ void cBoarderSequence::reset()
     HasUpdateRule = 0;
     Unknown204 = 0;
     Count = 0;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HasExpireRule = 0;
     Update = 0;
     Expire = 0;
@@ -1161,7 +1161,7 @@ void cSkelSequenceList::setFlipped(int value)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
-        state->IsFlipped = value;
+        state->IsFlipped = static_cast<tBool>(value);
     }
 }
 #endif
@@ -1433,7 +1433,7 @@ INCLUDE_ASM("animation/animbank", setFlipped__16cBoarderSequencei);
 #ifdef SKIP_ASM
 void cBoarderSequence::setFlipped(int value)
 {
-    IsFlipped = value;
+    IsFlipped = static_cast<tBool>(value);
 }
 #endif
 
