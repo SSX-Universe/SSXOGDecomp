@@ -899,8 +899,7 @@ void cGame::finishInit()
 
 INCLUDE_ASM("main/game", run__5cGame);
 #ifdef SKIP_ASM
-// 87%: checked against the assembly; the behaviour is the same; one register more is saved: the wait for the render
-// thread keeps its address
+// 96.4%: retail sets `frames` in the delay slot of the first IsLeaving test, ours after the constant
 // Runs the race until it is left.
 void cGame::run()
 {
@@ -914,8 +913,9 @@ void cGame::run()
     LastDrawTick = D_002852F8.Unknown6DC;
     D_002852F8.func_001839D0(1);
 
-    int frames = 0;
-    while (!IsLeaving) {
+    if (!IsLeaving) {
+        int frames = 0;
+        do {
         while (!IsLeaving && gPadCache.GetInputs()) {
             updateGame();
             frames++;
@@ -928,8 +928,9 @@ void cGame::run()
                 frames = 0;
             }
         }
+        } while (!IsLeaving);
     }
-    while (!D_002913B0.isRenderThreadIdle()) {
+    for (int idle = 0; !idle; idle = D_002913B0.isRenderThreadIdle()) {
     }
     clearFlareCounts(&D_002913B0);
     gpBXAudio->InGamePurge();

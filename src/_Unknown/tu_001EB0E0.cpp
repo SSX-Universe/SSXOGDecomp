@@ -244,7 +244,7 @@ int tUnknown1EB0E0::findTexture(const char* tag)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleColourPackets);
 #ifdef SKIP_ASM
-// 66%: registers and the packet-length arithmetic
+// 69%: registers and the packet-length arithmetic
 // Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
 // links; returns where the chain ends (descriptive reading).
 char* scaleColourPackets(char* start, float scale)
@@ -253,12 +253,12 @@ char* scaleColourPackets(char* start, float scale)
     int done = 0;
     unsigned long tag;
     do {
+        int count = 0;
         tag = *reinterpret_cast<unsigned long*>(data);
         int id = tagId(tag);
         int qwords = tagQwords(tag);
         ASSERT(id == 1);
         data += 0x10;
-        int count = 0;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
         const int* header = reinterpret_cast<const int*>(data + 0x30);
         for (int i = 0; i < blocks; i++) {
@@ -335,7 +335,7 @@ char* scaleStripPackets(char* start, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scalePositionPackets);
 #ifdef SKIP_ASM
-// 84%: registers, mostly in the counting loop
+// 88%: registers; retail masks the packet id before the length
 // The same for a chain whose second packet holds only positions.
 char* scalePositionPackets(char* start, float scale)
 {
@@ -343,12 +343,12 @@ char* scalePositionPackets(char* start, float scale)
     int done = 0;
     unsigned long tag;
     do {
+        int count = 0;
         tag = *reinterpret_cast<unsigned long*>(data);
         int id = tagId(tag);
         int qwords = tagQwords(tag);
         ASSERT(id == 1);
         data += 0x10;
-        int count = 0;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
         const int* header = reinterpret_cast<const int*>(data + 0x30);
         for (int i = 0; i < blocks; i++) {

@@ -1332,7 +1332,7 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
 
 INCLUDE_ASM("ui/overlayman", drawDialogue);
 #ifdef SKIP_ASM
-// 98.8%: the highlighted line's 0 is not held in a register; the loop's end differs
+// 99.5%: the longest width is converted to float in another register
 // Draws a dialogue in the middle of the screen: its box, the title and the answers, the chosen one with a bar and
 // an arrow.
 void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count, int selected,
@@ -1357,7 +1357,8 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
             widest = width;
         }
     }
-    float width = widest + 90.0f;
+    float width = widest;
+    width += 90.0f;
     overlay->UnknownC8 = height;
     overlay->UnknownC4 = width;
     float top = 240.0f - height * 0.5f;
@@ -1392,13 +1393,12 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
         y += 30.0f;
     }
     float x = left + 45.0f;
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < count; i++, y += line) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         if (i == selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
         font->textShadowed(x, y, texts[i]);
-        y += line;
     }
     D_00295E90.SetDrawLayer(layer);
 }
@@ -1406,7 +1406,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
 
 INCLUDE_ASM("ui/overlayman", drawTitledList);
 #ifdef SKIP_ASM
-// 99%: the highlighted line's 0 is not held in a register; one pair of argument loads and the loop's end differ
+// 99.5%: the two argument loads of the arrow's drawPicture are in the other order
 // Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
 extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
                               int count, int selected, int picture, float x, float y)
@@ -1456,13 +1456,12 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
         lineY += 30.0f;
     }
     float left = x + 45.0f;
-    for (int j = 0; j < count; j++) {
+    for (int j = 0; j < count; j++, lineY += line) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         if (j == selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
         font->textShadowed(left, lineY, lines[j]);
-        lineY += line;
     }
     D_00295E90.SetDrawLayer(layer);
 }
