@@ -198,14 +198,14 @@ struct tTexStateNode {
 // descriptive name: one draw state in the pool (0x68 bytes).
 struct tDrawStateNode {
     /* 0x00 */ tRenderState State;
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ int Unknown48;
+    /* 0x44 */ int ViewState; // in ViewStates, -1 for none
+    /* 0x48 */ int Window; // in Windows, -1 for none
     /* 0x4C */ tTexStateNode* TexState;
     /* 0x50 */ int SortKey;
     /* 0x54 */ unsigned long* ChainStart; // the draw call list's start
     /* 0x58 */ unsigned long* ChainEnd; // and its last tag
-    /* 0x5C */ tBool Unknown5C;
-    /* 0x60 */ tDrawStateNode* Unknown60;
+    /* 0x5C */ tBool IsLinked; // to another: it is drawn right after that one, or that one after it
+    /* 0x60 */ tDrawStateNode* Linked; // the one drawn after this
     /* 0x64 */ tDrawStateNode* Next; // the next draw state of its texture pair
 };
 
@@ -261,8 +261,8 @@ public:
     /* 0xD078 */ tTexStateNode* CurrentTexState;
     /* 0xD07C */ tBool CurrentStateValid; // 0 once Current has changed
     /* 0xD080 */ tDrawStateNode* CurrentDrawState;
-    /* 0xD084 */ int CurrentUnknown1C;
-    /* 0xD088 */ int CurrentUnknown20;
+    /* 0xD084 */ int CurrentViewState;
+    /* 0xD088 */ int CurrentWindow;
     /* 0xD08C */ unsigned int ZBufferFormat;
     /* 0xD090 */ unsigned int ZBufferPage;
     /* 0xD094 */ char UnknownFA6C[4];

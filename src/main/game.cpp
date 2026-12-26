@@ -368,10 +368,10 @@ void cGame::Init()
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
     if (patchSet >= 0) {
         gApplication.BezierMan->mLmapStart = patchSet;
-        gApplication.BezierMan->Unknown24 = 1;
+        gApplication.BezierMan->HasLightMaps = 1;
         gApplication.BezierMan->Unknown20 = 1;
     } else {
-        gApplication.BezierMan->Unknown24 = 0;
+        gApplication.BezierMan->HasLightMaps = 0;
     }
     char name[0x40];
     int i = 0;

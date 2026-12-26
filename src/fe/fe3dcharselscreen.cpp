@@ -491,8 +491,8 @@ void cFE3DCharSelScreen::addScreenEntries()
         addObject(0x12C, 8);
     }
     addScreenObjects(1, 0xFF);
-    int players = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gApplication) + 0x10);
-    if (players < 4) if (!(players < 0)) {
+    int language = gApplication.Language;
+    if (language < kLanguageJapanese) if (!(language < 0)) {
         setEntries(gCharSelEntries, Module->Player, -1);
     }
     setHelpLists(0, gCharSelHelp);

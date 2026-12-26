@@ -69,7 +69,7 @@ public:
     /* 0x018 */ float FarDist;
     /* 0x01C */ bool WireMode;
     /* 0x020 */ int Unknown20;
-    /* 0x024 */ int Unknown24;
+    /* 0x024 */ int HasLightMaps; // the course has them, from the texture mLmapStart on; nothing reads it. descriptive name
     /* 0x028 */ bool Tesselate;
     /* 0x02C */ float LightMapSize; // the tesselation
     /* 0x030 */ int mNumQueued;

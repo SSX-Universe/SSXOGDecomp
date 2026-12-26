@@ -167,10 +167,10 @@ public:
     char Unknown004[0x1C];
     tBezierMaterial* Materials; // 0x20
     char Unknown024[0x2C];
-    cPatchGroupList Unknown050; // the groups in view
+    cPatchGroupList GroupsInView;
 };
 extern cCourseData gCourseData;
-extern const int D_002B7790[4]; // the tesselation of each level of detail: 4, 4, 6, 8
+extern const int kPatchLODs[4]; // the tesselation of each level of detail: 4, 4, 6, 8
 
 // Descriptive name: math/matrix.h's transform, written one component at a time.
 static inline t4Vector transformBack(const t4Matrix& m, const t4Vector& v)
@@ -206,7 +206,7 @@ static inline t4Vector transformBack(const t4Matrix& m, const t4Vector& v)
 // ones, or the mixed one where its four edges differ.
 void renderPatches(cCourseData* course)
 {
-    cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&gApplication) + 0x6D8);
+    cPS2BezierMan* man = gApplication.BezierMan;
     int lightMaps = man->mLmapStart;
 
     float nearest = 1.0f;
@@ -224,7 +224,7 @@ void renderPatches(cCourseData* course)
     man->ClearPatches();
 
     for (int g = 0; g < 0xA2; g++) {
-        tBezierGroup* group = course->Unknown050.getGroup(g);
+        tBezierGroup* group = course->GroupsInView.getGroup(g);
         if (!group) {
             break;
         }
@@ -305,10 +305,10 @@ void renderPatches(cCourseData* course)
                         break;
                     }
                 } else {
-                    entry->Lod[0] = D_002B7790[edge0];
-                    entry->Lod[1] = D_002B7790[edge1];
-                    entry->Lod[2] = D_002B7790[edge2];
-                    entry->Lod[3] = D_002B7790[edge3];
+                    entry->Lod[0] = kPatchLODs[edge0];
+                    entry->Lod[1] = kPatchLODs[edge1];
+                    entry->Lod[2] = kPatchLODs[edge2];
+                    entry->Lod[3] = kPatchLODs[edge3];
                     entry->Type = PATCHLIST_MIXED;
                     entry->Next = man->mMixedPatches;
                     man->mMixedPatches = entry;
@@ -324,7 +324,7 @@ INCLUDE_ASM("render/ps2bezierman", __13cPS2BezierMan);
 #ifdef SKIP_ASM
 cPS2BezierMan::cPS2BezierMan()
 {
-    Unknown24 = 0;
+    HasLightMaps = 0;
     Unknown20 = 0;
     mLmapStart = 0;
     LightMapSize = 16.0f;
@@ -867,5 +867,5 @@ void bezierManFreeArray(void* block)
 #endif
 
 #ifdef SKIP_ASM
-const int D_002B7790[4] = { 4, 4, 6, 8 };
+const int kPatchLODs[4] = { 4, 4, 6, 8 };
 #endif

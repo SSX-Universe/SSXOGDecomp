@@ -260,7 +260,7 @@ int tFE3DModule::run()
     if (flags & kNext_CharCustom) {
         returnToScreen(kFEScreen_CharCustom);
     } else if (flags & kNext_TrackSelect) {
-        *reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0x14F0) = kGameModeCircuitRace;
+        gGameData.Roster.Mode = kGameModeCircuitRace;
         returnToScreen(kFEScreen_TrackSelect);
     } else {
         resetHistory();

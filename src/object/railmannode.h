@@ -151,8 +151,6 @@ tRailResource* getRailResource(cCourseRefMan* man, int id);
 
 
 // The crowd's 16 materials, one per picture of data/textures/crowd.ssh.
-extern tMaterialRecord D_0031D4B8[16];
-extern int D_0031D370;
 
 // What hits a node (SSX 3's, with the PSP names).
 

@@ -771,7 +771,7 @@ void cMemCardBootScreen::update()
     case kBootCard_ReadSettings:
         if (Card.IsReadWaiting() == 1) {
             Card.SetReadClose();
-            if (SavedOptions.Unknown758) {
+            if (SavedOptions.AutoLoad) {
                 int checksum = SavedOptions.Checksum;
                 SavedOptions.Checksum = 0;
                 if (MEM_checksum(&SavedOptions, sizeof(SavedOptions)) != checksum) {
