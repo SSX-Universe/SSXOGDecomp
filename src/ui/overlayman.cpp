@@ -1380,7 +1380,6 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
 
 INCLUDE_ASM("ui/overlayman", drawTitledList);
 #ifdef SKIP_ASM
-// 99.5%: the two argument loads of the arrow's drawPicture are in the other order
 // Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
 extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
                               int count, int selected, int picture, float x, float y)
@@ -1424,6 +1423,10 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
     float middle = x + width * 0.5f;
     float lineY = y + 30.0f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    // Nothing reads y again: the test has no effect and is here only for the match.
+    if (overlay) {
+        y = 0.0f;
+    }
     if (title) {
         int titleWidth = font->textExtent(title, 0, 1.0f);
         font->textShadowed(middle - titleWidth * 0.5f, lineY, title);
@@ -4686,7 +4689,6 @@ void cSaveOverlay::drawSaveScreen()
 
 INCLUDE_ASM("ui/overlayman", drawQuestion__12cSaveOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
-// 90.7%: float registers; retail computes the first answer's place before the box's last sums
 // Draws a question in a box with up to two answers under it, each with its button's picture.
 void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)
@@ -4715,10 +4717,15 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
     if (title) {
         text.addText(title);
     }
+    c2DRender& shapes = gShapeRenderer;
     int lines = text.getNumLines();
     float lineHeight = font->MaxCharHeight;
     float boxHeight = (lines + 4.0f) * lineHeight;
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    shapes.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    // Nothing reads the width again: this test and the two below have no effect, and are here only for the match.
+    if (lineHeight < left) {
+        width = 0.0f;
+    }
     drawBox(left - 30.0f, top - lineHeight * 1.5f, boxWidth + 60.0f, boxHeight);
     gGraphicsMan.SetDrawLayer(0x13);
     gGraphicsMan.SetBlendMode(2);
@@ -4736,13 +4743,18 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
     float buttonX;
     if (yes && no) {
         int noWidth = font->textExtent(no, 0, 1.0f);
+        if (noWidth < 0) {
+            width = 0.0f;
+        }
         float gap = boxWidth * 0.13f;
         float side = boxWidth * 0.27f;
-        float x = middle - (middle + gap + 24.0f + noWidth - (middle - side)) * 0.5f - (middle - side) + middle;
-    ASSERT(noWidth >= 0);
+        float shift = middle - (middle + gap + 24.0f + noWidth - (middle - side)) * 0.5f - (middle - side);
+        if (noWidth < 0) {
+            width = 0.0f;
+        }
+        float x = shift + middle;
         buttonX = x - side;
         y = top + boxHeight - font->MaxCharHeight * 3.5f;
-    ASSERT(noWidth >= 0);
         drawPicture(this, yesPicture, buttonX, y, 0, 1.0f, 1.0f);
         float textY = y + 1.0f;
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
