@@ -15,7 +15,7 @@ INCLUDE_ASM("camera/campath", __7CamPathPCcPPvT2);
 #ifdef SKIP_ASM
 CamPath::CamPath(const char* name, void** file, void** fallback)
 {
-    Data = static_cast<tCamPathData*>(find(name, file, fallback, 3));
+    Data = static_cast<tCamPathData*>(find(name, file, fallback, kCamRecord_Path));
 }
 #endif
 
@@ -232,18 +232,18 @@ tCamShot CamPath::update(tCamTarget* targets, int* ended)
     Position = position;
     if (Index == 0) {
         switch (EaseMode) {
-        case 0:
+        case kCamEase_Linear:
             break;
-        case 2:
+        case kCamEase_AccelDecel:
             if (Data->Count < 3) {
                 amount = hermite(0.0f, 1.0f, 0.0f, 0.0f, amount);
                 break;
             }
             // falls through
-        case 1:
+        case kCamEase_Accel:
             amount = hermite(0.0f, 1.0f, 0.0f, 1.0f, amount);
             break;
-        case 3:
+        case kCamEase_Decel:
             if (Data->Count < 3) {
                 amount = hermite(0.0f, 1.0f, 1.0f, 0.0f, amount);
             }
@@ -251,10 +251,10 @@ tCamShot CamPath::update(tCamTarget* targets, int* ended)
         }
     } else if (Index >= Data->Count - 2) {
         switch (EaseMode) {
-        case 0:
+        case kCamEase_Linear:
             break;
-        case 2:
-        case 3:
+        case kCamEase_AccelDecel:
+        case kCamEase_Decel:
             amount = hermite(0.0f, 1.0f, 1.0f, 0.0f, amount);
             break;
         }

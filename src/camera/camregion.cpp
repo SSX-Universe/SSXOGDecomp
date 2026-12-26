@@ -9,8 +9,6 @@
 #include "sound/asyncsys.h"
 
 float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
-int func_001777D0(int which, t4Vector* position, float* angle);
-t3Vector func_00102F80(const t3Vector& v, float scale); // every component times scale
 
 
 // An inline function: with the length written in place, GCC makes a 0 or 1 of the comparison first.
@@ -22,7 +20,7 @@ INCLUDE_ASM("camera/camregion", __9CamRegionPCcPPvT2);
 #ifdef SKIP_ASM
 CamRegion::CamRegion(const char* name, void** file, void** fallback)
 {
-    Data = static_cast<tCamRegionData*>(find(name, file, fallback, 4));
+    Data = static_cast<tCamRegionData*>(find(name, file, fallback, kCamRecord_Region));
 }
 #endif
 
@@ -58,11 +56,11 @@ INCLUDE_ASM("camera/camregion", isTargetInside__9CamRegionP10tCamTarget);
 // Whether the region's target is inside it, and in the state it is for.
 int CamRegion::isTargetInside(tCamTarget* targets)
 {
-    Data->Values = reinterpret_cast<tCamDataValues*>(Data);
+    Data->Place.Values = &Data->Place.OwnValues;
     t3Vector position;
-    position.Vector.X = Data->X;
-    position.Vector.Y = Data->Y;
-    position.Vector.Z = Data->Z;
+    position.Vector.X = Data->Place.OwnValues.X;
+    position.Vector.Y = Data->Place.OwnValues.Y;
+    position.Vector.Z = Data->Place.OwnValues.Z;
     if (Data->IsCylinder) {
         t3Vector offset = position - targets[Data->Target].Position;
         float half = Data->Length * 0.5f;
@@ -74,7 +72,7 @@ int CamRegion::isTargetInside(tCamTarget* targets)
             !(EA::Math::fAbs(offset.Vector.Z) <= limit)) {
             return 0;
         }
-                t3Matrix rotation;
+        t3Matrix rotation;
         rotation.setIdentity();
         rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), Data->Yaw);
         rotation.rotate(t3Vector(0.0f, 1.0f, 0.0f), Data->Pitch);
@@ -113,15 +111,15 @@ INCLUDE_ASM("camera/camregion", check__9CamRegionP10tCamTargetT1i);
 // targets a frame ago.
 int CamRegion::check(tCamTarget* targets, tCamTarget* others, int kind)
 {
-    if (kind == 0) {
+    if (kind == kCamRegion_Enter) {
         if (isTargetInside(targets) && !isTargetInside(others)) {
             return 1;
         }
-    } else if (kind == 1) {
+    } else if (kind == kCamRegion_Exit) {
         if (isTargetInside(others) && !isTargetInside(targets)) {
             return 1;
         }
-    } else if (kind == 2) {
+    } else if (kind == kCamRegion_Inside) {
         return isTargetInside(targets);
     }
     return 0;

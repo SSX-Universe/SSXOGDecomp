@@ -10,6 +10,7 @@
 
 INCLUDE_ASM("camera/camfile", getHash__FPCci);
 #ifdef SKIP_ASM
+// The hash of a name, by which the files find it. length 0 takes all of it.
 int getHash(const char* name, int length)
 {
     int left = length ? length : -1;
@@ -26,6 +27,7 @@ int getHash(const char* name, int length)
 
 INCLUDE_ASM("camera/camfile", getAddress__FPPvi);
 #ifdef SKIP_ASM
+// The address of an offset in the file.
 void* getAddress(void** file, int offset)
 {
     return static_cast<char*>(*file) + offset;
@@ -34,6 +36,8 @@ void* getAddress(void** file, int offset)
 
 INCLUDE_ASM("camera/camfile", findNode__FPPviPCci);
 #ifdef SKIP_ASM
+// The offset of the node with the name in the tree below the one at offset, or -1. The tree is not sorted by the hash
+// as far as this goes: both sides are searched.
 int findNode(void** file, int offset, const char* name, int hash)
 {
     tCamFileNode* node = static_cast<tCamFileNode*>(getAddress(file, offset));
@@ -58,6 +62,7 @@ int findNode(void** file, int offset, const char* name, int hash)
 
 INCLUDE_ASM("camera/camfile", findByName__FPPvPCc);
 #ifdef SKIP_ASM
+// The offset of the node with the name, or -1.
 int findByName(void** file, const char* name)
 {
     int root = static_cast<tCamFileHeader*>(*file)->Root;
@@ -70,6 +75,7 @@ int findByName(void** file, const char* name)
 
 INCLUDE_ASM("camera/camfile", findRecord__FPPvPCci);
 #ifdef SKIP_ASM
+// The data of the record of a kind with the name, or 0.
 void* findRecord(void** file, const char* name, int kind)
 {
     int offset = static_cast<tCamFileHeader*>(*file)->First[kind];
@@ -89,6 +95,7 @@ void* findRecord(void** file, const char* name, int kind)
 
 INCLUDE_ASM("camera/camfile", findRecordOfNode__FPPvPCcT1i);
 #ifdef SKIP_ASM
+// The data of the name's record among those with the suffix, or 0. The kind isn't checked.
 void* findRecordOfNode(void** file, const char* name, const char* suffix, int kind)
 {
     int offset = findByName(file, suffix);
@@ -111,6 +118,7 @@ void* findRecordOfNode(void** file, const char* name, const char* suffix, int ki
 
 INCLUDE_ASM("camera/camfile", getFirstRecord__FPPvi);
 #ifdef SKIP_ASM
+// The data of the kind's first record, or 0.
 void* getFirstRecord(void** file, int kind)
 {
     int offset = static_cast<tCamFileHeader*>(*file)->First[kind];
@@ -123,6 +131,7 @@ void* getFirstRecord(void** file, int kind)
 
 INCLUDE_ASM("camera/camfile", getNextRecord__FPPvPvi);
 #ifdef SKIP_ASM
+// The data of the record after the one whose data this is, or 0.
 void* getNextRecord(void** file, void* data, int kind)
 {
     int offset = static_cast<tCamFileRecord*>(data)[-1].Next;
@@ -135,6 +144,7 @@ void* getNextRecord(void** file, void* data, int kind)
 
 INCLUDE_ASM("camera/camfile", loadCameraFile);
 #ifdef SKIP_ASM
+// Loads a camera file whole.
 extern "C" void loadCameraFile(void** file, const char* name)
 {
     *file = REAL__loadfileadr_(name, 0);
@@ -143,6 +153,7 @@ extern "C" void loadCameraFile(void** file, const char* name)
 
 INCLUDE_ASM("camera/camfile", find__14cOfflineObjectPCcPPvT2i);
 #ifdef SKIP_ASM
+// The data of a record in the first file, or else in the second.
 void* cOfflineObject::find(const char* name, void** file, void** fallback, int kind)
 {
     void* data = 0;
@@ -158,6 +169,7 @@ void* cOfflineObject::find(const char* name, void** file, void** fallback, int k
 
 INCLUDE_ASM("camera/camfile", findOfNode__14cOfflineObjectPCcT1PPvT3i);
 #ifdef SKIP_ASM
+// The data of a record with the suffix in the first file or the second, or else of the one with the name alone.
 void* cOfflineObject::findOfNode(const char* name, const char* suffix, void** file, void** fallback, int kind)
 {
     void* data = 0;

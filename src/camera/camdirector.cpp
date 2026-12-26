@@ -2,17 +2,9 @@
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "realmem.h"
-#include "camera/camera.h"
+#include "camera/camdirector.h"
 #include "sound/asyncsys.h"
 
-// The camera director of a name (SSX Tricky's camera/camdirector.h; only what this file uses).
-struct tCamDirectorData;
-class CamDirector : public cOfflineObject {
-public:
-    CamDirector(const char* name, void** file, void** fallback);
-
-    /* 0x4 */ tCamDirectorData* Data;
-};
 #endif
 
 // SSX Tricky's CamDirector. Descriptive file name (the real one isn't known).
@@ -20,7 +12,7 @@ INCLUDE_ASM("camera/camdirector", __11CamDirectorPCcPPvT2);
 #ifdef SKIP_ASM
 CamDirector::CamDirector(const char* name, void** file, void** fallback)
 {
-    Data = static_cast<tCamDirectorData*>(find(name, file, fallback, 2));
+    Data = static_cast<tCamDirectorData*>(find(name, file, fallback, kCamRecord_Director));
 }
 #endif
 

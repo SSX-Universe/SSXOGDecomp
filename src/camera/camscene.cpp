@@ -11,7 +11,7 @@ INCLUDE_ASM("camera/camscene", __8CamScenePCcPPvT2);
 #ifdef SKIP_ASM
 CamScene::CamScene(const char* name, void** file, void** fallback)
 {
-    Data = static_cast<tCamSceneData*>(find(name, file, fallback, 5));
+    Data = static_cast<tCamSceneData*>(find(name, file, fallback, kCamRecord_Scene));
 }
 #endif
 

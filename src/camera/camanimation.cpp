@@ -24,7 +24,7 @@ INCLUDE_ASM("camera/camanimation", __12CamAnimationPCcPPvT2);
 #ifdef SKIP_ASM
 CamAnimation::CamAnimation(const char* name, void** file, void** fallback)
 {
-    Animations = static_cast<tCamAnimationList*>(find(name, file, fallback, 1));
+    Animations = static_cast<tCamAnimationList*>(find(name, file, fallback, kCamRecord_Anim));
 }
 #endif
 
@@ -32,17 +32,18 @@ INCLUDE_ASM("camera/camanimation", __12CamAnimationPCcT1PPvT3);
 #ifdef SKIP_ASM
 CamAnimation::CamAnimation(const char* name, const char* suffix, void** file, void** fallback)
 {
-    Animations = static_cast<tCamAnimationList*>(findOfNode(name, suffix, file, fallback, 1));
+    Animations = static_cast<tCamAnimationList*>(findOfNode(name, suffix, file, fallback, kCamRecord_Anim));
 }
 #endif
 
 INCLUDE_ASM("camera/camanimation", start__12CamAnimationibRC8t4Vectorf);
 #ifdef SKIP_ASM
-void CamAnimation::start(int rider, bool flag, const t4Vector& position, float value)
+// Starts the first animation of the list on a rider, and keeps his place for the actors that are held at one.
+void CamAnimation::start(int rider, bool isPlaced, const t4Vector& position, float angle)
 {
-    IsPlaced = static_cast<tBool>(static_cast<int>(flag));
+    IsPlaced = static_cast<tBool>(static_cast<int>(isPlaced));
     Position = position;
-    Angle = value;
+    Angle = angle;
     Index = 0;
     Rider = rider;
     cBoarder* boarder = gApplication.getGame()->getRider(rider);
@@ -60,6 +61,8 @@ void CamAnimation::start(int rider, bool flag, const t4Vector& position, float v
 
 INCLUDE_ASM("camera/camanimation", update__12CamAnimation);
 #ifdef SKIP_ASM
+// A frame: holds the rider at his place, and starts the next animation when one ends, from the first again after the
+// last.
 void CamAnimation::update()
 {
     cBoarder* boarder = gApplication.getGame()->getRider(Rider);
@@ -81,6 +84,7 @@ void CamAnimation::update()
 
 INCLUDE_ASM("camera/camanimation", isDone__12CamAnimation);
 #ifdef SKIP_ASM
+// Whether the rider's animation has ended.
 bool CamAnimation::isDone()
 {
     cBoarder* boarder = gApplication.getGame()->getRider(Rider);

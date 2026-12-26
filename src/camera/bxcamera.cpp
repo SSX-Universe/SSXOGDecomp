@@ -10,6 +10,7 @@
 #include "bx/appman.h"
 #include "bx/bxutil.h"
 #include "camera/camera.h"
+#include "camera/camdirector.h"
 #include "camera/camregion.h"
 #include "math/eamath.h"
 #include "math/matrix3.h"
@@ -42,7 +43,6 @@ extern "C" int libc__strcmp(const char* a, const char* b);
 
 float angleFromCentre(float angle, float centre);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
-void func_0015F278(void* camera, int value);
 // The riders a scene is about: the followed one, the other player and the ones placed before and after.
 extern "C" void findRidersBeside(int* first, int* second, int* before, int* after);
 // Keeps the position within the distance of the aim (tu_00160D98).
@@ -53,10 +53,7 @@ static inline t3Vector divided(const t3Vector& v, float by)
 }
 
 // The number of riders of the race, through the settings object.
-static inline int& raceCount(cGameData& table)
-{
-    return *reinterpret_cast<int*>(reinterpret_cast<char*>(&table) + 0x1278);
-}
+static inline int& raceCount(cGameData& table) { return table.Roster.NumPlayers; }
 #endif
 
 INCLUDE_ASM("camera/bxcamera", followRider__10tCamTargeti);
@@ -75,7 +72,7 @@ static inline t3vect operator!(const t3vect& v)
 static inline eMotionState getMotionState(const cBoarder* rider) { return rider->MotionState; }
 static inline const t4Vector& riderVelocity(const cBoarder* boarder)
 {
-    return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(boarder) + 0xD0);
+    return boarder->Velocity;
 }
 
 static inline t3Vector scaled(const t3vect& v, float scale)
@@ -90,10 +87,10 @@ static inline const t3Vector& toThree(const t4Vector& v)
 }
 static inline t4Vector riderPosition(const cBoarder* rider)
 {
-    const float* f = reinterpret_cast<const float*>(reinterpret_cast<const char*>(rider) + 0x75F0);
+    const float* f = reinterpret_cast<const float*>(&rider->RiderMatrix);
     return t4Vector(f[12], f[13], f[14], f[15]);
 }
-// Follows the rider (SSX Tricky's func_00173270): his position and speed, and the direction he goes in, smoothed
+// Follows the rider: his position and speed, and the direction he goes in, smoothed
 // unless restart is set.
 void tCamTarget::followRider(int restart)
 {
@@ -102,14 +99,14 @@ void tCamTarget::followRider(int restart)
             || ~static_cast<const t3vect&>(Direction) < 0.5f) {
             restart = 1;
         }
-        if (getControlState(Boarder) != 18 && getMotionState(Boarder) == MS_Wipeout) {
+        if (getControlState(Boarder) != CS_GetupFromSit && getMotionState(Boarder) == MS_Wipeout) {
             if (!restart) {
                 Direction = scaled(!static_cast<const t3vect&>(Direction), 0.99f) * ~riderVelocity(Boarder)
                             + toThree(riderVelocity(Boarder) * 0.01f);
             } else {
                 Direction = reinterpret_cast<const t3Vector&>(riderVelocity(Boarder));
             }
-        } else if (getControlState(Boarder) != 18 && getMotionState(Boarder) == MS_WipeoutRecover) {
+        } else if (getControlState(Boarder) != CS_GetupFromSit && getMotionState(Boarder) == MS_WipeoutRecover) {
             if (!restart) {
                 Direction = scaled(!static_cast<const t3vect&>(Direction), 0.95f) * ~riderVelocity(Boarder)
                             + toThree(riderVelocity(Boarder) * 0.05f);
@@ -117,7 +114,7 @@ void tCamTarget::followRider(int restart)
                 Direction = reinterpret_cast<const t3Vector&>(riderVelocity(Boarder));
             }
         } else {
-            Speed = *reinterpret_cast<float*>(reinterpret_cast<char*>(Boarder) + 0x140);
+            Heading = Boarder->Heading;
             if (~riderVelocity(Boarder) > 10.0f) {
                 if (!restart) {
                     // Turns a tenth of the way to the velocity, in pitch and then in heading.
@@ -143,7 +140,7 @@ void tCamTarget::followRider(int restart)
                     Direction = reinterpret_cast<const t3Vector&>(riderVelocity(Boarder));
                 }
             } else {
-                Direction = *reinterpret_cast<const t3Vector*>(reinterpret_cast<char*>(Boarder) + 0x110);
+                Direction = reinterpret_cast<const t3Vector&>(Boarder->Forward);
             }
         }
         t4Vector position = riderPosition(Boarder);
@@ -180,11 +177,11 @@ INCLUDE_ASM("camera/bxcamera", reset__9cBxCamera);
 // Resets the camera.
 void cBxCamera::reset()
 {
-    setMode(4);
+    setMode(kCamMode_ChaseNear);
     WipeoutAmount = 0.0f;
     Restart = 1;
     RestartTwice = 1;
-    PreviousMode = 4;
+    PreviousMode = kCamMode_ChaseNear;
     StillFrames = 0;
     HasTargets = 0;
     IgnoresRegions = 0;
@@ -215,12 +212,13 @@ void cBxCamera::reset()
 
 INCLUDE_ASM("camera/bxcamera", getSharedShot__FPc);
 #ifdef SKIP_ASM
+// Where a camera's shot is: the replay camera's instead of its own while that one is the only camera.
 char* getSharedShot(char* camera)
 {
     ASSERT(camera);
     for (;;) {
         if (!gReplayCameraOn || camera == reinterpret_cast<char*>(&gReplayCamera)) {
-            return camera + 0x41C;
+            return reinterpret_cast<char*>(&reinterpret_cast<cBxCamera*>(camera)->Shot);
         }
         camera = reinterpret_cast<char*>(&gReplayCamera);
     }
@@ -284,7 +282,7 @@ INCLUDE_ASM("camera/bxcamera", updateTargets__9cBxCamera);
 void cBxCamera::updateTargets()
 {
     int i;
-    for (i = 0; i < 14; i++) {
+    for (i = 0; i < kNumCamTargets; i++) {
         LastTargets[i] = Targets[i];
     }
     HasTargets = 1;
@@ -298,7 +296,7 @@ void cBxCamera::updateTargets()
         Targets[8].Position = reinterpret_cast<tPositionView*>(Targets[0].Boarder)->Motion.getPosition();
     }
     if (StillFrames < 2) {
-        for (i = 0; i < 14; i++) {
+        for (i = 0; i < kNumCamTargets; i++) {
             ViewTargets[i] = Targets[i];
         }
     }
@@ -329,7 +327,7 @@ void cBxCamera::moveView()
 {
     int i;
     t3Vector target = WantedShot.Position;
-    Shot.Unknown34 = CAMSHOTVALUE_0;
+    Shot.Unknown34 = kCamFalse;
     if (!Restart && !WantedShot.Restart) {
         if (WantedShot.HasPositionSmoothing && WantedShot.PositionSmoothing > 0) {
             for (i = 0; i < WantedShot.PositionSmoothing; i++) {
@@ -360,7 +358,7 @@ void cBxCamera::moveView()
         Shot.Roll += angleFromCentre(WantedShot.Roll, Shot.Roll) / 25.0f;
         Shot.FieldOfView += (WantedShot.FieldOfView - Shot.FieldOfView) / frames;
     } else {
-        WantedShot.Restart = CAMSHOTVALUE_0;
+        WantedShot.Restart = kCamFalse;
         if (WantedShot.HasTargetDirection) {
             if (angleFromCentre(WantedShot.Yaw, WantedShot.PlaceYaw) < 0.0f) {
                 WantedShot.Yaw = angleFromCentre(WantedShot.Yaw + 3.1415927f, 0.0f);
@@ -402,11 +400,11 @@ void cBxCamera::updateShot(const char* name)
         camera.getPosition()->placeShot(&WantedShot, ViewTargets, Restart);
     }
     switch (Mode) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case kCamMode_ChaseBoard:
+    case kCamMode_ChaseEyes:
+    case kCamMode_ChaseNear:
+    case kCamMode_ChaseFar:
+    case kCamMode_ChaseOver:
         camera.getLook()->aimShot(&WantedShot, ViewTargets, Restart, &SinceLanding, LeansFully, 1);
         break;
     default:
@@ -419,6 +417,8 @@ void cBxCamera::updateShot(const char* name)
 
 INCLUDE_ASM("camera/bxcamera", updateFade__9cBxCamera);
 #ifdef SKIP_ASM
+// Fades from the last picture into the new one over 0.6 seconds, or holds the last picture for as many frames as
+// holdPicture asked for.
 void cBxCamera::updateFade()
 {
     if (gFadeRunning) {
@@ -442,6 +442,7 @@ void cBxCamera::updateFade()
 
 INCLUDE_ASM("camera/bxcamera", startFade__Fv);
 #ifdef SKIP_ASM
+// Starts a fade from the last picture.
 void startFade()
 {
     gFadeTime = 0.0f;
@@ -451,6 +452,7 @@ void startFade()
 
 INCLUDE_ASM("camera/bxcamera", holdPicture);
 #ifdef SKIP_ASM
+// Keeps the last picture on the screen for ten frames.
 extern "C" void holdPicture()
 {
     gHoldFrames = 10;
@@ -459,6 +461,7 @@ extern "C" void holdPicture()
 
 INCLUDE_ASM("camera/bxcamera", finishShot__9cBxCameraR9CamCamera);
 #ifdef SKIP_ASM
+// Takes the near plane from the camera's record and brings the fade up to date.
 void cBxCamera::finishShot(CamCamera& camera)
 {
     Shot.NearPlane = camera.Data->NearPlane;
@@ -468,6 +471,7 @@ void cBxCamera::finishShot(CamCamera& camera)
 
 INCLUDE_ASM("camera/bxcamera", useCameraIfFree__9cBxCameraPCc);
 #ifdef SKIP_ASM
+// Uses the camera of the name unless a script or a path is in charge.
 void cBxCamera::useCameraIfFree(const char* name)
 {
     if (!IsScripted && !IsOnPath) {
@@ -523,7 +527,7 @@ void cBxCamera::blendCameras(const char* from, const char* to, float amount)
     WantedShot.Pitch = first.Pitch + angleFromCentre(second.Pitch, first.Pitch) * amount;
     WantedShot.Roll = first.Roll + angleFromCentre(second.Roll, first.Roll) * amount;
     WantedShot.FieldOfView = first.FieldOfView + (second.FieldOfView - first.FieldOfView) * amount;
-    WantedShot.HasTargetDirection = CAMSHOTVALUE_0;
+    WantedShot.HasTargetDirection = kCamFalse;
     moveView();
     finishShot(firstCamera);
 }
@@ -531,7 +535,9 @@ void cBxCamera::blendCameras(const char* from, const char* to, float amount)
 
 INCLUDE_ASM("camera/bxcamera", blendValues__9cBxCameraPCcT1fi);
 #ifdef SKIP_ASM
-void cBxCamera::blendValues(const char* from, const char* to, float amount, int arg)
+// Moves the pole of one camera to that of another: its two angles, its length and what the camera looks at. far turns
+// it the long way round. The record of the "replay cam" holds the mixed values.
+void cBxCamera::blendValues(const char* from, const char* to, float amount, int far)
 {
     CamCamera first(from, &gpTrackCameraFile, &gpCommonCameraFile);
     CamCamera second(to, &gpTrackCameraFile, &gpCommonCameraFile);
@@ -545,7 +551,7 @@ void cBxCamera::blendValues(const char* from, const char* to, float amount, int 
     *look->Values = *first.getLook()->Values;
 
     float turn = angleFromCentre(secondData->Values->Yaw, firstData->Values->Yaw);
-    if (arg) {
+    if (far) {
         if (turn < 0.0f) {
             turn += 6.2831855f;
         } else {
@@ -577,8 +583,8 @@ void cBxCamera::blendValues(const char* from, const char* to, float amount, int 
 INCLUDE_ASM("camera/bxcamera", blendTimed__9cBxCameraPCcT1fffiii);
 #ifdef SKIP_ASM
 // Plays a blend from one camera to another between two times of the script.
-void cBxCamera::blendTimed(const char* from, const char* to, float start, float time, float end, int type,
-                              int flag, int arg)
+void cBxCamera::blendTimed(const char* from, const char* to, float start, float time, float end, int ease,
+                           int onPole, int far)
 {
     if (time < start) {
         time = start;
@@ -586,24 +592,24 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
         time = end;
     }
     float amount = (time - start) / (end - start);
-    switch (type) {
-    case 0:
+    switch (ease) {
+    case kCamEase_Linear:
         break;
-    case 1:
+    case kCamEase_Accel:
         amount = hermite(0.0f, 1.0f, 0.0f, 1.0f, amount);
         break;
-    case 2:
+    case kCamEase_AccelDecel:
         amount = hermite(0.0f, 1.0f, 0.0f, 0.0f, amount);
         break;
-    case 3:
+    case kCamEase_Decel:
         amount = hermite(0.0f, 1.0f, 1.0f, 0.0f, amount);
         break;
     }
     if (1.0f < amount) {
         amount = 1.0f;
     }
-    if (flag) {
-        blendValues(from, to, amount, arg);
+    if (onPole) {
+        blendValues(from, to, amount, far);
     } else {
         blendCameras(from, to, amount);
     }
@@ -616,19 +622,20 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
 INCLUDE_ASM("camera/bxcamera", startPath__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
 // Follows the camera path of the name.
-void cBxCamera::startPath(const char* name, float value, int arg)
+void cBxCamera::startPath(const char* name, float speed, int ease)
 {
     IsOnPath = 1;
     CamPath path(name, &gpTrackCameraFile, &gpCommonCameraFile);
     CamPath* state = &(Path = path);
     state->start(Targets);
-    state->Speed = value;
-    state->EaseMode = arg;
+    state->Speed = speed;
+    state->EaseMode = ease;
 }
 #endif
 
 INCLUDE_ASM("camera/bxcamera", stopPath__9cBxCamera);
 #ifdef SKIP_ASM
+// Leaves the camera path.
 void cBxCamera::stopPath()
 {
     if (IsOnPath == 1) {
@@ -675,6 +682,7 @@ void cBxCamera::startScript(const char* name)
 
 INCLUDE_ASM("camera/bxcamera", isScriptPlaying);
 #ifdef SKIP_ASM
+// Whether a camera script is in charge; one that only waits does not count.
 extern "C" int isScriptPlaying(cBxCamera* camera)
 {
     if (camera->IsScripted == 1 && camera->IsWaiting == 1 && camera->IsHolding == 1) {
@@ -686,6 +694,7 @@ extern "C" int isScriptPlaying(cBxCamera* camera)
 
 INCLUDE_ASM("camera/bxcamera", setScript__9cBxCameraPCc);
 #ifdef SKIP_ASM
+// Goes to the beginning of the script of the name.
 void cBxCamera::setScript(const char* name)
 {
     Script.Time = 0.0f;
@@ -716,26 +725,6 @@ extern "C" void stopScript(cBxCamera* camera)
 
 INCLUDE_ASM("camera/bxcamera", updateScript__9cBxCamera);
 #ifdef SKIP_ASM
-// One step of a camera script (descriptive names).
-struct tCamDirectorCue {
-    char Name[16]; // of a camera, a script or a scene
-    int Type;
-    int EaseMode;
-    float Speed;
-    float Chance;
-    float Start; // in seconds from the script's start
-    float End;
-};
-struct tCamDirectorData {
-    tCamDirectorCue Cues[20];
-    int Count;
-};
-// SSX Tricky's CamDirector (camera/camdirector).
-class CamDirector : public cOfflineObject {
-public:
-    CamDirector(const char* name, void** file, void** fallback);
-    tCamDirectorData* Data;
-};
 
 // Moves the camera's script on by a frame and does what its cues say. A script that has ended goes back to the one
 // that called it.
@@ -753,7 +742,7 @@ void cBxCamera::updateScript()
     bool moved = false;
     while (director.Data->Cues[index].Start < now) {
         switch (director.Data->Cues[index].Type) {
-        case 0:
+        case kCamCue_Cut:
             if (moved || (index == 0 && time == 0.0f)) {
                 if (libc__strcmp(Name, director.Data->Cues[index].Name)) {
                     restartView(this);
@@ -761,39 +750,39 @@ void cBxCamera::updateScript()
             }
             useCamera(director.Data->Cues[index].Name);
             break;
-        case 1:
+        case kCamCue_Blend:
             blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, now,
                           director.Data->Cues[index].End, director.Data->Cues[index].EaseMode, 0, 0);
             break;
-        case 2:
+        case kCamCue_PoleBlendNear:
             blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, now,
                           director.Data->Cues[index].End, director.Data->Cues[index].EaseMode, 1, 0);
             break;
-        case 3:
+        case kCamCue_PoleBlendFar:
             blendTimed(Name, director.Data->Cues[index].Name, director.Data->Cues[index].Start, now,
                           director.Data->Cues[index].End, director.Data->Cues[index].EaseMode, 1, 1);
             break;
-        case 4:
+        case kCamCue_Path:
             if (moved || (index == 0 && time == 0.0f)) {
                 startPath(director.Data->Cues[index].Name, director.Data->Cues[index].Speed,
                               director.Data->Cues[index].EaseMode);
                 return;
             }
             break;
-        case 5:
-            setMode(4);
+        case kCamCue_ChaseNear:
+            setMode(kCamMode_ChaseNear);
             break;
-        case 6:
-            setMode(5);
+        case kCamCue_ChaseFar:
+            setMode(kCamMode_ChaseFar);
             break;
-        case 10:
+        case kCamCue_Goto:
             if (BXrand() % 100 < fabsf(director.Data->Cues[index].Chance)) {
                 setScript(director.Data->Cues[index].Name);
                 updateScript();
                 return;
             }
             break;
-        case 11:
+        case kCamCue_Gosub:
             if (NumCallers < 16) {
                 Callers[NumCallers++] = Script;
                 setScript(director.Data->Cues[index].Name);
@@ -802,70 +791,70 @@ void cBxCamera::updateScript()
             }
             stopScript(this);
             return;
-        case 7:
+        case kCamCue_Wait:
             IsWaiting = 1;
             IsHolding = 1;
             useCamera(Name);
             return;
-        case 8:
+        case kCamCue_LockCam:
             KeepsCamera = 1;
             break;
-        case 9:
+        case kCamCue_UnlockCam:
             KeepsCamera = 0;
             break;
-        case 13:
+        case kCamCue_Snap:
             restartView(this);
             break;
-        case 14:
+        case kCamCue_PlayScene:
             startScene(&director.Data->Cues[index]);
             break;
-        case 15:
+        case kCamCue_StopScene:
             stopScene();
             break;
-        case 12:
+        case kCamCue_Pause:
             if (!KeepsCamera) {
                 useCamera(Name);
             }
             break;
-        case 24:
+        case kCamCue_LoopDLoopOn:
             LeansFully = 1;
             break;
-        case 25:
+        case kCamCue_LoopDLoopOff:
             LeansFully = 0;
             break;
-        case 32:
+        case kCamCue_ExitWithoutSnap:
             IsScripted = kFalse;
             stopScript(this);
             return;
-        case 30:
+        case kCamCue_DisableRegions:
             IgnoresRegions = 1;
             break;
-        case 31:
-            if (!Resources[0].isDone()) {
+        case kCamCue_WaitForActor1:
+            if (!ActorAnims[0].isDone()) {
                 IsHolding = 0;
                 IsWaiting = 1;
                 useCamera(Name);
                 return;
             }
             break;
-        case 27:
+        case kCamCue_ExitOnFinalLap:
             if (Targets[0].Boarder
-                && !*reinterpret_cast<int*>(reinterpret_cast<char*>(Targets[0].Boarder) + 0xA0)) {
+                && !Targets[0].Boarder->LapsLeft) {
                 stopScript(this);
                 return;
             }
             break;
-        case 17:
+        case kCamCue_EndSpeech:
             gpBXAudio->EndPreraceAmbience();
             break;
-        case 18:
+        case kCamCue_BeginSpeech:
             gpBXAudio->StartPreraceAmbience();
             break;
-        case 22:
+        case kCamCue_UnusedValue:
             UnusedValue = director.Data->Cues[index].Chance;
             HasUnusedValue = 1;
             break;
-        case 23:
+        case kCamCue_Crossfade:
             gFadeRunning = 1;
             gUnusedFadeValue = 0.5f;
             gFadeTime = 0.0f;
@@ -909,7 +898,7 @@ INCLUDE_ASM("camera/bxcamera", findRidersBeside);
 #ifdef SKIP_ASM
 static inline t3Vector riderForward(const cBoarder* rider)
 {
-    return *reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(rider) + 0x110);
+    return reinterpret_cast<const t3Vector&>(rider->Forward);
 }
 static inline float dotInline(const t3vect& a, const t3vect& b)
 {
@@ -937,10 +926,10 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
     *before = -1;
     *after = -1;
     for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->getRider(i)) + 0x24) == 0) {
+        if (gApplication.getGame()->getRider(i)->ViewIndex == 0) {
             *first = i;
         }
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->getRider(i)) + 0x24) == 1) {
+        if (gApplication.getGame()->getRider(i)->ViewIndex == 1) {
             *second = i;
         }
     }
@@ -1007,13 +996,13 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
     for (i = 0; i < 8; i++) {
         if (scene.isUsed(i)) {
             int who = scene.getWho(i);
-            if (who == 0) {
+            if (who == kCamActor_Primary) {
                 used[me] = 1;
-            } else if (who == 10 && second != -1) {
+            } else if (who == kCamActor_Secondary && second != -1) {
                 used[second] = 1;
-            } else if (who == 11 && before != -1) {
+            } else if (who == kCamActor_LeftOfPrimary && before != -1) {
                 used[before] = 1;
-            } else if (who == 12 && after != -1) {
+            } else if (who == kCamActor_RightOfPrimary && after != -1) {
                 used[after] = 1;
             }
         }
@@ -1031,31 +1020,31 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
             int rider = -1;
             int found;
             switch (scene.getWho(i)) {
-            case 0:
+            case kCamActor_Primary:
                 found = first;
                 if (found != -1) {
                     rider = found;
                 }
                 break;
-            case 10:
+            case kCamActor_Secondary:
                 found = second;
                 if (found != -1) {
                     rider = found;
                 }
                 break;
-            case 11:
+            case kCamActor_LeftOfPrimary:
                 found = before;
                 if (found != -1) {
                     rider = found;
                 }
                 break;
-            case 12:
+            case kCamActor_RightOfPrimary:
                 found = after;
                 if (found != -1) {
                     rider = found;
                 }
                 break;
-            case 13:
+            case kCamActor_Extra:
                 if (others[next] != -1) {
                     rider = others[next++];
                 }
@@ -1063,10 +1052,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
             }
             if (rider != -1) {
                 const char* suffix = 0;
-                switch (*reinterpret_cast<int*>(
-                            *reinterpret_cast<char**>(
-                                    reinterpret_cast<char*>(gApplication.getGame()->getRider(rider)) + 0x394) +
-                            0x40)) {
+                switch (static_cast<int>(gApplication.getGame()->getRider(rider)->Entry->HeadModelId)) {
                 case 3:
                 case 11:
                     suffix = "mac";
@@ -1101,9 +1087,9 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                     break;
                 }
                 if (suffix) {
-                    Resources[i] = CamAnimation(scene.getName(i), suffix, &gpTrackCameraFile, &gpCommonCameraFile);
+                    ActorAnims[i] = CamAnimation(scene.getName(i), suffix, &gpTrackCameraFile, &gpCommonCameraFile);
                 } else {
-                    Resources[i] = CamAnimation(scene.getName(i), &gpTrackCameraFile, &gpCommonCameraFile);
+                    ActorAnims[i] = CamAnimation(scene.getName(i), &gpTrackCameraFile, &gpCommonCameraFile);
                 }
                 t4Vector position = t4Vector(scene.getPosition(i), 1.0f);
                 float angle = scene.getAngle(i);
@@ -1112,12 +1098,12 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                     gApplication.getGame()->getRider(rider)->putAt(position, still, angle, 0.0f, 1);
                 }
                 t4Vector place = position;
-                Resources[i].start(rider, scene.isPlaced(i), place, angle);
+                ActorAnims[i].start(rider, scene.isPlaced(i), place, angle);
             } else {
-                (Resources + i)->IsPlaying = kFalse;
+                (ActorAnims + i)->IsPlaying = kFalse;
             }
         } else {
-            (Resources + i)->IsPlaying = kFalse;
+            (ActorAnims + i)->IsPlaying = kFalse;
         }
     }
 }
@@ -1130,7 +1116,7 @@ void cBxCamera::stopScene()
 {
     if (HasScene) {
         for (int i = 0; i < 8; i++) {
-            if ((*(Resources + i)).IsPlaying) {
+            if ((*(ActorAnims + i)).IsPlaying) {
                 int& count = raceCount(gGameData);
                 for (int j = 0; j < count; j++) {
                     cBoarder* rider = gApplication.getGame()->getRider(j);
@@ -1141,7 +1127,7 @@ void cBxCamera::stopScene()
                         rider->HairAnim->reset();
                     }
                 }
-                (*(Resources + i)).IsPlaying = kFalse;
+                (*(ActorAnims + i)).IsPlaying = kFalse;
             }
         }
         HasScene = 0;
@@ -1151,11 +1137,12 @@ void cBxCamera::stopScene()
 
 INCLUDE_ASM("camera/bxcamera", updateScene__9cBxCamera);
 #ifdef SKIP_ASM
+// A frame of the scene: moves its actors' animations on.
 void cBxCamera::updateScene()
 {
     if (HasScene) {
         for (int i = 0; i < 8; i++) {
-            CamAnimation& resource = Resources[i];
+            CamAnimation& resource = ActorAnims[i];
             if (resource.IsPlaying) {
                 resource.update();
             }
@@ -1166,38 +1153,18 @@ void cBxCamera::updateScene()
 
 INCLUDE_ASM("camera/bxcamera", update__9cBxCamera);
 #ifdef SKIP_ASM
-// What a region record of a camera file holds (descriptive names; this unit's view of it).
-// A region's record with EA's words for its members (OBJECTTYPE "Region" in the track's .CAM file).
-struct tCamRegionRecord {
-    char Unknown000[0x11C];
-    char EnterScript[0xF];  // 0x11C: the camera script each of the three starts
-    char ExitScript[0xF];   // 0x12B
-    char InsideScript[0xF]; // 0x13A
-    char Unknown149[0x7];
-    int Target;           // 0x150: Primary_Ref
-    int ExitOnOff;        // 0x154
-    int EnterOnOff;       // 0x158
-    int InsideOnOff;      // 0x15C
-    int GameplayOnOff;    // 0x160: works in the race
-    int ReplayOnOff;      // 0x164: works in a replay
-    int AfterFinishOnOff; // 0x168: only for a rider who has finished
-    int NotFinalLapOnOff; // 0x16C: not in the last lap
-};
 // A camera for a mode of the camera.
 struct tCamModeName {
     int Mode;
     const char* Name;
 };
-extern tCamModeName kCameraModeNames[]; // ends with mode 13
+extern tCamModeName kCameraModeNames[]; // ends with kNumCamModes
 extern char* gpBxCamera;
 void* getFirstRecord(void** file, int kind);               // the file's first record of the kind
 void* getNextRecord(void** file, void* record, int kind); // the one after it
 
 // Descriptive names, all of these.
-static inline tCamRegionRecord* getRecord(const CamRegion& region)
-{
-    return reinterpret_cast<tCamRegionRecord*>(region.Data);
-}
+static inline tCamRegionData* getRecord(const CamRegion& region) { return region.Data; }
 static inline bool hasFinished(const cBoarder* boarder) { return boarder->FinishTime >= 0; }
 static inline bool isLive(const cReplay* replay) { return replay->State != 3 && !replay->isEndOfPlayback(); }
 
@@ -1214,7 +1181,7 @@ void cBxCamera::update()
         do {
             i++;
             void** file = i == 1 ? &gpTrackCameraFile : &gpCommonCameraFile;
-            void* record = getFirstRecord(file, 4);
+            void* record = getFirstRecord(file, kCamRecord_Region);
             while (record) {
                 CamRegion region(reinterpret_cast<tCamRegionData*>(record));
                 if ((!single && getRecord(region)->GameplayOnOff == 1) || (single == 1 && Mode == kCamMode_Replay && getRecord(region)->ReplayOnOff == single)) {
@@ -1229,15 +1196,15 @@ void cBxCamera::update()
                         }
                     }
                     if (!skip) {
-                        if (getRecord(region)->EnterOnOff && region.check(Targets, LastTargets, 0)) {
+                        if (getRecord(region)->EnterOnOff && region.check(Targets, LastTargets, kCamRegion_Enter)) {
                             startScript(getRecord(region)->EnterScript);
                             break;
                         }
-                        if (getRecord(region)->ExitOnOff && region.check(Targets, LastTargets, 1)) {
+                        if (getRecord(region)->ExitOnOff && region.check(Targets, LastTargets, kCamRegion_Exit)) {
                             startScript(getRecord(region)->ExitScript);
                             break;
                         }
-                        if (getRecord(region)->InsideOnOff && !isScriptPlaying(this) && region.check(Targets, LastTargets, 2)) {
+                        if (getRecord(region)->InsideOnOff && !isScriptPlaying(this) && region.check(Targets, LastTargets, kCamRegion_Inside)) {
                             if (!IsScripted || libc__strcmp(getRecord(region)->InsideScript, Script.Name)) {
                                 startScript(getRecord(region)->InsideScript);
                             }
@@ -1245,7 +1212,7 @@ void cBxCamera::update()
                         }
                     }
                 }
-                record = getNextRecord(file, record, 4);
+                record = getNextRecord(file, record, kCamRecord_Region);
             }
         } while (i < 2);
     }
@@ -1329,7 +1296,7 @@ INCLUDE_ASM("camera/bxcamera", changeMode__9cBxCamera);
 void cBxCamera::changeMode()
 {
     if (!IsScripted && Mode != kCamMode_ChaseReverse) {
-        if (++Mode >= 7) {
+        if (++Mode > kCamMode_ChaseOver) {
             Mode = kCamMode_ChaseBoard;
         }
         if (Mode == kCamMode_ChaseEyes) {
@@ -1342,6 +1309,7 @@ void cBxCamera::changeMode()
 
 INCLUDE_ASM("camera/bxcamera", setMode__9cBxCamerai);
 #ifdef SKIP_ASM
+// Changes the camera mode; the view jumps there.
 void cBxCamera::setMode(int mode)
 {
     if (mode != Mode) {
@@ -1385,6 +1353,7 @@ INCLUDE_ASM("camera/bxcamera", func_0015F248);
 
 INCLUDE_ASM("camera/bxcamera", isWaiting__9cBxCamera);
 #ifdef SKIP_ASM
+// Whether the script waits for something (kCamCue_Wait and kCamCue_WaitForActor1).
 int cBxCamera::isWaiting()
 {
     return IsWaiting;
@@ -1393,6 +1362,8 @@ int cBxCamera::isWaiting()
 
 INCLUDE_ASM("camera/bxcamera", restartView);
 #ifdef SKIP_ASM
+// Makes the view jump to the camera in the next two frames instead of moving there, and tells the sound code of the
+// cut.
 extern "C" void restartView(cBxCamera* camera)
 {
     camera->Restart = 1;
@@ -1478,7 +1449,7 @@ cBxCamera gBxCamera; // the file's own camera
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-// The camera modes by name; mode 13 ends the list.
+// The camera modes by name; kNumCamModes ends the list.
 tCamModeName kCameraModeNames[8] = {
     { kCamMode_ChaseReverse, "chase reverse" }, { kCamMode_ChaseBoard, "chase board" }, { kCamMode_ChaseEyes, "chase eyes" }, { kCamMode_ChaseNear, "chase near" }, { kCamMode_ChaseFar, "chase far" },
     { kCamMode_ChaseOver, "chase over" }, { kCamMode_ReplayStart, "replay start" }, { kNumCamModes, "" },

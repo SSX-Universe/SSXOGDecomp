@@ -6,6 +6,7 @@
 #include "bx/bxobjnode.h"
 #include "camera/camera.h"
 #include "main/game.h"
+#include "main/gametable.h"
 #include "ui/overlayman.h"
 #include "util/menu.h"
 #include "ui/overlaytextcolours.h"
@@ -30,7 +31,7 @@ static inline int riderCount()
     return reinterpret_cast<tCamRidersView*>(gApplication.getGame()->AI)->Count;
 }
 
-// A name for each camera mode, ended by mode 13.
+// A name for each camera mode, ended by kNumCamModes.
 struct tCameraModeName {
     int Mode;
     const char* Name;
@@ -48,7 +49,7 @@ extern int gNumPlayerCameras; // the players' cameras
 extern cBxCamera* gPlayerCameras[];
 extern CamAnimation gUnusedCamAnimations[8]; // of the riders a camera scene places
 extern cBxCamera gReplayCamera; // the replay camera
-extern char gRoster[];
+extern tRaceRoster gRoster;
 extern cMenuSys gMenuSystem;
 
 extern "C" {
@@ -59,20 +60,21 @@ void loadCameraFile(void** file, const char* name);
 void loadPendingCameraFiles();
 void loadCameraFiles();
 void setReplayCameraMode(int mode);
-void getReplayCamera(float* a, float* b, float* c, float* d, int* rider);
-void setReplayCamera(float a, float b, float c, float d, int rider, int update);
+void getReplayCamera(float* yaw, float* pitch, float* distance, float* fieldOfView, int* rider);
+void setReplayCamera(float yaw, float pitch, float distance, float fieldOfView, int rider, int update);
 float angleFromCentre(float angle, float centre);
 #endif
 
 INCLUDE_ASM("camera/camcontrol", __11cCamControli);
 #ifdef SKIP_ASM
+// Sets the cameras up for a race and loads the camera files.
 cCamControl::cCamControl(int bucket) : cBxObjNode(bucket)
 {
     gReplayCamera.reset();
     gNumPlayerCameras = 0;
     gCameraFilesPending = 1;
     loadPendingCameraFiles();
-    gReplayCameraMode = 7;
+    gReplayCameraMode = kCamMode_Replay;
     gReplayCameraOn = 0;
     gReplayCameraRider = 0;
 }
@@ -80,6 +82,7 @@ cCamControl::cCamControl(int bucket) : cBxObjNode(bucket)
 
 INCLUDE_ASM("camera/camcontrol", _$_11cCamControl);
 #ifdef SKIP_ASM
+// Frees the camera files.
 cCamControl::~cCamControl()
 {
     freeCameraFile(&gpTrackCameraFile);
@@ -89,6 +92,7 @@ cCamControl::~cCamControl()
 
 INCLUDE_ASM("camera/camcontrol", addPlayerCamera__FPvT0);
 #ifdef SKIP_ASM
+// Adds a player's camera to the list that is updated.
 void addPlayerCamera(void*, void* object)
 {
     int n = gNumPlayerCameras;
@@ -99,6 +103,7 @@ void addPlayerCamera(void*, void* object)
 
 INCLUDE_ASM("camera/camcontrol", loadPendingCameraFiles__Fv);
 #ifdef SKIP_ASM
+// Loads the camera files if that has not been done yet.
 void loadPendingCameraFiles()
 {
     if (gCameraFilesPending == 1) {
@@ -114,33 +119,33 @@ INCLUDE_ASM("camera/camcontrol", loadCameraFiles__Fv);
 void loadCameraFiles()
 {
     const char* name = 0;
-    switch (*reinterpret_cast<int*>(gRoster + 0x274)) {
-    case 0:
+    switch (gRoster.Track) {
+    case kVenueSnowdream:
         name = "data/camera/snowdrea.cm2";
         break;
-    case 1:
+    case kVenueMesablanca:
         name = "data/camera/mesablan.cm2";
         break;
-    case 5:
+    case kVenueElysiumAlps:
         name = "data/camera/elysium.cm2";
         break;
-    case 4:
+    case kVenueTokyoMegaplex:
         name = "data/camera/tokyo.cm2";
         break;
-    case 6:
+    case kVenueAlohaIceJam:
         name = "data/camera/aloha.cm2";
         break;
-    case 9:
+    case kVenueUntracked:
         name = "data/camera/untracke.cm2";
         break;
-    case 8:
+    case kVenueMerquryCity:
         name = "data/camera/merqury.cm2";
         break;
-    case 3:
-    case 7:
+    case kVenuePipedream:
+    case kVenueBigAirDome:
         name = "data/camera/pipedrea.cm2";
         break;
-    case 10:
+    case kVenueWarmUp:
         name = "data/camera/circuitl.cm2";
         break;
     }
@@ -155,6 +160,7 @@ void loadCameraFiles()
 
 INCLUDE_ASM("camera/camcontrol", update__11cCamControl);
 #ifdef SKIP_ASM
+// A frame of the replay camera or of the players', unless a menu is open or the game is paused.
 void cCamControl::update()
 {
     loadPendingCameraFiles();
@@ -174,6 +180,7 @@ void cCamControl::update()
 
 INCLUDE_ASM("camera/camcontrol", startReplayCamera__Fi);
 #ifdef SKIP_ASM
+// Turns the replay camera on or off. It starts with the rider that the first player's camera follows.
 void startReplayCamera(int on)
 {
     gReplayCameraOn = on;
@@ -188,21 +195,22 @@ void startReplayCamera(int on)
             }
         }
         setReplayCamera(0.0f, 0.0f, 10.0f, 1.0f, followed, 0);
-        setReplayCameraMode(7);
+        setReplayCameraMode(kCamMode_Replay);
     }
 }
 #endif
 
 INCLUDE_ASM("camera/camcontrol", nextReplayCamera__Fi);
 #ifdef SKIP_ASM
+// The next of the modes 1 to 8, without the one from the eyes.
 void nextReplayCamera(int)
 {
     gReplayCameraMode++;
-    if (gReplayCameraMode >= 9) {
-        gReplayCameraMode = 1;
+    if (gReplayCameraMode > kCamMode_ReplayStart) {
+        gReplayCameraMode = kCamMode_ChaseReverse;
     }
-    if (gReplayCameraMode == 3) {
-        gReplayCameraMode = 4;
+    if (gReplayCameraMode == kCamMode_ChaseEyes) {
+        gReplayCameraMode = kCamMode_ChaseNear;
     }
     setReplayCameraMode(gReplayCameraMode);
 }
@@ -218,10 +226,12 @@ int getReplayCameraMode()
 
 INCLUDE_ASM("camera/camcontrol", setReplayCameraMode__Fi);
 #ifdef SKIP_ASM
+// Sets the replay camera's mode, and copies the camera of that mode to the "replay cam", which moveReplayCamera can
+// turn.
 void setReplayCameraMode(int mode)
 {
-    if (mode < 1 || mode > 8) {
-        mode = 7;
+    if (mode < kCamMode_ChaseReverse || mode > kCamMode_ReplayStart) {
+        mode = kCamMode_Replay;
     }
     gReplayCameraMode = mode;
     gReplayCamera.setMode(mode);
@@ -242,6 +252,7 @@ void setReplayCameraMode(int mode)
 
 INCLUDE_ASM("camera/camcontrol", func_0015FAD8__Fv);
 #ifdef SKIP_ASM
+// Empty, and nothing calls it.
 void func_0015FAD8()
 {
 }
@@ -250,48 +261,50 @@ void func_0015FAD8()
 INCLUDE_ASM("camera/camcontrol", getReplayCamera__FPfT0T0T0Pi);
 #ifdef SKIP_ASM
 // The replay camera's values and the rider it follows.
-void getReplayCamera(float* a, float* b, float* c, float* d, int* rider)
+void getReplayCamera(float* yaw, float* pitch, float* distance, float* fieldOfView, int* rider)
 {
     CamCamera camera("replay cam", &gpTrackCameraFile, &gpCommonCameraFile);
     tCamData* data = camera.getPosition();
     tCamLook* look = camera.getLook();
-    *a = data->Values->Yaw;
+    *yaw = data->Values->Yaw;
     *rider = gReplayCameraRider;
-    *b = data->Values->Pitch;
-    *c = data->Values->Distance;
-    *d = look->Values->FieldOfView;
+    *pitch = data->Values->Pitch;
+    *distance = data->Values->Distance;
+    *fieldOfView = look->Values->FieldOfView;
 }
 #endif
 
 INCLUDE_ASM("camera/camcontrol", setReplayCamera__Fffffii);
 #ifdef SKIP_ASM
-void setReplayCamera(float a, float b, float c, float d, int rider, int update)
+// Sets the replay camera, within limits: the pitch 1 radian either way, 2 to 12 metres from the rider and a field of
+// view of 0.5 to 1.9, wider the closer it is.
+void setReplayCamera(float yaw, float pitch, float distance, float fieldOfView, int rider, int update)
 {
     CamCamera camera("replay cam", &gpTrackCameraFile, &gpCommonCameraFile);
     tCamData* data = camera.getPosition();
     tCamLook* look = camera.getLook();
-    if (b > 1.0f) {
-        b = 1.0f;
-    } else if (b < -1.0f) {
-        b = -1.0f;
+    if (pitch > 1.0f) {
+        pitch = 1.0f;
+    } else if (pitch < -1.0f) {
+        pitch = -1.0f;
     }
-    if (c < 200.0f) {
-        c = 200.0f;
-    } else if (c > 1200.0f) {
-        c = 1200.0f;
+    if (distance < 200.0f) {
+        distance = 200.0f;
+    } else if (distance > 1200.0f) {
+        distance = 1200.0f;
     }
-    if (d * c < 300.0f) {
-        d = 300.0f / c;
+    if (fieldOfView * distance < 300.0f) {
+        fieldOfView = 300.0f / distance;
     }
-    if (d < 0.5f) {
-        d = 0.5f;
-    } else if (d > 1.9f) {
-        d = 1.9f;
+    if (fieldOfView < 0.5f) {
+        fieldOfView = 0.5f;
+    } else if (fieldOfView > 1.9f) {
+        fieldOfView = 1.9f;
     }
-    data->Values->Yaw = a;
-    data->Values->Pitch = b;
-    data->Values->Distance = c;
-    look->Values->FieldOfView = d;
+    data->Values->Yaw = yaw;
+    data->Values->Pitch = pitch;
+    data->Values->Distance = distance;
+    look->Values->FieldOfView = fieldOfView;
     setCameraRider(&gReplayCamera, gApplication.getGame()->getRider(rider));
     gReplayCameraRider = rider;
     if (update) {
@@ -306,40 +319,40 @@ INCLUDE_ASM("camera/camcontrol", moveReplayCamera__Fif);
 void moveReplayCamera(int command, float scale)
 {
     float angle = scale * 0.034906585f;
-    float distance = scale * 5.0f;
+    float step = scale * 5.0f;
     float zoom = scale * 0.0055555557f;
-    float a;
-    float b;
-    float c;
-    float d;
+    float yaw;
+    float pitch;
+    float distance;
+    float fieldOfView;
     int rider;
-    getReplayCamera(&a, &b, &c, &d, &rider);
+    getReplayCamera(&yaw, &pitch, &distance, &fieldOfView, &rider);
     switch (command) {
-    case 0:
-        a -= angle;
+    case kReplayMove_YawLess:
+        yaw -= angle;
         break;
-    case 1:
-        a += angle;
+    case kReplayMove_YawMore:
+        yaw += angle;
         break;
-    case 2:
-        b -= angle;
+    case kReplayMove_PitchLess:
+        pitch -= angle;
         break;
-    case 3:
-        b += angle;
+    case kReplayMove_PitchMore:
+        pitch += angle;
         break;
-    case 8:
-        c -= distance;
+    case kReplayMove_Closer:
+        distance -= step;
         break;
-    case 9:
-        c += distance;
+    case kReplayMove_Farther:
+        distance += step;
         break;
-    case 6:
-        d -= zoom;
+    case kReplayMove_ZoomIn:
+        fieldOfView -= zoom;
         break;
-    case 7:
-        d += zoom;
+    case kReplayMove_ZoomOut:
+        fieldOfView += zoom;
         break;
-    case 4:
+    case kReplayMove_NextRider:
         rider++;
         if (rider >= riderCount()) {
             rider = 0;
@@ -347,7 +360,7 @@ void moveReplayCamera(int command, float scale)
         restartView(&gReplayCamera);
         restartView(gPlayerCameras[0]);
         break;
-    case 5:
+    case kReplayMove_PreviousRider:
         rider--;
         if (rider < 0) {
             rider = riderCount() - 1;
@@ -356,8 +369,8 @@ void moveReplayCamera(int command, float scale)
         restartView(gPlayerCameras[0]);
         break;
     }
-    angleFromCentre(a, 0.0f);
-    setReplayCamera(a, b, c, d, rider, 0);
+    angleFromCentre(yaw, 0.0f);
+    setReplayCamera(yaw, pitch, distance, fieldOfView, rider, 0);
 }
 #endif
 
@@ -382,6 +395,7 @@ int getReplayCameraRider()
 
 INCLUDE_ASM("camera/camcontrol", getReplayCameraData__Fv);
 #ifdef SKIP_ASM
+// The replay camera itself.
 void* getReplayCameraData()
 {
     return &gReplayCamera;
@@ -410,6 +424,7 @@ INCLUDE_ASM("camera/camcontrol", func_001600E8);
 
 INCLUDE_ASM("camera/camcontrol", freeCameraFile);
 #ifdef SKIP_ASM
+// Frees a camera file.
 void freeCameraFile(void** file)
 {
     delete static_cast<char*>(*file);
@@ -445,12 +460,12 @@ cBxCamera gReplayCamera; // the replay camera
 cBxCamera* gPlayerCameras[4] = { 0 };
 
 void* gpTrackCameraFile = 0;
-// Nothing in the program refers to this.
+// Nothing in the program refers to this one.
 int D_002C472C = 0;
 
 void* gpCommonCameraFile = 0;
 
-int gReplayCameraMode = 7;
+int gReplayCameraMode = kCamMode_Replay;
 
 int gReplayCameraRider = 0;
 

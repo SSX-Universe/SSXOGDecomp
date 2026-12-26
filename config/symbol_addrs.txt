@@ -6568,6 +6568,7 @@ gReplayCameraRider = 0x002C4738; // tricky descriptive
 gReplayCameraOn = 0x002C473C; // tricky descriptive
 gCameraFilesPending = 0x002C4740; // tricky descriptive
 gNumPlayerCameras = 0x002C4744; // size:0x4 tricky descriptive
+gKeepClearCalls = 0x002C47F0; // descriptive
 gLastTargetDirX = 0x002C4858; // descriptive
 gLastTargetDirY = 0x002C485C; // size:0x4 descriptive
 gFE3DHistoryCount = 0x002C48AC; // descriptive
