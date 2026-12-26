@@ -94,10 +94,10 @@ inline void tquat::matrix(t4Matrix& m) const
     m.Rows[3].Vector.X = 0.0f;
     m.Rows[3].Vector.Y = 0.0f;
     m.Rows[3].Vector.Z = 0.0f;
-    m.Rows[3].Vector.W = 1.0f;
     m.Rows[0].Vector.W = 0.0f;
     m.Rows[1].Vector.W = 0.0f;
     m.Rows[2].Vector.W = 0.0f;
+    m.Rows[3].Vector.W = 1.0f;
 }
 tquat multiplyQuats(const tquat& a, const tquat& b); // the product a * b
 
