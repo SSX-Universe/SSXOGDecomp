@@ -18,18 +18,15 @@ struct tAIManagerView {
 
 INCLUDE_ASM("ai/control/gatecontrol", update__18cSitAndWaitControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 92.8%: checked against the assembly; the behaviour is the same; retail has the state in a1 and fills the branch
-// delay slot with an unused load of 1.
 void cSitAndWaitControl::update(const tControlCmd& cmd)
 {
     cGame* game = D_002852F8.getGame();
-    ASSERT(game->AI != 0);
-    if (reinterpret_cast<tAIManagerView*>(game->AI)->CurrentAIState == AIS_Race) {
+    tAIState state = static_cast<tAIState>(reinterpret_cast<tAIManagerView*>(game->AI)->CurrentAIState);
+    ASSERT(state != AIS_PreRace); // leaves the unused load of 1 in the branch's delay slot
+    ASSERT(game);
+    if (state == AIS_Race) {
         if (ViewIndex >= 0) {
-            {
-                cBxCamera* camera = game->func_00181D40(ViewIndex)->Camera;
-                camera->startScript("RaceStarted2");
-            }
+            game->func_00181D40(ViewIndex)->Camera->startScript("RaceStarted2");
         }
         Unknown6CF4->play(3, 0, 5);
         setMotionState(6);
