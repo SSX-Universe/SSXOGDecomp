@@ -55,7 +55,7 @@ class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 
 extern int gCheatUnlockAll; // a flag that unlocks everything
-extern int gMaxStats;
+extern tBool gMaxStats;
 
 cGameData gGameData;
 
@@ -2051,21 +2051,25 @@ tRecordEntry* addEntry(tRecordTable* part, int value, const tRecordEntry* source
 
 INCLUDE_ASM("main/gamedata", initStatPoints__9cGameData);
 #ifdef SKIP_ASM
-// 87.5%: checked against the assembly; the behaviour is the same; retail converts the career points from the register it
-// stored them from
 void cGameData::initStatPoints()
 {
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             tRiderProgress* career = Slots[i].Career;
-            PointScale[i] = career->ScaledPoints;
-            MaxPoints[i] = AvailablePoints[i] = static_cast<int>(career->ScaledPoints * 0.3f + 0.5f);
+            ASSERT(career);
+            int scaled = career->ScaledPoints;
+            PointScale[i] = scaled;
+            int points = static_cast<int>(scaled * 0.3f + 0.5f);
+            AvailablePoints[i] = points;
+            MaxPoints[i] = points;
             if (gMaxStats) {
                 MaxPoints[i] = AvailablePoints[i] = 0;
             }
             int left = 0;
             for (int j = 0; j < 4; j++) {
-                MinStats[i][j] = CurrentStats[i][j] = career->Stats[j];
+                int stat = career->Stats[j];
+                MinStats[i][j] = stat;
+                CurrentStats[i][j] = stat;
                 MaxStats[i][j] = static_cast<int>(gRiderRecords[Slots[i].Record->Rider].StatScale[j] * 0.3f + 0.5f);
                 if (gMaxStats) {
                     CurrentStats[i][j] = MaxStats[i][j];
@@ -2388,7 +2392,7 @@ int gFillEquipment = 1;
 int gCheatUnlockAll = 0;
 int gRidersWalk = 0;
 int gUnusedRiderFlag = 0;
-int gMaxStats = 0;
+tBool gMaxStats = kFalse;
 int gCheatBoard = 0;
 int gCheatCharacterA = 0;
 int gCheatCharacterB = 0;

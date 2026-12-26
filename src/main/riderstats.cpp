@@ -32,7 +32,7 @@ static tRiderEquipment gOutfitEquipment[24][4];
 static int gBoardTextures[8][11];
 extern int gRidersWalk;
 extern int gUnusedRiderFlag;
-extern int gMaxStats;
+extern tBool gMaxStats;
 extern int gCheatBoard;
 extern int gCheatCharacterA;
 extern int gCheatCharacterB;
