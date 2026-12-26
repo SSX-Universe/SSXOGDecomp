@@ -17,7 +17,7 @@ extern "C" int SNDbankremove(int bank)
     int more;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     if (bank == -1) {
         for (i = 0; i < sndgs.sso.set.maxbanks; i++) {
@@ -26,7 +26,7 @@ extern "C" int SNDbankremove(int bank)
         return 0;
     }
     if (SNDBANKI_valid(bank) != 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     SNDSYS_entercritical();
     header = sndgs.banklist[bank].phdr;
@@ -42,12 +42,12 @@ extern "C" int SNDbankremove(int bank)
             cursor = static_cast<char*>(cursor) + 4;
             do {
                 more = SNDI_parsetimbre(&cursor, &patch);
-                SNDBANKI_userdatacallback(&patch, 2);
+                SNDBANKI_userdatacallback(&patch, USERDATA_BANKREMOVED);
             } while (more);
         }
     }
-    if (sndgs.banklist[bank].Unknown04 != 0) {
-        SNDPLATFORM_memfree(sndgs.banklist[bank].Unknown04);
+    if (sndgs.banklist[bank].pspumem != 0) {
+        SNDPLATFORM_memfree(sndgs.banklist[bank].pspumem);
     }
     sndgs.banklist[bank].phdr = 0;
     sndgs.banklist[bank].locked = 0;

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "eekernel.h"
+#include "eeregs.h"
 #include "render/ps2intc.h"
 #ifdef SKIP_ASM
 #include "eeasm.h"
 
-#define VIF1_STAT (*reinterpret_cast<int*>(0x10003C00))
-#define VIF1_FBRST (*reinterpret_cast<volatile int*>(0x10003C10))
+#define VIF1_STATUS (*reinterpret_cast<int*>(0x10003C00)) // read once: not the volatile VIF1_STAT of eeregs.h
 
 // One register of the save and the restore below, through $2.
 #define SAVE_FPR(n, offset) "mfc1 $2, $f" #n "\nnop\nsd $2, " #offset "(%0)\n"
@@ -17,9 +17,9 @@ INCLUDE_ASM("render/bxps2intc", addHandlers__8cPS2IntC);
 // Installs the VIF1 interrupt handler.
 void cPS2IntC::addHandlers()
 {
-    DisableIntc(5);
-    IntcHandlerId = AddIntcHandler(5, vif1IntcHandler, 0);
-    EnableIntc(5);
+    DisableIntc(INTC_VIF1);
+    IntcHandlerId = AddIntcHandler(INTC_VIF1, vif1IntcHandler, 0);
+    EnableIntc(INTC_VIF1);
 }
 #endif
 
@@ -28,8 +28,8 @@ INCLUDE_ASM("render/bxps2intc", removeHandlers__8cPS2IntC);
 // Removes it.
 void cPS2IntC::removeHandlers()
 {
-    DisableIntc(5);
-    RemoveIntcHandler(5, IntcHandlerId);
+    DisableIntc(INTC_VIF1);
+    RemoveIntcHandler(INTC_VIF1, IntcHandlerId);
 }
 #endif
 
@@ -179,8 +179,8 @@ int vif1IntcHandler(int cause)
     unsigned long fpRegisters[32];
     saveRegisters(fpRegisters);
     cPS2IntC* intc = &gPS2IntC;
-    if (VIF1_STAT & 0x400) {
-        VIF1_FBRST = 8;
+    if (VIF1_STATUS & 0x400) {
+        *VIF1_FBRST = 8;
     }
     intc->Counters[0].Count++;
     restoreRegisters(fpRegisters);

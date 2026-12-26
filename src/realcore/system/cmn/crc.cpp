@@ -6,7 +6,7 @@ extern unsigned char kMemCRCTable[512];
 
 INCLUDE_ASM("realcore/system/cmn/crc", MEM_checksum);
 #ifdef SKIP_ASM
-// 0.0%: checked against the assembly; the same logic. The original is hand-written assembly
+// Checked against the assembly; the same logic. The original is hand-written assembly
 // A 16-bit CRC over two byte tables.
 extern "C" unsigned int MEM_checksum(const void* source, int size)
 {

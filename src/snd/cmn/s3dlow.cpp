@@ -13,7 +13,7 @@ extern "C" int SND3dpos(int handle, int azimuth, int elevation)
     int key;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     azimuth &= 0xFFFF;
     if (elevation >= 0x4000) {

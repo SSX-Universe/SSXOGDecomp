@@ -100,8 +100,8 @@ static inline int ispieceover(SNDGRAPH* graph)
     SNDSTRM_requeststatus(graph->request, &status);
     int over = 1;
 
-    if (status.state != 3) {
-        over = status.state == 2 && status.timebuffered >= status.timetoend;
+    if (status.state != REQUESTSTATE_FINISHED) {
+        over = status.state == REQUESTSTATE_PLAYING && status.timebuffered >= status.timetoend;
     }
     return over;
 }
@@ -168,14 +168,14 @@ extern "C" int SNDGRAPH_play(SNDGRAPHHEADER* header, const char* name, int leadt
     int i;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     for (index = 0; index < 8; index++) {
         if (gSndGraphs[index] == 0) {
             goto found;
         }
     }
-    return -13;
+    return SNDERR_QUEUEFULL;
 found:
     graph = static_cast<SNDGRAPH*>(buffer);
     graph->header = header;
@@ -219,7 +219,7 @@ found:
     gSndGraphs[index] = graph;
     if (numgraphs() == 1) {
         iSNDserveraddclient(reinterpret_cast<void (*)()>(SNDGRAPH_server));
-        sndgs.UnknownE0 = reinterpret_cast<void (*)()>(SNDGRAPH_destroyall);
+        sndgs.aemsstreamrestore = reinterpret_cast<void (*)()>(SNDGRAPH_destroyall);
     }
     return index;
 }
@@ -235,11 +235,11 @@ extern "C" int SNDGRAPH_gotokey(int index, int key)
     int request;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     graph = getgraph(index);
     if (graph == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     SNDSYS_entercritical();
     node = graph->jumptable[graph->nodes[graph->current].row * graph->header->numkeys + key];
@@ -263,7 +263,7 @@ extern "C" int SNDGRAPH_gotokey(int index, int key)
         return 0;
     }
     SNDSYS_leavecritical();
-    return -18;
+    return SNDERR_BANKLOCKED;
 }
 #endif
 
@@ -284,11 +284,11 @@ extern "C" int SNDGRAPH_setleadtime(int index, int leadtime)
     SNDGRAPH* graph;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     graph = getgraph(index);
     if (graph == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     graph->leadtime = leadtime;
     return 0;
@@ -309,11 +309,11 @@ extern "C" int SNDGRAPH_getplayingnode(int index, int* out)
     out[0] = -1;
     out[1] = 0;
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     graph = getgraph(index);
     if (graph == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     SNDSYS_entercritical();
     result = SNDSTRM_status(graph->stream, &stream);
@@ -343,11 +343,11 @@ extern "C" int SNDGRAPH_getstream(int index)
     SNDGRAPH* graph;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     graph = getgraph(index);
     if (graph == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     return graph->stream;
 }
@@ -360,11 +360,11 @@ extern "C" int SNDGRAPH_setkey(int index, int key)
     SNDGRAPH* graph;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     graph = getgraph(index);
     if (graph == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     graph->key = key;
     return 0;
@@ -379,11 +379,11 @@ extern "C" int SNDGRAPH_jump(int index, int node, int mode)
     SNDGRAPH* graph;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     graph = getgraph(index);
     if (graph == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     if (mode == 1) {
         graph->jump.node = node;
@@ -403,23 +403,24 @@ extern "C" int SNDGRAPH_jump(int index, int node, int mode)
 
 INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_destroy);
 #ifdef SKIP_ASM
+// Destroys a graph and its stream. The last one takes the graphs' server away too.
 extern "C" int SNDGRAPH_destroy(int index)
 {
     SNDGRAPH* graph;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     graph = getgraph(index);
     if (graph == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     int stream = graph->stream; // read before the slot is cleared, as retail does
     gSndGraphs[index] = 0;
     SNDSTRM_destroy(stream);
     if (numgraphs() == 0) {
         iSNDserverremoveclient(reinterpret_cast<void (*)()>(SNDGRAPH_server));
-        sndgs.UnknownE0 = 0;
+        sndgs.aemsstreamrestore = 0;
     }
     return 0;
 }
@@ -448,15 +449,16 @@ extern "C" SNDGRAPH* SNDGRAPH_getgraph(int index)
 
 INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_ispieceover);
 #ifdef SKIP_ASM
+// Whether the piece that was started last is over, or everything left of it is already buffered.
 extern "C" int SNDGRAPH_ispieceover(SNDGRAPH* graph)
 {
     SNDREQUESTSTATUS status;
 
     SNDSTRM_requeststatus(graph->request, &status);
-    if (status.state == 3) {
+    if (status.state == REQUESTSTATE_FINISHED) {
         return 1;
     }
-    if (status.state == 2 && status.timebuffered >= status.timetoend) {
+    if (status.state == REQUESTSTATE_PLAYING && status.timebuffered >= status.timetoend) {
         return 1;
     }
     return 0;

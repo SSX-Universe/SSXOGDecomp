@@ -21,9 +21,20 @@ enum eTexBucketFlags {
     BUCKET_8BIT = 8,
     BUCKET_IN_HIGH8 = 16,
     BUCKET_RIDER = 32,
+    BUCKET_FIXED = BUCKET_LOCKED | BUCKET_LOCKED_HIGH8 | BUCKET_TARGET | BUCKET_IN_HIGH8, // each texture has its own block
 };
 
-// The game's debug print (0x0023D5D0).
+// Descriptive name: what the blocks of one size are for. Without a flag their textures come and go.
+enum eTexBlockFlags {
+    BLOCKS_IN_HIGH8 = 2, // they lie in the high 8 bits of the 32 bit buffers
+    BLOCKS_LOCKED = 4,
+    BLOCKS_LOCKED_HIGH8 = 8,
+    BLOCKS_TARGET = 0x10, // the game draws to them
+};
+
+// Descriptive names: how many different states a frame can have.
+#define MAX_TEX_STATES 0x800
+#define MAX_DRAW_STATES 0x1000
 
 // A colour with float components, 0 to 1 (SSX 3's name; the order follows the name).
 struct tARGB {
@@ -78,7 +89,7 @@ struct tPS2TexBlock {
 
 // descriptive name: the blocks of one size (0x18 bytes).
 struct tPS2TexBlockSize {
-    /* 0x00 */ int Flags;
+    /* 0x00 */ int Flags; // eTexBlockFlags
     /* 0x04 */ int Size; // in 256 byte units
     /* 0x08 */ int Count;
     /* 0x0C */ tPS2TexBlock* Unknown0C; // set to the first block too

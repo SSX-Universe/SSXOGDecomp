@@ -55,7 +55,7 @@ float AIfrand(float lo, float hi)
         float f;
     } value;
 
-    value.i = (_AIrand() & 0x7FFFFF) | 0x3F800000;
+    value.i = (_AIrand() & FLOAT_MANTISSA_MASK) | FLOAT_ONE_BITS;
     return lo + (hi - lo) * (value.f - 1.0f);
 }
 #endif

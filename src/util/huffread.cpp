@@ -457,6 +457,7 @@ int HUFF_decompress(unsigned char* packbuf, unsigned char* unpackbuf)
 
 INCLUDE_ASM("util/huffread", HUFF_about);
 #ifdef SKIP_ASM
+// Nothing in the game reads the description, so the members without a string have no known meaning.
 CODEXABOUT* HUFF_about()
 {
     CODEXABOUT* info = static_cast<CODEXABOUT*>(MEM_allocsize(sizeof(CODEXABOUT)));
@@ -515,6 +516,7 @@ int HUFF_is(const void* compresseddata)
 
 INCLUDE_ASM("util/huffread", HUFF_size);
 #ifdef SKIP_ASM
+// The unpacked size. In the types with bit 0x100 the size of the packed data stands before it.
 int HUFF_size(const void* compresseddata)
 {
     int len;

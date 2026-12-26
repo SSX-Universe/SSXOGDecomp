@@ -70,6 +70,7 @@ cResolutionMenu::cResolutionMenu()
 
 INCLUDE_ASM("util/debugmenu", onGainFocus__15cResolutionMenuP8cMenuSys);
 #ifdef SKIP_ASM
+// Puts the focus on the mode that is in use.
 void cResolutionMenu::onGainFocus(cMenuSys* menuSys)
 {
     cMenu::onGainFocus(menuSys);
@@ -84,6 +85,7 @@ void cResolutionMenu::onGainFocus(cMenuSys* menuSys)
 
 INCLUDE_ASM("util/debugmenu", onCommand__15cResolutionMenuP9cMenuItemi);
 #ifdef SKIP_ASM
+// Changes to the mode, without the pads being read meanwhile, and closes the menu.
 tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
     gApplication.setReadsPads(0);
@@ -221,8 +223,8 @@ INCLUDE_ASM("util/debugmenu", __16cGameOptionsMenu);
 #ifdef SKIP_ASM
 cGameOptionsMenu::cGameOptionsMenu()
     : Title("Game Options"), Space(10), GameRateItem(-1, &gApplication.GameRate, 0.01f, 1.0f, "Game Rate:"),
-      AIPausedItem(0, &AIPaused, "AI Paused:", "On", "Off"), EndRankItem(1, &EndRank, 1, 6, "End Race: User Rank"),
-      EndGameItem(2, "Force End Game", 0)
+      AIPausedItem(kGameItem_AIPaused, &AIPaused, "AI Paused:", "On", "Off"), EndRankItem(kGameItem_EndRank, &EndRank, 1, 6, "End Race: User Rank"),
+      EndGameItem(kGameItem_EndGame, "Force End Game", 0)
 {
     AIPaused = gApplication.getGame()->isPaused();
     EndRank = 1;
@@ -240,7 +242,7 @@ INCLUDE_ASM("util/debugmenu", onCommand__16cGameOptionsMenuP9cMenuItemi);
 #ifdef SKIP_ASM
 tMIR cGameOptionsMenu::onCommand(cMenuItem* item, int command)
 {
-    if (item->ID == 2) {
+    if (item->ID == kGameItem_EndGame) {
         gApplication.getGame()->AI->finishRace(EndRank - 1);
         return MIR_ExitMenu;
     }
@@ -252,7 +254,7 @@ INCLUDE_ASM("util/debugmenu", onChange__16cGameOptionsMenuP9cMenuItem);
 #ifdef SKIP_ASM
 void cGameOptionsMenu::onChange(cMenuItem* item)
 {
-    if (item->ID == 0) {
+    if (item->ID == kGameItem_AIPaused) {
         gApplication.getGame()->AIPaused = AIPaused;
     }
 }
@@ -338,6 +340,8 @@ void cDebugMenu::onLoseFocus()
 
 INCLUDE_ASM("util/debugmenu", __16cSoundVolumeMenu);
 #ifdef SKIP_ASM
+// Only six of the twelve items are added: the ones for the MC, the characters' speech, the DSP, the bass, the
+// stereo mode and the language are made but never shown.
 cSoundVolumeMenu::cSoundVolumeMenu()
     : MusicVolumeItem(kSoundItem_MusicVolume, &MusicVolume, 0, 11, "Music Volume"), SFXVolumeItem(kSoundItem_SFXVolume, &SFXVolume, 0, 11, "SFX Volume"),
       PAVolumeItem(kSoundItem_PAVolume, &PAVolume, 0, 11, "PA Volume"), MCVolumeItem(3, &MCVolume, 0, 11, "MC Volume"),

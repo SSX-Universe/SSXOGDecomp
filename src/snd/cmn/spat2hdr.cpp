@@ -23,51 +23,51 @@ extern "C" void SNDI_patchtohdr(void* data, SNDSAMPLEFORMAT* format, SNDSAMPLEAT
     memset(vals, 0, sizeof(vals));
     n = 0;
     flags = 8;
-    modes = 1;
+    modes = OLDRENDERMODE_SPU;
     for (ch = 0; ch < 2; ch++) {
         attr->ptsdata[ch] = 0;
         attr->tsdatasize[ch] = 0;
     }
     SND_attrsetdef(attr);
     format->channels = 1;
-    format->samplerep = 5;
+    format->samplerep = SAMPLEREP_VAG;
     info.ptag = reinterpret_cast<unsigned char*>(patch + 1);
     format->samplerate = 22050;
     desc->totalframes = 0;
     while (SNDI_gettag(&info)) {
-        if (info.tagtype == 160) {
+        if (info.tagtype == SNDTAG_SAMPLEREP) {
             format->samplerep = info.tagval;
-        } else if (info.tagtype == 156) {
+        } else if (info.tagtype == SNDTAG_AZIMUTH0) {
             vals[0] = info.tagval;
-        } else if (info.tagtype == 157) {
+        } else if (info.tagtype == SNDTAG_AZIMUTH1) {
             vals[1] = info.tagval;
-        } else if (info.tagtype == 152) {
+        } else if (info.tagtype == SNDTAG_TSDATA0) {
             attr->ptsdata[0] = SNDMEMI_allocz(info.tagsize);
             SNDI_memcpy(attr->ptsdata[0], info.tagptr, info.tagsize);
             attr->tsdatasize[0] = info.tagsize;
-        } else if (info.tagtype == 153) {
+        } else if (info.tagtype == SNDTAG_TSDATA1) {
             attr->ptsdata[1] = SNDMEMI_allocz(info.tagsize);
             SNDI_memcpy(attr->ptsdata[1], info.tagptr, info.tagsize);
             attr->tsdatasize[1] = info.tagsize;
-        } else if (info.tagtype == 0x80) {
+        } else if (info.tagtype == SNDTAG_PLATFORMVER) {
             attr->platformver = info.tagval;
-        } else if (info.tagtype == 130) {
+        } else if (info.tagtype == SNDTAG_CHANNELS) {
             format->channels = info.tagval;
-        } else if (info.tagtype == 132) {
+        } else if (info.tagtype == SNDTAG_SAMPLERATE) {
             format->samplerate = info.tagval;
-        } else if (info.tagtype == 133) {
+        } else if (info.tagtype == SNDTAG_TOTALFRAMES) {
             desc->totalframes = info.tagval;
-        } else if (info.tagtype == 19) {
+        } else if (info.tagtype == SNDTAG_FXLEVEL) {
             attr->fxlevel0 = info.tagval;
-        } else if (info.tagtype == 10) {
+        } else if (info.tagtype == SNDTAG_BENDRANGE) {
             attr->bendrange = info.tagval;
-        } else if (info.tagtype == 6) {
+        } else if (info.tagtype == SNDTAG_PRIORITY) {
             attr->priority = info.tagval;
-        } else if (info.tagtype == 140) {
+        } else if (info.tagtype == SNDTAG_RENDERMODE) {
             flags = static_cast<unsigned char>(info.tagval);
-        } else if (info.tagtype == 161) {
+        } else if (info.tagtype == SNDTAG_OLDRENDERMODES) {
             modes = static_cast<unsigned char>(info.tagval);
-        } else if (info.tagtype == 20) {
+        } else if (info.tagtype == SNDTAG_USERDATA) {
             attr->puserdata[n] = info.tagptr;
             attr->userdatasize[n] = info.tagsize;
             n++;

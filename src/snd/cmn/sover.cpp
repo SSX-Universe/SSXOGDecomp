@@ -11,7 +11,7 @@ extern "C" int SNDover(int handle)
     int voice;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     voice = SNDVOICEI_get(handle) < 0;

@@ -6,7 +6,7 @@ INCLUDE_ASM("render/dmautil", waitGifDma__Fv);
 #ifdef SKIP_ASM
 void waitGifDma()
 {
-    while (*D2_CHCR & 0x100) {
+    while (*D2_CHCR & DMA_BUSY) {
     }
     *GIF_MODE = 0;
 }
@@ -18,7 +18,7 @@ void sendGifDma(void* data, int qwc, int flags)
 {
     unsigned int madr = reinterpret_cast<unsigned int>(data);
     if (flags & DMA_WAIT_IDLE) {
-        while (*D2_CHCR & 0x100) {
+        while (*D2_CHCR & DMA_BUSY) {
         }
     }
     *GIF_MODE = 0;
@@ -28,9 +28,9 @@ void sendGifDma(void* data, int qwc, int flags)
         *D2_MADR = madr;
     }
     *D2_QWC = qwc;
-    *D2_CHCR = 0x101;
+    *D2_CHCR = DMA_BUSY | CHCR_FROM_MEMORY;
     if (flags & DMA_WAIT_END) {
-        while (*D2_CHCR & 0x100) {
+        while (*D2_CHCR & DMA_BUSY) {
         }
     }
 }
@@ -41,7 +41,7 @@ INCLUDE_ASM("render/dmautil", sendVif0Dma__FUiii);
 void sendVif0Dma(unsigned int madr, int qwc, int flags)
 {
     if (flags & DMA_WAIT_IDLE) {
-        while (*D0_CHCR & 0x100) {
+        while (*D0_CHCR & DMA_BUSY) {
         }
     }
     if (madr > 0x6FFFFFFF) {
@@ -50,9 +50,9 @@ void sendVif0Dma(unsigned int madr, int qwc, int flags)
         *D0_MADR = madr;
     }
     *D0_QWC = qwc;
-    *D0_CHCR = 0x100;
+    *D0_CHCR = DMA_BUSY;
     if (flags & DMA_WAIT_END) {
-        while (*D0_CHCR & 0x100) {
+        while (*D0_CHCR & DMA_BUSY) {
         }
     }
 }
@@ -63,7 +63,7 @@ INCLUDE_ASM("render/dmautil", dmaSendVif1Normal__FUiii);
 void dmaSendVif1Normal(unsigned int madr, int qwc, int flags)
 {
     if (flags & DMA_WAIT_IDLE) {
-        while (*D1_CHCR & 0x100) {
+        while (*D1_CHCR & DMA_BUSY) {
         }
     }
     if (madr > 0x6FFFFFFF) {
@@ -72,9 +72,9 @@ void dmaSendVif1Normal(unsigned int madr, int qwc, int flags)
         *D1_MADR = madr;
     }
     *D1_QWC = qwc;
-    *D1_CHCR = 0x101;
+    *D1_CHCR = DMA_BUSY | CHCR_FROM_MEMORY;
     if (flags & DMA_WAIT_END) {
-        while (*D1_CHCR & 0x100) {
+        while (*D1_CHCR & DMA_BUSY) {
         }
     }
 }
@@ -85,7 +85,7 @@ INCLUDE_ASM("render/dmautil", dmaRecvVif1Normal__FUiii);
 void dmaRecvVif1Normal(unsigned int madr, int qwc, int flags)
 {
     if (flags & DMA_WAIT_IDLE) {
-        while (*D1_CHCR & 0x100) {
+        while (*D1_CHCR & DMA_BUSY) {
         }
     }
     if (madr > 0x6FFFFFFF) {
@@ -94,9 +94,9 @@ void dmaRecvVif1Normal(unsigned int madr, int qwc, int flags)
         *D1_MADR = madr;
     }
     *D1_QWC = qwc;
-    *D1_CHCR = 0x100;
+    *D1_CHCR = DMA_BUSY;
     if (flags & DMA_WAIT_END) {
-        while (*D1_CHCR & 0x100) {
+        while (*D1_CHCR & DMA_BUSY) {
         }
     }
 }
@@ -107,15 +107,15 @@ INCLUDE_ASM("render/dmautil", dmaToScratchpad__FPvT0ii);
 void dmaToScratchpad(void* madr, void* sadr, int qwc, int flags)
 {
     if (flags & DMA_WAIT_IDLE) {
-        while (*D9_CHCR & 0x100) {
+        while (*D9_CHCR & DMA_BUSY) {
         }
     }
     *D9_MADR = reinterpret_cast<unsigned int>(madr);
     *D9_SADR = reinterpret_cast<unsigned int>(sadr);
     *D9_QWC = qwc;
-    *D9_CHCR = 0x100;
+    *D9_CHCR = DMA_BUSY;
     if (flags & DMA_WAIT_END) {
-        while (*D9_CHCR & 0x100) {
+        while (*D9_CHCR & DMA_BUSY) {
         }
     }
 }
@@ -126,15 +126,15 @@ INCLUDE_ASM("render/dmautil", dmaFromScratchpad__FPvT0ii);
 void dmaFromScratchpad(void* sadr, void* madr, int qwc, int flags)
 {
     if (flags & DMA_WAIT_IDLE) {
-        while (*D8_CHCR & 0x100) {
+        while (*D8_CHCR & DMA_BUSY) {
         }
     }
     *D8_MADR = reinterpret_cast<unsigned int>(madr);
     *D8_SADR = reinterpret_cast<unsigned int>(sadr);
     *D8_QWC = qwc;
-    *D8_CHCR = 0x100;
+    *D8_CHCR = DMA_BUSY;
     if (flags & DMA_WAIT_END) {
-        while (*D8_CHCR & 0x100) {
+        while (*D8_CHCR & DMA_BUSY) {
         }
     }
 }
@@ -145,7 +145,7 @@ INCLUDE_ASM("render/dmautil", sendVif1Chain__FPvi);
 void sendVif1Chain(void* data, int flags)
 {
     if (flags & DMA_WAIT_IDLE) {
-        while (*D1_CHCR & 0x100) {
+        while (*D1_CHCR & DMA_BUSY) {
         }
     }
     if (reinterpret_cast<unsigned int>(data) > 0x6FFFFFFF) {
@@ -155,12 +155,12 @@ void sendVif1Chain(void* data, int flags)
     }
     *D1_QWC = 0;
     if (flags & DMA_SEND_TAGS) {
-        *D1_CHCR = 0x145;
+        *D1_CHCR = DMA_BUSY | CHCR_SEND_TAGS | CHCR_CHAIN | CHCR_FROM_MEMORY;
     } else {
-        *D1_CHCR = 0x105;
+        *D1_CHCR = DMA_BUSY | CHCR_CHAIN | CHCR_FROM_MEMORY;
     }
     if (flags & DMA_WAIT_END) {
-        while (*D1_CHCR & 0x100) {
+        while (*D1_CHCR & DMA_BUSY) {
         }
     }
 }
@@ -171,7 +171,7 @@ INCLUDE_ASM("render/dmautil", sendGifChain__FPvi);
 void sendGifChain(void* data, int flags)
 {
     if (flags & DMA_WAIT_IDLE) {
-        while (*D2_CHCR & 0x100) {
+        while (*D2_CHCR & DMA_BUSY) {
         }
     }
     *GIF_MODE = 0;
@@ -181,12 +181,12 @@ void sendGifChain(void* data, int flags)
         *D2_TADR = reinterpret_cast<unsigned int>(data);
     }
     if (flags & DMA_SEND_TAGS) {
-        *D2_CHCR = 0x144;
+        *D2_CHCR = DMA_BUSY | CHCR_SEND_TAGS | CHCR_CHAIN;
     } else {
-        *D2_CHCR = 0x104;
+        *D2_CHCR = DMA_BUSY | CHCR_CHAIN;
     }
     if (flags & DMA_WAIT_END) {
-        while (*D2_CHCR & 0x100) {
+        while (*D2_CHCR & DMA_BUSY) {
         }
     }
 }

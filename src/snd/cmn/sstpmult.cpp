@@ -12,11 +12,11 @@ extern "C" int SNDSTRM_pitchmult(int handle, int pitch)
     SNDSTREAMCHANNEL* stream;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     stream = SNDSTRMI_getstreamptr(handle);
     if (stream == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     stream->po.pitchmult = pitch;
     SNDpitchmult(stream->shandle, pitch);

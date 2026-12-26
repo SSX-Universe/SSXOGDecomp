@@ -2,6 +2,13 @@
 #include "huff.h"
 #include "memfill.h"
 
+// The bits of the encoder's options. Descriptive names.
+#define HUFFOPT_CLUE 1       // an unused byte value may stand for a run
+#define HUFFOPT_RUNCLUES 2   // and more of them for runs of a certain length
+#define HUFFOPT_DELTACLUES 4 // and some for a byte's difference from the one before
+#define HUFFOPT_TREE 8       // codes from the tree, not all of 8 bits
+#define HUFFOPT_FORCECLUE 32 // take the rarest byte value if none is unused
+
 // EA Canada's Huffman codec (the encoder half). The same code is in the C&C Generals source release
 // (Compression/EAC/huffencode.cpp); this version takes (source, size, dest, opts) and allocates with
 // the library allocator (memfill.h).
@@ -68,6 +75,7 @@ void HUFF_deltabytes(unsigned char* src, unsigned char* dst, int len)
 
 INCLUDE_ASM("util/huffwrite", HUFF_writebits__FP17HuffEncodeContextP13HUFFMemStructUiUi);
 #ifdef SKIP_ASM
+// Adds the low len bits of bitpattern to the output, which grows by whole bytes.
 void HUFF_writebits(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int bitpattern, unsigned int len)
 {
     if (len > 16) {
@@ -90,6 +98,7 @@ void HUFF_writebits(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int bit
 
 INCLUDE_ASM("util/huffwrite", HUFF_treechase__FP17HuffEncodeContextUiUi);
 #ifdef SKIP_ASM
+// Sets the code length of every byte value below a node of the tree.
 void HUFF_treechase(HuffEncodeContext* EC, unsigned int node, unsigned int bits)
 {
     if (node < HUFFCODES) {
@@ -103,6 +112,7 @@ void HUFF_treechase(HuffEncodeContext* EC, unsigned int node, unsigned int bits)
 
 INCLUDE_ASM("util/huffwrite", HUFF_maketree__FP17HuffEncodeContext);
 #ifdef SKIP_ASM
+// Builds the Huffman tree from the counts: joins the two rarest entries until one is left. Gives the code lengths.
 void HUFF_maketree(HuffEncodeContext* EC)
 {
     unsigned int i, i1;
@@ -186,6 +196,8 @@ void HUFF_maketree(HuffEncodeContext* EC)
 
 INCLUDE_ASM("util/huffwrite", HUFF_minrep__FP17HuffEncodeContextUiUi);
 #ifdef SKIP_ASM
+// The fewest bits that a run of so many bytes takes with the clues for runs up to r, or with the clue and a
+// number.
 int HUFF_minrep(HuffEncodeContext* EC, unsigned int remaining, unsigned int r)
 {
     int min, min1, use, newremaining;
@@ -215,6 +227,7 @@ int HUFF_minrep(HuffEncodeContext* EC, unsigned int remaining, unsigned int r)
 
 INCLUDE_ASM("util/huffwrite", HUFF_writenum__FP17HuffEncodeContextP13HUFFMemStructUi);
 #ifdef SKIP_ASM
+// Writes a number: its size as zeros and a one, then the number less the first one of that size.
 void HUFF_writenum(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int num)
 {
     unsigned int dphuf;
@@ -272,6 +285,7 @@ void HUFF_writenum(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int num)
 
 INCLUDE_ASM("util/huffwrite", HUFF_writeexp__FP17HuffEncodeContextP13HUFFMemStructUi);
 #ifdef SKIP_ASM
+// Writes a byte that has no code of its own: the clue, a run of 0, then 9 bits.
 void HUFF_writeexp(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int code)
 {
     HUFF_writebits(EC, dest, EC->patternarray[EC->clue], EC->bitsarray[EC->clue]);
@@ -282,6 +296,7 @@ void HUFF_writeexp(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int code
 
 INCLUDE_ASM("util/huffwrite", HUFF_writecode__FP17HuffEncodeContextP13HUFFMemStructUi);
 #ifdef SKIP_ASM
+// Writes a byte's code; the clue itself has to be written the long way.
 void HUFF_writecode(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int code)
 {
     if (code==EC->clue) {
@@ -294,6 +309,7 @@ void HUFF_writecode(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int cod
 
 INCLUDE_ASM("util/huffwrite", HUFF_init__FP17HuffEncodeContext);
 #ifdef SKIP_ASM
+// Fills in how many bits HUFF_writenum needs for the small numbers, and the first number of each size.
 void HUFF_init(HuffEncodeContext* EC)
 {
     unsigned int i;
@@ -330,6 +346,8 @@ void HUFF_init(HuffEncodeContext* EC)
 
 INCLUDE_ASM("util/huffwrite", HUFF_analysis__FP17HuffEncodeContextUiUi);
 #ifdef SKIP_ASM
+// Counts the bytes, the runs and the differences, picks the clues and gives every byte value its code. No code is
+// longer than chainsaw bits.
 void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsaw)
 {
     unsigned char *bptr1;
@@ -420,7 +438,7 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
     /* force a clue byte */
 
-    if (opt & 32) {
+    if (opt & HUFFOPT_FORCECLUE) {
         if (!EC->clues) {
             EC->clues = 1;
             EC->clue = i3;
@@ -429,15 +447,15 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
     /* disable & split clue bytes */
 
-    if ((~opt) & 2) {
+    if ((~opt) & HUFFOPT_RUNCLUES) {
         if (EC->clues>1) {
             EC->clues = 1;
         }
-        if ((~opt) & 1) {
+        if ((~opt) & HUFFOPT_CLUE) {
             EC->clues = 0;
         }
     }
-    if ((~opt) & 4) {
+    if ((~opt) & HUFFOPT_DELTACLUES) {
         EC->dclues = 0;
     } else {
         if (EC->dclues > 10) {
@@ -633,7 +651,7 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
     /* force a clue byte */
 
-    if (opt & 32) {
+    if (opt & HUFFOPT_FORCECLUE) {
         ++EC->count[EC->clue];
     }
 
@@ -695,7 +713,7 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
     /* if huffman inhibited make all codes 8 bits */
 
-    if ((~opt) & 8) {
+    if ((~opt) & HUFFOPT_TREE) {
         i1 = 8;
         for (i=0; i<HUFFCODES; ++i) {
             EC->bitsarray[i] = i1;
@@ -747,6 +765,7 @@ void HUFF_analysis(HuffEncodeContext* EC, unsigned int opt, unsigned int chainsa
 
 INCLUDE_ASM("util/huffwrite", HUFF_pack__FP17HuffEncodeContextP13HUFFMemStructUi);
 #ifdef SKIP_ASM
+// Writes the code table and then the packed data.
 void HUFF_pack(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int opt)
 {
     unsigned char *bptr1;
@@ -859,7 +878,7 @@ void HUFF_pack(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int opt)
                         if (EC->count[EC->clue+i3]) {
                             rep1 = remaining/i3;
                             // Nothing reads this second sum. It is EA's own code, not an addition for the match: the C&C Generals release
-                            // of this encoder has it too (99.3% without).
+                            // of this encoder has it too.
                             irep = irep+rep1*EC->bitsarray[EC->clue+i3];
                             remaining = remaining-rep1*i3;
                             while (rep1--) {
@@ -890,7 +909,7 @@ void HUFF_pack(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int opt)
             HUFF_writecode(EC, dest, i);
         }
 
-        // Nothing reads curpc, but retail keeps it: without it the function drops from 99.96 to 98.1%.
+        // Nothing reads curpc, but retail keeps it: without it the code differs more.
         if (((int) bptr1- (int) EC->buffer) >= (int)(EC->plen+curpc)) {
             curpc = (int) bptr1 - (int) EC->buffer - EC->plen;
         }
@@ -912,6 +931,7 @@ void HUFF_pack(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int opt)
 
 INCLUDE_ASM("util/huffwrite", HUFF_packfile__FP17HuffEncodeContextP13HUFFMemStructT1ii);
 #ifdef SKIP_ASM
+// Packs infile into outfile, with the header in front, and returns the packed size.
 int HUFF_packfile(HuffEncodeContext* EC, HUFFMemStruct* infile, HUFFMemStruct* outfile, int ulen, int deltaed)
 {
     unsigned int i;
@@ -949,7 +969,7 @@ int HUFF_packfile(HuffEncodeContext* EC, HUFFMemStruct* infile, HUFFMemStruct* o
     EC->workpattern = 0;
     EC->plen = 0;
 
-    opt = 57;
+    opt = HUFFOPT_CLUE | HUFFOPT_TREE | 16 | HUFFOPT_FORCECLUE;
 
     HUFF_analysis(EC, opt, chainsaw);
 

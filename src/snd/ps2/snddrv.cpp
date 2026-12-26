@@ -73,7 +73,7 @@ struct SNDSTARTCMD {
     unsigned int psize : 8;
     unsigned int dsize : 24;
     void* dest;
-    int Unknown08; // the command number goes here, filled in by the send
+    int fcode; // the command number goes here, filled in by the send
     int command;
     int opt;
     void* reply; // a pointer: the order of the sends' stores depends on it
@@ -146,8 +146,8 @@ extern "C" void SNDDRV_thread(void)
     for (;;) {
         SleepThread();
         SNDI_mutexlock();
-        if (sndgs.serverenter != 0) {
-            sndgs.serverenter();
+        if (sndgs.profileenter != 0) {
+            sndgs.profileenter();
         }
         SNDSYSI_timerservice(0xBB);
         if (SndDrvPs2.iopbuffer != 0) {
@@ -167,8 +167,8 @@ extern "C" void SNDDRV_thread(void)
                 SndDrvPs2.mixhalf = 0;
             }
         }
-        if (sndgs.serverleave != 0) {
-            sndgs.serverleave();
+        if (sndgs.profileleave != 0) {
+            sndgs.profileleave();
         }
         SNDI_mutexunlock();
     }
@@ -190,23 +190,23 @@ extern "C" int SNDPLATFORM_init(void)
         sceSifInitRpc(0);
         sceSifInitIopHeap();
     }
-    if (platsettings()->loadmodules != 0 && gSndPlatformStarted[0] == 0) {
+    if (platsettings()->loadiopmodules != 0 && gSndPlatformStarted[0] == 0) {
         path[0] = 0;
-        append(path, platsettings()->modulepath);
+        append(path, platsettings()->iopmodulepath);
         append(path, "libsd.irx");
         if (sceSifLoadModule(path, 0, 0) < 0 &&
             sceSifLoadModule("host0:/usr/local/sce/iop/modules/libsd.irx", 0, 0) < 0) {
             return -1;
         }
         path[0] = 0;
-        append(path, platsettings()->modulepath);
+        append(path, platsettings()->iopmodulepath);
         append(path, "sdrdrv.irx");
         if (sceSifLoadModule(path, 0, 0) < 0 &&
             sceSifLoadModule("host0:/usr/local/sce/iop/modules/sdrdrv.irx", 0, 0) < 0) {
             return -1;
         }
         path[0] = 0;
-        append(path, platsettings()->modulepath);
+        append(path, platsettings()->iopmodulepath);
         append(path, "snddrv.irx");
         if (sceSifLoadModule(path, 0, 0) < 0 && sceSifLoadModule("host0:snddrv.irx", 0, 0) < 0) {
             return -1;
@@ -242,16 +242,16 @@ extern "C" int SNDPLATFORM_init(void)
     }
 
     SNDDRV_initfx(static_cast<signed char>(SndDrvPs2.fxflags[0] | 0x40),
-                  sndgs.fxbus[0].Unknown00);
+                  sndgs.fxbus[0].type);
 
-    for (i = 0; i < platsettings()->numoutputs; i++) {
-        if (platsettings()->outputflags[i] & 4) {
+    for (i = 0; i < platsettings()->numrendermodes; i++) {
+        if (platsettings()->rendermode[i] & RENDERMODE_MAINCPU) {
             char* buffer;
             int id;
 
             output.numoutputs = 2;
-            output.numvoices = platsettings()->swvoices;
-            output.Unknown0 = platsettings()->outputrate;
+            output.numvoices = platsettings()->voicesmaincpu;
+            output.outputrate = platsettings()->outputrate;
             output.stopped = SNDI_mixervoicedone;
             output.Unknown6[0] = 0;
             MIX_create(&output);
@@ -336,7 +336,7 @@ extern "C" void iSNDserve(void)
                       &SndDrvPs2, 0x190);
         sceSifSendCmd(0, gSndServeCmd, 0x14, snddrvcmdbuffer, reinterpret_cast<void*>(snddrvcmdbuffer[200]), 0x190);
     }
-    for (i = 0; i < platsettings()->hwvoices; i++) {
+    for (i = 0; i < platsettings()->voicesspu; i++) {
         if (SndDrvPs2.hw[i].active != 0) {
             // (the address is summed this way round in retail)
             CHANPUB* chan = reinterpret_cast<CHANPUB*>(i * sizeof(CHANPUB) + reinterpret_cast<int>(sndgs.chan));
@@ -357,13 +357,14 @@ extern "C" void iSNDserve(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_stop);
 #ifdef SKIP_ASM
+// Stops and frees a channel's voices. Returns 0.
 extern "C" int SNDPLATFORM_stop(int key)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         for (i = 0; i < plat->numchan; i++) {
             int voice = chan->voices[i];
 
@@ -372,7 +373,7 @@ extern "C" int SNDPLATFORM_stop(int key)
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            MIX_stop(chan->voices[i] - platsettings()->hwvoices);
+            MIX_stop(chan->voices[i] - platsettings()->voicesspu);
             SNDVOICEI_free(chan->voices[i]);
         }
     }
@@ -382,6 +383,8 @@ extern "C" int SNDPLATFORM_stop(int key)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_setpitch);
 #ifdef SKIP_ASM
+// Applies a channel's pitch to each of its voices: the sample rate over the output rate (4096 = 1.0 for the SPU,
+// 65536 for the mixer) times finalpitch. Returns 0.
 extern "C" int SNDPLATFORM_setpitch(int key)
 {
     unsigned long pitch;
@@ -389,7 +392,7 @@ extern "C" int SNDPLATFORM_setpitch(int key)
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         pitch = (static_cast<unsigned long>((chan->samplerate << 12) / 48000) * chan->finalpitch) >> 12;
 
         if (pitch >= 0x4000) {
@@ -403,7 +406,7 @@ extern "C" int SNDPLATFORM_setpitch(int key)
         pitch = (pitch * chan->finalpitch) >> 12;
 
         for (i = 0; i < plat->numchan; i++) {
-            MIX_setpitch(chan->voices[i] - platsettings()->hwvoices, pitch);
+            MIX_setpitch(chan->voices[i] - platsettings()->voicesspu, pitch);
         }
     }
     return 0;
@@ -419,9 +422,9 @@ extern "C" int SNDPLATFORM_setfxlevel(int key, int bus)
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         for (i = 0; i < plat->numchan; i++) {
-            if (chan->fxlevel[0] != 0) {
+            if (chan->spufxlevel[0] != 0) {
                 SndDrvPs2.fxvoices |= 1UL << chan->voices[i];
             } else {
                 SndDrvPs2.fxvoices &= ~(1UL << chan->voices[i]);
@@ -429,7 +432,7 @@ extern "C" int SNDPLATFORM_setfxlevel(int key, int bus)
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            MIX_setfxlevel(chan->voices[i] - platsettings()->hwvoices, chan->drylevel[0] * (1.0f / 127.0f));
+            MIX_setfxlevel(chan->voices[i] - platsettings()->voicesspu, chan->maincpufxlevel[0] * (1.0f / 127.0f));
         }
     }
     return 0;
@@ -438,13 +441,14 @@ extern "C" int SNDPLATFORM_setfxlevel(int key, int bus)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_setvol);
 #ifdef SKIP_ASM
+// Applies a channel's volume and its left and right gains to each of its voices.
 extern "C" void SNDPLATFORM_setvol(int key)
 {
     CHANPUB* chan = &sndgs.chan[key];
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     int i;
 
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         for (i = 0; i < plat->numchan; i++) {
             SndDrvPs2.hw[chan->voices[i]].volleft = SndDrvPs2.voice[chan->voices[i]].left * chan->finalvol / 127;
             SndDrvPs2.hw[chan->voices[i]].volright = SndDrvPs2.voice[chan->voices[i]].right * chan->finalvol / 127;
@@ -455,7 +459,7 @@ extern "C" void SNDPLATFORM_setvol(int key)
 
             levels[0] = SndDrvPs2.voice[chan->voices[i]].left * (1.0f / 127.0f);
             levels[1] = SndDrvPs2.voice[chan->voices[i]].right * (1.0f / 127.0f);
-            MIX_setvol(chan->voices[i] - platsettings()->hwvoices, chan->finalvol * (1.0f / 127.0f), levels);
+            MIX_setvol(chan->voices[i] - platsettings()->voicesspu, chan->finalvol * (1.0f / 127.0f), levels);
         }
     }
 }
@@ -471,6 +475,7 @@ extern "C" void SNDI_mutexfree(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexunlock);
 #ifdef SKIP_ASM
+// Lets go of the mutex once, and frees it after as many calls as SNDI_mutexlock had.
 extern "C" void SNDI_mutexunlock(void)
 {
     int thread = GetThreadId();
@@ -487,6 +492,7 @@ extern "C" void SNDI_mutexunlock(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexalloc);
 #ifdef SKIP_ASM
+// Creates the sound library's mutex, unowned.
 extern "C" void SNDI_mutexalloc(void)
 {
     SemaParam param;
@@ -501,6 +507,7 @@ extern "C" void SNDI_mutexalloc(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexlock);
 #ifdef SKIP_ASM
+// Waits for the mutex. The thread that has it may take it again.
 extern "C" void SNDI_mutexlock(void)
 {
     int thread = GetThreadId();
@@ -518,6 +525,8 @@ extern "C" void SNDI_mutexlock(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_restore);
 #ifdef SKIP_ASM
+// Shuts the driver down: turns the effect off, leaves the critical section, silences the second core's input and
+// frees the mixer and the buffer on the IOP. Returns 0.
 extern "C" int SNDPLATFORM_restore(void)
 {
     if (SndDrvPs2.initfx != 0) {
@@ -543,11 +552,11 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_getvoicerange);
 // The voices a render mode can use.
 extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
 {
-    if (rendermode & 8) {
+    if (rendermode & RENDERMODE_SPU) {
         *first = 0;
-        *end = platsettings()->hwvoices;
-    } else if (rendermode & 4) {
-        *first = platsettings()->hwvoices;
+        *end = platsettings()->voicesspu;
+    } else if (rendermode & RENDERMODE_MAINCPU) {
+        *first = platsettings()->voicesspu;
         *end = sndgs.voicestotal;
     }
 }
@@ -559,11 +568,11 @@ extern "C" int SNDPLATFORM_timemult(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
-    if (plat->rendermode & 4) {
+    if (plat->rendermode & RENDERMODE_MAINCPU) {
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            MIX_settimemult(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_settimemult(chan->voices[i] - platsettings()->voicesspu, value);
         }
     }
     return 0;
@@ -572,15 +581,16 @@ extern "C" int SNDPLATFORM_timemult(int key, int value)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_setcliplevel);
 #ifdef SKIP_ASM
+// Sets the clip level of a channel's software mixer voices.
 extern "C" void SNDDRV_setcliplevel(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
-    if (plat->rendermode & 4) {
+    if (plat->rendermode & RENDERMODE_MAINCPU) {
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            MIX_setclip(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_setclip(chan->voices[i] - platsettings()->voicesspu, value);
         }
     }
 }
@@ -593,12 +603,12 @@ extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
-    if (plat->rendermode & 4) {
+    if (plat->rendermode & RENDERMODE_MAINCPU) {
         float part = frequency * (1.0f / (platsettings()->outputrate * 0.5f));
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            MIX_setlowpass(chan->voices[i] - platsettings()->hwvoices, part);
+            MIX_setlowpass(chan->voices[i] - platsettings()->voicesspu, part);
         }
     }
 }
@@ -606,15 +616,16 @@ extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_highpass);
 #ifdef SKIP_ASM
+// Sets the high-pass cutoff of a channel's software mixer voices.
 extern "C" void SNDPLATFORM_highpass(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
-    if (plat->rendermode & 4) {
+    if (plat->rendermode & RENDERMODE_MAINCPU) {
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            MIX_sethighpass(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_sethighpass(chan->voices[i] - platsettings()->voicesspu, value);
         }
     }
 }
@@ -622,6 +633,7 @@ extern "C" void SNDPLATFORM_highpass(int key, int value)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_doublesamples);
 #ifdef SKIP_ASM
+// Turns a buffer of mono samples into stereo in place, from the end on.
 extern "C" void SNDDRV_doublesamples(int count, short* samples)
 {
     int i;
@@ -647,6 +659,7 @@ extern "C" int SNDDRV_wakethread(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_strcat);
 #ifdef SKIP_ASM
+// strcat without a return value.
 extern "C" void SNDDRV_strcat(unsigned char* dest, const unsigned char* src)
 {
     while (*dest) {
@@ -700,11 +713,11 @@ extern "C" void SNDDRV_initfx(int flags, int type)
     SNDFXBUS* fx = &sndgs.fxbus[0];
 
     SNDSYS_entercritical();
-    if (flags & 0x40) {
-        SNDDRV_reverbmode(type, fx->Unknown08, fx->Unknown0C);
+    if (flags & FXFLAG_SPU) {
+        SNDDRV_reverbmode(type, fx->param1, fx->param2);
     }
-    if (flags & 0x20) {
-        if (type == 0) {
+    if (flags & FXFLAG_MAINCPU) {
+        if (type == FXTYPE_NONE) {
             sndmix.fxclear = 0;
             sndmix.sendfn = 0;
             sndmix.fxadd = 0;
@@ -712,8 +725,8 @@ extern "C" void SNDDRV_initfx(int flags, int type)
         } else {
             const void* params;
 
-            if (type == 1) {
-                params = reinterpret_cast<const void*>(fx->Unknown08);
+            if (type == FXTYPE_CUSTOM) {
+                params = reinterpret_cast<const void*>(fx->param1);
             } else {
                 params = snddrvdefaultfx;
             }
@@ -729,14 +742,16 @@ extern "C" void SNDDRV_initfx(int flags, int type)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_resetfx);
 #ifdef SKIP_ASM
+// Sets an effect bus's flags (the bus number is in the low bits) and applies its settings once the library is
+// running. Returns 0.
 extern "C" int SNDDRV_resetfx(int flags)
 {
-    int bus = flags & ~0xE0;
+    int bus = flags & ~FXFLAG_ALL;
 
     platstate()->fxflags[bus] = flags;
     SndDrvPs2.initfx = SNDDRV_initfx;
     if (sndgs.installed) {
-        SNDDRV_initfx(flags, sndgs.fxbus[bus].Unknown00);
+        SNDDRV_initfx(flags, sndgs.fxbus[bus].type);
     }
     return 0;
 }
@@ -826,7 +841,7 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
     }
     if (plat->numchan == 1) {
         SNDI_aztospkrvol(chan->azimuth, &plat->left);
-        if (plat->rendermode & 0x40) {
+        if (plat->rendermode & RENDERMODE_SURROUND) {
             SNDDRV_mirrorgains(chan->azimuth, &plat->right, &plat->left, plat->prevright, plat->prevleft);
             plat->prevright = plat->right;
             plat->prevleft = plat->left;
@@ -849,7 +864,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_asyncresolvetimbre);
 // Gives a timbre in SPU2 memory its sample address within the block just allocated for the bank's samples.
 extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem, int* state)
 {
-    if (patch->rendermode & 8) {
+    if (patch->rendermode & RENDERMODE_SPU) {
         if (*state == 0) {
             *state = patch->sampleoffset[0];
         }
@@ -861,6 +876,7 @@ extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 #ifdef SKIP_ASM
+// Starts a timbre's voices on a channel, on the SPU or in the mixer. Returns 0.
 extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
                                       int pad2, int lowpass, int highpass)
 {
@@ -873,9 +889,9 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
     plat->numchan = patch->numchan;
     plat->rendermode = rendermode;
     for (i = 0; i < 2; i++) {
-        plat->azimuth[i] = patch->Unknown88[i];
+        plat->azimuth[i] = patch->azimuth[i];
     }
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         SNDPLATFORM_setpitch(voice);
         SNDPLATFORM_set3dpos(voice);
         SNDPLATFORM_setfxlevel(voice, 0);
@@ -889,10 +905,10 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
             SndDrvPs2.curaddr[chan->voices[i]] = SndDrvPs2.voice[chan->voices[i]].spuaddr;
         }
     } else if (SndDrvPs2.iopbuffer == 0) {
-        return -9;
+        return SNDERR_NONEFREE;
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            MIX_playinit(chan->voices[i] - platsettings()->hwvoices, patch->samplerep, 1,
+            MIX_playinit(chan->voices[i] - platsettings()->voicesspu, patch->samplerep, 1,
                           static_cast<char*>(bank) + patch->sampleoffset[i], patch->ptsdata[i], plat->numchan,
                           chan->frames, patch->sustainstart, patch->sustainend, i);
         }
@@ -904,7 +920,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         SNDPLATFORM_lowpass(chan->voices[0], lowpass);
         SNDPLATFORM_highpass(chan->voices[0], highpass);
         for (i = 0; i < plat->numchan; i++) {
-            MIX_play(chan->voices[i] - platsettings()->hwvoices);
+            MIX_play(chan->voices[i] - platsettings()->voicesspu);
         }
     }
     return 0;
@@ -974,6 +990,7 @@ extern "C" void SNDDRV_startnexttransfer(void)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_queuedownload);
 #ifdef SKIP_ASM
+// Queues a transfer to sound memory, rounded up to 64 bytes.
 extern "C" int SNDDRV_queuedownload(const void* src, int dest, int size, int priority)
 {
     if (size & 0x3F) {
@@ -1144,6 +1161,7 @@ insert:
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 #ifdef SKIP_ASM
+// Frees the block of sound memory that starts at the address. Returns 0, or SNDERR_BADPARAM when none does.
 extern "C" int SNDPLATFORM_memfree(void* data)
 {
 // Retail addresses the members off the symbol itself, which the inline accessor hides.
@@ -1162,7 +1180,7 @@ extern "C" int SNDPLATFORM_memfree(void* data)
             return 0;
         }
     }
-    return -8;
+    return SNDERR_BADPARAM;
 #undef SPU
 }
 #endif

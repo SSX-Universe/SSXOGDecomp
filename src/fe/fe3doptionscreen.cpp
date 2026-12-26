@@ -1695,7 +1695,7 @@ extern "C" void autoLoadReplay()
         case 4:
             if (!card.IsBusy()) {
                 if (card.GetNumFiles() > 0) {
-                    card.RequestDeleteSlot(0);
+                    card.RequestSlotInfo(0);
                     state++;
                 } else {
                     state = 1;

@@ -63,6 +63,8 @@ static inline int playeroverhead(int packets)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDBANKI_getppatch);
 #ifdef SKIP_ASM
+// A bank's patch, or 0 when it has none with that number. The bank has the offset of each patch from the offset
+// itself.
 extern "C" void* SNDBANKI_getppatch(BANKVER5* header, int patch)
 {
     if (patch >= header->numpatches || header->patch[patch] == 0) {
@@ -88,7 +90,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
     int numchan;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPACKETCHAN* pc = sndpps[channel];
 
@@ -111,43 +113,43 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
     }
     while ((rendermode = SNDI_validrendermode(&index, &patch)) != 0) {
         SNDPLATFORM_getvoicerange(rendermode, &first, &end);
-        int voice = SNDVOICEI_alloc(numchan, 0x65, &handle, first, end);
+        int voice = SNDVOICEI_alloc(numchan, PRIORITY_NEVERTAKEN, &handle, first, end);
         if (voice < 0) {
-            pc->shandle = -9;
+            pc->shandle = SNDERR_NONEFREE;
             continue;
         }
         pc->shandle = handle;
         pc->masterpacketchan = gethighchannel(voice, format->channels);
         CHANPUB* chan = &sndgs.chan[voice];
         int azimuth;
-        if (options->Unknown03 != 0) {
+        if (options->use3dpos != 0) {
             azimuth = options->azimuth;
         } else {
-            azimuth = options->Unknown04 - 0x40;
+            azimuth = options->pan - 0x40;
             azimuth = static_cast<unsigned short>(azimuth * 256);
         }
         chan->azimuth = azimuth;
         chan->fadePer100Hz = 0;
         chan->bhandle = -1;
-        chan->initialdetune = *reinterpret_cast<unsigned short*>(attr);
+        chan->initialdetune = attr->detune;
         chan->progpitch = options->pitchmult;
         chan->programmedVol = options->vol << 16;
         chan->envduration = 0x7FFFFFFF;
         chan->envpertick = 0;
         chan->envvol = 0x7F0000;
-        chan->builtinvol = reinterpret_cast<signed char*>(attr)[3];
-        chan->builtinpan = reinterpret_cast<signed char*>(attr)[4];
+        chan->builtinvol = attr->vol;
+        chan->builtinpan = attr->pan;
         chan->pitchbend = options->bend;
         chan->numenvelopes = 1;
         chan->curenvelope = 0;
         chan->releaseenvelope = 0;
         chan->panmult = 1;
-        chan->Unknown40[0] = attr->fxlevel0;
+        chan->builtinfxlevel[0] = attr->fxlevel0;
         chan->progfxlevel[0] = options->fxlevel0;
         chan->bendrange = attr->bendrange * 100;
         chan->patchkey = 0;
         chan->ismaster = 0;
-        chan->progpan = options->Unknown04;
+        chan->progpan = options->pan;
         chan->paenvelope = 0;
         chan->pvoltable = 0;
         chan->pbendtable = 0;
@@ -181,13 +183,13 @@ extern "C" int SNDPKTPLAY_submit(int chan, SNDPACKET* packet)
     int handle;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPACKETCHAN* pc = sndpps[chan];
 
     SNDSYS_entercritical();
     if (pc->outstandingpackets[0] >= pc->maxpackets - 1) {
-        handle = -13;
+        handle = SNDERR_QUEUEFULL;
     } else {
         SNDPACKETENTRY* pe = &pc->pe[pc->submitpacket];
         pe->numframes = packet->numframes;
@@ -276,17 +278,17 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
     int handle;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     for (handle = 0; handle < 8; handle++) {
         if (sndpps[handle] == 0) {
             if (SNDPLATFORM_packetplaycreate(handle, mem) < 0) {
-                return -6;
+                return SNDERR_NOMEMORY;
             }
             goto found;
         }
     }
-    return -9;
+    return SNDERR_NONEFREE;
 found:
             void* platformmem = mem;
             mem = static_cast<char*>(mem) + SNDPLATFORM_packetoverhead();
@@ -307,7 +309,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_destroy);
 extern "C" int SNDPKTPLAY_destroy(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPLATFORM_packetplaydestroy(chan);
     sndpps[chan] = 0;
@@ -317,10 +319,11 @@ extern "C" int SNDPKTPLAY_destroy(int chan)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_stop);
 #ifdef SKIP_ASM
+// Stops the sound and frees the lists of packets.
 extern "C" int SNDPKTPLAY_stop(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPACKETCHAN* pc = sndpps[chan];
 
@@ -351,7 +354,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_submitspace);
 extern "C" int SNDPKTPLAY_submitspace(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPACKETCHAN* pc = sndpps[chan];
     return pc->maxpackets - pc->outstandingpackets[0] - 1;
@@ -360,10 +363,11 @@ extern "C" int SNDPKTPLAY_submitspace(int chan)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_framesoutstanding);
 #ifdef SKIP_ASM
+// The frames that are still to be played, those the driver has already taken included.
 extern "C" int SNDPKTPLAY_framesoutstanding(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     int frames = sndpps[chan]->totalframes + sndpps[chan]->outstandingframes;
@@ -377,7 +381,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_framesoutstanding);
 extern "C" int SNDPKTPLAYI_framesoutstanding(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     return sndpps[chan]->outstandingframes;
 }
@@ -425,15 +429,16 @@ extern "C" int SNDPKTPLAYI_overhead(int packets)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDSTRMI_getrequestptr);
 #ifdef SKIP_ASM
+// The request with this handle, or 0 when there is none; the stream is the handle's low byte.
 extern "C" SNDSTREAMREQUEST* SNDSTRMI_getrequestptr(int request)
 {
     if (request >= 0) {
         SNDSTREAMCHANNEL* stream = SNDSTRMI_getstreamptr(request & 0xFF);
 
         if (stream != 0) {
-            for (int i = 0; i < stream->Unknown16; i++) {
-                if (stream->Unknown00[i].sndrequesthandle == request) {
-                    return &stream->Unknown00[i];
+            for (int i = 0; i < stream->numrequests; i++) {
+                if (stream->prequests[i].sndrequesthandle == request) {
+                    return &stream->prequests[i];
                 }
             }
         }

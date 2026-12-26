@@ -7,6 +7,12 @@
 #include "util/menu.h"
 
 // SSX Tricky's names; only the values this game's code was seen to share.
+enum tGameMenuItem {
+    kGameItem_AIPaused = 0,
+    kGameItem_EndRank = 1,
+    kGameItem_EndGame = 2,
+};
+
 enum tSoundMenuItem {
     kSoundItem_MusicVolume = 0,
     kSoundItem_SFXVolume = 1,

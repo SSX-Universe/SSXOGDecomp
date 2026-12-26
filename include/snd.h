@@ -16,8 +16,8 @@ struct SNDPLAYOPTS {
     /* 0x01 */ signed char bend;
     /* 0x02 */ signed char fxlevel0;
     // This game's order of the next bytes (sound/sndplayopts): Tricky has keynum at 3 and velocity at 4.
-    /* 0x03 */ signed char Unknown03; // a flag: OPTS_Position sets it
-    /* 0x04 */ signed char Unknown04;
+    /* 0x03 */ signed char use3dpos; // descriptive: azimuth and elevation place the sound, not pan
+    /* 0x04 */ signed char pan;      // descriptive: 0 to 127, 64 is the middle
     /* 0x05 */ signed char keynum;
     /* 0x06 */ signed char velocity;
     /* 0x07 */ char Unknown07;
@@ -33,6 +33,12 @@ struct SNDPLAYOPTS {
 
 int SNDplaysetdef(SNDPLAYOPTS* opts);
 
+// SNDREQUESTSTATUS::state. Descriptive names.
+#define REQUESTSTATE_WAITING 0 // none of it has been read yet
+#define REQUESTSTATE_QUEUED 1
+#define REQUESTSTATE_PLAYING 2
+#define REQUESTSTATE_FINISHED 3
+
 // A stream request's state (SSX 3's PSP layout). Only the members used by decompiled code are named.
 struct SNDREQUESTSTATUS {
     /* 0x0 */ int state;
@@ -41,7 +47,7 @@ struct SNDREQUESTSTATUS {
     /* 0xC */ int timebuffered;
 };
 
-// A stream's status, filled by the library's stream status call (unnamed; 0x002D2B08).
+// A stream's status, filled by SNDSTRM_status.
 struct SNDSTREAMSTATUS {
     /* 0x0 */ int outstandingrequests; // zero while there is no current request
     /* 0x4 */ int currentrequest;

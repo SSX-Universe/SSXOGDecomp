@@ -3,6 +3,15 @@
 #ifndef REALMEM_H
 #define REALMEM_H
 
+// The flags of an allocation, in the low 16 bits: the class id, how to look for a free block, and what follows the data. A
+// block keeps them in MEMBLOCK::type, and MEMCLASS::flags has the ones that all blocks of a class get. Descriptive names.
+#define MEMF_CLASS 0xF
+#define MEMF_FROMTOP 0x10      // from the highest free block down
+#define MEMF_LARGEST 0x20      // the largest free block, not the first that is big enough
+#define MEMF_CLASSALIGN 0x40   // aligned to MEMCLASS::align, not to its defaultalign
+#define MEMF_NAME 0x100        // the block's name
+#define MEMF_ENDMARK 0x200     // the mark "BEND", which checksentinel looks for
+
 // Memory functions of EA's REAL library (plain C).
 #ifdef __cplusplus
 extern "C" {
@@ -34,9 +43,9 @@ void MemPool_Free(struct tMemPool* pool, void* block);
 // Allocates from the second pool (unnamed; flags 0x0C000000 choose it).
 void* blockManAlloc(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
 
-// The size of an allocated block (unnamed; 0x0023B460. Tricky's is func_002CD9B0 above).
+// The size of an allocated block, its header not counted.
 int MEM_size(void* data);
-// Clears size bytes (unnamed; 0x0023B918).
+// Clears size bytes.
 void MEM_clear(void* dest, int size);
 
 #ifdef __cplusplus
@@ -99,7 +108,7 @@ extern "C" int MEM_initadr(void* memory, int size); // the heap
 extern void* gDefaultHeap; // the memory the classes were set up in
 extern "C" void MEM_shutdown(void);
 extern "C" int func_0023B458(void);
-int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
+int MEMCLASS_create(int classID, const char* name, void* memory, int size, int defaultalign, int alignment, int infosize,
                     int endmarks, int arg9, int names, int lock, int (*arg12)(void));
 extern "C" int MEM_validaddress(const void* address, int size, int flags);
 

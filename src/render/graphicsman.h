@@ -51,9 +51,9 @@ public:
                        const tARGB& colour);
     void RenderParticleEmitter(const class tParticleEmitter& emitter);
     void BoarderRenderSetTexture(int textureId, int context); // Tricky's cPS2GraphicsMan::SetTexture
-    void SetDrawLayer(int layer); // Tricky's func_001E9458
-    void SetPixelTest(int value, int value2, float f); // Tricky's func_001E9478
-    void SetBlendMode(int value); // Tricky's func_001E9418
+    void SetDrawLayer(int layer);
+    void SetPixelTest(int value, int value2, float f);
+    void SetBlendMode(int value);
     void DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown); // Tricky's DrawMenuStrip
     // The 2D renderer's copies of two inline functions: Tricky's RenderLineStrip, and one nothing there calls.
     void RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
@@ -70,7 +70,7 @@ public:
     void graphicsRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
     // Tricky's AddLockedFrameTexture; returns the texture's id.
     int AddLockedFrameTexture(int width, int height, int one);
-    // 1 when the box is out of view; Tricky's func_001E1B10
+    // 1 when the box is out of view
     int ClipBoxToView(const t4Vector& min, const t4Vector& max);
     // Draws a circle around the point, facing the view.
     void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail);
@@ -163,7 +163,7 @@ public:
         view.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, width, height);
     }
-    int getDrawLayer() { return gPS2GraphicsMan.State.DrawLayer; } // descriptive name; Tricky's func_001E9448
+    int getDrawLayer() { return gPS2GraphicsMan.State.DrawLayer; } // descriptive name
     int getAlphaSort() { return gPS2GraphicsMan.State.AlphaSort; } // descriptive name
     float getWidth() { return gPS2GraphicsMan.FrameWidth; } // descriptive name
     float getHeight() { return gPS2GraphicsMan.FrameHeight; } // descriptive name

@@ -11,11 +11,11 @@ INCLUDE_ASM("snd/cmn/sattrdef", SND_attrsetdef);
 extern "C" int SND_attrsetdef(SNDSAMPLEATTR* attr)
 {
     int i;
-    reinterpret_cast<signed char*>(attr)[3] = 0x7F;
-    reinterpret_cast<signed char*>(attr)[4] = 0x40;
-    attr->rendermode = 8;
+    attr->vol = 0x7F;
+    attr->pan = 0x40;
+    attr->rendermode = RENDERMODE_SPU;
     attr->priority = 0;
-    *reinterpret_cast<unsigned short*>(attr) = 0;
+    attr->detune = 0;
     attr->fxlevel0 = 0;
     attr->bendrange = 0;
     attr->platformver = 0;
@@ -37,9 +37,9 @@ INCLUDE_ASM("snd/cmn/sattrdef", SNDI_calcfxlevel);
 extern "C" void SNDI_calcfxlevel(int bus, int voice)
 {
     CHANPUB* chan = &sndgs.chan[voice];
-    int level = chan->Unknown40[bus] * chan->progfxlevel[bus];
+    int level = chan->builtinfxlevel[bus] * chan->progfxlevel[bus];
 
-    chan->fxlevel[bus] = level * sndgs.fxbus[bus].Unknown04 / 0x3F01;
-    chan->drylevel[bus] = level * sndgs.fxbus[bus].Unknown05 / 0x3F01;
+    chan->spufxlevel[bus] = level * sndgs.fxbus[bus].spulevel / 0x3F01;
+    chan->maincpufxlevel[bus] = level * sndgs.fxbus[bus].maincpulevel / 0x3F01;
 }
 #endif

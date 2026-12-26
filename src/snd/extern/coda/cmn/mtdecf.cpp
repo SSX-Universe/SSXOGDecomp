@@ -3,6 +3,8 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
+#define SUBFRAME 108 // samples; descriptive name
+
 // The MicroTalk speech decoder.
 
 // The decoder's state: the bit reader, the stream's settings, the filter and the last frames.
@@ -114,7 +116,7 @@ extern "C" void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sampl
                 }
                 index += stride;
             }
-        } while (index < 108);
+        } while (index < SUBFRAME);
     } else {
         for (i = 0; i < 108; i += stride) {
             switch (state->shiftreg & 3) {
@@ -208,7 +210,7 @@ static inline void synth(UTALKSTATE* state, int count, float* out)
     lpcsynthesis(count, lpc, state->output, out);
 }
 
-// 99.9%: in the getbits of the pitch offset the shift register and the bit count swap registers (a1, a2)
+// In the getbits of the pitch offset the shift register and the bit count swap registers (a1, a2)
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
 {

@@ -3,12 +3,9 @@
 #ifndef PRINT_H
 #define PRINT_H
 
-#include "stdarg.h"
-
-// The C library's print functions.
+// The C library's print function.
 extern "C" {
 int printf(const char* format, ...);
-int vsprintf(char* dest, const char* format, va_list args);
 }
 
 #endif /* PRINT_H */

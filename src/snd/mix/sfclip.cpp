@@ -75,6 +75,9 @@ extern "C" void SFILTER_clipinit(SFILTERNODE* node)
 
 INCLUDE_ASM("snd/mix/sfclip", SFILTER_clipsetlevel);
 #ifdef SKIP_ASM
+// Sets how much of the range is cut off, 1.15 fixed point, and the gain that brings what is left back to full
+// range: 32700 is what the loudest sample becomes. The range and the gain are stored eight times, for a SIMD
+// register.
 extern "C" void SFILTER_clipsetlevel(SFILTERNODE* node, int level)
 {
     CLIPSTATE* state = reinterpret_cast<CLIPSTATE*>(node);

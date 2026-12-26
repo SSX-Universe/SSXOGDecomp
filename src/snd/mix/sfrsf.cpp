@@ -22,6 +22,8 @@ struct RSFSTATE {
 
 INCLUDE_ASM("snd/mix/sfrsf", SFILTER_rsf);
 #ifdef SKIP_ASM
+// Produces frames samples, resampling the source when the step isn't 1.0; temp takes the input. Returns frames, or
+// what the source returned when it had nothing.
 extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
     RSFSTATE* state = reinterpret_cast<RSFSTATE*>(node);
@@ -149,7 +151,7 @@ extern "C" void SFILTER_rsfsetpitch(SFILTERNODE* node, int pitch)
 
 INCLUDE_ASM("snd/mix/sfrsf", MIXI_mixscaled);
 #ifdef SKIP_ASM
-// 0.9%: the original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
+// The original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Adds samples to a mix buffer at a gain with 7 bits below the point: one at a time
 // until both are aligned and a multiple of 16 is left, then 16 at a time.
 extern "C" void MIXI_mixscaled(int frames, const short* src, int* dest, float gain)

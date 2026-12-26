@@ -23,6 +23,7 @@ extern "C" void REAL_exit(void)
 
 INCLUDE_ASM("realcore/system/cmn/exit", REAL_addexit);
 #ifdef SKIP_ASM
+// Has func called at exit, unless it is in the list already. A 33rd function is dropped without a word.
 extern "C" void REAL_addexit(void (*func)(void))
 {
     int i;
@@ -43,6 +44,7 @@ extern "C" void REAL_addexit(void (*func)(void))
 
 INCLUDE_ASM("realcore/system/cmn/exit", REAL_removeexit);
 #ifdef SKIP_ASM
+// Takes func off the list again.
 extern "C" void REAL_removeexit(void (*func)(void))
 {
     for (int i = 0; i < 32; i++) {

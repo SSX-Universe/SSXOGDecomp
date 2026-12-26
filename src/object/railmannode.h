@@ -25,7 +25,6 @@
 #include "object/materialrecord.h"
 #include "object/rigidbody.h"
 #include "world/coursedata.h"
-#include "video/videostreamman.h"
 
 // Descriptive names (SSX Tricky's, with this game's numbers).
 enum tBoostType { kBoost_Stays = 0, kBoost_Timed = 1 };

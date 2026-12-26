@@ -1,7 +1,7 @@
 #include "common.h"
 INCLUDE_ASM("shape/cmn/shpsubs", SHAPE_pointer__FPvi);
 #ifdef SKIP_ASM
-// 70.5%: checked against the assembly; the same logic. The original is hand-written assembly
+// Checked against the assembly; the same logic. The original is hand-written assembly
 #include "shape.h"
 // The original is assembly. Returns the shape a directory entry points to, or 0 when index is not below the entry count.
 void* SHAPE_pointer(void* file, int index)
@@ -15,7 +15,7 @@ void* SHAPE_pointer(void* file, int index)
 #endif
 INCLUDE_ASM("shape/cmn/shpsubs", SHAPE_name);
 #ifdef SKIP_ASM
-// 3.4%: checked against the assembly; the same logic. The original is hand-written assembly
+// Checked against the assembly; the same logic. The original is hand-written assembly
 // The original is assembly. Copies the 4-character name of an image into name (4 zero bytes when index is not below
 // the entry count) and returns name.
 extern "C" char* SHAPE_name(void* file, int index, char* name)

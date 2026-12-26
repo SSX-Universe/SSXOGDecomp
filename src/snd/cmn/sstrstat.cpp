@@ -12,33 +12,33 @@ extern "C" int SNDSTRM_requeststatus(int handle, SNDREQUESTSTATUS* status)
     SNDSTREAMCHANNEL* stream;
     SNDSTREAMREQUEST* request;
 
-    status->state = 0;
+    status->state = REQUESTSTATE_WAITING;
     status->currenttime = 0;
     status->timetoend = 0;
     status->timebuffered = 0;
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     if (handle < 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     stream = SNDSTRMI_getstreamptr(handle & 0xFF);
     if (stream == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     SNDSYS_entercritical();
     request = SNDSTRMI_getrequestptr(handle);
     if (request != 0) {
-        if (request->Unknown08 < 0) {
-            status->state = 0;
+        if (request->firstpacket < 0) {
+            status->state = REQUESTSTATE_WAITING;
         } else {
             unsigned int rate;
 
-            if (stream->Unknown00 == request) {
-                status->state = 2;
+            if (stream->prequests == request) {
+                status->state = REQUESTSTATE_PLAYING;
                 rate = stream->cursf.samplerate;
             } else {
-                status->state = 1;
+                status->state = REQUESTSTATE_QUEUED;
                 rate = stream->newsf.samplerate;
             }
             status->currenttime = iSNDdivu64(iSNDmulu64(request->currentframe, 1000), rate);
@@ -46,7 +46,7 @@ extern "C" int SNDSTRM_requeststatus(int handle, SNDREQUESTSTATUS* status)
             status->timebuffered = request->outstandingframes * 1000 / rate;
         }
     } else {
-        status->state = 3;
+        status->state = REQUESTSTATE_FINISHED;
     }
     SNDSYS_leavecritical();
     return 0;

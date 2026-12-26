@@ -11,6 +11,22 @@
 
 #include "filesys.h"
 
+// The most that is read with one operation; a longer read is cut up. Descriptive name.
+#define FILEBLOCKSIZE 0x8000
+
+// sceOpen's flags and sceLseek's whence.
+#define SCE_RDONLY 1
+#define SCE_RDWR 3
+#define SCE_APPEND 0x100
+#define SCE_CREAT 0x200
+#define SCE_TRUNC 0x400
+#define SCE_SEEK_SET 0
+
+// The file systems: numbers, and bits of availablefilesystems. A device's file handle has the number in its top byte.
+// Descriptive names.
+#define FILESYSTEM_DISC 1
+#define FILESYSTEM_HOST 2
+
 // The parameters of a synchronous load (SSX 3's name). Size 0x10.
 struct FILEREQUEST {
     /* 0x0 */ const char* name;
@@ -103,7 +119,6 @@ void* BIG_locate(const void* data, const char* name);
 void BIG_locatemany(const void* data, char* names, void** addresses);
 int BIG_count(const void* data);
 char* BIG_name(const void* data, int index, char* buffer);
-
 
 int sceOpen(const char* name, int flags, ...);
 int sceLseek(int fd, int offset, int whence);

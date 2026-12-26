@@ -6,13 +6,14 @@
 
 INCLUDE_ASM("snd/cmn/ssthold", SNDSTRM_modifyhold);
 #ifdef SKIP_ASM
+// Changes the hold time of a request.
 extern "C" int SNDSTRM_modifyhold(int handle, int hold)
 {
-    int result = -8;
+    int result = SNDERR_BADPARAM;
     SNDSTREAMREQUEST* request;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     request = SNDSTRMI_getrequestptr(handle);

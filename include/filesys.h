@@ -1,6 +1,9 @@
 #ifndef FILESYS_H
 #define FILESYS_H
 
+// The mode of an open that only reads. Descriptive name.
+#define FILEMODE_READ 1
+
 // File functions of EA's REAL library (plain C), under this game's addresses: the names are not confirmed by a code
 // match, only by how sound/fileparser uses them (SSX Tricky's FileParser calls FILE_size and FILE_loadat there).
 #ifdef __cplusplus

@@ -6,31 +6,32 @@
 // The PS2 side of the sound library: the SPU2's hardware voices (driven by the IOP module) and the software mixed
 // voices that follow them.
 
-// The settings and capabilities at the start of the library's globals.
+// The library's capabilities and settings (sndgs.sso) as the driver reads them. One struct, because the speaker table
+// runs past the end of SNDSYSSET: its row for four channels lies over SNDSYSVEC.
 struct SNDPLATSETTINGS {
-    /* 0x00 */ unsigned short minrate;
-    /* 0x02 */ unsigned short maxrate;
-    /* 0x04 */ unsigned char minchannels;
-    /* 0x05 */ unsigned char maxchannels;
-    /* 0x06 */ unsigned char maxswvoices;
-    /* 0x07 */ unsigned char maxhwvoices;
+    /* 0x00 */ unsigned short outputratemin;
+    /* 0x02 */ unsigned short outputratemax;
+    /* 0x04 */ unsigned char outputchannelsmin;
+    /* 0x05 */ unsigned char outputchannelsmax;
+    /* 0x06 */ unsigned char voicesmaincpumax;
+    /* 0x07 */ unsigned char voicesspumax;
     /* 0x08 */ char Unknown08;
     /* 0x09 */ unsigned char Unknown09;
-    /* 0x0A */ unsigned char numrendermodes;
-    /* 0x0B */ unsigned char rendermode[4];
+    /* 0x0A */ unsigned char capnumrendermodes;
+    /* 0x0B */ unsigned char caprendermode[4];
     /* 0x0F */ char Unknown0F[0xF];
     /* 0x1E */ unsigned short outputrate;
     /* 0x20 */ unsigned char outputchannels;
-    /* 0x21 */ unsigned char swvoices;
-    /* 0x22 */ unsigned char hwvoices; // voices [0, hwvoices) are the SPU2's, the rest are mixed in software
+    /* 0x21 */ unsigned char voicesmaincpu;
+    /* 0x22 */ unsigned char voicesspu; // voices [0, voicesspu) are the SPU2's, the rest are mixed in software
     /* 0x23 */ char Unknown23[4];
     /* 0x27 */ unsigned char Unknown27;
-    /* 0x28 */ const char* modulepath; // where the IOP modules are loaded from
-    /* 0x2C */ unsigned char loadmodules;
+    /* 0x28 */ const char* iopmodulepath; // where the IOP modules are loaded from
+    /* 0x2C */ unsigned char loadiopmodules;
     /* 0x2D */ unsigned char Unknown2D;
-    /* 0x2E */ char Unknown2E;
-    /* 0x2F */ unsigned char numoutputs;
-    /* 0x30 */ unsigned char outputflags[2]; // 4: fed by the software mixer
+    /* 0x2E */ unsigned char resamplequality;
+    /* 0x2F */ unsigned char numrendermodes;
+    /* 0x30 */ unsigned char rendermode[2]; // 4: fed by the software mixer
     /* 0x32 */ char Unknown32[2];
     /* 0x34 */ unsigned short speaker[1]; // azimuths, the row for n channels starts at [2 * n]
 };

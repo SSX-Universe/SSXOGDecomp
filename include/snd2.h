@@ -33,8 +33,6 @@ int SNDstop(int handle);
 int SNDbankremove(int bank); // unloads a bank, or all of them for -1
 int SNDSTRM_create(struct SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size);
 
-// The game's side of PathFinder (sound/musicsys): queues a file on a player, or plays a bank sound on it.
-
 float fmodf(float x, float y); // fmodf
 
 #ifdef __cplusplus

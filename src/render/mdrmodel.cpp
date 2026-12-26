@@ -195,6 +195,7 @@ tMdrMeshData* getMeshData(tMdrModelFile* file, int index)
 
 INCLUDE_ASM("render/mdrmodel", fixupMesh__FP8tMdrMesh);
 #ifdef SKIP_ASM
+// Turns the offset of the mesh's data into an address, and the ones in the data.
 int fixupMesh(tMdrMesh* mesh)
 {
     int result = 0;

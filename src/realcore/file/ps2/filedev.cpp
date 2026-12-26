@@ -40,13 +40,13 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
     device = currentfilesystem;
     if (libc__strchr(path, ':') != 0) {
         if (libc__strncmp(path, kCdPrefix, 3) == 0) {
-            device = 1;
+            device = FILESYSTEM_DISC;
             path += 3;
         } else if (libc__strncmp(path, kHostPrefix, 6) == 0) {
-            device = 2;
+            device = FILESYSTEM_HOST;
             path += 6;
         } else {
-            if (currentfilesystem == 1) {
+            if (currentfilesystem == FILESYSTEM_DISC) {
                 return;
             }
             if (reinterpret_cast<const unsigned char*>(path)[2] != ':') {
@@ -54,7 +54,7 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
             }
         }
     }
-    if (device == 2) {
+    if (device == FILESYSTEM_HOST) {
         libc__strcat(out, kHostPrefix);
     }
     unsigned char first = *path;
@@ -85,9 +85,9 @@ extern "C" void FILEDEV_init(int handles, int names)
     int devices = device | 2;
     if (names != 0) {
         devices = device | 3;
-        device = 1;
+        device = FILESYSTEM_DISC;
     } else {
-        device = 2;
+        device = FILESYSTEM_HOST;
     }
     currentfilesystem = device;
     availablefilesystems = devices;
@@ -104,25 +104,25 @@ extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
     int flags;
 
     FILEDEV_resolvename(path, name, &device);
-    if (device == 1) {
+    if (device == FILESYSTEM_DISC) {
         if (findDiscFileIndex(name, mode, handle) == 0) {
             return 0;
         }
         *handle |= 0x1000000;
         return 1;
     }
-    if (device != 2) {
+    if (device != FILESYSTEM_HOST) {
         return 0;
     }
     switch (mode & 7) {
     case 1:
-        flags = 1;
+        flags = SCE_RDONLY;
         break;
     case 0:
-        flags = 0x103;
+        flags = SCE_RDWR | SCE_APPEND;
         break;
     case 6:
-        flags = 0x603;
+        flags = SCE_RDWR | SCE_CREAT | SCE_TRUNC;
         break;
     default:
         *handle = -1;
@@ -140,12 +140,13 @@ extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_close);
 #ifdef SKIP_ASM
+// Closes a device's file; the top byte of the handle is the device. Only a host file has to be closed.
 extern "C" int FILEDEV_close(int handle)
 {
     int device = handle >> 24;
     int fd = handle & 0xFFFFFF;
 
-    if (device == 2) {
+    if (device == FILESYSTEM_HOST) {
         sceClose(fd);
         if (hostreadfd == fd) {
             hostreadfd = -1;
@@ -163,10 +164,10 @@ extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
     int device = fd >> 24;
     int handle = fd & 0xFFFFFF;
 
-    if (device == 1) {
+    if (device == FILESYSTEM_DISC) {
         return startDiscFileRead(handle, static_cast<char*>(data), offset, size);
     }
-    if (device == 2 && gReadRequest.pending == 0) {
+    if (device == FILESYSTEM_HOST && gReadRequest.pending == 0) {
         gReadRequest.pending = 1;
         gReadRequest.fd = handle;
         gReadRequest.data = data;
@@ -180,10 +181,11 @@ extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_write);
 #ifdef SKIP_ASM
+// Writes to a file on the host (no device is looked at) and finishes the running operation. Returns 0.
 extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
 {
     fd &= 0xFFFFFF;
-    sceLseek(fd, offset, 0);
+    sceLseek(fd, offset, SCE_SEEK_SET);
     sceWrite(fd, data, size);
     iFILESYS_CommandCompleteCallback(1);
     return 0;
@@ -192,15 +194,16 @@ extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_getsize);
 #ifdef SKIP_ASM
+// The size of an open file; the top byte of the handle is the device.
 extern "C" int FILEDEV_getsize(int handle)
 {
     int size = 0;
     int device = handle >> 24;
     int fd = handle & 0xFFFFFF;
 
-    if (device == 1) {
+    if (device == FILESYSTEM_DISC) {
         size = getDiscFileInfo(fd, 0, 0);
-    } else if (device == 2) {
+    } else if (device == FILESYSTEM_HOST) {
         size = sceLseek(fd, 0, 2);
     }
     return size;

@@ -82,6 +82,7 @@ extern "C" void SNDI_aztospkrvol(int azimuth, signed char* levels)
 
 INCLUDE_ASM("snd/cmn/satospkr", SNDI_curvelevel);
 #ifdef SKIP_ASM
+// Curves a 0 to 127 level: near twice the level when low, 127 at the top.
 extern "C" int SNDI_curvelevel(int level)
 {
     return levelcurve(level);

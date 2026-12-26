@@ -13,8 +13,8 @@ extern "C" int SNDI_validrendermode(int* index, SNDIPATCHHEADER* patch)
     int result = 0;
 
     while (*index < sndgs.sso.set.numrendermodes) {
-        int kind = sndgs.sso.set.rendermode[*index] & 0x1C;
-        if (patch->rendermode & 0x1C) {
+        int kind = sndgs.sso.set.rendermode[*index] & RENDERMODE_PLAYERS;
+        if (patch->rendermode & RENDERMODE_PLAYERS) {
             result = patch->rendermode & kind;
             if (result != 0) {
                 goto kindOk;
@@ -24,8 +24,8 @@ extern "C" int SNDI_validrendermode(int* index, SNDIPATCHHEADER* patch)
             result = kind;
         }
     kindOk : {
-        int format = sndgs.sso.set.rendermode[*index] & 0xE0;
-        if (patch->rendermode & 0xE0) {
+        int format = sndgs.sso.set.rendermode[*index] & RENDERMODE_SPEAKERS;
+        if (patch->rendermode & RENDERMODE_SPEAKERS) {
             int match = patch->rendermode & format;
             result |= match;
             if (match == 0) {

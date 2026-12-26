@@ -13,7 +13,7 @@ extern "C" int SNDautovol(int handle, int fadetime, int volume)
     int key;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     voice = SNDVOICEI_get(handle);

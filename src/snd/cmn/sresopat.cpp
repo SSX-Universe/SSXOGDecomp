@@ -16,7 +16,7 @@ extern "C" int SNDBANKI_asyncresolvepatch(void* patch, char* mem, int* state)
     do {
         more = SNDI_parsetimbre(&cursor, &header);
         SNDPLATFORM_asyncresolvetimbre(&header, mem, state);
-        SNDBANKI_userdatacallback(&header, 0);
+        SNDBANKI_userdatacallback(&header, USERDATA_BANKADDED);
     } while (more);
     return 0;
 }

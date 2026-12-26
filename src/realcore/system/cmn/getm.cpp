@@ -2,7 +2,7 @@
 
 INCLUDE_ASM("realcore/system/cmn/getm", getm);
 #ifdef SKIP_ASM
-// 30.7%: checked against the assembly; the same logic. The original is hand-written assembly
+// Checked against the assembly; the same logic. The original is hand-written assembly
 // Reads a big-endian number of 1 to 4 bytes.
 extern "C" unsigned int getm(const void* source, int bytes)
 {
@@ -24,7 +24,7 @@ extern "C" unsigned int getm(const void* source, int bytes)
 
 INCLUDE_ASM("realcore/system/cmn/getm", geti);
 #ifdef SKIP_ASM
-// 68.8%: checked against the assembly; the same logic. The original is hand-written assembly
+// Checked against the assembly; the same logic. The original is hand-written assembly
 // Reads a little-endian number of 1 to 4 bytes (the original loads it with lwl/lwr).
 extern "C" unsigned int geti(const void* data, int bytes)
 {
@@ -39,7 +39,7 @@ extern "C" unsigned int geti(const void* data, int bytes)
 
 INCLUDE_ASM("realcore/system/cmn/getm", putm);
 #ifdef SKIP_ASM
-// 57.5%: checked against the assembly; the same logic. The original is hand-written assembly
+// Checked against the assembly; the same logic. The original is hand-written assembly
 // Writes a big-endian number.
 extern "C" void putm(void* dest, unsigned int value, int bytes)
 {
@@ -54,7 +54,7 @@ extern "C" void putm(void* dest, unsigned int value, int bytes)
 
 INCLUDE_ASM("realcore/system/cmn/getm", puti);
 #ifdef SKIP_ASM
-// 41.7%: checked against the assembly; the same logic. The original is hand-written assembly
+// Checked against the assembly; the same logic. The original is hand-written assembly
 // Writes a little-endian number.
 extern "C" void puti(void* dest, unsigned int value, int bytes)
 {

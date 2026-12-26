@@ -38,7 +38,7 @@ extern "C" void synctransfercallback(int op, int status, void* userdata)
     int size = FILESYS_completeop(op);
 
     io->fileop = 0;
-    if (status == 1) {
+    if (status == FOPSTATUS_DONE) {
         io->offset += size;
         io->buffer = static_cast<volatile char*>(io->buffer) + size;
         io->result += size;
@@ -50,8 +50,8 @@ extern "C" void synctransfercallback(int op, int status, void* userdata)
         if (io->amount <= 0) {
             return;
         }
-        if (io->amount > 0x8000) {
-            io->requested = 0x8000;
+        if (io->amount > FILEBLOCKSIZE) {
+            io->requested = FILEBLOCKSIZE;
         } else {
             io->requested = io->amount;
         }
@@ -74,7 +74,7 @@ extern "C" int FILESYS_opensync(const char* name, int mode, int priority, int* h
 
     if (op != 0) {
         FILESYS_waitop(op);
-        result = FILESYS_opstatus(op) == 1;
+        result = FILESYS_opstatus(op) == FOPSTATUS_DONE;
         *handle = FILESYS_completeop(op);
     } else {
         *handle = 0;
@@ -99,8 +99,8 @@ extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, in
     io.buffer = data;
     __typeof__(io.opfunc) opfunc = FILESYS_read;
     io.opfunc = opfunc;
-    if (io.requested > 0x8000) {
-        io.requested = 0x8000;
+    if (io.requested > FILEBLOCKSIZE) {
+        io.requested = FILEBLOCKSIZE;
     }
     int op = opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
     io.fileop = op;
@@ -116,6 +116,7 @@ extern "C" int FILESYS_readsync(int handle, int offset, void* data, int size, in
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_writesync);
 #ifdef SKIP_ASM
+// Writes size bytes, a block of FILEBLOCKSIZE at a time, and waits for the end. Returns the bytes written.
 extern "C" int FILESYS_writesync(int handle, int offset, void* data, int size, int priority)
 {
     SYNC_TRANSFER_OP io;
@@ -129,8 +130,8 @@ extern "C" int FILESYS_writesync(int handle, int offset, void* data, int size, i
     io.buffer = data;
     __typeof__(io.opfunc) opfunc = FILESYS_write;
     io.opfunc = opfunc;
-    if (io.requested > 0x8000) {
-        io.requested = 0x8000;
+    if (io.requested > FILEBLOCKSIZE) {
+        io.requested = FILEBLOCKSIZE;
     }
     int op = opfunc(handle, offset, const_cast<void*>(io.buffer), io.requested, priority, &io);
     io.fileop = op;
@@ -161,6 +162,7 @@ extern "C" int FILESYS_closesync(int handle, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_sizesync);
 #ifdef SKIP_ASM
+// An open file's size.
 extern "C" int FILESYS_sizesync(int handle, int priority)
 {
     int result = 0;
@@ -192,6 +194,7 @@ extern "C" int func_0023A230(int a0, int a1, int a2)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_addbigsync);
 #ifdef SKIP_ASM
+// Adds an archive to those that files are looked for in, and waits. Returns whether it worked.
 extern "C" int FILESYS_addbigsync(const char* name, int a1, int priority, int* handle)
 {
     int result = 0;
@@ -199,7 +202,7 @@ extern "C" int FILESYS_addbigsync(const char* name, int a1, int priority, int* h
 
     if (op != 0) {
         FILESYS_waitop(op);
-        result = FILESYS_opstatus(op) == 1;
+        result = FILESYS_opstatus(op) == FOPSTATUS_DONE;
         *handle = FILESYS_completeop(op);
     } else {
         *handle = 0;
@@ -225,6 +228,7 @@ extern "C" int FILESYS_delbigsync(int handle, int priority)
 
 INCLUDE_ASM("realcore/file/cmn/syncfile", FILESYS_existssync);
 #ifdef SKIP_ASM
+// Whether there is a file with this name.
 extern "C" int FILESYS_existssync(const char* name, int priority)
 {
     int result = 0;

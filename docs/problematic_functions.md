@@ -27,6 +27,27 @@ that is the source's order. So:
 
 Search only the forms that this leaves; `SNDPLATFORM_outputcaps` matched without a search at all.
 
+## Inline asm in the shared math headers
+
+Not a function that fails to match, but the one place where matching code rests on a guess: that the original was inline
+asm here too. No source or symbol confirms it. The evidence is that retail repeats each sequence exactly, with the same
+fixed registers, inside otherwise compiled code, and that our compiler never produces it.
+
+- `src/math/eamath.h`: `abs.s`, `sqrt.s` and the round trip through an integer; VU0's random number (`fVURandom`);
+  `floatToInt` (`cvt.w.s $f4`, then `mfc1`), which hard-codes `$f4` and so is close to a register pin. Retail has that
+  pair at 218 sites in 75 functions, and our compiler never picks `$f4` for a cast (the header's comment records the
+  approval of the exception).
+  Use it only where retail has the pair; everywhere else the source is a plain cast, which also schedules differently.
+- `src/math/vector.h`: the vector operators on VU0 and the copy of a vector (`lq`, `sq`), which the compiler must not see
+  through.
+- `src/math/matrix.h`: the matrix products, the sum, the transpose, the scaling and the full copy. Copies of single rows
+  are the compiler's.
+- `src/math/vu0micro.h`: one helper for each microprogram call or projection. Its head says which are volatile and why,
+  and which take the matrix as a memory operand.
+
+The same reasoning, outside the headers: `src/bx/math3d.cpp`, `src/render/graphicsman.cpp`, `src/render/vu0patch.cpp`,
+`src/ai/boarderground.cpp` and `src/animation/animblend.cpp` have sequences that a single function uses.
+
 ## Near-matches, 97% and up (2026-12-25)
 
 What was tried on these with `scripts/permute_func.py`: an assertion at each place, statement swaps and moves,

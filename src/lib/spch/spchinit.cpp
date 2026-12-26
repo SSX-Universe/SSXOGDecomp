@@ -26,15 +26,16 @@ INCLUDE_ASM("lib/spch/spchinit", iSPCH_InitInGame);
 #ifdef SKIP_ASM
 extern "C" void iSPCH_InitInGame(void)
 {
-    for (long i = 0; i < 4; i++) {
+    for (long i = 0; i < SPCH_MAXCHANNELS; i++) {
         gVoxInGame[(int)i].id = -1;
-        gVoxInGame[(int)i].value = 0;
+        gVoxInGame[(int)i].repeats = 0;
     }
 }
 #endif
 
 INCLUDE_ASM("lib/spch/spchinit", SPCH_GetSampleDataRate);
 #ifdef SKIP_ASM
+// The bytes that a second of samples takes, by the way they are packed.
 int SPCH_GetSampleDataRate(int sampleRate, int sampleBits, unsigned int mode)
 {
     int size = (sampleRate * sampleBits) / 8;
@@ -113,7 +114,7 @@ extern "C" int SPCH_Init(int (*sampleRequest)(int), int gameSeed, int sampleData
     iSPCH_InitRandom(gameSeed);
     iSPCH_InitSentenceChoice();
     SPCH_SetPreLoadTicks(0);
-    gFilterSetting = 0;
+    gFilterSetting = SPCHFILTER_NONE;
     iSPCH_InitEventDat();
     iSPCH_InitInGame();
     SPCH_ResetBankTable();

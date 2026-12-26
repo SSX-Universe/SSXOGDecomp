@@ -18,7 +18,7 @@ INCLUDE_ASM("bx/math3d", toMatrix__C5tPose);
 #ifdef SKIP_ASM
 // The rotation as a matrix, moved to the position. It uses g++'s named return value (`return m` in the header): retail
 // fills the returned matrix in place. A local returned by value is copied, and the sixteen-element constructor orders
-// the code differently (33.7%).
+// the code differently.
 t4Matrix tPose::toMatrix() const return m
 {
     float x2 = Q.X + Q.X;

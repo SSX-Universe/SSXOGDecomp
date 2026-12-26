@@ -3,6 +3,16 @@
 
 // Sony's memory card library (libmc 1.6.3), as far as util/bxps2memcard calls it. The names come from SSX Tricky's
 // decomp, which has the same functions in the same order.
+
+// What a call gives back when it fails; only those the code looks at.
+#define sceMcResChangedCard -1
+#define sceMcResNoEntry -4
+
+// sceMcOpen's modes, the same as sceOpen's.
+#define SCE_RDONLY 1
+#define SCE_RDWR 3
+#define SCE_CREAT 0x200
+
 #ifdef __cplusplus
 extern "C" {
 #endif

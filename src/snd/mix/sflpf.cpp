@@ -87,6 +87,7 @@ extern "C" void SFILTER_createLPFRC(SFILTERNODE* node)
 
 INCLUDE_ASM("snd/mix/sflpf", SFILTER_modifyLPFRC);
 #ifdef SKIP_ASM
+// Sets the share of each new sample in the output, up to 1.0 for no filtering. The rest is the last output's.
 extern "C" void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff)
 {
     LOWPASSSTATE* state = reinterpret_cast<LOWPASSSTATE*>(node);
@@ -193,6 +194,7 @@ extern "C" void SFILTER_highpassinit(SFILTERNODE* node)
 
 INCLUDE_ASM("snd/mix/sflpf", SFILTER_highpasscutoff);
 #ifdef SKIP_ASM
+// Sets the cutoff frequency, 0.49 of the sample rate at most. The filter moves there in steps of 0.1.
 extern "C" void SFILTER_highpasscutoff(SFILTERNODE* node, int cutoff, int samplerate)
 {
     HIGHPASSSTATE* state = reinterpret_cast<HIGHPASSSTATE*>(node);

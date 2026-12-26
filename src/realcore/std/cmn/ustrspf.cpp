@@ -4,6 +4,14 @@
 #include "ustr.h"
 #include "string.h"
 
+// output_number's flags. Descriptive names.
+#define FORMAT_PLUS 0x1         // +: a sign in front of a positive number too
+#define FORMAT_ALTERNATE 0x2    // #: 0 or 0x in front
+#define FORMAT_SPACE 0x4        // a space in front of a positive number
+#define FORMAT_ZERO 0x8         // 0: filled up with zeros
+#define FORMAT_LEFT 0x10        // -: at the left of its field
+#define FORMAT_UNSIGNED 0x20
+
 #endif
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_format1);
@@ -43,6 +51,7 @@ extern "C" void USTR_format2(unsigned short* output, const unsigned short* forma
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", format_uint);
 #ifdef SKIP_ASM
+// Writes the digits of value backwards from end and returns where they start.
 unsigned short* format_uint(unsigned short* end, unsigned int value, unsigned int base,
                               const unsigned short* digits)
 {
@@ -72,7 +81,7 @@ unsigned short* format_int(unsigned short* end, int value, unsigned int base, co
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", output_number);
 #ifdef SKIP_ASM
-// 98.1%: checked against the assembly; value, width and the output pointer are in other registers
+// Checked against the assembly; value, width and the output pointer are in other registers
 // Writes one number of a %d, %u, %o or %x conversion, with its sign, prefix and padding. Returns its length.
 extern "C" int output_number(unsigned short** out, int value, int base, int flags, int width, int precision,
                              const unsigned short* digits)
@@ -174,23 +183,23 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
         while (more) {
             switch (c) {
             case '-':
-                flags |= 0x10;
+                flags |= FORMAT_LEFT;
                 c = *format++;
                 break;
             case '+':
-                flags |= 1;
+                flags |= FORMAT_PLUS;
                 c = *format++;
                 break;
             case '0':
-                flags |= 8;
+                flags |= FORMAT_ZERO;
                 c = *format++;
                 break;
             case ' ':
-                flags |= 4;
+                flags |= FORMAT_SPACE;
                 c = *format++;
                 break;
             case '#':
-                flags |= 2;
+                flags |= FORMAT_ALTERNATE;
                 c = *format++;
                 break;
             default:
@@ -260,16 +269,16 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
             count += output_number(&dest, va_arg(args, int), 10, flags, width, precision, lower);
             break;
         case 'o':
-            flags |= 0x20;
+            flags |= FORMAT_UNSIGNED;
             count += output_number(&dest, va_arg(args, int), 8, flags, width, precision, lower);
             break;
         case 'u':
-            flags |= 0x20;
+            flags |= FORMAT_UNSIGNED;
             count += output_number(&dest, va_arg(args, int), 10, flags, width, precision, lower);
             break;
         case 'x':
         case 'X':
-            flags |= 0x20;
+            flags |= FORMAT_UNSIGNED;
             count += output_number(&dest, va_arg(args, int), 16, flags, width, precision,
                                    c == 'x' ? lower : upper);
             break;
@@ -286,7 +295,7 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
             break;
         case 'p':
         case 'P':
-            flags |= 0x28;
+            flags |= FORMAT_UNSIGNED | FORMAT_ZERO;
             count += output_number(&dest, va_arg(args, int), 16, flags, 8, precision,
                                    c == 'p' ? lower : upper);
             break;
@@ -341,6 +350,7 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", USTR_sprintf);
 #ifdef SKIP_ASM
+// The sprintf for 16-bit characters.
 void USTR_sprintf(unsigned short* dest, const unsigned short* format, ...)
 {
     va_list args;
