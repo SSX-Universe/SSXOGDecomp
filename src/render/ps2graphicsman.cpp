@@ -2976,8 +2976,8 @@ void cPS2GraphicsMan::SetUpFlares()
 
 INCLUDE_ASM("render/ps2graphicsman", SetUpSunFlare);
 #ifdef SKIP_ASM
-extern const float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
-extern const float D_002B7460[]; // how bright each is
+extern const float kSunRayAngles[]; // the angles round the sun at which a ray is drawn, ascending
+extern const float kSunRayBrightness[]; // how bright each is
 
 // (descriptive name)
 static inline void copyPair(float* out, const float* v)
@@ -3144,15 +3144,15 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
     for (i = 0; i < 37; i++) {
         float angle;
         float brightness;
-        if (corner < 4 && D_002B73C8[i] > angles[corner]) {
+        if (corner < 4 && kSunRayAngles[i] > angles[corner]) {
             angle = angles[corner];
             corner++;
             ASSERT(i > 0);
-            brightness = D_002B7460[i - 1];
+            brightness = kSunRayBrightness[i - 1];
             i--;
         } else {
-            angle = D_002B73C8[i];
-            brightness = D_002B7460[i];
+            angle = kSunRayAngles[i];
+            brightness = kSunRayBrightness[i];
         }
         fSinCos(angle, &sine, &cosine);
         float alongX = 10.0f;
@@ -3749,7 +3749,7 @@ int D_002C5A90 = 1;
 int D_002C5A94 = 10;
 int D_002C5A98 = 0;
 // The sun rays' angles.
-extern const float D_002B73C8[37] = {
+extern const float kSunRayAngles[37] = {
     0.0f, 0.261799008f, 0.453785986f, 0.541051984f, 0.698131979f, 0.959931016f,
     1.16937101f, 1.34390295f, 1.41371703f, 1.51843596f, 1.74532902f, 1.81514204f,
     1.93731499f, 1.98967505f, 2.26892805f, 2.47836709f, 2.58308697f, 2.65289998f,
@@ -3762,7 +3762,7 @@ extern const float D_002B73C8[37] = {
 
 #ifdef SKIP_ASM
 // The sun rays' brightness.
-extern const float D_002B7460[37] = {
+extern const float kSunRayBrightness[37] = {
     0.285714f, 0.476190001f, 0.761905015f, 0.571429014f, 0.285714f, 0.428570986f,
     0.523809016f, 0.809524f, 0.714286029f, 0.380952001f, 0.809524f, 0.666666985f,
     0.857142985f, 0.238095f, 0.428570986f, 0.714286029f, 0.809524f, 0.571429014f,

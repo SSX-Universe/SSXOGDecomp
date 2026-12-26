@@ -17,19 +17,16 @@
 #include "ui/overlaycolours.h"
 
 // The course's light at a point: an ambient colour, three colours and three directions.
-void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
-void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
-                   tBoarderRenderVector* colours, tBoarderRenderVector* directions);
-
+void turnLightMats(tLightMats* lights, const t4Matrix* transform); 
 // Here because the constructors have it in line.
 inline void cAnimObjectNode::createFrames()
 {
     ASSERT(Instance);
-    tAnimModel* model = getModel(Instance->ModelIndex);
+    tMdrModelFile* model = getModel(Instance->ModelIndex);
     NumFrames = 0;
-    tAnimMesh** mesh = model->Meshes;
+    tMdrMesh** mesh = model->Meshes;
     for (int i = 0; i < model->NumMeshes; i++, mesh++) {
-        if ((*mesh)->Anim) {
+        if ((*mesh)->getAnim()) {
             NumFrames++;
         }
     }
@@ -57,7 +54,7 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
                                  int flag)
     : cControllerNode(bucket, type, instance)
 {
-    tAnimModel* model = getModel(instance->ModelIndex);
+    tMdrModelFile* model = getModel(instance->ModelIndex);
     Bounds = 0;
     AnimType = data->Type;
     FromTime = data->FromTime < 0.0f ? 1.0f : data->FromTime;
@@ -235,11 +232,11 @@ void cAnimObjectNode::cacheFrame()
 {
     if (Frames) {
         int frame = 0;
-        tAnimModel* model = getModel(Instance->ModelIndex);
-        tAnimMesh** mesh = model->Meshes;
+        tMdrModelFile* model = getModel(Instance->ModelIndex);
+        tMdrMesh** mesh = model->Meshes;
         for (int i = 0; i < model->NumMeshes; i++, mesh++) {
-            if ((*mesh)->Anim) {
-                Frames[frame].evaluate((*mesh)->Anim, CurrTime);
+            if ((*mesh)->getAnim()) {
+                Frames[frame].evaluate((*mesh)->getAnim(), CurrTime);
                 frame++;
             }
         }
@@ -291,13 +288,13 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
     if (flag && !isInView()) {
         return;
     }
-    tAnimModel* model = getModel(Instance->ModelIndex);
-    tAnimMesh** meshes = model->Meshes;
+    tMdrModelFile* model = getModel(Instance->ModelIndex);
+    tMdrMesh** meshes = model->Meshes;
     t4Matrix matrices[64];
     ASSERT(model->NumMeshes <= 64);
     int frame = 0;
     for (int i = 0; i < model->NumMeshes; i++) {
-        if (meshes[i]->Anim) {
+        if (meshes[i]->getAnim()) {
             *reinterpret_cast<tFrameMatrix*>(&matrices[i]) = *getFrameMatrix(frame++);
         } else {
             setIdentity(matrices[i]);
@@ -306,7 +303,7 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
     if (!hasBounds()) {
         gPS2GraphicsMan.SetVu1Program(5, 0);
         gGraphicsMan.SetPixelTest(0, 2, 0.01f);
-        gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
+        gGraphicsMan.RenderModel(model, getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform),
                                  reinterpret_cast<const t4Matrix*>(&Instance->LightMats),
                                  reinterpret_cast<int>(matrices), 0);
@@ -326,7 +323,7 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
         turnLightMats(&lights, transform);
         gPS2GraphicsMan.SetVu1Program(5, 0);
         gGraphicsMan.SetPixelTest(0, 2, 0.01f);
-        gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
+        gGraphicsMan.RenderModel(model, getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform), &lights.Matrix0,
                                  reinterpret_cast<int>(matrices), 0);
         gPS2GraphicsMan.SetVu1Program(0, 0);
@@ -561,7 +558,7 @@ INCLUDE_ASM("object/animobject", __14cAnimComboNodeiP15tInstanceRecordP15tAnimOb
 cAnimComboNode::cAnimComboNode(int bucket, tInstanceRecord* instance, tAnimObjectData* data, int start)
     : cAnimObjectNode(bucket, ATYPE_ANIMCOMBO, instance, data, start, 0)
 {
-    tAnimModel* model = getModel(instance->ModelIndex);
+    tMdrModelFile* model = getModel(instance->ModelIndex);
     tAnimComboData* combo = static_cast<tAnimComboData*>(data);
     FromTime2 = combo->StartTime < 0.0f ? data->ToTime : combo->StartTime;
     ToTime2 = combo->EndTime < 0.0f ? model->AnimLength : combo->EndTime;
@@ -640,10 +637,10 @@ void cAnimComboNode::signal(int signal, float arg)
             if (NumFrames > 0) {
                 int frame = 0;
                 ASSERT(this);
-                tAnimModel* model = getModel(Instance->ModelIndex);
-                tAnimMesh** mesh = model->Meshes;
+                tMdrModelFile* model = getModel(Instance->ModelIndex);
+                tMdrMesh** mesh = model->Meshes;
                 for (int i = 0; i < model->NumMeshes; i++, mesh++) {
-                    if ((*mesh)->Anim) {
+                    if ((*mesh)->getAnim()) {
                         ComboXform[frame] = Frames[frame].FrameMatrix;
                         frame++;
                     }
@@ -698,11 +695,11 @@ void cAnimComboNode::cacheFrame()
     }
     if (AnimActive2 || (StopInPlace && AnimComplete2)) {
         int frame = 0;
-        tAnimModel* model = getModel(Instance->ModelIndex);
-        tAnimMesh** mesh = model->Meshes;
+        tMdrModelFile* model = getModel(Instance->ModelIndex);
+        tMdrMesh** mesh = model->Meshes;
         for (int i = 0; i < model->NumMeshes; i++, mesh++) {
-            if ((*mesh)->Anim) {
-                Frames[frame].evaluate((*mesh)->Anim, CurrTime2);
+            if ((*mesh)->getAnim()) {
+                Frames[frame].evaluate((*mesh)->getAnim(), CurrTime2);
                 Frames[frame].transform(&ComboXform[frame]);
                 frame++;
             }

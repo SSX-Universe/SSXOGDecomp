@@ -1,7 +1,8 @@
 #include "common.h"
-#include "intersect/surfpropcache.h"
+#include "util/surfprop.h"
 #include "world/coursedata.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "render/mdrmodel.h"
+#include "intersect/intersect.h"
 #include "intersect/worldinttypes.h"
 #include "math/matrix.h"
 #include "math/eamath.h"
@@ -10,8 +11,8 @@
 #include "object/counternode.h"
 #include "realmem.h"
 
-// The second part of the world intersection file that starts at 0x21BE10 (_Unknown/tu_0021BE10; SSX Tricky's
-// _Unknown/tu_00257DC0). cBxCache and cAIFwdDiffCache (intersect/aifwddiff, 0x21DB38-0x21E000) sit in the middle of
+// The second part of the world intersection file that starts at 0x21BE10 (intersect/pointqueries; SSX Tricky's
+// intersect/intersect). cBxCache and cAIFwdDiffCache (intersect/aifwddiff, 0x21DB38-0x21E000) sit in the middle of
 // it and have no tail of their own: their inline accessors are in the tail here, so the three units are probably
 // one file in this game.
 
@@ -32,9 +33,6 @@ struct tCourseHit {
     /* 0x38 */ tInstanceId Inst;
 };
 
-struct tMdrModelFile;
-struct tMdrMeshData;
-tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
 
 class cAnimObjectNode {
 public:
@@ -251,7 +249,7 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
     if (method != kCollision_SphereTree && method != kCollision_Mesh && method != kCollision_Box) {
         return -1.0f;
     }
-    tCourseModel* model = *reinterpret_cast<tCourseModel**>(table->Models + inst->ModelIndex * 8);
+    tMdrModelFile* model = table->Models[inst->ModelIndex].Model;
     ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
     const t4Matrix* root = &inst->m_fmTransform;
     float ideal = test->GetIdealParam();
@@ -265,12 +263,12 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
         invertRigid(inverse);
         test->Transform(inverse);
     }
-    tCourseModelMesh** meshes = &model->Meshes[0];
+    tMdrMesh** meshes = &model->Meshes[0];
     int frame = 0;
     for (int i = 0; i < model->NumMeshes; i++) {
-        tCourseModelMesh* mesh = meshes[i];
+        tMdrMesh* mesh = meshes[i];
         if (model->AnimLength != 0.0f) {
-            if (mesh->HasTransform) {
+            if (mesh->Data) {
                 cControllerNode* node = inst->m_pActiveNode;
                 if (node && ((*reinterpret_cast<int*>(reinterpret_cast<char*>(node) + 0x14) >> 8) & 1)) {
                     if (node->hasBounds()) {
@@ -285,7 +283,7 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
                         world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                     }
                 } else {
-                    t4Matrix* anim = checkMatrix(reinterpret_cast<t4Matrix*>(getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++)));
+                    t4Matrix* anim = checkMatrix(reinterpret_cast<t4Matrix*>(getMeshData(model, frame++)));
                     ASSERT(anim);
                     world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                 }

@@ -9,7 +9,7 @@
 #include "string.h"
 
 extern int kPadButtonMasks[16];          // the pad's bit for each of cPadDevice's button bits, -1 for none
-extern unsigned char D_002C4D88[6]; // the order of the motor bytes
+extern unsigned char gMotorAlign[6]; // the order of the motor bytes
 
 // The pad library (unnamed here; the comments give the names SSX Tricky's calls suggest).
 extern "C" {
@@ -178,7 +178,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         }
         break;
     case kPadSetup_SetMotors:
-        if (scePadSetActAlign(Port, Slot, D_002C4D88) == 1) {
+        if (scePadSetActAlign(Port, Slot, gMotorAlign) == 1) {
             ReadsSinceRequest = 0;
             State = kPadSetup_WaitMotors;
         }
@@ -409,5 +409,5 @@ int kPadButtonMasks[16] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-unsigned char D_002C4D88[6] = {0, 1, 0xFF, 0xFF, 0xFF, 0xFF};
+unsigned char gMotorAlign[6] = {0, 1, 0xFF, 0xFF, 0xFF, 0xFF};
 #endif

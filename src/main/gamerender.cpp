@@ -1,0 +1,169 @@
+#include "common.h"
+#ifdef SKIP_ASM
+#include "world/coursedata.h"
+#include "render/mdrmodel.h"
+#include "ui/overlaycolours.h"
+#include "render/lightman.h"
+#include "render/graphicsman.h"
+#include "bx/appman.h"
+#include "main/game.h"
+#include "main/gametable.h"
+#include "object/counternode.h"
+extern tRaceRoster gRoster;
+#endif
+
+INCLUDE_ASM("main/gamerender", renderModels__FP11cCourseData);
+#ifdef SKIP_ASM
+// Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
+static inline int nodeBit(tPS2TGroup* group, int n)
+{
+    return group->NodesInView & (1 << n);
+}
+struct __attribute__((aligned(8))) tModelMatrix {
+    long Words[8];
+};
+void renderModels(cCourseData* course)
+{
+    // The loop counters are declared here: their order gives the stack slots retail uses.
+    int i;
+    int n;
+    int j;
+    gPS2GraphicsMan.SetVu1Program(5, 0);
+    gGraphicsMan.SetPixelTest(0, 2, 0.01f);
+    for (i = 0; i < 0xA2; i++) {
+        tPS2TGroup* group = course->GroupsInView.getGroup(i);
+        if (!group) {
+            break;
+        }
+        if (!group->InView) {
+            continue;
+        }
+        for (n = 0; n < course->getNumNodes(); n++) {
+            tPS2INode* node = &group->Nodes[n];
+            int mode = gRoster.Mode;
+            int count = (mode == kGameModePracticeShowoff || mode == kGameModeCircuitShowoff) ? node->NumModelsAndGems
+                                                                                             : node->NumModels;
+            if (!count || !nodeBit(group, n)) {
+                continue;
+            }
+            tGroupRef* refs = group->Refs + node->FirstModel;
+            for (j = 0; j < count; j++) {
+                tInstanceRecord* inst = &group->Instances[refs[j].Index];
+                tMdrModelFile* model = course->Models[inst->ModelIndex].Model;
+                if ((inst->m_iFlags & 3) != 3) {
+                    continue;
+                }
+                t4Vector min(inst->m_fvMin, 1.0f);
+                t4Vector max(inst->m_fvMax, 1.0f);
+                if (gPS2GraphicsMan.ClipBoxToView(min, max) == 1) {
+                    continue;
+                }
+                ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
+                const t4Matrix* lights = &inst->LightMats;
+                if (model->AnimLength != 0.0f) {
+                    tMdrMesh** meshes = model->Meshes;
+                    tStackMatrix matrices[64];
+                    ASSERT(model->NumMeshes <= 64);
+                    int frame = 0;
+                    for (int k = 0; k < model->NumMeshes; k++) {
+                        if (meshes[k]->Data) {
+                            tModelMatrix* data = reinterpret_cast<tModelMatrix*>(
+                                getMeshData(model, frame++));
+                            ASSERT((reinterpret_cast<unsigned int>(data) & 0xF) == 0);
+                            *reinterpret_cast<tModelMatrix*>(&matrices[k]) = *data;
+                        } else {
+                            matrices[k].identity();
+                        }
+                    }
+                    gGraphicsMan.RenderModel(model,
+                                             gCourseData.Materials, inst, lights,
+                                             reinterpret_cast<int>(matrices), 0);
+                } else {
+                    gGraphicsMan.RenderModel(model,
+                                             gCourseData.Materials, inst, lights, 0,
+                                             0);
+                }
+            }
+        }
+    }
+    gPS2GraphicsMan.SetVu1Program(0, 0);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+}
+#endif
+
+INCLUDE_ASM("main/gamerender", renderInstance__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
+#ifdef SKIP_ASM
+// Draws the model of the instance the record names, unless it is hidden.
+void renderInstance(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
+{
+    tInstanceRecord* instance = findCourseInstance(course, *reinterpret_cast<tInstanceId*>(record));
+    tMdrModelFile* model = course->Models[instance->ModelIndex].Model;
+    if ((model->Flags & 1) == 0) {
+        gPS2GraphicsMan.SetVu1Program(5, 0);
+        gGraphicsMan.RenderModel(model,
+                                 gCourseData.Materials,
+                                 reinterpret_cast<const tInstanceRecord*>(matrix),
+                                 reinterpret_cast<const t4Matrix*>(lights), 0, 0);
+        gPS2GraphicsMan.SetVu1Program(0, 0);
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamerender", drawCourseFlares__FP11cCourseData);
+#ifdef SKIP_ASM
+// Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
+void drawCourseFlares(cCourseData* course)
+{
+    cGame* game = gApplication.Game;
+    if (game) {
+        cCourseConf* conf = game->CourseConf;
+        gPS2GraphicsMan.SetFlareView(game->CurrentView);
+        for (int i = 0; i < 0xA2; i++) {
+            tPS2TGroup* group = course->GroupsInView.getGroup(i);
+            if (!group) {
+                break;
+            }
+            if (group->InView) {
+                for (int n = 0; n < course->getNumNodes(); n++) {
+                    tPS2INode* node = &group->Nodes[n];
+                    int count = node->NumLights;
+                    if (count == 0) {
+                        continue;
+                    }
+                    int mask = 1 << n;
+                    if (!(group->NodesInView & mask)) {
+                        continue;
+                    }
+                    tGroupRef* refs = group->Refs + node->FirstLight;
+                    for (int j = 0; j < count; j++) {
+                        tLightRecord* item = &reinterpret_cast<tLightRecord*>(group->Lights)[refs[j].Index];
+                        ASSERT(item->FlareSize >= 0);
+                        {
+                            t4Vector position(item->m_fvWorldPos, 1.0f);
+                            if (gPS2GraphicsMan.pointOutCode(position)) {
+                                continue;
+                            }
+                        }
+                        t4Vector position = gPS2GraphicsMan.ProjectToClip(t4Vector(item->m_fvWorldPos, 1.0f));
+                        float depth = position.w();
+                        if (0.0f < depth && depth < conf->HaloDistance) {
+                            gPS2GraphicsMan.QueueFlare(item, depth);
+                        }
+                    }
+                }
+            }
+        }
+        gPS2GraphicsMan.SetUpFlares();
+    }
+}
+#endif
+
+INCLUDE_ASM("main/gamerender", _GLOBAL_$I$renderModels__FP11cCourseData);
+
+INCLUDE_ASM("main/gamerender", flareSetPixelTest__FP12cGraphicsManiif);
+#ifdef SKIP_ASM
+void flareSetPixelTest(cGraphicsMan*, int value, int value2, float f)
+{
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
+}
+#endif

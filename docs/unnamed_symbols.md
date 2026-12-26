@@ -21,7 +21,7 @@ being named by another pass: only their functions are listed, as they stood.
     `tTrailColour` or another class); `func_001EAAE0`, `func_001EAAE8`; `func_001E9478`, `func_001E94C8`;
     `func_0016A578`, `func_0016A968`, `func_0016DC58`, `func_0016FD88`; `func_00165140`; `func_00174C60`;
     `func_00167990`, `func_00168120`; `func_001C5350`; `func_00219400`; `func_0019AA50`; `func_00234210`;
-    `func_00240368`; `func_00224D38`.
+    `func_00240368`.
 - **Copies of inline functions that have a name elsewhere.** The name belongs to another address, so the copy keeps
   its own; a comment `compiled as:` above each says what it is: the destructors in `camera/`, `func_001E9CB0`
   (`~cBdrLoad`), `func_00223B18` (`~SphereTreeBufCache`), `func_0018AFA8` (`operator delete`), `func_00145C58`,
@@ -31,7 +31,7 @@ being named by another pass: only their functions are listed, as they stood.
   `func_0019CBF0`, `func_0021A270`, `func_0021A2C8`, `func_0021A320`; `func_00160180` is the empty function before
   such a one.
 - **Return zero, nothing calls them or the caller only tests it**: `func_00169738` (`cFE3DList`), `func_0018A540`,
-  `func_00233F78`, `func_00233F80`, `func_00234160`, `func_0023B458`, `func_001F44F8` (`cBankInstance`),
+  `func_0023B458`, `func_001F44F8` (`cBankInstance`),
   `func_00208620` (a callback given to the sound library).
 
 ## Front end

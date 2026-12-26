@@ -135,8 +135,8 @@ SNDSTREAMCHANNEL* SNDSTRMI_getstreamptr(int handle);
 void SNDSTRMI_removerequest(int request);
 int SNDSTRMI_parseheader(int handle, void* chunk);
 void SNDSTRMI_parsedata(SNDSTREAMCHANNEL* stream, void* chunk);
-void SNDSTRMI_parsecountchunk(SNDSTREAMCHANNEL* stream, void* chunk);
-void SNDSTRMI_parseendchunk(SNDSTREAMCHANNEL* stream, void* chunk);
+void SNDSTRMI_parsecount(SNDSTREAMCHANNEL* stream, void* chunk);
+void SNDSTRMI_parseend(SNDSTREAMCHANNEL* stream, void* chunk);
 int SNDSTRMI_parsechunk(int handle, void* chunk);
 int SNDSTRMI_isheld(SNDSTREAMCHANNEL* stream);
 void SNDSTRMI_service(void);
@@ -148,6 +148,18 @@ int SNDSTRM_create(SNDPLAYOPTS* opts, int requests, int packets, void* buffer, i
 int SNDSTRM_destroy(int handle);
 int SNDSTRM_setgreedylevel(int handle, int level);
 int SNDSTRM_purge(int handle);
+}
+
+// The platform's part of a packet player: the memory it takes (none here), its set-up and end, and its start.
+extern "C" {
+int SNDPLATFORM_packetoverhead(void);
+int SNDPLATFORM_packetplaycreate(int handle, void* mem);
+int SNDPLATFORM_packetplaydestroy(int handle);
+int SNDPLATFORM_packetplay(int chan, int voice, int rendermode, int timemult, int pad2, int lowpass, int highpass,
+                           SNDSAMPLEFORMAT* format, unsigned short* azimuth, void** ptsdata);
+int SNDDRV_getmastervoice(int voice); // the voice that owns a software voice
+int SNDDRV_getsamplechan(int voice);  // which of the sound's channels it is
+int SNDPKTPLAYI_voicetopackethandle(int handle); // the packet player that plays a sound
 }
 
 #endif /* SND_STREAM_H */

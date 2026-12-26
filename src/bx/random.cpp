@@ -3,13 +3,13 @@
 #include "bx/bxutil.h"
 #include "string.h"
 
-extern const unsigned int D_002BD788[6]; // SSX 3's InitSeed
+extern const unsigned int InitSeed[6]; // SSX 3's name
 
 INCLUDE_ASM("bx/random", init__7cRandom);
 #ifdef SKIP_ASM
 void cRandom::init()
 {
-    MEM_copy(Seed, D_002BD788, sizeof(Seed));
+    MEM_copy(Seed, InitSeed, sizeof(Seed));
 }
 #endif
 
@@ -84,7 +84,7 @@ void cRandom::seed(unsigned int seed)
 #endif
 
 #ifdef SKIP_ASM
-const unsigned int D_002BD788[6] = {
+const unsigned int InitSeed[6] = {
     0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64,
 };
 #endif

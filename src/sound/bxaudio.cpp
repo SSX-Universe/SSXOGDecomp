@@ -26,7 +26,7 @@ void* libc__memcpy(void* dest, const void* src, int size);
 
 #include "main/gametable.h"
 #include "main/lessonman.h"
-#include "_Unknown/tu_001650F8.h"
+#include "sound/soundbox.h"
 
 // SSX Tricky's names; only the values this game's code was seen to share.
 enum tBoardOp {

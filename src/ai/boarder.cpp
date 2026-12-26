@@ -3,11 +3,11 @@
 #ifdef SKIP_ASM
 #pragma implementation "boarder.h"
 #endif
-#include "world/coursedata.h" // ahead of the headers that bring in object/objunknown346488.h
+#include "world/coursedata.h"
 #include "ai/ai.h"
 #include "ai/boarderanim.h"
 
-// Placement new (as _Unknown/tu_001EC068 has it).
+// Placement new (as animation/boardermodel has it).
 inline void* operator new(unsigned int, void* place) { return place; }
 #include "sound/bxaudio.h"
 #include "bx/bxutil.h"
@@ -18,7 +18,7 @@ inline void* operator new(unsigned int, void* place) { return place; }
 #include "camera/camera.h"
 #include "path/pathsys.h"
 #include "main/lessonman.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldline.h"
 
 #ifdef SKIP_ASM

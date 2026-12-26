@@ -1,5 +1,6 @@
 #include "common.h"
 #include "render/ps2bezierman.h"
+#include "world/coursedata.h"
 #include "render/graphicsman.h"
 #include "render/bxps2tex.h"
 #include "math/eamath.h"
@@ -117,60 +118,9 @@ static inline void writeLods(unsigned long* packet, int at, const tPatchEntry* e
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", drawPatchesInView__FP11cCourseData);
+INCLUDE_ASM("render/ps2bezierman", renderPatches__FP11cCourseData);
 #ifdef SKIP_ASM
-// The parts of the course that the list builder reads (descriptive names; world/coursedata.h has the whole
-// classes, and its patch record is not this one).
-struct tBezierNode { // 0x30 bytes; that header's tPS2INode
-    short NumPatches;
-    char Unknown02[0xC];
-    short FirstPatch;
-    char Unknown10[0x20];
-};
-struct tBezierRef {
-    unsigned short Unknown0;
-    unsigned short Index;
-};
-struct tBezierGroup { // that header's tPS2TGroup
-    void* Header;
-    tBezierNode* Nodes;
-    tBezierRef* Refs;
-    void* Instances;
-    tPatchRecord* Patches;
-    char Unknown14[0xC];
-    int NodesInView;
-    int InView;
-};
-struct tBezierWorldHeader {
-    char Unknown00[0x42];
-    short NodesWide;
-};
-struct tBezierMaterial {
-    int Unknown0;
-    short Texture;
-    short TexFlip;
-    int Unknown8;
-};
-class cPatchGroupList {
-public:
-    tBezierGroup* getGroup(int index);
-};
-class cCourseData {
-public:
-    // Descriptive name. The assertion's jump is why GCC doesn't copy the loop's test to before the loop.
-    int getNumNodes()
-    {
-        ASSERT(Header);
-        return Header->NodesWide * Header->NodesWide;
-    }
-    tBezierWorldHeader* Header;
-    char Unknown004[0x1C];
-    tBezierMaterial* Materials; // 0x20
-    char Unknown024[0x2C];
-    cPatchGroupList Unknown050; // the groups in view
-};
-extern cCourseData gCourseData;
-extern const int D_002B7790[4]; // the tesselation of each level of detail: 4, 4, 6, 8
+extern const int kPatchLODs[4]; // the tesselation of each level of detail: 4, 4, 6, 8
 
 // Descriptive name: math/matrix.h's transform, written one component at a time.
 static inline t4Vector transformBack(const t4Matrix& m, const t4Vector& v)
@@ -204,9 +154,9 @@ static inline t4Vector transformBack(const t4Matrix& m, const t4Vector& v)
 // 98.66%: retail jumps to the node loop's test where ours has a copy of it before the loop; three registers
 // Goes through the groups in view and puts each patch in view on the list of its tesselation: one of the three whole
 // ones, or the mixed one where its four edges differ.
-void drawPatchesInView(cCourseData* course)
+void renderPatches(cCourseData* course)
 {
-    cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&gApplication) + 0x6D8);
+    cPS2BezierMan* man = gApplication.BezierMan;
     int lightMaps = man->mLmapStart;
 
     float nearest = 1.0f;
@@ -224,7 +174,7 @@ void drawPatchesInView(cCourseData* course)
     man->ClearPatches();
 
     for (int g = 0; g < 0xA2; g++) {
-        tBezierGroup* group = course->Unknown050.getGroup(g);
+        tPS2TGroup* group = course->GroupsInView.getGroup(g);
         if (!group) {
             break;
         }
@@ -232,7 +182,7 @@ void drawPatchesInView(cCourseData* course)
             continue;
         }
         for (int n = 0; n < course->getNumNodes(); n++) {
-            tBezierNode* node = &group->Nodes[n];
+            tPS2INode* node = &group->Nodes[n];
             if (!node->NumPatches) {
                 continue;
             }
@@ -240,7 +190,7 @@ void drawPatchesInView(cCourseData* course)
             if (!(group->NodesInView & bit)) {
                 continue;
             }
-            tBezierRef* refs = group->Refs + node->FirstPatch;
+            tGroupRef* refs = group->Refs + node->FirstPatch;
             long count = node->NumPatches;
             for (long p = 0; p < count; p++) {
                 tPatchRecord* patch = &group->Patches[refs[static_cast<int>(p)].Index];
@@ -253,7 +203,7 @@ void drawPatchesInView(cCourseData* course)
                 }
                 ASSERT(static_cast<unsigned int>(man->mNumPatches) < 0x800);
                 tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
-                tBezierMaterial* material = &gCourseData.Materials[patch->Material];
+                tWorldMaterial* material = &gCourseData.Materials[patch->Material];
                 if (!clip) {
                     entry->Flag = 0;
                 } else {
@@ -305,10 +255,10 @@ void drawPatchesInView(cCourseData* course)
                         break;
                     }
                 } else {
-                    entry->Lod[0] = D_002B7790[edge0];
-                    entry->Lod[1] = D_002B7790[edge1];
-                    entry->Lod[2] = D_002B7790[edge2];
-                    entry->Lod[3] = D_002B7790[edge3];
+                    entry->Lod[0] = kPatchLODs[edge0];
+                    entry->Lod[1] = kPatchLODs[edge1];
+                    entry->Lod[2] = kPatchLODs[edge2];
+                    entry->Lod[3] = kPatchLODs[edge3];
                     entry->Type = PATCHLIST_MIXED;
                     entry->Next = man->mMixedPatches;
                     man->mMixedPatches = entry;
@@ -324,7 +274,7 @@ INCLUDE_ASM("render/ps2bezierman", __13cPS2BezierMan);
 #ifdef SKIP_ASM
 cPS2BezierMan::cPS2BezierMan()
 {
-    Unknown24 = 0;
+    HasLightMaps = 0;
     Unknown20 = 0;
     mLmapStart = 0;
     LightMapSize = 16.0f;
@@ -817,7 +767,7 @@ void cPS2BezierMan::drawQueued()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$drawPatchesInView__FP11cCourseData);
+INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$renderPatches__FP11cCourseData);
 
 INCLUDE_ASM("render/ps2bezierman", bezierManSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
@@ -867,5 +817,5 @@ void bezierManFreeArray(void* block)
 #endif
 
 #ifdef SKIP_ASM
-const int D_002B7790[4] = { 4, 4, 6, 8 };
+const int kPatchLODs[4] = { 4, 4, 6, 8 };
 #endif

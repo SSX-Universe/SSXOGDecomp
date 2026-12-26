@@ -119,7 +119,7 @@ own, or names of files and functions that had not been named at the time.
 35. **World models are not Tricky's `tModelRecord`.** An instance holds a model index at 0xCC; the model table
     is at 0x18 of `gCourseData` (8-byte entries) and the materials at 0x20 (12-byte entries, texture short at 4,
     flip id short at 6); a model has its mesh count at 0 and mesh pointers from 0x24.
-    `src/object/objunknown346488.h` still has Tricky's names for these members.
+    (The copy of Tricky's header that kept its names for these members is gone; `src/world/coursedata.h` has the class.)
 36. **Drawing goes through `gGraphicsMan`**: `ClipBoxToView(min, max)` returns 1 when culled and
     `RenderModel(model, materials, inst, &inst->Unknown40, 0, uvOffsets)` draws, bracketed by
     `gPS2GraphicsMan.SetVu1Program(5, 0)` and `(0, 0)`. `cGraphicsMan` and `cPS2GraphicsMan` are declared in both
@@ -260,7 +260,7 @@ own, or names of files and functions that had not been named at the time.
     `fCos` cosine) is the `cvt.w.s / mfc1 / cvt.s.w` inline-asm block Tricky and SSX 3 use; it is the
     same accepted case as `EA::Math::floatToInt` (point 13), not a new exception.
 76. **Course data**: spline segment links are references resolved on every use by `getSplineSegment(man, &ref)`;
-    the spline record is the same record as railmannode's `tRailResource` (to be merged). `cMdrModel` (name
+    the spline record is the same record as railmannode's `tRailResource` (merged since: `tSplineRecord` in `src/object/spline3d.h`). `cMdrModel` (name
     from its allocation string) has no Tricky counterpart. A load module has 4 vtable slots (Tricky 7), and the
     loading screens were written from the assembly.
 77. **Three more one-function files** at 0x21A270-0x21A378 are only overlay-colour static initialisers (as at
@@ -347,12 +347,11 @@ own, or names of files and functions that had not been named at the time.
     `src/world/coursedata.h` (header 0x0, groups table 0xC, tex flips 0x1C, materials 0x20, rails 0x24,
     scripts 0x28, sphere-tree lists 0x2C, forward-difference cache 0x3C, group count 0xAE4). Groups, nodes
     (0x30 bytes), instances (0x110) and patches (0x1C0) are reached by index through 4-byte
-    `{ushort, ushort Index}` references, not pointers. That header has the include guard of
-    `src/object/objunknown346488.h`, which still has Tricky's layout: a file includes one of the two, and the
-    Tricky one is to be replaced. `tInstanceId` is in `src/object/instanceid.h`.
+    `{ushort, ushort Index}` references, not pointers. It is the only one: the
+    copy of Tricky's header in `src/object/` is gone. `tInstanceId` is in `src/object/instanceid.h`.
 97. **Tricky's tu_0025EC60, tu_0025EDF0, tu_00260B18, tu_00260FE0 and tu_00261030 are one file here**
     (`world/coursedata`; its static initialiser is named after its first function). `intersect/aifwddiff`,
-    `_Unknown/tu_0021BE10` and `intersect/intersect` are probably one file too (the cache classes' accessors
+    `intersect/pointqueries` and `intersect/intersect` are probably one file too (the cache classes' accessors
     are in the tail at 0x21F750, and nothing ends a file before 0x21F8C8); the cut is still Tricky's.
 98. **`EA::Math::fAbs` and `__builtin_fabsf` schedule differently** though both give `abs.s`. A loop that
     jumps to its test has an assertion inside the condition (an inline getter with an assert).
@@ -363,8 +362,7 @@ own, or names of files and functions that had not been named at the time.
     base's inline `IntersectSubPatch`, and that class's declared vtable is one slot off; no call uses it).
 100. **`tInstanceRecord`** (`src/object/counternode.h`) still lacks the short at 0xFC (script set) and the short
      at 0xF4 (sphere-tree list index, where the header has `Audio`); `tIntersectInfo::Inst` is a `tInstanceId`.
-     `getTexFlip`, `getRailResource` and `getSplineSegment` are named with `cCourseRefMan*` as first parameter
-     but take the course data object.
+     `getTexFlip`, `getRailResource` and `getSplineSegment` take the course data object, like the rest.
 101. **`check_func.py`'s percentage is not proportional to the number of differing rows.** A source file whose
      includes fail outside `SKIP_ASM` breaks the retail-side build too.
 
@@ -418,7 +416,7 @@ own, or names of files and functions that had not been named at the time.
 
 ## Added from particles, the replay overlay and spline nodes (0x1E0468-0x1EF838; 2026-12-24)
 
-113. **Units**: eleven, from `_Unknown/tu_001E0468` to `_Unknown/tu_001EC068` (`config/ssx_us.yaml`). The cuts at
+113. **Units**: eleven, from `render/ps2particle` to `animation/boardermodel` (`config/ssx_us.yaml`). The cuts at
      0x1EAE80, 0x1EB0E0 and 0x1EC068 rest on class grouping and Tricky's order alone, so 0x1E9D98-0x1EF838 may be
      fewer files; 0x1E65C0/0x1E6B68 rests on a tail of inline accessors.
 114. **Particles**: the pool is 500 particles (Tricky 250). **`cSplinePathNode`** is 0xB0 bytes, type 0x18
@@ -477,7 +475,7 @@ own, or names of files and functions that had not been named at the time.
 
 ## Added from lights, shadows, snow and the graphics manager (0x1BD2D0-0x1CF490; 2026-12-25)
 
-129. **Units**: `_Unknown/tu_001BD2D0`, `render/lightman` (0x1BD888), `render/unknown295e90` (0x1BDB68),
+129. **Units**: `render/graphicsinit`, `render/lightman` (0x1BD888), `render/unknown295e90` (0x1BDB68),
      `object/objnodes` (fence meshes), `render/bxshadow` (`cPlayerShadow`, 0x1C0BB8; the name still has
      Tricky's address), `visualfx/snowfall` (0x1C1BE0), `render/ps2graphicsman` (0x1C2850). The first three may be
      one file: `cGraphicsMan` has methods on both sides of lightman.
@@ -520,7 +518,7 @@ own, or names of files and functions that had not been named at the time.
 140. **All of the game's own code is split now** (0x100130-0x224638). Units here: `_Unknown/tu_00145CC8` (animation
      banks, pools and clip list, object `gAnimBankMan`), `ai/boarderanim` (the animation player,
      `cAnimPlayer`), `main/gamedata` (0x152380, the table of settings and records at `gGameData`),
-     `_Unknown/tu_00157290` (its defaults), `main/raceprogress` (race set-up) and `_Unknown/tu_00208778` (sound
+     `_Unknown/tu_00157290` (its defaults), `main/raceprogress` (race set-up) and `sound/speechcallbacks` (sound
      callbacks).
 141. **The game-data table** is `cGameData` in `src/main/gametable.h` (this game's layout). The Tricky leftovers that
      stood in `main/gamedata.h` are gone, and the file with them (2026-12-27).
@@ -575,7 +573,7 @@ own, or names of files and functions that had not been named at the time.
      its states run 1 to 10; the handlers are at 0x2C-0x63 and the race state at 0x24. 0x101388 is
      `writeToReplayFrame` and 0x1013B8 `readFromReplayFrame`. Two "functions" at 0x101174 and 0x101184 were
      jump-table targets inside `startModeScripts`.
-153. **Rider members with their real types**: 0x6CC the model object (`cBoarderModel`, `_Unknown/tu_001EC068.h`), 0x6CFC a
+153. **Rider members with their real types**: 0x6CC the model object (`cBoarderModel`, `animation/boardermodel.h`), 0x6CFC a
      `cBoarderTextures` (`tu_001EAE80.h`), 0x8370 the scoring state (`cRiderMetrix`, this game's in
      `src/ai/riderscore.h`). The state's rotation is at 0xF4 and the word at 0x170 is an `int`. Vtable slots 0x78 and
      0x88 take no argument.
@@ -688,7 +686,7 @@ own, or names of files and functions that had not been named at the time.
 ## Added from the graphics manager and cameras (2026-12-25)
 
 183. **`RenderPointStrip` takes `(int count, const tClipVertex*)`**, but its forwarders in `ai/boarderrender` and
-     `_Unknown/tu_001E65C0` declare it without arguments; its C++ is under `#if 0` until they are corrected together.
+     `render/boardtrail` declare it without arguments; its C++ is under `#if 0` until they are corrected together.
 184. **Tricky's `ApplyDisplayMode`, `UploadImageRows`, `RunDmaKickThread` and `cLineBuilder`** carry over almost
      unchanged (`ApplyDisplayMode`, `UploadImageRows`, `RunDmaKickThread`, 0x1CF1A0). Reaching an array member straight
      from `this`, not through a local pointer, gives retail's addressing.
@@ -739,7 +737,7 @@ own, or names of files and functions that had not been named at the time.
      the source isn't. `restoreObject` in `replay/replay.cpp` is written with `new (...) cXNode(bucket, data)` and
      matches.
 198. **`cReplaySaveInfo`** (replay): 128 frame ticks, the slot count at 0x208, 16 slots, the last pointer at 0x24C.
-     `tIntersectInfo::Inst` (0x38) is a `tInstanceId`; `_Unknown/tu_00257DC0.h` still says a pointer. The controller
+     `tIntersectInfo::Inst` (0x38) is a `tInstanceId`; `intersect/intersect.h` still says a pointer. The controller
      node's slot `getBounds` takes a matrix to fill. `MEM_copy` stays `void`: declaring it `void*`
      loses about fifteen matches and three wrappers tail-jump to it; `loadReplayRoster` is the open case.
 
@@ -786,7 +784,7 @@ own, or names of files and functions that had not been named at the time.
 
 ## Added from game start-up, the memory card and the camera (2026-12-25)
 
-209. **`tCourseGrid` and `tSoundBoxGrid`** (`_Unknown/tu_001650F8.cpp`): the course data has its corner at 0xC, the cell
+209. **`tCourseGrid` and `tSoundBoxGrid`** (`sound/soundbox.cpp`): the course data has its corner at 0xC, the cell
      size at 0x24, width and height at 0x28; the grid keeps width, height, cells, items and end from 0x1C on.
      `courseWidth()`/`courseHeight()` are inlines that give 0 without a course. `initBoxGrid` reads both and compares
      the product with 10000 without using it: an assertion.

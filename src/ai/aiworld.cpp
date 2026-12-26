@@ -4,6 +4,7 @@
 #pragma implementation "aiworld.h"
 #endif
 #include "world/coursedata.h"
+#include "render/mdrmodel.h"
 #include "ai/aiworld.h"
 #include "bx/appman.h"
 #include "math/eamath.h"
@@ -148,8 +149,7 @@ void resetCourseObjects(cAIWorld* world)
                         flags |= 2;
                         inst->m_iFlags = flags;
                         if (!(flags & 1)) {
-                            reinterpret_cast<tCourseModelEntry*>(gCourseData.Models)[inst->ModelIndex]
-                                .Model->Flags |= 1;
+                            gCourseData.Models[inst->ModelIndex].Model->Flags |= 1;
                         }
                         if (inst->m_pActiveNode) {
                             delete inst->m_pActiveNode;

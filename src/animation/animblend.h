@@ -43,7 +43,7 @@ struct cSkelSequence {
     /* 0x1C4 */ t3Vector Position;                // descriptive name: the root's
 };
 
-struct tPartSequences; // _Unknown/tu_001EC068.h
+struct tPartSequences; // animation/boardermodel.h
 
 // The pose of a part of a rider's model, blended from the sequences being played (0x250 bytes; descriptive names).
 struct tBlendedPose {

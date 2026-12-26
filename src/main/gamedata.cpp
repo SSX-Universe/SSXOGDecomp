@@ -977,11 +977,11 @@ INCLUDE_ASM("main/gamedata", isTrickPageComplete);
 #ifdef SKIP_ASM
 
 extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
-struct tUnknown284128 {
-    /* 0x0 */ int Unknown0;
-    /* 0x4 */ int Unknown4;
+struct tTrickBookEntry { // fe/fe3dflipbookscreen's tFE3DTrickName
+    /* 0x0 */ const char* Name;
+    /* 0x4 */ int Kind;
 };
-extern tUnknown284128 gTrickBookNames[];
+extern tTrickBookEntry gTrickBookNames[];
 
 static inline bool isClear(const int* set, int bit)
 {
@@ -998,7 +998,7 @@ extern "C" int isTrickPageComplete(const tTrickBook* set, int id)
     ASSERT(set);
     int group = kRiderTrickIndex[set->Rider];
     for (int i = group * 50; i < (group + 1) * 50; i++) {
-        if (gTrickBookNames[i].Unknown4 == id) {
+        if (gTrickBookNames[i].Kind == id) {
             int bit = i % 50;
             if (isClear(set->New, bit) && isClear(set->Seen, bit)) {
                 return 0;
@@ -1538,7 +1538,7 @@ INCLUDE_ASM("main/gamedata", endRace__9cGameData);
 enum tRecordListKind { kRecordList_Race, kRecordList_Showoff };
 struct tNewRecord {
     /* 0x0 */ int Index; // the rider, -1 when unused
-    /* 0x4 */ tRecordListKind Unknown4; // set for the lists of the second kind
+    /* 0x4 */ tRecordListKind Kind;
     /* 0x8 */ tRecordTable* Records;
     /* 0xC */ tRecordEntry* New;
 };
@@ -1554,7 +1554,7 @@ extern tNewRecord gNewRecords[5];
         tRecordEntry* added = addEntry(table, value, &(entry));     \
         if (added) {                                                \
             gNewRecords[count].Index = (rider);                     \
-            gNewRecords[count].Unknown4 = static_cast<tRecordListKind>(kind);                   \
+            gNewRecords[count].Kind = static_cast<tRecordListKind>(kind);                   \
             gNewRecords[count].Records = (table);                   \
             gNewRecords[count].New = added;                         \
             (count)++;                                              \

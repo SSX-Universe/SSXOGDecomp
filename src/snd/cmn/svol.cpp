@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "snd_voice.h"
 
-// Retail has this inside SNDvol as well as in SNDI_vol.
+// Retail has this inside SNDvol as well as in SNDI_vol (snd/cmn/svol).
 static inline int setvol(int handle, int volume)
 {
     int voice;
@@ -24,6 +24,22 @@ static inline int setvol(int handle, int volume)
             SNDPLATFORM_setvol(key);
         }
     }
+    return voice;
+}
+#endif
+
+INCLUDE_ASM("snd/cmn/svol", SNDvol);
+#ifdef SKIP_ASM
+extern "C" int SNDvol(int handle, int volume)
+{
+    int voice;
+
+    if (!sndgs.installed) {
+        return -10;
+    }
+    SNDSYS_entercritical();
+    voice = setvol(handle, volume);
+    SNDSYS_leavecritical();
     return voice;
 }
 #endif

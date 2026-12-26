@@ -16,7 +16,7 @@
 #include "animation/animbank.h"
 #include "math/vector.h"
 #include "math/matrix3.h"
-#include "object/objunknown346488.h"
+#include "world/coursedata.h"
 #include "realmem.h"
 #include "render/font.h"
 #include "render/graphicsman.h"
@@ -209,14 +209,14 @@ public:
     cTerrainObjNode(int bucket) : cBxObjNode(bucket) {}
     virtual ~cTerrainObjNode();
 };
-class cUnknown2B6D60 : public cBxObjNode { // the lens flares
+class cLensFlaresObjNode : public cBxObjNode { // the lens flares
 public:
-    cUnknown2B6D60(int bucket) : cBxObjNode(bucket) {}
-    virtual ~cUnknown2B6D60();
+    cLensFlaresObjNode(int bucket) : cBxObjNode(bucket) {}
+    virtual ~cLensFlaresObjNode();
 };
-class cUnknown2B6DB0 { // the sky (object/objnodes)
+class cSkyBoxObjNode { // the sky (object/objnodes)
 public:
-    cUnknown2B6DB0(int bucket);
+    cSkyBoxObjNode(int bucket);
     char Unknown00[0x3C];
 };
 class cSnowFallMan : public cBxObjNode { // visualfx/snowfall
@@ -365,13 +365,13 @@ void cGame::Init()
     gMenuSystem.Font = TitleFont;
     gApplication.openCourseArchive(CourseIndex);
     loadCourse(&gCourseData, CourseIndex);
-    int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
-    if (patchSet >= 0) {
-        gApplication.BezierMan->mLmapStart = patchSet;
-        gApplication.BezierMan->Unknown24 = 1;
+    int lightmap = gCourseData.FirstLightmap;
+    if (lightmap >= 0) {
+        gApplication.BezierMan->mLmapStart = lightmap;
+        gApplication.BezierMan->HasLightMaps = 1;
         gApplication.BezierMan->Unknown20 = 1;
     } else {
-        gApplication.BezierMan->Unknown24 = 0;
+        gApplication.BezierMan->HasLightMaps = 0;
     }
     char name[0x40];
     int i = 0;
@@ -387,9 +387,9 @@ void cGame::Init()
     }
     OverlayMan = new ("OverlayNode", 0) cOverlayMan(12);
     new ("ModelsNode", 0) cModelsObjNode(kBucket_Models);
-    new ("SkyNode", 0) cUnknown2B6DB0(kBucket_Background);
+    new ("SkyNode", 0) cSkyBoxObjNode(kBucket_Background);
     new ("TerrainNode", 0) cTerrainObjNode(0);
-    new ("LensFlares", 0) cUnknown2B6D60(kBucket_Models);
+    new ("LensFlares", 0) cLensFlaresObjNode(kBucket_Models);
     FlexPanelMan = new ("FlexPanelMan", 0) cFlexPanelMan(0x28);
     setHUDDetail(getHUDDetail());
     setBrightness(getBrightness());

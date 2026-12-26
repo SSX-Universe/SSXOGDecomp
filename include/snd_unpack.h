@@ -2,6 +2,7 @@
 #define SND_UNPACK_H
 
 #include "snd_mix.h"
+#include "snd_stream.h"
 
 // The software mixer's sample unpackers (the head of a voice's filter chain).
 
@@ -127,9 +128,6 @@ extern "C" {
 void SNDI_memcpy(void* dest, const void* src, int size);
 void* SNDPKTPLAYI_get(int chan, int platchan, int* numframes);
 void SNDPKTPLAYI_freeframes(int chan, int platchan, int frames);
-void* SNDDRV_getmastervoice(int voice); // the voice's platform data
-int SNDPKTPLAYI_voicetopackethandle(void* data);  // its packet player
-int SNDDRV_getsamplechan(int voice);   // which of the sound's channels it is
 void MUT_initdecoder(const void* data, MUTDECODER* decoder);
 void MUT_decodeframe(MUTDECODER* decoder, int flags);
 void SFILTER_ft16init(SFILTERNODE* node);

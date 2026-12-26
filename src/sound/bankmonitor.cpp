@@ -635,3 +635,10 @@ void bankMonitorFreeBlock(void* block)
 // The unit's small variables.
 float gSfxVolumeScale = 1.0f;
 #endif
+
+INCLUDE_ASM("sound/bankmonitor", printCompiledOut__FPce);
+#ifdef SKIP_ASM
+void printCompiledOut(char* format, ...)
+{
+}
+#endif

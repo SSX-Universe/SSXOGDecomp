@@ -2,7 +2,7 @@
 #include "ai/ai.h"
 #include "bx/bxobjnode.h"
 #include "bxassert.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldline.h"
 #include "world/coursedata.h"
 #include "ai/riderscore.h"

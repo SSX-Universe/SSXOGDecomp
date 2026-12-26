@@ -10,7 +10,7 @@
 
 #include "ai/ai.h"
 #include "ai/boardercmd.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "render/ps2graphicsman.h"
 #include "math/quat.h"
 #include "object/rigidbody.h"

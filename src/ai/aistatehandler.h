@@ -64,7 +64,7 @@ class cRaceHandler : public cAIStateHandler {
 public:
     virtual void OnGainState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
-    void UpdateRankingPlacement(cAI& ai) asm("UpdateRankingPlacement"); // _Unknown/tu_001037E0
+    void UpdateRankingPlacement(cAI& ai) asm("UpdateRankingPlacement"); // ai/aistate
 };
 
 // The step the end of a race is at (descriptive names; cEndRaceHandler::OnUpdate goes through them).
@@ -85,7 +85,7 @@ public:
     virtual void OnUpdate(cAI& ai);
 
     void restartSameRace(cAI& ai);
-    void clearTargets(cAI& ai); // _Unknown/tu_001037E0
+    void clearTargets(cAI& ai); // ai/aistate
     void loadForRestart(cAI& ai); // reloads the players' riders
     void restart(cAI& ai);
     void watchReplay(cAI& ai);

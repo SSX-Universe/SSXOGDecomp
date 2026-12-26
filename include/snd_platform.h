@@ -69,22 +69,49 @@ struct SNDSIFDMA {
     int attr;
 };
 
+// A block of SPU2 memory and a transfer waiting for it; both count the state's own tables.
+struct SNDSPUBLOCK {
+    unsigned short addr; // in units of 64 bytes, as are the sizes
+    unsigned short size;
+};
+
+struct SNDSPUTRANSFER {
+    int id; // 0 for a free slot
+    const void* src;
+    int dest;
+    unsigned short size;
+    unsigned short priority;
+};
+
 struct SNDPLATSTATE {
     /* 0x0000 */ unsigned long fxvoices; // the hardware voices that feed the effect
-    /* 0x0008 */ char Unknown0008[8];
+    /* 0x0008 */ unsigned char reverbmode;
+    /* 0x0009 */ unsigned char reverbdepth;
+    /* 0x000A */ unsigned char reverbparam;
+    /* 0x000B */ unsigned char reverblevel;
+    /* 0x000C */ char Unknown000C[4];
     /* 0x0010 */ SNDHWVOICE hw[48];
-    /* 0x0190 */ int Unknown0190[48];
-    /* 0x0250 */ char Unknown0250[0x3130];
+    /* 0x0190 */ int curaddr[48]; // where each hardware voice plays in SPU2 memory; the IOP reports it, 0 once it is over
+    /* 0x0250 */ char Unknown0250[0x30];
+    /* 0x0280 */ volatile int transferid;
+    /* 0x0284 */ volatile signed char numtransfers;
+    /* 0x0285 */ volatile signed char curtransfer;
+    /* 0x0286 */ volatile unsigned char busy;
+    /* 0x0287 */ char Unknown0287;
+    /* 0x0288 */ volatile SNDSPUTRANSFER queue[8];
+    /* 0x0308 */ SNDSIFDMA transferdma; // to the IOP's buffer
+    /* 0x0318 */ char Unknown0318[0x68];
+    /* 0x0380 */ char bounce[0x3000]; // for data that is not 16-byte aligned
     /* 0x3380 */ SNDPLATVOICE voice[80];
-    /* 0x39C0 */ char Unknown39C0[2];
-    /* 0x39C2 */ unsigned short Unknown39C2;
-    /* 0x39C4 */ unsigned short Unknown39C4;
-    /* 0x39C6 */ char Unknown39C6[0x202];
-    /* 0x3BC8 */ void (*Unknown3BC8)(int, int);
-    /* 0x3BCC */ int Unknown3BCC;
+    /* 0x39C0 */ unsigned short numblocks;
+    /* 0x39C2 */ unsigned short start; // of the memory that sounds may take
+    /* 0x39C4 */ unsigned short end;
+    /* 0x39C6 */ unsigned short reverbstart;
+    /* 0x39C8 */ SNDSPUBLOCK block[128];
+    /* 0x3BC8 */ void (*initfx)(int flags, int type);
+    /* 0x3BCC */ int callbackid; // what sceSdRemoteCallbackInit returned
     /* 0x3BD0 */ unsigned char outputchannels; // the channels the voices' levels were set for
-    /* 0x3BD1 */ unsigned char Unknown3BD1;
-    /* 0x3BD2 */ char Unknown3BD2[2];
+    /* 0x3BD1 */ unsigned char fxflags[3]; // each effect bus's
     /* 0x3BD4 */ int keyoncount; // the hardware voices started, in the upper bits of the active word
     /* 0x3BD8 */ char* iopbuffer;  // the software mix's two halves on the IOP
     /* 0x3BDC */ short* mix[2];    // where the mixer writes, uncached
