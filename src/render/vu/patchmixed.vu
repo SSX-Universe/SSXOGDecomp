@@ -1,4 +1,25 @@
-; A listing: not annotated yet.
+; The patch program for a patch whose four edges have different levels of detail (program 4 of cPS2GraphicsMan::SetVu1Program).
+; It works like patchgrid.vu, which describes the formulas, the entries and the clipping, and shares its points, strips and
+; clipping. What is different:
+;
+; - The inside is always 6 by 6 points, at a and b = 1/7, 2/7 ... 6/7: 5 strips, all in the first packet.
+; - Each edge has its own number of points, 4, 6 or 8 (Lods), at 0, 1/(n-1) ... 1. The neighbour patch has the same number
+;   on that edge, so no gaps show. The four edges are a = 0, a = 1, b = 0 and b = 1, in the order of Lods.
+; - The second packet has a strip for each edge, between the edge's points and the outermost line of the inside. The longer of
+;   the two lines comes first; its last two points, if it has two more, end the strip together.
+; - uv on an edge is the line between its two corners. The light map's on an edge is
+;     map(a, b) = MapScale.xy + (a, b) * MapScale.zw
+;   (inside it is LightMapSize / 128 instead of MapScale.zw, as in patchgrid.vu).
+;
+; The meanings are certain in the same way as patchgrid.vu's (compared with random patches in a simulator).
+;
+; Memory: as patchgrid.vu, with these differences.
+;   0x01D  the inside's (a, b) * LightMapSize / 128, 1, 1, 36 rows
+;   0x05D  COORDS, 0x0B1 POINTS and 0x0F5 UVS: 36 rows for the inside, then 8 for each edge
+;   0x384  x: where the pass returns to, y: where draw_edges or draw_edges_again returns to
+; The input
+;   +0x00  Lods: the edges' numbers of points, four whole numbers (tPatchEntry's Lod)
+;   +0x01  the patch, as patchgrid.vu's; for a Project entry the matrix
 
     .global gVu1Shader4Program
 gVu1Shader4Program:
@@ -10,2111 +31,1022 @@ gVu1Shader4Program:
     .vif    offset, 0x32
     .mpg    0x0
 
-    .entry  PatchMixed_0
-PatchMixed_0:
-    nop                                 bal         vi15, L_02A8
-    nop                                 nop
-    nop                                 bal         vi15, L_0498
-    nop                                 nop
-    nop[e]                              nop
+    .equ    GRID, 6                      ; the inside
+    .equ    MIXED, 1
+    .equ    INPUT, 1                     ; where the patch starts in the input
+    .equ    LODS, 0
+    .equ    PACKET_CUTS, 0
+    .include "patchrows.vu"
+    .equ    EDGE_A0, 36                  ; where an edge starts in COORDS, POINTS and UVS
+    .equ    EDGE_A1, 44
+    .equ    EDGE_B0, 52
+    .equ    EDGE_B1, 60
 
-    .entry  PatchMixed_28
-PatchMixed_28:
-    nop                                 bal         vi15, L_02A8
-    nop                                 nop
-    nop                                 bal         vi15, L_0568
-    nop                                 nop
-    nop[e]                              nop
+    .macro  patch_entry name
+    .entry  Vu1PatchMixed\name
+Vu1PatchMixed\name:
+    .endm
 
-    .entry  PatchMixed_50
-PatchMixed_50:
-    nop                                 bal         vi15, L_02A8
-    nop                                 nop
-    nop[e]                              nop
+    ; The projected coordinates of an edge's points. lod: its register.
+    .macro  project_edge lod, edge
+    nop                                          iadd        vi2, vi0, \lod
+    nop                                          iaddiu      vi3, vi0, POINTS + \edge
+    nop                                          bal         vi15, project_edge_points
+    nop                                          iaddiu      vi4, vi0, COORDS + \edge
+    .endm
+    .macro  project_patch
+    nop                                          xtop        vi1
+    nop                                          lq.xyzw     vf1, INPUT(vi1)
+    nop                                          lq.xyzw     vf2, INPUT+1(vi1)
+    nop                                          lq.xyzw     vf3, INPUT+2(vi1)
+    nop                                          lq.xyzw     vf4, INPUT+3(vi1)
+    nop                                          iaddiu      vi2, vi0, GRID*GRID
+    nop                                          iaddiu      vi3, vi0, POINTS
+    nop                                          bal         vi15, project_points
+    nop                                          iaddiu      vi4, vi0, COORDS
+    nop                                          ilw.x       vi10, LODS(vi1)
+    nop                                          ilw.y       vi11, LODS(vi1)
+    nop                                          ilw.z       vi12, LODS(vi1)
+    nop                                          ilw.w       vi13, LODS(vi1)
+    project_edge vi10, EDGE_A0
+    project_edge vi11, EDGE_A1
+    project_edge vi12, EDGE_B0
+    project_edge vi13, EDGE_B1
+    .endm
 
-    .entry  PatchMixed_68
-PatchMixed_68:
-    nop                                 bal         vi15, L_02A8
-    nop                                 nop
-    nop[e]                              nop
+    patch_entry Draw
+    nop                                          bal         vi15, draw_patch
+    nop                                          nop
+    nop                                          bal         vi15, second_pass
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry DrawClipped
+    nop                                          bal         vi15, draw_patch
+    nop                                          nop
+    nop                                          bal         vi15, second_pass_clipped
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry DrawTexture
+    nop                                          bal         vi15, draw_patch
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry DrawTextureClipped
+    nop                                          bal         vi15, draw_patch
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry Project
+    project_patch
+    nop                                          bal         vi15, second_pass
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry ProjectClipped
+    project_patch
+    nop                                          lq.xyzw     vf1, GUARD_BAND(vi0)
+    nop                                          lq.xyzw     vf2, GUARD_BAND+1(vi0)
+    nop                                          lq.xyzw     vf3, GUARD_BAND+2(vi0)
+    nop                                          lq.xyzw     vf4, GUARD_BAND+3(vi0)
+    nop                                          lq.xyzw     vf5, SCREEN_SCALE(vi0)
+    nop                                          bal         vi15, second_pass_clipped
+    nop                                          lq.xyzw     vf6, SCREEN_OFFSET(vi0)
+    nop[e]                                       nop
 
-    .entry  PatchMixed_80
-PatchMixed_80:
-    nop                                 xtop        vi1
-    nop                                 lq.xyzw     vf1, 1(vi1)
-    nop                                 lq.xyzw     vf2, 2(vi1)
-    nop                                 lq.xyzw     vf3, 3(vi1)
-    nop                                 lq.xyzw     vf4, 4(vi1)
-    nop                                 iaddiu      vi2, vi0, 0x24
-    nop                                 iaddiu      vi3, vi0, 0xB1
-    nop                                 bal         vi15, L_18A8
-    nop                                 iaddiu      vi4, vi0, 0x5D
-    nop                                 ilw.x       vi10, 0(vi1)
-    nop                                 ilw.y       vi11, 0(vi1)
-    nop                                 ilw.z       vi12, 0(vi1)
-    nop                                 ilw.w       vi13, 0(vi1)
-    nop                                 iadd        vi2, vi0, vi10
-    nop                                 iaddiu      vi3, vi0, 0xD5
-    nop                                 bal         vi15, L_19B8
-    nop                                 iaddiu      vi4, vi0, 0x81
-    nop                                 iadd        vi2, vi0, vi11
-    nop                                 iaddiu      vi3, vi0, 0xDD
-    nop                                 bal         vi15, L_19B8
-    nop                                 iaddiu      vi4, vi0, 0x89
-    nop                                 iadd        vi2, vi0, vi12
-    nop                                 iaddiu      vi3, vi0, 0xE5
-    nop                                 bal         vi15, L_19B8
-    nop                                 iaddiu      vi4, vi0, 0x91
-    nop                                 iadd        vi2, vi0, vi13
-    nop                                 iaddiu      vi3, vi0, 0xED
-    nop                                 bal         vi15, L_19B8
-    nop                                 iaddiu      vi4, vi0, 0x99
-    nop                                 bal         vi15, L_0498
-    nop                                 nop
-    nop[e]                              nop
+    ; The first pass: the points, then the strips with the texture. Leaves the matrix, scale and offset in vf1 to vf6.
+    .reg    strip_tag, vf7
+    .reg    fan_tag, vf8
+    .reg    eop, vi2
+draw_patch:
+    nop                                          isw.x       vi15, RETURN(vi0)
+    nop                                          xtop        vi1
+    nop                                          iaddiu      vi2, vi0, GRID
+    nop                                          iaddiu      vi3, vi0, POWERS_8 + 1      ; from 1/7 on
+    nop                                          bal         vi15, texture_lines
+    nop                                          iaddiu      vi4, vi0, POWERS_8 + 1
+    nop                                          iaddiu      vi2, vi0, POWERS_8 + 1
+    nop                                          iaddiu      vi3, vi0, POWERS_8 + 1
+    nop                                          bal         vi15, grid_points
+    nop                                          iaddiu      vi4, vi0, GRID
+    nop                                          bal         vi15, edge_points
+    nop                                          nop
+    nop                                          lq.xyzw     vf1, GUARD_BAND(vi0)
+    nop                                          lq.xyzw     vf2, GUARD_BAND+1(vi0)
+    nop                                          lq.xyzw     vf3, GUARD_BAND+2(vi0)
+    nop                                          lq.xyzw     vf4, GUARD_BAND+3(vi0)
+    nop                                          lq.xyzw     vf5, SCREEN_SCALE(vi0)
+    nop                                          lq.xyzw     vf6, SCREEN_OFFSET(vi0)
+    nop                                          lq.xyzw     fan_tag, FAN_TAG_1(vi0)
+    nop                                          lq.xyzw     strip_tag, STRIP_TAG_1(vi0)
+    nop                                          iaddiu      eop, vi0, 0x7FFF
+    nop                                          iaddiu      eop, eop, 1
+    nop                                          sq.yzw      fan_tag, FAN_A(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_B(vi0)
+    nop                                          iaddiu      vi3, vi0, FAN_B
+    nop                                          isw.x       vi3, LAST_FAN(vi0)
+    nop                                          iaddiu      vi3, vi0, 60                ; 5 strips of 12 vertices
+    nop                                          ior         vi4, vi3, eop
+    nop                                          isw.x       vi4, PACKET_1(vi0)
+    nop                                          sq.yzw      strip_tag, PACKET_1(vi0)
+    nop                                          ilw.x       vi10, LODS(vi1)
+    nop                                          ilw.y       vi11, LODS(vi1)
+    nop                                          ilw.z       vi12, LODS(vi1)
+    nop                                          ilw.w       vi13, LODS(vi1)
+    nop                                          nop
+    nop                                          iadd        vi14, vi10, vi11
+    nop                                          nop
+    nop                                          iadd        vi15, vi12, vi13
+    nop                                          iadd        vi3, vi14, vi15
+    nop                                          iaddiu      vi3, vi3, 4*GRID            ; the edges' points and 6 of the inside for each
+    nop                                          ior         vi4, vi3, eop
+    nop                                          isw.x       vi4, PACKET_2(vi0)
+    nop                                          sq.yzw      strip_tag, PACKET_2(vi0)
+    nop                                          iaddiu      vi12, vi0, PACKET_1
+    nop                                          iaddiu      vi2, vi0, POINTS
+    nop                                          iaddiu      vi3, vi0, POINTS + GRID
+    nop                                          iaddiu      vi4, vi0, UVS
+    nop                                          iaddiu      vi5, vi0, UVS + GRID
+    nop                                          iaddiu      vi6, vi0, PACKET_1 + 1
+    nop                                          bal         vi15, draw_strips
+    nop                                          iaddiu      vi7, vi0, GRID - 1
+    nop                                          xgkick      vi12
+    nop                                          bal         vi15, draw_edges
+    nop                                          iaddiu      vi12, vi0, PACKET_2 + 1
+    nop                                          iaddiu      vi12, vi0, PACKET_2
+    nop                                          xgkick      vi12
+    nop                                          ilw.x       vi15, RETURN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
 
-    .entry  PatchMixed_180
-PatchMixed_180:
-    nop                                 xtop        vi1
-    nop                                 lq.xyzw     vf1, 1(vi1)
-    nop                                 lq.xyzw     vf2, 2(vi1)
-    nop                                 lq.xyzw     vf3, 3(vi1)
-    nop                                 lq.xyzw     vf4, 4(vi1)
-    nop                                 iaddiu      vi2, vi0, 0x24
-    nop                                 iaddiu      vi3, vi0, 0xB1
-    nop                                 bal         vi15, L_18A8
-    nop                                 iaddiu      vi4, vi0, 0x5D
-    nop                                 ilw.x       vi10, 0(vi1)
-    nop                                 ilw.y       vi11, 0(vi1)
-    nop                                 ilw.z       vi12, 0(vi1)
-    nop                                 ilw.w       vi13, 0(vi1)
-    nop                                 iadd        vi2, vi0, vi10
-    nop                                 iaddiu      vi3, vi0, 0xD5
-    nop                                 bal         vi15, L_19B8
-    nop                                 iaddiu      vi4, vi0, 0x81
-    nop                                 iadd        vi2, vi0, vi11
-    nop                                 iaddiu      vi3, vi0, 0xDD
-    nop                                 bal         vi15, L_19B8
-    nop                                 iaddiu      vi4, vi0, 0x89
-    nop                                 iadd        vi2, vi0, vi12
-    nop                                 iaddiu      vi3, vi0, 0xE5
-    nop                                 bal         vi15, L_19B8
-    nop                                 iaddiu      vi4, vi0, 0x91
-    nop                                 iadd        vi2, vi0, vi13
-    nop                                 iaddiu      vi3, vi0, 0xED
-    nop                                 bal         vi15, L_19B8
-    nop                                 iaddiu      vi4, vi0, 0x99
-    nop                                 lq.xyzw     vf1, 0(vi0)
-    nop                                 lq.xyzw     vf2, 1(vi0)
-    nop                                 lq.xyzw     vf3, 2(vi0)
-    nop                                 lq.xyzw     vf4, 3(vi0)
-    nop                                 lq.xyzw     vf5, 4(vi0)
-    nop                                 bal         vi15, L_0568
-    nop                                 lq.xyzw     vf6, 5(vi0)
-    nop[e]                              nop
+    ; A second pass with the texture of context 2 and the coordinates in COORDS, over the first pass's packets.
+second_pass:
+    nop                                          isw.x       vi15, RETURN(vi0)
+    nop                                          lq.xyzw     strip_tag, STRIP_TAG_2(vi0)
+    nop                                          lq.xyzw     fan_tag, FAN_TAG_2(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          sq.yzw      strip_tag, PACKET_1(vi0)
+    nop                                          sq.yzw      strip_tag, PACKET_2(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_A(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_B(vi0)
+    nop                                          iaddiu      vi12, vi0, PACKET_1
+    nop                                          iaddiu      vi2, vi0, 3*60
+    nop                                          iaddiu      vi3, vi0, PACKET_1 + 1
+    nop                                          iaddiu      vi4, vi0, COORDS
+    nop                                          bal         vi15, replace_coords
+    nop                                          iaddiu      vi5, vi0, COORDS + GRID
+    nop                                          xgkick      vi12
+    nop                                          bal         vi15, replace_edges
+    nop                                          iaddiu      vi12, vi0, PACKET_2 + 1
+    nop                                          iaddiu      vi12, vi0, PACKET_2
+    nop                                          xgkick      vi12
+    nop                                          ilw.x       vi15, RETURN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
 
-L_02A8:
-    nop                                 isw.x       vi15, 0x384(vi0)
-    nop                                 xtop        vi1
-    nop                                 iaddiu      vi2, vi0, 6
-    nop                                 iaddiu      vi3, vi0, 0xC
-    nop                                 bal         vi15, L_0648
-    nop                                 iaddiu      vi4, vi0, 0xC
-    nop                                 iaddiu      vi2, vi0, 0xC
-    nop                                 iaddiu      vi3, vi0, 0xC
-    nop                                 bal         vi15, L_0758
-    nop                                 iaddiu      vi4, vi0, 6
-    nop                                 bal         vi15, L_0A28
-    nop                                 nop
-    nop                                 lq.xyzw     vf1, 0(vi0)
-    nop                                 lq.xyzw     vf2, 1(vi0)
-    nop                                 lq.xyzw     vf3, 2(vi0)
-    nop                                 lq.xyzw     vf4, 3(vi0)
-    nop                                 lq.xyzw     vf5, 4(vi0)
-    nop                                 lq.xyzw     vf6, 5(vi0)
-    nop                                 lq.xyzw     vf8, 9(vi0)
-    nop                                 lq.xyzw     vf7, 7(vi0)
-    nop                                 iaddiu      vi2, vi0, 0x7FFF
-    nop                                 iaddiu      vi2, vi2, 1
-    nop                                 sq.yzw      vf8, 0x2D4(vi0)
-    nop                                 sq.yzw      vf8, 0x2F0(vi0)
-    nop                                 iaddiu      vi3, vi0, 0x2F0
-    nop                                 isw.x       vi3, 0x139(vi0)
-    nop                                 iaddiu      vi3, vi0, 0x3C
-    nop                                 ior         vi4, vi3, vi2
-    nop                                 isw.x       vi4, 0x170(vi0)
-    nop                                 sq.yzw      vf7, 0x170(vi0)
-    nop                                 ilw.x       vi10, 0(vi1)
-    nop                                 ilw.y       vi11, 0(vi1)
-    nop                                 ilw.z       vi12, 0(vi1)
-    nop                                 ilw.w       vi13, 0(vi1)
-    nop                                 nop
-    nop                                 iadd        vi14, vi10, vi11
-    nop                                 nop
-    nop                                 iadd        vi15, vi12, vi13
-    nop                                 iadd        vi3, vi14, vi15
-    nop                                 iaddiu      vi3, vi3, 0x18
-    nop                                 ior         vi4, vi3, vi2
-    nop                                 isw.x       vi4, 0x231(vi0)
-    nop                                 sq.yzw      vf7, 0x231(vi0)
-    nop                                 iaddiu      vi12, vi0, 0x170
-    nop                                 iaddiu      vi2, vi0, 0xB1
-    nop                                 iaddiu      vi3, vi0, 0xB7
-    nop                                 iaddiu      vi4, vi0, 0xF5
-    nop                                 iaddiu      vi5, vi0, 0xFB
-    nop                                 iaddiu      vi6, vi0, 0x171
-    nop                                 bal         vi15, L_1220
-    nop                                 iaddiu      vi7, vi0, 5
-    nop                                 xgkick      vi12
-    nop                                 bal         vi15, L_1F78
-    nop                                 iaddiu      vi12, vi0, 0x232
-    nop                                 iaddiu      vi12, vi0, 0x231
-    nop                                 xgkick      vi12
-    nop                                 ilw.x       vi15, 0x384(vi0)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 jr          vi15
-    nop                                 nop
+    ; The same with the triangles tested and clipped again. In: vf1 to vf6 as draw_patch leaves them.
+second_pass_clipped:
+    nop                                          isw.x       vi15, RETURN(vi0)
+    nop                                          lq.xyzw     strip_tag, STRIP_TAG_2(vi0)
+    nop                                          lq.xyzw     fan_tag, FAN_TAG_2(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          sq.yzw      strip_tag, PACKET_1(vi0)
+    nop                                          sq.yzw      strip_tag, PACKET_2(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_A(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_B(vi0)
+    nop                                          iaddiu      vi12, vi0, PACKET_1
+    nop                                          iaddiu      vi2, vi0, POINTS
+    nop                                          iaddiu      vi3, vi0, POINTS + GRID
+    nop                                          iaddiu      vi4, vi0, COORDS
+    nop                                          iaddiu      vi5, vi0, COORDS + GRID
+    nop                                          iaddiu      vi6, vi0, PACKET_1 + 1
+    nop                                          bal         vi15, draw_strips
+    nop                                          iaddiu      vi7, vi0, GRID - 1
+    nop                                          xgkick      vi12
+    nop                                          bal         vi15, draw_edges_again
+    nop                                          iaddiu      vi12, vi0, PACKET_2 + 1
+    nop                                          iaddiu      vi12, vi0, PACKET_2
+    nop                                          xgkick      vi12
+    nop                                          ilw.x       vi15, RETURN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
 
-L_0498:
-    nop                                 isw.x       vi15, 0x384(vi0)
-    nop                                 lq.xyzw     vf7, 8(vi0)
-    nop                                 lq.xyzw     vf8, 0xA(vi0)
-    nop                                 nop
-    nop                                 nop
-    nop                                 sq.yzw      vf7, 0x170(vi0)
-    nop                                 sq.yzw      vf7, 0x231(vi0)
-    nop                                 sq.yzw      vf8, 0x2D4(vi0)
-    nop                                 sq.yzw      vf8, 0x2F0(vi0)
-    nop                                 iaddiu      vi12, vi0, 0x170
-    nop                                 iaddiu      vi2, vi0, 0xB4
-    nop                                 iaddiu      vi3, vi0, 0x171
-    nop                                 iaddiu      vi4, vi0, 0x5D
-    nop                                 bal         vi15, L_1720
-    nop                                 iaddiu      vi5, vi0, 0x63
-    nop                                 xgkick      vi12
-    nop                                 bal         vi15, L_1A48
-    nop                                 iaddiu      vi12, vi0, 0x232
-    nop                                 iaddiu      vi12, vi0, 0x231
-    nop                                 xgkick      vi12
-    nop                                 ilw.x       vi15, 0x384(vi0)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 jr          vi15
-    nop                                 nop
+    .include "patchpoints.vu"
 
-L_0568:
-    nop                                 isw.x       vi15, 0x384(vi0)
-    nop                                 lq.xyzw     vf7, 8(vi0)
-    nop                                 lq.xyzw     vf8, 0xA(vi0)
-    nop                                 nop
-    nop                                 nop
-    nop                                 sq.yzw      vf7, 0x170(vi0)
-    nop                                 sq.yzw      vf7, 0x231(vi0)
-    nop                                 sq.yzw      vf8, 0x2D4(vi0)
-    nop                                 sq.yzw      vf8, 0x2F0(vi0)
-    nop                                 iaddiu      vi12, vi0, 0x170
-    nop                                 iaddiu      vi2, vi0, 0xB1
-    nop                                 iaddiu      vi3, vi0, 0xB7
-    nop                                 iaddiu      vi4, vi0, 0x5D
-    nop                                 iaddiu      vi5, vi0, 0x63
-    nop                                 iaddiu      vi6, vi0, 0x171
-    nop                                 bal         vi15, L_1220
-    nop                                 iaddiu      vi7, vi0, 5
-    nop                                 xgkick      vi12
-    nop                                 bal         vi15, L_2350
-    nop                                 iaddiu      vi12, vi0, 0x232
-    nop                                 iaddiu      vi12, vi0, 0x231
-    nop                                 xgkick      vi12
-    nop                                 ilw.x       vi15, 0x384(vi0)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 jr          vi15
-    nop                                 nop
+    ; Subroutine: the four edges' points. In: vi1 = the input; returns to vi15.
+    ; bm0_0 is the row for a^3 of Bm0, bm0_3 the one for 1; a point is the sum of all 16 rows with their powers.
+    .reg    bm0_0, vf1
+    .reg    bm0_1, vf2
+    .reg    bm0_2, vf3
+    .reg    bm0_3, vf4
+    .reg    bm1_0, vf5
+    .reg    bm1_1, vf6
+    .reg    bm1_2, vf7
+    .reg    bm1_3, vf8
+    .reg    bm2_0, vf9
+    .reg    bm2_1, vf10
+    .reg    bm2_2, vf11
+    .reg    bm2_3, vf12
+    .reg    bm3_0, vf13
+    .reg    bm3_1, vf14
+    .reg    bm3_2, vf15
+    .reg    bm3_3, vf16
+    .reg    curve_3, vf17                ; the edge's curve: P(t) = curve_3 * t^3 + curve_2 * t^2 + curve_1 * t + curve_0
+    .reg    curve_2, vf18
+    .reg    curve_1, vf19
+    .reg    curve_0, vf20
+    .reg    point, vf21
+    .reg    uv, vf22
+    .reg    map, vf23
+    .reg    map_scale, vf24              ; MapScale turned by two: x, y its size, z, w its start
+    .reg    uv_start, vf28
+    .reg    uv_change, vf29
+    .reg    t_even, vf30                 ; t^3, t^2, t, 1
+    .reg    t_odd, vf31
+    .reg    table, vi2
+    .reg    points_left, vi3
+    .reg    points_out, vi4
+    .reg    uvs_out, vi5
+    .reg    coords_out, vi6
 
-L_0648:
-    sub.xyzw    vf18, vf18, vf18        lq.xyzw     vf5, 2(vi1)
-    sub.xyzw    vf14, vf14, vf14        lq.xyzw     vf7, 4(vi1)
-    sub.xyzw    vf15, vf15, vf15        lq.xyzw     vf6, 3(vi1)
-    nop                                 lq.xyzw     vf8, 5(vi1)
-    addw.xyzw   vf18, vf18, vf0w        nop
-    sub.x       vf1, vf7, vf5           nop
-    sub.y       vf2, vf6, vf5           nop
-    sub.x       vf10, vf8, vf6          iaddiu      vi5, vi0, 0xA1
-    sub.y       vf12, vf8, vf7          iaddiu      vi6, vi0, 0xA9
-    mulx.w      vf10, vf0, vf1x         nop
-    muly.w      vf12, vf0, vf2y         nop
-    mulx.w      vf16, vf0, vf5x         lqi.xyzw    vf3, (vi3++)
-    muly.w      vf17, vf0, vf5y         lqi.xyzw    vf4, (vi4++)
-    sub.xyzw    vf11, vf11, vf11        nop
-    sub.xyzw    vf13, vf13, vf13        nop
-    subw.x      vf16, vf6, vf16w        nop
-    subw.y      vf17, vf7, vf17w        nop
-    mulz.w      vf14, vf10, vf3z        nop
-    mulz.x      vf14, vf10, vf3z        nop
-    mulz.w      vf15, vf12, vf4z        nop
-    mulz.y      vf15, vf12, vf4z        nop
-    nop                                 nop
+    ; Chooses the table for an edge's number of points and calls the edge's subroutine.
+    .macro  one_edge lod, subroutine
+    nop                                          isubiu      vi4, \lod, 8
+    nop                                          isubiu      vi5, \lod, 6
+    nop                                          ibeq        vi4, vi0, table_chosen_\@
+    nop                                          iaddiu      table, vi0, POWERS_8
+    nop                                          ibeq        vi5, vi0, table_chosen_\@
+    nop                                          iaddiu      table, vi0, POWERS_6
+    nop                                          iaddiu      table, vi0, POWERS_4
+table_chosen_\@:
+    nop                                          bal         vi14, \subroutine
+    nop                                          iadd        points_left, vi0, \lod
+    .endm
+edge_points:
+    sub.xyzw    uv, uv, uv                       lq.xyzw     bm0_0, INPUT+5(vi1)
+    sub.xyzw    map, map, map                    lq.xyzw     bm0_1, INPUT+6(vi1)
+    mulw.xyzw   point, vf0, vf0w                 lq.xyzw     bm0_2, INPUT+7(vi1)
+    nop                                          lq.xyzw     bm0_3, INPUT+8(vi1)
+    addw.zw     uv, uv, vf0w                     lq.xyzw     bm1_0, INPUT+9(vi1)
+    addw.zw     map, map, vf0w                   lq.xyzw     bm1_1, INPUT+0xA(vi1)
+    nop                                          lq.xyzw     bm1_2, INPUT+0xB(vi1)
+    nop                                          lq.xyzw     bm1_3, INPUT+0xC(vi1)
+    nop                                          lq.xyzw     map_scale, INPUT(vi1)
+    nop                                          lq.xyzw     bm2_0, INPUT+0xD(vi1)
+    nop                                          lq.xyzw     bm2_1, INPUT+0xE(vi1)
+    nop                                          lq.xyzw     bm2_2, INPUT+0xF(vi1)
+    nop                                          lq.xyzw     bm2_3, INPUT+0x10(vi1)
+    nop                                          mr32.xyzw   map_scale, map_scale
+    mulw.xyzw   point, vf0, vf0w                 lq.xyzw     bm3_0, INPUT+0x11(vi1)
+    nop                                          lq.xyzw     bm3_1, INPUT+0x12(vi1)
+    nop                                          lq.xyzw     bm3_2, INPUT+0x13(vi1)
+    nop                                          lq.xyzw     bm3_3, INPUT+0x14(vi1)
+    nop                                          mr32.xyzw   map_scale, map_scale
+    nop                                          ilw.x       vi10, LODS(vi1)
+    nop                                          ilw.y       vi11, LODS(vi1)
+    nop                                          ilw.z       vi12, LODS(vi1)
+    nop                                          ilw.w       vi13, LODS(vi1)
+    one_edge vi10, edge_a0
+    one_edge vi11, edge_a1
+    one_edge vi12, edge_b0
+    one_edge vi13, edge_b1
+    nop                                          jr          vi15
+    nop                                          nop
 
-L_06F8:
-    addw.w      vf11, vf16, vf14w       lqi.xyzw    vf3, (vi3++)
-    addw.w      vf13, vf17, vf15w       lqi.xyzw    vf4, (vi4++)
-    subaw.x     acc, vf14, vf14w        iaddi       vi2, vi2, -1
-    madd.x      vf11, vf18, vf16        nop
-    subaw.y     acc, vf15, vf15w        nop
-    madd.y      vf13, vf18, vf17        nop
-    mulz.w      vf14, vf10, vf3z        nop
-    mulz.w      vf15, vf12, vf4z        sqi.xyzw    vf11, (vi5++)
-    mulz.x      vf14, vf10, vf3z        ibgtz       vi2, L_06F8
-    mulz.y      vf15, vf12, vf4z        sqi.xyzw    vf13, (vi6++)
-    nop                                 jr          vi15
-    nop                                 nop
+    ; The edge subroutines. In: vi2 = the table of t, vi3 = the number of points; return to vi14. Two points a round.
+
+    ; a = 0, t = b: only the last row of each matrix counts.
+edge_a0:
+    addz.x      map, vf0, map_scale.z            lq.xyzw     uv_start, INPUT+1(vi1)
+    nop                                          lq.xyzw     uv_change, INPUT+2(vi1)
+    nop                                          lqi.xyzw    t_even, (table++)
+    nop                                          iaddiu      points_out, vi0, POINTS + EDGE_A0
+    nop                                          iaddiu      uvs_out, vi0, UVS + EDGE_A0
+    sub.xyzw    uv_change, uv_change, uv_start   iaddiu      coords_out, vi0, COORDS + EDGE_A0
+    mulw.xyzw   curve_3, bm0_3, vf0w             nop
+    mulw.xyzw   curve_2, bm1_3, vf0w             nop
+    mulw.xyzw   curve_1, bm2_3, vf0w             nop
+    mulw.xyzw   curve_0, bm3_3, vf0w             nop
+    mulax.xyz   acc, curve_3, t_even.x           lqi.xyzw    t_odd, (table++)
+    madday.xyz  acc, curve_2, t_even.y           nop
+    maddaz.xyz  acc, curve_1, t_even.z           nop
+    maddw.xyz   point, curve_0, t_even.w         nop
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_even.z          nop
+    addaw.y     acc, vf0, map_scale.w            nop
+    maddz.y     map, map_scale, t_even.z         nop
+edge_a_loop:    ; for edge_a1 too: map.x stays as it is
+    mulax.xyz   acc, curve_3, t_odd.x            lqi.xyzw    t_even, (table++)
+    madday.xyz  acc, curve_2, t_odd.y            sqi.xyzw    point, (points_out++)
+    maddaz.xyz  acc, curve_1, t_odd.z            sqi.xyzw    uv, (uvs_out++)
+    maddw.xyz   point, curve_0, t_odd.w          sqi.xyzw    map, (coords_out++)
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_odd.z           isubiu      points_left, points_left, 2
+    addaw.y     acc, vf0, map_scale.w            nop
+    maddz.y     map, map_scale, t_odd.z          nop
+    mulax.xyz   acc, curve_3, t_even.x           lqi.xyzw    t_odd, (table++)
+    madday.xyz  acc, curve_2, t_even.y           sqi.xyzw    point, (points_out++)
+    maddaz.xyz  acc, curve_1, t_even.z           sqi.xyzw    uv, (uvs_out++)
+    maddw.xyz   point, curve_0, t_even.w         sqi.xyzw    map, (coords_out++)
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_even.z          nop
+    addaw.y     acc, vf0, map_scale.w            ibgtz       points_left, edge_a_loop
+    maddz.y     map, map_scale, t_even.z         nop
+    nop                                          jr          vi14
+    nop                                          nop
+
+    ; a = 1, t = b: the sum of each matrix's rows. The first two points here, the others in edge_a_loop.
+edge_a1:
+    mulaw.xyzw  acc, bm0_0, vf0w                 lq.xyzw     uv_start, INPUT+3(vi1)
+    maddaw.xyzw acc, bm0_1, vf0w                 lq.xyzw     uv_change, INPUT+4(vi1)
+    maddaw.xyzw acc, bm0_2, vf0w                 lqi.xyzw    t_even, (table++)
+    maddw.xyzw  curve_3, bm0_3, vf0w             iaddiu      points_out, vi0, POINTS + EDGE_A1
+    nop                                          iaddiu      uvs_out, vi0, UVS + EDGE_A1
+    sub.xyzw    uv_change, uv_change, uv_start   iaddiu      coords_out, vi0, COORDS + EDGE_A1
+    mulaw.xyzw  acc, bm1_0, vf0w                 nop
+    maddaw.xyzw acc, bm1_1, vf0w                 nop
+    maddaw.xyzw acc, bm1_2, vf0w                 nop
+    maddw.xyzw  curve_2, bm1_3, vf0w             nop
+    mulaw.xyzw  acc, bm2_0, vf0w                 nop
+    maddaw.xyzw acc, bm2_1, vf0w                 nop
+    maddaw.xyzw acc, bm2_2, vf0w                 nop
+    maddw.xyzw  curve_1, bm2_3, vf0w             nop
+    mulaw.xyzw  acc, bm3_0, vf0w                 nop
+    maddaw.xyzw acc, bm3_1, vf0w                 nop
+    maddaw.xyzw acc, bm3_2, vf0w                 nop
+    maddw.xyzw  curve_0, bm3_3, vf0w             nop
+    mulax.xyz   acc, curve_3, t_even.x           lqi.xyzw    t_odd, (table++)
+    madday.xyz  acc, curve_2, t_even.y           nop
+    maddaz.xyz  acc, curve_1, t_even.z           nop
+    maddw.xyz   point, curve_0, t_even.w         nop
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_even.z          nop
+    addaz.x     acc, vf0, map_scale.z            nop
+    maddw.x     map, map_scale, vf0w             nop
+    addaw.y     acc, vf0, map_scale.w            nop
+    maddz.y     map, map_scale, t_even.z         nop
+    mulax.xyz   acc, curve_3, t_odd.x            lqi.xyzw    t_even, (table++)
+    madday.xyz  acc, curve_2, t_odd.y            sqi.xyzw    point, (points_out++)
+    maddaz.xyz  acc, curve_1, t_odd.z            sqi.xyzw    uv, (uvs_out++)
+    maddw.xyz   point, curve_0, t_odd.w          sqi.xyzw    map, (coords_out++)
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_odd.z           isubiu      points_left, points_left, 2
+    addaw.y     acc, vf0, map_scale.w            nop
+    maddz.y     map, map_scale, t_odd.z          nop
+    mulax.xyz   acc, curve_3, t_even.x           lqi.xyzw    t_odd, (table++)
+    madday.xyz  acc, curve_2, t_even.y           sqi.xyzw    point, (points_out++)
+    maddaz.xyz  acc, curve_1, t_even.z           sqi.xyzw    uv, (uvs_out++)
+    maddw.xyz   point, curve_0, t_even.w         sqi.xyzw    map, (coords_out++)
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_even.z          nop
+    addaw.y     acc, vf0, map_scale.w            ibgtz       points_left, edge_a_loop
+    maddz.y     map, map_scale, t_even.z         nop
+    nop                                          jr          vi14
+    nop                                          nop
     .endmpg
+
     .mpg
+    ; b = 0, t = a: only the last matrix counts.
+edge_b0:
+    addw.y      map, vf0, map_scale.w            lq.xyzw     uv_start, INPUT+1(vi1)
+    nop                                          lq.xyzw     uv_change, INPUT+3(vi1)
+    nop                                          lqi.xyzw    t_even, (table++)
+    nop                                          iaddiu      points_out, vi0, POINTS + EDGE_B0
+    nop                                          iaddiu      uvs_out, vi0, UVS + EDGE_B0
+    sub.xyzw    uv_change, uv_change, uv_start   iaddiu      coords_out, vi0, COORDS + EDGE_B0
+    mulax.xyz   acc, bm3_0, t_even.x             lqi.xyzw    t_odd, (table++)
+    madday.xyz  acc, bm3_1, t_even.y             nop
+    maddaz.xyz  acc, bm3_2, t_even.z             nop
+    maddw.xyz   point, bm3_3, t_even.w           nop
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_even.z          nop
+    addaz.x     acc, vf0, map_scale.z            nop
+    maddz.x     map, map_scale, t_even.z         nop
+edge_b0_loop:
+    mulax.xyz   acc, bm3_0, t_odd.x              lqi.xyzw    t_even, (table++)
+    madday.xyz  acc, bm3_1, t_odd.y              sqi.xyzw    point, (points_out++)
+    maddaz.xyz  acc, bm3_2, t_odd.z              sqi.xyzw    uv, (uvs_out++)
+    maddw.xyz   point, bm3_3, t_odd.w            sqi.xyzw    map, (coords_out++)
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_odd.z           isubiu      points_left, points_left, 2
+    addaz.x     acc, vf0, map_scale.z            nop
+    maddz.x     map, map_scale, t_odd.z          nop
+    mulax.xyz   acc, bm3_0, t_even.x             lqi.xyzw    t_odd, (table++)
+    madday.xyz  acc, bm3_1, t_even.y             sqi.xyzw    point, (points_out++)
+    maddaz.xyz  acc, bm3_2, t_even.z             sqi.xyzw    uv, (uvs_out++)
+    maddw.xyz   point, bm3_3, t_even.w           sqi.xyzw    map, (coords_out++)
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_even.z          nop
+    addaz.x     acc, vf0, map_scale.z            ibgtz       points_left, edge_b0_loop
+    maddz.x     map, map_scale, t_even.z         nop
+    nop                                          jr          vi14
+    nop                                          nop
 
-L_0758:
-    nop                                 lqi.xyzw    vf7, (vi2++)
-    sub.xyzw    vf5, vf0, vf0           lq.xyzw     vf12, 6(vi1)
-    sub.xyzw    vf6, vf0, vf0           lq.xyzw     vf13, 7(vi1)
-    nop                                 lq.xyzw     vf14, 8(vi1)
-    nop                                 lq.xyzw     vf15, 9(vi1)
-    mul.w       vf10, vf0, vf0          lq.xyzw     vf16, 0xA(vi1)
-    mul.w       vf11, vf0, vf0          lq.xyzw     vf17, 0xB(vi1)
-    addw.zw     vf5, vf5, vf0w          lq.xyzw     vf18, 0xC(vi1)
-    addw.zw     vf6, vf6, vf0w          lq.xyzw     vf19, 0xD(vi1)
-    sub.xyzw    vf1, vf0, vf0           iaddiu      vi6, vi0, 0xA1
-    nop                                 iaddiu      vi8, vi0, 0x1D
-    nop                                 iaddiu      vi9, vi0, 0xB1
-    nop                                 iaddiu      vi10, vi0, 0xF5
-    nop                                 iaddiu      vi11, vi0, 0x5D
-
-L_07C8:
-    mulax.xyzw  acc, vf12, vf7x         lq.xyzw     vf20, 0xE(vi1)
-    madday.xyzw acc, vf13, vf7y         lq.xyzw     vf21, 0xF(vi1)
-    maddaz.xyzw acc, vf14, vf7z         lq.xyzw     vf22, 0x10(vi1)
-    maddw.xyzw  vf28, vf15, vf7w        iaddiu      vi5, vi0, 0xA9
-    mulax.xyzw  acc, vf16, vf7x         lq.xyzw     vf23, 0x11(vi1)
-    madday.xyzw acc, vf17, vf7y         lq.xyzw     vf24, 0x12(vi1)
-    maddaz.xyzw acc, vf18, vf7z         lq.xyzw     vf25, 0x13(vi1)
-    maddw.xyzw  vf29, vf19, vf7w        lq.xyzw     vf26, 0x14(vi1)
-    mulax.xyzw  acc, vf20, vf7x         lq.xyzw     vf27, 0x15(vi1)
-    madday.xyzw acc, vf21, vf7y         lqi.xyzw    vf2, (vi6++)
-    maddaz.xyzw acc, vf22, vf7z         iadd        vi7, vi0, vi3
-    maddw.xyzw  vf30, vf23, vf7w        lqi.xyzw    vf8, (vi7++)
-    mulax.xyzw  acc, vf24, vf7x         lqi.xyzw    vf3, (vi5++)
-    madday.xyzw acc, vf25, vf7y         isubiu      vi4, vi4, 1
-    maddaz.xyzw acc, vf26, vf7z         lq.xyzw     vf20, 1(vi1)
-    maddw.xyzw  vf31, vf27, vf7w        lqi.xyzw    vf21, (vi8++)
-    mulax.xyz   acc, vf28, vf8x         nop
-    madday.xyz  acc, vf29, vf8y         nop
-    maddaz.xyz  acc, vf30, vf8z         nop
-    maddw.xyz   vf10, vf31, vf8w        nop
-    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf9, (vi7++)
-    maddz.x     vf5, vf2, vf8z          lqi.xyzw    vf4, (vi5++)
-    addaw.y     acc, vf1, vf3w          lqi.xyzw    vf22, (vi8++)
-    maddz.y     vf5, vf3, vf7z          nop
-    add.xy      vf21, vf20, vf21        nop
-    mulax.xyz   acc, vf28, vf9x         nop
-    madday.xyz  acc, vf29, vf9y         sqi.xyzw    vf10, (vi9++)
-    maddaz.xyz  acc, vf30, vf9z         sqi.xyzw    vf5, (vi10++)
-    maddw.xyz   vf11, vf31, vf9w        sqi.xyzw    vf21, (vi11++)
-    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf8, (vi7++)
-    maddz.x     vf6, vf2, vf9z          lqi.xyzw    vf3, (vi5++)
-    addaw.y     acc, vf1, vf4w          lqi.xyzw    vf21, (vi8++)
-    maddz.y     vf6, vf4, vf7z          nop
-    add.xy      vf22, vf20, vf22        nop
-    mulax.xyz   acc, vf28, vf8x         nop
-    madday.xyz  acc, vf29, vf8y         sqi.xyzw    vf11, (vi9++)
-    maddaz.xyz  acc, vf30, vf8z         sqi.xyzw    vf6, (vi10++)
-    maddw.xyz   vf10, vf31, vf8w        sqi.xyzw    vf22, (vi11++)
-    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf9, (vi7++)
-    maddz.x     vf5, vf2, vf8z          lqi.xyzw    vf4, (vi5++)
-    addaw.y     acc, vf1, vf3w          lqi.xyzw    vf22, (vi8++)
-    maddz.y     vf5, vf3, vf7z          nop
-    add.xy      vf21, vf20, vf21        nop
-    mulax.xyz   acc, vf28, vf9x         nop
-    madday.xyz  acc, vf29, vf9y         sqi.xyzw    vf10, (vi9++)
-    maddaz.xyz  acc, vf30, vf9z         sqi.xyzw    vf5, (vi10++)
-    maddw.xyz   vf11, vf31, vf9w        sqi.xyzw    vf21, (vi11++)
-    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf8, (vi7++)
-    maddz.x     vf6, vf2, vf9z          lqi.xyzw    vf3, (vi5++)
-    addaw.y     acc, vf1, vf4w          lqi.xyzw    vf21, (vi8++)
-    maddz.y     vf6, vf4, vf7z          nop
-    add.xy      vf22, vf20, vf22        nop
-    mulax.xyz   acc, vf28, vf8x         nop
-    madday.xyz  acc, vf29, vf8y         sqi.xyzw    vf11, (vi9++)
-    maddaz.xyz  acc, vf30, vf8z         sqi.xyzw    vf6, (vi10++)
-    maddw.xyz   vf10, vf31, vf8w        sqi.xyzw    vf22, (vi11++)
-    addaw.x     acc, vf1, vf2w          lqi.xyzw    vf9, (vi7++)
-    maddz.x     vf5, vf2, vf8z          lqi.xyzw    vf4, (vi5++)
-    addaw.y     acc, vf1, vf3w          lqi.xyzw    vf22, (vi8++)
-    maddz.y     vf5, vf3, vf7z          nop
-    add.xy      vf21, vf20, vf21        nop
-    mulax.xyz   acc, vf28, vf9x         nop
-    madday.xyz  acc, vf29, vf9y         sqi.xyzw    vf10, (vi9++)
-    maddaz.xyz  acc, vf30, vf9z         sqi.xyzw    vf5, (vi10++)
-    maddw.xyz   vf11, vf31, vf9w        sqi.xyzw    vf21, (vi11++)
-    addaw.x     acc, vf1, vf2w          nop
-    maddz.x     vf6, vf2, vf9z          nop
-    addaw.y     acc, vf1, vf4w          nop
-    maddz.y     vf6, vf4, vf7z          nop
-    add.xy      vf22, vf20, vf22        lqi.xyzw    vf7, (vi2++)
-    nop                                 sqi.xyzw    vf11, (vi9++)
-    nop                                 sqi.xyzw    vf6, (vi10++)
-    nop                                 ibgtz       vi4, L_07C8
-    nop                                 sqi.xyzw    vf22, (vi11++)
-    nop                                 jr          vi15
-    nop                                 nop
-
-L_0A28:
-    sub.xyzw    vf22, vf22, vf22        lq.xyzw     vf1, 6(vi1)
-    sub.xyzw    vf23, vf23, vf23        lq.xyzw     vf2, 7(vi1)
-    mulw.xyzw   vf21, vf0, vf0w         lq.xyzw     vf3, 8(vi1)
-    nop                                 lq.xyzw     vf4, 9(vi1)
-    addw.zw     vf22, vf22, vf0w        lq.xyzw     vf5, 0xA(vi1)
-    addw.zw     vf23, vf23, vf0w        lq.xyzw     vf6, 0xB(vi1)
-    nop                                 lq.xyzw     vf7, 0xC(vi1)
-    nop                                 lq.xyzw     vf8, 0xD(vi1)
-    nop                                 lq.xyzw     vf24, 1(vi1)
-    nop                                 lq.xyzw     vf9, 0xE(vi1)
-    nop                                 lq.xyzw     vf10, 0xF(vi1)
-    nop                                 lq.xyzw     vf11, 0x10(vi1)
-    nop                                 lq.xyzw     vf12, 0x11(vi1)
-    nop                                 mr32.xyzw   vf24, vf24
-    mulw.xyzw   vf21, vf0, vf0w         lq.xyzw     vf13, 0x12(vi1)
-    nop                                 lq.xyzw     vf14, 0x13(vi1)
-    nop                                 lq.xyzw     vf15, 0x14(vi1)
-    nop                                 lq.xyzw     vf16, 0x15(vi1)
-    nop                                 mr32.xyzw   vf24, vf24
-    nop                                 ilw.x       vi10, 0(vi1)
-    nop                                 ilw.y       vi11, 0(vi1)
-    nop                                 ilw.z       vi12, 0(vi1)
-    nop                                 ilw.w       vi13, 0(vi1)
-    nop                                 isubiu      vi4, vi10, 8
-    nop                                 isubiu      vi5, vi10, 6
-    nop                                 ibeq        vi4, vi0, L_0B18
-    nop                                 iaddiu      vi2, vi0, 0xB
-    nop                                 ibeq        vi5, vi0, L_0B18
-    nop                                 iaddiu      vi2, vi0, 0x13
-    nop                                 iaddiu      vi2, vi0, 0x19
-
-L_0B18:
-    nop                                 bal         vi14, L_0C10
-    nop                                 iadd        vi3, vi0, vi10
-    nop                                 isubiu      vi4, vi11, 8
-    nop                                 isubiu      vi5, vi11, 6
-    nop                                 ibeq        vi4, vi0, L_0B60
-    nop                                 iaddiu      vi2, vi0, 0xB
-    nop                                 ibeq        vi5, vi0, L_0B60
-    nop                                 iaddiu      vi2, vi0, 0x13
-    nop                                 iaddiu      vi2, vi0, 0x19
-
-L_0B60:
-    nop                                 bal         vi14, L_0D30
-    nop                                 iadd        vi3, vi0, vi11
-    nop                                 isubiu      vi4, vi12, 8
-    nop                                 isubiu      vi5, vi12, 6
-    nop                                 ibeq        vi4, vi0, L_0BA8
-    nop                                 iaddiu      vi2, vi0, 0xB
-    nop                                 ibeq        vi5, vi0, L_0BA8
-    nop                                 iaddiu      vi2, vi0, 0x13
-    nop                                 iaddiu      vi2, vi0, 0x19
-
-L_0BA8:
-    nop                                 bal         vi14, L_0EA0
-    nop                                 iadd        vi3, vi0, vi12
-    nop                                 isubiu      vi4, vi13, 8
-    nop                                 isubiu      vi5, vi13, 6
-    nop                                 ibeq        vi4, vi0, L_0BF0
-    nop                                 iaddiu      vi2, vi0, 0xB
-    nop                                 ibeq        vi5, vi0, L_0BF0
-    nop                                 iaddiu      vi2, vi0, 0x13
-    nop                                 iaddiu      vi2, vi0, 0x19
-
-L_0BF0:
-    nop                                 bal         vi14, L_0FA0
-    nop                                 iadd        vi3, vi0, vi13
-    nop                                 jr          vi15
-    nop                                 nop
-
-L_0C10:
-    addz.x      vf23, vf0, vf24z        lq.xyzw     vf28, 2(vi1)
-    nop                                 lq.xyzw     vf29, 3(vi1)
-    nop                                 lqi.xyzw    vf30, (vi2++)
-    nop                                 iaddiu      vi4, vi0, 0xD5
-    nop                                 iaddiu      vi5, vi0, 0x119
-    sub.xyzw    vf29, vf29, vf28        iaddiu      vi6, vi0, 0x81
-    mulw.xyzw   vf17, vf4, vf0w         nop
-    mulw.xyzw   vf18, vf8, vf0w         nop
-    mulw.xyzw   vf19, vf12, vf0w        nop
-    mulw.xyzw   vf20, vf16, vf0w        nop
-    mulax.xyz   acc, vf17, vf30x        lqi.xyzw    vf31, (vi2++)
-    madday.xyz  acc, vf18, vf30y        nop
-    maddaz.xyz  acc, vf19, vf30z        nop
-    maddw.xyz   vf21, vf20, vf30w       nop
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf30z       nop
-    addaw.y     acc, vf0, vf24w         nop
-    maddz.y     vf23, vf24, vf30z       nop
-
-L_0CA0:
-    mulax.xyz   acc, vf17, vf31x        lqi.xyzw    vf30, (vi2++)
-    madday.xyz  acc, vf18, vf31y        sqi.xyzw    vf21, (vi4++)
-    maddaz.xyz  acc, vf19, vf31z        sqi.xyzw    vf22, (vi5++)
-    maddw.xyz   vf21, vf20, vf31w       sqi.xyzw    vf23, (vi6++)
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf31z       isubiu      vi3, vi3, 2
-    addaw.y     acc, vf0, vf24w         nop
-    maddz.y     vf23, vf24, vf31z       nop
-    mulax.xyz   acc, vf17, vf30x        lqi.xyzw    vf31, (vi2++)
-    madday.xyz  acc, vf18, vf30y        sqi.xyzw    vf21, (vi4++)
-    maddaz.xyz  acc, vf19, vf30z        sqi.xyzw    vf22, (vi5++)
-    maddw.xyz   vf21, vf20, vf30w       sqi.xyzw    vf23, (vi6++)
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf30z       nop
-    addaw.y     acc, vf0, vf24w         ibgtz       vi3, L_0CA0
-    maddz.y     vf23, vf24, vf30z       nop
-    nop                                 jr          vi14
-    nop                                 nop
-
-L_0D30:
-    mulaw.xyzw  acc, vf1, vf0w          lq.xyzw     vf28, 4(vi1)
-    maddaw.xyzw acc, vf2, vf0w          lq.xyzw     vf29, 5(vi1)
-    maddaw.xyzw acc, vf3, vf0w          lqi.xyzw    vf30, (vi2++)
-    maddw.xyzw  vf17, vf4, vf0w         iaddiu      vi4, vi0, 0xDD
-    nop                                 iaddiu      vi5, vi0, 0x121
-    sub.xyzw    vf29, vf29, vf28        iaddiu      vi6, vi0, 0x89
-    mulaw.xyzw  acc, vf5, vf0w          nop
-    maddaw.xyzw acc, vf6, vf0w          nop
-    maddaw.xyzw acc, vf7, vf0w          nop
-    maddw.xyzw  vf18, vf8, vf0w         nop
-    mulaw.xyzw  acc, vf9, vf0w          nop
-    maddaw.xyzw acc, vf10, vf0w         nop
-    maddaw.xyzw acc, vf11, vf0w         nop
-    maddw.xyzw  vf19, vf12, vf0w        nop
-    mulaw.xyzw  acc, vf13, vf0w         nop
-    maddaw.xyzw acc, vf14, vf0w         nop
-    maddaw.xyzw acc, vf15, vf0w         nop
-    maddw.xyzw  vf20, vf16, vf0w        nop
-    mulax.xyz   acc, vf17, vf30x        lqi.xyzw    vf31, (vi2++)
-    madday.xyz  acc, vf18, vf30y        nop
-    maddaz.xyz  acc, vf19, vf30z        nop
-    maddw.xyz   vf21, vf20, vf30w       nop
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf30z       nop
-    addaz.x     acc, vf0, vf24z         nop
-    maddw.x     vf23, vf24, vf0w        nop
-    addaw.y     acc, vf0, vf24w         nop
-    maddz.y     vf23, vf24, vf30z       nop
-    mulax.xyz   acc, vf17, vf31x        lqi.xyzw    vf30, (vi2++)
-    madday.xyz  acc, vf18, vf31y        sqi.xyzw    vf21, (vi4++)
-    maddaz.xyz  acc, vf19, vf31z        sqi.xyzw    vf22, (vi5++)
-    maddw.xyz   vf21, vf20, vf31w       sqi.xyzw    vf23, (vi6++)
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf31z       isubiu      vi3, vi3, 2
-    addaw.y     acc, vf0, vf24w         nop
-    maddz.y     vf23, vf24, vf31z       nop
-    mulax.xyz   acc, vf17, vf30x        lqi.xyzw    vf31, (vi2++)
-    madday.xyz  acc, vf18, vf30y        sqi.xyzw    vf21, (vi4++)
-    maddaz.xyz  acc, vf19, vf30z        sqi.xyzw    vf22, (vi5++)
-    maddw.xyz   vf21, vf20, vf30w       sqi.xyzw    vf23, (vi6++)
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf30z       nop
-    addaw.y     acc, vf0, vf24w         ibgtz       vi3, L_0CA0
-    maddz.y     vf23, vf24, vf30z       nop
-    nop                                 jr          vi14
-    nop                                 nop
+    ; b = 1, t = a: M0(a) + M1(a) + M2(a) + M3(a), each worked out for every point.
+    .reg    m0, vf17
+    .reg    m1, vf18
+    .reg    m2, vf19
+    .reg    m3, vf20
+edge_b1:
+    addaw.y     acc, vf0, map_scale.w            lq.xyzw     uv_start, INPUT+2(vi1)
+    maddw.y     map, map_scale, vf0w             lq.xyzw     uv_change, INPUT+4(vi1)
+    nop                                          lqi.xyzw    t_even, (table++)
+    nop                                          iaddiu      points_out, vi0, POINTS + EDGE_B1
+    nop                                          iaddiu      uvs_out, vi0, UVS + EDGE_B1
+    sub.xyzw    uv_change, uv_change, uv_start   iaddiu      coords_out, vi0, COORDS + EDGE_B1
+    mulax.xyz   acc, bm0_0, t_even.x             nop
+    madday.xyz  acc, bm0_1, t_even.y             nop
+    maddaz.xyz  acc, bm0_2, t_even.z             nop
+    maddw.xyz   m0, bm0_3, t_even.w              nop
+    mulax.xyz   acc, bm1_0, t_even.x             nop
+    madday.xyz  acc, bm1_1, t_even.y             nop
+    maddaz.xyz  acc, bm1_2, t_even.z             nop
+    maddw.xyz   m1, bm1_3, t_even.w              nop
+    mulax.xyz   acc, bm2_0, t_even.x             nop
+    madday.xyz  acc, bm2_1, t_even.y             nop
+    maddaz.xyz  acc, bm2_2, t_even.z             nop
+    maddw.xyz   m2, bm2_3, t_even.w              nop
+    mulax.xyz   acc, bm3_0, t_even.x             nop
+    madday.xyz  acc, bm3_1, t_even.y             nop
+    maddaz.xyz  acc, bm3_2, t_even.z             nop
+    maddw.xyz   m3, bm3_3, t_even.w              nop
+    mulaw.xyz   acc, m0, vf0w                    lqi.xyzw    t_odd, (table++)
+    maddaw.xyz  acc, m1, vf0w                    nop
+    maddaw.xyz  acc, m2, vf0w                    nop
+    maddw.xyz   point, m3, vf0w                  nop
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_even.z          nop
+    addaz.x     acc, vf0, map_scale.z            nop
+    maddz.x     map, map_scale, t_even.z         nop
+edge_b1_loop:
+    mulax.xyz   acc, bm0_0, t_odd.x              nop
+    madday.xyz  acc, bm0_1, t_odd.y              nop
+    maddaz.xyz  acc, bm0_2, t_odd.z              nop
+    maddw.xyz   m0, bm0_3, t_odd.w               nop
+    mulax.xyz   acc, bm1_0, t_odd.x              nop
+    madday.xyz  acc, bm1_1, t_odd.y              nop
+    maddaz.xyz  acc, bm1_2, t_odd.z              nop
+    maddw.xyz   m1, bm1_3, t_odd.w               nop
+    mulax.xyz   acc, bm2_0, t_odd.x              nop
+    madday.xyz  acc, bm2_1, t_odd.y              nop
+    maddaz.xyz  acc, bm2_2, t_odd.z              nop
+    maddw.xyz   m2, bm2_3, t_odd.w               nop
+    mulax.xyz   acc, bm3_0, t_odd.x              sqi.xyzw    point, (points_out++)
+    madday.xyz  acc, bm3_1, t_odd.y              sqi.xyzw    uv, (uvs_out++)
+    maddaz.xyz  acc, bm3_2, t_odd.z              sqi.xyzw    map, (coords_out++)
+    maddw.xyz   m3, bm3_3, t_odd.w               nop
+    mulaw.xyz   acc, m0, vf0w                    lqi.xyzw    t_even, (table++)
+    maddaw.xyz  acc, m1, vf0w                    nop
+    maddaw.xyz  acc, m2, vf0w                    nop
+    maddw.xyz   point, m3, vf0w                  nop
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_odd.z           nop
+    addaz.x     acc, vf0, map_scale.z            nop
+    maddz.x     map, map_scale, t_odd.z          nop
+    mulax.xyz   acc, bm0_0, t_even.x             nop
+    madday.xyz  acc, bm0_1, t_even.y             nop
+    maddaz.xyz  acc, bm0_2, t_even.z             nop
+    maddw.xyz   m0, bm0_3, t_even.w              nop
+    mulax.xyz   acc, bm1_0, t_even.x             nop
+    madday.xyz  acc, bm1_1, t_even.y             nop
+    maddaz.xyz  acc, bm1_2, t_even.z             nop
+    maddw.xyz   m1, bm1_3, t_even.w              nop
+    mulax.xyz   acc, bm2_0, t_even.x             nop
+    madday.xyz  acc, bm2_1, t_even.y             isubiu      points_left, points_left, 2
+    maddaz.xyz  acc, bm2_2, t_even.z             nop
+    maddw.xyz   m2, bm2_3, t_even.w              nop
+    mulax.xyz   acc, bm3_0, t_even.x             sqi.xyzw    point, (points_out++)
+    madday.xyz  acc, bm3_1, t_even.y             sqi.xyzw    uv, (uvs_out++)
+    maddaz.xyz  acc, bm3_2, t_even.z             sqi.xyzw    map, (coords_out++)
+    maddw.xyz   m3, bm3_3, t_even.w              nop
+    mulaw.xyz   acc, m0, vf0w                    lqi.xyzw    t_odd, (table++)
+    maddaw.xyz  acc, m1, vf0w                    nop
+    maddaw.xyz  acc, m2, vf0w                    nop
+    maddw.xyz   point, m3, vf0w                  nop
+    mulaw.xy    acc, uv_start, vf0w              nop
+    maddz.xy    uv, uv_change, t_even.z          nop
+    addaz.x     acc, vf0, map_scale.z            ibgtz       points_left, edge_b1_loop
+    maddz.x     map, map_scale, t_even.z         nop
+    nop                                          jr          vi14
+    nop                                          nop
     .endmpg
+
     .mpg
+    .include "patchstrips.vu"
 
-L_0EA0:
-    addw.y      vf23, vf0, vf24w        lq.xyzw     vf28, 2(vi1)
-    nop                                 lq.xyzw     vf29, 4(vi1)
-    nop                                 lqi.xyzw    vf30, (vi2++)
-    nop                                 iaddiu      vi4, vi0, 0xE5
-    nop                                 iaddiu      vi5, vi0, 0x129
-    sub.xyzw    vf29, vf29, vf28        iaddiu      vi6, vi0, 0x91
-    mulax.xyz   acc, vf13, vf30x        lqi.xyzw    vf31, (vi2++)
-    madday.xyz  acc, vf14, vf30y        nop
-    maddaz.xyz  acc, vf15, vf30z        nop
-    maddw.xyz   vf21, vf16, vf30w       nop
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf30z       nop
-    addaz.x     acc, vf0, vf24z         nop
-    maddz.x     vf23, vf24, vf30z       nop
-
-L_0F10:
-    mulax.xyz   acc, vf13, vf31x        lqi.xyzw    vf30, (vi2++)
-    madday.xyz  acc, vf14, vf31y        sqi.xyzw    vf21, (vi4++)
-    maddaz.xyz  acc, vf15, vf31z        sqi.xyzw    vf22, (vi5++)
-    maddw.xyz   vf21, vf16, vf31w       sqi.xyzw    vf23, (vi6++)
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf31z       isubiu      vi3, vi3, 2
-    addaz.x     acc, vf0, vf24z         nop
-    maddz.x     vf23, vf24, vf31z       nop
-    mulax.xyz   acc, vf13, vf30x        lqi.xyzw    vf31, (vi2++)
-    madday.xyz  acc, vf14, vf30y        sqi.xyzw    vf21, (vi4++)
-    maddaz.xyz  acc, vf15, vf30z        sqi.xyzw    vf22, (vi5++)
-    maddw.xyz   vf21, vf16, vf30w       sqi.xyzw    vf23, (vi6++)
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf30z       nop
-    addaz.x     acc, vf0, vf24z         ibgtz       vi3, L_0F10
-    maddz.x     vf23, vf24, vf30z       nop
-    nop                                 jr          vi14
-    nop                                 nop
-
-L_0FA0:
-    addaw.y     acc, vf0, vf24w         lq.xyzw     vf28, 3(vi1)
-    maddw.y     vf23, vf24, vf0w        lq.xyzw     vf29, 5(vi1)
-    nop                                 lqi.xyzw    vf30, (vi2++)
-    nop                                 iaddiu      vi4, vi0, 0xED
-    nop                                 iaddiu      vi5, vi0, 0x131
-    sub.xyzw    vf29, vf29, vf28        iaddiu      vi6, vi0, 0x99
-    mulax.xyz   acc, vf1, vf30x         nop
-    madday.xyz  acc, vf2, vf30y         nop
-    maddaz.xyz  acc, vf3, vf30z         nop
-    maddw.xyz   vf17, vf4, vf30w        nop
-    mulax.xyz   acc, vf5, vf30x         nop
-    madday.xyz  acc, vf6, vf30y         nop
-    maddaz.xyz  acc, vf7, vf30z         nop
-    maddw.xyz   vf18, vf8, vf30w        nop
-    mulax.xyz   acc, vf9, vf30x         nop
-    madday.xyz  acc, vf10, vf30y        nop
-    maddaz.xyz  acc, vf11, vf30z        nop
-    maddw.xyz   vf19, vf12, vf30w       nop
-    mulax.xyz   acc, vf13, vf30x        nop
-    madday.xyz  acc, vf14, vf30y        nop
-    maddaz.xyz  acc, vf15, vf30z        nop
-    maddw.xyz   vf20, vf16, vf30w       nop
-    mulaw.xyz   acc, vf17, vf0w         lqi.xyzw    vf31, (vi2++)
-    maddaw.xyz  acc, vf18, vf0w         nop
-    maddaw.xyz  acc, vf19, vf0w         nop
-    maddw.xyz   vf21, vf20, vf0w        nop
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf30z       nop
-    addaz.x     acc, vf0, vf24z         nop
-    maddz.x     vf23, vf24, vf30z       nop
-
-L_1090:
-    mulax.xyz   acc, vf1, vf31x         nop
-    madday.xyz  acc, vf2, vf31y         nop
-    maddaz.xyz  acc, vf3, vf31z         nop
-    maddw.xyz   vf17, vf4, vf31w        nop
-    mulax.xyz   acc, vf5, vf31x         nop
-    madday.xyz  acc, vf6, vf31y         nop
-    maddaz.xyz  acc, vf7, vf31z         nop
-    maddw.xyz   vf18, vf8, vf31w        nop
-    mulax.xyz   acc, vf9, vf31x         nop
-    madday.xyz  acc, vf10, vf31y        nop
-    maddaz.xyz  acc, vf11, vf31z        nop
-    maddw.xyz   vf19, vf12, vf31w       nop
-    mulax.xyz   acc, vf13, vf31x        sqi.xyzw    vf21, (vi4++)
-    madday.xyz  acc, vf14, vf31y        sqi.xyzw    vf22, (vi5++)
-    maddaz.xyz  acc, vf15, vf31z        sqi.xyzw    vf23, (vi6++)
-    maddw.xyz   vf20, vf16, vf31w       nop
-    mulaw.xyz   acc, vf17, vf0w         lqi.xyzw    vf30, (vi2++)
-    maddaw.xyz  acc, vf18, vf0w         nop
-    maddaw.xyz  acc, vf19, vf0w         nop
-    maddw.xyz   vf21, vf20, vf0w        nop
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf31z       nop
-    addaz.x     acc, vf0, vf24z         nop
-    maddz.x     vf23, vf24, vf31z       nop
-    mulax.xyz   acc, vf1, vf30x         nop
-    madday.xyz  acc, vf2, vf30y         nop
-    maddaz.xyz  acc, vf3, vf30z         nop
-    maddw.xyz   vf17, vf4, vf30w        nop
-    mulax.xyz   acc, vf5, vf30x         nop
-    madday.xyz  acc, vf6, vf30y         nop
-    maddaz.xyz  acc, vf7, vf30z         nop
-    maddw.xyz   vf18, vf8, vf30w        nop
-    mulax.xyz   acc, vf9, vf30x         nop
-    madday.xyz  acc, vf10, vf30y        isubiu      vi3, vi3, 2
-    maddaz.xyz  acc, vf11, vf30z        nop
-    maddw.xyz   vf19, vf12, vf30w       nop
-    mulax.xyz   acc, vf13, vf30x        sqi.xyzw    vf21, (vi4++)
-    madday.xyz  acc, vf14, vf30y        sqi.xyzw    vf22, (vi5++)
-    maddaz.xyz  acc, vf15, vf30z        sqi.xyzw    vf23, (vi6++)
-    maddw.xyz   vf20, vf16, vf30w       nop
-    mulaw.xyz   acc, vf17, vf0w         lqi.xyzw    vf31, (vi2++)
-    maddaw.xyz  acc, vf18, vf0w         nop
-    maddaw.xyz  acc, vf19, vf0w         nop
-    maddw.xyz   vf21, vf20, vf0w        nop
-    mulaw.xy    acc, vf28, vf0w         nop
-    maddz.xy    vf22, vf29, vf30z       nop
-    addaz.x     acc, vf0, vf24z         ibgtz       vi3, L_1090
-    maddz.x     vf23, vf24, vf30z       nop
-    nop                                 jr          vi14
-    nop                                 nop
+    ; Subroutine: coordinates = point * matrix for an edge's points, two at a time. In and out as project_points.
+project_edge_points:
+    nop                                          lqi.xyzw    vf5, (vi3++)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+project_edge_loop:
+    turn_first vf5, vf6, vf13
+    turn vf6, vf5, vf14, vf13
+    nop                                          isubiu      vi2, vi2, 2
+    nop                                          nop
+    nop                                          ibgtz       vi2, project_edge_loop
+    nop                                          sqi.xyzw    vf14, (vi4++)
+    nop                                          jr          vi15
+    nop                                          nop
     .endmpg
+
     .mpg
+    ; Subroutine: gives the four edge strips the coordinates in COORDS; everything else in the packet stays.
+    ; In: vi12 = the packet's first st; returns to vi15.
+    ; lod: the register with the edge's number of points; inside: where its line of the inside starts, inside_step: from one of
+    ; its points to the next; edge: where the edge starts.
+    .macro  replace_edge lod, inside, inside_step, edge
+    nop                                          isubiu      vi13, \lod, 6
+    nop                                          nop
+    nop                                          ibgez       vi13, edge_first_\@
+    nop                                          nop
+    nop                                          iaddiu      vi2, vi0, 6
+    nop                                          iadd        vi3, vi0, \lod
+    nop                                          iaddiu      vi4, vi0, COORDS + \inside
+    nop                                          iaddiu      vi5, vi0, COORDS + \edge
+    nop                                          iaddiu      vi6, vi0, \inside_step
+    nop                                          bal         vi14, replace_edge_coords
+    nop                                          iaddiu      vi7, vi0, 1
+    nop                                          b           edge_done_\@
+    nop                                          nop
+edge_first_\@:
+    nop                                          iadd        vi2, vi0, \lod
+    nop                                          iaddiu      vi3, vi0, 6
+    nop                                          iaddiu      vi4, vi0, COORDS + \edge
+    nop                                          iaddiu      vi5, vi0, COORDS + \inside
+    nop                                          iaddiu      vi6, vi0, 1
+    nop                                          bal         vi14, replace_edge_coords
+    nop                                          iaddiu      vi7, vi0, \inside_step
+edge_done_\@:
+    .endm
+replace_edges:
+    nop                                          xtop        vi1
+    nop                                          ilw.x       vi8, LODS(vi1)
+    nop                                          ilw.y       vi9, LODS(vi1)
+    nop                                          ilw.z       vi10, LODS(vi1)
+    nop                                          ilw.w       vi11, LODS(vi1)
+    replace_edge vi8, 0, 1, EDGE_A0
+    replace_edge vi9, 30, 1, EDGE_A1
+    replace_edge vi10, 0, 6, EDGE_B0
+    replace_edge vi11, 5, 6, EDGE_B1
+    nop                                          jr          vi15
+    nop                                          nop
 
-L_1220:
-    nop                                 lqi.xyzw    vf7, (vi2++)
-    nop                                 lqi.xyzw    vf8, (vi3++)
-    nop                                 lqi.xyzw    vf9, (vi4++)
-    nop                                 lqi.xyzw    vf10, (vi5++)
-    mulax.xyzw  acc, vf1, vf7x          lq.xyzw     vf17, 6(vi0)
-    madday.xyzw acc, vf2, vf7y          iaddi       vi9, vi0, -1
-    maddaz.xyzw acc, vf3, vf7z          nop
-    maddw.xyzw  vf11, vf4, vf7w         nop
-    mulax.xyzw  acc, vf1, vf8x          nop
-    madday.xyzw acc, vf2, vf8y          nop
-    maddaz.xyzw acc, vf3, vf8z          nop
-    maddw.xyzw  vf12, vf4, vf8w         div         q, vf0w, vf11w
-    sub.xyzw    vf18, vf18, vf18        nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    addw.xyzw   vf18, vf18, vf0w        nop
-    nop                                 nop
+    ; Subroutine: the coordinates of one edge strip, st.xy = coordinates.xy * the old st's w.
+    ; In: vi2 and vi3 = the numbers of points of the longer line and the shorter one (4 or 6), vi4 and vi5 = their
+    ; coordinates, vi6 and vi7 = the steps between two points, vi12 = the strip's first st; returns to vi14 with vi12 behind
+    ; the strip.
+    .reg    long_coords, vi4
+    .reg    short_coords, vi5
+    .reg    long_step, vi6
+    .reg    short_step, vi7
+    .reg    strip, vi12
+replace_edge_coords:
+    nop                                          lq.xy       vf7, 0(long_coords)
+    nop                                          lq.w        vf7, 0(strip)
+    nop                                          lq.xy       vf8, 0(short_coords)
+    nop                                          lq.w        vf8, 3(strip)
+    nop                                          iadd        long_coords, long_coords, long_step
+    nop                                          iadd        short_coords, short_coords, short_step
+    nop                                          lq.xy       vf9, 0(long_coords)
+    nop                                          lq.w        vf9, 6(strip)
+    nop                                          lq.xy       vf10, 0(short_coords)
+    nop                                          lq.w        vf10, 9(strip)
+    nop                                          iadd        long_coords, long_coords, long_step
+    nop                                          iadd        short_coords, short_coords, short_step
+    nop                                          isub        vi2, vi2, vi3               ; how many more the longer line has: 0 or 2
+    mulw.xy     vf20, vf7, vf7w                  lq.xy       vf11, 0(long_coords)
+    mulw.xy     vf21, vf8, vf8w                  lq.w        vf11, 0xC(strip)
+    nop                                          lq.xy       vf12, 0(short_coords)
+    nop                                          lq.w        vf12, 0xF(strip)
+    nop                                          sq.xy       vf20, 0(strip)
+    nop                                          sq.xy       vf21, 3(strip)
+    nop                                          iadd        long_coords, long_coords, long_step
+    nop                                          iadd        short_coords, short_coords, short_step
+    mulw.xy     vf22, vf9, vf9w                  lq.xy       vf13, 0(long_coords)
+    mulw.xy     vf23, vf10, vf10w                lq.w        vf13, 0x12(strip)
+    nop                                          lq.xy       vf14, 0(short_coords)
+    nop                                          lq.w        vf14, 0x15(strip)
+    nop                                          sq.xy       vf22, 6(strip)
+    nop                                          sq.xy       vf23, 9(strip)
+    nop                                          iadd        long_coords, long_coords, long_step
+    nop                                          iadd        short_coords, short_coords, short_step
+    mulw.xy     vf20, vf11, vf11w                lq.xy       vf7, 0(long_coords)
+    mulw.xy     vf21, vf12, vf12w                lq.w        vf7, 0x18(strip)
+    nop                                          lq.xy       vf8, 0(short_coords)
+    nop                                          lq.w        vf8, 0x1B(strip)
+    nop                                          sq.xy       vf20, 0xC(strip)
+    nop                                          sq.xy       vf21, 0xF(strip)
+    nop                                          iadd        long_coords, long_coords, long_step
+    nop                                          iadd        short_coords, short_coords, short_step
+    mulw.xy     vf22, vf13, vf13w                lq.xy       vf9, 0(long_coords)
+    mulw.xy     vf23, vf14, vf14w                lq.w        vf9, 0x1E(strip)
+    nop                                          lq.xy       vf10, 0(short_coords)
+    nop                                          lq.w        vf10, 0x21(strip)
+    nop                                          sq.xy       vf22, 0x12(strip)
+    nop                                          isubiu      vi3, vi3, 4
+    nop                                          sq.xy       vf23, 0x15(strip)
+    nop                                          ibeq        vi3, vi0, short_has_4
+    nop                                          iaddiu      strip, strip, 0x18
+    ; The shorter line has 6: two more pairs
+    nop                                          iadd        long_coords, long_coords, long_step
+    mulw.xy     vf20, vf7, vf7w                  lq.xy       vf11, 0(long_coords)
+    mulw.xy     vf21, vf8, vf8w                  lq.w        vf11, 0xC(strip)
+    nop                                          nop
+    nop                                          nop
+    nop                                          sq.xy       vf20, 0(strip)
+    nop                                          sq.xy       vf21, 3(strip)
+    nop                                          iadd        long_coords, long_coords, long_step
+    mulw.xy     vf22, vf9, vf9w                  lq.xy       vf12, 0(long_coords)
+    mulw.xy     vf23, vf10, vf10w                lq.w        vf12, 0xF(strip)
+    nop                                          nop
+    nop                                          iaddiu      strip, strip, 0xC
+    nop                                          sq.xy       vf22, -6(strip)
+    nop                                          sq.xy       vf23, -3(strip)
+    nop                                          ibeq        vi2, vi0, strip_done
+    nop                                          nop
+    mulw.xy     vf20, vf11, vf11w                nop                                     ; the longer line's last two of 8
+    mulw.xy     vf21, vf12, vf12w                nop
+    nop                                          nop
+    nop                                          iaddiu      strip, strip, 6
+    nop                                          sq.xy       vf20, -6(strip)
+    nop                                          sq.xy       vf21, -3(strip)
+strip_done:
+    nop                                          jr          vi14
+    nop                                          nop
+short_has_4:
+    nop                                          ibeq        vi2, vi0, strip_done
+    nop                                          nop
+    mulw.xy     vf20, vf7, vf7w                  nop                                     ; the longer line's last two of 6
+    mulw.xy     vf21, vf9, vf8w                  nop                                     ; vf8's w is this vertex's: the strip has no lower one here
+    nop                                          nop
+    nop                                          iaddiu      strip, strip, 6
+    nop                                          sq.xy       vf20, -6(strip)
+    nop                                          jr          vi14
+    nop                                          sq.xy       vf21, -3(strip)
 
-L_12B0:
-    mulq.xyzw   vf13, vf11, q           lqi.xyzw    vf7, (vi2++)
-    mulq.xyzw   vf14, vf9, q            nop
-    clipw.xyz   vf11, vf11w             div         q, vf0w, vf12w
-    mula.xyzw   acc, vf18, vf6          nop
-    madd.xyzw   vf13, vf13, vf5         nop
-    mulax.xyzw  acc, vf1, vf7x          nop
-    madday.xyzw acc, vf2, vf7y          lqi.xyzw    vf9, (vi4++)
-    maddaz.xyzw acc, vf3, vf7z          nop
-    ftoi4.xyz   vf16, vf13              nop
-    maddw.xyzw  vf11, vf4, vf7w         mfir.w      vf16, vi9
-    mulq.xyzw   vf13, vf12, q           lqi.xyzw    vf8, (vi3++)
-    mulq.xyzw   vf15, vf10, q           sqi.xyzw    vf14, (vi6++)
-    clipw.xyz   vf12, vf12w             sqi.xyzw    vf17, (vi6++)
-    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf11w
-    madd.xyzw   vf13, vf13, vf5         sqi.xyzw    vf16, (vi6++)
-    mulax.xyzw  acc, vf1, vf8x          sqi.xyzw    vf15, (vi6++)
-    madday.xyzw acc, vf2, vf8y          lqi.xyzw    vf10, (vi5++)
-    maddaz.xyzw acc, vf3, vf8z          sqi.xyzw    vf17, (vi6++)
-    ftoi4.xyz   vf16, vf13              nop
-    maddw.xyzw  vf12, vf4, vf8w         nop
-    nop                                 isubiu      vi7, vi7, 1
-    nop                                 iaddi       vi8, vi0, 5
-    nop                                 sqi.xyzw    vf16, (vi6++)
-
-L_1368:
-    mulq.xyzw   vf13, vf11, q           lqi.xyzw    vf7, (vi2++)
-    mulq.xyzw   vf14, vf9, q            nop
-    clipw.xyz   vf11, vf11w             div         q, vf0w, vf12w
-    mula.xyzw   acc, vf18, vf6          nop
-    madd.xyzw   vf13, vf13, vf5         nop
-    mulax.xyzw  acc, vf1, vf7x          isubiu      vi8, vi8, 1
-    madday.xyzw acc, vf2, vf7y          lqi.xyzw    vf9, (vi4++)
-    maddaz.xyzw acc, vf3, vf7z          fcand       vi1, 0x3FFFF
-    ftoi4.xyzw  vf16, vf13              ibne        vi1, vi0, L_1440
-    maddw.xyzw  vf11, vf4, vf7w         nop
-
-L_13B8:
-    mulq.xyzw   vf13, vf12, q           lqi.xyzw    vf8, (vi3++)
-    mulq.xyzw   vf15, vf10, q           sqi.xyzw    vf14, (vi6++)
-    clipw.xyz   vf12, vf12w             div         q, vf0w, vf11w
-    mula.xyzw   acc, vf18, vf6          sqi.xyzw    vf17, (vi6++)
-    madd.xyzw   vf13, vf13, vf5         sqi.xyzw    vf16, (vi6++)
-    mulax.xyzw  acc, vf1, vf8x          sqi.xyzw    vf15, (vi6++)
-    madday.xyzw acc, vf2, vf8y          lqi.xyzw    vf10, (vi5++)
-    maddaz.xyzw acc, vf3, vf8z          fcand       vi1, 0x3FFFF
-    ftoi4.xyzw  vf16, vf13              ibne        vi1, vi0, L_15B0
-    maddw.xyzw  vf12, vf4, vf8w         nop
-
-L_1408:
-    nop                                 sqi.xyzw    vf17, (vi6++)
-    nop                                 ibgtz       vi8, L_1368
-    nop                                 sqi.xyzw    vf16, (vi6++)
-    nop                                 ibgtz       vi7, L_12B0
-    nop                                 nop
-    nop                                 jr          vi15
-    nop                                 nop
+    ; Subroutines: the four edge strips, draw_edges with the texture's coordinates, draw_edges_again with those in COORDS.
+    ; In: vf1 to vf6 as for draw_strips, vi12 = where the first vertex goes; return to vi15.
+    ; field: the edge's component of Lods; coords: UVS or COORDS; the others as for replace_edge.
+    .macro  draw_edge field, coords, inside, inside_step, edge
+    nop                                          xtop        vi1
+    nop  ilw.\field vi11, LODS(vi1)
+    draw_edge_strip \coords, \inside, \inside_step, \edge
+    .endm
+    .macro  draw_edge_strip coords, inside, inside_step, edge
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          isubiu      vi13, vi11, 6
+    nop                                          nop
+    nop                                          ibgez       vi13, edge_first_\@
+    nop                                          nop
+    nop                                          iaddiu      vi2, vi0, POINTS + \inside
+    nop                                          iaddiu      vi3, vi0, POINTS + \edge
+    nop                                          iaddiu      vi4, vi0, \coords + \inside
+    nop                                          iaddiu      vi5, vi0, \coords + \edge
+    nop                                          iaddiu      vi6, vi0, 6
+    nop                                          iadd        vi7, vi0, vi11
+    nop                                          iaddiu      vi8, vi0, \inside_step
+    nop                                          bal         vi15, edge_strip
+    nop                                          iaddiu      vi10, vi0, 1
+    nop                                          b           edge_done_\@
+    nop                                          nop
+edge_first_\@:
+    nop                                          iaddiu      vi2, vi0, POINTS + \edge
+    nop                                          iaddiu      vi3, vi0, POINTS + \inside
+    nop                                          iaddiu      vi4, vi0, \coords + \edge
+    nop                                          iaddiu      vi5, vi0, \coords + \inside
+    nop                                          iadd        vi6, vi0, vi11
+    nop                                          iaddiu      vi7, vi0, 6
+    nop                                          iaddiu      vi8, vi0, 1
+    nop                                          bal         vi15, edge_strip
+    nop                                          iaddiu      vi10, vi0, \inside_step
+edge_done_\@:
+    .endm
+draw_edges:
+    nop                                          isw.y       vi15, RETURN(vi0)
+    draw_edge x, UVS, 0, 1, EDGE_A0
+    draw_edge y, UVS, 30, 1, EDGE_A1
+    draw_edge z, UVS, 0, 6, EDGE_B0
+    nop                                          xtop        vi1
+    nop                                          ilw.w       vi11, LODS(vi1)
     .endmpg
+
     .mpg
-
-L_1440:
-    nop                                 mfir.w      vf16, vi9
-    nop                                 fcor        vi1, 0xFEFBEF
-    nop                                 ibne        vi1, vi0, L_13B8
-    nop                                 fcor        vi1, 0xFDF7DF
-    nop                                 ibne        vi1, vi0, L_13B8
-    nop                                 fcor        vi1, 0xFF7DF7
-    nop                                 ibne        vi1, vi0, L_13B8
-    nop                                 fcor        vi1, 0xFFBEFB
-    nop                                 ibne        vi1, vi0, L_13B8
-    nop                                 fcor        vi1, 0xFFDF7D
-    nop                                 ibne        vi1, vi0, L_13B8
-    nop                                 fcor        vi1, 0xFFEFBE
-    nop                                 ibne        vi1, vi0, L_13B8
-    nop                                 nop
-    nop                                 lq.xyzw     vf20, -3(vi2)
-    nop                                 lq.xyzw     vf23, -3(vi4)
-    nop                                 lq.xyzw     vf21, -2(vi3)
-    nop                                 lq.xyzw     vf24, -2(vi5)
-    mulax.xyzw  acc, vf1, vf20x         lq.xyzw     vf22, -2(vi2)
-    madday.xyzw acc, vf2, vf20y         lq.xyzw     vf25, -2(vi4)
-    maddaz.xyzw acc, vf3, vf20z         nop
-    maddw.xyzw  vf29, vf4, vf20w        mfir.x      vf19, vi9
-    mulax.xyzw  acc, vf1, vf21x         mfir.y      vf19, vi15
-    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
-    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
-    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
-    itof0.xyzw  vf26, vf17              nop
-    mulax.xyzw  acc, vf1, vf22x         nop
-    madday.xyzw acc, vf2, vf22y         sq.xyzw     vf29, 0(vi10)
-    maddaz.xyzw acc, vf3, vf22z         sq.xyzw     vf23, 1(vi10)
-    maddw.xyzw  vf31, vf4, vf22w        sq.xyzw     vf26, 2(vi10)
-    nop                                 sq.xyzw     vf30, 3(vi10)
-    nop                                 sq.xyzw     vf24, 4(vi10)
-    nop                                 sq.xyzw     vf26, 5(vi10)
-    nop                                 sq.xyzw     vf31, 6(vi10)
-    nop                                 sq.xyzw     vf25, 7(vi10)
-    nop                                 sq.xyzw     vf26, 8(vi10)
-    nop                                 b           L_30D0
-    nop                                 iaddiu      vi14, vi0, 0x2AF
-    nop                                 div         q, vf0w, vf12w
-    clipw.xyz   vf30, vf30w             nop
-    clipw.xyz   vf31, vf31w             mtir        vi9, vf19x
-    nop                                 mtir        vi15, vf19y
-    nop                                 mtir        vi12, vf19z
-    nop                                 b           L_13B8
-    nop                                 nop
-
-L_15B0:
-    nop                                 mfir.w      vf16, vi9
-    nop                                 fcor        vi1, 0xFEFBEF
-    nop                                 ibne        vi1, vi0, L_1408
-    nop                                 fcor        vi1, 0xFDF7DF
-    nop                                 ibne        vi1, vi0, L_1408
-    nop                                 fcor        vi1, 0xFF7DF7
-    nop                                 ibne        vi1, vi0, L_1408
-    nop                                 fcor        vi1, 0xFFBEFB
-    nop                                 ibne        vi1, vi0, L_1408
-    nop                                 fcor        vi1, 0xFFDF7D
-    nop                                 ibne        vi1, vi0, L_1408
-    nop                                 fcor        vi1, 0xFFEFBE
-    nop                                 ibne        vi1, vi0, L_1408
-    nop                                 nop
-    nop                                 lq.xyzw     vf20, -3(vi3)
-    nop                                 lq.xyzw     vf23, -3(vi5)
-    nop                                 lq.xyzw     vf21, -2(vi2)
-    nop                                 lq.xyzw     vf24, -2(vi4)
-    mulax.xyzw  acc, vf1, vf20x         lq.xyzw     vf22, -2(vi3)
-    madday.xyzw acc, vf2, vf20y         lq.xyzw     vf25, -2(vi5)
-    maddaz.xyzw acc, vf3, vf20z         nop
-    maddw.xyzw  vf29, vf4, vf20w        mfir.x      vf19, vi9
-    mulax.xyzw  acc, vf1, vf21x         mfir.y      vf19, vi15
-    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
-    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
-    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
-    itof0.xyzw  vf26, vf17              nop
-    mulax.xyzw  acc, vf1, vf22x         nop
-    madday.xyzw acc, vf2, vf22y         sq.xyzw     vf29, 0(vi10)
-    maddaz.xyzw acc, vf3, vf22z         sq.xyzw     vf23, 1(vi10)
-    maddw.xyzw  vf31, vf4, vf22w        sq.xyzw     vf26, 2(vi10)
-    nop                                 sq.xyzw     vf30, 3(vi10)
-    nop                                 sq.xyzw     vf24, 4(vi10)
-    nop                                 sq.xyzw     vf26, 5(vi10)
-    nop                                 sq.xyzw     vf31, 6(vi10)
-    nop                                 sq.xyzw     vf25, 7(vi10)
-    nop                                 sq.xyzw     vf26, 8(vi10)
-    nop                                 b           L_30D0
-    nop                                 iaddiu      vi14, vi0, 0x2DD
-    nop                                 div         q, vf0w, vf11w
-    clipw.xyz   vf30, vf30w             nop
-    clipw.xyz   vf31, vf31w             mtir        vi9, vf19x
-    nop                                 mtir        vi15, vf19y
-    nop                                 mtir        vi12, vf19z
-    nop                                 b           L_1408
-    nop                                 nop
-
-L_1720:
-    nop                                 lqi.xy      vf7, (vi4++)
-    nop                                 lq.w        vf7, 0(vi3)
-    nop                                 lqi.xy      vf8, (vi5++)
-    nop                                 lq.w        vf8, 3(vi3)
-    nop                                 lqi.xy      vf9, (vi4++)
-    nop                                 lq.w        vf9, 6(vi3)
-    nop                                 lqi.xy      vf10, (vi5++)
-    nop                                 lq.w        vf10, 9(vi3)
-    nop                                 iadd        vi2, vi2, vi3
-
-L_1768:
-    mulw.xy     vf20, vf7, vf7w         lqi.xy      vf11, (vi4++)
-    mulw.xy     vf21, vf8, vf8w         lq.w        vf11, 0xC(vi3)
-    nop                                 lqi.xy      vf12, (vi5++)
-    nop                                 lq.w        vf12, 0xF(vi3)
-    nop                                 sq.xy       vf20, 0(vi3)
-    nop                                 sq.xy       vf21, 3(vi3)
-    mulw.xy     vf22, vf9, vf9w         lqi.xy      vf13, (vi4++)
-    mulw.xy     vf23, vf10, vf10w       lq.w        vf13, 0x12(vi3)
-    nop                                 lqi.xy      vf14, (vi5++)
-    nop                                 lq.w        vf14, 0x15(vi3)
-    nop                                 sq.xy       vf22, 6(vi3)
-    nop                                 sq.xy       vf23, 9(vi3)
-    mulw.xy     vf20, vf11, vf11w       lqi.xy      vf15, (vi4++)
-    mulw.xy     vf21, vf12, vf12w       lq.w        vf15, 0x18(vi3)
-    nop                                 lqi.xy      vf16, (vi5++)
-    nop                                 lq.w        vf16, 0x1B(vi3)
-    nop                                 sq.xy       vf20, 0xC(vi3)
-    nop                                 sq.xy       vf21, 0xF(vi3)
-    mulw.xy     vf22, vf13, vf13w       lqi.xy      vf11, (vi4++)
-    mulw.xy     vf23, vf14, vf14w       lq.w        vf11, 0x1E(vi3)
-    nop                                 lqi.xy      vf12, (vi5++)
-    nop                                 lq.w        vf12, 0x21(vi3)
-    nop                                 sq.xy       vf22, 0x12(vi3)
-    nop                                 sq.xy       vf23, 0x15(vi3)
-    nop                                 iaddiu      vi3, vi3, 0x24
-    mulw.xy     vf20, vf15, vf15w       lqi.xy      vf7, (vi4++)
-    mulw.xy     vf21, vf16, vf16w       lq.w        vf7, 0(vi3)
-    nop                                 lqi.xy      vf8, (vi5++)
-    nop                                 lq.w        vf8, 3(vi3)
-    nop                                 sq.xy       vf20, -0xC(vi3)
-    nop                                 sq.xy       vf21, -9(vi3)
-    mulw.xy     vf22, vf11, vf11w       lqi.xy      vf9, (vi4++)
-    mulw.xy     vf23, vf12, vf12w       lq.w        vf9, 6(vi3)
-    nop                                 lqi.xy      vf10, (vi5++)
-    nop                                 lq.w        vf10, 9(vi3)
-    nop                                 sq.xy       vf22, -6(vi3)
-    nop                                 ibne        vi3, vi2, L_1768
-    nop                                 sq.xy       vf23, -3(vi3)
-    nop                                 jr          vi15
-    nop                                 nop
-
-L_18A8:
-    nop                                 lqi.xyzw    vf5, (vi3++)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-
-L_18C8:
-    mulax.xyzw  acc, vf1, vf5x          lqi.xyzw    vf6, (vi3++)
-    madday.xyzw acc, vf2, vf5y          nop
-    maddaz.xyzw acc, vf3, vf5z          nop
-    maddw.xyzw  vf13, vf4, vf5w         nop
-    mulax.xyzw  acc, vf1, vf6x          lqi.xyzw    vf7, (vi3++)
-    madday.xyzw acc, vf2, vf6y          nop
-    maddaz.xyzw acc, vf3, vf6z          nop
-    maddw.xyzw  vf14, vf4, vf6w         sqi.xyzw    vf13, (vi4++)
-    mulax.xyzw  acc, vf1, vf7x          lqi.xyzw    vf8, (vi3++)
-    madday.xyzw acc, vf2, vf7y          nop
-    maddaz.xyzw acc, vf3, vf7z          nop
-    maddw.xyzw  vf15, vf4, vf7w         sqi.xyzw    vf14, (vi4++)
-    mulax.xyzw  acc, vf1, vf8x          lqi.xyzw    vf9, (vi3++)
-    madday.xyzw acc, vf2, vf8y          nop
-    maddaz.xyzw acc, vf3, vf8z          nop
-    maddw.xyzw  vf16, vf4, vf8w         sqi.xyzw    vf15, (vi4++)
-    mulax.xyzw  acc, vf1, vf9x          lqi.xyzw    vf10, (vi3++)
-    madday.xyzw acc, vf2, vf9y          nop
-    maddaz.xyzw acc, vf3, vf9z          nop
-    maddw.xyzw  vf17, vf4, vf9w         sqi.xyzw    vf16, (vi4++)
-    mulax.xyzw  acc, vf1, vf10x         lqi.xyzw    vf5, (vi3++)
-    madday.xyzw acc, vf2, vf10y         nop
-    maddaz.xyzw acc, vf3, vf10z         nop
-    maddw.xyzw  vf18, vf4, vf10w        sqi.xyzw    vf17, (vi4++)
-    nop                                 isubiu      vi2, vi2, 6
-    nop                                 nop
-    nop                                 ibgtz       vi2, L_18C8
-    nop                                 sqi.xyzw    vf18, (vi4++)
-    nop                                 jr          vi15
-    nop                                 nop
-
-L_19B8:
-    nop                                 lqi.xyzw    vf5, (vi3++)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-
-L_19D8:
-    mulax.xyzw  acc, vf1, vf5x          lqi.xyzw    vf6, (vi3++)
-    madday.xyzw acc, vf2, vf5y          nop
-    maddaz.xyzw acc, vf3, vf5z          nop
-    maddw.xyzw  vf13, vf4, vf5w         nop
-    mulax.xyzw  acc, vf1, vf6x          lqi.xyzw    vf5, (vi3++)
-    madday.xyzw acc, vf2, vf6y          nop
-    maddaz.xyzw acc, vf3, vf6z          nop
-    maddw.xyzw  vf14, vf4, vf6w         sqi.xyzw    vf13, (vi4++)
-    nop                                 isubiu      vi2, vi2, 2
-    nop                                 nop
-    nop                                 ibgtz       vi2, L_19D8
-    nop                                 sqi.xyzw    vf14, (vi4++)
-    nop                                 jr          vi15
-    nop                                 nop
+    draw_edge_strip UVS, 5, 6, EDGE_B1
+    nop                                          ilw.y       vi15, RETURN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
+draw_edges_again:
+    nop                                          isw.y       vi15, RETURN(vi0)
+    draw_edge x, COORDS, 0, 1, EDGE_A0
+    draw_edge y, COORDS, 30, 1, EDGE_A1
+    draw_edge z, COORDS, 0, 6, EDGE_B0
+    draw_edge w, COORDS, 5, 6, EDGE_B1
+    nop                                          ilw.y       vi15, RETURN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
     .endmpg
+
     .mpg
+    ; Subroutine: one edge strip.
+    ; In: clip_x to clip_w, scale, offset; vi2 and vi3 = the points of the longer line and the shorter one, vi4 and vi5 = their
+    ; texture coordinates, vi6 and vi7 = their numbers, vi8 and vi10 = the steps between two points, vi12 = where the
+    ; vertices go; returns to vi15 with vi12 behind them.
+    ; The vertices are long 0, short 0, long 1, short 1 ... to the shorter line's end, then the longer line's last two.
+    .reg    long_point, vf8
+    .reg    short_point, vf9
+    .reg    long_uv, vf10
+    .reg    short_uv, vf11
+    .reg    long_clip, vf12
+    .reg    short_clip, vf13
+    .reg    long_screen, vf14
+    .reg    long_st, vf15
+    .reg    short_screen, vf16
+    .reg    short_st, vf17
+    .reg    row_colour, vf7
+    .reg    long_points, vi2
+    .reg    short_points, vi3
+    .reg    long_uvs, vi4
+    .reg    short_uvs, vi5
+    .reg    more, vi6                    ; how many more points the longer line has: 0 or 2
+    .reg    pairs_left, vi7
+    .reg    long_step, vi8
+    .reg    short_step, vi10
+    .reg    strip_out, vi12
+    .reg    polygon, vi10                ; while a triangle is clipped, with short_step in saved.y
 
-L_1A48:
-    nop                                 xtop        vi1
-    nop                                 ilw.x       vi8, 0(vi1)
-    nop                                 ilw.y       vi9, 0(vi1)
-    nop                                 ilw.z       vi10, 0(vi1)
-    nop                                 ilw.w       vi11, 0(vi1)
-    nop                                 isubiu      vi13, vi8, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_1AD8
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 6
-    nop                                 iadd        vi3, vi0, vi8
-    nop                                 iaddiu      vi4, vi0, 0x5D
-    nop                                 iaddiu      vi5, vi0, 0x81
-    nop                                 iaddiu      vi6, vi0, 1
-    nop                                 bal         vi14, L_1D00
-    nop                                 iaddiu      vi7, vi0, 1
-    nop                                 b           L_1B10
-    nop                                 nop
+    ; Stores the triangle's corners and clips it.
+    .macro  store_and_clip
+    nop                                          sq.xyzw     p0_clip, 0(polygon)
+    nop                                          sq.xyzw     p0_uv, 1(polygon)
+    nop                                          sq.xyzw     colour_float, 2(polygon)
+    nop                                          sq.xyzw     p1_clip, 3(polygon)
+    nop                                          sq.xyzw     p1_uv, 4(polygon)
+    nop                                          sq.xyzw     colour_float, 5(polygon)
+    nop                                          sq.xyzw     p2_clip, 6(polygon)
+    nop                                          sq.xyzw     p2_uv, 7(polygon)
+    nop                                          sq.xyzw     colour_float, 8(polygon)
+    nop                                          b           clip_triangle
+    nop                                          iaddiu      vi14, vi0, clipped_\@/8
+clipped_\@:
+    .endm
+    ; The triangle behind the vertex just finished: corners p0 and p2 from this vertex's line, p1 from the other. The pointers
+    ; are two steps ahead.
+    .macro  clip_edge_triangle screen_xyz, points, uvs, step, other_points, other_uvs, other_step, next, back
+    nop                                          mfir.w      \screen_xyz, no_draw
+    drop_or_clip \back
+    nop                                          isub        vi13, \points, \step
+    nop                                          isub        vi13, vi13, \step
+    nop                                          isub        vi14, \uvs, \step
+    nop                                          isub        vi14, vi14, \step
+    nop                                          lq.xyzw     p2, 0(vi13)
+    nop                                          lq.xyzw     p2_uv, 0(vi14)
+    nop                                          isub        vi13, vi13, \step
+    nop                                          isub        vi14, vi14, \step
+    mulax.xyzw  acc, clip_x, p2.x                lq.xyzw     p0, 0(vi13)
+    madday.xyzw acc, clip_y, p2.y                lq.xyzw     p0_uv, 0(vi14)
+    maddaz.xyzw acc, clip_z, p2.z                isub        vi13, \other_points, \other_step
+    maddw.xyzw  p2_clip, clip_w, p2.w            isub        vi13, vi13, \other_step
+    mulax.xyzw  acc, clip_x, p0.x                isub        vi14, \other_uvs, \other_step
+    madday.xyzw acc, clip_y, p0.y                isub        vi14, vi14, \other_step
+    maddaz.xyzw acc, clip_z, p0.z                lq.xyzw     p1, 0(vi13)
+    maddw.xyzw  p0_clip, clip_w, p0.w            lq.xyzw     p1_uv, 0(vi14)
+    itof0.xyzw  colour_float, row_colour         mfir.y      saved, short_step
+    nop                                          mfir.w      saved, vi15
+    mulax.xyzw  acc, clip_x, p1.x                mfir.x      saved, no_draw
+    madday.xyzw acc, clip_y, p1.y                mfir.z      saved, strip_out
+    maddaz.xyzw acc, clip_z, p1.z                iaddiu      polygon, vi0, POLYGON_A
+    maddw.xyzw  p1_clip, clip_w, p1.w            iaddiu      vi15, vi0, 9
+    store_and_clip
+    nop                                          div         q, vf0w, \next.w
+    clipw.xyz   p1_clip, p1_clip.w               mtir        no_draw, saved.x
+    clipw.xyz   p2_clip, p2_clip.w               mtir        short_step, saved.y
+    nop                                          mtir        strip_out, saved.z
+    nop                                          mtir        vi15, saved.w
+    nop                                          b           \back
+    nop                                          nop
+    .endm
 
-L_1AD8:
-    nop                                 iadd        vi2, vi0, vi8
-    nop                                 iaddiu      vi3, vi0, 6
-    nop                                 iaddiu      vi4, vi0, 0x81
-    nop                                 iaddiu      vi5, vi0, 0x5D
-    nop                                 iaddiu      vi6, vi0, 1
-    nop                                 bal         vi14, L_1D00
-    nop                                 iaddiu      vi7, vi0, 1
+edge_strip:
+    nop                                          lq.xyzw     long_point, 0(long_points)
+    nop                                          lq.xyzw     short_point, 0(short_points)
+    nop                                          lq.xyzw     long_uv, 0(long_uvs)
+    nop                                          lq.xyzw     short_uv, 0(short_uvs)
+    mulax.xyzw  acc, clip_x, long_point.x        lq.xyzw     row_colour, COLOUR(vi0)
+    madday.xyzw acc, clip_y, long_point.y        nop
+    maddaz.xyzw acc, clip_z, long_point.z        nop
+    maddw.xyzw  long_clip, clip_w, long_point.w  nop
+    mulax.xyzw  acc, clip_x, short_point.x       nop
+    madday.xyzw acc, clip_y, short_point.y       nop
+    maddaz.xyzw acc, clip_z, short_point.z       nop
+    maddw.xyzw  short_clip, clip_w, short_point.w div         q, vf0w, long_clip.w
+    sub.xyzw    ones, vf0, vf0                   iaddi       no_draw, vi0, -1
+    nop                                          isub        more, more, pairs_left
+    nop                                          iadd        long_points, long_points, long_step
+    nop                                          iadd        short_points, short_points, short_step
+    addw.xyzw   ones, ones, vf0w                 iadd        long_uvs, long_uvs, long_step
+    nop                                          iadd        short_uvs, short_uvs, short_step
+    ; The first two vertices, which don't draw
+    mulq.xyzw   long_screen, long_clip, q        lq.xyzw     long_point, 0(long_points)
+    mulq.xyzw   long_st, long_uv, q              lq.xyzw     long_uv, 0(long_uvs)
+    clipw.xyz   long_clip, long_clip.w           nop
+    mula.xyzw   acc, ones, offset                div         q, vf0w, short_clip.w
+    madd.xyzw   long_screen, long_screen, scale  iadd        long_points, long_points, long_step
+    mulax.xyzw  acc, clip_x, long_point.x        iadd        long_uvs, long_uvs, long_step
+    madday.xyzw acc, clip_y, long_point.y        nop
+    maddaz.xyzw acc, clip_z, long_point.z        nop
+    ftoi4.xyz   long_screen, long_screen         nop
+    maddw.xyzw  long_clip, clip_w, long_point.w  mfir.w      long_screen, no_draw
+    mulq.xyzw   short_screen, short_clip, q      lq.xyzw     short_point, 0(short_points)
+    mulq.xyzw   short_st, short_uv, q            lq.xyzw     short_uv, 0(short_uvs)
+    clipw.xyz   short_clip, short_clip.w         sqi.xyzw    long_st, (strip_out++)
+    mula.xyzw   acc, ones, offset                div         q, vf0w, long_clip.w
+    madd.xyzw   short_screen, short_screen, scale sqi.xyzw    row_colour, (strip_out++)
+    mulax.xyzw  acc, clip_x, short_point.x       sqi.xyzw    long_screen, (strip_out++)
+    madday.xyzw acc, clip_y, short_point.y       isubiu      pairs_left, pairs_left, 1
+    maddaz.xyzw acc, clip_z, short_point.z       iadd        short_points, short_points, short_step
+    ftoi4.xyz   short_screen, short_screen       iadd        short_uvs, short_uvs, short_step
+    maddw.xyzw  short_clip, clip_w, short_point.w mfir.w      short_screen, no_draw
+    nop                                          nop
+    nop                                          sqi.xyzw    short_st, (strip_out++)
+    nop                                          sqi.xyzw    row_colour, (strip_out++)
+    nop                                          sqi.xyzw    short_screen, (strip_out++)
+edge_strip_loop:
+    mulq.xyzw   long_screen, long_clip, q        lq.xyzw     long_point, 0(long_points)
+    mulq.xyzw   long_st, long_uv, q              lq.xyzw     long_uv, 0(long_uvs)
+    clipw.xyz   long_clip, long_clip.w           nop
+    mula.xyzw   acc, ones, offset                div         q, vf0w, short_clip.w
+    madd.xyzw   long_screen, long_screen, scale  iadd        long_points, long_points, long_step
+    mulax.xyzw  acc, clip_x, long_point.x        iadd        long_uvs, long_uvs, long_step
+    madday.xyzw acc, clip_y, long_point.y        isubiu      pairs_left, pairs_left, 1
+    maddaz.xyzw acc, clip_z, long_point.z        fcand       vi1, 0x3FFFF                ; any of the three outside?
+    ftoi4.xyzw  long_screen, long_screen         ibne        vi1, vi0, long_outside
+    maddw.xyzw  long_clip, clip_w, long_point.w  nop
+short_vertex:
+    mulq.xyzw   short_screen, short_clip, q      lq.xyzw     short_point, 0(short_points)
+    mulq.xyzw   short_st, short_uv, q            lq.xyzw     short_uv, 0(short_uvs)
+    clipw.xyz   short_clip, short_clip.w         sqi.xyzw    long_st, (strip_out++)
+    mula.xyzw   acc, ones, offset                div         q, vf0w, long_clip.w
+    madd.xyzw   short_screen, short_screen, scale sqi.xyzw    row_colour, (strip_out++)
+    mulax.xyzw  acc, clip_x, short_point.x       sqi.xyzw    long_screen, (strip_out++)
+    madday.xyzw acc, clip_y, short_point.y       iadd        short_points, short_points, short_step
+    maddaz.xyzw acc, clip_z, short_point.z       iadd        short_uvs, short_uvs, short_step
+    ftoi4.xyzw  short_screen, short_screen       fcand       vi1, 0x3FFFF
+    maddw.xyzw  short_clip, clip_w, short_point.w ibne        vi1, vi0, short_outside
+    nop                                          sqi.xyzw    short_st, (strip_out++)
+edge_pair_end:
+    nop                                          sqi.xyzw    row_colour, (strip_out++)
+    nop                                          ibgtz       pairs_left, edge_strip_loop
+    nop                                          sqi.xyzw    short_screen, (strip_out++)
+    nop                                          ibeq        more, vi0, edge_strip_done
+    nop                                          nop
+    ; The longer line's last two
+    mulq.xyzw   long_screen, long_clip, q        lq.xyzw     long_point, 0(long_points)
+    mulq.xyzw   long_st, long_uv, q              lq.xyzw     long_uv, 0(long_uvs)
+    clipw.xyz   long_clip, long_clip.w           nop
+    mula.xyzw   acc, ones, offset                nop
+    madd.xyzw   long_screen, long_screen, scale  nop
+    mulax.xyzw  acc, clip_x, long_point.x        nop
+    madday.xyzw acc, clip_y, long_point.y        nop
+    maddaz.xyzw acc, clip_z, long_point.z        fcand       vi1, 0x3FFFF
+    ftoi4.xyzw  long_screen, long_screen         ibne        vi1, vi0, second_last_outside
+    maddw.xyzw  long_clip, clip_w, long_point.w  nop
+last_vertex:
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          div         q, vf0w, long_clip.w
+    nop                                          sqi.xyzw    long_st, (strip_out++)
+    nop                                          sqi.xyzw    row_colour, (strip_out++)
+    nop                                          sqi.xyzw    long_screen, (strip_out++)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    mulq.xyzw   long_screen, long_clip, q        nop
+    mulq.xyzw   long_st, long_uv, q              nop
+    clipw.xyz   long_clip, long_clip.w           nop
+    mula.xyzw   acc, ones, offset                nop
+    madd.xyzw   long_screen, long_screen, scale  nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          fcand       vi1, 0x3FFFF
+    ftoi4.xyzw  long_screen, long_screen         ibne        vi1, vi0, last_outside
+    nop                                          nop
+last_end:
+    nop                                          sqi.xyzw    long_st, (strip_out++)
+    nop                                          sqi.xyzw    row_colour, (strip_out++)
+    nop                                          sqi.xyzw    long_screen, (strip_out++)
+edge_strip_done:
+    nop                                          jr          vi15
+    nop                                          nop
 
-L_1B10:
-    nop                                 isubiu      vi13, vi9, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_1B78
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 6
-    nop                                 iadd        vi3, vi0, vi9
-    nop                                 iaddiu      vi4, vi0, 0x7B
-    nop                                 iaddiu      vi5, vi0, 0x89
-    nop                                 iaddiu      vi6, vi0, 1
-    nop                                 bal         vi14, L_1D00
-    nop                                 iaddiu      vi7, vi0, 1
-    nop                                 b           L_1BB0
-    nop                                 nop
+long_outside:
+    clip_edge_triangle long_screen, long_points, long_uvs, long_step, short_points, short_uvs, short_step, short_clip, short_vertex
+short_outside:
+    clip_edge_triangle short_screen, short_points, short_uvs, short_step, long_points, long_uvs, long_step, long_clip, edge_pair_end
 
-L_1B78:
-    nop                                 iadd        vi2, vi0, vi9
-    nop                                 iaddiu      vi3, vi0, 6
-    nop                                 iaddiu      vi4, vi0, 0x89
-    nop                                 iaddiu      vi5, vi0, 0x7B
-    nop                                 iaddiu      vi6, vi0, 1
-    nop                                 bal         vi14, L_1D00
-    nop                                 iaddiu      vi7, vi0, 1
-
-L_1BB0:
-    nop                                 isubiu      vi13, vi10, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_1C18
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 6
-    nop                                 iadd        vi3, vi0, vi10
-    nop                                 iaddiu      vi4, vi0, 0x5D
-    nop                                 iaddiu      vi5, vi0, 0x91
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 bal         vi14, L_1D00
-    nop                                 iaddiu      vi7, vi0, 1
-    nop                                 b           L_1C50
-    nop                                 nop
-
-L_1C18:
-    nop                                 iadd        vi2, vi0, vi10
-    nop                                 iaddiu      vi3, vi0, 6
-    nop                                 iaddiu      vi4, vi0, 0x91
-    nop                                 iaddiu      vi5, vi0, 0x5D
-    nop                                 iaddiu      vi6, vi0, 1
-    nop                                 bal         vi14, L_1D00
-    nop                                 iaddiu      vi7, vi0, 6
-
-L_1C50:
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_1CB8
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 6
-    nop                                 iadd        vi3, vi0, vi11
-    nop                                 iaddiu      vi4, vi0, 0x62
-    nop                                 iaddiu      vi5, vi0, 0x99
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 bal         vi14, L_1D00
-    nop                                 iaddiu      vi7, vi0, 1
-    nop                                 b           L_1CF0
-    nop                                 nop
-
-L_1CB8:
-    nop                                 iadd        vi2, vi0, vi11
-    nop                                 iaddiu      vi3, vi0, 6
-    nop                                 iaddiu      vi4, vi0, 0x99
-    nop                                 iaddiu      vi5, vi0, 0x62
-    nop                                 iaddiu      vi6, vi0, 1
-    nop                                 bal         vi14, L_1D00
-    nop                                 iaddiu      vi7, vi0, 6
-
-L_1CF0:
-    nop                                 jr          vi15
-    nop                                 nop
-
-L_1D00:
-    nop                                 lq.xy       vf7, 0(vi4)
-    nop                                 lq.w        vf7, 0(vi12)
-    nop                                 lq.xy       vf8, 0(vi5)
-    nop                                 lq.w        vf8, 3(vi12)
-    nop                                 iadd        vi4, vi4, vi6
-    nop                                 iadd        vi5, vi5, vi7
-    nop                                 lq.xy       vf9, 0(vi4)
-    nop                                 lq.w        vf9, 6(vi12)
-    nop                                 lq.xy       vf10, 0(vi5)
-    nop                                 lq.w        vf10, 9(vi12)
-    nop                                 iadd        vi4, vi4, vi6
-    nop                                 iadd        vi5, vi5, vi7
-    nop                                 isub        vi2, vi2, vi3
-    mulw.xy     vf20, vf7, vf7w         lq.xy       vf11, 0(vi4)
-    mulw.xy     vf21, vf8, vf8w         lq.w        vf11, 0xC(vi12)
-    nop                                 lq.xy       vf12, 0(vi5)
-    nop                                 lq.w        vf12, 0xF(vi12)
-    nop                                 sq.xy       vf20, 0(vi12)
-    nop                                 sq.xy       vf21, 3(vi12)
-    nop                                 iadd        vi4, vi4, vi6
-    nop                                 iadd        vi5, vi5, vi7
-    mulw.xy     vf22, vf9, vf9w         lq.xy       vf13, 0(vi4)
-    mulw.xy     vf23, vf10, vf10w       lq.w        vf13, 0x12(vi12)
-    nop                                 lq.xy       vf14, 0(vi5)
-    nop                                 lq.w        vf14, 0x15(vi12)
-    nop                                 sq.xy       vf22, 6(vi12)
-    nop                                 sq.xy       vf23, 9(vi12)
-    nop                                 iadd        vi4, vi4, vi6
-    nop                                 iadd        vi5, vi5, vi7
-    mulw.xy     vf20, vf11, vf11w       lq.xy       vf7, 0(vi4)
-    mulw.xy     vf21, vf12, vf12w       lq.w        vf7, 0x18(vi12)
-    nop                                 lq.xy       vf8, 0(vi5)
-    nop                                 lq.w        vf8, 0x1B(vi12)
-    nop                                 sq.xy       vf20, 0xC(vi12)
-    nop                                 sq.xy       vf21, 0xF(vi12)
-    nop                                 iadd        vi4, vi4, vi6
-    nop                                 iadd        vi5, vi5, vi7
-    mulw.xy     vf22, vf13, vf13w       lq.xy       vf9, 0(vi4)
-    mulw.xy     vf23, vf14, vf14w       lq.w        vf9, 0x1E(vi12)
-    nop                                 lq.xy       vf10, 0(vi5)
-    nop                                 lq.w        vf10, 0x21(vi12)
-    nop                                 sq.xy       vf22, 0x12(vi12)
-    nop                                 isubiu      vi3, vi3, 4
-    nop                                 sq.xy       vf23, 0x15(vi12)
-    nop                                 ibeq        vi3, vi0, L_1F30
-    nop                                 iaddiu      vi12, vi12, 0x18
-    nop                                 iadd        vi4, vi4, vi6
-    mulw.xy     vf20, vf7, vf7w         lq.xy       vf11, 0(vi4)
-    mulw.xy     vf21, vf8, vf8w         lq.w        vf11, 0xC(vi12)
-    nop                                 nop
-    nop                                 nop
-    nop                                 sq.xy       vf20, 0(vi12)
-    nop                                 sq.xy       vf21, 3(vi12)
-    nop                                 iadd        vi4, vi4, vi6
-    mulw.xy     vf22, vf9, vf9w         lq.xy       vf12, 0(vi4)
-    mulw.xy     vf23, vf10, vf10w       lq.w        vf12, 0xF(vi12)
-    nop                                 nop
-    nop                                 iaddiu      vi12, vi12, 0xC
-    nop                                 sq.xy       vf22, -6(vi12)
-    nop                                 sq.xy       vf23, -3(vi12)
-    nop                                 ibeq        vi2, vi0, L_1F20
-    nop                                 nop
-    mulw.xy     vf20, vf11, vf11w       nop
-    mulw.xy     vf21, vf12, vf12w       nop
-    nop                                 nop
-    nop                                 iaddiu      vi12, vi12, 6
-    nop                                 sq.xy       vf20, -6(vi12)
-    nop                                 sq.xy       vf21, -3(vi12)
-
-L_1F20:
-    nop                                 jr          vi14
-    nop                                 nop
-
-L_1F30:
-    nop                                 ibeq        vi2, vi0, L_1F20
-    nop                                 nop
-    mulw.xy     vf20, vf7, vf7w         nop
-    mulw.xy     vf21, vf9, vf8w         nop
-    nop                                 nop
-    nop                                 iaddiu      vi12, vi12, 6
-    nop                                 sq.xy       vf20, -6(vi12)
-    nop                                 jr          vi14
-    nop                                 sq.xy       vf21, -3(vi12)
-
-L_1F78:
-    nop                                 isw.y       vi15, 0x384(vi0)
-    nop                                 xtop        vi1
-    nop                                 ilw.x       vi11, 0(vi1)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_2020
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 0xB1
-    nop                                 iaddiu      vi3, vi0, 0xD5
-    nop                                 iaddiu      vi4, vi0, 0xF5
-    nop                                 iaddiu      vi5, vi0, 0x119
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 iadd        vi7, vi0, vi11
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-    nop                                 b           L_2068
-    nop                                 nop
-
-L_2020:
-    nop                                 iaddiu      vi2, vi0, 0xD5
-    nop                                 iaddiu      vi3, vi0, 0xB1
-    nop                                 iaddiu      vi4, vi0, 0x119
-    nop                                 iaddiu      vi5, vi0, 0xF5
-    nop                                 iadd        vi6, vi0, vi11
-    nop                                 iaddiu      vi7, vi0, 6
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-
-L_2068:
-    nop                                 xtop        vi1
-    nop                                 ilw.y       vi11, 0(vi1)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_2108
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 0xCF
-    nop                                 iaddiu      vi3, vi0, 0xDD
-    nop                                 iaddiu      vi4, vi0, 0x113
-    nop                                 iaddiu      vi5, vi0, 0x121
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 iadd        vi7, vi0, vi11
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-    nop                                 b           L_2150
-    nop                                 nop
-
-L_2108:
-    nop                                 iaddiu      vi2, vi0, 0xDD
-    nop                                 iaddiu      vi3, vi0, 0xCF
-    nop                                 iaddiu      vi4, vi0, 0x121
-    nop                                 iaddiu      vi5, vi0, 0x113
-    nop                                 iadd        vi6, vi0, vi11
-    nop                                 iaddiu      vi7, vi0, 6
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-
-L_2150:
-    nop                                 xtop        vi1
-    nop                                 ilw.z       vi11, 0(vi1)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_21F0
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 0xB1
-    nop                                 iaddiu      vi3, vi0, 0xE5
-    nop                                 iaddiu      vi4, vi0, 0xF5
-    nop                                 iaddiu      vi5, vi0, 0x129
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 iadd        vi7, vi0, vi11
-    nop                                 iaddiu      vi8, vi0, 6
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-    nop                                 b           L_2238
-    nop                                 nop
-
-L_21F0:
-    nop                                 iaddiu      vi2, vi0, 0xE5
-    nop                                 iaddiu      vi3, vi0, 0xB1
-    nop                                 iaddiu      vi4, vi0, 0x129
-    nop                                 iaddiu      vi5, vi0, 0xF5
-    nop                                 iadd        vi6, vi0, vi11
-    nop                                 iaddiu      vi7, vi0, 6
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 6
-
-L_2238:
-    nop                                 xtop        vi1
-    nop                                 ilw.w       vi11, 0(vi1)
+    ; The same for the longer line's last but one: its pointer is only one step ahead of this vertex.
+second_last_outside:
+    nop                                          mfir.w      long_screen, no_draw
+    drop_or_clip last_vertex
+    nop                                          isub        vi13, long_points, long_step
+    nop                                          isub        vi14, long_uvs, long_step
+    nop                                          lq.xyzw     p2, 0(vi13)
+    nop                                          lq.xyzw     p2_uv, 0(vi14)
+    nop                                          isub        vi13, vi13, long_step
+    nop                                          isub        vi14, vi14, long_step
+    mulax.xyzw  acc, clip_x, p2.x                lq.xyzw     p0, 0(vi13)
+    madday.xyzw acc, clip_y, p2.y                lq.xyzw     p0_uv, 0(vi14)
+    maddaz.xyzw acc, clip_z, p2.z                isub        vi13, short_points, short_step
+    maddw.xyzw  p2_clip, clip_w, p2.w            isub        vi13, vi13, short_step
+    mulax.xyzw  acc, clip_x, p0.x                isub        vi14, short_uvs, short_step
+    madday.xyzw acc, clip_y, p0.y                isub        vi14, vi14, short_step
+    maddaz.xyzw acc, clip_z, p0.z                lq.xyzw     p1, 0(vi13)
+    maddw.xyzw  p0_clip, clip_w, p0.w            lq.xyzw     p1_uv, 0(vi14)
+    itof0.xyzw  colour_float, row_colour         mfir.y      saved, short_step
+    nop                                          mfir.w      saved, vi15
+    mulax.xyzw  acc, clip_x, p1.x                mfir.x      saved, no_draw
+    madday.xyzw acc, clip_y, p1.y                mfir.z      saved, strip_out
+    maddaz.xyzw acc, clip_z, p1.z                iaddiu      polygon, vi0, POLYGON_A
+    maddw.xyzw  p1_clip, clip_w, p1.w            iaddiu      vi15, vi0, 9
+    nop                                          sq.xyzw     p0_clip, 0(polygon)
+    nop                                          sq.xyzw     p0_uv, 1(polygon)
+    nop                                          sq.xyzw     colour_float, 2(polygon)
+    nop                                          sq.xyzw     p1_clip, 3(polygon)
+    nop                                          sq.xyzw     p1_uv, 4(polygon)
+    nop                                          sq.xyzw     colour_float, 5(polygon)
+    nop                                          sq.xyzw     p2_clip, 6(polygon)
+    nop                                          sq.xyzw     p2_uv, 7(polygon)
+    nop                                          sq.xyzw     colour_float, 8(polygon)
+    nop                                          b           clip_triangle
+    nop                                          iaddiu      vi14, vi0, second_last_clipped/8
     .endmpg
+
     .mpg
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_22D8
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 0xB6
-    nop                                 iaddiu      vi3, vi0, 0xED
-    nop                                 iaddiu      vi4, vi0, 0xFA
-    nop                                 iaddiu      vi5, vi0, 0x131
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 iadd        vi7, vi0, vi11
-    nop                                 iaddiu      vi8, vi0, 6
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-    nop                                 b           L_2320
-    nop                                 nop
+second_last_clipped:
+    clipw.xyz   p1_clip, p1_clip.w               mtir        no_draw, saved.x
+    clipw.xyz   p2_clip, p2_clip.w               mtir        short_step, saved.y
+    nop                                          mtir        strip_out, saved.z
+    nop                                          b           last_vertex
+    nop                                          mtir        vi15, saved.w
 
-L_22D8:
-    nop                                 iaddiu      vi2, vi0, 0xED
-    nop                                 iaddiu      vi3, vi0, 0xB6
-    nop                                 iaddiu      vi4, vi0, 0x131
-    nop                                 iaddiu      vi5, vi0, 0xFA
-    nop                                 iadd        vi6, vi0, vi11
-    nop                                 iaddiu      vi7, vi0, 6
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 6
-
-L_2320:
-    nop                                 ilw.y       vi15, 0x384(vi0)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 jr          vi15
-    nop                                 nop
-
-L_2350:
-    nop                                 isw.y       vi15, 0x384(vi0)
-    nop                                 xtop        vi1
-    nop                                 ilw.x       vi11, 0(vi1)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_23F8
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 0xB1
-    nop                                 iaddiu      vi3, vi0, 0xD5
-    nop                                 iaddiu      vi4, vi0, 0x5D
-    nop                                 iaddiu      vi5, vi0, 0x81
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 iadd        vi7, vi0, vi11
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-    nop                                 b           L_2440
-    nop                                 nop
-
-L_23F8:
-    nop                                 iaddiu      vi2, vi0, 0xD5
-    nop                                 iaddiu      vi3, vi0, 0xB1
-    nop                                 iaddiu      vi4, vi0, 0x81
-    nop                                 iaddiu      vi5, vi0, 0x5D
-    nop                                 iadd        vi6, vi0, vi11
-    nop                                 iaddiu      vi7, vi0, 6
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-
-L_2440:
-    nop                                 xtop        vi1
-    nop                                 ilw.y       vi11, 0(vi1)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_24E0
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 0xCF
-    nop                                 iaddiu      vi3, vi0, 0xDD
-    nop                                 iaddiu      vi4, vi0, 0x7B
-    nop                                 iaddiu      vi5, vi0, 0x89
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 iadd        vi7, vi0, vi11
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-    nop                                 b           L_2528
-    nop                                 nop
-
-L_24E0:
-    nop                                 iaddiu      vi2, vi0, 0xDD
-    nop                                 iaddiu      vi3, vi0, 0xCF
-    nop                                 iaddiu      vi4, vi0, 0x89
-    nop                                 iaddiu      vi5, vi0, 0x7B
-    nop                                 iadd        vi6, vi0, vi11
-    nop                                 iaddiu      vi7, vi0, 6
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-
-L_2528:
-    nop                                 xtop        vi1
-    nop                                 ilw.z       vi11, 0(vi1)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_25C8
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 0xB1
-    nop                                 iaddiu      vi3, vi0, 0xE5
-    nop                                 iaddiu      vi4, vi0, 0x5D
-    nop                                 iaddiu      vi5, vi0, 0x91
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 iadd        vi7, vi0, vi11
-    nop                                 iaddiu      vi8, vi0, 6
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-    nop                                 b           L_2610
-    nop                                 nop
-
-L_25C8:
-    nop                                 iaddiu      vi2, vi0, 0xE5
-    nop                                 iaddiu      vi3, vi0, 0xB1
-    nop                                 iaddiu      vi4, vi0, 0x91
-    nop                                 iaddiu      vi5, vi0, 0x5D
-    nop                                 iadd        vi6, vi0, vi11
-    nop                                 iaddiu      vi7, vi0, 6
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 6
-
-L_2610:
-    nop                                 xtop        vi1
-    nop                                 ilw.w       vi11, 0(vi1)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 isubiu      vi13, vi11, 6
-    nop                                 nop
-    nop                                 ibgez       vi13, L_26B0
-    nop                                 nop
-    nop                                 iaddiu      vi2, vi0, 0xB6
-    nop                                 iaddiu      vi3, vi0, 0xED
-    nop                                 iaddiu      vi4, vi0, 0x62
-    nop                                 iaddiu      vi5, vi0, 0x99
-    nop                                 iaddiu      vi6, vi0, 6
-    nop                                 iadd        vi7, vi0, vi11
-    nop                                 iaddiu      vi8, vi0, 6
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 1
-    nop                                 b           L_26F8
-    nop                                 nop
-
-L_26B0:
-    nop                                 iaddiu      vi2, vi0, 0xED
-    nop                                 iaddiu      vi3, vi0, 0xB6
-    nop                                 iaddiu      vi4, vi0, 0x99
-    nop                                 iaddiu      vi5, vi0, 0x62
-    nop                                 iadd        vi6, vi0, vi11
-    nop                                 iaddiu      vi7, vi0, 6
-    nop                                 iaddiu      vi8, vi0, 1
-    nop                                 bal         vi15, L_2728
-    nop                                 iaddiu      vi10, vi0, 6
-
-L_26F8:
-    nop                                 ilw.y       vi15, 0x384(vi0)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 jr          vi15
-    nop                                 nop
+    ; And for its last: the triangle is the shorter line's last point (p0) and the longer line's last two (p1, p2).
+last_outside:
+    nop                                          mfir.w      long_screen, no_draw
+    drop_or_clip last_end
+    nop                                          lq.xyzw     p2, 0(long_points)
+    nop                                          lq.xyzw     p2_uv, 0(long_uvs)
+    nop                                          isub        vi13, long_points, long_step
+    nop                                          isub        vi14, long_uvs, long_step
+    mulax.xyzw  acc, clip_x, p2.x                lq.xyzw     p1, 0(vi13)
+    madday.xyzw acc, clip_y, p2.y                lq.xyzw     p1_uv, 0(vi14)
+    maddaz.xyzw acc, clip_z, p2.z                isub        vi13, short_points, short_step
+    maddw.xyzw  p2_clip, clip_w, p2.w            isub        vi13, vi13, short_step
+    mulax.xyzw  acc, clip_x, p1.x                isub        vi14, short_uvs, short_step
+    madday.xyzw acc, clip_y, p1.y                isub        vi14, vi14, short_step
+    maddaz.xyzw acc, clip_z, p1.z                lq.xyzw     p0, 0(vi13)
+    maddw.xyzw  p1_clip, clip_w, p1.w            lq.xyzw     p0_uv, 0(vi14)
+    itof0.xyzw  colour_float, row_colour         mfir.y      saved, short_step
+    nop                                          mfir.w      saved, vi15
+    mulax.xyzw  acc, clip_x, p0.x                mfir.x      saved, no_draw
+    madday.xyzw acc, clip_y, p0.y                mfir.z      saved, strip_out
+    maddaz.xyzw acc, clip_z, p0.z                iaddiu      polygon, vi0, POLYGON_A
+    maddw.xyzw  p0_clip, clip_w, p0.w            iaddiu      vi15, vi0, 9
+    nop                                          sq.xyzw     p1_clip, 3(polygon)
+    nop                                          sq.xyzw     p1_uv, 4(polygon)
+    nop                                          sq.xyzw     colour_float, 5(polygon)
+    nop                                          sq.xyzw     p0_clip, 0(polygon)
+    nop                                          sq.xyzw     p0_uv, 1(polygon)
+    nop                                          sq.xyzw     colour_float, 2(polygon)
+    nop                                          sq.xyzw     p2_clip, 6(polygon)
+    nop                                          sq.xyzw     p2_uv, 7(polygon)
+    nop                                          sq.xyzw     colour_float, 8(polygon)
+    nop                                          b           clip_triangle
+    nop                                          iaddiu      vi14, vi0, last_clipped/8
+last_clipped:
+    clipw.xyz   p1_clip, p1_clip.w               mtir        no_draw, saved.x
+    clipw.xyz   p2_clip, p2_clip.w               mtir        short_step, saved.y
+    nop                                          mtir        strip_out, saved.z
+    nop                                          b           last_end
+    nop                                          mtir        vi15, saved.w
     .endmpg
+
     .mpg
-
-L_2728:
-    nop                                 lq.xyzw     vf8, 0(vi2)
-    nop                                 lq.xyzw     vf9, 0(vi3)
-    nop                                 lq.xyzw     vf10, 0(vi4)
-    nop                                 lq.xyzw     vf11, 0(vi5)
-    mulax.xyzw  acc, vf1, vf8x          lq.xyzw     vf7, 6(vi0)
-    madday.xyzw acc, vf2, vf8y          nop
-    maddaz.xyzw acc, vf3, vf8z          nop
-    maddw.xyzw  vf12, vf4, vf8w         nop
-    mulax.xyzw  acc, vf1, vf9x          nop
-    madday.xyzw acc, vf2, vf9y          nop
-    maddaz.xyzw acc, vf3, vf9z          nop
-    maddw.xyzw  vf13, vf4, vf9w         div         q, vf0w, vf12w
-    sub.xyzw    vf18, vf0, vf0          iaddi       vi9, vi0, -1
-    nop                                 isub        vi6, vi6, vi7
-    nop                                 iadd        vi2, vi2, vi8
-    nop                                 iadd        vi3, vi3, vi10
-    addw.xyzw   vf18, vf18, vf0w        iadd        vi4, vi4, vi8
-    nop                                 iadd        vi5, vi5, vi10
-    mulq.xyzw   vf14, vf12, q           lq.xyzw     vf8, 0(vi2)
-    mulq.xyzw   vf15, vf10, q           lq.xyzw     vf10, 0(vi4)
-    clipw.xyz   vf12, vf12w             nop
-    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf13w
-    madd.xyzw   vf14, vf14, vf5         iadd        vi2, vi2, vi8
-    mulax.xyzw  acc, vf1, vf8x          iadd        vi4, vi4, vi8
-    madday.xyzw acc, vf2, vf8y          nop
-    maddaz.xyzw acc, vf3, vf8z          nop
-    ftoi4.xyz   vf14, vf14              nop
-    maddw.xyzw  vf12, vf4, vf8w         mfir.w      vf14, vi9
-    mulq.xyzw   vf16, vf13, q           lq.xyzw     vf9, 0(vi3)
-    mulq.xyzw   vf17, vf11, q           lq.xyzw     vf11, 0(vi5)
-    clipw.xyz   vf13, vf13w             sqi.xyzw    vf15, (vi12++)
-    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf12w
-    madd.xyzw   vf16, vf16, vf5         sqi.xyzw    vf7, (vi12++)
-    mulax.xyzw  acc, vf1, vf9x          sqi.xyzw    vf14, (vi12++)
-    madday.xyzw acc, vf2, vf9y          isubiu      vi7, vi7, 1
-    maddaz.xyzw acc, vf3, vf9z          iadd        vi3, vi3, vi10
-    ftoi4.xyz   vf16, vf16              iadd        vi5, vi5, vi10
-    maddw.xyzw  vf13, vf4, vf9w         mfir.w      vf16, vi9
-    nop                                 nop
-    nop                                 sqi.xyzw    vf17, (vi12++)
-    nop                                 sqi.xyzw    vf7, (vi12++)
-    nop                                 sqi.xyzw    vf16, (vi12++)
-
-L_2878:
-    mulq.xyzw   vf14, vf12, q           lq.xyzw     vf8, 0(vi2)
-    mulq.xyzw   vf15, vf10, q           lq.xyzw     vf10, 0(vi4)
-    clipw.xyz   vf12, vf12w             nop
-    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf13w
-    madd.xyzw   vf14, vf14, vf5         iadd        vi2, vi2, vi8
-    mulax.xyzw  acc, vf1, vf8x          iadd        vi4, vi4, vi8
-    madday.xyzw acc, vf2, vf8y          isubiu      vi7, vi7, 1
-    maddaz.xyzw acc, vf3, vf8z          fcand       vi1, 0x3FFFF
-    ftoi4.xyzw  vf14, vf14              ibne        vi1, vi0, L_2A60
-    maddw.xyzw  vf12, vf4, vf8w         nop
-
-L_28C8:
-    mulq.xyzw   vf16, vf13, q           lq.xyzw     vf9, 0(vi3)
-    mulq.xyzw   vf17, vf11, q           lq.xyzw     vf11, 0(vi5)
-    clipw.xyz   vf13, vf13w             sqi.xyzw    vf15, (vi12++)
-    mula.xyzw   acc, vf18, vf6          div         q, vf0w, vf12w
-    madd.xyzw   vf16, vf16, vf5         sqi.xyzw    vf7, (vi12++)
-    mulax.xyzw  acc, vf1, vf9x          sqi.xyzw    vf14, (vi12++)
-    madday.xyzw acc, vf2, vf9y          iadd        vi3, vi3, vi10
-    maddaz.xyzw acc, vf3, vf9z          iadd        vi5, vi5, vi10
-    ftoi4.xyzw  vf16, vf16              fcand       vi1, 0x3FFFF
-    maddw.xyzw  vf13, vf4, vf9w         ibne        vi1, vi0, L_2C10
-    nop                                 sqi.xyzw    vf17, (vi12++)
-
-L_2920:
-    nop                                 sqi.xyzw    vf7, (vi12++)
-    nop                                 ibgtz       vi7, L_2878
-    nop                                 sqi.xyzw    vf16, (vi12++)
-    nop                                 ibeq        vi6, vi0, L_2A50
-    nop                                 nop
-    mulq.xyzw   vf14, vf12, q           lq.xyzw     vf8, 0(vi2)
-    mulq.xyzw   vf15, vf10, q           lq.xyzw     vf10, 0(vi4)
-    clipw.xyz   vf12, vf12w             nop
-    mula.xyzw   acc, vf18, vf6          nop
-    madd.xyzw   vf14, vf14, vf5         nop
-    mulax.xyzw  acc, vf1, vf8x          nop
-    madday.xyzw acc, vf2, vf8y          nop
-    maddaz.xyzw acc, vf3, vf8z          fcand       vi1, 0x3FFFF
-    ftoi4.xyzw  vf14, vf14              ibne        vi1, vi0, L_2DC0
-    maddw.xyzw  vf12, vf4, vf8w         nop
-
-L_2998:
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 div         q, vf0w, vf12w
-    nop                                 sqi.xyzw    vf15, (vi12++)
-    nop                                 sqi.xyzw    vf7, (vi12++)
-    nop                                 sqi.xyzw    vf14, (vi12++)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    mulq.xyzw   vf14, vf12, q           nop
-    mulq.xyzw   vf15, vf10, q           nop
-    clipw.xyz   vf12, vf12w             nop
-    mula.xyzw   acc, vf18, vf6          nop
-    madd.xyzw   vf14, vf14, vf5         nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 fcand       vi1, 0x3FFFF
-    ftoi4.xyzw  vf14, vf14              ibne        vi1, vi0, L_2F50
-    nop                                 nop
-
-L_2A38:
-    nop                                 sqi.xyzw    vf15, (vi12++)
-    nop                                 sqi.xyzw    vf7, (vi12++)
-    nop                                 sqi.xyzw    vf14, (vi12++)
-
-L_2A50:
-    nop                                 jr          vi15
-    nop                                 nop
-
-L_2A60:
-    nop                                 mfir.w      vf14, vi9
-    nop                                 fcor        vi1, 0xFEFBEF
-    nop                                 ibne        vi1, vi0, L_28C8
-    nop                                 fcor        vi1, 0xFDF7DF
-    nop                                 ibne        vi1, vi0, L_28C8
-    nop                                 fcor        vi1, 0xFF7DF7
-    nop                                 ibne        vi1, vi0, L_28C8
-    nop                                 fcor        vi1, 0xFFBEFB
-    nop                                 ibne        vi1, vi0, L_28C8
-    nop                                 fcor        vi1, 0xFFDF7D
-    nop                                 ibne        vi1, vi0, L_28C8
-    nop                                 fcor        vi1, 0xFFEFBE
-    nop                                 ibne        vi1, vi0, L_28C8
-    nop                                 nop
-    nop                                 isub        vi13, vi2, vi8
-    nop                                 isub        vi13, vi13, vi8
-    nop                                 isub        vi14, vi4, vi8
-    nop                                 isub        vi14, vi14, vi8
-    nop                                 lq.xyzw     vf22, 0(vi13)
-    nop                                 lq.xyzw     vf25, 0(vi14)
-    nop                                 isub        vi13, vi13, vi8
-    nop                                 isub        vi14, vi14, vi8
-    mulax.xyzw  acc, vf1, vf22x         lq.xyzw     vf20, 0(vi13)
-    madday.xyzw acc, vf2, vf22y         lq.xyzw     vf23, 0(vi14)
-    maddaz.xyzw acc, vf3, vf22z         isub        vi13, vi3, vi10
-    maddw.xyzw  vf31, vf4, vf22w        isub        vi13, vi13, vi10
-    mulax.xyzw  acc, vf1, vf20x         isub        vi14, vi5, vi10
-    madday.xyzw acc, vf2, vf20y         isub        vi14, vi14, vi10
-    maddaz.xyzw acc, vf3, vf20z         lq.xyzw     vf21, 0(vi13)
-    maddw.xyzw  vf29, vf4, vf20w        lq.xyzw     vf24, 0(vi14)
-    itof0.xyzw  vf26, vf7               mfir.y      vf19, vi10
-    nop                                 mfir.w      vf19, vi15
-    mulax.xyzw  acc, vf1, vf21x         mfir.x      vf19, vi9
-    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
-    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
-    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
-    nop                                 sq.xyzw     vf29, 0(vi10)
-    nop                                 sq.xyzw     vf23, 1(vi10)
-    nop                                 sq.xyzw     vf26, 2(vi10)
-    nop                                 sq.xyzw     vf30, 3(vi10)
-    nop                                 sq.xyzw     vf24, 4(vi10)
-    nop                                 sq.xyzw     vf26, 5(vi10)
-    nop                                 sq.xyzw     vf31, 6(vi10)
-    nop                                 sq.xyzw     vf25, 7(vi10)
-    nop                                 sq.xyzw     vf26, 8(vi10)
-    nop                                 b           L_30D0
-    nop                                 iaddiu      vi14, vi0, 0x57B
-    nop                                 div         q, vf0w, vf13w
-    clipw.xyz   vf30, vf30w             mtir        vi9, vf19x
-    clipw.xyz   vf31, vf31w             mtir        vi10, vf19y
-    nop                                 mtir        vi12, vf19z
-    nop                                 mtir        vi15, vf19w
-    nop                                 b           L_28C8
-    nop                                 nop
-
-L_2C10:
-    nop                                 mfir.w      vf16, vi9
-    nop                                 fcor        vi1, 0xFEFBEF
-    nop                                 ibne        vi1, vi0, L_2920
-    nop                                 fcor        vi1, 0xFDF7DF
-    nop                                 ibne        vi1, vi0, L_2920
-    nop                                 fcor        vi1, 0xFF7DF7
-    nop                                 ibne        vi1, vi0, L_2920
-    nop                                 fcor        vi1, 0xFFBEFB
-    nop                                 ibne        vi1, vi0, L_2920
-    nop                                 fcor        vi1, 0xFFDF7D
-    nop                                 ibne        vi1, vi0, L_2920
-    nop                                 fcor        vi1, 0xFFEFBE
-    nop                                 ibne        vi1, vi0, L_2920
-    nop                                 nop
-    nop                                 isub        vi13, vi3, vi10
-    nop                                 isub        vi13, vi13, vi10
-    nop                                 isub        vi14, vi5, vi10
-    nop                                 isub        vi14, vi14, vi10
-    nop                                 lq.xyzw     vf22, 0(vi13)
-    nop                                 lq.xyzw     vf25, 0(vi14)
-    nop                                 isub        vi13, vi13, vi10
-    nop                                 isub        vi14, vi14, vi10
-    mulax.xyzw  acc, vf1, vf22x         lq.xyzw     vf20, 0(vi13)
-    madday.xyzw acc, vf2, vf22y         lq.xyzw     vf23, 0(vi14)
-    maddaz.xyzw acc, vf3, vf22z         isub        vi13, vi2, vi8
-    maddw.xyzw  vf31, vf4, vf22w        isub        vi13, vi13, vi8
-    mulax.xyzw  acc, vf1, vf20x         isub        vi14, vi4, vi8
-    madday.xyzw acc, vf2, vf20y         isub        vi14, vi14, vi8
-    maddaz.xyzw acc, vf3, vf20z         lq.xyzw     vf21, 0(vi13)
-    maddw.xyzw  vf29, vf4, vf20w        lq.xyzw     vf24, 0(vi14)
-    itof0.xyzw  vf26, vf7               mfir.y      vf19, vi10
-    nop                                 mfir.w      vf19, vi15
-    mulax.xyzw  acc, vf1, vf21x         mfir.x      vf19, vi9
-    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
-    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
-    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
-    nop                                 sq.xyzw     vf29, 0(vi10)
-    nop                                 sq.xyzw     vf23, 1(vi10)
-    nop                                 sq.xyzw     vf26, 2(vi10)
-    nop                                 sq.xyzw     vf30, 3(vi10)
-    nop                                 sq.xyzw     vf24, 4(vi10)
-    nop                                 sq.xyzw     vf26, 5(vi10)
-    nop                                 sq.xyzw     vf31, 6(vi10)
-    nop                                 sq.xyzw     vf25, 7(vi10)
-    nop                                 sq.xyzw     vf26, 8(vi10)
-    nop                                 b           L_30D0
-    nop                                 iaddiu      vi14, vi0, 0x5B1
-    nop                                 div         q, vf0w, vf12w
-    clipw.xyz   vf30, vf30w             mtir        vi9, vf19x
-    clipw.xyz   vf31, vf31w             mtir        vi10, vf19y
-    nop                                 mtir        vi12, vf19z
-    nop                                 mtir        vi15, vf19w
-    nop                                 b           L_2920
-    nop                                 nop
-
-L_2DC0:
-    nop                                 mfir.w      vf14, vi9
-    nop                                 fcor        vi1, 0xFEFBEF
-    nop                                 ibne        vi1, vi0, L_2998
-    nop                                 fcor        vi1, 0xFDF7DF
-    nop                                 ibne        vi1, vi0, L_2998
-    nop                                 fcor        vi1, 0xFF7DF7
-    nop                                 ibne        vi1, vi0, L_2998
-    nop                                 fcor        vi1, 0xFFBEFB
-    nop                                 ibne        vi1, vi0, L_2998
-    nop                                 fcor        vi1, 0xFFDF7D
-    nop                                 ibne        vi1, vi0, L_2998
-    nop                                 fcor        vi1, 0xFFEFBE
-    nop                                 ibne        vi1, vi0, L_2998
-    nop                                 nop
-    nop                                 isub        vi13, vi2, vi8
-    nop                                 isub        vi14, vi4, vi8
-    nop                                 lq.xyzw     vf22, 0(vi13)
-    nop                                 lq.xyzw     vf25, 0(vi14)
-    nop                                 isub        vi13, vi13, vi8
-    nop                                 isub        vi14, vi14, vi8
-    mulax.xyzw  acc, vf1, vf22x         lq.xyzw     vf20, 0(vi13)
-    madday.xyzw acc, vf2, vf22y         lq.xyzw     vf23, 0(vi14)
-    maddaz.xyzw acc, vf3, vf22z         isub        vi13, vi3, vi10
-    maddw.xyzw  vf31, vf4, vf22w        isub        vi13, vi13, vi10
-    mulax.xyzw  acc, vf1, vf20x         isub        vi14, vi5, vi10
-    madday.xyzw acc, vf2, vf20y         isub        vi14, vi14, vi10
-    maddaz.xyzw acc, vf3, vf20z         lq.xyzw     vf21, 0(vi13)
-    maddw.xyzw  vf29, vf4, vf20w        lq.xyzw     vf24, 0(vi14)
-    itof0.xyzw  vf26, vf7               mfir.y      vf19, vi10
-    nop                                 mfir.w      vf19, vi15
-    mulax.xyzw  acc, vf1, vf21x         mfir.x      vf19, vi9
-    madday.xyzw acc, vf2, vf21y         mfir.z      vf19, vi12
-    maddaz.xyzw acc, vf3, vf21z         iaddiu      vi10, vi0, 0x13A
-    maddw.xyzw  vf30, vf4, vf21w        iaddiu      vi15, vi0, 9
-    nop                                 sq.xyzw     vf29, 0(vi10)
-    nop                                 sq.xyzw     vf23, 1(vi10)
-    nop                                 sq.xyzw     vf26, 2(vi10)
-    nop                                 sq.xyzw     vf30, 3(vi10)
-    nop                                 sq.xyzw     vf24, 4(vi10)
-    nop                                 sq.xyzw     vf26, 5(vi10)
-    nop                                 sq.xyzw     vf31, 6(vi10)
-    nop                                 sq.xyzw     vf25, 7(vi10)
-    nop                                 sq.xyzw     vf26, 8(vi10)
-    nop                                 b           L_30D0
-    nop                                 iaddiu      vi14, vi0, 0x5E5
-    .endmpg
-    .mpg
-    clipw.xyz   vf30, vf30w             mtir        vi9, vf19x
-    clipw.xyz   vf31, vf31w             mtir        vi10, vf19y
-    nop                                 mtir        vi12, vf19z
-    nop                                 b           L_2998
-    nop                                 mtir        vi15, vf19w
-
-L_2F50:
-    nop                                 mfir.w      vf14, vi9
-    nop                                 fcor        vi1, 0xFEFBEF
-    nop                                 ibne        vi1, vi0, L_2A38
-    nop                                 fcor        vi1, 0xFDF7DF
-    nop                                 ibne        vi1, vi0, L_2A38
-    nop                                 fcor        vi1, 0xFF7DF7
-    nop                                 ibne        vi1, vi0, L_2A38
-    nop                                 fcor        vi1, 0xFFBEFB
-    nop                                 ibne        vi1, vi0, L_2A38
-    nop                                 fcor        vi1, 0xFFDF7D
-    nop                                 ibne        vi1, vi0, L_2A38
-    nop                                 fcor        vi1, 0xFFEFBE
-    nop                                 ibne        vi1, vi0, L_2A38
-    nop                                 nop
-    nop                                 lq.xyzw     vf22, 0(vi2)
-    nop                                 lq.xyzw     vf25, 0(vi4)
-    nop                                 isub        vi13, vi2, vi8
-    nop                                 isub        vi14, vi4, vi8
-    mulax.xyzw  acc, vf1, vf22x         lq.xyzw     vf21, 0(vi13)
-    madday.xyzw acc, vf2, vf22y         lq.xyzw     vf24, 0(vi14)
-    maddaz.xyzw acc, vf3, vf22z         isub        vi13, vi3, vi10
-    maddw.xyzw  vf31, vf4, vf22w        isub        vi13, vi13, vi10
-    mulax.xyzw  acc, vf1, vf21x         isub        vi14, vi5, vi10
-    madday.xyzw acc, vf2, vf21y         isub        vi14, vi14, vi10
-    maddaz.xyzw acc, vf3, vf21z         lq.xyzw     vf20, 0(vi13)
-    maddw.xyzw  vf30, vf4, vf21w        lq.xyzw     vf23, 0(vi14)
-    itof0.xyzw  vf26, vf7               mfir.y      vf19, vi10
-    nop                                 mfir.w      vf19, vi15
-    mulax.xyzw  acc, vf1, vf20x         mfir.x      vf19, vi9
-    madday.xyzw acc, vf2, vf20y         mfir.z      vf19, vi12
-    maddaz.xyzw acc, vf3, vf20z         iaddiu      vi10, vi0, 0x13A
-    maddw.xyzw  vf29, vf4, vf20w        iaddiu      vi15, vi0, 9
-    nop                                 sq.xyzw     vf30, 3(vi10)
-    nop                                 sq.xyzw     vf24, 4(vi10)
-    nop                                 sq.xyzw     vf26, 5(vi10)
-    nop                                 sq.xyzw     vf29, 0(vi10)
-    nop                                 sq.xyzw     vf23, 1(vi10)
-    nop                                 sq.xyzw     vf26, 2(vi10)
-    nop                                 sq.xyzw     vf31, 6(vi10)
-    nop                                 sq.xyzw     vf25, 7(vi10)
-    nop                                 sq.xyzw     vf26, 8(vi10)
-    nop                                 b           L_30D0
-    nop                                 iaddiu      vi14, vi0, 0x615
-    clipw.xyz   vf30, vf30w             mtir        vi9, vf19x
-    clipw.xyz   vf31, vf31w             mtir        vi10, vf19y
-    nop                                 mtir        vi12, vf19z
-    nop                                 b           L_2A38
-    nop                                 mtir        vi15, vf19w
-    .endmpg
-    .mpg
-
-L_30D0:
-    nop                                 iaddiu      vi12, vi0, 0x13A
-    nop                                 iaddi       vi11, vi12, 6
-    nop                                 lq.xyzw     vf20, 0(vi11)
-    nop                                 lq.xyzw     vf21, 0(vi12)
-    nop                                 iadd        vi13, vi0, vi15
-    nop                                 iaddiu      vi10, vi0, 0x155
-    clipw.xyz   vf20, vf20w             nop
-
-L_3108:
-    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
-    nop                                 lq.xyzw     vf24, 1(vi11)
-    nop                                 lq.xyzw     vf28, 2(vi12)
-    nop                                 lq.xyzw     vf29, 2(vi11)
-    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
-    addw.z      vf23, vf20, vf20w       fcor        vi1, 0xFFF7DF
-    addw.z      vf25, vf21, vf21w       ibne        vi1, vi0, L_31E8
-    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x820
-    addz.w      vf27, vf22, vf22z       ibeq        vi1, vi0, L_31C8
-    nop                                 fcand       vi1, 0x800
-    nop                                 ibne        vi1, vi0, L_3188
-    nop                                 nop
-    nop                                 div         q, vf23z, vf27w
-    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
-    mulaw.xyzw  acc, vf20, vf0w         b           L_31A0
-    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
-
-L_3188:
-    sub.xyzw    vf29, vf29, vf28        div         q, vf25z, vf27w
-    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
-    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
-
-L_31A0:
-    msubq.xyzw  vf21, vf22, q           waitq
-    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
-    msubq.xy    vf26, vf24, q           nop
-    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
-    msubq.xyzw  vf28, vf29, q           nop
-
-L_31C8:
-    nop                                 iaddiu      vi10, vi10, 3
-    nop                                 sqi.xyzw    vf21, (vi9++)
-    nop                                 sqi.xyzw    vf26, (vi9++)
-    nop                                 sqi.xyzw    vf28, (vi9++)
-
-L_31E8:
-    nop                                 lq.xyzw     vf20, 0(vi12)
-    nop                                 lq.xyzw     vf21, 3(vi12)
-    nop                                 iaddi       vi13, vi13, -3
-    nop                                 iaddiu      vi11, vi12, 0
-    nop                                 ibne        vi13, vi0, L_3108
-    nop                                 iaddiu      vi12, vi12, 3
-    nop                                 iaddi       vi11, vi10, -3
-    nop                                 iaddiu      vi12, vi0, 0x155
-    nop                                 lq.xyzw     vf20, 0(vi11)
-    nop                                 lq.xyzw     vf21, 0(vi12)
-    nop                                 isubiu      vi13, vi10, 0x155
-    nop                                 iaddiu      vi10, vi0, 0x13A
-    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
-
-L_3250:
-    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
-    nop                                 lq.xyzw     vf24, 1(vi11)
-    nop                                 lq.xyzw     vf28, 2(vi12)
-    nop                                 lq.xyzw     vf29, 2(vi11)
-    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
-    addw.x      vf23, vf20, vf20w       fcor        vi1, 0xFFFF7D
-    addw.x      vf25, vf21, vf21w       ibne        vi1, vi0, L_3330
-    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x82
-    addx.w      vf27, vf22, vf22x       ibeq        vi1, vi0, L_3310
-    nop                                 fcand       vi1, 0x80
-    nop                                 ibne        vi1, vi0, L_32D0
-    nop                                 nop
-    nop                                 div         q, vf23x, vf27w
-    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
-    mulaw.xyzw  acc, vf20, vf0w         b           L_32E8
-    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
-
-L_32D0:
-    sub.xyzw    vf29, vf29, vf28        div         q, vf25x, vf27w
-    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
-    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
-
-L_32E8:
-    msubq.xyzw  vf21, vf22, q           waitq
-    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
-    msubq.xy    vf26, vf24, q           nop
-    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
-    msubq.xyzw  vf28, vf29, q           nop
-
-L_3310:
-    nop                                 iaddiu      vi10, vi10, 3
-    nop                                 sqi.xyzw    vf21, (vi9++)
-    nop                                 sqi.xyzw    vf26, (vi9++)
-    nop                                 sqi.xyzw    vf28, (vi9++)
-
-L_3330:
-    nop                                 lq.xyzw     vf20, 0(vi12)
-    nop                                 lq.xyzw     vf21, 3(vi12)
-    nop                                 iaddi       vi13, vi13, -3
-    nop                                 iaddiu      vi11, vi12, 0
-    nop                                 ibne        vi13, vi0, L_3250
-    nop                                 iaddiu      vi12, vi12, 3
-    nop                                 iaddi       vi11, vi10, -3
-    nop                                 iaddiu      vi12, vi0, 0x13A
-    nop                                 lq.xyzw     vf20, 0(vi11)
-    nop                                 lq.xyzw     vf21, 0(vi12)
-    nop                                 isubiu      vi13, vi10, 0x13A
-    nop                                 iaddiu      vi10, vi0, 0x155
-    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
-
-L_3398:
-    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
-    nop                                 lq.xyzw     vf24, 1(vi11)
-    nop                                 lq.xyzw     vf28, 2(vi12)
-    nop                                 lq.xyzw     vf29, 2(vi11)
-    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
-    subw.x      vf23, vf20, vf20w       fcor        vi1, 0xFFFFBE
-    subw.x      vf25, vf21, vf21w       ibne        vi1, vi0, L_3478
-    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x41
-    subx.w      vf27, vf22, vf22x       ibeq        vi1, vi0, L_3458
-    nop                                 fcand       vi1, 0x40
-    nop                                 ibne        vi1, vi0, L_3418
-    nop                                 nop
-    nop                                 div         q, vf23x, vf27w
-    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
-    mulaw.xyzw  acc, vf20, vf0w         b           L_3430
-    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
-
-L_3418:
-    sub.xyzw    vf29, vf29, vf28        div         q, vf25x, vf27w
-    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
-    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
-
-L_3430:
-    maddq.xyzw  vf21, vf22, q           waitq
-    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
-    maddq.xy    vf26, vf24, q           nop
-    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
-    maddq.xyzw  vf28, vf29, q           nop
-
-L_3458:
-    nop                                 iaddiu      vi10, vi10, 3
-    nop                                 sqi.xyzw    vf21, (vi9++)
-    nop                                 sqi.xyzw    vf26, (vi9++)
-    nop                                 sqi.xyzw    vf28, (vi9++)
-
-L_3478:
-    nop                                 lq.xyzw     vf20, 0(vi12)
-    nop                                 lq.xyzw     vf21, 3(vi12)
-    nop                                 iaddi       vi13, vi13, -3
-    nop                                 iaddiu      vi11, vi12, 0
-    nop                                 ibne        vi13, vi0, L_3398
-    nop                                 iaddiu      vi12, vi12, 3
-    nop                                 iaddi       vi11, vi10, -3
-    nop                                 iaddiu      vi12, vi0, 0x155
-    nop                                 lq.xyzw     vf20, 0(vi11)
-    nop                                 lq.xyzw     vf21, 0(vi12)
-    nop                                 isubiu      vi13, vi10, 0x155
-    nop                                 iaddiu      vi10, vi0, 0x13A
-    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
-
-L_34E0:
-    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
-    nop                                 lq.xyzw     vf24, 1(vi11)
-    nop                                 lq.xyzw     vf28, 2(vi12)
-    nop                                 lq.xyzw     vf29, 2(vi11)
-    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
-    subw.y      vf23, vf20, vf20w       fcor        vi1, 0xFFFEFB
-    subw.y      vf25, vf21, vf21w       ibne        vi1, vi0, L_35C0
-    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x104
-    suby.w      vf27, vf22, vf22y       ibeq        vi1, vi0, L_35A0
-    nop                                 fcand       vi1, 0x100
-    nop                                 ibne        vi1, vi0, L_3560
-    nop                                 nop
-    nop                                 div         q, vf23y, vf27w
-    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
-    mulaw.xyzw  acc, vf20, vf0w         b           L_3578
-    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
-
-L_3560:
-    sub.xyzw    vf29, vf29, vf28        div         q, vf25y, vf27w
-    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
-    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
-
-L_3578:
-    maddq.xyzw  vf21, vf22, q           waitq
-    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
-    maddq.xy    vf26, vf24, q           nop
-    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
-    maddq.xyzw  vf28, vf29, q           nop
-
-L_35A0:
-    nop                                 iaddiu      vi10, vi10, 3
-    nop                                 sqi.xyzw    vf21, (vi9++)
-    nop                                 sqi.xyzw    vf26, (vi9++)
-    nop                                 sqi.xyzw    vf28, (vi9++)
-
-L_35C0:
-    nop                                 lq.xyzw     vf20, 0(vi12)
-    nop                                 lq.xyzw     vf21, 3(vi12)
-    nop                                 iaddi       vi13, vi13, -3
-    nop                                 iaddiu      vi11, vi12, 0
-    nop                                 ibne        vi13, vi0, L_34E0
-    nop                                 iaddiu      vi12, vi12, 3
-    nop                                 iaddi       vi11, vi10, -3
-    nop                                 iaddiu      vi12, vi0, 0x13A
-    nop                                 lq.xyzw     vf20, 0(vi11)
-    nop                                 lq.xyzw     vf21, 0(vi12)
-    nop                                 isubiu      vi13, vi10, 0x13A
-    nop                                 iaddiu      vi10, vi0, 0x155
-    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
-
-L_3628:
-    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
-    nop                                 lq.xyzw     vf24, 1(vi11)
-    nop                                 lq.xyzw     vf28, 2(vi12)
-    nop                                 lq.xyzw     vf29, 2(vi11)
-    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
-    addw.y      vf23, vf20, vf20w       fcor        vi1, 0xFFFDF7
-    addw.y      vf25, vf21, vf21w       ibne        vi1, vi0, L_3708
-    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x208
-    addy.w      vf27, vf22, vf22y       ibeq        vi1, vi0, L_36E8
-    nop                                 fcand       vi1, 0x200
-    nop                                 ibne        vi1, vi0, L_36A8
-    nop                                 nop
-    nop                                 div         q, vf23y, vf27w
-    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
-    mulaw.xyzw  acc, vf20, vf0w         b           L_36C0
-    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
-
-L_36A8:
-    sub.xyzw    vf29, vf29, vf28        div         q, vf25y, vf27w
-    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
-    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
-
-L_36C0:
-    msubq.xyzw  vf21, vf22, q           waitq
-    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
-    msubq.xy    vf26, vf24, q           nop
-    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
-    msubq.xyzw  vf28, vf29, q           nop
-
-L_36E8:
-    nop                                 iaddiu      vi10, vi10, 3
-    nop                                 sqi.xyzw    vf21, (vi9++)
-    nop                                 sqi.xyzw    vf26, (vi9++)
-    nop                                 sqi.xyzw    vf28, (vi9++)
-
-L_3708:
-    nop                                 lq.xyzw     vf20, 0(vi12)
-    nop                                 lq.xyzw     vf21, 3(vi12)
-    nop                                 iaddi       vi13, vi13, -3
-    nop                                 iaddiu      vi11, vi12, 0
-    nop                                 ibne        vi13, vi0, L_3628
-    nop                                 iaddiu      vi12, vi12, 3
-    nop                                 iaddi       vi11, vi10, -3
-    nop                                 iaddiu      vi12, vi0, 0x155
-    nop                                 lq.xyzw     vf20, 0(vi11)
-    nop                                 lq.xyzw     vf21, 0(vi12)
-    nop                                 isubiu      vi13, vi10, 0x155
-    nop                                 iaddiu      vi10, vi0, 0x13A
-    clipw.xyz   vf20, vf20w             ibeq        vi13, vi0, L_39D8
-
-L_3770:
-    clipw.xyz   vf21, vf21w             lq.xyzw     vf26, 1(vi12)
-    nop                                 lq.xyzw     vf24, 1(vi11)
-    nop                                 lq.xyzw     vf28, 2(vi12)
-    nop                                 lq.xyzw     vf29, 2(vi11)
-    sub.xyzw    vf22, vf20, vf21        iaddiu      vi9, vi10, 0
-    subw.z      vf23, vf20, vf20w       fcor        vi1, 0xFFFBEF
-    subw.z      vf25, vf21, vf21w       ibne        vi1, vi0, L_3850
-    mul.zw      vf26, vf18, vf18        fcand       vi1, 0x410
-    subz.w      vf27, vf22, vf22z       ibeq        vi1, vi0, L_3830
-    nop                                 fcand       vi1, 0x400
-    nop                                 ibne        vi1, vi0, L_37F0
-    nop                                 nop
-    nop                                 div         q, vf23z, vf27w
-    sub.xyzw    vf29, vf29, vf28        lq.xyzw     vf28, 2(vi11)
-    mulaw.xyzw  acc, vf20, vf0w         b           L_3808
-    sub.xy      vf24, vf24, vf26        lq.xyzw     vf26, 1(vi11)
-
-L_37F0:
-    sub.xyzw    vf29, vf29, vf28        div         q, vf25z, vf27w
-    sub.xy      vf24, vf24, vf26        sq.xyzw     vf21, 3(vi10)
-    mulaw.xyzw  acc, vf21, vf0w         iaddiu      vi10, vi10, 3
-
-L_3808:
-    maddq.xyzw  vf21, vf22, q           waitq
-    mulaw.xyzw  acc, vf26, vf0w         sq.xyzw     vf26, 1(vi10)
-    maddq.xy    vf26, vf24, q           nop
-    mulaw.xyzw  acc, vf28, vf0w         sq.xyzw     vf28, 2(vi10)
-    maddq.xyzw  vf28, vf29, q           nop
-
-L_3830:
-    nop                                 iaddiu      vi10, vi10, 3
-    nop                                 sqi.xyzw    vf21, (vi9++)
-    nop                                 sqi.xyzw    vf26, (vi9++)
-    nop                                 sqi.xyzw    vf28, (vi9++)
-
-L_3850:
-    nop                                 lq.xyzw     vf20, 0(vi12)
-    nop                                 lq.xyzw     vf21, 3(vi12)
-    nop                                 iaddi       vi13, vi13, -3
-    nop                                 iaddiu      vi11, vi12, 0
-    nop                                 ibne        vi13, vi0, L_3770
-    nop                                 iaddiu      vi12, vi12, 3
-    .endmpg
-    .mpg
-    nop                                 ilw.x       vi9, 0x139(vi0)
-    nop                                 isubiu      vi11, vi10, 0x13A
-    nop                                 ibeq        vi11, vi0, L_39D8
-    nop                                 nop
-    nop                                 isubiu      vi13, vi9, 0x2D4
-    nop                                 nop
-    nop                                 ibeq        vi13, vi0, L_38D8
-    nop                                 nop
-    nop                                 iaddiu      vi13, vi0, 0x2D4
-    nop                                 b           L_38E8
-    nop                                 isw.x       vi13, 0x139(vi0)
-
-L_38D8:
-    nop                                 iaddiu      vi13, vi0, 0x2F0
-    nop                                 isw.x       vi13, 0x139(vi0)
-
-L_38E8:
-    nop                                 iaddiu      vi11, vi0, 0x13A
-    nop                                 iaddiu      vi9, vi13, 1
-    nop                                 lq.xyzw     vf20, 0(vi11)
-    nop                                 lq.xyzw     vf21, 1(vi11)
-    nop                                 lq.xyzw     vf28, 2(vi11)
-    nop                                 lq.xyzw     vf22, 3(vi11)
-    nop                                 div         q, vf0w, vf20w
-    nop                                 nop
-    ftoi0.xyzw  vf29, vf28              nop
-    mulq.xyzw   vf23, vf20, q           waitq
-    mulq.xyzw   vf24, vf21, q           iaddiu      vi12, vi0, 0
-
-L_3940:
-    mula.xyzw   acc, vf18, vf6          lq.xyzw     vf21, 4(vi11)
-    madd.xyzw   vf25, vf23, vf5         div         q, vf0w, vf22w
-    nop                                 lq.xyzw     vf28, 5(vi11)
-    nop                                 move.xyzw   vf20, vf22
-    nop                                 iaddiu      vi11, vi11, 3
-    nop                                 lq.xyzw     vf22, 3(vi11)
-    ftoi4.xyzw  vf26, vf25              iaddiu      vi12, vi12, 1
-    nop                                 sqi.xyzw    vf24, (vi9++)
-    ftoi0.xyzw  vf29, vf28              sqi.xyzw    vf29, (vi9++)
-    mulq.xyzw   vf23, vf20, q           ibne        vi11, vi10, L_3940
-    mulq.xyzw   vf24, vf21, q           sqi.xyzw    vf26, (vi9++)
-    nop                                 iaddiu      vi11, vi0, 0x7FFF
-    nop                                 iaddiu      vi11, vi11, 1
-    nop                                 ior         vi11, vi12, vi11
-    nop                                 isw.x       vi11, 0(vi13)
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 xgkick      vi13
-
-L_39D8:
-    nop                                 jr          vi14
-    nop                                 nop
-    .endmpg
+    .include "patchclip.vu"
     .enddma

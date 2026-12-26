@@ -75,15 +75,19 @@ gVu1Shader8Program:
     .vif    offset, 0x16A
     .mpg    0x0
 
-    .equ    CH_PROJECTION, 0
-    .equ    CH_SCALE, 4
-    .equ    CH_OFFSET, 5
-    .equ    CH_LAST_FAN, 6
-    .equ    CH_LIGHTS, 7
-    .equ    CH_LIGHT_COLOURS, 0xA
-    .equ    CH_BONES, 0xE       ; 25 of 4 rows
-    .equ    CH_BONE_LIGHTS, 0x72 ; 25 of 3 rows
-    .equ    CH_OUT, 0xB5        ; from the batch's buffer to its packet
+    .equ    PROJECTION, 0
+    .equ    SCREEN_SCALE, 4
+    .equ    SCREEN_OFFSET, 5
+    .equ    LAST_FAN, 6
+    .equ    LIGHTS, 7
+    .equ    LIGHT_COLOURS, 0xA
+    .equ    BONES, 0xE       ; 25 of 4 rows
+    .equ    BONE_LIGHTS, 0x72 ; 25 of 3 rows
+    .equ    POLYGON_A, 0x392
+    .equ    POLYGON_B, 0x3AD
+    .equ    FAN_A, 0x3C8
+    .equ    FAN_B, 0x3E4
+    .equ    OUT, 0xB5        ; from the batch's buffer to its packet
 
     ; Send the leading packets, light the vertices, then project them strip by strip.
     .entry  Vu1DrawRigid
@@ -98,7 +102,7 @@ Vu1DrawRigid:
     nop                                          ilw.y       vi4, 1(batch)               ; vi4 = Net[b]
     nop                                          ilw.z       vi11, 1(batch)              ; for light_rigid: Light[b]
     nop                                          ilw.w       vi12, 1(batch)              ; and the number of vertices
-    nop                                          iaddiu      packet, batch, CH_OUT
+    nop                                          iaddiu      packet, batch, OUT
     nop                                          iaddiu      vi14, packet, 2
     nop                                          iadd        vi13, batch, strips_left    ; the first vertex, less 2 rows
     nop                                          bal         vi15, light_rigid
@@ -125,8 +129,8 @@ Vu1DrawRigid:
     sub.xyzw    ones, ones, ones                 lqi.xyzw    net1, (vi4++)
     nop                                          lqi.xyzw    net2, (vi4++)
     nop                                          lqi.xyzw    net3, (vi4++)
-    nop                                          lq.xyzw     scale, CH_SCALE(vi0)
-    addw.xyzw   ones, ones, vf0w                 lq.xyzw     offset, CH_OFFSET(vi0)
+    nop                                          lq.xyzw     scale, SCREEN_SCALE(vi0)
+    addw.xyzw   ones, ones, vf0w                 lq.xyzw     offset, SCREEN_OFFSET(vi0)
 
     .reg vertex, vi4
     nop                                          iadd        vertex, batch, strips_left
@@ -305,10 +309,10 @@ light_rigid:
     itof15.xyzw vf4, vf4                         lq.xyzw     lights_y, 1(bone_light)
     itof15.xyzw vf5, vf5                         lq.xyzw     lights_z, 2(bone_light)
     itof15.xyzw vf6, vf6                         loi         255.0
-    nop                                          lq.xyzw     light_colour0, CH_LIGHT_COLOURS(vi0)
-    mulax.xyz   acc, lights_x, vf4x              lq.xyzw     light_colour1, CH_LIGHT_COLOURS+1(vi0)
-    madday.xyz  acc, lights_y, vf4y              lq.xyzw     light_colour2, CH_LIGHT_COLOURS+2(vi0)
-    maddz.xyz   vf7, lights_z, vf4z              lq.xyzw     ambient, CH_LIGHT_COLOURS+3(vi0)
+    nop                                          lq.xyzw     light_colour0, LIGHT_COLOURS(vi0)
+    mulax.xyz   acc, lights_x, vf4x              lq.xyzw     light_colour1, LIGHT_COLOURS+1(vi0)
+    madday.xyz  acc, lights_y, vf4y              lq.xyzw     light_colour2, LIGHT_COLOURS+2(vi0)
+    maddz.xyz   vf7, lights_z, vf4z              lq.xyzw     ambient, LIGHT_COLOURS+3(vi0)
     mulax.xyz   acc, lights_x, vf5x              nop
     madday.xyz  acc, lights_y, vf5y              nop
     maddz.xyz   vf8, lights_z, vf5z              nop
@@ -355,10 +359,10 @@ Vu1DrawSkinned:
     nop                                          xtop        buffer
     nop                                          ilw.x       bones_left, 1(buffer)
     nop                                          iaddiu      bone, buffer, 2
-    nop                                          lq.xyzw     light_colour0, CH_LIGHT_COLOURS(vi0)
-    nop                                          lq.xyzw     light_colour1, CH_LIGHT_COLOURS+1(vi0)
-    nop                                          lq.xyzw     light_colour2, CH_LIGHT_COLOURS+2(vi0)
-    nop                                          lq.xyzw     ambient, CH_LIGHT_COLOURS+3(vi0)
+    nop                                          lq.xyzw     light_colour0, LIGHT_COLOURS(vi0)
+    nop                                          lq.xyzw     light_colour1, LIGHT_COLOURS+1(vi0)
+    nop                                          lq.xyzw     light_colour2, LIGHT_COLOURS+2(vi0)
+    nop                                          lq.xyzw     ambient, LIGHT_COLOURS+3(vi0)
     nop                                          iadd        read, bone, bones_left
     nop                                          iadd        put, bone, bones_left
     nop                                          iadd        points, bone, bones_left
@@ -557,7 +561,7 @@ skin_strips:
     .reg packet, vi12
     .reg write, vi8
     sub.xyzw    vf18, vf18, vf18                 ilw.y       strips_left, 1(buffer)
-    nop                                          iaddiu      packet, buffer, CH_OUT
+    nop                                          iaddiu      packet, buffer, OUT
     nop                                          iaddiu      write, packet, 1
     nop                                          lq.xyzw     vf20, 0(buffer)
 
@@ -585,8 +589,8 @@ skin_strips:
     nop                                          iadd        vi7, blended, vi7
     nop                                          lq.xyzw     clip0, 0(vi6)
     nop                                          lq.xyzw     clip1, 0(vi7)
-    nop                                          lq.xyzw     scale, CH_SCALE(vi0)
-    nop                                          lq.xyzw     offset, CH_OFFSET(vi0)
+    nop                                          lq.xyzw     scale, SCREEN_SCALE(vi0)
+    nop                                          lq.xyzw     offset, SCREEN_OFFSET(vi0)
     nop                                          div         q, vf0w, clip0.w
     nop                                          ilw.y       vi6, 0(vertex)
     nop                                          lq.xyzw     uv, 1(vertex)
@@ -1100,7 +1104,7 @@ ch_far_next:
     nop                                          nop
     nop                                          ibeq        polygon_rows, vi0, character_clip_done
     nop                                          nop
-    nop                                          ilw.x       vi9, CH_LAST_FAN(vi0)
+    nop                                          ilw.x       vi9, LAST_FAN(vi0)
     nop                                          nop
     nop                                          nop
     nop                                          nop
@@ -1110,11 +1114,11 @@ ch_far_next:
     nop                                          nop
     nop                                          iaddiu      fan, vi0, FAN_A
     nop                                          b           send_character_fan
-    nop                                          isw.x       fan, CH_LAST_FAN(vi0)
+    nop                                          isw.x       fan, LAST_FAN(vi0)
 
 character_use_fan_b:
     nop                                          iaddiu      fan, vi0, FAN_B
-    nop                                          isw.x       fan, CH_LAST_FAN(vi0)
+    nop                                          isw.x       fan, LAST_FAN(vi0)
 
 send_character_fan:
     .reg corner, vi10
@@ -1197,11 +1201,11 @@ Vu1SetupBones:
     .reg put, vi3
     .reg left, vi1
     nop                                          iaddiu      bones_left, vi0, 0x19
-    nop                                          iaddiu      bones, vi0, CH_BONES
-    nop                                          iaddiu      put, vi0, CH_BONE_LIGHTS
+    nop                                          iaddiu      bones, vi0, BONES
+    nop                                          iaddiu      put, vi0, BONE_LIGHTS
 
 bone_lights:
-    nop                                          iaddiu      left, vi0, CH_LIGHTS
+    nop                                          iaddiu      left, vi0, LIGHTS
     nop                                          bal         vi15, turn_lights
     nop                                          iaddi       bones_left, bones_left, -1
     nop                                          ibgtz       bones_left, bone_lights
@@ -1211,8 +1215,8 @@ bone_lights:
     .entry  Vu1SetupShadowBones
 Vu1SetupShadowBones:
     nop                                          iaddiu      bones_left, vi0, 0x19
-    nop                                          iaddiu      bones, vi0, CH_BONES
-    nop                                          iaddiu      put, vi0, CH_BONES
+    nop                                          iaddiu      bones, vi0, BONES
+    nop                                          iaddiu      put, vi0, BONES
 
 bone_net:
     nop                                          iaddiu      left, vi0, 0
@@ -1301,13 +1305,13 @@ Vu1DrawRigidShadow:
     nop                                          xtop        batch
     nop                                          ilw.x       strips_left, 1(batch)
     nop                                          ilw.y       vi4, 1(batch)
-    nop                                          iaddiu      packet, batch, CH_OUT
+    nop                                          iaddiu      packet, batch, OUT
     nop                                          lqi.xyzw    net0, (vi4++)
     sub.xyzw    vf18, vf18, vf18                 lqi.xyzw    net1, (vi4++)
     nop                                          lqi.xyzw    net2, (vi4++)
     nop                                          lqi.xyzw    net3, (vi4++)
-    nop                                          lq.xyzw     scale, CH_SCALE(vi0)
-    addw.xyzw   vf18, vf18, vf0w                 lq.xyzw     offset, CH_OFFSET(vi0)
+    nop                                          lq.xyzw     scale, SCREEN_SCALE(vi0)
+    addw.xyzw   vf18, vf18, vf0w                 lq.xyzw     offset, SCREEN_OFFSET(vi0)
 
     .reg vertex, vi4
     nop                                          iadd        vertex, batch, strips_left
@@ -1529,7 +1533,7 @@ skin_shadow_strips:
     .reg packet, vi12
     .reg write, vi8
     sub.xyzw    vf18, vf18, vf18                 ilw.y       strips_left, 1(buffer)
-    nop                                          iaddiu      packet, buffer, CH_OUT
+    nop                                          iaddiu      packet, buffer, OUT
     nop                                          iaddiu      write, packet, 1
     nop                                          lq.xyzw     vf20, 0(buffer)
 
@@ -1553,8 +1557,8 @@ skin_shadow_strips:
     nop                                          lq.xyzw     clip0, 0(vi6)
     nop                                          iadd        vi7, blended, vi7
     nop                                          lq.xyzw     clip1, 0(vi7)
-    nop                                          lq.xyzw     scale, CH_SCALE(vi0)
-    nop                                          lq.xyzw     offset, CH_OFFSET(vi0)
+    nop                                          lq.xyzw     scale, SCREEN_SCALE(vi0)
+    nop                                          lq.xyzw     offset, SCREEN_OFFSET(vi0)
     nop                                          iaddiu      vertex, vertex, 1
     nop                                          iadd        strip_end, vertex, strip_end
     nop                                          iaddi       no_draw, vi0, -1

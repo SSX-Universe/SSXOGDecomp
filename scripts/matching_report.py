@@ -59,7 +59,7 @@ def vu_programs():
     main = os.path.join(ROOT, "src", "render", "vu", "vutext.vu")
     size = len(vuasm.assemble_file(main).data)
     programs = [p for p in sorted(glob.glob(os.path.join(os.path.dirname(main), "*.vu")))
-                if re.search(r"^\s*\.mpg", open(p, encoding="utf-8").read(), re.M)]
+                if re.search(r"^\s*\.dma[\s\S]*^\s*\.mpg", open(p, encoding="utf-8").read(), re.M)]
     listings = [p for p in programs if open(p, encoding="utf-8").readline().startswith("; A listing")]
     return (f"| Vector unit programs | {size:,} of 54,944 bytes of `.vutext` from source (`src/render/vu`); "
             f"{len(programs) - len(listings)} of {len(programs)} programs annotated |")

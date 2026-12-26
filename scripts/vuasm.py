@@ -31,6 +31,8 @@ sets the I flag. Nothing is scheduled or reordered: the source is what runs, `no
     .if a == b / .else / .endif         also != < >, for one source with several builds
     .macro name a, b / .endm            \\a in the body stands for the argument; \\@ is a number of its own for each use
 
+    Names of registers and numbers, macros and micro memory labels last until .enddma: each program has its own.
+
     .dma   ret              a DMA tag (cnt, next, ref, refs, refe, call, ret, end), up to .enddma, which counts the
       ...                   quadwords and fills up the last one
     .enddma
@@ -857,7 +859,10 @@ class Assembler:
             else:
                 left.append((name, kind, where))
         self.wanted = left
+        # What a program named ends with it, so that programs may use the same names.
         self.micro_labels = {}
+        self.names = Names()
+        self.macros = {}
         self.next_micro = 0
 
     def finish(self):

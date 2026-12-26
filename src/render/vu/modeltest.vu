@@ -1,3 +1,9 @@
+; Data for VU1, and nothing in the executable refers to it: the constants of a frame and a batch of vertices with its matrix
+; and lights, most likely a test scene for an older model program. It isn't the input of the one in model.vu: rows 0 to 5
+; are the same (a clip matrix, Scale, Offset), but the lights and what follows them lie a row further on, and the batch has a
+; row (0, 0, 0, 1) between the lights' directions and colours that model.vu's program doesn't expect. SSX Tricky has the same
+; bytes.
+
     .global D_00273C20
 D_00273C20:
     .dma    cnt

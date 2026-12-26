@@ -1,0 +1,183 @@
+; The patch programs' evaluation of a grid of GRID by GRID points, shared by all four (patchgrid.vu has the memory rows and
+; the formulas; GRID and INPUT as there).
+
+    ; Subroutine: the texture's part of a point, u and v each as start and slope.
+    ; In: vi1 = the input, vi2 = GRID, vi3 and vi4 = the powers of a and of b; returns to vi15.
+    ; U_LINES[a] = (u's slope along b, -, -, u at b = 0);  V_LINES[b] = (-, v's slope along a, -, v at a = 0)
+    .reg    uv00, vf5
+    .reg    uv01, vf6                    ; a = 0, b = 1
+    .reg    uv10, vf7                    ; a = 1, b = 0
+    .reg    uv11, vf8
+    .reg    a_powers, vf3
+    .reg    b_powers, vf4
+    .reg    u_change, vf10               ; w: uv10 - uv00, x: uv11 - uv01
+    .reg    v_change, vf12               ; w: uv01 - uv00, y: uv11 - uv10
+    .reg    u_line, vf11
+    .reg    v_line, vf13
+    .reg    u_step, vf14                 ; u_change * a
+    .reg    v_step, vf15                 ; v_change * b
+    .reg    u_start, vf16                ; w: uv00, x: uv01 - uv00
+    .reg    v_start, vf17                ; w: uv00, y: uv10 - uv00
+    .reg    ones, vf18
+    .reg    lines_left, vi2
+    .reg    u_out, vi5
+    .reg    v_out, vi6
+texture_lines:
+    sub.xyzw    ones, ones, ones                 lq.xyzw     uv00, INPUT+1(vi1)
+    sub.xyzw    u_step, u_step, u_step           lq.xyzw     uv10, INPUT+3(vi1)
+    sub.xyzw    v_step, v_step, v_step           lq.xyzw     uv01, INPUT+2(vi1)
+    nop                                          lq.xyzw     uv11, INPUT+4(vi1)
+    addw.xyzw   ones, ones, vf0w                 nop
+    sub.x       vf1, uv10, uv00                  nop
+    sub.y       vf2, uv01, uv00                  nop
+    sub.x       u_change, uv11, uv01             iaddiu      u_out, vi0, U_LINES
+    sub.y       v_change, uv11, uv10             iaddiu      v_out, vi0, V_LINES
+    mulx.w      u_change, vf0, vf1x              nop
+    muly.w      v_change, vf0, vf2y              nop
+    mulx.w      u_start, vf0, uv00.x             lqi.xyzw    a_powers, (vi3++)
+    muly.w      v_start, vf0, uv00.y             lqi.xyzw    b_powers, (vi4++)
+    sub.xyzw    u_line, u_line, u_line           nop
+    sub.xyzw    v_line, v_line, v_line           nop
+    subw.x      u_start, uv01, u_start.w         nop
+    subw.y      v_start, uv10, v_start.w         nop
+    mulz.w      u_step, u_change, a_powers.z     nop
+    mulz.x      u_step, u_change, a_powers.z     nop
+    mulz.w      v_step, v_change, b_powers.z     nop
+    mulz.y      v_step, v_change, b_powers.z     nop
+    nop                                          nop
+texture_lines_loop:
+    addw.w      u_line, u_start, u_step.w        lqi.xyzw    a_powers, (vi3++)
+    addw.w      v_line, v_start, v_step.w        lqi.xyzw    b_powers, (vi4++)
+    subaw.x     acc, u_step, u_step.w            iaddi       lines_left, lines_left, -1
+    madd.x      u_line, ones, u_start            nop
+    subaw.y     acc, v_step, v_step.w            nop
+    madd.y      v_line, ones, v_start            nop
+    mulz.w      u_step, u_change, a_powers.z     nop
+    mulz.w      v_step, v_change, b_powers.z     sqi.xyzw    u_line, (u_out++)
+    mulz.x      u_step, u_change, a_powers.z     ibgtz       lines_left, texture_lines_loop
+    mulz.y      v_step, v_change, b_powers.z     sqi.xyzw    v_line, (v_out++)
+    nop                                          jr          vi15
+    nop                                          nop
+    .endmpg
+
+    .mpg
+    ; Subroutine: the points, with b running fastest.
+    ; In: vi1 = the input, vi2 and vi3 = the powers of a and of b, vi4 = GRID; returns to vi15.
+    ; Out: POINTS (position, 1), UVS (u, v, 1, 1), COORDS (light map x, y, 1, 1)
+    .reg    a_powers, vf7
+    .reg    b_even, vf8                  ; the powers of b, for the points 0, 2, 4 ...
+    .reg    b_odd, vf9                   ; for the points 1, 3, 5 ...
+    .reg    zeros, vf1
+    .reg    u_line, vf2
+    .reg    v_even, vf3
+    .reg    v_odd, vf4
+    .reg    uv_even, vf5
+    .reg    uv_odd, vf6
+    .reg    point_even, vf10
+    .reg    point_odd, vf11
+    .reg    map_even, vf21
+    .reg    map_odd, vf22
+    .reg    map_start, vf20              ; after the two last matrices' rows went through the same register
+    .reg    curve_b3, vf28               ; the curve along b at this a: P(b) = curve_b3 * b^3 + curve_b2 * b^2 + ...
+    .reg    curve_b2, vf29
+    .reg    curve_b1, vf30
+    .reg    curve_b0, vf31
+    .reg    rows_left, vi4
+    .reg    v_lines, vi5
+    .reg    u_lines, vi6
+    .reg    b_table, vi7
+    .reg    map_grid, vi8
+    .reg    points_out, vi9
+    .reg    uvs_out, vi10
+    .reg    coords_out, vi11
+
+    ; The end of an even point, an odd one, and the start of the next even one.
+    .macro  two_points
+    addaw.x     acc, zeros, u_line.w             lqi.xyzw    b_even, (b_table++)
+    maddz.x     uv_odd, u_line, b_odd.z          lqi.xyzw    v_even, (v_lines++)
+    addaw.y     acc, zeros, v_odd.w              lqi.xyzw    map_even, (map_grid++)
+    maddz.y     uv_odd, v_odd, a_powers.z        nop
+    add.xy      map_odd, map_start, map_odd      nop
+    mulax.xyz   acc, curve_b3, b_even.x          nop
+    madday.xyz  acc, curve_b2, b_even.y          sqi.xyzw    point_odd, (points_out++)
+    maddaz.xyz  acc, curve_b1, b_even.z          sqi.xyzw    uv_odd, (uvs_out++)
+    maddw.xyz   point_even, curve_b0, b_even.w   sqi.xyzw    map_odd, (coords_out++)
+    addaw.x     acc, zeros, u_line.w             lqi.xyzw    b_odd, (b_table++)
+    maddz.x     uv_even, u_line, b_even.z        lqi.xyzw    v_odd, (v_lines++)
+    addaw.y     acc, zeros, v_even.w             lqi.xyzw    map_odd, (map_grid++)
+    maddz.y     uv_even, v_even, a_powers.z      nop
+    add.xy      map_even, map_start, map_even    nop
+    mulax.xyz   acc, curve_b3, b_odd.x           nop
+    madday.xyz  acc, curve_b2, b_odd.y           sqi.xyzw    point_even, (points_out++)
+    maddaz.xyz  acc, curve_b1, b_odd.z           sqi.xyzw    uv_even, (uvs_out++)
+    maddw.xyz   point_odd, curve_b0, b_odd.w     sqi.xyzw    map_even, (coords_out++)
+    .endm
+
+grid_points:
+    nop                                          lqi.xyzw    a_powers, (vi2++)
+    sub.xyzw    uv_even, vf0, vf0                lq.xyzw     vf12, INPUT+5(vi1)
+    sub.xyzw    uv_odd, vf0, vf0                 lq.xyzw     vf13, INPUT+6(vi1)
+    nop                                          lq.xyzw     vf14, INPUT+7(vi1)
+    nop                                          lq.xyzw     vf15, INPUT+8(vi1)
+    mul.w       point_even, vf0, vf0             lq.xyzw     vf16, INPUT+9(vi1)
+    mul.w       point_odd, vf0, vf0              lq.xyzw     vf17, INPUT+0xA(vi1)
+    addw.zw     uv_even, uv_even, vf0w           lq.xyzw     vf18, INPUT+0xB(vi1)
+    addw.zw     uv_odd, uv_odd, vf0w             lq.xyzw     vf19, INPUT+0xC(vi1)
+    sub.xyzw    zeros, vf0, vf0                  iaddiu      u_lines, vi0, U_LINES
+    nop                                          iaddiu      map_grid, vi0, MAP_GRID
+    nop                                          iaddiu      points_out, vi0, POINTS
+    nop                                          iaddiu      uvs_out, vi0, UVS
+    nop                                          iaddiu      coords_out, vi0, COORDS
+grid_points_loop:
+    mulax.xyzw  acc, vf12, a_powers.x            lq.xyzw     vf20, INPUT+0xD(vi1)
+    madday.xyzw acc, vf13, a_powers.y            lq.xyzw     vf21, INPUT+0xE(vi1)
+    maddaz.xyzw acc, vf14, a_powers.z            lq.xyzw     vf22, INPUT+0xF(vi1)
+    maddw.xyzw  curve_b3, vf15, a_powers.w       iaddiu      v_lines, vi0, V_LINES
+    mulax.xyzw  acc, vf16, a_powers.x            lq.xyzw     vf23, INPUT+0x10(vi1)
+    madday.xyzw acc, vf17, a_powers.y            lq.xyzw     vf24, INPUT+0x11(vi1)
+    maddaz.xyzw acc, vf18, a_powers.z            lq.xyzw     vf25, INPUT+0x12(vi1)
+    maddw.xyzw  curve_b2, vf19, a_powers.w       lq.xyzw     vf26, INPUT+0x13(vi1)
+    mulax.xyzw  acc, vf20, a_powers.x            lq.xyzw     vf27, INPUT+0x14(vi1)
+    madday.xyzw acc, vf21, a_powers.y            lqi.xyzw    u_line, (u_lines++)
+    maddaz.xyzw acc, vf22, a_powers.z            iadd        b_table, vi0, vi3
+    maddw.xyzw  curve_b1, vf23, a_powers.w       lqi.xyzw    b_even, (b_table++)
+    mulax.xyzw  acc, vf24, a_powers.x            lqi.xyzw    v_even, (v_lines++)
+    madday.xyzw acc, vf25, a_powers.y            isubiu      rows_left, rows_left, 1
+    maddaz.xyzw acc, vf26, a_powers.z            lq.xyzw     map_start, INPUT(vi1)
+    maddw.xyzw  curve_b0, vf27, a_powers.w       lqi.xyzw    map_even, (map_grid++)
+    mulax.xyz   acc, curve_b3, b_even.x          nop
+    madday.xyz  acc, curve_b2, b_even.y          nop
+    maddaz.xyz  acc, curve_b1, b_even.z          nop
+    maddw.xyz   point_even, curve_b0, b_even.w   nop
+    addaw.x     acc, zeros, u_line.w             lqi.xyzw    b_odd, (b_table++)
+    maddz.x     uv_even, u_line, b_even.z        lqi.xyzw    v_odd, (v_lines++)
+    addaw.y     acc, zeros, v_even.w             lqi.xyzw    map_odd, (map_grid++)
+    maddz.y     uv_even, v_even, a_powers.z      nop
+    add.xy      map_even, map_start, map_even    nop
+    mulax.xyz   acc, curve_b3, b_odd.x           nop
+    madday.xyz  acc, curve_b2, b_odd.y           sqi.xyzw    point_even, (points_out++)
+    maddaz.xyz  acc, curve_b1, b_odd.z           sqi.xyzw    uv_even, (uvs_out++)
+    maddw.xyz   point_odd, curve_b0, b_odd.w     sqi.xyzw    map_even, (coords_out++)
+    two_points
+    .if     GRID > 4
+    two_points
+    .endif
+    .if     GRID > 6
+    two_points
+    .endif
+    addaw.x     acc, zeros, u_line.w             nop
+    maddz.x     uv_odd, u_line, b_odd.z          nop
+    addaw.y     acc, zeros, v_odd.w              nop
+    maddz.y     uv_odd, v_odd, a_powers.z        nop
+    .if     GRID < 8
+    add.xy      map_odd, map_start, map_odd      lqi.xyzw    a_powers, (vi2++)
+    .else
+    add.xy      map_odd, map_start, map_odd      nop
+    nop                                          lqi.xyzw    a_powers, (vi2++)
+    .endif
+    nop                                          sqi.xyzw    point_odd, (points_out++)
+    nop                                          sqi.xyzw    uv_odd, (uvs_out++)
+    nop                                          ibgtz       rows_left, grid_points_loop
+    nop                                          sqi.xyzw    map_odd, (coords_out++)
+    nop                                          jr          vi15
+    nop                                          nop

@@ -1,3 +1,6 @@
+; Constants of the VU0 program: t^3, t^2, t, 1 for t = 0, 1/9 ... 1, for rows 0x10 to 0x19, where Vu0TessellatePatch reads
+; them (vu0.vu). uploadVu0GameProgram sends them.
+
     .global gVu0PatchSteps
 gVu0PatchSteps:
     .dma    cnt
