@@ -1885,23 +1885,23 @@ void cFE3DCharCustScreen::addScreenEntries()
     addRankingObjects();
     ASSERT(!UnknownB90);
     cFE3DBoardObject* board = new ("3DCharObj", 0x10) cFE3DBoardObject(this, static_cast<char>(UnknownB3C->Unknown46C));
-    board->Unknown2C8 = kTrue;
     UnknownB90 = board;
+    board->Unknown2C8 = kTrue;
     int rider = gGameData.getRiderId(UnknownB3C->Unknown46C);
     UnknownBD4.WideLabel = 0;
-    UnknownBC0 = 0;
-    UnknownBD4.Unknown0 = reinterpret_cast<const char*>(gBoardInfo[rider].Courses[UnknownB90->Board].Unknown00[0]);
+    UnknownBC0 = kFalse;
+    UnknownBD4.Unknown0 = reinterpret_cast<const char*>(courseOf(rider, UnknownB90->Board).Unknown00[0]);
     if (gGameData.getPoints(0)) {
-        UnknownB34 = 1;
         UnknownBC4 = kTrue;
-        UnknownBC0 = 1;
+        UnknownBC0 = kTrue;
         UnknownB30 = kTrue;
+        UnknownB34 = 1;
         UnknownBAC = 0;
     } else {
         UnknownBC4 = kFalse;
     }
-    UnknownBD0 = 0;
     UnknownBCC = 0;
+    UnknownBD0 = 0;
 }
 #endif
 
@@ -2236,7 +2236,7 @@ int cFE3DCharCustScreen::process()
                 showObject(0x13F);
             }
             showObject(0x325);
-            UnknownBC0 = 0;
+            UnknownBC0 = kFalse;
         }
         if (!UnknownBC8) {
             openItemPopup();
@@ -2565,25 +2565,38 @@ int cFE3DCharCustScreen::isChoiceLocked()
 
 INCLUDE_ASM("_Unknown/tu_00177900", initBoardObjectValues__Fv);
 #ifdef SKIP_ASM
-// 47.6%: checked against the assembly; the same values; retail stores the vectors float by float, ours copies them
-// whole
-// Sets up the board object's three start positions and the three colours it is lit with.
+// Sets up the three colours the board object is lit with and its five positions, last first.
 void initBoardObjectValues()
 {
-    D_002C8020 = t4Vector(-30.0f, 200.0f, -100.0f, 1.0f);
-    D_002C8030 = t4Vector(-30.0f, 250.0f, -100.0f, 1.0f);
-    D_002C8040 = t4Vector(-100.0f, 200.0f, -100.0f, 1.0f);
-    D_002C8050 = t4Vector(-100.0f, 250.0f, -100.0f, 1.0f);
-    D_002C8060.R = 1.0f;
-    D_002C8010 = t4Vector(-100.0f, 135.0f, -100.0f, 1.0f);
-    D_002C8060.G = 0.9645f;
-    D_002C8060.B = 0.0f;
-    D_002C8070.R = 1.0f;
-    D_002C8070.G = 0.4746f;
-    D_002C8070.B = 0.0f;
     D_002C8080.R = 1.0f;
     D_002C8080.G = 0.0758f;
     D_002C8080.B = 0.002f;
+    D_002C8070.R = 1.0f;
+    D_002C8070.G = 0.4746f;
+    D_002C8070.B = 0.0f;
+    D_002C8060.R = 1.0f;
+    D_002C8060.G = 0.9645f;
+    D_002C8060.B = 0.0f;
+    D_002C8050.x() = -100.0f;
+    D_002C8050.y() = 250.0f;
+    D_002C8050.z() = -100.0f;
+    D_002C8050.w() = 1.0f;
+    D_002C8040.x() = -100.0f;
+    D_002C8040.y() = 200.0f;
+    D_002C8040.z() = -100.0f;
+    D_002C8040.w() = 1.0f;
+    D_002C8030.x() = -30.0f;
+    D_002C8030.y() = 250.0f;
+    D_002C8030.z() = -100.0f;
+    D_002C8030.w() = 1.0f;
+    D_002C8020.x() = -30.0f;
+    D_002C8020.y() = 200.0f;
+    D_002C8020.z() = -100.0f;
+    D_002C8020.w() = 1.0f;
+    D_002C8010.x() = -100.0f;
+    D_002C8010.y() = 135.0f;
+    D_002C8010.z() = -100.0f;
+    D_002C8010.w() = 1.0f;
 }
 #endif
 

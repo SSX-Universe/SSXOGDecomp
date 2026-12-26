@@ -647,28 +647,29 @@ void cFE3DToggleWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DToggleWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 84%: the text position is added at another point, so the saved registers differ
 void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 {
     cFE3DWidget::draw(font, x, y, scale);
     if (Unknown2C) {
         char left[] = "<";
         char right[] = ">";
-        float one = 1.0f;
-        ASSERT(one == 1.0f);
-        float size = 0.8f;
-        int leftWidth = EA::Math::floatToInt(font->textExtent(left, 0, one) * size);
-        const char* shown = *Unknown2C ? OnLabel : OffLabel;
-        int width = EA::Math::floatToInt(font->textExtent(shown, 0, 1.0f) * size);
+        int leftWidth = static_cast<int>(font->textExtent(left, 0, 1.0f) * 0.8f);
+        int width;
+        if (*Unknown2C) {
+            width = static_cast<int>(font->textExtent(OnLabel, 0, 1.0f) * 0.8f);
+        } else {
+            width = static_cast<int>(font->textExtent(OffLabel, 0, 1.0f) * 0.8f);
+        }
         int textX = x + leftWidth;
         if (*Unknown2C) {
             drawText(font, scale, textX, y, OnLabel, 0);
         } else {
             drawText(font, scale, textX, y, OffLabel, 0);
         }
+        textX += width;
         if (UnknownC) {
             drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0);
-            drawText(font, scale, textX + width, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
+            drawText(font, scale, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
         }
     }
 }

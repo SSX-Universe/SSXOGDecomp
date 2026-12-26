@@ -677,7 +677,7 @@ public:
     /* 0x1360 */ float ScreenBounds[8]; // the screen's least and most, four floats each
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int NetMatrixValid; // set once the product is made
-    /* 0x13C4 */ int Widescreen; // 1 for 16/9 (the debug menu's "Aspect Ratio")
+    /* 0x13C4 */ tBool Widescreen; // 1 for 16/9 (the debug menu's "Aspect Ratio")
     /* 0x13C8 */ char Unknown13C8[8];
     /* 0x13D0 */ tDrawLightMats LightMats; // the lighting matrices, copied from a tLightMats
     /* 0x1450 */ tClipVertex* Vertices; // the transformed vertices, 500 of them

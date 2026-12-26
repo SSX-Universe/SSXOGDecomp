@@ -88,9 +88,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
 cFE3DLoadScreen::~cFE3DLoadScreen()
 {
     if (gGameData.Unknown073C) {
-        D_002913B0.Widescreen = 1;
+        D_002913B0.Widescreen = kTrue;
     } else {
-        D_002913B0.Widescreen = 0;
+        D_002913B0.Widescreen = kFalse;
     }
 }
 #endif
@@ -213,7 +213,7 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 #ifdef SKIP_ASM
-// 85.4%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
+// 85.9%: checked against the assembly; the same store; retail reads the second object's index and the two slots twice.
 // Gives one object the texture of another's model.
 // Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack; the empty
 // constructors are there for that: without them the compiler keeps a pair in one register.
@@ -235,7 +235,15 @@ static inline char* modelOfObject(cFE3DObject* object)
                                      + index * 8);
 }
 
-static inline tAddressPair modelsOf(tObjectPair objects)
+static inline tObjectPair objectsOf(cFE3DScreen* screen, int from, int to)
+{
+    tObjectPair pair;
+    pair.First = screen->findObject(from);
+    pair.Second = screen->findObject(to);
+    return pair;
+}
+
+static inline tAddressPair modelsOf(const tObjectPair& objects)
 {
     ASSERT(objects.First->Instance);
     tAddressPair pair;
@@ -244,7 +252,7 @@ static inline tAddressPair modelsOf(tObjectPair objects)
     return pair;
 }
 
-static inline tAddressPair materialSlotsOf(tAddressPair models)
+static inline tAddressPair materialSlotsOf(const tAddressPair& models)
 {
     tAddressPair pair;
     pair.First = models.First + 0x24;
@@ -252,7 +260,7 @@ static inline tAddressPair materialSlotsOf(tAddressPair models)
     return pair;
 }
 
-static inline tAddressPair materialsOf(tAddressPair slots)
+static inline tAddressPair materialsOf(const tAddressPair& slots)
 {
     ASSERT(slots.First);
     ASSERT(slots.Second);
@@ -264,10 +272,10 @@ static inline tAddressPair materialsOf(tAddressPair slots)
 
 extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 {
-    tObjectPair objects;
-    objects.First = screen->findObject(from);
-    objects.Second = screen->findObject(to);
-    tAddressPair materials = materialsOf(materialSlotsOf(modelsOf(objects)));
+    tObjectPair objects = objectsOf(screen, from, to);
+    tAddressPair models = modelsOf(objects);
+    tAddressPair slots = materialSlotsOf(models);
+    tAddressPair materials = materialsOf(slots);
     *reinterpret_cast<int*>(materials.Second + 0x24) = *reinterpret_cast<int*>(materials.First + 0x24);
 }
 #endif

@@ -751,9 +751,9 @@ void cUnknown184250::update()
                 setBrightness(&D_002913B0, *reinterpret_cast<float*>(&SaveData[0x760]) + 0.5f);
                 setTint(&D_002913B0, tint);
                 if (*reinterpret_cast<int*>(&SaveData[0x738])) {
-                    D_002913B0.Widescreen = 1;
+                    D_002913B0.Widescreen = kTrue;
                 } else {
-                    D_002913B0.Widescreen = 0;
+                    D_002913B0.Widescreen = kFalse;
                 }
             }
             setState(7);

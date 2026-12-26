@@ -245,7 +245,7 @@ void cPS2GraphicsMan::Init()
     FilterBrightness = 1.0f;
     setColourScale(*this, tRGB(1.0f, 1.0f, 1.0f));
     BrightnessScale = 1.0f;
-    Widescreen = 0;
+    Widescreen = kFalse;
     SetDisplayMode(this, 3);
 }
 #endif
@@ -1352,7 +1352,7 @@ void cPS2GraphicsMan::SetViewportPerspective(float x, float y, float w, float h,
     fSinCos(fov, &sine, &cosine);
     float sx = w * 0.5f / (sine / cosine);
     float sy = sx * aspect;
-    if (Widescreen == 1) {
+    if (Widescreen == kTrue) {
         sx *= 0.75f;
     }
     float offX = 32768.0f - static_cast<float>(FrameWidth * 8);
@@ -1387,7 +1387,7 @@ void cPS2GraphicsMan::SetViewportPerspective(float x, float y, float w, float h,
     float aspect2 = aspect * (w / h);
     float px = 1.0f / func_00252148(fov);
     float py = 1.0f / func_00252148(fov) * aspect2;
-    if (Widescreen == 1) {
+    if (Widescreen == kTrue) {
         px *= 0.75f;
     }
     float width = static_cast<float>(FrameWidth);

@@ -179,8 +179,6 @@ int tweenInt(int from, int to)
 
 INCLUDE_ASM("fe/fe3dmodule", __11tFE3DModule);
 #ifdef SKIP_ASM
-// 91.8%: the camera's inline constructor stores its two flags before its place here (after it in retail; the order
-// that gives retail's costs cCamPath::start), and the order of the last stores
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
 tFE3DModule::tFE3DModule()
 {
@@ -191,9 +189,9 @@ tFE3DModule::tFE3DModule()
     Unknown350 = 0;
     Unknown36C = 0.7853982f;
     Camera.Position = t3Vector(0.0f, -5000.0f, 5000.0f);
-    UnknownScreen488 = 0;
-    *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x13C4) = 0;
     UnknownScreen48C = 0;
+    D_002913B0.Widescreen = kFalse;
+    UnknownScreen488 = 0;
     Camera.Yaw = 0.0f;
     Camera.Pitch = 0.0f;
     Camera.Roll = 0.0f;
@@ -206,11 +204,11 @@ tFE3DModule::tFE3DModule()
     Unknown474[0] = 0;
     Unknown474[1] = 0;
     Unknown470 = 0;
-    Unknown360 = -1;
-    Unknown484 = 1;
     Unknown4F4 = 1;
     Unknown354 = -1;
+    Unknown360 = -1;
     Unknown370 = 1;
+    Unknown484 = 1;
     Camera.FieldOfView = 0.7853982f;
     Unknown28.open("data/char/texps2.big", 0x10);
     Unknown10.open("data/char/mdlps2hi.big", 0x10);

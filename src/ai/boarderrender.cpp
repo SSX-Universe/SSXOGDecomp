@@ -766,7 +766,14 @@ void cSnowPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 #ifdef SKIP_ASM
-// 93.4%: differing rows checked against the assembly; registers and the loop's addresses.
+// 98.0%: the same instructions but one copy of the age (retail keeps it in two registers).
+static inline int puffTexture(int kind)
+{
+    cEffectsLoader* textures = D_002852F8.getGame()->EffectsLoader;
+    ASSERT(static_cast<unsigned int>(kind) < 4);
+    return textures->Textures[kind + 24];
+}
+
 // Draws the first ring's particles.
 void cSnowPuffs::render()
 {
@@ -779,9 +786,7 @@ void cSnowPuffs::render()
         if (particle.Unknown00 > particle.Unknown5C) {
             continue;
         }
-        ASSERT((unsigned)particle.Unknown40 < 4);
-        int texture = particle.Unknown40 + 24;
-        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
+        D_00295E90.BoarderRenderSetTexture(puffTexture(particle.Unknown40), 1);
         float size = maxFloat(particle.Unknown64 / particle.Unknown5C * particle.Unknown00, particle.Unknown60);
         if (particle.Unknown00 < particle.Unknown58) {
             particle.Unknown48.Values[0] = particle.Unknown44 * particle.Unknown00 / particle.Unknown58;

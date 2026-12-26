@@ -874,7 +874,7 @@ public:
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
     /* 0xBB8 */ int UnknownBB8;
     /* 0xBBC */ int UnknownBBC;
-    /* 0xBC0 */ int UnknownBC0;
+    /* 0xBC0 */ tBool UnknownBC0;
     /* 0xBC4 */ tBool UnknownBC4;
     /* 0xBC8 */ cFE3DPopup* UnknownBC8;
     /* 0xBCC */ cFE3DMCOverlay* UnknownBCC;
