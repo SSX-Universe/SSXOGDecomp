@@ -62,7 +62,7 @@ void cBoarder::setupRailBalance(float turn)
 
 INCLUDE_ASM("ai/boardercontrol", setupCrouchBrake__8cBoarderff);
 #ifdef SKIP_ASM
-// Crouches or brakes, not both: the one that is on goes first.
+// Crouches or brakes, not both: the one that is on is let go of before the other starts.
 void cBoarder::setupCrouchBrake(float first, float second)
 {
     if (first > 0.0f && Brake.X != 0.0f) {
@@ -360,7 +360,7 @@ void cBoarder::playPunchAnim(int left, int right)
 
 INCLUDE_ASM("ai/boardercontrol", playLeanAnim__8cBoarder);
 #ifdef SKIP_ASM
-// Now and then makes him wobble in a turn harder than he can hold.
+// Now and then makes him wobble while he leans further into a hard turn.
 void cBoarder::playLeanAnim()
 {
     if (ExtraAnim != kExtraAnim_None) {
@@ -416,7 +416,7 @@ void cBoarder::playCheer()
 
 INCLUDE_ASM("ai/boardercontrol", playLandBobble__8cBoarder);
 #ifdef SKIP_ASM
-// A wobble on landing, on top of the sequence that plays.
+// Starts the wobble he has in the air (cAirControl), on top of the sequence that plays.
 void cBoarder::playLandBobble()
 {
     cRiderAnim* player = RiderAnim;

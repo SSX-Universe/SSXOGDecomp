@@ -63,11 +63,11 @@ public:
     float calcTilt(const t4vect& target);
     int checkForRail();
     bool checkForTargets(int* value); // whether a rider is near enough to attack (value 1) or to avoid (0)
-    bool checkForJumpEvent(float* angle, int* passed, int* left, int* right);
-    bool checkForSpeedZone(float* angle, int* passed);
+    bool checkForJumpEvent(float* speed, int* passed, int* wantsSpin, int* wantsFlip);
+    bool checkForSpeedZone(float* speed, int* passed);
     bool checkForPunching(int* value);
     bool checkForAttack(int index);
-    void setupPrewindState(int left, int right);
+    void setupPrewindState(int wantsSpin, int wantsFlip);
     int isFarBehind();
     int isFarAhead();
     bool checkForReset();

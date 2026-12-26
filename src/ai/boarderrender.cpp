@@ -2310,7 +2310,7 @@ void cBoarderHandler::renderEffects()
     if (gApplication.getGame()->NumViews >= 2 && gApplication.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
         getDriverOf(this) == 1) {
         cGame* game = gApplication.getGame(); // never read; retail loads it here
-        if (game->parseButtons()->Camera->getRider() != static_cast<cBoarder*>(this)) {
+        if (game->getCurrentView()->Camera->getRider() != static_cast<cBoarder*>(this)) {
             Indicator->render();
         }
     }

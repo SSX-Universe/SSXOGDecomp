@@ -118,11 +118,11 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
         ai.Boarders[order[i]]->RaceRanking = i;
     }
 
-    // How far the computer riders may run ahead of and behind a player, by their number.
-    float ahead2[6] = { -403.714844f, -3173.94507f, -15475.6348f, -52518.0234f, -63606.4102f, -75230.2109f };
-    float behind2[6] = { 70059.2891f, 55643.793f, 33994.9609f, 20096.416f, 7315.45166f, 3338.27124f };
-    float ahead4[6] = { -10.1100044f, -7465.17871f, -22944.1875f, -44159.5781f, -61101.7578f, -88903.2656f };
-    float behind4[6] = { 100000.0f, 81163.1953f, 52716.8945f, 21452.5566f, 3172.0747f, 893.559937f };
+    // How far the computer riders may fall behind (below 0) and run ahead of a player, by their number.
+    float behindPractice[6] = { -403.714844f, -3173.94507f, -15475.6348f, -52518.0234f, -63606.4102f, -75230.2109f };
+    float aheadPractice[6] = { 70059.2891f, 55643.793f, 33994.9609f, 20096.416f, 7315.45166f, 3338.27124f };
+    float behindCircuit[6] = { -10.1100044f, -7465.17871f, -22944.1875f, -44159.5781f, -61101.7578f, -88903.2656f };
+    float aheadCircuit[6] = { 100000.0f, 81163.1953f, 52716.8945f, 21452.5566f, 3172.0747f, 893.559937f };
     switch (mode) {
     case kGameModePracticeKnockdown: {
         int first = order[0];
@@ -164,13 +164,13 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
             rider->HiCheckOffset = length;
             rider->LoCheckOffset = -length;
             if (rider->RaceRanking < other->RaceRanking) {
-                float limit = mode == kGameModePracticeRace ? behind2[computers[i]] : behind4[computers[i]];
+                float limit = mode == kGameModePracticeRace ? aheadPractice[computers[i]] : aheadCircuit[computers[i]];
                 if (limit < 0.0f) {
                     limit = length;
                 }
                 rider->HiCheckOffset = limit + left * 206.383484f;
             } else {
-                float limit = mode == kGameModePracticeRace ? ahead2[computers[i]] : ahead4[computers[i]];
+                float limit = mode == kGameModePracticeRace ? behindPractice[computers[i]] : behindCircuit[computers[i]];
                 if (0.0f < limit) {
                     limit = -length;
                 }

@@ -169,7 +169,7 @@ public:
     // The view being drawn and a view by its index. Inline is an inference: most of retail's uses add the index to the
     // object before the array's offset, which this gives and Views[index] written in place doesn't; the game's own
     // func_00180030 and func_00180518 only match with Views[index].
-    tGameView* parseButtons() { return &Views[CurrentView]; }
+    tGameView* getCurrentView() { return &Views[CurrentView]; } // descriptive name
     tGameView* getView(int index) { return &Views[index]; }
     // ai/ai's copies (inline in the original).
     void restoreViews(); // back to the views the race uses

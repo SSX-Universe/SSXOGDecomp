@@ -698,7 +698,8 @@ float cRiderMetrix::evLateSpin(int isFakie)
 
 INCLUDE_ASM("ai/ridermetrix", evTakeoff__12cRiderMetrixiiii);
 #ifdef SKIP_ASM
-// A rail starts or ends: the rail left is named and scored, then the new one noted.
+// He takes off, from the ground or a rail (railslideMode). After a slide, that is named and scored first. Then notes
+// how the new trick begins.
 float cRiderMetrix::evTakeoff(int isFakie, int railslideMode, int isPipe, int isLateSpin)
 {
     if (isCommentedOn()) {

@@ -788,8 +788,9 @@ void cBoarder::checkAIPathSwitch(int leave)
 
 INCLUDE_ASM("ai/boarder", resetToPath__8cBoarderf);
 #ifdef SKIP_ASM
-// Puts the rider back on his path: with no other mode and others in the race, near them.
-void cBoarder::resetToPath(float time)
+// Starts putting the rider back on his path, this high: where he is, or in a knockdown practice with others at the
+// average of their distances from the end.
+void cBoarder::resetToPath(float height)
 {
     if (FinishTime >= 0 || !AIPath->canResetAt(PathParam)) {
         return;
@@ -800,22 +801,19 @@ void cBoarder::resetToPath(float time)
         for (int i = 0; i < race.NumPlayers; i++) {
             sum += gApplication.getGame()->getRider(i)->DistanceLeft;
         }
-        startReset(sum / (race.NumPlayers - 1), time);
+        startReset(sum / (race.NumPlayers - 1), height);
         return;
     }
     if (Driver == kDriver_Player) {
         gpBXAudio->PlayReset();
     }
-    Handler->cResetWaitControlState::ResetAhead = -1.0f;
-    Handler->cResetWaitControlState::ResetHeight = time;
+    Handler->cResetWaitControlState::ResetDistanceLeft = -1.0f;
+    Handler->cResetWaitControlState::ResetHeight = height;
     setMotionState(MS_Static);
     setControlState(CS_ResetWait);
 }
 #endif
 
-#ifdef SKIP_ASM
-// Descriptive name: stands the rider where Unknown350 is, facing along the AI path.
-#endif
 
 INCLUDE_ASM("ai/boarder", putAtPath__8cBoarderf);
 #ifdef SKIP_ASM
@@ -837,14 +835,14 @@ void cBoarder::putAtPath(float height)
 
 INCLUDE_ASM("ai/boarder", startReset__8cBoarderff);
 #ifdef SKIP_ASM
-// Starts putting the rider back on the path, this far ahead and this high, where the path lets it.
+// Starts putting the rider back on the path, this far from the end of the course and this high, where the path lets it.
 void cBoarder::startReset(float first, float second)
 {
     if (FinishTime < 0 && AIPath->canResetAt(PathParam)) {
         if (first < 0.0f) {
             first = 0.0f;
         }
-        Handler->cResetWaitControlState::ResetAhead = first;
+        Handler->cResetWaitControlState::ResetDistanceLeft = first;
         Handler->cResetWaitControlState::ResetHeight = second;
         setMotionState(MS_Static);
         setControlState(CS_ResetWait);

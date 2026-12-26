@@ -84,7 +84,7 @@ public:
     void resetOrientation();
     void updateSkeleton();
     void poseBoard(t4Matrix& matrix, float); // the float is passed and not read
-    bool checkLanding(const t4Vector& normal, float& angle, float& turn);
+    bool checkLanding(const t4Vector& normal, float& angle, float& lean);
     void rotateOrientation(const t4Vector& axis, float angle);
     void updateOrientationImplicit(); // not written
     void updateLeanOffset();
@@ -129,7 +129,7 @@ public:
     void getAirTurn(float* first, float* second); // not written
     bool isLandableSurface(int type);
     float mixByte(float from, float to, unsigned char amount);
-    void resetToPath(float time);
+    void resetToPath(float height);
     void launchFromGate();
     void waitAtGate(int flag);
     void setControlState(int arg);

@@ -2734,7 +2734,7 @@ void cPopFinishOverlay::renderBack()
     } else {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         cGame* game = gApplication.getGame();
-        cBoarder* rider = game->parseButtons()->Boarder;
+        cBoarder* rider = game->getCurrentView()->Boarder;
         if (rider->FinishTime <= 0) {
             drawPicture(this, PICTURE_NOT_FINISHED, X, Y, PICTURE_CENTRED, ScaleX, ScaleY);
         } else {
@@ -3869,7 +3869,7 @@ void cNextRaceOverlay::setupNextShowoff()
 
 INCLUDE_ASM("ui/overlayman", renderBack__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// The three multipliers of a showoff in their colours (white, yellow, red), or the three medals beside the goals.
+// The three multipliers of a showoff in their colours (yellow, orange, red), or the three medals beside the goals.
 void cNextRaceOverlay::renderBack()
 {
     drawResultsBackground();

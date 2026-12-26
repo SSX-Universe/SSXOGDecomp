@@ -313,7 +313,8 @@ void cResetWaitControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/finishlinecontrol", update__17cResetWaitControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// Fades the picture out and in again around the reset, and puts the rider back.
+// Fades the rider and then his player's picture out, and puts him back after 0.8 seconds, which ends the control
+// (loseFocus shows both again at once).
 void cResetWaitControl::update(const tControlCmd& cmd)
 {
     cResetWaitControlState::WaitSec += 1.0f / 60.0f;
@@ -337,10 +338,10 @@ void cResetWaitControl::update(const tControlCmd& cmd)
                 }
             }
         }
-        if (ResetAhead < 0.0f) {
+        if (ResetDistanceLeft < 0.0f) {
             putAtPath(ResetHeight);
         } else {
-            putAtDistance__8cBoarderffi(this, ResetAhead, ResetHeight);
+            putAtDistance__8cBoarderffi(this, ResetDistanceLeft, ResetHeight);
         }
     }
     if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->AutoReplay) {

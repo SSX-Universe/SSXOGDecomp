@@ -40,10 +40,10 @@ public:
     void forceAIState(tAIState state);
     void endLesson();
     int isPadInUse(int pad);
-    int hasCountdown(); // whether this race has no countdown
+    int hasCountdown(); // whether this race starts with a countdown
     void resetAllEffects();
     void updateModelLoad(int arg);
-    void updateReverseView(); // reads the players' pads for the replay
+    void updateReverseView(); // the players' camera buttons: the next camera, or the view behind
     int isLessonMode(); // whether the mode is kGameModeLesson
     int nextNoSortIndex();
     int nextSortIndex();

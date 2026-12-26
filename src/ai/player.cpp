@@ -32,8 +32,8 @@ public:
 
 class cBoarder;
 
-// The words of the rider's roster entry that pick his buttons (descriptive name).
-extern int kTrickInputs[][3][15]; // the button rows, by board kind and control layout
+// The fifteen grabs of a rider (kIS_...), by trick set and board kind, in the order of setInput's buttons.
+extern int kTrickInputs[][3][15];
 
 // Descriptive name: the control and the command of one frame, for whoever asks the rider for them.
 struct tPadRecord {

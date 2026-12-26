@@ -600,7 +600,7 @@ int cReplay::hasCameraRoom()
 
 INCLUDE_ASM("replay/replay", removeCameraCut__7cReplayi);
 #ifdef SKIP_ASM
-// Removes the cut at the tick; whether there was one.
+// Removes the watched player's first cut at the tick or after it; whether there was one.
 int cReplay::removeCameraCut(int arg)
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);

@@ -84,7 +84,7 @@ void cCruiseControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/cruisecontrol", lookBehind__14cCruiseControl);
 #ifdef SKIP_ASM
-// Once a second, looks for a rider close behind to turn the head to.
+// When he has had no extra animation for a second, turns his head to a rider close behind.
 void cCruiseControl::lookBehind()
 {
     if (ExtraAnim != kExtraAnim_None) {
