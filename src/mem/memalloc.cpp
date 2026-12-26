@@ -167,31 +167,31 @@ INCLUDE_ASM("mem/memalloc", REAL__MEM_free);
 extern "C" int REAL__MEM_free(void* data)
 {
     if (data) {
-        MEMCLASS* mem = memclass[static_cast<MEMBLOCK*>(data)[-1].type & 0xF];
+        MEMCLASS* mem = memclass[static_cast<MEMBLOCK*>(data)[-1].type & MEMF_CLASS];
         if (mem->mutex) {
             takeThreadLock(mem->mutex);
         }
         MEMBLOCK* block = static_cast<MEMBLOCK*>(data) - 1;
         MEMBLOCK* prev = block->prev;
         MEMBLOCK* next = block->next;
-        if (prev->type & 0x4000) {
+        if (prev->type & MEMTYPE_FREE) {
             FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(prev);
             FREEBLOCK* before = free->prevfree;
             FREEBLOCK* after = free->nextfree;
             before->nextfree = after;
             after->prevfree = before;
-            prev->type &= ~0x4000;
-            prev->signature = 0x424F;
+            prev->type &= ~MEMTYPE_FREE;
+            prev->signature = MEMSIG_USED;
             block = prev;
             prev = block->prev;
             block->next = next;
             prev->next = block;
             next->prev = block;
         }
-        if (next->type & 0x4000) {
+        if (next->type & MEMTYPE_FREE) {
             FREEBLOCK* free = reinterpret_cast<FREEBLOCK*>(next);
-            next->type &= ~0x4000;
-            next->signature = 0x424F;
+            next->type &= ~MEMTYPE_FREE;
+            next->signature = MEMSIG_USED;
             FREEBLOCK* before = free->prevfree;
             FREEBLOCK* after = free->nextfree;
             before->nextfree = after;

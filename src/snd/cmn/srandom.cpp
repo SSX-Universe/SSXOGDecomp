@@ -76,7 +76,7 @@ extern "C" int SNDpitchbend(int handle, int bend)
     int result;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     result = setbend(handle, bend);

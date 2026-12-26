@@ -13,7 +13,7 @@ extern "C" int SNDSTRM_autovol(int handle, int fadetime, int volume)
     SNDSTREAMCHANNEL* stream;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     stream = SNDSTRMI_getstreamptr(handle);
     if (stream == 0) {

@@ -9,7 +9,7 @@ INCLUDE_ASM("snd/cmn/sbplay", SNDBANK_play);
 extern "C" int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     if (SNDBANKI_valid(bank) < 0) {
         return SNDERR_BADPARAM;

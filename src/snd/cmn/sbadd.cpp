@@ -18,7 +18,7 @@ extern "C" int SNDbankadd(int* handle, void* data)
     int state;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     BANKVER5* header = static_cast<BANKVER5*>(data); // after the check, as retail does
     sndgs.bankremove = SNDbankremove;

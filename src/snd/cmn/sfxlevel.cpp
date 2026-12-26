@@ -12,7 +12,7 @@ INCLUDE_ASM("snd/cmn/sfxlevel", SNDfxlevel);
 extern "C" int SNDfxlevel(int handle, int bus, int value)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     int voice = SNDVOICEI_get(handle);

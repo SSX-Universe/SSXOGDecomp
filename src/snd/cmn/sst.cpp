@@ -144,7 +144,7 @@ static inline int queue(int handle, int holdtime, const char* name, int offset, 
     int id;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     stream = getstream(handle);
     if (stream == 0) {
@@ -362,7 +362,7 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
     int i;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     for (i = 0; i < 8; i++) {
         if (sndss.stream[i] == 0) {
@@ -421,7 +421,7 @@ extern "C" int SNDSTRM_purge(int handle)
     int i;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     stream = getstream(handle);
     if (stream == 0) {
@@ -468,7 +468,7 @@ extern "C" int SNDSTRM_destroy(int handle)
     int fromtap;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     stream = getstream(handle);
     if (stream == 0) {

@@ -35,7 +35,7 @@ extern "C" int SNDvol(int handle, int volume)
     int voice;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     voice = setvol(handle, volume);

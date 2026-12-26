@@ -11,7 +11,7 @@ extern "C" int SNDSTRM_setazimuth(int handle, int azimuth, int elevation)
     SNDSTREAMCHANNEL* stream;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     stream = SNDSTRMI_getstreamptr(handle);
     if (stream == 0) {

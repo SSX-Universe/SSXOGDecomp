@@ -15,7 +15,7 @@ static inline int checkfreelink(FREEBLOCK* block)
 
     if (MEM_validaddress(block, sizeof(FREEBLOCK), 0)) {
         int signature = block->signature;
-        if (signature == 0x4246 || signature == 0x4253) {
+        if (signature == MEMSIG_FREE || signature == MEMSIG_SENTINEL) {
             valid = 1;
         } else {
             gHeapCheckError = 1;

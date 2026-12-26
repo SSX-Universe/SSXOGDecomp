@@ -14,7 +14,7 @@ extern "C" int SNDbankinuse(int bank)
     int i;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     if (SNDBANKI_valid(bank) != 0) {
         return SNDERR_BADPARAM;

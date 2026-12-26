@@ -90,7 +90,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
     int numchan;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPACKETCHAN* pc = sndpps[channel];
 
@@ -183,7 +183,7 @@ extern "C" int SNDPKTPLAY_submit(int chan, SNDPACKET* packet)
     int handle;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPACKETCHAN* pc = sndpps[chan];
 
@@ -278,7 +278,7 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
     int handle;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     for (handle = 0; handle < 8; handle++) {
         if (sndpps[handle] == 0) {
@@ -309,7 +309,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_destroy);
 extern "C" int SNDPKTPLAY_destroy(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPLATFORM_packetplaydestroy(chan);
     sndpps[chan] = 0;
@@ -323,7 +323,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_stop);
 extern "C" int SNDPKTPLAY_stop(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPACKETCHAN* pc = sndpps[chan];
 
@@ -354,7 +354,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_submitspace);
 extern "C" int SNDPKTPLAY_submitspace(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDPACKETCHAN* pc = sndpps[chan];
     return pc->maxpackets - pc->outstandingpackets[0] - 1;
@@ -367,7 +367,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_framesoutstanding);
 extern "C" int SNDPKTPLAY_framesoutstanding(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     int frames = sndpps[chan]->totalframes + sndpps[chan]->outstandingframes;
@@ -381,7 +381,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAYI_framesoutstanding);
 extern "C" int SNDPKTPLAYI_framesoutstanding(int chan)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     return sndpps[chan]->outstandingframes;
 }

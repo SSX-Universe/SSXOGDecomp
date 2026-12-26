@@ -15,7 +15,7 @@ extern "C" int SNDSTRM_status(int handle, SNDSTREAMSTATUS* status)
     status->currentrequest = 0;
     status->outstandingrequests = 0;
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     stream = SNDSTRMI_getstreamptr(handle);
     if (stream == 0) {

@@ -13,7 +13,7 @@ extern "C" int SNDSTRM_modifyhold(int handle, int hold)
     SNDSTREAMREQUEST* request;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     request = SNDSTRMI_getrequestptr(handle);

@@ -11,7 +11,7 @@ extern "C" int SNDmastervol(int volume)
     int i;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDSYS_entercritical();
     sndgs.mastervol = volume;

@@ -10,7 +10,7 @@ INCLUDE_ASM("snd/cmn/sbhdrsze", SNDbankheadersize);
 extern "C" int SNDbankheadersize(int bank)
 {
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     return sndgs.banklist[bank].phdr->hdrsize;
 }

@@ -91,7 +91,7 @@ INCLUDE_ASM("snd/cmn/ssysinit", SNDSYS_restore);
 extern "C" int SNDSYS_restore()
 {
     if (!getSndGlobals()->installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     SNDI_fxrestore(0, 0, 0, -1, -1);
     if (getSndGlobals()->aemsrestore) {

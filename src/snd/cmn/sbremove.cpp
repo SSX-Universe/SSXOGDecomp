@@ -17,7 +17,7 @@ extern "C" int SNDbankremove(int bank)
     int more;
 
     if (!sndgs.installed) {
-        return -10;
+        return SNDERR_NOTINSTALLED;
     }
     if (bank == -1) {
         for (i = 0; i < sndgs.sso.set.maxbanks; i++) {

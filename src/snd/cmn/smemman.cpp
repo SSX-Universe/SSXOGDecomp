@@ -97,7 +97,7 @@ extern "C" int SNDMEMI_free(void* mem)
             return 0;
         }
     }
-    return -8;
+    return SNDERR_BADPARAM;
 }
 #endif
 

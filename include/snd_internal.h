@@ -141,6 +141,7 @@ struct CHANPUB {
 #define SNDERR_NOMEMORY -6
 #define SNDERR_BADPARAM -8  // a handle, number or address that isn't valid (any more)
 #define SNDERR_NONEFREE -9  // every channel, bank, stream or sequence is taken
+#define SNDERR_NOTINSTALLED -10 // the library is not up
 #define SNDERR_QUEUEFULL -13
 #define SNDERR_BANKLOCKED -18
 

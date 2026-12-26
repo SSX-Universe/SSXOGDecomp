@@ -905,7 +905,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
             SndDrvPs2.curaddr[chan->voices[i]] = SndDrvPs2.voice[chan->voices[i]].spuaddr;
         }
     } else if (SndDrvPs2.iopbuffer == 0) {
-        return -9;
+        return SNDERR_NONEFREE;
     } else {
         for (i = 0; i < plat->numchan; i++) {
             MIX_playinit(chan->voices[i] - platsettings()->voicesspu, patch->samplerep, 1,
