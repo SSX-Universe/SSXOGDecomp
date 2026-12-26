@@ -810,7 +810,6 @@ extern "C" tOverlayPicture* getOverlayPicture(cScreenOverlay* overlay, int index
 
 INCLUDE_ASM("ui/overlayman", drawNumber);
 #ifdef SKIP_ASM
-// 88.2%: checked against the assembly; the same size; the saved registers are given out differently
 // Draws a number out of pictures and returns nothing of it here: font picks one of two sets of digits. Flags: 8
 // right-aligned, 4 above y, 0x20 centred, 0x40 the digits in cells of the same width; drop lets each digit fall from
 // its own height.
@@ -830,10 +829,10 @@ extern "C" void drawNumber(cScreenOverlay* overlay, int font, int value, int fla
         if (maxWidth < shape->Width) {
             maxWidth = shape->Width;
         }
+        total += shape->Width;
         if (maxHeight < shape->Height) {
             maxHeight = shape->Height;
         }
-        total += shape->Width;
         digits[count] = digit;
         count++;
         ASSERT(count < 11);
@@ -845,8 +844,8 @@ extern "C" void drawNumber(cScreenOverlay* overlay, int font, int value, int fla
     total *= width;
     maxHeight *= height;
     if (flags & 0x20) {
-        y -= maxHeight * 0.5f;
         x -= total * 0.5f;
+        y -= maxHeight * 0.5f;
     } else {
         if (flags & 8) {
             x -= total;
@@ -855,8 +854,8 @@ extern "C" void drawNumber(cScreenOverlay* overlay, int font, int value, int fla
             y -= maxHeight;
         }
     }
-    for (short i = 0; i < count; i++) {
-        int digit = digits[count - 1 - i];
+    for (int i = 0; i < count; i++) {
+        int digit = digits[count - i - 1];
         const tDigitShape* shape = &shapes[digit];
         float fall = static_cast<float>(i ^ digit) + 2.0f;
         float shapeWidth = width * shape->Width;

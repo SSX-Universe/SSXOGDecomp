@@ -495,16 +495,16 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
 
 INCLUDE_ASM("util/discfilesys", findDiscFileIndex__FPCciPi);
 #ifdef SKIP_ASM
-// 95.1%: retail tests the first character through the pointer it then steps.
+// 98.1%: checked against the assembly; the behaviour is the same; $v0 and $v1 exchanged at the first test
 // Looks a file up by name; index is its place in the table, counted from 1.
 int findDiscFileIndex(const char* name, int unused, int* index)
 {
     char path[0x40];
-    path[0] = '/';
-    const char* src = name + 1;
-    if (*name != '/') {
+    const char* src = name;
+    if (*src++ != '/') {
         src = name;
     }
+    path[0] = '/';
     char* dest = path + 1;
     for (; *src; src++, dest++) {
         if (*src == '\\') {
