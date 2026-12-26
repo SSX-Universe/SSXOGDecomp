@@ -32,7 +32,7 @@ public:
     // Descriptive name: fades the colour. Retail reads the factor before the alpha it multiplies
     // (func_001AA630__16cBackdropOverlayiffPCUsfPPCUsiiiiiPb).
     void scaleAlpha(float alpha) { Colour.A *= alpha; }
-    void setColour(tRGB colour, float alpha) { setColourValues(alpha, colour.R, colour.G, colour.B); }
+    void setColour(float alpha, tRGB colour) { setColourValues(alpha, colour.R, colour.G, colour.B); }
     void overlaySetColour(const tARGB& colour); // ui/overlayman's copy of the same forwarder
     void replaySetColour(const struct tUnknownColour& colour); // ui/replayoverlay's copy
     void func_001966E8(float a, float r, float g, float b); // a copy of setColourValues
