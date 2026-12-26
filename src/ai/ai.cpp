@@ -52,7 +52,7 @@ struct tRaceCounts {
 };
 
 // The end of the race's results, after the settings (from 0x3F8 of them).
-struct tRaceResults {
+struct tRaceResultsView {
     /* 0x00 */ int Places[6];
     /* 0x18 */ int Scores[6];
     /* 0x30 */ tRaceCounts Counts[6];
@@ -62,7 +62,7 @@ struct tRaceSettingsAll {
     /* 0x000 */ tRaceSettings Race;
     /* 0x280 */ char Unknown280[0x3F8 - 0x280];
     /* 0x3F8 */ int Unknown3F8;
-    /* 0x3FC */ tRaceResults Results;
+    /* 0x3FC */ tRaceResultsView Results;
 };
 
 struct tGameSettingsView {
@@ -451,7 +451,7 @@ INCLUDE_ASM("ai/ai", rankRiders__3cAIi);
 void cAI::rankRiders(int arg)
 {
     tRaceSettingsAll& settings = raceSettings(gGameData);
-    tRaceResults& results = settings.Results;
+    tRaceResultsView& results = settings.Results;
     int order[6];
     int keys[6];
     int i;
@@ -1323,12 +1323,12 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         if (static_cast<unsigned int>(mode - 2) < 4) {
             int result = 3;
             if (mode == 5 || mode == 3) {
-                result = getShowoffMedal(gGameData.Results[0].Score, roster->Track);
+                result = getShowoffMedal(gGameData.getResults()->Records[0].Score, roster->Track);
             } else {
                 for (int i = 0; i < gGameData.Roster.NumPlayers; i++) {
                     tRaceRoster* race = gGameData.getRoster();
                     ASSERT(race);
-                    if (race->Players[gGameData.Heat.Places[i]].Rider >= 0) {
+                    if (race->Players[gGameData.getResults()->Places[i]].Rider >= 0) {
                         result = getRaceMedal(i);
                         break;
                     }

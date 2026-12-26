@@ -1675,7 +1675,7 @@ void cGameData::endRace()
     case 3:
     case 5:
         for (i = 0; i < Roster.NumPlayers; i++) {
-            int place = Heat.Places[i];
+            int place = Results.Places[i];
             tRacePlayer* player = &Roster.Players[place];
             if (player->Rider >= 0) {
                 int index = findSlot(player->Rider);
@@ -1684,7 +1684,7 @@ void cGameData::endRace()
                 libc__strcpy_newlib_(entry.Name, getPlayerName(player->Rider));
                 entry.Unknown0C = player->Unknown50;
                 entry.Unknown10 = Slots[index].Record->Rider;
-                tCourseEntry* added = addEntry(part, Results[place].Score, &entry);
+                tCourseEntry* added = addEntry(part, Results.Records[place].Score, &entry);
                 if (added) {
                     gNewRecords[count].Index = player->Rider;
                     gNewRecords[count].New = added;
@@ -1698,7 +1698,7 @@ void cGameData::endRace()
     case 2:
     case 4:
         for (i = 0; i < Roster.NumPlayers; i++) {
-            int place = Heat.Places[i];
+            int place = Results.Places[i];
             tRacePlayer* player = &Roster.Players[place];
             if (player->Rider >= 0) {
                 int index = findSlot(player->Rider);
@@ -1706,7 +1706,7 @@ void cGameData::endRace()
                 libc__strcpy_newlib_(entry.Name, getPlayerName(player->Rider));
                 entry.Unknown0C = player->Unknown50;
                 entry.Unknown10 = Slots[index].Record->Rider;
-                tCourseEntry* added = addEntry(&records->A, Heat.Times[place], &entry);
+                tCourseEntry* added = addEntry(&records->A, Results.Times[place], &entry);
                 if (added) {
                     gNewRecords[count].Index = player->Rider;
                     gNewRecords[count].New = added;
@@ -1766,7 +1766,7 @@ INCLUDE_ASM("main/gamedata", setupEvent__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::setupEvent()
 {
-    MEM_fill(&Heat, 0, 0x2E8);
+    MEM_fill(&Results, 0, 0x2E8);
     switch (Roster.Mode) {
     case 4:
     case 5:

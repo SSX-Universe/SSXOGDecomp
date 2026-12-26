@@ -186,7 +186,7 @@ void cWorldCircuit::init(tRiderSlot* slot)
     cGameData* table = &gGameData;
     Options = table->getOptions();
     Race = &table->Roster;
-    Results = &table->Heat;
+    Results = table->getResults();
     Slot = slot;
 }
 #endif
