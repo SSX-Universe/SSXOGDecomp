@@ -77,8 +77,8 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", __15cFE3DLoadScreenP11tFE3DModule);
 cFE3DLoadScreen::cFE3DLoadScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
-    UnknownB38 = 8;
-    UnknownB3C = module;
+    ScreenId = 8;
+    Module = module;
 }
 #endif
 
@@ -86,7 +86,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 cFE3DLoadScreen::~cFE3DLoadScreen()
 {
-    if (gGameData.Unknown073C) {
+    if (gGameData.Widescreen) {
         gPS2GraphicsMan.Widescreen = kTrue;
     } else {
         gPS2GraphicsMan.Widescreen = kFalse;
@@ -119,7 +119,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", process__15cFE3DLoadScreen);
 int cFE3DLoadScreen::process()
 {
     if (gpBXAudio->isNarratorDone()) {
-        UnknownB3C->requestExit();
+        Module->requestExit();
     }
     return 0;
 }
@@ -138,7 +138,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", draw__15cFE3DLoadScreenP5cFont);
 void cFE3DLoadScreen::draw(cFont* font)
 {
     cFE3DScreen::draw(font);
-    if (UnknownB3C->Unknown4EC == 2) {
+    if (Module->FadeState == 2) {
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gGraphicsMan.SetBlendMode(3);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
@@ -172,25 +172,25 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
 cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module)
 {
-    UnknownB38 = 6;
+    ScreenId = 6;
     UnknownBA0 = kRiderTrickIndex[gGameData.getRiderId(player)];
     ASSERT(this);
     ASSERT(UnknownBA0 < 8);
     UnknownBA4 = 0;
-    UnknownBAC = 0;
+    FirstTrick = 0;
     UnknownBB0 = 0;
-    UnknownC80 = reinterpret_cast<tFE3DTrickBits*>(gGameData.getTrickBook(player));
-    UnknownBB4 = 0;
+    TrickBits = reinterpret_cast<tFE3DTrickBits*>(gGameData.getTrickBook(player));
+    NumCompleted = 0;
     UnknownC88 = 0;
     UnknownC8C = 0;
     for (int i = 0; i < 50; i++) {
-        int trick = UnknownBAC + i;
+        int trick = FirstTrick + i;
         int high = trick >= 31;
         if (high) {
             trick -= 30;
         }
-        if ((UnknownC80->UnknownC[high] >> trick & 1) || (UnknownC80->Unknown4[high] >> trick & 1)) {
-            UnknownBB4++;
+        if ((TrickBits->Done[high] >> trick & 1) || (TrickBits->New[high] >> trick & 1)) {
+            NumCompleted++;
         }
     }
 }
@@ -200,11 +200,11 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", _$_23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 {
-    if (UnknownC94) {
-        ASSERT(ASYNCFILE_cancel(UnknownC90) == 1);
+    if (IsFileLoading) {
+        ASSERT(ASYNCFILE_cancel(FileHandle) == 1);
         void* data = 0;
         int size = 0;
-        ASSERT(ASYNCFILE_release(UnknownC90, &data, &size));
+        ASSERT(ASYNCFILE_release(FileHandle, &data, &size));
     } else {
         REAL__MEM_free(UnknownC84);
     }
@@ -296,9 +296,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", loadPageTextures__23cFE3DCharFlipbookScreen)
 #ifdef SKIP_ASM
 void cFE3DCharFlipbookScreen::loadPageTextures()
 {
-    if (!UnknownC94) {
+    if (!IsFileLoading) {
         for (int i = 0; i < 10; i++) {
-            SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i));
+            SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, FirstTrick + i));
             ASSERT(shape);
             gGraphicsMan.SetNewTextureData(shape, gTrickPageTextureIds[i]);
         }
@@ -338,13 +338,13 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", updateTrickMarks__23cFE3DCharFlipbookScreen)
 void cFE3DCharFlipbookScreen::updateTrickMarks()
 {
     for (int i = 0; i < 10; i++) {
-        int bit = UnknownBAC + i;
+        int bit = FirstTrick + i;
         int word = bit >= 31; // 31 tricks to a word
         if (word) {
             bit -= 30;
         }
         int mask = 1 << bit;
-        if (UnknownC80->UnknownC[word] & mask) {
+        if (TrickBits->Done[word] & mask) {
             showObject(D_00284DF0[i]);
         } else {
             hideObject(D_00284DF0[i]);
@@ -398,7 +398,7 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
     addCommonObjects(1);
     addObject(0x362, 0xE);
     addObject(0x363, 0xE);
-    setEntries(D_00284E98, UnknownB3C->Unknown46C, -1);
+    setEntries(D_00284E98, Module->Player, -1);
     hideObject(0x31A);
     int rider = UnknownBA0;
     setHelpLists(0, D_00284E78);
@@ -411,8 +411,8 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
         hideObject(D_00284DF0[i]);
     }
     UnknownC84 = 0;
-    UnknownC90 = ASYNCFILE_load(kTrickBookPictures[UnknownBA0], 0);
-    UnknownC94 = 1;
+    FileHandle = ASYNCFILE_load(kTrickBookPictures[UnknownBA0], 0);
+    IsFileLoading = 1;
     UnknownC98 = 0.0f;
     for (int j = 0; j < 10; j++) {
         cFE3DObject* object = findObject(D_00284DC8[j]);
@@ -497,7 +497,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", updatePageArrows__23cFE3DCharFlipbookScreen)
 #ifdef SKIP_ASM
 void cFE3DCharFlipbookScreen::updatePageArrows()
 {
-    switch (UnknownBAC) {
+    switch (FirstTrick) {
     case 0:
     case 5:
     case 10:
@@ -541,17 +541,17 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
     }
     if ((buttons & 0x120) && !UnknownBB0) {
         gpBXAudio->PlayFrontEndSelect();
-        UnknownB3C->func_00168030();
+        Module->func_00168030();
         return 3;
     }
-    if (UnknownC94) {
+    if (IsFileLoading) {
         return 0;
     }
     if ((buttons & 0x880) || ((buttons & 0x120) && UnknownBB0)) {
         UnknownBB0 ^= 1;
         if (UnknownBB0) {
             gpBXAudio->PlayFlipbookOpen();
-            copyObjectTexture(this, D_00284DC8[UnknownBA4 - UnknownBAC], 0x156);
+            copyObjectTexture(this, D_00284DC8[UnknownBA4 - FirstTrick], 0x156);
             showObject(0x156);
             for (int i = 0; i < 10; i++) {
                 hideObject(D_00284DC8[i]);
@@ -564,16 +564,16 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
                 hideObject(details[k]);
             }
             int trick = UnknownBA4;
-            tFE3DTrickBits* bits = UnknownC80;
+            tFE3DTrickBits* bits = TrickBits;
             UnknownC8C = 0;
             UnknownC88 = 0;
             int word = trick >= 31;
             if (word) {
                 trick -= 30;
             }
-            if (bits->UnknownC[word] >> trick & 1) {
-                bits->UnknownC[word] &= ~(1 << trick);
-                bits->Unknown4[word] |= 1 << trick;
+            if (bits->Done[word] >> trick & 1) {
+                bits->Done[word] &= ~(1 << trick);
+                bits->New[word] |= 1 << trick;
             }
         } else {
             hideObject(0x156);
@@ -686,12 +686,12 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
     }
     ASSERT(UnknownBA4 < 50);
     if (before != UnknownBA4) {
-        resetObjectMatrix(D_00284DC8[before - UnknownBAC]);
-        resetObjectMatrix(D_00284DF0[before - UnknownBAC]);
+        resetObjectMatrix(D_00284DC8[before - FirstTrick]);
+        resetObjectMatrix(D_00284DF0[before - FirstTrick]);
     }
     int row = UnknownBA4 / 5 * 5;
     int top = UnknownBA8 * 5;
-    UnknownBAC = row - top;
+    FirstTrick = row - top;
     if (moved) {
         gpBXAudio->PlayFrontEndSelect();
         loadPageTextures();
@@ -720,9 +720,9 @@ int cFE3DCharFlipbookScreen::process()
         shiftTweenTime(0.0f, 5.0f);
         float wave = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         float pulse = (wave + 1.0f) / 11.0f + 1.01f;
-        resetObjectMatrix(D_00284DC8[UnknownBA4 - UnknownBAC]);
+        resetObjectMatrix(D_00284DC8[UnknownBA4 - FirstTrick]);
         scaleObject(-1, pulse);
-        resetObjectMatrix(D_00284DF0[UnknownBA4 - UnknownBAC]);
+        resetObjectMatrix(D_00284DF0[UnknownBA4 - FirstTrick]);
         scaleObject(-1, pulse);
         restoreTweenTime(value, period);
     }
@@ -734,10 +734,10 @@ int cFE3DCharFlipbookScreen::process()
         showObject(0x320);
         hideObject(0x321);
     }
-    if (UnknownC94 && ASYNCFILE_getstatus(UnknownC90) == 1) {
+    if (IsFileLoading && ASYNCFILE_getstatus(FileHandle) == 1) {
         int size = 0;
-        ASYNCFILE_release(UnknownC90, reinterpret_cast<void**>(&UnknownC84), &size);
-        UnknownC94 = 0;
+        ASYNCFILE_release(FileHandle, reinterpret_cast<void**>(&UnknownC84), &size);
+        IsFileLoading = 0;
         greyUntriedTricks();
         loadPageTextures();
         for (int i = 0; i < 10; i++) {
@@ -775,7 +775,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
     cTextBlock title;
     cTextBlock count;
     cFE3DScreen::draw(shown);
-    UnknownB3C->func_001686C0(shown);
+    Module->func_001686C0(shown);
     gGraphicsMan.SetDrawLayer(0xF);
     for (int i = 0; i < 13; i++) {
         hideObject(D_00284EA8[i].Object);
@@ -784,8 +784,8 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
         }
         D_00284EA8[i].Used = 0;
     }
-    if (!UnknownC94) {
-        cFont* font = UnknownB3C->getFont();
+    if (!IsFileLoading) {
+        cFont* font = Module->getFont();
         float fontWidth = font->ScaleX;
         float fontHeight = font->ScaleY;
         font->ScaleX = fontWidth * 0.8f;
@@ -794,7 +794,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
         for (const char* s = D_00284128[UnknownBA0 * 50 + UnknownBA4].Name; *s; s++) {
             for (int mark = 0;; mark++) {
                 if (mark == 13) {
-                    width += UnknownB3C->getFont()->getCharWidth(*s) * 1.6f * 0.8f;
+                    width += Module->getFont()->getCharWidth(*s) * 1.6f * 0.8f;
                     break;
                 }
                 if (*s == D_00284EA8[mark].Key) {
@@ -803,7 +803,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
                 }
             }
         }
-        UnknownB3C->getFont()->setScale(fontWidth, fontHeight);
+        Module->getFont()->setScale(fontWidth, fontHeight);
         float x = -width * 0.5f;
         for (const char* t = D_00284128[UnknownBA0 * 50 + UnknownBA4].Name; *t; t++) {
             int mark = 0;
@@ -818,12 +818,12 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
                     char text[2];
                     text[0] = *t;
                     text[1] = 0;
-                    float height = UnknownB3C->getFont()->getScaleY();
-                    float wide = UnknownB3C->getFont()->getScaleX();
-                    UnknownB3C->getFont()->setScale(wide * 0.8f, height * tall * 0.8f);
-                    textShadowed__5cFontffPCce(UnknownB3C->getFont(), x / 1.6f, drop + 117.5f, text);
-                    float advance = UnknownB3C->getFont()->getCharWidth(*t);
-                    UnknownB3C->getFont()->setScale(wide, height);
+                    float height = Module->getFont()->getScaleY();
+                    float wide = Module->getFont()->getScaleX();
+                    Module->getFont()->setScale(wide * 0.8f, height * tall * 0.8f);
+                    textShadowed__5cFontffPCce(Module->getFont(), x / 1.6f, drop + 117.5f, text);
+                    float advance = Module->getFont()->getCharWidth(*t);
+                    Module->getFont()->setScale(wide, height);
                     x += advance * 1.6f;
                     break;
                 }
@@ -846,9 +846,9 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
     }
     title.init();
     title.setLineFlags(1, 0);
-    title.setFont(UnknownB3C->getFont());
+    title.setFont(Module->getFont());
     title.setRect(-200.0f, -129.0f, 400.0f, 30.0f);
-    if (!UnknownC94) {
+    if (!IsFileLoading) {
         unsigned short text[0x200];
         ASSERT(UnknownBA0 < 8);
         USTR_copy(text, getUnquotedString(kRiderTrickTextBase[UnknownBA0] + UnknownBA4));
@@ -891,12 +891,12 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
     count.init();
     count.Centred = 0;
     count.setLineFlags(1, 0);
-    count.setFont(UnknownB3C->getFont());
+    count.setFont(Module->getFont());
     count.setRect(-200.0f, 164.0f, 400.0f, 30.0f);
-    sprintf(gTricksCompletedText, "\\%2d OF 50 TRICKS COMPLETED", UnknownBB4);
+    sprintf(gTricksCompletedText, "\\%2d OF 50 TRICKS COMPLETED", NumCompleted);
     count.addText(gTricksCompletedText);
     count.draw();
-    if (UnknownC94) {
+    if (IsFileLoading) {
         UnknownC98 += 1.0f / 60.0f;
         drawLoadingNotice(this);
     }
@@ -918,11 +918,11 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
     gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    cFont* font = &screen->UnknownB3C->Unknown400;
+    cFont* font = &screen->Module->LocaleFont;
     textShadowed__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
     float turn = fCos(screen->UnknownC98 * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
-    gGraphicsMan.BoarderRenderSetTexture(screen->UnknownB3C->Unknown468, 1);
+    gGraphicsMan.BoarderRenderSetTexture(screen->Module->HUDTexture, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.drawTexturedRect(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);

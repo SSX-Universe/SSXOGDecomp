@@ -11,47 +11,47 @@
 #include "render/font.h"
 
 struct tFE3DModule {
-    /* 0x000 */ int Unknown0; // set when the front end is to be left
-    /* 0x004 */ int Unknown4; // what it was left with
-    /* 0x008 */ int Unknown8; // the frame last drawn
-    /* 0x00C */ float UnknownC; // the frame rate
-    /* 0x010 */ cMemoryBigFile Unknown10; // the riders' models
-    /* 0x028 */ cMemoryBigFile Unknown28; // their textures
-    /* 0x040 */ tUnknown1E8970 Unknown40; // the riders' loader
+    /* 0x000 */ int IsExitRequested; // set when the front end is to be left
+    /* 0x004 */ int Result; // what it was left with
+    /* 0x008 */ int LastFrame; // the frame last drawn
+    /* 0x00C */ float FrameRate; // the frame rate
+    /* 0x010 */ cMemoryBigFile ModelFile; // the riders' models
+    /* 0x028 */ cMemoryBigFile TextureFile; // their textures
+    /* 0x040 */ tUnknown1E8970 RiderLoader; // the riders' loader
     /* 0x350 */ char Unknown350;
     /* 0x351 */ char Unknown351;
-    /* 0x354 */ int Unknown354;
+    /* 0x354 */ int MusicEvent;
     /* 0x358 */ int Unknown358;
     /* 0x35C */ char Unknown35C[0x4];
-    /* 0x360 */ int Unknown360; // a sound handle, -1 for none
-    /* 0x364 */ cBoarder* Unknown364[2]; // the two players' riders
-    /* 0x36C */ float Unknown36C; // the camera's field of view
+    /* 0x360 */ int EventSound; // a sound handle, -1 for none
+    /* 0x364 */ cBoarder* Riders[2]; // the two players' riders
+    /* 0x36C */ float FieldOfView; // the camera's field of view
     /* 0x370 */ int Unknown370;
     /* 0x374 */ tCamShot Camera; // where the view stands and looks
-    /* 0x3CC */ cFont Unknown3CC; // smlfont
-    /* 0x400 */ cFont Unknown400; // locale
-    /* 0x434 */ cFont Unknown434; // fehemi
-    cFont* getFont() { return &Unknown434; } // descriptive name
-    /* 0x468 */ int Unknown468; // the HUD's texture
-    /* 0x46C */ int Unknown46C; // the player
-    /* 0x470 */ int Unknown470;
+    /* 0x3CC */ cFont SmallFont; // smlfont
+    /* 0x400 */ cFont LocaleFont; // locale
+    /* 0x434 */ cFont MenuFont; // fehemi
+    cFont* getFont() { return &MenuFont; } // descriptive name
+    /* 0x468 */ int HUDTexture; // the HUD's texture
+    /* 0x46C */ int Player; // the player
+    /* 0x470 */ int HasSecondPlayer;
     /* 0x474 */ int Unknown474[2];
     /* 0x47C */ int Unknown47C[2];
-    /* 0x484 */ int Unknown484; // whether to draw
-    /* 0x488 */ cFE3DScreen* UnknownScreen488; // the screen being shown
-    /* 0x48C */ cFE3DScreen* UnknownScreen48C; // the next one
-    /* 0x490 */ int Unknown490;
-    /* 0x494 */ int Unknown494;
-    /* 0x498 */ cFE3DList Unknown498; // the camera's nodes
+    /* 0x484 */ int DrawEnabled; // whether to draw
+    /* 0x488 */ cFE3DScreen* CurrentScreen; // the screen being shown
+    /* 0x48C */ cFE3DScreen* NextScreen; // the next one
+    /* 0x490 */ int RestoredEntry;
+    /* 0x494 */ int NextPlayer;
+    /* 0x498 */ cFE3DList CameraNodes; // the camera's nodes
     /* 0x4B8 */ char Unknown4B8[0x4];
     /* 0x4BC */ int Unknown4BC;
     /* 0x4C0 */ char Unknown4C0[0x4];
     /* 0x4C4 */ char* Unknown4C4;
-    /* 0x4C8 */ cFE3DList Unknown4C8; // the screen's objects
+    /* 0x4C8 */ cFE3DList Objects; // the screen's objects
     /* 0x4E8 */ char Unknown4E8[0x4];
-    /* 0x4EC */ int Unknown4EC; // the state of the change of screens
-    /* 0x4F0 */ float Unknown4F0; // the fade
-    /* 0x4F4 */ int Unknown4F4;
+    /* 0x4EC */ int FadeState; // the state of the change of screens
+    /* 0x4F0 */ float Fade; // the fade
+    /* 0x4F4 */ int FadesToWhite;
 
     tFE3DModule();
     ~tFE3DModule();

@@ -605,7 +605,7 @@ INCLUDE_ASM("ui/replayoverlay", onShow__21cReplayControlOverlayi);
 void cReplayControlOverlay::onShow(int arg)
 {
     Player = 0;
-    FullControls = gGameData.Unknown076C == 1;
+    FullControls = gGameData.AdvancedReplay == 1;
     for (int i = 0; i < reinterpret_cast<tAIPlayersView*>(gApplication.getGame()->AI)->NumPlayers; i++) {
         if (padOf(reinterpret_cast<tAIPlayersView*>(gApplication.getGame()->AI)->Players[i]) == gOverlayInputPad) {
             Player = i;
@@ -1424,7 +1424,7 @@ void cReplayOverlay::setState(int state)
         startReplayCamera(1);
         stopScript(reinterpret_cast<cBxCamera**>(gApplication.getGame())[0xA0 / 4]);
         if (gApplication.getGame()->Replay->Loaded) {
-            if (!gGameData.Unknown076C) {
+            if (!gGameData.AdvancedReplay) {
                 gApplication.getGame()->Replay->updateCameraCut(0);
             }
             gApplication.getGame()->Replay->applyCamera();

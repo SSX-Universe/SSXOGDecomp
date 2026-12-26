@@ -869,7 +869,7 @@ void cGame::finishInit()
         if (Replay->Loaded) {
             gpBXAudio->StartEvent();
             gpBXAudio->PauseAudio();
-            OverlayMan->setActivePad(gGameData.Unknown1668);
+            OverlayMan->setActivePad(gGameData.ReplayPad);
             OverlayMan->showOverlay(9, -1);
             OverlayMan->getReplayOverlay()->setState(1);
             reinterpret_cast<cUnknown146910*>(gAnimBankMan)->loadRaceBanks();

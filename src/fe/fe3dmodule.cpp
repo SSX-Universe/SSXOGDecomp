@@ -94,7 +94,7 @@ INCLUDE_ASM("fe/fe3dmodule", setTweenClock__11cFE3DScreenf);
 #ifdef SKIP_ASM
 void cFE3DScreen::setTweenClock(float now)
 {
-    setTweenTime(now - Unknown0, 1209600.0f);
+    setTweenTime(now - StartTime, 1209600.0f);
 }
 #endif
 
@@ -181,36 +181,36 @@ INCLUDE_ASM("fe/fe3dmodule", __11tFE3DModule);
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
 tFE3DModule::tFE3DModule()
 {
-    Unknown46C = 0;
-    Unknown498.init();
-    Unknown4C8.init();
+    Player = 0;
+    CameraNodes.init();
+    Objects.init();
     Unknown351 = 0;
     Unknown350 = 0;
-    Unknown36C = 0.7853982f;
+    FieldOfView = 0.7853982f;
     Camera.Position = t3Vector(0.0f, -5000.0f, 5000.0f);
-    UnknownScreen48C = 0;
+    NextScreen = 0;
     gPS2GraphicsMan.Widescreen = kFalse;
-    UnknownScreen488 = 0;
+    CurrentScreen = 0;
     Camera.Yaw = 0.0f;
     Camera.Pitch = 0.0f;
     Camera.Roll = 0.0f;
-    Unknown4F0 = 0.0f;
+    Fade = 0.0f;
     Unknown358 = 0;
     Unknown4BC = 0;
-    Unknown4EC = 0;
+    FadeState = 0;
     Unknown47C[0] = 0;
     Unknown47C[1] = 0;
     Unknown474[0] = 0;
     Unknown474[1] = 0;
-    Unknown470 = 0;
-    Unknown4F4 = 1;
-    Unknown354 = -1;
-    Unknown360 = -1;
+    HasSecondPlayer = 0;
+    FadesToWhite = 1;
+    MusicEvent = -1;
+    EventSound = -1;
     Unknown370 = 1;
-    Unknown484 = 1;
+    DrawEnabled = 1;
     Camera.FieldOfView = 0.7853982f;
-    Unknown28.open("data/char/texps2.big", 0x10);
-    Unknown10.open("data/char/mdlps2hi.big", 0x10);
+    TextureFile.open("data/char/texps2.big", 0x10);
+    ModelFile.open("data/char/mdlps2hi.big", 0x10);
 }
 #endif
 
@@ -219,23 +219,23 @@ INCLUDE_ASM("fe/fe3dmodule", _$_11tFE3DModule);
 // Leaves the screens, stops the sound and frees the riders.
 tFE3DModule::~tFE3DModule()
 {
-    if (UnknownScreen488) {
-        UnknownScreen488->deactivate();
-        delete UnknownScreen488;
-        UnknownScreen488 = 0;
+    if (CurrentScreen) {
+        CurrentScreen->deactivate();
+        delete CurrentScreen;
+        CurrentScreen = 0;
     }
-    if (UnknownScreen48C) {
-        UnknownScreen48C->deactivate();
-        delete UnknownScreen48C;
-        UnknownScreen48C = 0;
+    if (NextScreen) {
+        NextScreen->deactivate();
+        delete NextScreen;
+        NextScreen = 0;
     }
     unloadFrontEnd();
     gpBXAudio->FrontEndPurge();
     for (int i = 0; i < 2; i++) {
-        delete Unknown364[i];
+        delete Riders[i];
     }
-    Unknown28.close();
-    Unknown10.close();
+    TextureFile.close();
+    ModelFile.close();
 }
 #endif
 
@@ -243,14 +243,14 @@ INCLUDE_ASM("fe/fe3dmodule", run__11tFE3DModule);
 #ifdef SKIP_ASM
 int tFE3DModule::run()
 {
-    if (gGameData.Unknown1670 & 1) {
+    if (gGameData.NextModule & 1) {
         gApplication.func_001839D0(1);
         gApplication.func_001839D0(0);
     }
     loadFrontEnd(this);
-    ASSERT(!(gGameData.Unknown1670 & 4));
-    Unknown0 = 0;
-    Unknown4 = 0;
+    ASSERT(!(gGameData.NextModule & 4));
+    IsExitRequested = 0;
+    Result = 0;
     if (!D_002C48B0) {
         D_002C48B0 = 1;
         gApplication.endLoadModule();
@@ -262,7 +262,7 @@ int tFE3DModule::run()
         restoreAfterMovie();
     }
     gpBXAudio->FrontEndLoad();
-    int flags = gGameData.Unknown1670;
+    int flags = gGameData.NextModule;
     if (flags & 8) {
         returnToScreen(5);
     } else if (flags & 0x10) {
@@ -271,39 +271,39 @@ int tFE3DModule::run()
     } else {
         resetHistory();
         cFE3DScreen* screen = createScreen(0);
-        UnknownScreen488 = screen;
+        CurrentScreen = screen;
         screen->activate();
     }
     gApplication.endLoadModule();
     gGraphicsMan.ModuleUploadTextures();
     gApplication.func_001839D0(1);
-    Unknown8 = gApplication.Unknown6DC;
+    LastFrame = gApplication.Unknown6DC;
     int first = 1;
     while (1) {
         gAnimBankMan.updateStreaming();
         do {
-            while (!Unknown0 && gPadCache.GetInputs()) {
+            while (!IsExitRequested && gPadCache.GetInputs()) {
                 func_001681A8();
                 first = 0;
-                if (Unknown4EC != 1) {
-                    UnknownScreen488->readInput(-1);
-                    UnknownScreen488->readInput(0);
-                    UnknownScreen488->readInput(1);
-                    int result = UnknownScreen488->process();
+                if (FadeState != 1) {
+                    CurrentScreen->readInput(-1);
+                    CurrentScreen->readInput(0);
+                    CurrentScreen->readInput(1);
+                    int result = CurrentScreen->process();
                     if (result == 4) {
                         goForward();
-                        Unknown4EC = 1;
-                        UnknownScreen488->restartTween();
+                        FadeState = 1;
+                        CurrentScreen->restartTween();
                     } else if (result == 3) {
                         goBack();
-                        Unknown4EC = 1;
-                        UnknownScreen488->restartTween();
+                        FadeState = 1;
+                        CurrentScreen->restartTween();
                     }
                 }
-                UnknownScreen488->animate();
+                CurrentScreen->animate();
             }
-        } while (!Unknown0 && (first || !gPS2GraphicsMan.IsFrameReady()));
-        if (Unknown0) {
+        } while (!IsExitRequested && (first || !gPS2GraphicsMan.IsFrameReady()));
+        if (IsExitRequested) {
             break;
         }
         updateAudio();
@@ -311,7 +311,7 @@ int tFE3DModule::run()
         renderFrontEnd(this);
     }
     gApplication.func_001839D0(0);
-    return Unknown4;
+    return Result;
 }
 
 
@@ -433,24 +433,24 @@ static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
 extern "C" void renderFrontEnd(tFE3DModule* module)
 {
-    int frames = gApplication.Unknown6DC - module->Unknown8;
-    module->Unknown8 = gApplication.Unknown6DC;
-    float& rate = module->UnknownC;
+    int frames = gApplication.Unknown6DC - module->LastFrame;
+    module->LastFrame = gApplication.Unknown6DC;
+    float& rate = module->FrameRate;
     if (frames > 0) {
         rate = rate * 0.95f + 60.0f / frames * 0.05f;
     }
     if (frames >= 3) {
         frames = 2;
     }
-    if (!module->Unknown484) {
+    if (!module->DrawEnabled) {
         return;
     }
     float width = gGraphicsMan.getWidth();
     float height = gGraphicsMan.getHeight();
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
-    lessonManSetViewportPerspective(&gGraphicsMan, module->Unknown36C, 1.0f, 7500.0f);
-    t3Vector angles = func_00166510(&module->Unknown498.Current->Object->Unknown50);
-    const t4Matrix& node = reinterpret_cast<const t4Matrix&>(module->Unknown498.Current->Object->Unknown50);
+    lessonManSetViewportPerspective(&gGraphicsMan, module->FieldOfView, 1.0f, 7500.0f);
+    t3Vector angles = func_00166510(&module->CameraNodes.Current->Object->Matrix);
+    const t4Matrix& node = reinterpret_cast<const t4Matrix&>(module->CameraNodes.Current->Object->Matrix);
     t3Vector eye(getMatrixPosition(node).Vector.X, getMatrixPosition(node).Vector.Y, getMatrixPosition(node).Vector.Z);
     eye.Vector.X = -50.0f;
     eye.Vector.Y = 0.0f;
@@ -474,7 +474,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     tDrawMatrix* matrix = gGraphicsMan.CurrentView;
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
     gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
-    *reinterpret_cast<t3Vector*>(module->Unknown498.Current->Object->UnknownFC) = angles;
+    *reinterpret_cast<t3Vector*>(module->CameraNodes.Current->Object->UnknownFC) = angles;
     gGraphicsMan.SetTextureClamp(0);
     listGroupsNear(&gCourseData, t4Vector(eye, 1.0f), 5);
     clipGroups(&gCourseData, t4Vector(module->Camera.Position, 1.0f), 30000.0f);
@@ -489,13 +489,13 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     gGraphicsMan.SetDrawLayer(8);
     gGraphicsMan.SetDepthMask(1);
     gGraphicsMan.SetPixelTest(2, 0, 0.08f);
-    renderObjectList(&module->Unknown4C8, &lights);
-    module->UnknownScreen488->update();
+    renderObjectList(&module->Objects, &lights);
+    module->CurrentScreen->update();
     gGraphicsMan.SetDepthMask(1);
     gGraphicsMan.SetPixelTest(2, 0, 0.08f);
     gGraphicsMan.SetDrawLayer(0xC);
-    module->UnknownScreen488->draw(&module->Unknown434);
-    module->UnknownScreen488->drawHelp();
+    module->CurrentScreen->draw(&module->MenuFont);
+    module->CurrentScreen->drawHelp();
     gGraphicsMan.pushView();
     gGraphicsMan.pushMatrix();
     float flatWidth = gGraphicsMan.getWidth();
@@ -506,48 +506,48 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
     gGraphicsMan.SetDepthMask(1);
     gGraphicsMan.SetPixelTest(2, 0, 0.08f);
-    switch (module->Unknown4EC) {
+    switch (module->FadeState) {
     case 1:
-        module->Unknown4F0 -= frames / 60.0f * 8.0f;
-        if (module->Unknown4F0 < 0.0f) {
+        module->Fade -= frames / 60.0f * 8.0f;
+        if (module->Fade < 0.0f) {
             debug_printf("Load Next Screen called\n");
-            module->Unknown4EC = 3;
+            module->FadeState = 3;
             module->switchScreen();
-            module->Unknown8 = gApplication.Unknown6DC;
+            module->LastFrame = gApplication.Unknown6DC;
         }
-        module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
-        if (module->Unknown4F4) {
+        module->Fade = bracket(0.0f, module->Fade, 1.0f);
+        if (module->FadesToWhite) {
             gGraphicsMan.SetDrawLayer(0x13);
             gGraphicsMan.SetBlendMode(3);
             gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-            gShapeRenderer.setColour(1.0f - module->Unknown4F0, 1.0f, 1.0f, 1.0f);
+            gShapeRenderer.setColour(1.0f - module->Fade, 1.0f, 1.0f, 1.0f);
             gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
         } else {
-            setFade(&gPS2GraphicsMan, 1.0f - module->Unknown4F0);
+            setFade(&gPS2GraphicsMan, 1.0f - module->Fade);
         }
         break;
     case 3:
-        module->Unknown4F0 = 0.0f;
-        module->Unknown4EC = 0;
+        module->Fade = 0.0f;
+        module->FadeState = 0;
     case 0:
         if (frames >= 5) {
-            module->Unknown4F0 += 0.5f;
+            module->Fade += 0.5f;
         } else {
-            module->Unknown4F0 += frames / 60.0f * 2.0f;
+            module->Fade += frames / 60.0f * 2.0f;
         }
-        if (module->Unknown4F0 > 1.0f) {
-            module->Unknown4F0 = 1.0f;
-            module->Unknown4EC = 2;
+        if (module->Fade > 1.0f) {
+            module->Fade = 1.0f;
+            module->FadeState = 2;
         }
-        module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
-        if (module->Unknown4F4) {
+        module->Fade = bracket(0.0f, module->Fade, 1.0f);
+        if (module->FadesToWhite) {
             gGraphicsMan.SetDrawLayer(0x13);
             gGraphicsMan.SetBlendMode(3);
             gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-            gShapeRenderer.setColour(1.0f - module->Unknown4F0, 1.0f, 1.0f, 1.0f);
+            gShapeRenderer.setColour(1.0f - module->Fade, 1.0f, 1.0f, 1.0f);
             gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
         } else {
-            setFade(&gPS2GraphicsMan, hermite(1.0f, 0.0f, 0.0f, -1.0f, module->Unknown4F0));
+            setFade(&gPS2GraphicsMan, hermite(1.0f, 0.0f, 0.0f, -1.0f, module->Fade));
         }
         break;
     case 2:
@@ -558,13 +558,13 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
             black.B = 0.0f;
             setClearColour(&gPS2GraphicsMan, black);
         }
-        module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
+        module->Fade = bracket(0.0f, module->Fade, 1.0f);
         setFade(&gPS2GraphicsMan, 0.0f);
-        setLightMats(&lights, t4Vector(module->Unknown4F0, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
+        setLightMats(&lights, t4Vector(module->Fade, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                      t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                      t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                      t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
-        module->Unknown4F4 = 0;
+        module->FadesToWhite = 0;
         break;
     }
     PopViewport(&gGraphicsMan);
@@ -592,9 +592,9 @@ cFE3DScreen* tFE3DModule::createScreen(int screen)
     case 4:
         return new ("FE3DCharSelScreen", 0x80000000) cFE3DCharSelScreen(this);
     case 5:
-        return new ("FE3DCharCustScreen", 0x80000000) cFE3DCharCustScreen(this, Unknown46C);
+        return new ("FE3DCharCustScreen", 0x80000000) cFE3DCharCustScreen(this, Player);
     case 6:
-        return new ("FE3DCharFlipbookScreen", 0x80000000) cFE3DCharFlipbookScreen(this, Unknown46C);
+        return new ("FE3DCharFlipbookScreen", 0x80000000) cFE3DCharFlipbookScreen(this, Player);
     case 7:
         return new ("FE3DOptionScreen", 0x80000000) cFE3DOptionScreen(this);
     case 8:
@@ -609,16 +609,16 @@ INCLUDE_ASM("fe/fe3dmodule", switchScreen__11tFE3DModule);
 void tFE3DModule::switchScreen()
 {
     playScreenMusic();
-    if (UnknownScreen488) {
-        UnknownScreen488->deactivate();
-        delete UnknownScreen488;
-        UnknownScreen488 = 0;
+    if (CurrentScreen) {
+        CurrentScreen->deactivate();
+        delete CurrentScreen;
+        CurrentScreen = 0;
     }
     activateNextScreen();
-    if (Unknown490 >= 0) {
-        int player = Unknown46C;
-        UnknownScreen488->changeCursor(UnknownScreen488->getEntry(Unknown490, player), player);
-        Unknown490 = -1;
+    if (RestoredEntry >= 0) {
+        int player = Player;
+        CurrentScreen->changeCursor(CurrentScreen->getEntry(RestoredEntry, player), player);
+        RestoredEntry = -1;
     }
 }
 #endif
@@ -642,9 +642,9 @@ extern "C" void drawFrameRate(tFE3DModule* module)
     gPS2GraphicsMan.setView(*matrix);
     tRGB colour(0.859375f, 0.15625f, 0.05859375f);
     gShapeRenderer.setColour(colour);
-    text__5cFontiiPCce(&module->Unknown3CC, 10, 34,
+    text__5cFontiiPCce(&module->SmallFont, 10, 34,
                        "framerate = %8.2f fps",
-                       static_cast<double>(module->UnknownC));
+                       static_cast<double>(module->FrameRate));
 }
 #endif
 
@@ -652,8 +652,8 @@ INCLUDE_ASM("fe/fe3dmodule", initCamera__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::initCamera()
 {
-    Unknown498.add(0);
-    t3Vector v = matrixToAngles(&Unknown498.Current->Object->Unknown50);
+    CameraNodes.add(0);
+    t3Vector v = matrixToAngles(&CameraNodes.Current->Object->Matrix);
     Camera.Roll = v.Vector.X;
     Camera.Pitch = v.Vector.Y;
     Camera.Yaw = v.Vector.Z;
@@ -738,22 +738,22 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
         }
     }
     module->initCamera();
-    module->Unknown3CC.loadFont("data/fonts/smlfont.sfn", 0);
-    module->Unknown434.loadFont("data/fonts/fehemi.sfn", 0);
-    cFont* locale = &module->Unknown400;
+    module->SmallFont.loadFont("data/fonts/smlfont.sfn", 0);
+    module->MenuFont.loadFont("data/fonts/fehemi.sfn", 0);
+    cFont* locale = &module->LocaleFont;
     locale->loadFont("data/fonts/locale.sfn", 0);
     locale->ScaleX = 1.25f;
     locale->ScaleY = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
-    module->Unknown468 =
+    module->HUDTexture =
         gGraphicsMan.AddTexture(reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay")), "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {
         tUnknown1E9478 loader;
-        module->Unknown364[n] = __8cBoarder(operator new(0x8590, "FeBdr", 0x10));
-        loader.initRiderTextures(module->Unknown364[n], 0);
+        module->Riders[n] = __8cBoarder(operator new(0x8590, "FeBdr", 0x10));
+        loader.initRiderTextures(module->Riders[n], 0);
     }
-    module->Unknown4C8.remAll();
+    module->Objects.remAll();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
     listGroupsNear(&gCourseData, position, 0x14);
     int used = MEM_totalunused();
@@ -766,13 +766,13 @@ INCLUDE_ASM("fe/fe3dmodule", unloadFrontEnd__11tFE3DModule);
 void tFE3DModule::unloadFrontEnd()
 {
     freeCourse(&gCourseData);
-    Unknown4C8.remAll();
-    Unknown498.remAll();
+    Objects.remAll();
+    CameraNodes.remAll();
     gGraphicsMan.ModulePurgeTextures();
-    if (UnknownScreen488) {
-        UnknownScreen488->deactivate();
-        delete UnknownScreen488;
-        UnknownScreen488 = 0;
+    if (CurrentScreen) {
+        CurrentScreen->deactivate();
+        delete CurrentScreen;
+        CurrentScreen = 0;
     }
     delete Unknown4C4;
 }
@@ -782,10 +782,10 @@ INCLUDE_ASM("fe/fe3dmodule", updateCamera__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::updateCamera()
 {
-    if (!Unknown498.Unknown8) {
-        Unknown498.updateAnims();
-        Unknown498.poseAll();
-        Unknown498.toHead();
+    if (!CameraNodes.IsEmpty) {
+        CameraNodes.updateAnims();
+        CameraNodes.poseAll();
+        CameraNodes.toHead();
     }
 }
 #endif
@@ -794,9 +794,9 @@ INCLUDE_ASM("fe/fe3dmodule", updateObjects__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::updateObjects()
 {
-    if (!Unknown4C8.Unknown8) {
-        Unknown4C8.updateAnims();
-        Unknown4C8.poseAll();
+    if (!Objects.IsEmpty) {
+        Objects.updateAnims();
+        Objects.poseAll();
     }
 }
 #endif
@@ -839,10 +839,10 @@ INCLUDE_ASM("fe/fe3dmodule", playEventSound__11tFE3DModulei);
 void tFE3DModule::playEventSound(int event)
 {
     if (static_cast<unsigned int>(event) < 4 || event == 0x10 || event == 0x11) {
-        int handle = Unknown360;
+        int handle = EventSound;
         if (handle != -1 && !SNDover(handle)) {
-            SNDautovol(Unknown360, 0x64, -1);
-            Unknown360 = -1;
+            SNDautovol(EventSound, 0x64, -1);
+            EventSound = -1;
         } else {
             gpBXAudio->SFX_Play2D(0, event);
         }
@@ -863,28 +863,28 @@ void tFE3DModule::playScreenMusic()
 {
     Unknown351 = 0;
     Unknown350 = 0;
-    if (UnknownScreen48C) {
-        switch (UnknownScreen48C->UnknownB38) {
+    if (NextScreen) {
+        switch (NextScreen->ScreenId) {
         case 0:
-            Unknown354 = 0;
+            MusicEvent = 0;
             break;
         case 2:
-            Unknown354 = 1;
+            MusicEvent = 1;
             break;
         case 3:
-            Unknown354 = 2;
+            MusicEvent = 2;
             break;
         case 4:
-            Unknown354 = 3;
+            MusicEvent = 3;
             break;
         case 7:
-            Unknown354 = 4;
+            MusicEvent = 4;
             break;
         default:
-            Unknown354 = 5;
+            MusicEvent = 5;
             break;
         }
-        gpBXAudio->MUSIC_Event(Unknown354);
+        gpBXAudio->MUSIC_Event(MusicEvent);
     }
 }
 #endif
@@ -900,11 +900,11 @@ INCLUDE_ASM("fe/fe3dmodule", checkSecondPlayerJoin__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::checkSecondPlayerJoin()
 {
-    if (gGameData.isSingleEvent() && !Unknown470 && gPadCache.NumPads >= 2) {
+    if (gGameData.isSingleEvent() && !HasSecondPlayer && gPadCache.NumPads >= 2) {
         cPadDevice* pad = gPadCache.GetPad(1);
         if ((pad->Buttons & ~pad->LastButtons) & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
-            Unknown470 = 1;
+            HasSecondPlayer = 1;
             gGameData.setupSlot(1, 1);
         }
     }
@@ -924,7 +924,7 @@ INCLUDE_ASM("fe/fe3dmodule", requestExit__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::requestExit()
 {
-    Unknown0 = 1;
+    IsExitRequested = 1;
 }
 #endif
 
@@ -932,15 +932,15 @@ INCLUDE_ASM("fe/fe3dmodule", goBack__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::goBack()
 {
-    switch (UnknownScreen488->UnknownB38) {
+    switch (CurrentScreen->ScreenId) {
     case 4:
-        if (!Unknown46C && Unknown470) {
-            Unknown470 = 0;
+        if (!Player && HasSecondPlayer) {
+            HasSecondPlayer = 0;
         }
         break;
     case 5:
-        ASSERT(Unknown46C < 2);
-        Unknown47C[Unknown46C] = 0;
+        ASSERT(Player < 2);
+        Unknown47C[Player] = 0;
         break;
     }
     popHistory();
@@ -962,8 +962,8 @@ INCLUDE_ASM("fe/fe3dmodule", getNextScreen__11tFE3DModulePiT1);
 // Which screen comes after this one, and for which player.
 void tFE3DModule::getNextScreen(int* screen, int* value)
 {
-    *value = Unknown46C;
-    switch (UnknownScreen488->UnknownB38) {
+    *value = Player;
+    switch (CurrentScreen->ScreenId) {
     case 1:
         *screen = 2;
         break;
@@ -978,11 +978,11 @@ void tFE3DModule::getNextScreen(int* screen, int* value)
         *screen = 5;
         break;
     case 5:
-        if (Unknown470 && Unknown46C == 0) {
+        if (HasSecondPlayer && Player == 0) {
             *screen = 4;
             *value = 1;
         } else {
-            ASSERT(Unknown46C != 3);
+            ASSERT(Player != 3);
             *screen = 3;
             *value = 0;
         }
@@ -998,11 +998,11 @@ INCLUDE_ASM("fe/fe3dmodule", activateNextScreen__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::activateNextScreen()
 {
-    UnknownScreen488 = UnknownScreen48C;
-    UnknownScreen48C = 0;
-    ASSERT(Unknown494 < 2);
-    Unknown46C = Unknown494;
-    UnknownScreen488->activate();
+    CurrentScreen = NextScreen;
+    NextScreen = 0;
+    ASSERT(NextPlayer < 2);
+    Player = NextPlayer;
+    CurrentScreen->activate();
 }
 #endif
 
@@ -1010,8 +1010,8 @@ INCLUDE_ASM("fe/fe3dmodule", setNextScreen__11tFE3DModuleii);
 #ifdef SKIP_ASM
 void tFE3DModule::setNextScreen(int screen, int unknown494)
 {
-    UnknownScreen48C = createScreen(screen);
-    Unknown494 = unknown494;
+    NextScreen = createScreen(screen);
+    NextPlayer = unknown494;
 }
 #endif
 
@@ -1039,8 +1039,8 @@ void tFE3DModule::returnToScreen(int screen)
         }
     }
     resetHistory();
-    UnknownScreen488 = createScreen(0);
-    UnknownScreen488->activate();
+    CurrentScreen = createScreen(0);
+    CurrentScreen->activate();
 }
 #endif
 
@@ -1050,9 +1050,9 @@ void tFE3DModule::popHistory()
 {
     ASSERT(gFE3DHistoryCount);
     gFE3DHistoryCount--;
-    Unknown490 = gFE3DHistory[gFE3DHistoryCount].Selected;
-    Unknown494 = gFE3DHistory[gFE3DHistoryCount].Player;
-    UnknownScreen48C = createScreen(gFE3DHistory[gFE3DHistoryCount].Screen);
+    RestoredEntry = gFE3DHistory[gFE3DHistoryCount].Selected;
+    NextPlayer = gFE3DHistory[gFE3DHistoryCount].Player;
+    NextScreen = createScreen(gFE3DHistory[gFE3DHistoryCount].Screen);
 }
 #endif
 
@@ -1061,14 +1061,14 @@ INCLUDE_ASM("fe/fe3dmodule", pushHistory__11tFE3DModule);
 void tFE3DModule::pushHistory()
 {
     ASSERT(gFE3DHistoryCount < 10);
-    cFE3DScreen* screen = UnknownScreen488;
-    int player = Unknown46C;
+    cFE3DScreen* screen = CurrentScreen;
+    int player = Player;
     int selected = screen->getEntryIndex(screen->getCursorId(player), player);
     gFE3DHistory[gFE3DHistoryCount].Selected = selected;
-    gFE3DHistory[gFE3DHistoryCount].Screen = UnknownScreen488->UnknownB38;
+    gFE3DHistory[gFE3DHistoryCount].Screen = CurrentScreen->ScreenId;
     gFE3DHistory[gFE3DHistoryCount].Player = player;
     gFE3DHistoryCount++;
-    Unknown490 = -1;
+    RestoredEntry = -1;
 }
 #endif
 

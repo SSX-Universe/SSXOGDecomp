@@ -425,7 +425,7 @@ void cApplication::Run()
 {
     debug_printf("cApplication::Run\n");
     while (1) {
-        if (gGameData.Unknown1670 & 0x1B) {
+        if (gGameData.NextModule & 0x1B) {
             gAnimBankMan.streamFrontEndBanks();
             Unknown6F0 = new ("Front End", 0x80000000) tFE3DModule;
             int quit = Unknown6F0->run();

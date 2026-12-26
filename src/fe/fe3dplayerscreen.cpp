@@ -21,8 +21,8 @@ INCLUDE_ASM("fe/fe3dplayerscreen", __17cFE3DPlayerScreenP11tFE3DModule);
 cFE3DPlayerScreen::cFE3DPlayerScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
-    UnknownB50 = module;
-    UnknownB38 = 9;
+    OwnModule = module;
+    ScreenId = 9;
     gGameData.clearSlot(1);
 }
 #endif
@@ -51,7 +51,7 @@ int cFE3DPlayerScreen::process()
 {
     int buttons = cFE3DScreen::process();
     int input = inputMenu(-1);
-    int character = getIconObject(getEntryIndex(0x12E, UnknownB50->Unknown46C) + 1, D_002C4CF8);
+    int character = getIconObject(getEntryIndex(0x12E, OwnModule->Player) + 1, D_002C4CF8);
     if (!gPadCache.GetPad(1)->Connected) {
         dimObject(0x12E);
         disableObject(0x12E);
@@ -65,14 +65,14 @@ int cFE3DPlayerScreen::process()
     }
     if (input & 0x880) {
         gpBXAudio->PlayFrontEndSelect();
-        sayEntry(UnknownB50->Unknown46C);
+        sayEntry(OwnModule->Player);
         if (getCursorId(0) == 0x12E) {
-            UnknownB50->Unknown470 = 1;
+            OwnModule->HasSecondPlayer = 1;
             gGameData.setupSlot(1, 3);
         }
         int screen;
         int value;
-        UnknownB50->getNextScreen(&screen, &value);
+        OwnModule->getNextScreen(&screen, &value);
         changeScreen(screen, -1);
         return 4;
     } else if (input & 0x120) {
@@ -81,7 +81,7 @@ int cFE3DPlayerScreen::process()
     } else if (input & 0x10) {
         gpBXAudio->PlayFrontEndSelect();
         changeScreen(7, -1);
-        UnknownB50->Unknown4F4 = 1;
+        OwnModule->FadesToWhite = 1;
         return 4;
     }
     return 0;

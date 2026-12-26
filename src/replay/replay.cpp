@@ -3272,7 +3272,7 @@ INCLUDE_ASM("replay/replay", getLastTick__12cCameraTrack);
 // The tick of the last entry, or 0.
 unsigned int cCameraTrack::getLastTick()
 {
-    if (gGameData.Unknown076C && Count > 0) {
+    if (gGameData.AdvancedReplay && Count > 0) {
         return Entries[Count - 1].Tick;
     }
     return 0;
@@ -3381,7 +3381,7 @@ void cCameraTrack::updateCut(unsigned int tick)
     float a, b, c, d;
     int rider;
     getReplayCamera(&a, &b, &c, &d, &rider);
-    if (gGameData.Unknown076C) {
+    if (gGameData.AdvancedReplay) {
         for (int i = Count - 1; i >= 0; i--) {
             if (!(tick < Entries[i].Tick)) {
                 Entries[i].Mode = getReplayCameraMode();
@@ -3409,7 +3409,7 @@ INCLUDE_ASM("replay/replay", hasRoom__12cCameraTrack);
 // Whether there is room for another entry.
 int cCameraTrack::hasRoom()
 {
-    if (gGameData.Unknown076C) {
+    if (gGameData.AdvancedReplay) {
         return Count < 0x80;
     }
     return 0;
@@ -3421,7 +3421,7 @@ INCLUDE_ASM("replay/replay", removeCut__12cCameraTrackUi);
 // Removes the first entry at the tick or after it, except entry 0.
 int cCameraTrack::removeCut(unsigned int tick)
 {
-    if (gGameData.Unknown076C) {
+    if (gGameData.AdvancedReplay) {
         for (int i = 1; i < Count; i++) {
             if (!(Entries[i].Tick < tick)) {
                 for (int j = i; j < Count - 1; j++) {
@@ -3441,7 +3441,7 @@ INCLUDE_ASM("replay/replay", seek__12cCameraTrackUi);
 // Makes the last entry that is not after the tick the current one.
 void cCameraTrack::seek(unsigned int tick)
 {
-    if (gGameData.Unknown076C) {
+    if (gGameData.AdvancedReplay) {
         for (int i = Count - 1; i >= 0; i--) {
             if (!(tick < Entries[i].Tick)) {
                 Current = i;
@@ -3460,7 +3460,7 @@ INCLUDE_ASM("replay/replay", advance__12cCameraTrackUi);
 // Moves to the next entry once its tick is reached.
 int cCameraTrack::advance(unsigned int tick)
 {
-    if (gGameData.Unknown076C) {
+    if (gGameData.AdvancedReplay) {
         if (Count <= 0 || Current + 1 >= Count) {
             return 0;
         }
@@ -3479,7 +3479,7 @@ INCLUDE_ASM("replay/replay", getTick__12cCameraTracki);
 unsigned int cCameraTrack::getTick(int index)
 {
     ASSERT(index >= 0 && index < Count);
-    if (gGameData.Unknown076C) {
+    if (gGameData.AdvancedReplay) {
         return Entries[index].Tick;
     }
     return 0;
@@ -3492,7 +3492,7 @@ INCLUDE_ASM("replay/replay", applyCamera__12cCameraTrack);
 void cCameraTrack::applyCamera()
 {
     tUnknown194D18Entry* entry = &Default;
-    if (gGameData.Unknown076C) {
+    if (gGameData.AdvancedReplay) {
         ASSERT(Current >= 0);
         entry = &Entries[Current];
     }

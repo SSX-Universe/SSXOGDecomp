@@ -445,59 +445,59 @@ public:
     tRaceRoster* getRoster() { return &Roster; }
     tRaceResults* getResults() { return &Results; }
     tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
-    tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&Unknown0714); }
+    tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&MasterVolume); }
     // Where the option menus change them (retail keeps the table's address in a register, so in line).
-    int* getUnknown072C() { return &Unknown072C; }
-    int* getUnknown0730() { return &Unknown0730; }
-    int* getUnknown0734() { return &Unknown0734; }
-    int* getUnknown0738() { return &Unknown0738; }
-    int* getUnknown073C() { return &Unknown073C; }
-    int* getUnknown0740() { return &Unknown0740; }
-    int* getUnknown0744(int i) { return &Unknown0744[i]; }
-    int* getUnknown075C() { return &Unknown075C; }
-    float* getUnknown0764() { return &Unknown0764; }
-    int* getUnknown0768() { return &Unknown0768; }
-    int* getUnknown076C() { return &Unknown076C; }
+    int* getIsMono() { return &IsMono; }
+    int* getVibration1() { return &Vibration1; }
+    int* getVibration2() { return &Vibration2; }
+    int* getIsMetric() { return &IsMetric; }
+    int* getWidescreen() { return &Widescreen; }
+    int* getSplitHorizontal() { return &SplitHorizontal; }
+    int* getPadConfig(int i) { return &PadConfigs[i]; }
+    int* getAutoLoad() { return &AutoLoad; }
+    float* getBrightness() { return &Brightness; }
+    int* getMaxBoarders() { return &MaxBoarders; }
+    int* getAdvancedReplay() { return &AdvancedReplay; }
     int getTrack() const { return Roster.Track; }
     int getMode() const { return Roster.Mode; }
 
     // 0x0004-0x1278: the options (0x1274 bytes, cleared as one block)
     /* 0x0004 */ int Unknown0004;
-    /* 0x0008 */ int Unknown0008; // a bit set
+    /* 0x0008 */ int OpenRiders; // a bit set
     /* 0x000C */ tRiderRecord Records[8];
     /* 0x00CC */ tRiderCareer Careers[8];
     /* 0x06EC */ char Names[4][10];
-    /* 0x0714 */ float Unknown0714;
-    /* 0x0718 */ float Unknown0718;
-    /* 0x071C */ float Unknown071C;
+    /* 0x0714 */ float MasterVolume;
+    /* 0x0718 */ float MusicVolume;
+    /* 0x071C */ float SpeechVolume;
     /* 0x0720 */ float Unknown0720;
-    /* 0x0724 */ float Unknown0724;
+    /* 0x0724 */ float SFXVolume;
     /* 0x0728 */ int Unknown0728;
-    /* 0x072C */ int Unknown072C;
-    /* 0x0730 */ int Unknown0730;
-    /* 0x0734 */ int Unknown0734;
-    /* 0x0738 */ int Unknown0738;
-    /* 0x073C */ int Unknown073C;
-    /* 0x0740 */ int Unknown0740;
-    /* 0x0744 */ int Unknown0744[4];
+    /* 0x072C */ int IsMono;
+    /* 0x0730 */ int Vibration1;
+    /* 0x0734 */ int Vibration2;
+    /* 0x0738 */ int IsMetric;
+    /* 0x073C */ int Widescreen;
+    /* 0x0740 */ int SplitHorizontal;
+    /* 0x0744 */ int PadConfigs[4];
     /* 0x0754 */ int Unknown0754;
     /* 0x0758 */ int Unknown0758;
-    /* 0x075C */ int Unknown075C;
+    /* 0x075C */ int AutoLoad;
     /* 0x0760 */ int Unknown0760;
-    /* 0x0764 */ float Unknown0764;
-    /* 0x0768 */ int Unknown0768;
-    /* 0x076C */ int Unknown076C;
+    /* 0x0764 */ float Brightness;
+    /* 0x0768 */ int MaxBoarders;
+    /* 0x076C */ int AdvancedReplay;
     /* 0x0770 */ tCourseRecords Courses[11];
     /* 0x1270 */ char Unknown1270[8];
     /* 0x1278 */ tRaceRoster Roster;
     /* 0x1508 */ tRiderSlot Slots[4];
     /* 0x1648 */ cWorldCircuit Circuit;
     /* 0x1664 */ int HasUnsavedChanges; // set when there is something to save; descriptive name
-    /* 0x1668 */ int Unknown1668;
-    /* 0x166C */ int Unknown166C;
-    /* 0x1670 */ int Unknown1670;
+    /* 0x1668 */ int ReplayPad;
+    /* 0x166C */ int EventKind;
+    /* 0x1670 */ int NextModule;
     /* 0x1674 */ tRaceResults Results; // the race's places and times, and each rider's statistics
-    /* 0x195C */ char* Unknown195C; // the replay's save buffer
+    /* 0x195C */ char* ReplayBuffer; // the replay's save buffer
     /* 0x1960 */ int Unknown1960[4];
     /* 0x1970 */ int Unknown1970[4];
     /* 0x1980 */ int Unknown1980[4];

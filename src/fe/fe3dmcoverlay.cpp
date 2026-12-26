@@ -47,7 +47,7 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
     FileType = mode;
     ReadsHeader = kFalse;
     Destination = 0;
-    Font = &module->Unknown400;
+    Font = &module->LocaleFont;
     SavedKeyRepeat = screen->setKeyRepeat(0);
     ManagerGainState();
     if (saving) {
@@ -187,7 +187,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
     gGraphicsMan.SetDrawLayer(0xC);
     cTextBlock box;
     box.init();
-    box.setFont(&overlay->Module->Unknown400);
+    box.setFont(&overlay->Module->LocaleFont);
     box.setRect(x, y, w, h);
     box.setScale(scale, height);
     box.addText(text);
@@ -352,7 +352,7 @@ void cFE3DMCOverlay::drawCardWarning()
 {
     cTextBlock box;
     box.init();
-    box.setFont(&Module->Unknown400);
+    box.setFont(&Module->LocaleFont);
     box.TextColour = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
                             1.0f, 1.0f);
     box.Centred = 1;
@@ -374,7 +374,7 @@ void cFE3DMCOverlay::drawMessage(const unsigned short* text)
     gGraphicsMan.SetDrawLayer(0x12);
     cTextBlock box;
     box.init();
-    box.setFont(&Module->Unknown400);
+    box.setFont(&Module->LocaleFont);
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(-211.0f, 170.0f, 344.0f, 40.0f);
@@ -395,7 +395,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
 {
-    Screen->openMessageBox(&Module->Unknown400, a, b, c, d);
+    Screen->openMessageBox(&Module->LocaleFont, a, b, c, d);
 }
 #endif
 

@@ -1075,7 +1075,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
     if (ShownParts & 0x800) {
         char speed[32];
         char unit[32];
-        if (gGameData.Unknown0738) {
+        if (gGameData.IsMetric) {
             sprintf(speed, "%d", static_cast<int>(boarder->Speed * (0.01f * 0.001f * 3600.0f)));
             sprintf(unit, " km/h");
         } else {

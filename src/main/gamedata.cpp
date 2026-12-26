@@ -101,9 +101,9 @@ void cGameData::init()
 {
     resetOptions();
     initStatPoints();
-    Unknown1670 = 1;
-    Unknown166C = 2;
-    Unknown1668 = 0;
+    NextModule = 1;
+    EventKind = 2;
+    ReplayPad = 0;
 }
 #endif
 
@@ -380,14 +380,14 @@ INCLUDE_ASM("main/gamedata", clearAllNew__9cGameData);
 void cGameData::clearAllNew()
 {
     Circuit.restartHeats();
-    Unknown1670 = 2;
+    NextModule = 2;
     if (Roster.Mode == 4 || Roster.Mode == 5) {
         int i = 0;
         do {
             if (Slots[i].Index >= 0) {
                 ASSERT(Slots[i].Career);
                 if (Slots[i].Career->Unknown00 > 0) {
-                    Unknown1670 = 8;
+                    NextModule = 8;
                     initStatPoints();
                     break;
                 }
@@ -429,20 +429,20 @@ INCLUDE_ASM("main/gamedata", takeSoundOptions__9cGameData);
 int cGameData::takeSoundOptions()
 {
     tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(gpBXAudio);
-    if (audio->Volume[0] != Unknown0714) {
-        Unknown0714 = audio->Volume[0];
+    if (audio->Volume[0] != MasterVolume) {
+        MasterVolume = audio->Volume[0];
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[1] != Unknown0718) {
-        Unknown0718 = audio->Volume[1];
+    if (audio->Volume[1] != MusicVolume) {
+        MusicVolume = audio->Volume[1];
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[2] != Unknown071C) {
-        Unknown071C = audio->Volume[2];
+    if (audio->Volume[2] != SpeechVolume) {
+        SpeechVolume = audio->Volume[2];
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[3] != Unknown0724) {
-        Unknown0724 = audio->Volume[3];
+    if (audio->Volume[3] != SFXVolume) {
+        SFXVolume = audio->Volume[3];
         HasUnsavedChanges = 1;
     }
     return HasUnsavedChanges;
@@ -453,10 +453,10 @@ INCLUDE_ASM("main/gamedata", applyOptions__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::applyOptions()
 {
-    gpBXAudio->SetMasterVolume(Unknown0714);
-    gpBXAudio->SetMusicVolume(Unknown0718);
-    gpBXAudio->SetSpeechVolume(Unknown071C);
-    gpBXAudio->SetSFXVolume(Unknown0724);
+    gpBXAudio->SetMasterVolume(MasterVolume);
+    gpBXAudio->SetMusicVolume(MusicVolume);
+    gpBXAudio->SetSpeechVolume(SpeechVolume);
+    gpBXAudio->SetSFXVolume(SFXVolume);
     HasUnsavedChanges = 0;
     initStatPoints();
 }
@@ -469,21 +469,21 @@ INCLUDE_ASM("main/gamedata", resetOptions__9cGameData);
 void cGameData::resetOptions()
 {
     MEM_fill(&Unknown0004, 0, 0x1274);
-    Unknown072C = 0;
-    Unknown0730 = 1;
-    Unknown0734 = 1;
-    Unknown0738 = 1;
-    Unknown073C = 0;
-    Unknown0740 = 0;
+    IsMono = 0;
+    Vibration1 = 1;
+    Vibration2 = 1;
+    IsMetric = 1;
+    Widescreen = 0;
+    SplitHorizontal = 0;
     Unknown0754 = 0;
     Unknown0758 = 0;
-    Unknown075C = 1;
+    AutoLoad = 1;
     Unknown0760 = 0;
-    Unknown0764 = 0.5f;
-    Unknown0768 = 6;
-    Unknown076C = 0;
+    Brightness = 0.5f;
+    MaxBoarders = 6;
+    AdvancedReplay = 0;
     for (int i = 0; i < 4; i++) {
-        Unknown0744[i] = 0;
+        PadConfigs[i] = 0;
         sprintf(Names[i], "PLAYER%d", i + 1);
     }
     for (int j = 0; j < 4; j++) {
@@ -702,9 +702,9 @@ void cGameData::resetOptions()
     strcpy(Courses[9].A.Entries[4].Name, "NEOPOLITN");
     strcpy(Courses[9].B.Entries[4].Name, "NEOPOLITN");
     Unknown0004 = 0x421;
-    Unknown0008 = 0x9A;
-    Unknown195C = 0;
-    Unknown1670 = 2;
+    OpenRiders = 0x9A;
+    ReplayBuffer = 0;
+    NextModule = 2;
     takeSoundOptions();
     applyOptions();
     Roster.Unknown28C = 0;
@@ -792,7 +792,7 @@ void cGameData::setupSlot(int player, int rider)
     Slots[index].Career = &Careers[rider];
     Slots[index].Index = player;
     Slots[index].Name = Names[index];
-    Slots[index].Unknown04 = Unknown0744[player];
+    Slots[index].Unknown04 = PadConfigs[player];
     Slots[index].Unknown10[0] = 0;
     Slots[index].Unknown10[1] = 0;
     Circuit.init(&Slots[index]);
@@ -874,12 +874,12 @@ INCLUDE_ASM("main/gamedata", chooseNextScreen__9cGameData);
 void cGameData::chooseNextScreen()
 {
     if (Roster.Mode == 4 || Roster.Mode == 5) {
-        Unknown1670 = Circuit.nextRace();
+        NextModule = Circuit.nextRace();
     } else {
         if (Roster.Mode == 6) {
             Roster.Mode = kGameModeCircuitRace;
         }
-        Unknown1670 = 2;
+        NextModule = 2;
     }
     initStatPoints();
 }
@@ -892,7 +892,7 @@ int cGameData::isRiderOpen(int bit)
     if (gCheatUnlockAll) {
         return 1;
     }
-    return (Unknown0008 >> bit) & 1;
+    return (OpenRiders >> bit) & 1;
 }
 #endif
 
@@ -1805,7 +1805,7 @@ void cGameData::func_00156388()
 {
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], Roster.Players);
             Roster.NumPlayers = 1;
             break;
@@ -1820,7 +1820,7 @@ void cGameData::setupLesson()
 {
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], Roster.Players);
             break;
         }
@@ -1871,8 +1871,8 @@ void cGameData::setupComputers()
     int order[24];
     int keys[24];
 
-    Roster.NumPlayers = Unknown0768;
-    ASSERT(Unknown0768 >= 1 && Unknown0768 <= 6);
+    Roster.NumPlayers = MaxBoarders;
+    ASSERT(MaxBoarders >= 1 && MaxBoarders <= 6);
     int i;
     for (i = 0; i < 24; i++) {
         order[i] = i;
@@ -1918,7 +1918,7 @@ void cGameData::setupRace()
             }
             used |= 1 << Slots[i].Record->Rider;
             career = Slots[i].Career;
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], &Roster.Players[count]);
             count++;
             Slots[i].Record->Outfit = saved;
@@ -1962,7 +1962,7 @@ void cGameData::setupVersus()
                     }
                 }
             }
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], &Roster.Players[count]);
             Slots[i].Record->Outfit = saved;
             count++;
@@ -2044,8 +2044,8 @@ INCLUDE_ASM("main/gamedata", allocReplayFile__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::allocReplayFile()
 {
-    ASSERT(Unknown195C == 0);
-    Unknown195C = static_cast<char*>(REAL__MEM_alloc("Replay load", 0x177000, 0x10));
+    ASSERT(ReplayBuffer == 0);
+    ReplayBuffer = static_cast<char*>(REAL__MEM_alloc("Replay load", 0x177000, 0x10));
 }
 #endif
 
@@ -2053,8 +2053,8 @@ INCLUDE_ASM("main/gamedata", freeReplayFile__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::freeReplayFile()
 {
-    REAL__MEM_free(Unknown195C);
-    Unknown195C = 0;
+    REAL__MEM_free(ReplayBuffer);
+    ReplayBuffer = 0;
 }
 #endif
 
@@ -2063,7 +2063,7 @@ INCLUDE_ASM("main/gamedata", loadReplayRoster__9cGameData);
 void cGameData::loadReplayRoster()
 {
     int size;
-    MEM_copy(&Roster, Unknown195C, 0x290);
+    MEM_copy(&Roster, ReplayBuffer, 0x290);
     // Retail keeps a frame here (no tail call): an assignment to a dead local after the call gives it.
     size = 0x290;
 }
@@ -2073,8 +2073,8 @@ INCLUDE_ASM("main/gamedata", loadReplayFile__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::loadReplayFile()
 {
-    if (Unknown195C != 0) {
-        char* data = Unknown195C + 0x290;
+    if (ReplayBuffer != 0) {
+        char* data = ReplayBuffer + 0x290;
         gApplication.getGame()->Replay->load(&data);
         freeReplayFile();
     }
