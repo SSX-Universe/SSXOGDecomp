@@ -5,13 +5,10 @@
 #include "realmem.h"
 #include "string.h"
 #include "sound/asyncsys.h"
+#include "asyncfile.h"
 
 // The asynchronous file loader (bx/asyncbigfile). ASYNCFILE_loadat starts a load of a file into a buffer and
 // ASYNCFILE_getstatus gives a load's state (unnamed here).
-int ASYNCFILE_loadat(const char* name, void* buffer, int size);
-int ASYNCFILE_getstatus(int handle);
-int ASYNCFILE_cancel(int handle);
-int ASYNCFILE_release(int handle, void** out, int* size);
 
 // A block for asynchronous loads, allocated by allocAsyncData (unnamed).
 extern void* gAsyncData;

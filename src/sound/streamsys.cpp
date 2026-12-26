@@ -6,22 +6,9 @@
 #include "string.h"
 #include "sound/sndplayopts.h"
 #include "sound/streamsys.h"
+#include "filesys_internal.h"
 
 // The sound library and the file library.
-extern "C" {
-int SNDSTRM_overhead(int requests, int packets);
-int SNDSTRM_create(SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size);
-int SNDSTRM_destroy(int stream);
-int SNDSTRM_setazimuth(int stream, int azimuth, int elevation);
-int SNDSTRM_pitchmult(int stream, int pitch);
-int SNDSTRM_vol(int stream, int volume);
-int SNDSTRM_status(int stream, SNDSTREAMSTATUS* status);
-int SNDSTRM_queuefile(int stream, int holdtime, const char* name, int offset);
-int SNDSTRM_purge(int stream);
-int SNDSTRM_modifyhold(int request, int hold);
-void* FILE_loadbigheader(const char* name, int flags);
-int BIG_locateentry(void* header, const char* name, int index, int* offset, int* size);
-}
 
 INCLUDE_ASM("sound/streamsys", streamPrintNothing__FPce);
 #ifdef SKIP_ASM

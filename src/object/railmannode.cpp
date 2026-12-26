@@ -3,6 +3,7 @@
 #pragma implementation "railmannode.h"
 #endif
 #include "object/railmannode.h"
+#include "object/objnodes.h"
 #include "object/spline3d.h"
 #include "bxassert.h"
 #include "string.h"
@@ -30,15 +31,13 @@
 #include "main/gametable.h"
 #include "render/2drender.h"
 #include "ui/overlaycolours.h"
+#include "render/lightman.h"
 
 int bxStringHash(char* name);
 // render/lightman's setLightMats is declared in object/animobject.h.
-void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
 
-t4Vector& railmanNodeAddVector(t4Vector& a, const t4Vector& b);
 void railmanNodeFreeBlock(void* block);
-
 
 INCLUDE_ASM("object/railmannode", __11cRollerNodeiP15tInstanceRecordP8cBoarderPC12tCollideInfoPC11tScriptPoseP15tMakeRollerData);
 #ifdef SKIP_ASM
@@ -1411,18 +1410,18 @@ cTexFlip::cTexFlip()
 
 INCLUDE_ASM("object/railmannode", init__8cTexFlipP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 90.8%: differing rows checked against the assembly; the behaviour is the same; retail keeps the address of Materials
-// in a register
-// and texIndex on the stack
 // Finds the materials of the instance's model that flip, four at most, and picks the texture.
 void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 {
     ASSERT(this);
     Instance = inst;
     tMdrModelFile* model = getWorldModel(inst);
-    NumMaterials = 0;
     tMdrMesh** mesh = model->Meshes;
-    for (int i = 0; i < model->NumMeshes && NumMaterials < 4; i++, mesh++) {
+    int i = 0;
+    ASSERT(gCourseData.Models);
+    NumMaterials = 0;
+    ASSERT(gCourseData.Models);
+    for (; i < model->NumMeshes && NumMaterials < 4; i++, mesh++) {
         tWorldMaterial* material = &getWorldMaterials()[(*mesh)->Material];
         if (material->TexFlip != -1) {
             int j;
@@ -1432,8 +1431,14 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
                 }
             }
             if (j >= NumMaterials) {
-                Flips[NumMaterials] = getTexFlip(&gCourseData, material->TexFlip);
-                Materials[NumMaterials] = material;
+                // the array through a pointer of its own: retail keeps its address in a register
+                struct tMaterialSlots {
+                    tWorldMaterial* At[4];
+                };
+                tMaterialSlots* slots = reinterpret_cast<tMaterialSlots*>(Materials);
+                tTexFlipRecord* flip = getTexFlip(&gCourseData, material->TexFlip);
+                slots->At[NumMaterials] = material;
+                Flips[NumMaterials] = flip;
                 NumMaterials++;
             }
         }
@@ -3310,7 +3315,7 @@ INCLUDE_ASM("object/railmannode", __12cEmitterNodeiP14cBxReplayFrame);
 // The node as a replay frame has it.
 cEmitterNode::cEmitterNode(const int bucket, cBxReplayFrame* data) : cBxTypeObjNode(bucket, data)
 {
-    Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, data));
+    Instance = readReplayInstance(data, data);
     ParticleData = reinterpret_cast<tMakeParticleData*>(readReplayEmitterData(data, data));
     Effect.readFromReplayFrame(data);
     Effect.init(Instance->m_fmTransform, ParticleData);
@@ -3608,7 +3613,6 @@ void cRollerNode::loseFocus()
     delete this;
 }
 #endif
-
 
 INCLUDE_ASM("object/railmannode", setBoundsFromCorners__14cBroadPhaseBoxP6t4vect);
 #ifdef SKIP_ASM

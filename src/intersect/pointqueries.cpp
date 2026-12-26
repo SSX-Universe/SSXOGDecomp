@@ -17,8 +17,6 @@
 extern "C" void keepBrightestLights(float* values, struct tBoarderRenderVector* colours, t4Vector* directions,
                               const t4Vector* direction, const struct tBoarderRenderVector* colour);
 
-float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tIntHint* hint);
-
 struct tBoarderRenderVector {
     tBoarderRenderVector() {}
     tBoarderRenderVector(float a, float b, float c, float d)

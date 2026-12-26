@@ -7,14 +7,12 @@
 #include "math/vector.h"
 #include "realmem.h"
 #include "ssort.h"
+#include "intersect/bxtree.h"
+#include "intersect/treedef.h"
 
 // The sphere tree code's assertion: an empty function (in the bxSphereTree unit), called with the condition.
-void assertTrue(bool condition);
-bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector& cen, float rad, t4Vector& ipos,
-                     t4Vector& inorm, float& param);
 
 // The eight starting axes (PSP name).
-extern const t4Vector gSphTreeAlignAxis[8];
 #endif
 
 INCLUDE_ASM("intersect/tree", sphTreeRLE__FPUcT0ii);
@@ -511,15 +509,11 @@ void SphereTree::populateSortAxis(const t4Vector& direction)
 
 INCLUDE_ASM("intersect/tree", isSphereInsideTri__C10SphereTreeRC8t4VectorT1T1T1f);
 
-
 INCLUDE_ASM("intersect/tree", GetCenter__C10SphereTree);
-
 
 INCLUDE_ASM("intersect/tree", GetInvMomentOfInertia__C10SphereTree);
 
-
 INCLUDE_ASM("intersect/tree", GetMomentOfInertia__C10SphereTree);
-
 
 INCLUDE_ASM("intersect/tree", GetCenterOfMass__C10SphereTree);
 

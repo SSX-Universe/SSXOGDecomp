@@ -9,7 +9,6 @@ extern "C" {
 // The speech library's start-up calls (names from SSX 3).
 int SPCH_GetSampleDataRate(int sampleRate, int sampleBits, unsigned int type);
 int SPCH_Init(int (*sampleRequest)(int), int gameSeed, int sampleDataRate);
-int SPCH_GetBankPtrMemSize(int numBanks);
 
 // Adds a loaded bank header to the library and returns its bank handle.
 int SPCH_AddBank(void* header);

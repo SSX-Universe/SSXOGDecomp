@@ -3,9 +3,9 @@
 #ifdef SKIP_ASM
 #include "memclass.h"
 #include "realthread.h"
+#include "filesys_state.h"
+#include "stdio.h"
 
-extern int mb_default; // the default memory flags
-extern "C" int sprintf(char* dest, const char* format, ...); // sprintf
 #endif
 
 INCLUDE_ASM("mem/memclass", MEM_blockinfosize);

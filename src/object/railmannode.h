@@ -45,87 +45,10 @@ enum {
 class cBoarder;
 class cGridMesh;
 
-// A particle effect's parameters (SSX 3's tParticleData, which adds three members at the end; PSP names). Size 0xCC.
-struct tParticleData {
-    /* 0x00 */ int NumParticles;
-    /* 0x04 */ int NumBlur;
-    /* 0x08 */ float Duration; // negative plays forever
-    /* 0x0C */ float Damp;
-    /* 0x10 */ float Size;
-    /* 0x14 */ float Life;
-    /* 0x18 */ float SizeR;
-    /* 0x1C */ float LifeR;
-    /* 0x20 */ float BlurStep;
-    /* 0x24 */ float OffX;
-    /* 0x28 */ float OffY;
-    /* 0x2C */ float OffZ;
-    /* 0x30 */ float R0X;
-    /* 0x34 */ float R0Y;
-    /* 0x38 */ float R0Z;
-    /* 0x3C */ float R1X;
-    /* 0x40 */ float R1Y;
-    /* 0x44 */ float R1Z;
-    /* 0x48 */ float VelX;
-    /* 0x4C */ float VelY;
-    /* 0x50 */ float VelZ;
-    /* 0x54 */ float R0VX;
-    /* 0x58 */ float R0VY;
-    /* 0x5C */ float R0VZ;
-    /* 0x60 */ float R1VX;
-    /* 0x64 */ float R1VY;
-    /* 0x68 */ float R1VZ;
-    /* 0x6C */ float R2VX;
-    /* 0x70 */ float R2VY;
-    /* 0x74 */ float R2VZ;
-    /* 0x78 */ float ForceX;
-    /* 0x7C */ float ForceY;
-    /* 0x80 */ float ForceZ;
-    /* 0x84 */ float StartColA;
-    /* 0x88 */ float StartColR;
-    /* 0x8C */ float StartColG;
-    /* 0x90 */ float StartColB;
-    /* 0x94 */ float EndColA;
-    /* 0x98 */ float EndColR;
-    /* 0x9C */ float EndColG;
-    /* 0xA0 */ float EndColB;
-    /* 0xA4 */ float R0A;
-    /* 0xA8 */ float R0R;
-    /* 0xAC */ float R0G;
-    /* 0xB0 */ float R0B;
-    /* 0xB4 */ float R1A;
-    /* 0xB8 */ float R1R;
-    /* 0xBC */ float R1G;
-    /* 0xC0 */ float R1B;
-    /* 0xC4 */ int TextureId;
-    /* 0xC8 */ int BlendMode;
-};
-
 // The words every script's node data starts with (descriptive name). 8 bytes in this game (0xC in SSX Tricky), so
 
 // What a script asks for to make a particle or emitter node (descriptive name).
 struct tMakeParticleData : tMakeNodeData, tParticleData {
-};
-
-// The same effect is embedded at the end of all three emitter types. Only the fields used
-// by signal handling and replay are known.
-// descriptive name
-class tNodeEffect {
-public:
-    tNodeEffect();
-    ~tNodeEffect();
-    void init(const t4Matrix& transform, const tParticleData* data); // sets the effect up
-    void setTime(float value);
-    void update();
-    void render();
-    void writeToReplayFrame(cBxReplayFrame* data);
-    void readFromReplayFrame(cBxReplayFrame* data);
-
-    /* 0x000 */ float Duration;
-    /* 0x004 */ int TextureId; // this and BlendMode are SSX 3's names (cStaticEmitter)
-    /* 0x008 */ int BlendMode;
-    /* 0x00C */ char Unknown0C[4];
-    /* 0x010 */ tParticleEmitter Emitter;
-    /* 0x150 */ tBoundBox BoundBox;
 };
 
 // Keeps the rails of the loaded sections. Only what decompiled code uses is declared; the virtuals are not
@@ -135,9 +58,6 @@ struct tRailInfo {
     /* 0x0 */ short Rail; // -1 when the slot is free
     /* 0x2 */ short IsOn;
 };
-
-
-
 
 // What hits a node (SSX 3's, with the PSP names).
 
@@ -562,43 +482,7 @@ struct tMakeFenceData : tMakeNodeData {
     /* 0x0C */ float Flexibility;
 };
 
-// A column of a fence mesh's points, as its packet takes them (descriptive name). Size 0xC.
-struct tFenceColumn {
-    void setBase(short x, short y, short z)
-    {
-        Base[0] = x;
-        Base[1] = y;
-        Base[2] = z;
-    }
-    void setTop(short x, short y, short z)
-    {
-        Top[0] = x;
-        Top[1] = y;
-        Top[2] = z;
-    }
-
-    /* 0x0 */ short Base[3];
-    /* 0x6 */ short Top[3];
-};
-
-// What a fence or a flag draws in this game (descriptive name). The game keeps a pool of them.
-struct tFenceMesh {
-    // Takes the instance's mesh apart: sixteen points along each of its two edges.
-    void init(tInstanceRecord* inst, t4Vector* top, t4Vector* base);
-    tFenceColumn* getColumns(); // the seventeen columns to fill in
-    void render(const tInstanceRecord* inst, const t4Matrix* matrix); // draws it
-
-    /* 0x00 */ char Unknown00[0x40];
-    /* 0x40 */ t4Vector Normal; // the mesh's: a hit's direction is dotted with it
-};
-
-// The pool of those meshes (cGame::FlexPanelMan; the class is named after the allocation "FlexPanelMan").
-class cFlexPanelMan {
-public:
-    tFenceMesh* allocMesh(); // makes one, or gives 0
-    void freeMesh(tFenceMesh* mesh); // frees one
-};
-
+struct tFenceMesh; // object/objnodes.h
 float fSin(float angle); // the sine
 
 // A sine wave's first quarter in steps of ten degrees: the bend of a fence along its length.
@@ -921,5 +805,8 @@ public:
     /* 0x2C */ tMakeParticleData* ParticleData;
     /* 0x30 */ tNodeEffect Effect;
 };
+
+struct t4Vector;
+t4Vector& railmanNodeAddVector(t4Vector& a, const t4Vector& b);
 
 #endif /* OBJECT_RAILMANNODE_H */

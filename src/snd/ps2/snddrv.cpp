@@ -7,6 +7,10 @@
 #include "snd_patch.h"
 #include "snd_mix.h"
 #include "string.h"
+#include "eekernel.h"
+#include "sifrpc.h"
+#include "snd2.h"
+#include "snd_internal.h"
 
 extern int sndreverbmemsize[];   // the size of each reverb mode's work area
 extern char snddrvdefaultfx[];   // the software effect's default parameters
@@ -17,8 +21,8 @@ extern char gSndMixBuffer[];
 extern int D_0029FAB8[];
 extern char snddrvthreadstack[]; // the server thread's stack
 extern int snddrvthreadid[];     // the server thread
-extern char _gp[];               // the value of $gp
-static int snddrvthreadparam[12]; // the thread's parameters
+extern char gpValue[] asm("_gp"); // an array only to match: its address is taken before the constants
+static int snddrvthreadparam[12]; // the thread's ThreadParam, as words: with the struct the pointers are stored in another order
 static SNDSIFDMA gSndMixSifDma;
 static char gSndSifCmdBuffer[128] __attribute__((aligned(16)));
 static unsigned int snddrvcmdbuffer[204] __attribute__((aligned(16)));
@@ -28,9 +32,7 @@ extern "C" {
 int sceSdRemote(int wait, int command, ...);
 void sceSdRemoteInit(void);
 int sceSdRemoteCallbackInit(int);
-void sceSifInitRpc(int);
 void sceSifInitIopHeap(void);
-int sceSifLoadModule(const char* path, int args, const char* argp);
 void* sceSifAllocIopHeap(int size);
 void sceSifFreeIopHeap(void* mem);
 void sceSifSetCmdBuffer(void* buffer, int size);
@@ -38,19 +40,7 @@ void sceSifAddCmdHandler(int command, void (*handler)(void*, void*), void* data)
 void sceSifSendCmd(int mode, void* packet, int size, void* src, void* dest, int extra);
 int sceSifSetDma(SNDSIFDMA* dma, int count);
 int sceSifDmaStat(int id);
-void SleepThread(void);
 void WakeupThread(int thread);
-int GetThreadId(void);
-void ChangeThreadPriority(int thread, int priority);
-void SignalSema(int sema);
-void DeleteSema(int sema);
-int CreateSema(void* param);
-void WaitSema(int sema);
-int CreateThread(void* param);
-void StartThread(int thread, void* arg);
-void FlushCache(int mode);
-void SNDI_mixervoicedone(int voice);
-void SNDSYSI_timerservice(int hz);
 void SNDDRV_sifcmdhandler(void* packet, void* data);
 void SNDDRV_thread(void);
 int SNDDRV_wakethread(void);
@@ -243,9 +233,9 @@ extern "C" int SNDPLATFORM_init(void)
         snddrvthreadparam[2] = reinterpret_cast<int>(snddrvthreadstack);
         snddrvthreadparam[3] = 0x2000;
         snddrvthreadparam[5] = 10;
-        snddrvthreadparam[4] = reinterpret_cast<int>(_gp);
+        snddrvthreadparam[4] = reinterpret_cast<int>(gpValue);
         snddrvthreadparam[8] = 0;
-        snddrvthreadid[0] = CreateThread(snddrvthreadparam);
+        snddrvthreadid[0] = CreateThread(reinterpret_cast<ThreadParam*>(snddrvthreadparam));
         StartThread(snddrvthreadid[0], 0);
         SNDDRV_queuedownload(gSndSilentBlock, 0x5000, 0x10, 1);
         ChangeThreadPriority(GetThreadId(), 100);
@@ -499,13 +489,13 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDI_mutexalloc);
 #ifdef SKIP_ASM
 extern "C" void SNDI_mutexalloc(void)
 {
-    int param[6];
+    SemaParam param;
 
     platstate()->mutexowner = -1;
     platstate()->mutexcount = 0;
-    param[1] = 20;
-    param[2] = 1;
-    platstate()->mutex = CreateSema(param);
+    param.maxCount = 20;
+    param.initCount = 1;
+    platstate()->mutex = CreateSema(&param);
 }
 #endif
 

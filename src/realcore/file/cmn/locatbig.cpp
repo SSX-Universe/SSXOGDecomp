@@ -1,19 +1,12 @@
 #include "common.h"
+#include "string.h"
+#include "filesys_internal.h"
+#include "memclass.h"
 
 #ifdef SKIP_ASM
 // Members of BIG archives.
 extern int gUnusedEntrySize; // takes the sizes the calls below have no use for
 
-extern "C" {
-unsigned int getm(const void* data, int bytes); // getm
-int libc__strlen__FPCc(const char* text);               // strlen
-int stricmp_(const char* a, const char* b);
-char* libc__strchr(const char* text, int ch);
-char* libc__strcpy_newlib_(char* dest, const char* src);
-char* BIG_locateentryz(const void* data, const char* name, int index, int* offset, int* size);
-int BIG_typeofheader(const void* data);
-int BIG_sizeofheader(const void* data);
-}
 // Retail inlines BIG_typeofheader and BIG_sizeofheader into their callers.
 inline int bigtype(const void* data)
 {
@@ -68,7 +61,7 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
                 return const_cast<char*>(entry + 6);
             }
             i++;
-            entry = entry + libc__strlen__FPCc(entry + 6) + 7;
+            entry = entry + libc__strlen(entry + 6) + 7;
         }
         break;
     case 2:
@@ -84,7 +77,7 @@ extern "C" char* BIG_locateentryz(const void* data, const char* name, int index,
                 return const_cast<char*>(entry + 8);
             }
             i++;
-            entry = entry + libc__strlen__FPCc(entry + 8) + 9;
+            entry = entry + libc__strlen(entry + 8) + 9;
         }
         break;
     }

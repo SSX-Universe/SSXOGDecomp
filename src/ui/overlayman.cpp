@@ -29,23 +29,22 @@
 #include "main/news.h"
 #include "main/textids.h"
 #include <string.h>
+#include "ai/boardersound.h"
+#include "ai/trickname.h"
+#include "fe/fe3dmcoverlay.h"
+#include "filesys_internal.h"
+#include "shape.h"
+#include "string.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
-extern cGameData gGameData;
-
-extern cPadCache gPadCache;
-extern cBXAudio* gpBXAudio;
 extern float gResultsHeadingY;
 extern tBool gResultsColumnUsesMenuFont[];
-extern c2DRender gShapeRenderer;
 
 extern "C" {
-void* FILESYNC_loadfileadr(const char* file, int flags); // opens a shape file
-extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
 // Gives the display its textures (unwritten; 0x1A3D20).
 void setupPictures(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
                    int wrm3);
-void startNearbyEmitters(cBoarder* boarder);
-void lessonManSetViewportPerspective(cGraphicsMan* graphics, float a, float b, float c);
 }
 
 // Descriptive name (an inline of the original, inferred): the buttons newly pressed on a pad.
@@ -56,17 +55,6 @@ static inline int takePressed(cPadDevice* device)
     return pressed;
 }
 
-// A picture's record (descriptive name). Size 0x20.
-struct tOverlayPicture {
-    int Id; // its tOverlayPictureId; descriptive name
-    int TextureId; // the texture; descriptive name
-    float Width; // width and height; descriptive name
-    float Height; // descriptive name
-    float TexTop; // the texture coordinates: top, left, right, bottom; descriptive name
-    float TexLeft; // descriptive name
-    float TexRight; // descriptive name
-    float TexBottom; // descriptive name
-};
 extern tOverlayPicture gOverlayPictures[];
 extern unsigned short gViewPopText[][16]; // a line of text for each view
 extern const unsigned short* gCancelText;
@@ -76,7 +64,6 @@ extern const unsigned short* gSaveBeforeExitText;
 extern const unsigned short* gAreYouSureText;
 extern tResultsColour gResultsColumnColours[];
 extern tResultsColour gResultsRowColours[];
-extern tRaceRoster gRoster;
 extern const unsigned short* gHUDDetailTexts[];
 extern const unsigned short* gHiScoreTitles[];
 extern const unsigned short* gHiScoreColumnTitles[];
@@ -88,43 +75,27 @@ extern const unsigned short* gUnlockedTextsPlural[];
 extern const unsigned short* gNameEntryButtonTexts[];
 extern char gNameEntryCharacters[];
 extern tResultsRider gResultsRiders[];
-extern "C" void libc__strncpy(char* dest, const char* src, int size);
 extern const int kNextRaceDescriptions[];
 extern const int kMedalPictures[3];   // the pictures of the three medals (descriptive names)
 extern const float kWinnerPictureX[6]; // and their places
 // draws the line that divides the result screens; its callers in cRaceResultsOverlay pass the results, which it ignores
 extern "C" void drawColumnDivider(cResultsOverlay* overlay);
 extern const int kGoalMedalPictures[];
-extern cGameData gGameData;
 
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-float fSin(float angle);
-void formatText(unsigned short* dest, const unsigned short* format, ...);
-void USTR_asciisprintf(unsigned short* dest, const char* format, ...);
-unsigned short* widenText(unsigned short* dest, const char* src);
-int textLength(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
 {
-    return LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id);
+    return LOCALE_getstr(gApplication.TextTable, id);
 }
 
 // Retail takes the slot's address before it looks up the string.
 #define ADD_PROMPT(type, label) (Prompts[NumPrompts].set(type, label), NumPrompts++)
 
 extern "C" {
-tOverlayPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
 void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y);
 void animateBackdropPanel(cBackdropOverlay* overlay, int index);
-void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count,
-                  int selected, int picture);
-void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
-void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
-                   float drop);
 }
-
 
 static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned short* label) // descriptive name
 {
@@ -177,7 +148,6 @@ INCLUDE_ASM("ui/overlayman", drawWrappedText__FPCcffffRC5tARGBi);
 #ifdef SKIP_ASM
 // Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font.
 // flags: tWrappedTextFlags.
-extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
 void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags)
 {
     cFont* font;
@@ -393,7 +363,6 @@ void cOverlayMan::setActivePad(int pad)
 #ifdef SKIP_ASM
 extern "C" void renderBackForView(cScreenOverlay* overlay);
 extern "C" void renderFrontForView(cScreenOverlay* overlay);
-extern "C" void PopViewport(cGraphicsMan* manager);
 #endif
 
 INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
@@ -561,25 +530,8 @@ void cScreenOverlay::hide(int arg)
 
 INCLUDE_ASM("ui/overlayman", renderBackForView);
 #ifdef SKIP_ASM
-extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
 extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float width, float height);
-void formatText(unsigned short* dest, const unsigned short* format, ...);
-extern tResultsColour gResultsColumnColours[];
-extern tResultsColour gResultsRowColours[];
-extern const unsigned short* gHiScoreTitles[];
-extern char gNameEntryCharacters[];
-// A new record that waits for a player's name; an Index below 0 ends the list (descriptive names).
-struct tNewRecord {
-    /* 0x0 */ int Index;
-    /* 0x4 */ int Kind; // tRecordListKind; descriptive name
-    /* 0x8 */ tRecordTable* Records; // the list it is in
-    /* 0xC */ tRecordEntry* New;
-};
-extern tNewRecord gNewRecords[];
-extern tRiderDef gRiderRecords[];
-int textLength(const unsigned short* text);
 extern int gCoursePictures[];
-const unsigned short* getUnquotedString(int id);
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
 static inline void pushScreenView(cGraphicsMan& graphics)
 {
@@ -1701,7 +1653,6 @@ void cResultsOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderFront__15cResultsOverlay);
 #ifdef SKIP_ASM
-extern "C" void drawLessonResults(void*);
 // Draws a results screen: the title, the column headings, the table and the prompts at the bottom right.
 void cResultsOverlay::renderFront()
 {
@@ -2639,8 +2590,6 @@ INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 extern const tPopLine kMedalPopLines[3]; // the medals' lines
 extern const tPopLine kPlaceWordPopLines[3];
 extern const tPopLine* kPlacePopLines[];
-int getShowoffMedal(int score, int track);
-int getRaceMedal(int place);
 void cPopFinishOverlay::updateOverlay()
 {
     if (gApplication.getGame()->OverlayMan->isGamePaused()) {
@@ -3053,7 +3002,6 @@ int cRaceResultsOverlay::addShowoffStats(tResultsRider* record, int row)
 INCLUDE_ASM("ui/overlayman", setupShowoffResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 struct tTrickName;
-extern "C" void gGenTrickName(char* text, const tTrickName* trick);
 // Sets up a showoff's results: the prompts, a column of statistics for each rider, the winners and the medal.
 void cRaceResultsOverlay::setupShowoffResults()
 {
@@ -3089,7 +3037,7 @@ void cRaceResultsOverlay::setupShowoffResults()
 
     for (i = 0; i < roster->NumPlayers; i++) {
         gGenTrickName(gResultsRiders[i].TrickName,
-                      reinterpret_cast<const tTrickName*>(results->Records[i].TrickName));
+                      reinterpret_cast<const tTrickNameDef*>(results->Records[i].TrickName));
     }
     cResultsOverlay::NumColumns = roster->NumPlayers * 4;
     copyText(gResultsTitle, text(kOvShowoffResults));
@@ -3409,7 +3357,7 @@ INCLUDE_ASM("ui/overlayman", drawBestTrick__19cRaceResultsOverlayP13tResultsRide
 void cRaceResultsOverlay::drawBestTrick(tResultsRider* rider, float x, float y, float width, float height, int align)
 {
     cTextBlock text;
-    const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kResultBestTrick);
+    const unsigned short* title = LOCALE_getstr(gApplication.TextTable, kResultBestTrick);
     cFont* font = gApplication.getGame()->MenuFont;
     text.setFont(font);
     text.init();
@@ -3915,11 +3863,11 @@ void cNextRaceOverlay::renderFront()
     text.drawCentred();
     int mode = gRoster.Mode;
     if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
-        const unsigned short* first = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+        const unsigned short* first = LOCALE_getstr(gApplication.TextTable,
                                                     kShowoffLegendMult2);
-        const unsigned short* second = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+        const unsigned short* second = LOCALE_getstr(gApplication.TextTable,
                                                      kShowoffLegendMult3);
-        const unsigned short* third = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+        const unsigned short* third = LOCALE_getstr(gApplication.TextTable,
                                                     kShowoffLegendMult5);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         float x = IconX + 60.0f;
@@ -4262,7 +4210,6 @@ INCLUDE_ASM("ui/overlayman", renderBack__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
 // Draws the record screen: the table, the box under it with the buttons or the name being typed, and the cursor on
 // the letter chosen.
-int libc__strlen(const char* text);
 void cHiScoreRecordOverlay::renderBack()
 {
     drawResultsBackground();
@@ -4440,7 +4387,6 @@ INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
-extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
 int cHiScoreRecordOverlay::showNextRecordTable()
 {
     int table = Table;
@@ -4605,7 +4551,6 @@ void cSaveOverlay::drawCardWarning()
 
 INCLUDE_ASM("ui/overlayman", drawSaveScreen__12cSaveOverlay);
 #ifdef SKIP_ASM
-void getCardStatus(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
 void cSaveOverlay::drawSaveScreen()
 {
@@ -4942,20 +4887,20 @@ extern "C" void overlayPopViewport(cGraphicsMan* graphics)
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif

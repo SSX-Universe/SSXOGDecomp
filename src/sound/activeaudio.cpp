@@ -9,7 +9,6 @@
 #include "sound/soundbox.h"
 #include "sound/bxaudio.h"
 #include "ai/ai.h"
-extern cBXAudio* gpBXAudio;
 #endif
 
 INCLUDE_ASM("sound/activeaudio", __12cActiveAudioi);

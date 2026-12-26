@@ -6,26 +6,15 @@
 #include "stdarg.h"
 #include "string.h"
 #include "sound/controller.h"
-
-int libc__strlen(const char* text); // the length of a text
-void bxLogPrint(const char* format, ...); // a print (unnamed)
+#include "memfill.h"
+#include "spch.h"
+#include "spch_internal.h"
+#include "stdio.h"
+#include "util/debugmenu.h"
 
 // The speech library and libc (unnamed here). By their use against Tricky's code: SPCH_AddBank is
 // SPCH_AddBank, SPCH_FreeBank SPCH_FreeBank, SPCH_Play SPCH_Play, SPCH_GetSampleDataRate SPCH_GetSampleDataRate,
 // SPCH_Init SPCH_Init, SPCH_Deinit SPCH_Deinit; SPCH_AddEventDB takes a loaded event file and the channel.
-extern "C" {
-int sprintf(char* out, const char* format, ...); // libc
-int libc__vsprintf(char* dest, const char* format, va_list args);
-void* MEM_bcopy(void* dest, const void* src, int size);
-int SPCH_AddBank(void* header);
-void SPCH_FreeBank(int bank);
-void SPCH_Play(int index);
-int SPCH_GetSampleDataRate(int rate, int bits, int channels);
-void SPCH_Init(int (*play)(tSpeechSample*), int random, int sampleDataRate);
-int SPCH_InitBankTable(int count);
-void SPCH_Deinit();
-int SPCH_AddEventDB(void* events, int index);
-}
 
 INCLUDE_ASM("sound/speechsys", speechPrintNothing__FPce);
 #ifdef SKIP_ASM
@@ -50,12 +39,12 @@ void speechPrint(char* format, ...)
 }
 #endif
 
-INCLUDE_ASM("sound/speechsys", speechCopy__FPvPCvl);
+INCLUDE_ASM("sound/speechsys", speechCopy__FPCvPvl);
 #ifdef SKIP_ASM
-// A copy function for the speech library.
-void speechCopy(void* dest, const void* src, long size)
+// MEM_bcopy with a long size; nothing calls it.
+void speechCopy(const void* src, void* dest, long size)
 {
-    MEM_bcopy(dest, src, size);
+    MEM_bcopy(src, dest, size);
 }
 #endif
 
@@ -159,7 +148,7 @@ void cSpeechInstance::LoadConfig(int index, const char* section)
                 file.AssignString("BASEPATH", mBasePath);
                 sprintf(path, "%seventdat\\event.dat", mBasePath);
                 mEventData[mNumEventData] = REAL__loadfileadr_(path, 0);
-                SPCH_AddEventDB(mEventData[mNumEventData], index);
+                SPCH_AddEventDB(static_cast<VoxDat*>(mEventData[mNumEventData]), index);
                 mNumEventData++;
             }
             if (stricmp_("BANK", key) == 0) {
@@ -347,7 +336,7 @@ void cSpeechSys::SPEECH_Init()
     int sampleDataRate = SPCH_GetSampleDataRate(0x5622, 0x10, 1);
     int random = gpSpeechSys->SndRand();
     bxLogPrint("SPCH_Init: rNum=%d\n", random);
-    SPCH_Init(speechFindBank, random, sampleDataRate);
+    SPCH_Init(reinterpret_cast<int (*)(int)>(speechFindBank), random, sampleDataRate);
     SPCH_InitBankTable(60);
 }
 #endif

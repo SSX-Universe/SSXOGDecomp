@@ -10,6 +10,7 @@
 #include "bx/bxutil.h"
 #include "math/eamath.h"
 #include "render/particleman.h"
+#include "render/bxps2tex.h"
 #include "render/graphicsman.h"
 #include "ui/overlaycolours.h"
 #include "math/vector2.h"
@@ -17,14 +18,6 @@
 #include "main/game.h"
 #include "visualfx/effectsloader.h"
 
-// A colour with float components, alpha first (descriptive name).
-struct tARGB {
-    tARGB(float a, float r, float g, float b) : A(a), R(r), G(g), B(b) {}
-    float A;
-    float R;
-    float G;
-    float B;
-};
 #endif
 
 INCLUDE_ASM("render/particleman", __12cParticleMani);

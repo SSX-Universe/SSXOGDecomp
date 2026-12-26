@@ -6,10 +6,10 @@
 #include "render/bxps2tex.h"
 #include "animation/mdfmembank.h"
 #include "animation/boardermodel.h"
-extern "C" void* FILE_loadpack(const char* name, int flags);
+#include "filesys_internal.h"
+#include "string.h"
 extern "C" {
 void* SHAPE_findentryz(void* file, const char* tag);
-int libc__strncmp(const char* a, const char* b, int length);
 char* scaleRigidShadowPackets(char* data, float scale);
 char* scaleRigidPackets(char* data, float scale);
 char* scaleSkinnedPackets(char* data, float scale);
@@ -49,9 +49,6 @@ static inline float* scaleVertices(float* vertex, int count, float scale)
         vertex += 3;
     }
     return vertex;
-}
-extern "C" {
-void* libc__memcpy(void* dest, const void* src, int size);
 }
 extern "C" char Vu1DrawRigid[]; // the two VU1 programs, by their addresses in micro memory
 extern "C" char Vu1DrawSkinned[];

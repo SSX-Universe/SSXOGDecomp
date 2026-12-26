@@ -68,7 +68,6 @@ public:
     void loadLanguage(int language);
     void setLanguage(int language);
     void runMemoryCardScreen(); // runs the start-up memory card screen
-    void InitOnce();
     // Descriptive names; retail forms the application's address and then the list's.
     int findCourse(int course) { return ModelNames.findId(course); }
     const char* getCourseName(int index) { return getModelEntryName(&ModelNames, index); }
@@ -78,12 +77,11 @@ public:
         ASSERT(Game != 0);
         return Game;
     }
-    void InitLocale();
     void closeCourseArchive(); // closes the big file (main/game)
 
     // 0x788 bytes. TimerTick, GameRate and FracTick are SSX Tricky's names; the others are descriptive.
     /* 0x000 */ int VBlankHandler; // the vertical blank's interrupt handler
-    /* 0x004 */ void* TextTable; // the text table (a cTextTable)
+    /* 0x004 */ class cTextTable* TextTable;
     /* 0x008 */ int TextTableSize;
     /* 0x00C */ const char* Name; // what Init is given
     /* 0x010 */ tLanguage Language; // the language
@@ -107,6 +105,5 @@ public:
 // This game's application is a global object, and code reads its members directly (610 references to it, 487 more
 // to its game pointer), where SSX Tricky's goes through the pointer above.
 extern cApplication gApplication; // descriptive name
-
 
 #endif /* BX_APPMAN_H */

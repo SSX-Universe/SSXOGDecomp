@@ -179,7 +179,6 @@ public:
     /* 0x008 */ tCallback LoseFocusCallback;
     /* 0x010 */ tCallback ThirdCallback; // set and called by functions that nothing uses
     /* 0x018 */ int Focused; // descriptive name
-    /* 0x01C */ char Unknown1C[0x4];
     /* 0x020 */ t4Vector BoundsMax; // the box around it
     /* 0x030 */ t4Vector BoundsMin;
     /* 0x040 */ int Unknown40; // set and cleared; nothing reads it
@@ -366,16 +365,13 @@ public:
     /* 0x290 */ int ClipState; // which of three clips
     /* 0x294 */ tBoarderLoadFlags PartFlags; // what the next load reads
     /* 0x298 */ char Player; // the player
-    /* 0x299 */ char Unknown299[0x3];
     // Descriptive names, to 0x340.
     /* 0x29C */ int Rider; // the rider shown, a tGameRider; -1 before
     /* 0x2A0 */ int LoadSlot; // the slot of the module's rider loader while the model is read, else -1
-    /* 0x2A4 */ char Unknown2A4[0xC];
     /* 0x2B0 */ t4Vector RiderPlace; // where the rider should be
     /* 0x2C0 */ int IsLockedPass; // draw's second pass, which shows only what is locked, see-through
     /* 0x2C4 */ float RiderAngle; // the turn it should have
     /* 0x2C8 */ tBool Unknown2C8;
-    /* 0x2CC */ char Unknown2CC[0x4];
     /* 0x2D0 */ t4Vector BoardPlace; // the same for the board
     /* 0x2E0 */ float BoardAngle;
     /* 0x2E4 */ int RiderTurn; // which way the player turns it, 0 for not
@@ -387,7 +383,6 @@ public:
     /* 0x2FC */ float BoardTurnStart;
     /* 0x300 */ t4Vector RiderPlaceNow; // where it is: a twentieth of the way each frame
     /* 0x310 */ float RiderAngleNow;
-    /* 0x314 */ char Unknown314[0xC];
     /* 0x320 */ t4Vector BoardPlaceNow;
     /* 0x330 */ float BoardAngleNow;
     /* 0x334 */ class cFE3DScreen* Screen;
@@ -668,7 +663,6 @@ public:
     /* 0x51C */ const unsigned short* NoticeText; // the text of the notice
     /* 0x520 */ int KeyStates[3][3]; // held, the frame of the last repeat, and pressed; each for either player, 0 and 1
     /* 0x544 */ int RepeatsKeys;
-    /* 0x548 */ char Unknown548[0x8];
     /* 0x550 */ cFE3DModelView ModelViews[2];
     /* 0xB10 */ int Focused;
     /* 0xB14 */ int* EntryLists[2]; // lists of object ids: groups ending in -1
@@ -983,7 +977,6 @@ public:
 //@methods cFE3DRiderScreen
 };
 
-
 // "FE3DStartScreen" (vtable 0x2B1080, size 0xB60; constructor 0x177940).
 class cFE3DStartScreen : public cFE3DScreen {
 public:
@@ -1026,7 +1019,6 @@ public:
     /* 0xB58 */ tBool InPopup;
     /* 0xB5C */ int HadUnsavedChanges;
     /* 0xB60 */ cFE3DPopup* Popup; // the popup that is open
-    /* 0xB64 */ char UnknownB64[0xC];
 
     cFE3DOptionScreen(struct tFE3DModule* module);
     virtual ~cFE3DOptionScreen();
@@ -1410,5 +1402,9 @@ inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
     ItemY = 0;
     BoxWidth = 0;
 }
+
+extern float gPulseColour[];
+void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
+void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 
 #endif /* FE_FE3DSCREEN_H */

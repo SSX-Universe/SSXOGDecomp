@@ -3,11 +3,6 @@
 #ifdef SKIP_ASM
 #include "snd_unpack.h"
 
-extern "C" {
-void SFILTER_unpackfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
-void SFILTER_unpacklfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
-void SFILTER_unpackpfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
-}
 #endif
 
 INCLUDE_ASM("snd/mix/sinit16", MIXI_initunpack16);

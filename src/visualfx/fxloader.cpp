@@ -3,10 +3,9 @@
 #include "render/graphicsman.h"
 #include "string.h"
 #include "visualfx/effectsloader.h"
-
-extern "C" void REAL__MEM_free(void* block);
-extern "C" void* FILESYNC_loadfileadr(const char* file, int flags); // opens a shape file
-extern "C" SHAPE* SHAPE_findentry(void* file, const char* name);
+#include "filesys_internal.h"
+#include "realmem.h"
+#include "shape.h"
 
 // One of the particle textures: the shape's name and how it is added.
 struct tParticleTexture {

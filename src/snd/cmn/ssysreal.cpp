@@ -2,9 +2,9 @@
 
 #ifdef SKIP_ASM
 #include "snd_internal.h"
+#include "synctask.h"
 
 extern int systaskadded[]; // whether SNDREAL_systemtask is added yet
-extern "C" void SYNCTASK_add(int (*task)(void), int, int);
 extern "C" int SNDREAL_systemtask(void);
 #endif
 

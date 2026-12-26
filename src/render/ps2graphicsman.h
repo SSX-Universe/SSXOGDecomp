@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef RENDER_PS2GRAPHICSMAN_H
 #define RENDER_PS2GRAPHICSMAN_H
 
@@ -63,7 +62,7 @@ struct tMeshQuadRecord {
     /* 0x04 */ t3Vector BBoxMin; // this name and the next two are the course resolver's (tPS2Mesh)
     /* 0x10 */ t3Vector BBoxMax;
     /* 0x1C */ int Flags; // bit 0: its triangles have two sides
-    /* 0x20 */ int Unknown20; // how many contexts it has, summed over a model's meshes by cUVScrollNode
+    /* 0x20 */ int NumContexts; // descriptive name: how many contexts it has, summed over a model's meshes by cUVScrollNode
     /* 0x24 */ char Unknown24[4];
     /* 0x28 */ tMeshQuadContext** Contexts;
 };
@@ -78,61 +77,12 @@ struct tDisplayMode {
     /* 0x90 */ int Interlace;
 };
 
-// The window of the current viewport in whole pixels.
-struct tViewportWindow {
-    tViewportWindow() {}
-    tViewportWindow(int x, int y, int w, int h)
-    {
-        X = x;
-        Y = y;
-        W = w;
-        H = h;
-    }
-    /* 0x00 */ int X;
-    /* 0x04 */ int Y;
-    /* 0x08 */ int W;
-    /* 0x0C */ int H;
-};
-
-// What func_001E9508 applies to the draw state through the setters of slots 55-62 (no names yet).
-struct tDrawStateSettings {
-    /* 0x00 */ int DepthMask;
-    /* 0x04 */ int DepthTest;
-    /* 0x08 */ int AlphaTest;
-    /* 0x0C */ float AlphaReference;
-    /* 0x10 */ int DrawLayer;
-    /* 0x14 */ int BlendMode;
-    /* 0x18 */ int AlphaSort;
-    /* 0x1C */ int AlphaSortKey;
-    /* 0x20 */ int Texture0;
-    /* 0x24 */ int Texture1;
-    /* 0x28 */ int TextureClamp0;
-    /* 0x2C */ int TextureClamp1;
-};
-
 // The list a graphics node is on (descriptive names; an enum because its store doesn't alias the lists' counts).
 enum eGraphicsList {
     GRAPHICSLIST_FREE = 0,
     GRAPHICSLIST_USED = 1,
     GRAPHICSLIST_DELETED = 2, // deleted once the frames that draw it are done
     GRAPHICSLIST_NONE = 3
-};
-
-// One node of the manager's four-list pool (0x14 bytes). List 3 is the unlinked state.
-struct tGraphicsNode {
-    /* 0x00 */ tGraphicsNode* Next;
-    /* 0x04 */ tGraphicsNode* Prev;
-    /* 0x08 */ cGridMesh* Object; // deleted through its virtual destructor
-    /* 0x0C */ eGraphicsList ListIndex;
-    /* 0x10 */ unsigned int LastFrame;
-};
-
-// One strip of a grid mesh's packed vertex data (SSX 3's, unnamed there). Size 0x10.
-struct tGridStrip {
-    /* 0x0 */ int cnt;
-    /* 0x4 */ short* Verts; // 16-bit fixed point
-    /* 0x8 */ short* Uvs; // 4.12 fixed point
-    /* 0xC */ short* Colours;
 };
 
 // The grid mesh base class (vtable pointer at 0). SSX 3's names and slots; pure in retail's vtable.
@@ -146,48 +96,6 @@ public:
     virtual void Update(t3Vector* verts, t3Vector* colours, t2Vector* uvs) = 0; // slot 5
     virtual void Render(const t4Matrix* instanceMatrix, const tMaterialBlockRecord* materials, t4Matrix* textureMatrix) = 0; // slot 6
     virtual void Render(const t4Matrix* instanceMatrix, int texture, t4Matrix* textureMatrix) = 0; // slot 7
-};
-
-// The PS2 grid mesh. Only what the destructor uses is declared.
-class cPS2GridMesh : public cGridMesh {
-public:
-    cPS2GridMesh(int width, int height, cPS2GraphicsMan* gfxMan, int flags);
-    virtual ~cPS2GridMesh();
-
-    virtual bool IsOk(); // slot 1 (SSX 3's name and slot)
-    virtual void Update(t3Vector* verts); // slot 2 (SSX 3's, packs the vertices into the buffer not in use)
-    virtual void Update(t2Vector* uvs); // slot 3 (the same for the UVs)
-    virtual void Update(t3Vector* verts, t3Vector* colours); // slot 4 (the vertices and their colours)
-    virtual void Update(t3Vector* verts, t3Vector* colours, t2Vector* uvs); // slot 5 (SSX 3's: all three)
-    virtual void Render(const t4Matrix* instanceMatrix, const tMaterialBlockRecord* materials, t4Matrix* textureMatrix); // slot 6 (SSX 3's: renders with the first material's texture)
-    virtual void Render(const t4Matrix* instanceMatrix, int texture, t4Matrix* textureMatrix); // slot 7
-
-    int GetPacketSize(int numStrip, int stripLen); // splits the strips into chunks; returns one buffer's size (SSX 3's name)
-    void BuildPacket(int numStrip, int stripLen, tGridStrip* strips, char* mem); // points the strips into mem (SSX 3's name)
-    // Unnamed, SSX 3's names (this is unused here: the scales are constants).
-    void PackUv(short* uvs, int index, const t2Vector& uv); // packs a UV to 4.12 fixed point
-    void PackColour(short* colours, int index, const t3Vector& colour); // packs a colour to 16-bit fixed point (SSX 3's name; Tricky's takes three floats)
-    void PackVertex(short* verts, int index, const t3Vector& pos); // packs a vertex to 16-bit fixed point (Update(verts) calls it)
-
-    /* 0x04 */ struct tGridChunk { // a run of strips that fits one DMA buffer (SSX 3's; GetPacketSize fills these)
-        int Size;
-        int NumStrips;
-        int NumVertices;
-    } Chunks[2];
-    /* 0x1C */ int NumChunks; // SSX 3's name
-    /* 0x20 */ unsigned short m_iWidth; // SSX 3's name
-    /* 0x22 */ unsigned short m_iHeight;
-    /* 0x24 */ char* m_pMem; // the block that holds the packed vertex data (SSX 3's name)
-    /* 0x28 */ int m_ActiveHandle; // the strip buffer last handed to the GS; the other one is updated (SSX 3's name)
-    /* 0x2C */ int m_bUpdate; // set once a buffer has new data
-    /* 0x30 */ int BufferQwc; // the quadwords of one buffer (SSX 3's name)
-    /* 0x34 */ char* Packets[2]; // the two packed vertex buffers in m_pMem (SSX 3's name)
-    /* 0x3C */ tGridStrip* Strips[2]; // the two strip buffers (descriptive name)
-    /* 0x44 */ int m_iNumStrip; // height - 1
-    /* 0x48 */ int m_iStripLen; // width * 2
-    /* 0x4C */ cPS2GraphicsMan* m_pGfxMan;
-    /* 0x50 */ bool mbOK; // IsOk returns it
-    /* 0x54 */ tGraphicsNode* Node; // the node in the graphics manager's pool that DeleteGridMesh frees
 };
 
 // The GS DIMX register: a 4x4 dither matrix of 3-bit entries, each followed by a reserved bit (as in SSX 3).
@@ -403,7 +311,6 @@ struct tFlareLight {
     int ReadX; // the light in the block read
     int ReadY;
     const unsigned char* Data; // 24 bits a pixel
-    char Unknown3C[4];
     t4Vector Centre[4]; // a place for each of the three squares, and one unused
     t4Vector Sizes[4];
     t4Vector Skews[4];
@@ -524,8 +431,8 @@ public:
     void SetViewportPerspective(float x, float y, float w, float h, float zNear, float zFar, float fov);
     void ApplyView();
     void SetViewportWindow(float x, float y, float w, float h);
-    void SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float right,
-                       float bottom);
+    void SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top, float orthoWidth,
+                       float orthoHeight);
     // Descriptive name (an inline of the original, inferred): the view's matrix; the product is made again when
     // it is next needed.
     void setView(const tDrawMatrix& m)
@@ -650,13 +557,11 @@ public:
     /* 0x000C */ tRenderState State; // the draw state asked for, what setState is given
     /* 0x0050 */ int Texture1; // the two contexts' textures
     /* 0x0054 */ int Texture2;
-    /* 0x0058 */ char Unknown58[8];
     /* 0x0060 */ tDeferViewState ViewState; // what SelectViewState is given
     /* 0x01E0 */ tWindowRect Scissor;
     /* 0x01E8 */ float CurrentFOV; // the perspective projection's
     /* 0x01EC */ float CurrentFarZ;
     /* 0x01F0 */ float SortZRange;
-    /* 0x01F4 */ char Unknown1F4[0xC];
     /* 0x0200 */ t4Vector SortZScale;
     /* 0x0210 */ int NumDisplayModes;
     /* 0x0214 */ int CurrentDisplayMode;
@@ -696,7 +601,7 @@ public:
     /* 0x02A8 */ int SemaId;
     /* 0x02AC */ int FrameSemaId;
     /* 0x02B0 */ int ThreadId; // the kick thread
-    /* 0x02B4 */ char Unknown2B4[0xC];
+    /* 0x02B4 */ char Pad2B4[0xC]; // the stack is on a 16-byte boundary
     /* 0x02C0 */ char ThreadStack[0x1000]; // the kick thread's
     /* 0x12C0 */ int ZBufferPage; // the page the z buffer starts at
     /* 0x12C4 */ int TextureMemory; // four values the texture manager is set up with
@@ -704,14 +609,14 @@ public:
     /* 0x12CC */ int High8Memory;
     /* 0x12D0 */ int High8MemorySize;
     /* 0x12D4 */ int ScreenClearColour; // 0x00BBGGRR
-    /* 0x12D8 */ char Unknown12D8[8];
+    /* 0x12D8 */ char Pad12D8[8]; // the matrices are on a 16-byte boundary
     /* 0x12E0 */ tDrawMatrix ScreenView; // the view's matrix, as setView gives it
     /* 0x1320 */ tDrawMatrix ScreenMatrix; // view space to GS coordinates
     /* 0x1360 */ float ScreenBounds[8]; // the screen's least and most, four floats each
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int NetMatrixValid; // set once the product is made
     /* 0x13C4 */ tBool Widescreen; // 1 for 16/9 (the debug menu's "Aspect Ratio")
-    /* 0x13C8 */ char Unknown13C8[8];
+    /* 0x13C8 */ char Pad13C8[8];
     /* 0x13D0 */ tDrawLightMats LightMats; // the lighting matrices, copied from a tLightMats
     /* 0x1450 */ tClipVertex* Vertices; // the transformed vertices, 500 of them
     /* 0x1454 */ int NumVertices;
@@ -725,7 +630,6 @@ public:
     /* 0x1474 */ int FlareView; // the view being drawn
     /* 0x1478 */ tViewRect FlareViewRects[2][2]; // per buffer and view
     /* 0x14B8 */ int NumFlares[2][2];
-    /* 0x14C8 */ char Unknown14C8[8];
     /* 0x14D0 */ tFlareLight FlareLights[2][2][10]; // per buffer and view
     /* 0x3CD0 */ tFlareSun FlareSuns[2][2];
     /* 0x4AD0 */ char* FlareReadBuffer;
@@ -750,5 +654,8 @@ public:
 // The GS (cause 2) and DMA channel 1 interrupt handlers; arg is the graphics manager.
 int GSInterruptHandler(int cause, void* arg, void* addr);
 int DMAInterruptHandler(int channel, void* arg, void* addr);
+
+extern "C" void SetDisplayMode(cPS2GraphicsMan* graphics, int index); // sets the display mode
+extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics);
 
 #endif /* RENDER_PS2GRAPHICSMAN_H */

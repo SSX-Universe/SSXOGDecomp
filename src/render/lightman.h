@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// ai/boarderrender compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef RENDER_LIGHTMAN_H
 #define RENDER_LIGHTMAN_H
 
@@ -24,36 +23,8 @@ struct tLightRecord {
     /* 0x56 */ short FlareDepthOffset; // how far toward the camera its depth is tested, in hundreds (descriptive name)
 };
 
-// The light manager's interface (SSX 3 name). The vtable pointer is its only member. The number of virtual functions
-// and which of them are pure come from retail's vtable (0x00391E20). Their names, arguments and return types are SSX 3's
-// (its src/render/lightman.h): here every body is empty, so nothing in retail proves them.
-class cLightMan {
-public:
-    static cLightMan* construct(); // makes the platform's light manager (SSX 3's name)
-    cLightMan();
-    virtual ~cLightMan();
-    virtual cLightInst* GetLightObj(int index) = 0;                                           // slot 1
-    virtual void Init(int numLights) = 0;                                                     // slot 2
-    virtual void Purge() = 0;                                                                 // slot 3
-    virtual void CreateLights(tLightRecord* lights, int count, int first) = 0;                // slot 4
-    virtual void ResetDynamicLights() = 0;                                                    // slot 5
-    virtual int GetDynamicLight() = 0;                                                        // slot 6
-    virtual void SetAmbient(const tARGB& colour) = 0;                                         // slot 7
-    virtual void CreateAmbient(int index, const tARGB& colour, float intensity) {}            // slot 8
-    virtual void CreateDirectional(int index, const tARGB& colour, const t3Vector& direction, // slot 9
-                                   float intensity) = 0;
-    virtual void CreatePoint(int index, const tARGB& colour, const t3Vector& position,        // slot 10
-                             float radius, int flags) = 0;
-    virtual void CreateSpot(int index, const tARGB& colour, const t3Vector& position,         // slot 11
-                            const t3Vector& direction, float innerAngle, float outerAngle, int flags, float radius) = 0;
-    virtual void LoadLight(int light, int channel) {}                                         // slot 12
-    virtual void SetChannel(int light, int channel) {}                                        // slot 13
-    virtual void ClearChannel(int channel) {}                                                 // slot 14
-
-    static cLightMan* getTheLightMan();
-
-    static cLightMan* TheLightMan; // set by the constructor
-};
-
+struct t4Matrix;
+void clearLightMats(tLightMats* mats); // render/lightman
+void turnLightMats(tLightMats* mats, const t4Matrix* transform); // turns the directions into the model's space
 
 #endif /* RENDER_LIGHTMAN_H */

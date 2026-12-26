@@ -6,22 +6,18 @@
 #include "math/eamath.h"
 #include "realmem.h"
 #include "ui/overlaycolours.h"
+#include "intersect/intersect.h"
+#include "object/nodereplay.h"
 
 // The world's object tables (Tricky's placeholder class name; its object is at 0x00299CC8 here).
 class cCourseData;
 class cWorldIntersectType;
 struct tIntersectInfo;
-extern cCourseData gCourseData;
 // The number of an instance's script of a kind, below zero for none.
-int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
-float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
 // Starts a script on an instance (object/scriptnode).
-void startScript(int script, void* unknown);
 
 // Read an instance's reference from the replay and write it (the replay code's).
 struct tInstanceRecord;
-tInstanceRecord* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data);
-void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, tInstanceRecord* item, cBxReplayFrame* data);
 #endif
 
 INCLUDE_ASM("object/counternode", __15cControllerNodeiiP15tInstanceRecord);
@@ -42,7 +38,7 @@ INCLUDE_ASM("object/counternode", __15cControllerNodeiP14cBxReplayFrame);
 // The node as a replay frame has it.
 cControllerNode::cControllerNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNode(bucket, data)
 {
-    Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, this, data));
+    Instance = readReplayInstance(data, this, data);
 }
 #endif
 

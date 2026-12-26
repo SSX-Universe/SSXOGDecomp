@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef REALMEM_H
 #define REALMEM_H
 
@@ -92,5 +91,16 @@ inline void* operator new[](unsigned int size, const char* name, int flags)
     return gameAlloc(size, name, flags, 0xDEADC0ED);
 }
 #endif
+
+int MEM_largestunused(void);
+extern "C" unsigned int MEM_checksum(const void* source, int size); // a checksum
+extern "C" const char* MEM_name(void* data); // the block's debug name, or 0
+extern "C" int MEM_initadr(void* memory, int size); // the heap
+extern void* gDefaultHeap; // the memory the classes were set up in
+extern "C" void MEM_shutdown(void);
+extern "C" int func_0023B458(void);
+int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
+                    int endmarks, int arg9, int names, int lock, int (*arg12)(void));
+extern "C" int MEM_validaddress(const void* address, int size, int flags);
 
 #endif /* REALMEM_H */

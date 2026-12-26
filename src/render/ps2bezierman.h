@@ -9,7 +9,6 @@
 #include "intersect/aifwddiff.h" // tPatchRecord
 #include "render/graphicsman.h" // tDrawMatrix
 
-
 // An entry of the queue at 0x40 (QueueProjectiveTexture's arguments).
 struct tQueuedEntry {
     /* 0x00 */ t4Vector Vector;
@@ -89,5 +88,8 @@ public:
     /* 0x57C */ tPatchList mLists[4]; // the lists above in the order of drawing
     /* 0x5BC */ int mLmapStart;
 };
+
+class cCourseData;
+void renderPatches(cCourseData* course);
 
 #endif /* RENDER_PS2BEZIERMAN_H */

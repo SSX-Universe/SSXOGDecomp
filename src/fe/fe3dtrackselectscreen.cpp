@@ -21,14 +21,24 @@ void setTrackSelectMode(class cFE3DScreen* screen, int mode);
 #include "ai/ridersequenceinfo.h"
 #include "main/memcard.h"
 #include "sound/bxaudio.h"
-extern cGameData gGameData;
-extern tRaceRoster gRoster; // gGameData.Roster by its own symbol
-extern cBXAudio* gpBXAudio;
+#include "bx/bxutil.h"
+#include "camera/bxcamera.h"
+#include "fe/fe3dcharselscreen.h"
+#include "fe/fe3dmcoverlay.h"
+#include "fe/fe3dtrackselectscreen.h"
+#include "input/padcache.h"
+#include "main/lessonman.h"
+#include "math/quat.h"
+#include "object/animobject.h"
+#include "render/graphicsinit.h"
+#include "render/lightman.h"
+#include "sound/bxspeech.h"
+#include "stdio.h"
+#include "util/bxustr.h"
 #include "input/padcache.h"
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h"
 #include "animation/riderload.h"
-extern cPadCache gPadCache;
 extern int kModePictureObjects[9];  // the picture beside the list for each mode
 extern int gTrackSelectEntries[];
 extern int kTrackSelectHelpBeside[];
@@ -38,16 +48,6 @@ struct tFE3DCourse { // descriptive name
     int Id;
 };
 extern tFE3DCourse kTrackSelectCourses[8];
-float getTweenValue();
-bool isInTweenWindow(float x, float length, float rate);
-void getTweenTime(float* value, float* period);
-void restoreTweenTime(float value, float period);
-void shiftTweenTime(float delta, float period);
-float tweenFloat(float a, float b);
-float fSin(float angle);
-float fCos(float angle);
-extern "C" float fabsf(float value);
-unsigned short* getUnquotedString(int id);
 struct tRiderPreview { // descriptive names
     float BoardX, BoardZ; // the board beside the rider
     float ArrowDistance; // of the arrows on both sides of the rider
@@ -61,24 +61,13 @@ extern t4Vector gPreviewRiderHome;
 extern tRGB gPreviewColour0;
 extern tRGB gPreviewColour1;
 extern tRGB gPreviewColour2;
-extern cAnimBankMan gAnimBankMan;
-void clearLightMats(tLightMats* lights);
-void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
-                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
-                   const t4Vector& colour2);
 extern int kOnePlayerModes[];
 extern int kTwoPlayerModes[];
 extern int kCircuitModes[];
 extern const char* kRidingStyleNames[]; // the riding styles
 extern const char* kBloodTypeNames[]; // the blood types
 extern const char* kRiderNames[]; // the riders' names
-extern "C" int sprintf(char* buffer, const char* format, ...);
-unsigned int BXrand();
-int isMemoryCardOverlayLoaded(const int* object);
 // The parts' flags (animation/riderload), passed to the loader by value.
-extern tRiderDef gRiderRecords[];
-extern tRiderBoards gBoardInfo[];
-extern int gCharSelCursor;
 extern int gCharCustomEntries[];
 extern int kCharCustomHelp[];
 // A colour set up at its first use; descriptive name.
@@ -98,10 +87,7 @@ static inline void setLabel(cFE3DWidget* item, const char* label)
 }
 extern int gStartScreenEntries[];
 extern int kRankObjects[];
-void sayDifficultyLine(cBXAudio* audio, int channel); // the first argument isn't read
-void sayModeLine(cBXAudio* audio, int channel);
 void hideRanking(cFE3DRiderScreen* screen);
-void showRanking(cFE3DRiderScreen* screen);
 #endif
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", setColourValues__9c2DRenderffff);
@@ -1491,11 +1477,7 @@ struct tBoardCamera {
 };
 extern tBoardCamera kCharSelectCameras[];
 extern tBoardCamera kCharCustomCameras[];
-void setViewFromAngles(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
-float angleFromCentre(float angle, float centre);
 void clearRiderModelPose(tBlendedPose* pose);
-extern "C" void lessonManApplyView(cGraphicsMan* graphics);
-extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", draw__16cFE3DBoardObject);

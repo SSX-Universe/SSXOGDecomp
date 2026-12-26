@@ -7,17 +7,15 @@
 #include "render/graphicsman.h"
 #include "object/railmannode.h" // the world models
 #include "shape.h"
+#include "memclass.h"
+#include "memfill.h"
+#include "codec.h"
 
-extern "C" int getm(const void* data, int bytes); // reads a big-endian number
-extern "C" void MEM_bcopy(const void* src, void* dest, int size);
-int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/appman: decompresses RefPack data
 
 #endif
 
 INCLUDE_ASM("render/graphicsman", DrawSphere__12cGraphicsManRC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
-// 99.1%: checked against the assembly; the behaviour is the same; the static table's guard is stored one instruction
-// earlier.
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
 void cGraphicsMan::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {

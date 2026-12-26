@@ -14,10 +14,7 @@
 #include "ai/ai.h"
 #endif
 #include "intersect/aifwddiff.h"
-
-void startGroupInstances(cCourseData* table, tPS2TGroup* group);
-void deactivateGroup(cCourseData* table, tPS2TGroup* group);
-char* getSharedShot(char* camera);
+#include "camera/bxcamera.h"
 
 static inline cBoarder* getRider(int i)
 {
@@ -337,6 +334,5 @@ void restartWorld(cAIWorld* world)
 // The destructor and the constructor are inline in ai/aiworld.h.
 
 INCLUDE_ASM("ai/aiworld", _$_8cAIWorld);
-
 
 INCLUDE_ASM("ai/aiworld", __8cAIWorldi);

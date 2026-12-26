@@ -218,4 +218,9 @@ int SNDPLATFORM_downloadcomplete(int transfer);
 int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem, int* state);
 }
 
+extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int third);
+extern "C" void SNDSYSI_timerservice(int hz);
+
+struct SNDPACKETCHAN;
+extern SNDPACKETCHAN* sndpps[8]; // the packet players; each starts with its sound's handle
 #endif /* SND_INTERNAL_H */

@@ -3,10 +3,12 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "main/gametable.h"
+#include "main/news.h"
 #include "bxassert.h"
 #include "bx/bxutil.h"
 #include "ssort.h"
 #include "ui/overlaycolours.h"
+#include "stdlib.h"
 
 // An entry of the two lists of six heats.
 struct tHeatDef {
@@ -27,44 +29,14 @@ struct tHeatKey {
     /* 0x4 */ int Order;
 };
 
-extern cGameData gGameData;
 extern tHeatDef kCourseOrder[6];
 extern tHeatDef kShowoffCourseOrder[6];
 extern tBool gUntrackedOpened;
-extern int gNumNews;
 extern int gHasUnsavedChanges[] asm("D_0027BBFC"); // gGameData.HasUnsavedChanges, by its own address as retail stores it
 extern const int kMedalPoints[4]; // what each medal is worth
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount);
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal);
-int getShowoffMedal(int value, int track);
-int getRaceMedal(int value);
-extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
 
-extern tBoardDef* gBoardsByThreshold[8]; // the special boards, from the cheapest
-extern tRiderDef gRiderRecords[];
-extern tRaceRoster gRoster;
-
-
-// A piece of news for the results screens (gNews; descriptive names).
-enum tNewsType {
-    kNewsShowoffOpen,
-    kNewsRaceOpen,
-    kNewsCourseOpen,
-    kNewsRiderOpen,
-    kNewsBoardOpen,
-    kNewsOutfitOpen,
-    kNewsBoardAffordable,
-    kNewsLevel,
-    kNewsMedal,
-    kNewsAllTricks,
-    kNewsCount
-};
-struct tNews {
-    /* 0x0 */ int Player;
-    /* 0x4 */ tNewsType Type;
-    /* 0x8 */ int Value;
-};
-extern tNews gNews[];
 
 // Descriptive name; a macro, for retail reads the count again after a value's call.
 #define ADD_NEWS(player, type, value)                                                                                  \
@@ -88,9 +60,6 @@ struct tUnlockList {
 
 // The bit sets of what a rider has done (main/gamedata's tTrickBook).
 struct tTrickBook;
-extern "C" int isTrickPageComplete(const tTrickBook* set, int id);
-extern tBoardDef kBoardDefs[];
-extern tRiderBoards gBoardInfo[];
 
 extern tHeatKey gHeatResultKeys[][6];
 int advanceHeatKeys(cWorldCircuit* self);
@@ -424,7 +393,7 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
             }
             int value = gGameData.countNew(i);
             if (value > 0) {
-                ADD_NEWS(i, kNewsCount, value);
+                ADD_NEWS(i, kNewsTrickBookEntries, value);
             }
         }
     }
@@ -560,8 +529,6 @@ const tBoardInfo* def = &gBoardInfo[rider].Boards[k];
         ADD_NEWS(self->Slot->Index, kNewsLevel, level);
     }
 }
-
-
 
 #endif
 

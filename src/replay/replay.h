@@ -186,7 +186,6 @@ class cReplay {
 public:
     cReplay(int players, int count, int minutes);
     void init();
-    void frameSync();
     void purge();
     cReplayFrame* allocReplayFrame();
     void saveFrame(cReplayFrame* frame, int unused, int ticks);
@@ -217,8 +216,6 @@ public:
     void writeSnapShots();
     void writePadStart();
     void writePad();
-    void writeCheckSumStart();
-    void writeCheckSum();
     ~cReplay();
     void reset();
     void freeSaveBuffers();
@@ -365,5 +362,8 @@ public:
     /* 0x5DA0 */ struct tReplayCmdBlock* WriteCmdBlock; // the commands to save next
     /* 0x5DA4 */ tReplayCacheSave* WriteCacheSave; // the cache header to save next (SSX 3 name)
 };
+
+class cReplayCache;
+extern "C" void resetReplayCache(cReplayCache* cache);
 
 #endif /* REPLAY_REPLAY_H */

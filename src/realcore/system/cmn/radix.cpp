@@ -1,8 +1,8 @@
 #include "common.h"
+#include "memmove.h"
+#include "string.h"
 
 #ifdef SKIP_ASM
-extern "C" void MEM_fill(void* dest, unsigned int value, int size);
-extern "C" void MEM_move(void* dest, const void* src, int size);
 #endif
 
 INCLUDE_ASM("realcore/system/cmn/radix", MEM_bcopy);

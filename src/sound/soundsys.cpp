@@ -2,31 +2,8 @@
 #include "realmem.h"
 #include "sound/soundsys.h"
 
-// The sound library's options in this game's version of the library: 0x50 bytes (Tricky's SNDSYSOPTS is 0x108).
-// Only the members the constructor touches are known. (The real name isn't known.)
-struct tSndSysOpts { // descriptive name
-    /* 0x00 */ unsigned short Unknown00;
-    /* 0x02 */ unsigned short Unknown02;
-    /* 0x04 */ char Unknown04[0x1A];
-    /* 0x1E */ short Unknown1E;
-    /* 0x20 */ char Unknown20;
-    /* 0x21 */ char Unknown21;
-    /* 0x22 */ char Unknown22[0xA];
-    /* 0x2C */ char Unknown2C;
-    /* 0x2D */ char Unknown2D[0x1B];
-    /* 0x48 */ int (*Unknown48)();
-    /* 0x4C */ int Unknown4C;
-};
-
-// The sound library (unnamed here; by their use Tricky's SNDSYS_vectortoreal, SNDSYS_getopts, SNDSYS_setopts,
-// SNDSYSI_init and SNDSYS_restore).
-extern "C" {
-void SNDSYS_vectortoreal();
-void SNDSYS_getopts(tSndSysOpts* opts);
-void SNDSYS_setopts(tSndSysOpts* opts);
-void SNDSYSI_init(void* heap, int size, int flags);
-void SNDSYS_restore();
-}
+#include "snd.h"
+#include "sndsysopts.h"
 
 INCLUDE_ASM("sound/soundsys", func_00208620__Fv);
 #ifdef SKIP_ASM
@@ -44,12 +21,12 @@ cSoundSys::cSoundSys()
 {
     SoundSys = this;
     SNDSYS_vectortoreal();
-    tSndSysOpts opts;
+    SNDSYSOPTS opts;
     SNDSYS_getopts(&opts);
-    opts.Unknown48 = func_00208620;
-    opts.Unknown1E = opts.Unknown02;
-    opts.Unknown21 = 16;
-    opts.Unknown2C = 0;
+    opts.vec.Unknown00 = func_00208620;
+    opts.set.outputrate = opts.cap.outputrate;
+    opts.set.Unknown09 = 16;
+    opts.set.Unknown14[0] = 0;
     SNDSYS_setopts(&opts);
     SNDSYSI_init(this, sizeof(mHeap), 6);
 }

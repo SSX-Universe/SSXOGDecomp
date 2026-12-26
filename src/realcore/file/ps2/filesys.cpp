@@ -3,16 +3,13 @@
 #include "filesys_state.h"
 
 #ifdef SKIP_ASM
+#include "util/discfilesys.h"
 #include "cdvd_internal.h"
 #include "filesys_internal.h"
 #include "realthread.h"
 #include "string.h"
+#include "realmem.h"
 
-extern "C" {
-int libc__strlen__FPCc(const char* text); // strlen
-char* libc__strchr(const char* text, int ch);
-}
-extern "C" int libc__strncmp(const char* a, const char* b, int length);
 #endif
 
 #ifdef SKIP_ASM
@@ -21,32 +18,12 @@ extern "C" int libc__strncmp(const char* a, const char* b, int length);
 #include "filesys_state.h"
 #include "filesys_internal.h"
 
-// The host read FILEDEV_readreq queued (filedev.cpp).
-struct FILEDEV_READREQ {
-    /* 0x00 */ int pending;
-    /* 0x04 */ int fd;
-    /* 0x08 */ void* data;
-    /* 0x0C */ int offset;
-    /* 0x10 */ int size;
-};
-extern volatile FILEDEV_READREQ gReadRequest;
-extern int hostreadfd; // the host file last read
 extern int gHostReadPos; // and where its read position is
-extern int gNoDiscFileSystem; // nonzero: no disc file system
 extern const char* kDiscPrefix; // "cd:"
 extern const char* REAL_filedevice; // "host0:"
 
 extern "C" {
-int sceLseek(int fd, int offset, int whence);
 int sceRead(int fd, void* data, int size);
-int libc__strncmp(const char* a, const char* b, int n);
-char* libc__strncpy(char* dest, const char* src, int n); // strncpy
-void MEM_fill(void* dest, unsigned int value, int size);
-void* REAL__MEM_alloc(const char* name, int size, int flags);
-void REAL__MEM_free(void* block);
-int MEM_size(void* block); // an allocated block's size
-int createThreadLock(void);
-int initDiscFileSystem__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
 int FILESYS_overhead(int handles, int names, int ops);
 int FILESYS_initadr(int handles, int names, int ops, void* buffer);
 }
@@ -303,7 +280,6 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
 
 INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_delbig);
 #ifdef SKIP_ASM
-// 99.3%: checked against the assembly; the same logic. Registers and instruction order differ
 // Queues the removal of an added big file and the close of its own file. Fails with error 1 while one of its
 // members is open.
 extern "C" int FILESYS_delbig(int handle, int priority, void* userdata)
@@ -380,7 +356,7 @@ void FILESYS_setcurrentpath(const char* path)
     libc__strcpy_newlib_(currentdirectory, path);
     unsigned char* current = reinterpret_cast<unsigned char*>(currentdirectory);
     if (current[0x3F] == 0) {
-        int end = libc__strlen__FPCc(currentdirectory);
+        int end = libc__strlen(currentdirectory);
         if (end > 0 && current[end - 1] != '/') {
             libc__strcat(currentdirectory, "/");
         }
@@ -623,9 +599,8 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
             disc = 0;
         } else {
             int files = reinterpret_cast<int>(&gFileDevice.handlelist[gFileDevice.maxopen]);
-            disc = initDiscFileSystem__FiiP9tDiscFilePFi_v(gFileDevice.maxopen, maxnames,
-                                                      reinterpret_cast<void*>((files + 0x3F) & -0x40),
-                                                      iFILESYS_CommandCompleteCallback);
+            disc = initDiscFileSystem(gFileDevice.maxopen, maxnames, reinterpret_cast<tDiscFile*>((files + 0x3F) & -0x40),
+                                      iFILESYS_CommandCompleteCallback);
         }
         FILEDEV_init(maxopen, disc);
         return 1;
@@ -902,7 +877,6 @@ void iFILESYS_CommandCompleteCallback(int success)
     }
 }
 #endif
-
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILE_perror);
 #ifdef SKIP_ASM

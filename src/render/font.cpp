@@ -10,17 +10,13 @@
 #include "bxassert.h"
 #include "render/graphicsman.h"
 #include "util/menu.h"
+#include "stdio.h"
+#include "ustr.h"
 
 // The rest of cFont (the constructors, loadFont and purge are the unit before). SSX Tricky's render/font has the
 // same start (linkFont, findChar, textExtent, charAdvance); from there this game's differs: the text functions are
 // variadic and all end in two functions that draw a string themselves, where Tricky calls its graphics manager's
 // DrawString3D, and there are no centred or right-aligned versions and no typed-text classes.
-
-extern "C" {
-int libc__vsprintf(char* dest, const char* format, va_list args);
-int USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args); // the same for 16-bit text
-// Adds a finished packet to the draw list (Tricky's cPS2GraphicsMan::AddDMAToWorld).
-}
 
 // The bits of a float as an integer (descriptive name; Tricky's sources have the same helper).
 static inline int floatBits(float value)

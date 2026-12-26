@@ -4,6 +4,7 @@
 #include "snd_stream.h"
 #include "snd_patch.h"
 #include "snd_voice.h"
+#include "snd_internal.h"
 
 // A queued packet (0x10 bytes).
 struct SNDPACKETENTRY {
@@ -33,7 +34,6 @@ struct SNDPACKETCHAN {
     /* 0x38 */ SNDPACKETENTRY pe[1];
 };
 
-extern SNDPACKETCHAN* sndpps[8];
 
 extern "C" {
 int SNDPKTPLAYI_gethighchannel(int key, int numchan);

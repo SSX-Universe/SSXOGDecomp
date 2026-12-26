@@ -1,6 +1,12 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "eekernel.h"
 #include "string.h"
+#include "cdvd_internal.h"
+#include "realtimer.h"
+#include "stdlib.h"
+#include "synctask.h"
+#include "util/discfilesys.h"
 
 // Reading files from the disc (not in SSX Tricky's source): a table of every file of the disc's ISO 9660
 // directories, and reads in the background through a thread that the drive's interrupt wakes. The structures
@@ -12,14 +18,6 @@ struct tDiscFile {
     /* 0x40 */ unsigned int Hash;
     /* 0x44 */ int Sector;
     /* 0x48 */ int Size;
-};
-
-// What the drive library takes for a read (its sceCdRMode).
-struct tDiscMode {
-    unsigned char TryCount;
-    unsigned char SpindleControl;
-    unsigned char DataPattern;
-    unsigned char Pad;
 };
 
 // The read in progress.
@@ -61,7 +59,7 @@ struct tDisc {
     /* 0x18 */ int Timeout; // the frame the read is given up at; -1 when nothing is being read
     /* 0x1C */ void (*Callback)(int done);
     /* 0x20 */ tDiscCompare Compare;
-    /* 0x24 */ tDiscMode Mode;
+    /* 0x24 */ tCdReadMode Mode;
     /* 0x28 */ tDiscRead Read;
     /* 0x40 */ tDiscFile* Files;
     /* 0x44 */ unsigned char* Buffer;
@@ -74,57 +72,15 @@ extern char gDiscDirectory[0x40];           // the directory being listed
 
 extern void (*gDiscTransferCallback)(tDiscFile* file, int sector, int sectors); // told of each transfer, when set
 extern tDiscFile* gDiscReadFile;                                         // the file being read
-extern volatile int libticks;                                                // the frame count
-extern int TIMERhz;
-extern int _gp; // the value of $gp
 extern char gCharClasses[]; // the C library's character classes; 2 is a small letter
-
-// The disc drive library's sector and directory records, as far as used.
-struct tThreadParam {
-    int Status;
-    void (*Entry)();
-    void* Stack;
-    int StackSize;
-    void* GpReg;
-    int InitPriority;
-    int CurrentPriority;
-    unsigned int Attr;
-    unsigned int Option;
-};
-struct tSemaParam {
-    int CurrentCount;
-    int MaxCount;
-    int InitCount;
-    int WaitThreads;
-    unsigned int Attr;
-    unsigned int Option;
-};
 
 extern "C" {
 // Not named yet, in units that are not split.
-void SYNCTASK_add(void* handler, int a, int b);
-void SYNCTASK_del(void* handler);
 int sceCdCallback(void (*handler)(int reason));
 int sceCdInitEeCB(int type, void* stack, int size);
-int sceCdRead(int sector, int sectors, void* dest, tDiscMode* mode); // starts a read
-int sceCdGetToc(void* toc);
 int sceCdStop();
-int sceCdSync(int mode);  // waits for, or (mode 1) asks after, the last command: nonzero while busy
-int sceCdInit(int mode);
 int sceCdDiskReady(int mode); // waits for the drive
 int sceCdGetDiskType();          // the kind of disc
-int sceCdGetError();          // the drive's error
-int SignalSema(int semaphore);
-void iSignalSema(int semaphore);
-void WaitSema(int semaphore); // waits for it
-int CreateSema(tSemaParam* param);
-int CreateThread(tThreadParam* param);
-void StartThread(int thread, void* arg);
-void FlushCache(int operation);
-int libc__memcpy(void* dest, const void* src, int size);
-void* libc__bsearch(const void* key, const void* base, int count, int size, tDiscCompare compare);
-void qsort(void* base, int count, int size, tDiscCompare compare);                         // qsort
-char* libc__strncpy(char* dest, const char* src, int count);                                       // strncpy
 }
 
 unsigned char* readDiscSector();
@@ -139,7 +95,6 @@ void startDiscTransfer();
 void discReadThread();
 int recoverDiscRead();
 int checkDiscReadTimeout();
-int findDiscFileIndex(const char* name, int unused, int* index);
 #endif
 
 INCLUDE_ASM("util/discfilesys", readDiscSector__Fv);
@@ -357,7 +312,6 @@ void discReadThread()
 
 INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 99.2%: checked against the assembly; the behaviour is the same; one register at the end differs
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
 int recoverDiscRead()
@@ -425,12 +379,11 @@ int checkDiscReadTimeout()
 
 INCLUDE_ASM("util/discfilesys", initDiscFileSystem__FiiP9tDiscFilePFi_v);
 #ifdef SKIP_ASM
-// 96.10%: the order in which constants and addresses are loaded for three groups of stores, and their registers
 // Makes the table of the disc's files and starts the reading thread; returns the number of files, or 0.
 int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callback)(int))
 {
-    tThreadParam thread;
-    tSemaParam sema;
+    ThreadParam thread;
+    SemaParam sema;
     char toc[0x800];
     int found = 0;
     int id;
@@ -450,7 +403,7 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
         goto failed;
     }
     sceCdDiskReady(0);
-    sceCdGetToc(toc);
+    sceCdGetToc(reinterpret_cast<unsigned char*>(toc));
     gDisc.Mode.SpindleControl = 1;
     gDisc.Read.Sector = 0x10;
     gDisc.Mode.TryCount = 0;
@@ -467,15 +420,15 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
     if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareDiscPaths)) {
         qsort(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
     }
-    sema.InitCount = 0;
-    sema.MaxCount = 0x20;
+    sema.initCount = 0;
+    sema.maxCount = 0x20;
     gDisc.Semaphore = CreateSema(&sema);
-    thread.Entry = discReadThread;
-    thread.Stack = gDiscThreadStack;
-    thread.StackSize = sizeof(gDiscThreadStack);
-    thread.InitPriority = 0xC;
-    thread.GpReg = &_gp;
-    thread.Option = 0;
+    thread.entry = reinterpret_cast<void (*)(void*)>(discReadThread);
+    thread.stack = gDiscThreadStack;
+    thread.stackSize = sizeof(gDiscThreadStack);
+    thread.initPriority = 0xC;
+    thread.gpReg = &_gp;
+    thread.option = 0;
     id = CreateThread(&thread);
     if (id <= 0) {
     failed:

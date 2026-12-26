@@ -8,8 +8,14 @@
 #include "eeasm.h"
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
-extern "C" void* STREAM_get(void* movie);
-extern "C" void STREAM_release(void* movie, void* frame);
+#include "fe/fe3dcharselscreen.h"
+#include "fe/fe3dtrackselectscreen.h"
+#include "filesys_state.h"
+#include "input/padcache.h"
+#include "main/gametable.h"
+#include "main/loadmodules.h"
+#include "render/ps2graphicsman.h"
+#include "snd_stream.h"
 static int gCheatSequencePos[12];
 #include "realmem.h"
 #include "input/padcache.h"
@@ -17,34 +23,22 @@ static int gCheatSequencePos[12];
 #include "main/textids.h"
 #include "bx/appman.h"
 #include "animation/animbank.h"
-extern cGameData gGameData;
 #include "render/ps2graphicsman.h"
 #include "sound/bxaudio.h"
 #include "sound/sndplayopts.h"
 #include "snd.h"
 #include "string.h"
 extern int gMovieSavedDisplayMode; // the display mode the movie screen replaces
-extern "C" void SetDisplayMode(cPS2GraphicsMan* graphics, int index);
 static inline void setClearColour(tRGB colour)
 {
     gPS2GraphicsMan.ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
                          (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
                          (static_cast<unsigned int>(colour.B * 255.0f) << 16);
 }
-extern cPadCache gPadCache;
 extern int gMovieStopped;
-extern int gCheatUnlockAll;
-extern int gRidersWalk;
-extern int gUnusedRiderFlag;
-extern tBool gMaxStats;
-extern int gCheatBoard;
-extern int gShowTrackTips;
-extern int mb_default;
-extern void* gMovieStream;
+extern int gMovieStream;
 extern char* gMovieFeedBuffer;
 extern char* gMovieFeedUncached;
-extern int gCharSelCursor;
-extern cBXAudio* gpBXAudio;
 extern int gCharSelEntries[];
 extern int gCharSelHelp[];
 struct tFE3DRiderItem { // descriptive name
@@ -59,26 +53,16 @@ struct tFE3DButtonCode { // descriptive name
 extern const tFE3DButtonCode kCheatCodes[];
 class cPS2GraphicsMan;
 void resetCheatProgress();
-void movieFlipDisplayBuffers(cPS2GraphicsMan* state, int value);
 void checkMovieSkip();
 void drainMovieStream(void* movie);
 void uploadMovieFrame(const int* size, int address);
-void showRanking(cFE3DRiderScreen* screen);
 extern "C" {
 int feedMovieData(void* stream);
-int STREAM_isendofstream(void* movie);
-void* STREAM_create(int a, int b, int c, void* buffer, int size);
-void* STREAM_taphandle(void* movie, int a);
-void STREAM_setfilter(void* movie, int a, int b, int c, int d);
-int STREAM_queuefile(void* movie, const char* name, int a, int b);
 void sceMpegInit(void);
 void sceMpegCreate(void* player, void* memory, int size);
 void sceMpegAddCallback(void* player, int a, int (*callback)(void*), int b);
-int STREAM_gettable(void* movie);
-int STREAM_state(void* movie);
 int sceMpegIsEnd(void* player);
 int sceMpegGetPicture(void* player, int picture, int a);
-void STREAM_destroy(void* movie);
 void sceMpegDelete(void* player);
 int sceMpegAddBs(void* stream, const void* data, int size);
 }
@@ -87,11 +71,6 @@ struct tFE3DRiderMark { // descriptive name
     int Object;
 };
 extern tFE3DRiderMark gTrickBookMarks[8];
-extern "C" int SYNCTASK_run(int mode);
-void getTweenTime(float* value, float* period);
-void restoreTweenTime(float value, float period);
-void shiftTweenTime(float delta, float period);
-bool isInTweenWindow(float x, float length, float rate);
 #endif
 
 INCLUDE_ASM("fe/fe3dcharselscreen", setRGB__11tFE3DColourfff);
@@ -150,11 +129,12 @@ INCLUDE_ASM("fe/fe3dcharselscreen", drainMovieStream__FPv);
 #ifdef SKIP_ASM
 void drainMovieStream(void* movie)
 {
-    void* frame = STREAM_get(movie);
+    int stream = reinterpret_cast<int>(movie);
+    void* frame = STREAM_get(stream);
     if (frame) {
         do {
-            STREAM_release(movie, frame);
-            frame = STREAM_get(movie);
+            STREAM_release(stream, frame);
+            frame = STREAM_get(stream);
         } while (frame);
     }
 }
@@ -235,7 +215,7 @@ int playMovie(const char* name)
     gMovieFeedBuffer = feed;
     gMovieFeedUncached = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(feed) & 0xFFFFFFF) | 0x30000000);
     gMovieStream = STREAM_create(2, 2, 2, streamBuffer, 0x12C000);
-    void* sound = STREAM_taphandle(gMovieStream, 2);
+    int sound = STREAM_taphandle(gMovieStream, 2);
     STREAM_setfilter(gMovieStream, 1, 0xFFFF, 0x4353, 2);
     int file = STREAM_queuefile(gMovieStream, name, 0, 0);
     sceMpegInit();
@@ -250,7 +230,7 @@ int playMovie(const char* name)
     SNDplaysetdef(&header);
     int size = SNDSTRM_overheadtap(3, 0x1E);
     void* soundBuffer = REAL__MEM_alloc("audiobuff", size, mb_default);
-    int stream = SNDSTRM_createtap(reinterpret_cast<int>(sound), &header, 3, 0x1E, soundBuffer, size);
+    int stream = SNDSTRM_createtap(sound, &header, 3, 0x1E, soundBuffer, size);
     int request;
     if (!STREAM_gettable(sound)) {
         request = -1;
@@ -266,7 +246,7 @@ int playMovie(const char* name)
         EE_READ_COUNT(end);
         uploadMovieFrame(player, picture);
         if (request < 0) {
-            drainMovieStream(sound);
+            drainMovieStream(reinterpret_cast<void*>(sound));
         }
         EE_READ_COUNT(start);
         while (*reinterpret_cast<volatile long*>(0x12001000) & 0x2000) {
@@ -762,7 +742,7 @@ int gCharSelHelp[49] = {
 #ifdef SKIP_ASM
 // The unit's small variables.
 int gCharSelCursor = 0;
-void* gMovieStream;
+int gMovieStream;
 char* gMovieFeedBuffer;
 char* gMovieFeedUncached;
 int gMovieStopped;

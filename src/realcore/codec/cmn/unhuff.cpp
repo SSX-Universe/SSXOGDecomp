@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memclass.h"
 
 #ifdef SKIP_ASM
 // EA Canada's Huffman decoder, the version in SSX Tricky too; the macros are its bit reader.
@@ -87,7 +88,6 @@
     }\
 }\
 
-extern "C" int getm(const void* data, int bytes); // a big-endian number
 #endif
 
 INCLUDE_ASM("realcore/codec/cmn/unhuff", UNHUFF_size);

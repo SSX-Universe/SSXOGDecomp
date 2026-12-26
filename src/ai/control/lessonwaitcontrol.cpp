@@ -4,8 +4,8 @@
 #include "bxassert.h"
 #include "ai/riderplayer.h"
 #include "ui/overlaycolours.h"
+#include "bx/bxutil.h"
 
-unsigned int _AIrand();
 #endif
 
 INCLUDE_ASM("ai/control/lessonwaitcontrol", gainFocus__18cLessonWaitControli);

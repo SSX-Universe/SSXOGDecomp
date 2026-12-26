@@ -8,7 +8,6 @@
 
 class cBoarder;
 
-
 extern "C" int removeExtraClips(void* clips);
 
 #endif

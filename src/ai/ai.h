@@ -26,7 +26,6 @@ union tControlCmd;
 #include "util/menu.h"
 #include "main/gametable.h"
 #include "ui/overlayman.h"
-#include "visualfx/transitionman.h"
 #include "ai/boarderstate.h"
 #include "ai/trickname.h"
 #include "ai/aistatehandler.h"
@@ -79,7 +78,6 @@ void resetHandlerEffects(cBoarderHandler* object);
 // Unnamed globals the AI code reads.
 class cBXAudio;
 extern cBXAudio* gpBXAudio; // the sound system object
-void debug_printf(const char* format, ...); // the game's own printf
 // The state block the replay saves (a base of cAI), 0x0C into the cAI: 0x20 bytes, marker 0xDEADBEF1.
 class cAIState : public cReplayRecordHeader {
 public:
@@ -91,7 +89,7 @@ public:
     /* 0x1C */ tAIState PreviousAIState; // the state whose handler was last entered
 };
 
-
 #include "ai/aimanager.h"
+#include "bx/ps2main.h"
 
 #endif /* AI_AI_H */

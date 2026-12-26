@@ -22,6 +22,7 @@ import subprocess, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYMS = os.path.join(ROOT, "config", "symbol_addrs.txt")
+DATA_START = 0x277A80  # retail's code ends before this
 
 
 def main():
@@ -75,6 +76,9 @@ def main():
     for addr, new in pairs:
         if new in names and not any(n == new for _, n in by_addr.get(addr, [])):
             sys.exit(f"{new} is already used at another address")
+        # A function tag on data changes how splat reads the words around it, so the address decides.
+        if not data and addr >= DATA_START:
+            sys.exit(f"0x{addr:08X} is data: rename it with --data")
         olds = [f"D_{addr:08X}"] if data else [f"func_{addr:08X}", f"func_{addr:08X}__Fv"]
         tail = (f" // size:0x{size:X}" if size else "") if data else " //type:func"
         if addr in by_addr:

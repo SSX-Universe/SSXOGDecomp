@@ -2,18 +2,11 @@
 
 #ifdef SKIP_ASM
 #include "memclass.h"
+#include "eekernel.h"
+#include "realmem.h"
+#include "realthread.h"
 extern int gMemReserve;         // bytes left to the rest of the program
-extern void* gDefaultHeap;       // the memory the classes were set up in
 extern char end;                // the end of the program (the linker's symbol; the assembler never puts it on $gp)
-extern "C" {
-void* EndOfHeap(void); // the end of memory
-void* libc__malloc(unsigned int size);
-void REAL_addexit(void (*function)(void));
-void MEM_shutdown(void);
-int func_0023B458(void);
-}
-int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
-                  int endmarks, int arg9, int names, int lock, int (*arg12)(void));
 #endif
 
 INCLUDE_ASM("mem/meminit", MEM_initall);

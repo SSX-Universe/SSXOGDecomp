@@ -300,8 +300,6 @@ public:
     /* 0x23C */ cSequenceExpire* Expire;
 };
 
-extern "C" void blendAngleList(void* out, const void* next, int count, float amount);
-
 // A stack of 150 free objects (vtable pointer at 0x8; the objects themselves at 0xC, in the derived classes).
 class cAnimPool {
 public:
@@ -422,5 +420,18 @@ extern "C" void* FILE_loadpack(const char* name, int flags);
 
 void loadStartGateBanks(void* self, int full);
 float getClipStateProgress(cBoarderSequence* state);
+
+class cSkelSequenceList;
+void streamStartGateBanks(void* self);
+extern "C" void streamFinishBanks(cAnimBankMan* anims);
+extern "C" void crossFadeClipState(cSkelSequenceList* self, cBoarderSequence* state, int frames);
+extern "C" int getMinFramesLeft(cSkelSequenceList* self);
+extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
+extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
+extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip);
+extern "C" void advanceClipState(cBoarderSequence* state, float weight);
+extern "C" void writeClipStates(cSkelSequenceList* self, cBxReplayFrame* frame);
+extern "C" void readClipStates(cSkelSequenceList* self, cBxReplayFrame* frame);
+extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** positionOut, char** anglesOut, char** offsetsOut);
 
 #endif /* ANIMATION_ANIMBANK_H */

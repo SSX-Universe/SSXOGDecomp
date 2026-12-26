@@ -12,10 +12,12 @@
 // Reads a pointer back from the replay (stored relative to the level's data).
 char* readReplayEmitterData(cBxReplayFrame* frame, cBxReplayFrame* frame2);
 tInstanceRecord* readReplayInstance(cBxReplayFrame* frame, cBxReplayFrame* frame2);
+tInstanceRecord* readReplayInstance(cBxReplayFrame* frame, cBxObjNode* node, cBxReplayFrame* frame2);
 char* readReplayNodeData(cBxReplayFrame* frame, cBxReplayFrame* frame2);
 // Writes a pointed-to value of a node to the replay.
 void writeReplayEmitterData(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);
 void writeReplayNodeData(cBxReplayFrame* frame, char* data, cBxReplayFrame* frame2);
 void writeReplayInstance(cBxReplayFrame* frame, tInstanceRecord* item, cBxReplayFrame* frame2);
+void writeReplayInstance(cBxReplayFrame* frame, cBxObjNode* node, tInstanceRecord* item, cBxReplayFrame* frame2);
 
 #endif /* OBJECT_NODEREPLAY_H */

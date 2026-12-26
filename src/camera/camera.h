@@ -341,7 +341,6 @@ public:
         return Data->Actors[index].Angle;
     }
 
-
     /* 0x4 */ tCamSceneData* Data; // 0x8 in SSX Tricky
 };
 
@@ -364,6 +363,13 @@ enum {
     kCamMode_ManualTarget = 10,
     kNumCamModes = 13 // ends kCameraModeNames
 };
+
+// A mode and the name of its camera in the camera files (descriptive name).
+struct tCamModeName {
+    /* 0x0 */ int Mode;
+    /* 0x4 */ const char* Name;
+};
+extern tCamModeName kCameraModeNames[];
 
 // The camera in each player view (camera/bxcamera), 0xFA0 bytes here; the vtable pointer is at 0xF9C. The camera
 // director of that unit and this class are one. The

@@ -7,11 +7,8 @@
 #include "input/padcache.h"
 #include "main/gametable.h"
 #include "main/textids.h"
-extern cGameData gGameData;
 #include "sound/bxaudio.h"
-extern cBXAudio* gpBXAudio;
 extern int gPlayerScreenIcons;
-extern cPadCache gPadCache;
 extern int gPlayerScreenEntries[];
 extern int gPlayerScreenHelpBeside[];
 extern int gPlayerScreenHelpUnder[];

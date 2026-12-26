@@ -4,8 +4,10 @@ INCLUDE_ASM("realcore/system/cmn/getm", getm);
 #ifdef SKIP_ASM
 // 30.7%: checked against the assembly; the same logic. The original is hand-written assembly
 // Reads a big-endian number of 1 to 4 bytes.
-extern "C" unsigned int getm(const unsigned char* data, int bytes)
+extern "C" unsigned int getm(const void* source, int bytes)
 {
+    const unsigned char* data = static_cast<const unsigned char*>(source);
+
     if (bytes >= 3) {
         unsigned int value = (data[0] << 8) | data[1];
         if (bytes == 3) {
@@ -24,14 +26,14 @@ INCLUDE_ASM("realcore/system/cmn/getm", geti);
 #ifdef SKIP_ASM
 // 68.8%: checked against the assembly; the same logic. The original is hand-written assembly
 // Reads a little-endian number of 1 to 4 bytes (the original loads it with lwl/lwr).
-extern "C" unsigned int geti(const unsigned char* data, int bytes)
+extern "C" unsigned int geti(const void* data, int bytes)
 {
     struct __attribute__((packed)) Word {
         unsigned int value;
     };
     int shift = 32 - bytes * 8;
 
-    return (reinterpret_cast<const Word*>(data)->value << shift) >> shift;
+    return (static_cast<const Word*>(data)->value << shift) >> shift;
 }
 #endif
 

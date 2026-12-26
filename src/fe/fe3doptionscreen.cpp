@@ -16,40 +16,32 @@ int getSelectedIndex(cFE3DWidget* item);
 #include "main/gametable.h"
 #include "main/textids.h"
 #include "bx/appman.h"
-extern cGameData gGameData;
+#include "fe/fe3dcharselscreen.h"
+#include "fe/fe3dmcoverlay.h"
+#include "input/padcache.h"
+#include "main/lessonman.h"
+#include "ustr.h"
 #include "render/font.h"
 struct tFE3DChoice { // descriptive name
     int Mode; // a tGameMode
     int Id;   // a tMenuObject
 };
 extern tFE3DChoice gModeChoices[2];
-extern cBXAudio* gpBXAudio;
-extern c2DRender gShapeRenderer;
-extern cGraphicsMan gGraphicsMan;
 extern int gModeScreenEntries[];
 extern int gModeScreenHelpBeside[];
 extern int gModeScreenHelpUnder[];
 extern int gOptionScreenEntries[];
 extern int gOptionScreenHelp[];
-void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
-void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 #include "input/padcache.h"
 #include "render/ps2graphicsman.h"
 #include "util/bxps2memcard.h"
 #include "stdio.h"
 #include "string.h"
-extern cPadCache gPadCache;
 extern const int kControllerTexts[][18];
 // Descriptive name: where a layout has no text (there is no text of that number).
 enum { kNoControllerText = 0x4AC };
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-#define TEXT(id) LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id)
-bool isInTweenWindow(float x, float length, float rate);
-void getTweenTime(float* value, float* period);
-void restoreTweenTime(float value, float period);
-void shiftTweenTime(float delta, float period);
-float tweenFloat(float from, float to);
+#define TEXT(id) LOCALE_getstr(gApplication.TextTable, id)
 extern "C" {
 void drawColourRect(void* self, int x, int y, int w, int h, const tARGB& colour);
 void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align, float scale);
@@ -116,13 +108,6 @@ extern const char* kControllerLayoutNames[2];
 extern const char* kSoundPresetNames[];
 extern const char* kMaxBoarderNames[];
 extern char gCreditsText[];
-int isMemoryCardOverlayLoaded(const int* object);
-extern "C" int checkCheatCodes(int* out);
-void toggleCheat(int arg);
-float getTweenValue();
-extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
-extern float gPulseColour[];
-extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("fe/fe3doptionscreen", __15cFE3DModeScreenP11tFE3DModule);
@@ -1079,7 +1064,6 @@ void cFE3DPopup::draw(cFont* font)
 INCLUDE_ASM("fe/fe3doptionscreen", drawWhiteShadowedText);
 #ifdef SKIP_ASM
 // drawShadowedText with white.
-extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align, float scale);
 extern "C" void drawWhiteShadowedText(void* self, int x, int y, const char* text, int align, float scale)
 {
     float colour[4];
@@ -1124,7 +1108,6 @@ extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& co
 INCLUDE_ASM("fe/fe3doptionscreen", drawWhiteShadowedWideText);
 #ifdef SKIP_ASM
 // drawShadowedWideText with white.
-extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align, float scale);
 extern "C" void drawWhiteShadowedWideText(void* self, int x, int y, const unsigned short* text, int align, float scale)
 {
     float colour[4];
@@ -1815,20 +1798,20 @@ extern "C" void modeScreenPopViewport(cGraphicsMan* graphics)
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif

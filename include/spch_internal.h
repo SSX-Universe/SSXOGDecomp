@@ -25,17 +25,14 @@ void SPCH_ResetBankTable(void);
 VOXBANKHDR** SPCH_InitBankMem(int count);
 int SPCH_InitBankTable(int count);
 unsigned short* iSPCH_FindEvent(int key);
-void SPCH_AddEventV(int first, int count, ...);
 void SPCH_ClearEventQueue(void);
 int iSPCH_AddEvent(int* data);
 int iSPCH_ChooseSingleSentence(int index);
 int iSPCH_AddEventDat(VoxDat* bank, int key);
 int SPCH_AddEventDB(VoxDat* bank, unsigned int key);
 int SPCH_AddDefaultEventDB(VoxDat* bank);
-VOXBANKHDR* SPCH_GetBankPtr(int index);
 int iSPCH_FindInsertPosition(void);
 int iSPCH_FindBank(unsigned short id);
-int iSPCH_FindSubBank(unsigned short id, unsigned short subId);
 int iSPCH_TestSubBankBounds(int index, int value);
 void iSPCHBank_AddToQueue(VOXBANKHDR* slot, int value);
 int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* slot, int value);
@@ -102,11 +99,12 @@ void iSPCH_OrderSentences(UnkEventRec* rec, unsigned char* order);
 int iSPCH_SentenceGetChoices(SentencePickInfo* q, VoxSentence* sentence, int* values, int settings, int missed, int mode);
 void iSPCH_RandomizeSentencePicks(VoxSentence* sentence, SentencePickInfo* q);
 int iSPCH_ChooseSentenceIteratively(VoxSentence* sentence, SentencePickInfo* q, int limit);
-int iSPCH_PickPhraseSample(SentencePickInfo* q, VoxPhrase* phrase, PhrasePickInfo* pick);
 int iSPCH_SentenceMakeChoice(SentencePickInfo* q, VoxSentence* sentence, int mode, int limit);
 void iSPCH_ConstantRuleSet(UnkEventRec* rec, VoxSentence* sentence, int first);
 int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int first);
 int iSPCH_ChooseSentence(int* data);
 }
+
+extern "C" int iSPCH_GetBankNumber(VoxDat* bank);
 
 #endif

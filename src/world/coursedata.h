@@ -341,4 +341,12 @@ inline int getGroupIndex(cCourseData* table, int x, int y)
 // The group of a cell, or 0 (SSX Tricky's name).
 inline tPS2TGroup* getGroup(cCourseData* table, int x, int y) { return table->findGroup(getGroupIndex(table, x, y)); }
 
+struct t4Vector;
+void startGroupInstances(cCourseData* table, tPS2TGroup* group);
+void deactivateGroup(cCourseData* table, tPS2TGroup* group);
+extern "C" void freeCourse(cCourseData* table);
+extern "C" void loadCourse(cCourseData* table, int course);
+void listGroupsNear(cCourseData* obj, const t4Vector& position, int count);
+extern "C" void clipGroups(cCourseData* table, const t4Vector& position, float distance);
+
 #endif /* WORLD_COURSEDATA_H */

@@ -4,9 +4,6 @@
 #ifdef SKIP_ASM
 #include "spch_internal.h"
 
-extern "C" void iSPCH_InitSentencePickInfo(SentencePickInfo* q);
-extern "C" int iSPCH_ConvertTime(int length);
-
 struct UnkSlotRef {
     short slot;
     short sub;
@@ -155,8 +152,6 @@ extern "C" int iSPCH_GetPhraseBank(PhraseKey* key, unsigned int* table, UnkSlotR
     }
     return 1;
 }
-
-
 
 #endif
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stdlib.h"
 
 #ifdef SKIP_ASM
 // The string tables (SSX Tricky's locale.cpp). This game reads the header's fields directly, without Tricky's
@@ -31,8 +32,6 @@ struct LOCALE_INDEX {
 class cTextTable;
 
 extern "C" {
-void* libc__bsearch(const void* key, const void* base, int count, int size,
-                    int (*compare)(const void*, const void*)); // bsearch
 int LOCALE_compareid(const unsigned short* key, const unsigned short* entry);
 int LOCALE_findindex(unsigned short key, const LOCALE_INDEX* index);
 }

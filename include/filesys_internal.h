@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef FILESYS_INTERNAL_H
 #define FILESYS_INTERNAL_H
 
@@ -11,6 +10,22 @@
 // functions other units already call by address keep their func_ names here.
 
 #include "filesys.h"
+
+// The parameters of a synchronous load (SSX 3's name). Size 0x10.
+struct FILEREQUEST {
+    /* 0x0 */ const char* name;
+    /* 0x4 */ void* location;
+    /* 0x8 */ int parm;
+    /* 0xC */ int abortflag;
+};
+// FILE_scatterload's parameters (descriptive name). Size 0x14.
+struct SCATTERREQUEST {
+    /* 0x00 */ int count;
+    /* 0x04 */ const char** names;
+    /* 0x08 */ void** results;
+    /* 0x0C */ int flags;
+    /* 0x10 */ int abortflag;
+};
 
 extern "C" {
 // Queues an open; returns the operation's handle (0 on failure). userdata goes to the operation's callback.
@@ -46,7 +61,6 @@ int FILESYS_existssync(const char* name, int priority);
 
 int FILESYS_init(int handles, int names, int ops);
 // Finds a file without queueing an operation and stores its size in length. Returns 1 if it was found.
-int FILESYS_bypassqueuefileinfo(const char* fileName, int flags, int* length);
 // Sets the priority limit of the operations that may start.
 void FILESYS_setminpriority(int priority);
 void FILESYS_setcurrentpath(const char* path);
@@ -55,12 +69,8 @@ void FILESYS_getcurrentpath(char* dest);
 void iFILESYS_CommandCompleteCallback(int success);
 
 // The unpacked size of packed data, from its header.
-int REAL__unpacksize(const void* data);
-int REAL__unpack(const void* data, void* dest);
 // Load a whole file into memory from the file library's allocator. The z forms leave the request's abortflag 0.
 void* FILE_loadz(const char* name, int memFlags);
-void* FILE_loadsize(const char* name, int* size, int memFlags);
-void* FILE_loadsizez(const char* name, int* size, int memFlags);
 // Load a file to address, maxsize bytes at most.
 int FILE_loadat(const char* name, void* address, int maxsize);
 int FILE_loadatz(const char* name, void* address, int maxsize);
@@ -68,17 +78,17 @@ int FILE_loadatz(const char* name, void* address, int maxsize);
 int FILE_scatterload(int count, const char** names, void** results, int memFlags);
 int FILE_scatterloadz(int count, const char** names, void** results, int memFlags);
 void* FILE_loadbigheaderz(const char* name, int memFlags);
+int loadfileatom(int priority, void* data);
 int loadbigheaderatom(int priority, void* data);
 int FILE_size(const char* name);
 int FILE_sizez(const char* name);
 // Write a whole file; return whether it worked.
-int FILE_save(const char* path, const char* data, int size);
-int FILE_savez(const char* path, const char* data, int size);
+int FILE_save(const char* path, const void* data, int size);
+int FILE_savez(const char* path, const void* data, int size);
 // Runs func(priority, data) as one uninterrupted file operation and returns its result.
 int FILESYS_atomic(int (*func)(int priority, void* data), int arg1, int priority, void* data);
 void* FILE_loadpack(const char* name, int memFlags);
 void* FILE_loadpackz(const char* name, int memFlags);
-int FILE_loadpackatz(const char* name, void* buffer, int size);
 int FILE_unpacksize(const char* name);
 int FILE_unpacksizez(const char* name);
 int filesizeatom(int priority, void* data);
@@ -90,14 +100,10 @@ char* BIG_locateentryz(const void* data, const char* name, int index, int* offse
 int BIG_locateoffset(const void* data, const char* name);
 void* BIG_pointer(const void* data, int index);
 void* BIG_locate(const void* data, const char* name);
-void* BIG_locatez(const void* data, const char* name);
 void BIG_locatemany(const void* data, char* names, void** addresses);
 int BIG_count(const void* data);
 char* BIG_name(const void* data, int index, char* buffer);
 
-int CDVD_findfile(const char* name, unsigned int mode, int* index);
-int CDVD_getentry(int index, char* name, int* first);
-int CDVD_readstep(int fd, void* data, int offset, int size);
 
 int sceOpen(const char* name, int flags, ...);
 int sceLseek(int fd, int offset, int whence);
@@ -115,5 +121,16 @@ int FILEDEV_readreq(int fd, void* data, int offset, int size);
 int FILEDEV_write(int fd, void* data, int offset, int size);
 int FILEDEV_getsize(int handle);
 }
+
+extern "C" void FILE_setcurrentpath(const char* path); // the file system's current path
+extern int sync_priority; // the priority the synchronous calls queue their operations with (SSX 3's sync_priority)
+extern "C" int loadfileatatom(int priority, void* data);
+extern "C" int FILE_unpacksizebytype(const void* source); // the unpacked size, 0 when not packed
+extern "C" int FILE_unpack(const void* source, void* dest); // unpacks
+extern "C" int FILEDEV_readexec(void);
+extern "C" void* FILE_loadbigheader(const char* name, int flags);
+extern "C" int FILESYS_opstatus(int op);
+extern "C" char* BIG_locateentry(const void* data, const char* name, int index, int* offset, int* size);
+extern "C" void* FILESYNC_loadfileadr(const char* path, int flags); // opens a shape file
 
 #endif /* FILESYS_INTERNAL_H */

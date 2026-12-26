@@ -1,10 +1,10 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef RENDER_BXPS2TEX_H
 #define RENDER_BXPS2TEX_H
 
 #include "render/ps2graphicsman.h"
+#include "bx/ps2main.h"
 
 // Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
 enum eMipKind {
@@ -24,25 +24,6 @@ enum eTexBucketFlags {
 };
 
 // The game's debug print (0x0023D5D0).
-void debug_printf(const char* format, ...);
-
-// A list of GS register writes being built: each entry is a 64-bit value followed by its register number. The code is
-// in tu_001C03E8; the class and function names are the SSX 3 decomp's stand-ins
-// (render/bxps2ds.h), the members' are descriptive.
-struct cGSPacket {
-    void setScissor(int x, int w, int y, int h); // SCISSOR_1 and SCISSOR_2
-    void texFlush(); // TEXFLUSH, so that the next texture is read again
-    void setAlpha(int mode, unsigned char fix, int context); // ALPHA_1 or 2 from a blend mode
-    void setClamp(int mode, int context); // CLAMP_1 or 2
-    void setZBuffer(unsigned int page, unsigned int format, int mask, int context); // ZBUF_1 or 2; mask 1 stops depth writes
-    void setTest(int depthTest, int alphaTest, int reference, int context); // TEST_1 or 2
-    void closeList(unsigned long*& chain, int type); // writes the DMA, VIF and GIF tags and adds the list to the chain
-
-    /* 0x0 */ int NumEntries;
-    /* 0x4 */ unsigned long* Next; // where the next entry goes
-    /* 0x8 */ unsigned long* Start; // the room for the tags, before the entries
-};
-
 
 // A colour with float components, 0 to 1 (SSX 3's name; the order follows the name).
 struct tARGB {
@@ -144,13 +125,6 @@ public:
     void UploadImage(int textureId, int address);
     void AddUploadPacket(int textureId, unsigned long*& packet, int value);
     void AddClutUploadPacket(int textureId, unsigned long*& packet, int value);
-    // The texture swizzle (SSX 3's names), in _Unknown/tu_001FB4E0.
-    int Swizzle4Block(unsigned char* src, unsigned char* dst);
-    int Swizzle8Block(unsigned char* src, unsigned char* dst);
-    int Swizzle4Tile(int width, int height, unsigned char* src, unsigned char* dst);
-    int Swizzle8Tile(int width, int height, unsigned char* src, unsigned char* dst);
-    int Swizzle4(int width, int height, unsigned char* src, unsigned char* dst);
-    int Swizzle8(int width, int height, char* buffer, char* data);
 
     // Adds a texture (SSX 3's takes the arguments in another order). Returns its id.
     int AddTexture(const char* data, unsigned int width, unsigned int height, unsigned int mipLevels, int texelFormat,
@@ -265,7 +239,6 @@ public:
     /* 0xD088 */ int CurrentWindow;
     /* 0xD08C */ unsigned int ZBufferFormat;
     /* 0xD090 */ unsigned int ZBufferPage;
-    /* 0xD094 */ char UnknownFA6C[4];
 };
 
 #endif /* RENDER_BXPS2TEX_H */

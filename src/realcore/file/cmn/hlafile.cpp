@@ -1,5 +1,12 @@
 #include "common.h"
 #include "asyncfile.h"
+#include "codec.h"
+#include "filesys.h"
+#include "filesys_internal.h"
+#include "memclass.h"
+#include "realmem.h"
+#include "realthread.h"
+#include "synctask.h"
 
 #ifdef SKIP_ASM
 // Asynchronous file loads and the unpacker dispatch.
@@ -32,28 +39,6 @@ extern int mutex;               // the mutex that guards the requests
 extern int (*gType1EUnpacker)(const void* data, void* dest); // unpacks type 0x1E, when set
 
 extern "C" {
-void takeThreadLock(int mutex);
-void releaseThreadLock(int mutex);
-int createThreadLock(void);
-void destroyThreadLock(int mutex);
-void* REAL__MEM_alloc(const char* name, int size, int flags);
-void REAL__MEM_free(void* block);
-int FILESYS_open(const char* name, int mode, int priority, void* userdata);                    // FILESYS_open
-int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata);  // read
-int FILESYS_size(int handle, int priority, void* userdata);                                    // size
-int FILESYS_close(int handle, int priority, void* userdata);
-int FILESYS_completeop(int op);
-int FILESYS_waitop(int op);
-void FILESYS_cancelop(int op);
-void FILESYS_callbackop(int op, void (*callback)(int, int, void*));
-int THREAD_iscurrent(void* thread);
-int SYNCTASK_run(int arg);
-void THREAD_yield(int ms);
-int unpackRefPack__FPCUcPci(const void* data, void* dest, int flag);
-int UNDXT_decode(const void* data, void* dest, int flag);
-int UNHUFF_decode(const void* data, void* dest, int flag);
-int UNBTREE_decode(const void* data, void* dest);
-unsigned int getm(const void* data, int bytes);
 
 void filequeuerequest(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req);
 void releaserequest(REQUESTSTRUCTtag* req);
@@ -549,14 +534,15 @@ extern "C" void readfilereadcallback(int op, int result, void* data)
 INCLUDE_ASM("realcore/file/cmn/hlafile", REAL__unpack_wrapper_);
 #ifdef SKIP_ASM
 // Unpacks data by its two-byte type into dest; returns the unpacker's result, 0 for anything unknown.
-extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
+extern "C" int REAL__unpack_wrapper_(const void* source, void* dest)
 {
+    const unsigned char* data = static_cast<const unsigned char*>(source);
     int result = 0;
 
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x10:
-            result = unpackRefPack__FPCUcPci(data, dest, 1);
+            result = unpackRefPack(data, static_cast<char*>(dest), 1);
             break;
         case 0x18:
             result = UNDXT_decode(data, dest, 1);
@@ -572,7 +558,7 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
             result = UNHUFF_decode(data, dest, 1);
             break;
         case 0x46:
-            result = UNBTREE_decode(data, dest);
+            result = UNBTREE_decode(data, static_cast<unsigned char*>(dest));
             break;
         }
     }
@@ -583,14 +569,15 @@ extern "C" int REAL__unpack_wrapper_(const unsigned char* data, void* dest)
 INCLUDE_ASM("realcore/file/cmn/hlafile", FILE_unpack);
 #ifdef SKIP_ASM
 // The same as REAL__unpack_wrapper_.
-extern "C" int FILE_unpack(const unsigned char* data, void* dest)
+extern "C" int FILE_unpack(const void* source, void* dest)
 {
+    const unsigned char* data = static_cast<const unsigned char*>(source);
     int result = 0;
 
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x10:
-            result = unpackRefPack__FPCUcPci(data, dest, 1);
+            result = unpackRefPack(data, static_cast<char*>(dest), 1);
             break;
         case 0x18:
             result = UNDXT_decode(data, dest, 1);
@@ -606,7 +593,7 @@ extern "C" int FILE_unpack(const unsigned char* data, void* dest)
             result = UNHUFF_decode(data, dest, 1);
             break;
         case 0x46:
-            result = UNBTREE_decode(data, dest);
+            result = UNBTREE_decode(data, static_cast<unsigned char*>(dest));
             break;
         }
     }
@@ -617,8 +604,9 @@ extern "C" int FILE_unpack(const unsigned char* data, void* dest)
 INCLUDE_ASM("realcore/file/cmn/hlafile", REAL__unpacksize_wrapper_);
 #ifdef SKIP_ASM
 // The unpacked size from the header of packed data, 0 when it is not packed.
-extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
+extern "C" int REAL__unpacksize_wrapper_(const void* source)
 {
+    const unsigned char* data = static_cast<const unsigned char*>(source);
     int result = 0;
 
     if (data[1] == 0xFB || data[1] == 0x32) {
@@ -647,8 +635,9 @@ extern "C" int REAL__unpacksize_wrapper_(const unsigned char* data)
 INCLUDE_ASM("realcore/file/cmn/hlafile", FILE_unpacksizebytype);
 #ifdef SKIP_ASM
 // The same as REAL__unpacksize_wrapper_.
-extern "C" int FILE_unpacksizebytype(const unsigned char* data)
+extern "C" int FILE_unpacksizebytype(const void* source)
 {
+    const unsigned char* data = static_cast<const unsigned char*>(source);
     int result = 0;
 
     if (data[1] == 0xFB || data[1] == 0x32) {

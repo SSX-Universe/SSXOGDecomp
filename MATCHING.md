@@ -15,10 +15,10 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | With C++ | 5752 |
 | Matching | 5731 |
 | Code matching | 1,290,888 of 1,483,352 bytes of `.text` (87.03%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 287,709 of 290,179 bytes of `.data`, `.rodata` and `.sdata` (99.15%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Data in C++ | 287,706 of 290,176 bytes of `.data`, `.rodata` and `.sdata` (99.15%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Vector unit programs | 54,944 of 54,944 bytes of `.vutext` from source (`src/render/vu`); 9 of 9 programs annotated |
-| Named functions | 5,617 of 5,769 (97.37%): 2,332 original names, 3,285 created (`scripts/name_progress.py`) |
-| Named variables | 1,051 of 1,103 (95.29%): 333 original names, 718 created (`scripts/name_progress.py`) |
+| Named functions | 5,618 of 5,769 (97.38%): 2,332 original names, 3,286 created (`scripts/name_progress.py`) |
+| Named variables | 1,054 of 1,106 (95.30%): 333 original names, 721 created (`scripts/name_progress.py`) |
 | Named files | 286 of 296 (96.62%): 205 original names, 81 created (`scripts/name_progress.py`) |
 
 29 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
@@ -330,7 +330,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 
 | Unit | Function | Status |
 |---|---|---|
-| `object/railmannode` | `init__8cTexFlipP15tInstanceRecordi` | 90.8% |
+| `object/railmannode` | `init__8cTexFlipP15tInstanceRecordi` | 98.8% |
 | `object/railmannode` | `render__13cMeshAnimNode` | 87.6% |
 | `ai/motion/railslidemotion` | `resolve__16cRailSlideMotion` | 99.4% |
 | `main/riderstats` | `__13cRosterFiller` | 79.8% |
@@ -963,7 +963,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `object/railmannode` | `signal__13cUVScrollNodeif` | 280 | MATCH |
 | `object/railmannode` | `writeToReplayFrame__13cUVScrollNodeP14cBxReplayFrame` | 104 | MATCH |
 | `object/railmannode` | `__8cTexFlip` | 32 | MATCH |
-| `object/railmannode` | `init__8cTexFlipP15tInstanceRecordi` | 408 | 90.8% |
+| `object/railmannode` | `init__8cTexFlipP15tInstanceRecordi` | 408 | 98.8% |
 | `object/railmannode` | `findFlipMeshes__8cTexFlipPiT1` | 192 | MATCH |
 | `object/railmannode` | `setTexIndex__8cTexFlipi` | 208 | MATCH |
 | `object/railmannode` | `applyTextures__8cTexFlipPi` | 120 | MATCH |
@@ -1416,7 +1416,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/motion/railslidemotion` | `writeToReplayFrame__16cRailSlideMotionP14cBxReplayFrame` | 40 | MATCH |
 | `ai/motion/railslidemotion` | `readFromReplayFrame__16cRailSlideMotionP14cBxReplayFrame` | 56 | MATCH |
 | `ai/motion/railslidemotion` | `_GLOBAL_$I$gainFocus__16cRailSlideMotioni` | 88 | MATCH |
-| `ai/motion/railslidemotion` | `func_00141760__5tquatffff` | 24 | MATCH |
+| `ai/motion/railslidemotion` | `assignComponents__5tquatffff` | 24 | MATCH |
 | `ai/motion/wipeoutmotion` | `gainFocus__14cWipeOutMotioni` | 288 | MATCH |
 | `ai/motion/wipeoutmotion` | `resolve__14cWipeOutMotion` | 4936 | MATCH |
 | `ai/motion/wipeoutmotion` | `loseFocus__14cWipeOutMotioni` | 8 | MATCH |
@@ -5002,7 +5002,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/speechcallbacks` | `spchFree` | 8 | MATCH |
 | `sound/speechsys` | `speechPrintNothing__FPce` | 56 | MATCH |
 | `sound/speechsys` | `speechPrint__FPce` | 96 | MATCH |
-| `sound/speechsys` | `speechCopy__FPvPCvl` | 16 | MATCH |
+| `sound/speechsys` | `speechCopy__FPCvPvl` | 16 | MATCH |
 | `sound/speechsys` | `speechFindBank__FP13tSpeechSample` | 40 | MATCH |
 | `sound/speechsys` | `speechAlloc__FlPCc` | 48 | MATCH |
 | `sound/speechsys` | `speechFree__FPv` | 24 | MATCH |

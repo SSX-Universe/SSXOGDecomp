@@ -151,7 +151,6 @@ static inline t4Vector transformBack(const t4Matrix& m, const t4Vector& v)
         level = 3.0f; \
     }
 
-// 98.66%: retail jumps to the node loop's test where ours has a copy of it before the loop; three registers
 // Goes through the groups in view and puts each patch in view on the list of its tesselation: one of the three whole
 // ones, or the mixed one where its four edges differ.
 void renderPatches(cCourseData* course)

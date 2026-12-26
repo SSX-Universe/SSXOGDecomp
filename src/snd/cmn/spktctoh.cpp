@@ -2,8 +2,8 @@
 
 #ifdef SKIP_ASM
 #include "snd_voice.h"
+#include "snd_internal.h"
 
-extern int* sndpps[8]; // the packet players: each starts with its sound's handle
 #endif
 
 INCLUDE_ASM("snd/cmn/spktctoh", SNDPKTPLAYI_voicetopackethandle);
@@ -12,7 +12,7 @@ INCLUDE_ASM("snd/cmn/spktctoh", SNDPKTPLAYI_voicetopackethandle);
 extern "C" int SNDPKTPLAYI_voicetopackethandle(int handle)
 {
     for (int i = 0; i < 8; i++) {
-        if (sndpps[i] != 0 && SNDVOICEI_get(*static_cast<volatile int*>(sndpps[i])) == handle) {
+        if (sndpps[i] != 0 && SNDVOICEI_get(*reinterpret_cast<volatile int*>(sndpps[i])) == handle) {
             return i;
         }
     }

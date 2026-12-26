@@ -7,7 +7,6 @@
 #include "realtimer.h"
 
 extern void (*tmrsub[8])(void);
-int tmrint(int cause);
 extern "C" void savefloatregisters(unsigned long* registers); // saves the FPU registers
 extern "C" void loadfloatregs(unsigned long* registers); // restores them
 

@@ -156,9 +156,6 @@ int iSPCH_Rand(int range, int tag)
 #endif
 
 // The unit's .data, at the end of the file (doc/data_sections.md).
-extern unsigned int seedX[6];
-extern int gRandArrayIndex;
-extern unsigned short gRandArray[32][2];
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).

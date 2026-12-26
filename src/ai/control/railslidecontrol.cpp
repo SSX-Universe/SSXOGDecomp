@@ -7,9 +7,6 @@
 #include "ai/riderplayer.h"
 #include "ai/riderscore.h"
 
-void func_00106DC0(cBoarder* rider); // empty (_Unknown/unk_00106DC0)
-
-
 #endif
 
 INCLUDE_ASM("ai/control/railslidecontrol", gainFocus__17cRailSlideControli);

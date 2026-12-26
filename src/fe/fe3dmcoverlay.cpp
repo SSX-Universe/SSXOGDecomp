@@ -9,7 +9,10 @@
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
 #include "main/gametable.h"
-extern cGameData gGameData;
+#include "fe/fe3dmcoverlay.h"
+#include "realmem.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 #include "bxassert.h"
 #include "util/bxps2memcard.h"
 #include "ui/textblock.h"
@@ -17,8 +20,6 @@ extern cGameData gGameData;
 #include "bx/appman.h"
 #include "main/textids.h"
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-extern c2DRender gShapeRenderer;
 extern "C" {
 void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, float scale,
                    float height, int a, int b, int c);
@@ -28,15 +29,11 @@ void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles, int count,
 void drawCardTitle(cFE3DMCOverlay* overlay);
 void drawFileSelectionBar(int x, int y, int width, int height);
 }
-int textLength(const unsigned short* text);
-extern float gPulseColour[];
-extern "C" int MEM_checksum(const void* data, int size);
 // Descriptive names. A replay's file: the race's roster as its header, then blocks of up to 0x4000 bytes, each with
 // a checksum and its size in front.
 enum { kReplayHeaderSize = 0x290, kReplayHeaderChecksum = 0x288, kReplayBlockSize = 0x4000 };
 extern char* gReplaySaveBuffer[] asm("D_0027BEF4"); // gGameData.ReplayBuffer, by its own address as retail loads it
 static inline bool stateIs(int state, int value) { return state == value; }
-void getCardStatus(cPS2MemCard* card, unsigned short* out);
 #endif
 
 INCLUDE_ASM("fe/fe3dmcoverlay", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
@@ -179,9 +176,9 @@ void cFE3DMCOverlay::drawLoadScreen()
     if (!mCanDelete) {
         flags |= 8;
     }
-    const unsigned short* a = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVDelete);
-    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVLoad);
-    const unsigned short* d = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVCancel);
+    const unsigned short* a = LOCALE_getstr(gApplication.TextTable, kOVDelete);
+    const unsigned short* b = LOCALE_getstr(gApplication.TextTable, kOVLoad);
+    const unsigned short* d = LOCALE_getstr(gApplication.TextTable, kOVCancel);
     drawButtonLegend(this, flags, a, b, 0, d);
 }
 #endif
@@ -223,7 +220,7 @@ extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
     const unsigned short* title = 0;
     ASSERT(overlay->mpMemCard->Device >= 0);
     if (overlay->mpMemCard->GetCardType(overlay->mpMemCard->Device) == kMemCardType_PS2) {
-        title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVMemDevice);
+        title = LOCALE_getstr(gApplication.TextTable, kOVMemDevice);
     }
     if (title) {
         drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
@@ -344,10 +341,10 @@ void cFE3DMCOverlay::drawSaveScreen()
     if (!mCanDelete) {
         flags |= 8;
     }
-    cTextTable* table = static_cast<cTextTable*>(gApplication.TextTable);
+    cTextTable* table = gApplication.TextTable;
     const unsigned short* a = LOCALE_getstr(table, kOVDelete);
-    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVSave);
-    const unsigned short* c = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVCancel);
+    const unsigned short* b = LOCALE_getstr(gApplication.TextTable, kOVSave);
+    const unsigned short* c = LOCALE_getstr(gApplication.TextTable, kOVCancel);
     drawButtonLegend(this, flags, a, b, 0, c);
 }
 #endif
@@ -368,7 +365,7 @@ void cFE3DMCOverlay::drawCardWarning()
     box.Centred = 1;
     box.RightAligned = 0;
     box.setScale(0.95f, 0.75f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVDontRemoveCard));
+    box.addText(LOCALE_getstr(gApplication.TextTable, kOVDontRemoveCard));
     box.drawCentred();
 }
 #endif

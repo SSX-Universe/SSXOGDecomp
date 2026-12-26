@@ -21,11 +21,11 @@
 #include "replay/replay.h"
 #include "main/textids.h"
 #include "ui/overlaypictures.h"
+#include "stdio.h"
+#include "ui/overlayman.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
-extern cBXAudio* gpBXAudio;
-
-extern cGameData gGameData;
-extern cPathSys gPaths;
 // A piece of the boost meter (descriptive names, Tricky's).
 struct tHUDMeterPart {
     /* 0x00 */ float EmptyScale;
@@ -35,8 +35,6 @@ struct tHUDMeterPart {
     /* 0x10 */ float Y;
 };
 extern tHUDMeterPart gHUDMeterParts[];
-
-float fSin(float angle);
 
 // Descriptive names (header inlines of the original, inferred).
 static inline int slideTo(int current, int target, int rate)
@@ -58,17 +56,6 @@ static inline bool isHidingScreen(const cSaveOverlay* overlay)
 static inline bool isLessonRiding(const cLessonMan* man)
 {
     return man->State == kLessonStatePractice;
-}
-void formatTime(int time, unsigned short* out); // ui/overlayman
-void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
-void USTR_asciisprintf(unsigned short* dest, const char* format, ...);
-extern "C" int sprintf(char* out, const char* format, ...);
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-extern int gHUDLayout; // the layout in use
-extern "C" {
-void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
-void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
-                    float height, float drop);
 }
 // Descriptive name: an entry of the layout in use.
 static inline const tHUDEntry& hudEntry(int n)
@@ -1331,12 +1318,12 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         gApplication.getGame()->Replay->State == kGameRecording && gApplication.getGame()->Replay->ShowError > 0) {
         cFont* menuFont = gApplication.getGame()->MenuFont;
         float textWidth = menuFont->textExtent(
-            LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull), 0, 1.0f);
+            LOCALE_getstr(gApplication.TextTable, kOVReplayFull), 0, 1.0f);
         float x = left + width * 0.5f - textWidth * 0.5f;
         float y = top + height - 30.0f;
         gShapeRenderer.setColour(alpha, 1.0f, 198.0f / 255.0f, 0.0f);
         menuFont = gApplication.getGame()->MenuFont;
-        menuFont->textShadowed(x, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull));
+        menuFont->textShadowed(x, y, LOCALE_getstr(gApplication.TextTable, kOVReplayFull));
     }
 }
 #endif

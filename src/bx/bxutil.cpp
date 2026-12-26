@@ -2,26 +2,10 @@
 #include "bx/bxutil.h"
 
 #ifdef SKIP_ASM
-// EA's memory library (SSX 3's realmem.h has these layouts, from the PSP build).
-struct MEMBLOCK {
-    /* 0x0 */ unsigned short signature;
-    /* 0x2 */ unsigned short type;
-    /* 0x4 */ int size;
-    /* 0x8 */ MEMBLOCK* next;
-    /* 0xC */ MEMBLOCK* prev;
-};
-struct MEMCLASS {
-    /* 0x00 */ char name[8];
-    /* 0x08 */ MEMBLOCK* bottomblock;
-};
-extern "C" {
-extern MEMCLASS* memclass[16]; // SSX 3's memclass
-extern int mb_default; // the current memory class
-const char* MEM_name(void* data); // the block's debug name, or 0
-int MEM_checksum(const void* data, int size); // a checksum
-int MEM_checkblock(MEMBLOCK* block); // checks the block: 0 bad, 1 good, 2 not checked
-}
-void debug_printf(const char* format, ...); // this game's printf
+#include "memclass.h"
+#include "filesys_state.h"
+#include "realmem.h"
+#include "bx/ps2main.h"
 
 extern char kMemoryMapLine[]; // a line of "="
 extern char kMemoryMapFormat[]; // the format of a block's line
@@ -113,7 +97,7 @@ void printMemoryBlocks()
     debug_printf(kMemoryMapLine);
     debug_printf(kMemoryMapLine);
 
-    for (MEMBLOCK* block = memclass[mb_default & 0xF]->bottomblock; block != 0; block = block->next) {
+    for (MEMBLOCK* block = static_cast<MEMBLOCK*>(memclass[mb_default & 0xF]->bottomblock); block != 0; block = block->next) {
         void* data = block + 1;
         const char* name = "";
         const char* blockName = MEM_name(data);

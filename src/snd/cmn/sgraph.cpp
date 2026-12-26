@@ -4,6 +4,7 @@
 #include "snd_stream.h"
 #include "snd_patch.h"
 #include "string.h"
+#include "snd2.h"
 
 // Streams that play a graph of pieces of one file: each node lists the nodes that can follow it, by a key, and a
 // table gives the node to jump to for a key. The library's names for these are not known: SSX Tricky and SSX 3
@@ -65,13 +66,9 @@ struct SNDGRAPH {
 
 extern SNDGRAPH* gSndGraphs[8];
 extern "C" {
-char* libc__strcpy_newlib_(char* to, const char* from);
-int SNDSTRM_replacefile(int stream, int holdtime, const char* name, int offset);
 void SNDGRAPH_queuenext(int index);
 void SNDGRAPH_server(void);
 int SNDGRAPH_destroyall(void);
-int SNDSTRM_overhead(int requests, int packets);
-int SNDGRAPH_destroy(int index);
 }
 
 static inline SNDGRAPH* getgraph(int index)

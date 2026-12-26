@@ -10,16 +10,12 @@
 #include "main/textids.h"
 #include "input/padcache.h"
 #include "ui/overlaytextcolours.h"
+#include "render/font.h"
+#include "stdio.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 // The text of a string id (the second argument is not set at these calls).
-unsigned short* getUnquotedString(int id); // the text of a string id
-void formatText(unsigned short* dest, const unsigned short* format, ...);
-unsigned short* widenText(unsigned short* dest, const char* src);
-extern "C" int sprintf(char* dest, const char* format, ...);
-extern "C" int MEM_checksum(const void* data, int size); // a checksum of the block
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-extern "C" char* libc__strcpy_newlib_(char* dest, const char* src);
 // What the save holds: its last two words mark and check it.
 struct tMemCardSettingsBlock {
     char Unknown0000[0x126C];
@@ -27,8 +23,6 @@ struct tMemCardSettingsBlock {
     int Magic;
 };
 enum { kSettingsMagic = 0x12300003 }; // descriptive name
-extern cGameData gGameData;
-extern tRaceRoster gRoster;
 #endif
 
 INCLUDE_ASM("main/memcard", __17cMCOverlayManager);
@@ -376,7 +370,7 @@ void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
         mpMemCard->GetTitleString(slot, title);
     } else {
         if (mpMemCard->IsFileSlotDisabled(slot)) {
-            copyText(title, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVEmpty));
+            copyText(title, LOCALE_getstr(gApplication.TextTable, kOVEmpty));
         } else {
             mpMemCard->GetTitleString(slot, title);
         }

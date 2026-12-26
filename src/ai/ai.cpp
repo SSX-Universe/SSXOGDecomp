@@ -31,19 +31,11 @@
 #include "realmem.h"
 #include "ssort.h"
 #include "math/eamath.h"
+#include "ai/aistate.h"
+#include "memclass.h"
+#include "path/pathsys.h"
 
-extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
-extern cGameData gGameData;
-extern cPadCache gPadCache;
-extern cPathSys gPaths;
 class cCourseData;
-extern cCourseData gCourseData;
-void restartScript(cCourseData* table, int script);
-void seedAIRandom(unsigned int seed);
-
-void streamStartGateBanks(void* self);
-extern "C" void streamFinishBanks(void* self);
-extern "C" int SYNCTASK_run(int arg);
 
 // The rows of gRaceCameraScripts: cPreRaceHandler::chooseScriptSet picks one by the mode, the round and the players
 // (descriptive names).
@@ -65,24 +57,7 @@ struct tAIRaceCameras {
 };
 extern tAIRaceCameras gRaceCameraScripts[]; // descriptive name
 
-extern int gNewRecords[]; // the first word of gNewRecords[0], the rider index (main/gamedata)
-
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
-void debug_printf(const char* format, ...);
-extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai);
-extern "C" int getCircuitRound(cGameData* table);
-int getShowoffMedal(int arg, int track);
-int getRaceMedal(int place);
-extern "C" void setDefaults(cInput* input, cPadDevice* pad);
-extern "C" int inputCheckExact(cInput* input, int button);
-extern "C" int inputCheckExactPressed(cInput* input, int button);
-extern "C" int isScriptPlaying(cBxCamera* camera);
-extern "C" void stopScript(cBxCamera* camera);
-extern "C" void holdPicture();
-extern "C" void clearAllNew__9cGameData(cGameData* table);
-extern "C" int MEM_totalunused();
-int MEM_largestunused();
-extern "C" void setCameraRider(cBxCamera* camera, cBoarder* rider);
 
 enum { kCharacterBankSize = 0x41000 }; // of cAI::SoundBuffer (descriptive name)
 // Whether the bank with the riders' voices is loaded (descriptive name).
@@ -1331,7 +1306,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     }
     gApplication.getGame()->OverlayMan->hideOverlay(kOverlayHUD, -1);
     gApplication.getGame()->OverlayMan->hideOverlay(kOverlayPopFinish, -1);
-    if (gNewRecords[0] >= 0) {
+    if (gNewRecords[0].Index >= 0) {
         gApplication.getGame()->OverlayMan->showOverlay(kOverlayHiScoreRecord, -1);
     } else {
         int found = 0;

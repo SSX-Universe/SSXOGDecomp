@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied for EA's
-// libraries. Layouts, offsets and placeholder names are Tricky's: only what a matching function of
-// this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef REALTHREAD_H
 #define REALTHREAD_H
 
@@ -21,7 +20,6 @@ void releaseThreadLock(int sema);
 void TIMER_addtask(void (*callback)(void));
 void TIMER_removetask(void (*callback)(void));
 // Runs the exit functions, last one first, and forgets them. REAL_exit then stops the program with a break.
-void REAL_restore(void);
 void REAL_exit(void);
 void REAL_addexit(void (*func)(void));
 void REAL_removeexit(void (*func)(void));

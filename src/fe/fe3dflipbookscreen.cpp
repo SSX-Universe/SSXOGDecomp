@@ -10,16 +10,16 @@
 #include "object/counternode.h"
 #include "main/gametable.h"
 #include "input/padcache.h"
-extern cGameData gGameData;
+#include "main/lessonman.h"
+#include "math/quat.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 #include "bxassert.h"
 #include "realmem.h"
 #include "main/loadmodules.h"
 #include "render/2drender.h"
-extern cGraphicsMan gGraphicsMan;
-extern c2DRender gShapeRenderer;
 extern int gLoadScreenEntries[];
 extern int gTrickMarkObjects[];
-extern int kRiderTrickIndex[];
 extern int gTrickPageTextureIds[];
 #include "sound/bxaudio.h"
 #include "render/font.h"
@@ -37,15 +37,9 @@ struct tFE3DTrickMark { // a character of a trick's name that is drawn as a mode
     int Object;
     int Second;
 };
-struct tFE3DTrickName { // descriptive name
-    const char* Name;
-    int Kind;
-};
 #include "world/coursedata.h"
 #include "render/mdrmodel.h"
-extern cBXAudio* gpBXAudio;
 extern tFE3DTrickMark gTrickNameSymbols[13];
-extern tFE3DTrickName gTrickBookNames[];
 extern int kRiderTrickTextBase[];
 extern int gTrickPageObjects[];
 extern int gTrickBookObjects[];
@@ -53,21 +47,9 @@ extern const char* kTrickBookPictures[];
 extern int gFlipbookHelp[];
 extern int gFlipbookEntries[];
 extern char gTricksCompletedText[];
-bool isInTweenWindow(float x, float length, float rate);
-void getTweenTime(float* value, float* period);
-void restoreTweenTime(float value, float period);
-void shiftTweenTime(float delta, float period);
-float tweenFloat(float from, float to);
-float fSin(float angle);
-float fCos(float angle);
-unsigned short* getUnquotedString(int id);
 extern "C" {
-void USTR_copy(unsigned short* to, const unsigned short* from);
-int USTR_length(const unsigned short* text);
-void textShadowed__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
 void copyObjectTexture(cFE3DScreen* screen, int from, int to);
 void drawLoadingNotice(cFE3DCharFlipbookScreen* screen);
-void PopViewport(cGraphicsMan* manager);
 }
 #endif
 
@@ -801,7 +783,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
                     float height = Module->getFont()->getScaleY();
                     float wide = Module->getFont()->getScaleX();
                     Module->getFont()->setScale(wide * 0.8f, height * tall * 0.8f);
-                    textShadowed__5cFontffPCce(Module->getFont(), x / 1.6f, drop + 117.5f, text);
+                    Module->getFont()->textShadowed(x / 1.6f, drop + 117.5f, text);
                     float advance = Module->getFont()->getCharWidth(*t);
                     Module->getFont()->setScale(wide, height);
                     x += advance * 1.6f;
@@ -900,7 +882,7 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
     gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = &screen->Module->LocaleFont;
-    textShadowed__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
+    font->textShadowed(560.0f, 367.0f, "Loading...");
     float turn = fCos(screen->LoadSeconds * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
     gGraphicsMan.BoarderRenderSetTexture(screen->Module->HUDTexture, 1);
@@ -964,20 +946,20 @@ void cGraphicsMan::PopViewport()
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = ViewportStack[mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif
@@ -1048,7 +1030,7 @@ tFE3DTrickMark gTrickNameSymbols[13] = {
     { 99, 1.0f, -56, -16, 30, 0, 274, -1 },
 };
 
-tFE3DTrickName gTrickBookNames[400] = {
+tTrickBookEntry gTrickBookNames[400] = {
     { "%'", 0 }, { "'&", 0 }, { "'*&", 0 }, { "%&'*", 0 }, { "%&@", 0 }, { "%'*@", 0 }, { "'*", 0 }, { "%*", 0 },
     { "%'*", 0 }, { "&*%@", 0 }, { "(aORd360) &*", 0 }, { "'* TO %'", 0 }, { "%* TO &'", 0 }, { "%&' TO '*", 0 },
     { "'*% TO %&*", 0 }, { "'*& TO %&'*", 0 }, { "(aORd360) %", 0 }, { "(aORd360) %*", 0 }, { "(aORd180) %&", 0 },

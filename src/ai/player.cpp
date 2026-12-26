@@ -14,26 +14,15 @@
 #include "ui/overlaycolours.h"
 #include "ai/player.h"
 
-// The pad rumble (object/broadphasebox).
 #include "input/input.h"
+#include "input/padrumble.h"
 #include "math/eamath.h"
 #include "ai/boardercmd.h"
 #include "ui/overlayman.h"
-
-class cPadRumble {
-public:
-    cPadRumble(cPadDevice* pad);
-
-    char Unknown00[8];
-    void addHit(const t4Vector& velocity, const t4Vector& normal);
-    void addAmount(float amount);
-    void update();
-};
+#include "main/gametable.h"
+#include "math/quat.h"
 
 class cBoarder;
-
-// The fifteen grabs of a rider (kIS_...), by trick set and board kind, in the order of setInput's buttons.
-extern int kTrickInputs[][3][15];
 
 // Descriptive name: the control and the command of one frame, for whoever asks the rider for them.
 struct tPadRecord {
@@ -41,10 +30,6 @@ struct tPadRecord {
     eMotionState Motion;
     tControlCmd Cmd;
 };
-extern "C" int inputCheckExact(cInput* input, int button);
-extern "C" int isAny(cInput* input, int button);
-extern "C" int inputCheckExactPressed(cInput* input, int button);
-extern "C" int isAnyPressed(cInput* input, int button);
 
 // The replay, asked through the game with its check.
 static inline cReplay* getReplay()
@@ -54,9 +39,6 @@ static inline cReplay* getReplay()
     ASSERT(game != 0);
     return replay;
 }
-
-
-float fCos(float angle); // the cosine
 
 #endif
 

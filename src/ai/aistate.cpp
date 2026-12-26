@@ -12,18 +12,17 @@
 #include "ui/overlaycolours.h"
 #include "math/eamath.h"
 #include "path/pathsys.h"
+#include "main/gametable.h"
+#include "sort.h"
 #endif
 
 #ifdef SKIP_ASM
-extern tRaceRoster gRoster;
 // Descriptive name: the statistics in the rider's scoring state. Retail works out the state's address first, which
 // cBoarder's getRaceStats doesn't.
 static inline const tRiderResult* getStats(const cRiderMetrix* scoring)
 {
     return reinterpret_cast<const tRiderResult*>(&scoring->SpinDegs);
 }
-extern cPathSys gPaths;
-extern "C" void SORT_shell(int count, int* keys, int* order);
 
 // Descriptive name: the middle of the rider's spheres.
 static inline const t4Vector& getCentre(const cBoarder* rider)

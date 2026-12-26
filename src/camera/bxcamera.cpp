@@ -22,31 +22,21 @@
 #include "sound/bxaudio.h"
 #include "string.h"
 #include "ui/overlaycolours.h"
+#include "camera/bxcamera.h"
+#include "camera/camcontrol.h"
+#include "camera/camdata.h"
+#include "camera/camfile.h"
+#include "camera/campath.h"
+#include "math/quat.h"
 
-extern cBXAudio* gpBXAudio;
-extern "C" float fabsf(float);
-extern cPathSys gPaths;
-extern cBxCamera gReplayCamera; // the replay camera
 extern cBxCamera gBxCamera; // the file's own camera
-extern cGameData gGameData;
-extern void* gpTrackCameraFile; // the loaded camera files: the track's and the common one
-extern void* gpCommonCameraFile;
-extern int gReplayCameraOn; // whether the replay camera is the only one
 extern int gHoldFrames;
 extern int gFadeRunning;
 extern float gFadeTime;
 extern float gUnusedFadeValue;
 
 // The C library's string functions under the names retail's symbols have.
-extern "C" char* libc__strcpy_newlib_(char* out, const char* text);
-extern "C" int libc__strcmp(const char* a, const char* b);
 
-float angleFromCentre(float angle, float centre);
-float hermite(float from, float to, float fromSlope, float toSlope, float amount);
-// The riders a scene is about: the first player's, the second player's and the nearest to the left and right.
-extern "C" void findRidersBeside(int* first, int* second, int* toLeft, int* toRight);
-// Puts the position off the ground or the wall that is within a distance of it (camera/camdata).
-extern "C" void pushOffGround(t3Vector* position, t3Vector target, float size);
 static inline t3Vector divided(const t3Vector& v, float by)
 {
     return t3Vector(v.Vector.X / by, v.Vector.Y / by, v.Vector.Z / by);
@@ -1152,14 +1142,7 @@ void cBxCamera::updateScene()
 INCLUDE_ASM("camera/bxcamera", update__9cBxCamera);
 #ifdef SKIP_ASM
 // A camera for a mode of the camera.
-struct tCamModeName {
-    int Mode;
-    const char* Name;
-};
-extern tCamModeName kCameraModeNames[]; // ends with kNumCamModes
 extern char* gpBxCamera;
-void* getFirstRecord(void** file, int kind);               // the file's first record of the kind
-void* getNextRecord(void** file, void* record, int kind); // the one after it
 
 // Descriptive names, all of these.
 static inline tCamRegionData* getRecord(const CamRegion& region) { return region.Data; }

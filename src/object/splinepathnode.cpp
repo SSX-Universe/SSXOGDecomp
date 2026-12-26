@@ -17,6 +17,7 @@
 #include "object/spline3d.h"
 #include "realmem.h"
 #include "ui/overlaycolours.h"
+#include "render/lightman.h"
 
 // Descriptive names. The alignment test survives from an assertion on a matrix operand.
 static inline const t4Matrix& checkAligned(const t4Matrix& m)
@@ -30,8 +31,6 @@ static inline t4Vector getRowPosition(const t4Matrix& m)
 }
 
 // A rider as updateSpeed reads it (descriptive names; src/ai/boarder.h is still Tricky's layout).
-cAnimObjectNode& asAnimObject(cControllerNode& node);
-void clearLightMats(tLightMats* lights);
 struct tPathBoarder {
     char Unknown00[0x9C];
     int RaceRanking;
@@ -94,7 +93,7 @@ cSplinePathNode::cSplinePathNode(int bucket, cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cSplinePathNodeState*>(this)), sizeof(cSplinePathNodeState));
     ASSERT(cSplinePathNodeState::StateSize == sizeof(cSplinePathNodeState));
-    Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, data));
+    Instance = readReplayInstance(data, data);
     BoxMin = t4Vector(Instance->m_fvMin, 1.0f)
                 - getRowPosition(checkAligned(Instance->m_fmTransform));
     BoxMax = t4Vector(Instance->m_fvMax, 1.0f)

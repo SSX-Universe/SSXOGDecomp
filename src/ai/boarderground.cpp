@@ -16,16 +16,14 @@
 #include "intersect/intersect.h"
 #include "intersect/worldline.h"
 #include "world/coursedata.h"
+#include "ai/boarderground.h"
 
-t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 // Descriptive name: whether a rider can land on the surface.
 static inline bool isLandable(int surface)
 {
     return surface != 6 && surface != eST_Rock_Surface && surface != eST_Rock_WipeOut;
 }
-float fSin(float angle); // the sine
-float fCos(float angle); // the cosine
 
 // Descriptive names: a place and a velocity, or how fast the two change.
 struct tFlight {
@@ -202,7 +200,8 @@ bool cBoarder::updateGround()
 
 INCLUDE_ASM("ai/boarderground", resetOrientation__8cBoarder);
 #ifdef SKIP_ASM
-// Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with the other copy.
+// Descriptive name: makes it no rotation. An inline of the original, inferred: retail makes the zeros and the address again
+// after the call, as after an inline function.
 static inline tquat& identityRotation(tquat& q)
 {
     q.set(1.0f, 0.0f, 0.0f, 0.0f);

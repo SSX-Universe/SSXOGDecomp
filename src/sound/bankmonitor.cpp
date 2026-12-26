@@ -6,22 +6,7 @@
 #include "string.h"
 #include "sound/bankmonitor.h"
 #include "sound/streamsys.h"
-
-// The sound library.
-extern "C" {
-int SNDover(int handle);
-int SND3dpos(int handle, int azimuth, int elevation);
-int SNDpitchmult(int handle, int pitch);
-int SNDstop(int handle);
-int SNDvol(int handle, int volume);
-int SNDautovol(int handle, int fadetime, int volume);
-int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
-}
-
-void bxLogPrint(const char* format, ...); // a print (unnamed)
-
-// What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
-extern float gSfxVolumeScale;
+#include "util/debugmenu.h"
 
 INCLUDE_ASM("sound/bankmonitor", __20cBankMonitorInstance);
 #ifdef SKIP_ASM

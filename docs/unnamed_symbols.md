@@ -116,7 +116,7 @@ being named by another pass: only their functions are listed, as they stood.
 | `func_0010DD80` to `func_0010DDA0` (`cBoarderCache`) | five defaults: one returns 0, four are empty |
 | `func_0011EDE8` to `func_0011EE10`, `func_00122090` to `func_001220B8`, `func_00135A08` to `func_00135A30` | the same six functions in three files: two return 0, four are empty |
 | `func_0011EE18` | sets x and z to a number and y to 0 |
-| `func_00141760` | sets a quaternion's four parts |
+| `assignComponents__5tquatffff` (0x141760) | sets a quaternion's four parts |
 | `func_00182948` (`cPadDevice`) | reads the first word |
 | `func_00223748` | looks something up in a group, by an instance id |
 | `func_00207BD0`, `func_00207BF8`, `func_00207C20` (`cSndPlayOpts`) | small members, not looked at |

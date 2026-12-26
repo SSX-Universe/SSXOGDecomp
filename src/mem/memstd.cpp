@@ -2,8 +2,8 @@
 
 #ifdef SKIP_ASM
 #include "memclass.h"
-extern void* gDefaultHeap;
-extern "C" void libc__free(void* memory);
+#include "realmem.h"
+#include "stdlib.h"
 #endif
 
 INCLUDE_ASM("mem/memstd", MEM_shutdown);
