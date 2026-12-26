@@ -4232,7 +4232,6 @@ void cHiScoreRecordOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", renderFront__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 97.7%: the two float positions are in each other's registers.
 // Draws the letters to choose from, the two buttons' names, the name typed so far under the table and the title.
 void cHiScoreRecordOverlay::renderFront()
 {
@@ -4252,7 +4251,7 @@ void cHiScoreRecordOverlay::renderFront()
                 break;
             }
             if (letter[0] != 'e') {
-                font->textCentredShadowed(letter, x, y, 1.0f);
+                font->textCentredShadowed(x, y, 1.0f, letter);
             } else {
                 char mark[] = "END";
                 tRect rect;
@@ -4264,10 +4263,10 @@ void cHiScoreRecordOverlay::renderFront()
         y += 20.0f;
     }
     if (D_002852F8.getGame()->AI->IsLoading == 0) {
-        float buttonY = 432.0f;
+        y = 432.0f;
         for (int i = 0; i < 2; i++) {
-            menuFont->textShadowed(570.0f, buttonY, D_002C5208[i]);
-            buttonY += 20.0f;
+            menuFont->textShadowed(570.0f, y, D_002C5208[i]);
+            y += 20.0f;
         }
     }
     if (Name[0]) {

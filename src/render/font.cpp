@@ -573,9 +573,9 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
 }
 #endif
 
-INCLUDE_ASM("render/font", textCentredShadowed__5cFontPCcfff);
+INCLUDE_ASM("render/font", textCentredShadowed__5cFontfffPCc);
 #ifdef SKIP_ASM
-void cFont::textCentredShadowed(const char* format, float x, float y, float value)
+void cFont::textCentredShadowed(float x, float y, float value, const char* format)
 {
     const tGlyph* glyph = findChar(*format);
     if (glyph) {
@@ -586,9 +586,9 @@ void cFont::textCentredShadowed(const char* format, float x, float y, float valu
 }
 #endif
 
-INCLUDE_ASM("render/font", textCentredShadowed__5cFontPCUsfff);
+INCLUDE_ASM("render/font", textCentredShadowed__5cFontfffPCUs);
 #ifdef SKIP_ASM
-void cFont::textCentredShadowed(const unsigned short* format, float x, float y, float value)
+void cFont::textCentredShadowed(float x, float y, float value, const unsigned short* format)
 {
     const tGlyph* glyph = findChar(*format);
     if (glyph) {

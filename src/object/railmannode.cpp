@@ -1157,8 +1157,6 @@ cUVScrollNode::cUVScrollNode(const int bucket, cBxReplayFrame* data) : cControll
 
 INCLUDE_ASM("object/railmannode", readScrollData__13cUVScrollNode);
 #ifdef SKIP_ASM
-// 77.8%: differing rows checked against the assembly; the behaviour is the same; retail reads the model's table, the model and its
-// mesh count between the four copies from the data
 // Takes the scroll and the times from the script data, and the count of the model's meshes.
 void cUVScrollNode::readScrollData()
 {
@@ -1170,7 +1168,6 @@ void cUVScrollNode::readScrollData()
     TimeOff = data->TimeOff;
     NumContexts = model->NumMeshes;
     ASSERT(NumContexts < 128);
-    ASSERT(data);
 }
 #endif
 
