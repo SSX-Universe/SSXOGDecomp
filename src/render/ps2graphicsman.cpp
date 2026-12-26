@@ -2977,183 +2977,158 @@ INCLUDE_ASM("render/ps2graphicsman", SetUpSunFlare);
 extern const float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
 extern const float D_002B7460[]; // how bright each is
 
-// 37.9%: registers, frame layout and instruction order
-// differ.
+// (descriptive name)
+static inline void copyPair(float* out, const float* v)
+{
+    out[0] = v[0];
+    out[1] = v[1];
+}
+
 // Fills the current view's sun record: nothing unless the sun is in view, else its place and depth, the block of the
 // z buffer to read, the glare's square and the ends of the rays on the view's edges.
 extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
 {
-    const cCourseConf* settings = D_002852F8.Game->CourseConf;
-    float view[4][4];
-    memcpy(view, D_00295E90.CurrentView, sizeof(view));
+    cGame* game = D_002852F8.Game;
+    ASSERT(game);
+    const cCourseConf* settings = game->CourseConf;
+    t4Vector position;
+    t4Vector onScreen;
+    t4Matrix view;
+    reinterpret_cast<tDrawMatrix&>(view) = *D_00295E90.CurrentView;
     tFlareSun* sun = &graphics->FlareSuns[graphics->CurrentVifBuf][graphics->FlareView];
 
     float heading = settings->SunHeading * 0.0174532925f;
     float rise = settings->SunPitch * 0.0174532925f;
-    float sinHeading;
-    float cosHeading;
-    float sinRise;
-    float cosRise;
+    float sinHeading, cosHeading, sinRise, cosRise;
     fSinCos(heading, &sinHeading, &cosHeading);
     fSinCos(rise, &sinRise, &cosRise);
+    float size;
+    {
+        // The eye: the view matrix's translation, turned back.
+        t4Vector eye = -t4Vector(view.Rows[3].Vector.X, view.Rows[3].Vector.Y, view.Rows[3].Vector.Z,
+                                 view.Rows[3].Vector.W);
+        eye = transform(view, eye);
+        eye.Vector.W = 1.0f;
 
-    // The eye: the view matrix's translation, turned back.
-    t4Vector place(view[3][0], view[3][1], view[3][2], view[3][3]);
-    t4Vector back = -place;
-    float eye[3];
-    for (int i = 0; i < 3; i++) {
-        eye[i] = back.x() * view[i][0] + back.y() * view[i][1] + back.z() * view[i][2] + back.w() * view[i][3];
+        // A sun beyond the far plane is brought in front of it and made smaller.
+        float distance;
+        if (graphics->CurrentFarZ < settings->SunDistance) {
+            distance = graphics->CurrentFarZ - 1.0f;
+            size = settings->SunSize * (distance / settings->SunDistance);
+        } else {
+            size = settings->SunSize;
+            distance = settings->SunDistance;
+        }
+        position = t4Vector(cosHeading * cosRise, sinHeading * cosRise, sinRise, 1.0f);
+        position *= distance;
+        position += eye;
+        position.Vector.W = 1.0f;
     }
-
-    float direction[3] = { cosHeading * cosRise, sinHeading * cosRise, sinRise };
-    float farthest = settings->SunDistance;
-    float reach = graphics->CurrentFarZ;
-    float size = settings->SunSize;
-    float distance = farthest;
-    if (reach < farthest) {
-        distance = reach - 1.0f;
-        size *= distance / farthest;
-    }
-    t4Vector position(direction[0] * distance + eye[0], direction[1] * distance + eye[1],
-                      direction[2] * distance + eye[2], 1.0f);
-
     // The screen's matrices and bounds are read from the one graphics object by name, not through the argument.
-    float(*product)[4] = D_002913B0.ScreenNetMatrix.M;
-    if (!D_002913B0.NetMatrixValid) {
-        D_002913B0.NetMatrixValid = 1;
-        const float(*screen)[4] = D_002913B0.ScreenMatrix.M;
-        const float(*world)[4] = D_002913B0.ScreenView.M;
-        float result[4][4];
-        for (int row = 0; row < 4; row++) {
-            for (int column = 0; column < 4; column++) {
-                result[row][column] = screen[0][column] * world[row][0] + screen[1][column] * world[row][1] +
-                                      screen[2][column] * world[row][2] + screen[3][column] * world[row][3];
-            }
-        }
-        memcpy(product, result, sizeof(result));
-    }
-    float clip[4];
-    for (int column = 0; column < 4; column++) {
-        clip[column] = product[0][column] * position.x() + product[1][column] * position.y() +
-                       product[2][column] * position.z() + product[3][column] * position.w();
-    }
-    float depth = clip[2];
-    float inverse = 1.0f / clip[3];
-    float screenX = clip[0] * inverse;
-    float screenY = clip[1] * inverse;
-    const float* limits = D_002913B0.ScreenBounds;
-    int outside = 0;
-    if (screenX < limits[0]) {
-        outside = 2;
-    }
-    if (limits[4] < screenX) {
-        outside |= 1;
-    }
-    if (screenY < limits[1]) {
-        outside |= 8;
-    }
-    if (limits[5] < screenY) {
-        outside |= 4;
-    }
-    if (inverse < 0.0f) {
-        outside ^= 0x2F;
-    } else {
-        if (limits[2] < depth) {
-            outside |= 0x20;
-        }
-        if (depth < limits[6]) {
-            outside |= 0x10;
-        }
-    }
-    if (outside) {
+    if (D_002913B0.pointOutCode(position)) {
         sun->Visible = 0;
         return;
     }
     sun->Visible = 1;
 
-    t4Vector onScreen = graphics->ProjectToScreen(position);
-    int x = static_cast<int>(onScreen.x() -
-                             (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameWidth) >> 1)));
-    int y = static_cast<int>(onScreen.y() -
-                             (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameHeight) >> 1)));
-    int z = static_cast<int>(onScreen.z());
-    if (z < 0) {
-        z = 0;
-    } else if (z > 0xFFFFFF) {
-        z = 0xFFFFFF;
-    }
-    const tViewRect* rect = &graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView];
-    int left = rect->X;
-    int top = rect->Y;
-    int width = rect->W;
-    int height = rect->H;
-    if (x < left) {
-        x = left;
-    } else if (x > left + width - 1) {
-        x = left + width - 1;
-    }
-    if (y < top) {
-        y = top;
-    } else if (y > top + height - 1) {
-        y = top + height - 1;
-    }
+    onScreen = graphics->ProjectToScreen(position);
+    int x = EA::Math::floatToInt(
+        onScreen.Vector.X - (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameWidth) >> 1)));
+    int y = EA::Math::floatToInt(
+        onScreen.Vector.Y - (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameHeight) >> 1)));
+    int z = clampTo(EA::Math::floatToInt(onScreen.Vector.Z), 0, 0xFFFFFF);
+    int left = graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView].X;
+    int top = graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView].Y;
+    int width = graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView].W;
+    int height = graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView].H;
+    x = clampTo(x, left, left + width - 1);
+    y = clampTo(y, top, top + height - 1);
 
     // The 16 by 16 block round it, kept inside the view, and where in the block it is.
     int blockX = x - 8;
-    int blockY = y - 8;
     int readX = 8;
     int readY = 8;
+    int blockY = y - 8;
     if (blockX < left) {
-        readX = 8 - (left - blockX);
-        blockX = left;
-    } else if (x + 8 > static_cast<int>(static_cast<float>(left + width))) {
-        int over = blockX - (left + width - 16);
+        int over = left - blockX;
+        readX -= over;
+        blockX += over;
+    } else if (x + 8 > EA::Math::floatToInt(left + width)) {
+        int last = left + width - 16;
+        int over = blockX - last;
+        readX += over;
         blockX -= over;
-        readX = over + 8;
     }
     if (blockY < top) {
-        readY = 8 - (top - blockY);
-        blockY = top;
-    } else if (y + 8 > static_cast<int>(static_cast<float>(top + height))) {
-        int over = blockY - (top + height - 16);
+        int over = top - blockY;
+        readY -= over;
+        blockY += over;
+    } else if (blockY + 16 > EA::Math::floatToInt(top + height)) {
+        int last = top + height - 16;
+        int over = blockY - last;
+        readY += over;
         blockY -= over;
-        readY = over + 8;
     }
-    sun->X = x;
-    sun->Y = y;
+    ASSERT(blockX >= left && blockX + 16 <= EA::Math::floatToInt(left + width));
+    ASSERT(blockY >= top && blockY + 16 <= EA::Math::floatToInt(top + height));
+    ASSERT(graphics);
+    ASSERT(readX >= 0 && readX < 16);
+    ASSERT(readY >= 0 && readY < 16);
     sun->Limit = z;
     sun->BlockX = blockX;
     sun->BlockY = blockY;
     sun->ReadX = readX;
     sun->ReadY = readY;
+    sun->X = x;
+    sun->Y = y;
 
     // The glare: a square of the size facing the view, as it lands on the screen.
-    t4Vector right(view[0][0] * size, view[1][0] * size, view[2][0] * size, 0.0f);
-    t4Vector up(view[0][1] * size, view[1][1] * size, view[2][1] * size, 0.0f);
-    t4Vector centre = graphics->ProjectToScreen(position);
-    t4Vector beside(position.x() + right.x(), position.y() + right.y(), position.z() + right.z(), 1.0f);
-    t4Vector besideOnScreen = graphics->ProjectToScreen(beside);
-    t4Vector above(position.x() + up.x(), position.y() + up.y(), position.z() + up.z(), 1.0f);
-    t4Vector aboveOnScreen = graphics->ProjectToScreen(above);
+    t4Vector unitX(1.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector unitY(0.0f, 1.0f, 0.0f, 0.0f);
+    t3Vector right;
+    t3Vector up;
+    t3Vector across;
+    t3Vector along;
+    t3Vector place;
+    place = position;
+    right = transform(view, unitX);
+    up = transform(view, unitY);
+    across = right * size;
+    along = up * size;
+    t4Vector centre = graphics->ProjectToScreen(t4Vector(place, 1.0f));
+    t4Vector beside = graphics->ProjectToScreen(t4Vector(place + across, 1.0f));
+    t4Vector above = graphics->ProjectToScreen(t4Vector(place + along, 1.0f));
     sun->GlareCentre = centre * 16.0f;
-    sun->GlareSize = (besideOnScreen - centre) * 16.0f;
-    sun->GlareSkew = (aboveOnScreen - centre) * 16.0f;
+    sun->GlareSize = (beside - centre) * 16.0f;
+    sun->GlareSkew = (above - centre) * 16.0f;
 
-    // The angles from the sun to the view's corners, in the view's own coordinates (-1 to 1).
+    // The view is a square from -1 to 1 here: the sun's place in it, and the angles from there to its corners.
     float sunX = static_cast<float>(x - left) * 2.0f / width - 1.0f;
     float sunY = static_cast<float>(y - top) * 2.0f / height - 1.0f;
-    float corners[4][2] = { { 1.0f, 1.0f }, { -1.0f, 1.0f }, { -1.0f, -1.0f }, { 1.0f, -1.0f } };
+    t2Vector corners[4];
+    corners[0].Vector.X = 1.0f;
+    corners[0].Vector.Y = 1.0f;
+    corners[1].Vector.X = -1.0f;
+    corners[1].Vector.Y = 1.0f;
+    corners[2].Vector.X = -1.0f;
+    corners[2].Vector.Y = -1.0f;
+    corners[3].Vector.X = 1.0f;
+    corners[3].Vector.Y = -1.0f;
     float angles[4];
-    for (int i = 0; i < 4; i++) {
-        float dy = corners[i][1] - sunY;
-        float dx = corners[i][0] - sunX;
+    float sine, cosine;
+    int i;
+    for (i = 0; i < 4; i++) {
+        cosine = corners[i].Vector.X - sunX;
+        sine = corners[i].Vector.Y - sunY;
         float angle;
-        if (dx > 0.0f) {
-            angle = EA::Math::fATan(dy / dx);
-        } else if (dx < 0.0f) {
-            angle = EA::Math::fATan(dy / dx) + 3.1415927f;
+        if (0.0f < cosine) {
+            angle = EA::Math::fATan(sine / cosine);
+        } else if (cosine < 0.0f) {
+            angle = EA::Math::fATan(sine / cosine) + 3.1415927f;
+        } else if (0.0f < sine) {
+            angle = 1.5707964f;
         } else {
-            angle = dy > 0.0f ? 1.5707964f : -1.5707964f;
+            angle = -1.5707964f;
         }
         if (angle < 0.0f) {
             angle += 6.2831855f;
@@ -3162,31 +3137,30 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
     }
 
     // A ray at each angle of the table and at each corner, ending on the view's edge; shorter the farther it is.
-    int points = 0;
     int corner = 0;
-    for (int k = 0; k < 37;) {
+    int points = 0;
+    for (i = 0; i < 37; i++) {
         float angle;
         float brightness;
-        if (corner < 4 && angles[corner] < D_002B73C8[k]) {
+        if (corner < 4 && D_002B73C8[i] > angles[corner]) {
             angle = angles[corner];
             corner++;
-            brightness = D_002B7460[k - 1];
+            ASSERT(i > 0);
+            brightness = D_002B7460[i - 1];
+            i--;
         } else {
-            angle = D_002B73C8[k];
-            brightness = D_002B7460[k];
-            k++;
+            angle = D_002B73C8[i];
+            brightness = D_002B7460[i];
         }
-        float sine;
-        float cosine;
         fSinCos(angle, &sine, &cosine);
         float alongX = 10.0f;
-        if (cosine > 0.0f) {
+        if (0.0f < cosine) {
             alongX = (1.0f - sunX) / cosine;
         } else if (cosine < 0.0f) {
             alongX = (-1.0f - sunX) / cosine;
         }
         float alongY = 10.0f;
-        if (sine > 0.0f) {
+        if (0.0f < sine) {
             alongY = (1.0f - sunY) / sine;
         } else if (sine < 0.0f) {
             alongY = (-1.0f - sunY) / sine;
@@ -3195,27 +3169,37 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
         float edgeY;
         if (alongX < alongY) {
             edgeY = sunY + alongX * sine;
-            edgeX = cosine > 0.0f ? 1.0f : -1.0f;
+            if (0.0f < cosine) {
+                edgeX = 1.0f;
+            } else {
+                edgeX = -1.0f;
+            }
         } else {
             edgeX = sunX + alongY * cosine;
-            edgeY = sine > 0.0f ? 1.0f : -1.0f;
+            if (0.0f < sine) {
+                edgeY = 1.0f;
+            } else {
+                edgeY = -1.0f;
+            }
         }
         float away = (edgeX - sunX) * (edgeX - sunX) + (edgeY - sunY) * (edgeY - sunY);
-        if (away > 3.0f) {
+        if (3.0f < away) {
             away = 3.0f;
         }
-        sun->Points[points][0] = left + (edgeX + 1.0f) * 0.5f * (width - 1);
-        sun->Points[points][1] = top + (edgeY + 1.0f) * 0.5f * (height - 1);
+        sun->Points[points].Vector.X = left + (edgeX + 1.0f) * 0.5f * (width - 1);
+        sun->Points[points].Vector.Y = top + (edgeY + 1.0f) * 0.5f * (height - 1);
         sun->Rays[points].Intensity = brightness;
         sun->Rays[points].Length = (3.0f - away) / 3.0f;
         points++;
     }
-    // The fan is closed.
-    sun->Points[points][0] = sun->Points[0][0];
-    sun->Points[points][1] = sun->Points[0][1];
-    sun->NumPoints = points + 1;
-    sun->Rays[points] = sun->Rays[0];
+    // The last point closes the fan.
+    copyPair(&sun->Points[points].Vector.X, &sun->Points[0].Vector.X);
+    sun->Rays[points].Intensity = sun->Rays[0].Intensity;
+    sun->Rays[points].Length = sun->Rays[0].Length;
+    points++;
+    sun->NumPoints = points;
 }
+
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", ReadFlareDepth__15cPS2GraphicsMan);
