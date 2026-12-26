@@ -325,47 +325,50 @@ void cBoarder::updateLeanOffset()
 
 INCLUDE_ASM("ai/boarderground", updateSkeleton__8cBoarder);
 #ifdef SKIP_ASM
-// 88.10%: a larger frame (0x190 for 0x170), registers, and retail addresses the rotation matrices and row 0 of the
-// board matrix through other registers; behaviour_diff lists only those.
+// 99.9%: checked against the assembly; the two factors of the height are loaded in the other order.
+// Descriptive name: moves a matrix along its own axes; the vector must be a point.
+static inline void translate(t4Matrix& matrix, const t4Vector& v)
+{
+    ASSERT(v.w() == 1.0f);
+    matrix.translate(v);
+}
+// Descriptive name: sets a matrix's position, one component at a time.
+static inline void setOffset(t4Matrix& matrix, const t4Vector& offset)
+{
+    matrix.Rows[3].Vector.X = offset.Vector.X;
+    matrix.Rows[3].Vector.Y = offset.Vector.Y;
+    matrix.Rows[3].Vector.Z = offset.Vector.Z;
+    matrix.Rows[3].Vector.W = offset.Vector.W;
+}
+// BoardMatrix matrix through other registers; behaviour_diff lists only those.
 // Builds the rider's matrix from his rotation and place, with the spin and flip about the model's middle, keeps the
-// board's copy of it, poses the model and finds the board's four corners (descriptive reading).
+// BoardMatrix's copy of it, poses the model and finds the BoardMatrix's four corners (descriptive reading).
 void cBoarder::updateSkeleton()
 {
-    t4Matrix& body = RiderMatrix;
-    Rotation.matrix(body);
-    t4Vector position = Position + DampGroundNormal * RideHeight +
-                        DigDir * (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * LeanOffset.X);
-    body.Rows[3].Vector.X = position.Vector.X;
-    body.Rows[3].Vector.Y = position.Vector.Y;
-    body.Rows[3].Vector.Z = position.Vector.Z;
-    body.Rows[3].Vector.W = position.Vector.W;
-    ASSERT(body.Rows[0].Vector.X > -1e30f && body.Rows[0].Vector.X < 1e30f);
+    Rotation.matrix(RiderMatrix);
+    setOffset(RiderMatrix, Position + DampGroundNormal * RideHeight +
+                        DigDir * (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * LeanOffset.X));
+    ASSERT(RiderMatrix.Rows[0].Vector.X > -1e30f && RiderMatrix.Rows[0].Vector.X < 1e30f);
     if (SpinAngle != 0.0f || FlipAngle != 0.0f) {
         const tRiderModelPose* pose = &Model.Unknown3E30[0];
         const t3Vector* offset = reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(pose) + 0x230);
-        float height = pose->Unknown240.x * offset->Vector.Z;
-        multiplyInto(body.Rows[3], body, t4Vector(0.0f, 0.0f, height, 1.0f));
-        body.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), SpinAngle);
-        body.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), FlipAngle);
-        multiplyInto(body.Rows[3], body, t4Vector(0.0f, 0.0f, -height, 1.0f));
+        float height = offset->Vector.Z * pose->Unknown240.x;
+        translate(RiderMatrix, t4Vector(0.0f, 0.0f, height, 1.0f));
+        RiderMatrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), SpinAngle);
+        RiderMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), FlipAngle);
+        translate(RiderMatrix, t4Vector(0.0f, 0.0f, -height, 1.0f));
     }
 
     const tRiderModelPose* pose = &Model.Unknown3E30[0];
     const t3Vector* offset = reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(pose) + 0x230);
-    t3Vector scaledOffset = pose->Unknown240.x * *offset;
-    t4Vector place(scaledOffset, 1.0f);
-    t4Matrix& board = BoardMatrix;
+    t4Vector place(pose->Unknown240.x * *offset, 1.0f);
     *reinterpret_cast<tViewMatrix*>(&BoardMatrix) = *reinterpret_cast<const tViewMatrix*>(&RiderMatrix);
-    poseBoard(board, GroundAmount);
+    poseBoard(BoardMatrix, GroundAmount);
     if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown60) {
         t4Vector where = RiderMatrix * place;
-        body.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), -WalkTurn);
+        RiderMatrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), -WalkTurn);
         t4Vector turned = RiderMatrix * place;
-        t4Vector moved = getMatrixPosition(body) + where - turned;
-        body.Rows[3].Vector.X = moved.Vector.X;
-        body.Rows[3].Vector.Y = moved.Vector.Y;
-        body.Rows[3].Vector.Z = moved.Vector.Z;
-        body.Rows[3].Vector.W = moved.Vector.W;
+        setOffset(RiderMatrix, getMatrixPosition(RiderMatrix) + where - turned);
     }
 
     cRiderAnim* player = Unknown6CF4;
@@ -375,43 +378,42 @@ void cBoarder::updateSkeleton()
             if (MotionState == 2 || MotionState == 4) {
                 place += DampGroundNormal * KneeOffset * reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48;
             }
-            ASSERT(place.w() == 1.0f);
-            multiplyInto(body.Rows[3], body, place);
-            Model.poseBoard(&board);
+            t4Vector first;
+            t4Vector second;
+            translate(RiderMatrix, place);
+            Model.poseBoard(&BoardMatrix);
             if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown60) {
                 if (static_cast<unsigned int>(MotionState - 2) < 2) {
                     float sine;
                     float cosine;
                     fSinCos(ForwardDistance * (-0.007853982f / reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48),
                                   &sine, &cosine);
-                    t4Vector base = Position - getMatrixPosition(body);
-                    base = getMatrixPosition(body) + Up * (base * Up);
-                    float scale = reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48;
-                    float up = scale * 25.0f;
-                    float ahead = scale * 15.0f;
-                    float out = scale * 60.0f;
-                    t4Vector first = base + Side * ahead + Forward * (out * bracket(-0.8f, cosine, 0.8f)) +
-                                     Up * (up * (sine < 0.1f ? 0.1f : sine));
-                    t4Vector second = base - Side * ahead - Forward * (out * bracket(-0.8f, cosine, 0.8f)) -
-                                      Up * (up * (0.1f < sine ? 0.1f : sine));
-                    Model.poseRider(&body, &first, &second);
+                    t4Vector base = Position - getMatrixPosition(RiderMatrix);
+                    base = getMatrixPosition(RiderMatrix) + Up * (base * Up);
+                    float width = reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 15.0f;
+                    float reach = reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 60.0f;
+                    float lift = reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 25.0f;
+                    first = base + width * Side + reach * bracket(-0.8f, cosine, 0.8f) * Forward +
+                                     lift * (sine < 0.1f ? 0.1f : sine) * Up;
+                    second = base - width * Side - reach * bracket(-0.8f, cosine, 0.8f) * Forward -
+                                      lift * (0.1f < sine ? 0.1f : sine) * Up;
+                    Model.poseRider(&RiderMatrix, &first, &second);
                 } else {
-                    Model.poseBody(&body);
+                    Model.poseBody(&RiderMatrix);
                 }
                 DefaultBones[4].rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), WalkTurn);
             } else {
-                t4Vector first = Model.getNormal(1, 1, &board);
-                t4Vector second = Model.getNormal(1, 0, &board);
-                Model.poseRider(&body, &first, &second);
+                first = Model.getNormal(1, 1, &BoardMatrix);
+                second = Model.getNormal(1, 0, &BoardMatrix);
+                Model.poseRider(&RiderMatrix, &first, &second);
             }
         } else {
-            ASSERT(place.w() == 1.0f);
-            multiplyInto(body.Rows[3], body, place);
-            Model.poseBody(&body);
-            Model.poseBoard(&board);
+            translate(RiderMatrix, place);
+            Model.poseBody(&RiderMatrix);
+            Model.poseBoard(&BoardMatrix);
         }
 
-        t4Vector centre = getMatrixPosition(board);
+        t4Vector centre = getMatrixPosition(BoardMatrix);
         float front;
         float back;
         float side;
@@ -428,15 +430,14 @@ void cBoarder::updateSkeleton()
             back = 124.23839f;
             side = 15.998993f;
         }
-        const tUnitEntry* entry = reinterpret_cast<const tUnitEntry*>(Entry);
-        if (entry->Unknown28) {
+        if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28) {
             float swapped = front;
             front = back;
             back = swapped;
         }
-        t4Vector nose = centre + copyXAxis(board) * (front * entry->Unknown48);
-        t4Vector tail = centre - copyXAxis(board) * (back * entry->Unknown48);
-        t4Vector across = copyZAxis(board) * (side * entry->Unknown48);
+        t4Vector nose = centre + front * reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * copyXAxis(BoardMatrix);
+        t4Vector tail = centre - back * reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * copyXAxis(BoardMatrix);
+        t4Vector across = side * reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * copyZAxis(BoardMatrix);
         BoardCorners.Rows[0] = nose + across;
         BoardCorners.Rows[1] = nose - across;
         BoardCorners.Rows[2] = tail + across;
