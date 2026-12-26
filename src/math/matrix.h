@@ -443,4 +443,37 @@ inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
     *this *= old;
 }
 
+// Descriptive name: the matrix of a position and three angles (radians), one axis after the other. SSX Tricky has the
+// same in line.
+static inline void setFrameMatrix(t4Matrix& matrix, const t3Vector& position, const t3Vector& angles)
+{
+    float sinX;
+    float cosX;
+    float sinY;
+    float cosY;
+    float sinZ;
+    float cosZ;
+    fSinCos(angles.Vector.X, &sinX, &cosX);
+    fSinCos(angles.Vector.Y, &sinY, &cosY);
+    fSinCos(angles.Vector.Z, &sinZ, &cosZ);
+    float sinXsinY = sinX * sinY;
+    float cosXsinZ = cosX * sinZ;
+    matrix.Rows[0].Vector.X = cosY * cosZ;
+    matrix.Rows[0].Vector.Y = -cosY * sinZ;
+    matrix.Rows[0].Vector.Z = sinY;
+    matrix.Rows[0].Vector.W = 0.0f;
+    matrix.Rows[1].Vector.X = sinXsinY * cosZ + cosXsinZ;
+    matrix.Rows[1].Vector.Y = cosX * cosZ - sinXsinY * sinZ;
+    matrix.Rows[1].Vector.Z = -sinX * cosY;
+    matrix.Rows[1].Vector.W = 0.0f;
+    matrix.Rows[2].Vector.X = sinX * sinZ - cosX * sinY * cosZ;
+    matrix.Rows[2].Vector.Y = cosXsinZ * sinY + sinX * cosZ;
+    matrix.Rows[2].Vector.Z = cosX * cosY;
+    matrix.Rows[2].Vector.W = 0.0f;
+    matrix.Rows[3].Vector.X = position.Vector.X;
+    matrix.Rows[3].Vector.Y = position.Vector.Y;
+    matrix.Rows[3].Vector.Z = position.Vector.Z;
+    matrix.Rows[3].Vector.W = 1.0f;
+}
+
 #endif /* MATH_MATRIX_H */

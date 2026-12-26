@@ -81,39 +81,15 @@ static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vecto
         : "=m"(result)
         : "r"(&m), "o"(v));
 }
-// Descriptive name: three angles of a turn each, 0x4000 to a turn, in radians.
-static inline t3Vector turnOf(const short* angles)
+// Three angles, a turn in 0x4000 parts (the same record as _Unknown/tu_001EC068's).
+struct tUnknownPoseAngles {
+    short X, Y, Z;
+};
+// Descriptive name: the angles in radians.
+static inline t3Vector anglesOf(const tUnknownPoseAngles* pose)
 {
-    return t3Vector(angles[0] * 0.00038349521f, angles[1] * 0.00038349521f, angles[2] * 0.00038349521f);
-}
-// Descriptive name: the matrix that turns by three angles, one axis after the other, and moves to a place.
-static inline void setEuler(t4Matrix& matrix, const t3Vector& turn, const t3Vector& place)
-{
-    float sx;
-    float cx;
-    float sy;
-    float cy;
-    float sz;
-    float cz;
-    fSinCos(turn.Vector.X, &sx, &cx);
-    fSinCos(turn.Vector.Y, &sy, &cy);
-    fSinCos(turn.Vector.Z, &sz, &cz);
-    matrix.Rows[0].Vector.X = cy * cz;
-    matrix.Rows[1].Vector.X = sx * sy * cz + cx * sz;
-    matrix.Rows[2].Vector.X = sx * sz - cx * sy * cz;
-    matrix.Rows[3].Vector.X = place.Vector.X;
-    matrix.Rows[0].Vector.Y = -cy * sz;
-    matrix.Rows[1].Vector.Y = cx * cz - sx * sy * sz;
-    matrix.Rows[2].Vector.Y = cx * sy * sz + sx * cz;
-    matrix.Rows[3].Vector.Y = place.Vector.Y;
-    matrix.Rows[0].Vector.Z = sy;
-    matrix.Rows[1].Vector.Z = -sx * cy;
-    matrix.Rows[2].Vector.Z = cx * cy;
-    matrix.Rows[3].Vector.Z = place.Vector.Z;
-    matrix.Rows[0].Vector.W = 0.0f;
-    matrix.Rows[1].Vector.W = 0.0f;
-    matrix.Rows[2].Vector.W = 0.0f;
-    matrix.Rows[3].Vector.W = 1.0f;
+    return t3Vector(pose->X * (6.2831855f / 16384.0f), pose->Y * (6.2831855f / 16384.0f),
+                    pose->Z * (6.2831855f / 16384.0f));
 }
 
 #endif
@@ -426,23 +402,17 @@ void cBoarder::updateSkeleton()
 
 INCLUDE_ASM("ai/boarderground", poseBoard__8cBoarderR8t4Matrixf);
 #ifdef SKIP_ASM
-// 73.80% (168 bytes long): retail shares the end of the two turns to the normal, ours keeps both whole, and the angles'
-// sines are scheduled differently.
 // Turns a matrix by the root joint of the rider's model (its angles and place), and on the ground leans it to the
 // ground's normal and lifts it by the board's chatter.
-// behaviour_diff: the second copy of the rotation's stores (retail has one), and retail copies the old matrix through
-// a register; the same values go to the same places.
 void cBoarder::poseBoard(t4Matrix& matrix, float)
 {
     const char* model = reinterpret_cast<const char*>(this);
-    const short* angles = reinterpret_cast<const short*>(model + 0x4754);
-    const float* offset = reinterpret_cast<const float*>(model + 0x497C);
-    float scale = *reinterpret_cast<const float*>(model + 0x498C);
     t4Matrix rotation;
-    t3Vector place = scale * *reinterpret_cast<const t3Vector*>(offset);
-    t3Vector turn = turnOf(angles);
-    setEuler(rotation, turn, place);
+    setFrameMatrix(rotation,
+                   *reinterpret_cast<const float*>(model + 0x498C) * *reinterpret_cast<const t3Vector*>(model + 0x497C),
+                   anglesOf(reinterpret_cast<const tUnknownPoseAngles*>(model + 0x4754)));
     matrix *= rotation;
+    float zero = 0.0f; // retail has it ready before the test of the state
     if (MotionState == MS_Ground) {
         t4Vector row = copyXAxis(matrix);
         t4Vector axis = DampGroundNormal % row;
@@ -452,7 +422,7 @@ void cBoarder::poseBoard(t4Matrix& matrix, float)
             if (length > 0.99999f) {
                 length = 0.99999f;
             }
-            if (DampGroundNormal * row > 0.0f) {
+            if (DampGroundNormal * row > zero) {
                 matrix.preRotate(axis, -EA::Math::fACos(length));
             } else {
                 matrix.preRotate(axis, EA::Math::fACos(length));

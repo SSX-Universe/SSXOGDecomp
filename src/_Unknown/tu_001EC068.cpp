@@ -245,45 +245,13 @@ static inline t3Vector anglesOf(const tUnknownPoseAngles* pose)
                     pose->Z * (6.2831855f / 16384.0f));
 }
 
-// The matrix of a position and three angles (radians), as in SSX Tricky.
-static inline void setBoneMatrix(t4Matrix& matrix, const t3Vector& position, const t3Vector& angles)
-{
-    float sinX;
-    float cosX;
-    float sinY;
-    float cosY;
-    float sinZ;
-    float cosZ;
-    fSinCos(angles.Vector.X, &sinX, &cosX);
-    fSinCos(angles.Vector.Y, &sinY, &cosY);
-    fSinCos(angles.Vector.Z, &sinZ, &cosZ);
-    float sinXsinY = sinX * sinY;
-    float cosXsinZ = cosX * sinZ;
-    matrix.Rows[0].Vector.X = cosY * cosZ;
-    matrix.Rows[0].Vector.Y = -cosY * sinZ;
-    matrix.Rows[0].Vector.Z = sinY;
-    matrix.Rows[0].Vector.W = 0.0f;
-    matrix.Rows[1].Vector.X = sinXsinY * cosZ + cosXsinZ;
-    matrix.Rows[1].Vector.Y = cosX * cosZ - sinXsinY * sinZ;
-    matrix.Rows[1].Vector.Z = -sinX * cosY;
-    matrix.Rows[1].Vector.W = 0.0f;
-    matrix.Rows[2].Vector.X = sinX * sinZ - cosX * sinY * cosZ;
-    matrix.Rows[2].Vector.Y = cosXsinZ * sinY + sinX * cosZ;
-    matrix.Rows[2].Vector.Z = cosX * cosY;
-    matrix.Rows[2].Vector.W = 0.0f;
-    matrix.Rows[3].Vector.X = position.Vector.X;
-    matrix.Rows[3].Vector.Y = position.Vector.Y;
-    matrix.Rows[3].Vector.Z = position.Vector.Z;
-    matrix.Rows[3].Vector.W = 1.0f;
-}
-
 // Descriptive name: poses a bone: its parent's matrix, then its own position and angles.
 static inline void poseBone(tDrawMatrix& matrix, const tDrawMatrix& parent, const t3Vector& position,
                             const t3Vector& angles)
 {
     matrix = parent;
     t4Matrix local;
-    setBoneMatrix(local, position, angles);
+    setFrameMatrix(local, position, angles);
     reinterpret_cast<t4Matrix&>(matrix) *= local;
 }
 
@@ -293,7 +261,7 @@ static inline void poseBone(tDrawMatrix& matrix, const tDrawMatrix& parent, cons
     t3Vector angles = anglesOf(&pose);
     matrix = parent;
     t4Matrix local;
-    setBoneMatrix(local, position, angles);
+    setFrameMatrix(local, position, angles);
     reinterpret_cast<t4Matrix&>(matrix) *= local;
 }
 
@@ -359,7 +327,7 @@ extern "C" void poseChildBones(tUnknown1EF6C0* item, int parent, const tDrawMatr
         if (item->Bones[i].Parent == parent) {
             item->Matrices[i] = *parentMatrix;
             t4Matrix local;
-            setBoneMatrix(local, item->Bones[i].Position, anglesOf(&item->Pose->Angles[i]));
+            setFrameMatrix(local, item->Bones[i].Position, anglesOf(&item->Pose->Angles[i]));
             reinterpret_cast<t4Matrix&>(item->Matrices[i]) *= local;
             poseChildBones(item, i, &item->Matrices[i]);
         }
@@ -476,11 +444,11 @@ void tUnknown1EF6C0::poseBones(tUnknown1EF560Owner* owner)
         Matrices[i] = item->Matrices[Bones[i].Parent];
         if (!Unknown0C) {
             t4Matrix local;
-            setBoneMatrix(local, Bones[i].Position, anglesOf(&Pose->Angles[i]));
+            setFrameMatrix(local, Bones[i].Position, anglesOf(&Pose->Angles[i]));
             reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
         } else {
             t4Matrix local;
-            setBoneMatrix(local, Pose->Positions[i], anglesOf(&Pose->Angles[i]));
+            setFrameMatrix(local, Pose->Positions[i], anglesOf(&Pose->Angles[i]));
             reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
         }
     }
