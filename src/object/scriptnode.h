@@ -14,6 +14,7 @@
 
 // Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
 enum tInstanceScriptEvent {
+    kInstanceScript_OnGainFocus = 0, // when its group comes near a rider (startGroupInstances)
     kInstanceScript_OnCollide = 1,
     kInstanceScript_OnLoseFocus = 2,
     kInstanceScript_OnExpire = 3,

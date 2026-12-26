@@ -29,15 +29,8 @@ extern tRaceRoster gRoster;
 #include "bx/appman.h"
 #include "path/pathsys.h"
 #include "render/ps2bezierman.h"
-// The sound boxes of the course (_Unknown/tu_001650F8).
-struct tSoundBoxGrid {
-    tSoundBoxGrid();
-    ~tSoundBoxGrid();
-    void purge();
-    /* 0x00 */ char Unknown00[0x70];
-};
+#include "_Unknown/tu_001650F8.h"
 extern "C" {
-void loadBoxGrid(tSoundBoxGrid* self, const char* path);
 int FILE_unpacksize(const char* path);                          // the size of a file in a big file
 int FILE_size(const char* path);                          // the size of a file
 void setupCourseTables(tPS2TGroup* group, int nodes);
@@ -80,7 +73,7 @@ INCLUDE_ASM("world/coursedata", clear__15cPatchGroupList);
 // Empties the list.
 void cPatchGroupList::clear()
 {
-    for (int i = 0; i < 0xA2; i++) {
+    for (int i = 0; i < kMaxPatchGroups; i++) {
         Groups[i] = 0;
     }
     Count = 0;
@@ -92,7 +85,7 @@ INCLUDE_ASM("world/coursedata", getGroup__15cPatchGroupListi);
 // A group of the list, 0 past the last one.
 tPS2TGroup* cPatchGroupList::getGroup(int index)
 {
-    ASSERT(index >= 0 && index < 0xA2);
+    ASSERT(index >= 0 && index < kMaxPatchGroups);
     return Groups[index];
 }
 #endif
@@ -102,7 +95,7 @@ INCLUDE_ASM("world/coursedata", addGroup__15cPatchGroupListP10tPS2TGroup);
 // Adds a group.
 void cPatchGroupList::addGroup(tPS2TGroup* group)
 {
-    ASSERT(Count >= 0 && Count < 0xA2);
+    ASSERT(Count >= 0 && Count < kMaxPatchGroups);
     Groups[Count++] = group;
 }
 #endif
@@ -138,7 +131,7 @@ cCourseData::~cCourseData()
 
 INCLUDE_ASM("world/coursedata", loadCourse);
 #ifdef SKIP_ASM
-// Loads a course, or the front end's when course is -1 (Tricky's loader).
+// Loads a course, or the front end's when course is -1.
 extern "C" void loadCourse(cCourseData* table, int course)
 {
     char big[128];
@@ -185,19 +178,19 @@ extern "C" void loadCourse(cCourseData* table, int course)
         cacheSize = 1;
     } else {
         switch (gRoster.Track) {
-        case 0:
-        case 3:
-        case 4:
-        case 9:
-        case 10:
+        case kVenueSnowdream:
+        case kVenuePipedream:
+        case kVenueTokyoMegaplex:
+        case kVenueUntracked:
+        case kVenueWarmUp:
             cacheSize = 0x50;
             break;
-        case 1:
-        case 2:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
+        case kVenueMesablanca:
+        case kVenueRamstein:
+        case kVenueElysiumAlps:
+        case kVenueAlohaIceJam:
+        case kVenueBigAirDome:
+        case kVenueMerquryCity:
             break;
         }
     }
@@ -209,8 +202,8 @@ extern "C" void loadCourse(cCourseData* table, int course)
     // the order of its entries decides the names' stack slots.
     ASSERT(header);
     ASSERT(table->Header);
-    ASSERT(*reinterpret_cast<float*>(header->Unknown00) == 9.71f);
-    table->Models = reinterpret_cast<char*>(header) + 0x48;
+    ASSERT(header->Version == 9.71f);
+    table->Models = reinterpret_cast<char*>(header + 1);
     table->Groups = reinterpret_cast<tWorldGroupEntry*>(table->Models + header->NumModels * 8);
     table->TexFlips = reinterpret_cast<tWorldTexFlip*>(table->Groups + header->GroupsWide * header->GroupsHigh);
     table->Materials = reinterpret_cast<tWorldMaterialEntry*>(table->TexFlips + header->NumTexFlips);
@@ -226,7 +219,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     tWorldGroupEntry* entry = table->Groups;
     char* wdfData = table->GroupData;
     for (int i = 0; i < table->NumGroups; i++, entry++) {
-        if (entry->Unknown4) {
+        if (entry->HasGroup) {
             group->Header = reinterpret_cast<tGroupHeader*>(wdfData + reinterpret_cast<int>(entry->Group));
             setupCourseTables(group, table->Header->NodesWide * table->Header->NodesWide);
             entry->Group = group;
@@ -264,13 +257,13 @@ extern "C" void loadCourse(cCourseData* table, int course)
         table->SoundBoxes = boxes;
         loadBoxGrid(boxes, wds);
     }
-    reinterpret_cast<cPS2BezierMan*>(gApplication.BezierMan)->InitTables(*reinterpret_cast<short*>(reinterpret_cast<char*>(table->Header) + 0x44));
+    reinterpret_cast<cPS2BezierMan*>(gApplication.BezierMan)->InitTables(table->Header->LightmapSize);
 }
 #endif
 
 INCLUDE_ASM("world/coursedata", freeCourse);
 #ifdef SKIP_ASM
-// Frees the course (Tricky's purge).
+// Frees the course.
 // 97.7%: the end of the loop that clears Unknown2DC
 extern "C" void freeCourse(cCourseData* table)
 {
@@ -319,7 +312,7 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
     if (!table->Scripts) {
         return;
     }
-    if (*reinterpret_cast<float*>(table->Scripts) != 1.01f) {
+    if (table->Scripts->Version != 1.01f) {
         delete[] reinterpret_cast<char*>(table->Scripts);
         table->Scripts = 0;
     }
@@ -408,7 +401,7 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
 
 INCLUDE_ASM("world/coursedata", freeCourseScripts__FP11cCourseData);
 #ifdef SKIP_ASM
-// Frees the scripts and the collision shapes (Tricky's func_0025FD40).
+// Frees the scripts and the collision shapes.
 void freeCourseScripts(cCourseData* obj)
 {
     if (obj->Scripts) {
@@ -483,7 +476,7 @@ INCLUDE_ASM("world/coursedata", startGroupInstances__FP11cCourseDataP10tPS2TGrou
 inline int getMode(const tRaceRoster* object) { return object->Mode; }
 
 // Marks the group's instances and starts them: an instance with a node is told, one without runs its script 0
-// (Tricky's func_0025FED0).
+//.
 void startGroupInstances(cCourseData* table, tPS2TGroup* group)
 {
     ASSERT(group != 0);
@@ -492,18 +485,18 @@ void startGroupInstances(cCourseData* table, tPS2TGroup* group)
         if (node->NumModelsAndGems) {
             tGroupRef* refs = &group->Refs[node->FirstModel];
             int count = node->NumModels;
-            if (getMode(&gRoster) == 3 || getMode(&gRoster) == 5) {
+            if (getMode(&gRoster) == kGameModePracticeShowoff || getMode(&gRoster) == kGameModeCircuitShowoff) {
                 count = node->NumModelsAndGems;
             }
             for (int j = 0; j < count; j++) {
                 tInstanceRecord* inst = &group->Instances[refs[j].Index];
-                inst->m_iFlags |= 0x100;
+                inst->m_iFlags |= INST_GROUP_ACTIVE;
                 if (inst->m_pActiveNode) {
                     if (inst->m_pActiveNode->isIdle() && inst->m_pActiveNode->canWakeUp()) {
                         inst->m_pActiveNode->wakeUp();
                     }
                 } else {
-                    int script = getWScriptHeaderId(table, inst, 0);
+                    int script = getWScriptHeaderId(table, inst, kInstanceScript_OnGainFocus);
                     if (script != -1) {
                         startScript(script, inst);
                     }
@@ -516,7 +509,7 @@ void startGroupInstances(cCourseData* table, tPS2TGroup* group)
 
 INCLUDE_ASM("world/coursedata", markGroupInstances__FP11cCourseDataP10tPS2TGroup);
 #ifdef SKIP_ASM
-// Marks the group's instances (Tricky's func_00260060). The assertion on the group is what keeps the compiler from
+// Marks the group's instances. The assertion on the group is what keeps the compiler from
 // moving the loop's constants out of it, and the one in getNumNodes() what makes the loop jump to its test.
 void markGroupInstances(cCourseData* table, tPS2TGroup* group)
 {
@@ -531,7 +524,7 @@ void markGroupInstances(cCourseData* table, tPS2TGroup* group)
                 count = node->NumModelsAndGems;
             }
             for (int j = 0; j < count; j++) {
-                group->Instances[refs[j].Index].m_iFlags |= 0x100;
+                group->Instances[refs[j].Index].m_iFlags |= INST_GROUP_ACTIVE;
             }
         }
     }
@@ -540,7 +533,7 @@ void markGroupInstances(cCourseData* table, tPS2TGroup* group)
 
 INCLUDE_ASM("world/coursedata", deactivateGroup__FP11cCourseDataP10tPS2TGroup);
 #ifdef SKIP_ASM
-// Unmarks the group's instances and stops them: script 2, or the node loses its focus (Tricky's func_00260108).
+// Unmarks the group's instances and stops them: script 2, or the node loses its focus.
 void deactivateGroup(cCourseData* table, tPS2TGroup* group)
 {
     ASSERT(group != 0);
@@ -549,12 +542,12 @@ void deactivateGroup(cCourseData* table, tPS2TGroup* group)
         if (node->NumModelsAndGems) {
             tGroupRef* refs = &group->Refs[node->FirstModel];
             int count = node->NumModels;
-            if (getMode(&gRoster) == 3 || getMode(&gRoster) == 5) {
+            if (getMode(&gRoster) == kGameModePracticeShowoff || getMode(&gRoster) == kGameModeCircuitShowoff) {
                 count = node->NumModelsAndGems;
             }
             for (int j = 0; j < count; j++) {
                 tInstanceRecord* inst = &group->Instances[refs[j].Index];
-                inst->m_iFlags &= 0xFFFFFEFF;
+                inst->m_iFlags &= ~INST_GROUP_ACTIVE;
                 if (inst->m_pActiveNode && inst->m_pActiveNode->ObjNodeType == 5) {
                     continue;
                 }
@@ -604,7 +597,7 @@ static inline void addCellsAround(float x, float y, int count, int& minX, int& m
         maxY = header->GroupsHigh - 1;
     }
 }
-// Lists the groups within count cells of a position as the groups in view (Tricky's func_00260278).
+// Lists the groups within count cells of a position as the groups in view.
 void listGroupsNear(cCourseData* obj, const t4Vector& position, int count)
 {
     int minX = 0x7FFFFFFF;
@@ -639,7 +632,7 @@ static inline bool isOutOfView(const t4Vector& min, const t4Vector& max)
 extern "C" void clipGroups(cCourseData* table)
 {
     tPS2TGroup* group;
-    for (int i = 0; i < 0xA2 && (group = table->GroupsInView.getGroup(i)) != 0; i++) {
+    for (int i = 0; i < kMaxPatchGroups && (group = table->GroupsInView.getGroup(i)) != 0; i++) {
         tGroupHeader* header = group->Header;
         t4Vector min;
         t4Vector max;
@@ -700,6 +693,7 @@ void loadLightmaps(cCourseData* table, const char* name)
 
 INCLUDE_ASM("world/coursedata", func_00223348__FP11cCourseData);
 #ifdef SKIP_ASM
+// Empty; freeCourse calls it after it has freed the models.
 void func_00223348(cCourseData* table)
 {
 }
@@ -835,6 +829,7 @@ tSphereTreeList* cCourseData::getSphereTreeInfo(tInstanceId id)
 
 INCLUDE_ASM("world/coursedata", func_00223748);
 #ifdef SKIP_ASM
+// Returns 0 whatever it is asked, and nothing calls it.
 extern "C" int func_00223748(cCourseData* table, tInstanceId id)
 {
     tPS2TGroup* group = table->getSection(id.Section);
@@ -849,7 +844,7 @@ extern "C" int func_00223748(cCourseData* table, tInstanceId id)
 
 INCLUDE_ASM("world/coursedata", getPatch__FP11cCourseDataiii);
 #ifdef SKIP_ASM
-// A patch of a node (Tricky's func_00260CB8).
+// A patch of a node.
 tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch)
 {
     if (section == 0xFFFF) {
