@@ -710,7 +710,14 @@ extern "C" int iSPCH_PlayChosen(int channel)
 
 INCLUDE_ASM("lib/spch/spchpick", iSPCH_ChooseSentence);
 #ifdef SKIP_ASM
-// builds the context mask is compiled differently
+inline unsigned short* contextValues(UnkEventRec* rec)
+{
+    return reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(eventRules(rec)) + ((rec->extra * 2 + 3) & ~3) + 4);
+}
+inline unsigned short* sentenceIndex(UnkEventRec* rec)
+{
+    return rec->index;
+}
 // Whether a parameter is what the context data asks for, 2 bits for each: 1 for not 0, 2 for not -1.
 inline int spchParmFits(unsigned int context, unsigned int value, int parm)
 {
@@ -718,9 +725,8 @@ inline int spchParmFits(unsigned int context, unsigned int value, int parm)
 
     switch ((context >> (parm * 2)) & 3) {
     case 1:
-        match = 1;
-        if (value == 0) {
-            match = 0;
+        if (value != 0) {
+            match = 1;
         }
         break;
     case 2:
@@ -730,11 +736,6 @@ inline int spchParmFits(unsigned int context, unsigned int value, int parm)
         break;
     }
     return match;
-}
-
-inline char* spchContextData(UnkEventRec* rec, int count)
-{
-    return reinterpret_cast<char*>(rec) + (((count * 2 + 3) & ~3) + 0xC) + ((rec->extra * 2 + 3) & ~3);
 }
 
 // One bit per event value that fits what the context word asks for.
@@ -751,22 +752,22 @@ inline int spchValidParms(unsigned int word, int* data)
     }
     return bits;
 }
-// 93.0%: retail masks the sentence count with -4 (ours 0x3FC); a few registers differ
+// The order of the declarations decides the stack slots.
 // Chooses a sentence of an event and saves it for its channel; -1 when the event has none.
 extern "C" int iSPCH_ChooseSentence(int* data)
 {
     unsigned char order[100]; // sentence numbers, best first
     SentencePickInfo q;
-    unsigned char missed = 0;
-    int channel;
-    int i = 0;
     int settings;
-    int mask = 0;
-    int hasContext;
-    int limit = 0;
     int result = 0;
     int mode;
+    int mask = 0;
+    int hasContext;
+    int channel;
+    int i = 0;
+    int limit = 0;
     int n;
+    unsigned char missed = 0;
     int key = data[0];
     UnkEventRec* rec = reinterpret_cast<UnkEventRec*>(iSPCH_FindEvent(key));
 
@@ -803,8 +804,8 @@ extern "C" int iSPCH_ChooseSentence(int* data)
                 if (which < 0 || which >= n) {
                     return result;
                 }
-                sentence = reinterpret_cast<VoxSentence*>(reinterpret_cast<char*>(rec) + rec->index[which] * 4);
-                if (hasContext && reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(eventRules(rec)) + ((rec->extra * 2 + 3) & ~3) + 4)[which] != mask) {
+                sentence = reinterpret_cast<VoxSentence*>(reinterpret_cast<char*>(rec) + sentenceIndex(rec)[which] * 4);
+                if (hasContext && contextValues(rec)[which] != mask) {
                     fits = 0;
                 }
                 if (fits) {
@@ -822,10 +823,6 @@ extern "C" int iSPCH_ChooseSentence(int* data)
     }
     return result;
 }
-
-
-
-
 
 #endif
 

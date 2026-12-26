@@ -77,7 +77,7 @@ struct RuleValues {
 // Descriptive name: eventRules (SSX 3 has the same helper).
 inline RuleEntry* eventRules(UnkEventRec* rec)
 {
-    return reinterpret_cast<RuleEntry*>(reinterpret_cast<char*>(rec) + (((rec->count * 2 + 3) & 0x3FC) + 0xC));
+    return reinterpret_cast<RuleEntry*>(reinterpret_cast<char*>(rec) + (((rec->count * 2 + 3) & ~3) + 0xC));
 }
 
 // The size and parameters of one sample in a bank.
