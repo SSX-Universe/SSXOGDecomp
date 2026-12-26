@@ -63,8 +63,8 @@ void cPatchTessellator::LoadBasis(const t4Matrix* basis)
                  "lqc2 $vf14, 0xD0(%0)\n"
                  "lqc2 $vf15, 0xE0(%0)\n"
                  "lqc2 $vf16, 0xF0(%0)\n"
-                 "lui $2, 0\n"
-                 "addiu $2, $2, 0\n"
+                 "lui $2, %%hi(Vu0TessellatePatch)\n" // src/render/vu/vu0.vu
+                 "addiu $2, $2, %%lo(Vu0TessellatePatch)\n"
                  "srl $2, $2, 3\n"
                  "ctc2.ni $2, $vi27\n"
                  "vnop\n"

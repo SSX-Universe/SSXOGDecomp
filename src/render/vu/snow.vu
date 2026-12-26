@@ -1,4 +1,31 @@
-; A listing: not annotated yet.
+; The snow program: draws the flakes of one box of falling snow as sprites. Program 7 of cPS2GraphicsMan::SetVu1Program;
+; RenderSnowBoxFlakes sends a tSnowBoxData and starts it once for each box.
+;
+; For flake 0 to Count - 1, with four random numbers rx, rs, ry, rz in [1, 2) of four sequences that start at Seed:
+;
+;   p    = (Origin + rx * AxisX + ry * AxisY + rz * AxisZ) * Matrix      (clip space)
+;   size = RangeBase + rs * RangeScale
+;   skipped when p is outside the view (its x, y or z beyond +-w; the flake's size doesn't count)
+;   the sprite's corners are  (p.xyz -+ size * (Projection.x, Projection.y, 0)) / p.w * ScreenScale + ScreenOffset
+;
+; Its colour is Color as whole numbers, its texture corners are Uv0 and Uv1. The game sets Origin one box size too low
+; on each axis, since the random numbers start at 1.
+;
+; Each sequence is next(r): the vector unit's 23-bit shift register, r's mantissa shifted left by one with bit 4 xor bit
+; 22 coming in. So a box has the same flakes in every frame, and only Origin moves them.
+;
+; One thing looks like a mistake: R isn't set to rx's sequence before the second flake, so rx goes on from rs's there.
+; From the second flake on rx and rs are the same number: the flakes are the larger the further along AxisX they are.
+;
+; The meanings are certain: the inputs are named by the C++ that fills them (render/bxps2tex, visualfx/snowfall), and
+; the formulas were compared with the program on random numbers in a simulator.
+;
+; Memory, in rows of 16 bytes:
+;   0x00  Matrix, 4 rows: world to clip space
+;   0x04  ScreenScale, 0x05 ScreenOffset (z divided by 16 by the game, because all four become 1/16 units here)
+;   0x06  Projection: x and y scale of the projection matrix
+;   0x07 and 0x10  the box, in two buffers taken in turn (XTOP): the rows named below
+;   0x19 and 0x209  two output packets taken in turn: a GIF tag and up to 99 sprites of 5 rows (st, rgbaq, xyz2, st, xyz2)
 
     .global gVu1Shader7Program
 gVu1Shader7Program:
@@ -10,105 +37,165 @@ gVu1Shader7Program:
     .vif    offset, 9
     .mpg    0x0
 
-    .entry  Snow_0
-Snow_0:
-    nop                                 xtop        vi15
-    nop                                 lq.xyzw     vf5, 2(vi15)
-    nop                                 lq.xyzw     vf1, 0(vi0)
-    nop                                 lq.xyzw     vf2, 1(vi0)
-    nop                                 lq.xyzw     vf3, 2(vi0)
-    nop                                 lq.xyzw     vf4, 3(vi0)
-    mulax.xyzw  acc, vf1, vf5x          lq.xyzw     vf6, 3(vi15)
-    madday.xyzw acc, vf2, vf5y          lq.xyzw     vf13, 7(vi15)
-    maddaz.xyzw acc, vf3, vf5z          lq.xyzw     vf14, 8(vi15)
-    maddw.xyzw  vf23, vf4, vf5w         lq.xyzw     vf11, 5(vi0)
-    mulax.xyzw  acc, vf1, vf6x          lq.xyzw     vf5, 4(vi15)
-    madday.xyzw acc, vf2, vf6y          lq.xyzw     vf12, 4(vi0)
-    maddaz.xyzw acc, vf3, vf6z          lq.xyzw     vf27, 1(vi15)
-    maddw.xyzw  vf24, vf4, vf6w         lq.yz       vf28, 0(vi15)
-    mulax.xyzw  acc, vf1, vf5x          lq.xyzw     vf6, 5(vi15)
-    madday.xyzw acc, vf2, vf5y          lq.xyzw     vf29, 6(vi15)
-    maddaz.xyzw acc, vf3, vf5z          lq.xy       vf30, 6(vi0)
-    maddw.xyzw  vf25, vf4, vf5w         lq.xyzw     vf27, 1(vi15)
-    mulax.xyzw  acc, vf1, vf6x          iaddiu      vi10, vi0, 0x19
-    madday.xyzw acc, vf2, vf6y          iaddiu      vi11, vi0, 0x209
-    maddaz.xyzw acc, vf3, vf6z          iaddiu      vi12, vi10, 1
-    maddw.xyzw  vf26, vf4, vf6w         iaddiu      vi13, vi0, 0
-    sub.zw      vf30, vf30, vf30        iaddiu      vi14, vi0, 0x63
-    ftoi0.xyzw  vf29, vf29              ilw.x       vi9, 0(vi15)
-    nop                                 rinit       r, vf27x
-    mulaw.xyzw  acc, vf23, vf0w         rnext.x     vf27, r
-    maddax.xyzw acc, vf24, vf27x        rinit       r, vf27z
-    nop                                 rnext.z     vf27, r
-    maddaz.xyzw acc, vf25, vf27z        rinit       r, vf27w
-    nop                                 rnext.w     vf27, r
-    maddw.xyzw  vf20, vf26, vf27w       rinit       r, vf27y
-    mulaw.y     acc, vf28, vf0w         rnext.y     vf27, r
-    maddz.y     vf21, vf27, vf28z       nop
-    nop                                 nop
-    clipw.xyz   vf20, vf20w             div         q, vf0w, vf20w
-    nop                                 nop
-    muly.xyzw   vf21, vf30, vf21y       nop
-    nop                                 mr32.z      vf13, vf0
-    nop                                 mr32.z      vf14, vf0
-    nop                                 fcand       vi1, 0x3F
-    sub.xyzw    vf8, vf20, vf21         nop
-    add.xyzw    vf9, vf20, vf21         nop
+    .equ    MATRIX0, 0
+    .equ    MATRIX1, 1
+    .equ    MATRIX2, 2
+    .equ    MATRIX3, 3
+    .equ    SCREEN_SCALE, 4
+    .equ    SCREEN_OFFSET, 5
+    .equ    PROJECTION, 6
 
-L_0150:
-    mulaw.xyzw  acc, vf23, vf0w         rnext.x     vf27, r
-    maddax.xyzw acc, vf24, vf27x        rinit       r, vf27z
-    mulq.xyzw   vf8, vf8, q             rnext.z     vf27, r
-    mulq.xyzw   vf9, vf9, q             rinit       r, vf27w
-    maddaz.xyzw acc, vf25, vf27z        rnext.w     vf27, r
-    maddw.xyzw  vf20, vf26, vf27w       rinit       r, vf27y
-    mulaw.xyzw  acc, vf11, vf0w         rnext.y     vf27, r
-    madd.xyzw   vf8, vf8, vf12          nop
-    mulaw.xyzw  acc, vf11, vf0w         ibne        vi1, vi0, L_0298
-    madd.xyzw   vf9, vf9, vf12          div         q, vf0w, vf20w
-    mulaw.y     acc, vf28, vf0w         iaddiu      vi12, vi12, 5
-    ftoi4.xyzw  vf8, vf8                iaddiu      vi13, vi13, 1
-    maddz.y     vf21, vf27, vf28z       sq.xyzw     vf29, -4(vi12)
-    ftoi4.xyzw  vf9, vf9                sq.xyzw     vf13, -5(vi12)
-    clipw.xyz   vf20, vf20w             sq.xyzw     vf14, -2(vi12)
-    nop                                 sq.xyzw     vf8, -3(vi12)
-    muly.xyzw   vf21, vf30, vf21y       ibne        vi13, vi14, L_0228
-    nop                                 sq.xyzw     vf9, -1(vi12)
-    nop                                 iaddiu      vi3, vi13, 0x4000
-    nop                                 iaddiu      vi3, vi3, 0x4000
-    nop                                 isw.x       vi3, 0(vi10)
-    nop                                 xgkick      vi10
-    nop                                 iadd        vi1, vi0, vi10
-    nop                                 iadd        vi10, vi0, vi11
-    nop                                 iadd        vi11, vi0, vi1
-    nop                                 iaddiu      vi13, vi0, 0
-    nop                                 iaddiu      vi12, vi10, 1
+    ; The box, from XTOP (tSnowBoxData)
+    .equ    BOX_COUNT, 0        ; x Count (int), y RangeBase, z RangeScale
+    .equ    BOX_SEED, 1         ; x for rx, y for rs, z for ry, w for rz
+    .equ    BOX_ORIGIN, 2
+    .equ    BOX_AXIS_X, 3
+    .equ    BOX_AXIS_Y, 4
+    .equ    BOX_AXIS_Z, 5
+    .equ    BOX_COLOR, 6
+    .equ    BOX_UV0, 7
+    .equ    BOX_UV1, 8
 
-L_0228:
-    nop                                 isubiu      vi9, vi9, 1
-    nop                                 fcand       vi1, 0x3F
-    sub.xyzw    vf8, vf20, vf21         ibgtz       vi9, L_0150
-    add.xyzw    vf9, vf20, vf21         rinit       r, vf27x
-    nop                                 ibeq        vi13, vi0, L_0270
-    nop                                 iaddiu      vi3, vi13, 0x4000
-    nop                                 iaddiu      vi3, vi3, 0x4000
-    nop                                 isw.x       vi3, 0(vi10)
-    nop                                 xgkick      vi10
+    .equ    PACKET_A, 0x19
+    .equ    PACKET_B, 0x209
+    .equ    PACKET_SPRITES, 99
 
-L_0270:
-    nop                                 nop
-    nop[e]                              nop
-    nop                                 nop
-    nop                                 nop
-    nop                                 nop
+    ; Load the box and put its origin and axes through the matrix.
+    .entry  Vu1DrawSnowBox
+Vu1DrawSnowBox:
+    .reg box, vi15
+    .reg packet, vi10
+    .reg other_packet, vi11
+    .reg write, vi12
+    .reg sprites, vi13
+    .reg most_sprites, vi14
+    .reg flakes_left, vi9
+    .reg matrix0, vf1
+    .reg matrix1, vf2
+    .reg matrix2, vf3
+    .reg matrix3, vf4
+    .reg uv0, vf13
+    .reg uv1, vf14
+    .reg screen_scale, vf12
+    .reg screen_offset, vf11
+    .reg random, vf27
+    .reg range, vf28
+    .reg color, vf29
+    .reg projection, vf30
+    .reg origin, vf23
+    .reg axis_x, vf24
+    .reg axis_y, vf25
+    .reg axis_z, vf26
+    nop                                          xtop        box
+    nop                                          lq.xyzw     vf5, BOX_ORIGIN(box)
+    nop                                          lq.xyzw     matrix0, MATRIX0(vi0)
+    nop                                          lq.xyzw     matrix1, MATRIX1(vi0)
+    nop                                          lq.xyzw     matrix2, MATRIX2(vi0)
+    nop                                          lq.xyzw     matrix3, MATRIX3(vi0)
+    mulax.xyzw  acc, matrix0, vf5x               lq.xyzw     vf6, BOX_AXIS_X(box)
+    madday.xyzw acc, matrix1, vf5y               lq.xyzw     uv0, BOX_UV0(box)
+    maddaz.xyzw acc, matrix2, vf5z               lq.xyzw     uv1, BOX_UV1(box)
+    maddw.xyzw  origin, matrix3, vf5w            lq.xyzw     screen_offset, SCREEN_OFFSET(vi0)
+    mulax.xyzw  acc, matrix0, vf6x               lq.xyzw     vf5, BOX_AXIS_Y(box)
+    madday.xyzw acc, matrix1, vf6y               lq.xyzw     screen_scale, SCREEN_SCALE(vi0)
+    maddaz.xyzw acc, matrix2, vf6z               lq.xyzw     random, BOX_SEED(box)
+    maddw.xyzw  axis_x, matrix3, vf6w            lq.yz       range, BOX_COUNT(box)
+    mulax.xyzw  acc, matrix0, vf5x               lq.xyzw     vf6, BOX_AXIS_Z(box)
+    madday.xyzw acc, matrix1, vf5y               lq.xyzw     color, BOX_COLOR(box)
+    maddaz.xyzw acc, matrix2, vf5z               lq.xy       projection, PROJECTION(vi0)
+    maddw.xyzw  axis_y, matrix3, vf5w            lq.xyzw     random, BOX_SEED(box)
+    mulax.xyzw  acc, matrix0, vf6x               iaddiu      packet, vi0, PACKET_A
+    madday.xyzw acc, matrix1, vf6y               iaddiu      other_packet, vi0, PACKET_B
+    maddaz.xyzw acc, matrix2, vf6z               iaddiu      write, packet, 1
+    maddw.xyzw  axis_z, matrix3, vf6w            iaddiu      sprites, vi0, 0
+    sub.zw      projection, projection, projection iaddiu      most_sprites, vi0, PACKET_SPRITES
+    ftoi0.xyzw  color, color                     ilw.x       flakes_left, BOX_COUNT(box)
 
-L_0298:
-    mulaw.y     acc, vf28, vf0w         nop
-    maddz.y     vf21, vf27, vf28z       nop
-    clipw.xyz   vf20, vf20w             nop
-    nop                                 nop
-    muly.xyzw   vf21, vf30, vf21y       ibeq        vi0, vi0, L_0228
-    nop                                 nop
+    ; The first flake: its random numbers, its place and its size. The texture corners get a z of 1, which is Q.
+    .reg position, vf20
+    .reg half, vf21
+    .reg corner0, vf8
+    .reg corner1, vf9
+    nop                                          rinit       r, random.x
+    mulaw.xyzw  acc, origin, vf0w                rnext.x     random, r
+    maddax.xyzw acc, axis_x, random.x            rinit       r, random.z
+    nop                                          rnext.z     random, r
+    maddaz.xyzw acc, axis_y, random.z            rinit       r, random.w
+    nop                                          rnext.w     random, r
+    maddw.xyzw  position, axis_z, random.w       rinit       r, random.y
+    mulaw.y     acc, range, vf0w                 rnext.y     random, r
+    maddz.y     half, random, range.z            nop
+    nop                                          nop
+    clipw.xyz   position, position.w             div         q, vf0w, position.w
+    nop                                          nop
+    muly.xyzw   half, projection, half.y         nop
+    nop                                          mr32.z      uv0, vf0
+    nop                                          mr32.z      uv1, vf0
+    nop                                          fcand       vi1, 0x3F
+    sub.xyzw    corner0, position, half          nop
+    add.xyzw    corner1, position, half          nop
+
+    ; Finishes one flake (corner0, corner1; vi1 != 0: outside the view) while the next one's position is worked out. The
+    ; first time through, R still holds rs's sequence: see the header.
+next_flake:
+    mulaw.xyzw  acc, origin, vf0w                rnext.x     random, r
+    maddax.xyzw acc, axis_x, random.x            rinit       r, random.z
+    mulq.xyzw   corner0, corner0, q              rnext.z     random, r
+    mulq.xyzw   corner1, corner1, q              rinit       r, random.w
+    maddaz.xyzw acc, axis_y, random.z            rnext.w     random, r
+    maddw.xyzw  position, axis_z, random.w       rinit       r, random.y
+    mulaw.xyzw  acc, screen_offset, vf0w         rnext.y     random, r
+    madd.xyzw   corner0, corner0, screen_scale   nop
+    mulaw.xyzw  acc, screen_offset, vf0w         ibne        vi1, vi0, skip_flake        ; outside the view?
+    madd.xyzw   corner1, corner1, screen_scale   div         q, vf0w, position.w
+    mulaw.y     acc, range, vf0w                 iaddiu      write, write, 5
+    ftoi4.xyzw  corner0, corner0                 iaddiu      sprites, sprites, 1
+    maddz.y     half, random, range.z            sq.xyzw     color, -4(write)            ; rgbaq
+    ftoi4.xyzw  corner1, corner1                 sq.xyzw     uv0, -5(write)              ; st
+    clipw.xyz   position, position.w             sq.xyzw     uv1, -2(write)              ; st
+    nop                                          sq.xyzw     corner0, -3(write)          ; xyz2
+    muly.xyzw   half, projection, half.y         ibne        sprites, most_sprites, flake_done
+    nop                                          sq.xyzw     corner1, -1(write)          ; xyz2
+
+    ; The packet is full: set its GIF tag's loop count and end bit (0x8000), send it and go on in the other one.
+    nop                                          iaddiu      vi3, sprites, 0x4000
+    nop                                          iaddiu      vi3, vi3, 0x4000
+    nop                                          isw.x       vi3, 0(packet)
+    nop                                          xgkick      packet
+    nop                                          iadd        vi1, vi0, packet
+    nop                                          iadd        packet, vi0, other_packet
+    nop                                          iadd        other_packet, vi0, vi1
+    nop                                          iaddiu      sprites, vi0, 0
+    nop                                          iaddiu      write, packet, 1
+
+flake_done:
+    nop                                          isubiu      flakes_left, flakes_left, 1
+    nop                                          fcand       vi1, 0x3F
+    sub.xyzw    corner0, position, half          ibgtz       flakes_left, next_flake
+    add.xyzw    corner1, position, half          rinit       r, random.x                 ; R = rx's sequence for the next flake
+    nop                                          ibeq        sprites, vi0, snow_end
+
+    ; The end: send what is left.
+    nop                                          iaddiu      vi3, sprites, 0x4000
+    nop                                          iaddiu      vi3, vi3, 0x4000
+    nop                                          isw.x       vi3, 0(packet)
+    nop                                          xgkick      packet
+
+snow_end:
+    nop                                          nop
+    nop[e]                                       nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+
+    ; A flake outside the view: only the next one's size and clip test, as above.
+skip_flake:
+    mulaw.y     acc, range, vf0w                 nop
+    maddz.y     half, random, range.z            nop
+    clipw.xyz   position, position.w             nop
+    nop                                          nop
+    muly.xyzw   half, projection, half.y         ibeq        vi0, vi0, flake_done
+    nop                                          nop
     .endmpg
     .vif    nop, 2
     .vif    stcycl, 4, 4
