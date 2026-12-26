@@ -6038,6 +6038,7 @@ _vt$12cStartCruise = 0x002AEC48; // descriptive
 _vt$11cStartAnim0 = 0x002AEC58; // descriptive
 D_002AEC68 = 0x002AEC68; // size:0xC
 D_002AEC80 = 0x002AEC80;
+D_002AECB0 = 0x002AECB0;
 D_002AF8C0 = 0x002AF8C0; // size:0x10
 D_002AF8D0 = 0x002AF8D0;
 _vt$9CamRegion = 0x002AFAA8; // tricky

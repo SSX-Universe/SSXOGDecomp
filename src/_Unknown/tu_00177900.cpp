@@ -151,8 +151,6 @@ void cFE3DStartScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00177900", animate__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-// 95.55%: checked against the assembly; the behaviour is the same; how the vectors are built and which saved float
-// registers hold the constants
 // The start screen's update: two of its objects slide in during the first second, and a six second cycle runs.
 void cFE3DStartScreen::animate()
 {
@@ -169,6 +167,7 @@ void cFE3DStartScreen::animate()
         moveObject(0x103, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
         moveObject(0x102, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
     }
+    float wave = 0.0f;
     if (isInTweenWindow(1.0f, 6.0f, 0.0f)) {
         float value;
         float period;
@@ -179,7 +178,7 @@ void cFE3DStartScreen::animate()
             float period;
             getTweenTime(&value, &period);
             shiftTweenTime(0.0f, 3.0f);
-            fSin(tweenFloat(0.0f, 6.2831855f) * 0.25f);
+            wave = fSin(tweenFloat(0.0f, 6.2831855f) * 0.25f);
             restoreTweenTime(value, period);
         }
         if (isInTweenWindow(3.0f, 3.0f, 1.0f)) {
@@ -187,7 +186,7 @@ void cFE3DStartScreen::animate()
             float period;
             getTweenTime(&value, &period);
             shiftTweenTime(3.0f, 3.0f);
-            fSin(tweenFloat(0.0f, 6.2831855f) * 0.25f);
+            wave = fSin(tweenFloat(0.0f, 6.2831855f) * 0.25f);
             restoreTweenTime(value, period);
         }
         restoreTweenTime(value, period);
