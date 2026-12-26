@@ -41,8 +41,8 @@ cPS2Device::cPS2Device(int port, int slot, int a, int b)
     Reconnecting = 0;
     MotorsOn = 1;
     MotorsChanged = 1;
-    HasPressure = 0;
-    IsDualShock2 = 0;
+    HasPressure = kFalse;
+    IsDualShock2 = kFalse;
     MotorsReady = 0;
     State = kPadSetup_Closed;
     ReadsSinceRequest = 0;
@@ -76,7 +76,7 @@ int cPS2Device::GetInputBufferSize()
 
 INCLUDE_ASM("input/ps2pad", PadReadImpl__10cPS2DevicePv);
 #ifdef SKIP_ASM
-// 95.7%: retail loads the read bytes and stores them in another order (and the jump table is not paired).
+// 99.16%: only the large motor's countdown branch (retail fills its delay slot from the fall-through).
 // Steps the pad's set-up once and, when it is ready, reads the pad (if a buffer is given) and runs the motors.
 void cPS2Device::PadReadImpl(void* buffer)
 {
@@ -98,8 +98,8 @@ void cPS2Device::PadReadImpl(void* buffer)
     switch (State) {
     case kPadSetup_FindMode:
         if (state == 6) {
-            HasPressure = 0;
-            IsDualShock2 = 0;
+            HasPressure = kFalse;
+            IsDualShock2 = kFalse;
             MotorsReady = 0;
             int id = func_002472B0(Port, Slot, 1, 0);
             if (id != 0) {
@@ -113,7 +113,7 @@ void cPS2Device::PadReadImpl(void* buffer)
                     State = kPadSetup_SetMode;
                     break;
                 case 7:
-                    IsDualShock2 = 1;
+                    IsDualShock2 = kTrue;
                     State = kPadSetup_SetMode;
                     break;
                 }
@@ -163,7 +163,7 @@ void cPS2Device::PadReadImpl(void* buffer)
             State = kPadSetup_SetPressure;
         } else if (result == 0) {
             if (++ReadsSinceRequest >= 5) {
-                HasPressure = 1;
+                HasPressure = kTrue;
                 State = kPadSetup_CheckMotors;
             }
         } else {
@@ -211,13 +211,12 @@ void cPS2Device::PadReadImpl(void* buffer)
 
     if (input) {
         if (read) {
-            input->Connected = 1;
+            input->Connected = kTrue;
             input->Buttons = ~((data[2] << 8) | data[3]);
             input->RightX = data[4];
             input->RightY = data[5];
             input->LeftX = data[6];
             input->LeftY = data[7];
-            ASSERT(this);
             input->HasSticks = IsDualShock2;
             if (HasPressure) {
                 input->Pressures[0] = data[10];
@@ -242,7 +241,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         } else {
             MEM_fill(input, 0, sizeof(tPS2PadInput));
             if (Reconnecting) {
-                input->Connected = 1;
+                input->Connected = kTrue;
             }
         }
     }

@@ -1993,7 +1993,7 @@ void cBoardSpray::update(cBoarder* boarder)
     Emitters.update(boarder);
     Bursts.update(boarder);
     Powder.update(boarder);
-    cGame* game = D_002852F8.getGame();
+    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
         Trail.update(boarder);
     }
@@ -2009,7 +2009,7 @@ void cBoardSpray::render()
     Emitters.render();
     Bursts.render();
     Powder.render();
-    cGame* game = D_002852F8.getGame();
+    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
         Trail.render();
     }
@@ -2209,30 +2209,27 @@ void cBoarderRender::updateLights()
 
 INCLUDE_ASM("ai/boarderrender", updateStreamers__14cBoarderRender);
 #ifdef SKIP_ASM
-// 86.99%: differing rows checked against the assembly; retail keeps the record's address (this + 0x20) in a register
-// for the colour, the matrix and the count.
 // Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
 void cBoarderRender::updateStreamers()
 {
     if (D_002852F8.getGame()->AI->Tick % 3 == 0) {
         if (BoostWarp > 0.0f || SpeedBoostSec > 0.0f) {
-            tBoarderRenderRecord& record = HandStreamer;
             if (SpeedBoostSec > 0.0f) {
-                record.setColour(0.0f, OverlayRed);
+                HandStreamer.setColour(0.0f, OverlayRed);
             } else if (BoostWarp > 0.66599226f) {
-                record.setColour(0.0f, OverlayRed);
+                HandStreamer.setColour(0.0f, OverlayRed);
             } else if (BoostWarp > 0.333629936f) {
-                record.setColour(0.0f, OverlayOrange);
+                HandStreamer.setColour(0.0f, OverlayOrange);
             } else {
-                record.setColour(0.0f, OverlayYellow);
+                HandStreamer.setColour(0.0f, OverlayYellow);
             }
-            ASSERT(D_002852F8.getGame());
-            getHandPoints(record.next());
-            record.add();
+            getHandPoints(HandStreamer.next());
+            HandStreamer.add();
         } else {
             HandStreamer.remove();
         }
     }
+    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
     if (ControlState == 16 || ControlState == 19) {
         getBoardPoints(BoardStreamer.next());
         BoardStreamer.add();
@@ -2299,7 +2296,7 @@ void cBoarderHandler::renderEffects()
     bool paused = D_002852F8.getGame()->isPaused();
     bool countdown = D_002852F8.getGame()->AI->CurrentAIState == 1;
     if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->NumViews == 1) {
-        cGame* game = D_002852F8.getGame();
+        cGame* game = D_002852F8.getGame(); // never read; retail loads it here
         tGameView* view = game->parseButtons();
         if (view->View.Unknown58 < AnimLean.X) {
             view->View.Unknown58 = AnimLean.X;
@@ -2320,7 +2317,7 @@ void cBoarderHandler::renderEffects()
     Spray->render();
     if (D_002852F8.getGame()->NumViews >= 2 && D_002852F8.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
         getUnknown41C(this) == 1) {
-        cGame* game = D_002852F8.getGame();
+        cGame* game = D_002852F8.getGame(); // never read; retail loads it here
         if (game->parseButtons()->Camera->getRider() != static_cast<cBoarder*>(this)) {
             Indicator->render();
         }

@@ -336,9 +336,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
             break;
         }
     }
-    ASSERT(texelFormat >= 0);
-    int id = NumLoadTextures;
-    NumLoadTextures = id + 1;
+    int id = NumLoadTextures++;
     NumLockedTextures++;
     return id;
 }
