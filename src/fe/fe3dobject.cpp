@@ -1502,7 +1502,7 @@ void cFE3DObject::onGainFocus()
 
 INCLUDE_ASM("fe/fe3dobject", loseFocus__11cFE3DObject);
 #ifdef SKIP_ASM
-// Takes it away again.
+// Takes the focus from the object, and tells who asked to know.
 void cFE3DObject::loseFocus()
 {
     ASSERT(Focused);

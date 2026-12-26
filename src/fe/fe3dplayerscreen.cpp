@@ -55,16 +55,16 @@ int cFE3DPlayerScreen::process()
 {
     int buttons = cFE3DScreen::process();
     int input = inputMenu(-1);
-    int character = getIconObject(getEntryIndex(kMenuObject_TwoPlayers, OwnModule->Player) + 1, gPlayerScreenIcons);
+    int icon = getIconObject(getEntryIndex(kMenuObject_TwoPlayers, OwnModule->Player) + 1, gPlayerScreenIcons);
     if (!gPadCache.GetPad(1)->Connected) {
         dimObject(kMenuObject_TwoPlayers);
         disableObject(kMenuObject_TwoPlayers);
-        hideObject(character);
+        hideObject(icon);
         hideObject(kMenuObject_TwoPlayers);
     } else {
         undimObject(kMenuObject_TwoPlayers);
         enableObject(kMenuObject_TwoPlayers);
-        showObject(character);
+        showObject(icon);
         showObject(kMenuObject_TwoPlayers);
     }
     if (input & (PAD_X | PAD_START)) {

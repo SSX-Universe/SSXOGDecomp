@@ -216,7 +216,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 #ifdef SKIP_ASM
-// Draws the screen's title when the card asks for it, and the card's status.
+// Draws the device's name when there is a card in it, and the card's status.
 extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
     gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
@@ -323,7 +323,7 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawSaveScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// Draws the list of save slots' titles and what can be pressed.
+// Draws the title of the save (there is one: the last slot's stands) and what can be pressed.
 void cFE3DMCOverlay::drawSaveScreen()
 {
     drawCardTitle(this);
@@ -354,7 +354,7 @@ void cFE3DMCOverlay::drawSaveScreen()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawCardWarning__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// Draws the line of help (text 0xAC) in the middle, with mFlash as its alpha.
+// Draws the warning not to take the card out, with mFlash as its alpha.
 void cFE3DMCOverlay::drawCardWarning()
 {
     cTextBlock box;

@@ -2330,7 +2330,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dscreen` | `hideEntries__11cFE3DScreeni` | 184 | MATCH |
 | `fe/fe3dscreen` | `showEntries__11cFE3DScreeni` | 184 | MATCH |
 | `fe/fe3dscreen` | `addViewObject__11cFE3DScreeniP11cFE3DObject` | 40 | MATCH |
-| `fe/fe3dscreen` | `update__11cFE3DScreen` | 96 | MATCH |
+| `fe/fe3dscreen` | `drawModels__11cFE3DScreen` | 96 | MATCH |
 | `fe/fe3dscreen` | `draw__11cFE3DScreenP5cFont` | 1592 | MATCH |
 | `fe/fe3dscreen` | `drawHelpColumn__11cFE3DScreenPCiiiiiffi` | 984 | MATCH |
 | `fe/fe3dscreen` | `drawHelp__11cFE3DScreen` | 688 | MATCH |
@@ -2459,7 +2459,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dcharselscreen` | `getRiderForObject__18cFE3DCharSelScreeni` | 120 | MATCH |
 | `fe/fe3dcharselscreen` | `addScreenEntries__18cFE3DCharSelScreen` | 784 | MATCH |
 | `fe/fe3dcharselscreen` | `process__18cFE3DCharSelScreen` | 712 | MATCH |
-| `fe/fe3dcharselscreen` | `update__18cFE3DCharSelScreen` | 192 | MATCH |
+| `fe/fe3dcharselscreen` | `drawModels__18cFE3DCharSelScreen` | 192 | MATCH |
 | `fe/fe3dcharselscreen` | `draw__18cFE3DCharSelScreenP5cFont` | 88 | MATCH |
 | `fe/fe3dcharselscreen` | `isChoiceLocked__18cFE3DCharSelScreen` | 48 | MATCH |
 | `fe/fe3dcharselscreen` | `animate__18cFE3DCharSelScreen` | 336 | MATCH |
@@ -2476,7 +2476,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3doptionscreen` | `openOptionPopup__17cFE3DOptionScreen` | 704 | MATCH |
 | `fe/fe3doptionscreen` | `showMenuCursor__17cFE3DOptionScreen` | 80 | MATCH |
 | `fe/fe3doptionscreen` | `process__17cFE3DOptionScreen` | 1104 | MATCH |
-| `fe/fe3doptionscreen` | `update__17cFE3DOptionScreen` | 72 | MATCH |
+| `fe/fe3doptionscreen` | `drawModels__17cFE3DOptionScreen` | 72 | MATCH |
 | `fe/fe3doptionscreen` | `draw__17cFE3DOptionScreenP5cFont` | 80 | MATCH |
 | `fe/fe3doptionscreen` | `getPopupChoice__17cFE3DOptionScreen` | 64 | MATCH |
 | `fe/fe3doptionscreen` | `getHelpChoice__17cFE3DOptionScreen` | 72 | MATCH |
@@ -2540,7 +2540,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3doptionscreen` | `input__17cFE3DCreditsPopupi` | 64 | MATCH |
 | `fe/fe3doptionscreen` | `update__17cFE3DCreditsPopup` | 8 | MATCH |
 | `fe/fe3doptionscreen` | `draw__17cFE3DCreditsPopupP5cFont` | 8 | MATCH |
-| `fe/fe3doptionscreen` | `autoLoadOptions` | 552 | MATCH |
+| `fe/fe3doptionscreen` | `autoLoadReplay` | 552 | MATCH |
 | `fe/fe3doptionscreen` | `isSelectDisabled__17cFE3DOptionScreen` | 64 | MATCH |
 | `fe/fe3doptionscreen` | `setColour__9c2DRenderRC5tARGB` | 24 | MATCH |
 | `fe/fe3doptionscreen` | `modeScreenSetTexture__FP12cGraphicsManii` | 32 | MATCH |
@@ -2615,7 +2615,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dtrackselectscreen` | `addScreenEntries__16cFE3DStartScreen` | 176 | MATCH |
 | `fe/fe3dtrackselectscreen` | `animate__16cFE3DStartScreen` | 568 | MATCH |
 | `fe/fe3dtrackselectscreen` | `process__16cFE3DStartScreen` | 328 | MATCH |
-| `fe/fe3dtrackselectscreen` | `update__16cFE3DStartScreen` | 32 | MATCH |
+| `fe/fe3dtrackselectscreen` | `drawModels__16cFE3DStartScreen` | 32 | MATCH |
 | `fe/fe3dtrackselectscreen` | `draw__16cFE3DStartScreenP5cFont` | 80 | MATCH |
 | `fe/fe3dtrackselectscreen` | `__22cFE3DTrackSelectScreenP11tFE3DModule` | 624 | MATCH |
 | `fe/fe3dtrackselectscreen` | `_$_22cFE3DTrackSelectScreen` | 144 | MATCH |
@@ -2623,7 +2623,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dtrackselectscreen` | `setTrackSelectMode__FP11cFE3DScreeni` | 144 | MATCH |
 | `fe/fe3dtrackselectscreen` | `fillList__22cFE3DTrackSelectScreen` | 656 | MATCH |
 | `fe/fe3dtrackselectscreen` | `updateModeItems__22cFE3DTrackSelectScreen` | 264 | MATCH |
-| `fe/fe3dtrackselectscreen` | `moveRankObjects__22cFE3DTrackSelectScreen` | 456 | MATCH |
+| `fe/fe3dtrackselectscreen` | `placePipedream__22cFE3DTrackSelectScreen` | 456 | MATCH |
 | `fe/fe3dtrackselectscreen` | `addScreenEntries__22cFE3DTrackSelectScreen` | 536 | MATCH |
 | `fe/fe3dtrackselectscreen` | `inputChoice__22cFE3DTrackSelectScreeni` | 320 | MATCH |
 | `fe/fe3dtrackselectscreen` | `inputList__22cFE3DTrackSelectScreeni` | 352 | MATCH |
@@ -2650,7 +2650,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dtrackselectscreen` | `loadRiderModel__16cFE3DBoardObject` | 408 | MATCH |
 | `fe/fe3dtrackselectscreen` | `releaseRiderModel__16cFE3DBoardObject` | 112 | MATCH |
 | `fe/fe3dtrackselectscreen` | `draw__16cFE3DBoardObject` | 3032 | MATCH |
-| `fe/fe3dtrackselectscreen` | `updateBoardClip__16cFE3DBoardObject` | 248 | MATCH |
+| `fe/fe3dtrackselectscreen` | `updateRider__16cFE3DBoardObject` | 248 | MATCH |
 | `fe/fe3dtrackselectscreen` | `storeChoice__16cFE3DBoardObject` | 80 | MATCH |
 | `fe/fe3dtrackselectscreen` | `loadChoice__16cFE3DBoardObject` | 392 | MATCH |
 | `fe/fe3dtrackselectscreen` | `__16cFE3DRiderScreenP11tFE3DModule` | 200 | MATCH |
@@ -2666,8 +2666,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dtrackselectscreen` | `onInput__19cFE3DCharCustScreeni` | 2088 | MATCH |
 | `fe/fe3dtrackselectscreen` | `openItemPopup__19cFE3DCharCustScreen` | 552 | MATCH |
 | `fe/fe3dtrackselectscreen` | `process__19cFE3DCharCustScreen` | 1784 | MATCH |
-| `fe/fe3dtrackselectscreen` | `drawPreview__19cFE3DCharCustScreenP8cBoarderi` | 48 | MATCH |
-| `fe/fe3dtrackselectscreen` | `update__19cFE3DCharCustScreen` | 272 | MATCH |
+| `fe/fe3dtrackselectscreen` | `drawBoard__19cFE3DCharCustScreenP8cBoarderi` | 48 | MATCH |
+| `fe/fe3dtrackselectscreen` | `drawModels__19cFE3DCharCustScreen` | 272 | MATCH |
 | `fe/fe3dtrackselectscreen` | `drawWrappedText__19cFE3DCharCustScreenPCcffffii` | 424 | MATCH |
 | `fe/fe3dtrackselectscreen` | `draw__19cFE3DCharCustScreenP5cFont` | 824 | MATCH |
 | `fe/fe3dtrackselectscreen` | `getHelpChoice__19cFE3DCharCustScreen` | 144 | MATCH |
@@ -2687,7 +2687,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dtrackselectscreen` | `flashRightArrow__19cFE3DCharCustScreen` | 24 | MATCH |
 | `fe/fe3dtrackselectscreen` | `isSecondPromptEnabled__19cFE3DCharCustScreen` | 16 | MATCH |
 | `fe/fe3dtrackselectscreen` | `isRankingHidden__16cFE3DRiderScreen` | 8 | MATCH |
-| `fe/fe3dtrackselectscreen` | `drawPreview__16cFE3DRiderScreenP8cBoarderi` | 8 | MATCH |
+| `fe/fe3dtrackselectscreen` | `drawBoard__16cFE3DRiderScreenP8cBoarderi` | 8 | MATCH |
 | `fe/fe3dtrackselectscreen` | `getBoardObject__16cFE3DRiderScreen` | 8 | MATCH |
 | `fe/fe3dtrackselectscreen` | `_$_16cFE3DRiderScreen` | 80 | MATCH |
 | `fe/fe3dtrackselectscreen` | `keepsModel__16cFE3DBoardObject` | 8 | MATCH |
@@ -2706,7 +2706,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dflipbookscreen` | `_$_15cFE3DLoadScreen` | 64 | MATCH |
 | `fe/fe3dflipbookscreen` | `addScreenEntries__15cFE3DLoadScreen` | 208 | MATCH |
 | `fe/fe3dflipbookscreen` | `process__15cFE3DLoadScreen` | 64 | MATCH |
-| `fe/fe3dflipbookscreen` | `update__15cFE3DLoadScreen` | 8 | MATCH |
+| `fe/fe3dflipbookscreen` | `drawModels__15cFE3DLoadScreen` | 8 | MATCH |
 | `fe/fe3dflipbookscreen` | `draw__15cFE3DLoadScreenP5cFont` | 176 | MATCH |
 | `fe/fe3dflipbookscreen` | `flipbookSetTexture__FP12cGraphicsManii` | 32 | MATCH |
 | `fe/fe3dflipbookscreen` | `flipbookSetBlendMode__FP12cGraphicsMani` | 16 | MATCH |
@@ -2717,11 +2717,11 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dflipbookscreen` | `greyUntriedTricks__23cFE3DCharFlipbookScreen` | 296 | MATCH |
 | `fe/fe3dflipbookscreen` | `updateTrickMarks__23cFE3DCharFlipbookScreen` | 184 | MATCH |
 | `fe/fe3dflipbookscreen` | `addScreenEntries__23cFE3DCharFlipbookScreen` | 1440 | MATCH |
-| `fe/fe3dflipbookscreen` | `updatePageArrows__23cFE3DCharFlipbookScreen` | 256 | MATCH |
+| `fe/fe3dflipbookscreen` | `updateRowLevels__23cFE3DCharFlipbookScreen` | 256 | MATCH |
 | `fe/fe3dflipbookscreen` | `onInput__23cFE3DCharFlipbookScreeni` | 1736 | MATCH |
 | `fe/fe3dflipbookscreen` | `process__23cFE3DCharFlipbookScreen` | 600 | MATCH |
-| `fe/fe3dflipbookscreen` | `drawPreview__23cFE3DCharFlipbookScreenP8cBoarderi` | 8 | MATCH |
-| `fe/fe3dflipbookscreen` | `update__23cFE3DCharFlipbookScreen` | 8 | MATCH |
+| `fe/fe3dflipbookscreen` | `drawBoard__23cFE3DCharFlipbookScreenP8cBoarderi` | 8 | MATCH |
+| `fe/fe3dflipbookscreen` | `drawModels__23cFE3DCharFlipbookScreen` | 8 | MATCH |
 | `fe/fe3dflipbookscreen` | `draw__23cFE3DCharFlipbookScreenP5cFont` | 1872 | MATCH |
 | `fe/fe3dflipbookscreen` | `drawLoadingNotice` | 728 | MATCH |
 | `fe/fe3dflipbookscreen` | `getHelpChoice__23cFE3DCharFlipbookScreen` | 8 | MATCH |

@@ -197,7 +197,7 @@ cFE3DScreen::~cFE3DScreen()
 
 INCLUDE_ASM("fe/fe3dscreen", focusScreenCallback);
 #ifdef SKIP_ASM
-// Marks the screen, lets it react and tells its two model views.
+// Gives the screen the focus, and takes the object out of its two model views.
 extern "C" void focusScreenCallback(cFE3DObject* object, cFE3DScreen** screen)
 {
     ASSERT(!(*screen)->Focused);
@@ -211,7 +211,8 @@ extern "C" void focusScreenCallback(cFE3DObject* object, cFE3DScreen** screen)
 
 INCLUDE_ASM("fe/fe3dscreen", openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i);
 #ifdef SKIP_ASM
-// Opens the message box: the message and up to two choices, `first` choosing which of the two places is the first.
+// Opens the message box: the message and up to two choices. With `first` X is the first choice and triangle the second,
+// otherwise the other way round.
 void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, const unsigned short* choice0,
                                 const unsigned short* choice1, int first)
 {
@@ -446,10 +447,10 @@ void cFE3DScreen::addViewObject(int index, cFE3DObject* object)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", update__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", drawModels__11cFE3DScreen);
 #ifdef SKIP_ASM
 // Draws the two model views.
-void cFE3DScreen::update()
+void cFE3DScreen::drawModels()
 {
     for (int i = 0; i < 2; i++) {
         ModelViews[i].draw();
@@ -565,7 +566,7 @@ static inline int isOtherHelpChoice(const int* id, cFE3DScreen* screen)
 // alignment, and whether the group of items that follows is left out), each group ending in kHelp_End, and another
 // after the last.
 void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int height, float scale,
-    float lineHeight, int dim)
+    float heightScale, int dim)
 {
     if (!list) {
         return;
@@ -577,7 +578,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
     box.init();
     box.setFont(&Module->LocaleFont);
     box.setRect(x, y, width, height);
-    box.setScale(scale, lineHeight);
+    box.setScale(scale, heightScale);
     if (dim) {
         tARGB colour;
         tARGB& c = colour;
@@ -1173,12 +1174,12 @@ void cFE3DScreen::hideObjects(int* ids)
 INCLUDE_ASM("fe/fe3dscreen", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
 // Sets a player's menu: the list has a group for each entry, the entry's object first and then those shown while it is
-// chosen; count is how many entries, -1 for all.
-void cFE3DScreen::setEntries(int* list, int side, int count)
+// chosen. last: the number of the last entry to take, -1 for all.
+void cFE3DScreen::setEntries(int* list, int side, int last)
 {
     EntryLists[side] = list;
     int i = 0;
-    while (count < 0 || count >= i) {
+    while (last < 0 || last >= i) {
         int id = getEntry(i, side);
         if (id == -1) {
             break;
@@ -1186,10 +1187,10 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
         if (!hasObject(id)) {
             int previous = getEntry(i - 1, side);
             if (previous == -1) {
-                if (count == previous) {
+                if (last == previous) {
                     previous = getLastEntry(side);
                 } else {
-                    previous = getEntry(count, side);
+                    previous = getEntry(last, side);
                 }
             }
             int next = getEntry(i + 1, side);
@@ -1569,7 +1570,8 @@ tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, 
 INCLUDE_ASM("fe/fe3dscreen", animate__11cFE3DScreen);
 #ifdef SKIP_ASM
 // 97.50%: agrees with retail when run; the registers of the pointers to the two colours differ.
-// The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
+// The screens' animation: the backdrop's two copies, which slide by with the second fading out, and the pulse of the
+// item under the cursor.
 void cFE3DScreen::animate()
 {
     setTweenClock(gApplication.TimerTick / 60.0f);
@@ -1865,16 +1867,16 @@ int cFE3DScreen::inputMenu(int player)
 
 INCLUDE_ASM("fe/fe3dscreen", sayEntry__11cFE3DScreeni);
 #ifdef SKIP_ASM
-// Says the line of the entry given, or of the one the module has picked.
-void cFE3DScreen::sayEntry(int index)
+// Says the line of the entry under a player's cursor; -1 for the module's player.
+void cFE3DScreen::sayEntry(int player)
 {
     reinterpret_cast<cSpeechSys*>(gpBXAudio)->ClearAndPurge(0);
-    if (index == -1) {
+    if (player == -1) {
         int value = getEntryIndex(getCursorId(Module->Player), 0) + 1;
         gpBXAudio->SayFrontEndLine(getSpeechList(), value);
     } else {
         int list = getSpeechList();
-        int value = getEntryIndex(getCursorId(index), index);
+        int value = getEntryIndex(getCursorId(player), player);
         gpBXAudio->SayFrontEndLine(list, value + 1);
     }
 }
@@ -2167,7 +2169,7 @@ int cFE3DScreen::isChoiceLocked()
 
 INCLUDE_ASM("fe/fe3dscreen", getHelpChoice__11cFE3DScreen);
 #ifdef SKIP_ASM
-// Which text of the help column to light up, -1 for all.
+// The number that the help lists' kHelp_IfAnswer groups are compared with: those with another one aren't shown.
 int cFE3DScreen::getHelpChoice()
 {
     return -1;

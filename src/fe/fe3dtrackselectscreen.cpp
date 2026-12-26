@@ -232,9 +232,9 @@ int cFE3DStartScreen::process()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dtrackselectscreen", update__16cFE3DStartScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", drawModels__16cFE3DStartScreen);
 #ifdef SKIP_ASM
-void cFE3DStartScreen::update()
+void cFE3DStartScreen::drawModels()
 {
     if (MemoryCard) {
         MemoryCard->updateScreen();
@@ -262,7 +262,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     ScreenId = kFEScreen_TrackSelect;
     OwnModule = module;
     MustUnhighlight = 0;
-    RankObjectsMoved = 0;
+    IsPipedreamMoved = 0;
     int i;
     for (i = 0; i < 4; i++) {
         Items[i] = new ("cFE3DTrackSelectScreen", 0x10)
@@ -483,10 +483,10 @@ void cFE3DTrackSelectScreen::updateModeItems()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dtrackselectscreen", moveRankObjects__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", placePipedream__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// In the two race modes, moves the three rank objects out of the way of the item under the cursor.
-void cFE3DTrackSelectScreen::moveRankObjects()
+// In the two showoff modes, puts Pipedream's three objects where the menu has room for them, and otherwise back.
+void cFE3DTrackSelectScreen::placePipedream()
 {
     if (gRoster.Mode == kGameModePracticeShowoff || gRoster.Mode == kGameModeCircuitShowoff) {
         int id = getCursorId(0);
@@ -500,12 +500,12 @@ void cFE3DTrackSelectScreen::moveRankObjects()
             moveObject(kMenuObject_Locked_Pipedream, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
         }
         LastCourseObject = id;
-        RankObjectsMoved = 1;
-    } else if (RankObjectsMoved) {
+        IsPipedreamMoved = 1;
+    } else if (IsPipedreamMoved) {
         moveObject(kMenuObject_PipedreamPart, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
         moveObject(kMenuObject_Course_Pipedream, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
         moveObject(kMenuObject_Locked_Pipedream, t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
-        RankObjectsMoved = 0;
+        IsPipedreamMoved = 0;
     }
 }
 #endif
@@ -840,7 +840,7 @@ INCLUDE_ASM("fe/fe3dtrackselectscreen", animate__22cFE3DTrackSelectScreen);
 void cFE3DTrackSelectScreen::animate()
 {
     cFE3DScreen::animate();
-    moveRankObjects();
+    placePipedream();
 }
 #endif
 
@@ -961,7 +961,7 @@ cFE3DRiderDetailsPopup::cFE3DRiderDetailsPopup(tFE3DModule* module, cFE3DScreen*
 INCLUDE_ASM("fe/fe3dtrackselectscreen", fillDetails__22cFE3DRiderDetailsPopup);
 #ifdef SKIP_ASM
 // Fills the rider's details for the module's player.
-static inline tBoardInfo& courseOf(int rider, int board) { return gBoardInfo[rider].Boards[board]; }
+static inline tBoardInfo& boardInfoOf(int rider, int board) { return gBoardInfo[rider].Boards[board]; }
 void cFE3DRiderDetailsPopup::fillDetails()
 {
     int player = Module->Player;
@@ -971,7 +971,7 @@ void cFE3DRiderDetailsPopup::fillDetails()
     __typeof__(kBloodTypeNames)& second = kBloodTypeNames;
     BloodType.Text = second[gGameData.getBloodType(player)];
     __typeof__(kRidingStyleNames)& names = kRidingStyleNames;
-    RidingStyle.Text = names[courseOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Kind];
+    RidingStyle.Text = names[boardInfoOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Kind];
 }
 #endif
 
@@ -1014,7 +1014,7 @@ void cFE3DTrickDetailsPopup::fillDetails()
     __typeof__(kBloodTypeNames)& second = kBloodTypeNames;
     BloodType.Text = second[gGameData.getBloodType(player)];
     __typeof__(kRidingStyleNames)& names = kRidingStyleNames;
-    RidingStyle.Text = names[courseOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Kind];
+    RidingStyle.Text = names[boardInfoOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Kind];
     TrickStatus.Text = TrickStatusText;
 }
 #endif
@@ -1180,7 +1180,7 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
     RiderAngle = 1.5707964f;
     RiderTurn = 0;
     RiderAngleNow = 1.5707964f;
-    IsShadowPass = 0;
+    IsLockedPass = 0;
     BoardTurn = kBoardStill;
     BoardKeepsTurning = kFalse;
     BoardPlace = gPreviewBoardHome;
@@ -1339,7 +1339,7 @@ void cFE3DBoardObject::playStateClip()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", playRandomStateClip__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// The same with one of three clips picked at random (the first one unless the screen's state is 5).
+// Plays the swaying form of one of the rider's three clips, picked at random; the first one on the customise screen.
 void cFE3DBoardObject::playRandomStateClip()
 {
     cBoarder* rider = Screen->Module->Riders[Player];
@@ -1444,7 +1444,7 @@ void cFE3DBoardObject::loadRiderModel()
     int player = static_cast<signed char>(Player);
     int rider = gGameData.getRiderId(player);
     entry->Goofy = kStanceRegular;
-    entry->BoardKind = static_cast<tBoardKind>(courseOf(rider, Board).Kind);
+    entry->BoardKind = static_cast<tBoardKind>(boardInfoOf(rider, Board).Kind);
     entry->BoardTextureId = static_cast<tRiderTexture>(gGameData.getSlotBoardTextureId(player, Board));
     entry->BodyModelId = static_cast<tRiderModel>(gGameData.getSlotBodyModelId(player));
     entry->SuitTextureId = static_cast<tRiderTexture>(gGameData.getSlotSuitTextureId(player, Outfit));
@@ -1506,7 +1506,8 @@ static inline bool differs(const t4Vector& a, const t4Vector& b)
     return !(a.Vector.X == b.Vector.X && a.Vector.Y == b.Vector.Y && a.Vector.Z == b.Vector.Z &&
              a.Vector.W == b.Vector.W);
 }
-// Draws the board screen's rider and board: a camera of the board's own, the two turns moving on, and both models.
+// Draws the rider and the board with the camera for the rider, after moving their turns and places on. That is done in
+// the first pass only.
 void cFE3DBoardObject::draw()
 {
     if (!static_cast<cFE3DRiderScreen*>(Screen)->Module->Riders[Player]->Model.InUse) {
@@ -1520,7 +1521,7 @@ void cFE3DBoardObject::draw()
     const tBoardCamera* camera = &cameras[Rider];
     t4Vector vector(camera->X, camera->Y, camera->Z, 1.0f);
     setViewFromAngles(&gGraphicsMan, vector, camera->Pitch, camera->Yaw, 0.0f);
-    if (!IsShadowPass) {
+    if (!IsLockedPass) {
         if (RiderTurn) {
             int elapsed = (gApplication.TimerTick - RiderTurnFrame) % 120;
             RiderAngle = RiderTurnStart + RiderTurn * elapsed * 2 * 3.1415927f / 120.0f;
@@ -1546,7 +1547,7 @@ void cFE3DBoardObject::draw()
     matrix.translate(scaled);
     body->poseBody(&matrix);
     t4Matrix boardMatrix;
-    if (!IsShadowPass) {
+    if (!IsLockedPass) {
         if (BoardTurn) {
             int elapsed = (gApplication.TimerTick - BoardTurnFrame) % 120;
             BoardAngle = BoardTurnStart + BoardTurn * elapsed * 2 * 3.1415927f / 120.0f;
@@ -1569,8 +1570,8 @@ void cFE3DBoardObject::draw()
     model->poseBoard(&boardMatrix);
     model->poseMeshes(2);
     lessonManApplyView(&gGraphicsMan);
-    static_cast<cFE3DRiderScreen*>(Screen)->drawRider(rider, IsShadowPass, 0);
-    static_cast<cFE3DRiderScreen*>(Screen)->drawPreview(rider, IsShadowPass);
+    static_cast<cFE3DRiderScreen*>(Screen)->drawRider(rider, IsLockedPass, 0);
+    static_cast<cFE3DRiderScreen*>(Screen)->drawBoard(rider, IsLockedPass);
     gGraphicsMan.popMatrix();
     gPS2GraphicsMan.SetVu1Program(0, 0);
     lessonManApplyView(&gGraphicsMan);
@@ -1578,10 +1579,11 @@ void cFE3DBoardObject::draw()
 
 #endif
 
-INCLUDE_ASM("fe/fe3dtrackselectscreen", updateBoardClip__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", updateRider__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// Ends the player's board clip: stops the part while it is shown, else loads the requested one once it is ready.
-void cFE3DBoardObject::updateBoardClip()
+// Moves the rider's animation on while his model is in; once a model that was asked for has been read, puts it in and
+// starts one of his clips.
+void cFE3DBoardObject::updateRider()
 {
     cBoarder* rider = Screen->Module->Riders[Player];
     if (rider->Model.InUse) {
@@ -1773,9 +1775,9 @@ void cFE3DRiderScreen::updateRanking()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", drawRider__16cFE3DRiderScreenP8cBoarderii);
 #ifdef SKIP_ASM
-// Draws the rider (or with `board` its board) lit by one light: dimmed when what is chosen is locked, and not at
-// all then in the pass that `shadow` asks for.
-void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
+// Draws the rider (or with `board` his board) lit by one light. What is open is drawn in the first pass only. What is
+// locked is drawn there with an alpha of 0, for the depth buffer, and in the second, `lockedPass`, with one of 0.3.
+void cFE3DRiderScreen::drawRider(cBoarder* rider, int lockedPass, int board)
 {
     int locked;
     float brightness = 1.0f;
@@ -1798,12 +1800,12 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
             }
         }
     }
-    if (!locked && shadow) {
+    if (!locked && lockedPass) {
         return;
     }
     int layer = gGraphicsMan.getDrawLayer();
     float ambient;
-    if (!shadow) {
+    if (!lockedPass) {
         if (locked) {
             ambient = 0.0f;
             gGraphicsMan.SetBlendMode(1);
@@ -1894,7 +1896,7 @@ void cFE3DCharCustScreen::addScreenEntries()
     int rider = gGameData.getRiderId(Module->Player);
     BoardName.WideLabel = 0;
     MustShowPoints = kFalse;
-    BoardName.Label = reinterpret_cast<const char*>(courseOf(rider, Board->Board).Name);
+    BoardName.Label = reinterpret_cast<const char*>(boardInfoOf(rider, Board->Board).Name);
     if (gGameData.getPoints(0)) {
         IsSpendingPoints = kTrue;
         MustShowPoints = kTrue;
@@ -1935,8 +1937,8 @@ static inline void turnBoard(cFE3DBoardObject* board, tBoardTurn way)
         board->BoardTurn = way;
     }
 }
-// The customising screen's input while the preview is used: turning and zooming the rider, and on the three lists
-// choosing a rider's part.
+// The customising screen's input: the menu's four entries, and while an outfit or a board is being chosen, stepping
+// through them and turning the rider or the board, which comes nearer.
 int cFE3DCharCustScreen::onInput(int arg)
 {
     if (!IsSpendingPoints && !AsksToReset) {
@@ -2124,7 +2126,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                     Board->loadRiderModel();
                     int rider = gGameData.getRiderId(Module->Player);
                     IsChoosing = kFalse;
-                    setText(&BoardName, reinterpret_cast<const char*>(courseOf(rider, Board->Board).Name));
+                    setText(&BoardName, reinterpret_cast<const char*>(boardInfoOf(rider, Board->Board).Name));
                 } else if (IsChoosing == 1) {
                     int index = Board->Board;
                     if (buttons & (PAD_LEFT | PAD_RIGHT)) {
@@ -2151,7 +2153,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                         }
                         Board->storeChoice();
                         int rider = gGameData.getRiderId(Module->Player);
-                        setText(&BoardName, reinterpret_cast<const char*>(courseOf(rider, Board->Board).Name));
+                        setText(&BoardName, reinterpret_cast<const char*>(boardInfoOf(rider, Board->Board).Name));
                     }
                 }
                 break;
@@ -2236,7 +2238,7 @@ int cFE3DCharCustScreen::process()
         }
         int player = Module->Player;
         if (Board) {
-            Board->updateBoardClip();
+            Board->updateRider();
         }
         if (IsChoosing) {
             holdPulseHigh();
@@ -2381,19 +2383,19 @@ int cFE3DCharCustScreen::process()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dtrackselectscreen", drawPreview__19cFE3DCharCustScreenP8cBoarderi);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", drawBoard__19cFE3DCharCustScreenP8cBoarderi);
 #ifdef SKIP_ASM
-void cFE3DCharCustScreen::drawPreview(cBoarder* rider, int shadow)
+void cFE3DCharCustScreen::drawBoard(cBoarder* rider, int lockedPass)
 {
-    drawRider(rider, shadow, 1);
+    drawRider(rider, lockedPass, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dtrackselectscreen", update__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", drawModels__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-void cFE3DCharCustScreen::update()
+void cFE3DCharCustScreen::drawModels()
 {
-    cFE3DScreen::update();
+    cFE3DScreen::drawModels();
     switch (State) {
     case kCharCustom_Menu:
     case kCharCustom_AskToSave:
@@ -2407,12 +2409,12 @@ void cFE3DCharCustScreen::update()
                 int i = 1;
                 do {
                     if (i == 2) {
-                        board->IsShadowPass = 1;
+                        board->IsLockedPass = 1;
                     } else {
-                        board->IsShadowPass = 0;
+                        board->IsLockedPass = 0;
                     }
                     board->draw();
-                    board->IsShadowPass = 0;
+                    board->IsLockedPass = 0;
                 } while (i++ < 2);
             }
         }
@@ -2456,7 +2458,8 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, fl
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", draw__19cFE3DCharCustScreenP5cFont);
 #ifdef SKIP_ASM
-// Draws the character screen: the two hints over the board or item, the title, the buttons and the popup.
+// Draws the customise screen's texts: the popup, the arrows beside the outfit or board being chosen, the board's name
+// and the question whether to save.
 void cFE3DCharCustScreen::draw(cFont* font)
 {
     cFE3DRiderScreen::draw(font);
@@ -2532,7 +2535,8 @@ int cFE3DCharCustScreen::getHelpChoice()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", isChoiceLocked__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
-// Whether what the screen shows cannot be taken (the start menu, or an item not owned or worn by the other player).
+// Whether what the screen shows cannot be accepted: points still to spend, or an item that isn't owned or that the
+// other player has on.
 int cFE3DCharCustScreen::isChoiceLocked()
 {
     if (IsSpendingPoints) {
@@ -2558,7 +2562,7 @@ int cFE3DCharCustScreen::isChoiceLocked()
 
 INCLUDE_ASM("fe/fe3dtrackselectscreen", initBoardObjectValues__Fv);
 #ifdef SKIP_ASM
-// Sets up the three colours the board object is lit with and its five positions, last first.
+// Sets up the five positions of the board object, last first, and three colours that nothing uses.
 void initBoardObjectValues()
 {
     gPreviewColour2.R = 1.0f;
@@ -2714,10 +2718,10 @@ int cFE3DRiderScreen::isRankingHidden()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dtrackselectscreen", drawPreview__16cFE3DRiderScreenP8cBoarderi);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", drawBoard__16cFE3DRiderScreenP8cBoarderi);
 #ifdef SKIP_ASM
-// The rider screen's slot 22, empty.
-void cFE3DRiderScreen::drawPreview(cBoarder* rider, int shadow)
+// Slot 22: the customise screen draws the board here.
+void cFE3DRiderScreen::drawBoard(cBoarder* rider, int lockedPass)
 {
 }
 #endif

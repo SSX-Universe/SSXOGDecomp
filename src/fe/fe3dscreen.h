@@ -360,11 +360,11 @@ enum tBoardTurn { kBoardTurnBack = -1, kBoardStill, kBoardTurnOn };
 // Descriptive name: the rider's board, by index.
 enum tBoardChoice { kBoardChoiceNone = -1, kBoardChoice0 };
 
-// The board the character screens show (vtable 0x2B1670, a cFE3DObject). Descriptive name.
+// The rider and his board that the character screens show (vtable 0x2B1670, a cFE3DObject). Descriptive name.
 class cFE3DBoardObject : public cFE3DObject {
 public:
     /* 0x290 */ int ClipState; // which of three clips
-    /* 0x294 */ tBoarderLoadFlags PartFlags; // the parts' flags
+    /* 0x294 */ tBoarderLoadFlags PartFlags; // what the next load reads
     /* 0x298 */ char Player; // the player
     /* 0x299 */ char Unknown299[0x3];
     // Descriptive names, to 0x340.
@@ -372,7 +372,7 @@ public:
     /* 0x2A0 */ int LoadSlot; // the slot of the module's rider loader while the model is read, else -1
     /* 0x2A4 */ char Unknown2A4[0xC];
     /* 0x2B0 */ t4Vector RiderPlace; // where the rider should be
-    /* 0x2C0 */ int IsShadowPass; // draw makes the shadow
+    /* 0x2C0 */ int IsLockedPass; // draw's second pass, which shows only what is locked, see-through
     /* 0x2C4 */ float RiderAngle; // the turn it should have
     /* 0x2C8 */ tBool Unknown2C8;
     /* 0x2CC */ char Unknown2CC[0x4];
@@ -413,7 +413,7 @@ public:
     int isRiderModelLoaded();
     int isClipFinished();
     void storeChoice();
-    void updateBoardClip();
+    void updateRider();
     void playStateClip();
     void playRandomStateClip();
     virtual void draw();
@@ -666,7 +666,7 @@ public:
     /* 0x018 */ unsigned short MessageText[0x280]; // the message; the choices at 0x200 and 0x240
     /* 0x518 */ int IsNoticeShown;
     /* 0x51C */ const unsigned short* NoticeText; // the text of the notice
-    /* 0x520 */ int KeyStates[3][3];
+    /* 0x520 */ int KeyStates[3][3]; // held, the frame of the last repeat, and pressed; each for either player, 0 and 1
     /* 0x544 */ int RepeatsKeys;
     /* 0x548 */ char Unknown548[0x8];
     /* 0x550 */ cFE3DModelView ModelViews[2];
@@ -693,14 +693,14 @@ public:
     virtual int getHelpChoice();
     virtual int isChoiceLocked();
     virtual int process();
-    virtual void update(); // update
-    virtual void draw(cFont* font); // draw
+    virtual void drawModels(); // the scene; descriptive name
+    virtual void draw(cFont* font); // what is drawn over it: the texts and boxes
     virtual void func_0016DC58();
     virtual void deactivate();
     virtual void activate();
     virtual void animate();
     virtual void addScreenEntries();
-    virtual int inputMenu(int buttons); // input
+    virtual int inputMenu(int player); // -1 for both
     virtual void onGainFocus();
     virtual void onLoseFocus();
     virtual int onInput(int arg);
@@ -734,12 +734,12 @@ public:
     float getPulseScale();
     void setHelpHidden(int value);
     void addScreenObjects(int hasMenu, int icons); // icons: a bit for each of gEntryIcons
-    void navigate(int buttons, int player, int c);
+    void navigate(int buttons, int player, int skip);
     void checkIdleTimeout(int frames);
     void setTweenClock(float now);
     int setKeyRepeat(int value);
-    void openMessageBox(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c,
-                        int d);
+    void openMessageBox(struct cFont* font, const unsigned short* message, const unsigned short* choice0,
+                        const unsigned short* choice1, int first);
     void closeMessageBox();
     cFE3DObject* findObject(int id);
     void hideNotice();
@@ -763,8 +763,8 @@ public:
     void loseFocus();
     void gainFocus();
     void addObject(int id, int layer);
-    void setEntries(int* list, int a, int b);
-    void sayEntry(int character);
+    void setEntries(int* list, int side, int last);
+    void sayEntry(int player);
     int getIconObject(int number, int bits);
     int countBits(int bits);
     void hideEntries(int list);
@@ -816,7 +816,7 @@ public:
     void addPlayingObject(int id, int layer);
     void addLoopingObject(int id, int layer);
     int getSpeechList();
-    void drawHelpColumn(const int* list, int x, int y, int width, int height, float scale, float lineHeight,
+    void drawHelpColumn(const int* list, int x, int y, int width, int height, float scale, float heightScale,
         int dim);
     void drawHelp();
     void renderInstanceAt(int id, const t4Vector& position);
@@ -974,8 +974,8 @@ public:
     cFE3DRiderScreen(struct tFE3DModule* module);
     void updateRanking();
     virtual ~cFE3DRiderScreen();
-    virtual void drawRider(cBoarder* rider, int shadow, int board);
-    virtual void drawPreview(cBoarder* rider, int shadow);
+    virtual void drawRider(cBoarder* rider, int lockedPass, int board);
+    virtual void drawBoard(cBoarder* rider, int lockedPass);
     virtual void addRankingObjects();
     int isRankingHidden();
     cFE3DBoardObject* getBoardObject();
@@ -994,7 +994,7 @@ public:
     virtual void draw(cFont* font);
     virtual void addScreenEntries();
     virtual void animate();
-    virtual void update();
+    virtual void drawModels();
 //@methods cFE3DStartScreen
 };
 
@@ -1016,7 +1016,7 @@ public:
     virtual int process();
     virtual int getHelpChoice();
     int getPopupChoice();
-    virtual void update();
+    virtual void drawModels();
     virtual void draw(cFont* font);
     virtual void addScreenEntries();
     void openOptionPopup();
@@ -1040,9 +1040,9 @@ class cFE3DTrackSelectScreen : public cFE3DScreen {
 public:
     /* 0xB50 */ tFE3DModule* OwnModule;
     /* 0xB54 */ int IsChoiceMade; // set once the choice is made
-    /* 0xB58 */ int PreviousMode; // the menu level before
+    /* 0xB58 */ int PreviousMode; // the list before, a tTrackSelectMode
     /* 0xB5C */ int MustUnhighlight; // the next process puts the highlight off
-    /* 0xB60 */ int RankObjectsMoved; // the rank objects are moved
+    /* 0xB60 */ int IsPipedreamMoved; // Pipedream's objects are at their place in the showoff modes
     /* 0xB64 */ int LastCourseObject; // the course under the cursor when last looked at
     /* 0xB68 */ int ModeCursor; // the cursor in the list
     /* 0xB6C */ int NumModes; // its length
@@ -1061,7 +1061,7 @@ public:
     int inputChoice(int buttons);
     int inputList(int buttons);
     virtual ~cFE3DTrackSelectScreen();
-    void moveRankObjects();
+    void placePipedream();
     virtual int isChoiceLocked();
     virtual void animate();
 //@methods cFE3DTrackSelectScreen
@@ -1079,7 +1079,7 @@ public:
     virtual int process();
     virtual void addScreenEntries();
     virtual void animate();
-    virtual void update();
+    virtual void drawModels();
     virtual void draw(cFont* font);
     int getRiderForObject(int id);
     void setPlayerRider(int player, cFE3DBoardObject* board);
@@ -1112,7 +1112,7 @@ public:
     virtual void addScreenEntries();
     virtual int isChoiceLocked();
     virtual void draw(cFont* font);
-    virtual void update();
+    virtual void drawModels();
     cFE3DCharCustScreen(struct tFE3DModule* module, int player);
     virtual int process();
     virtual int onInput(int arg);
@@ -1121,7 +1121,7 @@ public:
     void flashLeftArrow();
     void flashRightArrow();
     void openItemPopup();
-    virtual void drawPreview(cBoarder* rider, int shadow);
+    virtual void drawBoard(cBoarder* rider, int lockedPass);
 //@methods cFE3DCharCustScreen
 };
 
@@ -1169,11 +1169,11 @@ public:
     void loadPageTextures();
     void updateTrickMarks();
     void greyUntriedTricks();
-    void updatePageArrows();
+    void updateRowLevels();
     virtual int getHelpChoice();
     virtual int isChoiceLocked();
-    virtual void update();
-    virtual void drawPreview(cBoarder* rider, int shadow);
+    virtual void drawModels();
+    virtual void drawBoard(cBoarder* rider, int lockedPass);
 //@methods cFE3DCharFlipbookScreen
 };
 
@@ -1183,7 +1183,7 @@ public:
     virtual void draw(cFont* font);
     virtual void addScreenEntries();
     virtual int process();
-    virtual void update();
+    virtual void drawModels();
     cFE3DLoadScreen(struct tFE3DModule* module);
     virtual ~cFE3DLoadScreen();
 //@methods cFE3DLoadScreen
