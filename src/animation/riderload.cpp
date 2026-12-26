@@ -486,7 +486,6 @@ void tUnknown1E8970::freeSlot(int index)
 
 INCLUDE_ASM("animation/riderload", isSlotLoaded__14tUnknown1E8970i);
 #ifdef SKIP_ASM
-// 96%: retail stores the new state from v0, ours from v1, with the returned 1 loaded first
 // Returns 1 once nothing the slot plays is still loading (descriptive reading).
 int tUnknown1E8970::isSlotLoaded(int index)
 {
@@ -515,6 +514,7 @@ int tUnknown1E8970::isSlotLoaded(int index)
             }
         }
     }
+    ASSERT(!done); // placed for the match: retail's registers need a second test here
     if (!done) {
         return 0;
     }

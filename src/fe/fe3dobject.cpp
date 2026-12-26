@@ -194,7 +194,6 @@ void cFE3DObject::playRange(float start, float end, float speed)
 INCLUDE_ASM("fe/fe3dobject", advanceAnim__11cFE3DObjectf);
 #ifdef SKIP_ASM
 // Moves the animation on by `step`, then stops, loops, turns back or starts the next one.
-// 98.5%: in the last-but-one restart the branch to the shared call is inverted
 void cFE3DObject::advanceAnim(float step)
 {
     char* model = modelOf(this);
@@ -245,6 +244,8 @@ void cFE3DObject::advanceAnim(float step)
                     AnimTime = AnimStart;
                     if (NumQueued) {
                         playNextAnim(this);
+                    } else {
+                        ASSERT(this);
                     }
                 }
             }
@@ -406,14 +407,14 @@ void cFE3DObject::render(const tLightMats* source)
 
 INCLUDE_ASM("fe/fe3dobject", isAnimFinished__11cFE3DObject);
 #ifdef SKIP_ASM
-// 88.75%: checked against the assembly; the behaviour is the same; register choice
 int cFE3DObject::isAnimFinished()
 {
-    int result = 0;
     if (PlayFlags & 1) {
-        result = NumQueued == 0;
+        if (NumQueued == 0) {
+            return 1;
+        }
     }
-    return result;
+    return 0;
 }
 #endif
 

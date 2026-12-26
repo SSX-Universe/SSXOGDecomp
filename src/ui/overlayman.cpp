@@ -1889,14 +1889,13 @@ void cPauseMenuOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 97.0%: 4 bytes shorter
 // The pause screen's update: the save in progress, the dialogue's answer, or the menu on top.
 void cPauseMenuOverlay::updateOverlay()
 {
     animateBackdrop();
     if (SaveState == 2) {
         update();
-        if (Unknown44 == 1) {
+        if (isUnknown44()) {
             if (mCanCancel) {
                 gGameData.applyOptions();
             }
@@ -1924,9 +1923,7 @@ void cPauseMenuOverlay::updateOverlay()
             }
             TitleText = 0xB1;
             ManagerGainState();
-            Unknown16C->SaveDataSize = 0x1274;
-            Unknown28 = 0x20DFC;
-            ASSERT(this);
+            setSaveSize(0x1274);
             writeSetFileType(1);
             update();
             ManagerStart();
@@ -1954,7 +1951,6 @@ void cPauseMenuOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", measureMenu__17cPauseMenuOverlayP10tPauseMenu);
 #ifdef SKIP_ASM
-// 98.50%: the float registers of the two maxima are swapped.
 void cPauseMenuOverlay::measureMenu(tPauseMenu* menu)
 {
     cFont* font = D_002852F8.getGame()->MenuFont;
@@ -1970,10 +1966,10 @@ void cPauseMenuOverlay::measureMenu(tPauseMenu* menu)
         }
     }
     float line = font->MaxCharHeight + 4.0f;
-    float width = values + labels + 90.0f;
+    menu->Unknown10 = values;
+    float width = labels + values + 90.0f;
     float height = menu->Count * line + 90.0f;
     menu->Unknown00 = width;
-    menu->Unknown10 = values;
     menu->Unknown04 = height;
     menu->Unknown08 = 320.0f - width * 0.5f;
     menu->Unknown0C = 240.0f - height * 0.5f;
@@ -2018,12 +2014,10 @@ void cPauseMenuOverlay::pushMenu(int index)
 
 INCLUDE_ASM("ui/overlayman", popMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 93.7%: checked against the assembly; retail makes the stack's address in $v0 and copies it to $s1
 void cPauseMenuOverlay::popMenu()
 {
-    tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
-    ASSERT(stack);
-    tPauseMenu* menu = stack->Items[Depth];
+    ASSERT(Depth >= 0);
+    tPauseMenu* menu = Stack[Depth];
     if (menu->OnClose) {
         (this->*menu->OnClose)(1);
     }
@@ -2034,18 +2028,17 @@ void cPauseMenuOverlay::popMenu()
         }
     } else {
         gpBXAudio->MUSIC_Pause();
-        tPauseMenu* top = stack->Items[Depth];
-        UnknownBC = top->Unknown0C;
-        UnknownC0 = top->Unknown08;
-        UnknownC4 = top->Unknown00;
-        UnknownC8 = top->Unknown04;
+        menu = Stack[Depth];
+        UnknownBC = menu->Unknown0C;
+        UnknownC0 = menu->Unknown08;
+        UnknownC4 = menu->Unknown00;
+        UnknownC8 = menu->Unknown04;
     }
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", setupMainMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 96.3%: checked against the assembly; registers
 void cPauseMenuOverlay::setupMainMenu()
 {
     int mode = D_0027B810[0x9E];
@@ -2057,7 +2050,8 @@ void cPauseMenuOverlay::setupMainMenu()
     tPauseMenu* menu = &Menus[0];
     menu->Unknown10C = title;
     int count = 0;
-    setPauseItem(menu->Items[count++], 1, resume);
+    setPauseItem(menu->Items[count], 1, resume);
+    count++;
     if (!(mode == 4 || mode == 5)) {
         setPauseItem(menu->Items[count++], 3, restart);
     }
@@ -2261,7 +2255,6 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
 
 INCLUDE_ASM("ui/overlayman", drawOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 94.1%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
 // Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
 void cPauseMenuOverlay::drawOptionsMenu()
 {
@@ -2281,7 +2274,9 @@ void cPauseMenuOverlay::drawOptionsMenu()
         if (i == menu->Selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
-        font->textShadowed(menu->Unknown08 + 45.0f, y, (&menu->Items[i])->Unknown14);
+        float left = 45.0f;
+        left += menu->Unknown08;
+        font->textShadowed(left, y, (&menu->Items[i])->Unknown14);
         switch ((&menu->Items[i])->Type) {
         case 7:
             font->textShadowed(valueX, y, gPauseOptionTexts[(&menu->Items[i])->Value]);
@@ -2291,6 +2286,9 @@ void cPauseMenuOverlay::drawOptionsMenu()
                                 gpBXAudio->SongNames[gpBXAudio->CurrentSong]);
             break;
         }
+        default:
+            left = 0.0f;
+            break;
         }
         y += line;
     }
@@ -2299,7 +2297,6 @@ void cPauseMenuOverlay::drawOptionsMenu()
 
 INCLUDE_ASM("ui/overlayman", updateOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 95.7%: checked against the assembly; registers and branch layout
 void cPauseMenuOverlay::updateOptionsMenu()
 {
     tPauseMenu* page = &Menus[1];
@@ -2310,6 +2307,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
         popMenu();
         return;
     }
+    ASSERT(this);
     if (pressed & 0x100) {
         playBackSound();
         while (Depth >= 0) {
@@ -2396,6 +2394,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
                 gpBXAudio->MUSIC_PrevSong();
             }
             gpBXAudio->StartMusic();
+            ASSERT(this);
             return;
         case 6:
             D_002852F8.getGame()->setBrightness(item->Value / 50.0f);

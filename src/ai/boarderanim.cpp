@@ -55,17 +55,17 @@ unsigned int _AIrand(); // a random number
 
 extern tJointAngles gBlendJointAngles[];
 
-// A clip as the pose blend reads it: its layers' frames follow the header pointer.
-class tUnknownClipEntries : public cUnknownClip {
-public:
-    /* 0x0C */ cUnknownClip* Entries[1];
-};
-
 // The rider's model object (_Unknown/tu_001EC068): its two methods that bracket the posing.
 class tUnknown1EE3E8 {
 public:
     void resetPoses();
     void applyPoseBlends();
+
+    int findJoint(int part) const
+    {
+        ASSERT(part < 0x11);
+        return reinterpret_cast<const int*>(this + 1)[part];
+    }
 
     struct tJoint {
         char Unknown000[0x250];
@@ -112,18 +112,36 @@ public:
     /* 0x06CC */ tUnknown1EE3E8 Model;
     /* 0x6C98 */ int JointMap[(0x6CF4 - 0x6C98) / 4]; // descriptive name
     /* 0x6CF4 */ cRiderAnim* Anim;
+    int findJoint(int part) const
+    {
+        ASSERT(part < 0x11);
+        return JointMap[part];
+    }
 };
 
 
 extern "C" void addAnimToPose(void* joint, cBoarderSequence* state);
 
 // What updateBoarderPose hands the pose blend: a state and its layers' clips.
+static inline int getPart(cUnknownClip* clip)
+{
+    ASSERT(clip->Unknown08->Unknown0C24 < 0x11);
+    return clip->Unknown08->Unknown0C24;
+}
 struct tPoseBlend {
-    /* 0x00 */ cBoarderSequence* State;
+    /* 0x00 */ tUnknown1EAAF0* State; // a cBoarderSequence
     /* 0x04 */ cBoarderSequence* Previous;
     /* 0x08 */ cBoarderSequence* Next;
     /* 0x0C */ int Count;
     /* 0x10 */ cUnknownClip* Entries[3];
+
+    cBoarderSequence* sequence() const { return static_cast<cBoarderSequence*>(State); }
+    void add(cUnknownClip* clip)
+    {
+        ASSERT(Count < 3);
+        Entries[Count] = clip;
+        Count++;
+    }
 };
 
 extern "C" void sampleClipFrame(cUnknownClip* state, float time, char** frameOut, char** rootOut, char** extraOut);
@@ -145,7 +163,6 @@ static inline t3Matrix rotationOf(const t4Matrix& m)
 
 INCLUDE_ASM("ai/boarderanim", initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-// 88.3%: differing rows checked against the assembly; register use differs.
 int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                                  const tRiderSequenceInfo* desc)
 {
@@ -189,13 +206,15 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
         frame = state->Anims[0]->Unknown08->Unknown10[1];
         break;
     }
-    float first = static_cast<float>(frame + offset);
+    frame += offset;
+    float first = frame;
     if (first < 0.0f) {
         state->Frames[0] = 0.0f;
     } else {
         state->Frames[0] = first;
     }
     state->FrameRateFactor = player->FrameRateFactor;
+    ASSERT(player);
     switch (desc->Flags >> 4 & 7) {
     case 1:
         state->HoldFrame = state->Anims[0]->Unknown08->Unknown10[3];
@@ -433,7 +452,6 @@ void cUpdateAirCycle::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__16cUpdateAirAdjustP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 97.0%: differing rows checked against the assembly; the two absolute values are worked out in another order.
 void cUpdateAirAdjust::update(cBoarderSequence* state)
 {
     cUnknownRider* rider = state->Rider;
@@ -443,11 +461,12 @@ void cUpdateAirAdjust::update(cBoarderSequence* state)
     float across;
     if (x == 0.0f && y == 0.0f) {
         weight = 1.0f;
-        across = __builtin_fabsf(y);
+        across = EA::Math::fAbs(y);
     } else {
-        across = __builtin_fabsf(y);
-        ASSERT(this);
-        weight = __builtin_fabsf(x) / (__builtin_fabsf(x) + across);
+        float absX = EA::Math::fAbs(x);
+        float absY = EA::Math::fAbs(y);
+        weight = absX / (absX + absY);
+        across = absY;
     }
     if (rider->IsRidingFakie != 0) {
         x = -x;
@@ -1156,8 +1175,13 @@ void cAnimPlayer::updateAnimation(float delta)
 
 INCLUDE_ASM("ai/boarderanim", expireAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 96.8%: checked against the assembly; the behaviour is the same; the constant 0x1A6 is hoisted out of the loop,
-// which retail does not do.
+// Descriptive name: ends a sequence by its rule; returns the animation that plays then, 0x1A6 for none.
+static inline int expireSequence(cBoarderSequence* state, cSkelSequenceList* list, int current)
+{
+    cSequenceExpire* handler = state->Expire;
+    return handler ? handler->expire(state, list, current) : 0x1A6;
+}
+
 void cAnimPlayer::expireAnimation()
 {
     cSkelSequenceList* list = &List;
@@ -1173,8 +1197,7 @@ void cAnimPlayer::expireAnimation()
         for (int i = 0; i < count; i++) {
             cBoarderSequence* state = found[i];
             if (state->HasExpireRule) {
-                cSequenceExpire* handler = state->Expire;
-                CurrentAnimID = handler ? handler->expire(state, &List, CurrentAnimID) : 0x1A6;
+                CurrentAnimID = expireSequence(state, &List, CurrentAnimID);
             } else {
                 List.ring()->removeNode(state->ring());
             }
@@ -1192,23 +1215,23 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
 {
     int count = blend->Entries[0]->Unknown08->JointCount;
     int bytes = count * 6;
-    int mirrored = blend->State->IsFlipped;
-    blend->State->JointCount = count;
+    int mirrored = blend->sequence()->IsFlipped;
+    blend->sequence()->JointCount = count;
     char* frame;
     char* root;
     char* extra;
-    sampleClipFrame(blend->Entries[0], blend->State->Frames[0], &frame, &root, &extra);
-    blend->State->Position = *reinterpret_cast<t3Vector*>(frame);
+    sampleClipFrame(blend->Entries[0], blend->sequence()->Frames[0], &frame, &root, &extra);
+    blend->sequence()->Position = *reinterpret_cast<t3Vector*>(frame);
     if (extra) {
-        MEM_copy(blend->State->Extras, extra, count * sizeof(t3Vector));
-        blend->State->HasExtras = 1;
+        MEM_copy(blend->sequence()->Extras, extra, count * sizeof(t3Vector));
+        blend->sequence()->HasExtras = 1;
     }
     MEM_copy(gBlendJointAngles, root, bytes);
-    float total = blend->State->Weights[0];
+    float total = blend->sequence()->Weights[0];
     for (int i = 1; i < blend->Count; i++) {
-        float weight = blend->State->Weights[i];
+        float weight = blend->sequence()->Weights[i];
         if (weight != 0.0f) {
-            sampleClipFrame(blend->Entries[i], blend->State->Frames[i], &frame, &root, &extra);
+            sampleClipFrame(blend->Entries[i], blend->sequence()->Frames[i], &frame, &root, &extra);
             float sum = weight + total;
             float inverse = 1.0f / sum;
             float kept = total * inverse;
@@ -1217,19 +1240,19 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
             if (extra) {
                 const t3Vector* offsets = reinterpret_cast<const t3Vector*>(extra);
                 for (int j = 0; j < count; j++) {
-                    blend->State->Extras[j] = blendVectors(offsets[j], added, blend->State->Extras[j], kept);
+                    blend->sequence()->Extras[j] = blendVectors(offsets[j], added, blend->sequence()->Extras[j], kept);
                 }
-                blend->State->HasExtras = 1;
+                blend->sequence()->HasExtras = 1;
             }
             blendAngleList(gBlendJointAngles, root, count, added);
-            blend->State->Position = blendVectors(*reinterpret_cast<t3Vector*>(frame), added, blend->State->Position, kept);
+            blend->sequence()->Position = blendVectors(*reinterpret_cast<t3Vector*>(frame), added, blend->sequence()->Position, kept);
             if (weight == 1.0f) {
                 break;
             }
         }
     }
     if (static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C24) < 2) {
-        float turns = blend->State->HeadingOffset * 2607.5945f + 0.5f;
+        float turns = blend->sequence()->HeadingOffset * 2607.5945f + 0.5f;
         float whole = static_cast<float>(static_cast<int>(turns));
         if (turns < whole) {
             whole -= 1.0f;
@@ -1238,14 +1261,14 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
     }
     t4Matrix matrix(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     t4Vector axis(0.0f, 0.0f, 1.0f, 0.0f);
-    matrix.rotate(axis, blend->State->HeadingOffset);
+    matrix.rotate(axis, blend->sequence()->HeadingOffset);
     t3Matrix turn = rotationOf(matrix);
-    blend->State->Position = turn * blend->State->Position;
+    blend->sequence()->Position = turn * blend->sequence()->Position;
     if (mirrored == 1 && static_cast<int>(blend->Entries[0]->Unknown08->Unknown0C24) < 2) {
-        tJointAngles* joints = blend->State->Joints;
+        tJointAngles* joints = blend->sequence()->Joints;
         tJointAngles* source = gBlendJointAngles;
         joints[0].X = source[0].X;
-        blend->State->Position.Vector.Y = -blend->State->Position.Vector.Y;
+        blend->sequence()->Position.Vector.Y = -blend->sequence()->Position.Vector.Y;
         joints[0].Y = -source[0].Y;
         joints[0].Z = -0x2000 - source[0].Z;
         if (count != 1) {
@@ -1359,15 +1382,13 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
             }
         }
     } else {
-        MEM_copy(blend->State->Joints, gBlendJointAngles, bytes);
+        MEM_copy(blend->sequence()->Joints, gBlendJointAngles, bytes);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", setupAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// 72.1%: checked against the assembly; the behaviour is the same; registers and the set-up of the two loops (the
-// clip count is stored after the loop).
 // Poses the rider's model from the clips being played: each active clip state, layer by layer.
 void cAnimPlayer::setupAnimation()
 {
@@ -1376,42 +1397,35 @@ void cAnimPlayer::setupAnimation()
         return;
     }
     ASSERT(list->getCount());
-    Rider->Model.resetPoses();
-    cBoarderSequence* state;
+    cBoarderSequence* state = list->First.Next;
     cBoarderSequence* next;
-    for (state = List.First.Next; state != List.end(); state = next) {
+    Rider->Model.resetPoses();
+    for (; state != List.end(); state = next) {
         const tUnknownClipInfo* header = state->Anims[0]->Unknown08;
         next = state->Next;
         int layers = reinterpret_cast<const unsigned int*>(header)[3] >> 15 & 0xF;
         int clips = state->Count;
-        if (0.0f < state->Weight && layers != 0) {
+        if (0.0f < state->Weight) {
             for (int layer = 0; layer < layers; layer++) {
-                ASSERT(layer < 8);
-                state->HasExtras = 0;
                 tPoseBlend blend;
-                blend.State = state;
+                state->HasExtras = 0;
                 blend.Previous = state->Previous;
+                blend.State = state;
                 blend.Next = state->Next;
                 blend.Count = 0;
-    ASSERT(this);
-                unsigned int part = static_cast<tUnknownClipEntries*>(state->Anims[0])
-                                        ->Entries[layer]->Unknown08->Unknown0C24;
-                ASSERT(part < 0x11);
-                ASSERT(static_cast<int>(part) < 0x11);
+                int part = getPart(state->Anims[0]->getChild(layer));
                 tUnknown1EE3E8* model = &Rider->Model;
-                int index = Rider->JointMap[part];
+                int index = Rider->findJoint(part);
                 if (index >= 0) {
                     void* joint = &model->Joints[index];
                     for (int i = 0; i < clips; i++) {
-                        ASSERT(i < 3);
-                        blend.Entries[i] =
-                            static_cast<tUnknownClipEntries*>(state->Anims[i])->Entries[layer];
-                        blend.Count = i + 1;
+                        blend.add(state->Anims[i]->getChild(layer));
                     }
                     blendBoarderPose(&blend);
                     addAnimToPose(joint, state);
-                    blend.State->Previous = blend.Previous;
-                    blend.State->Next = blend.Next;
+                    tUnknown1EAAF0* blended = blend.State;
+                    blended->Previous = blend.Previous;
+                    blended->Next = blend.Next;
                 }
             }
         }
@@ -4347,7 +4361,7 @@ void cRiderAnim::reset()
     CurrentAnimID = 0x1A6;
     FrameRateFactor = 1.0f;
     GraftingMask = 0xFFFFFFFF;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
 #endif
@@ -5235,7 +5249,7 @@ void cAnimPlayer::stopAll()
     CurrentAnimID = 0x1A6;
     FrameRateFactor = 1.0f;
     GraftingMask = 0xFFFFFFFF;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
 #endif

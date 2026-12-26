@@ -655,7 +655,7 @@ public:
     /* 0x0218 */ tDisplayMode* DisplayModes;
     /* 0x021C */ int DitherEnable; // set with a 16-bit frame buffer
     /* 0x0220 */ tGS_DIMX DitherMatrix;
-    /* 0x0228 */ int FilterEnabled; // set to 1 by the set-up
+    /* 0x0228 */ tBool FilterEnabled; // set to 1 by the set-up
     /* 0x022C */ unsigned int RGBAScale[4]; // the colour of the last filter, 128 for 1.0
     /* 0x023C */ float FilterBrightness; // the debug menu's "Screen Brightness"
     /* 0x0240 */ int FrameWidth; // the screen's width and height
@@ -702,7 +702,7 @@ public:
     /* 0x1360 */ float ScreenBounds[8]; // the screen's least and most, four floats each
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int NetMatrixValid; // set once the product is made
-    /* 0x13C4 */ int Widescreen; // 1 for 16/9 (the debug menu's "Aspect Ratio")
+    /* 0x13C4 */ tBool Widescreen; // 1 for 16/9 (the debug menu's "Aspect Ratio")
     /* 0x13C8 */ char Unknown13C8[8];
     /* 0x13D0 */ tDrawLightMats LightMats; // the lighting matrices, copied from a tLightMats
     /* 0x1450 */ tClipVertex* Vertices; // the transformed vertices, 500 of them

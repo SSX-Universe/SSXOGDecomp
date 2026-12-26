@@ -109,8 +109,6 @@ void cGameData::init()
 
 INCLUDE_ASM("main/gamedata", shuffleTips__9cGameData);
 #ifdef SKIP_ASM
-// 98.70%: differing rows checked against the assembly; the behaviour is the same; retail keeps one more saved register (frame 0x90,
-// ours 0x80), so the constants sit in other registers
 void cGameData::shuffleTips()
 {
     gTips[0].Text = getTextOf(&D_002852F8, 0x1EB);
@@ -323,28 +321,21 @@ void cGameData::shuffleTips()
     gTips[69].Text = getTextOf(&D_002852F8, 0x1F4);
     gTips[69].Mask = 0x44;
     gTips[69].Order = BXrand();
+    int* order = &gTips[69].Order;
     func_0025A770(gTips, 70, sizeof(tTip),
                   reinterpret_cast<int (*)(const void*, const void*)>(compareTips));
     for (int i = 69; i >= 0; i--) {
-        gTips[i].Order = 0;
+        *order = 0;
+        order -= 3;
     }
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getNextTip__9cGameData);
 #ifdef SKIP_ASM
-// 68.80%: checked against the assembly; the behaviour is the same; the search loop multiplies out its index where ours
-// steps a pointer, and is laid out differently
-static inline int rankLevel(int rank)
-{
-    if (rank < 6) {
-        return rank < 3 ? 4 : 2;
-    }
-    return 1;
-}
-
 const unsigned short* cGameData::getNextTip()
 {
+    int level = 0;
     int group;
     if (Roster.Mode == 2 || Roster.Mode == 4) {
         group = 0x10;
@@ -353,23 +344,32 @@ const unsigned short* cGameData::getNextTip()
     } else {
         group = 0x40;
     }
-    int level = 0;
-    for (int i = 0; i < 4; i++) {
+    int i;
+    for (i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             int rank = getRank(Slots[i].Index);
-            level = rankLevel(rank);
+            if (rank >= 6) {
+                level = 1;
+            } else if (rank >= 3) {
+                level = 2;
+            } else {
+                level = 4;
+            }
             break;
         }
     }
+    i = 0;
     for (;;) {
-        for (int i = 0; i != 70; i++) {
-            if (gTips[i].Order == 0 && (gTips[i].Mask & level) && (gTips[i].Mask & group)) {
-                gTips[i].Order = 1;
-                return gTips[i].Text;
-            }
+        if (!gTips[i].Order && (gTips[i].Mask & level) && (gTips[i].Mask & group)) {
+            gTips[i].Order = 1;
+            return gTips[i].Text;
         }
-        for (int j = 69; j >= 0; j--) {
-            gTips[j].Order = 0;
+        i++;
+        if (i == 70) {
+            for (i = 69; i >= 0; i--) {
+                gTips[i].Order = 0;
+            }
+            i = 0;
         }
     }
 }
@@ -377,7 +377,6 @@ const unsigned short* cGameData::getNextTip()
 
 INCLUDE_ASM("main/gamedata", clearAllNew__9cGameData);
 #ifdef SKIP_ASM
-// 98.30%: checked against the assembly; the behaviour is the same; register choice in the first loop only
 void cGameData::clearAllNew()
 {
     Circuit.restartHeats();
@@ -385,10 +384,13 @@ void cGameData::clearAllNew()
     if (Roster.Mode == 4 || Roster.Mode == 5) {
         int i = 0;
         do {
-            if (Slots[i].Index >= 0 && Slots[i].Career->Unknown00 > 0) {
-                Unknown1670 = 8;
-                initStatPoints();
-                break;
+            if (Slots[i].Index >= 0) {
+                ASSERT(Slots[i].Career);
+                if (Slots[i].Career->Unknown00 > 0) {
+                    Unknown1670 = 8;
+                    initStatPoints();
+                    break;
+                }
             }
         } while (++i < 4);
     }
@@ -765,22 +767,13 @@ const unsigned short* cGameData::getPlaceText(int place)
 
 INCLUDE_ASM("main/gamedata", func_00154078);
 #ifdef SKIP_ASM
-// 81.08%: checked against the assembly; the behaviour is the same; retail builds the result in $v0 and keeps the count
-// in $a1
-// Descriptive name: 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
-static inline int rank(int value, int low, int high)
-{
-    int result = 1;
-    if (value >= low) {
-        result = value > high ? 3 : 2;
-    }
-    return result;
-}
-
-// 81.1%: register choice only; retail builds the result in $v0 and keeps the count in $a1
+// 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
 extern "C" int func_00154078(cGameData* table)
 {
-    return rank(static_cast<unsigned short>(table->Roster.Unknown284), 4, 5);
+    int heat = static_cast<unsigned short>(table->Roster.Unknown284);
+    if (heat < 4) return 1;
+    if (heat <= 5) return 2;
+    return 3;
 }
 #endif
 

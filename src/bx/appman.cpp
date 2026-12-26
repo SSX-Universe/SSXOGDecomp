@@ -515,14 +515,14 @@ void cApplication::freeTextTable()
 
 INCLUDE_ASM("bx/appman", loadLanguage__12cApplicationi);
 #ifdef SKIP_ASM
-// 79.8%: checked against the assembly; the behaviour is the same; the language is in another register (retail keeps
-// a3 = this, v1 = the value)
-// The argument isn't used: the language is read from the member.
+// The argument isn't used: the language is read from the member, and one it doesn't know is American.
 void cApplication::loadLanguage(int language)
 {
-    ASSERT(this);
-    switch (Language) {
+    ASSERT(TextTable);
+    language = Language;
+    switch (language) {
     default:
+        language = 0;
     case 0:
     case 1:
         FILE_loadat("data/lang/american.loc", TextTable, TextTableSize);
@@ -751,9 +751,9 @@ void cUnknown184250::update()
                 setBrightness(&D_002913B0, *reinterpret_cast<float*>(&SaveData[0x760]) + 0.5f);
                 setTint(&D_002913B0, tint);
                 if (*reinterpret_cast<int*>(&SaveData[0x738])) {
-                    D_002913B0.Widescreen = 1;
+                    D_002913B0.Widescreen = kTrue;
                 } else {
-                    D_002913B0.Widescreen = 0;
+                    D_002913B0.Widescreen = kFalse;
                 }
             }
             setState(7);

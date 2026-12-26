@@ -144,11 +144,11 @@ void cWipeOutMotion::gainFocus(int previous)
     setupBody();
     Unknown6CF4->reset();
     if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
-        Unknown6CF4->IsFlipped = 1;
+        Unknown6CF4->IsFlipped = kTrue;
         Unknown6CF4->setHeadingOffset(3.1415927f);
         IsRidingFakie = 1;
     } else {
-        Unknown6CF4->IsFlipped = 0;
+        Unknown6CF4->IsFlipped = kFalse;
         Unknown6CF4->setHeadingOffset(0.0f);
         IsRidingFakie = 0;
     }
@@ -625,7 +625,7 @@ void cWipeOutMotion::playGetUpAnim()
             if (BoardKind == 2) {
                 Unknown6CF4->play(0x93, 0, 5);
             } else {
-                Unknown6CF4->IsFlipped = 1;
+                Unknown6CF4->IsFlipped = kTrue;
                 Unknown6CF4->play(0x8F, 0, 5);
             }
         } else if (side < -limit) {
@@ -657,7 +657,7 @@ void cWipeOutMotion::playGetUpAnim()
             if (BoardKind == 2) {
                 Unknown6CF4->play(0x92, 0, 5);
             } else {
-                Unknown6CF4->IsFlipped = 1;
+                Unknown6CF4->IsFlipped = kTrue;
                 Unknown6CF4->play(0x8C, 0, 5);
             }
         } else if (side < -limit) {

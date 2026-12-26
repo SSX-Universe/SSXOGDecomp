@@ -139,9 +139,6 @@ cCourseData::~cCourseData()
 
 INCLUDE_ASM("world/coursedata", loadCourse);
 #ifdef SKIP_ASM
-// 93.0%: differing rows checked against the assembly; the three string buffers of the path names take each other's
-// stack slots, the header's offsets are worked out with other registers, and retail multiplies by the size of a
-// texture flip where ours shifts.
 // Loads a course, or the front end's when course is -1 (Tricky's loader).
 extern "C" void loadCourse(cCourseData* table, int course)
 {
@@ -173,16 +170,16 @@ extern "C" void loadCourse(cCourseData* table, int course)
         sprintf(aip, "data/feart/track/bxfe3d.aip");
         sprintf(ssh, "data/feart/track/bxfe3d.ssh");
     } else {
-        sprintf(big, "|data/models/%s.big", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(wdx, "|data/models/%s.wdx", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(wdf, "|data/models/%s.wdf", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(wdr, "|data/models/%s.wdr", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(wdv, "|data/models/%s.wdv", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(wds, "|data/models/%s.wds", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(wfx, "|data/models/%s.wfx", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(aip, "|data/models/%s.aip", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(ssh, "|data/models/%s.ssh", getModelEntryName(&D_002852F8.ModelNames, course));
-        sprintf(lightSsh, "|data/models/%sl.ssh", getModelEntryName(&D_002852F8.ModelNames, course));
+        sprintf(big, "|data/models/%s.big", D_002852F8.getCourseName(course));
+        sprintf(wdx, "|data/models/%s.wdx", D_002852F8.getCourseName(course));
+        sprintf(wdf, "|data/models/%s.wdf", D_002852F8.getCourseName(course));
+        sprintf(wdr, "|data/models/%s.wdr", D_002852F8.getCourseName(course));
+        sprintf(wdv, "|data/models/%s.wdv", D_002852F8.getCourseName(course));
+        sprintf(wds, "|data/models/%s.wds", D_002852F8.getCourseName(course));
+        sprintf(wfx, "|data/models/%s.wfx", D_002852F8.getCourseName(course));
+        sprintf(aip, "|data/models/%s.aip", D_002852F8.getCourseName(course));
+        sprintf(ssh, "|data/models/%s.ssh", D_002852F8.getCourseName(course));
+        sprintf(lightSsh, "|data/models/%sl.ssh", D_002852F8.getCourseName(course));
     }
     int cacheSize = 0x28;
     if (D_002852F8.Unknown6F0) {
@@ -209,22 +206,24 @@ extern "C" void loadCourse(cCourseData* table, int course)
 
     tWorldHeader* header = static_cast<tWorldHeader*>(FILE_loadpack(wdx, 0));
     table->Header = header;
+    // The compiled-out assertions count: the size of GCC's expression table follows the number of instructions, and
+    // the order of its entries decides the names' stack slots.
+    ASSERT(header);
+    ASSERT(table->Header);
     ASSERT(*reinterpret_cast<float*>(header->Unknown00) == 9.71f);
-    char* data = reinterpret_cast<char*>(header) + 0x48;
-    char* groups = data + header->Unknown30 * 8;
-    char* flips = groups + header->GroupsWide * header->GroupsHigh * 8;
-    char* materials = flips + header->NumTexFlips * 0x14;
-    table->Unknown018 = reinterpret_cast<int>(data);
-    table->Groups = reinterpret_cast<tWorldGroupEntry*>(groups);
-    table->TexFlips = reinterpret_cast<tWorldTexFlip*>(flips);
-    table->Materials = reinterpret_cast<tWorldMaterialEntry*>(materials);
-    table->Unknown024 = materials + header->NumMaterials * 0xC;
+    table->Unknown018 = reinterpret_cast<char*>(header) + 0x48;
+    table->Groups = reinterpret_cast<tWorldGroupEntry*>(table->Unknown018 + header->Unknown30 * 8);
+    table->TexFlips = reinterpret_cast<tWorldTexFlip*>(table->Groups + header->GroupsWide * header->GroupsHigh);
+    table->Materials = reinterpret_cast<tWorldMaterialEntry*>(table->TexFlips + header->NumTexFlips);
+    table->Unknown024 = reinterpret_cast<char*>(table->Materials + header->NumMaterials);
 
     table->Unknown004 = static_cast<char*>(FILE_loadpack(wdf, 0));
+    ASSERT(table->Unknown004);
     int count = table->Header->GroupsWide * table->Header->GroupsHigh;
     table->NumGroups = count;
-    tPS2TGroup* group = reinterpret_cast<tPS2TGroup*>(new (D_002C5980, 0x80000000) char[count * sizeof(tPS2TGroup)]);
-    table->Unknown008 = reinterpret_cast<char*>(group);
+    table->Unknown008 = new (D_002C5980, 0x80000000) char[count * sizeof(tPS2TGroup)];
+    ASSERT(table->Unknown008);
+    tPS2TGroup* group = reinterpret_cast<tPS2TGroup*>(table->Unknown008);
     tWorldGroupEntry* entry = table->Groups;
     char* wdfData = table->Unknown004;
     for (int i = 0; i < table->NumGroups; i++, entry++) {
@@ -242,15 +241,15 @@ extern "C" void loadCourse(cCourseData* table, int course)
     if (!size) {
         size = FILE_size(wdr);
     }
-    size += 0x7F;
-    char* block = new ("WDR-128-align", 0) char[size];
+    ASSERT(size);
+    char* block = new ("WDR-128-align", 0) char[size + 0x7F];
     table->Unknown014 = block;
     char* models = reinterpret_cast<char*>(reinterpret_cast<int>(block + 0x7F) & ~0x7F);
     table->Unknown010 = reinterpret_cast<int>(models);
     FILE_loadinto(wdr, models, 0);
     ASSERT(table->Unknown010);
     for (int m = 0; m < table->Header->Unknown30; m++) {
-        int* model = reinterpret_cast<int*>(table->Unknown018 + m * 8);
+        int* model = reinterpret_cast<int*>(m * 8 + reinterpret_cast<int>(table->Unknown018));
         *model += table->Unknown010;
         fixupModel(reinterpret_cast<tMdrModelFile*>(*model));
     }
@@ -262,6 +261,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     if (!D_002852F8.Unknown6F0) {
         gPaths.loadPaths(aip);
         tUnknown165520* boxes = new ("SoundBoxes", 0x80000000) tUnknown165520;
+        ASSERT(boxes);
         table->SoundBoxes = boxes;
         loadBoxGrid(boxes, wds);
     }
@@ -610,7 +610,15 @@ void listGroupsNear(cCourseData* obj, const t4Vector& position, int count)
 
 INCLUDE_ASM("world/coursedata", clipGroups);
 #ifdef SKIP_ASM
-// 97.1%: retail tests the node's clip result with xori, ours compares it with the 1 it shifts.
+// Descriptive name: whether a box is out of the view.
+static inline bool isOutOfView(const t4Vector& min, const t4Vector& max)
+{
+    if (D_002913B0.ClipBoxToView(min, max) == 1) {
+        return true;
+    }
+    return false;
+}
+
 // Clips the groups in view and their nodes against the view.
 extern "C" void clipGroups(cCourseData* table)
 {
@@ -634,7 +642,7 @@ extern "C" void clipGroups(cCourseData* table)
             }
             t4Vector nodeMin = t4Vector(node->BBoxMin, 1.0f);
             t4Vector nodeMax = t4Vector(node->BBoxMax, 1.0f);
-            if (D_002913B0.ClipBoxToView(nodeMin, nodeMax) != true) {
+            if (!isOutOfView(nodeMin, nodeMax)) {
                 group->NodesInView |= 1 << n;
             }
         }
@@ -789,13 +797,17 @@ tPS2INode* cCourseData::getINode(int x, int y)
 
 INCLUDE_ASM("world/coursedata", getSphereTreeInfo__11cCourseDataG11tInstanceId);
 #ifdef SKIP_ASM
-// 91.7%: checked against the assembly; the behaviour is the same; retail stores the id argument to its slot before
-// it copies this to s0.
+// Descriptive name: one of the course's lists of collision trees.
+static inline tSphereTreeList* getSphereTreeList(cCourseData* course, int index)
+{
+    ASSERT(index >= 0);
+    return &course->SphereTrees[index];
+}
+
 // The collision trees of an instance's model.
 tSphereTreeList* cCourseData::getSphereTreeInfo(tInstanceId id)
 {
-    tInstanceRecord* inst = findCourseInstance(&gCourseData, id);
-    return &SphereTrees[getTreeList(inst)];
+    return getSphereTreeList(this, getTreeList(findCourseInstance(&gCourseData, id)));
 }
 #endif
 

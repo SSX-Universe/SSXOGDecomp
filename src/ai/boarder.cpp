@@ -1595,17 +1595,16 @@ void cBoarder::func_0011AFA8()
 static inline void setDirection(cRiderAnim* player, int fakie, float angle)
 {
     player->HeadingOffset = minradian(angle);
-    player->IsFlipped = fakie;
+    player->IsFlipped = static_cast<tBool>(fakie);
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
-// 96.5%: retail loads the animation player in the branch delay slot, before the 1.
 void cBoarder::putAtGate(int flag)
 {
+    cRiderAnim* player = Unknown6CF4;
     if (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28) {
-        cRiderAnim* player = Unknown6CF4;
         ASSERT(player);
         IsRidingFakie = 1;
         setDirection(player, IsRidingFakie, 3.1415927f);
@@ -2195,13 +2194,13 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int fla
         IsRidingFakie = 1;
         if (Unknown6CF4) {
             Unknown6CF4->HeadingOffset = minradian(3.1415927f);
-            Unknown6CF4->IsFlipped = 1;
+            Unknown6CF4->IsFlipped = kTrue;
         }
     } else {
         IsRidingFakie = 0;
         if (Unknown6CF4) {
             Unknown6CF4->HeadingOffset = minradian(0.0f);
-            Unknown6CF4->IsFlipped = 0;
+            Unknown6CF4->IsFlipped = kFalse;
         }
     }
     if (flag) {
@@ -3603,7 +3602,7 @@ void cAnimPlayer::reset()
     CurrentAnimID = 0x1A6;
     FrameRateFactor = 1.0f;
     GraftingMask = 0xFFFFFFFF;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
 #endif

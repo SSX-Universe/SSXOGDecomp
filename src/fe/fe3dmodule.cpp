@@ -179,8 +179,6 @@ int tweenInt(int from, int to)
 
 INCLUDE_ASM("fe/fe3dmodule", __11tFE3DModule);
 #ifdef SKIP_ASM
-// 91.8%: the camera's inline constructor stores its two flags before its place here (after it in retail; the order
-// that gives retail's costs cCamPath::start), and the order of the last stores
 // The front-end module's constructor: its archives, fonts and lists, and the riders' two big files.
 tFE3DModule::tFE3DModule()
 {
@@ -191,9 +189,9 @@ tFE3DModule::tFE3DModule()
     Unknown350 = 0;
     Unknown36C = 0.7853982f;
     Camera.Position = t3Vector(0.0f, -5000.0f, 5000.0f);
-    UnknownScreen488 = 0;
-    *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x13C4) = 0;
     UnknownScreen48C = 0;
+    D_002913B0.Widescreen = kFalse;
+    UnknownScreen488 = 0;
     Camera.Yaw = 0.0f;
     Camera.Pitch = 0.0f;
     Camera.Roll = 0.0f;
@@ -206,11 +204,11 @@ tFE3DModule::tFE3DModule()
     Unknown474[0] = 0;
     Unknown474[1] = 0;
     Unknown470 = 0;
-    Unknown360 = -1;
-    Unknown484 = 1;
     Unknown4F4 = 1;
     Unknown354 = -1;
+    Unknown360 = -1;
     Unknown370 = 1;
+    Unknown484 = 1;
     Camera.FieldOfView = 0.7853982f;
     Unknown28.open("data/char/texps2.big", 0x10);
     Unknown10.open("data/char/mdlps2hi.big", 0x10);
@@ -962,7 +960,6 @@ void tFE3DModule::goForward()
 
 INCLUDE_ASM("fe/fe3dmodule", getNextScreen__11tFE3DModulePiT1);
 #ifdef SKIP_ASM
-// 96.1%: checked against the assembly; retail loads D_0027BC04 through lui and shares the last store otherwise
 // Which screen comes after this one, and for which player.
 void tFE3DModule::getNextScreen(int* screen, int* value)
 {
@@ -972,11 +969,7 @@ void tFE3DModule::getNextScreen(int* screen, int* value)
         *screen = 2;
         break;
     case 2:
-        if (D_0027BC04[0] != 1 && gPadCache.GetPad(1)->Connected) {
-            *screen = 9;
-        } else {
-            *screen = 4;
-        }
+        *screen = D_0027BC04[0] != 1 && gPadCache.GetPad(1)->Connected ? 9 : 4;
         break;
     case 9:
         *screen = 4;
@@ -990,6 +983,7 @@ void tFE3DModule::getNextScreen(int* screen, int* value)
             *screen = 4;
             *value = 1;
         } else {
+            ASSERT(Unknown46C != 3);
             *screen = 3;
             *value = 0;
         }
@@ -1053,11 +1047,10 @@ void tFE3DModule::returnToScreen(int screen)
 
 INCLUDE_ASM("fe/fe3dmodule", popHistory__11tFE3DModule);
 #ifdef SKIP_ASM
-// 74.4%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
 void tFE3DModule::popHistory()
 {
+    ASSERT(gFE3DHistoryCount);
     gFE3DHistoryCount--;
-    ASSERT(this);
     Unknown490 = gFE3DHistory[gFE3DHistoryCount].Selected;
     Unknown494 = gFE3DHistory[gFE3DHistoryCount].Player;
     UnknownScreen48C = createScreen(gFE3DHistory[gFE3DHistoryCount].Screen);

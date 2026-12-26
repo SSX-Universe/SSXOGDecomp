@@ -85,8 +85,8 @@ public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
     int unloadBanks(int arg);
     int updateStreaming();
-    int streamRaceBanks();
-    int loadLessonBanks();
+    void streamRaceBanks();
+    void loadLessonBanks();
 };
 extern cUnknown146910 gAnimBankMan;
 void loadStartGateBanks(void* self, int arg);
@@ -196,32 +196,28 @@ void cAI::init()
 
 INCLUDE_ASM("ai/ai", InitPlayers__3cAI);
 #ifdef SKIP_ASM
-// 96.1%: checked against the assembly; the order in which the member addresses are kept on the stack, and one load of the player count
 void cAI::InitPlayers()
 {
     NumberOfPlayersAllocated = NumberOfComputersAllocated = NumberOfExtraPlayers = NumberOfRidersAllocated = 0;
     for (int i = 0; i < 4; i++) {
         Inputs[i] = new ("Controller", 0) cInput;
     }
-    int i = 0;
-    if (i < raceSettings(gGameData).Race.Count) {
-        do {
-            tRaceRider* rider = &D_0027B810.Riders[i];
-            if (rider->Pad < 0) {
-                ASSERT(rider->Pad < 4);
-                ASSERT(NumberOfComputersAllocated < 6);
-                Computers[NumberOfComputersAllocated] = new ("Computer", 0x80000000) cComputer(kBucket_Riders);
-                Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
-                Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
-            } else {
-                setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
-                Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
-                Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
-                Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
-                Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
-            }
-            i++;
-        } while (i < raceSettings(gGameData).Race.Count);
+    tRaceSettings* race = &raceSettings(gGameData).Race;
+    for (int i = 0; i < race->Count; i++) {
+        tRaceRider* rider = &race->Riders[i];
+        ASSERT(rider->Pad < 4);
+        if (rider->Pad < 0) {
+            ASSERT(NumberOfComputersAllocated < 6);
+            Computers[NumberOfComputersAllocated] = new ("Computer", 0x80000000) cComputer(kBucket_Riders);
+            Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
+        } else {
+            setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
+            Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
+            Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
+            Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
+        }
     }
     ASSERT(NumberOfRidersAllocated);
     AsyncFile1.open("data/char/texps2.big", 0x10);
@@ -946,7 +942,6 @@ void cPreRaceHandler::startPreRace(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startLoadBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 97.8%: checked against the assembly; retail puts li v0,1 in the first branch's delay slot.
 void cPreRaceHandler::startLoadBlocks(cAI& ai)
 {
     if (Unknown08) {
@@ -959,20 +954,19 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
     }
     if (usesStartSpeech()) {
         gpBXAudio->BANK_UnLoad(5);
-        ai.IsLoading = 1;
-        gAnimBankMan.streamRaceBanks();
-        if (usesStartSpeech()) {
-            for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
-                cBoarder* rider = ai.Boarders[i];
-                if (riderSettings(rider)->Pad >= 0) {
-                    ASSERT(ai.LoadingSlot < 0);
-                    rider->dropModel();
-                    tPartFlags flags;
-                    flags.func_001E93F0();
-                    ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
-                    break;
-                }
-                ASSERT(rider);
+    }
+    ai.IsLoading = 1;
+    gAnimBankMan.streamRaceBanks();
+    if (usesStartSpeech()) {
+        for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
+            cBoarder* rider = ai.Boarders[i];
+            if (riderSettings(rider)->Pad >= 0) {
+                ASSERT(ai.LoadingSlot < 0);
+                rider->dropModel();
+                tPartFlags flags;
+                flags.func_001E93F0();
+                ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
+                break;
             }
         }
     }

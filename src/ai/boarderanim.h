@@ -190,7 +190,7 @@ public:
     /* 0x000 */ int StateSize; // the replay keeps the first 0x1C bytes
     /* 0x004 */ int StateMarker;
     /* 0x008 */ int CurrentAnimID;
-    /* 0x00C */ int IsFlipped;
+    /* 0x00C */ tBool IsFlipped;
     /* 0x010 */ float FrameRateFactor;
     /* 0x014 */ unsigned int GraftingMask; // the joints a new sequence plays on, -1 for all
     /* 0x018 */ float HeadingOffset;

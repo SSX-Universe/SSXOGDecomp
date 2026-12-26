@@ -326,7 +326,6 @@ cUnknown146910::cUnknown146910() : State(0)
 
 INCLUDE_ASM("animation/animbank", createClipNode__14cUnknown146910ii);
 #ifdef SKIP_ASM
-// 98.9%: i and the state are in each other's saved registers.
 cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < 34);
@@ -335,13 +334,12 @@ cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
     cUnknownClip* state = static_cast<cUnknownClip*>(PoolA.allocClipNode());
     (bank + Entries)->initClip(clip, state);
     state->Index = clip;
-    ASSERT(this);
     state->Bank = bank;
     short children = state->Unknown08->Children;
-    for (int next = clip + 1; i < children; i++, next++) {
+    for (; i < children; i++) {
         cUnknownClip* child = static_cast<cUnknownClip*>(PoolA.allocClipNode());
-        (bank + Entries)->initClip(next, child);
-        child->Index = next;
+        (bank + Entries)->initClip(clip + i + 1, child);
+        child->Index = clip + i + 1;
         child->Bank = bank;
         state->setChild(i, child);
     }
@@ -435,12 +433,11 @@ void cUnknown146910::func_00146D08()
 
 INCLUDE_ASM("animation/animbank", streamFrontEndBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// The assertion on the state leaves its constant behind in each of these six functions.
-int cUnknown146910::streamFrontEndBanks()
+void cUnknown146910::streamFrontEndBanks()
 {
     ASSERT(State != 1);
     if (State == 2) {
-        return 1;
+        return;
     }
     gAnimBankMan.unloadBanks(0);
     State = 2;
@@ -459,11 +456,11 @@ int cUnknown146910::streamFrontEndBanks()
 
 INCLUDE_ASM("animation/animbank", streamRaceBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-int cUnknown146910::streamRaceBanks()
+void cUnknown146910::streamRaceBanks()
 {
     ASSERT(State != 1);
     if (State == 3) {
-        return 1;
+        return;
     }
     unloadBanks(0);
     State = 3;
@@ -482,11 +479,11 @@ int cUnknown146910::streamRaceBanks()
 
 INCLUDE_ASM("animation/animbank", streamLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-int cUnknown146910::streamLessonBanks()
+void cUnknown146910::streamLessonBanks()
 {
     ASSERT(State != 1);
     if (State == 4) {
-        return 1;
+        return;
     }
     unloadBanks(0);
     State = 4;
@@ -506,11 +503,11 @@ int cUnknown146910::streamLessonBanks()
 
 INCLUDE_ASM("animation/animbank", loadLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-int cUnknown146910::loadLessonBanks()
+void cUnknown146910::loadLessonBanks()
 {
     ASSERT(State != 1);
     if (State == 4) {
-        return 1;
+        return;
     }
     unloadBanks(0);
     State = 4;
@@ -748,17 +745,17 @@ extern "C" void freeClipTree(cUnknownClip* self)
 
 INCLUDE_ASM("animation/animbank", setStateClip);
 #ifdef SKIP_ASM
-// 96.4%: retail has one saved register and a 16-byte local more.
+// Gives a layer another of the player's clips, for the rider's stance.
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 {
-    unsigned short* code = &kPlayerClipCodes[clip][state->getBoarder()->BoardKind];
-    if (*code != *(state->Unknown230 + layer)) {
+    char name[16]; // not used: retail's stack frame has room for it
+    const tClipCode* code = &reinterpret_cast<const tClipCode*>(kPlayerClipCodes[clip])[state->getBoarder()->BoardKind];
+    if (!(*code == state->Unknown230[layer])) {
         state->Unknown230[layer] = *code;
-        ASSERT(state);
         if (state->Anims[layer] != 0) {
             freeClipTree(state->Anims[layer]);
         }
-        state->Anims[layer] = gAnimBankMan.createClipNode(*code & 0x3F, *code >> 6);
+        state->Anims[layer] = gAnimBankMan.createClipNode(code->bank(), code->clip());
         if (layer == 0) {
             state->HoldFrame = state->Anims[0]->Unknown08->Count;
         }
@@ -982,7 +979,7 @@ void cBoarderSequence::reset()
     HasUpdateRule = 0;
     Unknown204 = 0;
     Count = 0;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HasExpireRule = 0;
     Update = 0;
     Expire = 0;
@@ -1009,8 +1006,6 @@ void cBoarderSequence::release()
 
 INCLUDE_ASM("animation/animbank", advanceClipState);
 #ifdef SKIP_ASM
-// 96.06%: differing rows checked against the assembly; the behaviour is the same; retail keeps 30.0f in a saved register over the
-// loop
 extern "C" void advanceClipState(cBoarderSequence* state, float weight)
 {
     if (state->IsLooping != 0) {
@@ -1025,7 +1020,8 @@ extern "C" void advanceClipState(cBoarderSequence* state, float weight)
     }
     CLEAR_CLIP_EVENTS(state->Flags);
     for (int i = 0; i < state->Count; i++) {
-        float step = weight * state->FrameRateFactor * 30.0f / 60.0f;
+        float rate = 30.0f;
+        float step = weight * state->FrameRateFactor * rate / 60.0f;
         float next = state->Frames[i] + step;
         if (i == 0) {
             collectClipEvents(&state->Flags, state->Anims[0], state->Frames[0], next);
@@ -1086,10 +1082,10 @@ extern "C" void advanceClipState(cBoarderSequence* state, float weight)
                 state->Frames[i] = static_cast<float>(state->HoldFrame);
             }
             if (state->Frames[i] < 0.0f) {
+                state->Frames[i] = 0.0f;
                 if (state->IsLooping == 0) {
                     state->HasExpired = 1;
                 }
-                state->Frames[i] = 0.0f;
             }
         }
     }
@@ -1162,7 +1158,7 @@ void cSkelSequenceList::setFlipped(int value)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
-        state->IsFlipped = value;
+        state->IsFlipped = static_cast<tBool>(value);
     }
 }
 #endif
@@ -1434,7 +1430,7 @@ INCLUDE_ASM("animation/animbank", setFlipped__16cBoarderSequencei);
 #ifdef SKIP_ASM
 void cBoarderSequence::setFlipped(int value)
 {
-    IsFlipped = value;
+    IsFlipped = static_cast<tBool>(value);
 }
 #endif
 

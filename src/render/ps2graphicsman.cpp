@@ -236,11 +236,11 @@ void cPS2GraphicsMan::Init()
     long dither[16] = {0, 4, 1, 5, 6, 2, 7, 3, 1, 5, 0, 4, 7, 3, 6, 2};
     SetDitherMatrix(dither);
     setClearColour(*this, tRGB(0.0f, 0.0f, 0.0f));
-    FilterEnabled = 1;
+    FilterEnabled = kTrue;
     FilterBrightness = 1.0f;
     setColourScale(*this, tRGB(1.0f, 1.0f, 1.0f));
     BrightnessScale = 1.0f;
-    Widescreen = 0;
+    Widescreen = kFalse;
     SetDisplayMode(this, 3);
 }
 #endif
@@ -1351,7 +1351,7 @@ void cPS2GraphicsMan::SetViewportPerspective(float x, float y, float w, float h,
     fSinCos(fov, &sine, &cosine);
     float sx = w * 0.5f / (sine / cosine);
     float sy = sx * aspect;
-    if (Widescreen == 1) {
+    if (Widescreen == kTrue) {
         sx *= 0.75f;
     }
     float offX = 32768.0f - static_cast<float>(FrameWidth * 8);
@@ -1386,7 +1386,7 @@ void cPS2GraphicsMan::SetViewportPerspective(float x, float y, float w, float h,
     float aspect2 = aspect * (w / h);
     float px = 1.0f / func_00252148(fov);
     float py = 1.0f / func_00252148(fov) * aspect2;
-    if (Widescreen == 1) {
+    if (Widescreen == kTrue) {
         px *= 0.75f;
     }
     float width = static_cast<float>(FrameWidth);
@@ -1459,14 +1459,14 @@ void cPS2GraphicsMan::SetViewportPerspective(float x, float y, float w, float h,
 
 INCLUDE_ASM("render/ps2graphicsman", SetViewportWindow__15cPS2GraphicsManffff);
 #ifdef SKIP_ASM
-// 94.6%: checked against the assembly; the behaviour is the same; the order of two loads and registers differ.
 // The window, kept inside the screen.
 void cPS2GraphicsMan::SetViewportWindow(float x, float y, float w, float h)
 {
-    ASSERT(this);
     Scissor.X = bracket(0, EA::Math::floatToInt(x), FrameWidth - 1);
     Scissor.Y = bracket(0, EA::Math::floatToInt(y), FrameHeight - 1);
-    Scissor.W = bracket(0, EA::Math::floatToInt(w), FrameWidth - Scissor.X);
+    int wide = EA::Math::floatToInt(w);
+    int width = FrameWidth;
+    Scissor.W = bracket(0, wide, width - Scissor.X);
     Scissor.H = bracket(0, EA::Math::floatToInt(h), FrameHeight - Scissor.Y);
     mDrawStateMan->SetScissor(&Scissor);
 }
@@ -1486,8 +1486,6 @@ void cPS2GraphicsMan::ApplyView()
 
 INCLUDE_ASM("render/ps2graphicsman", SetViewportOrthographic__15cPS2GraphicsManffffffffff);
 #ifdef SKIP_ASM
-// 97.46%: checked against the assembly; the behaviour is the same; registers and the order of the two divisions and
-// their products differ.
 // SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
 void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left, float top,
                                    float right, float bottom)
@@ -1524,9 +1522,9 @@ void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h
     ScreenMatrix.M[3][3] = 1.0f;
     ScreenBounds[0] = x * 16.0f + offX;
     ScreenBounds[1] = y * 16.0f + offY;
+    ScreenBounds[4] = (x + w) * 16.0f + offX;
     ScreenBounds[2] = zz * zNear + zOffset;
     ScreenBounds[3] = 1.0f;
-    ScreenBounds[4] = (x + w) * 16.0f + offX;
     ScreenBounds[5] = (y + h) * 16.0f + offY;
     ScreenBounds[6] = zz * zFar + zOffset;
     ScreenBounds[7] = 1.0f;
@@ -2705,21 +2703,19 @@ extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", QueueFlare__15cPS2GraphicsManP12tLightRecordf);
 #ifdef SKIP_ASM
-// 83.8%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ.
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
 {
-    ASSERT(D_002852F8.Game->CourseConf);
+    ASSERT(D_002852F8.getGame()->CourseConf);
     ASSERT(depth > 0.0f && depth < D_002852F8.Game->CourseConf->HaloDistance);
     int view = FlareView;
     ASSERT(static_cast<unsigned int>(view) < 2);
-    int& count = NumFlares[CurrentVifBuf][view];
     tFlareLight* entries = FlareLights[CurrentVifBuf][view];
-    tFlareLight* entry;
-    if (count >= 10) {
+    int n = NumFlares[CurrentVifBuf][view];
+    if (n >= 10) {
         float deepest = 0.0f;
         int found = -1;
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < n; i++) {
             if (deepest < entries[i].Depth) {
                 deepest = entries[i].Depth;
                 found = i;
@@ -2728,12 +2724,14 @@ void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
         if (deepest < 0.0f) {
             return;
         }
-        entry = &entries[found];
+        entries[found].Light = light;
+        entries[found].Depth = depth;
     } else {
-        entry = &entries[count++];
+        NumFlares[CurrentVifBuf][view] = n + 1;
+        tFlareLight* e = &entries[n];
+        e->Light = light;
+        e->Depth = depth;
     }
-    entry->Depth = depth;
-    entry->Light = light;
 }
 #endif
 

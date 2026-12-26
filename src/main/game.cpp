@@ -882,7 +882,6 @@ void cGame::finishInit()
 
 INCLUDE_ASM("main/game", run__5cGame);
 #ifdef SKIP_ASM
-// 96.4%: retail sets `frames` in the delay slot of the first IsLeaving test, ours after the constant
 // Runs the race until it is left.
 void cGame::run()
 {
@@ -896,22 +895,19 @@ void cGame::run()
     LastDrawTick = D_002852F8.Unknown6DC;
     D_002852F8.func_001839D0(1);
 
-    if (!IsLeaving) {
+    while (!IsLeaving) {
         int frames = 0;
         do {
-        while (!IsLeaving && gPadCache.GetInputs()) {
-            updateGame();
-            frames++;
-        }
-        if (!IsLeaving && frames) {
-            if (D_002913B0.IsFrameReady() && !IsLeaving) {
-                renderGame(this);
-                SYNCTASK_run(0);
-                reinterpret_cast<cUnknownAudioBase*>(gpBXAudio)->update(frames / 60.0f);
-                frames = 0;
+            while (!IsLeaving && gPadCache.GetInputs()) {
+                updateGame();
+                frames++;
             }
+        } while (!IsLeaving && (!frames || !D_002913B0.IsFrameReady()));
+        if (!IsLeaving) {
+            renderGame(this);
+            SYNCTASK_run(0);
+            reinterpret_cast<cUnknownAudioBase*>(gpBXAudio)->update(frames / 60.0f);
         }
-        } while (!IsLeaving);
     }
     for (int idle = 0; !idle; idle = D_002913B0.isRenderThreadIdle()) {
     }

@@ -152,7 +152,7 @@ void cRailSlideControl::gainFocus(int previous)
             } else {
                 IsRidingFakie = 0;
                 Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
-                Unknown6CF4->IsFlipped = 0;
+                Unknown6CF4->IsFlipped = kFalse;
             }
             RailslideMode = kRSM_BS;
             Unknown6CF4->play(0x97, 0, 5);
@@ -168,7 +168,7 @@ void cRailSlideControl::gainFocus(int previous)
             } else {
                 IsRidingFakie = 0;
                 Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
-                Unknown6CF4->IsFlipped = 0;
+                Unknown6CF4->IsFlipped = kFalse;
             }
             RailslideMode = kRSM_FS;
             Unknown6CF4->play(0x96, 0, 5);
@@ -256,9 +256,8 @@ void cRailSlideControl::updateTurn()
             IsRidingFakie ^= 1;
         } else {
             cRiderAnim* player = Unknown6CF4;
-            ASSERT(player);
             IsRidingFakie = 1;
-            player->IsFlipped = 1;
+            player->IsFlipped = kTrue;
         }
         RailslideMode = kRSM_Fakie;
         Unknown6CF4->play(0x95, 0, 5);
@@ -295,7 +294,7 @@ void turnOnRail(cRailSlideControl* control, bool side)
             control->IsRidingFakie ^= 1;
         }
     } else if (control->IsRidingFakie) {
-        player->IsFlipped = 0;
+        player->IsFlipped = kFalse;
         control->IsRidingFakie = 0;
     }
     if (side) {

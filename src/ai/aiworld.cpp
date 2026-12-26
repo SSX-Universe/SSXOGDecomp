@@ -91,7 +91,6 @@ void cAIWorld::clear()
 
 INCLUDE_ASM("ai/aiworld", update__8cAIWorld);
 #ifdef SKIP_ASM
-// 75.9%: the rider loop's exit test is copied in front of the loop (retail jumps to one test) and s-registers differ
 void cAIWorld::update()
 {
     gCourseData.FwdDiffCache.ageHits();
@@ -102,8 +101,12 @@ void cAIWorld::update()
     int count = D_002852F8.getGame()->AI->getNumRiders();
     int useCamera = 0;
     int j;
-    for (j = 0; j < count; j++) {
-        if (getRider(j)->PrevGridCell != getRider(j)->GridCell) {
+    for (j = 0;; j++) {
+        if (j >= count) {
+            return;
+        }
+        cBoarder* rider = getRider(j);
+        if (rider->PrevGridCell != rider->GridCell) {
             break;
         }
         if (D_002852F8.getGame()->AI->CurrentAIState < 2) {

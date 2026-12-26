@@ -109,15 +109,21 @@ void bxLogPrint(const char* format, ...); // a print (unnamed)
 // Descriptive name: the speech library's number for the game's language in SayLessonLine.
 static inline int getSpeechLanguage()
 {
+    int id;
     switch (D_002852F8.Language) {
-    case 1:
-        return 4;
     case 0:
     case 2:
     case 3:
-        return 1;
+        id = 1;
+        break;
+    default:
+        id = 1;
+        break;
+    case 1:
+        id = 4;
+        break;
     }
-    return 1;
+    return id;
 }
 
 // Descriptive name: the game's replay. An inline: retail keeps the pointer apart from the game's, as a function's
@@ -2115,10 +2121,10 @@ void cBXAudio::SayHurt(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", SayLessonLine__8cBXAudioi);
 #ifdef SKIP_ASM
-// 93.56%: checked against the assembly; the behaviour is the same; the order of the language switch's last two blocks
 void cBXAudio::SayLessonLine(int speaker)
 {
     int language = getSpeechLanguage();
+    ASSERT(this);
     SPEECH_SetPosition(1, 0);
     addLessonLineEvent(speaker, &language);
     SPEECH_Play(1);

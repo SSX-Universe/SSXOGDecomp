@@ -37,8 +37,6 @@ void getCardStatus(cPS2MemCard* card, unsigned short* out);
 
 INCLUDE_ASM("fe/fe3dmcoverlay", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 #ifdef SKIP_ASM
-// 91.9%: checked against the assembly; the behaviour is the same; retail loads the card pointer in each case of the
-// load switch, ours before it
 cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mode, int saving)
 {
     Unknown174 = module;
@@ -56,29 +54,23 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
         case 0:
             break;
         case 1:
-            Unknown16C->SaveDataSize = 0x1274;
-            Unknown28 = 0x20DFC;
+            setSaveSize(0x1274);
             Unknown194 = 0xB1;
             break;
         }
         writeSetFileType(mode);
     } else {
-        cPS2MemCard* card = Unknown16C;
         switch (mode) {
         case 1:
-            card->SaveDataSize = 0x1274;
-            Unknown28 = 0x20DFC;
+            setSaveSize(0x1274);
             Unknown194 = 0xB0;
             break;
         case 0:
-            card->SaveDataSize = 0x110000;
-            Unknown28 = 0x12FB88;
+            setSaveSize(0x110000);
             Unknown194 = 0xB2;
             break;
         }
-        Unknown00 = mode;
-        card->setFileType(mode);
-        Unknown04 = 0;
+        setLoadFileType(mode);
     }
     update();
     ManagerStart();
@@ -143,8 +135,6 @@ void cFE3DMCOverlay::updateScreen()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayP5cFont);
 #ifdef SKIP_ASM
-// 65.68%: checked against the assembly; the behaviour is the same; retail keeps the screen's address in a saved
-// register, so its frame is larger
 void cFE3DMCOverlay::draw(cFont* font)
 {
     int layer = D_00295E90.getDrawLayer();
@@ -448,7 +438,6 @@ void cFE3DMCOverlay::callbackReadStart()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
-// 94.7%: checked against the assembly; the behaviour is the same; registers and the order of the blocks
 int cFE3DMCOverlay::callbackReadUpdate(int size)
 {
     if (Unknown190 == 0) {
@@ -473,10 +462,13 @@ int cFE3DMCOverlay::callbackReadUpdate(int size)
         }
         if (size > 0) {
             ReadData(reinterpret_cast<char*>(&Unknown198), size < 0x4001 ? size : 0x4000);
+            return 1;
         }
-        return 1;
+    } else {
+        ASSERT(this);
+        return 0;
     }
-    return 0;
+    return 1;
 }
 #endif
 

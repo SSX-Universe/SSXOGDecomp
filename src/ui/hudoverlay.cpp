@@ -644,13 +644,24 @@ void cHUDOverlay::renderFront()
 
 INCLUDE_ASM("ui/hudoverlay", drawPictures__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
-// 95.10%: checked against the assembly; a few values are computed or loaded in another order, and the float registers for width/640 and height/480 are swapped
+// Descriptive name: the progress bar is on the other side in the third layout.
+static inline void setSide(int& side)
+{
+    switch (gHUDLayout) {
+    case 0:
+    case 1:
+        break;
+    case 2:
+        side = 1;
+        break;
+    }
+}
 // The HUD's first layer: one view's shapes. The place, the medal won, the boost meter (its pieces, the rider's
 // labels and the lit bars), the rider's icon, the progress bar with the other riders and the markers, and the
 // score (the tally, the popping numbers and the countdown).
 void cHUDOverlay::drawPictures(int index, float top, float left, float width, float height)
 {
-    cBoarder* boarder = D_002852F8.getGame()->Views[index].Boarder;
+    cBoarder* boarder = D_002852F8.getGame()->func_00181D40(index)->Boarder;
     tHUDRider* rider = &Riders[index];
     float alpha;
     if (D_002852F8.getGame()->OverlayMan->isInputBlocked() || boarder->FinishTime >= 0) {
@@ -658,8 +669,9 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
     } else {
         alpha = 1.0f;
     }
-    float scaleX = width / 640.0f;
-    float scaleY = height / 480.0f;
+    float scaleY, scaleX;
+    scaleX = width / 640.0f;
+    scaleY = height / 480.0f;
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
     if (ShownParts & 0x200) {
@@ -689,8 +701,9 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
         if (medal) {
             gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
             const tHUDEntry& entry = hudEntry(30);
+            int shape = medal + 0x2E;
             float scale = entry.Unknown0C + getBounceOffset(rider->MedalBounceTime, 0.7f);
-            drawPicture(this, medal + 0x2E, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown08, scale,
+            drawPicture(this, shape, left + entry.Unknown00, top + entry.Unknown04, entry.Unknown08, scale,
                 scale);
         }
     }
@@ -706,7 +719,7 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
         D_00295E90.SetDrawLayer(6);
         for (int i = 0; i < 14; i++) {
             float scale = meter.Unknown0C;
-            int shape;
+            int shape = 0x3E;
             if (rider->Pieces[i].Unknown4) {
                 gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
                 last = i;
@@ -714,7 +727,6 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                 scale *= rider->PointsScale;
             } else {
                 gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
-                shape = 0x3E;
             }
             float size = rider->Pieces[i].Unknown0;
             drawPicture(this, shape, x + gHUDMeterParts[i].Unknown0C, y + gHUDMeterParts[i].Unknown10, 0x20,
@@ -751,15 +763,15 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
         const tHUDEntry& icon = hudEntry(12);
         float iconScale = icon.Unknown0C * rider->PointsScale;
         drawPicture(this, 0x36, x + icon.Unknown00, y + icon.Unknown04, icon.Unknown08, iconScale, iconScale);
-        int shape;
-        if (last == -1) {
-            shape = 0x3A;
-        } else if (last < 6) {
+        int shape = 0x3A;
+        if (last != -1) {
             shape = 0x39;
-        } else if (10 < last) {
-            shape = 0x37;
-        } else {
-            shape = 0x38;
+            if (last >= 6) {
+                shape = 0x37;
+                if (!(10 < last)) {
+                    shape = 0x38;
+                }
+            }
         }
         gShapeRenderer.setColour(meterAlpha, 1.0f, 1.0f, 1.0f);
         drawPicture(this, shape, x + icon.Unknown00, y + icon.Unknown04, icon.Unknown08, iconScale, iconScale);
@@ -807,14 +819,7 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
     if (ShownParts & 0x100) {
         int side = 0;
         float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
-        switch (gHUDLayout) {
-        case 2:
-            side = 1;
-            break;
-        case 0:
-        case 1:
-            break;
-        }
+        setSide(side);
         const tHUDEntry& bar = hudEntry(6);
         D_00295E90.SetDrawLayer(8);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
@@ -828,7 +833,8 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
         for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
             cBoarder* other = D_002852F8.getGame()->getRider(i);
             if (other != boarder && 0.0f < lapLength) {
-                float distance = rider->RiderDistances[i] / 20000.0f;
+                float distance = rider->RiderDistances[i];
+                distance /= 20000.0f;
                 if (other->DistanceLeft < 0.0f) {
                     distance = boarder->getDistanceLeft();
                 }
@@ -855,7 +861,8 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
         }
         D_00295E90.SetDrawLayer(5);
         for (int j = 0; j < NumMarkers; j++) {
-            float distance = rider->MarkerDistances[j] / 20000.0f;
+            float distance = rider->MarkerDistances[j];
+            distance /= 20000.0f;
             if (distance > -1.0f && distance < 1.0f) {
                 float offset = distance * 150.0f;
                 float fade;
@@ -890,11 +897,14 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                     drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 8, bar.Unknown0C, bar.Unknown10);
                     drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 0, bar.Unknown0C, bar.Unknown10);
                     break;
+                case 1:
+                    drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 8, bar.Unknown0C, bar.Unknown10);
+                    break;
                 case 2:
                     drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 0, bar.Unknown0C, bar.Unknown10);
                     break;
-                case 1:
-                    drawPicture(this, shape, bar.Unknown00, bar.Unknown04 + offset, 8, bar.Unknown0C, bar.Unknown10);
+                default:
+                    shape = 0;
                     break;
                 }
             }
@@ -923,24 +933,26 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                           total.Unknown0C, total.Unknown0C, 0.0f);
         }
         if (boarder->FinishTime < 0) {
-            const tHUDScoreEvent* events =
-                reinterpret_cast<const tHUDScoreEvent*>(reinterpret_cast<const char*>(boarder) + 0x8470);
-            for (int i = 9; i >= 0; i--) {
-                const tHUDScoreEvent& event = *events;
+            for (int i = 0; i < 10; i++) {
+                const tHUDScoreEvent* events =
+                    reinterpret_cast<const tHUDScoreEvent*>(reinterpret_cast<const char*>(boarder) + 0x8470);
+                const tHUDScoreEvent& event = events[i];
                 int type = event.Type;
-                if (type == 2 || type == 3) {
-                    float time = event.Time / event.Duration;
+                if (event.getType() == 2 || event.getType() == 3) {
                     const tHUDEntry& target = hudEntry(23);
+                    float time = event.Time / event.Duration;
                     float x = left + total.Unknown00 + (target.Unknown00 - total.Unknown00) * time;
                     float y = top + total.Unknown04 + (target.Unknown04 - total.Unknown04) * time;
-                    float scale = (1.0f - time * 0.5f) * (rider->PointsScale * total.Unknown10);
+                    float scale = 1.0f - time * 0.5f;
+                    scale *= rider->PointsScale * total.Unknown10;
+                    float fade = (1.0f - time) * alpha;
                     if (type == 3) {
-                        gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 0.5f, 0.5f);
+                        gShapeRenderer.setColour(fade, 1.0f, 0.5f, 0.5f);
                     } else {
-                        gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
+                        gShapeRenderer.setColour(fade, 1.0f, 1.0f, 1.0f);
                     }
-                    drawNumber(this, 1, event.Unknown4, total.Unknown08, x, y, total.Unknown0C * scale,
-                                  total.Unknown0C * scale, 0.0f);
+                    drawNumber(this, 1, event.Unknown4, total.Unknown08, x, y, scale * total.Unknown0C,
+                                  scale * total.Unknown0C, 0.0f);
                 } else if (type == 1) {
                     float time = event.Time / event.Duration;
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
@@ -954,25 +966,24 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                     drawPicture(this, 0x24, left + target.Unknown00, top + target.Unknown04, target.Unknown08,
                         scale, scale);
                 }
-                events++;
             }
         }
     }
     if (ShownParts & 0x80000) {
-        const tHUDScoreEvent* events =
-            reinterpret_cast<const tHUDScoreEvent*>(reinterpret_cast<const char*>(boarder) + 0x8470);
-        for (int i = 9; i >= 0; i--) {
+        for (int i = 0; i < 10; i++) {
+            const tHUDScoreEvent* events =
+                reinterpret_cast<const tHUDScoreEvent*>(reinterpret_cast<const char*>(boarder) + 0x8470);
             const tHUDEntry& entry = hudEntry(8);
-            if (events->Type == 11) {
-                float time = events->Time / events->Duration * 2.0f;
+            if (events[i].Type == 11) {
+                float time = events[i].Time / events[i].Duration * 2.0f;
                 float x = left + entry.Unknown00;
                 float y = top + entry.Unknown04;
                 if (time < 1.0f) {
                     gShapeRenderer.setColour((1.0f - time) * alpha, 1.0f, 1.0f, 1.0f);
                     drawPicture(this, 0xD, x, y, entry.Unknown08, scaleX, scaleY);
                 }
-            } else if (events->Type == 10) {
-                float time = events->Time / events->Duration * 2.0f;
+            } else if (events[i].Type == 10) {
+                float time = events[i].Time / events[i].Duration * 2.0f;
                 float x = left + entry.Unknown00;
                 float y = top + entry.Unknown04;
                 if (time < 1.0f) {
@@ -980,7 +991,6 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                     drawPicture(this, 0xC, x, y, entry.Unknown08, scaleX, scaleY);
                 }
             }
-            events++;
         }
     }
     if (ShownParts & 0x100000) {

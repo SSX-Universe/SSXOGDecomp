@@ -16,9 +16,9 @@
 #include "render/ps2graphicsman.h"
 
 // Descriptive name: the larger of the two.
-static inline float maxFloat(float a, float b) { return a < b ? b : a; }
+static inline float maxFloat(const float& a, const float& b) { return a < b ? b : a; }
 // Descriptive name: the smaller of the two.
-static inline float minFloat(float a, float b) { return b < a ? b : a; }
+static inline float minFloat(const float& a, const float& b) { return b < a ? b : a; }
 
 // Descriptive name: the age a strip goes at.
 static const float kStripLife = 0.9949894f;
@@ -645,10 +645,17 @@ void cSnowBursts::update(cBoarder* boarder)
 }
 #endif
 
+#ifdef SKIP_ASM
+// Descriptive name: the texture of one of the four kinds of snow puff.
+static inline int getPuffTexture(cEffectsLoader* loader, int kind)
+{
+    ASSERT(kind >= 0 && kind < 4);
+    return loader->Textures[kind + 24];
+}
+#endif
+
 INCLUDE_ASM("ai/boarderrender", render__11cSnowBursts);
 #ifdef SKIP_ASM
-// 96.4%: differing rows checked against the assembly; retail keeps a second copy of the address of D_00295E90 for
-// the loop.
 // Draws the snow thrown up: fading in over its first fifth of a second, growing and fading out after.
 void cSnowBursts::render()
 {
@@ -659,8 +666,7 @@ void cSnowBursts::render()
     D_00295E90.SetAlphaSort(2, 0);
     for (int i = 0; i < NumBursts; i++) {
         tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
-        int texture = particle.Unknown44 + 24;
-        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
+        D_00295E90.BoarderRenderSetTexture(getPuffTexture(D_002852F8.getGame()->EffectsLoader, particle.Unknown44), 1);
         float size;
         if (particle.Unknown40 < 0.2f) {
             particle.Unknown20.Values[0] = particle.Unknown40 * particle.Unknown48 / 0.2f;
@@ -766,7 +772,6 @@ void cSnowPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 #ifdef SKIP_ASM
-// 93.4%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the first ring's particles.
 void cSnowPuffs::render()
 {
@@ -779,9 +784,7 @@ void cSnowPuffs::render()
         if (particle.Unknown00 > particle.Unknown5C) {
             continue;
         }
-        ASSERT((unsigned)particle.Unknown40 < 4);
-        int texture = particle.Unknown40 + 24;
-        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
+        D_00295E90.BoarderRenderSetTexture(getPuffTexture(D_002852F8.getGame()->EffectsLoader, particle.Unknown40), 1);
         float size = maxFloat(particle.Unknown64 / particle.Unknown5C * particle.Unknown00, particle.Unknown60);
         if (particle.Unknown00 < particle.Unknown58) {
             particle.Unknown48.Values[0] = particle.Unknown44 * particle.Unknown00 / particle.Unknown58;
@@ -887,7 +890,6 @@ void cPowderPuffs::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__12cPowderPuffs);
 #ifdef SKIP_ASM
-// 95.2%: differing rows checked against the assembly; registers and the loop's addresses.
 // Draws the sixth ring's particles.
 void cPowderPuffs::render()
 {
@@ -900,9 +902,7 @@ void cPowderPuffs::render()
         if (particle.Unknown00 > particle.Unknown28) {
             continue;
         }
-        ASSERT((unsigned)particle.Unknown1C < 4);
-        int texture = particle.Unknown1C + 24;
-        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[texture], 1);
+        D_00295E90.BoarderRenderSetTexture(getPuffTexture(D_002852F8.getGame()->EffectsLoader, particle.Unknown1C), 1);
         float size = maxFloat(particle.Unknown30 / particle.Unknown28 * particle.Unknown00, particle.Unknown2C);
         if (particle.Unknown00 < particle.Unknown24) {
             Colour.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
@@ -1222,7 +1222,7 @@ static inline int particleTexture(int index)
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoardEmittersP8cBoarder);
 #ifdef SKIP_ASM
-// 90.2%: differing rows checked against the assembly; the matrix's rows are read off the rider and not through a
+// 91.4%: differing rows checked against the assembly; the matrix's rows are read off the rider and not through a
 // pointer to it, and the float registers differ.
 // Steps the emitters, then throws a new one behind the board: powder on snow, a trail in the air, chips on a rail, and
 // sparks on the hard surfaces.
@@ -1232,6 +1232,12 @@ void cBoardEmitters::update(cBoarder* boarder)
         Emitters[(OldestEmitter + i) % kMaxEmitters].Unknown000.step(1.0f / 60.0f);
     }
 
+    const t4Matrix* matrix = &boarder->BoardMatrix; // the board's frame
+    t4Vector forward = rowOf(*matrix, 1);
+    t4Vector up = rowOf(*matrix, 2);
+    t4Vector side = rowOf(*matrix, 0);
+    t4Vector throwing(0.0f, 0.0f, 0.0f, 0.0f); // the emitter's velocity
+    float rate = 0.0f; // particles a second
     int blend = GM_BLEND_ADD;
     float upSpeed = 400.0f;   // the spread of the velocities along the board's up,
     int texture = 0;
@@ -1244,12 +1250,6 @@ void cBoardEmitters::update(cBoarder* boarder)
     float opacity = 0.25f;
     float grey = 0.7f;  // how far the colour goes to grey
     float lighten = 0.2f; // and how much is added to it
-    const t4Matrix* matrix = &boarder->BoardMatrix; // the board's frame
-    t4Vector forward = rowOf(*matrix, 1);
-    t4Vector up = rowOf(*matrix, 2);
-    t4Vector side = rowOf(*matrix, 0);
-    t4Vector throwing(0.0f, 0.0f, 0.0f, 0.0f); // the emitter's velocity
-    float rate = 0.0f; // particles a second
 
     if (boarder->MotionState == MS_Ground && boarder->HitType != tUnknown2E0_2) {
         throwing = boarder->Velocity;
