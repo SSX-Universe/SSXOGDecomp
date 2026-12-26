@@ -1779,27 +1779,29 @@ void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-// 93.40%: checked against the assembly; the behaviour is the same; registers, the stack layout and where the colour
-// products are computed differ.
+// 98.94%: agrees with retail when run (77 trials, all covered); the registers of the matrix and colour copies differ.
 // Draws a textured strip given as vertices of the menus: projects them, then clips and sends them as
 // DrawClippedStrip does for a list of indices.
+static inline void setColour(tVertexColour& colour, float r, float g, float b, float a)
+{
+    colour.R = r;
+    colour.G = g;
+    colour.B = b;
+    colour.A = a;
+}
 void cPS2GraphicsMan::DrawMenuStrip(int count, const tBxVertex* vertices)
 {
-    tClipVertex* vertex = Vertices;
-    int indices[500];
     ASSERT(count < 500);
+    tClipVertex* vertex = Vertices;
     NumVertices = count;
-    computeNetMatrix();
     int i = 0;
+    int indices[500];
+    computeNetMatrix();
     while (count-- != 0) {
         vertex->Position = ScreenNetMatrix.matrix() * vertices->Position;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour colour;
-        // the word at 0x1C goes first (tBxVertex's names of the four may be one out)
-        colour.R = static_cast<float>(vertices->A) * (1.0f / 128.0f);
-        colour.G = static_cast<float>(vertices->R) * (1.0f / 128.0f);
-        colour.B = static_cast<float>(vertices->G) * (1.0f / 128.0f);
-        colour.A = static_cast<float>(vertices->B) * (1.0f / 128.0f);
+        setColour(colour, static_cast<float>(vertices->A) * (1.0f / 128.0f), static_cast<float>(vertices->R) * (1.0f / 128.0f), static_cast<float>(vertices->G) * (1.0f / 128.0f), static_cast<float>(vertices->B) * (1.0f / 128.0f));
         vertex->Colour = colour;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();

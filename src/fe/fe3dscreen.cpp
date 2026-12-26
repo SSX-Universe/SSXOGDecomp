@@ -538,7 +538,12 @@ void cFE3DScreen::draw(cFont* font)
 
 INCLUDE_ASM("fe/fe3dscreen", drawHelpColumn__11cFE3DScreenPCiiiiiffi);
 #ifdef SKIP_ASM
-// 93.89%: checked against the assembly; the behaviour is the same; registers, and how the dimmed colour is stored
+// Descriptive name: whether a help group's id isn't the screen's choice.
+static inline int isOtherHelpChoice(const int* id, cFE3DScreen* screen)
+{
+    return *id != screen->getHelpChoice();
+}
+
 // Draws one column of a screen's help text. The list has text ids and, below zero, commands (the text's scale, its
 // alignment, and whether the group of items that follows is left out), each group ending in -999, and another -999
 // after the last.
@@ -551,28 +556,30 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
     cUnknown19AA08 box;
     int i = 0;
     int raised = 0;
+    int skip;
     box.init();
     box.setFont(&UnknownB3C->Unknown400);
     box.setRect(x, y, width, height);
     box.setScale(scale, lineHeight);
     if (dim) {
         tARGB colour;
-        colour.A = 0.3f;
-        colour.R = 1.0f;
-        colour.G = 1.0f;
-        colour.B = 1.0f;
+        tARGB& c = colour;
+        c.A = 0.3f;
+        c.R = 1.0f;
+        c.G = 1.0f;
+        c.B = 1.0f;
         box.TextColour = colour;
     }
     while (list[i] != -999) {
-        int skip = 0;
+        skip = 0;
         switch (list[i]) {
         case -2:
             i++;
             if (list[i] != -999) {
-                float size = list[i] * (1.0f / 256.0f);
+                scale = list[i] * (1.0f / 256.0f);
                 i++;
                 if (list[i] != -999) {
-                    box.setScale(size, list[i] * (1.0f / 256.0f));
+                    box.setScale(scale, list[i] * (1.0f / 256.0f));
                 }
             }
             break;
@@ -618,8 +625,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             break;
         case -11: {
             i++;
-            int current = getHelpChoice();
-            skip = list[i] != current;
+            skip = isOtherHelpChoice(&list[i], this);
             break;
         }
         default:
