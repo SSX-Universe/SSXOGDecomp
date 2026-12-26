@@ -1203,9 +1203,12 @@ extern "C" int func_00138508(void* object, int clip)
 
 INCLUDE_ASM("ai/ridermetrix", func_00138540);
 #ifdef SKIP_ASM
-// 96.0%: checked against the assembly; the behaviour is the same; the loop's pointer and registers differ and
-// retail keeps the bit arrays' addresses. The list is done[0] the index into kRiderTrickIndex, done[1..2] and done[3..4]
-// two sets of bits.
+// Descriptive names: a rider's list of tricks on a track: which one (an index into kRiderTrickIndex) and two sets of bits.
+struct tTickLists {
+    int List;
+    int Goals[2];
+    int Ticked[2];
+};
 // Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
 void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
 {
@@ -1225,9 +1228,8 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if ((name.Word1 & 0x7000000) == 0x1000000) {
         bits->reps = 0;
     }
-    cReplay* replay = D_002852F8.getGame()->Replay;
     cBoarder* rider = scoring->Rider;
-    if (replay && replay->isPlayback()) {
+    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback()) {
         return;
     }
     if (D_002852F8.getGame()->LessonMan) {
@@ -1237,11 +1239,11 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (player < 0) {
         return;
     }
-    int* done = gGameData.getTrickBook(player);
+    tTickLists* done = reinterpret_cast<tTickLists*>(gGameData.getTrickBook(player));
     int* done2 = gGameData.getNewTricks(
         reinterpret_cast<const tScoringRiderEntry*>(scoring->Rider->Entry)->Unknown54);
     int found = -1;
-    for (int i = kRiderTrickIndex[done[0]] * 50; i < kRiderTrickIndex[done[0]] * 50 + 50; i++) {
+    for (int i = kRiderTrickIndex[done->List] * 50; i < (kRiderTrickIndex[done->List] + 1) * 50; i++) {
         if (name.Word0 == kTrickBooks[i].Word0 && name.Word1 == kTrickBooks[i].Word1) {
             found = i % 50;
             break;
@@ -1254,14 +1256,13 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (high) {
         found -= 30;
     }
-    int* ticked = done + 3;
-    if ((ticked[high] >> found) & 1) {
+    if ((done->Ticked[high] >> found) & 1) {
         return;
     }
-    if (((done + 1)[high] >> found) & 1) {
+    if ((done->Goals[high] >> found) & 1) {
         return;
     }
-    ticked[high] |= 1 << found;
+    done->Ticked[high] |= 1 << found;
     done2[high] |= 1 << found;
     gpBXAudio->PlayTrickGoalSound();
 }

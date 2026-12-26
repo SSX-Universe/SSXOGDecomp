@@ -87,14 +87,15 @@ extern "C" int* func_0021B4E0(tCourseTables* tables, int index)
 
 INCLUDE_ASM("_Unknown/tu_0021B428", setupCourseTables);
 #ifdef SKIP_ASM
-// 96%: register use differs
 // Finds the tables that follow the header; a table with nothing in it is left null.
 extern "C" void setupCourseTables(tCourseTables* tables, int cells)
 {
+    int offset = 0x30;
     tables->Cells = reinterpret_cast<char*>(tables->Header) + 0x30;
-    tables->Words = reinterpret_cast<int*>(tables->Cells + cells * 0x30);
-    tables->Instances = reinterpret_cast<char*>(tables->Header)
-                        + ((cells * 0x30 + tables->Header->Words * 4 + 0x3F) & ~0xF);
+    tables->Words = reinterpret_cast<int*>(tables->Cells + cells * offset);
+    offset = cells * 0x30 + tables->Header->Words * 4;
+    offset = (offset + 0x3F) & ~0xF;
+    tables->Instances = reinterpret_cast<char*>(tables->Header) + offset;
     tables->Patches = tables->Instances + tables->Header->Instances * 0x110;
     tables->Unknown1C = tables->Patches + tables->Header->Patches * 0x1C0;
     tables->Unknown14 = tables->Unknown1C + tables->Header->Unknown2A * 0x80;
