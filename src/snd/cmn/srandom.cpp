@@ -105,44 +105,44 @@ extern "C" void SNDI_mixervoicedone(int voice)
 
 INCLUDE_ASM("snd/cmn/srandom", SNDPLATFORM_outputcaps);
 #ifdef SKIP_ASM
-// 99.2%: three constants get other registers. The stores are in the order that comes closest (found by search).
+// The order of the stores is worked out from the registers of the constants.
 // Fills in what the PS2 can do and the default settings.
 extern "C" int SNDPLATFORM_outputcaps(void)
 {
     unsigned char* g = reinterpret_cast<unsigned char*>(&sndgs);
     SNDPLATSETTINGS* s = platsettings();
-    s->minchannels = 1;
-    s->maxswvoices = 32;
-    s->maxrate = 48000;
-    s->minrate = 24000;
-    s->numrendermodes = 4;
-    s->rendermode[0] = 40;
-    s->Unknown09 = 0;
-    s->rendermode[2] = 72;
-    s->maxchannels = 2;
     s->maxhwvoices = 48;
+    s->maxswvoices = 32;
+    s->minrate = 24000;
+    s->maxrate = 48000;
+    s->minchannels = 1;
+    s->Unknown09 = 0;
+    s->maxchannels = 2;
+    s->numrendermodes = 4;
+    s->rendermode[2] = 72;
+    s->rendermode[0] = 40;
     s->rendermode[1] = 36;
     s->rendermode[3] = 68;
     s->numoutputs = 2;
-    s->hwvoices = 48;
+    s->outputflags[0] = 40;
     s->swvoices = 8;
     s->outputflags[1] = 36;
-    s->outputchannels = 2;
     s->Unknown2D = 0;
+    s->Unknown27 = 0;
+    s->hwvoices = 48;
+    s->outputchannels = 2;
     s->speaker[4] = 0x4000;
     s->speaker[5] = 0xC000;
-    s->loadmodules = 1;
-    s->outputrate = 48000;
-    s->outputflags[0] = 40;
-    s->Unknown27 = 0;
-    s->speaker[2] = 0;
     s->speaker[7] = 0x8000;
-    s->modulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
-    s->speaker[8] = 0x2000;
-    s->speaker[6] = 0;
+    int eighth = 0x2000; // made before the tenth, stored after it: retail has them in this order
     s->speaker[10] = 0xA000;
-    s->speaker[11] = 0xE000;
-    s->speaker[9] = 0xE000;
+    s->speaker[8] = eighth;
+    s->outputrate = 48000;
+    s->speaker[2] = 0;
+    s->loadmodules = 1;
+    s->modulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
+    s->speaker[6] = 0;
+    s->speaker[9] = s->speaker[11] = 0xE000;
     return 0;
 }
 #endif
