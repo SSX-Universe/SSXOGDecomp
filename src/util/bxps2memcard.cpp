@@ -73,11 +73,6 @@ int ASYNCFILE_getstatus(int handle);
 
 short asciiToShiftJIS(unsigned char c);
 
-// Descriptive name; the larger of two ints (an inline function in retail too: its argument is a call).
-inline int maxInt(int a, int b)
-{
-    return a >= b ? a : b;
-}
 unsigned char shiftJISToAscii(int code);
 #endif
 
@@ -844,8 +839,6 @@ bool cPS2MemCard::CardChanged(int device)
 
 INCLUDE_ASM("util/bxps2memcard", GetStatus__11cPS2MemCardiPUs);
 #ifdef SKIP_ASM
-// 95.5%: checked against the assembly; the behaviour is the same; before the last call, the move of the format's
-// address and the conditional move swap places.
 // The card's state as a text: nothing while it is being checked, the free space when all is well.
 void cPS2MemCard::GetStatus(int device, unsigned short* text)
 {
@@ -870,7 +863,7 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
         copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8C));
         break;
     case 0: {
-        USTR_asciisprintf(text, "(%d KB Free)", maxInt(GetFreeSpace(device), 0));
+        USTR_asciisprintf(text, "(%d KB Free)", GetFreeSpace(device) >? 0); // the maximum (a g++ operator)
         break;
     }
     default:
