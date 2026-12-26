@@ -3509,23 +3509,23 @@ cHighlight* cHighlightPlaylist::getCurrent()
 
 INCLUDE_ASM("replay/replay", getStartTick__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-// 85.0%: checked against the assembly; registers only
 // The tick the current slot's frame starts at.
 unsigned int cHighlightPlaylist::getStartTick()
 {
     cHighlight* slot = Slots[Current];
+    ASSERT(slot);
+    ASSERT(slot->Frame);
     return slot->Frame->FrameStartTick;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", getEndTick__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-// 89.0%: checked against the assembly; registers only
 // The tick the current slot ends at.
 unsigned int cHighlightPlaylist::getEndTick()
 {
-    ASSERT(this);
     cHighlight* slot = Slots[Current];
+    ASSERT(slot);
     ASSERT(slot->Frame);
     return slot->Frame->FrameStartTick + slot->Unknown04;
 }
@@ -3533,10 +3533,11 @@ unsigned int cHighlightPlaylist::getEndTick()
 
 INCLUDE_ASM("replay/replay", next__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-// 68.12%: the two returns are laid out the other way round
 int cHighlightPlaylist::next()
 {
-    ASSERT(Slots[Current]->Frame);
+    cHighlight* slot = Slots[Current];
+    ASSERT(slot);
+    ASSERT(slot->Frame);
     if (Current >= Count - 1) {
         return 0;
     }

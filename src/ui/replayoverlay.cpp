@@ -1781,10 +1781,11 @@ void tUnknownView::ReplaySetViewportWindow(float x, float y, float w, float h)
 
 INCLUDE_ASM("ui/replayoverlay", getInput__14cReplayOverlay);
 #ifdef SKIP_ASM
-// 83.6%: checked against the assembly; retail keeps the pad in $a0 where this uses $v1
 int cReplayOverlay::getInput()
 {
-    return reinterpret_cast<tUnknownPad*>(gOverlayInputPad)->takePressed();
+    tUnknownPad* pad = reinterpret_cast<tUnknownPad*>(gOverlayInputPad);
+    ASSERT(pad);
+    return pad->takePressed();
 }
 #endif
 
