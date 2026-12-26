@@ -1715,21 +1715,34 @@ extern "C" void SetRankingBits(int* flags, int surface, int kind)
 
 INCLUDE_ASM("sound/bxspeech", SayRankingChange__8cBXAudioP8cBoarderii);
 #ifdef SKIP_ASM
+// Descriptive names (inlines of the original: each looks the game up again and asserts it): the number of views and the
+// rider a view follows.
+static inline int getNumViews()
+{
+    cGame* game = D_002852F8.getGame();
+    ASSERT(game);
+    return game->NumViews;
+}
+static inline cBoarder* getViewedRider(int view)
+{
+    cGame* game = D_002852F8.getGame();
+    cBoarder* rider = game->Views[view].Boarder;
+    ASSERT(game);
+    return rider;
+}
 void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
 {
-    cReplay* replay = getReplay();
-    ASSERT(replay);
-    if (replay == 0 || replay->AutoReplay == 0) {
+    if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
         cGame* game = D_002852F8.getGame();
         if (game->AI->getNumRiders() >= 2 && rider->Driver == 1) {
+            // The two terms matter: the join of their branches makes the compiler look the game up again.
+            ASSERT(rider && rider->Driver);
             int flags;
             int player = 0;
-            cGame* views = D_002852F8.getGame();
-            
-            if (views->NumViews >= 2) {
-                if (views->Views[0].Boarder == rider) {
+            if (getNumViews() >= 2) {
+                if (getViewedRider(0) == rider) {
                     player = 1;
-                } else if (views->Views[1].Boarder == rider) {
+                } else if (getViewedRider(1) == rider) {
                     player = 2;
                 }
             }
