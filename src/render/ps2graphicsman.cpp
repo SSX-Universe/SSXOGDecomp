@@ -24,9 +24,9 @@ void func_00264310(int channel, int id);
 void TerminateThread(int thread);
 void DeleteThread(int thread);
 void DeleteSema(int semaphore);
-void func_00264600(int semaphore);
+int func_00264600(int semaphore);
 void BuildFlarePacket(class cPS2GraphicsMan* graphics);
-void WaitSema(int semaphore);
+int WaitSema(int semaphore);
 void func_002456B8(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
 int sprintf(char* out, const char* format, ...);
 void func_00243A00(short resetMode, short interlace, short outputMode, short fieldMode); // sceGsResetGraph
@@ -191,8 +191,8 @@ void cPS2GraphicsMan::Init()
     }
 
     KickState = 0;
-    VifBufState[0] = 0;
-    VifBufState[1] = 0;
+    VifBufState[0] = VIFBUF_FREE;
+    VifBufState[1] = VIFBUF_FREE;
     ActiveVifBuf = -1;
     ReadyVifBuf = 1;
     MinFlipWait = 1;
@@ -564,9 +564,9 @@ INCLUDE_ASM("render/ps2graphicsman", IsFrameReady__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 int cPS2GraphicsMan::IsFrameReady()
 {
-    if (VifBufState[CurrentVifBuf] == 0 || VifBufState[CurrentVifBuf] == 1) {
-        if (VifBufState[CurrentVifBuf] == 0) {
-            VifBufState[CurrentVifBuf] = 1;
+    if (VifBufState[CurrentVifBuf] == VIFBUF_FREE || VifBufState[CurrentVifBuf] == VIFBUF_FILLING) {
+        if (VifBufState[CurrentVifBuf] == VIFBUF_FREE) {
+            VifBufState[CurrentVifBuf] = VIFBUF_FILLING;
         }
         return 1;
     }
@@ -597,16 +597,16 @@ int cPS2GraphicsMan::RunDmaKickThread()
         WaitSema(SemaId);
         WaitSema(FrameSemaId);
         if (KickState == 5) {
-            ASSERT(VifBufState[ActiveVifBuf] == 3);
-            VifBufState[ActiveVifBuf] = 0;
+            ASSERT(VifBufState[ActiveVifBuf] == VIFBUF_SENDING);
+            VifBufState[ActiveVifBuf] = VIFBUF_FREE;
             KickState = 0;
             FlipDisplayBuffers(1, 0);
         }
-        if (KickState == 0 && VifBufState[ReadyVifBuf] == 2) {
+        if (KickState == 0 && VifBufState[ReadyVifBuf] == VIFBUF_READY) {
             ASSERT(ActiveVifBuf != ReadyVifBuf);
-            ASSERT(ActiveVifBuf < 0 || VifBufState[ActiveVifBuf] != 2);
+            ASSERT(ActiveVifBuf < 0 || VifBufState[ActiveVifBuf] != VIFBUF_READY);
             ActiveVifBuf = ReadyVifBuf;
-            VifBufState[ActiveVifBuf] = 3;
+            VifBufState[ActiveVifBuf] = VIFBUF_SENDING;
             KickState = 1;
             FlushCache(0);
             *D1_TADR = reinterpret_cast<int>(ReadyVifChain);
@@ -626,7 +626,6 @@ int cPS2GraphicsMan::RunDmaKickThread()
 
 INCLUDE_ASM("render/ps2graphicsman", FlipDisplayBuffers__15cPS2GraphicsManii);
 #ifdef SKIP_ASM
-// 95.7%: the order in which the packets' fields are combined
 // SSX Tricky's FlipDisplayBuffers, without its TV format bars.
 void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
 {
@@ -655,8 +654,9 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     }
 
     // PMODE: EN1, MMOD, ALP 0xFF
-    *GS_PMODE =
-        static_cast<unsigned long>(static_cast<unsigned int>(enable1)) | (1UL << 5) | (0xFFUL << 8);
+    unsigned long mode = static_cast<unsigned long>(static_cast<unsigned int>(enable1));
+    mode |= (1UL << 5) | (0xFFUL << 8);
+    *GS_PMODE = mode;
     // SMODE2: INT, FFMD
     *GS_SMODE2 =
         static_cast<unsigned long>(Interlace) | (static_cast<unsigned long>(FieldMode) << 1);
@@ -671,8 +671,9 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     } else {
         fieldScale = 1;
     }
+    short* pal = func_00243B40();
     *GS_DISPLAY1 =
-        static_cast<unsigned long>(*func_00243B40() ? 0x32291 : 0x19291) | (static_cast<unsigned long>(static_cast<unsigned int>(DisplayMagH)) << 23) |
+        static_cast<unsigned long>(*pal ? 0x32291 : 0x19291) | (static_cast<unsigned long>(static_cast<unsigned int>(DisplayMagH)) << 23) |
         (static_cast<unsigned long>(static_cast<unsigned int>(DisplayMagV)) << 27) | (2560UL << 32) |
         (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) - 1) * fieldScale) << 44);
     *GS_BGCOLOR = 0;
@@ -710,12 +711,10 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
         int blend = RGBAScale[3] != 0x80;
         p[22] = (static_cast<unsigned long>(blend) << 6) | 0x11E;
         p += 23;
-        *p++ = static_cast<unsigned long>(EA::Math::floatToInt(static_cast<float>(RGBAScale[0]) * FilterBrightness)) |
-               (static_cast<unsigned long>(EA::Math::floatToInt(static_cast<float>(RGBAScale[1]) * FilterBrightness))
-                << 8) |
-               (static_cast<unsigned long>(EA::Math::floatToInt(static_cast<float>(RGBAScale[2]) * FilterBrightness))
-                << 16) |
-               (static_cast<unsigned long>(RGBAScale[3]) << 24) | (static_cast<unsigned long>(0x3F800000) << 32);
+        *p++ = SCE_GS_SET_RGBAQ(EA::Math::floatToInt(static_cast<float>(RGBAScale[0]) * FilterBrightness),
+                                EA::Math::floatToInt(static_cast<float>(RGBAScale[1]) * FilterBrightness),
+                                EA::Math::floatToInt(static_cast<float>(RGBAScale[2]) * FilterBrightness),
+                                RGBAScale[3], static_cast<unsigned int>(floatBits(1.0f)));
         *p++ = 8UL << 16;
         *p++ = static_cast<unsigned long>((-(static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x7FF8) |
                (static_cast<unsigned long>((-(static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FF8) << 16) | (0x8000UL << 32);
@@ -1009,8 +1008,6 @@ void cPS2GraphicsMan::UploadImageRows(int src, int dbp, int w, int height, int d
 
 INCLUDE_ASM("render/ps2graphicsman", DrawFrame__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 96.79%: checked against the assembly; the behaviour is the same; loads are in another order, and ours loads this+8
-// once more (the assertion).
 // Ends the frame: closes the packet, waits for the other buffer and swaps them.
 void cPS2GraphicsMan::DrawFrame()
 {
@@ -1021,8 +1018,7 @@ void cPS2GraphicsMan::DrawFrame()
     WaitSema(FrameSemaId);
     ReadyVifBuf = CurrentVifBuf;
     ReadyVifChain = start;
-    VifBufState[ReadyVifBuf] = 2;
-    ASSERT(mDrawStateMan);
+    VifBufState[ReadyVifBuf] = VIFBUF_READY;
     func_00264600(FrameSemaId);
     func_00264600(SemaId);
     CurrentVifBuf = CurrentVifBuf == 0;
@@ -1739,14 +1735,13 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
 
 INCLUDE_ASM("render/ps2graphicsman", RenderPointStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-// 98.60%: retail loads the game before the address of the draw state
 void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
     D_002913B0.SetVu1Program(5, 0);
     if (!TextureSet) {
-        D_00295E90.BoarderRenderSetTexture(
-            D_002852F8.getGame()->EffectsLoader->Textures[29], 1);
+        ASSERT(D_002852F8.getGame());
+        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[29], 1);
     }
     int continued = 0;
     int offset = 0;

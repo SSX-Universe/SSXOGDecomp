@@ -204,7 +204,7 @@ struct tDrawStateNode {
     /* 0x50 */ int SortKey;
     /* 0x54 */ unsigned long* ChainStart; // the draw call list's start
     /* 0x58 */ unsigned long* ChainEnd; // and its last tag
-    /* 0x5C */ int Unknown5C;
+    /* 0x5C */ tBool Unknown5C;
     /* 0x60 */ tDrawStateNode* Unknown60;
     /* 0x64 */ tDrawStateNode* Next; // the next draw state of its texture pair
 };
@@ -259,7 +259,7 @@ public:
     /* 0xD070 */ int CurrentTextureB;
     /* 0xD074 */ bool CurrentTexStateValid;
     /* 0xD078 */ tTexStateNode* CurrentTexState;
-    /* 0xD07C */ bool CurrentStateValid; // 0 once Current has changed
+    /* 0xD07C */ tBool CurrentStateValid; // 0 once Current has changed
     /* 0xD080 */ tDrawStateNode* CurrentDrawState;
     /* 0xD084 */ int CurrentUnknown1C;
     /* 0xD088 */ int CurrentUnknown20;

@@ -1142,7 +1142,6 @@ void cReplayControlOverlay::endTimelineView()
 
 INCLUDE_ASM("ui/replayoverlay", drawShortHelp__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 98.8%: checked against the assembly; registers and the order of the first stores
 // The short list of the buttons, without the replay's controls.
 void cReplayControlOverlay::drawShortHelp()
 {
@@ -1155,6 +1154,7 @@ void cReplayControlOverlay::drawShortHelp()
         textColour = tARGB(0.2f, 0.8f, 0.8f, 0.8f);
     }
     float textX0 = 20.0f;
+    float textX1 = 190.0f;
     float textX2 = 420.0f;
     float pictureX0 = 130.0f;
     float pictureX1 = 345.0f;
@@ -1197,8 +1197,8 @@ void cReplayControlOverlay::drawShortHelp()
     D_00295E90.SetDrawLayer(0xD);
     MessageFont->textShadowed(textX0, y0, appText(0xC7));
     MessageFont->textShadowed(textX0, y1, appText(0xC0));
-    MessageFont->textShadowed(190.0f, y0, appText(0xBF));
-    MessageFont->textShadowed(190.0f, y1, appText(0xC3));
+    MessageFont->textShadowed(textX1, y0, appText(0xBF));
+    MessageFont->textShadowed(textX1, y1, appText(0xC3));
     MessageFont->textShadowed(textX2, y0, appText(0xBE));
     MessageFont->textShadowed(textX2, y1, appText(0xBD));
     const char* start = D_002C5398;

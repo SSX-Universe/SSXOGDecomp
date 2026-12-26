@@ -432,6 +432,14 @@ struct tFlareSun {
     t4Vector GlareSkew;
 };
 
+// The state of a packet buffer (SSX Tricky's declaration, whose names are descriptive).
+enum eVifBufState {
+    VIFBUF_FREE = 0,
+    VIFBUF_FILLING = 1,
+    VIFBUF_READY = 2,  // queued for the render thread
+    VIFBUF_SENDING = 3 // its DMA is running
+};
+
 // The PS2 graphics manager (SSX Tricky's and SSX 3's cPS2GraphicsMan). This game's has no virtual table and no base
 // class: the viewport and matrix stacks and the forwarding that are in Tricky's class are in a second object here
 // (cUnknown295E90, render/unknown295e90.h), which calls this one. There is one, D_002913B0, defined in
@@ -676,7 +684,7 @@ public:
     /* 0x0278 */ int FrameBufferPage;
     /* 0x027C */ int DisplayBufferPage;
     /* 0x0280 */ volatile int KickState; // the kick thread's state
-    /* 0x0284 */ volatile int VifBufState[2]; // the two DMA buffers' states
+    /* 0x0284 */ volatile eVifBufState VifBufState[2]; // the two DMA buffers' states
     /* 0x028C */ volatile int ActiveVifBuf; // the buffer being sent
     /* 0x0290 */ volatile int ReadyVifBuf; // the buffer queued next
     /* 0x0294 */ unsigned long* volatile ReadyVifChain; // its packet chain

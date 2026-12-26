@@ -157,6 +157,12 @@ class cWorldConf {
 public:
     void func_00257DC0();
     void func_00259028(); // empty
+    // Descriptive name.
+    cCourseConf* getConfig(int course)
+    {
+        ASSERT(static_cast<unsigned int>(course) < 11);
+        return &Configs[course];
+    }
 
     /* 0x000 */ cCourseConf Configs[11]; // descriptive name: one per course
 };

@@ -256,7 +256,7 @@ cReplayFrame* cReplay::saveFrame(int insert, int ticks, int arg)
         }
         saveFrame(frame, insert, ticks);
         if (insert) {
-            frame->HoldCount = 1;
+            frame->HoldCount = kTrue;
         }
         D_002852F8.getGame()->OverlapMan->sortEdges();
         D_002852F8.getGame()->OverlapMan->sortPairs();
@@ -2278,7 +2278,7 @@ void cReplayFrame::resetFrame()
 {
     FrameStartTick = 0;
     clear();
-    HoldCount = 0;
+    HoldCount = kFalse;
 }
 #endif
 
@@ -2303,7 +2303,7 @@ bool cReplayFrame::loadFrame(char** d)
     ASSERT(save.Marker == 0x11111113);
     loadBlock(d, src + 0xC);
     FrameStartTick = save.Tick;
-    HoldCount = save.HoldCount;
+    HoldCount = static_cast<tBool>(save.HoldCount);
     return true;
 }
 #endif
@@ -2936,7 +2936,6 @@ void cReplay::writeFramesStart()
 
 INCLUDE_ASM("replay/replay", writeFrames__7cReplay);
 #ifdef SKIP_ASM
-// 95.94%: retail loads HoldCount before the block and the tick
 // Gives the writer the next piece of the frames: a block of the current frame, or the next frame's header.
 void cReplay::writeFrames()
 {
@@ -2952,8 +2951,8 @@ void cReplay::writeFrames()
         save->Marker = 0x11111113;
         save->Tick = WriteFrame->FrameStartTick;
         save->Data.Marker = 0x11111111;
-        save->HoldCount = WriteFrame->HoldCount;
         save->Data.Size = WriteFrame->Size;
+        save->HoldCount = WriteFrame->HoldCount;
         int count = 0;
         for (tReplayFrameBlock* block = WriteFrame->Block; block; block = block->Next) {
             count++;
