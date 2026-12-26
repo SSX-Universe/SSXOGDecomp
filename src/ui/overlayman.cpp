@@ -3338,10 +3338,10 @@ void cRaceResultsOverlay::renderBack()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", drawRiderName__19cRaceResultsOverlayP13tResultsRideriffff);
+INCLUDE_ASM("ui/overlayman", drawRiderName__19cRaceResultsOverlayP13tResultsRiderffffi);
 #ifdef SKIP_ASM
 // Draws a rider's name under a heading, in a box: align 0 left, 1 centred on x, otherwise right.
-void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, int align, float x, float y, float width, float height)
+void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, float x, float y, float width, float height, int align)
 {
     cUnknown19AA08 text;
     const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x32);
@@ -3390,8 +3390,6 @@ void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, int align, float x
 
 INCLUDE_ASM("ui/overlayman", renderFront__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 89.1%: checked against the assembly; the same size; the float arguments of the two calls are loaded in another
-// order
 // Draws the race results: the card's dialogue, or the result screen with the riders' names and the event's title.
 void cRaceResultsOverlay::renderFront()
 {
@@ -3403,14 +3401,14 @@ void cRaceResultsOverlay::renderFront()
         return;
     }
     cResultsOverlay::renderFront();
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = D_002852F8.getGame()->MenuFont;
+    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     if (ShowsRiderNames) {
         if (D_0027B810[0] == 1) {
-            drawRiderName(gResultsRiders, 1, 320.0f, 320.0f, 400.0f, 90.0f);
+            drawRiderName(gResultsRiders, 320.0f, 320.0f, 400.0f, 90.0f, 1);
         } else {
-            drawRiderName(gResultsRiders, 2, 135.0f, 355.0f, 160.0f, 90.0f);
-            drawRiderName(gResultsRiders + 1, 0, 325.0f, 355.0f, 160.0f, 90.0f);
+            drawRiderName(gResultsRiders, 135.0f, 355.0f, 160.0f, 90.0f, 2);
+            drawRiderName(gResultsRiders + 1, 325.0f, 355.0f, 160.0f, 90.0f, 0);
         }
     }
     if (Message[0]) {
