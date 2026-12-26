@@ -1011,6 +1011,7 @@ void cBoarderSequence::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", reset__16cBoarderSequence);
 #ifdef SKIP_ASM
+// Back to an empty sequence, without clips, rules or links.
 void cBoarderSequence::reset()
 {
     FadeSpeed = 0.0f;

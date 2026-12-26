@@ -12,6 +12,7 @@
 
 // The game's settings object (see sound/bxaudio.cpp).
 #include "main/gametable.h"
+#include "path/pathsys.h"
 
 // The event functions take their values by address, as generated C code does; they keep C names here.
 extern "C" {
@@ -37,6 +38,7 @@ static inline cReplay* getReplay()
 
 INCLUDE_ASM("sound/speechintros", addRoundIntroEvent);
 #ifdef SKIP_ASM
+// The announcer's introduction of a round: bits for the course, the pair of rounds and the round.
 void addRoundIntroEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
@@ -61,6 +63,8 @@ void addTrackIntroEvent(int* p0)
 
 INCLUDE_ASM("sound/speechintros", addEventIntroEvent);
 #ifdef SKIP_ASM
+// The announcer's introduction of a venue: bits for the course and the pair of rounds, and a set of bits that also
+// goes by the course.
 void addEventIntroEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
@@ -74,6 +78,7 @@ void addEventIntroEvent(int* p0, int* p1, int* p2)
 
 INCLUDE_ASM("sound/speechintros", func_001F2BD0);
 #ifdef SKIP_ASM
+// An event of the announcer, 0x4014, with four values; nothing calls it.
 void func_001F2BD0(int* p0, int* p1, int* p2, int* p3)
 {
     tSpeechEvent event;
@@ -88,6 +93,7 @@ void func_001F2BD0(int* p0, int* p1, int* p2, int* p3)
 
 INCLUDE_ASM("sound/speechintros", func_001F2C40);
 #ifdef SKIP_ASM
+// An event of the announcer, 0x4017, with three values; nothing calls it.
 void func_001F2C40(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
@@ -113,6 +119,8 @@ void addSignOffEvent(int* p0, int* p1)
 
 INCLUDE_ASM("sound/speechintros", addPathRemarkEvent);
 #ifdef SKIP_ASM
+// The announcer's remark on how a rider is placed: bits for the course, the kind of place, the rider, a set that is
+// always 2, and bits for the place.
 void addPathRemarkEvent(int* p0, int* p1, int p2, int* p3, int* p4)
 {
     tSpeechEvent event;
@@ -155,6 +163,7 @@ int getTrackSpeechBit(int value)
 
 INCLUDE_ASM("sound/speechintros", SayEventIntro__8cBXAudio);
 #ifdef SKIP_ASM
+// Introduces the venue, in races only.
 void cBXAudio::SayEventIntro()
 {
     switch (gGameData.getMode()) {
@@ -179,37 +188,37 @@ void cBXAudio::SayEventIntro()
             break;
         }
         switch (gGameData.getTrack()) {
-        case 0:
+        case kVenueSnowdream:
             events |= 4;
             break;
-        case 1:
+        case kVenueMesablanca:
             events |= 0x10;
             break;
-        case 2:
+        case kVenueRamstein:
             events |= 8;
             break;
-        case 3:
+        case kVenuePipedream:
             events |= 0x800;
             break;
-        case 4:
+        case kVenueTokyoMegaplex:
             events |= 1;
             break;
-        case 5:
+        case kVenueElysiumAlps:
             events |= 0x20;
             break;
-        case 6:
+        case kVenueAlohaIceJam:
             events |= 0x40;
             break;
-        case 7:
+        case kVenueBigAirDome:
             events |= 0x800;
             break;
-        case 8:
+        case kVenueMerquryCity:
             events |= 2;
             break;
-        case 9:
+        case kVenueUntracked:
             events |= 0x800;
             break;
-        case 10:
+        case kVenueWarmUp:
             events |= 0x200;
             break;
         }
@@ -267,6 +276,7 @@ void cBXAudio::SayRoundIntro()
 
 INCLUDE_ASM("sound/speechintros", SayTrackIntro__8cBXAudio);
 #ifdef SKIP_ASM
+// Announces the start on this course, in races only.
 void cBXAudio::SayTrackIntro()
 {
     switch (gGameData.getMode()) {
@@ -284,6 +294,8 @@ void cBXAudio::SayTrackIntro()
 
 INCLUDE_ASM("sound/speechintros", SayPathRemark__8cBXAudioi);
 #ifdef SKIP_ASM
+// Says how the rider in focus is placed, at a mark on the path or at the finish; not in a replay that runs by itself,
+// nor when he rides alone. There is no bit for the seventh place.
 void cBXAudio::SayPathRemark(int kind)
 {
     if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
@@ -291,13 +303,13 @@ void cBXAudio::SayPathRemark(int kind)
             int tracks = 0;
             int kinds = 0;
             int events = 0;
-            int surfaces = 0;
+            int places = 0;
             tracks |= getTrackSpeechBit(gGameData.getTrack());
             switch (kind) {
-            case 11:
+            case PE_StandingRemark:
                 kinds |= 9;
                 break;
-            case 10:
+            case PE_FinishLine:
                 kinds |= 4;
                 break;
             }
@@ -307,28 +319,28 @@ void cBXAudio::SayPathRemark(int kind)
             const int& ranking = rider->RaceRanking;
             switch (ranking) {
             case 0:
-                surfaces |= 1;
+                places |= 1;
                 break;
             case 1:
-                surfaces |= 2;
+                places |= 2;
                 break;
             case 2:
-                surfaces |= 4;
+                places |= 4;
                 break;
             case 3:
-                surfaces |= 8;
+                places |= 8;
                 break;
             case 4:
-                surfaces |= 0x2000;
+                places |= 0x2000;
                 break;
             case 5:
-                surfaces |= 0x4000;
+                places |= 0x4000;
                 break;
             case 7:
-                surfaces |= 0x10;
+                places |= 0x10;
                 break;
             }
-            addPathRemarkEvent(&tracks, &kinds, character, &events, &surfaces);
+            addPathRemarkEvent(&tracks, &kinds, character, &events, &places);
         }
     }
 }

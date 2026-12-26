@@ -168,6 +168,7 @@ void cSpeechInstance::LoadConfig(int index, const char* section)
 
 INCLUDE_ASM("sound/speechsys", _$_15cSpeechInstance);
 #ifdef SKIP_ASM
+// Frees the banks, the event data and the stream.
 cSpeechInstance::~cSpeechInstance()
 {
     int i;
@@ -185,6 +186,7 @@ cSpeechInstance::~cSpeechInstance()
 
 INCLUDE_ASM("sound/speechsys", IsReady__15cSpeechInstance);
 #ifdef SKIP_ASM
+// Whether a line can be queued: nothing is waiting, or the only one plays and has less than half a second left.
 int cSpeechInstance::IsReady()
 {
     int state = gpSpeechSys->STREAM_Requests(mStream);
@@ -340,6 +342,7 @@ void cSpeechSys::SPEECH_Init()
 
 INCLUDE_ASM("sound/speechsys", SPEECH_Deinit__10cSpeechSys);
 #ifdef SKIP_ASM
+// Deletes both voices and ends the speech library.
 void cSpeechSys::SPEECH_Deinit()
 {
     for (int i = 0; i < 2; i++) {

@@ -313,6 +313,8 @@ int cBXAudio::SFX_Play2D(int Bank, int Patch)
 
 INCLUDE_ASM("sound/bxaudio", GetFocusRider__8cBXAudio);
 #ifdef SKIP_ASM
+// The rider the sound is about: in a playback the one the camera follows, else the first that a view follows, else
+// the first of all.
 cBoarder* cBXAudio::GetFocusRider()
 {
     for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
@@ -1664,6 +1666,7 @@ void cBXAudio::SayRiderWipeout(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxaudio", WorldSound__8cBXAudioP15tInstanceRecordi);
 #ifdef SKIP_ASM
+// Plays a sound of the track's bank where the instance stands, unless it has played it lately.
 void cBXAudio::WorldSound(tInstanceRecord* inst, int sound)
 {
     if (PlayHistoryExists(reinterpret_cast<int>(inst))) {
@@ -1928,6 +1931,7 @@ void cBXAudio::PlayTrickLandedSound()
 
 INCLUDE_ASM("sound/bxaudio", PlayTrickGoalSound__8cBXAudio);
 #ifdef SKIP_ASM
+// Plays the sound three times, a quarter of a second apart.
 void cBXAudio::PlayTrickGoalSound()
 {
     MONITOR_Create(250, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume,
@@ -2681,6 +2685,7 @@ void cBXAudio::SndAssert(int passed, const char* test, const char* file, int lin
 
 INCLUDE_ASM("sound/bxaudio", PrevPreset__8cBXAudio);
 #ifdef SKIP_ASM
+// The preset before this one; before the first comes silence.
 void cBXAudio::PrevPreset()
 {
     if (mPreset == kSoundPreset_All) {

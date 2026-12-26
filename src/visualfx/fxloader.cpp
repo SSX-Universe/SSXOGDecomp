@@ -18,6 +18,7 @@ extern tParticleTexture kParticleTextures[34];
 
 INCLUDE_ASM("visualfx/fxloader", __14cEffectsLoader);
 #ifdef SKIP_ASM
+// Loads the particles' textures from the shape file.
 cEffectsLoader::cEffectsLoader()
 {
     void* file = FILESYNC_loadfileadr("data/textures/particle.ssh", 0x10);

@@ -285,6 +285,8 @@ void cHUDOverlay::onHide(int arg)
 
 INCLUDE_ASM("ui/hudoverlay", findTrackMarkers__11cHUDOverlay);
 #ifdef SKIP_ASM
+// Finds the marks on the bar with the progress: the finish, and the checkpoints and laps from the paths' events. On
+// Tokyo Megaplex each counts for all three laps. Then clears the riders' part of the display.
 void cHUDOverlay::findTrackMarkers()
 {
     NumMarkers = 0;

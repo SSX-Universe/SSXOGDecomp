@@ -2023,6 +2023,7 @@ void cBoardSpray::addLanding(cBoarder* boarder, float speed)
 
 INCLUDE_ASM("ai/boarderrender", __14cBoarderRenderi);
 #ifdef SKIP_ASM
+// Makes what is drawn with a rider: the snow from the board, his shadow and the mark over him.
 cBoarderRender::cBoarderRender()
 {
     BoardStreamer.setColour(0.0f, VisualAngerColour);

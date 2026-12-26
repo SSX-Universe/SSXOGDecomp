@@ -284,6 +284,7 @@ cOverlayMan::cOverlayMan(int bucket) : cBxObjNode(bucket)
 
 INCLUDE_ASM("ui/overlayman", _$_11cOverlayMan);
 #ifdef SKIP_ASM
+// Hides and deletes the overlays.
 cOverlayMan::~cOverlayMan()
 {
     for (int i = 0; i < kNumOverlays; i++) {
@@ -2137,6 +2138,7 @@ static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned
 
 INCLUDE_ASM("ui/overlayman", setupOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
+// Fills an item of the menu; its value starts at 0.
 static inline void setPauseOptionQ(tPauseMenuItem& item, int type, const unsigned short* label, float width, int count, int counted)
 {
     item.Type = type;
@@ -4875,6 +4877,7 @@ extern "C" void overlaySetBlendMode(cGraphicsMan* graphics, int value)
 
 INCLUDE_ASM("ui/overlayman", overlayPopViewport);
 #ifdef SKIP_ASM
+// Goes back to the viewport below on the stack and sets it again: this file's copy of the inline.
 extern "C" void overlayPopViewport(cGraphicsMan* graphics)
 {
     ASSERT(graphics);
@@ -4907,6 +4910,7 @@ extern "C" void overlayPopViewport(cGraphicsMan* graphics)
 
 INCLUDE_ASM("ui/overlayman", overlaySetViewportPerspective);
 #ifdef SKIP_ASM
+// Sets a perspective view in the viewport on top of the stack: this file's copy of the inline.
 extern "C" void overlaySetViewportPerspective(cGraphicsMan* graphics, float a, float b, float c)
 {
     cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];

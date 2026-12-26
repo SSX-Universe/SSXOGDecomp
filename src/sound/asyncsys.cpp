@@ -190,6 +190,7 @@ void asyncSysFreeBlock(void* block)
 
 INCLUDE_ASM("sound/asyncsys", asyncSysFreeArray__FPv);
 #ifdef SKIP_ASM
+// Gives a block back to the pool it came from, or to the heap.
 void asyncSysFreeArray(void* block)
 {
     if (isInPool(&gMemPool, block)) {

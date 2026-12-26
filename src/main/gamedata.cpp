@@ -972,6 +972,7 @@ tRiderProgress* cGameData::getProgress(int player)
 
 INCLUDE_ASM("main/gamedata", isTrickPageComplete);
 #ifdef SKIP_ASM
+// Whether a trick's bit is clear. A word has 31 of them; the second starts at bit 1.
 
 static inline bool isClear(const int* set, int bit)
 {
@@ -2046,6 +2047,8 @@ tRecordEntry* addEntry(tRecordTable* part, int value, const tRecordEntry* source
 
 INCLUDE_ASM("main/gamedata", initStatPoints__9cGameData);
 #ifdef SKIP_ASM
+// Before the points are spent: what each player has, and how far each of his rider's stats is and can go. There are
+// never more points than the stats have room for; with the cheat all stats are full and there are none.
 void cGameData::initStatPoints()
 {
     for (int i = 0; i < 4; i++) {

@@ -29,6 +29,7 @@ int scePadEnterPressMode(int port, int slot);
 
 INCLUDE_ASM("input/ps2pad", __10cPS2Deviceiiii);
 #ifdef SKIP_ASM
+// A pad that is not opened yet.
 cPS2Device::cPS2Device(int port, int slot, int wantAnalog, int lockMode)
 {
     ASSERT((reinterpret_cast<int>(PadDMABuf) & 0x3F) == 0);
