@@ -1410,18 +1410,18 @@ cTexFlip::cTexFlip()
 
 INCLUDE_ASM("object/railmannode", init__8cTexFlipP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 90.8%: differing rows checked against the assembly; the behaviour is the same; retail keeps the address of Materials
-// in a register
-// and texIndex on the stack
 // Finds the materials of the instance's model that flip, four at most, and picks the texture.
 void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 {
     ASSERT(this);
     Instance = inst;
     tMdrModelFile* model = getWorldModel(inst);
-    NumMaterials = 0;
     tMdrMesh** mesh = model->Meshes;
-    for (int i = 0; i < model->NumMeshes && NumMaterials < 4; i++, mesh++) {
+    int i = 0;
+    ASSERT(gCourseData.Models);
+    NumMaterials = 0;
+    ASSERT(gCourseData.Models);
+    for (; i < model->NumMeshes && NumMaterials < 4; i++, mesh++) {
         tWorldMaterial* material = &getWorldMaterials()[(*mesh)->Material];
         if (material->TexFlip != -1) {
             int j;
@@ -1431,8 +1431,14 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
                 }
             }
             if (j >= NumMaterials) {
-                Flips[NumMaterials] = getTexFlip(&gCourseData, material->TexFlip);
-                Materials[NumMaterials] = material;
+                // the array through a pointer of its own: retail keeps its address in a register
+                struct tMaterialSlots {
+                    tWorldMaterial* At[4];
+                };
+                tMaterialSlots* slots = reinterpret_cast<tMaterialSlots*>(Materials);
+                tTexFlipRecord* flip = getTexFlip(&gCourseData, material->TexFlip);
+                slots->At[NumMaterials] = material;
+                Flips[NumMaterials] = flip;
                 NumMaterials++;
             }
         }
