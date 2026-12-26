@@ -1320,7 +1320,8 @@ void cBXAudio::EndPreraceAmbience()
 
 INCLUDE_ASM("sound/bxaudio", StartAmbience__8cBXAudioi);
 #ifdef SKIP_ASM
-// Starts the music: the song's bank named for the course, a stream for it and the first tracks.
+// Starts the ambience before the race: a stream with the course's file (data/config/intromus.inf) and its first tracks.
+// With flag, only one track; Untracked queues its own in Update.
 void cBXAudio::StartAmbience(int flag)
 {
     char name[0x40];
@@ -1770,7 +1771,8 @@ void cBXAudio::CollisionSound(cBoarder* rider, tInstanceRecord* inst)
 
 INCLUDE_ASM("sound/bxaudio", PlayLiftSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-// The surface's sound for the player's landing (unnamed), louder the harder the board digs in.
+// The surface's sound for a player's board that leaves the ground, louder the faster it slips sideways: Lift's second
+// half. Nothing calls it.
 void cBXAudio::PlayLiftSound(cBoarder* rider)
 {
     if (rider->Driver != kDriver_Player) {
