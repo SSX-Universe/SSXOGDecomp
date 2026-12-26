@@ -180,19 +180,19 @@ void cBXAudio::SayFrontEndLine(int value, int channel)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EF940__FP8cBXAudioi);
+INCLUDE_ASM("sound/bxspeech", sayDifficultyLine__FP8cBXAudioi);
 #ifdef SKIP_ASM
-void func_001EF940(cBXAudio* unused, int channel)
+void sayDifficultyLine(cBXAudio* unused, int line)
 {
-    gpBXAudio->SayFrontEndLine(0x100, channel);
+    gpBXAudio->SayFrontEndLine(0x100, line);
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001EF950__FP8cBXAudioi);
+INCLUDE_ASM("sound/bxspeech", sayModeLine__FP8cBXAudioi);
 #ifdef SKIP_ASM
-void func_001EF950(cBXAudio* unused, int channel)
+void sayModeLine(cBXAudio* unused, int line)
 {
-    gpBXAudio->SayFrontEndLine(0x200, channel);
+    gpBXAudio->SayFrontEndLine(0x200, line);
 }
 #endif
 

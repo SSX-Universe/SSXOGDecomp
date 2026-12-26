@@ -412,7 +412,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     Board = 0;
     StartFrame = gApplication.Unknown6DC;
     gCharSelCursor = 0;
-    StatsPopup = new ("CharSel", 0x80000010) cFE3DPopup17A710(Module, this, 1, 1, 0, -0x28, 0xF);
+    StatsPopup = new ("CharSel", 0x80000010) cFE3DStatsPopup(Module, this, 1, 1, 0, -0x28, 0xF);
 }
 #endif
 
@@ -634,12 +634,12 @@ void cFE3DCharSelScreen::update()
             int i = 1;
             do {
                 if (i == 2) {
-                    view->Unknown2C0 = 1;
+                    view->IsShadowPass = 1;
                 } else {
-                    view->Unknown2C0 = 0;
+                    view->IsShadowPass = 0;
                 }
                 view->draw();
-                view->Unknown2C0 = 0;
+                view->IsShadowPass = 0;
             } while (i++ < 2);
         }
     }

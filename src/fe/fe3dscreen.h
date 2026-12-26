@@ -323,37 +323,38 @@ public:
     /* 0x294 */ tPartFlags PartFlags; // the parts' flags
     /* 0x298 */ char Player; // the player
     /* 0x299 */ char Unknown299[0x3];
-    /* 0x29C */ int Unknown29C;
-    /* 0x2A0 */ int Unknown2A0;
+    // Descriptive names, to 0x340.
+    /* 0x29C */ int Rider; // the rider shown, a tGameRider; -1 before
+    /* 0x2A0 */ int LoadSlot; // the slot of the module's rider loader while the model is read, else -1
     /* 0x2A4 */ char Unknown2A4[0xC];
-    /* 0x2B0 */ t4Vector Unknown2B0;
-    /* 0x2C0 */ int Unknown2C0;
-    /* 0x2C4 */ float Unknown2C4;
+    /* 0x2B0 */ t4Vector RiderPlace; // where the rider should be
+    /* 0x2C0 */ int IsShadowPass; // draw makes the shadow
+    /* 0x2C4 */ float RiderAngle; // the turn it should have
     /* 0x2C8 */ tBool Unknown2C8;
     /* 0x2CC */ char Unknown2CC[0x4];
-    /* 0x2D0 */ t4Vector Unknown2D0;
-    /* 0x2E0 */ float Unknown2E0;
-    /* 0x2E4 */ int Unknown2E4;
-    /* 0x2E8 */ int Unknown2E8; // the frame a turn started
-    /* 0x2EC */ float Unknown2EC;
-    /* 0x2F0 */ tBoardTurn Unknown2F0;
-    /* 0x2F4 */ tBool Unknown2F4;
-    /* 0x2F8 */ int Unknown2F8;
-    /* 0x2FC */ float Unknown2FC;
-    /* 0x300 */ t4Vector Unknown300;
-    /* 0x310 */ float Unknown310;
+    /* 0x2D0 */ t4Vector BoardPlace; // the same for the board
+    /* 0x2E0 */ float BoardAngle;
+    /* 0x2E4 */ int RiderTurn; // which way the player turns it, 0 for not
+    /* 0x2E8 */ int RiderTurnFrame; // the frame the turn started
+    /* 0x2EC */ float RiderTurnStart; // its angle then
+    /* 0x2F0 */ tBoardTurn BoardTurn;
+    /* 0x2F4 */ tBool BoardKeepsTurning; // turns with no button held
+    /* 0x2F8 */ int BoardTurnFrame;
+    /* 0x2FC */ float BoardTurnStart;
+    /* 0x300 */ t4Vector RiderPlaceNow; // where it is: a twentieth of the way each frame
+    /* 0x310 */ float RiderAngleNow;
     /* 0x314 */ char Unknown314[0xC];
-    /* 0x320 */ t4Vector Unknown320;
-    /* 0x330 */ float Unknown330;
+    /* 0x320 */ t4Vector BoardPlaceNow;
+    /* 0x330 */ float BoardAngleNow;
     /* 0x334 */ class cFE3DScreen* Screen;
     /* 0x338 */ tBoardChoice Board; // descriptive name
     /* 0x33C */ int Outfit; // descriptive name
-    /* 0x340 */ int Unknown340;
+    /* 0x340 */ int KeepsModel; // only the textures change: the next load keeps the model
     cFE3DBoardObject(class cFE3DScreen* screen, char player);
     cFE3DBoardObject() {}
-    int func_0017E920();
-    void func_0017E928();
-    void func_0017E938();
+    int keepsModel();
+    void keepModel();
+    void dontKeepModel();
     void setOutfit(int value);
     void setBoard(int value);
     int getOutfit();
@@ -843,7 +844,7 @@ class cFE3DRiderScreen : public cFE3DScreen {
 public:
     /* 0xB50 */ tBool RankingHidden; // whether the ranking is hidden
     /* 0xB54 */ cFE3DTextWidget RankingItem;
-    /* 0xB8C */ int UnknownB8C;
+    /* 0xB8C */ int RankColumn; // which of the ten rank objects is the player's
     /* 0xB90 */ cFE3DBoardObject* Board;
     cFE3DRiderScreen() {}
     cFE3DRiderScreen(struct tFE3DModule* module);
@@ -916,9 +917,9 @@ public:
     /* 0xB50 */ tFE3DModule* OwnModule;
     /* 0xB54 */ int IsChoiceMade; // set once the choice is made
     /* 0xB58 */ int PreviousMode; // the menu level before
-    /* 0xB5C */ int UnknownB5C;
+    /* 0xB5C */ int MustUnhighlight; // the next process puts the highlight off
     /* 0xB60 */ int RankObjectsMoved; // the rank objects are moved
-    /* 0xB64 */ int UnknownB64;
+    /* 0xB64 */ int LastCourseObject; // the course under the cursor when last looked at
     /* 0xB68 */ int ModeCursor; // the cursor in the list
     /* 0xB6C */ int NumModes; // its length
     /* 0xB70 */ int* Modes; // the list
@@ -968,19 +969,19 @@ public:
 class cFE3DCharCustScreen : public cFE3DRiderScreen {
 public:
     /* 0xBA0 */ int Player; // the player
-    /* 0xBA4 */ int UnknownBA4;
-    /* 0xBA8 */ int UnknownBA8;
-    /* 0xBAC */ int UnknownBAC;
-    /* 0xBB0 */ tBool UnknownBB0;
-    /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
-    /* 0xBB8 */ int UnknownBB8;
-    /* 0xBBC */ int UnknownBBC;
-    /* 0xBC0 */ tBool UnknownBC0;
-    /* 0xBC4 */ tBool UnknownBC4;
+    /* 0xBA4 */ int OutfitBefore; // what was worn before choosing, for going back
+    /* 0xBA8 */ int BoardBefore;
+    /* 0xBAC */ int StatCursor; // a tShownStat
+    /* 0xBB0 */ tBool IsChoosing; // the outfit or the board is being changed
+    /* 0xBB4 */ int RightArrowUntil; // the frame until which the arrow stays red
+    /* 0xBB8 */ int LeftArrowUntil;
+    /* 0xBBC */ int AsksToReset; // the message box asks whether to reset the rider
+    /* 0xBC0 */ tBool MustShowPoints; // the menu is still to be swapped for the points
+    /* 0xBC4 */ tBool IsSpendingPoints;
     /* 0xBC8 */ cFE3DPopup* Popup;
     /* 0xBCC */ cFE3DMCOverlay* MemoryCard;
-    /* 0xBD0 */ int UnknownBD0;
-    /* 0xBD4 */ cFE3DTextWidget UnknownBD4;
+    /* 0xBD0 */ int State; // a tCharCustomState
+    /* 0xBD4 */ cFE3DTextWidget BoardName;
 
     virtual int isSecondPromptEnabled();
     virtual int getHelpChoice();
@@ -1177,49 +1178,49 @@ public:
     virtual ~cFE3DCreditsPopup();
 };
 // Popups whose real names aren't known.
-class cFE3DPopup17A710 : public cFE3DPopup {
+class cFE3DStatsPopup : public cFE3DPopup {
 public:
-    cFE3DPopup17A710(struct tFE3DModule* module, class cFE3DScreen* screen, int a, int b, int c, int d, int e);
+    cFE3DStatsPopup(struct tFE3DModule* module, class cFE3DScreen* screen, int a, int b, int c, int d, int e);
     /* 0x44 */ float Stats[4]; // the four stats shown
-    /* 0x54 */ float Unknown54[4];
+    /* 0x54 */ float BoardBonuses[4]; // the part of each stat that is the board's
     /* 0x64 */ float Points;
     /* 0x68 */ cFE3DWidget* Items[4];
     /* 0x78 */ cFE3DSliderWidget* PointsSlider;
     /* 0x7C */ tFE3DModule* Module;
-    /* 0x80 */ int Unknown80;
-    /* 0x84 */ int Unknown84; // where the slider is drawn
-    /* 0x88 */ int Unknown88;
-    virtual ~cFE3DPopup17A710();
+    /* 0x80 */ int HidesPoints;
+    /* 0x84 */ int PointsX; // where the points are drawn
+    /* 0x88 */ int PointsY;
+    virtual ~cFE3DStatsPopup();
     virtual void draw(cFont* font);
     void refreshPoints();
-//@methods cFE3DPopup17A710
+//@methods cFE3DStatsPopup
 };
 // The rider's details and the other popup of the character screen (named after their constructors).
-class cFE3DPopup17E728 : public cFE3DPopup {
+class cFE3DRiderDetailsPopup : public cFE3DPopup {
 public:
     /* 0x44 */ struct tFE3DModule* Module;
-    /* 0x48 */ cFE3DTextWidget Unknown48;
-    /* 0x80 */ cFE3DTextWidget Unknown80;
-    /* 0xB8 */ cFE3DTextWidget UnknownB8;
-    /* 0xF0 */ cFE3DTextWidget UnknownF0;
-    cFE3DPopup17E728(struct tFE3DModule* module, class cFE3DScreen* screen);
-    virtual ~cFE3DPopup17E728();
+    /* 0x48 */ cFE3DTextWidget Name;
+    /* 0x80 */ cFE3DTextWidget Ranking;
+    /* 0xB8 */ cFE3DTextWidget BloodType;
+    /* 0xF0 */ cFE3DTextWidget RidingStyle;
+    cFE3DRiderDetailsPopup(struct tFE3DModule* module, class cFE3DScreen* screen);
+    virtual ~cFE3DRiderDetailsPopup();
     void fillDetails();
-//@methods cFE3DPopup17E728
+//@methods cFE3DRiderDetailsPopup
 };
-class cFE3DPopup17E6A8 : public cFE3DPopup {
+class cFE3DTrickDetailsPopup : public cFE3DPopup {
 public:
     /* 0x044 */ struct tFE3DModule* Module;
-    /* 0x048 */ cFE3DTextWidget Unknown48;
-    /* 0x080 */ cFE3DTextWidget Unknown80;
-    /* 0x0B8 */ cFE3DTextWidget UnknownB8;
-    /* 0x0F0 */ cFE3DTextWidget UnknownF0;
-    /* 0x128 */ cFE3DTextWidget Unknown128;
-    /* 0x160 */ char Unknown160[0x14];
-    cFE3DPopup17E6A8(struct tFE3DModule* module, class cFE3DScreen* screen);
-    virtual ~cFE3DPopup17E6A8();
+    /* 0x048 */ cFE3DTextWidget Name;
+    /* 0x080 */ cFE3DTextWidget Ranking;
+    /* 0x0B8 */ cFE3DTextWidget BloodType;
+    /* 0x0F0 */ cFE3DTextWidget RidingStyle;
+    /* 0x128 */ cFE3DTextWidget TrickStatus;
+    /* 0x160 */ char TrickStatusText[0x14]; // "12/50"
+    cFE3DTrickDetailsPopup(struct tFE3DModule* module, class cFE3DScreen* screen);
+    virtual ~cFE3DTrickDetailsPopup();
     void fillDetails();
-//@methods cFE3DPopup17E6A8
+//@methods cFE3DTrickDetailsPopup
 };
 class cFE3DSavePopup : public cFE3DPopup {
 public:
