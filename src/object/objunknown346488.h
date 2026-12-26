@@ -96,6 +96,6 @@ void getCourseLight(cCourseData* object, const t4vect* position, struct tBoarder
                    struct tBoarderRenderVector* colours, struct tBoarderRenderVector* directions);
 
 // Draws an instance with a transform and lights of the caller's.
-void drawRecordInstance(cCourseData* data, tInstanceRecord* instance, const t4Matrix* transform, tLightMats* lights);
+void renderInstance(cCourseData* data, tInstanceRecord* instance, const t4Matrix* transform, tLightMats* lights);
 
 #endif /* OBJECT_OBJUNKNOWN346488_H */

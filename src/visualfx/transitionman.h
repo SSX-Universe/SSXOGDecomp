@@ -35,7 +35,7 @@ public:
     /* 0x64 */ int Squeezed; // the picture isn't the player's
     /* 0x68 */ tRGB Colour;
     /* 0x74 */ float Alpha;
-    /* 0x78 */ int Unknown78; // for the graphics manager's slot 59
+    /* 0x78 */ int BlendMode; // the fade's, a blend mode of the graphics manager
 };
 
 

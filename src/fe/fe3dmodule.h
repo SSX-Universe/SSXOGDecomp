@@ -44,7 +44,7 @@ struct tFE3DModule {
     /* 0x46C */ int Player; // the player
     /* 0x470 */ int HasSecondPlayer;
     /* 0x474 */ int Unknown474[2];
-    /* 0x47C */ int Unknown47C[2];
+    /* 0x47C */ int HasChosenRider[2]; // set when the player chooses a rider, cleared on the way back; nothing reads it
     /* 0x484 */ int DrawEnabled; // whether to draw
     /* 0x488 */ cFE3DScreen* CurrentScreen; // the screen being shown
     /* 0x48C */ cFE3DScreen* NextScreen; // the next one
@@ -89,7 +89,7 @@ struct tFE3DModule {
     void updateObjects();
     void func_001686C0(cFont* font); // does nothing
     void playForwardSound();
-    void func_00168030();
+    void stopCharacterSound();
 //@methods tFE3DModule
 };
 

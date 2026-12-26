@@ -15,36 +15,20 @@
 #endif
 
 #ifdef SKIP_ASM
-// The settings' part at 0x1278 of the game-data table, as far as used here (descriptive name).
-struct tRaceSettingsView {
-    char Unknown000[0x278];
-    int Mode;
-};
-// The scoring state's words the ranking reads (descriptive names).
-struct tScoreView {
-    char Unknown00[0x44];
-    int Unknown44;
-    int Unknown48;
-    char Unknown4C[0x24];
-    int Unknown70;
-};
-// Descriptive names: the part of a rider from 0x8370, with the scoring words at 0x60 of it.
-struct tRiderScoreState {
-    char Unknown00[0x60];
-    tScoreView View;
-};
-static inline const tRiderScoreState* getScoreState(const cBoarder* rider)
+extern tRaceRoster gRoster;
+// Descriptive name: the statistics in the rider's scoring state. Retail works out the state's address first, which
+// cBoarder's getRaceStats doesn't.
+static inline const tRiderResult* getStats(const cRiderMetrix* scoring)
 {
-    return reinterpret_cast<const tRiderScoreState*>(reinterpret_cast<const char*>(rider) + 0x8370);
+    return reinterpret_cast<const tRiderResult*>(&scoring->SpinDegs);
 }
-extern tRaceSettingsView gRoster;
 extern cPathSys gPaths;
 extern "C" void SORT_shell(int count, int* keys, int* order);
 
-// Descriptive name: the middle of the rider's spheres (cBoarderSphereTree's vector at 0x10).
+// Descriptive name: the middle of the rider's spheres.
 static inline const t4Vector& getCentre(const cBoarder* rider)
 {
-    return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(&rider->SphereTree) + 0x10);
+    return rider->SphereTree.boundCen;
 }
 // Descriptive name: the angle of the vector (x, y), from fATan.
 static inline float arcTangent(float y, float x)
@@ -90,7 +74,8 @@ INCLUDE_ASM("ai/aistate", UpdateRankingPlacement);
 // him to stay.
 extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
 {
-    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(&ai) + 0x18) % 6 != 0 || ai.NumberOfRidersAllocated < 2 || ai.NumberOfPlayersAllocated == 0) {
+    if (ai.Tick % 6 != 0 ||
+        ai.NumberOfRidersAllocated < 2 || ai.NumberOfPlayersAllocated == 0) {
         return;
     }
     // One loop counter for the whole function: the match depends on it.
@@ -100,14 +85,14 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     int mode = gRoster.Mode;
     for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
         order[i] = i;
-        const tScoreView* score = &getScoreState(ai.Boarders[i])->View;
+        const tRiderResult* score = getStats(&ai.Boarders[i]->RiderMetrix);
         switch (mode) {
         case kGameModePracticeKnockdown:
-            keys[i] = score->Unknown44 - score->Unknown48;
+            keys[i] = score->Hits - score->Falls;
             break;
         case kGameModePracticeShowoff:
         case kGameModeCircuitShowoff:
-            keys[i] = score->Unknown70;
+            keys[i] = score->Score;
             break;
         case kGameModeLesson:
             keys[i] = i;

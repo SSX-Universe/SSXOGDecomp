@@ -206,7 +206,7 @@ cApplication::cApplication()
     TextTableSize = 0;
     Unknown77C = 1;
     Unknown780 = 1;
-    Unknown784 = 0;
+    ShowsFrameRate = 0;
 }
 #endif
 

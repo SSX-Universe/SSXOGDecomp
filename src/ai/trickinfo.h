@@ -1,12 +1,10 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// ai/boarderrender compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
 #ifndef AI_TRICKINFO_H
 #define AI_TRICKINFO_H
 
 #pragma interface
 
-// The trick information at 0x514 in cLessonMan. Both classes have size 0x28.
+// Shows how a trick is done: its buttons and directions; at 0x514 in cLessonMan (RTTI names). Both classes have size
+// 0x28. From SSX Tricky, as are the functions' and members' descriptive names: only their places in the vtable are known here.
 class cFont;
 class cInput;
 
@@ -19,10 +17,10 @@ public:
     }
     virtual ~cTrickInfo();
     virtual void func_001550E8();
-    virtual void func_00154688(cInput* input, int arg0, int arg1);
-    virtual void func_001550E0(float* x, int index, float y);
-    virtual float func_00154E20(cInput* input);
-    virtual void func_00154B18(cInput* input, float arg0, float arg1);
+    virtual void setTrick(cInput* input, int rider, int trick); // sets which trick is shown and measures its width
+    virtual void drawIcon(float* x, int index, float y); // draws the picture of a button and moves x on
+    virtual float getWidth(cInput* input);
+    virtual void draw(cInput* input, float x, float y); // draws the trick, centred on x
 
     /* 0x00 */ cFont* Font; // descriptive name
     /* 0x04 */ int Unknown04;
@@ -40,9 +38,9 @@ class cGameTrickInfo : public cTrickInfo {
 public:
     cGameTrickInfo();
     virtual ~cGameTrickInfo();
-    virtual void func_001550E0(float* x, int index, float y);
-    virtual float func_00154E20(cInput* input);
-    virtual void func_00154B18(cInput* input, float arg0, float arg1);
+    virtual void drawIcon(float* x, int index, float y); // draws the picture of a button and moves x on
+    virtual float getWidth(cInput* input);
+    virtual void draw(cInput* input, float x, float y); // draws the trick, centred on x
 };
 
 #endif /* AI_TRICKINFO_H */

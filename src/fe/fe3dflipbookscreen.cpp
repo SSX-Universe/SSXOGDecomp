@@ -540,7 +540,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
     }
     if ((buttons & (PAD_TRIANGLE | PAD_SELECT)) && !IsPageOpen) {
         gpBXAudio->PlayFrontEndSelect();
-        Module->func_00168030();
+        Module->stopCharacterSound();
         return kFEAnswer_Back;
     }
     if (IsFileLoading) {

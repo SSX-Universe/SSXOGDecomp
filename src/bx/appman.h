@@ -1,6 +1,3 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
 #ifndef BX_APPMAN_H
 #define BX_APPMAN_H
 
@@ -9,11 +6,8 @@
 #include "bxassert.h"
 #include "input/padcache.h"
 #include "bx/asyncbigfile.h"
-#include "ui/overlayrecord.h"
-#include "render/pictureman.h"
 
 class cPS2GraphicsMan;
-class cTransitionMan;
 
 class cGame;
 class cPS2BezierMan; // render/ps2bezierman.h
@@ -25,7 +19,7 @@ class cFont;
 struct tModelName {
     /* 0x00 */ char Path[0x40]; // "data/models/%s.big"
     /* 0x40 */ char Name[0x40];
-    /* 0x80 */ int Unknown80;
+    /* 0x80 */ int Venue; // the Id of its record in gVenueRecords, a tVenue; descriptive name
 };
 
 // What the application keeps (unnamed): the list of the models' names. Size 0x638 (0x634 in SSX Tricky).
@@ -46,58 +40,6 @@ public:
 };
 const char* getModelEntryName(cModelNameList* list, int index);
 
-// The base of the execution managers (the object that runs the game's timer and load threads). Its vtable
-// pointer is at 0 and it has no data. Slots 1-4 are pure virtual.
-class cExecutionMan {
-public:
-    virtual ~cExecutionMan();
-    virtual void init() = 0;
-    virtual void purge() = 0;
-    virtual void wait() = 0; // SSX 3 name for slot 3 (cAppMan::mainLoop waits on it)
-    virtual void wakeup() = 0;
-};
-
-// Base of the game's modules (7 slots; slot 4 has a body, the rest are pure virtual in retail's vtable). Only the
-// vtable pointer is known; the module classes put their members from 0x4.
-class cGameModule {
-public:
-    virtual ~cGameModule();
-    virtual void Init() = 0;
-    virtual int unknownSlot2() = 0;
-    virtual int unknownSlot3() = 0;
-    virtual void func_00182068();
-    virtual void unknownSlot5() = 0;
-    virtual int unknownSlot6() = 0; // renders; whether it did
-};
-
-// Runs the game's modules (SSX 3 name). Tricky's has its vtable pointer at 0x2C, after its members. Only what
-// decompiled code uses is declared.
-class cAppMan {
-public:
-    cAppMan(cExecutionMan* executionMan);
-    void OnVBlankEnd();
-    virtual ~cAppMan();
-    virtual void Init(int argc, char** argv) = 0;
-    virtual void Purge() = 0;
-    virtual cGameModule* CreateModule() = 0;
-    int Run(int argc, char** argv);
-    void RunModule();
-    static cAppMan* getAppMan();
-
-    /* 0x00 */ cGameModule* ActiveModule; // SSX 3 name: the module that is running
-    /* 0x04 */ cLoadModule* Module; // the loading screen
-    /* 0x08 */ int LoadStep; // the loading screens test it against 8 and 9; descriptive name
-    /* 0x0C */ volatile int LoadState; // SSX 3 name: set by the load thread (kLoadFinished = 2, kLoadEnd = 3)
-    /* 0x10 */ int TimerTick;
-    /* 0x14 */ int MaxUpdateSteps;
-    /* 0x18 */ float GameRate;
-    /* 0x1C */ float FracTick;
-    /* 0x20 */ int Quit; // set to leave Run; descriptive name
-    /* 0x24 */ cPadCache* Pads;
-    /* 0x28 */ cExecutionMan* ExecutionMan;
-    // vtable pointer at 0x2C
-};
-
 // Descriptive name: the game's language. The names and values are the ones of the debug menu's language list (_Unknown/
 // tu_00186BB0); 0 loads data/lang/american.loc and 1 british.loc (cApplication::AlsoInitLocale_).
 enum tLanguage {
@@ -108,8 +50,8 @@ enum tLanguage {
     kLanguageJapanese = 4
 };
 
-// The application (the object gpApplication points to): cAppMan plus the game's systems in SSX Tricky; in this
-// game it has none of cAppMan (below). Only the members used by decompiled code are declared.
+// The application (the object gpApplication points to). SSX Tricky's is a cAppMan, whose
+// members and virtual functions this one doesn't have.
 class cApplication {
 public:
     cApplication(); // this game
@@ -139,10 +81,7 @@ public:
     void InitLocale();
     void closeCourseArchive(); // closes the big file (main/game)
 
-    // This game's layout (the object is global, gApplication, 0x788 bytes). It has none of cAppMan's members and no
-    // vtable pointer: the language is at 0x10 , the model name list at 0x14, the
-    // big file's record at 0x64C and the running game at 0x6EC. TimerTick, GameRate and FracTick are
-    // SSX Tricky's names; the others are descriptive.
+    // 0x788 bytes. TimerTick, GameRate and FracTick are SSX Tricky's names; the others are descriptive.
     /* 0x000 */ int VBlankHandler; // the vertical blank's interrupt handler
     /* 0x004 */ void* TextTable; // the text table (a cTextTable)
     /* 0x008 */ int TextTableSize;
@@ -162,11 +101,9 @@ public:
     /* 0x6FC */ char BuildDate[0x80]; // the build's name and date
     /* 0x77C */ int Unknown77C;
     /* 0x780 */ int Unknown780;
-    /* 0x784 */ int Unknown784;
+    /* 0x784 */ int ShowsFrameRate; // renderGame draws "FPS=" when it is set; descriptive name
 };
 
-// The application object: the one running (cAppMan's constructor stores its this).
-extern cApplication* gpApplication; // descriptive name
 // This game's application is a global object, and code reads its members directly (610 references to it, 487 more
 // to its game pointer), where SSX Tricky's goes through the pointer above.
 extern cApplication gApplication; // descriptive name

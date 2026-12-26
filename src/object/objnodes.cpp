@@ -59,8 +59,8 @@ class cCourseData;
 extern cCourseData gCourseData; // the course data
 void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
 extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
-void drawPatchesInView(cCourseData* course);
-void drawCourseModels(cCourseData* course);
+void renderPatches(cCourseData* course);
+void renderModels(cCourseData* course);
 void drawCourseFlares(cCourseData* course);
 extern "C" int sprintf(char* out, const char* format, ...); // sprintf
 extern "C" void FILE_exists(const char* name);
@@ -85,11 +85,11 @@ public:
     /* 0x0C */ char Unknown0C[0x24];
 };
 
-// A model with a node of its own (unnamed; vtable 0x002B6DB0). The sky, by the file it loads.
-class cUnknown2B6DB0 : public cMdrModel, public cBxObjNode {
+// The sky: the course's _sky model around the view. SSX Tricky's name; its allocation is "SkyNode" in both.
+class cSkyBoxObjNode : public cMdrModel, public cBxObjNode {
 public:
-    cUnknown2B6DB0(int bucket);
-    virtual ~cUnknown2B6DB0();
+    cSkyBoxObjNode(int bucket);
+    virtual ~cSkyBoxObjNode();
     virtual void render();
 };
 
@@ -121,10 +121,11 @@ public:
 };
 
 // Three node classes that add nothing (their vtables are at 0x002B6D60, 0x002B6E00 and 0x002B6E50).
-class cUnknown2B6D60 : public cBxObjNode {
+// The first draws the flares of the course's lights. Its allocation is "LensFlares"; the class's name is descriptive.
+class cLensFlaresObjNode : public cBxObjNode {
 public:
-    cUnknown2B6D60(int bucket);
-    virtual ~cUnknown2B6D60();
+    cLensFlaresObjNode(int bucket);
+    virtual ~cLensFlaresObjNode();
     virtual void render();
 };
 class cModelsObjNode : public cBxObjNode {
@@ -255,7 +256,7 @@ void renderGame(cGame* game)
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
     gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
 
-    if (gApplication.Unknown784) {
+    if (gApplication.ShowsFrameRate) {
         int layer = gGraphicsMan.getDrawLayer();
         gGraphicsMan.SetDrawLayer(0x13);
         gGraphicsMan.SetDepthMask(1);
@@ -315,26 +316,26 @@ void cTerrainObjNode::render()
     }
     listGroupsNear(&gCourseData, *position, 4);
     clipGroups(&gCourseData, *position, range);
-    drawPatchesInView(&gCourseData);
+    renderPatches(&gCourseData);
 }
 #endif
 
 INCLUDE_ASM("object/objnodes", render__14cModelsObjNode);
 #ifdef SKIP_ASM
-void cModelsObjNode::render() { drawCourseModels(&gCourseData); }
+void cModelsObjNode::render() { renderModels(&gCourseData); }
 #endif
 
-INCLUDE_ASM("object/objnodes", render__14cUnknown2B6D60);
+INCLUDE_ASM("object/objnodes", render__18cLensFlaresObjNode);
 #ifdef SKIP_ASM
-void cUnknown2B6D60::render() { drawCourseFlares(&gCourseData); }
+void cLensFlaresObjNode::render() { drawCourseFlares(&gCourseData); }
 #endif
 
-INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
+INCLUDE_ASM("object/objnodes", __14cSkyBoxObjNodei);
 #ifdef SKIP_ASM
 // Descriptive name: a course's name from the application's list. The constructor below needs it as an inline to match.
 template <class T> inline const char* courseName(T& app,
                                                  int course) { return getModelEntryName(&app.ModelNames, course); }
-cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
+cSkyBoxObjNode::cSkyBoxObjNode(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
     sprintf(path, "|data/models/%s_sky", courseName(gApplication, gApplication.getGame()->CourseIndex));
@@ -342,19 +343,19 @@ cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _$_14cUnknown2B6DB0);
+INCLUDE_ASM("object/objnodes", _$_14cSkyBoxObjNode);
 #ifdef SKIP_ASM
-cUnknown2B6DB0::~cUnknown2B6DB0()
+cSkyBoxObjNode::~cSkyBoxObjNode()
 {
     unload();
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", render__14cUnknown2B6DB0);
+INCLUDE_ASM("object/objnodes", render__14cSkyBoxObjNode);
 #ifdef SKIP_ASM
 
 // Draws the model around the current view.
-void cUnknown2B6DB0::render()
+void cSkyBoxObjNode::render()
 {
     t4Matrix matrix;
     matrix.Rows[0].x() = 1.0f;
@@ -669,16 +670,16 @@ tDrawMatrix* cGraphicsMan::getMatrixStack()
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", _$_14cUnknown2B6D60);
+INCLUDE_ASM("object/objnodes", _$_18cLensFlaresObjNode);
 #ifdef SKIP_ASM
-cUnknown2B6D60::~cUnknown2B6D60()
+cLensFlaresObjNode::~cLensFlaresObjNode()
 {
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", __14cUnknown2B6D60i);
+INCLUDE_ASM("object/objnodes", __18cLensFlaresObjNodei);
 #ifdef SKIP_ASM
-cUnknown2B6D60::cUnknown2B6D60(int bucket) : cBxObjNode(bucket)
+cLensFlaresObjNode::cLensFlaresObjNode(int bucket) : cBxObjNode(bucket)
 {
 }
 #endif

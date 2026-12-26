@@ -397,10 +397,10 @@ void cFE3DObject::render(const tLightMats* source)
         }
         if (NumSwapInstances) {
             nextSwapInstance();
-            drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&SwapInstances[SwapIndex]),
+            renderInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&SwapInstances[SwapIndex]),
                           reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         } else {
-            drawRecordInstance(&gCourseData,
+            renderInstance(&gCourseData,
                           reinterpret_cast<tInstanceRecord*>(&Instance->Id),
                           reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         }

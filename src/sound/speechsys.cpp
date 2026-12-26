@@ -240,6 +240,8 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
             char name[0x100];
             sprintf(name, "%s.dat", mBanks[i]->mName);
             int handle;
+            // A bug of retail's: mSyncStream is -1 for the front end's channel and the riders' (cBXAudio), and both calls
+            // look at the pointer before the first of the streams. The two times aren't used then.
             int length = static_cast<int>(gpSpeechSys->STREAM_RequestLength(mSyncStream));
             int otherTime = static_cast<int>(gpSpeechSys->STREAM_TimeRemaining(mSyncStream));
             int time = static_cast<int>(gpSpeechSys->STREAM_TimeRemaining(mStream));

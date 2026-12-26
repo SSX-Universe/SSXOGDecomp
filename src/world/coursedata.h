@@ -47,12 +47,13 @@ struct tPS2INode {
     /* 0x00 */ short NumPatches;
     /* 0x02 */ short NumModels;
     /* 0x04 */ short NumModelsAndGems;
-    /* 0x06 */ short Unknown06;
+    /* 0x06 */ short NumLights; // descriptive name
     /* 0x08 */ int Unknown08;
     /* 0x0C */ short Unknown0C;
     /* 0x0E */ short FirstPatch; // in the group's references
     /* 0x10 */ short FirstModel; // in the group's references
-    /* 0x12 */ char Unknown12[6];
+    /* 0x12 */ short FirstLight; // in the group's references; descriptive name
+    /* 0x14 */ char Unknown14[4];
     /* 0x18 */ t3Vector BBoxMin;
     /* 0x24 */ t3Vector BBoxMax;
 };

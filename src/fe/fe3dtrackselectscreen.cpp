@@ -1438,7 +1438,7 @@ INCLUDE_ASM("fe/fe3dtrackselectscreen", loadRiderModel__16cFE3DBoardObject);
 // 96.2%: checked against the assembly; the same calls and stores; registers
 void cFE3DBoardObject::loadRiderModel()
 {
-    Screen->Module->func_00168030();
+    Screen->Module->stopCharacterSound();
     tRaceRoster* roster = gGameData.getRoster();
     tRosterEntry* entry = &roster->Players[0];
     entry->SpecialBoard = kSpecialBoardNone;
@@ -2000,11 +2000,11 @@ int cFE3DCharCustScreen::onInput(int arg)
                     sayEntry(Module->Player);
                 } else if (buttons & (PAD_TRIANGLE | PAD_SELECT)) {
                     gpBXAudio->PlayFrontEndSelect();
-                    Module->func_00168030();
+                    Module->stopCharacterSound();
                     return kFEAnswer_Back;
                 } else if (buttons & PAD_SQUARE) {
                     gpBXAudio->PlayFrontEndSelect();
-                    Module->func_00168030();
+                    Module->stopCharacterSound();
                     changeScreen(kFEScreen_Options, -1);
                     Module->FadesToWhite = 1;
                     return kFEAnswer_Forward;
@@ -2014,7 +2014,7 @@ int cFE3DCharCustScreen::onInput(int arg)
             case kMenuObject_Custom_Accept:
                 if (buttons & (PAD_X | PAD_START)) {
                     gpBXAudio->PlayFrontEndSelect();
-                    Module->func_00168030();
+                    Module->stopCharacterSound();
                     Board->storeChoice();
                     int screen;
                     int value;

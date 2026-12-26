@@ -117,7 +117,7 @@ static inline void writeLods(unsigned long* packet, int at, const tPatchEntry* e
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", drawPatchesInView__FP11cCourseData);
+INCLUDE_ASM("render/ps2bezierman", renderPatches__FP11cCourseData);
 #ifdef SKIP_ASM
 // The parts of the course that the list builder reads (descriptive names; world/coursedata.h has the whole
 // classes, and its patch record is not this one).
@@ -204,7 +204,7 @@ static inline t4Vector transformBack(const t4Matrix& m, const t4Vector& v)
 // 98.66%: retail jumps to the node loop's test where ours has a copy of it before the loop; three registers
 // Goes through the groups in view and puts each patch in view on the list of its tesselation: one of the three whole
 // ones, or the mixed one where its four edges differ.
-void drawPatchesInView(cCourseData* course)
+void renderPatches(cCourseData* course)
 {
     cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&gApplication) + 0x6D8);
     int lightMaps = man->mLmapStart;
@@ -817,7 +817,7 @@ void cPS2BezierMan::drawQueued()
 }
 #endif
 
-INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$drawPatchesInView__FP11cCourseData);
+INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$renderPatches__FP11cCourseData);
 
 INCLUDE_ASM("render/ps2bezierman", bezierManSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM

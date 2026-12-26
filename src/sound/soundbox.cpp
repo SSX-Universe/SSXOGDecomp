@@ -14,16 +14,6 @@ struct tUnknown1650F8 {
     tUnknown1650F8();
     void func_00165140();
 };
-struct tUnknown1653B8 {
-    int Unknown0, Unknown4, Unknown8;
-    void func_001653B8();
-};
-struct tUnknown1656F8 {
-    char Unknown0[0x30];
-    char Unknown30[0x40];
-    int setName(const char* name);
-    const char* getName();
-};
 // The course data, as far as the grid's look-up reads it (descriptive names).
 struct tCourseGrid {
     char Unknown00[0xC];
@@ -180,14 +170,14 @@ cUnknown165398::~cUnknown165398()
 }
 #endif
 
-INCLUDE_ASM("sound/soundbox", func_001653B8__14tUnknown1653B8);
+INCLUDE_ASM("sound/soundbox", clear__13tSoundBoxCell);
 #ifdef SKIP_ASM
-// Clears three numbers: a tSoundBoxCell, perhaps.
-void tUnknown1653B8::func_001653B8()
+// An empty cell. Nothing calls it: that it is this class's goes by its three words and its place before the grid.
+void tSoundBoxCell::clear()
 {
     Unknown0 = 0;
-    Unknown4 = 0;
-    Unknown8 = 0;
+    Count = 0;
+    Items = 0;
 }
 #endif
 
@@ -303,25 +293,26 @@ extern "C" int initBoxGrid(tSoundBoxGrid* grid, tSoundBoxFile* data)
 }
 #endif
 
-INCLUDE_ASM("sound/soundbox", setName__14tUnknown1656F8PCc);
+INCLUDE_ASM("sound/soundbox", setName__13tSoundBoxGridPCc);
 #ifdef SKIP_ASM
-// Sets the name, if it is short enough; whether it was.
-int tUnknown1656F8::setName(const char* name)
+// Sets the name, if it is short enough; whether it was. Nothing calls this or getName: that they are the grid's goes
+// by their place among its functions and by the name's, the last 0x40 bytes of a grid.
+int tSoundBoxGrid::setName(const char* name)
 {
     if (libc__strlen(name) >= 0x40) {
         return 0;
     }
-    libc__strcpy_newlib_(Unknown30, name);
+    libc__strcpy_newlib_(Name, name);
     return 1;
 }
 #endif
 
-INCLUDE_ASM("sound/soundbox", getName__14tUnknown1656F8);
+INCLUDE_ASM("sound/soundbox", getName__13tSoundBoxGrid);
 #ifdef SKIP_ASM
 // The name, or 0 for an empty one.
-const char* tUnknown1656F8::getName()
+const char* tSoundBoxGrid::getName()
 {
-    const char* name = Unknown30;
+    const char* name = Name;
     if (!libc__strlen(name)) {
         name = 0;
     }

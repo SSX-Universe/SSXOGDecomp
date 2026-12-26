@@ -86,7 +86,7 @@ struct tFE3DSlot { // descriptive name
     int Id;
     int Object;
 };
-extern tFE3DSlot D_00280FE0[8];
+extern tFE3DSlot gTrickBookMarks[8];
 extern "C" int SYNCTASK_run(int mode);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
@@ -184,7 +184,8 @@ void uploadMovieFrame(const int* size, int address)
 INCLUDE_ASM("fe/fe3dcharselscreen", feedMovieData);
 #ifdef SKIP_ASM
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
-// bytes, or MPEG's sequence end code when there is none left.
+// bytes, or MPEG's sequence end code when there is none left. The size it gives is 0x10 less than what it wrote, and
+// that is right: sceMpegAddBs adds 4 and rounds up to 16, so the decoder gets all of it.
 extern "C" int feedMovieData(void* stream)
 {
     void* frame;
@@ -532,10 +533,10 @@ void cFE3DCharSelScreen::addScreenEntries()
     }
     showRanking(this);
     for (unsigned int j = 0; j < 8; j++) {
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(&gGameData) + 0xF8 + D_00280FE0[j].Id * 0xC4)) {
-            addObject(D_00280FE0[j].Object, 9);
+        if (gGameData.Careers[gTrickBookMarks[j].Id].TrickBook.IsComplete) {
+            addObject(gTrickBookMarks[j].Object, 9);
         } else {
-            addHiddenObject(D_00280FE0[j].Object, 9);
+            addHiddenObject(gTrickBookMarks[j].Object, 9);
         }
     }
 }
@@ -559,7 +560,7 @@ int cFE3DCharSelScreen::process()
                 State = 2;
             }
             if (buttons & (PAD_X | PAD_START)) {
-                Module->func_00168030();
+                Module->stopCharacterSound();
                 Module->FadesToWhite = 1;
                 return kFEAnswer_Forward;
             }
@@ -567,7 +568,7 @@ int cFE3DCharSelScreen::process()
         }
         if (State == 2) {
             if (board->isClipFinished() || (buttons & (PAD_X | PAD_START))) {
-                Module->func_00168030();
+                Module->stopCharacterSound();
                 Module->FadesToWhite = 1;
                 return kFEAnswer_Forward;
             }
@@ -589,7 +590,7 @@ int cFE3DCharSelScreen::process()
                 sayEntry(entry);
                 int player = Module->Player;
                 ASSERT(player < 2);
-                Module->Unknown47C[player] = 1;
+                Module->HasChosenRider[player] = 1;
                 int screen;
                 int value;
                 Module->getNextScreen(&screen, &value);
@@ -609,11 +610,11 @@ int cFE3DCharSelScreen::process()
         int player = Module->Player;
         ASSERT(player < 2);
         Module->Unknown474[player] = 0;
-        Module->func_00168030();
+        Module->stopCharacterSound();
         return kFEAnswer_Back;
     } else if (buttons & PAD_SQUARE) {
         gpBXAudio->PlayFrontEndSelect();
-        Module->func_00168030();
+        Module->stopCharacterSound();
         changeScreen(kFEScreen_Options, -1);
         Module->FadesToWhite = 1;
         return kFEAnswer_Forward;
@@ -679,10 +680,10 @@ void cFE3DCharSelScreen::animate()
         float alpha = (PulseScale - 1.0f) * 0.5f * 5.5f + 0.5f;
         int selected = getRiderForObject(getCursorId(Module->Player));
         for (unsigned int i = 0; i < 8; i++) {
-            int object = D_00280FE0[i].Object;
+            int object = gTrickBookMarks[i].Object;
             if (isObjectShown(object)) {
                 resetObjectMatrix(object);
-                if (selected == D_00280FE0[i].Id) {
+                if (selected == gTrickBookMarks[i].Id) {
                     scaleObject(object, PulseScale);
                 }
                 setObjectAlpha(object, alpha);
@@ -729,7 +730,8 @@ tFE3DRiderItem gRiderChoices[8] = {
     { kRiderJurgen, kMenuObject_Rider_Jurgen },
 };
 
-tFE3DSlot D_00280FE0[8] = {
+// The objects beside the riders whose trick book is complete.
+tFE3DSlot gTrickBookMarks[8] = {
     { kRiderKaori, 282 },
     { kRiderMoby, 284 },
     { kRiderElise, 283 },

@@ -8,9 +8,6 @@
 #include "main/game.h"
 #include "main/gametable.h"
 #include "object/counternode.h"
-extern "C" {
-void SetDepthMask(cPS2GraphicsMan*, int value, int one);
-}
 class tUVScrollModel;
 class tWorldMaterial;
 // The model of an instance as these two draws read it (descriptive names).
@@ -40,7 +37,7 @@ tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
 extern tRaceRoster gRoster;
 #endif
 
-INCLUDE_ASM("main/gamerender", drawCourseModels__FP11cCourseData);
+INCLUDE_ASM("main/gamerender", renderModels__FP11cCourseData);
 #ifdef SKIP_ASM
 // Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
 static inline int nodeBit(tPS2TGroup* group, int n)
@@ -50,7 +47,7 @@ static inline int nodeBit(tPS2TGroup* group, int n)
 struct __attribute__((aligned(8))) tModelMatrix {
     long Words[8];
 };
-void drawCourseModels(cCourseData* course)
+void renderModels(cCourseData* course)
 {
     // The loop counters are declared here: their order gives the stack slots retail uses.
     int i;
@@ -119,10 +116,10 @@ void drawCourseModels(cCourseData* course)
 }
 #endif
 
-INCLUDE_ASM("main/gamerender", drawRecordInstance__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
+INCLUDE_ASM("main/gamerender", renderInstance__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
 // Draws the model of the instance the record names, unless it is hidden.
-void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
+void renderInstance(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
 {
     tInstanceRecord* instance = findCourseInstance(course, *reinterpret_cast<tInstanceId*>(record));
     tCourseModel* model = courseModels(course)[instance->ModelIndex].Model;
@@ -144,8 +141,8 @@ void drawCourseFlares(cCourseData* course)
 {
     cGame* game = gApplication.Game;
     if (game) {
-        char* view = *reinterpret_cast<char**>(reinterpret_cast<char*>(game) + 0x24);
-        gPS2GraphicsMan.SetFlareView(*reinterpret_cast<int*>(reinterpret_cast<char*>(game) + 0x290));
+        cCourseConf* conf = game->CourseConf;
+        gPS2GraphicsMan.SetFlareView(game->CurrentView);
         for (int i = 0; i < 0xA2; i++) {
             tPS2TGroup* group = course->GroupsInView.getGroup(i);
             if (!group) {
@@ -154,7 +151,7 @@ void drawCourseFlares(cCourseData* course)
             if (group->InView) {
                 for (int n = 0; n < course->getNumNodes(); n++) {
                     tPS2INode* node = &group->Nodes[n];
-                    int count = node->Unknown06;
+                    int count = node->NumLights;
                     if (count == 0) {
                         continue;
                     }
@@ -162,7 +159,7 @@ void drawCourseFlares(cCourseData* course)
                     if (!(group->NodesInView & mask)) {
                         continue;
                     }
-                    tGroupRef* refs = group->Refs + *reinterpret_cast<short*>(node->Unknown12);
+                    tGroupRef* refs = group->Refs + node->FirstLight;
                     for (int j = 0; j < count; j++) {
                         tLightRecord* item = &reinterpret_cast<tLightRecord*>(group->Lights)[refs[j].Index];
                         ASSERT(item->FlareSize >= 0);
@@ -174,7 +171,7 @@ void drawCourseFlares(cCourseData* course)
                         }
                         t4Vector position = gPS2GraphicsMan.ProjectToClip(t4Vector(item->m_fvWorldPos, 1.0f));
                         float depth = position.w();
-                        if (0.0f < depth && depth < *reinterpret_cast<float*>(view + 0x5C)) {
+                        if (0.0f < depth && depth < conf->HaloDistance) {
                             gPS2GraphicsMan.QueueFlare(item, depth);
                         }
                     }
@@ -186,7 +183,7 @@ void drawCourseFlares(cCourseData* course)
 }
 #endif
 
-INCLUDE_ASM("main/gamerender", _GLOBAL_$I$drawCourseModels__FP11cCourseData);
+INCLUDE_ASM("main/gamerender", _GLOBAL_$I$renderModels__FP11cCourseData);
 
 INCLUDE_ASM("main/gamerender", flareSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM

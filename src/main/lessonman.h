@@ -10,7 +10,9 @@
 #include "input/input.h"
 #include "ai/trickinfo.h"
 #include "bx/asyncbigfile.h"
-#include "ui/overlayman_callees.h"
+#include "bx/appman.h"
+#include "main/gametable.h"
+#include "render/2drender.h"
 
 class cLessonMan;
 class cBoarder;

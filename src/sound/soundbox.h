@@ -55,6 +55,8 @@ struct tSoundBox {
 
 // The boxes that touch one cell of the course's grid.
 struct tSoundBoxCell {
+    void clear();
+
     /* 0x0 */ int Unknown0;
     /* 0x4 */ int Count;
     /* 0x8 */ int* Items; // their indices in Boxes; in the file, an offset into the grid's Items
@@ -79,6 +81,8 @@ struct tSoundBoxGrid {
     void purge();
     int getCells(int width, int height); // the address of Cells
     int getCell(int x, int y); // the address of a cell of the course's grid
+    int setName(const char* name);
+    const char* getName();
     // Inferred: what both the constructor and the destructor do. Only the destructor clears File between them.
     void resetCellSize()
     {
@@ -103,7 +107,7 @@ struct tSoundBoxGrid {
     /* 0x24 */ tSoundBoxCell* Cells;
     /* 0x28 */ int* Items;
     /* 0x2C */ tSoundBox* Boxes;
-    /* 0x30 */ char Unknown30[0x40];
+    /* 0x30 */ char Name[0x40];
 };
 
 // The member SoundBoxes of gCourseData, as code with a label of its own reads it

@@ -25,12 +25,14 @@
 #include "intersect/worldsphtree.h"
 #include "sound/bxaudio.h"
 #include "main/loadmodules.h"
-#include "ui/overlayman_callees.h"
+#include "ai/trickname.h"
+#include "main/gametable.h"
+#include "render/2drender.h"
 #include "ui/overlaycolours.h"
 
 int bxStringHash(char* name);
 // Draws it
-void drawRecordInstance(cCourseData* table, tInstanceRecord* inst, const t4Matrix* transform, tLightMats* lights);
+void renderInstance(cCourseData* table, tInstanceRecord* inst, const t4Matrix* transform, tLightMats* lights);
 // The course's light at a point: an ambient colour, three colours and three directions.
 void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
@@ -407,7 +409,7 @@ void cRollerNode::render()
                       colours[2]);
         turnLightMats(&lights, &matrix);
         // This game passes the instance from its model on (0xC0).
-        drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Instance->m_iModel), &matrix, &lights);
+        renderInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Instance->m_iModel), &matrix, &lights);
     }
 }
 #endif

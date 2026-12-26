@@ -32,7 +32,6 @@ union tControlCmd;
 #include "ai/trickname.h"
 #include "ai/aistatehandler.h"
 #include "ai/riderscore.h"
-#include "_Unknown/tu_00168720.h"
 #include "intersect/worldboarder.h"
 
 class cAI;

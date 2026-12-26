@@ -8,12 +8,8 @@
 #include "sound/activeaudio.h"
 #include "sound/soundbox.h"
 #include "sound/bxaudio.h"
+#include "ai/ai.h"
 extern cBXAudio* gpBXAudio;
-// The rider as startTargetSound reads it.
-struct tSoundRiderView {
-    /* 0x00 */ char Unknown00[0xE0];
-    /* 0xE0 */ float Speed;
-};
 #endif
 
 INCLUDE_ASM("sound/activeaudio", __12cActiveAudioi);
@@ -118,7 +114,7 @@ static inline int hasKind(const tSoundBox* target, int kind)
 // Starts the target's sound if the first rider is fast enough.
 int cActiveAudio::startTargetSound(tSoundBox* target)
 {
-    const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(gApplication.getGame()->getRider(0));
+    const cBoarder* rider = gApplication.getGame()->getRider(0);
     if (rider->Speed * 0.036f >= target->MinSpeed * 0.0036f) {
         if (target->Kind == kSoundBox_Sound) {
             if (target->Bank >= 0 && target->Patch >= 0) {

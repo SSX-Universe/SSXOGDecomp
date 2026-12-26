@@ -1190,18 +1190,9 @@ cFE3DAudioPopup::~cFE3DAudioPopup()
 
 INCLUDE_ASM("fe/fe3doptionscreen", input__15cFE3DAudioPopupi);
 #ifdef SKIP_ASM
-// The sound object, as far as this popup reads it (a descriptive name).
-struct tAudioLevels {
-    char Unknown00000[0x8B6D8];
-    float Volume;
-};
-static inline float& levelsVolume(void* audio)
-{
-    return reinterpret_cast<tAudioLevels*>(audio)->Volume;
-}
-#endif
+// Descriptive name: an inline of the original, by the order retail works the address out in.
+static inline float& masterVolume(cBXAudio* audio) { return audio->MasterVolume; }
 
-#ifdef SKIP_ASM
 // The sound popup's input: says the new setting's level and applies it.
 int cFE3DAudioPopup::input(int buttons)
 {
@@ -1215,13 +1206,13 @@ int cFE3DAudioPopup::input(int buttons)
             }
         }
         if (Selected == 0) {
-            gpBXAudio->SetPreset(*reinterpret_cast<int*>(reinterpret_cast<char*>(gpBXAudio) + 0x8B6D4));
+            gpBXAudio->SetPreset(gpBXAudio->mPreset);
         } else if (Selected == 1) {
-            gpBXAudio->SetMasterVolume(levelsVolume(gpBXAudio));
+            gpBXAudio->SetMasterVolume(masterVolume(gpBXAudio));
         }
     }
     if (result) {
-        gpBXAudio->SetMasterVolume(levelsVolume(gpBXAudio));
+        gpBXAudio->SetMasterVolume(masterVolume(gpBXAudio));
     }
     return result;
 }

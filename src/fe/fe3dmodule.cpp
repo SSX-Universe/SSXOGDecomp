@@ -192,8 +192,8 @@ tFE3DModule::tFE3DModule()
     Unknown358 = 0;
     Unknown4BC = 0;
     FadeState = kFEFade_In;
-    Unknown47C[0] = 0;
-    Unknown47C[1] = 0;
+    HasChosenRider[0] = 0;
+    HasChosenRider[1] = 0;
     Unknown474[0] = 0;
     Unknown474[1] = 0;
     HasSecondPlayer = 0;
@@ -811,9 +811,10 @@ void tFE3DModule::playBackSound()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00168030__11tFE3DModule);
+INCLUDE_ASM("fe/fe3dmodule", stopCharacterSound__11tFE3DModule);
 #ifdef SKIP_ASM
-void tFE3DModule::func_00168030()
+// Stops the last sound of the riders' bank that the front end started.
+void tFE3DModule::stopCharacterSound()
 {
     gpBXAudio->func_001FD340();
 }
@@ -934,7 +935,7 @@ void tFE3DModule::goBack()
         break;
     case kFEScreen_CharCustom:
         ASSERT(Player < 2);
-        Unknown47C[Player] = 0;
+        HasChosenRider[Player] = 0;
         break;
     }
     popHistory();
