@@ -34,10 +34,10 @@ static inline void setClearColour(tRGB colour)
 extern cPadCache gPadCache;
 extern int gMovieStopped;
 extern int gCheatUnlockAll;
-extern int D_002C4668;
-extern int D_002C466C;
-extern int D_002C4670;
-extern int D_002C4674;
+extern int gRidersWalk;
+extern int gUnusedRiderFlag;
+extern int gMaxStats;
+extern int gCheatBoard;
 extern int gShowTrackTips;
 extern int mb_default;
 extern void* gMovieStream;
@@ -379,20 +379,20 @@ void toggleCheat(int which)
         gCheatUnlockAll ^= 1;
         break;
     case 3:
-        D_002C4668 ^= 1;
+        gRidersWalk ^= 1;
         break;
     case 4:
-        D_002C466C ^= 1;
+        gUnusedRiderFlag ^= 1;
         break;
     case 6:
-        D_002C4670 ^= 1;
+        gMaxStats ^= 1;
         break;
     case 5:
         gShowTrackTips ^= 1;
         break;
     case 7:
-        D_002C4674 ^= 1;
-        D_002C4670 ^= 1;
+        gCheatBoard ^= 1;
+        gMaxStats ^= 1;
         break;
     case 10:
         break;

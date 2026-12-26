@@ -189,7 +189,7 @@ int cFE3DModeScreen::process()
                 tFE3DModule* module = OwnModule;
                 gGameData.Roster.Mode = static_cast<tGameMode>(mode);
                 gGameData.EventKind = flag;
-                gGameData.Roster.Unknown28C = 0;
+                gGameData.Roster.Difficulty = 0;
                 int screen;
                 int value;
                 module->getNextScreen(&screen, &value);

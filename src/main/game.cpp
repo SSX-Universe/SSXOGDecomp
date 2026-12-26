@@ -344,7 +344,7 @@ void cGame::Init()
     DynamicLOD = false;
     Unknown6C = 1.0f;
     FrameRate = -1.0f;
-    seedAIRandom(gGameData.getRoster()->Unknown280);
+    seedAIRandom(gGameData.getRoster()->AIRandomSeed);
     IsLeaving = false;
     UpdatesSinceAudio = 0;
     reinterpret_cast<cBlockMan*>(&gMemPool)->init(12, D_002B37C0);
@@ -514,7 +514,7 @@ INCLUDE_ASM("main/game", getHUDDetail__5cGame);
 #ifdef SKIP_ASM
 int cGame::getHUDDetail()
 {
-    return gGameData.getOptions()->Unknown75C;
+    return gGameData.getOptions()->HUDDetail;
 }
 #endif
 
@@ -522,8 +522,8 @@ INCLUDE_ASM("main/game", setHUDDetail__5cGamei);
 #ifdef SKIP_ASM
 void cGame::setHUDDetail(int value)
 {
-    if (value != gGameData.getOptions()->Unknown75C) {
-        gGameData.getOptions()->Unknown75C = value;
+    if (value != gGameData.getOptions()->HUDDetail) {
+        gGameData.getOptions()->HUDDetail = value;
         gGameData.HasUnsavedChanges = 1;
     }
 }
@@ -533,7 +533,7 @@ INCLUDE_ASM("main/game", getBrightness__5cGame);
 #ifdef SKIP_ASM
 float cGame::getBrightness()
 {
-    return gGameData.getOptions()->Unknown760;
+    return gGameData.getOptions()->Brightness;
 }
 #endif
 
@@ -545,8 +545,8 @@ void cGame::setBrightness(float brightness)
     tRGB colour = gPS2GraphicsMan.GetRGBScale();
     gPS2GraphicsMan.SetFilterBrightness(brightness + 0.5f);
     gPS2GraphicsMan.SetRGBScale(colour);
-    if (brightness != gGameData.getOptions()->Unknown760) {
-        gGameData.getOptions()->Unknown760 = brightness;
+    if (brightness != gGameData.getOptions()->Brightness) {
+        gGameData.getOptions()->Brightness = brightness;
         gGameData.HasUnsavedChanges = 1;
     }
 }
@@ -556,7 +556,7 @@ INCLUDE_ASM("main/game", getSplitMode__5cGame);
 #ifdef SKIP_ASM
 bool cGame::getSplitMode()
 {
-    return gGameData.getOptions()->Unknown73C != 0;
+    return gGameData.getOptions()->SplitHorizontal != 0;
 }
 #endif
 
@@ -566,8 +566,8 @@ void cGame::setSplitMode(int value)
 {
     SideBySide = value ^ 1;
     divideScreen(this);
-    if (value != gGameData.getOptions()->Unknown73C) {
-        gGameData.getOptions()->Unknown73C = value;
+    if (value != gGameData.getOptions()->SplitHorizontal) {
+        gGameData.getOptions()->SplitHorizontal = value;
         gGameData.HasUnsavedChanges = 1;
     }
 }

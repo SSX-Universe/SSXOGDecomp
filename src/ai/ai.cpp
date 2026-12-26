@@ -100,14 +100,6 @@ static inline tRaceSettingsAll& raceSettings(cGameData& table)
     return reinterpret_cast<tGameSettingsView&>(table).Race;
 }
 
-// A record of the table of courses at gVenueRecords.
-struct tAICourse {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Unknown0C; // the time limit, in hundredths
-    /* 0x10 */ char Unknown10[8];
-};
-extern tAICourse gVenueRecords[];
-
 // The names of the camera animations of each set the pre-race handler picks from.
 struct tAIRaceCameras {
     const char* Names[6];
@@ -1106,7 +1098,7 @@ void cRaceHandler::OnGainState(cAI& ai)
     }
     tRaceSettingsAll& settings = raceSettings(gGameData);
     if (settings.Race.Mode == 3 || settings.Race.Mode == 5) {
-        ai.EventTimer = (gVenueRecords + settings.Race.Track)->Unknown0C / 100.0f;
+        ai.EventTimer = (gVenueRecords + settings.Race.Track)->ShowoffTime / 100.0f;
     } else {
         ai.EventTimer = 0.0f;
     }

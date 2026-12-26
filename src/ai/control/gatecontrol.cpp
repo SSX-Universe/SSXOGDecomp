@@ -162,7 +162,7 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
 {
     int anim = RiderAnim->CurrentAnimID;
     KneeOffset = getStartGateKneeOffset();
-    float scale = Entry->Stats[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f;
+    float scale = Entry->Stats[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f;
     if (anim == 0) {
         RiderAnim->play(1, 0, 5);
         GateRock.RateSlide(1.0f, scale * 4.437673f * 0.2146618f);

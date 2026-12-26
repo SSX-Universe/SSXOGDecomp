@@ -562,7 +562,7 @@ void cHUDOverlay::updateOverlay()
             } else {
                 rider->LeadTime = 0.0f;
             }
-            if (boarder->IsRidingFakie != reinterpret_cast<const tRacePlayer*>(boarder->Entry)->Goofy) {
+            if (boarder->IsRidingFakie != boarder->Entry->Goofy) {
                 rider->IsFakie = 1;
             }
             if (gGameData.getRoster()->Mode == kGameModePracticeShowoff ||
@@ -842,7 +842,7 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
                         fade = (1.0f - fade) * alpha;
                     }
                     gShapeRenderer.setColour(fade, 1.0f, 1.0f, 1.0f);
-                    if (reinterpret_cast<const tRacePlayer*>(other->Entry)->Rider >= 0) {
+                    if (other->Entry->Rider >= 0) {
                         gGraphicsMan.SetDrawLayer(HUD_LAYER_PLAYERS);
                         drawPicture(this, side + PICTURE_PLAYER_MARKER_LEFT, bar.X, bar.Y + offset - 14.0f, bar.Flags,
                                     bar.ScaleX, bar.ScaleY);

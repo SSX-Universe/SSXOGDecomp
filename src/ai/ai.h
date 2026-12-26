@@ -29,7 +29,7 @@ struct tCharModel;
 #include "bx/bxobjnode.h"
 #include "bx/appman.h"
 #include "util/menu.h"
-#include "main/gamedata.h"
+#include "main/gametable.h"
 #include "ui/overlayman.h"
 #include "_Unknown/tu_00201B50.h"
 #include "_Unknown/tu_00203E98.h"

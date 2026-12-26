@@ -5,7 +5,7 @@
 #include "realmem.h"
 #include "filesys.h"
 #include "main/loadmodules.h"
-#include "main/gamedata.h"
+#include "main/gametable.h"
 #include "math/eamath.h"
 #include "math/matrix.h"
 #include "render/font.h"
@@ -102,7 +102,7 @@ static inline tLessonPlayerView* humanPlayer()
 }
 
 // The second rider of the race being set up: the one who shows the tricks (descriptive account).
-static inline tRacePlayer* lessonDemonstrator(cGameData* table)
+static inline tRosterEntry* lessonDemonstrator(cGameData* table)
 {
     return &table->Roster.Players[1];
 }

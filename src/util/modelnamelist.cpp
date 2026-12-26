@@ -5,14 +5,7 @@
 #include "string.h"
 #include "realmem.h"
 
-// A record of the venue table at 0x27E140 (0x18 bytes here; SSX Tricky's has 0x1C).
-struct tUnknown27E140 {
-    /* 0x00 */ int Unknown00; // the id the list finds the model by
-    /* 0x04 */ char Unknown04[0xC];
-    /* 0x10 */ const char* Unknown10; // the name
-    /* 0x14 */ const char* Unknown14; // the model's file name
-};
-extern tUnknown27E140 gVenueRecords[];
+#include "main/gametable.h"
 extern "C" int sprintf(char* out, const char* format, ...);
 #endif
 
@@ -39,9 +32,9 @@ int cModelNameList::fill()
 {
     NumEntries = 0;
     for (int i = 0; i < 11; i++) {
-        libc__strcpy_newlib_(Entries[NumEntries].Name, gVenueRecords[i].Unknown10);
-        sprintf(Entries[NumEntries].Path, "data/models/%s.big", gVenueRecords[i].Unknown14);
-        Entries[NumEntries].Unknown80 = gVenueRecords[i].Unknown00;
+        libc__strcpy_newlib_(Entries[NumEntries].Name, gVenueRecords[i].ShortName);
+        sprintf(Entries[NumEntries].Path, "data/models/%s.big", gVenueRecords[i].ModelFile);
+        Entries[NumEntries].Unknown80 = gVenueRecords[i].Id;
         NumEntries++;
     }
     return 1;

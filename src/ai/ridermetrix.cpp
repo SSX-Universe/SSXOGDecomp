@@ -38,10 +38,6 @@ extern "C" int sprintf(char* buffer, const char* format, ...);
 extern unsigned char gKickerSpecial[][7][4];
 extern unsigned char gWallSpecial[][7][4];
 // What the list of tricks reads of the rider's roster entry (descriptive name).
-struct tScoringRiderEntry {
-    char Unknown00[0x54];
-    signed char Unknown54;
-};
 extern cBXAudio* gpBXAudio;
 extern float D_002C4308[];
 
@@ -1204,12 +1200,6 @@ extern "C" int func_00138508(void* object, int clip)
 INCLUDE_ASM("ai/ridermetrix", func_00138540);
 #ifdef SKIP_ASM
 // A track's list of tricks to do; descriptive names.
-struct tTrickTicks {
-    int index;     // into kRiderTrickIndex
-    int wanted[2]; // thirty bits in each word
-    int ticked[2];
-};
-
 // Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
 void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
 {
@@ -1236,15 +1226,14 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (gApplication.getGame()->LessonMan) {
         return;
     }
-    int player = reinterpret_cast<const tScoringRiderEntry*>(rider->Entry)->Unknown54;
+    int player = rider->Entry->Rider;
     if (player < 0) {
         return;
     }
-    int* done = gGameData.getTrickBook(player);
-    int* done2 = gGameData.getNewTricks(
-        reinterpret_cast<const tScoringRiderEntry*>(scoring->Rider->Entry)->Unknown54);
+    tTrickBook* book = gGameData.getTrickBook(player);
+    int* newTricks = gGameData.getNewTricks(scoring->Rider->Entry->Rider);
     int found = -1;
-    for (int i = kRiderTrickIndex[done[0]] * 50; i < (kRiderTrickIndex[done[0]] + 1) * 50; i++) {
+    for (int i = kRiderTrickIndex[book->Rider] * 50; i < (kRiderTrickIndex[book->Rider] + 1) * 50; i++) {
         if (name.Word0 == kTrickBooks[i].Word0 && name.Word1 == kTrickBooks[i].Word1) {
             found = i % 50;
             break;
@@ -1253,19 +1242,18 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
     if (found == -1) {
         return;
     }
-    tTrickTicks* book = reinterpret_cast<tTrickTicks*>(done);
     int high = found >= 0x1F;
     if (high) {
         found -= 30;
     }
-    if ((book->ticked[high] >> found) & 1) {
+    if ((book->New[high] >> found) & 1) {
         return;
     }
-    if ((book->wanted[high] >> found) & 1) {
+    if ((book->Seen[high] >> found) & 1) {
         return;
     }
-    book->ticked[high] |= 1 << found;
-    done2[high] |= 1 << found;
+    book->New[high] |= 1 << found;
+    newTricks[high] |= 1 << found;
     gpBXAudio->PlayTrickGoalSound();
 }
 #endif

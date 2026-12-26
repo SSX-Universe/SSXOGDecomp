@@ -29,12 +29,6 @@ struct tMemCardSettingsBlock {
 enum { kSettingsMagic = 0x12300003 }; // descriptive name
 extern cGameData gGameData;
 extern tRaceRoster gRoster;
-struct tMemCardTrackName {
-    char Unknown00[8];
-    const char* Name;
-    char Unknown0C[0xC];
-};
-extern tMemCardTrackName gVenueRecords[];
 #endif
 
 INCLUDE_ASM("main/memcard", __17cMCOverlayManager);
@@ -92,7 +86,7 @@ void cMCOverlayManager::setTitleString(int slot)
     char title[0x40];
     if (mFileType == kMCFileType_Replay) {
         char name[0x10];
-        libc__strcpy_newlib_(name, (gVenueRecords + gRoster.Track)->Name);
+        libc__strcpy_newlib_(name, (gVenueRecords + gRoster.Track)->CapitalName);
         sprintf(title, "SSX Replay%d %s", slot + 1, name);
     } else {
         strcpy(title, "SSX Game/Options");
@@ -1628,7 +1622,7 @@ INCLUDE_ASM("main/memcard", SettingsWriteStart__17cMCOverlayManager);
 void cMCOverlayManager::SettingsWriteStart()
 {
     gGameData.takeSoundOptions();
-    tMemCardSettingsBlock* block = reinterpret_cast<tMemCardSettingsBlock*>(&gGameData.Unknown0004);
+    tMemCardSettingsBlock* block = reinterpret_cast<tMemCardSettingsBlock*>(&gGameData.OpenCourses);
     block->Checksum = 0;
     block->Magic = kSettingsMagic;
     block->Checksum = MEM_checksum(block, kSettingsSaveSize);

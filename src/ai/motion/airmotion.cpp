@@ -145,7 +145,7 @@ void cAirMotion::resolve()
         float second;
         if (checkLanding(GroundNormal, first, second)) {
             LastLandSpeed = -closing;
-            bool fakie = IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28;
+            bool fakie = IsRidingFakie != Entry->Goofy;
             if (EA::Math::fAbs(first) > 1.57079637f) {
                 fakie = !fakie;
             }
@@ -195,7 +195,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
         Lean.clear();
         RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
         setControlState(CS_LandNormal);
-    } else if (BoardKind == 2) {
+    } else if (BoardKind == kBoard_Alpine) {
         if (backwards) {
             IsRidingFakie ^= 1;
             player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
@@ -203,13 +203,13 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
             RiderAnim->changeHeadingOffset(-3.1415927f);
             SlipDir = -SlipDir;
             DigDir = -DigDir;
-            if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
+            if (IsRidingFakie != Entry->Goofy) {
                 RiderAnim->play(kAID_L_FAKIE, 0, 5);
             } else {
                 RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
             }
             setControlState(CS_LandHard);
-        } else if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
+        } else if (IsRidingFakie != Entry->Goofy) {
             RiderAnim->play(kAID_L_FAKIE, 0, 5);
             setControlState(CS_LandHard);
         } else if (hard) {

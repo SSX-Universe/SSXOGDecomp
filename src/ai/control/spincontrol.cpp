@@ -246,7 +246,7 @@ void cSpinControl::gainFocus(int previous)
         FlipSpeed *= 1.6f;
         TrickBoostSec = 0.0f;
     }
-    if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
+    if (IsRidingFakie != Entry->Goofy) {
         SpinSpeed *= 0.8f;
         FlipSpeed *= 0.8f;
     }
@@ -303,7 +303,7 @@ void cSpinControl::update(const tControlCmd& cmd)
     }
     SpinAngle += SpinSpeed * time;
     FlipAngle += FlipSpeed * time;
-    if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
+    if (Entry->Goofy) {
         getScoring()->evSpin(static_cast<int>(-SpinAngle * 57.2957764f));
     } else {
         getScoring()->evSpin(static_cast<int>(SpinAngle * 57.2957764f));
@@ -319,7 +319,7 @@ void cSpinControl::update(const tControlCmd& cmd)
     if ((spin == 0.0f && flip == 0.0f) || cSpinControlState::SpinState == 2) {
         if (cSpinControlState::SpinState != 2) {
             cRiderAnim* clip = RiderAnim;
-            clip->FrameRateFactor = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
+            clip->FrameRateFactor = Entry->Stats[kAbility_Spin] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
             clip->playSpin();
             RiderAnim->FrameRateFactor = 1.0f;
             cSpinControlState::SpinState = 2;
@@ -573,7 +573,7 @@ void cAirControl::update(const tControlCmd& cmd)
         if (animation == kAID_AA_BWD) {
             playLandBobble();
         }
-    } else if (Velocity * Forward < 0.0f && !cAirControlState::Unknown14 && BoardKind != 2) {
+    } else if (Velocity * Forward < 0.0f && !cAirControlState::Unknown14 && BoardKind != kBoard_Alpine) {
         cAirControlState::Unknown18 ^= 1;
         IsRidingFakie ^= 1;
         rotateOrientation(Up, 3.1415927f);
@@ -630,7 +630,7 @@ void cAirControl::update(const tControlCmd& cmd)
             if (IsRidingFakie) {
                 y = -y;
             }
-            float scale = Entry->Stats[12] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
+            float scale = Entry->Stats[kAbility_Spin] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
             float spin = scale * x * 5.25308037f;
             float flip = scale * y * 5.25308037f;
             if (IsRidingFakie) {
@@ -701,7 +701,7 @@ INCLUDE_ASM("ai/control/spincontrol", turnBoardBySticks);
 // Turns the board by the two sticks while they are held, and lets it swing back when they aren't.
 extern "C" void turnBoardBySticks(cAirControl* control, const tControlCmd& cmd, int active)
 {
-    float rate = (control->Entry->Stats[2] * 0.654503107f * (1.0f / 255.0f) + 0.54741764f) * 1.50271153f;
+    float rate = (control->Entry->Stats[kAbility_AirAdjust] * 0.654503107f * (1.0f / 255.0f) + 0.54741764f) * 1.50271153f;
     float first = control->BoostPulse.X;
     float second = control->BoostPulseHold.X;
     control->BoostPulse.update();

@@ -73,7 +73,7 @@ unsigned int BXrand();
 int isMemoryCardOverlayLoaded(const int* object);
 // The parts' flags (animation/riderload), passed to the loader by value.
 extern tRiderDef gRiderRecords[];
-extern tRiderCourseDefs gBoardInfo[];
+extern tRiderBoards gBoardInfo[];
 extern int gCharSelCursor;
 extern int D_00283E88[];
 extern int D_00283EC0[];
@@ -96,7 +96,6 @@ extern int D_00283768[];
 extern int D_00283E60[];
 void func_001EF940(cBXAudio* audio, int channel); // the first argument isn't read
 void func_001EF950(cBXAudio* audio, int channel);
-class tRosterEntry; // a tRacePlayer (main/gametable.h)
 void hideRanking(cFE3DRiderScreen* screen);
 void showRanking(cFE3DRiderScreen* screen);
 #endif
@@ -464,7 +463,7 @@ void cFE3DTrackSelectScreen::updateModeItems()
             }
             break;
             case 1:
-            if (!(i < 3 && i == gRoster.Unknown28C)) {
+            if (!(i < 3 && i == gRoster.Difficulty)) {
                 Items[i]->selectItem(1);
             } else {
                 Items[i]->selectItem(0);
@@ -551,7 +550,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", inputChoice__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
 int cFE3DTrackSelectScreen::inputChoice(int buttons)
 {
-    int choice = gGameData.Roster.Unknown28C;
+    int choice = gGameData.Roster.Difficulty;
     int changed = 0;
     if (buttons & 0x60003) {
         gpBXAudio->PlayListMove();
@@ -564,7 +563,7 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
                 choice = 0;
             }
         }
-        gGameData.Roster.Unknown28C = choice;
+        gGameData.Roster.Difficulty = choice;
         changed = 1;
     }
     for (int i = 0; i < 9; i++) {
@@ -705,7 +704,7 @@ int cFE3DTrackSelectScreen::process()
             gpBXAudio->PlayFrontEndSelect();
             gpBXAudio->ClearAndPurge(0);
             tRaceRoster* roster = gGameData.getRoster();
-            func_001EF940(gpBXAudio, roster->Unknown28C + 1);
+            func_001EF940(gpBXAudio, roster->Difficulty + 1);
             PreviousMode = gTrackSelectMode;
             setTrackSelectMode(this, 2);
             highlightEntry(getCursorId(0), 0);
@@ -780,7 +779,7 @@ int cFE3DTrackSelectScreen::process()
                     if (gGameData.getRoster()->Mode == 1) {
                         gGameData.getRoster()->NumPlayers = OwnModule->HasSecondPlayer ? 2 : 1;
                     } else {
-                        gGameData.getRoster()->NumPlayers = gGameData.getSettings()->NumPlayers;
+                        gGameData.getRoster()->NumPlayers = gGameData.getSettings()->MaxBoarders;
                     }
                     ASSERT(this);
                     gGameData.setupRoster();
@@ -895,7 +894,7 @@ int cFE3DTrackSelectScreen::getHelpChoice()
                 return 3;
             }
         } else if (gTrackSelectMode == 1) {
-            switch (gRoster.Unknown28C) {
+            switch (gRoster.Difficulty) {
             case 0:
                 return 4;
             case 1:
@@ -949,7 +948,7 @@ cFE3DPopup17E728::cFE3DPopup17E728(tFE3DModule* module, cFE3DScreen* screen)
 INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__16cFE3DPopup17E728);
 #ifdef SKIP_ASM
 // Fills the rider's details for the module's player.
-static inline tRiderCourseDef& courseOf(int rider, int board) { return gBoardInfo[rider].Courses[board]; }
+static inline tBoardInfo& courseOf(int rider, int board) { return gBoardInfo[rider].Boards[board]; }
 void cFE3DPopup17E728::fillDetails()
 {
     int player = Module->Player;
@@ -957,9 +956,9 @@ void cFE3DPopup17E728::fillDetails()
     Unknown48.Text = first[gGameData.getRiderId(player)];
     Unknown80.WideText = gGameData.getRankText(player);
     __typeof__(D_00283C40)& second = D_00283C40;
-    UnknownB8.Text = second[gGameData.func_00155BB0(player)];
+    UnknownB8.Text = second[gGameData.getBloodType(player)];
     __typeof__(D_00283C30)& names = D_00283C30;
-    UnknownF0.Text = names[courseOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Unknown00[2]];
+    UnknownF0.Text = names[courseOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Kind];
 }
 #endif
 
@@ -979,11 +978,10 @@ cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
     addItem(&UnknownB8);
     addItem(&UnknownF0);
     addItem(&Unknown128);
-    tFE3DTrickBits* bits = reinterpret_cast<tFE3DTrickBits*>(
-        gGameData.getTrickBook(static_cast<cFE3DCharCustScreen*>(screen)->Player));
+    tTrickBook* bits = gGameData.getTrickBook(static_cast<cFE3DCharCustScreen*>(screen)->Player);
     int count = 0;
     for (int i = 0; i < 50; i++) {
-        if (bits->isDone(i) || bits->isNew(i)) {
+        if (bits->isNew(i) || bits->isSeen(i)) {
             count++;
         }
     }
@@ -1001,9 +999,9 @@ void cFE3DPopup17E6A8::fillDetails()
     Unknown48.Text = first[gGameData.getRiderId(player)];
     Unknown80.WideText = gGameData.getRankText(player);
     __typeof__(D_00283C40)& second = D_00283C40;
-    UnknownB8.Text = second[gGameData.func_00155BB0(player)];
+    UnknownB8.Text = second[gGameData.getBloodType(player)];
     __typeof__(D_00283C30)& names = D_00283C30;
-    UnknownF0.Text = names[courseOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Unknown00[2]];
+    UnknownF0.Text = names[courseOf(gGameData.getRiderId(player), gGameData.getBoard(player)).Kind];
     Unknown128.Text = Unknown160;
 }
 #endif
@@ -1023,40 +1021,40 @@ cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int
     tFE3DColourInit dark(1.0f, 44.0f / 255.0f, 52.0f / 255.0f, 79.0f / 255.0f);
     tFE3DColourInit orange(0.66f, 1.0f, 60.0f / 255.0f, 0.0f);
     tFE3DColourInit yellow(0.66f, 1.0f, 1.0f, 0.0f);
-    tAIUnknownStat stats[4];
+    tRiderStat stats[4];
     gGameData.getStats(module->Player, stats);
-    Stats[0] = stats[0].Unknown04 + stats[0].Unknown08;
-    Unknown54[0] = stats[0].Unknown0C;
+    Stats[0] = stats[0].Current + stats[0].SpecialBoardBonus;
+    Unknown54[0] = stats[0].BoardBonus;
     cFE3DSliderWidget* edging = new ("EDGINGBar", 0) cFE3DSliderWidget("EDGING", &Unknown54[0], 0, 0, 1);
     edging->Base = &Stats[0];
-    edging->Maximum = stats[0].Unknown10;
+    edging->Maximum = stats[0].Total;
     Items[0] = edging;
     edging->FullScale = 35.0f;
     edging->setColours(&back, &dark, &orange, a ? &orange : &yellow);
     static_cast<cFE3DSliderWidget*>(Items[0])->SegmentWidth = 4.0f;
-    Stats[1] = stats[1].Unknown04 + stats[1].Unknown08;
-    Unknown54[1] = stats[1].Unknown0C;
+    Stats[1] = stats[1].Current + stats[1].SpecialBoardBonus;
+    Unknown54[1] = stats[1].BoardBonus;
     cFE3DSliderWidget* speed = new ("SPEEDBar", 0) cFE3DSliderWidget("SPEED", &Unknown54[1], 0, 0, 1);
     speed->Base = &Stats[1];
-    speed->Maximum = stats[1].Unknown10;
+    speed->Maximum = stats[1].Total;
     Items[1] = speed;
     speed->FullScale = 35.0f;
     speed->setColours(&back, &dark, &orange, a ? &orange : &yellow);
     static_cast<cFE3DSliderWidget*>(Items[1])->SegmentWidth = 4.0f;
-    Stats[2] = stats[2].Unknown04 + stats[2].Unknown08;
-    Unknown54[2] = stats[2].Unknown0C;
+    Stats[2] = stats[2].Current + stats[2].SpecialBoardBonus;
+    Unknown54[2] = stats[2].BoardBonus;
     cFE3DSliderWidget* stability = new ("STABILITYBar", 0) cFE3DSliderWidget("STABILITY", &Unknown54[2], 0, 0, 1);
     stability->Base = &Stats[2];
-    stability->Maximum = stats[2].Unknown10;
+    stability->Maximum = stats[2].Total;
     Items[2] = stability;
     stability->FullScale = 35.0f;
     stability->setColours(&back, &dark, &orange, a ? &orange : &yellow);
     static_cast<cFE3DSliderWidget*>(Items[2])->SegmentWidth = 4.0f;
-    Stats[3] = stats[3].Unknown04 + stats[3].Unknown08;
-    Unknown54[3] = stats[3].Unknown0C;
+    Stats[3] = stats[3].Current + stats[3].SpecialBoardBonus;
+    Unknown54[3] = stats[3].BoardBonus;
     cFE3DSliderWidget* tricks = new ("TRICKSBar", 0) cFE3DSliderWidget("TRICKS", &Unknown54[3], 0, 0, 1);
     tricks->Base = &Stats[3];
-    tricks->Maximum = stats[3].Unknown10;
+    tricks->Maximum = stats[3].Total;
     Items[3] = tricks;
     tricks->FullScale = 35.0f;
     tricks->setColours(&back, &dark, &orange, a ? &orange : &yellow);
@@ -1103,27 +1101,27 @@ INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DPopup17A710P5cFont);
 void cFE3DPopup17A710::draw(cFont* font)
 {
     int player = Module->Player;
-    tAIUnknownStat stats[4];
+    tRiderStat stats[4];
     gGameData.getStats(player, stats);
-    Unknown54[0] = stats[0].Unknown0C;
-    Stats[0] = stats[0].Unknown04 + stats[0].Unknown08;
+    Unknown54[0] = stats[0].BoardBonus;
+    Stats[0] = stats[0].Current + stats[0].SpecialBoardBonus;
     static_cast<cFE3DSliderWidget*>(Items[0])->Base = &Stats[0];
-    static_cast<cFE3DSliderWidget*>(Items[0])->Maximum = stats[0].Unknown10;
+    static_cast<cFE3DSliderWidget*>(Items[0])->Maximum = stats[0].Total;
     static_cast<cFE3DSliderWidget*>(Items[0])->init();
-    Unknown54[1] = stats[1].Unknown0C;
-    Stats[1] = stats[1].Unknown04 + stats[1].Unknown08;
+    Unknown54[1] = stats[1].BoardBonus;
+    Stats[1] = stats[1].Current + stats[1].SpecialBoardBonus;
     static_cast<cFE3DSliderWidget*>(Items[1])->Base = &Stats[1];
-    static_cast<cFE3DSliderWidget*>(Items[1])->Maximum = stats[1].Unknown10;
+    static_cast<cFE3DSliderWidget*>(Items[1])->Maximum = stats[1].Total;
     static_cast<cFE3DSliderWidget*>(Items[1])->init();
-    Unknown54[2] = stats[2].Unknown0C;
-    Stats[2] = stats[2].Unknown04 + stats[2].Unknown08;
+    Unknown54[2] = stats[2].BoardBonus;
+    Stats[2] = stats[2].Current + stats[2].SpecialBoardBonus;
     static_cast<cFE3DSliderWidget*>(Items[2])->Base = &Stats[2];
-    static_cast<cFE3DSliderWidget*>(Items[2])->Maximum = stats[2].Unknown10;
+    static_cast<cFE3DSliderWidget*>(Items[2])->Maximum = stats[2].Total;
     static_cast<cFE3DSliderWidget*>(Items[2])->init();
-    Unknown54[3] = stats[3].Unknown0C;
-    Stats[3] = stats[3].Unknown04 + stats[3].Unknown08;
+    Unknown54[3] = stats[3].BoardBonus;
+    Stats[3] = stats[3].Current + stats[3].SpecialBoardBonus;
     static_cast<cFE3DSliderWidget*>(Items[3])->Base = &Stats[3];
-    static_cast<cFE3DSliderWidget*>(Items[3])->Maximum = stats[3].Unknown10;
+    static_cast<cFE3DSliderWidget*>(Items[3])->Maximum = stats[3].Total;
     static_cast<cFE3DSliderWidget*>(Items[3])->init();
     cFE3DPopup::draw(font);
     if (!Unknown80) {
@@ -1426,12 +1424,12 @@ void cFE3DBoardObject::loadRiderModel()
 {
     Screen->Module->func_00168030();
     tRaceRoster* roster = gGameData.getRoster();
-    tRacePlayer* entry = &roster->Players[0];
-    entry->Unknown50 = 8;
+    tRosterEntry* entry = &roster->Players[0];
+    entry->SpecialBoard = kSpecialBoardNone;
     int player = static_cast<signed char>(Player);
     int rider = gGameData.getRiderId(player);
     entry->Goofy = kStanceRegular;
-    entry->BoardKind = static_cast<tBoardKind>(courseOf(rider, Board).Unknown00[2]);
+    entry->BoardKind = static_cast<tBoardKind>(courseOf(rider, Board).Kind);
     entry->BoardTextureId = static_cast<tRiderTexture>(gGameData.getSlotBoardTextureId(player, Board));
     entry->BodyModelId = static_cast<tRiderModel>(gGameData.getSlotBodyModelId(player));
     entry->SuitTextureId = static_cast<tRiderTexture>(gGameData.getSlotSuitTextureId(player, Outfit));
@@ -1439,7 +1437,7 @@ void cFE3DBoardObject::loadRiderModel()
     entry->HeadTextureId = static_cast<tRiderTexture>(gGameData.getSlotHeadTextureId(player));
     rider = gGameData.getRiderId(player);
     tRiderDef* record = &gRiderRecords[rider];
-    entry->Unknown48 = *reinterpret_cast<float*>(&record->Unknown20);
+    entry->Scale = record->Scale;
     cBoarder* boarder = Screen->Module->Riders[static_cast<signed char>(Player)];
     if (Unknown340) {
         Unknown340 = 0;
@@ -1449,7 +1447,7 @@ void cFE3DBoardObject::loadRiderModel()
         PartFlags.func_001E93B8();
         releaseRiderModel();
     }
-    boarder->setEntry(0, reinterpret_cast<tRosterEntry*>(entry));
+    boarder->setEntry(0, entry);
     ASSERT(!Unknown2A0);
     Unknown2A0 = queueRiderLoad(&Screen->Module->RiderLoader, boarder, 1, PartFlags);
     Unknown29C = gCharSelCursor;
@@ -1880,7 +1878,7 @@ void cFE3DCharCustScreen::addScreenEntries()
     int rider = gGameData.getRiderId(Module->Player);
     UnknownBD4.WideLabel = 0;
     UnknownBC0 = kFalse;
-    UnknownBD4.Label = reinterpret_cast<const char*>(courseOf(rider, Board->Board).Unknown00[0]);
+    UnknownBD4.Label = reinterpret_cast<const char*>(courseOf(rider, Board->Board).Name);
     if (gGameData.getPoints(0)) {
         UnknownBC4 = kTrue;
         UnknownBC0 = kTrue;
@@ -2110,7 +2108,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                     Board->loadRiderModel();
                     int rider = gGameData.getRiderId(Module->Player);
                     UnknownBB0 = kFalse;
-                    setText(&UnknownBD4, reinterpret_cast<const char*>(courseOf(rider, Board->Board).Unknown00[0]));
+                    setText(&UnknownBD4, reinterpret_cast<const char*>(courseOf(rider, Board->Board).Name));
                 } else if (UnknownBB0 == 1) {
                     int index = Board->Board;
                     if (buttons & 0x18000C) {
@@ -2137,7 +2135,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                         }
                         Board->storeChoice();
                         int rider = gGameData.getRiderId(Module->Player);
-                        setText(&UnknownBD4, reinterpret_cast<const char*>(courseOf(rider, Board->Board).Unknown00[0]));
+                        setText(&UnknownBD4, reinterpret_cast<const char*>(courseOf(rider, Board->Board).Name));
                     }
                 }
                 break;

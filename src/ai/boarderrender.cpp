@@ -1917,7 +1917,7 @@ void cPlayerIndicator::update(cBoarder* boarder)
     Vertices[6].V = top;
     Vertices[7].U = 1.0f;
     Vertices[7].V = top;
-    if (!reinterpret_cast<const tRacePlayer*>(boarder->Entry)->Rider) {
+    if (!boarder->Entry->Rider) {
         for (int i = 0; i < 8; i++) {
             Vertices[i].R = 0x80;
             Vertices[i].G = 0;
@@ -2327,7 +2327,7 @@ void cBoarderHandler::renderEffects()
         func_001E6620(&board, &newest);
     }
     tBoarderRenderRecord& other = BoardStreamer;
-    if (other.isDrawable() && !*reinterpret_cast<const int*>(&Entry->Unknown60)) {
+    if (other.isDrawable() && !*reinterpret_cast<const int*>(&Entry->WalksWithoutBoard)) {
         tBoarderRenderMatrix newest;
         getBoardPoints(&newest);
         func_001E6620(&other, &newest);
@@ -2359,7 +2359,7 @@ void cBoarderHandler::renderEffects()
     }
 
     updateLOD();
-    if (*reinterpret_cast<const int*>(&Entry->Unknown60)) {
+    if (*reinterpret_cast<const int*>(&Entry->WalksWithoutBoard)) {
         *reinterpret_cast<tDrawMatrix*>(&DefaultBones[19]) = *reinterpret_cast<const tDrawMatrix*>(&DefaultBones[1]);
         t4Matrix& body = DefaultBones[19];
         t4Vector moved = getMatrixPosition(body) - copyYAxis(body) * 15.0f + copyXAxis(body) * 30.0f;

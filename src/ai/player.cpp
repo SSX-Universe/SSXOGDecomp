@@ -32,18 +32,6 @@ public:
 class cBoarder;
 
 // The words of the rider's roster entry that pick his buttons (descriptive name).
-struct tPadEntryView {
-    char Unknown00[0x2C];
-    int Unknown2C;
-    char Unknown30[0x14];
-    int Unknown44;
-    char Unknown48[0x10];
-    int Unknown58;
-};
-static inline const tPadEntryView* padEntry(const cBoarder* rider)
-{
-    return reinterpret_cast<const tPadEntryView*>(rider->Entry);
-}
 extern int kTrickInputs[][3][15]; // the button rows, by board kind and control layout
 
 // Descriptive name: the control and the command of one frame, for whoever asks the rider for them.
@@ -421,8 +409,9 @@ void cPlayer::setInput(cInput* input)
     cPadConfigParser parser;
 
     Input = input;
-    if (parser.loadFile(padEntry(Rider())->Unknown58)) {
-        int* row = kTrickInputs[padEntry(Rider())->Unknown44][padEntry(Rider())->Unknown2C];
+    // Read as an int: as the enum, its load would pass the stores before the call, which it doesn't in retail.
+    if (parser.loadFile(*reinterpret_cast<const int*>(&Rider()->Entry->PadConfig))) {
+        int* row = kTrickInputs[Rider()->Entry->TrickSet][Rider()->Entry->BoardKind];
         for (int i = 0; buttons[i] != 0; i++) {
             Input->setButtons(row[i], parser.getBoolGrabButtons(i), parser.getBoolGrabOthers(i));
         }

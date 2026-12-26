@@ -11,6 +11,7 @@
 #ifndef FE_FE3DSCREEN_H
 #define FE_FE3DSCREEN_H
 
+#include "main/gametable.h"
 #include "bx/appman.h"
 #include "math/vector.h"
 #include "object/instanceid.h"
@@ -1000,23 +1001,6 @@ public:
 };
 
 // A player's tricks as bits, 31 to a word (descriptive names).
-struct tFE3DTrickBits {
-    char Unknown0[4];
-    int New[2];
-    int Done[2];
-    int isNew(int trick) const
-    {
-        int high = trick >= 31;
-        int bit = high ? trick - 30 : trick;
-        return New[high] >> bit & 1;
-    }
-    int isDone(int trick) const
-    {
-        int high = trick >= 31;
-        int bit = high ? trick - 30 : trick;
-        return Done[high] >> bit & 1;
-    }
-};
 
 // "FE3DCharFlipbookScreen" (vtable 0x2B2D38, size 0xCA0; constructor 0x17EC88).
 class cFE3DCharFlipbookScreen : public cFE3DRiderScreen {
@@ -1028,7 +1012,7 @@ public:
     /* 0xBB0 */ int IsPageOpen;
     /* 0xBB4 */ int NumCompleted; // how many tricks are completed
     /* 0xBB8 */ int PageOfTrick[50]; // descriptive name: which of the ten page textures each trick uses
-    /* 0xC80 */ struct tFE3DTrickBits* TrickBits;
+    /* 0xC80 */ tTrickBook* TrickBits;
     /* 0xC84 */ struct SHAPE* Pictures;
     /* 0xC88 */ int UpArrowFrames;
     /* 0xC8C */ int DownArrowFrames;
@@ -1037,18 +1021,18 @@ public:
     /* 0xC98 */ float LoadSeconds;
     /* 0xC9C */ char UnknownC9C[0x4];
 
-    // Whether a trick has been completed, and whether that is new (descriptive names).
-    int isTrickDone(int trick) const
-    {
-        int high = trick >= 31;
-        int bit = high ? trick - 30 : trick;
-        return TrickBits->Done[high] >> bit & 1;
-    }
+    // Whether a trick has been done and not looked at yet, and whether it was looked at since (descriptive names).
     int isTrickNew(int trick) const
     {
         int high = trick >= 31;
         int bit = high ? trick - 30 : trick;
         return TrickBits->New[high] >> bit & 1;
+    }
+    int isTrickSeen(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return TrickBits->Seen[high] >> bit & 1;
     }
 
     cFE3DCharFlipbookScreen(struct tFE3DModule* module, int player);

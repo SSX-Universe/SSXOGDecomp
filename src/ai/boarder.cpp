@@ -116,7 +116,7 @@ struct tRiderEntryView {
     unsigned char Unknown1B;
     char Unknown1C[0x28 - 0x1C];
     tBool Unknown28;
-    tRiderBoardKind Unknown2C;
+    tBoardKind Unknown2C;
 };
 
 // The race that is set up: the part of the game's settings object (gGameData) from 0x1278.
@@ -574,9 +574,9 @@ extern "C" void initAnimation(cBoarder* rider)
     }
     rider->RiderAnim->setRider(reinterpret_cast<cUnknownRider*>(rider));
 
-    int kind = rider->Entry->IsGoofy;
+    int kind = rider->Entry->HeadModelId;
     if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
-        cHairAnim* hair = new (reinterpret_cast<char*>(rider) + 0x71C0) cHairAnim(rider->Entry->IsGoofy);
+        cHairAnim* hair = new (reinterpret_cast<char*>(rider) + 0x71C0) cHairAnim(rider->Entry->HeadModelId);
         cSkelSequenceList* list = &hair->List;
         list->Rider = reinterpret_cast<cUnknownRider*>(rider);
         list->Player = hair;

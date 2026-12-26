@@ -27,12 +27,12 @@ extern tHeatDef kShowoffCourseOrder[6];
 extern tBool gUntrackedOpened;
 extern int gNumNews;
 extern int D_0027BBFC[];
-extern const int D_002AF8C0[4]; // what each medal is worth
+extern const int kMedalPoints[4]; // what each medal is worth
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount);
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal);
 int getShowoffMedal(int value, int track);
 int getRaceMedal(int value);
-extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
+extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
 
 // Descriptive name: the outfit a heat count earns.
 struct tOutfitStep {
@@ -86,11 +86,11 @@ struct tUnlockList {
     int Items[8];
 };
 
-// The bit sets of what a rider has done (main/gamedata's tRiderDoneSet).
-struct tRiderDoneSet;
-extern "C" int func_00154B78(const tRiderDoneSet* set, int id);
+// The bit sets of what a rider has done (main/gamedata's tTrickBook).
+struct tTrickBook;
+extern "C" int isTrickPageComplete(const tTrickBook* set, int id);
 extern tBoardDef kBoardDefs[];
-extern tRiderCourseDefs gBoardInfo[];
+extern tRiderBoards gBoardInfo[];
 
 extern tUnknownKey gHeatResultKeys[][6];
 int advanceHeatKeys(cWorldCircuit* self);
@@ -188,9 +188,9 @@ cWorldCircuit::~cWorldCircuit()
 }
 #endif
 
-INCLUDE_ASM("main/raceprogress", init__13cWorldCircuitP10tRiderSlot);
+INCLUDE_ASM("main/raceprogress", init__13cWorldCircuitP11tPlayerSlot);
 #ifdef SKIP_ASM
-void cWorldCircuit::init(tRiderSlot* slot)
+void cWorldCircuit::init(tPlayerSlot* slot)
 {
     Heat = 0;
     cGameData* table = &gGameData;
@@ -231,7 +231,7 @@ INCLUDE_ASM("main/raceprogress", setup__13cWorldCircuit);
 void cWorldCircuit::setup()
 {
     const tGameMode& mode = Race->Mode; // held by reference: retail loads the 4 before the store below
-    Unknown18 = 0.0f;
+    StartBoost = 0.0f;
     if (mode == 4) {
         if (static_cast<unsigned int>(Heat) < 0x18) {
             tUnknownKey* keys = gHeatResultKeys[0];
@@ -239,14 +239,14 @@ void cWorldCircuit::setup()
             keys[0].Unknown4 = BXrand();
             int rider = 0;
             for (int i = 1; i < 0x18; i++) {
-                if (gRiderRecords[rider].Unknown00 == Slot->Record->Rider) {
+                if (gRiderRecords[rider].Rider == Slot->Record->Rider) {
                     rider++;
                 }
                 keys[i].Unknown0 = rider;
                 keys[i].Unknown4 = BXrand();
                 rider++;
             }
-            func_0025A770(gHeatResultKeys, 0x18, sizeof(tUnknownKey),
+            qsort(gHeatResultKeys, 0x18, sizeof(tUnknownKey),
                           reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
             Heat = 0x18;
         }
@@ -294,10 +294,10 @@ void cWorldCircuit::endRace()
         int best;
         int place = 3;
         if (Race->Mode == 5) {
-            best = Slot->Career->Unknown30[Race->Track].A;
+            best = Slot->Career->Courses[Race->Track].ShowoffMedal;
             place = getShowoffMedal(reinterpret_cast<int*>(Results)[0x28], Race->Track);
         } else {
-            best = Slot->Career->Unknown30[Race->Track].B;
+            best = Slot->Career->Courses[Race->Track].RaceMedal;
             for (int i = 0; i < Race->NumPlayers; i++) {
                 if (Race->Players[Results->Places[i]].Rider >= 0) {
                     place = getRaceMedal(i);
@@ -305,46 +305,46 @@ void cWorldCircuit::endRace()
                 }
             }
         }
-        int diff = D_002AF8C0[place] - D_002AF8C0[best];
-        int old = Slot->Career->Unknown04 + Slot->Career->Unknown08;
+        int diff = kMedalPoints[place] - kMedalPoints[best];
+        int old = Slot->Career->RacePoints + Slot->Career->ShowoffPoints;
         if (place < best) {
             if (Race->Mode == 5) {
-                Slot->Career->Unknown08 += diff;
-                Slot->Career->Unknown30[Race->Track].A = place;
+                Slot->Career->ShowoffPoints += diff;
+                Slot->Career->Courses[Race->Track].ShowoffMedal = place;
             } else {
-                Slot->Career->Unknown04 += diff;
-                Slot->Career->Unknown30[Race->Track].B = place;
+                Slot->Career->RacePoints += diff;
+                Slot->Career->Courses[Race->Track].RaceMedal = place;
             }
-            Slot->Career->Unknown00 += diff;
+            Slot->Career->ScaledPoints += diff;
             updateBoardAwards(this, diff);
             int left = 0;
             for (int j = 0; j < 4; j++) {
-                left += gRiderRecords[Slot->Record->Rider].Unknown18[j] - Slot->Career->Unknown0C[j];
+                left += gRiderRecords[Slot->Record->Rider].StatScale[j] - Slot->Career->ScaledStats[j];
             }
-            if (left < Slot->Career->Unknown00) {
-                Slot->Career->Unknown00 = left;
+            if (left < Slot->Career->ScaledPoints) {
+                Slot->Career->ScaledPoints = left;
             } else {
                 int all = 1;
                 for (int k = 0; k < 6; k++) {
-                    if (Slot->Career->Unknown30[kCourseOrder[k].Track].B) {
+                    if (Slot->Career->Courses[kCourseOrder[k].Track].RaceMedal) {
                         all = 0;
                         break;
                     }
                 }
                 if (all) {
                     for (int m = 0; m < 6; m++) {
-                        if (Slot->Career->Unknown30[kShowoffCourseOrder[m].Track].A) {
+                        if (Slot->Career->Courses[kShowoffCourseOrder[m].Track].ShowoffMedal) {
                             all = 0;
                             break;
                         }
                     }
                     if (all) {
-                        Slot->Career->Unknown00 = left;
+                        Slot->Career->ScaledPoints = left;
                     }
                 }
             }
         }
-        giveRewards(this, old, Slot->Career->Unknown04 + Slot->Career->Unknown08, place);
+        giveRewards(this, old, Slot->Career->RacePoints + Slot->Career->ShowoffPoints, place);
     }
 }
 #endif
@@ -388,23 +388,23 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
     int n;
     for (i = 0; i < 4; i++) {
         if (gGameData.hasCareer(i)) {
-            tRiderCareer* career = gGameData.getProgress(i);
+            tRiderProgress* career = gGameData.getProgress(i);
             j = 0;
-            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 0)) {
+            if (isTrickPageComplete(&career->TrickBook, 0)) {
                 if (!(career->OpenOutfits & 4)) {
                     ADD_NEWS(i, kNewsOutfitOpen, 2);
                 }
                 j = 1;
             }
-            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 1)) {
+            if (isTrickPageComplete(&career->TrickBook, 1)) {
                 if (!(career->OpenOutfits & 8)) {
                     ADD_NEWS(i, kNewsOutfitOpen, 3);
                 }
                 j++;
             }
-            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 2)) {
+            if (isTrickPageComplete(&career->TrickBook, 2)) {
                 j++;
-                if (j == 3 && !career->Unknown2C) {
+                if (j == 3 && !career->TrickBook.IsComplete) {
                     ADD_NEWS(i, kNewsAllTricks, gGameData.getRiderId(i));
                 }
             }
@@ -416,24 +416,24 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
     }
     for (j = 0; j < 4; j++) {
         if (gGameData.hasCareer(j)) {
-            tRiderCareer* career = gGameData.getProgress(j);
+            tRiderProgress* career = gGameData.getProgress(j);
             n = 0;
-            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 0)) {
+            if (isTrickPageComplete(&career->TrickBook, 0)) {
                 if (!(career->OpenOutfits & 4)) {
                     career->OpenOutfits |= 4;
                 }
                 n = 1;
             }
-            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 1)) {
+            if (isTrickPageComplete(&career->TrickBook, 1)) {
                 if (!(career->OpenOutfits & 8)) {
                     career->OpenOutfits |= 8;
                 }
                 n++;
             }
-            if (func_00154B78(reinterpret_cast<tRiderDoneSet*>(&career->Unknown18), 2)) {
+            if (isTrickPageComplete(&career->TrickBook, 2)) {
                 n++;
                 if (n == 3) {
-                    career->Unknown2C = 1;
+                    career->TrickBook.IsComplete = 1;
                 }
             }
         }
@@ -452,8 +452,8 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
                 UNLOCKED(self)[0] |= 1 << track;
                 ADD_NEWS(self->Slot->Index, kNewsCourseOpen, track);
             }
-            if (!self->Slot->Career->Unknown30[track].C) {
-                self->Slot->Career->Unknown30[track].C = kTrue;
+            if (!self->Slot->Career->Courses[track].IsRaceOpen) {
+                self->Slot->Career->Courses[track].IsRaceOpen = kTrue;
                 ADD_NEWS(self->Slot->Index, kNewsRaceOpen, track);
             }
         }
@@ -466,15 +466,15 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
                 UNLOCKED(self)[0] |= 1 << track;
                 ADD_NEWS(self->Slot->Index, kNewsCourseOpen, track);
             }
-            if (!self->Slot->Career->Unknown30[track].D) {
-                self->Slot->Career->Unknown30[track].D = kTrue;
+            if (!self->Slot->Career->Courses[track].IsShowoffOpen) {
+                self->Slot->Career->Courses[track].IsShowoffOpen = kTrue;
                 ADD_NEWS(self->Slot->Index, kNewsShowoffOpen, track);
             }
         }
     }
     int race = kCourseOrder[5].Track;
     int showoff = kShowoffCourseOrder[5].Track;
-    if (!self->Slot->Career->Unknown30[race].B && !self->Slot->Career->Unknown30[showoff].A) {
+    if (!self->Slot->Career->Courses[race].RaceMedal && !self->Slot->Career->Courses[showoff].ShowoffMedal) {
         if (!((UNLOCKED(self)[0] >> 9) & 1)) {
             UNLOCKED(self)[0] |= 0x200;
             ADD_NEWS(self->Slot->Index, kNewsCourseOpen, 9);
@@ -494,9 +494,9 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
     }
     int k;
     for (k = 0; k < 11; k++) {
-const tRiderCourseDef* def = &gBoardInfo[rider].Courses[k];
-        if (after >= def->Unknown00[3]) {
-            tRiderCareer* career = self->Slot->Career;
+const tBoardInfo* def = &gBoardInfo[rider].Boards[k];
+        if (after >= def->PointsToOpen) {
+            tRiderProgress* career = self->Slot->Career;
             if (!((career->OpenBoards >> k) & 1)) {
                 career->OpenBoards |= 1 << k;
                 ADD_NEWS(self->Slot->Index, kNewsBoardOpen, k);
@@ -505,7 +505,7 @@ const tRiderCourseDef* def = &gBoardInfo[rider].Courses[k];
     }
     for (k = 0; k < 8; k++) {
         const tBoardDef* board = k != 8 ? &kBoardDefs[k] : 0;
-        if (before < board->Unknown08 && after >= board->Unknown08) {
+        if (before < board->PointsToOpen && after >= board->PointsToOpen) {
             ADD_NEWS(self->Slot->Index, kNewsBoardAffordable, k);
         }
     }
@@ -556,14 +556,14 @@ int setupEntry(cWorldCircuit* self, int player, int rider)
 {
     ASSERT(player < 6);
     if (rider < 0) {
-        tRiderSlot* slot = self->Slot;
-        slot->Unknown04 = self->Options->Unknown740[slot->Index];
+        tPlayerSlot* slot = self->Slot;
+        slot->PadConfig = self->Options->PadConfigs[slot->Index];
         reinterpret_cast<cGameData*>(self)->setupRacePlayer(slot, &self->Race->Players[player]);
-        self->Race->Players[player].Unknown5C = self->Unknown18;
+        self->Race->Players[player].StartBoost = self->StartBoost;
         return 1;
     }
     reinterpret_cast<cGameData*>(self)->setupRacePlayer(
-        &gRiderRecords[rider], reinterpret_cast<const char*>(&self->Slot->Career->Unknown64[rider]),
+        &gRiderRecords[rider], reinterpret_cast<const char*>(&self->Slot->Career->Rivals[rider]),
         &self->Race->Players[player]);
     return 0;
 }
@@ -573,10 +573,10 @@ INCLUDE_ASM("main/raceprogress", setupShowoff__FP13cWorldCircuit);
 #ifdef SKIP_ASM
 void setupShowoff(cWorldCircuit* self)
 {
-    tRiderSlot* slot = self->Slot;
-    tRacePlayer* player = self->Race->Players;
+    tPlayerSlot* slot = self->Slot;
+    tRosterEntry* player = self->Race->Players;
     self->Race->NumPlayers = 1;
-    slot->Unknown04 = self->Options->Unknown740[slot->Index];
+    slot->PadConfig = self->Options->PadConfigs[slot->Index];
     reinterpret_cast<cGameData*>(self)->setupRacePlayer(slot, player);
 }
 #endif
@@ -593,7 +593,7 @@ int setupRace(cWorldCircuit* self)
     int index;
     findRaceOrder(self->Race->Track, &index);
     int heat = self->Heat - 0x18;
-    self->Race->Unknown284 = heat + (index << 16);
+    self->Race->HeatAndCourse = heat + (index << 16);
     for (int i = 0; i < 6; i++) {
         if (setupEntry(self, i, gHeatResultKeys[0][first + i].Unknown0)) {
             result = 1;
@@ -668,28 +668,28 @@ int advanceHeatKeys(cWorldCircuit* self)
         gHeatResultKeys[0][place].Unknown4 = i;
         if (gHeatResultKeys[0][place].Unknown0 < 0) {
             if (i == 0) {
-                self->Unknown18 = 0.83299613f;
+                self->StartBoost = 0.83299613f;
             } else if (i == 1) {
-                self->Unknown18 = 0.33362994f;
+                self->StartBoost = 0.33362994f;
             } else if (i == 2) {
-                self->Unknown18 = 0.16681497f;
+                self->StartBoost = 0.16681497f;
             } else {
                 result = 0;
             }
         }
     }
     if (heat == 3) {
-        func_0025A770(gHeatResultKeys, 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
-        func_0025A770(&gHeatResultKeys[2][0], 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        qsort(gHeatResultKeys, 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        qsort(&gHeatResultKeys[2][0], 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
         for (int j = 0; j < 6; j++) {
             tUnknownKey key = gHeatResultKeys[1][j];
             gHeatResultKeys[1][j] = gHeatResultKeys[2][j];
             gHeatResultKeys[2][j] = key;
         }
     } else if (heat == 5) {
-        func_0025A770(gHeatResultKeys, 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        qsort(gHeatResultKeys, 12, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
     } else if (heat == 6) {
-        func_0025A770(gHeatResultKeys, 6, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
+        qsort(gHeatResultKeys, 6, sizeof(tUnknownKey), reinterpret_cast<int (*)(const void*, const void*)>(compareHeatKeys));
         result = 0;
     }
     return result;
@@ -701,19 +701,19 @@ INCLUDE_ASM("main/raceprogress", updateBoardAwards);
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount)
 {
     for (int i = 0; i < 0x18; i++) {
-        tRiderShorts* counts = &self->Slot->Career->Unknown64[i];
-        unsigned short outfit = self->Slot->Career->Unknown64[i].A;
-        counts->B += amount;
+        tRivalProgress* counts = &self->Slot->Career->Rivals[i];
+        unsigned short outfit = self->Slot->Career->Rivals[i].SpecialBoard;
+        counts->PointsWon += amount;
         if (outfit == 8 && i >= 8) {
-            if (counts->B >= gBoardsByThreshold[0]->Threshold) {
+            if (counts->PointsWon >= gBoardsByThreshold[0]->Threshold) {
                 int n;
                 for (n = 1; n < 8; n++) {
-                    if (counts->B < gBoardsByThreshold[n]->Threshold) {
+                    if (counts->PointsWon < gBoardsByThreshold[n]->Threshold) {
                         break;
                     }
                 }
                 if (n == 8 || BXrand() % static_cast<unsigned int>(n) != 0) {
-                    counts->A = gBoardsByThreshold[n - 1]->Outfit;
+                    counts->SpecialBoard = gBoardsByThreshold[n - 1]->Outfit;
                 }
             }
         }
@@ -748,5 +748,5 @@ int gNumNews = 0;
 #endif
 
 #ifdef SKIP_ASM
-const int D_002AF8C0[4] = { 15, 10, 5, 0 };
+const int kMedalPoints[4] = { 15, 10, 5, 0 };
 #endif

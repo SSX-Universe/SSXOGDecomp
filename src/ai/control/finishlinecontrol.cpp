@@ -119,15 +119,15 @@ void cFinishLineControl::update(const tControlCmd& cmd)
             if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
                 if (getShowoffMedal(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getRaceStats()) + 0x70),
                                   race.Track) == 3) {
-                    func_0013D3C0(*this, Entry->Unknown44);
+                    func_0013D3C0(*this, Entry->TrickSet);
                 } else {
-                    func_0013D320(*this, Entry->Unknown44);
+                    func_0013D320(*this, Entry->TrickSet);
                 }
             } else {
                 if (RaceRanking < (*reinterpret_cast<int*>(&getRace(gGameData)) + 1) / 2) {
-                    func_0013D320(*this, Entry->Unknown44);
+                    func_0013D320(*this, Entry->TrickSet);
                 } else {
-                    func_0013D3C0(*this, Entry->Unknown44);
+                    func_0013D3C0(*this, Entry->TrickSet);
                 }
             }
             setMotionState(MS_Static);

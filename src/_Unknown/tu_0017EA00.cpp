@@ -180,7 +180,7 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
     Trick = 0;
     FirstTrick = 0;
     IsPageOpen = 0;
-    TrickBits = reinterpret_cast<tFE3DTrickBits*>(gGameData.getTrickBook(player));
+    TrickBits = gGameData.getTrickBook(player);
     NumCompleted = 0;
     UpArrowFrames = 0;
     DownArrowFrames = 0;
@@ -190,7 +190,7 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
         if (high) {
             trick -= 30;
         }
-        if ((TrickBits->Done[high] >> trick & 1) || (TrickBits->New[high] >> trick & 1)) {
+        if ((TrickBits->New[high] >> trick & 1) || (TrickBits->Seen[high] >> trick & 1)) {
             NumCompleted++;
         }
     }
@@ -320,7 +320,7 @@ struct tShapeColour {
 void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
-        if (!isTrickDone(i) && !isTrickNew(i)) {
+        if (!isTrickNew(i) && !isTrickSeen(i)) {
             tShapeLink* shape = reinterpret_cast<tShapeLink*>(SHAPE_pointer(Pictures, i));
             ASSERT(shape);
             unsigned char* palette = shape->Next ? reinterpret_cast<unsigned char*>(shape) + shape->Next : 0;
@@ -345,7 +345,7 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
             bit -= 30;
         }
         int mask = 1 << bit;
-        if (TrickBits->Done[word] & mask) {
+        if (TrickBits->New[word] & mask) {
             showObject(gTrickMarkObjects[i]);
         } else {
             hideObject(gTrickMarkObjects[i]);
@@ -565,16 +565,16 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
                 hideObject(details[k]);
             }
             int trick = Trick;
-            tFE3DTrickBits* bits = TrickBits;
+            tTrickBook* bits = TrickBits;
             DownArrowFrames = 0;
             UpArrowFrames = 0;
             int word = trick >= 31;
             if (word) {
                 trick -= 30;
             }
-            if (bits->Done[word] >> trick & 1) {
-                bits->Done[word] &= ~(1 << trick);
-                bits->New[word] |= 1 << trick;
+            if (bits->New[word] >> trick & 1) {
+                bits->New[word] &= ~(1 << trick);
+                bits->Seen[word] |= 1 << trick;
             }
         } else {
             hideObject(0x156);

@@ -123,7 +123,7 @@ void StartThread(int thread, void* arg);
 void FlushCache(int operation);
 int func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
 void* func_002599D8(const void* key, const void* base, int count, int size, tDiscCompare compare); // bsearch
-void func_0025A770(void* base, int count, int size, tDiscCompare compare);                         // qsort
+void qsort(void* base, int count, int size, tDiscCompare compare);                         // qsort
 char* libc__strncpy(char* dest, const char* src, int count);                                       // strncpy
 }
 
@@ -462,10 +462,10 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
     addDiscDirectory(getInt(descriptor + 0x9E),
                   getUnsigned(descriptor + 0xA6) >> 11, maxFiles);
     gDisc.Compare = reinterpret_cast<tDiscCompare>(compareHashToDiscFile);
-    func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile),
+    qsort(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile),
                   reinterpret_cast<tDiscCompare>(compareDiscFiles));
     if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareDiscPaths)) {
-        func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
+        qsort(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
     }
     sema.InitCount = 0;
     sema.MaxCount = 0x20;

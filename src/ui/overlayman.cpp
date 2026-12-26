@@ -561,8 +561,8 @@ extern char gNameEntryCharacters[];
 struct tNewRecord {
     /* 0x0 */ int Index;
     /* 0x4 */ int Kind; // tRecordListKind; descriptive name
-    /* 0x8 */ tCoursePart* Records; // the list it is in
-    /* 0xC */ tCourseEntry* New;
+    /* 0x8 */ tRecordTable* Records; // the list it is in
+    /* 0xC */ tRecordEntry* New;
 };
 extern tNewRecord gNewRecords[];
 extern tRiderDef gRiderRecords[];
@@ -3564,7 +3564,7 @@ void cViewHiScoresOverlay::onShow(int arg)
     widenText(gResultsHeadings[0], "");
     copyText(gResultsHeadings[1], text(kOvTitleName));
     copyText(gResultsHeadings[2], text(kOvTitleWith));
-    const tCoursePart* part = 0;
+    const tRecordTable* part = 0;
     NumColumns = 4;
     NumRows = 5;
     switch (gGameData.Roster.Mode) {
@@ -3591,7 +3591,7 @@ void cViewHiScoresOverlay::onShow(int arg)
         gResultsColumnColours[i] = kResultsColourNone;
     }
     for (int i = 0; i < 5; i++) {
-        const tCourseEntry* entry = &part->Entries[i];
+        const tRecordEntry* entry = &part->Entries[i];
         gResultsRowColours[i] = kResultsColourNone;
         USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         widenText(gResultsCells[1][i], entry->Name);
@@ -3743,7 +3743,7 @@ void cNextRaceOverlay::setupNextShowoff()
     setColumnWidth(0, 300.0f);
     NumColumns = 1;
     NumRows = 0;
-    const tCoursePart* row = gGameData.getRecords(kRecordList_Showoff, gGameData.getRoster()->Track);
+    const tRecordTable* row = gGameData.getRecords(kRecordList_Showoff, gGameData.getRoster()->Track);
     unsigned short* heading = Heading;
     formatText(heading, text(kOVBestScore), row->Entries[0].Value);
     int width = gApplication.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
@@ -4374,7 +4374,7 @@ int cHiScoreRecordOverlay::showNextRecordTable()
 {
     int table = Table;
     tNewRecord* entry = &gNewRecords[table];
-    tCourseEntry* records = entry->Records->Entries;
+    tRecordEntry* records = entry->Records->Entries;
     if (table > 0) {
         char* name = Name;
         const char* stored = gGameData.setPlayerName(Player, name);
@@ -4393,7 +4393,7 @@ int cHiScoreRecordOverlay::showNextRecordTable()
     Player = entry->Index;
     char* typed = Name;
     for (int i = 0; i < 5; i++) {
-        tCourseEntry* record = &records[i];
+        tRecordEntry* record = &records[i];
         USTR_asciisprintf(gResultsCells[0][i], "%d", i + 1);
         if (record == entry->New) {
             gResultsRowColours[i] = kResultsColourYellow;

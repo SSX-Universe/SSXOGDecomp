@@ -73,7 +73,7 @@ public:
 };
 extern cUnknown146910 gAnimBankMan;
 
-// A rider of the race as Run reads it (a view of gametable.h's tRacePlayer).
+// A rider of the race as Run reads it (a view of gametable.h's tRosterEntry).
 struct tUnknownRiderSetting {
     /* 0x00 */ char Unknown00[0x24];
     /* 0x24 */ unsigned int Rider;

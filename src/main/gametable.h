@@ -8,11 +8,11 @@
 // declares `extern cGameData gGameData;` itself. Only what decompiled code uses is declared.
 
 // The base of the table (its constructor and destructor are in main/riderstats; which members are the
-// base's isn't known beyond the first).
-class cUnknown1572D0 {
+// base's isn't known beyond the first). Its constructor fills the equipment tables. The name is SSX Tricky's.
+class cRosterFiller {
 public:
-    cUnknown1572D0();
-    ~cUnknown1572D0();
+    cRosterFiller();
+    ~cRosterFiller();
 
     /* 0x0000 */ int Unknown0000;
 };
@@ -24,11 +24,11 @@ struct tHeatResults {
     /* 0x18 */ int Times[6];
 };
 
-class cWorldCircuit : public cUnknown1572D0 {
+class cWorldCircuit : public cRosterFiller {
 public:
     cWorldCircuit();
     ~cWorldCircuit();
-    void init(struct tRiderSlot* slot);
+    void init(struct tPlayerSlot* slot);
     int isLastCourse();
     int hasOpenedUntracked();
     void setup();
@@ -39,9 +39,9 @@ public:
     /* 0x04 */ struct tTableOptions* Options; // the table's 0x4
     /* 0x08 */ struct tRaceRoster* Race;
     /* 0x0C */ struct tHeatResults* Results; // the table's 0x1674
-    /* 0x10 */ struct tRiderSlot* Slot;
-    /* 0x14 */ int Heat;
-    /* 0x18 */ float Unknown18;
+    /* 0x10 */ struct tPlayerSlot* Slot;
+    /* 0x14 */ int Heat; // 0x18 on: the heats of 24 riders before it are only drawn
+    /* 0x18 */ float StartBoost; // what the boost bar holds at the next heat's start, by the place in this one
 };
 
 // The riders, by their place in gRiderRecords (descriptive names, from the records). An enum: retail loads a rider's
@@ -75,117 +75,197 @@ enum tGameRider {
 };
 
 // Descriptive names, all of these: retail's loads and stores of the members pass each other, so they are enums of
-// different types (loadRiderModel of cFE3DBoardObject, resetRecord and setupRacePlayer of cGameData). The constants only
+// different types (loadRiderModel of cFE3DBoardObject, resetRecord and setupRacePlayer of cGameData). The constants
+// only
 // give the range of the values.
 enum tRiderStance { kStanceRegular, kStanceGoofy };
-// Which of three kinds a board is (descriptive name; the values are only numbered).
-enum tBoardKind { tBoardKind_0, tBoardKind_1, tBoardKind_2 };
+// The kinds of board (SSX Tricky's names; those of the boards in gBoardInfo tell the same).
+enum tBoardKind { kBoard_BX = 0, kBoard_Freestyle = 1, kBoard_Alpine = 2 };
 // Descriptive names; enums because retail's stores of these members don't wait for loads of ints (setupRacePlayer).
-enum tSpecialBoard { kSpecialBoard0, kSpecialBoardNone = 8 };
+// The special boards, after their names in kBoardDefs.
+enum tSpecialBoard {
+    kSpecialBoardRammstein = 0,
+    kSpecialBoardVolt = 1,
+    kSpecialBoardVite2 = 2,
+    kSpecialBoardJacked = 3,
+    kSpecialBoardKikomota = 4,
+    kSpecialBoardOmatic = 5,
+    kSpecialBoardPeel = 6,
+    kSpecialBoardMerquryWax = 7,
+    kSpecialBoardNone = 8
+};
 enum tTrickInputs { kTrickInputs0 }; // the table of kTrickInputs a rider's tricks use
-enum tControllerSetup { kControllerSetupNone = -1, kControllerSetup0 }; // the options screen's "Controller 1P" and "Controller 2P"
+// The options screen's "Controller 1P" and "Controller 2P".
+enum tControllerSetup { kControllerSetupNone = -1, kControllerSetup0 };
 enum tRiderTexture { kRiderTextureNone = -1, kRiderTexture0 };
 enum tRiderModel { kRiderModelNone = -1, kRiderModel0 };
-enum tRiderVoice { kRiderVoiceNone = -1, kRiderVoice0 }; // what the member is isn't known
+// The riders' blood types, after the texts of the rider's details (kBloodTypeNames in _Unknown/tu_00177900).
+enum tBloodType {
+    kBloodType_APlus = 0,
+    kBloodType_BPlus = 1,
+    kBloodType_ABPlus = 2,
+    kBloodType_OPlus = 3,
+    kBloodType_AMinus = 4,
+    kBloodType_BMinus = 5,
+    kBloodType_ABMinus = 6,
+    kBloodType_OMinus = 7
+};
 
 // A rider's record (0x18 bytes): eight of them in the options, and two copies in each player slot.
 struct tRiderRecord {
     /* 0x00 */ tGameRider Rider;
-    /* 0x04 */ unsigned char Unknown04;
-    /* 0x08 */ tRiderStance Unknown08;
-    /* 0x0C */ tRiderVoice Unknown0C;
+    /* 0x04 */ unsigned char Unknown04; // tRiderDef::Unknown1C
+    /* 0x08 */ tRiderStance Stance; // descriptive name
+    /* 0x0C */ tBloodType BloodType; // descriptive name
     /* 0x10 */ int Outfit; // descriptive name
     /* 0x14 */ int Board; // descriptive name
 };
 
-// Four bytes a rider has for each course.
-struct tRiderCourseBytes {
-    /* 0x0 */ unsigned int A : 8;
-    /* 0x1 */ unsigned int B : 8;
-    /* 0x2 */ tBool C : 8;
-    /* 0x3 */ tBool D : 8;
+// What a rider has won and opened on a course (SSX Tricky's names; the medals are tMedal's, in ui/overlays.h).
+struct tCourseProgress {
+    /* 0x0 */ unsigned int ShowoffMedal : 8;
+    /* 0x1 */ unsigned int RaceMedal : 8;
+    /* 0x2 */ tBool IsRaceOpen : 8;
+    /* 0x3 */ tBool IsShowoffOpen : 8;
 };
 
-struct tRiderShorts {
-    /* 0x0 */ int A : 16;
-    /* 0x2 */ int B : 16;
+// How a rider nobody plays gets on in the career of one of the eight (SSX Tricky's names).
+struct tRivalProgress {
+    /* 0x0 */ int SpecialBoard : 16; // descriptive name
+    /* 0x2 */ int PointsWon : 16;
 };
 
-// What the game keeps for each of the eight riders (0xC4 bytes at 0xCC).
-struct tRiderCareer {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ unsigned char Unknown0C[4];
-    /* 0x10 */ unsigned char Unknown10[4];
+// The trick book of a rider: which of its 50 tricks are done, 30 bits to a word (SSX Tricky's class).
+struct tTrickBook {
+    // Whether a trick, from 0 to 49, is done: both tests, for it is in only one of the sets.
+    int isNew(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return New[high] >> bit & 1;
+    }
+    int isSeen(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return Seen[high] >> bit & 1;
+    }
+
+    /* 0x00 */ int Rider;
+    /* 0x04 */ int Seen[2]; // done and looked at in the trick book since (descriptive name)
+    /* 0x0C */ int New[2]; // done, not looked at yet (descriptive name)
+    /* 0x14 */ int IsComplete; // set once the news of the whole book has been given
+};
+
+// What has been won and opened with each of the eight riders (0xC4 bytes at 0xCC; SSX Tricky's names). "Scaled" are
+// the values the race uses (up to 100); the menus show 0.3 of them.
+struct tRiderProgress {
+    /* 0x00 */ int ScaledPoints; // still to be given to the stats
+    /* 0x04 */ int RacePoints; // of the medals; the two together make the rank
+    /* 0x08 */ int ShowoffPoints;
+    /* 0x0C */ unsigned char ScaledStats[4];
+    /* 0x10 */ unsigned char Stats[4];
     /* 0x14 */ tSpecialBoard SpecialBoard; // the board override, 8 for none // descriptive name
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ int Unknown1C;
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ int Unknown24[2]; // bit sets
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ tRiderCourseBytes Unknown30[11];
+    /* 0x18 */ tTrickBook TrickBook;
+    /* 0x30 */ tCourseProgress Courses[11];
     /* 0x5C */ int OpenBoards; // a bit for each board // descriptive name
     /* 0x60 */ int OpenOutfits; // a bit for each outfit // descriptive name
-    /* 0x64 */ tRiderShorts Unknown64[24];
+    /* 0x64 */ tRivalProgress Rivals[24];
 };
 
 // One of the four player slots (0x50 bytes at 0x1508).
-struct tRiderSlot {
+struct tPlayerSlot {
     /* 0x00 */ signed char Index; // -1 when unused
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
+    /* 0x04 */ int PadConfig; // the number of the button map file (SSX Tricky's name)
+    /* 0x08 */ int LastIndex; // Index in the last race (SSX Tricky's LastId)
     /* 0x0C */ char* Name;
-    /* 0x10 */ int Unknown10[2]; // bit sets
+    /* 0x10 */ int NewTricks[2]; // the tricks first done in this race, as tTrickBook::New
     /* 0x18 */ tRiderRecord* Record;
-    /* 0x1C */ tRiderCareer* Career;
+    /* 0x1C */ tRiderProgress* Career;
     /* 0x20 */ tRiderRecord Copy;
-    /* 0x38 */ tRiderRecord Saved;
+    /* 0x38 */ tRiderRecord Saved; // Copy of the last race
 };
 
 // An entry of a course's best list (0x18 bytes).
-struct tCourseEntry {
+struct tRecordEntry {
     /* 0x00 */ char Name[0xC];
-    /* 0x0C */ int Unknown0C;
+    /* 0x0C */ int SpecialBoard; // the board it was made with, 8 for none; descriptive name
     /* 0x10 */ int Rider; // the rider, in gRiderRecords; descriptive name
     /* 0x14 */ int Value;
 };
 
 // A best list (0x80 bytes); two for each course.
-struct tCoursePart {
-    void resetPart(int lowest, int unknown);
+struct tRecordTable {
+    // Clears the list, for values of which the highest (1) or the lowest (0) is the best.
+    void init(int highestIsBest, int areTimes);
 
-    /* 0x00 */ tCourseEntry Entries[5];
-    /* 0x78 */ int Unknown78; // whether the lower value is the better one
+    /* 0x00 */ tRecordEntry Entries[5];
+    /* 0x78 */ int HighestIsBest; // SSX Tricky's name
     /* 0x7C */ int IsTime; // whether the values are times; descriptive name
 };
 
 struct tCourseRecords {
-    /* 0x00 */ tCoursePart A;
-    /* 0x80 */ tCoursePart B;
+    /* 0x00 */ tRecordTable Race;
+    /* 0x80 */ tRecordTable Showoff;
 };
 
-// One of the six players of a race (0x68 bytes at 0x127C).
-struct tRacePlayer {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ char Name[0x20];
-    /* 0x24 */ int RiderRecord; // the rider's place in gRiderRecords; descriptive name
-    // What the rider's model is made from (descriptive names).
-    /* 0x28 */ tRiderStance Goofy;
+// The indices of tRosterEntry::Stats (SSX Tricky's names; the same formulas read the same ones here). Each is 0 to
+// 255, and
+// the code that uses one turns it into a factor: ability * range / 255 + the least.
+enum tRiderAbility {
+    kAbility_Acceleration = 0, // the pull to a surface's own speed, and less friction
+    kAbility_AirAdjust = 2, // how fast the rider shifts in the air
+    kAbility_Braking = 3, // the friction of the brake
+    kAbility_Collision = 4, // the mass and the force of a punch
+    kAbility_Edging = 5, // how hard an edge digs in
+    kAbility_GrabSpeed = 6, // how fast the hand gets to the board
+    kAbility_GateStart = 7, // the rocking in the gate and the start from it
+    kAbility_Landing = 8, // how steep a landing may be
+    kAbility_JumpPop = 9, // how high a jump goes
+    kAbility_Prewind = 10, // how fast the prewind goes
+    kAbility_Speed = 11, // less friction at high speed
+    kAbility_Spin = 12, // how fast spins and flips are
+    kAbility_BoostKeep = 13, // how slowly the boost runs out
+    kAbility_Trick = 15, // the boost a trick earns; how often a computer rider does one
+    kNumAbilities = 16
+};
+
+// The four stats that the menus show of them, each the average of some (kStatAverages). Descriptive names, from the
+// texts
+// beside the bars.
+enum tShownStat { kStat_Edging = 0, kStat_Speed = 1, kStat_Stability = 2, kStat_Tricks = 3, kNumStats = 4 };
+
+// One of the six riders of a race as they were set up (0x68 bytes at 0x127C). SSX Tricky's class and names; its later
+// members differ. The enums are because retail's stores of these members don't wait for loads of ints
+// (setupRacePlayer).
+class tRosterEntry {
+public:
+    /* 0x00 */ int Index; // its place in the roster, -1 when unused
+    /* 0x04 */ char Name[0xA];
+    /* 0x0E */ unsigned char Stats[kNumAbilities]; // 0 to 255
+    /* 0x1E */ unsigned char Unknown1E; // of the rider's record, 0 for all; nothing reads it
+    /* 0x1F */ unsigned char Height; // in centimetres; nothing reads it; descriptive name
+    /* 0x20 */ unsigned char Weight; // in kilograms: cBoarder::getMass
+    /* 0x24 */ int RiderRecord; // the rider's place in gRiderRecords, a tGameRider; descriptive name
+    /* 0x28 */ tRiderStance Goofy; // which foot is in front, IsRidingFakie at the start; descriptive name
     /* 0x2C */ tBoardKind BoardKind;
+    // Which of its files each of these is loaded from (descriptive names).
     /* 0x30 */ tRiderTexture BoardTextureId;
     /* 0x34 */ tRiderTexture SuitTextureId;
     /* 0x38 */ tRiderModel BodyModelId;
     /* 0x3C */ tRiderTexture HeadTextureId;
     /* 0x40 */ tRiderModel HeadModelId;
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ float Unknown48;
-    /* 0x4C */ int Unknown4C;
-    /* 0x50 */ int Unknown50;
-    /* 0x54 */ signed char Rider;
-    /* 0x55 */ char Unknown55[7];
-    /* 0x5C */ float Unknown5C;
-    /* 0x60 */ char Unknown60[8];
+    /* 0x44 */ tTrickInputs TrickSet; // the rider's row of kTrickInputs, and which of the eight's finish clips are used
+    /* 0x48 */ float Scale; // the rider's model and spheres are drawn and tested with it
+    /* 0x4C */ unsigned char Speaker; // the number of the rider's voice for the speech, 0 for none of the eight
+    /* 0x50 */ tSpecialBoard SpecialBoard; // descriptive name
+    /* 0x54 */ signed char Rider; // the player's slot, -1 for a computer rider (SSX Tricky's Slot)
+    /* 0x55 */ signed char Unknown55; // this and the next are always -1; only cBoarder asks for it
+    /* 0x56 */ signed char Unknown56; // see above
+    /* 0x58 */ tControllerSetup PadConfig; // the number of the button map file the player's pad is set up from
+    /* 0x5C */ float StartBoost; // what the boost power bar holds at the start of the race
+    /* 0x60 */ tBool WalksWithoutBoard;
+    /* 0x64 */ tBool Unknown64; // copied from gUnusedRiderFlag; nothing reads it
 };
 
 // Descriptive names: the courses, by their place in gVenueRecords (Tricky's enum, with this game's order: the texts of
@@ -223,6 +303,9 @@ enum tGameMode {
     kGameModeTest = 9
 };
 
+// Descriptive names, from the texts of the difficulty screen (0x1DB to 0x1DD).
+enum tDifficulty { kDifficulty_SemiPro = 0, kDifficulty_Pro = 1, kDifficulty_SuperPro = 2 };
+
 // The part of the table from 0x1278, gRoster by its own symbol (0x290 bytes: the replay saves it as one
 // block): the race being set up. SSX Tricky's tRaceRoster; the second name of a member is the one Tricky's
 // offsets give it, which src/ai still uses.
@@ -233,14 +316,15 @@ struct tRaceRoster {
     int getMode() const { return Mode; }
 
     /* 0x000 */ int NumPlayers;
-    /* 0x004 */ tRacePlayer Players[6];
+    /* 0x004 */ tRosterEntry Players[6];
     /* 0x274 */ tVenue Track;
     /* 0x278 */ tGameMode Mode;
-    /* 0x27C */ int Unknown27C;
-    /* 0x280 */ int Unknown280;
-    /* 0x284 */ int Unknown284; // the heat in the low half
+    /* 0x27C */ int RandomSeed; // SSX Tricky's name
+    /* 0x280 */ int AIRandomSeed; // SSX Tricky's name
+    // The heat in the low half, the course's place in the circuit in the high one (SSX Tricky's name)
+    /* 0x284 */ int HeatAndCourse;
     /* 0x288 */ char Unknown288[4];
-    /* 0x28C */ int Unknown28C;
+    /* 0x28C */ int Difficulty; // a tDifficulty (SSX Tricky's name)
 };
 
 // A rider's statistics of a race (0x74 bytes): cRiderMetrix keeps them from its 0x60 on. Descriptive names,
@@ -272,59 +356,82 @@ struct tRaceResults : public tHeatResults {
     /* 0x30 */ tRiderResult Records[6];
 };
 
-// The entries of gRiderRecords (0x3C bytes each): the riders.
+// The entries of gRiderRecords (0x3C bytes each): the riders (SSX Tricky's tRiderRecord and its names).
 struct tRiderDef {
-    /* 0x00 */ tGameRider Unknown00;
+    /* 0x00 */ tGameRider Rider;
     /* 0x04 */ const char* Name; // the rider's name
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ unsigned char Unknown18[4];
-    /* 0x1C */ unsigned char Unknown1C;
-    /* 0x1D */ char Unknown1D[3];
-    /* 0x20 */ int Unknown20;
-    /* 0x24 */ tRiderStance Unknown24;
-    /* 0x28 */ int Unknown28;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Unknown30;
-    /* 0x34 */ tRiderVoice Unknown34;
-    /* 0x38 */ int Unknown38;
+    /* 0x08 */ unsigned char Stats[kNumAbilities]; // up to 100
+    /* 0x18 */ unsigned char StatScale[4]; // the most of each shown stat
+    /* 0x1C */ unsigned char Unknown1C; // 0 for all
+    /* 0x1D */ unsigned char Height; // in centimetres; descriptive name
+    /* 0x1E */ unsigned char Weight; // in kilograms
+    /* 0x20 */ float Scale;
+    /* 0x24 */ tRiderStance Stance;
+    /* 0x28 */ tBoardKind BoardKind; // of the riders nobody plays; the eight's comes from the board they ride
+    /* 0x2C */ int BoardTextureId; // likewise
+    /* 0x30 */ tTrickInputs TrickSet;
+    /* 0x34 */ tBloodType BloodType; // O- for the riders nobody plays; descriptive name
+    /* 0x38 */ unsigned char Speaker;
 };
+extern tRiderDef gRiderRecords[];
 
-// The entries of kBoardDefs (0x10 bytes each).
+// The special boards, which the points of a rider's rank open.
 struct tBoardDef {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ unsigned char Unknown0C[4];
+    /* 0x00 */ int Index; // descriptive name
+    /* 0x04 */ const char* Name;
+    /* 0x08 */ int PointsToOpen; // SSX Tricky's name
+    /* 0x0C */ unsigned char Bonuses[4]; // for each stat (SSX Tricky's name)
+};
+extern tBoardDef kBoardDefs[];
+
+// gBoardInfo: the eleven boards each rider can have (0xDC bytes a rider; SSX Tricky's tBoardInfo).
+struct tBoardInfo {
+    /* 0x00 */ const char* Name; // the board's name
+    /* 0x04 */ int Index; // its index among the rider's boards
+    /* 0x08 */ int Kind; // a tBoardKind: which of the three tables of kTrickInputs the board uses
+    /* 0x0C */ int PointsToOpen;
+    /* 0x10 */ unsigned char Bonuses[4]; // for each stat
+};
+struct tRiderBoards {
+    /* 0x00 */ tBoardInfo Boards[11];
+};
+extern tRiderBoards gBoardInfo[];
+
+// kOutfits: the four outfits each rider can have (descriptive names).
+struct tOutfitDef {
+    /* 0x0 */ const char* Name;
+    /* 0x4 */ int PointsToOpen;
+};
+extern tOutfitDef kOutfits[][4];
+
+// One of the four stats, as the rider's screen shows it (SSX Tricky's tRiderStat).
+struct tRiderStat {
+    /* 0x00 */ int Min;
+    /* 0x04 */ int Current;
+    /* 0x08 */ int SpecialBoardBonus; // descriptive name
+    /* 0x0C */ int BoardBonus;
+    /* 0x10 */ int Total;
 };
 
-// gBoardInfo: what each rider has for each course (0xDC bytes a rider).
-struct tRiderCourseDef {
-    /* 0x00 */ int Unknown00[4];
-    /* 0x10 */ unsigned char Unknown10[4];
+// The courses (SSX Tricky's class; descriptive names).
+struct tVenueRecord {
+    /* 0x00 */ int Id; // a tVenue: the id cModelNameList finds the model by
+    /* 0x04 */ const char* Name;
+    /* 0x08 */ const char* CapitalName;
+    /* 0x0C */ int ShowoffTime; // the time a showoff starts with, in hundredths
+    /* 0x10 */ const char* ShortName;
+    /* 0x14 */ const char* ModelFile;
 };
-struct tRiderCourseDefs {
-    /* 0x00 */ tRiderCourseDef Courses[11];
-};
-
-struct tAIUnknownStat {
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
-};
+extern tVenueRecord gVenueRecords[];
 
 // Some of the options, offsets from the table's 0x4: retail reaches these from that address.
 struct tTableOptions {
     /* 0x000 */ char Unknown000[0x73C];
-    /* 0x73C */ int Unknown73C; // the table's Unknown0740
-    /* 0x740 */ int Unknown740[4];
+    /* 0x73C */ int SplitHorizontal;
+    /* 0x740 */ int PadConfigs[4];
     /* 0x750 */ char Unknown750[0xC];
-    /* 0x75C */ int Unknown75C; // the table's Unknown0760
-    /* 0x760 */ float Unknown760; // the table's Unknown0764
+    /* 0x75C */ int HUDDetail; // cGameData::HUDDetail
+    /* 0x760 */ float Brightness;
 };
 
 // The part of the table from 0x714 (descriptive name; 0x5C bytes, to the course records).
@@ -332,7 +439,7 @@ struct tTableSettings {
     /* 0x00 */ char Unknown00[0x1C];
     /* 0x1C */ int Rumble[2]; // whether each pad rumbles (SSX Tricky's Unknown1670 and Unknown1674)
     /* 0x24 */ char Unknown24[0x30];
-    /* 0x54 */ int NumPlayers; // cGameData::Unknown0768
+    /* 0x54 */ int MaxBoarders; // cGameData::MaxBoarders
 };
 
 // Descriptive names: what cGameData::EventKind has the track screen offer.
@@ -347,7 +454,7 @@ enum tNextModule {
     kNext_TrackSelect = 0x10 // the front end at the track screen
 };
 
-class cGameData : public cUnknown1572D0 {
+class cGameData : public cRosterFiller {
 public:
     cGameData();
     ~cGameData();
@@ -361,34 +468,34 @@ public:
     int takeSoundOptions();
     void applyOptions();
     void resetOptions();
-    tCoursePart* getRecords(int type, int course);
+    tRecordTable* getRecords(int type, int course);
     const unsigned short* getPlaceText(int place);
     void setupSlot(int player, int rider);
     void clearSlot(int player);
     void saveRecords();
     void setupRoster();
     void chooseNextScreen();
-    int isRiderOpen(int bit);
-    int isCourseExcluded(int bit);
+    int isRiderOpen(int rider);
+    int isCourseExcluded(int course);
     int isCourseOpen(int course);
-    int isThisCourseOpen(int course);
-    int hasBoard(int player, int bit);
-    int hasOutfit(int player, int bit);
+    int isThisCourseOpen(int mode);
+    int hasBoard(int player, int board);
+    int hasOutfit(int player, int outfit);
     int hasSpecialBoard(int player, int board);
     bool isSingleEvent();
     int getMedal(int course);
     void resetRider(int player);
-    int* getTrickBook(int player);
+    tTrickBook* getTrickBook(int player);
     int* getNewTricks(int player);
     int countNew(int player);
-    tRiderCareer* getProgress(int player);
+    tRiderProgress* getProgress(int player);
     int getRiderId(int player);
     int getPoints(int player);
     int raiseStat(int player, int stat);
     int lowerStat(int player, int stat);
-    void getStats(int player, tAIUnknownStat* stat);
-    void getStatsWithBoard(int player, int course, tAIUnknownStat* stat);
-    void getStatsWithSpecialBoard(int player, int board, tAIUnknownStat* stat);
+    void getStats(int player, tRiderStat* stat);
+    void getStatsWithBoard(int player, int course, tRiderStat* stat);
+    void getStatsWithSpecialBoard(int player, int board, tRiderStat* stat);
     const unsigned short* getRankText(int player);
     int getRank(int player);
     char* getPlayerName(int player);
@@ -414,18 +521,18 @@ public:
     void setOutfit(int player, int value);
     int getBoard(int player);
     void setBoard(int player, int value);
-    int func_00155BB0(int player);
-    void func_00155BE8(int player, int value);
-    int func_00155C30(int player);
-    void func_00155C68(int player, int value);
+    int getBloodType(int player); // a tBloodType; descriptive name
+    void setBloodType(int player, int value); // descriptive name
+    int getStance(int player); // a tRiderStance; descriptive name
+    void setStance(int player, int value); // descriptive name
     int getSpecialBoard(int player);
     void setSpecialBoard(int player, int value);
     void endRace();
     void clearNew(int player);
-    void fillStats(tRiderSlot* slot, tBoardDef* board, tRiderCourseDef* course, tAIUnknownStat* stat);
+    void fillStats(tPlayerSlot* slot, tBoardDef* board, tBoardInfo* course, tRiderStat* stat);
     void setupEvent();
     void resetRecord(tRiderDef* rider, tRiderRecord* record);
-    void func_00156388();
+    void setupFirstPlayer();
     void setupLesson();
     void setupRandomRoster();
     void setupComputers();
@@ -443,19 +550,19 @@ public:
 
     // defined in main/riderstats
     bool isShowoffMode(); // descriptive name
-    void setupRacePlayer(tRiderSlot* slot, tRacePlayer* player);
-    void setupRacePlayer(tRiderDef* rider, const char* name, tRacePlayer* player);
+    void setupRacePlayer(tPlayerSlot* slot, tRosterEntry* player);
+    void setupRacePlayer(tRiderDef* rider, const char* name, tRosterEntry* player);
     int getBoardTextureId(int rider, int board, int value);
     int getSuitTextureId(int rider, int board, int value);
     int getBodyModelId(int rider, int board, int value);
     int getHeadTextureId(int rider, int board, int value);
     int getHeadModelId(int rider, int board, int value);
-    void averageStats(unsigned char* out, const int* values);
+    void averageStats(unsigned char* out, const unsigned char* values);
 
     // Descriptive names; retail forms the address of the table or of the roster first.
     tRaceRoster* getRoster() { return &Roster; }
     tRaceResults* getResults() { return &Results; }
-    tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
+    tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&OpenCourses); }
     tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&MasterVolume); }
     // Where the option menus change them (retail keeps the table's address in a register, so in line).
     int* getIsMono() { return &IsMono; }
@@ -473,10 +580,10 @@ public:
     int getMode() const { return Roster.Mode; }
 
     // 0x0004-0x1278: the options (0x1274 bytes, cleared as one block)
-    /* 0x0004 */ int Unknown0004;
+    /* 0x0004 */ int OpenCourses; // a bit for each tVenue (SSX Tricky's name)
     /* 0x0008 */ int OpenRiders; // a bit set
     /* 0x000C */ tRiderRecord Records[8];
-    /* 0x00CC */ tRiderCareer Careers[8];
+    /* 0x00CC */ tRiderProgress Careers[8];
     /* 0x06EC */ char Names[4][10];
     /* 0x0714 */ float MasterVolume;
     /* 0x0718 */ float MusicVolume;
@@ -491,17 +598,18 @@ public:
     /* 0x073C */ int Widescreen;
     /* 0x0740 */ int SplitHorizontal;
     /* 0x0744 */ int PadConfigs[4];
-    /* 0x0754 */ int Unknown0754;
+    /* 0x0754 */ int Unknown0754; // this and the next are 0 in new settings; nothing reads them
     /* 0x0758 */ int Unknown0758;
     /* 0x075C */ int AutoLoad;
-    /* 0x0760 */ int Unknown0760;
+    /* 0x0760 */ int HUDDetail; // a tHUDDetail (ui/overlays.h; SSX Tricky's name)
     /* 0x0764 */ float Brightness;
     /* 0x0768 */ int MaxBoarders;
     /* 0x076C */ int AdvancedReplay;
     /* 0x0770 */ tCourseRecords Courses[11];
-    /* 0x1270 */ char Unknown1270[8];
+    /* 0x1270 */ int Checksum; // of the saved options, taken with this word zero
+    /* 0x1274 */ int SaveVersion; // written with them; nothing reads it
     /* 0x1278 */ tRaceRoster Roster;
-    /* 0x1508 */ tRiderSlot Slots[4];
+    /* 0x1508 */ tPlayerSlot Slots[4];
     /* 0x1648 */ cWorldCircuit Circuit;
     /* 0x1664 */ int HasUnsavedChanges; // set when there is something to save; descriptive name
     /* 0x1668 */ int ReplayPad;
@@ -509,12 +617,12 @@ public:
     /* 0x1670 */ int NextModule; // a tNextModule
     /* 0x1674 */ tRaceResults Results; // the race's places and times, and each rider's statistics
     /* 0x195C */ char* ReplayBuffer; // the replay's save buffer
-    /* 0x1960 */ int Unknown1960[4];
-    /* 0x1970 */ int Unknown1970[4];
-    /* 0x1980 */ int Unknown1980[4];
-    /* 0x1990 */ int Unknown1990[4][4];
-    /* 0x19D0 */ int Unknown19D0[4][4];
-    /* 0x1A10 */ int Unknown1A10[4][4];
+    /* 0x1960 */ int PointScale[4]; // the scaled points when the screen was opened (SSX Tricky's names, these six)
+    /* 0x1970 */ int AvailablePoints[4];
+    /* 0x1980 */ int MaxPoints[4];
+    /* 0x1990 */ int CurrentStats[4][4];
+    /* 0x19D0 */ int MaxStats[4][4];
+    /* 0x1A10 */ int MinStats[4][4];
 };
 
 // Descriptive names: the rounds of the circuit. An int: getCircuitRound gives them.
