@@ -4379,7 +4379,7 @@ void cHiScoreRecordOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 89.0%: the registers of the cells' addresses
+// 97.3%: the order the addresses of gGameData (setPlayerName) and gApplication (the title) are made in
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -4389,10 +4389,10 @@ int cHiScoreRecordOverlay::showNextRecordTable()
     tNewRecord* entry = &gNewRecords[table];
     tCourseEntry* records = entry->Records->Entries;
     if (table > 0) {
-        char* name = Name;
-        const char* stored = gGameData.setPlayerName(Player, name);
-        libc__strcpy_newlib_(name, stored);
-        libc__strcpy_newlib_((gNewRecords + Table - 1)->New->Name, stored);
+        const char* stored = gGameData.setPlayerName(Player, Name);
+        libc__strcpy_newlib_(Name, stored);
+        tNewRecord* last = &gNewRecords[Table];
+        libc__strcpy_newlib_(last[-1].New->Name, stored);
     }
     if (entry->Index < 0) {
         return 0;
@@ -4422,8 +4422,8 @@ int cHiScoreRecordOverlay::showNextRecordTable()
             gResultsRowColours[i] = kResultsColourNone;
             widenText(gResultsCells[1][i], record->Name);
         }
-        widenText(gResultsCells[2][i],
-                      (gRiderRecords + record->Rider)->Name);
+        const tRiderDef* rider = &gRiderRecords[record->Rider];
+        widenText(gResultsCells[2][i], rider->Name);
         if (entry->Records->IsTime) {
             formatTime(record->Value, gResultsCells[3][i]);
         } else {
@@ -4541,8 +4541,6 @@ void cSaveOverlay::drawCardWarning()
 
 INCLUDE_ASM("ui/overlayman", drawSaveScreen__12cSaveOverlay);
 #ifdef SKIP_ASM
-// 88.70%: checked against the assembly; registers; retail also loads the card's slot number before the call of
-// GetCardType and does not use it
 void getCardStatus(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
 void cSaveOverlay::drawSaveScreen()
@@ -4558,31 +4556,35 @@ void cSaveOverlay::drawSaveScreen()
     }
     cFont* font = gApplication.getGame()->MenuFont;
 
+    float x = 0.0f;
+    float y = 48.0f;
     gGraphicsMan.SetDrawLayer(0xB);
     gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     gGraphicsMan.SetTextureClamp(GM_CLAMP_EDGE);
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
-    gShapeRenderer.drawRect(0.0f, 0.0f, 383.0f, 48.0f);
+    gShapeRenderer.drawRect(0.0f, 0.0f, 383.0f, y);
     gGraphicsMan.SetDrawLayer(0xC);
     gShapeRenderer.setColour(normal);
-    gShapeRenderer.drawRect(0.0f, 48.0f, 512.0f, 1.0f);
+    gShapeRenderer.drawRect(0.0f, y, 512.0f, 1.0f);
 
+    x = 256.0f;
     tOverlayPicture* edge = getOverlayPicture(this, PICTURE_BAR);
-    drawPicture(this, PICTURE_LINE_END, 256.0f, 48.0f, PICTURE_MIRRORED | PICTURE_UPSIDE_DOWN | PICTURE_FROM_RIGHT,
+    drawPicture(this, PICTURE_LINE_END, x, y, PICTURE_MIRRORED | PICTURE_UPSIDE_DOWN | PICTURE_FROM_RIGHT,
                 edge->Width, 1.0f);
-    drawPicture(this, PICTURE_LINE_END, 256.0f, 48.0f, PICTURE_UPSIDE_DOWN, edge->Width, 1.0f);
-    drawPicture(this, PICTURE_LINE_END, 384.0f, 49.0f, PICTURE_MIRRORED | PICTURE_FROM_BOTTOM | PICTURE_FROM_RIGHT,
+    drawPicture(this, PICTURE_LINE_END, x, y, PICTURE_UPSIDE_DOWN, edge->Width, 1.0f);
+    x = 384.0f; // (the lines below have their own 256)
+    drawPicture(this, PICTURE_LINE_END, x, 49.0f, PICTURE_MIRRORED | PICTURE_FROM_BOTTOM | PICTURE_FROM_RIGHT,
                 edge->Width, 1.0f);
     drawPicture(this, PICTURE_LINE_END, 385.0f, 49.0f, PICTURE_FROM_BOTTOM, edge->Width, 1.0f);
-    drawPicture(this, PICTURE_LINE_END, 512.0f - edge->Width, 48.0f, PICTURE_MIRRORED | PICTURE_UPSIDE_DOWN |
+    drawPicture(this, PICTURE_LINE_END, 512.0f - edge->Width, y, PICTURE_MIRRORED | PICTURE_UPSIDE_DOWN |
                 PICTURE_FROM_RIGHT, edge->Width, 1.0f);
 
     tARGB clear(0.0f, 1.0f, 1.0f, 1.0f);
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-    gShapeRenderer.drawLine(256.0f, 48.0f, 256.0f, 360.0f, normal, clear);
+    gShapeRenderer.drawLine(256.0f, y, 256.0f, 360.0f, normal, clear);
     gShapeRenderer.drawLine(385.0f, 0.0f, 385.0f, 43.2f);
-    gShapeRenderer.drawLine(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
+    gShapeRenderer.drawLine(511.0f, y, 511.0f, 360.0f, normal, clear);
 
     gGraphicsMan.SetDrawLayer(0xD);
     font->textf(1.3f, 38.399998f, 19.2f, text(TitleText));
@@ -4599,21 +4601,23 @@ void cSaveOverlay::drawSaveScreen()
         text(kOVPocketStation);
         break;
     }
+    x = 128.0f;
     unsigned short line[0x40];
     USTR_asciisprintf(line, "%s %d", text(kOVCardSlot), cMCOverlayManager::mpMemCard->Device + 1);
-    int width = font->textExtent(line, 0, 1.0f);
+    float width = font->textExtent(line, 0, 1.0f);
     gShapeRenderer.setColour(normal);
-    font->textShadowed(128.0f - width * 0.5f, 67.2f, line);
+    font->textShadowed(x - width * 0.5f, 67.2f, line);
 
     unsigned short name[0x80];
     getCardStatus(cMCOverlayManager::mpMemCard, name);
-    int nameWidth = font->textExtent(name, 0, 0.8f);
+    width = font->textExtent(name, 0, 0.8f);
     gShapeRenderer.setColour(normal);
-    font->textShadowed(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);
+    font->textShadowed(0.8f, x - width * 0.5f, 91.2f, name);
 
     gGraphicsMan.SetDrawLayer(0xE);
-    float y = 168.0f;
-    unsigned short title[0x80];
+    y = 168.0f;
+    float step = 36.0f;
+    unsigned short title[0x40];
     for (int i = 0; i < cMCOverlayManager::mpMemCard->MaxFiles; i++) {
         getSlotText(i, title);
         if (i == cMCOverlayManager::mFileCursor) {
@@ -4631,32 +4635,36 @@ void cSaveOverlay::drawSaveScreen()
         USTR_asciisprintf(line, "%d", i + 1);
         font->textShadowed(230.40001f, y, line);
         font->textShadowed(288.0f, y, title);
-        y += 36.0f;
+        y += step;
     }
 
+    y = 340.8f;
+    step = -2.0f;
+    x = 531.2f;
     const unsigned short* first = text(kOVSave);
     const unsigned short* third = text(kOVCancel);
     const unsigned short* second = text(kOVDelete);
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-    float step = font->MaxCharHeight + 4.0f;
-    float y1 = step * 2.0f + 340.8f;
-    float y2 = step * 4.0f + 340.8f;
-    float y3 = step * 3.0f + 340.8f;
+    float row = font->MaxCharHeight + 4.0f;
+    float y1 = row + row + y;
+    float y3 = row * 3.0f + y;
+    float y2 = row * 4.0f + y;
     gShapeRenderer.setColour(cMCOverlayManager::mCanSaveTo ? normal : faded);
-    font->textShadowed(531.2f, y1, first);
-    y1 += -2.0f;
+    font->textShadowed(x, y1, first);
+    y1 += step;
     gShapeRenderer.setColour(cMCOverlayManager::mCanDelete ? normal : faded);
-    font->textShadowed(531.2f, y2, second);
-    y2 += -2.0f;
+    font->textShadowed(x, y2, second);
+    y2 += step;
     gShapeRenderer.setColour(cMCOverlayManager::mCanCancel ? normal : faded);
-    font->textShadowed(531.2f, y3, third);
+    font->textShadowed(x, y3, third);
     gShapeRenderer.setColour(cMCOverlayManager::mCanSaveTo ? normal : faded);
-    y3 += -2.0f;
-    drawPicture(this, PICTURE_X, 503.2f, y1, 0, 1.0f, 1.0f);
+    y3 += step;
+    x = 503.2f;
+    drawPicture(this, PICTURE_X, x, y1, 0, 1.0f, 1.0f);
     gShapeRenderer.setColour(cMCOverlayManager::mCanDelete ? normal : faded);
-    drawPicture(this, PICTURE_CIRCLE, 503.2f, y2, 0, 1.0f, 1.0f);
+    drawPicture(this, PICTURE_CIRCLE, x, y2, 0, 1.0f, 1.0f);
     gShapeRenderer.setColour(normal);
-    drawPicture(this, PICTURE_TRIANGLE, 503.2f, y3, 0, 1.0f, 1.0f);
+    drawPicture(this, PICTURE_TRIANGLE, x, y3, 0, 1.0f, 1.0f);
 
     if (cMCOverlayManager::mState != kMCOverlay_Save) {
         gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
