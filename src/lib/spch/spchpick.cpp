@@ -861,6 +861,9 @@ void SPCH_SetPreLoadTicks(int value)
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 int multiple[8] = { 1, 4, 0x10, 0x40, 0x100, 0x400, 0x1000, 0x4000 };
 
+// The largest weight each multiple can write, rounded up (SSX 3's name). Nothing in the program refers to it.
+int gWeightRangeLimit[8] = { 32, 126, 504, 2016, 8064, 32256, 129024, 516096 };
+
 ChoiceState gChosenKey = { 0 };
 #endif
 

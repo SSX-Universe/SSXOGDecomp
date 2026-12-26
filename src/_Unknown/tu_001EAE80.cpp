@@ -8,8 +8,8 @@
 extern "C" {
 extern int kPoolSizes[6]; // each pool's size
 extern int gPoolUsed[6]; // what is used of it
-extern char* gBlockPools[6]; // the blocks
-extern char* gBlockPoolNext[6]; // where the next one goes
+static char* gBlockPools[6]; // the blocks
+static char* gBlockPoolNext[6]; // where the next one goes
 }
 #include "_Unknown/tu_001EAE80.h"
 #endif

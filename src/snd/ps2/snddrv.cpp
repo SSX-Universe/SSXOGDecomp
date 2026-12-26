@@ -647,7 +647,7 @@ extern "C" void SNDDRV_clipsegment(int* addr, int* size)
 // The size of each reverb mode's work area.
 int sndreverbmemsize[10] = { 0x10, 0x226C0, 0x21F40, 0x24840, 0x26FE0, 0x2ADE0, 0x2F6C0, 0x38040, 0x38040, 0x23C00 };
 
-SNDPLATSTATE SndDrvPs2 = { 0 };
+SNDPLATSTATE SndDrvPs2 __attribute__((aligned(64))) = { 0 };
 
 char D_002A1AC8[24] = { 70, 88, 0, 0, 4, 0, 0, -6, 0, 100, 64, 0, 0, 70, 64, 95, 0, 49, 76, 0, 0, 34, 76, 95 };
 #endif

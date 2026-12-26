@@ -51,7 +51,6 @@ extern const char* kTrickBookPictures[];
 extern int D_00284E78[];
 extern int D_00284E98[];
 extern char gTricksCompletedText[];
-extern char D_002C4CE8[];
 int ASYNCFILE_load(const char* name, int flags);
 int ASYNCFILE_release(int handle, void** out, int* size);
 int ASYNCFILE_getstatus(int handle);
@@ -858,7 +857,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
             end--;
         }
         *end = 0;
-        title.addText(D_002C4CE8);
+        title.addText("  ");
         title.addText(text);
         title.draw();
         int right = title.FirstLineX;

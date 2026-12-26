@@ -172,7 +172,10 @@ def differences(ours, theirs, names, copied):
 
 
 def check():
-    """(rows of emitted tables [(name, address, from code, units, [differences])], retail tables not emitted)."""
+    """(rows of emitted tables [(name, address, from code, units, [differences])], retail tables not emitted,
+    {address: label} of the further copies). Each file that uses a class whose virtual functions are all inline has a
+    copy of its table, and only one is referred to; another one is ours too when a unit that can own the place
+    (data_report.LinkPlaces) emits the table with the same entries."""
     addresses = check_data.retail_addresses()
     image = open(data_report.ELF, "rb").read()
     retail = retail_tables(image)
@@ -203,16 +206,28 @@ def check():
                 d = [f"in {where[0]}:"] + d
             bad += d
         rows.append((name, addr, from_code, units, bad))
-    missing = []
+    labels = data_report.read_labels()
+    data_report.read_references(*labels)
+    places = data_report.link_places(labels[0])
+    missing, extra, taken = [], {}, set()
     for a, (label, entries) in sorted(retail.items()):
-        if a not in emitted:
+        if a in emitted:
+            continue
+        near = places.at(".rodata", a)
+        unit = next(((n, u) for n, versions in tables.items() for v, where in versions.items() for u in near
+                     if u in where and (n, u) not in taken and check_data.address(n, addresses) != a
+                     and len(v) == len(entries) and not differences(v, entries, names, copied)), None)
+        if unit:
+            taken.add(unit)
+            extra[a] = label
+        else:
             missing.append((a, label, [names.get(p, f"0x{p:08X}") if p else "0" for _, p in entries[1:]]))
-    return rows, missing
+    return rows, missing, extra
 
 
 def main():
     wanted = {a for a in sys.argv[1:] if not a.startswith("--")}
-    rows, missing = check()
+    rows, missing, extra = check()
     agree = differ = unknown = 0
     for name, addr, from_code, units, bad in rows:
         if addr is None:
@@ -235,7 +250,7 @@ def main():
         if not wanted or label in wanted:
             print(f"missing {addr:08X} {label}, {len(slots)} slots: {' '.join(slots)}")
     print(f"vtables: {agree} agree, {differ} differ, {unknown} of ours have no known address, "
-          f"{len(missing)} of retail's are not emitted")
+          f"{len(missing)} of retail's are not emitted, {len(extra)} more are other files' copies")
     sys.exit(1 if differ else 0)
 
 

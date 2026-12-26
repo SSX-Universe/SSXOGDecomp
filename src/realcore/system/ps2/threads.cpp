@@ -375,8 +375,19 @@ tSleeper gSleepers[256] = { 0 };
 int threadmutex = 0;
 
 void* gEndedThreadStack = 0;
+// Nothing in the program refers to these.
+int D_002C5A48 = 0;
+int D_002C5A4C = 0;
 #endif
 
 #ifdef SKIP_ASM
 tSemaLock gSemaOwners[256] = { { 0, 0 } };
+
+// Three records of 48 bytes, of which the first two hold 1 and 2 at offset 0x10. Nothing in the program refers to them.
+int D_002A46C0[3][12] = { { 0, 0, 0, 0, 1 }, { 0, 0, 0, 0, 2 }, { 0 } };
+#endif
+
+#ifdef SKIP_ASM
+// The unit's uninitialised data.
+int gMainThreadId;
 #endif

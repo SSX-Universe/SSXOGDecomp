@@ -9,6 +9,7 @@
 #include "ui/overlayman.h"
 #include "ui/overlaytextcolours.h"
 #include "main/gametable.h"
+#include "sound/asyncsys.h"
 #endif
 
 #ifdef SKIP_ASM

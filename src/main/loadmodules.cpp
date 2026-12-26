@@ -18,7 +18,6 @@ struct tLoadApplication {
 const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
 float fCos(float x); // the cosine
 extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
-extern char D_002C58A0[]; // "blay"
 #ifdef SKIP_ASM
 static inline float clampColour(float value, float max)
 {
@@ -125,8 +124,8 @@ cUnknown216900::cUnknown216900()
     setClearColour(clear);
     D_00295E90.ModuleInitTextures(0x10);
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
-    SHAPE* shape = SHAPE_findentry(file, D_002C58A0);
-    Texture = D_00295E90.AddTexture(shape, D_002C58A0, 0);
+    SHAPE* shape = SHAPE_findentry(file, "blay");
+    Texture = D_00295E90.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     cFont* font = &Font;
     font->loadFont("data/fonts/locale.sfn", 0x10);

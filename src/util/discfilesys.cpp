@@ -649,7 +649,7 @@ tDiscFile* findDiscFile(const char* name)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 // The sector buffer.
-unsigned char gDiscSectorBuffer[2048] = { 0 };
+unsigned char gDiscSectorBuffer[2048] __attribute__((aligned(64))) = { 0 };
 
 // The drive's interrupt stack.
 char gDiscInterruptStack[2048] = { 0 };

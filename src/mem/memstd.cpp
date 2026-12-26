@@ -73,4 +73,16 @@ extern "C" int MEM_tailsize(int type)
 
 #ifdef SKIP_ASM
 void* gDefaultHeap = 0;
+// Nothing in the program refers to these.
+int D_002C5AD8 = 160;
+int D_002C5ADC = 100;
+int D_002C5AE0 = 0;
+int D_002C5AE4 = 0;
+int D_002C5AE8 = 160;
+int D_002C5AEC = 100;
+int D_002C5AF0 = 0;
+int D_002C5AF4 = 0;
+int D_002C5AF8 = 0;
+int D_002C5AFC = 0;
+int D_002C5B00 = 65536;
 #endif

@@ -31,9 +31,9 @@ struct tUnknownAverage {
 
 extern int D_0027E7E8[];
 extern tUnknownAverage kStatAverages[4];
-extern tUnknownEquip D_002C6788[][8];
-extern tUnknownEquip D_002C7388[][4];
-extern int D_002C7988[][11];
+static tUnknownEquip D_002C6788[24][8];
+static tUnknownEquip D_002C7388[24][4];
+static int D_002C7988[8][11];
 extern tRiderDef gRiderRecords[];
 extern tBoardDef kBoardDefs[];
 extern tRiderCourseDefs gBoardInfo[];

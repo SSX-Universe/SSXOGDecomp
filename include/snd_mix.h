@@ -83,7 +83,7 @@ extern SNDMIXSTATE sndmix;
 struct SNDFXSEND {
     /* 0x000 */ int bus[3][256];
     /* 0xC00 */ int idle;
-};
+} __attribute__((aligned(64)));
 
 extern SNDFXSEND D_002A1CC0;
 

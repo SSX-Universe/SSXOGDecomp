@@ -13,7 +13,7 @@ extern int currentfilesystem;           // the device a path with no prefix is o
 extern int availablefilesystems;           // the devices that can be used
 extern int mb_default;           // the default memory flags
 extern int gAddedBigFile;           // the big file FILESYNC_setaddbig added
-extern char gAddedBigName[];        // and its name
+static char gAddedBigName[64];        // and its name
 
 extern "C" {
 int func_0025BF10(const char* a, const char* b, int count); // strncmp

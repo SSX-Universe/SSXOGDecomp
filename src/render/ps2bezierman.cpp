@@ -856,3 +856,7 @@ void bezierManFreeArray(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+const int D_002B7790[4] = { 4, 4, 6, 8 };
+#endif

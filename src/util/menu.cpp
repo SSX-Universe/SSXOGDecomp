@@ -35,7 +35,7 @@ extern cPadCache gPadCache;
 // The language is D_002852F8.Language: Tricky tests the application's Unknown58 against kLanguageJapanese (4) where
 // this game tests 1.
 
-extern const char* const D_002B4B38[3]; // "Red", "Green", "Blue"
+extern const char* const D_002B4B38[3];
 
 // Keeps x between low and high (descriptive name). Tricky's bracket() tests x < low and high < x; this game's
 // code tests low <= x and x <= high.
@@ -2186,4 +2186,8 @@ void c2DRender::menuSetColourRgb(float r, float g, float b)
     Colour.G = g;
     Colour.B = b;
 }
+#endif
+
+#ifdef SKIP_ASM
+const char* const D_002B4B38[3] = { "Red", "Green", "Blue" };
 #endif

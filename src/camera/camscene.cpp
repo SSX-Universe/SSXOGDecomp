@@ -3,6 +3,7 @@
 #include "ui/overlaycolours.h"
 #include "realmem.h"
 #include "camera/camera.h"
+#include "sound/asyncsys.h"
 #endif
 
 // SSX Tricky's CamScene. Descriptive file name (the real one isn't known).

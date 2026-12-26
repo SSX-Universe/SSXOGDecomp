@@ -170,36 +170,16 @@ void func_00104210(cAIWorld* world)
 
 INCLUDE_ASM("ai/aiworld", requestGroupsAround__8cAIWorldRC6t4vect);
 #ifdef SKIP_ASM
-// 81.3%: the clamps of the cell range compile to other movz/movn sequences and the loads are ordered differently
 void cAIWorld::requestGroupsAround(const t4vect& position)
 {
-    int maxX = 0;
-    int maxY = 0;
     int minX = 0x7FFFFFFF;
+    int maxX = 0;
     int minY = 0x7FFFFFFF;
-    tWorldHeader* header = gCourseData.Header;
-    int x = EA::Math::floatToInt((position.Vector.X - header->OriginX + header->GroupSize) / header->GroupSize);
-    int y = EA::Math::floatToInt((position.Vector.Y - header->OriginY + header->GroupSize) / header->GroupSize);
-    maxX = getMax(maxX, x);
-    minX = getMin(minX, x - 2);
-    maxY = getMax(maxY, y);
-    minY = getMin(minY, y - 2);
-    if (header->GroupsWide - 1 < maxX) {
-        maxX = header->GroupsWide - 1;
-    }
-    ASSERT(this);
-    if (minX < 0) {
-        minX = 0;
-    }
-    if (header->GroupsHigh - 1 < maxY) {
-        maxY = header->GroupsHigh - 1;
-    }
-    if (minY < 0) {
-        minY = 0;
-    }
+    int maxY = 0;
+    addToCellRange(position.Vector.X, position.Vector.Y, minX, minY, maxX, maxY);
     for (int i = minX; i <= maxX; i++) {
         for (int j = minY; j <= maxY; j++) {
-            int section = gCourseData.Header->GroupsWide * j + i;
+            int section = getGroupIndex(&gCourseData, i, j);
             ASSERT(section >= 0 && section < gCourseData.NumGroups);
             request(section);
         }
@@ -340,6 +320,7 @@ void cAIWorld::readFromReplayFrame(cBxReplayFrame* data)
 INCLUDE_ASM("ai/aiworld", _GLOBAL_$I$_$_8cAIWorld);
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
+#include "sound/asyncsys.h"
 #endif
 
 INCLUDE_ASM("ai/aiworld", restartWorld__FP8cAIWorld);

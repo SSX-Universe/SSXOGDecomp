@@ -29,7 +29,6 @@ extern const char* gStrTrickNameRail[];
 extern const char* gStrTrickNameRailspin[];
 extern const char* D_00278FD0[];
 extern const char* D_002C42A0[2]; // sized: in small data, so addressed off gp
-extern char D_002AB678[];
 extern int kRiderTrickIndex[];
 extern cGameData gGameData;
 extern tTrickName kTrickBooks[];
@@ -78,7 +77,7 @@ INCLUDE_ASM("ai/ridermetrix", gGenTrickName);
 void gGenTrickName(char* text, const tTrickName* trick)
 {
     const tTrickNameDef* name = reinterpret_cast<const tTrickNameDef*>(trick);
-    sprintf(text, D_002AB678, gStrTrickNameRail[name->rail], gStrTrickNameRailspin[name->railSpin], gStrTrickNameMonster[name->takeoff],
+    sprintf(text, "%s%s%s%s%s%s%s%s%s%s%s%s%s%s", gStrTrickNameRail[name->rail], gStrTrickNameRailspin[name->railSpin], gStrTrickNameMonster[name->takeoff],
                   gStrTrickNameOrient[name->orient], D_00278D58[name->spin], gStrTrickNameSpin[name->reps], gStrTrickNameSpecial[name->flip],
                   D_00278DB0[name->special], gStrTrickNameFlip[name->postSpin], D_00278FD0[name->grab],
                   D_002C42A0[name->toLate], D_00278FD0[name->lateGrab], gStrTrickNameLand[name->land],

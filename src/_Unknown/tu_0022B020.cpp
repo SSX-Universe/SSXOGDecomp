@@ -62,17 +62,11 @@ extern char gSndMixBuffer[];
 extern int D_0029FAB8[];
 extern char snddrvthreadstack[];     // the server thread's stack
 extern int snddrvthreadid[];      // the server thread
-extern char D_002BE1E0[];     // the IOP modules' names
-extern char D_002BE1F0[];
-extern char D_002BE220[];
-extern char D_002BE230[];
-extern char D_002BE260[];
-extern char D_002BE270[];
 extern char D_002C8FF0[];     // gp
-extern int snddrvthreadparam[];      // the thread's parameters
-extern SNDSIFDMA gSndMixSifDma;
-extern char gSndSifCmdBuffer[];
-extern unsigned int snddrvcmdbuffer[];
+static int snddrvthreadparam[12];      // the thread's parameters
+static SNDSIFDMA gSndMixSifDma;
+static char gSndSifCmdBuffer[128] __attribute__((aligned(16)));
+static unsigned int snddrvcmdbuffer[204] __attribute__((aligned(16)));
 extern char D_002D0220[];
 
 static inline void append(void* to, const void* from)
@@ -210,20 +204,20 @@ extern "C" int SNDPLATFORM_init(void)
     if (platsettings()->loadmodules != 0 && gSndPlatformStarted[0] == 0) {
         path[0] = 0;
         append(path, platsettings()->modulepath);
-        append(path, D_002BE1E0);
-        if (func_00268630(path, 0, 0) < 0 && func_00268630(D_002BE1F0, 0, 0) < 0) {
+        append(path, "libsd.irx");
+        if (func_00268630(path, 0, 0) < 0 && func_00268630("host0:/usr/local/sce/iop/modules/libsd.irx", 0, 0) < 0) {
             return -1;
         }
         path[0] = 0;
         append(path, platsettings()->modulepath);
-        append(path, D_002BE220);
-        if (func_00268630(path, 0, 0) < 0 && func_00268630(D_002BE230, 0, 0) < 0) {
+        append(path, "sdrdrv.irx");
+        if (func_00268630(path, 0, 0) < 0 && func_00268630("host0:/usr/local/sce/iop/modules/sdrdrv.irx", 0, 0) < 0) {
             return -1;
         }
         path[0] = 0;
         append(path, platsettings()->modulepath);
-        append(path, D_002BE260);
-        if (func_00268630(path, 0, 0) < 0 && func_00268630(D_002BE270, 0, 0) < 0) {
+        append(path, "snddrv.irx");
+        if (func_00268630(path, 0, 0) < 0 && func_00268630("host0:snddrv.irx", 0, 0) < 0) {
             return -1;
         }
     }
@@ -676,7 +670,7 @@ extern "C" void SNDDRV_strcat(unsigned char* dest, const unsigned char* src)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-char D_0029AC80[16] = { 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+char D_0029AC80[16] __attribute__((aligned(64))) = { 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 int gSndPlatformStarted[27] = { 0 };
 

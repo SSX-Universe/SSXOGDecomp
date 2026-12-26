@@ -238,3 +238,8 @@ extern "C" int FILEDEV_getsize(int handle)
 const char* kCdPrefix = "cd:";
 const char* kHostPrefix = "host0:";
 #endif
+
+#ifdef SKIP_ASM
+// The unit's uninitialised data.
+volatile FILEDEV_READREQ gReadRequest;
+#endif

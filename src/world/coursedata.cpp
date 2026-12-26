@@ -47,11 +47,8 @@ int* fixupModel(tMdrModelFile* file);
 extern "C" int sprintf(char* out, const char* format, ...);
 void bxLogPrint(const char* format, ...); // an empty log function
 extern cPathSys gPaths;
-extern const char D_002C5980[]; // "TGroups"
 // 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void loadCourseScripts(cCourseData* table, const char* name);
-extern const char D_002BE100[]; // "SphereTrees"
-extern const char D_002BE110[]; // "Poly Models"
 extern cPS2GraphicsMan D_002913B0;
 
 // A script of the .wfx file.
@@ -221,7 +218,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     ASSERT(table->Unknown004);
     int count = table->Header->GroupsWide * table->Header->GroupsHigh;
     table->NumGroups = count;
-    table->Unknown008 = new (D_002C5980, 0x80000000) char[count * sizeof(tPS2TGroup)];
+    table->Unknown008 = new ("TGroups", 0x80000000) char[count * sizeof(tPS2TGroup)];
     ASSERT(table->Unknown008);
     tPS2TGroup* group = reinterpret_cast<tPS2TGroup*>(table->Unknown008);
     tWorldGroupEntry* entry = table->Groups;
@@ -338,7 +335,7 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
     }
     int count = table->Scripts->NumTreeLists;
     if (count > 0) {
-        table->SphereTrees = new (D_002BE100, 0) tSphereTreeList[count];
+        table->SphereTrees = new ("SphereTrees", 0) tSphereTreeList[count];
         SphereTreeBufCache cache;
         int i;
         cache.initCache(0xA, 4, 2, 5);
@@ -347,7 +344,7 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
         for (i = 0; i < table->Scripts->NumTreeLists; i++) {
             total += getTreeList(table->Scripts, i)->Count;
         }
-        table->AllSphereTrees = new (D_002BE100, 0) bxSphereTree[total];
+        table->AllSphereTrees = new ("SphereTrees", 0) bxSphereTree[total];
         int used = 0;
         for (i = 0; i < table->Scripts->NumTreeLists; i++) {
             tWorldShapeEntry* entry = getTreeList(table->Scripts, i);
@@ -367,13 +364,13 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
 
     int meshCount = table->Scripts->NumMeshLists;
     if (meshCount > 0) {
-        table->PolyModelMeshes = new (D_002BE110, 0) tPolyModelMeshList[meshCount];
+        table->PolyModelMeshes = new ("Poly Models", 0) tPolyModelMeshList[meshCount];
         int i;
         int total = 0;
         for (i = 0; i < table->Scripts->NumMeshLists; i++) {
             total += getMeshList(table->Scripts, i)->Count;
         }
-        table->AllPolyModelMeshes = new (D_002BE110, 0) tPolyModelMesh[total];
+        table->AllPolyModelMeshes = new ("Poly Models", 0) tPolyModelMesh[total];
         int used = 0;
         for (i = 0; i < table->Scripts->NumMeshLists; i++) {
             tWorldShapeEntry* entry = getMeshList(table->Scripts, i);
@@ -571,35 +568,50 @@ void deactivateGroup(cCourseData* table, tPS2TGroup* group)
 
 INCLUDE_ASM("world/coursedata", listGroupsNear__FP11cCourseDataRC8t4Vectori);
 #ifdef SKIP_ASM
-// 83.3%: checked against the assembly; the behaviour is the same; retail loads the position's y before its x, and
-// its four limits are selected the other way round.
+// Descriptive name (an inline of the original): adds the cells within count cells of a point's, and keeps the range inside the course.
+static inline void addCellsAround(float x, float y, int count, int& minX, int& minY, int& maxX, int& maxY)
+{
+    tWorldHeader* header = gCourseData.Header;
+    ASSERT(header);
+    int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
+    int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
+    if (minX > column - count) {
+        minX = column - count;
+    }
+    if (maxX < column + count) {
+        maxX = column + count;
+    }
+    if (minY > row - count) {
+        minY = row - count;
+    }
+    if (maxY < row + count) {
+        maxY = row + count;
+    }
+    if (minX < 0) {
+        minX = 0;
+    }
+    if (header->GroupsWide - 1 < maxX) {
+        maxX = header->GroupsWide - 1;
+    }
+    if (minY < 0) {
+        minY = 0;
+    }
+    if (header->GroupsHigh - 1 < maxY) {
+        maxY = header->GroupsHigh - 1;
+    }
+}
 // Lists the groups within count cells of a position as the groups in view (Tricky's func_00260278).
 void listGroupsNear(cCourseData* obj, const t4Vector& position, int count)
 {
     int minX = 0x7FFFFFFF;
-    int minY = 0x7FFFFFFF;
     int maxX = 0;
+    int minY = 0x7FFFFFFF;
     int maxY = 0;
     obj->clearGroups();
-    tWorldHeader* header = gCourseData.Header;
-    float viewX = position.Vector.X;
-    float viewY = position.Vector.Y;
-    int x = EA::Math::floatToInt((viewX - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
-    int y = EA::Math::floatToInt((viewY - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
-    int lowX = x - count;
-    if (lowX >= minX) {
-        lowX = minX;
-    }
-    minY = minY <? y - count;
-    maxX = maxX >? x + count;
-    maxY = maxY >? y + count;
-    minX = lowX >? 0;
-    minY = minY >? 0;
-    maxX = maxX <? header->GroupsWide - 1;
-    maxY = maxY <? header->GroupsHigh - 1;
+    addCellsAround(position.Vector.X, position.Vector.Y, count, minX, minY, maxX, maxY);
     for (int i = minX; i <= maxX; i++) {
         for (int j = minY; j <= maxY; j++) {
-            tPS2TGroup* group = obj->findGroup(j * obj->Header->GroupsWide + i);
+            tPS2TGroup* group = obj->findGroup(getGroupIndex(obj, i, j));
             if (group) {
                 obj->addGroup(group);
             }

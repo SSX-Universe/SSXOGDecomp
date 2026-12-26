@@ -5,6 +5,7 @@
 #include "filesys.h"
 #include "camera/camera.h"
 #include "string.h"
+#include "sound/asyncsys.h"
 #endif
 
 INCLUDE_ASM("camera/camfile", getHash__FPCci);

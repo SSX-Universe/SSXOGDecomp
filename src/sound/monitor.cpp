@@ -212,3 +212,8 @@ void monitorFreeBlock(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's uninitialised data.
+cMonitor* gMonitor;
+#endif

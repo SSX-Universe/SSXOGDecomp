@@ -19,6 +19,12 @@ label of splat's assembly is classed and judged by itself.
   partial   a literal the C++ writes out, used by functions that have C++ but don't all match yet
   missing   everything else
 
+Every file of retail that includes a header has its own copy of the strings and vtables of the header's inline
+functions, whether or not it uses them. Such a copy, which nothing refers to, is done when an object of ours emits the
+same one and retail's files link in an order that puts it there (file_copies()).
+
+Not data at all: the zero bytes the assembler puts before an object to align it (alignment_gaps() says what counts).
+
 Left out: .lit4 (the compiler makes it from the functions' float constants) and the VU programs. A definition counts
 by name; its bytes are not compared with retail's. Needs asm/ (configure.py) and the objects in obj/current.
 """
@@ -26,6 +32,7 @@ import bisect
 import glob
 import os
 import re
+import struct
 import subprocess
 import sys
 from collections import defaultdict
@@ -39,9 +46,10 @@ TEXT = (0x00100000, 0x0026A258)
 SONY_ASM = "144A00.s"
 # The C runtime's own data that game code reaches: the exception frames crt0 registers, and newlib's _ctype_ table,
 # which isdigit() and its like read. And, among the game's labels: libgraph's version stamp and the bin table of
-# newlib's malloc (av_: 258 words, pointers to itself in pairs).
+# newlib's malloc (av_: 258 words, pointers to itself in pairs). The first word of .sdata, before the first file's, is
+# crt0's pointer to __main.
 RUNTIME_DATA = ((0x002A5050, 0x002A5060), (0x002A5D30, 0x002A6328), (0x002A6618, 0x002A6A20),
-                (0x002C00A0, 0x002C01A8))
+                (0x002C00A0, 0x002C01A8), (0x002C3F80, 0x002C3F84))
 STORES = {"sb", "sh", "sw", "sd", "sq", "swc1", "sdc1", "swl", "swr", "sdl", "sdr", "usw", "ush", "usd", "sqc2"}
 UNNAMED = re.compile(r"(?:D|jtbl)_[0-9A-F]{8}$")
 TOKEN = re.compile(r"[A-Za-z_$.][\w$.]*")
@@ -172,6 +180,144 @@ def covered_ranges(defined):
     return out
 
 
+def section_alignments():
+    """{name: (alignment of the section it is in, size)} for the data the C++ objects define."""
+    import check_data
+    out = {}
+    for path in glob.glob(os.path.join(ROOT, "obj", "current", "**", "*.o"), recursive=True):
+        b = open(path, "rb").read()
+        shoff, = struct.unpack_from("<I", b, 32)
+        entry, = struct.unpack_from("<H", b, 46)
+        secs, syms, _ = check_data.read_elf(path)
+        for name, _, size, info, shndx in syms:
+            if size and name and info & 15 < 2 and 0 < shndx < len(secs):
+                out[name] = (struct.unpack_from("<I", b, shoff + shndx * entry + 32)[0], size)
+    return out
+
+
+def rodata_alignments():
+    """{unit: alignment of its object's .rodata}: how far the linker moves a file's first string."""
+    top, out = os.path.join(ROOT, "obj", "current"), {}
+    for path in glob.glob(os.path.join(top, "**", "*.o"), recursive=True):
+        text = subprocess.run(["mips-linux-gnu-objdump", "-h", "-j", ".rodata", path], capture_output=True, text=True)
+        m = re.search(r"\.rodata .*2\*\*(\d+)", text.stdout)
+        if m:
+            out[os.path.relpath(path, top)[:-2]] = 1 << int(m[1])
+    return out
+
+
+def alignment_gaps(rows, ranges, image):
+    """{label's name: bytes of it that are only alignment}. A gap has to be zero, to start where a C++ definition (or a
+    label with a known size) ends, to stop at the next object, and to be shorter than that object's alignment, which
+    has to divide its address: 8 for strings, vtables, jump tables and anything of 8 bytes or more (the compiler aligns
+    those so), 4 for smaller objects, or the alignment of the section that defines it, where the source asks for more
+    or where the object can be the first of its file.
+    """
+    import check_data
+    addresses = check_data.retail_addresses()
+    aligned = {}
+    for name, (section, size) in section_alignments().items():
+        a = check_data.address(name, addresses)
+        if a is not None:
+            aligned.setdefault(a, set()).update((section, 8 if size >= 8 else 4))
+    ends = {r["addr"] + r["size"] for r in rows} | {b for _, b in ranges}
+    places, rodata = link_places(rows), rodata_alignments()
+    out = defaultdict(int)
+    for r, nxt in zip(rows, rows[1:]):
+        if r["sec"] != nxt["sec"] or r["cls"] != "variable":
+            continue
+        lo, hi = r["addr"], r["addr"] + r["size"]
+        inside = [(max(a, lo), min(b, hi)) for a, b in ranges if a < hi and b > lo] + [(hi, hi)]
+        p = lo
+        for a, b in inside:
+            if a > p and p in ends and not any(image[p - DELTA:a - DELTA]):
+                choices = aligned.get(a, {8} if a == hi and nxt["cls"] == "literal" else set())
+                if a == hi and nxt["sec"] == ".rodata":
+                    choices = choices | {rodata.get(u, 8) for u in places.at(".rodata", a)[1:]}
+                if any(a - p < n and a % n == 0 for n in choices):
+                    out[r["name"]] += a - p
+            p = max(p, b)
+    return out
+
+
+class LinkPlaces:
+    """Which units a place in retail's data can belong to: the linker lays the files out in the order of their code, so
+    a label lies between the last label before it and the first one after it that only one unit's code uses."""
+
+    def __init__(self, rows, units):
+        self.units = units
+        index = {u: i for i, u in enumerate(units)}
+        self.owners = defaultdict(list)
+        for r in rows:
+            if len(r["units"]) == 1 and next(iter(r["units"])) in index:
+                self.owners[r["sec"]].append((r["addr"], index[next(iter(r["units"]))]))
+
+    def at(self, sec, addr):
+        owners = self.owners[sec]
+        i = bisect.bisect_left(owners, (addr, -1))
+        lo = owners[i - 1][1] if i else 0
+        hi = owners[i][1] if i < len(owners) else len(self.units) - 1
+        return self.units[lo:hi + 1]
+
+
+def link_places(rows):
+    import matching_report
+    return LinkPlaces(rows, [u["name"].split("/", 1)[-1] if u["name"].startswith("main/src/") else u["name"]
+                             for u in matching_report.load_units()])
+
+
+def split_text(raw):
+    """The strings of a label that holds nothing else, each padded to 8 bytes; None if there is anything else in it."""
+    out, at = [], 0
+    while at < len(raw):
+        if not is_text(raw[at:]):
+            return None if any(raw[at:]) or not out else out
+        s = raw[at:raw.index(b"\0", at)]
+        out.append(s)
+        at += len(s) + 8 & ~7
+    return out
+
+
+def file_copies(rows, image):
+    """Names of the labels that are only unreferenced copies of what a header makes, which our objects emit too."""
+    import check_data
+    import check_vtables
+    places = link_places(rows)
+    held = {}
+
+    def count(unit, sec, text):
+        if unit not in held:
+            path = os.path.join(ROOT, "obj", "current", unit + ".o")
+            held[unit] = {s["name"]: s["data"] for s in check_data.read_elf(path)[0]} if os.path.exists(path) else {}
+        data, word, n, at = held[unit].get(sec, b""), text + b"\0", 0, 0
+        while (at := data.find(word, at)) >= 0:
+            n += at % 8 == 0
+            at += 1
+        return n
+
+    bytes_of = lambda r: image[r["addr"] - DELTA:r["addr"] - DELTA + r["size"]]
+    used = defaultdict(int)
+    for r in rows:
+        if r["cls"] == "literal" and is_text(bytes_of(r)):
+            for u in r["units"]:
+                used[u, r["sec"], bytes_of(r).split(b"\0")[0]] += 1
+    out = {label for label in check_vtables.check()[2].values()}
+    for r in rows:
+        if r["cls"] != "literal" or r["units"] or r["from_data"]:
+            continue
+        texts = split_text(bytes_of(r))
+        for t in texts or ():
+            unit = next((u for u in places.at(r["sec"], r["addr"])
+                         if used[u, r["sec"], t] < count(u, r["sec"], t)), None)
+            if unit is None:
+                break
+            used[unit, r["sec"], t] += 1
+        else:
+            if texts:
+                out.add(r["name"])
+    return out
+
+
 def is_text(raw):
     text = raw.split(b"\0")[0]
     return bool(text) and len(text) < len(raw) and all(32 <= c < 127 or c in (9, 10, 13) for c in text)
@@ -191,6 +337,8 @@ def is_literal(r, image):
     if r["size"] >= 16 and not any(raw[2:8]) and not any(raw[10:12]) \
             and TEXT[0] <= int.from_bytes(raw[12:16], "little") < TEXT[1]:                 # an unnamed vtable
         return True
+    if r["sec"] == ".sdata" and r["size"] <= 8 and not any(raw) and r["from_data"] and not r["units"]:
+        return True                                              # an empty string that a table points at
     # Other unnamed .data is a table some source file has to define, whoever reads it.
     return r["sec"] != ".data" and not r["stored"] and len(r["units"]) == 1 and (
         r["sec"] == ".sdata" or r["size"] <= 16 or len(r["funcs"]) == 1)
@@ -249,7 +397,14 @@ def inventory(by_unit):
             entries = (len(raw) + 7) // 8 * 8                       # without the closing empty entry and the padding
             if defined.get(r["name"]) not in (entries, entries + 8, r["size"]):
                 undefined.add(r["name"])
+    # What only aligns the next object isn't data.
+    gaps = alignment_gaps(rows, ranges, image)
+    for r in rows:
+        r["gap"] = gaps.get(r["name"], 0)
+        if r["gap"] == r["size"]:
+            r["cls"] = r["state"] = "gap"
     # Literals: worked out from their users; a literal reached through other data waits for that data's state.
+    copies = file_copies(rows, image)
     literals = [r for r in rows if r["cls"] == "literal" and r["name"] not in undefined]
     rank = {"missing": 0, "stub": 0, "partial": 1, "match": 2, "done": 2}
     changed = True
@@ -257,20 +412,21 @@ def inventory(by_unit):
         changed = False
         for r in literals:
             users = [rank[status.get(f, "stub")] for f in r["funcs"]] + [rank[by_name[s]["state"]] for s in r["from_data"]]
-            new = ("missing", "partial", "done")[min(users)] if users else "missing"
+            new = ("missing", "partial", "done")[min(users)] if users else "done" if r["name"] in copies else "missing"
             if new != r["state"]:
                 r["state"], changed = new, True
     return rows
 
 
 def progress(rows):
-    """{'done', 'partial', 'total', 'sony', 'variables', 'variables_done', 'literals', 'literals_done'} in bytes, from
+    """{'done', 'partial', 'total', 'sony', 'gaps', 'variables', 'variables_done', 'literals', 'literals_done'} in bytes, from
     inventory()'s rows."""
-    size = lambda **want: sum(r["bytes" if "state" in want else "size"] for r in rows
+    size = lambda **want: sum(r["bytes"] if "state" in want else r["size"] - r["gap"] for r in rows
                               if all(r[k] == v for k, v in want.items()))
     t = {"variables": size(cls="variable"), "variables_done": size(cls="variable", state="done"),
          "literals": size(cls="literal"), "literals_done": size(cls="literal", state="done"),
-         "partial": size(cls="literal", state="partial"), "sony": size(cls="sony")}
+         "partial": size(cls="literal", state="partial"), "sony": size(cls="sony"),
+         "gaps": sum(r["gap"] for r in rows)}
     t["done"] = t["variables_done"] + t["literals_done"]
     t["total"] = t["variables"] + t["literals"]
     return t
@@ -287,7 +443,8 @@ def main():
     t = progress(rows)
     print(f"data in C++: {t['done']:,} of {t['total']:,} bytes ({100 * t['done'] / t['total']:.2f}%): variables "
           f"{t['variables_done']:,} of {t['variables']:,}, literals {t['literals_done']:,} of {t['literals']:,} "
-          f"({t['partial']:,} more in functions that don't match yet); Sony's, left out: {t['sony']:,}")
+          f"({t['partial']:,} more in functions that don't match yet); Sony's, left out: {t['sony']:,}; "
+          f"alignment, not counted: {t['gaps']:,}")
 
 
 if __name__ == "__main__":

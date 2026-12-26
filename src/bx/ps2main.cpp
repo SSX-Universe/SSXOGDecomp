@@ -7,6 +7,7 @@
 #include "memclass.h"
 #include "stdarg.h"
 #include "string.h"
+#include "sound/asyncsys.h"
 
 // The program's start on the PlayStation 2 (SSX Tricky's bx/ps2main): the stack and heap check, the loading of
 // the I/O processor's modules, the set-up of the libraries, and main. The execution manager is not in this file.
@@ -50,12 +51,12 @@ extern "C" {
 // Not named yet, in units that are not split.
 void func_001BD2F8(cUnknown295E90* graphics);
 void func_001BD318(cUnknown295E90* graphics);
-void REAL__inittimer(int rate);
+int REAL__inittimer(int rate);
 void FILE_setcurrentpath(const char* path); // the file system's current path
 void FILESYS_init(int a, int b, int c);
 void MEM_initadr(void* start, int size); // the heap
 void REAL_exit();
-void SYNCTASK_run(int value);
+int SYNCTASK_run(int value);
 void THREAD_init(int value);
 void* func_00243F08(int value); // the registers of a DMA channel
 void func_002469C8(int value);
@@ -350,8 +351,14 @@ void debug_printf(const char* format, ...)
 // The unit's small variables.
 extern "C" int returnZero(void);
 const char* gAbortFile = 0;
+// Nothing in the program refers to this.
+int D_002C4E60 = 0;
 int gAbortLine = 0;
+// Nothing in the program refers to this.
+int D_002C4E68 = 0;
 void (*gAbortHandler)(const char* format, ...) = reinterpret_cast<void (*)(const char*, ...)>(returnZero);
+// Nothing in the program refers to this.
+int D_002C5AD0 = 0;
 unsigned int* gPreHeapEnd;
 unsigned int* gPreHeapStart;
 unsigned int* gPostHeapStart;

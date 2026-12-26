@@ -10,7 +10,7 @@
 #include "fe/fe3dmodule.h"
 extern "C" void* STREAM_get(void* movie);
 extern "C" void STREAM_release(void* movie, void* frame);
-extern int gCheatSequencePos[12];
+static int gCheatSequencePos[12];
 #include "realmem.h"
 #include "input/padcache.h"
 #include "main/gametable.h"
@@ -44,11 +44,6 @@ extern char* gMovieFeedBuffer;
 extern char* gMovieFeedUncached;
 extern int D_002C4910;
 extern cBXAudio* gpBXAudio;
-extern char D_002B05E0[];
-extern char D_002C48F8[];
-extern char D_002B05F0[];
-extern char D_002B0600[];
-extern char D_002B0610[];
 extern int D_00280F38[];
 extern int D_00281020[];
 struct tFE3DRiderItem { // descriptive name
@@ -231,10 +226,10 @@ INCLUDE_ASM("_Unknown/tu_00170B68", playMovie__FPCc);
 // Plays a movie with its sound until it ends or a button is pressed.
 int playMovie(const char* name)
 {
-    void* memory = REAL__MEM_alloc(D_002B05E0, 0x152000, mb_default | 0x40);
-    int picture = reinterpret_cast<int>(REAL__MEM_alloc(D_002C48F8, 0x12C000, mb_default | 0x40));
-    void* streamBuffer = REAL__MEM_alloc(D_002B05F0, 0x12C000, mb_default | 0x40);
-    char* feed = static_cast<char*>(REAL__MEM_alloc(D_002B0600, 0x32000, mb_default | 0x40));
+    void* memory = REAL__MEM_alloc("mpegbuff", 0x152000, mb_default | 0x40);
+    int picture = reinterpret_cast<int>(REAL__MEM_alloc("rgbbuff", 0x12C000, mb_default | 0x40));
+    void* streamBuffer = REAL__MEM_alloc("streambuff", 0x12C000, mb_default | 0x40);
+    char* feed = static_cast<char*>(REAL__MEM_alloc("chunkbuff", 0x32000, mb_default | 0x40));
     gMovieFeedBuffer = feed;
     gMovieFeedUncached = reinterpret_cast<char*>((reinterpret_cast<unsigned int>(feed) & 0xFFFFFFF) | 0x30000000);
     gMovieStream = STREAM_create(2, 2, 2, streamBuffer, 0x12C000);
@@ -252,7 +247,7 @@ int playMovie(const char* name)
     }
     SNDplaysetdef(&header);
     int size = SNDSTRM_overheadtap(3, 0x1E);
-    void* soundBuffer = REAL__MEM_alloc(D_002B0610, size, mb_default);
+    void* soundBuffer = REAL__MEM_alloc("audiobuff", size, mb_default);
     int stream = SNDSTRM_createtap(reinterpret_cast<int>(sound), &header, 3, 0x1E, soundBuffer, size);
     int request;
     if (!STREAM_gettable(sound)) {

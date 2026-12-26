@@ -206,6 +206,7 @@ public:
     /* 0x0D0 */ tStackMatrix ViewStack[12]; // the matrix stack
     /* 0x3D0 */ int mViewStackIdx; // its depth
     /* 0x3D4 */ tDrawMatrix* CurrentView; // the matrix being built
+    /* 0x3D8 */ int Unknown3D8[2]; // zeros nothing reads, up to the next object
 };
 extern cUnknown295E90 D_00295E90;
 

@@ -162,4 +162,7 @@ const char* kBlockStatusNames[] = { "BAD", "ok", "-" };
 MEMCLASS* memclass[16] = { 0 };
 
 int mb_default = 0;
+// Nothing in the program refers to these.
+int D_002C5AC4 = 0;
+int D_002C5AC8 = 0;
 #endif

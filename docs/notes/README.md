@@ -10,6 +10,9 @@ truth: when a note and the assembly disagree, trust the assembly.
 | File | Contents |
 |---|---|
 | [compiler_versions.md](compiler_versions.md) | What is known about the compiler and flags, and how to settle them |
+| [libraries.md](libraries.md) | The EA and Sony libraries in the executable |
+| [tricky_differences.md](tricky_differences.md) | What differs from SSX Tricky, and what made functions match |
+| [vu_programs.md](vu_programs.md) | The VU microprograms: what each is, who starts it, its input |
 
 The SSX 3 decomp keeps one note per subsystem, struct and library here (`docs/notes/` in
 GlitcherOG/SSX3Decomp). Follow the same layout as notes are added.
