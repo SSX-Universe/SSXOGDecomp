@@ -548,7 +548,6 @@ void cFE3DCharSelScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", process__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// 95.8%: checked against the assembly; the behaviour is the same; registers and the loop over the riders
 // The screen's input: choosing a rider waits for the board object's animations, then leaves; returns the menu's
 // answer.
 int cFE3DCharSelScreen::process()
@@ -590,8 +589,9 @@ int cFE3DCharSelScreen::process()
             if (gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
                 gpBXAudio->PlayFrontEndSelect();
                 UnknownB30 = kTrue;
-                sayEntry(UnknownB3C->Unknown46C);
+                int entry = UnknownB3C->Unknown46C;
                 UnknownB34 = 1;
+                sayEntry(entry);
                 int player = UnknownB3C->Unknown46C;
                 ASSERT(player < 2);
                 UnknownB3C->Unknown47C[player] = 1;
