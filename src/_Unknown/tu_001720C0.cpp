@@ -261,35 +261,37 @@ void cFE3DOptionScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", openOptionPopup__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 93.1%: checked against the assembly; the behaviour is the same; where the cases' shared tail is merged and the
-// order of the box stores
+// 96.0%: checked against the assembly; the behaviour is the same; retail stores UnknownB60 after the box, ours
+// before
 void cFE3DOptionScreen::openOptionPopup()
 {
-    cFE3DPopup* popup;
     switch (getCursorId(0)) {
-    case 0x16C:
-        popup = new ("AudioPopup", 0x10) cFE3DAudioPopup(this, "Audio Options");
+    case 0x16C: {
+        cFE3DAudioPopup* popup = new ("AudioPopup", 0x10) cFE3DAudioPopup(this, "Audio Options");
         setFont(popup, &UnknownB50->Unknown434);
         setTitleY(popup, -0x46);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
         UnknownB60 = popup;
         break;
-    case 0x16D:
-        popup = new ("ControllerPopup", 0x10) cFE3DControllerPopup(this, D_002C4930);
+    }
+    case 0x16D: {
+        cFE3DControllerPopup* popup = new ("ControllerPopup", 0x10) cFE3DControllerPopup(this, D_002C4930);
         setFont(popup, &UnknownB50->Unknown400);
         setTitleY(popup, -0x46);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
         UnknownB60 = popup;
         break;
-    case 0x16E:
-        popup = new ("GamePopup", 0x10) cFE3DGamePopup(this, D_002C4930);
+    }
+    case 0x16E: {
+        cFE3DGamePopup* popup = new ("GamePopup", 0x10) cFE3DGamePopup(this, D_002C4930);
         setFont(popup, &UnknownB50->Unknown434);
         setTitleY(popup, -0x46);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
         UnknownB60 = popup;
         break;
-    case 0x100:
-        popup = new ("GamePopup", 0x10) cFE3DSavePopup(UnknownB50, this, D_002C4930, &UnknownB54);
+    }
+    case 0x100: {
+        cFE3DSavePopup* popup = new ("GamePopup", 0x10) cFE3DSavePopup(UnknownB50, this, D_002C4930, &UnknownB54);
         popup->Font = &UnknownB50->Unknown434;
         popup->Unknown24 = -0x42;
         popup->Unknown28 = -0x36;
@@ -299,8 +301,9 @@ void cFE3DOptionScreen::openOptionPopup()
         popup->Unknown3C = 0xC8;
         UnknownB60 = popup;
         break;
-    case 0x16F:
-        popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, D_002C4930, -160.0f, 160.0f);
+    }
+    case 0x16F: {
+        cFE3DCreditsPopup* popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, D_002C4930, -160.0f, 160.0f);
         popup->Font = &UnknownB50->Unknown434;
         popup->Unknown30 = -0x140;
         popup->Unknown34 = -0xA0;
@@ -309,6 +312,7 @@ void cFE3DOptionScreen::openOptionPopup()
         UnknownB60 = popup;
         popup->BoxWidth = 0x140;
         break;
+    }
     }
 }
 #endif
