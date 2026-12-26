@@ -38,6 +38,7 @@ cBankInstance::~cBankInstance()
 
 INCLUDE_ASM("sound/bankmanager", OnBeginAsyncLoad__13cBankInstance);
 #ifdef SKIP_ASM
+// The bank is dropped as soon as the load of the next one is queued.
 void cBankInstance::OnBeginAsyncLoad()
 {
     Unload();
@@ -45,9 +46,10 @@ void cBankInstance::OnBeginAsyncLoad()
 }
 #endif
 
-INCLUDE_ASM("sound/bankmanager", func_001F44F8__13cBankInstance);
+INCLUDE_ASM("sound/bankmanager", GetChecksum__13cBankInstance);
 #ifdef SKIP_ASM
-int cBankInstance::func_001F44F8()
+// A checksum of the bank that BANK_Validate compares; always 0 in this build.
+int cBankInstance::GetChecksum()
 {
     return 0;
 }
@@ -55,6 +57,8 @@ int cBankInstance::func_001F44F8()
 
 INCLUDE_ASM("sound/bankmanager", AddBank__13cBankInstancePvii);
 #ifdef SKIP_ASM
+// Gives a loaded bank to the sound library. When the library has taken the samples (7) only the header is kept; when
+// it plays them from where they are (8) all of it is.
 void cBankInstance::AddBank(void* Data, int memflags, int size)
 {
     mKeepData = 0;
@@ -64,14 +68,14 @@ void cBankInstance::AddBank(void* Data, int memflags, int size)
         mpMainMemData = (char*)REAL__MEM_alloc("SndBankHeader", mMainMemDataSize, memflags);
         SNDbankheadercopy(mpMainMemData, mBankHandle);
         REAL__MEM_free(Data);
-        mChecksum = func_001F44F8();
+        mChecksum = GetChecksum();
         mBankStatus = USED;
         break;
     case 8:
         mpMainMemData = (char*)Data;
         mMainMemDataSize = size;
         mKeepData = 1;
-        mChecksum = func_001F44F8();
+        mChecksum = GetChecksum();
         mBankStatus = USED;
         break;
     default:
@@ -92,17 +96,19 @@ void cBankInstance::OnEndAsyncLoad(void* pBuffer, int dataSize)
 
 INCLUDE_ASM("sound/bankmanager", SyncLoad__13cBankInstancePci);
 #ifdef SKIP_ASM
+// Loads a bank and waits for it.
 void cBankInstance::SyncLoad(char* Filename, int mainMemFlag)
 {
     Unload();
     void* Data = REAL__loadfileadr_(Filename, mainMemFlag);
-    SoundSys->Unknown_2((int)Data, "(int)Data", "source/sound/newsound/bankmanager.cpp", 82);
+    SoundSys->SndAssert((int)Data, "(int)Data", "source/sound/newsound/bankmanager.cpp", 82);
     AddBank(Data, mainMemFlag ? 0 : 0x10, MEM_size(Data));
 }
 #endif
 
 INCLUDE_ASM("sound/bankmanager", Unload__13cBankInstance);
 #ifdef SKIP_ASM
+// Takes the bank from the sound library.
 void cBankInstance::Unload()
 {
     switch (mBankStatus) {
@@ -144,7 +150,7 @@ INCLUDE_ASM("sound/bankmanager", ASYNCSYS_OnBeginAsyncLoad__12cBankManageri);
 #ifdef SKIP_ASM
 void cBankManager::ASYNCSYS_OnBeginAsyncLoad(int userHandle)
 {
-    SoundSys->Unknown_2(userHandle < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 129);
+    SoundSys->SndAssert(userHandle < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 129);
     mBank[userHandle].OnBeginAsyncLoad();
 }
 #endif
@@ -153,7 +159,7 @@ INCLUDE_ASM("sound/bankmanager", BANK_Add__12cBankManageriPvii);
 #ifdef SKIP_ASM
 void cBankManager::BANK_Add(int Bank, void* Data, int memflags, int size)
 {
-    SoundSys->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 136);
+    SoundSys->SndAssert(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 136);
     mBank[Bank].AddBank(Data, memflags, size);
 }
 #endif
@@ -162,7 +168,7 @@ INCLUDE_ASM("sound/bankmanager", ASYNCSYS_OnEndAsyncLoad__12cBankManageriPvi);
 #ifdef SKIP_ASM
 void cBankManager::ASYNCSYS_OnEndAsyncLoad(int userHandle, void* pBuffer, int dataSize)
 {
-    SoundSys->Unknown_2(userHandle < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 143);
+    SoundSys->SndAssert(userHandle < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 143);
     mBank[userHandle].OnEndAsyncLoad(pBuffer, dataSize);
 }
 #endif
@@ -171,7 +177,7 @@ INCLUDE_ASM("sound/bankmanager", BANK_SyncLoad__12cBankManageriPci);
 #ifdef SKIP_ASM
 void cBankManager::BANK_SyncLoad(int Bank, char* Filename, int mainMemFlag)
 {
-    SoundSys->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 150);
+    SoundSys->SndAssert(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 150);
     mBank[Bank].SyncLoad(Filename, mainMemFlag);
 }
 #endif
@@ -180,7 +186,7 @@ INCLUDE_ASM("sound/bankmanager", BANK_UnLoad__12cBankManageri);
 #ifdef SKIP_ASM
 void cBankManager::BANK_UnLoad(int Bank)
 {
-    SoundSys->Unknown_2(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 157);
+    SoundSys->SndAssert(Bank < mMaxBanks, "Bank < mMaxBanks", "source/sound/newsound/bankmanager.cpp", 157);
     mBank[Bank].Unload();
 }
 #endif
@@ -191,7 +197,7 @@ INCLUDE_ASM("sound/bankmanager", BANK_Validate__12cBankManager);
 // copy of it; a member of the class would get one from #pragma implementation).
 static inline int BankValid(cBankInstance* bank)
 {
-    return bank->mChecksum == bank->func_001F44F8();
+    return bank->mChecksum == bank->GetChecksum();
 }
 
 void cBankManager::BANK_Validate()
@@ -200,7 +206,7 @@ void cBankManager::BANK_Validate()
         if (BANK_InUse(i)) {
             int bankvalid = BankValid(&mBank[i]);
             if (!bankvalid) {
-                SoundSys->Unknown_2(bankvalid, "bankvalid", "source/sound/newsound/bankmanager.cpp", 175);
+                SoundSys->SndAssert(bankvalid, "bankvalid", "source/sound/newsound/bankmanager.cpp", 175);
             }
         }
     }

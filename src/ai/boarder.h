@@ -19,6 +19,7 @@
 class cBoarderCache {
 public:
     virtual ~cBoarderCache();
+    // Empty in every class; what they are for is not known.
     virtual void func_0010DDA0();
     virtual void func_0010DD98();
     virtual void func_0010DD90();
@@ -27,8 +28,7 @@ public:
     virtual int getInputRecord();
 };
 
-// Descriptive name: a row of a matrix by value. Retail has the copy in line in functions 0x11A098, 0x11D4E8 and
-// 0x136C48.
+// Descriptive name: a row of a matrix by value. Retail has the copy in line.
 inline t4Vector getRow(const t4Matrix& matrix, int row)
 {
     t4Vector v = matrix.Rows[row];
@@ -195,7 +195,7 @@ public:
     /* 0x610 */ t4vect BoxCorners[2]; // unchecked. the corners the box at 0x630 is set to; descriptive name
     /* 0x630 */ cBroadPhaseBox BroadPhaseBox; // checked. its edges follow BoxCorners; descriptive name
     /* 0x6B8 */ int SoundMotionState; // unchecked. the motion type the sound last started with; descriptive name
-    /* 0x6BC */ int Unknown78C; // unchecked. the same
+    /* 0x6BC */ int Unknown78C; // unchecked. BeginRiderSound sets it to the same; nothing reads it
     /* 0x6C0 */ int GlideSurface; // unchecked. the surface type the sound last started with
     /* 0x6C4 */ int CarveSurface; // unchecked. the same
     /* 0x6C8 */ float LastLandSpeed; // unchecked. the landing and wipeout sounds take their volume from it

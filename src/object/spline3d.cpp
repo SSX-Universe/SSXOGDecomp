@@ -68,7 +68,7 @@ cSplineSegment* cSplineCursor::findSegmentForward(float distance)
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
             return Segment;
         }
-        Segment = getSegment(&gCourseData, &Segment->NextSegment);
+        Segment = getSegment(&gCourseData, &Segment->Next);
     } while (!Segment->isLast());
     return Segment;
 }
@@ -83,7 +83,7 @@ cSplineSegment* cSplineCursor::findSegmentBackward(float distance)
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
             return Segment;
         }
-        Segment = getSegment(&gCourseData, &Segment->PrevSegment);
+        Segment = getSegment(&gCourseData, &Segment->Previous);
     } while (!Segment->isFirst());
     return Segment;
 }
@@ -149,7 +149,7 @@ void cSplineCursor::draw(const tARGB* colour)
             }
             gGraphicsMan.RenderLineStrip(10, vertices, 0);
         }
-        segment = getSegment(&gCourseData, &segment->NextSegment);
+        segment = getSegment(&gCourseData, &segment->Next);
     }
 }
 #endif
@@ -164,7 +164,7 @@ float cSplineCursor::calcLength()
     int numSegments = getSpline(&gCourseData, Index)->NumSegments;
     for (int i = 0; i < numSegments; i++) {
         length += segment->Length;
-        segment = getSegment(&gCourseData, &segment->NextSegment);
+        segment = getSegment(&gCourseData, &segment->Next);
     }
     return length;
 }

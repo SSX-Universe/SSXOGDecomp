@@ -275,33 +275,33 @@ void cReplayControlOverlay::updateOverlay()
     if (held & PAD_RJOY_UP) {
         if (getReplayCameraMode() == kReplayCamera_Manual) {
             if (frameStep) {
-                moveReplayCamera(6, 1.0f);
+                moveReplayCamera(kReplayMove_ZoomIn, 1.0f);
             } else {
-                moveReplayCamera(2, 1.0f);
+                moveReplayCamera(kReplayMove_PitchLess, 1.0f);
             }
         }
     } else if (held & PAD_RJOY_DOWN) {
         if (getReplayCameraMode() == kReplayCamera_Manual) {
             if (frameStep) {
-                moveReplayCamera(7, 1.0f);
+                moveReplayCamera(kReplayMove_ZoomOut, 1.0f);
             } else {
-                moveReplayCamera(3, 1.0f);
+                moveReplayCamera(kReplayMove_PitchMore, 1.0f);
             }
         }
     } else if (held & PAD_RJOY_LEFT) {
         if (getReplayCameraMode() == kReplayCamera_Manual) {
             if (frameStep) {
-                moveReplayCamera(8, 1.0f);
+                moveReplayCamera(kReplayMove_Closer, 1.0f);
             } else {
-                moveReplayCamera(0, 1.0f);
+                moveReplayCamera(kReplayMove_YawLess, 1.0f);
             }
         }
     } else if (held & PAD_RJOY_RIGHT) {
         if (getReplayCameraMode() == kReplayCamera_Manual) {
             if (frameStep) {
-                moveReplayCamera(9, 1.0f);
+                moveReplayCamera(kReplayMove_Farther, 1.0f);
             } else {
-                moveReplayCamera(1, 1.0f);
+                moveReplayCamera(kReplayMove_YawMore, 1.0f);
             }
         }
     }
@@ -440,9 +440,9 @@ void cReplayControlOverlay::updateOverlay()
                 playMoveSound();
                 gApplication.getGame()->Replay->applyCamera();
                 if (pressed & PAD_DPAD_RIGHT) {
-                    moveReplayCamera(4, 1.0f);
+                    moveReplayCamera(kReplayMove_NextRider, 1.0f);
                 } else {
-                    moveReplayCamera(5, 1.0f);
+                    moveReplayCamera(kReplayMove_PreviousRider, 1.0f);
                 }
                 gApplication.getGame()->Replay->updateCameraCut(gApplication.getGame()->Replay->PlaybackTick);
             }

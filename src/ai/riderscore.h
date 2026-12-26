@@ -44,7 +44,7 @@ public:
     // Descriptive name. In line in the rider's constructor (__8cBoarder), which stores through a pointer to this
     // object kept in a register: a direct store to the rider's member doesn't give that.
     void setRider(cBoarder* rider) { Rider = rider; }
-    // Descriptive name: a copy, as cBxCamera::func_00174010 has in line.
+    // Descriptive name: a copy.
     t3Vector getGuessLandPosition() const { return asVector3(GuessLandPosition); }
     // In line in resolve__14cWipeOutMotion, which reaches the two through a pointer to this object, and the members
     // after them directly.
@@ -64,11 +64,11 @@ public:
     /* 0x08 */ float AirTimeLeft; // the time until he lands; read by the audio (cBXAudio::GetCrowdTrickLevel); descriptive name
     /* 0x10 */ t4Vector GuessLandPosition; // where he lands
     /* 0x20 */ t4Vector GuessLandVelocity; // his velocity then; compared with where he faces
-    /* 0x30 */ t4Vector GuessLandNormal; // a direction: the rider's normal is this, tipped up (func_0011DB00)
+    /* 0x30 */ t4Vector GuessLandNormal; // a direction: the rider's normal is this, tipped up
     /* 0x40 */ int GuessLandSurface;      // a type
-    /* 0x44 */ float TotalAirTime; // the audio reads it at the rider's 0x57F4 (func_002174F8)
+    /* 0x44 */ float TotalAirTime; // the audio reads it too
     /* 0x48 */ float ApexTime;
-    /* 0x4C */ float CurAirTime; // the audio fades the music over it and ApexTimeLeft (func_0021B828)
+    /* 0x4C */ float CurAirTime; // the audio fades the music over it and ApexTimeLeft
     /* 0x50 */ float ApexTimeLeft; // descriptive name
     /* 0x54 */ char Unknown54[0xC];
     /* 0x60 */ cBoarder* Rider; // the rider; descriptive name
@@ -79,7 +79,7 @@ struct tRiderScoreEvent {
     tRiderScoreEvent() { Type = 0; }
     int getType() const { return Type; } // descriptive name; as a plain member the HUD's two tests of it are merged
     int getValue() const { return Value; } // descriptive name
-    // Descriptive names. In line in func_00157330, which computes the event's address as for a member's call.
+    // Descriptive names. In line where they are used, which computes the event's address as for a member's call.
     float getProgress() const { return Time / Duration; }
     void set(int type, int value, int arg, float duration)
     {

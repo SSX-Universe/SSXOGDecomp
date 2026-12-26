@@ -120,7 +120,7 @@ public:
     void spline3dSetBlendMode(int value);
     void spline3dRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
     void SetTexture(int textureId, int context); // render/ps2graphicsman's copy of SetTexture
-    // fe/fe3dmodule's and tu_0017EA00's copies of the view setters.
+    // fe/fe3dmodule's and fe/fe3dflipbookscreen's copies of the view setters.
     void ScreenSetViewportWindow(float x, float y, float w, float h);
     void ObjectSetViewportWindow(float x, float y, float w, float h);
     void CustScreenSetViewportPerspective(float fov, float zNear, float zFar);
@@ -128,7 +128,7 @@ public:
     void ModuleSetViewportWindow(float x, float y, float w, float h);
     void SetViewportPerspective(float fov, float zNear, float zFar);
     void PlayerScreenSetViewportWindow(float x, float y, float w, float h);
-    // _Unknown/tu_001720C0's copies of the view setters.
+    // fe/fe3doptionscreen's copies of the view setters.
     void ModeScreenSetViewportPerspective(float fov, float zNear, float zFar);
     void ModeScreenSetViewportWindow(float x, float y, float w, float h);
     // visualfx/snowfall's copies of SetTexture, SetPixelTest, two more forwarders and the snow box draw.

@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// intersect/aifwddiff compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The layout and most names follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp); the members that this game's
+// matching functions use are checked by them.
 #ifndef INTERSECT_AIFWDDIFF_H
 #define INTERSECT_AIFWDDIFF_H
 
@@ -41,7 +40,6 @@ struct tAIFwdInfo {
 // 0x1CD0.
 struct tAIFwdDiff {
     /* 0x0000 */ const tPatchRecord* mPatch; // the patch it belongs to; 0 while free (SSX 3 keeps a key here)
-    /* 0x0004 */ char Unknown0004[0xC];
     /* 0x0010 */ t4Vector mVertex[10][10];
     /* 0x0650 */ tAIFwdInfo mInfo[9][9];
     /* 0x1A90 */ tAIFwdInfo mLowInfo[3][3];

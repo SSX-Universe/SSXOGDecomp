@@ -98,8 +98,27 @@ enum tTrickInputs { kTrickInputs0 }; // the table of kTrickInputs a rider's tric
 // The options screen's "Controller 1P" and "Controller 2P".
 enum tControllerSetup { kControllerSetupNone = -1, kControllerSetup0 };
 enum tRiderTexture { kRiderTextureNone = -1, kRiderTexture0 };
-enum tRiderModel { kRiderModelNone = -1, kRiderModel0 };
-// The riders' blood types, after the texts of the rider's details (kBloodTypeNames in _Unknown/tu_00177900).
+enum tRiderModel {
+    kRiderModelNone = -1,
+    // The heads (HeadModelId; descriptive names): each rider has two.
+    kHead_Hiro = 0,
+    kHead_Kaori = 1,
+    kHead_Jurgen = 2,
+    kHead_Mac = 3,
+    kHead_Moby = 4,
+    kHead_Zoe = 5,
+    kHead_JP = 6,
+    kHead_Elise = 7,
+    kHead_Hiro2 = 8,
+    kHead_Kaori2 = 9,
+    kHead_Jurgen2 = 10,
+    kHead_Mac2 = 11,
+    kHead_Moby2 = 12,
+    kHead_Zoe2 = 13,
+    kHead_JP2 = 14,
+    kHead_Elise2 = 15
+};
+// The riders' blood types, after the texts of the rider's details (kBloodTypeNames in fe/fe3dtrackselectscreen).
 enum tBloodType {
     kBloodType_APlus = 0,
     kBloodType_BPlus = 1,

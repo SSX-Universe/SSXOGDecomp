@@ -10,14 +10,14 @@
 #include "ui/overlaytextcolours.h"
 #include "main/gametable.h"
 #include "sound/asyncsys.h"
+#include "camera/camera.h"
+#include "ui/overlays.h"
 #endif
 
 #ifdef SKIP_ASM
 extern cGameData gGameData;
 extern int gReplayCameraRider;
-extern int gReplayCamera[];
-extern "C" int isScriptPlaying(void* camera);
-extern "C" void stopScript(void* camera);
+extern cBxCamera gReplayCamera;
 extern "C" void putAtDistance__8cBoarderffi(cBoarder* rider, float first, float second);
 extern "C" void playFinishHoldClip(cFinishLineControl* control);
 int getShowoffMedal(int value, int track);
@@ -41,29 +41,32 @@ unsigned int _AIrand();
 
 INCLUDE_ASM("ai/control/finishlinecontrol", isFinishWaitOver__18cFinishLineControl);
 #ifdef SKIP_ASM
+// Whether he has stood for a while: four seconds since the line.
 int cFinishLineControl::isFinishWaitOver()
 {
-    return cFinishLineControlState::FinishState > 1 && FinishFrames > 0xF0;
+    return cFinishLineControlState::FinishState > cFinishLineControlState::kFinish_Stop && FinishFrames > 240;
 }
 #endif
 
 INCLUDE_ASM("ai/control/finishlinecontrol", isReactionDone__18cFinishLineControl);
 #ifdef SKIP_ASM
+// Whether he has shown how he took his place.
 int cFinishLineControl::isReactionDone()
 {
-    return cFinishLineControlState::FinishState == 4;
+    return cFinishLineControlState::FinishState == cFinishLineControlState::kFinish_Hold;
 }
 #endif
 
 INCLUDE_ASM("ai/control/finishlinecontrol", gainFocus__18cFinishLineControli);
 #ifdef SKIP_ASM
+// Brakes first if he is fast.
 void cFinishLineControl::gainFocus(int previous)
 {
     ASSERT(previous != 3);
     if (Speed > 277.77777f) {
-        cFinishLineControlState::FinishState = 0;
+        cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Brake;
     } else {
-        cFinishLineControlState::FinishState = 1;
+        cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Stop;
     }
     FinishFrames = 0;
 }
@@ -75,29 +78,29 @@ INCLUDE_ASM("ai/control/finishlinecontrol", update__18cFinishLineControlRC11tCon
 void cFinishLineControl::update(const tControlCmd& cmd)
 {
     FinishFrames++;
-    bool isLate = FinishFrames > 0x12C;
+    bool isLate = FinishFrames > 300;
     switch (cFinishLineControlState::FinishState) {
-    case 0:
+    case cFinishLineControlState::kFinish_Brake:
         setupCrouchBrake(0.0f, 1.0f);
         if (isLate || EA::Math::fAbs(Brake.X) == 1.0f || Speed < 277.77777f) {
             setupLean(0.0f);
-            cFinishLineControlState::FinishState = 1;
+            cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Stop;
         }
         break;
-    case 1:
+    case cFinishLineControlState::kFinish_Stop:
         moveCrouch(0.0f);
         setupLean(0.0f);
         moveBrake(0.0f);
         Velocity *= 0.93f;
         Speed *= 0.93f;
         if (isLate || (Brake.X == 0.0f && Lean.X == 0.0f)) {
-            RiderAnim->play(kAID_R_CRUISE2FINISH, 0, 5);
-            cFinishLineControlState::FinishState = 2;
+            RiderAnim->play(kAID_R_CRUISE2FINISH, 0, kClipPoint_Start);
+            cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_StandUp;
             Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
             Speed = 0.0f;
         }
         break;
-    case 2:
+    case cFinishLineControlState::kFinish_StandUp:
         Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         Speed = 0.0f;
         if (isLate || RiderAnim->isClipFinished()) {
@@ -105,7 +108,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
             int mode = race.Mode;
             if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
                 if (getShowoffMedal(getRaceStats().Score,
-                                  race.Track) == 3) {
+                                  race.Track) == kMedalNone) {
                     playBadFinishClip(*this, Entry->TrickSet);
                 } else {
                     playGoodFinishClip(*this, Entry->TrickSet);
@@ -118,16 +121,16 @@ void cFinishLineControl::update(const tControlCmd& cmd)
                 }
             }
             setMotionState(MS_Static);
-            cFinishLineControlState::FinishState = 3;
+            cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Reaction;
         }
         break;
-    case 3:
+    case cFinishLineControlState::kFinish_Reaction:
         if (RiderAnim->isClipFinished()) {
             playFinishHoldClip(this);
-            cFinishLineControlState::FinishState = 4;
+            cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Hold;
         }
         break;
-    case 4:
+    case cFinishLineControlState::kFinish_Hold:
         break;
     }
 }
@@ -152,7 +155,7 @@ int playGoodFinishClip(cFinishLineControl& control, int rider)
             clip = 0;
         }
     }
-    return control.RiderAnim->play(kFinishClips[clip], 0, 5);
+    return control.RiderAnim->play(kFinishClips[clip], 0, kClipPoint_Start);
 }
 #endif
 
@@ -168,7 +171,7 @@ int playBadFinishClip(cFinishLineControl& control, int rider)
             clip = 7;
         }
     }
-    return control.RiderAnim->play(kFinishClips[clip], 0, 5);
+    return control.RiderAnim->play(kFinishClips[clip], 0, kClipPoint_Start);
 }
 #endif
 
@@ -184,7 +187,7 @@ int playBadFinishClip2(cFinishLineControl& control, int rider)
             clip = 9;
         }
     }
-    return control.RiderAnim->play(kFinishClips[clip], 0, 5);
+    return control.RiderAnim->play(kFinishClips[clip], 0, kClipPoint_Start);
 }
 #endif
 
@@ -194,65 +197,65 @@ INCLUDE_ASM("ai/control/finishlinecontrol", playFinishHoldClip);
 extern "C" void playFinishHoldClip(cFinishLineControl* control)
 {
     switch (control->RiderAnim->CurrentAnimID) {
-    case 0xED:
-        control->RiderAnim->play(0xEE, 0, 5);
+    case kAID_Finish0To:
+        control->RiderAnim->play(kAID_Finish0Hold, 0, kClipPoint_Start);
         break;
-    case 0xEF:
-        control->RiderAnim->play(0xF0, 0, 5);
+    case kAID_Finish1To:
+        control->RiderAnim->play(kAID_Finish1Hold, 0, kClipPoint_Start);
         break;
-    case 0xF1:
-        control->RiderAnim->play(0xF2, 0, 5);
+    case kAID_Finish2To:
+        control->RiderAnim->play(kAID_Finish2Hold, 0, kClipPoint_Start);
         break;
-    case 0xF3:
-        control->RiderAnim->play(0xF4, 0, 5);
+    case kAID_Finish3To:
+        control->RiderAnim->play(kAID_Finish3Hold, 0, kClipPoint_Start);
         break;
-    case 0xF5:
-        control->RiderAnim->play(0xF6, 0, 5);
+    case kAID_Finish4To:
+        control->RiderAnim->play(kAID_Finish4Hold, 0, kClipPoint_Start);
         break;
-    case 0xF7:
-        control->RiderAnim->play(0xF8, 0, 5);
+    case kAID_Finish5To:
+        control->RiderAnim->play(kAID_Finish5Hold, 0, kClipPoint_Start);
         break;
-    case 0xF9:
-        control->RiderAnim->play(0xFA, 0, 5);
+    case kAID_Finish6To:
+        control->RiderAnim->play(kAID_Finish6Hold, 0, kClipPoint_Start);
         break;
-    case 0xFB:
-        control->RiderAnim->play(0xFC, 0, 5);
+    case kAID_Finish7To:
+        control->RiderAnim->play(kAID_Finish7Hold, 0, kClipPoint_Start);
         break;
-    case 0xFD:
-        control->RiderAnim->play(0xFE, 0, 5);
+    case kAID_Finish8To:
+        control->RiderAnim->play(kAID_Finish8Hold, 0, kClipPoint_Start);
         break;
-    case 0xFF:
-        control->RiderAnim->play(0x100, 0, 5);
+    case kAID_Finish9To:
+        control->RiderAnim->play(kAID_Finish9Hold, 0, kClipPoint_Start);
         break;
-    case 0x101:
-        control->RiderAnim->play(0x102, 0, 5);
+    case kAID_Finish10To:
+        control->RiderAnim->play(kAID_Finish10Hold, 0, kClipPoint_Start);
         break;
-    case 0x103:
-        control->RiderAnim->play(0x104, 0, 5);
+    case kAID_Finish11To:
+        control->RiderAnim->play(kAID_Finish11Hold, 0, kClipPoint_Start);
         break;
-    case 0x105:
-        control->RiderAnim->play(0x106, 0, 5);
+    case kAID_Finish12To:
+        control->RiderAnim->play(kAID_Finish12Hold, 0, kClipPoint_Start);
         break;
-    case 0x107:
-        control->RiderAnim->play(0x108, 0, 5);
+    case kAID_Finish13To:
+        control->RiderAnim->play(kAID_Finish13Hold, 0, kClipPoint_Start);
         break;
-    case 0x109:
-        control->RiderAnim->play(0x10A, 0, 5);
+    case kAID_Finish14To:
+        control->RiderAnim->play(kAID_Finish14Hold, 0, kClipPoint_Start);
         break;
-    case 0x10B:
-        control->RiderAnim->play(0x10C, 0, 5);
+    case kAID_Finish15To:
+        control->RiderAnim->play(kAID_Finish15Hold, 0, kClipPoint_Start);
         break;
-    case 0x10D:
-        control->RiderAnim->play(0x10E, 0, 5);
+    case kAID_Finish16To:
+        control->RiderAnim->play(kAID_Finish16Hold, 0, kClipPoint_Start);
         break;
-    case 0x10F:
-        control->RiderAnim->play(0x110, 0, 5);
+    case kAID_Finish17To:
+        control->RiderAnim->play(kAID_Finish17Hold, 0, kClipPoint_Start);
         break;
-    case 0x111:
-        control->RiderAnim->play(0x112, 0, 5);
+    case kAID_Finish18To:
+        control->RiderAnim->play(kAID_Finish18Hold, 0, kClipPoint_Start);
         break;
-    case 0x113:
-        control->RiderAnim->play(0x114, 0, 5);
+    case kAID_Finish19To:
+        control->RiderAnim->play(kAID_Finish19Hold, 0, kClipPoint_Start);
         break;
     }
 }
@@ -260,6 +263,7 @@ extern "C" void playFinishHoldClip(cFinishLineControl* control)
 
 INCLUDE_ASM("ai/control/finishlinecontrol", writeToReplayFrame__18cFinishLineControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cFinishLineControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cFinishLineControlState& state = *this;
@@ -271,6 +275,7 @@ void cFinishLineControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/finishlinecontrol", readFromReplayFrame__18cFinishLineControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cFinishLineControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cFinishLineControlState*>(this)), sizeof(cFinishLineControlState));
@@ -287,6 +292,7 @@ void cVoidControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/finishlinecontrol", loseFocus__17cResetWaitControli);
 #ifdef SKIP_ASM
+// Shows the rider again, and takes the black off the view.
 void cResetWaitControl::loseFocus(int next)
 {
     Opacity = 1.0f;
@@ -322,11 +328,11 @@ void cResetWaitControl::update(const tControlCmd& cmd)
         cReplay* replay = getReplay();
         if (replay) {
             if (isPlayback(replay) && gReplayCameraRider == AIIndex) {
-                if (isScriptPlaying(gReplayCamera) || gReplayCamera[0xC]) {
-                    stopScript(gReplayCamera);
+                if (isScriptPlaying(&gReplayCamera) || gReplayCamera.IsWaiting) {
+                    stopScript(&gReplayCamera);
                 }
                 if (isScriptPlaying(gApplication.getGame()->Views[0].Camera) ||
-                    reinterpret_cast<int*>(gApplication.getGame()->Views[0].Camera)[0xC]) {
+                    gApplication.getGame()->Views[0].Camera->IsWaiting) {
                     stopScript(gApplication.getGame()->Views[0].Camera);
                 }
             }
@@ -345,6 +351,7 @@ void cResetWaitControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/finishlinecontrol", writeToReplayFrame__17cResetWaitControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cResetWaitControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cResetWaitControlState& state = *this;
@@ -356,6 +363,7 @@ void cResetWaitControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/finishlinecontrol", readFromReplayFrame__17cResetWaitControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cResetWaitControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cResetWaitControlState*>(this)), sizeof(cResetWaitControlState));
@@ -368,7 +376,10 @@ INCLUDE_ASM("ai/control/finishlinecontrol", _GLOBAL_$I$isFinishWaitOver__18cFini
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 int kFinishClips[20] = {
-    237, 239, 241, 243, 245, 247, 249, 251, 253, 255, 257, 259, 261, 263, 265, 267, 269, 271, 273, 275,
+    kAID_Finish0To, kAID_Finish1To, kAID_Finish2To, kAID_Finish3To, kAID_Finish4To,
+    kAID_Finish5To, kAID_Finish6To, kAID_Finish7To, kAID_Finish8To, kAID_Finish9To,
+    kAID_Finish10To, kAID_Finish11To, kAID_Finish12To, kAID_Finish13To, kAID_Finish14To,
+    kAID_Finish15To, kAID_Finish16To, kAID_Finish17To, kAID_Finish18To, kAID_Finish19To,
 };
 
 // A bit for each of kFinishClips's lines that a rider has.

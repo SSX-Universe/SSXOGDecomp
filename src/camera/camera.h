@@ -1,6 +1,6 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// ai/boarderrender compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The classes follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp); this game's matching functions check the
+// members they use. The words in quotation marks are EA's own: the course's camera files are on the disc as text, too
+// (data/camera/*.cam), beside the compiled ones (*.cm2) that the game loads.
 #ifndef CAMERA_CAMERA_H
 #define CAMERA_CAMERA_H
 
@@ -16,6 +16,50 @@ struct tCamDirectorCue;
 // CamRegion and CamDirector aren't among them and have headers of their own.
 // Only 37 of retail's files have those type names, so ai/ai.h doesn't include this header: the files that use cBxCamera do.
 
+// The kinds of records in a camera file (EA's words for them; tCamFileHeader has a list of each).
+enum tCamRecordKind {
+    kCamRecord_Camera = 0,
+    kCamRecord_Anim = 1,
+    kCamRecord_Director = 2, // a script
+    kCamRecord_Path = 3,
+    kCamRecord_Region = 4,
+    kCamRecord_Scene = 5
+};
+
+// How a blend or a path goes from its start to its end ("Linear_Speed", "Acceleration", "Accel_&_Decel" and
+// "Deceleration").
+enum tCamEase { kCamEase_Linear = 0, kCamEase_Accel = 1, kCamEase_AccelDecel = 2, kCamEase_Decel = 3 };
+
+// Which rider an actor of a scene is ("Primary Boarder", "Secondary Boarder", "Left of Primary" and so on).
+enum tCamActor {
+    kCamActor_Primary = 0,
+    kCamActor_Secondary = 10,
+    kCamActor_LeftOfPrimary = 11,
+    kCamActor_RightOfPrimary = 12,
+    kCamActor_Extra = 13 // any other
+};
+
+// The places in cBxCamera's list of targets. The riders come first, the followed one ("Primary Boarder") at 0.
+enum {
+    kCamTarget_Primary = 0,
+    kCamTarget_LandPosition = 8, // "Land Position": where the followed rider will come down
+    kNumCamTargets = 14
+};
+
+// What moveReplayCamera changes (descriptive names).
+enum tReplayCameraMove {
+    kReplayMove_YawLess = 0,
+    kReplayMove_YawMore = 1,
+    kReplayMove_PitchLess = 2,
+    kReplayMove_PitchMore = 3,
+    kReplayMove_NextRider = 4,
+    kReplayMove_PreviousRider = 5,
+    kReplayMove_ZoomIn = 6, // a smaller field of view
+    kReplayMove_ZoomOut = 7,
+    kReplayMove_Closer = 8,
+    kReplayMove_Farther = 9
+};
+
 // What the camera code reads from the camera files (RTTI name; type-info function 0x16DCE8, vtable 0x37F350).
 class cOfflineObject {
 public:
@@ -25,16 +69,16 @@ public:
     void* find(const char* name, void** file, void** fallback, int kind);
     void* findOfNode(const char* name, const char* suffix, void** file, void** fallback, int kind);
 };
-// Descriptive names. An enum, as retail copies the member out of its order among the ints (it doesn't alias with them)
+// Descriptive names: a number of frames. An enum, as retail copies the member out of its order among the ints (it doesn't alias with them)
 // and compares it as signed.
-enum tCamShotKind {
-    CAM_SHOT_KIND_NONE = -1
+enum tCamFrames {
+    kCamFrames_None = -1
 };
 // Descriptive names: whether parts of a shot are set. An enum, as the stores to these move across those to ints in
-// retail (func_0016E900). 0x54 has the same type: its store stays in order with that of 0x30 in func_00174D28.
-enum tCamShotValue {
-    CAMSHOTVALUE_0,
-    CAMSHOTVALUE_1
+// retail (placeShot). Restart has the same type: its store stays in order with that of HasTargetDirection (blendCameras).
+enum tCamBool {
+    kCamFalse,
+    kCamTrue
 };
 // Where and how a camera looks (unnamed, 0x58 bytes).
 struct tCamShot {
@@ -46,16 +90,16 @@ struct tCamShot {
     /* 0x1C */ float NearPlane;
     /* 0x20 */ float LastPicture;
     /* 0x24 */ t3Vector TargetDirection;
-    /* 0x30 */ tCamShotValue HasTargetDirection; // whether 0x24 is set
-    /* 0x34 */ tCamShotValue Unknown34;
-    /* 0x38 */ tCamShotValue HasPositionSmoothing; // whether 0x3C is set
-    /* 0x3C */ tCamShotKind PositionSmoothing;
-    /* 0x40 */ tCamShotValue HasPositionDivisor; // whether 0x44 is set
+    /* 0x30 */ tCamBool HasTargetDirection; // whether 0x24 is set
+    /* 0x34 */ tCamBool Unknown34; // moveView clears it, and nothing reads it
+    /* 0x38 */ tCamBool HasPositionSmoothing; // whether 0x3C is set
+    /* 0x3C */ tCamFrames PositionSmoothing; // how many of the last frames' places it is averaged with
+    /* 0x40 */ tCamBool HasPositionDivisor; // whether 0x44 is set
     /* 0x44 */ float PositionDivisor; // the part of the way it moves each frame, as a divisor (L_PostDamp_Seek)
-    /* 0x48 */ float TurnFrames;
-    /* 0x4C */ float PlaceYaw;
+    /* 0x48 */ float TurnFrames; // the part of the way it turns each frame, as a divisor
+    /* 0x4C */ float PlaceYaw; // the angles at which it stood behind the target last
     /* 0x50 */ float PlacePitch;
-    /* 0x54 */ tCamShotValue Restart;
+    /* 0x54 */ tCamBool Restart;
 
     tCamShot()
     {
@@ -65,8 +109,8 @@ struct tCamShot {
         FieldOfView = 1.6f;
         NearPlane = 100.0f;
         LastPicture = 0.0f;
-        HasTargetDirection = CAMSHOTVALUE_0;
-        Restart = CAMSHOTVALUE_0;
+        HasTargetDirection = kCamFalse;
+        Restart = kCamFalse;
         Position = t3Vector(0.0f, 0.0f, 0.0f);
     }
     // Retail makes a copy with the assignment's order of loads and stores (the statics of blendCameras).
@@ -76,15 +120,16 @@ struct tCamShot {
 struct tCamTarget {
     tCamTarget() : Boarder(0), Direction(0.0f, 0.0f, 0.0f) {}
 
-    void followRider(int restart); // this game's func_00173270
+    void followRider(int restart);
 
     /* 0x00 */ cBoarder* Boarder;
-    /* 0x04 */ float Speed; // descriptive names
+    /* 0x04 */ float Heading; // the rider's; nothing reads it (descriptive names)
     /* 0x08 */ t3Vector Direction; // of length 1, or 0
     /* 0x14 */ t3Vector Position;
 };
-// The second part of a camera's data, at 0x120 of it (unnamed).
-// Descriptive name: what a camera's look half holds; func_00175450 copies the whole of it.
+// Descriptive name: where a camera looks. EA's words, in the order of the members: "T_Primary_Box", "T_Primary_Ref",
+// "T_Offset_X" to "Z", "T_Offset_Yaw", "Pitch", "Roll" and "Zoom", "T_Dampen", "T_TerrainRoll", "T_TerrainRollOnOff",
+// "T_BoneBox", "T_BoneRef", "T_ZoomRelBox", "T_ZoomRelDist" and "T_NegAnglesBox".
 struct tCamLookValues {
     /* 0x00 */ int LooksAtTarget; // whether it looks at a target; the three angles below are the camera's own if not
     /* 0x04 */ int Target; // descriptive name: an index into the targets
@@ -92,64 +137,69 @@ struct tCamLookValues {
     /* 0x14 */ float Yaw; // added to the shot's three angles
     /* 0x18 */ float Pitch;
     /* 0x1C */ float Roll;
-    /* 0x20 */ float FieldOfView; // the shot's Pitch
-    /* 0x24 */ float TurnFrames; // the shot's Unknown48, at least 1
+    /* 0x20 */ float FieldOfView;
+    /* 0x24 */ float TurnFrames; // the shot's, at least 1
     /* 0x28 */ float LeanDivisor; // divides the angle the camera leans by
-    /* 0x2C */ tCamShotValue LeansWithRider; // whether the camera leans with the rider
-    /* 0x30 */ tCamShotValue LooksAtBone;
-    /* 0x34 */ int Bone; // descriptive name: the rider's bone it looks at, or -1 for his root, or -2 for his position
-    /* 0x38 */ tCamShotValue ZoomsWithDistance; // whether FieldOfView depends on the distance
+    /* 0x2C */ tCamBool LeansWithRider; // whether the camera leans with the rider
+    /* 0x30 */ tCamBool LooksAtBone;
+    /* 0x34 */ int Bone; // the rider's bone it looks at: 0 is "Waist", 4 "Head"; -1 ("Feet") is the board
+    /* 0x38 */ tCamBool ZoomsWithDistance; // whether FieldOfView depends on the distance
     /* 0x3C */ float ZoomDistance;
-    /* 0x40 */ tCamShotValue LooksBack; // whether it looks the other way
+    /* 0x40 */ tCamBool LooksBack; // whether it looks the other way
 };
 
-// The second part of a camera's data, at 0x120 of it (unnamed).
+// The look half of a camera (unnamed). It reaches its values through the pointer.
 struct tCamLook {
-    void aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5);
-    void setAngles(float x, float y, float z, float value); // SSX Tricky's func_001730C0
+    void aimShot(tCamShot* shot, tCamTarget* targets, int restart, float* sinceLanding, int leansFully, int isChase);
+    void setAngles(float yaw, float pitch, float roll, float fieldOfView);
 
     /* 0x00 */ tCamLookValues OwnValues;
     /* 0x44 */ tCamLookValues* Values;
 };
 
-// Descriptive name: what a camera's position half holds; func_00175450 copies the whole of it.
+// Descriptive name: where a camera is. EA's words, in the order of the members: "L_Primary_Box", "L_Primary_Ref",
+// "L_PreDamp_AverageBox" and "Average", "L_PreDamp_SeekBox" and "Seek", "L_PostDamp_AverageBox" and "Average",
+// "L_PostDamp_SeekBox" and "Seek", "L_BoneOnOff", "L_BoneRef"; "L_X_Offset", "L_Y_Offset", "L_Z_Offset";
+// "L_PoleMode_Box", "L_PoleMode_Length", "L_SpeedLen", "L_PoleMode_YawRel_Box", "L_YawRelBone_Box",
+// "L_PoleMode_Yaw_Offset", "L_PoleMode_Yaw_Goofy"; "L_PoleMode_PitchRel_Box", "L_PitchRelBone_Box",
+// "L_PoleMode_Pitch_Offset", "L_PoleMode_LimitBox", "L_PoleMode_Pitch_Min" and "Max", "L_PoleMode_DownPitch_Div" and
+// "L_PoleMode_UpPitch_Div". A camera "on a pole" stays behind what it follows.
 struct tCamDataValues {
-    /* 0x000 */ tCamShotValue FollowsTarget; // whether the camera follows a target
+    /* 0x000 */ tCamBool FollowsTarget; // whether the camera follows a target
     /* 0x004 */ int Target; // which one
-    /* 0x008 */ char Unknown008[8]; // L_PreDamp_Average and its box; nothing reads them
-    /* 0x010 */ tCamShotValue IsSmooth; // whether it turns smoothly
+    /* 0x008 */ char Unknown008[8]; // "L_PreDamp_AverageBox" and "Average"; nothing reads them
+    /* 0x010 */ tCamBool IsSmooth; // whether it turns smoothly
     /* 0x014 */ float SmoothFrames; // the part of the way it turns each frame, as a divisor
-    /* 0x018 */ tCamShotValue HasPositionSmoothing;
-    /* 0x01C */ tCamShotKind PositionSmoothing; // the shot's 0x3C, when 0x18 is set
-    /* 0x020 */ tCamShotValue HasPositionDivisor;
+    /* 0x018 */ tCamBool HasPositionSmoothing;
+    /* 0x01C */ tCamFrames PositionSmoothing; // the shot's 0x3C, when 0x18 is set
+    /* 0x020 */ tCamBool HasPositionDivisor;
     /* 0x024 */ float PositionDivisor; // the shot's 0x44, when 0x20 is set
-    /* 0x028 */ tCamShotValue FollowsBone; // whether it is the place of the bone it follows
-    /* 0x02C */ int Bone; // the bone of the rider; -1 and -2 for other places of him
-    /* 0x030 */ int StageArea; // the stage area the position is relative to (func_001777D0's which), 0 for none
-    /* 0x034 */ char Unknown034[4]; // 8 in SSX Tricky: every member from here on is 4 lower in this game, and
-                                    // those below keep names and notes with Tricky's offsets
+    /* 0x028 */ tCamBool FollowsBone; // whether it is the place of the bone it follows
+    /* 0x02C */ int Bone; // as tCamLookValues::Bone
+    /* 0x030 */ int StageArea; // the stage area the position is relative to; nothing reads it here
+    /* 0x034 */ char Unknown034[4];
     /* 0x038 */ float X; // the position: x
-    /* 0x03C */ char Unknown040[0x28];
+    /* 0x03C */ char Unknown03C[0x28];
     /* 0x064 */ float Y; // y
-    /* 0x068 */ char Unknown06C[0x28];
+    /* 0x068 */ char Unknown068[0x28];
     /* 0x090 */ float Z; // z
-    /* 0x094 */ char Unknown098[0x20];
+    /* 0x094 */ char Unknown094[0x20];
     /* 0x0B4 */ float ShakeTime; // the seconds left of a shake
-    /* 0x0B8 */ char Unknown0BC[8];
+    /* 0x0B8 */ char Unknown0B8[8];
     /* 0x0C4 */ float ShakeStrength; // how strong it is
-    /* 0x0C8 */ tCamShotValue StaysBehind; // whether the camera stays behind the position
+    /* 0x0C8 */ tCamBool StaysBehind; // whether the camera stays behind the position
     /* 0x0CC */ float Distance; // how far
     /* 0x0D0 */ float BoostDistance; // how much farther, times the rider's BoostWarp
-    /* 0x0D4 */ tCamShotValue TurnsWithTarget; // whether it turns with the target's direction
-    /* 0x0D8 */ tCamShotValue TurnsWithBone; // whether it turns with the bone
+    /* 0x0D4 */ tCamBool TurnsWithTarget; // whether it turns with the target's direction
+    /* 0x0D8 */ tCamBool TurnsWithBone; // whether it turns with the bone
     /* 0x0DC */ float Yaw; // the turn about z
-    /* 0x0E0 */ tCamShotValue MirrorsForGoofy;
+    /* 0x0E0 */ tCamBool MirrorsForGoofy;
     /* 0x0E4 */ char Unknown0E4[0x14];
-    /* 0x0F8 */ tCamShotValue TipsWithTarget; // whether it takes the slope of the target's direction
-    /* 0x0FC */ tCamShotValue TipsWithBone; // whether it takes the bone's
+    /* 0x0F8 */ tCamBool TipsWithTarget; // whether it takes the slope of the target's direction
+    /* 0x0FC */ tCamBool TipsWithBone; // whether it takes the bone's
     /* 0x100 */ float Pitch; // the turn about x
     /* 0x104 */ char Unknown104[4];
-    /* 0x108 */ tCamShotValue LimitsPitch; // whether that one has limits
+    /* 0x108 */ tCamBool LimitsPitch; // whether that one has limits
     /* 0x10C */ float MinPitch;
     /* 0x110 */ float MaxPitch;
     /* 0x114 */ float DownhillDivisor; // the divisor of the target's slope when it goes down
@@ -159,26 +209,26 @@ struct tCamDataValues {
 // The first part of a camera's data (unnamed): it reaches its values through the pointer.
 struct tCamData {
     void getInput();
-    int placeShot(tCamShot* shot, tCamTarget* targets, int arg2); // this game's func_0016E900
+    int placeShot(tCamShot* shot, tCamTarget* targets, int snap);
     void setPosition(float x, float y, float z); // descriptive name
 
     /* 0x000 */ tCamDataValues OwnValues;
-    /* 0x11C */ tCamDataValues* Values;
+    /* 0x118 */ tCamDataValues* Values;
 };
-// The two parts a CamCamera points to (unnamed): func_001786D0 copies them one by one.
+// The two halves a CamCamera points to (unnamed).
 struct tCamDataPair : tCamData {
-    /* 0x120 */ tCamLook Look;
-    /* 0x168 */ float NearPlane;
-    /* 0x16C */ float Blur; // between ZNear and Freeze in the .CAM files; nothing reads it
-    /* 0x170 */ int StandsStill;
+    /* 0x11C */ tCamLook Look;
+    /* 0x164 */ float NearPlane; // "ZNear"
+    /* 0x168 */ float Blur; // nothing reads it
+    /* 0x16C */ int StandsStill; // "Freeze": it stays where the riders were when it began
 };
 // The camera of a name (RTTI name; vtable 0x37F558).
 class CamCamera : public cOfflineObject {
 public:
     CamCamera(const char* name);
-    CamCamera(const char* name, void** file, void** fallback); // this game (camera/camcamera)
-    tCamData* getPosition(); // this game's func_0016DDA8
-    tCamLook* getLook(); // this game's func_0016DDB8
+    CamCamera(const char* name, void** file, void** fallback);
+    tCamData* getPosition();
+    tCamLook* getLook();
     void findObjectNode();
 
     /* 0x4 */ tCamDataPair* Data;
@@ -194,9 +244,9 @@ public:
     CamAnimation() {}
     CamAnimation(const char* name);
     CamAnimation(const char* name, const char* suffix);
-    CamAnimation(const char* name, void** file, void** fallback); // this game
-    CamAnimation(const char* name, const char* suffix, void** file, void** fallback); // this game
-    void start(int rider, bool flag, const t4Vector& position, float value);
+    CamAnimation(const char* name, void** file, void** fallback);
+    CamAnimation(const char* name, const char* suffix, void** file, void** fallback);
+    void start(int rider, bool isPlaced, const t4Vector& position, float angle);
     void update();
     bool isDone();
 
@@ -220,7 +270,7 @@ class CamPath : public cOfflineObject {
 public:
     CamPath() {}
     CamPath(const char* name);
-    CamPath(const char* name, void** file, void** fallback); // this game
+    CamPath(const char* name, void** file, void** fallback);
     void start(tCamTarget* targets);
     t3Vector getPosition(const tCamShot& before, const tCamShot& from, const tCamShot& to, const tCamShot& after,
                            float amount, float* first, float* last);
@@ -233,14 +283,14 @@ public:
     /* 0x0C */ float LastStep;    // the last step of that
     /* 0x10 */ t3Vector Position; // the position
     /* 0x1C */ float Speed;    // the speed, 0 for the path's own
-    /* 0x20 */ int EaseMode;      // whether it speeds up at the start and slows down at the end (0 to 3)
+    /* 0x20 */ int EaseMode;      // tCamEase
     /* 0x24 */ tCamPathData* Data;
 };
 // One of a scene's actors (descriptive names). SSX Tricky's is 4 bytes longer.
 struct tCamSceneActor {
     /* 0x00 */ char Name[16]; // of its animation
     /* 0x10 */ int IsUsed;    // whether the entry is used
-    /* 0x14 */ int Who;       // which rider it is
+    /* 0x14 */ int Who;       // tCamActor
     /* 0x18 */ bool IsPlaced; // whether the rider is put there first
     /* 0x1C */ t3Vector Position;
     /* 0x28 */ float Angle;
@@ -256,7 +306,7 @@ class CamScene : public cOfflineObject {
 public:
     CamScene() {}
     CamScene(const char* name);
-    CamScene(const char* name, void** file, void** fallback); // this game
+    CamScene(const char* name, void** file, void** fallback);
     // Descriptive names, all of these. Retail works the actor's address out again for each of them, which an accessor
     // with an assertion gives.
     int isUsed(int index)
@@ -316,9 +366,8 @@ enum {
 };
 
 // The camera in each player view (camera/bxcamera), 0xFA0 bytes here; the vtable pointer is at 0xF9C. The camera
-// director of that unit and this class are one. Members named after an offset keep SSX Tricky's offsets; the
-// comments give this game's. This game has no choice of player (Tricky's Unknown000), no Unknown018, Unknown01C
-// pair and one member fewer before the list; its targets are 14 to a list (Tricky: 26) and it keeps 16 shots.
+// director of that unit and this class are one. The
+// members are SSX Tricky's. This game has no choice of player and a few members less; its targets are 14 to a list (Tricky: 26) and it keeps 16 shots.
 class cBxCamera {
 public:
     cBxCamera();
@@ -336,9 +385,10 @@ public:
     void useCameraIfFree(const char* name);
     void useCamera(const char* name);
     void blendCameras(const char* from, const char* to, float amount);
-    void blendValues(const char* from, const char* to, float amount, int arg);
-    void blendTimed(const char* from, const char* to, float start, float time, float end, int type, int flag, int arg);
-    void startPath(const char* name, float value, int arg);
+    void blendValues(const char* from, const char* to, float amount, int far);
+    void blendTimed(const char* from, const char* to, float start, float time, float end, int ease, int onPole,
+                       int far);
+    void startPath(const char* name, float speed, int ease);
     void stopPath();
     void updatePath();
     void startScript(const char* name); // starts the camera script of the name
@@ -372,17 +422,17 @@ public:
     /* 0x1D8 */ CamPath Path;
     /* 0x200 */ int HasScene;
     /* 0x204 */ CamScene Scene;
-    /* 0x20C */ int Unknown21C;
-    /* 0x210 */ CamAnimation Resources[8];
+    /* 0x20C */ int Unknown20C; // nothing uses it
+    /* 0x210 */ CamAnimation ActorAnims[8]; // of the scene's actors
     /* 0x410 */ int HasUnusedValue;
     /* 0x414 */ float UnusedValue;
     /* 0x418 */ int Mode;
     /* 0x41C */ tCamShot Shot;
     /* 0x474 */ tCamShot WantedShot;
-    /* 0x4CC */ tCamShot LastWantedShots[16]; // this game
-    /* 0xA4C */ tCamTarget Targets[14];
-    /* 0xC0C */ tCamTarget LastTargets[14];
-    /* 0xDCC */ tCamTarget ViewTargets[14];
+    /* 0x4CC */ tCamShot LastWantedShots[16];
+    /* 0xA4C */ tCamTarget Targets[kNumCamTargets];
+    /* 0xC0C */ tCamTarget LastTargets[kNumCamTargets];
+    /* 0xDCC */ tCamTarget ViewTargets[kNumCamTargets];
     /* 0xF8C */ int HasTargets;
     /* 0xF90 */ int LeansFully;
     /* 0xF94 */ int IgnoresRegions;

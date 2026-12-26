@@ -118,7 +118,7 @@ int cActiveAudio::startTargetSound(tSoundBox* target)
     if (rider->Speed * 0.036f >= target->MinSpeed * 0.0036f) {
         if (target->Kind == kSoundBox_Sound) {
             if (target->Bank >= 0 && target->Patch >= 0) {
-                Sound = gpBXAudio->PlayEmitterSound(reinterpret_cast<tAudioEmitter*>(target));
+                Sound = gpBXAudio->PlayEmitterSound(target);
                 return Sound != -1;
             }
         } else if (hasKind(target, kSoundBox_1)) {

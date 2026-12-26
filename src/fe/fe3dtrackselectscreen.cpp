@@ -676,7 +676,7 @@ int cFE3DTrackSelectScreen::process()
                 gGameData.getRoster()->NumPlayers = 1;
                 gGameData.setupRoster();
                 gpBXAudio->fadeOutMusic();
-                gpBXAudio->func_001FD340();
+                gpBXAudio->StopCharacterSound();
                 changeScreen(kFEScreen_Load, -1);
                 PreviousMode = gTrackSelectMode;
                 setTrackSelectMode(this, kTrackSelect_Modes);
@@ -795,7 +795,7 @@ int cFE3DTrackSelectScreen::process()
                     ASSERT(this);
                     gGameData.setupRoster();
                     gpBXAudio->fadeOutMusic();
-                    gpBXAudio->func_001FD340();
+                    gpBXAudio->StopCharacterSound();
                     changeScreen(kFEScreen_Load, -1);
                     PreviousMode = gTrackSelectMode;
                     setTrackSelectMode(this, kTrackSelect_Modes);

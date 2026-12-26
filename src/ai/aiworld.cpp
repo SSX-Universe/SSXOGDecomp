@@ -46,6 +46,7 @@ void initWorld(cAIWorld* world)
 
 INCLUDE_ASM("ai/aiworld", resetWorld__FP8cAIWorld);
 #ifdef SKIP_ASM
+// Starts the course over: no groups are active, and the objects are as at the start.
 void resetWorld(cAIWorld* world)
 {
     world->clear();
@@ -63,6 +64,7 @@ void shutdownWorld(cAIWorld* world)
 
 INCLUDE_ASM("ai/aiworld", clear__8cAIWorld);
 #ifdef SKIP_ASM
+// Forgets every group.
 void cAIWorld::clear()
 {
     tAIWorldEntry* entry = Entries;
@@ -80,6 +82,8 @@ void cAIWorld::clear()
 
 INCLUDE_ASM("ai/aiworld", update__8cAIWorld);
 #ifdef SKIP_ASM
+// Keeps the groups around the riders active. It looks for them only when a rider has come into another cell of the
+// grid; before the start gate it also looks around the first camera.
 void cAIWorld::update()
 {
     gCourseData.FwdDiffCache.ageHits();
@@ -161,6 +165,7 @@ void resetCourseObjects(cAIWorld* world)
 
 INCLUDE_ASM("ai/aiworld", requestGroupsAround__8cAIWorldRC6t4vect);
 #ifdef SKIP_ASM
+// Asks for the groups in the cells around a place.
 void cAIWorld::requestGroupsAround(const t4vect& position)
 {
     int minX = 0x7FFFFFFF;
@@ -180,6 +185,7 @@ void cAIWorld::requestGroupsAround(const t4vect& position)
 
 INCLUDE_ASM("ai/aiworld", ageEntries__8cAIWorld);
 #ifdef SKIP_ASM
+// Counts a frame down on each group; request sets it again.
 void cAIWorld::ageEntries()
 {
     tAIWorldEntry* e = Entries;
@@ -197,6 +203,7 @@ void cAIWorld::ageEntries()
 
 INCLUDE_ASM("ai/aiworld", updateGroups__8cAIWorld);
 #ifdef SKIP_ASM
+// Starts the groups that are new, and puts those to rest that nobody has asked for.
 void cAIWorld::updateGroups()
 {
     tAIWorldEntry* e = Entries;
@@ -223,6 +230,7 @@ void cAIWorld::updateGroups()
 
 INCLUDE_ASM("ai/aiworld", dropAll__8cAIWorld);
 #ifdef SKIP_ASM
+// Puts every group to rest.
 void cAIWorld::dropAll()
 {
     tAIWorldEntry* e = Entries;
@@ -244,6 +252,7 @@ void cAIWorld::dropAll()
 
 INCLUDE_ASM("ai/aiworld", request__8cAIWorldi);
 #ifdef SKIP_ASM
+// Keeps a group active, or takes it up in a free entry.
 void cAIWorld::request(int id)
 {
     tPS2TGroup* object = gCourseData.getSection(id);
@@ -275,6 +284,7 @@ void cAIWorld::request(int id)
 
 INCLUDE_ASM("ai/aiworld", writeToReplayFrame__8cAIWorldP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cAIWorld::writeToReplayFrame(cBxReplayFrame* data)
 {
     data->write(reinterpret_cast<const char*>(Slots), 0x1B0);
@@ -283,6 +293,7 @@ void cAIWorld::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/aiworld", readFromReplayFrame__8cAIWorldP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cAIWorld::readFromReplayFrame(cBxReplayFrame* data)
 {
     dropAll();
@@ -316,6 +327,7 @@ INCLUDE_ASM("ai/aiworld", _GLOBAL_$I$_$_8cAIWorld);
 
 INCLUDE_ASM("ai/aiworld", restartWorld__FP8cAIWorld);
 #ifdef SKIP_ASM
+// The same as resetWorld.
 void restartWorld(cAIWorld* world)
 {
     resetWorld(world);

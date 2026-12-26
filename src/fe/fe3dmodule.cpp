@@ -765,7 +765,7 @@ INCLUDE_ASM("fe/fe3dmodule", stopCharacterSound__11tFE3DModule);
 // Stops the last sound of the riders' bank that the front end started.
 void tFE3DModule::stopCharacterSound()
 {
-    gpBXAudio->func_001FD340();
+    gpBXAudio->StopCharacterSound();
 }
 #endif
 

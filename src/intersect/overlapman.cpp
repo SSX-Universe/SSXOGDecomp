@@ -8,6 +8,7 @@
 
 INCLUDE_ASM("intersect/overlapman", __12tOverlapPooli);
 #ifdef SKIP_ASM
+// Makes count pairs and strings them together as the free list (by NextActive).
 tOverlapPool::tOverlapPool(int count)
 {
     ASSERT(count < 0x2000); // a pair's index has 13 bits
@@ -34,6 +35,7 @@ tOverlapPool::~tOverlapPool()
 
 INCLUDE_ASM("intersect/overlapman", allocate__12tOverlapPool);
 #ifdef SKIP_ASM
+// Takes a pair from the free list.
 cBroadPhasePair* tOverlapPool::allocate()
 {
     ASSERT(Used < Capacity);
@@ -46,6 +48,7 @@ cBroadPhasePair* tOverlapPool::allocate()
 
 INCLUDE_ASM("intersect/overlapman", free__12tOverlapPoolP15cBroadPhasePair);
 #ifdef SKIP_ASM
+// Puts a pair back at the front of the free list.
 void tOverlapPool::free(cBroadPhasePair* item)
 {
     ASSERT(Used > 0);
@@ -57,6 +60,7 @@ void tOverlapPool::free(cBroadPhasePair* item)
 
 INCLUDE_ASM("intersect/overlapman", getPair__12tOverlapPooli);
 #ifdef SKIP_ASM
+// The pair at a place in the pool.
 cBroadPhasePair* tOverlapPool::getPair(int index)
 {
     ASSERT(index >= 0 && index < Capacity);
@@ -77,6 +81,7 @@ int tOverlapPool::getIndex(cBroadPhasePair* item)
 
 INCLUDE_ASM("intersect/overlapman", addLast__12tOverlapListP15tBroadPhaseEdge);
 #ifdef SKIP_ASM
+// Adds an edge at the end of the list.
 void tOverlapList::addLast(tBroadPhaseEdge* item)
 {
     if (Last) {
@@ -92,6 +97,7 @@ void tOverlapList::addLast(tBroadPhaseEdge* item)
 
 INCLUDE_ASM("intersect/overlapman", remove__12tOverlapListP15tBroadPhaseEdge);
 #ifdef SKIP_ASM
+// Unlinks an edge from the list.
 void tOverlapList::remove(tBroadPhaseEdge* item)
 {
     if (item->Previous) {
@@ -109,6 +115,7 @@ void tOverlapList::remove(tBroadPhaseEdge* item)
 
 INCLUDE_ASM("intersect/overlapman", swapWithNext__12tOverlapListP15tBroadPhaseEdge);
 #ifdef SKIP_ASM
+// Swaps an edge with the one after it, which there has to be.
 void tOverlapList::swapWithNext(tBroadPhaseEdge* item)
 {
     tBroadPhaseEdge* next = item->Next;
@@ -131,6 +138,7 @@ void tOverlapList::swapWithNext(tBroadPhaseEdge* item)
 
 INCLUDE_ASM("intersect/overlapman", __17tOverlapIndexPooli);
 #ifdef SKIP_ASM
+// All the numbers from 0 to count - 1 are free.
 tOverlapIndexPool::tOverlapIndexPool(int count)
 {
     Capacity = count;
@@ -154,6 +162,7 @@ tOverlapIndexPool::~tOverlapIndexPool()
 
 INCLUDE_ASM("intersect/overlapman", allocate__17tOverlapIndexPool);
 #ifdef SKIP_ASM
+// Takes the next free number.
 int tOverlapIndexPool::allocate()
 {
     ASSERT(Used < Capacity);
@@ -163,6 +172,7 @@ int tOverlapIndexPool::allocate()
 
 INCLUDE_ASM("intersect/overlapman", free__17tOverlapIndexPooli);
 #ifdef SKIP_ASM
+// Gives a number back.
 void tOverlapIndexPool::free(int index)
 {
     ASSERT(index >= 0 && index < Capacity);
@@ -173,6 +183,7 @@ void tOverlapIndexPool::free(int index)
 
 INCLUDE_ASM("intersect/overlapman", __11cOverlapMan);
 #ifdef SKIP_ASM
+// Makes the pools and clears the table with an entry for every two boxes (n * (n - 1) / 2 of them).
 cOverlapMan::cOverlapMan() : Indices(MAX_BROAD_PHASE_BOXES), Pool(MAX_BROAD_PHASE_BOXES)
 {
     Capacity = MAX_BROAD_PHASE_BOXES;
@@ -193,6 +204,8 @@ cOverlapMan::~cOverlapMan()
 
 INCLUDE_ASM("intersect/overlapman", addBox__11cOverlapManP14cBroadPhaseBox);
 #ifdef SKIP_ASM
+// Gives a box a number, puts its six edges at the ends of the three axes and sorts them into place, which finds the
+// boxes it overlaps. Returns the number.
 int cOverlapMan::addBox(cBroadPhaseBox* box)
 {
     ASSERT(box->Owner != 0);
@@ -259,6 +272,7 @@ void cOverlapMan::removeBox(cBroadPhaseBox* box)
 
 INCLUDE_ASM("intersect/overlapman", removePair__11cOverlapManP15cBroadPhasePair);
 #ifdef SKIP_ASM
+// Takes a pair out of the active ones and frees it.
 void cOverlapMan::removePair(cBroadPhasePair* pair)
 {
     if (!pair->NextActive) {
@@ -277,6 +291,7 @@ void cOverlapMan::removePair(cBroadPhasePair* pair)
 
 INCLUDE_ASM("intersect/overlapman", addPair__11cOverlapMan);
 #ifdef SKIP_ASM
+// Takes a pair from the pool and puts it at the end of the active ones.
 cBroadPhasePair* cOverlapMan::addPair()
 {
     cBroadPhasePair* pair = Pool.allocate();
@@ -297,6 +312,7 @@ cBroadPhasePair* cOverlapMan::addPair()
 
 INCLUDE_ASM("intersect/overlapman", sortEdges__11cOverlapMan);
 #ifdef SKIP_ASM
+// Sorts the edges of all boxes again on each axis.
 void cOverlapMan::sortEdges()
 {
     for (int i = 0; i < 3; i++) {
@@ -307,6 +323,7 @@ void cOverlapMan::sortEdges()
 
 INCLUDE_ASM("intersect/overlapman", updateBox__11cOverlapManP14cBroadPhaseBox);
 #ifdef SKIP_ASM
+// Sorts a box's edges into place on each axis after it has moved.
 void cOverlapMan::updateBox(cBroadPhaseBox* box)
 {
     for (int i = 0; i < 3; i++) {
@@ -372,6 +389,8 @@ void cOverlapMan::updateBoxAxis(int axis, cBroadPhaseBox* box)
 
 INCLUDE_ASM("intersect/overlapman", changeOverlap__11cOverlapManiP15tBroadPhaseEdge);
 #ifdef SKIP_ASM
+// The edge and the next one are about to change places, so their boxes begin or stop to overlap on this axis. Boxes
+// that overlap on all three axes get a pair; it goes when they no longer do.
 void cOverlapMan::changeOverlap(int axis, tBroadPhaseEdge* edge)
 {
     tBoxOverlap* overlap = getOverlap(edge->Box->Index, edge->Next->Box->Index);
@@ -395,6 +414,8 @@ void cOverlapMan::changeOverlap(int axis, tBroadPhaseEdge* edge)
 
 INCLUDE_ASM("intersect/overlapman", getOverlapIndex__11cOverlapManii);
 #ifdef SKIP_ASM
+// The place of two boxes in the overlap table, which holds the upper triangle of a square, row by row. first has to
+// be the smaller number.
 int cOverlapMan::getOverlapIndex(int first, int second)
 {
     ASSERT(first < second);
@@ -404,6 +425,7 @@ int cOverlapMan::getOverlapIndex(int first, int second)
 
 INCLUDE_ASM("intersect/overlapman", getOverlap__11cOverlapManii);
 #ifdef SKIP_ASM
+// The entry of two boxes in the overlap table, in either order.
 tBoxOverlap* cOverlapMan::getOverlap(int a, int b)
 {
     ASSERT(a != b);
@@ -424,6 +446,8 @@ static inline unsigned long getPairKey(cBroadPhasePair* pair)
 
 INCLUDE_ASM("intersect/overlapman", sortPairs__11cOverlapMan);
 #ifdef SKIP_ASM
+// Sorts the pairs of every box, then the active ones by getPairKey (an insertion sort from the back), so that the
+// collisions are handled in the same order whatever the boxes' history was.
 void cOverlapMan::sortPairs()
 {
     for (tBroadPhaseEdge* edge = Edges[0].First; edge; edge = edge->Next) {

@@ -25,6 +25,7 @@ int BIG_locateentry(void* header, const char* name, int index, int* offset, int*
 
 INCLUDE_ASM("sound/streamsys", streamPrintNothing__FPce);
 #ifdef SKIP_ASM
+// A print that prints nothing.
 void streamPrintNothing(char* format, ...)
 {
 }
@@ -32,6 +33,7 @@ void streamPrintNothing(char* format, ...)
 
 INCLUDE_ASM("sound/streamsys", __15cStreamInstanceP12cSndPlayOptsii);
 #ifdef SKIP_ASM
+// Opens a stream with a buffer of size bytes besides what the library needs, for eight requests of 300 packets.
 cStreamInstance::cStreamInstance(cSndPlayOpts* opts, int memflags, int size)
 {
     mBigHeader = 0;
@@ -51,6 +53,7 @@ cStreamInstance::cStreamInstance(cSndPlayOpts* opts, int memflags, int size)
 
 INCLUDE_ASM("sound/streamsys", __15cStreamInstancei);
 #ifdef SKIP_ASM
+// Wraps a stream of somebody else's.
 cStreamInstance::cStreamInstance(int handle)
 {
     mHandle = handle;
@@ -81,7 +84,7 @@ INCLUDE_ASM("sound/streamsys", SetBigFile__15cStreamInstancePCc);
 // Opens a sound file's header.
 void cStreamInstance::SetBigFile(const char* path)
 {
-    SoundSys->Unknown_2(!mBigHeader, "!mBigHeader", "source/sound/newsound/streamsys.cpp", 61);
+    SoundSys->SndAssert(!mBigHeader, "!mBigHeader", "source/sound/newsound/streamsys.cpp", 61);
     libc__strcpy_newlib_(mFileName, path);
     mBigHeader = FILE_loadbigheader(mFileName, 0x10);
 }
@@ -170,6 +173,7 @@ int cStreamInstance::GetRequestStatus(SNDREQUESTSTATUS* request)
 
 INCLUDE_ASM("sound/streamsys", GetTime__15cStreamInstance);
 #ifdef SKIP_ASM
+// How far the playing request is, in milliseconds; 0 when none plays.
 float cStreamInstance::GetTime()
 {
     SNDREQUESTSTATUS request;
@@ -183,6 +187,7 @@ float cStreamInstance::GetTime()
 
 INCLUDE_ASM("sound/streamsys", GetTimeRemaining__15cStreamInstance);
 #ifdef SKIP_ASM
+// How much of the playing request is left, in milliseconds; 0 when none plays.
 float cStreamInstance::GetTimeRemaining()
 {
     SNDREQUESTSTATUS request;
@@ -206,6 +211,7 @@ bool cStreamInstance::Playing()
 
 INCLUDE_ASM("sound/streamsys", GetRequestLength__15cStreamInstance);
 #ifdef SKIP_ASM
+// How long the playing request is, or 0.
 float cStreamInstance::GetRequestLength()
 {
     SNDREQUESTSTATUS request;
@@ -278,6 +284,7 @@ int cStreamInstance::Queue(int priority, int index, int offset)
 
 INCLUDE_ASM("sound/streamsys", Purge__15cStreamInstance);
 #ifdef SKIP_ASM
+// Stops the stream and drops its requests.
 void cStreamInstance::Purge()
 {
     SNDSTRM_purge(mHandle);
@@ -287,6 +294,7 @@ void cStreamInstance::Purge()
 
 INCLUDE_ASM("sound/streamsys", Requests__15cStreamInstance);
 #ifdef SKIP_ASM
+// How many requests are waiting or playing.
 int cStreamInstance::Requests()
 {
     SNDSTREAMSTATUS status;

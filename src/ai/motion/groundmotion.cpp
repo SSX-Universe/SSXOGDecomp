@@ -11,8 +11,6 @@
 #include "bx/appman.h"
 #include "math/quat.h"
 
-void func_00250C10(float angle, float* sine, float* cosine);
-float func_00250E98(float angle); // the cosine (fCos in SSX 3)
 
 #endif
 
@@ -22,7 +20,7 @@ float fCos(float angle);
 
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
-    ASSERT(static_cast<unsigned int>(surface) < 0x12);
+    ASSERT(static_cast<unsigned int>(surface) < eST_Num);
     return &table->SurfData[surface];
 }
 #endif
@@ -352,6 +350,7 @@ void cGroundMotion::loseFocus(int next)
 
 INCLUDE_ASM("ai/motion/groundmotion", writeToReplayFrame__13cGroundMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cGroundMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cGroundMotionState* state = this;
@@ -363,6 +362,7 @@ void cGroundMotion::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/motion/groundmotion", readFromReplayFrame__13cGroundMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cGroundMotion::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cGroundMotionState*>(this)), sizeof(cGroundMotionState));
@@ -375,6 +375,7 @@ INCLUDE_ASM("ai/motion/groundmotion", _GLOBAL_$I$getSnowForce__13cGroundMotionPC
 
 INCLUDE_ASM("ai/motion/groundmotion", resolve__13cStaticMotion);
 #ifdef SKIP_ASM
+// Nothing: a rider who is held in place does not move.
 void cStaticMotion::resolve()
 {
 }

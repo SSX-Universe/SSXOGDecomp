@@ -29,15 +29,15 @@ struct tSplineRecord {
 struct cSplineSegment {
     void getPos(float distance, t4vect* position, t4vect* direction) const; // the point at a distance
     int isVisible() const; // is its box in view?
-    int isLast() const { return Flags & 1; } // descriptive names
-    int isFirst() const { return (Flags >> 1) & 1; }
+    int isLast() const { return SegmentFlags & 1; } // descriptive names
+    int isFirst() const { return (SegmentFlags >> 1) & 1; }
 
     /* 0x00 */ t4Matrix Curve; // descriptive name: the point at t is this * (t^3, t^2, t, 1)
     /* 0x40 */ t4vect DistanceToT; // a cubic from the distance into the segment to the curve's parameter
-    /* 0x50 */ int PrevSegment; // a reference
-    /* 0x54 */ int NextSegment; // a reference
+    /* 0x50 */ int Previous; // a reference
+    /* 0x54 */ int Next; // a reference
     /* 0x58 */ short SplineIndex; // the spline it is part of
-    /* 0x5A */ unsigned short Flags; // bit 0: the last, bit 1: the first
+    /* 0x5A */ unsigned short SegmentFlags; // bit 0: the last, bit 1: the first
     /* 0x5C */ t3Vector BoundMin; // descriptive names, from here on; the box around the segment
     /* 0x68 */ t3Vector BoundMax;
     /* 0x74 */ float Length;

@@ -18,7 +18,7 @@ enum eTrickNameFlip {
 enum eTrickNameLand {
     kLand_None = 0, kLand_Air, kLand_ToFakie, kLand_ToRail,
 };
-enum { kSpecial_Unnamed = 92 }; // "???": more spins or flips than the tables of specials have
+enum { kSpecial_FullOn = 6, kSpecial_TrippedOut = 25, kSpecial_Montezuma = 31, kSpecial_Unnamed = 92 }; // "???": more spins or flips than the tables of specials have
 // Each grab and, after it, its tweaked form; Combo stands for three or more. Not SSX Tricky's order.
 enum eTrickNameGrab {
     kGrab_None = 0, kGrab_CanadianBacon, kGrab_CanadianBackBacon, kGrab_ChickenSalad, kGrab_RubberChickenSalad,

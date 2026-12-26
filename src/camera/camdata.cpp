@@ -15,7 +15,7 @@
 #include "world/coursedata.h"
 #include "sound/asyncsys.h"
 
-extern int D_002C47F0; // counts the calls of keepCameraClear
+extern int gKeepClearCalls; // counts the calls of keepCameraClear
 float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
 bool testSolidHit(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
 extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size);
@@ -58,7 +58,7 @@ static inline const t3Vector& toThree(const t4Vector& v) { return reinterpret_ca
 // the course was in the way.
 int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
 {
-    shot->HasTargetDirection = CAMSHOTVALUE_0;
+    shot->HasTargetDirection = kCamFalse;
     t3Vector offset(0.0f, 0.0f, 0.0f);
     if (Values->StaysBehind) {
         int follows = 0;
@@ -71,7 +71,7 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
         rotation.setIdentity();
         float pitch = Values->Pitch;
         if (Values->TipsWithTarget == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
-            shot->HasTargetDirection = CAMSHOTVALUE_1;
+            shot->HasTargetDirection = kCamTrue;
             shot->TargetDirection = targets[Values->Target].Direction;
             float x = getComponent(targets[Values->Target].Direction, 0);
             float y = getComponent(targets[Values->Target].Direction, 1);
@@ -152,16 +152,16 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
         }
     }
     if (Values->HasPositionSmoothing) {
-        shot->HasPositionSmoothing = CAMSHOTVALUE_1;
+        shot->HasPositionSmoothing = kCamTrue;
         shot->PositionSmoothing = Values->PositionSmoothing;
     } else {
-        shot->HasPositionSmoothing = CAMSHOTVALUE_0;
+        shot->HasPositionSmoothing = kCamFalse;
     }
     if (Values->HasPositionDivisor) {
-        shot->HasPositionDivisor = CAMSHOTVALUE_1;
+        shot->HasPositionDivisor = kCamTrue;
         shot->PositionDivisor = Values->PositionDivisor;
     } else {
-        shot->HasPositionDivisor = CAMSHOTVALUE_0;
+        shot->HasPositionDivisor = kCamFalse;
     }
     int moved = 0;
     if (Values->StaysBehind) {
@@ -209,7 +209,7 @@ extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distan
     t4Vector from(*position, 1.0f);
     t3Vector& centre = target;
     tIntersectInfo info;
-    D_002C47F0++;
+    gKeepClearCalls++;
     if (isNot(centre, t3Vector(0.0f, 0.0f, 0.0f))) {
         cWorldLine line(t4Vector(centre, 1.0f), t4Vector(centre, 1.0f) + t4Vector(0.0f, 0.0f, 150.0f, 0.0f), 0.0f,
                         kIntPrecision_High);
@@ -261,5 +261,5 @@ INCLUDE_ASM("camera/camdata", _GLOBAL_$I$placeShot__8tCamDataP8tCamShotP10tCamTa
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C47F0 = 0;
+int gKeepClearCalls = 0;
 #endif

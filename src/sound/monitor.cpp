@@ -25,6 +25,7 @@ cMonitorInstance::~cMonitorInstance()
 
 INCLUDE_ASM("sound/monitor", Create__16cMonitorInstanceiPM11cControllerFP11cControllerP16cMonitorInstance_iPviiii);
 #ifdef SKIP_ASM
+// Calls the callback in delayMs, and again after mCountReset for as long as it returns 0.
 void cMonitorInstance::Create(int delayMs, tMonitorCallback callback, void* ptr, int data1, int data2, int data3,
                               int data4)
 {
@@ -60,6 +61,7 @@ void cMonitorInstance::Reset()
 
 INCLUDE_ASM("sound/monitor", CountReset__16cMonitorInstancei);
 #ifdef SKIP_ASM
+// Sets the time to the next call and between the calls after it.
 void cMonitorInstance::CountReset(int count)
 {
     mCountReset = count;
@@ -85,6 +87,7 @@ void cMonitorInstance::Disable()
 
 INCLUDE_ASM("sound/monitor", MONITOR_Callback__Fv);
 #ifdef SKIP_ASM
+// The sound library calls this 100 times a second.
 void MONITOR_Callback()
 {
     gMonitor->MONITOR_Update();
@@ -123,6 +126,7 @@ void cMonitor::MONITOR_Update()
 
 INCLUDE_ASM("sound/monitor", MONITOR_GetFreeInstance__8cMonitori);
 #ifdef SKIP_ASM
+// The nth free slot (from 1), or -1.
 int cMonitor::MONITOR_GetFreeInstance(int nth)
 {
     for (int i = 0; i < 48; i++) {

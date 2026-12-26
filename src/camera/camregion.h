@@ -1,35 +1,38 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), changed to this game's
-// layout: the camera data's position half ends four bytes earlier, so the position and every member from Unknown150
-// on are four bytes lower. Placeholder names (func_<addr>) are this game's; the Unknown<addr> members keep Tricky's offsets.
 #ifndef CAMERA_CAMREGION_H
 #define CAMERA_CAMREGION_H
 
 #include "camera/camera.h"
 
 // The regions of the course that have cameras of their own. Descriptive file name.
-// The values a region reads from its position half (tCamDataValues, as far as used here).
+
+// A region's record in a camera file (descriptive name). The on and off switches and the scripts have EA's names. Its
+// first part is laid out as a camera's position half, of which only the place is used: the middle of the region.
 struct tCamRegionData {
-    /* 0x000 */ char Unknown000[0x38];
-    /* 0x038 */ float X; // the position: x
-    /* 0x03C */ char Unknown040[0x28];
-    /* 0x064 */ float Y; // y
-    /* 0x068 */ char Unknown06C[0x28];
-    /* 0x090 */ float Z; // z
-    /* 0x094 */ char Unknown098[0x118 - 0x94];
-    /* 0x118 */ struct tCamDataValues* Values; // the position half's own start
-    /* 0x11C */ char Unknown11C_[0x14C - 0x11C];
-    /* 0x14C */ float Radius; // the radius of the region
-    /* 0x150 */ int Target;   // an index into cBxCamera's targets
-    /* 0x154 */ char HasLeaveScript[0x170 - 0x154];
-    /* 0x170 */ int IsCylinder;   // whether the region is a cylinder; a sphere if not
-    /* 0x174 */ float Length; // its length
+    /* 0x000 */ tCamData Place;
+    /* 0x11C */ char EnterScript[15]; // the camera scripts that start when the target comes in,
+    /* 0x12B */ char ExitScript[15]; // goes out
+    /* 0x13A */ char InsideScript[15]; // and while it is inside
+    /* 0x14C */ float Radius;
+    /* 0x150 */ int Target; // an index into cBxCamera's targets ("Primary_Ref")
+    /* 0x154 */ int ExitOnOff; // which of the three scripts it has
+    /* 0x158 */ int EnterOnOff;
+    /* 0x15C */ int InsideOnOff;
+    /* 0x160 */ int GameplayOnOff;    // works in the race
+    /* 0x164 */ int ReplayOnOff;      // works in a replay
+    /* 0x168 */ int AfterFinishOnOff; // only for a rider who has finished
+    /* 0x16C */ int NotFinalLapOnOff; // not in the last lap
+    /* 0x170 */ int IsCylinder; // a sphere if not
+    /* 0x174 */ float Length; // the cylinder's
     /* 0x178 */ float Yaw; // its turn about z
-    /* 0x17C */ float Pitch; // and about y
-    /* 0x180 */ int IsForJump;   // whether the target has to be in the state isInState looks at first
-    /* 0x184 */ float LandDistance; // how far the target has to be then
-    /* 0x188 */ int IsForWipeout;   // whether the target's rider has to be in state 5 or 6
-    /* 0x18C */ int StageArea;   // the stage area the position is relative to, 0 for none
+    /* 0x17C */ float Pitch; // and about y (EA's word is "Roll")
+    /* 0x180 */ int IsForJump; // "InAir": only while the rider is in the air
+    /* 0x184 */ float LandDistance; // "AirDist": and is to land at least this far away
+    /* 0x188 */ int IsForWipeout; // "InCrash": only while the rider is down
+    /* 0x18C */ int StageArea; // the stage area the position is relative to, 0 for none; nothing reads it
 };
+
+// What CamRegion::check asks for (descriptive names).
+enum tCamRegionEvent { kCamRegion_Enter = 0, kCamRegion_Exit = 1, kCamRegion_Inside = 2 };
 
 // SSX Tricky's CamRegion.
 class CamRegion : public cOfflineObject {

@@ -19,6 +19,7 @@ cController::~cController()
 
 INCLUDE_ASM("sound/controller", Update__20cBankMonitorInstanceP11cControllerf);
 #ifdef SKIP_ASM
+// Lets the sound's callback set its volume and pitch, then places it.
 void cBankMonitorInstance::Update(cController* Monitor, float Time)
 {
     if (IsFree()) {
@@ -49,6 +50,8 @@ void cController::BANKMONITOR_Update(float Time)
 
 INCLUDE_ASM("sound/controller", Update__16cMonitorInstanceP11cController);
 #ifdef SKIP_ASM
+// A tick, 10 ms: calls the callback when the time is up (or nearer than half a tick) and frees the slot if it returns
+// 1.
 void cMonitorInstance::Update(cController* ControlPtr)
 {
     if (mEnabled == 0) {
@@ -81,6 +84,7 @@ void cController::MONITOR_Update()
 
 INCLUDE_ASM("sound/controller", Update__11cControllerf);
 #ifdef SKIP_ASM
+// The frame's update of every sound system.
 void cController::Update(float time)
 {
     ASYNCSYS_Update();
