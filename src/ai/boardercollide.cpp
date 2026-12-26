@@ -629,7 +629,6 @@ void cBoarder::catchRail()
                     Unknown6CF4->IsFlipped = IsRidingFakie ? kTrue : kFalse;
                 }
             }
-            ASSERT(type);
             RailslideMode = static_cast<eRailslideMode>(type);
             SurfaceType = info.Stype;
             flagEventBoostPowerUp(evLand(getScoring(), type, IsRidingFakie, 0));
