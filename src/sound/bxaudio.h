@@ -26,7 +26,7 @@ enum tBoardSound {
 class cBoarder;
 class FileParser;
 struct tAudioEmitter;
-struct tSpeechTrick;
+struct tTrickNameDef;
 struct tInstanceRecord;
 
 // An entry of the three tables at the end of cBXAudio (0x50 bytes, unnamed): a small program that sets a
@@ -218,7 +218,7 @@ public:
     void SayWipeout(cBoarder* rider);
     void SayTenSecondsLeft();
     void SayTimeUp();
-    void SayTrick(tSpeechTrick* trick, int points); // in sound/bxspeech: announces a trick
+    void SayTrick(const tTrickNameDef* trick, int points); // in sound/bxspeech: announces a trick
     void InGameInit(); // starts a course's sound
     void SayRiderWipeout(cBoarder* rider);
     int PlayEmitterSound(tAudioEmitter* emitter);

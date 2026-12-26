@@ -907,7 +907,7 @@ void cRiderMetrix::addTrick(const tTrickName* trick, bool isRepeat)
         if (isRepeat) {
             gpBXAudio->SayRepeatedTrick();
         } else {
-            gpBXAudio->SayTrick(reinterpret_cast<tSpeechTrick*>(const_cast<tTrickName*>(trick)), getCurTrickPointsWithMult());
+            gpBXAudio->SayTrick(reinterpret_cast<const tTrickNameDef*>(trick), getCurTrickPointsWithMult());
         }
     }
     if (isRepeat) {
