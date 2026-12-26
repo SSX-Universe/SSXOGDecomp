@@ -99,7 +99,7 @@ public:
     void UpdateCardInvalid();
     void UpdateReadingCard();
     void UpdateNoCardsError();
-    void CheckForCard(int choice);
+    void CheckForCard(int readFormatted);
     void UpdateFormatConfirm();
     void UpdateSaveFailed();
     void UpdateSaveTooBig();
@@ -166,9 +166,9 @@ public:
     virtual int callbackReadUpdate(int remaining); // reads the next part
     virtual int callbackReadEnd();
     virtual void callbackReadFailed(); // the read failed
-    // Shows a question with up to two answers.
+    // Shows a question with up to two answers: the first of them on X and the second on triangle, or the reverse.
     virtual void drawQuestion(const unsigned short* text, const unsigned short* first, const unsigned short* second,
-                               int flag);
+                               int firstOnX);
     virtual void drawMessage(const unsigned short* text); // shows a message
     virtual void drawSaveScreen();
     virtual void drawSaving();

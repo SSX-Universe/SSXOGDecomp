@@ -398,9 +398,10 @@ void cFE3DMCOverlay::onCardIdle()
 INCLUDE_ASM("fe/fe3dmcoverlay", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 // Questions and messages are the screen's message box: the text, its two choices, and which of them is on X.
-void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
+void cFE3DMCOverlay::drawQuestion(const unsigned short* text, const unsigned short* first,
+                                  const unsigned short* second, int firstOnX)
 {
-    Screen->openMessageBox(&Module->LocaleFont, a, b, c, d);
+    Screen->openMessageBox(&Module->LocaleFont, text, first, second, firstOnX);
 }
 #endif
 

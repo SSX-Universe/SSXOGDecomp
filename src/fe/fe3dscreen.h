@@ -628,7 +628,8 @@ public:
     virtual int callbackReadUpdate(int size);
     virtual int callbackReadEnd();
     virtual void callbackReadFailed();
-    virtual void drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
+    virtual void drawQuestion(const unsigned short* text, const unsigned short* first, const unsigned short* second,
+                              int firstOnX);
     virtual void drawMessage(const unsigned short* text);
     virtual void drawSaveScreen();
     virtual void drawSaving();
@@ -1117,7 +1118,6 @@ public:
 //@methods cFE3DCharCustScreen
 };
 
-// A player's tricks as bits, 31 to a word (descriptive names).
 
 // "FE3DCharFlipbookScreen" (vtable 0x2B2D38, size 0xCA0; constructor 0x17EC88).
 class cFE3DCharFlipbookScreen : public cFE3DRiderScreen {

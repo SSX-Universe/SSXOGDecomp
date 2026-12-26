@@ -39,7 +39,7 @@
 #include "render/ps2graphicsman.h"
 #include "replay/replayframes.h"
 
-// The running game (SSX Tricky's _Unknown/tu_0017E0F8), written from this game's code.
+// The running game.
 
 #include "main/gametable.h"
 #include "visualfx/effectsloader.h"
@@ -206,7 +206,6 @@ struct tNewWorldConf {
     char Unknown0[0x554];
 };
 
-// The camera's shot (camera/bxcamera).
 
 // The list cHighlightPlaylist is, as this file makes it.
 struct tNewPlaylist {
@@ -934,7 +933,7 @@ void cGame::updateGame()
 
 INCLUDE_ASM("main/game", resetGameView__Fv);
 #ifdef SKIP_ASM
-// SSX Tricky's func_001818C0.
+// Back to a view without a camera, for what is drawn flat on the screen.
 void resetGameView()
 {
     gGraphicsMan.CurrentView->identity();

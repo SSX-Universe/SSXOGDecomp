@@ -1950,7 +1950,7 @@ unsigned short* cFE3DScreen::getUnquotedText(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", resetPulseColour__Fv);
 #ifdef SKIP_ASM
-// Back to the light yellow that the entry under the cursor pulses in.
+// Back to the yellow that the pulse of the entry under the cursor starts from.
 void resetPulseColour()
 {
     gPulseColour[0] = 1.0f;

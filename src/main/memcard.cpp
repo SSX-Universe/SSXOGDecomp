@@ -14,7 +14,7 @@
 #include "stdio.h"
 #include "ustr.h"
 #include "util/bxustr.h"
-// The text of a string id (the second argument is not set at these calls).
+
 class cTextTable;
 // What the save holds: its last two words mark and check it.
 struct tMemCardSettingsBlock {
@@ -879,8 +879,9 @@ void cMCOverlayManager::UpdateNoCardsError()
 
 INCLUDE_ASM("main/memcard", CheckForCard__17cMCOverlayManageri);
 #ifdef SKIP_ASM
-// Goes on when a card is there, in this slot or the other one. choice: whether a formatted card is read again.
-void cMCOverlayManager::CheckForCard(int choice)
+// Goes on when a card is there, in this slot or the other one. readFormatted: whether a formatted card in this slot is
+// read; if not, the state stays as it is.
+void cMCOverlayManager::CheckForCard(int readFormatted)
 {
     if (!mpMemCard->IsAvailable(mpMemCard->Device)) {
         if (mpMemCard->HasSecondSlot) {
@@ -907,7 +908,7 @@ void cMCOverlayManager::CheckForCard(int choice)
             SetState(kMCOverlay_NoCardsError);
         }
     } else if (mpMemCard->IsFormatted(mpMemCard->Device)) {
-        if (choice) {
+        if (readFormatted) {
             SetState(kMCOverlay_ReadingCard);
         }
     } else if (mSave) {
@@ -1876,7 +1877,7 @@ void cMCOverlayManager::drawMessage(const unsigned short* text)
 INCLUDE_ASM("main/memcard", drawQuestion__17cMCOverlayManagerPCUsT1T1i);
 #ifdef SKIP_ASM
 void cMCOverlayManager::drawQuestion(const unsigned short* text, const unsigned short* first,
-                                      const unsigned short* second, int flag)
+                                      const unsigned short* second, int firstOnX)
 {
 }
 #endif

@@ -112,7 +112,7 @@ enum tTextId {
     kOVSaveDone = 0x82,
     kOVDeleteDone = 0x83,
     kOVCardSlot = 0x84,          // descriptive name
-    kOVNotDetectedInSlot = 0x85, // descriptive name; takes the slot, as the next three do
+    kOVNotDetectedInSlot = 0x85, // descriptive name; takes the slot
     kOVRetry = 0x86,
     kOVFormatCard = 0x89,
     kOVFormatting = 0x8A,

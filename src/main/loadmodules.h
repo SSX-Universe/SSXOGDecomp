@@ -3,8 +3,7 @@
 #ifndef MAIN_LOADMODULES_H
 #define MAIN_LOADMODULES_H
 
-// The loading screens (RTTI classes cFlakeSpinnerLoad and the eight screens derived from it). The file they were
-// written in isn't known (SSX 3 has no counterpart), so they sit in the header of their unit.
+// The loading screens. The file they were written in isn't known.
 
 #include "common.h"
 #include "ui/textblock.h"
@@ -73,7 +72,7 @@ public:
     cLoadScreen();
     virtual ~cLoadScreen();
     virtual void draw();
-    virtual void onHide(); // waits for the screen to fade in
+    virtual void onHide(); // covers the screen with FadeInColour and waits until it is covered
     virtual void drawBackground() = 0;
 
     void drawTurningPicture(float angle);

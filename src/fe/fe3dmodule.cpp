@@ -149,7 +149,6 @@ float tweenFloat(float from, float to)
 INCLUDE_ASM("fe/fe3dmodule", tweenInt__Fii);
 #ifdef SKIP_ASM
 // The same for a whole number.
-
 int tweenInt(int from, int to)
 {
     return static_cast<int>((to - from) * gTweenTime / gTweenPeriod) + from;
