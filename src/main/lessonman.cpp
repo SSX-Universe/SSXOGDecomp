@@ -789,7 +789,7 @@ void drawWait(cLessonMan* man, cScreenOverlay* overlay)
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kLessonIntro));
+    box.addText(LOCALE_getstr(gApplication.TextTable, kLessonIntro));
     box.wrapText();
     box.draw();
     drawMenu(man);
@@ -811,7 +811,7 @@ void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kLessonDone));
+    box.addText(LOCALE_getstr(gApplication.TextTable, kLessonDone));
     box.wrapText();
     box.draw();
     drawMenu(man);

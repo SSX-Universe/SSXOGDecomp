@@ -10,18 +10,9 @@
 #include "main/game.h"
 #include "bxassert.h"
 #include "object/counternode.h"
+#include "object/animobject.h"
 #include "realmem.h"
 
-// An animating course object, as far as asAnimObject needs it (Tricky's classes: the state precedes the
-// controller node, and is 0x30 bytes here too).
-class cAnimObjectNodeState : public cReplayRecordHeader {
-public:
-    /* 0x08 */ char Unknown08[0x28];
-};
-class cAnimObjectNode : public cAnimObjectNodeState, public cControllerNode {
-public:
-    cAnimObjectNode(int bucket, cBxReplayFrame* data);
-};
 
 
 // Their definitions: the bucket manager.

@@ -14,21 +14,12 @@
 #include "ui/overlaycolours.h"
 #include "ai/player.h"
 
-// The pad rumble (object/broadphasebox).
 #include "input/input.h"
+#include "input/padrumble.h"
 #include "math/eamath.h"
 #include "ai/boardercmd.h"
 #include "ui/overlayman.h"
 
-class cPadRumble {
-public:
-    cPadRumble(cPadDevice* pad);
-
-    char Unknown00[8];
-    void addHit(const t4Vector& velocity, const t4Vector& normal);
-    void addAmount(float amount);
-    void update();
-};
 
 class cBoarder;
 

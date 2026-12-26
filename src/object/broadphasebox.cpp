@@ -3,23 +3,13 @@
 #include "bxassert.h"
 #include "bx/appman.h"
 #include "input/padcache.h"
+#include "input/padrumble.h"
 #include "main/game.h"
 #include "math/eamath.h"
 #include "object/broadphasebox.h"
 #include "bx/bxobjnode.h"
 #include "replay/replay.h"
 
-// The pad rumble of a player (unnamed; SSX 3 keeps its two levels in cPlayer itself).
-class cPadRumble {
-public:
-    cPadRumble(cPadDevice* pad);
-    void addHit(const t4Vector& velocity, const t4Vector& normal); // a hit
-    void addAmount(float amount);
-    void update(); // passes the level to the pad and lets it fade
-
-    /* 0x0 */ cPadDevice* Pad;
-    /* 0x4 */ float Level; // the rumble's level; descriptive name
-};
 #endif
 
 INCLUDE_ASM("object/broadphasebox", __14cBroadPhaseBox);

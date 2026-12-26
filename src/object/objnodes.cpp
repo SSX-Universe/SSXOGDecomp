@@ -37,7 +37,7 @@ extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 extern c2DRender gShapeRenderer;
 
-#include "render/mdrmodel.h"
+#include "object/objnodes.h"
 #include "world/coursedata.h"
 void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
 extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
@@ -59,32 +59,7 @@ public:
     virtual void render();
 };
 
-// A fence's or flag's mesh (object/railmannode's tFenceMesh). Size 0x60.
-struct tFenceMesh : public cMdrModel {
-    void init(tInstanceRecord* inst, t4Vector* top, t4Vector* base); // fills it from the instance's mesh
-    tFenceMesh();
-    virtual ~tFenceMesh();
-    void* getColumns();
-    void render(const tInstanceRecord* inst, const t4Matrix* matrix);
 
-    /* 0x30 */ tBool Used;
-    /* 0x34 */ int Material; // of the instance's mesh
-    /* 0x38 */ int Unknown38; // the same mesh's Unknown28
-    /* 0x3C */ int Unknown3C;
-    /* 0x40 */ t4Vector Normal;
-};
-
-// The pool of those meshes (cGame::FlexPanelMan).
-class cFlexPanelMan {
-public:
-    cFlexPanelMan(int count);
-    ~cFlexPanelMan();
-    tFenceMesh* allocMesh();
-    void freeMesh(tFenceMesh* mesh);
-
-    /* 0x00 */ int Count;
-    /* 0x04 */ tFenceMesh* Meshes;
-};
 
 // Three node classes that add nothing (their vtables are at 0x002B6D60, 0x002B6E00 and 0x002B6E50).
 // The first draws the flares of the course's lights. Its allocation is "LensFlares"; the class's name is descriptive.
@@ -504,11 +479,11 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
 INCLUDE_ASM("object/objnodes", getColumns__10tFenceMesh);
 #ifdef SKIP_ASM
 // The columns the node fills in, in the first mesh of the file.
-void* tFenceMesh::getColumns()
+tFenceColumn* tFenceMesh::getColumns()
 {
     tMdrMesh* mesh = File->Meshes[0];
     ASSERT(mesh->ChainSize == 0x370);
-    return *reinterpret_cast<char**>(&mesh->Chain) + 0x240;
+    return reinterpret_cast<tFenceColumn*>(*reinterpret_cast<char**>(&mesh->Chain) + 0x240);
 }
 #endif
 

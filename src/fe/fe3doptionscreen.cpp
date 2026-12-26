@@ -44,7 +44,7 @@ extern const int kControllerTexts[][18];
 enum { kNoControllerText = 0x4AC };
 class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-#define TEXT(id) LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id)
+#define TEXT(id) LOCALE_getstr(gApplication.TextTable, id)
 bool isInTweenWindow(float x, float length, float rate);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);

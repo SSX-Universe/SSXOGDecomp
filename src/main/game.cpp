@@ -10,6 +10,8 @@
 #include "ui/overlaytextcolours.h"
 #include "ui/replayoverlay.h"
 #include "main/game.h"
+#include "camera/camcontrol.h"
+#include "object/objnodes.h"
 #include "render/ps2bezierman.h"
 #include "object/broadphasebox.h"
 #include "main/lessonman.h"
@@ -56,12 +58,6 @@ public:
     virtual ~cGameCamControl();
 };
 
-class cFlexPanelMan { // object/objnodes
-public:
-    cFlexPanelMan(int count);
-    ~cFlexPanelMan();
-    char Unknown0[8];
-};
 extern "C" {
 // Not named yet, in units that are not split.
 extern "C" void stopScript(cBxCamera* camera);
@@ -96,12 +92,6 @@ public:
 // The camera and the object that drives the cameras, as far as this file makes them.
 struct tUnknownCamera {
     char Unknown000[0xFA0];
-};
-class cCamControl {
-public:
-    cCamControl(int count); // camera/camcontrol; only its size is needed here
-
-    char Unknown0[0xC];
 };
 
 void addPlayerCamera(void* control, void* camera);

@@ -1,22 +1,8 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
-// The host read FILEDEV_readreq queues for the sync task (SSX 3's gReadRequest).
-struct FILEDEV_READREQ {
-    /* 0x00 */ int pending;
-    /* 0x04 */ int fd;
-    /* 0x08 */ void* data;
-    /* 0x0C */ int offset;
-    /* 0x10 */ int size;
-};
+#include "filesys_state.h"
 
-extern volatile FILEDEV_READREQ gReadRequest;
-extern const char* kCdPrefix;  // "cd:"
-extern const char* kHostPrefix;  // "host0:"
-extern const char currentdirectory[]; // the current directory
-extern int hostreadfd;          // the host file last read, or -1
-extern int currentfilesystem;          // the device a path with no prefix is on: 1 the disc, 2 the host
-extern int availablefilesystems;          // the devices that can be used
 
 extern "C" {
 int libc__strncmp(const char* a, const char* b, int count);

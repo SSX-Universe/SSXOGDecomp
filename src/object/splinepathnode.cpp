@@ -30,7 +30,6 @@ static inline t4Vector getRowPosition(const t4Matrix& m)
 }
 
 // A rider as updateSpeed reads it (descriptive names; src/ai/boarder.h is still Tricky's layout).
-cAnimObjectNode& asAnimObject(cControllerNode& node);
 void clearLightMats(tLightMats* lights);
 struct tPathBoarder {
     char Unknown00[0x9C];

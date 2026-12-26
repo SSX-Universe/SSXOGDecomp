@@ -522,7 +522,7 @@ void cApplication::loadTextTable()
     if (german < french) {
         german = french;
     }
-    TextTable = REAL__MEM_alloc("locale2", TextTableSize = german, 0);
+    TextTable = static_cast<cTextTable*>(REAL__MEM_alloc("locale2", TextTableSize = german, 0));
     ASSERT(this);
 }
 #endif
@@ -1034,7 +1034,7 @@ void cMemCardBootScreen::drawMessage()
         break;
     case kBootCard_ReplayCorrupt: {
         Box.setLineFlags(1, 0);
-        const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+        const unsigned short* title = LOCALE_getstr(gApplication.TextTable,
                                                     kOVMCReplayCorrupt);
         drawMessageBox(title, 0, getText(kOVMCWantToStart));
         break;
@@ -1091,8 +1091,8 @@ void cMemCardBootScreen::drawMessageBox(const unsigned short* title, const unsig
         gShapeRenderer.setColour(white);
         Font.text(x, y, footer);
         y += lineHeight;
-        Font.text(236.79999f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVYes));
-        Font.text(403.2f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVNo));
+        Font.text(236.79999f, y, LOCALE_getstr(gApplication.TextTable, kOVYes));
+        Font.text(403.2f, y, LOCALE_getstr(gApplication.TextTable, kOVNo));
         gGraphicsMan.BoarderRenderSetTexture(Texture, 1);
         white.R = 1.0f;
         white.G = 1.0f;
@@ -1110,7 +1110,7 @@ INCLUDE_ASM("bx/appman", getText__18cMemCardBootScreeni);
 unsigned short* cMemCardBootScreen::getText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id));
+        LOCALE_getstr(gApplication.TextTable, id));
     if (*text == '"') {
         text++;
     }

@@ -109,7 +109,7 @@ int textLength(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
 {
-    return LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id);
+    return LOCALE_getstr(gApplication.TextTable, id);
 }
 
 // Retail takes the slot's address before it looks up the string.
@@ -557,14 +557,6 @@ extern tResultsColour gResultsColumnColours[];
 extern tResultsColour gResultsRowColours[];
 extern const unsigned short* gHiScoreTitles[];
 extern char gNameEntryCharacters[];
-// A table's five records and whether its scores are times, and one table with a record to name (descriptive names).
-struct tNewRecord {
-    /* 0x0 */ int Index;
-    /* 0x4 */ int Kind; // tRecordListKind; descriptive name
-    /* 0x8 */ tRecordTable* Records; // the list it is in
-    /* 0xC */ tRecordEntry* New;
-};
-extern tNewRecord gNewRecords[];
 extern tRiderDef gRiderRecords[];
 int textLength(const unsigned short* text);
 extern int gCoursePictures[];
@@ -3364,7 +3356,7 @@ INCLUDE_ASM("ui/overlayman", drawBestTrick__19cRaceResultsOverlayP13tResultsRide
 void cRaceResultsOverlay::drawBestTrick(tResultsRider* rider, float x, float y, float width, float height, int align)
 {
     cTextBlock text;
-    const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kResultBestTrick);
+    const unsigned short* title = LOCALE_getstr(gApplication.TextTable, kResultBestTrick);
     cFont* font = gApplication.getGame()->MenuFont;
     text.setFont(font);
     text.init();
@@ -3863,11 +3855,11 @@ void cNextRaceOverlay::renderFront()
     text.drawCentred();
     int mode = gRoster.Mode;
     if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
-        const unsigned short* first = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+        const unsigned short* first = LOCALE_getstr(gApplication.TextTable,
                                                     kShowoffLegendMult2);
-        const unsigned short* second = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+        const unsigned short* second = LOCALE_getstr(gApplication.TextTable,
                                                      kShowoffLegendMult3);
-        const unsigned short* third = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+        const unsigned short* third = LOCALE_getstr(gApplication.TextTable,
                                                     kShowoffLegendMult5);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         float x = IconX + 60.0f;

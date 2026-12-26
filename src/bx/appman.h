@@ -83,7 +83,7 @@ public:
 
     // 0x788 bytes. TimerTick, GameRate and FracTick are SSX Tricky's names; the others are descriptive.
     /* 0x000 */ int VBlankHandler; // the vertical blank's interrupt handler
-    /* 0x004 */ void* TextTable; // the text table (a cTextTable)
+    /* 0x004 */ class cTextTable* TextTable;
     /* 0x008 */ int TextTableSize;
     /* 0x00C */ const char* Name; // what Init is given
     /* 0x010 */ tLanguage Language; // the language

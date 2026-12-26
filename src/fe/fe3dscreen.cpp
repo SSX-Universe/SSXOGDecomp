@@ -1937,7 +1937,7 @@ INCLUDE_ASM("fe/fe3dscreen", getUnquotedText__11cFE3DScreeni);
 unsigned short* cFE3DScreen::getUnquotedText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id));
+        LOCALE_getstr(gApplication.TextTable, id));
     if (*text == '"') {
         text++;
     }

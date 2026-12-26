@@ -365,7 +365,7 @@ void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
         mpMemCard->GetTitleString(slot, title);
     } else {
         if (mpMemCard->IsFileSlotDisabled(slot)) {
-            copyText(title, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7E));
+            copyText(title, LOCALE_getstr(gApplication.TextTable, 0x7E));
         } else {
             mpMemCard->GetTitleString(slot, title);
         }

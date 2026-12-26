@@ -3,6 +3,7 @@
 #pragma implementation "railmannode.h"
 #endif
 #include "object/railmannode.h"
+#include "object/objnodes.h"
 #include "object/spline3d.h"
 #include "bxassert.h"
 #include "string.h"

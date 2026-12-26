@@ -8,23 +8,15 @@
 #include "math/vector.h"
 #include "sound/asyncsys.h"
 #include "sound/soundbox.h"
+#include "world/coursedata.h"
 
 unsigned int libc__strlen(const char* string);
 struct tUnknown1650F8 {
     tUnknown1650F8();
     void func_00165140();
 };
-// The course data, as far as the grid's look-up reads it (descriptive names).
-struct tCourseGrid {
-    char Unknown00[0xC];
-    t3Vector Min;
-    char Unknown18[0xC];
-    int CellSize;
-    int Width, Height;
-};
-extern tCourseGrid* gCourseData[]; // the first word of the course data object
-static inline int courseWidth() { return gCourseData[0] ? gCourseData[0]->Width : 0; }
-static inline int courseHeight() { return gCourseData[0] ? gCourseData[0]->Height : 0; }
+static inline int courseWidth() { return gCourseData.Header ? gCourseData.Header->GroupsWide : 0; }
+static inline int courseHeight() { return gCourseData.Header ? gCourseData.Header->GroupsHigh : 0; }
 extern "C" int FILE_exists(const char* name);
 extern "C" void* FILE_loadpack(const char* name, int flags);
 #endif
@@ -285,7 +277,7 @@ extern "C" int initBoxGrid(tSoundBoxGrid* grid, tSoundBoxFile* data)
         grid->Version = 0.01f;
         grid->Unknown14 = 0;
         grid->Unknown18 = 0;
-        grid->Origin = gCourseData[0]->Min;
+        grid->Origin = *reinterpret_cast<const t3Vector*>(&gCourseData.Header->OriginX);
         grid->Width = courseWidth();
         grid->Height = courseHeight();
     }
@@ -325,13 +317,13 @@ INCLUDE_ASM("sound/soundbox", findBoxCell);
 // The cell of the course's grid under the position.
 extern "C" int findBoxCell(tSoundBoxGrid* boxes, const float* position)
 {
-    const tCourseGrid* course = gCourseData[0];
+    const tWorldHeader* course = gCourseData.Header;
     float px = position[0];
     float py = position[1];
     ASSERT(boxes);
-    float size = static_cast<float>(course->CellSize);
-    int x = EA::Math::floatToInt((px - course->Min.Vector.X + size) / size) - 1;
-    int y = EA::Math::floatToInt((py - course->Min.Vector.Y + size) / size) - 1;
+    float size = static_cast<float>(course->GroupSize);
+    int x = EA::Math::floatToInt((px - course->OriginX + size) / size) - 1;
+    int y = EA::Math::floatToInt((py - course->OriginY + size) / size) - 1;
     return boxes->getCell(x, y);
 }
 #endif

@@ -3,6 +3,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "main/gametable.h"
+#include "main/news.h"
 #include "ui/overlays.h"
 #include "main/textids.h"
 #include "ssort.h"
@@ -61,12 +62,12 @@ cGameData gGameData;
 
 static inline const unsigned short* getText(int id)
 {
-    return LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id);
+    return LOCALE_getstr(gApplication.TextTable, id);
 }
 
 static inline const unsigned short* getTextOf(cApplication* app, int id)
 {
-    return LOCALE_getstr(static_cast<cTextTable*>(app->TextTable), id);
+    return LOCALE_getstr(app->TextTable, id);
 }
 
 #endif
@@ -1534,15 +1535,6 @@ void cGameData::setSpecialBoard(int player, int value)
 
 INCLUDE_ASM("main/gamedata", endRace__9cGameData);
 #ifdef SKIP_ASM
-// The new best-list entries of the race just run, noted for the overlay.
-enum tRecordListKind { kRecordList_Race, kRecordList_Showoff };
-struct tNewRecord {
-    /* 0x0 */ int Index; // the rider, -1 when unused
-    /* 0x4 */ tRecordListKind Kind;
-    /* 0x8 */ tRecordTable* Records;
-    /* 0xC */ tRecordEntry* New;
-};
-extern tNewRecord gNewRecords[5];
 
 // Descriptive name: enters a player's result in a record table, and in the list of new records if it is one.
 #define ENTER_RECORD(rider, board, table, kind, value, entry, count) \

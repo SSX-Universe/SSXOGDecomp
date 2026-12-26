@@ -124,7 +124,7 @@ static inline void setViewIfLive(cReplay* replay, int view) // descriptive name 
 // Descriptive name: a text of the application's table.
 static inline const unsigned short* appText(int id)
 {
-    return LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id);
+    return LOCALE_getstr(gApplication.TextTable, id);
 }
 static inline cPadDevice* padOf(const void* player)
 {
@@ -139,7 +139,7 @@ INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
 cReplayControlOverlay::cReplayControlOverlay()
 {
     slots()->gameClear();
-    copyText(Title, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVSSXReplay));
+    copyText(Title, LOCALE_getstr(gApplication.TextTable, kOVSSXReplay));
     MessageFont = gApplication.getGame()->MenuFont;
     tRect rect;
     MessageFont->textExtent(Title, &rect, 1.0f);
@@ -1467,10 +1467,10 @@ void cReplayOverlay::setState(int state)
         startFade();
         break;
     case kReplayScreen_AskQuit:
-        setMessage(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVExitReplay),
-                      LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVAreYouSure),
-                      LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVYes), 0,
-                      LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVNo));
+        setMessage(LOCALE_getstr(gApplication.TextTable, kOVExitReplay),
+                      LOCALE_getstr(gApplication.TextTable, kOVAreYouSure),
+                      LOCALE_getstr(gApplication.TextTable, kOVYes), 0,
+                      LOCALE_getstr(gApplication.TextTable, kOVNo));
         break;
     }
     State = state;
@@ -1599,10 +1599,10 @@ void cReplayOverlay::drawReplayMenu()
 {
     gGraphicsMan.SetDrawLayer(0x12);
     const unsigned short* lines[3];
-    lines[0] = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVMenuSaveReplay);
-    lines[1] = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVExitReplay);
-    lines[2] = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kPauseMainContinue);
-    const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayMenu);
+    lines[0] = LOCALE_getstr(gApplication.TextTable, kOVMenuSaveReplay);
+    lines[1] = LOCALE_getstr(gApplication.TextTable, kOVExitReplay);
+    lines[2] = LOCALE_getstr(gApplication.TextTable, kPauseMainContinue);
+    const unsigned short* title = LOCALE_getstr(gApplication.TextTable, kOVReplayMenu);
     drawDialogue(static_cast<cBackdropOverlay*>(this), title, lines, 3, SelectedLine, 0x58);
 }
 #endif

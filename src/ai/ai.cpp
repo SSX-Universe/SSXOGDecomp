@@ -65,7 +65,6 @@ struct tAIRaceCameras {
 };
 extern tAIRaceCameras gRaceCameraScripts[]; // descriptive name
 
-extern int gNewRecords[]; // the first word of gNewRecords[0], the rider index (main/gamedata)
 
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
 void debug_printf(const char* format, ...);
@@ -1331,7 +1330,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     }
     gApplication.getGame()->OverlayMan->hideOverlay(kOverlayHUD, -1);
     gApplication.getGame()->OverlayMan->hideOverlay(kOverlayPopFinish, -1);
-    if (gNewRecords[0] >= 0) {
+    if (gNewRecords[0].Index >= 0) {
         gApplication.getGame()->OverlayMan->showOverlay(kOverlayHiScoreRecord, -1);
     } else {
         int found = 0;

@@ -5,6 +5,7 @@
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
 #include "camera/camera.h"
+#include "camera/camcontrol.h"
 #include "main/game.h"
 #include "main/gametable.h"
 #include "ui/overlayman.h"
@@ -12,14 +13,6 @@
 #include "ui/overlaytextcolours.h"
 #include "sound/asyncsys.h"
 
-// The camera control node (RTTI name in SSX Tricky).
-class cCamControl : public cBxObjNode {
-public:
-    cCamControl(int bucket);
-    virtual ~cCamControl();
-    virtual void update();
-    virtual void render(); // empty
-};
 
 // The AI manager's rider count, as the camera uses it.
 struct tCamRidersView {

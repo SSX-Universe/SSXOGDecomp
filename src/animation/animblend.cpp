@@ -5,33 +5,8 @@
 #include "math/vector.h"
 #include <string.h>
 #include "animation/animblend.h"
+#include "animation/sequencenode.h"
 extern "C" int abs(int);
-// A link in a list that ends in a sentinel held by the list's owner (descriptive names).
-struct tSequenceNode {
-    void resetNode(tSequenceNode* node);
-    void removeNode(tSequenceNode* node);
-    void removeAll();
-    void func_001EAAE0();
-    void func_001EAAE8();
-    void insertBefore(tSequenceNode* node);
-    void initList();
-    tSequenceNode* getNode(int index);
-    int getCount();
-    void setPrev(tSequenceNode* node);
-    void setNext(tSequenceNode* node);
-    tSequenceNode* getPrev();
-    tSequenceNode* getNext();
-    void unlink();
-    void linkBefore(tSequenceNode* node);
-    char Unknown00[0x28];
-    int IsPlaying;
-    int Unknown2C;
-    tSequenceNode* Next; // 0x30
-    tSequenceNode* Prev; // 0x34
-    char Unknown38[0x19C];
-    char Sentinel[0x38]; // 0x1D4
-    tSequenceNode* end() { return reinterpret_cast<tSequenceNode*>(Sentinel); }
-};
 extern "C" void blendAngles(short* item, short* target, int level);
 extern void* D_002BBD98[] asm("_vt$13cSkelSequence");
 // Three angles (a full turn is 0x10000).

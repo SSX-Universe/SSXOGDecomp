@@ -35,7 +35,8 @@ struct tWorldHeader {
     /* 0x30 */ int NumModels;
     /* 0x34 */ int NumMaterials;
     /* 0x38 */ int NumTexFlips;
-    /* 0x3C */ char Unknown3C[6];
+    /* 0x3C */ char Unknown3C[4];
+    /* 0x40 */ short NodeSize; // the side of a node, in metres (100 units)
     /* 0x42 */ short NodesWide; // a group is this many nodes on a side
     /* 0x44 */ short LightmapSize; // what cPS2BezierMan::InitTables builds its tables for
     /* 0x46 */ short Unknown46;
@@ -77,6 +78,7 @@ struct tGroupHeader {
     /* 0x28 */ short NumLights;
     /* 0x2A */ short NumSegments;
     /* 0x2C */ short NumRefs;
+    /* 0x2E */ char Unknown2E[2];
 };
 
 // A terrain group as loaded (Tricky's tPS2TGroup; this game's layout). The records are in the group's data.

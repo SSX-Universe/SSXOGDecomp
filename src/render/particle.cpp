@@ -15,85 +15,8 @@
 #include "visualfx/effectsloader.h"
 #include "main/game.h"
 
-// tParticleData and tNodeEffect are object/railmannode.h's (as in Tricky), copied here: that header can't be
-// included in this file yet, because it declares gGraphicsMan as Tricky's array of that address, and in this game
-// 0x00295E90 is the graphics manager. Its tNodeEffect also still has Tricky's address in the name of the render
-// function (func_001D8BC8; render here). Remove these two once the header is corrected.
 
-// A particle effect's parameters (SSX 3's tParticleData, which adds three members at the end; PSP names). Size 0xCC.
-struct tParticleData {
-    /* 0x00 */ int NumParticles;
-    /* 0x04 */ int NumBlur;
-    /* 0x08 */ float Duration; // negative plays forever
-    /* 0x0C */ float Damp;
-    /* 0x10 */ float Size;
-    /* 0x14 */ float Life;
-    /* 0x18 */ float SizeR;
-    /* 0x1C */ float LifeR;
-    /* 0x20 */ float BlurStep;
-    /* 0x24 */ float OffX;
-    /* 0x28 */ float OffY;
-    /* 0x2C */ float OffZ;
-    /* 0x30 */ float R0X;
-    /* 0x34 */ float R0Y;
-    /* 0x38 */ float R0Z;
-    /* 0x3C */ float R1X;
-    /* 0x40 */ float R1Y;
-    /* 0x44 */ float R1Z;
-    /* 0x48 */ float VelX;
-    /* 0x4C */ float VelY;
-    /* 0x50 */ float VelZ;
-    /* 0x54 */ float R0VX;
-    /* 0x58 */ float R0VY;
-    /* 0x5C */ float R0VZ;
-    /* 0x60 */ float R1VX;
-    /* 0x64 */ float R1VY;
-    /* 0x68 */ float R1VZ;
-    /* 0x6C */ float R2VX;
-    /* 0x70 */ float R2VY;
-    /* 0x74 */ float R2VZ;
-    /* 0x78 */ float ForceX;
-    /* 0x7C */ float ForceY;
-    /* 0x80 */ float ForceZ;
-    /* 0x84 */ float StartColA;
-    /* 0x88 */ float StartColR;
-    /* 0x8C */ float StartColG;
-    /* 0x90 */ float StartColB;
-    /* 0x94 */ float EndColA;
-    /* 0x98 */ float EndColR;
-    /* 0x9C */ float EndColG;
-    /* 0xA0 */ float EndColB;
-    /* 0xA4 */ float R0A;
-    /* 0xA8 */ float R0R;
-    /* 0xAC */ float R0G;
-    /* 0xB0 */ float R0B;
-    /* 0xB4 */ float R1A;
-    /* 0xB8 */ float R1R;
-    /* 0xBC */ float R1G;
-    /* 0xC0 */ float R1B;
-    /* 0xC4 */ int TextureId;
-    /* 0xC8 */ int BlendMode;
-};
 
-// A particle effect as the emitter nodes hold it (descriptive name, Tricky's). Size 0x170.
-class tNodeEffect {
-public:
-    tNodeEffect();
-    ~tNodeEffect();
-    void init(const t4Matrix& transform, const tParticleData* data); // sets the effect up
-    void setTime(float value);
-    void update();
-    void render();
-    void writeToReplayFrame(cBxReplayFrame* data);
-    void readFromReplayFrame(cBxReplayFrame* data);
-
-    /* 0x000 */ float Duration;
-    /* 0x004 */ int TextureId; // this and BlendMode are SSX 3's names (cStaticEmitter)
-    /* 0x008 */ int BlendMode;
-    /* 0x00C */ char Unknown0C[4];
-    /* 0x010 */ tParticleEmitter Emitter;
-    /* 0x150 */ tBoundBox BoundBox;
-};
 
 // This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
 // application to a cPS2GraphicsMan. Only what this file calls is declared.

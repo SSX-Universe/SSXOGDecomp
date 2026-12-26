@@ -21,16 +21,6 @@ extern "C" int libc__strncmp(const char* a, const char* b, int length);
 #include "filesys_state.h"
 #include "filesys_internal.h"
 
-// The host read FILEDEV_readreq queued (filedev.cpp).
-struct FILEDEV_READREQ {
-    /* 0x00 */ int pending;
-    /* 0x04 */ int fd;
-    /* 0x08 */ void* data;
-    /* 0x0C */ int offset;
-    /* 0x10 */ int size;
-};
-extern volatile FILEDEV_READREQ gReadRequest;
-extern int hostreadfd; // the host file last read
 extern int gHostReadPos; // and where its read position is
 extern int gNoDiscFileSystem; // nonzero: no disc file system
 extern const char* kDiscPrefix; // "cd:"

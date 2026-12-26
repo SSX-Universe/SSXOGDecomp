@@ -2,6 +2,7 @@
 #include "asyncfile.h"
 
 #ifdef SKIP_ASM
+#include "bx/appman.h"
 #include "bxassert.h"
 #include "libmc.h"
 #include "realmem.h"
@@ -20,15 +21,6 @@ unsigned short* widenText(unsigned short* out, const char* text); // widens a st
 void USTR_asciisprintf(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
 const unsigned short* getUnquotedString(int id); // the text of a string id without its quotes
 const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-
-// This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
-// layout, so it is not included here.)
-struct tApplicationView {
-    /* 0x000 */ int Unknown000;
-    /* 0x004 */ cTextTable* TextTable;
-    /* 0x008 */ char Unknown008[0x780];
-};
-extern tApplicationView gApplication;
 
 // What the last sceMcGetInfo returned (the card's type, free space and format flag) and the result of the last
 // libmc call. Tricky's D_00345F4C, D_00345F50, D_00345F58 and D_00345F54.

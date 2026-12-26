@@ -1332,12 +1332,12 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         gApplication.getGame()->Replay->State == 0 && gApplication.getGame()->Replay->ShowError > 0) {
         cFont* menuFont = gApplication.getGame()->MenuFont;
         float textWidth = menuFont->textExtent(
-            LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull), 0, 1.0f);
+            LOCALE_getstr(gApplication.TextTable, kOVReplayFull), 0, 1.0f);
         float x = left + width * 0.5f - textWidth * 0.5f;
         float y = top + height - 30.0f;
         gShapeRenderer.setColour(alpha, 1.0f, 198.0f / 255.0f, 0.0f);
         menuFont = gApplication.getGame()->MenuFont;
-        menuFont->textShadowed(x, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull));
+        menuFont->textShadowed(x, y, LOCALE_getstr(gApplication.TextTable, kOVReplayFull));
     }
 }
 #endif

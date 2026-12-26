@@ -200,4 +200,7 @@ public:
     /* 0x80 */ cTexFlip Flip;
 };
 
+// The node as the class it is (bx/bxobjnode has it).
+cAnimObjectNode& asAnimObject(cControllerNode& node);
+
 #endif /* UNKNOWN_TU_0019CC48_H */

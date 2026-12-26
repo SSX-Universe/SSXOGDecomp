@@ -99,6 +99,17 @@ extern int opcount;         // the next operation's count, 1 to 0xFFFFF
 extern int mb_default;         // the default memory flags
 extern int currentfilesystem;         // the file system in use: 1 the disc, 2 the host
 extern int availablefilesystems;         // the ones that can be used: bit 0 the disc, bit 1 the host
+
+// The host read that FILEDEV_readreq queues for the sync task.
+struct FILEDEV_READREQ {
+    /* 0x00 */ int pending;
+    /* 0x04 */ int fd;
+    /* 0x08 */ void* data;
+    /* 0x0C */ int offset;
+    /* 0x10 */ int size;
+};
+extern volatile FILEDEV_READREQ gReadRequest;
+extern int hostreadfd; // the host file last read, or -1
 extern "C" {
 void iFILESYS_ExecCommand(FILEOPERATION_def* command);
 void bigheadercallback(int op, int result, void* userdata); // the addbig header has been read

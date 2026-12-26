@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "eekernel.h"
 #include "string.h"
 
 // Reading files from the disc (not in SSX Tricky's source): a table of every file of the disc's ISO 9660
@@ -76,29 +77,8 @@ extern void (*gDiscTransferCallback)(tDiscFile* file, int sector, int sectors); 
 extern tDiscFile* gDiscReadFile;                                         // the file being read
 extern volatile int libticks;                                                // the frame count
 extern int TIMERhz;
-extern int _gp; // the value of $gp
 extern char gCharClasses[]; // the C library's character classes; 2 is a small letter
 
-// The disc drive library's sector and directory records, as far as used.
-struct tThreadParam {
-    int Status;
-    void (*Entry)();
-    void* Stack;
-    int StackSize;
-    void* GpReg;
-    int InitPriority;
-    int CurrentPriority;
-    unsigned int Attr;
-    unsigned int Option;
-};
-struct tSemaParam {
-    int CurrentCount;
-    int MaxCount;
-    int InitCount;
-    int WaitThreads;
-    unsigned int Attr;
-    unsigned int Option;
-};
 
 extern "C" {
 // Not named yet, in units that are not split.
@@ -114,13 +94,6 @@ int sceCdInit(int mode);
 int sceCdDiskReady(int mode); // waits for the drive
 int sceCdGetDiskType();          // the kind of disc
 int sceCdGetError();          // the drive's error
-int SignalSema(int semaphore);
-void iSignalSema(int semaphore);
-void WaitSema(int semaphore); // waits for it
-int CreateSema(tSemaParam* param);
-int CreateThread(tThreadParam* param);
-void StartThread(int thread, void* arg);
-void FlushCache(int operation);
 int libc__memcpy(void* dest, const void* src, int size);
 void* libc__bsearch(const void* key, const void* base, int count, int size, tDiscCompare compare);
 void qsort(void* base, int count, int size, tDiscCompare compare);                         // qsort
@@ -429,8 +402,8 @@ INCLUDE_ASM("util/discfilesys", initDiscFileSystem__FiiP9tDiscFilePFi_v);
 // Makes the table of the disc's files and starts the reading thread; returns the number of files, or 0.
 int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callback)(int))
 {
-    tThreadParam thread;
-    tSemaParam sema;
+    ThreadParam thread;
+    SemaParam sema;
     char toc[0x800];
     int found = 0;
     int id;
@@ -467,15 +440,15 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
     if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareDiscPaths)) {
         qsort(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
     }
-    sema.InitCount = 0;
-    sema.MaxCount = 0x20;
+    sema.initCount = 0;
+    sema.maxCount = 0x20;
     gDisc.Semaphore = CreateSema(&sema);
-    thread.Entry = discReadThread;
-    thread.Stack = gDiscThreadStack;
-    thread.StackSize = sizeof(gDiscThreadStack);
-    thread.InitPriority = 0xC;
-    thread.GpReg = &_gp;
-    thread.Option = 0;
+    thread.entry = reinterpret_cast<void (*)(void*)>(discReadThread);
+    thread.stack = gDiscThreadStack;
+    thread.stackSize = sizeof(gDiscThreadStack);
+    thread.initPriority = 0xC;
+    thread.gpReg = &_gp;
+    thread.option = 0;
     id = CreateThread(&thread);
     if (id <= 0) {
     failed:

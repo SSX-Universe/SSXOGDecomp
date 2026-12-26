@@ -2,6 +2,7 @@
 #include "util/surfprop.h"
 #include "world/coursedata.h"
 #include "render/mdrmodel.h"
+#include "object/animobject.h"
 #include "intersect/intersect.h"
 #include "intersect/worldinttypes.h"
 #include "math/matrix.h"
@@ -34,11 +35,6 @@ struct tCourseHit {
 };
 
 
-class cAnimObjectNode {
-public:
-    t4Matrix* getFrameMatrix(int index);
-};
-cAnimObjectNode& asAnimObject(cControllerNode& node);
 
 // A node that gives its own transform: the controller node's last slot but one (its vtable has the slot as
 // getBounds, which here takes the matrix).
@@ -274,11 +270,13 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
                     if (node->hasBounds()) {
                         t4Matrix own;
                         static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(own);
-                        t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
+                        t4Matrix* anim =
+                            reinterpret_cast<t4Matrix*>(asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++));
                         ASSERT(anim);
                         world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(own * *anim));
                     } else {
-                        t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
+                        t4Matrix* anim =
+                            reinterpret_cast<t4Matrix*>(asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++));
                         ASSERT(anim);
                         world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                     }

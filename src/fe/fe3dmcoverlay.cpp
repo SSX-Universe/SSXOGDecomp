@@ -171,9 +171,9 @@ void cFE3DMCOverlay::drawLoadScreen()
     if (!mCanDelete) {
         flags |= 8;
     }
-    const unsigned short* a = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVDelete);
-    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVLoad);
-    const unsigned short* d = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVCancel);
+    const unsigned short* a = LOCALE_getstr(gApplication.TextTable, kOVDelete);
+    const unsigned short* b = LOCALE_getstr(gApplication.TextTable, kOVLoad);
+    const unsigned short* d = LOCALE_getstr(gApplication.TextTable, kOVCancel);
     drawButtonLegend(this, flags, a, b, 0, d);
 }
 #endif
@@ -216,7 +216,7 @@ extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
     const unsigned short* title = 0;
     ASSERT(overlay->mpMemCard->Device >= 0);
     if (overlay->mpMemCard->GetCardType(overlay->mpMemCard->Device) == kMemCardType_PS2) {
-        title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVMemDevice);
+        title = LOCALE_getstr(gApplication.TextTable, kOVMemDevice);
     }
     if (title) {
         drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
@@ -337,10 +337,10 @@ void cFE3DMCOverlay::drawSaveScreen()
     if (!mCanDelete) {
         flags |= 8;
     }
-    cTextTable* table = static_cast<cTextTable*>(gApplication.TextTable);
+    cTextTable* table = gApplication.TextTable;
     const unsigned short* a = LOCALE_getstr(table, kOVDelete);
-    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVSave);
-    const unsigned short* c = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVCancel);
+    const unsigned short* b = LOCALE_getstr(gApplication.TextTable, kOVSave);
+    const unsigned short* c = LOCALE_getstr(gApplication.TextTable, kOVCancel);
     drawButtonLegend(this, flags, a, b, 0, c);
 }
 #endif
@@ -361,7 +361,7 @@ void cFE3DMCOverlay::drawCardWarning()
     box.Centred = 1;
     box.RightAligned = 0;
     box.setScale(0.95f, 0.75f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVDontRemoveCard));
+    box.addText(LOCALE_getstr(gApplication.TextTable, kOVDontRemoveCard));
     box.drawCentred();
 }
 #endif

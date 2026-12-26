@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "eekernel.h"
 #include "bx/appman.h"
 #include "eeasm.h"
 #include "eeregs.h"
@@ -15,18 +16,9 @@
 #include "visualfx/effectsloader.h"
 
 extern "C" {
-void iSignalSema(int semaphore); // iSignalSema
-int DisableIntc(int cause);
-int RemoveIntcHandler(int cause, int id);
-void FlushCache(int operation);
 void DisableDmac(int cause);
 void RemoveDmacHandler(int channel, int id);
-void TerminateThread(int thread);
-void DeleteThread(int thread);
-void DeleteSema(int semaphore);
-int SignalSema(int semaphore);
 void BuildFlarePacket(class cPS2GraphicsMan* graphics);
-int WaitSema(int semaphore);
 void sceVu0MulMatrix(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
 int sprintf(char* out, const char* format, ...);
 void sceGsResetGraph(short resetMode, short interlace, short outputMode, short fieldMode);
@@ -38,41 +30,16 @@ static unsigned long gFinishGifPacket[14] __attribute__((aligned(16)));
 static unsigned long gFlipGifPacket[500] __attribute__((aligned(16))); // the flip's GS packet
 extern "C" short* sceGsGetGParam(); // the readback's two GS packets
 
-// The kernel's semaphore and thread parameters, as far as they are used here.
-struct tSemaParam {
-    int Count;
-    int MaxCount;
-    int InitCount;
-    char Unknown0C[0xC];
-};
-struct tThreadParam {
-    int Status;
-    int (*Entry)(void*);
-    void* Stack;
-    int StackSize;
-    void* GpReg;
-    int InitPriority;
-    int CurrentPriority;
-    int Attr;
-    int Option;
-    char Unknown24[0xC];
-};
 extern "C" {
 void sceDevVif0Reset();
 void sceDevVu0Reset();
 void sceDevVu1Reset();
 void sceGsResetPath();
 void sceDmaReset(int flag);
-int CreateSema(tSemaParam* param);
-int CreateThread(tThreadParam* param);
-void StartThread(int thread, void* arg);
-void EnableIntc(int cause);
-int AddIntcHandler2(int cause, int (*handler)(int, void*, void*), int next, void* arg);
 int AddDmacHandler2(int channel, int (*handler)(int, void*, void*), int next, void* arg);
 void EnableDmac(int channel);
 void SetDisplayMode(class cPS2GraphicsMan* graphics, int index);
 }
-extern int _gp; // the value of $gp
 int RenderThreadEntry(void* arg);
 int GSInterruptHandler(int cause, void* arg, void* addr);
 int DMAInterruptHandler(int channel, void* arg, void* addr);
@@ -195,25 +162,25 @@ void cPS2GraphicsMan::Init()
     ReadyVifBuf = 1;
     MinFlipWait = 1;
     FlipWaitCount = 0;
-    tSemaParam sema;
+    SemaParam sema;
     memset(&sema, 0, sizeof(sema));
-    sema.MaxCount = 0x10;
-    sema.InitCount = 0;
+    sema.maxCount = 0x10;
+    sema.initCount = 0;
     SemaId = CreateSema(&sema);
-    sema.MaxCount = 1;
-    sema.InitCount = 1;
+    sema.maxCount = 1;
+    sema.initCount = 1;
     FrameSemaId = CreateSema(&sema);
-    tThreadParam thread;
+    ThreadParam thread;
     memset(&thread, 0, sizeof(thread));
-    thread.Status = 0x10;
-    thread.Entry = RenderThreadEntry;
-    thread.Stack = ThreadStack;
-    thread.StackSize = 0x1000;
-    thread.InitPriority = 5;
-    thread.CurrentPriority = 5;
-    thread.GpReg = &_gp;
-    thread.Attr = 0;
-    thread.Option = 0;
+    thread.status = 0x10;
+    thread.entry = reinterpret_cast<void (*)(void*)>(RenderThreadEntry);
+    thread.stack = ThreadStack;
+    thread.stackSize = 0x1000;
+    thread.initPriority = 5;
+    thread.currentPriority = 5;
+    thread.gpReg = &_gp;
+    thread.attr = 0;
+    thread.option = 0;
     ThreadId = CreateThread(&thread);
     DisableIntc(2);
     IntcHandlerId = AddIntcHandler2(2, GSInterruptHandler, 0, this);
