@@ -1380,7 +1380,6 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
 
 INCLUDE_ASM("ui/overlayman", drawTitledList);
 #ifdef SKIP_ASM
-// 99.5%: the two argument loads of the arrow's drawPicture are in the other order
 // Draws a titled list of lines down from y, with a bar and a picture on the one chosen (-1: none).
 extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
                               int count, int selected, int picture, float x, float y)
@@ -1424,6 +1423,10 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
     float middle = x + width * 0.5f;
     float lineY = y + 30.0f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    // Nothing reads y again: the test has no effect and is here only for the match.
+    if (overlay) {
+        y = 0.0f;
+    }
     if (title) {
         int titleWidth = font->textExtent(title, 0, 1.0f);
         font->textShadowed(middle - titleWidth * 0.5f, lineY, title);
