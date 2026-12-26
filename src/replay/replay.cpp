@@ -2027,7 +2027,6 @@ void cBxReplayFrame::peekReplayData(char* data, int size)
 
 INCLUDE_ASM("replay/replay", readSkip__14cBxReplayFramei);
 #ifdef SKIP_ASM
-// 92.7%: checked against the assembly; register use and layout
 // Moves the read cursor on by size bytes.
 void cBxReplayFrame::readSkip(int size)
 {
@@ -2040,6 +2039,7 @@ void cBxReplayFrame::readSkip(int size)
         size -= room;
         nextReadBlock();
         while (size >= 0x3FC) {
+            ASSERT(ReadBlock != 0);
             size -= 0x3FC;
             nextReadBlock();
         }

@@ -135,11 +135,14 @@ void cFE3DMCOverlay::updateScreen()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayP5cFont);
 #ifdef SKIP_ASM
-// 65.68%: checked against the assembly; the behaviour is the same; retail keeps the screen's address in a saved
-// register, so its frame is larger
+// Descriptive name: the renderer's layer, which the graphics manager keeps.
+static inline int getDrawLayer(cUnknown295E90&)
+{
+    return D_002913B0.State.DrawLayer;
+}
 void cFE3DMCOverlay::draw(cFont* font)
 {
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = getDrawLayer(D_00295E90);
     drawManagerState();
     D_00295E90.SetDrawLayer(layer);
 }

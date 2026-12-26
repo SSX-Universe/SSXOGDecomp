@@ -1460,14 +1460,14 @@ void cPS2GraphicsMan::SetViewportPerspective(float x, float y, float w, float h,
 
 INCLUDE_ASM("render/ps2graphicsman", SetViewportWindow__15cPS2GraphicsManffff);
 #ifdef SKIP_ASM
-// 94.6%: checked against the assembly; the behaviour is the same; the order of two loads and registers differ.
 // The window, kept inside the screen.
 void cPS2GraphicsMan::SetViewportWindow(float x, float y, float w, float h)
 {
-    ASSERT(this);
     Scissor.X = bracket(0, EA::Math::floatToInt(x), FrameWidth - 1);
     Scissor.Y = bracket(0, EA::Math::floatToInt(y), FrameHeight - 1);
-    Scissor.W = bracket(0, EA::Math::floatToInt(w), FrameWidth - Scissor.X);
+    int wide = EA::Math::floatToInt(w);
+    int width = FrameWidth;
+    Scissor.W = bracket(0, wide, width - Scissor.X);
     Scissor.H = bracket(0, EA::Math::floatToInt(h), FrameHeight - Scissor.Y);
     mDrawStateMan->SetScissor(&Scissor);
 }
